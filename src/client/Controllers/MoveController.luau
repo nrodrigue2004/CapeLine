@@ -1730,9 +1730,13 @@ function MoveController.traveling(): boolean
 	return trip ~= nil
 end
 
-function MoveController.holdTravel()
+-- stop: also kill the flight's speed at once (the prologue's ledge hang holds dead still, not drifting)
+function MoveController.holdTravel(stop: boolean?)
 	if trip then
 		trip.hold = true
+		if stop then
+			vel = Vector3.zero
+		end
 	end
 end
 

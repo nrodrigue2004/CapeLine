@@ -1843,15 +1843,9 @@ local function veilOthers(on: boolean)
 			if plate and plate:IsA("BillboardGui") then
 				plate.Enabled = not on
 			end
-			local char = p.Character
-			if on and char then
-				for _, d in char:GetDescendants() do
-					if (d:IsA("BasePart") or d:IsA("Decal")) and not veiled[d] then
-						veiled[d] = d.LocalTransparencyModifier
-						d.LocalTransparencyModifier = 1
-					end
-				end
-			end
+			-- (2026-11-21) their bodies: the prologue is a private phase now (OpeningService, PhaseClient hides every
+			-- hero outside it, and stops them colliding), so they are not veiled here too (two savers of the same
+			-- LocalTransparencyModifier could leave a body hidden after)
 		end
 	end
 	-- (nate's playtest 2026-11-21: "glitchy because there are cars and people walking") the hub's parked and
@@ -2005,7 +1999,7 @@ local function frame(dt: number)
 		return
 	end
 	if quiet and os.clock() >= nextVeil then
-		nextVeil = os.clock() + 0.5 -- heroes who join or respawn mid-prologue are veiled too
+		nextVeil = os.clock() + 0.5 -- plates of heroes who join mid-prologue, and hub vehicles streaming in, are veiled too
 		veilOthers(true)
 	end
 	local o = StoryClient.opening

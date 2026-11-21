@@ -48,6 +48,9 @@ export type Seg = {
 	near: string?, -- what a miss looks like
 	spark: boolean?, -- the prompt fires the Spark (OpeningAct 1)
 	cue: boolean?, -- the device reports this beat done when the segment ends (OpeningAct 7)
+	-- the move ends in the air (the long hop's ledge): the body holds there, still, until the next move starts
+	-- (nate's playtest 2026-11-21: "the jumps aren't landing properly"; it used to drop off the wall while GRAB waited)
+	hang: boolean?,
 }
 
 -- The beats this module directs (Config.Story.opening.qte.beats)
@@ -355,6 +358,7 @@ local function chaseHop(Config: any, o: any, hop: number): { Seg }
 			height = h * 0.6,
 			clip = "arc",
 			land = "wallGrab",
+			hang = true,
 			wait = "leapCrouch",
 			shot = "side",
 			cut = true,

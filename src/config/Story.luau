@@ -1137,6 +1137,10 @@ return {
 			grantRate = 140, -- studs a second of travel the server grants on the directed beats (the drop falls fast)
 			suitMin = 1.0, -- the suit beat's least seconds before the device's "suit snapped" counts
 			startReach = 30, -- a directed move waits until the body is this near its start (a cut's placing arrived)
+			-- (nate's playtest 2026-11-21: "the jumps aren't landing properly") a move's landing (Fx.PrologueQte settle):
+			-- a body more than `flat` studs to the side of its spot or `high` above or below the real surface there
+			-- (looked for from `above` over the spot down to `below` under it) is set on that surface as it lands
+			land = { flat = 4, high = 3, above = 14, below = 20 },
 			slowMo = 0.35, -- the hero's clips run this slow on the device while a prompt waits (and on the big leap)
 			fightWord = "FIGHT!", -- the handoff banner as the subway fight starts (control and the HUD come back)
 		},
@@ -1151,6 +1155,9 @@ return {
 		-- hero's spot, a tower within `reach` studs between minHeight and maxHeight tall and minWidth wide; the
 		-- street `streetOut` studs off its face. `film = false` falls back to the comic page.
 		film = {
+			-- (nate's playtest 2026-11-21) the cold open's CAPELINE slam holds `hold` s, then fades and is gone in
+			-- `out` s (outline too), before the world's exposition shots start
+			titleHold = { hold = 1.2, out = 0.35 },
 			on = true,
 			seconds = 45,
 			reach = 320,
@@ -1211,7 +1218,34 @@ return {
 			slab = 10, -- studs deep
 			rubble = 4, -- the pile left behind is this tall (it shuts the way back)
 		},
-		fight = { fake = "Skylance", hpMult = 0.55, dmg = 0.35, lowHealth = 0.3 }, -- ends at the face crack
+		-- (nate's playtest 2026-11-21: "Skylance fight is very disappointing") a longer fight: more health (still
+		-- ending at the face crack, half of it), a boss bar, and the telegraphed attacks below on top of its AI.
+		-- lowHealth: the hero this low ends the fight early (the swarm); it was 0.3 and the script's hits would
+		-- cut the fight short at that
+		fight = { fake = "Skylance", hpMult = 0.9, dmg = 0.3, lowHealth = 0.2 }, -- ends at the face crack
+		-- the fight's boss script (Shared.FakeBoss): phase lines (health fractions; it cracks at 0.5), the first
+		-- attack after `first` s, `gap` s between attacks by phase, a phase break's `breakFor` s untouchable plus
+		-- `afterBreak` before the next attack; each attack's telegraph (`warn` s), size and damage (a fraction of
+		-- the hero's max health; the prologue's floor never lets the hero fall)
+		boss = {
+			phases = { 0.84, 0.67 },
+			first = 2.5,
+			gap = { 2.6, 2.0, 1.5 },
+			breakFor = 1.8,
+			afterBreak = 0.8,
+			drones = { phase = 2, kind = "SparkDrone", count = 2, dmg = 0.1 },
+			attacks = {
+				dash = { length = 56, width = 8, warn = 1.0, warnFast = 0.75, hurt = 0.1, spread = 22 },
+				rain = { count = 4, spread = 11, r = 6, warn = 1.25, hurt = 0.08 },
+				cyclone = { r = 15, warn = 1.1, hurt = 0.1 },
+			},
+			-- each phase break's name card: Skylance's name with the phase's word, its line under it (DRAFT words)
+			lines = {
+				[2] = "You're quick. I'm QUICKER.",
+				[3] = "Enough! Overdrive!",
+			},
+			cards = { [2] = "SPEAR RAIN", [3] = "OVERDRIVE" },
+		},
 		-- the Crane Troopers; in the subway each starts at least `margin` studs inside the fight chamber's walls
 		swarm = { kind = "SparkDrone", count = 7, ring = 22, margin = 5, dmg = 0.12, lowHealth = 0.35 },
 		reward = { level = 3, skillPoints = 1 }, -- level 3 and Flight, as the old opening paid

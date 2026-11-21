@@ -190,9 +190,14 @@ local function slamTitle()
 		return
 	end
 	t.Visible = true
+	t.Position = UDim2.fromScale(0.5, 0.42)
 	t.Size = UDim2.fromScale(2.2, 0.66)
 	t.TextTransparency = 0.4
 	t.Rotation = -8
+	local stroke = t:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Transparency = 0
+	end
 	TweenService:Create(t, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Size = UDim2.fromScale(0.7, 0.22),
 		TextTransparency = 0,
@@ -202,13 +207,24 @@ local function slamTitle()
 		CameraController.shake(0.35, 1.4)
 		AudioController.play("crater", nil, { volume = 0.9, pitch = 0.8 })
 	end)
-	-- it holds, then drifts up and out as the world's beats start
-	task.delay(1.6, function()
-		if title == t then
-			TweenService:Create(t, TweenInfo.new(0.4), {
+	-- it holds, then drifts up and out as the world's beats start. (nate's playtest 2026-11-21: "the capeline text is
+	-- in the way of the exposition cutscene") its ink outline (a UIStroke, which TextTransparency does not fade)
+	-- fades with it, and the label is hidden once it is out, so nothing of it stays over the world's shots
+	local F = Config.Story.opening.film.titleHold
+	task.delay(F.hold, function()
+		if title == t and t.Visible then
+			TweenService:Create(t, TweenInfo.new(F.out), {
 				Position = UDim2.fromScale(0.5, 0.3),
 				TextTransparency = 1,
 			}):Play()
+			if stroke then
+				TweenService:Create(stroke, TweenInfo.new(F.out), { Transparency = 1 }):Play()
+			end
+			task.delay(F.out, function()
+				if title == t then
+					t.Visible = false
+				end
+			end)
 		end
 	end)
 end
@@ -661,6 +677,11 @@ local function step()
 	end
 	local t = CinemaClient.time()
 	buildAhead(t)
+	-- the title never outlives the cold open (a held or skipped frame can stall its tweens)
+	local tl = title
+	if tl and tl.Visible and t > fl.coldOpen + 0.5 then
+		tl.Visible = false
+	end
 	for _, a in order do
 		local model = a.model
 		if model and not a.dead then

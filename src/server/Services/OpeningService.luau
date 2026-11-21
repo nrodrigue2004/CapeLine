@@ -48,6 +48,7 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local OpeningPlan = require(Shared:WaitForChild("OpeningPlan"))
 local PocketLayout = require(Shared:WaitForChild("PocketLayout"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
+local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
 local StoryPlan = require(Shared:WaitForChild("StoryPlan"))
 local Progress = require(Shared:WaitForChild("Progress"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
@@ -71,6 +72,7 @@ local MoveGuard = require(script.Parent.MoveGuard)
 local StoryService = require(script.Parent.StoryService)
 local Analytics = require(script.Parent.Analytics)
 local CinemaService = require(script.Parent.CinemaService)
+local PhaseService = require(script.Parent.PhaseService)
 
 local OpeningService = {}
 
@@ -113,6 +115,12 @@ type Run = {
 	askAt: number?,
 	pickDone: number?,
 	paused: number,
+	-- (nate's playtest 2026-11-21: "could another player try to mess with me mid prologue. It needs to work like the
+	-- missions do") the run's own private phase (PhaseService, as a mission run's): no other hero sees, touches,
+	-- throws, grabs or pings this hero, and this hero sees none of them, from the ceremony to the end
+	phase: number?,
+	-- the subway fight's boss script (Shared.FakeBoss; nil outside the fight) and the phase the device was told
+	boss: FakeBoss.State?,
 	-- first-30: a prologue prompt waiting for its press on the device (OpeningAct 8 / 9) holds the beat's stuck
 	-- clock, the Spark's own backstop and the whole prologue's timeout, up to Config's qte.waitMax s in all
 	qteUp: boolean?,
@@ -244,6 +252,8 @@ local function send(r: Run)
 		-- act1-choices: the Ceremony's choice card is up (the device holds the moment as a camera beat)
 		choosing = if r.askAt ~= nil and r.pickDone == nil then true else nil,
 		fake = r.fakeId,
+		-- the subway fight's phase (Shared.FakeBoss): the device's boss bar, name card and phase-break moment
+		bossPhase = if r.boss then r.boss.phase else nil,
 		hop = r.hop,
 		-- the scene (the client builds the props, crowd and camera from these)
 		hall = route.hall,
@@ -273,6 +283,89 @@ local function send(r: Run)
 	})
 end
 
+-- The subway fight's boss script (Shared.FakeBoss; nate's playtest 2026-11-21: "Skylance fight is very
+-- disappointing"): telegraphs to the hero's device as Boss.Attack events (WorldFx draws them as for the world
+-- bosses), strikes that land on the hero hurt it (an Acrobat's flip dodges them, the prologue's floor keeps it up),
+-- a LANCE DASH carries Skylance down its lane, a phase break holds it untouchable for a moment, calls its drones
+-- in phase 2 and tells the device (bossPhase: the name card, impact frame and line)
+local bossAdd: (Run, string, Vector3) -> ()
+local function bossTick(r: Run, pos: Vector3, now: number)
+	local st = r.boss
+	local fid = r.fakeId
+	local fake = fid and EnemyService.get(fid)
+	if not st or not fid or not fake or not fake.alive then
+		return
+	end
+	local K = O.boss
+	local frac = fake.health / math.max(1, fake.maxHealth)
+	local floorY = if r.lane then r.lane.floorY else pos.Y - 3
+	local function inside(x: number, z: number): (number, number)
+		if r.lane then
+			return PocketLayout.chamberPoint(Config, r.lane, x, z, 4)
+		end
+		return x, z
+	end
+	local wasOpen = FakeBoss.open(st, now)
+	for _, ev in FakeBoss.step(Config, st, now, frac, fake.x, fake.z, pos.X, pos.Z, math.random()) do
+		if ev.kind == "break" then
+			EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = true })
+			local D = K.drones
+			if ev.phase == D.phase then
+				for k = 1, D.count do
+					local a = k / D.count * math.pi * 2
+					local x, z = inside(fake.x + math.cos(a) * 14, fake.z + math.sin(a) * 14)
+					bossAdd(r, D.kind, Vector3.new(x, floorY + 3, z))
+				end
+			end
+			send(r)
+			-- the phase break's slow-motion moment on the hero's device (FinisherFx bossPhase: hit stop, impact
+			-- frames); no world boss is drawn for it, so WorldFx leaves it be
+			Net.fire("BossAttack", r.player, {
+				k = "phase",
+				phase = ev.phase,
+				x = fake.x,
+				y = floorY,
+				z = fake.z,
+				by = r.player.UserId,
+				story = true,
+			})
+		elseif ev.kind == "warn" or ev.kind == "strike" then
+			local a = ev.attack :: FakeBoss.Attack
+			if ev.kind == "warn" and a.shape == "circles" then
+				for _, p in a.points or {} do
+					p[1], p[2] = inside(p[1], p[2])
+				end
+			end
+			Net.fire("BossAttack", r.player, {
+				k = ev.kind,
+				a = a.id,
+				shape = a.shape,
+				x = a.x,
+				y = floorY,
+				z = a.z,
+				r = a.r,
+				t = a.warn,
+				points = a.points,
+				length = a.length,
+				width = a.width,
+				story = true, -- the prologue's own: no world boss drawn for it
+			})
+			if ev.kind == "strike" then
+				if a.dash then
+					local x, z = inside(a.dash[1], a.dash[2])
+					EnemyService.place(fid, Vector3.new(x, floorY, z))
+				end
+				if FakeBoss.hits(a, pos.X, pos.Z) then
+					HeroService.damage(r.hero, r.hero.maxHealth * a.hurt, { boss = true, story = true })
+				end
+			end
+		end
+	end
+	if not wasOpen and FakeBoss.open(st, now) then
+		EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = false })
+	end
+end
+
 local function clearEnemies(r: Run)
 	for id in r.enemies do
 		EnemyService.remove(id)
@@ -293,6 +386,14 @@ local function spawn(r: Run, kind: string, pos: Vector3, scripted: boolean?, bou
 		EnemyService.solo(id, r.hero.id, bounds) -- this hero's alone, nobody else's to see or hit
 	end
 	return id
+end
+
+bossAdd = function(r: Run, kind: string, at: Vector3)
+	local id = spawn(r, kind, at, nil, room(r))
+	if id then
+		EnemyService.tune(id, { dmgMult = O.boss.drones.dmg })
+		send(r) -- the device draws the story's robots only (mine)
+	end
 end
 
 -- A guided hop is coming (OpeningPlan.HOPS): grant the travel to the beat's target so MoveGuard accepts the arc
@@ -468,9 +569,11 @@ local function enter(r: Run, step: string)
 		if id then
 			EnemyService.tune(id, { hpMult = O.fight.hpMult, dmgMult = O.fight.dmg })
 			r.fakeId = id
+			r.boss = FakeBoss.new(Config, os.clock()) -- (nate's playtest 2026-11-21) a real boss fight
 		end
 		r.hero.floor = FLOOR -- the prologue never defeats its hero
 	elseif step == "swarm" then
+		r.boss = nil
 		track(r, "fake_cracked")
 		local fake = r.fakeId and EnemyService.get(r.fakeId)
 		if fake and fake.alive then
@@ -556,6 +659,7 @@ function OpeningService.finish(player: Player)
 	reward(r)
 	GearService.setStreet(player, false)
 	runs[player] = nil
+	PhaseService.close(r.phase)
 	r.hero.scene = nil
 	r.hero.floor = nil
 	Net.fire("OpeningState", player, { step = 0, next = O.next })
@@ -574,6 +678,7 @@ function OpeningService.stop(player: Player)
 	StoryService.cancelAsk(player)
 	GearService.setStreet(player, false)
 	runs[player] = nil
+	PhaseService.close(r.phase)
 	r.hero.scene = nil
 	r.hero.floor = nil
 	Net.fire("OpeningState", player, { step = 0 })
@@ -658,6 +763,8 @@ function OpeningService.start(player: Player, force: boolean?): boolean
 	runs[player] = r
 	hero.scene = "opening"
 	hero.floor = FLOOR -- OpeningService.finish (or stop) clears it
+	r.phase = PhaseService.open()
+	PhaseService.join(r.phase, hero)
 	task.spawn(function()
 		local t0 = os.clock()
 		while not player.Character and os.clock() - t0 < 10 do
@@ -838,6 +945,7 @@ local function step(r: Run, now: number, dt: number)
 	elseif s == "tunnel" then
 		tunnelTick(r, pos)
 	elseif s == "fight" then
+		bossTick(r, pos, now)
 		local fake = r.fakeId and EnemyService.get(r.fakeId)
 		local cracked = not fake
 			or not fake.alive
@@ -985,6 +1093,7 @@ function OpeningService.init()
 			freeLane(r)
 			holdRow(r, false)
 			runs[player] = nil
+			PhaseService.close(r.phase)
 		end
 	end)
 	local acc = 0
