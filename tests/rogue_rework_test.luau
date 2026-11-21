@@ -526,9 +526,9 @@ return function(T: any)
 		local IC = Config.Icons
 		local last = #IC.sheets
 		each(function(id, _, _)
-			check(IC.ability[id] ~= nil and IC.ability[id][1] == last, id .. " has its new icon")
+			check(IC.ability[id] ~= nil and IC.ability[id][1] == 14, id .. " has its new icon")
 		end)
-		check(IC.sheets[last].id == 0, "the new sheet waits for nate's upload")
+		check(IC.sheets[14].id ~= 0, "sheet 14 is uploaded (icons_14, 2026-11-21)")
 		-- phones: every move sits in an ordinary slot (a tap button, aim from the stick); others' weapons and the
 		-- constructs draw fewer on phones
 		each(function(id, _, _)
