@@ -420,6 +420,12 @@ function EnemyService.addBlocker(pos: Vector3, radius: number, untilT: number, k
 	EnemySim.addBlocker(sim, pos.X, pos.Y, pos.Z, radius, untilT, key)
 end
 
+-- Time (2026-11-21): the robots' shots inside move at mult of their speed until untilT (Dilation Dome, Zero Hour);
+-- key: the caster's solo key, like a blocker
+function EnemyService.addDrag(pos: Vector3, radius: number, untilT: number, mult: number, key: number?)
+	EnemySim.addDrag(sim, pos.X, pos.Y, pos.Z, radius, untilT, mult, key)
+end
+
 function EnemyService.now(): number
 	return sim.now
 end

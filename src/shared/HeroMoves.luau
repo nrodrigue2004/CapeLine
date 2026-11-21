@@ -4016,4 +4016,131 @@ C.elderwoodCall = S({
 	dip = -1.2,
 })
 
+-- Time (Mystic, 2026-11-21): precise and clockwork. Second Hand snaps two fingers forward like a clock hand on the
+-- tick; Skip Ahead flicks the body forward from a coiled crouch with the arms trailing back (a frame skipped); Dilation
+-- Dome pushes both palms slowly out and down as if pressing on thick air; Frozen Moment thrusts one open hand out and
+-- clenches it, the whole body locking still on the contact; Rewind sweeps an arm backwards round a full turn of the
+-- body, the other hand on the chest; Quickening winds a key at the chest with both hands, then flings them wide;
+-- Rust of Ages blows across a cupped palm in a low lean; Zero Hour raises both arms like clock hands to twelve, then
+-- brings them down and apart as time stops.
+C.tickFlick = S({
+	dur = 0.36,
+	a = 0.3,
+	c = 0.45,
+	R = {
+		w = { 40, 0, 10 },
+		h = { 92, 0, 6 },
+		f = { 88, 0, 8 },
+		e = { 110, 2, 8 },
+		wr = { 30, 0, -10 },
+	},
+	waist = { { 4, 16, 0 }, { -6, -20, 0 }, { -4, -14, 0 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.tickFlickL = HeroMoves.mirror(C.tickFlick)
+C.skipBlink = S({
+	dur = 0.5,
+	a = 0.4,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 20, 0, 30 }, h = { -50, 0, 30 }, f = { -40, 0, 24 }, e = { 60, 10, 20 }, wr = { 0, 0, 20 } },
+	L = {
+		w = { 20, 0, -30 },
+		h = { -50, 0, -30 },
+		f = { -40, 0, -24 },
+		e = { 60, 10, 20 },
+		wr = { 0, 0, -20 },
+	},
+	waist = { { 24, 0, 0 }, { -30, 0, 0 }, { -24, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 20, 0, 0 } },
+	legs = "step",
+	lift = -0.6,
+	dip = 0.2,
+})
+C.domeSpread = S({
+	dur = 0.9,
+	a = 0.35,
+	c = 0.7,
+	f = 0.85,
+	R = { w = { 100, 0, 10 }, h = { 70, 0, 40 }, f = { 64, 0, 46 }, e = { 120, 20, 30 }, wr = { -70, 0, 0 } },
+	L = {
+		w = { 100, 0, -10 },
+		h = { 70, 0, -40 },
+		f = { 64, 0, -46 },
+		e = { 120, 20, 30 },
+		wr = { -70, 0, 0 },
+	},
+	waist = { { 8, 0, 0 }, { -12, 0, 0 }, { -10, 0, 0 } },
+	neck = { { -6, 0, 0 }, { 10, 0, 0 } },
+	legs = "wide",
+	dip = -0.5,
+})
+C.momentLock = S({
+	dur = 0.75,
+	a = 0.3,
+	c = 0.4,
+	f = 0.85,
+	R = { w = { 60, 0, -20 }, h = { 95, 0, 0 }, f = { 95, 0, 0 }, e = { 120, 0, 0 }, wr = { -80, 0, 0 } },
+	waist = { { 10, 30, 0 }, { -10, -22, 0 }, { -10, -22, 0 } },
+	neck = { { 0, 20, 0 }, { 0, -10, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.rewindTurn = S({
+	dur = 0.9,
+	a = 0.25,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 90, 0, 60 }, h = { 60, 0, 120 }, f = { 30, 0, 80 }, e = { 40, 10, 30 }, wr = { 0, 40, 0 } },
+	L = { w = { 60, 0, 40 }, h = { 70, 0, 50 }, f = { 60, 0, 40 }, e = { 130, 130, 120 } },
+	waist = { { 6, 20, 0 }, { -6, -30, 0 }, { -4, -20, 0 } },
+	neck = { { 0, 30, 0 }, { 0, -30, 0 } },
+	legs = "back",
+	spin = 360,
+	lift = 0.3,
+})
+C.quickenWind = S({
+	dur = 0.8,
+	a = 0.45,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 70, 0, -30 }, h = { 80, 0, 90 }, f = { 90, 0, 100 }, e = { 120, 20, 10 }, wr = { 0, 90, 30 } },
+	L = {
+		w = { 70, 0, 30 },
+		h = { 80, 0, -90 },
+		f = { 90, 0, -100 },
+		e = { 120, 20, 10 },
+		wr = { 0, -90, -30 },
+	},
+	waist = { { 10, 0, 0 }, { -18, 0, 0 }, { -14, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -20, 0, 0 } },
+	legs = "rise",
+	dip = 0.4,
+})
+C.rustBreath = S({
+	dur = 0.75,
+	a = 0.35,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 60, 0, -40 }, h = { 85, 0, -10 }, f = { 85, 0, 0 }, e = { 120, 60, 50 }, wr = { -40, 0, 0 } },
+	waist = { { -6, 20, 0 }, { -24, -10, 0 }, { -20, -6, 0 } },
+	neck = { { 20, 0, 0 }, { 30, 0, 0 } },
+	legs = "step",
+	dip = -0.7,
+})
+C.zeroHour = S({
+	dur = 1.2,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 175, 0, 10 }, h = { 100, 0, 80 }, f = { 90, 0, 90 }, e = { 10, 0, 0 }, wr = { 0, 0, 0 } },
+	L = { w = { 175, 0, -10 }, h = { 100, 0, -80 }, f = { 90, 0, -90 }, e = { 10, 0, 0 }, wr = { 0, 0, 0 } },
+	waist = { { -16, 0, 0 }, { 10, 0, 0 }, { 8, 0, 0 } },
+	neck = { { -24, 0, 0 }, { 12, 0, 0 } },
+	legs = "wide",
+	lift = 0.5,
+	dip = -0.8,
+})
+
 return HeroMoves

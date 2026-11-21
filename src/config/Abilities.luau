@@ -563,7 +563,8 @@ add(30, "Weightless", {
 	cap = { name = "Zero G", set = { staminaFree = true } },
 })
 add(31, "Crush", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (no charge since 2026-11-21: the Time path's Rust of Ages took the Mystic's charge-up slot, so the count stays
+	-- inside the spec's "about 24" and Gravity keeps Repulse, its spec example)
 	set = "Pulse",
 	slot = "skill",
 	name = "Crush",
@@ -2831,6 +2832,213 @@ add(136, "Dawnburst", {
 	cap = { name = "Morning Light", set = { allyShield = 0.2 } },
 })
 
+---------------------------------------------------------------------------
+-- Time (Mystic, 2026-11-21; nate: "For mystic we can go dark, time, space, reality, soul." Time first): the hero
+-- bends the clock, not light or the mind. A clock-hand dart that strikes twice (its echo a beat later), a skip
+-- ahead through time that leaves the robots it passes behind, a dome where robots and their shots crawl, a robot
+-- frozen in one moment while every hit on it is banked and lands at once, a rewind to where the hero stood three
+-- seconds ago with the health it had then (capped), a haste for the party, a cone of years that rusts robots and
+-- crumbles walls, and Zero Hour: time stops in grey round the hero, robots and their bullets freeze, and when it
+-- starts again everything stacked lands at once. Server-run (CombatService, TimeService, Shared.TimeRules); every
+-- move has its own look (Config.Fx.paths.Time, Config.FxMoves). New row fields:
+--   drag        a field's robot shots move at this share of their speed inside it (0 stops them; EnemySim drag)
+--   stasis      a robot stunned by the move banks `stasis` of every hit it takes while frozen and takes it again at
+--               once when the moment breaks (+ stasisCoeff, a burst of stasisRadius with the capstone)
+--   pvpCC       crowd control on a player is never longer than this (PvP diminishing returns still apply)
+--   rewind      seconds back (TimeService's trail); rewindHeal: at most this share of max health restored
+--               (pvpRewindHeal when flagged)
+--   cdCut       seconds cut off every running skill cooldown of each hero the buff reaches (never supers)
+--   rust        robots hit take that much more damage for rustDur s, and decay: rustTicks hits of rustCoeff
+--   structAtEnd a field's destruction lands when it ends, not when it is cast
+---------------------------------------------------------------------------
+add(153, "SecondHand", {
+	set = "Time",
+	slot = "basic",
+	name = "Second Hand",
+	shape = "bolt",
+	-- a clock-hand dart, then its echo half a second later along the same line (C.echoDelay)
+	coeff = 0.55,
+	echo = 0.15, -- the echo is a small tick on top: the dart alone keeps the basics' kill time
+	cd = 0.5,
+	range = 50,
+	radius = 3,
+	pts = 0,
+})
+add(154, "SkipAhead", {
+	travel = true,
+	set = "Time",
+	slot = "skill",
+	name = "Skip Ahead",
+	shape = "dash",
+	-- the hero skips a moment forward and is simply further along; robots it passes are left behind in time
+	coeff = 0.8,
+	cd = 9,
+	range = 40,
+	width = 6,
+	time = 0.06,
+	status = "slow",
+	slow = 0.6,
+	statusDur = 1.5,
+	pts = 9,
+	mods = {
+		{ name = "Long Skip", mul = { range = 1.35 } },
+		{ name = "Afterimage", set = { echo = 0.6 } },
+	},
+	cap = { name = "Double Skip", set = { recast = true } },
+})
+add(155, "DilationDome", {
+	set = "Time",
+	slot = "skill",
+	name = "Dilation Dome",
+	shape = "field",
+	at = "aim",
+	-- a dome of slow time: robots inside crawl, and their shots creep through it at a fifth of their speed
+	coeff = 0.15,
+	cd = 16,
+	range = 40,
+	radius = 16,
+	duration = 5,
+	tick = 0.5,
+	status = "slow",
+	slow = 0.3,
+	pvpSlow = 0.6, -- a flagged hero inside crawls less (PvP stays fair)
+	statusDur = 0.7,
+	drag = 0.2,
+	pts = 12,
+	mods = {
+		{ name = "Wide Dome", mul = { radius = 1.3 } },
+		{ name = "Long Dome", add = { duration = 2 } },
+	},
+	cap = { name = "Stalled Hour", set = { drag = 0.05, slow = 0.15 } },
+})
+add(156, "FrozenMoment", {
+	set = "Time",
+	slot = "skill",
+	name = "Frozen Moment",
+	shape = "bolt",
+	-- one robot is frozen in a single moment; every hit on it is banked and lands again all at once when time
+	-- starts for it again
+	coeff = 0.6,
+	cd = 14,
+	range = 45,
+	radius = 4,
+	status = "stun",
+	statusDur = 2.5,
+	pvpCC = 1,
+	stasis = 0.5,
+	stasisCoeff = 0.8,
+	pts = 13,
+	mods = {
+		{ name = "Long Moment", add = { statusDur = 1 } },
+		{ name = "Heavy Moment", add = { stasis = 0.2 } },
+	},
+	cap = { name = "Shattered Moment", set = { stasisRadius = 12 } },
+})
+add(157, "Rewind", {
+	set = "Time",
+	slot = "skill",
+	name = "Rewind",
+	shape = "buff",
+	coeff = 0,
+	-- back to where the hero stood three seconds ago with the health it had then: at most 30% of max health comes
+	-- back (15% when flagged), never less than now, on a 20 s cooldown (TimeService, Shared.TimeRules)
+	cd = 20,
+	buff = "mitigation",
+	value = 0.25,
+	duration = 1,
+	rewind = 3,
+	rewindHeal = 0.3,
+	pvpRewindHeal = 0.15,
+	pts = 11,
+	mods = {
+		{ name = "Long Rewind", add = { rewind = 1 } },
+		{ name = "Mended Hour", add = { rewindHeal = 0.1 } },
+	},
+	-- the hero's afterimage stays where it left and bursts
+	cap = { name = "Paradox", set = { dropCoeff = 1.2, dropRadius = 12, dropDelay = 0.3 } },
+})
+add(158, "Quickening", {
+	set = "Time",
+	slot = "skill",
+	name = "Quickening",
+	shape = "buff",
+	coeff = 0,
+	-- the party's clocks run fast: quicker skills (attackSpeed shortens their cooldowns) and quicker feet
+	cd = 20,
+	buff = "attackSpeed",
+	value = 0.2,
+	duration = 6,
+	allies = true,
+	radius = 25,
+	extra = { { "speed", 0.25 } },
+	pts = 10,
+	mods = {
+		{ name = "Long Haste", add = { duration = 2 } },
+		{ name = "Wide Haste", mul = { radius = 1.4 } },
+	},
+	cap = { name = "Borrowed Time", set = { cdCut = 2 } },
+})
+add(159, "RustOfAges", {
+	charge = CHARGE, -- H2 charge-up power (the Mystic's: Crush gave its charge up, 2026-11-21)
+	set = "Time",
+	slot = "skill",
+	name = "Rust of Ages",
+	shape = "cone",
+	-- a cone of years: robots rust (slower, weaker armour, decaying) and the walls in front crumble with age
+	coeff = 1.1,
+	cd = 8,
+	range = 22,
+	cone = 50,
+	status = "slow",
+	slow = 0.65,
+	statusDur = 2.5,
+	rust = 0.15,
+	rustDur = 5,
+	rustCoeff = 0.15,
+	rustTicks = 4,
+	structDmg = 1200,
+	pts = 12,
+	mods = {
+		{ name = "Deep Rust", add = { rust = 0.1 } },
+		{ name = "Wide Years", mul = { cone = 1.4 } },
+	},
+	cap = { name = "Crumbling Years", set = { rustTicks = 6, rustCoeff = 0.25 } },
+})
+add(160, "ZeroHour", {
+	set = "Time",
+	slot = "super",
+	name = "Zero Hour",
+	shape = "field",
+	at = "here",
+	-- the Time super (nate 2026-11-21: supers "crazy damage and destruction"): time stops in grey round the hero.
+	-- Robots freeze where they stand (stunned every tick), their bullets hang in the air (drag 0), every hit on them is
+	-- banked (stasis) while the hero moves freely (selfBuff speed); when time starts again everything stacked lands at
+	-- once: the end hit, the banked damage, the robots thrown up, and the whole block breaks (structAtEnd: structDmg
+	-- x superStructMult as it ends). Players caught in it are stopped for pvpCC s at most, once (PvP diminishing
+	-- returns). x superMult at every rank.
+	coeff = 0.3,
+	cd = 100,
+	radius = 32,
+	duration = 4,
+	tick = 0.5,
+	status = "stun",
+	statusDur = 0.7,
+	pvpCC = 1,
+	drag = 0,
+	stasis = 0.5,
+	endCoeff = 4.5,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	structDmg = 4000,
+	structAtEnd = true,
+	selfBuff = "speed",
+	selfValue = 0.35,
+	selfDur = 4,
+	pts = 20,
+	mods = { { name = "Wide Stop", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Stopped Clock", set = { endCoeff = 6.0 } },
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -2844,7 +3052,7 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 19 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature 2026-11-21), in archetype order
+	-- the 20 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature and Time 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -2866,6 +3074,7 @@ return {
 		"Light",
 		"Colossus",
 		"Nature", -- 19th (2026-11-21), last so every older path index keeps its place
+		"Time", -- 20th (the Mystic's fifth, 2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -2887,6 +3096,7 @@ return {
 		Spirit = "Spirit",
 		Light = "Light",
 		Nature = "Nature",
+		Time = "Time",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -2908,6 +3118,7 @@ return {
 		Spirit = { 110, 255, 230 },
 		Light = { 255, 250, 200 },
 		Nature = { 60, 185, 80 }, -- leaf green (Earth is brown stone, Beast yellow-green)
+		Time = { 225, 190, 110 }, -- old brass and sand (Light is pale cream, Martial warm yellow)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -2959,6 +3170,7 @@ return {
 		Spirit = { "SpiritRide", "GuardianRush" },
 		Light = { "LightRail", "PrismBeam" },
 		Nature = { "PetalGlide", "SproutBrood" },
+		Time = { "SkipAhead", "FrozenMoment" },
 	},
 	defaultLoadout = {
 		set = "Volt",

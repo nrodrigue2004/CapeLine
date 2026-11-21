@@ -180,6 +180,47 @@ TRAIL.vine = function(from, to, x) -- Nature: a thorny vine twists along behind,
 		prev = at
 	end
 end
+-- Time (2026-11-21)
+local BRASS = Color3.fromRGB(205, 160, 80)
+local RUST = Color3.fromRGB(176, 92, 46)
+TRAIL.ticks = function(from, to, x) -- clock ticks stand along the flight and blink out one after another
+	local d = (to - from).Unit
+	local right = basis(d)
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local at = from:Lerp(to, t)
+		local tk = K.part(
+			Vector3.new(0.12 * x.s, 0.9 * x.s, 0.12 * x.s),
+			CFrame.lookAt(at, at + right) * CFrame.Angles(0, 0, if i % 3 == 0 then 0 else math.rad(90)),
+			if x.an then WHITE else BRASS:Lerp(x.color, 0.3)
+		)
+		K.fade(tk, 0.12, nil, 0.06 * i)
+	end
+end
+TRAIL.ghost = function(from, to, x) -- see-through afterimages of the hero, each fainter, fade in a row
+	local d = to - from
+	local flat = Vector3.new(d.X, 0, d.Z)
+	local look = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local body = K.part(
+			Vector3.new(1.8, 3.4, 0.9) * x.s,
+			CFrame.lookAt(at, at + look),
+			if x.an then WHITE else x.accent
+		)
+		body.Material = Enum.Material.ForceField
+		body.Transparency = 0.35 + i * 0.1
+		local head = K.part(
+			Vector3.one * 0.9 * x.s,
+			CFrame.new(at + Vector3.new(0, 2.3 * x.s, 0)),
+			x.color,
+			Enum.PartType.Ball
+		)
+		head.Transparency = 0.5 + i * 0.08
+		K.fade(body, 0.35, nil, 0.05 * i)
+		K.fade(head, 0.35, nil, 0.05 * i)
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Hits: what lands on every hit and at the move's area (pos; dir from the hit into the target)
@@ -409,6 +450,98 @@ HIT.spores = function(pos, x) -- puffballs swell and burst into a golden spore c
 		K.fade(puff, 0.3, { Size = Vector3.one * 2.4 * x.s }, 0.08 * i)
 	end
 end
+-- Time (2026-11-21)
+HIT.clock = function(pos, x) -- a small clock face stands on the hit, its one hand sweeps back a quarter
+	local cf = K.facing(pos)
+	local face = K.part(
+		Vector3.new(0.1, 2.2 * x.s, 2.2 * x.s),
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		Color3.fromRGB(245, 236, 210),
+		Enum.PartType.Cylinder
+	)
+	face.Material = Enum.Material.SmoothPlastic
+	face.Transparency = 0.4
+	K.fade(face, 0.3, nil, 0.1)
+	if x.n >= 2 then
+		local hand = K.part(
+			Vector3.new(0.12 * x.s, 0.9 * x.s, 0.12),
+			cf * CFrame.new(0, 0.45 * x.s, -0.1),
+			if x.an then WHITE else x.color
+		)
+		TweenService:Create(hand, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+			CFrame = cf * CFrame.Angles(0, 0, math.rad(90)) * CFrame.new(0, 0.45 * x.s, -0.1),
+		}):Play()
+		K.fade(hand, 0.2, nil, 0.2)
+	end
+	if x.n >= 3 then
+		local rim =
+			K.part(Vector3.new(0.15, 2.4 * x.s, 2.4 * x.s), face.CFrame, BRASS, Enum.PartType.Cylinder)
+		rim.Transparency = 0.2
+		K.fade(rim, 0.3, { Size = Vector3.new(0.05, 3.2 * x.s, 3.2 * x.s) }, 0.05)
+	end
+end
+HIT.ripple = function(pos, x) -- rings of bent air ripple out flat and slowly, one after another
+	local g = K.groundBelow(pos, 8) + Vector3.new(0, 0.2, 0)
+	for i = 1, x.n do
+		task.delay((i - 1) * 0.12, function()
+			K.disc(g, UP, (2 + i * 1.6) * x.s, if x.an then WHITE else x.accent, 0.5, 0.08)
+		end)
+	end
+end
+HIT.gears = function(pos, x) -- gears spin out of the hit and slow to a stop as they fall
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + math.random() * 0.4
+		local out = Vector3.new(math.cos(a), 0.4 + math.random() * 0.4, math.sin(a))
+		local g = K.PIECE.cog((0.9 + (i % 2) * 0.5) * x.s, tone(x, i))
+		local cf = CFrame.lookAt(pos, pos + out)
+		g.CFrame = cf
+		local to = pos + out * 4 * x.s - Vector3.new(0, 1.5, 0)
+		K.fade(g, 0.55, { CFrame = CFrame.lookAt(to, to + out) * CFrame.Angles(math.rad(160), 0, 0) })
+	end
+end
+HIT.stillframe = function(pos, x) -- a still frame snaps round the target: four corner brackets and a white blink
+	local cf = K.facing(pos)
+	local col = if x.an then WHITE else x.accent
+	local half = 2.4 * x.s
+	for k = 0, math.min(3, x.n - 1) do
+		local sx = if k % 2 == 0 then 1 else -1
+		local sy = if k < 2 then 1 else -1
+		local at = cf * CFrame.new(sx * half, sy * half, 0)
+		local h = K.part(Vector3.new(1 * x.s, 0.15, 0.1), at * CFrame.new(-sx * 0.5 * x.s, 0, 0), col)
+		local v = K.part(Vector3.new(0.15, 1 * x.s, 0.1), at * CFrame.new(0, -sy * 0.5 * x.s, 0), col)
+		K.fade(h, 0.3, nil, 0.25)
+		K.fade(v, 0.3, nil, 0.25)
+	end
+end
+HIT.sand = function(pos, x) -- a burst of golden sand and a grain cloud that hangs (the pieces are the hourglass bulbs)
+	for i = 1, x.n do
+		local bulb = K.part(
+			Vector3.one * 1.2 * x.s,
+			CFrame.new(pos + Vector3.new(0, (i - 1.5) * 1.1 * x.s, 0)),
+			BRASS,
+			Enum.PartType.Ball
+		)
+		bulb.Material = Enum.Material.Glass
+		bulb.Transparency = 0.4
+		K.fade(bulb, 0.35, { Size = Vector3.one * 2.4 * x.s })
+	end
+end
+HIT.rust = function(pos, x) -- orange rust flakes peel off the target and drift down
+	for i = 1, x.n do
+		local off = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * 2.4 * x.s
+		local f = K.part(
+			Vector3.new(0.6, 0.08, 0.45) * x.s,
+			CFrame.new(pos + off) * CFrame.Angles(i, i * 2, 0),
+			if x.an and i % 2 == 0 then WHITE else RUST
+		)
+		f.Material = Enum.Material.CorrodedMetal
+		K.fade(
+			f,
+			0.7,
+			{ CFrame = CFrame.new(pos + off - Vector3.new(0, 2.5, 0)) * CFrame.Angles(i * 2, i, 1) }
+		)
+	end
+end
 HIT.rune = function(pos, x) -- a rune circle under the target
 	K.disc(K.groundBelow(pos, 8) + Vector3.new(0, 0.1, 0), UP, 3.5 * x.s, x.accent, 0.5, 0.08)
 end
@@ -573,6 +706,45 @@ FLAIR.blossom = function(o, feet, _d, x) -- Nature: petals swirl up round the bo
 		})
 	end
 end
+-- Time (2026-11-21)
+FLAIR.hourglass = function(o, _feet, d, x) -- an hourglass turns over before the chest, its sand pouring
+	local at = o + d * 1.2
+	local up = K.part(
+		Vector3.one * 0.9 * x.s,
+		CFrame.new(at + Vector3.new(0, 0.5 * x.s, 0)),
+		BRASS,
+		Enum.PartType.Ball
+	)
+	local dn = K.part(
+		Vector3.one * 0.9 * x.s,
+		CFrame.new(at - Vector3.new(0, 0.5 * x.s, 0)),
+		BRASS,
+		Enum.PartType.Ball
+	)
+	for _, b in { up, dn } do
+		b.Material = Enum.Material.Glass
+		b.Transparency = 0.3
+	end
+	if x.n >= 3 then
+		local frame =
+			K.part(Vector3.new(1.3, 0.12, 1.3) * x.s, CFrame.new(at), if x.an then WHITE else x.color)
+		K.fade(frame, 0.35, nil, 0.1)
+	end
+	-- turned over: the bulbs swap
+	K.fade(up, 0.35, { CFrame = CFrame.new(at - Vector3.new(0, 0.5 * x.s, 0)) })
+	K.fade(dn, 0.35, { CFrame = CFrame.new(at + Vector3.new(0, 0.5 * x.s, 0)) })
+end
+FLAIR.gears = function(o, _feet, d, x) -- gears mesh and spin round the hand
+	local hand = o + d * 1.3
+	local right = basis(d)
+	for i = 1, x.n do
+		local off = right * (if i % 2 == 0 then 0.7 else -0.7) * x.s + Vector3.new(0, (i - 2) * 0.6, 0)
+		local g = K.PIECE.cog((0.8 + (i % 2) * 0.4) * x.s, tone(x, i))
+		local cf = CFrame.lookAt(hand + off, hand + off + d) * CFrame.Angles(0, math.rad(90), 0)
+		g.CFrame = cf
+		K.fade(g, 0.4, { CFrame = cf * CFrame.Angles(math.rad(if i % 2 == 0 then 120 else -120), 0, 0) })
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Screens: a super's moment on the caster's screen (pooled frames, made once)
@@ -682,6 +854,55 @@ SCREEN.slowmo = function(tint, _style, hold)
 			TweenService:Create(e, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
 		end
 	end)
+end
+-- Time's Zero Hour (2026-11-21): the world drains to grey for the whole stop, its edges hold the path's glow; one
+-- ColorCorrection made once and tweened (cheap on phones: nothing in the world is recoloured). AbilityFx.grey is
+-- also how Fx.TimeFx greys the screen of every other player standing inside a stop.
+local greyCC: ColorCorrectionEffect? = nil
+local greyUntil = 0
+function AbilityFx.grey(hold: number, tint: Color3?)
+	greyUntil = math.max(greyUntil, os.clock() + hold)
+	local cc = greyCC
+	if not cc then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "ZeroHourScreen"
+		made.Enabled = true
+		made.Parent = game:GetService("Lighting")
+		greyCC = made
+		cc = made
+	end
+	local c = cc :: ColorCorrectionEffect
+	TweenService:Create(c, TweenInfo.new(0.12), {
+		Saturation = -1,
+		Contrast = 0.15,
+		Brightness = -0.04,
+		TintColor = Color3.fromRGB(232, 236, 245),
+	}):Play()
+	for _, e in edges do
+		if tint then
+			e.BackgroundColor3 = tint
+		end
+		TweenService:Create(e, TweenInfo.new(0.12), { BackgroundTransparency = 0.55 }):Play()
+	end
+	task.delay(hold, function()
+		if os.clock() < greyUntil - 0.05 then
+			return -- a longer stop still holds it
+		end
+		-- time starts again: a white blink and the colour floods back
+		K.flashScreen(Color3.new(1, 1, 1), 0.15, 0.5)
+		TweenService:Create(c, TweenInfo.new(0.25), {
+			Saturation = 0,
+			Contrast = 0,
+			Brightness = 0,
+			TintColor = Color3.new(1, 1, 1),
+		}):Play()
+		for _, e in edges do
+			TweenService:Create(e, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+		end
+	end)
+end
+SCREEN.grey = function(tint, _style, hold)
+	AbilityFx.grey(hold or 4, tint)
 end
 SCREEN.pulse = function(tint) -- three quick pulses
 	for k = 0, 2 do
@@ -845,6 +1066,11 @@ end
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast
+end
+
+-- CombatFx's drawing kit (nil before init), for the Time path's own moments (Fx.TimeFx)
+function AbilityFx.kit(): any
+	return K
 end
 
 -- the names each table draws (tests read the source for "TRAIL.<name> = function" and so on)

@@ -27,6 +27,7 @@ local PieceKits = require(Shared:WaitForChild("PieceKits"))
 local WeaponKit = require(Shared:WaitForChild("WeaponKit"))
 local BodyFit = require(Shared:WaitForChild("BodyFit"))
 local MeshFix = require(Shared:WaitForChild("MeshFix"))
+local FlatFace = require(Shared:WaitForChild("FlatFace"))
 
 local LookKit = {}
 
@@ -2399,6 +2400,9 @@ function LookKit.build(char: Model, look: any, weapon: any?): Folder
 			local drawnFace = faceKit ~= nil and not (RETIRED.face and not catalogId(faceKit))
 			decal.Transparency = if drawnFace or hidesFace then 1 else 0
 			guardFace(head :: BasePart, decal :: Decal, tex)
+			-- 2026-11-21 (nate: "the faces show up on like the top corner of each head model but the middle one is
+			-- just the regular roblox smile"): drawn flat on the head's front (Shared.FlatFace), every character
+			FlatFace.apply(head)
 		end
 	end
 	local e = kitOf("emblem")

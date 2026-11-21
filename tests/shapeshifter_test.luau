@@ -1,7 +1,7 @@
 -- The Shapeshifter class, step 1 (nate 2026-11-21: "Own 5th class", "kinda like ant man + beast boy"; paths: Size
 -- first, then Nature, then Time). Checked here:
 --   * the 5th archetype: its base numbers between the Rogue and the Powerhouse, its Adapt passive, every path in
---     exactly one archetype, 19 paths and 152 powers (Nature since 2026-11-21), the creator's and the network's numbers
+--     exactly one archetype, 20 paths and 160 powers (Nature and Time since 2026-11-21), the creator's and the network's numbers
 --   * the Size path (id Colossus, moved from Powerhouse): Shrink as a real 25 s form (tiny, fast, hard to hit, its
 --     hits crit), Grow longer and stronger, Titan Form wrecks more
 --   * the Beast path (Powerhouse, in Colossus's place): 8 original abilities, Wild Mend's self-healing, a super of
@@ -67,7 +67,7 @@ return function(T: any)
 		"ApexRampage",
 	}
 
-	test("Shapeshifter: a 5th archetype with its own numbers and passive; 19 paths, 152 powers", function()
+	test("Shapeshifter: a 5th archetype with its own numbers and passive; 20 paths, 160 powers", function()
 		check(
 			#CL.order == 5 and CL.order[5] == "Shapeshifter",
 			"the Shapeshifter is fifth (old numbers keep theirs)"
@@ -101,13 +101,13 @@ return function(T: any)
 				n += 1
 			end
 		end
-		check(n == 19 and #A.sets == 19, "19 paths")
+		check(n == 20 and #A.sets == 20, "20 paths")
 		for _, set in A.sets do
 			check(owner[set] ~= nil, set .. " has an archetype")
 			check(AbilityRules.pathReady(Config, set), set .. " is playable")
 			check(#rowsOf(set) == 8, set .. " has 8 abilities")
 		end
-		check(#A.order == 152, "152 powers")
+		check(#A.order == 160, "160 powers")
 		check(A.setName.Colossus == "Size" and A.setName.Beast == "Beast", "shown as Size and Beast")
 		check(AbilityRules.archetypeOf(Config, "Colossus") == "Shapeshifter", "Size is the Shapeshifter's")
 		check(AbilityRules.archetypeOf(Config, "Beast") == "Powerhouse", "Beast is the Powerhouse's")
@@ -116,7 +116,7 @@ return function(T: any)
 			#ProfileSchema.ARCHETYPES == 5 and ProfileSchema.ARCHETYPES[5] == "Shapeshifter",
 			"save archetypes"
 		)
-		check(#ProfileSchema.PATHS == 19, "save paths")
+		check(#ProfileSchema.PATHS == 20, "save paths")
 		for i, set in A.sets do
 			check(ProfileSchema.PATHS[i] == set, "save path " .. i .. " is " .. set)
 			check(ProfileSchema.PATH_ARCH[set] == owner[set], set .. "'s archetype in the save")
@@ -130,7 +130,7 @@ return function(T: any)
 		check(not CreatorRules.pickOk(Config, "Powerhouse", "Colossus", "hero"), "Size is no Powerhouse path")
 		local create = Remotes.HeroCreate.schema[3]
 		check(create.max == #CL.order, "Hero.Create takes archetype 1-5")
-		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes every path (1-19)")
+		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes every path (1-20)")
 		check(A.starter.Beast ~= nil and #A.starter.Beast == 2, "Beast's starter skills")
 		-- the evil twin knows Beast's fighting style
 		check(Config.Enemies.EvilTwin.twin.paths.Beast ~= nil, "the evil twin fights as a Beast")

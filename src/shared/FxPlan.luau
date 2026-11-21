@@ -235,6 +235,7 @@ FxPlan.HEADS = {
 	"wisp",
 	"lance",
 	"thorn", -- Nature (2026-11-21): a spinning thorn dart with a leaf fletch
+	"clockhand", -- Time (2026-11-21): a brass clock hand spinning end over end, ticks trailing
 }
 FxPlan.MARKS = {
 	"none",
@@ -256,6 +257,7 @@ FxPlan.MARKS = {
 	"prism",
 	"claw",
 	"thornburst", -- Nature (2026-11-21): thorns jab out of the hit, petals scatter
+	"clockface", -- Time (2026-11-21): a clock face stamps on the hit, its hands spin backwards
 }
 FxPlan.CASTS = {
 	"none",
@@ -284,6 +286,14 @@ FxPlan.CASTS = {
 	"sprout",
 	"pollen",
 	"bark",
+	-- Time (2026-11-21): a dial opens behind the hero (the path's), a still frame snaps round the hand (Frozen Moment),
+	-- sand runs back up into the hero (Rewind), gears spin up round the legs (Quickening), rust flakes off the hand
+	-- (Rust of Ages)
+	"dial",
+	"freeze",
+	"rewind",
+	"haste",
+	"rust",
 }
 FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
@@ -303,6 +313,7 @@ FxPlan.PIECES = {
 	"flake",
 	"thorn", -- Nature (2026-11-21): a hooked green thorn
 	"petal", -- Nature: a blossom petal
+	"cog", -- Time (2026-11-21): a brass gear wheel with teeth
 }
 FxPlan.SUPERS = {
 	"none",
@@ -324,6 +335,7 @@ FxPlan.SUPERS = {
 	"dawn",
 	"rampage",
 	"elderwood", -- Nature Elderwood Rising (2026-11-21): a colossal tree erupts out of the street
+	"zerohour", -- Time Zero Hour (2026-11-21): time stops in grey under a great clock in the sky
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -364,8 +376,21 @@ end
 
 -- the names a recipe may use; AbilityFx has one drawing for each (tests check both sides)
 -- vine (Nature, 2026-11-21): a thorny vine twists along behind
-FxPlan.TRAILS =
-	{ "none", "ribbon", "spiral", "beads", "zigzag", "twin", "comet", "wake", "sparkle", "smoke", "vine" }
+FxPlan.TRAILS = {
+	"none",
+	"ribbon",
+	"spiral",
+	"beads",
+	"zigzag",
+	"twin",
+	"comet",
+	"wake",
+	"sparkle",
+	"smoke",
+	"vine",
+	"ticks",
+	"ghost",
+}
 FxPlan.HITS = {
 	"none",
 	"ring",
@@ -388,6 +413,13 @@ FxPlan.HITS = {
 	"thorns",
 	"roots",
 	"spores",
+	-- Time (2026-11-21): a clock face, a ripple in the air, gears that spin out, a still frame, a sand burst, rust
+	"clock",
+	"ripple",
+	"gears",
+	"stillframe",
+	"sand",
+	"rust",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -406,8 +438,12 @@ FxPlan.FLAIRS = {
 	"rune",
 	"dust",
 	"blossom", -- Nature (2026-11-21): petals swirl up round the body
+	"hourglass", -- Time (2026-11-21): an hourglass turns over before the chest, sand pours
+	"gears", -- Time: gears mesh and spin round the hand
 }
-FxPlan.SCREENS = { "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo" }
+-- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
+FxPlan.SCREENS =
+	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey" }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 FxPlan.SKILL_SCREENS = { BulletTime = "slowmo" }
 -- screen moments that flash the whole screen (skipped with Reduce flashing on)

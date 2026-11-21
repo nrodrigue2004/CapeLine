@@ -231,6 +231,7 @@ return {
 		Spirit = { "WHOOSH!", "HWOOO!", "SHA-WOOM!" },
 		Light = { "TING!", "FWING!", "SHA-BLAAAM!" },
 		Nature = { "THWIP!", "SKRITCH!", "KA-BLOOOM!" }, -- 2026-11-21
+		Time = { "TIK!", "TOK!", "KLA-DONNNG!" }, -- 2026-11-21: a clock's tick, its tock, the great bell
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -733,6 +734,31 @@ return {
 				alpha = 0,
 				spin = 160,
 			},
+			-- Time (2026-11-21): golden sand grains that pour and hang (they fall slowly: time is thick round them), and
+			-- the small brass chime glints of a clock's ticking (the uploaded spark and star sheets, tinted; no upload)
+			sand = {
+				tex = "spark",
+				size = { 0.35, 0.25 },
+				life = { 0.9, 1.5 },
+				speed = { 2, 7 },
+				spread = 180,
+				drag = 3,
+				rise = -4,
+				light = 0.6,
+				alpha = 0,
+			},
+			chime = {
+				tex = "star",
+				size = { 1.1, 0 },
+				life = { 0.3, 0.5 },
+				speed = { 0, 3 },
+				spread = 180,
+				drag = 1,
+				rise = 1,
+				light = 1,
+				alpha = 0,
+				spin = 30,
+			},
 			-- every ability's own look (Config.FxMoves): both lie flat on the ground
 			rune = { -- a rune circle that opens under a target or the caster's feet
 				tex = "rune",
@@ -871,6 +897,13 @@ return {
 				charge = { pollen = 2, leaf = 1 },
 				super = { leaf = 18, petal = 14, pollen = 10, rock = 6, dust = 6 },
 			},
+			chrono = { -- Time (2026-11-21): sand, brass chimes and a dial's glyph (Light is sparks, Mind sigils alone)
+				impact = { sand = 4, chime = 1, glyph = 1 },
+				trail = { sand = 1, chime = 1 },
+				burst = { sand = 12, chime = 4, glyph = 1, wisp = 4 },
+				charge = { sand = 2, chime = 1 },
+				super = { sand = 20, chime = 8, glyph = 2, wisp = 8, dust = 6 },
+			},
 			gravity = {
 				impact = { implode = 1, wisp = 4, glow = 1 },
 				trail = { wisp = 1 },
@@ -934,6 +967,7 @@ return {
 			Spirit = "spirit",
 			Light = "light",
 			Nature = "verdant",
+			Time = "chrono",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1177,6 +1211,22 @@ return {
 			field = { piece = "petal", motion = "fall" },
 			charge = { piece = "petal", n = 6, radius = 2.4, spin = 4 },
 			super = { look = "elderwood", tint = { 90, 200, 100 } },
+		},
+		-- Time (Mystic, 2026-11-21): the clock. Its darts are brass clock hands (HEAD.clockhand), its hits stamp a clock
+		-- face whose hands spin backwards (MARK.clockface), its casts open a dial behind the hero with its ticks and
+		-- hands (CAST.dial), its areas hang slow gears in the air, its charge turns gears round the hand, its dashes
+		-- leave ghost afterimages, and Zero Hour stops time in grey under a great clock in the sky (SUPER.zerohour).
+		-- Light stays radiance, Mind sigils and eyes. PLACEHOLDER ART: part-built until the VFX pass.
+		Time = {
+			piece = "cog",
+			accent = { 120, 230, 255 },
+			head = "clockhand",
+			mark = "clockface",
+			cast = "dial",
+			dash = "afterimage",
+			field = { piece = "cog", motion = "orbit" },
+			charge = { piece = "cog", n = 4, radius = 2.4, spin = 3 },
+			super = { look = "zerohour", tint = { 225, 190, 110 } },
 		},
 		Pulse = {
 			piece = "ring",

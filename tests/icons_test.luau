@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 152, "152 powers (got " .. n .. ")")
+		check(n == 160, "160 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
@@ -110,11 +110,25 @@ return function(T: any)
 			end
 		end
 		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet (9), then
-		-- the Nature path's 8 (2026-11-21) on another (10), then the arsenal 4 weapons (2026-11-21) on another (11),
-		-- so the sheets uploaded before never change
-		check(count == 203 + 129 + 8 + 8 + 4, "352 cells (got " .. count .. ")")
+		-- the Nature path's 8 (2026-11-21) on another (10), then the Time path's 8 (2026-11-21) on another (11), then
+		-- the arsenal 4 weapons (2026-11-21) on another (12), so the sheets uploaded before never change
+		check(count == 203 + 129 + 8 + 8 + 8 + 4, "360 cells (got " .. count .. ")")
 		for _, wid in { 37, 38, 39, 40 } do
 			check(IC.weapon[wid][1] == #IC.sheets, "weapon " .. wid .. " is on the new last sheet")
+		end
+		for _, id in
+			{
+				"SecondHand",
+				"SkipAhead",
+				"DilationDome",
+				"FrozenMoment",
+				"Rewind",
+				"Quickening",
+				"RustOfAges",
+				"ZeroHour",
+			}
+		do
+			check(IC.ability[id][1] == 11, id .. " stays on the Time sheet (11)")
 		end
 		for _, id in
 			{
@@ -128,10 +142,7 @@ return function(T: any)
 				"ElderwoodRising",
 			}
 		do
-			check(
-				IC.ability[id][1] == 10,
-				id .. " stays on the Nature sheet (10; the uploaded sheets never change)"
-			)
+			check(IC.ability[id][1] == 10, id .. " stays on the Nature sheet (10)")
 		end
 		for _, id in
 			{

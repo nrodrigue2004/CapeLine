@@ -43,6 +43,7 @@ from symbols import SYM  # noqa: E402
 import symbols2  # noqa: E402,F401  (gap-icons2: the second set's symbols join SYM)
 import symbols3  # noqa: E402,F401  (the Beast path's symbols, 2026-11-21)
 import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
+import symbols5  # noqa: E402,F401  (the Time path's symbols, 2026-11-21)
 import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -150,6 +151,9 @@ ABILITY = {
     "ThornVolley": "n_thorns", "PetalGlide": "n_petalglide", "SproutBrood": "n_sprouts", "BrambleLash": "n_bramble",
     "RootEruption": "n_roots", "PollenBurst": "n_pollen", "HeartwoodBloom": "n_heartwood",
     "ElderwoodRising": "n_elderwood",
+    # Time (2026-11-21, the Mystic's fifth path)
+    "SecondHand": "t_secondhand", "SkipAhead": "t_skip", "DilationDome": "t_dome", "FrozenMoment": "t_frozen",
+    "Rewind": "t_rewind", "Quickening": "t_quicken", "RustOfAges": "t_rust", "ZeroHour": "t_zerohour",
 }
 
 WEAPON = {
@@ -185,6 +189,7 @@ PATH_BG = {
     "Shadow": (115, 75, 195), "Titan": (250, 140, 50), "Martial": (250, 190, 70), "Juggernaut": (125, 140, 160),
     "Colossus": (220, 85, 55), "Pulse": (170, 100, 245), "Mind": (240, 95, 200), "Spirit": (40, 205, 185),
     "Light": (250, 210, 80), "Beast": (130, 175, 40), "Nature": (45, 160, 70),
+    "Time": (70, 95, 150),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -269,6 +274,12 @@ def motif(path, S, c):
             r = math.radians(a)
             S.poly([(x, y), (x + 9 * math.cos(r + 0.6), y + 9 * math.sin(r + 0.6)),
                     (x + 18 * math.cos(r), y + 18 * math.sin(r)), (x + 9 * math.cos(r - 0.6), y + 9 * math.sin(r - 0.6))], c)
+    elif path == "Time":
+        # little clock ticks round the rim, like a dial's minute marks
+        for k in range(12):
+            a = math.radians(k * 30)
+            r0, r1 = (40, 48) if k % 3 == 0 else (43, 48)
+            S.line([(50 + r0 * math.cos(a), 50 + r0 * math.sin(a)), (50 + r1 * math.cos(a), 50 + r1 * math.sin(a))], 3, c)
     elif path == "weapon":
         for i in range(-2, 4):
             S.line([(i * 30 - 10, 104), (i * 30 + 50, -4)], 7, c)
@@ -651,13 +662,16 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 152, len(abil)
+    assert len(abil) == 160, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
     # (uploaded on destroy-all) stays byte-identical too
     later = [a for a in abil if 136 < a["num"] <= 144]
-    nature = [a for a in abil if a["num"] > 144]
+    nature = [a for a in abil if 144 < a["num"] <= 152]
+    # and the Time path (num 153 to 160) on its own fresh sheet after Nature's (a sixth set), so sheets 1 to 10 stay
+    # byte-identical
+    time_set = [a for a in abil if a["num"] > 152]
     assert len(weps) == 40, len(weps)
     # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
     new_weps = [w for w in weps if w[0] > 36]
@@ -741,6 +755,13 @@ def build():
         ring = GOLD if a["slot"] == "super" else None
         cells5.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     placed += [(fifth + i, c) for i, c in enumerate(cells5)]
+    # the sixth set (the Time path, 2026-11-21) on a fresh sheet after the fifth
+    sixth = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells6 = []
+    for a in time_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells6.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
+    placed += [(sixth + i, c) for i, c in enumerate(cells6)]
     # the arsenal 4's weapons (2026-11-21) on a fresh sheet after every other set, so no uploaded sheet changes
     last = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
     cells_w = []
@@ -763,7 +784,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells_w)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells_w)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

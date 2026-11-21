@@ -18,6 +18,8 @@ return {
 		{ file = "icons_8.png", id = 115546856197191 },
 		{ file = "icons_9.png", id = 140252956221503 },
 		{ file = "icons_10.png", id = 105769489630225 },
+		{ file = "icons_11.png", id = 94687774202711 },
+		{ file = "icons_12.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -173,8 +175,16 @@ return {
 		PollenBurst = { 10, 5 },
 		HeartwoodBloom = { 10, 6 },
 		ElderwoodRising = { 10, 7 },
+		SecondHand = { 11, 0 },
+		SkipAhead = { 11, 1 },
+		DilationDome = { 11, 2 },
+		FrozenMoment = { 11, 3 },
+		Rewind = { 11, 4 },
+		Quickening = { 11, 5 },
+		RustOfAges = { 11, 6 },
+		ZeroHour = { 11, 7 },
 	},
-	-- the 36 weapons' silhouettes, by weapon id
+	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {
 		[1] = { 3, 8 },
 		[2] = { 3, 9 },
@@ -212,6 +222,10 @@ return {
 		[34] = { 3, 41 },
 		[35] = { 3, 42 },
 		[36] = { 3, 43 },
+		[37] = { 12, 0 },
+		[38] = { 12, 1 },
+		[39] = { 12, 2 },
+		[40] = { 12, 3 },
 	},
 	-- a weapon move's badge (laid on the weapon's icon): the combo and Z X C V
 	move = {

@@ -29,6 +29,7 @@ local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("M
 
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local AbilityFx = require(script.Parent.AbilityFx)
+local TimeFx = require(script.Parent.TimeFx) -- Time's drag zones: shots crawl and stop (2026-11-21)
 local WeaponSigFx = require(script.Parent.WeaponSigFx)
 local DebrisBudget = require(script.Parent.DebrisBudget)
 local FxLib = require(script.Parent.FxLib)
@@ -486,6 +487,78 @@ end
 local NATURE_VINE = Color3.fromRGB(62, 128, 52)
 local NATURE_BARK = Color3.fromRGB(105, 78, 52)
 local NATURE_THORN = Color3.fromRGB(150, 120, 70)
+-- Time (2026-11-21): brass, the clock face's cream and the hands' ink; the path's own pale-blue glow is its accent
+local TIME_BRASS = Color3.fromRGB(205, 160, 80)
+local TIME_FACE = Color3.fromRGB(245, 236, 210)
+local TIME_INK = Color3.fromRGB(40, 34, 30)
+
+-- A clock face standing in `cf` (its look along cf's look): a brass rim, the twelve hour ticks (as many as the
+-- pieces budget gives) and two hands that sweep BACKWARDS `turns` times over `life` s, then the whole face fades.
+-- Every Time look draws its clock from here so the hits, the dial and Zero Hour's sky clock read as one family.
+local function clockFace(
+	cf: CFrame,
+	r: number,
+	rim: Color3,
+	hand: Color3,
+	life: number,
+	turns: number,
+	alpha: number?,
+	ticks: number?
+)
+	local face = part(
+		Vector3.new(0.12, r * 2, r * 2),
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		TIME_FACE,
+		Enum.PartType.Cylinder
+	)
+	face.Material = Enum.Material.SmoothPlastic
+	face.Transparency = alpha or 0.35
+	local ring = part(
+		Vector3.new(0.2, r * 2.15, r * 2.15),
+		face.CFrame * CFrame.new(-0.05, 0, 0),
+		rim,
+		Enum.PartType.Cylinder
+	)
+	ring.Transparency = 0.1
+	local want = ticks or 12
+	local n = FxLib.pieces(want)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local long = want <= 4 or i % 3 == 0
+		local tick = part(
+			Vector3.new(r * 0.08, if long then r * 0.26 else r * 0.14, 0.1),
+			cf * CFrame.Angles(0, 0, a) * CFrame.new(0, r * 0.8, -0.1),
+			if long then rim else TIME_INK
+		)
+		fade(tick, 0.25, nil, life)
+	end
+	local hands = {}
+	for k = 1, 2 do
+		local len = r * (if k == 1 then 0.55 else 0.85)
+		local h = part(Vector3.new(r * (if k == 1 then 0.12 else 0.07), len, 0.12), CFrame.new(), hand)
+		table.insert(hands, { p = h, len = len, rate = if k == 1 then 1 else 12 })
+	end
+	local start = os.clock()
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
+		local t = os.clock() - start
+		if t >= life or not face.Parent then
+			conn:Disconnect()
+			for _, h in hands do
+				fade(h.p, 0.25)
+			end
+			return
+		end
+		-- the hands run backwards, fast then slowing (time pulled back)
+		local turn = -turns * math.pi * 2 * (1 - (1 - t / life) ^ 2)
+		for _, h in hands do
+			h.p.CFrame = cf * CFrame.Angles(0, 0, turn * h.rate / 12) * CFrame.new(0, h.len / 2, -0.2)
+		end
+	end))
+	fade(face, 0.3, nil, life)
+	fade(ring, 0.3, { Size = ring.Size * Vector3.new(1, 1.25, 1.25) }, life)
+	return face
+end
 
 -- Bramble Lash's briar: a thick thorny vine whips from robot to robot (in place of the lightning other chains draw),
 -- thorns standing off it, then it withers back
@@ -2049,6 +2122,15 @@ PIECE.thorn = function(s: number, c: Color3): BasePart
 	return part(Vector3.new(s * 0.22, s * 0.22, s * 1.5), CFrame.new(), col)
 end
 
+PIECE.cog = function(s: number, c: Color3): BasePart
+	-- Time: a brass gear wheel, one flat disc (its axis along x, like the rings) in a ridged metal so its rim reads
+	-- toothed; one part, so it fades and pools like every other piece (PLACEHOLDER ART: a Blender gear later)
+	local col = c:Lerp(TIME_BRASS, 0.55)
+	local wheel = part(Vector3.new(s * 0.2, s, s), CFrame.new(), col, Enum.PartType.Cylinder)
+	wheel.Material = Enum.Material.DiamondPlate
+	return wheel
+end
+
 local function piece(kind: string, s: number, c: Color3): BasePart?
 	local make = PIECE[kind]
 	return if make then make(s, c) else nil
@@ -2318,6 +2400,31 @@ HEAD.thorn = function(from, to, style, color, accent, s) -- Nature: a spinning t
 	end
 end
 
+HEAD.clockhand = function(from, to, style, color, accent, s) -- Time: a brass clock hand spinning end over end
+	local t = flightTime(from, to, 230)
+	local hand = part(Vector3.new(0.28 * s, 0.12 * s, 2.4 * s), CFrame.new(), TIME_BRASS:Lerp(color, 0.25))
+	hand.Material = Enum.Material.Metal
+	fly(hand, from, to, t, 18)
+	-- the arrow tip and the counterweight ring in the path's glow
+	local tip = PIECE.glow(0.55 * s, if anime(style) then WHITE else accent)
+	fly(tip, from, to, t, 0)
+	for k = 1, 3 do
+		-- three tick marks left hanging along the flight, a beat apart, like the seconds it took
+		task.delay(t * k / 4, function()
+			local at = from:Lerp(to, k / 4)
+			local tk = part(
+				Vector3.new(0.12, 0.6 * s, 0.12),
+				CFrame.lookAt(at, to) * CFrame.Angles(math.rad(90), 0, 0),
+				accent
+			)
+			fade(tk, 0.25, { Size = Vector3.new(0.05, 0.2, 0.05) })
+		end)
+	end
+	if anime(style) then
+		beam(from, to, 0.06, WHITE, t + 0.06)
+	end
+end
+
 MARK.none = function() end
 MARK.crystals = function(pos, style, color, accent, s) -- Frost: ice spikes jut out, then shatter
 	local n = FxLib.pieces(5, s)
@@ -2541,6 +2648,21 @@ MARK.thornburst = function(pos, style, color, accent, s) -- Nature: thorns jab o
 	end
 	bits(pos, "petal", 3, 0.9 * s, 12, accent, style, 0.4, nil, 0.5)
 	FxLib.emit("leaf", NATURE_VINE:Lerp(color, 0.3), pos, 2)
+end
+MARK.clockface = function(pos, style, color, accent, s) -- Time: a clock face stamps on the hit, its hands spin back
+	local cf = facing(pos)
+	clockFace(
+		cf,
+		1.5 * s,
+		TIME_BRASS:Lerp(color, 0.3),
+		if anime(style) then WHITE else TIME_INK,
+		0.35,
+		1,
+		0.45,
+		4
+	)
+	FxLib.emit("chime", accent, pos, 1)
+	FxLib.emit("sand", TIME_BRASS, pos, 3)
 end
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
 	crossBars(facing(pos), 4 * s, if anime(style) then 0.12 else 0.35, accent, 0.18, 0)
@@ -2879,6 +3001,84 @@ CAST.bark = function(o, _feet, _d, style, color, _accent) -- Heartwood Bloom: ba
 		fade(plate, 0.35, nil, 0.35)
 	end
 	FxLib.emit("leaf", if anime(style) then WHITE else color, o, 4, UP)
+end
+-- Time (2026-11-21): a dial opens behind the hero (the path's), and the moves that need their own flourish
+CAST.dial = function(o, _feet, d, style, color, accent) -- a clock dial stands behind the back, its hands run back
+	local back = o - Vector3.new(d.X, 0, d.Z).Unit * 1.4 + Vector3.new(0, 0.6, 0)
+	local cf = CFrame.lookAt(back, back + Vector3.new(d.X, 0, d.Z))
+	clockFace(cf, 2.4, TIME_BRASS:Lerp(color, 0.2), if anime(style) then WHITE else TIME_INK, 0.5, 1.5, 0.5)
+	disc(back, Vector3.new(d.X, 0, d.Z), 3.2, accent, 0.35, 0.12)
+	FxLib.emit("chime", accent, back, 2)
+end
+CAST.freeze = function(o, _feet, d, style, color, accent) -- Frozen Moment: a still frame's corners snap round the hand
+	local at = o + d * 2.2
+	local cf = CFrame.lookAt(at, at + d)
+	local col = if anime(style) then WHITE else accent
+	for k = 0, 3 do
+		local a = math.rad(45 + 90 * k)
+		local corner = cf * CFrame.Angles(0, 0, a) * CFrame.new(0, 1.8, 0)
+		for j = 0, 1 do
+			local bar = part(
+				Vector3.new(0.14, 0.9, 0.14),
+				corner * CFrame.Angles(0, 0, math.rad(45 + 90 * j)) * CFrame.new(0, 0.45, 0),
+				col
+			)
+			bar.CFrame = bar.CFrame * CFrame.new(0, 0.9, 0)
+			TweenService:Create(bar, TweenInfo.new(0.08, Enum.EasingStyle.Back), {
+				CFrame = corner * CFrame.Angles(0, 0, math.rad(45 + 90 * j)) * CFrame.new(0, 0.45, 0),
+			}):Play()
+			fade(bar, 0.25, nil, 0.35)
+		end
+	end
+	FxLib.emit("glow", color, at, 1)
+end
+CAST.rewind = function(o, feet, _d, _style, _color, accent) -- Rewind: sand streams back UP into the hero round a spiral
+	local n = FxLib.pieces(8)
+	for i = 1, n do
+		local a = i / n * math.pi * 4
+		local start = feet + Vector3.new(math.cos(a) * 3, 0.3, math.sin(a) * 3)
+		local grain = PIECE.glow(0.35, if i % 2 == 0 then TIME_BRASS else accent)
+		grain.CFrame = CFrame.new(start)
+		TweenService:Create(
+			grain,
+			TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.02),
+			{
+				CFrame = CFrame.new(o + Vector3.new(math.cos(a + 2) * 0.6, 0.4, math.sin(a + 2) * 0.6)),
+			}
+		):Play()
+		fade(grain, 0.15, nil, 0.4 + i * 0.02)
+	end
+	FxLib.emit("sand", TIME_BRASS, feet + Vector3.new(0, 0.5, 0), 4, UP)
+end
+CAST.haste = function(o, feet, _d, style, color, accent) -- Quickening: gears spin up round the legs, a whirr of ticks
+	local n = FxLib.pieces(3)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 1.6, 1.2 + i * 0.4, math.sin(a) * 1.6)
+		local g = PIECE.cog(1.4, if anime(style) and i == 2 then WHITE else color)
+		local look = CFrame.lookAt(at, o) * CFrame.Angles(0, math.rad(90), 0)
+		g.CFrame = look
+		TweenService:Create(g, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = look * CFrame.Angles(math.rad(170) * (if i % 2 == 0 then 1 else -1), 0, 0),
+		}):Play()
+		fade(g, 0.25, nil, 0.45)
+	end
+	disc(feet + Vector3.new(0, 0.1, 0), UP, 3.4, accent, 0.3, 0.12)
+	FxLib.emit("chime", accent, o, 2, UP)
+end
+CAST.rust = function(o, _feet, d, _style, _color, _accent) -- Rust of Ages: orange rust flakes blow off the cupped hand
+	local hand = o + d * 1.4
+	local rust = Color3.fromRGB(176, 92, 46)
+	for i = 1, FxLib.pieces(5) do
+		local f = part(Vector3.new(0.5, 0.08, 0.4), CFrame.new(hand) * CFrame.Angles(i, i * 2, i * 3), rust)
+		f.Material = Enum.Material.CorrodedMetal
+		local to = hand
+			+ d * (4 + i)
+			+ Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * 3
+		fade(f, 0.5, { CFrame = CFrame.new(to) * CFrame.Angles(i * 3, i, 2) })
+	end
+	FxLib.emit("dust", rust, hand, 3, d)
+	FxLib.emit("sand", TIME_BRASS, hand, 2, d)
 end
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
 	local top = o + Vector3.new(0, 2.8, 0)
@@ -3763,6 +3963,57 @@ SUPER.elderwood = function(x) -- Nature Elderwood Rising: a colossal tree erupts
 		FxLib.burst(top - Vector3.new(0, h * 0.4, 0), x.r, "Nature", x.color, true)
 	end)
 	column(x.c, 12, x.accent, x.style, 0.5)
+end
+SUPER.zerohour = function(x) -- Time Zero Hour: time stops in grey under a great clock in the sky, then it all lands
+	local dur = (A.list.ZeroHour and A.list.ZeroHour.duration) or 4
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 2.6, 0)
+	-- the stop: a ripple of bent air races out to the edge and hangs there as a pale wall of the dome
+	disc(floor + Vector3.new(0, 0.3, 0), UP, x.r, x.accent, 0.6, 0.3)
+	local shell = part(Vector3.one * 4, CFrame.new(x.c), x.accent, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	shell.Transparency = 0.3
+	TweenService:Create(shell, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Size = Vector3.one * x.r * 2 })
+		:Play()
+	fade(shell, 0.4, nil, dur)
+	-- the great clock in the sky over the stop, face down, its hands running back the whole time
+	local sky = x.c + Vector3.new(0, 26, 0)
+	clockFace(
+		CFrame.lookAt(sky, sky - UP),
+		x.r * 0.45,
+		TIME_BRASS:Lerp(x.color, 0.2),
+		if an then WHITE else TIME_INK,
+		dur,
+		2,
+		0.4
+	)
+	-- gears hang frozen in the air round the stop's edge, turning so slowly they nearly stand still
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = x.c + Vector3.new(math.cos(a) * x.r * 0.75, 6 + (i % 3) * 3, math.sin(a) * x.r * 0.75)
+		local g = PIECE.cog(3 + (i % 2) * 2, if an and i % 2 == 0 then WHITE else x.color)
+		local look = CFrame.lookAt(at, x.c) * CFrame.Angles(0, math.rad(90), 0)
+		g.CFrame = look
+		TweenService:Create(g, TweenInfo.new(dur, Enum.EasingStyle.Linear), {
+			CFrame = look * CFrame.Angles(math.rad(if i % 2 == 0 then 40 else -40), 0, 0),
+		}):Play()
+		fade(g, 0.2, nil, dur)
+	end
+	-- sand hangs in the air the whole stop (the grains barely fall)
+	for k = 1, math.floor(dur / 0.8) do
+		task.delay(k * 0.8, function()
+			FxLib.emit("sand", TIME_BRASS, x.c + Vector3.new(0, 4, 0), 4)
+		end)
+	end
+	-- time starts again: the clock shatters into brass, a white flash ring and a shockwave across the block
+	task.delay(dur, function()
+		bits(sky, "cog", 8, 2.2, 36, TIME_BRASS, x.style, -0.6, nil, 0.9)
+		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.2, WHITE, 0.5, 0.5)
+		disc(floor + Vector3.new(0, 0.6, 0), UP, x.r * 0.8, x.accent, 0.45, 0.3)
+		FxLib.burst(x.c, x.r, "Time", x.color, true)
+		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 140, 125))
+	end)
 end
 SUPER.singularity = function(x) -- Pulse Singularity: a black hole with a spinning disc, matter streaks in
 	local at = x.c + Vector3.new(0, 7, 0)
@@ -4714,7 +4965,13 @@ function CombatFx.enemyShot(pos: Vector3, vel: Vector3, style: number?)
 	FxLib.emit("glow", ENEMY, pos, 1) -- the muzzle flash
 	FxLib.emit("spark", ENEMY, pos, F.shot.splash.muzzle, vel)
 	local life, hit = shotEnd(pos, vel, math.min(1.6, 80 / speed))
-	shotSplash(hit, life, ENEMY, F.shot.splash.sparks)
+	-- a Time dome or stop on the way (2026-11-21): it crawls through or hangs in the air, as on the server
+	local keys, total = TimeFx.shotKeys(pos, vel, life)
+	shotSplash(hit, total, ENEMY, F.shot.splash.sparks)
+	if keys then
+		TimeFx.fly(p, keys, vel)
+		return
+	end
 	TweenService:Create(p, TweenInfo.new(life, Enum.EasingStyle.Linear), {
 		CFrame = CFrame.lookAt(pos + vel * life, pos + vel * (life + 1)),
 	}):Play()

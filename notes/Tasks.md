@@ -335,6 +335,16 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps35: start here (2026-11-21, build playtest-gaps35)
+Everything in gaps34 plus nate's two notes from 04:29Z and 04:40Z: project files capeline/Capeline-playtest-gaps35-2026-11-21.rbxl (Output "playtest-gaps35 (2026-11-21)"). The music is now a real orchestra ("MORE ORCHESTRA. like lego batman"): every loop re-composed with sampled brass, strings, woodwinds, harp, glockenspiel, timpani, cymbals and a choir, in our own hero and villain themes (art/audio/orch.py over the VS Chamber Orchestra CE, CC0; same tracks, lengths, context switching and loudness). Every character's face is drawn flat on the front of its head (Shared.FlatFace: nate saw the default smile with the real face squeezed in the head's top corner, on every model).
+
+951. Join: the loading card and the city by day play the new orchestral patrol theme (pizzicato march, then the hero tune on horns and trumpets); no click where it loops; the music sits under effects at the default volumes (music 2, effects 5).
+952. Fight robots, start a mission, run the prologue chase and Ceremony, dive into the deep, open an HQ and the creator, wait for night, call a world boss and win it: each context switches to its orchestral loop (combat, mission, chase, ceremony, deep, hq, patrol night, boss), the boss warning is low brass with a timpani roll and a gong, and the win sting is a trumpet fanfare.
+953. Faces: in the creator pick five different faces: the hero's head shows each one centred on the front, with no Roblox default smile under it and nothing in the head's top corner; the Face tiles still show each face on a skin card.
+954. Faces in the world: robots, citizens, quest people, HQ staff, the prologue crowd and other heroes (and bots) each show their own face centred on the front of the head, no default smile under it, and the face turns, bobs and ragdolls with the head.
+955. Faces hide when they should: wear a closed helm or a Face piece (face hidden), go Phase and the Rogue's cloak (face fades with the body), first person (no face floating in front of the camera); a robot's face swap when damaged still shows.
+956. Phone: faces read at phone size and the orchestra still plays clearly on a phone speaker (the melody carries).
+
 ### Playtest gaps33: start here (2026-11-21, build playtest-gaps33)
 Everything in gaps32 plus the look-alike creator pieces (nate approved the audit's list): project files capeline/Capeline-playtest-gaps33-2026-11-21.rbxl (Output "playtest-gaps33 (2026-11-21)"). 62 new Blender pieces (20 masks, 15 headwear, a new Tail slot with 8 tails, 8 back pieces, 9 arm swaps, 2 chest pieces; art/blender/cosplay.py, Art.Cosplay), 4 more auras, 4 elemental hair effects (they burn off the head top over the catalog hair), 4 more trails, a Battle-Worn MATERIAL, and AuraFx.form (the power-up forms' look per Awakening tier, wired by the missions thread). All free or earned; nothing sold.
 
@@ -2922,3 +2932,27 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER SOUND (Rage): rageFull plays the Fire path's super clip pitched low until a roar is recorded.
 - PLACEHOLDER ANIMATION (eye beams): eyeCast, eyeChannel and eyeWindup are hand-keyed HeroAnim poses like the rest.
 
+## Studio list: Time path (2026-11-21)
+960. CREATOR: pick Mystic: five paths, PULSE, MIND, SPIRIT, LIGHT, TIME (the list fits on phone, tablet and PC); TIME's card lists Second Hand ... Zero Hour; make a Time hero: the POWERS screen shows a TIME tab with five path tabs that fit on a phone, the starters Skip Ahead and Frozen Moment learned.
+961. SECOND HAND (basic): alternating tick flicks; a brass clock-hand dart with a ticking trail, a small clock face blinks at the hit, then a fainter echo strikes along the same line; words TIK! / TOK!.
+962. SKIP AHEAD: a blink pose, you skip 40 studs in a flash and a see-through afterimage stays where you were; robots on the way are hit and slowed; Double Skip (capstone) lets you recast once.
+963. DILATION DOME: a spreading pose, a clock-face dome with turning gears at the aimed spot for 5 s: robots inside move slowly and their bullets visibly crawl through it on every player's screen (and hit later, where they are drawn); Stalled Hour nearly stops them.
+964. FROZEN MOMENT: a lock pose, a still-frame bolt: the robot stops (grey frame corners round it) for 2.5 s; hit it hard while it is frozen, then the moment breaks: a white flash, gears burst out, a short hit stop and half of everything it took lands again at once (a crit number). Shattered Moment: the release hits robots in 12 studs.
+965. REWIND: a turning pose, you snap back to where you stood 3 s ago, see-through afterimages and sand run back along the way; health comes back to what you had then, at most 30% of your max; with no past yet (just respawned, just teleported) nothing happens and the cooldown is short. Paradox leaves a burst where you left.
+966. REWIND IS THE SERVER'S: rewind while moving fast and while being shot: no rubber-band after it, the speed check never pulls you back, other players see you appear at the new spot.
+967. QUICKENING: a winding pose, a ring of clock hands: you and allies within 25 studs attack 20% faster and move 25% faster for 6 s; Borrowed Time takes 2 s off every running skill cooldown (watch the buttons), never the super's.
+968. RUST OF AGES: hold to charge, release: a breath pose, a cone of rust and years: robots go rusty orange, take more damage for 5 s and keep losing health; the wall pieces it reaches crumble.
+969. ZERO HOUR (super, level 20): the screen goes grey with a great clock over you, gears and sand hang in the air, robots and their bullets stop where they are for 4 s while you move fast; then time starts: every bullet flies on, the banked hits land at once with a big flash, robots are thrown, and the block round you breaks (buildings and street). On the dummy it should feel as big as Elderwood Rising and Apex Rampage.
+970. OTHERS INSIDE: a second player standing inside your Zero Hour also sees the grey and the hanging bullets; a player outside sees the dome and clock, not the grey.
+971. PVP: in the Crater with PvP on, Frozen Moment and Zero Hour hold a flagged hero at most about 1 s (Zero Hour only once per stop), the dome slows them less than robots, Rust of Ages and the banks never add damage to players, and Rewind heals at most 15%.
+972. HIT STOP: the caster feels a short hit stop and camera punch when a frozen moment breaks (Frozen Moment, Zero Hour's end), not on every hit.
+973. PHONE: on the phone preset, two Zero Hours and three domes at once: smooth frame rate, the grey is one tint (no hitch), bullets in the zones still move smoothly; every Time move on its touch button, Rust of Ages charges by holding the button.
+974. EFFECTS BUDGET: on low, Zero Hour plus three Frozen Moment breaks stay inside the effects budget (pieces thin out rather than stall).
+975. SOUNDS: Time's cast, hit, charge and super play (placeholder recordings at Time's own pitch); none sounds like a duplicate of another path's.
+976. ICONS: after nate uploads art/export/icons/icons_11.png and puts its id in art/icons/ids.json (then `python3 art/icons/icons.py`), the Time buttons show their icons (clock-hand dart, skip outline, dome, still frame, rewind clock, gears, rust bolt, great clock).
+977. EVIL TWIN: beat-a-hero twin of a Time player: it fights as a blaster in Time's look (cogs, clock faces).
+978. GRAVITY CRUSH: Crush (Pulse) no longer charges (it casts straight away); Repulse still charges.
+979. SERVER LOAD: 30 bots with LoadBots, five of them Time with Rewind and Dilation Dome: TimeService stays under 0.2 ms a frame and EnemyService's shot step does not grow with zones up.
+- PLACEHOLDER ART (Time): the clock faces, cogs, dome, sky clock and afterimages are part-built shapes plus the effects library's sand and chime sheets until the VFX pass (Fx.CombatFx, Fx.AbilityFx, Fx.TimeFx); the Time cast clips are hand-keyed (HeroMoves) like the rest.
+- PLACEHOLDER SOUND (Time): Config.Audio.paths.Time plays other recordings at its own pitch (Light cast and super, Mind hit and charge); add P["Time"] to art/audio/build.py (ticks, chimes, a big bell, sand from the CC0 packs), rebuild the Hits atlas and upload it.
+- UPLOAD (nate): art/export/icons/icons_11.png (the Time icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
