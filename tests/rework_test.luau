@@ -368,7 +368,7 @@ return function(T: any)
 		each(function(id, _, _)
 			check(IC.ability[id] ~= nil and IC.ability[id][1] == 12, id .. " has its new icon")
 		end)
-		check(IC.sheets[#IC.sheets].id == 0, "the new sheet waits for nate's upload")
+		check(IC.sheets[12].id ~= 0, "sheet 12 is uploaded (icons_12, 2026-11-21)")
 		-- phones: every move sits in an ordinary slot (a tap button), aim from the stick
 		each(function(id, _, _)
 			local row = A.list[id]
