@@ -34,6 +34,11 @@ local EnemyRenderer = require(script.Parent.EnemyRenderer)
 local PvpClient = require(script.Parent.PvpClient)
 local WorldFx = require(script.Parent.Parent.Fx.WorldFx)
 
+-- on touch the soft lock is wider (Config.Combat.lock.soft.touchAngle; a thumb aims less finely)
+local function touchWide(): number
+	return if InputController.device == "touch" then (Config.Combat.lock.soft.touchAngle or 1) else 1
+end
+
 local LockClient = {}
 
 local K = Config.Combat.lock
@@ -334,7 +339,13 @@ local function update()
 				if c.id == lastSoft then
 					local only = { c }
 					if
-						LockRules.pick(only, camState(), heroState(root), S.range, S.fightAngle or S.angle)
+						LockRules.pick(
+							only,
+							camState(),
+							heroState(root),
+							S.range,
+							(S.fightAngle or S.angle) * touchWide()
+						)
 					then
 						softId = c.id
 						softPos = livePos(c.id) or Vector3.new(c.x, c.y, c.z)
@@ -345,7 +356,7 @@ local function update()
 			end
 		end
 		if not softId then
-			local i = LockRules.pick(cands, camState(), heroState(root), S.range, S.angle)
+			local i = LockRules.pick(cands, camState(), heroState(root), S.range, S.angle * touchWide())
 			if i and not (cands[i].id == releasedId and now < releasedUntil) then
 				local c = cands[i]
 				softId = c.id

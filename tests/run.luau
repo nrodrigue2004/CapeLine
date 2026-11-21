@@ -23401,6 +23401,22 @@ end
 -- stealth (nate, 2026-11-21: Mix): sight cones, awareness, noise, takedowns, the Rogue's cloak and lures, quiet
 -- routes, the phone HUD; ONLY="Stealth"
 (require :: any)("./stealth_test")({ test = test, check = check, Config = Config, placePath = placePath })
+-- the power-up form's tiers (Everything Left 799) and the touch soft lock (nate 2026-11-21: "playable and fun on mobile")
+test("Forms: Awakening's form tiers match the looks, and touch widens the soft lock", function()
+	local A = Config.Abilities.awakening
+	check(#A.formAt == #Config.Creator.formLooks.tiers, "one formAt level per form look tier")
+	for i = 2, #A.formAt do
+		check(A.formAt[i] > A.formAt[i - 1], "form tiers open at rising levels")
+	end
+	check(A.formAt[1] == 1, "every hero reaches tier 1")
+	check(A.formAt[#A.formAt] <= Config.Stats.levelCap, "the top tier is reachable")
+	check(
+		A.formStep > 0 and A.formStep * #A.formAt < A.duration,
+		"the form reaches its top tier well inside Awakening"
+	)
+	local S = Config.Combat.lock.soft
+	check(S.touchAngle >= 1 and S.angle * S.touchAngle < 45, "touch widens the soft lock but stays a cone")
+end)
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

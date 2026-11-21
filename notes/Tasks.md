@@ -2869,3 +2869,17 @@ pins at every spawn, safehouse, beacon and mission site, the ground band, privat
 898. QUIET ROUTES: Safehouse gauntlet and The Line alarms show shadow pools with a blue rim and dots and the route text. Finish the step unseen for the GHOST RUN! stamp and +150 Credits / +40 Renown. Get spotted and you see "SPOTTED: quiet route lost" and no bonus.
 899. HINT: on a new session the first unaware robot in view shows "IT HASN'T SEEN YOU" once, with the right keys for the device.
 - PLACEHOLDER ART (stealth): the sight cone fans, "?" and "!" marks, cloak veil and burst, shadow pools and the takedown rings are plain parts and Billboard text (StealthFx). The stealth clips are hand-keyed (StealthAnim). The sounds reuse atlas clips (Shadow_hit, Shadow_cast, aimLock, questStep).
+
+## Studio list: my lane on a phone (2026-11-21, nate: "we just need to make sure it is playable and fun on mobile")
+Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touch, and on a real phone if you can. Each move should feel good with thumbs, not just work.
+940. TERRAIN: skills, thrown cars and hard landings dig holes on a phone too, and frame rate stays steady while chunks fly (the low preset).
+941. FLIGHT: the stick flies you backward and sideways while the camera faces forward, and the hero leans back instead of turning around.
+942. DASH STEER: during a dash or travel power, the stick steers it.
+943. PHASE RUSH: two quick taps of BOOST while flying with Phase start the rush. A slow second tap does not.
+944. YANK: on the ground with Swing, ZIP aimed at a robot or car pulls it in to be held.
+945. WALL CRAWL: swing into a wall and the stick crawls you over it, then a jump leaps off higher than before.
+946. CARRY: while you hold something, SWING still swings and THROW still throws.
+947. BORROWED SKILLS: two skills borrowed from another class (level 25+) show on the touch skill buttons and cast.
+948. BLOCK: holding BLOCK takes most of a big hit away, and the guard ring reads at phone size.
+949. SOFT LOCK: on touch the soft lock grabs a robot a little further off the aim than on PC, so thumb aim lands melee hits on Crane Troopers.
+950. POWER-UP FORM: Awakening powers you up tier by tier (1, then 2 from level 15, then 3 from level 35), with the hair glow, eye motes and voice cue. Other players see it too, and it stays smooth on a phone.

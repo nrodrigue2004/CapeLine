@@ -216,6 +216,19 @@ end
 -- starts (voice = false: silent). Everything lives in one "FormLook" folder on the character, so a rebuilt look or
 -- a respawn drops it and calling again replaces it. Looks only, never a stat. Returns the folder (nil when off).
 local formTier: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- the highest power-up form tier a hero of this level reaches (Config.Abilities.awakening.formAt)
+function AuraFx.formTier(level: any): number
+	local at = Config.Abilities.awakening.formAt or { 1 }
+	local lv = tonumber(level) or 1
+	local tier = 1
+	for i, need in ipairs(at) do
+		if lv >= need then
+			tier = i
+		end
+	end
+	return tier
+end
+
 function AuraFx.form(char: Model, tier: number?, color: Color3?, voice: boolean?): Folder?
 	local old = char:FindFirstChild("FormLook")
 	if old then
@@ -329,7 +342,22 @@ function AuraFx.init()
 	local function watch(p: Player)
 		p:GetAttributeChangedSignal("Awakened"):Connect(function()
 			if p:GetAttribute("Awakened") ~= true then
+				local gone = p.Character
+				if gone then
+					AuraFx.form(gone, 0)
+				end
 				return
+			end
+			-- the power-up form: tier 1 now, then one tier a formStep up to the hero's level cap (AuraFx.formTier)
+			local cap = AuraFx.formTier(p:GetAttribute("Level"))
+			local tint = CombatFx.colorOf(p:GetAttribute("PowerSet"), p.UserId)
+			for t = 1, cap do
+				task.delay((t - 1) * (Config.Abilities.awakening.formStep or 1.2), function()
+					local c = p.Character
+					if c and p:GetAttribute("Awakened") == true then
+						AuraFx.form(c, t, tint, p == Players.LocalPlayer)
+					end
+				end)
 			end
 			local char = p.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?

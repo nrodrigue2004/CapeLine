@@ -120,6 +120,9 @@ return {
 			fightTurn = 1.5,
 			release = 28,
 			releaseFor = 0.8,
+			-- touch (nate 2026-11-21 04:15Z "we just need to make sure it is playable and fun on mobile"): a thumb
+			-- aims less finely than a mouse, so on touch the soft lock takes targets this many times wider
+			touchAngle = 1.35,
 		},
 		hard = {
 			range = 120, -- studs: a new lock finds targets this far
