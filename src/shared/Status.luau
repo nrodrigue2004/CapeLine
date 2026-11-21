@@ -167,7 +167,9 @@ function Status.liftHeight(book: Book, now: number, knockupHeight: number, float
 	if f then
 		local up = math.clamp((now - f.startT) / 0.4, 0, 1)
 		local down = math.clamp((f.untilT - now) / 0.25, 0, 1)
-		return floatHeight * math.min(up, down)
+		-- a float's value lifts it that many float heights (1 by default; Space's Pocket Dimension swallows a robot
+		-- high over the street, the rework 2026-11-21)
+		return floatHeight * math.max(1, f.value or 1) * math.min(up, down)
 	end
 	return 0
 end

@@ -45,6 +45,7 @@ local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local RageRules = require(Shared:WaitForChild("RageRules"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
 local TimeRules = require(Shared:WaitForChild("TimeRules"))
+local SoulRules = require(Shared:WaitForChild("SoulRules")) -- the Soul path (the rework, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -68,6 +69,10 @@ CombatService.summonHook = nil :: ((any, any, number, Vector3) -> ())?
 
 -- TimeService sets this: Rewind takes the hero back along its own trail (true when it went; Time, 2026-11-21)
 CombatService.rewindHook = nil :: ((any, any, any) -> boolean)?
+
+-- PortalService sets this: Portal Gate opens its two portals (hero, eff, num, the hero's end, the aim's end, record;
+-- Space, the rework 2026-11-21)
+CombatService.portalHook = nil :: ((any, any, number, Vector3, Vector3, any) -> ())?
 
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
@@ -125,6 +130,8 @@ local timers: { { at: number, fn: () -> () } } = {}
 local fields: { any } = {}
 local shareLinked: (hero: any, id: number, dealt: number) -> ()
 local supportMult: (hero: any) -> number
+-- Spectral Double (Soul, the rework 2026-11-21): copies a hit a beat later (set after applyHit)
+local mirrorLater: (hero: any, eff: any, r: any, id: number, coeff: number, from: Vector3) -> ()
 local combos = Awakening.comboBook()
 local clashes = ClashRules.book()
 local partsFolder: Folder
@@ -376,6 +383,10 @@ local function applyStatus(
 		EnemyService.applyStatus(id, "slow", dur * ccMult(hero), { value = eff.slow or 0.6, src = hero.id })
 	elseif kind == "taunt" then
 		EnemyService.applyStatus(id, "taunt", dur, { src = hero.id })
+	elseif kind == "float" and eff.pocketLift then
+		-- Pocket Dimension (Space): swallowed into a pocket high over the street (pocketLift float heights); no
+		-- Mystic bonus, so the drop lands as the end hit does
+		EnemyService.applyStatus(id, "float", dur, { src = hero.id, value = eff.pocketLift })
 	else
 		EnemyService.applyStatus(id, kind, dur * ccMult(hero), { src = hero.id })
 	end
@@ -529,7 +540,7 @@ local function pvpHit(
 end
 
 -- Apply one hit. Returns true when it killed.
--- Soul Chains (Spirit): robots chained together share a part of every hit any of them takes
+-- Soul Chains (Soul): robots chained together share a part of every hit any of them takes
 local links: { [number]: { ids: { number }, untilT: number, share: number, hero: any } } = {}
 local sharing = false
 shareLinked = function(hero: any, id: number, dealt: number)
@@ -604,6 +615,15 @@ local function applyHit(
 	end
 	shareLinked(hero, cand.id, dealt or 0)
 	TimeRules.bankHit(banks, cand.id, dealt or 0, os.clock()) -- a frozen robot stores the hit (Time)
+	if primary and coeff > 0 then
+		-- Spectral Double (Soul): while it stands, the double lands a copy of every direct hit a beat later
+		local mirror = Status.get(hero.status, "mirror", os.clock())
+		local share =
+			SoulRules.mirrorShare(mirror and mirror.value, r.k == K.TICK, eff.mirrored == true, false)
+		if share > 0 then
+			mirrorLater(hero, eff, r, cand.id, coeff * share, from)
+		end
+	end
 	table.insert(r.h, {
 		cand.id,
 		math.floor(dealt + 0.5),
@@ -697,6 +717,37 @@ local function applyHit(
 		applyStatus(hero, eff, "taunt", C.tauntTime, cand.id, at, from) -- the Bruiser draws fire
 	end
 	return false
+end
+
+-- Spectral Double: the copies of one cast's hits share one ECHO record from the double (beside the hero) to the
+-- robots; devices draw the double's strike (Fx.SoulFx)
+local MIRROR_ROW = A.list.GuardianRush
+local mirrorRecs: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+mirrorLater = function(hero: any, eff: any, r: any, id: number, coeff: number, from: Vector3)
+	after(MIRROR_ROW.mirrorDelay or 0.25, function()
+		local c = candOf(id)
+		if not c or not hero.alive then
+			return
+		end
+		local r2 = mirrorRecs[r]
+		if not r2 then
+			local p = HeroService.position(hero) or from
+			r2 = record(hero, MIRROR_ROW.num, r.s or 0, K.ECHO, p + CHEST, r.d or Vector3.new(0, 0, -1))
+			mirrorRecs[r] = r2
+		end
+		r2.e = Vector3.new(c.x, c.y, c.z)
+		applyHit(
+			hero,
+			{ set = eff.set, slot = eff.slot, mirrored = true },
+			r2,
+			c,
+			coeff,
+			true,
+			from,
+			nil,
+			true
+		)
+	end)
 end
 
 local function hitArea(
@@ -1014,6 +1065,13 @@ local function applyBuff(hero: any, eff: any, r: any)
 			HeroService.buff(h, "zeroG", 1, eff.duration)
 		end
 	end
+	if eff.buff == "harvest" then
+		-- Soul Harvest (Soul): every hero it reached counts up to harvestMax fallen robots while it lasts
+		for _, h in targets do
+			h.harvest =
+				{ left = eff.harvestMax or 5, shield = eff.harvestShield, untilT = os.clock() + eff.duration }
+		end
+	end
 	if eff.cdCut then
 		-- Borrowed Time (Quickening's capstone, Time 2026-11-21): every running skill cooldown of each hero reached
 		-- loses cdCut s (never a super, never Quickening itself)
@@ -1212,7 +1270,89 @@ local function startRide(hero: any, eff: any, num: number, r: any)
 			})
 		end
 	end
+	if eff.husk and eff.returnCoeff then
+		-- Soul Return (Out of Body's capstone, Soul): the soul slams back into the world where the walk ends
+		after(dur, function()
+			local p = HeroService.position(hero)
+			if hero.alive and p then
+				local radius = eff.returnRadius or 12
+				local r2 = record(hero, num, r.s, K.END, p, Vector3.new(0, -1, 0))
+				r2.c, r2.r = p, radius
+				gainFor(hero, eff, hitArea(hero, eff, r2, p, radius, eff.returnCoeff))
+				structural(eff, p, radius, 1, hero)
+			end
+		end)
+	end
 	r.dur = dur
+end
+
+-- Soul Fire (Soul, the rework 2026-11-21): the robot hit burns, and so does every robot linked to it by Soul Chains;
+-- each second every burning robot takes burnCoeff, then the fire jumps to the nearest robot not yet alight within
+-- `spread` (Shared.SoulRules, at most burnMax alight). A burning robot that falls bursts (Soul Pyre's pyreCoeff).
+-- Robots only; the fire is out after `burn` seconds for every robot it reached.
+local function soulFire(hero: any, eff: any, num: number, seq: number, first: number)
+	local g = links[first]
+	local linked = if g and os.clock() <= g.untilT then g.ids else nil
+	local lit: { [number]: boolean } = {}
+	for _, id in SoulRules.burnStart(first, linked, eff.burnMax or 6) do
+		lit[id] = true
+	end
+	local fire = { set = eff.set, slot = eff.slot }
+	local k = 0
+	local function tick()
+		k += 1
+		if not hero.alive then
+			return
+		end
+		local burning = {}
+		local r2: any = nil
+		for id in lit do
+			local c = candOf(id)
+			if not c then
+				lit[id] = nil
+				continue
+			end
+			local at = Vector3.new(c.x, c.y, c.z)
+			if not r2 then
+				r2 = record(hero, num, seq, K.TICK, at, Vector3.new(0, 1, 0))
+			end
+			if applyHit(hero, fire, r2, c, eff.burnCoeff or 0.25, true, at, nil, true) then
+				lit[id] = nil
+				if eff.pyreCoeff then
+					-- Soul Pyre: the burning robot falls and its core bursts round it
+					local r3 = record(hero, num, seq, K.END, at, Vector3.new(0, 1, 0))
+					r3.c, r3.r = at, eff.pyreRadius or 10
+					gainFor(hero, eff, hitArea(hero, fire, r3, at, eff.pyreRadius or 10, eff.pyreCoeff, true))
+				end
+			else
+				table.insert(burning, { id = id, x = c.x, y = c.y, z = c.z })
+			end
+		end
+		if k >= (eff.burn or 4) then
+			return
+		end
+		-- the fire jumps on (robots only)
+		local near = {}
+		for _, c in cands(hero) do
+			if c.id < PVP_BASE then
+				table.insert(near, c)
+			end
+		end
+		local count = 0
+		for _ in lit do
+			count += 1
+		end
+		local pick = if count < (eff.burnMax or 6)
+			then SoulRules.spreadPick(burning, near, eff.spread or 10, eff.burnMax or 6)
+			else nil
+		if pick then
+			lit[pick] = true
+		end
+		if next(lit) then
+			after(1, tick)
+		end
+	end
+	after(1, tick)
 end
 
 local function resolve(
@@ -1310,6 +1450,9 @@ local function resolve(
 			end
 		end
 	end
+	if eff.burn and plan.hits[1] and plan.hits[1].c.id < PVP_BASE then
+		soulFire(hero, eff, num, seq, plan.hits[1].c.id) -- Soul Fire (Soul)
+	end
 	-- structure damage where it lands (leaps and throws land later, below)
 	if BuildingState.castStruct(plan.shape, plan.cx ~= nil) and structOf(eff) > 0 and not eff.structAtEnd then
 		local at = if plan.cx
@@ -1345,7 +1488,8 @@ local function resolve(
 			r.dur = eff.fieldDur or 3
 		end
 	end
-	-- Orbitwear 4-piece: Float heals allies near the lifted target 3% a second
+	-- a hit that heals allies near the lifted target each second (allyHeal on a held robot; Orbitwear did, before the
+	-- Space rework moved its 4-piece to Portal Gate: PortalService)
 	if eff.allyHeal and plan.hits[1] then
 		local c = plan.hits[1].c
 		local at = Vector3.new(c.x, c.y, c.z)
@@ -1450,7 +1594,27 @@ local function resolve(
 		end
 		r.x = plan.thrown or 0
 		r.dur = plan.delay
-		if plan.thrown then
+		local landCoeff = eff.coeff
+		if eff.core then
+			-- Core Rip (Soul): the spark core is torn out of the robot (it slumps, stunned, where it stands) and only
+			-- the core flies; with no robot in reach the hero hurls its own soul flame, at half the burst
+			local id = plan.thrown
+			plan.thrown = nil
+			if id then
+				local c = candOf(id)
+				if c then
+					-- (no knock: the shell stays put while its core flies)
+					local rip = { set = eff.set, slot = eff.slot }
+					if not applyHit(hero, rip, r, c, eff.ripCoeff or 0.5, true, origin, nil, true) then
+						local at = Vector3.new(c.x, c.y, c.z)
+						applyStatus(hero, eff, "stun", eff.ripStun or 1.5, id, at, origin)
+					end
+					gainFor(hero, eff, 1)
+				end
+			else
+				landCoeff *= 0.5
+			end
+		elseif plan.thrown then
 			EnemyService.applyStatus(plan.thrown, "float", plan.delay or 0.5)
 		elseif CombatService.titanLift and CombatService.titanLift(hero, origin, land, plan.delay or 0.5) then
 			-- H3: no robot to lift, so the Titan throws the nearest world thing (any weight), a bigger nova
@@ -1463,7 +1627,7 @@ local function resolve(
 			end
 			local r2 = record(hero, num, seq, K.LAND, origin, dir)
 			r2.c, r2.r = land, plan.radius
-			gainFor(hero, eff, hitArea(hero, eff, r2, land, plan.radius, eff.coeff))
+			gainFor(hero, eff, hitArea(hero, eff, r2, land, plan.radius, landCoeff))
 			structural(eff, land, plan.radius or 8, 1, hero)
 		end)
 	elseif eff.echo then
@@ -1471,6 +1635,11 @@ local function resolve(
 	end
 	if plan.ride then
 		startRide(hero, eff, num, r)
+	end
+	if eff.portal and plan.cx and CombatService.portalHook then
+		-- Portal Gate (Space): one portal at the hero's feet, one where the aim lands (PortalService)
+		local feet = HeroService.position(hero) or (origin - CHEST)
+		CombatService.portalHook(hero, eff, num, feet, Vector3.new(plan.cx, plan.cy, plan.cz), r)
 	end
 	if eff.minions and CombatService.summonHook then
 		-- Sprout Brood, Elderwood Rising (2026-11-21): the minions come up where the cast lands
@@ -1536,7 +1705,7 @@ local function resolve(
 		r.dur = eff.link
 	end
 	if eff.decoy then
-		-- Holo Decoy, Tide Mirror, Spirit Swap: a fake hero the robots around chase
+		-- Holo Decoy, Tide Mirror, Out of Body's husk: a fake hero the robots around chase
 		local at = if plan.cx
 			then Vector3.new(plan.cx, plan.cy, plan.cz)
 			elseif eff.decoyAt == "origin" then origin
@@ -1551,7 +1720,7 @@ local function resolve(
 		r.c, r.dur = at, eff.decoy
 	end
 	if eff.dropCoeff then
-		-- Grenade Roll, Holo Decoy's blast, Spirit Swap: a burst `dropDelay` s later where the cast landed
+		-- Grenade Roll, Holo Decoy's blast, Fold Strike's Crease: a burst `dropDelay` s later where the cast landed
 		-- (or where the hero stood)
 		local at = if plan.cx then Vector3.new(plan.cx, plan.cy, plan.cz) else origin
 		local radius = eff.dropRadius or 10
@@ -1601,6 +1770,31 @@ local function resolve(
 				local c = candOf(id)
 				if c then
 					applyHit(hero, eff, r2, c, eff.endCoeff, true, origin, nil, true)
+					if eff.pocketLift then
+						-- Pocket Dimension (Space): spat out of the pocket, the robot crashes into the street; the
+						-- ground cracks (and with Pocket Collapse everything round the landing takes the hit)
+						local e = EnemyService.get(id)
+						local at = if e
+							then Vector3.new(e.x, (e.liftBase or e.y), e.z)
+							else Vector3.new(c.x, c.y, c.z)
+						r2.c, r2.r = at, eff.endRadius or 6
+						structural(eff, at, eff.endRadius or 8, 1, hero)
+						if eff.endRadius then
+							gainFor(
+								hero,
+								eff,
+								hitArea(
+									hero,
+									{ set = eff.set },
+									r2,
+									at,
+									eff.endRadius,
+									eff.endCoeff * 0.5,
+									true
+								)
+							)
+						end
+					end
 				end
 			end
 		end)
@@ -1900,6 +2094,11 @@ local function stepFields(now: number)
 			end
 			for _, c in inside do
 				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, nil)
+				if eff.feed and c.id < PVP_BASE then
+					-- Soul Colossus (Soul): this robot's core streams up into the colossus
+					f.fed = f.fed or {}
+					f.fed[c.id] = true
+				end
 				if eff.stasis and c.id < PVP_BASE then
 					-- Zero Hour (Time): every frozen robot banks what it takes until time starts again
 					freezeBank(hero, eff, f.num, c.id, f.untilT, false)
@@ -1908,7 +2107,7 @@ local function stepFields(now: number)
 				end
 			end
 			if eff.allyHeal then
-				-- Healing Rain, Ward Totem, Fix-It Drone: heroes inside heal a part of their health each tick
+				-- Healing Rain, Fix-It Drone: heroes inside heal a part of their health each tick
 				for _, h in heroesNear(f.pos, f.radius, hero) do
 					local amount = h.maxHealth * eff.allyHeal * (if h ~= hero then supportMult(hero) else 1)
 					HeroService.heal(h, amount)
@@ -1950,8 +2149,18 @@ local function stepFields(now: number)
 					end
 					r.x = STASIS_MARK
 				end
+				local endCoeff = eff.endCoeff or 0
+				if f.fed then
+					-- Soul Colossus: the more cores it tore out, the harder it slams (Shared.SoulRules.feedMult)
+					local n = 0
+					for _ in f.fed do
+						n += 1
+					end
+					endCoeff *= SoulRules.feedMult(eff.feed, eff.feedMax, n)
+					r.x = n
+				end
 				for _, c in CastPlan.area(f.pos.X, f.pos.Y, f.pos.Z, f.radius, cands(hero), nil) do
-					applyHit(hero, eff, r, c, eff.endCoeff or 0, true, f.pos, nil, true)
+					applyHit(hero, eff, r, c, endCoeff, true, f.pos, nil, true)
 					if eff.endStatus then
 						applyStatus(
 							hero,
@@ -2038,6 +2247,21 @@ local function stepTimers(now: number)
 			i += 1
 		end
 	end
+end
+
+-- Portal Gate (Space, the rework 2026-11-21; PortalService): a robot shot swallowed by one portal flies out of the
+-- other at robot `id` as the hero's hit (`coeff`), drawn as a star bolt from the far portal (an ECHO record)
+function CombatService.redirectHit(hero: any, num: number, from: Vector3, id: number, coeff: number): boolean
+	local row = A.byNum[num]
+	local c = candOf(id)
+	if not row or not c or not hero.alive or id > PVP_BASE then
+		return false
+	end
+	local r = record(hero, num, 0, K.ECHO, from, Vector3.new(0, 1, 0))
+	r.e = Vector3.new(c.x, c.y, c.z)
+	applyHit(hero, { set = row.set, slot = row.slot, knockKind = "jab" }, r, c, coeff, true, from, nil)
+	gainFor(hero, row, 1)
+	return true
 end
 
 -- What a hero's minions may go for (MinionService): its robots and targets, never players (PvP stays hero on hero)
@@ -2214,7 +2438,47 @@ function CombatService.fieldCount(): number
 	return #fields
 end
 
+-- Soul Harvest (Soul, the rework 2026-11-21): a robot a harvesting hero brings down gives up its core, which flies
+-- into that hero and every hero round it (FlagService.canSupport) and heals them `value` of their max health (a
+-- shield too with Reaper's Due), at most harvestMax robots a cast. Devices draw the cores flying (an END record at
+-- the robot with r.x = HARVEST_MARK, r.p the hero it flew to; Fx.SoulFx).
+local HARVEST_MARK = -3
+local HARVEST_ROW = A.list.GuardianShield
+local function harvestKill(hero: any, e: any)
+	local hv = hero.harvest
+	local now = os.clock()
+	if not hv or now > hv.untilT or hv.left <= 0 or not hero.alive then
+		return
+	end
+	local st = Status.get(hero.status, "harvest", now)
+	local value = if st then st.value else 0
+	if value <= 0 then
+		return
+	end
+	hv.left -= 1
+	local pos = HeroService.position(hero)
+	if not pos then
+		return
+	end
+	local at = Vector3.new(e.x, e.y, e.z)
+	local r = record(hero, HARVEST_ROW.num, 0, K.END, at, Vector3.new(0, 1, 0))
+	r.c, r.r, r.x, r.p = at, 4, HARVEST_MARK, hero.id
+	for _, h in heroesNear(pos, HARVEST_ROW.radius or 20, hero) do
+		local amount = SoulRules.harvestHeal(h.maxHealth, value, 1)
+			* (if h ~= hero then supportMult(hero) else 1)
+		HeroService.heal(h, amount)
+		if hv.shield then
+			HeroService.buff(h, "shield", math.floor(h.maxHealth * hv.shield + 0.5), 4)
+		end
+		HeroService.sendStatus(h)
+		if h ~= hero then
+			HeroService.Supported:Fire(hero, amount)
+		end
+	end
+end
+
 function CombatService.init()
+	CombatService.Killed:Connect(harvestKill)
 	partsFolder = Instance.new("Folder")
 	partsFolder.Name = "AbilityParts"
 	partsFolder.Parent = Workspace

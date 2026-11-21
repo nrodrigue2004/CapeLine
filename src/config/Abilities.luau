@@ -452,104 +452,133 @@ add(24, "MeteorLeap", {
 })
 
 ---------------------------------------------------------------------------
--- Pulse (level 14): gravity, floats citizens and objects
+-- Space (id Pulse, shown as Space since 2026-11-21; was Gravity; nate: "For mystic we can go dark, time, space,
+-- reality, soul." and "Spirit abilites are kinda lame", the "Mix" pick: rework the weak paths). The hero bends
+-- space itself, not weight: star-field shards, a blink that folds the distance and strikes, a pair of portals heroes
+-- step through (robot shots that fly into one come out of the other at the nearest robot), a wormhole that drags
+-- everything in and spits it out, a pocket dimension that swallows one robot and drops it out of the sky, a rift
+-- that bursts out round the hero, Zero Point's weightless drift (kept from Gravity: it floats the robots round you),
+-- and Black Rift, a tear in space that rips up the street and the buildings round it. Ids, numbers and the charge-up
+-- stay (saves, gear, combos and loadouts keep theirs). Server-run (CombatService, PortalService, Shared.PortalRules);
+-- every move has its own look (Config.Fx.paths.Pulse, Config.FxMoves, Fx.RiftFx). New row fields:
+--   portal       the cast opens two portals for `duration` s: one at the hero's feet, one where the aim lands;
+--                heroes (you and allies) stepping into one come out of the other (PortalService, portalRadius)
+--   redirect     robot shots that fly into a portal come out of the other at the nearest robot within
+--                redirectRange, each a hit of `redirect` (at most redirectMax a cast)
+--   pocketLift   a "float" hit lifts the robot this many float heights: swallowed into a pocket of space high
+--                over the street, then dropped (endCoeff) with a crash that cracks the ground (endRadius: a burst)
+-- (tickStruct: the rift tears at the buildings every tick, like Siege Mode)
 ---------------------------------------------------------------------------
 add(25, "PushWave", {
 	set = "Pulse",
 	slot = "basic",
-	name = "Push Wave",
+	name = "Star Shards",
 	shape = "cone",
+	-- a fan of star-field shards (was Push Wave): little splinters of night sky with stars inside
 	coeff = 0.5,
 	cd = 0.5,
-	range = 30,
-	cone = 40,
-	status = "knockback",
-	knock = 8,
+	range = 32,
+	cone = 30,
 	pts = 0,
 })
 add(26, "Pull", {
 	set = "Pulse",
 	slot = "skill",
-	name = "Pull",
-	shape = "bolt",
-	coeff = 0.6,
-	cd = 7,
-	range = 50,
-	radius = 4,
-	status = "pull",
+	name = "Fold Strike",
+	shape = "dash",
+	-- space folds: the hero is simply there, the distance creased away, and every robot along the fold is struck
+	coeff = 1.3,
+	cd = 8,
+	range = 32,
+	width = 6,
+	time = 0.03,
+	status = "stun",
+	statusDur = 0.5,
 	pts = 10,
 	mods = {
-		{ name = "Two Pulls", set = { targets = 2 } },
-		{ name = "Dizzy Pull", set = { status2 = "stun", status2Dur = 0.8 } },
+		{ name = "Long Fold", mul = { range = 1.35 } },
+		{ name = "Second Fold", set = { recast = true } },
 	},
-	cap = { name = "Yank", mul = { coeff = 2 } },
+	-- the crease snaps back where the hero stood
+	cap = { name = "Crease", set = { dropCoeff = 1.0, dropRadius = 10, dropDelay = 0.25 } },
 })
 add(27, "Float", {
 	set = "Pulse",
 	slot = "skill",
-	name = "Float",
-	shape = "bolt",
+	name = "Portal Gate",
+	shape = "place",
+	-- two portals: one at the hero's feet, one where the aim lands. Walk, run or fly into one and come out of the
+	-- other (you and your allies, PortalService); robot shots that fly in come back out of the far one at a robot
 	coeff = 0,
-	cd = 10,
-	range = 40,
-	radius = 4,
-	status = "float",
-	statusDur = 3,
-	pts = 9,
+	cd = 14,
+	range = 60,
+	radius = 0,
+	portal = true,
+	portalRadius = 4,
+	duration = 8,
+	redirect = 0.5,
+	redirectRange = 40,
+	redirectMax = 6,
+	pts = 10,
 	mods = {
-		{ name = "Long Float", add = { statusDur = 1.5 } },
-		{ name = "Group Float", set = { splash = 0, radius = 8 } },
+		{ name = "Far Gate", mul = { range = 1.4 } },
+		{ name = "Long Gate", add = { duration = 4 } },
 	},
-	cap = { name = "Drop", set = { endCoeff = 1.5 } },
+	cap = { name = "Star Slingshot", set = { redirect = 1.0, redirectMax = 10 } },
 })
 add(28, "GravityWell", {
 	set = "Pulse",
 	slot = "skill",
-	name = "Gravity Well",
+	name = "Wormhole",
 	shape = "field",
 	at = "aim",
+	-- a wormhole opens at the aim and drags everything round it in (robots, and street things through the throw
+	-- kit's float look on devices)
 	coeff = 0.2, -- per tick (0.4 per second)
 	cd = 14,
 	range = 50,
 	radius = 16,
-	duration = 2,
+	duration = 2.5,
 	tick = 0.5,
 	status = "pull",
 	pts = 13,
 	mods = {
-		{ name = "Deep Well", mul = { radius = 1.3 } },
-		{ name = "Long Well", add = { duration = 1.5 } },
+		{ name = "Deep Wormhole", mul = { radius = 1.3 } },
+		{ name = "Long Wormhole", add = { duration = 1.5 } },
 	},
-	cap = { name = "Collapse", set = { endCoeff = 1.5 } },
+	-- it closes and spits what it swallowed out the far side, high
+	cap = { name = "Spit Out", set = { endCoeff = 1.5, endStatus = "knockup", endStatusDur = 1 } },
 })
 add(29, "Repulse", {
-	charge = CHARGE, -- H2 charge-up power
+	charge = CHARGE, -- H2 charge-up power (Space keeps Gravity's: the charge-up count stays put)
 	set = "Pulse",
 	slot = "skill",
-	name = "Repulse",
+	name = "Rift Burst",
 	shape = "nova",
+	-- space cracks open round the hero like glass and bursts outward: robots are thrown, the street splits
 	coeff = 1.2,
 	cd = 9,
 	radius = 14,
 	status = "knockback",
 	knock = 18,
+	structDmg = 1400,
 	pts = 11,
 	mods = {
-		{ name = "Wide Repulse", mul = { radius = 1.3 } },
-		{ name = "Hard Repulse", add = { knock = 10 } },
+		{ name = "Wide Rift", mul = { radius = 1.3 } },
+		{ name = "Hard Rift", add = { knock = 10 } },
 	},
-	cap = { name = "Rebound", set = { echo = 0.5 } },
+	cap = { name = "Aftershock", set = { echo = 0.5 } },
 })
 add(30, "Weightless", {
 	travel = true,
-	zeroG = true, -- gravity lets go: the hero floats up and drifts (flight for anyone)
-	-- nate's playtest 2026-11-21 ("Whats the point of weightless if i have flight?"): gravity lets go of the robots
-	-- round the hero too: every robot within `radius` floats helpless for `floatFoes` s (the "float" status: lifted,
-	-- no attacks; juggled by hits), so a flier gets a crowd-control opener out of it, not only a lift
+	zeroG = true, -- the hero lets go of the world and drifts in a vacuum (flight for anyone)
+	-- nate's playtest 2026-11-21 ("Whats the point of weightless if i have flight?"): the robots round the hero float
+	-- helpless too for `floatFoes` s (the "float" status: lifted, no attacks; juggled by hits). Kept from Gravity
+	-- (the rework, 2026-11-21) as Space's travel power: what made Gravity fun.
 	floatFoes = 2.5,
 	set = "Pulse",
 	slot = "skill",
-	name = "Weightless",
+	name = "Zero Point",
 	shape = "buff",
 	coeff = 0,
 	cd = 20,
@@ -559,42 +588,57 @@ add(30, "Weightless", {
 	allies = true,
 	radius = 20,
 	pts = 9,
-	mods = { { name = "Feather", add = { value = 0.1 } }, { name = "Long Float", add = { duration = 3 } } },
-	cap = { name = "Zero G", set = { staminaFree = true } },
+	mods = { { name = "Drift", add = { value = 0.1 } }, { name = "Long Drift", add = { duration = 3 } } },
+	cap = { name = "Vacuum", set = { staminaFree = true } },
 })
 add(31, "Crush", {
 	-- (no charge since 2026-11-21: the Time path's Rust of Ages took the Mystic's charge-up slot, so the count stays
-	-- inside the spec's "about 24" and Gravity keeps Repulse, its spec example)
+	-- inside the spec's "about 24" and Space keeps Rift Burst's)
 	set = "Pulse",
 	slot = "skill",
-	name = "Crush",
+	name = "Pocket Dimension",
 	shape = "bolt",
-	cast = 1,
-	coeff = 2.4,
-	cd = 11,
-	range = 40,
+	-- a pocket of space opens round one robot and swallows it: it hangs helpless high over the street, then the
+	-- pocket spits it out and it crashes down (the drop's endCoeff and a crack in the ground)
+	cast = 0.5,
+	coeff = 0.6,
+	cd = 12,
+	range = 45,
 	radius = 4,
+	status = "float",
+	statusDur = 2.5,
+	pvpCC = 1,
+	pocketLift = 9,
+	knockKind = "field", -- held, never shoved (the pocket takes it)
+	endCoeff = 1.9,
+	structDmg = 900,
 	pts = 14,
 	mods = {
-		{ name = "Quick Crush", mul = { cast = 0.5 } },
-		{ name = "Heavy Crush", set = { status = "stun", statusDur = 1 } },
+		{ name = "Deep Pocket", add = { statusDur = 1 } },
+		{ name = "Hard Landing", add = { endCoeff = 0.5 } },
 	},
-	cap = { name = "Implode", set = { splash = 0.6, radius = 10 } },
+	cap = { name = "Pocket Collapse", set = { endRadius = 10 } },
 })
 add(32, "Singularity", {
 	set = "Pulse",
 	slot = "super",
-	name = "Singularity",
+	name = "Black Rift",
 	shape = "field",
 	at = "aim",
-	coeff = 0.1, -- per tick; the burst is endCoeff
+	-- the Space super (nate 2026-11-21: supers "crazy damage and destruction"): space tears open at the aim. The rift
+	-- drags robots in, rips the street and the buildings round it every tick (tickStruct) and collapses with a burst
+	-- that wrecks the block (structAtEnd: structDmg x superStructMult). x superMult at every rank.
+	coeff = 0.15, -- per tick; the burst is endCoeff
 	cd = 100,
 	range = 60,
 	radius = 35,
 	duration = 3,
 	tick = 0.5,
 	status = "pull",
-	endCoeff = 3.5,
+	endCoeff = 4.0,
+	tickStruct = 900,
+	structDmg = 4500,
+	structAtEnd = true,
 	pts = 20,
 	mods = {
 		{ name = "Event Horizon", mul = { radius = 1.2 } },
@@ -2551,54 +2595,91 @@ add(120, "PsychicStorm", {
 })
 
 ---------------------------------------------------------------------------
--- Spirit (Mystic): guardian summoner
+-- Soul (id Spirit, shown as Soul since 2026-11-21; was the guardian summoner; nate: "Spirit abilites are kinda
+-- lame." and the "Mix" pick): the hero reaches into machines and tears out their spark cores, the glowing hearts
+-- that run them (cartoon machines, never anything gory). A phantom hand that jabs from the palm, a walk out of the
+-- body (the body stays as a husk the robots go for while the soul flies free and unseen), a spectral double that
+-- mirrors every hit, soul chains that link robots and drag them in, soul fire that jumps from robot to robot and
+-- races along the chains, a harvest that heals you and your allies for every robot that falls, a core ripped out
+-- of the nearest robot and hurled, and Soul Colossus: every core in the area is torn out into a giant spirit that
+-- slams down on the block. Ids, numbers and the charge-up stay (saves, gear, combos and loadouts keep theirs).
+-- Server-run (CombatService, Shared.SoulRules); every move has its own look (Config.Fx.paths.Spirit,
+-- Config.FxMoves, Fx.SoulFx). New row fields:
+--   husk          a ride that leaves the body behind as a decoy for its time (the robots go for it) while the
+--                 hero is hidden (selfBuff); returnCoeff, returnRadius: a burst where the soul rejoins
+--   mirror        (buff "mirror") for its time a spectral double copies every hit the hero lands (not ticks) for
+--                 `value` of it, mirrorDelay s later
+--   burn          a robot set alight burns `burn` times, burnCoeff a second; robots linked to it (Soul Chains)
+--                 catch at once, and each second the fire jumps to the nearest robot within `spread` (at most
+--                 burnMax alight); pyreCoeff, pyreRadius: a burning robot that falls bursts
+--   harvest       (buff "harvest") every robot a hero with it brings down heals that hero and the heroes round it
+--                 `value` of their max health (harvestMax a cast); harvestShield: a shield too
+--   core          a throw that tears the spark core out of the nearest robot within grabReach (ripCoeff and a
+--                 ripStun stun on it; it stays where it is) and hurls the core at the aim (the landing burst);
+--                 no robot in reach: the hero's own soul flame, at half the burst
+--   feed          a field's end hit grows by `feed` for every robot it held (at most feedMax)
 ---------------------------------------------------------------------------
 add(121, "GuardianJab", {
 	set = "Spirit",
 	slot = "basic",
-	name = "Guardian Jab",
+	name = "Phantom Palm",
 	shape = "arc",
+	-- a ghostly hand shoots out of the palm a few studs ahead of the real one: jab, jab, and a grab that wrenches
+	-- sparks out of the robot's chest plate
 	coeff = 0.6,
 	hits = { 0.6, 0.6, 1.0 },
 	cd = 0.5,
-	range = 12,
+	range = 14,
 	cone = 90,
 	pts = 0,
 })
 add(122, "SpiritRide", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Spirit Ride",
+	name = "Out of Body",
 	shape = "ride",
 	travel = true,
 	ride = "air",
+	husk = true,
+	-- the soul steps out and flies free: the body stays behind as a husk the robots go for (a decoy) while the
+	-- soul is hidden from them; the soul tearing out hits the robots round the body
 	coeff = 0.8,
 	radius = 10,
 	speed = 95,
 	duration = 5,
+	decoy = 5,
+	decoyAt = "origin",
+	decoyRadius = 30,
+	selfBuff = "hidden",
+	selfValue = 1,
+	selfDur = 5,
 	cd = 12,
 	pts = 9,
-	mods = { { name = "Long Ride", add = { duration = 2 } }, { name = "Swift Beast", mul = { speed = 1.2 } } },
-	cap = { name = "Stampede", set = { trail = 0.35, trailRadius = 8, tick = 0.5 } },
+	mods = {
+		{ name = "Long Walk", add = { duration = 2, decoy = 2, selfDur = 2 } },
+		{ name = "Swift Soul", mul = { speed = 1.2 } },
+	},
+	cap = { name = "Soul Return", set = { returnCoeff = 1.4, returnRadius = 14 } },
 })
 add(123, "GuardianRush", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Wraith Rush",
-	shape = "arc",
-	coeff = 0.35,
-	channel = 8,
-	tick = 0.15,
-	cd = 11,
-	range = 14,
-	cone = 90,
-	maxTargets = 2,
+	name = "Spectral Double",
+	shape = "buff",
+	-- a see-through double of the hero steps out beside it and copies every blow it lands, a beat later
+	coeff = 0,
+	cd = 18,
+	buff = "mirror",
+	value = 0.35,
+	duration = 6,
+	mirrorDelay = 0.25,
 	pts = 12,
 	mods = {
-		{ name = "More Strikes", add = { channel = 3 } },
-		{ name = "Wide Rush", set = { maxTargets = 4 } },
+		{ name = "Lasting Double", add = { duration = 2 } },
+		{ name = "Fierce Double", add = { value = 0.15 } },
 	},
-	cap = { name = "Final Blow", set = { endCoeff = 1.2 } },
+	-- the double bursts when it fades
+	cap = { name = "Final Echo", set = { burst = 1.4, radius = 12 } },
 })
 add(124, "SoulChains", {
 	charge = CHARGE, -- H2 charge-up power
@@ -2606,6 +2687,7 @@ add(124, "SoulChains", {
 	slot = "skill",
 	name = "Soul Chains",
 	shape = "chain",
+	-- spectral chains hook the robots' cores, link them (they share the hits any one takes) and drag them in
 	coeff = 0.6,
 	cd = 14,
 	range = 45,
@@ -2614,92 +2696,111 @@ add(124, "SoulChains", {
 	jump = 20,
 	link = 6,
 	share = 0.4,
+	status = "pull",
+	statusDur = 0.6,
+	knockKind = "field", -- the chains drag robots in, never shove them off
 	pts = 12,
 	mods = { { name = "Long Chains", add = { link = 3 } }, { name = "Heavy Chains", add = { share = 0.15 } } },
-	cap = { name = "Binding Chains", set = { status = "slow", slow = 0.6, statusDur = 3 } },
+	cap = { name = "Shackled Souls", set = { status2 = "stun", status2Dur = 1 } },
 })
 add(125, "WardTotem", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Ward Totem",
-	shape = "field",
-	at = "aim",
-	summon = "totem",
-	coeff = 0,
-	cd = 20,
-	range = 30,
-	radius = 16,
-	duration = 8,
-	tick = 1,
-	allyHeal = 0.035,
+	name = "Soul Fire",
+	shape = "bolt",
+	-- a ball of cold ghost-fire: the robot burns from its core out, the fire races along any soul chains and jumps
+	-- to the next robot every second
+	coeff = 0.5,
+	cd = 12,
+	range = 45,
+	radius = 4,
+	burn = 4,
+	burnCoeff = 0.25,
+	spread = 10,
+	burnMax = 6,
 	pts = 11,
 	mods = {
-		{ name = "Big Ward", mul = { radius = 1.3 } },
-		{ name = "Strong Ward", add = { allyHeal = 0.015 } },
+		{ name = "Wildfire", mul = { spread = 1.5 } },
+		{ name = "Long Burn", add = { burn = 2 } },
 	},
-	cap = { name = "Warding Pulse", set = { allyBuff = "resist", allyBuffValue = 0.12 } },
+	cap = { name = "Soul Pyre", set = { pyreCoeff = 1.0, pyreRadius = 10 } },
 })
 add(126, "GuardianShield", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Ancestor Ward",
+	name = "Soul Harvest",
 	shape = "buff",
+	-- a reaper's sigil over you and your allies: every robot you bring down gives up its core, which flies into you
+	-- and the heroes round you and heals them
 	coeff = 0,
-	cd = 16,
-	buff = "shield",
-	value = 0.3,
-	duration = 4,
+	cd = 18,
+	buff = "harvest",
+	value = 0.06,
+	duration = 8,
+	harvestMax = 5,
 	allies = true,
 	radius = 20,
-	extra = { { "mitigation", 0.2 } },
+	extra = { { "mitigation", 0.1 } },
 	pts = 11,
 	mods = {
-		{ name = "Long Guard", add = { duration = 2 } },
-		{ name = "Wide Guard", mul = { radius = 1.4 } },
+		{ name = "Rich Harvest", add = { value = 0.03 } },
+		{ name = "Long Harvest", add = { duration = 3 } },
 	},
-	cap = { name = "Guardian's Wrath", set = { taunt = 25 } },
+	cap = { name = "Reaper's Due", set = { harvestShield = 0.05 } },
 })
 add(127, "SpiritSwap", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Soul Swap",
-	shape = "dash",
-	coeff = 0.8,
+	name = "Core Rip",
+	shape = "throw",
+	-- the hero rips the glowing spark core out of the nearest robot (it slumps, stunned) and hurls the core at the
+	-- aim, where it bursts
+	core = true,
+	grabReach = 20,
+	coeff = 1.4,
 	cd = 10,
-	range = 40,
-	width = 4,
-	time = 0.05,
-	decoy = 4,
-	decoyAt = "origin",
-	decoyRadius = 30,
-	pts = 10,
+	range = 50,
+	radius = 10,
+	ripCoeff = 0.6,
+	ripStun = 1.5,
+	pts = 12,
 	mods = {
-		{ name = "Long Swap", mul = { range = 1.3 } },
-		{ name = "Lingering Guardian", add = { decoy = 2 } },
+		{ name = "Far Hurl", mul = { range = 1.3 } },
+		{ name = "Hollow Shell", add = { ripStun = 1 } },
 	},
-	cap = { name = "Swap Strike", set = { dropCoeff = 1.2, dropRadius = 10, dropDelay = 0.1 } },
+	cap = { name = "Core Overload", mul = { radius = 1.4, coeff = 1.2 } },
 })
 add(128, "AscendedGuardian", {
 	set = "Spirit",
 	slot = "super",
-	name = "Ascended Guardian",
+	name = "Soul Colossus",
 	shape = "field",
-	at = "self",
-	summon = "guardian",
-	single = true,
-	coeff = 0.7,
+	at = "here",
+	-- the Soul super (nate 2026-11-21: supers "crazy damage and destruction"): every robot in the area is held while
+	-- its spark core is torn out and streams up into a giant spirit over the hero (stunned every tick; more cores, a
+	-- bigger slam: feed), then the colossus slams down on the block: the end hit, the robots thrown up and the
+	-- buildings broken (structAtEnd: structDmg x superStructMult). x superMult at every rank.
+	coeff = 0.25,
 	cd = 95,
-	radius = 35,
-	duration = 10,
+	radius = 32,
+	duration = 3,
 	tick = 0.5,
-	buff = "power",
-	value = 0.15,
+	status = "stun",
+	statusDur = 0.6,
+	pvpCC = 1,
+	endCoeff = 4.0,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	feed = 0.08,
+	feedMax = 0.6,
+	structDmg = 4000,
+	structAtEnd = true,
 	pts = 20,
 	mods = {
-		{ name = "Long Ascension", add = { duration = 3 } },
+		{ name = "Wide Reap", mul = { radius = 1.2 } },
 		{ name = "Quick Charge", mul = { cd = 0.85 } },
 	},
-	cap = { name = "Guardian's Fall", set = { endCoeff = 3.0 } },
+	cap = { name = "Thousand Souls", set = { endCoeff = 5.5 } },
 })
 
 ---------------------------------------------------------------------------
@@ -3091,9 +3192,9 @@ return {
 		Juggernaut = "Juggernaut",
 		Beast = "Beast",
 		Colossus = "Size",
-		Pulse = "Gravity",
+		Pulse = "Space", -- was Gravity (the rework, 2026-11-21: same id)
 		Mind = "Mind",
-		Spirit = "Spirit",
+		Spirit = "Soul", -- was Spirit (the rework, 2026-11-21: same id)
 		Light = "Light",
 		Nature = "Nature",
 		Time = "Time",

@@ -245,7 +245,17 @@ export type Shot = {
 
 -- solo: whose wall it is (its hero's key): it stops only shots with the same key (a private run's shots go
 -- through an outsider's ice wall, and the other way round)
-export type Blocker = { x: number, y: number, z: number, r: number, untilT: number, solo: number? }
+-- warp: a Space portal's id (Portal Gate, the rework 2026-11-21): the shot it stops is swallowed and the server
+-- fires it back out of the other portal (EnemyService.warpHook)
+export type Blocker = {
+	x: number,
+	y: number,
+	z: number,
+	r: number,
+	untilT: number,
+	solo: number?,
+	warp: number?,
+}
 
 -- A Bomber's grenade in the air (lands at `at`) and the burning patch it leaves
 export type Bomb = {
@@ -1108,7 +1118,7 @@ function EnemySim.addDrag(
 	table.insert(sim.drags, { x = x, y = y, z = z, r = r, untilT = untilT, mult = mult, solo = solo })
 end
 
--- Snow Wall pieces stop enemy shots
+-- Snow Wall pieces stop enemy shots (and Space's portals swallow them: warp, the portal's id)
 function EnemySim.addBlocker(
 	sim: Sim,
 	x: number,
@@ -1116,9 +1126,10 @@ function EnemySim.addBlocker(
 	z: number,
 	r: number,
 	untilT: number,
-	solo: number?
+	solo: number?,
+	warp: number?
 )
-	table.insert(sim.blockers, { x = x, y = y, z = z, r = r, untilT = untilT, solo = solo })
+	table.insert(sim.blockers, { x = x, y = y, z = z, r = r, untilT = untilT, solo = solo, warp = warp })
 end
 
 local function findHero(heroes: { Hero }, id: number?): Hero?
@@ -2786,7 +2797,7 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 		e.liftBase = nil
 	end
 
-	-- pulled toward a point (Pull, Gravity Well, Singularity)
+	-- pulled toward a point (Wormhole, Black Rift and the like)
 	local pull = Status.get(st, "pull", now)
 	if pull and pull.x then
 		local px, py, pz = pull.x :: number, pull.y :: number, pull.z :: number
@@ -3035,7 +3046,10 @@ local function stepShots(sim: Sim, heroes: { Hero }, dt: number)
 		if not done then
 			for _, b in sim.blockers do
 				if b.solo == s.solo and dist3(s.x, s.y, s.z, b.x, b.y, b.z) <= b.r + s.radius * 0.5 then
-					table.insert(sim.events, { k = "blocked", x = s.x, y = s.y, z = s.z, solo = s.solo })
+					table.insert(
+						sim.events,
+						{ k = "blocked", x = s.x, y = s.y, z = s.z, solo = s.solo, warp = b.warp }
+					)
 					done = true
 					break
 				end

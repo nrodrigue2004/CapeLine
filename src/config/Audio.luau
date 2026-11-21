@@ -485,11 +485,15 @@ local Audio = {
 			),
 			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60, clip = "Mind_charge", clipPitch = 0.6 }),
 		},
+		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
+		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
+		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright
+		-- glassy ping for hits (star shards), a falling hum for the charge
 		Pulse = {
-			cast = s("action_falling.mp3", 0.45, 0.6, { range = 100, vary = 0.08 }),
-			super = s("action_falling.mp3", 0.9, 0.25, { range = 240 }),
-			hit = s("electronicpingshort.wav", 0.3, 0.6, { range = 80, vary = 0.1 }),
-			charge = s("action_falling.mp3", 0.3, 1.1, { range = 60 }),
+			cast = s("action_falling.mp3", 0.45, 0.75, { range = 100, vary = 0.08 }),
+			super = s("action_falling.mp3", 0.95, 0.2, { range = 260 }),
+			hit = s("electronicpingshort.wav", 0.3, 1.25, { range = 80, vary = 0.1 }),
+			charge = s("action_falling.mp3", 0.3, 0.8, { range = 60 }),
 		},
 		Mind = {
 			cast = s("electronicpingshort.wav", 0.35, 0.9, { range = 100, vary = 0.08 }),
@@ -497,11 +501,15 @@ local Audio = {
 			hit = s("electronicpingshort.wav", 0.3, 1.15, { range = 80, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.25, 0.75, { range = 60 }),
 		},
+		-- Soul (id Spirit, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a ghostly
+		-- moan, a core torn loose with a crackle, the colossus's slam; art/audio/build.py, then a Hits upload;
+		-- Tasks.md), it plays the old Spirit sounds at its own pitch: a hollow rising wail for casts, a deep moan for
+		-- Soul Colossus, a breathy whoosh for hits, a low ghostly rise for the charge
 		Spirit = {
-			cast = s("action_get_up.mp3", 0.45, 1.3, { range = 100, vary = 0.08 }),
-			super = s("action_get_up.mp3", 0.9, 0.6, { range = 240 }),
-			hit = s("swoosh.wav", 0.35, 1.6, { range = 80, vary = 0.1 }),
-			charge = s("action_get_up.mp3", 0.3, 1.6, { range = 60 }),
+			cast = s("action_get_up.mp3", 0.45, 1.1, { range = 100, vary = 0.08 }),
+			super = s("action_get_up.mp3", 0.95, 0.45, { range = 260 }),
+			hit = s("swoosh.wav", 0.35, 1.35, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 1.2, { range = 60 }),
 		},
 		Light = {
 			cast = s("electronicpingshort.wav", 0.35, 1.7, { range = 100, vary = 0.08 }),

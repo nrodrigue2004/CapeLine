@@ -34,7 +34,10 @@ local BIT = {
 	zeroG = 128,
 	regen = 16384, -- Wild Mend (HeroService.AURA, 2026-11-21)
 	bark = 32768, -- Heartwood Bloom's bark armour (Nature, 2026-11-21)
+	mirror = 65536, -- Spectral Double (Soul, the rework 2026-11-21; the double itself is Fx.SoulFx's)
+	harvest = 131072, -- Soul Harvest (Soul): ghost flames lick up off the reaper
 }
+local SOUL = Color3.fromRGB(140, 255, 230) -- Soul's ghost teal
 local MEND = Color3.fromRGB(150, 235, 110)
 local BARK = Color3.fromRGB(176, 120, 70) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
 local BLOSSOM = Color3.fromRGB(255, 150, 200)
@@ -163,7 +166,9 @@ local function update(player: Player, now: number)
 			h.FillTransparency = 0.8
 		else
 			h.FillTransparency = 1
-			if bit32.band(aura, BIT.bark) ~= 0 then
+			if bit32.band(aura, BIT.harvest) ~= 0 or bit32.band(aura, BIT.mirror) ~= 0 then
+				color = SOUL -- Soul Harvest, Spectral Double: a ghost-teal edge
+			elseif bit32.band(aura, BIT.bark) ~= 0 then
 				color = BARK -- Heartwood Bloom: bark plates over the hero while the blossoms heal
 			elseif bit32.band(aura, BIT.regen) ~= 0 then
 				color = MEND -- Wild Mend: a green glow while the wounds close
@@ -188,7 +193,14 @@ local function update(player: Player, now: number)
 		end
 		rig.bubble.Transparency = if bit32.band(aura, BIT.shield) ~= 0 then 0.35 else 1
 	end
-	if bit32.band(aura, BIT.bark) ~= 0 and not awake and now >= rig.nextSpark then
+	if bit32.band(aura, BIT.harvest) ~= 0 and not awake and now >= rig.nextSpark then
+		-- Soul Harvest: cold ghost flames lick up off the reaper (through the effects budget)
+		rig.nextSpark = now + 0.5
+		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and PhaseClient.seesPlayer(player) then
+			FxLib.emit("soulfire", SOUL, root.Position - Vector3.new(0, 1.5, 0), 2, Vector3.new(0, 1, 0))
+		end
+	elseif bit32.band(aura, BIT.bark) ~= 0 and not awake and now >= rig.nextSpark then
 		-- Heartwood Bloom: petals and pollen drift up round the bark-clad hero (through the effects budget)
 		rig.nextSpark = now + 0.5
 		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?

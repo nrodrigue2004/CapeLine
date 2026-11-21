@@ -1342,9 +1342,9 @@ return {
 				Juggernaut = "smasher",
 				Colossus = "smasher",
 				Beast = "smasher",
-				Pulse = "blaster",
+				Pulse = "blaster", -- Space (2026-11-21): star shards at range
 				Mind = "blaster",
-				Spirit = "blaster",
+				Spirit = "striker", -- Soul (2026-11-21): phantom palms up close, cloaked like a soul out of its body
 				Light = "blaster",
 				Nature = "lobber",
 				Time = "blaster", -- 2026-11-21: clock-hand darts at range

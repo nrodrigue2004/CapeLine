@@ -2,8 +2,8 @@
 -- one of its paths (the power set, Abilities.sets) and a mobility (Move.mobility). The archetype sets the base
 -- numbers and the passive; the path sets the 8 abilities. Old saves move over in ProfileSchema (Bruiser ->
 -- Powerhouse, Blaster -> Elemental, Speedster -> Rogue, Controller -> Mystic). Path ids: the 5 launch sets keep
--- their ids so saves, combos and gear stay put (Volt is shown as Storm, Titan as Brawler, Pulse as Gravity,
--- Blade as Swordsman; Abilities.setName). The Shapeshifter (nate 2026-11-21: "Own 5th class", "kinda like ant man +
+-- their ids so saves, combos and gear stay put (Volt is shown as Storm, Titan as Brawler, Pulse as Space (Gravity
+-- before the 2026-11-21 rework), Spirit as Soul (the same rework), Blade as Swordsman; Abilities.setName). The Shapeshifter (nate 2026-11-21: "Own 5th class", "kinda like ant man +
 -- beast boy") is fifth, so the creator's archetype numbers 1 to 4 and old saves keep theirs; its Size path is the
 -- old Colossus (id kept, shown as Size), and Powerhouse took the Beast path in its place (Decisions.md 2026-11-21).
 return {

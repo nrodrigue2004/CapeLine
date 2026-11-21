@@ -193,6 +193,8 @@ FxPlan.HEADS = {
 	"lance",
 	"thorn", -- Nature (2026-11-21): a spinning thorn dart with a leaf fletch
 	"clockhand", -- Time (2026-11-21): a brass clock hand spinning end over end, ticks trailing
+	"starshard", -- Space (the rework, 2026-11-21): a splinter of night sky with stars inside
+	"spiritcore", -- Soul (the rework, 2026-11-21): a glowing spark core with a ghost-flame tail
 }
 FxPlan.MARKS = {
 	"none",
@@ -215,6 +217,8 @@ FxPlan.MARKS = {
 	"claw",
 	"thornburst", -- Nature (2026-11-21): thorns jab out of the hit, petals scatter
 	"clockface", -- Time (2026-11-21): a clock face stamps on the hit, its hands spin backwards
+	"rift", -- Space (the rework, 2026-11-21): space cracks like glass on the hit, stars behind the cracks
+	"soulrend", -- Soul (the rework, 2026-11-21): a ghostly core is torn half out of the hit and snaps back
 }
 FxPlan.CASTS = {
 	"none",
@@ -251,8 +255,16 @@ FxPlan.CASTS = {
 	"rewind",
 	"haste",
 	"rust",
+	-- Space (the rework, 2026-11-21): a portal ring opens at the hand (the path's), a little star sphere cups in the
+	-- hand (Pocket Dimension); Soul: a see-through copy steps out of the hero's back (the path's), a ghost hand
+	-- reaches out and closes on a core (Core Rip)
+	"portal",
+	"pocket",
+	"spectre",
+	"rip",
 }
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke" }
+-- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
+FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -271,6 +283,8 @@ FxPlan.PIECES = {
 	"thorn", -- Nature (2026-11-21): a hooked green thorn
 	"petal", -- Nature: a blossom petal
 	"cog", -- Time (2026-11-21): a brass gear wheel with teeth
+	"star", -- Space (the rework, 2026-11-21): a four-point star of light
+	"soulcore", -- Soul (the rework, 2026-11-21): a spark core in a ghost-flame shell
 }
 FxPlan.SUPERS = {
 	"none",
@@ -293,6 +307,8 @@ FxPlan.SUPERS = {
 	"rampage",
 	"elderwood", -- Nature Elderwood Rising (2026-11-21): a colossal tree erupts out of the street
 	"zerohour", -- Time Zero Hour (2026-11-21): time stops in grey under a great clock in the sky
+	"blackrift", -- Space Black Rift (the rework, 2026-11-21): a jagged tear in space rips up the block
+	"colossus", -- Soul Soul Colossus (the rework, 2026-11-21): a giant spirit of torn-out cores slams down
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -347,6 +363,8 @@ FxPlan.TRAILS = {
 	"vine",
 	"ticks",
 	"ghost",
+	"starfield", -- Space (the rework, 2026-11-21)
+	"chain", -- Soul (the rework, 2026-11-21)
 }
 FxPlan.HITS = {
 	"none",
@@ -377,6 +395,19 @@ FxPlan.HITS = {
 	"stillframe",
 	"sand",
 	"rust",
+	-- Space (the rework, 2026-11-21): stars, a crease, a portal, a wormhole, glass, a nebula, a pocket
+	"stars",
+	"crease",
+	"portal",
+	"wormhole",
+	"glass",
+	"nebula",
+	"pocket",
+	-- Soul (the rework, 2026-11-21): a shackle, ghost fire, a harvest, a core breaking
+	"shackle",
+	"ghostfire",
+	"harvest",
+	"corebreak",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -397,6 +428,13 @@ FxPlan.FLAIRS = {
 	"blossom", -- Nature (2026-11-21): petals swirl up round the body
 	"hourglass", -- Time (2026-11-21): an hourglass turns over before the chest, sand pours
 	"gears", -- Time: gears mesh and spin round the hand
+	"fold", -- Space (the rework, 2026-11-21): panes of space fold shut round the body
+	"orbit", -- Space: three small planets orbit the hand
+	"drift", -- Space: rings loosen off the feet, stardust drifts up
+	"palm", -- Soul (the rework, 2026-11-21): a ghost hand shoots out past the real one
+	"exodus", -- Soul: a see-through copy rises out of the body
+	"mirror", -- Soul: a double flickers in beside the hero
+	"scythe", -- Soul: a crescent of ghost light sweeps round the body
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 FxPlan.SCREENS =

@@ -214,7 +214,7 @@ return {
 		Weapon = { "WHAM!", "CLANG!", "KA-CHUNK!" }, -- weapon moves (Config.Weapons.skills)
 		Frost = { "CRACK!", "FWOOSH!", "KSSH!" },
 		Titan = { "POW!", "WHAM!", "KABOOM!" },
-		Pulse = { "WHUMM!", "VWOOM!", "THOOM!" },
+		Pulse = { "VWIP!", "SHHRAK!", "KRA-THOOOM!" }, -- Space (2026-11-21): a portal snapping, space tearing, the rift
 		Blade = { "SHING!", "SLASH!", "KSHHK!" },
 		-- the other paths (overhaul plan step 6)
 		Fire = { "FWOOM!", "SIZZLE!", "KA-BLAZE!" },
@@ -228,7 +228,7 @@ return {
 		Colossus = { "STOMP!", "WHUMP!", "QUAAAKE!" },
 		Beast = { "RRAWR!", "SKRATCH!", "GRRRAAAH!" },
 		Mind = { "VMMM!", "PSHEW!", "BRAAAM!" },
-		Spirit = { "WHOOSH!", "HWOOO!", "SHA-WOOM!" },
+		Spirit = { "HWOOO!", "SHRRIP!", "WOOO-SLAM!" }, -- Soul (2026-11-21): a ghost moan, a core torn loose, the colossus
 		Light = { "TING!", "FWING!", "SHA-BLAAAM!" },
 		Nature = { "THWIP!", "SKRITCH!", "KA-BLOOOM!" }, -- 2026-11-21
 		Time = { "TIK!", "TOK!", "KLA-DONNNG!" }, -- 2026-11-21: a clock's tick, its tock, the great bell
@@ -759,6 +759,32 @@ return {
 				alpha = 0,
 				spin = 30,
 			},
+			-- Space (the rework, 2026-11-21): stardust, tiny white-blue stars that hang and twinkle out (space is still
+			-- round them, they barely drift); Soul: soulfire, cold ghost flames that lick UP off a robot's core (the
+			-- uploaded spark and fire sheets, tinted; no upload)
+			stardust = {
+				tex = "star",
+				size = { 0.6, 0.1 },
+				life = { 0.6, 1.1 },
+				speed = { 1, 5 },
+				spread = 180,
+				drag = 4,
+				rise = 0,
+				light = 1,
+				alpha = 0,
+				spin = 40,
+			},
+			soulfire = {
+				tex = "fire",
+				size = { 1.6, 0.2 },
+				life = { 0.4, 0.7 },
+				speed = { 2, 6 },
+				spread = 40,
+				drag = 2,
+				rise = 14,
+				light = 1,
+				alpha = 0.15,
+			},
 			-- every ability's own look (Config.FxMoves): both lie flat on the ground
 			rune = { -- a rune circle that opens under a target or the caster's feet
 				tex = "rune",
@@ -904,6 +930,20 @@ return {
 				charge = { sand = 2, chime = 1 },
 				super = { sand = 20, chime = 8, glyph = 2, wisp = 8, dust = 6 },
 			},
+			cosmos = { -- Space (the rework, 2026-11-21): stardust, a hole in space (implode) and a vortex; no wisps (Gravity's)
+				impact = { stardust = 5, implode = 1, glow = 1 },
+				trail = { stardust = 2 },
+				burst = { stardust = 14, implode = 1, vortex = 1, glow = 1 },
+				charge = { stardust = 3, implode = 1 },
+				super = { stardust = 22, implode = 1, vortex = 1, rock = 6, dust = 6 },
+			},
+			soul = { -- Soul (the rework, 2026-11-21): ghost flames off torn-out cores and a sigil (Spirit's were wisps)
+				impact = { soulfire = 3, spark = 3, glow = 1 },
+				trail = { soulfire = 1, wisp = 1 },
+				burst = { soulfire = 10, spark = 6, glyph = 1, glow = 1 },
+				charge = { soulfire = 2, spark = 1 },
+				super = { soulfire = 16, spark = 10, glyph = 1, glow = 1, dust = 6 },
+			},
 			gravity = {
 				impact = { implode = 1, wisp = 4, glow = 1 },
 				trail = { wisp = 1 },
@@ -962,9 +1002,9 @@ return {
 			Juggernaut = "iron",
 			Colossus = "giant",
 			Beast = "feral",
-			Pulse = "gravity",
+			Pulse = "cosmos", -- Space since the rework (2026-11-21; Gravity was "gravity")
 			Mind = "psychic",
-			Spirit = "spirit",
+			Spirit = "soul", -- Soul since the rework (2026-11-21; was "spirit")
 			Light = "light",
 			Nature = "verdant",
 			Time = "chrono",
@@ -1224,16 +1264,22 @@ return {
 			charge = { piece = "cog", n = 4, radius = 2.4, spin = 3 },
 			super = { look = "zerohour", tint = { 225, 190, 110 } },
 		},
+		-- Space (id Pulse, the rework 2026-11-21): the night sky cut into the street. Its shots are star shards (HEAD.
+		-- starshard: a splinter of night sky with stars in it), its hits crack space like glass (MARK.rift: dark
+		-- cracks with stars behind), its casts open a small portal ring at the hand (CAST.portal), its dash folds
+		-- the hero away into a slit and back out (DASH.fold), its areas hang stars that orbit, its charge gathers
+		-- stars round the hand, and Black Rift tears a jagged hole in space over the street (SUPER.blackrift).
+		-- PLACEHOLDER ART: part-built until the VFX pass.
 		Pulse = {
-			piece = "ring",
-			accent = { 40, 20, 70 },
-			head = "lens",
-			mark = "warp",
-			cast = "rings",
-			dash = "none",
-			field = { piece = "ball", motion = "swirl" },
-			charge = { piece = "ring", n = 3, radius = 2.4, spin = 5 },
-			super = { look = "singularity", tint = { 110, 60, 200 } },
+			piece = "star",
+			accent = { 230, 240, 255 },
+			head = "starshard",
+			mark = "rift",
+			cast = "portal",
+			dash = "fold",
+			field = { piece = "star", motion = "orbit" },
+			charge = { piece = "star", n = 5, radius = 2.4, spin = 4 },
+			super = { look = "blackrift", tint = { 70, 60, 200 } },
 		},
 		Mind = {
 			piece = "tri",
@@ -1246,16 +1292,22 @@ return {
 			charge = { piece = "tri", n = 3, radius = 2.2, spin = 4 },
 			super = { look = "psistorm", tint = { 255, 110, 210 } },
 		},
+		-- Soul (id Spirit, the rework 2026-11-21): torn-out spark cores and the ghosts of machines. Its shots are glowing
+		-- cores with ghost-flame tails (HEAD.spiritcore), its hits tear a ghostly core out of the robot that snaps
+		-- back (MARK.soulrend), its casts draw a see-through copy of the hero stepping out of its back (CAST.spectre),
+		-- its areas lift cores up out of the ground, its charge circles small cores round the hand, and Soul Colossus
+		-- raises a giant spirit of torn-out cores that slams down (SUPER.colossus). PLACEHOLDER ART: part-built until
+		-- the VFX pass.
 		Spirit = {
-			piece = "flame",
-			accent = { 230, 255, 250 },
-			head = "wisp",
-			mark = "soulflare",
-			cast = "guardian",
+			piece = "soulcore",
+			accent = { 200, 255, 245 },
+			head = "spiritcore",
+			mark = "soulrend",
+			cast = "spectre",
 			dash = "trail",
-			field = { piece = "flame", motion = "rise" },
-			charge = { piece = "flame", n = 5, radius = 2.6, spin = 3 },
-			super = { look = "ascend", tint = { 110, 255, 230 } },
+			field = { piece = "soulcore", motion = "rise" },
+			charge = { piece = "soulcore", n = 4, radius = 2.4, spin = 3 },
+			super = { look = "colossus", tint = { 110, 255, 230 } },
 		},
 		Light = {
 			piece = "spike",

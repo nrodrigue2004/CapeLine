@@ -34,6 +34,8 @@ return {
 			vine = { parts = 5, fx = { leaf = 1 } }, -- a thorny vine twists along behind (Nature)
 			ticks = { parts = 5, fx = { chime = 1 } }, -- clock ticks stand along the flight and blink out in turn (Time)
 			ghost = { parts = 4, fx = { sand = 2 } }, -- see-through afterimages of the hero fade in a row (Time)
+			starfield = { parts = 4, fx = { stardust = 2 } }, -- a strip of night sky with stars in it, folding shut (Space)
+			chain = { parts = 6, fx = { soulfire = 1 } }, -- spectral chain links hang along the flight and snap away (Soul)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -64,6 +66,19 @@ return {
 			stillframe = { parts = 4, fx = { glow = 1 } }, -- a still frame's corners snap round the target
 			sand = { parts = 2, fx = { sand = 8 } }, -- a burst of golden sand, a grain cloud that hangs
 			rust = { parts = 5, fx = { dust = 3 } }, -- orange rust flakes peel off and drift down
+			-- Space (the rework, 2026-11-21)
+			stars = { parts = 4, fx = { stardust = 3 } }, -- four-point stars pop out of the hit and twinkle out
+			crease = { parts = 3, fx = { stardust = 2 } }, -- a white fold line slashes across, stars spill out of it
+			portal = { parts = 3, fx = { stardust = 3 } }, -- a flat portal ring opens on the ground, stars inside
+			wormhole = { parts = 5, fx = { implode = 1 } }, -- rings recede down into the ground like a tunnel
+			glass = { parts = 6, fx = { stardust = 2 } }, -- space cracks like a pane, dark shards with stars fly out
+			nebula = { parts = 2, fx = { stardust = 6 } }, -- a soft cloud of violet stardust blooms and hangs
+			pocket = { parts = 2, fx = { stardust = 3 } }, -- a sphere of night closes round the target
+			-- Soul (the rework, 2026-11-21)
+			shackle = { parts = 4, fx = { soulfire = 1 } }, -- ghost chain loops close round the target
+			ghostfire = { parts = 3, fx = { soulfire = 5 } }, -- cold ghost flames lick up the target
+			harvest = { parts = 4, fx = { soulfire = 2 } }, -- little cores rise out of the hit and float up
+			corebreak = { parts = 6, fx = { spark = 4 } }, -- the core bursts in a ring of ghost-flame shards
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -84,6 +99,13 @@ return {
 			blossom = { parts = 6, fx = { petal = 3 } }, -- petals swirl up round the body (Nature)
 			hourglass = { parts = 3, fx = { sand = 3 } }, -- an hourglass turns over before the chest (Time)
 			gears = { parts = 4, fx = { chime = 1 } }, -- gears mesh and spin round the hand (Time)
+			fold = { parts = 2, fx = { stardust = 2 } }, -- two dark panes of space fold shut round the body (Space)
+			orbit = { parts = 3, fx = { stardust = 1 } }, -- three small planets orbit the hand and fly ahead (Space)
+			drift = { parts = 3, fx = { stardust = 4 } }, -- rings loosen off the feet and stardust drifts up (Space)
+			palm = { parts = 3, fx = { soulfire = 1 } }, -- a see-through ghost hand shoots out past the real one (Soul)
+			exodus = { parts = 2, fx = { soulfire = 3 } }, -- a see-through copy of the hero rises out of the body (Soul)
+			mirror = { parts = 3, fx = { wisp = 2 } }, -- a double flickers in beside the hero, a beat behind (Soul)
+			scythe = { parts = 4, fx = { soulfire = 2 } }, -- a crescent of ghost light sweeps round the body (Soul)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -228,15 +250,15 @@ return {
 		WildBound = { flair = "crack", hit = "starburst", size = 1.2 },
 		SavageFrenzy = { flair = "vent", hit = "sparks" },
 		ApexRampage = { flair = "pillar", hit = "rays", screen = "slash", size = 1.5 },
-		-- Pulse (gravity)
-		PushWave = { flair = "fan", hit = "ring", size = 0.8 },
-		Pull = { flair = "lines", hit = "spiral", trail = "spiral" },
-		Float = { flair = "orbs", hit = "bubble", trail = "beads" },
-		GravityWell = { flair = "sigil", hit = "cage" },
-		Repulse = { flair = "burst", hit = "bloom" },
-		Weightless = { flair = "wings", hit = "petals" },
-		Crush = { flair = "rune", hit = "crater", trail = "twin", mark = "quake", size = 1.3 },
-		Singularity = { flair = "spin", hit = "shatter", screen = "invert", size = 1.4 },
+		-- Space (id Pulse, the rework 2026-11-21): each move its own over the path's star shards, rifts and portals
+		PushWave = { flair = "fan", hit = "stars", size = 0.8 },
+		Pull = { flair = "fold", hit = "crease", trail = "starfield" },
+		Float = { flair = "orbit", hit = "portal" },
+		GravityWell = { flair = "lines", hit = "wormhole", size = 1.2 },
+		Repulse = { flair = "burst", hit = "glass", size = 1.2 },
+		Weightless = { flair = "drift", hit = "nebula" },
+		Crush = { flair = "flash", hit = "pocket", trail = "sparkle", cast = "pocket", size = 1.2 },
+		Singularity = { flair = "spin", hit = "starburst", screen = "invert", size = 1.5 },
 		-- Mind
 		PsiBolt = { flair = "flash", hit = "rune", trail = "wake", size = 0.8 },
 		PsiPlatform = { flair = "rune", hit = "ring" },
@@ -246,15 +268,15 @@ return {
 		PsychicLink = { flair = "orbs", hit = "starburst" },
 		Foresight = { flair = "sigil", hit = "rays" },
 		PsychicStorm = { flair = "burst", hit = "crater", screen = "pulse", size = 1.4 },
-		-- Spirit
-		GuardianJab = { flair = "flash", hit = "starburst", size = 0.8 },
-		SpiritRide = { flair = "vent", hit = "ring" },
-		GuardianRush = { flair = "wings", hit = "sparks" },
-		SoulChains = { flair = "lines", hit = "cage", trail = "beads" },
-		WardTotem = { flair = "pillar", hit = "rune" },
-		GuardianShield = { flair = "spin", hit = "bubble" },
-		SpiritSwap = { flair = "rune", hit = "spiral", trail = "ribbon" },
-		AscendedGuardian = { flair = "halo", hit = "rays", screen = "vignette", size = 1.4 },
+		-- Soul (id Spirit, the rework 2026-11-21): each move its own over the path's cores, soul rends and spectres
+		GuardianJab = { flair = "palm", hit = "sparks", size = 0.8 },
+		SpiritRide = { flair = "exodus", hit = "ring" },
+		GuardianRush = { flair = "mirror", hit = "bloom" },
+		SoulChains = { flair = "lines", hit = "shackle", trail = "chain" },
+		WardTotem = { flair = "burst", hit = "ghostfire", trail = "comet" },
+		GuardianShield = { flair = "scythe", hit = "harvest" },
+		SpiritSwap = { flair = "orbs", hit = "corebreak", cast = "rip", size = 1.2 },
+		AscendedGuardian = { flair = "sigil", hit = "pillar", screen = "vignette", size = 1.5 },
 		-- Light
 		LightLance = { flair = "flash", hit = "starburst", trail = "sparkle", size = 0.8 },
 		LightRail = { flair = "lines", hit = "ring" },

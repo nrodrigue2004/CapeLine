@@ -222,6 +222,40 @@ TRAIL.ghost = function(from, to, x) -- see-through afterimages of the hero, each
 	end
 end
 
+-- the rework (2026-11-21): Space and Soul
+local VOID = Color3.fromRGB(16, 14, 40)
+TRAIL.starfield = function(from, to, x) -- a strip of night sky with stars in it, folding shut behind the flight
+	local d = to - from
+	local len = d.Magnitude
+	if len < 0.5 then
+		return
+	end
+	local mid = from:Lerp(to, 0.5)
+	local strip = K.part(Vector3.new(1.4 * x.s, 0.1, len), CFrame.lookAt(mid, to), VOID)
+	strip.Transparency = 0.2
+	K.fade(strip, 0.3, { Size = Vector3.new(0.05, 0.05, len) }, 0.05)
+	for i = 2, x.n do
+		local at = from:Lerp(to, (i - 1) / x.n)
+		local st = K.PIECE.star(0.6 * x.s, if x.an then WHITE else x.accent)
+		st.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, i)
+		K.fade(st, 0.25, nil, 0.04 * i)
+	end
+end
+TRAIL.chain = function(from, to, x) -- spectral chain links hang along the flight, then snap away one by one
+	local d = (to - from).Unit
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local link = K.part(
+			Vector3.new(0.18, 0.9 * x.s, 0.5 * x.s),
+			CFrame.lookAt(at, at + d) * CFrame.Angles(0, 0, if i % 2 == 0 then 0 else math.rad(90)),
+			tone(x, i)
+		)
+		link.Material = Enum.Material.ForceField
+		link.Transparency = 0.2
+		K.fade(link, 0.2, { Size = Vector3.new(0.05, 0.2, 0.2) }, 0.2 + 0.03 * i)
+	end
+end
+
 ---------------------------------------------------------------------------
 -- Hits: what lands on every hit and at the move's area (pos; dir from the hit into the target)
 ---------------------------------------------------------------------------
@@ -546,6 +580,156 @@ HIT.rune = function(pos, x) -- a rune circle under the target
 	K.disc(K.groundBelow(pos, 8) + Vector3.new(0, 0.1, 0), UP, 3.5 * x.s, x.accent, 0.5, 0.08)
 end
 
+-- Space (the rework, 2026-11-21)
+HIT.stars = function(pos, x) -- four-point stars pop out of the hit and twinkle out
+	for i = 1, x.n do
+		local d = Vector3.new(math.random() - 0.5, math.random() - 0.2, math.random() - 0.5)
+		d = if d.Magnitude > 1e-3 then d.Unit else UP
+		local st = K.PIECE.star((0.8 + (i % 2) * 0.5) * x.s, tone(x, i))
+		st.CFrame = CFrame.new(pos)
+		K.fade(st, 0.3, { CFrame = CFrame.new(pos + d * 2.4 * x.s) * CFrame.Angles(0, 0, i) })
+	end
+end
+HIT.crease = function(pos, x) -- a white fold line slashes across the target and stars spill out of it
+	local cf = K.facing(pos) * CFrame.Angles(0, 0, math.rad(-30 + math.random() * 60))
+	local line = K.part(Vector3.new(0.12, 4.2 * x.s, 0.1), cf, WHITE)
+	line.Material = Enum.Material.Neon
+	K.fade(line, 0.2, { Size = Vector3.new(0.02, 5 * x.s, 0.02) })
+	if x.n >= 2 then
+		local gap = K.part(Vector3.new(0.45 * x.s, 3.4 * x.s, 0.08), cf * CFrame.new(0, 0, 0.05), VOID)
+		K.fade(gap, 0.25, { Size = Vector3.new(0.02, 3.4 * x.s, 0.02) }, 0.05)
+	end
+	for i = 3, x.n do
+		local st = K.PIECE.star(0.6 * x.s, x.accent)
+		st.CFrame = cf * CFrame.new(0, (i - 3) * 0.8, 0)
+		K.fade(st, 0.3, { CFrame = cf * CFrame.new(math.random() - 0.5, i - 3, -1.5) })
+	end
+end
+HIT.portal = function(pos, x) -- a flat portal ring opens on the ground, night and stars inside
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.15, 0)
+	local hole = K.part(
+		Vector3.new(0.1, 0.5, 0.5),
+		CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)),
+		VOID,
+		Enum.PartType.Cylinder
+	)
+	grow(hole, Vector3.new(0.1, 5 * x.s, 5 * x.s), 0.15)
+	K.fade(hole, 0.3, nil, 0.35)
+	if x.n >= 2 then
+		K.disc(g + Vector3.new(0, 0.1, 0), UP, 2.8 * x.s, if x.an then WHITE else x.color, 0.5, 0.15)
+	end
+	if x.n >= 3 then
+		local st = K.PIECE.star(0.8 * x.s, x.accent)
+		st.CFrame = CFrame.new(g + Vector3.new(0, 0.3, 0)) * CFrame.Angles(math.rad(90), 0, 0)
+		K.fade(st, 0.4, nil, 0.1)
+	end
+end
+HIT.wormhole = function(pos, x) -- rings recede down into the ground like a tunnel, the near ring brightest
+	local g = K.groundBelow(pos, 10)
+	for i = 1, x.n do
+		task.delay((i - 1) * 0.05, function()
+			K.disc(g - Vector3.new(0, (i - 1) * 0.6, 0), UP, (4.5 - i * 0.6) * x.s, tone(x, i), 0.35, 0.12)
+		end)
+	end
+end
+HIT.glass = function(pos, x) -- space cracks like a pane and dark shards with stars in them fly out
+	for i = 1, x.n do
+		local d = Vector3.new(math.random() - 0.5, math.random() * 0.6, math.random() - 0.5)
+		d = if d.Magnitude > 1e-3 then d.Unit else UP
+		local sh = K.part(
+			Vector3.new(0.9, 0.08, 0.7) * x.s,
+			CFrame.lookAt(pos, pos + d),
+			if i % 3 == 0 then x.color else VOID
+		)
+		sh.Material = Enum.Material.Glass
+		sh.Transparency = 0.1
+		K.fade(
+			sh,
+			0.4,
+			{ CFrame = CFrame.lookAt(pos + d * 5 * x.s, pos + d * 6 * x.s) * CFrame.Angles(i, i, 0) }
+		)
+	end
+end
+HIT.nebula = function(pos, x) -- a soft cloud of violet stardust blooms and hangs
+	for i = 1, x.n do
+		local puff = K.part(
+			Vector3.one * 1.2 * x.s,
+			CFrame.new(pos + Vector3.new(i - 1.5, 0.4, 0) * x.s),
+			tone(x, i),
+			Enum.PartType.Ball
+		)
+		puff.Material = Enum.Material.ForceField
+		puff.Transparency = 0.3
+		K.fade(puff, 0.6, { Size = Vector3.one * 5 * x.s })
+	end
+end
+HIT.pocket = function(pos, x) -- a sphere of night closes round the target, a star rim round its middle
+	local orb = K.part(Vector3.one * 7 * x.s, CFrame.new(pos), VOID, Enum.PartType.Ball)
+	orb.Material = Enum.Material.Glass
+	orb.Transparency = 0.35
+	grow(orb, Vector3.one * 3.6 * x.s, 0.15)
+	K.fade(orb, 0.3, { Size = Vector3.one * 0.5 }, 0.3)
+	if x.n >= 2 then
+		K.disc(pos, UP, 2.4 * x.s, if x.an then WHITE else x.accent, 0.4, 0.1)
+	end
+end
+-- Soul (the rework, 2026-11-21)
+local SOUL_TEAL = Color3.fromRGB(140, 255, 230)
+HIT.shackle = function(pos, x) -- ghost chain loops close round the target and lock
+	for i = 1, x.n do
+		local tilt = CFrame.Angles(math.rad(90), 0, 0) * CFrame.Angles(0, 0, math.rad(i * 40))
+		local loop = K.part(
+			Vector3.new(0.2, 4 * x.s, 4 * x.s),
+			CFrame.new(pos + Vector3.new(0, (i - 2.5) * 0.7, 0)) * tilt,
+			tone(x, i),
+			Enum.PartType.Cylinder
+		)
+		loop.Material = Enum.Material.ForceField
+		loop.Transparency = 0.25
+		grow(loop, Vector3.new(0.2, 2.4 * x.s, 2.4 * x.s), 0.12)
+		K.fade(loop, 0.3, nil, 0.25)
+	end
+end
+HIT.ghostfire = function(pos, x) -- cold ghost flames lick up the target from its core
+	for i = 1, x.n do
+		local off = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 1.6 * x.s
+		local f = K.PIECE.flame(1.3 * x.s, if i % 2 == 0 then SOUL_TEAL else x.color)
+		f.CFrame = CFrame.new(pos + off - Vector3.new(0, 0.6, 0))
+		K.fade(
+			f,
+			0.45,
+			{ CFrame = CFrame.new(pos + off + Vector3.new(0, 3.5 * x.s, 0)), Size = f.Size * 0.3 }
+		)
+	end
+end
+HIT.harvest = function(pos, x) -- little cores rise out of the hit and float up, turning
+	for i = 1, x.n do
+		local c = K.PIECE.soulcore(0.9 * x.s, tone(x, i))
+		local a = i / x.n * math.pi * 2
+		local at = pos + Vector3.new(math.cos(a), 0, math.sin(a)) * 0.8
+		c.CFrame = CFrame.new(at)
+		K.fade(
+			c,
+			0.5,
+			{ CFrame = CFrame.new(at + Vector3.new(math.cos(a + 1), 4, math.sin(a + 1)) * x.s) },
+			0.04 * i
+		)
+	end
+end
+HIT.corebreak = function(pos, x) -- the core bursts in a flat ring of ghost-flame shards
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local d = Vector3.new(math.cos(a), 0.2, math.sin(a))
+		local sh = K.PIECE.flame(1 * x.s, tone(x, i))
+		sh.CFrame = CFrame.lookAt(pos, pos + d)
+		K.fade(
+			sh,
+			0.35,
+			{ CFrame = CFrame.lookAt(pos + d * 4.5 * x.s, pos + d * 6 * x.s), Size = sh.Size * 0.4 }
+		)
+	end
+end
+
 ---------------------------------------------------------------------------
 -- Flairs: the cast flourish on the caster (o the chest, feet under it, d the aim)
 ---------------------------------------------------------------------------
@@ -743,6 +927,108 @@ FLAIR.gears = function(o, _feet, d, x) -- gears mesh and spin round the hand
 		local cf = CFrame.lookAt(hand + off, hand + off + d) * CFrame.Angles(0, math.rad(90), 0)
 		g.CFrame = cf
 		K.fade(g, 0.4, { CFrame = cf * CFrame.Angles(math.rad(if i % 2 == 0 then 120 else -120), 0, 0) })
+	end
+end
+
+-- the rework (2026-11-21): Space
+FLAIR.fold = function(o, _feet, d, x) -- two dark panes of space fold shut round the body like a closing book
+	local f = Vector3.new(d.X, 0, d.Z)
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local right = f:Cross(UP)
+	for i = 1, x.n do
+		local side = if i == 1 then -1 else 1
+		local pane = K.part(
+			Vector3.new(0.12, 5 * x.s, 2.4 * x.s),
+			CFrame.lookAt(o + right * side * 2.4, o + right * side * 2.4 + f),
+			VOID
+		)
+		pane.Material = Enum.Material.Glass
+		pane.Transparency = 0.15
+		K.fade(pane, 0.2, { CFrame = CFrame.lookAt(o + right * side * 0.4, o + right * side * 0.4 + f) })
+	end
+end
+FLAIR.orbit = function(o, _feet, d, x) -- three small planets orbit the hand, then fly ahead
+	local hand = o + d * 1.4
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = hand + Vector3.new(math.cos(a), math.sin(a) * 0.4, math.sin(a)) * 1.2 * x.s
+		local planet =
+			K.part(Vector3.one * (0.5 + i * 0.15) * x.s, CFrame.new(at), tone(x, i), Enum.PartType.Ball)
+		K.fade(planet, 0.3, { CFrame = CFrame.new(at + d * 5) }, 0.12)
+	end
+end
+FLAIR.drift = function(_o, feet, _d, x) -- rings loosen off the feet and float up, the hero drifting free
+	for i = 1, x.n do
+		task.delay((i - 1) * 0.08, function()
+			K.disc(feet + Vector3.new(0, 0.2 + i * 0.8, 0), UP, (2 + i * 0.4) * x.s, tone(x, i), 0.45, 0.08)
+		end)
+	end
+end
+-- Soul
+FLAIR.palm = function(o, _feet, d, x) -- a see-through ghost hand shoots out past the real one and fades
+	local hand = o + d * 1.4
+	for i = 1, x.n do
+		local reach = hand + d * (1.5 + i * 1.2) * x.s
+		local p = K.part(
+			Vector3.new(1.1, 0.4, 1.3) * x.s * (1.2 - i * 0.15),
+			CFrame.lookAt(hand, reach),
+			tone(x, i)
+		)
+		p.Material = Enum.Material.ForceField
+		p.Transparency = 0.3 + i * 0.1
+		K.fade(p, 0.18, { CFrame = CFrame.lookAt(reach, reach + d) }, 0.02 * i)
+	end
+end
+FLAIR.exodus = function(o, _feet, d, x) -- a see-through copy of the hero rises up out of the body
+	local f = Vector3.new(d.X, 0, d.Z)
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local base = CFrame.lookAt(o, o + f)
+	local torso = K.part(Vector3.new(2, 2.6, 1) * x.s, base, if x.an then WHITE else x.color)
+	torso.Material = Enum.Material.ForceField
+	torso.Transparency = 0.35
+	K.fade(torso, 0.55, { CFrame = base * CFrame.new(0, 4, 0) })
+	if x.n >= 2 then
+		local head = K.part(Vector3.one * 1.3 * x.s, base * CFrame.new(0, 2, 0), x.accent, Enum.PartType.Ball)
+		head.Material = Enum.Material.ForceField
+		head.Transparency = 0.35
+		K.fade(head, 0.55, { CFrame = base * CFrame.new(0, 6, 0) })
+	end
+end
+FLAIR.mirror = function(o, _feet, d, x) -- a double flickers in beside the hero, blinking twice
+	local f = Vector3.new(d.X, 0, d.Z)
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local side = o + f:Cross(UP) * 2.6
+	local base = CFrame.lookAt(side, side + f)
+	local pieces = {
+		{ Vector3.new(2, 2.6, 1), CFrame.new(), Enum.PartType.Block },
+		{ Vector3.one * 1.3, CFrame.new(0, 2, 0), Enum.PartType.Ball },
+		{ Vector3.new(1.6, 2.4, 0.8), CFrame.new(0, -2.5, 0), Enum.PartType.Block },
+	}
+	for i = 1, math.min(x.n, #pieces) do
+		local pc = pieces[i]
+		local p = K.part(pc[1] * x.s, base * pc[2], if x.an then WHITE else x.accent, pc[3])
+		p.Material = Enum.Material.ForceField
+		p.Transparency = 0.6
+		task.delay(0.08, function()
+			if p.Parent then
+				p.Transparency = 0.25
+			end
+		end)
+		K.fade(p, 0.35, nil, 0.25)
+	end
+end
+FLAIR.scythe = function(o, _feet, _d, x) -- a crescent of ghost light sweeps once round the body (a reaper's sign)
+	for i = 1, x.n do
+		local a = (i / x.n) * math.pi * 1.6
+		local at = o + Vector3.new(math.cos(a), 0.3 - i * 0.15, math.sin(a)) * 2.6 * x.s
+		local blade = K.part(
+			Vector3.new(0.15, 0.5, 1.6) * x.s,
+			CFrame.lookAt(at, o) * CFrame.Angles(0, math.rad(90), 0),
+			tone(x, i)
+		)
+		blade.Material = Enum.Material.Neon
+		blade.Transparency = 0.3
+		K.fade(blade, 0.3, nil, 0.04 * i)
 	end
 end
 
