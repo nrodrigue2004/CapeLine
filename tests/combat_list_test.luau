@@ -403,8 +403,9 @@ return function(T: any)
 			string.find(cf, 'PowerMeshes.pieces("Girder", hand.CFrame)', 1, true) ~= nil,
 			"heldGirder draws the Blender girder at the hand"
 		)
-		-- 173: Bullet Time's own screen for its whole field, on the caster's screen only
-		check(Config.FxMoves.moves.BulletTime.screen == "slowmo", "Bullet Time has its screen")
+		-- 173: Bullet Time's own screen for its whole field, on the caster's screen only (the Rogue rework 2026-11-21:
+		-- its id is Smoke and Scope now, the screen a scope's vignette; slowmo stays in the library)
+		check(Config.FxMoves.moves.BulletTime.screen == "vignette", "Smoke and Scope has its screen")
 		check(Config.Abilities.list.BulletTime.duration > 0, "it lasts the field's time")
 		local af = fs.readFile("src/client/Fx/AbilityFx.luau")
 		check(string.find(af, "SCREEN.slowmo = function", 1, true) ~= nil, "slowmo is drawn")
@@ -1270,12 +1271,14 @@ return function(T: any)
 		for _, w in Config.Weapons.list do
 			local id = w[1]
 			local classic = WeaponMesh.pieces(Config, id, 1)
+			-- the arsenal 4 (ids 37 to 40, 2026-11-21) wait for nate's Weapons.fbx import (Tasks 998)
+			local pending = id > 36 and model:FindFirstChild(classic[1].mesh, true) == nil
 			for st = 2, 3 do
 				local diff = 0
 				for i, p in WeaponMesh.pieces(Config, id, st) do
 					if p.mesh ~= classic[i].mesh then
 						diff += 1
-						check(model:FindFirstChild(p.mesh, true) ~= nil, p.mesh .. " is imported")
+						check(pending or model:FindFirstChild(p.mesh, true) ~= nil, p.mesh .. " is imported")
 					end
 				end
 				check(diff > 0, w[3] .. ": style " .. st .. " has its own mesh")
@@ -2988,9 +2991,11 @@ return function(T: any)
 				check(d.Material == roblox.Enum.Material.Neon, "a glowing streak")
 			end
 		end
+		-- the Rogue rework (2026-11-21): the Marksman fires conjured light rounds, never a copper bullet; the Bullet
+		-- look stays in PowerArt for anything else that fires one
 		check(
-			slug >= 1 and streak >= 1,
-			string.format("the bullet flies (%d slugs, %d streaks)", slug, streak)
+			slug == 0,
+			string.format("the Marksman's light round, no copper slug (%d slugs, %d streaks)", slug, streak)
 		)
 	end)
 
@@ -3315,7 +3320,7 @@ return function(T: any)
 				Frost = "HeadSpike",
 				Fire = "HeadFlame",
 				Earth = "HeadRock",
-				Shadow = "HeadKunai",
+				-- (Shadow's kunai: the Rogue rework 2026-11-21 makes the Trickster's knives conjured light, CombatFx HEAD.knife)
 				Tide = "HeadDrop",
 				Light = "HeadLance",
 				Mind = "HeadPsiRing",
@@ -3875,7 +3880,9 @@ return function(T: any)
 					discs += 1
 				end
 			end
-			check(core ~= nil and corona ~= nil, "the core and corona are drawn")
+			-- the Rogue rework (2026-11-21): Eclipse's id is the Trickster's Hall of Mirrors, no longer the dark sun
+			-- (SUPER.eclipse stays in the library)
+			check(core == nil and corona == nil, "the Hall of Mirrors, not the old sun")
 			if core and corona then
 				check(
 					core.Material == roblox.Enum.Material.SmoothPlastic,
@@ -5680,7 +5687,11 @@ return function(T: any)
 		local model = roblox.deserializeModel(fs.readFile("art/models/Weapons.rbxm"))[1]
 		check(Config.Weapons.textures == true, "Config.Weapons.textures")
 		local flat, textured = 0, 0
-		for _, w in Config.WeaponArt do
+		for wid, w in Config.WeaponArt do
+			-- the arsenal 4 (ids 37 to 40, 2026-11-21) wait for nate's Weapons.fbx import (Tasks 998)
+			if type(wid) == "number" and wid > 36 and model:FindFirstChild(w.pieces[1].mesh, true) == nil then
+				continue
+			end
 			for _, p in w.pieces do
 				local mp = model:FindFirstChild(p.mesh, true)
 				local sa = mp and mp:FindFirstChildOfClass("SurfaceAppearance")

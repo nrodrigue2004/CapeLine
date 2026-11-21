@@ -63,7 +63,7 @@ return function(T: any)
 				{ "SmokeBomb", "Vanishing Act" },
 				{ "ShadowClones", "Mirror Clones" },
 				{ "ChainSickle", "Chain Blade" },
-				{ "NightMark", "Trick Card" },
+				{ "NightMark", "Wild Card" },
 				{ "WallRunStrike", "Card Trap" },
 				{ "Eclipse", "Hall of Mirrors" },
 			},
@@ -368,7 +368,27 @@ return function(T: any)
 			"Pierce Shot breaks the wall"
 		)
 		check((A.list.ShockMines.structDmg or 0) >= 1000, "Piston Fist caves walls in")
-		check(A.list.NightMark.delayStruct == true, "Trick Card's burst cracks the wall")
+		check(
+			A.list.TrickShot.pierce and A.list.HighNoon.pierce,
+			"Pierce Shot and Railbreaker go on through walls"
+		)
+		local CastPlan = require("../src/shared/CastPlan")
+		local wall = { -- a wall 20 studs ahead; a robot behind it
+			rayDist = function(_, _, _, _, _, _, max)
+				return math.min(20, max)
+			end,
+			los = function()
+				return false
+			end,
+			groundY = function()
+				return 0
+			end,
+		}
+		local robot = { { id = 1, x = 0, y = 2, z = -40, r = 2 } }
+		local f = AbilityRules.effective(Config, "TrickShot", 1)
+		local p = CastPlan.build(f, 0, 2, 0, 0, 0, -1, 1, robot, wall) :: any
+		check(#p.hits == 1 and p.ez <= -70, "Pierce Shot hits the robot behind the wall")
+		check(A.list.NightMark.delayStruct == true, "Wild Card's burst cracks the wall")
 	end)
 
 	test("Rogue rework: the server wiring (CombatService, StealthService, HeroService)", function()

@@ -327,6 +327,23 @@ local Audio = {
 			cast = s("swoosh.wav", 0.26, 1.6, { clip = "Blade_cast", range = 90, vary = 0.12 }),
 			hit = s("action_jump_land.mp3", 0.3, 1.3, { clip = "Martial_hit", range = 80, vary = 0.1 }),
 		},
+		-- the arsenal 4 (2026-11-21): the Trident splashes, the scepter hums, the cards flick, Skyrend booms
+		tide = {
+			cast = s("swoosh.wav", 0.26, 0.95, { clip = "Tide_cast", range = 90, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.32, 1.0, { clip = "Tide_hit", range = 100, vary = 0.1 }),
+		},
+		arcane = {
+			cast = s("swoosh.wav", 0.24, 1.3, { clip = "Mind_cast", range = 110, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.2, { clip = "Mind_hit", range = 90, vary = 0.1 }),
+		},
+		cards = {
+			cast = s("swoosh.wav", 0.22, 1.7, { clip = "Blade_cast", range = 90, vary = 0.14 }),
+			hit = s("clickfast.wav", 0.28, 1.4, { clip = "Light_hit", range = 80, vary = 0.12 }),
+		},
+		colossal = {
+			cast = s("swoosh.wav", 0.32, 0.6, { clip = "Blade_cast", range = 120, vary = 0.06 }),
+			hit = s("action_jump_land.mp3", 0.42, 0.6, { clip = "heavy", range = 140, vary = 0.08 }),
+		},
 		wind = {
 			cast = s("swoosh.wav", 0.24, 0.9, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
 			hit = s("swoosh.wav", 0.26, 1.1, { clip = "Spirit_hit", range = 80, vary = 0.1 }),

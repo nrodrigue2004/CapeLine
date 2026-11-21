@@ -1722,7 +1722,7 @@ local function resolve(
 				{ set = eff.set, status = eff.delayStatus, statusDur = eff.delayStatusDur, slow = eff.slow }
 			gainFor(hero, eff, hitArea(hero, burstEff, r2, at, radius, eff.delayCoeff or 1))
 			if eff.delayStruct then
-				-- Trick Card (Trickster): the card's burst cracks the wall and the street round it
+				-- Wild Card (Trickster): the card's burst cracks the wall and the street round it
 				structural(eff, at, radius, 1, hero)
 			end
 		end)
@@ -2160,6 +2160,11 @@ local function stepFields(now: number)
 					f.banked = f.banked or {}
 					f.banked[c.id] = true
 				end
+			end
+			if eff.zapStruct and eff.single and inside[1] then
+				-- the Orb Scepter's wisp (2026-11-21): each zap cracks the street and walls at the robot it hits
+				local c = inside[1]
+				structural({ structDmg = eff.zapStruct }, Vector3.new(c.x, c.y, c.z), 5, 2, hero)
 			end
 			if eff.allyHeal then
 				-- Healing Rain, Fix-It Drone: heroes inside heal a part of their health each tick

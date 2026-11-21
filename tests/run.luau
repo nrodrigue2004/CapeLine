@@ -1113,16 +1113,15 @@ test(
 		check(ids(pillar)[1] ~= nil, "and tosses the robot beside it")
 		local stride = CastPlan.build(E("GiantStride"), 0, 2, 0, 1, 0, 0, 0, cands, flatWorld) :: any
 		near(stride.ex, 40, 1e-6, "Giant Stride stops at the wall (70 forward, wall at 40)")
-		local holo = CastPlan.build(E("HoloDecoy"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
-		check(
-			holo.cx == 0 and holo.cz == -30 and holo.cy == 1 and #holo.hits == 0,
-			"Holo Decoy is set down 30 ahead"
-		)
-		-- Trick Shot ignores the wall between the hero and robot 3; a plain bolt does not
+		-- (the Rogue rework 2026-11-21: Holo Decoy's id is Shield Dome now, a nova round the hero; Trick Shot's is
+		-- Pierce Shot, a line that goes on through the wall)
+		local dome = CastPlan.build(E("HoloDecoy"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
+		check(dome.shape == "nova", "Shield Dome rises round the hero")
+		-- Pierce Shot goes through the wall between the hero and robot 3; a plain bolt does not
 		local blocked = CastPlan.build(E("FlareShot"), 20, 2, 0, 1, 0, 0, 3, { cands[3] }, flatWorld) :: any
 		check(#blocked.hits == 0, "a plain bolt is blocked by the wall")
 		local trick = CastPlan.build(E("TrickShot"), 20, 2, 0, 1, 0, 0, 3, { cands[3] }, flatWorld) :: any
-		check(#trick.hits == 1, "Trick Shot curves around it")
+		check(#trick.hits == 1, "Pierce Shot goes through it")
 		local mech = CastPlan.build(E("MechSuit"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
 		check(
 			mech.field and mech.field.follow and mech.buff,
@@ -6458,7 +6457,15 @@ if placePath then
 				local list = meshFields(cfg, {})
 				check(#list > 0, name .. " names its meshes")
 				for _, mesh in list do
-					meshIn(set, mesh, name)
+					-- the arsenal 4 (2026-11-21, ids 37 to 40) wait for nate's Weapons.fbx import: until then none of
+					-- their meshes is in the set and WeaponMesh.ready draws their part fallback (PLACEHOLDER ART)
+					local wid = if name == "Weapons" then tonumber(string.match(mesh, "^W(%d+)_")) else nil
+					local pending = wid ~= nil
+						and wid > 36
+						and set:FindFirstChild(Config.WeaponArt[wid].pieces[1].mesh, true) == nil
+					if not pending then
+						meshIn(set, mesh, name)
+					end
 				end
 			end
 		end
@@ -7179,12 +7186,12 @@ test("Art: robot mesh fits are sane and match the renderer's pieces", function()
 end)
 
 test(
-	"Creator plan: 36 weapons in 7 families, Exotic ones sold for Robux only, the rest on the Rack",
+	"Creator plan: 40 weapons in 7 families, Exotic ones sold for Robux only, the rest on the Rack",
 	function()
 		local WeaponRules = require("../src/shared/WeaponRules")
 		local W = Config.Weapons
 		local list = WeaponRules.list(Config)
-		check(#list == 36, "36 weapons")
+		check(#list == 40, "40 weapons (the arsenal 4 since 2026-11-21)")
 		local perFamily, names = {}, {}
 		for id, w in list do
 			check(w.id == id, "ids match their place")
@@ -7210,11 +7217,11 @@ test(
 				check(list[row.weapon].family == "exotic", key .. ": only Exotic weapons are sold for Robux")
 			end
 		end
-		local want = { fists = 4, one = 6, two = 6, dual = 5, shield = 3, ranged = 7, exotic = 5 }
+		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 9, exotic = 5 }
 		for _, f in W.families do
 			check(perFamily[f.id] == want[f.id], f.name .. " count")
 		end
-		check(#W.playable == 36, "all 36 weapons are playable")
+		check(#W.playable == 40, "all 40 weapons are playable")
 		local seen = {}
 		for _, id in W.playable do
 			seen[list[id].family] = true
@@ -7531,13 +7538,14 @@ test(
 	end
 )
 
-test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
+test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
 	check(#A.order == 160, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
+	SHAPES.leap = true -- Skyrend's Skyfall Crash (2026-11-21)
 	local nums, rows = {}, 0
 	for _, id in W.playable do
 		for k, key in { "M1", "Z", "X", "C", "V" } do
@@ -7573,7 +7581,7 @@ test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, open
 			end
 		end
 	end
-	check(rows == 36 * 5, "180 weapon moves")
+	check(rows == 40 * 5, "200 weapon moves")
 	for wid in W.skills do
 		check(WeaponRules.playable(Config, wid), "only playable weapons have moves")
 	end
@@ -7701,7 +7709,7 @@ test(
 			check(HeroAnim.CLIPS[c] ~= nil, row.id .. " plays " .. tostring(c))
 		end
 		check(count >= 136 + 36 * 5, "checked every power and weapon move")
-		for wid = 1, 36 do
+		for wid = 1, #Config.Weapons.list do
 			local m1 = Config.Abilities.list["W" .. wid .. "M1"]
 			if m1 then
 				local a = HeroAnim.castClip(m1, fam[wid], 1)
@@ -7857,6 +7865,9 @@ test(
 			highnoon = "cone",
 			mechdrop = "field",
 			eclipse = "nova",
+			railbreaker = "line", -- the Rogue rework (2026-11-21)
+			lightforge = "field",
+			mirrorhall = "field",
 			meteor = "leap",
 			heavenfall = "line",
 			siege = "field",
@@ -23434,6 +23445,8 @@ end);
 (require :: any)("./time_test")({ test = test, check = check, Config = Config });
 -- the Space and Soul rework (Gravity and Spirit, 2026-11-21): ONLY="Rework"
 (require :: any)("./rework_test")({ test = test, check = check, Config = Config });
+-- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
+(require :: any)("./weapons4_test")({ test = test, check = check, Config = Config });
 -- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
 (require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))

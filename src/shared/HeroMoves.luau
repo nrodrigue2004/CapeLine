@@ -1905,6 +1905,306 @@ C.dragonStaff = S({
 	spin = 360,
 	dip = -0.6,
 })
+-- The arsenal 4 (2026-11-21, Everything Left 801): each move its own body line, so no two read alike. The trident and
+-- Skyrend are two-handed (HeroAnim pins the left hand on the shaft or hilt: "@pole", "@hilt"); the trident's hurl lets
+-- go with the off hand (ONE_HAND_MOVES). The scepter and the cards are one-handed.
+-- Trident
+C.tideJab = S({ -- a quick two-handed jab from the hip, the back foot driving
+	dur = 0.4,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 50, 0, 24 }, h = { 88, 0, 4 }, e = { 100, 4, 10 } },
+	L = { w = { 50, 0, 30 }, h = { 84, 0, 12 }, e = { 70, 20, 30 } },
+	waist = { { 8, 30, 0 }, { -18, -12, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.tideRise = S({ -- the tines hooked low, then ripped up and over
+	dur = 0.55,
+	a = 0.3,
+	c = 0.5,
+	R = { w = { 10, 0, 30 }, h = { 140, 0, 10 }, f = { 160, 0, 10 }, e = { 50, 6, 10 } },
+	L = { w = { 10, 0, 40 }, h = { 140, 0, 20 }, f = { 160, 0, 20 }, e = { 60, 20, 20 } },
+	waist = { { 24, 20, 0 }, { -10, -14, 0 } },
+	neck = { { -10, 0, 0 }, { 24, 0, 0 } },
+	legs = "rise",
+	lift = -0.6,
+	dip = 0.4,
+})
+C.drillSpin = S({ -- the spinning drill thrust: coiled low, then driven forward turning a whole turn
+	dur = 0.65,
+	a = 0.3,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 40, 0, 40 }, h = { 92, 0, 0 }, e = { 120, 0, 10 }, wr = { 0, 0, 40 } },
+	L = { w = { 50, 0, 40 }, h = { 88, 0, 10 }, e = { 80, 20, 30 } },
+	waist = { { 14, 50, 0 }, { -30, 0, 0 }, { -24, 0, 0 } },
+	neck = { { 0, -30, 0 }, { 0, 0, 0 } },
+	legs = "step",
+	lift = -0.5,
+	dip = -0.5,
+	spin = 360,
+})
+C.tridentHurl = S({ -- a javelin hurl: drawn back high, thrown, the hand open for the catch as it comes home
+	dur = 0.85,
+	a = 0.38,
+	c = 0.5,
+	f = 0.65,
+	R = { w = { 160, 0, 40 }, h = { 120, 0, 10 }, f = { 80, 0, 4 }, e = { 110, 10, 20 } },
+	L = { w = { 70, 0, -20 }, h = { 40, 0, -20 }, e = { 30, 20, 40 } },
+	waist = { { 16, 50, 0 }, { -24, -30, 0 }, { -14, -20, 0 } },
+	legs = "step",
+	extra = {
+		RightShoulder = {
+			K(0, 30, 0, 14),
+			K(0.32, 160, 0, 40),
+			K(0.42, 120, 0, 10),
+			K(0.56, 80, 0, 4),
+			K(0.72, 140, 0, 20),
+			K(0.85, 30, 0, 14),
+		},
+	},
+})
+C.tridentPlunge = S({ -- raised high in both hands and driven straight down into the street
+	dur = 0.8,
+	a = 0.45,
+	c = 0.58,
+	R = { w = { 176, 0, 14 }, h = { 14, 0, 6 }, f = { 10, 0, 6 }, e = { 40, 0, 0 } },
+	L = { w = { 176, 0, 24 }, h = { 14, 0, 16 }, f = { 10, 0, 16 }, e = { 50, 10, 10 } },
+	waist = { { 24, 0, 0 }, { -50, 0, 0 }, { -46, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -20, 0, 0 } },
+	legs = "kneel",
+	lift = 0.5,
+})
+C.tempestSweep = S({ -- lifted to the sky to call the lightning, then swept round in a wide fork
+	dur = 0.85,
+	a = 0.45,
+	c = 0.6,
+	f = 0.8,
+	R = { w = { 160, 0, 80 }, h = { 80, 0, -60 }, f = { 70, 0, -90 }, e = { 30, 4, 10 } },
+	L = { w = { 160, 0, 60 }, h = { 80, 0, -80 }, f = { 70, 0, -110 }, e = { 50, 10, 20 } },
+	waist = { { 10, 60, 0 }, { -12, -70, 0 }, { -8, -80, 0 } },
+	neck = { { 20, -30, 0 }, { 0, 30, 0 } },
+	legs = "wide",
+	lift = 0.3,
+})
+-- Orb Scepter (one hand)
+C.orbPoint = S({ -- the scepter levelled like a wand, a flick of the wrist
+	dur = 0.32,
+	R = { w = { 70, 0, 20 }, h = { 94, 0, 4 }, e = { 60, 4, 10 }, wr = { -30, 30, 0 } },
+	waist = { { 4, 18, 0 }, { -6, -16, 0 } },
+	legs = "step",
+})
+C.orbSwirl = S({ -- a small circle traced in the air, then the point
+	dur = 0.42,
+	a = 0.35,
+	c = 0.55,
+	R = { w = { 120, 0, 60 }, h = { 90, 0, -10 }, f = { 96, 0, 10 }, e = { 50, 10, 20 }, wr = { 30, -40, 0 } },
+	waist = { { 4, -20, 0 }, { -8, 20, 0 } },
+	legs = "back",
+})
+C.orbThrust = S({ -- the free palm joins the scepter and both push out
+	dur = 0.45,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 40, 0, 20 }, h = { 92, 0, -6 }, e = { 110, 6, 10 } },
+	L = { w = { 40, 0, -30 }, h = { 92, 0, 10 }, e = { 110, 10, 20 }, wr = { 0, 60, 0 } },
+	waist = { { 10, 0, 0 }, { -16, 0, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.orbFlourish = S({ -- swept out wide to the side, the seekers peeling off the orb
+	dur = 0.55,
+	a = 0.3,
+	c = 0.5,
+	R = { w = { 80, 0, -30 }, h = { 100, 0, 80 }, f = { 90, 0, 100 }, e = { 40, 6, 10 }, wr = { 0, 0, 40 } },
+	L = { w = { 60, 0, -20 }, h = { 70, 0, -50 }, e = { 50, 10, 20 } },
+	waist = { { 6, -30, 0 }, { -8, 36, 0 } },
+	legs = "wide",
+})
+C.orbRaise = S({ -- held up to the sky, looking up as the wisp rises out of the orb
+	dur = 0.7,
+	a = 0.3,
+	c = 0.55,
+	R = { w = { 120, 0, 20 }, h = { 176, 0, 10 }, f = { 170, 0, 14 }, e = { 40, 0, 0 } },
+	L = { w = { 40, 0, -40 }, h = { 60, 0, -70 }, e = { 40, 20, 20 }, wr = { 0, 50, 0 } },
+	waist = { { 6, 0, 0 }, { 14, 0, 0 } },
+	neck = { { 0, 0, 0 }, { 34, 0, 0 } },
+	legs = "rise",
+	lift = -0.3,
+	dip = 0.3,
+})
+C.wardPlant = S({ -- down on one knee, the scepter planted in front, the circle spreading from it
+	dur = 0.75,
+	a = 0.35,
+	c = 0.55,
+	R = { w = { 140, 0, 10 }, h = { 40, 0, 6 }, f = { 36, 0, 6 }, e = { 40, 10, 10 }, wr = { 40, 0, 0 } },
+	L = { w = { 60, 0, -40 }, h = { 30, 0, -60 }, e = { 50, 10, 20 } },
+	waist = { { 14, 0, 0 }, { -34, 0, 0 } },
+	neck = { { 10, 0, 0 }, { 10, 0, 0 } },
+	legs = "kneel",
+	lift = 0.2,
+})
+C.orbNovaCast = S({ -- crouched over the orb with both hands, then flung up and open as it bursts
+	dur = 0.8,
+	a = 0.42,
+	c = 0.56,
+	f = 0.82,
+	R = { w = { 40, 0, 10 }, h = { 160, 0, 50 }, f = { 150, 0, 60 }, e = { 120, 10, 10 }, wr = { 0, 0, 0 } },
+	L = { w = { 40, 0, -10 }, h = { 160, 0, -50 }, f = { 150, 0, -60 }, e = { 120, 10, 10 } },
+	waist = { { 30, 0, 0 }, { -14, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -24, 0, 0 } },
+	legs = "squat",
+	dip = 0.5,
+	lift = -0.8,
+})
+-- Trick Cards (one hand; the flicks alternate hands)
+both(
+	"cardFlick",
+	S({ -- a flat backhand flick across the body
+		dur = 0.3,
+		a = 0.3,
+		c = 0.45,
+		R = {
+			w = { 70, 0, -40 },
+			h = { 86, 0, 40 },
+			f = { 80, 0, 56 },
+			e = { 100, 10, 20 },
+			wr = { 0, -50, 0 },
+		},
+		waist = { { 4, -20, 0 }, { -6, 24, 0 } },
+		legs = "step",
+	})
+)
+C.cardSnap = S({ -- an overhand snap down from the shoulder
+	dur = 0.4,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 150, 0, 30 }, h = { 80, 0, 10 }, f = { 50, 0, 10 }, e = { 120, 10, 20 }, wr = { -50, 0, 0 } },
+	waist = { { 14, 20, 0 }, { -20, -20, 0 } },
+	legs = "step",
+	dip = -0.3,
+})
+C.cardFan = S({ -- both hands from the chest, sweeping the fan out wide
+	dur = 0.5,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 70, 0, -50 }, h = { 84, 0, 70 }, f = { 80, 0, 90 }, e = { 110, 6, 10 }, wr = { 0, -40, 0 } },
+	L = { w = { 70, 0, 50 }, h = { 84, 0, -70 }, f = { 80, 0, -90 }, e = { 110, 6, 10 }, wr = { 0, 40, 0 } },
+	waist = { { 10, 0, 0 }, { -10, 0, 0 } },
+	legs = "wide",
+})
+C.cardDart = S({ -- a precise dart throw: aimed down the free arm, then snapped past the ear
+	dur = 0.5,
+	a = 0.45,
+	c = 0.55,
+	R = { w = { 140, 0, 50 }, h = { 92, 0, 4 }, f = { 70, 0, 0 }, e = { 130, 10, 20 }, wr = { -40, 0, 0 } },
+	L = { w = { 90, 0, -10 }, h = { 50, 0, -30 }, e = { 10, 10, 20 } },
+	waist = { { 10, 40, 0 }, { -16, -20, 0 } },
+	neck = { { 0, -30, 0 }, { 0, 0, 0 } },
+	legs = "back",
+})
+C.cardSlam = S({ -- the palm slapped down on the street, the wall of cards bursting up along the aim
+	dur = 0.65,
+	a = 0.38,
+	c = 0.52,
+	R = { w = { 150, 0, 30 }, h = { 30, 0, 10 }, f = { 24, 0, 10 }, e = { 60, 4, 10 }, wr = { 60, 0, 0 } },
+	waist = { { 20, 20, 0 }, { -44, 0, 0 } },
+	legs = "squat",
+	lift = 0.3,
+})
+C.cardStorm = S({ -- a pirouette with both arms flung up, the deck thrown to the wind
+	dur = 0.9,
+	a = 0.25,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 40, 0, 60 }, h = { 160, 0, 40 }, e = { 40, 4, 10 }, wr = { 0, 0, 0 } },
+	L = { w = { 40, 0, -60 }, h = { 160, 0, -40 }, e = { 40, 4, 10 } },
+	waist = { { 6, 30, 0 }, { 10, -10, 0 } },
+	neck = { { 0, 0, 0 }, { 30, 0, 0 } },
+	legs = "rise",
+	lift = -0.3,
+	dip = 0.4,
+	spin = 360,
+})
+-- Skyrend (two hands on the hilt)
+C.rendCross = S({ -- a diagonal cross-cut from high on the left down through the right hip
+	dur = 0.6,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 150, 0, -50 }, h = { 50, 0, 70 }, f = { 30, 0, 80 }, e = { 40, 4, 10 } },
+	L = { w = { 150, 0, -70 }, h = { 50, 0, 50 }, f = { 30, 0, 60 }, e = { 50, 10, 20 } },
+	waist = { { 10, -50, 0 }, { -20, 46, 0 } },
+	legs = "stepL",
+	dip = -0.5,
+})
+C.rendFinisher = S({ -- the blade swung all the way round over the head and down
+	dur = 0.85,
+	a = 0.4,
+	c = 0.62,
+	R = { w = { 170, 0, 70 }, h = { 30, 0, 0 }, e = { 40, 0, 0 } },
+	L = { w = { 170, 0, 50 }, h = { 30, 0, -10 }, e = { 50, 0, 10 } },
+	waist = { { 20, 40, 0 }, { -50, -10, 0 } },
+	neck = { { 20, 0, 0 }, { -14, 0, 0 } },
+	legs = "kneel",
+	lift = 0.3,
+})
+C.mountainCleave = S({ -- the long wind-up released: a full-body horizontal cleave carried past the front
+	dur = 0.85,
+	a = 0.25,
+	c = 0.5,
+	f = 0.75,
+	R = { w = { 120, 0, 120 }, h = { 76, 0, -50 }, f = { 64, 0, -96 }, e = { 20, 4, 10 } },
+	L = { w = { 120, 0, 90 }, h = { 76, 0, -80 }, f = { 64, 0, -116 }, e = { 40, 10, 20 } },
+	waist = { { 10, 80, 0 }, { -16, -60, 0 }, { -12, -86, 0 } },
+	neck = { { 0, -50, 0 }, { 0, 30, 0 } },
+	legs = "wide",
+	dip = -0.8,
+})
+C.skyfallCrash = S({ -- sprung high with the blade over the head, then driven down point-first on the landing
+	dur = 1.0,
+	a = 0.3,
+	c = 0.7,
+	f = 0.85,
+	R = { w = { 178, 0, 10 }, h = { 20, 0, 4 }, e = { 40, 0, 0 } },
+	L = { w = { 178, 0, -2 }, h = { 20, 0, -6 }, e = { 40, 0, 0 } },
+	waist = { { 30, 0, 0 }, { -60, 0, 0 }, { -50, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -10, 0, 0 } },
+	legs = "kneel",
+	extra = {
+		Root = {
+			K(0),
+			K(0.3, 0, 0, 0, 1.4),
+			K(0.55, 0, 0, 0, 1.8),
+			K(0.7, 0, 0, 0, -1.1),
+			K(0.85, 0, 0, 0, -1.0),
+			K(1.0),
+		},
+	},
+})
+C.crescentGale = S({ -- a rising diagonal from the low right that throws the crescent off the edge
+	dur = 0.6,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 10, 0, 80 }, h = { 150, 0, -30 }, f = { 165, 0, -50 }, e = { 30, 4, 10 } },
+	L = { w = { 10, 0, 60 }, h = { 150, 0, -50 }, f = { 165, 0, -70 }, e = { 50, 10, 20 } },
+	waist = { { 24, 46, 0 }, { -10, -40, 0 } },
+	neck = { { -10, 0, 0 }, { 20, 0, 0 } },
+	legs = "step",
+	lift = -0.5,
+})
+C.skyRend = S({ -- the blade lifted straight up to the sky, held, then brought down through everything ahead
+	dur = 1.2,
+	a = 0.5,
+	c = 0.64,
+	f = 0.84,
+	R = { w = { 178, 0, 4 }, h = { 24, 0, 4 }, f = { 14, 0, 6 }, e = { 14, 0, 0 } },
+	L = { w = { 178, 0, -4 }, h = { 24, 0, -4 }, f = { 14, 0, -6 }, e = { 14, 0, 0 } },
+	waist = { { 26, 0, 0 }, { -56, 0, 0 }, { -50, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -14, 0, 0 } },
+	legs = "kneel",
+	lift = 0.8,
+})
 -- Dual wield
 C.crossCut = S({
 	dur = 0.42,
@@ -4299,7 +4599,7 @@ C.forgeMech = S({
 })
 -- Trickster: stage magic. Trick Knives flicks knives out from the chest (a left and a right); Switcheroo twirls
 -- once on the spot; Vanishing Act sweeps both arms up across the face like a cape; Mirror Clones throws both arms
--- out to the sides; Chain Blade whips the chain overhead and hauls it back; Trick Card flicks one card from two
+-- out to the sides; Chain Blade whips the chain overhead and hauls it back; Wild Card flicks one card from two
 -- fingers; Card Trap deals cards low across the street; Hall of Mirrors spreads the arms wide, twirls and bows.
 C.knifeFlick = S({
 	dur = 0.32,

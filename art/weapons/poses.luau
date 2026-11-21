@@ -22,6 +22,10 @@ local MOMENT = {
 	throw = 0.08,
 	lash = 0.2,
 	spin = 0.12,
+	-- the arsenal 4 (2026-11-21): the hit of their first combo move
+	tideJab = 0.18,
+	orbPoint = 0.16,
+	cardFlick = 0.14,
 }
 
 local out = { weapons = {}, poses = {} }
@@ -31,6 +35,11 @@ for _, w in Config.Weapons.list do
 	local hold = HeroAnim.holdClip(id, family)
 	local per = HeroAnim.WEAPON_CLIPS[id] or HeroAnim.HOLD_CLIPS[family].combo
 	local action = per[1]
+	-- the arsenal 4 (2026-11-21) show their own first combo move (its two-handed copy keeps both hands on)
+	local own = HeroAnim.WEAPON_MOVES[id]
+	if id > 36 and own then
+		action = own.combo[1]
+	end
 	if family == "shield" then
 		action = "block"
 	end
@@ -38,7 +47,7 @@ for _, w in Config.Weapons.list do
 	if hold then
 		used[hold] = 0
 	end
-	used[action] = MOMENT[action] or 0.1
+	used[action] = MOMENT[action] or MOMENT[string.match(action, "^[^@]+") :: string] or 0.1
 end
 for clip, t in used do
 	local angles = {}

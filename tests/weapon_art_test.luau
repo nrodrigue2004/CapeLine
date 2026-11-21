@@ -156,7 +156,7 @@ return function(T: any)
 
 	test("Weapon art: the fit covers all 36 weapons, ids and names unchanged, in the phone budget", function()
 		check(type(FIT) == "table", "Config.WeaponArt is indexed")
-		check(#W.list == 36, "still 36 weapons")
+		check(#W.list == 40, "40 weapons (the arsenal 4 since 2026-11-21)")
 		for i, w in W.list do
 			check(w[1] == i, "weapon ids stay in order")
 		end
@@ -178,7 +178,7 @@ return function(T: any)
 			check(blade or id <= 2, fit.name .. " has a piece that takes the finish")
 		end
 		check(
-			total > 10000 and total <= 36 * WeaponMesh.budget,
+			total > 10000 and total <= #W.list * WeaponMesh.budget,
 			"about 30k Classic triangles in all: " .. total
 		)
 		check(meshes >= 200, "every weapon in several meshes: " .. meshes)

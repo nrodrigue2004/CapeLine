@@ -1303,6 +1303,7 @@ add(68, "TrickShot", {
 	cd = 9,
 	range = 80,
 	width = 4,
+	pierce = true, -- the line goes on through walls (CastPlan), breaking them on the way
 	through = true,
 	structDmg = 1200,
 	pts = 12,
@@ -1398,6 +1399,7 @@ add(72, "HighNoon", {
 	width = 10,
 	status = "knockup",
 	statusDur = 1,
+	pierce = true, -- the line goes on through walls (CastPlan), breaking them on the way
 	through = true,
 	trench = 6,
 	trenchRadius = 12,
@@ -1703,7 +1705,7 @@ add(85, "ChainSickle", {
 add(86, "NightMark", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Trick Card",
+	name = "Wild Card",
 	shape = "bolt",
 	-- a glowing playing card flicked into a robot sticks there, ticking; then it bursts into a fan of cards that
 	-- cuts everything round it and cracks the wall it stands by (was Night Mark)

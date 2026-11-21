@@ -45,6 +45,7 @@ import symbols3  # noqa: E402,F401  (the Beast path's symbols, 2026-11-21)
 import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
 import symbols5  # noqa: E402,F401  (the Time path's symbols, 2026-11-21)
 import symbols_rework  # noqa: E402,F401  (Space and Soul, the Pulse and Spirit rework, 2026-11-21)
+import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
 import symbols_rogue  # noqa: E402,F401  (Marksman, Engineer, Trickster: the Rogue rework, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -164,6 +165,8 @@ WEAPON = {
     21: "w_nunchucks", 22: "w_roundshield", 23: "w_towershield", 24: "w_swordshield", 25: "w_pistol",
     26: "w_twinblasters", 27: "w_rifle", 28: "w_bow", 29: "w_crossbow", 30: "w_cannon", 31: "w_stars",
     32: "w_whip", 33: "w_fan", 34: "w_yoyo", 35: "w_ropedart", 36: "w_boomerang",
+    # the arsenal 4 (2026-11-21): on a sheet of their own after every other set (symbols_weapons.py)
+    37: "w_trident", 38: "w_scepter", 39: "w_cards", 40: "w_skyrend",
 }
 # the rework (2026-11-21): Gravity (id Pulse) is now Space and Spirit is now Soul, every move new. Their old cells
 # stay on the uploaded sheets byte-identical; these symbols go on a fresh sheet (the seventh set) and the layout points
@@ -694,7 +697,10 @@ def build():
     # and the Time path (num 153 to 160) on its own fresh sheet after Nature's (a sixth set), so sheets 1 to 10 stay
     # byte-identical
     time_set = [a for a in abil if a["num"] > 152]
-    assert len(weps) == 36, len(weps)
+    assert len(weps) == 40, len(weps)
+    # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
+    new_weps = [w for w in weps if w[0] > 36]
+    weps = [w for w in weps if w[0] <= 36]
 
     # every ability has a symbol, and no two powers in one path share one
     seen = {}
@@ -792,7 +798,13 @@ def build():
                            a["set"] + " (rework)"))
     assert len(cells7) == len(REWORK), [c[1] for c in cells7]
     placed += [(seventh + i, c) for i, c in enumerate(cells7)]
-    # the Rogue rework (2026-11-21: Marksman, Engineer, Trickster) on a fresh sheet after every sheet above, so they
+    # the arsenal 4's weapons (2026-11-21) on a fresh sheet after every other set (after the rework's sheet 12), so no uploaded sheet changes
+    last = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_w = []
+    for n, f, _ in new_weps:
+        cells_w.append(("weapon", n, disc_icon(FAMILY_BG[f], "weapon", WEAPON[n], scale=0.96), "weapon"))
+    placed += [(last + i, c) for i, c in enumerate(cells_w)]
+    # the Rogue rework (2026-11-21: Marksman, Engineer, Trickster) on a fresh sheet after every sheet above (the arsenal 4's weapons too), so they
     # all stay byte-identical; the layout moves each reworked id to its new cell
     rogue_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
     cells_rogue = []
@@ -819,7 +831,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_rogue)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 
@@ -843,7 +855,7 @@ def write_config(files, layout, slots, mobility, gadgets):
     L.append("\t},")
     groups = [
         ("ability", "every power (Config.Abilities.list), by ability id", None),
-        ("weapon", "the 36 weapons' silhouettes, by weapon id", None),
+        ("weapon", "the 40 weapons' silhouettes, by weapon id", None),
         ("move", "a weapon move's badge (laid on the weapon's icon): the combo and Z X C V", ["M1", "Z", "X", "C", "V"]),
         ("mobility", "the 5 mobility picks (Config.Move.mobilityOrder)", mobility),
         ("gadget", "the 4 gadgets (Config.Gear.gadgetOrder)", gadgets),

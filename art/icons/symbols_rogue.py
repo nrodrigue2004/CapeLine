@@ -307,7 +307,7 @@ def _tr_chainblade(S, p):
     S.line([(66, 46), (92, 16)], 2.5, p["w"])
 
 
-@sym("tr_card")  # Trick Card: a glowing card stuck in a robot, about to burst
+@sym("tr_card")  # Wild Card: a glowing card stuck in a robot, about to burst
 def _tr_card(S, p):
     robot(S, p, 46, 60, 1.0)
     S.group()

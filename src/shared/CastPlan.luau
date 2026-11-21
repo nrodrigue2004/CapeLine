@@ -242,7 +242,8 @@ function CastPlan.build(
 			local fx, fz = flat(dx, dz)
 			lx, ly, lz = fx, 0, fz
 		end
-		local d = world.rayDist(ox, oy, oz, lx, ly, lz, range)
+		-- a piercing line (Pierce Shot, Railbreaker: the Rogue rework 2026-11-21) goes on through walls to its full range
+		local d = if eff.pierce then range else world.rayDist(ox, oy, oz, lx, ly, lz, range)
 		plan.ex, plan.ey, plan.ez = ox + lx * d, oy + ly * d, oz + lz * d
 		local list = HitQuery.capsule(
 			ox,
@@ -259,7 +260,7 @@ function CastPlan.build(
 			-- a second line 25 degrees to the side
 			local a = math.rad(25)
 			local tx, tz = lx * math.cos(a) - lz * math.sin(a), lx * math.sin(a) + lz * math.cos(a)
-			local d2 = world.rayDist(ox, oy, oz, tx, ly, tz, range)
+			local d2 = if eff.pierce then range else world.rayDist(ox, oy, oz, tx, ly, tz, range)
 			local ex2, ey2, ez2 = ox + tx * d2, oy + ly * d2, oz + tz * d2
 			plan.twin = { ex2, ey2, ez2 }
 			addHits(

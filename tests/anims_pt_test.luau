@@ -68,7 +68,7 @@ return function(T: any)
 				end
 				nw += 1
 			end
-			check(nw == 36, "all 36 weapons have moves (" .. nw .. ")")
+			check(nw == 40, "all 40 weapons have moves (" .. nw .. ")")
 			for name in HeroAnim.CLIPS do
 				used[name] = true
 			end

@@ -362,12 +362,13 @@ return function(T: any)
 			end
 		end)
 		check(HeroAnim.RIDE_CLIPS.Spirit == "rideSoul", "Out of Body rides as a soul")
-		-- icons: a fresh sheet after the uploaded ones, every reworked move on it
+		-- icons: a fresh sheet after the uploaded ones (12; the arsenal 4's weapons went on 13 after it), every reworked
+		-- move on it
 		local IC = Config.Icons
 		each(function(id, _, _)
-			check(IC.ability[id] ~= nil and IC.ability[id][1] == #IC.sheets, id .. " has its new icon")
+			check(IC.ability[id] ~= nil and IC.ability[id][1] == 12, id .. " has its new icon")
 		end)
-		check(IC.sheets[#IC.sheets].id == 0, "the new sheet waits for nate's upload")
+		check(IC.sheets[12].id ~= 0, "sheet 12 is uploaded (icons_12, 2026-11-21)")
 		-- phones: every move sits in an ordinary slot (a tap button), aim from the stick
 		each(function(id, _, _)
 			local row = A.list[id]

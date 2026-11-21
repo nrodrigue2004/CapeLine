@@ -33,11 +33,58 @@ return function(T: any)
 		return { id = id, style = style, finish = 1, main = 0, trim = 0, glow = 0, glowLevel = 3 }
 	end
 
+	-- is every mesh of this weapon in the place's Art.Weapons? (the arsenal 4, 2026-11-21, wait on nate's import:
+	-- until then they draw their part fallback, checked below like the meshes)
+	local function imported(sim: any, id: number): boolean
+		local art = sim.RS:FindFirstChild("Art")
+		local lib = art and art:FindFirstChild("Weapons")
+		return lib ~= nil
+			and WeaponMesh.ready(Config, id, function(n)
+				return lib:FindFirstChild(n, true) ~= nil
+			end)
+	end
+
 	test("Weapon sim: every weapon is whole, welded and turned in game", function()
 		local sim = WeaponSim.new(game)
-		local looks, pieces, stray = 0, 0, 0
+		local looks, pieces, stray, pending = 0, 0, 0, 0
 		for _, w in Config.Weapons.list do
 			local id = w[1]
+			if not imported(sim, id) then
+				-- not imported yet: today's parts, welded to the hero, never anchored
+				check(id > 36, w[3] .. ": only the arsenal 4 may wait on the import")
+				for style = 1, 4 do
+					local char = sim:body()
+					local wf = sim:weapon(char, look(id, style))
+					looks += 1
+					pending += 1
+					check(wf:GetAttribute("Meshed") == false, w[3] .. ": parts until its meshes are imported")
+					local n = 0
+					for _, d in wf:GetDescendants() do
+						if d:IsA("BasePart") then
+							n += 1
+							local weld = d:FindFirstChildOfClass("WeldConstraint")
+							check(
+								weld ~= nil and weld.Part0 and weld.Part0.Parent == char,
+								w[3] .. ": a part welded to its hero"
+							)
+							check(
+								not d.Anchored and d.Massless and not d.CanCollide,
+								w[3] .. ": loose-free part"
+							)
+							check(
+								weld ~= nil
+									and weld.Part0 ~= nil
+									and (d.CFrame.Position - (weld.Part0 :: any).CFrame.Position).Magnitude
+										< 8,
+								w[3] .. ": near the body part it is welded to"
+							)
+						end
+					end
+					check(n >= 3, w[3] .. ": the fallback has its parts (" .. n .. ")")
+					char:Destroy()
+				end
+				continue
+			end
 			for style = 1, 4 do
 				local char = sim:body(roblox.CFrame.new(40, 10, -25) * roblox.CFrame.Angles(0, 0.7, 0))
 				local wf = sim:weapon(char, look(id, style))
@@ -102,8 +149,13 @@ return function(T: any)
 		end
 		check(stray == 0, "no weapon piece at the origin")
 		check(
-			looks == 144 and pieces > 600,
-			string.format("all looks built (%d looks, %d pieces)", looks, pieces)
+			looks == #Config.Weapons.list * 4 and pieces > 600 and pending <= 16,
+			string.format(
+				"all looks built (%d looks, %d pieces, %d waiting on the import)",
+				looks,
+				pieces,
+				pending
+			)
 		)
 	end)
 

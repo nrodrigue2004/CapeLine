@@ -30,6 +30,7 @@ local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("M
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local AbilityFx = require(script.Parent.AbilityFx)
 local TimeFx = require(script.Parent.TimeFx) -- Time's drag zones: shots crawl and stop (2026-11-21)
+local WeaponSigFx = require(script.Parent.WeaponSigFx)
 local DebrisBudget = require(script.Parent.DebrisBudget)
 local FxLib = require(script.Parent.FxLib)
 local DeepMeshes = require(script.Parent.DeepMeshes)
@@ -2422,7 +2423,7 @@ HEAD.knife = function(from, to, style, color, accent, s) -- Trickster: a conjure
 	local edge = part(Vector3.new(0.06, 0.08, 2.2) * s, CFrame.new(), if anime(style) then WHITE else accent)
 	fly(edge, from, to, t, 12)
 end
-HEAD.card = function(from, to, style, color, accent, s) -- Trickster (Trick Card): a glowing card spinning flat
+HEAD.card = function(from, to, style, color, accent, s) -- Trickster (Wild Card): a glowing card spinning flat
 	local t = flightTime(from, to, 240)
 	local c = PIECE.card(1.8 * s, if anime(style) then WHITE else color)
 	fly(c, from, to, t, 18, nil, CFrame.Angles(math.rad(90), 0, 0))
@@ -5223,6 +5224,9 @@ function CombatFx.impact(
 	if mv and mv.set == set and set then
 		AbilityFx.hit(mv, style, pos, c, ACCENT[set] or c, mine, nil, if crit then 1.25 else 1)
 	end
+	if mv and mv.sig then
+		WeaponSigFx.hit(mv, pos, style, c, mine)
+	end
 	if style == "Anime" then
 		local flash = part(Vector3.one * 2.5 * scale, CFrame.new(pos), WHITE, Enum.PartType.Ball)
 		fade(flash, 0.12, { Size = Vector3.one * 5 * scale })
@@ -6579,6 +6583,10 @@ function CombatFx.cast(row: any, style: string, data: CastData)
 	local mine = data.a ~= nil and data.a == Players.LocalPlayer.UserId
 	local prev = CombatFx.begin(row.id, mine)
 	castShapes(row, style, data)
+	if row.sig then
+		-- a weapon move's own signature on top of its shape (the arsenal 4, Config.Fx.weaponSigs)
+		WeaponSigFx.cast(row, style, data, CombatFx.colorOf(CombatFx.setOf(row), data.a), mine)
+	end
 	if (row.shape == "field" or row.shape == "place") and row.set ~= "Weapon" and row.summon ~= "mech" then
 		local c = data.c or data.o
 		local color = CombatFx.colorOf(row.set, data.a)
@@ -6610,6 +6618,9 @@ function CombatFx.area(
 	local prev = CombatFx.begin(row.id, mine) -- the move's own hit lands with the nova (sig.burst)
 	CombatFx.nova(center, radius, style, color, row.slot == "super" and mine, fxSet)
 	CombatFx.finish(prev)
+	if row.sig then
+		WeaponSigFx.land(row, center, radius, style, color, mine)
+	end
 	if style ~= "Anime" then
 		CombatFx.word(center, fxSet, color, row.slot == "super")
 	end
@@ -6746,6 +6757,20 @@ function CombatFx.init()
 		flashScreen = flashScreen,
 		groundBelow = groundBelow,
 		PIECE = PIECE,
+	})
+	-- the weapon move signatures (Fx/WeaponSigFx) draw with the same kit
+	WeaponSigFx.init({
+		folder = folder,
+		part = part,
+		fade = fade,
+		beam = beam,
+		disc = disc,
+		hoop = hoop,
+		fly = fly,
+		flightTime = flightTime,
+		facing = facing,
+		flashScreen = flashScreen,
+		groundBelow = groundBelow,
 	})
 end
 

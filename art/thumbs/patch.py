@@ -3,7 +3,8 @@
 # Reads art/thumbs/pieces.json and whatever renders are in art/thumbs/cells; for each creator piece whose render is
 # there: replaces its cell if Config.Thumbs has one, else takes the first free cell before the pose sheet. Changed
 # sheets get id 0 in art/thumbs/sheets.json and Config.Thumbs (run art/thumbs/upload.py, then this again with
-# --ids to write the new ids). Run from the repo root: python3 art/thumbs/patch.py [--ids]
+# --ids to write the new ids). New weapons with a render and no cell go on a fresh sheet after the last.
+# Run from the repo root: python3 art/thumbs/patch.py [--ids]
 import os
 import re
 import sys
@@ -84,6 +85,25 @@ def main():
         sheets[s].paste(T.Image.new("RGBA", (T.CELL, T.CELL), (0, 0, 0, 0)), (x, y))
         sheets[s].alpha_composite(im, (x, y))
         changed.append(key)
+    # new weapons (2026-11-21, the arsenal 4: `weapons.py --thumbs --only 37,38,39,40`): a weapon with a render and no
+    # cell goes on a fresh sheet after the last, so no uploaded sheet changes (the shop's weapon tiles reuse them)
+    fresh = []
+    for w in P["weapons"]:
+        if w["key"] in cells:
+            continue
+        src = T.render_cell(["weapons"], str(w["id"]))
+        if src is None:
+            continue
+        if not fresh:
+            fresh = list(range(len(ids) * per + 1, (len(ids) + 1) * per + 1))
+            ids.append(0)
+        cells[w["key"]] = fresh.pop(0)
+        s, k = divmod(cells[w["key"]] - 1, per)
+        if s not in sheets:
+            sheets[s] = T.Image.new("RGBA", (T.PER * T.CELL, T.PER * T.CELL), (0, 0, 0, 0))
+        im = T.card(src.crop(src.getbbox() or (0, 0, 1, 1)), T.CARD["weapon"], fit=0.84)
+        sheets[s].alpha_composite(im, ((k % T.PER) * T.CELL, (k // T.PER) * T.CELL))
+        changed.append(w["key"])
     for s, im in sheets.items():
         name = "Thumbs_%d.png" % (s + 1)
         im.save(os.path.join(T.OUT, name))
