@@ -124,9 +124,9 @@ local function breakUnder(hero: any, at: Vector3, radius: number, dmg: number)
 		return
 	end
 	if BuildingService.buildingAt(at - DOWN, 3) then
-		BuildingService.hit(at - DOWN, radius, dmg, 1)
+		BuildingService.hit(at - DOWN, radius, dmg, 1, hero.phase)
 	else
-		CraterService.blast(at, radius, dmg)
+		CraterService.blast(at, radius, dmg, hero.phase) -- (a private run's own: 2026-11-21)
 	end
 	VehicleService.hit(at, radius)
 end
@@ -153,7 +153,7 @@ ACTS.sonicDive = function(hero, num, at, dir)
 	end
 	CombatService.moveHit(hero, at, m.radius, m.coeff, "knockback", 0.3, m.knock)
 	if mayBreak(hero) then
-		BuildingService.hit(at - DOWN, m.radius, m.dmg, 1)
+		BuildingService.hit(at - DOWN, m.radius, m.dmg, 1, hero.phase)
 		VehicleService.hit(at, m.radius)
 	end
 	show(hero, num, at, dir)
@@ -476,7 +476,7 @@ local function step(dt: number)
 				then
 					wakeAt[hero.id] = now
 					VehicleService.hit(root.Position, m.radius)
-					BuildingService.hit(root.Position, m.radius, m.dmg, 2)
+					BuildingService.hit(root.Position, m.radius, m.dmg, 2, hero.phase)
 				end
 			end
 			-- Blazing Ram: the second after a ram leaves fire along the way

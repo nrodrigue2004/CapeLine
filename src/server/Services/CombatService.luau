@@ -360,7 +360,9 @@ local function structural(eff: any, center: Vector3, radius: number, kind: numbe
 		radius *= DS.superRadiusMult or 1 -- supers do crazy destruction (nate 2026-11-21)
 	end
 	if dmg > 0 then
-		BuildingService.hit(center, radius, dmg, kind, hero and hero.phase)
+		-- a basic hit only scorches or dents the ground; skills, supers and slams dig real holes (2026-11-21)
+		local light = eff.slot == "basic" and not eff.structDmg
+		BuildingService.hit(center, radius, dmg, kind, hero and hero.phase, light)
 		if dmg >= DS.structure.chunkCost then
 			VehicleService.hit(center, radius)
 		end
@@ -1972,7 +1974,7 @@ function CombatService.init()
 			CombatService.burst(hero, pos - Vector3.new(0, 2, 0), radius, m.pound.coeff)
 			-- the pound breaks what it lands on and next to (2026-11-19: it broke nothing before); never in a safe area
 			if not FlagService.safe(hero) and not hero.scene then
-				BuildingService.hit(pos - Vector3.new(0, 2, 0), radius, C.impact.pound, 1)
+				BuildingService.hit(pos - Vector3.new(0, 2, 0), radius, C.impact.pound, 1, hero.phase)
 				VehicleService.hit(pos, radius)
 			end
 		end

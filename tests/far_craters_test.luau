@@ -238,7 +238,7 @@ return function(T: any)
 		local rc, tc = CraterRules.markFor(M, car)
 		check(rc > rs and tc == CraterRules.TIER.dent, "a thrown car dents the street")
 		check(CraterRules.markFor(M, 99999) <= M.radius[2], "capped at the biggest mark")
-		check(CraterRules.radiusFor(G, D.slotStruct.skill) == 0, "a skill still never digs a full crater")
+		check(CraterRules.radiusFor(G, D.slotStruct.skill) > 0, "a skill now digs a real hole (2026-11-21)")
 		check(CraterRules.radiusFor(G, D.superStruct) > 0, "a super still does")
 		check(M.idBase > G.maxLive * 1000, "marks' ids never meet the craters'")
 		-- landings: a lighter fall marks, a big one is a drop
@@ -319,7 +319,7 @@ return function(T: any)
 		check(lo[2] >= d.y - d.r - M.voxel * 2, "a dent's region stays shallow")
 		local cs = read("src/server/Services/CraterService.luau")
 		check(
-			has(cs, "function CraterService.blast(at: Vector3, radius: number, dmg: number, phase: number?)"),
+			has(cs, "function CraterService.blast(") and has(cs, "\tphase: number?,\n\tlight: boolean?\n"),
 			"blast"
 		)
 		check(has(cs, "CraterRules.sees(c, mine)"), "a device's sync list keeps to its phase")
@@ -328,11 +328,14 @@ return function(T: any)
 
 	test("Ground marks: every lighter hit reaches the ground", function()
 		local bs = read("src/server/Services/BuildingService.luau")
-		check(has(bs, "CraterService.blast(center, radius, dmg, phase)"), "building hits pass the phase")
+		check(
+			has(bs, "CraterService.blast(center, radius, dmg, phase, light)"),
+			"building hits pass the phase"
+		)
 		check(has(bs, "a basic hit at the ground scorches it"), "basic hits at the ground mark it")
 		local cs = read("src/server/Services/CombatService.luau")
 		check(
-			has(cs, "BuildingService.hit(center, radius, dmg, kind, hero and hero.phase)"),
+			has(cs, "BuildingService.hit(center, radius, dmg, kind, hero and hero.phase, light)"),
 			"casts pass the hero"
 		)
 		local is = read("src/server/Services/ImpactService.luau")

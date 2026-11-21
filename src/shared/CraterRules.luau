@@ -242,6 +242,12 @@ function CraterRules.carve(
 							occ[i][j][k] = math.max(keep, 0.05)
 							changed += 1
 						end
+						-- (2026-11-21) the bowl's lining shows the earth under the lawn (cfg.expose)
+						local under = cfg.expose and cfg.expose[m]
+						if under then
+							row[k] = under
+							changed += 1
+						end
 					end
 				end
 			end
