@@ -165,6 +165,34 @@ return {
 					{ "Opening Night Mask", "nightMask", "pass:1" }, -- H8: Hero Pass season 1
 				},
 			},
+			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
+			adds = {
+				{
+					base = 1300,
+					pieces = {
+						{ "Lens Mask", "cp_lens", "free" },
+						{ "Bug-Eye Mask", "cp_bugeye", "lvl:8" },
+						{ "Wrapped Hood", "cp_lenshood", "free" },
+						{ "Fin Cowl", "cp_fincowl", "lvl:12" },
+						{ "Cat-Ear Cowl", "cp_catcowl", "free" },
+						{ "Winged Cowl", "cp_wingcowl", "lvl:6" },
+						{ "Horned Cowl", "cp_horncowl", "rep:syndicate:2" },
+						{ "Lion Mane", "cp_mane", "lvl:18" },
+						{ "Quill Head", "cp_quills", "lvl:14" },
+						{ "Imp Head", "cp_imp", "rep:syndicate:3" },
+						{ "Charger Helm", "cp_charger", "boss:RustjawPrime:2" },
+						{ "Ooze Head", "cp_ooze", "drop" },
+						{ "Carapace Crest", "cp_carapace", "chains:5" },
+						{ "Alien Dome", "cp_dome", "lvl:22" },
+						{ "Bark Head", "cp_bark", "chains:3" },
+						{ "Blaze Skull", "cp_blaze", "boss:LumenMaw:2" },
+						{ "Glass Bowl", "cp_glass", "lvl:10" },
+						{ "Stitched Sack", "cp_sack", "free" },
+						{ "Prong Helm", "cp_prong", "fame:5" },
+						{ "Winged Helm", "cp_winghelm", "rep:vigil:3" },
+					},
+				},
+			},
 		},
 		{
 			id = "hands",
@@ -644,6 +672,29 @@ return {
 				{ "Tracker Lens", "lens", "drop" },
 				{ "Aviator Cap", "aviator", "mission:5" },
 			},
+			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
+			adds = {
+				{
+					base = 1330,
+					pieces = {
+						{ "Demon Horns", "cp_demonhorns", "lvl:9" },
+						{ "Little Devil Horns", "cp_devilhorns", "free" },
+						{ "Long Horns", "cp_longhorns", "lvl:16" },
+						{ "Elf Ears", "cp_elfears", "free" },
+						{ "Wolf Ears", "cp_wolfears", "free" },
+						{ "Fox Ears", "cp_foxears", "free" },
+						{ "Bunny Ears", "cp_bunnyears", "lvl:5" },
+						{ "Antennae", "cp_antennae", "free" },
+						{ "Feather Antennae", "cp_featherantennae", "lvl:13" },
+						{ "Third Eye", "cp_thirdeye", "lvl:20" },
+						{ "Eye Row", "cp_eyerow", "drop" },
+						{ "Brow Spikes", "cp_browspikes", "lvl:11" },
+						{ "Straw Sun Hat", "cp_sunhat", "free" },
+						{ "Blindfold", "cp_blindfold", "free" },
+						{ "Bamboo Muzzle", "cp_muzzle", "lvl:7" },
+					},
+				},
+			},
 		},
 		{
 			id = "ears",
@@ -710,6 +761,16 @@ return {
 				{ "Neck Phones", "neckphones", "lvl:20" },
 				{ "Ruff Collar", "ruff", "legacy:1" },
 			},
+			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
+			adds = {
+				{
+					base = 1420,
+					pieces = {
+						{ "Power Core", "cp_core", "free" },
+						{ "Collar Gem", "cp_collargem", "lvl:9" },
+					},
+				},
+			},
 		},
 		{
 			id = "arms",
@@ -731,6 +792,23 @@ return {
 				{ "Rune Bands", "runes", "fame:3" },
 				{ "Scale Guards", "scales", "rep:city:4" },
 				{ "Long Sleeves", "longsleeve", "free" },
+			},
+			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
+			adds = {
+				{
+					base = 1400,
+					pieces = {
+						{ "Robot Arm", "cp_robotarm", "free" },
+						{ "Robot Arms", "cp_robotarms", "lvl:12" },
+						{ "Stone Fist", "cp_stonefist", "lvl:6" },
+						{ "Stone Arms", "cp_stonearms", "chains:4" },
+						{ "Crystal Arm", "cp_crystalarm", "drop" },
+						{ "Bone Claws", "cp_boneclaws", "lvl:17" },
+						{ "Metal Arm", "cp_metalarm", "free" },
+						{ "Glow Veins", "cp_veins", "lvl:10" },
+						{ "Energy Arms", "cp_energyarms", "rep:vigil:4" },
+					},
+				},
 			},
 		},
 		{
@@ -843,7 +921,40 @@ return {
 				{ "Angel Wings", "angel", "lvl:10" },
 				{ "Devil Wings", "devil", "lvl:10" },
 			},
+			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
+			adds = {
+				{
+					base = 1380,
+					pieces = {
+						{ "Tendrils", "cp_tendrils", "lvl:15" },
+						{ "Spiked Tendrils", "cp_spiketendrils", "drop" },
+						{ "Mech Arms", "cp_mecharms", "mission:4" },
+						{ "Second Arms", "cp_secondarms", "lvl:19" },
+						{ "Spider Legs", "cp_spiderlegs", "rep:syndicate:4" },
+						{ "Blade Halo", "cp_bladehalo", "boss:RustjawPrime:3" },
+						{ "Spear Halo", "cp_spearhalo", "fame:4" },
+						{ "Beetle Shell", "cp_shell", "lvl:8" },
+					},
+				},
+			},
 		},
+		-- 2026-11-21 (nate approved tails): the Tail slot (LookCodec.EXTRA byte 14), on the lower torso
+		{
+			id = "tail",
+			name = "Tail",
+			base = 1360,
+			pieces = {
+				{ "Devil Tail", "cp_devil", "free" },
+				{ "Lizard Tail", "cp_lizard", "free" },
+				{ "Fox Tail", "cp_fox", "free" },
+				{ "Monkey Tail", "cp_monkey", "lvl:4" },
+				{ "Stinger Tail", "cp_stinger", "lvl:15" },
+				{ "Dragon Tail", "cp_dragon", "boss:LumenMaw:3" },
+				{ "Cat Tail", "cp_cat", "free" },
+				{ "Mech Tail", "cp_mech", "mission:5" },
+			},
+		},
+
 		-- 2026-11-17 (nate: heroes keep nothing from their avatar, "They wear our clothes, our gear, our
 		-- accessories"): a blocky Roblox character in our own classic Shirt and Pants (18 shirts, 12 pants) (art/clothes/heroes.py,
 		-- tinted by the slot's colour; image ids in Config.Creator.clothes) and one of our faces. A suit or legs

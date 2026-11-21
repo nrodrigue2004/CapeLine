@@ -124,6 +124,14 @@ function CreatorRules.index(Config: any): Index
 			end
 		end
 	end
+	-- then the 2026-11-21 look-alike pieces a tab adds (tab.adds: lists with their own bases, art/blender/cosplay.py)
+	for t, tab in Config.Creator.tabs do
+		for _, list in tab.adds or {} do
+			for i, row in list.pieces do
+				add(t, tab, row, list.base + i)
+			end
+		end
+	end
 	cache[Config] = idx
 	return idx
 end

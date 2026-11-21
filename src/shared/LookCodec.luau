@@ -10,11 +10,11 @@
 --   byte 5       skin (Config.Creator.skins, 1 to 44)
 --   byte 6       hair colour, byte 7 eye colour (palette; eye colour 0 = the eyes piece's own)
 --   bytes 8-10   the whole-hero primary, secondary and accent colour (palette 1 to 48)
---   bytes 11-13  the classic clothes and face (LookCodec.EXTRA: Shirt, Pants, Face decal), bytes 14-19 reserved
+--   bytes 11-14  the classic clothes and face and the tail (LookCodec.EXTRA: Shirt, Pants, Face decal, Tail), 15-19 reserved
 --   bytes 20-42  one piece per slot (LookCodec.SLOTS order), the piece's index in its tab, 0 = none
 --   bytes 44-112 per slot main, trim and glow colour (palette; 0 = the whole-hero colour)
 --   bytes 113-124 per slot material, a nibble each (0 = the piece's own; Config.Creator.materials)
---   bytes 125-126 the Shirt's and the Pants' tint (palette; 0 = the whole-hero colour), byte 127 reserved
+--   bytes 125-126 the Shirt's and the Pants' tint (palette; 0 = the whole-hero colour), byte 127 the Tail's
 -- Version 1 records (32 bytes: flags, 11 pieces, 3 colours, hair, skin) still read: the first 11 slots
 -- keep their order, so a saved v1 look reads with Male, Medium, standard height and no per-slot colours.
 -- On the wire it is a buffer; in the save it is unsigned 32-bit words (DataStores store JSON).
@@ -59,6 +59,8 @@ local EXTRA: { { slot: string, at: number, tint: number? } } = {
 	{ slot = "shirt", at = 11, tint = 125 },
 	{ slot = "pants", at = 12, tint = 126 },
 	{ slot = "visage", at = 13 },
+	-- 2026-11-21: the Tail slot (one of the reserved bytes 14-19; its tint in the reserved byte 127)
+	{ slot = "tail", at = 14, tint = 127 },
 }
 LookCodec.EXTRA = EXTRA
 -- every look slot: the 23 above, then the extras

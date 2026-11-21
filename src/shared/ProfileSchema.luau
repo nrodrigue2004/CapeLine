@@ -28,8 +28,8 @@ ProfileSchema.SMALL_WORDS = 4 -- 128 bits for emotes, titles, Rogues File pages
 -- the seen scenes (Config.Cinema bits): their own 8 words, 256 bits, since save v12 (2026-11-18: 0 to 127 were
 -- full); a v11 save's 4 words keep every bit and pad with 0
 ProfileSchema.SEEN_WORDS = 8
-ProfileSchema.PIECE_WORDS = 40 -- 1,280 bits: creator pieces unlocked (M9; 32 since the 2026-11-16 creator plan, 40 since the
--- 2026-11-17 classic clothes and faces; repair pads an older save with 0)
+ProfileSchema.PIECE_WORDS = 48 -- 1,536 bits: creator pieces unlocked (M9; 32 since the 2026-11-16 creator plan, 40 since the
+-- 2026-11-17 classic clothes and faces, 48 since the 2026-11-21 look-alike pieces; repair pads an older save with 0)
 ProfileSchema.LOOK_WORDS = 32 -- a 128-byte look record (LookCodec v2; an 8-word v1 record pads with 0 and still reads)
 ProfileSchema.WEAPON_WORDS = 2 -- 64 bits: weapons owned (Config.Weapons ids)
 -- a weapon's saved state: mastery points, style, finish, main, trim and glow colour, glow strength, emblem, trail

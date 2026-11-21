@@ -40,13 +40,14 @@ CARD = {"head": (255, 230, 196), "hat": (255, 230, 196), "ears": (255, 230, 196)
         "emote": (255, 236, 170), "landing": (255, 214, 186), "photo": (206, 238, 255)}
 AREA = {"head": "head", "hat": "hat", "ears": "ears", "suit": "torso", "shirt": "torso", "neck": "torso",
         "shoulders": "torso", "emblem": "emblem", "arms": "arms", "hands": "arms", "wrist": "arms", "pants": "legs",
-        "belt": "legs", "legs": "legs", "feet": "legs", "back": "back", "backpack": "back", "aura": "fx",
-        "trail": "fx"}
+        "belt": "legs", "legs": "legs", "feet": "legs", "back": "back", "backpack": "back", "tail": "back",
+        "aura": "fx", "trail": "fx"}
 # the creator tab's render set (art/thumbs/cells/<set>)
-SETS = {"suit": ["suits"], "shirt": ["shirts"], "pants": ["pants"], "legs": ["legs"], "head": ["heads", "masks"],
-        "hat": ["hats"], "hands": ["gloves"], "feet": ["boots"], "belt": ["belts"], "shoulders": ["shoulders"],
-        "backpack": ["backs"], "ears": ["ears"], "neck": ["necks"], "wrist": ["wrists"], "arms": ["arms"],
-        "back": ["capes", "coats"]}
+SETS = {"suit": ["suits"], "shirt": ["shirts"], "pants": ["pants"], "legs": ["legs"],
+        "head": ["heads", "masks", "cosplay_heads"], "hat": ["hats", "cosplay_hats"], "hands": ["gloves"],
+        "feet": ["boots"], "belt": ["belts"], "shoulders": ["shoulders"], "backpack": ["backs", "cosplay_backs"],
+        "ears": ["ears"], "neck": ["necks", "cosplay_necks"], "wrist": ["wrists"], "arms": ["arms", "cosplay_arms"],
+        "back": ["capes", "coats"], "tail": ["cosplay_tails"]}
 
 
 def load(path):

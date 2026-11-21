@@ -7387,6 +7387,9 @@ test(
 					check(found, p.name .. " is a Config.CatalogLooks item")
 				elseif p.tab == "visage" then
 					check(Config.NpcLooks.faces[p.kit] ~= nil, p.name .. " is one of our faces")
+				elseif string.sub(p.kit, 1, 3) == "cp_" then
+					-- a look-alike piece (2026-11-21): its meshes in CosplayArt (LookKit builds its stand-in from them)
+					check(Config.CosplayArt[p.kit] ~= nil, p.name .. " has its look-alike meshes")
 				else
 					local set = kits[p.tab]
 					check(
@@ -7405,9 +7408,10 @@ test(
 		-- and Hero Pass season 1's Opening Night set (H8: suit, cape, mask, boots)
 		-- + 5 origin crests and 49 catalog hairs + 44 catalog faces (2026-11-18) + 8 catalog beards (gap-villains)
 		-- + angel and devil wings and 6 anime tops (nate's playtest 4, 2026-11-21)
+		-- + the 62 look-alike pieces (2026-11-21: 20 masks, 15 headwear, 8 tails, 8 back, 9 arms, 2 chest)
 		check(
-			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6,
-			"516 pieces beyond the first 146 (662 in all)"
+			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62,
+			"578 pieces beyond the first 146 (724 in all)"
 		)
 		-- every piece's unlock can actually be earned
 		for _, p in idx.list do
