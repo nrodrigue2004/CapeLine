@@ -128,8 +128,25 @@ return {
 		-- Flight rank 5
 		phase = {
 			name = "Phase",
-			text = "Boost through buildings as a flicker, without breaking them",
-			how = "Hold {Boost} and fly straight into a building", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
+			text = "Double-tap Boost: a ghost rush you steer through walls and robots, ending in a shockwave",
+			how = "While flying, tap {Boost} twice and steer; hold {Boost} into a building to flicker through", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
+			-- the Phase Rush (nate's playtest 2026-11-21: "I think the phase ability is kinda lame for flying"): Boost
+			-- tapped twice within `tap` s while flying launches a ghost rush of `range` studs in `time` s along the
+			-- stick's 3D way (the camera's look with no stick), steered like any omni dash (omni.moves.turn), through walls
+			-- (nothing breaks) and robots: no damage taken while it runs, robots it passes within `width` are hit
+			-- for `coeff` x power and dazed `stun` s, and where it ends a shockwave (`shock`) knocks robots away and
+			-- flips cars. `stamina` a rush, every `cooldown` s. A granted distance (MoveGuard.grant), like Blink.
+			rush = {
+				tap = 0.3,
+				range = 70,
+				time = 0.35,
+				width = 10,
+				coeff = 0.6,
+				stun = 0.6,
+				shock = { radius = 18, coeff = 1.1, knock = 30 },
+				stamina = 25,
+				cooldown = 5,
+			},
 			-- boosting into a wall passes through as a ghost for up to `time` s (stamina `drain` a second on top),
 			-- every `cooldown` s after it ends; nothing breaks
 			time = 1.2,
@@ -321,12 +338,17 @@ return {
 		yank = {
 			name = "Yank",
 			text = "Pull a car, chunk or robot to you, then throw it",
-			how = "On the ground, aim at a robot, car or bin and press {Fly}", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
+			how = "Aim at a robot, car or bin and press {Fly} (in the air: right on it)", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
 			-- Fly on the ground (or swinging) at a robot, car or loose chunk within `range` pulls it to the hero over
 			-- `time` s; then it is carried and thrown like a picked-up prop (ImpactService throws)
 			range = 70,
 			time = 0.4,
-			cone = 18, -- degrees off the camera's aim a target may be
+			-- nate's playtest 2026-11-21 ("i dont think yank works either"): the aim is measured from the camera (what
+			-- the crosshair is on; it was from the body, so the third-person offset threw it off) in a wider cone
+			-- (18 -> 24 degrees on the ground; `airCone` in the air, where Fly otherwise shoots a line), the pull
+			-- always ends in the hands (a robot snagged on a kerb is brought in), and it works in the air too
+			cone = 24, -- degrees off the camera's aim a target may be
+			airCone = 10,
 			stun = 1.5, -- a yanked robot is dazed this long (so it can be held)
 			cooldown = 5,
 		},
@@ -498,21 +520,29 @@ return {
 			-- the stick pulled away from the wall kicks off (`kick`, momentum out and up); Down lets go. Sideways
 			-- stick drifts the bound along the face (`side`).
 			climb = {
-				bound = 30, -- studs a bound rises
+				-- nate's playtest 2026-11-21 03:03Z ("The wall grab leaps for leaping ability should go higher"): a
+				-- bound rises 30 -> 48 studs (Skybound 38 -> 54), and a grab holds 0.14 -> 0.3 s (Hair Trigger
+				-- 0.08 -> 0.28) so each one lands with weight and the Acrobat's crawl stays the fastest climb
+				bound = 48, -- studs a bound rises
 				gravity = 120, -- the bound's own fall (airGravity)
-				grip = 0.14, -- seconds a grab holds before a held Leap bounds again
+				grip = 0.3, -- seconds a grab holds before a held Leap bounds again
 				reach = 3.5, -- studs to a wall that counts as grabbable
 				press = 3, -- studs/s the hands push into the face (keeps the body on it)
 				side = 14, -- studs/s sideways drift along the face while bounding
 				vault = { up = 36, forward = 24, time = 0.42 },
 				kick = { up = 52, out = 58 },
-				bite = { dmg = 120, radius = 3, every = 0.25 },
+				-- plain: the share of dmg a grab bites without Wall Crusher (nate's playtest 2026-11-21: "im trying to
+				-- grab onto a wall and i break it 90% of time": 1 -> 0, the crack and dust stay a look; Wall Crusher's
+				-- grabs still bite dmg x its bite)
+				bite = { dmg = 120, radius = 3, every = 0.25, plain = 0 },
 			},
 			-- the smash rule (nate on the card, 2026-11-19 20:45Z: "boost (or a fast leap) smashes through
 			-- buildings"): mid-leap moving into a wall at `into` studs/s or more (flat, into the face) goes straight
 			-- through it like a flight ram (Config.Combat.impact.ram); slower (a tapped leap, near the top, a jump
 			-- from beside the wall) grabs it and climbs. A full charged leap runs ~82 flat, a tapped one ~60.
-			smash = { into = 68 },
+			-- fast (nate's playtest 2026-11-21: walls broke when he meant to grab them): without Boost held only a full
+			-- charged running leap (~98 into the face) smashes; holding Boost keeps the old 68
+			smash = { into = 68, fast = 95 },
 			ranks = {
 				{
 					name = "Spring Heels",
@@ -525,7 +555,7 @@ return {
 					set = {
 						{ "mobility.leap.charge", 0.18 },
 						{ "mobility.leap.cooldown", 0.35 },
-						{ "mobility.leap.climb.grip", 0.08 },
+						{ "mobility.leap.climb.grip", 0.28 },
 					},
 				},
 				{
@@ -540,11 +570,11 @@ return {
 				},
 				{
 					name = "Skybound",
-					text = "Leaps 115 high, climb bounds 38 high",
+					text = "Leaps 115 high, climb bounds 54 high",
 					set = {
 						{ "mobility.leap.apex", 115 },
 						{ "mobility.leap.range", 260 },
-						{ "mobility.leap.climb.bound", 38 },
+						{ "mobility.leap.climb.bound", 54 },
 					},
 				},
 				{
@@ -799,6 +829,14 @@ return {
 		glideAccel = 45, -- studs/s^2 a glide's drift moves toward the stick
 		swimVertical = 0.7,
 		groundTurn = 12, -- per second a locked hero on the ground turns to face the target
+		-- the moves (nate's playtest 2026-11-21: "the movement abilities shouldnt just make you go forward you should
+		-- still have freedom to move around"): a dash or launch travel power goes the stick's way when it is pushed
+		-- past `push` and more than `keep` degrees off the aim (strafe and back dashes; forward keeps the aim and
+		-- the lock), a dash turns toward the stick at `turn` degrees a second while it runs (its speed, so the
+		-- server's granted distance, unchanged), a ride steers toward the stick at `ride` a second (air and surf;
+		-- the rail at `rail`), and a dash, ride or boost that is not along the look faces the camera and leans
+		-- (MoveMath.facesCamera) instead of turning round
+		moves = { push = 0.35, keep = 50, turn = 240, ride = 7, rail = 3 },
 	},
 	-- wall grabs in the air (Acrobat and Super-speed): a wall hit within grabAngle degrees of head-on is run or
 	-- climbed up, a more glancing one is run along; `regrab` s after leaving a wall the hero may grab one again

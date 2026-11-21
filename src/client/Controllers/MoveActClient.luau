@@ -94,6 +94,25 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		if mine then
 			CameraController.shake(0.25, 0.8)
 		end
+	elseif id == "phase" and extra == 2 then
+		-- the Phase Rush (2026-11-21): a ghost streak along the way, then the shockwave where the hero comes out
+		local R = MOVES.phase.rush
+		local r = rootOf(owner)
+		flicker(if r then r.Parent :: Model else nil, R.time + 0.3)
+		FxLib.emit("glow", c, at, 1)
+		FxLib.trail(at, at + dir, set, c)
+		FxLib.emit("wisp", c, at, 8, dir)
+		Juice.fire("boost", at, { mine = mine })
+		task.delay(R.time * math.clamp(dir.Magnitude / R.range, 0.1, 1), function()
+			local r2 = rootOf(owner)
+			local p = if r2 then r2.Position else at + dir
+			FxLib.shock(p, R.shock.radius, c)
+			FxLib.burst(p, R.shock.radius * 0.6, set, c, true)
+			Juice.fire("clash", p, { mine = mine })
+			if mine then
+				CameraController.shake(0.2, 0.6)
+			end
+		end)
 	elseif id == "phase" then
 		local r = rootOf(owner)
 		flicker(if r then r.Parent :: Model else nil, MOVES.phase.time * 1.5)
@@ -340,8 +359,16 @@ local function robotsNear(at: Vector3, reach: number): { MoveActs.Cand }
 end
 
 -- Yank: a robot that can be held (kind 1), else a liftable thing (kind 2), nearest the aim
-local function yankPick(from: Vector3, look: Vector3): (Vector3?, number, number)
+local function yankPick(
+	from: Vector3,
+	look: Vector3,
+	cone: number?,
+	eye: Vector3?
+): (Vector3?, number, number)
 	local m = MOVES.yank
+	-- the aim from the camera (what the crosshair is on), in range of the body (2026-11-21)
+	local e = eye or from
+	local aimCfg = { range = m.range + (e - from).Magnitude, cone = cone or m.cone }
 	local robots = {}
 	for id, pos in EnemyRenderer.each() do
 		local cfg = EnemyRenderer.cfgOf(id)
@@ -353,7 +380,7 @@ local function yankPick(from: Vector3, look: Vector3): (Vector3?, number, number
 			table.insert(robots, { id = id, x = pos.X, y = pos.Y, z = pos.Z })
 		end
 	end
-	local c = MoveActs.aimPick(m, from.X, from.Y, from.Z, look.X, look.Y, look.Z, robots)
+	local c = MoveActs.aimPick(aimCfg, e.X, e.Y, e.Z, look.X, look.Y, look.Z, robots)
 	if c then
 		return Vector3.new(c.x, c.y, c.z), c.id, 1
 	end
@@ -372,7 +399,7 @@ local function yankPick(from: Vector3, look: Vector3): (Vector3?, number, number
 	add(Workspace:FindFirstChild("Throwables"))
 	local city = Workspace:FindFirstChild("City")
 	add(city and city:FindFirstChild("Vehicles"))
-	c = MoveActs.aimPick(m, from.X, from.Y, from.Z, look.X, look.Y, look.Z, things)
+	c = MoveActs.aimPick(aimCfg, e.X, e.Y, e.Z, look.X, look.Y, look.Z, things)
 	if c then
 		return Vector3.new(c.x, c.y, c.z), c.id, 2
 	end
@@ -426,9 +453,9 @@ function MoveActClient.init()
 	end)
 	-- this device's own moves
 	MoveController.Acted:Connect(function(id: string, at: Vector3, dir: Vector3, extra: any)
-		if id == "phase" then
+		if id == "phase" and extra ~= 2 then
 			FxLib.emit("glow", LOOK.phase.color, at, 1)
-			return -- the flicker comes from Phased
+			return -- the flicker comes from Phased (the Rush draws below)
 		end
 		if FROM_START[id] or (id == "meteorStrike" and extra == 1) then
 			at, dir = dir, at - dir

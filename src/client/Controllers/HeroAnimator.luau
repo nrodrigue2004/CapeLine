@@ -478,10 +478,21 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 	end
 	r.blocking = p:GetAttribute("Blocking") == true
 
+	-- how much of the flat move is backwards from where the body faces (flyBack: the omni lean back, 2026-11-21)
+	local back = 0
+	if speed > 1 then
+		local lk = r.root.CFrame.LookVector
+		local fl = Vector3.new(lk.X, 0, lk.Z)
+		local fv = Vector3.new(vel.X, 0, vel.Z)
+		if fl.Magnitude > 1e-3 and fv.Magnitude > 1 then
+			back = math.max(0, -fv.Unit:Dot(fl.Unit))
+		end
+	end
 	local ctx = {
 		vy = vel.Y,
 		giveUp = p:GetAttribute("GiveUp") == true,
 		ride = p:GetAttribute("PowerSet") :: any,
+		back = back,
 	}
 	local want = HeroAnim.modeClip(mode, speed, downed, r.modeTo, ctx)
 	if p == player and HeroAnimator.cineMode and HeroAnim.CLIPS[HeroAnimator.cineMode :: string] then
@@ -654,6 +665,14 @@ end
 
 function HeroAnimator.init()
 	RunService.PreSimulation:Connect(FrameProf.wrap("HeroAnimator", update))
+	-- the two-handed weapon copies (HeroAnim.warm): one solved a frame after load, so no first swing waits
+	local warming: RBXScriptConnection? = nil
+	warming = RunService.Heartbeat:Connect(function()
+		if not HeroAnim.warm() and warming then
+			warming:Disconnect()
+			warming = nil
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(p)
 		rigs[p] = nil
 	end)

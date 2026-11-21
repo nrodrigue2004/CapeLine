@@ -27,15 +27,25 @@ ClimbMath.len3 = len3
 -- The smash rule
 ---------------------------------------------------------------------------
 
--- Does a Leaping hero moving (vx, vz) flat go through a wall with flat normal (nx, nz)? Only when it moves into
--- the face at smash.into or more (a charged leap); slower, it grabs and climbs.
-function ClimbMath.leapSmash(cfg: any, vx: number, vz: number, nx: number, nz: number): boolean
+-- Does a Leaping hero moving (vx, vz) flat go through a wall with flat normal (nx, nz)? Holding Boost, when it moves
+-- into the face at smash.into or more; without Boost only a full charged running leap (smash.fast or more) goes
+-- through (nate's playtest 2026-11-21: "im trying to grab onto a wall and i break it 90% of time"). Slower, it
+-- grabs and climbs.
+function ClimbMath.leapSmash(
+	cfg: any,
+	vx: number,
+	vz: number,
+	nx: number,
+	nz: number,
+	boost: boolean?
+): boolean
 	local nl = len2(nx, nz)
 	if nl < 1e-3 then
 		return false
 	end
 	local into = -(vx * nx + vz * nz) / nl
-	return into >= cfg.mobility.leap.smash.into
+	local sm = cfg.mobility.leap.smash
+	return into >= (if boost then sm.into else (sm.fast or sm.into))
 end
 
 -- Does a Super-speed hero smash through? Holding Boost and running at mobility.speed.smash or more

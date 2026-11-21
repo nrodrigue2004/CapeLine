@@ -876,21 +876,27 @@ local function applyBuff(hero: any, eff: any, r: any)
 	r.dur = eff.duration
 	r.x = #targets
 	-- second buffs (Spirit Focus, Grow, Siege Mode...), forms, Deadeye, parry riposte
+	-- (a form that outlasts its first buff, Shrink Dodge: formDur for the form and its extras, 2026-11-21)
+	local formDur = eff.formDur or eff.duration
 	if eff.extra then
 		for _, h in targets do
 			for _, x in eff.extra do
-				HeroService.buff(h, x[1], x[2], eff.duration)
+				HeroService.buff(h, x[1], x[2], formDur)
 			end
 		end
 	end
 	if eff.zeroG then
 		HeroService.buff(hero, "zeroG", 1, eff.duration) -- Weightless: gravity lets go, the hero can fly
 	end
+	if eff.floatFoes and pos then
+		-- Weightless (2026-11-21): the robots round the hero float helpless too
+		CombatService.moveHit(hero, pos, eff.radius or 20, 0, "float", eff.floatFoes)
+	end
 	if eff.reflect then
 		HeroService.buff(hero, "reflect", eff.reflect, eff.duration) -- Thorns
 	end
 	if eff.form then
-		HeroService.setForm(hero, eff.form, eff.scale or 1, eff.duration)
+		HeroService.setForm(hero, eff.form, eff.scale or 1, formDur)
 	end
 	if eff.critHits then
 		hero.critHits = eff.critHits

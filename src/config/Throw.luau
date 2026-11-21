@@ -201,6 +201,9 @@ return {
 		rate = 4, -- WorldSwing per second (Remotes)
 		self = 0.12, -- share of a live robot's own max health each swing takes off it
 		robot = { reach = 10, stunAtLeast = 0.2 }, -- a live robot must be stunned (or reeling) with this much left
+		-- nate's playtest 2026-11-21 ("swing doesnt work when carrying objects only throw does"): carried props swing
+		-- too (a tap of attack swings, a hold throws, the last swing used throws), with the same arc and hits
+		props = true,
 	},
 	-- Titan's Lift and Throw stays the strong version: it lifts any weight from further, with a bigger nova
 	titan = { reach = 20, radiusMult = 1.4 },

@@ -543,6 +543,10 @@ add(29, "Repulse", {
 add(30, "Weightless", {
 	travel = true,
 	zeroG = true, -- gravity lets go: the hero floats up and drifts (flight for anyone)
+	-- nate's playtest 2026-11-21 ("Whats the point of weightless if i have flight?"): gravity lets go of the robots
+	-- round the hero too: every robot within `radius` floats helpless for `floatFoes` s (the "float" status: lifted,
+	-- no attacks; juggled by hits), so a flier gets a crowd-control opener out of it, not only a lift
+	floatFoes = 2.5,
 	set = "Pulse",
 	slot = "skill",
 	name = "Weightless",
@@ -1999,16 +2003,20 @@ add(111, "ShrinkDodge", {
 	name = "Shrink Dodge",
 	shape = "buff",
 	coeff = 0,
-	cd = 12,
 	buff = "resist",
 	value = 1,
-	duration = 0.8,
+	duration = 0.8, -- the dodge: no damage for this long as the hero shrinks
+	-- nate's playtest 2026-11-21 ("Shrink doesnt last long enough at all"): the tiny form and its run bonus last
+	-- `formDur` s (was the dodge's 0.8 s), so it is a form to play in, not a blink; cd 12 -> 30 and the run bonus
+	-- 0.5 -> 0.3 for the long form (CombatService.applyBuff: the form and the extras use formDur)
+	formDur = 25,
 	form = "tiny",
 	scale = 0.4,
-	extra = { { "speed", 0.5 } },
+	extra = { { "speed", 0.3 } },
+	cd = 30,
 	pts = 9,
 	mods = {
-		{ name = "Long Shrink", add = { duration = 0.4 } },
+		{ name = "Long Shrink", add = { formDur = 10, duration = 0.4 } },
 		{ name = "Quick Shrink", mul = { cd = 0.8 } },
 	},
 	cap = { name = "Ant Strike", set = { critHits = 1 } },

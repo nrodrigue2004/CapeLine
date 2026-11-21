@@ -23353,7 +23353,11 @@ end
 	placePath = placePath,
 });
 -- the Test Lab (2026-11-21): every weapon, power, mobility and cheat in Studio; ONLY="Test Lab"
-(require :: any)("./testlab_test")({ test = test, check = check, Config = Config, placePath = placePath })
+(require :: any)("./testlab_test")({ test = test, check = check, Config = Config, placePath = placePath });
+-- movement fixes (nate's playtest 2026-11-21): props swing, the Phase Rush, Weightless floats robots, omni moves,
+-- a long Shrink, walls that hold, the Swing's crawl, Yank, higher climbs, untwisted two-handed arms;
+-- ONLY="Move fixes 21"
+(require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

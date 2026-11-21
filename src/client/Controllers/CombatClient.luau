@@ -26,6 +26,7 @@ local ChargeRules = require(Shared:WaitForChild("ChargeRules"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
+local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local InputController = require(script.Parent.InputController)
@@ -312,6 +313,14 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		dir = Workspace.CurrentCamera.CFrame.LookVector
 	end
 	dir = dir.Unit
+	if eff.travel and (eff.shape == "dash" or eff.shape == "launch") then
+		-- omni travel powers (nate's playtest 2026-11-21: "the movement abilities shouldnt just make you go
+		-- forward"): a strafe or back on the stick sends the dash or launch that way (MoveMath.travelDir); the
+		-- server plans from this same direction, so its hits and its granted distance follow
+		local flat = MoveController.wishDirs()
+		local tx, ty, tz = MoveMath.travelDir(Config.Move, dir.X, dir.Y, dir.Z, flat.X, flat.Z)
+		dir = Vector3.new(tx, ty, tz)
+	end
 	local full = AbilityRules.cooldown(Config, Formulas, eff, {
 		classId = State.hero.classId,
 		focus = (State.hero.stats and State.hero.stats.Focus or 0)
@@ -374,7 +383,7 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	elseif shape == "dash" then
 		local d = math.max(0, rayDist(origin, dir, eff.range) - 3)
 		CombatFx.dash(origin, origin + dir * d, style, color, fxSet)
-		MoveController.dash(dir, d, eff.time or 0.18)
+		MoveController.dash(dir, d, eff.time or 0.18, eff.travel == true)
 		CameraController.punch(0.05)
 		CameraController.lean(dir) -- lore step 7: the camera leans into the dash
 	elseif shape == "cone" then
