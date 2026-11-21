@@ -62,6 +62,134 @@
         "tex": "glow"
       }
     ],
+    "firehair": [
+      {
+        "alpha": 0.05,
+        "box": [
+          1,
+          0.5,
+          1
+        ],
+        "colors": [
+          "glowRed",
+          "gold"
+        ],
+        "head": true,
+        "life": [
+          0.4,
+          0.7
+        ],
+        "light": 1,
+        "rate": 16,
+        "rise": 5,
+        "size": [
+          0.7,
+          0.15
+        ],
+        "speed": [
+          1.5,
+          3
+        ],
+        "spin": 30,
+        "spread": 25,
+        "tex": "fire"
+      },
+      {
+        "alpha": 0,
+        "box": [
+          1.2,
+          0.5,
+          1.2
+        ],
+        "colors": [
+          "gold",
+          "glowRed"
+        ],
+        "head": true,
+        "life": [
+          0.6,
+          1
+        ],
+        "light": 1,
+        "rate": 6,
+        "rise": 4,
+        "size": [
+          0.25,
+          0.03
+        ],
+        "speed": [
+          1,
+          2
+        ],
+        "spin": 0,
+        "spread": 40,
+        "tex": "ember"
+      }
+    ],
+    "frosthair": [
+      {
+        "alpha": 0,
+        "box": [
+          1.3,
+          0.6,
+          1.3
+        ],
+        "colors": [
+          "ice",
+          "white"
+        ],
+        "head": true,
+        "life": [
+          1,
+          1.6
+        ],
+        "light": 0.6,
+        "rate": 8,
+        "rise": -0.5,
+        "size": [
+          0.3,
+          0.1
+        ],
+        "speed": [
+          0.3,
+          0.8
+        ],
+        "spin": 120,
+        "spread": 60,
+        "tex": "flake"
+      },
+      {
+        "alpha": 0.6,
+        "box": [
+          1,
+          0.4,
+          1
+        ],
+        "colors": [
+          "white",
+          "ice"
+        ],
+        "head": true,
+        "life": [
+          1,
+          1.4
+        ],
+        "light": 0.3,
+        "rate": 4,
+        "rise": 0.5,
+        "size": [
+          0.8,
+          1.4
+        ],
+        "speed": [
+          0.3,
+          0.6
+        ],
+        "spin": 20,
+        "spread": 30,
+        "tex": "smoke"
+      }
+    ],
     "mist": [
       {
         "alpha": 0.55,
@@ -123,6 +251,225 @@
         "spin": 60,
         "spread": 180,
         "tex": "flake"
+      }
+    ],
+    "petal": [
+      {
+        "alpha": 0,
+        "box": [
+          3,
+          4.6,
+          2
+        ],
+        "colors": [
+          "p",
+          "s"
+        ],
+        "life": [
+          2,
+          3
+        ],
+        "light": 0.2,
+        "rate": 8,
+        "rise": -0.6,
+        "size": [
+          0.45,
+          0.35
+        ],
+        "speed": [
+          0.5,
+          1.5
+        ],
+        "spin": 90,
+        "spread": 70,
+        "tex": "leaf"
+      },
+      {
+        "alpha": 0.85,
+        "box": [
+          1,
+          2.4,
+          0.6
+        ],
+        "colors": [
+          "s",
+          "white"
+        ],
+        "life": [
+          1.2,
+          1.6
+        ],
+        "light": 0.4,
+        "rate": 2,
+        "rise": 0,
+        "size": [
+          2.4,
+          3.2
+        ],
+        "speed": [
+          0,
+          0.2
+        ],
+        "spin": 0,
+        "spread": 0,
+        "tex": "glow"
+      }
+    ],
+    "rage": [
+      {
+        "alpha": 0.1,
+        "box": [
+          2.2,
+          4.2,
+          1.4
+        ],
+        "colors": [
+          "glowRed",
+          "dark"
+        ],
+        "life": [
+          0.5,
+          0.8
+        ],
+        "light": 1,
+        "rate": 14,
+        "rise": 6,
+        "size": [
+          1.1,
+          0.3
+        ],
+        "speed": [
+          2,
+          4
+        ],
+        "spin": 30,
+        "spread": 20,
+        "tex": "fire"
+      },
+      {
+        "alpha": 0.5,
+        "box": [
+          2,
+          4,
+          1.4
+        ],
+        "colors": [
+          "dark",
+          "glowRed"
+        ],
+        "life": [
+          1,
+          1.6
+        ],
+        "light": 0,
+        "rate": 5,
+        "rise": 3,
+        "size": [
+          1.6,
+          2.6
+        ],
+        "speed": [
+          1,
+          2
+        ],
+        "spin": 40,
+        "spread": 25,
+        "tex": "smoke"
+      },
+      {
+        "alpha": 0.6,
+        "box": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "colors": [
+          "glowRed",
+          "a"
+        ],
+        "life": [
+          0.5,
+          0.6
+        ],
+        "light": 1,
+        "low": true,
+        "rate": 1,
+        "rise": 0,
+        "size": [
+          1,
+          6
+        ],
+        "speed": [
+          0,
+          0.1
+        ],
+        "spin": 0,
+        "spread": 0,
+        "tex": "shock"
+      }
+    ],
+    "shadowhair": [
+      {
+        "alpha": 0.3,
+        "box": [
+          1.1,
+          0.5,
+          1.1
+        ],
+        "colors": [
+          "dark",
+          "p"
+        ],
+        "head": true,
+        "life": [
+          0.8,
+          1.2
+        ],
+        "light": 0,
+        "rate": 10,
+        "rise": 2.5,
+        "size": [
+          0.7,
+          1.3
+        ],
+        "speed": [
+          0.8,
+          1.6
+        ],
+        "spin": 30,
+        "spread": 25,
+        "tex": "smoke"
+      },
+      {
+        "alpha": 0.1,
+        "box": [
+          1,
+          0.4,
+          1
+        ],
+        "colors": [
+          "p",
+          "a"
+        ],
+        "head": true,
+        "life": [
+          0.6,
+          0.9
+        ],
+        "light": 1,
+        "rate": 3,
+        "rise": 1,
+        "size": [
+          0.3,
+          0.05
+        ],
+        "speed": [
+          0.2,
+          0.5
+        ],
+        "spin": 0,
+        "spread": 40,
+        "tex": "glow"
       }
     ],
     "shimmer": [
@@ -402,6 +749,195 @@
         "spread": 180,
         "streak": true,
         "tex": "spark"
+      }
+    ],
+    "stormhair": [
+      {
+        "alpha": 0,
+        "box": [
+          1.1,
+          0.5,
+          1.1
+        ],
+        "colors": [
+          "a",
+          "white"
+        ],
+        "head": true,
+        "life": [
+          0.12,
+          0.25
+        ],
+        "light": 1,
+        "rate": 6,
+        "rise": 0,
+        "size": [
+          0.7,
+          0.5
+        ],
+        "speed": [
+          0,
+          0.3
+        ],
+        "spin": 0,
+        "spread": 15,
+        "tex": "bolt"
+      },
+      {
+        "alpha": 0,
+        "box": [
+          1,
+          0.4,
+          1
+        ],
+        "colors": [
+          "white",
+          "a"
+        ],
+        "head": true,
+        "life": [
+          0.3,
+          0.5
+        ],
+        "light": 1,
+        "rate": 10,
+        "rise": 3,
+        "size": [
+          0.25,
+          0.02
+        ],
+        "speed": [
+          2,
+          4
+        ],
+        "spin": 180,
+        "spread": 50,
+        "streak": true,
+        "tex": "spark"
+      }
+    ],
+    "thunder": [
+      {
+        "alpha": 0,
+        "box": [
+          2.4,
+          4.2,
+          1.4
+        ],
+        "colors": [
+          "a",
+          "white"
+        ],
+        "life": [
+          0.15,
+          0.3
+        ],
+        "light": 1,
+        "rate": 7,
+        "rise": 0,
+        "size": [
+          1.4,
+          1
+        ],
+        "speed": [
+          0,
+          0.5
+        ],
+        "spin": 0,
+        "spread": 10,
+        "tex": "bolt"
+      },
+      {
+        "alpha": 0,
+        "box": [
+          2.2,
+          4,
+          1.4
+        ],
+        "colors": [
+          "white",
+          "a"
+        ],
+        "life": [
+          0.3,
+          0.5
+        ],
+        "light": 1,
+        "rate": 10,
+        "rise": 2,
+        "size": [
+          0.5,
+          0.1
+        ],
+        "speed": [
+          1,
+          3
+        ],
+        "spin": 180,
+        "spread": 60,
+        "tex": "crackle"
+      }
+    ],
+    "void": [
+      {
+        "alpha": 0.6,
+        "box": [
+          1,
+          2.4,
+          0.6
+        ],
+        "colors": [
+          "dark",
+          "p"
+        ],
+        "life": [
+          1.4,
+          2
+        ],
+        "light": 0.2,
+        "rate": 3,
+        "rise": 0,
+        "size": [
+          3.2,
+          4.2
+        ],
+        "speed": [
+          0,
+          0.3
+        ],
+        "spin": 40,
+        "spread": 0,
+        "tex": "vortex"
+      },
+      {
+        "alpha": 0.1,
+        "box": [
+          2.6,
+          4.4,
+          1.6
+        ],
+        "colors": [
+          "p",
+          "dark"
+        ],
+        "life": [
+          0.8,
+          1.2
+        ],
+        "light": 0.6,
+        "rate": 8,
+        "rise": -1,
+        "size": [
+          0.6,
+          0.05
+        ],
+        "speed": [
+          0.5,
+          1.2
+        ],
+        "spin": 90,
+        "spread": 40,
+        "tex": "implode"
       }
     ]
   },
@@ -2183,6 +2719,54 @@
       "tab": "backpack"
     },
     {
+      "key": "tail/cp_devil",
+      "kit": "cp_devil",
+      "name": "Devil Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_lizard",
+      "kit": "cp_lizard",
+      "name": "Lizard Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_fox",
+      "kit": "cp_fox",
+      "name": "Fox Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_monkey",
+      "kit": "cp_monkey",
+      "name": "Monkey Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_stinger",
+      "kit": "cp_stinger",
+      "name": "Stinger Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_dragon",
+      "kit": "cp_dragon",
+      "name": "Dragon Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_cat",
+      "kit": "cp_cat",
+      "name": "Cat Tail",
+      "tab": "tail"
+    },
+    {
+      "key": "tail/cp_mech",
+      "kit": "cp_mech",
+      "name": "Mech Tail",
+      "tab": "tail"
+    },
+    {
       "key": "shirt/Tee",
       "kit": "Tee",
       "name": "Tee",
@@ -3520,6 +4104,402 @@
       "kit": "cat:16780013894",
       "name": "Red Down Facing Moustache",
       "tab": "beard"
+    },
+    {
+      "key": "head/cp_lens",
+      "kit": "cp_lens",
+      "name": "Lens Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_bugeye",
+      "kit": "cp_bugeye",
+      "name": "Bug-Eye Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_lenshood",
+      "kit": "cp_lenshood",
+      "name": "Wrapped Hood",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_fincowl",
+      "kit": "cp_fincowl",
+      "name": "Fin Cowl",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_catcowl",
+      "kit": "cp_catcowl",
+      "name": "Cat-Ear Cowl",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_wingcowl",
+      "kit": "cp_wingcowl",
+      "name": "Winged Cowl",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_horncowl",
+      "kit": "cp_horncowl",
+      "name": "Horned Cowl",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_mane",
+      "kit": "cp_mane",
+      "name": "Lion Mane",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_quills",
+      "kit": "cp_quills",
+      "name": "Spiny Head",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_imp",
+      "kit": "cp_imp",
+      "name": "Imp Head",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_charger",
+      "kit": "cp_charger",
+      "name": "Charger Helm",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_ooze",
+      "kit": "cp_ooze",
+      "name": "Ooze Head",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_carapace",
+      "kit": "cp_carapace",
+      "name": "Carapace Crest",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_dome",
+      "kit": "cp_dome",
+      "name": "Alien Dome",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_bark",
+      "kit": "cp_bark",
+      "name": "Bark Head",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_blaze",
+      "kit": "cp_blaze",
+      "name": "Blaze Skull",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_glass",
+      "kit": "cp_glass",
+      "name": "Glass Bowl",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_sack",
+      "kit": "cp_sack",
+      "name": "Stitched Sack",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_prong",
+      "kit": "cp_prong",
+      "name": "Prong Helm",
+      "tab": "head"
+    },
+    {
+      "key": "head/cp_winghelm",
+      "kit": "cp_winghelm",
+      "name": "Winged Helm",
+      "tab": "head"
+    },
+    {
+      "key": "aura/void",
+      "kit": "void",
+      "name": "Void Aura",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/thunder",
+      "kit": "thunder",
+      "name": "Thunder Aura",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/petal",
+      "kit": "petal",
+      "name": "Petal Aura",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/rage",
+      "kit": "rage",
+      "name": "Rage Aura",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/firehair",
+      "kit": "firehair",
+      "name": "Fire Hair",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/frosthair",
+      "kit": "frosthair",
+      "name": "Frost Hair",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/stormhair",
+      "kit": "stormhair",
+      "name": "Storm Hair",
+      "tab": "aura"
+    },
+    {
+      "key": "aura/shadowhair",
+      "kit": "shadowhair",
+      "name": "Shadow Hair",
+      "tab": "aura"
+    },
+    {
+      "key": "trail/flame",
+      "kit": "flame",
+      "name": "Flame Trail",
+      "tab": "trail"
+    },
+    {
+      "key": "trail/frost",
+      "kit": "frost",
+      "name": "Frost Trail",
+      "tab": "trail"
+    },
+    {
+      "key": "trail/shadow",
+      "kit": "shadow",
+      "name": "Shadow Trail",
+      "tab": "trail"
+    },
+    {
+      "key": "trail/sparktwins",
+      "kit": "sparktwins",
+      "name": "Spark Twins",
+      "tab": "trail"
+    },
+    {
+      "key": "hat/cp_demonhorns",
+      "kit": "cp_demonhorns",
+      "name": "Demon Horns",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_devilhorns",
+      "kit": "cp_devilhorns",
+      "name": "Little Devil Horns",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_longhorns",
+      "kit": "cp_longhorns",
+      "name": "Long Horns",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_elfears",
+      "kit": "cp_elfears",
+      "name": "Elf Ears",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_wolfears",
+      "kit": "cp_wolfears",
+      "name": "Wolf Ears",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_foxears",
+      "kit": "cp_foxears",
+      "name": "Fox Ears",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_bunnyears",
+      "kit": "cp_bunnyears",
+      "name": "Bunny Ears",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_antennae",
+      "kit": "cp_antennae",
+      "name": "Antennae",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_featherantennae",
+      "kit": "cp_featherantennae",
+      "name": "Feather Antennae",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_thirdeye",
+      "kit": "cp_thirdeye",
+      "name": "Third Eye",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_eyerow",
+      "kit": "cp_eyerow",
+      "name": "Eye Row",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_browspikes",
+      "kit": "cp_browspikes",
+      "name": "Brow Spikes",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_sunhat",
+      "kit": "cp_sunhat",
+      "name": "Straw Sun Hat",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_blindfold",
+      "kit": "cp_blindfold",
+      "name": "Blindfold",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/cp_muzzle",
+      "kit": "cp_muzzle",
+      "name": "Bamboo Muzzle",
+      "tab": "hat"
+    },
+    {
+      "key": "neck/cp_core",
+      "kit": "cp_core",
+      "name": "Power Core",
+      "tab": "neck"
+    },
+    {
+      "key": "neck/cp_collargem",
+      "kit": "cp_collargem",
+      "name": "Collar Gem",
+      "tab": "neck"
+    },
+    {
+      "key": "arms/cp_robotarm",
+      "kit": "cp_robotarm",
+      "name": "Robot Arm",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_robotarms",
+      "kit": "cp_robotarms",
+      "name": "Robot Arms",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_stonefist",
+      "kit": "cp_stonefist",
+      "name": "Stone Fist",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_stonearms",
+      "kit": "cp_stonearms",
+      "name": "Stone Arms",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_crystalarm",
+      "kit": "cp_crystalarm",
+      "name": "Crystal Arm",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_boneclaws",
+      "kit": "cp_boneclaws",
+      "name": "Bone Claws",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_metalarm",
+      "kit": "cp_metalarm",
+      "name": "Metal Arm",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_veins",
+      "kit": "cp_veins",
+      "name": "Glow Veins",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/cp_energyarms",
+      "kit": "cp_energyarms",
+      "name": "Energy Arms",
+      "tab": "arms"
+    },
+    {
+      "key": "backpack/cp_tendrils",
+      "kit": "cp_tendrils",
+      "name": "Tendrils",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_spiketendrils",
+      "kit": "cp_spiketendrils",
+      "name": "Spiked Tendrils",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_mecharms",
+      "kit": "cp_mecharms",
+      "name": "Mech Arms",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_secondarms",
+      "kit": "cp_secondarms",
+      "name": "Second Arms",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_spiderlegs",
+      "kit": "cp_spiderlegs",
+      "name": "Spider Legs",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_bladehalo",
+      "kit": "cp_bladehalo",
+      "name": "Blade Halo",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_spearhalo",
+      "kit": "cp_spearhalo",
+      "name": "Spear Halo",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/cp_shell",
+      "kit": "cp_shell",
+      "name": "Beetle Shell",
+      "tab": "backpack"
     }
   ],
   "emotes": {
@@ -7606,6 +8586,36 @@
       "kind": "pack",
       "pack": 6,
       "tab": "packs"
+    },
+    {
+      "key": "weaponBoomerang",
+      "kind": "weapon",
+      "tab": "weapons",
+      "weapon": 36
+    },
+    {
+      "key": "weaponWhip",
+      "kind": "weapon",
+      "tab": "weapons",
+      "weapon": 32
+    },
+    {
+      "key": "weaponFan",
+      "kind": "weapon",
+      "tab": "weapons",
+      "weapon": 33
+    },
+    {
+      "key": "weaponYoyo",
+      "kind": "weapon",
+      "tab": "weapons",
+      "weapon": 34
+    },
+    {
+      "key": "weaponDart",
+      "kind": "weapon",
+      "tab": "weapons",
+      "weapon": 35
     },
     {
       "key": "tint1",

@@ -15,6 +15,8 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local MeshFix = require(Shared:WaitForChild("MeshFix"))
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local LookKit = require(Shared:WaitForChild("LookKit"))
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CombatFx = require(script.Parent.CombatFx)
 local FxLib = require(script.Parent.FxLib)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
@@ -205,6 +207,104 @@ local function update(player: Player, now: number)
 			)
 		end
 	end
+end
+
+-- The power-up forms' LOOK (2026-11-21, Config.Creator.formLooks; the missions thread calls it from its form
+-- trigger): dress a hero's character for an Awakening tier (1 to 3; 0 or nil takes the form off) in a colour (the
+-- path colour; the hero's own accent when nil): the tier's aura layers and hair glow (LookKit's aura layer rows),
+-- light motes at the catalog face's eyes, an outline and a light. Calls the tier's voice cue as a higher tier
+-- starts (voice = false: silent). Everything lives in one "FormLook" folder on the character, so a rebuilt look or
+-- a respawn drops it and calling again replaces it. Looks only, never a stat. Returns the folder (nil when off).
+local formTier: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+function AuraFx.form(char: Model, tier: number?, color: Color3?, voice: boolean?): Folder?
+	local old = char:FindFirstChild("FormLook")
+	if old then
+		old:Destroy()
+	end
+	local F = (Config :: any).Creator.formLooks
+	local T = F and tier and F.tiers[tier]
+	local before = formTier[char] or 0
+	if not T then
+		formTier[char] = nil
+		return nil
+	end
+	local level = tier :: number
+	formTier[char] = level
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local head = char:FindFirstChild("Head") :: BasePart?
+	if not root then
+		return nil
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "FormLook"
+	local c = color or Color3.fromRGB(255, 220, 90)
+	local colors: any = {
+		a = c,
+		p = c,
+		s = c:Lerp(Color3.new(1, 1, 1), 0.4),
+		white = Color3.fromRGB(240, 240, 245),
+		dark = Color3.fromRGB(34, 38, 52),
+		gold = GOLD,
+		ice = Color3.fromRGB(200, 245, 255),
+		glowRed = Color3.fromRGB(255, 80, 40),
+	}
+	LookKit.auraLayers(root, folder, T.layers, colors, head)
+	-- the eyes: two small light motes over the catalog face's eyes (the face itself stays the catalog's)
+	if head and T.eyeRate > 0 then
+		for _, sx in { -1, 1 } do
+			local att = Instance.new("Attachment")
+			att.Name = "FormEye"
+			att.Position = Vector3.new(sx * F.eyes.x, F.eyes.y, -F.eyes.front) * (head.Size.Y / 1.2)
+			att.Parent = head
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = texOf("glow")
+			e.Rate = T.eyeRate
+			e.Lifetime = NumberRange.new(0.25, 0.4)
+			e.Speed = NumberRange.new(0, 0.3)
+			e.Size = NumberSequence.new(0.35, 0.1)
+			e.LightEmission = 1
+			e.Color = ColorSequence.new(Color3.new(1, 1, 1), c)
+			e.LockedToPart = true
+			e.Parent = att
+			local tag = Instance.new("ObjectValue")
+			tag.Name = "FormRef"
+			tag.Value = att
+			tag.Parent = folder
+		end
+	end
+	local light = Instance.new("PointLight")
+	light.Color = c
+	light.Range = T.light
+	light.Brightness = 1.5
+	light.Shadows = false
+	light.Parent = root
+	local lt = Instance.new("ObjectValue")
+	lt.Name = "FormRef"
+	lt.Value = light
+	lt.Parent = folder
+	local h = Instance.new("Highlight")
+	h.FillTransparency = 1
+	h.OutlineColor = c
+	h.OutlineTransparency = T.outline
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = char
+	h.Parent = folder
+	-- the extra pieces made outside the folder go with it
+	folder.Destroying:Connect(function()
+		for _, ref in folder:GetChildren() do
+			if ref:IsA("ObjectValue") and ref.Value then
+				ref.Value:Destroy()
+			end
+		end
+	end)
+	folder.Parent = char
+	if voice ~= false and T.voice and level > before then
+		local p = Players:GetPlayerFromCharacter(char)
+		if p then
+			AudioController.voice(p.UserId, T.voice)
+		end
+	end
+	return folder
 end
 
 function AuraFx.init()

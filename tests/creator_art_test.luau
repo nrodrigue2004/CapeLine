@@ -174,7 +174,8 @@ return function(T: any)
 		lfoot = true,
 		rfoot = true,
 	}
-	local MATS = { Metal = true, Glass = true, Fabric = true, Leather = true, Rubber = true, Wood = true }
+	local MATS =
+		{ Metal = true, Glass = true, Fabric = true, Leather = true, Rubber = true, Wood = true, Foil = true }
 	local SETS = {
 		{ art = "HeadArt", fbx = "Heads", tab = "head", prefix = "Head_", budget = 2400, n = 27 },
 		{ art = "GloveArt", fbx = "Gloves", tab = "hands", prefix = "Glove_", budget = 1600, n = 19 },
@@ -273,10 +274,140 @@ return function(T: any)
 		end)
 	end
 
+	test("Creator art: the look-alike pieces (CosplayArt) are real kits with fitted meshes", function()
+		-- 2026-11-21: art/blender/cosplay.py, one fit for the Masks, Headwear, Tail, Back bling, Arms and Neck tabs
+		local A = Config.CosplayArt
+		check(A ~= nil, "Config.CosplayArt")
+		check(fs.isFile("art/export/Cosplay.fbx"), "art/export/Cosplay.fbx")
+		local tabOf = {}
+		for _, tab in { "head", "hat", "tail", "backpack", "arms", "neck" } do
+			for kit in kitsOf(tab) do
+				if string.sub(kit, 1, 3) == "cp_" then
+					check(tabOf[kit] == nil, kit .. ": one tab")
+					tabOf[kit] = tab
+					check(A[kit] ~= nil, tab .. " " .. kit .. ": meshes")
+				end
+			end
+		end
+		local n, names = 0, {}
+		for kit, row in A do
+			n += 1
+			local tab = tabOf[kit]
+			check(tab ~= nil, kit .. " is a piece's kit")
+			check(row.triangles > 0 and row.triangles <= 3200, kit .. ": triangle budget")
+			check((tab == "head") == (row.hair ~= nil), kit .. ": a hair flag on the masks only")
+			local front = "Cosplay_" .. kit .. "_"
+			for _, p in row.pieces do
+				check(string.sub(p.mesh, 1, #front) == front, p.mesh .. ": name")
+				check(names[p.mesh] == nil, p.mesh .. ": one mesh per name")
+				names[p.mesh] = true
+				check(ATTACH[p.at], p.mesh .. ": on a body part LookKit attaches to")
+				check(ROLES[p.role] or p.role == "hair" or p.role == "skin", p.mesh .. ": colour role")
+				check(p.mat == nil or MATS[p.mat], p.mesh .. ": material")
+				check(p.alpha == nil or (p.alpha > 0 and p.alpha < 1), p.mesh .. ": transparency")
+				-- back pieces and tails reach further than a worn piece (spider legs, a dragon's tail; tendrils spread as
+				-- wide as the angel wings)
+				local roomy = tab == "backpack" or tab == "tail"
+				for k = 1, 3 do
+					check(
+						p.size[k] > 0
+							and math.abs(p.offset[k]) < (if roomy then 2.4 else 1.6)
+							and p.size[k] < (if roomy then 6.4 else 4.6),
+						p.mesh .. ": fits its body part"
+					)
+				end
+				if SIDED[p.at] then
+					local side = string.sub(p.mesh, -1)
+					check(string.sub(p.at, 1, 1) == string.lower(side), p.mesh .. ": a mesh on its own side")
+				end
+			end
+			if tab == "tail" then
+				check(row.pieces[1].at == "waist", kit .. ": on the lower torso")
+			end
+		end
+		check(n == 62, "62 look-alike kits (" .. n .. ")")
+		-- the Tail slot is in the look record and the creator
+		local LookCodec = require("../src/shared/LookCodec")
+		local look = {
+			pieces = { tail = 3 },
+			colors = { 1, 2, 3 },
+			hair = 1,
+			skin = 1,
+			anime = false,
+			gender = 1,
+			build = 2,
+			height = 3,
+			eyeColor = 0,
+			tints = { tail = { 9, 0, 0 } },
+			mats = {},
+		}
+		local back = LookCodec.decode(LookCodec.encode(look :: any)) :: any
+		check(back.pieces.tail == 3 and back.tints.tail[1] == 9, "the tail and its tint round-trip")
+		check(
+			string.find(fs.readFile("src/shared/LookKit.luau"), '"backpack",\n\t"tail",\n}', 1, true) ~= nil,
+			"built"
+		)
+		check(
+			string.find(
+				fs.readFile("src/client/Ui/CreatorScreen.luau"),
+				'"backpack", "back", "tail"',
+				1,
+				true
+			) ~= nil,
+			"a tab in the creator's BACK group"
+		)
+	end)
+
+	test("Creator art: the new auras, elemental hair, trails, Battle-Worn finish and form looks", function()
+		-- 2026-11-21 (nate approved the round 2 card): looks only
+		local tex = Config.Fx.lib.textures
+		local function layersOk(name: string, layers: any)
+			check(type(layers) == "table" and #layers >= 1, name .. ": layers")
+			for _, l in layers do
+				check(tex[l.tex] ~= nil, name .. ": texture " .. tostring(l.tex))
+				check(l.rate > 0 and #l.box == 3 and #l.colors == 2, name .. ": a layer")
+			end
+		end
+		for _, kit in
+			{ "void", "thunder", "petal", "rage", "firehair", "frosthair", "stormhair", "shadowhair" }
+		do
+			check(kitsOf("aura")[kit], "aura " .. kit .. " is a piece")
+			layersOk("aura " .. kit, C.auraFx.kits[kit])
+			if string.find(kit, "hair$") then
+				for _, l in C.auraFx.kits[kit] do
+					check(l.head == true, kit .. ": burns off the head top")
+				end
+			end
+		end
+		local look = fs.readFile("src/shared/LookKit.luau")
+		for _, kit in { "flame", "frost", "shadow", "sparktwins" } do
+			check(kitsOf("trail")[kit], "trail " .. kit .. " is a piece")
+			check(C.trailFx.kits[kit] ~= nil and C.trailFx.kits[kit].id > 0, "trail " .. kit .. ": its strip")
+			check(
+				string.find(look, "\n\t" .. kit .. " = {", 1, true) ~= nil,
+				"trail " .. kit .. ": LookKit TRAILS"
+			)
+		end
+		check(table.find(C.materials, "CorrodedMetal") ~= nil, "the Battle-Worn finish")
+		check(#C.materials == #C.materialNames and #C.materials <= 15, "materials fit their nibble")
+		local F = C.formLooks
+		check(#F.tiers == 3, "a look for each Awakening tier")
+		for i, t in F.tiers do
+			layersOk("form tier " .. i, t.layers)
+			check(t.voice == nil or table.find(Config.Audio.voice.lines, t.voice) ~= nil, "a real voice cue")
+		end
+		check(F.tiers[3].eyeRate > 0 and F.tiers[3].light > F.tiers[1].light, "the top form shines most")
+		local aura = fs.readFile("src/client/Fx/AuraFx.luau")
+		check(
+			string.find(aura, "function AuraFx.form(", 1, true) ~= nil,
+			"AuraFx.form for the missions thread"
+		)
+	end)
+
 	test("Creator art: every mask, glove, boot and back piece has its art", function()
 		for kit in kitsOf("head") do
 			check(
-				Config.HeadArt[kit] ~= nil or C.maskArt.kits[kit] ~= nil,
+				Config.HeadArt[kit] ~= nil or C.maskArt.kits[kit] ~= nil or Config.CosplayArt[kit] ~= nil,
 				"head " .. kit .. ": a mesh or decals"
 			)
 		end
@@ -327,7 +458,9 @@ return function(T: any)
 				for kit in kitsOf(set[1]) do
 					-- Roblox catalog hair (kit "cat:<id>") is loaded at boot, not drawn
 					check(
-						string.sub(kit, 1, 4) == "cat:" or Config[set[2]][kit] ~= nil,
+						string.sub(kit, 1, 4) == "cat:"
+							or Config[set[2]][kit] ~= nil
+							or Config.CosplayArt[kit] ~= nil,
 						set[1] .. " " .. kit .. ": meshes"
 					)
 				end
@@ -412,8 +545,16 @@ return function(T: any)
 		check(A ~= nil and A.on == true, "auraFx is on")
 		check(A.cap > 0 and A.cap <= 30, "a hero's aura cap")
 		local tex = Config.Fx.lib.textures
-		local FX_ROLES =
-			{ a = true, p = true, s = true, ice = true, white = true, gold = true, glowRed = true }
+		local FX_ROLES = {
+			a = true,
+			p = true,
+			s = true,
+			ice = true,
+			white = true,
+			gold = true,
+			glowRed = true,
+			dark = true,
+		}
 		local n = 0
 		for kit in kitsOf("aura") do
 			n += 1
@@ -435,7 +576,7 @@ return function(T: any)
 			end
 			check(rate <= A.cap, kit .. ": " .. rate .. " particles a second, cap " .. A.cap)
 		end
-		check(n == 6, "6 auras")
+		check(n == 14, "14 auras (8 more on 2026-11-21: 4 auras, 4 elemental hair)")
 		for kit in A.kits do
 			check(kitsOf("aura")[kit], "auraFx " .. kit .. " is an aura piece's kit")
 		end
@@ -456,7 +597,7 @@ return function(T: any)
 				check(fs.isFile("art/export/fx/" .. row.file), "art/export/fx/" .. row.file)
 			end
 		end
-		check(n == 8, "8 trails")
+		check(n == 12, "12 trails (4 more on 2026-11-21)")
 		for kit in A.kits do
 			check(kitsOf("trail")[kit], "trailFx " .. kit .. " is a trail piece's kit")
 		end

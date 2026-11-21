@@ -60,7 +60,7 @@ local AREAS = {
 	{ "TORSO", { "shirt", "suit", "shoulders", "neck", "emblem" } },
 	{ "ARMS", { "arms", "hands", "wrist" } },
 	{ "WAIST AND LEGS", { "pants", "belt", "legs", "feet" } },
-	{ "BACK", { "backpack", "back" } },
+	{ "BACK", { "backpack", "back", "tail" } },
 	{ "EXTRAS", { "aura", "trail", "voice" } },
 }
 local SLOT_NAMES = {

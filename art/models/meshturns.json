@@ -98,6 +98,13 @@
   "turned": 42,
   "verdict": "rotY180"
  },
+ "Cosplay": {
+  "asDrawn": 58,
+  "either": 58,
+  "meshes": 166,
+  "turned": 166,
+  "verdict": "rotY180"
+ },
  "Crater": {
   "asDrawn": 2,
   "either": 2,

@@ -766,6 +766,11 @@ local TRAILS = {
 	smoke = { width = 1.6, life = 0.9, alpha = 0.5, light = 0, grey = true },
 	storm = { width = 1.0, life = 0.5, alpha = 0.15, light = 1 },
 	neon = { width = 0.8, life = 0.45, alpha = 0.05, light = 1 },
+	-- 2026-11-21: their own colours (fixed roles) over a borrowed strip (Config.Creator.trailFx)
+	flame = { width = 1.6, life = 0.6, alpha = 0.1, light = 1, colors = { "gold", "glowRed" } },
+	frost = { width = 1.0, life = 0.7, alpha = 0.15, light = 0.8, colors = { "white", "ice" } },
+	shadow = { width = 1.8, life = 0.9, alpha = 0.3, light = 0, colors = { "dark", "p" } },
+	sparktwins = { width = 0.5, life = 0.4, alpha = 0.05, light = 1, hands = true, colors = { "white", "a" } },
 }
 
 local function rgb(t: { number }): Color3
@@ -1355,7 +1360,8 @@ end
 -- An aura's effects-library layers (Config.Creator.auraFx, creator art round 2): one emitter a layer, each on its
 -- own see-through box welded to the root (at the feet for a low layer) so it emits through that volume, each with
 -- its library texture and flipbook. The boxes live in the look's folder, so clear() takes them away.
-local function auraLayers(root: BasePart, folder: Instance, layers: { any }, colors: Colors)
+-- A layer with head = true burns off the head top instead (2026-11-21: the elemental hair, over the catalog hair).
+local function auraLayers(root: BasePart, folder: Instance, layers: { any }, colors: Colors, head: BasePart?)
 	local tex = (Config :: any).Fx.lib.textures
 	for i, l in layers do
 		local box = Instance.new("Part")
@@ -1367,9 +1373,12 @@ local function auraLayers(root: BasePart, folder: Instance, layers: { any }, col
 		box.CanTouch = false
 		box.CanQuery = false
 		box.CastShadow = false
-		box.CFrame = root.CFrame * CFrame.new(0, if l.low then -2.6 else 0, 0)
+		local at: BasePart = if l.head and head then head else root
+		box.CFrame = if at == head
+			then at.CFrame * CFrame.new(0, at.Size.Y * 0.45, 0.05)
+			else root.CFrame * CFrame.new(0, if l.low then -2.6 else 0, 0)
 		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
+		weld.Part0 = at
 		weld.Part1 = box
 		weld.Parent = box
 		box.Parent = folder
@@ -1407,13 +1416,16 @@ local function auraLayers(root: BasePart, folder: Instance, layers: { any }, col
 	end
 end
 
+LookKit.auraLayers = auraLayers -- (AuraFx.form: the power-up forms' layers)
+
 local function aura(char: Model, folder: Instance, kit: string, colors: Colors)
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local a = AURAS[kit]
 	local fx = C.auraFx
 	local layers = fx and fx.on == true and fx.kits[kit]
 	if root and layers then
-		auraLayers(root, folder, layers, colors)
+		local head = char:FindFirstChild("Head")
+		auraLayers(root, folder, layers, colors, if head and head:IsA("BasePart") then head else nil)
 		return
 	end
 	if not root or not a then
@@ -1473,8 +1485,15 @@ local function trail(char: Model, folder: Instance, kit: string, colors: Colors)
 		tr.FaceCamera = true
 		tr.WidthScale = NumberSequence.new(1, 0.1)
 		tr.Transparency = NumberSequence.new(t.alpha, 1)
-		local c0 = if t.grey then Color3.fromRGB(150, 150, 160) else colors.a
-		local c1 = if t.grey then Color3.fromRGB(90, 90, 100) else colors.p
+		local own = (t :: any).colors
+		local c0 = if own
+			then colors[own[1]] or colors.a
+			elseif t.grey then Color3.fromRGB(150, 150, 160)
+			else colors.a
+		local c1 = if own
+			then colors[own[2]] or colors.p
+			elseif t.grey then Color3.fromRGB(90, 90, 100)
+			else colors.p
 		tr.Color = ColorSequence.new(c0, c1)
 		-- the trail's own strip from the effects textures (Config.Creator.trailFx), once uploaded
 		local tf = C.trailFx
@@ -1627,6 +1646,35 @@ local MESH_LIBS: { [string]: { string } } = {
 	wrist = { "Wrists", "WristArt" },
 	arms = { "Arms", "ArmArt" },
 }
+-- the 2026-11-21 look-alike pieces (art/blender/cosplay.py: every kit cp_, on any tab): the fit for a kit the tab's
+-- own fit has no row for
+local COSPLAY = { "Cosplay", "CosplayArt" }
+local function cosplayFit(kit: string): any
+	local fits = (Config :: any).CosplayArt
+	return if string.sub(kit, 1, 3) == "cp_" and fits then fits[kit] else nil
+end
+-- PLACEHOLDER ART: a cp_ kit's part-built stand-in while Art.Cosplay is not there (a block per mesh, in the mesh's
+-- fitted box, colour role, glow and material)
+local function cosplaySpecs(kit: string?): { Spec }?
+	local fit = kit and cosplayFit(kit)
+	if not fit then
+		return nil
+	end
+	local out: { Spec } = {}
+	for _, row in fit.pieces do
+		table.insert(out, {
+			at = row.at,
+			size = Vector3.new(row.size[1], row.size[2], row.size[3]),
+			cf = CFrame.new(row.offset[1], row.offset[2], row.offset[3]),
+			color = row.role,
+			neon = row.glow or nil,
+			alpha = row.alpha,
+			mat = if row.mat then (Enum.Material :: any)[row.mat] else nil,
+		})
+	end
+	return out
+end
+LookKit._cosplaySpecs = cosplaySpecs
 function pieceMeshes(
 	char: Model,
 	folder: Instance,
@@ -1639,6 +1687,10 @@ function pieceMeshes(
 	local lib = MESH_LIBS[tab]
 	local fits = lib and (Config :: any)[lib[2]]
 	local fit = fits and fits[kit]
+	if not fit then
+		fit = cosplayFit(kit)
+		lib = if fit then COSPLAY else lib
+	end
 	local art = ReplicatedStorage:FindFirstChild("Art")
 	local src = art and lib and art:FindFirstChild(lib[1])
 	if not (fit and src) then
@@ -2145,8 +2197,20 @@ end
 
 -- Build a whole look (LookService adds the gear styles the look does not cover). Returns the folder.
 -- The body wears its body set and is shaped first (build, height, gender), so every piece is sized for it.
-local NEW_SLOTS =
-	{ "beard", "face", "makeup", "hat", "ears", "shoulders", "neck", "arms", "wrist", "belt", "backpack" }
+local NEW_SLOTS = {
+	"beard",
+	"face",
+	"makeup",
+	"hat",
+	"ears",
+	"shoulders",
+	"neck",
+	"arms",
+	"wrist",
+	"belt",
+	"backpack",
+	"tail",
+}
 -- weapon (optional): a WeaponRules weapon look, built in a "Weapon" folder inside the look
 function LookKit.build(char: Model, look: any, weapon: any?): Folder
 	LookKit.clear(char)
@@ -2232,7 +2296,14 @@ function LookKit.build(char: Model, look: any, weapon: any?): Folder
 			end
 		end
 		if not drawn then
-			addSpecs(char, folder, tab, kit and (KITS[tab][kit] or (extra and extra[kit])), c, m)
+			addSpecs(
+				char,
+				folder,
+				tab,
+				kit and (KITS[tab][kit] or (extra and extra[kit]) or cosplaySpecs(kit)),
+				c,
+				m
+			)
 		end
 		if tab == "back" and kit and string.sub(kit, 1, 5) == "cape:" then
 			markSway(char, folder, before)
@@ -2247,8 +2318,9 @@ function LookKit.build(char: Model, look: any, weapon: any?): Folder
 	local headKit = kitOf("head")
 	local hatKit = kitOf("hat")
 	-- a head mesh says itself whether it covers the hair (HeadArt hair = false)
-	local headHides = if headFit
-		then headFit.hair == false
+	local headRow = headFit or (headKit and cosplayFit(headKit))
+	local headHides = if headRow
+		then headRow.hair == false
 		else (headKit and (HIDES_HAIR[headKit] or PieceKits.maskHidesHair[headKit]))
 	local hidesHair = headHides or (hatKit and PieceKits.hatHidesHair[hatKit])
 	local hidesFace = hatKit ~= nil and PieceKits.hatHidesFace[hatKit] == true
@@ -2288,7 +2360,7 @@ function LookKit.build(char: Model, look: any, weapon: any?): Folder
 					char,
 					folder,
 					slot,
-					(PieceKits :: any)[slot][kit],
+					((PieceKits :: any)[slot] or {})[kit] or cosplaySpecs(kit),
 					c,
 					m,
 					slot == "face" and eyeKit ~= nil
