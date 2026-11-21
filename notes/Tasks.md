@@ -2736,3 +2736,4 @@ UiSim walk of every tab at 5 screen sizes). Needs Studio:
 ## Studio list: names and supers (missions lane, 2026-11-21)
 840. Carry the Round Shield: the HUD buttons read BASH, BRACE, BULL and RICOCHET (no SHIELD twice); swap a few weapons and paths: no two buttons show the same word.
 841. Cast each archetype's super on a robot group and a building: robots drop far faster than from a skill, and a whole corner or several storeys of the building come down (not a few panels); the server's frame time holds with 3 supers at once.
+842. At level 25+, POWERS > CLASSES lists every other class's skills; learn two, a third says "up to 2 skills from other classes"; equip one in a loadout and cast it; rejoin: both are still learned, and weapon skill ranks are still there too.

@@ -2538,6 +2538,11 @@ return {
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
 	borrowLevel = 15,
 	borrowMax = 5,
+	-- nate 2026-11-21 03:07Z (card "Let a hero borrow 1 or 2 skills from another class?": "Yes, up to 2 from any
+	-- class"): from crossLevel a hero may also learn skills from any other archetype's paths, at most crossMax of
+	-- them, counted inside borrowMax; the basic and the super stay the main path's
+	crossLevel = 25,
+	crossMax = 2,
 	-- a free archetype or path change, once, before this level
 	pathChangeBefore = 10,
 	loadoutCap = 52, -- the four skills may total at most 52 points; the super is a fixed 20 outside it

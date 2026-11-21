@@ -193,9 +193,35 @@ function AbilityRules.setUnlocked(config: any, level: number, set: string, start
 		return true
 	end
 	local arch = AbilityRules.archetypeOf(config, set)
-	return arch ~= nil
-		and arch == AbilityRules.archetypeOf(config, main)
-		and level >= config.Abilities.borrowLevel
+	if arch == nil then
+		return false
+	end
+	if arch == AbilityRules.archetypeOf(config, main) then
+		return level >= config.Abilities.borrowLevel
+	end
+	-- another archetype's path (nate 2026-11-21 03:07Z: up to 2 skills from any class)
+	return config.Abilities.crossMax ~= nil and level >= (config.Abilities.crossLevel or math.huge)
+end
+
+-- Skills learned from another archetype's paths (the cross-class limit counts these; 2026-11-21)
+function AbilityRules.crossBorrowed(config: any, ranks: { [string]: number }, startSet: string?): number
+	local main = startSet or config.Abilities.defaultLoadout.set
+	local home = AbilityRules.archetypeOf(config, main)
+	local n = 0
+	for id, rank in ranks do
+		local row = config.Abilities.list[id]
+		if row and rank > 0 and row.set ~= "Weapon" and AbilityRules.archetypeOf(config, row.set) ~= home then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- Is this path another archetype's than the main path's?
+function AbilityRules.isCross(config: any, set: string, startSet: string?): boolean
+	local main = startSet or config.Abilities.defaultLoadout.set
+	local arch = AbilityRules.archetypeOf(config, set)
+	return arch ~= nil and arch ~= AbilityRules.archetypeOf(config, main)
 end
 
 -- Skills learned from other paths (the borrow limit counts these)
@@ -333,6 +359,14 @@ function AbilityRules.canRank(
 		and AbilityRules.borrowed(config, hero.ranks, hero.startSet) >= config.Abilities.borrowMax
 	then
 		return false, "borrow limit", 0, 0
+	end
+	if
+		(hero.ranks[id] or 0) == 0
+		and AbilityRules.isCross(config, row.set, hero.startSet)
+		and AbilityRules.crossBorrowed(config, hero.ranks, hero.startSet)
+			>= (config.Abilities.crossMax or 0)
+	then
+		return false, "cross limit", 0, 0
 	end
 	if row.slot == "super" and not AbilityRules.superUnlocked(config, hero.level) then
 		return false, "super locked", 0, 0

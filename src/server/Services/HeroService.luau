@@ -778,14 +778,21 @@ function HeroService.applyProfile(hero: Hero, char: any, currency: any)
 	hero.mobRanks = table.clone(char.mobRanks or { 0, 0, 0, 0, 0 })
 	hero.mobMoves = table.clone(char.mobMoves or { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 })
 	hero.ranks = table.clone(char.ranks)
-	-- skills from outside the archetype (saves from before the archetypes) are dropped; their points return
-	local kept = 0
+	-- skills past the borrow limits are dropped; their points return. Weapon skills keep their ranks (weapon
+	-- ranks, 2026-11-21), and up to crossMax skills of other archetypes stay (nate 2026-11-21 03:07Z)
+	local kept, cross = 0, 0
 	for id in table.clone(hero.ranks) do
 		local row = Config.Abilities.list[id]
-		local open = row and AbilityRules.archetypeOf(Config, row.set) == hero.classId
-		if open and row.set ~= path then
+		local open = row ~= nil
+		if row and row.set == "Weapon" then
+			open = row.slot == "skill"
+		elseif row and row.set ~= path then
 			kept += 1
 			open = row.slot == "skill" and kept <= Config.Abilities.borrowMax
+			if open and AbilityRules.archetypeOf(Config, row.set) ~= hero.classId then
+				cross += 1
+				open = cross <= (Config.Abilities.crossMax or 0)
+			end
 		end
 		if not open then
 			hero.ranks[id] = nil

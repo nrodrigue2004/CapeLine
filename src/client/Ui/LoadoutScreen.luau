@@ -46,6 +46,7 @@ local draftIndex = 1
 local selectedSlot = 1 -- 1..4 skills, 5 super
 local MOBILITY = "@mobility" -- viewSet for the MOBILITY tab
 local WEAPON = "@weapon" -- viewSet for the WEAPON tab (weapon ranks, nate 2026-11-21 "Mix")
+local CROSS = "@cross" -- viewSet for the CLASSES tab: other archetypes' skills (nate 2026-11-21 03:07Z)
 
 local REASONS = {
 	["over budget"] = "Over the 52-point budget",
@@ -62,6 +63,7 @@ local REASONS = {
 	cooldown = "Respec is cooling down",
 	["max rank"] = "Already max rank",
 	mastery = "Use this weapon more: Mastery opens this skill",
+	["cross limit"] = "You can learn up to 2 skills from other classes",
 	weapon = "Carry this weapon to rank it up",
 	["second loadout locked"] = "Loadout 2 opens at level 15",
 	rank = "Reach rank 3 first",
@@ -271,7 +273,14 @@ local function card(id: string, order: number): Frame
 	end
 	if not isWeapon and (not unlocked or (row.set ~= h.startSet and row.slot ~= "skill")) then
 		local lock = Kit.label({
-			Text = if unlocked then "MAIN PATH ONLY" else string.format("LOCKED: LEVEL %d", A.borrowLevel),
+			Text = if unlocked
+				then "MAIN PATH ONLY"
+				else string.format(
+					"LOCKED: LEVEL %d",
+					if AbilityRules.isCross(Config, row.set, h.startSet)
+						then A.crossLevel or 0
+						else A.borrowLevel
+				),
 			Size = UDim2.new(1, -12, 0, 22),
 			Position = UDim2.new(0, 6, 1, -28),
 			maxText = 16,
@@ -627,6 +636,19 @@ buildTabs = function()
 	end)
 	wb.Parent = panel
 	tabButtons[WEAPON] = wb
+	-- the CLASSES tab, left of WEAPON: skills from every other archetype's paths (up to crossMax, from crossLevel)
+	local cb = Kit.button({
+		Name = "ClassesTab",
+		Text = "CLASSES",
+		Size = UDim2.fromOffset(112, T - 14),
+		Position = UDim2.new(1, -T - 8 - 354, 0, 6),
+		maxText = 22,
+	}, function()
+		viewSet = CROSS
+		refresh()
+	end)
+	cb.Parent = panel
+	tabButtons[CROSS] = cb
 end
 
 -- the carried weapon's ranked skills (Z X C V) in key order
@@ -646,7 +668,9 @@ refresh = function()
 		return
 	end
 	local h = State.hero
-	header.Text = string.format("POWERS   LV %d   SKILL POINTS %d", h.level, h.points or 0)
+	header.Text = if Kit.compact()
+		then string.format("LV %d  PTS %d", h.level, h.points or 0)
+		else string.format("POWERS   LV %d   SKILL POINTS %d", h.level, h.points or 0)
 	buildTabs()
 	local borrowed = AbilityRules.borrowed(Config, h.ranks, h.startSet)
 	for set, b in tabButtons do
@@ -655,6 +679,18 @@ refresh = function()
 			local r = MoveRanks.rankOf(Config.Move, h.mobRanks, pick)
 			b.Text = string.format("MOBILITY %d/%d", r, MoveRanks.max(Config.Move, pick))
 			b.BackgroundColor3 = if viewSet == MOBILITY then Kit.color.gold else Color3.fromRGB(210, 210, 215)
+			continue
+		end
+		if set == CROSS then
+			local A2 = Config.Abilities
+			b.Text = if h.level >= (A2.crossLevel or 0)
+				then string.format(
+					"CLASSES %d/%d",
+					AbilityRules.crossBorrowed(Config, h.ranks, h.startSet),
+					A2.crossMax or 0
+				)
+				else string.format("CLASSES LV%d", A2.crossLevel or 0)
+			b.BackgroundColor3 = if viewSet == CROSS then Kit.color.gold else Color3.fromRGB(210, 210, 215)
 			continue
 		end
 		if set == WEAPON then
@@ -720,6 +756,17 @@ refresh = function()
 					order += 1
 					moveCard(pick, r, k, order).Parent = grid
 				end
+			end
+		end
+		return
+	end
+	if viewSet == CROSS then
+		local k = 0
+		for _, id in A.order do
+			local row = A.list[id]
+			if row.slot == "skill" and AbilityRules.isCross(Config, row.set, h.startSet) then
+				k += 1
+				card(id, k).Parent = grid
 			end
 		end
 		return
@@ -792,7 +839,7 @@ function LoadoutScreen.init()
 	panel.Parent = gui
 	header = Kit.label({
 		Text = "POWERS",
-		Size = UDim2.new(1, -330, 0, 34), -- room for the WEAPON and MOBILITY tabs beside X
+		Size = UDim2.new(1, -450, 0, 34), -- room for the CLASSES, WEAPON and MOBILITY tabs beside X
 		Position = UDim2.fromOffset(14, 8),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Kit.color.gold,

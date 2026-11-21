@@ -144,13 +144,13 @@ return function(T: any)
 						set .. ": no borrowed super"
 					)
 				end
-				-- another archetype's skill is refused (the game's rule)
+				-- another archetype's skill is allowed at level 25+ (nate 2026-11-21 03:07Z: up to 2 from any class)
 				for _, s2 in A.sets do
 					if AbilityRules.archetypeOf(Config, s2) ~= AbilityRules.archetypeOf(Config, set) then
 						local id = LabRules.pathAbilities(Config, s2).skills[1]
 						check(
-							not (LabRules.try(Config, hero, id)),
-							set .. ": " .. id .. " from another archetype refused"
+							(LabRules.try(Config, hero, id)),
+							set .. ": " .. id .. " from another archetype allowed"
 						)
 						break
 					end
@@ -537,8 +537,12 @@ return function(T: any)
 		local b = LabRules.pathAbilities(Config, other).skills[3]
 		W.run("labtry", A.list[b].num)
 		check(hero.loadout.skills[1] == b and hero.ranks[b] == 5, "a borrowed skill tried at max rank")
-		W.run("labtry", A.list[LabRules.pathAbilities(Config, "Volt").skills[1]].num)
-		check(hero.loadout.skills[1] == b, "another archetype's skill refused")
+		local volt = LabRules.pathAbilities(Config, "Volt").skills[1]
+		W.run("labtry", A.list[volt].num)
+		check(
+			hero.loadout.skills[1] == volt,
+			"another archetype's skill tried (cross-class borrow, 2026-11-21)"
+		)
 		W.run("labtry", A.list[p.super].num)
 		check(hero.loadout.super == p.super, "the super")
 		-- mobility: a pick at its last rank, a rank, both moves

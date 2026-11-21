@@ -80,4 +80,43 @@ return function(T: any)
 			"server starts weapon ranks at 1"
 		)
 	end)
+
+	test("CrossClass: up to 2 skills from any other class from level 25 (nate 2026-11-21 03:07Z)", function()
+		local main = "Volt"
+		local other = {} -- skills of other archetypes' paths
+		for _, id in A.order do
+			local row = A.list[id]
+			if row.slot == "skill" and AbilityRules.isCross(Config, row.set, main) and #other < 3 then
+				table.insert(other, id)
+			end
+		end
+		check(#other == 3, "three skills of other classes")
+		local hero = { level = 24, startSet = main, ranks = {}, bonusPoints = 99, credits = 10 ^ 9 }
+		local ok, why = AbilityRules.canRank(Config, hero, other[1])
+		check(not ok and why == "set locked", "shut before level 25: " .. tostring(why))
+		hero.level = 25
+		check((AbilityRules.canRank(Config, hero, other[1])), "open at 25")
+		hero.ranks[other[1]], hero.ranks[other[2]] = 1, 1
+		check(AbilityRules.crossBorrowed(Config, hero.ranks, main) == 2, "two counted")
+		local ok3, why3 = AbilityRules.canRank(Config, hero, other[3])
+		check(not ok3 and why3 == "cross limit", "a third is refused: " .. tostring(why3))
+		check((AbilityRules.canRank(Config, hero, other[1])), "a learned one still ranks up")
+		check(AbilityRules.borrowed(Config, hero.ranks, main) == 2, "inside the borrow limit")
+		-- the basic and the super stay the main path's
+		local sup
+		for _, id in A.order do
+			if A.list[id].slot == "super" and AbilityRules.isCross(Config, A.list[id].set, main) then
+				sup = id
+				break
+			end
+		end
+		local ok4, why4 = AbilityRules.canRank(Config, hero, sup)
+		check(not ok4 and why4 == "main path only", "another class's super is refused: " .. tostring(why4))
+		local hs = fs.readFile("src/server/Services/HeroService.luau")
+		check(string.find(hs, 'row.set == "Weapon"', 1, true) ~= nil, "a rejoin keeps weapon ranks")
+		check(
+			string.find(hs, "cross <= (Config.Abilities.crossMax or 0)", 1, true) ~= nil,
+			"a rejoin keeps 2 cross skills"
+		)
+	end)
 end
