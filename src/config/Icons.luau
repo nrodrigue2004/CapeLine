@@ -25,7 +25,7 @@ return {
 		{ file = "icons_15.png", id = 79528977715289 },
 		{ file = "icons_16.png", id = 99804351575818 },
 		{ file = "icons_17.png", id = 87224642292271 },
-		{ file = "icons_18.png", id = 0 },
+		{ file = "icons_18.png", id = 126096483293214 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
