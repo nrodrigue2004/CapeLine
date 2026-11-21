@@ -374,6 +374,79 @@ function MoveMath.speedCap(cfg: any, styles: { [string]: boolean }, boosting: bo
 	return cap
 end
 
+-- The Swing's wall crawl (nate's playtest 2026-11-21: "swinging should also add wall crawling"): does a hero with
+-- the stick (flat wish wx, wz) meeting a face with normal (nx, ny, nz) stick to it? A wall or an overhang (never a
+-- floor) with the stick pushed into it (at least half-on)
+function MoveMath.crawlGrab(wx: number, wz: number, nx: number, ny: number, nz: number): boolean
+	if ny > 0.7 then
+		return false -- a floor or a roof: stood on, not crawled
+	end
+	local wl = len2(wx, wz)
+	local nl = len2(nx, nz)
+	if wl < 0.3 or nl < 1e-3 then
+		return false
+	end
+	return -(wx * nx + wz * nz) / (wl * nl) >= 0.5
+end
+
+-- Omnidirectional moves (nate's playtest 2026-11-21: "the movement abilities shouldnt just make you go forward",
+-- "if im flying and i go backwards i wanna lean back not turn around"). Does the body face the camera (and lean
+-- into the move) rather than turn to its travel? A boost or a dash straight along the camera's look (`swoop` dot
+-- of the flat travel with the flat look, Config.Move.omni.swoop) still faces its travel; any other way (back,
+-- sideways, a slow hover) faces the camera.
+function MoveMath.facesCamera(cfg: any, vx: number, vz: number, camX: number, camZ: number): boolean
+	local v = len2(vx, vz)
+	local c = len2(camX, camZ)
+	if v < 2 or c < 1e-3 then
+		return true
+	end
+	return (vx * camX + vz * camZ) / (v * c) < cfg.omni.swoop
+end
+
+-- A travel power's direction (the omni moves, 2026-11-21): the stick's flat way (wx, wz: camera-relative, at most
+-- length 1) when it is pushed past `push` and more than `keep` degrees off the aim's flat way (a strafe, a back
+-- dash), else the aim itself (forward keeps the aim's pitch and the lock). Returns a unit direction.
+function MoveMath.travelDir(
+	cfg: any,
+	ax: number,
+	ay: number,
+	az: number,
+	wx: number,
+	wz: number
+): (number, number, number)
+	local o = cfg.omni.moves
+	local al = len3(ax, ay, az)
+	if al < 1e-6 then
+		ax, ay, az, al = 0, 0, -1, 1
+	end
+	ax, ay, az = ax / al, ay / al, az / al
+	local wl = len2(wx, wz)
+	if wl < o.push then
+		return ax, ay, az
+	end
+	local fl = len2(ax, az)
+	if fl > 1e-3 and (wx * ax + wz * az) / (wl * fl) >= math.cos(math.rad(o.keep)) then
+		return ax, ay, az
+	end
+	return wx / wl, 0, wz / wl
+end
+
+-- One frame of steering a dash (the omni moves): turn the flat velocity toward the stick at `turn` degrees a second,
+-- the speed (and so the server's granted distance) unchanged; vertical kept. No stick: unchanged.
+function MoveMath.dashSteer(
+	cfg: any,
+	vx: number,
+	vz: number,
+	wx: number,
+	wz: number,
+	dt: number
+): (number, number)
+	if len2(wx, wz) < cfg.omni.moves.push or len2(vx, vz) < 1 then
+		return vx, vz
+	end
+	return MoveMath.turnToward(vx, vz, wx, wz, math.rad(cfg.omni.moves.turn) * dt)
+end
+
 -- MoveGuard's cap for one sample: the style cap, a ride's own speed, flight during Weightless (zeroG), then
 -- the run speed multipliers the client applies (MoveController.runSpeed): the class's moveSpeed and the
 -- "speed" buff (Weightless, Feather, the Mystic's +25% on allies, Tide Mirror, Glide Step...). Slows are left

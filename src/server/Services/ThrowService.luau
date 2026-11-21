@@ -518,7 +518,9 @@ local function grab(hero: any, id: number, yanked: boolean?, taken: boolean?)
 	end
 	local p = root.Position
 	local d = Vector3.new(it.x - p.X, 0, it.z - p.Z).Magnitude
-	local reach = T.reach + (if yanked then 12 else 3) -- a little slack for lag (a yank: for the pull's end)
+	-- a little slack for lag; a yank flew it to the hands (the hero may have moved on meanwhile: swinging), so
+	-- anything it brought in within its own range is held (2026-11-21)
+	local reach = if yanked then Config.Move.moves.yank.range + 12 else T.reach + 3
 	if d > reach or math.abs(it.y - p.Y) > reach then
 		return
 	end
@@ -723,7 +725,14 @@ function ThrowService.yank(
 			src = hero.id,
 		})
 		CombatService.after(time, function()
-			if hero.alive and not hero.carry then
+			if hero.alive and not hero.carry and EnemyService.alive(id) then
+				-- (2026-11-21, "i dont think yank works either": a pull snagged on a kerb, a car or a corner left the
+				-- robot out of reach and the grab failed with nothing to show; the yank always lands in the hands)
+				local r = HeroService.rootPart(hero)
+				local e2 = EnemyService.get(id)
+				if r and e2 and (Vector3.new(e2.x, e2.y, e2.z) - r.Position).Magnitude > S.robot.reach then
+					EnemyService.place(id, r.Position + r.CFrame.LookVector * 3)
+				end
 				EnemyService.applyStatus(id, "stun", stun, { src = hero.id })
 				grabRobot(hero, id, true)
 			end

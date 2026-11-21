@@ -160,9 +160,49 @@ ACTS.sonicDive = function(hero, num, at, dir)
 	return true
 end
 
+-- Flight R5, the Phase Rush (nate's playtest 2026-11-21: "I think the phase ability is kinda lame for flying"): a
+-- flier's ghost rush of up to rush.range along dir (from at): a granted distance, no damage taken for its time,
+-- robots near its way at the halfway point hit and dazed, and a shockwave where the hero is when it ends
+local function phaseRush(hero: any, num: number, at: Vector3, dir: Vector3): boolean
+	local R = MOVES.phase.rush
+	local flying = (hero.styles and hero.styles.flight == true)
+		or (hero.player ~= nil and hero.player:GetAttribute("Move") == FLY)
+	if not flying or not near(hero, at, 12) or dir.Magnitude > R.range + 1 or dir.Magnitude < 1 then
+		return false
+	end
+	if MoveGuard.stamina(hero) < R.stamina * 0.8 or not take(hero, "phaseRush", R.cooldown) then
+		return false
+	end
+	MoveGuard.spend(hero, R.stamina)
+	MoveGuard.grant(hero, dir.Magnitude + 10)
+	local time = R.time * dir.Magnitude / R.range
+	HeroService.buff(hero, "resist", 1, time + 0.15) -- a ghost: nothing lands on it while it rushes
+	CombatService.after(time * 0.5, function()
+		local p = HeroService.position(hero)
+		if hero.alive and p then
+			CombatService.moveHit(hero, p, R.width, R.coeff, "stun", R.stun)
+		end
+	end)
+	CombatService.after(time, function()
+		local p = HeroService.position(hero)
+		if hero.alive and p then
+			local S = R.shock
+			CombatService.moveHit(hero, p, S.radius, S.coeff, "knockback", 0.3, S.knock)
+			if mayBreak(hero) then
+				VehicleService.hit(p, S.radius)
+			end
+		end
+	end)
+	show(hero, num, at, dir, 2)
+	return true
+end
+
 -- Flight R5: boost through buildings as a flicker; the server only times it (MoveGuard checks speed, never walls)
-ACTS.phase = function(hero, num, at, dir)
+ACTS.phase = function(hero, num, at, dir, _target, step)
 	local m = MOVES.phase
+	if step == 2 then
+		return phaseRush(hero, num, at, dir)
+	end
 	if not near(hero, at, 12) or not MoveGuard.boosting(hero) then
 		return false
 	end

@@ -58,6 +58,9 @@ local function unit(a: V): V
 	return if l > 1e-9 then scl(a, 1 / l) else { 0, -1, 0 }
 end
 AnimIK.len = len
+local function transpose(m: M): M
+	return { { m[1][1], m[2][1], m[3][1] }, { m[1][2], m[2][2], m[3][2] }, { m[1][3], m[2][3], m[3][3] } }
+end
 AnimIK.sub = sub
 
 -- CFrame.Angles(rx, ry, rz) in degrees: Rx * Ry * Rz
@@ -126,10 +129,64 @@ function AnimIK.hand(arm: Arm, side: string, sh: V?, el: V?, wr: V?): (V, M)
 	return add(cH, ap(R3, arm.hand[side][2])), R3
 end
 
+-- a rotation's unit quaternion (w, x, y, z)
+local function quatOf(W: M): (number, number, number, number)
+	local tr = W[1][1] + W[2][2] + W[3][3]
+	if tr > 0 then
+		local k = math.sqrt(tr + 1) * 2
+		return k / 4, (W[3][2] - W[2][3]) / k, (W[1][3] - W[3][1]) / k, (W[2][1] - W[1][2]) / k
+	elseif W[1][1] > W[2][2] and W[1][1] > W[3][3] then
+		local k = math.sqrt(1 + W[1][1] - W[2][2] - W[3][3]) * 2
+		return (W[3][2] - W[2][3]) / k, k / 4, (W[1][2] + W[2][1]) / k, (W[1][3] + W[3][1]) / k
+	elseif W[2][2] > W[3][3] then
+		local k = math.sqrt(1 + W[2][2] - W[1][1] - W[3][3]) * 2
+		return (W[1][3] - W[3][1]) / k, (W[1][2] + W[2][1]) / k, k / 4, (W[2][3] + W[3][2]) / k
+	end
+	local k = math.sqrt(1 + W[3][3] - W[1][1] - W[2][2]) * 2
+	return (W[2][1] - W[1][2]) / k, (W[1][3] + W[3][1]) / k, (W[2][3] + W[3][2]) / k, k / 4
+end
+-- the rotation of `deg` degrees about the unit axis k
+local function axisAngle(k: V, deg: number): M
+	local a = math.rad(deg)
+	local ca, sa = math.cos(a), math.sin(a)
+	local x, y, z = k[1], k[2], k[3]
+	return {
+		{ ca + x * x * (1 - ca), x * y * (1 - ca) - z * sa, x * z * (1 - ca) + y * sa },
+		{ y * x * (1 - ca) + z * sa, ca + y * y * (1 - ca), y * z * (1 - ca) - x * sa },
+		{ z * x * (1 - ca) - y * sa, z * y * (1 - ca) + x * sa, ca + z * z * (1 - ca) },
+	}
+end
+-- how far a rotation turns (degrees)
+function AnimIK.turn(R: M): number
+	return math.deg(math.acos(math.clamp((R[1][1] + R[2][2] + R[3][3] - 1) / 2, -1, 1)))
+end
+-- the same turn, at most `most` degrees (about its own axis). Near a half turn the axis can be read either way;
+-- prev (the last frame's result) picks the reading nearer it, so a held-back turn never flips over
+function AnimIK.clampTurn(R: M, most: number, prev: M?): M
+	local deg = AnimIK.turn(R)
+	if deg <= most then
+		return R
+	end
+	local w, x, y, z = quatOf(R)
+	local k = unit({ x, y, z })
+	if w < 0 then
+		k = scl(k, -1)
+	end
+	local a = axisAngle(k, most)
+	if prev and deg > 150 then
+		local b = axisAngle(scl(k, -1), most)
+		if AnimIK.turn(mul(transpose(prev), b)) < AnimIK.turn(mul(transpose(prev), a)) then
+			return b
+		end
+	end
+	return a
+end
+
 -- One arm's shoulder and elbow angles that put its grip on `target` (UpperTorso frame); the elbow points
 -- down, out and back. An out-of-reach target is reached for along the same line. The shoulder joint sits at
 -- the upper arm's inner top corner (v1, shoulder to elbow, is not straight down), so the bend comes from the
 -- distance and the shoulder from mapping the arm's own frame (reach line, elbow side) onto the wanted one.
+local ROLL_COST = 0.15 -- AnimIK.solve's steady roll: degrees of turn that one degree off the pole is worth
 local POLE = { L = unit({ -0.55, -1, 0.45 }), R = unit({ 0.55, -1, 0.45 }) }
 local MAX_BEND = 150
 local function frame(a: V, b: V): M -- columns: a, b made perpendicular to a, and a x b
@@ -142,9 +199,6 @@ local function frame(a: V, b: V): M -- columns: a, b made perpendicular to a, an
 	y = unit(y)
 	local z = cross(x, y)
 	return { { x[1], y[1], z[1] }, { x[2], y[2], z[2] }, { x[3], y[3], z[3] } }
-end
-local function transpose(m: M): M
-	return { { m[1][1], m[2][1], m[3][1] }, { m[1][2], m[2][2], m[3][2] }, { m[1][3], m[2][3], m[3][3] } }
 end
 local function segs(arm: Arm, side: string, toWrist: boolean?): (V, number)
 	local v1 = sub(arm.upper[side][2], arm.upper[side][1]) -- shoulder joint to elbow, in the upper arm's frame
@@ -166,7 +220,7 @@ end
 -- returns the shoulder and elbow angles and the forearm's rotation (for the wrist). toWrist: the target is
 -- the wrist joint, not the grip (the hand then turns on its own)
 -- pole: where the elbow should point (default down, out and back)
-function AnimIK.solve(arm: Arm, side: string, target: V, toWrist: boolean?, pole: V?): (V, V, M)
+function AnimIK.solve(arm: Arm, side: string, target: V, toWrist: boolean?, pole: V?, prev: M?): (V, V, M, M)
 	local S = arm.shoulder[side]
 	local v1, b = segs(arm, side, toWrist)
 	local d = sub(target, S)
@@ -190,8 +244,66 @@ function AnimIK.solve(arm: Arm, side: string, target: V, toWrist: boolean?, pole
 	local e = (lo + hi) * 0.5
 	-- map the arm's (reach line, elbow side) frame onto (the target line, the pole side)
 	local R = mul(frame(d, pole or POLE[side]), transpose(frame(reachOf(v1, b, e), v1)))
-	return euler(R), { e, 0, 0 }, mul(R, AnimIK.angles({ e, 0, 0 }))
+	if prev and len(d) > 1e-6 then
+		-- steady (the twisted arms, 2026-11-21): the whole arm may roll about the shoulder-to-target line without
+		-- moving the hand; take the roll nearest the last frame's arm (a little cost for leaving the pole), so a
+		-- fast swing never flips the elbow over between two frames
+		local ax = unit(d)
+		-- the roll th that brings A(th) R nearest prev maximises trace(A(th) Q), Q = R prev^T, which is
+		-- k.Qk + cos th (tr Q - k.Qk) + sin th (the axial part of Q): th* = atan2 of those two
+		local Q = mul(R, transpose(prev))
+		local kx, ky, kz = ax[1], ax[2], ax[3]
+		local kQk = dot(ax, ap(Q, ax))
+		local A = Q[1][1] + Q[2][2] + Q[3][3] - kQk
+		local B = kx * (Q[2][3] - Q[3][2]) + ky * (Q[3][1] - Q[1][3]) + kz * (Q[1][2] - Q[2][1])
+		local star = math.deg(math.atan2(B, A))
+		local pT = transpose(prev)
+		local best, bestCost = R, AnimIK.turn(mul(pT, R))
+		for _, f in { 1, 0.75, 0.5, 0.25 } do
+			local deg = star * f
+			local Rk = mul(axisAngle(ax, deg), R)
+			local c = AnimIK.turn(mul(pT, Rk)) + math.abs(deg) * ROLL_COST
+			if c < bestCost then
+				best, bestCost = Rk, c
+			end
+		end
+		R = best
+	end
+	return euler(R), { e, 0, 0 }, mul(R, AnimIK.angles({ e, 0, 0 })), R
 end
+-- The forearm's roll (AnimIK.pin): a wrist turn W (the forearm's frame) split into a twist about the forearm's
+-- own line, which goes into the elbow (its y channel: the elbow's bend is x, then the roll), and the bend that is
+-- left for the wrist. The twist is held to +-TWIST degrees (what is over stays in the wrist). elbow: the solved
+-- elbow angles ({ bend, 0, 0 }). Returns the elbow's and the wrist's new angles.
+local TWIST = 90
+AnimIK.TWIST = TWIST
+local BEND = 95 -- the wrist's bend at most, degrees (AnimIK.pin)
+local SPLIT = 30 -- AnimIK.pin: an arm joint turning more than this between two keys gets keys between
+AnimIK.BEND = BEND
+function AnimIK.split(arm: Arm, side: string, elbow: V, W: M, prevTwist: number?): (V, V, number)
+	local f = unit(sub(arm.lower[side][2], arm.lower[side][1])) -- elbow to wrist, straight down the forearm (-Y)
+	-- swing-twist: W's quaternion (w, v); its twist about f is (w, (v . f) f), the same whichever goes first
+	local qw, qx, qy, qz = quatOf(W)
+	local along = qx * f[1] + qy * f[2] + qz * f[3]
+	local th = 2 * math.deg(math.atan2(along, qw)) -- the twist about f, degrees
+	th = (th + 180) % 360 - 180
+	-- the turn nearest the last frame's (a twist through 180 degrees carries on instead of flipping sides)
+	if prevTwist then
+		while th - prevTwist > 180 do
+			th -= 360
+		end
+		while th - prevTwist < -180 do
+			th += 360
+		end
+	end
+	local raw = th
+	th = math.clamp(th, -TWIST, TWIST)
+	-- f is -y: a turn of th about f is a turn of -th about y, which the elbow takes after its bend (x then y)
+	local yRoll = if f[2] < 0 then -th else th
+	local T = AnimIK.angles({ 0, yRoll, 0 })
+	return { elbow[1], yRoll, 0 }, euler(mul(transpose(T), W)), raw
+end
+
 function AnimIK.solveLeft(arm: Arm, target: V): (V, V)
 	local s, e = AnimIK.solve(arm, "L", target)
 	return s, e
@@ -288,34 +400,92 @@ function AnimIK.pin(
 		prev[joint] = a
 		table.insert(out[joint], { t, a[1], a[2], a[3], 0, 1 }) -- the 6th: linear to the next key
 	end
-	local elbowAt: { [string]: V } = {}
-	local function elbowPole(side: string): V
-		local last = elbowAt[side]
-		return if last then unit(add(POLE[side], scl(unit(last), 2))) else POLE[side]
-	end
-	for _, t in times do
+	-- the solve's carried state from key to key (the last arm rolls, the forearm twist, the left elbow's way)
+	type State = { R: M?, L: M?, tw: number?, elbowL: V?, wrist: M? }
+	local function solveAt(t: number, st: State): ({ [string]: V }, State)
+		local nst: State = { R = st.R, L = st.L, tw = st.tw, elbowL = st.elbowL, wrist = st.wrist }
 		local angs = sample(clip, t)
 		local G, R3 = AnimIK.hand(arm, "R", angs.RightShoulder, angs.RightElbow, angs.RightWrist)
-		local off = scl(ap(R3, unit(aim)), gap)
-		-- draw the grip in until both hands reach (alternate the two reach spheres; a few rounds settle it)
-		for _ = 1, 8 do
-			G = sub(into(add(G, off), arm.shoulder.L, rL), off)
-			G = into(G, arm.shoulder.R, rR)
+		local G0 = G
+		-- the twisted arms (nate's playtest 2026-11-21: "Some of the two handed animations get wonky and his arms
+		-- get twisted up"): the old solve made both wrists take the weapon's whole turn, so a wrist bent and spun
+		-- up to 180 degrees. Now the right arm is solved with its elbow where the keyed elbow pointed and its roll
+		-- kept near the last key's (AnimIK.solve's steady), the forearm takes the roll (AnimIK.split, at most
+		-- TWIST) and the wrist bends at most BEND, so the weapon's line gives a little rather than the wrist
+		-- breaking. The left hand then closes on its spot along the weapon as the right hand really holds it,
+		-- with a straight wrist (a fist round a hilt turns freely about it).
+		local sR = angs.RightShoulder or { 0, 0, 0 }
+		local eR = angs.RightElbow or { 0, 0, 0 }
+		local wRist = angs.RightWrist or { 0, 0, 0 }
+		local RH = R3
+		local solved = false
+		for _ = 1, 6 do
+			local off = scl(ap(RH, unit(aim)), gap)
+			-- draw the grip in until both hands reach (alternate the two reach spheres; a few rounds settle it)
+			for _ = 1, 8 do
+				G = sub(into(add(G, off), arm.shoulder.L, rL), off)
+				G = into(G, arm.shoulder.R, rR)
+			end
+			if len(sub(G, G0)) < 1e-4 and solved then
+				break
+			end
+			solved = true
+			local wR = sub(G, ap(R3, sub(arm.hand.R[2], arm.hand.R[1])))
+			local keyed = ap(AnimIK.angles(angs.RightShoulder), sub(arm.upper.R[2], arm.upper.R[1]))
+			local s1, e1, R2R, R1R =
+				AnimIK.solve(arm, "R", wR, true, unit(add(POLE.R, scl(unit(keyed), 2))), nst.R)
+			local e2, w2, raw = AnimIK.split(arm, "R", e1, mul(transpose(R2R), R3), nst.tw)
+			nst.R, nst.tw = R1R, raw
+			sR, eR = s1, e2
+			local Wc = AnimIK.clampTurn(AnimIK.angles(w2), BEND, nst.wrist)
+			nst.wrist = Wc
+			wRist = euler(Wc)
+			G, RH = AnimIK.hand(arm, "R", sR, eR, wRist)
+			G0 = G
 		end
-		-- both hands take the weapon's turn (R3), so aim each arm at its wrist joint behind its grip
-		local wR = sub(G, ap(R3, sub(arm.hand.R[2], arm.hand.R[1])))
-		local wL = sub(add(G, off), ap(R3, sub(arm.hand.L[2], arm.hand.L[1])))
-		-- the elbows lean toward where they were a frame ago, so the solve never flips sides mid-swing
-		local sR, eR, R2R = AnimIK.solve(arm, "R", wR, true, elbowPole("R"))
-		local sL, eL, R2L = AnimIK.solve(arm, "L", wL, true, elbowPole("L"))
-		elbowAt.R = ap(AnimIK.angles(sR), sub(arm.upper.R[2], arm.upper.R[1]))
-		elbowAt.L = ap(AnimIK.angles(sL), sub(arm.upper.L[2], arm.upper.L[1]))
-		put("RightShoulder", t, sR)
-		put("RightElbow", t, eR)
-		put("RightWrist", t, euler(mul(transpose(R2R), R3)))
-		put("LeftShoulder", t, sL)
-		put("LeftElbow", t, eL)
-		put("LeftWrist", t, euler(mul(transpose(R2L), R3)))
+		local off = scl(ap(RH, unit(aim)), gap)
+		local spot = into(add(G, off), arm.shoulder.L, rL / 0.96)
+		local pole = if nst.elbowL then unit(add(POLE.L, scl(unit(nst.elbowL), 2))) else POLE.L
+		local sL, eL, _, R1L = AnimIK.solve(arm, "L", spot, false, pole, nst.L)
+		nst.L = R1L
+		nst.elbowL = ap(AnimIK.angles(sL), sub(arm.upper.L[2], arm.upper.L[1]))
+		return {
+			RightShoulder = sR,
+			RightElbow = eR,
+			RightWrist = wRist,
+			LeftShoulder = sL,
+			LeftElbow = eL,
+			LeftWrist = { 0, 0, 0 },
+		},
+			nst
+	end
+	-- a key that turns an arm joint more than SPLIT degrees from the last gets keys between (up to 3 halvings),
+	-- so the linear blend between keys never sweeps a hand off the weapon
+	local state: State = {}
+	local last: { [string]: V }? = nil
+	local function emit(t: number, tp: number?, depth: number)
+		local res, nst = solveAt(t, state)
+		if last and tp and depth < 3 and t - tp > 0.004 then
+			local most = 0
+			for j, a in res do
+				most = math.max(most, AnimIK.turn(mul(transpose(AnimIK.angles(last[j])), AnimIK.angles(a))))
+			end
+			if most > SPLIT then
+				local mid = math.floor((t + tp) * 500 + 0.5) / 1000
+				emit(mid, tp, depth + 1)
+				emit(t, mid, depth + 1)
+				return
+			end
+		end
+		state, last = nst, res
+		for _, j in { "RightShoulder", "RightElbow", "RightWrist", "LeftShoulder", "LeftElbow", "LeftWrist" } do
+			put(j, t, res[j])
+		end
+	end
+	local tp: number? = nil
+	for _, t in times do
+		emit(t, tp, 0)
+		tp = t
 	end
 	local joints = table.clone(clip.joints)
 	for j, keys in out do

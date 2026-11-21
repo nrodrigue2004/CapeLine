@@ -429,7 +429,15 @@ local function onGrab(player: Player, at: Vector3)
 	bitAt[hero.id] = now
 	local id = BuildingService.buildingAt(at, 3)
 	local mult = if ImpactService.biteHook then ImpactService.biteHook(hero) else 1 -- Wall Crusher
-	if id and BuildingService.breakable(id) and BuildingService.smash(id, at, B.dmg * mult, B.radius) > 0 then
+	if mult <= 1 then
+		mult = B.plain or 1 -- a plain grab only marks the wall (2026-11-21: grabs no longer break what they hold)
+	end
+	if
+		id
+		and mult > 0
+		and BuildingService.breakable(id)
+		and BuildingService.smash(id, at, B.dmg * mult, B.radius) > 0
+	then
 		ImpactService.breaks += 1
 	end
 end

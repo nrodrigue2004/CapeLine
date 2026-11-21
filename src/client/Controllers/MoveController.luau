@@ -128,6 +128,8 @@ local chargeStart = 0
 local lastLeap = -math.huge
 local airSince = 0
 local dashUntil = 0
+local dashSteer = false -- the dash now follows the stick (MoveController.dash's steer: travel powers, Phase Rush)
+local phaseRush: (now: number) -> boolean -- Phase Rush (below, by the Phase flicker)
 local dashReturn = "air"
 local lastYaw = 0
 local roll = 0
@@ -286,7 +288,7 @@ function MoveController.act(
 end
 -- set by MoveActClient: the robots near a point ({ id, x, y, z }), and Yank's target along the aim
 MoveController.robotsNear = nil :: ((Vector3, number) -> { MoveActs.Cand })?
-MoveController.yankPick = nil :: ((Vector3, Vector3) -> (Vector3?, number, number))?
+MoveController.yankPick = nil :: ((Vector3, Vector3, number?, Vector3?) -> (Vector3?, number, number))?
 -- the highest the hero has been since it last stood (Sonic Boom Dive and Impact Landing read the drop)
 local topY = 0
 function MoveController.dropHeight(): number
@@ -437,6 +439,9 @@ local function wishDirs(): (Vector3, Vector3)
 	return Vector3.new(ax, 0, az), Vector3.new(bx, by, bz)
 end
 
+-- the stick's world directions (flat, full 3D) for CombatClient's omni travel powers
+MoveController.wishDirs = wishDirs
+
 -- Lock-on (LockClient sets it each frame): the locked target's position, or nil. The body turns to it on the
 -- ground (strafe and backpedal circle it) and in the air (omniFace).
 MoveController.lockAt = nil :: Vector3?
@@ -489,10 +494,11 @@ local function launch(frac: number)
 end
 
 -- Dash Strike: a short burst along `dir`, approved by the server's MoveGuard grant
-function MoveController.dash(dir: Vector3, distance: number, time: number)
+function MoveController.dash(dir: Vector3, distance: number, time: number, steer: boolean?)
 	if not root or trip or dir.Magnitude < 0.1 then
 		return
 	end
+	dashSteer = steer == true -- a travel power's dash steers with the stick (a move's exit or a drop never does)
 	local mode = MoveController.mode
 	zipping = false
 	dashReturn = if mode == "fly" then "fly" else "air"
@@ -617,6 +623,19 @@ local enterCrawl: (Vector3, Vector3) -> ()
 -- along it (glancing) at the speed the hero came in with. Returns whether it grabbed.
 local function airWallGrab(flat: Vector3, now: number): boolean
 	local pick = mobility()
+	if pick == "swing" and not held() then
+		-- the Swing's wall crawl (nate's playtest 2026-11-21): jump, fall or fling into a wall with the stick into it
+		-- and stick to it, like the Acrobat (Fly shoots a line off it, Leap jumps off, Down lets go)
+		if now - wallLeft < M.wall.regrab or now - airSince < M.wall.regrab or now - crawlAt < 0.35 then
+			return false
+		end
+		local wall = if flat.Magnitude > 0.3 then wallAlong(flat.Unit, 3) else nil
+		if wall and MoveMath.crawlGrab(flat.X, flat.Z, wall.Normal.X, wall.Normal.Y, wall.Normal.Z) then
+			enterCrawl(wall.Position, wall.Normal)
+			return MoveController.mode == "crawl"
+		end
+		return false
+	end
 	if (pick ~= "acrobat" and pick ~= "speed") or held() then
 		return false
 	end
@@ -1044,7 +1063,14 @@ local function orientation(mode: string, dt: number): CFrame
 	-- omnidirectional flight and glide (Config.Move.omni): face the camera's look (or the lock target) while
 	-- hovering, strafing or backpedalling, lean into the move; a fast forward flight or boost faces its travel
 	local lock = MoveController.lockAt
-	if (mode == "fly" and not MoveController.boosting) or mode == "glide" then
+	-- (nate's playtest 2026-11-21: "if im flying and i go backwards i wanna lean back not turn around"): a boost, a
+	-- dash or a ride that is not along the camera's look faces the camera and leans too (MoveMath.facesCamera)
+	local camWay = MoveMath.facesCamera(M, vel.X, vel.Z, camFlat.X, camFlat.Z)
+	if
+		(mode == "fly" and (not MoveController.boosting or camWay))
+		or mode == "glide"
+		or (((mode == "dash" and arc == nil) or mode == "ride") and camWay)
+	then
 		local lx, lz
 		if lock and root then
 			lx, lz = lock.X - root.Position.X, lock.Z - root.Position.Z
@@ -1096,7 +1122,9 @@ local RAM = Config.Combat.impact.ram
 -- is fast enough (Config.Combat.impact.ram.minSpeed), the hole opens on this device at once (BuildingFx.predict via
 -- ImpactFx, the server's pieces follow) and a street thing in the way (a tree, a fence, a lamp, a pole) is knocked
 -- loose as you go through it (onPropHit, BuildingFx.smashStreet)
-local RAM_MODES = { fly = true, dash = true, pound = true, ride = true, glide = true }
+-- (nate's playtest 2026-11-21: "I dont think gliding into one should break it": a glide no longer rams; it meets the
+-- wall, and a Leaping or Acrobat glide grabs it)
+local RAM_MODES = { fly = true, dash = true, pound = true, ride = true }
 -- set by BuildingFx: knock the street things at `at` loose on this device; true when something went
 MoveController.onPropHit = nil :: ((part: BasePart, at: Vector3, speed: number) -> boolean)?
 -- set by onPropHit (destroy-all, 2026-11-20): a short hit-stop for a ram through a vehicle or a park structure
@@ -1238,6 +1266,47 @@ local function phaseStep(pos: Vector3, now: number, dt: number)
 	end
 end
 
+-- Phase Rush (Flight rank 5, nate's playtest 2026-11-21: "I think the phase ability is kinda lame for flying"): a
+-- double-tapped Boost launches a ghost rush along the stick's 3D way (the camera's look with no stick), steered
+-- while it runs (an omni dash), through walls and robots as the same flicker; the server hits what it passes, ends
+-- it in a shockwave and keeps the hero unhurt for its time (MoveActService). Never down into the street.
+local boostTapAt = -math.huge
+phaseRush = function(now: number): boolean
+	local R = MOVES.phase.rush
+	if not root or phasing or not MoveActs.ready(MoveController.moveBook, "phaseRush", now) then
+		return false
+	end
+	if MoveController.stamina < R.stamina then
+		return false
+	end
+	local _, full = wishDirs()
+	local dir = if full.Magnitude > 0.3 then full.Unit else Workspace.CurrentCamera.CFrame.LookVector
+	local pos = root.Position
+	local range = R.range
+	if dir.Y < -0.05 then
+		-- not into the street or the ground: stop short of anything that is not a building
+		local hit = Workspace:Raycast(pos, dir * (range + 4), rayParams)
+		if hit and not buildingOf(hit.Instance) then
+			range = math.max(0, hit.Distance - 4)
+		end
+	end
+	if range < 8 then
+		return false
+	end
+	MoveController.stamina -= R.stamina
+	drainAt = now
+	MoveActs.start(MoveController.moveBook, "phaseRush", now, R.cooldown)
+	phasing = true
+	phaseStart = now
+	setPhase(true)
+	MoveController.Phased:Fire(true)
+	local time = R.time * range / R.range
+	phaseOutUntil = now + time + 0.05 -- phaseStep waits out the rush (then the usual way out of a building)
+	MoveController.act("phase", pos, dir * range, nil, 0, 2)
+	MoveController.dash(dir, range, time, true)
+	return true
+end
+
 local function ramStep(mode: string, v: Vector3, pos: Vector3, now: number, dt: number): Vector3
 	if now < ramHold then
 		return v * RAM.holdKeep -- the hit-stop
@@ -1277,7 +1346,7 @@ local function ramStep(mode: string, v: Vector3, pos: Vector3, now: number, dt: 
 	if
 		mode == "air"
 		and pick == "leap"
-		and not ClimbMath.leapSmash(M, v.X, v.Z, hit.Normal.X, hit.Normal.Z)
+		and not ClimbMath.leapSmash(M, v.X, v.Z, hit.Normal.X, hit.Normal.Z, InputController.isDown("Boost"))
 	then
 		return v -- too slow into it: the Hulk grab takes it (leapGrab)
 	end
@@ -1447,7 +1516,7 @@ local function leapGrab(flat: Vector3, now: number): boolean
 	if into < 2 and not pushes then
 		return false -- going past it, not into it
 	end
-	if ClimbMath.leapSmash(M, fv.X, fv.Z, n.X, n.Z) and smashable(hit) then
+	if ClimbMath.leapSmash(M, fv.X, fv.Z, n.X, n.Z, InputController.isDown("Boost")) and smashable(hit) then
 		return false -- the smash rule: straight through (ramStep)
 	end
 	enterClimb(hit.Position, n, now)
@@ -1817,8 +1886,9 @@ step = function(dt: number)
 					return
 				end
 			end
-		elseif pick == "acrobat" and moving and now - crawlAt > 0.35 then
-			-- walk into any wall: stick to it and crawl
+		elseif (pick == "acrobat" or pick == "swing") and moving and now - crawlAt > 0.35 then
+			-- walk into any wall: stick to it and crawl (the Swing too: nate's playtest 2026-11-21, "swinging should
+			-- also add wall crawling")
 			local wall = wallAlong(flatWish, 2.5)
 			if wall and flatWish.Unit:Dot(-wall.Normal) >= 0.6 then
 				enterCrawl(wall.Position, wall.Normal)
@@ -2163,7 +2233,17 @@ step = function(dt: number)
 		then
 			bump = nil -- Wrecking Kick: no push-off, the kick goes through it (ramStep)
 		end
-		if bump then
+		if
+			bump
+			and flat.Magnitude > 0.3
+			and MoveMath.crawlGrab(flat.X, flat.Z, bump.Normal.X, bump.Normal.Y, bump.Normal.Z)
+		then
+			-- swung into a wall with the stick into it: let go of the line and stick to the wall (the Swing's wall
+			-- crawl, nate's playtest 2026-11-21)
+			dropLine()
+			releasedAt = now
+			enterCrawl(bump.Position, bump.Normal)
+		elseif bump then
 			-- swung into a wall: let go and push off it, never stuck pressed against the building; the speed along
 			-- the wall carries on (so the next line chains)
 			dropLine()
@@ -2223,12 +2303,12 @@ step = function(dt: number)
 					- (if InputController.isDown("Down") then 1 else 0)
 				local want = if full.Magnitude > 0.3 then full.Unit else r.dir
 				want = (want + Vector3.new(0, vertical * 0.6, 0)).Unit
-				r.dir = r.dir:Lerp(want, math.min(1, dt * 4)).Unit
+				r.dir = r.dir:Lerp(want, math.min(1, dt * M.omni.moves.ride)).Unit
 				vel = r.dir * r.speed
 			elseif r.kind == "surf" then
 				-- along the street (and over water), up any wall in the way
 				local want = if flat.Magnitude > 0.3 then flat.Unit else r.dir
-				r.dir = r.dir:Lerp(want, math.min(1, dt * 5)).Unit
+				r.dir = r.dir:Lerp(want, math.min(1, dt * M.omni.moves.ride)).Unit
 				local wall = wallAlong(r.dir, 4)
 				local below = Workspace:Raycast(pos, Vector3.new(0, -30, 0), waterParams)
 				local up = 0
@@ -2242,12 +2322,17 @@ step = function(dt: number)
 				vel = r.dir * r.speed + Vector3.new(0, up, 0)
 			else -- rail: straight along the aim it started on, steering gently
 				local want = if flat.Magnitude > 0.3 then flat.Unit else r.dir
-				r.dir = r.dir:Lerp(want, math.min(1, dt * 1.2)).Unit
+				r.dir = r.dir:Lerp(want, math.min(1, dt * M.omni.moves.rail)).Unit
 				vel = r.dir * r.speed + Vector3.new(0, if wallAlong(r.dir, 5) then r.speed * 0.7 else 0, 0)
 			end
 		end
 	elseif mode == "dash" then
 		local a = arc
+		if not a and dashSteer then
+			-- an omni dash (2026-11-21): the stick turns it while it runs, the same speed (the granted distance)
+			local sx, sz = MoveMath.dashSteer(M, vel.X, vel.Z, flat.X, flat.Z, dt)
+			vel = Vector3.new(sx, vel.Y, sz)
+		end
 		if a then
 			local t = math.clamp((now - a.start) / a.time, 0, 1)
 			local t2 = math.clamp(t + dt / a.time, 0, 1)
@@ -2429,12 +2514,17 @@ local function doubleZip(): boolean
 end
 
 -- Yank (Swing rank 3): Fly on the ground at a robot, car or loose thing along the aim pulls it in to be held
-local function yank(): boolean
+local function yank(air: boolean?): boolean
 	local pickFn = MoveController.yankPick
-	if not pickFn or not root or not canUse("yank") then
+	-- (never while carrying: the hands are full, and Fly then swings as usual)
+	if not pickFn or not root or not canUse("yank") or MoveController.scales.carry ~= nil then
 		return false
 	end
-	local at, id, kind = pickFn(root.Position, Workspace.CurrentCamera.CFrame.LookVector)
+	-- in the air (2026-11-21: "i dont think yank works either"): only right on the aim (Config.Move.moves.yank
+	-- airCone), so a line still fires at anything else
+	local cam = Workspace.CurrentCamera.CFrame
+	local at, id, kind =
+		pickFn(root.Position, cam.LookVector, if air then MOVES.yank.airCone else nil, cam.Position)
 	if not at then
 		return false
 	end
@@ -2620,8 +2710,8 @@ local function onPressed(action: string)
 			if mode == "swing" then
 				return -- releasing the button lets go
 			end
-			-- Yank: a robot or thing along the aim comes to the hero (on the ground)
-			if not air and yank() then
+			-- Yank: a robot or thing along the aim comes to the hero (on the ground, or right on the aim in the air)
+			if yank(air) then
 				return
 			end
 			-- on the ground a zip to the spot aimed at; in the air (or with nothing to zip to) a swing line
@@ -2646,6 +2736,15 @@ local function onPressed(action: string)
 	elseif action == "Boost" then
 		if pick == "speed" and mode == "ground" then
 			blink()
+		elseif mode == "fly" and activeMoves.phase then
+			-- Phase Rush (Flight rank 5, 2026-11-21): a second tap of Boost within rush.tap s
+			local now = os.clock()
+			if now - boostTapAt <= MOVES.phase.rush.tap then
+				boostTapAt = -math.huge
+				phaseRush(now)
+			else
+				boostTapAt = now
+			end
 		end
 	elseif action == "Down" then
 		if mode == "climb" or mode == "bound" then

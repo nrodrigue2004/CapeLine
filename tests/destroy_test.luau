@@ -326,7 +326,10 @@ return function(T: any)
 		end
 		check(fails == 0, "a boost through 6 walls is never pulled back")
 		local mc = source("src/client/Controllers/MoveController.luau")
-		check(has(mc, "glide = true"), "glides and swoops ram too")
+		check(
+			not has(mc, "glide = true"),
+			"a glide never rams a wall (nate 2026-11-21: gliding into a wall must not break it)"
+		)
 		check(has(mc, "MoveController.onPropHit"), "a street thing in the way is knocked loose, not a stop")
 		local fx = source("src/client/Fx/ImpactFx.luau")
 		check(

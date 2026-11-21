@@ -201,10 +201,12 @@ function ThrowMath.swingReady(T: any, swings: number, last: number, now: number)
 	return swings < T.swing.max and now - last >= T.swing.gap
 end
 
--- What a held thing swings as: a robot's wreck or a live robot (the props stay throw-only)
+-- Can a held thing be swung? A robot's wreck or a live robot, and (nate's playtest 2026-11-21: "swing doesnt work
+-- when carrying objects only throw does") every carried prop too while T.swing.props is on: a bench, a lamp post or
+-- a car swings in the same wide arc before it is thrown
 function ThrowMath.swingable(T: any, kind: string?): boolean
 	local k = kind and T.kinds[kind]
-	return k ~= nil and (k.wreck == true or k.robot == true)
+	return k ~= nil and (k.wreck == true or k.robot == true or T.swing.props == true)
 end
 
 -- Can it be thrown yet (the 0.3 s lift)?

@@ -456,10 +456,7 @@ return function(T: any)
 		function()
 			local mc = source("src/client/Controllers/MoveController.luau")
 			check(
-				has(
-					mc,
-					"local RAM_MODES = { fly = true, dash = true, pound = true, ride = true, glide = true }"
-				),
+				has(mc, "local RAM_MODES = { fly = true, dash = true, pound = true, ride = true }"),
 				"the fast modes ram"
 			)
 			check(

@@ -138,6 +138,12 @@ local function describe(eff: any): string
 		if eff.allies then
 			table.insert(parts, "allies")
 		end
+		if eff.formDur then
+			table.insert(parts, string.format("tiny %.0f s", eff.formDur)) -- Shrink Dodge's long form
+		end
+		if eff.floatFoes then
+			table.insert(parts, string.format("robots float %.1f s", eff.floatFoes)) -- Weightless
+		end
 	elseif shape == "wall" then
 		table.insert(parts, string.format("%d wall pieces", eff.pieces or 3))
 	elseif shape == "ramp" then

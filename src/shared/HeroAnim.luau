@@ -127,6 +127,27 @@ C.hover = {
 		Neck = hold(-4),
 	},
 }
+-- flying backwards (nate's playtest 2026-11-21: "if im flying and i go backwards i wanna lean back not turn
+-- around"): the body faces the camera and leans back (MoveController's omni lean); the arms brace out in front and
+-- the legs trail forward under it, a soft kick
+C.flyBack = {
+	dur = 1.8,
+	loop = true,
+	joints = {
+		RightShoulder = { K(0, 70, 0, 28), K(0.9, 64, 0, 34), K(1.8, 70, 0, 28) },
+		LeftShoulder = { K(0, 70, 0, -28), K(0.9, 64, 0, -34), K(1.8, 70, 0, -28) },
+		RightElbow = hold(22),
+		LeftElbow = hold(22),
+		Waist = hold(-10),
+		Neck = hold(-8),
+		RightHip = { K(0, 34), K(0.9, 26), K(1.8, 34) },
+		LeftHip = { K(0, 24), K(0.9, 34), K(1.8, 24) },
+		RightKnee = { K(0, -30), K(0.9, -18), K(1.8, -30) },
+		LeftKnee = { K(0, -18), K(0.9, -30), K(1.8, -18) },
+		RightAnkle = hold(-20),
+		LeftAnkle = hold(-20),
+	},
+}
 C.glide = {
 	dur = 1.2,
 	loop = true,
@@ -969,7 +990,9 @@ HeroAnim.CLIPS = C
 -- has now, so hover and fly (and the Downed kneel and crawl) switch with a margin instead of flickering.
 -- ctx (the animation pass, optional): vy the vertical speed (a steep fall in flight dives), giveUp (the Downed
 -- hero gave up), ride (the hero's power path, for its travel power's own ride pose).
-export type ModeCtx = { vy: number?, giveUp: boolean?, ride: string? }
+-- back: the share of the speed going backwards relative to where the body faces (0..1; flyBack past backShare)
+export type ModeCtx = { vy: number?, giveUp: boolean?, ride: string?, back: number? }
+HeroAnim.backShare = 0.55
 HeroAnim.sprintSpeed = 44 -- running faster than this (Super-speed) leans into the sprint
 HeroAnim.runFastSpeed = ClimbAnim.runFastSpeed -- everyone's sprint stride past this (move-2)
 HeroAnim.flyFastSpeed = 95 -- flying faster than this (a boost) locks into the boost pose
@@ -1014,12 +1037,20 @@ function HeroAnim.modeClip(
 		if vy < -40 and -vy > speed * HeroAnim.diveShare then
 			return "dive"
 		end
+		local limit = if current == "hover" then HeroAnim.hoverSpeed + 4 else HeroAnim.hoverSpeed - 4
+		if speed < limit then
+			return "hover"
+		end
+		local back = ctx and ctx.back or 0
+		local backAt = if current == "flyBack" then HeroAnim.backShare - 0.15 else HeroAnim.backShare
+		if back >= backAt then
+			return "flyBack" -- backwards (a boost too): lean back, never the forward dive pose
+		end
 		local boost = if current == "flyFast" then HeroAnim.flyFastSpeed - 10 else HeroAnim.flyFastSpeed
 		if speed > boost then
 			return "flyFast"
 		end
-		local limit = if current == "hover" then HeroAnim.hoverSpeed + 4 else HeroAnim.hoverSpeed - 4
-		return if speed < limit then "hover" else "fly"
+		return "fly"
 	end
 	if mode == "charge" then
 		return "leapCrouch" -- the Leap crouch (the old "charge" clip was a shoulder barge)
@@ -1851,12 +1882,47 @@ do
 		end
 		return out
 	end
+	-- the two-handed copies cost about 0.3 s to solve all at once (the steadier solve, 2026-11-21), so a device
+	-- builds each on first use (C's __index) and HeroAnimator warms the rest one a frame (HeroAnim.warm)
+	local pending: { [string]: () -> Clip } = {}
+	local pendingN = 0
+	setmetatable(C, {
+		__index = function(t: any, k: any): any
+			local build = pending[k]
+			if build then
+				pending[k] = nil
+				pendingN -= 1
+				local clip = build()
+				rawset(t, k, clip)
+				return clip
+			end
+			return nil
+		end,
+	})
+	-- builds one waiting two-handed copy; false once none are left
+	function HeroAnim.warm(): boolean
+		local k = next(pending)
+		if k == nil then
+			return false
+		end
+		local _ = C[k]
+		return pendingN > 0
+	end
 	local function pinned(name: string, class: string, id: number?): string
 		local h = HeroAnim.TWO_HAND[class]
 		local gap = if id then HeroAnim.twoHandGap(id) else h.gap
 		local pin = name .. "@" .. class .. (if gap == h.gap then "" else tostring(id))
-		if not C[pin] then
-			C[pin] = AnimIK.pin(C[name], arm, h.aim, gap, sampleAll)
+		if not rawget(C :: any, pin) and not pending[pin] then
+			local base = C[name]
+			local build = function(): Clip
+				return AnimIK.pin(base, arm, h.aim, gap, sampleAll)
+			end
+			if script then
+				pending[pin] = build -- on a device: built on first use, or a few a frame by HeroAnim.warm
+				pendingN += 1
+			else
+				C[pin] = build() -- Lune (the tests): every copy at once
+			end
 		end
 		return pin
 	end
