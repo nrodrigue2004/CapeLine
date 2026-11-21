@@ -335,6 +335,9 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps31: start here (2026-11-21, build playtest-gaps31)
+Everything in gaps30 plus nate's 03:03Z prologue note: the intro film's CAPELINE title is fully gone before the world's shots, the rooftop chase's ledge grab holds you on the wall and every landing is set on the roof, the prologue is a private phase like a mission (no other player can see, touch, throw or grab you), and Skylance is a three-phase boss fight with a boss bar: project files capeline/Capeline-playtest-gaps31-2026-11-21.rbxl (Output "playtest-gaps31 (2026-11-21)"). It replaces every older playtest place. Run "Playtest gaps30: start here" first if not done, then Studio items 318-321.
+
 ### Playtest gaps30: start here (2026-11-21, build playtest-gaps30)
 Everything in gaps29 plus nate's 03:03Z creator notes: project files capeline/Capeline-playtest-gaps30-2026-11-21.rbxl (Output "playtest-gaps30 (2026-11-21)"). It replaces every older playtest place. Then Studio items 814-816 (and 805 if not done), and 800 and 803 again (Exotic weapons are Robux only again, nate's card).
 
@@ -2567,6 +2570,14 @@ Storyboard (the game's own camera on the test seed, stand-in figures): art/previ
 96. Incident and event objects (ActivityProps punch): hit a dressed incident or event object (a billboard, the tram, a crate); each hit jolts its look and springs it back with a clank; its own break (fall, burst) plays as before.
 
 95. Crowd run (PrologueFx poseRun, IntroFilm sprint): when the Ceremony's crowd scatters (and when the intro film's citizens run), each runner pumps its fists and lifts its knees on the heroes' sprint stride with a bob, its feet keeping pace with the ground (no skating), not a stiff hip swing.
+
+321. Skylance boss fight (Shared.FakeBoss, OpeningService bossTick, Ui.FakeBossHud, Config.Story.opening.boss): in the subway chamber its name card shows and a boss bar (SKYLANCE / THE SILVER STREAK, phase lines, pips) sits at the top; phase 1: red lanes drawn from Skylance through you, then it streaks down the lane (step aside and it misses); at the first line the slow-mo phase break, SPEAR RAIN and its line on a card, two Spark Drones, rings on the floor round you (one on you); at the second line OVERDRIVE: a ring round Skylance (get out of melee) and twin lanes, faster; it can't be hurt for about 2 s at each break; the fight still ends at the face crack (bar empty) into the swarm and Lodestar; you are never beaten.
+
+320. Private prologue (OpeningService phase, PhaseClient): with a second player in the server, from the ceremony to the end of the prologue neither of you sees the other (body, name, effects), they can't bump, throw, grab or ping you, and you can't see them; once your prologue ends you see each other again.
+
+319. QTE landings (PrologueQte settle and the ledge hang, Config.Story.opening.qte.land): play the rooftop chase 3 times: on the long hop you hang on the ledge, still, until you press GRAB (you never drop to the street while it waits), then climb; every JUMP, DODGE and the drop land on their roof or street, never off an edge, inside a roof or short of the next roof.
+
+318. Film title (IntroFilm slamTitle, Config.Story.opening.film.titleHold): on a new account's intro film the CAPELINE title slams in over the landing, holds about a second and is gone (letters and outline) before Crane's scanner shot; nothing of it shows over the world's shots.
 
 317. No corner TV (NewsHud, Config.Cinema.news.tv.on = false): play 10 minutes in the city: no SILAS CRANE / LIVE TV, no BREAKING NEWS TV and no news ticker box ever shows on the HUD; when a world boss lands its toast still shows; the big screens on the Downtown towers still play the news and Crane's segment.
 
