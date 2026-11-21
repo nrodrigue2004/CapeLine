@@ -1,5 +1,5 @@
-# music.py: Capeline's own music (composed here, so licence-clean: the only samples are Meta's CC0 piano, the rest is
-# synth from dsp.py): the three loops of the spec (city patrol by day and by night, the boss theme), the victory
+# music.py: Capeline's own music (composed here, so licence-clean: the orchestra is the VS Chamber Orchestra CE's CC0
+# samples through orch.py, since 2026-11-21; the light drums are synth from dsp.py): the three loops of the spec (city patrol by day and by night, the boss theme), the victory
 # sting and the context loops (combat, mission, chase, ceremony, deep, hq; first-30 2026-11-20), as one stereo atlas art/export/audio/Music.ogg + art/export/audio/music.json ({track: [start, length, loop]}).
 # Each loop is a whole number of bars with its reverb tail wrapped onto its head, so it loops with no seam.
 #   python3 -I art/audio/music.py <download root>
@@ -12,6 +12,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dsp  # noqa: E402
+import orch  # noqa: E402
 from dsp import SR, db, horn, hp, lp, thump  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -123,107 +124,264 @@ def chords_of(prog, oct_=48):
     return [[oct_ + i for i in q[c]] for c in prog]
 
 
+# -- the orchestra (nate, 2026-11-21: "I THINK THE MUSIC COULD BE MORE ORCHESTRA. like lego batman"): every theme is
+# a big, heroic, playful orchestra from orch.py (VS Chamber Orchestra CE, CC0): brass melodies and stabs, string
+# ostinatos, pizzicato, timpani, cymbal swells, choir hits and rising stingers into each section. The tunes are our
+# own: the hero motif (HERO, C major) and the villain motif (VILLAIN, D minor) are Capeline's, written here.
+HERO = [(0, 0, 67, .5), (0, .5, 72, .5), (0, 1, 76, 1), (0, 2, 74, .5), (0, 2.5, 72, .5), (0, 3, 79, 1),
+        (1, 0, 81, 1.5), (1, 1.5, 79, .5), (1, 2, 77, .5), (1, 2.5, 76, .5), (1, 3, 74, 1),
+        (2, 0, 76, .5), (2, .5, 77, .5), (2, 1, 79, 1), (2, 2, 84, 1.5), (2, 3.5, 83, .5), (3, 0, 84, 3),
+        (4, 0, 79, .5), (4, .5, 77, .5), (4, 1, 76, 1), (4, 2, 74, 1), (4, 3, 72, 1),
+        (5, 0, 74, 1.5), (5, 1.5, 76, .5), (5, 2, 77, 2), (6, 0, 76, .5), (6, .5, 74, .5), (6, 1, 72, 1), (6, 2, 71, 1),
+        (6, 3, 72, 1), (7, 0, 74, 4)]
+HERO_CHORDS = ["C", "F", "Am", "C", "C", "Dm", "C", "G"]
+VILLAIN = [(0, 0, 62, 1), (0, 1, 65, .5), (0, 1.5, 64, .5), (0, 2, 62, 1), (0, 3, 69, 1),
+           (1, 0, 70, 1.5), (1, 1.5, 69, .5), (1, 2, 67, 1), (1, 3, 65, 1),
+           (2, 0, 64, .5), (2, .5, 65, .5), (2, 1, 67, 1), (2, 2, 69, 1), (2, 3, 73, 1), (3, 0, 74, 4)]
+VILLAIN_CHORDS = ["Dm", "Bb", "A", "Dm"]
+Q = {"C": [0, 4, 7], "G": [7, 11, 14], "Am": [9, 12, 16], "F": [5, 9, 12], "Em": [4, 7, 11], "Dm": [2, 5, 9],
+     "Bb": [10, 14, 17], "A": [9, 13, 16], "Eb": [3, 7, 10], "Gm": [7, 10, 14], "B": [11, 15, 18], "E": [4, 8, 11],
+     "D": [2, 6, 9], "Ab": [8, 12, 15], "Cm": [0, 3, 7], "Fm": [5, 8, 12], "Bm": [11, 14, 18]}
+ROOT = {"C": 36, "G": 31, "Am": 33, "F": 29, "Em": 28, "Dm": 38, "Bb": 34, "A": 33, "Eb": 39, "Gm": 31, "B": 35,
+        "E": 28, "D": 38, "Ab": 32, "Cm": 36, "Fm": 29, "Bm": 35}
+
+
+def tr(tune, k, bars=0):
+    return [(b + bars, bt, m + k, d) for b, bt, m, d in tune]
+
+
+def tones(c, lo):
+    """The chord's tones in the octave from lo up."""
+    out = []
+    for i in Q[c]:
+        m = (i % 12)
+        while m < lo:
+            m += 12
+        out.append(m)
+    return sorted(out)
+
+
+def choir(ms, dur, vowel="ah", a=0.12):
+    """A choir 'aah' (no choir in the library): detuned voices with vibrato through three vowel formants."""
+    n = int((dur + 0.3) * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for m in ms:
+        for d in (-0.008, -0.003, 0.002, 0.007):
+            vib = 1 + 0.004 * np.sin(2 * np.pi * (5.0 + d * 100) * t + rng.uniform(0, 6))
+            ph = np.cumsum(2 * np.pi * hz(m) * (1 + d) * vib / SR)
+            x += 2 * ((ph / (2 * np.pi)) % 1) - 1
+    F = {"ah": ((730, 1.0), (1090, 0.5), (2440, 0.18)), "oh": ((570, 1.0), (840, 0.45), (2410, 0.12))}[vowel]
+    y = sum(dsp.bp(x, f * 0.88, f * 1.12) * g for f, g in F)
+    y = y * dsp.adsr(n, a, 0.15, 0.85, 0.3)
+    return y / (np.max(np.abs(y)) + 1e-9)
+
+
+class Orch:
+    """A Track with orchestra parts: every time is in beats, every length in beats."""
+
+    def __init__(self, bpm, bars, tail=3.0):
+        self.T = Track(bpm, bars, tail)
+        self.b = self.T.beat
+
+    def n(self, inst, m, at, beats, g=0.0, pan=0.0, vel=None, rel=0.18):
+        self.T.put(orch.note(inst, m, beats * self.b, vel, rel), at, g, pan)
+
+    def ch(self, inst, ms, at, beats, g=0.0, pan=0.0, vel=None, rel=0.18):
+        for k, m in enumerate(ms):
+            self.n(inst, m, at, beats, g - 1.5 * np.log2(len(ms)), pan + 0.12 * (k - len(ms) / 2), vel, rel)
+
+    def hit(self, name, at, g=0.0, pan=0.0):
+        self.T.put(orch.hit(name), at, g, pan)
+
+    def choir(self, ms, at, beats, g=0.0, pan=0.0, vowel="ah", a=0.12):
+        self.T.put(choir(ms, beats * self.b, vowel, a), at, g, pan)
+
+    def tune(self, tune, inst, g=0.0, pan=0.0, k=0, legato=0.95, vel=None):
+        for bar, beat, m, d in tune:
+            self.n(inst, m + k, bar * 4 + beat, d * legato, g, pan, vel)
+
+    def swell(self, at, g=-6.0):
+        """A suspended cymbal swell that peaks on at (a rising stinger)."""
+        x = orch.hit("swell")
+        pk = int(np.argmax(np.abs(x)))
+        self.T.put(x, at - pk / SR / self.b, g, 0.3)
+
+    def run(self, at, beats, lo, hi, inst="violinsSpic", g=-8.0, scale=(0, 2, 4, 5, 7, 9, 11)):
+        """A rising string run from lo to hi ending on at (a stinger into the next section)."""
+        ms = [m for m in range(lo, hi + 1) if m % 12 in scale]
+        step = beats / len(ms)
+        for i, m in enumerate(ms):
+            self.n(inst, m, at - beats + i * step, step * 1.2, g + 4 * i / len(ms), -0.3 + 0.6 * i / len(ms), vel=3)
+
+    def render(self, room, mix, target):
+        return self.T.render(room, mix, target)
+
+
+def big_hit(O, at, c, g=0.0):
+    """The orchestra hit: brass, strings, choir, timpani and a crash together on one chord."""
+    O.ch("tromboneStac", tones(c, 48), at, 1, g - 4)
+    O.ch("hornStac", tones(c, 55), at, 1, g - 5)
+    O.ch("trumpetStac", tones(c, 67), at, 1, g - 6)
+    O.ch("violinsSpic", tones(c, 72), at, 1, g - 7)
+    O.n("tubaStac", ROOT[c] - 12 if ROOT[c] >= 40 else ROOT[c], at, 1, g - 4)
+    O.choir(tones(c, 60), at, 1.2, g - 10)
+    O.hit("timpLow", at, g - 2)
+    O.hit("crash", at, g - 9, 0.4)
+
+
+def strings_pad(O, at, c, beats, g=-12.0, top=True):
+    O.ch("celli", tones(c, 43), at, beats, g, -0.3)
+    O.ch("violas", tones(c, 55), at, beats, g - 2, 0.1)
+    if top:
+        O.ch("violins", tones(c, 67), at, beats, g - 3, 0.35)
+
+
+def ostinato(O, at, c, g=-10.0, inst="violinsSpic", lo=64, pattern=(0, 1, 2, 1, 0, 2, 1, 2)):
+    t = tones(c, lo)
+    for k, i in enumerate(pattern):
+        O.n(inst, t[i], at + k * 0.5, 0.45, g + (2 if k % 4 == 0 else 0), 0.25, vel=3)
+
+
+def low_drive(O, at, c, g=-8.0, rhythm=(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5)):
+    r = ROOT[c] + (12 if ROOT[c] < 36 else 0)
+    for k, s in enumerate(rhythm):
+        O.n("celliSpic", r, at + s, 0.45, g + (2 if s % 1 == 0 else 0), -0.25, vel=3)
+        O.n("bassSpic", r - 12, at + s, 0.45, g - 1, -0.1, vel=3)
+
+
+def brass_stabs(O, at, c, beats, g=-8.0):
+    for s in beats:
+        O.ch("tromboneStac", tones(c, 50), at + s, 0.5, g, -0.2)
+        O.ch("hornStac", tones(c, 57), at + s, 0.5, g - 2, 0.2)
+
+
+def drum_kit(O, at, kick_at=(0, 2), snare_at=(1, 3), g=-8.0, hats=True):
+    """A light pulse under the orchestra (the playful action-movie drums): bass drum, snare, closed hats."""
+    for s in kick_at:
+        O.T.put(kick(), at + s, g)
+    for s in snare_at:
+        O.hit("snareDrum", at + s, g - 2, 0.1)
+        O.T.put(snare(), at + s, g - 8, 0.1)
+    if hats:
+        for k in range(8):
+            O.T.put(hat(), at + k * 0.5, g - 12 if k % 2 else g - 9, -0.4)
+
+
 def patrol_day():
-    T = Track(112, 16)
-    prog = ["C", "G", "Am", "F"] * 2 + ["F", "G", "Em", "Am", "F", "G", "C", "C"]
-    roots = {"C": 36, "G": 43, "Am": 45, "F": 41, "Em": 40}
-    tune = [  # (bar, beat, midi, beats): the patrol theme, second half only
-        (8, 0, 72, 1.5), (8, 1.5, 74, 0.5), (8, 2, 76, 2), (9, 0, 79, 1.5), (9, 1.5, 77, 0.5), (9, 2, 76, 1), (9, 3, 74, 1),
-        (10, 0, 76, 3), (11, 0, 72, 1), (11, 1, 74, 1), (11, 2, 76, 1), (11, 3, 79, 1),
-        (12, 0, 81, 1.5), (12, 1.5, 79, 0.5), (12, 2, 77, 2), (13, 0, 79, 2), (13, 2, 74, 2), (14, 0, 76, 1), (14, 1, 79, 1),
-        (14, 2, 84, 2), (15, 0, 84, 3)]
+    # the city by day: a sneaky-heroic march (pizzicato, staccato woodwinds, a glockenspiel wink), then the hero
+    # motif on horns and trumpets
+    O = Orch(112, 16)
+    prog = HERO_CHORDS + HERO_CHORDS
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        for k in range(4):  # piano: offbeat stabs
-            for m in ch:
-                T.put(piano(m + 12, 2, 0.6), b0 + k + 0.5, -10, -0.2)
-        T.put(pad([m + 12 for m in ch], 4 * T.beat), b0, -22, 0.3)
-        r = roots[c]
-        for k, (d, step) in enumerate(((0.75, 0), (0.25, 0.75), (1, 1.5), (0.5, 2.5), (1, 3))):
-            T.put(bass(r, d * T.beat * 0.95), b0 + step, -9)
-        for k in range(4):
-            T.put(kick(), b0 + k if k in (0, 2) else b0 + k + 0.5 if k == 3 else b0 + k, -6 if k in (0, 2) else -12)
-            if k in (1, 3):
-                T.put(snare(), b0 + k, -9, 0.1)
-            for e in (0, 0.5):
-                T.put(hat(), b0 + k + e, -14 if e else -18, -0.4)
-        if bar % 8 == 0:
-            T.put(crash(), b0, -12, 0.5)
-    for bar, beat, m, d in tune:
-        T.put(brass(m, d * T.beat * 0.92), bar * 4 + beat, -9, 0.1)
-        T.put(piano(m, 3, d * T.beat + 0.3), bar * 4 + beat, -10, -0.1)
-    return T.render(1.4, 0.2, -15)
+        r = ROOT[c] + (12 if ROOT[c] < 36 else 0)
+        for s, d in ((0, 1), (1.5, 0.5), (2, 1), (3, 0.5), (3.5, 0.5)):
+            O.n("bassPizz", r - 12 + (7 if s == 2 else 0), b0 + s, d, -5, -0.2)
+            O.n("celliPizz", r + (7 if s == 2 else 0), b0 + s, d, -9, -0.25)
+        t = tones(c, 67)
+        for k, s in enumerate((0.5, 1.5, 2.5, 3.5)):
+            O.ch("violinsPizz", t, b0 + s, 0.5, -10, 0.3)
+        for k, s in enumerate((0, 0.75, 1, 2, 2.75, 3)):
+            O.n("clarinetStac", tones(c, 60)[k % 3], b0 + s, 0.3, -13, 0.4)
+            if bar < 8:
+                O.n("bassoonStac", tones(c, 48)[(k + 1) % 3], b0 + s + 0.5, 0.3, -14, -0.4)
+        O.hit("timpSoft", b0, -10, -0.1)
+        drum_kit(O, b0, (0, 2.5), (1, 3), -16, hats=bar >= 8)
+        if bar >= 8:
+            strings_pad(O, b0, c, 4, -17, top=False)
+    # the first half: the motif's head, sly, on clarinet and flute
+    O.tune(HERO[:6], "clarinet", -9, -0.1, -12)
+    O.tune(tr(HERO[:6], 0, 2), "flute", -10, 0.2, 0)
+    for bar, beat, m in ((1, 3.5, 91), (3, 3.5, 96), (5, 3.5, 91), (7, 3.5, 98)):
+        O.n("glock", m, bar * 4 + beat, 1, -12, 0.5)
+    O.swell(32, -9)
+    O.run(32, 1.5, 60, 84, g=-12)
+    # the second half: the whole hero motif, horns and trumpets in octaves
+    O.tune(tr(HERO, 0, 8), "trumpet", -7, 0.15)
+    O.tune(tr(HERO, -12, 8), "horn", -8, -0.15)
+    big_hit(O, 32, "C", -6)
+    O.n("glock", 96, 60, 2, -11, 0.4)
+    return O.render(1.4, 0.2, -15)
 
 
 def patrol_night():
-    T = Track(84, 16)
+    # the city by night: harp and soft strings, the hero motif slow and lonely on a horn, flute above
+    O = Orch(84, 16)
     prog = ["Am", "F", "C", "G"] * 2 + ["Dm", "Am", "F", "G", "Am", "F", "Em", "Am"]
-    roots = {"Am": 45, "F": 41, "C": 36, "G": 43, "Dm": 38, "Em": 40}
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24]
-        for k in range(8):  # a slow piano arpeggio
-            T.put(piano(arp[k % 4], 1 if k % 2 else 2, 1.4), b0 + k * 0.5, -9, -0.3 + 0.15 * (k % 4))
-        T.put(pad([m + 12 for m in ch], 4 * T.beat, 900), b0, -19, 0.35)
-        T.put(bass(roots[c], 3.6 * T.beat, 300), b0, -10)
-        if bar >= 4:
-            T.put(kick(), b0, -12)
-            T.put(kick(), b0 + 2.5, -16)
-            T.put(snare(), b0 + 3, -18, 0.2)
-            for k in range(8):
-                T.put(hat(), b0 + k * 0.5, -22 if k % 2 else -19, -0.4)
-    for bar, beat, m in ((8, 0, 76), (9, 0, 72), (10, 0, 72), (10, 2, 74), (11, 0, 71), (12, 0, 76), (13, 0, 77),
-                         (13, 2, 76), (14, 0, 74), (15, 0, 69)):
-        T.put(piano(m + 12, 2, 2.4), bar * 4 + beat, -11, 0.2)
-    return T.render(2.2, 0.3, -17)
+        t = tones(c, 57) + tones(c, 69)
+        for k in range(8):  # the harp's arpeggio
+            O.n("harp", t[[0, 1, 2, 3, 4, 3, 2, 1][k]], b0 + k * 0.5, 1.5, -9, -0.3 + 0.1 * k)
+        strings_pad(O, b0, c, 4, -15, top=bar >= 8)
+        O.n("bassPizz", ROOT[c] - (12 if ROOT[c] >= 40 else 0), b0, 2, -8)
+        if bar % 2 == 0:
+            O.hit("timpSoft", b0, -14)
+    O.tune([(2, 0, 64, 1), (2, 1, 69, 1), (2, 2, 72, 1.5), (2, 3.5, 71, .5), (3, 0, 67, 4),
+            (6, 0, 64, 1), (6, 1, 69, 1), (6, 2, 72, 1), (6, 3, 76, 1), (7, 0, 74, 4)], "horn", -9, -0.1)
+    O.tune([(8, 0, 76, 2), (9, 0, 72, 2), (9, 2, 74, 2), (10, 0, 72, 3), (10, 3, 74, 1), (11, 0, 71, 4),
+            (12, 0, 76, 2), (13, 0, 77, 1), (13, 1, 76, 1), (13, 2, 74, 2), (14, 0, 71, 2), (14, 2, 72, 2),
+            (15, 0, 69, 4)], "flute", -9, 0.2, 12)
+    O.choir([57, 64, 69], 32, 16, -22, 0, "oh", 1.0)
+    return O.render(2.2, 0.3, -17)
 
 
 def boss_theme():
-    T = Track(144, 16)
-    prog = ["Dm", "Dm", "Bb", "A"] * 2 + ["Gm", "Dm", "Bb", "A", "Gm", "Bb", "A", "A"]
-    roots = {"Dm": 38, "Bb": 34, "A": 33, "Gm": 31}
+    # the world boss: the villain motif in the low brass over driving strings, timpani and choir hits
+    O = Orch(144, 16)
+    prog = VILLAIN_CHORDS * 2 + ["Gm", "Dm", "Bb", "A", "Gm", "Bb", "A", "A"]
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        r = roots[c]
-        for k in range(8):  # driving eighth-note bass
-            T.put(bass(r + (12 if k % 4 == 3 else 0), 0.45 * T.beat, 700), b0 + k * 0.5, -8)
-        for k in range(4):
-            T.put(kick(), b0 + k, -5)
-            if k in (1, 3):
-                T.put(snare(), b0 + k, -7, 0.1)
-            T.put(hat(k == 3), b0 + k + 0.5, -15, -0.4)
-        if bar % 2 == 1:
-            for k, f in enumerate((140, 120, 100, 85)):
-                T.put(tom(f), b0 + 3 + k * 0.25, -9, -0.5 + 0.3 * k)
+        low_drive(O, b0, c, -7)
+        ostinato(O, b0, c, -11, lo=62, pattern=(0, 1, 2, 1, 0, 1, 2, 2))
+        brass_stabs(O, b0, c, (0, 1.5, 3), -9)
+        O.hit("timpLow", b0, -4)
+        O.hit("timpMid", b0 + 1.5, -8)
+        O.hit("timpHigh", b0 + 3, -9)
+        drum_kit(O, b0, (0, 1, 2, 3), (1, 3), -11)
         if bar % 4 == 0:
-            T.put(crash(), b0, -10, 0.5)
-        for st in (0, 1.5, 3):  # brass stabs
-            for m in ch:
-                T.put(brass(m + 12, 0.35 * T.beat, 1800), b0 + st, -16, 0.2)
-        T.put(pad([m + 24 for m in ch], 4 * T.beat, 2000), b0, -24, -0.3)
-    for bar, beat, m, d in ((8, 0, 74, 2), (8, 2, 77, 2), (9, 0, 76, 1), (9, 1, 74, 1), (9, 2, 69, 2), (10, 0, 70, 2), (10, 2, 74, 2),
-                            (11, 0, 73, 4), (12, 0, 74, 2), (12, 2, 79, 2), (13, 0, 77, 2), (13, 2, 74, 2), (14, 0, 76, 4), (15, 0, 73, 4)):
-        T.put(brass(m, d * T.beat * 0.95, 2600), bar * 4 + beat, -8, 0.1)
-    return T.render(1.2, 0.18, -13)
+            O.hit("crash", b0, -9, 0.4)
+            O.choir(tones(c, 57), b0, 2, -10)
+    O.tune(tr(VILLAIN, -12), "trombone", -5, -0.15)
+    O.tune(tr(VILLAIN, -24), "tuba", -8, 0)
+    O.tune(tr(VILLAIN, -12, 4), "horn", -6, 0.1)
+    O.tune(tr(VILLAIN, 0, 4), "trumpet", -10, 0.2)
+    O.swell(32, -7)
+    O.run(32, 2, 62, 86, g=-9, scale=(2, 4, 5, 7, 9, 10, 1))
+    # the climb: horns and trumpets in octaves, choir behind
+    climb = [(8, 0, 74, 2), (8, 2, 77, 2), (9, 0, 76, 1), (9, 1, 74, 1), (9, 2, 69, 2), (10, 0, 70, 2), (10, 2, 74, 2),
+             (11, 0, 73, 4), (12, 0, 74, 2), (12, 2, 79, 2), (13, 0, 77, 2), (13, 2, 74, 2), (14, 0, 76, 4), (15, 0, 73, 4)]
+    O.tune(climb, "trumpet", -6, 0.15)
+    O.tune(climb, "horn", -6, -0.15, -12)
+    for bar, c in ((8, "Gm"), (10, "Bb"), (12, "Gm"), (14, "A")):
+        O.choir(tones(c, 57) + tones(c, 69), bar * 4, 8, -14, 0, "ah", 0.3)
+    O.hit("gong", 32, -8, 0)
+    for b in (60, 61, 62, 62.5, 63, 63.5):
+        big_hit(O, b, "A", -8)
+    return O.render(1.2, 0.18, -13)
 
 
 def victory():
-    T = Track(120, 2, tail=0.1)
-    T.len = 4.2
-    for k, m in enumerate((60, 64, 67)):
-        T.put(brass(m + 12, 0.22), k * 0.33, -6)
-    for m in (60, 64, 67, 72):
-        T.put(brass(m + 12, 2.6, 2600), 1.0, -8)
-        T.put(piano(m + 12, 4, 3.0), 1.0, -6)
-    T.put(bass(36, 2.5), 1.0, -6)
-    T.put(kick(), 1.0, -3)
-    T.put(crash(), 1.0, -6, 0.3)
-    for k in range(3):
-        T.put(snare(), k * 0.33, -10)
-    y = T.render(1.6, 0.2, -13)
+    # the win: a trumpet fanfare on the hero motif's head, the whole orchestra on the last chord
+    O = Orch(120, 2, tail=0.1)
+    O.T.len = 4.2
+    for k, m in enumerate((67, 72, 76)):
+        O.n("trumpetStac", m, k * 0.33, 0.3, -4)
+        O.n("hornStac", m - 12, k * 0.33, 0.3, -7)
+        O.hit("snareDrum", k * 0.33, -10)
+    O.ch("trumpet", [72, 76, 79, 84], 1.0, 4.4, -4)
+    O.ch("horn", [60, 64, 67], 1.0, 4.4, -5)
+    O.ch("trombone", [48, 55, 60], 1.0, 4.4, -5)
+    O.n("tuba", 36, 1.0, 4.4, -6)
+    strings_pad(O, 1.0, "C", 4.4, -8)
+    O.run(1.0, 0.9, 60, 84, g=-8)
+    O.choir([60, 64, 67, 72], 1.0, 4.0, -8)
+    O.hit("timpLow", 1.0, -1)
+    O.hit("crash", 1.0, -5, 0.3)
+    O.hit("bassDrum", 1.0, -4)
+    O.n("glock", 96, 1.0, 2, -10, 0.4)
+    y = O.render(1.6, 0.2, -13)
     n = len(y)
     y[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]
     return y[:n]
@@ -234,157 +392,175 @@ def victory():
 
 
 def combat_theme():
-    T = Track(132, 16)
-    prog = ["Em", "Em", "C", "D"] * 2 + ["Am", "Em", "C", "D", "Am", "C", "D", "D"]
-    roots = {"Em": 40, "C": 36, "D": 38, "Am": 45}
+    # a street fight: galloping strings, brass stabs, timpani, the hero motif in E minor on the horns
+    O = Orch(132, 16)
+    prog = ["Em", "Em", "C", "D"] * 2 + ["Am", "Em", "C", "D", "Am", "C", "B", "B"]
     for bar, c in enumerate(prog):
-        ch = chords_of(["Em" if c == "Em" else c] if c != "D" else ["Dsus"])[0]
         b0 = bar * 4
-        r = roots[c]
-        for k in range(8):  # a galloping bass: two sixteenths and an eighth
-            T.put(bass(r, 0.22 * T.beat, 650), b0 + k * 0.5, -8)
-            T.put(bass(r + (7 if k % 4 == 3 else 0), 0.22 * T.beat, 650), b0 + k * 0.5 + 0.25, -11)
-        for k in range(4):
-            T.put(kick(), b0 + k, -6 if k in (0, 2) else -9)
-            if k in (1, 3):
-                T.put(snare(), b0 + k, -8, 0.1)
-            T.put(hat(), b0 + k + 0.5, -15, -0.4)
+        low_drive(O, b0, c, -8, (0, 0.25, 0.5, 1, 1.25, 1.5, 2, 2.25, 2.5, 3, 3.25, 3.5))
+        ostinato(O, b0, c, -12, lo=64, pattern=(0, 2, 1, 2, 0, 2, 1, 2))
+        brass_stabs(O, b0, c, (0, 0.75, 2.5), -10)
+        O.hit("timpLow" if bar % 2 == 0 else "timpMid", b0, -6)
+        drum_kit(O, b0, (0, 2), (1, 3), -9)
         if bar % 4 == 3:
-            for k, f in enumerate((150, 130, 110, 95)):
-                T.put(tom(f), b0 + 3 + k * 0.25, -10, -0.5 + 0.3 * k)
+            for k, t in enumerate(("timpHigh", "timpMid", "timpLow", "timpLow")):
+                O.hit(t, b0 + 3 + k * 0.25, -9 + k)
         if bar % 8 == 0:
-            T.put(crash(), b0, -11, 0.5)
-        for st in (0, 0.75, 2.5):
-            for m in ch:
-                T.put(brass(m + 12, 0.3 * T.beat, 2000), b0 + st, -15, 0.25)
-    for bar, beat, m, d in ((8, 0, 76, 1.5), (8, 1.5, 79, 0.5), (8, 2, 83, 2), (9, 0, 81, 2), (9, 2, 79, 2),
-                            (10, 0, 76, 1), (10, 1, 79, 1), (10, 2, 84, 2), (11, 0, 83, 4), (12, 0, 81, 2), (12, 2, 79, 2),
-                            (13, 0, 76, 2), (13, 2, 79, 2), (14, 0, 78, 4), (15, 0, 76, 4)):
-        T.put(brass(m - 12, d * T.beat * 0.95, 2400), bar * 4 + beat, -9, 0.1)
-    return T.render(1.1, 0.16, -13)
+            O.hit("crash", b0, -10, 0.4)
+            O.choir(tones(c, 59), b0, 1.5, -12)
+    hook = [(0, 0, 64, 1.5), (0, 1.5, 67, .5), (0, 2, 71, 2), (1, 0, 69, 1), (1, 1, 67, 1), (1, 2, 64, 2),
+            (2, 0, 60, 1.5), (2, 1.5, 64, .5), (2, 2, 67, 2), (3, 0, 66, 2), (3, 2, 62, 2)]
+    O.tune(tr(hook, 0, 4), "horn", -7, -0.1)
+    O.swell(32, -8)
+    O.run(32, 1.5, 64, 88, g=-10, scale=(4, 6, 7, 9, 11, 0, 2))
+    climb = [(8, 0, 76, 1.5), (8, 1.5, 79, 0.5), (8, 2, 83, 2), (9, 0, 81, 2), (9, 2, 79, 2), (10, 0, 76, 1),
+             (10, 1, 79, 1), (10, 2, 84, 2), (11, 0, 83, 4), (12, 0, 81, 2), (12, 2, 79, 2), (13, 0, 76, 2),
+             (13, 2, 79, 2), (14, 0, 78, 4), (15, 0, 75, 4)]
+    O.tune(climb, "trumpet", -7, 0.15, -12)
+    O.tune(climb, "horn", -8, -0.15, -24)
+    O.tune(climb, "violins", -10, 0.3)
+    big_hit(O, 32, "Am", -7)
+    for b in (62, 62.5, 63, 63.5):
+        O.ch("trumpetStac", tones("B", 66), b, 0.4, -9)
+    return O.render(1.1, 0.16, -13)
 
 
 def mission_theme():
-    T = Track(96, 16)
+    # a mission: a ticking pizzicato clock, low strings, the villain motif sneaking on clarinet then horns
+    O = Orch(96, 16)
     prog = ["Dm", "Dm", "Bb", "Bb", "Gm", "Gm", "A", "A"] * 2
-    roots = {"Dm": 38, "Bb": 34, "Gm": 31, "A": 33}
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        T.put(pad([m + 12 for m in ch], 4 * T.beat, 1000), b0, -17, -0.2)
-        for k in range(8):  # a ticking low pulse: the clock is running
-            T.put(bass(roots[c], 0.3 * T.beat, 380), b0 + k * 0.5, -11 if k % 2 == 0 else -15)
-        for k in range(8):
-            T.put(hat(), b0 + k * 0.5, -20 if k % 2 else -17, 0.4)
+        strings_pad(O, b0, c, 4, -15, top=bar >= 8)
+        t = tones(c, 62)
+        for k in range(8):  # the clock
+            O.n("violinsPizz", t[k % 3] if k % 2 else t[0] + 12, b0 + k * 0.5, 0.5, -11 if k % 2 == 0 else -14, 0.3)
+        for k in range(4):
+            O.n("bassPizz", ROOT[c] - (12 if ROOT[c] >= 40 else 0), b0 + k, 1, -7 if k % 2 == 0 else -11)
+        O.hit("timpSoft", b0, -10)
         if bar >= 8:
-            T.put(kick(), b0, -10)
-            T.put(kick(), b0 + 1.5, -14)
-            T.put(snare(), b0 + 3, -14, 0.1)
-    for bar, beat, m in ((2, 0, 74), (2, 1, 77), (2, 2, 76), (3, 0, 69), (6, 0, 74), (6, 1, 77), (6, 2, 79), (7, 0, 73),
-                         (10, 0, 74), (10, 1, 77), (10, 2, 76), (11, 0, 69), (14, 0, 77), (14, 1, 76), (14, 2, 74), (15, 0, 73)):
-        T.put(piano(m, 2, 1.6), bar * 4 + beat, -9, 0.15)
-    return T.render(1.8, 0.24, -16)
+            O.hit("timpMid", b0 + 2.5, -12)
+            drum_kit(O, b0, (0, 1.5), (3,), -15, hats=False)
+    O.tune(tr(VILLAIN, -12, 0), "clarinet", -8, 0.1)
+    O.tune(tr(VILLAIN, -12, 4), "bassoonStac", -11, -0.1, legato=0.6)
+    O.swell(32, -10)
+    O.tune(tr(VILLAIN, 0, 8), "horn", -7, -0.1, -12)
+    O.tune(tr(VILLAIN, 0, 12), "trumpet", -9, 0.15)
+    O.tune(tr(VILLAIN, -12, 12), "horn", -9, -0.15)
+    big_hit(O, 32, "Dm", -9)
+    return O.render(1.8, 0.24, -16)
 
 
 def chase_theme():
-    T = Track(156, 16)
+    # the chase: racing spiccato and snare, the hero motif in A minor on trumpets, stingers into every phrase
+    O = Orch(156, 16)
     prog = ["Am", "F", "G", "Em"] * 2 + ["F", "G", "Am", "Am", "F", "G", "A", "A"]
-    roots = {"Am": 45, "F": 41, "G": 43, "Em": 40, "A": 45}
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        r = roots[c]
-        for k in range(8):  # octave-jumping eighths
-            T.put(bass(r + (12 if k % 2 else 0), 0.42 * T.beat, 800), b0 + k * 0.5, -9)
+        low_drive(O, b0, c, -8)
+        t = tones(c, 69)
+        for k in range(16):
+            O.n("violinsSpic", t[[0, 1, 2, 1][k % 4]], b0 + k * 0.25, 0.22, -13 if k % 4 else -10, 0.3, vel=3)
+        brass_stabs(O, b0, c, (0, 2.5), -10)
+        drum_kit(O, b0, (0, 1, 2, 3), (1, 3), -8)
         for k in range(4):
-            T.put(kick(), b0 + k, -6)
-            T.put(snare(), b0 + k + 0.5, -11 if k % 2 == 0 else -8, 0.1)
-            for e in (0.25, 0.75):
-                T.put(hat(), b0 + k + e, -17, -0.4)
+            O.hit("snareDrum", b0 + k + 0.5, -14, 0.1)
         if bar % 4 == 0:
-            T.put(crash(), b0, -10, 0.5)
-        arp = [ch[0] + 24, ch[1] + 24, ch[2] + 24, ch[1] + 24]
-        for k in range(8):
-            T.put(piano(arp[k % 4], 2, 0.4), b0 + k * 0.5, -15, -0.3 + 0.2 * (k % 4))
-    for bar, beat, m, d in ((8, 0, 76, 2), (8, 2, 77, 2), (9, 0, 79, 3), (9, 3, 77, 1), (10, 0, 76, 2), (10, 2, 72, 2),
-                            (11, 0, 76, 4), (12, 0, 77, 2), (12, 2, 79, 2), (13, 0, 81, 3), (13, 3, 79, 1), (14, 0, 81, 2),
-                            (14, 2, 83, 2), (15, 0, 81, 4)):
-        T.put(brass(m - 12, d * T.beat * 0.95, 2600), bar * 4 + beat, -8, 0.1)
-    return T.render(1.0, 0.14, -13)
+            O.hit("crash", b0, -10, 0.4)
+            O.hit("timpLow", b0, -6)
+        if bar % 4 == 3:
+            O.run(b0 + 4, 1, 69, 93, g=-14, scale=(9, 11, 0, 2, 4, 5, 7))
+    O.tune(tr(HERO[:11], -3, 0), "horn", -8, -0.1, -12)
+    tune = [(8, 0, 76, 2), (8, 2, 77, 2), (9, 0, 79, 3), (9, 3, 77, 1), (10, 0, 76, 2), (10, 2, 72, 2),
+            (11, 0, 76, 4), (12, 0, 77, 2), (12, 2, 79, 2), (13, 0, 81, 3), (13, 3, 79, 1), (14, 0, 81, 2),
+            (14, 2, 83, 2), (15, 0, 81, 4)]
+    O.tune(tune, "trumpet", -6, 0.15, -12)
+    O.tune(tune, "trombone", -8, -0.15, -24)
+    O.choir([57, 64, 69], 48, 8, -14)
+    O.swell(32, -8)
+    big_hit(O, 32, "F", -7)
+    return O.render(1.0, 0.14, -13)
 
 
 def ceremony_theme():
-    T = Track(100, 8)
-    prog = ["C", "F", "G", "C", "Am", "F", "G", "G"]
-    roots = {"C": 36, "F": 41, "G": 43, "Am": 45}
-    for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
+    # the Ceremony: the city's proud show, the hero motif in full on brass with timpani and choir
+    O = Orch(100, 8)
+    for bar, c in enumerate(HERO_CHORDS):
         b0 = bar * 4
-        T.put(pad([m + 12 for m in ch], 4 * T.beat, 1800), b0, -18, 0.2)
-        T.put(bass(roots[c], 1.8 * T.beat, 420), b0, -9)
-        T.put(bass(roots[c] + 7, 1.8 * T.beat, 420), b0 + 2, -11)
-        T.put(tom(70), b0, -9)  # a timpani hit on each bar: a stately show
-        T.put(tom(70), b0 + 2.5, -14)
-        T.put(snare(), b0 + 3.75, -18, 0.2)
-        for m in ch:  # a held brass chord: the city's proud show
-            T.put(brass(m + 12, 3.6 * T.beat, 1800), b0, -17, -0.2)
-    for bar, beat, m, d in ((0, 0, 72, 1), (0, 1, 76, 1), (0, 2, 79, 2), (1, 0, 77, 1.5), (1, 1.5, 76, 0.5), (1, 2, 74, 2),
-                            (2, 0, 74, 1), (2, 1, 76, 1), (2, 2, 79, 2), (3, 0, 84, 4), (4, 0, 81, 1.5), (4, 1.5, 79, 0.5),
-                            (4, 2, 76, 2), (5, 0, 77, 2), (5, 2, 81, 2), (6, 0, 79, 3), (7, 0, 74, 4)):
-        T.put(brass(m, d * T.beat * 0.94, 2600), bar * 4 + beat, -8, 0.05)
-    if True:
-        T.put(crash(), 0, -14, 0.4)
-    return T.render(2.0, 0.26, -15)
+        strings_pad(O, b0, c, 4, -12)
+        O.ch("trombone", tones(c, 48), b0, 3.8, -12, -0.2)
+        O.n("tuba", ROOT[c] - (12 if ROOT[c] >= 36 else 0), b0, 3.8, -10)
+        O.hit("timpLow", b0, -6)
+        O.hit("timpMid", b0 + 2.5, -11)
+        O.hit("snareDrum", b0 + 3.5, -14, 0.1)
+        O.hit("snareDrum", b0 + 3.75, -12, 0.1)
+        O.choir(tones(c, 60), b0, 4, -17, 0, "ah", 0.4)
+        if bar % 4 == 0:
+            O.hit("crash", b0, -10, 0.4)
+    O.tune(HERO, "trumpet", -5, 0.1)
+    O.tune(tr(HERO, -12), "horn", -6, -0.1)
+    O.tune(tr(HERO, 12), "piccoloStac", -16, 0.3, legato=0.5)
+    O.n("glock", 96, 12, 2, -12, 0.4)
+    O.run(16, 1.5, 60, 84, g=-11)
+    O.swell(32, -10)
+    return O.render(2.0, 0.26, -15)
 
 
 def deep_theme():
-    T = Track(70, 8)
+    # the deep: slow strings and an 'oh' choir, harp drops, a flute far above
+    O = Orch(70, 8)
     prog = ["Dm", "Bb", "F", "A"] * 2
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        T.put(pad([m for m in ch] + [ch[0] + 12], 4 * T.beat, 650), b0, -14, -0.3)
-        T.put(pad([ch[1] + 24], 4 * T.beat, 1200), b0, -24, 0.4)
-        for k, m in enumerate((ch[0] + 24, ch[2] + 24, ch[1] + 36)):
-            T.put(piano(m, 1, 3.0), b0 + k * 1.33, -14, -0.4 + 0.4 * k)
-    return T.render(3.4, 0.45, -18)
+        strings_pad(O, b0, c, 4, -11)
+        O.n("celli", ROOT[c] + (0 if ROOT[c] >= 36 else 12) - 12, b0, 4, -10, -0.2)
+        O.choir(tones(c, 57), b0, 4, -15, 0.1, "oh", 1.2)
+        for k, m in enumerate(tones(c, 74)):
+            O.n("harp", m, b0 + k * 1.33, 3, -12, -0.4 + 0.4 * k)
+        if bar % 4 == 0:
+            O.hit("timpSoft", b0, -14)
+    O.tune([(1, 0, 81, 2), (1, 2, 77, 2), (2, 0, 76, 4), (3, 0, 73, 4), (5, 0, 81, 2), (5, 2, 82, 2), (6, 0, 81, 4),
+            (7, 0, 76, 4)], "flute", -13, 0.3)
+    return O.render(3.4, 0.45, -18)
 
 
 def hq_theme():
-    T = Track(90, 8)
+    # the HQ and the creator: a cheeky pizzicato and bassoon tune, clarinet answers, glockenspiel winks
+    O = Orch(90, 8)
     prog = ["F", "Em", "Dm", "C"] * 2
-    roots = {"F": 41, "Em": 40, "Dm": 38, "C": 36}
     for bar, c in enumerate(prog):
-        ch = chords_of([c])[0]
         b0 = bar * 4
-        for st in (0, 1.5, 2.5):  # soft piano comping
-            for m in ch:
-                T.put(piano(m + 12, 1, 1.2), b0 + st, -13, -0.1)
-        T.put(bass(roots[c], 1.4 * T.beat, 300), b0, -11)
-        T.put(bass(roots[c] + 7, 0.9 * T.beat, 300), b0 + 2.5, -13)
-        T.put(kick(), b0, -15)
-        T.put(kick(), b0 + 2.5, -18)
-        T.put(snare(), b0 + 1, -21, 0.2)
-        T.put(snare(), b0 + 3, -21, 0.2)
-        for k in range(4):
-            T.put(hat(), b0 + k + 0.5, -23, -0.4)
-    for bar, beat, m in ((1, 0, 76), (1, 2, 74), (3, 0, 72), (3, 2, 71), (5, 0, 76), (5, 2, 77), (7, 0, 72)):
-        T.put(piano(m + 12, 2, 1.8), bar * 4 + beat, -12, 0.25)
-    return T.render(1.6, 0.22, -17)
+        for s in (0, 1, 2, 3):
+            O.n("bassPizz", ROOT[c] - (12 if ROOT[c] >= 40 else 0) + (7 if s % 2 else 0), b0 + s, 1, -7)
+        for s in (0.5, 1.5, 2.5, 3.5):
+            O.ch("violinsPizz", tones(c, 62), b0 + s, 0.5, -11, 0.3)
+        O.ch("violas", tones(c, 55), b0, 4, -19, 0.1)
+        O.hit("timpSoft", b0, -14)
+        drum_kit(O, b0, (0, 2.5), (1, 3), -19, hats=True)
+    tune = [(0, 0, 65, .5), (0, .5, 69, .5), (0, 1, 72, 1), (0, 2.5, 69, .5), (0, 3, 70, 1), (1, 0, 67, 1.5),
+            (1, 2, 71, 1), (1, 3, 72, 1), (2, 0, 74, .5), (2, .5, 72, .5), (2, 1, 69, 1), (2, 2, 65, 1.5), (3, 0, 67, 3)]
+    O.tune(tr(tune, -12), "bassoonStac", -8, -0.15, legato=0.6)
+    O.tune(tr(tune, 0, 4), "clarinetStac", -9, 0.15, legato=0.6)
+    for bar, beat, m in ((3, 3, 91), (7, 3, 96)):
+        O.n("glock", m, bar * 4 + beat, 1, -12, 0.4)
+    return O.render(1.6, 0.22, -17)
 
 
 # -- the boss warning (nate's playtest 2026-11-21: "I absolutely hate that alarm noise"): the siren is gone; a world boss
-# is called by a deep brass swell over a low drum hit instead (Config.Audio.sounds.bossWarning plays this region)
+# is called by a deep brass swell over a low drum hit instead (Config.Audio.sounds.bossWarning plays this region);
+# 2026-11-21 orchestral: low brass and a timpani roll into a gong and bass drum
 def boss_horn():
-    T = Track(120, 2, tail=0.1)
-    T.len = 3.8
-    for m, g, pan, cut in ((31, -6, -0.2, 500), (38, -9, 0.2, 650), (43, -13, 0.0, 900)):
-        T.put(brass(m, 2.6, cut), 0.1, g, pan)
-    T.put(brass(43, 1.4, 1200), 0.1, -18, -0.3)  # a hint of edge on the top so it carries on a phone speaker
-    T.put(kick(), 0.1, -3)
-    T.put(tom(55), 0.1, -7, 0.1)
-    T.put(tom(41), 1.1, -12, -0.1)
-    y = T.render(1.8, 0.3, -13)
+    O = Orch(120, 2, tail=0.1)
+    O.T.len = 3.8
+    O.T.put(orch.hit("timpRoll")[: int(0.9 * SR)] * np.linspace(0.3, 1, int(0.9 * SR)), 0.0, -6)
+    O.ch("trombone", [43, 50], 0.2, 5.0, -4, 0, rel=0.6)
+    O.n("tuba", 31, 0.2, 5.0, -4, 0, rel=0.6)
+    O.ch("horn", [55, 62], 0.2, 5.0, -8, 0, rel=0.6)
+    O.hit("gong", 2.0, -6)
+    O.hit("bassDrum", 2.0, -3)
+    O.hit("timpLow", 2.0, -4)
+    O.choir([43, 50, 55], 2.0, 3.0, -14, 0, "oh")
+    y = O.render(1.8, 0.3, -13)
     n = len(y)
     y[:int(0.08 * SR)] *= np.linspace(0, 1, int(0.08 * SR))[:, None]
     y[-int(1.0 * SR):] *= np.linspace(1, 0, int(1.0 * SR))[:, None]
