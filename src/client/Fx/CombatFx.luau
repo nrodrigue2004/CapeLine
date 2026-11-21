@@ -6074,6 +6074,291 @@ SUPER.maelstrom = function(x) -- Magnetism Iron Maelstrom: a vortex of field lin
 		end)
 	end)
 end
+---------------------------------------------------------------------------
+-- Energy (Elemental, 2026-11-21): raw kinetic and cosmic energy, absorbed and let go. Magenta plasma round a
+-- white-hot core, hexagon cells of hard energy and flat kinetic shock rings; every look keeps the white core in it
+-- (Volt stays forked lightning, Light prisms and rays, the Martial Artist's ki a warm gold aura, Reality's magenta is
+-- flat comic ink). PLACEHOLDER ART: part-built until the VFX pass. Kinetic Sink's glow, Burn Bright's outline, the
+-- primed things' outline, Hex Barrier's panels and the release and detonation moments are Fx.EnergyFx's.
+---------------------------------------------------------------------------
+local NRG = F.energy
+local NRG_HOT = rgb(NRG.hot)
+
+-- a hexagon of six neon bars in cf's XY plane (circumradius r), fading after `life` s
+local function hexRim(cf: CFrame, r: number, color: Color3, life: number, width: number?)
+	local side = r -- a regular hexagon's side is its circumradius
+	local inner = r * 0.866
+	for k = 0, 5 do
+		local a = math.rad(k * 60)
+		local bar = part(
+			Vector3.new(side, width or 0.14, width or 0.14),
+			cf * CFrame.Angles(0, 0, a) * CFrame.new(0, inner, 0),
+			color
+		)
+		fade(bar, life * 0.5, nil, life * 0.5)
+	end
+end
+
+PIECE.hexcell = function(s: number, c: Color3): BasePart
+	-- Energy: a glowing hexagon cell of hard energy: three crossed slabs make the hexagon, a white-hot rim on top
+	local r = s * 0.5
+	local main = part(Vector3.new(r * 1.732, r, s * 0.12), CFrame.new(), c)
+	main.Material = Enum.Material.ForceField
+	local subs: { BasePart } = {}
+	for k = 1, 2 do
+		local p = part(Vector3.new(r * 1.732, r, s * 0.12), CFrame.Angles(0, 0, math.rad(60 * k)), c)
+		p.Material = Enum.Material.ForceField
+		table.insert(subs, p)
+	end
+	local core = part(Vector3.new(r * 0.9, r * 0.9, s * 0.14), CFrame.new(), NRG_HOT, Enum.PartType.Ball)
+	table.insert(subs, core)
+	for _, p in subs do
+		p.Anchored = false
+		p.Massless = true
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = main, p
+		w.Parent = p
+		p.Parent = main
+	end
+	main:GetPropertyChangedSignal("Transparency"):Connect(function()
+		for _, p in subs do
+			p.Transparency = math.max(main.Transparency, if p == core then 0.3 else 0)
+		end
+	end)
+	-- a tween that shrinks or grows the cell scales its slabs and core with it
+	local base = main.Size.X
+	local sizes = {}
+	for i, p in subs do
+		sizes[i] = p.Size
+	end
+	main:GetPropertyChangedSignal("Size"):Connect(function()
+		local k = main.Size.X / base
+		for i, p in subs do
+			p.Size = sizes[i] * k
+		end
+	end)
+	return main
+end
+
+HEAD.plasmaorb = function(from, to, style, color, accent, s) -- Energy: a wobbling orb of plasma, a white-hot core
+	local t = flightTime(from, to, 170)
+	local core = part(
+		Vector3.one * 0.7 * s,
+		CFrame.new(from),
+		if anime(style) then WHITE else accent,
+		Enum.PartType.Ball
+	)
+	local shell = part(Vector3.one * 1.5 * s, CFrame.new(from), color, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	fly(core, from, to, t, 0)
+	fly(shell, from, to, t, 3)
+	TweenService:Create(
+		shell,
+		TweenInfo.new(t / 3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
+		{ Size = Vector3.new(1.8, 1.25, 1.6) * s }
+	):Play()
+	-- a kinetic ripple rides behind it, standing across the flight
+	local rip = PIECE.ring(1.4 * s, color)
+	rip.Transparency = 0.35
+	fly(rip, from, to, t, 0, 0.03, ACROSS)
+	if anime(style) then
+		beam(from, to, 0.05, WHITE, t + 0.05)
+	end
+end
+
+MARK.kineticring = function(pos, style, color, accent, s) -- Energy: a flat shock ring snaps out, a hex flash inside
+	local cf = facing(pos)
+	disc(pos, cf.LookVector, 2.6 * s, if anime(style) then WHITE else color, 0.22, 0.12)
+	task.delay(0.04, function()
+		disc(pos, cf.LookVector, 1.4 * s, accent, 0.16, 0.06)
+	end)
+	hexRim(cf, 0.9 * s, accent, 0.18)
+	FxLib.emit("plasma", color, pos, 3)
+	FxLib.emit("hexmote", accent, pos, 1)
+end
+
+CAST.plasmacore = function(o, _feet, d, style, color, accent) -- Energy: a white-hot core gathers between the hands
+	local at = o + d * 1.3
+	local core =
+		part(Vector3.one * 0.3, CFrame.new(at), if anime(style) then WHITE else accent, Enum.PartType.Ball)
+	TweenService:Create(core, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Size = Vector3.one * 1.1 }):Play()
+	fade(core, 0.15, { Size = Vector3.one * 1.6 }, 0.2)
+	local right = d:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	for k = 1, FxLib.pieces(4) do
+		local a = k / 4 * math.pi * 2
+		local from = at + (right * math.cos(a) + UP * math.sin(a)) * 2.2
+		local glob = part(Vector3.one * 0.45, CFrame.new(from), color, Enum.PartType.Ball)
+		fade(glob, 0.2, { CFrame = CFrame.new(at), Size = Vector3.one * 0.15 })
+	end
+end
+CAST.absorbfield = function(o, feet, _d, style, color, accent) -- Kinetic Sink: the air is drawn into the chest
+	local shell = part(Vector3.one * 9, CFrame.new(o), color, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	shell.Transparency = 0.3
+	fade(shell, 0.35, { Size = Vector3.one * 2.5 })
+	for k = 1, FxLib.pieces(6) do
+		local a = k / 6 * math.pi * 2
+		local from = o + Vector3.new(math.cos(a) * 5, math.sin(a * 2) * 2, math.sin(a) * 5)
+		local streak =
+			part(Vector3.new(0.14, 0.14, 2), CFrame.lookAt(from, o), if anime(style) then WHITE else accent)
+		fade(
+			streak,
+			0.25,
+			{ CFrame = CFrame.lookAt(o + (from - o) * 0.15, o), Size = Vector3.new(0.05, 0.05, 0.6) }
+		)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 3.5, color, 0.3, 0.08)
+end
+CAST.primeglow = function(o, _feet, d, style, color, accent) -- Primed Pitch: the hand charges a crackling plasma ball
+	local hand = o + d * 1.4 + UP * 0.6
+	local ball = part(Vector3.one * 0.8, CFrame.new(hand), color, Enum.PartType.Ball)
+	ball.Material = Enum.Material.ForceField
+	TweenService:Create(ball, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 1.9 }):Play()
+	fade(ball, 0.15, nil, 0.25)
+	hexRim(CFrame.lookAt(hand, hand + d), 0.8, accent, 0.3)
+	crossBars(CFrame.new(hand), 2.2, 0.08, if anime(style) then WHITE else accent, 0.2, 20)
+	FxLib.emit("plasma", color, hand, 2)
+end
+CAST.lancecharge = function(o, _feet, d, style, color, accent) -- Energy Lance: a spear of light drawn out of the air
+	local mid = o + d * 1.5
+	local spear = part(
+		Vector3.new(0.18, 0.18, 0.4),
+		CFrame.lookAt(mid, mid + d),
+		if anime(style) then WHITE else accent
+	)
+	TweenService
+		:Create(spear, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Size = Vector3.new(0.22, 0.22, 5.5) })
+		:Play()
+	fade(spear, 0.12, nil, 0.2)
+	local sheath = part(Vector3.new(0.5, 0.5, 0.4), CFrame.lookAt(mid, mid + d), color)
+	sheath.Material = Enum.Material.ForceField
+	TweenService
+		:Create(sheath, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Size = Vector3.new(0.6, 0.6, 5) })
+		:Play()
+	fade(sheath, 0.15, nil, 0.2)
+	local tip = part(Vector3.one * 0.5, CFrame.new(mid + d * 2.8), accent, Enum.PartType.Ball)
+	fade(tip, 0.2, { Size = Vector3.one * 1.2 }, 0.1)
+end
+CAST.hexweave = function(o, _feet, d, style, color, accent) -- Hex Barrier: hex cells fly out and click into a panel
+	local at = o + d * 5
+	local cf = CFrame.lookAt(at, at - d)
+	local spots = { { 0, 0 }, { 1.5, 0.866 }, { -1.5, 0.866 }, { 1.5, -0.866 }, { -1.5, -0.866 } }
+	for k = 1, math.min(#spots, FxLib.pieces(5)) do
+		local sp = spots[k]
+		local cell = PIECE.hexcell(1.9, if k == 1 then accent else color)
+		cell.CFrame = CFrame.new(o + d * 1.2)
+		TweenService:Create(cell, TweenInfo.new(0.14 + k * 0.03, Enum.EasingStyle.Back), {
+			CFrame = cf * CFrame.new(sp[1], sp[2], 0),
+		}):Play()
+		fade(cell, 0.2, nil, 0.35)
+	end
+	if anime(style) then
+		hexRim(cf, 2.6, WHITE, 0.35, 0.1)
+	end
+end
+CAST.brightburn = function(o, feet, _d, style, color, accent) -- Burn Bright: magenta flame rolls up the body
+	for k = 1, FxLib.pieces(6) do
+		local a = k / 6 * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 1.4, 0.4, math.sin(a) * 1.4)
+		local tongue =
+			part(Vector3.new(0.35, 0.8, 0.35), CFrame.new(at), if k % 2 == 0 then accent else color)
+		fade(
+			tongue,
+			0.35,
+			{ CFrame = CFrame.new(at + Vector3.new(0, 4.5, 0)), Size = Vector3.new(0.15, 2.4, 0.15) }
+		)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 3, if anime(style) then WHITE else color, 0.3, 0.12)
+	FxLib.emit("plasma", color, o, 2)
+end
+
+DASH.pulsewake = function(from, to, style, color, accent) -- Energy: flat shock rings left along the way, one by one
+	local d = to - from
+	local n = math.clamp(math.floor(d.Magnitude / 12), 2, 5)
+	for k = 0, n do
+		local at = from:Lerp(to, k / n)
+		task.delay(k * 0.05, function()
+			disc(
+				at - Vector3.new(0, 2, 0),
+				UP,
+				3.2,
+				if anime(style) and k % 2 == 0 then WHITE else color,
+				0.3,
+				0.1
+			)
+		end)
+	end
+	FxLib.emit("plasma", accent, to, 2)
+end
+
+SUPER.supernova = function(x) -- Energy Go Nova: the hero goes white-hot, rings of energy flatten the block outward
+	local row = A.list.GoNova
+	local dur = (row and row.duration) or 2.4
+	local tick = (row and row.tick) or 0.6
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 1, 0)
+	local at = x.c + Vector3.new(0, 3, 0)
+	-- the little sun: a white core in a magenta shell, swelling the whole time
+	local core = part(Vector3.one * 1.5, CFrame.new(at), WHITE, Enum.PartType.Ball)
+	local shell = part(Vector3.one * 3, CFrame.new(at), x.color, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	TweenService:Create(core, TweenInfo.new(dur, Enum.EasingStyle.Quad), { Size = Vector3.one * 6 }):Play()
+	TweenService:Create(shell, TweenInfo.new(dur, Enum.EasingStyle.Quad), { Size = Vector3.one * 11 }):Play()
+	-- the rings: one a tick, each one further out than the last (the server's rings, SoundRules.ringRadius), and the
+	-- preset's extra thin rings between them
+	local rings = (row and row.rings) or 4
+	local extra = NRG.novaRings[QualityController.name] or NRG.novaRings.medium
+	for k = 1, rings do
+		task.delay((k - 1) * tick, function()
+			local reach = x.r * k / rings
+			ring(
+				floor + Vector3.new(0, 0.3, 0),
+				reach,
+				if an and k % 2 == 0 then WHITE else x.color,
+				tick + 0.2,
+				0.9
+			)
+			disc(floor + Vector3.new(0, 0.6, 0), UP, reach * 0.9, x.accent, tick, 0.3)
+			FxLib.dust(floor, reach * 0.5, Color3.fromRGB(150, 140, 150))
+			for j = 1, math.min(extra, 3) - 1 do
+				task.delay(j * 0.08, function()
+					ring(floor + Vector3.new(0, 1 + j, 0), reach * (0.7 + j * 0.1), x.accent, tick, 0.2)
+				end)
+			end
+		end)
+	end
+	-- hex shards of the hero's shell spin off as it builds
+	for i = 1, FxLib.pieces(8) do
+		local a = i / 8 * math.pi * 2
+		local cell = PIECE.hexcell(1.6, if i % 2 == 0 then x.color else x.accent)
+		cell.CFrame = CFrame.new(at)
+		local out = Vector3.new(math.cos(a), 0.3 + (i % 3) * 0.2, math.sin(a))
+		TweenService
+			:Create(cell, TweenInfo.new(dur * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				CFrame = CFrame.new(at + out * x.r * 0.4) * CFrame.Angles(a, a * 2, 0),
+			})
+			:Play()
+		fade(cell, 0.3, nil, dur * 0.8)
+	end
+	-- the collapse: the sun drops into a point, then the last blast throws the whole block up
+	task.delay(dur, function()
+		TweenService:Create(core, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Size = Vector3.one * 0.5,
+		}):Play()
+		fade(shell, 0.15)
+		fade(core, 0.1, nil, 0.12)
+		task.delay(0.12, function()
+			local flash = part(Vector3.one * 4, CFrame.new(at), WHITE, Enum.PartType.Ball)
+			fade(flash, 0.45, { Size = Vector3.one * x.r * 1.1 })
+			disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.15, if an then WHITE else x.color, 0.55, 0.7)
+			column(floor, 8, x.color, x.style, 0.5)
+			bits(floor + Vector3.new(0, 3, 0), "hexcell", 8, 1.6, 30, x.accent, x.style, 0.8, nil, 0.9)
+			FxLib.burst(x.c, x.r, "Energy", x.color, true)
+			FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(150, 140, 150))
+		end)
+	end)
+end
 SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over the street rips up the block, then bursts
 	local dur = (A.list.Singularity and A.list.Singularity.duration) or 3
 	local an = anime(x.style)

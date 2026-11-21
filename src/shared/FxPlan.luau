@@ -248,6 +248,7 @@ FxPlan.HEADS = {
 	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
 	"lodestone", -- Magnetism (2026-11-21): a spun slug of iron filings, half red and half blue, a spiral behind it
+	"plasmaorb", -- Energy (2026-11-21): a wobbling orb of magenta plasma round a white-hot core, a kinetic ripple behind
 }
 FxPlan.MARKS = {
 	"none",
@@ -280,6 +281,7 @@ FxPlan.MARKS = {
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
 	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
+	"kineticring", -- Energy (2026-11-21): a flat kinetic shock ring snaps out of the hit, a hexagon flash at its heart
 }
 FxPlan.CASTS = {
 	"none",
@@ -372,6 +374,16 @@ FxPlan.CASTS = {
 	"scrapring",
 	"ripfield",
 	"repelpush",
+	-- Energy (2026-11-21): a white-hot core gathers between the hands, plasma spiralling into it (the path's); the
+	-- body's outline glows and plasma streams into the chest (Kinetic Sink); the hand charges a ball of plasma that
+	-- sparks (Primed Pitch); a spear of white light is drawn out of the air between both hands (Energy Lance); hexagon
+	-- cells weave together into a panel ahead (Hex Barrier); a flare of magenta flame rolls up the body (Burn Bright)
+	"plasmacore",
+	"absorbfield",
+	"primeglow",
+	"lancecharge",
+	"hexweave",
+	"brightburn",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
@@ -379,6 +391,7 @@ FxPlan.CASTS = {
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
 -- fieldline (Magnetism, 2026-11-21): red and blue field lines arc over where the hero went
+-- pulsewake (Energy, 2026-11-21): flat kinetic shock rings left along the way, each one a beat after the last
 FxPlan.DASHES = {
 	"none",
 	"afterimage",
@@ -391,6 +404,7 @@ FxPlan.DASHES = {
 	"stampede",
 	"sketch",
 	"fieldline",
+	"pulsewake",
 }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
@@ -419,6 +433,7 @@ FxPlan.PIECES = {
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
 	"scrap", -- Magnetism (2026-11-21): a bent plate of scrap metal with a rivet
+	"hexcell", -- Energy (2026-11-21): a glowing hexagon cell of hard energy with a white-hot rim
 }
 FxPlan.SUPERS = {
 	"none",
@@ -451,6 +466,7 @@ FxPlan.SUPERS = {
 	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
 	"maelstrom", -- Magnetism Iron Maelstrom (2026-11-21): a vortex of field lines crushes cars and robots into a ball
+	"supernova", -- Energy Go Nova (2026-11-21): the hero goes white-hot and rings of energy flatten the block outward
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -524,6 +540,8 @@ FxPlan.TRAILS = {
 	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
 	"filingstream", -- Magnetism (2026-11-21): iron filings stream along the flight in a spiral
 	"polarline", -- Magnetism: a red-to-blue field line strings out behind and snaps
+	"plasmastream", -- Energy (2026-11-21): magenta plasma drips off the shot's path and fades upward
+	"lancetrail", -- Energy: a white-hot streak with a magenta sheath burns along the lance's line
 }
 FxPlan.HITS = {
 	"none",
@@ -633,6 +651,16 @@ FxPlan.HITS = {
 	"platepeel",
 	"repelblast",
 	"scrapcrush",
+	-- Energy (2026-11-21): a plasma pop with a ripple, a ground shock ring with dust, a white-hot release blast,
+	-- a primed thing's detonation, a lance's pierce, hexagon cells cracking off, a burning detonation, a nova ring
+	"plasmapop",
+	"boundring",
+	"sinkblast",
+	"primeblast",
+	"lancepierce",
+	"hexcrack",
+	"brightpop",
+	"novaring",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -692,6 +720,14 @@ FxPlan.FLAIRS = {
 	"scraprise", -- Magnetism: bolts and hubcaps lift off the ground round the hero
 	"ripclaw", -- Magnetism: field-line claws hook out of the hand and pull back
 	"redpole", -- Magnetism: a red pole flares between both thrust palms
+	"plasmaflick", -- Energy (2026-11-21): a glob of plasma flicked off the palm, the fingers glowing
+	"coilrings", -- Energy: shock rings coil tight round the feet before the bound
+	"drinkglow", -- Energy: the body's edges glow and the air round it is drawn in
+	"chargehand", -- Energy: the open hand crackles with a magenta charge, a hex flash in the palm
+	"lancedraw", -- Energy: a line of white light stretches between both hands
+	"hexflash", -- Energy: three hexagon cells flash round the forearm like a bracer
+	"flareup", -- Energy: magenta flame licks up both arms
+	"novacore", -- Energy: a tiny white sun swells in the chest
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
@@ -715,6 +751,7 @@ FxPlan.SCREENS = {
 	"roar",
 	"comicpage",
 	"fieldlines", -- Magnetism Iron Maelstrom (2026-11-21): curved field lines sweep in from the screen's edges
+	"novaflash", -- Energy Go Nova (2026-11-21): the screen goes white-hot, then magenta rings sweep out from its middle
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)

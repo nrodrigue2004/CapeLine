@@ -1358,6 +1358,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Morph = { aimed = "graspYank", around = "snareRise", self = "armsSprout", move = "wingBurst" }, -- Morph (2026-11-21)
 	Reality = { aimed = "glitchChop", around = "duckSnap", self = "cutoutTada", move = "sketchStep" }, -- Reality (2026-11-21)
 	Magnet = { aimed = "repelThrust", around = "ripTear", self = "orbitSweep", move = "plateHop" }, -- Magnetism (2026-11-21)
+	Energy = { aimed = "pitchWind", around = "novaRise", self = "sinkOpen", move = "pulseCrouch" }, -- Energy (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1570,6 +1571,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	PlateRipper = "ripTear",
 	RepelWave = "repelThrust",
 	IronMaelstrom = "maelstromWind",
+	-- Energy (2026-11-21)
+	PulseBound = "pulseCrouch",
+	KineticSink = "sinkOpen",
+	PrimedPitch = "pitchWind",
+	EnergyLance = "lanceHurl",
+	HexBarrier = "hexPlant",
+	BurnBright = "burnFlex",
+	GoNova = "novaRise",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1600,6 +1609,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Morph = { "lashWhip", "lashWhipL" }, -- Tendril Lash (2026-11-21)
 	Reality = { "panelFlick", "panelFlickL" }, -- Panel Pop (2026-11-21)
 	Magnet = { "lodeFlick", "lodeFlickL" }, -- Lodestone Shot (2026-11-21)
+	Energy = { "kinFlick", "kinFlickL" }, -- Kinetic Bolt (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

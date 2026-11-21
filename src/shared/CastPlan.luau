@@ -322,8 +322,9 @@ function CastPlan.build(
 		local ty = world.groundY(tx, oy + dy * d + 5, tz) + 2
 		plan.ex, plan.ey, plan.ez = tx, ty, tz
 		plan.cx, plan.cy, plan.cz, plan.radius = tx, ty, tz, eff.radius
-		-- Sketch Drop (Reality, 2026-11-21) conjures what it throws: nothing is lifted
-		plan.thrown = if grab and not eff.conjure then grab.id else nil
+		-- Sketch Drop (Reality, 2026-11-21) conjures what it throws, and Primed Pitch (Energy) charges a street thing
+		-- instead (CombatService.primeHook): no robot is lifted
+		plan.thrown = if grab and not (eff.conjure or eff.prime) then grab.id else nil
 		plan.delay = 0.5
 	elseif shape == "field" then
 		local fx, fy, fz = ox, oy, oz

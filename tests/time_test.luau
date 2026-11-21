@@ -117,7 +117,7 @@ return function(T: any)
 				end
 			end
 		end
-		check(n >= 22 and n <= 26, string.format("about 24 (%d)", n))
+		check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("about 24 (%d)", n))
 		check(mine == 1 and A.list.RustOfAges.charge ~= nil, "Time's one charge-up power")
 		check(A.list.Crush.charge == nil and A.list.Repulse.charge ~= nil, "Gravity keeps Repulse")
 	end)

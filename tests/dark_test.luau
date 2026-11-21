@@ -122,7 +122,7 @@ return function(T: any)
 					end
 				end
 			end
-			check(n >= 22 and n <= 26, string.format("about 24 (%d)", n))
+			check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("about 24 (%d)", n))
 			check(mine == 1 and A.list.InkGrasp.charge ~= nil, "Dark's one charge-up power")
 			check(A.list.GroundSpark.charge == nil, "Ground Spark gave its charge up")
 			local volt = 0

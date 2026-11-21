@@ -5370,4 +5370,124 @@ C.maelstromWind = S({
 	dip = -1.4,
 })
 
+-- Energy (Elemental, 2026-11-21): springy and bright, a hero full of stored power. Kinetic Bolt cocks the palm at the
+-- shoulder and snaps it open forward, flicking a glob off the fingers; Pulse Bound sinks deep with both fists by the
+-- knees and springs up; Kinetic Sink throws both arms wide open (chest out, taking the hits) and pulls them into a
+-- hug; Primed Pitch rears back like a pitcher and whips one arm overhand; Energy Lance draws both hands back past the
+-- ear and hurls a javelin; Hex Barrier plants wide and punches one forearm up across the body like a shield; Burn
+-- Bright clenches both fists at the hips and flexes them up beside the head; Go Nova curls up small, then rises
+-- with the arms flung wide and the head back as the light bursts out of it.
+C.kinFlick = S({
+	dur = 0.36,
+	a = 0.28,
+	c = 0.46,
+	R = { w = { 100, 0, -40 }, h = { 88, 0, 15 }, f = { 15, 0, 20 }, e = { 70, 0, 0 }, wr = { -60, 0, 0 } },
+	L = { w = { 30, 0, 20 }, h = { 30, 0, -20 }, f = { 50, 0, -30 }, e = { 70, 0, 20 } },
+	waist = { { 6, 24, 0 }, { -6, -22, 0 }, { -2, -8, 0 } },
+	neck = { { 4, -10, 0 }, { -4, 10, 0 } },
+	legs = "set",
+	dip = -0.25,
+})
+C.kinFlickL = HeroMoves.mirror(C.kinFlick)
+C.pulseCrouch = S({
+	dur = 0.62,
+	a = 0.45,
+	c = 0.56,
+	f = 0.88,
+	R = { w = { 30, 0, 20 }, h = { -40, 0, 60 }, f = { -20, 0, 40 }, e = { 90, 0, 0 }, wr = { 0, 0, 20 } },
+	L = { w = { 30, 0, -20 }, h = { -40, 0, -60 }, f = { -20, 0, -40 }, e = { 90, 0, 0 }, wr = { 0, 0, -20 } },
+	waist = { { 50, 0, 0 }, { -16, 0, 0 }, { 6, 0, 0 } },
+	neck = { { -30, 0, 0 }, { 16, 0, 0 } },
+	legs = "squat",
+	lift = 1.1,
+	dip = -1.2,
+})
+C.sinkOpen = S({
+	dur = 0.8,
+	a = 0.42,
+	c = 0.64,
+	f = 0.9,
+	R = { w = { 10, 0, 10 }, h = { 60, 0, 100 }, f = { 80, 0, -30 }, e = { 20, 0, 0 }, wr = { 0, 0, 40 } },
+	L = { w = { 10, 0, -10 }, h = { 60, 0, -100 }, f = { 80, 0, 30 }, e = { 20, 0, 0 }, wr = { 0, 0, -40 } },
+	waist = { { -24, 0, 0 }, { 14, 0, 0 }, { 6, 0, 0 } },
+	neck = { { -28, 0, 0 }, { 14, 0, 0 } },
+	legs = "wide",
+	lift = 0.2,
+	dip = -0.4,
+})
+C.pitchWind = S({
+	dur = 0.68,
+	a = 0.42,
+	c = 0.55,
+	f = 0.88,
+	R = { w = { 150, 0, -60 }, h = { 160, 0, 20 }, f = { 40, 0, 40 }, e = { 100, 0, 0 }, wr = { -40, 0, 0 } },
+	L = { w = { 70, 0, -20 }, h = { 20, 0, -30 }, f = { 10, 0, -20 }, e = { 40, 0, 10 } },
+	waist = { { -14, 40, 0 }, { 26, -36, 0 }, { 16, -20, 0 } },
+	neck = { { 0, -30, 0 }, { 6, 26, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.lanceHurl = S({
+	dur = 0.72,
+	a = 0.48,
+	c = 0.58,
+	f = 0.9,
+	R = { w = { 140, 0, -80 }, h = { 100, 0, 0 }, f = { 70, 0, 30 }, e = { 60, 0, 0 }, wr = { 0, 0, 30 } },
+	L = { w = { 80, 0, -50 }, h = { 95, 0, -10 }, f = { 40, 0, -30 }, e = { 70, 0, 0 } },
+	waist = { { -10, 50, 0 }, { 20, -30, 0 }, { 12, -14, 0 } },
+	neck = { { 0, -40, 0 }, { 0, 20, 0 } },
+	legs = "stepL",
+	dip = -0.3,
+})
+C.hexPlant = S({
+	dur = 0.66,
+	a = 0.38,
+	c = 0.5,
+	f = 0.86,
+	R = { w = { 40, 0, 30 }, h = { 95, 0, -50 }, f = { 90, 0, -40 }, e = { 100, 0, 0 }, wr = { 0, 90, 0 } },
+	L = { w = { 20, 0, 20 }, h = { 70, 0, -10 }, f = { 60, 0, -20 }, e = { 110, 0, 0 } },
+	waist = { { 10, 20, 0 }, { -6, -26, 0 }, { 0, -16, 0 } },
+	neck = { { 6, 0, 0 }, { -6, 0, 0 } },
+	legs = "wide",
+	dip = -0.6,
+})
+C.burnFlex = S({
+	dur = 0.75,
+	a = 0.4,
+	c = 0.6,
+	f = 0.9,
+	R = { w = { -20, 0, 30 }, h = { 100, 0, 80 }, f = { 90, 0, 70 }, e = { 130, 0, 0 }, wr = { 0, 0, 30 } },
+	L = {
+		w = { -20, 0, -30 },
+		h = { 100, 0, -80 },
+		f = { 90, 0, -70 },
+		e = { 130, 0, 0 },
+		wr = { 0, 0, -30 },
+	},
+	waist = { { 16, 0, 0 }, { -18, 0, 0 }, { -8, 0, 0 } },
+	neck = { { 16, 0, 0 }, { -20, 0, 0 } },
+	legs = "set",
+	lift = 0.2,
+	dip = -0.5,
+})
+C.novaRise = S({
+	dur = 1.3,
+	a = 0.5,
+	c = 0.66,
+	f = 0.92,
+	R = { w = { 60, 0, 40 }, h = { 40, 0, 120 }, f = { 60, 0, 110 }, e = { 120, 0, 0 }, wr = { 0, 0, 40 } },
+	L = {
+		w = { 60, 0, -40 },
+		h = { 40, 0, -120 },
+		f = { 60, 0, -110 },
+		e = { 120, 0, 0 },
+		wr = { 0, 0, -40 },
+	},
+	waist = { { 40, 0, 0 }, { -30, 0, 0 }, { -12, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -40, 0, 0 }, { -10, 0, 0 } },
+	legs = "kneel",
+	lift = 1,
+	dip = -1.5,
+})
+
 return HeroMoves

@@ -126,7 +126,7 @@ return function(T: any)
 					end
 				end
 			end
-			check(n >= 22 and n <= 26, string.format("in range (%d)", n))
+			check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("in range (%d)", n))
 			check(mine == 1 and A.list.TendrilGrab.charge ~= nil, "Morph's one charge-up power")
 			check(A.list.Haymaker.charge == nil, "Haymaker gave its charge up")
 			local titan = 0

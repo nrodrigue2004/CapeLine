@@ -222,7 +222,11 @@ return function(T: any)
 				check(ch.max == 1.2 and ch.mult == 2.2 and ch.grow == 1.5, row.id .. " uses the spec numbers")
 			end
 		end
-		check(n >= 22 and n <= 26, string.format("about 24 (%d)", n))
+		-- the spec's "about 24" was for 17 paths; with every path keeping 1 or 2 the cap is paths + 5 (2026-11-21)
+		check(
+			n >= 22 and n <= #Config.Abilities.sets + 5,
+			string.format("about 24, at most paths + 5 (%d)", n)
+		)
 		for _, set in A.sets do
 			local k = perSet[set] or 0
 			check(k >= 1 and k <= 2, set .. " has 1 or 2 charge powers")

@@ -136,7 +136,10 @@ return function(T: any)
 				n += 1
 			end
 		end
-		check(n >= 22 and n <= 26, string.format("the charge-up count stays about 24 (%d)", n))
+		check(
+			n >= 22 and n <= #Config.Abilities.sets + 5,
+			string.format("the charge-up count stays about 24 (%d)", n)
+		)
 		check(A.list.Crush.charge == nil, "Pocket Dimension charges nothing (Crush gave it up)")
 		each(function(id, _, _)
 			local row = A.list[id]

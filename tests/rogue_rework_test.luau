@@ -229,7 +229,10 @@ return function(T: any)
 				n += 1
 			end
 		end
-		check(n >= 22 and n <= 26, string.format("the charge-up count stays about 24 (%d)", n))
+		check(
+			n >= 22 and n <= #Config.Abilities.sets + 5,
+			string.format("the charge-up count stays about 24 (%d)", n)
+		)
 		for _, id in { "Ricochet", "TrickShot", "GrappleYank", "ChainSickle" } do
 			check(A.list[id].charge ~= nil, id .. " keeps its charge-up")
 		end

@@ -32,6 +32,7 @@
 -- breaks the wall it meets (ImpactService.swingWall, inside the impact caps). After `max` swings, or with a held
 -- Basic, it is thrown; a live robot flies as knock "thrown" and smashes through the buildings it meets.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -1337,6 +1338,28 @@ function ThrowService.init()
 			end
 		end
 		return took
+	end
+	-- Primed Pitch (Energy, 2026-11-21; Shared.EnergyRules): the nearest car or prop in the Titan's reach of the
+	-- hero (any weight: raw energy lifts it) is charged and flown to `to` on the shared arc; it is tagged
+	-- "EnergyPrimed" while it flies so every device outlines it in glowing magenta (Fx.EnergyFx), and the blast is
+	-- CombatService's (its landing hit). Cars go through VehicleService.take, so traffic and resets stay its own.
+	CombatService.primeHook = function(hero: any, origin: Vector3, to: Vector3, delay: number): boolean
+		local id = ThrowMath.nearest(items, origin.X, origin.Y, origin.Z, T.titan.reach, function(kind)
+			return ThrowMath.canLift(T, kind, hero.classId, true, true)
+		end)
+		local it = id and items[id]
+		if not it or not takeIt(it) then
+			return false
+		end
+		local model = it.model
+		CollectionService:AddTag(model, "EnergyPrimed")
+		local from = Vector3.new(it.x, it.y + 2, it.z)
+		fly(it, from, to, delay, 12, hero, function()
+			CollectionService:RemoveTag(model, "EnergyPrimed")
+			scatter(to, T.weights[it.weight].radius, it.id)
+			ThrowService.Thrown:Fire(hero, it.kind, it.weight, 0)
+		end)
+		return true
 	end
 	Net.on("WorldGrab", function(player: Player, id: number)
 		local hero = HeroService.get(player)

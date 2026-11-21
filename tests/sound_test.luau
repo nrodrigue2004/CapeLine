@@ -117,7 +117,7 @@ return function(T: any)
 					end
 				end
 			end
-			check(n >= 22 and n <= 26, string.format("about 24 (%d)", n))
+			check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("about 24 (%d)", n))
 			check(mine == 1 and A.list.ShatterShriek.charge ~= nil, "Sound's one charge-up power")
 			check(A.list.Shatter.charge == nil and A.list.FrostNova.charge ~= nil, "Frost keeps Frost Nova's")
 		end

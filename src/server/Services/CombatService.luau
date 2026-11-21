@@ -52,6 +52,7 @@ local SoundRules = require(Shared:WaitForChild("SoundRules")) -- the Sound path 
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- the Reality path (Mystic, 2026-11-21)
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism path (Elemental, 2026-11-21)
+local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- the Energy path (Elemental, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -98,6 +99,8 @@ local CHEST = Vector3.new(0, 1.5, 0)
 
 -- Result kinds on the wire (r.k)
 local K = { CAST = 1, WINDUP = 2, TICK = 3, LAND = 4, ECHO = 5, END = 6, COMBO = 7, RIPOSTE = 8, CLASH = 9 }
+-- Burn Bright's detonations are drawn as its END records (Energy, 2026-11-21; Fx.EnergyFx)
+local OVER_NUM = A.list.BurnBright.num
 CombatService.KIND = K
 
 local losParams = RaycastParams.new()
@@ -1043,12 +1046,35 @@ local function iceRaft(hero: any, at: Vector3)
 	icePart(Vector3.new(f.size, 1.2, f.size), CFrame.new(at.X, y, at.Z), f.life, true, "raft")
 end
 
+-- Hex Barrier (Energy, 2026-11-21): a panel of hard magenta energy, tagged "HexLook" so every device dresses it
+-- with its hexagon cells and edges (Fx.EnergyFx); the same size, collision and life as a Snow Wall slab
+local function hexPart(size: Vector3, cf: CFrame, life: number, _collide: boolean?, _kind: string?): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.ForceField
+	local c = A.setColor.Energy or { 250, 40, 225 }
+	p.Color = Color3.fromRGB(c[1], c[2], c[3])
+	p.Transparency = 0.2
+	p.Size = size
+	p.CFrame = cf
+	CollectionService:AddTag(p, "HexLook")
+	p.Parent = partsFolder
+	Debris:AddItem(p, life)
+	return p
+end
+
 local function makeWall(hero: any, eff: any, num: number, pieces: { { number } })
 	local now = os.clock()
 	for _, pc in pieces do
 		local pos = Vector3.new(pc[1], pc[2], pc[3])
 		-- the wall stops shots, not heroes (no griefing doorways); IceFx dresses each slab with shards and snow
-		icePart(
+		-- (Hex Barrier's panels are hard energy instead: hexPart, the same size, and EnergyFx dresses them)
+		local slab = if eff.hex then hexPart else icePart
+		slab(
 			Vector3.new(6.5, 8, 1.6),
 			CFrame.new(pos) * CFrame.Angles(0, math.rad(pc[4]), 0),
 			eff.duration,
@@ -1235,7 +1261,58 @@ local function applyBuff(hero: any, eff: any, r: any)
 			EnemyService.applyStatus(c.id, "taunt", eff.duration, { src = hero.id })
 		end
 	end
-	if eff.burst then
+	if eff.absorb then
+		-- Kinetic Sink (Energy): the sink stores what the hero takes (HeroService.damage, after mitigation and PvP
+		-- compression) until it ends, then it all comes out as one blast round the hero, the fuller the harder
+		-- (EnergyRules.releaseMult, capped at a full store); r2.x = how full in percent (devices size the blast)
+		local store = EnergyRules.open(hero.maxHealth, eff.absorbFull or 0.5, os.clock() + eff.duration)
+		hero.kinetic = store
+		if hero.player then
+			hero.player:SetAttribute("EnergyStore", 0)
+		end
+		after(eff.duration, function()
+			if hero.kinetic == store then
+				hero.kinetic = nil
+				if hero.player then
+					hero.player:SetAttribute("EnergyStore", nil)
+				end
+			end
+			local p = HeroService.position(hero)
+			if not (hero.alive and p) then
+				return
+			end
+			local share = EnergyRules.share(store)
+			local radius = EnergyRules.releaseRadius(eff, store)
+			local r2 = record(hero, r.n, r.s, K.END, p + CHEST, r.d)
+			r2.c, r2.r, r2.x = p, radius, math.floor(share * 100 + 0.5)
+			local blast = {
+				set = eff.set,
+				slot = eff.slot,
+				status = "knockback",
+				knock = eff.knock or 12,
+				pvpCC = eff.pvpCC,
+			}
+			local n =
+				hitArea(hero, blast, r2, p, radius, (eff.burst or 1) * EnergyRules.releaseMult(eff, store))
+			if n > 0 then
+				HeroService.gainMeter(hero, "skillHit", n)
+			end
+			structural(eff, p, radius, 1, hero)
+			if hero.player and Config.Analytics.castSample > math.random() then
+				Analytics.event(
+					hero.player,
+					"energy_release",
+					math.floor(share * 100 + 0.5),
+					{ "sink", EnergyRules.storeBucket(share) }
+				)
+			end
+		end)
+	end
+	if eff.overcharge then
+		-- Burn Bright (Energy): the hero's basic hits detonate until it ends (resolve below)
+		hero.overcharge = EnergyRules.overcharge(eff, os.clock() + eff.duration)
+	end
+	if eff.burst and not eff.absorb then
 		-- Shatter Shell: the armor bursts when it ends
 		after(eff.duration, function()
 			local p = HeroService.position(hero)
@@ -1525,6 +1602,29 @@ local function resolve(
 		applyHit(hero, eff, r, h.c, h.coeff, h.primary, from, knockDir)
 	end
 	gainFor(hero, eff, #plan.hits)
+	if
+		eff.slot == "basic"
+		and not eff.weapon
+		and #plan.hits > 0
+		and EnergyRules.overcharged(hero.overcharge, now)
+	then
+		-- Burn Bright (Energy, 2026-11-21): the basic's first hits detonate, a burst round each that cracks the street
+		-- (any Elemental basic: a borrowed Burn Bright works too); drawn as Burn Bright's END (Fx.EnergyFx)
+		local o = hero.overcharge :: EnergyRules.Over
+		for _, c in EnergyRules.overchargeHits(plan.hits, o.max) do
+			local at = Vector3.new(c.x, c.y, c.z)
+			local r2 = record(hero, OVER_NUM, seq, K.END, at, dir)
+			r2.c, r2.r = at, o.radius
+			gainFor(
+				hero,
+				eff,
+				hitArea(hero, { set = "Energy", slot = "skill" }, r2, at, o.radius, o.coeff, true)
+			)
+			if o.struct > 0 then
+				structural({ structDmg = o.struct, slot = "skill" }, at, o.radius, 2, hero)
+			end
+		end
+	end
 	if eff.weakSpot and plan.hits[1] and plan.hits[1].c.id < PVP_BASE then
 		-- Weak Spot (Marksman): the robot's weak spot shows; this hero's hits on it crit (rollDamage)
 		local id = plan.hits[1].c.id
@@ -1754,6 +1854,7 @@ local function resolve(
 		r.x = plan.thrown or 0
 		r.dur = plan.delay
 		local landCoeff = eff.coeff
+		local primed = false
 		if eff.core then
 			-- Core Rip (Soul): the spark core is torn out of the robot (it slumps, stunned, where it stands) and only
 			-- the core flies; with no robot in reach the hero hurls its own soul flame, at half the burst
@@ -1780,6 +1881,21 @@ local function resolve(
 			r.x = -2
 			local pick = RealityRules.conjurePick(seq, eff.chargeLevel)
 			r.cj = if pick == "bus" then 3 elseif pick == "boulder" then 2 else 1
+		elseif eff.prime then
+			-- Primed Pitch (Energy): the nearest car or prop by the hero is charged (it glows on every device) and
+			-- pitched at the aim, detonating `prime` x harder where it lands; nothing in reach, a ball of raw plasma
+			-- flies instead (r.x -4 a primed thing, -3 the plasma ball: Fx.EnergyFx)
+			plan.thrown = nil
+			primed = CombatService.primeHook ~= nil
+				and CombatService.primeHook(hero, origin, land, plan.delay or 0.5)
+			r.x = if primed then -4 else -3
+			landCoeff *= EnergyRules.pitchMult(eff, primed)
+			if hero.player and Config.Analytics.castSample > math.random() then
+				Analytics.event(hero.player, "energy_release", if primed then 1 else 0, {
+					"pitch",
+					if primed then "thing" else "plasma",
+				})
+			end
 		elseif plan.thrown then
 			EnemyService.applyStatus(plan.thrown, "float", plan.delay or 0.5)
 		elseif CombatService.titanLift and CombatService.titanLift(hero, origin, land, plan.delay or 0.5) then
@@ -1795,6 +1911,28 @@ local function resolve(
 			r2.c, r2.r = land, plan.radius
 			gainFor(hero, eff, hitArea(hero, eff, r2, land, plan.radius, landCoeff))
 			structural(eff, land, plan.radius or 8, 1, hero)
+			if eff.prime then
+				-- Primed Pitch's blast blows the walls round it out too; with Cluster Charge it throws out sparks that
+				-- burst in a ring round it a beat later
+				structural(eff, land, (plan.radius or 8) * (if primed then 1.25 else 1), 2, hero)
+				for k = 1, eff.cluster or 0 do
+					after(0.25 + k * 0.08, function()
+						if not hero.alive then
+							return
+						end
+						local ox, oz = EnergyRules.clusterSpot(k, eff.cluster, (plan.radius or 8) * 0.9)
+						local at = land + Vector3.new(ox, 0, oz)
+						local r3 = record(hero, num, seq, K.END, at, dir)
+						r3.c, r3.r = at, 6
+						gainFor(
+							hero,
+							eff,
+							hitArea(hero, { set = eff.set }, r3, at, 6, eff.clusterCoeff or 0.5, true)
+						)
+						structural({ structDmg = DS.slotStruct.skill or 0, slot = "skill" }, at, 6, 2, hero)
+					end)
+				end
+			end
 		end)
 	elseif eff.echo then
 		echo(hero, eff, num, seq, origin, dir, plan)
@@ -1889,6 +2027,21 @@ local function resolve(
 	if plan.shape == "launch" and plan.ex then
 		MoveGuard.grant(hero, (Vector3.new(plan.ex, plan.ey, plan.ez) - origin).Magnitude + 30)
 		r.dur = eff.time or 0.5
+		if eff.landCoeff then
+			-- Pulse Bound (Energy, 2026-11-21): a second shock ring where the hero comes down, cracking the street
+			local radius = eff.landRadius or 10
+			after(eff.time or 0.5, function()
+				local p = HeroService.position(hero)
+				if not (hero.alive and p) then
+					return
+				end
+				local at = Vector3.new(p.X, world.groundY(p.X, p.Y + 2, p.Z) + 1, p.Z)
+				local r2 = record(hero, num, seq, K.LAND, origin, dir)
+				r2.c, r2.r = at, radius
+				gainFor(hero, eff, hitArea(hero, eff, r2, at, radius, eff.landCoeff))
+				structural(eff, at, radius, 1, hero)
+			end)
+		end
 	end
 	if eff.trench and plan.ex then
 		-- Railbreaker (Marksman): the shot tears a trench down the street; the ground and every building along the
@@ -2763,6 +2916,9 @@ CombatService.yankHook = nil :: ((any, Vector3, number) -> boolean)?
 CombatService.magnetPull = nil :: ((any, Vector3, Vector3, number, number) -> boolean)?
 CombatService.magnetFling = nil :: ((any, Vector3, Vector3, number, number, number) -> number)?
 CombatService.magnetVortex = nil :: ((any, Vector3, number, number, number) -> number)?
+-- ThrowService sets this (Energy, 2026-11-21): Primed Pitch charges the nearest car or prop by the hero and flies it
+-- to `to` over `delay` s (glowing on every device); true when it took one
+CombatService.primeHook = nil :: ((any, Vector3, Vector3, number) -> boolean)?
 
 function CombatService.fieldCount(): number
 	return #fields

@@ -200,6 +200,20 @@ return {
 		vortexRings = { low = 2, medium = 3, high = 4 },
 		shake = { 0.25, 0.8 },
 	},
+	-- the Energy path (2026-11-21, Fx.EnergyFx; rules in Shared.EnergyRules): magenta plasma with a white-hot core.
+	-- Kinetic Sink's glow on the hero swells with its store; Burn Bright's burning outline and the glowing outline
+	-- on a Primed Pitch thing are Highlights (Roblox draws few at once: at most `outlines` heroes and `primed`
+	-- things per preset, the nearest first); Hex Barrier's panels get `hexCells` hexagon cells each; Go Nova's
+	-- rings (`novaRings` per preset) and the cluster sparks come out of FxLib's budgets on top.
+	energy = {
+		core = { 250, 40, 225 },
+		hot = { 255, 230, 250 },
+		outlines = { low = 2, medium = 4, high = 6 },
+		primed = { low = 2, medium = 3, high = 5 },
+		hexCells = { low = 1, medium = 3, high = 5 },
+		novaRings = { low = 2, medium = 3, high = 5 },
+		shake = { 0.3, 0.9 },
+	},
 	supers = { helix = 1.35, dawn = 1.3, crater = 0.65, craterHold = 1.6 },
 	hurt = {
 		heavy = 0.12,
@@ -328,6 +342,7 @@ return {
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
 		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
 		Magnet = { "KLANK!", "SHHNNK!", "KRA-KRUNCH!" }, -- 2026-11-21: metal slamming, filings snapping in, the scrap ball
+		Energy = { "VWOMM!", "FWASSH!", "KA-THOOOOM!" }, -- 2026-11-21: a plasma pop, the release, the nova
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -893,6 +908,32 @@ return {
 				alpha = 0,
 				face = "streak",
 			},
+			-- Energy (2026-11-21): plasma, a soft magenta-white glob of raw energy that swells and fades as it drifts
+			-- up; hexmote, a small hexagon cell of hard energy that spins off a shield or a release (the uploaded
+			-- glow and hex sheets, tinted; no upload)
+			plasma = {
+				tex = "glow",
+				size = { 1.1, 0.2 },
+				life = { 0.25, 0.45 },
+				speed = { 8, 18 },
+				spread = 120,
+				drag = 4,
+				rise = 6,
+				light = 1,
+				alpha = 0,
+			},
+			hexmote = {
+				tex = "hex",
+				size = { 0.7, 0.1 },
+				life = { 0.3, 0.55 },
+				speed = { 6, 14 },
+				spread = 160,
+				drag = 3,
+				rise = 3,
+				light = 1,
+				alpha = 0.1,
+				spin = 240,
+			},
 			-- Magnetism (2026-11-21): filing, an iron filing, a dark sliver that snaps along a field line and spins;
 			-- polar, a small hard glint of a pole (tinted red or blue by the move), quick and bright (the uploaded chip
 			-- and spark sheets, tinted; no upload)
@@ -1251,6 +1292,13 @@ return {
 				charge = { eqspark = 2, ripple = 1 },
 				super = { ripple = 6, eqspark = 18, dust = 8, rock = 6 },
 			},
+			kinetic = { -- Energy (2026-11-21): plasma globs and hexagon cells (Volt is sparks and crackle, Light glints)
+				impact = { plasma = 4, hexmote = 2, glow = 1 },
+				trail = { plasma = 2 },
+				burst = { plasma = 10, hexmote = 6, glow = 1 },
+				charge = { plasma = 3, hexmote = 1 },
+				super = { plasma = 20, hexmote = 12, glow = 2, dust = 6, rock = 6 },
+			},
 			magnetic = { -- Magnetism (2026-11-21): iron filings and pole glints (Volt is sparks and crackle, Space stardust)
 				impact = { filing = 5, polar = 2, chip = 1 },
 				trail = { filing = 2 },
@@ -1371,6 +1419,7 @@ return {
 			Morph = "wildform",
 			Reality = "comic",
 			Magnet = "magnetic",
+			Energy = "kinetic",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1718,6 +1767,24 @@ return {
 		-- scrap round the palms, and Iron Maelstrom spins a vortex of field lines that crushes cars and robots into a
 		-- ball of scrap (SUPER.maelstrom). Volt stays lightning, Space stars and night. PLACEHOLDER ART: part-built
 		-- until the VFX pass.
+		-- Energy (Elemental, 2026-11-21): raw kinetic and cosmic energy, absorbed and let go. Magenta plasma with a
+		-- white-hot core, hexagon cells of hard energy and flat kinetic shock rings: its shots are wobbling orbs of
+		-- plasma with a white core (HEAD.plasmaorb), its hits ring out in a flat shock ring with a hex flash
+		-- (MARK.kineticring), its casts gather a white-hot core between the hands with plasma spiralling in
+		-- (CAST.plasmacore), its dash leaves shock rings along the way (DASH.pulsewake), its pieces are hexagon cells
+		-- (PIECE.hexcell) and Go Nova goes supernova over the block (SUPER.supernova). Volt stays lightning, Light
+		-- prisms and the Martial Artist's ki its warm gold aura. PLACEHOLDER ART: part-built until the VFX pass.
+		Energy = {
+			piece = "hexcell",
+			accent = { 255, 230, 250 },
+			head = "plasmaorb",
+			mark = "kineticring",
+			cast = "plasmacore",
+			dash = "pulsewake",
+			field = { piece = "hexcell", motion = "pop" },
+			charge = { piece = "hexcell", n = 6, radius = 2.2, spin = 5 },
+			super = { look = "supernova", tint = { 250, 40, 225 } },
+		},
 		Magnet = {
 			piece = "scrap",
 			accent = { 60, 130, 255 },

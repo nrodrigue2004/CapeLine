@@ -623,7 +623,8 @@ end
 local tabsClass: string? = nil
 -- The path tabs' layout. They share one row evenly; on a phone, when one row would make a tab narrower than a thumb
 -- (the Elemental's 7 since Sound, 2026-11-21, beside the loadout column), the tabs take two rows instead and the
--- cards move down by one row.
+-- cards move down by one row. With 9 (Energy, 2026-11-21) two rows of five still clear the tap minimum on the
+-- smallest phone; should two rows ever fall under it, a third row is added (never a tab under minTap).
 local TAB_GAP = 6
 local TAB_H = 40
 local tabsList: UIListLayout? = nil
@@ -637,8 +638,12 @@ sizeTabs = function()
 	local compact = Kit.compact()
 	local fair = frame.AbsoluteSize.X / math.max(5, n) - TAB_GAP
 	local twoRows = compact and n > 5 and fair < Config.Ui.phone.minTap + 8
-	local perRow = if twoRows then math.ceil(n / 2) else math.max(5, n)
-	local extra = if twoRows then TAB_H + 4 else 0
+	local rows = if twoRows then 2 else 1
+	if twoRows and frame.AbsoluteSize.X / math.ceil(n / 2) - TAB_GAP < Config.Ui.phone.minTap then
+		rows = 3
+	end
+	local perRow = if twoRows then math.ceil(n / rows) else math.max(5, n)
+	local extra = (rows - 1) * (TAB_H + 4)
 	if tabsList then
 		tabsList.Parent = if twoRows then nil else frame
 	end

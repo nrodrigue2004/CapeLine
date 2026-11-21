@@ -4339,6 +4339,222 @@ add(200, "IronMaelstrom", {
 	cap = { name = "Crusher", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
 })
 
+---------------------------------------------------------------------------
+-- Energy (Elemental, 2026-11-21; nate: "I feel like we are missing shapeshifting, sound, energy, magnetism." He
+-- picked Mix, which puts Energy under the Elemental, its ninth path; id Energy). Raw kinetic and cosmic energy the
+-- hero soaks up and lets go: magenta-white plasma, hexagon shields and kinetic shock rings, never Volt's lightning,
+-- Light's prisms or the Martial Artist's ki. Numbers 209 to 216 (201 to 208 are kept for the Shapeshifter's Mimic
+-- path). New row fields (CombatService, ThrowService, Shared.EnergyRules):
+--   absorb       Kinetic Sink: while its `kinetic` buff lasts every hit the hero takes (after mitigation and PvP
+--                compression: HeroService.damage) is stored, up to absorbFull x max health; the release (`burst`)
+--                hits absorbMax harder at a full store (EnergyRules.releaseMult)
+--   landCoeff    Pulse Bound: a second shock ring where the hero comes down (landRadius)
+--   prime        Primed Pitch: the nearest car or prop by the hero is charged (it glows) and hurled at the aim, and
+--                it detonates where it lands `prime` x harder (ThrowService, CombatService.primeHook); with nothing
+--                in reach a raw ball of plasma flies instead (the plain blast)
+--   cluster      Primed Pitch's capstone: the blast throws out that many sparks that burst round it (clusterCoeff)
+--   hex          Hex Barrier: the wall's pieces are hexagon panels of hard energy (HexLook, Fx.EnergyFx)
+--   overcharge   Burn Bright: while the buff lasts the hero's basic hits detonate (its value as a coeff over
+--                overRadius; EnergyRules.overchargeHits picks which, at most overMax a cast)
+---------------------------------------------------------------------------
+add(209, "KineticBolt", {
+	set = "Energy",
+	slot = "basic",
+	name = "Kinetic Bolt",
+	shape = "bolt",
+	-- a magenta-white orb of plasma snapped off the palm; it pops in a flat kinetic shock ring (and, while
+	-- Overcharge lasts, detonates)
+	coeff = 0.6,
+	cd = 0.5,
+	range = 50,
+	radius = 3,
+	pts = 0,
+})
+add(210, "PulseBound", {
+	travel = true,
+	set = "Energy",
+	slot = "skill",
+	name = "Pulse Bound",
+	shape = "launch",
+	-- the hero slams energy into the ground and bounds off it: a shock ring knocks the robots where it left, and a
+	-- second ring goes off where it comes down (landCoeff)
+	coeff = 0.8,
+	cd = 10,
+	up = 32,
+	forward = 80,
+	radius = 10,
+	time = 0.75,
+	status = "knockback",
+	knock = 10,
+	pvpCC = 0.4,
+	landCoeff = 0.6,
+	landRadius = 10,
+	structDmg = 700,
+	pts = 9,
+	mods = {
+		{ name = "Long Bound", mul = { forward = 1.3 } },
+		{ name = "Big Rings", mul = { radius = 1.3, landRadius = 1.3 } },
+	},
+	cap = { name = "Pulse Chain", set = { recasts = 2 } },
+})
+add(211, "KineticSink", {
+	set = "Energy",
+	slot = "skill",
+	name = "Kinetic Sink",
+	shape = "buff",
+	-- the hero opens up and drinks in every hit (a third less damage meanwhile); when the sink ends it all comes back
+	-- out as a blast round it, the more it took the bigger (capped)
+	coeff = 0,
+	cd = 15,
+	buff = "kinetic",
+	value = 1,
+	duration = 4,
+	extra = { { "resist", 0.3 } },
+	absorb = true,
+	absorbFull = 0.5, -- a store of half the hero's max health is a full store
+	absorbMax = 1.5, -- a full store hits 2.5 x
+	burst = 1.2,
+	radius = 14,
+	knock = 14,
+	pvpCC = 0.5,
+	structDmg = 1300,
+	pts = 11,
+	mods = {
+		{ name = "Deep Sink", add = { duration = 1.5 } },
+		{ name = "Wide Release", mul = { radius = 1.3 } },
+	},
+	cap = { name = "Overflow", set = { absorbMax = 2.5, burst = 1.5 } },
+})
+add(212, "PrimedPitch", {
+	set = "Energy",
+	slot = "skill",
+	name = "Primed Pitch",
+	shape = "throw",
+	prime = 1.6,
+	-- the hero charges the nearest car, lamp post or chunk of street (it glows magenta) and pitches it at the aim:
+	-- it detonates on impact, the blast wrecking the walls and street round it; nothing in reach, a ball of raw
+	-- plasma flies instead
+	coeff = 1.3,
+	cd = 11,
+	range = 50,
+	radius = 10,
+	status = "knockback",
+	knock = 12,
+	pvpCC = 0.5,
+	structDmg = 1700,
+	pts = 12,
+	mods = {
+		{ name = "Big Bang", mul = { radius = 1.3 } },
+		{ name = "Hot Charge", add = { prime = 0.4 } },
+	},
+	cap = { name = "Cluster Charge", set = { cluster = 3, clusterCoeff = 0.5 } },
+})
+add(213, "EnergyLance", {
+	charge = CHARGE, -- H2 charge-up power (Energy's one: hold to pour more into the lance; nothing gave its up, the cap is paths + 5 since 2026-11-21)
+	set = "Energy",
+	slot = "skill",
+	name = "Energy Lance",
+	shape = "line",
+	-- both hands pull a spear of white-hot energy out of the air and hurl it: it pierces every robot down the line
+	-- and through the walls (through), leaving a scorched trench
+	coeff = 1.2,
+	cd = 9,
+	range = 60,
+	width = 4,
+	status = "stun",
+	statusDur = 0.4,
+	pvpCC = 0.3,
+	through = true,
+	structDmg = 1400,
+	pts = 12,
+	mods = {
+		{ name = "Long Lance", mul = { range = 1.3 } },
+		{ name = "Broad Lance", mul = { width = 1.4 } },
+	},
+	cap = { name = "Afterflash", set = { followUp = 0.6 } },
+})
+add(214, "HexBarrier", {
+	set = "Energy",
+	slot = "skill",
+	name = "Hex Barrier",
+	shape = "wall",
+	hex = true,
+	-- a wall of glowing hexagon panels snaps together in front of the hero and stops robot shots (never heroes);
+	-- the hero keeps a little of it as a shield
+	coeff = 0,
+	cd = 16,
+	range = 20,
+	pieces = 3,
+	duration = 6,
+	selfShield = 0.08,
+	pts = 10,
+	mods = {
+		{ name = "Wide Barrier", add = { pieces = 2 } },
+		{ name = "Long Barrier", add = { duration = 3 } },
+	},
+	cap = { name = "Charged Hexes", set = { touchCoeff = 0.6 } },
+})
+add(215, "BurnBright", {
+	set = "Energy",
+	slot = "skill",
+	name = "Burn Bright",
+	shape = "buff",
+	-- the hero burns bright: for a while its basic hits detonate (a burst of value x over overRadius at each, the
+	-- street cracking) and it strikes a little faster
+	coeff = 0,
+	cd = 18,
+	buff = "bright",
+	value = 0.45,
+	duration = 8,
+	overcharge = true,
+	overRadius = 7,
+	overMax = 2,
+	overStruct = 450,
+	extra = { { "attackSpeed", 0.15 } },
+	pts = 12,
+	mods = {
+		{ name = "Long Burn", add = { duration = 3 } },
+		{ name = "Big Pops", mul = { overRadius = 1.3 } },
+	},
+	cap = { name = "Critical Mass", set = { value = 0.75, overMax = 3 } },
+})
+add(216, "GoNova", {
+	set = "Energy",
+	slot = "super",
+	name = "Go Nova",
+	shape = "field",
+	at = "self",
+	-- the Energy super (nate 2026-11-21: supers "crazy damage and destruction"): the hero rises white-hot and goes
+	-- nova. Rings of energy race out from it one after another (rings: each tick one step further, the walls and the
+	-- street out to it flattened, ringStruct x superStructMult), and as the light collapses the last blast throws
+	-- everything up (endCoeff) and the block caves in (structAtEnd). The hero resists half the damage meanwhile.
+	-- Players are knocked a short way at most (pvpCC). x superMult at every rank.
+	coeff = 0.5,
+	cd = 100,
+	radius = 36,
+	duration = 2.4,
+	tick = 0.6,
+	rings = 4,
+	status = "knockback",
+	knock = 14,
+	pvpCC = 0.6,
+	ringStruct = 1600,
+	structDmg = 5000,
+	structAtEnd = true,
+	endCoeff = 4.8,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	selfBuff = "resist",
+	selfValue = 0.5,
+	selfDur = 2.6,
+	pts = 20,
+	mods = {
+		{ name = "Wide Nova", mul = { radius = 1.2 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "Hypernova", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -4359,8 +4575,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 25 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
-	-- Reality and Magnetism 2026-11-21), in archetype order
+	-- the 26 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
+	-- Reality, Magnetism and Energy 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -4388,6 +4604,7 @@ return {
 		"Morph", -- 23rd (the Shapeshifter's second, 2026-11-21), last for the same reason
 		"Reality", -- 24th (the Mystic's seventh, 2026-11-21), last for the same reason
 		"Magnet", -- 25th (Magnetism, the Elemental's eighth, 2026-11-21), last for the same reason
+		"Energy", -- 26th (Energy, the Elemental's ninth, 2026-11-21; 27th once the Mimic path lands), last too
 	},
 	setName = {
 		Volt = "Storm",
@@ -4415,6 +4632,7 @@ return {
 		Morph = "Morph",
 		Reality = "Reality",
 		Magnet = "Magnetism",
+		Energy = "Energy",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -4442,6 +4660,7 @@ return {
 		Morph = { 20, 190, 160 }, -- chameleon teal (Soul is pale aqua, the Engineer mint, Beast yellow-green)
 		Reality = { 240, 40, 140 }, -- pop-art magenta ink (Mind is a soft pink; its accent is comic yellow)
 		Magnet = { 235, 45, 55 }, -- a horseshoe magnet's red pole (its accent the blue pole; Blade is pinker, Fire orange)
+		Energy = { 250, 40, 225 }, -- hot plasma magenta (its accent a white-hot pink; Reality is deeper, Mind softer, Sound violet)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -4499,6 +4718,7 @@ return {
 		Morph = { "WildWings", "ProwlerShift" },
 		Reality = { "UnrealStep", "RubberReality" },
 		Magnet = { "ScrapSurf", "Attract" },
+		Energy = { "PulseBound", "KineticSink" },
 	},
 	defaultLoadout = {
 		set = "Volt",

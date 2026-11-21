@@ -27,6 +27,7 @@ return {
 		{ file = "icons_17.png", id = 87224642292271 },
 		{ file = "icons_18.png", id = 126096483293214 },
 		{ file = "icons_19.png", id = 100673220042928 },
+		{ file = "icons_20.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -230,6 +231,14 @@ return {
 		PlateRipper = { 19, 5 },
 		RepelWave = { 19, 6 },
 		IronMaelstrom = { 19, 7 },
+		KineticBolt = { 20, 0 },
+		PulseBound = { 20, 1 },
+		KineticSink = { 20, 2 },
+		PrimedPitch = { 20, 3 },
+		EnergyLance = { 20, 4 },
+		HexBarrier = { 20, 5 },
+		BurnBright = { 20, 6 },
+		GoNova = { 20, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

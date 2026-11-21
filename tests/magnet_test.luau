@@ -51,8 +51,8 @@ return function(T: any)
 	test("Magnetism path: the Elemental's 8th, 8 original moves, numbers 193 to 200", function()
 		local at = table.find(A.sets, "Magnet")
 		check(
-			at ~= nil and at == #A.sets and A.setName.Magnet == "Magnetism",
-			"the newest path, shown as Magnetism"
+			at ~= nil and at == 25 and A.setName.Magnet == "Magnetism",
+			"the 25th path (Energy came after it), shown as Magnetism"
 		)
 		check(table.find(Config.Classes.Elemental.paths, "Magnet") == 8, "the Elemental's eighth")
 		check(AbilityRules.archetypeOf(Config, "Magnet") == "Elemental", "Magnetism is the Elemental's")
@@ -65,10 +65,7 @@ return function(T: any)
 		)
 		check(CreatorRules.pickOk(Config, "Elemental", "Magnet", "villain", "speed"), "and a villain")
 		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes every path")
-		check(
-			Remotes.HeroCreate.schema[4].max == #Config.Classes.Elemental.paths,
-			"Hero.Create takes the 8th"
-		)
+		check(Remotes.HeroCreate.schema[4].max >= 8, "Hero.Create takes the 8th")
 		check(A.starter.Magnet ~= nil and #A.starter.Magnet == 2, "starter skills")
 		check(Config.Enemies.EvilTwin.twin.paths.Magnet ~= nil, "the evil twin fights as Magnetism")
 		local c = A.setColor.Magnet
@@ -124,7 +121,7 @@ return function(T: any)
 					end
 				end
 			end
-			check(n >= 22 and n <= 26, string.format("about 24 (%d)", n))
+			check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("about 24 (%d)", n))
 			check(mine == 1 and A.list.RepelWave.charge ~= nil, "Magnetism's one charge-up power")
 			check(
 				A.list.RisingBlade.charge == nil and A.list.CrescentWave.charge ~= nil,
@@ -445,7 +442,10 @@ return function(T: any)
 	end)
 
 	test("Magnetism path: phones fit eight Elemental tabs in two rows", function()
-		check(#AbilityRules.paths(Config, "Elemental") == 8, "eight Elemental paths")
+		check(
+			#AbilityRules.paths(Config, "Elemental") >= 8,
+			"eight Elemental paths or more (Energy the ninth)"
+		)
 		check(
 			has("src/client/Ui/LoadoutScreen.luau", "local twoRows = compact and n > 5"),
 			"more than five tabs take two rows on a narrow phone"

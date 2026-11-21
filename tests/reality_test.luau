@@ -123,7 +123,7 @@ return function(T: any)
 				end
 			end
 		end
-		check(n >= 22 and n <= 26, string.format("in range (%d)", n))
+		check(n >= 22 and n <= #Config.Abilities.sets + 5, string.format("in range (%d)", n))
 		check(mine == 1 and A.list.SketchDrop.charge ~= nil, "Reality's one charge-up power")
 		check(A.list.GroundSlam.charge ~= nil, "the Brawler keeps Ground Slam's")
 		check(A.list.DragonRise.charge == nil, "Dragon Rise gave its charge up")

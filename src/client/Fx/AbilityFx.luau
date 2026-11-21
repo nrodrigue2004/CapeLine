@@ -3072,6 +3072,285 @@ SCREEN.fieldlines = function(tint, style, hold)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Energy (Elemental, 2026-11-21): every move's own trail, hit and flair (magenta plasma, a white-hot core, flat
+-- kinetic shock rings, hexagon cells). PLACEHOLDER ART: part-built until the VFX pass.
+---------------------------------------------------------------------------
+local NRG_HOT = Color3.fromRGB(Config.Fx.energy.hot[1], Config.Fx.energy.hot[2], Config.Fx.energy.hot[3])
+
+-- a hexagon of six bars in cf's XY plane (circumradius r), fading after `life` s
+local function hexRim(cf: CFrame, r: number, color: Color3, life: number, delay: number?)
+	for k = 0, 5 do
+		local bar = K.part(
+			Vector3.new(r, 0.12, 0.12),
+			cf * CFrame.Angles(0, 0, math.rad(k * 60)) * CFrame.new(0, r * 0.866, 0),
+			color
+		)
+		K.fade(bar, life, nil, delay)
+	end
+end
+
+TRAIL.plasmastream = function(from, to, x) -- magenta plasma drips off the shot's path and fades upward
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local glob = K.part(Vector3.one * 0.45 * x.s, CFrame.new(at), tone(x, i), Enum.PartType.Ball)
+		K.fade(glob, 0.3, { CFrame = CFrame.new(at + UP * 1.2), Size = Vector3.one * 0.1 }, 0.02 * i)
+	end
+end
+TRAIL.lancetrail = function(from, to, x) -- a white-hot streak in a magenta sheath burns along the lance's line
+	local d = to - from
+	if d.Magnitude < 0.5 then
+		return
+	end
+	local mid = from + d / 2
+	local core = K.part(Vector3.new(0.2, 0.2, d.Magnitude), CFrame.lookAt(mid, to), WHITE)
+	K.fade(core, 0.3, { Size = Vector3.new(0.05, 0.05, d.Magnitude) })
+	if x.n >= 2 then
+		local sheath = K.part(
+			Vector3.new(0.7, 0.7, d.Magnitude) * Vector3.new(x.s, x.s, 1),
+			CFrame.lookAt(mid, to),
+			x.color
+		)
+		sheath.Material = Enum.Material.ForceField
+		K.fade(sheath, 0.4)
+	end
+	if x.n >= 3 then
+		-- the scorched line it burns on the street under it
+		local g1, g2 = K.groundBelow(from, 12), K.groundBelow(to, 12)
+		local gm = (g1 + g2) / 2 + Vector3.new(0, 0.1, 0)
+		local scar = K.part(
+			Vector3.new(0.8, 0.05, (g2 - g1).Magnitude),
+			CFrame.lookAt(gm, g2 + Vector3.new(0, 0.1, 0)),
+			x.color
+		)
+		K.fade(scar, 0.8, nil, 0.2)
+	end
+end
+
+HIT.plasmapop = function(pos, x) -- a plasma glob pops on the hit and a flat ripple runs out
+	local glob = K.part(Vector3.one * 0.9 * x.s, CFrame.new(pos), NRG_HOT, Enum.PartType.Ball)
+	K.fade(glob, 0.14, { Size = Vector3.one * 2.4 * x.s })
+	local cf = K.facing(pos)
+	for k = 1, math.max(1, x.n - 1) do
+		task.delay(k * 0.04, function()
+			K.disc(pos, cf.LookVector, (1 + k * 0.8) * x.s, tone(x, k), 0.16, 0.06)
+		end)
+	end
+end
+HIT.boundring = function(pos, x) -- a ground shock ring kicks up a ring of dust where the hero bounds or lands
+	local g = K.groundBelow(pos, 12) + Vector3.new(0, 0.3, 0)
+	K.disc(g, UP, 5 * x.s, if x.an then WHITE else x.color, 0.3, 0.3)
+	for k = 1, math.max(1, x.n - 1) do
+		task.delay(k * 0.06, function()
+			K.disc(g + Vector3.new(0, 0.2 * k, 0), UP, (2.5 + k * 1.6) * x.s, tone(x, k), 0.22, 0.1)
+		end)
+	end
+end
+HIT.sinkblast = function(pos, x) -- the release: a white-hot blast, a shell of plasma, hex cells flung out
+	local flash = K.part(Vector3.one * 2 * x.s, CFrame.new(pos), WHITE, Enum.PartType.Ball)
+	K.fade(flash, 0.22, { Size = Vector3.one * 7 * x.s })
+	local shell = K.part(Vector3.one * 3 * x.s, CFrame.new(pos), x.color, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	K.fade(shell, 0.35, { Size = Vector3.one * 10 * x.s })
+	for i = 1, math.max(0, x.n - 2) do
+		local a = i / math.max(1, x.n - 2) * math.pi * 2
+		local cell = K.PIECE.hexcell(1.1 * x.s, tone(x, i))
+		cell.CFrame = CFrame.new(pos)
+		K.fade(cell, 0.4, {
+			CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 5, 1.5, math.sin(a) * 5) * x.s)
+				* CFrame.Angles(a, a, 0),
+		})
+	end
+end
+HIT.primeblast = function(pos, x) -- the primed thing detonates: a fireball of plasma and two shock rings
+	local g = K.groundBelow(pos, 14) + Vector3.new(0, 0.3, 0)
+	local ball = K.part(Vector3.one * 3 * x.s, CFrame.new(pos + UP), x.color, Enum.PartType.Ball)
+	K.fade(ball, 0.3, { Size = Vector3.one * 9 * x.s })
+	local core = K.part(Vector3.one * 1.5 * x.s, CFrame.new(pos + UP), NRG_HOT, Enum.PartType.Ball)
+	K.fade(core, 0.2, { Size = Vector3.one * 5 * x.s })
+	K.disc(g, UP, 7 * x.s, if x.an then WHITE else x.color, 0.35, 0.4)
+	task.delay(0.08, function()
+		K.disc(g + Vector3.new(0, 0.3, 0), UP, 4.5 * x.s, x.accent, 0.3, 0.15)
+	end)
+	if x.n >= 4 then
+		K.crossBars(CFrame.new(pos + UP * 2), 6 * x.s, 0.2, WHITE, 0.18, 10)
+	end
+end
+HIT.lancepierce = function(pos, x) -- the lance punches through: a hole of light with a flare out the back
+	local cf = K.facing(pos)
+	local hole = K.part(
+		Vector3.new(0.2, 1.2, 1.2) * x.s,
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		WHITE,
+		Enum.PartType.Cylinder
+	)
+	K.fade(hole, 0.18, { Size = Vector3.new(0.2, 2.6, 2.6) * x.s })
+	for k = 1, math.max(1, x.n - 2) do
+		local flare = K.part(
+			Vector3.new(0.12, 0.12, 2.2 * x.s),
+			cf * CFrame.Angles(0, 0, k) * CFrame.new(0, 0, -1),
+			tone(x, k)
+		)
+		K.fade(flare, 0.18, { CFrame = cf * CFrame.Angles(0, 0, k) * CFrame.new(0, 0, -3) })
+	end
+end
+HIT.hexcrack = function(pos, x) -- hexagon cells crack off a shield, spin and blink out
+	local cf = K.facing(pos)
+	hexRim(cf, 1.4 * x.s, if x.an then WHITE else x.accent, 0.2)
+	for i = 1, math.max(1, x.n - 2) do
+		local cell = K.PIECE.hexcell(0.9 * x.s, tone(x, i))
+		cell.CFrame = cf * CFrame.new((i - 1.5) * 0.8, 0, 0)
+		local out = (cf.RightVector * (i - 1.5) + UP * 0.8 - cf.LookVector * 0.5).Unit
+		K.fade(
+			cell,
+			0.35,
+			{ CFrame = CFrame.new(cell.Position + out * 3.5 * x.s) * CFrame.Angles(i, i * 2, 0) }
+		)
+	end
+end
+HIT.brightpop = function(pos, x) -- a burning detonation: a magenta fireball with flame tongues licking up
+	local ball = K.part(Vector3.one * 1.6 * x.s, CFrame.new(pos), x.color, Enum.PartType.Ball)
+	K.fade(ball, 0.22, { Size = Vector3.one * 5 * x.s })
+	for i = 1, math.max(1, x.n - 1) do
+		local a = i / x.n * math.pi * 2
+		local at = pos + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2 * x.s
+		local tongue = K.part(Vector3.new(0.3, 0.6, 0.3) * x.s, CFrame.new(at), tone(x, i))
+		K.fade(
+			tongue,
+			0.3,
+			{ CFrame = CFrame.new(at + UP * 3 * x.s), Size = Vector3.new(0.1, 1.8, 0.1) * x.s }
+		)
+	end
+end
+HIT.novaring = function(pos, x) -- a ring of white-hot energy races out over the street, glowing cells in its wake
+	local g = K.groundBelow(pos, 14) + Vector3.new(0, 0.4, 0)
+	K.disc(g, UP, 9 * x.s, WHITE, 0.4, 0.5)
+	K.disc(g + Vector3.new(0, 0.3, 0), UP, 7 * x.s, x.color, 0.45, 0.3)
+	for i = 1, math.max(0, x.n - 2) do
+		local a = i / math.max(1, x.n - 2) * math.pi * 2
+		local cell = K.PIECE.hexcell(1.2 * x.s, tone(x, i))
+		cell.CFrame = CFrame.new(g + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 * x.s)
+			* CFrame.Angles(math.rad(90), 0, a)
+		K.fade(cell, 0.4, { CFrame = cell.CFrame + Vector3.new(math.cos(a), 0.5, math.sin(a)) * 6 * x.s })
+	end
+end
+
+FLAIR.plasmaflick = function(o, _feet, d, x) -- a glob of plasma flicked off the palm, the fingertips aglow
+	local palm = o + d * 1.3
+	local glob = K.part(Vector3.one * 0.5 * x.s, CFrame.new(palm), NRG_HOT, Enum.PartType.Ball)
+	K.fade(glob, 0.12, { CFrame = CFrame.new(palm + d * 1.5), Size = Vector3.one * 0.9 * x.s })
+	if x.n >= 2 then
+		local glow = K.part(Vector3.one * 0.9 * x.s, CFrame.new(palm), x.color, Enum.PartType.Ball)
+		glow.Material = Enum.Material.ForceField
+		K.fade(glow, 0.15)
+	end
+end
+FLAIR.coilrings = function(_o, feet, _d, x) -- shock rings coil tight round the feet, then the bound
+	for k = 1, x.n do
+		task.delay(k * 0.04, function()
+			K.disc(
+				feet + Vector3.new(0, 0.2 + k * 0.25, 0),
+				UP,
+				(3.5 - k * 0.6) * x.s,
+				tone(x, k),
+				0.15,
+				0.08
+			)
+		end)
+	end
+end
+FLAIR.drinkglow = function(o, _feet, _d, x) -- the body's edges glow and streaks of air are drawn into the chest
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local from = o + Vector3.new(math.cos(a) * 3.5, math.sin(a) * 1.5, math.sin(a) * 3.5) * x.s
+		local streak = K.part(Vector3.new(0.1, 0.1, 1.4) * x.s, CFrame.lookAt(from, o), tone(x, i))
+		K.fade(streak, 0.22, { CFrame = CFrame.lookAt(o + (from - o) * 0.1, o) })
+	end
+end
+FLAIR.chargehand = function(o, _feet, d, x) -- the open hand crackles magenta, a hexagon flashes in the palm
+	local palm = o + d * 1.3 + UP * 0.4
+	hexRim(CFrame.lookAt(palm, palm + d), 0.6 * x.s, if x.an then WHITE else x.accent, 0.2)
+	for k = 1, math.max(1, x.n - 1) do
+		K.crossBars(CFrame.new(palm), 1.2 * x.s, 0.05, tone(x, k), 0.12, 35 * k)
+	end
+end
+FLAIR.lancedraw = function(o, _feet, d, x) -- a line of white light stretches between both hands
+	local right = basis(d)
+	local a, b = o + d * 1 - right * 0.9, o + d * 1 + right * 0.9
+	local mid = (a + b) / 2
+	local l = K.part(Vector3.new(0.12, 0.12, 0.2), CFrame.lookAt(mid, b), WHITE)
+	TweenService:Create(l, TweenInfo.new(0.1), { Size = Vector3.new(0.14, 0.14, 1.8 * x.s) }):Play()
+	K.fade(l, 0.12, nil, 0.12)
+	if x.n >= 2 then
+		for _, at in { a, b } do
+			local dot = K.part(Vector3.one * 0.4 * x.s, CFrame.new(at), x.color, Enum.PartType.Ball)
+			K.fade(dot, 0.2)
+		end
+	end
+end
+FLAIR.hexflash = function(o, _feet, d, x) -- three hexagon cells flash round the forearm like a bracer
+	local right = basis(d)
+	local arm = o + d * 0.9 + right * 0.6
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = arm + (UP * math.cos(a) + right * math.sin(a)) * 0.7
+		local cell = K.PIECE.hexcell(0.6 * x.s, tone(x, i))
+		cell.CFrame = CFrame.lookAt(at, at + (at - arm))
+		K.fade(cell, 0.25, nil, 0.05)
+	end
+end
+FLAIR.flareup = function(_o, feet, d, x) -- magenta flame licks up both arms from the hands
+	local right = basis(d)
+	for i = 1, x.n do
+		local side = if i % 2 == 0 then 1 else -1
+		local at = feet + Vector3.new(0, 2.2, 0) + d * 0.8 + right * side * 1
+		local tongue = K.part(Vector3.new(0.3, 0.5, 0.3) * x.s, CFrame.new(at), tone(x, i))
+		K.fade(
+			tongue,
+			0.25,
+			{ CFrame = CFrame.new(at + UP * (1.5 + i * 0.3)), Size = Vector3.new(0.1, 1.2, 0.1) },
+			i * 0.02
+		)
+	end
+end
+FLAIR.novacore = function(o, _feet, _d, x) -- a tiny white sun swells in the chest, a shell of plasma round it
+	local sun = K.part(Vector3.one * 0.4, CFrame.new(o), WHITE, Enum.PartType.Ball)
+	K.fade(sun, 0.4, { Size = Vector3.one * 2.4 * x.s })
+	if x.n >= 2 then
+		local shell = K.part(Vector3.one * 1, CFrame.new(o), x.color, Enum.PartType.Ball)
+		shell.Material = Enum.Material.ForceField
+		K.fade(shell, 0.45, { Size = Vector3.one * 4.5 * x.s })
+	end
+	if x.n >= 3 then
+		hexRim(K.facing(o), 1.6 * x.s, x.accent, 0.3)
+	end
+end
+
+-- Go Nova's screen (2026-11-21): a white-hot flash (gone with Reduce flashing, K.flashScreen), then the screen's
+-- edges burn magenta and rings of speed-line frames sweep out from the middle as the rings race over the block
+SCREEN.novaflash = function(tint, style, hold)
+	K.flashScreen(WHITE, 0.3, 0.55)
+	local dur = hold or 2.4
+	for _, e in edges do
+		e.BackgroundColor3 = tint
+		e.BackgroundTransparency = 0.5
+		TweenService:Create(e, TweenInfo.new(dur), { BackgroundTransparency = 1 }):Play()
+	end
+	local n = #lines
+	for i, l in lines do
+		local a = (i - 1) / n * math.pi * 2
+		local c, s = math.cos(a), math.sin(a)
+		l.BackgroundColor3 = if style == "Anime" or i % 2 == 0 then WHITE else tint
+		l.Rotation = math.deg(a)
+		l.Position = UDim2.fromScale(0.5 + c * 0.05, 0.5 + s * 0.05)
+		l.BackgroundTransparency = 0.2
+		TweenService:Create(l, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.fromScale(0.5 + c * 0.7, 0.5 + s * 0.7),
+			BackgroundTransparency = 1,
+		}):Play()
+	end
+end
+
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast

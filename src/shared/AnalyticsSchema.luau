@@ -55,6 +55,10 @@ AnalyticsSchema.EVENTS = {
 	-- a Magnetism move moved street metal (CombatService, 2026-11-21; sampled like casts): kind (pull, fling, vortex);
 	-- value: how many cars and props it moved (tunes the fling and vortex caps against the throw caps)
 	magnet_metal = { "kind" },
+	-- an Energy move let stored or primed energy go (CombatService, 2026-11-21; sampled like casts): kind (sink: Kinetic
+	-- Sink's release, store a bucket of how full; pitch: Primed Pitch, thing or plasma); value: the store's share of
+	-- a full one in percent, or 1 for a primed thing (tunes absorbFull and how often a thing is in reach)
+	energy_release = { "kind", "store" },
 	weapon_buy = { "weapon" }, -- value: Credits paid at a Weapon Rack
 	weapon_skill_open = { "weapon", "key" }, -- Mastery opened X, C or V
 	level_up = { "level", "session_len" }, -- value: seconds in session; session_len: FunnelKit.lengthBucket (Audit)

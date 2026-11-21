@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 192
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 208
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -52,6 +52,8 @@ return {
 			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
 			filingstream = { parts = 4, fx = { filing = 2 } }, -- iron filings stream along the flight in a spiral (Magnetism)
 			polarline = { parts = 5, fx = { polar = 1 } }, -- a red-to-blue field line strings out behind and snaps (Magnetism)
+			plasmastream = { parts = 3, fx = { plasma = 2 } }, -- magenta plasma drips off the path and fades up (Energy)
+			lancetrail = { parts = 3, fx = { plasma = 1 } }, -- a white-hot streak in a magenta sheath burns along (Energy)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -143,6 +145,15 @@ return {
 			platepeel = { parts = 6, fx = { chip = 2 } }, -- armour plates peel off the target and spin away
 			repelblast = { parts = 3, fx = { polar = 2, dust = 2 } }, -- a red shove ring bursts outward
 			scrapcrush = { parts = 6, fx = { chip = 3, rock = 2 } }, -- crushed scrap crumples together and falls
+			-- Energy (2026-11-21)
+			plasmapop = { parts = 3, fx = { plasma = 3 } }, -- a plasma glob pops and a ripple runs out flat
+			boundring = { parts = 4, fx = { shock = 1, dust = 3 } }, -- a ground shock ring kicks up a ring of dust
+			sinkblast = { parts = 6, fx = { plasma = 6, hexmote = 3 } }, -- a white-hot release blast, hex cells flying
+			primeblast = { parts = 6, fx = { plasma = 5, rock = 3, shock = 1 } }, -- the primed thing detonates
+			lancepierce = { parts = 4, fx = { plasma = 2, spark = 2 } }, -- the lance punches through: a hole of light
+			hexcrack = { parts = 5, fx = { hexmote = 3 } }, -- hexagon cells crack off a shield and spin away
+			brightpop = { parts = 4, fx = { plasma = 3, ember = 2 } }, -- a burning detonation, magenta flame
+			novaring = { parts = 5, fx = { plasma = 6, dust = 3 } }, -- a ring of white-hot energy races over the street
 			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
 			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
 			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
@@ -216,6 +227,15 @@ return {
 			scraprise = { parts = 5, fx = { chip = 2 } }, -- bolts and hubcaps lift off the ground round the hero
 			ripclaw = { parts = 4, fx = { filing = 2 } }, -- field-line claws hook out of the hand and pull back
 			redpole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a red pole flares between both thrust palms
+			-- Energy (2026-11-21)
+			plasmaflick = { parts = 2, fx = { plasma = 1 } }, -- a glob of plasma flicked off the palm, fingers aglow
+			coilrings = { parts = 4, fx = { plasma = 1 } }, -- shock rings coil tight round the feet before the bound
+			drinkglow = { parts = 4, fx = { plasma = 2 } }, -- the body's edges glow and the air round it is drawn in
+			chargehand = { parts = 3, fx = { plasma = 1, spark = 1 } }, -- the hand crackles magenta, a hex in the palm
+			lancedraw = { parts = 3, fx = { plasma = 1 } }, -- a line of white light stretches between both hands
+			hexflash = { parts = 3, fx = { hexmote = 2 } }, -- three hexagon cells flash round the forearm, a bracer
+			flareup = { parts = 4, fx = { ember = 2, plasma = 1 } }, -- magenta flame licks up both arms
+			novacore = { parts = 3, fx = { plasma = 2 } }, -- a tiny white sun swells in the chest
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -474,5 +494,21 @@ return {
 		PlateRipper = { flair = "ripclaw", hit = "platepeel", cast = "ripfield", size = 1.1 },
 		RepelWave = { flair = "redpole", hit = "repelblast", cast = "repelpush", size = 1.2 },
 		IronMaelstrom = { flair = "burst", hit = "scrapcrush", screen = "fieldlines", size = 1.5 },
+		-- Energy (2026-11-21): every move its own flair, hit and trail over the path's plasma orbs, shock rings and
+		-- hexagon cells; the moves that need their own flourish swap it (the sink's glow, the primed hand, the lance,
+		-- the hex weave, the burn)
+		KineticBolt = { flair = "plasmaflick", hit = "plasmapop", trail = "plasmastream", size = 0.8 },
+		PulseBound = { flair = "coilrings", hit = "boundring" },
+		KineticSink = { flair = "drinkglow", hit = "sinkblast", cast = "absorbfield", size = 1.2 },
+		PrimedPitch = {
+			flair = "chargehand",
+			hit = "primeblast",
+			cast = "primeglow",
+			size = 1.2,
+		},
+		EnergyLance = { flair = "lancedraw", hit = "lancepierce", trail = "lancetrail", cast = "lancecharge" },
+		HexBarrier = { flair = "hexflash", hit = "hexcrack", cast = "hexweave" },
+		BurnBright = { flair = "flareup", hit = "brightpop", cast = "brightburn" },
+		GoNova = { flair = "novacore", hit = "novaring", screen = "novaflash", size = 1.5 },
 	},
 }

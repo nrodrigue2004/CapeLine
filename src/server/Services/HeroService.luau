@@ -30,6 +30,7 @@ local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local RageRules = require(Shared:WaitForChild("RageRules"))
+local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- Kinetic Sink's store (Energy, 2026-11-21)
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -60,6 +61,8 @@ export type Hero = {
 	fxStyle: string, -- "Comic" or "Anime": how this hero's powers look to everyone
 	beamFrom: number, -- eye beams (2026-11-21, Shared.EyeBeams): 0 the hands, 1 the eyes (a look only)
 	rage: RageRules.Meter, -- the Rage Legendary perk's meter (2026-11-21; PerkService drains it and shows it)
+	kinetic: EnergyRules.Store?, -- Kinetic Sink's open store (Energy, 2026-11-21; CombatService opens and releases it)
+	overcharge: EnergyRules.Over?, -- Burn Bright (Energy): basic hits detonate until untilT (CombatService)
 	startSet: string?, -- the creator's starting set (Volt or Blade), open from level 1 (M9)
 	styles: { [string]: boolean },
 	loadout: AbilityRules.Loadout,
@@ -439,6 +442,8 @@ local AURA = {
 	harvest = 131072, -- Soul Harvest (Soul): value = the share of max health a fallen robot gives back
 	swim = 262144, -- the Coilfin (Morph, 2026-11-21): value = the share faster it swims (MoveGuard's swim cap too)
 	arms = 524288, -- Many Arms (Morph): value = the extra arms' punches (Fx.MorphFx draws the arms)
+	kinetic = 1048576, -- Kinetic Sink (Energy, 2026-11-21): the sink is open (Fx.EnergyFx draws the glow it fills)
+	bright = 2097152, -- Burn Bright (Energy): basic hits detonate (Fx.EnergyFx draws the burning outline)
 }
 HeroService.AURA = AURA
 
@@ -734,6 +739,11 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	end
 	Awakening.hurt(Config, hero.meter, amount / math.max(1, hero.maxHealth), now)
 	hero.meterDirty = true
+	-- Kinetic Sink (Energy, 2026-11-21): an open sink stores the hit as it is taken (after mitigation, and for a PvP
+	-- hit after compression), capped at its full store; every device shows how full (the EnergyStore attribute)
+	if EnergyRules.store(hero.kinetic, amount, now) and hero.player then
+		hero.player:SetAttribute("EnergyStore", math.floor(EnergyRules.share(hero.kinetic) * 100 + 0.5))
+	end
 	if hero.perks.Rage then
 		-- Rage (2026-11-21): the hit taken fills the meter (PerkService shows it and fires the full moment)
 		local _, filled = RageRules.hurt(Config, hero.rage, amount / math.max(1, hero.maxHealth), now)
