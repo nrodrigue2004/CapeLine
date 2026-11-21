@@ -40,7 +40,14 @@ function DarkRules.sweep(zones: { Zone }, now: number)
 end
 
 -- Is (x, y, z) inside a live zone with this solo key? (a sphere, so a hero flying high over a veil is not in it)
-function DarkRules.inside(zones: { Zone }, x: number, y: number, z: number, now: number, solo: number?): boolean
+function DarkRules.inside(
+	zones: { Zone },
+	x: number,
+	y: number,
+	z: number,
+	now: number,
+	solo: number?
+): boolean
 	for _, zn in zones do
 		if zn.untilT > now and zn.solo == solo then
 			local dx, dy, dz = x - zn.x, y - zn.y, z - zn.z

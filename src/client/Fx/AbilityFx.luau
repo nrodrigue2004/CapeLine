@@ -295,7 +295,12 @@ TRAIL.tendril = function(from, to, x) -- a black tendril writhes along behind th
 		local thick = (0.55 - 0.3 * t) * x.s
 		local s = inkPart(Vector3.new(thick, thick, math.max(0.2, seg)), CFrame.lookAt((prev + at) / 2, at))
 		-- it snaps back toward the hand, the far end first
-		K.fade(s, 0.2, { CFrame = CFrame.lookAt(from:Lerp(prev, 0.5), at), Size = Vector3.new(0.05, 0.05, seg) }, 0.25 - t * 0.12)
+		K.fade(
+			s,
+			0.2,
+			{ CFrame = CFrame.lookAt(from:Lerp(prev, 0.5), at), Size = Vector3.new(0.05, 0.05, seg) },
+			0.25 - t * 0.12
+		)
 		prev = at
 	end
 	if not x.an then
@@ -780,7 +785,11 @@ end
 -- Dark (2026-11-21)
 HIT.splatter = function(pos, x) -- ink splats flat round the hit in spiky blots
 	local g = K.groundBelow(pos, 8)
-	local core = inkPart(Vector3.new(0.1, 2.2, 2.2) * x.s, CFrame.new(g + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+	local core = inkPart(
+		Vector3.new(0.1, 2.2, 2.2) * x.s,
+		CFrame.new(g + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
 	K.fade(core, 0.5, { Size = Vector3.new(0.05, 3.2, 3.2) * x.s }, 0.25)
 	for i = 1, x.n - 1 do
 		local a = i / (x.n - 1) * math.pi * 2 + math.random() * 0.5
@@ -797,7 +806,11 @@ HIT.voidcrack = function(pos, x) -- violet cracks of the void split the ground o
 		local a = i / x.n * math.pi * 2 + math.random() * 0.3
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
 		local len = (2 + math.random() * 1.5) * x.s
-		local c = K.part(Vector3.new(0.18, 0.06, len), CFrame.lookAt(g + out * len / 2, g + out * len), if x.an then WHITE else x.accent)
+		local c = K.part(
+			Vector3.new(0.18, 0.06, len),
+			CFrame.lookAt(g + out * len / 2, g + out * len),
+			if x.an then WHITE else x.accent
+		)
 		c.Size = Vector3.new(0.18, 0.06, 0.2)
 		TweenService:Create(c, TweenInfo.new(0.07), { Size = Vector3.new(0.22, 0.06, len) }):Play()
 		K.fade(c, 0.35, { Size = Vector3.new(0.02, 0.06, len) }, 0.2)
@@ -805,18 +818,21 @@ HIT.voidcrack = function(pos, x) -- violet cracks of the void split the ground o
 end
 HIT.inkpool = function(pos, x) -- an ink pool spreads and shadow hands reach up out of it, clutch, and sink
 	local g = K.groundBelow(pos, 8) + Vector3.new(0, 0.05, 0)
-	local pool = inkPart(Vector3.new(0.1, 1, 1), CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+	local pool = inkPart(
+		Vector3.new(0.1, 1, 1),
+		CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
 	TweenService:Create(pool, TweenInfo.new(0.2), { Size = Vector3.new(0.1, 6, 6) * x.s }):Play()
 	K.fade(pool, 0.5, nil, 0.6)
 	for i = 1, x.n - 1 do
 		local a = i / (x.n - 1) * math.pi * 2
 		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6 * x.s
 		local arm = inkPart(Vector3.new(0.4, 0.2, 0.4) * x.s, CFrame.new(at))
-		TweenService:Create(
-			arm,
-			TweenInfo.new(0.18, Enum.EasingStyle.Back),
-			{ Size = Vector3.new(0.45, 2.2, 0.45) * x.s, CFrame = CFrame.new(at + Vector3.new(0, 1.1 * x.s, 0)) * CFrame.Angles(math.rad(-20), a, 0) }
-		):Play()
+		TweenService:Create(arm, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.45, 2.2, 0.45) * x.s,
+			CFrame = CFrame.new(at + Vector3.new(0, 1.1 * x.s, 0)) * CFrame.Angles(math.rad(-20), a, 0),
+		}):Play()
 		K.fade(arm, 0.3, { Size = Vector3.new(0.3, 0.1, 0.3) * x.s, CFrame = CFrame.new(at) }, 0.35)
 	end
 end
@@ -840,7 +856,11 @@ end
 local function eyePair(at: Vector3, look: Vector3, s: number, color: Color3, hold: number)
 	local cf = CFrame.lookAt(at, at + look)
 	for k = -1, 1, 2 do
-		local e = K.part(Vector3.new(0.4 * s, 0.05, 0.1), cf * CFrame.new(k * 0.35 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(-12 * k)), color)
+		local e = K.part(
+			Vector3.new(0.4 * s, 0.05, 0.1),
+			cf * CFrame.new(k * 0.35 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(-12 * k)),
+			color
+		)
 		TweenService:Create(e, TweenInfo.new(0.08), { Size = Vector3.new(0.42 * s, 0.2 * s, 0.1) }):Play()
 		K.fade(e, 0.15, { Size = Vector3.new(0.42 * s, 0.02, 0.1) }, hold)
 	end
@@ -860,7 +880,8 @@ HIT.gloomdome = function(pos, x) -- a dome of rolling black smoke swells over th
 	local g = K.groundBelow(pos, 10)
 	local dome = inkPart(Vector3.one * 2, CFrame.new(g), Enum.PartType.Ball)
 	dome.Transparency = 0.35
-	TweenService:Create(dome, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = Vector3.one * 8 * x.s }):Play()
+	TweenService:Create(dome, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = Vector3.one * 8 * x.s })
+		:Play()
 	K.fade(dome, 0.6, nil, 0.5)
 	local rim = K.disc(g + Vector3.new(0, 0.1, 0), UP, 4 * x.s, x.accent, 0.5, 0.12)
 	if rim then
@@ -871,7 +892,8 @@ end
 HIT.drain = function(pos, x, dir) -- violet motes are pulled out of the target back the way the siphon came
 	local back = if dir and dir.Magnitude > 1e-3 then -dir.Unit else UP
 	for i = 1, x.n do
-		local at = pos + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 * x.s
+		local at = pos
+			+ Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 * x.s
 		local m = K.part(Vector3.one * 0.35 * x.s, CFrame.new(at), tone(x, i), Enum.PartType.Ball)
 		K.fade(m, 0.4, { CFrame = CFrame.new(at + back * (4 + i) * x.s), Size = Vector3.one * 0.1 }, i * 0.03)
 	end

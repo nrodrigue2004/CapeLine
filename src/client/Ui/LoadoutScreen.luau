@@ -764,7 +764,7 @@ refresh = function()
 		end
 		local open = AbilityRules.setUnlocked(Config, h.level, set, h.startSet)
 		local name = string.upper(A.setName[set] or set)
-		-- six path tabs (the Elemental since Nature, 2026-11-21) are too narrow on a phone for the counts: there each
+		-- six path tabs (the Elemental since Nature, the Mystic since Dark, 2026-11-21) are too narrow on a phone for the counts: there each
 		-- shows its name alone, a locked one greyed darker (the path's card still says what it needs)
 		local narrow = Kit.compact() and tabsClass ~= nil and #AbilityRules.paths(Config, tabsClass) > 5
 		b.Text = if narrow

@@ -22,6 +22,7 @@ return {
 		{ file = "icons_12.png", id = 106583393757035 },
 		{ file = "icons_13.png", id = 118313108981731 },
 		{ file = "icons_14.png", id = 137550606071714 },
+		{ file = "icons_15.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -185,6 +186,14 @@ return {
 		Quickening = { 11, 5 },
 		RustOfAges = { 11, 6 },
 		ZeroHour = { 11, 7 },
+		GloomSpike = { 15, 0 },
+		UmbraWalk = { 15, 1 },
+		UmbralLegion = { 15, 2 },
+		InkGrasp = { 15, 3 },
+		DreadPulse = { 15, 4 },
+		PitchVeil = { 15, 5 },
+		NightSiphon = { 15, 6 },
+		Nightfall = { 15, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

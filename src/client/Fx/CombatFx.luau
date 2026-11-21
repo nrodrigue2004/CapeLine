@@ -2619,10 +2619,12 @@ HEAD.inkskim = function(from, to, style, color, accent, s) -- Dark: a blot of in
 	local glint = PIECE.glow(0.45 * s, if anime(style) then WHITE else accent)
 	fly(glint, g0 + Vector3.new(0, 0.4, 0), g1 + Vector3.new(0, 0.4, 0), t, 0, 0.05)
 	local wake = inkPart(Vector3.new(0.6 * s, 0.06, 0.3), CFrame.lookAt(g0, g1))
-	TweenService:Create(wake, TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.05), {
-		Size = Vector3.new(0.6 * s, 0.06, math.max(0.3, (g1 - g0).Magnitude)),
-		CFrame = CFrame.lookAt((g0 + g1) / 2, g1),
-	}):Play()
+	TweenService
+		:Create(wake, TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.05), {
+			Size = Vector3.new(0.6 * s, 0.06, math.max(0.3, (g1 - g0).Magnitude)),
+			CFrame = CFrame.lookAt((g0 + g1) / 2, g1),
+		})
+		:Play()
 	fade(wake, 0.3, nil, t + 0.05)
 	if anime(style) then
 		beam(g0, g1, 0.06, WHITE, t + 0.08)
@@ -2961,7 +2963,8 @@ end
 MARK.inkspike = function(pos, style, color, accent, s) -- Dark: a shadow spike juts up out of the ground under the hit
 	local g = darkGround(pos, 10)
 	local h = math.clamp((pos.Y - g.Y) + 2, 2.5, 7) * s
-	local spike = inkPart(Vector3.new(0.9 * s, 0.4, 0.9 * s), CFrame.new(g) * CFrame.Angles(0, math.random() * 6, 0))
+	local spike =
+		inkPart(Vector3.new(0.9 * s, 0.4, 0.9 * s), CFrame.new(g) * CFrame.Angles(0, math.random() * 6, 0))
 	local up = TweenService:Create(spike, TweenInfo.new(0.06, Enum.EasingStyle.Quad), {
 		Size = Vector3.new(0.7 * s, h, 0.7 * s),
 		CFrame = CFrame.new(g + Vector3.new(0, h / 2, 0)) * CFrame.Angles(math.rad(8), math.random() * 6, 0),
@@ -2975,7 +2978,10 @@ MARK.inkspike = function(pos, style, color, accent, s) -- Dark: a shadow spike j
 		local len = (1.5 + math.random()) * s
 		local c = part(
 			Vector3.new(0.14, 0.05, len),
-			CFrame.lookAt(g + Vector3.new(0, 0.08, 0) + out * len / 2, g + Vector3.new(0, 0.08, 0) + out * len),
+			CFrame.lookAt(
+				g + Vector3.new(0, 0.08, 0) + out * len / 2,
+				g + Vector3.new(0, 0.08, 0) + out * len
+			),
 			if anime(style) then WHITE else accent
 		)
 		fade(c, 0.3, { Size = Vector3.new(0.02, 0.05, len) }, 0.1)
@@ -3589,9 +3595,15 @@ CAST.umbra = function(o, _feet, d, style, color, accent) -- a cloud of dark swel
 	local back = o - flat * 1.6 + Vector3.new(0, 1.2, 0)
 	local cloud = inkPart(Vector3.one * 1.5, CFrame.new(back), Enum.PartType.Ball)
 	cloud.Transparency = 0.25
-	TweenService:Create(cloud, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = Vector3.one * 3.6 }):Play()
+	TweenService:Create(cloud, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = Vector3.one * 3.6 })
+		:Play()
 	fade(cloud, 0.35, { Size = Vector3.one * 4.4 }, 0.3)
-	darkEyes(CFrame.lookAt(back + flat * 1.85, back + flat * 4), 1.6, if anime(style) then WHITE else accent, 0.35)
+	darkEyes(
+		CFrame.lookAt(back + flat * 1.85, back + flat * 4),
+		1.6,
+		if anime(style) then WHITE else accent,
+		0.35
+	)
 	FxLib.emit("gloom", color, back, 2)
 end
 CAST.legion = function(o, feet, d, _style, color, accent) -- Umbral Legion: a pool of ink at the feet, hands claw out
@@ -3640,7 +3652,12 @@ CAST.dread = function(o, feet, _d, style, _color, accent) -- Dread Pulse: a ring
 		local a = i / n * math.pi * 2
 		local at = feet + Vector3.new(math.cos(a) * 3.5, 1.4 + (i % 2) * 1.1, math.sin(a) * 3.5)
 		task.delay(i * 0.025, function()
-			darkEyes(CFrame.lookAt(at, Vector3.new(o.X, at.Y, o.Z)), 1.3, if anime(style) then WHITE else accent, 0.3)
+			darkEyes(
+				CFrame.lookAt(at, Vector3.new(o.X, at.Y, o.Z)),
+				1.3,
+				if anime(style) then WHITE else accent,
+				0.3
+			)
 		end)
 	end
 	local shell = inkPart(Vector3.one * 2, CFrame.new(o), Enum.PartType.Ball)
@@ -4903,13 +4920,33 @@ SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open
 	local floor = darkGround(x.c, 12)
 	-- the night: a lid of black over the block (one wide flat part high up, so the dark reads from the street) and a
 	-- ring of ink washing out to the edge
-	local lid = inkPart(Vector3.new(0.4, 6, 6), CFrame.new(floor + Vector3.new(0, 24, 0)) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+	local lid = inkPart(
+		Vector3.new(0.4, 6, 6),
+		CFrame.new(floor + Vector3.new(0, 24, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
 	lid.Transparency = 0.15
-	TweenService:Create(lid, TweenInfo.new(0.4, Enum.EasingStyle.Quad), { Size = Vector3.new(0.4, x.r * 2.2, x.r * 2.2) }):Play()
+	TweenService
+		:Create(
+			lid,
+			TweenInfo.new(0.4, Enum.EasingStyle.Quad),
+			{ Size = Vector3.new(0.4, x.r * 2.2, x.r * 2.2) }
+		)
+		:Play()
 	fade(lid, 0.5, nil, dur)
-	local wash = inkPart(Vector3.new(0.12, 4, 4), CFrame.new(floor + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+	local wash = inkPart(
+		Vector3.new(0.12, 4, 4),
+		CFrame.new(floor + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
 	wash.Transparency = 0.2
-	TweenService:Create(wash, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Size = Vector3.new(0.12, x.r * 2, x.r * 2) }):Play()
+	TweenService
+		:Create(
+			wash,
+			TweenInfo.new(0.45, Enum.EasingStyle.Quad),
+			{ Size = Vector3.new(0.12, x.r * 2, x.r * 2) }
+		)
+		:Play()
 	fade(wash, 0.5, nil, dur)
 	disc(floor + Vector3.new(0, 0.3, 0), UP, x.r, x.accent, 0.6, 0.25)
 	-- eyes open in the dark all round the edge, a few at a time, staring in
@@ -4918,7 +4955,12 @@ SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open
 		local a = i / n * math.pi * 2
 		local at = floor + Vector3.new(math.cos(a) * x.r * 0.85, 3 + (i % 3) * 2.5, math.sin(a) * x.r * 0.85)
 		task.delay(0.3 + (i % 4) * 0.5, function()
-			darkEyes(CFrame.lookAt(at, Vector3.new(x.c.X, at.Y, x.c.Z)), 2.6, if an then WHITE else x.accent, 1.2)
+			darkEyes(
+				CFrame.lookAt(at, Vector3.new(x.c.X, at.Y, x.c.Z)),
+				2.6,
+				if an then WHITE else x.accent,
+				1.2
+			)
 		end)
 	end
 	for k = 1, math.floor(dur / 0.9) do
@@ -4946,13 +4988,25 @@ SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open
 		for i, pc in pieces do
 			local size, off = pc[1] :: Vector3, pc[2] :: CFrame
 			local p = inkPart(size, base0 * off)
-			TweenService:Create(p, TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = base1 * off }):Play()
+			TweenService:Create(
+				p,
+				TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ CFrame = base1 * off }
+			):Play()
 			-- it sinks into the ground it crushed
 			fade(p, 0.6, { CFrame = base1 * off - Vector3.new(0, 3 * s, 0) }, drop + 0.5)
 			if i <= 3 and FxLib.pieces(2) > 1 then
 				-- violet veins along the top of the palm and two fingers
-				local v = part(Vector3.new(0.3, 0.2, size.Z * 0.8), base0 * off * CFrame.new(0, size.Y / 2, 0), if an then WHITE else x.accent)
-				TweenService:Create(v, TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = base1 * off * CFrame.new(0, size.Y / 2, 0) }):Play()
+				local v = part(
+					Vector3.new(0.3, 0.2, size.Z * 0.8),
+					base0 * off * CFrame.new(0, size.Y / 2, 0),
+					if an then WHITE else x.accent
+				)
+				TweenService:Create(
+					v,
+					TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = base1 * off * CFrame.new(0, size.Y / 2, 0) }
+				):Play()
 				fade(v, 0.4, nil, drop + 0.3)
 			end
 		end
@@ -4961,7 +5015,18 @@ SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open
 	task.delay(dur, function()
 		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.2, x.accent, 0.5, 0.5)
 		disc(floor + Vector3.new(0, 0.6, 0), UP, x.r * 0.7, if an then WHITE else DARK_INK, 0.4, 0.4)
-		bits(floor + Vector3.new(0, 1, 0), "rock", 10, 2.2, 40, Color3.fromRGB(110, 100, 105), x.style, 0.8, nil, 0.8)
+		bits(
+			floor + Vector3.new(0, 1, 0),
+			"rock",
+			10,
+			2.2,
+			40,
+			Color3.fromRGB(110, 100, 105),
+			x.style,
+			0.8,
+			nil,
+			0.8
+		)
 		FxLib.burst(x.c, x.r, "Dark", x.color, true)
 		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(90, 80, 95))
 	end)

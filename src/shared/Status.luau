@@ -38,8 +38,16 @@ Status.BITS = {
 	guardBroken = 128,
 }
 
-local CC =
-	{ stun = true, root = true, slow = true, knockup = true, float = true, pull = true, blind = true, fear = true }
+local CC = {
+	stun = true,
+	root = true,
+	slow = true,
+	knockup = true,
+	float = true,
+	pull = true,
+	blind = true,
+	fear = true,
+}
 Status.CC = CC
 local HARD = { stun = true, root = true } -- the ones with PvP diminishing returns
 

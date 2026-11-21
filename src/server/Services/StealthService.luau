@@ -415,9 +415,10 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 			sun.Y,
 			sun.Z,
 			EnemyService.ceilingAt(pos.X, pos.Z, pos.Y)
-		) or (q ~= nil and not q.paid and StealthRules.inSpots(q.spots, pos.X, pos.Z)) or (
-			StealthService.shadeHook ~= nil and StealthService.shadeHook(hero, pos)
-		)
+		) or (q ~= nil and not q.paid and StealthRules.inSpots(q.spots, pos.X, pos.Z)) or (StealthService.shadeHook ~= nil and StealthService.shadeHook(
+			hero,
+			pos
+		))
 	end
 	st.shade = shade
 	local quiet = (st.sneak or cloaked) and now >= st.loudUntil

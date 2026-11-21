@@ -1,5 +1,6 @@
 -- MinionService: summoned minions, server-authoritative (nate 2026-11-21 03:08Z approved "Summoned minions (shadow
--- soldiers, plant creatures, bone minions)"; the Nature path's Sproutlings and Elder Treant first). A cast with
+-- soldiers, plant creatures, bone minions)"; the Nature path's Sproutlings and Elder Treant first;
+-- the Dark path's shadow soldiers and ink-bone brutes, Umbral Legion and Nightfall, since 2026-11-21). A cast with
 -- `minions` (Sprout Brood, Elderwood Rising) raises them where it lands (CombatService.summonHook); Shared.MinionRules
 -- runs them ten times a second inside Config.Minions' budget: they walk to the nearest robot near their hero and bite
 -- or slam it with the hero's own power (CombatService.minionHit, so kills and numbers are the hero's), and each is a

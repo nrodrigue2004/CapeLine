@@ -406,7 +406,12 @@ local function applyStatus(
 		EnemyService.applyStatus(id, "taunt", dur, { src = hero.id })
 	elseif kind == "fear" then
 		-- Dread Pulse (Dark, 2026-11-21): it runs from where the dread came from and holds its fire (EnemySim)
-		EnemyService.applyStatus(id, "fear", dur * ccMult(hero), { x = from.X, y = from.Y, z = from.Z, src = hero.id })
+		EnemyService.applyStatus(
+			id,
+			"fear",
+			dur * ccMult(hero),
+			{ x = from.X, y = from.Y, z = from.Z, src = hero.id }
+		)
 	elseif kind == "float" and eff.pocketLift then
 		-- Pocket Dimension (Space): swallowed into a pocket high over the street (pocketLift float heights); no
 		-- Mystic bonus, so the drop lands as the end hit does
@@ -462,15 +467,8 @@ local function drainFrom(hero: any, eff: any, dealt: number, pvp: boolean)
 	if not hero.alive then
 		return
 	end
-	local heal = DarkRules.drainHeal(
-		dealt,
-		eff.drain,
-		eff.pvpDrain,
-		eff.drainCap,
-		hero.health,
-		hero.maxHealth,
-		pvp
-	)
+	local heal =
+		DarkRules.drainHeal(dealt, eff.drain, eff.pvpDrain, eff.drainCap, hero.health, hero.maxHealth, pvp)
 	if heal > 0 then
 		HeroService.heal(hero, heal)
 		HeroService.sendStatus(hero)
