@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local FrameProf = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FrameProf"))
@@ -137,8 +138,25 @@ function FormFx.mech(char: Model, color: Color3): { BasePart }
 				local mp = PowerMeshes.part(name, Vector3.new(m.size[1], m.size[2], m.size[3]) * k)
 				if mp then
 					mp.Anchored = false
-					mp.Color = if m.tint then color else Color3.fromRGB(m.color[1], m.color[2], m.color[3])
-					mp.Material = (Enum.Material :: any)[m.mat] or Enum.Material.Metal
+					-- the Lightforge Mech (Engineer, the Rogue rework 2026-11-21): the mech is conjured, so every
+					-- panel is hard light (see-through ForceField in the path's colour, the trim Neon), not metal; the
+					-- panels click in one after another
+					mp.Color = if m.tint then color else color:Lerp(Color3.new(1, 1, 1), 0.45)
+					mp.Material = if m.tint then Enum.Material.Neon else Enum.Material.ForceField
+					local want = if m.tint then 0.1 else 0.2
+					mp.Transparency = 1
+					TweenService:Create(
+						mp,
+						TweenInfo.new(
+							0.12,
+							Enum.EasingStyle.Quad,
+							Enum.EasingDirection.Out,
+							0,
+							false,
+							#out * 0.03
+						),
+						{ Transparency = want }
+					):Play()
 					local x = if slot.flip then -m.offset[1] else m.offset[1]
 					mp.CFrame = body.CFrame
 						* CFrame.new(Vector3.new(x, m.offset[2], m.offset[3]) * k)

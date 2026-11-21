@@ -46,6 +46,7 @@ import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
 import symbols5  # noqa: E402,F401  (the Time path's symbols, 2026-11-21)
 import symbols_rework  # noqa: E402,F401  (Space and Soul, the Pulse and Spirit rework, 2026-11-21)
 import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
+import symbols_rogue  # noqa: E402,F401  (Marksman, Engineer, Trickster: the Rogue rework, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -176,6 +177,18 @@ REWORK = {
     "GuardianJab": "so_palm", "SpiritRide": "so_exodus", "GuardianRush": "so_double", "SoulChains": "so_chains",
     "WardTotem": "so_soulfire", "GuardianShield": "so_harvest", "SpiritSwap": "so_corerip",
     "AscendedGuardian": "so_colossus",
+}
+
+# the Rogue rework (2026-11-21): Gunslinger (id kept) is now Marksman, Gadgeteer Engineer and Shadow Trickster, every
+# move new and every weapon conjured. Their old cells stay on the uploaded sheets byte-identical; these symbols go on a
+# fresh sheet after every sheet before them and the layout points each id at its new cell
+ROGUE = {
+    "TwinPistols": "mk_rifle", "RecoilJump": "mk_grapple", "Ricochet": "mk_bank", "TrickShot": "mk_pierce",
+    "BulletTime": "mk_scope", "GrenadeRoll": "mk_flare", "DeadeyeMark": "mk_weakspot", "HighNoon": "mk_railbreaker",
+    "WristBlaster": "en_rivet", "Hoverboard": "en_bridge", "TurretDrop": "en_sentry", "GrappleYank": "en_hook",
+    "ShockMines": "en_piston", "FixItDrone": "en_buddy", "HoloDecoy": "en_dome", "MechSuit": "en_mech",
+    "KunaiThrow": "tr_knives", "ShadowStep": "tr_swap", "SmokeBomb": "tr_vanish", "ShadowClones": "tr_mirrors",
+    "ChainSickle": "tr_chainblade", "NightMark": "tr_card", "WallRunStrike": "tr_trap", "Eclipse": "tr_hall",
 }
 
 MOVE = {"M1": "b_combo", "Z": "b_move1", "X": "b_move2", "C": "b_move3", "V": "b_move4"}
@@ -692,7 +705,7 @@ def build():
     # every ability has a symbol, and no two powers in one path share one
     seen = {}
     for a in abil:
-        name = REWORK.get(a["id"]) or ABILITY.get(a["id"])
+        name = ROGUE.get(a["id"]) or REWORK.get(a["id"]) or ABILITY.get(a["id"])
         assert name, "no icon symbol for ability " + a["id"]
         assert name in SYM, "unknown symbol " + name
         key = (a["set"], name)
@@ -791,6 +804,17 @@ def build():
     for n, f, _ in new_weps:
         cells_w.append(("weapon", n, disc_icon(FAMILY_BG[f], "weapon", WEAPON[n], scale=0.96), "weapon"))
     placed += [(last + i, c) for i, c in enumerate(cells_w)]
+    # the Rogue rework (2026-11-21: Marksman, Engineer, Trickster) on a fresh sheet after every sheet above (the arsenal 4's weapons too), so they
+    # all stay byte-identical; the layout moves each reworked id to its new cell
+    rogue_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_rogue = []
+    for a in abil:
+        if a["id"] in ROGUE:
+            ring = GOLD if a["slot"] == "super" else None
+            cells_rogue.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ROGUE[a["id"]], ring),
+                                a["set"] + " (Rogue rework)"))
+    assert len(cells_rogue) == len(ROGUE), [c[1] for c in cells_rogue]
+    placed += [(rogue_at + i, c) for i, c in enumerate(cells_rogue)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -807,7 +831,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

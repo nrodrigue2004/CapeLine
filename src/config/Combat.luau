@@ -56,6 +56,10 @@ return {
 	tauntTime = 2, -- Bruiser hits make the target attack the Bruiser this long
 	heavyCoeff = 2.5, -- hits this heavy shake the camera and count as heavy (spec: Clash moments)
 	maxFields = 40, -- fields alive on the server at once
+	-- the Rogue rework (2026-11-21, Shared.RogueRules): server-run constructs (Sentry Construct, Drone Buddy, Mirror
+	-- Clones, Card Trap) and decoys are capped per hero and per server, the oldest going first, so a crowd of
+	-- Engineers and Tricksters stays inside the server's and the phones' budgets
+	rogue = { constructsPerHero = 3, constructsServer = 24, decoysPerHero = 3, decoysServer = 32 },
 	wallLife = 5,
 	parryRiposteRadius = 12,
 	-- Eye beams (nate 2026-11-21 03:04Z: "Yes we should have eye beams for sure"; Everything Left 769; Shared.EyeBeams):

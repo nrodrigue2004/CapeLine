@@ -1113,16 +1113,15 @@ test(
 		check(ids(pillar)[1] ~= nil, "and tosses the robot beside it")
 		local stride = CastPlan.build(E("GiantStride"), 0, 2, 0, 1, 0, 0, 0, cands, flatWorld) :: any
 		near(stride.ex, 40, 1e-6, "Giant Stride stops at the wall (70 forward, wall at 40)")
-		local holo = CastPlan.build(E("HoloDecoy"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
-		check(
-			holo.cx == 0 and holo.cz == -30 and holo.cy == 1 and #holo.hits == 0,
-			"Holo Decoy is set down 30 ahead"
-		)
-		-- Trick Shot ignores the wall between the hero and robot 3; a plain bolt does not
+		-- (the Rogue rework 2026-11-21: Holo Decoy's id is Shield Dome now, a nova round the hero; Trick Shot's is
+		-- Pierce Shot, a line that goes on through the wall)
+		local dome = CastPlan.build(E("HoloDecoy"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
+		check(dome.shape == "nova", "Shield Dome rises round the hero")
+		-- Pierce Shot goes through the wall between the hero and robot 3; a plain bolt does not
 		local blocked = CastPlan.build(E("FlareShot"), 20, 2, 0, 1, 0, 0, 3, { cands[3] }, flatWorld) :: any
 		check(#blocked.hits == 0, "a plain bolt is blocked by the wall")
 		local trick = CastPlan.build(E("TrickShot"), 20, 2, 0, 1, 0, 0, 3, { cands[3] }, flatWorld) :: any
-		check(#trick.hits == 1, "Trick Shot curves around it")
+		check(#trick.hits == 1, "Pierce Shot goes through it")
 		local mech = CastPlan.build(E("MechSuit"), 0, 2, 0, 0, 0, -1, 0, cands, flatWorld) :: any
 		check(
 			mech.field and mech.field.follow and mech.buff,
@@ -7866,6 +7865,9 @@ test(
 			highnoon = "cone",
 			mechdrop = "field",
 			eclipse = "nova",
+			railbreaker = "line", -- the Rogue rework (2026-11-21)
+			lightforge = "field",
+			mirrorhall = "field",
 			meteor = "leap",
 			heavenfall = "line",
 			siege = "field",
@@ -23444,7 +23446,9 @@ end);
 -- the Space and Soul rework (Gravity and Spirit, 2026-11-21): ONLY="Rework"
 (require :: any)("./rework_test")({ test = test, check = check, Config = Config });
 -- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
-(require :: any)("./weapons4_test")({ test = test, check = check, Config = Config })
+(require :: any)("./weapons4_test")({ test = test, check = check, Config = Config });
+-- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
+(require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

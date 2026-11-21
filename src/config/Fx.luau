@@ -107,6 +107,52 @@ return {
 	-- (list-combat 2026-11-20) Shadow's Eclipse in the Blender sun: the corona and black core's sizes in studs and the
 	-- corona's turn (radians) over its 1.4 s
 	eclipse = { corona = 22, core = 14, turn = 0.8 },
+	-- The Rogue's conjured weapons (the Rogue rework, 2026-11-21; nate: "I think rogue class needs to have conjured up
+	-- weapons."): every Rogue path conjures its weapons out of energy (Fx.ConjureFx, Shared.RogueRules.conjureKind).
+	-- A cast's weapon appears in a summon flash, built of hard-light panels (see-through ForceField and Neon, the
+	-- path's colours), stays in the hand `holdBasic` / `holdSkill` / `holdSuper` s after the last cast (a new cast
+	-- refreshes it, nothing is rebuilt) and fades out in `fade` s, dissolving into the path's particles. A look and
+	-- feel rule only: no stat changes. `sets`: each Rogue path's own weapon (Blade's energy swords already exist, so
+	-- Blade only gets the summon flash); `moves`: a move's own weapon. At most `maxNear` other heroes' weapons draw
+	-- at once (phones fewer, by preset). PLACEHOLDER ART: part-built until the VFX pass.
+	conjure = {
+		holdBasic = 1.4,
+		holdSkill = 1.2,
+		holdSuper = 2.2,
+		fade = 0.3,
+		flash = 2.2, -- the summon flash's size (studs)
+		alpha = 0.25, -- how see-through the hard-light panels are
+		maxNear = { low = 2, medium = 5, high = 10 },
+		sets = { Gunslinger = "rifle", Gadgeteer = "driver", Shadow = "knives", Blade = "flash" },
+		moves = {
+			-- Marksman: the long rifle for most, the grapple launcher, the flare, the giant railgun
+			RecoilJump = "grapple",
+			GrenadeRoll = "flare",
+			HighNoon = "railgun",
+			-- Engineer: the hook claw, the piston arm, the dome emitter, the mech's arm cannon
+			GrappleYank = "hookclaw",
+			ShockMines = "piston",
+			HoloDecoy = "emitter",
+			Hoverboard = "emitter",
+			MechSuit = "emitter",
+			TurretDrop = "emitter",
+			FixItDrone = "emitter",
+			-- Trickster: the chain blade, the cards
+			ChainSickle = "chainblade",
+			NightMark = "cards",
+			WallRunStrike = "cards",
+			SmokeBomb = "cards",
+		},
+	},
+	-- the Rogue rework's constructs on devices (Fx.ConjureFx): Shield Dome's hex panels, Hall of Mirrors' mirrors (by
+	-- preset, phones fewer), the Card Trap's standing cards, the Light Bridge's panels underfoot
+	constructs = {
+		domePanels = { low = 6, medium = 10, high = 14 },
+		hallMirrors = { low = 4, medium = 6, high = 8 },
+		trapCards = { low = 5, medium = 8, high = 12 },
+		bridgePanels = 5,
+		weakRing = 1.6, -- Weak Spot's lock ring over the robot (studs)
+	},
 	-- (list-combat 2026-11-20, the supers round) the supers' own Blender meshes: the light column's helix `helix` x its
 	-- width; Dawnburst's sunburst `dawn` x the radius (the mesh is 2 across); Meteor Leap's crater `crater` x the
 	-- radius, held `craterHold` s before it fades
@@ -220,9 +266,10 @@ return {
 		Fire = { "FWOOM!", "SIZZLE!", "KA-BLAZE!" },
 		Earth = { "KRUNCH!", "THUD!", "KA-RUMBLE!" },
 		Tide = { "SPLOOSH!", "SPLASH!", "KER-SPLOOSH!" },
-		Gunslinger = { "BLAM!", "PEW!", "BRAKKA-BLAM!" },
-		Gadgeteer = { "VRRT!", "PING!", "KA-BLOOEY!" },
-		Shadow = { "SHNK!", "FWIP!", "SHHHRAK!" },
+		-- the Rogue rework (2026-11-21): conjured light, never gunpowder or metal
+		Gunslinger = { "PSHEW!", "ZAANG!", "KRA-ZAAAAM!" }, -- Marksman: a light round, a pierce, the railgun
+		Gadgeteer = { "KLIK!", "VMMM!", "KA-CHUNNNK!" }, -- Engineer: a panel clicking in, a construct's hum, the mech
+		Shadow = { "TA-DA!", "FWISH!", "SHA-SHAAANG!" }, -- Trickster: a magic reveal, a card flick, mirrors breaking
 		Martial = { "KIAI!", "WHAP!", "SHA-BOOM!" },
 		Juggernaut = { "CLANK!", "KRASH!", "KRA-KOOM!" },
 		Colossus = { "STOMP!", "WHUMP!", "QUAAAKE!" },
@@ -813,6 +860,46 @@ return {
 				alpha = 0,
 				spin = 40,
 			},
+			-- the Rogue rework (2026-11-21; the uploaded sheets, tinted, no upload): photon, thin streaks of light that
+			-- shoot straight out and stop (the Marksman's conjured rounds); hardlight, small hex panels that hang, turn
+			-- and blink out (the Engineer's constructs coming apart); glitter, tiny twinkles that drift down slowly
+			-- (the Trickster's stage magic)
+			photon = {
+				tex = "spark",
+				size = { 0.5, 0.05 },
+				life = { 0.15, 0.3 },
+				speed = { 30, 55 },
+				spread = 60,
+				drag = 8,
+				rise = 0,
+				light = 1,
+				alpha = 0,
+				face = "streak",
+			},
+			hardlight = {
+				tex = "hex",
+				size = { 0.9, 0.2 },
+				life = { 0.4, 0.8 },
+				speed = { 3, 9 },
+				spread = 180,
+				drag = 5,
+				rise = 2,
+				light = 1,
+				alpha = 0.1,
+				spin = 90,
+			},
+			glitter = {
+				tex = "star",
+				size = { 0.35, 0.05 },
+				life = { 0.6, 1.2 },
+				speed = { 2, 8 },
+				spread = 180,
+				drag = 3,
+				rise = -3,
+				light = 1,
+				alpha = 0,
+				spin = 200,
+			},
 			soulfire = {
 				tex = "fire",
 				size = { 1.6, 0.2 },
@@ -983,6 +1070,29 @@ return {
 				charge = { stardust = 3, implode = 1 },
 				super = { stardust = 22, implode = 1, vortex = 1, rock = 6, dust = 6 },
 			},
+			-- the Rogue rework (2026-11-21): the Marksman's photon streaks and twinkles; the Engineer's hard-light panels
+			-- and hexes; the Trickster's glitter, wisps and a little smoke (a stage puff, not Shadow's ink)
+			photon = {
+				impact = { photon = 5, star = 2, glow = 1 },
+				trail = { photon = 1 },
+				burst = { photon = 12, star = 4, glow = 1 },
+				charge = { photon = 2, star = 1 },
+				super = { photon = 20, star = 6, rock = 6, dust = 6 },
+			},
+			hardlight = {
+				impact = { hardlight = 4, spark = 3, glow = 1 },
+				trail = { hardlight = 1 },
+				burst = { hardlight = 12, spark = 8, core = 1 },
+				charge = { hardlight = 2 },
+				super = { hardlight = 20, spark = 12, core = 1, dust = 4 },
+			},
+			illusion = {
+				impact = { glitter = 5, wisp = 2, glow = 1 },
+				trail = { glitter = 2 },
+				burst = { glitter = 14, smoke = 3, wisp = 4 },
+				charge = { glitter = 2, wisp = 1 },
+				super = { glitter = 22, wisp = 8, smoke = 4, dust = 4 },
+			},
 			soul = { -- Soul (the rework, 2026-11-21): ghost flames off torn-out cores and a sigil (Spirit's were wisps)
 				impact = { soulfire = 3, spark = 3, glow = 1 },
 				trail = { soulfire = 1, wisp = 1 },
@@ -1040,9 +1150,9 @@ return {
 			Earth = "earth",
 			Tide = "water",
 			Blade = "blade",
-			Gunslinger = "ballistic",
-			Gadgeteer = "tech",
-			Shadow = "shadow",
+			Gunslinger = "photon", -- Marksman since the Rogue rework (2026-11-21; was "ballistic")
+			Gadgeteer = "hardlight", -- Engineer (was "tech")
+			Shadow = "illusion", -- Trickster (was "shadow")
 			Titan = "force",
 			Martial = "ki",
 			Juggernaut = "iron",
@@ -1192,38 +1302,51 @@ return {
 			charge = { piece = "shard", n = 3, radius = 2, spin = 8 },
 			super = { look = "splitter", tint = { 255, 70, 90 } },
 		},
+		-- the Rogue rework (2026-11-21; nate: "For rogue maybe we go trickster, marksman, engineer." and "I think rogue
+		-- class needs to have conjured up weapons."): every Rogue weapon is conjured out of energy (Fx.ConjureFx: a
+		-- summon flash, hard-light panels, a fade when dismissed). PLACEHOLDER ART: part-built until the VFX pass.
+		-- Marksman (id Gunslinger): its shots are rounds of light ringed by hard-light bands (HEAD.lightround), its
+		-- hits close a crosshair ring on a bright hole (MARK.scope), its casts snap a rifle of light together at the
+		-- hands (CAST.lightrifle), its roll smokes, and Railbreaker builds a giant railgun that tears a trench down the
+		-- street (SUPER.railbreaker).
 		Gunslinger = {
 			piece = "ember",
 			accent = { 255, 250, 220 },
-			head = "tracer",
-			mark = "ricochet",
-			cast = "muzzle",
+			head = "lightround",
+			mark = "scope",
+			cast = "lightrifle",
 			dash = "smoke",
 			field = { piece = "ring", motion = "pop" },
 			charge = { piece = "ball", n = 6, radius = 1.6, spin = 10 },
-			super = { look = "highnoon", tint = { 255, 200, 70 } },
+			super = { look = "railbreaker", tint = { 255, 210, 90 } },
 		},
+		-- Engineer (id Gadgeteer): rivets of light (HEAD.rivet), hex panels cracking off its hits (MARK.panel), a
+		-- wireframe blueprint that builds at the hand (CAST.blueprint), hard-light panels round its areas, and the
+		-- Lightforge Mech, panels flying in to lock into a walking mech of light (SUPER.lightforge).
 		Gadgeteer = {
-			piece = "plate",
+			piece = "panel",
 			accent = { 220, 255, 240 },
-			head = "plasma",
-			mark = "hexes",
-			cast = "reticle",
+			head = "rivet",
+			mark = "panel",
+			cast = "blueprint",
 			dash = "none",
-			field = { piece = "plate", motion = "orbit" },
-			charge = { piece = "plate", n = 4, radius = 2.6, spin = 4 },
-			super = { look = "mechdrop", tint = { 90, 230, 160 } },
+			field = { piece = "panel", motion = "orbit" },
+			charge = { piece = "panel", n = 4, radius = 2.6, spin = 4 },
+			super = { look = "lightforge", tint = { 90, 230, 200 } },
 		},
+		-- Trickster (id Shadow): conjured knives (HEAD.knife), mirror shards and glitter on its hits
+		-- (MARK.mirrorshard), a flourish of cards and knives out of nowhere (CAST.flourish), a swap in a puff of cards
+		-- (DASH.swap), cards whirling round its areas, and the Hall of Mirrors (SUPER.mirrorhall).
 		Shadow = {
-			piece = "kunai",
-			accent = { 24, 18, 36 },
-			head = "kunai",
-			mark = "ink",
-			cast = "smoke",
-			dash = "afterimage",
-			field = { piece = "ember", motion = "rise" },
-			charge = { piece = "kunai", n = 4, radius = 2.4, spin = 7 },
-			super = { look = "eclipse", tint = { 60, 30, 110 } },
+			piece = "card",
+			accent = { 255, 230, 120 },
+			head = "knife",
+			mark = "mirrorshard",
+			cast = "flourish",
+			dash = "swap",
+			field = { piece = "card", motion = "swirl" },
+			charge = { piece = "card", n = 4, radius = 2.4, spin = 7 },
+			super = { look = "mirrorhall", tint = { 150, 90, 230 } },
 		},
 		Titan = {
 			piece = "rock",

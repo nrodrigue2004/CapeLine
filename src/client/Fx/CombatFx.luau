@@ -1291,6 +1291,16 @@ local function ghostPieces(userId: number?, places: { Vector3 }, color: Color3, 
 	return out
 end
 
+-- Hard light (the Rogue rework, 2026-11-21): a built look's pieces turned into conjured panels: see-through
+-- ForceField in the path's colour, every other piece the accent, nothing metal
+local function hardLight(pieces: { any }, color: Color3, accent: Color3)
+	for i, pc in pieces do
+		pc[3] = if i % 2 == 0 then accent else color
+		pc[5] = math.max(pc[5] or 0, 0.2)
+		pc[6] = Enum.Material.ForceField
+	end
+end
+
 -- Summons (Turret Drop, Fix-It Drone, Shadow Clones, Ward Totem, the Ascended Guardian, Shock Mines, Holo
 -- Decoy and the water and spirit copies): the Blender looks where there is one (Fx.PowerMeshes), the copies a
 -- see-through copy of the caster's own hero (ghostPieces); else simple part-built stand-ins (PLACEHOLDER ART).
@@ -1308,13 +1318,39 @@ function CombatFx.summon(
 	local pieces: { any }
 	local spin, bob = nil, nil
 	-- the Blender looks (art/blender/powers.py) when imported; the part builds below stay as the fallback
-	local LOOK =
-		{ turret = "Turret", drone = "Drone", totem = "Totem", guardian = "Guardian", mines = "Mine" }
+	if kind == "mirrorhall" then
+		return -- Hall of Mirrors (Trickster): Fx.ConjureFx raises the mirrors and their copies
+	end
+	-- the Rogue rework (2026-11-21): the Engineer's Sentry Construct and Drone Buddy wear the turret's and drone's
+	-- Blender looks built of hard light (see-through ForceField panels in the path's colours, never metal)
+	local hard = kind == "sentry" or kind == "buddy"
+	local LOOK = {
+		turret = "Turret",
+		drone = "Drone",
+		totem = "Totem",
+		guardian = "Guardian",
+		mines = "Mine",
+		sentry = "Turret",
+		buddy = "Drone",
+	}
 	local look = LOOK[kind]
 	local ghosts = if kind == "clones"
 		then ghostPieces(userId, { Vector3.new(-4, 0, 2), Vector3.new(4, 0, 2) }, color, glass)
+		elseif kind == "mirrors" then ghostPieces(
+			userId,
+			{ Vector3.new(-4, 0, 2), Vector3.new(4, 0, 2) },
+			color,
+			0.3
+		)
 		elseif kind == "holo" then ghostPieces(userId, { Vector3.zero }, color, 0.5)
 		else nil
+	if ghosts and kind == "mirrors" then
+		-- Mirror Clones (Trickster): mirror-glass copies, a little reflective (they shatter at the end: ConjureFx)
+		for _, pc in ghosts do
+			pc[6] = Enum.Material.Glass
+			pc[3] = (pc[3] :: Color3):Lerp(Color3.fromRGB(215, 225, 255), 0.5)
+		end
+	end
 	if ghosts then
 		rig(ghosts, at, duration, nil, nil)
 		local p0 = at()
@@ -1335,7 +1371,7 @@ function CombatFx.summon(
 					table.insert(pieces, pc)
 				end
 			end
-		elseif kind == "drone" then
+		elseif kind == "drone" or kind == "buddy" then
 			pieces = PowerMeshes.pieces("Drone", CFrame.new(3, 4, 0), color)
 			spin, bob = 2, 0.6
 		elseif kind == "guardian" then
@@ -1344,6 +1380,9 @@ function CombatFx.summon(
 		else
 			pieces = PowerMeshes.pieces(look, CFrame.identity, color)
 		end
+		if hard then
+			hardLight(pieces, color, rgb(F.paths.Gadgeteer.accent))
+		end
 		rig(pieces, at, duration, spin, bob)
 		local p0 = at()
 		if p0 then
@@ -1351,7 +1390,7 @@ function CombatFx.summon(
 		end
 		return
 	end
-	if kind == "turret" then
+	if kind == "turret" or kind == "sentry" then
 		pieces = {
 			{
 				Vector3.new(1, 4, 4),
@@ -1365,7 +1404,7 @@ function CombatFx.summon(
 			{ Vector3.new(0.5, 0.5, 2.6), CFrame.new(0, -1, -1.8), color },
 		}
 		spin = 1.5
-	elseif kind == "drone" then
+	elseif kind == "drone" or kind == "buddy" then
 		pieces = {
 			{
 				Vector3.one * 1.6,
@@ -1434,6 +1473,9 @@ function CombatFx.summon(
 			{ Vector3.new(0.8, 2.4, 0.8), CFrame.new(-0.5, -2.5, 0), color, nil, 0.5 },
 			{ Vector3.new(0.8, 2.4, 0.8), CFrame.new(0.5, -2.5, 0), color, nil, 0.5 },
 		}
+	end
+	if hard then
+		hardLight(pieces, color, rgb(F.paths.Gadgeteer.accent))
 	end
 	rig(pieces, at, duration, spin, bob)
 	local p0 = at()
@@ -1551,6 +1593,10 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 		}
 	else -- Light Rail and anything else: a bright rail under the feet
 		pieces = { { Vector3.new(1, 0.4, 14), feet * CFrame.new(0, 0, -3), color, nil, 0.1 } }
+	end
+	if set == "Gadgeteer" then
+		-- Light Bridge (Engineer, the Rogue rework 2026-11-21): the board's look built of hard-light panels
+		hardLight(pieces, color, rgb(F.paths.Gadgeteer.accent))
 	end
 	-- turn the rig with the hero: rebuild the frame from the hero's heading each frame
 	local start = os.clock()
@@ -2176,6 +2222,19 @@ PIECE.soulcore = function(s: number, c: Color3): BasePart
 	return shell
 end
 
+PIECE.panel = function(s: number, c: Color3): BasePart
+	-- Engineer (the Rogue rework, 2026-11-21): a hard-light hex panel, see-through with a glow
+	local p = part(Vector3.new(s * 0.9, s * 0.12, s * 0.9), CFrame.new(), c, Enum.PartType.Cylinder)
+	p.Material = Enum.Material.ForceField
+	p.Transparency = 0.2
+	return p
+end
+PIECE.card = function(s: number, c: Color3): BasePart
+	-- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
+	local p = part(Vector3.new(s * 0.65, s * 0.95, s * 0.05), CFrame.new(), c:Lerp(WHITE, 0.25))
+	p.Material = Enum.Material.Neon
+	return p
+end
 PIECE.inkblot = function(s: number, _c: Color3): BasePart
 	-- Dark: a glossy black blot of ink (a squashed ball); one part, so it fades and pools like every other piece
 	-- (PLACEHOLDER ART: a Blender splat later)
@@ -2364,6 +2423,43 @@ HEAD.kunai = function(from, to, style, color, accent, s) -- Shadow: a dark blade
 	fly(k, from, to, t, 14)
 	local edge = part(Vector3.new(0.1, 0.1, 2.6) * s, CFrame.new(), if anime(style) then WHITE else color)
 	fly(edge, from, to, t, 14)
+end
+-- the Rogue rework (2026-11-21): conjured shots, never bullets or metal
+HEAD.lightround = function(from, to, style, color, accent, s) -- Marksman: a round of light ringed by hard-light bands
+	local t = flightTime(from, to, 460)
+	local core = part(Vector3.new(0.22, 0.22, 3.2) * s, CFrame.new(), if anime(style) then WHITE else accent)
+	fly(core, from, to, t)
+	local glow = part(Vector3.new(0.6, 0.6, 2) * s, CFrame.new(), color)
+	glow.Material = Enum.Material.ForceField
+	glow.Transparency = 0.2
+	fly(glow, from, to, t, nil, 0.01)
+	for k = 1, 2 do
+		local band = PIECE.ring(0.9 * s, color)
+		fly(band, from, to, t, 0, 0.012 * k, ACROSS * CFrame.new(0, 0, 0.6 * k))
+	end
+end
+HEAD.rivet = function(from, to, style, color, accent, s) -- Engineer: a glowing hex rivet spinning end over end
+	local t = flightTime(from, to, 280)
+	local head = PIECE.panel(1.2 * s, color)
+	fly(head, from, to, t, 10, nil, ACROSS)
+	local pin = part(Vector3.new(0.25, 0.25, 1.1) * s, CFrame.new(), if anime(style) then WHITE else accent)
+	fly(pin, from, to, t, 10)
+end
+HEAD.knife = function(from, to, style, color, accent, s) -- Trickster: a conjured throwing knife of violet light
+	local t = flightTime(from, to, 320)
+	local blade = part(Vector3.new(0.1, 0.4, 2) * s, CFrame.new(), color)
+	blade.Material = Enum.Material.ForceField
+	blade.Transparency = 0.1
+	fly(blade, from, to, t, 12)
+	local edge = part(Vector3.new(0.06, 0.08, 2.2) * s, CFrame.new(), if anime(style) then WHITE else accent)
+	fly(edge, from, to, t, 12)
+end
+HEAD.card = function(from, to, style, color, accent, s) -- Trickster (Wild Card): a glowing card spinning flat
+	local t = flightTime(from, to, 240)
+	local c = PIECE.card(1.8 * s, if anime(style) then WHITE else color)
+	fly(c, from, to, t, 18, nil, CFrame.Angles(math.rad(90), 0, 0))
+	local pip = PIECE.ball(0.5 * s, accent)
+	fly(pip, from, to, t)
 end
 HEAD.kiorb = function(from, to, style, color, accent, s) -- Martial: a ki sphere with a white core and a halo
 	local t = flightTime(from, to, 170)
@@ -2607,6 +2703,48 @@ MARK.hexes = function(pos, style, color, accent, s) -- Gadgeteer: hex plates sca
 		0.25,
 		0.12
 	)
+end
+-- the Rogue rework (2026-11-21)
+MARK.scope = function(pos, style, color, accent, s) -- Marksman: a crosshair ring closes on a bright hole
+	local cf = facing(pos)
+	local r = part(
+		Vector3.new(0.1, 3.6 * s, 3.6 * s),
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		color,
+		Enum.PartType.Cylinder
+	)
+	r.Material = Enum.Material.ForceField
+	fade(r, 0.2, { Size = Vector3.new(0.05, 1.2 * s, 1.2 * s) })
+	crossBars(cf, 2.6 * s, 0.1, if anime(style) then WHITE else accent, 0.16, 0)
+	local hole = PIECE.ball(0.7 * s, WHITE)
+	hole.CFrame = CFrame.new(pos)
+	fade(hole, 0.12, { Size = Vector3.one * 1.6 * s })
+end
+MARK.panel = function(pos, style, color, accent, s) -- Engineer: hard-light hex panels crack off the hit and fade
+	bits(pos, "panel", 5, 1.2 * s, 16, color, style, 0.3)
+	local cam = Workspace.CurrentCamera
+	disc(
+		pos,
+		if cam then cam.CFrame.Position - pos else UP,
+		2.4 * s,
+		if anime(style) then WHITE else accent,
+		0.2,
+		0.1
+	)
+end
+MARK.mirrorshard = function(pos, style, color, accent, s) -- Trickster: mirror shards and a puff of glitter
+	for i = 1, FxLib.pieces(4, s) do
+		local d = randomUnit()
+		local sh = part(
+			Vector3.new(0.7, 0.06, 0.5) * s,
+			CFrame.lookAt(pos, pos + d),
+			if i % 2 == 0 then color else WHITE
+		)
+		sh.Material = Enum.Material.Glass
+		sh.Reflectance = 0.4
+		fade(sh, 0.3, { CFrame = CFrame.lookAt(pos + d * 3.5 * s, pos + d * 5 * s) * CFrame.Angles(i, i, 0) })
+	end
+	FxLib.emit("glitter", if anime(style) then WHITE else accent, pos, 4)
 end
 MARK.ink = function(pos, style, color, accent, s) -- Shadow: ink blots splatter, a coloured cut
 	local n = FxLib.pieces(4, s)
@@ -2901,6 +3039,116 @@ CAST.swirl = function(_o, feet, _d, style, color, accent) -- Tide: water swirls 
 			Size = Vector3.new(0.1, 3, 3),
 		}, k * 0.05)
 	end
+end
+-- the Rogue rework (2026-11-21): the paths' conjures and the moves' own (the weapon itself is Fx.ConjureFx's, welded
+-- in the hand; these are the moment round it)
+CAST.lightrifle = function(o, _feet, d, style, color, accent) -- Marksman: panels of light snap along the barrel line
+	local hand = o + d * 1.4
+	for i = 1, FxLib.pieces(4) do
+		local at = hand + d * (i * 0.9)
+		local band = part(
+			Vector3.new(0.1, 1.2, 1.2),
+			CFrame.lookAt(at, at + d) * CFrame.Angles(0, math.rad(90), 0),
+			color,
+			Enum.PartType.Cylinder
+		)
+		band.Material = Enum.Material.ForceField
+		band.Transparency = 1
+		TweenService:Create(
+			band,
+			TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, i * 0.03),
+			{ Transparency = 0.2 }
+		):Play()
+		fade(band, 0.15, { Size = Vector3.new(0.05, 0.3, 0.3) }, 0.1 + i * 0.03)
+	end
+	crossBars(
+		CFrame.lookAt(hand + d * 4, hand + d * 5),
+		2.2,
+		0.15,
+		if anime(style) then WHITE else accent,
+		0.1,
+		0
+	)
+end
+CAST.blueprint = function(o, _feet, d, style, color, accent) -- Engineer: a wireframe blueprint grid builds at the hand
+	local at = o + d * 2
+	local cf = CFrame.lookAt(at, at + d)
+	for k = -1, 1 do
+		for _, horiz in { true, false } do
+			local size = if horiz then Vector3.new(2.6, 0.06, 0.06) else Vector3.new(0.06, 2.6, 0.06)
+			local off = if horiz then CFrame.new(0, k * 0.9, 0) else CFrame.new(k * 0.9, 0, 0)
+			local line = part(size, cf * off, if anime(style) then WHITE else accent)
+			line.Transparency = 0.2
+			fade(line, 0.22, nil, 0.05 + math.abs(k) * 0.04)
+		end
+	end
+	local panel = PIECE.panel(2.4, color)
+	panel.CFrame = cf * CFrame.Angles(0, 0, math.rad(90))
+	fade(panel, 0.25, { Size = panel.Size * 1.4 })
+end
+CAST.flourish = function(o, _feet, d, style, color, accent) -- Trickster: a fan of cards and knives out of nowhere
+	local hand = o + d * 1.4
+	local right = d:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	for i = 1, FxLib.pieces(5) do
+		local a = math.rad(-50 + (i - 1) * 25)
+		local dir = (UP * math.cos(a) + right * math.sin(a)).Unit
+		local c = PIECE.card(1.1, if i % 2 == 0 then accent else color)
+		c.CFrame = CFrame.lookAt(hand, hand + d) * CFrame.Angles(0, 0, a)
+		fade(
+			c,
+			0.22,
+			{ CFrame = CFrame.lookAt(hand + dir * 1.2, hand + dir * 1.2 + d) * CFrame.Angles(0, 0, a) }
+		)
+	end
+	FxLib.emit("glitter", if anime(style) then WHITE else accent, hand, 3)
+end
+CAST.scopelens = function(o, _feet, d, style, color, accent) -- Smoke and Scope: a scope lens snaps over the eye
+	local eye = o + Vector3.new(0, 1.4, 0) + d * 1.2
+	local lens = part(
+		Vector3.new(0.1, 1.6, 1.6),
+		CFrame.lookAt(eye, eye + d) * CFrame.Angles(0, math.rad(90), 0),
+		color,
+		Enum.PartType.Cylinder
+	)
+	lens.Material = Enum.Material.Glass
+	lens.Transparency = 0.3
+	fade(lens, 0.3, nil, 0.4)
+	crossBars(CFrame.lookAt(eye, eye + d), 1.4, 0.06, if anime(style) then WHITE else accent, 0.5, 0)
+	FxLib.emit("smoke", Color3.fromRGB(200, 200, 205), o - Vector3.new(0, 2.5, 0), 4)
+end
+CAST.piston = function(o, _feet, d, style, color, accent) -- Piston Fist: the mech arm's piston fires
+	local hand = o + d * 1.6
+	local fist = part(Vector3.one * 2.6, CFrame.lookAt(hand, hand + d), color)
+	fist.Material = Enum.Material.ForceField
+	fist.Transparency = 0.15
+	TweenService:Create(
+		fist,
+		TweenInfo.new(0.08, Enum.EasingStyle.Quad),
+		{ CFrame = CFrame.lookAt(hand + d * 5, hand + d * 6) }
+	):Play()
+	fade(fist, 0.18, nil, 0.1)
+	beam(hand, hand + d * 5, 0.5, if anime(style) then WHITE else accent, 0.15)
+	disc(hand + d * 5, d, 3, accent, 0.2, 0.15)
+end
+CAST.dome = function(o, feet, _d, style, color, accent) -- Shield Dome: a hex ring snaps up off the feet
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 6, if anime(style) then WHITE else accent, 0.3, 0.2)
+	local p = PIECE.panel(3, color)
+	p.CFrame = CFrame.new(o + Vector3.new(0, 3, 0))
+	fade(p, 0.3, { CFrame = CFrame.new(o + Vector3.new(0, 7, 0)), Size = p.Size * 2 })
+end
+CAST.vanish = function(o, feet, d, style, color, accent) -- Vanishing Act: a glitter curtain sweeps up, the hero is gone
+	local f = Vector3.new(d.X, 0, d.Z)
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local cloth = part(Vector3.new(4.5, 0.2, 0.15), CFrame.lookAt(feet + f * 1.2, feet + f * 2.2), color)
+	cloth.Material = Enum.Material.ForceField
+	TweenService:Create(cloth, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {
+		Size = Vector3.new(4.5, 7, 0.15),
+		CFrame = CFrame.lookAt(o + f * 1.2, o + f * 2.2),
+	}):Play()
+	fade(cloth, 0.25, nil, 0.25)
+	FxLib.emit("glitter", if anime(style) then WHITE else accent, o, 8)
+	bits(o, "card", 6, 1, 14, color, style, 0.5)
 end
 CAST.glint = function(o, _feet, d, style, color, accent) -- Blade: a sword glint at the hand
 	local at = o + d * 1.5
@@ -3488,6 +3736,14 @@ DASH.smoke = function(from, to, _style, _color, _accent) -- Gunslinger: a smoky 
 	end
 end
 
+DASH.swap = function(from, to, style, color, accent) -- Trickster: a puff of cards where the hero was, a pop where it lands
+	bits(from, "card", 6, 1.1, 12, color, style, 0.6)
+	FxLib.emit("smoke", Color3.fromRGB(235, 230, 245), from, 4)
+	FxLib.emit("glitter", if anime(style) then WHITE else accent, to, 6)
+	local pop = PIECE.ball(1, accent)
+	pop.CFrame = CFrame.new(to)
+	fade(pop, 0.15, { Size = Vector3.one * 4 })
+end
 DASH.fold = function(from, to, style, color, accent) -- Space: the hero folds away into a slit of night and unfolds
 	for _, at in { from, to } do
 		local f = flatLook(to - from)
@@ -4055,6 +4311,125 @@ SUPER.eclipse = function(x) -- Shadow Eclipse: a black sun with a burning rim, t
 	task.delay(0.6, function()
 		bits(x.c, "kunai", 10, 1.2, 30, x.accent, x.style, 0.2, nil, 0.45)
 	end)
+end
+SUPER.railbreaker = function(x) -- Marksman Railbreaker: a giant hard-light railgun builds over the shoulder, one shot
+	-- tears a trench down the street (the ground and buildings along it break on the server: RogueRules.trenchPoints)
+	local an = anime(x.style)
+	local f = (x.e - x.o)
+	local len = f.Magnitude
+	f = if len > 1e-3 then f.Unit else x.d
+	local right = f:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	local mount = x.o + UP * 2.2 + right * 1.4
+	local gun = CFrame.lookAt(mount, mount + f)
+	-- the railgun: two long rails and coil rings, panels of light snapping in from the muzzle back
+	for side = -1, 1, 2 do
+		local rail = part(Vector3.new(0.3, 0.3, 9), gun * CFrame.new(side * 0.7, 0, -4.5), x.color)
+		rail.Material = Enum.Material.ForceField
+		rail.Transparency = 0.1
+		fade(rail, 0.35, nil, 1.1)
+	end
+	for i = 1, FxLib.pieces(5) do
+		local coil = part(
+			Vector3.new(0.2, 2.4, 2.4),
+			gun * CFrame.new(0, 0, -i * 1.6) * CFrame.Angles(0, math.rad(90), 0),
+			if i % 2 == 0 then x.accent else x.color,
+			Enum.PartType.Cylinder
+		)
+		coil.Material = Enum.Material.Neon
+		coil.Transparency = 1
+		TweenService:Create(
+			coil,
+			TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.5 - i * 0.07),
+			{ Transparency = 0.2 }
+		):Play()
+		fade(coil, 0.3, { Size = Vector3.new(0.1, 3.4, 3.4) }, 1.1)
+	end
+	-- the charge: light gathers at the muzzle
+	local muzzle = gun * CFrame.new(0, 0, -9)
+	local orb = PIECE.ball(0.5, x.accent)
+	orb.CFrame = muzzle
+	TweenService:Create(orb, TweenInfo.new(0.9, Enum.EasingStyle.Quad), { Size = Vector3.one * 3 }):Play()
+	fade(orb, 0.1, nil, 0.95)
+	-- the shot: a thick beam down the whole line, a white core, then the trench rips up along it
+	task.delay(0.95, function()
+		local from = muzzle.Position
+		beam(from, x.e, if an then 1.2 else 2.8, x.color, 0.5)
+		beam(from, x.e, if an then 0.4 else 0.9, WHITE, 0.35)
+		for i = 1, FxLib.pieces(6) do
+			task.delay(i * 0.04, function()
+				local at = x.o:Lerp(x.e, i / 6) - Vector3.new(0, 2.5, 0)
+				disc(at + Vector3.new(0, 0.2, 0), UP, x.width * 0.7, x.accent, 0.5, 0.2)
+				for _ = 1, FxLib.pieces(2) do
+					local chunk = PIECE.rock(1.4 + math.random(), Color3.fromRGB(115, 108, 100))
+					if chunk then
+						local out = (right * (math.random() - 0.5) * 2 + UP * 1.5).Unit
+						chunk.CFrame = CFrame.new(at)
+						fade(chunk, 0.5, {
+							CFrame = CFrame.new(at + out * 10)
+								* CFrame.Angles(math.random() * 4, 0, math.random() * 4),
+						})
+					end
+				end
+				FxLib.dust(at, x.width * 0.5, Color3.fromRGB(150, 140, 130))
+			end)
+		end
+		FxLib.emit("photon", x.accent, x.e, 14)
+		if x.mine then
+			flashScreen(WHITE, 0.3, 0.2)
+		end
+	end)
+end
+SUPER.lightforge = function(x) -- Engineer Lightforge Mech: hard-light panels fly in from all round and lock onto the hero
+	-- (the walking mech itself is Fx.FormFx's mech form, in see-through hard-light panels); a blueprint grid flashes
+	local at = x.o
+	for i = 1, FxLib.pieces(10) do
+		local a = i / 10 * math.pi * 2
+		local from = at + Vector3.new(math.cos(a) * 16, 4 + math.random() * 8, math.sin(a) * 16)
+		local plate = PIECE.panel(2.6, if i % 2 == 0 then x.accent else x.color)
+		plate.CFrame = CFrame.lookAt(from, at)
+		TweenService:Create(
+			plate,
+			TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In, 0, false, i * 0.03),
+			{ CFrame = CFrame.lookAt(at + (from - at).Unit * 2.4, at), Size = Vector3.new(1.4, 0.15, 1.4) }
+		):Play()
+		fade(plate, 0.15, nil, 0.4 + i * 0.03)
+	end
+	-- the blueprint: a square grid of lines on the ground under the hero
+	local floor = at - Vector3.new(0, 2.8, 0)
+	for k = -2, 2 do
+		for _, horiz in { true, false } do
+			local size = if horiz then Vector3.new(16, 0.08, 0.12) else Vector3.new(0.12, 0.08, 16)
+			local off = if horiz then Vector3.new(0, 0, k * 4) else Vector3.new(k * 4, 0, 0)
+			local line = part(size, CFrame.new(floor + off), if anime(x.style) then WHITE else x.accent)
+			line.Transparency = 0.3
+			fade(line, 0.5, nil, 0.3)
+		end
+	end
+	task.delay(0.5, function()
+		column(at, 7, x.color, x.style, 0.5)
+		ring(floor, 14, x.accent, 0.4, 0.2)
+		FxLib.emit("hardlight", x.accent, at, 12)
+	end)
+end
+SUPER.mirrorhall = function(x) -- Trickster Hall of Mirrors: the mirrors and the copies are Fx.ConjureFx's; this is the
+	-- reveal: a stage spotlight on the hero, a burst of cards and glitter, a ring flash as the mirrors rise
+	local sky = x.c + Vector3.new(0, 26, 0)
+	local cone = part(
+		Vector3.new(36, 9, 9),
+		CFrame.new((sky + x.c) / 2) * CFrame.Angles(0, 0, math.rad(90)),
+		WHITE,
+		Enum.PartType.Cylinder
+	)
+	cone.Material = Enum.Material.ForceField
+	cone.Transparency = 0.5
+	fade(cone, 0.4, nil, 0.6)
+	bits(x.c + Vector3.new(0, 2, 0), "card", 14, 1.4, 30, x.color, x.style, 0.6, nil, 0.6)
+	FxLib.emit("glitter", x.accent, x.c, 16)
+	ring(x.c - Vector3.new(0, 2.5, 0), x.r * 0.6, x.accent, 0.5, 0.25)
+	if x.mine then
+		flashScreen(x.accent, 0.4, 0.3)
+	end
 end
 SUPER.meteor = function(x) -- Titan Meteor Leap: the landing craters, stones fly, a fire column
 	local floor = x.c - Vector3.new(0, 1.2, 0)

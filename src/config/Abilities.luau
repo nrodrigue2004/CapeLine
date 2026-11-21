@@ -1231,96 +1231,120 @@ add(64, "Tsunami", {
 })
 
 ---------------------------------------------------------------------------
--- Gunslinger (Rogue): pistols and trick shots
+-- Marksman (id Gunslinger, shown as Marksman since 2026-11-21; was Gunslinger). nate: "For rogue maybe we go
+-- trickster, marksman, engineer." and "I think rogue class needs to have conjured up weapons." (the "Mix" pick).
+-- Precision with conjured energy guns: a long rifle summoned out of light (Fx.ConjureFx: a summon flash, hard-light
+-- panels, a fade when dismissed; never a real gun), a grapple line to reposition, bank shots off robot plating, a
+-- charged pierce shot through a whole line of robots (and the wall behind them), a smoke-and-scope moment, a flare
+-- roll, a weak spot that makes every hit on one robot a critical one, and Railbreaker, a giant railgun shot that
+-- tears a trench down the street. Ids, numbers and the charge-ups stay (saves, gear, combos and loadouts keep theirs).
+-- New row fields:
+--   weakSpot     the hit robot shows its weak spot for this many s: every hit the caster lands on it is a critical
+--                hit, weakBonus harder on top (Shared.RogueRules.weakMult; never in PvP)
+--   trench       a line super breaks the street and buildings at this many points along its length (radius
+--                trenchRadius), so the shot leaves a trench, not a dot
 ---------------------------------------------------------------------------
 add(65, "TwinPistols", {
 	set = "Gunslinger",
 	slot = "basic",
-	name = "Twin Pistols",
+	name = "Light Rifle",
 	shape = "bolt",
+	-- a long rifle conjured out of light, fired from the shoulder (was Twin Pistols)
 	coeff = 0.55,
 	cd = 0.5,
-	range = 50,
+	range = 60,
 	radius = 2.5,
 	pts = 0,
 })
 add(66, "RecoilJump", {
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Recoil Jump",
+	name = "Grapple Shot",
 	shape = "launch",
 	travel = true,
+	-- a conjured grapple bolt fired up at a ledge: the light line reels the hero up and forward (was Recoil Jump)
 	coeff = 0.6,
 	cd = 6,
 	up = 45,
-	forward = 40,
+	forward = 46,
 	radius = 8,
 	time = 0.5,
 	recasts = 1,
 	pts = 9,
-	mods = { { name = "Big Recoil", mul = { up = 1.25 } }, { name = "Long Hop", mul = { forward = 1.3 } } },
-	cap = { name = "Triple Jump", set = { recasts = 2 } },
+	mods = { { name = "High Anchor", mul = { up = 1.25 } }, { name = "Long Line", mul = { forward = 1.3 } } },
+	cap = { name = "Double Grapple", set = { recasts = 2 } },
 })
 add(67, "Ricochet", {
-	charge = CHARGE, -- H2 charge-up power
+	charge = CHARGE, -- H2 charge-up power (kept from Gunslinger)
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Ricochet",
+	name = "Bank Shot",
 	shape = "chain",
+	-- one round of light that banks off robot plating from one to the next, a bright angle line at every bounce
 	coeff = 1.0,
 	cd = 7,
-	range = 50,
+	range = 55,
 	cone = 25,
 	targets = 4,
-	jump = 20,
+	jump = 22,
 	pts = 12,
-	mods = { { name = "Six Bounces", add = { targets = 2 } }, { name = "Hot Lead", mul = { coeff = 1.2 } } },
-	cap = { name = "Stunning Bounce", set = { status = "stun", statusDur = 0.5 } },
+	mods = { { name = "Six Banks", add = { targets = 2 } }, { name = "Hot Round", mul = { coeff = 1.2 } } },
+	cap = { name = "Stunning Bank", set = { status = "stun", statusDur = 0.5 } },
 })
 add(68, "TrickShot", {
-	charge = CHARGE, -- H2 charge-up power
+	charge = CHARGE, -- H2 charge-up power (kept from Gunslinger)
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Trick Shot",
-	shape = "bolt",
-	curve = true,
+	name = "Pierce Shot",
+	shape = "line",
+	-- hold to charge the conjured rifle, then one lance of light goes through every robot in a line and punches
+	-- into the wall at the end (was Trick Shot)
 	cast = 0.3,
-	coeff = 2.0,
+	coeff = 1.8,
 	cd = 9,
-	range = 60,
-	radius = 3,
+	range = 80,
+	width = 4,
+	pierce = true, -- the line goes on through walls (CastPlan), breaking them on the way
+	through = true,
+	structDmg = 1200,
 	pts = 12,
-	mods = { { name = "Heavy Round", mul = { coeff = 1.2 } }, { name = "Quick Draw", set = { cast = 0.1 } } },
-	cap = { name = "Split Shot", set = { targets = 2 } },
+	mods = {
+		{ name = "Long Barrel", mul = { range = 1.25 } },
+		{ name = "Quick Scope", set = { cast = 0.1 } },
+	},
+	cap = { name = "Twin Lance", set = { twin = true } },
 })
 add(69, "BulletTime", {
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Bullet Time",
+	name = "Smoke and Scope",
 	shape = "field",
 	at = "self",
+	-- a smoke ring bursts round the hero (robots inside lose sight) while a scope lens snaps over the eye: shots
+	-- come faster for the moment (was Bullet Time)
 	coeff = 0,
 	cd = 18,
-	radius = 20,
-	duration = 2,
-	tick = 0.25,
-	status = "slow",
-	slow = 0.3,
-	statusDur = 0.4,
+	radius = 18,
+	duration = 3,
+	tick = 0.5,
+	status = "blind",
+	statusDur = 0.8,
 	buff = "attackSpeed",
 	value = 0.3,
 	pts = 11,
 	mods = {
-		{ name = "Long Moment", add = { duration = 1 } },
-		{ name = "Wide Moment", mul = { radius = 1.3 } },
+		{ name = "Thick Smoke", add = { duration = 1.5 } },
+		{ name = "Wide Smoke", mul = { radius = 1.3 } },
 	},
-	cap = { name = "Fan the Hammer", add = { value = 0.3 } },
+	cap = { name = "Steady Scope", add = { value = 0.3 } },
 })
 add(70, "GrenadeRoll", {
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Grenade Roll",
+	name = "Flare Roll",
 	shape = "dash",
+	-- a combat roll; a conjured flare charge is left spinning where the hero was and bursts a second later
+	-- (was Grenade Roll)
 	coeff = 0,
 	cd = 8,
 	range = 18,
@@ -1329,54 +1353,79 @@ add(70, "GrenadeRoll", {
 	dropCoeff = 1.8,
 	dropRadius = 12,
 	dropDelay = 1,
+	structDmg = 900, -- the flare's burst breaks walls and the street (every damaging move breaks buildings)
 	selfBuff = "resist",
 	selfValue = 1,
 	selfDur = 0.4,
 	pts = 11,
 	mods = {
 		{ name = "Long Roll", mul = { range = 1.4 } },
-		{ name = "Big Grenade", mul = { dropRadius = 1.3 } },
+		{ name = "Big Flare", mul = { dropRadius = 1.3 } },
 	},
-	cap = { name = "Cluster Grenade", mul = { dropCoeff = 1.5 } },
+	cap = { name = "Cluster Flares", mul = { dropCoeff = 1.5 } },
 })
 add(71, "DeadeyeMark", {
 	set = "Gunslinger",
 	slot = "skill",
-	name = "Deadeye Mark",
-	shape = "buff",
-	coeff = 0,
-	cd = 14,
-	buff = "power",
-	value = 0.05,
-	duration = 8,
-	critHits = 3,
+	name = "Weak Spot",
+	shape = "bolt",
+	-- a spotting round: a glowing target ring locks onto the robot's weak spot; every hit you land on it while it
+	-- shows is critical (was Deadeye Mark, a buff)
+	coeff = 0.4,
+	cd = 12,
+	range = 70,
+	radius = 3,
+	weakSpot = 6,
+	weakBonus = 0.25,
 	pts = 10,
-	mods = { { name = "Five Crits", set = { critHits = 5 } }, { name = "Long Mark", add = { duration = 4 } } },
-	cap = { name = "Steady Aim", set = { extra = { { "attackSpeed", 0.2 } } } },
+	mods = {
+		{ name = "Long Spot", add = { weakSpot = 3 } },
+		{ name = "Deep Spot", add = { weakBonus = 0.15 } },
+	},
+	cap = { name = "Pinned", set = { status = "slow", slow = 0.6, statusDur = 3 } },
 })
 add(72, "HighNoon", {
 	set = "Gunslinger",
 	slot = "super",
-	name = "High Noon",
-	shape = "cone",
-	cast = 1.2,
-	coeff = 3.5,
+	name = "Railbreaker",
+	shape = "line",
+	ground = true,
+	-- the Marksman super (nate 2026-11-21: supers "crazy damage and destruction"): a giant railgun of hard light
+	-- builds over the shoulder, charges, and one shot tears a trench down the street: every robot along it is
+	-- thrown up, the ground and the buildings on the line break (trench). x superMult at every rank.
+	cast = 1.0,
+	coeff = 5.0,
 	cd = 90,
-	range = 70,
-	cone = 90,
+	range = 120,
+	width = 10,
+	status = "knockup",
+	statusDur = 1,
+	pierce = true, -- the line goes on through walls (CastPlan), breaking them on the way
+	through = true,
+	trench = 6,
+	trenchRadius = 12,
+	structDmg = 4500,
 	pts = 20,
-	mods = { { name = "Wide Draw", mul = { cone = 1.3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
-	cap = { name = "Last Word", set = { status = "stun", statusDur = 1 } },
+	mods = { { name = "Wide Rail", mul = { width = 1.3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Second Rail", set = { echo = 0.5 } },
 })
 
 ---------------------------------------------------------------------------
--- Gadgeteer (Rogue): inventions
+-- Engineer (id Gadgeteer, shown as Engineer since 2026-11-21; was Gadgeteer; the same "Mix" pick). Conjured
+-- hard-light constructs: every gadget is built out of glowing panels that click together and fade away when it is
+-- done (Fx.ConjureFx), never a real machine. A rivet driver, a light bridge to ride, a sentry, a hook-shot, a
+-- piston fist built round the arm, a drone buddy, a shield dome and the Lightforge Mech super. Ids, numbers and the
+-- charge-up stay. Server-run constructs (the sentry and the drone, and the Trickster's mirrors and card trap) are
+-- budgeted per hero and per server (Config.Combat.rogue, Shared.RogueRules.evictConstruct). New row fields:
+--   construct    a field that is a construct (counts against the hero's and the server's construct caps)
+--   domeDur      Shield Dome: how long its hard-light dome stands on devices (the shields last 4 s)
 ---------------------------------------------------------------------------
 add(73, "WristBlaster", {
 	set = "Gadgeteer",
 	slot = "basic",
-	name = "Wrist Blaster",
+	name = "Rivet Driver",
 	shape = "bolt",
+	-- a hard-light rivet gun builds over the forearm and drives glowing rivets (was Wrist Blaster)
 	coeff = 0.55,
 	cd = 0.5,
 	range = 45,
@@ -1386,26 +1435,34 @@ add(73, "WristBlaster", {
 add(74, "Hoverboard", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Hoverboard",
+	name = "Light Bridge",
 	shape = "ride",
 	travel = true,
 	ride = "surf",
+	-- hard-light panels click into place under the feet and ahead of them: the hero skates a bridge it builds as it
+	-- goes, the panels behind fading out (was Hoverboard)
 	coeff = 0,
 	speed = 105,
 	duration = 6,
 	cd = 12,
 	pts = 9,
-	mods = { { name = "Long Board", add = { duration = 3 } }, { name = "Turbo", mul = { speed = 1.2 } } },
-	cap = { name = "Shock Board", set = { trail = 0.3, trailRadius = 6, trailStatus = "slow", slow = 0.6 } },
+	mods = {
+		{ name = "Long Bridge", add = { duration = 3 } },
+		{ name = "Fast Rails", mul = { speed = 1.2 } },
+	},
+	cap = { name = "Shock Rails", set = { trail = 0.3, trailRadius = 6, trailStatus = "slow", slow = 0.6 } },
 })
 add(75, "TurretDrop", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Turret Drop",
+	name = "Sentry Construct",
 	shape = "field",
 	at = "here",
-	summon = "turret",
+	summon = "sentry",
+	construct = true,
 	single = true,
+	-- a hard-light sentry assembles panel by panel where the hero stands and fires at the nearest robot
+	-- (was Turret Drop)
 	coeff = 0.4,
 	cd = 16,
 	radius = 35,
@@ -1413,17 +1470,18 @@ add(75, "TurretDrop", {
 	tick = 0.5,
 	pts = 12,
 	mods = {
-		{ name = "Long Battery", add = { duration = 4 } },
-		{ name = "Twin Barrel", mul = { coeff = 1.3 } },
+		{ name = "Long Charge", add = { duration = 4 } },
+		{ name = "Twin Emitter", mul = { coeff = 1.3 } },
 	},
-	cap = { name = "Slowing Rounds", set = { status = "slow", slow = 0.7, statusDur = 0.6 } },
+	cap = { name = "Slowing Bolts", set = { status = "slow", slow = 0.7, statusDur = 0.6 } },
 })
 add(76, "GrappleYank", {
-	charge = CHARGE, -- H2 charge-up power
+	charge = CHARGE, -- H2 charge-up power (kept from Gadgeteer)
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Grapple Yank",
+	name = "Hook-Shot",
 	shape = "bolt",
+	-- a hard-light claw fires out on a cable of light, bites and reels the robot in (was Grapple Yank)
 	coeff = 0.8,
 	cd = 8,
 	range = 50,
@@ -1431,37 +1489,43 @@ add(76, "GrappleYank", {
 	status = "pull",
 	pts = 10,
 	mods = {
-		{ name = "Long Line", mul = { range = 1.3 } },
-		{ name = "Dizzy Yank", set = { status2 = "stun", status2Dur = 0.8 } },
+		{ name = "Long Cable", mul = { range = 1.3 } },
+		{ name = "Stun Hook", set = { status2 = "stun", status2Dur = 0.8 } },
 	},
-	cap = { name = "Clothesline", mul = { coeff = 2 } },
+	cap = { name = "Reel Slam", mul = { coeff = 2 } },
 })
 add(77, "ShockMines", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Shock Mines",
-	shape = "field",
-	at = "aim",
-	summon = "mines",
-	coeff = 0.2,
-	cd = 14,
-	range = 40,
-	radius = 14,
-	duration = 8,
-	tick = 0.5,
-	status = "slow",
-	slow = 0.6,
+	name = "Piston Fist",
+	shape = "cone",
+	-- a giant mech arm of hard light builds round the hero's arm and punches: the piston fires, robots in front fly
+	-- and the wall behind them caves in (was Shock Mines)
+	cast = 0.2,
+	coeff = 1.6,
+	cd = 10,
+	range = 16,
+	cone = 50,
+	status = "knockback",
+	knock = 22,
+	structDmg = 1500,
 	pts = 11,
-	mods = { { name = "Wide Field", mul = { radius = 1.3 } }, { name = "Long Fuse", add = { duration = 4 } } },
-	cap = { name = "Big Boom", set = { endCoeff = 2.0 } },
+	mods = {
+		{ name = "Long Piston", mul = { range = 1.3 } },
+		{ name = "Heavy Piston", mul = { coeff = 1.2 } },
+	},
+	cap = { name = "Double Punch", set = { echo = 0.5 } },
 })
 add(78, "FixItDrone", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Fix-It Drone",
+	name = "Drone Buddy",
 	shape = "field",
 	at = "self",
-	summon = "drone",
+	summon = "buddy",
+	construct = true,
+	-- a little hard-light drone folds out of the hero's palm and follows them, patching heroes near it
+	-- (was Fix-It Drone)
 	coeff = 0,
 	cd = 20,
 	radius = 18,
@@ -1470,37 +1534,44 @@ add(78, "FixItDrone", {
 	allyHeal = 0.03,
 	pts = 10,
 	mods = {
-		{ name = "Big Drone", mul = { radius = 1.3 } },
-		{ name = "Fast Fix", add = { allyHeal = 0.015 } },
+		{ name = "Big Buddy", mul = { radius = 1.3 } },
+		{ name = "Quick Patch", add = { allyHeal = 0.015 } },
 	},
-	cap = { name = "Zapper", set = { coeff = 0.25, single = true } },
+	cap = { name = "Zapper Buddy", set = { coeff = 0.25, single = true } },
 })
 add(79, "HoloDecoy", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Holo Decoy",
-	shape = "place",
-	summon = "holo",
-	coeff = 0,
-	cd = 15,
-	range = 30,
-	decoy = 6,
-	decoyRadius = 40,
+	name = "Shield Dome",
+	shape = "nova",
+	-- a hex dome of hard light snaps shut round the hero: robots inside are shoved out, the hero and the heroes
+	-- under it get a shield (was Holo Decoy; the Trickster has the decoys now)
+	coeff = 0.3,
+	cd = 16,
+	radius = 14,
+	status = "knockback",
+	knock = 12,
+	selfShield = 0.15,
+	allyShield = 0.12,
+	domeDur = 4,
 	pts = 10,
 	mods = {
-		{ name = "Long Holo", add = { decoy = 3 } },
-		{ name = "Loud Holo", mul = { decoyRadius = 1.4 } },
+		{ name = "Wide Dome", mul = { radius = 1.3 } },
+		{ name = "Thick Panels", add = { selfShield = 0.08 } },
 	},
-	cap = { name = "Exploding Holo", set = { dropCoeff = 1.5, dropRadius = 12, dropDelay = 6 } },
+	cap = { name = "Pulse Dome", set = { echo = 0.5 } },
 })
 add(80, "MechSuit", {
 	set = "Gadgeteer",
 	slot = "super",
-	name = "Mech Suit",
+	name = "Lightforge Mech",
 	shape = "field",
 	at = "self",
 	summon = "mech",
 	single = true,
+	-- the Engineer super: a walking mech of hard light builds round the hero panel by panel (the mech form, in
+	-- glowing see-through panels, not Gadgeteer's metal). Its arm cannon hits the nearest robot every tick, every
+	-- step cracks the street (tickStruct) and it blows apart at the end (endCoeff, structAtEnd)
 	coeff = 0.6,
 	cd = 100,
 	radius = 30,
@@ -1511,19 +1582,30 @@ add(80, "MechSuit", {
 	form = "mech",
 	scale = 1.6,
 	extra = { { "power", 0.25 } },
+	endCoeff = 3.0,
+	tickStruct = 500,
+	structDmg = 4500,
+	structAtEnd = true,
 	pts = 20,
 	mods = { { name = "Long Pilot", add = { duration = 3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
-	cap = { name = "Eject Blast", set = { endCoeff = 2.5 } },
+	cap = { name = "Core Meltdown", mul = { endCoeff = 1.5 } },
 })
 
 ---------------------------------------------------------------------------
--- Shadow (Rogue): ninja
+-- Trickster (id Shadow, shown as Trickster since 2026-11-21; was Shadow; the same "Mix" pick). Illusions,
+-- misdirection and conjured trick weapons: knives and cards flicked out of nowhere, a chain blade of light, a
+-- swap with a decoy, mirror clones that shatter, a stage-magic vanish (it links to the Rogue's Shadowcraft cloak,
+-- StealthService.vanish; the class-wide cloak stays the class's), a card trap and the Hall of Mirrors super. Ids,
+-- numbers and the charge-up stay. New row fields:
+--   cloakLink    the cast also starts the Shadowcraft cloak for selfDur s (never longer than the cloak's own time,
+--                and its cooldown is left alone)
 ---------------------------------------------------------------------------
 add(81, "KunaiThrow", {
 	set = "Shadow",
 	slot = "basic",
-	name = "Kunai Throw",
+	name = "Trick Knives",
 	shape = "bolt",
+	-- throwing knives conjured between the fingers with a flick, each one a sliver of violet light (was Kunai Throw)
 	coeff = 0.55,
 	cd = 0.5,
 	range = 45,
@@ -1533,9 +1615,11 @@ add(81, "KunaiThrow", {
 add(82, "ShadowStep", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Shadow Step",
+	name = "Switcheroo",
 	shape = "dash",
 	travel = true,
+	-- a puff, and the hero is over there: a decoy of the hero is left where it stood (robots near go for it) and the
+	-- hero is hidden for a beat (was Shadow Step)
 	coeff = 0.6,
 	cd = 8,
 	range = 35,
@@ -1543,16 +1627,24 @@ add(82, "ShadowStep", {
 	time = 0.05,
 	selfBuff = "hidden",
 	selfDur = 1,
+	decoy = 2.5,
+	decoyAt = "origin",
+	decoyRadius = 30,
 	recasts = 2,
 	pts = 9,
-	mods = { { name = "Long Step", mul = { range = 1.3 } }, { name = "Quiet Step", add = { selfDur = 1 } } },
-	cap = { name = "Fourth Step", set = { recasts = 3 } },
+	mods = {
+		{ name = "Long Swap", mul = { range = 1.3 } },
+		{ name = "Lingering Double", add = { decoy = 2 } },
+	},
+	cap = { name = "Fourth Swap", set = { recasts = 3 } },
 })
 add(83, "SmokeBomb", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Smoke Bomb",
+	name = "Vanishing Act",
 	shape = "nova",
+	-- a stage magician's vanish: a burst of glitter and playing cards, the robots round are dazzled, and the hero is
+	-- gone (cloakLink: the Rogue's Shadowcraft cloak comes on for selfDur s) (was Smoke Bomb)
 	coeff = 0.2,
 	cd = 16,
 	radius = 12,
@@ -1560,39 +1652,45 @@ add(83, "SmokeBomb", {
 	statusDur = 2,
 	selfBuff = "hidden",
 	selfDur = 3,
+	cloakLink = true,
 	pts = 11,
 	mods = {
-		{ name = "Thick Smoke", add = { selfDur = 1.5 } },
-		{ name = "Wide Smoke", mul = { radius = 1.4 } },
+		{ name = "Long Vanish", add = { selfDur = 1.5 } },
+		{ name = "Wide Curtain", mul = { radius = 1.4 } },
 	},
-	cap = { name = "Choking Smoke", set = { status2 = "stun", status2Dur = 0.8 } },
+	cap = { name = "Dove Burst", set = { status2 = "stun", status2Dur = 0.8 } },
 })
 add(84, "ShadowClones", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Shade Clones",
+	name = "Mirror Clones",
 	shape = "field",
 	at = "self",
-	summon = "clones",
+	summon = "mirrors",
+	construct = true,
 	single = true,
+	-- two mirror-glass copies of the hero step out to either side and strike; when their time is up they shatter
+	-- in a burst of glass (endCoeff) (was Shade Clones)
 	coeff = 0.35,
 	cd = 18,
 	radius = 16,
 	duration = 6,
 	tick = 0.4,
+	endCoeff = 1.2,
 	pts = 13,
 	mods = {
-		{ name = "Third Clone", mul = { coeff = 1.4 } },
-		{ name = "Long Clones", add = { duration = 2 } },
+		{ name = "Third Mirror", mul = { coeff = 1.4 } },
+		{ name = "Long Mirrors", add = { duration = 2 } },
 	},
-	cap = { name = "Clone Burst", set = { endCoeff = 1.5 } },
+	cap = { name = "Shatter Burst", mul = { endCoeff = 1.5 } },
 })
 add(85, "ChainSickle", {
-	charge = CHARGE, -- H2 charge-up power
+	charge = CHARGE, -- H2 charge-up power (kept from Shadow)
 	set = "Shadow",
 	slot = "skill",
-	name = "Chain Sickle",
+	name = "Chain Blade",
 	shape = "bolt",
+	-- a curved blade on a chain of light, conjured with a flourish, whipped out and hauled back (was Chain Sickle)
 	coeff = 1.1,
 	cd = 8,
 	range = 35,
@@ -1600,60 +1698,83 @@ add(85, "ChainSickle", {
 	status = "pull",
 	pts = 11,
 	mods = {
-		{ name = "Long Chain", mul = { range = 1.3 } },
-		{ name = "Hooked Blade", mul = { coeff = 1.25 } },
+		{ name = "Long Links", mul = { range = 1.3 } },
+		{ name = "Serrated Edge", mul = { coeff = 1.25 } },
 	},
-	cap = { name = "Reap", set = { status2 = "stun", status2Dur = 1 } },
+	cap = { name = "Reel and Slash", set = { status2 = "stun", status2Dur = 1 } },
 })
 add(86, "NightMark", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Night Mark",
+	name = "Wild Card",
 	shape = "bolt",
+	-- a glowing playing card flicked into a robot sticks there, ticking; then it bursts into a fan of cards that
+	-- cuts everything round it and cracks the wall it stands by (was Night Mark)
 	coeff = 0.4,
 	cd = 12,
 	range = 50,
 	radius = 3,
-	delay = 4,
-	delayCoeff = 3.0,
-	delayRadius = 6,
+	delay = 2.5,
+	delayCoeff = 2.6,
+	delayRadius = 8,
+	delayStruct = true,
 	pts = 13,
 	mods = {
-		{ name = "Quick Mark", set = { delay = 2.5 } },
-		{ name = "Spreading Mark", mul = { delayRadius = 2 } },
+		{ name = "Quick Flip", set = { delay = 1.5 } },
+		{ name = "Wide Deal", mul = { delayRadius = 2 } },
 	},
-	cap = { name = "Deep Mark", mul = { delayCoeff = 1.3 } },
+	cap = { name = "Full House", mul = { delayCoeff = 1.3 } },
 })
 add(87, "WallRunStrike", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Wall Run Strike",
-	shape = "dash",
-	coeff = 1.5,
-	cd = 9,
-	range = 30,
-	width = 6,
-	time = 0.25,
-	status = "knockup",
+	name = "Card Trap",
+	shape = "field",
+	at = "aim",
+	construct = true,
+	-- a ring of standing cards dealt onto the street at the aim: robots that walk in are pinned for a beat and cut,
+	-- and when the trap closes the cards fold in and burst (was Wall Run Strike)
+	coeff = 0.2,
+	cd = 12,
+	range = 40,
+	radius = 10,
+	duration = 5,
+	tick = 0.5,
+	status = "root",
 	statusDur = 0.6,
+	endCoeff = 1.4,
 	pts = 12,
-	mods = { { name = "Long Run", mul = { range = 1.3 } }, { name = "Heavy Strike", mul = { coeff = 1.2 } } },
-	cap = { name = "Return Run", set = { recast = true } },
+	mods = {
+		{ name = "Wide Spread", mul = { radius = 1.3 } },
+		{ name = "Long Trap", add = { duration = 3 } },
+	},
+	cap = { name = "Stacked Deck", mul = { endCoeff = 1.5 } },
 })
 add(88, "Eclipse", {
 	set = "Shadow",
 	slot = "super",
-	name = "Eclipse",
-	shape = "nova",
+	name = "Hall of Mirrors",
+	shape = "field",
+	at = "self",
+	summon = "mirrorhall",
+	-- the Trickster super, a grand illusion: a ring of tall mirrors rises round the hero, a copy of the hero steps out
+	-- of every one and they all strike at once, again and again (every robot inside, every tick); the mirrors
+	-- shatter together at the end in a blast that wrecks the block (endCoeff, structAtEnd). x superMult.
 	cast = 0.4,
-	coeff = 4.5,
+	coeff = 0.5, -- per tick; the shatter is endCoeff
 	cd = 95,
-	radius = 35,
+	radius = 32,
+	duration = 3,
+	tick = 0.4,
 	status = "stun",
-	statusDur = 0.8,
+	statusDur = 0.5,
+	endCoeff = 4.0,
+	tickStruct = 700,
+	structDmg = 4500,
+	structAtEnd = true,
 	pts = 20,
-	mods = { { name = "Wide Night", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
-	cap = { name = "Total Eclipse", set = { echo = 0.5 } },
+	mods = { { name = "Wide Hall", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Final Bow", set = { endStatus = "stun", endStatusDur = 1.5 } },
 })
 
 ---------------------------------------------------------------------------
@@ -3395,9 +3516,9 @@ return {
 		Earth = "Earth",
 		Tide = "Tide",
 		Blade = "Swordsman",
-		Gunslinger = "Gunslinger",
-		Gadgeteer = "Gadgeteer",
-		Shadow = "Shadow",
+		Gunslinger = "Marksman", -- was Gunslinger (the Rogue rework, 2026-11-21: same id)
+		Gadgeteer = "Engineer", -- was Gadgeteer (the Rogue rework, 2026-11-21: same id)
+		Shadow = "Trickster", -- was Shadow (the Rogue rework, 2026-11-21: same id)
 		Titan = "Brawler",
 		Martial = "Martial Artist",
 		Juggernaut = "Juggernaut",

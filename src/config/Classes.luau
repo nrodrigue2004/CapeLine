@@ -25,6 +25,8 @@ return {
 		healthMult = 0.95,
 		damageMult = 1.15,
 		cooldowns = -0.05,
+		-- ids kept; shown as Swordsman, Marksman, Engineer and Trickster (the Rogue rework 2026-11-21, Abilities.setName):
+		-- every Rogue path fights with weapons conjured out of energy (Fx.ConjureFx)
 		paths = { "Blade", "Gunslinger", "Gadgeteer", "Shadow" },
 		-- Opening: a hit on a robot that is not fighting you (or from stealth) is a critical hit
 		passive = { id = "Opening" },

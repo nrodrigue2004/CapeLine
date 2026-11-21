@@ -46,6 +46,7 @@ local RageRules = require(Shared:WaitForChild("RageRules"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
 local TimeRules = require(Shared:WaitForChild("TimeRules"))
 local SoulRules = require(Shared:WaitForChild("SoulRules")) -- the Soul path (the rework, 2026-11-21)
+local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Marksman, Engineer, Trickster (2026-11-21)
 local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -75,6 +76,9 @@ CombatService.rewindHook = nil :: ((any, any, any) -> boolean)?
 -- Space, the rework 2026-11-21)
 CombatService.portalHook = nil :: ((any, any, number, Vector3, Vector3, any) -> ())?
 
+-- StealthService sets this: Vanishing Act (Trickster, the Rogue rework 2026-11-21) starts the Shadowcraft cloak for
+-- the vanish's time (hero, seconds), its cooldown left alone
+CombatService.cloakHook = nil :: ((any, number) -> ())?
 -- DarkService sets these (the Dark path, 2026-11-21): is the hero in shade now (Umbra Walk's longer reach from a
 -- shadow), and a darkness field (Pitch Veil, Nightfall) cast at a spot for its time
 CombatService.shadeHook = nil :: ((any, Vector3) -> boolean)?
@@ -143,6 +147,8 @@ local clashes = ClashRules.book()
 local partsFolder: Folder
 
 local PVP_BASE = HeroService.PVP_BASE
+-- Weak Spot (Marksman, the Rogue rework 2026-11-21): robot id -> the hero whose hits on it crit (Shared.RogueRules)
+local weakSpots: { [number]: RogueRules.Mark } = {}
 
 -- What this hero's abilities can hit: robots and targets, plus flagged heroes when it may fight them
 local function cands(hero: any): { any }
@@ -209,6 +215,13 @@ local function rollDamage(
 		hero.critHits -= 1
 		crit = true
 	end
+	local weak = if not pvp and targetId
+		then RogueRules.weakMult(weakSpots[targetId], hero.id, os.clock())
+		else nil
+	if weak then
+		-- Weak Spot (Marksman): every hit on the robot this hero marked is critical, weakBonus harder on top
+		crit = true
+	end
 	if hero.perks.LuckyStrike and not pvp then -- off in PvP (the Legendary perk table)
 		hero.luckyCount += 1
 		if hero.luckyCount % Config.Gear.perks.LuckyStrike.every == 0 then
@@ -219,6 +232,7 @@ local function rollDamage(
 	local tiny, tinyMult = ShiftRules.tinyHit(hero.tinyCrit, HeroService.inForm(hero, "tiny"))
 	crit = crit or tiny
 	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0) * tinyMult
+	dmg *= weak or 1
 	local passive = Config.Classes[hero.classId].passive
 	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then
@@ -946,6 +960,14 @@ local function addField(
 	duration: number,
 	overrides: any?
 )
+	if eff.construct and not overrides then
+		-- the Rogue rework's constructs (Sentry Construct, Drone Buddy, Mirror Clones, Card Trap): capped per hero
+		-- and per server, the oldest going first (Config.Combat.rogue, Shared.RogueRules)
+		local drop = RogueRules.evictConstruct(fields, hero.id, C.rogue)
+		if drop then
+			table.remove(fields, drop)
+		end
+	end
 	if #fields >= C.maxFields then
 		table.remove(fields, CastPlan.evictIndex(fields, hero)) -- this hero's oldest first, never others' first
 	end
@@ -1457,6 +1479,12 @@ local function resolve(
 		applyHit(hero, eff, r, h.c, h.coeff, h.primary, from, knockDir)
 	end
 	gainFor(hero, eff, #plan.hits)
+	if eff.weakSpot and plan.hits[1] and plan.hits[1].c.id < PVP_BASE then
+		-- Weak Spot (Marksman): the robot's weak spot shows; this hero's hits on it crit (rollDamage)
+		local id = plan.hits[1].c.id
+		weakSpots[id] = RogueRules.newMark(eff, hero.id, now)
+		r.x, r.dur = id, eff.weakSpot
+	end
 	if eff.stasis and not plan.field then
 		-- Frozen Moment (Time, 2026-11-21): the robots it froze bank every hit until the stun ends, then it all lands
 		for _, h in plan.hits do
@@ -1694,7 +1722,25 @@ local function resolve(
 		MoveGuard.grant(hero, (Vector3.new(plan.ex, plan.ey, plan.ez) - origin).Magnitude + 30)
 		r.dur = eff.time or 0.5
 	end
-	if eff.through and plan.ex then
+	if eff.trench and plan.ex then
+		-- Railbreaker (Marksman): the shot tears a trench down the street; the ground and every building along the
+		-- line break (each point half the super's destruction, so the whole line is three supers' worth)
+		local half = { structDmg = math.floor(structOf(eff) / 2), slot = "skill" }
+		for _, pt in
+			RogueRules.trenchPoints(origin.X, origin.Y, origin.Z, plan.ex, plan.ey, plan.ez, eff.trench)
+		do
+			structural(half, Vector3.new(pt[1], pt[2], pt[3]), eff.trenchRadius or 10, 1, hero)
+		end
+		if plan.twin then
+			structural(
+				half,
+				Vector3.new(plan.twin[1], plan.twin[2], plan.twin[3]),
+				eff.trenchRadius or 10,
+				1,
+				hero
+			)
+		end
+	elseif eff.through and plan.ex then
 		-- Unstoppable: the buildings along the path take the hit too (and Root Eruption's roots, a line: the street
 		-- and the walls along it, 2026-11-21)
 		local to = Vector3.new(plan.ex, plan.ey, plan.ez)
@@ -1718,6 +1764,10 @@ local function resolve(
 			local burstEff =
 				{ set = eff.set, status = eff.delayStatus, statusDur = eff.delayStatusDur, slow = eff.slow }
 			gainFor(hero, eff, hitArea(hero, burstEff, r2, at, radius, eff.delayCoeff or 1))
+			if eff.delayStruct then
+				-- Wild Card (Trickster): the card's burst cracks the wall and the street round it
+				structural(eff, at, radius, 1, hero)
+			end
 		end)
 	end
 	if eff.hfDur and first then
@@ -1755,7 +1805,7 @@ local function resolve(
 			elseif eff.decoyAt == "origin" then origin
 			elseif plan.ex then Vector3.new(plan.ex, plan.ey, plan.ez)
 			else origin + dir * 10
-		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero), hero)
+		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero), hero) -- capped per owner (RogueRules)
 		for _, c in
 			CastPlan.area(at.X, at.Y, at.Z, eff.decoyRadius or 40, EnemyService.candidatesFor(hero), nil)
 		do
@@ -1852,6 +1902,10 @@ local function resolve(
 	if eff.selfBuff then
 		-- a travel or attack that also buffs the hero (Smoke Bomb hides, Shrink Dodge, Shadow Step)
 		HeroService.buff(hero, eff.selfBuff, eff.selfValue or 1, eff.selfDur or 2)
+	end
+	if eff.cloakLink and CombatService.cloakHook then
+		-- Vanishing Act (Trickster): the Rogue's Shadowcraft cloak comes on for the vanish (StealthService.vanish)
+		CombatService.cloakHook(hero, eff.selfDur or 2)
 	end
 	if eff.slot == "super" then
 		comboCheck(hero, eff, origin, num, seq)
@@ -2255,6 +2309,11 @@ local function sweepStale(now: number)
 	for id, rs in rusted do
 		if now >= rs.untilT then
 			rusted[id] = nil
+		end
+	end
+	for id, m in weakSpots do
+		if now >= m.untilT then
+			weakSpots[id] = nil
 		end
 	end
 	for id, b in banks do
