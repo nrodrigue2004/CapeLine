@@ -50,6 +50,7 @@ import symbols_rogue  # noqa: E402,F401  (Marksman, Engineer, Trickster: the Rog
 import symbols_dark  # noqa: E402,F401  (the Dark path's symbols, 2026-11-21)
 import symbols_sound  # noqa: E402,F401  (the Sound path's symbols, 2026-11-21)
 import symbols_morph  # noqa: E402,F401  (the Morph path's symbols, 2026-11-21)
+import symbols_reality  # noqa: E402,F401  (the Reality path's symbols, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -168,6 +169,10 @@ ABILITY = {
     # Morph (2026-11-21, the Shapeshifter's second path)
     "TendrilLash": "m_lash", "WildWings": "m_wings", "ProwlerShift": "m_prowler", "RamhornCharge": "m_ramhorn",
     "TendrilGrab": "m_grab", "TendrilSnare": "m_snare", "ManyArms": "m_arms", "ChimeraStampede": "m_chimera",
+    # Reality (2026-11-21, the Mystic's seventh path)
+    "PanelPop": "re_panelpop", "UnrealStep": "re_unrealstep", "RubberReality": "re_rubberreality",
+    "FlipPanel": "re_flippanel", "SketchDrop": "re_sketchdrop", "GlitchSlice": "re_glitchslice",
+    "WhatIfDouble": "re_whatif", "PageTear": "re_pagetear",
 }
 
 WEAPON = {
@@ -230,6 +235,7 @@ PATH_BG = {
     "Dark": (100, 40, 150),
     "Sound": (150, 45, 190),
     "Morph": (20, 150, 130),
+    "Reality": (220, 35, 130),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -335,6 +341,10 @@ def motif(path, S, c):
         for k in range(10):
             a = math.radians(k * 36 + 18)
             S.circle(50 + 45 * math.cos(a), 50 + 45 * math.sin(a), 3.2, c)
+    elif path == "Reality":
+        # a comic panel's ink border just inside the rim, cut by a gutter line
+        S.arc(50, 50, 44, 0, 360, 3, c)
+        S.line([(14, 64), (86, 36)], 3, c)
     elif path == "weapon":
         for i in range(-2, 4):
             S.line([(i * 30 - 10, 104), (i * 30 + 50, -4)], 7, c)
@@ -717,7 +727,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 184, len(abil)
+    assert len(abil) == 192, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -735,6 +745,8 @@ def build():
     # and the Morph path (num 177 to 184, 2026-11-21; 169 to 176 are the Sound path's) on its own fresh sheet after
     # every sheet before it, so every uploaded sheet stays byte-identical
     morph_set = [a for a in abil if 176 < a["num"] <= 184]
+    # and the Reality path (num 185 to 192, 2026-11-21) on its own fresh sheet after Morph's, the same way
+    reality_set = [a for a in abil if 184 < a["num"] <= 192]
     assert len(weps) == 40, len(weps)
     # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
     new_weps = [w for w in weps if w[0] > 36]
@@ -877,6 +889,15 @@ def build():
         cells_morph.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     assert len(cells_morph) == 8, [c[1] for c in cells_morph]
     placed += [(morph_at + i, c) for i, c in enumerate(cells_morph)]
+    # the Reality path (2026-11-21) on a fresh sheet after Morph's
+    reality_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_reality = []
+    for a in reality_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells_reality.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring),
+                              a["set"]))
+    assert len(cells_reality) == 8, [c[1] for c in cells_reality]
+    placed += [(reality_at + i, c) for i, c in enumerate(cells_reality)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -893,7 +914,8 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph +
+            cells_reality)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

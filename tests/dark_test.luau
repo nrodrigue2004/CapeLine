@@ -65,8 +65,8 @@ return function(T: any)
 		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes path 21")
 		check(Remotes.HeroCreate.schema[4].max >= #Config.Classes.Mystic.paths, "Hero.Create takes the 6th")
 		check(A.starter.Dark ~= nil and #A.starter.Dark == 2, "starter skills")
-		-- six Mystic tabs on the POWERS screen: the narrow phone layout the Elemental's six use
-		check(#AbilityRules.paths(Config, "Mystic") == 6, "six Mystic paths")
+		-- six (seven since Reality, 2026-11-21) Mystic tabs on the POWERS screen: the narrow phone layout
+		check(#AbilityRules.paths(Config, "Mystic") >= 6, "six or more Mystic paths")
 		check(
 			has("src/client/Ui/LoadoutScreen.luau", "#AbilityRules.paths(Config, tabsClass) > 5"),
 			"six tabs take the narrow phone layout"

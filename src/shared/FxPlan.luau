@@ -366,7 +366,8 @@ FxPlan.CASTS = {
 -- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "stampede", "sketch" }
+FxPlan.DASHES =
+	{ "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "stampede", "sketch" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",

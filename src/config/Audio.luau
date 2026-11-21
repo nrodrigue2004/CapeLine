@@ -781,7 +781,12 @@ local Audio = {
 		-- Reality (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a panel's pop, a pencil scribble,
 		-- a squeak, a flip's boing, a crash of cartoon metal, a digital stutter, cardboard flapping, the page ripping
 		PanelPop = {
-			cast = s("clickfast.wav", 0.32, 1.85, { range = 90, vary = 0.1, clip = "block", clipPitch = 1.85 }),
+			cast = s(
+				"clickfast.wav",
+				0.32,
+				1.85,
+				{ range = 90, vary = 0.1, clip = "block", clipPitch = 1.85 }
+			),
 			hit = s(
 				"electronicpingshort.wav",
 				0.28,
@@ -791,7 +796,12 @@ local Audio = {
 		},
 		UnrealStep = {
 			cast = s("swoosh.wav", 0.5, 1.95, { range = 140, clip = "Titan_cast", clipPitch = 1.95 }),
-			hit = s("clickfast.wav", 0.3, 0.65, { range = 90, vary = 0.08, clip = "reveal", clipPitch = 0.65 }),
+			hit = s(
+				"clickfast.wav",
+				0.3,
+				0.65,
+				{ range = 90, vary = 0.08, clip = "reveal", clipPitch = 0.65 }
+			),
 		},
 		RubberReality = {
 			cast = s(
@@ -809,7 +819,12 @@ local Audio = {
 		},
 		FlipPanel = {
 			cast = s("swoosh.wav", 0.5, 0.85, { range = 140, clip = "Frost_super", clipPitch = 0.85 }),
-			hit = s("action_jump_land.mp3", 0.4, 1.7, { range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 1.7 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.4,
+				1.7,
+				{ range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 1.7 }
+			),
 			done = s(
 				"action_jump_land.mp3",
 				0.7,
@@ -833,11 +848,21 @@ local Audio = {
 				2.3,
 				{ range = 140, clip = "aimLock", clipPitch = 2.3 }
 			),
-			hit = s("clickfast.wav", 0.4, 2.2, { range = 100, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 2.2 }),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				2.2,
+				{ range = 100, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 2.2 }
+			),
 		},
 		WhatIfDouble = {
 			cast = s("swoosh.wav", 0.45, 0.7, { range = 120, clip = "Pulse_cast", clipPitch = 0.7 }),
-			hit = s("action_jump_land.mp3", 0.5, 1.15, { range = 140, vary = 0.08, clip = "clash", clipPitch = 1.15 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				1.15,
+				{ range = 140, vary = 0.08, clip = "clash", clipPitch = 1.15 }
+			),
 		},
 		PageTear = {
 			super = s(
@@ -846,7 +871,12 @@ local Audio = {
 				1.3,
 				{ range = 300, clip = "Earth_super", clipPitch = 1.3, boom = true }
 			),
-			hit = s("clickfast.wav", 0.45, 0.45, { range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.45 }),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				0.45,
+				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.45 }
+			),
 			done = s(
 				"action_jump_land.mp3",
 				0.8,

@@ -56,7 +56,13 @@ export type Toy = { untilT: number, look: string }
 
 -- A device's live toys (id -> toy): a robot already a toy keeps the longer time; a new one is drawn only while
 -- fewer than `cap` are live. Returns true when the robot is (still) drawn as a toy.
-function RealityRules.keepToy(book: { [number]: Toy }, id: number, untilT: number, look: string, cap: number): boolean
+function RealityRules.keepToy(
+	book: { [number]: Toy },
+	id: number,
+	untilT: number,
+	look: string,
+	cap: number
+): boolean
 	local t = book[id]
 	if t then
 		if untilT > t.untilT then

@@ -1865,7 +1865,8 @@ add(93, "CounterPalm", {
 	cap = { name = "Flowing Palm", set = { refund = 0.5 } },
 })
 add(94, "DragonRise", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (no charge since 2026-11-21: the Reality path's Sketch Drop took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; the Martial Artist keeps Ki Blast's)
 	set = "Martial",
 	slot = "skill",
 	name = "Dragon Rise",

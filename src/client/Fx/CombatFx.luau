@@ -5285,14 +5285,22 @@ local function panelFrame(cf: CFrame, w: number, h: number, thick: number, inner
 		):Play()
 		fade(p, 0.2, nil, hold)
 		if inner then
-			local q = part(size * Vector3.new(0.9, 0.45, 0.5), cf * off * CFrame.new(0, 0, -thick * 0.4), inner)
+			local q =
+				part(size * Vector3.new(0.9, 0.45, 0.5), cf * off * CFrame.new(0, 0, -thick * 0.4), inner)
 			fade(q, 0.2, nil, hold)
 		end
 	end
 end
 
 -- a spray of halftone print dots facing `look` round `at`: rings of round dots, the biggest in the middle
-local function halftoneDots(at: Vector3, look: Vector3, radius: number, color: Color3, n: number, life: number)
+local function halftoneDots(
+	at: Vector3,
+	look: Vector3,
+	radius: number,
+	color: Color3,
+	n: number,
+	life: number
+)
 	local cf = CFrame.lookAt(at, at + look)
 	for i = 1, n do
 		local ring = 1 + (i - 1) % 3
@@ -5301,7 +5309,9 @@ local function halftoneDots(at: Vector3, look: Vector3, radius: number, color: C
 		local size = radius * (0.5 - ring * 0.11)
 		local p = printPart(
 			Vector3.new(0.06, size, size),
-			cf * CFrame.new(math.cos(a) * r * 0.3, math.sin(a) * r * 0.3, 0) * CFrame.Angles(0, math.rad(90), 0),
+			cf
+				* CFrame.new(math.cos(a) * r * 0.3, math.sin(a) * r * 0.3, 0)
+				* CFrame.Angles(0, math.rad(90), 0),
 			color,
 			Enum.PartType.Cylinder
 		)
@@ -5386,7 +5396,8 @@ CAST.duckbox = function(o, _feet, d, style, color, accent) -- Rubber Reality: a 
 	TweenService:Create(lid, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
 		CFrame = CFrame.new(hand + Vector3.new(0, 0.9, -0.6)) * CFrame.Angles(math.rad(-110), 0, 0),
 	}):Play()
-	local duck = printPart(Vector3.one * 0.9, CFrame.new(hand), Color3.fromRGB(255, 215, 40), Enum.PartType.Ball)
+	local duck =
+		printPart(Vector3.one * 0.9, CFrame.new(hand), Color3.fromRGB(255, 215, 40), Enum.PartType.Ball)
 	TweenService:Create(duck, TweenInfo.new(0.25, Enum.EasingStyle.Back), {
 		CFrame = CFrame.new(hand + Vector3.new(0, 2.6, 0)),
 	}):Play()
@@ -5405,7 +5416,11 @@ CAST.gravbox = function(o, _feet, d, style, color, accent) -- Flip Panel: a litt
 	local panel = printPart(Vector3.new(2.4, 1.8, 0.12), cf, REAL_PAPER)
 	inkOutline(panel, 0.07)
 	-- a yellow arrow printed on it, pointing up, that ends up pointing down
-	local arrow = part(Vector3.new(0.3, 1.2, 0.14), cf * CFrame.new(0, 0, -0.05), if anime(style) then WHITE else accent)
+	local arrow = part(
+		Vector3.new(0.3, 1.2, 0.14),
+		cf * CFrame.new(0, 0, -0.05),
+		if anime(style) then WHITE else accent
+	)
 	local tip = part(Vector3.new(0.8, 0.3, 0.14), cf * CFrame.new(0, 0.6, -0.05), accent)
 	local flipped = cf * CFrame.Angles(0, 0, math.pi)
 	for _, p in { panel, arrow, tip } do
@@ -5470,9 +5485,11 @@ CAST.glitchcut = function(o, _feet, d, style, color, accent) -- Glitch Slice: co
 		)
 		slab.Transparency = 0.25
 		-- it jitters sideways twice, then blinks out
-		TweenService:Create(slab, TweenInfo.new(0.04, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 3, true), {
-			CFrame = slab.CFrame + right * (if k % 2 == 0 then 0.6 else -0.6),
-		}):Play()
+		TweenService
+			:Create(slab, TweenInfo.new(0.04, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 3, true), {
+				CFrame = slab.CFrame + right * (if k % 2 == 0 then 0.6 else -0.6),
+			})
+			:Play()
 		fade(slab, 0.08, nil, 0.25)
 	end
 	FxLib.emit("glitchbit", REAL_CYAN, at, 3, d)
@@ -5506,10 +5523,16 @@ DASH.sketch = function(from, to, style, color, accent) -- Reality: a pencil sket
 	}
 	for i, l in lines do
 		local a, b = cf:PointToWorldSpace(l[1]), cf:PointToWorldSpace(l[2])
-		local p = printPart(Vector3.new(0.14, 0.14, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), REAL_INK)
+		local p =
+			printPart(Vector3.new(0.14, 0.14, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), REAL_INK)
 		fade(p, 0.35, { Size = Vector3.new(0.02, 0.02, (b - a).Magnitude) }, 0.08 + i * 0.03)
 	end
-	local head = printPart(Vector3.new(0.12, 1.1, 1.1), cf * CFrame.new(0, 1.8, 0) * CFrame.Angles(0, math.rad(90), 0), REAL_PAPER, Enum.PartType.Cylinder)
+	local head = printPart(
+		Vector3.new(0.12, 1.1, 1.1),
+		cf * CFrame.new(0, 1.8, 0) * CFrame.Angles(0, math.rad(90), 0),
+		REAL_PAPER,
+		Enum.PartType.Cylinder
+	)
 	inkOutline(head, 0.05)
 	fade(head, 0.35, nil, 0.1)
 	-- a dashed pencil line along the way
@@ -5518,7 +5541,11 @@ DASH.sketch = function(from, to, style, color, accent) -- Reality: a pencil sket
 	for k = 1, FxLib.pieces(n) do
 		local a = from:Lerp(to, (k - 0.75) / n)
 		local b = from:Lerp(to, (k - 0.25) / n)
-		local p = printPart(Vector3.new(0.12, 0.12, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), if anime(style) then WHITE else REAL_INK)
+		local p = printPart(
+			Vector3.new(0.12, 0.12, (b - a).Magnitude),
+			CFrame.lookAt((a + b) / 2, b),
+			if anime(style) then WHITE else REAL_INK
+		)
 		fade(p, 0.3, nil, 0.15 + k * 0.03)
 	end
 	disc(to, f, 2.4, if anime(style) then WHITE else accent, 0.3, 0.1)
@@ -5539,10 +5566,30 @@ local function conjuredParts(kind: number, s: number, color: Color3, accent: Col
 	return {
 		{ Vector3.new(6 * L, 1.6, 3) * s, CFrame.new(0, 0, 0), color },
 		{ Vector3.new(3.2 * L, 1.4, 2.8) * s, CFrame.new(-0.4 * s, 1.5 * s, 0), REAL_PAPER },
-		{ Vector3.new(0.8, 1.6, 1.6) * s, CFrame.new(-1.9 * L * s, -0.8 * s, 1.3 * s) * CFrame.Angles(0, math.rad(90), 0), REAL_INK, Enum.PartType.Cylinder },
-		{ Vector3.new(0.8, 1.6, 1.6) * s, CFrame.new(1.9 * L * s, -0.8 * s, 1.3 * s) * CFrame.Angles(0, math.rad(90), 0), REAL_INK, Enum.PartType.Cylinder },
-		{ Vector3.new(0.8, 1.6, 1.6) * s, CFrame.new(-1.9 * L * s, -0.8 * s, -1.3 * s) * CFrame.Angles(0, math.rad(90), 0), REAL_INK, Enum.PartType.Cylinder },
-		{ Vector3.new(0.8, 1.6, 1.6) * s, CFrame.new(1.9 * L * s, -0.8 * s, -1.3 * s) * CFrame.Angles(0, math.rad(90), 0), REAL_INK, Enum.PartType.Cylinder },
+		{
+			Vector3.new(0.8, 1.6, 1.6) * s,
+			CFrame.new(-1.9 * L * s, -0.8 * s, 1.3 * s) * CFrame.Angles(0, math.rad(90), 0),
+			REAL_INK,
+			Enum.PartType.Cylinder,
+		},
+		{
+			Vector3.new(0.8, 1.6, 1.6) * s,
+			CFrame.new(1.9 * L * s, -0.8 * s, 1.3 * s) * CFrame.Angles(0, math.rad(90), 0),
+			REAL_INK,
+			Enum.PartType.Cylinder,
+		},
+		{
+			Vector3.new(0.8, 1.6, 1.6) * s,
+			CFrame.new(-1.9 * L * s, -0.8 * s, -1.3 * s) * CFrame.Angles(0, math.rad(90), 0),
+			REAL_INK,
+			Enum.PartType.Cylinder,
+		},
+		{
+			Vector3.new(0.8, 1.6, 1.6) * s,
+			CFrame.new(1.9 * L * s, -0.8 * s, -1.3 * s) * CFrame.Angles(0, math.rad(90), 0),
+			REAL_INK,
+			Enum.PartType.Cylinder,
+		},
 		{ Vector3.new(0.2, 0.5, 0.8) * s, CFrame.new(3 * L * s, 0.1 * s, 0), accent },
 	}
 end
@@ -5564,7 +5611,8 @@ function CombatFx.conjured(
 	local made: { { any } } = {}
 	for i = 1, count do
 		local spec = list[i]
-		local p = printPart(spec[1] :: Vector3, CFrame.new(from) * (spec[2] :: CFrame), spec[3] :: Color3, spec[4])
+		local p =
+			printPart(spec[1] :: Vector3, CFrame.new(from) * (spec[2] :: CFrame), spec[3] :: Color3, spec[4])
 		p.Transparency = 0.85 -- the sketch: ink lines first
 		inkOutline(p, 0.08)
 		TweenService:Create(p, TweenInfo.new(time * 0.4), { Transparency = 0 }):Play() -- coloured in as it flies
@@ -5590,7 +5638,8 @@ function CombatFx.conjured(
 				local p = m[1] :: BasePart
 				fade(p, 0.35, {
 					Size = p.Size * 0.2,
-					CFrame = p.CFrame * CFrame.Angles(math.random() * 3, math.random() * 3, 0) - Vector3.new(0, 1, 0),
+					CFrame = p.CFrame * CFrame.Angles(math.random() * 3, math.random() * 3, 0)
+						- Vector3.new(0, 1, 0),
 				})
 			end
 			FxLib.emit("paperbit", REAL_PAPER, pos, 6, UP)
@@ -5615,7 +5664,11 @@ SUPER.pagetear = function(x) -- Reality Page Tear: the page rips open over the b
 	for i = 1, n do
 		local at = sky - right * x.r + right * (2 * x.r * i / n) + f * (if i % 2 == 0 then 3 else -3)
 		local len = (at - prev).Magnitude
-		local seg = printPart(Vector3.new(2.2, 0.6, len), CFrame.lookAt((prev + at) / 2, at), if an then WHITE else REAL_PAPER)
+		local seg = printPart(
+			Vector3.new(2.2, 0.6, len),
+			CFrame.lookAt((prev + at) / 2, at),
+			if an then WHITE else REAL_PAPER
+		)
 		inkOutline(seg, 0.1)
 		seg.Size = Vector3.new(2.2, 0.6, 0.1)
 		task.delay(i * 0.03, function()
@@ -5629,15 +5682,23 @@ SUPER.pagetear = function(x) -- Reality Page Tear: the page rips open over the b
 	-- the page peels back from the tear in two huge flaps, the magenta behind printed with halftone
 	for k = -1, 1, 2 do
 		local hinge = sky + f * k * 2
-		local flap = printPart(Vector3.new(x.r * 2, 0.3, x.r * 0.8), CFrame.new(hinge + f * k * x.r * 0.4), REAL_PAPER)
+		local flap =
+			printPart(Vector3.new(x.r * 2, 0.3, x.r * 0.8), CFrame.new(hinge + f * k * x.r * 0.4), REAL_PAPER)
 		inkOutline(flap, 0.12)
 		flap.Transparency = 0.1
 		TweenService:Create(flap, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
-			CFrame = CFrame.new(hinge) * CFrame.fromAxisAngle(right, math.rad(70) * k) * CFrame.new(0, 0, k * x.r * 0.4),
+			CFrame = CFrame.new(hinge)
+				* CFrame.fromAxisAngle(right, math.rad(70) * k)
+				* CFrame.new(0, 0, k * x.r * 0.4),
 		}):Play()
 		fade(flap, 0.5, nil, dur)
 	end
-	local glow = part(Vector3.new(0.4, x.r * 1.8, x.r * 1.8), CFrame.new(sky + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.rad(90)), x.color, Enum.PartType.Cylinder)
+	local glow = part(
+		Vector3.new(0.4, x.r * 1.8, x.r * 1.8),
+		CFrame.new(sky + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		x.color,
+		Enum.PartType.Cylinder
+	)
 	glow.Transparency = 0.35
 	fade(glow, 0.5, nil, dur)
 	-- scribbles cross the street every beat: the world drawn over in ink and the path's colour
@@ -5645,8 +5706,14 @@ SUPER.pagetear = function(x) -- Reality Page Tear: the page rips open over the b
 		task.delay(k * 0.6, function()
 			for _ = 1, FxLib.pieces(3) do
 				local a = math.random() * math.pi * 2
-				local at = floor + Vector3.new(math.cos(a), 0, math.sin(a)) * math.random() * x.r + Vector3.new(0, 0.2, 0)
-				local stroke = printPart(Vector3.new(0.3, 0.1, 6), CFrame.new(at) * CFrame.Angles(0, math.random() * 6, 0), if k % 2 == 0 then REAL_INK else x.color)
+				local at = floor
+					+ Vector3.new(math.cos(a), 0, math.sin(a)) * math.random() * x.r
+					+ Vector3.new(0, 0.2, 0)
+				local stroke = printPart(
+					Vector3.new(0.3, 0.1, 6),
+					CFrame.new(at) * CFrame.Angles(0, math.random() * 6, 0),
+					if k % 2 == 0 then REAL_INK else x.color
+				)
 				fade(stroke, 0.5, nil, 0.4)
 			end
 			FxLib.emit("halftone", x.color, floor + Vector3.new(0, 3, 0), 4)
@@ -5661,12 +5728,16 @@ SUPER.pagetear = function(x) -- Reality Page Tear: the page rips open over the b
 		local edge = floor + out * x.r * 0.9
 		local w = x.r * 0.9
 		local sheetUp = CFrame.lookAt(edge, edge + out) * CFrame.new(0, w / 2, 0)
-		local sheetDown = CFrame.lookAt(edge, edge + out) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, w / 2, 0)
+		local sheetDown = CFrame.lookAt(edge, edge + out)
+			* CFrame.Angles(math.rad(-90), 0, 0)
+			* CFrame.new(0, w / 2, 0)
 		task.delay(math.max(0, dur - 0.5), function()
 			local sh = printPart(Vector3.new(w, w, 0.3), sheetUp, if i % 2 == 0 then REAL_PAPER else x.color)
 			inkOutline(sh, 0.14)
 			TweenService:Create(sh, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				CFrame = CFrame.lookAt(edge, edge - out) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, w / 2, 0),
+				CFrame = CFrame.lookAt(edge, edge - out)
+					* CFrame.Angles(math.rad(-90), 0, 0)
+					* CFrame.new(0, w / 2, 0),
 			}):Play()
 			fade(sh, 0.4, nil, 0.6)
 			local _ = sheetDown

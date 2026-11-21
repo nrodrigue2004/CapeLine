@@ -6,7 +6,9 @@
 -- groundY(x, y, z) the floor below a point.
 
 local HitQuery = if script then require(script.Parent.HitQuery) else (require :: any)("./HitQuery")
-local RealityRules = if script then require(script.Parent.RealityRules) else (require :: any)("./RealityRules")
+local RealityRules = if script
+	then require(script.Parent.RealityRules)
+	else (require :: any)("./RealityRules")
 
 local CastPlan = {}
 

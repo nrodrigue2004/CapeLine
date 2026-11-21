@@ -25,6 +25,7 @@ return {
 		{ file = "icons_15.png", id = 79528977715289 },
 		{ file = "icons_16.png", id = 99804351575818 },
 		{ file = "icons_17.png", id = 87224642292271 },
+		{ file = "icons_18.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -212,6 +213,14 @@ return {
 		TendrilSnare = { 17, 5 },
 		ManyArms = { 17, 6 },
 		ChimeraStampede = { 17, 7 },
+		PanelPop = { 18, 0 },
+		UnrealStep = { 18, 1 },
+		RubberReality = { 18, 2 },
+		FlipPanel = { 18, 3 },
+		SketchDrop = { 18, 4 },
+		GlitchSlice = { 18, 5 },
+		WhatIfDouble = { 18, 6 },
+		PageTear = { 18, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {
