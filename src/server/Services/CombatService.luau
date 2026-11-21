@@ -46,6 +46,7 @@ local RageRules = require(Shared:WaitForChild("RageRules"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
 local TimeRules = require(Shared:WaitForChild("TimeRules"))
 local SoulRules = require(Shared:WaitForChild("SoulRules")) -- the Soul path (the rework, 2026-11-21)
+local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -73,6 +74,11 @@ CombatService.rewindHook = nil :: ((any, any, any) -> boolean)?
 -- PortalService sets this: Portal Gate opens its two portals (hero, eff, num, the hero's end, the aim's end, record;
 -- Space, the rework 2026-11-21)
 CombatService.portalHook = nil :: ((any, any, number, Vector3, Vector3, any) -> ())?
+
+-- DarkService sets these (the Dark path, 2026-11-21): is the hero in shade now (Umbra Walk's longer reach from a
+-- shadow), and a darkness field (Pitch Veil, Nightfall) cast at a spot for its time
+CombatService.shadeHook = nil :: ((any, Vector3) -> boolean)?
+CombatService.darkHook = nil :: ((any, Vector3, number, number) -> ())?
 
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
@@ -333,7 +339,8 @@ local function pvpStatus(
 				Net.fire("HeroKnock", target.player, { x = move.X, y = move.Y, z = move.Z, time = time })
 			end
 		end
-	elseif kind == "slow" then
+	elseif kind == "slow" or kind == "fear" then
+		-- fear (Dread Pulse, Dark 2026-11-21) only slows a player: nobody's hero runs off on its own
 		HeroService.cc(target, "slow", dur * ccMult(hero), eff.pvpSlow or eff.slow or 0.6, resist)
 	elseif kind == "stun" or kind == "root" or kind == "float" then
 		HeroService.cc(target, kind, dur * ccMult(hero), nil, resist)
@@ -383,6 +390,9 @@ local function applyStatus(
 		EnemyService.applyStatus(id, "slow", dur * ccMult(hero), { value = eff.slow or 0.6, src = hero.id })
 	elseif kind == "taunt" then
 		EnemyService.applyStatus(id, "taunt", dur, { src = hero.id })
+	elseif kind == "fear" then
+		-- Dread Pulse (Dark, 2026-11-21): it runs from where the dread came from and holds its fire (EnemySim)
+		EnemyService.applyStatus(id, "fear", dur * ccMult(hero), { x = from.X, y = from.Y, z = from.Z, src = hero.id })
 	elseif kind == "float" and eff.pocketLift then
 		-- Pocket Dimension (Space): swallowed into a pocket high over the street (pocketLift float heights); no
 		-- Mystic bonus, so the drop lands as the end hit does
@@ -432,6 +442,27 @@ local function structural(eff: any, center: Vector3, radius: number, kind: numbe
 end
 
 -- One hit on a flagged hero: both flags are read again now, then compressed damage and PvP crowd control
+-- Night Siphon (Dark, 2026-11-21): a share of what the hit dealt heals the caster (Shared.DarkRules.drainHeal: capped
+-- a hit, smaller off a player)
+local function drainFrom(hero: any, eff: any, dealt: number, pvp: boolean)
+	if not hero.alive then
+		return
+	end
+	local heal = DarkRules.drainHeal(
+		dealt,
+		eff.drain,
+		eff.pvpDrain,
+		eff.drainCap,
+		hero.health,
+		hero.maxHealth,
+		pvp
+	)
+	if heal > 0 then
+		HeroService.heal(hero, heal)
+		HeroService.sendStatus(hero)
+	end
+end
+
 local function pvpHit(
 	hero: any,
 	eff: any,
@@ -476,6 +507,9 @@ local function pvpHit(
 	local dealt = if dmg > 0
 		then HeroService.damage(target, dmg, { pvp = hero, at = from, guarded = true })
 		else 0
+	if eff.drain then
+		drainFrom(hero, eff, dealt, true) -- Night Siphon off a player: its smaller pvpDrain (Dark)
+	end
 	local killed = not target.alive
 	local pos = HeroService.position(target) or Vector3.new(cand.x, cand.y, cand.z)
 	table.insert(r.h, {
@@ -614,6 +648,9 @@ local function applyHit(
 		flag = gflag
 	end
 	shareLinked(hero, cand.id, dealt or 0)
+	if eff.drain then
+		drainFrom(hero, eff, dealt or 0, false) -- Night Siphon drinks the robot's power (Dark)
+	end
 	TimeRules.bankHit(banks, cand.id, dealt or 0, os.clock()) -- a frozen robot stores the hit (Time)
 	if primary and coeff > 0 then
 		-- Spectral Double (Soul): while it stands, the double lands a copy of every direct hit a beat later
@@ -1398,6 +1435,9 @@ local function resolve(
 	if plan.twin then
 		r.t = Vector3.new(plan.twin[1], plan.twin[2], plan.twin[3])
 	end
+	if eff.fromShade then
+		r.sh = 1 -- Umbra Walk from shade: devices draw the deeper pools (Fx.DarkFx)
+	end
 
 	-- hero travel (dashes, the Thunder Drop dive)
 	if plan.moveHero and plan.ex and plan.shape ~= "leap" then
@@ -1524,6 +1564,10 @@ local function resolve(
 		local pos = Vector3.new(f.x, f.y, f.z)
 		addField(hero, eff, num, pos, f.follow, eff.duration)
 		r.c, r.r, r.dur, r.f = pos, eff.radius, eff.duration, if f.follow then 1 else 0
+		if eff.dark and CombatService.darkHook then
+			-- Pitch Veil, Nightfall (Dark): the field is darkness for its time (stealth shade, Umbra Walk, the dusk)
+			CombatService.darkHook(hero, pos, eff.radius or 12, now + eff.duration)
+		end
 		if eff.drag ~= nil then
 			-- Dilation Dome, Zero Hour (Time): the robots' shots inside crawl or stop (EnemySim drag zones)
 			EnemyService.addDrag(
@@ -1892,6 +1936,12 @@ function CombatService.use(
 	end
 	if ChargeRules.chargeable(row) then
 		ChargeRules.apply(C, eff, ChargeRules.allowed(C, charge, pressed, now, latency, row))
+	end
+	if eff.shadeRange and eff.range then
+		-- Umbra Walk (Dark, 2026-11-21): from shade it walks further (the server's own shade test, DarkService)
+		local shaded = CombatService.shadeHook ~= nil and CombatService.shadeHook(hero, root)
+		eff.range = DarkRules.walkRange(eff.range, eff.shadeRange, shaded)
+		eff.fromShade = shaded or nil
 	end
 	local awake = HeroService.awakened(hero)
 	if slot == "super" and awake then

@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 160
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 168
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -36,6 +36,8 @@ return {
 			ghost = { parts = 4, fx = { sand = 2 } }, -- see-through afterimages of the hero fade in a row (Time)
 			starfield = { parts = 4, fx = { stardust = 2 } }, -- a strip of night sky with stars in it, folding shut (Space)
 			chain = { parts = 6, fx = { soulfire = 1 } }, -- spectral chain links hang along the flight and snap away (Soul)
+			inkdrip = { parts = 5, fx = { spatter = 1 } }, -- ink drips fall off the flight and splat (Dark)
+			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -79,6 +81,15 @@ return {
 			ghostfire = { parts = 3, fx = { soulfire = 5 } }, -- cold ghost flames lick up the target
 			harvest = { parts = 4, fx = { soulfire = 2 } }, -- little cores rise out of the hit and float up
 			corebreak = { parts = 6, fx = { spark = 4 } }, -- the core bursts in a ring of ghost-flame shards
+			-- Dark (2026-11-21)
+			splatter = { parts = 5, fx = { spatter = 5 } }, -- ink splats flat round the hit, spiky droplets fly
+			voidcrack = { parts = 5, fx = { voidmote = 3 } }, -- violet cracks of void split the ground open and seal
+			inkpool = { parts = 4, fx = { gloom = 2 } }, -- an ink pool spreads and shadow hands reach up out of it
+			tendrils = { parts = 6, fx = { spatter = 2 } }, -- ink tendrils whip up round the target and coil shut
+			eyes = { parts = 6, fx = { voidmote = 2 } }, -- pairs of glowing eyes open in the dark round it and blink
+			gloomdome = { parts = 2, fx = { gloom = 6 } }, -- a dome of rolling black smoke swells and hangs
+			drain = { parts = 5, fx = { voidmote = 4 } }, -- violet motes are pulled out of the target toward the hero
+			handprint = { parts = 6, fx = { gloom = 4, rock = 2 } }, -- a giant handprint presses into the ground
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -106,6 +117,8 @@ return {
 			exodus = { parts = 2, fx = { soulfire = 3 } }, -- a see-through copy of the hero rises out of the body (Soul)
 			mirror = { parts = 3, fx = { wisp = 2 } }, -- a double flickers in beside the hero, a beat behind (Soul)
 			scythe = { parts = 4, fx = { soulfire = 2 } }, -- a crescent of ghost light sweeps round the body (Soul)
+			inkrise = { parts = 4, fx = { gloom = 2 } }, -- ink pours up the body from the feet (Dark)
+			gaze = { parts = 4, fx = { voidmote = 2 } }, -- two glowing eyes open over the shoulders and narrow (Dark)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -306,5 +319,15 @@ return {
 		Quickening = { flair = "gears", hit = "ring", cast = "haste" },
 		RustOfAges = { flair = "crack", hit = "rust", cast = "rust", size = 1.2 },
 		ZeroHour = { flair = "sigil", hit = "starburst", screen = "grey", size = 1.5 },
+		-- Dark (2026-11-21): every move its own flair, hit and trail over the path's ink spikes, void cracks and the
+		-- eyes in the cloud; the moves that need their own flourish swap it (legion, grasp, dread, siphon)
+		GloomSpike = { flair = "flash", hit = "splatter", trail = "inkdrip", size = 0.8 },
+		UmbraWalk = { flair = "inkrise", hit = "voidcrack", trail = "smoke" },
+		UmbralLegion = { flair = "sigil", hit = "inkpool", cast = "legion" },
+		InkGrasp = { flair = "crack", hit = "tendrils", trail = "tendril", cast = "grasp", size = 1.2 },
+		DreadPulse = { flair = "gaze", hit = "eyes", cast = "dread", size = 1.2 },
+		PitchVeil = { flair = "rune", hit = "gloomdome", size = 1.2 },
+		NightSiphon = { flair = "lines", hit = "drain", trail = "spiral", cast = "siphon" },
+		Nightfall = { flair = "burst", hit = "handprint", screen = "dusk", size = 1.5 },
 	},
 }

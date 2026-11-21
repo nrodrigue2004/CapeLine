@@ -33,7 +33,7 @@
 --   dashes), lobber (bomber), striker (sneak), duelist (sneak with no cloak) or smasher (brute with the charge
 --   and shockwave). A fake's face cracks (an "unmask" event, EXTRA.unmasked) once its health falls to
 --   Config.Enemies.fakes.crack.
--- Status effects from heroes (Status): stun, root, slow, knockup, float, pull, blind, taunt.
+-- Status effects from heroes (Status): stun, root, slow, knockup, float, pull, blind, taunt, fear (Dark, 2026-11-21: it runs and holds its fire).
 -- States on the wire: 1 Patrol, 2 Chase, 3 Attack, 4 Flee, 5 Dead.
 -- Enemies are machines only and never hurt citizens (spec: Choices baked in).
 -- Stealth (nate, 2026-11-21, Config.Stealth, Shared.StealthRules): a QUIET hero (sneaking or cloaked, not loud)
@@ -52,6 +52,7 @@ local StealthRules = if script
 	else (require :: any)("./StealthRules")
 
 local TimeRules = if script then require(script.Parent.TimeRules) else (require :: any)("./TimeRules")
+local DarkRules = if script then require(script.Parent.DarkRules) else (require :: any)("./DarkRules")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -2823,6 +2824,27 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 
 	if Status.has(st, "stun", now) then
 		e.vx, e.vy, e.vz = 0, 0, 0
+		return
+	end
+
+	-- afraid (the Dark path's Dread Pulse, 2026-11-21): it runs from where the dread came from and holds its fire
+	-- (a wind-up, aim or burst is dropped); a rooted or sentry robot only cowers where it is
+	local fear = Status.get(st, "fear", now)
+	if fear and fear.x then
+		e.state = EnemySim.FLEE
+		e.windupUntil = 0
+		e.aimUntil = 0
+		e.burstLeft = 0
+		local speed = (e.cfg.speed or 0) * Status.speedMult(st, now) * 1.15
+		if Status.canMove(st, now) and speed > 0 then
+			if e.ai == "flyer" then
+				local tx, tz = DarkRules.fleeTo(e.x, e.z, fear.x :: number, fear.z :: number, 30)
+				moveToward(sim, e, tx, e.y + 4, tz, speed, dt)
+			else
+				local tx, tz = DarkRules.fleeTo(e.x, e.z, fear.x :: number, fear.z :: number, 20)
+				walk(sim, e, tx, tz, speed, dt)
+			end
+		end
 		return
 	end
 

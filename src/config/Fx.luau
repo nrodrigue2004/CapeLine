@@ -232,6 +232,7 @@ return {
 		Light = { "TING!", "FWING!", "SHA-BLAAAM!" },
 		Nature = { "THWIP!", "SKRITCH!", "KA-BLOOOM!" }, -- 2026-11-21
 		Time = { "TIK!", "TOK!", "KLA-DONNNG!" }, -- 2026-11-21: a clock's tick, its tock, the great bell
+		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -759,6 +760,44 @@ return {
 				alpha = 0,
 				spin = 30,
 			},
+			-- Dark (2026-11-21): gloom, thick purple-black smoke that rolls low and sinks (light 0 so it reads as dark,
+			-- not glow); voidmotes, tiny violet sparks of the void that drift up and wink out (the eyes' glint); spatter,
+			-- ink droplets flung out that fall fast (the uploaded smoke, glow and spark sheets, tinted; no upload)
+			gloom = {
+				tex = "smoke",
+				size = { 2.4, 5 },
+				life = { 0.8, 1.3 },
+				speed = { 2, 6 },
+				spread = 180,
+				drag = 2,
+				rise = -1.5,
+				light = 0,
+				alpha = 0.15,
+				spin = 20,
+			},
+			voidmote = {
+				tex = "glow",
+				size = { 0.45, 0 },
+				life = { 0.6, 1 },
+				speed = { 1, 4 },
+				spread = 180,
+				drag = 1,
+				rise = 2,
+				light = 1,
+				alpha = 0,
+			},
+			spatter = {
+				tex = "spark",
+				size = { 0.55, 0.2 },
+				life = { 0.3, 0.5 },
+				speed = { 14, 28 },
+				spread = 70,
+				drag = 3,
+				rise = -45,
+				light = 0,
+				alpha = 0,
+				face = "streak",
+			},
 			-- Space (the rework, 2026-11-21): stardust, tiny white-blue stars that hang and twinkle out (space is still
 			-- round them, they barely drift); Soul: soulfire, cold ghost flames that lick UP off a robot's core (the
 			-- uploaded spark and fire sheets, tinted; no upload)
@@ -930,6 +969,13 @@ return {
 				charge = { sand = 2, chime = 1 },
 				super = { sand = 20, chime = 8, glyph = 2, wisp = 8, dust = 6 },
 			},
+			umbral = { -- Dark (2026-11-21): gloom, ink spatter and void motes (Shadow's element is ink smoke and wisps)
+				impact = { gloom = 2, spatter = 4, voidmote = 2 },
+				trail = { gloom = 1, voidmote = 1 },
+				burst = { gloom = 8, spatter = 8, voidmote = 6, implode = 1 },
+				charge = { voidmote = 2, gloom = 1 },
+				super = { gloom = 16, spatter = 12, voidmote = 12, implode = 1, dust = 6 },
+			},
 			cosmos = { -- Space (the rework, 2026-11-21): stardust, a hole in space (implode) and a vortex; no wisps (Gravity's)
 				impact = { stardust = 5, implode = 1, glow = 1 },
 				trail = { stardust = 2 },
@@ -1008,6 +1054,7 @@ return {
 			Light = "light",
 			Nature = "verdant",
 			Time = "chrono",
+			Dark = "umbral",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1267,6 +1314,23 @@ return {
 			field = { piece = "cog", motion = "orbit" },
 			charge = { piece = "cog", n = 4, radius = 2.4, spin = 3 },
 			super = { look = "zerohour", tint = { 225, 190, 110 } },
+		},
+		-- Dark (Mystic, 2026-11-21): the dark itself, in ink. Its bolts are blots of ink that skim the ground (HEAD.
+		-- inkskim), its hits burst a shadow spike up out of the ground with void cracks round it (MARK.inkspike), its
+		-- casts swell a cloud of dark behind the hero with two glowing eyes in it (CAST.umbra), its areas drip ink
+		-- blots, its charge gathers ink round the hand, and Nightfall blacks out the block before a giant shadow
+		-- hand crushes it (SUPER.nightfall). Shadow stays kunai and smoke, Soul ghost-fire, Space the stars.
+		-- PLACEHOLDER ART: part-built until the VFX pass.
+		Dark = {
+			piece = "inkblot",
+			accent = { 190, 110, 255 },
+			head = "inkskim",
+			mark = "inkspike",
+			cast = "umbra",
+			dash = "smoke",
+			field = { piece = "inkblot", motion = "swirl" },
+			charge = { piece = "inkblot", n = 5, radius = 2.4, spin = 2 },
+			super = { look = "nightfall", tint = { 80, 30, 130 } },
 		},
 		-- Space (id Pulse, the rework 2026-11-21): the night sky cut into the street. Its shots are star shards (HEAD.
 		-- starshard: a splinter of night sky with stars in it), its hits crack space like glass (MARK.rift: dark

@@ -502,6 +502,26 @@ local Audio = {
 			),
 			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60, clip = "Mind_charge", clipPitch = 0.6 }),
 		},
+		-- Dark (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a wet ink splat, a deep hollow
+		-- swallow for the casts, a vast low crunch for the Nightfall hand, a creaking pull for the charge;
+		-- art/audio/build.py P["Dark"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch: Shadow's
+		-- cast and hit far lower and slower, Earth's super deep for the hand, Mind's charge lowest of all
+		Dark = {
+			cast = s("swoosh.wav", 0.4, 0.62, { range = 100, vary = 0.06, clip = "Shadow_cast", clipPitch = 0.62 }),
+			super = s(
+				"action_falling.mp3",
+				0.95,
+				0.35,
+				{ range = 300, clip = "Earth_super", clipPitch = 0.55 }
+			),
+			hit = s(
+				"action_jump_land.mp3",
+				0.32,
+				0.72,
+				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 0.72 }
+			),
+			charge = s("action_get_up.mp3", 0.3, 0.45, { range = 60, clip = "Mind_charge", clipPitch = 0.45 }),
+		},
 		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
 		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
 		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright

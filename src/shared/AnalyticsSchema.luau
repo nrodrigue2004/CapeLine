@@ -40,6 +40,9 @@ AnalyticsSchema.EVENTS = {
 	-- a Time hero rewound (TimeService, 2026-11-21; sampled like casts): healed or only moved; value: health it gave
 	-- back (tunes Rewind's cap)
 	time_rewind = { "kind" },
+	-- a Dark hero's Umbra Walk (DarkService, 2026-11-21; sampled like casts): from shade or from the open (tunes
+	-- shadeRange)
+	dark_walk = { "kind" },
 	weapon_buy = { "weapon" }, -- value: Credits paid at a Weapon Rack
 	weapon_skill_open = { "weapon", "key" }, -- Mastery opened X, C or V
 	level_up = { "level", "session_len" }, -- value: seconds in session; session_len: FunnelKit.lengthBucket (Audit)

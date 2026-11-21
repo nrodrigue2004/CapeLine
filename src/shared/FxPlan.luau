@@ -238,6 +238,7 @@ FxPlan.HEADS = {
 	"clockhand", -- Time (2026-11-21): a brass clock hand spinning end over end, ticks trailing
 	"starshard", -- Space (the rework, 2026-11-21): a splinter of night sky with stars inside
 	"spiritcore", -- Soul (the rework, 2026-11-21): a glowing spark core with a ghost-flame tail
+	"inkskim", -- Dark (2026-11-21): a blot of ink skims low along the ground, a spike bursts up where it lands
 }
 FxPlan.MARKS = {
 	"none",
@@ -262,6 +263,7 @@ FxPlan.MARKS = {
 	"clockface", -- Time (2026-11-21): a clock face stamps on the hit, its hands spin backwards
 	"rift", -- Space (the rework, 2026-11-21): space cracks like glass on the hit, stars behind the cracks
 	"soulrend", -- Soul (the rework, 2026-11-21): a ghostly core is torn half out of the hit and snaps back
+	"inkspike", -- Dark (2026-11-21): a shadow spike juts out of the ground under the hit, void cracks round it
 }
 FxPlan.CASTS = {
 	"none",
@@ -305,6 +307,14 @@ FxPlan.CASTS = {
 	"pocket",
 	"spectre",
 	"rip",
+	-- Dark (2026-11-21): a cloud of dark swells behind the hero and two eyes open in it (the path's), ink hands climb
+	-- out of a pool at the feet (Umbral Legion), tendrils curl off the hand (Ink Grasp), a ring of eyes opens round
+	-- the hero (Dread Pulse), a void crack splits open in the palm (Night Siphon)
+	"umbra",
+	"legion",
+	"grasp",
+	"dread",
+	"siphon",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold" }
@@ -328,6 +338,7 @@ FxPlan.PIECES = {
 	"cog", -- Time (2026-11-21): a brass gear wheel with teeth
 	"star", -- Space (the rework, 2026-11-21): a four-point star of light
 	"soulcore", -- Soul (the rework, 2026-11-21): a spark core in a ghost-flame shell
+	"inkblot", -- Dark (2026-11-21): a glossy black blot of ink with a violet sheen
 }
 FxPlan.SUPERS = {
 	"none",
@@ -352,6 +363,7 @@ FxPlan.SUPERS = {
 	"zerohour", -- Time Zero Hour (2026-11-21): time stops in grey under a great clock in the sky
 	"blackrift", -- Space Black Rift (the rework, 2026-11-21): a jagged tear in space rips up the block
 	"colossus", -- Soul Soul Colossus (the rework, 2026-11-21): a giant spirit of torn-out cores slams down
+	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -408,6 +420,8 @@ FxPlan.TRAILS = {
 	"ghost",
 	"starfield", -- Space (the rework, 2026-11-21)
 	"chain", -- Soul (the rework, 2026-11-21)
+	"inkdrip", -- Dark (2026-11-21): ink drips fall off the flight and splat
+	"tendril", -- Dark: a black tendril writhes along behind and snaps back
 }
 FxPlan.HITS = {
 	"none",
@@ -451,6 +465,16 @@ FxPlan.HITS = {
 	"ghostfire",
 	"harvest",
 	"corebreak",
+	-- Dark (2026-11-21): an ink splatter, a void crack, an ink pool with hands, tendrils, eyes in the dark, a dome of
+	-- gloom, motes drawn out of the target, a giant handprint pressed into the ground
+	"splatter",
+	"voidcrack",
+	"inkpool",
+	"tendrils",
+	"eyes",
+	"gloomdome",
+	"drain",
+	"handprint",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -478,10 +502,13 @@ FxPlan.FLAIRS = {
 	"exodus", -- Soul: a see-through copy rises out of the body
 	"mirror", -- Soul: a double flickers in beside the hero
 	"scythe", -- Soul: a crescent of ghost light sweeps round the body
+	"inkrise", -- Dark (2026-11-21): ink pours up the body from the feet
+	"gaze", -- Dark: two glowing eyes open over the shoulders and narrow
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
+-- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
 FxPlan.SCREENS =
-	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey" }
+	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey", "dusk" }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 FxPlan.SKILL_SCREENS = { BulletTime = "slowmo" }
 -- screen moments that flash the whole screen (skipped with Reduce flashing on)

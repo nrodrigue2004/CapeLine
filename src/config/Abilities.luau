@@ -138,7 +138,8 @@ add(6, "Overcharge", {
 	cap = { name = "Shared Charge", set = { allies = true, radius = 20 } },
 })
 add(7, "GroundSpark", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (no charge since 2026-11-21: the Dark path's Ink Grasp took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; Storm keeps Chain Lightning, its spec example)
 	set = "Volt",
 	slot = "skill",
 	name = "Ground Spark",
@@ -3140,6 +3141,215 @@ add(160, "ZeroHour", {
 	cap = { name = "Stopped Clock", set = { endCoeff = 6.0 } },
 })
 
+---------------------------------------------------------------------------
+-- Dark (Mystic, 2026-11-21; nate: "For mystic we can go dark, time, space, reality, soul." and his 03:08Z approval
+-- of "Summoned minions (shadow soldiers, plant creatures, bone minions)"): the hero commands the dark itself, not a
+-- ninja's tricks (Shadow) or ghosts (Soul) or the stars (Space). Ink spikes that burst up out of a robot's own
+-- shadow, a walk through the shade that goes further from a shadow pool, a legion of shadow soldiers (ink-bone
+-- brutes with the capstone: cartoon ink skeletons, never gory), ink tendrils that drag robots in and hold them, a
+-- wave of dread that sends robots running, a veil of darkness that blinds robots and hides sneaking heroes, a
+-- siphon that drinks a robot's power to heal, and Nightfall: the block goes black, a horde of shadow soldiers rises
+-- and a giant shadow hand comes down and crushes it. Server-run (CombatService, MinionService, DarkService,
+-- Shared.DarkRules); every move has its own look (Config.Fx.paths.Dark, Config.FxMoves). New row fields:
+--   shadeRange  a travel move cast from shade (StealthRules' sun test, a roof, the night, a Dark veil) goes this
+--               many times as far (DarkService.inShade)
+--   fear        a status: the robot runs from where the dread came from and holds its fire (EnemySim); on a
+--               player it is a slow (pvpSlow), never longer than pvpCC
+--   dark        a field that is darkness: sneaking heroes inside count as in shade (StealthService), players
+--               inside see the dusk (one ColorCorrection, Fx.DarkFx)
+--   drain       a share of the damage dealt to robots heals the caster (pvpDrain off players), at most drainCap of
+--               max health a hit (Shared.DarkRules.drainHeal)
+---------------------------------------------------------------------------
+add(161, "GloomSpike", {
+	set = "Dark",
+	slot = "basic",
+	name = "Gloom Spike",
+	shape = "bolt",
+	-- a blot of ink skims along the ground and a spike of shadow bursts up out of the robot's own shadow
+	coeff = 0.55,
+	cd = 0.5,
+	range = 50,
+	radius = 3,
+	pts = 0,
+})
+add(162, "UmbraWalk", {
+	travel = true,
+	set = "Dark",
+	slot = "skill",
+	name = "Umbra Walk",
+	shape = "dash",
+	-- the hero sinks into its own shadow and rises out of another one further on; from shade (a building's shadow,
+	-- under a roof, the night, a Pitch Veil) it walks half as far again; robots it passes under lose sight of it
+	coeff = 0.6,
+	cd = 9,
+	range = 38,
+	width = 5,
+	time = 0.06,
+	status = "blind",
+	statusDur = 1.5,
+	shadeRange = 1.5,
+	pts = 9,
+	mods = {
+		{ name = "Long Walk", mul = { range = 1.3 } },
+		{ name = "Deep Shade", add = { shadeRange = 0.3 } },
+	},
+	cap = { name = "Shadow Door", set = { recast = true } },
+})
+add(163, "UmbralLegion", {
+	set = "Dark",
+	slot = "skill",
+	name = "Umbral Legion",
+	shape = "place",
+	-- a pool of ink splashes where it is aimed (coeff in radius) and three shadow soldiers climb out of it to fight
+	-- the robots near you for minionDur s (Config.Minions.kinds.shade); Bone Legion: they rise as ink-bone brutes
+	coeff = 0.5,
+	radius = 8,
+	range = 35,
+	cd = 18,
+	minions = "shade",
+	minionCount = 3,
+	minionDur = 14,
+	minionCoeff = 0.45,
+	pts = 13,
+	mods = {
+		{ name = "Fourth Rank", add = { minionCount = 1 } },
+		{ name = "Long Night", add = { minionDur = 5 } },
+	},
+	cap = { name = "Bone Legion", set = { minions = "inkbone", minionCoeff = 0.6 } },
+})
+add(164, "InkGrasp", {
+	charge = CHARGE, -- H2 charge-up power (the Dark path's: Storm's Ground Spark gave its charge up, 2026-11-21)
+	set = "Dark",
+	slot = "skill",
+	name = "Ink Grasp",
+	shape = "line",
+	ground = true,
+	-- ink tendrils lash out along the street, grab every robot on the way, drag it to the hero's feet and hold it
+	-- there; the street they rip along cracks
+	coeff = 1.1,
+	cd = 9,
+	range = 40,
+	width = 7,
+	status = "pull",
+	statusDur = 0.6,
+	status2 = "root",
+	status2Dur = 1.2,
+	pvpCC = 0.75,
+	knockKind = "field", -- the tendrils drag robots in, never throw them off
+	structDmg = 900,
+	pts = 12,
+	mods = {
+		{ name = "Long Reach", mul = { range = 1.3 } },
+		{ name = "Thick Ink", add = { status2Dur = 0.8 } },
+	},
+	cap = { name = "Crushing Grip", set = { status2 = "stun", status2Dur = 1.5 } },
+})
+add(165, "DreadPulse", {
+	set = "Dark",
+	slot = "skill",
+	name = "Dread Pulse",
+	shape = "nova",
+	-- a wave of dread rolls out of the hero: eyes open in the dark all round and every robot it reaches runs for it,
+	-- holding its fire (fear); a flagged hero caught in it is only slowed
+	coeff = 0.6,
+	cd = 14,
+	radius = 16,
+	status = "fear",
+	statusDur = 2.5,
+	pvpCC = 1,
+	pvpSlow = 0.6,
+	pts = 11,
+	mods = {
+		{ name = "Wide Dread", mul = { radius = 1.3 } },
+		{ name = "Lasting Dread", add = { statusDur = 1 } },
+	},
+	cap = { name = "Frozen Dread", set = { status2 = "stun", status2Dur = 1 } },
+})
+add(166, "PitchVeil", {
+	set = "Dark",
+	slot = "skill",
+	name = "Pitch Veil",
+	shape = "field",
+	at = "aim",
+	-- a dome of living darkness: robots inside are blind (their shots go wide, they pick no one new), heroes who
+	-- sneak inside it are in shade, and everyone inside sees the dusk
+	coeff = 0.15,
+	cd = 18,
+	range = 40,
+	radius = 16,
+	duration = 6,
+	tick = 0.5,
+	status = "blind",
+	statusDur = 0.7,
+	dark = true,
+	pts = 12,
+	mods = {
+		{ name = "Wide Veil", mul = { radius = 1.3 } },
+		{ name = "Long Veil", add = { duration = 2 } },
+	},
+	cap = { name = "Choking Dark", mul = { coeff = 2 } },
+})
+add(167, "NightSiphon", {
+	set = "Dark",
+	slot = "skill",
+	name = "Night Siphon",
+	shape = "bolt",
+	-- a stream of void drinks from one robot: it slows and sags while its power runs into the hero and heals it
+	-- (drain of the damage, at most drainCap of max health a tick; less off a player)
+	channel = 10, -- ticks (3 s)
+	tick = 0.3,
+	coeff = 0.32,
+	cd = 12,
+	range = 40,
+	radius = 3.5,
+	status = "slow",
+	slow = 0.7,
+	statusDur = 0.5,
+	drain = 0.4,
+	pvpDrain = 0.15,
+	drainCap = 0.04,
+	pvpCC = 1,
+	pts = 11,
+	mods = {
+		{ name = "Deep Siphon", add = { drain = 0.15 } },
+		{ name = "Long Siphon", add = { channel = 3 } },
+	},
+	cap = { name = "Hollow Out", set = { endCoeff = 1.2, endStatus = "stun", endStatusDur = 1 } },
+})
+add(168, "Nightfall", {
+	set = "Dark",
+	slot = "super",
+	name = "Nightfall",
+	shape = "field",
+	at = "here",
+	-- the Dark super (nate 2026-11-21: supers "crazy damage and destruction"): the block goes black round the hero.
+	-- Robots inside are blind and bitten by the dark every tick, a horde of shadow soldiers climbs out of the ink
+	-- (minions: they replace the hero's own older ones), and when the night ends a giant shadow hand comes down on
+	-- the block: the end hit, the robots pinned flat, and the buildings and street crushed (structAtEnd: structDmg x
+	-- superStructMult as it ends). Players caught under the hand are held pvpCC s at most. x superMult at every rank.
+	coeff = 0.3,
+	cd = 100,
+	radius = 34,
+	duration = 4.5,
+	tick = 0.5,
+	status = "blind",
+	statusDur = 0.7,
+	dark = true,
+	minions = "shade",
+	minionCount = 5,
+	minionDur = 12,
+	minionCoeff = 0.5,
+	endCoeff = 5.0,
+	endStatus = "stun",
+	endStatusDur = 1.2,
+	pvpCC = 1,
+	structDmg = 4000,
+	structAtEnd = true,
+	pts = 20,
+	mods = { { name = "Wide Night", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Crushing Hand", set = { endCoeff = 6.5 } },
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -3153,7 +3363,7 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 20 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature and Time 2026-11-21), in archetype order
+	-- the 21 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time and Dark 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -3176,6 +3386,7 @@ return {
 		"Colossus",
 		"Nature", -- 19th (2026-11-21), last so every older path index keeps its place
 		"Time", -- 20th (the Mystic's fifth, 2026-11-21), last for the same reason
+		"Dark", -- 21st (the Mystic's sixth, 2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -3198,6 +3409,7 @@ return {
 		Light = "Light",
 		Nature = "Nature",
 		Time = "Time",
+		Dark = "Dark",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -3220,6 +3432,7 @@ return {
 		Light = { 255, 250, 200 },
 		Nature = { 60, 185, 80 }, -- leaf green (Earth is brown stone, Beast yellow-green)
 		Time = { 225, 190, 110 }, -- old brass and sand (Light is pale cream, Martial warm yellow)
+		Dark = { 100, 40, 150 }, -- deep ink violet (Shadow is a lighter blue-purple, Space a pale lilac)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -3272,6 +3485,7 @@ return {
 		Light = { "LightRail", "PrismBeam" },
 		Nature = { "PetalGlide", "SproutBrood" },
 		Time = { "SkipAhead", "FrozenMoment" },
+		Dark = { "UmbraWalk", "UmbralLegion" },
 	},
 	defaultLoadout = {
 		set = "Volt",

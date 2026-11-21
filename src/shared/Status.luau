@@ -3,7 +3,8 @@
 -- returns). Enemies carry one in EnemySim; heroes carry one in HeroService for buffs.
 -- Crowd control: stun (no moving or acting), root (no moving), slow (value = speed multiplier), knockup
 -- and float (lifted, no acting), pull (moved toward x/y/z at `speed`), blind (shots go wide, no new
--- targets), taunt (must target `src`).
+-- targets), taunt (must target `src`), fear (runs from x/y/z and holds its fire: the Dark path's Dread Pulse,
+-- 2026-11-21).
 -- Buffs: shield (value = points left), mitigation, attackSpeed, power, speed, parry, resist.
 -- A stronger or longer apply replaces a weaker one; it never shortens what is already there.
 
@@ -37,7 +38,8 @@ Status.BITS = {
 	guardBroken = 128,
 }
 
-local CC = { stun = true, root = true, slow = true, knockup = true, float = true, pull = true, blind = true }
+local CC =
+	{ stun = true, root = true, slow = true, knockup = true, float = true, pull = true, blind = true, fear = true }
 Status.CC = CC
 local HARD = { stun = true, root = true } -- the ones with PvP diminishing returns
 

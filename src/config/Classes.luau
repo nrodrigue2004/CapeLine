@@ -47,7 +47,9 @@ return {
 		ccBonus = 0.20,
 		-- Time fifth (nate 2026-11-21: "For mystic we can go dark, time, space, reality, soul."; Time first, the others
 		-- later; the 20th path id, so saves keep theirs)
-		paths = { "Pulse", "Mind", "Spirit", "Light", "Time" },
+		-- Dark sixth (2026-11-21: the 21st path id, so saves keep theirs; its shadow soldiers are nate's 03:08Z
+		-- "Summoned minions (shadow soldiers, plant creatures, bone minions)")
+		paths = { "Pulse", "Mind", "Spirit", "Light", "Time", "Dark" },
 		passive = { id = "Anchor", radius = 25, mitigation = 0.08 },
 	},
 	Shapeshifter = {
