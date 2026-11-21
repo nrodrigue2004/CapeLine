@@ -44,6 +44,9 @@ return {
 			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
 			notes = { parts = 4, fx = { eqspark = 1 } }, -- musical notes tumble off the flight and float up (Sound)
 			machrings = { parts = 4, fx = { ripple = 1 } }, -- vapour rings stand along the dash and blow out (Sound)
+			pawtrail = { parts = 4, fx = { fur = 1 } }, -- paw prints pressed along the pounce (Morph)
+			hoofdust = { parts = 3, fx = { dust = 1 } }, -- hoof dust kicked up down the charge (Morph)
+			sinew = { parts = 6, fx = { puff = 1 } }, -- a living teal tendril stretched to the target, reeling back (Morph)
 			dotline = { parts = 5, fx = { halftone = 1 } }, -- halftone print dots pop along the flight (Reality)
 			pencil = { parts = 6, fx = { paperbit = 1 } }, -- a dashed pencil line is drawn and rubbed out (Reality)
 			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
@@ -123,6 +126,15 @@ return {
 			ping = { parts = 2, fx = { ripple = 1, glow = 1 } }, -- a sonar ping blip and its echo ring
 			deflect = { parts = 3, fx = { ripple = 1, eqspark = 1 } }, -- a shot knocked back off a ringing wall
 			bassring = { parts = 4, fx = { ripple = 2, dust = 2 } }, -- a speaker's bass ring rolls out low
+			-- Morph (2026-11-21)
+			suckers = { parts = 4, fx = { puff = 1 } }, -- pink sucker rings pop off the lashed robot
+			updraft = { parts = 4, fx = { feather = 5 } }, -- a ring of wind and feathers spirals up
+			pawprint = { parts = 5, fx = { fur = 4, dust = 2 } }, -- a giant four-toed paw print pressed into the ground
+			hornburst = { parts = 5, fx = { rock = 3, dust = 3 } }, -- a V of cracks splits out ahead, horns' gleam
+			snatch = { parts = 5, fx = { puff = 2 } }, -- a tendril coils round the target and cinches tight
+			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
+			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
+			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
 			-- Reality (2026-11-21)
 			kapow = { parts = 5, fx = { halftone = 3 } }, -- a jagged KAPOW starburst in yellow and ink
 			erase = { parts = 4, fx = { paperbit = 2 } }, -- an eraser rubs the spot out, crumbs fly
@@ -172,6 +184,10 @@ return {
 			fork = { parts = 3, fx = { eqspark = 2 } }, -- a tuning fork in the hand, its prongs ringing
 			sonarsweep = { parts = 2, fx = { ripple = 1 } }, -- a sonar sweep line turns round the hero
 			speakers = { parts = 4, fx = { ripple = 1 } }, -- two little speakers pop up at the shoulders and thump
+			feathers = { parts = 5, fx = { feather = 4 } }, -- feathers burst and spiral off the body (Morph)
+			pelt = { parts = 4, fx = { fur = 3 } }, -- stripes of fur ripple up the body (Morph)
+			horns = { parts = 3, fx = { puff = 1 } }, -- two horns sprout from the head and gleam (Morph)
+			limbs = { parts = 5, fx = { puff = 2 } }, -- arms sprout out of the back and flex (Morph)
 			-- Reality (2026-11-21)
 			inkflick = { parts = 3, fx = { halftone = 1 } }, -- a stroke of ink is flicked off the fingertips
 			outline = { parts = 5, fx = { paperbit = 1 } }, -- a pencil outline of the hero flickers round the body
@@ -194,7 +210,7 @@ return {
 		-- others' moves draw at this share (yours at 1), like CombatFx's impacts
 		othersScale = 0.6,
 		-- the screen moments' timings (s)
-		screen = { bars = 0.9, lines = 0.35, slash = 0.4, vignette = 0.6, pulse = 0.12 },
+		screen = { bars = 0.9, lines = 0.35, slash = 0.4, vignette = 0.6, pulse = 0.12, roar = 0.18 },
 	},
 	moves = {
 		-- Volt: the slice keeps its path look; each move adds its own on top
@@ -401,6 +417,16 @@ return {
 		EchoPulse = { flair = "sonarsweep", hit = "ping", cast = "sonar" },
 		SonicShield = { flair = "speakers", hit = "deflect", cast = "speakerdome" },
 		Bassquake = { flair = "burst", hit = "bassring", screen = "equalizer", size = 1.5 },
+		-- Morph (2026-11-21): every move its own flair, hit and trail over the path's tendril lasher, chomping jaws and
+		-- the morph burst; each form's shift has its own flourish (feathers, pelt, horns, limbs)
+		TendrilLash = { flair = "flash", hit = "suckers", size = 0.8 },
+		WildWings = { flair = "feathers", hit = "updraft" },
+		ProwlerShift = { flair = "pelt", hit = "pawprint", trail = "pawtrail" },
+		RamhornCharge = { flair = "horns", hit = "hornburst", trail = "hoofdust", size = 1.2 },
+		TendrilGrab = { flair = "lines", hit = "snatch", trail = "sinew" },
+		TendrilSnare = { flair = "crack", hit = "spikebed", size = 1.2 },
+		ManyArms = { flair = "limbs", hit = "fists" },
+		ChimeraStampede = { flair = "burst", hit = "trample", screen = "roar", size = 1.5 },
 		-- Reality (2026-11-21): every move its own flair, hit and trail over the path's comic panels, halftone pops and
 		-- the panel frame; the moves that need their own flourish swap it (duck box, flipped panel, sketched car, the
 		-- glitch, the cardboard flap)

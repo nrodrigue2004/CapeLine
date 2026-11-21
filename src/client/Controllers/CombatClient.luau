@@ -28,6 +28,8 @@ local LabRules = require(Shared:WaitForChild("LabRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
 local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
+local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
+local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -47,6 +49,7 @@ local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the 
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx) -- the Sound path's (2026-11-21)
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
+local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
 local RealityFx = require(script.Parent.Parent.Fx.RealityFx) -- the Reality path's toys, cut-out and sketch (2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
@@ -313,6 +316,22 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		return false
 	end
 	local eff = State.effective(id)
+	if eff.set == "Morph" then
+		-- the Morph path (2026-11-21): the same sums as the server (a form's basic, Many Arms' punches, Wild Wings in
+		-- the water), so the predicted shape matches what lands
+		local form = player:GetAttribute("Form")
+		local f = if MorphRules.isForm(Config.Morph, form) then form :: string else nil
+		local move = MorphRules.moveOf(Config.Morph, f)
+		local p = root.Position
+		MorphRules.apply(
+			Config.Morph,
+			eff,
+			f,
+			State.buff("arms"),
+			if move then State.effective(move) else nil,
+			DeepLayout.underwater(Config, p.X, p.Y, p.Z)
+		)
+	end
 	local chargeLevel = if charge and ChargeRules.chargeable(row) then charge else 0
 	ChargeRules.apply(C, eff, chargeLevel)
 	local awake = State.awakened()
@@ -740,6 +759,11 @@ local function onResult(list: { any })
 			then
 				hitPause(if row.slot == "super" then 0.12 else 0.07)
 				CameraController.punch(if row.slot == "super" then 0.12 else 0.06)
+			end
+			-- the Morph path's yanks, extra arms' punches and the Chimera's slam: a beat of hit-stop where it lands
+			if MorphFx.result(row, r, K) and mine then
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.14 else 0.07)
 			end
 			-- the Reality path (2026-11-21): robots redrawn as toys, the what-if cut-out, the page redrawn; your Page
 			-- Tear's redraw and Sketch Drop's crash land with a hit-stop

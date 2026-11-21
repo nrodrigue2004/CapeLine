@@ -4969,6 +4969,152 @@ C.drumSlam = S({
 	lift = 0.6,
 	dip = -1.6,
 })
+-- Morph (Shapeshifter, 2026-11-21): springy, rubbery and animal; every cast is the moment the body changes, so the
+-- poses squash down and stretch out like a cartoon. Tendril Lash whips the right forearm round flat at chest height
+-- (the tendril does the reach) with the hips turning through; Wild Wings throws both arms out wide and up like wings
+-- opening and springs up off the toes; Prowler Shift drops into a low crouch and lunges both clawed hands forward;
+-- Ramhorn Charge ducks the head, hunches the shoulders and drives forward off the back foot; Tendril Grab shoots the
+-- right arm straight out and hauls it back to the hip; Tendril Snare drops to a knee, slaps both palms to the street
+-- and pulls them up; Many Arms flexes both arms up and out with the chest thrown forward (the new arms burst out
+-- behind); Chimera Stampede crouches, rears up with both arms high and the head back in a roar, and comes down.
+C.lashWhip = S({
+	dur = 0.36,
+	a = 0.28,
+	c = 0.46,
+	R = {
+		w = { 60, 40, 60 },
+		h = { 80, -40, 30 },
+		f = { 70, -70, 10 },
+		e = { 60, 10, 30 },
+		wr = { 0, 0, -30 },
+	},
+	waist = { { 4, 30, 0 }, { -8, -30, 0 }, { -6, -36, 0 } },
+	neck = { { -2, -16, 0 }, { 4, 14, 0 } },
+	legs = "set",
+	dip = -0.3,
+})
+C.lashWhipL = HeroMoves.mirror(C.lashWhip)
+C.wingBurst = S({
+	dur = 0.62,
+	a = 0.35,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 10, 0, 40 }, h = { 40, 0, 150 }, f = { 30, 0, 130 }, e = { 60, 10, 20 }, wr = { 0, 0, 20 } },
+	L = {
+		w = { 10, 0, -40 },
+		h = { 40, 0, -150 },
+		f = { 30, 0, -130 },
+		e = { 60, 10, 20 },
+		wr = { 0, 0, -20 },
+	},
+	waist = { { 20, 0, 0 }, { -24, 0, 0 }, { -16, 0, 0 } },
+	neck = { { 16, 0, 0 }, { -30, 0, 0 } },
+	legs = "hop",
+})
+C.prowlPounce = S({
+	dur = 0.7,
+	a = 0.4,
+	c = 0.55,
+	f = 0.82,
+	R = {
+		w = { -20, 0, 30 },
+		h = { 100, 0, 20 },
+		f = { 80, 0, 24 },
+		e = { 110, 20, 40 },
+		wr = { 40, -30, 0 },
+	},
+	L = {
+		w = { -20, 0, -30 },
+		h = { 100, 0, -20 },
+		f = { 80, 0, -24 },
+		e = { 110, 20, 40 },
+		wr = { 40, -30, 0 },
+	},
+	waist = { { 30, 0, 0 }, { -30, 0, 0 }, { -20, 0, 0 } },
+	neck = { { -20, 0, 0 }, { -10, 0, 0 } },
+	legs = "step",
+	lift = -0.9,
+	dip = -0.5,
+})
+C.ramCharge = S({
+	dur = 0.62,
+	a = 0.3,
+	c = 0.48,
+	f = 0.8,
+	R = { w = { 10, 0, 50 }, h = { -20, 0, 40 }, f = { -10, 0, 40 }, e = { 120, 110, 100 } },
+	L = { w = { 10, 0, -50 }, h = { -20, 0, -40 }, f = { -10, 0, -40 }, e = { 120, 110, 100 } },
+	waist = { { 10, 0, 0 }, { -44, 0, 0 }, { -36, 0, 0 } },
+	neck = { { 30, 0, 0 }, { 20, 0, 0 } },
+	legs = "step",
+	dip = -0.6,
+})
+C.graspYank = S({
+	dur = 0.66,
+	a = 0.25,
+	c = 0.4,
+	f = 0.78,
+	R = { w = { 30, 0, 10 }, h = { 92, 0, 0 }, f = { 20, 0, 30 }, e = { 80, 2, 120 }, wr = { 0, 0, 0 } },
+	L = { w = { 40, 0, -20 }, h = { 20, 0, -30 }, f = { 30, 0, -30 }, e = { 70, 50, 90 } },
+	waist = { { 4, 20, 0 }, { -10, -20, 0 }, { 16, 30, 0 } },
+	neck = { { 0, -10, 0 }, { 0, 16, 0 } },
+	legs = "back",
+	dip = -0.3,
+})
+C.snareRise = S({
+	dur = 0.85,
+	a = 0.35,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 120, 0, 30 }, h = { 40, 0, 20 }, f = { 140, 0, 30 }, e = { 60, 20, 30 }, wr = { -40, 0, 0 } },
+	L = {
+		w = { 120, 0, -30 },
+		h = { 40, 0, -20 },
+		f = { 140, 0, -30 },
+		e = { 60, 20, 30 },
+		wr = { -40, 0, 0 },
+	},
+	waist = { { -10, 0, 0 }, { 30, 0, 0 }, { -16, 0, 0 } },
+	neck = { { -20, 0, 0 }, { 24, 0, 0 }, { -20, 0, 0 } },
+	legs = "kneel",
+	lift = 0.3,
+})
+C.armsSprout = S({
+	dur = 0.8,
+	a = 0.35,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 20, 0, 30 }, h = { 10, 0, 95 }, f = { 14, 0, 90 }, e = { 40, 130, 120 }, wr = { 0, 0, 20 } },
+	L = {
+		w = { 20, 0, -30 },
+		h = { 10, 0, -95 },
+		f = { 14, 0, -90 },
+		e = { 40, 130, 120 },
+		wr = { 0, 0, -20 },
+	},
+	waist = { { 16, 0, 0 }, { -22, 0, 0 }, { -18, 0, 0 } },
+	neck = { { 14, 0, 0 }, { -20, 0, 0 } },
+	legs = "wide",
+	dip = -0.4,
+})
+C.chimeraRoar = S({
+	dur = 1.2,
+	a = 0.35,
+	c = 0.58,
+	f = 0.86,
+	R = { w = { 0, 0, 30 }, h = { 170, 0, 40 }, f = { 60, 0, 30 }, e = { 120, 30, 60 }, wr = { -30, 0, 0 } },
+	L = {
+		w = { 0, 0, -30 },
+		h = { 170, 0, -40 },
+		f = { 60, 0, -30 },
+		e = { 120, 30, 60 },
+		wr = { -30, 0, 0 },
+	},
+	waist = { { 30, 0, 0 }, { -34, 0, 0 }, { 26, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -44, 0, 0 }, { 10, 0, 0 } },
+	legs = "squat",
+	lift = -0.8,
+	dip = 0.6,
+})
 
 -- Reality (Mystic, 2026-11-21): a cartoonist's moves, quick and theatrical, the hands drawing and snapping. Panel
 -- Pop flicks two fingers out from the shoulder like flicking a card; Unreal Step turns side-on and slips through

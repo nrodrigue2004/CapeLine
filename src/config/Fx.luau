@@ -309,6 +309,7 @@ return {
 		Time = { "TIK!", "TOK!", "KLA-DONNNG!" }, -- 2026-11-21: a clock's tick, its tock, the great bell
 		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
 		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
+		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
 		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
@@ -875,6 +876,45 @@ return {
 				alpha = 0,
 				face = "streak",
 			},
+			-- Morph (2026-11-21): puff, the cartoon smoke of a shape popping (fat, pale, quick to swell and gone);
+			-- fur, little tufts shed off a creature that tumble down; feather, a feather that rocks as it falls (the
+			-- uploaded smoke, spark and leaf sheets, tinted; no upload)
+			puff = {
+				tex = "smoke",
+				size = { 1.6, 3.4 },
+				life = { 0.35, 0.6 },
+				speed = { 6, 12 },
+				spread = 180,
+				drag = 6,
+				rise = 1,
+				light = 0.5,
+				alpha = 0.05,
+				spin = 40,
+			},
+			fur = {
+				tex = "spark",
+				size = { 0.4, 0.3 },
+				life = { 0.6, 1.0 },
+				speed = { 4, 10 },
+				spread = 120,
+				drag = 2,
+				rise = -6,
+				light = 0.2,
+				alpha = 0,
+				spin = 90,
+			},
+			feather = {
+				tex = "leaf",
+				size = { 0.9, 0.7 },
+				life = { 1.0, 1.6 },
+				speed = { 3, 8 },
+				spread = 180,
+				drag = 3,
+				rise = -2,
+				light = 0.3,
+				alpha = 0,
+				spin = 200,
+			},
 			-- Space (the rework, 2026-11-21): stardust, tiny white-blue stars that hang and twinkle out (space is still
 			-- round them, they barely drift); Soul: soulfire, cold ghost flames that lick UP off a robot's core (the
 			-- uploaded spark and fire sheets, tinted; no upload)
@@ -1168,6 +1208,13 @@ return {
 				charge = { eqspark = 2, ripple = 1 },
 				super = { ripple = 6, eqspark = 18, dust = 8, rock = 6 },
 			},
+			wildform = { -- Morph (2026-11-21): morph puffs, shed fur and feathers (Beast's element is claw streaks and dust)
+				impact = { puff = 2, fur = 3, star = 1 },
+				trail = { puff = 1, fur = 1 },
+				burst = { puff = 8, fur = 8, feather = 4, star = 2 },
+				charge = { puff = 1, fur = 2 },
+				super = { puff = 14, fur = 12, feather = 8, rock = 6, dust = 8 },
+			},
 			cosmos = { -- Space (the rework, 2026-11-21): stardust, a hole in space (implode) and a vortex; no wisps (Gravity's)
 				impact = { stardust = 5, implode = 1, glow = 1 },
 				trail = { stardust = 2 },
@@ -1271,6 +1318,7 @@ return {
 			Time = "chrono",
 			Dark = "umbral",
 			Sound = "sonic",
+			Morph = "wildform",
 			Reality = "comic",
 			Weapon = "steel",
 		},
@@ -1577,6 +1625,23 @@ return {
 			field = { piece = "note", motion = "pop" },
 			charge = { piece = "note", n = 4, radius = 2.4, spin = 3 },
 			super = { look = "bassquake", tint = { 225, 70, 255 } },
+		},
+		-- Morph (Shapeshifter, 2026-11-21): the hero's body itself, changing. Its grab is a living tendril with
+		-- suckers that whips out at the target (HEAD.lasher), its hits snap a pair of cartoon jaws shut on the robot
+		-- (MARK.chomp), its casts go off in a cartoon morph burst, puffs and a spiral pop round the body (CAST.shift),
+		-- its charge (Ramhorn Charge) stamps hoof dust (DASH.stampede), its areas sprout curled tendril tips, and the
+		-- Chimera Stampede bursts into a giant creature of every form that tramples the block (SUPER.chimera). Beast
+		-- stays claws and snarls on the hero itself. PLACEHOLDER ART: part-built until the VFX pass.
+		Morph = {
+			piece = "curl",
+			accent = { 255, 120, 200 },
+			head = "lasher",
+			mark = "chomp",
+			cast = "shift",
+			dash = "stampede",
+			field = { piece = "curl", motion = "rise" },
+			charge = { piece = "curl", n = 4, radius = 2.2, spin = 3 },
+			super = { look = "chimera", tint = { 20, 190, 160 } },
 		},
 		-- Reality (Mystic, 2026-11-21): the comic page itself. Its shots are little comic panels spinning end over end
 		-- (HEAD.panelshot), its hits pop a yellow starburst and a spray of halftone print dots (MARK.halftone), its casts

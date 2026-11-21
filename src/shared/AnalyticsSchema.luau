@@ -46,6 +46,9 @@ AnalyticsSchema.EVENTS = {
 	-- an Echo Pulse found robots (CombatService, Sound 2026-11-21; sampled like casts): found (none, few, many);
 	-- value: robots found (tunes its radius and the devices' outline cap)
 	sound_echo = { "found" },
+	-- a Morph hero changed form (CombatService, 2026-11-21; sampled like casts): which form; value: its seconds (tunes
+	-- the forms' times and which ones heroes pick)
+	morph_shift = { "form" },
 	-- a Reality move turned robots into toys (CombatService, 2026-11-21; sampled like casts): turned (none, few,
 	-- many); value: robots turned (tunes Rubber Reality's radius and the devices' toy cap)
 	reality_toy = { "turned" },

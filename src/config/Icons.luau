@@ -24,6 +24,7 @@ return {
 		{ file = "icons_14.png", id = 137550606071714 },
 		{ file = "icons_15.png", id = 79528977715289 },
 		{ file = "icons_16.png", id = 99804351575818 },
+		{ file = "icons_17.png", id = 87224642292271 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -203,6 +204,14 @@ return {
 		EchoPulse = { 16, 5 },
 		SonicShield = { 16, 6 },
 		Bassquake = { 16, 7 },
+		TendrilLash = { 17, 0 },
+		WildWings = { 17, 1 },
+		ProwlerShift = { 17, 2 },
+		RamhornCharge = { 17, 3 },
+		TendrilGrab = { 17, 4 },
+		TendrilSnare = { 17, 5 },
+		ManyArms = { 17, 6 },
+		ChimeraStampede = { 17, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {
