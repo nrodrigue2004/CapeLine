@@ -2732,3 +2732,19 @@ UiSim walk of every tab at 5 screen sizes). Needs Studio:
 785. TARGETS: DUMMY and BIG DUMMY stand in front of you as the HQ's training dummies facing you, take every hit and show DEALT, HITS and PER SECOND; CLEAR DUMMIES removes them; each robot button spawns that robot in front at your level (flyers in the air); MY EVIL TWIN; each world boss lands in 3 s; BOSS TO 1 HP; HQ BOSS SIM takes you into your HQ with the sim station open.
 786. START: SKIP PROLOGUE ON, then WIPE: NEW HERO: the creator opens with no exposition page; PLAY drops you in the city (no prologue), the story says the opening is done, level 3 and mission 1 cleared. With it OFF the prologue plays as before. OPEN CREATOR with it ON on a hero whose opening was never played also lands in the city.
 787. LEAVE LAB: your own path, loadout, level, mobility and weapon come back; rejoin after testing in the lab without leaving it: the save has the build from before the lab (not the lab's).
+
+## Studio list: real terrain damage (2026-11-21)
+Headless proof: ONLY="Terrain damage" (sizes by damage, depth and deepen, the cut keeping every other stud on turned
+parts too, holes opening and healing in any order back to the whole part, the pit's shape, caps, the oldest freed,
+pins at every spawn, safehouse, beacon and mission site, the ground band, private runs, the Terrain lining). Needs Studio:
+850. A skill on the road: a real hole about 5 studs across opens where it lands (you can see down into it, dirt walls, a dark rock floor), a few broken asphalt slabs tilt up round the rim and chunks fly out and bounce; walk into it and stand on its floor; jump out.
+851. A super on a sidewalk or plaza: a crater about 16 studs across and 5 deep; hit the middle twice more: it gets deeper each time (about 11 deep). Check the wedge walls slope down into the hole (not up out of it) and the rim slabs lean their inner edge up.
+852. Hole edges: where a hole crosses road and sidewalk both are cut; the kerb, lane marks and any bench or crop over it are gone while it is open and come back when it heals; no seam or texture jump is easy to see on the cut pieces' asphalt and paving (if it is, say so).
+853. Throw a heavy car onto the street, slam a robot down hard, drop from a skyscraper onto the ground: each digs a hole sized by the hit; a basic punch or shot only scorches; a medium throw only dents.
+854. Outskirts: a super on a field or the grass makes a hole with sod slabs round it; in the park a super on the lawn digs the Terrain with brown earth showing in the bowl, and it heals back to grass.
+855. Healing: about 2 minutes after it opens the floor rises in steps over 45 s, then the ground is whole again and looks exactly as before; stand in a hole as it closes: you end up on top, not stuck.
+856. No holes: next to the plaza spawns, a safehouse pad, a beacon, a building wall, or at a mission site (the Hero Hall plaza, the Downtown crossroads); there you only get a mark.
+857. Private run: A in an on-map mission, B outside: A's supers never open holes (only A's marks); B's holes are real for A too while A plays.
+858. Load: 6 heroes spamming skills and supers on one block for 2 minutes: holes cap out (Dev panel groundHoles at most 40 holes, parts under 2,400), old ones close as new ones open, no server frame spikes in PerfMonitor's buildings line, phone preset stays smooth.
+859. Robots and traffic over a hole: say whether robots float over it (they walk on the height map, not the hole) and whether cars or citizens look wrong; note for a follow-up.
+- PLACEHOLDER ART (real terrain damage): the holes' pit walls, floor and rubble are plain Ground and Slate parts in the soil and rock palette (SlabService); a Blender broken-ground kit (torn slab edges, rebar, dirt clods) would replace them.

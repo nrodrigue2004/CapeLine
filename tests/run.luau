@@ -23352,6 +23352,9 @@ end
 	world = world,
 	placePath = placePath,
 });
+-- real terrain damage (2026-11-21, own file): real holes in the part ground, Terrain bowls, caps, restore, pins and
+-- private runs; ONLY="Terrain damage"
+(require :: any)("./terrain_damage_test")({ test = test, check = check, Config = Config, world = world });
 -- the Test Lab (2026-11-21): every weapon, power, mobility and cheat in Studio; ONLY="Test Lab"
 (require :: any)("./testlab_test")({ test = test, check = check, Config = Config, placePath = placePath })
 print(string.format("\n%d passed, %d failed", passed, failed))

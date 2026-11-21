@@ -19,6 +19,14 @@
 --   crater over a dent writes the dent's voxels back first). A hit in a live mark grows it. Marks ride on the craters'
 --   remotes (wire field 9 the tier). A private mission run's craters and marks (blast's phase, PhaseRules) never touch
 --   Terrain and go only to its party's devices (the Player's Phase attribute).
+-- * Real terrain damage (2026-11-21, nate: "I want ACTUAL terrain damage not just decals"): a crater now needs 600
+--   structure damage (was 1,500: skills, supers, heavy thrown cars, hard landings and robots slammed down dig; a basic
+--   hit passes `light` and only marks). On part ground outside a private run the crater is a real hole (ground "slab",
+--   wire 2): SlabService cuts the road, sidewalk, plaza or ground parts open and builds a pit everyone stands in,
+--   inside Shared.SlabRules' caps (holes alive, a full book restoring the oldest nobody stands in, per cell, never
+--   overlapping); while it heals the floor rises in steps and then every part is put back as it was. A hit in a hole
+--   digs it deeper. Never within the pins (SlabRules.pins: spawns, safehouses, beacons, mission site points): there,
+--   and where a hole can't open, the hit leaves a mark. A Terrain bowl's lining shows the earth (ground.expose).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,13 +38,17 @@ local Net = require(Shared:WaitForChild("Net"))
 local CraterRules = require(Shared:WaitForChild("CraterRules"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules"))
 local ParkLayout = require(Shared:WaitForChild("ParkLayout"))
+local SlabRules = require(Shared:WaitForChild("SlabRules"))
+local MapSites = require(Shared:WaitForChild("MapSites"))
 
 local PerfMonitor = require(script.Parent.PerfMonitor)
+local SlabService = require(script.Parent.SlabService)
 
 local CraterService = {}
 
 local G = Config.Destruction.ground
 local M = G.marks
+local S = G.slab
 local WATER_Y = Config.World.coast.waterY
 local book = CraterRules.new()
 local marks = CraterRules.new(M and M.idBase)
@@ -58,6 +70,7 @@ local GROUND = {
 	field = true,
 	rock = true,
 	mark = true,
+	pit = true, -- a real hole's pit (SlabService): a hit in it digs it deeper
 }
 
 local function wire(c: CraterRules.Crater): { any }
@@ -67,7 +80,7 @@ local function wire(c: CraterRules.Crater): { any }
 		c.y,
 		c.z,
 		c.r,
-		if c.ground == "terrain" then 1 else 0,
+		if c.ground == "terrain" then 1 elseif c.ground == "slab" then 2 else 0,
 		os.clock() - c.born,
 		c.deep or 1,
 		c.tier or 0,
@@ -115,8 +128,9 @@ local function rayParams(): RaycastParams
 	return params
 end
 
--- What ground is under `at`: "terrain", "part", or nil (water, a building, nothing near), and its surface point
-local function groundAt(at: Vector3): (string?, Vector3?)
+-- What ground is under `at`: "terrain", "part", or nil (water, a building, nothing near), its surface point and
+-- the part it is (a part's: SlabService cuts it)
+local function groundAt(at: Vector3): (string?, Vector3?, BasePart?)
 	local hit = Workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -(G.near + 8), 0), rayParams())
 	if not hit then
 		return nil, nil
@@ -141,10 +155,37 @@ local function groundAt(at: Vector3): (string?, Vector3?)
 			end
 			m = m.Parent
 		end
-		return "part", hit.Position
+		return "part", hit.Position, inst :: BasePart
 	end
 	return nil, nil
 end
+
+-- The ground no hole opens under (SlabRules.pins: spawns, safehouses, beacons, mission site points), made once the
+-- world is built
+local pins: { SlabRules.Pin }? = nil
+local function pinList(): { SlabRules.Pin }
+	if pins then
+		return pins
+	end
+	local world = require(script.Parent.CityBuilder).world
+	if not world then
+		return {}
+	end
+	local extra: { SlabRules.Pin } = {}
+	local MS = Config.MapSites
+	for name, on in (if MS then MS.on else {}) :: { [string]: boolean } do
+		if on then
+			local ok, l = pcall(MapSites.layout, Config, world, name)
+			for _, p in SlabRules.sitePins(S, if ok then l else nil, MS.sites[name] and MS.sites[name].clear) do
+				table.insert(extra, p)
+			end
+		end
+	end
+	local list = SlabRules.pins(Config, world, extra)
+	pins = list
+	return list
+end
+CraterService.pinList = pinList
 
 -- A heavy hit on the open sea: a splash on the devices near (BuildingImpact kind 5), splashRate a second
 local splashTimes: { number } = {}
@@ -271,11 +312,37 @@ local function mark(surface: Vector3, kind: string, dmg: number, phase: number?)
 	return c
 end
 
+-- Make room for a new hole: the oldest live hole nobody stands in is put back now (SlabRules.oldest)
+local function evictOldest(): boolean
+	local old = SlabRules.oldest(book.list, SlabService.busy)
+	if not old then
+		return false
+	end
+	local i = table.find(book.list, old)
+	if i then
+		table.remove(book.list, i)
+	end
+	filled[old.id] = nil
+	SlabService.close(old)
+	Net.fireAll("CraterGone", { old.id })
+	return true
+end
+
 -- A heavy hit at `at` (dmg structure damage, radius its blast): a crater in the ground under it, if the ground is
 -- close under it and the caps allow; a lighter one (or one the crater caps refuse) leaves a ground mark (2026-11-21).
--- phase: the hitter's private mission run (PhaseRules), whose craters only its party sees and which never dig Terrain.
--- Returns the crater or mark, or nil.
-function CraterService.blast(at: Vector3, radius: number, dmg: number, phase: number?): CraterRules.Crater?
+-- phase: the hitter's private mission run (PhaseRules), whose craters only its party sees and which never dig Terrain
+-- or cut the ground. light: a basic hit (2026-11-21): it only ever marks the ground. On part ground a crater is a
+-- real hole (SlabService). Returns the crater or mark, or nil.
+function CraterService.blast(
+	at: Vector3,
+	radius: number,
+	dmg: number,
+	phase: number?,
+	light: boolean?
+): CraterRules.Crater?
+	if light and dmg >= G.minDmg then
+		dmg = G.minDmg - 1 -- a basic hit scorches or dents, never digs
+	end
 	local markOk = M ~= nil and M.on and dmg >= M.minDmg
 	if not G.on or (dmg < G.minDmg and dmg < (G.splashMin or math.huge) and not markOk) then
 		return nil
@@ -284,7 +351,7 @@ function CraterService.blast(at: Vector3, radius: number, dmg: number, phase: nu
 		return nil -- (a flurry of light hits: past the marks' rate, no ray at all)
 	end
 	local t0 = os.clock()
-	local kind, surface = groundAt(at)
+	local kind, surface, inst = groundAt(at)
 	local near = if dmg >= G.minDmg then G.near else math.min(G.near, M and M.near or G.near)
 	if not kind or not surface or at.Y - surface.Y > near + radius * 0.5 then
 		return nil
@@ -298,30 +365,68 @@ function CraterService.blast(at: Vector3, radius: number, dmg: number, phase: nu
 	if phase ~= nil and kind == "terrain" then
 		kind = "part" -- a private run never changes the shared ground
 	end
-	if dmg < G.minDmg then
-		local c = if markOk then mark(surface, kind, dmg, phase) else nil
+	local function done(c: CraterRules.Crater?): CraterRules.Crater?
 		PerfMonitor.add("buildings", (os.clock() - t0) * 1000)
 		return c
+	end
+	-- the hit leaves a mark instead (too light, pinned ground, a cap said no)
+	local function markInstead(): CraterRules.Crater?
+		return done(if markOk then mark(surface, kind, math.min(dmg, M.fullDmg), phase) else nil)
+	end
+	if dmg < G.minDmg then
+		return markInstead()
 	end
 	-- another heavy hit in a live crater digs it deeper (destroy-all round 3) instead of a new one beside it
 	local deeper = if phase == nil then CraterRules.deepen(G, book, surface.X, surface.Z, os.clock()) else nil
 	if deeper then
 		if deeper.ground == "terrain" then
 			dig(deeper)
+		elseif deeper.ground == "slab" then
+			SlabService.reshape(deeper, 1)
+			filled[deeper.id] = 1
 		end
 		send("CraterAdd", deeper)
-		PerfMonitor.add("buildings", (os.clock() - t0) * 1000)
-		return deeper
+		return done(deeper)
 	end
-	local c = CraterRules.add(G, book, surface.X, surface.Y, surface.Z, dmg, kind, os.clock())
+	if inst and inst.Name == "pit" then
+		return markInstead() -- (a hole's own wall: the hole is the crater)
+	end
+	local r = CraterRules.radiusFor(G, dmg)
+	-- never a hole under a spawn, a safehouse, a beacon or a mission site's points (2026-11-21)
+	if phase == nil and S and SlabRules.pinned(pinList(), surface.X, surface.Z, SlabRules.half(S, r)) then
+		return markInstead()
+	end
+	local slab = kind == "part" and phase == nil and SlabService.cuttable(inst)
+	if slab then
+		local why = SlabRules.refuse(S, book.list, surface.X, surface.Z, r)
+		if why == "full" and evictOldest() then
+			why = SlabRules.refuse(S, book.list, surface.X, surface.Z, r)
+		end
+		if why then
+			return markInstead()
+		end
+	end
+	local c = CraterRules.add(
+		G,
+		book,
+		surface.X,
+		surface.Y,
+		surface.Z,
+		dmg,
+		if slab then "slab" else kind,
+		os.clock()
+	)
 	if not c then
-		-- the crater caps said no: the ground still shows the hit
-		local m = if markOk then mark(surface, kind, math.min(dmg, M.fullDmg), phase) else nil
-		PerfMonitor.add("buildings", (os.clock() - t0) * 1000)
-		return m
+		return markInstead() -- the crater caps said no: the ground still shows the hit
 	end
 	c.phase = phase
-	if kind == "terrain" then
+	if slab then
+		if SlabService.open(c, inst :: BasePart) then
+			filled[c.id] = 1
+		else
+			c.ground = "part" -- something in the way: drawn over the ground as before
+		end
+	elseif kind == "terrain" then
 		-- the dents it is dug over give their voxels back first (each writes back only what it read)
 		local gone = {}
 		for _, m in CraterRules.overlapping(M, marks, c.x, c.z, c.r) do
@@ -340,8 +445,7 @@ function CraterService.blast(at: Vector3, radius: number, dmg: number, phase: nu
 		end
 	end
 	send("CraterAdd", c)
-	PerfMonitor.add("buildings", (os.clock() - t0) * 1000)
-	return c
+	return done(c)
 end
 
 function CraterService.init()
@@ -360,6 +464,9 @@ function CraterService.init()
 	PerfMonitor.watch("craters", function()
 		return #book.list + #marks.list
 	end)
+	PerfMonitor.watch("groundHoles", function()
+		return SlabService.live() .. " holes, " .. SlabService.parts .. " parts"
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(2)
@@ -371,6 +478,13 @@ function CraterService.init()
 					if scale < (filled[c.id] or 1) then
 						dig(c, scale)
 					end
+				elseif c.ground == "slab" then
+					-- a real hole's floor rises back in steps (2026-11-21)
+					local scale = SlabRules.fillScale(S, G, c, now)
+					if scale < (filled[c.id] or 1) then
+						filled[c.id] = scale
+						SlabService.reshape(c, scale)
+					end
 				end
 			end
 			local ids = {}
@@ -380,7 +494,12 @@ function CraterService.init()
 				end
 				for _, c in CraterRules.step(b[2], b[1], now) do
 					table.insert(ids, c.id)
-					restore(c)
+					if c.ground == "slab" then
+						filled[c.id] = nil
+						SlabService.close(c) -- every part back exactly as it was
+					else
+						restore(c)
+					end
 				end
 			end
 			if #ids > 0 then

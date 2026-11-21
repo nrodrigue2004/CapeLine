@@ -434,7 +434,10 @@ return function(T: any)
 	end)
 
 	test("Destroy: craters: sizes, caps per area and second, life and heal", function()
-		check(CraterRules.radiusFor(G, D.slotStruct.skill) == 0, "a skill never craters the ground")
+		check(
+			CraterRules.radiusFor(G, D.slotStruct.skill) > 0,
+			"a skill digs the ground (real terrain damage, 2026-11-21)"
+		)
 		check(CraterRules.radiusFor(G, D.superStruct) > G.radius[1], "a super does")
 		check(CraterRules.radiusFor(G, D.bossStruct) > 0, "a boss slam does")
 		check(CraterRules.radiusFor(G, I.pound) > 0, "a pound does")
@@ -482,7 +485,7 @@ return function(T: any)
 		check(
 			has(
 				source("src/server/Services/BuildingService.luau"),
-				"CraterService.blast(center, radius, dmg, phase)" -- (2026-11-21: with the hitter's phase)
+				"CraterService.blast(center, radius, dmg, phase, light)" -- (2026-11-21: the phase, and light for basics)
 			),
 			"big hits crater"
 		)

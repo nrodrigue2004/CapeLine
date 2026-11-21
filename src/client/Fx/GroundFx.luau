@@ -13,6 +13,10 @@
 -- library's uploaded scorch sheet laid flat (Config.Fx.lib.textures.scorch); a dent is the crater ink small, a dark
 -- pit and the preset's markRim chips (a terrain dent's bowl is real: chips only). The preset's `marks` nearest within
 -- marks.range studs are drawn (1 to 2 + markRim parts each); they fade out over their last `heal` seconds.
+-- Real holes (2026-11-21, nate: "I want ACTUAL terrain damage not just decals"): a crater on part ground outside a
+-- private run is cut into the ground on the server (wire ground 2, "slab": SlabService's cut pieces, pit and rim slabs
+-- are real parts every device gets), so nothing is drawn over it here: it throws its clods of the ground's own look
+-- (from beside the hole: the middle is the pit now) and plays its juice.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -97,7 +101,9 @@ local function groundLook(c: CraterRules.Crater): (Color3, Enum.Material)
 	params.FilterType = Enum.RaycastFilterType.Include
 	local city = Workspace:FindFirstChild("City")
 	params.FilterDescendantsInstances = if city then { city, Workspace.Terrain } else { Workspace.Terrain }
-	local hit = Workspace:Raycast(Vector3.new(c.x, c.y + 3, c.z), Vector3.new(0, -8, 0), params)
+	-- a real hole's middle is its pit: the ground's look from just past its rim
+	local off = if c.ground == "slab" then c.r * 1.15 else 0
+	local hit = Workspace:Raycast(Vector3.new(c.x + off, c.y + 3, c.z), Vector3.new(0, -8, 0), params)
 	if hit and hit.Instance == Workspace.Terrain then
 		-- Terrain: the material's own colour (the park's grass, the seabed's sand, destroy-all round 3)
 		local ok, col = pcall(Workspace.Terrain.GetMaterialColor, Workspace.Terrain, hit.Material)
@@ -296,7 +302,9 @@ local function refresh()
 	local markRange = if M then M.range else 0
 	for id, c in live do
 		local d2 = (c.x - eye.X) ^ 2 + (c.z - eye.Z) ^ 2
-		if (c.tier or 0) > 0 then
+		if c.ground == "slab" then
+			continue -- a real hole: the server's parts are the crater
+		elseif (c.tier or 0) > 0 then
 			if d2 < markRange * markRange then
 				table.insert(small, { id = id, d = d2 })
 			end
@@ -355,7 +363,7 @@ local function fromWire(w: any): CraterRules.Crater?
 		y = w[3],
 		z = w[4],
 		r = math.clamp(w[5], 1, 40),
-		ground = if w[6] == 1 then "terrain" else "part",
+		ground = if w[6] == 1 then "terrain" elseif w[6] == 2 then "slab" else "part",
 		born = os.clock() - (tonumber(w[7]) or 0),
 		deep = math.clamp(math.floor(tonumber(w[8]) or 1), 1, 6),
 		tier = math.clamp(math.floor(tonumber(w[9]) or 0), 0, 2),

@@ -165,7 +165,8 @@ local Remotes: { [string]: RemoteDef } = {
 		rate = 2,
 		burst = 3,
 	},
-	-- ground craters (fix-destroy, 2026-11-19; CraterService, GroundFx): a crater is { id, x, y, z, r, terrain (1/0), age }
+	-- ground craters (fix-destroy, 2026-11-19; CraterService, GroundFx): a crater is { id, x, y, z, r, ground (0 part, 1
+	-- terrain, 2 a real hole cut in part ground: SlabService, 2026-11-21), age, deep, tier }
 	CraterSync = { dir = "C2S", schema = {}, rate = 0.2, burst = 2 },
 	CraterState = { dir = "S2C" }, -- { crater, ... } the live list
 	CraterAdd = { dir = "S2C" }, -- crater

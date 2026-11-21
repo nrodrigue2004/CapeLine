@@ -132,20 +132,28 @@ return {
 	-- the water) is dug for real; part ground (roads, sidewalks, plazas, fields, sand) gets the drawn crater. Each
 	-- lives `life` s, the last `heal` s healing back. Caps: perSecond a second, perCell in a `cell`-stud square,
 	-- maxLive on the server; a device draws its preset's `craters` nearest and `rim` chunks each (Config.Presets).
+	-- real terrain damage (2026-11-21, nate: "I want ACTUAL terrain damage not just decals"): minDmg 1,500 -> 600 (a
+	-- skill 700+, a heavy thrown car 1,200, a hard landing or robot slam 600+ now digs; a basic hit never does: its
+	-- hits pass `light`, CraterService), radius 5-12 -> 3-14 across 600..4,500 (a super's 3,000 about 10), life 240 ->
+	-- 180 and heal 60 -> 45, perSecond 3 -> 5, cell 48 -> 40, perCell 2 -> 3, maxLive 48 -> 64. Part ground (roads,
+	-- sidewalks, plazas, fields, the hub's ground) is cut open for real: `slab` below (Shared.SlabRules, SlabService).
 	ground = {
 		on = true,
-		minDmg = 1500,
-		fullDmg = 4000,
-		radius = { 5, 12 },
+		minDmg = 600,
+		fullDmg = 4500,
+		radius = { 3, 14 },
 		depth = 0.6, -- a terrain bowl is this many radii deep
 		soft = 0.35, -- its soft edge band, in radii
 		voxel = 4, -- Terrain's voxel size (ReadVoxels / WriteVoxels resolution)
-		life = 240,
-		heal = 60,
-		perSecond = 3,
-		cell = 48,
-		perCell = 2,
-		maxLive = 48,
+		-- (2026-11-21) a dug Terrain bowl's lining shows the earth under the lawn: these materials in its soft band
+		-- turn to the named one (CraterRules.carve; written back as read when it heals)
+		expose = { Grass = "Ground", LeafyGrass = "Mud", Pavement = "Ground", Concrete = "Ground" },
+		life = 180,
+		heal = 45,
+		perSecond = 5,
+		cell = 40,
+		perCell = 3,
+		maxLive = 64,
 		near = 6, -- the hit must be this close above the ground to crater it
 		-- destroy-all (2026-11-20): a hit of splashMin+ on the open sea throws a splash (BuildingImpact kind 5) on the
 		-- devices near, at most splashRate a second on the server
@@ -157,7 +165,45 @@ return {
 		deepen = { near = 0.8, max = 3, add = 0.6, fills = 4 },
 		-- a crater of minR+ throws up clods of the ground's own look (GroundFx; Presets collapse.clods each, only within
 		-- range studs of the camera), up and out at these speeds, gone after life s
-		clods = { minR = 7, range = 260, up = 42, out = 16, life = 5 },
+		-- (2026-11-21: minR 7 -> 3, so every real hole throws chunks)
+		clods = { minR = 3, range = 260, up = 42, out = 16, life = 5 },
+		-- real holes in part ground (2026-11-21, nate: "ACTUAL terrain damage not just decals"; Shared.SlabRules,
+		-- SlabService): a crater on a road, sidewalk, plaza, field, sand or the hub's ground cuts every ground part
+		-- there open on the server (the part is lifted out whole and stands in as cut pieces round a square hole
+		-- `square` x the radius across each way; marks and small street props over it are lifted out whole too) and
+		-- builds a pit: dirt walls sloping `run` x the half-side in, a rock floor `depth` x the radius down (at least
+		-- minDepth, at most maxDepth; deeper by the craters' deepen levels), rubble on the floor and broken slabs of
+		-- the ground's own look tilted up round the rim (rim count by size, tilt degrees). Everyone sees and stands in
+		-- the same hole. Caps on top of the craters': maxLive holes (a new one restores the oldest no hero stands in),
+		-- perCell in a cell-stud square, perPart holes in one ground part, compactAt pieces of one part before it is
+		-- cut again from scratch; holes never overlap (gap studs apart). While it heals the floor rises in `fills`
+		-- steps; then every part goes back exactly as it was. Never within the pins (studs round a spawn, a beacon, a
+		-- mission site's point; a safehouse's pad and keepClear) or on a part whose top is outside band of the ground.
+		-- PLACEHOLDER ART: the pit's walls, floor and rubble are plain parts (Ground, Slate) in the soil/rock palette.
+		slab = {
+			on = true,
+			square = 0.8,
+			run = 0.5,
+			depth = 0.5,
+			minDepth = 1.5,
+			maxDepth = 16,
+			rim = { 5, 10 },
+			tilt = { 20, 48 },
+			slabThick = 0.9,
+			rubble = { 2, 6 },
+			maxLive = 40,
+			cell = 32,
+			perCell = 3,
+			perPart = 24,
+			compactAt = 64,
+			gap = 2,
+			fills = 6,
+			sliver = 0.02,
+			band = { -1, 4 },
+			pins = { spawn = 14, beacon = 14, point = 10 },
+			propMax = 12, -- a street prop (part named prop) this wide or less over a hole is lifted out with it
+			parts = 2400, -- the most hole parts (cut pieces and pits) alive on the server (PerfMonitor)
+		},
 		-- ground marks (2026-11-21, nate: "I'm still not noticing any terrain damage or craters"): the hits too light
 		-- for a crater (and a crater the caps refuse) leave a mark where they meet the ground: a scorch (below dent) or
 		-- a shallow dent with a few rim chips (dent+), minR..maxR studs across by damage from minDmg to fullDmg. A hit

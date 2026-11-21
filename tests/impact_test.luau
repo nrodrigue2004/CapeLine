@@ -432,7 +432,7 @@ return function(T: any)
 		check(has(cs, "ImpactService.knockHero(target"), "a PvP knockback can throw a hero through a wall")
 		check(has(cs, "ImpactService.robotWall(hero, id, dir"), "a robot knocked into a wall breaks it")
 		check(
-			has(cs, "BuildingService.hit(pos - Vector3.new(0, 2, 0), radius, C.impact.pound, 1)"),
+			has(cs, "BuildingService.hit(pos - Vector3.new(0, 2, 0), radius, C.impact.pound, 1, hero.phase)"),
 			"the pound breaks things"
 		)
 		local boss = source("src/server/Services/BossService.luau")
