@@ -4515,10 +4515,11 @@ return function(T: any)
 		if not T.placePath then
 			return
 		end
-		local row = Config.Abilities.list.StonePillar
+		-- (Lift and Throw since the distinctness pass, 2026-11-21: Stone Pillar's hit is its rock spikes now)
+		local row = Config.Abilities.list.LiftAndThrow
 		check(
-			row ~= nil and Config.FxMoves.moves.StonePillar.hit == "crater",
-			"Stone Pillar's hit is a crater"
+			row ~= nil and Config.FxMoves.moves.LiftAndThrow.hit == "crater",
+			"Lift and Throw's hit is a crater"
 		)
 		local UiSim = require("./uisim")
 		local sim = UiSim.new(
@@ -4535,7 +4536,7 @@ return function(T: any)
 				true,
 				roblox.Color3.fromRGB(160, 120, 80),
 				row.set,
-				"StonePillar"
+				"LiftAndThrow"
 			)
 		end)
 		local scorch, slate = false, 0
@@ -4793,7 +4794,13 @@ return function(T: any)
 			end
 			check(rocks - rocks0 >= 3, "the shatter throws glass stones (" .. (rocks - rocks0) .. ")")
 			check(cubes == 0, "no glass cubes (" .. cubes .. ")")
-			for _, id in { "ThunderDrop", "Overcharge" } do
+			-- a halo and a spin (Eclipse and Singularity since the distinctness pass, 2026-11-21: Thunder Drop and
+			-- Overcharge draw Storm's own flourishes now)
+			for _, id in { "Eclipse", "Singularity" } do
+				check(
+					Config.FxMoves.moves[id].flair == (if id == "Eclipse" then "halo" else "spin"),
+					id .. "'s flair"
+				)
 				local row = Config.Abilities.list[id]
 				check(row ~= nil, id .. " exists")
 				local h0, d0 = count()
@@ -4809,7 +4816,7 @@ return function(T: any)
 					)
 				end)
 				local h1, d1 = count()
-				local want = if id == "Overcharge" then 2 else 1
+				local want = if id == "Singularity" then 2 else 1
 				check(h1 - h0 == want, id .. "'s rings are hoops (" .. (h1 - h0) .. ")")
 				check(d1 == d0, id .. " makes no filled discs")
 			end

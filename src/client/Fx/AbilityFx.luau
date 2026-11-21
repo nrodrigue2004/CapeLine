@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local FxPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxPlan"))
 
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
+local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local FxLib = require(script.Parent.FxLib)
 local PowerMeshes = require(script.Parent.PowerMeshes)
 local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeshFix"))
@@ -1943,6 +1944,1852 @@ FLAIR.vanish = function(_o, feet, _d, x) -- a curtain of glitter sweeps up the b
 end
 
 ---------------------------------------------------------------------------
+-- The original eleven paths (the distinctness pass, 2026-11-21; nate: "A lot of them look very samey." and "Our
+-- effects and abilities and powers and attacks need to be distinct, cinematic, high quality."). Every move of Storm
+-- (id Volt), Frost, Fire, Earth, Tide, Brawler (id Titan), Martial, Juggernaut, Mind, Light and Blade draws its
+-- path's signature (SIG below, Config.FxMoves.sig: forked arcs, crystals in frost fog, licking flames, rock chunks
+-- and cracks, water arcs and foam, impact rings, speed lines and afterimages, steel sparks and dents, psychic ripples
+-- and floating debris, prisms and lens flares, slash arcs) under its own flair and hit (the drawings here), and each
+-- super opens on the letterbox bars with its path's own screen. Parts in materials that read at a glance on a phone
+-- (ice is Ice, rock Slate, steel Metal, water translucent Glass, foam and light Neon). PLACEHOLDER ART: part-built
+-- shapes until the VFX pass.
+---------------------------------------------------------------------------
+local ICE = Color3.fromRGB(200, 240, 255)
+local FLAME_HOT = Color3.fromRGB(255, 214, 90)
+local FLAME = Color3.fromRGB(255, 112, 32)
+local ROCK = Color3.fromRGB(122, 106, 90)
+local ROCK_DARK = Color3.fromRGB(84, 72, 62)
+local WATER = Color3.fromRGB(70, 165, 255)
+local STEEL = Color3.fromRGB(150, 158, 172)
+local HOT_STEEL = Color3.fromRGB(255, 140, 60)
+local SPECTRUM = {
+	Color3.fromRGB(255, 80, 80),
+	Color3.fromRGB(255, 170, 60),
+	Color3.fromRGB(255, 240, 90),
+	Color3.fromRGB(90, 230, 120),
+	Color3.fromRGB(80, 170, 255),
+	Color3.fromRGB(170, 110, 255),
+}
+
+-- a frame whose up is `dir` at `at` (a spike, a tongue or a pillar grows along its up)
+local function upFrame(at: Vector3, dir: Vector3): CFrame
+	if dir.Magnitude < 1e-3 or dir.Unit.Y > 0.99 then
+		return CFrame.new(at)
+	end
+	return CFrame.lookAt(at, at + dir) * CFrame.Angles(-math.pi / 2, 0, 0)
+end
+
+-- a jagged bolt of `segs` segments from `from` to `to`, kinked up to `amp` studs, after `delay`
+local function jag(
+	from: Vector3,
+	to: Vector3,
+	segs: number,
+	amp: number,
+	width: number,
+	color: Color3,
+	life: number,
+	delay: number?
+)
+	local function go()
+		local d = to - from
+		if d.Magnitude < 0.1 then
+			return
+		end
+		local right, up = basis(d.Unit)
+		local prev = from
+		for i = 1, segs do
+			local t = i / segs
+			local k = if i == segs then 0 else (math.random() * 2 - 1) * amp
+			local at = from:Lerp(to, t) + right * k + up * k * 0.5
+			K.beam(prev, at, width, color, life)
+			prev = at
+		end
+	end
+	if delay and delay > 0 then
+		task.delay(delay, go)
+	else
+		go()
+	end
+end
+
+-- a piece that grows along `dir` from `at` to `len` studs, holds and fades (crystals, tongues, rock spikes, swords)
+local function spike(
+	at: Vector3,
+	dir: Vector3,
+	len: number,
+	w: number,
+	color: Color3,
+	life: number,
+	delay: number?,
+	mat: Enum.Material?,
+	shape: Enum.PartType?
+): BasePart
+	local p = K.part(Vector3.new(w, 0.2, w), upFrame(at, dir), color, shape)
+	if mat then
+		p.Material = mat
+	end
+	TweenService:Create(
+		p,
+		TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
+		{ Size = Vector3.new(w, len, w), CFrame = upFrame(at + dir.Unit * len / 2, dir) }
+	):Play()
+	K.fade(p, life, nil, (delay or 0) + 0.14)
+	return p
+end
+
+-- a ball that swells from r0 to r1 and fades (puffs, fog, flashes, bubbles)
+local function puff(
+	at: Vector3,
+	r0: number,
+	r1: number,
+	color: Color3,
+	life: number,
+	alpha: number?,
+	mat: Enum.Material?,
+	delay: number?
+): BasePart
+	local p = K.part(Vector3.one * r0, CFrame.new(at), color, Enum.PartType.Ball)
+	p.Transparency = alpha or 0.3
+	if mat then
+		p.Material = mat
+	end
+	K.fade(p, life, { Size = Vector3.one * r1 }, delay)
+	return p
+end
+
+-- a chunk of rock (or a bit of street) that jumps `rise` studs, tumbling, then fades
+local function chunk(at: Vector3, s: number, color: Color3, rise: number, life: number, delay: number?)
+	local p = K.part(
+		Vector3.new(s, s * 0.75, s * 1.15),
+		CFrame.new(at) * CFrame.Angles(math.random() * 3, math.random() * 3, 0),
+		color
+	)
+	p.Material = Enum.Material.Slate
+	K.fade(p, life, {
+		CFrame = CFrame.new(at + Vector3.new((math.random() - 0.5) * s, rise, (math.random() - 0.5) * s))
+			* CFrame.Angles(math.random() * 6, math.random() * 6, 0),
+	}, delay)
+	return p
+end
+
+-- a flat plate lying on the ground at `pos`, turned `yaw`, that fades (cracks, scorch lines, prints, dents)
+local function flat(
+	pos: Vector3,
+	sx: number,
+	sz: number,
+	yaw: number,
+	color: Color3,
+	life: number,
+	mat: Enum.Material?,
+	delay: number?
+): BasePart
+	local p = K.part(
+		Vector3.new(sx, 0.08, sz),
+		CFrame.new(pos + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, yaw, 0),
+		color
+	)
+	if mat then
+		p.Material = mat
+	end
+	K.fade(p, life, nil, delay)
+	return p
+end
+
+-- a crescent arc of `segs` short beams round `c` in the plane of `a` and `b`, from angle a0 to a1 (slash arcs)
+local function arc(
+	c: Vector3,
+	a: Vector3,
+	b: Vector3,
+	r: number,
+	a0: number,
+	a1: number,
+	segs: number,
+	width: number,
+	color: Color3,
+	life: number,
+	delay: number?
+)
+	local function go()
+		local prev = c + (a * math.cos(a0) + b * math.sin(a0)) * r
+		for i = 1, segs do
+			local t = a0 + (a1 - a0) * i / segs
+			local at = c + (a * math.cos(t) + b * math.sin(t)) * r
+			local mid = math.sin(i / segs * math.pi) -- thick in the middle, thin at the tips
+			K.beam(prev, at, width * (0.35 + mid), color, life)
+			prev = at
+		end
+	end
+	if delay and delay > 0 then
+		task.delay(delay, go)
+	else
+		go()
+	end
+end
+
+-- a see-through copy of the hero's shape at `at` facing `d` (afterimages, ghost steps)
+local function ghost(at: Vector3, d: Vector3, color: Color3, s: number, life: number, delay: number?)
+	local look = Vector3.new(d.X, 0, d.Z)
+	local cf = if look.Magnitude > 1e-3 then CFrame.lookAt(at, at + look) else CFrame.new(at)
+	local body = K.part(Vector3.new(2, 2.4, 1) * s, cf, color)
+	body.Transparency = 0.55
+	local head = K.part(Vector3.one * 1.1 * s, cf * CFrame.new(0, 1.8 * s, 0), color, Enum.PartType.Ball)
+	head.Transparency = 0.55
+	K.fade(body, life, nil, delay)
+	K.fade(head, life, nil, delay)
+end
+
+local function ground(pos: Vector3): Vector3
+	return K.groundBelow(pos, 10)
+end
+
+---------------------------------------------------------------------------
+-- Storm (id Volt): forked arcs, scorch and a thunder flash
+---------------------------------------------------------------------------
+FLAIR.stormcoil = function(o, _feet, d, x) -- a lightning coil winds up the casting arm to the hand
+	local right, up = basis(d)
+	local hand = o + d * 1.6 + right * 0.8
+	local prev = o + right * 0.9
+	for i = 1, x.n * 2 do
+		local t = i / (x.n * 2)
+		local a = t * math.pi * 5
+		local at = (o + right * 0.9):Lerp(hand, t) + (right * math.cos(a) + up * math.sin(a)) * 0.45 * x.s
+		K.beam(prev, at, 0.12 * x.s, tone(x, i), 0.16)
+		prev = at
+	end
+	puff(hand, 0.4 * x.s, 1.6 * x.s, if x.an then WHITE else x.accent, 0.14, 0.1)
+end
+FLAIR.ionburst = function(_o, feet, _d, x) -- arcs crackle straight up off the ground round the feet
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local base = feet + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.4 * x.s
+		jag(base, base + Vector3.new(0, 3.5 * x.s, 0), 3, 0.5 * x.s, 0.1 * x.s, tone(x, i), 0.14, i * 0.03)
+	end
+	K.disc(feet + Vector3.new(0, 0.1, 0), UP, 2.6 * x.s, x.accent, 0.25, 0.1)
+end
+FLAIR.staticup = function(o, _feet, _d, x) -- static stands the body's edges on end: short sparks jump off it
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 1.1, (i % 3 - 1) * 1.1, math.sin(a) * 1.1)
+		local out = Vector3.new(math.cos(a), 0.6, math.sin(a))
+		jag(at, at + out * 1.4 * x.s, 2, 0.3 * x.s, 0.08 * x.s, tone(x, i), 0.12, i * 0.02)
+	end
+end
+FLAIR.thunderhead = function(o, _feet, _d, x) -- a storm cloud swells over the hero, lit from inside, and rumbles
+	local top = o + Vector3.new(0, 6 * x.s, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local c = puff(
+			top + Vector3.new(math.cos(a) * 1.8, 0, math.sin(a) * 1.8) * x.s,
+			1.6 * x.s,
+			3.4 * x.s,
+			SMOKE,
+			0.7,
+			0.25
+		)
+		c.Material = Enum.Material.SmoothPlastic
+	end
+	puff(top, 1 * x.s, 3 * x.s, if x.an then WHITE else x.accent, 0.12, 0.2, nil, 0.1)
+	jag(top, o + Vector3.new(0, 1, 0), 4, 0.8 * x.s, 0.2 * x.s, WHITE, 0.14, 0.12)
+end
+HIT.tesla = function(pos, x) -- arcs leap between three points round the target, then into it
+	local pts = {}
+	for i = 1, 3 do
+		local a = i / 3 * math.pi * 2
+		pts[i] = pos + Vector3.new(math.cos(a) * 2.2, (i - 2) * 0.8, math.sin(a) * 2.2) * x.s
+	end
+	for i = 1, math.min(x.n, 4) do
+		local a, b = pts[(i - 1) % 3 + 1], if i == 4 then pos else pts[i % 3 + 1]
+		jag(a, b, 3, 0.5 * x.s, 0.1 * x.s, tone(x, i), 0.14, i * 0.04)
+	end
+	for _, p in pts do
+		puff(p, 0.3 * x.s, 0.9 * x.s, x.accent, 0.18, 0.1)
+	end
+end
+HIT.lichtenberg = function(pos, x) -- branching burn lines fork out over the ground from the hit
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + math.random() * 0.4
+		local len = (1.6 + math.random() * 1.2) * x.s
+		local mid = g + Vector3.new(math.cos(a), 0, math.sin(a)) * len
+		flat((g + mid) / 2, 0.14 * x.s, len, -a + math.pi / 2, if x.an then WHITE else x.accent, 0.5, nil)
+		local b = a + (if i % 2 == 0 then 0.6 else -0.6)
+		local tip = mid + Vector3.new(math.cos(b), 0, math.sin(b)) * len * 0.6
+		flat((mid + tip) / 2, 0.08 * x.s, len * 0.6, -b + math.pi / 2, x.color, 0.45, nil, 0.04)
+	end
+end
+HIT.ballspark = function(pos, x) -- balls of lightning bounce off the hit in arcs and pop
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local to = pos + Vector3.new(math.cos(a) * 3, 1.4, math.sin(a) * 3) * x.s
+		local b = K.part(Vector3.one * 0.7 * x.s, CFrame.new(pos), tone(x, i), Enum.PartType.Ball)
+		TweenService:Create(b, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { CFrame = CFrame.new(to) }):Play()
+		K.fade(b, 0.12, { Size = Vector3.one * 2 * x.s }, 0.22)
+		jag(pos, to, 2, 0.4 * x.s, 0.07 * x.s, x.accent, 0.1, 0.05)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Frost: crystal growth and frost fog
+---------------------------------------------------------------------------
+FLAIR.icebloom = function(o, _feet, d, x) -- an ice flower of crystals opens at the hand
+	local hand = o + d * 1.8
+	local right, up = basis(d)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local dir = d * 0.5 + (right * math.cos(a) + up * math.sin(a))
+		spike(hand, dir, 1.3 * x.s, 0.3 * x.s, if x.an then WHITE else ICE, 0.3, i * 0.02, Enum.Material.Ice)
+	end
+end
+FLAIR.frostbreath = function(o, _feet, d, x) -- a cone of frost fog breathed ahead
+	for i = 1, x.n do
+		local t = i / x.n
+		puff(
+			o + Vector3.new(0, 1, 0) + d * (1.5 + t * 3.5) * x.s,
+			0.6 * x.s,
+			(1.2 + t * 2.2) * x.s,
+			ICE,
+			0.5,
+			0.45,
+			nil,
+			t * 0.1
+		)
+	end
+end
+FLAIR.rimecoat = function(o, feet, _d, x) -- frost plates creep up the body and set
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 1.1, 0, math.sin(a) * 1.1)
+		local p =
+			K.part(Vector3.new(0.9, 0.2, 0.2) * x.s, CFrame.lookAt(at, Vector3.new(o.X, at.Y, o.Z)), ICE)
+		p.Material = Enum.Material.Ice
+		TweenService:Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+			Size = Vector3.new(0.9 * x.s, 4.2, 0.2 * x.s),
+			CFrame = CFrame.lookAt(at + Vector3.new(0, 2.1, 0), Vector3.new(o.X, at.Y + 2.1, o.Z)),
+		}):Play()
+		K.fade(p, 0.35, nil, 0.3 + i * 0.02)
+	end
+end
+FLAIR.crystalgrip = function(o, _feet, d, x) -- a crystal grows out of the gripping hand, faceted
+	local hand = o + d * 1.6
+	spike(hand, d + UP * 0.2, 2.6 * x.s, 0.6 * x.s, if x.an then WHITE else ICE, 0.35, 0, Enum.Material.Ice)
+	for i = 1, x.n - 1 do
+		local right = basis(d)
+		spike(
+			hand,
+			d + right * (if i % 2 == 0 then 0.6 else -0.6),
+			1.2 * x.s,
+			0.3 * x.s,
+			x.color,
+			0.3,
+			0.05,
+			Enum.Material.Ice
+		)
+	end
+end
+FLAIR.snowswirl = function(o, feet, _d, x) -- snow whirls up round the body in a spiral
+	for i = 1, x.n * 2 do
+		local t = i / (x.n * 2)
+		local a = t * math.pi * 4
+		local at = feet + Vector3.new(math.cos(a) * 1.8, t * 5, math.sin(a) * 1.8) * x.s
+		local f = K.part(Vector3.one * 0.4 * x.s, CFrame.new(at), WHITE, Enum.PartType.Ball)
+		K.fade(f, 0.4, { CFrame = CFrame.new(at + Vector3.new(0, 1.5, 0)) }, t * 0.2)
+	end
+	puff(o, 2 * x.s, 4.5 * x.s, ICE, 0.6, 0.6)
+end
+HIT.snowpuff = function(pos, x) -- a burst of snow and a cloud of frost fog
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		puff(
+			pos + Vector3.new(math.cos(a), 0.3, math.sin(a)) * 1.2 * x.s,
+			1 * x.s,
+			2.6 * x.s,
+			if i == 1 then WHITE else ICE,
+			0.55,
+			0.35
+		)
+	end
+end
+HIT.icespikes = function(pos, x) -- ice crystals grow up out of the ground round the hit
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6 * x.s
+		local dir = Vector3.new(math.cos(a) * 0.35, 1, math.sin(a) * 0.35)
+		spike(
+			at,
+			dir,
+			(2 + (i % 2)) * x.s,
+			0.6 * x.s,
+			if x.an then WHITE else ICE,
+			0.45,
+			i * 0.03,
+			Enum.Material.Ice
+		)
+	end
+end
+HIT.iceblock = function(pos, x) -- a block of ice closes round the target and cracks off
+	local b = K.part(Vector3.one * 0.5, CFrame.new(pos) * CFrame.Angles(0, 0.4, 0), ICE)
+	b.Material = Enum.Material.Ice
+	b.Transparency = 0.35
+	TweenService
+		:Create(b, TweenInfo.new(0.1, Enum.EasingStyle.Back), { Size = Vector3.new(3.4, 4.2, 3.4) * x.s })
+		:Play()
+	K.fade(b, 0.25, { Size = Vector3.new(3.8, 4.6, 3.8) * x.s }, 0.35)
+	if x.n > 1 then
+		K.crossBars(CFrame.new(pos + Vector3.new(0, 0.5, 0)), 3 * x.s, 0.08, WHITE, 0.2, 30)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Fire: licking flames, embers and heat haze
+---------------------------------------------------------------------------
+-- a tongue of flame at `at` that licks up `h` studs and burns out
+local function tongue(at: Vector3, h: number, w: number, hot: boolean, life: number, delay: number?)
+	local p = spike(at, UP, h, w, if hot then FLAME_HOT else FLAME, life, delay, nil, Enum.PartType.Ball)
+	p.Transparency = 0.15
+	return p
+end
+FLAIR.fireflick = function(o, _feet, d, x) -- flame licks off the fingertips
+	local hand = o + d * 1.7
+	for i = 1, x.n do
+		local right = basis(d)
+		tongue(hand + right * (i - (x.n + 1) / 2) * 0.35, 1.2 * x.s, 0.35 * x.s, i % 2 == 0, 0.18, i * 0.02)
+	end
+end
+FLAIR.flametongue = function(_o, feet, _d, x) -- tongues of flame lick up from the feet
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		tongue(
+			feet + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.3,
+			(2.5 + (i % 2)) * x.s,
+			0.7 * x.s,
+			i % 2 == 0,
+			0.3,
+			i * 0.03
+		)
+	end
+end
+FLAIR.emberwhirl = function(o, _feet, _d, x) -- embers whirl round the body in a ring
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 2, 0, math.sin(a) * 2) * x.s
+		local e = K.part(Vector3.one * 0.5 * x.s, CFrame.new(at), tone(x, i), Enum.PartType.Ball)
+		local to = o + Vector3.new(math.cos(a + 2) * 2.4, 1.6, math.sin(a + 2) * 2.4) * x.s
+		K.fade(e, 0.4, { CFrame = CFrame.new(to), Size = Vector3.one * 0.15 })
+	end
+end
+FLAIR.heatshimmer = function(o, _feet, _d, x) -- a heat haze wobbles round the hero
+	for i = 1, x.n do
+		local h = K.part(Vector3.one * 3 * x.s, CFrame.new(o), FLAME_HOT, Enum.PartType.Ball)
+		h.Material = Enum.Material.ForceField
+		h.Transparency = 0.2
+		K.fade(h, 0.5, { Size = Vector3.new(6, 7.5, 6) * x.s }, i * 0.12)
+	end
+end
+FLAIR.sunflare = function(o, _feet, d, x) -- a ring of solar flame loops up over the raised hands
+	local top = o + Vector3.new(0, 3.5 * x.s, 0) + d * 0.5
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		tongue(
+			top + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6 * x.s,
+			1.8 * x.s,
+			0.6 * x.s,
+			i % 2 == 0,
+			0.35,
+			i * 0.03
+		)
+	end
+	puff(top, 1 * x.s, 2.6 * x.s, FLAME_HOT, 0.4, 0.1)
+end
+HIT.flamelick = function(pos, x) -- flame tongues lick up the target
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		tongue(
+			pos + Vector3.new(math.cos(a), -1.2, math.sin(a)) * x.s,
+			2.6 * x.s,
+			0.6 * x.s,
+			i % 2 == 0,
+			0.3,
+			i * 0.04
+		)
+	end
+end
+HIT.cinderburst = function(pos, x) -- glowing cinders blast out and leave a char ring
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local c = K.part(Vector3.one * 0.6 * x.s, CFrame.new(pos), tone(x, i))
+		K.fade(c, 0.35, {
+			CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 4, 1.5, math.sin(a) * 4) * x.s)
+				* CFrame.Angles(a, a, 0),
+			Size = Vector3.one * 0.2,
+		})
+	end
+	K.disc(ground(pos) + Vector3.new(0, 0.1, 0), UP, 3 * x.s, DARK, 0.8, 0.1)
+end
+HIT.firering = function(pos, x) -- a ring of flame tongues springs up round the landing
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		tongue(
+			g + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 * x.s,
+			2.2 * x.s,
+			0.8 * x.s,
+			i % 2 == 0,
+			0.35,
+			i * 0.02
+		)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Earth: rock chunks and ground cracks
+---------------------------------------------------------------------------
+FLAIR.rockfist = function(o, _feet, d, x) -- stones clamp round the fist like a rock glove
+	local hand = o + d * 1.6
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local right, up = basis(d)
+		local from = hand + (right * math.cos(a) + up * math.sin(a)) * 1.6 * x.s
+		local r = K.part(Vector3.one * 0.6 * x.s, CFrame.new(from), ROCK)
+		r.Material = Enum.Material.Slate
+		TweenService:Create(r, TweenInfo.new(0.1), { CFrame = CFrame.new(hand + (from - hand) * 0.3) }):Play()
+		K.fade(r, 0.2, nil, 0.2)
+	end
+end
+FLAIR.dustdevil = function(_o, feet, _d, x) -- a dust devil spins up round the feet
+	for i = 1, x.n do
+		local t = i / x.n
+		local hp, place =
+			K.hoop(CFrame.new(feet + Vector3.new(0, t * 3 * x.s, 0)), (1.6 + t * 2) * x.s, 0.3, DUST)
+		hp.Material = Enum.Material.Sand
+		local c1, s1 = place(
+			CFrame.new(feet + Vector3.new(0, t * 4 * x.s, 0)) * CFrame.Angles(0, 2, 0),
+			(2.4 + t * 2.4) * x.s,
+			0.2
+		)
+		K.fade(hp, 0.45, { CFrame = c1, Size = s1 }, t * 0.08)
+	end
+end
+FLAIR.boulderrise = function(_o, feet, _d, x) -- rock chunks tear up out of the street round the hero and hang
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		chunk(
+			feet + Vector3.new(math.cos(a) * 2.4, 0, math.sin(a) * 2.4),
+			1.1 * x.s,
+			if i % 2 == 0 then ROCK else ROCK_DARK,
+			2.6,
+			0.55
+		)
+	end
+end
+FLAIR.faultline = function(_o, feet, d, x) -- a crack races out ahead along the ground
+	local flatD = Vector3.new(d.X, 0, d.Z)
+	flatD = if flatD.Magnitude > 1e-3 then flatD.Unit else Vector3.new(0, 0, -1)
+	local yaw = math.atan2(-flatD.X, -flatD.Z)
+	for i = 1, x.n do
+		local at = feet + flatD * (i * 1.6) * x.s + basis(flatD) * (if i % 2 == 0 then 0.3 else -0.3)
+		flat(
+			at,
+			0.25 * x.s,
+			1.8 * x.s,
+			yaw + (if i % 2 == 0 then 0.3 else -0.3),
+			DARK,
+			0.6,
+			Enum.Material.Slate,
+			i * 0.03
+		)
+	end
+end
+FLAIR.quakestomp = function(_o, feet, _d, x) -- the stomp splits a star of cracks and chunks jump
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local len = 3.2 * x.s
+		flat(
+			feet + Vector3.new(math.cos(a), 0, math.sin(a)) * len / 2,
+			0.35 * x.s,
+			len,
+			-a + math.pi / 2,
+			DARK,
+			0.9,
+			Enum.Material.Slate
+		)
+		if i % 2 == 0 then
+			chunk(feet + Vector3.new(math.cos(a), 0, math.sin(a)) * len, 0.9 * x.s, ROCK, 2, 0.5, 0.05)
+		end
+	end
+end
+HIT.mudsplat = function(pos, x) -- mud splats flat and bubbles as it sinks
+	local g = ground(pos)
+	local mud = Color3.fromRGB(110, 84, 56)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = flat(
+			g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.3 * x.s,
+			1.6 * x.s,
+			1.1 * x.s,
+			a,
+			mud,
+			0.8,
+			Enum.Material.Mud
+		)
+		p.Transparency = 0.1
+	end
+end
+HIT.rockjut = function(pos, x) -- jagged rock spikes jut up through the street
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2 * x.s
+		spike(
+			at,
+			Vector3.new(math.cos(a) * 0.4, 1, math.sin(a) * 0.4),
+			(2.2 + i % 2) * x.s,
+			0.9 * x.s,
+			if i % 2 == 0 then ROCK else ROCK_DARK,
+			0.5,
+			i * 0.03,
+			Enum.Material.Slate
+		)
+	end
+end
+HIT.groundcrack = function(pos, x) -- a crack web splits the ground, chunks pop up out of it
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + 0.3
+		local len = 4 * x.s
+		flat(
+			g + Vector3.new(math.cos(a), 0, math.sin(a)) * len / 2,
+			0.4 * x.s,
+			len,
+			-a + math.pi / 2,
+			DARK,
+			1,
+			Enum.Material.Slate
+		)
+		chunk(g + Vector3.new(math.cos(a), 0, math.sin(a)) * len * 0.6, 0.8 * x.s, ROCK, 1.8, 0.5, 0.04 * i)
+	end
+	K.disc(g + Vector3.new(0, 0.1, 0), UP, 3 * x.s, ROCK_DARK, 0.6, 0.15)
+end
+
+---------------------------------------------------------------------------
+-- Tide: water arcs, foam and droplets
+---------------------------------------------------------------------------
+local function drop(at: Vector3, to: Vector3, s: number, color: Color3, life: number, delay: number?)
+	local p = K.part(Vector3.one * s, CFrame.new(at), color, Enum.PartType.Ball)
+	p.Material = Enum.Material.Glass
+	p.Transparency = 0.2
+	K.fade(p, life, { CFrame = CFrame.new(to), Size = Vector3.one * s * 0.4 }, delay)
+	return p
+end
+FLAIR.waterarc = function(o, _feet, d, x) -- an arc of water whips over the casting hand
+	local right, up = basis(d)
+	arc(o + d * 1.2, right, up, 1.8 * x.s, 0, math.pi, x.n, 0.4 * x.s, if x.an then WHITE else WATER, 0.25)
+end
+FLAIR.dropring = function(o, _feet, _d, x) -- a ring of droplets hangs round the body, then drops
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 2, 0.5, math.sin(a) * 2) * x.s
+		drop(at, at - Vector3.new(0, 3.5, 0), 0.5 * x.s, tone(x, i), 0.45, 0.15)
+	end
+end
+FLAIR.foamcurl = function(_o, feet, _d, x) -- curls of foam roll round the feet
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 1.6, 0.3, math.sin(a) * 1.6) * x.s
+		local f = puff(at, 0.6 * x.s, 1.4 * x.s, WHITE, 0.4, 0.2)
+		K.fade(f, 0.4, {
+			CFrame = CFrame.new(
+				feet + Vector3.new(math.cos(a + 1.5) * 2.4, 0.4, math.sin(a + 1.5) * 2.4) * x.s
+			),
+			Size = Vector3.one * 1.4 * x.s,
+		})
+	end
+end
+FLAIR.raincloud = function(o, _feet, _d, x) -- a small raincloud swells overhead and drips onto the hero
+	local top = o + Vector3.new(0, 5 * x.s, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local c = puff(
+			top + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2 * x.s,
+			1.4 * x.s,
+			2.4 * x.s,
+			Color3.fromRGB(170, 190, 215),
+			0.8,
+			0.3
+		)
+		c.Material = Enum.Material.SmoothPlastic
+		drop(
+			top + Vector3.new(math.cos(a), -0.8, math.sin(a)) * x.s,
+			o + Vector3.new(math.cos(a), -2, math.sin(a)) * x.s,
+			0.3,
+			WATER,
+			0.4,
+			0.2
+		)
+	end
+end
+FLAIR.surfcrest = function(_o, feet, d, x) -- a crest of wave curls up behind the hero, foam riding its top
+	local back = feet - d * 1.5
+	local right = basis(d)
+	for i = 1, x.n do
+		local t = (i - 1) / math.max(1, x.n - 1) - 0.5
+		local at = back + right * t * 4 * x.s
+		local w =
+			spike(at, UP - d * 0.4, 3.2 * x.s, 1 * x.s, WATER, 0.4, math.abs(t) * 0.1, Enum.Material.Glass)
+		w.Transparency = 0.3
+		puff(at + Vector3.new(0, 3.2 * x.s, 0) + d * 0.6, 0.6 * x.s, 1.4 * x.s, WHITE, 0.35, 0.15, nil, 0.1)
+	end
+end
+HIT.foamburst = function(pos, x) -- a ring of white foam bursts out, droplets flung
+	local g = ground(pos)
+	K.disc(g + Vector3.new(0, 0.15, 0), UP, 3.4 * x.s, WHITE, 0.4, 0.3)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		drop(pos, pos + Vector3.new(math.cos(a) * 3, 2, math.sin(a) * 3) * x.s, 0.45 * x.s, tone(x, i), 0.35)
+	end
+end
+HIT.whirlpool = function(pos, x) -- water rings spin round and drain into the middle
+	local g = ground(pos) + Vector3.new(0, 0.12, 0)
+	for i = 1, x.n do
+		local hp, place =
+			K.hoop(CFrame.new(g), (5 - i * 0.8) * x.s, 0.25, if i % 2 == 0 then WHITE else WATER)
+		local c1, s1 = place(CFrame.new(g - Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 3, 0), 0.6 * x.s, 0.1)
+		K.fade(hp, 0.6, { CFrame = c1, Size = s1 }, i * 0.05)
+	end
+end
+HIT.waterspout = function(pos, x) -- a spout of water shoots up and rains back down
+	local g = ground(pos)
+	local col = spike(g, UP, 7 * x.s, 1.2 * x.s, WATER, 0.4, 0, Enum.Material.Glass, Enum.PartType.Cylinder)
+	col.Transparency = 0.25
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		drop(
+			g + Vector3.new(0, 7 * x.s, 0),
+			g + Vector3.new(math.cos(a) * 3, 0.5, math.sin(a) * 3) * x.s,
+			0.5 * x.s,
+			WHITE,
+			0.5,
+			0.2
+		)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Brawler (id Titan): impact rings and dust shockwaves
+---------------------------------------------------------------------------
+FLAIR.knuckles = function(o, _feet, d, x) -- the fist clenches, an impact ring snaps round the knuckles
+	local hand = o + d * 1.8
+	for i = 1, x.n do
+		task.delay(i * 0.04, function()
+			K.disc(hand + d * i * 0.4, d, (0.8 + i * 0.4) * x.s, tone(x, i), 0.16, 0.12)
+		end)
+	end
+end
+FLAIR.bullrush = function(o, feet, d, x) -- head down: dust bursts off the shoulders and heels
+	local right = basis(d)
+	for i = 1, x.n do
+		local side = if i % 2 == 0 then 1 else -1
+		local at = (if i <= 2 then o + Vector3.new(0, 1, 0) else feet) + right * side * 1.2
+		puff(at, 0.8 * x.s, 2.2 * x.s, DUST, 0.4, 0.3, Enum.Material.SmoothPlastic)
+	end
+	K.disc(o + d * 1.6, d, 1.8 * x.s, x.accent, 0.18, 0.2)
+end
+FLAIR.flexrings = function(o, _feet, d, x) -- rings of force tighten round both arms as they flex
+	local right = basis(d)
+	for i = 1, x.n do
+		local side = if i % 2 == 0 then 1 else -1
+		local at = o + right * side * 1.6 + Vector3.new(0, (i - 2) * 0.4, 0)
+		local axis = CFrame.fromMatrix(at, d, right) -- the hoop's up along the arm
+		local hp, place = K.hoop(axis, 2.6 * x.s, 0.2, tone(x, i))
+		local c1, s1 = place(axis, 1 * x.s, 0.3)
+		K.fade(hp, 0.3, { CFrame = c1, Size = s1 })
+	end
+end
+FLAIR.dustkick = function(_o, feet, _d, x) -- a dust shockwave kicks out from the planted feet
+	K.disc(feet + Vector3.new(0, 0.2, 0), UP, 3.6 * x.s, DUST, 0.35, 0.4)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		puff(
+			feet + Vector3.new(math.cos(a) * 2, 0.4, math.sin(a) * 2) * x.s,
+			0.8 * x.s,
+			2 * x.s,
+			DUST,
+			0.45,
+			0.35,
+			Enum.Material.SmoothPlastic
+		)
+	end
+end
+FLAIR.warcry = function(o, _feet, d, x) -- rings of a roar blast out from the head
+	local head = o + Vector3.new(0, 1.8, 0)
+	for i = 1, x.n do
+		task.delay(i * 0.06, function()
+			K.disc(head + d * i * 1.2, d, (1.2 + i * 0.8) * x.s, tone(x, i), 0.25, 0.15)
+		end)
+	end
+end
+HIT.impactring = function(pos, x, dir) -- rings stand up off the hit across the blow, a puff of dust
+	local d = if dir and dir.Magnitude > 1e-3 then dir.Unit else (K.facing(pos).LookVector * -1)
+	for i = 1, x.n do
+		task.delay(i * 0.04, function()
+			K.disc(pos + d * i * 0.6, d, (1 + i * 0.9) * x.s, tone(x, i), 0.22, 0.18)
+		end)
+	end
+end
+HIT.powstar = function(pos, x) -- a fat comic impact star with a ring round it
+	local cf = K.facing(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local tip = pos + (cf.RightVector * math.cos(a) + cf.UpVector * math.sin(a)) * 2.6 * x.s
+		local s = K.part(
+			Vector3.new(0.9 * x.s, 0.9 * x.s, 0.2),
+			CFrame.lookAt(pos, tip) * CFrame.new(0, 0, -0.3),
+			tone(x, i)
+		)
+		TweenService:Create(s, TweenInfo.new(0.07, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.9 * x.s, 0.2, 2.6 * x.s),
+			CFrame = CFrame.lookAt((pos + tip) / 2, tip),
+		}):Play()
+		K.fade(s, 0.16, nil, 0.12)
+	end
+	K.disc(pos, cf.LookVector, 2.8 * x.s, WHITE, 0.2, 0.2)
+end
+HIT.dustwave = function(pos, x) -- a wall of dust rolls out in a ring along the ground
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = puff(
+			g + Vector3.new(math.cos(a), 0.6, math.sin(a)) * 1.5,
+			1.2 * x.s,
+			2.4 * x.s,
+			DUST,
+			0.5,
+			0.25,
+			Enum.Material.SmoothPlastic
+		)
+		TweenService:Create(p, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {
+			CFrame = CFrame.new(g + Vector3.new(math.cos(a) * 6, 0.8, math.sin(a) * 6) * x.s),
+		}):Play()
+	end
+end
+
+---------------------------------------------------------------------------
+-- Martial: speed lines and afterimages
+---------------------------------------------------------------------------
+FLAIR.speedlines = function(o, _feet, d, x) -- speed lines streak back past the body
+	local right, up = basis(d)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + (right * math.cos(a) + up * math.sin(a)) * 1.6 * x.s
+		K.beam(at + d * 2, at - d * 3.5 * x.s, 0.07 * x.s, if x.an then WHITE else x.accent, 0.14)
+	end
+end
+FLAIR.ghoststep = function(o, _feet, d, x) -- see-through afterimages of the hero flicker in a row behind it
+	for i = 1, x.n do
+		ghost(o - d * i * 1.4 * x.s - Vector3.new(0, 0.5, 0), d, tone(x, i), 1, 0.25, i * 0.04)
+	end
+end
+FLAIR.kiflare = function(o, feet, _d, x) -- ki flares up off the body like a white flame
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		spike(
+			feet + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.1,
+			UP,
+			5 * x.s,
+			0.8 * x.s,
+			tone(x, i),
+			0.3,
+			i * 0.03,
+			nil,
+			Enum.PartType.Ball
+		)
+	end
+	puff(o, 2 * x.s, 4 * x.s, x.accent, 0.3, 0.6)
+end
+FLAIR.lotus = function(_o, feet, _d, x) -- a lotus of light opens under the hero, petal by petal
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = K.part(
+			Vector3.new(0.9, 0.12, 0.3) * x.s,
+			CFrame.new(feet + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, a, 0),
+			tone(x, i)
+		)
+		TweenService:Create(p, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+			Size = Vector3.new(1.4, 0.12, 3.2) * x.s,
+			CFrame = CFrame.new(feet + Vector3.new(math.cos(a) * 1.2, 0.4, -math.sin(a) * 1.2) * x.s)
+				* CFrame.Angles(0, a + math.pi / 2, 0.5),
+		}):Play()
+		K.fade(p, 0.4, nil, 0.3 + i * 0.02)
+	end
+end
+HIT.palmprint = function(pos, x, dir) -- a glowing palm print stamps on the target, a ring blows off it
+	local d = if dir and dir.Magnitude > 1e-3 then dir.Unit else (K.facing(pos).LookVector * -1)
+	local cf = CFrame.lookAt(pos - d * 0.6, pos - d * 2)
+	local palm = K.part(Vector3.new(1.4, 1.6, 0.1) * x.s, cf, x.accent)
+	K.fade(palm, 0.3, { Size = Vector3.new(2, 2.3, 0.1) * x.s }, 0.08)
+	for i = 1, x.n - 1 do
+		local f = K.part(
+			Vector3.new(0.3, 0.9, 0.1) * x.s,
+			cf * CFrame.new((i - 2.5) * 0.38 * x.s, 1.2 * x.s, 0),
+			x.accent
+		)
+		K.fade(f, 0.3, nil, 0.08)
+	end
+	K.disc(pos + d, d, 2.4 * x.s, WHITE, 0.2, 0.15)
+end
+HIT.speedstrike = function(pos, x) -- speed lines rush in to the hit from every side
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local from = pos + Vector3.new(math.cos(a) * 5, (i % 3 - 1) * 1.5, math.sin(a) * 5) * x.s
+		K.beam(from, pos + (from - pos) * 0.15, 0.08 * x.s, tone(x, i), 0.14)
+	end
+end
+HIT.kiwave = function(pos, x) -- rings of ki roll out flat and flare up
+	local g = ground(pos)
+	for i = 1, x.n do
+		task.delay(i * 0.07, function()
+			K.disc(g + Vector3.new(0, 0.2 * i, 0), UP, (2 + i * 1.4) * x.s, tone(x, i), 0.3, 0.2)
+		end)
+	end
+	spike(g, UP, 4 * x.s, 1.4 * x.s, x.accent, 0.3, 0.05, nil, Enum.PartType.Ball)
+end
+
+---------------------------------------------------------------------------
+-- Juggernaut: heavy steel sparks and metal dents
+---------------------------------------------------------------------------
+local function plate(at: CFrame, size: Vector3, life: number, delay: number?): BasePart
+	local p = K.part(size, at, STEEL)
+	p.Material = Enum.Material.DiamondPlate
+	K.fade(p, life, nil, delay)
+	return p
+end
+FLAIR.rivetfist = function(o, _feet, d, x) -- a steel gauntlet clamps over the fist, rivets glow
+	local hand = o + d * 1.7
+	local cf = CFrame.lookAt(hand, hand + d)
+	local g = plate(cf * CFrame.new(0, 0, 0.6), Vector3.new(1.6, 1.6, 0.2) * x.s, 0.25, 0.08)
+	g.Size = Vector3.new(1.6, 1.6, 2) * x.s
+	for i = 1, x.n - 1 do
+		local a = i / (x.n - 1) * math.pi * 2
+		puff(
+			(cf * CFrame.new(math.cos(a) * 0.8 * x.s, math.sin(a) * 0.8 * x.s, -0.4)).Position,
+			0.2,
+			0.45 * x.s,
+			HOT_STEEL,
+			0.25,
+			0
+		)
+	end
+end
+FLAIR.sparkgrind = function(o, feet, d, x) -- sparks grind off the dragged metal in a long fan
+	local right = basis(d)
+	for i = 1, x.n do
+		local at = feet + right * (i - 1.5) * 1.2 + Vector3.new(0, 0.3, 0)
+		K.beam(at, at - d * 3 * x.s + UP * 1.5, 0.12 * x.s, HOT_STEEL, 0.2)
+	end
+	K.beam(o + right * 2, o + d * 3 * x.s, 0.2 * x.s, x.accent, 0.12)
+end
+FLAIR.steamvent = function(o, _feet, d, x) -- steam blasts out of two back vents
+	local right = basis(d)
+	for i = 1, x.n do
+		local side = if i % 2 == 0 then 1 else -1
+		local at = o - d * 1 + right * side * 0.7 + Vector3.new(0, 1, 0)
+		local p = puff(at, 0.6 * x.s, 2.6 * x.s, WHITE, 0.5, 0.35, Enum.Material.SmoothPlastic)
+		TweenService:Create(p, TweenInfo.new(0.5), { CFrame = CFrame.new(at - d * 2.5 + UP * 2) }):Play()
+	end
+end
+FLAIR.plating = function(o, _feet, _d, x) -- steel plates slam onto the body one by one, clank
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(0, (i % 3 - 1) * 1, 0)
+		local out = at + Vector3.new(math.cos(a) * 3, 0, math.sin(a) * 3) * x.s
+		local p = plate(CFrame.lookAt(out, at), Vector3.new(1.4, 1.2, 0.2) * x.s, 0.3, 0.25 + i * 0.03)
+		TweenService
+			:Create(
+				p,
+				TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.04),
+				{
+					CFrame = CFrame.lookAt(at + (out - at).Unit * 1.1, at),
+				}
+			)
+			:Play()
+	end
+end
+FLAIR.siegeplates = function(o, feet, _d, x) -- big plates lock the legs to the ground, bolts hiss
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 1.6, 0.6, math.sin(a) * 1.6)
+		plate(
+			CFrame.lookAt(at, Vector3.new(o.X, at.Y, o.Z)) * CFrame.Angles(-0.4, 0, 0),
+			Vector3.new(1.4, 2, 0.3) * x.s,
+			0.9
+		)
+	end
+	K.disc(feet + Vector3.new(0, 0.1, 0), UP, 3.4 * x.s, HOT_STEEL, 0.5, 0.2)
+end
+HIT.girderclang = function(pos, x, dir) -- a steel beam's flash and a clanging ring
+	local d = if dir and dir.Magnitude > 1e-3 then dir.Unit else UP
+	local right = basis(d)
+	local beamPart = plate(CFrame.lookAt(pos, pos + right), Vector3.new(0.6, 1.2, 5) * x.s, 0.2)
+	beamPart.Color = STEEL:Lerp(WHITE, 0.4)
+	for i = 1, x.n - 1 do
+		K.disc(pos, d, (1.4 + i) * x.s, HOT_STEEL, 0.2, 0.12)
+	end
+end
+HIT.dent = function(pos, x, dir) -- a dented steel plate stamps on the hit and rivets pop off it
+	local d = if dir and dir.Magnitude > 1e-3 then dir.Unit else (K.facing(pos).LookVector * -1)
+	local cf = CFrame.lookAt(pos - d * 0.5, pos - d * 2)
+	local p = plate(cf, Vector3.new(2.6, 2.6, 0.3) * x.s, 0.4, 0.15)
+	TweenService:Create(p, TweenInfo.new(0.08), { Size = Vector3.new(2.2, 2.2, 0.6) * x.s }):Play()
+	for i = 1, x.n - 1 do
+		local a = i / (x.n - 1) * math.pi * 2
+		local r = K.part(
+			Vector3.one * 0.3 * x.s,
+			cf * CFrame.new(math.cos(a), math.sin(a), 0),
+			HOT_STEEL,
+			Enum.PartType.Ball
+		)
+		K.fade(r, 0.3, { CFrame = cf * CFrame.new(math.cos(a) * 3, math.sin(a) * 3 - 1, 1.5) })
+	end
+end
+HIT.steelspray = function(pos, x, dir) -- a fan of heavy orange sparks sprays off the hit
+	local d = if dir and dir.Magnitude > 1e-3 then -dir.Unit else UP
+	local right, up = basis(d)
+	for i = 1, x.n * 2 do
+		local a = (i / (x.n * 2) - 0.5) * 2.2
+		local to = pos + (d * 0.4 + right * math.sin(a) + up * math.cos(a) * 0.6) * 3.5 * x.s
+		K.beam(pos, to, 0.1 * x.s, if i % 2 == 0 then HOT_STEEL else FLAME_HOT, 0.16)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Mind: psychic ripples and floating debris
+---------------------------------------------------------------------------
+local function float(at: Vector3, s: number, rise: number, life: number, delay: number?)
+	local b = K.part(
+		Vector3.new(s, s * 0.5, s * 0.8),
+		CFrame.new(at) * CFrame.Angles(math.random() * 3, math.random() * 3, 0),
+		ROCK
+	)
+	b.Material = Enum.Material.Concrete
+	K.fade(b, life, {
+		CFrame = CFrame.new(at + Vector3.new(0, rise, 0))
+			* CFrame.Angles(math.random() * 2, math.random() * 2, 0),
+	}, delay)
+	return b
+end
+FLAIR.thirdeye = function(o, _feet, d, x) -- an eye of light opens on the brow and stares ahead
+	local brow = o + Vector3.new(0, 2.1, 0) + d * 0.7
+	local cf = CFrame.lookAt(brow, brow + d)
+	local e = K.part(Vector3.new(1.6, 0.1, 0.1) * x.s, cf, x.color, Enum.PartType.Ball)
+	TweenService
+		:Create(e, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = Vector3.new(1.6, 0.8, 0.1) * x.s })
+		:Play()
+	K.fade(e, 0.3, nil, 0.35)
+	local pupil = K.part(Vector3.one * 0.35 * x.s, cf * CFrame.new(0, 0, -0.1), WHITE, Enum.PartType.Ball)
+	K.fade(pupil, 0.3, nil, 0.35)
+	for i = 1, x.n - 2 do
+		K.disc(brow + d * i, d, (0.8 + i * 0.6) * x.s, x.accent, 0.3, 0.08)
+	end
+end
+FLAIR.levitate = function(_o, feet, _d, x) -- bits of street float up round the hero
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		float(feet + Vector3.new(math.cos(a) * 2.6, 0.2, math.sin(a) * 2.6) * x.s, 0.6 * x.s, 3 + i % 2, 0.8)
+	end
+end
+FLAIR.psiripple = function(o, _feet, _d, x) -- rings ripple out from the head
+	local head = o + Vector3.new(0, 2, 0)
+	for i = 1, x.n do
+		task.delay(i * 0.08, function()
+			local hp, place = K.hoop(CFrame.new(head), 1 * x.s, 0.15, tone(x, i))
+			hp.Material = Enum.Material.ForceField
+			local c1, s1 = place(CFrame.new(head), (3 + i * 1.5) * x.s, 0.1)
+			K.fade(hp, 0.4, { CFrame = c1, Size = s1 })
+		end)
+	end
+end
+FLAIR.mindstorm = function(o, _feet, _d, x) -- debris swirls up round the head in rings
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 3, 1 + (i % 3), math.sin(a) * 3) * x.s
+		local b = float(at, 0.8 * x.s, 2, 0.9)
+		TweenService:Create(b, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
+			CFrame = CFrame.new(
+				o + Vector3.new(math.cos(a + 2.5) * 3.4, 3 + (i % 3), math.sin(a + 2.5) * 3.4) * x.s
+			),
+		}):Play()
+	end
+	puff(o + Vector3.new(0, 2, 0), 1, 5 * x.s, x.color, 0.5, 0.7, Enum.Material.ForceField)
+end
+HIT.debrisorbit = function(pos, x) -- bits of street float up and circle the target
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local b = float(pos + Vector3.new(math.cos(a) * 2, -1.5, math.sin(a) * 2) * x.s, 0.5 * x.s, 0, 0.7)
+		TweenService:Create(b, TweenInfo.new(0.7, Enum.EasingStyle.Sine), {
+			CFrame = CFrame.new(pos + Vector3.new(math.cos(a + 2) * 2.2, 0.8, math.sin(a + 2) * 2.2) * x.s),
+		}):Play()
+	end
+end
+HIT.mindwarp = function(pos, x) -- the air round the target bends in wobbling rings
+	for i = 1, x.n do
+		local b = K.part(Vector3.one * 2 * x.s, CFrame.new(pos), tone(x, i), Enum.PartType.Ball)
+		b.Material = Enum.Material.ForceField
+		b.Transparency = 0.1
+		K.fade(b, 0.35, { Size = Vector3.new(4.5 - i * 0.5, 3 + i * 0.6, 4.5 - i * 0.5) * x.s }, i * 0.07)
+	end
+end
+HIT.psicrush = function(pos, x) -- rings crush in on the target from all round, debris lifts
+	for i = 1, x.n do
+		local tilt = CFrame.new(pos) * CFrame.Angles(i * 0.8, i * 1.3, 0)
+		local hp, place = K.hoop(tilt, 6 * x.s, 0.2, tone(x, i))
+		local c1, s1 = place(tilt, 1.2 * x.s, 0.3)
+		K.fade(hp, 0.3, { CFrame = c1, Size = s1 }, i * 0.04)
+	end
+	float(ground(pos), 0.7 * x.s, 2.5, 0.6)
+end
+
+---------------------------------------------------------------------------
+-- Light: prisms, beams and lens flares
+---------------------------------------------------------------------------
+-- a lens flare at `at`: a bright four-point star, a soft ball and a row of rings along `d`
+local function flare(at: Vector3, d: Vector3, s: number, color: Color3, n: number)
+	K.crossBars(CFrame.lookAt(at, at + d), 4 * s, 0.12 * s, WHITE, 0.2, 0)
+	puff(at, 0.6 * s, 1.8 * s, color, 0.2, 0.2)
+	for i = 1, n do
+		K.disc(
+			at + d * i * 1.1 * s,
+			d,
+			(0.3 + (i % 3) * 0.25) * s,
+			SPECTRUM[(i - 1) % #SPECTRUM + 1],
+			0.25,
+			0.06
+		)
+	end
+end
+FLAIR.lensflare = function(o, _feet, d, x) -- a lens flare at the hand: a star and a row of rings ahead
+	flare(o + d * 1.8, d, x.s, x.color, x.n)
+end
+FLAIR.prismcast = function(o, _feet, d, x) -- a glass prism turns at the hand and its colours fan out
+	local hand = o + d * 2
+	local pr = K.part(
+		Vector3.new(0.9, 1.4, 0.9) * x.s,
+		CFrame.lookAt(hand, hand + d) * CFrame.Angles(0, 0, 0.5),
+		WHITE,
+		Enum.PartType.Wedge
+	)
+	pr.Material = Enum.Material.Glass
+	pr.Transparency = 0.2
+	K.fade(pr, 0.35, { CFrame = CFrame.lookAt(hand, hand + d) * CFrame.Angles(0, 0, 2) }, 0.1)
+	local right = basis(d)
+	for i = 1, x.n do
+		local t = (i - (x.n + 1) / 2) * 0.35
+		K.beam(
+			hand,
+			hand + (d + right * t).Unit * 4 * x.s,
+			0.12 * x.s,
+			SPECTRUM[(i - 1) % #SPECTRUM + 1],
+			0.2
+		)
+	end
+end
+FLAIR.sunhalo = function(o, _feet, d, x) -- a sun disc rises behind the head, rays round it
+	local at = o + Vector3.new(0, 2.6, 0) - d * 0.8
+	local sun = K.part(
+		Vector3.new(0.1, 0.5, 0.5) * x.s,
+		CFrame.lookAt(at, at + d) * CFrame.Angles(0, math.pi / 2, 0),
+		FLAME_HOT,
+		Enum.PartType.Cylinder
+	)
+	TweenService
+		:Create(sun, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.new(0.1, 3, 3) * x.s })
+		:Play()
+	K.fade(sun, 0.35, nil, 0.3)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local right, up = basis(d)
+		local dir = right * math.cos(a) + up * math.sin(a)
+		K.beam(at + dir * 1.6 * x.s, at + dir * 3 * x.s, 0.15 * x.s, tone(x, i), 0.35)
+	end
+end
+FLAIR.solarflare = function(o, _feet, d, x) -- a white burst with long flare streaks out to the sides
+	local at = o + d * 1.2
+	puff(at, 1 * x.s, 5 * x.s, WHITE, 0.2, 0.1)
+	local right, up = basis(d)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi
+		local dir = right * math.cos(a) + up * math.sin(a) * 0.3
+		K.beam(at - dir * 6 * x.s, at + dir * 6 * x.s, 0.1 * x.s, tone(x, i), 0.22)
+	end
+end
+FLAIR.bladehalo = function(o, _feet, _d, x) -- a ring of light blades spins up overhead
+	local top = o + Vector3.new(0, 3.4, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = top + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.8 * x.s
+		local b = K.part(
+			Vector3.new(0.2, 0.08, 1.4) * x.s,
+			CFrame.lookAt(at, top) * CFrame.Angles(0, math.pi / 2, 0),
+			tone(x, i)
+		)
+		K.fade(b, 0.4, {
+			CFrame = CFrame.new(top + Vector3.new(math.cos(a + 1.2), 0.6, math.sin(a + 1.2)) * 2.6 * x.s)
+				* CFrame.Angles(0, -(a + 1.2), 0),
+		})
+	end
+end
+HIT.rainbow = function(pos, x) -- a prism's colours fan up out of the hit
+	for i = 1, x.n do
+		local a = (i / (x.n + 1) - 0.5) * 1.6
+		local dir = Vector3.new(math.sin(a), math.cos(a), 0)
+		K.beam(pos, pos + dir * 4 * x.s, 0.25 * x.s, SPECTRUM[(i - 1) % #SPECTRUM + 1], 0.35)
+	end
+end
+HIT.lightshaft = function(pos, x) -- a shaft of light drops from the sky onto the target
+	local g = ground(pos)
+	local shaft = K.part(
+		Vector3.new(0.1, 2.4, 2.4) * x.s,
+		CFrame.new(g + Vector3.new(0, 10 * x.s, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+		WHITE,
+		Enum.PartType.Cylinder
+	)
+	shaft.Transparency = 0.3
+	TweenService:Create(shaft, TweenInfo.new(0.1), { Size = Vector3.new(20 * x.s, 2.4 * x.s, 2.4 * x.s) })
+		:Play()
+	K.fade(shaft, 0.35, { Size = Vector3.new(20 * x.s, 0.2, 0.2) }, 0.12)
+	if x.n > 1 then
+		K.disc(g + Vector3.new(0, 0.1, 0), UP, 2.6 * x.s, x.color, 0.4, 0.15)
+	end
+end
+HIT.glare = function(pos, x) -- a lens-flare glare on the hit: a bright cross and its rings
+	local cf = K.facing(pos)
+	flare(pos, cf.LookVector, 1.3 * x.s, x.color, x.n)
+end
+
+---------------------------------------------------------------------------
+-- Blade: slash arcs and sword-light
+---------------------------------------------------------------------------
+FLAIR.drawgleam = function(o, _feet, d, x) -- sword-light runs down the arm like a blade being drawn
+	local right = basis(d)
+	local from, to = o - right * 1.2 + Vector3.new(0, -0.8, 0), o + d * 2.6 + right * 0.6
+	K.beam(from, to, 0.16 * x.s, if x.an then WHITE else x.accent, 0.16)
+	K.crossBars(CFrame.new(to), 1.6 * x.s, 0.08, WHITE, 0.14)
+end
+FLAIR.arcfan = function(o, _feet, d, x) -- crescent slash arcs fan out ahead, one after another
+	local right, up = basis(d)
+	for i = 1, x.n do
+		local tilt = (i - (x.n + 1) / 2) * 0.35
+		local a = right * math.cos(tilt) + up * math.sin(tilt)
+		arc(o + d * 1.5, a, d, (2 + i * 0.3) * x.s, -1.2, 1.2, 4, 0.14 * x.s, tone(x, i), 0.16, i * 0.03)
+	end
+end
+FLAIR.swordring = function(o, _feet, _d, x) -- swords of light circle the hero, points out
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local at = o + dir * 2 * x.s
+		local sw = K.part(Vector3.new(0.12, 0.3, 2.2) * x.s, CFrame.lookAt(at, at + dir), tone(x, i))
+		K.fade(
+			sw,
+			0.45,
+			{ CFrame = CFrame.lookAt(o + dir * 3 * x.s, o + dir * 5) * CFrame.Angles(0, 0, 1) },
+			0.05
+		)
+	end
+end
+FLAIR.skycleave = function(o, _feet, d, x) -- a sword of light rises straight up off the hands, huge
+	local base = o + d * 0.8
+	local sw = spike(base, UP, 14 * x.s, 0.6 * x.s, if x.an then WHITE else x.accent, 0.45, 0)
+	sw.Size = Vector3.new(0.6 * x.s, sw.Size.Y, 0.15)
+	K.crossBars(CFrame.new(base + Vector3.new(0, 1, 0)), 3 * x.s, 0.2, WHITE, 0.3)
+	for i = 1, x.n - 1 do
+		puff(base + Vector3.new(0, i * 4 * x.s, 0), 0.4, 1.4 * x.s, WHITE, 0.25, 0.2, nil, i * 0.05)
+	end
+end
+HIT.sliceline = function(pos, x) -- a thin bright line slices through, then the halves shift apart
+	local cf = K.facing(pos) * CFrame.Angles(0, 0, math.rad(25))
+	local l = K.part(Vector3.new(6 * x.s, 0.12, 0.1), cf, WHITE)
+	K.fade(l, 0.18, { Size = Vector3.new(7 * x.s, 0.02, 0.1) }, 0.06)
+	for i = 1, x.n - 1 do
+		local side = if i % 2 == 0 then 1 else -1
+		local h = K.part(Vector3.new(2.6, 1.2, 0.1) * x.s, cf * CFrame.new(0, side * 0.7 * x.s, 0), x.color)
+		h.Transparency = 0.5
+		K.fade(h, 0.25, { CFrame = cf * CFrame.new(side * 0.6, side * 1.4 * x.s, 0) }, 0.05)
+	end
+end
+HIT.crossarc = function(pos, x) -- two crescent arcs cross on the target
+	local cf = K.facing(pos)
+	for k = 0, 1 do
+		local t = if k == 0 then 0.7 else -0.7
+		local a = cf.RightVector * math.cos(t) + cf.UpVector * math.sin(t)
+		arc(
+			pos - cf.LookVector * 0.3,
+			a,
+			cf.LookVector:Cross(a),
+			2.4 * x.s,
+			-1.1,
+			1.1,
+			math.max(2, x.n),
+			0.16 * x.s,
+			tone(x, k),
+			0.18,
+			k * 0.06
+		)
+	end
+end
+HIT.bladerain = function(pos, x) -- small swords of light rain down and stick round the target
+	local g = ground(pos)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a) * 1.8, 0, math.sin(a) * 1.8) * x.s
+		local sw =
+			K.part(Vector3.new(0.15, 1.8, 0.4) * x.s, CFrame.new(at + Vector3.new(0, 8, 0)), tone(x, i))
+		TweenService
+			:Create(
+				sw,
+				TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.04),
+				{
+					CFrame = CFrame.new(at + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0.15, a, 0),
+				}
+			)
+			:Play()
+		K.fade(sw, 0.3, nil, 0.45)
+	end
+end
+
+---------------------------------------------------------------------------
+-- The paths' signatures (Config.FxMoves.sig): every move of the path draws one, `moment` "cast" (a the chest, b the
+-- feet, d the aim), "hit" (a the hit, d into the target) or "super" (a the chest, b the feet: the biggest beat)
+---------------------------------------------------------------------------
+local SIG: { [string]: (string, Vector3, Vector3, Vector3, X) -> () } = {}
+SIG.forkarc = function(moment, a, b, d, x) -- Storm: forked arcs; the super a giant bolt and a thunder flash
+	if moment == "cast" then
+		local right = basis(d)
+		for i = 1, x.n do
+			local tip = a + d * 3 * x.s + right * (i - (x.n + 1) / 2) * 1.4 + UP * (i % 2)
+			jag(a + d * 1.2, tip, 3, 0.5 * x.s, 0.09 * x.s, tone(x, i), 0.14, i * 0.03)
+		end
+	elseif moment == "hit" then
+		local top = a + Vector3.new(0, 7 * x.s, 0)
+		jag(top, a, 4, 0.9 * x.s, 0.14 * x.s, if x.an then WHITE else x.accent, 0.14)
+		if x.n > 1 then
+			jag(
+				top:Lerp(a, 0.4),
+				a + Vector3.new(1.6, -1, 0.8) * x.s,
+				2,
+				0.5 * x.s,
+				0.08 * x.s,
+				x.color,
+				0.12,
+				0.03
+			)
+		end
+	else
+		local sky = b + Vector3.new(0, 40, 0)
+		for i = 1, math.max(1, math.floor(x.n / 3)) do
+			local off = Vector3.new((i - 1) * 5 - 5, 0, ((i * 7) % 5) - 2)
+			jag(sky + off, b + off * 0.8, 7, 2.4, 0.9, WHITE, 0.3, i * 0.06)
+		end
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			jag(
+				b,
+				b + Vector3.new(math.cos(ang) * 10, 0.5, math.sin(ang) * 10),
+				4,
+				1.2,
+				0.25,
+				tone(x, i),
+				0.25,
+				0.15
+			)
+		end
+		puff(b + Vector3.new(0, 3, 0), 4, 22, WHITE, 0.25, 0.2, nil, 0.06) -- the thunder flash
+	end
+end
+SIG.rime = function(moment, a, b, _d, x) -- Frost: crystals grow in frost fog
+	if moment == "cast" then
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2 + 0.5
+			spike(
+				b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 1.6,
+				Vector3.new(math.cos(ang) * 0.4, 1, math.sin(ang) * 0.4),
+				1.3 * x.s,
+				0.35 * x.s,
+				ICE,
+				0.4,
+				i * 0.03,
+				Enum.Material.Ice
+			)
+		end
+	elseif moment == "hit" then
+		for i = 1, x.n do
+			local ang = i * 2.4
+			spike(
+				a + Vector3.new(math.cos(ang), -0.5, math.sin(ang)) * 0.8,
+				Vector3.new(math.cos(ang), 1.2, math.sin(ang)),
+				1.1 * x.s,
+				0.3 * x.s,
+				ICE,
+				0.35,
+				0,
+				Enum.Material.Ice
+			)
+		end
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			spike(
+				b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 9,
+				Vector3.new(-math.cos(ang) * 0.2, 1, -math.sin(ang) * 0.2),
+				9 + (i % 3) * 2,
+				2.2,
+				ICE,
+				1.2,
+				i * 0.04,
+				Enum.Material.Ice
+			)
+		end
+		puff(b + Vector3.new(0, 2, 0), 6, 26, ICE, 1.4, 0.55)
+	end
+end
+SIG.blaze = function(moment, a, b, d, x) -- Fire: tongues of flame, embers and a heat haze
+	if moment == "cast" then
+		local hand = a + d * 1.6
+		for i = 1, x.n do
+			tongue(
+				hand + basis(d) * (i - (x.n + 1) / 2) * 0.6,
+				1.6 * x.s,
+				0.5 * x.s,
+				i % 2 == 1,
+				0.25,
+				i * 0.03
+			)
+		end
+		local h = puff(a, 2.4 * x.s, 4.5 * x.s, FLAME_HOT, 0.4, 0.3, Enum.Material.ForceField)
+		h.Transparency = 0.3
+	elseif moment == "hit" then
+		tongue(a - Vector3.new(0, 1, 0), 2.4 * x.s, 0.8 * x.s, true, 0.25)
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			tongue(
+				b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 7,
+				10 + (i % 2) * 3,
+				2.6,
+				i % 2 == 0,
+				0.8,
+				i * 0.04
+			)
+		end
+		local h = puff(b + Vector3.new(0, 4, 0), 6, 24, FLAME_HOT, 1, 0.2, Enum.Material.ForceField)
+		h.Transparency = 0.2
+	end
+end
+SIG.quake = function(moment, a, b, _d, x) -- Earth: cracks and rock chunks
+	if moment == "cast" then
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2 + 0.2
+			flat(
+				b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 1.4 * x.s,
+				0.25 * x.s,
+				2.4 * x.s,
+				-ang + math.pi / 2,
+				DARK,
+				0.6,
+				Enum.Material.Slate
+			)
+		end
+	elseif moment == "hit" then
+		for i = 1, x.n do
+			chunk(a + Vector3.new(0, -0.5, 0), 0.7 * x.s, if i % 2 == 0 then ROCK else ROCK_DARK, 2.2, 0.45)
+		end
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			flat(
+				b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 7,
+				1,
+				14,
+				-ang + math.pi / 2,
+				DARK,
+				1.6,
+				Enum.Material.Slate
+			)
+			chunk(b + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 9, 2.4, ROCK, 7, 1, i * 0.04)
+		end
+	end
+end
+SIG.surf = function(moment, a, b, d, x) -- Tide: water arcs, foam and droplets
+	if moment == "cast" then
+		local right, up = basis(d)
+		arc(a, right, up, 2.2 * x.s, 0.3, math.pi - 0.3, x.n * 2, 0.3 * x.s, WATER, 0.3)
+		puff(b + Vector3.new(0, 0.3, 0), 1 * x.s, 2.8 * x.s, WHITE, 0.4, 0.3)
+	elseif moment == "hit" then
+		for i = 1, x.n do
+			local ang = i * 2.1
+			drop(
+				a,
+				a + Vector3.new(math.cos(ang) * 2, 1.4, math.sin(ang) * 2) * x.s,
+				0.4 * x.s,
+				if i % 2 == 0 then WHITE else WATER,
+				0.3
+			)
+		end
+	else
+		local fwd = Vector3.new(d.X, 0, d.Z)
+		fwd = if fwd.Magnitude > 1e-3 then fwd.Unit else Vector3.new(0, 0, -1)
+		local right = basis(fwd)
+		for i = 1, x.n do
+			local t = (i - 1) / math.max(1, x.n - 1) - 0.5
+			local at = b - fwd * 4 + right * t * 22
+			local w = spike(at, UP + fwd * 0.6, 12, 4, WATER, 1, math.abs(t) * 0.2, Enum.Material.Glass)
+			w.Transparency = 0.3
+			puff(at + Vector3.new(0, 11, 0) + fwd * 6, 2, 5, WHITE, 0.8, 0.2, nil, 0.25)
+		end
+	end
+end
+SIG.shockring = function(moment, a, b, d, x) -- Brawler: an impact ring and a dust shockwave
+	if moment == "cast" then
+		K.disc(b + Vector3.new(0, 0.2, 0), UP, 3 * x.s, DUST, 0.3, 0.3)
+		K.disc(a + d * 1.8, d, 1.4 * x.s, x.accent, 0.15, 0.15)
+	elseif moment == "hit" then
+		K.disc(a, if d.Magnitude > 1e-3 then d else UP, 2 * x.s, if x.an then WHITE else x.accent, 0.2, 0.2)
+	else
+		for i = 1, 3 do
+			task.delay(i * 0.12, function()
+				K.disc(
+					b + Vector3.new(0, 0.3, 0),
+					UP,
+					8 + i * 7,
+					if i == 2 then WHITE else x.accent,
+					0.5,
+					0.5
+				)
+			end)
+		end
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			local p = puff(
+				b + Vector3.new(math.cos(ang) * 3, 1, math.sin(ang) * 3),
+				3,
+				6,
+				DUST,
+				0.9,
+				0.25,
+				Enum.Material.SmoothPlastic
+			)
+			TweenService:Create(p, TweenInfo.new(0.8, Enum.EasingStyle.Quad), {
+				CFrame = CFrame.new(b + Vector3.new(math.cos(ang) * 18, 2, math.sin(ang) * 18)),
+			}):Play()
+		end
+	end
+end
+SIG.rush = function(moment, a, b, d, x) -- Martial: speed lines and afterimages
+	if moment == "cast" then
+		ghost(a - d * 1.6 - Vector3.new(0, 0.5, 0), d, x.color, 1, 0.22)
+		local right, up = basis(d)
+		for i = 1, x.n - 1 do
+			local off = (right * (i - 1.5) + up * ((i % 2) - 0.5)) * 1.2
+			K.beam(a + off + d, a + off - d * 3, 0.06, if x.an then WHITE else x.accent, 0.12)
+		end
+	elseif moment == "hit" then
+		local back = if d.Magnitude > 1e-3 then d.Unit else UP
+		for i = 1, x.n do
+			local side = basis(back) * (i - 1.5) * 0.8
+			K.beam(a - back * 4 * x.s + side, a + side * 0.2, 0.07 * x.s, WHITE, 0.12)
+		end
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			ghost(
+				b + Vector3.new(math.cos(ang) * 4, 3, math.sin(ang) * 4),
+				-Vector3.new(math.cos(ang), 0, math.sin(ang)),
+				tone(x, i),
+				1.2,
+				0.5,
+				i * 0.04
+			)
+			local from = b + Vector3.new(math.cos(ang) * 16, 2 + (i % 3) * 2, math.sin(ang) * 16)
+			K.beam(from, b + Vector3.new(0, 3, 0), 0.15, WHITE, 0.2)
+		end
+	end
+end
+SIG.forge = function(moment, a, b, d, x) -- Juggernaut: steel sparks and dents
+	if moment == "cast" then
+		for i = 1, x.n do
+			local at = b + basis(d) * (i - 1.5) * 1.4 + Vector3.new(0, 0.2, 0)
+			K.beam(at, at - d * 2 + UP * 2.2, 0.1, HOT_STEEL, 0.18)
+		end
+	elseif moment == "hit" then
+		local s = K.part(Vector3.new(1.4, 1.4, 0.2) * x.s, K.facing(a), STEEL)
+		s.Material = Enum.Material.Metal
+		K.fade(s, 0.25, { Size = Vector3.new(1.8, 1.8, 0.2) * x.s }, 0.08)
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			local at = b + Vector3.new(math.cos(ang) * 6, 0.5, math.sin(ang) * 6)
+			plate(CFrame.lookAt(at + Vector3.new(0, 10, 0), at), Vector3.new(4, 4, 0.5), 0.8, 0.3)
+			local fall = K.part(Vector3.new(4, 0.5, 4), CFrame.new(at + Vector3.new(0, 14, 0)), STEEL)
+			fall.Material = Enum.Material.DiamondPlate
+			TweenService:Create(
+				fall,
+				TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.04),
+				{ CFrame = CFrame.new(at) }
+			):Play()
+			K.fade(fall, 0.5, nil, 0.6)
+			K.beam(at, at + Vector3.new(math.cos(ang) * 4, 4, math.sin(ang) * 4), 0.3, HOT_STEEL, 0.3)
+		end
+	end
+end
+SIG.psyche = function(moment, a, b, _d, x) -- Mind: psychic ripples and floating debris
+	if moment == "cast" then
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			float(b + Vector3.new(math.cos(ang) * 1.8, 0, math.sin(ang) * 1.8), 0.4 * x.s, 2, 0.6)
+		end
+		local hp, place = K.hoop(CFrame.new(a + Vector3.new(0, 2, 0)), 1, 0.12, x.color)
+		hp.Material = Enum.Material.ForceField
+		local c1, s1 = place(CFrame.new(a + Vector3.new(0, 2, 0)), 5 * x.s, 0.08)
+		K.fade(hp, 0.4, { CFrame = c1, Size = s1 })
+	elseif moment == "hit" then
+		local hp, place = K.hoop(CFrame.new(a), 1, 0.1, x.color)
+		hp.Material = Enum.Material.ForceField
+		local c1, s1 = place(CFrame.new(a), 3.4 * x.s, 0.06)
+		K.fade(hp, 0.3, { CFrame = c1, Size = s1 })
+		if x.n > 1 then
+			float(ground(a), 0.4 * x.s, 2, 0.5)
+		end
+	else
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			float(
+				b + Vector3.new(math.cos(ang) * (5 + i % 3 * 3), 0, math.sin(ang) * (5 + i % 3 * 3)),
+				1.6,
+				9 + i % 4,
+				1.6,
+				i * 0.03
+			)
+		end
+		for i = 1, 3 do
+			task.delay(i * 0.15, function()
+				local hp, place = K.hoop(CFrame.new(b + Vector3.new(0, 3, 0)), 2, 0.2, x.color)
+				hp.Material = Enum.Material.ForceField
+				local c1, s1 = place(CFrame.new(b + Vector3.new(0, 3, 0)), 20 + i * 8, 0.1)
+				K.fade(hp, 0.6, { CFrame = c1, Size = s1 })
+			end)
+		end
+	end
+end
+SIG.prism = function(moment, a, b, d, x) -- Light: a prism and a lens flare; a beam on every hit
+	if moment == "cast" then
+		flare(a + d * 1.4 + Vector3.new(0, 0.6, 0), d, 0.7 * x.s, x.color, x.n)
+	elseif moment == "hit" then
+		local top = a + Vector3.new(0, 6 * x.s, 0)
+		K.beam(top, a, 0.35 * x.s, if x.an then WHITE else x.color:Lerp(WHITE, 0.5), 0.2)
+		if x.n > 1 then
+			K.crossBars(CFrame.new(a), 2 * x.s, 0.08, WHITE, 0.15, 0)
+		end
+	else
+		local top = b + Vector3.new(0, 18, 0)
+		local pr = K.part(
+			Vector3.new(4, 6, 4),
+			CFrame.new(top) * CFrame.Angles(0, 0.5, 0),
+			WHITE,
+			Enum.PartType.Wedge
+		)
+		pr.Material = Enum.Material.Glass
+		pr.Transparency = 0.15
+		K.fade(pr, 0.6, { CFrame = CFrame.new(top) * CFrame.Angles(0, 2.5, 0) }, 0.5)
+		for i = 1, x.n do
+			local ang = i / x.n * math.pi * 2
+			K.beam(
+				top,
+				b + Vector3.new(math.cos(ang) * 14, 0, math.sin(ang) * 14),
+				0.8,
+				SPECTRUM[(i - 1) % #SPECTRUM + 1],
+				0.6
+			)
+		end
+		flare(top, -UP, 3, WHITE, 3)
+	end
+end
+SIG.edge = function(moment, a, b, d, x) -- Blade: a slash arc of sword-light; giant crossing arcs on the super
+	if moment == "cast" then
+		local right, up = basis(d)
+		arc(
+			a + d * 1.2,
+			right * 0.8 + up * 0.6,
+			d,
+			2.6 * x.s,
+			-1.3,
+			1.3,
+			x.n * 2,
+			0.12 * x.s,
+			if x.an then WHITE else x.accent,
+			0.14
+		)
+	elseif moment == "hit" then
+		local cf = K.facing(a) * CFrame.Angles(0, 0, math.rad(-35))
+		local l = K.part(Vector3.new(4 * x.s, 0.1, 0.1), cf, WHITE)
+		K.fade(l, 0.14, { Size = Vector3.new(4.6 * x.s, 0.02, 0.1) })
+	else
+		local fwd = Vector3.new(d.X, 0, d.Z)
+		fwd = if fwd.Magnitude > 1e-3 then fwd.Unit else Vector3.new(0, 0, -1)
+		local right = basis(fwd)
+		for i = 1, 2 do
+			local t = if i == 1 then 0.8 else -0.8
+			arc(
+				b + fwd * 10 + Vector3.new(0, 6, 0),
+				right * math.cos(t) + UP * math.sin(t),
+				fwd,
+				14,
+				-1.3,
+				1.3,
+				x.n,
+				1,
+				if i == 1 then WHITE else x.accent,
+				0.4,
+				i * 0.12
+			)
+		end
+	end
+end
+
+-- draw this move's path signature (nothing for paths without one); the counts are the budget tests' (FxPlan.sigCostOf)
+local function drawSig(
+	row: any,
+	moment: string,
+	a: Vector3,
+	b: Vector3,
+	d: Vector3,
+	color: Color3,
+	accent: Color3,
+	style: string,
+	mine: boolean
+)
+	local sig = M.sig and M.sig[row.set]
+	local draw = sig and SIG[sig.name]
+	if not draw then
+		return
+	end
+	local cost = sig[moment]
+	local scale = (if row.slot == "basic" then M.kit.basicScale else 1)
+		* (if mine then 1 else M.kit.othersScale)
+	local x: X = {
+		style = style,
+		an = style == "Anime",
+		color = color,
+		accent = accent,
+		s = (if moment == "super" then 1 else FxPlan.recipeSize(M, AbilityFx.recipe(row) or {}, row.slot))
+			* (if style == "Anime" then 0.85 else 1),
+		n = if cost.parts > 0 then FxLib.pieces(cost.parts, scale) else 0,
+		scale = scale,
+	}
+	if x.n > 0 or cost.parts == 0 then
+		draw(moment, a, b, d, x)
+	end
+	emitAll(
+		cost.fx,
+		x,
+		if moment == "hit" then a else b + Vector3.new(0, 1, 0),
+		d,
+		(if moment == "super" then 12 else 4) * x.s
+	)
+end
+AbilityFx.SIG = SIG
+
+---------------------------------------------------------------------------
+-- The eleven supers' screens: each opens on the letterbox bars (the cinema beat) with its path's own on top
+---------------------------------------------------------------------------
+local function shake(time: number, amount: number)
+	CameraController.shake(time, amount)
+end
+SCREEN.thunder = function(tint, style) -- Storm: bars, a white thunder flash, then the storm's tint and a crack of lines
+	SCREEN.bars(tint, style)
+	K.flashScreen(WHITE, 0.18, 0.75)
+	task.delay(0.14, function()
+		K.flashScreen(tint, 0.3, 0.4)
+		SCREEN.lines(tint, style)
+	end)
+	shake(0.35, 0.6)
+end
+SCREEN.whiteout = function(tint, style) -- Frost: bars, the edges frost over in white, then the frost's tint
+	SCREEN.bars(tint, style)
+	SCREEN.vignette(Color3.new(1, 1, 1), style)
+	task.delay(0.35, function()
+		SCREEN.vignette(tint, style)
+	end)
+end
+SCREEN.heatwave = function(tint, style) -- Fire: bars and three heat pulses, the edges glowing orange
+	SCREEN.bars(tint, style)
+	SCREEN.pulse(tint, style)
+	SCREEN.vignette(FLAME, style)
+	shake(0.3, 0.35)
+end
+SCREEN.rumble = function(tint, style) -- Earth: bars and a long quake shudder, the edges in the tint
+	SCREEN.bars(tint, style)
+	SCREEN.vignette(tint, style)
+	shake(0.9, 0.7)
+end
+SCREEN.undertow = function(tint, style) -- Tide: bars and a deep blue vignette that pulls in, twice
+	SCREEN.bars(tint, style)
+	SCREEN.vignette(WATER, style)
+	task.delay(0.4, function()
+		SCREEN.vignette(tint, style)
+	end)
+	shake(0.5, 0.3)
+end
+SCREEN.meteorfall = function(tint, style) -- Brawler: bars, speed lines as it falls, a hot flash on the landing
+	SCREEN.bars(tint, style)
+	SCREEN.lines(tint, style)
+	task.delay(0.3, function()
+		K.flashScreen(tint, 0.25, 0.55)
+		shake(0.4, 0.9)
+	end)
+end
+SCREEN.kiburst = function(tint, style) -- Martial: bars and two waves of ki lines rushing out
+	SCREEN.bars(tint, style)
+	SCREEN.lines(tint, style)
+	task.delay(0.3, function()
+		SCREEN.lines(Color3.new(1, 1, 1), style)
+	end)
+end
+SCREEN.ironcurtain = function(tint, style) -- Juggernaut: bars and steel-grey edges that lock on with a heavy clank
+	SCREEN.bars(tint, style)
+	SCREEN.vignette(STEEL, style)
+	task.delay(0.2, function()
+		SCREEN.vignette(tint, style)
+		shake(0.25, 0.8)
+	end)
+end
+SCREEN.psiwarp = function(tint, style) -- Mind: bars, the light dips out and comes back in the psychic tint, edges warping
+	SCREEN.bars(tint, style)
+	SCREEN.invert(tint, style)
+	SCREEN.vignette(tint, style)
+end
+SCREEN.dawnflare = function(tint, style) -- Light: bars, a warm white flare and rays of light out of the middle
+	SCREEN.bars(tint, style)
+	K.flashScreen(FLAME_HOT, 0.4, 0.5)
+	SCREEN.lines(Color3.new(1, 1, 1), style)
+	SCREEN.vignette(tint, style)
+end
+SCREEN.splitscreen = function(tint, style) -- Blade: bars, a cut across the screen, then a second one crossing it
+	SCREEN.bars(tint, style)
+	SCREEN.slash(tint, style)
+	local l = slashLine
+	task.delay(0.22, function()
+		if l then
+			l.Rotation = -l.Rotation
+		end
+		SCREEN.slash(Color3.new(1, 1, 1), style)
+	end)
+	task.delay(0.9, function()
+		if l then
+			l.Rotation = math.abs(l.Rotation)
+		end
+	end)
+end
+
+---------------------------------------------------------------------------
 -- Entry points (CombatFx)
 ---------------------------------------------------------------------------
 
@@ -2006,6 +3853,8 @@ function AbilityFx.flair(
 	if x.n > 0 or M.kit.flair[name].parts == 0 then -- the pieces budget may be spent: then particles only
 		FLAIR[name](o, feet, d, x)
 	end
+	-- the path's signature (the original eleven paths): its cast, or a super's biggest beat
+	drawSig(row, if row.slot == "super" then "super" else "cast", o, feet, d, color, accent, style, mine)
 	emitAll(
 		M.kit.flair[name].fx,
 		x,
@@ -2073,6 +3922,7 @@ function AbilityFx.hit(
 		HIT[name](pos, x, dir)
 	end
 	emitAll(M.kit.hit[name].fx, x, pos, dir, 6 * x.s)
+	drawSig(row, "hit", pos, pos, dir or UP, color, accent, style, mine)
 end
 
 -- a super's screen moment (the caster only; a skill with its own screen, Bullet Time, too: CombatFx.castFlourish)

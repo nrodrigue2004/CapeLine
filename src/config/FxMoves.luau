@@ -178,6 +178,45 @@ return {
 			glassburst = { parts = 6, fx = { mirrorglint = 4 } }, -- mirror glass bursts out in shards
 			rebound = { parts = 4, fx = { mirrorglint = 2, quickdrop = 1 } }, -- the shot bounces off a mirror ring
 			chromewave = { parts = 6, fx = { quickdrop = 5, dust = 3 } }, -- a wave of chrome rolls out over the ground
+			-- the original eleven paths' own (the distinctness pass, 2026-11-21: nate "A lot of them look very samey.")
+			-- Storm: forked arcs and scorch; Frost: crystal growth and frost fog; Fire: licking flames, embers
+			tesla = { parts = 4, fx = { crackle = 2 } }, -- arcs leap between three points round the target
+			lichtenberg = { parts = 6, fx = { scorch = 1, spark = 2 } }, -- branching burn lines fork out over the ground
+			ballspark = { parts = 3, fx = { spark = 3, glow = 1 } }, -- balls of lightning bounce off the hit and pop
+			snowpuff = { parts = 3, fx = { flake = 4, smoke = 2 } }, -- a burst of snow and a cloud of frost fog
+			icespikes = { parts = 5, fx = { shard = 3 } }, -- ice crystals grow up out of the ground round the hit
+			iceblock = { parts = 2, fx = { shard = 3, flake = 2 } }, -- a block of ice closes round the target and cracks
+			cinderburst = { parts = 5, fx = { ember = 5, scorch = 1 } }, -- glowing cinders blast out and a char ring
+			flamelick = { parts = 4, fx = { flame = 2, ember = 2 } }, -- flame tongues lick up the target
+			firering = { parts = 6, fx = { ember = 3 } }, -- a ring of flame tongues springs up round the landing
+			-- Earth: rock chunks and ground cracks; Tide: water arcs, foam and droplets
+			mudsplat = { parts = 4, fx = { dust = 2, bubble = 2 } }, -- mud splats flat and bubbles as it sinks
+			rockjut = { parts = 5, fx = { rock = 3, dust = 2 } }, -- jagged rock spikes jut up through the street
+			groundcrack = { parts = 6, fx = { dust = 3, rock = 2 } }, -- a crack web splits the ground, chunks pop up
+			whirlpool = { parts = 4, fx = { bubble = 3 } }, -- water rings spin round and drain into the middle
+			foamburst = { parts = 5, fx = { bubble = 4 } }, -- a ring of white foam bursts out, droplets flung
+			waterspout = { parts = 3, fx = { bubble = 3, smoke = 1 } }, -- a spout of water shoots up and rains down
+			-- Brawler: impact rings and dust shockwaves; Martial: speed lines and afterimages
+			impactring = { parts = 3, fx = { dust = 2, shock = 1 } }, -- rings stand up off the hit, a dust puff
+			powstar = { parts = 6, fx = { star = 1, dust = 2 } }, -- a fat comic impact star with rings round it
+			dustwave = { parts = 4, fx = { dust = 5, shock = 1 } }, -- a wall of dust rolls out in a ring
+			palmprint = { parts = 3, fx = { wisp = 2 } }, -- a glowing palm print stamps on the target, a ring off it
+			speedstrike = { parts = 6, fx = { wisp = 1 } }, -- speed lines rush in to the hit from every side
+			kiwave = { parts = 4, fx = { wisp = 3, flame = 1 } }, -- rings of ki roll out flat and flare up
+			-- Juggernaut: heavy steel sparks and metal dents; Mind: psychic ripples and floating debris
+			girderclang = { parts = 3, fx = { spark = 4 } }, -- a steel beam's flash and a clanging ring
+			dent = { parts = 4, fx = { spark = 3, dust = 1 } }, -- a dented steel plate stamps on the hit, rivets pop
+			steelspray = { parts = 2, fx = { spark = 8 } }, -- a fan of heavy orange sparks sprays off the hit
+			debrisorbit = { parts = 5, fx = { rock = 1 } }, -- bits of street float up and circle the target
+			mindwarp = { parts = 3, fx = { glyph = 1 } }, -- the air round the target bends in wobbling rings
+			psicrush = { parts = 4, fx = { implode = 1, rock = 1 } }, -- rings crush in on the target, debris lifts
+			-- Light: prisms, beams and lens flares; Blade: slash arcs and sword-light
+			rainbow = { parts = 6, fx = { star = 1 } }, -- a prism's colours fan up out of the hit
+			lightshaft = { parts = 2, fx = { wisp = 2, star = 1 } }, -- a shaft of light drops from the sky onto it
+			glare = { parts = 3, fx = { glow = 1, star = 2 } }, -- a lens-flare glare: a bright cross and rings
+			sliceline = { parts = 3, fx = { slash = 2 } }, -- a thin bright line slices through, the halves shift
+			crossarc = { parts = 4, fx = { slash = 1, spark = 2 } }, -- two crescent arcs cross on the target
+			bladerain = { parts = 6, fx = { spark = 2 } }, -- small swords of light rain down and stick round it
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -257,6 +296,58 @@ return {
 			mirrorpane = { parts = 3, fx = { mirrorglint = 2 } }, -- a tall mirror pane flashes beside the hero
 			echoripple = { parts = 4, fx = { mirrorglint = 1 } }, -- rings ripple out from the open palm
 			liquidrise = { parts = 6, fx = { quickdrop = 3 } }, -- quicksilver columns rise off the street round the hero
+			-- the original eleven paths' own (the distinctness pass, 2026-11-21)
+			stormcoil = { parts = 4, fx = { crackle = 1 } }, -- a lightning coil winds up the casting arm
+			ionburst = { parts = 4, fx = { crackle = 1, spark = 2 } }, -- arcs crackle up off the ground round the feet
+			staticup = { parts = 5, fx = { spark = 2 } }, -- static stands the body's edges on end, sparks jump off
+			thunderhead = { parts = 3, fx = { smoke = 3, crackle = 1 } }, -- a storm cloud swells overhead, lit inside
+			icebloom = { parts = 5, fx = { flake = 1 } }, -- an ice flower of crystals opens at the hand
+			frostbreath = { parts = 2, fx = { smoke = 3, flake = 1 } }, -- a cone of frost fog breathed ahead
+			rimecoat = { parts = 5, fx = { flake = 2 } }, -- frost plates creep up the body and set
+			crystalgrip = { parts = 4, fx = { shard = 1 } }, -- a crystal grows out of the gripping hand
+			snowswirl = { parts = 4, fx = { flake = 4, smoke = 1 } }, -- snow whirls up round the body in a spiral
+			fireflick = { parts = 3, fx = { ember = 1 } }, -- flame licks off the fingertips
+			flametongue = { parts = 5, fx = { flame = 1, ember = 1 } }, -- tongues of flame lick up from the feet
+			emberwhirl = { parts = 5, fx = { ember = 3 } }, -- embers whirl round the body in a ring
+			heatshimmer = { parts = 2, fx = { ember = 1, smoke = 1 } }, -- a heat haze wobbles round the hero
+			sunflare = { parts = 4, fx = { flame = 1, ember = 2 } }, -- a ring of solar flame loops up over the hands
+			rockfist = { parts = 4, fx = { rock = 1 } }, -- stones clamp round the fist like a rock glove
+			dustdevil = { parts = 4, fx = { dust = 4 } }, -- a dust devil spins up round the feet
+			boulderrise = { parts = 5, fx = { dust = 2 } }, -- rock chunks tear up out of the street and hang
+			faultline = { parts = 5, fx = { dust = 2 } }, -- a crack races out ahead along the ground
+			quakestomp = { parts = 6, fx = { dust = 3, rock = 2 } }, -- the stomp splits a star of cracks, chunks jump
+			waterarc = { parts = 4, fx = { bubble = 1 } }, -- an arc of water whips over the casting hand
+			dropring = { parts = 6, fx = { bubble = 1 } }, -- a ring of droplets hangs round the body, then drops
+			foamcurl = { parts = 4, fx = { bubble = 2 } }, -- curls of foam roll round the feet
+			raincloud = { parts = 3, fx = { bubble = 2, smoke = 1 } }, -- a small raincloud swells overhead and drips
+			surfcrest = { parts = 5, fx = { bubble = 2 } }, -- a crest of wave curls up behind the hero, foam on top
+			knuckles = { parts = 3, fx = { dust = 1 } }, -- the fist clenches, an impact ring snaps round the knuckles
+			bullrush = { parts = 4, fx = { dust = 2 } }, -- head down: dust bursts off the shoulders and heels
+			flexrings = { parts = 4, fx = {} }, -- rings of force tighten round the arms as they flex
+			dustkick = { parts = 3, fx = { dust = 3 } }, -- a dust shockwave kicks out from the planted feet
+			warcry = { parts = 3, fx = { dust = 2 } }, -- rings of a roar blast out from the head, dust shakes off
+			speedlines = { parts = 5, fx = {} }, -- speed lines streak back past the body
+			ghoststep = { parts = 3, fx = { wisp = 1 } }, -- see-through afterimages of the hero flicker in a row
+			kiflare = { parts = 3, fx = { wisp = 2, flame = 1 } }, -- ki flares up off the body like a flame
+			lotus = { parts = 6, fx = { wisp = 1 } }, -- a lotus of light opens under the hero, petal by petal
+			rivetfist = { parts = 4, fx = { spark = 1 } }, -- a steel gauntlet clamps over the fist, rivets glow
+			sparkgrind = { parts = 2, fx = { spark = 4 } }, -- sparks grind off the dragged metal
+			steamvent = { parts = 3, fx = { smoke = 3 } }, -- steam blasts out of two back vents
+			plating = { parts = 5, fx = { spark = 1 } }, -- steel plates slam onto the body one by one, clank
+			siegeplates = { parts = 6, fx = { smoke = 2, spark = 2 } }, -- big plates lock the legs to the ground
+			thirdeye = { parts = 3, fx = { glyph = 1 } }, -- an eye of light opens on the brow
+			levitate = { parts = 5, fx = {} }, -- bits of street float up round the hero
+			psiripple = { parts = 4, fx = {} }, -- rings ripple out from the head
+			mindstorm = { parts = 6, fx = { glyph = 1, rock = 1 } }, -- debris swirls up round the head in rings
+			lensflare = { parts = 3, fx = { star = 1 } }, -- a lens flare: a bright star and a row of rings
+			prismcast = { parts = 4, fx = { star = 1 } }, -- a glass prism turns at the hand, colours fan out
+			sunhalo = { parts = 3, fx = { star = 1, wisp = 1 } }, -- a sun disc rises behind the head
+			solarflare = { parts = 4, fx = { glow = 1 } }, -- a white burst with long flare streaks
+			bladehalo = { parts = 6, fx = { star = 1 } }, -- a ring of light blades spins up overhead
+			drawgleam = { parts = 2, fx = { spark = 1 } }, -- sword-light runs down the arm like a blade being drawn
+			arcfan = { parts = 5, fx = { slash = 1 } }, -- crescent slash arcs fan out ahead
+			swordring = { parts = 6, fx = { spark = 1 } }, -- swords of light circle the hero, points out
+			skycleave = { parts = 3, fx = { slash = 1, glow = 1 } }, -- a sword of light rises straight up, huge
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -272,61 +363,142 @@ return {
 		-- the screen moments' timings (s)
 		screen = { bars = 0.9, lines = 0.35, slash = 0.4, vignette = 0.6, pulse = 0.12, roar = 0.18 },
 	},
+	-- The original eleven paths' signatures (the distinctness pass, 2026-11-21; nate: "A lot of them look very samey."
+	-- and "Our effects and abilities and powers and attacks need to be distinct, cinematic, high quality."): drawn by
+	-- AbilityFx on every move of the path, on top of its recipe: `cast` with the flourish, `hit` on every hit and
+	-- `super` (the path's biggest beat) with a super's flourish. Costs at the high preset, like the kit's rows; the
+	-- budget tests count them (FxPlan.moveCost with the set). No other path draws these. PLACEHOLDER ART.
+	sig = {
+		Volt = { -- Storm: forked arcs and a thunder flash
+			name = "forkarc",
+			cast = { parts = 3, fx = { crackle = 1 } },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { crackle = 3, glow = 1 } },
+		},
+		Frost = { -- crystal growth and frost fog
+			name = "rime",
+			cast = { parts = 3, fx = { smoke = 1 } },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { smoke = 4, flake = 4 } },
+		},
+		Fire = { -- licking flames, embers and heat haze
+			name = "blaze",
+			cast = { parts = 3, fx = { ember = 1 } },
+			hit = { parts = 1, fx = { ember = 1 } },
+			super = { parts = 8, fx = { flame = 3, ember = 4 } },
+		},
+		Earth = { -- rock chunks and ground cracks
+			name = "quake",
+			cast = { parts = 3, fx = { dust = 1 } },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { rock = 4, dust = 4 } },
+		},
+		Tide = { -- water arcs, foam and droplets
+			name = "surf",
+			cast = { parts = 3, fx = { bubble = 1 } },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { bubble = 6, smoke = 2 } },
+		},
+		Titan = { -- Brawler: impact rings and dust shockwaves
+			name = "shockring",
+			cast = { parts = 2, fx = { dust = 1 } },
+			hit = { parts = 1, fx = { dust = 1 } },
+			super = { parts = 6, fx = { dust = 8, shock = 1 } },
+		},
+		Martial = { -- speed lines and afterimages
+			name = "rush",
+			cast = { parts = 3, fx = {} },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { wisp = 4 } },
+		},
+		Juggernaut = { -- heavy steel sparks and metal dents
+			name = "forge",
+			cast = { parts = 2, fx = { spark = 1 } },
+			hit = { parts = 1, fx = { spark = 1 } },
+			super = { parts = 8, fx = { spark = 6, smoke = 2 } },
+		},
+		Mind = { -- psychic ripples and floating debris
+			name = "psyche",
+			cast = { parts = 3, fx = {} },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { rock = 3, glyph = 1 } },
+		},
+		Light = { -- prisms, beams and lens flares
+			name = "prism",
+			cast = { parts = 3, fx = { star = 1 } },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { star = 4, glow = 1 } },
+		},
+		Blade = { -- slash arcs and sword-light
+			name = "edge",
+			cast = { parts = 2, fx = {} },
+			hit = { parts = 2, fx = {} },
+			super = { parts = 8, fx = { slash = 4, spark = 3 } },
+		},
+	},
 	moves = {
-		-- Volt: the slice keeps its path look; each move adds its own on top
-		ZapBolt = { flair = "flash", hit = "sparks", trail = "zigzag", size = 0.8 },
-		ChainLightning = { flair = "lines", hit = "starburst", trail = "twin" },
-		DashStrike = { flair = "burst", hit = "ring", trail = "ribbon" },
-		StaticField = { flair = "sigil", hit = "cage" },
-		ArcFlash = { flair = "fan", hit = "cross" },
-		Overcharge = { flair = "spin", hit = "bloom" },
-		GroundSpark = { flair = "crack", hit = "pillar", trail = "beads" },
-		ThunderDrop = { flair = "halo", hit = "crater", screen = "flash", size = 1.4 },
+		-- Volt (shown Storm): the slice keeps its path look; each move adds its own on top, with the signature (sig.Volt)
+		-- The original eleven paths' recipes were reworked in the distinctness pass (2026-11-21, notes/Fx Audit.md): no
+		-- move of theirs shares its flair and hit, or its flair, shape and trail, with any other power
+		ZapBolt = { flair = "stormcoil", hit = "sparks", trail = "zigzag", size = 0.8 },
+		ChainLightning = { flair = "lines", hit = "ballspark", trail = "twin" },
+		DashStrike = { flair = "burst", hit = "tesla", trail = "ribbon" },
+		StaticField = { flair = "ionburst", hit = "cage" },
+		ArcFlash = { flair = "orbs", hit = "rays" },
+		Overcharge = { flair = "staticup", hit = "bloom" },
+		GroundSpark = { flair = "crack", hit = "lichtenberg", trail = "beads" },
+		ThunderDrop = { flair = "thunderhead", hit = "crater", screen = "thunder", size = 1.5 },
 		-- Frost
-		IceShard = { flair = "flash", hit = "shards", trail = "sparkle", size = 0.8 },
-		FreezeBeam = { flair = "rune", hit = "bloom", trail = "twin" },
-		IceSlide = { flair = "dust", hit = "petals" },
-		FrostNova = { flair = "crack", hit = "ring", size = 1.2 },
-		SnowWall = { flair = "pillar", hit = "cage" },
-		GlacierArmor = { flair = "spin", hit = "shatter" },
-		Shatter = { flair = "orbs", hit = "starburst", trail = "spiral", mark = "prism", size = 1.3 },
-		BlizzardDome = { flair = "sigil", hit = "rune", screen = "vignette", size = 1.4 },
+		IceShard = { flair = "icebloom", hit = "shards", trail = "sparkle", size = 0.8 },
+		FreezeBeam = { flair = "frostbreath", hit = "bloom", trail = "twin" },
+		IceSlide = { flair = "dust", hit = "snowpuff" },
+		FrostNova = { flair = "crack", hit = "icespikes", size = 1.2 },
+		SnowWall = { flair = "pillar", hit = "iceblock" },
+		GlacierArmor = { flair = "rimecoat", hit = "shatter" },
+		Shatter = { flair = "crystalgrip", hit = "starburst", trail = "spiral", mark = "prism", size = 1.3 },
+		BlizzardDome = { flair = "snowswirl", hit = "rune", screen = "whiteout", size = 1.5 },
 		-- Fire
-		FlareShot = { flair = "flash", hit = "bloom", trail = "comet", size = 0.8 },
-		FlameJets = { flair = "vent", hit = "ring" },
-		FireWhip = { flair = "lines", hit = "cross", trail = "spiral" },
-		EmberRing = { flair = "sigil", hit = "petals" },
-		Flashpoint = { flair = "orbs", hit = "crater", trail = "beads", mark = "pow", size = 1.3 },
-		HeatHaze = { flair = "burst", hit = "spiral" },
-		PhoenixDive = { flair = "wings", hit = "pillar", trail = "ribbon", size = 1.2 },
-		Sunfall = { flair = "halo", hit = "rays", screen = "pulse", size = 1.4 },
+		FlareShot = { flair = "fireflick", hit = "bloom", trail = "comet", size = 0.8 },
+		FlameJets = { flair = "flametongue", hit = "ring" },
+		FireWhip = { flair = "fan", hit = "flamelick", trail = "spiral" },
+		EmberRing = { flair = "emberwhirl", hit = "petals" },
+		Flashpoint = { flair = "orbs", hit = "cinderburst", trail = "beads", mark = "pow", size = 1.3 },
+		HeatHaze = { flair = "heatshimmer", hit = "spiral" },
+		PhoenixDive = { flair = "wings", hit = "firering", trail = "ribbon", size = 1.2 },
+		Sunfall = { flair = "sunflare", hit = "crater", screen = "heatwave", size = 1.5 },
 		-- Earth
-		PebbleBarrage = { flair = "dust", hit = "shatter", trail = "beads", size = 0.8 },
-		RockRide = { flair = "vent", hit = "ring" },
-		StonePillar = { flair = "pillar", hit = "crater", cast = "footprint" },
-		Quicksand = { flair = "spin", hit = "spiral" },
-		MudWave = { flair = "crack", hit = "splash", trail = "wake" },
-		VineSnare = { flair = "sigil", hit = "cage" },
-		Sandstorm = { flair = "burst", hit = "petals" },
-		Overgrowth = { flair = "rune", hit = "bloom", screen = "vignette", size = 1.4 },
+		PebbleBarrage = { flair = "rockfist", hit = "shatter", trail = "beads", size = 0.8 },
+		RockRide = { flair = "boulderrise", hit = "ring" },
+		StonePillar = { flair = "pillar", hit = "rockjut", cast = "footprint" },
+		Quicksand = { flair = "dust", hit = "mudsplat" },
+		MudWave = { flair = "faultline", hit = "splash", trail = "wake" },
+		VineSnare = { flair = "orbs", hit = "cage" },
+		Sandstorm = { flair = "dustdevil", hit = "petals" },
+		Overgrowth = { flair = "quakestomp", hit = "groundcrack", screen = "rumble", size = 1.5 },
 		-- Tide
-		WaterJet = { flair = "flash", hit = "splash", trail = "twin", size = 0.8 },
-		WaveSurf = { flair = "vent", hit = "ring" },
+		WaterJet = { flair = "waterarc", hit = "splash", trail = "twin", size = 0.8 },
+		WaveSurf = { flair = "surfcrest", hit = "foamburst" },
 		BubblePrison = { flair = "orbs", hit = "bubble", trail = "spiral" },
-		Riptide = { flair = "spin", hit = "spiral" },
-		Geyser = { flair = "crack", hit = "pillar", trail = "beads" },
-		HealingRain = { flair = "halo", hit = "petals" },
-		TideMirror = { flair = "rune", hit = "shards" },
-		Tsunami = { flair = "lines", hit = "bloom", trail = "wake", screen = "bars", size = 1.4 },
+		Riptide = { flair = "foamcurl", hit = "whirlpool" },
+		Geyser = { flair = "crack", hit = "waterspout", trail = "beads" },
+		HealingRain = { flair = "raincloud", hit = "petals" },
+		TideMirror = { flair = "dropring", hit = "shards" },
+		Tsunami = { flair = "lines", hit = "bloom", trail = "wake", screen = "undertow", size = 1.5 },
 		-- Blade
-		BladeSlash = { flair = "flash", hit = "sparks", size = 0.8 },
-		FlashStep = { flair = "lines", hit = "cross", trail = "ribbon" },
-		CrescentWave = { flair = "fan", hit = "ring", trail = "wake" },
-		RisingBlade = { flair = "wings", hit = "pillar" },
-		ThousandCuts = { flair = "spin", hit = "starburst" },
+		BladeSlash = { flair = "drawgleam", hit = "sparks", size = 0.8 },
+		FlashStep = { flair = "lines", hit = "crossarc", trail = "ribbon" },
+		CrescentWave = { flair = "arcfan", hit = "ring", trail = "wake" },
+		RisingBlade = { flair = "wings", hit = "bladerain" },
+		ThousandCuts = { flair = "spin", hit = "sliceline" },
 		ParryStance = { flair = "rune", hit = "shatter" },
-		BladeStorm = { flair = "sigil", hit = "spiral" },
-		HeavenSplitter = { flair = "pillar", hit = "rays", trail = "twin", screen = "slash", size = 1.4 },
+		BladeStorm = { flair = "swordring", hit = "spiral" },
+		HeavenSplitter = {
+			flair = "skycleave",
+			hit = "rays",
+			trail = "twin",
+			screen = "splitscreen",
+			size = 1.5,
+		},
 		-- Marksman (id Gunslinger, the Rogue rework 2026-11-21): conjured rounds of light, rifling and scopes
 		TwinPistols = { flair = "conjure", hit = "sparks", trail = "sparkle", size = 0.8 },
 		RecoilJump = { flair = "lines", hit = "ring" },
@@ -355,32 +527,32 @@ return {
 		WallRunStrike = { flair = "sigil", hit = "cage" },
 		Eclipse = { flair = "halo", hit = "rays", screen = "pulse", size = 1.5 },
 		-- Titan
-		PunchCombo = { flair = "flash", hit = "starburst", size = 0.8 },
-		LiftAndThrow = { flair = "dust", hit = "crater" },
-		GroundSlam = { flair = "vent", hit = "ring", size = 1.2 },
-		ShoulderCharge = { flair = "lines", hit = "shatter", trail = "wake" },
-		Brace = { flair = "spin", hit = "cage" },
-		Haymaker = { flair = "burst", hit = "bloom", size = 1.4 },
-		RallyRoar = { flair = "halo", hit = "rays" },
-		MeteorLeap = { flair = "pillar", hit = "sparks", trail = "comet", screen = "pulse", size = 1.4 },
+		PunchCombo = { flair = "knuckles", hit = "starburst", size = 0.8 },
+		LiftAndThrow = { flair = "dustkick", hit = "crater" },
+		GroundSlam = { flair = "vent", hit = "dustwave", size = 1.2 },
+		ShoulderCharge = { flair = "bullrush", hit = "impactring", trail = "wake" },
+		Brace = { flair = "flexrings", hit = "cage" },
+		Haymaker = { flair = "burst", hit = "powstar", size = 1.4 },
+		RallyRoar = { flair = "warcry", hit = "rays" },
+		MeteorLeap = { flair = "pillar", hit = "sparks", trail = "comet", screen = "meteorfall", size = 1.5 },
 		-- Martial
-		KiStrike = { flair = "flash", hit = "starburst", size = 0.8 },
-		SkyStep = { flair = "dust", hit = "ring" },
+		KiStrike = { flair = "speedlines", hit = "starburst", size = 0.8 },
+		SkyStep = { flair = "wings", hit = "speedstrike" },
 		KiBlast = { flair = "orbs", hit = "bloom", trail = "spiral", size = 1.2 },
-		HundredFists = { flair = "lines", hit = "sparks" },
-		CounterPalm = { flair = "rune", hit = "cross" },
+		HundredFists = { flair = "ghoststep", hit = "sparks" },
+		CounterPalm = { flair = "kiflare", hit = "palmprint" },
 		DragonRise = { flair = "pillar", hit = "pillar" },
-		SpiritFocus = { flair = "spin", hit = "petals" },
-		HeavenfallBeam = { flair = "burst", hit = "crater", trail = "twin", screen = "lines", size = 1.4 },
+		SpiritFocus = { flair = "lotus", hit = "petals" },
+		HeavenfallBeam = { flair = "burst", hit = "kiwave", trail = "twin", screen = "kiburst", size = 1.5 },
 		-- Juggernaut
-		GauntletSmash = { flair = "flash", hit = "sparks", size = 0.8 },
-		Unstoppable = { flair = "lines", hit = "shatter", trail = "wake" },
-		IronHide = { flair = "spin", hit = "cage" },
-		GirderSwing = { flair = "fan", hit = "starburst", size = 1.2 },
-		ShockwaveStomp = { flair = "crack", hit = "ring", size = 1.2 },
-		Bulldoze = { flair = "dust", hit = "crater", trail = "smoke" },
-		Challenge = { flair = "halo", hit = "rays" },
-		SiegeMode = { flair = "vent", hit = "pillar", screen = "bars", size = 1.4 },
+		GauntletSmash = { flair = "rivetfist", hit = "sparks", size = 0.8 },
+		Unstoppable = { flair = "lines", hit = "dent", trail = "wake" },
+		IronHide = { flair = "plating", hit = "cage" },
+		GirderSwing = { flair = "sparkgrind", hit = "girderclang", size = 1.2 },
+		ShockwaveStomp = { flair = "dust", hit = "ring", size = 1.2 },
+		Bulldoze = { flair = "vent", hit = "steelspray", trail = "smoke" },
+		Challenge = { flair = "steamvent", hit = "rays" },
+		SiegeMode = { flair = "siegeplates", hit = "pillar", screen = "ironcurtain", size = 1.5 },
 		-- Colossus
 		GiantSwipe = { flair = "fan", hit = "shatter", size = 0.9 },
 		GiantStride = { flair = "dust", hit = "crater" },
@@ -413,12 +585,12 @@ return {
 		-- Mind
 		PsiBolt = { flair = "flash", hit = "rune", trail = "wake", size = 0.8 },
 		PsiPlatform = { flair = "rune", hit = "ring" },
-		Telekinesis = { flair = "lines", hit = "shatter" },
-		Override = { flair = "halo", hit = "cage", trail = "zigzag", head = "lens" },
-		MindShield = { flair = "spin", hit = "bubble" },
-		PsychicLink = { flair = "orbs", hit = "starburst" },
+		Telekinesis = { flair = "levitate", hit = "debrisorbit" },
+		Override = { flair = "thirdeye", hit = "cage", trail = "zigzag", head = "lens" },
+		MindShield = { flair = "psiripple", hit = "bubble" },
+		PsychicLink = { flair = "lines", hit = "mindwarp" },
 		Foresight = { flair = "sigil", hit = "rays" },
-		PsychicStorm = { flair = "burst", hit = "crater", screen = "pulse", size = 1.4 },
+		PsychicStorm = { flair = "mindstorm", hit = "psicrush", screen = "psiwarp", size = 1.5 },
 		-- Soul (id Spirit, the rework 2026-11-21): each move its own over the path's cores, soul rends and spectres
 		GuardianJab = { flair = "palm", hit = "sparks", size = 0.8 },
 		SpiritRide = { flair = "exodus", hit = "ring" },
@@ -429,14 +601,14 @@ return {
 		SpiritSwap = { flair = "orbs", hit = "corebreak", cast = "rip", size = 1.2 },
 		AscendedGuardian = { flair = "sigil", hit = "pillar", screen = "vignette", size = 1.5 },
 		-- Light
-		LightLance = { flair = "flash", hit = "starburst", trail = "sparkle", size = 0.8 },
-		LightRail = { flair = "lines", hit = "ring" },
-		PrismBeam = { flair = "fan", hit = "shards", trail = "twin" },
-		RadiantHeal = { flair = "orbs", hit = "petals" },
-		Flash = { flair = "burst", hit = "bloom" },
-		Sanctuary = { flair = "sigil", hit = "pillar" },
-		HaloBlades = { flair = "spin", hit = "cross" },
-		Dawnburst = { flair = "wings", hit = "rays", screen = "lines", size = 1.4 },
+		LightLance = { flair = "lensflare", hit = "starburst", trail = "sparkle", size = 0.8 },
+		LightRail = { flair = "lines", hit = "petals" },
+		PrismBeam = { flair = "prismcast", hit = "shards", trail = "twin" },
+		RadiantHeal = { flair = "orbs", hit = "rainbow" },
+		Flash = { flair = "solarflare", hit = "glare" },
+		Sanctuary = { flair = "sunhalo", hit = "lightshaft" },
+		HaloBlades = { flair = "bladehalo", hit = "cross" },
+		Dawnburst = { flair = "wings", hit = "rays", screen = "dawnflare", size = 1.5 },
 		-- Nature (2026-11-21): every move its own flair, hit and trail over the path's thorn darts, thorn bursts and
 		-- bloom; the casts that need their own flourish swap it (sprout, pollen, bark)
 		ThornVolley = { flair = "flash", hit = "thorns", trail = "twin", size = 0.8 },
