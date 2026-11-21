@@ -38,9 +38,10 @@ return function(T: any)
 	local function imported(sim: any, id: number): boolean
 		local art = sim.RS:FindFirstChild("Art")
 		local lib = art and art:FindFirstChild("Weapons")
-		return lib ~= nil and WeaponMesh.ready(Config, id, function(n)
-			return lib:FindFirstChild(n, true) ~= nil
-		end)
+		return lib ~= nil
+			and WeaponMesh.ready(Config, id, function(n)
+				return lib:FindFirstChild(n, true) ~= nil
+			end)
 	end
 
 	test("Weapon sim: every weapon is whole, welded and turned in game", function()
@@ -66,8 +67,17 @@ return function(T: any)
 								weld ~= nil and weld.Part0 and weld.Part0.Parent == char,
 								w[3] .. ": a part welded to its hero"
 							)
-							check(not d.Anchored and d.Massless and not d.CanCollide, w[3] .. ": loose-free part")
-							check((d.CFrame.Position - char:GetPivot().Position).Magnitude < 10, w[3] .. ": on the hero")
+							check(
+								not d.Anchored and d.Massless and not d.CanCollide,
+								w[3] .. ": loose-free part"
+							)
+							check(
+								weld ~= nil
+									and weld.Part0 ~= nil
+									and (d.CFrame.Position - (weld.Part0 :: any).CFrame.Position).Magnitude
+										< 8,
+								w[3] .. ": near the body part it is welded to"
+							)
 						end
 					end
 					check(n >= 3, w[3] .. ": the fallback has its parts (" .. n .. ")")
@@ -140,7 +150,12 @@ return function(T: any)
 		check(stray == 0, "no weapon piece at the origin")
 		check(
 			looks == #Config.Weapons.list * 4 and pieces > 600 and pending <= 16,
-			string.format("all looks built (%d looks, %d pieces, %d waiting on the import)", looks, pieces, pending)
+			string.format(
+				"all looks built (%d looks, %d pieces, %d waiting on the import)",
+				looks,
+				pieces,
+				pending
+			)
 		)
 	end)
 

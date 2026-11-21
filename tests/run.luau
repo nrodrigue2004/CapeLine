@@ -6458,7 +6458,15 @@ if placePath then
 				local list = meshFields(cfg, {})
 				check(#list > 0, name .. " names its meshes")
 				for _, mesh in list do
-					meshIn(set, mesh, name)
+					-- the arsenal 4 (2026-11-21, ids 37 to 40) wait for nate's Weapons.fbx import: until then none of
+					-- their meshes is in the set and WeaponMesh.ready draws their part fallback (PLACEHOLDER ART)
+					local wid = if name == "Weapons" then tonumber(string.match(mesh, "^W(%d+)_")) else nil
+					local pending = wid ~= nil
+						and wid > 36
+						and set:FindFirstChild(Config.WeaponArt[wid].pieces[1].mesh, true) == nil
+					if not pending then
+						meshIn(set, mesh, name)
+					end
 				end
 			end
 		end

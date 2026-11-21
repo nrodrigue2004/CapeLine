@@ -1866,7 +1866,7 @@ if "--styles" in sys.argv:
 
 PX = int(sys.argv[sys.argv.index("--px") + 1]) if "--px" in sys.argv else (220 if FAST else 300)
 SAMPLES = 10 if FAST else 28
-cols = 6
+cols = max(6, math.ceil(math.sqrt(len(ids))))  # 40 weapons: 7 x 6, wider than tall so the camera frames it
 rows = (len(ids) + cols - 1) // cols
 setup((cols * PX, rows * PX), SAMPLES)
 OUT = os.path.join(kit.ROOT, "preview")

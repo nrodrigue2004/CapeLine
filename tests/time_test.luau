@@ -390,8 +390,8 @@ return function(T: any)
 		for _, id in TIME do
 			local ic = Config.Icons.ability[id]
 			check(
-				ic ~= nil and ic[1] == 11 and ic[1] == #Config.Icons.sheets,
-				id .. " is on the new sheet 11"
+				ic ~= nil and ic[1] == 11,
+				id .. " is on the new sheet 11 (the arsenal 4's weapons went on 12 after it)"
 			)
 		end
 		check(Config.Icons.sheets[11].file == "icons_11.png", "sheet 11")

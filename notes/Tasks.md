@@ -2956,3 +2956,30 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Time): the clock faces, cogs, dome, sky clock and afterimages are part-built shapes plus the effects library's sand and chime sheets until the VFX pass (Fx.CombatFx, Fx.AbilityFx, Fx.TimeFx); the Time cast clips are hand-keyed (HeroMoves) like the rest.
 - PLACEHOLDER SOUND (Time): Config.Audio.paths.Time plays other recordings at its own pitch (Light cast and super, Mind hit and charge); add P["Time"] to art/audio/build.py (ticks, chimes, a big bell, sand from the CC0 packs), rebuild the Hits atlas and upload it.
 - UPLOAD (nate): art/export/icons/icons_11.png (the Time icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+
+## Studio list: the arsenal 4 weapons (2026-11-21, Everything Left 801)
+980. WEAPON RACK: the Rack lists Trident (2,500), Orb Scepter (2,500), Trick Cards (2,500) and Skyrend (3,500) for Credits with their icons (after the icons_12 upload) and pictures (after the Thumbs_11 upload); none is Exotic, none in the Robux shop; the creator's free pick offers them too.
+981. TRIDENT HOLD: hold the Trident standing, running and jumping: both hands on the shaft, no twisted wrists or elbows; the wind-up of Forked Tempest keeps both hands on (the two-handed wind-up is new for every pole and hilt weapon).
+982. TRIDENT M1 Tide Thrusts: jab, thrust, rising jab, lunge; water streaks off the tines; the 4th hit lands hardest.
+983. TRIDENT Z Maelstrom Drill: a spinning drive forward with a spiral of water rings; robots on the way are hit and pushed; walls in the way crack.
+984. TRIDENT X Riptide Return: the off hand lets go, the trident flies out spinning (the one in your hand disappears) and comes back to the hand; robots on the line are hit going out and again coming back.
+985. TRIDENT C Geyser Spike: a plunge into the street, a geyser bursts at the aimed spot for 1.5 s: robots thrown up, a hard last burst, the street and walls round it break.
+986. TRIDENT V Forked Tempest: a short wind-up, then a wide sweep with three forks of lightning; robots stunned, buildings in the cone break.
+987. SKYREND HOLD: the great blade held two-handed on the hilt, standing, running and jumping, no twisted arms; it reads as oversized next to the Greatsword.
+988. SKYREND M1 Rend Combo: heavy, cross, rising, finisher; afterimages of the blade; the finisher lands hardest.
+989. SKYREND Z Mountain Cleave: a long wind-up with both hands on, then a giant crescent; the street cracks along it and robots are thrown back.
+990. SKYREND X Skyfall Crash: a leap up and a crash down where you aim: a crater, a shock ring, rocks thrown up, robots thrown up, buildings at the landing break.
+991. SKYREND C Crescent Gale: a towering crescent of light flies 55 studs and cuts robots on its line. SKYREND V Sky Rend: a long wind-up, a colossal ghost blade falls along a 70-stud line, a screen slash for you (none with Reduce flashing), robots stunned, everything on the line breaks.
+992. ORB SCEPTER: M1 Orb Bolts (glowing orbs with a halo), Z Seeker Orbs (three orbs curve out and jump between up to 4 robots), X Wisp Orbit (a wisp circles you for 6 s and zaps the nearest robot, cracking walls round it), C Warding Circle (a rune circle with glyph pillars: robots slowed, allies inside take less damage), V Orb Nova (the orb rises, shrinks and bursts: robots thrown back, a flash for you).
+993. TRICK CARDS: M1 Card Flick (a spinning card, hands alternate), Z Fanned Deal (seven cards fan out flat), X Sticky Aces (a card sticks to a robot, blinks and pops 1.5 s later hurting robots round it), C Card Wall (giant cards burst up out of the street in a row, robots thrown up, buildings on the line break), V Card Storm (a whirlwind of cards at the aimed spot for 4 s, robots slowed, a hard last burst).
+994. MASTERY: a fresh copy of each new weapon has M1 and Z at once; X opens at 25 Mastery, C at 75, V at 150; then Z X C V rank 2 to 5 in POWERS like a power.
+995. TOUCH: on a phone, with each new weapon held, the four skill buttons cast Z X C V, M1 is the attack button, the Riptide Return and Skyfall Crash aim where the phone aims; no button overlaps.
+996. PHONE BUDGET: on the low preset with four heroes casting Card Storm, Wisp Orbit, Sky Rend and Forked Tempest together: smooth frame rate, the effects thin out rather than stall; the Wisp Orbit and Card Storm run one frame loop each.
+997. OTHERS: a second player sees your new weapons' moves, the thrown trident, the ghost blade and the card storm (without your screen slash or flash).
+998. MESHES: after nate imports the new art/export/Weapons.fbx (all 40 weapons; replace ReplicatedStorage.Art.Weapons) and Claude pulls it, the four show their Blender meshes and baked textures instead of the part fallback; until then the part fallback (PLACEHOLDER ART) shows, with the hero's emblem on the trident's socket, the scepter's collar, the card case and the blade.
+999. SOUNDS AND LOOKS: each new weapon's cast and hit sound plays (tide, arcane, cards, colossal; recordings shared with paths until their own) and each has its own colour and comic words (SPLOOSH!-style for the trident, not the steel power's look).
+- PLACEHOLDER ART (arsenal 4): the signature moments (Fx.WeaponSigFx) are part-built shapes plus the effects library's sheets until the VFX pass; the weapons draw WeaponKit's part fallback until the Weapons.fbx import; the move clips are hand-keyed HeroMoves poses.
+- PLACEHOLDER SOUND (arsenal 4): Config.Audio.weapons tide, arcane, cards and colossal reuse path recordings (Tide, Mind, Blade, Light, heavy).
+- UPLOAD (nate): art/export/icons/icons_12.png (the arsenal 4's icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+- UPLOAD (nate): art/export/thumbs/Thumbs_11.png (the arsenal 4's pictures) with `python3 -I art/thumbs/upload.py`, then `python3 art/thumbs/patch.py --ids`.
+- IMPORT (nate): art/export/Weapons.fbx again (all 40; same steps as "Weapon meshes" above), then Claude pulls art/models/Weapons.rbxm and runs `python3 -I art/upload/meshcheck.py Weapons`.

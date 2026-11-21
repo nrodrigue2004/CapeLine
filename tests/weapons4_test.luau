@@ -38,13 +38,25 @@ return function(T: any)
 			check(w.family ~= "exotic", w.name .. " is not Exotic (nate: these are Rack weapons)")
 			check(w.price ~= nil and w.price > 0, w.name .. " has a Credit price at the Rack")
 			check(WeaponRules.playable(Config, id), w.name .. " is playable")
-			check(WeaponRules.freePickOk(Config, id), w.name .. " can be the creator's free pick like any Rack weapon")
+			check(
+				WeaponRules.freePickOk(Config, id),
+				w.name .. " can be the creator's free pick like any Rack weapon"
+			)
 			for key, p in Config.Shop.products do
-				check(not (p.kind == "weapon" and p.weapon == id), w.name .. " is never sold for Robux (" .. key .. ")")
+				check(
+					not (p.kind == "weapon" and p.weapon == id),
+					w.name .. " is never sold for Robux (" .. key .. ")"
+				)
 			end
 		end
-		check(WeaponRules.get(Config, 37).family == "two" and WeaponRules.get(Config, 40).family == "two", "two-handers")
-		check(WeaponRules.get(Config, 38).family == "ranged" and WeaponRules.get(Config, 39).family == "ranged", "ranged")
+		check(
+			WeaponRules.get(Config, 37).family == "two" and WeaponRules.get(Config, 40).family == "two",
+			"two-handers"
+		)
+		check(
+			WeaponRules.get(Config, 38).family == "ranged" and WeaponRules.get(Config, 39).family == "ranged",
+			"ranged"
+		)
 	end)
 
 	test("Weapons4: five rows each as W<id><key>, Mastery opens Z X C V, ranks like powers", function()
@@ -76,7 +88,10 @@ return function(T: any)
 			for i = 1, 4 do
 				check(not full.locked[i], id .. ": Mastery opens skill " .. i)
 				-- the touch buttons cast the same kit as the keys (Hud's skill buttons read kit.skills)
-				check(WeaponRules.slotIn(full, full.skills[i]) == "skill", id .. ": skill " .. i .. " is castable")
+				check(
+					WeaponRules.slotIn(full, full.skills[i]) == "skill",
+					id .. ": skill " .. i .. " is castable"
+				)
 			end
 		end
 	end)
@@ -103,7 +118,10 @@ return function(T: any)
 				end
 				check(string.find(code, "SIG." .. sig .. " = function", 1, true) ~= nil, sig .. " is drawn")
 				if s.hit then
-					check(string.find(code, "HIT." .. sig .. " = function", 1, true) ~= nil, sig .. " has a hit drawing")
+					check(
+						string.find(code, "HIT." .. sig .. " = function", 1, true) ~= nil,
+						sig .. " has a hit drawing"
+					)
 				end
 				for kind in s.fx do
 					check(L.kinds[kind] ~= nil, sig .. ": " .. kind .. " is an effects library kind")
@@ -140,7 +158,10 @@ return function(T: any)
 		check(string.find(cfx, "WeaponSigFx.land(", 1, true) ~= nil, "CombatFx draws the sig's landing")
 		check(string.find(cfx, "WeaponSigFx.init(", 1, true) ~= nil, "CombatFx starts WeaponSigFx")
 		check(string.find(code, "reduceFlashing", 1, true) ~= nil, "screen moments honour Reduce flashing")
-		check(string.find(code, "PLACEHOLDER ART", 1, true) ~= nil, "the part-built sigs are marked PLACEHOLDER ART")
+		check(
+			string.find(code, "PLACEHOLDER ART", 1, true) ~= nil,
+			"the part-built sigs are marked PLACEHOLDER ART"
+		)
 	end)
 
 	test("Weapons4: every damaging move breaks buildings and the ground", function()
@@ -173,17 +194,29 @@ return function(T: any)
 	test("Weapons4: both hands on the trident and the great blade, clips for every move", function()
 		check(HeroAnim.TWO_HAND_WEAPON[37] == "pole", "the Trident is held two-handed like a pole")
 		check(HeroAnim.TWO_HAND_WEAPON[40] == "hilt", "Skyrend is held two-handed on its hilt")
-		check(HeroAnim.TWO_HAND_WEAPON[38] == nil and HeroAnim.TWO_HAND_WEAPON[39] == nil, "one-handed scepter, cards")
+		check(
+			HeroAnim.TWO_HAND_WEAPON[38] == nil and HeroAnim.TWO_HAND_WEAPON[39] == nil,
+			"one-handed scepter, cards"
+		)
 		check(HeroAnim.ONE_HAND_MOVES.tridentHurl == true, "the off hand lets go for the trident's throw")
-		check(Config.WeaponArt[37] and Config.WeaponArt[37].grip2 ~= nil, "the trident's second grip is measured")
-		check(Config.WeaponArt[40] and Config.WeaponArt[40].grip2 ~= nil, "the great blade's second grip is measured")
+		check(
+			Config.WeaponArt[37] and Config.WeaponArt[37].grip2 ~= nil,
+			"the trident's second grip is measured"
+		)
+		check(
+			Config.WeaponArt[40] and Config.WeaponArt[40].grip2 ~= nil,
+			"the great blade's second grip is measured"
+		)
 		for _, id in { 37, 40 } do
 			check(HeroAnim.WINDUP_WEAPON[id] ~= nil, id .. ": its wind-up keeps both hands on")
 		end
 		for _, id in NEW do
 			local moves = HeroAnim.WEAPON_MOVES[id]
 			check(moves ~= nil, NAMES[id] .. " has its moves")
-			check(HeroAnim.holdClip(id, WeaponRules.get(Config, id).family) ~= nil, NAMES[id] .. " has a stance")
+			check(
+				HeroAnim.holdClip(id, WeaponRules.get(Config, id).family) ~= nil,
+				NAMES[id] .. " has a stance"
+			)
 		end
 		-- the moves are their own clips (variety): no two of a weapon's skills share a clip, and every clip exists
 		for _, id in NEW do
@@ -200,7 +233,10 @@ return function(T: any)
 
 	test("Weapons4: part fallbacks, looks, sounds and icons", function()
 		local kit = src("src/shared/WeaponKit.luau")
-		check(string.find(kit, "PLACEHOLDER ART until nate imports their meshes", 1, true) ~= nil, "fallbacks marked")
+		check(
+			string.find(kit, "PLACEHOLDER ART until nate imports their meshes", 1, true) ~= nil,
+			"fallbacks marked"
+		)
 		for _, id in NEW do
 			check(string.find(kit, "[" .. id .. "] = {", 1, true) ~= nil, id .. " has a part fallback")
 			local look = F.weaponLooks.weapon[id]

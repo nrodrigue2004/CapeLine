@@ -1269,12 +1269,14 @@ return function(T: any)
 		for _, w in Config.Weapons.list do
 			local id = w[1]
 			local classic = WeaponMesh.pieces(Config, id, 1)
+			-- the arsenal 4 (ids 37 to 40, 2026-11-21) wait for nate's Weapons.fbx import (Tasks 998)
+			local pending = id > 36 and model:FindFirstChild(classic[1].mesh, true) == nil
 			for st = 2, 3 do
 				local diff = 0
 				for i, p in WeaponMesh.pieces(Config, id, st) do
 					if p.mesh ~= classic[i].mesh then
 						diff += 1
-						check(model:FindFirstChild(p.mesh, true) ~= nil, p.mesh .. " is imported")
+						check(pending or model:FindFirstChild(p.mesh, true) ~= nil, p.mesh .. " is imported")
 					end
 				end
 				check(diff > 0, w[3] .. ": style " .. st .. " has its own mesh")
@@ -5679,7 +5681,11 @@ return function(T: any)
 		local model = roblox.deserializeModel(fs.readFile("art/models/Weapons.rbxm"))[1]
 		check(Config.Weapons.textures == true, "Config.Weapons.textures")
 		local flat, textured = 0, 0
-		for _, w in Config.WeaponArt do
+		for wid, w in Config.WeaponArt do
+			-- the arsenal 4 (ids 37 to 40, 2026-11-21) wait for nate's Weapons.fbx import (Tasks 998)
+			if type(wid) == "number" and wid > 36 and model:FindFirstChild(w.pieces[1].mesh, true) == nil then
+				continue
+			end
 			for _, p in w.pieces do
 				local mp = model:FindFirstChild(p.mesh, true)
 				local sa = mp and mp:FindFirstChildOfClass("SurfaceAppearance")

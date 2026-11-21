@@ -76,7 +76,10 @@ return function(T: any)
 			if pending then
 				for key, c in Th.cells do
 					if (c - 1) // (Th.per * Th.per) + 1 == i then
-						check(string.match(key, "^weapon/%d+$") ~= nil, key .. ": only new weapons on the pending sheet")
+						check(
+							string.match(key, "^weapon/%d+$") ~= nil,
+							key .. ": only new weapons on the pending sheet"
+						)
 					end
 				end
 			end

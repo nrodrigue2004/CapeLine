@@ -2006,7 +2006,15 @@ return {
 			},
 		},
 		[38] = { -- Orb Scepter (one hand, an orb at its head)
-			{ name = "Orb Bolts", shape = "bolt", coeff = 0.5, cd = 0.4, range = 50, radius = 3, sig = "orbBolt" },
+			{
+				name = "Orb Bolts",
+				shape = "bolt",
+				coeff = 0.5,
+				cd = 0.4,
+				range = 50,
+				radius = 3,
+				sig = "orbBolt",
+			},
 			{
 				name = "Seeker Orbs",
 				shape = "chain",
@@ -2061,7 +2069,15 @@ return {
 			},
 		},
 		[39] = { -- Trick Cards (thrown from the hand)
-			{ name = "Card Flick", shape = "bolt", coeff = 0.42, cd = 0.3, range = 48, radius = 3, sig = "card" },
+			{
+				name = "Card Flick",
+				shape = "bolt",
+				coeff = 0.42,
+				cd = 0.3,
+				range = 48,
+				radius = 3,
+				sig = "card",
+			},
 			{ name = "Fanned Deal", shape = "cone", coeff = 1.3, cd = 6, range = 30, cone = 55, sig = "fan" },
 			{
 				name = "Sticky Aces",

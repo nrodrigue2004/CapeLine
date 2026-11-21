@@ -1741,7 +1741,13 @@ local WEAPON_MOVES: { [number]: Moves } = {
 		"wardPlant",
 		"orbNovaCast"
 	),
-	[39] = W({ "cardFlick", "cardFlickL", "cardFlick", "cardSnap" }, "cardFan", "cardDart", "cardSlam", "cardStorm"),
+	[39] = W(
+		{ "cardFlick", "cardFlickL", "cardFlick", "cardSnap" },
+		"cardFan",
+		"cardDart",
+		"cardSlam",
+		"cardStorm"
+	),
 	[40] = W(
 		{ "heavy", "rendCross", "heavyRise", "rendFinisher" },
 		"mountainCleave",

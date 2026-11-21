@@ -289,7 +289,13 @@ local SPECS: { [number]: { Spec } } = {
 	[38] = { -- Orb Scepter: a rod, a cage and the orb
 		S("rhand", V(0.2, 0.2, 2.5), CF(0, G, -0.65), "s"),
 		S("rhand", V(0.22, 0.22, 0.84), CF(0, G, 0), "s", METAL),
-		S("rhand", V(0.8, 0.8, 0.9), CF(0, G, -2.36), "p", { blade = true, mat = Enum.Material.Metal, alpha = 0.6 }),
+		S(
+			"rhand",
+			V(0.8, 0.8, 0.9),
+			CF(0, G, -2.36),
+			"p",
+			{ blade = true, mat = Enum.Material.Metal, alpha = 0.6 }
+		),
 		S("rhand", V(0.62, 0.62, 0.62), CF(0, G, -2.36), "a", { shape = "Ball", neon = true }),
 		S("rhand", V(0.28, 0.28, 0.1), CF(0, G, -1.35), "a", { glow = true }),
 		S("rhand", V(0.1, 0.36, 0.4), CF(0, G, -1.75), "p", { blade = true, emblem = true }), -- the cage's collar

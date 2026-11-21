@@ -79,7 +79,13 @@ local function emitAll(fx: { [string]: number }?, x: X, pos: Vector3, dir: Vecto
 		elseif kind == "rune" then
 			FxLib.emit(kind, x.color, pos + Vector3.new(0, 0.15, 0), n, UP)
 		else
-			FxLib.emit(kind, if x.an and kind ~= "glow" then WHITE:Lerp(x.color, 0.4) else x.color, pos, n, dir)
+			FxLib.emit(
+				kind,
+				if x.an and kind ~= "glow" then WHITE:Lerp(x.color, 0.4) else x.color,
+				pos,
+				n,
+				dir
+			)
 		end
 	end
 end
@@ -106,7 +112,13 @@ local function tone(x: X, i: number): Color3
 	return if i % 2 == 0 then x.color:Lerp(WHITE, 0.45) else x.color
 end
 
-local function tween(p: Instance, time: number, props: { [string]: any }, style: Enum.EasingStyle?, delay: number?)
+local function tween(
+	p: Instance,
+	time: number,
+	props: { [string]: any },
+	style: Enum.EasingStyle?,
+	delay: number?
+)
 	TweenService:Create(
 		p,
 		TweenInfo.new(time, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay or 0),
@@ -219,12 +231,20 @@ SIG.recall = function(x)
 		end
 	end
 	if x.n >= 4 then
-		table.insert(parts, K.part(Vector3.one * 0.6, look * CFrame.new(0, 0.2, -2.6), WHITE, Enum.PartType.Ball))
+		table.insert(
+			parts,
+			K.part(Vector3.one * 0.6, look * CFrame.new(0, 0.2, -2.6), WHITE, Enum.PartType.Ball)
+		)
 	end
 	local root = group(parts)
 	local out = math.clamp(v.Magnitude / 140, 0.18, 0.32)
 	local back = Config.Combat.echoDelay
-	tween(root, out, { CFrame = CFrame.lookAt(to, to + d) * CFrame.Angles(0, 0, math.pi * 4) }, Enum.EasingStyle.Linear)
+	tween(
+		root,
+		out,
+		{ CFrame = CFrame.lookAt(to, to + d) * CFrame.Angles(0, 0, math.pi * 4) },
+		Enum.EasingStyle.Linear
+	)
 	-- home again: the caster's hand now (or where it was thrown from)
 	local caster = x.data.caster
 	task.delay(back, function()
@@ -281,7 +301,11 @@ SIG.geyser = function(x)
 		)
 		seg.Transparency = 0.25 + 0.4 * f
 		local y = h * (0.15 + 0.85 * f)
-		tween(seg, 0.22, { CFrame = CFrame.new(c + Vector3.new(0, y, 0)) * CFrame.Angles(0, f * 2, math.rad(90)) })
+		tween(
+			seg,
+			0.22,
+			{ CFrame = CFrame.new(c + Vector3.new(0, y, 0)) * CFrame.Angles(0, f * 2, math.rad(90)) }
+		)
 		K.fade(seg, 0.3, { CFrame = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)) }, dur)
 	end
 	emitAll(SIGS.geyser.fx, x, c, UP)
@@ -303,7 +327,10 @@ SIG.fork = function(x)
 		local a = if forks == 1 then 0 else -half * 0.8 + (i - 1) * (half * 1.6 / (forks - 1))
 		task.delay((i - 1) * 0.06, function()
 			local dir = yaw(d, a)
-			local mid = o + dir * range * 0.5 + Vector3.new(0, math.random() * 2 - 1, 0) + rightOf(dir) * (math.random() * 3 - 1.5)
+			local mid = o
+				+ dir * range * 0.5
+				+ Vector3.new(0, math.random() * 2 - 1, 0)
+				+ rightOf(dir) * (math.random() * 3 - 1.5)
 			local tip = o + dir * range
 			K.beam(o + dir * 2, mid, 0.5, BOLT, 0.22)
 			K.beam(mid, tip, 0.4, BOLT, 0.22)
@@ -376,8 +403,8 @@ SIG.orbit = function(x)
 	local b = orb(x, data.o, 1.4)
 	local halo: BasePart? = nil
 	if x.n >= 2 then
-		halo = K.part(Vector3.one * 2.4, CFrame.new(data.o), x.color, Enum.PartType.Ball)
-		;(halo :: BasePart).Transparency = 0.7
+		halo = K.part(Vector3.one * 2.4, CFrame.new(data.o), x.color, Enum.PartType.Ball);
+		(halo :: BasePart).Transparency = 0.7
 	end
 	local key = {}
 	local entry = { pos = data.o, untilT = start + dur }
@@ -417,7 +444,8 @@ HIT.orbit = function(x, pos)
 		end
 	end
 	if best and bestD < 60 then
-		local mid = best:Lerp(pos, 0.5) + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 2
+		local mid = best:Lerp(pos, 0.5)
+			+ Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 2
 		K.beam(best, mid, 0.35, BOLT, 0.14)
 		K.beam(mid, pos, 0.3, BOLT, 0.14)
 	end
@@ -442,7 +470,13 @@ SIG.ward = function(x)
 		local at = c + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
 		local p = K.part(Vector3.new(0.5, 0.2, 0.5), CFrame.new(at), tone(x, i))
 		p.Transparency = 0.3
-		tween(p, 0.3, { Size = Vector3.new(0.5, 5, 0.5), CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0)) }, nil, i * 0.03)
+		tween(
+			p,
+			0.3,
+			{ Size = Vector3.new(0.5, 5, 0.5), CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0)) },
+			nil,
+			i * 0.03
+		)
 		K.fade(p, 0.3, nil, dur)
 	end
 	emitAll(SIGS.ward.fx, x, c, UP)
@@ -495,7 +529,13 @@ local function throwCard(x: X, from: Vector3, to: Vector3, delay: number?)
 	local d = to - from
 	local look = if d.Magnitude > 1e-3 then d.Unit else UP
 	p.CFrame = CFrame.lookAt(from, from + look)
-	tween(p, t, { CFrame = CFrame.lookAt(to, to + look) * CFrame.Angles(0, math.pi * 6, 0) }, Enum.EasingStyle.Linear, delay)
+	tween(
+		p,
+		t,
+		{ CFrame = CFrame.lookAt(to, to + look) * CFrame.Angles(0, math.pi * 6, 0) },
+		Enum.EasingStyle.Linear,
+		delay
+	)
 	K.fade(p, 0.1, nil, t + (delay or 0))
 end
 
@@ -602,7 +642,12 @@ SIG.storm = function(x)
 			for i, p in cards do
 				if p.Parent then
 					local s = seeds[i]
-					local out = c + Vector3.new(math.cos(s.a + t * 3) * r * 1.6, s.h + 3, math.sin(s.a + t * 3) * r * 1.6)
+					local out = c
+						+ Vector3.new(
+							math.cos(s.a + t * 3) * r * 1.6,
+							s.h + 3,
+							math.sin(s.a + t * 3) * r * 1.6
+						)
 					K.fade(p, 0.3, { CFrame = CFrame.new(out) })
 				end
 			end
@@ -653,7 +698,8 @@ SIG.cleave = function(x)
 		local a1 = a0 + 2 * half / seg
 		local p0, p1 = o + yaw(d, a0) * range * 0.85, o + yaw(d, a1) * range * 0.85
 		local mid = (p0 + p1) / 2
-		local bar = K.part(Vector3.new(0.5, 2.2, (p1 - p0).Magnitude + 0.6), CFrame.lookAt(mid, p1), tone(x, i))
+		local bar =
+			K.part(Vector3.new(0.5, 2.2, (p1 - p0).Magnitude + 0.6), CFrame.lookAt(mid, p1), tone(x, i))
 		bar.Transparency = 0.1
 		K.fade(bar, 0.3, { Size = Vector3.new(0.1, 4, (p1 - p0).Magnitude + 1) }, (i - 1) * 0.02)
 	end
@@ -692,7 +738,11 @@ LAND.crash = function(x, c, r)
 		local rock = K.part(Vector3.one * (0.9 + (i % 3) * 0.4), CFrame.new(g), ROCK)
 		rock.Material = Enum.Material.Slate
 		local out = g + Vector3.new(math.cos(a) * r * 0.8, 0, math.sin(a) * r * 0.8)
-		tween(rock, 0.25, { CFrame = CFrame.new(out:Lerp(g, 0.5) + Vector3.new(0, 5, 0)) * CFrame.Angles(a, a, 0) })
+		tween(
+			rock,
+			0.25,
+			{ CFrame = CFrame.new(out:Lerp(g, 0.5) + Vector3.new(0, 5, 0)) * CFrame.Angles(a, a, 0) }
+		)
 		K.fade(rock, 0.25, { CFrame = CFrame.new(out) * CFrame.Angles(a * 2, 0, a) }, 0.25)
 	end
 	local flash = K.part(Vector3.one * 3, CFrame.new(g), WHITE, Enum.PartType.Ball)
@@ -716,7 +766,9 @@ SIG.crescent = function(x)
 		local a = math.rad(-70 + (i - 0.5) * (140 / segs))
 		local p = K.part(
 			Vector3.new(0.4, width * 1.5 / segs + 0.4, 0.9),
-			base * CFrame.new(0, math.sin(a) * width * 0.6, -math.cos(a) * width * 0.25) * CFrame.Angles(a, 0, 0),
+			base
+				* CFrame.new(0, math.sin(a) * width * 0.6, -math.cos(a) * width * 0.25)
+				* CFrame.Angles(a, 0, 0),
 			tone(x, i)
 		)
 		p.Transparency = 0.1
@@ -748,7 +800,8 @@ SIG.skyrend = function(x)
 	local width = x.row.width or 12
 	local pivot = CFrame.lookAt(g0, g0 + d)
 	local up = pivot * CFrame.Angles(math.rad(90), 0, 0) -- the blade's length up the sky
-	local blade = K.part(Vector3.new(1.2, width * 0.5, len * 0.9), up * CFrame.new(0, 0, -len * 0.45), x.color)
+	local blade =
+		K.part(Vector3.new(1.2, width * 0.5, len * 0.9), up * CFrame.new(0, 0, -len * 0.45), x.color)
 	blade.Transparency = 0.25
 	local parts = { blade }
 	if x.n >= 2 then
@@ -765,14 +818,20 @@ SIG.skyrend = function(x)
 	-- the cut: a bright line down the street, the two sides pushed apart
 	task.delay(0.28, function()
 		local mid = (g0 + g1) / 2 + Vector3.new(0, 0.2, 0)
-		local line = K.part(Vector3.new(0.8, 0.3, len), CFrame.lookAt(mid, g1 + Vector3.new(0, 0.2, 0)), WHITE)
+		local line =
+			K.part(Vector3.new(0.8, 0.3, len), CFrame.lookAt(mid, g1 + Vector3.new(0, 0.2, 0)), WHITE)
 		K.fade(line, 0.5, { Size = Vector3.new(0.1, 0.3, len) }, 0.2)
 		local r = rightOf(d)
 		for k, side in { -1, 1 } do
 			if k + 2 <= x.n then
 				local slab = K.part(Vector3.new(width * 0.4, 0.4, len), CFrame.lookAt(mid, mid + d), DARK)
 				slab.Material = Enum.Material.Slate
-				K.fade(slab, 0.6, { CFrame = CFrame.lookAt(mid + r * side * width * 0.5, mid + r * side * width * 0.5 + d) }, 0.1)
+				K.fade(
+					slab,
+					0.6,
+					{ CFrame = CFrame.lookAt(mid + r * side * width * 0.5, mid + r * side * width * 0.5 + d) },
+					0.1
+				)
 			end
 		end
 		for k = 1, 3 do
@@ -833,7 +892,14 @@ function WeaponSigFx.hit(row: any, pos: Vector3, style: string, color: Color3, m
 end
 
 -- a landing or a lasting area's end (CombatFx.area: the leap's landing, a field's end burst)
-function WeaponSigFx.land(row: any, center: Vector3, radius: number, style: string, color: Color3, mine: boolean)
+function WeaponSigFx.land(
+	row: any,
+	center: Vector3,
+	radius: number,
+	style: string,
+	color: Color3,
+	mine: boolean
+)
 	local name = WeaponSigFx.sigOf(row)
 	local l = name and LAND[name]
 	if not K or not l then
