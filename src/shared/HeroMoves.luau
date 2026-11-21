@@ -5613,4 +5613,207 @@ C.novaRise = S({
 	dip = -1.5,
 })
 
+-- The original eleven paths' distinctness pass (2026-11-21; nate: "A lot of them look very samey."): the casts that
+-- shared a clip with another power get their own. Storm's Chain Lightning hurls with both hands, fingers spread, so
+-- the arc forks off each; Flashpoint lobs underhand from the hip; Earth's Pebble Barrage slings stones sidearm;
+-- Stone Pillar heaves both palms up out of a squat; Quicksand circles both palms low over the ground; Sandstorm
+-- whirls one arm overhead as the hero turns; Riptide twists the whole body round with the arms swept low; Halo
+-- Blades throws a ring up off the head; Glacier Armor keeps its armour-up and Iron Hide slams both fists into the
+-- chest; Unstoppable drops a shoulder and tucks the arms; Foresight touches two fingers to the temple with the other
+-- palm out; Mind Shield throws both palms out wide, head back; Radiant Heal offers cupped hands up; Lift and Throw
+-- heaves the load overhead and hurls it; Haymaker winds round from the hip; Freeze Beam holds the beam with both
+-- palms (a loop, like every channel).
+C.forkHurl = S({
+	dur = 0.55,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 120, 0, 50 }, h = { 92, 0, 30 }, f = { 80, 0, 40 }, e = { 80, 0, 6 }, wr = { 0, 40, 50 } },
+	L = { w = { 120, 0, -50 }, h = { 92, 0, -30 }, f = { 80, 0, -40 }, e = { 80, 0, 6 }, wr = { 0, 40, 50 } },
+	waist = { { 18, 0, 0 }, { -20, 0, 0 }, { -14, 0, 0 } },
+	legs = "step",
+	dip = -0.35,
+})
+C.flareLob = S({
+	dur = 0.55,
+	a = 0.4,
+	c = 0.55,
+	R = { w = { -50, 0, 20 }, h = { 70, 0, 10 }, f = { 110, 0, 10 }, e = { 20, 0, 10 }, wr = { -20, 0, 0 } },
+	waist = { { 12, 20, 0 }, { -10, -16, 0 }, { -8, -10, 0 } },
+	legs = "step",
+	dip = -0.3,
+})
+both(
+	"rockSling",
+	S({
+		dur = 0.4,
+		a = 0.3,
+		c = 0.48,
+		R = {
+			w = { 40, 0, 100 },
+			h = { 70, 0, 20 },
+			f = { 50, 0, -20 },
+			e = { 30, 0, 10 },
+			wr = { 0, 30, 0 },
+		},
+		waist = { { 4, 36, 0 }, { -8, -30, 0 }, { -6, -20, 0 } },
+		legs = "step",
+		dip = -0.3,
+	})
+)
+C.pillarHeave = S({
+	dur = 0.7,
+	a = 0.4,
+	c = 0.6,
+	R = { w = { 10, 0, 30 }, h = { 160, 0, 20 }, e = { 100, 10, 10 }, wr = { 0, 0, -60 } },
+	L = { w = { 10, 0, -30 }, h = { 160, 0, -20 }, e = { 100, 10, 10 }, wr = { 0, 0, -60 } },
+	waist = { { 34, 0, 0 }, { -16, 0, 0 }, { -10, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 24, 0, 0 } },
+	legs = "squat",
+	lift = -0.8,
+	dip = 0.4,
+})
+C.sinkSwirl = S({
+	dur = 0.75,
+	a = 0.3,
+	c = 0.6,
+	R = { w = { 40, 0, 60 }, h = { 50, 0, -10 }, f = { 50, 0, 40 }, e = { 40, 0, 10 }, wr = { 0, 0, -50 } },
+	L = { w = { 40, 0, -60 }, h = { 50, 0, 10 }, f = { 50, 0, -40 }, e = { 40, 0, 10 }, wr = { 0, 0, -50 } },
+	waist = { { 30, 20, 0 }, { 40, -20, 0 }, { 30, 0, 0 } },
+	legs = "kneel",
+})
+C.dustDevil = S({
+	dur = 0.9,
+	a = 0.25,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 170, 0, 20 }, h = { 160, 0, 70 }, e = { 10, 0, 10 }, wr = { 0, 80, 0 } },
+	L = { w = { 30, 0, -40 }, h = { 40, 0, -80 }, e = { 60, 0, 30 } },
+	waist = { { 10, 0, 0 }, { -6, 0, 0 } },
+	legs = "wide",
+	spin = -360,
+})
+C.tideTwist = S({
+	dur = 0.75,
+	a = 0.3,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 30, 0, 80 }, h = { 40, 0, 20 }, f = { 30, 0, -40 }, e = { 30, 0, 10 } },
+	L = { w = { 30, 0, -20 }, h = { 40, 0, -80 }, f = { 30, 0, -60 }, e = { 30, 0, 10 } },
+	waist = { { 16, 60, 0 }, { 10, -50, 0 }, { 6, -30, 0 } },
+	legs = "wide",
+	dip = -0.6,
+})
+C.haloThrow = S({
+	dur = 0.6,
+	a = 0.35,
+	c = 0.55,
+	R = { w = { 170, 0, 30 }, h = { 150, 0, 80 }, f = { 120, 0, 90 }, e = { 60, 0, 10 }, wr = { 0, 60, 0 } },
+	L = {
+		w = { 170, 0, -30 },
+		h = { 150, 0, -80 },
+		f = { 120, 0, -90 },
+		e = { 60, 0, 10 },
+		wr = { 0, 60, 0 },
+	},
+	waist = { { -14, 0, 0 }, { 10, 0, 0 } },
+	neck = { { -24, 0, 0 }, { 10, 0, 0 } },
+	legs = "set",
+	lift = 0.3,
+})
+C.ironPlate = S({
+	dur = 0.7,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 90, 0, 60 }, h = { 60, 0, -30 }, f = { 60, 0, -34 }, e = { 120, 120, 120 } },
+	L = { w = { 90, 0, -60 }, h = { 60, 0, 30 }, f = { 60, 0, 34 }, e = { 120, 120, 120 } },
+	waist = { { -18, 0, 0 }, { 14, 0, 0 }, { 10, 0, 0 } },
+	neck = { { -14, 0, 0 }, { 10, 0, 0 } },
+	legs = "wide",
+	dip = -0.7,
+})
+C.ramRush = S({
+	dur = 0.55,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 30, 0, 10 }, h = { 50, 0, -40 }, e = { 120, 110, 110 } },
+	L = { w = { 30, 0, -10 }, h = { 20, 0, 20 }, e = { 120, 110, 110 } },
+	waist = { { 10, 30, 0 }, { -40, 30, 0 }, { -34, 26, 0 } },
+	neck = { { 0, -20, 0 }, { 20, -24, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.foreseeGaze = S({
+	dur = 0.8,
+	a = 0.4,
+	c = 0.6,
+	R = { w = { 60, 0, 60 }, h = { 140, 0, 60 }, f = { 140, 0, 60 }, e = { 140, 140, 140 } },
+	L = { w = { 30, 0, -20 }, h = { 90, 0, -40 }, f = { 90, 0, -40 }, e = { 10, 0, 0 }, wr = { 0, 0, 60 } },
+	waist = { { -6, 0, 0 }, { 6, 10, 0 } },
+	neck = { { 10, 0, 0 }, { -14, -10, 0 } },
+	legs = "set",
+})
+C.psiWard = S({
+	dur = 0.65,
+	a = 0.35,
+	c = 0.5,
+	R = { w = { 60, 0, 10 }, h = { 95, 0, 50 }, f = { 92, 0, 54 }, e = { 70, 0, 0 }, wr = { 0, 0, 70 } },
+	L = { w = { 60, 0, -10 }, h = { 95, 0, -50 }, f = { 92, 0, -54 }, e = { 70, 0, 0 }, wr = { 0, 0, 70 } },
+	waist = { { 12, 0, 0 }, { -16, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -24, 0, 0 } },
+	legs = "back",
+})
+C.radiantOffer = S({
+	dur = 0.8,
+	a = 0.4,
+	c = 0.62,
+	R = { w = { 20, 0, 30 }, h = { 110, 0, 8 }, f = { 120, 0, 10 }, e = { 50, 30, 30 }, wr = { 0, -70, 0 } },
+	L = {
+		w = { 20, 0, -30 },
+		h = { 110, 0, -8 },
+		f = { 120, 0, -10 },
+		e = { 50, 30, 30 },
+		wr = { 0, -70, 0 },
+	},
+	waist = { { 14, 0, 0 }, { -10, 0, 0 } },
+	neck = { { 14, 0, 0 }, { -20, 0, 0 } },
+	legs = "set",
+	lift = 0.2,
+})
+C.liftHurl = S({
+	dur = 0.8,
+	a = 0.45,
+	c = 0.62,
+	R = { w = { 175, 0, 30 }, h = { 110, 0, 14 }, f = { 70, 0, 20 }, e = { 50, 0, 10 } },
+	L = { w = { 175, 0, -30 }, h = { 110, 0, -14 }, f = { 70, 0, -20 }, e = { 50, 0, 10 } },
+	waist = { { -24, 0, 0 }, { 30, 0, 0 }, { 20, 0, 0 } },
+	neck = { { -24, 0, 0 }, { 10, 0, 0 } },
+	legs = "wide",
+	lift = -0.6,
+	dip = -0.2,
+})
+C.haymakerWind = S({
+	dur = 0.75,
+	a = 0.45,
+	c = 0.58,
+	R = { w = { 40, 0, 110 }, h = { 90, 0, -10 }, f = { 70, 0, -50 }, e = { 70, 0, 20 } },
+	waist = { { 10, 60, 0 }, { -16, -50, 0 }, { -10, -40, 0 } },
+	neck = { { 0, -40, 0 }, { 6, 30, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.frostChannel = { -- Freeze Beam: both palms held out, the beam between them (a loop, like every channel)
+	dur = 1.0,
+	loop = true,
+	joints = {
+		RightShoulder = { K(0, 90, 0, 10), K(0.5, 88, 0, 12), K(1, 90, 0, 10) },
+		RightElbow = hold(10),
+		RightWrist = hold(0, 0, 70),
+		LeftShoulder = { K(0, 90, 0, -10), K(0.5, 88, 0, -12), K(1, 90, 0, -10) },
+		LeftElbow = hold(10),
+		LeftWrist = hold(0, 0, 70),
+		Waist = hold(-6),
+		Neck = hold(6),
+	},
+}
+
 return HeroMoves

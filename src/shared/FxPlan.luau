@@ -771,6 +771,40 @@ FxPlan.HITS = {
 	"glassburst",
 	"rebound",
 	"chromewave",
+	-- the original eleven paths' own (the distinctness pass, 2026-11-21; Config.FxMoves says what each draws)
+	"tesla",
+	"lichtenberg",
+	"ballspark",
+	"snowpuff",
+	"icespikes",
+	"iceblock",
+	"cinderburst",
+	"flamelick",
+	"firering",
+	"mudsplat",
+	"rockjut",
+	"groundcrack",
+	"whirlpool",
+	"foamburst",
+	"waterspout",
+	"impactring",
+	"powstar",
+	"dustwave",
+	"palmprint",
+	"speedstrike",
+	"kiwave",
+	"girderclang",
+	"dent",
+	"steelspray",
+	"debrisorbit",
+	"mindwarp",
+	"psicrush",
+	"rainbow",
+	"lightshaft",
+	"glare",
+	"sliceline",
+	"crossarc",
+	"bladerain",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -846,6 +880,58 @@ FxPlan.FLAIRS = {
 	"mirrorpane", -- Mimic: a tall mirror pane flashes beside the hero
 	"echoripple", -- Mimic: rings ripple out from the open palm, like a mirror struck
 	"liquidrise", -- Mimic: quicksilver rises off the street round the hero in columns
+	-- the original eleven paths' own (the distinctness pass, 2026-11-21; Config.FxMoves says what each draws)
+	"stormcoil",
+	"ionburst",
+	"staticup",
+	"thunderhead",
+	"icebloom",
+	"frostbreath",
+	"rimecoat",
+	"crystalgrip",
+	"snowswirl",
+	"fireflick",
+	"flametongue",
+	"emberwhirl",
+	"heatshimmer",
+	"sunflare",
+	"rockfist",
+	"dustdevil",
+	"boulderrise",
+	"faultline",
+	"quakestomp",
+	"waterarc",
+	"dropring",
+	"foamcurl",
+	"raincloud",
+	"surfcrest",
+	"knuckles",
+	"bullrush",
+	"flexrings",
+	"dustkick",
+	"warcry",
+	"speedlines",
+	"ghoststep",
+	"kiflare",
+	"lotus",
+	"rivetfist",
+	"sparkgrind",
+	"steamvent",
+	"plating",
+	"siegeplates",
+	"thirdeye",
+	"levitate",
+	"psiripple",
+	"mindstorm",
+	"lensflare",
+	"prismcast",
+	"sunhalo",
+	"solarflare",
+	"bladehalo",
+	"drawgleam",
+	"arcfan",
+	"swordring",
+	"skycleave",
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
@@ -873,6 +959,22 @@ FxPlan.SCREENS = {
 	"fieldlines", -- Magnetism Iron Maelstrom (2026-11-21): curved field lines sweep in from the screen's edges
 	"scanscreen",
 	"novaflash", -- Energy Go Nova (2026-11-21): the screen goes white-hot, then magenta rings sweep out from its middle
+	-- the original eleven paths' supers (the distinctness pass, 2026-11-21): each opens on the letterbox bars (the
+	-- cinema beat) and adds its path's own: a white thunder flash and a forked crack across the screen (Storm), frost
+	-- creeping in from the edges (Frost), heat pulses (Fire), a quake's shudder (Earth), a blue undertow vignette
+	-- (Tide), a meteor's flash and speed lines (Brawler), ki lines (Martial), a steel shutter's grey edges
+	-- (Juggernaut), a psychic warp (Mind), a dawn flare (Light), a cross of two cuts (Blade)
+	"thunder",
+	"whiteout",
+	"heatwave",
+	"rumble",
+	"undertow",
+	"meteorfall",
+	"kiburst",
+	"ironcurtain",
+	"psiwarp",
+	"dawnflare",
+	"splitscreen",
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)
@@ -921,18 +1023,57 @@ function FxPlan.momentCost(
 end
 
 -- a whole move on a preset: its flair, its trail and its hit on `targets` robots (particles, pieces)
+-- With `set`, the path's signature (Config.FxMoves.sig) is counted too: its cast (a super's big beat instead when
+-- `slot` is "super") and its hit on every target.
 function FxPlan.moveCost(
 	L: any,
 	M: any,
 	recipe: any,
 	preset: string,
 	targets: number,
-	scale: number?
+	scale: number?,
+	set: string?,
+	slot: string?
 ): (number, number)
 	local p1, q1 = FxPlan.momentCost(L, M, "flair", recipe.flair, preset, scale)
 	local p2, q2 = FxPlan.momentCost(L, M, "trail", recipe.trail, preset, scale, M.kit.trailPoints)
 	local p3, q3 = FxPlan.momentCost(L, M, "hit", recipe.hit, preset, scale)
-	return p1 + p2 + p3 * targets, q1 + q2 + q3 * targets
+	local p, q = p1 + p2 + p3 * targets, q1 + q2 + q3 * targets
+	local sig = set and M.sig and M.sig[set]
+	if sig then
+		local c1, d1 = FxPlan.sigCostOf(L, sig[if slot == "super" then "super" else "cast"], preset, scale)
+		local c2, d2 = FxPlan.sigCostOf(L, sig.hit, preset, scale)
+		p += c1 + c2 * targets
+		q += d1 + d2 * targets
+	end
+	return p, q
+end
+
+-- The original eleven paths' signatures (Config.FxMoves.sig, drawn by AbilityFx on every move of the path): the
+-- names a row may use (AbilityFx has one drawing each, tests check both sides) and what one moment costs.
+FxPlan.PATH_SIGS = {
+	"forkarc", -- Storm: forked arcs jump off the hand and fork down onto every hit; a giant bolt and thunder flash
+	"rime", -- Frost: crystals grow at the feet and on every hit in frost fog; a ring of tall crystals in a fog bank
+	"blaze", -- Fire: tongues of flame lick up, embers and a heat haze; a column of flame tongues
+	"quake", -- Earth: cracks run from the feet, chunks pop out of every hit; a star of cracks and flying chunks
+	"surf", -- Tide: an arc of water and foam, droplets off every hit; a curling wave crest crashes down
+	"shockring", -- Brawler: an impact ring and a dust shockwave; three rings and a wall of dust
+	"rush", -- Martial: speed lines and an afterimage; a storm of speed lines and afterimages
+	"forge", -- Juggernaut: steel sparks and a dented plate on every hit; plates slam and sparks shower
+	"psyche", -- Mind: psychic ripples and floating debris; big ripples lifting a field of debris
+	"prism", -- Light: a prism and a lens flare, a beam on every hit; rainbow beams split out of a giant prism
+	"edge", -- Blade: a slash arc of sword-light, a crossing cut on every hit; giant crossing arcs
+}
+function FxPlan.sigCostOf(L: any, row: any, preset: string, scale: number?): (number, number)
+	if not row then
+		return 0, 0
+	end
+	local share = L.scale[preset] or L.scale.medium
+	local particles = 0
+	for _, n in row.fx do
+		particles += FxPlan.count(n, share, scale)
+	end
+	return particles, if row.parts > 0 then FxPlan.pieces(L, preset, row.parts, scale) else 0
 end
 
 -- the draw size of a recipe for a slot (a basic draws smaller), clamped so no move outgrows its path

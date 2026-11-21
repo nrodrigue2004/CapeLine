@@ -1373,7 +1373,7 @@ end
 -- so no two abilities in a path share one (PATH_CLIPS above stays the fallback for a new row).
 local ABILITY_CLIPS: { [string]: string } = {
 	-- Volt
-	ChainLightning = "hurl",
+	ChainLightning = "forkHurl",
 	DashStrike = "boltRide",
 	StaticField = "fistDown",
 	ArcFlash = "palmFan",
@@ -1381,7 +1381,7 @@ local ABILITY_CLIPS: { [string]: string } = {
 	GroundSpark = "groundSwipe",
 	ThunderDrop = "thunderDrop",
 	-- Frost
-	FreezeBeam = "channel",
+	FreezeBeam = "frostChannel",
 	IceSlide = "rampCast",
 	FrostNova = "ground",
 	SnowWall = "wallRaise",
@@ -1389,11 +1389,11 @@ local ABILITY_CLIPS: { [string]: string } = {
 	Shatter = "grip",
 	BlizzardDome = "blizzard",
 	-- Titan
-	LiftAndThrow = "heave",
+	LiftAndThrow = "liftHurl",
 	GroundSlam = "stomp",
 	ShoulderCharge = "charge2",
 	Brace = "braceUp",
-	Haymaker = "haymaker",
+	Haymaker = "haymakerWind",
 	RallyRoar = "roar",
 	MeteorLeap = "meteorLeap",
 	-- Space (id Pulse, the rework 2026-11-21)
@@ -1416,22 +1416,22 @@ local ABILITY_CLIPS: { [string]: string } = {
 	FlameJets = "jetLift",
 	FireWhip = "fireWhip",
 	EmberRing = "ringSpin",
-	Flashpoint = "hurl",
+	Flashpoint = "flareLob",
 	HeatHaze = "hazeWave",
 	PhoenixDive = "phoenixDive",
 	Sunfall = "sunfall",
 	-- Earth
 	RockRide = "summonRise",
-	StonePillar = "stomp",
-	Quicksand = "ground",
+	StonePillar = "pillarHeave",
+	Quicksand = "sinkSwirl",
 	MudWave = "earthPush",
 	VineSnare = "rootGrab",
-	Sandstorm = "blizzard",
+	Sandstorm = "dustDevil",
 	Overgrowth = "overgrowth",
 	-- Tide
 	WaveSurf = "sweep",
 	BubblePrison = "bubbleCup",
-	Riptide = "ringSpin",
+	Riptide = "tideTwist",
 	Geyser = "liftPalm",
 	HealingRain = "raise",
 	TideMirror = "barrierPush",
@@ -1469,8 +1469,8 @@ local ABILITY_CLIPS: { [string]: string } = {
 	SpiritFocus = "focusBreath",
 	HeavenfallBeam = "heavenfall",
 	-- Juggernaut
-	Unstoppable = "charge2",
-	IronHide = "armorUp",
+	Unstoppable = "ramRush",
+	IronHide = "ironPlate",
 	GirderSwing = "girderSwing",
 	ShockwaveStomp = "slam",
 	Bulldoze = "bulldoze",
@@ -1496,9 +1496,9 @@ local ABILITY_CLIPS: { [string]: string } = {
 	PsiPlatform = "levitate",
 	Telekinesis = "temple",
 	Override = "mindLock",
-	MindShield = "barrierPush",
+	MindShield = "psiWard",
 	PsychicLink = "linkReach",
-	Foresight = "focusBreath",
+	Foresight = "foreseeGaze",
 	PsychicStorm = "psiStorm",
 	-- Soul (id Spirit, the rework 2026-11-21)
 	SpiritRide = "soulExit",
@@ -1511,10 +1511,10 @@ local ABILITY_CLIPS: { [string]: string } = {
 	-- Light
 	LightRail = "markPoint",
 	PrismBeam = "blast2",
-	RadiantHeal = "raise",
+	RadiantHeal = "radiantOffer",
 	Flash = "flash",
 	Sanctuary = "wellPlant",
-	HaloBlades = "ringSpin",
+	HaloBlades = "haloThrow",
 	Dawnburst = "dawnburst",
 	-- Nature (2026-11-21)
 	PetalGlide = "petalRise",
@@ -1599,7 +1599,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Pulse = { "shardFan", "shardFanL" }, -- Star Shards (the rework, 2026-11-21)
 	Blade = { "slash", "backslash", "overhead" },
 	Fire = { "starToss", "starTossL" },
-	Earth = { "cross", "jab" },
+	Earth = { "rockSling", "rockSlingL" }, -- Pebble Barrage (the distinctness pass, 2026-11-21)
 	Tide = { "pushPalmL", "pushPalm" },
 	Gunslinger = { "lightRifle", "lightRifleB" }, -- Light Rifle (the Rogue rework, 2026-11-21)
 	Gadgeteer = { "rivetDrive", "rivetDriveL" }, -- Rivet Driver (the Rogue rework, 2026-11-21)
@@ -1857,7 +1857,9 @@ function HeroAnim.castClip(row: any, family: string?, step: number?): string
 		end
 	end
 	if row.channel and shape == "bolt" then
-		return "channel"
+		-- a channel loops; a path may give one its own looping hold (Freeze Beam's two palms, 2026-11-21)
+		local hold = ABILITY_CLIPS[row.id or ""]
+		return if hold and C[hold] and C[hold].loop then hold else "channel"
 	end
 	local own = ABILITY_CLIPS[row.id or ""]
 	if own and not row.weapon then
