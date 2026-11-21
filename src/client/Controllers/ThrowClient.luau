@@ -40,6 +40,9 @@ local State = require(script.Parent.Parent.State)
 
 local ThrowClient = {}
 
+-- stealth (2026-11-21): true while a takedown prompt owns the interact key (StealthClient sets it)
+ThrowClient.catchTaken = nil :: (() -> boolean)?
+
 local T = Config.Throw
 local player = Players.LocalPlayer
 ThrowClient.Changed = Signal.new() -- (kind?) you picked something up (its kind) or let go (nil)
@@ -454,6 +457,9 @@ function ThrowClient.init()
 	end
 	InputController.Pressed:Connect(function(action: string)
 		if action == "Catch" and StoryClient.openingStep() ~= "catch" then
+			if ThrowClient.catchTaken and ThrowClient.catchTaken() then
+				return -- stealth: a takedown prompt is up, B takes the robot down (StealthClient)
+			end
 			grab() -- B: the interact key
 		elseif
 			action == "Down"

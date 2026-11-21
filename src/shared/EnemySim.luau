@@ -36,12 +36,20 @@
 -- Status effects from heroes (Status): stun, root, slow, knockup, float, pull, blind, taunt.
 -- States on the wire: 1 Patrol, 2 Chase, 3 Attack, 4 Flee, 5 Dead.
 -- Enemies are machines only and never hurt citizens (spec: Choices baked in).
+-- Stealth (nate, 2026-11-21, Config.Stealth, Shared.StealthRules): a QUIET hero (sneaking or cloaked, not loud)
+-- is never picked by distance: a robot must see it (its cone, the dark, shade, cover) or hear it (EnemySim.noise).
+-- Each robot's awareness: 0 unaware, 1 suspicious ("?", it turns and walks to look), 2 alerted ("!", it calls the
+-- robots near it, then fights). A loud hero is picked by distance as before, and a decoy with a lure radius draws
+-- robots from that far. Events "aware" (level 1 or 2, the hero) for the "?" and "!" over its head.
 -- Underwater (Config.Deep): `sea` robots (Diver, Anchor, Torpedo Sentry) spawn near a swimming hero from
 -- Deep.mix and stay in the water; land robots never walk into it. opts.water(x, y, z) says what is water.
 
 local Formulas = if script then require(script.Parent.Formulas) else (require :: any)("./Formulas")
 local Status = if script then require(script.Parent.Status) else (require :: any)("./Status")
 local FakeRules = if script then require(script.Parent.FakeRules) else (require :: any)("./FakeRules")
+local StealthRules = if script
+	then require(script.Parent.StealthRules)
+	else (require :: any)("./StealthRules")
 
 local EnemySim = {}
 
@@ -55,7 +63,10 @@ EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD =
 --   lunge    a Swarmer is lunging, or a Sneak Bot (WP6)
 --   hooked   a Grappler's hook is out
 --   unmasked a famous fake's or an evil twin's face has cracked (lore step 4)
-EnemySim.EXTRA = { aim = 1, rally = 2, disguise = 4, mend = 8, lunge = 16, hooked = 32, unmasked = 64 }
+--   sus      suspicious of a quiet hero: the "?" over its head (stealth, 2026-11-21)
+EnemySim.EXTRA =
+	{ aim = 1, rally = 2, disguise = 4, mend = 8, lunge = 16, hooked = 32, unmasked = 64, sus = 128 }
+EnemySim.UNAWARE, EnemySim.SUSPICIOUS, EnemySim.ALERTED = 0, 1, 2
 
 -- The windup flag on the wire (Status.BITS.windup: red eyes and the rising whine), for the client's telegraphs
 EnemySim.WINDUP_BIT = Status.BITS.windup
@@ -74,6 +85,13 @@ export type Hero = {
 	lx: number?,
 	lz: number?,
 	solo: number?,
+	-- stealth (Config.Stealth): quiet (sneaking or cloaked, not loud: robots must see or hear it), vis (how far it
+	-- is seen, StealthRules.visibility), cloak (the Rogue's cloak: a bump only), lure (a Rogue's decoy: robots this
+	-- far come to look)
+	quiet: boolean?,
+	vis: number?,
+	cloak: boolean?,
+	lure: number?,
 }
 
 export type Enemy = {
@@ -171,6 +189,16 @@ export type Enemy = {
 	-- on it (Config.Throw.swing: grabbed while stunned, carried and swung; the server moves it)
 	launch: Launch?,
 	held: number?,
+	-- stealth (2026-11-21): awareness (EnemySim.UNAWARE, SUSPICIOUS, ALERTED), suspicion 0..1, the quiet hero it is
+	-- on, the spot it looks at and until when
+	aware: number,
+	sus: number,
+	susHero: number?,
+	lookX: number?,
+	lookZ: number?,
+	lookUntil: number,
+	alertAt: number, -- when it was last alerted (a called robot gets a moment to pick its hero)
+	boss: boolean?, -- a mission's boss robot (MissionService): never a stealth takedown
 }
 
 -- A robot flying from a hit: along (dx, dz) for `total` studs at `speed`, `lift` high at the middle, from the
@@ -273,6 +301,7 @@ export type Sim = {
 	-- of its throw and its fall (2026-11-21: the server marks the ground, CraterService; tests fake it)
 	landHit: ((Enemy, number, number, number, number) -> ())?,
 	launched: { Enemy },
+	dark: number, -- stealth: 0 day to 1 night (the server sets it from WorldClock; shortens every sight cone)
 }
 
 local function dist3(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number
@@ -336,6 +365,7 @@ function EnemySim.new(config: any, opts: { [string]: any }?): Sim
 		wallHit = o.wallHit,
 		landHit = o.landHit,
 		launched = {},
+		dark = 0,
 	}
 end
 
@@ -559,6 +589,13 @@ local function spawnWith(
 		slams = 0,
 		unmasked = false,
 		path = if cfg.fake then cfg.fake.path else nil,
+		aware = 0,
+		sus = 0,
+		susHero = nil,
+		lookX = nil,
+		lookZ = nil,
+		lookUntil = 0,
+		alertAt = 0,
 	}
 	table.insert(sim.enemies, e)
 	sim.byId[e.id] = e
@@ -1319,13 +1356,27 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		target = nil
 		e.target = nil
 	end
+	local S = sim.config.Stealth
+	if target and target.cloak and S then
+		-- the Rogue's cloak: a robot on it loses it past a bump, and searches where it last was
+		if dist3(e.x, e.y, e.z, target.x, target.y, target.z) > S.rogue.cloak.bump then
+			e.lookX, e.lookZ, e.lookUntil = target.x, target.z, now + S.awareness.hold
+			target = nil
+			e.target = nil
+			e.aware, e.sus = EnemySim.SUSPICIOUS, S.awareness.search
+		end
+	end
 	if not target and not Status.has(e.status, "blind", now) then
 		local caps = sim.config.Enemies.caps
-		local best, bestD = nil, cfg.aggro
+		local best, bestD = nil, math.huge
 		for _, h in heroes do
 			if h.alive and (not cfg.hunter or inAir(h)) then
 				local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
-				if d < bestD and attackersOf(sim, h.id, e) < caps.attackingOneHero then
+				-- a quiet hero only once this robot is alerted to it (it saw or heard it); a lure from its radius
+				local reach = if h.quiet
+					then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id then cfg.aggro * 1.6 else -1)
+					else math.max(cfg.aggro, h.lure or 0)
+				if d < reach and d < bestD and attackersOf(sim, h.id, e) < caps.attackingOneHero then
 					best, bestD = h, d
 				end
 			end
@@ -1334,6 +1385,14 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		e.target = if best then best.id else nil
 		if best then
 			e.airSeen = now
+			if best.lure and bestD > cfg.aggro and e.aware < EnemySim.SUSPICIOUS then
+				-- drawn by a Rogue's lure from past its sight: it comes to look ("?")
+				e.aware = EnemySim.SUSPICIOUS
+				table.insert(
+					sim.events,
+					{ k = "aware", e = e.id, x = e.x, y = e.y, z = e.z, lvl = 1, hero = best.id }
+				)
+			end
 		end
 	end
 	return target
@@ -2495,6 +2554,9 @@ local function updateFlags(sim: Sim, e: Enemy)
 	if e.unmasked then
 		x += X.unmasked
 	end
+	if e.aware == EnemySim.SUSPICIOUS and not e.target then
+		x += X.sus
+	end
 	e.extra = x
 end
 
@@ -2522,6 +2584,122 @@ local function keepMedium(sim: Sim, e: Enemy, px: number, py: number, pz: number
 	elseif sim.water(e.x, sim.waterTop + 1, e.z) and not sim.water(px, sim.waterTop + 1, pz) then
 		e.x, e.y, e.z = px, py, pz
 	end
+end
+
+---------------------------------------------------------------------------
+-- Stealth awareness (2026-11-21, Config.Stealth)
+---------------------------------------------------------------------------
+
+local function awareEvent(sim: Sim, e: Enemy, lvl: number, hero: number?)
+	table.insert(sim.events, { k = "aware", e = e.id, x = e.x, y = e.y, z = e.z, lvl = lvl, hero = hero })
+end
+
+-- This robot is alerted to a hero ("!"); call: it calls the robots near it (same solo key, not fighting) too
+local function alertTo(sim: Sim, e: Enemy, heroId: number, call: boolean)
+	local S = sim.config.Stealth
+	local was = e.aware
+	e.aware, e.sus, e.susHero = EnemySim.ALERTED, 1, heroId
+	e.alertAt = sim.now
+	if was < EnemySim.ALERTED then
+		awareEvent(sim, e, 2, heroId)
+	end
+	if not call or not S then
+		return
+	end
+	local r = S.awareness.call
+	for _, o in sim.enemies do
+		if
+			o ~= e
+			and o.alive
+			and o.solo == e.solo
+			and not o.target
+			and not o.disguised
+			and o.aware < EnemySim.ALERTED
+			and dist3(o.x, o.y, o.z, e.x, e.y, e.z) <= r
+		then
+			o.aware, o.sus, o.susHero = EnemySim.ALERTED, 1, heroId
+			o.alertAt = sim.now
+			o.lookX, o.lookZ, o.lookUntil = e.lookX, e.lookZ, sim.now + S.awareness.hold
+			awareEvent(sim, o, 2, heroId)
+		end
+	end
+end
+
+-- Sight: a robot with no target looks for quiet heroes in its cone; suspicion rises while it sees one, drains
+-- while it sees none, and crosses into suspicious and alerted
+local function sense(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
+	local S = sim.config.Stealth
+	if not S or e.disguised then
+		return
+	end
+	local A = S.awareness
+	local now = sim.now
+	if e.aware >= EnemySim.ALERTED and now - e.alertAt > 1 then
+		-- it lost its fight (the hero hid, cloaked or got away), or was called and found nobody: it searches
+		e.aware, e.sus = EnemySim.SUSPICIOUS, math.min(e.sus, A.search)
+		e.lookUntil = now + A.hold
+	end
+	local best, bh = 0, nil
+	if not Status.has(e.status, "blind", now) then
+		for _, h in heroes do
+			if h.alive and h.quiet then
+				local r = StealthRules.sightRate(S, e, h :: any, sim.dark, sim.heightAt)
+				if r > best then
+					best, bh = r, h
+				end
+			end
+		end
+	end
+	if bh then
+		e.sus = math.min(1, e.sus + best * dt)
+		e.susHero = bh.id
+		e.lookX, e.lookZ, e.lookUntil = bh.x, bh.z, now + A.hold
+	else
+		e.sus = math.max(0, e.sus - A.decay * dt)
+	end
+	if e.aware >= EnemySim.ALERTED then
+		return -- called a moment ago: upkeepTarget picks its hero
+	elseif e.sus >= A.alerted and e.susHero then
+		alertTo(sim, e, e.susHero :: number, true)
+	elseif e.aware == EnemySim.UNAWARE and e.sus >= A.suspicious then
+		e.aware = EnemySim.SUSPICIOUS
+		awareEvent(sim, e, 1, e.susHero)
+	elseif e.aware == EnemySim.SUSPICIOUS and e.sus < A.suspicious * 0.5 and now >= e.lookUntil then
+		e.aware = EnemySim.UNAWARE
+		e.lookX, e.lookZ = nil, nil
+	end
+end
+
+-- A suspicious robot with no target turns and walks to the spot it saw or heard something (sentries only turn;
+-- a thief and a disguised Mimic keep their own brains). True when it did (its brain rests this tick).
+local function investigate(sim: Sim, e: Enemy, speed: number, canMove: boolean, dt: number): boolean
+	local S = sim.config.Stealth
+	if not S or e.aware ~= EnemySim.SUSPICIOUS or not e.lookX or e.disguised then
+		return false
+	end
+	local ai = e.ai
+	if ai == "thief" or ai == "mimic" then
+		return false
+	end
+	local A = S.awareness
+	local lx, lz = e.lookX :: number, e.lookZ :: number
+	e.state = EnemySim.PATROL
+	turnToward(e, lx, lz, A.turn, dt)
+	if ai == "sentry" or not canMove then
+		e.vx, e.vz = 0, 0
+		return true
+	end
+	if dist2(e.x, e.z, lx, lz) > A.reach then
+		if ai == "flyer" then
+			moveToward(sim, e, lx, e.y, lz, speed * A.investigate, dt)
+		else
+			walk(sim, e, lx, lz, speed * A.investigate, dt)
+		end
+	else
+		e.vx, e.vz = 0, 0
+		e.yaw = wrapAngle(e.yaw + math.rad(70) * dt) -- looks round
+	end
+	return true
 end
 
 local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
@@ -2583,7 +2761,19 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	local canMove = Status.canMove(st, now)
 	local _, rallySpeed = rallied(sim, e)
 	local speed = (e.cfg.speed or 0) * Status.speedMult(st, now) * rallySpeed
+	if not e.target then
+		sense(sim, e, heroes, dt)
+	end
 	local target = upkeepTarget(sim, e, heroes)
+	if target then
+		e.lookX, e.lookZ = target.x, target.z -- where it searches if it loses this hero
+		e.lookUntil = sim.now + (if sim.config.Stealth then sim.config.Stealth.awareness.hold else 4)
+		if e.aware < EnemySim.ALERTED then
+			alertTo(sim, e, target.id, target.quiet == true) -- a quiet hero it found calls its friends
+		end
+	elseif investigate(sim, e, speed, canMove, dt) then
+		return
+	end
 	local ai = e.ai
 	if ai == "flyer" then
 		thinkFlyer(sim, e, target, speed, canMove, dt, heroes)
@@ -3164,6 +3354,70 @@ end
 function EnemySim.gone(sim: Sim, id: number): boolean
 	local e = sim.byId[id]
 	return not (e and e.alive) and not EnemySim.dying(sim, id)
+end
+
+-- A noise at (x, y, z) heard this far (stealth): robots with the same solo key and no target turn to look ("?");
+-- inside alertShare of the radius, with a hero named, they are alerted to that hero ("!"). A takedown's thud passes
+-- no alertShare (it only ever makes robots look).
+function EnemySim.noise(
+	sim: Sim,
+	x: number,
+	y: number,
+	z: number,
+	radius: number,
+	heroId: number?,
+	solo: number?,
+	alertShare: number?
+): number
+	local S = sim.config.Stealth
+	if not S or radius <= 0 then
+		return 0
+	end
+	local A = S.awareness
+	local n = 0
+	for _, e in sim.enemies do
+		if e.alive and e.solo == solo and not e.target and not e.disguised and not e.scripted then
+			local d = dist3(e.x, e.y, e.z, x, y, z)
+			if d <= radius then
+				n += 1
+				e.lookX, e.lookZ, e.lookUntil = x, z, sim.now + A.hold
+				if heroId and alertShare and d <= radius * alertShare then
+					alertTo(sim, e, heroId, false)
+				else
+					e.sus = math.max(e.sus, A.suspicious + 0.05)
+					if heroId then
+						e.susHero = heroId
+					end
+					if e.aware == EnemySim.UNAWARE then
+						e.aware = EnemySim.SUSPICIOUS
+						awareEvent(sim, e, 1, heroId)
+					end
+				end
+			end
+		end
+	end
+	return n
+end
+
+-- How noticed a hero is (stealth meter): the highest suspicion on it (1 for a robot fighting it), and whether a
+-- robot is fighting it or alerted to it
+function EnemySim.awareOf(sim: Sim, heroId: number): (number, boolean)
+	local sus, alerted = 0, false
+	for _, e in sim.enemies do
+		if e.alive then
+			if e.target == heroId then
+				return 1, true
+			elseif e.susHero == heroId then
+				if e.aware >= EnemySim.ALERTED then
+					alerted = true
+					sus = 1
+				elseif e.sus > sus then
+					sus = e.sus
+				end
+			end
+		end
+	end
+	return sus, alerted
 end
 
 function EnemySim.drainEvents(sim: Sim): { any }

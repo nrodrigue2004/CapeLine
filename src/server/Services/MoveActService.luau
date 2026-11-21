@@ -110,7 +110,7 @@ end
 -- A decoy robots chase for `life` s (Afterimage, Shadow Flip): the gadget's own decoy
 -- (hero: whose decoy; only robots it may meet chase it, a private mission run's own: PhaseService)
 local function decoy(hero: any, at: Vector3, life: number, taunt: number)
-	local id = HeroService.addDecoy(at, life, EnemyService.soloKey(hero))
+	local id = HeroService.addDecoy(at, life, EnemyService.soloKey(hero), hero)
 	for _, c in EnemyService.candidatesFor(hero) do
 		if (Vector3.new(c.x, c.y, c.z) - at).Magnitude <= taunt then
 			EnemyService.applyStatus(c.id, "taunt", life, { src = id })

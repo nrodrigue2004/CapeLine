@@ -365,6 +365,16 @@ local Remotes: { [string]: RemoteDef } = {
 	-- near: { { k, x, y, z, a (actor user id or robot id), t } } words (block, perfect, shatter, cut) and
 	-- robot shields (k "rup" / "rdown")
 	CombatBlock = { dir = "C2S", schema = { { t = "boolean" } }, rate = 10, burst = 10 },
+	-- Stealth (2026-11-21, Config.Stealth; StealthService): StealthSneak sneak on or off; StealthCloak the Rogue's
+	-- cloak; StealthTakedown a robot id. StealthState to your own hero: { m (meter 0-100), a (0 hidden, 1 watched,
+	-- 2 seen), q (quiet), sh (in shade), ck (cloak s left), cd (cloak cooldown s left), qr (quiet route: 0 none,
+	-- 1 on, 2 spotted, 3 done), spots (the route's shadow pools, once) }. StealthEvent to players near (same phase
+	-- key): { k = "takedown" | "cloak" | "uncloak" | "aware", ... } for the effects
+	StealthSneak = { dir = "C2S", schema = { { t = "boolean" } }, rate = 6, burst = 6 },
+	StealthCloak = { dir = "C2S", schema = {}, rate = 2, burst = 2 },
+	StealthTakedown = { dir = "C2S", schema = { n(1, 2 ^ 31) }, rate = 3, burst = 3 },
+	StealthState = { dir = "S2C" },
+	StealthEvent = { dir = "S2C" },
 	GuardState = { dir = "S2C" },
 	GuardEvent = { dir = "S2C" },
 	-- H3: pick up and throw (spec: World.Grab {id} and World.Throw {aim} 4/s). WorldGrab: the item id

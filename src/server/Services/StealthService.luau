@@ -1,0 +1,513 @@
+-- StealthService: stealth on the server (nate, 2026-11-21: "Light stealth for everyone (robot sight cones, sneak
+-- takedowns) and Rogue gets extra cloak and decoy tools"). Numbers in Config.Stealth, rules in Shared.StealthRules,
+-- robot awareness in Shared.EnemySim.
+-- * Sneak (StealthSneak): on the ground a hero crouches (the Sneaking attribute: HeroAnimator's crouch on every
+--   device), walks at sneak.speed (HeroService speed hook) and is QUIET while not loud. Quiet heroes are found only
+--   by sight (EnemySim's cones; shade and night shorten them) and noise; a loud one (a cast, throw or hit in the
+--   last loud.time s) is found by distance as before.
+-- * 10 Hz: each hero's quiet, visibility and cloak go on the hero (HeroService.simHeroes hands them to EnemySim),
+--   the shade test runs (a building toward the sun, a roof overhead, a quiet route's pool), casts made while quiet
+--   make noise, the cloak breaks on an attack or a hit. StealthState goes to the hero at 5 Hz while it matters.
+-- * Takedown (StealthTakedown): checked here (StealthRules.canTakedown with lag slack, the solo key, the cooldown):
+--   the robot reels for the beat, then one-shots (normal) or loses a chunk (elites; more for a Rogue); a quiet thud
+--   makes robots near look. Kills pay through CombatService.Killed like any kill. StealthEvent shows it to players
+--   near in the same phase.
+-- * Rogue (Shadowcraft, every Rogue path): StealthCloak; the Rogue's decoys lure (HeroService.lureOf).
+-- * Quiet routes: a mission step with `quiet` (Config.Story) shows its shadow pools to the run's members only; done
+--   with nobody in the party spotted (an "aware" level 2 on a member, EnemyService.Aware) it pays quiet.bonus once.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+local StealthRules = require(Shared:WaitForChild("StealthRules"))
+local WorldClock = require(Shared:WaitForChild("WorldClock"))
+local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
+local FrameProf = require(Shared:WaitForChild("FrameProf"))
+
+local HeroService = require(script.Parent.HeroService)
+local EnemyService = require(script.Parent.EnemyService)
+local CombatService = require(script.Parent.CombatService)
+local EconomyService = require(script.Parent.EconomyService)
+local FlagService = require(script.Parent.FlagService)
+local MissionService = require(script.Parent.MissionService)
+local IncidentService = require(script.Parent.IncidentService)
+
+local StealthService = {}
+
+local S = Config.Stealth
+local FLY = HeroAnim.modeIndex.fly
+local GLIDE = HeroAnim.modeIndex.glide
+local SWIM = HeroAnim.modeIndex.swim
+local EVENT_RANGE = 220
+
+type St = {
+	sneak: boolean,
+	cloakAt: number,
+	cloakUntil: number,
+	cloakReady: number,
+	loudUntil: number,
+	seenCast: number,
+	takedownAt: number,
+	shade: boolean,
+	sendAt: number,
+	last: string,
+	spottedAt: number,
+	routeSent: any?,
+}
+local states: { [number]: St } = {}
+
+type Quiet = {
+	id: string,
+	def: any,
+	track: any,
+	startAt: number,
+	spotted: boolean,
+	paid: boolean,
+	spots: { { number } },
+	members: { [Player]: boolean },
+}
+local quiets: { [any]: Quiet } = {} -- run -> its quiet route now
+
+local function stateOf(hero: any): St
+	local st = states[hero.id]
+	if not st then
+		st = {
+			sneak = false,
+			cloakAt = 0,
+			cloakUntil = 0,
+			cloakReady = 0,
+			loudUntil = 0,
+			seenCast = hero.lastCast or 0,
+			takedownAt = 0,
+			shade = false,
+			sendAt = 0,
+			last = "",
+			spottedAt = -math.huge,
+		}
+		states[hero.id] = st
+	end
+	return st
+end
+
+-- the Rogue archetype's class-wide perk (Config.Stealth.rogue.perk; Config.Classes is left as it is)
+local function isRogue(hero: any): boolean
+	return hero.classId == "Rogue"
+end
+StealthService.isRogue = isRogue
+
+local function setAttr(hero: any, name: string, value: any)
+	local p = hero.player
+	if p and p:GetAttribute(name) ~= value then
+		p:SetAttribute(name, value)
+	end
+end
+
+-- Players near a point in this solo key (a private run's effects reach only its party)
+local function fireNear(pos: Vector3, key: number?, data: { [string]: any })
+	for _, p in Players:GetPlayers() do
+		local h = HeroService.get(p)
+		local at = h and HeroService.position(h)
+		if at and EnemyService.soloKey(h) == key and (at - pos).Magnitude <= EVENT_RANGE then
+			Net.fire("StealthEvent", p, data)
+		end
+	end
+end
+
+local function mode(hero: any): number?
+	return hero.player and hero.player:GetAttribute("Move")
+end
+
+local function sneakAllowed(hero: any): boolean
+	if not hero.alive or hero.downed or hero.traveling or hero.carry then
+		return false
+	end
+	local m = mode(hero)
+	return not (S.sneak.groundOnly and (m == FLY or m == GLIDE or m == SWIM))
+end
+
+function StealthService.sneaking(hero: any): boolean
+	local st = states[hero.id]
+	return st ~= nil and st.sneak
+end
+
+function StealthService.cloaked(hero: any): boolean
+	local st = states[hero.id]
+	return st ~= nil and os.clock() < st.cloakUntil
+end
+
+local function setSneak(hero: any, on: boolean)
+	local st = stateOf(hero)
+	if on and not sneakAllowed(hero) then
+		on = false
+	end
+	if st.sneak == on then
+		return
+	end
+	st.sneak = on
+	st.sendAt = 0
+	setAttr(hero, "Sneaking", if on then true else nil)
+	HeroService.applyWalkSpeed(hero)
+end
+StealthService.setSneak = setSneak
+
+local function uncloak(hero: any, why: string)
+	local st = stateOf(hero)
+	if st.cloakUntil <= 0 then
+		return
+	end
+	st.cloakUntil = 0
+	st.sendAt = 0
+	setAttr(hero, "Cloaked", nil)
+	local pos = HeroService.position(hero)
+	if pos then
+		fireNear(pos, EnemyService.soloKey(hero), {
+			k = "uncloak",
+			a = if hero.player then hero.player.UserId else 0,
+			x = pos.X,
+			y = pos.Y,
+			z = pos.Z,
+			why = why,
+		})
+	end
+end
+StealthService.uncloak = uncloak
+
+-- The Rogue's cloak (Shadowcraft). Returns why not, or nil when it went on
+function StealthService.cloak(hero: any): string?
+	if not isRogue(hero) then
+		return "class"
+	end
+	if not hero.alive or hero.downed or hero.traveling or hero.scene == "creator" then
+		return "busy"
+	end
+	local st = stateOf(hero)
+	local now = os.clock()
+	if now < st.cloakReady then
+		return "cooldown"
+	end
+	local C = S.rogue.cloak
+	st.cloakAt = now
+	st.cloakUntil = now + StealthRules.cloakTime(S, FlagService.flagged(hero))
+	st.cloakReady = now + C.cooldown
+	st.seenCast = math.max(st.seenCast, hero.lastCast or 0)
+	st.sendAt = 0
+	setAttr(hero, "Cloaked", true)
+	local pos = HeroService.position(hero)
+	if pos then
+		fireNear(pos, EnemyService.soloKey(hero), {
+			k = "cloak",
+			a = if hero.player then hero.player.UserId else 0,
+			x = pos.X,
+			y = pos.Y,
+			z = pos.Z,
+		})
+	end
+	return nil
+end
+
+-- A sneak takedown on robot `id`. Returns why not, or nil when it started
+function StealthService.takedown(hero: any, id: number): string?
+	if not hero.alive or hero.downed or hero.traveling or HeroService.disabled(hero) or hero.carry then
+		return "busy"
+	end
+	local st = stateOf(hero)
+	local now = os.clock()
+	local T = S.takedown
+	if now < st.takedownAt + T.cooldown then
+		return "cooldown"
+	end
+	local e = EnemyService.get(id)
+	local pos = HeroService.position(hero)
+	if not e or not e.alive or not pos or not EnemyService.reaches(id, hero) then
+		return "gone"
+	end
+	local ok, how = StealthRules.canTakedown(S, pos.X, pos.Y, pos.Z, e, T.slack)
+	if not ok then
+		return how
+	end
+	local share = StealthRules.takedownShare(S, e.cfg, isRogue(hero))
+	if not share then
+		return "boss"
+	end
+	st.takedownAt = now
+	local key = EnemyService.soloKey(hero)
+	EnemyService.applyStatus(id, "stun", T.beat + 0.4) -- it freezes for the beat
+	fireNear(pos, key, {
+		k = "takedown",
+		a = if hero.player then hero.player.UserId else 0,
+		e = id,
+		x = e.x,
+		y = e.y,
+		z = e.z,
+		how = how,
+		kill = share >= 1,
+		beat = T.beat,
+	})
+	task.delay(T.beat, function()
+		local r = EnemyService.get(id)
+		if not r or not r.alive or not hero.alive then
+			return
+		end
+		uncloak(hero, "takedown")
+		local mit = (r.cfg and r.cfg.mitigation) or 0
+		local amount = if share >= 1
+			then r.health / math.max(0.05, 1 - mit) + 1
+			else r.maxHealth * share / math.max(0.05, 1 - mit)
+		r.shieldUntil = 0 -- the blow lands on its back panel, past a Sentry's flicker shield
+		local from = HeroService.position(hero) or pos
+		local killed, ee = EnemyService.damage(id, amount, hero.id, from)
+		if killed and ee then
+			HeroService.gainMeter(hero, "kill", 1)
+			CombatService.Killed:Fire(hero, ee)
+		elseif ee then
+			EnemyService.applyStatus(id, "stun", T.stun)
+		end
+		EnemyService.noise(Vector3.new(r.x, r.y, r.z), S.noise.takedown, hero.id, key, nil)
+	end)
+	return nil
+end
+
+-- How dark it is now and where the sun is (WorldClock, the same clock IncidentService keeps)
+local function darkNow(): (number, Vector3)
+	local t = os.time() - (IncidentService.clockStart or 0)
+	local name, f = WorldClock.phase(Config.World.clock, t)
+	local x, y, z = StealthRules.sunDir(S, WorldClock.clockTime(Config.World.clock, t))
+	return StealthRules.darkness(name, f), Vector3.new(x, y, z)
+end
+
+local function quietOf(player: Player): Quiet?
+	local stp, track, run = MissionService.stepFor(player)
+	local q = run and quiets[run]
+	if stp and stp.quiet and track and run then
+		if not q or q.track ~= track then
+			local def = S.quiet.routes[stp.quiet]
+			if not def then
+				return nil
+			end
+			q = {
+				id = stp.quiet,
+				def = def,
+				track = track,
+				startAt = os.clock(),
+				spotted = false,
+				paid = false,
+				spots = StealthRules.routeSpots(def, run.layout),
+				members = {},
+			}
+			quiets[run] = q
+		end
+		return q
+	end
+	return q -- a finished route keeps its result until the run ends (qr 2 or 3)
+end
+
+local function payQuiet(q: Quiet)
+	q.paid = true
+	local B = S.quiet.bonus
+	for p in q.members do
+		if p.Parent then
+			EconomyService.addCredits(p, B.credits)
+			EconomyService.addRenown(p, B.renown)
+			Net.fire("StealthEvent", p, { k = "ghost", credits = B.credits, renown = B.renown, id = q.id })
+		end
+	end
+end
+
+local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
+	local st = stateOf(hero)
+	if not hero.alive or hero.downed then
+		setSneak(hero, false)
+		uncloak(hero, "down")
+	end
+	if st.sneak and not sneakAllowed(hero) then
+		setSneak(hero, false)
+	end
+	local pos = HeroService.position(hero)
+	local key = EnemyService.soloKey(hero)
+	local cloaked = now < st.cloakUntil
+	-- a cast, throw or hit: loud for a while; made while quiet it is a noise, and it breaks the cloak
+	local cast = hero.lastCast or 0
+	if cast > st.seenCast then
+		st.seenCast = cast
+		local wasQuiet = hero.quiet == true
+		st.loudUntil = cast + S.loud.time
+		if cloaked and cast >= st.cloakAt then
+			uncloak(hero, "attack")
+			cloaked = false
+		end
+		if wasQuiet and pos then
+			EnemyService.noise(pos, S.noise.cast, hero.id, key, S.noise.alert)
+		end
+	end
+	if cloaked and (hero.lastDamaged or 0) > st.cloakAt then
+		uncloak(hero, "hit")
+		cloaked = false
+	elseif st.cloakUntil > 0 and not cloaked then
+		uncloak(hero, "time")
+	end
+	-- shade: a building toward the sun, a roof overhead, a quiet route's shadow pool
+	local q = hero.player and quietOf(hero.player)
+	local shade = false
+	if pos and (st.sneak or cloaked) then
+		shade = StealthRules.shaded(
+			S,
+			EnemyService.heightAt,
+			pos.X,
+			pos.Y,
+			pos.Z,
+			sun.X,
+			sun.Y,
+			sun.Z,
+			EnemyService.ceilingAt(pos.X, pos.Z, pos.Y)
+		) or (q ~= nil and not q.paid and StealthRules.inSpots(q.spots, pos.X, pos.Z))
+	end
+	st.shade = shade
+	local quiet = (st.sneak or cloaked) and now >= st.loudUntil
+	hero.quiet = if quiet then true else nil
+	hero.vis = if quiet then StealthRules.visibility(S, st.sneak, shade, cloaked) else nil
+	hero.cloaked = if cloaked then true else nil
+	-- the quiet route
+	local qr = 0
+	if q and hero.player then
+		q.members[hero.player] = true
+		if st.spottedAt >= q.startAt and not q.paid then
+			q.spotted = true
+		end
+		local done = q.track.done or (q.track.need and q.track.have >= q.track.need)
+		if done and not q.spotted and not q.paid then
+			payQuiet(q)
+		end
+		qr = if q.paid then 3 elseif q.spotted then 2 else 1
+	end
+	-- the meter
+	local player = hero.player
+	if not player then
+		return
+	end
+	local sus, alerted = EnemyService.awareOf(hero.id)
+	local a = StealthRules.meterState(S, sus, alerted)
+	local active = st.sneak or cloaked or qr ~= 0
+	local data = {
+		m = math.floor(sus * 100 + 0.5),
+		a = a,
+		q = quiet,
+		sh = shade,
+		ck = math.max(0, st.cloakUntil - now),
+		cd = math.max(0, st.cloakReady - now),
+		qr = qr,
+		-- how far robots see you now, as a share of the daylight range (the device draws the cones this long)
+		r = math.floor(
+			StealthRules.visibility(S, st.sneak, shade, cloaked) * (1 - S.dark.night * dark) * 100 + 0.5
+		) / 100,
+	}
+	local sig = string.format(
+		"%d|%d|%s|%s|%d|%d|%d",
+		data.m,
+		a,
+		tostring(quiet),
+		tostring(shade),
+		math.ceil(data.ck),
+		math.ceil(data.cd),
+		qr
+	)
+	if (active and now >= st.sendAt) or sig ~= st.last then
+		if q and st.routeSent ~= q then
+			st.routeSent = q
+			data.spots = q.spots
+			data.text = q.def.text
+		end
+		st.sendAt = now + S.ui.sendEvery
+		st.last = sig
+		Net.fire("StealthState", player, data)
+	end
+end
+
+function StealthService.init()
+	-- sneaking slows the walk
+	HeroService.speedHooks.sneak = function(hero: any): number
+		local st = states[hero.id]
+		return if st and st.sneak then S.sneak.speed else 1
+	end
+	-- a Rogue's decoys lure robots from far
+	HeroService.lureOf = function(hero: any): number?
+		return if isRogue(hero) then S.rogue.lure else nil
+	end
+	Net.on("StealthSneak", function(player: Player, on: boolean)
+		local hero = HeroService.get(player)
+		if hero then
+			setSneak(hero, on == true)
+		end
+	end)
+	Net.on("StealthCloak", function(player: Player)
+		local hero = HeroService.get(player)
+		if hero then
+			StealthService.cloak(hero)
+		end
+	end)
+	Net.on("StealthTakedown", function(player: Player, id: number)
+		local hero = HeroService.get(player)
+		if hero then
+			local why = StealthService.takedown(hero, id)
+			if why then
+				Net.fire("StealthEvent", player, { k = "refused", why = why, e = id })
+			end
+		end
+	end)
+	-- a member spotted (alerted, or a robot picked it): its run's quiet route is lost
+	EnemyService.Aware:Connect(function(_id: number, lvl: number, heroId: number?)
+		if lvl >= 2 and heroId then
+			local st = states[heroId]
+			if st then
+				st.spottedAt = os.clock()
+			end
+		end
+	end)
+	-- a robot blown up is heard by the robots near it (not a takedown's: that one is a thud)
+	EnemyService.Killed:Connect(function(_kind: string, heroId: number?, pos: Vector3?)
+		local hero = heroId and HeroService.byId(heroId)
+		if hero and pos then
+			local st = states[hero.id]
+			if not (st and os.clock() - st.takedownAt < S.takedown.beat + 0.5) then
+				EnemyService.noise(pos, S.noise.explosion, nil, EnemyService.soloKey(hero), nil)
+			end
+		end
+	end)
+	HeroService.Spawned:Connect(function(hero: any)
+		local st = stateOf(hero)
+		st.sneak, st.cloakUntil = false, 0
+		setAttr(hero, "Sneaking", nil)
+		setAttr(hero, "Cloaked", nil)
+		hero.quiet, hero.vis, hero.cloaked = nil, nil, nil
+	end)
+	HeroService.Removed:Connect(function(hero: any)
+		states[hero.id] = nil
+	end)
+	local acc = 0
+	RunService.Heartbeat:Connect(FrameProf.wrap("StealthService", function(dt: number)
+		acc += dt
+		if acc < 0.1 then
+			return
+		end
+		acc = 0
+		local now = os.clock()
+		local dark, sun = darkNow()
+		EnemyService.setDark(dark)
+		for _, hero in HeroService.all() do
+			if hero.player then
+				tickHero(hero, now, dark, sun)
+			end
+		end
+		-- runs that ended let go of their routes
+		for run in quiets do
+			if run.done then
+				quiets[run] = nil
+			end
+		end
+	end))
+end
+
+return StealthService

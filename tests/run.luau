@@ -23377,7 +23377,10 @@ end
 -- movement fixes (nate's playtest 2026-11-21): props swing, the Phase Rush, Weightless floats robots, omni moves,
 -- a long Shrink, walls that hold, the Swing's crawl, Yank, higher climbs, untwisted two-handed arms;
 -- ONLY="Move fixes 21"
-(require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config })
+(require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config });
+-- stealth (nate, 2026-11-21: Mix): sight cones, awareness, noise, takedowns, the Rogue's cloak and lures, quiet
+-- routes, the phone HUD; ONLY="Stealth"
+(require :: any)("./stealth_test")({ test = test, check = check, Config = Config, placePath = placePath })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

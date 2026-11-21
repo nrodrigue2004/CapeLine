@@ -38,6 +38,7 @@ local SAFEHOUSE_GAUNTLET = {
 	turrets = 4,
 	room = 2,
 	text = "Get past the old security line",
+	quiet = "gauntlet", -- stealth (2026-11-21): the optional quiet route, Config.Stealth.quiet.routes
 	radio = {
 		{ who = "lodestar", text = "Old turrets. They track heat, not faces. Keep moving and stay low." },
 	},
@@ -829,6 +830,7 @@ local LINE_ALARMS = {
 	object = "Alarm box",
 	text = "Cut the plant's alarm boxes",
 	villainText = "Cut the alarms before you rob the place",
+	quiet = "alarms", -- stealth (2026-11-21): the optional quiet route, Config.Stealth.quiet.routes
 	waves = { { "SparkDrone", 2 }, { "SneakBot", 2 } },
 	waveGap = 16,
 	clues = {

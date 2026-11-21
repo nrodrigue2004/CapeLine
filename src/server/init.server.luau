@@ -104,6 +104,7 @@ local FavoriteService = require(Services.FavoriteService) -- WP4: the favorite p
 local BoardService = require(Services.BoardService) -- WP2: the weekly boards
 local LoadBots = require(Services.LoadBots)
 local DevService = require(Services.DevService)
+local StealthService = require(Services.StealthService) -- sight cones, sneaking, takedowns, the Rogue's cloak
 
 print(string.format("[Capeline] boot, balance %s, build %s", BalanceService.tag(), Config.Version.build))
 local t0 = os.clock()
@@ -179,6 +180,7 @@ boot("PassService", PassService.init) -- H8: the Hero Pass and the weekly episod
 boot("TravelStyleService", TravelStyleService.init) -- H8: travel power styles
 boot("SideQuestService", SideQuestService.init)
 boot("FlagService", FlagService.init)
+boot("StealthService", StealthService.init) -- 2026-11-21: after Mission, Flag and Combat
 boot("ImpactService", ImpactService.init) -- 2026-11-19: rams and throws break walls (after Building and Flag)
 boot("FameService", FameService.init)
 boot("GuardService", GuardService.init)

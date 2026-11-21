@@ -201,7 +201,8 @@ local function rollDamage(
 	elseif passive.id == "Opening" and not crit and not pvp and targetId then
 		-- Rogue: a robot that is not fighting this hero (or a hit from stealth) takes a critical hit
 		local e = EnemyService.get(targetId)
-		local hidden = Status.has(hero.status, "hidden", os.clock())
+		-- (stealth, 2026-11-21: sneaking or cloaked and not yet loud counts as from stealth, StealthService)
+		local hidden = Status.has(hero.status, "hidden", os.clock()) or hero.quiet == true
 		if e and (e.target ~= hero.id or hidden) then
 			dmg *= 1 + Config.Stats.precision.critBonus
 			crit = true
@@ -1309,7 +1310,7 @@ local function resolve(
 			elseif eff.decoyAt == "origin" then origin
 			elseif plan.ex then Vector3.new(plan.ex, plan.ey, plan.ez)
 			else origin + dir * 10
-		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero))
+		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero), hero)
 		for _, c in
 			CastPlan.area(at.X, at.Y, at.Z, eff.decoyRadius or 40, EnemyService.candidatesFor(hero), nil)
 		do

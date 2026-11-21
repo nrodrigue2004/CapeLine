@@ -974,6 +974,14 @@ for name, clip in ClimbAnim.CLIPS do
 	assert(C[name] == nil, "ClimbAnim clip " .. name .. " is already a HeroAnim clip")
 	C[name] = clip
 end
+-- stealth (2026-11-21): the sneak crouch, the takedowns and the cloak swirl (Shared.StealthAnim)
+local StealthAnim = if script
+	then require((script :: any).Parent.StealthAnim)
+	else (require :: any)("./StealthAnim")
+for name, clip in StealthAnim.CLIPS do
+	assert(C[name] == nil, "StealthAnim clip " .. name .. " is already a HeroAnim clip")
+	C[name] = clip
+end
 for name, clip in HeroMoves.UPGRADES do
 	assert(C[name] ~= nil, "HeroMoves upgrade " .. name .. " is not a HeroAnim clip")
 	C[name] = clip

@@ -926,13 +926,20 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 end
 
 -- Decoys (the Decoy gadget, Holo Decoy, Tide Mirror, Spirit Swap): fake heroes robots chase for a few seconds. Ids are negative.
-local decoys: { { id: number, pos: Vector3, untilT: number } } = {}
+local decoys: { { id: number, pos: Vector3, untilT: number, solo: number?, lure: number? } } = {}
 local nextDecoy = 0
 -- key: its hero's solo key (EnemyService.soloKey): only that key's robots chase it (a private run's decoy fools only
 -- its own run's robots)
-function HeroService.addDecoy(pos: Vector3, duration: number, key: number?): number
+-- owner: the hero who made it (stealth, 2026-11-21: a Rogue's decoys lure robots from Config.Stealth.rogue.lure,
+-- HeroService.lureOf)
+HeroService.lureOf = nil :: ((any) -> number?)?
+function HeroService.addDecoy(pos: Vector3, duration: number, key: number?, owner: any?): number
 	nextDecoy -= 1
-	table.insert(decoys, { id = nextDecoy, pos = pos, untilT = os.clock() + duration, solo = key })
+	local lure = if owner and HeroService.lureOf then HeroService.lureOf(owner) else nil
+	table.insert(
+		decoys,
+		{ id = nextDecoy, pos = pos, untilT = os.clock() + duration, solo = key, lure = lure }
+	)
 	return nextDecoy
 end
 
@@ -980,6 +987,8 @@ function HeroService.simHeroes(): { any }
 			-- the prologue: alone with its own story's robots (EnemySim's solo rule); a private mission run's hero with
 			-- its own run's (its phase's key, Shared.PhaseRules)
 			e.solo = PhaseRules.heroKey(hero)
+			-- stealth (StealthService writes these at 10 Hz): quiet heroes must be seen or heard (EnemySim)
+			e.quiet, e.vis, e.cloak, e.lure = hero.quiet, hero.vis, hero.cloaked, nil
 		end
 	end
 	for i = #decoys, 1, -1 do
@@ -991,6 +1000,7 @@ function HeroService.simHeroes(): { any }
 			e.x, e.y, e.z = d.pos.X, d.pos.Y, d.pos.Z
 			e.alive, e.lx, e.lz = true, 0, -1
 			e.solo = d.solo
+			e.quiet, e.vis, e.cloak, e.lure = nil, nil, nil, d.lure
 		end
 	end
 	for id, mark in simMark do

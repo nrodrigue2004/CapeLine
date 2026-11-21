@@ -72,6 +72,9 @@ EnemyService.MEND, EnemyService.REVEAL, EnemyService.BOOM = 12, 13, 14
 EnemyService.DASH, EnemyService.UNMASK = 15, 16
 -- WP6: a Sneak Bot winds up its lunge (the lane to the spot it will dash to)
 EnemyService.LUNGE = 17
+-- stealth (2026-11-21): a robot turned suspicious (6th: 1, "?") or alerted (2, "!"); 7th the hero (0 none)
+EnemyService.AWARE = 18
+EnemyService.Aware = Signal.new() -- (robot id, level 1 or 2, hero id or nil) StealthService: who was spotted
 
 -- Evil twins alive now and who they copy (EnemyIdentity: the look, path, name and title every device draws)
 local idents: { [number]: { [string]: any } } = {}
@@ -649,6 +652,9 @@ local function handleEvents()
 			table.insert(out, { EnemyService.DASH, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz })
 		elseif ev.k == "lunge" then
 			table.insert(out, { EnemyService.LUNGE, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz, ev.t, ev.w })
+		elseif ev.k == "aware" then
+			table.insert(out, { EnemyService.AWARE, ev.e, ev.x, ev.y, ev.z, ev.lvl, ev.hero or 0 })
+			EnemyService.Aware:Fire(ev.e, ev.lvl, ev.hero)
 		elseif ev.k == "unmask" then
 			-- (6th: who cracked it, for the slow-mo finisher; lore step 7)
 			table.insert(out, { EnemyService.UNMASK, ev.e, ev.x, ev.y, ev.z, ev.by or 0 })
@@ -688,6 +694,43 @@ end
 local pocketHeight: ((number, number, number) -> number?)? = nil
 local POCKET_Y = Config.Story.pockets.y - 100
 local WATER_Y = Config.World.coast.waterY
+-- Stealth (2026-11-21, StealthService): a noise robots hear (EnemySim.noise), how noticed a hero is (the meter),
+-- the darkness every sight cone shortens by, and the heights and ceilings the shade test reads
+function EnemyService.noise(
+	pos: Vector3,
+	radius: number,
+	heroId: number?,
+	key: number?,
+	alertShare: number?
+): number
+	return EnemySim.noise(sim, pos.X, pos.Y, pos.Z, radius, heroId, key, alertShare)
+end
+function EnemyService.awareOf(heroId: number): (number, boolean)
+	return EnemySim.awareOf(sim, heroId)
+end
+function EnemyService.setDark(dark: number)
+	sim.dark = dark
+end
+function EnemyService.heightAt(x: number, z: number, y: number): number
+	return sim.heightAt(x, z, y)
+end
+function EnemyService.ceilingAt(x: number, z: number, y: number): number?
+	return sim.ceilingAt(x, z, y)
+end
+-- Robots near a point (the device's hint and tests): alive ones with this solo key
+function EnemyService.near(pos: Vector3, radius: number, key: number?): { any }
+	local out = {}
+	for _, e in sim.enemies do
+		if e.alive and e.solo == key then
+			local dx, dy, dz = e.x - pos.X, e.y - pos.Y, e.z - pos.Z
+			if dx * dx + dy * dy + dz * dz <= radius * radius then
+				table.insert(out, e)
+			end
+		end
+	end
+	return out
+end
+
 function EnemyService.setPocketHeight(fn: (number, number, number) -> number?)
 	pocketHeight = fn
 end
