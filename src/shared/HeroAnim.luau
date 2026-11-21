@@ -1050,7 +1050,7 @@ HeroAnim.RIDE_CLIPS = {
 	Tide = "ride",
 	Gadgeteer = "rideBoard",
 	Mind = "ridePlatform",
-	Spirit = "rideSpirit",
+	Spirit = "rideSoul", -- Out of Body (Soul, the rework 2026-11-21): the freed soul flies loose
 	Light = "rideRail",
 } :: { [string]: string }
 
@@ -1346,9 +1346,9 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Juggernaut = { aimed = "charge2", around = "slam", self = "buff", move = "charge2" },
 	Colossus = { aimed = "stomp", around = "ground", self = "buff", move = "charge2" },
 	Beast = { aimed = "clawCross", around = "primalRoar", self = "frenzyHowl", move = "pounce" },
-	Pulse = { aimed = "palmPush", around = "nova", self = "raise", move = "lunge" },
+	Pulse = { aimed = "pocketCup", around = "riftThrow", self = "zeroDrift", move = "foldSnap" }, -- Space (2026-11-21)
 	Mind = { aimed = "temple", around = "nova", self = "raise", move = "lunge" },
-	Spirit = { aimed = "sweep", around = "raise", self = "raise", move = "lunge" },
+	Spirit = { aimed = "soulFlame", around = "reaperSweep", self = "doubleStep", move = "soulExit" }, -- Soul (2026-11-21)
 	Light = { aimed = "blast2", around = "raise", self = "raise", move = "lunge" },
 	Nature = { aimed = "brambleWhip", around = "pollenBloom", self = "heartwoodVow", move = "petalRise" },
 	Time = { aimed = "momentLock", around = "domeSpread", self = "quickenWind", move = "skipBlink" },
@@ -1388,14 +1388,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	Haymaker = "haymaker",
 	RallyRoar = "roar",
 	MeteorLeap = "meteorLeap",
-	-- Pulse
-	Pull = "pull",
-	Float = "liftPalm",
-	GravityWell = "wellPlant",
-	Repulse = "nova",
-	Weightless = "raise",
-	Crush = "grip",
-	Singularity = "singularity",
+	-- Space (id Pulse, the rework 2026-11-21)
+	Pull = "foldSnap",
+	Float = "gateDraw",
+	GravityWell = "wormTwist",
+	Repulse = "riftThrow",
+	Weightless = "zeroDrift",
+	Crush = "pocketCup",
+	Singularity = "riftTear",
 	-- Blade
 	FlashStep = "iaiDash",
 	CrescentWave = "crescent",
@@ -1492,14 +1492,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	PsychicLink = "linkReach",
 	Foresight = "focusBreath",
 	PsychicStorm = "psiStorm",
-	-- Spirit
-	SpiritRide = "summonRise",
-	GuardianRush = "guardianPush",
-	SoulChains = "sweep",
-	WardTotem = "totemPlant",
-	GuardianShield = "braceUp",
-	SpiritSwap = "lunge",
-	AscendedGuardian = "ascend",
+	-- Soul (id Spirit, the rework 2026-11-21)
+	SpiritRide = "soulExit",
+	GuardianRush = "doubleStep",
+	SoulChains = "chainHaul",
+	WardTotem = "soulFlame",
+	GuardianShield = "reaperSweep",
+	SpiritSwap = "coreRip",
+	AscendedGuardian = "soulColossus",
 	-- Light
 	LightRail = "markPoint",
 	PrismBeam = "blast2",
@@ -1532,7 +1532,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Volt = { "flick", "flickL" },
 	Frost = { "blast", "blastL" },
 	Titan = { "punch", "punchL", "uppercut" },
-	Pulse = { "pushPalm", "pushPalmL" },
+	Pulse = { "shardFan", "shardFanL" }, -- Star Shards (the rework, 2026-11-21)
 	Blade = { "slash", "backslash", "overhead" },
 	Fire = { "starToss", "starTossL" },
 	Earth = { "cross", "jab" },
@@ -1545,7 +1545,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Colossus = { "swipe", "swipeL" },
 	Beast = { "clawRake", "clawRakeL", "clawCross", "clawDown" },
 	Mind = { "psiFlick", "psiFlickL" },
-	Spirit = { "spiritJab", "spiritJabL" },
+	Spirit = { "phantomPalm", "phantomPalmL" }, -- Phantom Palm (the rework, 2026-11-21)
 	Light = { "lance", "lanceL" },
 	Nature = { "thornFlick", "thornFlickL" },
 	Time = { "tickFlick", "tickFlickL" },

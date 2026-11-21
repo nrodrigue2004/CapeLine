@@ -7877,6 +7877,8 @@ test(
 			rampage = "field",
 			elderwood = "field",
 			zerohour = "field",
+			blackrift = "field",
+			colossus = "field",
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -23439,6 +23441,8 @@ end);
 (require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config });
 -- the Time path (the Mystic's fifth): ONLY="Time path"
 (require :: any)("./time_test")({ test = test, check = check, Config = Config });
+-- the Space and Soul rework (Gravity and Spirit, 2026-11-21): ONLY="Rework"
+(require :: any)("./rework_test")({ test = test, check = check, Config = Config });
 -- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
 (require :: any)("./weapons4_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))

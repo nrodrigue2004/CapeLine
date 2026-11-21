@@ -291,7 +291,7 @@ function CastPlan.build(
 		-- hits are found at landing (the server calls CastPlan.area then)
 	elseif shape == "throw" then
 		local grab: Candidate? = nil
-		local best = 12
+		local best = eff.grabReach or 12 -- Core Rip (Soul) reaches further than a lift
 		for _, c in cands do
 			local ddx, ddy, ddz = c.x - ox, c.y - oy, c.z - oz
 			local dist = math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz) - c.r

@@ -80,9 +80,10 @@ return {
 			power = "Pulse",
 			two = { damage = 0.08 },
 			four = {
+				-- (the rework 2026-11-21: Float is Space's Portal Gate now; Orbitwear heals the heroes it carries)
 				ability = "Float",
-				set = { allyHeal = 0.03, allyRadius = 12 },
-				text = "Float heals allies near the lifted target 3% a second",
+				set = { portalHeal = 0.05 },
+				text = "Portal Gate heals 5% of your health each time you step through",
 			},
 		},
 		-- Edgewalker is new with the Blade set (nate's anime additions, Decisions.md)

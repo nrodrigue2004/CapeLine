@@ -386,13 +386,10 @@ return function(T: any)
 			end
 		end
 		check(HeroAnim.BASIC_CLIPS.Time and #HeroAnim.BASIC_CLIPS.Time == 2, "a left and right tick flick")
-		-- icons: sheet 11 is new (id 0 until nate's upload)
+		-- icons: sheet 11 (uploaded; the Space and Soul rework's sheet 12 comes after it)
 		for _, id in TIME do
 			local ic = Config.Icons.ability[id]
-			check(
-				ic ~= nil and ic[1] == 11,
-				id .. " is on the new sheet 11 (the arsenal 4's weapons went on 12 after it)"
-			)
+			check(ic ~= nil and ic[1] == 11, id .. " is on the new sheet 11")
 		end
 		check(Config.Icons.sheets[11].file == "icons_11.png", "sheet 11")
 		-- sounds (PLACEHOLDER SOUND until its own recordings)

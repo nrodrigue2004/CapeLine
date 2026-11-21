@@ -110,11 +110,16 @@ return function(T: any)
 			end
 		end
 		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet (9), then
-		-- the Nature path's 8 (2026-11-21) on another (10), then the Time path's 8 (2026-11-21) on another (11), then
-		-- the arsenal 4 weapons (2026-11-21) on another (12), so the sheets uploaded before never change
+		-- the Nature path's 8 (2026-11-21) on another (10), then the Time path's 8 (2026-11-21) on another (11), so the
+		-- sheets uploaded before never change
+		-- the Space and Soul rework (2026-11-21) moves 16 powers to new cells on sheet 12: still one cell a key; then
+		-- the arsenal 4 weapons (2026-11-21) on another (13)
 		check(count == 203 + 129 + 8 + 8 + 8 + 4, "360 cells (got " .. count .. ")")
 		for _, wid in { 37, 38, 39, 40 } do
-			check(IC.weapon[wid][1] == #IC.sheets, "weapon " .. wid .. " is on the new last sheet")
+			check(
+				IC.weapon[wid][1] == 13 and #IC.sheets == 13,
+				"weapon " .. wid .. " is on the new last sheet 13"
+			)
 		end
 		for _, id in
 			{
@@ -129,6 +134,31 @@ return function(T: any)
 			}
 		do
 			check(IC.ability[id][1] == 11, id .. " stays on the Time sheet (11)")
+		end
+		for _, id in
+			{
+				"PushWave",
+				"Pull",
+				"Float",
+				"GravityWell",
+				"Repulse",
+				"Weightless",
+				"Crush",
+				"Singularity",
+				"GuardianJab",
+				"SpiritRide",
+				"GuardianRush",
+				"SoulChains",
+				"WardTotem",
+				"GuardianShield",
+				"SpiritSwap",
+				"AscendedGuardian",
+			}
+		do
+			check(
+				IC.ability[id][1] == 12,
+				id .. " is on the rework sheet 12 (the uploaded sheets never change)"
+			)
 		end
 		for _, id in
 			{

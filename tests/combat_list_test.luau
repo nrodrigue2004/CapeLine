@@ -1070,7 +1070,6 @@ return function(T: any)
 					"GuardianForm",
 					"RockBody",
 					"BoardDeck",
-					"BeastForm",
 					"JetNozzles",
 					"JetThroats",
 					"RailSpine",
@@ -1082,6 +1081,8 @@ return function(T: any)
 			do
 				check(names[name] ~= nil, name .. " drawn as a mesh")
 			end
+			-- the Soul rework (2026-11-21): Out of Body's ride is the hero's own soul, not the old Spirit beast
+			check(names.BeastForm == nil, "the Soul ride wears no beast")
 			check(names.MineShell == 6, "six mines")
 			check(names.GuardianForm == 1 and names.TurretLight == 1, "one each")
 			-- the tint: the turret's light is the caster's colour, its head keeps steel

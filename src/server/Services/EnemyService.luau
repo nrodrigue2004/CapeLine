@@ -415,10 +415,15 @@ function EnemyService.hold(id: number, heroId: number?)
 	EnemySim.hold(sim, id, heroId)
 end
 
--- key: the wall's hero's solo key (EnemyService.soloKey): it stops only that key's robots' shots
-function EnemyService.addBlocker(pos: Vector3, radius: number, untilT: number, key: number?)
-	EnemySim.addBlocker(sim, pos.X, pos.Y, pos.Z, radius, untilT, key)
+-- key: the wall's hero's solo key (EnemyService.soloKey): it stops only that key's robots' shots. warp: a Space
+-- portal's id (the shot is swallowed and EnemyService.warpHook fires it back out of the other portal)
+function EnemyService.addBlocker(pos: Vector3, radius: number, untilT: number, key: number?, warp: number?)
+	EnemySim.addBlocker(sim, pos.X, pos.Y, pos.Z, radius, untilT, key, warp)
 end
+
+-- (portal id, where the shot went in) a robot shot flew into a Space portal: set by PortalService (the rework,
+-- 2026-11-21)
+EnemyService.warpHook = nil :: ((number, Vector3) -> ())?
 
 -- Time (2026-11-21): the robots' shots inside move at mult of their speed until untilT (Dilation Dome, Zero Hour);
 -- key: the caster's solo key, like a blocker
@@ -644,6 +649,9 @@ local function handleEvents()
 				table.insert(out, { EnemyService.SWING, ev.e, e.x, e.y, e.z, if ev.back then 1 else 0 })
 			end
 		elseif ev.k == "blocked" then
+			if ev.warp and EnemyService.warpHook then
+				EnemyService.warpHook(ev.warp, Vector3.new(ev.x, ev.y, ev.z))
+			end
 			local row = { EnemyService.BLOCKED, 0, ev.x, ev.y, ev.z }
 			rowKey[row] = ev.solo
 			table.insert(out, row)

@@ -40,6 +40,7 @@ local EnemyService = require(Services.EnemyService)
 local CombatService = require(Services.CombatService)
 local MinionService = require(Services.MinionService) -- summoned minions (the Nature path, 2026-11-21)
 local TimeService = require(Services.TimeService) -- the Time path's Rewind trail (2026-11-21)
+local PortalService = require(Services.PortalService) -- Space's Portal Gate (the rework, 2026-11-21)
 local BlockService = require(Services.BlockService)
 local ThrowService = require(Services.ThrowService)
 local MoveActService = require(Services.MoveActService)
@@ -134,6 +135,7 @@ boot("EnemyService", EnemyService.init, CityBuilder.heightAt)
 boot("CombatService", CombatService.init)
 boot("MinionService", MinionService.init) -- after CombatService: it sets the summon hook
 boot("TimeService", TimeService.init) -- after CombatService: it sets the rewind hook
+boot("PortalService", PortalService.init) -- after CombatService: it sets the portal hook
 boot("BlockService", BlockService.init) -- H1: block, breaker, interrupt
 boot("AbilityService", AbilityService.init)
 boot("EconomyService", EconomyService.init)

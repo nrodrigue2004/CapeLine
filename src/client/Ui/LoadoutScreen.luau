@@ -118,7 +118,9 @@ local function describe(eff: any): string
 	elseif shape == "leap" then
 		table.insert(parts, string.format("Leap %d, r%d", math.floor(eff.range), math.floor(eff.radius)))
 	elseif shape == "throw" then
-		table.insert(parts, "Lift and throw")
+		table.insert(parts, if eff.core then "Rip a core and hurl it" else "Lift and throw") -- Core Rip (Soul)
+	elseif shape == "place" and eff.portal then
+		table.insert(parts, string.format("Two portals %.0f s", eff.duration)) -- Portal Gate (Space)
 	elseif shape == "buff" then
 		local v = eff.value or 0
 		local what = ({
@@ -128,6 +130,8 @@ local function describe(eff: any): string
 			power = "power",
 			speed = "run speed",
 			parry = "parry",
+			mirror = "of each hit copied by your double", -- Spectral Double (Soul)
+			harvest = "max health back per robot downed", -- Soul Harvest (Soul)
 		})[eff.buff] or eff.buff
 		if eff.buff == "parry" then
 			table.insert(parts, string.format("Parry %.1f s", eff.duration))
@@ -153,6 +157,12 @@ local function describe(eff: any): string
 	end
 	if eff.coeff and eff.coeff > 0 then
 		table.insert(parts, string.format("%.2fx", eff.coeff))
+	end
+	if eff.burn then
+		table.insert(parts, string.format("burns %d s, spreads", eff.burn)) -- Soul Fire (Soul)
+	end
+	if eff.husk then
+		table.insert(parts, "body left as a decoy") -- Out of Body (Soul)
 	end
 	if eff.status then
 		table.insert(

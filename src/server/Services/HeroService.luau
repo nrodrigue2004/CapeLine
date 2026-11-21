@@ -432,6 +432,8 @@ local AURA = {
 	regen = 16384, -- Wild Mend: value = the share of max health healed a second
 	bark = 32768, -- Heartwood Bloom (Nature, 2026-11-21): bark armour, value = the share less damage taken
 	slip = 4096, -- Slipstream: in a flying ally's wake, value = the cruise multiplier (MoveActService)
+	mirror = 65536, -- Spectral Double (Soul, the rework 2026-11-21): value = the share of each hit it copies
+	harvest = 131072, -- Soul Harvest (Soul): value = the share of max health a fallen robot gives back
 }
 HeroService.AURA = AURA
 
@@ -995,7 +997,7 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 	end)
 end
 
--- Decoys (the Decoy gadget, Holo Decoy, Tide Mirror, Spirit Swap): fake heroes robots chase for a few seconds. Ids are negative.
+-- Decoys (the Decoy gadget, Holo Decoy, Tide Mirror, Out of Body's husk): fake heroes robots chase for a few seconds. Ids are negative.
 local decoys: { { id: number, pos: Vector3, untilT: number, solo: number?, lure: number? } } = {}
 local nextDecoy = 0
 -- key: its hero's solo key (EnemyService.soloKey): only that key's robots chase it (a private run's decoy fools only

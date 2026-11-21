@@ -44,6 +44,7 @@ import symbols2  # noqa: E402,F401  (gap-icons2: the second set's symbols join S
 import symbols3  # noqa: E402,F401  (the Beast path's symbols, 2026-11-21)
 import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
 import symbols5  # noqa: E402,F401  (the Time path's symbols, 2026-11-21)
+import symbols_rework  # noqa: E402,F401  (Space and Soul, the Pulse and Spirit rework, 2026-11-21)
 import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -166,6 +167,17 @@ WEAPON = {
     # the arsenal 4 (2026-11-21): on a sheet of their own after every other set (symbols_weapons.py)
     37: "w_trident", 38: "w_scepter", 39: "w_cards", 40: "w_skyrend",
 }
+# the rework (2026-11-21): Gravity (id Pulse) is now Space and Spirit is now Soul, every move new. Their old cells
+# stay on the uploaded sheets byte-identical; these symbols go on a fresh sheet (the seventh set) and the layout points
+# each id at its new cell
+REWORK = {
+    "PushWave": "sp_shards", "Pull": "sp_fold", "Float": "sp_gate", "GravityWell": "sp_wormhole",
+    "Repulse": "sp_riftburst", "Weightless": "sp_zeropoint", "Crush": "sp_pocket", "Singularity": "sp_blackrift",
+    "GuardianJab": "so_palm", "SpiritRide": "so_exodus", "GuardianRush": "so_double", "SoulChains": "so_chains",
+    "WardTotem": "so_soulfire", "GuardianShield": "so_harvest", "SpiritSwap": "so_corerip",
+    "AscendedGuardian": "so_colossus",
+}
+
 MOVE = {"M1": "b_combo", "Z": "b_move1", "X": "b_move2", "C": "b_move3", "V": "b_move4"}
 MOBILITY = {"flight": "m_flight", "speed": "m_speed", "leap": "m_leap", "acrobat": "m_acrobat",
             "swing": "m_swing"}
@@ -680,7 +692,7 @@ def build():
     # every ability has a symbol, and no two powers in one path share one
     seen = {}
     for a in abil:
-        name = ABILITY.get(a["id"])
+        name = REWORK.get(a["id"]) or ABILITY.get(a["id"])
         assert name, "no icon symbol for ability " + a["id"]
         assert name in SYM, "unknown symbol " + name
         key = (a["set"], name)
@@ -762,7 +774,18 @@ def build():
         ring = GOLD if a["slot"] == "super" else None
         cells6.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     placed += [(sixth + i, c) for i, c in enumerate(cells6)]
-    # the arsenal 4's weapons (2026-11-21) on a fresh sheet after every other set, so no uploaded sheet changes
+    # the seventh set (the Space and Soul rework, 2026-11-21) on a fresh sheet after the sixth: the old cells above
+    # keep their pixels, the layout below moves each reworked id to its new cell
+    seventh = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells7 = []
+    for a in abil:
+        if a["id"] in REWORK:
+            ring = GOLD if a["slot"] == "super" else None
+            cells7.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], REWORK[a["id"]], ring),
+                           a["set"] + " (rework)"))
+    assert len(cells7) == len(REWORK), [c[1] for c in cells7]
+    placed += [(seventh + i, c) for i, c in enumerate(cells7)]
+    # the arsenal 4's weapons (2026-11-21) on a fresh sheet after every other set (after the rework's sheet 12), so no uploaded sheet changes
     last = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
     cells_w = []
     for n, f, _ in new_weps:
@@ -784,7 +807,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells6 + cells_w)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

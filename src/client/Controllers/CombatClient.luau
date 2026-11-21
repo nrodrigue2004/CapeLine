@@ -41,6 +41,8 @@ local HeroAnimator = require(script.Parent.HeroAnimator)
 local State = require(script.Parent.Parent.State)
 local CombatFx = require(script.Parent.Parent.Fx.CombatFx)
 local TimeFx = require(script.Parent.Parent.Fx.TimeFx) -- the Time path's own moments (2026-11-21)
+local SoulFx = require(script.Parent.Parent.Fx.SoulFx) -- the Soul path's (the rework, 2026-11-21)
+local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the rework, 2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -707,6 +709,19 @@ local function onResult(list: { any })
 				hitPause(0.08) -- your frozen moment breaks: a beat of hit-stop
 				CameraController.punch(0.06)
 			end
+			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
+			if row.set == "Spirit" then
+				SoulFx.result(row, r, K, EnemyRenderer.position)
+			elseif row.set == "Pulse" then
+				RiftFx.result(row, r, K, EnemyRenderer.position)
+			end
+			if
+				mine and ((kind == K.END and (row.pocketLift or row.feed)) or (kind == K.CAST and row.core))
+			then
+				-- a pocket's crash, the colossus's slam, a core torn loose: a beat of hit-stop and a punch
+				hitPause(if row.feed then 0.12 else 0.07)
+				CameraController.punch(if row.feed then 0.1 else 0.06)
+			end
 			if kind == K.CAST and not mine then
 				Juice.fire(castSound(row.slot), r.o, { mine = false, userId = r.a })
 				if row.slot ~= "basic" then
@@ -745,7 +760,7 @@ local function onResult(list: { any })
 						aw = r.aw == 1,
 						dur = r.dur,
 						caster = casterPos(r.a, r.o),
-						thrown = r.x ~= nil and r.x ~= 0,
+						thrown = r.x ~= nil and r.x ~= 0 and not row.core, -- Core Rip hurls a core, not the robot
 					}
 					if row.shape == "bolt" and row.channel and r.x then
 						if mine then
@@ -790,8 +805,8 @@ local function onResult(list: { any })
 							fxSet
 						)
 					end
-					-- decoys (Tide Mirror, Holo Decoy, Spirit Swap): a copy the robots chase
-					if row.decoy and r.c and row.shape ~= "place" then
+					-- decoys (Tide Mirror, Holo Decoy, Out of Body's husk draws its own): a copy the robots chase
+					if row.decoy and r.c and row.shape ~= "place" and not row.husk then
 						local c1 = r.c
 						CombatFx.summon("holo", function()
 							return c1

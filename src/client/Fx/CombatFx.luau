@@ -491,6 +491,8 @@ local NATURE_THORN = Color3.fromRGB(150, 120, 70)
 local TIME_BRASS = Color3.fromRGB(205, 160, 80)
 local TIME_FACE = Color3.fromRGB(245, 236, 210)
 local TIME_INK = Color3.fromRGB(40, 34, 30)
+-- Space (the rework, 2026-11-21): the night inside a tear in space (its glass slivers, portals and rifts)
+local SPACE_VOID = Color3.fromRGB(16, 14, 40)
 
 -- A clock face standing in `cf` (its look along cf's look): a brass rim, the twelve hour ticks (as many as the
 -- pieces budget gives) and two hands that sweep BACKWARDS `turns` times over `life` s, then the whole face fades.
@@ -1416,7 +1418,7 @@ function CombatFx.summon(
 end
 
 -- Travel powers: what the hero rides on, under their feet while the ride lasts (Rock Ride's slab, Wave
--- Surf's wave, the Hoverboard, Psi Platform's debris, Spirit Ride's beast, Light Rail's rail, Flame Jets'
+-- Surf's wave, the Hoverboard, Psi Platform's debris, Light Rail's rail, Flame Jets'
 -- jets). Every ride wears its Blender look (art/blender/powers.py, Fx.PowerMeshes; Everything Left 382: the jets,
 -- the rail and the street slab since 2026-11-20; Wave Surf rides the Tsunami's wave, scaled down behind the feet);
 -- the part builds below only while a look is not imported.
@@ -1426,7 +1428,6 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 	local RIDE = {
 		Earth = "RockSlab",
 		Gadgeteer = "Hoverboard",
-		Spirit = "SpiritBeast",
 		Fire = "FlameJets",
 		Light = "LightRail",
 		Mind = "PsiSlab",
@@ -1481,9 +1482,11 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 			{ Vector3.new(1.4, 1.8, 1.4), feet * CFrame.new(-2.2, 1.6, 1.9), color, nil, 1 },
 		}
 	elseif set == "Spirit" then
+		-- Out of Body (Soul, the rework 2026-11-21: was Spirit Ride's beast): no mount, the freed soul is lit from
+		-- inside, a ghost-flame tail trailing under it (the husk left behind is Fx.SoulFx's)
 		pieces = {
-			{ Vector3.new(4, 3.5, 9), feet * CFrame.new(0, -1.2, 0), color, nil, 0.45 },
-			{ Vector3.one * 3, feet * CFrame.new(0, 0, -5.5), color, Enum.PartType.Ball, 0.45 },
+			{ Vector3.new(2.2, 2.2, 2.2), CFrame.new(0, 0, 0), color, Enum.PartType.Ball, 0.7 },
+			{ Vector3.new(1.4, 1.2, 4.5), feet * CFrame.new(0, 1.2, 2), color, Enum.PartType.Ball, 0.55 },
 		}
 	elseif set == "Fire" then
 		pieces = {
@@ -2131,6 +2134,23 @@ PIECE.cog = function(s: number, c: Color3): BasePart
 	return wheel
 end
 
+-- the rework (2026-11-21): Space's star and Soul's core, one or two parts each so they fade and pool like the rest
+-- (PLACEHOLDER ART: Blender pieces later)
+PIECE.star = function(s: number, c: Color3): BasePart
+	-- Space: a four-point star of light (two thin crossed bars in neon)
+	local col = c:Lerp(WHITE, 0.55)
+	local a = part(Vector3.new(s * 0.18, s * 1.1, s * 0.18), CFrame.new(), col)
+	a.Material = Enum.Material.Neon
+	return a
+end
+PIECE.soulcore = function(s: number, c: Color3): BasePart
+	-- Soul: a spark core in a see-through ghost-flame shell (a neon ball inside a glassy one: one part, the shell)
+	local shell = part(Vector3.one * s * 0.9, CFrame.new(), c, Enum.PartType.Ball)
+	shell.Material = Enum.Material.Neon
+	shell.Transparency = 0.25
+	return shell
+end
+
 local function piece(kind: string, s: number, c: Color3): BasePart?
 	local make = PIECE[kind]
 	return if make then make(s, c) else nil
@@ -2425,6 +2445,37 @@ HEAD.clockhand = function(from, to, style, color, accent, s) -- Time: a brass cl
 	end
 end
 
+HEAD.starshard = function(from, to, style, color, accent, s) -- Space: a splinter of night sky with stars inside
+	local t = flightTime(from, to, 260)
+	-- a dark glassy sliver (space itself) with a bright rim and two stars riding inside it
+	local shard = part(Vector3.new(0.5 * s, 0.18 * s, 2.6 * s), CFrame.new(), SPACE_VOID)
+	shard.Material = Enum.Material.Glass
+	shard.Transparency = 0.15
+	fly(shard, from, to, t, 6)
+	local rim =
+		part(Vector3.new(0.7 * s, 0.08 * s, 2.9 * s), CFrame.new(), if anime(style) then WHITE else color)
+	rim.Material = Enum.Material.Neon
+	rim.Transparency = 0.45
+	fly(rim, from, to, t, 6)
+	for k = 1, 2 do
+		local st = PIECE.star(0.7 * s, accent)
+		fly(st, from, to, t, 12, 0.02 * k)
+	end
+end
+HEAD.spiritcore = function(from, to, style, color, accent, s) -- Soul: a glowing spark core with a ghost-flame tail
+	local t = flightTime(from, to, 180)
+	local core = PIECE.glow(0.9 * s, if anime(style) then WHITE else accent)
+	fly(core, from, to, t)
+	local shell = PIECE.soulcore(1.8 * s, color)
+	fly(shell, from, to, t, 4)
+	for k = 1, 3 do
+		-- the tail: cold flames streaming off behind, each fainter
+		local f = PIECE.flame(1.4 * s * (1 - k * 0.2), if k % 2 == 0 then accent else color)
+		f.Transparency = 0.25 + k * 0.15
+		fly(f, from, to, t, nil, 0.03 * k)
+	end
+end
+
 MARK.none = function() end
 MARK.crystals = function(pos, style, color, accent, s) -- Frost: ice spikes jut out, then shatter
 	local n = FxLib.pieces(5, s)
@@ -2664,6 +2715,54 @@ MARK.clockface = function(pos, style, color, accent, s) -- Time: a clock face st
 	FxLib.emit("chime", accent, pos, 1)
 	FxLib.emit("sand", TIME_BRASS, pos, 3)
 end
+MARK.rift = function(pos, style, color, accent, s) -- Space: space cracks like glass on the hit, stars behind the cracks
+	local cf = facing(pos)
+	local n = FxLib.pieces(5, s)
+	for i = 1, n do
+		-- dark cracks run out from the hit, each a thin sliver of night with a bright edge
+		local a = i / n * math.pi * 2 + math.random() * 0.5
+		local len = (1.2 + math.random() * 1.4) * s
+		local crack = part(
+			Vector3.new(0.16 * s, len, 0.08),
+			cf * CFrame.Angles(0, 0, a) * CFrame.new(0, len / 2, -0.1),
+			if anime(style) then WHITE else SPACE_VOID
+		)
+		crack.Material = Enum.Material.Neon
+		fade(crack, 0.3, nil, 0.08)
+	end
+	local hole = part(
+		Vector3.new(0.1, 1.4 * s, 1.4 * s),
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		SPACE_VOID,
+		Enum.PartType.Cylinder
+	)
+	hole.Transparency = 0.1
+	fade(hole, 0.3, { Size = Vector3.new(0.05, 0.3, 0.3) }, 0.05)
+	FxLib.emit("stardust", accent, pos, 3)
+	FxLib.emit("implode", color, pos, 1)
+end
+MARK.soulrend = function(pos, style, color, accent, s) -- Soul: a ghost core is torn half out of the hit and snaps back
+	local cam = Workspace.CurrentCamera
+	local toCam = if cam then (cam.CFrame.Position - pos) else Vector3.new(0, 0, 1)
+	local out = if toCam.Magnitude > 1e-3 then toCam.Unit else Vector3.new(0, 0, 1)
+	local core = PIECE.soulcore(1.2 * s, color)
+	core.CFrame = CFrame.new(pos)
+	-- out of the robot toward you on a stretched thread of light, then back in
+	local tw = TweenService:Create(
+		core,
+		TweenInfo.new(0.12, Enum.EasingStyle.Quad),
+		{ CFrame = CFrame.new(pos + out * 1.6 * s + UP * 0.6) }
+	)
+	tw:Play()
+	tw.Completed:Once(function()
+		if core.Parent then
+			fade(core, 0.18, { CFrame = CFrame.new(pos), Size = core.Size * 0.4 })
+		end
+	end)
+	beam(pos, pos + out * 1.6 * s + UP * 0.6, 0.08 * s, if anime(style) then WHITE else accent, 0.2)
+	FxLib.emit("soulfire", color, pos, 2, UP)
+end
+
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
 	crossBars(facing(pos), 4 * s, if anime(style) then 0.12 else 0.35, accent, 0.18, 0)
 	for k = 1, 3 do
@@ -3080,6 +3179,76 @@ CAST.rust = function(o, _feet, d, _style, _color, _accent) -- Rust of Ages: oran
 	FxLib.emit("dust", rust, hand, 3, d)
 	FxLib.emit("sand", TIME_BRASS, hand, 2, d)
 end
+-- the rework (2026-11-21): Space's portal ring at the hand (the path's) and Pocket Dimension's star sphere; Soul's
+-- spectre stepping out of the hero's back (the path's) and Core Rip's reaching ghost hand
+CAST.portal = function(o, _feet, d, style, color, accent) -- Space: a small portal ring opens at the hand
+	local at = o + d * 2.2
+	local cf = CFrame.lookAt(at, at + d)
+	local inner = part(
+		Vector3.new(0.1, 0.4, 0.4),
+		cf * CFrame.Angles(0, math.rad(90), 0),
+		SPACE_VOID,
+		Enum.PartType.Cylinder
+	)
+	inner.Transparency = 0.05
+	TweenService
+		:Create(inner, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = Vector3.new(0.1, 2.6, 2.6) })
+		:Play()
+	fade(inner, 0.2, { Size = Vector3.new(0.1, 0.2, 0.2) }, 0.25)
+	disc(at, d, 1.5, if anime(style) then WHITE else color, 0.35, 0.12)
+	FxLib.emit("stardust", accent, at, 3)
+end
+CAST.pocket = function(o, _feet, d, style, color, accent) -- Pocket Dimension: a little sphere of night cups in the hand
+	local at = o + d * 1.6
+	local orb = part(Vector3.one * 0.4, CFrame.new(at), SPACE_VOID, Enum.PartType.Ball)
+	orb.Material = Enum.Material.Glass
+	orb.Transparency = 0.1
+	TweenService:Create(orb, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 1.8 }):Play()
+	fade(orb, 0.2, { Size = Vector3.one * 0.2 }, 0.35)
+	for i = 1, FxLib.pieces(3) do
+		local st = PIECE.star(0.6, if anime(style) and i == 1 then WHITE else accent)
+		st.CFrame = CFrame.new(at) * CFrame.Angles(i, i * 2, 0)
+		fade(st, 0.35, { CFrame = CFrame.new(at) * CFrame.Angles(i + 2, i * 2 + 1, 1) })
+	end
+	disc(at, d, 1.2, color, 0.25, 0.08)
+end
+CAST.spectre = function(o, _feet, d, style, color, accent) -- Soul: a see-through copy of the hero steps out of its back
+	local f = flatLook(d)
+	local base = CFrame.lookAt(o, o + f)
+	local glass = if anime(style) then 0.55 else 0.45
+	local c = if anime(style) then WHITE:Lerp(color, 0.4) else color
+	local torso = part(Vector3.new(2, 2.6, 1), base, c)
+	local head = part(Vector3.one * 1.3, base * CFrame.new(0, 2, 0), c, Enum.PartType.Ball)
+	for _, p in { torso, head } do
+		p.Material = Enum.Material.ForceField
+		p.Transparency = glass
+		-- it lifts up and back out of the body, then thins away
+		fade(p, 0.5, { CFrame = p.CFrame * CFrame.new(0, 1.6, 2.2) })
+	end
+	FxLib.emit("soulfire", accent, o, 3, UP)
+end
+CAST.rip = function(o, _feet, d, style, color, accent) -- Core Rip: a ghost hand shoots out, closes and wrenches back
+	local hand = o + d * 1.2
+	local reach = o + d * 5
+	local palm =
+		part(Vector3.new(1.2, 0.5, 1.4), CFrame.lookAt(hand, reach), if anime(style) then WHITE else color)
+	palm.Material = Enum.Material.ForceField
+	palm.Transparency = 0.35
+	local out = TweenService:Create(
+		palm,
+		TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+		{ CFrame = CFrame.lookAt(reach, reach + d), Size = Vector3.new(0.9, 0.9, 0.9) }
+	)
+	out:Play()
+	out.Completed:Once(function()
+		if palm.Parent then
+			fade(palm, 0.15, { CFrame = CFrame.lookAt(hand, hand + d) })
+		end
+	end)
+	beam(hand, reach, 0.12, accent, 0.25)
+	FxLib.emit("soulfire", accent, reach, 2)
+end
+
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
 	local top = o + Vector3.new(0, 2.8, 0)
 	local h = part(
@@ -3150,6 +3319,31 @@ DASH.smoke = function(from, to, _style, _color, _accent) -- Gunslinger: a smoky 
 	for k = 1, 3 do
 		FxLib.emit("smoke", Color3.fromRGB(200, 195, 185), from:Lerp(to, k / 4) - Vector3.new(0, 2, 0), 2)
 	end
+end
+
+DASH.fold = function(from, to, style, color, accent) -- Space: the hero folds away into a slit of night and unfolds
+	for _, at in { from, to } do
+		local f = flatLook(to - from)
+		local cf = CFrame.lookAt(at, at + f)
+		-- a tall slit of night sky: it opens wide, then pinches shut
+		local slit = part(Vector3.new(0.2, 5.5, 0.2), cf, SPACE_VOID)
+		slit.Transparency = 0.05
+		TweenService
+			:Create(slit, TweenInfo.new(0.06, Enum.EasingStyle.Quad), { Size = Vector3.new(2.4, 5.5, 0.2) })
+			:Play()
+		fade(slit, 0.18, { Size = Vector3.new(0.05, 6.5, 0.05) }, 0.08)
+		local edge = part(
+			Vector3.new(2.8, 5.9, 0.1),
+			cf * CFrame.new(0, 0, 0.12),
+			if anime(style) then WHITE else color
+		)
+		edge.Material = Enum.Material.Neon
+		edge.Transparency = 0.6
+		fade(edge, 0.2, { Size = Vector3.new(0.05, 6.5, 0.05) }, 0.05)
+		FxLib.emit("stardust", accent, at, 3)
+	end
+	-- the crease between: a white fold line along the way it folded
+	beam(from, to, 0.08, WHITE, 0.15)
 end
 
 -- what drifts in a lasting area each pulse (fall, rise, swirl, orbit, pop)
@@ -4015,7 +4209,152 @@ SUPER.zerohour = function(x) -- Time Zero Hour: time stops in grey under a great
 		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 140, 125))
 	end)
 end
-SUPER.singularity = function(x) -- Pulse Singularity: a black hole with a spinning disc, matter streaks in
+SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over the street rips up the block, then bursts
+	local dur = (A.list.Singularity and A.list.Singularity.duration) or 3
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 1, 0)
+	local cam = Workspace.CurrentCamera
+	local look = if cam then flatLook(cam.CFrame.Position - x.c) else Vector3.new(0, 0, 1)
+	local base = CFrame.lookAt(x.c + Vector3.new(0, 9, 0), x.c + Vector3.new(0, 9, 0) + look)
+	-- the tear: a zigzag of dark glass slabs with neon edges, opening wide from a crack
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local t = (i - 0.5) / n
+		local y = (t - 0.5) * 22
+		local xOff = (if i % 2 == 0 then 1 else -1) * 1.6
+		local cf = base
+			* CFrame.new(xOff, y, 0)
+			* CFrame.Angles(0, 0, math.rad(if i % 2 == 0 then 20 else -20))
+		local slab = part(Vector3.new(0.3, 4.6, 0.3), cf, SPACE_VOID)
+		slab.Material = Enum.Material.Glass
+		slab.Transparency = 0.02
+		TweenService:Create(
+			slab,
+			TweenInfo.new(0.3, Enum.EasingStyle.Back),
+			{ Size = Vector3.new(4.5 + (i % 3), 4.6, 0.3) }
+		):Play()
+		fade(slab, 0.35, { Size = Vector3.new(0.1, 5, 0.1) }, dur)
+		local edge =
+			part(Vector3.new(0.4, 4.9, 0.2), cf * CFrame.new(0, 0, 0.2), if an then WHITE else x.color)
+		edge.Material = Enum.Material.Neon
+		edge.Transparency = 0.4
+		TweenService:Create(
+			edge,
+			TweenInfo.new(0.3, Enum.EasingStyle.Back),
+			{ Size = Vector3.new(5.2 + (i % 3), 4.9, 0.2) }
+		):Play()
+		fade(edge, 0.35, nil, dur)
+	end
+	-- the street round it lifts toward the tear the whole time: chunks and dust stream up into it
+	for k = 0, math.floor(dur / 0.5) - 1 do
+		task.delay(k * 0.5, function()
+			for _ = 1, FxLib.pieces(3) do
+				local a = math.random() * math.pi * 2
+				local at = floor
+					+ Vector3.new(math.cos(a), 0, math.sin(a)) * x.r * (0.4 + math.random() * 0.5)
+				local chunk = PIECE.rock(1.2 + math.random(), Color3.fromRGB(110, 105, 100))
+				if chunk then
+					chunk.CFrame = CFrame.new(at)
+					fade(chunk, 0.15, {
+						CFrame = base * CFrame.Angles(math.random() * 4, math.random() * 4, 0),
+						Size = chunk.Size * 0.3,
+					}, 0.45)
+				end
+			end
+			FxLib.emit("stardust", x.accent, base.Position, 4)
+			FxLib.dust(floor, x.r * 0.4, Color3.fromRGB(150, 140, 130))
+		end)
+	end
+	disc(floor + Vector3.new(0, 0.3, 0), UP, x.r, x.color, dur, 0.2)
+	-- the tear's heart: the old Singularity's black hole (its Blender disc and photon ring, Art.Powers BlackHole)
+	-- spins in the middle of it, so the Gravity art lives on inside the rift
+	local heart = (SUPER :: any).singularity
+	heart(x)
+	-- it collapses: a white flash ring, the burst across the block, stars thrown out
+	task.delay(dur, function()
+		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.25, WHITE, 0.5, 0.5)
+		bits(base.Position, "star", 10, 2.4, 40, x.accent, x.style, 0.2, nil, 0.8)
+		FxLib.burst(x.c, x.r, "Pulse", x.color, true)
+		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(150, 140, 125))
+	end)
+end
+SUPER.colossus = function(x) -- Soul's Soul Colossus: every core streams up into a giant spirit, which slams down
+	local dur = (A.list.AscendedGuardian and A.list.AscendedGuardian.duration) or 3
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 2.6, 0)
+	local cam = Workspace.CurrentCamera
+	local look = if cam then flatLook(cam.CFrame.Position - x.c) else Vector3.new(0, 0, 1)
+	local top = floor + Vector3.new(0, 20, 0) - look * 4
+	local base = CFrame.lookAt(top, top + look)
+	local glass = if an then 0.55 else 0.4
+	local col = if an then WHITE:Lerp(x.color, 0.35) else x.color
+	-- the colossus: a huge see-through torso, head and two great fists, growing as the cores pour in
+	local body = {
+		{ Vector3.new(12, 13, 6), CFrame.new(0, 0, 0), Enum.PartType.Block },
+		{ Vector3.one * 7, CFrame.new(0, 10, 0), Enum.PartType.Ball },
+		{ Vector3.one * 5.5, CFrame.new(-9, 2, 3), Enum.PartType.Ball },
+		{ Vector3.one * 5.5, CFrame.new(9, 2, 3), Enum.PartType.Ball },
+	}
+	local fists = {}
+	for i, pc in body do
+		local p = part(pc[1] * 0.2, base * pc[2], col, pc[3])
+		p.Material = Enum.Material.ForceField
+		p.Transparency = glass
+		TweenService:Create(p, TweenInfo.new(dur * 0.8, Enum.EasingStyle.Quad), { Size = pc[1] }):Play()
+		if i >= 3 then
+			table.insert(fists, { p = p, cf = base * pc[2] })
+		else
+			fade(p, 0.4, nil, dur + 0.3)
+		end
+	end
+	-- its eyes: two cores burning bright
+	for _, sx in { -1.4, 1.4 } do
+		local eye = PIECE.glow(1.1, x.accent)
+		eye.CFrame = base * CFrame.new(sx, 10.5, 3.4)
+		fade(eye, 0.3, nil, dur + 0.3)
+	end
+	-- the cores: torn out round the edge, they stream up into its chest the whole time
+	for k = 0, math.floor(dur / 0.5) - 1 do
+		task.delay(k * 0.5, function()
+			for i = 1, FxLib.pieces(4) do
+				local a = (i / 4 + k * 0.13) * math.pi * 2
+				local at = floor + Vector3.new(math.cos(a), 1.5, math.sin(a)) * x.r * 0.7
+				local core = PIECE.soulcore(1.3, if i % 2 == 0 then x.accent else x.color)
+				core.CFrame = CFrame.new(at)
+				fade(core, 0.1, { CFrame = base * CFrame.new(0, 1, 2), Size = core.Size * 0.4 }, 0.45)
+				beam(at, base.Position, 0.06, x.accent, 0.35)
+			end
+		end)
+	end
+	-- the slam: both fists come down on the block
+	task.delay(dur, function()
+		for _, f in fists do
+			if f.p.Parent then
+				local land = Vector3.new(f.cf.Position.X, floor.Y + 2.5, f.cf.Position.Z) + look * 6
+				TweenService:Create(
+					f.p,
+					TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = CFrame.new(land) }
+				):Play()
+				fade(f.p, 0.35, nil, 0.25)
+				task.delay(0.16, function()
+					disc(Vector3.new(land.X, floor.Y + 0.3, land.Z), UP, x.r * 0.5, WHITE, 0.4, 0.4)
+					FxLib.dust(
+						Vector3.new(land.X, floor.Y, land.Z),
+						x.r * 0.35,
+						Color3.fromRGB(150, 140, 125)
+					)
+				end)
+			end
+		end
+		task.delay(0.16, function()
+			disc(floor + Vector3.new(0, 0.5, 0), UP, x.r * 1.2, x.accent, 0.5, 0.5)
+			FxLib.burst(x.c, x.r, "Spirit", x.color, true)
+		end)
+	end)
+end
+
+SUPER.singularity = function(x) -- the black hole at Black Rift's heart (the old Singularity look): with a spinning disc, matter streaks in
 	local at = x.c + Vector3.new(0, 7, 0)
 	local meshed = PowerMeshes.ready("BlackHole")
 	-- a dark heart once the Blender disc and photon ring circle it (Art.Powers BlackHole, Everything Left 180)

@@ -4149,4 +4149,249 @@ C.zeroHour = S({
 	dip = -0.8,
 })
 
+-- Soul (id Spirit, the rework 2026-11-21): reaching and tearing, a body that empties out. Phantom Palm thrusts the
+-- open palm out from the shoulder with the fingers spread (the ghost hand flies on past it); Out of Body throws the
+-- head and chest back as the soul is pulled up out of it; Spectral Double steps half aside with both arms swept wide,
+-- making room for the double; Soul Chains hurls one arm out and hauls it back hand over fist; Soul Fire cups both
+-- hands at the chest and pushes a ball of flame out; Soul Harvest sweeps one arm round in a long reaping arc, the
+-- other at the chest; Core Rip lunges a clawed hand forward and wrenches it back to the hip; Soul Colossus lifts
+-- both arms up and apart as the cores pour in, then drives both fists down.
+C.phantomPalm = S({
+	dur = 0.38,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 60, 0, 30 }, h = { 95, 0, 0 }, f = { 92, 0, 4 }, e = { 120, 0, 4 }, wr = { -70, 0, 0 } },
+	waist = { { 6, 20, 0 }, { -8, -24, 0 }, { -6, -16, 0 } },
+	legs = "set",
+	dip = -0.3,
+})
+C.phantomPalmL = HeroMoves.mirror(C.phantomPalm)
+C.soulExit = S({
+	dur = 0.7,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 20, 0, 40 }, h = { 60, 0, 70 }, f = { 40, 0, 60 }, e = { 40, 0, 20 }, wr = { 0, 0, 20 } },
+	L = { w = { 20, 0, -40 }, h = { 60, 0, -70 }, f = { 40, 0, -60 }, e = { 40, 0, 20 }, wr = { 0, 0, -20 } },
+	waist = { { 6, 0, 0 }, { -28, 0, 0 }, { -20, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -40, 0, 0 } },
+	legs = "rise",
+	lift = 0.6,
+})
+C.doubleStep = S({
+	dur = 0.65,
+	a = 0.35,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 70, 0, 80 }, h = { 85, 0, 100 }, f = { 80, 0, 90 }, e = { 20, 0, 0 }, wr = { 0, 0, 30 } },
+	L = { w = { 70, 0, -80 }, h = { 85, 0, -100 }, f = { 80, 0, -90 }, e = { 20, 0, 0 }, wr = { 0, 0, -30 } },
+	waist = { { 4, -20, 0 }, { -6, 30, 0 }, { -4, 20, 0 } },
+	neck = { { 0, -20, 0 }, { 0, 30, 0 } },
+	legs = "step",
+	dip = -0.3,
+})
+C.chainHaul = S({
+	dur = 0.75,
+	a = 0.3,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 80, 0, 20 }, h = { 100, 0, 0 }, f = { 30, 0, 30 }, e = { 120, 0, 10 }, wr = { -40, 0, 0 } },
+	L = { w = { 40, 0, -20 }, h = { 60, 0, -20 }, f = { 70, 0, -10 }, e = { 100, 0, 30 } },
+	waist = { { 10, 30, 0 }, { -14, -26, 0 }, { 12, 20, 0 } },
+	neck = { { 0, 20, 0 }, { 0, -20, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.soulFlame = S({
+	dur = 0.6,
+	a = 0.4,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 70, 0, -20 }, h = { 90, 0, -20 }, f = { 92, 0, -6 }, e = { 120, 10, 30 }, wr = { -60, 0, 0 } },
+	L = { w = { 70, 0, 20 }, h = { 90, 0, 20 }, f = { 92, 0, 6 }, e = { 120, 10, 30 }, wr = { -60, 0, 0 } },
+	waist = { { -10, 0, 0 }, { 16, 0, 0 }, { 10, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -6, 0, 0 } },
+	legs = "set",
+	dip = -0.4,
+})
+C.reaperSweep = S({
+	dur = 0.8,
+	a = 0.3,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 60, 0, 90 }, h = { 90, 0, 10 }, f = { 80, 0, -80 }, e = { 20, 0, 0 }, wr = { 0, 40, 0 } },
+	L = { w = { 50, 0, 40 }, h = { 60, 0, 50 }, f = { 60, 0, 50 }, e = { 110, 90, 90 } },
+	waist = { { 4, 40, 0 }, { -6, -50, 0 }, { -4, -36, 0 } },
+	neck = { { 0, 30, 0 }, { 0, -30, 0 } },
+	legs = "wide",
+	spin = 360, -- the reaper twirls once round with the scythe of light
+	dip = -0.4,
+})
+C.coreRip = S({
+	dur = 0.7,
+	a = 0.3,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { 50, 0, 10 }, h = { 100, 0, 0 }, f = { 20, 0, 30 }, e = { 130, 0, 0 }, wr = { -90, 0, 0 } },
+	waist = { { 12, 26, 0 }, { -20, -20, 0 }, { 18, 30, 0 } },
+	neck = { { 0, 20, 0 }, { 10, -20, 0 } },
+	legs = "step",
+	lift = -0.5,
+	dip = -0.6,
+})
+C.soulColossus = S({
+	dur = 1.25,
+	a = 0.4,
+	c = 0.7,
+	f = 0.9,
+	R = { w = { 170, 0, 40 }, h = { 150, 0, 60 }, f = { 30, 0, 20 }, e = { 20, 0, 0 }, wr = { 0, 0, 0 } },
+	L = { w = { 170, 0, -40 }, h = { 150, 0, -60 }, f = { 30, 0, -20 }, e = { 20, 0, 0 }, wr = { 0, 0, 0 } },
+	waist = { { -18, 0, 0 }, { 24, 0, 0 }, { 16, 0, 0 } },
+	neck = { { -30, 0, 0 }, { 20, 0, 0 } },
+	legs = "wide",
+	lift = 0.6,
+	dip = -1.0,
+})
+
+-- Space (id Pulse, the rework 2026-11-21): precise, light and gliding, as if space were thin. Star Shards flicks a
+-- fan of fingers out from the hip; Fold Strike pinches the air shut with both hands and snaps through; Portal Gate
+-- draws a circle in the air with one hand and pushes it away; Wormhole twists both hands round a point in front and
+-- drags them in; Rift Burst crosses the arms at the chest and throws them apart; Zero Point lets the limbs float
+-- loose as the feet leave the ground; Pocket Dimension cups a hand round something small and closes it; Black Rift
+-- tears both hands apart overhead like ripping cloth.
+C.shardFan = S({
+	dur = 0.36,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 30, 0, 50 }, h = { 80, 0, 50 }, f = { 85, 0, -10 }, e = { 70, 0, 10 }, wr = { 0, -40, -20 } },
+	waist = { { 4, 24, 0 }, { -6, -26, 0 }, { -4, -16, 0 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.shardFanL = HeroMoves.mirror(C.shardFan)
+C.foldSnap = S({
+	dur = 0.45,
+	a = 0.45,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 90, 0, 40 }, h = { 90, 0, -10 }, f = { 90, 0, -10 }, e = { 40, 0, 0 }, wr = { 0, 0, 40 } },
+	L = { w = { 90, 0, -40 }, h = { 90, 0, 10 }, f = { 90, 0, 10 }, e = { 40, 0, 0 }, wr = { 0, 0, -40 } },
+	waist = { { -8, 0, 0 }, { 20, 0, 0 }, { 14, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 16, 0, 0 } },
+	legs = "step",
+	lift = -0.4,
+	dip = 0.2,
+})
+C.gateDraw = S({
+	dur = 0.75,
+	a = 0.45,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 140, 0, 20 }, h = { 60, 0, 90 }, f = { 90, 0, 0 }, e = { 30, 0, 0 }, wr = { -60, 0, 0 } },
+	waist = { { 6, 20, 0 }, { -8, -20, 0 }, { -6, -14, 0 } },
+	neck = { { -10, 10, 0 }, { 6, -10, 0 } },
+	legs = "step",
+	spin = 30,
+	dip = -0.3,
+})
+C.wormTwist = S({
+	dur = 0.85,
+	a = 0.35,
+	c = 0.65,
+	f = 0.85,
+	R = { w = { 80, 0, 0 }, h = { 90, 0, -30 }, f = { 40, 0, 10 }, e = { 120, 90, 30 }, wr = { 0, 90, 0 } },
+	L = { w = { 80, 0, 0 }, h = { 90, 0, 30 }, f = { 40, 0, -10 }, e = { 120, -90, 30 }, wr = { 0, -90, 0 } },
+	waist = { { 10, 20, 0 }, { -16, -20, 0 }, { 14, 10, 0 } },
+	neck = { { 0, 10, 0 }, { 0, -10, 0 } },
+	legs = "wide",
+	dip = -0.6,
+})
+C.riftThrow = S({
+	dur = 0.6,
+	a = 0.45,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 60, 0, -50 }, h = { 80, 0, 110 }, f = { 70, 0, 100 }, e = { 120, 0, 20 }, wr = { 0, 0, 40 } },
+	L = {
+		w = { 60, 0, 50 },
+		h = { 80, 0, -110 },
+		f = { 70, 0, -100 },
+		e = { 120, 0, 20 },
+		wr = { 0, 0, -40 },
+	},
+	waist = { { 14, 0, 0 }, { -22, 0, 0 }, { -14, 0, 0 } },
+	neck = { { 14, 0, 0 }, { -20, 0, 0 } },
+	legs = "wide",
+	dip = -0.8,
+})
+C.zeroDrift = S({
+	dur = 0.9,
+	a = 0.4,
+	c = 0.7,
+	f = 0.9,
+	R = { w = { 30, 0, 60 }, h = { 50, 0, 80 }, f = { 30, 0, 70 }, e = { 30, 20, 20 }, wr = { 0, 0, 30 } },
+	L = {
+		w = { 30, 0, -60 },
+		h = { 50, 0, -80 },
+		f = { 30, 0, -70 },
+		e = { 30, -20, 20 },
+		wr = { 0, 0, -30 },
+	},
+	waist = { { 4, 0, 0 }, { -16, 0, 10 }, { -10, 0, -10 } },
+	neck = { { 6, 0, 0 }, { -24, 0, 0 } },
+	legs = "rise",
+	lift = 0.9,
+})
+C.pocketCup = S({
+	dur = 0.7,
+	a = 0.4,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 60, 0, 0 }, h = { 95, 0, 10 }, f = { 90, 0, 10 }, e = { 120, 40, 90 }, wr = { -50, 0, 60 } },
+	L = { w = { 60, 0, 0 }, h = { 70, 0, -20 }, f = { 50, 0, -30 }, e = { 120, 0, 60 } },
+	waist = { { 8, 24, 0 }, { -12, -18, 0 }, { -8, -12, 0 } },
+	neck = { { 10, 20, 0 }, { 0, -10, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.riftTear = S({
+	dur = 1.2,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 160, 0, 0 }, h = { 170, 0, 70 }, f = { 120, 0, 100 }, e = { 20, 0, 0 }, wr = { 0, 0, 30 } },
+	L = { w = { 160, 0, 0 }, h = { 170, 0, -70 }, f = { 120, 0, -100 }, e = { 20, 0, 0 }, wr = { 0, 0, -30 } },
+	waist = { { -20, 0, 0 }, { 14, 0, 0 }, { 10, 0, 0 } },
+	neck = { { -30, 0, 0 }, { 10, 0, 0 } },
+	legs = "wide",
+	lift = 0.4,
+	dip = -0.9,
+})
+
+-- Out of Body's ride (the rework, 2026-11-21: was astride the guardian): the freed soul flies stretched out and loose,
+-- arms trailing back, legs together, a slow wavering bob
+C.rideSoul = {
+	dur = 1.8,
+	loop = true,
+	joints = {
+		RightHip = hold(10, 0, 4),
+		LeftHip = hold(10, 0, -4),
+		RightKnee = hold(-20),
+		LeftKnee = hold(-20),
+		Waist = { K(0, 20), K(0.9, 26), K(1.8, 20) },
+		Neck = hold(-20),
+		RightShoulder = { K(0, 20, 0, 50), K(0.9, 30, 0, 60), K(1.8, 20, 0, 50) },
+		RightElbow = hold(20),
+		LeftShoulder = { K(0, 20, 0, -50), K(0.9, 30, 0, -60), K(1.8, 20, 0, -50) },
+		LeftElbow = hold(20),
+		Root = {
+			K(0, 0, 0, 0, 0.2),
+			K(0.45, 0, 0, 4, 0.5),
+			K(0.9, 0, 0, 0, 0.2),
+			K(1.35, 0, 0, -4, 0.5),
+			K(1.8, 0, 0, 0, 0.2),
+		},
+	},
+}
+
 return HeroMoves
