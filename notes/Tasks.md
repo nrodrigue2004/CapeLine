@@ -2907,3 +2907,18 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Nature): the Sproutling and Elder Treant bodies are part-built (Fx.MinionFx, about 11 parts each) until Blender meshes; the Elderwood tree, the bramble and the root rows are part-built shapes plus the effects library's leaf, petal and pollen sheets until the VFX pass; the Nature cast clips are hand-keyed (HeroMoves) like the rest.
 - PLACEHOLDER SOUND (Nature): Config.Audio.paths.Nature plays other recordings at its own pitch (Spirit cast and charge, Earth super and hit); add P["Nature"] to art/audio/build.py (rustles, wood knocks, creaks from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
 - UPLOAD (nate): art/export/icons/icons_10.png (the Nature icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+## Studio list: eye beams and Rage (2026-11-21)
+920. EYE BEAMS PICK: open POWERS (L or the POWERS button). Tap BEAMS: HANDS; it turns to BEAMS: EYES (orange) and the notice names your beam powers and says "looks only". Rejoin: the pick is kept. On a phone the button sits full-width above RESPEC/SAVE and is easy to hit.
+921. LIGHT LANCE / PSI BOLT (eyes): both eyes flash, two thin rays leave the eyes and meet a few studs out, the shot carries on to the target; the hero does the head-forward stare, not the hand pose. Hits land where you aim (camera centre and auto-aim on touch), same numbers as hands.
+922. FREEZE BEAM (eyes): the eyes blaze for the whole 3 s, the twin rays follow the target into one beam, the braced eyeChannel pose loops; the beam ends when the target dies or you press again.
+923. DRAGON BLAST and HEAVENFALL BEAM (eyes): through the wind-up the eyes swell and gather motes (fingers to the temples), then the big beam leaves from where the rays meet; the super moment still plays.
+924. PRISM BEAM (eyes): the first ray leaves the eyes, the splits jump from the target as before.
+925. MASKS AND HELMETS: with a full helmet, a visor and a flat mask on, the eye glow sits on the piece's front (not hidden inside); with no mask, on the face. Try a giant (Grow): the eyes and the beam start at the giant's head.
+926. OTHERS: a second player sees your eye beams, glow and pose; you see theirs; heroes still on hands look as before.
+927. FAIRNESS: shooting round a corner from cover, eye beams hit only what the eyes can see (the server starts the same ray from the head with the lag rewind); no misses at the 150 ms rewind compared with hands.
+928. RAGE PERK: give yourself a Legendary piece with Rage (Test Lab or a drop). Take robot hits: the RAGE row appears under the status card in red-orange, RAGE +n% grows; at full it pulses FULL RAGE +25%, the RAGE! stamp, the whoomp, a small camera punch and a phone buzz. Red-orange flame licks and embers rise off you, faster as it fills, a glow and heat rings at full. No blood anywhere.
+929. RAGE DAMAGE: your damage numbers are about 25% higher at full rage than calm; out of combat it holds about 4 s then drains in about 5 s and the row closes. In PvP (both flagged) the bonus is half.
+930. RAGE OTHERS AND PHONE: another player with Rage glows red-orange to you; on the low preset on a phone the heat stays smooth with 5 raging heroes.
+- PLACEHOLDER SOUND (Rage): rageFull plays the Fire path's super clip pitched low until a roar is recorded.
+- PLACEHOLDER ANIMATION (eye beams): eyeCast, eyeChannel and eyeWindup are hand-keyed HeroAnim poses like the rest.
+

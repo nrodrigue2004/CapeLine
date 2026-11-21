@@ -27,6 +27,8 @@ local Awakening = require(Shared:WaitForChild("Awakening"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
+local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
+local RageRules = require(Shared:WaitForChild("RageRules"))
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -53,6 +55,8 @@ export type Hero = {
 	adaptUntil: number?, -- the Shapeshifter's Adapt window
 	setId: string,
 	fxStyle: string, -- "Comic" or "Anime": how this hero's powers look to everyone
+	beamFrom: number, -- eye beams (2026-11-21, Shared.EyeBeams): 0 the hands, 1 the eyes (a look only)
+	rage: RageRules.Meter, -- the Rage Legendary perk's meter (2026-11-21; PerkService drains it and shows it)
 	startSet: string?, -- the creator's starting set (Volt or Blade), open from level 1 (M9)
 	styles: { [string]: boolean },
 	loadout: AbilityRules.Loadout,
@@ -144,6 +148,7 @@ HeroService.Dodged = Signal.new() -- (hero, source) a hit missed an Acrobat mid-
 HeroService.Reflected = Signal.new() -- (hero, enemyId, amount) Thorns sends part of a robot's hit back
 HeroService.Awakened = Signal.new() -- (hero)
 HeroService.SecondWind = Signal.new() -- (hero) the Second Wind perk saved this hero
+HeroService.RageFull = Signal.new() -- (hero) the Rage perk's meter just filled (2026-11-21; PerkService)
 HeroService.Leveled = Signal.new() -- (hero, gained)
 HeroService.Supported = Signal.new() -- (hero, points) this hero healed or shielded an ally (boss support)
 
@@ -171,6 +176,8 @@ local function newHero(id: number, name: string, player: Player?, bot: any?): He
 		classId = classId,
 		setId = "Volt",
 		fxStyle = "Comic",
+		beamFrom = 0,
+		rage = RageRules.new(),
 		mobility = "flight",
 		mobRanks = { 0, 0, 0, 0, 0 },
 		mobMoves = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -369,6 +376,7 @@ function HeroService.sendState(hero: Hero)
 	player:SetAttribute("Mobility", hero.mobility)
 	player:SetAttribute("PowerSet", hero.setId)
 	player:SetAttribute("FxStyle", hero.fxStyle)
+	player:SetAttribute("BeamFrom", hero.beamFrom) -- eye beams: other devices draw this hero's beams from its eyes
 	player:SetAttribute("Side", hero.side)
 	Net.fire("HeroState", player, {
 		level = hero.level,
@@ -376,6 +384,7 @@ function HeroService.sendState(hero: Hero)
 		classId = hero.classId,
 		setId = hero.setId,
 		fxStyle = hero.fxStyle,
+		beamFrom = hero.beamFrom,
 		startSet = hero.startSet,
 		mobility = hero.mobility,
 		mobRanks = hero.mobRanks,
@@ -619,6 +628,12 @@ function HeroService.setFxStyle(hero: Hero, style: string)
 	end
 end
 
+-- Eye beams (2026-11-21): where this hero's beam and ray powers fire from (0 hands, 1 eyes), a look only
+function HeroService.setBeamFrom(hero: Hero, v: number)
+	hero.beamFrom = EyeBeams.clean(v)
+	HeroService.sendState(hero)
+end
+
 -- Damage taken after mitigation: Bruiser Stand Firm, Brace, Blizzard Dome resist, a Controller's Anchor
 -- aura (allies within 25 studs take 8% less), then the shield.
 function HeroService.mitigate(hero: Hero, amount: number, now: number): number
@@ -712,6 +727,13 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	end
 	Awakening.hurt(Config, hero.meter, amount / math.max(1, hero.maxHealth), now)
 	hero.meterDirty = true
+	if hero.perks.Rage then
+		-- Rage (2026-11-21): the hit taken fills the meter (PerkService shows it and fires the full moment)
+		local _, filled = RageRules.hurt(Config, hero.rage, amount / math.max(1, hero.maxHealth), now)
+		if filled then
+			HeroService.RageFull:Fire(hero)
+		end
+	end
 	hero.health = math.max(0, hero.health - amount)
 	if hero.floor and hero.health < hero.maxHealth * hero.floor then
 		hero.health = math.ceil(hero.maxHealth * hero.floor) -- a story beat that never defeats its hero
@@ -791,6 +813,7 @@ function HeroService.applyProfile(hero: Hero, char: any, currency: any)
 	hero.xp = char.xp
 	hero.side = if char.side == "villain" then "villain" else "hero"
 	hero.fxStyle = char.fxStyle
+	hero.beamFrom = EyeBeams.clean(char.beamFrom)
 	-- the main path decides the archetype; a path without its abilities yet falls back to Storm
 	local path = if AbilityRules.pathReady(Config, char.startSet) then char.startSet else "Volt"
 	hero.startSet = path
@@ -869,6 +892,7 @@ function HeroService.writeBack(hero: Hero, char: any)
 	char.mobRanks = table.clone(b.mobRanks)
 	char.mobMoves = table.clone(b.mobMoves)
 	char.fxStyle = hero.fxStyle
+	char.beamFrom = hero.beamFrom
 	char.ranks = table.clone(b.ranks)
 	char.mods = table.clone(b.mods)
 	char.bonusPoints = b.bonusPoints
@@ -1131,6 +1155,13 @@ function HeroService.init()
 	for _, p in Players:GetPlayers() do
 		added(p)
 	end
+	-- eye beams (2026-11-21): the POWERS screen's BEAMS FROM pick (schema-checked 0 or 1, rate-limited by Net)
+	Net.on("HeroBeamFrom", function(player, v: number)
+		local hero = byPlayer[player]
+		if hero then
+			HeroService.setBeamFrom(hero, v)
+		end
+	end)
 	-- a leaving player's hero goes once DataService's leave-save has read it (DataService.Left): Roblox runs
 	-- PlayerRemoving handlers in no set order, and removing it first lost everything since the last save
 	local function gone(player: Player)

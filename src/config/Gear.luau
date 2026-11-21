@@ -107,6 +107,7 @@ return {
 		"LuckyStrike",
 		"SteadyBeam",
 		"SharedSpark",
+		"Rage", -- 2026-11-21 (nate approved 03:08Z; Everything Left 800); appended so older pieces keep their perk
 	},
 	perks = {
 		Quakeheel = {
@@ -156,6 +157,22 @@ return {
 			share = 0.10,
 			radius = 20,
 			pvp = "off",
+		},
+		-- Rage (Shared.RageRules, PerkService, Fx.RageFx, the HUD's RAGE row): damage you take (after mitigation and
+		-- shields) fills a 0-100 meter, `perPct` a 1% of max health; it adds up to `bonus` damage at full (linear
+		-- on the way), holds `hold` s after your last hit taken or cast, then drains `decay` a second. Full rage
+		-- fires the rageFull juice row. PvP: half (the gain is the same, the bonus counts half, PvpRules.perk)
+		Rage = {
+			name = "Rage",
+			text = "Hits you take build Rage: up to +25% damage",
+			perPct = 3, -- a third of your health lost fills it
+			max = 100,
+			bonus = 0.25,
+			hold = 4,
+			decay = 20, -- 5 s from full to empty once out of combat
+			full = 0.999, -- the share that counts as full (the juice row and the HUD's FULL RAGE)
+			step = 4, -- the Rage attribute (others draw the aura) moves in steps of this many points
+			pvp = "half",
 		},
 	},
 

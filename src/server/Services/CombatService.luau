@@ -41,6 +41,9 @@ local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
+local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
+local RageRules = require(Shared:WaitForChild("RageRules"))
+local PvpRules = require(Shared:WaitForChild("PvpRules"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -223,7 +226,34 @@ local function rollDamage(
 		dmg *= 1 + hero.setDamage[eff.set] * (if pvp then Config.Pvp.setMult else 1)
 	end
 	dmg *= Awakening.damageMult(Config, hero.meter, os.clock(), pvp) -- PvP: Abilities.awakening.pvpDamage
+	if hero.perks.Rage and hero.rage then
+		-- Rage (2026-11-21, Shared.RageRules): up to +25% from the hits taken, half in PvP (PvpRules.perk)
+		local value = RageRules.step(Config, hero.rage, os.clock(), hero.lastCast)
+		dmg *= RageRules.mult(Config, value, if pvp then PvpRules.perk(Config, "Rage") else 1)
+	end
 	return dmg, crit
+end
+
+-- The body's scale (Grow's giant, Shrink's tiny form: Model.ScaleTo), 1 for bots
+local function bodyScale(hero: any): number
+	local char = hero.player and hero.player.Character
+	if not char then
+		return 1
+	end
+	local ok, s = pcall(function()
+		return char:GetScale()
+	end)
+	return if ok and type(s) == "number" then s else 1
+end
+
+-- Where a cast starts from the (rewound) root: the chest, or the eyes for a beam power when the hero picked eye
+-- beams (2026-11-21, Shared.EyeBeams; a look only: the same row, range and damage, aimed from the head)
+local function castOrigin(hero: any, row: any, root: Vector3, dir: Vector3): Vector3
+	if not EyeBeams.uses(Config, hero.beamFrom, row) then
+		return root + CHEST
+	end
+	local x, y, z = EyeBeams.origin(Config, true, root.X, root.Y, root.Z, dir.X, dir.Z, bodyScale(hero))
+	return Vector3.new(x, y, z)
 end
 
 -- Each pending result's caster key (EnemyService.soloKey; not sent): a private run's casts and numbers go only to
@@ -1543,7 +1573,7 @@ function CombatService.use(
 			Analytics.event(hero.player, "skill_cast", 1, { row.id, slot })
 		end
 	end
-	local origin = root + CHEST
+	local origin = castOrigin(hero, row, root, dir)
 	if eff.cast and eff.cast > 0 then
 		-- windup: others see it coming; the hit lands from where the hero is when it finishes
 		local r = record(hero, num, seq, K.WINDUP, origin, dir)
@@ -1564,7 +1594,7 @@ function CombatService.use(
 			end
 			local pos = HeroService.position(hero)
 			if hero.alive and pos then
-				resolve(hero, eff, num, seq, pos + CHEST, dir, hint)
+				resolve(hero, eff, num, seq, castOrigin(hero, row, pos, dir), dir, hint)
 			end
 		end)
 		return true
@@ -1611,8 +1641,11 @@ local function stepChannels(now: number)
 				hero.channel = nil
 				continue
 			end
-			local origin = pos + CHEST
 			local eff = ch.eff
+			-- a held eye beam ticks from the eyes, facing its first target (the reach check is the same)
+			local first = ch.ids[1] and candOf(ch.ids[1])
+			local face = if first then Vector3.new(first.x, first.y, first.z) - pos else Vector3.new(0, 0, -1)
+			local origin = castOrigin(hero, A.byNum[ch.num] or eff, pos, face)
 			local reach = (eff.range or 10) * 1.5 + C.reachSlack
 			local r = record(hero, ch.num, ch.seq, K.TICK, origin, Vector3.new(0, 0, -1))
 			local live = {}

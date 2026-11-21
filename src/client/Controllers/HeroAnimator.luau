@@ -39,6 +39,7 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local RigJoints = require(Shared:WaitForChild("RigJoints"))
 local CarryPose = require(Shared:WaitForChild("CarryPose"))
 local StealthAnim = require(Shared:WaitForChild("StealthAnim"))
+local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
 
@@ -340,6 +341,9 @@ function HeroAnimator.cast(p: Player?, row: any, step: number?)
 		end
 	end
 	local clip = HeroAnim.castClip(row, familyOf(row), s)
+	if EyeBeams.uses(Config, p:GetAttribute("BeamFrom"), row) then
+		clip = EyeBeams.clip(row) -- eye beams (2026-11-21): the head-forward stare, not the hand pose
+	end
 	local dur = nil
 	if row.channel and HeroAnim.loops(clip) then
 		dur = (row.channel or 1) * (row.tick or 0.25)
@@ -357,6 +361,9 @@ end
 -- a cast time or a charge-up: the pose for the row (both hands, heavy, or aimed), held for `seconds`
 function HeroAnimator.windup(p: Player?, seconds: number, row: any?)
 	local clip = HeroAnim.windupClip(row, if row then familyOf(row) else nil)
+	if p and EyeBeams.uses(Config, p:GetAttribute("BeamFrom"), row) then
+		clip = EyeBeams.clip(row, true) -- eye beams: fingers to the temples while the eyes charge
+	end
 	HeroAnimator.play(p, clip, math.max(0.2, seconds))
 end
 
