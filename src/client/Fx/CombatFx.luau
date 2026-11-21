@@ -6074,6 +6074,325 @@ SUPER.maelstrom = function(x) -- Magnetism Iron Maelstrom: a vortex of field lin
 		end)
 	end)
 end
+---------------------------------------------------------------------------
+-- Mimic (Shapeshifter, 2026-11-21): living quicksilver that copies what it touches and fights. Its shots are a fist
+-- on a stretching liquid-metal arm (HEAD.stretchfist), its hits splash a crown of liquid metal (MARK.mercurysplash),
+-- its casts run a copy-scan line up the hero (CAST.scanline and each skill's own), its dash pours the hero along the
+-- street as a puddle (DASH.pour), and Grand Mimicry pools the street in quicksilver under a giant copy (MimicFx draws
+-- the copy itself from r.mk). PLACEHOLDER ART: part-built until the VFX pass. One table keeps CombatFx's locals few.
+---------------------------------------------------------------------------
+local MIMI = {
+	chrome = Color3.fromRGB(205, 214, 230),
+	shine = Color3.fromRGB(250, 252, 255),
+	rim = Color3.fromRGB(70, 80, 100),
+	glass = Color3.fromRGB(170, 235, 250),
+	cfg = F.mimic,
+}
+
+-- a liquid-metal part: Foil reads as chrome under any light, never neon
+function MIMI.metal(size: Vector3, cf: CFrame, color: Color3?, shape: Enum.PartType?): Part
+	local p = part(size, cf, color or MIMI.chrome, shape)
+	p.Material = Enum.Material.Foil
+	p.Reflectance = 0.25
+	return p
+end
+
+-- the copy-scan line: a thin cyan bar rising (or falling) across `width` round `at`, `height` high, in `time`
+function MIMI.scan(
+	at: Vector3,
+	look: Vector3,
+	width: number,
+	height: number,
+	color: Color3,
+	time: number,
+	down: boolean?
+)
+	local S = MIMI.cfg.scan
+	local f = flatLook(look)
+	local y0, y1 = if down then height else 0, if down then 0 else height
+	local cf0 = CFrame.lookAt(at + Vector3.new(0, y0, 0), at + Vector3.new(0, y0, 0) + f)
+	local bar = part(Vector3.new(width, S.thick, S.thick), cf0, color)
+	TweenService:Create(bar, TweenInfo.new(time, Enum.EasingStyle.Linear), {
+		CFrame = cf0 + Vector3.new(0, y1 - y0, 0),
+	}):Play()
+	fade(bar, 0.12, nil, time)
+	return bar
+end
+
+PIECE.droplet = function(s: number, c: Color3): BasePart
+	-- Mimic: a bead of quicksilver with a bright highlight (one ball and its glint, welded)
+	local p = MIMI.metal(Vector3.one * s * 0.6, CFrame.new(), MIMI.chrome:Lerp(c, 0.2), Enum.PartType.Ball)
+	local glint = part(
+		Vector3.one * s * 0.18,
+		CFrame.new(-s * 0.15, s * 0.15, -s * 0.15),
+		MIMI.shine,
+		Enum.PartType.Ball
+	)
+	glint.Anchored = false
+	glint.Massless = true
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = p, glint
+	w.Parent = glint
+	glint.Parent = p
+	p:GetPropertyChangedSignal("Transparency"):Connect(function()
+		glint.Transparency = p.Transparency
+	end)
+	return p
+end
+
+HEAD.stretchfist = function(from, to, style, color, accent, s) -- Mimic: a quicksilver fist on a stretching arm
+	local t = flightTime(from, to, 210)
+	local d = to - from
+	local look = if d.Magnitude > 1e-3 then d.Unit else UP
+	-- the fist flies, the arm stretches behind it from the hand, then both snap back to the hand
+	local fist = MIMI.metal(Vector3.new(1.1, 1.1, 1.3) * s, CFrame.lookAt(from, from + look))
+	local arm = MIMI.metal(Vector3.new(0.45, 0.45, 0.2) * s, CFrame.lookAt(from, from + look))
+	local knuckle = part(
+		Vector3.new(1.15, 0.2, 0.2) * s,
+		CFrame.lookAt(from, from + look),
+		if anime(style) then WHITE else accent
+	)
+	TweenService:Create(fist, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		CFrame = CFrame.lookAt(to, to + look),
+	}):Play()
+	TweenService:Create(knuckle, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		CFrame = CFrame.lookAt(to - look * 0.5 * s, to + look),
+	}):Play()
+	TweenService:Create(arm, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		CFrame = CFrame.lookAt(from + d / 2, to),
+		Size = Vector3.new(0.35 * s, 0.35 * s, math.max(0.2, d.Magnitude)),
+	}):Play()
+	task.delay(t, function()
+		for _, p in { fist, arm, knuckle } do
+			if p.Parent then
+				TweenService:Create(p, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					CFrame = CFrame.lookAt(from, from + look),
+					Size = p.Size * Vector3.new(0.6, 0.6, if p == arm then 0.05 else 0.6),
+				}):Play()
+				fade(p, 0.06, nil, 0.1)
+			end
+		end
+	end)
+	-- beads shed along the stretch
+	for k = 1, FxLib.pieces(3, s) do
+		local at = from:Lerp(to, k / 4)
+		local b = PIECE.droplet(0.6 * s, color)
+		b.CFrame = CFrame.new(at)
+		fade(b, 0.3, { CFrame = CFrame.new(at - Vector3.new(0, 1.5, 0)) }, t * k / 4)
+	end
+	local _ = color
+end
+
+MARK.mercurysplash = function(pos, style, color, accent, s) -- Mimic: a crown of liquid metal splashes off the hit
+	local n = FxLib.pieces(7, s)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local spike = MIMI.metal(
+			Vector3.new(0.3, 0.3, 0.3) * s,
+			CFrame.new(pos),
+			if anime(style) and i % 2 == 0 then WHITE else nil
+		)
+		TweenService:Create(spike, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+			CFrame = CFrame.lookAt(pos + out * 1.2 * s + UP * 1.2 * s, pos + out * 2 * s + UP * 3 * s),
+			Size = Vector3.new(0.3, 0.3, 1.6) * s,
+		}):Play()
+		fade(spike, 0.22, { CFrame = CFrame.new(pos + out * 2.2 * s - UP * 0.6) }, 0.12)
+	end
+	disc(pos, facing(pos).LookVector, 1.6 * s, MIMI.chrome:Lerp(accent, 0.35), 0.22, 0.12)
+	FxLib.emit("quickdrop", color, pos, 3)
+	FxLib.emit("mirrorglint", accent, pos, 1)
+end
+
+CAST.scanline = function(o, feet, d, _style, _color, accent) -- Mimic: a copy-scan line runs up the hero
+	MIMI.scan(feet, d, MIMI.cfg.scan.width, MIMI.cfg.scan.height, accent, 0.22)
+	FxLib.emit("scanpixel", accent, o, 2)
+end
+
+CAST.guisescan = function(o, feet, d, style, color, accent) -- Robot Guise: a scan grid copies a robot down the body
+	local S = MIMI.cfg.scan
+	MIMI.scan(feet, d, S.width, S.height, accent, MIMI.cfg.shimmer * 0.6, true)
+	-- the copied visor blinks on at eye height, red like a robot's, then the grid lines flicker on the body
+	local f = flatLook(d)
+	local eye = part(
+		Vector3.new(1.3, 0.3, 0.1),
+		CFrame.lookAt(o + f * 0.6 + UP * 1.5, o + f * 2 + UP * 1.5),
+		if anime(style) then WHITE else Color3.fromRGB(255, 80, 60)
+	)
+	fade(eye, 0.3, nil, 0.25)
+	local right = f:Cross(UP)
+	for k = 1, FxLib.pieces(4) do
+		local y = (k - 0.5) / 4 * S.height
+		local line = part(
+			Vector3.new(0.06, 0.06, 2.6),
+			CFrame.lookAt(feet + UP * y + f * 0.8, feet + UP * y + f * 0.8 + right),
+			if k % 2 == 0 then color else accent
+		)
+		line.Transparency = 0.3
+		fade(line, 0.2, nil, 0.05 * k)
+	end
+end
+
+CAST.palmslap = function(o, feet, d, style, color, accent) -- Material Skin: the palm slaps down, a print spreads
+	local f = flatLook(d)
+	local hand = feet + f * 1.6 + UP * 0.1
+	local palm = MIMI.metal(Vector3.new(1.4, 0.25, 1.6), CFrame.new(hand + UP * 2.2))
+	TweenService:Create(palm, TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		CFrame = CFrame.new(hand),
+	}):Play()
+	fade(palm, 0.25, nil, 0.15)
+	task.delay(0.09, function()
+		disc(hand, UP, 3.2, if anime(style) then WHITE else accent, 0.3, 0.08)
+		disc(hand, UP, 1.8, color, 0.2, 0.06)
+	end)
+	local _ = o
+end
+
+CAST.armblades = function(o, _feet, d, style, color, accent) -- Blade Arms: both forearms pour out into blades
+	local right = flatLook(d):Cross(UP)
+	for side = -1, 1, 2 do
+		local base = o + right * side * 1.1 + d * 0.4
+		local cf0 = CFrame.lookAt(base, base + d)
+		local blade = MIMI.metal(Vector3.new(0.12, 0.6, 0.3), cf0)
+		TweenService:Create(blade, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+			CFrame = cf0 * CFrame.new(0, 0, -1.6),
+			Size = Vector3.new(0.12, 0.7, 3.4),
+		}):Play()
+		fade(blade, 0.15, nil, 0.3)
+		local edge = part(
+			Vector3.new(0.05, 0.05, 3.4),
+			cf0 * CFrame.new(0, 0.36, -1.6),
+			if anime(style) then WHITE else accent
+		)
+		edge.Transparency = 1
+		task.delay(0.1, function()
+			if edge.Parent then
+				edge.Transparency = 0
+				fade(edge, 0.2)
+			end
+		end)
+	end
+	FxLib.emit("mirrorglint", accent, o + d * 2.5, 2)
+	local _ = color
+end
+
+CAST.mirrorrise = function(o, feet, d, style, _color, accent) -- Mirror Double: a mirror pane slides up out of the street
+	local right = flatLook(d):Cross(UP)
+	local at = feet + right * 2.4
+	local cf = CFrame.lookAt(at, at + flatLook(d))
+	local pane = part(Vector3.new(2.2, 0.1, 0.12), cf, MIMI.glass)
+	pane.Material = Enum.Material.Glass
+	pane.Transparency = 0.2
+	pane.Reflectance = 0.5
+	TweenService:Create(pane, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+		Size = Vector3.new(2.2, 5, 0.12),
+		CFrame = cf + UP * 2.5,
+	}):Play()
+	fade(pane, 0.25, nil, 0.45)
+	local frame = part(Vector3.new(2.5, 0.2, 0.2), cf + UP * 0.1, if anime(style) then WHITE else MIMI.rim)
+	fade(frame, 0.3, nil, 0.4)
+	FxLib.emit("mirrorglint", accent, at + UP * 3, 2, UP)
+	local _ = o
+end
+
+CAST.mirrorpalm = function(o, _feet, d, style, color, accent) -- Echo Shot: the palm turns to mirror, rings ripple
+	local palm = o + d * 1.4
+	local glass = part(
+		Vector3.new(0.1, 1.4, 1.4),
+		CFrame.lookAt(palm, palm + d) * CFrame.Angles(0, math.rad(90), 0),
+		MIMI.glass,
+		Enum.PartType.Cylinder
+	)
+	glass.Material = Enum.Material.Glass
+	glass.Reflectance = 0.5
+	fade(glass, 0.25, nil, 0.1)
+	for k = 1, 3 do
+		task.delay(k * 0.04, function()
+			disc(palm + d * 0.1 * k, d, 0.8 + k * 0.6, if anime(style) then WHITE else accent, 0.2, 0.05)
+		end)
+	end
+	local _ = color
+end
+
+DASH.pour = function(from, to, style, color, accent) -- Mimic: the hero pours along the street as a quicksilver puddle
+	local f = to - from
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local floorA, floorB = from - Vector3.new(0, 2.6, 0), to - Vector3.new(0, 2.6, 0)
+	-- the puddle: a flat chrome slick flowing from start to end, a little wave at its head
+	local len = (floorB - floorA).Magnitude
+	local slick = MIMI.metal(Vector3.new(2.6, 0.12, 0.5), CFrame.lookAt(floorA, floorA + flatLook(f)))
+	TweenService:Create(slick, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+		Size = Vector3.new(2.6, 0.12, math.max(0.5, len)),
+		CFrame = CFrame.lookAt((floorA + floorB) / 2, floorB),
+	}):Play()
+	fade(slick, 0.5, { Size = Vector3.new(1.2, 0.04, math.max(0.5, len)) }, 0.35)
+	local wave = MIMI.metal(Vector3.new(2.4, 1, 1), CFrame.new(floorA), nil, Enum.PartType.Ball)
+	TweenService:Create(wave, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { CFrame = CFrame.new(floorB) })
+		:Play()
+	-- the splash up into the hero's shape at the end
+	task.delay(0.3, function()
+		if wave.Parent then
+			TweenService:Create(wave, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+				Size = Vector3.new(2, 5, 2),
+				CFrame = CFrame.new(floorB + UP * 2.5),
+			}):Play()
+			fade(wave, 0.15, nil, 0.12)
+		end
+		disc(floorB + UP * 0.2, UP, 3, if anime(style) then WHITE else accent, 0.3, 0.1)
+		FxLib.emit("quickdrop", color, floorB + UP, 3, UP)
+	end)
+end
+
+SUPER.grandmimic = function(x) -- Mimic Grand Mimicry: the street floods in quicksilver, scan columns, then a wave
+	local row = A.list.GrandMimicry
+	local dur = (row and row.duration) or 6
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 2.6, 0)
+	-- the pool: a chrome flood spreads out to the field's edge
+	local pool = MIMI.metal(
+		Vector3.new(0.25, 2, 2),
+		CFrame.new(floor) * CFrame.Angles(0, 0, math.rad(90)),
+		nil,
+		Enum.PartType.Cylinder
+	)
+	TweenService:Create(pool, TweenInfo.new(MIMI.cfg.shimmer, Enum.EasingStyle.Quad), {
+		Size = Vector3.new(0.25, x.r * 2, x.r * 2),
+	}):Play()
+	fade(pool, 0.6, nil, dur)
+	-- the copy-scan column: a tall cyan ring sweeps up where the copy forms
+	for k = 0, 2 do
+		task.delay(k * 0.18, function()
+			disc(floor + UP * (k * 6 + 1), UP, 7, if an then WHITE else x.accent, 0.35, 0.15)
+		end)
+	end
+	MIMI.scan(floor, x.d, 10, 18, x.accent, MIMI.cfg.shimmer * 1.5)
+	-- quicksilver columns rise round the pool's rim and fall back (capped per preset, like the giant's parts)
+	local n = FxLib.pieces(MIMI.cfg.giantParts[QualityController.name] or MIMI.cfg.giantParts.medium)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = floor + Vector3.new(math.cos(a), 0, math.sin(a)) * x.r * 0.85
+		local col =
+			MIMI.metal(Vector3.new(1.2, 0.2, 1.2), CFrame.new(at), if an and i % 2 == 0 then WHITE else nil)
+		TweenService:Create(
+			col,
+			TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, i * 0.04),
+			{
+				Size = Vector3.new(1.2, 8, 1.2),
+				CFrame = CFrame.new(at + UP * 4),
+			}
+		):Play()
+		fade(col, 0.5, { Size = Vector3.new(1.2, 0.2, 1.2), CFrame = CFrame.new(at) }, 0.6 + i * 0.04)
+	end
+	-- the end: the copy melts and the pool crashes out in one wave
+	task.delay(dur, function()
+		disc(floor + UP * 0.4, UP, x.r * 1.15, if an then WHITE else MIMI.chrome, 0.5, 0.8)
+		disc(floor + UP * 1.2, UP, x.r * 0.7, x.accent, 0.4, 0.4)
+		bits(floor + UP * 3, "droplet", 10, 2.2, 30, x.color, x.style, 0.8, nil, 0.9)
+		FxLib.burst(x.c, x.r, "Mimic", x.color, true)
+		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 150, 160))
+	end)
+end
+
 SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over the street rips up the block, then bursts
 	local dur = (A.list.Singularity and A.list.Singularity.duration) or 3
 	local an = anime(x.style)

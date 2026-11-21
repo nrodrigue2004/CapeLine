@@ -230,7 +230,8 @@ return function(T: any)
 			end
 		end
 		check(n >= 22 and n <= 26, string.format("the charge-up count stays about 24 (%d)", n))
-		for _, id in { "Ricochet", "TrickShot", "GrappleYank", "ChainSickle" } do
+		-- Ricochet gave its charge-up to the Mimic path's Blade Arms (2026-11-21); Trick Shot keeps it (a spec example)
+		for _, id in { "TrickShot", "GrappleYank", "ChainSickle" } do
 			check(A.list[id].charge ~= nil, id .. " keeps its charge-up")
 		end
 		each(function(id, _, _)

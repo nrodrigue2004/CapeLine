@@ -1105,12 +1105,7 @@ local Audio = {
 				0.72,
 				{ range = 100, vary = 0.08, clip = "block", clipPitch = 0.72 }
 			),
-			done = s(
-				"clickfast.wav",
-				0.5,
-				0.58,
-				{ range = 140, clip = "shatter", clipPitch = 0.58 }
-			),
+			done = s("clickfast.wav", 0.5, 0.58, { range = 140, clip = "shatter", clipPitch = 0.58 }),
 		},
 		BladeArms = {
 			cast = s("swoosh.wav", 0.5, 1.12, { range = 140, clip = "Blade_cast", clipPitch = 1.12 }),

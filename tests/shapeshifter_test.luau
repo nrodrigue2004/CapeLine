@@ -67,7 +67,7 @@ return function(T: any)
 		"ApexRampage",
 	}
 
-	test("Shapeshifter: a 5th archetype with its own numbers and passive; 25 paths, 200 powers", function()
+	test("Shapeshifter: a 5th archetype with its own numbers and passive; 26 paths, 208 powers", function()
 		check(
 			#CL.order == 5 and CL.order[5] == "Shapeshifter",
 			"the Shapeshifter is fifth (old numbers keep theirs)"
@@ -85,8 +85,8 @@ return function(T: any)
 			"a modest Adapt"
 		)
 		check(
-			S.paths[1] == "Colossus" and S.paths[2] == "Morph" and #S.paths == 2,
-			"Size first, then Morph (2026-11-21; Nature went to the Elemental)"
+			S.paths[1] == "Colossus" and S.paths[2] == "Morph" and S.paths[3] == "Mimic" and #S.paths == 3,
+			"Size first, then Morph, then Mimic (2026-11-21; Nature went to the Elemental)"
 		)
 		check(
 			table.find(P.paths, "Beast") ~= nil and table.find(P.paths, "Colossus") == nil,
@@ -101,13 +101,13 @@ return function(T: any)
 				n += 1
 			end
 		end
-		check(n == 25 and #A.sets == 25, "25 paths")
+		check(n == 26 and #A.sets == 26, "26 paths")
 		for _, set in A.sets do
 			check(owner[set] ~= nil, set .. " has an archetype")
 			check(AbilityRules.pathReady(Config, set), set .. " is playable")
 			check(#rowsOf(set) == 8, set .. " has 8 abilities")
 		end
-		check(#A.order == 200, "200 powers")
+		check(#A.order == 208, "208 powers")
 		check(A.setName.Colossus == "Size" and A.setName.Beast == "Beast", "shown as Size and Beast")
 		check(AbilityRules.archetypeOf(Config, "Colossus") == "Shapeshifter", "Size is the Shapeshifter's")
 		check(AbilityRules.archetypeOf(Config, "Beast") == "Powerhouse", "Beast is the Powerhouse's")
@@ -116,7 +116,7 @@ return function(T: any)
 			#ProfileSchema.ARCHETYPES == 5 and ProfileSchema.ARCHETYPES[5] == "Shapeshifter",
 			"save archetypes"
 		)
-		check(#ProfileSchema.PATHS == 25, "save paths")
+		check(#ProfileSchema.PATHS == 26, "save paths")
 		for i, set in A.sets do
 			check(ProfileSchema.PATHS[i] == set, "save path " .. i .. " is " .. set)
 			check(ProfileSchema.PATH_ARCH[set] == owner[set], set .. "'s archetype in the save")

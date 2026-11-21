@@ -1787,7 +1787,12 @@ local function resolve(
 			local k = pick and Config.Enemies[pick.kind]
 			r.mk = if k then k.typeId else 0
 			if hero.player and Config.Analytics.castSample > math.random() then
-				Analytics.event(hero.player, "mimic_copy", 1, { MimicRules.copyLabel("giant", pick and pick.kind) })
+				Analytics.event(
+					hero.player,
+					"mimic_copy",
+					1,
+					{ MimicRules.copyLabel("giant", pick and pick.kind) }
+				)
 			end
 		end
 		if eff.dark and CombatService.darkHook then
@@ -2279,8 +2284,18 @@ function CombatService.use(
 		local t = os.clock()
 		local skin = if hero.skin and t < (hero.skinUntil or 0) then hero.skin else nil
 		local M = Config.Mimic
-		MimicRules.apply(M, eff, skin, MimicRules.echoNow(hero.echo, t, M.echo.memory + (eff.echoMemory or 0)))
-		if eff.echoFam and eff.echoFam ~= "self" and hero.player and Config.Analytics.castSample > math.random() then
+		MimicRules.apply(
+			M,
+			eff,
+			skin,
+			MimicRules.echoNow(hero.echo, t, M.echo.memory + (eff.echoMemory or 0))
+		)
+		if
+			eff.echoFam
+			and eff.echoFam ~= "self"
+			and hero.player
+			and Config.Analytics.castSample > math.random()
+		then
 			Analytics.event(hero.player, "mimic_copy", 1, { MimicRules.copyLabel("echo", eff.echoFam) })
 		end
 		if eff.skin then

@@ -1278,7 +1278,8 @@ add(66, "RecoilJump", {
 	cap = { name = "Double Grapple", set = { recasts = 2 } },
 })
 add(67, "Ricochet", {
-	charge = CHARGE, -- H2 charge-up power (kept from Gunslinger)
+	-- (no charge since 2026-11-21: the Mimic path's Blade Arms took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; the Marksman keeps Trick Shot's, a spec example)
 	set = "Gunslinger",
 	slot = "skill",
 	name = "Bank Shot",
@@ -1295,8 +1296,7 @@ add(67, "Ricochet", {
 	cap = { name = "Stunning Bank", set = { status = "stun", statusDur = 0.5 } },
 })
 add(68, "TrickShot", {
-	-- (no charge since 2026-11-21: the Mimic path's Blade Arms took a charge-up slot, so the count stays inside the
-	-- spec's "about 24"; the Marksman keeps Ricochet's)
+	charge = CHARGE, -- H2 charge-up power (kept from Gunslinger; a spec example)
 	set = "Gunslinger",
 	slot = "skill",
 	name = "Pierce Shot",
@@ -4222,7 +4222,7 @@ add(204, "MaterialSkin", {
 	cap = { name = "Shed Skin", set = { shed = 1.4 } },
 })
 add(205, "BladeArms", {
-	charge = CHARGE, -- H2 charge-up power (the Mimic path's: the Marksman's Pierce Shot gave its charge up, 2026-11-21)
+	charge = CHARGE, -- H2 charge-up power (the Mimic path's: the Marksman's Bank Shot (Ricochet) gave its charge up, 2026-11-21)
 	set = "Mimic",
 	slot = "skill",
 	name = "Blade Arms",

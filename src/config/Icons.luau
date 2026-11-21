@@ -27,6 +27,7 @@ return {
 		{ file = "icons_17.png", id = 87224642292271 },
 		{ file = "icons_18.png", id = 126096483293214 },
 		{ file = "icons_19.png", id = 100673220042928 },
+		{ file = "icons_20.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -230,6 +231,14 @@ return {
 		PlateRipper = { 19, 5 },
 		RepelWave = { 19, 6 },
 		IronMaelstrom = { 19, 7 },
+		QuicksilverJab = { 20, 0 },
+		LiquidSlide = { 20, 1 },
+		RobotGuise = { 20, 2 },
+		MaterialSkin = { 20, 3 },
+		BladeArms = { 20, 4 },
+		MirrorDouble = { 20, 5 },
+		EchoShot = { 20, 6 },
+		GrandMimicry = { 20, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

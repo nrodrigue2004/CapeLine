@@ -82,10 +82,10 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 200 abilities (25 paths) with unique network ids", function()
+test("config: every module loads; 208 abilities (26 paths) with unique network ids", function()
 	check(
-		#Config.Abilities.order == 200,
-		"200 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality and Magnetism added 2026-11-21)"
+		#Config.Abilities.order == 208,
+		"208 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism and Mimic added 2026-11-21)"
 	)
 	local perSet = {}
 	-- in number order, each number once (Morph's 177 to 184 came before the Sound path's 169 to 176 landed,
@@ -663,7 +663,7 @@ test(
 	"M2: 24 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 25
+			#AB.sets == 26
 				and AB.sets[1] == "Volt"
 				and AB.sets[17] == "Light"
 				and AB.sets[18] == "Colossus"
@@ -673,8 +673,9 @@ test(
 				and AB.sets[22] == "Sound"
 				and AB.sets[23] == "Morph"
 				and AB.sets[24] == "Reality"
-				and AB.sets[25] == "Magnet",
-			"25 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, Dark, Sound, Morph, Reality, then Magnetism last"
+				and AB.sets[25] == "Magnet"
+				and AB.sets[26] == "Mimic",
+			"26 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, then Mimic last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -23475,7 +23476,9 @@ end);
 -- the Reality path (the Mystic's seventh, 2026-11-21): ONLY="Reality path"
 (require :: any)("./reality_test")({ test = test, check = check, Config = Config });
 -- the Magnetism path (the Elemental's eighth, 2026-11-21): ONLY="Magnetism path"
-(require :: any)("./magnet_test")({ test = test, check = check, Config = Config })
+(require :: any)("./magnet_test")({ test = test, check = check, Config = Config });
+-- the Mimic path (the Shapeshifter's third, 2026-11-21): ONLY="Mimic path"
+(require :: any)("./mimic_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -3072,6 +3072,340 @@ SCREEN.fieldlines = function(tint, style, hold)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Mimic (Shapeshifter, 2026-11-21): every move's own trail, hit and flair (liquid chrome, mirror glass, the copy-scan
+-- cyan). PLACEHOLDER ART: part-built until the VFX pass.
+---------------------------------------------------------------------------
+local MIM = {
+	chrome = Color3.fromRGB(205, 214, 230),
+	shine = Color3.fromRGB(250, 252, 255),
+	glass = Color3.fromRGB(170, 235, 250),
+	cyan = Color3.fromRGB(60, 240, 255),
+}
+
+-- a liquid-metal part from the kit (Foil reads as chrome)
+function MIM.metal(size: Vector3, cf: CFrame, color: Color3?, shape: Enum.PartType?): BasePart
+	local p = K.part(size, cf, color or MIM.chrome, shape)
+	p.Material = Enum.Material.Foil
+	p.Reflectance = 0.25
+	return p
+end
+
+TRAIL.stretch = function(from, to, x) -- a stretched quicksilver arm, beads along it, that springs back
+	local d = to - from
+	if d.Magnitude < 0.2 then
+		return
+	end
+	local arm = MIM.metal(
+		Vector3.new(0.3, 0.3, d.Magnitude) * Vector3.new(x.s, x.s, 1),
+		CFrame.lookAt(from + d / 2, to)
+	)
+	K.fade(arm, 0.12, { Size = Vector3.new(0.05, 0.05, 0.2), CFrame = CFrame.lookAt(from, to) }, 0.05)
+	for i = 1, math.max(1, x.n - 1) do
+		local b = K.PIECE.droplet(0.5 * x.s, x.color)
+		b.CFrame = CFrame.new(from:Lerp(to, i / x.n))
+		K.fade(b, 0.25, { CFrame = b.CFrame - UP * 1.2 }, 0.05)
+	end
+end
+TRAIL.slick = function(from, to, x) -- a slick silver streak on the street that shines and dries
+	local a, b = K.groundBelow(from, 10) + UP * 0.08, K.groundBelow(to, 10) + UP * 0.08
+	local d = b - a
+	if d.Magnitude < 0.2 then
+		return
+	end
+	local streak = MIM.metal(Vector3.new(1.8 * x.s, 0.06, d.Magnitude), CFrame.lookAt(a + d / 2, b))
+	K.fade(streak, 0.8, { Size = Vector3.new(0.4, 0.02, d.Magnitude) }, 0.2)
+	local glint = K.part(Vector3.new(0.3, 0.08, 0.3), CFrame.new(a), if x.an then WHITE else MIM.shine)
+	K.fade(glint, 0.4, { CFrame = CFrame.new(b) })
+end
+TRAIL.echotrail = function(from, to, x) -- rings of mirror ripple spread along the shot like a struck mirror
+	local d = to - from
+	local look = if d.Magnitude > 1e-3 then d.Unit else UP
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		task.delay(i * 0.03, function()
+			K.disc(at, look, 1.4 * x.s, if x.an and i % 2 == 0 then WHITE else MIM.cyan, 0.2, 0.05)
+		end)
+	end
+end
+
+HIT.dropsplash = function(pos, x) -- liquid metal splashes off the fist in beads that roll away
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local b = K.PIECE.droplet(0.7 * x.s, x.color)
+		b.CFrame = CFrame.new(pos)
+		K.fade(b, 0.3, {
+			CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 2.2, 0.8 - (i % 2), math.sin(a) * 2.2) * x.s),
+		})
+	end
+end
+HIT.puddleup = function(pos, x) -- a puddle wells up under the robot and snaps up round its legs
+	local g = K.groundBelow(pos, 10) + UP * 0.1
+	local pool = MIM.metal(
+		Vector3.new(0.12, 1, 1),
+		CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)),
+		nil,
+		Enum.PartType.Cylinder
+	)
+	TweenService:Create(pool, TweenInfo.new(0.1), { Size = Vector3.new(0.12, 4.4 * x.s, 4.4 * x.s) }):Play()
+	K.fade(pool, 0.35, nil, 0.15)
+	for i = 1, math.max(2, x.n - 1) do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.4 * x.s
+		local finger = MIM.metal(Vector3.new(0.4, 0.2, 0.4) * x.s, CFrame.new(at))
+		TweenService:Create(finger, TweenInfo.new(0.1, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.4 * x.s, 2.4 * x.s, 0.4 * x.s),
+			CFrame = CFrame.new(at + UP * 1.2 * x.s) * CFrame.Angles(0, 0, math.cos(a) * 0.3),
+		}):Play()
+		K.fade(finger, 0.2, nil, 0.15)
+	end
+end
+HIT.visorblink = function(pos, x) -- a copied robot visor blinks red over the hero, a scan tick on each side
+	local cf = K.facing(pos)
+	local visor = K.part(
+		Vector3.new(1.6, 0.35, 0.1) * x.s,
+		cf * CFrame.new(0, 1.4, -0.4),
+		if x.an then WHITE else Color3.fromRGB(255, 80, 60)
+	)
+	TweenService:Create(
+		visor,
+		TweenInfo.new(0.06, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 2, true),
+		{ Transparency = 0.8 }
+	):Play()
+	K.fade(visor, 0.2, nil, 0.3)
+	for side = -1, 1, 2 do
+		local tick =
+			K.part(Vector3.new(0.08, 0.6, 0.08), cf * CFrame.new(side * 1.2 * x.s, 1.4, -0.4), MIM.cyan)
+		K.fade(tick, 0.25, nil, 0.1)
+	end
+end
+HIT.slapprint = function(pos, x) -- the slap's palm print stays on the wall or street, in the skin's colour, then dries
+	local cf = K.facing(pos)
+	local palm = K.part(Vector3.new(1.4, 1.6, 0.06) * x.s, cf * CFrame.new(0, 0, -0.2), x.color)
+	palm.Material = Enum.Material.SmoothPlastic
+	K.fade(palm, 0.6, nil, 0.2)
+	for k = 1, 4 do
+		local finger = K.part(
+			Vector3.new(0.25, 0.8, 0.06) * x.s,
+			cf * CFrame.new((k - 2.5) * 0.35 * x.s, 1.15 * x.s, -0.2),
+			x.color
+		)
+		finger.Material = Enum.Material.SmoothPlastic
+		K.fade(finger, 0.6, nil, 0.2)
+	end
+	K.disc(pos, cf.LookVector, 2.2 * x.s, if x.an then WHITE else x.accent, 0.25, 0.06)
+end
+HIT.slicegleam = function(pos, x) -- two crossed chrome slices gleam over the target, one bright glint in the cross
+	local cf = K.facing(pos)
+	for k = -1, 1, 2 do
+		local cut = K.part(
+			Vector3.new(0.12, 0.12, 4.2 * x.s),
+			cf * CFrame.Angles(0, 0, 0) * CFrame.Angles(math.rad(90), math.rad(35 * k), 0),
+			if x.an then WHITE else MIM.shine
+		)
+		K.fade(cut, 0.18, { Size = Vector3.new(0.02, 0.02, 5 * x.s) }, 0.03)
+	end
+	local star = K.part(Vector3.one * 0.5 * x.s, cf, MIM.cyan, Enum.PartType.Ball)
+	K.fade(star, 0.15, { Size = Vector3.one * 1.4 * x.s })
+end
+HIT.glassburst = function(pos, x) -- the mirror bursts into glass shards that tumble and glint
+	local cf = K.facing(pos)
+	for i = 1, x.n do
+		local shard = K.part(Vector3.new(0.5, 0.7, 0.05) * x.s, cf * CFrame.Angles(0, 0, i), MIM.glass)
+		shard.Material = Enum.Material.Glass
+		shard.Reflectance = 0.5
+		local out = (
+			cf.RightVector * math.cos(i * 1.7)
+			+ cf.UpVector * math.sin(i * 1.7)
+			- cf.LookVector * 0.4
+		).Unit
+		K.fade(shard, 0.4, { CFrame = CFrame.new(pos + out * 3 * x.s) * CFrame.Angles(i, i * 2, i * 3) })
+	end
+end
+HIT.rebound = function(pos, x) -- the echo comes back: a ring folds inward on the target, then pops out again
+	local cf = K.facing(pos)
+	local hp, place =
+		K.hoop(cf * CFrame.Angles(math.rad(90), 0, 0), 4 * x.s, 0.12, if x.an then WHITE else MIM.cyan)
+	local c1, s1 = place(cf * CFrame.Angles(math.rad(90), 0, 0), 0.6 * x.s, 0.12)
+	TweenService:Create(
+		hp,
+		TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ CFrame = c1, Size = s1 }
+	):Play()
+	K.fade(hp, 0.1, nil, 0.1)
+	task.delay(0.08, function()
+		K.disc(pos, cf.LookVector, 3 * x.s, x.color, 0.2, 0.1)
+	end)
+end
+HIT.chromewave = function(pos, x) -- a low chrome wave rolls over the target and leaves it shining
+	local g = K.groundBelow(pos, 12) + UP * 0.2
+	local wave = MIM.metal(
+		Vector3.new(0.6, 1, 1),
+		CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)),
+		nil,
+		Enum.PartType.Cylinder
+	)
+	K.fade(wave, 0.35, { Size = Vector3.new(1.6, 7 * x.s, 7 * x.s) })
+	for i = 1, math.max(1, x.n - 2) do
+		local b = K.PIECE.droplet(0.8 * x.s, x.color)
+		b.CFrame = CFrame.new(pos + UP * (i * 0.6))
+		K.fade(b, 0.3, { CFrame = CFrame.new(pos + UP * (i * 0.6 + 2)) }, 0.05 * i)
+	end
+end
+
+FLAIR.chromeflex = function(o, _feet, d, x) -- a chrome shine runs down the punching forearm
+	local a, b = o + d * 0.4 + UP * 0.2, o + d * 1.8
+	local shine =
+		K.part(Vector3.new(0.5, 0.5, 0.12) * x.s, CFrame.lookAt(a, b), if x.an then WHITE else MIM.shine)
+	K.fade(shine, 0.12, { CFrame = CFrame.lookAt(b, b + d) })
+end
+FLAIR.melt = function(_o, feet, d, x) -- the hero's outline sags and drips like it is melting
+	local right = basis(d)
+	for i = 1, x.n do
+		local at = feet + right * (i - (x.n + 1) / 2) * 0.5 + UP * 3.2
+		local drip = K.PIECE.droplet(0.5 * x.s, x.color)
+		drip.CFrame = CFrame.new(at)
+		K.fade(drip, 0.25, { CFrame = CFrame.new(at - UP * 3) }, i * 0.02)
+	end
+end
+FLAIR.copyscan = function(_o, feet, d, x) -- horizontal scan lines ripple up and down the body
+	local right = basis(d)
+	for k = 1, x.n do
+		local y = 0.4 + (k - 1) * 4.4 / math.max(1, x.n - 1)
+		local line = K.part(
+			Vector3.new(0.06, 0.06, 2.4),
+			CFrame.lookAt(feet + UP * y + d * 0.6, feet + UP * y + d * 0.6 + right),
+			if x.an then WHITE else MIM.cyan
+		)
+		TweenService:Create(
+			line,
+			TweenInfo.new(0.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 1, true),
+			{ CFrame = line.CFrame + UP * 0.4 }
+		):Play()
+		K.fade(line, 0.15, nil, 0.18)
+	end
+end
+FLAIR.skinwave = function(o, feet, d, x) -- a wave of the new skin's colour rolls up the body from the slapping hand
+	local ring = K.part(
+		Vector3.new(0.2, 2.4, 2.4),
+		CFrame.new(feet + UP * 0.2) * CFrame.Angles(0, 0, math.rad(90)),
+		x.accent,
+		Enum.PartType.Cylinder
+	)
+	ring.Transparency = 0.3
+	K.fade(ring, 0.3, { CFrame = CFrame.new(feet + UP * 5) * CFrame.Angles(0, 0, math.rad(90)) })
+	local _ = o
+	local _2 = d
+end
+FLAIR.bladeform = function(o, _feet, d, x) -- the forearms stretch into points that gleam
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		local tip = o + right * side * 1 + d * 2.6
+		local gleam = K.part(
+			Vector3.one * 0.4 * x.s,
+			CFrame.new(tip),
+			if x.an then WHITE else MIM.shine,
+			Enum.PartType.Ball
+		)
+		K.fade(gleam, 0.18, { Size = Vector3.new(0.1, 1.6, 0.1) * x.s })
+	end
+end
+FLAIR.mirrorpane = function(o, _feet, d, x) -- a tall mirror pane flashes beside the hero
+	local right = basis(d)
+	local at = o - right * 2
+	local pane = K.part(Vector3.new(1.8, 4.6, 0.08), CFrame.lookAt(at, at + d), MIM.glass)
+	pane.Material = Enum.Material.Glass
+	pane.Reflectance = 0.6
+	K.fade(pane, 0.25, nil, 0.1)
+	local streak = K.part(
+		Vector3.new(0.12, 4.6, 0.1),
+		CFrame.lookAt(at - right * 0.9, at - right * 0.9 + d),
+		if x.an then WHITE else MIM.shine
+	)
+	K.fade(streak, 0.2, { CFrame = CFrame.lookAt(at + right * 0.9, at + right * 0.9 + d) })
+end
+FLAIR.echoripple = function(o, _feet, d, x) -- rings ripple out from the open palm, like a mirror struck
+	local palm = o + d * 1.2
+	for k = 1, math.max(2, x.n - 1) do
+		task.delay(k * 0.05, function()
+			K.disc(palm, d, (0.5 + k * 0.5) * x.s, if x.an then WHITE else MIM.glass, 0.18, 0.04)
+		end)
+	end
+end
+FLAIR.liquidrise = function(_o, feet, _d, x) -- quicksilver rises off the street round the hero in columns
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 3, 0, math.sin(a) * 3) * x.s
+		local col = MIM.metal(Vector3.new(0.6, 0.2, 0.6) * x.s, CFrame.new(at))
+		TweenService:Create(col, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.6 * x.s, 4 * x.s, 0.6 * x.s),
+			CFrame = CFrame.new(at + UP * 2 * x.s),
+		}):Play()
+		K.fade(col, 0.2, nil, 0.25)
+	end
+end
+
+-- Grand Mimicry's screen (2026-11-21): the colour washes to cool chrome and a copy-scan line sweeps down the screen
+-- (Config.Fx.mimic.screen) while the copy stands; a ColorCorrection named MimicScreen (no flash: Reduce flashing
+-- keeps it)
+MIM.cc = nil :: ColorCorrectionEffect?
+MIM.untilT = 0
+SCREEN.scanscreen = function(tint, style, hold)
+	local dur = hold or 6
+	local P = Config.Fx.mimic.screen
+	MIM.untilT = math.max(MIM.untilT, os.clock() + dur)
+	local cc = MIM.cc
+	if not cc then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "MimicScreen"
+		made.Enabled = true
+		made.Parent = game:GetService("Lighting")
+		MIM.cc = made
+		cc = made
+	end
+	local c = cc :: ColorCorrectionEffect
+	TweenService:Create(c, TweenInfo.new(0.3), {
+		Contrast = P.contrast,
+		Saturation = P.saturation,
+		TintColor = Color3.fromRGB(P.tint[1], P.tint[2], P.tint[3]),
+	}):Play()
+	-- the scan line: the slash line laid flat, sweeping top to bottom once
+	local sl = slashLine
+	if sl then
+		sl.BackgroundColor3 = if style == "Anime" then WHITE else MIM.cyan
+		sl.BackgroundTransparency = 0.2
+		sl.Rotation = 0
+		sl.Size = UDim2.new(1.2, 0, 0, 4)
+		sl.Position = UDim2.fromScale(0.5, 0)
+		TweenService
+			:Create(sl, TweenInfo.new(0.8, Enum.EasingStyle.Linear), { Position = UDim2.fromScale(0.5, 1) })
+			:Play()
+		task.delay(0.85, function()
+			TweenService:Create(sl, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
+			task.delay(0.25, function()
+				sl.Position = UDim2.fromScale(0.5, 0.45) -- back where the other screens cut
+			end)
+		end)
+	end
+	for _, e in edges do
+		e.BackgroundColor3 = tint
+		TweenService:Create(e, TweenInfo.new(0.3), { BackgroundTransparency = 0.7 }):Play()
+	end
+	task.delay(dur, function()
+		if os.clock() < MIM.untilT - 0.05 then
+			return -- a longer copy still holds it
+		end
+		TweenService:Create(c, TweenInfo.new(0.4), {
+			Contrast = 0,
+			Saturation = 0,
+			TintColor = Color3.new(1, 1, 1),
+		}):Play()
+		for _, e in edges do
+			TweenService:Create(e, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		end
+	end)
+end
+
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast
