@@ -2226,6 +2226,12 @@ function EnemyRenderer.setStyle(s: string): string
 	return style
 end
 
+-- A drawn robot's health fraction (0 to 1, from Enemy.Delta), nil when it is not drawn (FakeBossHud's bar)
+function EnemyRenderer.healthOf(id: number): number?
+	local body = live[id]
+	return body and body.health
+end
+
 function EnemyRenderer.position(id: number): Vector3?
 	local body = live[id]
 	return body and body.pos

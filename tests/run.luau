@@ -23322,6 +23322,9 @@ end
 -- the living world's round 2 (shapes-2, 2026-11-19, own file): Art.Shapes, roofs, road pictures, water, lit
 -- windows, Uptown's palette; ONLY="Shapes"
 (require :: any)("./shapes_test")({ test = test, check = check, Config = Config, world = world });
+-- nate's 2026-11-21 03:03Z prologue note (own file): the film title, QTE landings, the private prologue, Skylance's
+-- boss fight; ONLY="Prologue fix"
+(require :: any)("./prologue_fix_test")({ test = test, check = check, Config = Config, world = world });
 -- first-30 (2026-11-20, own file): the first 30 seconds and minutes; ONLY="First 30"
 (require :: any)("./first30_test")({
 	test = test,

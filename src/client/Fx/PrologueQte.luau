@@ -80,6 +80,7 @@ local slowTint: ColorCorrectionEffect? = nil
 local groups: { [BasePart]: string } = {}
 local keysDown: { [string]: boolean } = {}
 local lastStep: string? = nil
+local hanging = false -- held on the long hop's ledge (a travel held still) until the climb starts
 
 local function root(): BasePart?
 	local c = player.Character
@@ -288,9 +289,50 @@ local function startMove(seg: PrologueCine.Seg): boolean
 		end
 	end
 	setGroups(true)
+	hanging = false -- (a held ledge hang: this flight takes over from it)
 	MoveController.travel(at, seg.time, true)
 	move = { seg = seg, start = now, time = seg.time, travel = true }
 	return true
+end
+
+-- (nate's playtest 2026-11-21: "The prologue qte dont really work half the time. Like the jumps aren't landing
+-- properly") a move that should end on solid ground ends there: when the body is off its landing spot (a frame
+-- hitch, a pull-back, a roof a little higher or lower than the route's point) it is set on the real surface under
+-- the spot (the first big still part, CamClear.blocks) before the flight lets go, so it never drops off an edge
+-- or sinks into a roof slab whose collision comes back with the body inside it
+local function settle(seg: PrologueCine.Seg)
+	local r = root()
+	local f = feet()
+	if not r or not f or seg.move == "stand" then
+		return
+	end
+	local to = seg.to
+	local L = Q.land
+	local top = Vector3.new(to[1], to[2] + L.above, to[3])
+	local hit = CamClear.cast(top, top - Vector3.new(0, L.above + L.below, 0))
+	local groundY = if hit then hit.Position.Y else nil
+	local flat = Vector3.new(f[1] - to[1], 0, f[3] - to[3]).Magnitude
+	local want = groundY or to[2]
+	if flat <= L.flat and math.abs(f[2] - want) <= L.high then
+		return -- close enough: physics sets it down
+	end
+	if not groundY then
+		return -- open air under the spot (never authored): leave the body to the fall recovery
+	end
+	local yaw = select(2, r.CFrame:ToOrientation())
+	local char = player.Character
+	if char then
+		char:PivotTo(CFrame.new(to[1], groundY + rootUp(), to[3]) * CFrame.Angles(0, yaw, 0))
+		r.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
+local function letGo()
+	if hanging then
+		hanging = false
+		MoveController.endTravel(2)
+		setGroups(false)
+	end
 end
 
 local function endMove()
@@ -299,7 +341,12 @@ local function endMove()
 		return
 	end
 	move = nil
-	if m.travel then
+	if m.travel and m.seg.hang then
+		-- the ledge: hold dead still on the wall until GRAB's climb starts (startMove's travel takes over)
+		MoveController.holdTravel(true)
+		hanging = true
+	elseif m.travel then
+		settle(m.seg)
 		MoveController.endTravel(if m.seg.move == "arc" then 14 else 2)
 		setGroups(false)
 	end
@@ -410,6 +457,7 @@ local function frameInner(_dt: number)
 	local directed = PrologueCine.directed(Config, step) and not o.hold
 	cameraOn(directed and not o.choosing)
 	if not directed then
+		letGo()
 		if run then
 			run = nil
 			QteHud.hide()
@@ -623,6 +671,7 @@ function PrologueQte.init()
 	end)
 	player.CharacterAdded:Connect(function()
 		move = nil
+		hanging = false
 		table.clear(groups)
 		HeroAnimator.cineMode = nil
 	end)
