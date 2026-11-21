@@ -50,6 +50,9 @@ return {
 			dotline = { parts = 5, fx = { halftone = 1 } }, -- halftone print dots pop along the flight (Reality)
 			pencil = { parts = 6, fx = { paperbit = 1 } }, -- a dashed pencil line is drawn and rubbed out (Reality)
 			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
+			stretch = { parts = 5, fx = { quickdrop = 1 } }, -- a stretched quicksilver arm springs back (Mimic)
+			slick = { parts = 5, fx = { quickdrop = 1 } }, -- a slick silver streak shines on the street and dries (Mimic)
+			echotrail = { parts = 4, fx = { mirrorglint = 1 } }, -- mirror ripple rings spread along the shot (Mimic)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -144,6 +147,15 @@ return {
 			pixels = { parts = 6, fx = { glitchbit = 4 } }, -- pixel blocks in shifted colours scatter and blink
 			cardboard = { parts = 4, fx = { paperbit = 3 } }, -- cardboard flaps fold flat round the spot
 			papertear = { parts = 6, fx = { paperbit = 5, halftone = 3 } }, -- strips of torn paper curl up
+			-- Mimic (2026-11-21)
+			dropsplash = { parts = 5, fx = { quickdrop = 3 } }, -- a crown of liquid metal splashes off the fist
+			puddleup = { parts = 4, fx = { quickdrop = 3 } }, -- a quicksilver puddle wells up under the robot and flicks it
+			visorblink = { parts = 3, fx = { scanpixel = 3 } }, -- a copied robot visor blinks on over the spot
+			slapprint = { parts = 5, fx = { quickdrop = 2, dust = 2 } }, -- a palm print spreads round the slap
+			slicegleam = { parts = 5, fx = { mirrorglint = 3 } }, -- a blade's gleam slices past in an arc
+			glassburst = { parts = 6, fx = { mirrorglint = 4 } }, -- mirror glass bursts out in shards
+			rebound = { parts = 4, fx = { mirrorglint = 2, quickdrop = 1 } }, -- the shot bounces off a mirror ring
+			chromewave = { parts = 6, fx = { quickdrop = 5, dust = 3 } }, -- a wave of chrome rolls out over the ground
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -197,6 +209,15 @@ return {
 			glitch = { parts = 4, fx = { glitchbit = 2 } }, -- the body's outline jumps aside in shifted copies
 			paperfold = { parts = 3, fx = { paperbit = 2 } }, -- a paper sheet folds open like a pop-up book
 			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
+			-- Mimic (2026-11-21)
+			chromeflex = { parts = 3, fx = { mirrorglint = 1 } }, -- a chrome shine runs down the punching forearm
+			melt = { parts = 5, fx = { quickdrop = 2 } }, -- the hero's outline sags and drips as it melts
+			copyscan = { parts = 4, fx = { scanpixel = 2 } }, -- scan lines ripple up and down the body
+			skinwave = { parts = 4, fx = { quickdrop = 1 } }, -- a wave of the new skin rolls up from the hand
+			bladeform = { parts = 4, fx = { mirrorglint = 2 } }, -- the forearms stretch into gleaming points
+			mirrorpane = { parts = 3, fx = { mirrorglint = 2 } }, -- a tall mirror pane flashes beside the hero
+			echoripple = { parts = 4, fx = { mirrorglint = 1 } }, -- rings ripple out from the open palm
+			liquidrise = { parts = 6, fx = { quickdrop = 3 } }, -- quicksilver columns rise off the street round the hero
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -444,5 +465,16 @@ return {
 		},
 		WhatIfDouble = { flair = "paperfold", hit = "cardboard", cast = "cutout" },
 		PageTear = { flair = "pagecurl", hit = "papertear", screen = "comicpage", size = 1.5 },
+		-- Mimic (2026-11-21): every move its own flair, hit and trail over the path's stretching fist, quicksilver
+		-- splash and copy-scan line; the moves that need their own flourish swap it (the guise's scan grid, the palm
+		-- slap, the blades forming, the mirror pane, the struck-mirror palm)
+		QuicksilverJab = { flair = "chromeflex", hit = "dropsplash", trail = "stretch", size = 0.8 },
+		LiquidSlide = { flair = "melt", hit = "puddleup", trail = "slick" },
+		RobotGuise = { flair = "copyscan", hit = "visorblink", cast = "guisescan" },
+		MaterialSkin = { flair = "skinwave", hit = "slapprint", cast = "palmslap", size = 1.1 },
+		BladeArms = { flair = "bladeform", hit = "slicegleam", cast = "armblades", size = 1.2 },
+		MirrorDouble = { flair = "mirrorpane", hit = "glassburst", cast = "mirrorrise", size = 1.1 },
+		EchoShot = { flair = "echoripple", hit = "rebound", trail = "echotrail", cast = "mirrorpalm" },
+		GrandMimicry = { flair = "liquidrise", hit = "chromewave", screen = "scanscreen", size = 1.5 },
 	},
 }

@@ -625,6 +625,36 @@ local Audio = {
 				{ range = 60, clip = "Mind_charge", clipPitch = 1.25 }
 			),
 		},
+		-- Mimic (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a liquid-metal gloop and shlink, a
+		-- mirror's ring, a copy-scan's digital sweep, a giant chrome splash; art/audio/build.py P["Mimic"], then a Hits
+		-- upload; Tasks.md), it plays other recordings at its own pitch. Every Mimic move also has its own row
+		-- (Config.Audio.moves), which plays in place of these.
+		Mimic = {
+			cast = s(
+				"swoosh.wav",
+				0.4,
+				1.27,
+				{ range = 100, vary = 0.06, clip = "Tide_cast", clipPitch = 1.27 }
+			),
+			super = s(
+				"action_falling.mp3",
+				0.8,
+				0.71,
+				{ range = 280, clip = "Tide_super", clipPitch = 0.71 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.3,
+				0.83,
+				{ range = 80, vary = 0.1, clip = "Frost_hit", clipPitch = 0.83 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.3,
+				0.93,
+				{ range = 60, clip = "Blade_charge", clipPitch = 0.93 }
+			),
+		},
 		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
 		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
 		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright
@@ -882,6 +912,123 @@ local Audio = {
 				0.8,
 				0.55,
 				{ range = 300, clip = "grenadeBoom", clipPitch = 0.55, boom = true }
+			),
+		},
+		-- Mimic (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a stretchy metal boing, a liquid pour,
+		-- a digital scan, a slap and a skin crackle, a blade's shlink and a hammer's clang, a mirror ringing up and
+		-- shattering, a struck-mirror ring, the giant's chrome roar and splash
+		QuicksilverJab = {
+			cast = s(
+				"swoosh.wav",
+				0.32,
+				1.63,
+				{ range = 90, vary = 0.1, clip = "Tide_hit", clipPitch = 1.63 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.28,
+				1.33,
+				{ range = 80, vary = 0.1, clip = "Frost_cast", clipPitch = 1.33 }
+			),
+		},
+		LiquidSlide = {
+			cast = s("swoosh.wav", 0.5, 0.62, { range = 140, clip = "Tide_cast", clipPitch = 0.62 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.4,
+				1.42,
+				{ range = 90, vary = 0.08, clip = "Tide_hit", clipPitch = 1.42 }
+			),
+		},
+		RobotGuise = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				0.77,
+				{ range = 120, clip = "aimLock", clipPitch = 0.77 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.3,
+				1.17,
+				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 1.17 }
+			),
+		},
+		MaterialSkin = {
+			cast = s(
+				"action_jump_land.mp3",
+				0.5,
+				1.21,
+				{ range = 140, clip = "Earth_hit", clipPitch = 1.21 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				0.72,
+				{ range = 100, vary = 0.08, clip = "block", clipPitch = 0.72 }
+			),
+			done = s(
+				"clickfast.wav",
+				0.5,
+				0.58,
+				{ range = 140, clip = "shatter", clipPitch = 0.58 }
+			),
+		},
+		BladeArms = {
+			cast = s("swoosh.wav", 0.5, 1.12, { range = 140, clip = "Blade_cast", clipPitch = 1.12 }),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				1.36,
+				{ range = 110, vary = 0.08, clip = "Blade_hit", clipPitch = 1.36 }
+			),
+		},
+		MirrorDouble = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.5,
+				0.91,
+				{ range = 140, clip = "Light_cast", clipPitch = 0.91 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				1.52,
+				{ range = 110, vary = 0.1, clip = "shatter", clipPitch = 1.52 }
+			),
+		},
+		EchoShot = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				1.44,
+				{ range = 140, clip = "Light_hit", clipPitch = 1.44 }
+			),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				1.08,
+				{ range = 110, vary = 0.08, clip = "clash", clipPitch = 1.08 }
+			),
+		},
+		GrandMimicry = {
+			super = s(
+				"action_falling.mp3",
+				0.8,
+				0.57,
+				{ range = 300, clip = "Titan_super", clipPitch = 0.57, boom = true }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				0.51,
+				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.51 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.47,
+				{ range = 300, clip = "Tide_super", clipPitch = 0.47, boom = true }
 			),
 		},
 	},

@@ -52,6 +52,9 @@ AnalyticsSchema.EVENTS = {
 	-- a Reality move turned robots into toys (CombatService, 2026-11-21; sampled like casts): turned (none, few,
 	-- many); value: robots turned (tunes Rubber Reality's radius and the devices' toy cap)
 	reality_toy = { "turned" },
+	-- a Mimic move copied something (CombatService, 2026-11-21; sampled like casts): what (a guise's robot kind, a
+	-- skin, an echo's family, the giant's kind); value: 1 (tunes which copies heroes find and use)
+	mimic_copy = { "what" },
 	weapon_buy = { "weapon" }, -- value: Credits paid at a Weapon Rack
 	weapon_skill_open = { "weapon", "key" }, -- Mastery opened X, C or V
 	level_up = { "level", "session_len" }, -- value: seconds in session; session_len: FunnelKit.lengthBucket (Audit)

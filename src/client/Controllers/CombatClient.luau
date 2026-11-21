@@ -51,6 +51,7 @@ local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conj
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
 local RealityFx = require(script.Parent.Parent.Fx.RealityFx) -- the Reality path's toys, cut-out and sketch (2026-11-21)
+local MimicFx = require(script.Parent.Parent.Fx.MimicFx) -- the Mimic path's copies: echo, blades, mirror, giant (2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -774,6 +775,12 @@ local function onResult(list: { any })
 			then
 				hitPause(if row.slot == "super" then 0.14 else 0.07)
 				CameraController.punch(if row.slot == "super" then 0.14 else 0.07)
+			end
+			-- the Mimic path (2026-11-21): the echo's copy, blades or hammers, the skin's slap, the mirror pane, the guise's
+			-- scan, the giant copy; your hammers, ambush and the giant's melt land with a hit-stop
+			if row.set == "Mimic" and MimicFx.result(row, r, K, EnemyRenderer.position) and mine then
+				hitPause(if row.slot == "super" then 0.14 else 0.08)
+				CameraController.punch(if row.slot == "super" then 0.14 else 0.08)
 			end
 			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
 			if row.set == "Spirit" then

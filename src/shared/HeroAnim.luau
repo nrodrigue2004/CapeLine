@@ -1357,6 +1357,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Sound = { aimed = "shriekCup", around = "bassStamp", self = "shieldCross", move = "machTuck" }, -- Sound (2026-11-21)
 	Morph = { aimed = "graspYank", around = "snareRise", self = "armsSprout", move = "wingBurst" }, -- Morph (2026-11-21)
 	Reality = { aimed = "glitchChop", around = "duckSnap", self = "cutoutTada", move = "sketchStep" }, -- Reality (2026-11-21)
+	Mimic = { aimed = "echoPalm", around = "bladeSpin", self = "guiseScan", move = "pourDive" }, -- Mimic (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1561,6 +1562,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	GlitchSlice = "glitchChop",
 	WhatIfDouble = "cutoutTada",
 	PageTear = "pageRip",
+	-- Mimic (2026-11-21)
+	LiquidSlide = "pourDive",
+	RobotGuise = "guiseScan",
+	MaterialSkin = "skinSlap",
+	BladeArms = "bladeSpin",
+	MirrorDouble = "mirrorRaise",
+	EchoShot = "echoPalm",
+	GrandMimicry = "giantPour",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1590,6 +1599,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Sound = { "clapPop", "clapPopL" }, -- Sonic Clap (2026-11-21)
 	Morph = { "lashWhip", "lashWhipL" }, -- Tendril Lash (2026-11-21)
 	Reality = { "panelFlick", "panelFlickL" }, -- Panel Pop (2026-11-21)
+	Mimic = { "stretchJab", "stretchJabL" }, -- Quicksilver Jab (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

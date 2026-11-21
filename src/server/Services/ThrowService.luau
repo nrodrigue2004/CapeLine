@@ -1254,6 +1254,19 @@ function ThrowService.init()
 		end)
 		return id ~= nil and ThrowService.yank(hero, 2, id, range, 0.45, 0)
 	end
+	-- Material Skin (Mimic, 2026-11-21): a car (any vehicle throwable, lifted or not) within reach turns the skin to steel
+	CombatService.carNearHook = function(at: Vector3, reach: number): boolean
+		for _, it in items do
+			local k = T.kinds[it.kind]
+			if k and k.vehicle then
+				local dx, dy, dz = it.x - at.X, it.y - at.Y, it.z - at.Z
+				if dx * dx + dz * dz <= reach * reach and math.abs(dy) <= reach then
+					return true
+				end
+			end
+		end
+		return false
+	end
 	Net.on("WorldGrab", function(player: Player, id: number)
 		local hero = HeroService.get(player)
 		-- a street thing is the open world's: a hero in a private mission run on the map never lifts one (everyone

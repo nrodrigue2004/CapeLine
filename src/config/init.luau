@@ -13,6 +13,7 @@ local NAMES = {
 	"Combat",
 	"Minions", -- summoned minions (the Nature path's plant creatures, 2026-11-21; Shared.SproutRules)
 	"Morph", -- the Morph path's forms, their basics and shells (2026-11-21; Shared.MorphRules, Fx.MorphFx)
+	"Mimic", -- the Mimic path's skins, guise, echo table and giant (2026-11-21; Shared.MimicRules, Fx.MimicFx)
 	"City",
 	"PocketKit", -- the pockets' kit look (Shared.PocketDress, 2026-11-19)
 	"PocketProps", -- the pockets' prop meshes' rules (Shared.PocketPropKit, gap-props2)

@@ -247,6 +247,7 @@ FxPlan.HEADS = {
 	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
 	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
+	"stretchfist", -- Mimic (2026-11-21): a quicksilver fist on a stretching liquid-metal arm shoots out and snaps back
 }
 FxPlan.MARKS = {
 	"none",
@@ -278,6 +279,7 @@ FxPlan.MARKS = {
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
+	"mercurysplash", -- Mimic (2026-11-21): a crown of liquid metal splashes up off the hit and beads roll off it
 }
 FxPlan.CASTS = {
 	"none",
@@ -360,14 +362,36 @@ FxPlan.CASTS = {
 	"sketchcar",
 	"glitchcut",
 	"cutout",
+	-- Mimic (2026-11-21): a copy-scan line sweeps up the hero in the accent cyan (the path's), a scan grid copies the
+	-- robot and the visor lights (Robot Guise), the palm slaps and a print of it spreads (Material Skin), the
+	-- forearms run out into two blades (Blade Arms), a pane of liquid mirror rises up (Mirror Double), the palm
+	-- ripples like a struck mirror (Echo Shot)
+	"scanline",
+	"guisescan",
+	"palmslap",
+	"armblades",
+	"mirrorrise",
+	"mirrorpalm",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
 -- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
-FxPlan.DASHES =
-	{ "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "stampede", "sketch" }
+-- pour (Mimic, 2026-11-21): the hero melts into a quicksilver puddle that flows along the way and splashes up at the end
+FxPlan.DASHES = {
+	"none",
+	"afterimage",
+	"plow",
+	"trail",
+	"smoke",
+	"fold",
+	"swap",
+	"sonicboom",
+	"stampede",
+	"sketch",
+	"pour",
+}
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -394,6 +418,7 @@ FxPlan.PIECES = {
 	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
+	"droplet", -- Mimic (2026-11-21): a bead of quicksilver with a bright highlight
 }
 FxPlan.SUPERS = {
 	"none",
@@ -425,6 +450,7 @@ FxPlan.SUPERS = {
 	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
 	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
+	"grandmimic", -- Mimic Grand Mimicry (2026-11-21): a giant quicksilver copy of a robot rises, attacks, melts in a splash
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -496,6 +522,9 @@ FxPlan.TRAILS = {
 	"dotline", -- Reality (2026-11-21): a line of halftone print dots pops along the flight
 	"pencil", -- Reality: a dashed pencil line is drawn along the way and rubbed out
 	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
+	"stretch", -- Mimic (2026-11-21): a stretched quicksilver arm, beads along it, that springs back
+	"slick", -- Mimic: a slick silver streak on the street that shines and dries
+	"echotrail", -- Mimic: rings of mirror ripple spread along the shot like a struck mirror
 }
 FxPlan.HITS = {
 	"none",
@@ -595,6 +624,17 @@ FxPlan.HITS = {
 	"pixels",
 	"cardboard",
 	"papertear",
+	-- Mimic (2026-11-21): liquid metal splashing off a fist, a puddle welling up under the robot, a copied visor
+	-- blinking on, a palm print spreading in the skin's stuff, a blade's gleam slicing past, mirror glass bursting, a
+	-- shot bouncing back off a mirror ring, a wave of chrome rolling out
+	"dropsplash",
+	"puddleup",
+	"visorblink",
+	"slapprint",
+	"slicegleam",
+	"glassburst",
+	"rebound",
+	"chromewave",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -647,11 +687,21 @@ FxPlan.FLAIRS = {
 	"glitch", -- Reality: the body's outline jumps aside in colour-shifted copies
 	"paperfold", -- Reality: a paper sheet folds open beside the hero like a pop-up book
 	"pagecurl", -- Reality: a giant page corner curls up behind the hero
+	"chromeflex", -- Mimic (2026-11-21): a chrome shine runs down the punching forearm
+	"melt", -- Mimic: the hero's outline sags and drips like it is melting
+	"copyscan", -- Mimic: horizontal scan lines ripple up and down the body
+	"skinwave", -- Mimic: a wave of the new skin's colour rolls up the body from the slapping hand
+	"bladeform", -- Mimic: the forearms stretch into points that gleam
+	"mirrorpane", -- Mimic: a tall mirror pane flashes beside the hero
+	"echoripple", -- Mimic: rings ripple out from the open palm, like a mirror struck
+	"liquidrise", -- Mimic: quicksilver rises off the street round the hero in columns
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
 -- equalizer (Sound's Bassquake, 2026-11-21): equalizer bars pump along the screen's bottom edge for the drop
 -- roar (Morph's Chimera Stampede, 2026-11-21): the screen shudders twice with the roar, the edges flare in the tint
+-- scanscreen (Mimic's Grand Mimicry, 2026-11-21): a copy-scan line sweeps down the screen in the accent cyan, the
+-- world goes cool chrome for the copy (one ColorCorrection), scan bars flicker at the edges
 -- comicpage (Reality's Page Tear, 2026-11-21): the screen turns into a comic page (thick ink panel borders, the
 -- world printed bolder: one ColorCorrection), a tear rips across it as the page is redrawn
 FxPlan.SCREENS = {
@@ -669,6 +719,7 @@ FxPlan.SCREENS = {
 	"equalizer",
 	"roar",
 	"comicpage",
+	"scanscreen",
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)

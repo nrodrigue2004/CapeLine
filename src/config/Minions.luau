@@ -86,5 +86,24 @@ return {
 			slam = 6,
 			slamStruct = 450,
 		},
+		-- Mimic (2026-11-21): Mirror Double. A chrome copy of a robot (its blocky frame, a visor of copied eyes, a
+		-- mirror shimmer running up it) steps out of a pane of liquid mirror; it fights with the robot's own punch,
+		-- a short slam that hits round where its fists land, and shatters back into quicksilver at its end
+		mirror = {
+			id = 5,
+			set = "Mimic",
+			name = "Mirror Double",
+			health = 0.28,
+			speed = 24,
+			reach = 6,
+			every = 0.85,
+			aggro = 45,
+			leash = 70,
+			follow = 7,
+			scale = 1.2,
+			rise = 0.45,
+			slam = 5,
+			slamStruct = 400,
+		},
 	},
 }

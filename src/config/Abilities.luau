@@ -1294,7 +1294,8 @@ add(67, "Ricochet", {
 	cap = { name = "Stunning Bank", set = { status = "stun", statusDur = 0.5 } },
 })
 add(68, "TrickShot", {
-	charge = CHARGE, -- H2 charge-up power (kept from Gunslinger)
+	-- (no charge since 2026-11-21: the Mimic path's Blade Arms took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; the Marksman keeps Ricochet's)
 	set = "Gunslinger",
 	slot = "skill",
 	name = "Pierce Shot",
@@ -4111,6 +4112,222 @@ add(192, "PageTear", {
 	mods = { { name = "Wide Page", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
 	cap = { name = "Final Draft", mul = { endCoeff = 1.3 } }, -- a mul: the super and rank scaling sit on endCoeff
 })
+-- Mimic (Shapeshifter, 2026-11-21; nate picked Mix for the paths plan, which listed the Shapeshifter's Size, Morph and
+-- Mimic): the copycat. The hero is living quicksilver: it copies what it touches and what it fights. Its fist
+-- stretches out like liquid metal, it pours along the street as a puddle, it wears a robot's own look so robots take it
+-- for one of them, its skin turns to the brick, steel or water it touched, its arms reshape into blades (hammers at a
+-- full charge), a mirror copy of a robot steps out of the ground to fight for it, it fires back the last attack that
+-- hit it (or a skill an ally cast near it), and Grand Mimicry: a giant quicksilver copy of the strongest robot in
+-- range rises and turns that robot's own attacks on the block. Server-run (CombatService, StealthService,
+-- MinionService; the sums in Shared.MimicRules, the numbers in Config.Mimic); every move its own look
+-- (Config.Fx.paths.Mimic, Config.FxMoves, Fx.MimicFx). Fair in PvP: nothing a player owns is copied (an echo copies
+-- only the kind of hit, from a fixed table, and an ally's or attacker's path colour; never a weapon, a Robux item or
+-- its stats), and a guise only fools robots. Numbered from 201 (193 to 200 are the Magnetism lane's). New row
+-- fields:
+--   guise           Robot Guise: the hero wears the nearest robot's look (Guise attribute) and robots take it for
+--                   one of them (StealthService: quiet, seen only at a bump) until it attacks or is hit; its first
+--                   attack out of the guise is an ambush (ambush more damage, ambushStun on its capstone)
+--   skin            Material Skin: the skin comes from what is touched (Shared.MimicRules.pickSkin: water, a car,
+--                   a wall, else the hero's own quicksilver), its buffs from Config.Mimic.skins; the basic changes
+--                   with it (MimicRules.apply); shed on the capstone bursts the skin off round the hero at its end
+--   bladeArms       Blade Arms: at a full charge the blades are hammers (MimicRules.armsPick: a stun, more wall damage)
+--   echo            Echo Shot: the shot copies the last hit the hero took, or a skill an ally cast near it, within
+--                   Config.Mimic.echo.memory s (MimicRules.echoFamily: shot, blast, slam or ally; capped by the table)
+--   mimicGiant      Grand Mimicry: the giant copies the strongest robot (or boss) in range (r.mk: its kind's typeId)
+---------------------------------------------------------------------------
+add(201, "QuicksilverJab", {
+	set = "Mimic",
+	slot = "basic",
+	name = "Quicksilver Jab",
+	shape = "bolt",
+	-- the forearm turns to liquid metal and the fist stretches out to the robot like a spring, then snaps back; in a
+	-- Material Skin it is a fist of that skin (brick breaks walls, steel knocks back, water splashes: MimicRules.apply)
+	coeff = 0.6,
+	cd = 0.5,
+	range = 28,
+	radius = 2.5,
+	pts = 0,
+})
+add(202, "LiquidSlide", {
+	travel = true,
+	set = "Mimic",
+	slot = "skill",
+	name = "Liquid Slide",
+	shape = "dash",
+	-- the hero melts into a puddle of quicksilver and pours along the street, under the robots in the way (they are
+	-- tipped up into the air), and splashes back up into its shape at the end, the street cracking where it rises
+	coeff = 0.55,
+	cd = 8,
+	range = 38,
+	width = 6,
+	time = 0.38,
+	status = "knockup",
+	statusDur = 0.7,
+	pvpCC = 0.5,
+	structDmg = 500,
+	pts = 9,
+	mods = {
+		{ name = "Long Pour", mul = { range = 1.3 } },
+		{ name = "Slick Street", add = { statusDur = 0.5 } },
+	},
+	cap = { name = "Quick Pour", mul = { cd = 0.65 } },
+})
+add(203, "RobotGuise", {
+	set = "Mimic",
+	slot = "skill",
+	name = "Robot Guise",
+	shape = "buff",
+	coeff = 0,
+	-- a scan line sweeps the nearest robot and the hero's skin ripples into its copy: its metal, its suit, its glowing
+	-- eyes. Robots take the hero for one of them (they lose it and only notice at a bump) until it attacks or is hit;
+	-- its first attack out of the guise lands as an ambush (ambush more). Players see the robot look only: it is a
+	-- look, and a guise never hides a hero from a player
+	buff = "guise",
+	value = 1,
+	duration = 10,
+	guise = true,
+	guiseRange = 45,
+	ambush = 0.5,
+	cd = 20,
+	pts = 11,
+	mods = {
+		{ name = "Long Guise", add = { duration = 5 } },
+		{ name = "Sharp Ambush", add = { ambush = 0.3 } },
+	},
+	cap = { name = "Inside Job", set = { ambushStun = 1.2 } },
+})
+add(204, "MaterialSkin", {
+	set = "Mimic",
+	slot = "skill",
+	name = "Material Skin",
+	shape = "buff",
+	-- the hero slaps what is beside it (a wall, a car, the water; the ground cracks under the hand) and its skin turns
+	-- to that stuff for a while: brick (tough, its jabs knock bricks out of walls), steel (tough and strong, its jabs
+	-- knock robots back), water (attacks splash through it and its jabs splash), or its own quicksilver with nothing
+	-- to touch (Config.Mimic.skins); robots round the slap are hit
+	coeff = 0.6,
+	radius = 8,
+	structDmg = 900,
+	skin = true,
+	buff = "mitigation",
+	value = 0.2,
+	duration = 10,
+	cd = 16,
+	pts = 11,
+	mods = {
+		{ name = "Thick Skin", add = { duration = 4 } },
+		{ name = "Hard Copy", add = { skinMult = 0.3 } },
+	},
+	cap = { name = "Shed Skin", set = { shed = 1.4 } },
+})
+add(205, "BladeArms", {
+	charge = CHARGE, -- H2 charge-up power (the Mimic path's: the Marksman's Pierce Shot gave its charge up, 2026-11-21)
+	set = "Mimic",
+	slot = "skill",
+	name = "Blade Arms",
+	shape = "cone",
+	bladeArms = true,
+	-- both arms run into long liquid-metal blades and the hero spins through a scything cut in front; held to a full
+	-- charge the blades swell into two huge hammers instead and it smashes down (a stun, the street and walls in
+	-- front cave in: MimicRules.armsPick)
+	coeff = 1.4,
+	cd = 9,
+	range = 14,
+	cone = 120,
+	status = "knockback",
+	knock = 12,
+	structDmg = 1300,
+	pts = 12,
+	mods = {
+		{ name = "Long Blades", mul = { range = 1.3 } },
+		{ name = "Heavy Hammers", mul = { structDmg = 1.4 } },
+	},
+	cap = { name = "Serrated Edge", set = { status2 = "slow", slow = 0.55, status2Dur = 2 } },
+})
+add(206, "MirrorDouble", {
+	set = "Mimic",
+	slot = "skill",
+	name = "Mirror Double",
+	shape = "place",
+	-- a pane of liquid mirror cracks up out of the street where it is aimed (robots round it are hit) and a chrome
+	-- copy of a robot steps out of it to fight for the hero for minionDur s (Config.Minions.kinds.mirror; the
+	-- minions' budget and caps), then shatters back into quicksilver
+	coeff = 0.6,
+	radius = 7,
+	range = 30,
+	cd = 20,
+	structDmg = 800,
+	minions = "mirror",
+	minionCount = 1,
+	minionDur = 12,
+	minionCoeff = 0.6,
+	pts = 12,
+	mods = {
+		{ name = "Twin Mirrors", add = { minionCount = 1 } },
+		{ name = "Long Reflection", add = { minionDur = 5 } },
+	},
+	cap = { name = "Perfect Copy", set = { minionCoeff = 0.95 } },
+})
+add(207, "EchoShot", {
+	set = "Mimic",
+	slot = "skill",
+	name = "Echo Shot",
+	shape = "bolt",
+	echo = true,
+	-- the hero's palm ripples like a struck mirror and fires back the last attack that hit it (or a skill an ally
+	-- cast near it): a robot's shot comes back as a stunning bolt, a bomb as a splash, a punch as a launching blow,
+	-- an ally's skill in that ally's colours (Config.Mimic.echo.families: a fixed table, never a copy of what a
+	-- player owns); with nothing to copy it is a plain quicksilver bolt
+	coeff = 1.2,
+	cd = 10,
+	range = 50,
+	radius = 4,
+	status = "slow",
+	slow = 0.7,
+	statusDur = 1,
+	pvpCC = 0.6,
+	structDmg = 900,
+	pts = 11,
+	mods = {
+		{ name = "Loud Echo", add = { coeff = 0.3 } },
+		{ name = "Long Memory", add = { echoMemory = 6 } },
+	},
+	cap = { name = "Return to Sender", set = { echoBonus = 0.5 } },
+})
+add(208, "GrandMimicry", {
+	set = "Mimic",
+	slot = "super",
+	name = "Grand Mimicry",
+	shape = "field",
+	at = "self",
+	mimicGiant = true,
+	-- the Mimic super (nate 2026-11-21: supers "crazy damage and destruction"): a scan line sweeps the block, and a
+	-- giant quicksilver copy of the strongest robot in range (or the boss) pours up out of the street over the hero
+	-- and turns that robot's own attacks on the robots round it: a hit every tick, the street and the block round it
+	-- smashed (tickStruct), and when it ends it melts down in one huge splash: the end hit, the robots stunned and
+	-- the buildings round it brought down (structAtEnd: structDmg x superStructMult). Players under it are held pvpCC
+	-- s at most. x superMult at every rank.
+	coeff = 0.4,
+	cd = 100,
+	radius = 30,
+	duration = 6,
+	tick = 0.75,
+	status = "knockup",
+	statusDur = 0.4,
+	tickStruct = 800,
+	endCoeff = 5,
+	endStatus = "stun",
+	endStatusDur = 1.2,
+	pvpCC = 1,
+	structDmg = 4500,
+	structAtEnd = true,
+	pts = 20,
+	mods = {
+		{ name = "Wide Mirror", mul = { radius = 1.2 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "Perfect Mimic", mul = { endCoeff = 1.3 } }, -- a mul: the super and rank scaling sit on endCoeff
+})
 
 local byNum = {}
 local order = {}
@@ -4132,8 +4349,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 24 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph
-	-- and Reality 2026-11-21), in archetype order
+	-- the 25 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
+	-- Reality and Mimic 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -4160,6 +4377,7 @@ return {
 		"Sound", -- 22nd (the Elemental's seventh, 2026-11-21), last for the same reason
 		"Morph", -- 23rd (the Shapeshifter's second, 2026-11-21), last for the same reason
 		"Reality", -- 24th (the Mystic's seventh, 2026-11-21), last for the same reason
+		"Mimic", -- the Shapeshifter's third (2026-11-21), last for the same reason (26th once Magnetism lands)
 	},
 	setName = {
 		Volt = "Storm",
@@ -4186,6 +4404,7 @@ return {
 		Sound = "Sound",
 		Morph = "Morph",
 		Reality = "Reality",
+		Mimic = "Mimic",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -4212,6 +4431,7 @@ return {
 		Sound = { 225, 70, 255 }, -- a speaker's neon violet (Space is lilac, Mind pink; Volt and Tide stay blue)
 		Morph = { 20, 190, 160 }, -- chameleon teal (Soul is pale aqua, the Engineer mint, Beast yellow-green)
 		Reality = { 240, 40, 140 }, -- pop-art magenta ink (Mind is a soft pink; its accent is comic yellow)
+		Mimic = { 180, 192, 220 }, -- liquid quicksilver (Juggernaut is a darker steel grey, Frost a pale ice blue)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -4268,6 +4488,7 @@ return {
 		Sound = { "Supersonic", "BassDrop" },
 		Morph = { "WildWings", "ProwlerShift" },
 		Reality = { "UnrealStep", "RubberReality" },
+		Mimic = { "LiquidSlide", "MaterialSkin" },
 	},
 	defaultLoadout = {
 		set = "Volt",

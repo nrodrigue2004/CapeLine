@@ -184,6 +184,16 @@ return {
 		outline = 0.06,
 		page = { contrast = 0.35, saturation = 0.3, tint = { 255, 245, 225 } },
 	},
+	-- the Mimic path (2026-11-21, Fx.MimicFx; rules in Shared.MimicRules, numbers in Config.Mimic): the giant copy's
+	-- pieces per preset (Grand Mimicry: the robot's frame in a few chrome blocks), the mirror double's shimmer band,
+	-- the copy-scan line's look, and the screen's chrome (one ColorCorrection named MimicScreen: nothing in the world
+	-- is recoloured)
+	mimic = {
+		giantParts = { low = 6, medium = 9, high = 12 },
+		shimmer = 0.6, -- seconds the mirror shimmer takes to run up a copy
+		scan = { height = 6, thick = 0.12, width = 3.4 },
+		screen = { saturation = -0.35, contrast = 0.15, tint = { 215, 235, 255 } },
+	},
 	supers = { helix = 1.35, dawn = 1.3, crater = 0.65, craterHold = 1.6 },
 	hurt = {
 		heavy = 0.12,
@@ -311,6 +321,7 @@ return {
 		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
 		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
+		Mimic = { "SHLINK!", "BLOOP!", "KA-SPLOOSH!" }, -- 2026-11-21: a blade forming, a quicksilver drop, the giant melting
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -1031,6 +1042,43 @@ return {
 				alpha = 0,
 				spin = 260,
 			},
+			-- Mimic (2026-11-21): quickdrop, beads of liquid metal that fling out and fall (shiny, a little glow off the
+			-- chrome); mirrorglint, sharp star glints off a mirror that flash and are gone; scanpixel, small cyan copy-scan
+			-- squares that hang in a line and blink out (the uploaded bubble, star and hex sheets, tinted; no upload)
+			quickdrop = {
+				tex = "bubble",
+				size = { 0.55, 0.3 },
+				life = { 0.4, 0.75 },
+				speed = { 8, 18 },
+				spread = 110,
+				drag = 2,
+				rise = -30,
+				light = 0.4,
+				alpha = 0,
+			},
+			mirrorglint = {
+				tex = "star",
+				size = { 1.1, 0.1 },
+				life = { 0.15, 0.3 },
+				speed = { 0, 2 },
+				spread = 180,
+				drag = 6,
+				rise = 0,
+				light = 1,
+				alpha = 0,
+				spin = 180,
+			},
+			scanpixel = {
+				tex = "hex",
+				size = { 0.35, 0.35 },
+				life = { 0.25, 0.45 },
+				speed = { 1, 4 },
+				spread = 180,
+				drag = 6,
+				rise = 1,
+				light = 1,
+				alpha = 0.1,
+			},
 			soulfire = {
 				tex = "fire",
 				size = { 1.6, 0.2 },
@@ -1194,6 +1242,13 @@ return {
 				charge = { voidmote = 2, gloom = 1 },
 				super = { gloom = 16, spatter = 12, voidmote = 12, implode = 1, dust = 6 },
 			},
+			mimicry = { -- Mimic (2026-11-21): quicksilver beads, mirror glints and copy-scan squares (Morph's is puffs and fur)
+				impact = { quickdrop = 4, mirrorglint = 2, glow = 1 },
+				trail = { quickdrop = 1, scanpixel = 1 },
+				burst = { quickdrop = 10, mirrorglint = 4, scanpixel = 4 },
+				charge = { quickdrop = 2, scanpixel = 1 },
+				super = { quickdrop = 16, mirrorglint = 8, scanpixel = 8, rock = 6, dust = 6 },
+			},
 			comic = { -- Reality (2026-11-21): print dots, paper scraps, glitch chips and the comic hit star
 				impact = { halftone = 4, paperbit = 2, hitstar = 1 },
 				trail = { halftone = 1 },
@@ -1320,6 +1375,7 @@ return {
 			Sound = "sonic",
 			Morph = "wildform",
 			Reality = "comic",
+			Mimic = "mimicry",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1659,6 +1715,24 @@ return {
 			field = { piece = "comicpanel", motion = "orbit" },
 			charge = { piece = "comicpanel", n = 4, radius = 2.4, spin = 2.5 },
 			super = { look = "pagetear", tint = { 240, 40, 140 } },
+		},
+		-- Mimic (Shapeshifter, 2026-11-21): living quicksilver that copies. Its jab is a fist on a stretching liquid-metal
+		-- arm (HEAD.stretchfist), its hits splash a crown of liquid metal (MARK.mercurysplash), its casts sweep a cyan
+		-- copy-scan line up the hero (CAST.scanline), its dash melts it into a pouring puddle (DASH.pour), its areas
+		-- hang beads of quicksilver, and Grand Mimicry raises a giant chrome copy of the strongest robot that turns its
+		-- attacks on the block and melts in one huge splash (SUPER.grandmimic). Liquid chrome and mirror glass, never
+		-- Morph's cartoon creatures, Size's growing or Reality's printed ink. PLACEHOLDER ART: part-built until the VFX
+		-- pass.
+		Mimic = {
+			piece = "droplet",
+			accent = { 60, 240, 255 },
+			head = "stretchfist",
+			mark = "mercurysplash",
+			cast = "scanline",
+			dash = "pour",
+			field = { piece = "droplet", motion = "swirl" },
+			charge = { piece = "droplet", n = 4, radius = 2.3, spin = 2.8 },
+			super = { look = "grandmimic", tint = { 180, 192, 220 } },
 		},
 		-- Space (id Pulse, the rework 2026-11-21): the night sky cut into the street. Its shots are star shards (HEAD.
 		-- starshard: a splinter of night sky with stars in it), its hits crack space like glass (MARK.rift: dark
