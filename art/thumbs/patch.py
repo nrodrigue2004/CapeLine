@@ -39,23 +39,47 @@ def main():
     pose_sheet = min((v - 1) // per for v in poses) if poses else len(ids)
     used = set(cells.values())
     free = [c for c in range(1, pose_sheet * per + 1) if c not in used]
+    # then the free cells on sheets added after the pose sheets (the look-alike pieces' sheet, 2026-11-21)
+    last_pose = max((v - 1) // per for v in poses) if poses else len(ids) - 1
+    free += [c for c in range((last_pose + 1) * per + 1, len(ids) * per + 1) if c not in used]
     sheets = {}
     changed = []
     done = set()
     for p in P["creator"]:
         key = p.get("key")
-        if not key or key in done or p["tab"] not in T.SETS:
+        if not key or key in done:
             continue
-        src = T.render_cell(T.SETS[p["tab"]], p["kit"])
-        if src is None:
+        if p["tab"] == "trail" or p["tab"] == "aura":
+            # the drawn effect tiles (2026-11-21: new auras and trails), only for pieces without a cell yet
+            if key in cells and key not in os.environ.get("THUMB_REDO", "").split(","):
+                continue
+            if p["tab"] == "trail":
+                art = T.trail(p["kit"])
+                im = T.card(art, T.CARD["trail"], fit=0.9, outline=3) if art else None
+            else:
+                layers = P["auras"].get(p["kit"])
+                im = T.card(T.aura(p["kit"], layers), T.CARD["fx"], fit=0.92, outline=2) if layers else None
+            if im is None:
+                continue
+        elif p["tab"] not in T.SETS:
             continue
+        else:
+            src = T.render_cell(T.SETS[p["tab"]], p["kit"])
+            if src is None:
+                continue
+            im = T.framed_render(src, T.CARD.get(T.AREA.get(p["tab"], "torso"), T.PAPER))
         done.add(key)
-        im = T.framed_render(src, T.CARD.get(T.AREA.get(p["tab"], "torso"), T.PAPER))
         if key not in cells:
+            if not free:
+                # every sheet is full (2026-11-21, the look-alike pieces): a new blank sheet after the last
+                free = list(range(len(ids) * per + 1, (len(ids) + 1) * per + 1))
+                ids.append(0)
             cells[key] = free.pop(0)
         s, k = divmod(cells[key] - 1, per)
         if s not in sheets:
-            sheets[s] = T.Image.open(os.path.join(T.OUT, "Thumbs_%d.png" % (s + 1))).convert("RGBA")
+            path = os.path.join(T.OUT, "Thumbs_%d.png" % (s + 1))
+            sheets[s] = (T.Image.open(path).convert("RGBA") if os.path.exists(path) else
+                         T.Image.new("RGBA", (T.PER * T.CELL, T.PER * T.CELL), (0, 0, 0, 0)))
         x, y = (k % T.PER) * T.CELL, (k // T.PER) * T.CELL
         sheets[s].paste(T.Image.new("RGBA", (T.CELL, T.CELL), (0, 0, 0, 0)), (x, y))
         sheets[s].alpha_composite(im, (x, y))

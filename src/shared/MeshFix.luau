@@ -38,6 +38,7 @@ for _, set in
 		"Bramblebeast",
 		"Capes",
 		"Coats",
+		"Cosplay", -- the look-alike pieces (cosplay.py), 166 of 166 (2026-11-21)
 		"Crater",
 		"Deep",
 		"Ears",

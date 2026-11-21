@@ -273,11 +273,25 @@ def swoosh(strip, c1, c2, S=256, glow=True):
     return band
 
 
+def trail_file(kit):
+    """The strip a trail kit draws (Config.Creator.trailFx: 2026-11-21's trails borrow another kit's file)."""
+    import re
+    src = open(os.path.join(ROOT, "src", "config", "Creator.luau")).read()
+    m = re.search(r'\n\t\t\t%s = \{ id = \d+, file = "([^"]+)"' % re.escape(kit), src)
+    return os.path.join(ART, "export", "fx", m.group(1) if m else "trail_%s.png" % kit)
+
+
+# the 2026-11-21 trails' own colours (LookKit TRAILS colors), so a borrowed strip's tile reads as its own trail
+TRAIL_TINT = {"flame": ((255, 210, 70), (255, 80, 40)), "frost": ((240, 240, 245), (200, 245, 255)),
+              "shadow": ((34, 38, 52), (150, 80, 220)), "sparktwins": ((240, 240, 245), (255, 220, 60))}
+
+
 def trail(kit):
-    f = os.path.join(ART, "export", "fx", "trail_%s.png" % kit)
+    f = trail_file(kit)
     if not os.path.isfile(f):
         return None
-    return swoosh(Image.open(f).convert("RGBA"), PAL["p"], PAL["a"])
+    c0, c1 = TRAIL_TINT.get(kit, (PAL["p"], PAL["a"]))
+    return swoosh(Image.open(f).convert("RGBA"), c0, c1)
 
 
 def burst(colour, rainbow=False, glow=None):

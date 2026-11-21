@@ -358,6 +358,52 @@ return function(T: any)
 		)
 	end)
 
+	test("Creator art: the new auras, elemental hair, trails, Battle-Worn finish and form looks", function()
+		-- 2026-11-21 (nate approved the round 2 card): looks only
+		local tex = Config.Fx.lib.textures
+		local function layersOk(name: string, layers: any)
+			check(type(layers) == "table" and #layers >= 1, name .. ": layers")
+			for _, l in layers do
+				check(tex[l.tex] ~= nil, name .. ": texture " .. tostring(l.tex))
+				check(l.rate > 0 and #l.box == 3 and #l.colors == 2, name .. ": a layer")
+			end
+		end
+		for _, kit in
+			{ "void", "thunder", "petal", "rage", "firehair", "frosthair", "stormhair", "shadowhair" }
+		do
+			check(kitsOf("aura")[kit], "aura " .. kit .. " is a piece")
+			layersOk("aura " .. kit, C.auraFx.kits[kit])
+			if string.find(kit, "hair$") then
+				for _, l in C.auraFx.kits[kit] do
+					check(l.head == true, kit .. ": burns off the head top")
+				end
+			end
+		end
+		local look = fs.readFile("src/shared/LookKit.luau")
+		for _, kit in { "flame", "frost", "shadow", "sparktwins" } do
+			check(kitsOf("trail")[kit], "trail " .. kit .. " is a piece")
+			check(C.trailFx.kits[kit] ~= nil and C.trailFx.kits[kit].id > 0, "trail " .. kit .. ": its strip")
+			check(
+				string.find(look, "\n\t" .. kit .. " = {", 1, true) ~= nil,
+				"trail " .. kit .. ": LookKit TRAILS"
+			)
+		end
+		check(table.find(C.materials, "CorrodedMetal") ~= nil, "the Battle-Worn finish")
+		check(#C.materials == #C.materialNames and #C.materials <= 15, "materials fit their nibble")
+		local F = C.formLooks
+		check(#F.tiers == 3, "a look for each Awakening tier")
+		for i, t in F.tiers do
+			layersOk("form tier " .. i, t.layers)
+			check(t.voice == nil or table.find(Config.Audio.voice.lines, t.voice) ~= nil, "a real voice cue")
+		end
+		check(F.tiers[3].eyeRate > 0 and F.tiers[3].light > F.tiers[1].light, "the top form shines most")
+		local aura = fs.readFile("src/client/Fx/AuraFx.luau")
+		check(
+			string.find(aura, "function AuraFx.form(", 1, true) ~= nil,
+			"AuraFx.form for the missions thread"
+		)
+	end)
+
 	test("Creator art: every mask, glove, boot and back piece has its art", function()
 		for kit in kitsOf("head") do
 			check(
@@ -499,8 +545,16 @@ return function(T: any)
 		check(A ~= nil and A.on == true, "auraFx is on")
 		check(A.cap > 0 and A.cap <= 30, "a hero's aura cap")
 		local tex = Config.Fx.lib.textures
-		local FX_ROLES =
-			{ a = true, p = true, s = true, ice = true, white = true, gold = true, glowRed = true }
+		local FX_ROLES = {
+			a = true,
+			p = true,
+			s = true,
+			ice = true,
+			white = true,
+			gold = true,
+			glowRed = true,
+			dark = true,
+		}
 		local n = 0
 		for kit in kitsOf("aura") do
 			n += 1
@@ -522,7 +576,7 @@ return function(T: any)
 			end
 			check(rate <= A.cap, kit .. ": " .. rate .. " particles a second, cap " .. A.cap)
 		end
-		check(n == 6, "6 auras")
+		check(n == 14, "14 auras (8 more on 2026-11-21: 4 auras, 4 elemental hair)")
 		for kit in A.kits do
 			check(kitsOf("aura")[kit], "auraFx " .. kit .. " is an aura piece's kit")
 		end
@@ -543,7 +597,7 @@ return function(T: any)
 				check(fs.isFile("art/export/fx/" .. row.file), "art/export/fx/" .. row.file)
 			end
 		end
-		check(n == 8, "8 trails")
+		check(n == 12, "12 trails (4 more on 2026-11-21)")
 		for kit in A.kits do
 			check(kitsOf("trail")[kit], "trailFx " .. kit .. " is a trail piece's kit")
 		end

@@ -766,6 +766,11 @@ local TRAILS = {
 	smoke = { width = 1.6, life = 0.9, alpha = 0.5, light = 0, grey = true },
 	storm = { width = 1.0, life = 0.5, alpha = 0.15, light = 1 },
 	neon = { width = 0.8, life = 0.45, alpha = 0.05, light = 1 },
+	-- 2026-11-21: their own colours (fixed roles) over a borrowed strip (Config.Creator.trailFx)
+	flame = { width = 1.6, life = 0.6, alpha = 0.1, light = 1, colors = { "gold", "glowRed" } },
+	frost = { width = 1.0, life = 0.7, alpha = 0.15, light = 0.8, colors = { "white", "ice" } },
+	shadow = { width = 1.8, life = 0.9, alpha = 0.3, light = 0, colors = { "dark", "p" } },
+	sparktwins = { width = 0.5, life = 0.4, alpha = 0.05, light = 1, hands = true, colors = { "white", "a" } },
 }
 
 local function rgb(t: { number }): Color3
@@ -1355,7 +1360,8 @@ end
 -- An aura's effects-library layers (Config.Creator.auraFx, creator art round 2): one emitter a layer, each on its
 -- own see-through box welded to the root (at the feet for a low layer) so it emits through that volume, each with
 -- its library texture and flipbook. The boxes live in the look's folder, so clear() takes them away.
-local function auraLayers(root: BasePart, folder: Instance, layers: { any }, colors: Colors)
+-- A layer with head = true burns off the head top instead (2026-11-21: the elemental hair, over the catalog hair).
+local function auraLayers(root: BasePart, folder: Instance, layers: { any }, colors: Colors, head: BasePart?)
 	local tex = (Config :: any).Fx.lib.textures
 	for i, l in layers do
 		local box = Instance.new("Part")
@@ -1367,9 +1373,12 @@ local function auraLayers(root: BasePart, folder: Instance, layers: { any }, col
 		box.CanTouch = false
 		box.CanQuery = false
 		box.CastShadow = false
-		box.CFrame = root.CFrame * CFrame.new(0, if l.low then -2.6 else 0, 0)
+		local at: BasePart = if l.head and head then head else root
+		box.CFrame = if at == head
+			then at.CFrame * CFrame.new(0, at.Size.Y * 0.45, 0.05)
+			else root.CFrame * CFrame.new(0, if l.low then -2.6 else 0, 0)
 		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
+		weld.Part0 = at
 		weld.Part1 = box
 		weld.Parent = box
 		box.Parent = folder
@@ -1407,13 +1416,16 @@ local function auraLayers(root: BasePart, folder: Instance, layers: { any }, col
 	end
 end
 
+LookKit.auraLayers = auraLayers -- (AuraFx.form: the power-up forms' layers)
+
 local function aura(char: Model, folder: Instance, kit: string, colors: Colors)
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local a = AURAS[kit]
 	local fx = C.auraFx
 	local layers = fx and fx.on == true and fx.kits[kit]
 	if root and layers then
-		auraLayers(root, folder, layers, colors)
+		local head = char:FindFirstChild("Head")
+		auraLayers(root, folder, layers, colors, if head and head:IsA("BasePart") then head else nil)
 		return
 	end
 	if not root or not a then
@@ -1473,8 +1485,15 @@ local function trail(char: Model, folder: Instance, kit: string, colors: Colors)
 		tr.FaceCamera = true
 		tr.WidthScale = NumberSequence.new(1, 0.1)
 		tr.Transparency = NumberSequence.new(t.alpha, 1)
-		local c0 = if t.grey then Color3.fromRGB(150, 150, 160) else colors.a
-		local c1 = if t.grey then Color3.fromRGB(90, 90, 100) else colors.p
+		local own = (t :: any).colors
+		local c0 = if own
+			then colors[own[1]] or colors.a
+			elseif t.grey then Color3.fromRGB(150, 150, 160)
+			else colors.a
+		local c1 = if own
+			then colors[own[2]] or colors.p
+			elseif t.grey then Color3.fromRGB(90, 90, 100)
+			else colors.p
 		tr.Color = ColorSequence.new(c0, c1)
 		-- the trail's own strip from the effects textures (Config.Creator.trailFx), once uploaded
 		local tf = C.trailFx
