@@ -210,6 +210,7 @@ FxPlan.MARKS = {
 	"sigil",
 	"soulflare",
 	"prism",
+	"claw",
 }
 FxPlan.CASTS = {
 	"none",
@@ -229,6 +230,9 @@ FxPlan.CASTS = {
 	"eye",
 	"guardian",
 	"halo",
+	"snarl",
+	"shrink",
+	"growth",
 }
 FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
@@ -265,6 +269,7 @@ FxPlan.SUPERS = {
 	"psistorm",
 	"ascend",
 	"dawn",
+	"rampage",
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)

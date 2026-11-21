@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 136, "136 powers (got " .. n .. ")")
+		check(n == 144, "144 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
@@ -109,7 +109,25 @@ return function(T: any)
 				count += 1
 			end
 		end
-		check(count == 203 + 129, "332 cells (got " .. count .. ")") -- bosses-3: 3 boss markers at the end
+		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet
+		check(count == 203 + 129 + 8, "340 cells (got " .. count .. ")")
+		for _, id in
+			{
+				"FeralClaws",
+				"Pounce",
+				"PrimalRoar",
+				"Maul",
+				"WildMend",
+				"WildBound",
+				"SavageFrenzy",
+				"ApexRampage",
+			}
+		do
+			check(
+				IC.ability[id][1] == #IC.sheets,
+				id .. " is on the new last sheet (the uploaded sheets never change)"
+			)
+		end
 		for i, sheet in IC.sheets do
 			check(type(sheet.id) == "number" and sheet.id >= 0, "sheet " .. i .. " id is a number")
 			local ok, png = pcall(fs.readFile, "art/export/icons/" .. sheet.file)

@@ -3389,4 +3389,189 @@ C.robotSlam = S({ -- the robot raised overhead in both hands and slammed down in
 	lift = 0.3,
 })
 
+-- The Shapeshifter's Size path (2026-11-21): Shrink folds the body in to a tight tuck before it pops small; Grow
+-- surges up out of a crouch with both arms flexed wide
+C.shrinkTuck = S({
+	dur = 0.6,
+	a = 0.2,
+	c = 0.45,
+	f = 0.75,
+	R = { w = { 60, 0, 30 }, h = { 110, 0, -40 }, f = { 100, 0, -36 }, e = { 120, 140, 140 } },
+	L = { w = { 60, 0, -30 }, h = { 110, 0, 40 }, f = { 100, 0, 36 }, e = { 120, 140, 140 } },
+	waist = { { -10, 0, 0 }, { -46, 0, 0 }, { -40, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 24, 0, 0 } },
+	legs = "squat",
+	dip = -1.6,
+})
+C.growSurge = S({
+	dur = 1.0,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = {
+		w = { 40, 0, 10 },
+		h = { 100, 0, 90 },
+		f = { 96, 0, 96 },
+		e = { 120, 130, 130 },
+		wr = { 0, 30, 30 },
+	},
+	L = {
+		w = { 40, 0, -10 },
+		h = { 100, 0, -90 },
+		f = { 96, 0, -96 },
+		e = { 120, 130, 130 },
+		wr = { 0, -30, -30 },
+	},
+	waist = { { -30, 0, 0 }, { 22, 0, 0 }, { 18, 0, 0 } },
+	neck = { { -20, 0, 0 }, { 30, 0, 0 } },
+	legs = "wide",
+	lift = -0.9,
+	dip = 0.4,
+})
+
+-- Beast (Powerhouse, 2026-11-21): low, hunched and clawing. Feral Claws rakes right, left, both across and both down;
+-- Pounce springs from a crouch with both claws out; Primal Roar throws the chest and head up and the arms back;
+-- Maul rakes over and over at what it holds; Wild Mend curls in on a deep breath; Wild Bound crouches and springs;
+-- Savage Frenzy beats the chest and howls; Apex Rampage drops to all fours, roars and slams both claws down.
+C.clawRake = S({
+	dur = 0.42,
+	a = 0.28,
+	c = 0.48,
+	R = {
+		w = { 150, 0, 40 },
+		h = { 40, 0, -20 },
+		f = { 20, 0, -30 },
+		e = { 40, 20, 30 },
+		wr = { -30, 20, 30 },
+	},
+	waist = { { -6, 30, 0 }, { -22, -30, 0 }, { -18, -36, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.clawRakeL = HeroMoves.mirror(C.clawRake)
+C.clawCross = S({
+	dur = 0.5,
+	a = 0.3,
+	c = 0.5,
+	R = { w = { 140, 0, 60 }, h = { 50, 0, -40 }, e = { 40, 20, 30 }, wr = { -30, 20, 30 } },
+	L = { w = { 140, 0, -60 }, h = { 50, 0, 40 }, e = { 40, 20, 30 }, wr = { -30, -20, -30 } },
+	waist = { { 10, 0, 0 }, { -30, 0, 0 }, { -26, 0, 0 } },
+	legs = "wide",
+})
+C.clawDown = S({
+	dur = 0.6,
+	a = 0.4,
+	c = 0.58,
+	R = { w = { 170, 0, 20 }, h = { 20, 0, 10 }, e = { 30, 20, 20 }, wr = { -40, 0, 0 } },
+	L = { w = { 170, 0, -20 }, h = { 20, 0, -10 }, e = { 30, 20, 20 }, wr = { -40, 0, 0 } },
+	waist = { { 24, 0, 0 }, { -50, 0, 0 }, { -44, 0, 0 } },
+	neck = { { 20, 0, 0 }, { 10, 0, 0 } },
+	legs = "squat",
+	lift = 0.4,
+})
+C.pounce = S({
+	dur = 0.65,
+	a = 0.35,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 30, 0, 30 }, h = { 120, 0, 20 }, f = { 90, 0, 10 }, e = { 120, 30, 40 }, wr = { -30, 0, 0 } },
+	L = {
+		w = { 30, 0, -30 },
+		h = { 120, 0, -20 },
+		f = { 90, 0, -10 },
+		e = { 120, 30, 40 },
+		wr = { -30, 0, 0 },
+	},
+	waist = { { -40, 0, 0 }, { -60, 0, 0 }, { -50, 0, 0 } },
+	neck = { { 30, 0, 0 }, { 40, 0, 0 } },
+	legs = "hop",
+	lift = -1.2,
+	dip = 1.6,
+})
+C.primalRoar = S({
+	dur = 1.0,
+	a = 0.3,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { 60, 0, 20 }, h = { -30, 0, 70 }, f = { -26, 0, 74 }, e = { 100, 60, 60 }, wr = { 0, 40, 40 } },
+	L = {
+		w = { 60, 0, -20 },
+		h = { -30, 0, -70 },
+		f = { -26, 0, -74 },
+		e = { 100, 60, 60 },
+		wr = { 0, -40, -40 },
+	},
+	waist = { { -30, 0, 0 }, { 26, 0, 0 }, { 22, 0, 0 } },
+	neck = { { -30, 0, 0 }, { 46, 0, 0 }, { 40, 0, 0 } },
+	legs = "wide",
+	dip = -0.8,
+})
+C.maulRake = S({
+	dur = 0.4,
+	a = 0.25,
+	c = 0.45,
+	f = 0.7,
+	R = { w = { 140, 0, 30 }, h = { 50, 0, -10 }, e = { 50, 20, 30 }, wr = { -30, 0, 20 } },
+	L = { w = { 70, 0, -30 }, h = { 130, 0, -20 }, e = { 60, 40, 40 }, wr = { -30, 0, -20 } },
+	waist = { { -20, 20, 0 }, { -40, -20, 0 }, { -34, 10, 0 } },
+	neck = { { 20, 0, 0 }, { 26, 0, 0 } },
+	legs = "kneel",
+	dip = -0.9,
+})
+C.mendCurl = S({
+	dur = 1.0,
+	a = 0.3,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 50, 0, 20 }, h = { 80, 0, -40 }, f = { 76, 0, -36 }, e = { 110, 120, 120 } },
+	L = { w = { 50, 0, -20 }, h = { 80, 0, 40 }, f = { 76, 0, 36 }, e = { 110, 120, 120 } },
+	waist = { { 10, 0, 0 }, { -30, 0, 0 }, { 6, 0, 0 } },
+	neck = { { 0, 0, 0 }, { 20, 0, 0 }, { -30, 0, 0 } },
+	legs = "kneel",
+	dip = -1.2,
+})
+C.wildBound = S({
+	dur = 0.7,
+	a = 0.4,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { -40, 0, 20 }, h = { 60, 0, 40 }, f = { 120, 0, 30 }, e = { 60, 30, 60 } },
+	L = { w = { -40, 0, -20 }, h = { 60, 0, -40 }, f = { 120, 0, -30 }, e = { 60, 30, 60 } },
+	waist = { { -40, 0, 0 }, { -10, 0, 0 }, { -30, 0, 0 } },
+	neck = { { 30, 0, 0 }, { 10, 0, 0 } },
+	legs = "hop",
+	lift = -1.4,
+	dip = 1.8,
+})
+C.frenzyHowl = S({
+	dur = 1.1,
+	a = 0.25,
+	c = 0.45,
+	f = 0.8,
+	R = { w = { 90, 0, 40 }, h = { 60, 0, -40 }, f = { 160, 0, 30 }, e = { 120, 110, 40 } },
+	L = { w = { 60, 0, -40 }, h = { 90, 0, 40 }, f = { 160, 0, -30 }, e = { 110, 120, 40 } },
+	waist = { { 10, 10, 0 }, { -6, -10, 0 }, { 30, 0, 0 } },
+	neck = { { 0, 0, 0 }, { -10, 0, 0 }, { 50, 0, 0 } },
+	legs = "wide",
+})
+C.apexRampage = S({
+	dur = 1.4,
+	a = 0.35,
+	c = 0.7,
+	f = 0.88,
+	R = { w = { 100, 0, 30 }, h = { 170, 0, 10 }, f = { 30, 0, 10 }, e = { 60, 20, 20 }, wr = { -40, 0, 0 } },
+	L = {
+		w = { 100, 0, -30 },
+		h = { 170, 0, -10 },
+		f = { 30, 0, -10 },
+		e = { 60, 20, 20 },
+		wr = { -40, 0, 0 },
+	},
+	waist = { { -60, 0, 0 }, { 30, 0, 0 }, { -56, 0, 0 } },
+	neck = { { 40, 0, 0 }, { 50, 0, 0 }, { 10, 0, 0 } },
+	legs = "squat",
+	lift = -1.0,
+	dip = -1.4,
+})
+
 return HeroMoves

@@ -16,6 +16,7 @@ return {
 		{ file = "icons_6.png", id = 109444681852120 },
 		{ file = "icons_7.png", id = 136418899105863 },
 		{ file = "icons_8.png", id = 115546856197191 },
+		{ file = "icons_9.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -155,6 +156,14 @@ return {
 		Sanctuary = { 3, 5 },
 		HaloBlades = { 3, 6 },
 		Dawnburst = { 3, 7 },
+		FeralClaws = { 9, 0 },
+		Pounce = { 9, 1 },
+		PrimalRoar = { 9, 2 },
+		Maul = { 9, 3 },
+		WildMend = { 9, 4 },
+		WildBound = { 9, 5 },
+		SavageFrenzy = { 9, 6 },
+		ApexRampage = { 9, 7 },
 	},
 	-- the 36 weapons' silhouettes, by weapon id
 	weapon = {

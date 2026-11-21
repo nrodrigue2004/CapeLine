@@ -1297,6 +1297,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Martial = { aimed = "combo3", around = "kick", self = "buff", move = "lunge" },
 	Juggernaut = { aimed = "charge2", around = "slam", self = "buff", move = "charge2" },
 	Colossus = { aimed = "stomp", around = "ground", self = "buff", move = "charge2" },
+	Beast = { aimed = "clawCross", around = "primalRoar", self = "frenzyHowl", move = "pounce" },
 	Pulse = { aimed = "palmPush", around = "nova", self = "raise", move = "lunge" },
 	Mind = { aimed = "temple", around = "nova", self = "raise", move = "lunge" },
 	Spirit = { aimed = "sweep", around = "raise", self = "raise", move = "lunge" },
@@ -1419,12 +1420,20 @@ local ABILITY_CLIPS: { [string]: string } = {
 	SiegeMode = "siege",
 	-- Colossus
 	GiantStride = "giantStep",
-	Grow = "powerUp",
+	Grow = "growSurge", -- the Size rework (2026-11-21)
 	CarToss = "heave",
 	ThunderClap = "clap",
 	BoulderFist = "haymaker",
-	ShrinkDodge = "duck",
+	ShrinkDodge = "shrinkTuck",
 	TitanForm = "titanRise",
+	-- Beast (2026-11-21)
+	Pounce = "pounce",
+	PrimalRoar = "primalRoar",
+	Maul = "maulRake",
+	WildMend = "mendCurl",
+	WildBound = "wildBound",
+	SavageFrenzy = "frenzyHowl",
+	ApexRampage = "apexRampage",
 	-- Mind
 	PsiPlatform = "levitate",
 	Telekinesis = "temple",
@@ -1468,6 +1477,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Martial = { "jab", "cross", "frontKick", "palmJab" },
 	Juggernaut = { "smash", "smashL" },
 	Colossus = { "swipe", "swipeL" },
+	Beast = { "clawRake", "clawRakeL", "clawCross", "clawDown" },
 	Mind = { "psiFlick", "psiFlickL" },
 	Spirit = { "spiritJab", "spiritJabL" },
 	Light = { "lance", "lanceL" },
@@ -1739,7 +1749,7 @@ end
 
 -- The held pose while a cast winds up (a cast time or a charge-up): both hands gathered for supers, areas
 -- and buffs, the weapon or fists raised high for heavy melee, the hand drawn back for an aimed shot
-local HEAVY_SETS = { Titan = true, Juggernaut = true, Colossus = true, Earth = true }
+local HEAVY_SETS = { Titan = true, Juggernaut = true, Colossus = true, Earth = true, Beast = true }
 function HeroAnim.windupClip(row: any?, family: string?): string
 	if not row then
 		return "windup"

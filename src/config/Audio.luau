@@ -396,6 +396,30 @@ local Audio = {
 			hit = s("action_jump_land.mp3", 0.5, 0.75, { range = 100, vary = 0.1 }),
 			charge = s("action_get_up.mp3", 0.35, 0.45, { range = 60 }),
 		},
+		-- Beast (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Beast"],
+		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
+		-- sounds like itself: a low growled swoosh, the boss roar for the super, heavy punches pitched up, a deep rumble
+		Beast = {
+			cast = s(
+				"swoosh.wav",
+				0.55,
+				0.7,
+				{ range = 110, vary = 0.08, clip = "Martial_cast", clipPitch = 0.72 }
+			),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "bossPhase", clipPitch = 1.15 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				1.3,
+				{ range = 90, vary = 0.1, clip = "Titan_hit", clipPitch = 1.3 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.35,
+				0.6,
+				{ range = 60, clip = "Colossus_charge", clipPitch = 1.45 }
+			),
+		},
 		Pulse = {
 			cast = s("action_falling.mp3", 0.45, 0.6, { range = 100, vary = 0.08 }),
 			super = s("action_falling.mp3", 0.9, 0.25, { range = 240 }),

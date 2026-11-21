@@ -20,7 +20,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 16
+ProfileSchema.VERSION = 17
 ProfileSchema.BOSSES = 6 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -36,8 +36,9 @@ ProfileSchema.WEAPON_WORDS = 2 -- 64 bits: weapons owned (Config.Weapons ids)
 ProfileSchema.WEAPON_FIELDS =
 	{ "mastery", "style", "finish", "main", "trim", "glow", "glowLevel", "emblem", "trail" }
 
--- The archetypes, the 17 paths (Config.Classes, Config.Abilities.sets) and the mobilities (Config.Move.mobility)
-ProfileSchema.ARCHETYPES = { "Elemental", "Rogue", "Powerhouse", "Mystic" }
+-- The archetypes, the 18 paths (Config.Classes, Config.Abilities.sets) and the mobilities (Config.Move.mobility).
+-- The Shapeshifter is fifth and its Size path (id Colossus) last (2026-11-21), so every older index keeps its place.
+ProfileSchema.ARCHETYPES = { "Elemental", "Rogue", "Powerhouse", "Mystic", "Shapeshifter" }
 ProfileSchema.PATHS = {
 	"Volt",
 	"Frost",
@@ -51,20 +52,19 @@ ProfileSchema.PATHS = {
 	"Titan",
 	"Martial",
 	"Juggernaut",
-	"Colossus",
+	"Beast",
 	"Pulse",
 	"Mind",
 	"Spirit",
 	"Light",
+	"Colossus",
 }
--- each path's archetype, in PATHS order (5, 4, 4, 4)
+-- each path's archetype, from Config.Classes (a Colossus hero is a Shapeshifter since save v17)
 local PATH_ARCH = {}
-for i, path in ProfileSchema.PATHS do
-	PATH_ARCH[path] = if i <= 5
-		then "Elemental"
-		elseif i <= 9 then "Rogue"
-		elseif i <= 13 then "Powerhouse"
-		else "Mystic"
+for _, arch in ProfileSchema.ARCHETYPES do
+	for _, path in Config.Classes[arch].paths do
+		PATH_ARCH[path] = arch
+	end
 end
 ProfileSchema.PATH_ARCH = PATH_ARCH
 ProfileSchema.MOBILITIES = { "flight", "speed", "leap", "acrobat", "swing" }
@@ -336,6 +336,87 @@ function ProfileSchema.default(): { [string]: any }
 end
 
 -- MIGRATIONS[v] turns a version v - 1 save into version v. Version 0 is any save without a version.
+-- Save v17 (the Shapeshifter, 2026-11-21): see MIGRATIONS[17]. Old Powerhouse paths and the moved Colossus path.
+local OLD_POWERHOUSE = { Titan = true, Martial = true, Juggernaut = true, Colossus = true }
+function ProfileSchema.migrateShift(p: any)
+	local A = Config.Abilities
+	local refund = 0
+	for _, list in { p.characters, p.legends } do
+		if type(list) ~= "table" then
+			continue
+		end
+		for _, c in list do
+			if type(c) ~= "table" or type(c.ranks) ~= "table" or not OLD_POWERHOUSE[c.startSet] then
+				continue
+			end
+			local mainShift = c.startSet == "Colossus"
+			local level = tonumber(c.level) or 1
+			local home = if mainShift then "Shapeshifter" else "Powerhouse"
+			-- skills of other archetypes this hero already had count first (they were allowed before)
+			local cross = 0
+			local moved = {}
+			local ids = {}
+			for id in c.ranks do
+				table.insert(ids, id)
+			end
+			table.sort(ids) -- the same result every load
+			for _, id in ids do
+				local row = A.list[id]
+				local r = tonumber(c.ranks[id]) or 0
+				if row and r > 0 and row.set ~= "Weapon" and row.set ~= c.startSet then
+					local arch = PATH_ARCH[row.set]
+					if arch ~= home then
+						if OLD_POWERHOUSE[row.set] then
+							table.insert(moved, id) -- a same-class borrow before v17
+						else
+							cross += 1
+						end
+					end
+				end
+			end
+			local dropped = {}
+			for _, id in moved do
+				if level >= (A.crossLevel or math.huge) and cross < (A.crossMax or 0) then
+					cross += 1 -- still allowed as a cross-class skill
+				else
+					dropped[id] = true
+				end
+			end
+			for id in dropped do
+				local r = math.floor(tonumber(c.ranks[id]) or 0)
+				for k = 1, r do
+					refund += A.rankCredits[k] or 0
+				end
+				c.ranks[id] = nil
+				if type(c.mods) == "table" then
+					c.mods[id] = nil
+				end
+			end
+			if type(c.loadouts) == "table" then
+				for _, l in c.loadouts do
+					if type(l) == "table" and type(l.skills) == "table" then
+						local keep = {}
+						for _, id in l.skills do
+							if not dropped[id] then
+								table.insert(keep, id)
+							end
+						end
+						l.skills = keep
+					end
+				end
+			end
+			c.respecAt = 0 -- a free respec to rebuild around the new class
+		end
+	end
+	if refund > 0 then
+		if type(p.currency) ~= "table" then
+			p.currency = { credits = 0, banked = 0, dust = 0 }
+		end
+		p.currency.credits = (tonumber(p.currency.credits) or 0) + refund
+	end
+	return refund
+end
+
 local MIGRATIONS: { [number]: (any) -> () } = {
 	[1] = function(_p)
 		-- the first saved version: nothing to convert; repair() fills every field
@@ -513,6 +594,15 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 			end
 		end
 	end,
+	[17] = function(p)
+		-- the Shapeshifter (nate 2026-11-21): Colossus moves from Powerhouse to the new 5th archetype (shown as
+		-- Size) and Powerhouse takes the new Beast path. A Colossus hero is a Shapeshifter now (repair() sets
+		-- classId from the path). Skills borrowed between Colossus and the other Powerhouse paths were same-class
+		-- borrows and now count as cross-class: those the cross-class rule no longer allows (under crossLevel, or
+		-- past crossMax) are unlearned, their mods and loadout slots cleared and their Credits refunded; every
+		-- hero on either side gets a free respec now (ProfileSchema.migrateShift).
+		ProfileSchema.migrateShift(p)
+	end,
 }
 ProfileSchema.MIGRATIONS = MIGRATIONS
 
@@ -622,7 +712,14 @@ local function repair(p: any): any
 						and type(c.story.choices) == "table"
 					then table.clone(c.story.choices)
 					else {}
+				-- the learned ranks as saved: fill would add the template's Storm starters (ZapBolt, Chain
+				-- Lightning, Dash Strike) to every hero's ranks, where on a hero of another path they counted as
+				-- borrowed and cross-class skills (2026-11-21, found with the Shapeshifter's v17 checks)
+				local savedRanks = if type(c.ranks) == "table" then table.clone(c.ranks) else nil
 				fill(c, ProfileSchema.newCharacter())
+				if savedRanks then
+					c.ranks = savedRanks
+				end
 				c.level = num(c.level, 1, ProfileSchema.LEVEL_CAP, 1)
 				c.xp = num(c.xp, 0, 2 ^ 31, 0)
 				c.loadoutIndex = num(c.loadoutIndex, 1, 2, 1)

@@ -5,7 +5,11 @@ return {
 	-- form's scale) walked on the ground: dust, a low thud, and a shake for cameras within `shakeRange`
 	-- (strength by distance). A titan's footfalls (scale crushAt and up) knock the street's small things loose.
 	giant = {
-		forms = { giant = 2, titan = 4 }, -- the form's scale (Config.Abilities Grow / TitanForm)
+		-- the form's scale (Config.Abilities Grow / TitanForm; feral: Beast's Apex Rampage, 2026-11-21)
+		forms = { giant = 2.4, titan = 4, feral = 1.5 },
+		-- Shrink's tiny form (2026-11-21): a bright outline so a 0.4-scale hero still reads on screen, and a trail of
+		-- twinkles every `every` s while it runs; nothing shakes or thuds
+		tiny = { outline = 0, fill = 0.7, every = 0.2, count = 2 },
 		stride = 3.2,
 		dust = 2.2,
 		shake = { time = 0.12, amount = 0.25, range = 70 },
@@ -222,6 +226,7 @@ return {
 		Martial = { "KIAI!", "WHAP!", "SHA-BOOM!" },
 		Juggernaut = { "CLANK!", "KRASH!", "KRA-KOOM!" },
 		Colossus = { "STOMP!", "WHUMP!", "QUAAAKE!" },
+		Beast = { "RRAWR!", "SKRATCH!", "GRRRAAAH!" },
 		Mind = { "VMMM!", "PSHEW!", "BRAAAM!" },
 		Spirit = { "WHOOSH!", "HWOOO!", "SHA-WOOM!" },
 		Light = { "TING!", "FWING!", "SHA-BLAAAM!" },
@@ -826,6 +831,13 @@ return {
 				charge = { dust = 2, rock = 1 },
 				super = { rock = 18, dust = 14, core = 1 },
 			},
+			feral = { -- Beast (2026-11-21): claw streaks, kicked-up dust and torn leaves
+				impact = { slash = 3, dust = 2, star = 1 },
+				trail = { dust = 1, slash = 1 },
+				burst = { slash = 10, dust = 8, leaf = 4, core = 1 },
+				charge = { dust = 1, slash = 1 },
+				super = { slash = 14, dust = 12, leaf = 6, core = 1 },
+			},
 			gravity = {
 				impact = { implode = 1, wisp = 4, glow = 1 },
 				trail = { wisp = 1 },
@@ -883,6 +895,7 @@ return {
 			Martial = "ki",
 			Juggernaut = "iron",
 			Colossus = "giant",
+			Beast = "feral",
 			Pulse = "gravity",
 			Mind = "psychic",
 			Spirit = "spirit",
@@ -1096,6 +1109,20 @@ return {
 			field = { piece = "rock", motion = "pop" },
 			charge = { piece = "rock", n = 6, radius = 3.2, spin = 1.5 },
 			super = { look = "titanrise", tint = { 230, 90, 60 } },
+		},
+		-- Beast (Powerhouse, 2026-11-21): fangs and claws. Its hits land as three raking claw marks (MARK.claw), its
+		-- casts snarl (a burst of breath and fangs, CAST.snarl), its leaps leave afterimages and the Apex Rampage
+		-- tears the ground in a ring of claw gouges (SUPER.rampage). PLACEHOLDER ART: part-built until the VFX pass.
+		Beast = {
+			piece = "spike",
+			accent = { 255, 240, 190 },
+			head = "none",
+			mark = "claw",
+			cast = "snarl",
+			dash = "afterimage",
+			field = { piece = "spike", motion = "pop" },
+			charge = { piece = "spike", n = 5, radius = 2, spin = 5 },
+			super = { look = "rampage", tint = { 160, 205, 55 } },
 		},
 		Pulse = {
 			piece = "ring",

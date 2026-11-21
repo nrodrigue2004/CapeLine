@@ -21,6 +21,7 @@ local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local Status = require(Shared:WaitForChild("Status"))
+local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules"))
 local Awakening = require(Shared:WaitForChild("Awakening"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
@@ -46,6 +47,10 @@ export type Hero = {
 	dodgeUntil: number?, -- move-2: an Acrobat's flip makes attacks miss until then (MoveGuard's MoveFlip)
 	flipAt: number?, -- when its last flip was taken (the cooldown on the server's clock)
 	formToken: number?,
+	form: string?, -- the form on now (setForm) and when it ends
+	formUntil: number?,
+	formStruct: number?, -- a giant's structure damage multiplier (Grow's giantStruct)
+	adaptUntil: number?, -- the Shapeshifter's Adapt window
 	setId: string,
 	fxStyle: string, -- "Comic" or "Anime": how this hero's powers look to everyone
 	startSet: string?, -- the creator's starting set (Volt or Blade), open from level 1 (M9)
@@ -414,6 +419,8 @@ local AURA = {
 	hidden = 512, -- Smoke Bomb, Shadow Step: robots lose the hero
 	ironhide = 1024, -- Iron Hide: damage taken turns into shield
 	form = 2048, -- a transformation (Grow, Mech Suit, Titan Form, Siege Mode): value = scale
+	evade = 8192, -- Shrink's tiny form: value = the share of attacks that miss
+	regen = 16384, -- Wild Mend: value = the share of max health healed a second
 	slip = 4096, -- Slipstream: in a flying ally's wake, value = the cruise multiplier (MoveActService)
 }
 HeroService.AURA = AURA
@@ -619,6 +626,7 @@ function HeroService.mitigate(hero: Hero, amount: number, now: number): number
 	if class.passive.id == "StandFirm" then
 		taken *= 1 - class.passive.mitigation
 	end
+	taken *= select(2, ShiftRules.adapt(class.passive, now, hero.adaptUntil)) -- the Shapeshifter just changed form
 	taken *= 1 - Status.value(hero.status, "mitigation", now, 0)
 	taken *= 1 - math.min(1, Status.value(hero.status, "resist", now, 0))
 	local iron = Status.value(hero.status, "ironhide", now, 0)
@@ -659,6 +667,18 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 		and now < hero.dodgeUntil
 		and source
 		and (source.enemy or source.pvp or source.boss)
+	then
+		HeroService.Dodged:Fire(hero, source)
+		return 0
+	end
+	-- Shrink (2026-11-21): a tiny hero is hard to hit; that share of robot, boss and PvP attacks miss outright
+	local evade = Status.value(hero.status, "evade", now, 0)
+	if
+		ShiftRules.evades(
+			evade,
+			math.random(),
+			source ~= nil and (source.enemy or source.pvp or source.boss) ~= nil
+		)
 	then
 		HeroService.Dodged:Fire(hero, source)
 		return 0
@@ -896,11 +916,32 @@ end
 
 -- A transformation (nate 2026-11-16 paths): the character scales (Grow, Titan Form, Shrink Dodge) and others
 -- see the form (Form attribute: giant, titan, mech, siege, aura, tiny). Back to normal after `duration`.
+-- The server keeps the form too (hero.form, hero.formUntil): the tiny form's crits (CombatService.rollDamage), a
+-- giant's structure damage and the Shapeshifter's Adapt passive (Classes.Shapeshifter.passive: every change of
+-- form, in or out, gives a few seconds of more damage dealt and less taken) read it.
+function HeroService.adapt(hero: Hero)
+	local passive = Config.Classes[hero.classId] and Config.Classes[hero.classId].passive
+	hero.adaptUntil = ShiftRules.adaptUntil(passive, os.clock()) or hero.adaptUntil
+end
+
+-- Is this form on right now?
+function HeroService.inForm(hero: Hero, form: string): boolean
+	return hero.form == form and os.clock() < (hero.formUntil or 0)
+end
+
 function HeroService.setForm(hero: Hero, form: string, scale: number, duration: number)
 	local player = hero.player
 	local char = player and player.Character
 	hero.formToken = (hero.formToken or 0) + 1
 	local token = hero.formToken
+	if hero.form == "tiny" and form ~= "tiny" then
+		-- a new form ends the tiny one: its slip past attacks goes with it
+		Status.remove(hero.status, "evade")
+	end
+	hero.form = form
+	hero.formUntil = os.clock() + duration
+	hero.formStruct = nil
+	HeroService.adapt(hero)
 	if char and scale ~= 1 then
 		pcall(function()
 			char:ScaleTo(scale)
@@ -922,6 +963,9 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		if hero.player then
 			hero.player:SetAttribute("Form", nil)
 		end
+		hero.form = nil
+		hero.formStruct = nil
+		HeroService.adapt(hero) -- back to normal is a change of form too
 	end)
 end
 

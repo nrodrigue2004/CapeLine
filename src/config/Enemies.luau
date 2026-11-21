@@ -1335,6 +1335,7 @@ return {
 				Martial = "smasher",
 				Juggernaut = "smasher",
 				Colossus = "smasher",
+				Beast = "smasher",
 				Pulse = "blaster",
 				Mind = "blaster",
 				Spirit = "blaster",
