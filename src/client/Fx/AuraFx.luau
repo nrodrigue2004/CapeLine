@@ -33,8 +33,11 @@ local BIT = {
 	resist = 64,
 	zeroG = 128,
 	regen = 16384, -- Wild Mend (HeroService.AURA, 2026-11-21)
+	bark = 32768, -- Heartwood Bloom's bark armour (Nature, 2026-11-21)
 }
 local MEND = Color3.fromRGB(150, 235, 110)
+local BARK = Color3.fromRGB(176, 120, 70) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
+local BLOSSOM = Color3.fromRGB(255, 150, 200)
 local GOLD = Color3.fromRGB(255, 220, 90)
 
 type Rig = {
@@ -160,7 +163,9 @@ local function update(player: Player, now: number)
 			h.FillTransparency = 0.8
 		else
 			h.FillTransparency = 1
-			if bit32.band(aura, BIT.regen) ~= 0 then
+			if bit32.band(aura, BIT.bark) ~= 0 then
+				color = BARK -- Heartwood Bloom: bark plates over the hero while the blossoms heal
+			elseif bit32.band(aura, BIT.regen) ~= 0 then
 				color = MEND -- Wild Mend: a green glow while the wounds close
 			elseif bit32.band(aura, BIT.parry) ~= 0 then
 				color = Color3.new(1, 1, 1)
@@ -183,7 +188,15 @@ local function update(player: Player, now: number)
 		end
 		rig.bubble.Transparency = if bit32.band(aura, BIT.shield) ~= 0 then 0.35 else 1
 	end
-	if bit32.band(aura, BIT.regen) ~= 0 and not awake and now >= rig.nextSpark then
+	if bit32.band(aura, BIT.bark) ~= 0 and not awake and now >= rig.nextSpark then
+		-- Heartwood Bloom: petals and pollen drift up round the bark-clad hero (through the effects budget)
+		rig.nextSpark = now + 0.5
+		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and PhaseClient.seesPlayer(player) then
+			FxLib.emit("petal", BLOSSOM, root.Position - Vector3.new(0, 1, 0), 2, Vector3.new(0, 1, 0))
+			FxLib.emit("pollen", GOLD, root.Position, 1, Vector3.new(0, 1, 0))
+		end
+	elseif bit32.band(aura, BIT.regen) ~= 0 and not awake and now >= rig.nextSpark then
 		-- Wild Mend: green motes and leaves rise off the healing hero (cartoon, no blood)
 		rig.nextSpark = now + 0.5
 		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?

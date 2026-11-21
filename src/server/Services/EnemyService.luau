@@ -436,6 +436,9 @@ function EnemyService.place(id: number, pos: Vector3)
 	end
 end
 
+-- (decoy id, damage, the robot's id): a robot's hit landed on a decoy; set by MinionService (its minions wear down)
+EnemyService.decoyHitHook = nil :: ((number, number, number) -> ())?
+
 -- (hero, damage taken, the robot's position, melee): set by ImpactService (a heavy punch throws the hero)
 EnemyService.heroHitHook = nil :: ((any, number, Vector3, boolean) -> ())?
 
@@ -562,6 +565,10 @@ local function handleEvents()
 			-- past the robot's death, so a dead robot's last shot still counts for its own run only)
 			if hero and keyOf[ev.e] ~= EnemyService.soloKey(hero) then
 				hero = nil
+			end
+			if not hero and (ev.hero or 0) < 0 and EnemyService.decoyHitHook then
+				-- a summoned minion the robot went for (MinionService; decoys have negative ids)
+				EnemyService.decoyHitHook(ev.hero, ev.damage, ev.e)
 			end
 			if hero then
 				local taken = HeroService.damage(

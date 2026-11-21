@@ -140,7 +140,7 @@ return function(T: any)
 			local hit = SoundPick.resolve(Config, set.hit)
 			check(hit ~= nil and #hit.regions >= 2, path .. " hits vary")
 		end
-		check(paths == 18, "18 paths (Beast since 2026-11-21)")
+		check(paths == 19, "19 paths (Beast and Nature since 2026-11-21)")
 		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch; Beast plays
 		-- other recordings at its own pitch until its own are mixed (PLACEHOLDER SOUND, Tasks.md)
 		local seen = {}

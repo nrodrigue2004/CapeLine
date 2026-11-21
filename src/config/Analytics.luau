@@ -7,7 +7,13 @@ return {
 	-- the server's event budget a minute: base + perPlayer x players (Roblox's custom-event throttle,
 	-- verify the live numbers before launch). Busy events (lowPriority) stop at half the budget first.
 	budget = { base = 120, perPlayer = 20, lowShare = 0.5 },
-	lowPriority = { skill_cast = true, perf_sample = true, gear_drop = true, pvp_hit = true },
+	lowPriority = {
+		skill_cast = true,
+		perf_sample = true,
+		gear_drop = true,
+		pvp_hit = true,
+		minion_done = true,
+	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report
 	perfEvery = 60, -- seconds between a sampled device's perf reports
 	-- Audit 2026-11-18: the fewest seconds between two device facts the server logs, per player and kind

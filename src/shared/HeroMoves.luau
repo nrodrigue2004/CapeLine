@@ -3574,4 +3574,152 @@ C.apexRampage = S({
 	dip = -1.4,
 })
 
+-- Nature (Elemental, 2026-11-21): rooted and flowing. Thorn Volley flicks a fan of thorns off the wrist; Petal Glide
+-- sweeps both arms up and out onto the toes; Sprout Brood sows seed underhand across the ground from a low step;
+-- Bramble Lash cracks a briar like a whip overhead and down; Root Eruption claws both hands up out of a deep squat,
+-- heaving the roots out of the street; Pollen Burst opens the arms wide from a crossed chest; Heartwood Bloom brings
+-- the palms together, then spreads them low over the ground on one knee; Elderwood Rising slams both palms into the
+-- street from a kneel and drives up tall with the arms raised.
+C.thornFlick = S({
+	dur = 0.4,
+	a = 0.3,
+	c = 0.5,
+	R = {
+		w = { 60, 0, -30 },
+		h = { 95, 0, 25 },
+		f = { 85, 0, 45 },
+		e = { 120, 20, 30 },
+		wr = { -50, 40, 20 },
+	},
+	waist = { { 4, 20, 0 }, { -8, -24, 0 }, { -6, -18, 0 } },
+	legs = "step",
+	dip = -0.3,
+})
+C.thornFlickL = HeroMoves.mirror(C.thornFlick)
+C.petalRise = S({
+	dur = 0.8,
+	a = 0.3,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { -20, 0, 20 }, h = { 120, 0, 70 }, f = { 150, 0, 60 }, e = { 40, 10, 10 }, wr = { 0, 30, 20 } },
+	L = {
+		w = { -20, 0, -20 },
+		h = { 120, 0, -70 },
+		f = { 150, 0, -60 },
+		e = { 40, 10, 10 },
+		wr = { 0, -30, -20 },
+	},
+	waist = { { 14, 0, 0 }, { -16, 0, 0 }, { -20, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -24, 0, 0 } },
+	legs = "rise",
+	lift = -0.4,
+	dip = 0.6,
+})
+C.seedSow = S({
+	dur = 0.75,
+	a = 0.35,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { -30, 0, 30 }, h = { 50, 0, -30 }, f = { 70, 0, -60 }, e = { 30, 10, 20 }, wr = { 30, 0, 0 } },
+	waist = { { -10, 30, 0 }, { -26, -30, 0 }, { -22, -40, 0 } },
+	neck = { { 10, -20, 0 }, { 16, 20, 0 } },
+	legs = "step",
+	dip = -0.8,
+})
+C.brambleWhip = S({
+	dur = 0.65,
+	a = 0.35,
+	c = 0.5,
+	f = 0.75,
+	R = {
+		w = { 175, 0, 30 },
+		h = { 70, 0, 10 },
+		f = { 10, 0, -20 },
+		e = { 100, 10, 20 },
+		wr = { -40, 60, 0 },
+	},
+	waist = { { 20, 30, 0 }, { -24, -30, 0 }, { -30, -34, 0 } },
+	legs = "step",
+	lift = 0.2,
+	dip = -0.5,
+})
+C.rootHeave = S({
+	dur = 0.85,
+	a = 0.4,
+	c = 0.6,
+	f = 0.82,
+	R = {
+		w = { -10, 0, 20 },
+		h = { 130, 0, 30 },
+		f = { 150, 0, 25 },
+		e = { 120, 40, 30 },
+		wr = { -60, 0, 0 },
+	},
+	L = {
+		w = { -10, 0, -20 },
+		h = { 130, 0, -30 },
+		f = { 150, 0, -25 },
+		e = { 120, 40, 30 },
+		wr = { -60, 0, 0 },
+	},
+	waist = { { -44, 0, 0 }, { 10, 0, 0 }, { 14, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -20, 0, 0 } },
+	legs = "squat",
+	dip = -0.2,
+})
+C.pollenBloom = S({
+	dur = 0.8,
+	a = 0.35,
+	c = 0.5,
+	f = 0.8,
+	R = {
+		w = { 70, 0, -50 },
+		h = { 80, 0, 100 },
+		f = { 90, 0, 110 },
+		e = { 130, 10, 20 },
+		wr = { 0, 40, 40 },
+	},
+	L = {
+		w = { 70, 0, 50 },
+		h = { 80, 0, -100 },
+		f = { 90, 0, -110 },
+		e = { 130, 10, 20 },
+		wr = { 0, -40, -40 },
+	},
+	waist = { { 16, 0, 0 }, { -14, 0, 0 }, { -10, 0, 0 } },
+	neck = { { 14, 0, 0 }, { -20, 0, 0 } },
+	legs = "wide",
+	dip = 0.3,
+})
+C.heartwoodVow = S({
+	dur = 1.0,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 80, 0, -40 }, h = { 40, 0, 50 }, f = { 30, 0, 60 }, e = { 110, 20, 20 }, wr = { 0, 20, 0 } },
+	L = { w = { 80, 0, 40 }, h = { 40, 0, -50 }, f = { 30, 0, -60 }, e = { 110, 20, 20 }, wr = { 0, -20, 0 } },
+	waist = { { -6, 0, 0 }, { -30, 0, 0 }, { -26, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 24, 0, 0 } },
+	legs = "kneel",
+})
+C.elderwoodCall = S({
+	dur = 1.4,
+	a = 0.3,
+	c = 0.45,
+	f = 0.85,
+	R = { w = { 150, 0, 20 }, h = { 20, 0, 10 }, f = { 175, 0, 40 }, e = { 40, 10, 10 }, wr = { -50, 0, 0 } },
+	L = {
+		w = { 150, 0, -20 },
+		h = { 20, 0, -10 },
+		f = { 175, 0, -40 },
+		e = { 40, 10, 10 },
+		wr = { -50, 0, 0 },
+	},
+	waist = { { 10, 0, 0 }, { -56, 0, 0 }, { 24, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 30, 0, 0 }, { -40, 0, 0 } },
+	legs = "kneel",
+	lift = 0.3,
+	dip = -1.2,
+})
+
 return HeroMoves

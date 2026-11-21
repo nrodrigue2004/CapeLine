@@ -34,6 +34,9 @@ AnalyticsSchema.EVENTS = {
 	contract_done = { "type", "daily_bonus" }, -- value: seconds
 	skill_cast = { "ability", "slot" }, -- sampled (Config.Analytics.castSample); slot, as hits land later
 	skill_rank = { "ability", "rank" },
+	-- a summoned minion ended (MinionService, 2026-11-21; sampled like casts): kind (sprout, elder), how it ended
+	-- (time, health, owner, leash, budget); value: hits it landed (tunes the minions' health and damage)
+	minion_done = { "kind", "end" },
 	weapon_buy = { "weapon" }, -- value: Credits paid at a Weapon Rack
 	weapon_skill_open = { "weapon", "key" }, -- Mastery opened X, C or V
 	level_up = { "level", "session_len" }, -- value: seconds in session; session_len: FunnelKit.lengthBucket (Audit)

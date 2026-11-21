@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 144, "144 powers (got " .. n .. ")")
+		check(n == 152, "152 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
@@ -109,8 +109,26 @@ return function(T: any)
 				count += 1
 			end
 		end
-		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet
-		check(count == 203 + 129 + 8, "340 cells (got " .. count .. ")")
+		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet (9), then
+		-- the Nature path's 8 (2026-11-21) on another (10), so the sheets uploaded before never change
+		check(count == 203 + 129 + 8 + 8, "348 cells (got " .. count .. ")")
+		for _, id in
+			{
+				"ThornVolley",
+				"PetalGlide",
+				"SproutBrood",
+				"BrambleLash",
+				"RootEruption",
+				"PollenBurst",
+				"HeartwoodBloom",
+				"ElderwoodRising",
+			}
+		do
+			check(
+				IC.ability[id][1] == #IC.sheets,
+				id .. " is on the new last sheet (the uploaded sheets never change)"
+			)
+		end
 		for _, id in
 			{
 				"FeralClaws",
@@ -123,10 +141,7 @@ return function(T: any)
 				"ApexRampage",
 			}
 		do
-			check(
-				IC.ability[id][1] == #IC.sheets,
-				id .. " is on the new last sheet (the uploaded sheets never change)"
-			)
+			check(IC.ability[id][1] == 9, id .. " stays on the Beast sheet (9)")
 		end
 		for i, sheet in IC.sheets do
 			check(type(sheet.id) == "number" and sheet.id >= 0, "sheet " .. i .. " id is a number")

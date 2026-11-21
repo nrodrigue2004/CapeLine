@@ -421,6 +421,7 @@ local AURA = {
 	form = 2048, -- a transformation (Grow, Mech Suit, Titan Form, Siege Mode): value = scale
 	evade = 8192, -- Shrink's tiny form: value = the share of attacks that miss
 	regen = 16384, -- Wild Mend: value = the share of max health healed a second
+	bark = 32768, -- Heartwood Bloom (Nature, 2026-11-21): bark armour, value = the share less damage taken
 	slip = 4096, -- Slipstream: in a flying ally's wake, value = the cruise multiplier (MoveActService)
 }
 HeroService.AURA = AURA
@@ -628,6 +629,7 @@ function HeroService.mitigate(hero: Hero, amount: number, now: number): number
 	end
 	taken *= select(2, ShiftRules.adapt(class.passive, now, hero.adaptUntil)) -- the Shapeshifter just changed form
 	taken *= 1 - Status.value(hero.status, "mitigation", now, 0)
+	taken *= 1 - math.min(0.6, Status.value(hero.status, "bark", now, 0)) -- Heartwood Bloom's bark armour
 	taken *= 1 - math.min(1, Status.value(hero.status, "resist", now, 0))
 	local iron = Status.value(hero.status, "ironhide", now, 0)
 	if iron > 0 and taken > 0 then
@@ -985,6 +987,27 @@ function HeroService.addDecoy(pos: Vector3, duration: number, key: number?, owne
 		{ id = nextDecoy, pos = pos, untilT = os.clock() + duration, solo = key, lure = lure }
 	)
 	return nextDecoy
+end
+
+-- A summoned minion stands in for a hero too (Config.Minions, MinionService, 2026-11-21): the robots may pick it as
+-- the nearest "hero" and their hits on it come back through EnemyService.decoyHitHook. It moves with its minion and
+-- goes when the minion does.
+function HeroService.moveDecoy(id: number, pos: Vector3)
+	for _, d in decoys do
+		if d.id == id then
+			d.pos = pos
+			return
+		end
+	end
+end
+
+function HeroService.dropDecoy(id: number)
+	for i, d in decoys do
+		if d.id == id then
+			table.remove(decoys, i)
+			return
+		end
+	end
 end
 
 -- The list EnemySim reads every tick (every Heartbeat: its shots and bombs home on these positions each frame).
