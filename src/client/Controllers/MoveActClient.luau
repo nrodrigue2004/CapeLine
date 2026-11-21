@@ -441,10 +441,12 @@ function MoveActClient.init()
 			MoveController.act("wreckingKick", root.Position, v, MOVES.wreckingKick.cooldown)
 		end
 	end)
-	MoveController.Phased:Connect(function(on: boolean)
+	MoveController.Phased:Connect(function(on: boolean, kind: string?)
 		local char = player.Character
 		if char then
-			if on then
+			if on and kind == "sketch" then
+				return -- Unreal Step (Reality): Fx.RealityFx draws its pencil sketch, not the Phase flicker
+			elseif on then
 				flicker(char, MOVES.phase.time * 2)
 			else
 				flickers[char] = os.clock() -- back to solid next frame

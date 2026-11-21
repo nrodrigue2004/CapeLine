@@ -4970,4 +4970,114 @@ C.drumSlam = S({
 	dip = -1.6,
 })
 
+-- Reality (Mystic, 2026-11-21): a cartoonist's moves, quick and theatrical, the hands drawing and snapping. Panel
+-- Pop flicks two fingers out from the shoulder like flicking a card; Unreal Step turns side-on and slips through
+-- with the arms tucked flat to the body, then leans out of it; Rubber Reality raises a hand high and snaps the
+-- fingers with a little hop; Flip Panel grips an invisible box with both hands and turns it over (the arms roll
+-- across each other); Sketch Drop scribbles in the air with one hand, then heaves the drawing overhead with both;
+-- Glitch Slice chops down across the body in a hard karate cut, the body jolting; What-If Double steps aside and
+-- presents the copy with both arms (ta-da); Page Tear reaches up with both hands, grabs the sky and rips it apart
+-- down to the hips.
+C.panelFlick = S({
+	dur = 0.4,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 40, 0, -40 }, h = { 85, 0, 30 }, f = { 70, 0, 40 }, e = { 100, 10, 10 }, wr = { -30, 0, 50 } },
+	waist = { { 4, 20, 0 }, { -6, -26, 0 }, { -4, -18, 0 } },
+	neck = { { 6, 10, 0 }, { 0, -10, 0 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.panelFlickL = HeroMoves.mirror(C.panelFlick)
+C.sketchStep = S({
+	dur = 0.62,
+	a = 0.35,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { 10, 0, -10 }, h = { 10, 0, 8 }, f = { 30, 0, 40 }, e = { 40, 0, 10 }, wr = { 0, 0, 10 } },
+	L = { w = { 10, 0, 10 }, h = { 10, 0, -8 }, f = { 30, 0, -40 }, e = { 40, 0, 10 }, wr = { 0, 0, -10 } },
+	waist = { { 0, -70, 0 }, { 6, -80, 0 }, { 10, 0, 0 } },
+	neck = { { 0, 60, 0 }, { 0, 70, 0 } },
+	legs = "step",
+	lift = 0.2,
+	dip = -0.3,
+})
+C.duckSnap = S({
+	dur = 0.72,
+	a = 0.4,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 90, 0, 20 }, h = { 170, 0, 20 }, f = { 140, 0, 30 }, e = { 80, 10, 40 }, wr = { 30, 0, -40 } },
+	L = { w = { 20, 0, -20 }, h = { 30, 0, -50 }, f = { 20, 0, -30 }, e = { 70, 30, 40 } },
+	waist = { { -10, 10, 0 }, { -16, -10, 0 }, { -6, 0, 0 } },
+	neck = { { -10, 0, 0 }, { -20, 0, 0 } },
+	legs = "hop",
+	lift = 0.4,
+	dip = 0.1,
+})
+C.panelFlip = S({
+	dur = 0.85,
+	a = 0.35,
+	c = 0.6,
+	f = 0.88,
+	R = { w = { 70, 0, 30 }, h = { 100, 0, -40 }, f = { 80, 0, -10 }, e = { 70, 40, 60 }, wr = { 60, 0, -90 } },
+	L = { w = { 70, 0, -30 }, h = { 40, 0, 40 }, f = { 80, 0, 10 }, e = { 70, 60, 40 }, wr = { -60, 0, 90 } },
+	waist = { { 10, 20, 0 }, { 10, -20, 0 }, { 0, 0, 0 } },
+	neck = { { 10, 0, 0 }, { 20, 0, 0 } },
+	legs = "wide",
+	lift = -0.3,
+	dip = -0.5,
+})
+C.sketchHurl = S({
+	dur = 0.95,
+	a = 0.5,
+	c = 0.66,
+	f = 0.88,
+	R = { w = { 150, 0, -30 }, h = { 60, 0, 10 }, f = { 30, 0, 20 }, e = { 120, 60, 20 }, wr = { -60, 0, 0 } },
+	L = { w = { 150, 0, 30 }, h = { 60, 0, -10 }, f = { 30, 0, -20 }, e = { 120, 60, 20 }, wr = { -60, 0, 0 } },
+	waist = { { -24, 0, 0 }, { 36, 0, 0 }, { 24, 0, 0 } },
+	neck = { { -20, 0, 0 }, { 14, 0, 0 } },
+	legs = "step",
+	lift = 0.3,
+	dip = -0.8,
+})
+C.glitchChop = S({
+	dur = 0.55,
+	a = 0.3,
+	c = 0.42,
+	f = 0.8,
+	R = { w = { 160, 0, 40 }, h = { 40, 0, -50 }, f = { 20, 0, -60 }, e = { 60, 0, 10 }, wr = { 0, 0, 0 } },
+	L = { w = { 30, 0, -30 }, h = { 20, 0, -50 }, f = { 20, 0, -40 }, e = { 80, 30, 60 } },
+	waist = { { -10, 30, 0 }, { 20, -40, 10 }, { 14, -30, 0 } },
+	neck = { { -6, 20, 0 }, { 10, -24, 0 } },
+	legs = "kick",
+	dip = -0.6,
+})
+C.cutoutTada = S({
+	dur = 0.8,
+	a = 0.38,
+	c = 0.55,
+	f = 0.88,
+	R = { w = { 30, 0, 30 }, h = { 110, 0, 70 }, f = { 100, 0, 60 }, e = { 70, 10, 20 }, wr = { 40, 0, 0 } },
+	L = { w = { 30, 0, -30 }, h = { 110, 0, -70 }, f = { 100, 0, -60 }, e = { 70, 10, 20 }, wr = { 40, 0, 0 } },
+	waist = { { 6, 30, 0 }, { -12, -30, 0 }, { -8, -20, 0 } },
+	neck = { { 0, 20, 0 }, { -10, -40, 0 } },
+	legs = "back",
+	lift = 0.2,
+	dip = 0.2,
+})
+C.pageRip = S({
+	dur = 1.25,
+	a = 0.45,
+	c = 0.65,
+	f = 0.88,
+	R = { w = { 10, 0, -20 }, h = { 175, 0, 20 }, f = { 50, 0, 110 }, e = { 140, 20, 20 }, wr = { -40, 0, 30 } },
+	L = { w = { 10, 0, 20 }, h = { 175, 0, -20 }, f = { 50, 0, -110 }, e = { 140, 20, 20 }, wr = { -40, 0, -30 } },
+	waist = { { -24, 0, 0 }, { -30, 0, 0 }, { 30, 0, 0 } },
+	neck = { { -30, 0, 0 }, { -40, 0, 0 }, { 20, 0, 0 } },
+	legs = "wide",
+	lift = 0.5,
+	dip = -1.3,
+})
+
 return HeroMoves

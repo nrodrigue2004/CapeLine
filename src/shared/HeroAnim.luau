@@ -1355,6 +1355,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Time = { aimed = "momentLock", around = "domeSpread", self = "quickenWind", move = "skipBlink" },
 	Dark = { aimed = "graspLash", around = "dreadRoar", self = "veilCast", move = "umbraSink" }, -- Dark (2026-11-21)
 	Sound = { aimed = "shriekCup", around = "bassStamp", self = "shieldCross", move = "machTuck" }, -- Sound (2026-11-21)
+	Reality = { aimed = "glitchChop", around = "duckSnap", self = "cutoutTada", move = "sketchStep" }, -- Reality (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1543,6 +1544,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	EchoPulse = "sonarSweep",
 	SonicShield = "shieldCross",
 	Bassquake = "drumSlam",
+	-- Reality (2026-11-21)
+	UnrealStep = "sketchStep",
+	RubberReality = "duckSnap",
+	FlipPanel = "panelFlip",
+	SketchDrop = "sketchHurl",
+	GlitchSlice = "glitchChop",
+	WhatIfDouble = "cutoutTada",
+	PageTear = "pageRip",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1570,6 +1579,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Time = { "tickFlick", "tickFlickL" },
 	Dark = { "inkFlick", "inkFlickL" }, -- Gloom Spike (2026-11-21)
 	Sound = { "clapPop", "clapPopL" }, -- Sonic Clap (2026-11-21)
+	Reality = { "panelFlick", "panelFlickL" }, -- Panel Pop (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

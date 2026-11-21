@@ -33,7 +33,7 @@
 --   dashes), lobber (bomber), striker (sneak), duelist (sneak with no cloak) or smasher (brute with the charge
 --   and shockwave). A fake's face cracks (an "unmask" event, EXTRA.unmasked) once its health falls to
 --   Config.Enemies.fakes.crack.
--- Status effects from heroes (Status): stun, root, slow, knockup, float, pull, blind, taunt, fear (Dark, 2026-11-21: it runs and holds its fire).
+-- Status effects from heroes (Status): stun, root, slow, knockup, float, pull, blind, taunt, fear (Dark, 2026-11-21: it runs and holds its fire), toy (Reality, 2026-11-21: a harmless toy, it only wobbles).
 -- States on the wire: 1 Patrol, 2 Chase, 3 Attack, 4 Flee, 5 Dead.
 -- Enemies are machines only and never hurt citizens (spec: Choices baked in).
 -- Stealth (nate, 2026-11-21, Config.Stealth, Shared.StealthRules): a QUIET hero (sneaking or cloaked, not loud)
@@ -2824,6 +2824,16 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 
 	if Status.has(st, "stun", now) then
 		e.vx, e.vy, e.vz = 0, 0, 0
+		return
+	end
+
+	-- a toy (the Reality path's Rubber Reality and Page Tear, 2026-11-21): redrawn as a rubber duck or a doodle, it
+	-- can only wobble where it stands; any wind-up, aim or burst it had is dropped (devices draw the toy)
+	if Status.has(st, "toy", now) then
+		e.vx, e.vy, e.vz = 0, 0, 0
+		e.windupUntil = 0
+		e.aimUntil = 0
+		e.burstLeft = 0
 		return
 	end
 

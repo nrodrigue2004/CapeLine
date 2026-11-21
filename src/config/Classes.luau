@@ -53,7 +53,8 @@ return {
 		-- later; the 20th path id, so saves keep theirs)
 		-- Dark sixth (2026-11-21: the 21st path id, so saves keep theirs; its shadow soldiers are nate's 03:08Z
 		-- "Summoned minions (shadow soldiers, plant creatures, bone minions)")
-		paths = { "Pulse", "Mind", "Spirit", "Light", "Time", "Dark" },
+		-- Reality seventh (2026-11-21: the last of nate's five; appended, so saves keep every older path id)
+		paths = { "Pulse", "Mind", "Spirit", "Light", "Time", "Dark", "Reality" },
 		passive = { id = "Anchor", radius = 25, mitigation = 0.08 },
 	},
 	Shapeshifter = {

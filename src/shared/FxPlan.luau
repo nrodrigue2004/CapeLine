@@ -245,6 +245,7 @@ FxPlan.HEADS = {
 	"card", -- Trickster (Wild Card): a glowing playing card spinning flat
 	"inkskim", -- Dark (2026-11-21): a blot of ink skims low along the ground, a spike bursts up where it lands
 	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
+	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
 }
 FxPlan.MARKS = {
 	"none",
@@ -274,6 +275,7 @@ FxPlan.MARKS = {
 	"mirrorshard", -- Trickster: mirror shards and a puff of glitter
 	"inkspike", -- Dark (2026-11-21): a shadow spike juts out of the ground under the hit, void cracks round it
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
+	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
 }
 FxPlan.CASTS = {
 	"none",
@@ -344,11 +346,22 @@ FxPlan.CASTS = {
 	"tuningfork",
 	"sonar",
 	"speakerdome",
+	-- Reality (2026-11-21): a comic panel's ink frame snaps round the hero (the path's), a toy box pops a rubber duck
+	-- out (Rubber Reality), a little panel flips upside down in the hands (Flip Panel), pencil lines sketch a car in
+	-- the air (Sketch Drop), colour-shifted slabs tear off the chopping arm (Glitch Slice), a cardboard flap stands up
+	-- beside the hero (What-If Double)
+	"pagepanel",
+	"duckbox",
+	"gravbox",
+	"sketchcar",
+	"glitchcut",
+	"cutout",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
 -- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom" }
+-- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
+FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "sketch" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -373,6 +386,7 @@ FxPlan.PIECES = {
 	"card", -- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
 	"inkblot", -- Dark (2026-11-21): a glossy black blot of ink with a violet sheen
 	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
+	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
 }
 FxPlan.SUPERS = {
 	"none",
@@ -402,6 +416,7 @@ FxPlan.SUPERS = {
 	"lightforge", -- Engineer Lightforge Mech: hard-light panels fly in and lock into a walking mech
 	"mirrorhall", -- Trickster Hall of Mirrors: a ring of mirrors, a copy out of each, all strike, all shatter
 	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
+	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -465,6 +480,9 @@ FxPlan.TRAILS = {
 	"tendril", -- Dark: a black tendril writhes along behind and snaps back
 	"notes", -- Sound (2026-11-21): musical notes tumble off the flight and float up
 	"machrings", -- Sound: vapour rings stand along the dash and blow out
+	"dotline", -- Reality (2026-11-21): a line of halftone print dots pops along the flight
+	"pencil", -- Reality: a dashed pencil line is drawn along the way and rubbed out
+	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
 }
 FxPlan.HITS = {
 	"none",
@@ -543,6 +561,16 @@ FxPlan.HITS = {
 	"ping",
 	"deflect",
 	"bassring",
+	-- Reality (2026-11-21): a KAPOW starburst, an eraser's rub-out, rubber ducks squeaking up, arrows flipping
+	-- upside down, a paper ball crumpling, pixel blocks scattering, cardboard flaps folding flat, strips of torn paper
+	"kapow",
+	"erase",
+	"squeak",
+	"upsidedown",
+	"crumple",
+	"pixels",
+	"cardboard",
+	"papertear",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -581,10 +609,20 @@ FxPlan.FLAIRS = {
 	"fork", -- Sound: a tuning fork in the hand, its prongs ringing
 	"sonarsweep", -- Sound: a sonar sweep line turns round the hero
 	"speakers", -- Sound: two little speakers pop up at the shoulders and thump
+	"inkflick", -- Reality (2026-11-21): a stroke of ink is flicked off the fingertips
+	"outline", -- Reality: a pencil outline of the hero flickers round the body
+	"toypop", -- Reality: a jack-in-the-box spring pops up over the hand
+	"flip", -- Reality: a little panel turns over above the hand
+	"sketchpad", -- Reality: a sketchpad page hangs in front, a pencil line drawn across it
+	"glitch", -- Reality: the body's outline jumps aside in colour-shifted copies
+	"paperfold", -- Reality: a paper sheet folds open beside the hero like a pop-up book
+	"pagecurl", -- Reality: a giant page corner curls up behind the hero
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
 -- equalizer (Sound's Bassquake, 2026-11-21): equalizer bars pump along the screen's bottom edge for the drop
+-- comicpage (Reality's Page Tear, 2026-11-21): the screen turns into a comic page (thick ink panel borders, the
+-- world printed bolder: one ColorCorrection), a tear rips across it as the page is redrawn
 FxPlan.SCREENS = {
 	"none",
 	"flash",
@@ -598,6 +636,7 @@ FxPlan.SCREENS = {
 	"grey",
 	"dusk",
 	"equalizer",
+	"comicpage",
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)

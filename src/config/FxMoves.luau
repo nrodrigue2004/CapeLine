@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 176
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 184
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -44,6 +44,9 @@ return {
 			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
 			notes = { parts = 4, fx = { eqspark = 1 } }, -- musical notes tumble off the flight and float up (Sound)
 			machrings = { parts = 4, fx = { ripple = 1 } }, -- vapour rings stand along the dash and blow out (Sound)
+			dotline = { parts = 5, fx = { halftone = 1 } }, -- halftone print dots pop along the flight (Reality)
+			pencil = { parts = 6, fx = { paperbit = 1 } }, -- a dashed pencil line is drawn and rubbed out (Reality)
+			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -120,6 +123,15 @@ return {
 			ping = { parts = 2, fx = { ripple = 1, glow = 1 } }, -- a sonar ping blip and its echo ring
 			deflect = { parts = 3, fx = { ripple = 1, eqspark = 1 } }, -- a shot knocked back off a ringing wall
 			bassring = { parts = 4, fx = { ripple = 2, dust = 2 } }, -- a speaker's bass ring rolls out low
+			-- Reality (2026-11-21)
+			kapow = { parts = 5, fx = { halftone = 3 } }, -- a jagged KAPOW starburst in yellow and ink
+			erase = { parts = 4, fx = { paperbit = 2 } }, -- an eraser rubs the spot out, crumbs fly
+			squeak = { parts = 4, fx = { halftone = 2 } }, -- little rubber ducks squeak up out of the spot and pop
+			upsidedown = { parts = 4, fx = { glitchbit = 2 } }, -- two arrows flip upside down over the spot
+			crumple = { parts = 6, fx = { paperbit = 4, dust = 2 } }, -- a paper ball crumples and the scraps scatter
+			pixels = { parts = 6, fx = { glitchbit = 4 } }, -- pixel blocks in shifted colours scatter and blink
+			cardboard = { parts = 4, fx = { paperbit = 3 } }, -- cardboard flaps fold flat round the spot
+			papertear = { parts = 6, fx = { paperbit = 5, halftone = 3 } }, -- strips of torn paper curl up
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -160,6 +172,15 @@ return {
 			fork = { parts = 3, fx = { eqspark = 2 } }, -- a tuning fork in the hand, its prongs ringing
 			sonarsweep = { parts = 2, fx = { ripple = 1 } }, -- a sonar sweep line turns round the hero
 			speakers = { parts = 4, fx = { ripple = 1 } }, -- two little speakers pop up at the shoulders and thump
+			-- Reality (2026-11-21)
+			inkflick = { parts = 3, fx = { halftone = 1 } }, -- a stroke of ink is flicked off the fingertips
+			outline = { parts = 5, fx = { paperbit = 1 } }, -- a pencil outline of the hero flickers round the body
+			toypop = { parts = 4, fx = { halftone = 2 } }, -- a jack-in-the-box spring pops up over the hand
+			flip = { parts = 3, fx = { glitchbit = 1 } }, -- a little panel turns over above the hand
+			sketchpad = { parts = 4, fx = { paperbit = 1 } }, -- a sketchpad page hangs ahead, a line drawn across it
+			glitch = { parts = 4, fx = { glitchbit = 2 } }, -- the body's outline jumps aside in shifted copies
+			paperfold = { parts = 3, fx = { paperbit = 2 } }, -- a paper sheet folds open like a pop-up book
+			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -380,5 +401,16 @@ return {
 		EchoPulse = { flair = "sonarsweep", hit = "ping", cast = "sonar" },
 		SonicShield = { flair = "speakers", hit = "deflect", cast = "speakerdome" },
 		Bassquake = { flair = "burst", hit = "bassring", screen = "equalizer", size = 1.5 },
+		-- Reality (2026-11-21): every move its own flair, hit and trail over the path's comic panels, halftone pops and
+		-- the panel frame; the moves that need their own flourish swap it (duck box, flipped panel, sketched car, the
+		-- glitch, the cardboard flap)
+		PanelPop = { flair = "inkflick", hit = "kapow", trail = "dotline", size = 0.8 },
+		UnrealStep = { flair = "outline", hit = "erase", trail = "pencil" },
+		RubberReality = { flair = "toypop", hit = "squeak", cast = "duckbox", size = 1.2 },
+		FlipPanel = { flair = "flip", hit = "upsidedown", cast = "gravbox", size = 1.2 },
+		SketchDrop = { flair = "sketchpad", hit = "crumple", cast = "sketchcar", size = 1.2 },
+		GlitchSlice = { flair = "glitch", hit = "pixels", trail = "glitchtrail", cast = "glitchcut", size = 1.1 },
+		WhatIfDouble = { flair = "paperfold", hit = "cardboard", cast = "cutout" },
+		PageTear = { flair = "pagecurl", hit = "papertear", screen = "comicpage", size = 1.5 },
 	},
 }

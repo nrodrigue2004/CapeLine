@@ -16,6 +16,7 @@ return {
 		time_rewind = true,
 		dark_walk = true,
 		sound_echo = true,
+		reality_toy = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report
 	perfEvery = 60, -- seconds between a sampled device's perf reports
