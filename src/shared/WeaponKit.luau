@@ -1,4 +1,4 @@
--- WeaponKit: builds a weapon on a hero (nate's hero creator plan, 2026-11-16: 36 weapons, each with 4 model
+-- WeaponKit: builds a weapon on a hero (nate's hero creator plan, 2026-11-16: 36 weapons, 40 since 2026-11-21, each with 4 model
 -- styles, a finish, main/trim/glow colours, a glow strength and the hero's emblem). The server builds it on
 -- every hero so everyone sees it; the creator's preview builds the same model. Not pure (makes Instances).
 -- Specs are small welded parts on body parts by role (the LookKit roles), written for the standard blocky
@@ -274,6 +274,40 @@ local SPECS: { [number]: { Spec } } = {
 		S("rhand", V(0.14, 0.12, 1.0), CF(0.25, G, -0.5) * CFrame.Angles(0, math.rad(-35), 0), "p", BLADE),
 		S("rhand", V(0.14, 0.12, 1.0), CF(-0.25, G, -0.5) * CFrame.Angles(0, math.rad(35), 0), "p", BLADE),
 		S("rhand", V(0.16, 0.14, 0.16), CF(0, G, -0.9), "a", { glow = true }),
+	},
+	-- the arsenal 4 (2026-11-21). PLACEHOLDER ART until nate imports their meshes (art/blender/weapons.py)
+	[37] = { -- Trident: a long shaft, a crossbar and three tines, a pearl
+		S("rhand", V(0.2, 0.2, 5.8), CF(0, G, -1.6), "s"),
+		S("rhand", V(1.1, 0.16, 0.16), CF(0, G, -4.7), "p", BLADE),
+		S("rhand", V(0.14, 0.14, 1.6), CF(0, G, -5.45), "p", BLADE),
+		S("rhand", V(0.12, 0.12, 1.1), CF(0.5, G, -5.4), "p", BLADE),
+		S("rhand", V(0.12, 0.12, 1.1), CF(-0.5, G, -5.4), "p", BLADE),
+		S("rhand", V(0.26, 0.26, 0.26), CF(0, G + 0.13, -4.66), "a", { shape = "Ball", neon = true }),
+		S("rhand", V(0.3, 0.3, 0.12), CF(0, G, -4.3), "a", { glow = true }),
+		S("rhand", V(0.1, 0.4, 0.42), CF(0, G, -4.45), "p", { blade = true, emblem = true }), -- the tine socket
+	},
+	[38] = { -- Orb Scepter: a rod, a cage and the orb
+		S("rhand", V(0.2, 0.2, 2.5), CF(0, G, -0.65), "s"),
+		S("rhand", V(0.22, 0.22, 0.84), CF(0, G, 0), "s", METAL),
+		S("rhand", V(0.8, 0.8, 0.9), CF(0, G, -2.36), "p", { blade = true, mat = Enum.Material.Metal, alpha = 0.6 }),
+		S("rhand", V(0.62, 0.62, 0.62), CF(0, G, -2.36), "a", { shape = "Ball", neon = true }),
+		S("rhand", V(0.28, 0.28, 0.1), CF(0, G, -1.35), "a", { glow = true }),
+		S("rhand", V(0.1, 0.36, 0.4), CF(0, G, -1.75), "p", { blade = true, emblem = true }), -- the cage's collar
+	},
+	[39] = { -- Trick Cards: a fanned hand of cards, a case on the forearm
+		S("rhand", V(0.48, 0.7, 0.03), CF(-0.2, G - 0.35, -0.2) * rz(-25), "white"),
+		S("rhand", V(0.48, 0.7, 0.03), CF(0, G - 0.38, -0.23), "white"),
+		S("rhand", V(0.48, 0.7, 0.03), CF(0.2, G - 0.35, -0.26) * rz(25), "white"),
+		S("rhand", V(0.12, 0.18, 0.08), CF(0, G - 0.38, -0.23), "a", { glow = true }),
+		S("rlarm", V(1.08, 0.3, 1.08), CF(0, -0.18, 0), "s", { mat = Enum.Material.Fabric }),
+		S("rlarm", V(0.12, 0.5, 0.38), CF(0.58, -0.12, 0), "p", { blade = true, emblem = true }),
+	},
+	[40] = { -- Skyrend: a long hilt, a winged guard and an oversized slab of a blade
+		S("rhand", V(0.26, 0.26, 2.1), CF(0, G, 0.05), "s"),
+		S("rhand", V(0.42, 1.55, 0.4), CF(0, G, -1.02), "s", METAL),
+		S("rhand", V(0.16, 1.3, 5.6), CF(0, G - 0.02, -4.0), "p", BLADE),
+		S("rhand", V(0.18, 0.08, 5.0), CF(0, G - 0.68, -4.0), "a", { glow = true }),
+		S("rhand", V(0.24, 0.44, 0.44), CF(0, G, -1.7), "a", { shape = "Ball", neon = true }),
 	},
 }
 WeaponKit.SPECS = SPECS

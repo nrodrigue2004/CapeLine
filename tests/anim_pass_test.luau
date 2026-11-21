@@ -250,7 +250,9 @@ return function(T: any)
 	test("Anim pass: wind-ups by move", function()
 		local wc = HeroAnim.windupClip
 		check(wc(nil, nil) == "windup", "no row")
-		check(wc({ weapon = 11, shape = "arc" }, "two") == "windupHeavy", "heavy weapon")
+		check(wc({ weapon = 3, shape = "arc" }, "fists") == "windupHeavy", "heavy weapon")
+		-- two-handed weapons wind up with the off hand pinned on the weapon (2026-11-21): windupHeavy's pinned copy
+		check(string.sub(wc({ weapon = 11, shape = "arc" }, "two"), 1, 12) == "windupHeavy@", "two-handed wind-up")
 		check(wc({ weapon = 25, shape = "bolt" }, "ranged") == "windup", "aimed shot")
 		check(wc({ set = "Volt", slot = "super", shape = "bolt" }, nil) == "windupBoth", "super")
 		check(wc({ set = "Titan", slot = "skill", shape = "arc" }, nil) == "windupHeavy", "heavy path melee")

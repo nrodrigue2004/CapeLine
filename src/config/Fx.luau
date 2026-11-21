@@ -949,6 +949,10 @@ return {
 			thrown = "blade",
 			tether = "steel",
 			wind = "spirit",
+			tide = "water",
+			arcane = "psychic",
+			cards = "light",
+			colossal = "giant",
 		},
 		-- particles a second this device may emit (a burst over the budget is trimmed, never queued), and the
 		-- share of each count a preset draws
@@ -1220,6 +1224,42 @@ return {
 		},
 	},
 
+	-- Weapon move signatures (the arsenal 4, 2026-11-21, nate: "weapons across the same category have very similar
+	-- looking attacks/effects. Need more distinct/variety"): a weapon row's `sig` names its own cinematic moment,
+	-- drawn by Fx.WeaponSigFx on top of the shape and the weapon's look (a spinning water drill, a thrown trident flying
+	-- out and back, a geyser, forked lightning, orbs, a rune ward, cards that fan, stick and pop, stand up in a wall or
+	-- whirl in a storm, a giant crescent, a crater, a colossal ghost blade). Each row is what it costs at the high
+	-- preset: part-built pieces (FxLib.pieces scales them per preset) and particles by kind (scaled like FxPlan.plan);
+	-- `hit` is what lands on each robot it hits, `screen` a caster-only screen moment (skipped with Reduce flashing).
+	-- tests/weapons4_test.luau checks every sig is drawn, unique inside its weapon and inside the phone budget.
+	-- PLACEHOLDER ART: part-built shapes and the effects library's sheets until the VFX pass.
+	weaponSigs = {
+		-- Trident
+		tines = { parts = 3, fx = { bubble = 2 } }, -- three water streaks off the tines
+		drill = { parts = 8, fx = { bubble = 4, wisp = 2 } }, -- a spinning spiral of water rings along the drive
+		recall = { parts = 4, fx = { bubble = 3 }, hit = { bubble = 2 } }, -- the trident flies out, spins, comes home
+		geyser = { parts = 6, fx = { bubble = 6, cloud = 2 } }, -- a column of sea water bursts out of the street
+		fork = { parts = 7, fx = { crackle = 2, spark = 6 }, hit = { spark = 3 } }, -- three forks of lightning sweep out
+		-- Orb Scepter
+		orbBolt = { parts = 2, fx = { wisp = 2 } }, -- a glowing orb with a halo
+		seekers = { parts = 3, fx = { glyph = 1, wisp = 2 } }, -- three small orbs peel off and curve out
+		orbit = { parts = 2, fx = { wisp = 1 }, hit = { spark = 3 } }, -- the wisp circles the hero and zaps
+		ward = { parts = 7, fx = { rune = 1, glyph = 2 } }, -- a rune circle with six glyph pillars round its rim
+		nova = { parts = 5, fx = { wisp = 6, implode = 1 }, screen = "flash" }, -- the orb rises, shrinks and bursts
+		-- Trick Cards
+		card = { parts = 1, fx = { star = 1 } }, -- one spinning card
+		fan = { parts = 7, fx = { star = 2 } }, -- seven cards fan out flat
+		sticky = { parts = 2, fx = { star = 1 }, hit = { star = 4, hex = 3 } }, -- a card sticks, blinks and pops
+		wall = { parts = 8, fx = { dust = 3 } }, -- giant cards burst up out of the street in a row
+		storm = { parts = 12, fx = { star = 3, cloud = 1 } }, -- a whirlwind of cards
+		-- Skyrend
+		rend = { parts = 1, fx = { slash = 2 } }, -- a heavy afterimage of the swing
+		cleave = { parts = 5, fx = { dust = 4, slash = 3 } }, -- a giant crescent and the street cracked along it
+		crash = { parts = 8, fx = { rock = 4, dust = 6, scorch = 1 } }, -- a crater, a shock ring and rocks thrown up
+		crescent = { parts = 3, fx = { slash = 3, ember = 2 } }, -- a towering crescent of light flies out
+		skyrend = { parts = 6, fx = { ember = 6, dust = 6, slash = 4 }, screen = "slash" }, -- a colossal ghost blade falls
+	},
+
 	-- Weapon moves' own looks (the weapons polish pass, 2026-11-19; the follow-up "weapon moves still use the
 	-- steel power visuals"): each weapon draws its family's look or its own, with a colour, an element for the
 	-- effects library and the same piece, head, mark and dash names the paths use (CombatFx). CombatClient hands
@@ -1316,6 +1356,39 @@ return {
 				dash = "afterimage",
 				words = { "FWOOSH!", "SWISH!", "HWOOOSH!" },
 			},
+			-- the arsenal 4 (2026-11-21): each its own colour and pieces; their moves' signatures are weaponSigs below
+			tide = { -- the Trident: sea water and storm
+				color = { 70, 215, 255 },
+				piece = "drop",
+				head = "spike",
+				mark = "crown",
+				dash = "trail",
+				words = { "SPLOOSH!", "SHUNK!", "KA-SPLASH!" },
+			},
+			arcane = { -- the Orb Scepter: violet orb light
+				color = { 185, 130, 255 },
+				piece = "ring",
+				head = "kiorb",
+				mark = "sigil",
+				dash = "trail",
+				words = { "ZWING!", "FZZT!", "KA-ZOOM!" },
+			},
+			cards = { -- the Trick Cards: hot pink and gold
+				color = { 255, 80, 140 },
+				piece = "plate",
+				head = "none",
+				mark = "prism",
+				dash = "afterimage",
+				words = { "FLICK!", "SHUFFLE!", "FULL HOUSE!" },
+			},
+			colossal = { -- Skyrend: molten orange steel
+				color = { 255, 130, 60 },
+				piece = "shard",
+				head = "none",
+				mark = "quake",
+				dash = "plow",
+				words = { "SHRANG!", "KRA-KOOM!", "SKY-REND!" },
+			},
 		},
 		-- by family, then the weapons that read their own way (weapon ids, Config.Weapons.list)
 		family = {
@@ -1340,6 +1413,10 @@ return {
 			[31] = "thrown", -- Throwing Stars
 			[33] = "wind", -- War Fan
 			[36] = "thrown", -- Boomerang
+			[37] = "tide", -- Trident
+			[38] = "arcane", -- Orb Scepter
+			[39] = "cards", -- Trick Cards
+			[40] = "colossal", -- Skyrend
 		},
 	},
 	-- Gap polish (2026-11-19): the fast-travel flight, the gadgets, the ice pieces and the thrown crate. Numbers

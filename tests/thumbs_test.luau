@@ -70,7 +70,17 @@ return function(T: any)
 		end
 		check(count >= 400, count .. " cells")
 		for i, id in Th.sheets do
-			check(type(id) == "number" and id > 0, "sheet " .. i .. " uploaded")
+			-- the arsenal 4's sheet (2026-11-21) may wait for nate's upload: the last sheet, holding only their tiles
+			-- (ThumbMap shows a text tile for an id of 0 until then)
+			local pending = id == 0 and i == #Th.sheets
+			if pending then
+				for key, c in Th.cells do
+					if (c - 1) // (Th.per * Th.per) + 1 == i then
+						check(string.match(key, "^weapon/%d+$") ~= nil, key .. ": only new weapons on the pending sheet")
+					end
+				end
+			end
+			check(type(id) == "number" and (id > 0 or pending), "sheet " .. i .. " uploaded")
 			check(fs.isFile(string.format("art/export/thumbs/Thumbs_%d.png", i)), "sheet " .. i .. " on disk")
 			local pic = ThumbMap.pic(Config, (next(Th.cells)))
 			check(pic == nil or (pic.w == 128 and pic.x % 128 == 0 and pic.y % 128 == 0), "a pic is one cell")

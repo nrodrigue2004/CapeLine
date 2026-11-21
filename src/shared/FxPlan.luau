@@ -65,6 +65,49 @@ local function weaponRow(F: any, look: string): any?
 end
 FxPlan.weaponRow = weaponRow
 
+-- Weapon move signatures (the arsenal 4, 2026-11-21; Config.Fx.weaponSigs, drawn by Fx.WeaponSigFx): the names a
+-- weapon row's `sig` may use (WeaponSigFx has one drawing each; tests check both sides) and what one costs on a preset
+FxPlan.SIGS = {
+	"tines",
+	"drill",
+	"recall",
+	"geyser",
+	"fork",
+	"orbBolt",
+	"seekers",
+	"orbit",
+	"ward",
+	"nova",
+	"card",
+	"fan",
+	"sticky",
+	"wall",
+	"storm",
+	"rend",
+	"cleave",
+	"crash",
+	"crescent",
+	"skyrend",
+}
+
+-- a signature's cost on a preset: particles and pieces for the cast, plus `targets` hits' own particles
+function FxPlan.sigCost(F: any, name: string, preset: string, targets: number?): (number, number)
+	local row = F.weaponSigs and F.weaponSigs[name]
+	if not row then
+		return 0, 0
+	end
+	local L = F.lib
+	local share = L.scale[preset] or L.scale.medium
+	local particles = 0
+	for _, n in row.fx do
+		particles += FxPlan.count(n, share)
+	end
+	for _, n in row.hit or {} do
+		particles += FxPlan.count(n, share) * (targets or 0)
+	end
+	return particles, if row.parts > 0 then FxPlan.pieces(L, preset, row.parts) else 0
+end
+
 -- the kinds and counts for an element's moment ("impact", "trail" or "burst"), scaled by the preset share
 -- and a size factor (a crit or a super draws more). Kinds are sorted so the plan is the same every time.
 function FxPlan.plan(L: any, element: string, moment: string, share: number, scale: number?): { Emit }

@@ -110,8 +110,12 @@ return function(T: any)
 			end
 		end
 		-- bosses-3: 3 boss markers at the end; the Beast path's 8 powers (2026-11-21) on their own new sheet (9), then
-		-- the Nature path's 8 (2026-11-21) on another (10), so the sheets uploaded before never change
-		check(count == 203 + 129 + 8 + 8, "348 cells (got " .. count .. ")")
+		-- the Nature path's 8 (2026-11-21) on another (10), then the arsenal 4 weapons (2026-11-21) on another (11),
+		-- so the sheets uploaded before never change
+		check(count == 203 + 129 + 8 + 8 + 4, "352 cells (got " .. count .. ")")
+		for _, wid in { 37, 38, 39, 40 } do
+			check(IC.weapon[wid][1] == #IC.sheets, "weapon " .. wid .. " is on the new last sheet")
+		end
 		for _, id in
 			{
 				"ThornVolley",
@@ -125,8 +129,8 @@ return function(T: any)
 			}
 		do
 			check(
-				IC.ability[id][1] == #IC.sheets,
-				id .. " is on the new last sheet (the uploaded sheets never change)"
+				IC.ability[id][1] == 10,
+				id .. " stays on the Nature sheet (10; the uploaded sheets never change)"
 			)
 		end
 		for _, id in

@@ -9724,6 +9724,26 @@
       "id": 36,
       "key": "weapon/36",
       "name": "Boomerang"
+    },
+    {
+      "id": 37,
+      "key": "weapon/37",
+      "name": "Trident"
+    },
+    {
+      "id": 38,
+      "key": "weapon/38",
+      "name": "Orb Scepter"
+    },
+    {
+      "id": 39,
+      "key": "weapon/39",
+      "name": "Trick Cards"
+    },
+    {
+      "id": 40,
+      "key": "weapon/40",
+      "name": "Skyrend"
     }
   ]
 }

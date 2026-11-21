@@ -1,4 +1,4 @@
-# weapons.py: the 36 playable weapons as Blender meshes (2026-11-18), in place of the blocks, balls and cylinders
+# weapons.py: the 40 playable weapons as Blender meshes (2026-11-18), in place of the blocks, balls and cylinders
 # Shared.WeaponKit welds to the hands today. Until nate imports them the game keeps those parts; once
 # ReplicatedStorage.Art.Weapons holds every mesh of a weapon (all or nothing, as Shared.SetPieceKit), WeaponKit
 # welds the meshes instead (Shared.WeaponMesh picks them per style).
@@ -334,7 +334,7 @@ PIVOT = {"rhand": (0, G, 0), "lhand": (0, G, 0), "rlarm": (0, 0, 0), "llarm": (0
 GRIP = {}  # id -> (at, (x, y, z) legacy): where the hand holds it
 # the two-handed weapons' second hand (pt-fit 2026-11-19): where the left hand should close on the handle, in the
 # right hand's frame before the hold (pommel side +z, blade side -z), for HeroAnim's two-handed stances to reach
-GRIP2 = {11: 0.55, 12: 0.85, 13: 0.7, 14: -1.85, 15: 0.85, 16: -1.7}
+GRIP2 = {11: 0.55, 12: 0.85, 13: 0.7, 14: -1.85, 15: 0.85, 16: -1.7, 37: -1.85, 40: 0.65}
 
 
 def weapon(wid, name, hold=None, aim=("rhand", (0, 0, -1)), face=None, grip_at=None):
@@ -1176,6 +1176,134 @@ def w_rang(st):
     return roll(out, 55)
 
 
+# ---------------------------------------------------------------- the arsenal 4 (nate 2026-11-21, Everything Left 801)
+# 37 Trident: a sea-bronze shaft with a crescent crossbar, three barbed tines and a pearl set in the bar; held in both
+# hands along the arm like the spear (GRIP2: the left hand ahead on the shaft)
+@weapon(37, "Trident", hold=ALONG)
+def w_trident(st):
+    shaft = T([(0, G, 1.25), (0, G, -4.5)], [0.11, 0.1], segs=8)
+    butt = [C(0.13, 0.24, 0, G, 1.28, segs=8, axis="z"), T([(0, G, 1.4), (0, G, 1.78)], [0.1, 0.0], segs=6)]
+    wraps = [grip(0.35, -0.35, 0.115, ridges=3), grip(-1.6, -2.1, 0.11, ridges=2), C(0.13, 0.22, 0, G, -4.45, segs=8,
+                                                                                         axis="z")]
+    sp = 0.62 if st == "b" else 0.5
+    r0 = 0.085 if st == "b" else 0.07
+    bar = T([(-sp, G, -4.95), (-sp * 0.55, G, -4.68), (0, G, -4.58), (sp * 0.55, G, -4.68), (sp, G, -4.95)],
+            [r0, r0 * 1.2, r0 * 1.45, r0 * 1.2, r0], segs=6)
+    tines = [T([(0, G, -4.6), (0, G, -5.55), (0, G, -6.35)], [r0 * 1.45, r0 * 1.1, 0.0], segs=7)]
+    # the centre tine's leaf tip, flat across x so it reads from behind the hero
+    tines.append(T([(-0.16, G, -5.75), (0, G, -5.62), (0.16, G, -5.75)], [0.03, 0.06, 0.03], segs=5))
+    barbs = []
+    for sx in (-1, 1):
+        x0 = sx * sp
+        tines.append(T([(x0, G, -4.95), (x0 * 1.06, G, -5.35), (x0 * 0.92, G, -5.75), (x0 * 0.78, G, -6.0)],
+                       [r0, r0 * 0.85, r0 * 0.5, 0.0], segs=6))
+        barbs.append(T([(x0 * 0.95, G, -5.62), (x0 * 0.95 + sx * 0.17, G, -5.42)], [0.045, 0.0], segs=5))
+        barbs.append(T([(0, G, -6.0), (sx * 0.16, G, -5.82)], [0.04, 0.0], segs=5))
+        if st == "j":  # Jagged: saw barbs down each tine
+            for z in (-5.15, -5.35):
+                barbs.append(T([(x0 * 1.04, G, z), (x0 * 1.04 + sx * 0.14, G, z + 0.14)], [0.04, 0.0], segs=4))
+            barbs.append(T([(0, G, -5.2), (sx * 0.15, G, -5.05)], [0.04, 0.0], segs=4))
+    ring = TOR(0.13, 0.045, 0, G, -4.3, axis="z", segs=12, csegs=4)
+    pearl = ball(0.13 if st != "b" else 0.16, 0, G + 0.13, -4.66, segs=10, rings=6)
+    return [P("Head", [bar, tines, barbs], "p", blade=True), P("Shaft", shaft, "s"),
+            P("Fittings", [butt, wraps], "s", mat="Metal"), P("Pearl", pearl, "a", neon=True),
+            P("Glow", ring, "a", glow=True)]
+
+
+# 38 Orb Scepter: a short rod with a wrapped grip, a four-pronged cage at its head and a glowing orb in it
+@weapon(38, "Orb Scepter", hold=BLADE45)
+def w_scepter(st):
+    big = st == "b"
+    rod = [T([(0, G, 0.55), (0, G, -0.6), (0, G, -1.9)], [0.1, 0.095, 0.11], segs=8),
+           ball(0.15, 0, G, 0.62, segs=10, rings=6)]
+    grip_ = grip(0.42, -0.42, 0.115, ridges=3)
+    collar = [C(0.16, 0.18, 0, G, -1.9, segs=10, axis="z"), TOR(0.15, 0.04, 0, G, -0.6, axis="z", segs=12, csegs=4)]
+    orb_r = 0.38 if big else 0.31
+    oz = -2.42 if big else -2.36
+    prongs = []
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        c, s_ = math.cos(a), math.sin(a)
+        w = orb_r + 0.1
+        prongs.append(T([(0.15 * c, G + 0.15 * s_, -1.98), (w * c, G + w * s_, oz + 0.1), (w * 0.9 * c, G + w * 0.9 * s_, oz - 0.2),
+                         (0.12 * c, G + 0.12 * s_, oz - orb_r - 0.12)], [0.06, 0.05, 0.04, 0.02], segs=6))
+        if st == "j":  # Jagged: a thorn off each prong
+            prongs.append(T([(w * c, G + w * s_, oz), ((w + 0.22) * c, G + (w + 0.22) * s_, oz - 0.1)], [0.04, 0.0],
+                            segs=4))
+    tip = T([(0, G, oz - orb_r - 0.1), (0, G, oz - orb_r - 0.42)], [0.06, 0.0], segs=6)
+    orb = ball(orb_r, 0, G, oz, segs=14, rings=10)
+    rings_ = [TOR(0.12, 0.035, 0, G, z, axis="z", segs=12, csegs=4) for z in (-1.2, -1.5)]
+    return [P("Cage", [prongs, tip], "p", blade=True), P("Rod", rod, "s", mat="Wood"),
+            P("Fittings", [grip_, collar], "s", mat="Metal"), P("Orb", orb, "a", neon=True, emblem=False),
+            P("Glow", rings_, "a", glow=True)]
+
+
+# 39 Trick Cards: a fanned hand of five oversized cards at the fingertips (faces white, a bold frame, glowing pips) and a
+# card case strapped round the forearm
+@weapon(39, "Trick Cards", hold={})
+def w_cards(st):
+    n = 6 if st == "b" else 5
+    cw, ch = (0.56, 0.8) if st == "b" else (0.48, 0.7)
+    pv = (0, G - 0.05, -0.18)
+    faces, frames, pips = [], [], []
+    for i in range(n):
+        ang = -34 + 68 * i / (n - 1)
+        z = -0.18 - 0.03 * i  # stacked a little apart so the faces never fight
+        y = G - 0.05 - ch / 2 + 0.06
+        card = box(cw, ch, 0.03, 0, y, z, bev=0.012)
+        fr = [box(cw * 0.86, 0.05, 0.036, 0, y + ch * 0.4, z), box(cw * 0.86, 0.05, 0.036, 0, y - ch * 0.4, z),
+              box(0.05, ch * 0.8, 0.036, cw * 0.4, y, z), box(0.05, ch * 0.8, 0.036, -cw * 0.4, y, z)]
+        if st == "j":  # Jagged: notched corners
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    fr.append(T([(sx * cw * 0.42, y + sy * ch * 0.42, z), (sx * (cw * 0.42 + 0.12), y + sy * (ch * 0.42 + 0.1), z)],
+                                [0.03, 0.0], segs=4))
+        # a diamond pip in the middle of each card (both faces)
+        pip = rings_mesh([[(0, y + 0.13, z - 0.03), (0.09, y, z - 0.03), (0, y - 0.13, z - 0.03), (-0.09, y, z - 0.03)],
+                          [(0, y + 0.13, z + 0.03), (0.09, y, z + 0.03), (0, y - 0.13, z + 0.03), (-0.09, y, z + 0.03)]])
+        for ob in [card] + fr + [pip]:
+            turn(ob, "z", ang, pv)
+        faces.append(card)
+        frames += fr
+        pips.append(pip)
+    case = box(1.08, 0.3, 1.08, 0, -0.18, 0, bev=0.05)
+    lid = box(0.12, 0.5, 0.38, 0.58, -0.12, 0, bev=0.03)
+    return [P("Cards", faces, "white"), P("Frames", frames, "p", blade=True), P("Pips", pips, "a", glow=True),
+            P("Case", case, "s", at="rlarm", mat="Leather"), P("Lid", lid, "p", at="rlarm", emblem=True)]
+
+
+# 40 Skyrend: an oversized slab of a blade (an anime-style great blade, our own shape): a long straight edge, a clipped
+# tip, a stepped spine, a ring window with a glowing core near the base, a rune groove and a chunky winged guard on a
+# long two-hand hilt (GRIP2: the left hand on the pommel side)
+@weapon(40, "Skyrend", hold=BLADE45)
+def w_skyrend(st):
+    k = 1.22 if st == "b" else 1.0
+    top, bot = G + 0.62 * k, G - 0.66 * k
+    outline = [(-1.15, top), (-1.55, top + 0.08 * k), (-5.0, top + 0.08 * k), (-5.25, top - 0.06 * k), (-6.55, top - 0.06 * k),
+               (-7.05, top - 0.42 * k), (-6.7, bot + 0.1 * k), (-1.55, bot), (-1.15, bot + 0.1 * k)]
+    if st == "j":  # Jagged: saw teeth along the spine
+        teeth = []
+        for i in range(7):
+            z0 = -1.8 - i * 0.5
+            teeth += [(z0, top + 0.08 * k), (z0 - 0.18, top + 0.3 * k), (z0 - 0.34, top + 0.08 * k)]
+        outline = outline[:2] + teeth + outline[2:]
+    bl = plate(outline, 0, 0.16 if st != "b" else 0.2)
+    kit.shade_auto(bl, 35)
+    spine = box(0.24, 0.12 * k, 3.5, 0, top + 0.02, -3.25, bev=0.03)
+    edge = edge_line([(0, bot - 0.012, z) for z in (-1.6, -3.0, -4.5, -6.0, -6.65)] + [(0, bot + 0.12 * k, -6.75)], 0.045)
+    groove = [box(0.18, 0.06, 3.6, 0, G + 0.02, -3.85, bev=0.01)]
+    window = TOR(0.3 * k, 0.07, 0, G + 0.02, -1.7, axis="x", segs=16, csegs=5)
+    core = ball(0.22 * k, 0, G + 0.02, -1.7, sc=(0.6, 1, 1), segs=12, rings=8)
+    hilt = [grip(1.05, -0.95, 0.13, ridges=7), ball(0.22, 0, G, 1.15, sc=(1, 1, 1.25), segs=10, rings=6)]
+    guard = [box(0.42, 1.55 * k, 0.4, 0, G - 0.03, -1.02, bev=0.08)]
+    for sy in (-1, 1):
+        guard.append(T([(0, G + sy * 0.7 * k, -1.02), (0, G + sy * 0.95 * k, -0.82), (0, G + sy * 1.05 * k, -0.55)],
+                       [0.12, 0.09, 0.0], segs=6))
+    return [P("Blade", [bl, spine], "p", blade=True), P("Hilt", hilt, "s", mat="Leather"),
+            P("Guard", [guard, window], "s", mat="Metal"), P("Core", core, "a", neon=True),
+            P("Edge", edge, "a", glow=True), P("Runes", groove, "a", glow=True)]
+
+
 def roll(pieces, deg):
     """Turn a flat weapon about its own pointing line (the grip line, z) so it reads from the side and the front."""
     for p in pieces:
@@ -1669,6 +1797,8 @@ if THUMBS:
         legacy = BUILT[wid]["legacy"]
         rights = {p.name[:-1] for p in legacy if p.name.endswith("R")}
         shown = [p for p in legacy if not (p.name.endswith("L") and p.name[:-1] in rights)]
+        if wid == 39:
+            shown = [p for p in shown if p.at != "rlarm"]  # Trick Cards: the fanned hand, not the forearm case
         placed = []
         for p in shown:
             M = Matrix.Translation(Vector(rb(*RIG[ROLE_PART[p.at]][1])))

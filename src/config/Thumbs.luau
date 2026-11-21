@@ -18,6 +18,7 @@ return {
 		80310732398643,
 		136959332291287,
 		118432732715464,
+		0,
 	},
 	cells = {
 		["suit/plain"] = 1,
@@ -610,5 +611,9 @@ return {
 		["backpack/cp_bladehalo"] = 623,
 		["backpack/cp_spearhalo"] = 624,
 		["backpack/cp_shell"] = 625,
+		["weapon/37"] = 641,
+		["weapon/38"] = 642,
+		["weapon/39"] = 643,
+		["weapon/40"] = 644,
 	},
 }

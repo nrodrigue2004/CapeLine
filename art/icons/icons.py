@@ -43,6 +43,7 @@ from symbols import SYM  # noqa: E402
 import symbols2  # noqa: E402,F401  (gap-icons2: the second set's symbols join SYM)
 import symbols3  # noqa: E402,F401  (the Beast path's symbols, 2026-11-21)
 import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
+import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -158,6 +159,8 @@ WEAPON = {
     21: "w_nunchucks", 22: "w_roundshield", 23: "w_towershield", 24: "w_swordshield", 25: "w_pistol",
     26: "w_twinblasters", 27: "w_rifle", 28: "w_bow", 29: "w_crossbow", 30: "w_cannon", 31: "w_stars",
     32: "w_whip", 33: "w_fan", 34: "w_yoyo", 35: "w_ropedart", 36: "w_boomerang",
+    # the arsenal 4 (2026-11-21): on a sheet of their own after every other set (symbols_weapons.py)
+    37: "w_trident", 38: "w_scepter", 39: "w_cards", 40: "w_skyrend",
 }
 MOVE = {"M1": "b_combo", "Z": "b_move1", "X": "b_move2", "C": "b_move3", "V": "b_move4"}
 MOBILITY = {"flight": "m_flight", "speed": "m_speed", "leap": "m_leap", "acrobat": "m_acrobat",
@@ -655,7 +658,10 @@ def build():
     # (uploaded on destroy-all) stays byte-identical too
     later = [a for a in abil if 136 < a["num"] <= 144]
     nature = [a for a in abil if a["num"] > 144]
-    assert len(weps) == 36, len(weps)
+    assert len(weps) == 40, len(weps)
+    # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
+    new_weps = [w for w in weps if w[0] > 36]
+    weps = [w for w in weps if w[0] <= 36]
 
     # every ability has a symbol, and no two powers in one path share one
     seen = {}
@@ -735,6 +741,12 @@ def build():
         ring = GOLD if a["slot"] == "super" else None
         cells5.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     placed += [(fifth + i, c) for i, c in enumerate(cells5)]
+    # the arsenal 4's weapons (2026-11-21) on a fresh sheet after every other set, so no uploaded sheet changes
+    last = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_w = []
+    for n, f, _ in new_weps:
+        cells_w.append(("weapon", n, disc_icon(FAMILY_BG[f], "weapon", WEAPON[n], scale=0.96), "weapon"))
+    placed += [(last + i, c) for i, c in enumerate(cells_w)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -751,7 +763,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5)
+    contact(cells + cells3 + cells4 + cells5 + cells_w)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 
@@ -775,7 +787,7 @@ def write_config(files, layout, slots, mobility, gadgets):
     L.append("\t},")
     groups = [
         ("ability", "every power (Config.Abilities.list), by ability id", None),
-        ("weapon", "the 36 weapons' silhouettes, by weapon id", None),
+        ("weapon", "the 40 weapons' silhouettes, by weapon id", None),
         ("move", "a weapon move's badge (laid on the weapon's icon): the combo and Z X C V", ["M1", "Z", "X", "C", "V"]),
         ("mobility", "the 5 mobility picks (Config.Move.mobilityOrder)", mobility),
         ("gadget", "the 4 gadgets (Config.Gear.gadgetOrder)", gadgets),

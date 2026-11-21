@@ -164,7 +164,7 @@ return function(T: any)
 		"Test Lab: a lab weapon is any of the 36 with Z X C V open; cooldowns and stamina switches",
 		function()
 			local lab = LabRules.new(newHero())
-			check(#Config.Weapons.list == 36, "36 weapons")
+			check(#Config.Weapons.list == 40, "40 weapons")
 			for _, row in Config.Weapons.list do
 				local id = row[1]
 				check(LabRules.weaponOk(Config, id), "weapon " .. id .. " may be carried")

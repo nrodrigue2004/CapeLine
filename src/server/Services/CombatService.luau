@@ -1738,6 +1738,11 @@ local function stepFields(now: number)
 			for _, c in inside do
 				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, nil)
 			end
+			if eff.zapStruct and eff.single and inside[1] then
+				-- the Orb Scepter's wisp (2026-11-21): each zap cracks the street and walls at the robot it hits
+				local c = inside[1]
+				structural({ structDmg = eff.zapStruct }, Vector3.new(c.x, c.y, c.z), 5, 2, hero)
+			end
 			if eff.allyHeal then
 				-- Healing Rain, Ward Totem, Fix-It Drone: heroes inside heal a part of their health each tick
 				for _, h in heroesNear(f.pos, f.radius, hero) do

@@ -1227,6 +1227,9 @@ local HOLD_WEAPON: { [number]: string } = {
 	[31] = "holdOne", -- Throwing Stars
 	[33] = "holdOne", -- War Fan
 	[36] = "holdOne", -- Boomerang
+	[37] = "holdPole", -- Trident
+	[38] = "holdOne", -- Orb Scepter
+	[39] = "holdOne", -- Trick Cards
 }
 HeroAnim.HOLD_FAMILY = HOLD_FAMILY
 HeroAnim.HOLD_WEAPON = HOLD_WEAPON
@@ -1713,8 +1716,35 @@ local WEAPON_MOVES: { [number]: Moves } = {
 		"fanThrow",
 		"spinThrow"
 	),
+	-- the arsenal 4 (2026-11-21): every move its own clip (Shared.HeroMoves)
+	[37] = W(
+		{ "tideJab", "thrust", "tideRise", "thrustLunge" },
+		"drillSpin",
+		"tridentHurl",
+		"tridentPlunge",
+		"tempestSweep"
+	),
+	[38] = W(
+		{ "orbPoint", "orbSwirl", "orbPoint", "orbThrust" },
+		"orbFlourish",
+		"orbRaise",
+		"wardPlant",
+		"orbNovaCast"
+	),
+	[39] = W({ "cardFlick", "cardFlickL", "cardFlick", "cardSnap" }, "cardFan", "cardDart", "cardSlam", "cardStorm"),
+	[40] = W(
+		{ "heavy", "rendCross", "heavyRise", "rendFinisher" },
+		"mountainCleave",
+		"skyfallCrash",
+		"crescentGale",
+		"skyRend"
+	),
 }
 HeroAnim.WEAPON_MOVES = WEAPON_MOVES
+-- a two-handed weapon's own wind-up (the heavy wind-up with the off hand pinned on it), by weapon id; filled with the
+-- two-handed copies below
+local WINDUP_WEAPON: { [number]: string } = {}
+HeroAnim.WINDUP_WEAPON = WINDUP_WEAPON
 
 -- The gadgets (GadgetClient: yours at once, others' from GadgetResult)
 HeroAnim.GADGET_CLIPS = {
@@ -1808,6 +1838,9 @@ local HEAVY_SETS = { Titan = true, Juggernaut = true, Colossus = true, Earth = t
 function HeroAnim.windupClip(row: any?, family: string?): string
 	if not row then
 		return "windup"
+	end
+	if row.weapon and WINDUP_WEAPON[row.weapon] then
+		return WINDUP_WEAPON[row.weapon]
 	end
 	if row.weapon then
 		if family == "two" or family == "one" or family == "fists" or family == "shield" then
@@ -1911,9 +1944,12 @@ HeroAnim.TWO_HAND_WEAPON = {
 	[16] = "pole", -- Bo Staff
 	[27] = "long", -- Blaster Rifle
 	[29] = "long", -- Crossbow
+	[37] = "pole", -- Trident
+	[40] = "hilt", -- Skyrend
 } :: { [number]: string }
 -- moves where the off hand lets go of the weapon (it is thrown, or one hand swings it out)
-HeroAnim.ONE_HAND_MOVES = { hammerToss = true, fireWhip = true, sweepKick = true } :: { [string]: boolean }
+HeroAnim.ONE_HAND_MOVES =
+	{ hammerToss = true, fireWhip = true, sweepKick = true, tridentHurl = true } :: { [string]: boolean }
 -- clips that hold a grabbed robot in both hands (HeroAnimator plays them by name)
 HeroAnim.ROBOT_SWINGS = { "robotHold", "robotSwing", "robotSwingBack", "robotSlam" }
 do
@@ -2008,6 +2044,9 @@ do
 		local stance = HeroAnim.holdClip(id, if class == "long" then "ranged" else "two")
 		if stance and class ~= "long" then
 			HOLD_WEAPON[id] = pinned(stance, class, id)
+			-- a cast time's heavy wind-up keeps both hands on the shaft or hilt too (2026-11-21, nate: "his arms get
+			-- twisted up" on two-handed moves; the wind-up was the last two-handed pose with a free off hand)
+			WINDUP_WEAPON[id] = pinned("windupHeavy", class, id)
 		end
 	end
 	for _, name in HeroAnim.ROBOT_SWINGS do

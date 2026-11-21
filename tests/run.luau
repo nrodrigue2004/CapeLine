@@ -7178,12 +7178,12 @@ test("Art: robot mesh fits are sane and match the renderer's pieces", function()
 end)
 
 test(
-	"Creator plan: 36 weapons in 7 families, Exotic ones sold for Robux only, the rest on the Rack",
+	"Creator plan: 40 weapons in 7 families, Exotic ones sold for Robux only, the rest on the Rack",
 	function()
 		local WeaponRules = require("../src/shared/WeaponRules")
 		local W = Config.Weapons
 		local list = WeaponRules.list(Config)
-		check(#list == 36, "36 weapons")
+		check(#list == 40, "40 weapons (the arsenal 4 since 2026-11-21)")
 		local perFamily, names = {}, {}
 		for id, w in list do
 			check(w.id == id, "ids match their place")
@@ -7209,11 +7209,11 @@ test(
 				check(list[row.weapon].family == "exotic", key .. ": only Exotic weapons are sold for Robux")
 			end
 		end
-		local want = { fists = 4, one = 6, two = 6, dual = 5, shield = 3, ranged = 7, exotic = 5 }
+		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 9, exotic = 5 }
 		for _, f in W.families do
 			check(perFamily[f.id] == want[f.id], f.name .. " count")
 		end
-		check(#W.playable == 36, "all 36 weapons are playable")
+		check(#W.playable == 40, "all 40 weapons are playable")
 		local seen = {}
 		for _, id in W.playable do
 			seen[list[id].family] = true
@@ -7530,13 +7530,14 @@ test(
 	end
 )
 
-test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
+test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
 	check(#A.order == 152, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
+	SHAPES.leap = true -- Skyrend's Skyfall Crash (2026-11-21)
 	local nums, rows = {}, 0
 	for _, id in W.playable do
 		for k, key in { "M1", "Z", "X", "C", "V" } do
@@ -7572,7 +7573,7 @@ test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, open
 			end
 		end
 	end
-	check(rows == 36 * 5, "180 weapon moves")
+	check(rows == 40 * 5, "200 weapon moves")
 	for wid in W.skills do
 		check(WeaponRules.playable(Config, wid), "only playable weapons have moves")
 	end
@@ -7700,7 +7701,7 @@ test(
 			check(HeroAnim.CLIPS[c] ~= nil, row.id .. " plays " .. tostring(c))
 		end
 		check(count >= 136 + 36 * 5, "checked every power and weapon move")
-		for wid = 1, 36 do
+		for wid = 1, #Config.Weapons.list do
 			local m1 = Config.Abilities.list["W" .. wid .. "M1"]
 			if m1 then
 				local a = HeroAnim.castClip(m1, fam[wid], 1)
@@ -23425,7 +23426,9 @@ end);
 -- the Nature path (2026-11-21): the Elemental's 6th, its minions and party heal; ONLY="Nature"
 (require :: any)("./nature_test")({ test = test, check = check, Config = Config });
 -- eye beams and the Rage perk (2026-11-21, own file): ONLY="Eye beams" or ONLY="Rage"
-(require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config })
+(require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config });
+-- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
+(require :: any)("./weapons4_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
