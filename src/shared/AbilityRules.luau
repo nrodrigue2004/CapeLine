@@ -65,6 +65,13 @@ function AbilityRules.effective(
 		return eff
 	end
 	local isSuper = row.slot == "super"
+	if isSuper and A.superMult then
+		for _, k in SCALED do
+			if type(eff[k]) == "number" then
+				eff[k] *= A.superMult
+			end
+		end
+	end
 	if r >= 2 then
 		for _, k in SCALED do
 			if eff[k] then

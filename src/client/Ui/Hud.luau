@@ -95,6 +95,24 @@ for id, row in A do
 	end
 	ShortName[id] = string.upper(w)
 end
+-- nate 2026-11-21 ("all the abilities start with shield so they all say shield on the hud"): when two moves of
+-- one path or weapon would show the same word, each shows its own last word instead (SHIELD BASH -> BASH)
+do
+	local seen: { [string]: { string } } = {}
+	for id, row in A do
+		local key = tostring(row.weapon or row.set) .. ":" .. ShortName[id]
+		seen[key] = seen[key] or {}
+		table.insert(seen[key], id)
+	end
+	for _, ids in seen do
+		if #ids > 1 then
+			for _, id in ids do
+				local words = string.split(A[id].name, " ")
+				ShortName[id] = string.upper(words[#words])
+			end
+		end
+	end
+end
 
 -- A hold button feeding an input action. Touch and mouse both press it.
 local function actionButton(

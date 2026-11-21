@@ -356,6 +356,8 @@ local function structural(eff: any, center: Vector3, radius: number, kind: numbe
 	local dmg = structOf(eff)
 	if not eff.structDmg and eff.slot == "basic" then
 		radius = math.min(radius, DS.basicStructRadius)
+	elseif eff.slot == "super" then
+		radius *= DS.superRadiusMult or 1 -- supers do crazy destruction (nate 2026-11-21)
 	end
 	if dmg > 0 then
 		BuildingService.hit(center, radius, dmg, kind, hero and hero.phase)

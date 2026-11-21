@@ -565,10 +565,11 @@ function BuildingState.abilityStruct(cfg: any, eff: any): number
 	-- default grows with the move's damage (its coefficient, which a charge already raised), and a charge adds to a
 	-- row's own number too, so harder hits break more
 	local charge = 1 + (cfg.chargeStruct or 0) * (eff.chargeLevel or 0)
-	if eff.structDmg then
+	if eff.slot == "super" then
+		-- supers do crazy destruction (nate 2026-11-21): their own number or superStruct, x superStructMult
+		return math.floor((eff.structDmg or cfg.superStruct) * charge * (cfg.superStructMult or 1))
+	elseif eff.structDmg then
 		return math.floor(eff.structDmg * charge)
-	elseif eff.slot == "super" then
-		return math.floor(cfg.superStruct * charge)
 	elseif (eff.coeff or 0) > 0 and not eff.allyHeal then
 		local base = cfg.slotStruct[eff.slot] or 0
 		local per = cfg.structPerCoeff and cfg.structPerCoeff[eff.slot]

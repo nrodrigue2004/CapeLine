@@ -56,6 +56,11 @@ return {
 	damagedAt = 0.4, -- 40% of structure HP lost: Damaged
 	warnAt = 0.75, -- 75% lost: citizens nearby run for shelter (they are gone before any collapse)
 	superStruct = 3000, -- supers with no structDmg of their own
+	-- nate 2026-11-21 ("the supers need to feel more important too those abilities should do crazy damage and
+	-- destruction"): every super's structure damage x superStructMult (3,000 -> 9,000: about 22 pieces, not 7), its
+	-- blast radius x superRadiusMult, and one super may knock out up to structure.maxPerSuper pieces (not maxPerHit)
+	superStructMult = 3,
+	superRadiusMult = 1.5,
 	-- every other damaging ability breaks buildings too (nate 2026-11-16: "nothing is destructible"): a basic
 	-- hit adds up (2 knock a piece out since fix-destroy), a skill knocks out at least one piece. Basics only reach 5 studs.
 	slotStruct = { basic = 200, skill = 700 },
@@ -112,6 +117,8 @@ return {
 		chunkCost = 400, -- structure damage per piece knocked out
 		pillarCost = 2, -- pillars weigh and cost double
 		maxPerHit = 15, -- pieces one hit can knock out (was 10)
+		maxPerSuper = 45, -- pieces one super can knock out (nate 2026-11-21: crazy destruction)
+		superAt = 8000, -- a blast this big or bigger counts as a super's for maxPerSuper
 		clashPanels = 2, -- a robot thrown through a wall breaks this many panels
 		warnLost = 0.3, -- citizens nearby run once 30% of the weight is gone or a storey falls
 		debrisLife = 5, -- seconds a loose piece tumbles on the device before it fades

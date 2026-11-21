@@ -428,7 +428,7 @@ return {
 				cone = 80,
 			},
 			{
-				name = "Shield Up",
+				name = "Brace Up",
 				shape = "buff",
 				coeff = 0,
 				cd = 10,
@@ -437,7 +437,7 @@ return {
 				duration = 3,
 			},
 			{
-				name = "Shield Charge",
+				name = "Bull Rush",
 				shape = "dash",
 				coeff = 1.4,
 				cd = 8,
@@ -449,7 +449,7 @@ return {
 				statusDur = 0.4,
 			},
 			{
-				name = "Shield Throw",
+				name = "Ricochet Disc",
 				shape = "chain",
 				coeff = 1.4,
 				cd = 9,
@@ -758,7 +758,7 @@ return {
 				statusDur = 2,
 			},
 			{
-				name = "Axe Storm",
+				name = "Splinter Storm",
 				shape = "chain",
 				coeff = 2.4,
 				cd = 16,
@@ -1002,7 +1002,7 @@ return {
 				statusDur = 1,
 			},
 			{
-				name = "Hammer Toss",
+				name = "Hurl Hammer",
 				shape = "bolt",
 				coeff = 1.7,
 				cd = 9,
@@ -1158,7 +1158,7 @@ return {
 				statusDur = 0.4,
 			},
 			{
-				name = "Staff Spin",
+				name = "Windmill",
 				shape = "arc",
 				coeff = 0.35,
 				channel = 8,
@@ -1274,7 +1274,7 @@ return {
 				statusDur = 1,
 			},
 			{
-				name = "Sai Toss",
+				name = "Pin Toss",
 				shape = "chain",
 				coeff = 1.3,
 				cd = 9,
@@ -1596,7 +1596,7 @@ return {
 				statusDur = 1.5,
 			},
 			{
-				name = "Arrow Rain",
+				name = "Skyfall Volley",
 				shape = "field",
 				at = "aim",
 				coeff = 0.55,
@@ -1723,7 +1723,7 @@ return {
 				statusDur = 1,
 			},
 			{
-				name = "Star Storm",
+				name = "Steel Monsoon",
 				shape = "chain",
 				coeff = 2.6,
 				cd = 16,
@@ -1905,7 +1905,7 @@ return {
 				maxTargets = 4,
 			},
 			{
-				name = "Dart Snap",
+				name = "Viper Snap",
 				shape = "line",
 				coeff = 1.7,
 				cd = 9,

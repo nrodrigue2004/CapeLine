@@ -2732,3 +2732,7 @@ UiSim walk of every tab at 5 screen sizes). Needs Studio:
 785. TARGETS: DUMMY and BIG DUMMY stand in front of you as the HQ's training dummies facing you, take every hit and show DEALT, HITS and PER SECOND; CLEAR DUMMIES removes them; each robot button spawns that robot in front at your level (flyers in the air); MY EVIL TWIN; each world boss lands in 3 s; BOSS TO 1 HP; HQ BOSS SIM takes you into your HQ with the sim station open.
 786. START: SKIP PROLOGUE ON, then WIPE: NEW HERO: the creator opens with no exposition page; PLAY drops you in the city (no prologue), the story says the opening is done, level 3 and mission 1 cleared. With it OFF the prologue plays as before. OPEN CREATOR with it ON on a hero whose opening was never played also lands in the city.
 787. LEAVE LAB: your own path, loadout, level, mobility and weapon come back; rejoin after testing in the lab without leaving it: the save has the build from before the lab (not the lab's).
+
+## Studio list: names and supers (missions lane, 2026-11-21)
+840. Carry the Round Shield: the HUD buttons read BASH, BRACE, BULL and RICOCHET (no SHIELD twice); swap a few weapons and paths: no two buttons show the same word.
+841. Cast each archetype's super on a robot group and a building: robots drop far faster than from a skill, and a whole corner or several storeys of the building come down (not a few panels); the server's frame time holds with 3 supers at once.

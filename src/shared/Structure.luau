@@ -309,7 +309,9 @@ function Structure.blast(
 	local budget = math.max(dmg / S.chunkCost, 1)
 	local out = {}
 	for _, n in near do
-		if #out >= S.maxPerHit then
+		if
+			#out >= (if S.maxPerSuper and dmg >= (S.superAt or math.huge) then S.maxPerSuper else S.maxPerHit)
+		then
 			break
 		end
 		local p = grid.pieces[n.i]

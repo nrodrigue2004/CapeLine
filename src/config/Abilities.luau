@@ -211,7 +211,7 @@ add(11, "IceSlide", {
 	travel = true,
 	set = "Frost",
 	slot = "skill",
-	name = "Ice Slide",
+	name = "Glacier Slide",
 	shape = "ramp",
 	coeff = 0,
 	cd = 10,
@@ -698,7 +698,7 @@ add(38, "ParryStance", {
 add(39, "BladeStorm", {
 	set = "Blade",
 	slot = "skill",
-	name = "Blade Storm",
+	name = "Steel Tempest",
 	shape = "field",
 	at = "self",
 	coeff = 0.35,
@@ -1520,7 +1520,7 @@ add(83, "SmokeBomb", {
 add(84, "ShadowClones", {
 	set = "Shadow",
 	slot = "skill",
-	name = "Shadow Clones",
+	name = "Shade Clones",
 	shape = "field",
 	at = "self",
 	summon = "clones",
@@ -1641,7 +1641,7 @@ add(91, "KiBlast", {
 	charge = CHARGE, -- H2 charge-up power
 	set = "Martial",
 	slot = "skill",
-	name = "Ki Blast",
+	name = "Dragon Blast",
 	shape = "line",
 	cast = 0.8,
 	coeff = 2.0,
@@ -1907,7 +1907,7 @@ add(105, "GiantSwipe", {
 add(106, "GiantStride", {
 	set = "Colossus",
 	slot = "skill",
-	name = "Giant Stride",
+	name = "Quake Stride",
 	shape = "launch",
 	travel = true,
 	coeff = 0.8,
@@ -2053,7 +2053,7 @@ add(113, "PsiBolt", {
 add(114, "PsiPlatform", {
 	set = "Mind",
 	slot = "skill",
-	name = "Psi Platform",
+	name = "Thought Bridge",
 	shape = "ride",
 	travel = true,
 	ride = "air",
@@ -2163,7 +2163,7 @@ add(119, "Foresight", {
 add(120, "PsychicStorm", {
 	set = "Mind",
 	slot = "super",
-	name = "Psychic Storm",
+	name = "Neural Storm",
 	shape = "field",
 	at = "aim",
 	coeff = 0.2,
@@ -2215,7 +2215,7 @@ add(122, "SpiritRide", {
 add(123, "GuardianRush", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Guardian Rush",
+	name = "Wraith Rush",
 	shape = "arc",
 	coeff = 0.35,
 	channel = 8,
@@ -2273,7 +2273,7 @@ add(125, "WardTotem", {
 add(126, "GuardianShield", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Guardian Shield",
+	name = "Ancestor Ward",
 	shape = "buff",
 	coeff = 0,
 	cd = 16,
@@ -2293,7 +2293,7 @@ add(126, "GuardianShield", {
 add(127, "SpiritSwap", {
 	set = "Spirit",
 	slot = "skill",
-	name = "Spirit Swap",
+	name = "Soul Swap",
 	shape = "dash",
 	coeff = 0.8,
 	cd = 10,
@@ -2350,7 +2350,7 @@ add(129, "LightLance", {
 add(130, "LightRail", {
 	set = "Light",
 	slot = "skill",
-	name = "Light Rail",
+	name = "Prism Rail",
 	shape = "ride",
 	travel = true,
 	ride = "rail",
@@ -2552,6 +2552,9 @@ return {
 	superRankPoints = { 2, 3, 4 },
 	superRankCredits = { 300, 900, 2400 }, -- spec: Sinks
 	rankCoeff = 0.10, -- rank 2: +10% coeff
+	-- nate 2026-11-21 ("the supers need to feel more important too those abilities should do crazy damage"): every
+	-- super's damage coefficients x superMult at every rank (AbilityRules.effective)
+	superMult = 1.6,
 	rankCooldown = 0.08, -- rank 4: -8% cooldown
 	pointsPerLevel = 1,
 	respecCooldown = 600,
