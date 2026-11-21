@@ -244,6 +244,7 @@ FxPlan.HEADS = {
 	"knife", -- Trickster: a conjured throwing knife of violet light
 	"card", -- Trickster (Wild Card): a glowing playing card spinning flat
 	"inkskim", -- Dark (2026-11-21): a blot of ink skims low along the ground, a spike bursts up where it lands
+	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 }
 FxPlan.MARKS = {
 	"none",
@@ -272,6 +273,7 @@ FxPlan.MARKS = {
 	"panel", -- Engineer: hard-light hex panels crack off the hit and fade
 	"mirrorshard", -- Trickster: mirror shards and a puff of glitter
 	"inkspike", -- Dark (2026-11-21): a shadow spike juts out of the ground under the hit, void cracks round it
+	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 }
 FxPlan.CASTS = {
 	"none",
@@ -333,10 +335,13 @@ FxPlan.CASTS = {
 	"grasp",
 	"dread",
 	"siphon",
+	-- Morph (2026-11-21): the cartoon morph burst, puffs and a spiral twist round the body and a pop
+	"shift",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap" }
+-- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
+FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "stampede" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -360,6 +365,7 @@ FxPlan.PIECES = {
 	"panel", -- Engineer (the Rogue rework, 2026-11-21): a hard-light hex panel with a bright rim
 	"card", -- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
 	"inkblot", -- Dark (2026-11-21): a glossy black blot of ink with a violet sheen
+	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 }
 FxPlan.SUPERS = {
 	"none",
@@ -388,6 +394,7 @@ FxPlan.SUPERS = {
 	"lightforge", -- Engineer Lightforge Mech: hard-light panels fly in and lock into a walking mech
 	"mirrorhall", -- Trickster Hall of Mirrors: a ring of mirrors, a copy out of each, all strike, all shatter
 	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
+	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -449,6 +456,11 @@ FxPlan.TRAILS = {
 	"cards", -- Trickster: playing cards flutter along the path and flip away
 	"inkdrip", -- Dark (2026-11-21): ink drips fall off the flight and splat
 	"tendril", -- Dark: a black tendril writhes along behind and snaps back
+	-- Morph (2026-11-21): paw prints along the pounce, hoof dust down the charge, a living tendril stretched to the
+	-- target that reels back in
+	"pawtrail",
+	"hoofdust",
+	"sinew",
 }
 FxPlan.HITS = {
 	"none",
@@ -517,6 +529,17 @@ FxPlan.HITS = {
 	"gloomdome",
 	"drain",
 	"handprint",
+	-- Morph (2026-11-21): sucker marks popping off the lash, an updraft of feathers, a giant paw print, a horn's V of
+	-- cracks, a tendril coiling round and reeling, a bed of tendril spikes, a flurry of fist pops, hoofprints
+	-- stamped round a trample
+	"suckers",
+	"updraft",
+	"pawprint",
+	"hornburst",
+	"snatch",
+	"spikebed",
+	"fists",
+	"trample",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -548,11 +571,30 @@ FxPlan.FLAIRS = {
 	"vanish", -- Trickster: a curtain of glitter sweeps up the body and the hero is gone
 	"inkrise", -- Dark (2026-11-21): ink pours up the body from the feet
 	"gaze", -- Dark: two glowing eyes open over the shoulders and narrow
+	-- Morph (2026-11-21): feathers burst and spiral off the body (the Skyhawk), stripes of fur ripple up it (the
+	-- Prowler), two horns sprout from the head and gleam (the Ramhorn), arms sprout out of the back (Many Arms)
+	"feathers",
+	"pelt",
+	"horns",
+	"limbs",
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
-FxPlan.SCREENS =
-	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey", "dusk" }
+-- roar (Morph's Chimera Stampede, 2026-11-21): the screen shudders twice with the roar, the edges flare in the tint
+FxPlan.SCREENS = {
+	"none",
+	"flash",
+	"bars",
+	"vignette",
+	"lines",
+	"slash",
+	"invert",
+	"pulse",
+	"slowmo",
+	"grey",
+	"dusk",
+	"roar",
+}
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)
 FxPlan.SKILL_SCREENS = { BulletTime = "vignette" }

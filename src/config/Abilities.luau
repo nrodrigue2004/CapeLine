@@ -397,7 +397,8 @@ add(21, "Brace", {
 	cap = { name = "Thorns", set = { reflect = 0.3 } },
 })
 add(22, "Haymaker", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (no charge since 2026-11-21: the Morph path's Tendril Grab took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; the Brawler keeps Ground Slam's, its spec example)
 	set = "Titan",
 	slot = "skill",
 	name = "Haymaker",
@@ -3471,12 +3472,251 @@ add(168, "Nightfall", {
 	cap = { name = "Crushing Hand", set = { endCoeff = 6.5 } },
 })
 
+---------------------------------------------------------------------------
+-- Morph (Shapeshifter, 2026-11-21; nate: a Shapeshifter "kinda like ant man + beast boy": Size is the ant-man half,
+-- Morph the beast-boy half; his 03:04Z "I agree for tendrils and extra arms" and Everything Left 775: "A tendril
+-- skill set (grab, lash, spike, wrap)"). The hero turns into original cartoon creatures for a few seconds at a time
+-- (Config.Morph.forms: the Skyhawk, the Prowler, the Ramhorn, the Coilfin and the Chimera; PLACEHOLDER ART shells
+-- built from parts by Fx.MorphFx) and grows living tendrils and extra arms out of its own body. Every form changes
+-- how the hero moves (a speed, flight or swim buff the server's MoveGuard budgets) and what its basic does
+-- (Shared.MorphRules.apply, the same sums on the server and the device); every change of form, in or out, is an
+-- Adapt (Classes.Shapeshifter.passive). Beast stays a feral hero who fights with claws and roars as itself; Morph
+-- becomes the animal. New row fields:
+--   form, scale, formDur  a timed form on ANY shape (leap, dash, buff, field): HeroService.setForm, the Form
+--                         attribute every device draws (one string a player: cheap), extras for formDur
+--   waterForm, swim       Wild Wings: cast underwater it becomes the Coilfin instead (swim speed `swim` more)
+--   diveStun, flurry      capstones read by the form's basic (MorphRules.apply: the hawk's dive stuns, the
+--                         prowler's combo gains a pounce)
+--   yank                  Tendril Grab: with no robot on the tendril it snatches the nearest car or prop near the
+--                         aim to the hands (ThrowService.yank, then Basic swings it and a throw throws it)
+--   adapt                 Many Arms: sprouting the arms is a change of shape too (an Adapt)
+--   roar                  Chimera Stampede: its roar frightens the robots round it for `roar` s (the fear status)
+---------------------------------------------------------------------------
+add(177, "TendrilLash", {
+	set = "Morph",
+	slot = "basic",
+	name = "Tendril Lash",
+	shape = "arc",
+	-- two living tendrils whip out of the forearms and sweep, the third crack a double lash; in a form it is that
+	-- creature's attack instead (Config.Morph.forms[form].basic)
+	coeff = 0.65,
+	hits = { 0.6, 0.6, 1.0 },
+	cd = 0.5,
+	range = 13,
+	cone = 130,
+	pts = 0,
+})
+add(178, "WildWings", {
+	travel = true,
+	set = "Morph",
+	slot = "skill",
+	name = "Wild Wings",
+	shape = "buff",
+	coeff = 0,
+	-- a cartoon morph burst and the hero is the Skyhawk: it flies (zeroG, the server's flight cap) and flies faster
+	-- (speed), and its basic is a dive bomb onto the street below. Cast underwater it is the Coilfin instead, a
+	-- long finned serpent that swims `swim` faster (the server's swim cap grows by the same share)
+	zeroG = true,
+	staminaFree = true,
+	buff = "speed",
+	value = 0.35,
+	duration = 7,
+	form = "hawk",
+	scale = 1,
+	waterForm = "coil",
+	swim = 0.8,
+	cd = 16,
+	pts = 9,
+	mods = {
+		{ name = "Long Flight", add = { duration = 3 } },
+		{ name = "Swift Wings", add = { value = 0.1, swim = 0.2 } },
+	},
+	cap = { name = "Talon Dive", set = { diveStun = 0.8 } },
+})
+add(179, "ProwlerShift", {
+	set = "Morph",
+	slot = "skill",
+	name = "Prowler Shift",
+	shape = "leap",
+	-- the hero bursts into the Prowler, a striped cartoon big cat, mid-pounce: it lands on the aim (a stun round
+	-- the paws, the street cracks) and stays a prowler for formDur s, faster, quicker to strike, its basic a claw
+	-- combo
+	coeff = 1.3,
+	cd = 14,
+	range = 32,
+	radius = 9,
+	status = "stun",
+	statusDur = 0.6,
+	form = "prowler",
+	scale = 1,
+	formDur = 12,
+	extra = { { "speed", 0.25 }, { "attackSpeed", 0.3 } },
+	pts = 12,
+	mods = {
+		{ name = "Long Prowl", add = { formDur = 5 } },
+		{ name = "Wide Pounce", mul = { radius = 1.3 } },
+	},
+	cap = { name = "Claw Flurry", set = { flurry = 1 } },
+})
+add(180, "RamhornCharge", {
+	set = "Morph",
+	slot = "skill",
+	name = "Ramhorn Charge",
+	shape = "dash",
+	-- the hero bursts into the Ramhorn, a heavy cartoon beast with curled horns, and charges: robots in the way are
+	-- thrown aside and every wall on the path breaks (through: the buildings along it take the hit); it stays a
+	-- ramhorn for formDur s, tougher, its basic a horn gore that smashes walls
+	coeff = 1.5,
+	cd = 12,
+	range = 30,
+	width = 7,
+	time = 0.35,
+	status = "knockback",
+	knock = 18,
+	structDmg = 2200,
+	through = true,
+	form = "ramhorn",
+	scale = 1.15,
+	formDur = 10,
+	extra = { { "mitigation", 0.2 } },
+	pts = 12,
+	mods = {
+		{ name = "Long Charge", mul = { range = 1.3 } },
+		{ name = "Heavy Horns", mul = { structDmg = 1.4 } },
+	},
+	cap = { name = "Battering Ram", set = { status2 = "stun", status2Dur = 1 } },
+})
+add(181, "TendrilGrab", {
+	charge = CHARGE, -- H2 charge-up power (the Morph path's: the Brawler's Haymaker gave its charge up, 2026-11-21)
+	set = "Morph",
+	slot = "skill",
+	name = "Tendril Grab",
+	shape = "bolt",
+	-- one long tendril shoots out of the palm, sucks onto a robot and reels it in to the hero's feet, dazed; with no
+	-- robot on it the tendril snatches the nearest car or prop by the aim into the hands (yank)
+	coeff = 1.1,
+	cd = 9,
+	range = 45,
+	radius = 4,
+	status = "pull",
+	statusDur = 0.6,
+	status2 = "stun",
+	status2Dur = 0.9,
+	pvpCC = 0.75,
+	knockKind = "field", -- the tendril reels robots in, never throws them off
+	structDmg = 700,
+	yank = true,
+	pts = 12,
+	mods = {
+		{ name = "Long Reach", mul = { range = 1.3 } },
+		{ name = "Tight Grip", add = { status2Dur = 0.6 } },
+	},
+	cap = { name = "Wrecking Swing", set = { endCoeff = 1.2 } },
+})
+add(182, "TendrilSnare", {
+	set = "Morph",
+	slot = "skill",
+	name = "Tendril Snare",
+	shape = "field",
+	at = "aim",
+	-- a bed of tendril spikes bursts up out of the street where it is aimed (the ground cracks), then the tendrils
+	-- wrap every robot inside and squeeze (root, a hit each tick) and crush them at the end (endCoeff, a toss)
+	coeff = 0.22,
+	cd = 15,
+	range = 40,
+	radius = 10,
+	duration = 3,
+	tick = 0.5,
+	status = "root",
+	statusDur = 0.6,
+	endCoeff = 1.4,
+	endStatus = "knockup",
+	endStatusDur = 0.8,
+	structDmg = 1200,
+	pvpCC = 0.75,
+	pts = 12,
+	mods = {
+		{ name = "Wide Snare", mul = { radius = 1.3 } },
+		{ name = "Long Squeeze", add = { duration = 1.5 } },
+	},
+	cap = { name = "Spike Bed", set = { tickStruct = 600 } },
+})
+add(183, "ManyArms", {
+	set = "Morph",
+	slot = "skill",
+	name = "Many Arms",
+	shape = "buff",
+	coeff = 0,
+	-- two more pairs of tendril arms sprout out of the hero's back: every basic combo throws `arms` extra punches,
+	-- and a car or robot held in the hands is swung with the extra arms punching at once (hold and punch: the
+	-- world swing hits harder, Config.Morph.arms); attacks come faster
+	buff = "attackSpeed",
+	value = 0.2,
+	duration = 10,
+	extra = { { "arms", 2 } },
+	adapt = true,
+	cd = 20,
+	pts = 11,
+	mods = {
+		{ name = "Long Arms", add = { duration = 4 } },
+		{ name = "Third Pair", set = { extra = { { "arms", 3 } } } },
+	},
+	cap = { name = "Hundred Fists", mul = { value = 2 } },
+})
+add(184, "ChimeraStampede", {
+	set = "Morph",
+	slot = "super",
+	name = "Chimera Stampede",
+	shape = "field",
+	at = "self",
+	-- the Morph super (nate 2026-11-21: supers "crazy damage and destruction"): the hero bursts into the Chimera, a
+	-- giant cartoon creature of every form at once (the prowler's body, the ramhorn's horns, the skyhawk's wings,
+	-- the coilfin's tail). Its roar frightens every robot round it (roar), each step tramples the street and the
+	-- block round it (tickStruct every tick, robots knocked up), and when the form ends it rears up and slams down:
+	-- the end hit, the robots stunned, and the buildings round it toppled (structAtEnd: structDmg x superStructMult).
+	-- Players under it are held pvpCC s at most. x superMult at every rank.
+	coeff = 0.35,
+	cd = 100,
+	radius = 26,
+	duration = 8,
+	tick = 0.5,
+	status = "knockup",
+	statusDur = 0.5,
+	tickStruct = 900,
+	buff = "mitigation",
+	value = 0.4,
+	form = "chimera",
+	scale = 3,
+	extra = { { "power", 0.4 }, { "speed", 0.2 } },
+	giantStruct = 1.5,
+	roar = 2,
+	endCoeff = 4.5,
+	endStatus = "stun",
+	endStatusDur = 1.2,
+	pvpCC = 1,
+	structDmg = 4500,
+	structAtEnd = true,
+	pts = 20,
+	mods = {
+		{ name = "Wide Rampage", mul = { radius = 1.2 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "King of Beasts", set = { endCoeff = 6 } },
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
 	byNum[row.num] = row
 end
-for num = 1, #byNum do
+-- in number order; a block of numbers kept for a path being built in another lane (the Sound path's 169 to 176,
+-- 2026-11-21) is skipped until it lands, so every number still names one row
+local nums = {}
+for num in byNum do
+	table.insert(nums, num)
+end
+table.sort(nums)
+for _, num in nums do
 	table.insert(order, byNum[num].id)
 end
 
@@ -3484,7 +3724,7 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 21 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time and Dark 2026-11-21), in archetype order
+	-- the 22 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark and Morph 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -3508,6 +3748,7 @@ return {
 		"Nature", -- 19th (2026-11-21), last so every older path index keeps its place
 		"Time", -- 20th (the Mystic's fifth, 2026-11-21), last for the same reason
 		"Dark", -- 21st (the Mystic's sixth, 2026-11-21), last for the same reason
+		"Morph", -- the Shapeshifter's second (2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -3531,6 +3772,7 @@ return {
 		Nature = "Nature",
 		Time = "Time",
 		Dark = "Dark",
+		Morph = "Morph",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -3554,6 +3796,7 @@ return {
 		Nature = { 60, 185, 80 }, -- leaf green (Earth is brown stone, Beast yellow-green)
 		Time = { 225, 190, 110 }, -- old brass and sand (Light is pale cream, Martial warm yellow)
 		Dark = { 100, 40, 150 }, -- deep ink violet (Shadow is a lighter blue-purple, Space a pale lilac)
+		Morph = { 20, 190, 160 }, -- chameleon teal (Soul is pale aqua, the Engineer mint, Beast yellow-green)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -3607,6 +3850,7 @@ return {
 		Nature = { "PetalGlide", "SproutBrood" },
 		Time = { "SkipAhead", "FrozenMoment" },
 		Dark = { "UmbraWalk", "UmbralLegion" },
+		Morph = { "WildWings", "ProwlerShift" },
 	},
 	defaultLoadout = {
 		set = "Volt",

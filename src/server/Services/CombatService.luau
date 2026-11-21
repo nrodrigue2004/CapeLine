@@ -48,6 +48,7 @@ local TimeRules = require(Shared:WaitForChild("TimeRules"))
 local SoulRules = require(Shared:WaitForChild("SoulRules")) -- the Soul path (the rework, 2026-11-21)
 local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Marksman, Engineer, Trickster (2026-11-21)
 local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
+local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -1161,6 +1162,14 @@ local function applyBuff(hero: any, eff: any, r: any)
 	if eff.zeroG then
 		HeroService.buff(hero, "zeroG", 1, eff.duration) -- Weightless: gravity lets go, the hero can fly
 	end
+	if eff.roar and pos then
+		-- Chimera Stampede (Morph): its roar sends every robot round it running for `roar` s (fear; on a flagged
+		-- player only a slow, Status)
+		CombatService.moveHit(hero, pos, eff.radius or 20, 0, "fear", eff.roar)
+	end
+	if eff.adapt then
+		HeroService.adapt(hero) -- Many Arms (Morph): sprouting arms is a change of shape too (the Adapt passive)
+	end
 	if eff.floatFoes and pos then
 		-- Weightless (2026-11-21): the robots round the hero float helpless too
 		CombatService.moveHit(hero, pos, eff.radius or 20, 0, "float", eff.floatFoes)
@@ -1172,6 +1181,10 @@ local function applyBuff(hero: any, eff: any, r: any)
 		HeroService.setForm(hero, eff.form, eff.scale or 1, formDur)
 		hero.formStruct = eff.giantStruct -- Grow: a giant's hits break more (structural)
 		hero.tinyCrit = if eff.tinyCrit then eff.tinyBonus or 0 else nil -- Shrink: the tiny form's hits crit
+		hero.formEff = eff -- Morph: the form's capstones count for its basic (MorphRules.apply)
+		if hero.player and eff.set == "Morph" and math.random() < Config.Analytics.castSample then
+			Analytics.event(hero.player, "morph_shift", formDur, { eff.form })
+		end
 	end
 	if eff.buff == "regen" then
 		-- Wild Mend (nate 2026-11-21, self-healing approved): value x max health every second for the duration,
@@ -1471,6 +1484,24 @@ local function resolve(
 	if eff.iceRaft then
 		iceRaft(hero, if plan.cx then Vector3.new(plan.cx, plan.cy, plan.cz) else origin)
 	end
+	if eff.form and not plan.buff then
+		-- a Morph form on a leap or a dash (Prowler Shift, Ramhorn Charge, 2026-11-21): the hero shifts as the move
+		-- starts; its extras last the form's time (formDur), its speed goes through MoveGuard like any speed buff
+		local form, scale, dur = MorphRules.shiftOf(eff)
+		if form then
+			for _, x in eff.extra or {} do
+				HeroService.buff(hero, x[1], x[2], dur)
+			end
+			HeroService.setForm(hero, form, scale, dur)
+			hero.formStruct = eff.giantStruct
+			hero.tinyCrit = nil
+			hero.formEff = eff
+			r.dur = r.dur or dur
+			if hero.player and math.random() < Config.Analytics.castSample then
+				Analytics.event(hero.player, "morph_shift", dur, { form })
+			end
+		end
+	end
 	local knockDir = if plan.shape == "dash" then flatDir(dir) else nil
 	local from = if plan.shape == "nova" and plan.cx then Vector3.new(plan.cx, plan.cy, plan.cz) else origin
 	for _, h in plan.hits do
@@ -1710,6 +1741,16 @@ local function resolve(
 		-- Portal Gate (Space): one portal at the hero's feet, one where the aim lands (PortalService)
 		local feet = HeroService.position(hero) or (origin - CHEST)
 		CombatService.portalHook(hero, eff, num, feet, Vector3.new(plan.cx, plan.cy, plan.cz), r)
+	end
+	if eff.yank and #plan.hits == 0 and CombatService.yankHook then
+		-- Tendril Grab (Morph): no robot on the tendril, so it snatches the nearest car or prop by the aim into the
+		-- hands (ThrowService.yank); r.x = -2 tells devices the tendril reached for a thing
+		local at = if plan.ex
+			then Vector3.new(plan.ex, plan.ey, plan.ez)
+			else origin + dir * (eff.range or 40)
+		if CombatService.yankHook(hero, at, eff.range or 45) then
+			r.yk = 1
+		end
 	end
 	if eff.minions and CombatService.summonHook then
 		-- Sprout Brood, Elderwood Rising (2026-11-21): the minions come up where the cast lands
@@ -1980,6 +2021,19 @@ function CombatService.use(
 		return false
 	end
 	local eff = HeroService.effective(hero, row.id)
+	if eff.set == "Morph" then
+		-- the Morph path (2026-11-21): a form's own basic, Many Arms' punches, Wild Wings in the water
+		local t = os.clock()
+		local form = if hero.form and t < (hero.formUntil or 0) then hero.form else nil
+		MorphRules.apply(
+			Config.Morph,
+			eff,
+			form,
+			Status.value(hero.status, "arms", t, 0),
+			if form then hero.formEff else nil,
+			DeepLayout.underwater(Config, root.X, root.Y, root.Z)
+		)
+	end
 	-- hold to charge: capped by the hold the server timed from the key press (CombatCharge)
 	local pressed = hero.chargeAt and hero.chargeAt[num]
 	if hero.chargeAt then
@@ -2523,9 +2577,18 @@ function CombatService.swung(
 	except: number?
 ): number
 	local basic = A.list[hero.loadout.basic or "ZapBolt"]
+	-- Many Arms (Morph, 2026-11-21): hold and punch at once; the extra arms punch with every swing of what the
+	-- hands hold (Config.Morph.arms.swing more an arm)
+	local arms = math.floor(Status.value(hero.status, "arms", os.clock(), 0) + 0.5)
+	if arms > 0 then
+		coeff *= 1 + Config.Morph.arms.swing * arms
+	end
 	local eff = { set = basic.set, slot = "skill", coeff = coeff, knockKind = "swing", thrownObject = true }
 	local r = record(hero, basic.num, 0, K.LAND, center, flatDir(dir))
 	r.c, r.r = center, radius
+	if arms > 0 then
+		r.ar = arms -- devices draw the extra arms' punches with the swing (Fx.MorphFx)
+	end
 	local face = flatDir(dir)
 	local half = math.cos(math.rad(arc / 2))
 	local n = 0
@@ -2545,6 +2608,9 @@ end
 -- ThrowService sets this: Lift and Throw with no robot in its grip lifts the nearest world thing (any weight,
 -- Config.Throw.titan.reach) and flies it to the landing; returns true when it took one
 CombatService.titanLift = nil :: ((any, Vector3, Vector3, number) -> boolean)?
+-- ThrowService sets this: Tendril Grab with no robot on it snatches the nearest car or prop within reach of `at`
+-- into the hands (Morph, 2026-11-21); true when it took one
+CombatService.yankHook = nil :: ((any, Vector3, number) -> boolean)?
 
 function CombatService.fieldCount(): number
 	return #fields

@@ -1246,6 +1246,14 @@ function ThrowService.init()
 		return if hero.carry then T.carrySpeed else 1
 	end
 	CombatService.titanLift = titanLift
+	-- Tendril Grab (Morph, 2026-11-21): with no robot on the tendril it snatches the nearest car or prop by the aim
+	-- (within the swing's grab reach of it, any weight a tendril can haul: cars too) into the hands, the yank's arc
+	CombatService.yankHook = function(hero: any, at: Vector3, range: number): boolean
+		local id = ThrowMath.nearest(items, at.X, at.Y, at.Z, T.titan.reach, function(kind)
+			return ThrowMath.canLift(T, kind, hero.classId, true, true)
+		end)
+		return id ~= nil and ThrowService.yank(hero, 2, id, range, 0.45, 0)
+	end
 	Net.on("WorldGrab", function(player: Player, id: number)
 		local hero = HeroService.get(player)
 		-- a street thing is the open world's: a hero in a private mission run on the map never lifts one (everyone

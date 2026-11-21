@@ -21,6 +21,8 @@ local PosHistory = require(Shared:WaitForChild("PosHistory"))
 local Travel = require(Shared:WaitForChild("Travel"))
 local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
+local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
+local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Coilfin's swim (Morph, 2026-11-21)
 
 local HeroService = require(script.Parent.HeroService)
 local PerfMonitor = require(script.Parent.PerfMonitor)
@@ -346,6 +348,14 @@ function MoveGuard.init()
 							classSpeed = class and class.moveSpeed or 0,
 							slip = Status.value(hero.status, "slip", now, 0), -- Slipstream (MoveActService)
 						})
+						-- the Coilfin (Morph, 2026-11-21): in the water it swims faster, and the cap grows by the same share
+						local swim = Status.value(hero.status, "swim", now, 0)
+						if swim > 0 then
+							cap *= MorphRules.swimMult(
+								swim,
+								DeepLayout.underwater(Config, pos.X, pos.Y, pos.Z)
+							)
+						end
 						local ok, strike, wait =
 							MoveCheck.sample(t.check, pos.X, pos.Y, pos.Z, now, cap, moveCfg, Config.Safety)
 						if not ok and not wait then

@@ -54,6 +54,8 @@ export type Hero = {
 	formUntil: number?,
 	formStruct: number?, -- a giant's structure damage multiplier (Grow's giantStruct)
 	adaptUntil: number?, -- the Shapeshifter's Adapt window
+	formScale: number?, -- the body's scale the form set (setForm)
+	formEff: any?, -- the Morph move that started the form (its capstones count for the form's basic)
 	setId: string,
 	fxStyle: string, -- "Comic" or "Anime": how this hero's powers look to everyone
 	beamFrom: number, -- eye beams (2026-11-21, Shared.EyeBeams): 0 the hands, 1 the eyes (a look only)
@@ -435,6 +437,8 @@ local AURA = {
 	slip = 4096, -- Slipstream: in a flying ally's wake, value = the cruise multiplier (MoveActService)
 	mirror = 65536, -- Spectral Double (Soul, the rework 2026-11-21): value = the share of each hit it copies
 	harvest = 131072, -- Soul Harvest (Soul): value = the share of max health a fallen robot gives back
+	swim = 262144, -- the Coilfin (Morph, 2026-11-21): value = the share faster it swims (MoveGuard's swim cap too)
+	arms = 524288, -- Many Arms (Morph): value = the extra arms' punches (Fx.MorphFx draws the arms)
 }
 HeroService.AURA = AURA
 
@@ -967,11 +971,23 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		-- a new form ends the tiny one: its slip past attacks goes with it
 		Status.remove(hero.status, "evade")
 	end
+	if hero.form ~= form and os.clock() < (hero.formUntil or 0) then
+		-- a new Morph form ends the old one's way of moving (2026-11-21): the Skyhawk's flight, the Coilfin's swim
+		if hero.form == "hawk" then
+			Status.remove(hero.status, "zeroG")
+		elseif hero.form == "coil" then
+			Status.remove(hero.status, "swim")
+		end
+	end
+	-- a form at scale 1 after a scaled one (the Chimera, then the Prowler) puts the body back to its size: the scaled
+	-- form's own end is cancelled by the new token
+	local wasScaled = (hero.formScale or 1) ~= 1
+	hero.formScale = scale
 	hero.form = form
 	hero.formUntil = os.clock() + duration
 	hero.formStruct = nil
 	HeroService.adapt(hero)
-	if char and scale ~= 1 then
+	if char and (scale ~= 1 or wasScaled) then
 		pcall(function()
 			char:ScaleTo(scale)
 		end)
@@ -994,6 +1010,8 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		end
 		hero.form = nil
 		hero.formStruct = nil
+		hero.formScale = 1
+		hero.formEff = nil
 		HeroService.adapt(hero) -- back to normal is a change of form too
 	end)
 end

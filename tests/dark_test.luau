@@ -54,7 +54,7 @@ return function(T: any)
 
 	test("Dark path: the Mystic's 6th, 8 original moves, numbers 161 to 168", function()
 		check(A.sets[21] == "Dark" and A.setName.Dark == "Dark", "the 21st path")
-		check(#A.sets == 21, "21 paths")
+		check(#A.sets >= 21, "21 paths or more (Morph came after, 2026-11-21)")
 		check(table.find(Config.Classes.Mystic.paths, "Dark") == 6, "the Mystic's sixth")
 		check(AbilityRules.archetypeOf(Config, "Dark") == "Mystic", "Dark is the Mystic's")
 		check(AbilityRules.pathReady(Config, "Dark"), "playable")

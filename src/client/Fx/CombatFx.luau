@@ -2241,6 +2241,14 @@ PIECE.inkblot = function(s: number, _c: Color3): BasePart
 	return inkPart(Vector3.new(s, s * 0.55, s * 0.8), CFrame.new(), Enum.PartType.Ball)
 end
 
+PIECE.curl = function(s: number, c: Color3): BasePart
+	-- Morph (2026-11-21): a curled living tendril tip, a fat teal bean with a pink sucker ring on it (one part and a
+	-- welded ring would need two; the ring is the Neon rim colour on a rounded wedge) (PLACEHOLDER ART)
+	local p = part(Vector3.new(s * 0.55, s * 0.55, s * 1.1), CFrame.new(), c, Enum.PartType.Ball)
+	p.Material = Enum.Material.SmoothPlastic
+	return p
+end
+
 local function piece(kind: string, s: number, c: Color3): BasePart?
 	local make = PIECE[kind]
 	return if make then make(s, c) else nil
@@ -2631,6 +2639,42 @@ HEAD.inkskim = function(from, to, style, color, accent, s) -- Dark: a blot of in
 	end
 end
 
+-- Morph (2026-11-21): the tendrils are living teal flesh with pink suckers (SmoothPlastic, never glowing), the morph
+-- burst is pale cartoon puffs
+local MORPH_PINK = Color3.fromRGB(255, 120, 200)
+HEAD.lasher = function(from, to, style, color, accent, s) -- Morph: a living tendril whips out from the hand and sucks on
+	local t = flightTime(from, to, 240)
+	local d = to - from
+	local len = d.Magnitude
+	if len < 0.5 then
+		return
+	end
+	-- the tendril itself grows from the hand to the target (a thick cable that thins at the tip), then reels back
+	local cable = part(Vector3.new(0.55 * s, 0.55 * s, 0.4), CFrame.lookAt(from, to), color)
+	cable.Material = Enum.Material.SmoothPlastic
+	TweenService:Create(cable, TweenInfo.new(t, Enum.EasingStyle.Quad), {
+		Size = Vector3.new(0.5 * s, 0.5 * s, len),
+		CFrame = CFrame.lookAt(from + d / 2, to),
+	}):Play()
+	fade(cable, 0.18, { Size = Vector3.new(0.2, 0.2, 0.4), CFrame = CFrame.lookAt(from, to) }, t + 0.12)
+	-- the sucker tip rides out in front
+	local tip = PIECE.curl(1.2 * s, if anime(style) then WHITE else accent)
+	fly(tip, from, to, t, math.rad(180))
+	-- pink sucker rings along it, popping in as it passes
+	for i = 1, FxLib.pieces(3, s) do
+		local at = from:Lerp(to, i / 4)
+		task.delay(t * i / 4, function()
+			local ring = part(
+				Vector3.new(0.12, 0.7 * s, 0.7 * s),
+				CFrame.lookAt(at, to) * CFrame.Angles(0, math.rad(90), 0),
+				MORPH_PINK,
+				Enum.PartType.Cylinder
+			)
+			fade(ring, 0.2, { Size = Vector3.new(0.05, 0.9 * s, 0.9 * s) }, 0.05)
+		end)
+	end
+end
+
 MARK.none = function() end
 MARK.crystals = function(pos, style, color, accent, s) -- Frost: ice spikes jut out, then shatter
 	local n = FxLib.pieces(5, s)
@@ -2989,6 +3033,41 @@ MARK.inkspike = function(pos, style, color, accent, s) -- Dark: a shadow spike j
 	disc(g + Vector3.new(0, 0.1, 0), UP, 2 * s, DARK_INK:Lerp(color, 0.3), 0.3, 0.1)
 	FxLib.emit("spatter", DARK_INK, g + Vector3.new(0, h * 0.6, 0), 3, UP)
 	FxLib.emit("voidmote", accent, g + Vector3.new(0, 0.5, 0), 2, UP)
+end
+
+MARK.chomp = function(pos, style, color, accent, s) -- Morph: a pair of cartoon jaws snaps shut on the hit, a puff
+	local cf = facing(pos)
+	local w = 2.6 * s
+	for side = -1, 1, 2 do
+		-- each jaw: a lip bar and three triangle teeth; it opens wide, then claps to the middle
+		local open = cf * CFrame.new(0, side * 1.4 * s, 0)
+		local shut = cf * CFrame.new(0, side * 0.25 * s, 0)
+		local lip = part(Vector3.new(w, 0.35 * s, 0.4), open, color)
+		lip.Material = Enum.Material.SmoothPlastic
+		TweenService
+			:Create(
+				lip,
+				TweenInfo.new(0.07, Enum.EasingStyle.Back, Enum.EasingDirection.In),
+				{ CFrame = shut }
+			)
+			:Play()
+		fade(lip, 0.2, nil, 0.16)
+		for k = -1, 1 do
+			local tooth = part(
+				Vector3.new(0.35 * s, 0.5 * s, 0.25),
+				open * CFrame.new(k * 0.8 * s, -side * 0.35 * s, 0) * CFrame.Angles(0, 0, math.rad(45)),
+				if anime(style) then WHITE else Color3.fromRGB(250, 248, 235)
+			)
+			TweenService:Create(tooth, TweenInfo.new(0.07, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+				CFrame = shut
+					* CFrame.new(k * 0.8 * s, -side * 0.35 * s, 0)
+					* CFrame.Angles(0, 0, math.rad(45)),
+			}):Play()
+			fade(tooth, 0.2, nil, 0.16)
+		end
+	end
+	FxLib.emit("puff", accent, pos, 2)
+	FxLib.emit("fur", color, pos, 2)
 end
 
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
@@ -3681,6 +3760,36 @@ CAST.siphon = function(o, _feet, d, style, color, accent) -- Night Siphon: a cra
 	FxLib.emit("voidmote", color, hand + d * 2, 3, -d)
 end
 
+-- Morph (2026-11-21): the cartoon morph burst (every Morph cast is the body changing): pale puffs bloom round the
+-- hero, a band of the path colour twists up the body and the shape pops
+CAST.shift = function(o, feet, _d, style, color, accent)
+	local n = FxLib.pieces(5)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 1.6, (i % 2) * 0.8 - 0.6, math.sin(a) * 1.6)
+		local puff = part(
+			Vector3.one * 0.8,
+			CFrame.new(at),
+			if i % 2 == 0 then accent else Color3.fromRGB(245, 245, 240),
+			Enum.PartType.Ball
+		)
+		puff.Material = Enum.Material.SmoothPlastic
+		TweenService:Create(puff, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = Vector3.one * 2 })
+			:Play()
+		fade(puff, 0.22, { Size = Vector3.one * 0.3 }, 0.12)
+	end
+	local band = part(
+		Vector3.new(0.25, 0.25, 3),
+		CFrame.new(feet + Vector3.new(0, 0.5, 0)),
+		if anime(style) then WHITE else color
+	)
+	TweenService:Create(band, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+		CFrame = CFrame.new(o + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, math.pi * 1.5, 0.3),
+	}):Play()
+	fade(band, 0.12, nil, 0.22)
+	FxLib.emit("puff", color, o, 2)
+end
+
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
 	local top = o + Vector3.new(0, 2.8, 0)
 	local h = part(
@@ -3760,6 +3869,35 @@ DASH.swap = function(from, to, style, color, accent) -- Trickster: a puff of car
 	local pop = PIECE.ball(1, accent)
 	pop.CFrame = CFrame.new(to)
 	fade(pop, 0.15, { Size = Vector3.one * 4 })
+end
+DASH.stampede = function(from, to, style, color, accent) -- Morph Ramhorn Charge: hoof dust stamped down the charge
+	local flat = flatLook(to - from)
+	local right = flat:Cross(UP)
+	local n = FxLib.pieces(5)
+	for i = 1, n do
+		local t = i / (n + 1)
+		local at = darkGround(from:Lerp(to, t), 8)
+			+ Vector3.new(0, 0.06, 0)
+			+ right * (if i % 2 == 0 then 0.9 else -0.9)
+		task.delay(t * 0.3, function()
+			-- a split hoofprint pressed in, a puff of dust off it
+			for k = -1, 1, 2 do
+				local h = part(
+					Vector3.new(0.5, 0.08, 0.9),
+					CFrame.lookAt(at + right * k * 0.3, at + right * k * 0.3 + flat),
+					color:Lerp(Color3.new(0, 0, 0), 0.5)
+				)
+				h.Material = Enum.Material.SmoothPlastic
+				fade(h, 0.5, nil, 0.5)
+			end
+			FxLib.dust(at, 1.6, Color3.fromRGB(200, 185, 160))
+		end)
+	end
+	if anime(style) then
+		beam(from, to, 0.08, WHITE, 0.2)
+	else
+		FxLib.emit("puff", accent, to, 2)
+	end
 end
 DASH.fold = function(from, to, style, color, accent) -- Space: the hero folds away into a slit of night and unfolds
 	for _, at in { from, to } do
@@ -5029,6 +5167,61 @@ SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open
 		)
 		FxLib.burst(x.c, x.r, "Dark", x.color, true)
 		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(90, 80, 95))
+	end)
+end
+SUPER.chimera = function(x) -- Morph Chimera Stampede: the roar's rings, a trample of giant hoofprints, the slam
+	-- (the giant creature itself is the hero's own form, drawn by Fx.MorphFx on every device)
+	local dur = (A.list.ChimeraStampede and A.list.ChimeraStampede.duration) or 8
+	local an = anime(x.style)
+	local floor = darkGround(x.o, 14)
+	-- the roar: three standing rings of breath out of the front and a pale shock across the street
+	for k = 0, 2 do
+		task.delay(k * 0.12, function()
+			disc(x.o + x.d * (2 + k * 2), x.d, 4 + k * 3, if an then WHITE else x.accent, 0.4, 0.35)
+		end)
+	end
+	disc(floor + Vector3.new(0, 0.2, 0), UP, x.r, x.color, 0.6, 0.4)
+	FxLib.emit("puff", Color3.fromRGB(245, 245, 240), x.o + x.d * 3, 6, x.d)
+	-- the trample: giant hoofprints stamped round the block, a few a second
+	local steps = math.floor(dur / 0.6)
+	for k = 1, steps do
+		task.delay(k * 0.6, function()
+			local a = k * 2.4
+			local at = darkGround(
+				x.o + Vector3.new(math.cos(a), 0, math.sin(a)) * x.r * (0.3 + (k % 3) * 0.2),
+				14
+			) + Vector3.new(0, 0.08, 0)
+			for side = -1, 1, 2 do
+				local h = part(
+					Vector3.new(2.2, 0.12, 3.4),
+					CFrame.new(at) * CFrame.Angles(0, a, 0) * CFrame.new(side * 1.3, 0, 0),
+					x.color:Lerp(Color3.new(0, 0, 0), 0.55)
+				)
+				h.Material = Enum.Material.SmoothPlastic
+				fade(h, 0.8, nil, 1.2)
+			end
+			bits(at, "rock", 3, 1.3, 18, Color3.fromRGB(120, 110, 100), x.style, 1)
+			FxLib.dust(at, 3, x.accent)
+		end)
+	end
+	-- the slam: it rears and comes down as the form ends (the server's end hit and structAtEnd at the same moment)
+	task.delay(dur, function()
+		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.2, x.accent, 0.5, 0.5)
+		disc(floor + Vector3.new(0, 0.6, 0), UP, x.r * 0.6, if an then WHITE else x.color, 0.4, 0.4)
+		bits(
+			floor + Vector3.new(0, 1, 0),
+			"rock",
+			10,
+			2.2,
+			40,
+			Color3.fromRGB(120, 110, 100),
+			x.style,
+			0.8,
+			nil,
+			0.8
+		)
+		FxLib.burst(x.o, x.r, "Morph", x.color, true)
+		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(200, 185, 160))
 	end)
 end
 SUPER.singularity = function(x) -- the black hole at Black Rift's heart (the old Singularity look): with a spinning disc, matter streaks in

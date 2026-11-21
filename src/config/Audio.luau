@@ -538,6 +538,32 @@ local Audio = {
 				{ range = 60, clip = "Mind_charge", clipPitch = 0.45 }
 			),
 		},
+		-- Morph (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rubbery stretch-and-pop for the
+		-- morph burst, a wet sucker smack for the tendrils, a huge layered creature roar and hoof thunder for the
+		-- Chimera, a creaking tendril pull for the charge; art/audio/build.py P["Morph"], then a Hits upload; Tasks.md),
+		-- it plays other recordings at its own pitch: the Martial cast brighter (a pop), the boss roar lower (the
+		-- Chimera), the Brawler's hit lower and the Size path's charge brighter
+		Morph = {
+			cast = s(
+				"swoosh.wav",
+				0.5,
+				1.18,
+				{ range = 100, vary = 0.08, clip = "Martial_cast", clipPitch = 1.18 }
+			),
+			super = s("action_jump_land.mp3", 1, 0.8, { range = 300, clip = "bossPhase", clipPitch = 0.82 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				0.88,
+				{ range = 85, vary = 0.1, clip = "Titan_hit", clipPitch = 0.88 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.32,
+				1.2,
+				{ range = 60, clip = "Colossus_charge", clipPitch = 1.2 }
+			),
+		},
 		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
 		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
 		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright

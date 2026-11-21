@@ -61,8 +61,10 @@ return {
 		healthMult = 1.1,
 		damageMult = 1.0,
 		-- paths in nate's order (2026-11-21): Size first, then Time (later steps); Nature went to the Elemental (2026-11-21)
-		paths = { "Colossus" },
-		-- Adapt: every change of form (into or out of Grow, Shrink or Titan Form) gives `duration` seconds of
+		-- Morph second (2026-11-21: the beast-boy half of nate's "kinda like ant man + beast boy"; the 22nd path id,
+		-- so saves keep theirs)
+		paths = { "Colossus", "Morph" },
+		-- Adapt: every change of form (into or out of Grow, Shrink, Titan Form or a Morph form, Many Arms too) gives `duration` seconds of
 		-- `bonus` more damage and `mitigation` less damage taken (CombatService.rollDamage, HeroService.mitigate)
 		passive = { id = "Adapt", duration = 4, bonus = 0.15, mitigation = 0.15 },
 	},

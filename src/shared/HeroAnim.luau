@@ -1354,6 +1354,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Nature = { aimed = "brambleWhip", around = "pollenBloom", self = "heartwoodVow", move = "petalRise" },
 	Time = { aimed = "momentLock", around = "domeSpread", self = "quickenWind", move = "skipBlink" },
 	Dark = { aimed = "graspLash", around = "dreadRoar", self = "veilCast", move = "umbraSink" }, -- Dark (2026-11-21)
+	Morph = { aimed = "graspYank", around = "snareRise", self = "armsSprout", move = "wingBurst" }, -- Morph (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1534,6 +1535,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	PitchVeil = "veilCast",
 	NightSiphon = "siphonDraw",
 	Nightfall = "nightfallHand",
+	-- Morph (2026-11-21)
+	WildWings = "wingBurst",
+	ProwlerShift = "prowlPounce",
+	RamhornCharge = "ramCharge",
+	TendrilGrab = "graspYank",
+	TendrilSnare = "snareRise",
+	ManyArms = "armsSprout",
+	ChimeraStampede = "chimeraRoar",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1560,6 +1569,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Nature = { "thornFlick", "thornFlickL" },
 	Time = { "tickFlick", "tickFlickL" },
 	Dark = { "inkFlick", "inkFlickL" }, -- Gloom Spike (2026-11-21)
+	Morph = { "lashWhip", "lashWhipL" }, -- Tendril Lash (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

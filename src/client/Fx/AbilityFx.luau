@@ -1238,6 +1238,288 @@ FLAIR.gaze = function(o, _feet, d, x) -- Dark: two glowing eyes open over each s
 		K.fade(cloud, 0.35, { Size = Vector3.one * 2.4 * x.s }, 0.2)
 	end
 end
+---------------------------------------------------------------------------
+-- Morph (Shapeshifter, 2026-11-21): living teal tendrils with pink suckers, fur, feathers, paws and hooves; parts are
+-- SmoothPlastic flesh and fur (never glowing) with the accent pink on suckers and fists (PLACEHOLDER ART)
+---------------------------------------------------------------------------
+local function flesh(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?): BasePart
+	local p = K.part(size, cf, color, shape)
+	p.Material = Enum.Material.SmoothPlastic
+	return p
+end
+TRAIL.pawtrail = function(from, to, x) -- paw prints pressed into the ground under the pounce, one after another
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local look = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local g = K.groundBelow(from:Lerp(to, t), 16) + Vector3.new(0, 0.06, 0)
+		task.delay(t * 0.25, function()
+			local pad = flesh(
+				Vector3.new(1, 0.08, 1) * x.s,
+				CFrame.lookAt(g, g + look),
+				x.color:Lerp(Color3.new(0, 0, 0), 0.4),
+				Enum.PartType.Cylinder
+			)
+			pad.CFrame = CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90))
+			K.fade(pad, 0.5, nil, 0.4)
+		end)
+	end
+end
+TRAIL.hoofdust = function(from, to, x) -- puffs of hoof dust kicked up behind the charge, low and heavy
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local g = K.groundBelow(from:Lerp(to, t), 10) + Vector3.new(0, 0.6, 0)
+		local puff =
+			flesh(Vector3.one * 0.8 * x.s, CFrame.new(g), Color3.fromRGB(205, 190, 165), Enum.PartType.Ball)
+		puff.Transparency = 0.3
+		K.fade(
+			puff,
+			0.45,
+			{ Size = Vector3.one * 3 * x.s, CFrame = CFrame.new(g + Vector3.new(0, 1, 0)) },
+			t * 0.2
+		)
+	end
+end
+TRAIL.sinew = function(from, to, x) -- a living tendril stretched out to the target that reels back into the hand
+	local d = to - from
+	local len = d.Magnitude
+	if len < 0.5 then
+		return
+	end
+	local right, up = basis(d.Unit)
+	local prev = from
+	for i = 1, x.n do
+		local t = i / x.n
+		local at = from:Lerp(to, t)
+			+ right * math.sin(t * math.pi * 3) * 0.5 * x.s
+			+ up * math.sin(t * math.pi) * 0.8
+		local seg = (at - prev).Magnitude
+		local thick = (0.6 - 0.25 * t) * x.s
+		local p =
+			flesh(Vector3.new(thick, thick, math.max(0.2, seg)), CFrame.lookAt((prev + at) / 2, at), x.color)
+		K.fade(
+			p,
+			0.2,
+			{ CFrame = CFrame.lookAt(from:Lerp(prev, 0.3), at), Size = Vector3.new(0.1, 0.1, seg) },
+			0.3 - t * 0.15
+		)
+		prev = at
+	end
+end
+HIT.suckers = function(pos, x, dir) -- pink sucker rings pop off the lashed robot where the tendril smacked it
+	local back = if dir and dir.Magnitude > 1e-3 then -dir.Unit else UP
+	for i = 1, x.n do
+		local at = pos
+			+ Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 * x.s
+		local ring = K.part(
+			Vector3.new(0.12, 0.7, 0.7) * x.s,
+			CFrame.lookAt(at, at + back) * CFrame.Angles(0, math.rad(90), 0),
+			x.accent,
+			Enum.PartType.Cylinder
+		)
+		K.fade(ring, 0.25, { Size = Vector3.new(0.05, 1.3, 1.3) * x.s }, i * 0.03)
+	end
+end
+HIT.updraft = function(pos, x) -- a ring of wind spirals up round the hero and feathers ride it
+	local g = K.groundBelow(pos, 10)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a) * 2.4, 0.5, math.sin(a) * 2.4) * x.s
+		local f = flesh(
+			Vector3.new(0.25, 0.08, 1.1) * x.s,
+			CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0.4, math.cos(a))),
+			if i % 2 == 0 then x.accent else WHITE
+		)
+		K.fade(
+			f,
+			0.5,
+			{ CFrame = CFrame.new(at + Vector3.new(0, 5 * x.s, 0)) * CFrame.Angles(0, a + 2, 0.6) }
+		)
+	end
+	local rim = K.disc(g + Vector3.new(0, 0.2, 0), UP, 3 * x.s, x.color, 0.35, 0.1)
+	if rim then
+		rim.Transparency = 0.35
+	end
+end
+HIT.pawprint = function(pos, x) -- a giant four-toed paw print pressed into the ground where the prowler lands
+	local g = K.groundBelow(pos, 12) + Vector3.new(0, 0.07, 0)
+	local base = CFrame.new(g) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+	local dark = x.color:Lerp(Color3.new(0, 0, 0), 0.45)
+	local pad = flesh(
+		Vector3.new(0.1, 3.4, 3.4) * x.s,
+		base * CFrame.Angles(0, 0, math.rad(90)),
+		dark,
+		Enum.PartType.Cylinder
+	)
+	K.fade(pad, 0.6, nil, 0.6)
+	for i = 1, math.min(4, x.n - 1) do
+		local off = (i - 2.5) * 1.15 * x.s
+		local toe = flesh(
+			Vector3.new(0.1, 1.2, 1.2) * x.s,
+			base * CFrame.new(off, 0, -2.4 * x.s + math.abs(off) * 0.3) * CFrame.Angles(0, 0, math.rad(90)),
+			dark,
+			Enum.PartType.Cylinder
+		)
+		K.fade(toe, 0.6, nil, 0.6)
+	end
+end
+HIT.hornburst = function(pos, x, dir) -- a V of cracks splits out ahead of the horns, two ivory gleams at its point
+	local g = K.groundBelow(pos, 8) + Vector3.new(0, 0.08, 0)
+	local f = if dir and Vector3.new(dir.X, 0, dir.Z).Magnitude > 1e-3
+		then Vector3.new(dir.X, 0, dir.Z).Unit
+		else Vector3.new(0, 0, -1)
+	local right = f:Cross(UP)
+	for i = 1, math.max(2, x.n - 2) do
+		local side = if i % 2 == 0 then 1 else -1
+		local out = (f + right * side * (0.5 + i * 0.1)).Unit
+		local len = (2.4 + i * 0.4) * x.s
+		local c = K.part(
+			Vector3.new(0.2, 0.06, len),
+			CFrame.lookAt(g + out * len / 2, g + out * len),
+			x.color:Lerp(Color3.new(0, 0, 0), 0.5)
+		)
+		K.fade(c, 0.45, { Size = Vector3.new(0.05, 0.06, len) }, 0.25)
+	end
+	for side = -1, 1, 2 do
+		local gl = K.part(
+			Vector3.new(0.3, 1.4, 0.3) * x.s,
+			CFrame.new(pos + right * side * 0.8 * x.s) * CFrame.Angles(0, 0, side * 0.6),
+			Color3.fromRGB(245, 228, 190)
+		)
+		K.fade(gl, 0.2, { Size = Vector3.new(0.05, 2.2, 0.05) * x.s })
+	end
+end
+HIT.snatch = function(pos, x) -- a tendril coils round the target in a spiral and cinches tight, a sucker pops
+	for i = 1, x.n do
+		local t = i / x.n
+		local a = t * math.pi * 4
+		local at = pos + Vector3.new(math.cos(a) * 1.4, (t - 0.5) * 2.4, math.sin(a) * 1.4) * x.s
+		local seg = flesh(
+			Vector3.new(0.4, 0.4, 1.1) * x.s,
+			CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0.3, math.cos(a))),
+			x.color
+		)
+		K.fade(
+			seg,
+			0.25,
+			{ CFrame = CFrame.new(pos:Lerp(at, 0.5)), Size = Vector3.new(0.3, 0.3, 0.6) * x.s },
+			0.15 + t * 0.05
+		)
+	end
+end
+HIT.spikebed = function(pos, x) -- tendril spikes burst up out of the street in a ring, curl in over the spot and sink
+	local g = K.groundBelow(pos, 10)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 * x.s
+		local spike = flesh(
+			Vector3.new(0.5, 0.3, 0.5) * x.s,
+			CFrame.new(at),
+			if i % 2 == 0 then x.color else x.color:Lerp(Color3.new(0, 0, 0), 0.35)
+		)
+		TweenService:Create(spike, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.55, 3.2, 0.55) * x.s,
+			CFrame = CFrame.new(at:Lerp(g, 0.25) + Vector3.new(0, 1.4 * x.s, 0))
+				* CFrame.Angles(math.rad(25), -a + math.pi / 2, 0),
+		}):Play()
+		K.fade(spike, 0.35, { Size = Vector3.new(0.2, 0.3, 0.2), CFrame = CFrame.new(at) }, 0.45)
+	end
+end
+HIT.fists = function(pos, x) -- a flurry of cartoon fist pops round the hit, each a pink fist and a white burst
+	for i = 1, x.n do
+		local at = pos
+			+ Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 2.4 * x.s
+		task.delay(i * 0.035, function()
+			local fist = flesh(Vector3.one * 0.8 * x.s, CFrame.new(at), x.accent, Enum.PartType.Ball)
+			K.fade(fist, 0.15, { Size = Vector3.one * 1.4 * x.s })
+			K.crossBars(K.facing(at), 1.4 * x.s, 0.12, WHITE, 0.12, 0)
+		end)
+	end
+end
+HIT.trample = function(pos, x) -- hoofprints stamped round in a ring, cracks running between them
+	local g = K.groundBelow(pos, 14) + Vector3.new(0, 0.08, 0)
+	local dark = x.color:Lerp(Color3.new(0, 0, 0), 0.55)
+	local n = math.max(3, x.n - 2)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 4 * x.s
+		local h = flesh(Vector3.new(1.4, 0.1, 2) * x.s, CFrame.new(at) * CFrame.Angles(0, a, 0), dark)
+		K.fade(h, 0.6, nil, 0.6)
+	end
+	K.disc(g + Vector3.new(0, 0.1, 0), UP, 6 * x.s, x.accent, 0.45, 0.2)
+end
+FLAIR.feathers = function(o, _feet, _d, x) -- feathers burst off the body and spiral away as the hero becomes the hawk
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = o + Vector3.new(math.cos(a) * 0.8, (i % 3) * 0.6 - 0.4, math.sin(a) * 0.8)
+		local f = flesh(
+			Vector3.new(0.3, 0.08, 1.2) * x.s,
+			CFrame.lookAt(at, at + Vector3.new(math.cos(a), 0.5, math.sin(a))),
+			if i % 2 == 0 then x.accent else x.color
+		)
+		K.fade(f, 0.45, {
+			CFrame = CFrame.new(at + Vector3.new(math.cos(a + 1) * 3, 2.5, math.sin(a + 1) * 3))
+				* CFrame.Angles(a, a, 0),
+		})
+	end
+end
+FLAIR.pelt = function(_o, feet, _d, x) -- stripes of fur ripple up the body from the feet as the hero becomes the prowler
+	local dark = x.color:Lerp(Color3.new(0, 0, 0), 0.45)
+	for i = 1, x.n do
+		local h = feet + Vector3.new(0, 0.6 * i, 0)
+		local band =
+			flesh(Vector3.new(2.4, 0.25, 1.4) * x.s, CFrame.new(h), if i % 2 == 0 then dark else x.color)
+		band.Transparency = 1
+		TweenService:Create(
+			band,
+			TweenInfo.new(0.06, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, i * 0.05),
+			{ Transparency = 0.1 }
+		):Play()
+		K.fade(band, 0.2, { Size = Vector3.new(2.8, 0.1, 1.8) * x.s }, 0.12 + i * 0.05)
+	end
+end
+FLAIR.horns = function(o, _feet, d, x) -- two ivory horns curl out of the head and gleam as the hero becomes the ramhorn
+	local right, _ = basis(d)
+	local head = o + Vector3.new(0, 1.6, 0)
+	for side = -1, 1, 2 do
+		local base = head + right * side * 0.5
+		local tip = base + right * side * 1.4 + Vector3.new(0, 0.6, 0) + d * 0.6
+		local horn =
+			flesh(Vector3.new(0.45, 0.45, 0.3) * x.s, CFrame.lookAt(base, tip), Color3.fromRGB(245, 228, 190))
+		TweenService:Create(horn, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.45, 0.45, (tip - base).Magnitude) * x.s,
+			CFrame = CFrame.lookAt((base + tip) / 2, tip),
+		}):Play()
+		K.fade(horn, 0.2, nil, 0.3)
+		K.crossBars(CFrame.new(tip), 1.2 * x.s, 0.1, WHITE, 0.15, 0.1)
+	end
+	if x.n > 2 then
+		K.disc(o - Vector3.new(0, 2.5, 0), UP, 2.5 * x.s, x.accent, 0.3, 0.1)
+	end
+end
+FLAIR.limbs = function(o, _feet, d, x) -- arms sprout out of the back, flex open and settle (Many Arms)
+	local right, _ = basis(d)
+	for i = 1, math.max(2, x.n - 1) do
+		local side = if i % 2 == 0 then 1 else -1
+		local up = (math.ceil(i / 2) - 1) * 0.9
+		local base = o - d * 0.6 + Vector3.new(0, up, 0)
+		local tip = base + right * side * 2.2 + Vector3.new(0, 0.6, 0) - d * 0.4
+		local arm = flesh(Vector3.new(0.45, 0.45, 0.3) * x.s, CFrame.lookAt(base, tip), x.color)
+		TweenService:Create(arm, TweenInfo.new(0.14, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.45, 0.45, (tip - base).Magnitude) * x.s,
+			CFrame = CFrame.lookAt((base + tip) / 2, tip),
+		}):Play()
+		K.fade(arm, 0.2, nil, 0.35)
+		local fist = flesh(Vector3.one * 0.3, CFrame.new(base), x.accent, Enum.PartType.Ball)
+		TweenService:Create(
+			fist,
+			TweenInfo.new(0.14, Enum.EasingStyle.Back),
+			{ Size = Vector3.one * 0.8 * x.s, CFrame = CFrame.new(tip) }
+		):Play()
+		K.fade(fist, 0.2, nil, 0.35)
+	end
+end
+
 local S = M.kit.screen
 local SCREEN: { [string]: (Color3, string, number?) -> () } = {}
 SCREEN.none = function() end
@@ -1441,6 +1723,19 @@ function AbilityFx.dusk(hold: number, tint: Color3?, deep: boolean?)
 end
 SCREEN.dusk = function(tint, _style, hold)
 	AbilityFx.dusk(hold or 4.5, tint, true)
+end
+-- the Chimera's roar (Morph, 2026-11-21): the screen flares twice in the tint as the roar goes out, the edges glow
+SCREEN.roar = function(tint)
+	for k = 0, 1 do
+		task.delay(k * S.roar, function()
+			K.flashScreen(tint, S.roar, 0.4 - k * 0.12)
+		end)
+	end
+	for _, e in edges do
+		e.BackgroundColor3 = tint
+		e.BackgroundTransparency = 0.45
+		TweenService:Create(e, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
+	end
 end
 SCREEN.pulse = function(tint) -- three quick pulses
 	for k = 0, 2 do

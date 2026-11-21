@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 168
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 176
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -42,6 +42,9 @@ return {
 			cards = { parts = 4, fx = { glitter = 1 } }, -- playing cards flutter along the path and flip away (Trickster)
 			inkdrip = { parts = 5, fx = { spatter = 1 } }, -- ink drips fall off the flight and splat (Dark)
 			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
+			pawtrail = { parts = 4, fx = { fur = 1 } }, -- paw prints pressed along the pounce (Morph)
+			hoofdust = { parts = 3, fx = { dust = 1 } }, -- hoof dust kicked up down the charge (Morph)
+			sinew = { parts = 6, fx = { puff = 1 } }, -- a living teal tendril stretched to the target, reeling back (Morph)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -109,6 +112,15 @@ return {
 			gloomdome = { parts = 2, fx = { gloom = 6 } }, -- a dome of rolling black smoke swells and hangs
 			drain = { parts = 5, fx = { voidmote = 4 } }, -- violet motes are pulled out of the target toward the hero
 			handprint = { parts = 6, fx = { gloom = 4, rock = 2 } }, -- a giant handprint presses into the ground
+			-- Morph (2026-11-21)
+			suckers = { parts = 4, fx = { puff = 1 } }, -- pink sucker rings pop off the lashed robot
+			updraft = { parts = 4, fx = { feather = 5 } }, -- a ring of wind and feathers spirals up
+			pawprint = { parts = 5, fx = { fur = 4, dust = 2 } }, -- a giant four-toed paw print pressed into the ground
+			hornburst = { parts = 5, fx = { rock = 3, dust = 3 } }, -- a V of cracks splits out ahead, horns' gleam
+			snatch = { parts = 5, fx = { puff = 2 } }, -- a tendril coils round the target and cinches tight
+			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
+			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
+			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -141,6 +153,10 @@ return {
 			vanish = { parts = 3, fx = { glitter = 6 } }, -- a curtain of glitter sweeps up the body (Trickster)
 			inkrise = { parts = 4, fx = { gloom = 2 } }, -- ink pours up the body from the feet (Dark)
 			gaze = { parts = 4, fx = { voidmote = 2 } }, -- two glowing eyes open over the shoulders and narrow (Dark)
+			feathers = { parts = 5, fx = { feather = 4 } }, -- feathers burst and spiral off the body (Morph)
+			pelt = { parts = 4, fx = { fur = 3 } }, -- stripes of fur ripple up the body (Morph)
+			horns = { parts = 3, fx = { puff = 1 } }, -- two horns sprout from the head and gleam (Morph)
+			limbs = { parts = 5, fx = { puff = 2 } }, -- arms sprout out of the back and flex (Morph)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -154,7 +170,7 @@ return {
 		-- others' moves draw at this share (yours at 1), like CombatFx's impacts
 		othersScale = 0.6,
 		-- the screen moments' timings (s)
-		screen = { bars = 0.9, lines = 0.35, slash = 0.4, vignette = 0.6, pulse = 0.12 },
+		screen = { bars = 0.9, lines = 0.35, slash = 0.4, vignette = 0.6, pulse = 0.12, roar = 0.18 },
 	},
 	moves = {
 		-- Volt: the slice keeps its path look; each move adds its own on top
@@ -351,5 +367,15 @@ return {
 		PitchVeil = { flair = "rune", hit = "gloomdome", size = 1.2 },
 		NightSiphon = { flair = "lines", hit = "drain", trail = "spiral", cast = "siphon" },
 		Nightfall = { flair = "burst", hit = "handprint", screen = "dusk", size = 1.5 },
+		-- Morph (2026-11-21): every move its own flair, hit and trail over the path's tendril lasher, chomping jaws and
+		-- the morph burst; each form's shift has its own flourish (feathers, pelt, horns, limbs)
+		TendrilLash = { flair = "flash", hit = "suckers", size = 0.8 },
+		WildWings = { flair = "feathers", hit = "updraft" },
+		ProwlerShift = { flair = "pelt", hit = "pawprint", trail = "pawtrail" },
+		RamhornCharge = { flair = "horns", hit = "hornburst", trail = "hoofdust", size = 1.2 },
+		TendrilGrab = { flair = "lines", hit = "snatch", trail = "sinew" },
+		TendrilSnare = { flair = "crack", hit = "spikebed", size = 1.2 },
+		ManyArms = { flair = "limbs", hit = "fists" },
+		ChimeraStampede = { flair = "burst", hit = "trample", screen = "roar", size = 1.5 },
 	},
 }

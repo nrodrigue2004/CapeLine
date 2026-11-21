@@ -82,12 +82,19 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 168 abilities (21 paths) with unique network ids", function()
-	check(#Config.Abilities.order == 168, "168 abilities (Beast, Nature, Time and Dark added 2026-11-21)")
+test("config: every module loads; 176 abilities (22 paths) with unique network ids", function()
+	check(
+		#Config.Abilities.order == 176,
+		"176 abilities (Beast, Nature, Time, Dark and Morph added 2026-11-21)"
+	)
 	local perSet = {}
-	for num, id in Config.Abilities.order do
+	-- in number order, each number once (Morph's 177 to 184 came before the Sound path's 169 to 176 landed,
+	-- 2026-11-21: a kept block may be skipped)
+	local lastNum = 0
+	for _, id in Config.Abilities.order do
 		local a = Config.Abilities.list[id]
-		check(a.num == num, id .. " num matches its order")
+		check(a.num > lastNum and Config.Abilities.byNum[a.num] == a, id .. " num is in order and names it")
+		lastNum = a.num
 		check(a.coeff ~= nil and a.cd ~= nil and a.pts ~= nil, id .. " has coeff, cd and pts")
 		perSet[a.set] = (perSet[a.set] or 0) + 1
 	end
@@ -653,17 +660,18 @@ local SHAPES = {
 }
 
 test(
-	"M2: 21 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
+	"M2: 22 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 21
+			#AB.sets == 22
 				and AB.sets[1] == "Volt"
 				and AB.sets[17] == "Light"
 				and AB.sets[18] == "Colossus"
 				and AB.sets[19] == "Nature"
 				and AB.sets[20] == "Time"
-				and AB.sets[21] == "Dark",
-			"21 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, then Dark last"
+				and AB.sets[21] == "Dark"
+				and AB.sets[22] == "Morph",
+			"22 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, Dark, then Morph last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -7542,7 +7550,7 @@ test(
 test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 168, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 176, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7883,6 +7891,7 @@ test(
 			blackrift = "field",
 			colossus = "field",
 			nightfall = "field", -- Dark (2026-11-21)
+			chimera = "field", -- Morph (2026-11-21)
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7963,7 +7972,7 @@ test(
 				end
 			end
 		end
-		check(paths == 21, "21 paths")
+		check(paths == 22, "22 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10102,7 +10111,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 		buffer.tostring(LookCodec.encode(back)) == buffer.tostring(LookCodec.encode(look)),
 		"and draws the exact look"
 	)
-	-- every one of the 21 paths maps to a style its brain knows, drawn in that path's look
+	-- every one of the 22 paths maps to a style its brain knows, drawn in that path's look
 	local brains = {
 		blaster = "flyer",
 		gunner = "sniper",
@@ -10128,7 +10137,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 21, "all 21 paths")
+	check(n == 22, "all 22 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
@@ -23452,7 +23461,9 @@ end);
 -- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
 (require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config });
 -- the Dark path (the Mystic's sixth, 2026-11-21): ONLY="Dark path"
-(require :: any)("./dark_test")({ test = test, check = check, Config = Config })
+(require :: any)("./dark_test")({ test = test, check = check, Config = Config });
+-- the Morph path (the Shapeshifter's second, 2026-11-21): ONLY="Morph path"
+(require :: any)("./morph_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
