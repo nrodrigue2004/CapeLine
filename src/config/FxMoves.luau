@@ -47,6 +47,9 @@ return {
 			pawtrail = { parts = 4, fx = { fur = 1 } }, -- paw prints pressed along the pounce (Morph)
 			hoofdust = { parts = 3, fx = { dust = 1 } }, -- hoof dust kicked up down the charge (Morph)
 			sinew = { parts = 6, fx = { puff = 1 } }, -- a living teal tendril stretched to the target, reeling back (Morph)
+			dotline = { parts = 5, fx = { halftone = 1 } }, -- halftone print dots pop along the flight (Reality)
+			pencil = { parts = 6, fx = { paperbit = 1 } }, -- a dashed pencil line is drawn and rubbed out (Reality)
+			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
 			filingstream = { parts = 4, fx = { filing = 2 } }, -- iron filings stream along the flight in a spiral (Magnetism)
 			polarline = { parts = 5, fx = { polar = 1 } }, -- a red-to-blue field line strings out behind and snaps (Magnetism)
 		},
@@ -143,6 +146,15 @@ return {
 			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
 			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
 			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
+			-- Reality (2026-11-21)
+			kapow = { parts = 5, fx = { halftone = 3 } }, -- a jagged KAPOW starburst in yellow and ink
+			erase = { parts = 4, fx = { paperbit = 2 } }, -- an eraser rubs the spot out, crumbs fly
+			squeak = { parts = 4, fx = { halftone = 2 } }, -- little rubber ducks squeak up out of the spot and pop
+			upsidedown = { parts = 4, fx = { glitchbit = 2 } }, -- two arrows flip upside down over the spot
+			crumple = { parts = 6, fx = { paperbit = 4, dust = 2 } }, -- a paper ball crumples and the scraps scatter
+			pixels = { parts = 6, fx = { glitchbit = 4 } }, -- pixel blocks in shifted colours scatter and blink
+			cardboard = { parts = 4, fx = { paperbit = 3 } }, -- cardboard flaps fold flat round the spot
+			papertear = { parts = 6, fx = { paperbit = 5, halftone = 3 } }, -- strips of torn paper curl up
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -187,6 +199,15 @@ return {
 			pelt = { parts = 4, fx = { fur = 3 } }, -- stripes of fur ripple up the body (Morph)
 			horns = { parts = 3, fx = { puff = 1 } }, -- two horns sprout from the head and gleam (Morph)
 			limbs = { parts = 5, fx = { puff = 2 } }, -- arms sprout out of the back and flex (Morph)
+			-- Reality (2026-11-21)
+			inkflick = { parts = 3, fx = { halftone = 1 } }, -- a stroke of ink is flicked off the fingertips
+			outline = { parts = 5, fx = { paperbit = 1 } }, -- a pencil outline of the hero flickers round the body
+			toypop = { parts = 4, fx = { halftone = 2 } }, -- a jack-in-the-box spring pops up over the hand
+			flip = { parts = 3, fx = { glitchbit = 1 } }, -- a little panel turns over above the hand
+			sketchpad = { parts = 4, fx = { paperbit = 1 } }, -- a sketchpad page hangs ahead, a line drawn across it
+			glitch = { parts = 4, fx = { glitchbit = 2 } }, -- the body's outline jumps aside in shifted copies
+			paperfold = { parts = 3, fx = { paperbit = 2 } }, -- a paper sheet folds open like a pop-up book
+			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
 			-- Magnetism (2026-11-21)
 			polarsnap = { parts = 3, fx = { polar = 2 } }, -- red and blue palms snap together, a glint between them
 			plateyank = { parts = 3, fx = { chip = 2 } }, -- a scrap plate tears up out of the street to the feet
@@ -425,6 +446,23 @@ return {
 		TendrilSnare = { flair = "crack", hit = "spikebed", size = 1.2 },
 		ManyArms = { flair = "limbs", hit = "fists" },
 		ChimeraStampede = { flair = "burst", hit = "trample", screen = "roar", size = 1.5 },
+		-- Reality (2026-11-21): every move its own flair, hit and trail over the path's comic panels, halftone pops and
+		-- the panel frame; the moves that need their own flourish swap it (duck box, flipped panel, sketched car, the
+		-- glitch, the cardboard flap)
+		PanelPop = { flair = "inkflick", hit = "kapow", trail = "dotline", size = 0.8 },
+		UnrealStep = { flair = "outline", hit = "erase", trail = "pencil" },
+		RubberReality = { flair = "toypop", hit = "squeak", cast = "duckbox", size = 1.2 },
+		FlipPanel = { flair = "flip", hit = "upsidedown", cast = "gravbox", size = 1.2 },
+		SketchDrop = { flair = "sketchpad", hit = "crumple", cast = "sketchcar", size = 1.2 },
+		GlitchSlice = {
+			flair = "glitch",
+			hit = "pixels",
+			trail = "glitchtrail",
+			cast = "glitchcut",
+			size = 1.1,
+		},
+		WhatIfDouble = { flair = "paperfold", hit = "cardboard", cast = "cutout" },
+		PageTear = { flair = "pagecurl", hit = "papertear", screen = "comicpage", size = 1.5 },
 		-- Magnetism (2026-11-21): every move its own flair, hit and trail over the path's lodestone slugs, filing marks
 		-- and horseshoe glow; the moves that need their own flourish swap it (attract lines, polarity orbs, the scrap
 		-- ring, the rip field, the push)

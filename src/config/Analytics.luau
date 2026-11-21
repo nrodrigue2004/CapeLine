@@ -17,6 +17,7 @@ return {
 		dark_walk = true,
 		sound_echo = true,
 		morph_shift = true,
+		reality_toy = true,
 		magnet_metal = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report

@@ -6,6 +6,9 @@
 -- groundY(x, y, z) the floor below a point.
 
 local HitQuery = if script then require(script.Parent.HitQuery) else (require :: any)("./HitQuery")
+local RealityRules = if script
+	then require(script.Parent.RealityRules)
+	else (require :: any)("./RealityRules")
 
 local CastPlan = {}
 
@@ -165,8 +168,12 @@ function CastPlan.build(
 			plan.ex, plan.ey, plan.ez = last.x, last.y, last.z
 		end
 	elseif shape == "dash" then
-		-- full range in the open; 3 studs short of a building (Unstoppable goes through: `through`)
-		local hit = if eff.through then range else world.rayDist(ox, oy, oz, dx, dy, dz, range)
+		-- full range in the open; 3 studs short of a building (Unstoppable goes through: `through`; Unreal Step,
+		-- Reality 2026-11-21, phases through: `phase`, never down into the street)
+		if eff.phase then
+			dx, dy, dz = RealityRules.phaseDir(dx, dy, dz)
+		end
+		local hit = if eff.through or eff.phase then range else world.rayDist(ox, oy, oz, dx, dy, dz, range)
 		local d = if hit < range then math.max(0, hit - 3) else range
 		plan.ex, plan.ey, plan.ez = ox + dx * d, oy + dy * d, oz + dz * d
 		plan.moveHero = true
@@ -315,7 +322,8 @@ function CastPlan.build(
 		local ty = world.groundY(tx, oy + dy * d + 5, tz) + 2
 		plan.ex, plan.ey, plan.ez = tx, ty, tz
 		plan.cx, plan.cy, plan.cz, plan.radius = tx, ty, tz, eff.radius
-		plan.thrown = if grab then grab.id else nil
+		-- Sketch Drop (Reality, 2026-11-21) conjures what it throws: nothing is lifted
+		plan.thrown = if grab and not eff.conjure then grab.id else nil
 		plan.delay = 0.5
 	elseif shape == "field" then
 		local fx, fy, fz = ox, oy, oz

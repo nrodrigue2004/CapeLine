@@ -4,7 +4,7 @@
 -- Crowd control: stun (no moving or acting), root (no moving), slow (value = speed multiplier), knockup
 -- and float (lifted, no acting), pull (moved toward x/y/z at `speed`), blind (shots go wide, no new
 -- targets), taunt (must target `src`), fear (runs from x/y/z and holds its fire: the Dark path's Dread Pulse,
--- 2026-11-21).
+-- 2026-11-21), toy (redrawn as a harmless toy: no moving or acting, only a wobble: the Reality path, 2026-11-21).
 -- Buffs: shield (value = points left), mitigation, attackSpeed, power, speed, parry, resist.
 -- A stronger or longer apply replaces a weaker one; it never shortens what is already there.
 
@@ -47,6 +47,7 @@ local CC = {
 	pull = true,
 	blind = true,
 	fear = true,
+	toy = true,
 }
 Status.CC = CC
 local HARD = { stun = true, root = true } -- the ones with PvP diminishing returns
@@ -154,11 +155,16 @@ function Status.lifted(book: Book, now: number): boolean
 end
 
 function Status.canMove(book: Book, now: number): boolean
-	return not (Status.has(book, "stun", now) or Status.has(book, "root", now) or Status.lifted(book, now))
+	return not (
+		Status.has(book, "stun", now)
+		or Status.has(book, "root", now)
+		or Status.has(book, "toy", now)
+		or Status.lifted(book, now)
+	)
 end
 
 function Status.canAct(book: Book, now: number): boolean
-	return not (Status.has(book, "stun", now) or Status.lifted(book, now))
+	return not (Status.has(book, "stun", now) or Status.has(book, "toy", now) or Status.lifted(book, now))
 end
 
 -- Speed multiplier from slows (the strongest one wins)

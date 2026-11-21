@@ -30,6 +30,7 @@ local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
+local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local InputController = require(script.Parent.InputController)
@@ -50,6 +51,7 @@ local MagnetFx = require(script.Parent.Parent.Fx.MagnetFx) -- the Magnetism path
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
+local RealityFx = require(script.Parent.Parent.Fx.RealityFx) -- the Reality path's toys, cut-out and sketch (2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -450,6 +452,15 @@ function CombatClient.fire(id: string, charge: number?): boolean
 			color,
 			fxSet
 		)
+	elseif shape == "dash" and eff.phase then
+		-- Unreal Step (Reality, 2026-11-21): the whole way, through any wall, as a sketch (MoveController.phaseDash)
+		local x, y, z = RealityRules.phaseDir(dir.X, dir.Y, dir.Z)
+		local way = Vector3.new(x, y, z)
+		CombatFx.dash(origin, origin + way * eff.range, style, color, fxSet)
+		MoveController.phaseDash(way, eff.range, eff.time or 0.3)
+		RealityFx.sketchSelf(eff.time or 0.3)
+		CameraController.punch(0.05)
+		CameraController.lean(way)
 	elseif shape == "dash" then
 		local d = math.max(0, rayDist(origin, dir, eff.range) - 3)
 		CombatFx.dash(origin, origin + dir * d, style, color, fxSet)
@@ -755,6 +766,16 @@ local function onResult(list: { any })
 				hitPause(if row.slot == "super" then 0.12 else 0.07)
 				CameraController.punch(if row.slot == "super" then 0.14 else 0.07)
 			end
+			-- the Reality path (2026-11-21): robots redrawn as toys, the what-if cut-out, the page redrawn; your Page
+			-- Tear's redraw and Sketch Drop's crash land with a hit-stop
+			if
+				row.set == "Reality"
+				and RealityFx.result(row, r, K, EnemyRenderer.position, EnemyRenderer.modelOf)
+				and mine
+			then
+				hitPause(if row.slot == "super" then 0.14 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.14 else 0.07)
+			end
 			-- the Magnetism path (2026-11-21): Polarity Flip's poles and lines, Scrap Orbit's ring, Plate Ripper's torn
 			-- plates (the endoskeleton shows), the maelstrom's grip; your Repel Wave, the flip's clash and the crush
 			-- hit-stop
@@ -832,6 +853,7 @@ local function onResult(list: { any })
 						dur = r.dur,
 						caster = casterPos(r.a, r.o),
 						thrown = r.x ~= nil and r.x ~= 0 and not row.core, -- Core Rip hurls a core, not the robot
+						cj = r.cj, -- Sketch Drop's conjured car, boulder or bus (Reality)
 					}
 					if row.shape == "bolt" and row.channel and r.x then
 						if mine then

@@ -50,6 +50,7 @@ local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Marksman, Engin
 local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
 local SoundRules = require(Shared:WaitForChild("SoundRules")) -- the Sound path (Elemental, 2026-11-21)
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
+local RealityRules = require(Shared:WaitForChild("RealityRules")) -- the Reality path (Mystic, 2026-11-21)
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism path (Elemental, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -329,6 +330,8 @@ local function pvpStatus(
 	knockDir: Vector3?
 )
 	local K8 = Config.Pvp.knock
+	-- Reality (2026-11-21): a toy is only a slow on a player, and Flip Panel's float too (its pvpKind)
+	kind = RealityRules.pvpKind(eff, kind)
 	local resist = 1 - Formulas.ccMultiplier(Config, target.stats.Resolve * Config.Pvp.minorScale)
 	if eff.pvpCC then
 		dur = math.min(dur, eff.pvpCC) -- Frozen Moment, Zero Hour: a player is never held longer (Time, 2026-11-21)
@@ -1487,7 +1490,9 @@ local function resolve(
 	-- hero travel (dashes, the Thunder Drop dive)
 	if plan.moveHero and plan.ex and plan.shape ~= "leap" then
 		local to = Vector3.new(plan.ex, plan.ey, plan.ez)
-		MoveGuard.grant(hero, (to - origin).Magnitude + 10)
+		-- Unreal Step (Reality): a phase dash ending inside a building carries on out of it (MoveController's
+		-- phase exit), so it is allowed a little further
+		MoveGuard.grant(hero, (to - origin).Magnitude + (if eff.phase then 30 else 10))
 		if hero.bot then
 			hero.bot.position = to - CHEST
 		end
@@ -1577,16 +1582,32 @@ local function resolve(
 	if eff.burn and plan.hits[1] and plan.hits[1].c.id < PVP_BASE then
 		soulFire(hero, eff, num, seq, plan.hits[1].c.id) -- Soul Fire (Soul)
 	end
+	if eff.status == "toy" and hero.player and Config.Analytics.castSample > math.random() then
+		-- Rubber Reality (Reality): how many robots one cast turned into toys (tunes its radius and the toy cap)
+		local n = 0
+		for _, h in plan.hits do
+			if h.c.id < PVP_BASE then
+				n += 1
+			end
+		end
+		Analytics.event(hero.player, "reality_toy", n, { RealityRules.turnedBucket(n) })
+	end
 	-- structure damage where it lands (leaps and throws land later, below)
 	if BuildingState.castStruct(plan.shape, plan.cx ~= nil) and structOf(eff) > 0 and not eff.structAtEnd then
 		local at = if plan.cx
 			then Vector3.new(plan.cx, plan.cy, plan.cz)
 			elseif plan.ex then Vector3.new(plan.ex, plan.ey, plan.ez)
 			else origin + dir * math.min(eff.range or 20, 60)
-		if not plan.cx then
-			at = wallPoint(origin, at)
+		if eff.phase then
+			-- Unreal Step (Reality): the walls it went through were unwritten, never hit; the street cracks where the
+			-- hero steps back out of the page
+			structural(eff, at, 6, 1, hero)
+		else
+			if not plan.cx then
+				at = wallPoint(origin, at)
+			end
+			structural(eff, at, plan.radius or eff.radius or 12, if plan.shape == "nova" then 1 else 2, hero)
 		end
-		structural(eff, at, plan.radius or eff.radius or 12, if plan.shape == "nova" then 1 else 2, hero)
 	end
 	-- Epic set 4-piece changes on novas: Rimeguard ally shields, Ironclad shockwave field
 	if plan.shape == "nova" then
@@ -1752,6 +1773,13 @@ local function resolve(
 			else
 				landCoeff *= 0.5
 			end
+		elseif eff.conjure then
+			-- Sketch Drop (Reality): nothing is lifted; a sketched car, boulder or bus is drawn out of nothing and
+			-- thrown (devices draw r.cj: RealityRules.conjurePick)
+			plan.thrown = nil
+			r.x = -2
+			local pick = RealityRules.conjurePick(seq, eff.chargeLevel)
+			r.cj = if pick == "bus" then 3 elseif pick == "boulder" then 2 else 1
 		elseif plan.thrown then
 			EnemyService.applyStatus(plan.thrown, "float", plan.delay or 0.5)
 		elseif CombatService.titanLift and CombatService.titanLift(hero, origin, land, plan.delay or 0.5) then

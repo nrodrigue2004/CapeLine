@@ -170,6 +170,20 @@ return {
 		stack = { height = 22, cones = { low = 2, medium = 3, high = 4 } },
 		hum = { bands = { low = 2, medium = 3, high = 4 }, every = 0.25 },
 	},
+	-- the Reality path (2026-11-21, Fx.RealityFx; rules in Shared.RealityRules): robots redrawn as toys (at most `toys`
+	-- per preset drawn at once: the rest stay robots on screen, still harmless), each a few parts welded to one root
+	-- with an ink outline (SelectionBox, cheap); the what-if cut-out's size; Page Tear's paper sheets that fold the
+	-- block down (`folds` per preset); the screen's comic page (one ColorCorrection named RealityScreen and a few
+	-- frames: nothing in the world is recoloured)
+	reality = {
+		toys = { low = 6, medium = 10, high = 16 },
+		duckSize = 4.2,
+		doodleSize = 5,
+		cutout = { height = 6.5, width = 3 },
+		folds = { low = 2, medium = 4, high = 6 },
+		outline = 0.06,
+		page = { contrast = 0.35, saturation = 0.3, tint = { 255, 245, 225 } },
+	},
 	-- the Magnetism path (2026-11-21, Fx.MagnetFx; rules in Shared.MagnetRules): Polarity Flip's red and blue lines
 	-- (at most `lines` a flip), Scrap Orbit's ring of scrap riding on the hero (`orbit` pieces per preset), Plate
 	-- Ripper's torn plates flying off the stripped robots (`plates` a robot, the first `stripped` robots a tick), and
@@ -312,6 +326,7 @@ return {
 		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
 		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
+		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
 		Magnet = { "KLANK!", "SHHNNK!", "KRA-KRUNCH!" }, -- 2026-11-21: metal slamming, filings snapping in, the scrap ball
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
@@ -1022,6 +1037,43 @@ return {
 				light = 1,
 				alpha = 0,
 			},
+			-- Reality (2026-11-21): halftone, flat round print dots that pop out and hang (no glow: printed ink, light
+			-- 0); glitchbit, square chips of shifted colour that jump and blink out; paperbit, scraps of torn paper
+			-- that flutter down (the uploaded glow and chip sheets, tinted; no upload)
+			halftone = {
+				tex = "glow",
+				size = { 0.7, 0.55 },
+				life = { 0.45, 0.8 },
+				speed = { 3, 9 },
+				spread = 180,
+				drag = 5,
+				rise = 0,
+				light = 0,
+				alpha = 0,
+			},
+			glitchbit = {
+				tex = "chip",
+				size = { 0.6, 0.6 },
+				life = { 0.15, 0.3 },
+				speed = { 6, 16 },
+				spread = 180,
+				drag = 8,
+				rise = 0,
+				light = 1,
+				alpha = 0,
+			},
+			paperbit = {
+				tex = "chip",
+				size = { 0.9, 0.7 },
+				life = { 0.8, 1.3 },
+				speed = { 6, 14 },
+				spread = 80,
+				drag = 3,
+				rise = -8,
+				light = 0,
+				alpha = 0,
+				spin = 260,
+			},
 			soulfire = {
 				tex = "fire",
 				size = { 1.6, 0.2 },
@@ -1185,6 +1237,13 @@ return {
 				charge = { voidmote = 2, gloom = 1 },
 				super = { gloom = 16, spatter = 12, voidmote = 12, implode = 1, dust = 6 },
 			},
+			comic = { -- Reality (2026-11-21): print dots, paper scraps, glitch chips and the comic hit star
+				impact = { halftone = 4, paperbit = 2, hitstar = 1 },
+				trail = { halftone = 1 },
+				burst = { halftone = 10, paperbit = 6, glitchbit = 4, hitstar = 1 },
+				charge = { halftone = 2, paperbit = 1 },
+				super = { halftone = 14, paperbit = 14, glitchbit = 8, hitstar = 2, dust = 6 },
+			},
 			sonic = { -- Sound (2026-11-21): ripples and equalizer flecks (Volt is sparks and crackle, Tide bubbles and spray)
 				impact = { ripple = 2, eqspark = 4, glow = 1 },
 				trail = { ripple = 1 },
@@ -1310,6 +1369,7 @@ return {
 			Dark = "umbral",
 			Sound = "sonic",
 			Morph = "wildform",
+			Reality = "comic",
 			Magnet = "magnetic",
 			Weapon = "steel",
 		},
@@ -1633,6 +1693,23 @@ return {
 			field = { piece = "curl", motion = "rise" },
 			charge = { piece = "curl", n = 4, radius = 2.2, spin = 3 },
 			super = { look = "chimera", tint = { 20, 190, 160 } },
+		},
+		-- Reality (Mystic, 2026-11-21): the comic page itself. Its shots are little comic panels spinning end over end
+		-- (HEAD.panelshot), its hits pop a yellow starburst and a spray of halftone print dots (MARK.halftone), its casts
+		-- snap a comic panel's ink frame round the hero (CAST.pagepanel), its dash is a pencil sketch of the hero
+		-- rubbed out (DASH.sketch), its areas hang little panels, and Page Tear rips the page over the block and folds
+		-- the buildings down like paper (SUPER.pagetear). Printed ink and paper, never glowing like Space's stars,
+		-- Soul's ghost fire or Dark's ink blots. PLACEHOLDER ART: part-built until the VFX pass.
+		Reality = {
+			piece = "comicpanel",
+			accent = { 255, 225, 40 },
+			head = "panelshot",
+			mark = "halftone",
+			cast = "pagepanel",
+			dash = "sketch",
+			field = { piece = "comicpanel", motion = "orbit" },
+			charge = { piece = "comicpanel", n = 4, radius = 2.4, spin = 2.5 },
+			super = { look = "pagetear", tint = { 240, 40, 140 } },
 		},
 		-- Magnetism (Elemental, id Magnet, 2026-11-21): the horseshoe magnet. Red pole and blue pole, field lines and iron
 		-- filings: its shots are spun slugs of filings, half red and half blue (HEAD.lodestone), its hits burst into

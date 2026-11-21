@@ -2367,6 +2367,448 @@ SCREEN.equalizer = function(tint, style, hold)
 end
 
 ---------------------------------------------------------------------------
+-- Reality (Mystic, 2026-11-21): every move's own trail, hit and flair, all printed (paper, ink, cardboard, halftone
+-- dots, glitch slabs), never glowing. PLACEHOLDER ART: part-built until the VFX pass.
+---------------------------------------------------------------------------
+local PRINT_INK = Color3.fromRGB(22, 18, 26)
+local PAPER = Color3.fromRGB(252, 248, 236)
+local CARD = Color3.fromRGB(196, 150, 96)
+local GLITCH_CYAN = Color3.fromRGB(40, 220, 255)
+local DUCK = Color3.fromRGB(255, 215, 40)
+
+-- a printed part: SmoothPlastic so it reads as paper and ink
+local function print3(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?): BasePart
+	local p = K.part(size, cf, color, shape)
+	p.Material = Enum.Material.SmoothPlastic
+	return p
+end
+
+TRAIL.dotline = function(from, to, x) -- halftone print dots pop along the flight, biggest in the middle
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local at = from:Lerp(to, t)
+		local size = (0.4 + math.sin(t * math.pi) * 0.6) * x.s
+		local dot = print3(
+			Vector3.one * size,
+			CFrame.new(at),
+			if i % 2 == 0 then x.accent else x.color,
+			Enum.PartType.Ball
+		)
+		dot.Transparency = 1
+		task.delay(0.03 * i, function()
+			if dot.Parent then
+				dot.Transparency = 0
+				K.fade(dot, 0.25, { Size = Vector3.one * 0.05 })
+			end
+		end)
+	end
+end
+TRAIL.pencil = function(from, to, x) -- a dashed pencil line is drawn along the way and rubbed out behind
+	local n = x.n + 2
+	for i = 1, n do
+		local a = from:Lerp(to, (i - 0.8) / n) - Vector3.new(0, 2.6, 0)
+		local b = from:Lerp(to, (i - 0.2) / n) - Vector3.new(0, 2.6, 0)
+		local dash = print3(
+			Vector3.new(0.14, 0.06, (b - a).Magnitude),
+			CFrame.lookAt((a + b) / 2, b),
+			if x.an then WHITE else PRINT_INK
+		)
+		K.fade(dash, 0.2, { Size = Vector3.new(0.02, 0.02, (b - a).Magnitude) }, 0.15 + 0.03 * i)
+	end
+end
+TRAIL.glitchtrail = function(from, to, x) -- slabs of shifted colour jitter along the line and blink out
+	local d = to - from
+	local look = if d.Magnitude > 1e-3 then d.Unit else Vector3.new(0, 0, -1)
+	local right = basis(look)
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local col = if i % 3 == 0 then GLITCH_CYAN elseif i % 3 == 1 then x.color else x.accent
+		local slab = K.part(
+			Vector3.new(1.6 * x.s, 0.5 * x.s, 2.4 * x.s),
+			CFrame.lookAt(at, at + look),
+			if x.an then WHITE else col
+		)
+		slab.Transparency = 0.3
+		TweenService
+			:Create(slab, TweenInfo.new(0.03, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 2, true), {
+				CFrame = slab.CFrame + right * (if i % 2 == 0 then 0.8 else -0.8) * x.s,
+			})
+			:Play()
+		K.fade(slab, 0.06, nil, 0.12 + 0.02 * i)
+	end
+end
+
+HIT.kapow = function(pos, x, dir) -- a jagged KAPOW starburst in yellow over ink, punched out the far side
+	local cf = K.facing(pos)
+	local spikes = 4 + x.n
+	for i = 1, spikes do
+		local a = i / spikes * math.pi * 2
+		local len = (if i % 2 == 0 then 1.6 else 1) * x.s
+		local arm = cf * CFrame.Angles(0, 0, a) * CFrame.new(0, len / 2, 0)
+		local ink = print3(Vector3.new(0.5 * x.s, len * 1.15, 0.06), arm * CFrame.new(0, 0, 0.04), PRINT_INK)
+		local fill = print3(Vector3.new(0.34 * x.s, len, 0.06), arm, if x.an then WHITE else x.accent)
+		K.fade(ink, 0.15, nil, 0.12)
+		K.fade(fill, 0.15, nil, 0.12)
+	end
+	if dir and x.n >= 3 then
+		K.disc(pos + dir * 0.6, dir, 1.4 * x.s, x.color, 0.15, 0.05)
+	end
+end
+HIT.erase = function(pos, x) -- an eraser rubs the spot out: a pink block scrubs side to side, crumbs fall
+	local cf = K.facing(pos)
+	local eraser = print3(
+		Vector3.new(1.4, 0.7, 0.5) * x.s,
+		cf * CFrame.new(-0.8 * x.s, 0, 0),
+		Color3.fromRGB(255, 150, 170)
+	)
+	TweenService
+		:Create(eraser, TweenInfo.new(0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 3, true), {
+			CFrame = cf * CFrame.new(0.8 * x.s, 0, 0),
+		})
+		:Play()
+	K.fade(eraser, 0.15, nil, 0.3)
+	local smudge = print3(Vector3.new(2.4, 1.2, 0.04) * x.s, cf * CFrame.new(0, 0, 0.1), PAPER)
+	smudge.Transparency = 0.3
+	K.fade(smudge, 0.3, nil, 0.25)
+	for i = 1, x.n do
+		local crumb = print3(
+			Vector3.one * 0.2 * x.s,
+			cf * CFrame.new((i - x.n / 2) * 0.4, -0.4, 0),
+			Color3.fromRGB(255, 150, 170)
+		)
+		K.fade(crumb, 0.4, { CFrame = crumb.CFrame - Vector3.new(0, 1.6 * x.s, 0) }, 0.1)
+	end
+end
+HIT.squeak = function(pos, x) -- little rubber ducks squeak up out of the spot and pop
+	for i = 1, math.max(1, x.n - 1) do
+		local a = i * 2.1
+		local at = pos + Vector3.new(math.cos(a), 0, math.sin(a)) * 0.8 * x.s
+		local body = print3(Vector3.one * 0.8 * x.s, CFrame.new(at), DUCK, Enum.PartType.Ball)
+		local head = print3(
+			Vector3.one * 0.5 * x.s,
+			CFrame.new(at + Vector3.new(0, 0.55, 0.25) * x.s),
+			DUCK,
+			Enum.PartType.Ball
+		)
+		local beak = print3(
+			Vector3.new(0.3, 0.12, 0.3) * x.s,
+			CFrame.new(at + Vector3.new(0, 0.55, 0.55) * x.s),
+			Color3.fromRGB(255, 130, 30)
+		)
+		for _, p in { body, head, beak } do
+			K.fade(p, 0.25, { CFrame = p.CFrame + Vector3.new(0, 2 * x.s, 0) }, 0.15 + 0.04 * i)
+		end
+	end
+end
+HIT.upsidedown = function(pos, x) -- two arrows over the spot flip upside down: what was up now points down
+	for side = -1, 1, 2 do
+		local at = pos + Vector3.new(side * 0.9 * x.s, 1.6 * x.s, 0)
+		local cf = K.facing(at)
+		local shaft = print3(Vector3.new(0.25, 1.1, 0.06) * x.s, cf, if x.an then WHITE else x.accent)
+		local tip = print3(Vector3.new(0.7, 0.3, 0.06) * x.s, cf * CFrame.new(0, 0.6 * x.s, 0), PRINT_INK)
+		for _, p in { shaft, tip } do
+			local rel = cf:ToObjectSpace(p.CFrame)
+			TweenService:Create(p, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+				CFrame = cf * CFrame.Angles(0, 0, math.pi) * rel,
+			}):Play()
+			K.fade(p, 0.2, nil, 0.3)
+		end
+	end
+end
+HIT.crumple = function(pos, x) -- a paper ball crumples in on the spot and the scraps scatter
+	local ball = print3(Vector3.one * 2.6 * x.s, CFrame.new(pos), PAPER, Enum.PartType.Ball)
+	ball.Material = Enum.Material.Fabric -- crinkled
+	K.fade(ball, 0.25, { Size = Vector3.one * 0.6 * x.s })
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0.4, math.sin(a))
+		local scrap = print3(
+			Vector3.new(0.7, 0.5, 0.05) * x.s,
+			CFrame.new(pos) * CFrame.Angles(i, i * 2, 0),
+			if i % 2 == 0 then PAPER else x.color
+		)
+		K.fade(scrap, 0.45, { CFrame = CFrame.new(pos + out * 3.4 * x.s) * CFrame.Angles(i + 2, i, 1) })
+	end
+end
+HIT.pixels = function(pos, x) -- pixel blocks in shifted colours scatter off the hit and blink out of step
+	for i = 1, x.n + 2 do
+		local off = Vector3.new(((i * 37) % 7 - 3) * 0.4, ((i * 19) % 5 - 2) * 0.4, ((i * 11) % 5 - 2) * 0.4)
+			* x.s
+		local col = if i % 3 == 0 then GLITCH_CYAN elseif i % 3 == 1 then x.color else x.accent
+		local px = K.part(
+			Vector3.one * 0.45 * x.s,
+			CFrame.new(pos + off),
+			if x.an and i % 2 == 0 then WHITE else col
+		)
+		K.fade(px, 0.05, { CFrame = CFrame.new(pos + off * 2.4) }, 0.06 * ((i * 3) % 5))
+	end
+end
+HIT.cardboard = function(pos, x) -- cardboard flaps fold flat round the spot, ink-edged
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.1, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local edge = g + out * 1.2 * x.s
+		local flap = print3(
+			Vector3.new(1.6 * x.s, 1.8 * x.s, 0.08),
+			CFrame.lookAt(edge, edge + out) * CFrame.new(0, 0.9 * x.s, 0),
+			CARD
+		)
+		TweenService:Create(flap, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = CFrame.lookAt(edge, edge + out)
+				* CFrame.Angles(math.rad(-90), 0, 0)
+				* CFrame.new(0, 0.9 * x.s, 0),
+		}):Play()
+		K.fade(flap, 0.3, nil, 0.3)
+	end
+end
+HIT.papertear = function(pos, x) -- strips of torn paper rip off the spot and curl up and away
+	for i = 1, x.n + 1 do
+		local a = i * 1.7
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local strip = print3(
+			Vector3.new(0.5, 2.6, 0.06) * x.s,
+			CFrame.new(pos + out * 0.6) * CFrame.Angles(0, a, 0.3),
+			if i % 2 == 0 then x.color else PAPER
+		)
+		K.fade(strip, 0.5, {
+			CFrame = CFrame.new(pos + out * 2.6 * x.s + Vector3.new(0, 3 * x.s, 0))
+				* CFrame.Angles(1.6, a, 0.8),
+			Size = Vector3.new(0.5, 1.2, 0.06) * x.s,
+		})
+	end
+	K.disc(K.groundBelow(pos, 10) + Vector3.new(0, 0.15, 0), UP, 3.2 * x.s, PRINT_INK, 0.4, 0.3)
+end
+
+FLAIR.inkflick = function(o, _feet, d, x) -- a stroke of ink is flicked off the fingertips, a drop at its tip
+	local hand = o + d * 1.2 + Vector3.new(0, 0.4, 0)
+	local right = basis(d)
+	local stroke = print3(
+		Vector3.new(0.18, 0.06, 1.6) * x.s,
+		CFrame.lookAt(hand, hand + d + right * 0.4),
+		if x.an then WHITE else PRINT_INK
+	)
+	K.fade(stroke, 0.15, { Size = Vector3.new(0.04, 0.04, 2.4) * x.s }, 0.03)
+	if x.n >= 2 then
+		local drop =
+			print3(Vector3.one * 0.35 * x.s, CFrame.new(hand + d * 1.4 * x.s), x.accent, Enum.PartType.Ball)
+		K.fade(drop, 0.2, nil, 0.05)
+	end
+end
+FLAIR.outline = function(o, feet, d, x) -- a pencil outline of the hero flickers round the body, offset a beat
+	local right = basis(d)
+	local mid = (o + feet) / 2
+	local h = (o - feet).Magnitude + 1.4
+	for side = -1, 1, 2 do
+		local line = print3(
+			Vector3.new(0.1, h, 0.1),
+			CFrame.new(mid + right * side * 1.3),
+			if x.an then WHITE else PRINT_INK
+		)
+		K.fade(line, 0.15, nil, 0.06 * (side + 2))
+	end
+	local cap = print3(
+		Vector3.new(2.6, 0.1, 0.1),
+		CFrame.lookAt(o + Vector3.new(0, 0.9, 0), o + Vector3.new(0, 0.9, 0) + right),
+		PRINT_INK
+	)
+	K.fade(cap, 0.15, nil, 0.1)
+	if x.n >= 3 then
+		local jump = print3(Vector3.new(0.1, h, 0.1), CFrame.new(mid + right * 1.6 + d * 0.4), x.color)
+		K.fade(jump, 0.1, nil, 0.12)
+	end
+end
+FLAIR.toypop = function(o, _feet, d, x) -- a jack-in-the-box spring pops up over the hand, a squeak star on top
+	local hand = o + d * 1.1 + Vector3.new(0, 0.8, 0)
+	for k = 1, x.n do
+		local coil = K.part(
+			Vector3.new(0.1, 0.7 * x.s, 0.7 * x.s),
+			CFrame.new(hand) * CFrame.Angles(0, 0, math.rad(90)),
+			if k % 2 == 0 then x.accent else x.color,
+			Enum.PartType.Cylinder
+		)
+		TweenService
+			:Create(coil, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+				CFrame = CFrame.new(hand + Vector3.new(0, k * 0.3 * x.s, 0))
+					* CFrame.Angles(0, 0, math.rad(90)),
+			})
+			:Play()
+		K.fade(coil, 0.2, nil, 0.2)
+	end
+	local top = print3(Vector3.one * 0.6 * x.s, CFrame.new(hand), DUCK, Enum.PartType.Ball)
+	TweenService:Create(top, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+		CFrame = CFrame.new(hand + Vector3.new(0, (x.n + 1) * 0.3 * x.s, 0)),
+	}):Play()
+	K.fade(top, 0.2, nil, 0.2)
+end
+FLAIR.flip = function(o, _feet, d, x) -- a little panel turns over above the hand, its two sides two colours
+	local at = o + d * 0.8 + Vector3.new(0, 2.2 * x.s, 0)
+	local front = print3(Vector3.new(1.4, 1, 0.06) * x.s, CFrame.lookAt(at, at + d), PAPER)
+	local back = print3(
+		Vector3.new(1.3, 0.9, 0.06) * x.s,
+		CFrame.lookAt(at, at + d) * CFrame.new(0, 0, 0.05),
+		if x.an then WHITE else x.color
+	)
+	for _, p in { front, back } do
+		local rel = CFrame.lookAt(at, at + d):ToObjectSpace(p.CFrame)
+		TweenService:Create(p, TweenInfo.new(0.16, Enum.EasingStyle.Back), {
+			CFrame = CFrame.lookAt(at, at + d) * CFrame.Angles(math.pi, 0, 0) * rel,
+		}):Play()
+		K.fade(p, 0.15, nil, 0.22)
+	end
+end
+FLAIR.sketchpad = function(o, _feet, d, x) -- a sketchpad page hangs ahead, a pencil line scrawled across it
+	local at = o + d * 1.8 + Vector3.new(0, 0.6, 0)
+	local cf = CFrame.lookAt(at, at - d)
+	local page = print3(Vector3.new(2.4, 1.8, 0.05) * x.s, cf, PAPER)
+	K.fade(page, 0.2, nil, 0.3)
+	local right = basis(d)
+	for k = 1, x.n do
+		local a = at + right * (-1 + 0.5 * k) * x.s + Vector3.new(0, (k % 2 - 0.5) * 0.6, 0) - d * 0.05
+		local b = a + right * 0.5 * x.s + Vector3.new(0, (if k % 2 == 0 then 0.4 else -0.4), 0)
+		local line =
+			print3(Vector3.new(0.08, 0.08, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), PRINT_INK)
+		line.Transparency = 1
+		task.delay(0.03 * k, function()
+			if line.Parent then
+				line.Transparency = 0
+				K.fade(line, 0.2, nil, 0.2)
+			end
+		end)
+	end
+end
+FLAIR.glitch = function(o, feet, d, x) -- the body's outline jumps aside in colour-shifted copies
+	local right = basis(d)
+	local mid = (o + feet) / 2 + Vector3.new(0, 0.4, 0)
+	local h = (o - feet).Magnitude + 1.2
+	local cols = { GLITCH_CYAN, x.color, x.accent, WHITE }
+	for k = 1, x.n do
+		local ghost = K.part(
+			Vector3.new(1.8, h, 0.6),
+			CFrame.lookAt(mid, mid + d),
+			if x.an then WHITE else cols[(k - 1) % #cols + 1]
+		)
+		ghost.Transparency = 0.55
+		ghost.CFrame += right * (if k % 2 == 0 then 0.7 else -0.7) * k * 0.5
+		K.fade(ghost, 0.04, nil, 0.05 * k)
+	end
+end
+FLAIR.paperfold = function(o, _feet, d, x) -- a paper sheet folds open beside the hero like a pop-up book
+	local right = basis(d)
+	local hinge = o + right * 1.6 + Vector3.new(0, 0.2, 0)
+	for side = -1, 1, 2 do
+		local leaf = print3(
+			Vector3.new(1.2, 1.6, 0.05) * x.s,
+			CFrame.lookAt(hinge, hinge + right) * CFrame.new(side * 0.05, 0, 0),
+			if side < 0 then PAPER else CARD
+		)
+		TweenService:Create(leaf, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+			CFrame = CFrame.lookAt(hinge, hinge + d * side) * CFrame.new(0.6 * x.s, 0, 0),
+		}):Play()
+		K.fade(leaf, 0.2, nil, 0.3)
+	end
+	if x.n >= 3 then
+		local star = print3(
+			Vector3.one * 0.4 * x.s,
+			CFrame.new(hinge + Vector3.new(0, 1.1 * x.s, 0)),
+			x.accent,
+			Enum.PartType.Ball
+		)
+		K.fade(star, 0.25, { CFrame = star.CFrame + Vector3.new(0, 0.8, 0) }, 0.1)
+	end
+end
+FLAIR.pagecurl = function(o, feet, d, x) -- a giant page corner curls up behind the hero and flips over it
+	local back = feet - d * 2.4
+	local right = basis(d)
+	local sheet =
+		print3(Vector3.new(6 * x.s, 0.08, 4 * x.s), CFrame.new(back + Vector3.new(0, 0.1, 0)), PAPER)
+	local ink =
+		print3(Vector3.new(6.2 * x.s, 0.06, 0.2), CFrame.new(back + Vector3.new(0, 0.14, 2 * x.s)), PRINT_INK)
+	for _, p in { sheet, ink } do
+		local hinge = CFrame.fromMatrix(feet - d * 0.4, right, UP)
+		local rel = hinge:ToObjectSpace(p.CFrame)
+		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			CFrame = hinge * CFrame.Angles(math.rad(120), 0, 0) * rel,
+		}):Play()
+		K.fade(p, 0.3, nil, 0.35)
+	end
+	local _ = o
+end
+
+-- Page Tear's screen (2026-11-21): the world turns into a comic page for the tear (one ColorCorrection: bolder
+-- contrast, flatter colour, a paper tint; Config.Fx.reality.page), thick ink borders frame the screen like a panel,
+-- and a tear line rips across it when the page is redrawn. No flash, so Reduce flashing keeps it.
+local pageCC: ColorCorrectionEffect? = nil
+local pageUntil = 0
+SCREEN.comicpage = function(tint, style, hold)
+	local dur = hold or 4
+	local P = Config.Fx.reality.page
+	pageUntil = math.max(pageUntil, os.clock() + dur)
+	local cc = pageCC
+	if not cc then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "RealityScreen"
+		made.Enabled = true
+		made.Parent = game:GetService("Lighting")
+		pageCC = made
+		cc = made
+	end
+	local c = cc :: ColorCorrectionEffect
+	TweenService:Create(c, TweenInfo.new(0.25), {
+		Contrast = P.contrast,
+		Saturation = P.saturation,
+		TintColor = Color3.fromRGB(P.tint[1], P.tint[2], P.tint[3]),
+	}):Play()
+	-- the panel borders: the letterbox bars in ink, a little in from the edges
+	for i, b in bars do
+		b.BackgroundColor3 = PRINT_INK
+		b.BackgroundTransparency = 0
+		b.AnchorPoint = Vector2.new(0, if i == 1 then 0 else 1)
+		b.Position = UDim2.fromScale(0, if i == 1 then 0 else 1)
+		TweenService
+			:Create(b, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = UDim2.fromScale(1, 0.035) })
+			:Play()
+	end
+	for _, e in edges do
+		e.BackgroundColor3 = tint
+		TweenService:Create(e, TweenInfo.new(0.25), { BackgroundTransparency = 0.6 }):Play()
+	end
+	-- the tear as the page is redrawn: one jagged white slash across the screen
+	task.delay(math.max(0, dur - 0.3), function()
+		local sl = slashLine
+		if sl then
+			sl.BackgroundColor3 = if style == "Anime" then WHITE else PAPER
+			sl.BackgroundTransparency = 0
+			sl.Rotation = -12
+			sl.Size = UDim2.new(0, 0, 0, 7)
+			TweenService:Create(sl, TweenInfo.new(0.12), { Size = UDim2.new(1.2, 0, 0, 7) }):Play()
+			task.delay(0.35, function()
+				TweenService:Create(sl, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+			end)
+		end
+	end)
+	task.delay(dur, function()
+		if os.clock() < pageUntil - 0.05 then
+			return -- a longer page still holds it
+		end
+		TweenService:Create(c, TweenInfo.new(0.4), {
+			Contrast = 0,
+			Saturation = 0,
+			TintColor = Color3.new(1, 1, 1),
+		}):Play()
+		for _, b in bars do
+			TweenService:Create(b, TweenInfo.new(0.3), { Size = UDim2.fromScale(1, 0) }):Play()
+			task.delay(0.35, function()
+				b.BackgroundColor3 = Color3.new(0, 0, 0)
+			end)
+		end
+		for _, e in edges do
+			TweenService:Create(e, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		end
+	end)
+end
+
+---------------------------------------------------------------------------
 -- Magnetism (Elemental, 2026-11-21): every move's own trail, hit and flair (iron filings, red and blue poles, field
 -- lines, bent scrap). PLACEHOLDER ART: part-built until the VFX pass.
 ---------------------------------------------------------------------------

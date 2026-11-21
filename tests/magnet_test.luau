@@ -1,14 +1,14 @@
 -- The Magnetism path (Elemental, id Magnet, 2026-11-21; nate: "I feel like we are missing shapeshifting, sound,
 -- energy, magnetism", the Mix pick). Checked here:
---   * 8 original abilities numbered 193 to 200 on the Elemental (its eighth path, the 24th set; 185 to 192 are kept
---     for the Reality path): a basic, a travel move, 5 skills with 2 mods and a capstone, a super; every damaging
+--   * 8 original abilities numbered 193 to 200 on the Elemental (its eighth path, the 25th set, after the
+--     Mystic's Reality): a basic, a travel move, 5 skills with 2 mods and a capstone, a super; every damaging
 --     move breaks buildings and ground; Iron Maelstrom out-damages any skill by far and wrecks the block; Repel Wave
 --     is its one charge-up (the Swordsman's Rising Blade gave its up), so the count stays in the spec's range
 --   * Shared.MagnetRules: metal on robots only, the strip marks and the stripped shell, the cone and the vortex picks,
 --     Polarity Flip's partners (never players), the fling count and its cap
 --   * the server wiring (CombatService: strip, metal, flip, pull, fling, vortex; ThrowService's hooks reuse yank, the
 --     throw arc, the landing hit and ImpactService.throwWall), fair in PvP (players are not metal: pvpCC caps)
---   * every move's own look, cast clip, icon (sheet 18) and sound row; phones: caps per preset, eight Elemental tabs
+--   * every move's own look, cast clip, icon (sheet 19) and sound row; phones: caps per preset, eight Elemental tabs
 -- Called from tests/run.luau: require("./magnet_test")({ test = test, check = check, Config = Config })
 -- ONLY="Magnetism path" runs just these.
 
@@ -103,7 +103,7 @@ return function(T: any)
 		end
 		check(slots.basic == 1 and slots.skill == 6 and slots.super == 1, "a basic, 6 skills, a super")
 		check(A.list.ScrapSurf.travel and A.list.ScrapSurf.shape == "ride", "Scrap Surf is the travel power")
-		-- the numbers are in order, each once (185 to 192 may still be missing: the Reality path's lane)
+		-- the numbers are in order, each once (Reality's 185 to 192 before them)
 		local seen = {}
 		for _, id in A.order do
 			local n = A.list[id].num
@@ -407,12 +407,12 @@ return function(T: any)
 		end
 		check(HeroAnim.BASIC_CLIPS.Magnet and #HeroAnim.BASIC_CLIPS.Magnet == 2, "a left and right flick")
 		check(HeroAnim.PATH_CLIPS.Magnet ~= nil, "a fallback for new rows")
-		-- icons: sheet 18, after Morph's 17 (not uploaded yet: id 0 until nate's OK)
+		-- icons: sheet 19, after Reality's 18 (not uploaded yet: id 0 until nate's OK)
 		for _, id in MAGNET do
 			local ic = Config.Icons.ability[id]
-			check(ic ~= nil and ic[1] == 18, id .. " is on sheet 18")
+			check(ic ~= nil and ic[1] == 19, id .. " is on sheet 19")
 		end
-		check(Config.Icons.sheets[18].file == "icons_18.png", "sheet 18")
+		check(Config.Icons.sheets[19].file == "icons_19.png", "sheet 19")
 	end)
 
 	test("Magnetism path: every move has its own sound, capped (PLACEHOLDER SOUND)", function()

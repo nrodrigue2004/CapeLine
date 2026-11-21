@@ -1866,7 +1866,8 @@ add(93, "CounterPalm", {
 	cap = { name = "Flowing Palm", set = { refund = 0.5 } },
 })
 add(94, "DragonRise", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (no charge since 2026-11-21: the Reality path's Sketch Drop took a charge-up slot, so the count stays inside the
+	-- spec's "about 24"; the Martial Artist keeps Ki Blast's)
 	set = "Martial",
 	slot = "skill",
 	name = "Dragon Rise",
@@ -3896,6 +3897,221 @@ add(184, "ChimeraStampede", {
 	},
 	cap = { name = "King of Beasts", set = { endCoeff = 6 } },
 })
+-- Reality (Mystic, 2026-11-21; nate: "For mystic we can go dark, time, space, reality, soul." Reality is the last of
+-- those): the hero redraws the comic page the world is printed on. Ink pops out of comic panels, the hero steps
+-- through a wall it unwrote (the wall itself takes no harm), robots are redrawn as squeaky rubber ducks for a few
+-- seconds, a panel of the street is flipped upside down so robots fall up and crash back down, a car (or a boulder)
+-- is sketched out of nothing and thrown, glitch cracks slice the air, a cardboard "what-if" copy of the hero lures
+-- robots and bursts, and Page Tear: the page rips open over the block, everything inside is scribbled into harmless
+-- doodles, then the page is redrawn: robots shatter into ink and the buildings fold like paper and collapse.
+-- Server-run (CombatService, Shared.RealityRules); every move its own look (Config.Fx.paths.Reality, Config.FxMoves,
+-- Fx.RealityFx). Numbered from 185, after the Shapeshifter's Morph path (177 to 184). New row
+-- fields:
+--   phase     a dash that goes through buildings (the wall is unwritten for a moment, never damaged); the hero's
+--             own device rides it as a ghost (MoveController.phaseDash), never down into the street
+--   toy       a status: the robot is redrawn as a harmless toy (toyLook: "duck" or "doodle" on devices) and can do
+--             nothing but wobble (EnemySim); on a player it is only a slow (pvpSlow), never longer than pvpCC
+--   conjure   a throw that needs nothing to lift: a sketched copy of a car or a boulder is drawn and thrown
+--             (Shared.RealityRules.conjurePick)
+--   pvpKind   the status a flagged player gets in place of the row's (Flip Panel's float is only a slow on players)
+---------------------------------------------------------------------------
+add(185, "PanelPop", {
+	set = "Reality",
+	slot = "basic",
+	name = "Panel Pop",
+	shape = "bolt",
+	-- a little comic panel spins off the fingertips and pops on the robot in a burst of halftone dots
+	coeff = 0.55,
+	cd = 0.5,
+	range = 50,
+	radius = 3,
+	pts = 0,
+})
+add(186, "UnrealStep", {
+	travel = true,
+	set = "Reality",
+	slot = "skill",
+	name = "Unreal Step",
+	shape = "dash",
+	phase = true,
+	-- the hero turns into a pencil sketch and steps straight through whatever is in the way: the wall it walks
+	-- through is unwritten for a moment and comes back untouched; robots it passes through are left as unfinished
+	-- sketches (held a moment), and the street cracks where it steps back out of the page
+	coeff = 0.6,
+	cd = 9,
+	range = 34,
+	width = 5,
+	time = 0.32,
+	status = "root",
+	statusDur = 0.8,
+	pvpCC = 0.5,
+	structDmg = 500,
+	pts = 9,
+	mods = {
+		{ name = "Long Draft", mul = { range = 1.3 } },
+		{ name = "Half-Drawn", add = { statusDur = 0.6 } },
+	},
+	cap = { name = "Second Draft", set = { recast = true } },
+})
+add(187, "RubberReality", {
+	set = "Reality",
+	slot = "skill",
+	name = "Rubber Reality",
+	shape = "place",
+	-- a comic panel frame slams down where it is aimed and every robot inside is redrawn as a squeaky rubber duck for
+	-- a few seconds: it can only wobble and squeak (toy); a flagged hero caught in it is only slowed
+	coeff = 0.45,
+	cd = 14,
+	range = 40,
+	radius = 9,
+	status = "toy",
+	statusDur = 3,
+	toyLook = "duck",
+	pvpCC = 0.75,
+	pvpSlow = 0.6,
+	structDmg = 700,
+	pts = 12,
+	mods = {
+		{ name = "Bigger Bath", mul = { radius = 1.3 } },
+		{ name = "Long Squeak", add = { statusDur = 1 } },
+	},
+	cap = { name = "Pop Goes the Duck", set = { endCoeff = 1.4 } },
+})
+add(188, "FlipPanel", {
+	set = "Reality",
+	slot = "skill",
+	name = "Flip Panel",
+	shape = "field",
+	at = "aim",
+	-- a box of the street is cut out like a comic panel and turned upside down: robots inside fall up and hang there
+	-- (float) while it lasts, then it flips back and they crash down onto a street that cracks (endCoeff,
+	-- structAtEnd); a flagged hero inside is only slowed
+	coeff = 0.2,
+	cd = 16,
+	range = 40,
+	radius = 12,
+	duration = 3,
+	tick = 0.5,
+	status = "float",
+	statusDur = 0.6,
+	pvpKind = "slow",
+	pvpSlow = 0.7,
+	pvpCC = 0.6,
+	endCoeff = 1.6,
+	endStatus = "stun",
+	endStatusDur = 0.8,
+	structDmg = 1100,
+	structAtEnd = true,
+	pts = 12,
+	mods = {
+		{ name = "Bigger Panel", mul = { radius = 1.3 } },
+		{ name = "Long Flip", add = { duration = 1 } },
+	},
+	cap = { name = "Hard Landing", mul = { endCoeff = 1.5 } },
+})
+add(189, "SketchDrop", {
+	charge = CHARGE, -- H2 charge-up power (Reality's one, 2026-11-21)
+	set = "Reality",
+	slot = "skill",
+	name = "Sketch Drop",
+	shape = "throw",
+	conjure = true,
+	-- the hero sketches a car in the air (a boulder now and then; held to a full charge, a city bus), it fills in
+	-- with colour and is hurled at the aim; it lands with a crash that wrecks the street and the walls round it, then
+	-- crumples back into paper
+	coeff = 1.5,
+	cd = 10,
+	range = 45,
+	radius = 9,
+	status = "knockback",
+	knock = 10,
+	structDmg = 1500,
+	pts = 12,
+	mods = {
+		{ name = "Wide Crash", mul = { radius = 1.3 } },
+		{ name = "Heavy Ink", add = { coeff = 0.3 } },
+	},
+	cap = { name = "Second Copy", set = { dropCoeff = 1.0, dropDelay = 1.2, dropRadius = 9 } },
+})
+add(190, "GlitchSlice", {
+	set = "Reality",
+	slot = "skill",
+	name = "Glitch Slice",
+	shape = "line",
+	-- the hero chops the air and reality glitches along the line: a crack of shifted colour slices every robot on it,
+	-- and a beat later the glitch snaps back and slices again (followUp); walls along it are cut
+	coeff = 0.9,
+	cd = 9,
+	range = 40,
+	width = 5,
+	followUp = 0.6,
+	status = "slow",
+	slow = 0.6,
+	statusDur = 1.5,
+	pvpCC = 0.75,
+	structDmg = 1200,
+	through = true,
+	pts = 11,
+	mods = {
+		{ name = "Long Glitch", mul = { range = 1.3 } },
+		{ name = "Wide Glitch", mul = { width = 1.4 } },
+	},
+	cap = { name = "Corrupted", set = { status = "stun", statusDur = 1 } },
+})
+add(191, "WhatIfDouble", {
+	set = "Reality",
+	slot = "skill",
+	name = "What-If Double",
+	shape = "place",
+	-- a cardboard cut-out of a what-if version of the hero pops up where it is aimed; every robot near goes for it
+	-- (a decoy), and when its time is up it folds shut and bursts (dropCoeff), cracking the street
+	coeff = 0.4,
+	cd = 18,
+	range = 30,
+	radius = 6,
+	decoy = 5,
+	decoyRadius = 35,
+	dropCoeff = 1.6,
+	dropDelay = 5,
+	dropRadius = 11,
+	structDmg = 1000,
+	pts = 11,
+	mods = {
+		{ name = "Longer What-If", add = { decoy = 2, dropDelay = 2 } },
+		{ name = "Wide Lure", mul = { decoyRadius = 1.4 } },
+	},
+	cap = { name = "Paper Bomb", add = { dropCoeff = 1.0 } },
+})
+add(192, "PageTear", {
+	set = "Reality",
+	slot = "super",
+	name = "Page Tear",
+	shape = "field",
+	at = "here",
+	-- the Reality super (nate 2026-11-21: supers "crazy damage and destruction"): the comic page tears open over the
+	-- block round the hero. Everything inside is scribbled into harmless doodles (toy) and bitten every tick, and
+	-- when the tear closes the page is redrawn: every robot inside shatters into ink (the end hit) and the buildings
+	-- fold like paper and collapse (structAtEnd: structDmg x superStructMult as it ends). Players caught in it are
+	-- only slowed, never longer than pvpCC. x superMult at every rank.
+	coeff = 0.3,
+	cd = 100,
+	radius = 34,
+	duration = 4,
+	tick = 0.5,
+	status = "toy",
+	statusDur = 0.7,
+	toyLook = "doodle",
+	pvpCC = 1,
+	pvpSlow = 0.6,
+	endCoeff = 5.2,
+	endStatus = "stun",
+	endStatusDur = 1.2,
+	structDmg = 4500,
+	structAtEnd = true,
+	pts = 20,
+	mods = { { name = "Wide Page", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Final Draft", mul = { endCoeff = 1.3 } }, -- a mul: the super and rank scaling sit on endCoeff
+})
 
 ---------------------------------------------------------------------------
 -- Magnetism (Elemental, 2026-11-21; nate: "I feel like we are missing shapeshifting, sound, energy, magnetism." He
@@ -4143,7 +4359,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 24 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph and Magnetism 2026-11-21), in archetype order
+	-- the 25 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
+	-- Reality and Magnetism 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -4169,7 +4386,8 @@ return {
 		"Dark", -- 21st (the Mystic's sixth, 2026-11-21), last for the same reason
 		"Sound", -- 22nd (the Elemental's seventh, 2026-11-21), last for the same reason
 		"Morph", -- 23rd (the Shapeshifter's second, 2026-11-21), last for the same reason
-		"Magnet", -- 24th (Magnetism, the Elemental's eighth, 2026-11-21), last for the same reason
+		"Reality", -- 24th (the Mystic's seventh, 2026-11-21), last for the same reason
+		"Magnet", -- 25th (Magnetism, the Elemental's eighth, 2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -4195,6 +4413,7 @@ return {
 		Dark = "Dark",
 		Sound = "Sound",
 		Morph = "Morph",
+		Reality = "Reality",
 		Magnet = "Magnetism",
 	},
 	setColor = {
@@ -4221,6 +4440,7 @@ return {
 		Dark = { 100, 40, 150 }, -- deep ink violet (Shadow is a lighter blue-purple, Space a pale lilac)
 		Sound = { 225, 70, 255 }, -- a speaker's neon violet (Space is lilac, Mind pink; Volt and Tide stay blue)
 		Morph = { 20, 190, 160 }, -- chameleon teal (Soul is pale aqua, the Engineer mint, Beast yellow-green)
+		Reality = { 240, 40, 140 }, -- pop-art magenta ink (Mind is a soft pink; its accent is comic yellow)
 		Magnet = { 235, 45, 55 }, -- a horseshoe magnet's red pole (its accent the blue pole; Blade is pinker, Fire orange)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
@@ -4277,6 +4497,7 @@ return {
 		Dark = { "UmbraWalk", "UmbralLegion" },
 		Sound = { "Supersonic", "BassDrop" },
 		Morph = { "WildWings", "ProwlerShift" },
+		Reality = { "UnrealStep", "RubberReality" },
 		Magnet = { "ScrapSurf", "Attract" },
 	},
 	defaultLoadout = {

@@ -48,10 +48,10 @@ local Remotes: { [string]: RemoteDef } = {
 
 	-- Abilities (spec: Hero.Loadout, Skills.Rank, Skills.Mod, Skills.Respec). Ability numbers, 0 = empty.
 	-- HeroLoadout: loadout index (1-2), the main path (1-24, Abilities.sets; Nature 19th, Time 20th, Dark 21st, Sound
-	-- 22nd, Morph 23rd and Magnetism 24th since 2026-11-21; a path added after bumps the max), skills 1-4, super
+	-- 22nd, Morph 23rd, Reality 24th and Magnetism 25th since 2026-11-21; a path added after bumps the max), skills 1-4, super
 	HeroLoadout = {
 		dir = "C2S",
-		schema = { n(1, 2), n(1, 24), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
+		schema = { n(1, 2), n(1, 25), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
 		rate = 2,
 		burst = 3,
 	},

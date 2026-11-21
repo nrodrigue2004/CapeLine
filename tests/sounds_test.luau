@@ -141,8 +141,8 @@ return function(T: any)
 			check(hit ~= nil and #hit.regions >= 2, path .. " hits vary")
 		end
 		check(
-			paths == 24,
-			"24 paths (Beast, Nature, Time, Dark, Sound, Morph and Magnetism since 2026-11-21)"
+			paths == 25,
+			"25 paths (Beast, Nature, Time, Dark, Sound, Morph, Reality and Magnetism since 2026-11-21)"
 		)
 		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch; Beast plays
 		-- other recordings at its own pitch until its own are mixed (PLACEHOLDER SOUND, Tasks.md)

@@ -595,6 +595,36 @@ local Audio = {
 				{ range = 60, clip = "Colossus_charge", clipPitch = 1.2 }
 			),
 		},
+		-- Reality (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a paper rip, a cartoon pop and
+		-- boing, a rubber duck's squeak, a pencil scribble, a glitchy digital stutter, a giant page turning;
+		-- art/audio/build.py P["Reality"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
+		-- Every Reality move also has its own row (Config.Audio.moves), which plays in place of these.
+		Reality = {
+			cast = s(
+				"swoosh.wav",
+				0.4,
+				1.55,
+				{ range = 100, vary = 0.06, clip = "Spirit_cast", clipPitch = 1.55 }
+			),
+			super = s(
+				"action_falling.mp3",
+				0.8,
+				0.62,
+				{ range = 280, clip = "Light_super", clipPitch = 0.62 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.3,
+				1.15,
+				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 1.15 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.3,
+				1.25,
+				{ range = 60, clip = "Mind_charge", clipPitch = 1.25 }
+			),
+		},
 		-- Magnetism (id Magnet, 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a deep magnetic
 		-- hum, metal clanking and snapping together, filings hissing, scrap crumpling; art/audio/build.py P["Magnet"],
 		-- then a Hits upload; Tasks.md), it plays other recordings at its own pitch: a low electric whirr for casts,
@@ -777,6 +807,112 @@ local Audio = {
 				0.8,
 				0.4,
 				{ range = 300, clip = "Colossus_hit", clipPitch = 0.4, boom = true }
+			),
+		},
+		-- Reality (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a panel's pop, a pencil scribble,
+		-- a squeak, a flip's boing, a crash of cartoon metal, a digital stutter, cardboard flapping, the page ripping
+		PanelPop = {
+			cast = s(
+				"clickfast.wav",
+				0.32,
+				1.85,
+				{ range = 90, vary = 0.1, clip = "block", clipPitch = 1.85 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.28,
+				1.45,
+				{ range = 80, vary = 0.1, clip = "Volt_hit", clipPitch = 1.45 }
+			),
+		},
+		UnrealStep = {
+			cast = s("swoosh.wav", 0.5, 1.95, { range = 140, clip = "Titan_cast", clipPitch = 1.95 }),
+			hit = s(
+				"clickfast.wav",
+				0.3,
+				0.65,
+				{ range = 90, vary = 0.08, clip = "reveal", clipPitch = 0.65 }
+			),
+		},
+		RubberReality = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				1.75,
+				{ range = 140, clip = "Gadgeteer_super", clipPitch = 1.75 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.35,
+				2.1,
+				{ range = 90, vary = 0.12, clip = "perfectBlock", clipPitch = 2.1 }
+			),
+		},
+		FlipPanel = {
+			cast = s("swoosh.wav", 0.5, 0.85, { range = 140, clip = "Frost_super", clipPitch = 0.85 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.4,
+				1.7,
+				{ range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 1.7 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.7,
+				0.75,
+				{ range = 200, clip = "Juggernaut_super", clipPitch = 0.75, boom = true }
+			),
+		},
+		SketchDrop = {
+			cast = s("clickfast.wav", 0.45, 0.55, { range = 140, clip = "shatter", clipPitch = 0.55 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.6,
+				0.85,
+				{ range = 160, vary = 0.06, clip = "throwLand", clipPitch = 0.85, boom = true }
+			),
+		},
+		GlitchSlice = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				2.3,
+				{ range = 140, clip = "aimLock", clipPitch = 2.3 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				2.2,
+				{ range = 100, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 2.2 }
+			),
+		},
+		WhatIfDouble = {
+			cast = s("swoosh.wav", 0.45, 0.7, { range = 120, clip = "Pulse_cast", clipPitch = 0.7 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				1.15,
+				{ range = 140, vary = 0.08, clip = "clash", clipPitch = 1.15 }
+			),
+		},
+		PageTear = {
+			super = s(
+				"action_falling.mp3",
+				0.8,
+				1.3,
+				{ range = 300, clip = "Earth_super", clipPitch = 1.3, boom = true }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				0.45,
+				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.45 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.55,
+				{ range = 300, clip = "grenadeBoom", clipPitch = 0.55, boom = true }
 			),
 		},
 		-- Magnetism (2026-11-21). PLACEHOLDER SOUND: each move plays another recording at its own pitch until its own

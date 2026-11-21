@@ -63,6 +63,7 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
 local MoveActs = require(Shared:WaitForChild("MoveActs"))
+local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
 
 local InputController = require(script.Parent.InputController)
 local State = require(script.Parent.Parent.State)
@@ -1309,6 +1310,28 @@ phaseRush = function(now: number): boolean
 	MoveController.act("phase", pos, dir * range, nil, 0, 2)
 	MoveController.dash(dir, range, time, true)
 	return true
+end
+
+-- Unreal Step (the Reality path's travel power, 2026-11-21): a dash the hero rides as an unwritten sketch, through
+-- any building in the way (the same collide-nothing body as Phase, and the same way out if it ends inside one:
+-- phaseStep carries the hero to the open). Never down into the street: a downward aim is flattened
+-- (Shared.RealityRules.phaseDir, as the server's plan). Phased fires with "sketch" so the Phase flicker stays off
+-- (Fx.RealityFx draws the pencil sketch instead).
+function MoveController.phaseDash(dir: Vector3, distance: number, time: number)
+	if not root or trip or dir.Magnitude < 0.1 then
+		return
+	end
+	local now = os.clock()
+	local x, y, z = RealityRules.phaseDir(dir.X, dir.Y, dir.Z)
+	local way = Vector3.new(x, y, z)
+	if not phasing then
+		phasing = true
+		phaseStart = now
+		setPhase(true)
+		MoveController.Phased:Fire(true, "sketch")
+	end
+	phaseOutUntil = now + time + 0.05 -- phaseStep waits out the dash, then the usual way out of a building
+	MoveController.dash(way, distance, time, true)
 end
 
 local function ramStep(mode: string, v: Vector3, pos: Vector3, now: number, dt: number): Vector3
