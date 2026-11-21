@@ -28,6 +28,7 @@ local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChil
 local ChargeRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ChargeRules"))
 local WeaponRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponRules"))
 local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+local RageRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RageRules"))
 
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
@@ -71,6 +72,9 @@ local meterFill: Frame
 local meterText: TextLabel
 local meterBar: Frame -- the Awakening meter's track (shown once it holds any charge)
 local renownBar: Frame
+local rageBar: Frame -- the Rage perk's row (2026-11-21): shown while the hero has any rage
+local rageFill: Frame
+local rageText: TextLabel
 local keyLine: TextLabel -- mouse and keyboard: the movement keys as one line (Config.Ui.dock.keyLine)
 local keyMode = false -- the device is mouse and keyboard
 local buffRow: Frame
@@ -332,6 +336,29 @@ local function buildTopLeft()
 		maxText = 11,
 	})
 	meterText.Parent = meter
+	-- the Rage perk's row (2026-11-21, Config.Gear.perks.Rage): a red-orange fill and RAGE +n% in big bold
+	-- letters (phone-readable), FULL RAGE when it is full; only while the Rage attribute is above 0
+	local rageRow = Kit.frame({
+		Name = "Rage",
+		Size = UDim2.new(1, -16, 0, 14),
+		Position = UDim2.fromOffset(8, 82),
+		BackgroundColor3 = BAR,
+		Visible = false,
+	})
+	rageRow.Parent = card
+	rageBar = rageRow
+	rageFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 90, 40) })
+	rageFill.Parent = rageRow
+	rageText = Kit.label({
+		Text = "RAGE",
+		Size = UDim2.fromScale(1, 1),
+		TextColor3 = Kit.color.paper,
+		TextStrokeTransparency = 0.3,
+		Font = Kit.bodyFont,
+		ZIndex = 3,
+		maxText = 11,
+	})
+	rageText.Parent = rageRow
 	-- the Renown bar: progress to the next level and what it unlocks
 	local renown = Kit.frame({
 		Name = "Renown",
@@ -843,11 +870,18 @@ end
 -- The status card's height: the Awakening meter's row only while it holds a charge
 local cardFull = Vector2.new(250, 104)
 local meterShown = false
+local rageShown = false -- the Rage row (2026-11-21) adds one more row under the Awakening meter
 local METER_ROW = 18
 fitCard = function()
 	meterBar.Visible = meterShown
-	renownBar.Position = UDim2.fromOffset(8, if meterShown then 82 else 82 - METER_ROW)
-	statusCard.Size = UDim2.fromOffset(cardFull.X, cardFull.Y - (if meterShown then 0 else METER_ROW))
+	rageBar.Visible = rageShown
+	local y = if meterShown then 82 else 82 - METER_ROW
+	rageBar.Position = UDim2.fromOffset(8, y - 18 + METER_ROW)
+	if rageShown then
+		y += METER_ROW
+	end
+	renownBar.Position = UDim2.fromOffset(8, y)
+	statusCard.Size = UDim2.fromOffset(cardFull.X, cardFull.Y + (y - 82))
 end
 
 -- Place every action button and the display parts for this screen (Shared.TouchLayout): on rotation, a
@@ -1052,8 +1086,21 @@ function Hud.init()
 		end
 		-- the meter shows once it holds any charge; empty, the card closes up over it
 		local meterOn = awake or st.meter > 0
-		if meterOn ~= meterShown then
+		-- the Rage row: its fill, its words, and a hot pulse when full
+		local rage = player:GetAttribute("Rage")
+		local rageOn = typeof(rage) == "number" and rage > 0
+		if rageOn then
+			local fullR = RageRules.isFull(Config, rage)
+			rageFill.Size = UDim2.fromScale(RageRules.share(Config, rage), 1)
+			rageFill.BackgroundColor3 = if fullR
+				then Color3.fromRGB(255, 90, 40)
+					:Lerp(Color3.fromRGB(255, 200, 60), (math.sin(os.clock() * 9) + 1) * 0.5)
+				else Color3.fromRGB(255, 90, 40)
+			rageText.Text = RageRules.label(Config, rage)
+		end
+		if meterOn ~= meterShown or rageOn ~= rageShown then
 			meterShown = meterOn
+			rageShown = rageOn
 			fitCard()
 		end
 		local full = st.meter >= maxM and not awake

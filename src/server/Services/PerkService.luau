@@ -3,10 +3,14 @@
 -- machines (0.1 coeff a second). The other perks live where their trigger is: Cooling Kill and Lucky Strike
 -- in CombatService, Second Wind in HeroService.damage, Shared Spark in HeroService.power, Magnet Palm in
 -- rescues (M6) and Steady Beam in channel interrupts (PvP, M8).
+-- Rage (2026-11-21, Shared.RageRules): HeroService.damage fills the meter, CombatService's damage roll reads it;
+-- here it drains out of combat and shows as the Rage attribute (in Config.Gear.perks.Rage.step points; nil without
+-- the perk), which the HUD's RAGE row and every device's aura (Fx.RageFx) read.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local RageRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RageRules"))
 
 local HeroService = require(script.Parent.HeroService)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -22,8 +26,26 @@ local TRAIL_SPEED = 30 -- studs/s: flying or boosting, not hovering
 type Track = { airborne: boolean, peak: number, trailAt: number }
 local tracks: { [any]: Track } = {}
 
+-- Rage: drain and show (the attribute changes only when its step does)
+local function rage(hero: any, now: number)
+	local player = hero.player
+	if not player then
+		return
+	end
+	local shown: number? = nil
+	if hero.perks.Rage and hero.alive then
+		shown = RageRules.shown(Config, RageRules.step(Config, hero.rage, now, hero.lastCast))
+	elseif hero.rage.value > 0 then
+		hero.rage = RageRules.new() -- the perk came off (or the hero went down): empty
+	end
+	if player:GetAttribute("Rage") ~= shown then
+		player:SetAttribute("Rage", shown)
+	end
+end
+
 local function step(now: number)
 	for _, hero in HeroService.all() do
+		rage(hero, now)
 		if not hero.player or not hero.alive or not (hero.perks.Quakeheel or hero.perks.EchoTrail) then
 			tracks[hero] = nil
 			continue
@@ -74,6 +96,9 @@ function PerkService.init()
 	end)
 	HeroService.Removed:Connect(function(hero)
 		tracks[hero] = nil
+	end)
+	HeroService.Spawned:Connect(function(hero)
+		hero.rage = RageRules.new() -- a fresh body starts calm
 	end)
 end
 

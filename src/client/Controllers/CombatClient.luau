@@ -27,6 +27,7 @@ local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
 local MoveMath = require(Shared:WaitForChild("MoveMath"))
+local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local InputController = require(script.Parent.InputController)
@@ -43,6 +44,7 @@ local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
 local FxLib = require(script.Parent.Parent.Fx.FxLib)
+local EyeBeamFx = require(script.Parent.Parent.Fx.EyeBeamFx) -- 2026-11-21: beams from the eyes
 
 -- The juice sound for a cast by its slot (basic, super, or any skill)
 local function castSound(slot: string?): string
@@ -71,6 +73,7 @@ local updateHold: () -> ()
 local seq = 0
 local channel: { seq: number, id: string, untilT: number }? = nil
 local CHEST = Vector3.new(0, 1.5, 0)
+local F_BOLT_LIFE = Config.Fx.bolt.life -- an instant beam's life (the eye rays last as long, twice over)
 
 -- Result kinds (CombatService.KIND)
 local K = { CAST = 1, WINDUP = 2, TICK = 3, LAND = 4, ECHO = 5, END = 6, COMBO = 7, RIPOSTE = 8, CLASH = 9 }
@@ -305,7 +308,29 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	local chargeLevel = if charge and ChargeRules.chargeable(row) then charge else 0
 	ChargeRules.apply(C, eff, chargeLevel)
 	local awake = State.awakened()
+	-- eye beams (2026-11-21, Shared.EyeBeams): a beam power aims from the eyes when the hero picked it (the server
+	-- starts its hit query from the same eye point); everything else from the chest
+	local eyes = EyeBeams.uses(Config, State.hero.beamFrom, row)
 	local origin = root.Position + CHEST
+	if eyes then
+		local _, _, centre = EyeBeamFx.eyes(char)
+		if centre then
+			origin = centre
+		else
+			local look = Workspace.CurrentCamera.CFrame.LookVector
+			local x, y, z = EyeBeams.origin(
+				Config,
+				true,
+				root.Position.X,
+				root.Position.Y,
+				root.Position.Z,
+				look.X,
+				look.Z
+			)
+			origin = Vector3.new(x, y, z)
+		end
+	end
+	local eyeFn = EyeBeamFx.centreFn(char, myChest)
 	local range = rangeOf(eff)
 	local point, hint, targetPos = aim(range, origin)
 	local dir = point - origin
@@ -357,25 +382,44 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	-- every ability's own look (Config.FxMoves): your predicted shapes draw with this move in scope
 	local fxPrev = CombatFx.begin(id, true)
 	if eff.cast and eff.cast > 0 then
-		CombatFx.windup(myChest, eff.cast, style, color, fxSet)
+		CombatFx.windup(if eyes then eyeFn else myChest, eff.cast, style, color, fxSet)
+		if eyes then
+			EyeBeamFx.glow(char, eff.cast, color, style, true) -- the eyes swell through the wind-up
+		end
 	elseif shape == "bolt" and not eff.channel then
 		local to = targetPos or (origin + dir * math.min(range, (point - origin).Magnitude))
-		CombatFx.bolt(origin, to, style, color, fxSet)
+		local from = if eyes
+			then EyeBeamFx.shot(char, to, F_BOLT_LIFE * 2, color, style) or origin
+			else origin
+		CombatFx.bolt(from, to, style, color, fxSet)
 	elseif shape == "bolt" and eff.channel then
 		local tid = hint
-		channel = { seq = seq, id = id, untilT = now + eff.channel * (eff.tick or 0.25) }
+		local held = eff.channel * (eff.tick or 0.25)
+		channel = { seq = seq, id = id, untilT = now + held }
 		if tid > 0 then
-			CombatFx.beamHold(myChest, function()
+			local function target(): Vector3?
 				local c = channel
 				if not c or c.id ~= id then
 					return nil
 				end
 				return EnemyRenderer.position(tid) or PvpClient.position(tid) or sourcePosition(tid)
-			end, eff.channel * (eff.tick or 0.25), style, color, fxSet)
+			end
+			local from: () -> Vector3? = myChest
+			if eyes then
+				-- the held beam leaves from where the twin rays meet, and the eyes blaze the whole time
+				from = function()
+					local t = target()
+					return t and EyeBeamFx.mergePoint(char, t)
+				end
+				EyeBeamFx.glow(char, held, color, style, false)
+				EyeBeamFx.twin(char, from, held, color, style)
+			end
+			CombatFx.beamHold(from, target, held, style, color, fxSet)
 		end
 	elseif shape == "chain" then
+		local to = targetPos or (origin + dir * math.min(range, (point - origin).Magnitude))
 		CombatFx.chain(
-			{ origin, targetPos or (origin + dir * math.min(range, (point - origin).Magnitude)) },
+			{ if eyes then EyeBeamFx.shot(char, to, F_BOLT_LIFE * 2, color, style) or origin else origin, to },
 			style,
 			color,
 			fxSet
@@ -433,7 +477,7 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		end
 		local d = rayDist(origin, ld, eff.range)
 		CombatFx.line(
-			origin,
+			if eyes then EyeBeamFx.shot(char, origin + ld * d, 0.35, color, style) or origin else origin,
 			origin + ld * d,
 			eff.width or 5,
 			style,
@@ -614,6 +658,36 @@ end
 CombatClient.hideCaster = nil :: ((userId: number) -> boolean)?
 CombatClient.hideEnemy = nil :: ((enemyId: number) -> boolean)?
 
+-- An eye beam's look on a cast result (Shared.EyeBeams): the glow and twin rays from the caster's eyes, the power's
+-- own beam moved to start where they meet; a held beam's rays follow its target for its whole length
+local function eyeCast(r: any, row: any, data: any, style: string, color: Color3)
+	local who = EyeBeamFx.charOf(r.a)
+	local o: Vector3, d: Vector3 = r.o, r.d
+	if not who or not o or not d then
+		return
+	end
+	if row.shape == "bolt" and row.channel then
+		local held = r.dur or ((row.channel or 1) * (row.tick or 0.25))
+		local e0 = data.e
+		local target = data.target or function(): Vector3?
+			return e0
+		end
+		local function from(): Vector3?
+			local t = target()
+			return t and EyeBeamFx.mergePoint(who, t)
+		end
+		data.caster = from
+		EyeBeamFx.glow(who, held, color, style, false)
+		EyeBeamFx.twin(who, from, held, color, style)
+		return
+	end
+	local to = data.e or (o + d * (row.range or 40))
+	local m = EyeBeamFx.shot(who, to, if row.shape == "line" then 0.35 else F_BOLT_LIFE * 2, color, style)
+	if m then
+		data.o = m
+	end
+end
+
 local function onResult(list: { any })
 	local hideCaster = CombatClient.hideCaster
 	for _, r in list do
@@ -677,6 +751,11 @@ local function onResult(list: { any })
 							end
 						end
 					end
+					if data and EyeBeamFx.uses(r.a, row) then
+						-- eye beams (2026-11-21): the caster's eyes glow, twin rays meet a few studs out and the
+						-- power's beam carries on from there (a wind-up's release, or anyone else's beam)
+						eyeCast(r, row, data, style, color)
+					end
 					if row.shape == "field" and r.f == 1 then
 						data.follow = casterPos(r.a, r.c or r.o)
 					end
@@ -717,7 +796,19 @@ local function onResult(list: { any })
 					end
 				end
 			elseif kind == K.WINDUP and not mine then
-				CombatFx.windup(casterPos(r.a, r.o), r.dur or 1, style, color, fxSet)
+				if EyeBeamFx.uses(r.a, row) then
+					local who = EyeBeamFx.charOf(r.a)
+					CombatFx.windup(
+						EyeBeamFx.centreFn(who, casterPos(r.a, r.o)),
+						r.dur or 1,
+						style,
+						color,
+						fxSet
+					)
+					EyeBeamFx.glow(who, r.dur or 1, color, style, true)
+				else
+					CombatFx.windup(casterPos(r.a, r.o), r.dur or 1, style, color, fxSet)
+				end
 				HeroAnimator.windup(HeroAnimator.byUserId(r.a), r.dur or 1, row)
 			elseif kind == K.LAND or kind == K.END then
 				if r.c then

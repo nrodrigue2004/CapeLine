@@ -462,6 +462,7 @@ function HqRules.retire(Config: any, profile: any, charIndex: number, now: numbe
 			"titleId",
 			"nounId",
 			"fxStyle",
+			"beamFrom", -- eye beams (2026-11-21): a look, kept like fxStyle
 			"startSet",
 			"fame",
 			"rep",

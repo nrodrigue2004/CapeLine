@@ -97,6 +97,8 @@ local Audio = {
 		{ id = "cloak", visual = "StealthFx" }, -- a rising shimmer; a heat-haze ring and the hero fading to a silhouette
 		{ id = "spotted", visual = "StealthFx" }, -- a sharp sting; the red "!" over the robot, the eye flies open
 		{ id = "ghostRun", visual = "StealthFx" }, -- a soft chord; the GHOST RUN! stamp and the bonus pop
+		-- the Rage perk (2026-11-21, Config.Gear.perks.Rage)
+		{ id = "rageFull", visual = "RageFx" }, -- a roaring whoomp; a red-orange flare ring, the RAGE! stamp, a camera punch
 	},
 	-- Side quest juice (the juice pass, 2026-11-18; Shared.QuestJuice reads it, StoryHud fires it): which juice
 	-- row each moment of a chain fires, and the stamp word for a step done by its kind (every kind in
@@ -167,6 +169,8 @@ local Audio = {
 		cloak = s("swoosh.wav", 0.55, 0.7, { clip = "Shadow_cast", range = 60 }),
 		spotted = s("electronicpingshort.wav", 0.6, 1.3, { clip = "aimLock", range = 120 }),
 		ghostRun = s("electronicpingshort.wav", 0.7, 1.05, { clip = "questStep" }),
+		-- Rage full (2026-11-21): the Fire path's super whoomp, pitched low (PLACEHOLDER SOUND until a roar is made)
+		rageFull = s("action_jump_land.mp3", 0.9, 0.6, { clip = "Fire_super", range = 110 }),
 		clash = s("action_jump_land.mp3", 1, 0.6, { range = 220 }),
 		-- moving (the sounds pass, Fx.MoveAudio): the ground pound slam, an awning's spring, a splash into water,
 		-- the Acrobat's dash, the sonic boom when a hero passes `Config.Audio.move.boomSpeed`, and the held rush of
@@ -519,6 +523,7 @@ local Audio = {
 
 	haptics = {
 		takedown = 0.55,
+		rageFull = 0.45,
 		land = 0.35,
 		super = 0.6,
 		clash = 0.8,

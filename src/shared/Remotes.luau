@@ -35,6 +35,9 @@ local Remotes: { [string]: RemoteDef } = {
 
 	CombatCancel = { dir = "C2S", schema = { n(0, 2 ^ 31) }, rate = 4, burst = 4 }, -- stop a channel (seq)
 	Awaken = { dir = "C2S", schema = {}, rate = 1, burst = 2 }, -- spend a full Awakening meter
+	-- eye beams (2026-11-21, Shared.EyeBeams): where the beam powers fire from, 0 the hands, 1 the eyes (a look only;
+	-- HeroService saves it on the character and answers with HeroState)
+	HeroBeamFrom = { dir = "C2S", schema = { n(0, 1) }, rate = 1, burst = 4 },
 	-- Weapons (hero creator plan): hold the power (1) or the weapon (2); buy one at a safehouse Weapon Rack
 	-- for Credits, or carry one you own (both at a safehouse); WeaponResult answers the Rack
 	WeaponHold = { dir = "C2S", schema = { n(1, 2) }, rate = 6, burst = 6 },

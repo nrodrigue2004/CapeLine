@@ -2373,7 +2373,7 @@ test("M3: sets and perks: 2-piece damage, 4-piece ability change, perks listed",
 			name .. " 4-piece is its own set's power"
 		)
 	end
-	check(#GC.perkOrder == 8 and #GC.gadgetOrder == 4, "8 perks, 4 gadgets")
+	check(#GC.perkOrder == 9 and #GC.gadgetOrder == 4, "9 perks (Rage 2026-11-21), 4 gadgets")
 end)
 
 test("M3: styles: ids are unique, every piece gets one of its slot, collection list", function()
@@ -23391,7 +23391,9 @@ end
 (require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config });
 -- stealth (nate, 2026-11-21: Mix): sight cones, awareness, noise, takedowns, the Rogue's cloak and lures, quiet
 -- routes, the phone HUD; ONLY="Stealth"
-(require :: any)("./stealth_test")({ test = test, check = check, Config = Config, placePath = placePath })
+(require :: any)("./stealth_test")({ test = test, check = check, Config = Config, placePath = placePath });
+-- eye beams and the Rage perk (2026-11-21, own file): ONLY="Eye beams" or ONLY="Rage"
+(require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

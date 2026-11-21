@@ -58,6 +58,36 @@ return {
 	maxFields = 40, -- fields alive on the server at once
 	wallLife = 5,
 	parryRiposteRadius = 12,
+	-- Eye beams (nate 2026-11-21 03:04Z: "Yes we should have eye beams for sure"; Everything Left 769; Shared.EyeBeams):
+	-- a per-hero style pick (POWERS screen: BEAMS FROM HANDS or EYES, saved as the character's beamFrom) that fires
+	-- these beam and ray powers from the eyes. Purely a look: the same damage, range, cooldown and cost; only where
+	-- the beam starts moves, from the chest (+1.5 up) to the eyes, and the server aims from that same point with
+	-- the same lag rewind. Weapon beams (the Blaster's Overcharge Beam, the Arm Cannon's Mega Beam) fire from the
+	-- weapon and stay there.
+	eyeBeam = {
+		abilities = {
+			LightLance = true, -- Light basic
+			PrismBeam = true, -- Light skill (its first ray; the splits jump from the target)
+			FreezeBeam = true, -- Frost held beam
+			KiBlast = true, -- Martial Dragon Blast
+			HeavenfallBeam = true, -- Martial super
+			PsiBolt = true, -- Mind basic
+		},
+		-- the eye point from the root's centre (studs at body scale 1, x the body's scale): up and along the flat aim
+		up = 1.72,
+		forward = 0.62,
+		apart = 0.22, -- each eye this far left or right of the centre
+		eyeUp = 0.12, -- the eyes above the head's centre (the client places them on the Head part)
+		maxScale = 4, -- the body scale the server trusts at most (Grow's giant is 2.4)
+		merge = 3.5, -- studs out where the twin beams meet (at most half the beam's length)
+		twinWidth = { 0.18, 0.55 }, -- each twin's width at the eye and at the merge
+		-- the eye glow: `size` studs glowing eyes, swelling to `windupSize` over a wind-up, a `flare` studs lens streak
+		-- and a PointLight of `light` range; masks and helmets push the glow out to their front (EyeBeamFx)
+		glow = { size = 0.32, windupSize = 0.7, flare = 2.4, light = 8, life = 0.25 },
+		-- the pose: HeroAnim's eyeCast (a head-forward stare), eyeChannel (held beams) and eyeWindup (fists back, head
+		-- down, then up). Particle counts follow the device's FxLib budget (QualityController's preset)
+		sparks = { low = 2, medium = 4, high = 6 },
+	},
 	-- Collision freeze (spec: Clash moments): two heroes' heavy hits land this close within `window`
 	-- seconds: both freeze, a shockwave rings out, the camera pushes. One per pair per 5 s.
 	clash = { window = 0.15, reach = 20, freeze = 0.3, radius = 14, push = 0.08, pairCooldown = 5 },

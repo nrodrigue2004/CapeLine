@@ -460,6 +460,43 @@ C.windup = { -- charging a cast: the hand drawn back, the chest turned away (hel
 		Neck = hold(0, -24),
 	},
 }
+-- eye beams (2026-11-21, Shared.EyeBeams): a beam power fired from the eyes uses these instead of the hand poses
+C.eyeCast =
+	{ -- a head-forward stare: the chest leans in, the head juts and snaps back with the shot, arms flung back
+		dur = 0.45,
+		joints = {
+			Waist = { K(0, -6), K(0.05, -16), K(0.12, -10), K(0.45, 0) },
+			Neck = { K(0, 4), K(0.05, 12), K(0.1, 18), K(0.45, 0) },
+			RightShoulder = { K(0, -10, 0, 14), K(0.05, -34, 0, 22), K(0.45, 0, 0, 6) },
+			LeftShoulder = { K(0, -10, 0, -14), K(0.05, -34, 0, -22), K(0.45, 0, 0, -6) },
+			RightElbow = { K(0, 30), K(0.05, 50), K(0.45, 10) },
+			LeftElbow = { K(0, 30), K(0.05, 50), K(0.45, 10) },
+		},
+	}
+C.eyeChannel = { -- a held eye beam: braced, leaning into it, fists clenched back at the hips (loops)
+	dur = 0.6,
+	loop = true,
+	joints = {
+		Waist = { K(0, -12), K(0.3, -14), K(0.6, -12) },
+		Neck = { K(0, 10, 2), K(0.3, 12, -2), K(0.6, 10, 2) },
+		RightShoulder = hold(-30, 0, 24),
+		LeftShoulder = hold(-30, 0, -24),
+		RightElbow = hold(60),
+		LeftElbow = hold(60),
+	},
+}
+C.eyeWindup = { -- charging the eyes: fingers to the temples, the head bowed (held for the cast time)
+	dur = 0.3,
+	loop = true,
+	joints = {
+		RightShoulder = hold(150, 0, 34),
+		LeftShoulder = hold(150, 0, -34),
+		RightElbow = hold(135),
+		LeftElbow = hold(135),
+		Waist = hold(6),
+		Neck = hold(-16),
+	},
+}
 C.flinch = { -- hit: knocked back a little
 	dur = 0.34,
 	joints = {

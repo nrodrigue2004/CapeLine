@@ -18,6 +18,7 @@ State.hero = {
 	classId = Config.Classes.default,
 	setId = "Volt",
 	fxStyle = "Comic",
+	beamFrom = 0, -- eye beams (2026-11-21): 0 the hands, 1 the eyes (HeroState)
 	power = 36,
 	maxHealth = 400,
 	styles = { flight = true },

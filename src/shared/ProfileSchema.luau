@@ -134,6 +134,9 @@ function ProfileSchema.newCharacter(side: string?, classId: string?): { [string]
 		loadouts = { ProfileSchema.newLoadout(), ProfileSchema.newLoadout() },
 		loadoutIndex = 1,
 		fxStyle = "Comic",
+		-- eye beams (2026-11-21, Shared.EyeBeams; additive, no version bump: repair fills and cleans it): where the
+		-- beam and ray powers fire from, 0 the hands, 1 the eyes (a look only)
+		beamFrom = 0,
 		equipment = words(ProfileSchema.SLOTS), -- piece ids, 0 = empty
 		shown = words(ProfileSchema.SLOTS), -- style shown over the slot, 0 = the worn piece's own
 		-- the creator (M9): look is a 32-byte LookCodec record (all 0 = the default look); looks are the saved
@@ -774,6 +777,7 @@ local function repair(p: any): any
 				if c.fxStyle ~= "Comic" and c.fxStyle ~= "Anime" then
 					c.fxStyle = "Comic"
 				end
+				c.beamFrom = if c.beamFrom == 1 then 1 else 0 -- eye beams (2026-11-21): 0 hands, 1 eyes
 				c.titleId = num(c.titleId, 0, 64, 0)
 				c.nounId = num(c.nounId, 0, 64, 0)
 				c.created = num(c.created, 0, 1, 0)

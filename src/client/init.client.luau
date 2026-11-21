@@ -44,6 +44,8 @@ local MoveAudio = require(Fx.MoveAudio) -- the sounds pass: pound, bounce, splas
 local SwingFx = require(Fx.SwingFx) -- the Swing's lines, shots, misses and whooshes (2026-11-19)
 local IceFx = require(Fx.IceFx) -- gap polish 2026-11-19: the Snow Wall, Ice Slide and raft looks
 local AuraFx = require(Fx.AuraFx)
+local RageFx = require(Fx.RageFx) -- 2026-11-21: the Rage perk's heat on every hero
+local EyeBeamFx = require(Fx.EyeBeamFx) -- 2026-11-21: eye beams' twin rays, eye glow and the cast pose
 local TetherFx = require(Fx.TetherFx)
 local SwingTrailFx = require(Fx.SwingTrailFx)
 local BuildingFx = require(Fx.BuildingFx)
@@ -205,6 +207,8 @@ MoveAudio.init()
 SwingFx.init()
 IceFx.init()
 AuraFx.init()
+RageFx.init()
+EyeBeamFx.init()
 BuildingFx.init()
 CityLife.init() -- the living world: traffic, pigeons, steam, flags, news drones, shop lights, prop bursts
 ParkLife.init() -- the city park: joggers, dogs, picnics, buskers, ducks, rowboats, the carousel, fountains, splashes

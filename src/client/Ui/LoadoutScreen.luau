@@ -17,6 +17,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local MoveActs = require(Shared:WaitForChild("MoveActs"))
+local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
@@ -37,6 +38,7 @@ local superButton: TextButton
 local tabButtons: { [string]: TextButton } = {}
 local loadoutTabs: { TextButton } = {}
 local respecButton: TextButton
+local beamButton: TextButton -- eye beams (2026-11-21): BEAMS: HANDS / BEAMS: EYES, one tap flips it
 
 local viewSet = "Volt"
 local tabsFrame: Frame? = nil
@@ -669,11 +671,32 @@ local function weaponSkills(h: any): { string }
 	return out
 end
 
+-- The BEAMS FROM pick's words: which way it is set, and which of your learned powers it changes
+local function beamWords(): (string, string)
+	local eyes = State.hero.beamFrom == EyeBeams.EYES
+	local names = {}
+	for id in State.hero.ranks or {} do
+		local row = A.list[id]
+		if EyeBeams.eligible(Config, row) then
+			table.insert(names, row.name)
+		end
+	end
+	table.sort(names)
+	local which = if #names > 0 then table.concat(names, ", ") else "beam powers (none learned yet)"
+	return if eyes then "BEAMS: EYES" else "BEAMS: HANDS", which
+end
+
 refresh = function()
 	if not panel or not panel.Visible then
 		return
 	end
 	local h = State.hero
+	if beamButton then
+		beamButton.Text = (beamWords())
+		beamButton.BackgroundColor3 = if h.beamFrom == EyeBeams.EYES
+			then Color3.fromRGB(255, 120, 90)
+			else Kit.color.paper
+	end
 	header.Text = if Kit.compact()
 		then string.format("LV %d  PTS %d", h.level, h.points or 0)
 		else string.format("POWERS   LV %d   SKILL POINTS %d", h.level, h.points or 0)
@@ -983,6 +1006,24 @@ function LoadoutScreen.init()
 	end)
 	primary.Visible = false -- the main path is set in the creator (one free change before level 10)
 	primary.Parent = bottom
+	-- eye beams (2026-11-21, Shared.EyeBeams): where the beam powers fire from, a look only (same damage, range and
+	-- cost); one tap flips it, the server saves it and answers with HeroState
+	beamButton = Kit.button({
+		Text = "BEAMS: HANDS",
+		Size = UDim2.fromOffset(150, 48),
+		Position = UDim2.new(1, -470, 1, -50),
+		BackgroundColor3 = Kit.color.paper,
+		maxText = 16,
+	}, function()
+		local nextV = if State.hero.beamFrom == EyeBeams.EYES then EyeBeams.HANDS else EyeBeams.EYES
+		Net.send("HeroBeamFrom", nextV)
+		local _, which = beamWords()
+		notice(
+			(if nextV == EyeBeams.EYES then "Eye beams: " else "Hand beams: ") .. which .. " (looks only)",
+			true
+		)
+	end)
+	beamButton.Parent = bottom
 	respecButton = Kit.button({
 		pending = true,
 		Text = "RESPEC",
@@ -1030,10 +1071,13 @@ function LoadoutScreen.init()
 			row.Size = UDim2.new(1, 0, 0, 48)
 			noticeLabel.Position = UDim2.fromOffset(0, 134)
 			noticeLabel.Size = UDim2.new(1, 0, 0, 40)
-			respecButton.Size = UDim2.new(0.5, -3, 0, 44)
+			-- RESPEC, BEAMS and SAVE share the bottom row, a third each (thumb-sized, clear of the notice)
+			respecButton.Size = UDim2.new(1 / 3, -4, 0, 44)
 			respecButton.Position = UDim2.new(0, 0, 1, -44)
-			saveB.Size = UDim2.new(0.5, -3, 0, 44)
-			saveB.Position = UDim2.new(0.5, 3, 1, -44)
+			beamButton.Size = UDim2.new(1 / 3, -4, 0, 44)
+			beamButton.Position = UDim2.new(1 / 3, 2, 1, -44)
+			saveB.Size = UDim2.new(1 / 3, -4, 0, 44)
+			saveB.Position = UDim2.new(2 / 3, 4, 1, -44)
 		else
 			tabs.Size = UDim2.new(1, -20, 0, 40)
 			grid.Size = UDim2.new(1, -20, 1, -250)
@@ -1043,9 +1087,11 @@ function LoadoutScreen.init()
 			row.Position = UDim2.fromOffset(0, 40)
 			row.Size = UDim2.new(1, 0, 0, 50)
 			noticeLabel.Position = UDim2.fromOffset(0, 96)
-			noticeLabel.Size = UDim2.new(0.6, 0, 0, 50)
+			noticeLabel.Size = UDim2.new(1, -480, 0, 50) -- clear of BEAMS, RESPEC and SAVE
 			respecButton.Size = UDim2.fromOffset(150, 44)
 			respecButton.Position = UDim2.new(1, -312, 1, -46)
+			beamButton.Size = UDim2.fromOffset(150, 48)
+			beamButton.Position = UDim2.new(1, -470, 1, -50)
 			saveB.Size = UDim2.fromOffset(150, 44)
 			saveB.Position = UDim2.new(1, -154, 1, -46)
 		end
