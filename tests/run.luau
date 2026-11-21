@@ -23388,7 +23388,7 @@ end
 (require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config });
 -- the Shapeshifter class, step 1 (nate 2026-11-21): the 5th archetype, the Size path (Colossus moved, Shrink a real
 -- form), Powerhouse's new Beast path, save v17; ONLY="Shapeshifter"
-(require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config })
+(require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config });
 -- stealth (nate, 2026-11-21: Mix): sight cones, awareness, noise, takedowns, the Rogue's cloak and lures, quiet
 -- routes, the phone HUD; ONLY="Stealth"
 (require :: any)("./stealth_test")({ test = test, check = check, Config = Config, placePath = placePath })
