@@ -36,6 +36,10 @@ return {
 			ghost = { parts = 4, fx = { sand = 2 } }, -- see-through afterimages of the hero fade in a row (Time)
 			starfield = { parts = 4, fx = { stardust = 2 } }, -- a strip of night sky with stars in it, folding shut (Space)
 			chain = { parts = 6, fx = { soulfire = 1 } }, -- spectral chain links hang along the flight and snap away (Soul)
+			-- the Rogue rework (2026-11-21)
+			rifling = { parts = 4, fx = { photon = 1 } }, -- rings of light spin down the shot like rifling (Marksman)
+			cable = { parts = 5, fx = { hardlight = 1 } }, -- a cable of hard-light segments, blinking out (Engineer)
+			cards = { parts = 4, fx = { glitter = 1 } }, -- playing cards flutter along the path and flip away (Trickster)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -79,6 +83,21 @@ return {
 			ghostfire = { parts = 3, fx = { soulfire = 5 } }, -- cold ghost flames lick up the target
 			harvest = { parts = 4, fx = { soulfire = 2 } }, -- little cores rise out of the hit and float up
 			corebreak = { parts = 6, fx = { spark = 4 } }, -- the core bursts in a ring of ghost-flame shards
+			-- Marksman (the Rogue rework, 2026-11-21)
+			bank = { parts = 3, fx = { photon = 3 } }, -- a bright angle line glances off the plating
+			pierce = { parts = 3, fx = { photon = 4 } }, -- a hole of light punched through, streaks out the back
+			scopering = { parts = 3, fx = { glow = 1 } }, -- a wide scope lens with a crosshair stands over the area
+			flarepop = { parts = 2, fx = { spark = 6 } }, -- a white flare pops and sizzles
+			weakspot = { parts = 4, fx = { star = 1 } }, -- a target ring locks onto the weak spot, four ticks close in
+			-- Engineer
+			rivets = { parts = 3, fx = { hardlight = 2 } }, -- glowing rivets stick in the hit and blink out
+			hexpanel = { parts = 5, fx = { hardlight = 2 } }, -- hex panels click flat onto the ground in a ring
+			weld = { parts = 3, fx = { spark = 5 } }, -- weld sparks and a hex ring as a construct assembles
+			piston = { parts = 4, fx = { hardlight = 3 } }, -- a big hard-light fist slams out of the hit and back
+			domehex = { parts = 6, fx = { hardlight = 2 } }, -- hex panels close round the target in a dome
+			-- Trickster
+			glitter = { parts = 2, fx = { glitter = 6 } }, -- a puff of stage glitter and a star
+			cardburst = { parts = 6, fx = { glitter = 2 } }, -- a fan of cards bursts out and spins away
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -106,6 +125,9 @@ return {
 			exodus = { parts = 2, fx = { soulfire = 3 } }, -- a see-through copy of the hero rises out of the body (Soul)
 			mirror = { parts = 3, fx = { wisp = 2 } }, -- a double flickers in beside the hero, a beat behind (Soul)
 			scythe = { parts = 4, fx = { soulfire = 2 } }, -- a crescent of ghost light sweeps round the body (Soul)
+			-- the Rogue rework (2026-11-21)
+			conjure = { parts = 4, fx = { hardlight = 2 } }, -- hard-light panels snap together at the hand
+			vanish = { parts = 3, fx = { glitter = 6 } }, -- a curtain of glitter sweeps up the body (Trickster)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -176,33 +198,33 @@ return {
 		ParryStance = { flair = "rune", hit = "shatter" },
 		BladeStorm = { flair = "sigil", hit = "spiral" },
 		HeavenSplitter = { flair = "pillar", hit = "rays", trail = "twin", screen = "slash", size = 1.4 },
-		-- Gunslinger
-		TwinPistols = { flair = "flash", hit = "sparks", trail = "twin", size = 0.8 },
-		RecoilJump = { flair = "dust", hit = "ring" },
-		Ricochet = { flair = "lines", hit = "starburst", trail = "zigzag" },
-		TrickShot = { flair = "fan", hit = "cross", trail = "ribbon", head = "lance", size = 1.2 },
-		BulletTime = { flair = "sigil", hit = "spiral", screen = "slowmo" },
-		GrenadeRoll = { flair = "vent", hit = "crater", trail = "smoke" },
-		DeadeyeMark = { flair = "rune", hit = "bloom" },
-		HighNoon = { flair = "burst", hit = "rays", screen = "bars", size = 1.4 },
-		-- Gadgeteer
-		WristBlaster = { flair = "flash", hit = "sparks", trail = "beads", size = 0.8 },
-		Hoverboard = { flair = "vent", hit = "ring" },
-		TurretDrop = { flair = "pillar", hit = "crater" },
-		GrappleYank = { flair = "lines", hit = "cross", trail = "twin", head = "kunai" },
-		ShockMines = { flair = "sigil", hit = "cage" },
+		-- Marksman (id Gunslinger, the Rogue rework 2026-11-21): conjured rounds of light, rifling and scopes
+		TwinPistols = { flair = "conjure", hit = "sparks", trail = "sparkle", size = 0.8 },
+		RecoilJump = { flair = "lines", hit = "ring" },
+		Ricochet = { flair = "fan", hit = "bank", trail = "zigzag" },
+		TrickShot = { flair = "spin", hit = "pierce", trail = "rifling", size = 1.3 },
+		BulletTime = { flair = "vent", hit = "scopering", cast = "scopelens", screen = "vignette" },
+		GrenadeRoll = { flair = "dust", hit = "flarepop", trail = "smoke" },
+		DeadeyeMark = { flair = "rune", hit = "weakspot", trail = "twin", mark = "cross" },
+		HighNoon = { flair = "burst", hit = "rays", trail = "comet", screen = "bars", size = 1.5 },
+		-- Engineer (id Gadgeteer): hard-light rivets, panels and constructs
+		WristBlaster = { flair = "conjure", hit = "rivets", trail = "beads", size = 0.8 },
+		Hoverboard = { flair = "vent", hit = "hexpanel" },
+		TurretDrop = { flair = "pillar", hit = "weld" },
+		GrappleYank = { flair = "lines", hit = "cross", trail = "cable", head = "lance" },
+		ShockMines = { flair = "burst", hit = "piston", cast = "piston", size = 1.2 },
 		FixItDrone = { flair = "halo", hit = "bloom" },
-		HoloDecoy = { flair = "rune", hit = "shatter" },
-		MechSuit = { flair = "burst", hit = "starburst", screen = "lines", size = 1.4 },
-		-- Shadow
+		HoloDecoy = { flair = "spin", hit = "domehex", cast = "dome", size = 1.2 },
+		MechSuit = { flair = "sigil", hit = "starburst", screen = "lines", size = 1.5 },
+		-- Trickster (id Shadow): conjured knives and cards, mirrors and stage magic
 		KunaiThrow = { flair = "flash", hit = "cross", trail = "ribbon", size = 0.8 },
-		ShadowStep = { flair = "vent", hit = "spiral", trail = "smoke" },
-		SmokeBomb = { flair = "burst", hit = "bloom" },
-		ShadowClones = { flair = "wings", hit = "shatter" },
-		ChainSickle = { flair = "lines", hit = "cage", trail = "spiral" },
-		NightMark = { flair = "rune", hit = "rune", trail = "beads", mark = "sigil" },
-		WallRunStrike = { flair = "fan", hit = "pillar", trail = "twin" },
-		Eclipse = { flair = "halo", hit = "crater", screen = "invert", size = 1.4 },
+		ShadowStep = { flair = "mirror", hit = "bloom", trail = "cards" },
+		SmokeBomb = { flair = "vanish", hit = "glitter", cast = "vanish", size = 1.2 },
+		ShadowClones = { flair = "spin", hit = "shatter" },
+		ChainSickle = { flair = "lines", hit = "starburst", trail = "chain" },
+		NightMark = { flair = "fan", hit = "cardburst", trail = "beads", head = "card" },
+		WallRunStrike = { flair = "sigil", hit = "cage" },
+		Eclipse = { flair = "halo", hit = "rays", screen = "pulse", size = 1.5 },
 		-- Titan
 		PunchCombo = { flair = "flash", hit = "starburst", size = 0.8 },
 		LiftAndThrow = { flair = "dust", hit = "crater" },

@@ -4094,4 +4094,296 @@ C.rideSoul = {
 	},
 }
 
+-- The Rogue rework (2026-11-21; nate: "For rogue maybe we go trickster, marksman, engineer." and "I think rogue class
+-- needs to have conjured up weapons."). Every Rogue path fights with weapons it conjures (Fx.ConjureFx welds them to
+-- the hands). The Marksman's two-handed rifle clips follow the Blaster Rifle's hand-set grip (rifleShot: the right
+-- hand at the stock, the left forward under the barrel, both elbows soft, no wrist turn at all) so arms never
+-- twist (nate: arms got twisted on two-handed animations); tests/rogue_rework_test.luau holds every rifle clip's
+-- elbows and wrists inside the clean range.
+-- Marksman: the rifle shouldered from the hip with a kick (Light Rifle, two takes); Grapple Shot fires the launcher
+-- up at a ledge and is reeled after it; Bank Shot snaps the rifle across the body to angle the bounce; Pierce Shot
+-- drops into a braced crouch for the long charge; Smoke and Scope throws the smoke down with the off hand and lifts
+-- the rifle to the eye; Flare Roll is a forward roll; Weak Spot is a slow, still aim down the scope; Railbreaker
+-- braces wide under the giant railgun and rocks back with the shot.
+local RIFLE_R = { w = { 88, 0, -4 }, h = { 92, 0, -4 }, f = { 104, 0, -4 }, e = { 20, 14, 30 } }
+local RIFLE_L = { w = { 90, 0, 26 }, h = { 92, 0, 26 }, f = { 102, 0, 26 }, e = { 40, 30, 40 } }
+C.lightRifle = S({
+	dur = 0.36,
+	a = 0.2,
+	c = 0.3,
+	R = RIFLE_R,
+	L = RIFLE_L,
+	waist = { { 0, -16, 0 }, { 6, -16, 0 } },
+	neck = { { 0, 16, 8 }, { 0, 16, 8 } },
+	legs = "back",
+})
+C.lightRifleB = S({
+	dur = 0.36,
+	a = 0.2,
+	c = 0.3,
+	R = { w = { 86, 0, -2 }, h = { 90, 0, -2 }, f = { 100, 0, -2 }, e = { 24, 16, 28 } },
+	L = { w = { 88, 0, 24 }, h = { 90, 0, 24 }, f = { 98, 0, 24 }, e = { 42, 32, 40 } },
+	waist = { { 0, -12, 0 }, { 4, -14, 0 } },
+	neck = { { 0, 12, 6 }, { 0, 14, 6 } },
+	legs = "set",
+})
+C.grappleShot = S({
+	dur = 0.55,
+	a = 0.25,
+	c = 0.4,
+	f = 0.8,
+	R = { w = { 120, 0, 10 }, h = { 160, 0, 6 }, f = { 150, 0, 6 }, e = { 30, 10, 20 } },
+	waist = { { 4, 10, 0 }, { -16, -6, 0 }, { -10, 0, 0 } },
+	neck = { { -10, 0, 0 }, { -30, 0, 0 } },
+	legs = "rise",
+	lift = 0.4,
+})
+C.bankShot = S({
+	dur = 0.45,
+	a = 0.25,
+	c = 0.4,
+	R = RIFLE_R,
+	L = RIFLE_L,
+	waist = { { 0, 20, 0 }, { 6, -34, 0 }, { 4, -26, 0 } },
+	neck = { { 0, -16, 6 }, { 0, 30, 8 } },
+	legs = "step",
+	dip = -0.3,
+})
+C.pierceShot = S({
+	dur = 0.75,
+	a = 0.45,
+	c = 0.55,
+	f = 0.8,
+	R = { w = { 90, 0, -4 }, h = { 92, 0, -4 }, f = { 108, 0, -4 }, e = { 18, 14, 34 } },
+	L = { w = { 92, 0, 26 }, h = { 92, 0, 26 }, f = { 104, 0, 26 }, e = { 40, 32, 42 } },
+	waist = { { -8, -18, 0 }, { 4, -18, 0 }, { 0, -14, 0 } },
+	neck = { { 4, 18, 10 }, { 0, 18, 10 } },
+	legs = "kneel",
+	dip = -0.9,
+})
+C.smokeScope = S({
+	dur = 0.65,
+	a = 0.3,
+	c = 0.5,
+	f = 0.8,
+	R = RIFLE_R,
+	L = { w = { 40, 0, -20 }, h = { 20, 0, -30 }, f = { 92, 0, 26 }, e = { 70, 20, 40 } },
+	waist = { { 10, 10, 0 }, { -4, -16, 0 } },
+	neck = { { 10, 0, 0 }, { 0, 18, 12 } },
+	legs = "set",
+	dip = -0.4,
+})
+C.flareRoll = S({
+	dur = 0.5,
+	a = 0.2,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { 60, 0, 20 }, h = { 120, 0, 30 }, f = { 60, 0, 20 }, e = { 90, 100, 60 } },
+	L = { w = { 60, 0, -20 }, h = { 120, 0, -30 }, f = { 60, 0, -20 }, e = { 90, 100, 60 } },
+	waist = { { -20, 0, 0 }, { -50, 0, 0 }, { -10, 0, 0 } },
+	neck = { { -20, 0, 0 }, { -40, 0, 0 } },
+	legs = "squat",
+	flip = -360, -- one forward roll
+	dip = -1.2,
+})
+C.weakSpot = S({
+	dur = 0.6,
+	a = 0.35,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { 90, 0, -6 }, h = { 92, 0, -6 }, f = { 96, 0, -6 }, e = { 22, 18, 22 } },
+	L = { w = { 92, 0, 28 }, h = { 92, 0, 28 }, f = { 94, 0, 28 }, e = { 42, 36, 38 } },
+	waist = { { 0, -18, 0 }, { 0, -18, 0 } },
+	neck = { { 4, 20, 14 }, { 6, 20, 16 } },
+	legs = "back",
+	dip = -0.2,
+})
+C.railbreaker = S({
+	dur = 1.3,
+	a = 0.6,
+	c = 0.78,
+	f = 0.9,
+	R = { w = { 88, 0, -6 }, h = { 92, 0, -6 }, f = { 112, 0, -6 }, e = { 16, 12, 34 } },
+	L = { w = { 92, 0, 30 }, h = { 92, 0, 30 }, f = { 106, 0, 30 }, e = { 36, 28, 44 } },
+	waist = { { -6, -20, 0 }, { 14, -20, 0 }, { 8, -16, 0 } },
+	neck = { { 0, 20, 10 }, { -8, 20, 10 } },
+	legs = "wide",
+	dip = -0.8,
+})
+-- Engineer: hard-light builds. Rivet Driver punches the forearm driver forward (a left and a right); Light Bridge
+-- spreads the arms to ride the panels; Sentry Construct crouches and sweeps both hands up as the sentry builds;
+-- Hook-Shot fires the claw out and hauls it back to the hip; Piston Fist winds the giant arm back and drives it
+-- through; Drone Buddy opens a palm up and lets the drone go; Shield Dome lifts both arms up and apart as the dome
+-- closes; Lightforge Mech pulls both fists to the chest, then throws them out as the panels lock on.
+C.rivetDrive = S({
+	dur = 0.34,
+	a = 0.25,
+	c = 0.4,
+	R = { w = { 70, 0, 20 }, h = { 92, 0, 4 }, f = { 96, 0, 4 }, e = { 80, 8, 14 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.rivetDriveL = HeroMoves.mirror(C.rivetDrive)
+C.bridgeStep = S({
+	dur = 0.6,
+	a = 0.3,
+	c = 0.55,
+	R = { w = { 40, 0, 40 }, h = { 70, 0, 80 }, f = { 60, 0, 70 }, e = { 30, 20, 20 } },
+	L = { w = { 40, 0, -40 }, h = { 70, 0, -80 }, f = { 60, 0, -70 }, e = { 30, 20, 20 } },
+	waist = { { 6, 0, 0 }, { -10, 20, 0 } },
+	legs = "rise",
+	lift = 0.5,
+})
+C.sentryBuild = S({
+	dur = 0.7,
+	a = 0.35,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 30, 0, 20 }, h = { 100, 0, 10 }, f = { 120, 0, 10 }, e = { 40, 20, 20 } },
+	L = { w = { 30, 0, -20 }, h = { 100, 0, -10 }, f = { 120, 0, -10 }, e = { 40, 20, 20 } },
+	waist = { { -20, 0, 0 }, { 6, 0, 0 } },
+	legs = "squat",
+})
+C.hookShot = S({
+	dur = 0.7,
+	a = 0.25,
+	c = 0.4,
+	f = 0.8,
+	R = { w = { 70, 0, 10 }, h = { 96, 0, 0 }, f = { 30, 0, 20 }, e = { 60, 6, 110 } },
+	waist = { { 8, 20, 0 }, { -10, -22, 0 }, { 12, 24, 0 } },
+	neck = { { 0, -16, 0 }, { 0, 20, 0 } },
+	legs = "step",
+	dip = -0.4,
+})
+C.pistonPunch = S({
+	dur = 0.6,
+	a = 0.4,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 30, 0, 40 }, h = { 92, 0, 0 }, f = { 100, 0, -6 }, e = { 120, 4, 10 } },
+	waist = { { 10, 40, 0 }, { -14, -36, 0 }, { -10, -26, 0 } },
+	legs = "step",
+	dip = -0.6,
+})
+C.droneRelease = S({
+	dur = 0.6,
+	a = 0.3,
+	c = 0.5,
+	R = { w = { 50, 0, 10 }, h = { 120, 0, 20 }, f = { 130, 0, 20 }, e = { 60, 40, 30 } },
+	waist = { { 4, 10, 0 }, { -8, -6, 0 } },
+	neck = { { 0, 0, 0 }, { -20, 0, 0 } },
+	legs = "set",
+})
+C.domeRaise = S({
+	dur = 0.7,
+	a = 0.35,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { 60, 0, 10 }, h = { 160, 0, 40 }, f = { 150, 0, 50 }, e = { 50, 10, 10 } },
+	L = { w = { 60, 0, -10 }, h = { 160, 0, -40 }, f = { 150, 0, -50 }, e = { 50, 10, 10 } },
+	waist = { { 8, 0, 0 }, { -12, 0, 0 } },
+	neck = { { 6, 0, 0 }, { -20, 0, 0 } },
+	legs = "wide",
+})
+C.forgeMech = S({
+	dur = 1.0,
+	a = 0.45,
+	c = 0.65,
+	f = 0.85,
+	R = { w = { 70, 0, -30 }, h = { 80, 0, 80 }, f = { 90, 0, 70 }, e = { 130, 20, 20 } },
+	L = { w = { 70, 0, 30 }, h = { 80, 0, -80 }, f = { 90, 0, -70 }, e = { 130, 20, 20 } },
+	waist = { { 14, 0, 0 }, { -18, 0, 0 }, { -10, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -14, 0, 0 } },
+	legs = "wide",
+	dip = -0.7,
+})
+-- Trickster: stage magic. Trick Knives flicks knives out from the chest (a left and a right); Switcheroo twirls
+-- once on the spot; Vanishing Act sweeps both arms up across the face like a cape; Mirror Clones throws both arms
+-- out to the sides; Chain Blade whips the chain overhead and hauls it back; Trick Card flicks one card from two
+-- fingers; Card Trap deals cards low across the street; Hall of Mirrors spreads the arms wide, twirls and bows.
+C.knifeFlick = S({
+	dur = 0.32,
+	a = 0.3,
+	c = 0.45,
+	R = { w = { 60, 0, -30 }, h = { 90, 0, 20 }, f = { 86, 0, 30 }, e = { 110, 10, 10 }, wr = { -20, 10, 0 } },
+	legs = "set",
+})
+C.knifeFlickL = HeroMoves.mirror(C.knifeFlick)
+C.switchSwap = S({
+	dur = 0.45,
+	a = 0.2,
+	c = 0.5,
+	R = { w = { 40, 0, 50 }, h = { 60, 0, 90 }, f = { 40, 0, 40 }, e = { 40, 10, 40 } },
+	L = { w = { 40, 0, -50 }, h = { 60, 0, -90 }, f = { 40, 0, -40 }, e = { 40, 10, 40 } },
+	legs = "step",
+	spin = 360,
+})
+C.vanishAct = S({
+	dur = 0.6,
+	a = 0.3,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 30, 0, 30 }, h = { 150, 0, -30 }, f = { 160, 0, -40 }, e = { 40, 30, 20 } },
+	L = { w = { 30, 0, -30 }, h = { 150, 0, 30 }, f = { 160, 0, 40 }, e = { 40, 30, 20 } },
+	waist = { { 10, 0, 0 }, { -20, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -10, 0, 0 } },
+	legs = "rise",
+	lift = 0.6,
+})
+C.mirrorSplit = S({
+	dur = 0.6,
+	a = 0.3,
+	c = 0.5,
+	R = { w = { 40, 0, 20 }, h = { 90, 0, 90 }, f = { 85, 0, 95 }, e = { 60, 4, 4 } },
+	L = { w = { 40, 0, -20 }, h = { 90, 0, -90 }, f = { 85, 0, -95 }, e = { 60, 4, 4 } },
+	waist = { { 6, 0, 0 }, { -10, 0, 0 } },
+	legs = "wide",
+})
+C.chainWhip = S({
+	dur = 0.75,
+	a = 0.3,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 170, 0, 30 }, h = { 100, 0, 0 }, f = { 40, 0, 30 }, e = { 40, 10, 120 } },
+	waist = { { 14, 30, 0 }, { -16, -20, 0 }, { 10, 20, 0 } },
+	neck = { { 0, -20, 0 }, { 0, 16, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.cardFlick = S({
+	dur = 0.42,
+	a = 0.35,
+	c = 0.5,
+	R = {
+		w = { 70, 0, -50 },
+		h = { 90, 0, 30 },
+		f = { 88, 0, 40 },
+		e = { 120, 20, 10 },
+		wr = { -30, 20, 10 },
+	},
+	waist = { { 6, 30, 0 }, { -8, -24, 0 } },
+	legs = "set",
+})
+C.cardDeal = S({
+	dur = 0.6,
+	a = 0.3,
+	c = 0.5,
+	f = 0.8,
+	R = { w = { 40, 0, -40 }, h = { 60, 0, 70 }, f = { 50, 0, 90 }, e = { 70, 10, 10 }, wr = { 0, 30, 0 } },
+	waist = { { -10, 30, 0 }, { -20, -30, 0 } },
+	legs = "squat",
+})
+C.mirrorHall = S({
+	dur = 1.0,
+	a = 0.35,
+	c = 0.6,
+	f = 0.85,
+	R = { w = { 60, 0, 60 }, h = { 90, 0, 100 }, f = { 30, 0, 30 }, e = { 20, 10, 80 } },
+	L = { w = { 60, 0, -60 }, h = { 90, 0, -100 }, f = { 30, 0, -30 }, e = { 20, 10, 80 } },
+	waist = { { 6, 0, 0 }, { -6, 0, 0 }, { -40, 0, 0 } },
+	neck = { { 0, 0, 0 }, { -10, 0, 0 } },
+	legs = "wide",
+	spin = 360,
+})
+
 return HeroMoves

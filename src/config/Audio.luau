@@ -369,23 +369,29 @@ local Audio = {
 			hit = s("clickfast.wav", 0.4, 1.7, { range = 80, vary = 0.1 }),
 			charge = s("clickfast.wav", 0.3, 1.2, { range = 60 }),
 		},
+		-- the Rogue rework (2026-11-21): Marksman (id Gunslinger), Engineer (Gadgeteer), Trickster (Shadow). PLACEHOLDER
+		-- SOUND: until their own recordings are mixed (a hum of light charging and a bright zap for the conjured rifle,
+		-- panels clicking into place and a construct's drone, a magician's sting and breaking glass; art/audio/build.py,
+		-- then a Hits upload; Tasks.md), each plays the old path's sounds at its own pitch: the Marksman's shots are
+		-- higher and thinner (light, not powder), the railgun lower and longer; the Engineer's casts are clicky and the
+		-- mech a deep electronic hum; the Trickster's casts a quick bright swish, the hall of mirrors a falling sting
 		Gunslinger = {
-			cast = s("clickfast.wav", 0.55, 0.8, { range = 120, vary = 0.08 }),
-			super = s("action_jump_land.mp3", 0.9, 0.8, { range = 240 }),
-			hit = s("electronicpingshort.wav", 0.3, 1.9, { range = 80, vary = 0.12 }),
-			charge = s("button.wav", 0.4, 0.8, { range = 60 }),
+			cast = s("electronicpingshort.wav", 0.45, 1.5, { range = 120, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 0.95, 0.55, { range = 260 }),
+			hit = s("electronicpingshort.wav", 0.3, 2.2, { range = 80, vary = 0.12 }),
+			charge = s("electronicpingshort.wav", 0.3, 0.7, { range = 60 }),
 		},
 		Gadgeteer = {
-			cast = s("button.wav", 0.45, 1.5, { range = 100, vary = 0.08 }),
-			super = s("electronicpingshort.wav", 0.7, 0.5, { range = 220 }),
-			hit = s("button.wav", 0.35, 2, { range = 80, vary = 0.1 }),
-			charge = s("electronicpingshort.wav", 0.25, 1.3, { range = 60 }),
+			cast = s("button.wav", 0.45, 1.25, { range = 100, vary = 0.08 }),
+			super = s("electronicpingshort.wav", 0.8, 0.35, { range = 240 }),
+			hit = s("button.wav", 0.35, 1.7, { range = 80, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 1.1, { range = 60 }),
 		},
 		Shadow = {
-			cast = s("swoosh.wav", 0.45, 1.45, { range = 90, vary = 0.08 }),
-			super = s("action_falling.mp3", 0.8, 0.35, { range = 220 }),
-			hit = s("swoosh.wav", 0.35, 2.2, { range = 70, vary = 0.1 }),
-			charge = s("action_falling.mp3", 0.25, 0.8, { range = 60 }),
+			cast = s("swoosh.wav", 0.45, 1.7, { range = 90, vary = 0.08 }),
+			super = s("action_falling.mp3", 0.9, 0.5, { range = 240 }),
+			hit = s("electronicpingshort.wav", 0.3, 2.4, { range = 70, vary = 0.1 }),
+			charge = s("swoosh.wav", 0.25, 1.1, { range = 60 }),
 		},
 		Titan = {
 			cast = s("action_jump_land.mp3", 0.55, 0.8, { range = 120, vary = 0.08 }),

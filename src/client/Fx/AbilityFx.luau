@@ -1199,6 +1199,203 @@ SCREEN.pulse = function(tint) -- three quick pulses
 end
 
 ---------------------------------------------------------------------------
+-- The Rogue rework (2026-11-21): the Marksman's conjured light, the Engineer's hard-light constructs, the
+-- Trickster's cards, glitter and mirrors (the weapons in the hand are Fx.ConjureFx's)
+---------------------------------------------------------------------------
+local MIRROR = Color3.fromRGB(215, 225, 255)
+TRAIL.rifling = function(from, to, x) -- rings of light spin down the shot like a barrel's rifling
+	local d = (to - from).Unit
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		task.delay(i * 0.02, function()
+			K.disc(at, d, 1.1 * x.s, tone(x, i), 0.18, 0.08)
+		end)
+	end
+end
+TRAIL.cable = function(from, to, x) -- a cable of hard-light segments that blinks out from the hand to the end
+	for i = 1, x.n do
+		local a, b = from:Lerp(to, (i - 1) / x.n), from:Lerp(to, i / x.n)
+		task.delay((i - 1) * 0.02, function()
+			local seg = K.beam(a, b, 0.22 * x.s, tone(x, i), 0.35)
+			if seg then
+				seg.Material = Enum.Material.ForceField
+			end
+		end)
+	end
+end
+TRAIL.cards = function(from, to, x) -- playing cards flutter along the path and flip away
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1)) + Vector3.new(0, math.random() - 0.3, 0)
+		local c = K.PIECE.card(1.1 * x.s, tone(x, i))
+		c.CFrame = CFrame.new(at) * CFrame.Angles(math.random() * 3, math.random() * 3, 0)
+		K.fade(
+			c,
+			0.45,
+			{ CFrame = CFrame.new(at + Vector3.new(0, 1.5, 0)) * CFrame.Angles(4, 2, 0) },
+			i * 0.03
+		)
+	end
+end
+-- Marksman
+HIT.bank = function(pos, x, dir) -- a bright angle line glances off the plating at the bounce
+	local d = dir or Vector3.new(math.random() - 0.5, 0, math.random() - 0.5)
+	d = if d.Magnitude > 1e-3 then d.Unit else Vector3.new(1, 0, 0)
+	local off = Vector3.new(-d.Z, 0.4, d.X)
+	K.beam(pos - d * 2 * x.s, pos, 0.12 * x.s, WHITE, 0.15)
+	if x.n >= 2 then
+		K.beam(pos, pos + (off + d).Unit * 3 * x.s, 0.12 * x.s, x.accent, 0.18)
+	end
+	if x.n >= 3 then
+		K.crossBars(K.facing(pos), 1.6 * x.s, 0.1, x.color, 0.12, 0)
+	end
+end
+HIT.pierce = function(pos, x, dir) -- a hole of light punched through, streaks bursting out the back
+	local d = dir or UP
+	d = if d.Magnitude > 1e-3 then d.Unit else UP
+	local hole = K.part(Vector3.one * 0.6 * x.s, CFrame.new(pos), WHITE, Enum.PartType.Ball)
+	K.fade(hole, 0.15, { Size = Vector3.one * 2.4 * x.s })
+	for i = 2, x.n do
+		local spread = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 0.5
+		local out = (d + spread).Unit
+		K.beam(pos, pos + out * 4.5 * x.s, 0.1 * x.s, tone(x, i), 0.14)
+	end
+end
+HIT.scopering = function(pos, x) -- a wide scope lens with a crosshair stands over the smoke
+	local at = pos + Vector3.new(0, 3, 0)
+	local ring = K.part(
+		Vector3.new(0.12, 6 * x.s, 6 * x.s),
+		K.facing(at) * CFrame.Angles(0, math.rad(90), 0),
+		x.color,
+		Enum.PartType.Cylinder
+	)
+	ring.Material = Enum.Material.ForceField
+	K.fade(ring, 0.5, { Size = Vector3.new(0.05, 7 * x.s, 7 * x.s) })
+	if x.n >= 2 then
+		K.crossBars(K.facing(at), 5 * x.s, 0.08, if x.an then WHITE else x.accent, 0.5, 0)
+	end
+end
+HIT.flarepop = function(pos, x) -- a white flare pops and sizzles
+	local f = K.part(Vector3.one * 0.8 * x.s, CFrame.new(pos), WHITE, Enum.PartType.Ball)
+	K.fade(f, 0.25, { Size = Vector3.one * 5 * x.s })
+	if x.n >= 2 then
+		K.disc(pos, UP, 3 * x.s, x.accent, 0.3, 0.1)
+	end
+end
+HIT.weakspot = function(pos, x) -- a target ring locks onto the weak spot, four ticks closing in
+	local cf = K.facing(pos)
+	for i = 1, x.n do
+		local a = (i - 1) * math.pi / 2
+		local tick = K.part(
+			Vector3.new(0.15, 0.7 * x.s, 0.15),
+			cf * CFrame.Angles(0, 0, a) * CFrame.new(0, 3 * x.s, 0),
+			x.accent
+		)
+		K.fade(tick, 0.25, { CFrame = cf * CFrame.Angles(0, 0, a) * CFrame.new(0, 1.2 * x.s, 0) })
+	end
+end
+-- Engineer
+HIT.rivets = function(pos, x) -- glowing rivets stick in the hit and blink out
+	for i = 1, x.n do
+		local d = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.2
+		local r = K.PIECE.panel(0.6 * x.s, tone(x, i))
+		r.CFrame = CFrame.new(pos + d) * CFrame.Angles(math.random() * 3, 0, math.random() * 3)
+		K.fade(r, 0.15, nil, 0.25 + i * 0.05)
+	end
+end
+HIT.hexpanel = function(pos, x) -- hex panels click flat onto the ground in a ring
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.15, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = K.PIECE.panel(1.6 * x.s, tone(x, i))
+		p.CFrame = CFrame.new(g + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.2 * x.s)
+			* CFrame.Angles(0, 0, math.rad(90))
+		K.fade(p, 0.3, nil, 0.2 + i * 0.03)
+	end
+end
+HIT.weld = function(pos, x) -- weld sparks and a hex ring as a construct assembles
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.2, 0)
+	K.disc(g, UP, 3 * x.s, x.accent, 0.4, 0.15)
+	for i = 2, x.n do
+		local p = K.PIECE.panel(1.2 * x.s, tone(x, i))
+		local from = g + Vector3.new((i - 2.5) * 3, 4, 0)
+		p.CFrame = CFrame.new(from)
+		K.fade(p, 0.2, { CFrame = CFrame.new(g + Vector3.new(0, 1 + i * 0.5, 0)) }, 0)
+	end
+end
+HIT.piston = function(pos, x, dir) -- a big hard-light fist slams out of the hit and back
+	local d = dir or Vector3.new(0, 0, -1)
+	d = if d.Magnitude > 1e-3 then d.Unit else Vector3.new(0, 0, -1)
+	local fist = K.part(Vector3.one * 2.4 * x.s, CFrame.lookAt(pos - d * 2, pos), x.color)
+	fist.Material = Enum.Material.ForceField
+	fist.Transparency = 0.15
+	K.fade(fist, 0.2, { CFrame = CFrame.lookAt(pos + d * 1.5, pos + d * 3) })
+	for i = 2, x.n do
+		local ring = pos - d * (i - 1) * 0.8
+		K.disc(ring, d, (1 + i * 0.4) * x.s, tone(x, i), 0.15, 0.1)
+	end
+end
+HIT.domehex = function(pos, x) -- hex panels close round the target in a little dome
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0.6, math.sin(a)).Unit
+		local p = K.PIECE.panel(1.4 * x.s, tone(x, i))
+		p.CFrame = CFrame.lookAt(pos + out * 4 * x.s, pos) * CFrame.Angles(math.rad(90), 0, 0)
+		K.fade(
+			p,
+			0.25,
+			{ CFrame = CFrame.lookAt(pos + out * 2.4 * x.s, pos) * CFrame.Angles(math.rad(90), 0, 0) }
+		)
+	end
+end
+-- Trickster
+HIT.glitter = function(pos, x) -- a puff of stage glitter and a bright star
+	local st = K.PIECE.star(2.4 * x.s, WHITE)
+	st.CFrame = K.facing(pos)
+	K.fade(st, 0.3, { CFrame = K.facing(pos) * CFrame.Angles(0, 0, 1.2) })
+	if x.n >= 2 then
+		local puff = K.part(Vector3.one * 1.5 * x.s, CFrame.new(pos), x.color, Enum.PartType.Ball)
+		puff.Material = Enum.Material.ForceField
+		K.fade(puff, 0.4, { Size = Vector3.one * 6 * x.s })
+	end
+end
+HIT.cardburst = function(pos, x) -- a fan of cards bursts out of the stuck card and spins away
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0.3, math.sin(a)).Unit
+		local c = K.PIECE.card(1.3 * x.s, if i % 2 == 0 then MIRROR else tone(x, i))
+		c.CFrame = CFrame.lookAt(pos, pos + out)
+		K.fade(
+			c,
+			0.4,
+			{ CFrame = CFrame.lookAt(pos + out * 6 * x.s, pos + out * 7 * x.s) * CFrame.Angles(0, 0, 6) }
+		)
+	end
+end
+FLAIR.conjure = function(o, _feet, d, x) -- hard-light panels snap together at the hand (a weapon is conjured)
+	local hand = o + d * 1.4
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local from = hand + Vector3.new(math.cos(a), math.sin(a), 0) * 1.8 * x.s
+		local p = K.PIECE.panel(0.8 * x.s, tone(x, i))
+		p.CFrame = CFrame.new(from)
+		K.fade(p, 0.12, { CFrame = CFrame.new(hand), Size = p.Size * 0.4 })
+	end
+end
+FLAIR.vanish = function(_o, feet, _d, x) -- a curtain of glitter sweeps up the body and the hero is gone
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6
+		local strip = K.part(Vector3.new(0.6, 0.2, 0.1) * x.s, CFrame.new(at), tone(x, i))
+		strip.Material = Enum.Material.ForceField
+		K.fade(
+			strip,
+			0.3,
+			{ Size = Vector3.new(0.6, 6, 0.1) * x.s, CFrame = CFrame.new(at + Vector3.new(0, 3, 0)) }
+		)
+	end
+end
+
+---------------------------------------------------------------------------
 -- Entry points (CombatFx)
 ---------------------------------------------------------------------------
 

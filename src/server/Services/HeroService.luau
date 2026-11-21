@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
 local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
+local RogueRules = require(Shared:WaitForChild("RogueRules")) -- decoy caps (the Rogue rework, 2026-11-21)
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local Status = require(Shared:WaitForChild("Status"))
@@ -1005,13 +1006,27 @@ local nextDecoy = 0
 -- owner: the hero who made it (stealth, 2026-11-21: a Rogue's decoys lure robots from Config.Stealth.rogue.lure,
 -- HeroService.lureOf)
 HeroService.lureOf = nil :: ((any) -> number?)?
+-- A decoy with an owner (Switcheroo, Tide Mirror, Out of Body's husk, the Decoy gadget, a move act's) counts
+-- against its owner's and the server's decoy caps (the Rogue rework, 2026-11-21: Config.Combat.rogue,
+-- Shared.RogueRules.evictDecoy), the oldest going first; minions' stand-ins have no owner here (MinionService caps them)
 function HeroService.addDecoy(pos: Vector3, duration: number, key: number?, owner: any?): number
 	nextDecoy -= 1
 	local lure = if owner and HeroService.lureOf then HeroService.lureOf(owner) else nil
-	table.insert(
-		decoys,
-		{ id = nextDecoy, pos = pos, untilT = os.clock() + duration, solo = key, lure = lure }
-	)
+	local ownerId = if owner then owner.id else nil
+	if ownerId then
+		local drop = RogueRules.evictDecoy(decoys, ownerId, Config.Combat.rogue)
+		if drop then
+			table.remove(decoys, drop)
+		end
+	end
+	table.insert(decoys, {
+		id = nextDecoy,
+		pos = pos,
+		untilT = os.clock() + duration,
+		solo = key,
+		lure = lure,
+		owner = ownerId,
+	})
 	return nextDecoy
 end
 

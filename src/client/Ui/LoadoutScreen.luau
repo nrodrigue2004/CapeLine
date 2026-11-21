@@ -164,6 +164,25 @@ local function describe(eff: any): string
 	if eff.husk then
 		table.insert(parts, "body left as a decoy") -- Out of Body (Soul)
 	end
+	-- the Rogue rework (2026-11-21): Marksman, Engineer, Trickster
+	if eff.weakSpot then
+		table.insert(parts, string.format("weak spot %.0f s: your hits crit", eff.weakSpot)) -- Weak Spot
+	end
+	if eff.trench then
+		table.insert(parts, "tears a trench") -- Railbreaker
+	end
+	if eff.construct then
+		table.insert(parts, "construct") -- Sentry Construct, Drone Buddy, Mirror Clones, Card Trap
+	end
+	if eff.selfShield and eff.allyShield then
+		table.insert(parts, string.format("dome shield %d%%", math.floor(eff.selfShield * 100 + 0.5))) -- Shield Dome
+	end
+	if eff.decoy and eff.decoyAt == "origin" then
+		table.insert(parts, "decoy left behind") -- Switcheroo
+	end
+	if eff.cloakLink then
+		table.insert(parts, string.format("cloak %.0f s", eff.selfDur or 2)) -- Vanishing Act
+	end
 	if eff.status then
 		table.insert(
 			parts,

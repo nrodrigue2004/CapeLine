@@ -195,6 +195,11 @@ FxPlan.HEADS = {
 	"clockhand", -- Time (2026-11-21): a brass clock hand spinning end over end, ticks trailing
 	"starshard", -- Space (the rework, 2026-11-21): a splinter of night sky with stars inside
 	"spiritcore", -- Soul (the rework, 2026-11-21): a glowing spark core with a ghost-flame tail
+	-- the Rogue rework (2026-11-21): every shot is conjured light, never a bullet
+	"lightround", -- Marksman: a sleek round of light with hard-light rings round it
+	"rivet", -- Engineer: a glowing hex rivet that spins end over end
+	"knife", -- Trickster: a conjured throwing knife of violet light
+	"card", -- Trickster (Trick Card): a glowing playing card spinning flat
 }
 FxPlan.MARKS = {
 	"none",
@@ -219,6 +224,9 @@ FxPlan.MARKS = {
 	"clockface", -- Time (2026-11-21): a clock face stamps on the hit, its hands spin backwards
 	"rift", -- Space (the rework, 2026-11-21): space cracks like glass on the hit, stars behind the cracks
 	"soulrend", -- Soul (the rework, 2026-11-21): a ghostly core is torn half out of the hit and snaps back
+	"scope", -- Marksman (the Rogue rework, 2026-11-21): a crosshair ring closes on the hit, a bright hole
+	"panel", -- Engineer: hard-light hex panels crack off the hit and fade
+	"mirrorshard", -- Trickster: mirror shards and a puff of glitter
 }
 FxPlan.CASTS = {
 	"none",
@@ -262,9 +270,20 @@ FxPlan.CASTS = {
 	"pocket",
 	"spectre",
 	"rip",
+	-- the Rogue rework (2026-11-21): the paths' conjures (a rifle of light snaps together at the hands; a wireframe
+	-- blueprint builds at the hand; a flourish of cards and knives out of nowhere) and the moves' own (a scope lens,
+	-- the piston arm, the dome, the vanish's glitter curtain)
+	"lightrifle",
+	"blueprint",
+	"flourish",
+	"scopelens",
+	"piston",
+	"dome",
+	"vanish",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold" }
+-- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
+FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -285,6 +304,8 @@ FxPlan.PIECES = {
 	"cog", -- Time (2026-11-21): a brass gear wheel with teeth
 	"star", -- Space (the rework, 2026-11-21): a four-point star of light
 	"soulcore", -- Soul (the rework, 2026-11-21): a spark core in a ghost-flame shell
+	"panel", -- Engineer (the Rogue rework, 2026-11-21): a hard-light hex panel with a bright rim
+	"card", -- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
 }
 FxPlan.SUPERS = {
 	"none",
@@ -309,6 +330,9 @@ FxPlan.SUPERS = {
 	"zerohour", -- Time Zero Hour (2026-11-21): time stops in grey under a great clock in the sky
 	"blackrift", -- Space Black Rift (the rework, 2026-11-21): a jagged tear in space rips up the block
 	"colossus", -- Soul Soul Colossus (the rework, 2026-11-21): a giant spirit of torn-out cores slams down
+	"railbreaker", -- Marksman Railbreaker (the Rogue rework, 2026-11-21): a giant hard-light railgun tears a trench
+	"lightforge", -- Engineer Lightforge Mech: hard-light panels fly in and lock into a walking mech
+	"mirrorhall", -- Trickster Hall of Mirrors: a ring of mirrors, a copy out of each, all strike, all shatter
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -365,6 +389,9 @@ FxPlan.TRAILS = {
 	"ghost",
 	"starfield", -- Space (the rework, 2026-11-21)
 	"chain", -- Soul (the rework, 2026-11-21)
+	"rifling", -- Marksman (the Rogue rework, 2026-11-21): rings of light spin down the shot like rifling
+	"cable", -- Engineer: a cable of hard-light segments that blinks out from the hand
+	"cards", -- Trickster: playing cards flutter along the path and flip away
 }
 FxPlan.HITS = {
 	"none",
@@ -408,6 +435,21 @@ FxPlan.HITS = {
 	"ghostfire",
 	"harvest",
 	"corebreak",
+	-- the Rogue rework (2026-11-21). Marksman: a bank shot's angle line, a pierce hole, a scope ring, a flare, a
+	-- weak spot locking on; Engineer: rivets, hex panels, weld sparks, a piston fist, a hex dome; Trickster:
+	-- glitter, a burst of cards
+	"bank",
+	"pierce",
+	"scopering",
+	"flarepop",
+	"weakspot",
+	"rivets",
+	"hexpanel",
+	"weld",
+	"piston",
+	"domehex",
+	"glitter",
+	"cardburst",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -435,12 +477,15 @@ FxPlan.FLAIRS = {
 	"exodus", -- Soul: a see-through copy rises out of the body
 	"mirror", -- Soul: a double flickers in beside the hero
 	"scythe", -- Soul: a crescent of ghost light sweeps round the body
+	"conjure", -- the Rogue rework (2026-11-21): hard-light panels snap together at the hand (a weapon conjured)
+	"vanish", -- Trickster: a curtain of glitter sweeps up the body and the hero is gone
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 FxPlan.SCREENS =
 	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey" }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
-FxPlan.SKILL_SCREENS = { BulletTime = "slowmo" }
+-- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)
+FxPlan.SKILL_SCREENS = { BulletTime = "vignette" }
 -- screen moments that flash the whole screen (skipped with Reduce flashing on)
 FxPlan.FLASHY_SCREENS = { flash = true, invert = true, pulse = true }
 -- the shapes where something flies, so the move has a trail

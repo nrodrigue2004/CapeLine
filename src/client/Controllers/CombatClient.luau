@@ -43,6 +43,7 @@ local CombatFx = require(script.Parent.Parent.Fx.CombatFx)
 local TimeFx = require(script.Parent.Parent.Fx.TimeFx) -- the Time path's own moments (2026-11-21)
 local SoulFx = require(script.Parent.Parent.Fx.SoulFx) -- the Soul path's (the rework, 2026-11-21)
 local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the rework, 2026-11-21)
+local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -714,6 +715,11 @@ local function onResult(list: { any })
 				SoulFx.result(row, r, K, EnemyRenderer.position)
 			elseif row.set == "Pulse" then
 				RiftFx.result(row, r, K, EnemyRenderer.position)
+			elseif ConjureFx.result(row, r, K, EnemyRenderer.position) and mine then
+				-- the Rogue's conjured weapons and constructs (the Rogue rework, 2026-11-21): the railgun's shot, the
+				-- mirrors shattering: a beat of hit-stop and a punch
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.1 else 0.06)
 			end
 			if
 				mine and ((kind == K.END and (row.pocketLift or row.feed)) or (kind == K.CAST and row.core))

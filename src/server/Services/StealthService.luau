@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local StealthRules = require(Shared:WaitForChild("StealthRules"))
+local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Vanishing Act's cloak link (2026-11-21)
 local WorldClock = require(Shared:WaitForChild("WorldClock"))
 local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
@@ -207,6 +208,37 @@ function StealthService.cloak(hero: any): string?
 		})
 	end
 	return nil
+end
+
+-- Vanishing Act (Trickster, the Rogue rework 2026-11-21): the cast links to the Shadowcraft cloak. The cloak comes
+-- on for `dur` s (never past the cloak's own time, Shared.RogueRules.vanishTime); its own cooldown is left alone, so
+-- the class-wide cloak stays the class's. A hero already cloaked keeps the longer of the two.
+function StealthService.vanish(hero: any, dur: number)
+	if not isRogue(hero) or not hero.alive or hero.downed or hero.traveling then
+		return
+	end
+	local st = stateOf(hero)
+	local now = os.clock()
+	local untilT = now + RogueRules.vanishTime(dur, StealthRules.cloakTime(S, FlagService.flagged(hero)))
+	if untilT <= st.cloakUntil then
+		return
+	end
+	local was = now < st.cloakUntil
+	st.cloakAt = if was then st.cloakAt else now
+	st.cloakUntil = untilT
+	st.seenCast = math.max(st.seenCast, hero.lastCast or 0, now) -- the vanish itself never breaks it
+	st.sendAt = 0
+	setAttr(hero, "Cloaked", true)
+	local pos = HeroService.position(hero)
+	if pos and not was then
+		fireNear(pos, EnemyService.soloKey(hero), {
+			k = "cloak",
+			a = if hero.player then hero.player.UserId else 0,
+			x = pos.X,
+			y = pos.Y,
+			z = pos.Z,
+		})
+	end
 end
 
 -- A sneak takedown on robot `id`. Returns why not, or nil when it started
@@ -432,6 +464,8 @@ function StealthService.init()
 		local st = states[hero.id]
 		return if st and st.sneak then S.sneak.speed else 1
 	end
+	-- Vanishing Act links to the cloak (the Rogue rework, 2026-11-21)
+	CombatService.cloakHook = StealthService.vanish
 	-- a Rogue's decoys lure robots from far
 	HeroService.lureOf = function(hero: any): number?
 		return if isRogue(hero) then S.rogue.lure else nil

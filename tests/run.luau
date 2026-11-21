@@ -23433,7 +23433,9 @@ end);
 -- the Time path (the Mystic's fifth): ONLY="Time path"
 (require :: any)("./time_test")({ test = test, check = check, Config = Config });
 -- the Space and Soul rework (Gravity and Spirit, 2026-11-21): ONLY="Rework"
-(require :: any)("./rework_test")({ test = test, check = check, Config = Config })
+(require :: any)("./rework_test")({ test = test, check = check, Config = Config });
+-- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
+(require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
