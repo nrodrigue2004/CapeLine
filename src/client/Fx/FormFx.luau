@@ -1,7 +1,9 @@
 -- FormFx (item 179): what a hero's transformation looks like on every device. Grow and Titan Form only scaled
 -- the body (HeroService.setForm: ScaleTo plus the Form attribute); now a giant wears a lit outline in its path
 -- colour, bursts out with a dust ring and a thud as the form starts, and its footfalls land with dust, a low
--- thud and a camera shake nearby; a titan's steps knock the street's small things loose underfoot. Numbers:
+-- thud and a camera shake nearby; a titan's steps knock the street's small things loose underfoot. Shrink's tiny
+-- form (2026-11-21) wears a bright outline seen through walls and leaves twinkles as it runs; Beast's feral form
+-- (Apex Rampage) is a giant at 1.5 in its path colour. Numbers:
 -- Config.Fx.giant. Per-frame work is a short loop over players under FrameProf "FormFx".
 
 local Players = game:GetService("Players")
@@ -75,7 +77,7 @@ local function start(p: Player, form: string, root: BasePart?)
 		local hl = Instance.new("Highlight")
 		hl.Name = "GiantForm"
 		hl.DepthMode = Enum.HighlightDepthMode.Occluded
-		hl.OutlineColor = CombatFx.colorOf("Colossus", p.UserId)
+		hl.OutlineColor = CombatFx.colorOf(p:GetAttribute("PowerSet") or "Colossus", p.UserId)
 		hl.OutlineTransparency = G.outline
 		hl.FillColor = hl.OutlineColor
 		hl.FillTransparency = G.fill
@@ -172,9 +174,53 @@ local function mechStep(p: Player, form: any)
 	end
 end
 
+-- Shrink's tiny form (Size path, 2026-11-21): a bright outline and a trail of twinkles while it runs
+local tinies: { [Player]: { hl: Highlight, char: Model, next: number } } = {}
+local function untiny(p: Player)
+	local t = tinies[p]
+	tinies[p] = nil
+	if t then
+		t.hl:Destroy()
+	end
+end
+local function tinyStep(p: Player, form: any, root: BasePart?)
+	local char = p.Character
+	local t = tinies[p]
+	if form ~= "tiny" or not char then
+		if t then
+			untiny(p)
+		end
+		return
+	end
+	if t and t.char ~= char then
+		untiny(p)
+		t = nil
+	end
+	local color = CombatFx.colorOf(p:GetAttribute("PowerSet") or "Colossus", p.UserId)
+	if not t then
+		local hl = Instance.new("Highlight")
+		hl.Name = "TinyForm"
+		hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop -- a tiny hero is easy to lose behind things
+		hl.OutlineColor = color
+		hl.OutlineTransparency = G.tiny.outline
+		hl.FillColor = color
+		hl.FillTransparency = G.tiny.fill
+		hl.Adornee = char
+		hl.Parent = char
+		t = { hl = hl, char = char, next = 0 }
+		tinies[p] = t
+	end
+	local now = os.clock()
+	if root and now >= t.next and root.AssemblyLinearVelocity.Magnitude > 4 then
+		t.next = now + G.tiny.every
+		FxLib.emit("star", color, root.Position, G.tiny.count)
+	end
+end
+
 local function step()
 	for _, p in Players:GetPlayers() do
 		mechStep(p, p:GetAttribute("Form"))
+		tinyStep(p, p:GetAttribute("Form"), rootOf(p))
 		local form = p:GetAttribute("Form")
 		local isGiant = type(form) == "string" and G.forms[form] ~= nil
 		local g = giants[p]
@@ -210,6 +256,7 @@ end
 function FormFx.init()
 	Players.PlayerRemoving:Connect(stop)
 	Players.PlayerRemoving:Connect(unmech)
+	Players.PlayerRemoving:Connect(untiny)
 	RunService.Heartbeat:Connect(FrameProf.wrap("FormFx", step))
 end
 

@@ -92,6 +92,11 @@ local Audio = {
 		{ id = "questDone", visual = "StoryHud" }, -- fanfare and the victory sting; the result card and confetti
 		{ id = "questRetry", visual = "JuiceFx" }, -- soft low ping; the TRY AGAIN! stamp (Downed in a finale)
 		{ id = "wallSmash", visual = "ImpactFx" }, -- crunch and boom; chips off the wall, shake and punch (2026-11-19: rams and throws)
+		-- stealth (2026-11-21, Config.Stealth): the takedown, the cloak, being spotted, the quiet route
+		{ id = "takedown", visual = "StealthFx" }, -- a hushed swish then a dull metal thunk; ink swipe, LIGHTS OUT!, hit stop and a camera beat
+		{ id = "cloak", visual = "StealthFx" }, -- a rising shimmer; a heat-haze ring and the hero fading to a silhouette
+		{ id = "spotted", visual = "StealthFx" }, -- a sharp sting; the red "!" over the robot, the eye flies open
+		{ id = "ghostRun", visual = "StealthFx" }, -- a soft chord; the GHOST RUN! stamp and the bonus pop
 	},
 	-- Side quest juice (the juice pass, 2026-11-18; Shared.QuestJuice reads it, StoryHud fires it): which juice
 	-- row each moment of a chain fires, and the stamp word for a step done by its kind (every kind in
@@ -156,6 +161,12 @@ local Audio = {
 		collapse = s("action_jump_land.mp3", 1, 0.3, { range = 400 }),
 		crater = s("action_jump_land.mp3", 0.8, 0.55, { range = 200 }),
 		wallSmash = s("action_jump_land.mp3", 1, 0.45, { range = 220 }),
+		-- stealth (2026-11-21): the uploaded atlas clips nearest each moment (the Shadow path's hit for the blow, its
+		-- cast for the cloak, the Sniper lock's ping for being spotted, the step chime for a ghost run)
+		takedown = s("action_jump_land.mp3", 0.9, 0.8, { clip = "Shadow_hit", range = 90 }),
+		cloak = s("swoosh.wav", 0.55, 0.7, { clip = "Shadow_cast", range = 60 }),
+		spotted = s("electronicpingshort.wav", 0.6, 1.3, { clip = "aimLock", range = 120 }),
+		ghostRun = s("electronicpingshort.wav", 0.7, 1.05, { clip = "questStep" }),
 		clash = s("action_jump_land.mp3", 1, 0.6, { range = 220 }),
 		-- moving (the sounds pass, Fx.MoveAudio): the ground pound slam, an awning's spring, a splash into water,
 		-- the Acrobat's dash, the sonic boom when a hero passes `Config.Audio.move.boomSpeed`, and the held rush of
@@ -396,6 +407,55 @@ local Audio = {
 			hit = s("action_jump_land.mp3", 0.5, 0.75, { range = 100, vary = 0.1 }),
 			charge = s("action_get_up.mp3", 0.35, 0.45, { range = 60 }),
 		},
+		-- Beast (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Beast"],
+		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
+		-- sounds like itself: a low growled swoosh, the boss roar for the super, heavy punches pitched up, a deep rumble
+		Beast = {
+			cast = s(
+				"swoosh.wav",
+				0.55,
+				0.7,
+				{ range = 110, vary = 0.08, clip = "Martial_cast", clipPitch = 0.72 }
+			),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "bossPhase", clipPitch = 1.15 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				1.3,
+				{ range = 90, vary = 0.1, clip = "Titan_hit", clipPitch = 1.3 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.35,
+				0.6,
+				{ range = 60, clip = "Colossus_charge", clipPitch = 1.45 }
+			),
+		},
+		-- Nature (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Nature"],
+		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
+		-- sounds like itself: an airy rustle for casts, a deep groaning rumble for Elderwood Rising, a woody knock
+		-- for hits, a soft rising hum for the charge
+		Nature = {
+			cast = s(
+				"swoosh.wav",
+				0.5,
+				1.2,
+				{ range = 100, vary = 0.08, clip = "Spirit_cast", clipPitch = 1.3 }
+			),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "Earth_super", clipPitch = 0.8 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				1.4,
+				{ range = 80, vary = 0.1, clip = "Earth_hit", clipPitch = 1.4 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.3,
+				0.9,
+				{ range = 60, clip = "Spirit_charge", clipPitch = 0.8 }
+			),
+		},
 		Pulse = {
 			cast = s("action_falling.mp3", 0.45, 0.6, { range = 100, vary = 0.08 }),
 			super = s("action_falling.mp3", 0.9, 0.25, { range = 240 }),
@@ -483,6 +543,7 @@ local Audio = {
 	},
 
 	haptics = {
+		takedown = 0.55,
 		land = 0.35,
 		super = 0.6,
 		clash = 0.8,

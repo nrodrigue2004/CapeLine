@@ -40,6 +40,7 @@ local ClashRules = require(Shared:WaitForChild("ClashRules"))
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
+local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -57,6 +58,9 @@ local GuardMath = require(Shared:WaitForChild("GuardMath"))
 local CombatService = {}
 -- DeathService sets this: Dawnburst stands up every Downed ally within the radius
 CombatService.reviveHook = nil :: ((any, Vector3, number) -> ())?
+
+-- MinionService sets this: a cast with `minions` (Sprout Brood, Elderwood Rising) raises them where it lands
+CombatService.summonHook = nil :: ((any, any, number, Vector3) -> ())?
 
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
@@ -106,6 +110,8 @@ local world: CastPlan.World = {
 		return if piece < d or hit then from.Y - piece else 0
 	end,
 }
+
+CombatService.groundY = world.groundY -- the ground under a point (MinionService walks its minions on it)
 
 local pending: { any } = {}
 local timers: { { at: number, fn: () -> () } } = {}
@@ -189,8 +195,12 @@ local function rollDamage(
 			crit = true
 		end
 	end
-	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0)
+	-- Shrink (Size path, 2026-11-21): every hit from the tiny form is a critical hit, tinyBonus harder on top
+	local tiny, tinyMult = ShiftRules.tinyHit(hero.tinyCrit, HeroService.inForm(hero, "tiny"))
+	crit = crit or tiny
+	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0) * tinyMult
 	local passive = Config.Classes[hero.classId].passive
+	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then
 		-- Elemental: every 5th hit deals +30%
 		hero.hitCount += 1
@@ -201,7 +211,8 @@ local function rollDamage(
 	elseif passive.id == "Opening" and not crit and not pvp and targetId then
 		-- Rogue: a robot that is not fighting this hero (or a hit from stealth) takes a critical hit
 		local e = EnemyService.get(targetId)
-		local hidden = Status.has(hero.status, "hidden", os.clock())
+		-- (stealth, 2026-11-21: sneaking or cloaked and not yet loud counts as from stealth, StealthService)
+		local hidden = Status.has(hero.status, "hidden", os.clock()) or hero.quiet == true
 		if e and (e.target ~= hero.id or hidden) then
 			dmg *= 1 + Config.Stats.precision.critBonus
 			crit = true
@@ -354,6 +365,9 @@ CombatService.wallPoint = wallPoint
 -- hero: whose move (its private mission run's ground marks only its party sees: PhaseRules, 2026-11-21)
 local function structural(eff: any, center: Vector3, radius: number, kind: number, hero: any?)
 	local dmg = structOf(eff)
+	if hero and hero.formStruct and os.clock() < (hero.formUntil or 0) then
+		dmg = math.floor(dmg * hero.formStruct) -- a Grow giant's hits break more (2026-11-21)
+	end
 	if not eff.structDmg and eff.slot == "basic" then
 		radius = math.min(radius, DS.basicStructRadius)
 	elseif eff.slot == "super" then
@@ -901,6 +915,26 @@ local function applyBuff(hero: any, eff: any, r: any)
 	end
 	if eff.form then
 		HeroService.setForm(hero, eff.form, eff.scale or 1, formDur)
+		hero.formStruct = eff.giantStruct -- Grow: a giant's hits break more (structural)
+		hero.tinyCrit = if eff.tinyCrit then eff.tinyBonus or 0 else nil -- Shrink: the tiny form's hits crit
+	end
+	if eff.buff == "regen" then
+		-- Wild Mend (nate 2026-11-21, self-healing approved): value x max health every second for the duration,
+		-- the caster only; Heartwood Bloom (Nature, `allies`) heals every hero it reached the same way (2026-11-21)
+		for _, at in ShiftRules.regenTicks(eff) do
+			after(at, function()
+				for _, h in targets do
+					if h.alive and Status.has(h.status, "regen", os.clock()) then
+						local amount = h.maxHealth * (eff.value or 0)
+						HeroService.heal(h, amount)
+						HeroService.sendStatus(h)
+						if h ~= hero then
+							HeroService.Supported:Fire(hero, amount)
+						end
+					end
+				end
+			end)
+		end
 	end
 	if eff.critHits then
 		hero.critHits = eff.critHits
@@ -1245,12 +1279,18 @@ local function resolve(
 	if plan.ride then
 		startRide(hero, eff, num, r)
 	end
+	if eff.minions and CombatService.summonHook then
+		-- Sprout Brood, Elderwood Rising (2026-11-21): the minions come up where the cast lands
+		local at = if plan.cx then Vector3.new(plan.cx, plan.cy, plan.cz) else origin
+		CombatService.summonHook(hero, eff, num, at)
+	end
 	if plan.shape == "launch" and plan.ex then
 		MoveGuard.grant(hero, (Vector3.new(plan.ex, plan.ey, plan.ez) - origin).Magnitude + 30)
 		r.dur = eff.time or 0.5
 	end
 	if eff.through and plan.ex then
-		-- Unstoppable: the buildings along the path take the hit too
+		-- Unstoppable: the buildings along the path take the hit too (and Root Eruption's roots, a line: the street
+		-- and the walls along it, 2026-11-21)
 		local to = Vector3.new(plan.ex, plan.ey, plan.ez)
 		for k = 1, 3 do
 			structural(eff, origin:Lerp(to, k / 3), 10, 2, hero)
@@ -1309,7 +1349,7 @@ local function resolve(
 			elseif eff.decoyAt == "origin" then origin
 			elseif plan.ex then Vector3.new(plan.ex, plan.ey, plan.ez)
 			else origin + dir * 10
-		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero))
+		local id = HeroService.addDecoy(at, eff.decoy, EnemyService.soloKey(hero), hero)
 		for _, c in
 			CastPlan.area(at.X, at.Y, at.Z, eff.decoyRadius or 40, EnemyService.candidatesFor(hero), nil)
 		do
@@ -1775,6 +1815,45 @@ local function stepTimers(now: number)
 			i += 1
 		end
 	end
+end
+
+-- What a hero's minions may go for (MinionService): its robots and targets, never players (PvP stays hero on hero)
+function CombatService.minionCandidates(hero: any): { any }
+	local out = {}
+	for _, c in cands(hero) do
+		if not c.hero and c.id < PVP_BASE then
+			table.insert(out, c)
+		end
+	end
+	return out
+end
+
+-- A minion's bite or slam (MinionService): the hero's own power x coeff on each candidate, drawn as a tick of the
+-- move that raised it (numbers, crits), so its kills count as the hero's; a slam (struct > 0) also breaks the ground
+-- and walls round `at` (Destruction pillar). Returns how many it hit.
+function CombatService.minionHit(
+	hero: any,
+	eff: any,
+	num: number,
+	list: { any },
+	coeff: number,
+	at: Vector3,
+	struct: number?,
+	radius: number?
+): number
+	if not hero.alive then
+		return 0
+	end
+	local r = record(hero, num, 0, K.TICK, at, Vector3.new(0, 1, 0))
+	r.c = at
+	local hitEff = { set = eff.set, slot = eff.slot, id = eff.id, num = eff.num, minion = true }
+	for _, c in list do
+		applyHit(hero, hitEff, r, c, coeff, true, at, nil, true)
+	end
+	if struct and struct > 0 then
+		structural({ structDmg = struct, slot = "skill" }, at, radius or 8, 1, hero)
+	end
+	return #list
 end
 
 local function flush()

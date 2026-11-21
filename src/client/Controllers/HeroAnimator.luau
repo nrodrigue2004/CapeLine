@@ -38,6 +38,7 @@ local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local RigJoints = require(Shared:WaitForChild("RigJoints"))
 local CarryPose = require(Shared:WaitForChild("CarryPose"))
+local StealthAnim = require(Shared:WaitForChild("StealthAnim"))
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
 
@@ -306,6 +307,11 @@ local function stateOf(r: Rig, p: Player, now: number): string?
 		return if shield then "guardShield" else "guard"
 	elseif p:GetAttribute("Charging") ~= nil and p ~= player then
 		return "powerCharge" -- yours shows the cast's own wind-up (CombatClient)
+	elseif p:GetAttribute("Sneaking") == true and r.modeTo == nil then
+		-- stealth (2026-11-21): the sneak crouch on the ground, walking or still (Shared.StealthAnim)
+		local v = r.root.AssemblyLinearVelocity
+		local moving = v.X * v.X + v.Z * v.Z > StealthAnim.walkSpeed * StealthAnim.walkSpeed
+		return if moving then "sneakWalk" else "sneakIdle"
 	elseif now < r.promptUntil then
 		return "interactHold"
 	elseif now < r.emoteUntil then

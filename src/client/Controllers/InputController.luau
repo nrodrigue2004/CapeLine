@@ -36,6 +36,7 @@ InputController.device = "mouse" -- "mouse", "touch" or "gamepad"
 
 local down: { [string]: boolean } = {}
 local r3At, r3Down, r3Gadget = 0, false, false
+local l3At, l3Down, l3Sneak = 0, false, false -- stealth: a tap of L3 swaps, a hold sneaks (Config.Stealth.keys)
 local flickAt, flickOut = 0, false
 
 InputController.autoAim = true -- Settings: aim assist on touch
@@ -78,6 +79,10 @@ local KEYS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.Q] = "Block",
 	-- lock-on (nate's playtest 2026-11-19): Tab moves the lock to the next target (middle mouse toggles it)
 	[Enum.KeyCode.Tab] = "LockCycle",
+	-- stealth (2026-11-21, Config.Stealth.keys): Caps Lock toggles the sneak, 4 the Rogue's cloak (B, the interact
+	-- key, takes a robot down when the prompt shows); on a gamepad a hold of L3 sneaks (a tap still swaps)
+	[Enum.KeyCode.CapsLock] = "Sneak",
+	[Enum.KeyCode.Four] = "Cloak",
 	-- gamepad
 	[Enum.KeyCode.ButtonA] = "Leap",
 	[Enum.KeyCode.ButtonY] = "Fly",
@@ -125,6 +130,9 @@ InputController.padHints = {
 	Block = "LB",
 	Lock = "RS",
 	Catch = "X",
+	Sneak = "LS hold",
+	Cloak = "LS hold",
+	Takedown = "X",
 }
 
 -- Key hints shown on the HUD buttons for keyboard players
@@ -154,6 +162,9 @@ InputController.hints = {
 	Block = "Q",
 	Lock = "MMB",
 	LockCycle = "Tab",
+	Sneak = "Caps",
+	Cloak = "4",
+	Takedown = "B",
 }
 
 -- PC key rebinds (list-combat, Everything Left 140; Settings > KEYS): the default keyboard keys, then each
@@ -414,6 +425,19 @@ function InputController.init()
 			InputController.set("Lock", true)
 			return
 		end
+		if input.KeyCode == Enum.KeyCode.ButtonL3 and KEYS[Enum.KeyCode.ButtonL3] == "Swap" then
+			-- stealth: a tap swaps the power and weapon (on the release); held past padHold it sneaks
+			l3At = os.clock()
+			local at = l3At
+			task.delay(Config.Stealth.keys.padHold, function()
+				if l3At == at and l3Down then
+					l3Sneak = true
+					InputController.set("Sneak", true)
+				end
+			end)
+			l3Down = true
+			return
+		end
 		if input.KeyCode == Enum.KeyCode.ButtonR3 then
 			-- a tap toggles the lock; held past padHold it is the Gadget (held until R3 lets go)
 			r3At = os.clock()
@@ -483,6 +507,17 @@ function InputController.init()
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton3 then
 			InputController.set("Lock", false)
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.ButtonL3 and l3Down then
+			l3Down = false
+			if l3Sneak then
+				l3Sneak = false
+				InputController.set("Sneak", false)
+			else
+				InputController.set("Swap", true)
+				InputController.set("Swap", false)
+			end
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.ButtonR3 then

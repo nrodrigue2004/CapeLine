@@ -99,6 +99,8 @@ local Settings = {
 		{ action = "HoldWeapon", name = "Hold weapon", key = "Two" },
 		{ action = "Gadget", name = "Gadget", key = "Three" },
 		{ action = "Emote", name = "Emotes", key = "H" },
+		{ action = "Sneak", name = "Sneak", key = "CapsLock" }, -- stealth (2026-11-21)
+		{ action = "Cloak", name = "Cloak (Rogue)", key = "Four" },
 	},
 	bindable = {}, -- filled below: key name -> its saved number
 	bindNames = {}, -- and back

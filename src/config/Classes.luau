@@ -3,16 +3,19 @@
 -- numbers and the passive; the path sets the 8 abilities. Old saves move over in ProfileSchema (Bruiser ->
 -- Powerhouse, Blaster -> Elemental, Speedster -> Rogue, Controller -> Mystic). Path ids: the 5 launch sets keep
 -- their ids so saves, combos and gear stay put (Volt is shown as Storm, Titan as Brawler, Pulse as Gravity,
--- Blade as Swordsman; Abilities.setName).
+-- Blade as Swordsman; Abilities.setName). The Shapeshifter (nate 2026-11-21: "Own 5th class", "kinda like ant man +
+-- beast boy") is fifth, so the creator's archetype numbers 1 to 4 and old saves keep theirs; its Size path is the
+-- old Colossus (id kept, shown as Size), and Powerhouse took the Beast path in its place (Decisions.md 2026-11-21).
 return {
-	order = { "Elemental", "Rogue", "Powerhouse", "Mystic" },
+	order = { "Elemental", "Rogue", "Powerhouse", "Mystic", "Shapeshifter" },
 	Elemental = {
 		name = "Elemental",
 		role = "Ranged and area damage",
 		healthMult = 0.95,
 		damageMult = 1.1,
 		basicRange = 60,
-		paths = { "Volt", "Frost", "Fire", "Earth", "Tide" },
+		-- Nature sixth (nate 2026-11-21: "a power with plants maybe. nature."; the 19th path id, so saves keep theirs)
+		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature" },
 		-- Attunement: every 5th hit is 30% stronger (drawn as a crit)
 		passive = { id = "Attunement", everyNth = 5, bonus = 0.30 },
 	},
@@ -32,7 +35,7 @@ return {
 		healthMult = 1.35,
 		damageMult = 0.9,
 		taunt = 25,
-		paths = { "Titan", "Martial", "Juggernaut", "Colossus" },
+		paths = { "Titan", "Martial", "Juggernaut", "Beast" },
 		passive = { id = "StandFirm", mitigation = 0.15 },
 	},
 	Mystic = {
@@ -44,6 +47,18 @@ return {
 		ccBonus = 0.20,
 		paths = { "Pulse", "Mind", "Spirit", "Light" },
 		passive = { id = "Anchor", radius = 25, mitigation = 0.08 },
+	},
+	Shapeshifter = {
+		name = "Shapeshifter",
+		role = "Size and form shifting",
+		-- between the Rogue and the Powerhouse: sturdier than a Rogue, hits harder than a Powerhouse
+		healthMult = 1.1,
+		damageMult = 1.0,
+		-- paths in nate's order (2026-11-21): Size first, then Time (later steps); Nature went to the Elemental (2026-11-21)
+		paths = { "Colossus" },
+		-- Adapt: every change of form (into or out of Grow, Shrink or Titan Form) gives `duration` seconds of
+		-- `bonus` more damage and `mitigation` less damage taken (CombatService.rollDamage, HeroService.mitigate)
+		passive = { id = "Adapt", duration = 4, bonus = 0.15, mitigation = 0.15 },
 	},
 	default = "Elemental",
 	-- saves from before the archetypes

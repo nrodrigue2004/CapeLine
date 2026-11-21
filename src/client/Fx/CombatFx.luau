@@ -481,6 +481,94 @@ function CombatFx.bolt(from: Vector3, to: Vector3, style: string, color: Color3?
 end
 
 -- Jagged lightning through a list of points (Chain Lightning)
+-- Nature (2026-11-21): the bark and vine colours its own shapes are built from
+local NATURE_VINE = Color3.fromRGB(62, 128, 52)
+local NATURE_BARK = Color3.fromRGB(105, 78, 52)
+local NATURE_THORN = Color3.fromRGB(150, 120, 70)
+
+-- Bramble Lash's briar: a thick thorny vine whips from robot to robot (in place of the lightning other chains draw),
+-- thorns standing off it, then it withers back
+local function bramble(a: Vector3, b: Vector3, style: string, color: Color3)
+	local d = b - a
+	local len = d.Magnitude
+	if len < 0.5 then
+		return
+	end
+	local n = math.clamp(math.floor(len / 4), 3, 8)
+	local right = d.Unit:Cross(Vector3.yAxis)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	local prev = a
+	local vine = if style == "Anime" then NATURE_VINE:Lerp(WHITE, 0.3) else NATURE_VINE:Lerp(color, 0.25)
+	for i = 1, n do
+		local t = i / n
+		local at = a:Lerp(b, t)
+			+ right * math.sin(t * math.pi * 2.5) * 0.8
+			+ Vector3.yAxis * math.sin(t * math.pi) * 1.5
+		local seg = (at - prev).Magnitude
+		local cf = CFrame.lookAt((prev + at) / 2, at)
+		local stem = part(Vector3.new(0.5, 0.5, 0.1), cf, vine)
+		stem.Material = Enum.Material.Grass
+		TweenService:Create(
+			stem,
+			TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, t * 0.08),
+			{ Size = Vector3.new(0.5, 0.5, seg + 0.2) }
+		):Play()
+		fade(stem, 0.3, { Size = Vector3.new(0.1, 0.1, seg) }, 0.35 + t * 0.1)
+		if i % 2 == 0 then
+			-- a thorn standing off the briar
+			local th =
+				part(Vector3.new(0.18, 0.18, 0.9), cf * CFrame.Angles(math.rad(70), 0, 0), NATURE_THORN)
+			fade(th, 0.25, nil, 0.4 + t * 0.1)
+		end
+		prev = at
+	end
+end
+
+-- Root Eruption: gnarled roots heave up out of the street one after another along the line, then sink back (in place
+-- of the crystals other ground lines draw); dirt and stones fly where each breaks through
+local function rootRow(from: Vector3, to: Vector3, width: number, style: string, color: Color3)
+	local d = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local len = d.Magnitude
+	if len < 1 then
+		return
+	end
+	local f = d.Unit
+	local right = f:Cross(Vector3.yAxis).Unit
+	local n = math.clamp(math.floor(len / 6), 3, 9)
+	local bark = if style == "Anime" then NATURE_BARK:Lerp(WHITE, 0.25) else NATURE_BARK
+	for i = 1, FxLib.pieces(n) do
+		local t = i / n
+		local base = from:Lerp(to, t) - Vector3.new(0, 3, 0)
+		local side = (if i % 2 == 0 then 1 else -1) * width * 0.2
+		local foot = base + right * side
+		local h = width * (0.7 + math.random() * 0.4)
+		local lean = CFrame.lookAt(foot, foot + Vector3.yAxis + f * 0.5 + right * side * 0.08)
+		local root = part(Vector3.new(width * 0.22, width * 0.22, 0.2), lean, bark)
+		root.Material = Enum.Material.Wood
+		local delay = t * 0.25
+		TweenService:Create(
+			root,
+			TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay),
+			{ Size = Vector3.new(width * 0.22, width * 0.22, h), CFrame = lean * CFrame.new(0, 0, -h / 2) }
+		):Play()
+		fade(root, 0.35, { CFrame = lean * CFrame.new(0, 0, h * 0.2) }, delay + 0.7)
+		-- a curled tip in the path colour
+		local tip = part(Vector3.one * width * 0.15, lean * CFrame.new(0, 0, -h), color, Enum.PartType.Ball)
+		tip.Material = Enum.Material.Grass
+		tip.Transparency = 1
+		TweenService:Create(
+			tip,
+			TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, delay + 0.12),
+			{ Transparency = 0 }
+		):Play()
+		fade(tip, 0.3, nil, delay + 0.7)
+		task.delay(delay, function()
+			FxLib.dust(foot + Vector3.new(0, 0.5, 0), width * 0.4, Color3.fromRGB(120, 95, 70))
+			FxLib.emit("rock", Color3.fromRGB(110, 95, 80), foot, 2, Vector3.yAxis)
+		end)
+	end
+end
+
 function CombatFx.chain(points: { Vector3 }, style: string, color: Color3?, set: string?)
 	local c = F.chain
 	local col = color or SET_COLOR.Volt
@@ -489,6 +577,10 @@ function CombatFx.chain(points: { Vector3 }, style: string, color: Color3?, set:
 		FxLib.trail(a, b, set, col)
 		FxLib.impact(b, set, col, 0.6, nil, style)
 		sig.head(set, a, b, style, col, 0.7)
+		if set == "Nature" then
+			bramble(a, b, style, col)
+			continue
+		end
 		if lightning(a, b, F.lightning.width, if style == "Anime" then WHITE else col, c.life * 1.4) then
 			continue
 		end
@@ -793,6 +885,11 @@ function CombatFx.line(
 	FxLib.trail(from, to, set, color)
 	if ground then
 		FxLib.dust(to, width, nil)
+	end
+	if set == "Nature" and ground then
+		rootRow(from, to, width, style, color)
+		sig.head(set, from, to, style, color, math.clamp(width / 4, 1, 3))
+		return
 	end
 	local steps = math.clamp(math.floor(len / 6), 3, 14)
 	for i = 1, steps do
@@ -1319,6 +1416,37 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 			{ Vector3.new(1, 3, 1), feet * CFrame.new(-0.6, -1, 0), color, nil, 0.2 },
 			{ Vector3.new(1, 3, 1), feet * CFrame.new(0.6, -1, 0), color, nil, 0.2 },
 		}
+	elseif set == "Nature" then
+		-- Petal Glide (2026-11-21): a great leaf to stand on, a ring of blossom petals turning under it (they shed
+		-- petals and pollen behind; PLACEHOLDER ART until a Blender look)
+		local leafCol = NATURE_VINE:Lerp(color, 0.3)
+		local petal = rgb(F.paths.Nature.accent)
+		pieces = {
+			{ Vector3.new(3.6, 0.3, 7), feet, leafCol, nil, 0, Enum.Material.Grass },
+			{
+				Vector3.new(0.3, 0.32, 6.4),
+				feet * CFrame.new(0, 0.05, 0),
+				NATURE_VINE,
+				nil,
+				0,
+				Enum.Material.Grass,
+			},
+			{
+				Vector3.new(1.2, 0.15, 2.2),
+				feet * CFrame.new(2.2, -0.4, 1) * CFrame.Angles(0, 0.6, 0),
+				petal,
+				nil,
+				0.1,
+			},
+			{
+				Vector3.new(1.2, 0.15, 2.2),
+				feet * CFrame.new(-2.2, -0.4, 1) * CFrame.Angles(0, -0.6, 0),
+				petal,
+				nil,
+				0.1,
+			},
+			{ Vector3.new(1.2, 0.15, 2.2), feet * CFrame.new(0, -0.4, 3.6), petal, nil, 0.1 },
+		}
 	else -- Light Rail and anything else: a bright rail under the feet
 		pieces = { { Vector3.new(1, 0.4, 14), feet * CFrame.new(0, 0, -3), color, nil, 0.1 } }
 	end
@@ -1374,10 +1502,13 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 		-- Flame Jets and Light Rail (Everything Left 169, 183): textured particles from the effects library ten
 		-- times a second in place of a new part every other frame: Fire pours flame and embers down out of the
 		-- two jets; Light sheds sparks and glints off the rail's back end
-		if (set == "Fire" or set == "Light") and t - lastPuff >= 0.1 then
+		if (set == "Fire" or set == "Light" or set == "Nature") and t - lastPuff >= 0.1 then
 			lastPuff = t
 			local back = base * CFrame.new(0, -3.6, 3)
-			if set == "Fire" then
+			if set == "Nature" then
+				FxLib.emit("petal", rgb(F.paths.Nature.accent), back.Position, 1, back.LookVector * -1)
+				FxLib.emit("pollen", Color3.fromRGB(255, 225, 110), back.Position, 1)
+			elseif set == "Fire" then
 				for _, x in { -0.6, 0.6 } do
 					local jet = (base * CFrame.new(x, -4.85, 0)).Position
 					FxLib.emit("flame", color, jet, 2, Vector3.new(0, -1, 0))
@@ -1905,6 +2036,18 @@ PIECE.ring = function(s: number, c: Color3): BasePart
 	return p
 end
 
+PIECE.thorn = function(s: number, c: Color3): BasePart
+	-- Nature: a hooked thorn, the spike's Blender look thinned and tipped in bark (a sliver before it is imported)
+	local col = c:Lerp(NATURE_THORN, 0.45)
+	local mesh = headMesh("HeadSpike", s * 1.5, col)
+	if mesh then
+		mesh.Size = Vector3.new(s * 0.28, s * 0.28, s * 1.5)
+		mesh.Material = Enum.Material.SmoothPlastic
+		return mesh
+	end
+	return part(Vector3.new(s * 0.22, s * 0.22, s * 1.5), CFrame.new(), col)
+end
+
 local function piece(kind: string, s: number, c: Color3): BasePart?
 	local make = PIECE[kind]
 	return if make then make(s, c) else nil
@@ -2161,6 +2304,19 @@ end
 ---------------------------------------------------------------------------
 
 local MARK = {}
+HEAD.thorn = function(from, to, style, color, accent, s) -- Nature: a spinning thorn dart with two leaf fletches
+	local t = flightTime(from, to, 210)
+	local th = PIECE.thorn(1.8 * s, color)
+	fly(th, from, to, t, 14)
+	for k = 1, 2 do
+		local leaf = PIECE.petal(0.9 * s, if k == 1 then NATURE_VINE:Lerp(color, 0.4) else accent)
+		fly(leaf, from, to, t, if k == 1 then 10 else -10, 0.02 * k)
+	end
+	if anime(style) then
+		beam(from, to, 0.08, WHITE, t + 0.08)
+	end
+end
+
 MARK.none = function() end
 MARK.crystals = function(pos, style, color, accent, s) -- Frost: ice spikes jut out, then shatter
 	local n = FxLib.pieces(5, s)
@@ -2348,6 +2504,43 @@ MARK.soulflare = function(pos, style, color, accent, s) -- Spirit: spirit flames
 	end
 end
 local PRISM = { Color3.fromRGB(255, 120, 140), Color3.fromRGB(140, 255, 170), Color3.fromRGB(130, 170, 255) }
+MARK.claw = function(pos, style, color, accent, s) -- Beast: three claw rakes tear across the hit, dust and leaves
+	local cf = facing(pos) * CFrame.Angles(0, 0, math.rad(-35 + math.random() * 20))
+	local an = anime(style)
+	for k = -1, 1 do
+		local rake = part(
+			Vector3.new(if an then 0.12 else 0.35, 5.2 * s, 0.12),
+			cf * CFrame.new(k * 0.9 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(8 * k)),
+			if an and k == 0 then WHITE else accent
+		)
+		rake.Material = Enum.Material.Neon
+		rake.Size = Vector3.new(rake.Size.X, 0.3, rake.Size.Z)
+		TweenService:Create(
+			rake,
+			TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, (k + 1) * 0.025),
+			{ Size = Vector3.new(rake.Size.X, 5.2 * s, rake.Size.Z) }
+		):Play()
+		fade(rake, 0.2, { Size = Vector3.new(0.05, 6 * s, 0.05) }, 0.1)
+	end
+	FxLib.emit("slash", color, pos, 2)
+	FxLib.dust(pos - Vector3.new(0, 1, 0), 1.5 * s, color)
+	if not an then
+		FxLib.emit("leaf", color, pos, 2)
+	end
+end
+MARK.thornburst = function(pos, style, color, accent, s) -- Nature: thorns jab out of the hit, petals scatter
+	local cf = facing(pos)
+	local n = FxLib.pieces(5, s)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.3
+		local th = PIECE.thorn(1.3 * s, if anime(style) and i % 2 == 0 then WHITE else color)
+		local dir = cf * CFrame.Angles(0, 0, a)
+		th.CFrame = dir * CFrame.Angles(math.rad(-90), 0, 0)
+		fade(th, 0.22, { CFrame = dir * CFrame.new(0, 2.2 * s, 0) * CFrame.Angles(math.rad(-90), 0, 0) })
+	end
+	bits(pos, "petal", 3, 0.9 * s, 12, accent, style, 0.4, nil, 0.5)
+	FxLib.emit("leaf", NATURE_VINE:Lerp(color, 0.3), pos, 2)
+end
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
 	crossBars(facing(pos), 4 * s, if anime(style) then 0.12 else 0.35, accent, 0.18, 0)
 	for k = 1, 3 do
@@ -2546,6 +2739,145 @@ CAST.guardian = function(o, _feet, d, style, color, accent) -- Spirit: the guard
 		fade(p, 0.6, { CFrame = base * pc[2] * CFrame.new(0, 2, 0) })
 	end
 	FxLib.emit("wisp", accent, o, 4)
+end
+CAST.snarl = function(o, _feet, d, style, color, accent) -- Beast: a snarl: a burst of breath and two fangs flash
+	local mouth = o + Vector3.new(0, 1.2, 0) + d * 1.2
+	for _, sgn in { -1, 1 } do
+		local right = d:Cross(UP)
+		right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+		local fang = PIECE.spike(0.9, if anime(style) then WHITE else accent)
+		fang.CFrame = CFrame.lookAt(mouth + right * sgn * 0.4, mouth + right * sgn * 0.4 - UP)
+		fade(fang, 0.25, { Size = fang.Size * 1.6 })
+	end
+	FxLib.emit("smoke", Color3.fromRGB(235, 235, 230), mouth, 2, d)
+	disc(mouth + d * 1.5, d, 3, color, 0.25, 0.2)
+end
+CAST.shrink = function(o, feet, _d, style, color, accent) -- Size Shrink: rings fold in round the body to a spark
+	for k = 0, 2 do
+		local at = feet + Vector3.new(0, 0.6 + k * 1.6, 0)
+		local r = part(
+			Vector3.new(0.15, 7 - k, 7 - k),
+			CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)),
+			if anime(style) and k == 1 then WHITE else color,
+			Enum.PartType.Cylinder
+		)
+		r.Transparency = 0.2
+		TweenService
+			:Create(
+				r,
+				TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, k * 0.04),
+				{
+					Size = Vector3.new(0.15, 0.2, 0.2),
+					CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+				}
+			)
+			:Play()
+		fade(r, 0.05, nil, 0.26 + k * 0.04)
+	end
+	task.delay(0.28, function()
+		local pop = PIECE.glow(0.6, accent)
+		pop.CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0))
+		fade(pop, 0.2, { Size = Vector3.one * 2.4 })
+		FxLib.emit("star", accent, feet + Vector3.new(0, 0.4, 0), 3)
+	end)
+	FxLib.emit("implode", color, o, 1)
+end
+CAST.growth = function(o, feet, _d, style, color, accent) -- Size Grow: rings climb the body and swell, the ground cracks
+	for k = 0, 3 do
+		local r = part(
+			Vector3.new(0.2, 2, 2),
+			CFrame.new(feet) * CFrame.Angles(0, 0, math.rad(90)),
+			if anime(style) and k % 2 == 1 then WHITE else color,
+			Enum.PartType.Cylinder
+		)
+		r.Transparency = 0.25
+		TweenService
+			:Create(
+				r,
+				TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, k * 0.07),
+				{
+					Size = Vector3.new(0.2, 6 + k * 2.5, 6 + k * 2.5),
+					CFrame = CFrame.new(feet + Vector3.new(0, 1 + k * 2.2, 0))
+						* CFrame.Angles(0, 0, math.rad(90)),
+				}
+			)
+			:Play()
+		fade(r, 0.25, nil, 0.35 + k * 0.07)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 9, accent, 0.5, 0.4)
+	FxLib.dust(feet, 6, accent)
+	FxLib.charge(o, "Colossus", color)
+end
+-- Nature (2026-11-21): a flower opens at the feet (the path's cast), and the moves that need their own flourish
+CAST.bloom = function(_o, feet, _d, style, color, accent) -- six petals unfold flat round the feet, pollen at the heart
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local pl = PIECE.petal(2.6, if anime(style) and i % 2 == 0 then WHITE else accent)
+		local at = feet + Vector3.new(math.cos(a) * 1.2, 0.15, math.sin(a) * 1.2)
+		local shut = CFrame.lookAt(at, at + UP) * CFrame.Angles(0, 0, a)
+		local open = CFrame.lookAt(at, at + Vector3.new(math.cos(a), 0.35, math.sin(a)))
+			* CFrame.new(0, 0, -0.8)
+		pl.CFrame = shut
+		TweenService:Create(pl, TweenInfo.new(0.22, Enum.EasingStyle.Back), { CFrame = open }):Play()
+		fade(pl, 0.3, nil, 0.4)
+	end
+	local heart = PIECE.glow(0.9, Color3.fromRGB(255, 225, 110))
+	heart.CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0))
+	fade(heart, 0.4, { Size = Vector3.one * 1.8 })
+	FxLib.emit("pollen", Color3.fromRGB(255, 225, 110), feet + Vector3.new(0, 0.6, 0), 3, UP)
+	disc(feet + Vector3.new(0, 0.1, 0), UP, 3, color, 0.35, 0.15)
+end
+CAST.sprout = function(_o, feet, _d, style, color, _accent) -- Sprout Brood: seedlings pop up round the feet
+	local n = FxLib.pieces(4)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + 0.4
+		local at = feet + Vector3.new(math.cos(a) * 2, 0, math.sin(a) * 2)
+		local stem = part(Vector3.new(0.25, 0.1, 0.25), CFrame.new(at), NATURE_VINE:Lerp(color, 0.3))
+		stem.Material = Enum.Material.Grass
+		TweenService:Create(stem, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.25, 1.4, 0.25),
+			CFrame = CFrame.new(at + Vector3.new(0, 0.7, 0)),
+		}):Play()
+		fade(stem, 0.3, nil, 0.45)
+		local leaf = PIECE.petal(1, if anime(style) then WHITE else color)
+		leaf.CFrame = CFrame.new(at + Vector3.new(0, 1.4, 0)) * CFrame.Angles(0.6, a, 0)
+		leaf.Transparency = 1
+		TweenService:Create(
+			leaf,
+			TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.16),
+			{ Transparency = 0 }
+		):Play()
+		fade(leaf, 0.3, nil, 0.45)
+	end
+	FxLib.dust(feet, 2, Color3.fromRGB(120, 95, 70))
+end
+CAST.pollen = function(o, _feet, _d, style, _color, accent) -- Pollen Burst: golden puffballs swell round the chest
+	local gold = Color3.fromRGB(255, 220, 110)
+	for i = 1, FxLib.pieces(5) do
+		local a = i / 5 * math.pi * 2
+		local puff = PIECE.glow(0.8, if anime(style) and i % 2 == 0 then WHITE else gold)
+		puff.Material = Enum.Material.SmoothPlastic
+		puff.CFrame = CFrame.new(o + Vector3.new(math.cos(a) * 1.4, math.sin(a * 2) * 0.6, math.sin(a) * 1.4))
+		fade(puff, 0.35, { Size = Vector3.one * 2.6 }, i * 0.03)
+	end
+	FxLib.emit("pollen", gold, o, 6)
+	FxLib.emit("petal", accent, o, 2)
+end
+CAST.bark = function(o, _feet, _d, style, color, _accent) -- Heartwood Bloom: bark plates close round the body
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local at = o + Vector3.new(0, (i % 3 - 1) * 1.2, 0)
+		local plate = part(Vector3.new(1.4, 1.6, 0.3), CFrame.lookAt(at + out * 4, at), NATURE_BARK)
+		plate.Material = Enum.Material.Wood
+		TweenService:Create(plate, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+			CFrame = CFrame.lookAt(at + out * 1.3, at),
+		}):Play()
+		fade(plate, 0.35, nil, 0.35)
+	end
+	FxLib.emit("leaf", if anime(style) then WHITE else color, o, 4, UP)
 end
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
 	local top = o + Vector3.new(0, 2.8, 0)
@@ -3287,6 +3619,149 @@ SUPER.titanrise = function(x) -- Colossus Titan Form: a red column, stone pillar
 		return PIECE.rock(3, Color3.fromRGB(120, 105, 90))
 	end, 9, 0.9, 0.15)
 	disc(x.o - Vector3.new(0, 2.8, 0), UP, x.r * 0.6, x.accent, 0.6, 0.6)
+end
+SUPER.rampage = function(x) -- Beast Apex Rampage: a feral roar shakes the block, claw gouges rip out in a ring
+	local at = x.o - Vector3.new(0, 3, 0)
+	-- the roar: two standing shock rings and a burst of breath
+	disc(x.o, UP, x.r * 0.5, x.accent, 0.45, 0.6)
+	disc(x.o + Vector3.new(0, 1.5, 0), x.d, 6, x.color, 0.35, 0.4)
+	FxLib.emit("smoke", Color3.fromRGB(240, 240, 235), x.o + x.d * 2, 4, x.d)
+	-- claw gouges: three parallel rakes torn into the ground at each of eight points round the beast
+	local n = FxLib.pieces(8)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local spot = at + out * x.r * 0.55
+		local cf = CFrame.lookAt(spot, spot + out)
+		task.delay(0.05 * i, function()
+			for k = -1, 1 do
+				local g = part(
+					Vector3.new(0.6, 0.4, 0.4),
+					cf * CFrame.new(k * 1.1, 0.2, 0),
+					if anime(x.style) and k == 0 then WHITE else x.color
+				)
+				g.Material = Enum.Material.Neon
+				TweenService:Create(
+					g,
+					TweenInfo.new(0.12, Enum.EasingStyle.Quad),
+					{ Size = Vector3.new(0.6, 0.4, 9), CFrame = cf * CFrame.new(k * 1.1, 0.2, -4.5) }
+				):Play()
+				fade(g, 0.5, nil, 0.9)
+			end
+			bits(spot, "rock", 3, 1.1, 16, Color3.fromRGB(110, 95, 80), x.style, 1.2)
+			FxLib.dust(spot, 2.5, x.accent)
+		end)
+	end
+	-- fangs of torn ground stand up round the edge
+	groundRing(at, x.r * 0.75, 10, function()
+		return PIECE.spike(2.4, Color3.fromRGB(120, 105, 90))
+	end, 6, 0.8, 0.5)
+end
+SUPER.elderwood = function(x) -- Nature Elderwood Rising: a colossal tree erupts out of the street, roots rip the ground
+	local base = x.c - Vector3.new(0, 1, 0)
+	local an = anime(x.style)
+	local dur = (A.list.ElderwoodRising and A.list.ElderwoodRising.duration) or 6
+	local bark = if an then NATURE_BARK:Lerp(WHITE, 0.2) else NATURE_BARK
+	local leaf = NATURE_VINE:Lerp(x.color, 0.35)
+	-- the street splits first: a crack ring, dust and stones
+	disc(base + Vector3.new(0, 0.3, 0), UP, x.r * 0.7, x.accent, 0.5, 0.4)
+	FxLib.dust(base, x.r * 0.5, Color3.fromRGB(120, 95, 70))
+	bits(
+		base + Vector3.new(0, 1, 0),
+		"rock",
+		10,
+		1.4,
+		26,
+		Color3.fromRGB(110, 95, 80),
+		x.style,
+		1.6,
+		nil,
+		0.6
+	)
+	-- the trunk bursts up, a little twisted
+	local h = 34
+	local twist = CFrame.Angles(0, math.random() * 6, math.rad(4))
+	local trunk = part(
+		Vector3.new(1, 7, 7),
+		CFrame.new(base) * twist * CFrame.Angles(0, 0, math.rad(90)),
+		bark,
+		Enum.PartType.Cylinder
+	)
+	trunk.Material = Enum.Material.Wood
+	TweenService
+		:Create(trunk, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.1), {
+			Size = Vector3.new(h, 7, 7),
+			CFrame = CFrame.new(base) * twist * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		})
+		:Play()
+	fade(trunk, 0.6, { Size = Vector3.new(h * 0.5, 4, 4) }, dur)
+	-- the canopy spreads over the street, blossoms open in it
+	local top = base + Vector3.new(0, h, 0)
+	for k = 1, 3 do
+		local a = k / 3 * math.pi * 2
+		local off = Vector3.new(math.cos(a) * 4, -1 + k, math.sin(a) * 4)
+		local crown = part(Vector3.one * 2, CFrame.new(top + off), leaf, Enum.PartType.Ball)
+		crown.Material = Enum.Material.Grass
+		TweenService
+			:Create(
+				crown,
+				TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.45),
+				{
+					Size = Vector3.one * (16 + k * 2),
+				}
+			)
+			:Play()
+		fade(crown, 0.5, nil, dur)
+	end
+	for i = 1, FxLib.pieces(6) do
+		local a = i / 6 * math.pi * 2
+		local b = PIECE.ball(1.6, if an then WHITE else x.accent)
+		b.Material = Enum.Material.SmoothPlastic
+		b.CFrame = CFrame.new(top + Vector3.new(math.cos(a) * 9, math.sin(a * 3) * 2, math.sin(a) * 9))
+		b.Transparency = 1
+		TweenService:Create(
+			b,
+			TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.8 + i * 0.05),
+			{
+				Transparency = 0,
+			}
+		):Play()
+		fade(b, 0.4, nil, dur)
+	end
+	-- great roots arch out from the trunk to the edge, tearing the ground where they come down
+	local n = FxLib.pieces(8)
+	for i = 1, n do
+		local a = i / n * math.pi * 2 + math.random() * 0.2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local span = x.r * 0.85
+		task.delay(0.15 + i * 0.04, function()
+			local prev = base + out * 2
+			for k = 1, 3 do
+				local t = k / 3
+				local at = base + out * (2 + span * t) + UP * math.sin(t * math.pi) * 6
+				local len = (at - prev).Magnitude
+				local seg = part(Vector3.new(2.2, 2.2, len), CFrame.lookAt((prev + at) / 2, at), bark)
+				seg.Material = Enum.Material.Wood
+				fade(seg, 0.6, { Size = Vector3.new(1, 1, len) }, dur - 0.2)
+				prev = at
+			end
+			local land = base + out * (2 + span)
+			FxLib.dust(land, 3, Color3.fromRGB(120, 95, 70))
+			bits(land, "rock", 3, 1.1, 18, Color3.fromRGB(110, 95, 80), x.style, 1.2)
+		end)
+	end
+	-- leaves and petals keep falling from the canopy while it stands, and it bursts into blossom at the end
+	for k = 1, math.floor(dur / 0.75) do
+		task.delay(k * 0.75, function()
+			FxLib.emit("leaf", leaf, top, 4, Vector3.new(0, -1, 0))
+			FxLib.emit("petal", x.accent, top, 3, Vector3.new(0, -1, 0))
+		end)
+	end
+	task.delay(dur, function()
+		bits(top, "petal", 12, 1.6, 30, x.accent, x.style, -0.2, nil, 0.9)
+		FxLib.burst(top - Vector3.new(0, h * 0.4, 0), x.r, "Nature", x.color, true)
+	end)
+	column(x.c, 12, x.accent, x.style, 0.5)
 end
 SUPER.singularity = function(x) -- Pulse Singularity: a black hole with a spinning disc, matter streaks in
 	local at = x.c + Vector3.new(0, 7, 0)
@@ -5036,6 +5511,40 @@ local function castShapes(row: any, style: string, data: CastData)
 		end
 	elseif shape == "launch" then
 		CombatFx.launch(row, o, style, color)
+	elseif shape == "place" and row.minions and data.c then
+		-- Sprout Brood: seed pods arc from the hand to the spot and burst there (the Sproutlings then grow out of
+		-- the ground: Fx.MinionFx)
+		local c = data.c
+		for i = 1, FxLib.pieces(row.minionCount or 3) do
+			local pod =
+				part(Vector3.one * 0.9, CFrame.new(o), NATURE_VINE:Lerp(color, 0.4), Enum.PartType.Ball)
+			pod.Material = Enum.Material.Grass
+			local land = c + Vector3.new(math.random() * 3 - 1.5, 0, math.random() * 3 - 1.5)
+			local mid = o:Lerp(land, 0.5) + Vector3.new(0, 6, 0)
+			local t = 0.3
+			TweenService:Create(
+				pod,
+				TweenInfo.new(t / 2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, i * 0.05),
+				{ CFrame = CFrame.new(mid) }
+			):Play()
+			TweenService:Create(
+				pod,
+				TweenInfo.new(
+					t / 2,
+					Enum.EasingStyle.Quad,
+					Enum.EasingDirection.In,
+					0,
+					false,
+					i * 0.05 + t / 2
+				),
+				{ CFrame = CFrame.new(land) }
+			):Play()
+			fade(pod, 0.1, nil, t + i * 0.05)
+			task.delay(t + i * 0.05, function()
+				FxLib.emit("leaf", color, land, 2, UP)
+				FxLib.dust(land, 1.5, Color3.fromRGB(120, 95, 70))
+			end)
+		end
 	elseif shape == "place" then
 		if data.c and row.summon then
 			local c = data.c

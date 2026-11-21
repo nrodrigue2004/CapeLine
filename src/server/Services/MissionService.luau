@@ -498,6 +498,10 @@ local function robots(run: Run, track: Track)
 		track.bossId = spawn(run, track, st.enemy, at, { hpMult = st.hpMult })
 		if track.bossId then
 			got = 1
+			local b = EnemyService.get(track.bossId)
+			if b then
+				b.boss = true -- a mission boss: no stealth takedown (StealthRules.canTakedown)
+			end
 			if st.adds then
 				squad(run, track, st.adds[1], st.adds[2], at, 22)
 			end
@@ -1153,6 +1157,17 @@ end
 
 local function trackFor(run: Run, player: Player): Track?
 	return run.tracks.both or run.tracks[run.sides[player] or "hero"]
+end
+
+-- The step a member's track is on now, its track (have, need, done) and the run (stealth, 2026-11-21: a step with
+-- `quiet` has an optional quiet route, StealthService); nil when not in a run
+function MissionService.stepFor(player: Player): (any?, any?, any?)
+	local run = runs[player]
+	if not run or run.done then
+		return nil, nil, nil
+	end
+	local track = trackFor(run, player)
+	return track and track.st, track, run
 end
 
 keptPos = function(run: Run): { number }?

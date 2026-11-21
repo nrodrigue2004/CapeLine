@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 136
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 152
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -31,6 +31,7 @@ return {
 			wake = { parts = 4, fx = {} }, -- rings standing across the flight, like a sonic wake
 			sparkle = { parts = 0, fx = { star = 2 } }, -- twinkles left behind
 			smoke = { parts = 0, fx = { smoke = 2 } }, -- a smoke streak
+			vine = { parts = 5, fx = { leaf = 1 } }, -- a thorny vine twists along behind (Nature)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -50,6 +51,10 @@ return {
 			rays = { parts = 5, fx = { star = 2 } }, -- rays fan up out of the hit
 			cage = { parts = 6, fx = { spark = 2 } }, -- bars rise around the target
 			rune = { parts = 1, fx = { rune = 1 } }, -- a rune circle under the target
+			-- Nature (2026-11-21)
+			thorns = { parts = 6, fx = { leaf = 2 } }, -- hooked thorns jab up out of the ground round the target
+			roots = { parts = 4, fx = { dust = 2, rock = 2 } }, -- gnarled roots arch up out of the ground and sink
+			spores = { parts = 3, fx = { pollen = 6 } }, -- puffballs burst into a golden spore cloud
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -67,6 +72,7 @@ return {
 			lines = { parts = 6, fx = { implode = 1 } }, -- lines rush in to the hand
 			rune = { parts = 1, fx = { glyph = 1 } }, -- a glyph circle stands before the hand
 			dust = { parts = 0, fx = { dust = 4, rock = 2 } }, -- dust and pebbles kick up
+			blossom = { parts = 6, fx = { petal = 3 } }, -- petals swirl up round the body (Nature)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -194,12 +200,23 @@ return {
 		-- Colossus
 		GiantSwipe = { flair = "fan", hit = "shatter", size = 0.9 },
 		GiantStride = { flair = "dust", hit = "crater" },
-		Grow = { flair = "pillar", hit = "bloom" },
+		-- Size (the Shapeshifter's, 2026-11-21): Grow swells up out of rings that climb the body (CAST.growth),
+		-- Shrink folds in through rings that collapse to a spark (CAST.shrink)
+		Grow = { flair = "pillar", hit = "bloom", cast = "growth", size = 1.3 },
 		CarToss = { flair = "lines", hit = "sparks" },
 		ThunderClap = { flair = "flash", hit = "ring", size = 1.3 },
 		BoulderFist = { flair = "orbs", hit = "starburst", trail = "comet", size = 1.4 },
-		ShrinkDodge = { flair = "spin", hit = "spiral" },
+		ShrinkDodge = { flair = "spin", hit = "spiral", cast = "shrink" },
 		TitanForm = { flair = "crack", hit = "pillar", screen = "pulse", size = 1.4 },
+		-- Beast (2026-11-21): every move its own flair and hit over the path's claw marks and snarl
+		FeralClaws = { flair = "flash", hit = "cross", size = 0.9 },
+		Pounce = { flair = "dust", hit = "crater", trail = "smoke", size = 1.1 },
+		PrimalRoar = { flair = "burst", hit = "ring", size = 1.4 },
+		Maul = { flair = "lines", hit = "shatter" },
+		WildMend = { flair = "spin", hit = "petals" },
+		WildBound = { flair = "crack", hit = "starburst", size = 1.2 },
+		SavageFrenzy = { flair = "vent", hit = "sparks" },
+		ApexRampage = { flair = "pillar", hit = "rays", screen = "slash", size = 1.5 },
 		-- Pulse (gravity)
 		PushWave = { flair = "fan", hit = "ring", size = 0.8 },
 		Pull = { flair = "lines", hit = "spiral", trail = "spiral" },
@@ -236,5 +253,15 @@ return {
 		Sanctuary = { flair = "sigil", hit = "pillar" },
 		HaloBlades = { flair = "spin", hit = "cross" },
 		Dawnburst = { flair = "wings", hit = "rays", screen = "lines", size = 1.4 },
+		-- Nature (2026-11-21): every move its own flair, hit and trail over the path's thorn darts, thorn bursts and
+		-- bloom; the casts that need their own flourish swap it (sprout, pollen, bark)
+		ThornVolley = { flair = "flash", hit = "thorns", trail = "twin", size = 0.8 },
+		PetalGlide = { flair = "blossom", hit = "petals" },
+		SproutBrood = { flair = "dust", hit = "crater", cast = "sprout" },
+		BrambleLash = { flair = "lines", hit = "cage", trail = "vine" },
+		RootEruption = { flair = "crack", hit = "roots", trail = "smoke", size = 1.3 },
+		PollenBurst = { flair = "burst", hit = "spores", cast = "pollen", size = 1.3 },
+		HeartwoodBloom = { flair = "spin", hit = "bloom", cast = "bark" },
+		ElderwoodRising = { flair = "sigil", hit = "starburst", screen = "bars", size = 1.5 },
 	},
 }

@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local LookKit = require(Shared:WaitForChild("LookKit"))
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CombatFx = require(script.Parent.CombatFx)
+local FxLib = require(script.Parent.FxLib)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
 
 local AuraFx = {}
@@ -31,7 +32,12 @@ local BIT = {
 	parry = 32,
 	resist = 64,
 	zeroG = 128,
+	regen = 16384, -- Wild Mend (HeroService.AURA, 2026-11-21)
+	bark = 32768, -- Heartwood Bloom's bark armour (Nature, 2026-11-21)
 }
+local MEND = Color3.fromRGB(150, 235, 110)
+local BARK = Color3.fromRGB(176, 120, 70) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
+local BLOSSOM = Color3.fromRGB(255, 150, 200)
 local GOLD = Color3.fromRGB(255, 220, 90)
 
 type Rig = {
@@ -157,7 +163,11 @@ local function update(player: Player, now: number)
 			h.FillTransparency = 0.8
 		else
 			h.FillTransparency = 1
-			if bit32.band(aura, BIT.parry) ~= 0 then
+			if bit32.band(aura, BIT.bark) ~= 0 then
+				color = BARK -- Heartwood Bloom: bark plates over the hero while the blossoms heal
+			elseif bit32.band(aura, BIT.regen) ~= 0 then
+				color = MEND -- Wild Mend: a green glow while the wounds close
+			elseif bit32.band(aura, BIT.parry) ~= 0 then
 				color = Color3.new(1, 1, 1)
 			elseif bit32.band(aura, BIT.mitigation) ~= 0 then
 				color = Color3.fromRGB(255, 150, 60)
@@ -177,6 +187,23 @@ local function update(player: Player, now: number)
 			rig.motes.Color = ColorSequence.new(mc, GOLD)
 		end
 		rig.bubble.Transparency = if bit32.band(aura, BIT.shield) ~= 0 then 0.35 else 1
+	end
+	if bit32.band(aura, BIT.bark) ~= 0 and not awake and now >= rig.nextSpark then
+		-- Heartwood Bloom: petals and pollen drift up round the bark-clad hero (through the effects budget)
+		rig.nextSpark = now + 0.5
+		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and PhaseClient.seesPlayer(player) then
+			FxLib.emit("petal", BLOSSOM, root.Position - Vector3.new(0, 1, 0), 2, Vector3.new(0, 1, 0))
+			FxLib.emit("pollen", GOLD, root.Position, 1, Vector3.new(0, 1, 0))
+		end
+	elseif bit32.band(aura, BIT.regen) ~= 0 and not awake and now >= rig.nextSpark then
+		-- Wild Mend: green motes and leaves rise off the healing hero (cartoon, no blood)
+		rig.nextSpark = now + 0.5
+		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and PhaseClient.seesPlayer(player) then
+			FxLib.emit("wisp", MEND, root.Position - Vector3.new(0, 1.5, 0), 3, Vector3.new(0, 1, 0))
+			FxLib.emit("leaf", MEND, root.Position, 1, Vector3.new(0, 1, 0))
+		end
 	end
 	if awake and now >= rig.nextSpark then
 		rig.nextSpark = now + 0.5
@@ -202,6 +229,19 @@ end
 -- starts (voice = false: silent). Everything lives in one "FormLook" folder on the character, so a rebuilt look or
 -- a respawn drops it and calling again replaces it. Looks only, never a stat. Returns the folder (nil when off).
 local formTier: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- the highest power-up form tier a hero of this level reaches (Config.Abilities.awakening.formAt)
+function AuraFx.formTier(level: any): number
+	local at = Config.Abilities.awakening.formAt or { 1 }
+	local lv = tonumber(level) or 1
+	local tier = 1
+	for i, need in ipairs(at) do
+		if lv >= need then
+			tier = i
+		end
+	end
+	return tier
+end
+
 function AuraFx.form(char: Model, tier: number?, color: Color3?, voice: boolean?): Folder?
 	local old = char:FindFirstChild("FormLook")
 	if old then
@@ -315,7 +355,22 @@ function AuraFx.init()
 	local function watch(p: Player)
 		p:GetAttributeChangedSignal("Awakened"):Connect(function()
 			if p:GetAttribute("Awakened") ~= true then
+				local gone = p.Character
+				if gone then
+					AuraFx.form(gone, 0)
+				end
 				return
+			end
+			-- the power-up form: tier 1 now, then one tier a formStep up to the hero's level cap (AuraFx.formTier)
+			local cap = AuraFx.formTier(p:GetAttribute("Level"))
+			local tint = CombatFx.colorOf(p:GetAttribute("PowerSet"), p.UserId)
+			for t = 1, cap do
+				task.delay((t - 1) * (Config.Abilities.awakening.formStep or 1.2), function()
+					local c = p.Character
+					if c and p:GetAttribute("Awakened") == true then
+						AuraFx.form(c, t, tint, p == Players.LocalPlayer)
+					end
+				end)
 			end
 			local char = p.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
