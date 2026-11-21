@@ -17,6 +17,7 @@ return {
 		{ file = "icons_7.png", id = 136418899105863 },
 		{ file = "icons_8.png", id = 115546856197191 },
 		{ file = "icons_9.png", id = 0 },
+		{ file = "icons_10.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -164,6 +165,14 @@ return {
 		WildBound = { 9, 5 },
 		SavageFrenzy = { 9, 6 },
 		ApexRampage = { 9, 7 },
+		ThornVolley = { 10, 0 },
+		PetalGlide = { 10, 1 },
+		SproutBrood = { 10, 2 },
+		BrambleLash = { 10, 3 },
+		RootEruption = { 10, 4 },
+		PollenBurst = { 10, 5 },
+		HeartwoodBloom = { 10, 6 },
+		ElderwoodRising = { 10, 7 },
 	},
 	-- the 36 weapons' silhouettes, by weapon id
 	weapon = {

@@ -230,6 +230,7 @@ return {
 		Mind = { "VMMM!", "PSHEW!", "BRAAAM!" },
 		Spirit = { "WHOOSH!", "HWOOO!", "SHA-WOOM!" },
 		Light = { "TING!", "FWING!", "SHA-BLAAAM!" },
+		Nature = { "THWIP!", "SKRITCH!", "KA-BLOOOM!" }, -- 2026-11-21
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -707,6 +708,31 @@ return {
 				alpha = 0.1,
 				spin = 60,
 			},
+			-- Nature (2026-11-21): golden pollen that hangs and drifts up, and blossom petals that flutter down (the
+			-- uploaded glow and leaf sheets, tinted; no new upload)
+			pollen = {
+				tex = "glow",
+				size = { 0.45, 0.2 },
+				life = { 0.8, 1.4 },
+				speed = { 2, 6 },
+				spread = 180,
+				drag = 2.5,
+				rise = 2,
+				light = 0.7,
+				alpha = 0.1,
+			},
+			petal = {
+				tex = "leaf",
+				size = { 0.8, 0.6 },
+				life = { 1.0, 1.6 },
+				speed = { 4, 10 },
+				spread = 180,
+				drag = 2.5,
+				rise = -3,
+				light = 0.3,
+				alpha = 0,
+				spin = 160,
+			},
 			-- every ability's own look (Config.FxMoves): both lie flat on the ground
 			rune = { -- a rune circle that opens under a target or the caster's feet
 				tex = "rune",
@@ -838,6 +864,13 @@ return {
 				charge = { dust = 1, slash = 1 },
 				super = { slash = 14, dust = 12, leaf = 6, core = 1 },
 			},
+			verdant = { -- Nature (2026-11-21): leaves, blossom petals and pollen (Earth's element is stone and dust)
+				impact = { leaf = 3, petal = 2, pollen = 2 },
+				trail = { leaf = 1, pollen = 1 },
+				burst = { leaf = 10, petal = 8, pollen = 6, dust = 2 },
+				charge = { pollen = 2, leaf = 1 },
+				super = { leaf = 18, petal = 14, pollen = 10, rock = 6, dust = 6 },
+			},
 			gravity = {
 				impact = { implode = 1, wisp = 4, glow = 1 },
 				trail = { wisp = 1 },
@@ -900,6 +933,7 @@ return {
 			Mind = "psychic",
 			Spirit = "spirit",
 			Light = "light",
+			Nature = "verdant",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1123,6 +1157,22 @@ return {
 			field = { piece = "spike", motion = "pop" },
 			charge = { piece = "spike", n = 5, radius = 2, spin = 5 },
 			super = { look = "rampage", tint = { 160, 205, 55 } },
+		},
+		-- Nature (Elemental, 2026-11-21): living plants. Its darts are spinning thorns with a leaf fletch (HEAD.thorn), its
+		-- hits jab thorns up out of the target and scatter petals (MARK.thornburst), its casts open a flower at the feet
+		-- (CAST.bloom), its areas rain petals, and Elderwood Rising erupts a colossal tree out of the street with roots
+		-- ripping the ground round it (SUPER.elderwood). Earth stays stone and mud. PLACEHOLDER ART: part-built until
+		-- the VFX pass.
+		Nature = {
+			piece = "thorn",
+			accent = { 255, 150, 200 },
+			head = "thorn",
+			mark = "thornburst",
+			cast = "bloom",
+			dash = "trail",
+			field = { piece = "petal", motion = "fall" },
+			charge = { piece = "petal", n = 6, radius = 2.4, spin = 4 },
+			super = { look = "elderwood", tint = { 90, 200, 100 } },
 		},
 		Pulse = {
 			piece = "ring",

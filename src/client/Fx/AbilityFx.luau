@@ -160,6 +160,26 @@ TRAIL.wake = function(from, to, x) -- rings standing across the flight
 end
 TRAIL.sparkle = function() end -- particles only (the trail's fx)
 TRAIL.smoke = function() end
+TRAIL.vine = function(from, to, x) -- Nature: a thorny vine twists along behind, then withers
+	local d = (to - from).Unit
+	local right, up = basis(d)
+	local vine = Color3.fromRGB(70, 140, 60):Lerp(x.color, 0.3)
+	local prev = from
+	for i = 1, x.n do
+		local t = i / x.n
+		local wave = math.sin(t * math.pi * 3) * 0.9 * x.s
+		local at = from:Lerp(to, t) + right * wave + up * math.cos(t * math.pi * 3) * 0.5 * x.s
+		local seg = (at - prev).Magnitude
+		local stem = K.part(
+			Vector3.new(0.35 * x.s, 0.35 * x.s, math.max(0.2, seg)),
+			CFrame.lookAt((prev + at) / 2, at),
+			if x.an then WHITE else vine
+		)
+		stem.Material = Enum.Material.Grass
+		K.fade(stem, 0.35, { Size = Vector3.new(0.05, 0.05, seg) }, 0.1 + t * 0.15)
+		prev = at
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Hits: what lands on every hit and at the move's area (pos; dir from the hit into the target)
@@ -330,6 +350,65 @@ HIT.cage = function(pos, x) -- bars rise around the target
 		K.fade(b, 0.4, nil, 0.4)
 	end
 end
+-- Nature (2026-11-21)
+HIT.thorns = function(pos, x) -- hooked thorns jab up out of the ground round the target and pull back down
+	local g = K.groundBelow(pos, 8)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + math.random() * 0.4
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local at = g + out * 1.6 * x.s
+		local th = K.PIECE.thorn(1.4 * x.s, tone(x, i))
+		local look = CFrame.lookAt(at, at + UP * 2 + out * 0.6)
+		th.CFrame = look * CFrame.new(0, 0, 1.2 * x.s)
+		TweenService:Create(
+			th,
+			TweenInfo.new(0.08, Enum.EasingStyle.Back),
+			{ CFrame = look * CFrame.new(0, 0, -0.6 * x.s) }
+		):Play()
+		K.fade(th, 0.25, { CFrame = look * CFrame.new(0, 0, 1 * x.s) }, 0.2)
+	end
+end
+HIT.roots = function(pos, x) -- gnarled roots arch up out of the ground across the hit and sink back
+	local g = K.groundBelow(pos, 10)
+	local bark = Color3.fromRGB(105, 78, 52)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi + math.random() * 0.5
+		local across = Vector3.new(math.cos(a), 0, math.sin(a))
+		local span = (3 + math.random() * 2) * x.s
+		-- an arch: three bent pieces up, over and down
+		for k = 0, 2 do
+			local t0, t1 = k / 3, (k + 1) / 3
+			local p0 = g + across * (t0 - 0.5) * span + UP * math.sin(t0 * math.pi) * span * 0.45
+			local p1 = g + across * (t1 - 0.5) * span + UP * math.sin(t1 * math.pi) * span * 0.45
+			local len = (p1 - p0).Magnitude
+			local seg = K.part(
+				Vector3.new(0.7 * x.s, 0.7 * x.s, 0.1),
+				CFrame.lookAt((p0 + p1) / 2 - UP * 1.5, p1 - UP * 1.5),
+				if x.an and k == 1 then WHITE else bark
+			)
+			seg.Material = Enum.Material.Wood
+			TweenService:Create(seg, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+				Size = Vector3.new(0.7 * x.s, 0.7 * x.s, len),
+				CFrame = CFrame.lookAt((p0 + p1) / 2, p1),
+			}):Play()
+			K.fade(seg, 0.35, { CFrame = CFrame.lookAt((p0 + p1) / 2 - UP * 2, p1 - UP * 2) }, 0.45)
+		end
+	end
+end
+HIT.spores = function(pos, x) -- puffballs swell and burst into a golden spore cloud
+	for i = 1, x.n do
+		local off = Vector3.new(math.random() - 0.5, math.random() * 0.6, math.random() - 0.5) * 3 * x.s
+		local puff = K.part(
+			Vector3.one * 0.6 * x.s,
+			CFrame.new(pos + off),
+			Color3.fromRGB(255, 220, 110),
+			Enum.PartType.Ball
+		)
+		puff.Material = Enum.Material.SmoothPlastic
+		puff.Transparency = 0.15
+		K.fade(puff, 0.3, { Size = Vector3.one * 2.4 * x.s }, 0.08 * i)
+	end
+end
 HIT.rune = function(pos, x) -- a rune circle under the target
 	K.disc(K.groundBelow(pos, 8) + Vector3.new(0, 0.1, 0), UP, 3.5 * x.s, x.accent, 0.5, 0.08)
 end
@@ -480,6 +559,20 @@ FLAIR.rune = function(o, _feet, d, x) -- a glyph circle stands before the hand
 	K.disc(o + d * 1.5, d, 2.5 * x.s, x.accent, 0.4, 0.1)
 end
 FLAIR.dust = function() end -- particles only (dust and pebbles kick up)
+FLAIR.blossom = function(o, feet, _d, x) -- Nature: petals swirl up round the body and scatter
+	for i = 1, x.n do
+		local a0 = i / x.n * math.pi * 2
+		local pl = K.PIECE.petal(1.1 * x.s, tone(x, i))
+		local r = 1.8 * x.s
+		pl.CFrame = CFrame.new(feet + Vector3.new(math.cos(a0) * r, 0.3, math.sin(a0) * r))
+		local a1 = a0 + 2.4
+		K.fade(pl, 0.5, {
+			CFrame = CFrame.new(o + Vector3.new(math.cos(a1) * r * 1.6, 2.2, math.sin(a1) * r * 1.6))
+				* CFrame.Angles(0.8, a1, 0.4),
+			Size = pl.Size * 0.4,
+		})
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Screens: a super's moment on the caster's screen (pooled frames, made once)

@@ -1302,6 +1302,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Mind = { aimed = "temple", around = "nova", self = "raise", move = "lunge" },
 	Spirit = { aimed = "sweep", around = "raise", self = "raise", move = "lunge" },
 	Light = { aimed = "blast2", around = "raise", self = "raise", move = "lunge" },
+	Nature = { aimed = "brambleWhip", around = "pollenBloom", self = "heartwoodVow", move = "petalRise" },
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1458,6 +1459,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	Sanctuary = "wellPlant",
 	HaloBlades = "ringSpin",
 	Dawnburst = "dawnburst",
+	-- Nature (2026-11-21)
+	PetalGlide = "petalRise",
+	SproutBrood = "seedSow",
+	BrambleLash = "brambleWhip",
+	RootEruption = "rootHeave",
+	PollenBurst = "pollenBloom",
+	HeartwoodBloom = "heartwoodVow",
+	ElderwoodRising = "elderwoodCall",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1481,6 +1490,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Mind = { "psiFlick", "psiFlickL" },
 	Spirit = { "spiritJab", "spiritJabL" },
 	Light = { "lance", "lanceL" },
+	Nature = { "thornFlick", "thornFlickL" },
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

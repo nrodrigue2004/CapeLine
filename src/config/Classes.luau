@@ -14,7 +14,8 @@ return {
 		healthMult = 0.95,
 		damageMult = 1.1,
 		basicRange = 60,
-		paths = { "Volt", "Frost", "Fire", "Earth", "Tide" },
+		-- Nature sixth (nate 2026-11-21: "a power with plants maybe. nature."; the 19th path id, so saves keep theirs)
+		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature" },
 		-- Attunement: every 5th hit is 30% stronger (drawn as a crit)
 		passive = { id = "Attunement", everyNth = 5, bonus = 0.30 },
 	},
@@ -53,7 +54,7 @@ return {
 		-- between the Rogue and the Powerhouse: sturdier than a Rogue, hits harder than a Powerhouse
 		healthMult = 1.1,
 		damageMult = 1.0,
-		-- paths in nate's order (2026-11-21): Size first, then Nature and Time (later steps)
+		-- paths in nate's order (2026-11-21): Size first, then Time (later steps); Nature went to the Elemental (2026-11-21)
 		paths = { "Colossus" },
 		-- Adapt: every change of form (into or out of Grow, Shrink or Titan Form) gives `duration` seconds of
 		-- `bonus` more damage and `mitigation` less damage taken (CombatService.rollDamage, HeroService.mitigate)

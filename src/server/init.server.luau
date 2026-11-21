@@ -38,6 +38,7 @@ local HeroBody = require(Services.HeroBody)
 local MoveGuard = require(Services.MoveGuard)
 local EnemyService = require(Services.EnemyService)
 local CombatService = require(Services.CombatService)
+local MinionService = require(Services.MinionService) -- summoned minions (the Nature path, 2026-11-21)
 local BlockService = require(Services.BlockService)
 local ThrowService = require(Services.ThrowService)
 local MoveActService = require(Services.MoveActService)
@@ -129,6 +130,7 @@ boot("HeroBody", HeroBody.init) -- before any character loads
 boot("MoveGuard", MoveGuard.init)
 boot("EnemyService", EnemyService.init, CityBuilder.heightAt)
 boot("CombatService", CombatService.init)
+boot("MinionService", MinionService.init) -- after CombatService: it sets the summon hook
 boot("BlockService", BlockService.init) -- H1: block, breaker, interrupt
 boot("AbilityService", AbilityService.init)
 boot("EconomyService", EconomyService.init)

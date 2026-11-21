@@ -1346,6 +1346,7 @@ return {
 				Mind = "blaster",
 				Spirit = "blaster",
 				Light = "blaster",
+				Nature = "lobber",
 			},
 			-- each style's fields go over the ones below (the blaster's are the base)
 			styles = {

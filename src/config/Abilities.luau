@@ -2064,6 +2064,187 @@ add(144, "ApexRampage", {
 })
 
 ---------------------------------------------------------------------------
+-- Nature (Elemental, 2026-11-21; nate: "We should add a power with plants maybe. nature."): living plants, not
+-- stone. Thorn darts, a ride on a whirl of petals, a brood of Sproutlings that fight for you (nate approved summoned
+-- plant creatures, 03:08Z; Config.Minions, MinionService), a briar that whips from robot to robot, roots that tear up
+-- the street, a pollen cloud, a bloom that grows bark armour on you and your allies and regrows their health (his
+-- self-healing approval, for the whole party: not Beast's Wild Mend), and Elderwood Rising, a colossal tree that
+-- erupts out of the ground and leaves an Elder Treant behind. Earth keeps stone, mud and sand (and its Vine Snare
+-- and Overgrowth); every Nature move has its own look (Config.Fx.paths.Nature, Config.FxMoves).
+--   minions      a kind in Config.Minions.kinds: the cast (a place or a field) raises minionCount of them where it
+--                lands for minionDur s; each hit is minionCoeff of the hero's power (MinionService)
+---------------------------------------------------------------------------
+add(145, "ThornVolley", {
+	set = "Nature",
+	slot = "basic",
+	name = "Thorn Volley",
+	shape = "bolt",
+	coeff = 0.6,
+	cd = 0.5,
+	range = 45,
+	radius = 3,
+	pts = 0,
+})
+add(146, "PetalGlide", {
+	set = "Nature",
+	slot = "skill",
+	name = "Petal Glide",
+	shape = "ride",
+	travel = true,
+	ride = "air",
+	coeff = 0.6, -- the petals burst off the ground as it lifts away
+	radius = 9,
+	speed = 100,
+	duration = 5,
+	cd = 12,
+	pts = 9,
+	mods = {
+		{ name = "Long Glide", add = { duration = 2 } },
+		{ name = "Swift Petals", mul = { speed = 1.2 } },
+	},
+	cap = { name = "Thorn Wake", set = { trail = 0.35, trailRadius = 7, tick = 0.5 } },
+})
+add(147, "SproutBrood", {
+	set = "Nature",
+	slot = "skill",
+	name = "Sprout Brood",
+	shape = "place",
+	-- seed pods burst where they land (coeff in radius), then three Sproutlings grow out of the ground and fight
+	-- the robots near you for minionDur s (Config.Minions.kinds.sprout)
+	coeff = 0.5,
+	radius = 8,
+	range = 35,
+	cd = 16,
+	minions = "sprout",
+	minionCount = 3,
+	minionDur = 14,
+	minionCoeff = 0.45,
+	pts = 12,
+	mods = {
+		{ name = "Bigger Brood", add = { minionCount = 1 } },
+		{ name = "Hardy Sprouts", add = { minionDur = 5 } },
+	},
+	cap = { name = "Thornback Brood", set = { minionCoeff = 0.75 } },
+})
+add(148, "BrambleLash", {
+	set = "Nature",
+	slot = "skill",
+	name = "Bramble Lash",
+	shape = "chain",
+	coeff = 1.1,
+	cd = 7,
+	range = 45,
+	cone = 30,
+	targets = 4,
+	jump = 18,
+	status = "slow", -- the briar's thorns catch in the joints
+	slow = 0.5,
+	statusDur = 2.5,
+	pts = 11,
+	mods = {
+		{ name = "Long Briar", add = { targets = 2 } },
+		{ name = "Deep Thorns", add = { statusDur = 1.5 } },
+	},
+	cap = { name = "Strangling Briar", set = { status = "root", statusDur = 1.5 } },
+})
+add(149, "RootEruption", {
+	charge = CHARGE, -- H2 charge-up power
+	set = "Nature",
+	slot = "skill",
+	name = "Root Eruption",
+	shape = "line",
+	ground = true,
+	-- great roots heave up along the street and fling robots skyward; `through`: the street and the walls along
+	-- the whole line break, not only its end (CombatService: three more blasts along it)
+	through = true,
+	coeff = 1.3,
+	cd = 9,
+	range = 50,
+	width = 10,
+	status = "knockup",
+	statusDur = 1,
+	structDmg = 1100,
+	pts = 12,
+	mods = { { name = "Long Roots", mul = { range = 1.3 } }, { name = "Wide Roots", mul = { width = 1.3 } } },
+	cap = { name = "Root Cage", set = { status2 = "root", status2Dur = 1.5 } },
+})
+add(150, "PollenBurst", {
+	set = "Nature",
+	slot = "skill",
+	name = "Pollen Burst",
+	shape = "nova",
+	-- a golden cloud of pollen bursts round the hero and gums up the robots' sensors and joints
+	coeff = 0.7,
+	cd = 13,
+	radius = 16,
+	status = "blind",
+	statusDur = 2,
+	status2 = "slow",
+	slow = 0.6,
+	status2Dur = 3,
+	pts = 10,
+	mods = {
+		{ name = "Thick Pollen", add = { statusDur = 1 } },
+		{ name = "Wide Bloom", mul = { radius = 1.3 } },
+	},
+	cap = { name = "Drowsy Spores", set = { status = "stun", statusDur = 1.5 } },
+})
+add(151, "HeartwoodBloom", {
+	set = "Nature",
+	slot = "skill",
+	name = "Heartwood Bloom",
+	shape = "buff",
+	coeff = 0,
+	-- nate 2026-11-21 (self-healing approved): a great flower opens at the hero's feet; the hero and every ally within
+	-- `radius` grow bark armour (`bark`: that share less damage taken) and regrow `value` of their max health every
+	-- second for `duration` s (4% x 6 = 24%; CombatService.applyBuff regen ticks for each of them). Wild Mend (Beast)
+	-- heals only its beast; this one is the party's.
+	cd = 22,
+	buff = "regen",
+	value = 0.04,
+	duration = 6,
+	allies = true,
+	radius = 24,
+	extra = { { "bark", 0.15 } },
+	pts = 12,
+	mods = {
+		{ name = "Long Bloom", add = { duration = 2 } },
+		{ name = "Deep Roots", add = { value = 0.01 } },
+	},
+	cap = { name = "Ironbark", set = { extra = { { "bark", 0.3 } } } },
+})
+add(152, "ElderwoodRising", {
+	set = "Nature",
+	slot = "super",
+	name = "Elderwood Rising",
+	shape = "field",
+	at = "aim",
+	-- the Nature super (nate 2026-11-21: supers "should do crazy damage", "crazy damage and destruction"): a colossal
+	-- tree erupts out of the street where it is aimed. Its roots tear the ground and every building round it apart
+	-- (structDmg x superStructMult at the eruption, tickStruct every tick), keep heaving the robots into the air,
+	-- the canopy comes crashing down at the end (endCoeff) and an Elder Treant steps out of the trunk to keep
+	-- fighting (minions). x superMult at every rank.
+	coeff = 0.4,
+	cd = 100,
+	range = 55,
+	radius = 26,
+	duration = 6,
+	tick = 0.5,
+	status = "knockup",
+	statusDur = 0.8,
+	structDmg = 3500,
+	tickStruct = 1600,
+	endCoeff = 3.5,
+	minions = "elder",
+	minionCount = 1,
+	minionDur = 12,
+	minionCoeff = 0.9,
+	pts = 20,
+	mods = { { name = "Wide Grove", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "World Root", set = { endCoeff = 5.5 } },
+})
+
+---------------------------------------------------------------------------
 -- Size (id Colossus; Shapeshifter since 2026-11-21, was Powerhouse's Colossus): shrinks tiny and grows giant
 ---------------------------------------------------------------------------
 add(105, "GiantSwipe", {
@@ -2663,7 +2844,7 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 18 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21), in archetype order
+	-- the 19 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -2684,6 +2865,7 @@ return {
 		"Spirit",
 		"Light",
 		"Colossus",
+		"Nature", -- 19th (2026-11-21), last so every older path index keeps its place
 	},
 	setName = {
 		Volt = "Storm",
@@ -2704,6 +2886,7 @@ return {
 		Mind = "Mind",
 		Spirit = "Spirit",
 		Light = "Light",
+		Nature = "Nature",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -2724,6 +2907,7 @@ return {
 		Mind = { 255, 110, 210 },
 		Spirit = { 110, 255, 230 },
 		Light = { 255, 250, 200 },
+		Nature = { 60, 185, 80 }, -- leaf green (Earth is brown stone, Beast yellow-green)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -2774,6 +2958,7 @@ return {
 		Mind = { "PsiPlatform", "Telekinesis" },
 		Spirit = { "SpiritRide", "GuardianRush" },
 		Light = { "LightRail", "PrismBeam" },
+		Nature = { "PetalGlide", "SproutBrood" },
 	},
 	defaultLoadout = {
 		set = "Volt",

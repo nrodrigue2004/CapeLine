@@ -42,6 +42,7 @@ from ink import GOLD, INK, Sym, mix, rgba, shade, star, ngon, arcpts, bolt, flam
 from symbols import SYM  # noqa: E402
 import symbols2  # noqa: E402,F401  (gap-icons2: the second set's symbols join SYM)
 import symbols3  # noqa: E402,F401  (the Beast path's symbols, 2026-11-21)
+import symbols4  # noqa: E402,F401  (the Nature path's symbols, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -144,6 +145,10 @@ ABILITY = {
     # Light
     "LightLance": "lance", "LightRail": "rail", "PrismBeam": "prism", "RadiantHeal": "heal", "Flash": "flash",
     "Sanctuary": "sanctuary", "HaloBlades": "halo", "Dawnburst": "dawn",
+    # Nature (2026-11-21, the Elemental's sixth path)
+    "ThornVolley": "n_thorns", "PetalGlide": "n_petalglide", "SproutBrood": "n_sprouts", "BrambleLash": "n_bramble",
+    "RootEruption": "n_roots", "PollenBurst": "n_pollen", "HeartwoodBloom": "n_heartwood",
+    "ElderwoodRising": "n_elderwood",
 }
 
 WEAPON = {
@@ -176,7 +181,7 @@ PATH_BG = {
     "Tide": (40, 135, 240), "Blade": (235, 60, 85), "Gunslinger": (245, 180, 50), "Gadgeteer": (50, 200, 135),
     "Shadow": (115, 75, 195), "Titan": (250, 140, 50), "Martial": (250, 190, 70), "Juggernaut": (125, 140, 160),
     "Colossus": (220, 85, 55), "Pulse": (170, 100, 245), "Mind": (240, 95, 200), "Spirit": (40, 205, 185),
-    "Light": (250, 210, 80), "Beast": (130, 175, 40),
+    "Light": (250, 210, 80), "Beast": (130, 175, 40), "Nature": (45, 160, 70),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -256,6 +261,11 @@ def motif(path, S, c):
         for i in range(-1, 4):
             S.line([(i * 28 - 4, 100), (i * 28 + 36, 0)], 5, c)
             S.line([(i * 28 + 6, 100), (i * 28 + 46, 0)], 3, c)
+    elif path == "Nature":
+        for x, y, a in ((16, 22, 40), (84, 26, 140), (18, 82, -40), (82, 80, -140)):
+            r = math.radians(a)
+            S.poly([(x, y), (x + 9 * math.cos(r + 0.6), y + 9 * math.sin(r + 0.6)),
+                    (x + 18 * math.cos(r), y + 18 * math.sin(r)), (x + 9 * math.cos(r - 0.6), y + 9 * math.sin(r - 0.6))], c)
     elif path == "weapon":
         for i in range(-2, 4):
             S.line([(i * 30 - 10, 104), (i * 30 + 50, -4)], 7, c)
@@ -638,10 +648,13 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 144, len(abil)
+    assert len(abil) == 152, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
-    later = [a for a in abil if a["num"] > 136]
+    # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
+    # (uploaded on destroy-all) stays byte-identical too
+    later = [a for a in abil if 136 < a["num"] <= 144]
+    nature = [a for a in abil if a["num"] > 144]
     assert len(weps) == 36, len(weps)
 
     # every ability has a symbol, and no two powers in one path share one
@@ -715,6 +728,13 @@ def build():
         ring = GOLD if a["slot"] == "super" else None
         cells4.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     placed += [(fourth + i, c) for i, c in enumerate(cells4)]
+    # the fifth set (the Nature path, 2026-11-21) on a fresh sheet after the fourth
+    fifth = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells5 = []
+    for a in nature:
+        ring = GOLD if a["slot"] == "super" else None
+        cells5.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
+    placed += [(fifth + i, c) for i, c in enumerate(cells5)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -731,7 +751,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4)
+    contact(cells + cells3 + cells4 + cells5)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

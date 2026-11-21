@@ -191,6 +191,7 @@ FxPlan.HEADS = {
 	"psiring",
 	"wisp",
 	"lance",
+	"thorn", -- Nature (2026-11-21): a spinning thorn dart with a leaf fletch
 }
 FxPlan.MARKS = {
 	"none",
@@ -211,6 +212,7 @@ FxPlan.MARKS = {
 	"soulflare",
 	"prism",
 	"claw",
+	"thornburst", -- Nature (2026-11-21): thorns jab out of the hit, petals scatter
 }
 FxPlan.CASTS = {
 	"none",
@@ -233,6 +235,12 @@ FxPlan.CASTS = {
 	"snarl",
 	"shrink",
 	"growth",
+	-- Nature (2026-11-21): a flower opens at the feet (the path's), seedlings pop up round the feet (Sprout
+	-- Brood), a golden pollen puff (Pollen Burst), bark plates close round the body (Heartwood Bloom)
+	"bloom",
+	"sprout",
+	"pollen",
+	"bark",
 }
 FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
@@ -250,6 +258,8 @@ FxPlan.PIECES = {
 	"ring",
 	"flame",
 	"flake",
+	"thorn", -- Nature (2026-11-21): a hooked green thorn
+	"petal", -- Nature: a blossom petal
 }
 FxPlan.SUPERS = {
 	"none",
@@ -270,6 +280,7 @@ FxPlan.SUPERS = {
 	"ascend",
 	"dawn",
 	"rampage",
+	"elderwood", -- Nature Elderwood Rising (2026-11-21): a colossal tree erupts out of the street
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -309,7 +320,9 @@ end
 ---------------------------------------------------------------------------
 
 -- the names a recipe may use; AbilityFx has one drawing for each (tests check both sides)
-FxPlan.TRAILS = { "none", "ribbon", "spiral", "beads", "zigzag", "twin", "comet", "wake", "sparkle", "smoke" }
+-- vine (Nature, 2026-11-21): a thorny vine twists along behind
+FxPlan.TRAILS =
+	{ "none", "ribbon", "spiral", "beads", "zigzag", "twin", "comet", "wake", "sparkle", "smoke", "vine" }
 FxPlan.HITS = {
 	"none",
 	"ring",
@@ -328,6 +341,10 @@ FxPlan.HITS = {
 	"rays",
 	"cage",
 	"rune",
+	-- Nature (2026-11-21): thorns jab up round the hit, roots arch out of the ground, a puff of spores
+	"thorns",
+	"roots",
+	"spores",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -345,6 +362,7 @@ FxPlan.FLAIRS = {
 	"lines",
 	"rune",
 	"dust",
+	"blossom", -- Nature (2026-11-21): petals swirl up round the body
 }
 FxPlan.SCREENS = { "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo" }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)

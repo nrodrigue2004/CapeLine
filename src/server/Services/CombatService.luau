@@ -59,6 +59,9 @@ local CombatService = {}
 -- DeathService sets this: Dawnburst stands up every Downed ally within the radius
 CombatService.reviveHook = nil :: ((any, Vector3, number) -> ())?
 
+-- MinionService sets this: a cast with `minions` (Sprout Brood, Elderwood Rising) raises them where it lands
+CombatService.summonHook = nil :: ((any, any, number, Vector3) -> ())?
+
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
 
@@ -107,6 +110,8 @@ local world: CastPlan.World = {
 		return if piece < d or hit then from.Y - piece else 0
 	end,
 }
+
+CombatService.groundY = world.groundY -- the ground under a point (MinionService walks its minions on it)
 
 local pending: { any } = {}
 local timers: { { at: number, fn: () -> () } } = {}
@@ -914,12 +919,18 @@ local function applyBuff(hero: any, eff: any, r: any)
 	end
 	if eff.buff == "regen" then
 		-- Wild Mend (nate 2026-11-21, self-healing approved): value x max health every second for the duration,
-		-- the caster only
+		-- the caster only; Heartwood Bloom (Nature, `allies`) heals every hero it reached the same way (2026-11-21)
 		for _, at in ShiftRules.regenTicks(eff) do
 			after(at, function()
-				if hero.alive and Status.has(hero.status, "regen", os.clock()) then
-					HeroService.heal(hero, hero.maxHealth * (eff.value or 0))
-					HeroService.sendStatus(hero)
+				for _, h in targets do
+					if h.alive and Status.has(h.status, "regen", os.clock()) then
+						local amount = h.maxHealth * (eff.value or 0)
+						HeroService.heal(h, amount)
+						HeroService.sendStatus(h)
+						if h ~= hero then
+							HeroService.Supported:Fire(hero, amount)
+						end
+					end
 				end
 			end)
 		end
@@ -1267,12 +1278,18 @@ local function resolve(
 	if plan.ride then
 		startRide(hero, eff, num, r)
 	end
+	if eff.minions and CombatService.summonHook then
+		-- Sprout Brood, Elderwood Rising (2026-11-21): the minions come up where the cast lands
+		local at = if plan.cx then Vector3.new(plan.cx, plan.cy, plan.cz) else origin
+		CombatService.summonHook(hero, eff, num, at)
+	end
 	if plan.shape == "launch" and plan.ex then
 		MoveGuard.grant(hero, (Vector3.new(plan.ex, plan.ey, plan.ez) - origin).Magnitude + 30)
 		r.dur = eff.time or 0.5
 	end
 	if eff.through and plan.ex then
-		-- Unstoppable: the buildings along the path take the hit too
+		-- Unstoppable: the buildings along the path take the hit too (and Root Eruption's roots, a line: the street
+		-- and the walls along it, 2026-11-21)
 		local to = Vector3.new(plan.ex, plan.ey, plan.ez)
 		for k = 1, 3 do
 			structural(eff, origin:Lerp(to, k / 3), 10, 2, hero)
@@ -1797,6 +1814,45 @@ local function stepTimers(now: number)
 			i += 1
 		end
 	end
+end
+
+-- What a hero's minions may go for (MinionService): its robots and targets, never players (PvP stays hero on hero)
+function CombatService.minionCandidates(hero: any): { any }
+	local out = {}
+	for _, c in cands(hero) do
+		if not c.hero and c.id < PVP_BASE then
+			table.insert(out, c)
+		end
+	end
+	return out
+end
+
+-- A minion's bite or slam (MinionService): the hero's own power x coeff on each candidate, drawn as a tick of the
+-- move that raised it (numbers, crits), so its kills count as the hero's; a slam (struct > 0) also breaks the ground
+-- and walls round `at` (Destruction pillar). Returns how many it hit.
+function CombatService.minionHit(
+	hero: any,
+	eff: any,
+	num: number,
+	list: { any },
+	coeff: number,
+	at: Vector3,
+	struct: number?,
+	radius: number?
+): number
+	if not hero.alive then
+		return 0
+	end
+	local r = record(hero, num, 0, K.TICK, at, Vector3.new(0, 1, 0))
+	r.c = at
+	local hitEff = { set = eff.set, slot = eff.slot, id = eff.id, num = eff.num, minion = true }
+	for _, c in list do
+		applyHit(hero, hitEff, r, c, coeff, true, at, nil, true)
+	end
+	if struct and struct > 0 then
+		structural({ structDmg = struct, slot = "skill" }, at, radius or 8, 1, hero)
+	end
+	return #list
 end
 
 local function flush()

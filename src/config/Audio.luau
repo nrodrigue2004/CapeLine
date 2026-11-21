@@ -420,6 +420,31 @@ local Audio = {
 				{ range = 60, clip = "Colossus_charge", clipPitch = 1.45 }
 			),
 		},
+		-- Nature (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Nature"],
+		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
+		-- sounds like itself: an airy rustle for casts, a deep groaning rumble for Elderwood Rising, a woody knock
+		-- for hits, a soft rising hum for the charge
+		Nature = {
+			cast = s(
+				"swoosh.wav",
+				0.5,
+				1.2,
+				{ range = 100, vary = 0.08, clip = "Spirit_cast", clipPitch = 1.3 }
+			),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "Earth_super", clipPitch = 0.8 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				1.4,
+				{ range = 80, vary = 0.1, clip = "Earth_hit", clipPitch = 1.4 }
+			),
+			charge = s(
+				"action_get_up.mp3",
+				0.3,
+				0.9,
+				{ range = 60, clip = "Spirit_charge", clipPitch = 0.8 }
+			),
+		},
 		Pulse = {
 			cast = s("action_falling.mp3", 0.45, 0.6, { range = 100, vary = 0.08 }),
 			super = s("action_falling.mp3", 0.9, 0.25, { range = 240 }),

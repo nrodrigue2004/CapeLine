@@ -712,11 +712,18 @@ refresh = function()
 		end
 		local open = AbilityRules.setUnlocked(Config, h.level, set, h.startSet)
 		local name = string.upper(A.setName[set] or set)
-		b.Text = if set == h.startSet
-			then name .. " (MAIN)"
+		-- six path tabs (the Elemental since Nature, 2026-11-21) are too narrow on a phone for the counts: there each
+		-- shows its name alone, a locked one greyed darker (the path's card still says what it needs)
+		local narrow = Kit.compact() and tabsClass ~= nil and #AbilityRules.paths(Config, tabsClass) > 5
+		b.Text = if narrow
+			then name
+			elseif set == h.startSet then name .. " (MAIN)"
 			elseif open then string.format("%s  %d/%d", name, borrowed, A.borrowMax)
 			else string.format("%s LV%d", name, A.borrowLevel)
-		b.BackgroundColor3 = if set == viewSet then rgb(A.setColor[set]) else Color3.fromRGB(210, 210, 215)
+		b.BackgroundColor3 = if set == viewSet
+			then rgb(A.setColor[set])
+			elseif narrow and not open and set ~= h.startSet then Color3.fromRGB(150, 150, 158)
+			else Color3.fromRGB(210, 210, 215)
 	end
 	for i, b in loadoutTabs do
 		local locked = i == 2 and h.level < A.secondLoadoutLevel
