@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 160
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 168
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -40,6 +40,8 @@ return {
 			rifling = { parts = 4, fx = { photon = 1 } }, -- rings of light spin down the shot like rifling (Marksman)
 			cable = { parts = 5, fx = { hardlight = 1 } }, -- a cable of hard-light segments, blinking out (Engineer)
 			cards = { parts = 4, fx = { glitter = 1 } }, -- playing cards flutter along the path and flip away (Trickster)
+			notes = { parts = 4, fx = { eqspark = 1 } }, -- musical notes tumble off the flight and float up (Sound)
+			machrings = { parts = 4, fx = { ripple = 1 } }, -- vapour rings stand along the dash and blow out (Sound)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -98,6 +100,16 @@ return {
 			-- Trickster
 			glitter = { parts = 2, fx = { glitter = 6 } }, -- a puff of stage glitter and a star
 			cardburst = { parts = 6, fx = { glitter = 2 } }, -- a fan of cards bursts out and spins away
+			-- Sound (2026-11-21)
+			eqpop = { parts = 5, fx = { eqspark = 2 } }, -- equalizer bars pop up round the hit and drop back
+			boomring = { parts = 2, fx = { ripple = 2 } }, -- a boom ring stands and blows out, a vapour puff
+			subthump = { parts = 3, fx = { dust = 3, rock = 1 } }, -- a sub-bass ring slams the street, cracks run out
+			windowshatter = { parts = 6, fx = { shard = 3 } }, -- panes of glass burst into shards
+			hum = { parts = 3, fx = { ripple = 1 } }, -- shiver bands run up and down the target
+			ping = { parts = 2, fx = { ripple = 1, glow = 1 } }, -- a sonar ping blip and its echo ring
+			deflect = { parts = 3, fx = { ripple = 1, eqspark = 1 } }, -- a shot knocked back off a ringing wall
+			bassring = { parts = 4, fx = { ripple = 2, dust = 2 } }, -- a speaker's bass ring rolls out low
+
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -128,6 +140,14 @@ return {
 			-- the Rogue rework (2026-11-21)
 			conjure = { parts = 4, fx = { hardlight = 2 } }, -- hard-light panels snap together at the hand
 			vanish = { parts = 3, fx = { glitter = 6 } }, -- a curtain of glitter sweeps up the body (Trickster)
+			-- Sound (2026-11-21)
+			clap = { parts = 3, fx = { ripple = 1 } }, -- two palms clap and a flat ring bursts from between them
+			machburst = { parts = 3, fx = { smoke = 2 } }, -- a cone of vapour bursts off the back
+			stamp = { parts = 2, fx = { dust = 3 } }, -- a foot stamps and a speaker cone pulses under it
+			scream = { parts = 4, fx = { ripple = 1 } }, -- rings pour from the mouth
+			fork = { parts = 3, fx = { eqspark = 2 } }, -- a tuning fork in the hand, its prongs ringing
+			sonarsweep = { parts = 2, fx = { ripple = 1 } }, -- a sonar sweep line turns round the hero
+			speakers = { parts = 4, fx = { ripple = 1 } }, -- two little speakers pop up at the shoulders and thump
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -328,5 +348,15 @@ return {
 		Quickening = { flair = "gears", hit = "ring", cast = "haste" },
 		RustOfAges = { flair = "crack", hit = "rust", cast = "rust", size = 1.2 },
 		ZeroHour = { flair = "sigil", hit = "starburst", screen = "grey", size = 1.5 },
+		-- Sound (2026-11-21): every move its own flair, hit and trail over the path's rings of air, sound-wave marks and
+		-- equalizer bars; the moves that need their own flourish swap it (subwoofer, shriek, tuning fork, sonar, dome)
+		SonicClap = { flair = "clap", hit = "eqpop", trail = "notes", size = 0.8 },
+		Supersonic = { flair = "machburst", hit = "boomring", trail = "machrings" },
+		BassDrop = { flair = "stamp", hit = "subthump", cast = "subwoofer", size = 1.2 },
+		ShatterShriek = { flair = "scream", hit = "windowshatter", cast = "shriek", size = 1.1 },
+		Resonance = { flair = "fork", hit = "hum", cast = "tuningfork" },
+		EchoPulse = { flair = "sonarsweep", hit = "ping", cast = "sonar" },
+		SonicShield = { flair = "speakers", hit = "deflect", cast = "speakerdome" },
+		Bassquake = { flair = "burst", hit = "bassring", screen = "equalizer", size = 1.5 },
 	},
 }

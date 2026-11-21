@@ -259,8 +259,8 @@ function AudioController.playSpec(
 	if spec.duck then
 		AudioController.duck(4)
 	end
-	if id and duckSet[id] then
-		duckFx()
+	if (id and duckSet[id]) or spec.boom then
+		duckFx() -- a big boom (mix.duck), or a move row marked boom (Config.Audio.moves: the Sound path's drops)
 	end
 end
 

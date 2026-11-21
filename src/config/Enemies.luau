@@ -1348,6 +1348,7 @@ return {
 				Light = "blaster",
 				Nature = "lobber",
 				Time = "blaster", -- 2026-11-21: clock-hand darts at range
+				Sound = "blaster", -- 2026-11-21: sonic claps at range
 			},
 			-- each style's fields go over the ones below (the blaster's are the base)
 			styles = {

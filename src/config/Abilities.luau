@@ -3261,6 +3261,198 @@ add(160, "ZeroHour", {
 	cap = { name = "Stopped Clock", set = { endCoeff = 6.0 } },
 })
 
+---------------------------------------------------------------------------
+-- Sound (Elemental, 2026-11-21; nate: "I feel like we are missing shapeshifting, sound, energy, magnetism." He picked
+-- Mix, which puts Sound under the Elemental, its seventh path). The hero is a walking speaker stack: a clap that
+-- throws a ripple of air, a dash past the speed of sound that leaves a boom ring, a sub-bass drop that stuns
+-- everything round the feet, a shriek that shatters glass and walls, a hum that finds a building's resonance until it
+-- shakes itself apart, an echo pulse that sees robots through walls for the whole squad, a shield of sound that throws
+-- shots back, and Bassquake: a giant speaker stack slams down and knocks robots flat in rings while every window and
+-- wall in range shatters. Every hit shows a sound-wave ring and shakes the camera (Fx.SoundFx; Reduce motion turns
+-- the shakes off). Every move has its own look (Config.Fx.paths.Sound, Config.FxMoves) and its own sound
+-- (Config.Audio.moves). New row fields (CombatService, Shared.SoundRules):
+--   xray        a nova that goes through walls for robots (players still need a clear line)
+--   expose      robots hit take that much more damage for exposeDur s (robots only), and the caster's squad sees
+--               them through walls for reveal s (Fx.SoundFx outlines)
+--   rings       a field's ticks hit in growing rings: tick k reaches radius x k / rings (SoundRules.ringRadius), and
+--               ringStruct breaks the buildings out to that ring each tick (a super's: x superStructMult)
+---------------------------------------------------------------------------
+add(169, "SonicClap", {
+	set = "Sound",
+	slot = "basic",
+	name = "Sonic Clap",
+	shape = "bolt",
+	-- a clap of both hands throws a ripple of air down the aim
+	coeff = 0.6,
+	cd = 0.5,
+	range = 50,
+	radius = 3.5,
+	pts = 0,
+})
+add(170, "Supersonic", {
+	travel = true,
+	set = "Sound",
+	slot = "skill",
+	name = "Supersonic",
+	shape = "dash",
+	-- past the speed of sound in a blink: a boom ring where the hero left, robots on the way thrown aside
+	coeff = 0.9,
+	cd = 9,
+	range = 45,
+	width = 7,
+	time = 0.1,
+	status = "knockback",
+	knock = 10,
+	pts = 9,
+	mods = {
+		{ name = "Mach Two", mul = { range = 1.3 } },
+		{ name = "Wide Wake", add = { width = 3 } },
+	},
+	cap = { name = "Double Boom", set = { recast = true } },
+})
+add(171, "BassDrop", {
+	set = "Sound",
+	slot = "skill",
+	name = "Bass Drop",
+	shape = "nova",
+	-- the hero stamps and the sub-bass drops: a deep thump round the feet stuns every robot in it and cracks the street
+	coeff = 0.9,
+	cd = 12,
+	radius = 18,
+	status = "stun",
+	statusDur = 1.6,
+	pvpCC = 1, -- a flagged hero is stunned a second at most (PvP diminishing returns still apply)
+	structDmg = 900,
+	pts = 12,
+	mods = {
+		{ name = "Deep Drop", add = { statusDur = 0.6 } },
+		{ name = "Big Room", mul = { radius = 1.3 } },
+	},
+	cap = { name = "Sub Shock", set = { status2 = "knockup", status2Dur = 0.8 } },
+})
+add(172, "ShatterShriek", {
+	set = "Sound",
+	slot = "skill",
+	name = "Shatter Shriek",
+	shape = "cone",
+	-- a scream in a cone: robots reel (slowed), glass and walls in front shatter
+	coeff = 1.2,
+	cd = 8,
+	range = 26,
+	cone = 55,
+	status = "slow",
+	slow = 0.6,
+	statusDur = 2,
+	structDmg = 1500,
+	pts = 11,
+	mods = {
+		{ name = "Long Shriek", mul = { range = 1.3 } },
+		{ name = "Wide Shriek", mul = { cone = 1.3 } },
+	},
+	cap = { name = "Glass Breaker", set = { structDmg = 2400, status2 = "stun", status2Dur = 0.8 } },
+})
+add(173, "Resonance", {
+	set = "Sound",
+	slot = "skill",
+	name = "Resonance",
+	shape = "field",
+	at = "aim",
+	-- the destruction pillar: a hum is aimed at a building and finds its note; the walls shake and crack every tick
+	-- (tickStruct), robots inside rattle (slowed), and when the hum peaks the whole spot shatters at once
+	-- (structAtEnd: structDmg as it ends) and throws the robots up
+	coeff = 0.25,
+	cd = 14,
+	range = 45,
+	radius = 14,
+	duration = 3,
+	tick = 0.5,
+	status = "slow",
+	slow = 0.7,
+	statusDur = 0.7,
+	tickStruct = 200,
+	structDmg = 2600,
+	structAtEnd = true,
+	endCoeff = 1.6,
+	endStatus = "knockup",
+	endStatusDur = 0.8,
+	pts = 13,
+	mods = {
+		{ name = "Wide Hum", mul = { radius = 1.3 } },
+		{ name = "Deep Hum", add = { endCoeff = 0.6 } },
+	},
+	cap = { name = "Breaking Point", set = { structDmg = 3600, tickStruct = 400 } },
+})
+add(174, "EchoPulse", {
+	set = "Sound",
+	slot = "skill",
+	name = "Echo Pulse",
+	shape = "nova",
+	-- one ping and the echoes come back: every robot in range is found, walls or not (xray), outlined for the hero
+	-- and its squad through walls for `reveal` s, and the found ones take `expose` more damage meanwhile
+	coeff = 0.3,
+	cd = 15,
+	radius = 60,
+	xray = true,
+	expose = 0.12,
+	exposeDur = 8,
+	reveal = 8,
+	pts = 10,
+	mods = {
+		{ name = "Far Echo", mul = { radius = 1.25 } },
+		{ name = "Long Echo", add = { exposeDur = 4, reveal = 4 } },
+	},
+	cap = { name = "Sonar Lock", set = { expose = 0.25 } },
+})
+add(175, "SonicShield", {
+	set = "Sound",
+	slot = "skill",
+	name = "Sonic Shield",
+	shape = "buff",
+	coeff = 0,
+	-- a ringing dome of sound round the hero: hits land softer, and every robot shot that lands is thrown back at its
+	-- robot (reflect: that share of the hit, HeroService.Reflected)
+	cd = 18,
+	buff = "mitigation",
+	value = 0.3,
+	duration = 5,
+	reflect = 0.6,
+	pts = 11,
+	mods = {
+		{ name = "Long Ring", add = { duration = 2 } },
+		{ name = "Hard Ring", add = { value = 0.1 } },
+	},
+	cap = { name = "Feedback", set = { reflect = 1 } },
+})
+add(176, "Bassquake", {
+	set = "Sound",
+	slot = "super",
+	name = "Bassquake",
+	shape = "field",
+	at = "here",
+	-- the Sound super (nate 2026-11-21: supers "crazy damage and destruction"): a giant speaker stack slams down in
+	-- the street and plays the drop. Four rings of bass roll out one after another (rings): each knocks the robots
+	-- it reaches flat (knockup) and shatters every window and wall out to it (ringStruct x superStructMult); the
+	-- landing itself breaks the block (structDmg x superStructMult) and the last beat lands on everything inside
+	-- (endCoeff). Players caught in it are thrown once (pvpCC). x superMult at every rank.
+	coeff = 1.2,
+	cd = 100,
+	radius = 34,
+	duration = 3.2,
+	tick = 0.8,
+	rings = 4,
+	status = "knockup",
+	statusDur = 0.8,
+	pvpCC = 1,
+	structDmg = 3500,
+	ringStruct = 1800,
+	endCoeff = 3.5,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	pts = 20,
+	mods = { { name = "Wide Stack", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
+	cap = { name = "Encore", set = { endCoeff = 5.5 } },
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -3274,7 +3466,7 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 20 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature and Time 2026-11-21), in archetype order
+	-- the 21 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time and Sound 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -3297,6 +3489,7 @@ return {
 		"Colossus",
 		"Nature", -- 19th (2026-11-21), last so every older path index keeps its place
 		"Time", -- 20th (the Mystic's fifth, 2026-11-21), last for the same reason
+		"Sound", -- 21st (the Elemental's seventh, 2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -3319,6 +3512,7 @@ return {
 		Light = "Light",
 		Nature = "Nature",
 		Time = "Time",
+		Sound = "Sound",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -3341,6 +3535,7 @@ return {
 		Light = { 255, 250, 200 },
 		Nature = { 60, 185, 80 }, -- leaf green (Earth is brown stone, Beast yellow-green)
 		Time = { 225, 190, 110 }, -- old brass and sand (Light is pale cream, Martial warm yellow)
+		Sound = { 225, 70, 255 }, -- a speaker's neon violet (Space is lilac, Mind pink; Volt and Tide stay blue)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -3393,6 +3588,7 @@ return {
 		Light = { "LightRail", "PrismBeam" },
 		Nature = { "PetalGlide", "SproutBrood" },
 		Time = { "SkipAhead", "FrozenMoment" },
+		Sound = { "Supersonic", "BassDrop" },
 	},
 	defaultLoadout = {
 		set = "Volt",

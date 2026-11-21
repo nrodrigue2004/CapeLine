@@ -14,8 +14,10 @@ return {
 		healthMult = 0.95,
 		damageMult = 1.1,
 		basicRange = 60,
-		-- Nature sixth (nate 2026-11-21: "a power with plants maybe. nature."; the 19th path id, so saves keep theirs)
-		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature" },
+		-- Nature sixth (nate 2026-11-21: "a power with plants maybe. nature."; the 19th path id, so saves keep theirs);
+		-- Sound seventh (nate 2026-11-21: "missing shapeshifting, sound, energy, magnetism", the Mix pick; appended to
+		-- Abilities.sets, so saves keep theirs)
+		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature", "Sound" },
 		-- Attunement: every 5th hit is 30% stronger (drawn as a crit)
 		passive = { id = "Attunement", everyNth = 5, bonus = 0.30 },
 	},
