@@ -59,16 +59,22 @@ return {
 		ai = "flyer",
 		hp = 100,
 		flies = true,
-		speed = 30,
-		hover = { min = 14, max = 40 }, -- height above the ground it holds while patrolling
+		-- nate 2026-11-21 03:28Z ("the flying ones... aren't fun to go against at all and are way too hard to catch",
+		-- "CRANE TROOPER", "it is so hard to catch them if you are melee"): slower (30 -> 22), lower (hover 14-40 ->
+		-- 5-14), closer (orbit 22-38 -> 10-18), no flee, and `fair`: after each burst it swoops down beside the hero
+		-- (settleRange studs, at the hero's height) and hangs there settle s reloading, and any hit staggers it down
+		-- to the ground for stagger s, so a melee hero can always catch it
+		speed = 22,
+		hover = { min = 5, max = 14 }, -- height above the ground it holds while patrolling
 		aggro = 80,
 		attackRange = 50,
-		orbit = { min = 22, max = 38 }, -- the distance it strafes at while firing
+		orbit = { min = 10, max = 18 }, -- the distance it strafes at while firing
+		fair = { settle = 1.8, settleRange = 5, stagger = 1.0, staggerEvery = 2.5, strafe = 5 },
 		burst = { shots = 3, gap = 0.18, every = 2.6 },
 		coeff = 0.5,
 		shotSpeed = 90, -- studs/s, so a flying hero can dodge
 		shotRadius = 3.5,
-		fleeBelow = 0.2, -- health fraction: backs off for a moment
+		fleeBelow = 0, -- never flees (2026-11-21: running away was what made it so hard to catch; was 0.2)
 		fleeTime = 1.5,
 		radius = 2.5,
 		body = {

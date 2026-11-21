@@ -7,11 +7,11 @@
 return {
 	block = {
 		front = 180, -- degrees: hits from the front half are blocked
-		cut = 0.7, -- blocked hits take 70% less damage
+		cut = 0.9, -- blocked hits take 90% less damage (nate 2026-11-21: "block should block way more damage"; was 0.7)
 		moveMult = 0.5, -- you move at half speed while blocking, and cannot cast
 		guardMax = 100, -- the Guard bar (the ring round the shield button)
 		-- each blocked hit costs its damage as a share of your health x 100 (a hit of 20% health costs 20)
-		drainScale = 100,
+		drainScale = 60, -- (2026-11-21: was 100, so a block lasts longer too)
 		refill = 25, -- Guard a second, after `refillDelay` seconds of not blocking
 		refillDelay = 1,
 		minGuard = 10, -- a block cannot start with less Guard than this (it would shatter at once)

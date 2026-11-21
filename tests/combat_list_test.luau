@@ -88,7 +88,7 @@ return function(T: any)
 			"a full charge breaks more than its row's number"
 		)
 		check(
-			BuildingState.abilityStruct(D, { slot = "super", coeff = 3 }) == D.superStruct,
+			BuildingState.abilityStruct(D, { slot = "super", coeff = 3 }) == D.superStruct * D.superStructMult,
 			"supers keep their big number"
 		)
 	end)

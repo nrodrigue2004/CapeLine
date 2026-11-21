@@ -493,6 +493,7 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	end
 	Juice.fire(castSound(slot), origin, { mine = true })
 	Net.send("CombatUse", eff.num, dir, hint, seq, math.floor(chargeLevel * 100 + 0.5))
+	CombatClient.lastUse = os.clock() -- LockClient: the soft lock holds harder while you fight (2026-11-21)
 	CombatClient.Cast:Fire(id)
 	return true
 end

@@ -296,8 +296,10 @@ local function squad(run: Run, track: Track, kind: string, n: number, at: Vector
 		local a = i / n * math.pi * 2 + rng:range(0, 0.5)
 		local r = (ring or 18) + (i % 3) * 4
 		local cfg = Config.Enemies[kind]
-		local up = if cfg and cfg.flies then 14 else 0
-		if spawn(run, track, kind, at + Vector3.new(math.cos(a) * r, up, math.sin(a) * r)) then
+		local up = if cfg and cfg.flies then 6 else 0 -- (flyers start low: in reach, 2026-11-21; was 14)
+		-- a step's `dmg` scales its robots' hits (the Safehouse, nate 2026-11-21: "ive died like 6 times")
+		local opts = if track.st.dmg then { dmg = track.st.dmg } else nil
+		if spawn(run, track, kind, at + Vector3.new(math.cos(a) * r, up, math.sin(a) * r), opts) then
 			got += 1
 		end
 	end
@@ -800,7 +802,7 @@ local function startStep(run: Run, track: Track)
 		for i = 1, st.turrets or 0 do
 			local p = l.lists.turrets and l.lists.turrets[i]
 			if p then
-				spawn(run, track, "Turret", v3(p))
+				spawn(run, track, "Turret", v3(p), if st.dmg then { dmg = st.dmg } else nil)
 			end
 		end
 	elseif k == "fake" then

@@ -161,7 +161,7 @@ return function(T: any)
 		check(not BuildingState.castStruct("buff", true), "a buff hits nothing")
 		check(
 			BuildingState.abilityStruct(DS, { slot = "super", shape = "field", coeff = 0.5 })
-				== DS.superStruct,
+				== DS.superStruct * DS.superStructMult,
 			"a super field (Blizzard Dome, Singularity, Sunfall) is worth a super's structure damage"
 		)
 		check(

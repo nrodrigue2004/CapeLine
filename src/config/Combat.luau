@@ -110,6 +110,16 @@ return {
 			camTurn = 0.9, -- per second the camera eases its yaw toward the soft target (times Camera motion)
 			camIdle = 0.6, -- seconds after you last turned the camera before it eases
 			camDead = 6, -- degrees: no easing when the target is this close to the centre
+			-- nate 2026-11-21 03:31Z (card "Which way should the soft lock-on change?": Mix, "A bit stronger pull on
+			-- robots you're fighting, but it lets go sooner when you turn the camera away"): for `fight` s after
+			-- you attack, the soft lock keeps its target out to `fightAngle` degrees and eases the camera
+			-- `fightTurn` x faster; turning the camera yourself more than `release` degrees off the target lets go
+			-- of it for `releaseFor` s (it picks a new one in front)
+			fight = 3,
+			fightAngle = 34,
+			fightTurn = 1.5,
+			release = 28,
+			releaseFor = 0.8,
 		},
 		hard = {
 			range = 120, -- studs: a new lock finds targets this far

@@ -486,7 +486,10 @@ test("M1: drones find a hero, strafe at orbit range and fire 3-shot bursts that 
 	check(attacked, "reaches the attack state")
 	check(shots >= 12, string.format("fires bursts (%d shots in 15 s)", shots))
 	check(hits > 0, "a standing hero gets hit")
-	check(minD > 10 and maxD < 60, string.format("strafes at orbit range (%.0f to %.0f studs)", minD, maxD))
+	check(
+		minD > 2 and maxD < 60,
+		string.format("strafes at orbit range and swoops in (%.0f to %.0f studs)", minD, maxD)
+	)
 end)
 
 test("M1: a hero moving fast across a drone's line dodges most shots", function()
@@ -760,8 +763,8 @@ test(
 			ok5 and reason5 == nil and pts5 == 1,
 			"a borrowed path's starter costs a point (only the main path's are free)"
 		)
-		local okA, reasonA = AbilityRules.canRank(Config, { level = 40, ranks = ranks }, "FlashStep", true)
-		check(not okA and reasonA == "set locked", "a path from another archetype is never open")
+		local okA, reasonA = AbilityRules.canRank(Config, { level = 24, ranks = ranks }, "FlashStep", true)
+		check(not okA and reasonA == "set locked", "a path from another archetype is shut before level 25")
 		local okB, reasonB = AbilityRules.canRank(Config, { level = 40, ranks = ranks }, "BlizzardDome", true)
 		check(not okB and reasonB == "main path only", "the super is the main path's")
 		local five = table.clone(ranks)
@@ -814,8 +817,8 @@ test("M2: loadout rules: budget 52, slots by level, learned only, unlocked sets,
 	local _, r6 = v(14, "Volt", { "FreezeBeam" })
 	check(r6 == "set locked", "a borrowed Elemental skill waits for level 15")
 	check((v(15, "Volt", { "FreezeBeam" })), "from 15 a Storm hero can slot a Frost skill")
-	local _, r7 = v(40, "Volt", { "FlashStep" })
-	check(r7 == "set locked", "a Swordsman skill never goes on a Storm hero")
+	local _, r7 = v(24, "Volt", { "FlashStep" })
+	check(r7 == "set locked", "a Swordsman skill waits for level 25 on a Storm hero (cross-class borrow)")
 	local _, r7b = v(40, "Frost", { "FreezeBeam" })
 	check(r7b == "not the main path", "the loadout's path is the hero's main path")
 	ranks.StaticField = 0
@@ -8505,6 +8508,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./acts_test")({ test = test, check = check, Config = Config, placePath = process.args[1] }); -- act1-choices: a choice in every Act 1 mission (own file, merges easily)
 (require :: any)("./act1_choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
 (require :: any)("./weapon_ranks_test")({ test = test, check = check, Config = Config }); -- weapon ranks (nate 2026-11-21, "Mix")
+(require :: any)("./fair_flyer_test")({ test = test, check = check, Config = Config }); -- the Crane Trooper is fair to melee (2026-11-21)
 (require :: any)("./side_content_test")({ test = test, check = check, Config = Config, world = world }); -- side-content: lore pages, mobility training, each side's own content
 (require :: any)("./balance_test")({ test = test, check = check, Config = Config });
 -- WP9: the HQ's WANTED poster and nemesis heads (own file, merges easily)

@@ -35,7 +35,10 @@ local SAFEHOUSE_TUNNELS = {
 local SAFEHOUSE_GAUNTLET = {
 	kind = "reach",
 	at = "gauntletEnd",
-	turrets = 4,
+	-- nate 2026-11-21 03:32Z ("ive died like 6 times in this mission"; card: The Safehouse): 3 turrets (was 4)
+	-- at 0.5x damage
+	turrets = 3,
+	dmg = 0.5,
 	room = 2,
 	text = "Get past the old security line",
 	radio = {
@@ -1440,7 +1443,9 @@ return {
 				SAFEHOUSE_TUNNELS,
 				{
 					kind = "defeat",
-					squads = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+					-- 2026-11-21 (nate died 6 times here): 2 Crane Troopers (was 3) and 2 Burglar Bots at 0.6x damage
+					squads = { { "SparkDrone", 2 }, { "BurglarBot", 2 } },
+					dmg = 0.6,
 					room = 1,
 					text = "Clear the scanner drones from the tunnel",
 					radio = {

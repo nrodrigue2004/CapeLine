@@ -54,6 +54,8 @@ local hardSize = 6
 local hiddenFor = 0
 local lastSight = 0
 local softId: number? = nil
+local releasedId: number? = nil -- the soft target you turned away from (soft lock Mix, 2026-11-21)
+local releasedUntil = 0
 local softPos: Vector3? = nil
 local lockPressAt = 0
 local ourYaw: number? = nil -- the camera's yaw after our own turn last frame (to tell the player's turns apart)
@@ -321,14 +323,34 @@ local function update()
 	end
 	MoveController.lockAt = if hardId then hardPos else nil
 	-- the soft lock: the best target in front, for casts and the camera's ease
+	local lastSoft = softId
 	softId, softPos = nil, nil
 	if LockClient.softOn and not hardId then
 		local S = K.soft
-		local i = LockRules.pick(cands, camState(), heroState(root), S.range, S.angle)
-		if i then
-			local c = cands[i]
-			softId = c.id
-			softPos = livePos(c.id) or Vector3.new(c.x, c.y, c.z)
+		local fighting = os.clock() - ((CombatClient :: any).lastUse or -math.huge) < (S.fight or 0)
+		-- while fighting, keep the same robot out to fightAngle (unless you just turned away from it)
+		if fighting and lastSoft and lastSoft ~= releasedId then
+			for j, c in cands do
+				if c.id == lastSoft then
+					local only = { c }
+					if
+						LockRules.pick(only, camState(), heroState(root), S.range, S.fightAngle or S.angle)
+					then
+						softId = c.id
+						softPos = livePos(c.id) or Vector3.new(c.x, c.y, c.z)
+					end
+					break
+				end
+				local _ = j
+			end
+		end
+		if not softId then
+			local i = LockRules.pick(cands, camState(), heroState(root), S.range, S.angle)
+			if i and not (cands[i].id == releasedId and now < releasedUntil) then
+				local c = cands[i]
+				softId = c.id
+				softPos = livePos(c.id) or Vector3.new(c.x, c.y, c.z)
+			end
 		end
 	end
 	if hardId and hardPos then
@@ -373,7 +395,17 @@ local function camPre(dt: number)
 		local to = softPos - root.Position
 		local want = math.atan2(-to.X, -to.Z)
 		local off = (want - yaw + math.pi) % (2 * math.pi) - math.pi
-		local turn = LockRules.softTurn(K, off, idle, CameraController.motion.lean, dt)
+		local S = K.soft
+		-- you turned the camera away from it: let go (soft lock Mix, 2026-11-21)
+		if idle == 0 and S.release and math.abs(off) > math.rad(S.release) then
+			releasedId, releasedUntil = softId, os.clock() + (S.releaseFor or 0)
+			softId, softPos = nil, nil
+			ourYaw = yaw
+			return
+		end
+		local fighting = os.clock() - ((CombatClient :: any).lastUse or -math.huge) < (S.fight or 0)
+		local motion = CameraController.motion.lean * (if fighting then S.fightTurn or 1 else 1)
+		local turn = LockRules.softTurn(K, off, idle, motion, dt)
 		if turn ~= 0 then
 			local pivot = focus
 			cam.CFrame = CFrame.new(pivot) * CFrame.Angles(0, turn, 0) * CFrame.new(-pivot) * cam.CFrame

@@ -2825,3 +2825,7 @@ pins at every spawn, safehouse, beacon and mission site, the ground band, privat
 828. YANK (Swing rank 3, Yank picked): on the ground put the crosshair on a robot, a bin and a car and press F: each flies in and is held; in the air (not swinging) with the crosshair right on one, F yanks too, anything else shoots a line; a robot behind a kerb or a car still ends in your hands.
 829. HULK CLIMB: Leaping: grab a tall wall and hold Space: each bound rises about 48 studs (54 at rank 4) with a short weighty grab between, vaulting over the top; no pull-back.
 830. TWO-HANDED ARMS: with the Greatsword, Great Axe, Warhammer, Spear, Scythe, Bo Staff, Blaster Rifle and Crossbow play every combo and Z X C V move: no wrist bends back or spins, no elbow flips mid-swing, the left hand stays on the hilt or shaft; the first swing of each weapon after joining has no hitch.
+843. Safehouse room 1 with a melee hero: each Crane Trooper swoops down beside you after its burst (hit it then), drops to the ground when hit, never runs away; the fight is winnable at level 3 without dying.
+844. Safehouse security line: 3 turrets, and walking through takes a fraction of the health it did.
+845. Hold block facing a Trooper and a Burglar Bot: hits barely scratch you (90% off) and the Guard ring lasts about 5 big hits.
+846. Soft lock: attack a robot and turn slowly: the lock stays on it a bit wider; flick the camera away: it lets go and picks what's in front.

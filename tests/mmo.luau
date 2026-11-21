@@ -17,8 +17,8 @@ return function(T: any)
 
 	test("H1: spec numbers for block, breakers, interrupts and the perfect block", function()
 		check(
-			G.block.cut == 0.7 and G.block.moveMult == 0.5 and G.block.front == 180,
-			"70% less, half speed, front half"
+			G.block.cut == 0.9 and G.block.moveMult == 0.5 and G.block.front == 180,
+			'90% less (nate 2026-11-21: "block should block way more damage"), half speed, front half'
 		)
 		check(
 			G.block.guardMax == 100 and G.block.refill == 25 and G.block.refillDelay == 1,
@@ -44,9 +44,9 @@ return function(T: any)
 		-- a normal hit after the perfect window: 70% less, no knockback, Guard drains
 		local r = GuardMath.resolve(G, st, { damage = 100, maxHealth = 1000, coeff = 1.2, front = true }, 1)
 		check(r.outcome == "blocked", "a normal hit is blocked")
-		near(r.mult, 0.3, 1e-9, "70% less damage")
+		near(r.mult, 0.1, 1e-9, "90% less damage")
 		check(r.noKnock, "no knockback when blocked")
-		near(GuardMath.guard(G, st, 1), 90, 1e-9, "Guard drains by the hit's share of health x 100")
+		near(GuardMath.guard(G, st, 1), 94, 1e-9, "Guard drains by the hit's share of health x 60")
 		-- from behind: a plain hit
 		local back =
 			GuardMath.resolve(G, st, { damage = 100, maxHealth = 1000, coeff = 1.2, front = false }, 1.1)
@@ -79,24 +79,24 @@ return function(T: any)
 		local st = GuardMath.new(G, 0)
 		GuardMath.setBlock(G, st, true, 0)
 		local r
-		for i = 1, 3 do
+		for i = 1, 5 do
 			r = GuardMath.resolve(G, st, { damage = 300, maxHealth = 1000, coeff = 1, front = true }, i)
 		end
-		check(r.outcome == "blocked", "three 30% hits are blocked")
-		near(GuardMath.guard(G, st, 3), 10, 1e-9, "Guard at 10")
-		r = GuardMath.resolve(G, st, { damage = 300, maxHealth = 1000, coeff = 1, front = true }, 4)
+		check(r.outcome == "blocked", "five 30% hits are blocked (each costs 18 Guard)")
+		near(GuardMath.guard(G, st, 5), 10, 1e-9, "Guard at 10")
+		r = GuardMath.resolve(G, st, { damage = 300, maxHealth = 1000, coeff = 1, front = true }, 6)
 		check(r.outcome == "shatter" and r.guardOut == true and r.mult == 1, "Guard at 0 shatters")
-		near(GuardMath.guard(G, st, 4.9), 0, 1e-9, "no refill inside the 1 s delay")
-		near(GuardMath.guard(G, st, 5.0), 0, 1e-9, "refill starts after 1 s")
-		near(GuardMath.guard(G, st, 6.0), 25, 1e-9, "25 a second")
-		near(GuardMath.guard(G, st, 20), 100, 1e-9, "capped at 100")
-		check(select(2, GuardMath.setBlock(G, st, true, 5.1)) == "low", "too little Guard to start a block")
+		near(GuardMath.guard(G, st, 6.9), 0, 1e-9, "no refill inside the 1 s delay")
+		near(GuardMath.guard(G, st, 7.0), 0, 1e-9, "refill starts after 1 s")
+		near(GuardMath.guard(G, st, 8.0), 25, 1e-9, "25 a second")
+		near(GuardMath.guard(G, st, 22), 100, 1e-9, "capped at 100")
+		check(select(2, GuardMath.setBlock(G, st, true, 7.1)) == "low", "too little Guard to start a block")
 		local st2 = GuardMath.new(G, 0)
 		GuardMath.setBlock(G, st2, true, 0)
 		GuardMath.resolve(G, st2, { damage = 200, maxHealth = 1000, coeff = 1, front = true }, 1)
-		near(GuardMath.guard(G, st2, 5), 80, 1e-9, "no refill while the block is held")
+		near(GuardMath.guard(G, st2, 5), 88, 1e-9, "no refill while the block is held")
 		GuardMath.setBlock(G, st2, false, 5)
-		near(GuardMath.guard(G, st2, 6.5), 80 + 0.5 * 25, 1e-9, "refills 1 s after letting go")
+		near(GuardMath.guard(G, st2, 6.4), 88 + 0.4 * 25, 1e-9, "refills 1 s after letting go")
 		check(
 			select(2, GuardMath.setBlock(G, GuardMath.new(G), true, 0, { safe = true })) == "safe",
 			"no block in a safehouse"
@@ -151,7 +151,7 @@ return function(T: any)
 		check(r.outcome == "blocked", "a compressed PvP hit is blocked like any other")
 		near(
 			GuardMath.guard(G, st, 1),
-			100 - compressed / 1000 * 100,
+			100 - compressed / 1000 * G.block.drainScale,
 			1e-6,
 			"Guard drains by the compressed hit"
 		)

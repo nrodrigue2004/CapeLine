@@ -680,6 +680,12 @@ function EnemySim.damage(
 	local cfg = e.cfg
 	local flag = EnemySim.HIT
 	local dealt = amount * (1 - (cfg.mitigation or 0))
+	-- a fair flyer staggers down to the ground when hit (at most once each staggerEvery s; 2026-11-21)
+	local fair = cfg.fair
+	if fair and amount > 0 and sim.now >= ((e :: any).staggerReady or 0) then
+		(e :: any).staggerUntil = sim.now + fair.stagger;
+		(e :: any).staggerReady = sim.now + fair.staggerEvery
+	end
 	if amount == math.huge then
 		dealt = math.huge
 	elseif shieldUp(sim, e) then
@@ -1383,6 +1389,35 @@ local function thinkFlyer(
 	local cfg = e.cfg
 	local now = sim.now
 	local dive = cfg.dive
+	local fair = cfg.fair
+	-- a fair flyer (the Crane Trooper, 2026-11-21): staggered by a hit, it sinks to the ground and hangs there
+	if fair and (e :: any).staggerUntil and (e :: any).staggerUntil > now then
+		e.state = EnemySim.ATTACK
+		local floorY = sim.heightAt(e.x, e.z, e.y)
+		e.y = math.max(floorY + 2.5, e.y - 40 * dt)
+		e.vx, e.vy, e.vz = 0, 0, 0
+		return
+	end
+	-- and after each burst it swoops in beside its hero, at the hero's height, and reloads there
+	if fair and target and (e :: any).settleUntil and (e :: any).settleUntil > now then
+		e.state = EnemySim.ATTACK
+		if canMove then
+			local ox, oz = e.x - target.x, e.z - target.z
+			local ol = math.max(1, math.sqrt(ox * ox + oz * oz))
+			local fl = sim.heightAt(target.x, target.z, target.y)
+			moveToward(
+				sim,
+				e,
+				target.x + ox / ol * fair.settleRange,
+				math.max(target.y + 1, fl + 2.5),
+				target.z + oz / ol * fair.settleRange,
+				speed * 1.6,
+				dt
+			)
+		end
+		e.yaw = yawTo(target.x - e.x, target.z - e.z)
+		return
+	end
 	-- Radiant's dive: the ring showed for the windup; now it drops to the spot and strikes (even if its hero left)
 	if dive and e.windupUntil > 0 then
 		e.state = EnemySim.ATTACK
@@ -1445,8 +1480,9 @@ local function thinkFlyer(
 		local ol = math.max(1, math.sqrt(ox * ox + oz * oz))
 		local want = math.clamp(ol, cfg.orbit.min, cfg.orbit.max)
 		local tangX, tangZ = -oz / ol * e.orbitDir, ox / ol * e.orbitDir
-		local px = target.x + ox / ol * want + tangX * 12
-		local pz = target.z + oz / ol * want + tangZ * 12
+		local side = if fair then fair.strafe else 12
+		local px = target.x + ox / ol * want + tangX * side
+		local pz = target.z + oz / ol * want + tangZ * side
 		moveToward(sim, e, px, math.max(target.y + 6, floor + 6), pz, speed, dt)
 	end
 	e.yaw = yawTo(target.x - e.x, target.z - e.z)
@@ -1487,6 +1523,9 @@ local function thinkFlyer(
 		)
 		e.burstLeft -= 1
 		e.nextShot = now + cfg.burst.gap
+		if fair and e.burstLeft <= 0 then
+			(e :: any).settleUntil = now + fair.settle
+		end
 	end
 	local net = cfg.net
 	-- (only at a hero still in the air: in the moment it keeps a landed hero, it shoots but never nets)
