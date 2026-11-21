@@ -396,10 +396,10 @@ return function(T: any)
 		check(HeroAnim.BASIC_CLIPS.Dark and #HeroAnim.BASIC_CLIPS.Dark == 2, "a left and right ink flick")
 		check(HeroAnim.PATH_CLIPS.Dark ~= nil, "a fallback for new rows")
 		-- icons: a fresh sheet after every uploaded one
-		local sheet = #Config.Icons.sheets
+		local sheet = 15 -- a later path's sheet may follow (Morph's 16, 2026-11-21)
 		for _, id in DARK do
 			local ic = Config.Icons.ability[id]
-			check(ic ~= nil and ic[1] == sheet, id .. " is on the new last sheet")
+			check(ic ~= nil and ic[1] == sheet, id .. " is on sheet 15")
 		end
 		check(Config.Icons.sheets[sheet].file == "icons_" .. sheet .. ".png", "the sheet's file")
 		check(sheet >= 15, "after the Rogue rework's sheet 14")

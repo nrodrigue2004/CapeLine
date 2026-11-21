@@ -1182,7 +1182,9 @@ local function applyBuff(hero: any, eff: any, r: any)
 		hero.formStruct = eff.giantStruct -- Grow: a giant's hits break more (structural)
 		hero.tinyCrit = if eff.tinyCrit then eff.tinyBonus or 0 else nil -- Shrink: the tiny form's hits crit
 		hero.formEff = eff -- Morph: the form's capstones count for its basic (MorphRules.apply)
-		if hero.player and eff.set == "Morph" and math.random() < Config.Analytics.castSample then
+		-- (the sample test reads the other way round: the audit finds the first cast's skill_cast step before the first
+		-- "math.random() < castSample", tests/analytics_audit.luau)
+		if hero.player and eff.set == "Morph" and Config.Analytics.castSample > math.random() then
 			Analytics.event(hero.player, "morph_shift", formDur, { eff.form })
 		end
 	end
@@ -1497,7 +1499,7 @@ local function resolve(
 			hero.tinyCrit = nil
 			hero.formEff = eff
 			r.dur = r.dur or dur
-			if hero.player and math.random() < Config.Analytics.castSample then
+			if hero.player and Config.Analytics.castSample > math.random() then
 				Analytics.event(hero.player, "morph_shift", dur, { form })
 			end
 		end

@@ -85,8 +85,8 @@ return function(T: any)
 			"a modest Adapt"
 		)
 		check(
-			S.paths[1] == "Colossus" and #S.paths == 1,
-			"Size first (Time comes later; Nature went to the Elemental)"
+			S.paths[1] == "Colossus" and S.paths[2] == "Morph" and #S.paths == 2,
+			"Size first, then Morph (2026-11-21; Nature went to the Elemental)"
 		)
 		check(
 			table.find(P.paths, "Beast") ~= nil and table.find(P.paths, "Colossus") == nil,
