@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 152
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 160
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -32,6 +32,8 @@ return {
 			sparkle = { parts = 0, fx = { star = 2 } }, -- twinkles left behind
 			smoke = { parts = 0, fx = { smoke = 2 } }, -- a smoke streak
 			vine = { parts = 5, fx = { leaf = 1 } }, -- a thorny vine twists along behind (Nature)
+			ticks = { parts = 5, fx = { chime = 1 } }, -- clock ticks stand along the flight and blink out in turn (Time)
+			ghost = { parts = 4, fx = { sand = 2 } }, -- see-through afterimages of the hero fade in a row (Time)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -55,6 +57,13 @@ return {
 			thorns = { parts = 6, fx = { leaf = 2 } }, -- hooked thorns jab up out of the ground round the target
 			roots = { parts = 4, fx = { dust = 2, rock = 2 } }, -- gnarled roots arch up out of the ground and sink
 			spores = { parts = 3, fx = { pollen = 6 } }, -- puffballs burst into a golden spore cloud
+			-- Time (2026-11-21)
+			clock = { parts = 3, fx = { chime = 2 } }, -- a small clock face stands on the hit, its hand sweeps back
+			ripple = { parts = 3, fx = { sand = 2 } }, -- rings of bent air ripple out flat and slow
+			gears = { parts = 5, fx = { chime = 1 } }, -- gears spin out of the hit and slow to a stop
+			stillframe = { parts = 4, fx = { glow = 1 } }, -- a still frame's corners snap round the target
+			sand = { parts = 2, fx = { sand = 8 } }, -- a burst of golden sand, a grain cloud that hangs
+			rust = { parts = 5, fx = { dust = 3 } }, -- orange rust flakes peel off and drift down
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -73,6 +82,8 @@ return {
 			rune = { parts = 1, fx = { glyph = 1 } }, -- a glyph circle stands before the hand
 			dust = { parts = 0, fx = { dust = 4, rock = 2 } }, -- dust and pebbles kick up
 			blossom = { parts = 6, fx = { petal = 3 } }, -- petals swirl up round the body (Nature)
+			hourglass = { parts = 3, fx = { sand = 3 } }, -- an hourglass turns over before the chest (Time)
+			gears = { parts = 4, fx = { chime = 1 } }, -- gears mesh and spin round the hand (Time)
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -263,5 +274,15 @@ return {
 		PollenBurst = { flair = "burst", hit = "spores", cast = "pollen", size = 1.3 },
 		HeartwoodBloom = { flair = "spin", hit = "bloom", cast = "bark" },
 		ElderwoodRising = { flair = "sigil", hit = "starburst", screen = "bars", size = 1.5 },
+		-- Time (2026-11-21): every move its own flair, hit and trail over the path's clock hands, clock faces and dial;
+		-- the moves that need their own flourish swap it (freeze, rewind, haste, rust)
+		SecondHand = { flair = "flash", hit = "clock", trail = "ticks", size = 0.8 },
+		SkipAhead = { flair = "hourglass", hit = "ripple", trail = "ghost" },
+		DilationDome = { flair = "rune", hit = "gears", size = 1.2 },
+		FrozenMoment = { flair = "lines", hit = "stillframe", trail = "spiral", cast = "freeze" },
+		Rewind = { flair = "spin", hit = "sand", cast = "rewind" },
+		Quickening = { flair = "gears", hit = "ring", cast = "haste" },
+		RustOfAges = { flair = "crack", hit = "rust", cast = "rust", size = 1.2 },
+		ZeroHour = { flair = "sigil", hit = "starburst", screen = "grey", size = 1.5 },
 	},
 }

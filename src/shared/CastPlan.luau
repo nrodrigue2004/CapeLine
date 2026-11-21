@@ -406,6 +406,9 @@ function CastPlan.tickEff(eff: any, f: any): any
 		slow = f.slow or eff.slow,
 		slot = eff.slot,
 		set = eff.set,
+		-- the Time path's PvP limits ride on every tick (Zero Hour, Dilation Dome: 2026-11-21)
+		pvpCC = eff.pvpCC,
+		pvpSlow = eff.pvpSlow,
 	}
 	if out.status == "pull" then
 		out.statusDur = f.tick + 0.1

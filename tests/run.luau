@@ -82,8 +82,8 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 152 abilities (19 paths) with unique network ids", function()
-	check(#Config.Abilities.order == 152, "152 abilities (Beast and Nature added 2026-11-21)")
+test("config: every module loads; 160 abilities (20 paths) with unique network ids", function()
+	check(#Config.Abilities.order == 160, "160 abilities (Beast, Nature and Time added 2026-11-21)")
 	local perSet = {}
 	for num, id in Config.Abilities.order do
 		local a = Config.Abilities.list[id]
@@ -653,15 +653,16 @@ local SHAPES = {
 }
 
 test(
-	"M2: 19 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
+	"M2: 20 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 19
+			#AB.sets == 20
 				and AB.sets[1] == "Volt"
 				and AB.sets[17] == "Light"
 				and AB.sets[18] == "Colossus"
-				and AB.sets[19] == "Nature",
-			"19 paths, Storm first, Light then the Shapeshifter's Size, then Nature last"
+				and AB.sets[19] == "Nature"
+				and AB.sets[20] == "Time",
+			"20 paths, Storm first, Light then the Shapeshifter's Size, Nature, then Time last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -7533,7 +7534,7 @@ test(
 test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 152, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 160, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7866,6 +7867,7 @@ test(
 			dawn = "nova",
 			rampage = "field",
 			elderwood = "field",
+			zerohour = "field",
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7946,7 +7948,7 @@ test(
 				end
 			end
 		end
-		check(paths == 19, "19 paths")
+		check(paths == 20, "20 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10085,7 +10087,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 		buffer.tostring(LookCodec.encode(back)) == buffer.tostring(LookCodec.encode(look)),
 		"and draws the exact look"
 	)
-	-- every one of the 19 paths maps to a style its brain knows, drawn in that path's look
+	-- every one of the 20 paths maps to a style its brain knows, drawn in that path's look
 	local brains = {
 		blaster = "flyer",
 		gunner = "sniper",
@@ -10111,7 +10113,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 19, "all 19 paths")
+	check(n == 20, "all 20 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
@@ -23425,7 +23427,9 @@ end);
 -- the Nature path (2026-11-21): the Elemental's 6th, its minions and party heal; ONLY="Nature"
 (require :: any)("./nature_test")({ test = test, check = check, Config = Config });
 -- eye beams and the Rage perk (2026-11-21, own file): ONLY="Eye beams" or ONLY="Rage"
-(require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config })
+(require :: any)("./beams_rage_test")({ test = test, check = check, Config = Config });
+-- the Time path (the Mystic's fifth): ONLY="Time path"
+(require :: any)("./time_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

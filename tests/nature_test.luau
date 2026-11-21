@@ -382,11 +382,11 @@ return function(T: any)
 		end
 		local basic = HeroAnim.BASIC_CLIPS.Nature
 		check(basic and #basic == 2, "a left and right thorn flick")
-		-- icons (sheet 10 is new: id 0 until nate's upload)
+		-- icons (sheet 10, uploaded; the Time path's sheet 11 came after it, 2026-11-21)
 		for _, id in NATURE do
 			local ic = Config.Icons.ability[id]
 			check(ic ~= nil and Config.Icons.sheets[ic[1]] ~= nil, id .. " has an icon cell")
-			check(ic ~= nil and ic[1] == #Config.Icons.sheets, id .. " is on the newest sheet")
+			check(ic ~= nil and ic[1] == 10, id .. " is on the Nature sheet")
 		end
 		-- sounds (PLACEHOLDER SOUND until its own recordings)
 		for _, m in { "cast", "super", "hit", "charge" } do

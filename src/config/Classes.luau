@@ -45,7 +45,9 @@ return {
 		damageMult = 0.9,
 		supportBonus = 0.25,
 		ccBonus = 0.20,
-		paths = { "Pulse", "Mind", "Spirit", "Light" },
+		-- Time fifth (nate 2026-11-21: "For mystic we can go dark, time, space, reality, soul."; Time first, the others
+		-- later; the 20th path id, so saves keep theirs)
+		paths = { "Pulse", "Mind", "Spirit", "Light", "Time" },
 		passive = { id = "Anchor", radius = 25, mitigation = 0.08 },
 	},
 	Shapeshifter = {
