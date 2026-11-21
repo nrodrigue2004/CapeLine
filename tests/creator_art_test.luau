@@ -714,4 +714,31 @@ return function(T: any)
 		end
 		check(total >= 418, "418 pieces or more in the eighteen tabs (" .. total .. ")")
 	end)
+	-- nate's playtest (2026-11-21: "the faces show up on like the top corner of each head model but the middle one
+	-- is just the regular roblox smile"): a Decal on a mesh head follows the mesh's UVs, so the face is a SurfaceGui
+	-- flat on the head's front, and the decal under it (Roblox's default smile) stays clear
+	test("Creator art: every character's face is drawn flat on the head's front", function()
+		local ff = fs.readFile("src/shared/FlatFace.luau")
+		check(string.find(ff, 'Instance.new("Part")', 1, true) ~= nil, "a FaceCard part on the head's front")
+		check(
+			string.find(ff, "decal:GetPropertyChangedSignal(prop):Connect(copy)", 1, true) ~= nil,
+			"the card follows the head's face decal"
+		)
+		check(
+			string.find(ff, "SurfaceAppearance", 1, true) ~= nil,
+			"the head's own baked default face comes off"
+		)
+		for _, f in
+			{ "src/shared/LookKit.luau", "src/shared/NpcRig.luau", "src/server/Services/HeroBody.luau" }
+		do
+			local src = fs.readFile(f)
+			check(
+				string.find(src, "FlatFace.apply(", 1, true) ~= nil,
+				f .. " puts its faces through FlatFace"
+			)
+		end
+		local npc = fs.readFile("src/shared/NpcRig.luau")
+		local _, n = string.gsub(npc, "FlatFace%.apply%(", "")
+		check(n >= 2, "NpcRig's person faces and NpcRig.face both go flat (" .. n .. ")")
+	end)
 end

@@ -14,6 +14,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local NpcRig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NpcRig"))
 local AvatarRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AvatarRules"))
+local FlatFace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FlatFace"))
 
 local HeroBody = {}
 
@@ -83,6 +84,7 @@ function HeroBody.build(meshes: { [string]: MeshPart }): Model
 	face.Texture = "rbxasset://textures/face.png" -- Roblox's built-in default face
 	face.Face = Enum.NormalId.Front
 	face.Parent = model:FindFirstChild("Head")
+	FlatFace.apply(model:FindFirstChild("Head"))
 
 	local hum = Instance.new("Humanoid")
 	hum.RigType = Enum.HumanoidRigType.R15
@@ -126,6 +128,7 @@ function HeroBody.robloxBody(): Model?
 			p.CanCollide = SOLID[p.Name] == true
 		end
 	end
+	FlatFace.apply(model:FindFirstChild("Head")) -- Roblox's mesh head maps a decal into a corner (Shared.FlatFace)
 	model.Name = "StarterCharacter"
 	-- the same 15 meshes for the characters the game draws itself (NpcRig: robots, citizens, quest people),
 	-- so they wear real Shirt and Pants like the heroes (nate's playtest, 2026-11-19)

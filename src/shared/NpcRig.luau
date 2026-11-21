@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RigMath = require(script.Parent.RigMath)
 local ClothesMap = require(script.Parent.ClothesMap)
 local MeshFix = require(script.Parent.MeshFix)
+local FlatFace = require(script.Parent.FlatFace)
 
 local NpcRig = {}
 
@@ -599,6 +600,7 @@ function NpcRig.person(
 	face.Texture = NpcRig.catalogFace(seed) or "rbxasset://textures/face.png"
 	face.Face = Enum.NormalId.Front
 	face.Parent = head
+	FlatFace.apply(head) -- flat on the head's front (Shared.FlatFace: the mesh head's UVs put a decal in a corner)
 	if hair then
 		local h = Instance.new("Part")
 		h.Name = "Hair"
@@ -739,6 +741,7 @@ function NpcRig.face(rig: Rig, image: string): Decal
 	-- (a shell head turned by its import, Shared.MeshFix, faces the world's front with its Back face)
 	d.Face = if MeshFix.of(rig.parts.Head) == CFrame.identity then Enum.NormalId.Front else Enum.NormalId.Back
 	d.Parent = rig.parts.Head
+	FlatFace.apply(rig.parts.Head)
 	return d
 end
 
