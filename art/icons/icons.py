@@ -51,6 +51,7 @@ import symbols_dark  # noqa: E402,F401  (the Dark path's symbols, 2026-11-21)
 import symbols_sound  # noqa: E402,F401  (the Sound path's symbols, 2026-11-21)
 import symbols_morph  # noqa: E402,F401  (the Morph path's symbols, 2026-11-21)
 import symbols_reality  # noqa: E402,F401  (the Reality path's symbols, 2026-11-21)
+import symbols_magnet  # noqa: E402,F401  (the Magnetism path's symbols, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -173,6 +174,9 @@ ABILITY = {
     "PanelPop": "re_panelpop", "UnrealStep": "re_unrealstep", "RubberReality": "re_rubberreality",
     "FlipPanel": "re_flippanel", "SketchDrop": "re_sketchdrop", "GlitchSlice": "re_glitchslice",
     "WhatIfDouble": "re_whatif", "PageTear": "re_pagetear",
+    # Magnetism (2026-11-21, the Elemental's eighth path, id Magnet)
+    "LodestoneShot": "mg_lodestone", "ScrapSurf": "mg_surf", "Attract": "mg_attract", "PolarityFlip": "mg_flip",
+    "ScrapOrbit": "mg_orbit", "PlateRipper": "mg_ripper", "RepelWave": "mg_repel", "IronMaelstrom": "mg_maelstrom",
 }
 
 WEAPON = {
@@ -236,6 +240,7 @@ PATH_BG = {
     "Sound": (150, 45, 190),
     "Morph": (20, 150, 130),
     "Reality": (220, 35, 130),
+    "Magnet": (190, 35, 45),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -345,6 +350,12 @@ def motif(path, S, c):
         # a comic panel's ink border just inside the rim, cut by a gutter line
         S.arc(50, 50, 44, 0, 360, 3, c)
         S.line([(14, 64), (86, 36)], 3, c)
+    elif path == "Magnet":
+        # curved field lines bowing round the disc's lower rim, a blue pole dot at each end
+        for k in range(3):
+            S.arc(50, 50, 38 + k * 4, 30, 150, 3, c, steps=16)
+        S.circle(50 + 42 * math.cos(math.radians(30)), 50 + 42 * math.sin(math.radians(30)), 4, c)
+        S.circle(50 + 42 * math.cos(math.radians(150)), 50 + 42 * math.sin(math.radians(150)), 4, c)
     elif path == "weapon":
         for i in range(-2, 4):
             S.line([(i * 30 - 10, 104), (i * 30 + 50, -4)], 7, c)
@@ -727,7 +738,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 192, len(abil)
+    assert len(abil) == 200, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -747,6 +758,8 @@ def build():
     morph_set = [a for a in abil if 176 < a["num"] <= 184]
     # and the Reality path (num 185 to 192, 2026-11-21) on its own fresh sheet after Morph's, the same way
     reality_set = [a for a in abil if 184 < a["num"] <= 192]
+    # and the Magnetism path (num 193 to 200, 2026-11-21) on its own fresh sheet after Reality's (sheet 19), the same way
+    magnet_set = [a for a in abil if 192 < a["num"] <= 200]
     assert len(weps) == 40, len(weps)
     # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
     new_weps = [w for w in weps if w[0] > 36]
@@ -898,6 +911,14 @@ def build():
                               a["set"]))
     assert len(cells_reality) == 8, [c[1] for c in cells_reality]
     placed += [(reality_at + i, c) for i, c in enumerate(cells_reality)]
+    # the Magnetism path (2026-11-21) on a fresh sheet after Reality's (sheet 19)
+    magnet_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_magnet = []
+    for a in magnet_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells_magnet.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
+    assert len(cells_magnet) == 8, [c[1] for c in cells_magnet]
+    placed += [(magnet_at + i, c) for i, c in enumerate(cells_magnet)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -915,7 +936,7 @@ def build():
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
     contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph +
-            cells_reality)
+            cells_reality + cells_magnet)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 184
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 192
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -50,6 +50,8 @@ return {
 			dotline = { parts = 5, fx = { halftone = 1 } }, -- halftone print dots pop along the flight (Reality)
 			pencil = { parts = 6, fx = { paperbit = 1 } }, -- a dashed pencil line is drawn and rubbed out (Reality)
 			glitchtrail = { parts = 5, fx = { glitchbit = 1 } }, -- shifted-colour slabs jitter and blink out (Reality)
+			filingstream = { parts = 4, fx = { filing = 2 } }, -- iron filings stream along the flight in a spiral (Magnetism)
+			polarline = { parts = 5, fx = { polar = 1 } }, -- a red-to-blue field line strings out behind and snaps (Magnetism)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -132,6 +134,15 @@ return {
 			pawprint = { parts = 5, fx = { fur = 4, dust = 2 } }, -- a giant four-toed paw print pressed into the ground
 			hornburst = { parts = 5, fx = { rock = 3, dust = 3 } }, -- a V of cracks splits out ahead, horns' gleam
 			snatch = { parts = 5, fx = { puff = 2 } }, -- a tendril coils round the target and cinches tight
+			-- Magnetism (2026-11-21)
+			filingburst = { parts = 4, fx = { filing = 3 } }, -- filings burst out and snap back into a spiral on the hit
+			scrapkick = { parts = 5, fx = { chip = 2, polar = 1 } }, -- scrap bits kicked out round the plate's take-off
+			magclamp = { parts = 4, fx = { filing = 2, polar = 1 } }, -- two blue horseshoe jaws clamp on the target
+			polarclash = { parts = 5, fx = { polar = 3, chip = 1 } }, -- a red and a blue disc slam together, KLANK
+			grind = { parts = 4, fx = { filing = 2, spark = 1 } }, -- scrap grinds the target, sparks fly
+			platepeel = { parts = 6, fx = { chip = 2 } }, -- armour plates peel off the target and spin away
+			repelblast = { parts = 3, fx = { polar = 2, dust = 2 } }, -- a red shove ring bursts outward
+			scrapcrush = { parts = 6, fx = { chip = 3, rock = 2 } }, -- crushed scrap crumples together and falls
 			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
 			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
 			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
@@ -197,6 +208,14 @@ return {
 			glitch = { parts = 4, fx = { glitchbit = 2 } }, -- the body's outline jumps aside in shifted copies
 			paperfold = { parts = 3, fx = { paperbit = 2 } }, -- a paper sheet folds open like a pop-up book
 			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
+			-- Magnetism (2026-11-21)
+			polarsnap = { parts = 3, fx = { polar = 2 } }, -- red and blue palms snap together, a glint between them
+			plateyank = { parts = 3, fx = { chip = 2 } }, -- a scrap plate tears up out of the street to the feet
+			bluepole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a blue pole glows in the open palm, lines bend in
+			polarswap = { parts = 4, fx = { polar = 2 } }, -- a red and a blue orb swap round the hand
+			scraprise = { parts = 5, fx = { chip = 2 } }, -- bolts and hubcaps lift off the ground round the hero
+			ripclaw = { parts = 4, fx = { filing = 2 } }, -- field-line claws hook out of the hand and pull back
+			redpole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a red pole flares between both thrust palms
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -444,5 +463,16 @@ return {
 		},
 		WhatIfDouble = { flair = "paperfold", hit = "cardboard", cast = "cutout" },
 		PageTear = { flair = "pagecurl", hit = "papertear", screen = "comicpage", size = 1.5 },
+		-- Magnetism (2026-11-21): every move its own flair, hit and trail over the path's lodestone slugs, filing marks
+		-- and horseshoe glow; the moves that need their own flourish swap it (attract lines, polarity orbs, the scrap
+		-- ring, the rip field, the push)
+		LodestoneShot = { flair = "polarsnap", hit = "filingburst", trail = "filingstream", size = 0.8 },
+		ScrapSurf = { flair = "plateyank", hit = "scrapkick" },
+		Attract = { flair = "bluepole", hit = "magclamp", cast = "attractlines" },
+		PolarityFlip = { flair = "polarswap", hit = "polarclash", trail = "polarline", cast = "polarity" },
+		ScrapOrbit = { flair = "scraprise", hit = "grind", cast = "scrapring" },
+		PlateRipper = { flair = "ripclaw", hit = "platepeel", cast = "ripfield", size = 1.1 },
+		RepelWave = { flair = "redpole", hit = "repelblast", cast = "repelpush", size = 1.2 },
+		IronMaelstrom = { flair = "burst", hit = "scrapcrush", screen = "fieldlines", size = 1.5 },
 	},
 }

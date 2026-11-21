@@ -247,6 +247,7 @@ FxPlan.HEADS = {
 	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
 	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
+	"lodestone", -- Magnetism (2026-11-21): a spun slug of iron filings, half red and half blue, a spiral behind it
 }
 FxPlan.MARKS = {
 	"none",
@@ -278,6 +279,7 @@ FxPlan.MARKS = {
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
+	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
 }
 FxPlan.CASTS = {
 	"none",
@@ -360,14 +362,36 @@ FxPlan.CASTS = {
 	"sketchcar",
 	"glitchcut",
 	"cutout",
+	-- Magnetism (2026-11-21): a horseshoe of red and blue glows between the hands (the path's), blue field lines bend
+	-- into the open palm (Attract), a red and a blue orb swap round the hand (Polarity Flip), a ring of scrap lifts and
+	-- starts to turn (Scrap Orbit), a churning red and blue field opens at the aim (Plate Ripper), a red shove ring
+	-- pushes out of both palms (Repel Wave)
+	"poles",
+	"attractlines",
+	"polarity",
+	"scrapring",
+	"ripfield",
+	"repelpush",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
 -- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
-FxPlan.DASHES =
-	{ "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "stampede", "sketch" }
+-- fieldline (Magnetism, 2026-11-21): red and blue field lines arc over where the hero went
+FxPlan.DASHES = {
+	"none",
+	"afterimage",
+	"plow",
+	"trail",
+	"smoke",
+	"fold",
+	"swap",
+	"sonicboom",
+	"stampede",
+	"sketch",
+	"fieldline",
+}
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -394,6 +418,7 @@ FxPlan.PIECES = {
 	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
+	"scrap", -- Magnetism (2026-11-21): a bent plate of scrap metal with a rivet
 }
 FxPlan.SUPERS = {
 	"none",
@@ -425,6 +450,7 @@ FxPlan.SUPERS = {
 	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
 	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
+	"maelstrom", -- Magnetism Iron Maelstrom (2026-11-21): a vortex of field lines crushes cars and robots into a ball
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -496,6 +522,8 @@ FxPlan.TRAILS = {
 	"dotline", -- Reality (2026-11-21): a line of halftone print dots pops along the flight
 	"pencil", -- Reality: a dashed pencil line is drawn along the way and rubbed out
 	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
+	"filingstream", -- Magnetism (2026-11-21): iron filings stream along the flight in a spiral
+	"polarline", -- Magnetism: a red-to-blue field line strings out behind and snaps
 }
 FxPlan.HITS = {
 	"none",
@@ -595,6 +623,16 @@ FxPlan.HITS = {
 	"pixels",
 	"cardboard",
 	"papertear",
+	-- Magnetism (2026-11-21): filings bursting into a spiral, scrap kicked out, blue jaws clamping, a red and a blue
+	-- disc slamming together, scrap grinding, armour plates peeling, a red shove ring, crushed scrap
+	"filingburst",
+	"scrapkick",
+	"magclamp",
+	"polarclash",
+	"grind",
+	"platepeel",
+	"repelblast",
+	"scrapcrush",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -647,6 +685,13 @@ FxPlan.FLAIRS = {
 	"glitch", -- Reality: the body's outline jumps aside in colour-shifted copies
 	"paperfold", -- Reality: a paper sheet folds open beside the hero like a pop-up book
 	"pagecurl", -- Reality: a giant page corner curls up behind the hero
+	"polarsnap", -- Magnetism (2026-11-21): red and blue palms snap together, a glint between them
+	"plateyank", -- Magnetism: a scrap plate tears up out of the street to the feet
+	"bluepole", -- Magnetism: a blue pole glows in the open palm
+	"polarswap", -- Magnetism: a red and a blue orb swap round the hand
+	"scraprise", -- Magnetism: bolts and hubcaps lift off the ground round the hero
+	"ripclaw", -- Magnetism: field-line claws hook out of the hand and pull back
+	"redpole", -- Magnetism: a red pole flares between both thrust palms
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
@@ -669,6 +714,7 @@ FxPlan.SCREENS = {
 	"equalizer",
 	"roar",
 	"comicpage",
+	"fieldlines", -- Magnetism Iron Maelstrom (2026-11-21): curved field lines sweep in from the screen's edges
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)

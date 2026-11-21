@@ -16,8 +16,8 @@ return {
 		basicRange = 60,
 		-- Nature sixth (nate 2026-11-21: "a power with plants maybe. nature."; the 19th path id, so saves keep theirs);
 		-- Sound seventh (nate 2026-11-21: "missing shapeshifting, sound, energy, magnetism", the Mix pick; appended to
-		-- Abilities.sets, so saves keep theirs)
-		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature", "Sound" },
+		-- Abilities.sets, so saves keep theirs); Magnetism eighth (the same message and pick, id Magnet, appended too)
+		paths = { "Volt", "Frost", "Fire", "Earth", "Tide", "Nature", "Sound", "Magnet" },
 		-- Attunement: every 5th hit is 30% stronger (drawn as a crit)
 		passive = { id = "Attunement", everyNth = 5, bonus = 0.30 },
 	},

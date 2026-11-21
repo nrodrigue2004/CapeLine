@@ -64,6 +64,7 @@ ProfileSchema.PATHS = {
 	"Sound", -- the Elemental's seventh path (2026-11-21), last for the same reason: no migration
 	"Morph", -- the Shapeshifter's second path (2026-11-21), last for the same reason: no migration
 	"Reality", -- the Mystic's seventh path (2026-11-21), last for the same reason: no migration
+	"Magnet", -- Magnetism, the Elemental's eighth path (2026-11-21), last for the same reason: no migration
 }
 -- each path's archetype, from Config.Classes (a Colossus hero is a Shapeshifter since save v17)
 local PATH_ARCH = {}

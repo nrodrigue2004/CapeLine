@@ -696,7 +696,8 @@ add(35, "CrescentWave", {
 	cap = { name = "Cross Wave", set = { twin = true } },
 })
 add(36, "RisingBlade", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (Crescent Wave keeps the Swordsman's charge-up; Rising Blade gave its charge to Magnetism's Repel Wave,
+	-- 2026-11-21, so the count stays in range)
 	set = "Blade",
 	slot = "skill",
 	name = "Rising Blade",
@@ -4112,6 +4113,232 @@ add(192, "PageTear", {
 	cap = { name = "Final Draft", mul = { endCoeff = 1.3 } }, -- a mul: the super and rank scaling sit on endCoeff
 })
 
+---------------------------------------------------------------------------
+-- Magnetism (Elemental, 2026-11-21; nate: "I feel like we are missing shapeshifting, sound, energy, magnetism." He
+-- picked Mix, which puts Magnetism under the Elemental, its eighth path; id Magnet). The hero is a living magnet:
+-- red and blue poles glow in its palms, field lines bend round it and iron filings spiral where it points. Robots
+-- are machines, so this is the path that feels best against them: shots of spun iron that bite harder on metal, a
+-- ride on a scrap-metal plate, a pull that drags robots (or, with none, the nearest car, lamp post or sign) in, a
+-- polarity flip that slams two robots together, a ring of scrap orbiting the hero, a field that rips the armour
+-- plates off and shows the endoskeleton, a repel wave that flings robots and street metal through walls
+-- (ThrowService and ImpactService, inside their caps), and Iron Maelstrom: a vortex that drags every car and robot
+-- in the block up into a crushing ball and hurls it down. Players are not metal: on a player each move is at most
+-- its damage and a short pull or slow (pvpCC). New row fields (CombatService, ThrowService, Shared.MagnetRules):
+--   metal        robots take that much more from it (machines); players nothing extra
+--   pullMetal    with no robot in it, the nearest street thing in the cone (a car too) is pulled into the hands
+--                (ThrowService.yank: then Basic swings it and a throw throws it)
+--   flip         Polarity Flip: up to `flip` robots within flipRadius of the one hit are pulled into it over
+--                flipTime s and all of them take clashCoeff (stun clashStun) where they meet; robots only
+--   strip        robots inside the field lose their armour plates: they take that much more damage for stripDur s
+--                and every device shows their endoskeleton meanwhile (EnemyRenderer.strip)
+--   fling        Repel Wave: up to `fling` street things in the cone (cars too) are hurled along the aim and
+--                smash through the walls they meet (ThrowService.fling, ImpactService.throwWall)
+--   vortex       Iron Maelstrom: up to `vortex` cars and props in the radius are dragged up into the ball and come
+--                down on the centre as the field ends (ThrowService.vortex: each one a throw's landing hit)
+---------------------------------------------------------------------------
+add(193, "LodestoneShot", {
+	set = "Magnet",
+	slot = "basic",
+	name = "Lodestone Shot",
+	shape = "bolt",
+	-- a slug of iron filings spun tight between the palms, red pole forward, flies down the aim and bursts into
+	-- filings on the hit; it bites harder on metal (robots)
+	coeff = 0.6,
+	cd = 0.5,
+	range = 50,
+	radius = 3,
+	metal = 0.15,
+	pts = 0,
+})
+add(194, "ScrapSurf", {
+	travel = true,
+	set = "Magnet",
+	slot = "skill",
+	name = "Scrap Surf",
+	shape = "ride",
+	ride = "surf",
+	-- the hero yanks a plate of scrap metal out of the street, jumps on and surfs it on a cushion of magnetism (along
+	-- streets, walls and water); the kick-off flings the robots round it aside
+	coeff = 0.7,
+	radius = 10,
+	status = "knockback",
+	knock = 10,
+	speed = 100,
+	duration = 5,
+	cd = 12,
+	pts = 9,
+	mods = {
+		{ name = "Long Surf", add = { duration = 2 } },
+		{ name = "Fast Plate", mul = { speed = 1.2 } },
+	},
+	cap = { name = "Shrapnel Wake", set = { trail = 0.35, trailRadius = 7, tick = 0.5 } },
+})
+add(195, "Attract", {
+	set = "Magnet",
+	slot = "skill",
+	name = "Attract",
+	shape = "cone",
+	-- the blue pole flares in an open palm: field lines bend through a cone and every robot in it is dragged in and
+	-- slams into the others at the hero's feet (endCoeff when they arrive, a daze). With no robot in it the pull
+	-- takes the nearest car, lamp post or sign in the cone into the hands instead (pullMetal)
+	coeff = 0.5,
+	cd = 9,
+	range = 34,
+	cone = 45,
+	status = "pull",
+	statusDur = 0.6,
+	pvpCC = 0.6, -- a flagged hero is pulled a short way at most
+	knockKind = "field", -- dragged in, never shoved off
+	endCoeff = 0.9,
+	status2 = "stun",
+	status2Dur = 0.8,
+	structDmg = 600,
+	pullMetal = true,
+	pts = 11,
+	mods = {
+		{ name = "Long Pull", mul = { range = 1.3 } },
+		{ name = "Wide Pull", mul = { cone = 1.3 } },
+	},
+	cap = { name = "Iron Grip", set = { endCoeff = 1.5, status2Dur = 1.3 } },
+})
+add(196, "PolarityFlip", {
+	set = "Magnet",
+	slot = "skill",
+	name = "Polarity Flip",
+	shape = "bolt",
+	-- a spark of polarity marks one robot red; the robots round it turn blue, and opposite poles attract: they are
+	-- yanked into it and everything slams together with a clang (flip, clashCoeff), the street cracking under them
+	coeff = 0.7,
+	cd = 11,
+	range = 50,
+	radius = 4,
+	status = "stun",
+	statusDur = 0.7,
+	pvpCC = 0.5,
+	flip = 3,
+	flipRadius = 22,
+	flipTime = 0.55,
+	clashCoeff = 1.5,
+	clashStun = 1,
+	structDmg = 1100,
+	pts = 12,
+	mods = {
+		{ name = "Wide Field", mul = { flipRadius = 1.3 } },
+		{ name = "Hard Clash", add = { clashCoeff = 0.4 } },
+	},
+	cap = { name = "Chain Reaction", set = { flip = 5, clashStun = 1.6 } },
+})
+add(197, "ScrapOrbit", {
+	set = "Magnet",
+	slot = "skill",
+	name = "Scrap Orbit",
+	shape = "field",
+	at = "self",
+	-- bolts, plates and hubcaps tear out of the street and orbit the hero in a ring: they soak up hits (a shield)
+	-- and grind every robot that comes close
+	coeff = 0.25,
+	cd = 16,
+	radius = 8,
+	duration = 6,
+	tick = 0.5,
+	buff = "shield",
+	value = 0.18,
+	pts = 11,
+	mods = {
+		{ name = "Thick Ring", add = { value = 0.06 } },
+		{ name = "Long Orbit", add = { duration = 2 } },
+	},
+	cap = { name = "Shrapnel Burst", set = { endCoeff = 1.4, endStatus = "knockback", endStatusDur = 0.5 } },
+})
+add(198, "PlateRipper", {
+	set = "Magnet",
+	slot = "skill",
+	name = "Plate Ripper",
+	shape = "field",
+	at = "aim",
+	-- the destruction pillar and the machines' bane: a churning field of red and blue rips the armour plates off
+	-- every robot inside (strip: they take more for stripDur s, the endoskeleton shows), tears panels off the
+	-- walls (tickStruct) and pins them slow
+	coeff = 0.2,
+	cd = 14,
+	range = 45,
+	radius = 14,
+	duration = 3,
+	tick = 0.5,
+	status = "slow",
+	slow = 0.6,
+	statusDur = 0.7,
+	strip = 0.2,
+	stripDur = 6,
+	tickStruct = 350,
+	structDmg = 1200,
+	pts = 13,
+	mods = {
+		{ name = "Wide Field", mul = { radius = 1.3 } },
+		{ name = "Deep Strip", add = { stripDur = 3 } },
+	},
+	-- the torn plates fly back in at the end, a storm of scrap
+	cap = { name = "Scrap Storm", set = { endCoeff = 1.6, strip = 0.3 } },
+})
+add(199, "RepelWave", {
+	charge = CHARGE, -- H2 charge-up power (Magnetism's one: hold to build the field; the Swordsman's Rising Blade gave its charge up)
+	set = "Magnet",
+	slot = "skill",
+	name = "Repel Wave",
+	shape = "cone",
+	-- both palms thrust and the red pole pushes: robots in the cone are hurled back through the walls behind them,
+	-- and up to `fling` cars, lamp posts and signs in it fly down the aim and smash through what they meet
+	coeff = 1.1,
+	cd = 10,
+	range = 28,
+	cone = 60,
+	status = "knockback",
+	knock = 22,
+	pvpCC = 0.5,
+	structDmg = 1400,
+	fling = 3,
+	pts = 12,
+	mods = {
+		{ name = "Long Wave", mul = { range = 1.3 } },
+		{ name = "Big Push", add = { knock = 6, fling = 1 } },
+	},
+	cap = { name = "Junk Cannon", set = { fling = 5, structDmg = 2200 } },
+})
+add(200, "IronMaelstrom", {
+	set = "Magnet",
+	slot = "super",
+	name = "Iron Maelstrom",
+	shape = "field",
+	at = "aim",
+	-- the Magnetism super (nate 2026-11-21: supers "crazy damage and destruction"): the hero lifts both arms and a
+	-- vortex of field lines opens over the street. Every robot in the block is dragged into it (pull) and grinds in
+	-- the swirl (coeff every tick), up to `vortex` cars and street things are torn loose and ride up into a crushing
+	-- ball of scrap, the walls round it are stripped panel by panel (tickStruct), and as it ends the whole ball is
+	-- hurled down on the centre: the landing wrecks the block (structDmg x superStructMult) and hits everything inside
+	-- (endCoeff). Players caught in it are pulled a short way once (pvpCC). x superMult at every rank.
+	coeff = 0.3,
+	cd = 100,
+	range = 60,
+	radius = 34,
+	duration = 3.4,
+	tick = 0.5,
+	status = "pull",
+	pvpCC = 0.6,
+	vortex = 6,
+	tickStruct = 700,
+	structDmg = 4800,
+	structAtEnd = true,
+	endCoeff = 4.6,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	pts = 20,
+	mods = {
+		{ name = "Wide Vortex", mul = { radius = 1.2 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "Crusher", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -4132,8 +4359,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 24 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph
-	-- and Reality 2026-11-21), in archetype order
+	-- the 25 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
+	-- Reality and Magnetism 2026-11-21), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -4160,6 +4387,7 @@ return {
 		"Sound", -- 22nd (the Elemental's seventh, 2026-11-21), last for the same reason
 		"Morph", -- 23rd (the Shapeshifter's second, 2026-11-21), last for the same reason
 		"Reality", -- 24th (the Mystic's seventh, 2026-11-21), last for the same reason
+		"Magnet", -- 25th (Magnetism, the Elemental's eighth, 2026-11-21), last for the same reason
 	},
 	setName = {
 		Volt = "Storm",
@@ -4186,6 +4414,7 @@ return {
 		Sound = "Sound",
 		Morph = "Morph",
 		Reality = "Reality",
+		Magnet = "Magnetism",
 	},
 	setColor = {
 		Volt = { 120, 210, 255 },
@@ -4212,6 +4441,7 @@ return {
 		Sound = { 225, 70, 255 }, -- a speaker's neon violet (Space is lilac, Mind pink; Volt and Tide stay blue)
 		Morph = { 20, 190, 160 }, -- chameleon teal (Soul is pale aqua, the Engineer mint, Beast yellow-green)
 		Reality = { 240, 40, 140 }, -- pop-art magenta ink (Mind is a soft pink; its accent is comic yellow)
+		Magnet = { 235, 45, 55 }, -- a horseshoe magnet's red pole (its accent the blue pole; Blade is pinker, Fire orange)
 	},
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
@@ -4268,6 +4498,7 @@ return {
 		Sound = { "Supersonic", "BassDrop" },
 		Morph = { "WildWings", "ProwlerShift" },
 		Reality = { "UnrealStep", "RubberReality" },
+		Magnet = { "ScrapSurf", "Attract" },
 	},
 	defaultLoadout = {
 		set = "Volt",

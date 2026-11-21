@@ -40,7 +40,7 @@ return function(T: any)
 	end
 
 	test("FX unique: every power has its own recipe, every name is drawn, weapon moves have none", function()
-		check(#powers == 192, "192 powers (got " .. #powers .. ")")
+		check(#powers == 200, "200 powers (got " .. #powers .. ")")
 		local n = 0
 		for id in M.moves do
 			n += 1
@@ -130,7 +130,7 @@ return function(T: any)
 				table.insert(t, set)
 			end
 			return t
-		end)() == 24, "24 paths")
+		end)() == 25, "25 paths")
 		for set, rows in byPath do
 			local p = F.paths[set]
 			local flairs, hits, trails, keys = {}, {}, {}, {}
