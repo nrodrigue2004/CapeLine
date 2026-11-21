@@ -90,6 +90,86 @@ FxPlan.SIGS = {
 	"skyrend",
 }
 
+-- The 36 original weapons' sigs (the effects-distinctness pass, 2026-11-21) each name one of these drawings
+-- (`draw`; Fx.WeaponSigFx has a RECIPE for each, tests check both sides), tuned by the row's knobs
+FxPlan.RECIPES = {
+	"arrow",
+	"aura",
+	"barrage",
+	"blast",
+	"bonk",
+	"bulwark",
+	"charge",
+	"chop",
+	"comeback",
+	"comet",
+	"crater",
+	"curve",
+	"cutstorm",
+	"cyclone",
+	"dent",
+	"dome",
+	"fanout",
+	"fence",
+	"fissure",
+	"flashstep",
+	"gale",
+	"ghosts",
+	"glint",
+	"guard",
+	"guillotine",
+	"lash",
+	"links",
+	"meteor",
+	"muzzle",
+	"needle",
+	"net",
+	"orbiters",
+	"pellets",
+	"pierce",
+	"pillar",
+	"pins",
+	"piston",
+	"pop",
+	"quake",
+	"quarrel",
+	"rain",
+	"rake",
+	"ram",
+	"rampart",
+	"ray",
+	"reap",
+	"ripple",
+	"scope",
+	"serpent",
+	"shatter",
+	"sigil",
+	"slash",
+	"smokebomb",
+	"spinner",
+	"spinring",
+	"split",
+	"streak",
+	"sweep",
+	"thincut",
+	"twister",
+	"vacuum",
+	"vault",
+	"wave",
+	"web",
+	"windmill",
+	"xcut",
+	"zap",
+}
+-- what a weapon sig row draws: its recipe, else (the arsenal 4) its own name
+function FxPlan.sigDraw(F: any, name: string): string?
+	local row = F.weaponSigs and F.weaponSigs[name]
+	if not row then
+		return nil
+	end
+	return row.draw or name
+end
+
 -- a signature's cost on a preset: particles and pieces for the cast, plus `targets` hits' own particles
 function FxPlan.sigCost(F: any, name: string, preset: string, targets: number?): (number, number)
 	local row = F.weaponSigs and F.weaponSigs[name]

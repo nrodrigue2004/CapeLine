@@ -23468,6 +23468,8 @@ end);
 (require :: any)("./rework_test")({ test = test, check = check, Config = Config });
 -- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
 (require :: any)("./weapons4_test")({ test = test, check = check, Config = Config });
+-- the weapon effects distinctness pass (2026-11-21, own file); ONLY="Weapon fx" runs just these
+(require :: any)("./weapon_fx_test")({ test = test, check = check, Config = Config });
 -- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
 (require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config });
 -- the Dark path (the Mystic's sixth, 2026-11-21): ONLY="Dark path"

@@ -218,6 +218,7 @@ return {
 		[1] = { -- Bare Fists
 			{
 				name = "Jab Combo",
+				sig = "fistJab",
 				shape = "arc",
 				coeff = 0.55,
 				hits = { 0.55, 0.55, 0.65, 1.0 },
@@ -227,6 +228,7 @@ return {
 			},
 			{
 				name = "Haymaker",
+				sig = "haymaker",
 				shape = "arc",
 				coeff = 1.6,
 				cd = 6,
@@ -238,6 +240,7 @@ return {
 			},
 			{
 				name = "Grab Slam",
+				sig = "grabSlam",
 				shape = "arc",
 				coeff = 2.0,
 				cd = 9,
@@ -247,9 +250,19 @@ return {
 				status = "knockup",
 				statusDur = 1.0,
 			},
-			{ name = "Rush Combo", shape = "dash", coeff = 1.4, cd = 10, range = 22, width = 6, time = 0.2 },
+			{
+				name = "Rush Combo",
+				sig = "rushCombo",
+				shape = "dash",
+				coeff = 1.4,
+				cd = 10,
+				range = 22,
+				width = 6,
+				time = 0.2,
+			},
 			{
 				name = "Ground Slam",
+				sig = "groundSlam",
 				shape = "nova",
 				coeff = 2.4,
 				cd = 16,
@@ -262,6 +275,7 @@ return {
 		[5] = { -- Sword
 			{
 				name = "Sword Combo",
+				sig = "swordCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.6,
@@ -272,6 +286,7 @@ return {
 			},
 			{
 				name = "Dash Cut",
+				sig = "dashCut",
 				shape = "dash",
 				sword = true,
 				coeff = 1.6,
@@ -282,6 +297,7 @@ return {
 			},
 			{
 				name = "Rising Slash",
+				sig = "risingSlash",
 				shape = "arc",
 				sword = true,
 				coeff = 1.7,
@@ -293,6 +309,7 @@ return {
 			},
 			{
 				name = "Blade Wave",
+				sig = "bladeWave",
 				shape = "line",
 				sword = true,
 				coeff = 1.8,
@@ -302,6 +319,7 @@ return {
 			},
 			{
 				name = "Whirl Strike",
+				sig = "whirlStrike",
 				shape = "nova",
 				sword = true,
 				coeff = 2.6,
@@ -313,6 +331,7 @@ return {
 		[11] = { -- Greatsword
 			{
 				name = "Cleave Combo",
+				sig = "cleaveCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.8,
@@ -323,6 +342,7 @@ return {
 			},
 			{
 				name = "Wide Sweep",
+				sig = "wideSweep",
 				shape = "arc",
 				sword = true,
 				coeff = 1.8,
@@ -335,6 +355,7 @@ return {
 			},
 			{
 				name = "Charged Overhead",
+				sig = "chargedOverhead",
 				shape = "line",
 				sword = true,
 				cast = 0.6,
@@ -346,6 +367,7 @@ return {
 			},
 			{
 				name = "Spin Cleave",
+				sig = "spinCleave",
 				shape = "arc",
 				sword = true,
 				coeff = 0.45,
@@ -358,6 +380,7 @@ return {
 			},
 			{
 				name = "Earth Splitter",
+				sig = "earthSplitter",
 				shape = "line",
 				sword = true,
 				cast = 0.5,
@@ -373,6 +396,7 @@ return {
 		[17] = { -- Twin Blades
 			{
 				name = "Flurry",
+				sig = "twinFlurry",
 				shape = "arc",
 				sword = true,
 				coeff = 0.45,
@@ -383,6 +407,7 @@ return {
 			},
 			{
 				name = "Cross Dash",
+				sig = "crossDash",
 				shape = "dash",
 				sword = true,
 				coeff = 1.4,
@@ -393,6 +418,7 @@ return {
 			},
 			{
 				name = "Whirlwind",
+				sig = "whirlwind",
 				shape = "arc",
 				sword = true,
 				coeff = 0.3,
@@ -405,6 +431,7 @@ return {
 			},
 			{
 				name = "Blade Toss",
+				sig = "bladeToss",
 				shape = "chain",
 				sword = true,
 				coeff = 1.3,
@@ -416,6 +443,7 @@ return {
 			},
 			{
 				name = "Phantom Rush",
+				sig = "phantomRush",
 				shape = "dash",
 				sword = true,
 				coeff = 2.6,
@@ -430,6 +458,7 @@ return {
 		[22] = { -- Round Shield
 			{
 				name = "Shield Bash",
+				sig = "shieldBash",
 				shape = "arc",
 				coeff = 0.6,
 				hits = { 0.6, 0.6, 0.7, 1.0 },
@@ -439,6 +468,7 @@ return {
 			},
 			{
 				name = "Brace Up",
+				sig = "braceUp",
 				shape = "buff",
 				coeff = 0,
 				cd = 10,
@@ -448,6 +478,7 @@ return {
 			},
 			{
 				name = "Bull Rush",
+				sig = "bullRush",
 				shape = "dash",
 				coeff = 1.4,
 				cd = 8,
@@ -460,6 +491,7 @@ return {
 			},
 			{
 				name = "Ricochet Disc",
+				sig = "ricochetDisc",
 				shape = "chain",
 				coeff = 1.4,
 				cd = 9,
@@ -470,6 +502,7 @@ return {
 			},
 			{
 				name = "Bulwark Slam",
+				sig = "bulwarkSlam",
 				shape = "nova",
 				coeff = 2.4,
 				cd = 16,
@@ -480,11 +513,37 @@ return {
 			},
 		},
 		[25] = { -- Blaster Pistol
-			{ name = "Quick Shot", shape = "bolt", coeff = 0.5, cd = 0.35, range = 60, radius = 3 },
-			{ name = "Charged Shot", shape = "line", cast = 0.5, coeff = 2.2, cd = 7, range = 70, width = 4 },
-			{ name = "Spread Shot", shape = "cone", coeff = 1.3, cd = 8, range = 30, cone = 50 },
+			{
+				name = "Quick Shot",
+				sig = "quickShot",
+				shape = "bolt",
+				coeff = 0.5,
+				cd = 0.35,
+				range = 60,
+				radius = 3,
+			},
+			{
+				name = "Charged Shot",
+				sig = "chargedShot",
+				shape = "line",
+				cast = 0.5,
+				coeff = 2.2,
+				cd = 7,
+				range = 70,
+				width = 4,
+			},
+			{
+				name = "Spread Shot",
+				sig = "spreadShot",
+				shape = "cone",
+				coeff = 1.3,
+				cd = 8,
+				range = 30,
+				cone = 50,
+			},
 			{
 				name = "Stun Round",
+				sig = "stunRound",
 				shape = "bolt",
 				coeff = 1.2,
 				cd = 10,
@@ -495,6 +554,7 @@ return {
 			},
 			{
 				name = "Overcharge Beam",
+				sig = "overchargeBeam",
 				shape = "line",
 				cast = 0.8,
 				coeff = 3.4,
@@ -505,9 +565,18 @@ return {
 			},
 		},
 		[36] = { -- Boomerang
-			{ name = "Rang Throw", shape = "bolt", coeff = 0.7, cd = 0.6, range = 45, radius = 4 },
+			{
+				name = "Rang Throw",
+				sig = "rangThrow",
+				shape = "bolt",
+				coeff = 0.7,
+				cd = 0.6,
+				range = 45,
+				radius = 4,
+			},
 			{
 				name = "Curve Throw",
+				sig = "curveThrow",
 				shape = "chain",
 				coeff = 1.3,
 				cd = 6,
@@ -516,10 +585,27 @@ return {
 				targets = 3,
 				jump = 15,
 			},
-			{ name = "Return Strike", shape = "line", coeff = 1.7, cd = 8, range = 50, width = 6 },
-			{ name = "Twin Rang", shape = "cone", coeff = 1.5, cd = 10, range = 35, cone = 60 },
+			{
+				name = "Return Strike",
+				sig = "returnStrike",
+				shape = "line",
+				coeff = 1.7,
+				cd = 8,
+				range = 50,
+				width = 6,
+			},
+			{
+				name = "Twin Rang",
+				sig = "twinRang",
+				shape = "cone",
+				coeff = 1.5,
+				cd = 10,
+				range = 35,
+				cone = 60,
+			},
 			{
 				name = "Cyclone Rang",
+				sig = "cycloneRang",
 				shape = "field",
 				at = "aim",
 				coeff = 0.5,
@@ -535,6 +621,7 @@ return {
 		[2] = { -- Martial Arts
 			{
 				name = "Strike Chain",
+				sig = "strikeChain",
 				shape = "arc",
 				coeff = 0.5,
 				hits = { 0.5, 0.5, 0.6, 0.95 },
@@ -544,6 +631,7 @@ return {
 			},
 			{
 				name = "Counter Stance",
+				sig = "counterStance",
 				shape = "buff",
 				coeff = 1.8,
 				cd = 12,
@@ -553,6 +641,7 @@ return {
 			},
 			{
 				name = "Sweep Kick",
+				sig = "sweepKick",
 				shape = "arc",
 				coeff = 1.5,
 				cd = 8,
@@ -563,6 +652,7 @@ return {
 			},
 			{
 				name = "Flying Kick",
+				sig = "flyingKick",
 				shape = "dash",
 				coeff = 1.6,
 				cd = 9,
@@ -575,6 +665,7 @@ return {
 			},
 			{
 				name = "Hundred Fists",
+				sig = "hundredFists",
 				shape = "arc",
 				coeff = 0.35,
 				channel = 8,
@@ -588,6 +679,7 @@ return {
 		[3] = { -- Power Gauntlets
 			{
 				name = "Heavy Jabs",
+				sig = "heavyJab",
 				shape = "arc",
 				coeff = 0.7,
 				hits = { 0.7, 0.7, 0.8, 1.2 },
@@ -597,6 +689,7 @@ return {
 			},
 			{
 				name = "Shock Punch",
+				sig = "shockPunch",
 				shape = "line",
 				coeff = 1.6,
 				cd = 7,
@@ -608,6 +701,7 @@ return {
 			},
 			{
 				name = "Uppercut",
+				sig = "uppercut",
 				shape = "arc",
 				coeff = 1.8,
 				cd = 9,
@@ -619,6 +713,7 @@ return {
 			},
 			{
 				name = "Shockwave",
+				sig = "shockwave",
 				shape = "cone",
 				coeff = 1.6,
 				cd = 10,
@@ -628,6 +723,7 @@ return {
 			},
 			{
 				name = "Ground Pound",
+				sig = "gauntletPound",
 				shape = "nova",
 				coeff = 2.8,
 				cd = 17,
@@ -640,6 +736,7 @@ return {
 		[4] = { -- Strikers
 			{
 				name = "Kick Combo",
+				sig = "kickCombo",
 				shape = "arc",
 				coeff = 0.55,
 				hits = { 0.55, 0.55, 0.65, 1 },
@@ -649,6 +746,7 @@ return {
 			},
 			{
 				name = "Spinning Launcher",
+				sig = "launcher",
 				shape = "arc",
 				coeff = 1.6,
 				cd = 7,
@@ -660,6 +758,7 @@ return {
 			},
 			{
 				name = "Axe Kick",
+				sig = "axeKick",
 				shape = "arc",
 				coeff = 1.8,
 				cd = 9,
@@ -669,9 +768,19 @@ return {
 				status = "stun",
 				statusDur = 0.7,
 			},
-			{ name = "Knee Rush", shape = "dash", coeff = 1.5, cd = 9, range = 22, width = 6, time = 0.18 },
+			{
+				name = "Knee Rush",
+				sig = "kneeRush",
+				shape = "dash",
+				coeff = 1.5,
+				cd = 9,
+				range = 22,
+				width = 6,
+				time = 0.18,
+			},
 			{
 				name = "Tornado Kick",
+				sig = "tornadoKick",
 				shape = "nova",
 				coeff = 2.6,
 				cd = 16,
@@ -685,6 +794,7 @@ return {
 		[6] = { -- Katana
 			{
 				name = "Iai Combo",
+				sig = "iaiCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.55,
@@ -695,6 +805,7 @@ return {
 			},
 			{
 				name = "Quick Draw",
+				sig = "quickDraw",
 				shape = "dash",
 				sword = true,
 				coeff = 1.8,
@@ -705,6 +816,7 @@ return {
 			},
 			{
 				name = "Sheathe Counter",
+				sig = "sheatheCounter",
 				shape = "buff",
 				coeff = 2,
 				cd = 12,
@@ -714,6 +826,7 @@ return {
 			},
 			{
 				name = "Crescent Cut",
+				sig = "crescentCut",
 				shape = "line",
 				sword = true,
 				coeff = 1.7,
@@ -723,6 +836,7 @@ return {
 			},
 			{
 				name = "Thousand Cuts",
+				sig = "thousandCuts",
 				shape = "arc",
 				sword = true,
 				coeff = 0.4,
@@ -737,6 +851,7 @@ return {
 		[7] = { -- Hand Axe
 			{
 				name = "Chop Combo",
+				sig = "chopCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.65,
@@ -745,9 +860,18 @@ return {
 				range = 8,
 				cone = 90,
 			},
-			{ name = "Axe Throw", shape = "bolt", coeff = 1.5, cd = 6, range = 45, radius = 4 },
+			{
+				name = "Axe Throw",
+				sig = "axeThrow",
+				shape = "bolt",
+				coeff = 1.5,
+				cd = 6,
+				range = 45,
+				radius = 4,
+			},
 			{
 				name = "Recall Strike",
+				sig = "axeRecall",
 				shape = "line",
 				sword = true,
 				coeff = 1.6,
@@ -757,6 +881,7 @@ return {
 			},
 			{
 				name = "Rending Chop",
+				sig = "rendingChop",
 				shape = "arc",
 				sword = true,
 				coeff = 1.8,
@@ -769,6 +894,7 @@ return {
 			},
 			{
 				name = "Splinter Storm",
+				sig = "splinterStorm",
 				shape = "chain",
 				coeff = 2.4,
 				cd = 16,
@@ -781,6 +907,7 @@ return {
 		[8] = { -- Mace
 			{
 				name = "Mace Combo",
+				sig = "maceCombo",
 				shape = "arc",
 				coeff = 0.7,
 				hits = { 0.7, 0.7, 0.8, 1.25 },
@@ -790,6 +917,7 @@ return {
 			},
 			{
 				name = "Staggering Blow",
+				sig = "staggerBlow",
 				shape = "arc",
 				coeff = 1.7,
 				cd = 7,
@@ -800,6 +928,7 @@ return {
 			},
 			{
 				name = "Guard Breaker",
+				sig = "guardBreaker",
 				shape = "arc",
 				coeff = 2,
 				cd = 9,
@@ -812,6 +941,7 @@ return {
 			},
 			{
 				name = "Spin Smash",
+				sig = "spinSmash",
 				shape = "arc",
 				coeff = 0.45,
 				channel = 6,
@@ -823,6 +953,7 @@ return {
 			},
 			{
 				name = "Quake Strike",
+				sig = "quakeStrike",
 				shape = "nova",
 				coeff = 2.8,
 				cd = 17,
@@ -835,6 +966,7 @@ return {
 		[9] = { -- Baton
 			{
 				name = "Baton Combo",
+				sig = "batonCombo",
 				shape = "arc",
 				coeff = 0.5,
 				hits = { 0.5, 0.5, 0.6, 0.9 },
@@ -844,6 +976,7 @@ return {
 			},
 			{
 				name = "Stun Tap",
+				sig = "stunTap",
 				shape = "arc",
 				coeff = 1.2,
 				cd = 6,
@@ -855,6 +988,7 @@ return {
 			},
 			{
 				name = "Crowd Sweep",
+				sig = "crowdSweep",
 				shape = "arc",
 				coeff = 1.4,
 				cd = 8,
@@ -866,6 +1000,7 @@ return {
 			},
 			{
 				name = "Shock Throw",
+				sig = "shockThrow",
 				shape = "chain",
 				coeff = 1.3,
 				cd = 9,
@@ -878,6 +1013,7 @@ return {
 			},
 			{
 				name = "Riot Ring",
+				sig = "riotRing",
 				shape = "nova",
 				coeff = 2.4,
 				cd = 15,
@@ -889,6 +1025,7 @@ return {
 		[10] = { -- Dagger
 			{
 				name = "Stab Combo",
+				sig = "stabCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.45,
@@ -899,6 +1036,7 @@ return {
 			},
 			{
 				name = "Vanish Step",
+				sig = "vanishStep",
 				shape = "dash",
 				sword = true,
 				coeff = 1.4,
@@ -909,6 +1047,7 @@ return {
 			},
 			{
 				name = "Backstab",
+				sig = "backstab",
 				shape = "arc",
 				sword = true,
 				coeff = 2.4,
@@ -917,9 +1056,18 @@ return {
 				cone = 40,
 				maxTargets = 1,
 			},
-			{ name = "Fan of Knives", shape = "cone", coeff = 1.4, cd = 9, range = 25, cone = 70 },
+			{
+				name = "Fan of Knives",
+				sig = "fanKnives",
+				shape = "cone",
+				coeff = 1.4,
+				cd = 9,
+				range = 25,
+				cone = 70,
+			},
 			{
 				name = "Shadow Flurry",
+				sig = "shadowFlurry",
 				shape = "dash",
 				sword = true,
 				coeff = 2.8,
@@ -934,6 +1082,7 @@ return {
 		[12] = { -- Great Axe
 			{
 				name = "Hew Combo",
+				sig = "hewCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.85,
@@ -944,6 +1093,7 @@ return {
 			},
 			{
 				name = "Spinning Cleave",
+				sig = "frostSpin",
 				shape = "arc",
 				sword = true,
 				coeff = 0.45,
@@ -956,6 +1106,7 @@ return {
 			},
 			{
 				name = "Ground Split",
+				sig = "iceSplit",
 				shape = "line",
 				sword = true,
 				cast = 0.4,
@@ -969,6 +1120,7 @@ return {
 			},
 			{
 				name = "Leaping Chop",
+				sig = "leapChop",
 				shape = "dash",
 				sword = true,
 				coeff = 1.8,
@@ -981,6 +1133,7 @@ return {
 			},
 			{
 				name = "Executioner",
+				sig = "executioner",
 				shape = "line",
 				sword = true,
 				cast = 0.6,
@@ -994,6 +1147,7 @@ return {
 		[13] = { -- Warhammer
 			{
 				name = "Hammer Combo",
+				sig = "hammerCombo",
 				shape = "arc",
 				coeff = 0.85,
 				hits = { 0.85, 0.85, 0.95, 1.5 },
@@ -1003,6 +1157,7 @@ return {
 			},
 			{
 				name = "Uplift",
+				sig = "uplift",
 				shape = "arc",
 				coeff = 1.8,
 				cd = 8,
@@ -1013,6 +1168,7 @@ return {
 			},
 			{
 				name = "Hurl Hammer",
+				sig = "hammerHurl",
 				shape = "bolt",
 				coeff = 1.7,
 				cd = 9,
@@ -1023,6 +1179,7 @@ return {
 			},
 			{
 				name = "Shock Slam",
+				sig = "shockSlam",
 				shape = "nova",
 				coeff = 2,
 				cd = 11,
@@ -1034,6 +1191,7 @@ return {
 			},
 			{
 				name = "Meteor Hammer",
+				sig = "meteorHammer",
 				shape = "nova",
 				cast = 0.5,
 				coeff = 3.2,
@@ -1047,6 +1205,7 @@ return {
 		[14] = { -- Spear
 			{
 				name = "Thrust Combo",
+				sig = "thrustCombo",
 				shape = "arc",
 				coeff = 0.6,
 				hits = { 0.6, 0.6, 0.7, 1.1 },
@@ -1056,6 +1215,7 @@ return {
 			},
 			{
 				name = "Vault Strike",
+				sig = "vaultStrike",
 				shape = "dash",
 				coeff = 1.6,
 				cd = 8,
@@ -1065,9 +1225,10 @@ return {
 				status = "knockup",
 				statusDur = 0.8,
 			},
-			{ name = "Pierce", shape = "line", coeff = 2, cd = 9, range = 22, width = 4 },
+			{ name = "Pierce", sig = "pierce", shape = "line", coeff = 2, cd = 9, range = 22, width = 4 },
 			{
 				name = "Spear Sweep",
+				sig = "spearSweep",
 				shape = "arc",
 				coeff = 1.5,
 				cd = 9,
@@ -1079,6 +1240,7 @@ return {
 			},
 			{
 				name = "Skewer Charge",
+				sig = "skewerCharge",
 				shape = "dash",
 				coeff = 3,
 				cd = 17,
@@ -1093,6 +1255,7 @@ return {
 		[15] = { -- Scythe
 			{
 				name = "Reap Combo",
+				sig = "reapCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.75,
@@ -1103,6 +1266,7 @@ return {
 			},
 			{
 				name = "Reaping Pull",
+				sig = "reapingPull",
 				shape = "arc",
 				sword = true,
 				coeff = 1.6,
@@ -1113,6 +1277,7 @@ return {
 			},
 			{
 				name = "Grim Spin",
+				sig = "grimSpin",
 				shape = "arc",
 				sword = true,
 				coeff = 0.4,
@@ -1125,6 +1290,7 @@ return {
 			},
 			{
 				name = "Soul Hook",
+				sig = "soulHook",
 				shape = "bolt",
 				coeff = 1.4,
 				cd = 9,
@@ -1134,6 +1300,7 @@ return {
 			},
 			{
 				name = "Harvest",
+				sig = "harvest",
 				shape = "nova",
 				sword = true,
 				cast = 0.4,
@@ -1148,6 +1315,7 @@ return {
 		[16] = { -- Bo Staff
 			{
 				name = "Staff Combo",
+				sig = "staffCombo",
 				shape = "arc",
 				coeff = 0.55,
 				hits = { 0.55, 0.55, 0.65, 1 },
@@ -1157,6 +1325,7 @@ return {
 			},
 			{
 				name = "Pole Vault",
+				sig = "poleVault",
 				shape = "dash",
 				coeff = 1.4,
 				cd = 7,
@@ -1169,6 +1338,7 @@ return {
 			},
 			{
 				name = "Windmill",
+				sig = "windmill",
 				shape = "arc",
 				coeff = 0.35,
 				channel = 8,
@@ -1180,6 +1350,7 @@ return {
 			},
 			{
 				name = "Sweep the Leg",
+				sig = "sweepLeg",
 				shape = "arc",
 				coeff = 1.5,
 				cd = 9,
@@ -1190,6 +1361,7 @@ return {
 			},
 			{
 				name = "Dragon Staff",
+				sig = "dragonStaff",
 				shape = "line",
 				coeff = 2.8,
 				cd = 16,
@@ -1204,6 +1376,7 @@ return {
 		[18] = { -- Claws
 			{
 				name = "Rake Combo",
+				sig = "rakeCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.45,
@@ -1214,6 +1387,7 @@ return {
 			},
 			{
 				name = "Pounce",
+				sig = "pounce",
 				shape = "dash",
 				sword = true,
 				coeff = 1.6,
@@ -1226,6 +1400,7 @@ return {
 			},
 			{
 				name = "Frenzy",
+				sig = "frenzy",
 				shape = "buff",
 				coeff = 0,
 				cd = 16,
@@ -1235,6 +1410,7 @@ return {
 			},
 			{
 				name = "Shred",
+				sig = "shred",
 				shape = "arc",
 				sword = true,
 				coeff = 0.3,
@@ -1247,6 +1423,7 @@ return {
 			},
 			{
 				name = "Primal Rend",
+				sig = "primalRend",
 				shape = "dash",
 				sword = true,
 				coeff = 2.8,
@@ -1262,6 +1439,7 @@ return {
 		[19] = { -- Sai
 			{
 				name = "Sai Combo",
+				sig = "saiCombo",
 				shape = "arc",
 				sword = true,
 				coeff = 0.5,
@@ -1270,9 +1448,19 @@ return {
 				range = 8,
 				cone = 90,
 			},
-			{ name = "Catch", shape = "buff", coeff = 1.6, cd = 11, buff = "parry", value = 1, duration = 1 },
+			{
+				name = "Catch",
+				sig = "saiCatch",
+				shape = "buff",
+				coeff = 1.6,
+				cd = 11,
+				buff = "parry",
+				value = 1,
+				duration = 1,
+			},
 			{
 				name = "Disarm",
+				sig = "disarm",
 				shape = "arc",
 				sword = true,
 				coeff = 1.4,
@@ -1285,6 +1473,7 @@ return {
 			},
 			{
 				name = "Pin Toss",
+				sig = "pinToss",
 				shape = "chain",
 				coeff = 1.3,
 				cd = 9,
@@ -1297,6 +1486,7 @@ return {
 			},
 			{
 				name = "Pinning Storm",
+				sig = "pinningStorm",
 				shape = "cone",
 				coeff = 2.6,
 				cd = 16,
@@ -1309,6 +1499,7 @@ return {
 		[20] = { -- Tonfa
 			{
 				name = "Tonfa Combo",
+				sig = "tonfaCombo",
 				shape = "arc",
 				coeff = 0.5,
 				hits = { 0.5, 0.5, 0.6, 0.95 },
@@ -1318,6 +1509,7 @@ return {
 			},
 			{
 				name = "Guard Stance",
+				sig = "guardStance",
 				shape = "buff",
 				coeff = 0,
 				cd = 10,
@@ -1327,6 +1519,7 @@ return {
 			},
 			{
 				name = "Spinning Strikes",
+				sig = "spinStrikes",
 				shape = "arc",
 				coeff = 0.35,
 				channel = 7,
@@ -1338,6 +1531,7 @@ return {
 			},
 			{
 				name = "Jab Rush",
+				sig = "jabRush",
 				shape = "dash",
 				coeff = 1.5,
 				cd = 8,
@@ -1350,6 +1544,7 @@ return {
 			},
 			{
 				name = "Twin Hammer",
+				sig = "twinHammer",
 				shape = "arc",
 				coeff = 2.8,
 				cd = 15,
@@ -1364,6 +1559,7 @@ return {
 		[21] = { -- Nunchucks
 			{
 				name = "Chuck Chain",
+				sig = "chuckChain",
 				shape = "arc",
 				coeff = 0.42,
 				hits = { 0.42, 0.42, 0.5, 0.85 },
@@ -1373,6 +1569,7 @@ return {
 			},
 			{
 				name = "Juggle",
+				sig = "juggle",
 				shape = "arc",
 				coeff = 1.4,
 				cd = 7,
@@ -1383,6 +1580,7 @@ return {
 			},
 			{
 				name = "Whirl Chain",
+				sig = "whirlChain",
 				shape = "arc",
 				coeff = 0.3,
 				channel = 9,
@@ -1394,6 +1592,7 @@ return {
 			},
 			{
 				name = "Snap Dash",
+				sig = "snapDash",
 				shape = "dash",
 				coeff = 1.5,
 				cd = 8,
@@ -1405,6 +1604,7 @@ return {
 			},
 			{
 				name = "Dragon Flurry",
+				sig = "dragonFlurry",
 				shape = "arc",
 				coeff = 0.45,
 				channel = 6,
@@ -1420,6 +1620,7 @@ return {
 		[23] = { -- Tower Shield
 			{
 				name = "Shield Shove",
+				sig = "shieldShove",
 				shape = "arc",
 				coeff = 0.65,
 				hits = { 0.65, 0.65, 0.75, 1.05 },
@@ -1429,6 +1630,7 @@ return {
 			},
 			{
 				name = "Wall Up",
+				sig = "wallUp",
 				shape = "buff",
 				coeff = 0,
 				cd = 11,
@@ -1438,6 +1640,7 @@ return {
 			},
 			{
 				name = "Cover Allies",
+				sig = "coverAllies",
 				shape = "buff",
 				coeff = 0,
 				cd = 18,
@@ -1449,6 +1652,7 @@ return {
 			},
 			{
 				name = "Ram",
+				sig = "ram",
 				shape = "dash",
 				coeff = 1.5,
 				cd = 9,
@@ -1461,6 +1665,7 @@ return {
 			},
 			{
 				name = "Fortress Slam",
+				sig = "fortressSlam",
 				shape = "nova",
 				coeff = 2.5,
 				cd = 16,
@@ -1473,6 +1678,7 @@ return {
 		[24] = { -- Sword and Shield
 			{
 				name = "Slash and Bash",
+				sig = "slashBash",
 				shape = "arc",
 				sword = true,
 				coeff = 0.6,
@@ -1483,6 +1689,7 @@ return {
 			},
 			{
 				name = "Block Stance",
+				sig = "blockStance",
 				shape = "buff",
 				coeff = 0,
 				cd = 10,
@@ -1492,6 +1699,7 @@ return {
 			},
 			{
 				name = "Shield Bash",
+				sig = "knightBash",
 				shape = "arc",
 				coeff = 1.6,
 				cd = 8,
@@ -1503,6 +1711,7 @@ return {
 			},
 			{
 				name = "Lunge",
+				sig = "lunge",
 				shape = "dash",
 				sword = true,
 				coeff = 1.6,
@@ -1513,6 +1722,7 @@ return {
 			},
 			{
 				name = "Valor Strike",
+				sig = "valorStrike",
 				shape = "line",
 				sword = true,
 				cast = 0.4,
@@ -1527,12 +1737,38 @@ return {
 			},
 		},
 		[26] = { -- Twin Blasters
-			{ name = "Twin Shots", shape = "bolt", coeff = 0.45, cd = 0.3, range = 55, radius = 3 },
-			{ name = "Spin Volley", shape = "nova", coeff = 1.5, cd = 8, radius = 14 },
-			{ name = "Run and Gun", shape = "dash", coeff = 1.3, cd = 8, range = 22, width = 8, time = 0.2 },
-			{ name = "Crossfire", shape = "cone", coeff = 1.5, cd = 9, range = 30, cone = 50 },
+			{
+				name = "Twin Shots",
+				sig = "twinShots",
+				shape = "bolt",
+				coeff = 0.45,
+				cd = 0.3,
+				range = 55,
+				radius = 3,
+			},
+			{ name = "Spin Volley", sig = "spinVolley", shape = "nova", coeff = 1.5, cd = 8, radius = 14 },
+			{
+				name = "Run and Gun",
+				sig = "runGun",
+				shape = "dash",
+				coeff = 1.3,
+				cd = 8,
+				range = 22,
+				width = 8,
+				time = 0.2,
+			},
+			{
+				name = "Crossfire",
+				sig = "crossfire",
+				shape = "cone",
+				coeff = 1.5,
+				cd = 9,
+				range = 30,
+				cone = 50,
+			},
 			{
 				name = "Bullet Storm",
+				sig = "bulletStorm",
 				shape = "field",
 				at = "aim",
 				coeff = 0.55,
@@ -1546,10 +1782,28 @@ return {
 			},
 		},
 		[27] = { -- Blaster Rifle
-			{ name = "Rifle Shot", shape = "bolt", coeff = 0.8, cd = 0.6, range = 80, radius = 3 },
-			{ name = "Charged Shot", shape = "line", cast = 0.6, coeff = 2.4, cd = 8, range = 90, width = 4 },
+			{
+				name = "Rifle Shot",
+				sig = "rifleShot",
+				shape = "bolt",
+				coeff = 0.8,
+				cd = 0.6,
+				range = 80,
+				radius = 3,
+			},
+			{
+				name = "Charged Shot",
+				sig = "rifleCharge",
+				shape = "line",
+				cast = 0.6,
+				coeff = 2.4,
+				cd = 8,
+				range = 90,
+				width = 4,
+			},
 			{
 				name = "Scatter Round",
+				sig = "scatterRound",
 				shape = "cone",
 				coeff = 1.4,
 				cd = 9,
@@ -1561,6 +1815,7 @@ return {
 			},
 			{
 				name = "Concussion Round",
+				sig = "concussionRound",
 				shape = "bolt",
 				coeff = 1.4,
 				cd = 10,
@@ -1571,6 +1826,7 @@ return {
 			},
 			{
 				name = "Railshot",
+				sig = "railshot",
 				shape = "line",
 				cast = 0.9,
 				coeff = 3.4,
@@ -1581,9 +1837,18 @@ return {
 			},
 		},
 		[28] = { -- Bow
-			{ name = "Arrow", shape = "bolt", coeff = 0.65, cd = 0.5, range = 70, radius = 3 },
+			{
+				name = "Arrow",
+				sig = "arrowShot",
+				shape = "bolt",
+				coeff = 0.65,
+				cd = 0.5,
+				range = 70,
+				radius = 3,
+			},
 			{
 				name = "Power Shot",
+				sig = "powerShot",
 				shape = "line",
 				cast = 0.5,
 				coeff = 2.2,
@@ -1594,9 +1859,18 @@ return {
 				knock = 12,
 				statusDur = 0.4,
 			},
-			{ name = "Split Arrow", shape = "cone", coeff = 1.4, cd = 8, range = 40, cone = 35 },
+			{
+				name = "Split Arrow",
+				sig = "splitArrow",
+				shape = "cone",
+				coeff = 1.4,
+				cd = 8,
+				range = 40,
+				cone = 35,
+			},
 			{
 				name = "Pinning Arrow",
+				sig = "pinningArrow",
 				shape = "bolt",
 				coeff = 1.3,
 				cd = 9,
@@ -1607,6 +1881,7 @@ return {
 			},
 			{
 				name = "Skyfall Volley",
+				sig = "skyfallVolley",
 				shape = "field",
 				at = "aim",
 				coeff = 0.55,
@@ -1620,9 +1895,18 @@ return {
 			},
 		},
 		[29] = { -- Crossbow
-			{ name = "Bolt Shot", shape = "bolt", coeff = 0.75, cd = 0.6, range = 65, radius = 3 },
+			{
+				name = "Bolt Shot",
+				sig = "boltShot",
+				shape = "bolt",
+				coeff = 0.75,
+				cd = 0.6,
+				range = 65,
+				radius = 3,
+			},
 			{
 				name = "Heavy Bolt",
+				sig = "heavyBolt",
 				shape = "line",
 				coeff = 1.8,
 				cd = 7,
@@ -1634,6 +1918,7 @@ return {
 			},
 			{
 				name = "Net Bolt",
+				sig = "netBolt",
 				shape = "bolt",
 				coeff = 1,
 				cd = 10,
@@ -1644,6 +1929,7 @@ return {
 			},
 			{
 				name = "Blast Bolt",
+				sig = "blastBolt",
 				shape = "bolt",
 				coeff = 1.6,
 				cd = 10,
@@ -1653,6 +1939,7 @@ return {
 			},
 			{
 				name = "Siege Bolt",
+				sig = "siegeBolt",
 				shape = "line",
 				cast = 0.7,
 				coeff = 3.2,
@@ -1665,9 +1952,18 @@ return {
 			},
 		},
 		[30] = { -- Arm Cannon
-			{ name = "Cannon Shot", shape = "bolt", coeff = 0.9, cd = 0.75, range = 60, radius = 5 },
+			{
+				name = "Cannon Shot",
+				sig = "cannonShot",
+				shape = "bolt",
+				coeff = 0.9,
+				cd = 0.75,
+				range = 60,
+				radius = 5,
+			},
 			{
 				name = "Blast Wave",
+				sig = "blastWave",
 				shape = "cone",
 				coeff = 1.7,
 				cd = 8,
@@ -1679,6 +1975,7 @@ return {
 			},
 			{
 				name = "Charge Blast",
+				sig = "chargeBlast",
 				shape = "bolt",
 				cast = 0.5,
 				coeff = 2.2,
@@ -1689,6 +1986,7 @@ return {
 			},
 			{
 				name = "Ground Blast",
+				sig = "groundBlast",
 				shape = "nova",
 				coeff = 1.8,
 				cd = 11,
@@ -1698,6 +1996,7 @@ return {
 			},
 			{
 				name = "Mega Beam",
+				sig = "megaBeam",
 				shape = "line",
 				cast = 0.8,
 				coeff = 3.4,
@@ -1708,10 +2007,27 @@ return {
 			},
 		},
 		[31] = { -- Throwing Stars
-			{ name = "Star Toss", shape = "bolt", coeff = 0.45, cd = 0.3, range = 50, radius = 3 },
-			{ name = "Fan Throw", shape = "cone", coeff = 1.4, cd = 7, range = 30, cone = 60 },
+			{
+				name = "Star Toss",
+				sig = "starToss",
+				shape = "bolt",
+				coeff = 0.45,
+				cd = 0.3,
+				range = 50,
+				radius = 3,
+			},
+			{
+				name = "Fan Throw",
+				sig = "fanThrow",
+				shape = "cone",
+				coeff = 1.4,
+				cd = 7,
+				range = 30,
+				cone = 60,
+			},
 			{
 				name = "Ricochet",
+				sig = "ricochet",
 				shape = "chain",
 				coeff = 1.5,
 				cd = 8,
@@ -1722,6 +2038,7 @@ return {
 			},
 			{
 				name = "Smoke Star",
+				sig = "smokeStar",
 				shape = "field",
 				at = "aim",
 				coeff = 0.3,
@@ -1734,6 +2051,7 @@ return {
 			},
 			{
 				name = "Steel Monsoon",
+				sig = "steelMonsoon",
 				shape = "chain",
 				coeff = 2.6,
 				cd = 16,
@@ -1746,6 +2064,7 @@ return {
 		[32] = { -- Chain Whip
 			{
 				name = "Lash Combo",
+				sig = "lashCombo",
 				shape = "arc",
 				coeff = 0.6,
 				hits = { 0.6, 0.6, 0.7, 1.1 },
@@ -1755,6 +2074,7 @@ return {
 			},
 			{
 				name = "Pull Lash",
+				sig = "pullLash",
 				shape = "bolt",
 				coeff = 1.3,
 				cd = 7,
@@ -1764,6 +2084,7 @@ return {
 			},
 			{
 				name = "Whip Crack",
+				sig = "whipCrack",
 				shape = "cone",
 				coeff = 1.6,
 				cd = 8,
@@ -1772,9 +2093,19 @@ return {
 				status = "stun",
 				statusDur = 0.6,
 			},
-			{ name = "Swing Away", shape = "dash", coeff = 1.3, cd = 9, range = 30, width = 6, time = 0.35 },
+			{
+				name = "Swing Away",
+				sig = "swingAway",
+				shape = "dash",
+				coeff = 1.3,
+				cd = 9,
+				range = 30,
+				width = 6,
+				time = 0.35,
+			},
 			{
 				name = "Chain Cyclone",
+				sig = "chainCyclone",
 				shape = "arc",
 				coeff = 0.4,
 				channel = 7,
@@ -1788,6 +2119,7 @@ return {
 		[33] = { -- War Fan
 			{
 				name = "Fan Strikes",
+				sig = "fanStrikes",
 				shape = "arc",
 				sword = true,
 				coeff = 0.55,
@@ -1796,9 +2128,19 @@ return {
 				range = 9,
 				cone = 120,
 			},
-			{ name = "Wind Slash", shape = "line", sword = true, coeff = 1.6, cd = 7, range = 40, width = 7 },
+			{
+				name = "Wind Slash",
+				sig = "windSlash",
+				shape = "line",
+				sword = true,
+				coeff = 1.6,
+				cd = 7,
+				range = 40,
+				width = 7,
+			},
 			{
 				name = "Gust",
+				sig = "gust",
 				shape = "cone",
 				coeff = 1.4,
 				cd = 9,
@@ -1810,6 +2152,7 @@ return {
 			},
 			{
 				name = "Glide Step",
+				sig = "glideStep",
 				shape = "buff",
 				coeff = 0,
 				cd = 12,
@@ -1819,6 +2162,7 @@ return {
 			},
 			{
 				name = "Typhoon",
+				sig = "typhoon",
 				shape = "field",
 				at = "aim",
 				coeff = 0.55,
@@ -1834,6 +2178,7 @@ return {
 		[34] = { -- Yo-yo
 			{
 				name = "Trick Strikes",
+				sig = "trickStrikes",
 				shape = "arc",
 				coeff = 0.55,
 				hits = { 0.55, 0.55, 0.65, 1 },
@@ -1843,6 +2188,7 @@ return {
 			},
 			{
 				name = "Walk the Dog",
+				sig = "walkDog",
 				shape = "dash",
 				coeff = 1.4,
 				cd = 7,
@@ -1854,6 +2200,7 @@ return {
 			},
 			{
 				name = "Around the World",
+				sig = "aroundWorld",
 				shape = "arc",
 				coeff = 1.6,
 				cd = 9,
@@ -1863,6 +2210,7 @@ return {
 			},
 			{
 				name = "Tether Snag",
+				sig = "tetherSnag",
 				shape = "bolt",
 				coeff = 1.2,
 				cd = 9,
@@ -1872,6 +2220,7 @@ return {
 			},
 			{
 				name = "Cat's Cradle",
+				sig = "catsCradle",
 				shape = "field",
 				at = "here",
 				coeff = 0.55,
@@ -1887,6 +2236,7 @@ return {
 		[35] = { -- Rope Dart
 			{
 				name = "Dart Spin",
+				sig = "dartSpin",
 				shape = "arc",
 				coeff = 0.55,
 				hits = { 0.55, 0.55, 0.65, 1 },
@@ -1896,6 +2246,7 @@ return {
 			},
 			{
 				name = "Wrap and Pull",
+				sig = "wrapPull",
 				shape = "bolt",
 				coeff = 1.3,
 				cd = 8,
@@ -1905,6 +2256,7 @@ return {
 			},
 			{
 				name = "Long Spin",
+				sig = "longSpin",
 				shape = "arc",
 				coeff = 0.35,
 				channel = 7,
@@ -1916,6 +2268,7 @@ return {
 			},
 			{
 				name = "Viper Snap",
+				sig = "viperSnap",
 				shape = "line",
 				coeff = 1.7,
 				cd = 9,
@@ -1926,6 +2279,7 @@ return {
 			},
 			{
 				name = "Serpent Strike",
+				sig = "serpentStrike",
 				shape = "chain",
 				coeff = 2.6,
 				cd = 16,
