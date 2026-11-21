@@ -243,6 +243,7 @@ FxPlan.HEADS = {
 	"rivet", -- Engineer: a glowing hex rivet that spins end over end
 	"knife", -- Trickster: a conjured throwing knife of violet light
 	"card", -- Trickster (Wild Card): a glowing playing card spinning flat
+	"inkskim", -- Dark (2026-11-21): a blot of ink skims low along the ground, a spike bursts up where it lands
 	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
 }
 FxPlan.MARKS = {
@@ -271,6 +272,7 @@ FxPlan.MARKS = {
 	"scope", -- Marksman (the Rogue rework, 2026-11-21): a crosshair ring closes on the hit, a bright hole
 	"panel", -- Engineer: hard-light hex panels crack off the hit and fade
 	"mirrorshard", -- Trickster: mirror shards and a puff of glitter
+	"inkspike", -- Dark (2026-11-21): a shadow spike juts out of the ground under the hit, void cracks round it
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 }
 FxPlan.CASTS = {
@@ -325,6 +327,14 @@ FxPlan.CASTS = {
 	"piston",
 	"dome",
 	"vanish",
+	-- Dark (2026-11-21): a cloud of dark swells behind the hero and two eyes open in it (the path's), ink hands climb
+	-- out of a pool at the feet (Umbral Legion), tendrils curl off the hand (Ink Grasp), a ring of eyes opens round
+	-- the hero (Dread Pulse), a void crack splits open in the palm (Night Siphon)
+	"umbra",
+	"legion",
+	"grasp",
+	"dread",
+	"siphon",
 	-- Sound (2026-11-21): equalizer bars pump up behind the hero (the path's), a subwoofer cone thumps under the feet
 	-- (Bass Drop), a scream's mouth of rings (Shatter Shriek), a tuning fork rings in the hand (Resonance), a sonar
 	-- sweep round the hero (Echo Pulse), a dome of ringing speaker grille (Sonic Shield)
@@ -361,6 +371,7 @@ FxPlan.PIECES = {
 	"soulcore", -- Soul (the rework, 2026-11-21): a spark core in a ghost-flame shell
 	"panel", -- Engineer (the Rogue rework, 2026-11-21): a hard-light hex panel with a bright rim
 	"card", -- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
+	"inkblot", -- Dark (2026-11-21): a glossy black blot of ink with a violet sheen
 	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
 }
 FxPlan.SUPERS = {
@@ -390,6 +401,7 @@ FxPlan.SUPERS = {
 	"railbreaker", -- Marksman Railbreaker (the Rogue rework, 2026-11-21): a giant hard-light railgun tears a trench
 	"lightforge", -- Engineer Lightforge Mech: hard-light panels fly in and lock into a walking mech
 	"mirrorhall", -- Trickster Hall of Mirrors: a ring of mirrors, a copy out of each, all strike, all shatter
+	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -449,6 +461,8 @@ FxPlan.TRAILS = {
 	"rifling", -- Marksman (the Rogue rework, 2026-11-21): rings of light spin down the shot like rifling
 	"cable", -- Engineer: a cable of hard-light segments that blinks out from the hand
 	"cards", -- Trickster: playing cards flutter along the path and flip away
+	"inkdrip", -- Dark (2026-11-21): ink drips fall off the flight and splat
+	"tendril", -- Dark: a black tendril writhes along behind and snaps back
 	"notes", -- Sound (2026-11-21): musical notes tumble off the flight and float up
 	"machrings", -- Sound: vapour rings stand along the dash and blow out
 }
@@ -509,6 +523,16 @@ FxPlan.HITS = {
 	"domehex",
 	"glitter",
 	"cardburst",
+	-- Dark (2026-11-21): an ink splatter, a void crack, an ink pool with hands, tendrils, eyes in the dark, a dome of
+	-- gloom, motes drawn out of the target, a giant handprint pressed into the ground
+	"splatter",
+	"voidcrack",
+	"inkpool",
+	"tendrils",
+	"eyes",
+	"gloomdome",
+	"drain",
+	"handprint",
 	-- Sound (2026-11-21): equalizer bars pop up, a boom ring, a sub-bass thump in the street, windows shattering, a
 	-- humming shiver, a sonar ping, a shot knocked back, a speaker's bass ring
 	"eqpop",
@@ -548,6 +572,8 @@ FxPlan.FLAIRS = {
 	"scythe", -- Soul: a crescent of ghost light sweeps round the body
 	"conjure", -- the Rogue rework (2026-11-21): hard-light panels snap together at the hand (a weapon conjured)
 	"vanish", -- Trickster: a curtain of glitter sweeps up the body and the hero is gone
+	"inkrise", -- Dark (2026-11-21): ink pours up the body from the feet
+	"gaze", -- Dark: two glowing eyes open over the shoulders and narrow
 	"clap", -- Sound (2026-11-21): two palms clap and a flat ring bursts from between them
 	"machburst", -- Sound: a cone of vapour bursts off the back
 	"stamp", -- Sound: a foot stamps and a speaker cone pulses under it
@@ -557,9 +583,22 @@ FxPlan.FLAIRS = {
 	"speakers", -- Sound: two little speakers pop up at the shoulders and thump
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
+-- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
 -- equalizer (Sound's Bassquake, 2026-11-21): equalizer bars pump along the screen's bottom edge for the drop
-FxPlan.SCREENS =
-	{ "none", "flash", "bars", "vignette", "lines", "slash", "invert", "pulse", "slowmo", "grey", "equalizer" }
+FxPlan.SCREENS = {
+	"none",
+	"flash",
+	"bars",
+	"vignette",
+	"lines",
+	"slash",
+	"invert",
+	"pulse",
+	"slowmo",
+	"grey",
+	"dusk",
+	"equalizer",
+}
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)
 FxPlan.SKILL_SCREENS = { BulletTime = "vignette" }

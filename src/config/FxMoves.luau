@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 168
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 176
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -40,6 +40,8 @@ return {
 			rifling = { parts = 4, fx = { photon = 1 } }, -- rings of light spin down the shot like rifling (Marksman)
 			cable = { parts = 5, fx = { hardlight = 1 } }, -- a cable of hard-light segments, blinking out (Engineer)
 			cards = { parts = 4, fx = { glitter = 1 } }, -- playing cards flutter along the path and flip away (Trickster)
+			inkdrip = { parts = 5, fx = { spatter = 1 } }, -- ink drips fall off the flight and splat (Dark)
+			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
 			notes = { parts = 4, fx = { eqspark = 1 } }, -- musical notes tumble off the flight and float up (Sound)
 			machrings = { parts = 4, fx = { ripple = 1 } }, -- vapour rings stand along the dash and blow out (Sound)
 		},
@@ -100,6 +102,15 @@ return {
 			-- Trickster
 			glitter = { parts = 2, fx = { glitter = 6 } }, -- a puff of stage glitter and a star
 			cardburst = { parts = 6, fx = { glitter = 2 } }, -- a fan of cards bursts out and spins away
+			-- Dark (2026-11-21)
+			splatter = { parts = 5, fx = { spatter = 5 } }, -- ink splats flat round the hit, spiky droplets fly
+			voidcrack = { parts = 5, fx = { voidmote = 3 } }, -- violet cracks of void split the ground open and seal
+			inkpool = { parts = 4, fx = { gloom = 2 } }, -- an ink pool spreads and shadow hands reach up out of it
+			tendrils = { parts = 6, fx = { spatter = 2 } }, -- ink tendrils whip up round the target and coil shut
+			eyes = { parts = 6, fx = { voidmote = 2 } }, -- pairs of glowing eyes open in the dark round it and blink
+			gloomdome = { parts = 2, fx = { gloom = 6 } }, -- a dome of rolling black smoke swells and hangs
+			drain = { parts = 5, fx = { voidmote = 4 } }, -- violet motes are pulled out of the target toward the hero
+			handprint = { parts = 6, fx = { gloom = 4, rock = 2 } }, -- a giant handprint presses into the ground
 			-- Sound (2026-11-21)
 			eqpop = { parts = 5, fx = { eqspark = 2 } }, -- equalizer bars pop up round the hit and drop back
 			boomring = { parts = 2, fx = { ripple = 2 } }, -- a boom ring stands and blows out, a vapour puff
@@ -109,7 +120,6 @@ return {
 			ping = { parts = 2, fx = { ripple = 1, glow = 1 } }, -- a sonar ping blip and its echo ring
 			deflect = { parts = 3, fx = { ripple = 1, eqspark = 1 } }, -- a shot knocked back off a ringing wall
 			bassring = { parts = 4, fx = { ripple = 2, dust = 2 } }, -- a speaker's bass ring rolls out low
-
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -140,6 +150,8 @@ return {
 			-- the Rogue rework (2026-11-21)
 			conjure = { parts = 4, fx = { hardlight = 2 } }, -- hard-light panels snap together at the hand
 			vanish = { parts = 3, fx = { glitter = 6 } }, -- a curtain of glitter sweeps up the body (Trickster)
+			inkrise = { parts = 4, fx = { gloom = 2 } }, -- ink pours up the body from the feet (Dark)
+			gaze = { parts = 4, fx = { voidmote = 2 } }, -- two glowing eyes open over the shoulders and narrow (Dark)
 			-- Sound (2026-11-21)
 			clap = { parts = 3, fx = { ripple = 1 } }, -- two palms clap and a flat ring bursts from between them
 			machburst = { parts = 3, fx = { smoke = 2 } }, -- a cone of vapour bursts off the back
@@ -348,6 +360,16 @@ return {
 		Quickening = { flair = "gears", hit = "ring", cast = "haste" },
 		RustOfAges = { flair = "crack", hit = "rust", cast = "rust", size = 1.2 },
 		ZeroHour = { flair = "sigil", hit = "starburst", screen = "grey", size = 1.5 },
+		-- Dark (2026-11-21): every move its own flair, hit and trail over the path's ink spikes, void cracks and the
+		-- eyes in the cloud; the moves that need their own flourish swap it (legion, grasp, dread, siphon)
+		GloomSpike = { flair = "flash", hit = "splatter", trail = "inkdrip", size = 0.8 },
+		UmbraWalk = { flair = "inkrise", hit = "voidcrack", trail = "smoke" },
+		UmbralLegion = { flair = "sigil", hit = "inkpool", cast = "legion" },
+		InkGrasp = { flair = "crack", hit = "tendrils", trail = "tendril", cast = "grasp", size = 1.2 },
+		DreadPulse = { flair = "gaze", hit = "eyes", cast = "dread", size = 1.2 },
+		PitchVeil = { flair = "rune", hit = "gloomdome", size = 1.2 },
+		NightSiphon = { flair = "lines", hit = "drain", trail = "spiral", cast = "siphon" },
+		Nightfall = { flair = "burst", hit = "handprint", screen = "dusk", size = 1.5 },
 		-- Sound (2026-11-21): every move its own flair, hit and trail over the path's rings of air, sound-wave marks and
 		-- equalizer bars; the moves that need their own flourish swap it (subwoofer, shriek, tuning fork, sonar, dome)
 		SonicClap = { flair = "clap", hit = "eqpop", trail = "notes", size = 0.8 },

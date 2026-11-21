@@ -32,7 +32,7 @@ return function(T: any)
 				table.insert(paths, path)
 			end
 		end
-		check(#paths == 20, "20 paths")
+		check(#paths == 21, "21 paths (Dark 2026-11-21)")
 		local perPath: { [string]: { [string]: boolean } } = {}
 		for _, id in Config.Abilities.order do
 			local row = Config.Abilities.list[id]

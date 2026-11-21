@@ -494,6 +494,31 @@ local TIME_INK = Color3.fromRGB(40, 34, 30)
 -- Space (the rework, 2026-11-21): the night inside a tear in space (its glass slivers, portals and rifts)
 local SPACE_VOID = Color3.fromRGB(16, 14, 40)
 
+-- Dark (2026-11-21): ink is black SmoothPlastic with a wet sheen (it never glows); the void and the eyes glow in the
+-- path's accent
+local DARK_INK = Color3.fromRGB(14, 8, 22)
+-- the ground under a point (groundBelow, defined further down; set right after it)
+local darkGround: (Vector3, number?) -> Vector3 = function(pos: Vector3, _down: number?): Vector3
+	return pos
+end
+local function inkPart(size: Vector3, cf: CFrame, shape: Enum.PartType?): Part
+	local p = part(size, cf, DARK_INK, shape)
+	p.Material = Enum.Material.SmoothPlastic
+	p.Reflectance = 0.08
+	return p
+end
+-- two glowing slit eyes at `cf` (facing its look) that open, hold `hold` s and narrow shut
+local function darkEyes(cf: CFrame, s: number, color: Color3, hold: number)
+	for k = -1, 1, 2 do
+		local e = part(
+			Vector3.new(0.45 * s, 0.04, 0.1),
+			cf * CFrame.new(k * 0.4 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(-12 * k)),
+			color
+		)
+		TweenService:Create(e, TweenInfo.new(0.1), { Size = Vector3.new(0.48 * s, 0.22 * s, 0.1) }):Play()
+		fade(e, 0.15, { Size = Vector3.new(0.48 * s, 0.02, 0.1) }, hold)
+	end
+end
 -- A clock face standing in `cf` (its look along cf's look): a brass rim, the twelve hour ticks (as many as the
 -- pieces budget gives) and two hands that sweep BACKWARDS `turns` times over `life` s, then the whole face fades.
 -- Every Time look draws its clock from here so the hits, the dial and Zero Hour's sky clock read as one family.
@@ -2210,6 +2235,12 @@ PIECE.card = function(s: number, c: Color3): BasePart
 	p.Material = Enum.Material.Neon
 	return p
 end
+PIECE.inkblot = function(s: number, _c: Color3): BasePart
+	-- Dark: a glossy black blot of ink (a squashed ball); one part, so it fades and pools like every other piece
+	-- (PLACEHOLDER ART: a Blender splat later)
+	return inkPart(Vector3.new(s, s * 0.55, s * 0.8), CFrame.new(), Enum.PartType.Ball)
+end
+
 local function piece(kind: string, s: number, c: Color3): BasePart?
 	local make = PIECE[kind]
 	return if make then make(s, c) else nil
@@ -2572,6 +2603,34 @@ HEAD.spiritcore = function(from, to, style, color, accent, s) -- Soul: a glowing
 	end
 end
 
+HEAD.inkskim = function(from, to, style, color, accent, s) -- Dark: a blot of ink skims low along the ground at the target
+	-- it drops out of the hand to the ground, races along it, and the spike bursts up at the end (the path's mark)
+	local g0 = darkGround(from, 10) + Vector3.new(0, 0.3, 0)
+	local g1 = darkGround(to, 14) + Vector3.new(0, 0.3, 0)
+	if (g1 - to).Magnitude > 8 then
+		g1 = to -- a target high in the air: it flies straight at it instead
+	end
+	local t = flightTime(g0, g1, 200)
+	local blot = PIECE.inkblot(1.4 * s, color)
+	blot.CFrame = CFrame.new(from)
+	TweenService:Create(blot, TweenInfo.new(0.05), { CFrame = CFrame.new(g0) }):Play()
+	fly(blot, g0, g1, t, 0, 0.05)
+	-- the void glimmer riding on it and a low wake of ink behind it
+	local glint = PIECE.glow(0.45 * s, if anime(style) then WHITE else accent)
+	fly(glint, g0 + Vector3.new(0, 0.4, 0), g1 + Vector3.new(0, 0.4, 0), t, 0, 0.05)
+	local wake = inkPart(Vector3.new(0.6 * s, 0.06, 0.3), CFrame.lookAt(g0, g1))
+	TweenService
+		:Create(wake, TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.05), {
+			Size = Vector3.new(0.6 * s, 0.06, math.max(0.3, (g1 - g0).Magnitude)),
+			CFrame = CFrame.lookAt((g0 + g1) / 2, g1),
+		})
+		:Play()
+	fade(wake, 0.3, nil, t + 0.05)
+	if anime(style) then
+		beam(g0, g1, 0.06, WHITE, t + 0.08)
+	end
+end
+
 MARK.none = function() end
 MARK.crystals = function(pos, style, color, accent, s) -- Frost: ice spikes jut out, then shatter
 	local n = FxLib.pieces(5, s)
@@ -2899,6 +2958,37 @@ MARK.soulrend = function(pos, style, color, accent, s) -- Soul: a ghost core is 
 	end)
 	beam(pos, pos + out * 1.6 * s + UP * 0.6, 0.08 * s, if anime(style) then WHITE else accent, 0.2)
 	FxLib.emit("soulfire", color, pos, 2, UP)
+end
+
+MARK.inkspike = function(pos, style, color, accent, s) -- Dark: a shadow spike juts up out of the ground under the hit
+	local g = darkGround(pos, 10)
+	local h = math.clamp((pos.Y - g.Y) + 2, 2.5, 7) * s
+	local spike =
+		inkPart(Vector3.new(0.9 * s, 0.4, 0.9 * s), CFrame.new(g) * CFrame.Angles(0, math.random() * 6, 0))
+	local up = TweenService:Create(spike, TweenInfo.new(0.06, Enum.EasingStyle.Quad), {
+		Size = Vector3.new(0.7 * s, h, 0.7 * s),
+		CFrame = CFrame.new(g + Vector3.new(0, h / 2, 0)) * CFrame.Angles(math.rad(8), math.random() * 6, 0),
+	})
+	up:Play()
+	fade(spike, 0.25, { Size = Vector3.new(0.1, 0.2, 0.1), CFrame = CFrame.new(g) }, 0.2)
+	-- void cracks run out from its foot, and a ring of ink
+	for i = 1, FxLib.pieces(3, s) do
+		local a = i / 3 * math.pi * 2 + math.random()
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local len = (1.5 + math.random()) * s
+		local c = part(
+			Vector3.new(0.14, 0.05, len),
+			CFrame.lookAt(
+				g + Vector3.new(0, 0.08, 0) + out * len / 2,
+				g + Vector3.new(0, 0.08, 0) + out * len
+			),
+			if anime(style) then WHITE else accent
+		)
+		fade(c, 0.3, { Size = Vector3.new(0.02, 0.05, len) }, 0.1)
+	end
+	disc(g + Vector3.new(0, 0.1, 0), UP, 2 * s, DARK_INK:Lerp(color, 0.3), 0.3, 0.1)
+	FxLib.emit("spatter", DARK_INK, g + Vector3.new(0, h * 0.6, 0), 3, UP)
+	FxLib.emit("voidmote", accent, g + Vector3.new(0, 0.5, 0), 2, UP)
 end
 
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
@@ -3495,6 +3585,100 @@ CAST.rip = function(o, _feet, d, style, color, accent) -- Core Rip: a ghost hand
 	end)
 	beam(hand, reach, 0.12, accent, 0.25)
 	FxLib.emit("soulfire", accent, reach, 2)
+end
+
+-- Dark (2026-11-21): a cloud of dark swells behind the hero with two eyes in it (the path's), and the moves that need
+-- their own flourish
+CAST.umbra = function(o, _feet, d, style, color, accent) -- a cloud of dark swells behind the back, two eyes open in it
+	local flat = Vector3.new(d.X, 0, d.Z)
+	flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	local back = o - flat * 1.6 + Vector3.new(0, 1.2, 0)
+	local cloud = inkPart(Vector3.one * 1.5, CFrame.new(back), Enum.PartType.Ball)
+	cloud.Transparency = 0.25
+	TweenService:Create(cloud, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = Vector3.one * 3.6 })
+		:Play()
+	fade(cloud, 0.35, { Size = Vector3.one * 4.4 }, 0.3)
+	darkEyes(
+		CFrame.lookAt(back + flat * 1.85, back + flat * 4),
+		1.6,
+		if anime(style) then WHITE else accent,
+		0.35
+	)
+	FxLib.emit("gloom", color, back, 2)
+end
+CAST.legion = function(o, feet, d, _style, color, accent) -- Umbral Legion: a pool of ink at the feet, hands claw out
+	local pool = inkPart(
+		Vector3.new(0.1, 1, 1),
+		CFrame.new(feet + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	TweenService:Create(pool, TweenInfo.new(0.2), { Size = Vector3.new(0.1, 5, 5) }):Play()
+	fade(pool, 0.4, nil, 0.5)
+	for i = 1, FxLib.pieces(4) do
+		local a = i / 4 * math.pi * 2 + 0.4
+		local at = feet + Vector3.new(math.cos(a) * 1.6, 0, math.sin(a) * 1.6)
+		local hand = inkPart(Vector3.new(0.5, 0.3, 0.3), CFrame.new(at))
+		TweenService:Create(hand, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.5, 1.8, 0.35),
+			CFrame = CFrame.new(at + Vector3.new(0, 0.9, 0)) * CFrame.Angles(math.rad(-25), a, 0),
+		}):Play()
+		fade(hand, 0.25, { CFrame = CFrame.new(at), Size = Vector3.new(0.3, 0.1, 0.3) }, 0.4)
+	end
+	disc(feet + Vector3.new(0, 0.1, 0), UP, 3.4, accent, 0.35, 0.1)
+	FxLib.emit("gloom", color, o - Vector3.new(0, 2, 0) + d, 2)
+end
+CAST.grasp = function(o, _feet, d, style, _color, accent) -- Ink Grasp: three tendrils curl off the hand and lash ahead
+	local hand = o + d * 1.3
+	local right = d:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	for k = -1, 1 do
+		local tip = hand + d * 4 + right * k * 1.2 + Vector3.new(0, math.abs(k) * 0.6, 0)
+		local len = (tip - hand).Magnitude
+		local t = inkPart(Vector3.new(0.3, 0.3, 0.3), CFrame.lookAt(hand, tip))
+		TweenService:Create(t, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+			Size = Vector3.new(0.3, 0.3, len),
+			CFrame = CFrame.lookAt((hand + tip) / 2, tip) * CFrame.Angles(0, 0, k * 0.6),
+		}):Play()
+		fade(t, 0.2, { Size = Vector3.new(0.1, 0.1, len * 0.4) }, 0.15)
+	end
+	if anime(style) then
+		beam(hand, hand + d * 5, 0.05, WHITE, 0.15)
+	end
+	FxLib.emit("voidmote", accent, hand, 2, d)
+end
+CAST.dread = function(o, feet, _d, style, _color, accent) -- Dread Pulse: a ring of eyes opens round the hero and stares in
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 3.5, 1.4 + (i % 2) * 1.1, math.sin(a) * 3.5)
+		task.delay(i * 0.025, function()
+			darkEyes(
+				CFrame.lookAt(at, Vector3.new(o.X, at.Y, o.Z)),
+				1.3,
+				if anime(style) then WHITE else accent,
+				0.3
+			)
+		end)
+	end
+	local shell = inkPart(Vector3.one * 2, CFrame.new(o), Enum.PartType.Ball)
+	shell.Transparency = 0.5
+	fade(shell, 0.3, { Size = Vector3.one * 9 })
+end
+CAST.siphon = function(o, _feet, d, style, color, accent) -- Night Siphon: a crack of the void splits open in the palm
+	local hand = o + d * 1.3
+	local cf = CFrame.lookAt(hand, hand + d)
+	for k = 0, 2 do
+		local c = part(
+			Vector3.new(0.12, 0.9 - k * 0.2, 0.08),
+			cf * CFrame.new(0, 0, -0.1) * CFrame.Angles(0, 0, math.rad(-40 + k * 40)),
+			if anime(style) then WHITE else accent
+		)
+		fade(c, 0.3, nil, 0.15)
+	end
+	local hole = inkPart(Vector3.one * 0.4, cf, Enum.PartType.Ball)
+	TweenService:Create(hole, TweenInfo.new(0.12), { Size = Vector3.one * 1.2 }):Play()
+	fade(hole, 0.25, nil, 0.25)
+	FxLib.emit("voidmote", color, hand + d * 2, 3, -d)
 end
 
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
@@ -4593,7 +4777,15 @@ local SOUND_GRILLE = Color3.fromRGB(38, 30, 52) -- a speaker's dark cone and gri
 local SOUND_CHROME = Color3.fromRGB(205, 210, 225)
 
 -- one equalizer bar standing at `at` (its foot), `h` tall, popping up then dropping back after `hold` s
-local function eqBar(at: Vector3, look: Vector3, w: number, h: number, color: Color3, hold: number, delay: number?)
+local function eqBar(
+	at: Vector3,
+	look: Vector3,
+	w: number,
+	h: number,
+	color: Color3,
+	hold: number,
+	delay: number?
+)
 	local cf = CFrame.lookAt(at, at + look)
 	local bar = part(Vector3.new(w, 0.1, w * 0.5), cf, color)
 	TweenService:Create(
@@ -4606,7 +4798,16 @@ local function eqBar(at: Vector3, look: Vector3, w: number, h: number, color: Co
 end
 
 -- a row of equalizer bars across `right` at `at`, heights rising and falling like a level meter (n bars)
-local function eqRow(at: Vector3, right: Vector3, look: Vector3, n: number, s: number, color: Color3, accent: Color3, hold: number)
+local function eqRow(
+	at: Vector3,
+	right: Vector3,
+	look: Vector3,
+	n: number,
+	s: number,
+	color: Color3,
+	accent: Color3,
+	hold: number
+)
 	for i = 1, n do
 		local off = (i - (n + 1) / 2) * 0.75 * s
 		local h = (0.8 + math.abs(math.sin(i * 1.7 + os.clock() * 3)) * 2.2) * s
@@ -4619,9 +4820,15 @@ local function speakerCone(at: Vector3, look: Vector3, r: number, color: Color3,
 	local cf = CFrame.lookAt(at, at + look) * CFrame.Angles(0, math.rad(90), 0)
 	local rim = part(Vector3.new(0.3, r * 2.2, r * 2.2), cf, SOUND_CHROME, Enum.PartType.Cylinder)
 	rim.Material = Enum.Material.Metal
-	local cone = part(Vector3.new(0.4, r * 1.8, r * 1.8), cf * CFrame.new(0.1, 0, 0), SOUND_GRILLE, Enum.PartType.Cylinder)
+	local cone = part(
+		Vector3.new(0.4, r * 1.8, r * 1.8),
+		cf * CFrame.new(0.1, 0, 0),
+		SOUND_GRILLE,
+		Enum.PartType.Cylinder
+	)
 	cone.Material = Enum.Material.SmoothPlastic
-	local cap = part(Vector3.new(0.5, r * 0.6, r * 0.6), cf * CFrame.new(0.25, 0, 0), color, Enum.PartType.Cylinder)
+	local cap =
+		part(Vector3.new(0.5, r * 0.6, r * 0.6), cf * CFrame.new(0.25, 0, 0), color, Enum.PartType.Cylinder)
 	for k = 0, (beats or 1) - 1 do
 		-- the cone pumps out and back on every beat
 		TweenService:Create(
@@ -4708,7 +4915,14 @@ CAST.subwoofer = function(_o, feet, _d, style, color, accent) -- Bass Drop: a su
 	speakerCone(feet + Vector3.new(0, 0.2, 0), UP, 2.4, color, 0.45, 2)
 	for k = 0, 2 do
 		task.delay(k * 0.08, function()
-			disc(feet + Vector3.new(0, 0.3, 0), UP, 3 + k * 3, if anime(style) and k == 1 then WHITE else accent, 0.3, 0.2)
+			disc(
+				feet + Vector3.new(0, 0.3, 0),
+				UP,
+				3 + k * 3,
+				if anime(style) and k == 1 then WHITE else accent,
+				0.3,
+				0.2
+			)
 		end)
 	end
 	FxLib.dust(feet, 4, nil)
@@ -4750,7 +4964,11 @@ CAST.tuningfork = function(o, _feet, d, style, color, accent) -- Resonance: a tu
 	end
 end
 CAST.sonar = function(o, feet, _d, _style, color, accent) -- Echo Pulse: a sonar sweep turns round the hero
-	local arm = part(Vector3.new(0.25, 0.15, 6), CFrame.new(feet + Vector3.new(0, 0.3, 0)) * CFrame.new(0, 0, -3), accent)
+	local arm = part(
+		Vector3.new(0.25, 0.15, 6),
+		CFrame.new(feet + Vector3.new(0, 0.3, 0)) * CFrame.new(0, 0, -3),
+		accent
+	)
 	arm.Transparency = 0.2
 	local start = os.clock()
 	local conn: RBXScriptConnection
@@ -4760,14 +4978,17 @@ CAST.sonar = function(o, feet, _d, _style, color, accent) -- Echo Pulse: a sonar
 			conn:Disconnect()
 			return
 		end
-		arm.CFrame = CFrame.new(feet + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, -t * math.pi * 2, 0) * CFrame.new(0, 0, -3)
+		arm.CFrame = CFrame.new(feet + Vector3.new(0, 0.3, 0))
+			* CFrame.Angles(0, -t * math.pi * 2, 0)
+			* CFrame.new(0, 0, -3)
 	end))
 	fade(arm, 0.2, nil, 0.45)
 	disc(feet + Vector3.new(0, 0.25, 0), UP, 6, color, 0.45, 0.1)
 	FxLib.emit("glow", accent, o, 1)
 end
 CAST.speakerdome = function(o, _feet, _d, style, color, accent) -- Sonic Shield: a ringing dome of speaker grille
-	local dome = part(Vector3.one * 2, CFrame.new(o), if anime(style) then WHITE else color, Enum.PartType.Ball)
+	local dome =
+		part(Vector3.one * 2, CFrame.new(o), if anime(style) then WHITE else color, Enum.PartType.Ball)
 	dome.Material = Enum.Material.ForceField
 	dome.Transparency = 0.2
 	TweenService:Create(dome, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 9 }):Play()
@@ -4809,7 +5030,11 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 	-- the stack: a tall cabinet of speakers drops out of the sky behind the hero and lands with a slam
 	local base = floor - f * 6
 	local h = SF.stack.height
-	local cab = part(Vector3.new(9, h, 5), CFrame.lookAt(base + Vector3.new(0, h / 2 + 40, 0), base + Vector3.new(0, h / 2 + 40, 0) + f), SOUND_GRILLE)
+	local cab = part(
+		Vector3.new(9, h, 5),
+		CFrame.lookAt(base + Vector3.new(0, h / 2 + 40, 0), base + Vector3.new(0, h / 2 + 40, 0) + f),
+		SOUND_GRILLE
+	)
 	cab.Material = Enum.Material.SmoothPlastic
 	TweenService:Create(cab, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		CFrame = CFrame.lookAt(base + Vector3.new(0, h / 2, 0), base + Vector3.new(0, h / 2, 0) + f),
@@ -4821,7 +5046,14 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 		FxLib.dust(floor, 10, nil)
 		for i = 1, cones do
 			local y = (i - 0.5) / cones * h
-			speakerCone(base + Vector3.new(0, y, 0) + f * 2.6, f, math.min(3.2, h / cones * 0.4), x.color, dur, rings)
+			speakerCone(
+				base + Vector3.new(0, y, 0) + f * 2.6,
+				f,
+				math.min(3.2, h / cones * 0.4),
+				x.color,
+				dur,
+				rings
+			)
 		end
 	end)
 	-- the drop: one ring of bass per beat, each further out (Shared.SoundRules.ringRadius, as on the server), the
@@ -4829,13 +5061,28 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 	for k = 1, rings do
 		task.delay(0.25 + (k - 1) * (dur / rings), function()
 			local rr = x.r * k / rings
-			disc(floor + Vector3.new(0, 0.4, 0), UP, rr, if an and k % 2 == 0 then WHITE else x.color, 0.45, 0.6)
+			disc(
+				floor + Vector3.new(0, 0.4, 0),
+				UP,
+				rr,
+				if an and k % 2 == 0 then WHITE else x.color,
+				0.45,
+				0.6
+			)
 			disc(floor + Vector3.new(0, 1.2, 0), UP, rr * 0.92, x.accent, 0.35, 0.3)
 			local n = FxLib.pieces(8)
 			for i = 1, n do
 				local a = i / n * math.pi * 2 + k
 				local at = floor + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)
-				eqBar(at, Vector3.new(math.cos(a), 0, math.sin(a)), 1.2, 3 + (i % 3) * 2, if i % 2 == 0 then x.accent else x.color, 0.2, 0.02 * i)
+				eqBar(
+					at,
+					Vector3.new(math.cos(a), 0, math.sin(a)),
+					1.2,
+					3 + (i % 3) * 2,
+					if i % 2 == 0 then x.accent else x.color,
+					0.2,
+					0.02 * i
+				)
 			end
 			bits(floor + Vector3.new(0, 4, 0), "note", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
 			FxLib.emit("ripple", x.accent, floor + Vector3.new(0, 2, 0), 3)
@@ -4994,6 +5241,124 @@ SUPER.colossus = function(x) -- Soul's Soul Colossus: every core streams up into
 	end)
 end
 
+SUPER.nightfall = function(x) -- Dark Nightfall: the block goes black, eyes open all round it, then a giant shadow hand
+	-- comes down and crushes it as the night ends (the server's end hit and structAtEnd land at the same moment)
+	local dur = (A.list.Nightfall and A.list.Nightfall.duration) or 4.5
+	local an = anime(x.style)
+	local floor = darkGround(x.c, 12)
+	-- the night: a lid of black over the block (one wide flat part high up, so the dark reads from the street) and a
+	-- ring of ink washing out to the edge
+	local lid = inkPart(
+		Vector3.new(0.4, 6, 6),
+		CFrame.new(floor + Vector3.new(0, 24, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	lid.Transparency = 0.15
+	TweenService
+		:Create(
+			lid,
+			TweenInfo.new(0.4, Enum.EasingStyle.Quad),
+			{ Size = Vector3.new(0.4, x.r * 2.2, x.r * 2.2) }
+		)
+		:Play()
+	fade(lid, 0.5, nil, dur)
+	local wash = inkPart(
+		Vector3.new(0.12, 4, 4),
+		CFrame.new(floor + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	wash.Transparency = 0.2
+	TweenService
+		:Create(
+			wash,
+			TweenInfo.new(0.45, Enum.EasingStyle.Quad),
+			{ Size = Vector3.new(0.12, x.r * 2, x.r * 2) }
+		)
+		:Play()
+	fade(wash, 0.5, nil, dur)
+	disc(floor + Vector3.new(0, 0.3, 0), UP, x.r, x.accent, 0.6, 0.25)
+	-- eyes open in the dark all round the edge, a few at a time, staring in
+	local n = FxLib.pieces(8)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local at = floor + Vector3.new(math.cos(a) * x.r * 0.85, 3 + (i % 3) * 2.5, math.sin(a) * x.r * 0.85)
+		task.delay(0.3 + (i % 4) * 0.5, function()
+			darkEyes(
+				CFrame.lookAt(at, Vector3.new(x.c.X, at.Y, x.c.Z)),
+				2.6,
+				if an then WHITE else x.accent,
+				1.2
+			)
+		end)
+	end
+	for k = 1, math.floor(dur / 0.9) do
+		task.delay(k * 0.9, function()
+			FxLib.emit("gloom", x.color, floor + Vector3.new(0, 1, 0), 4)
+			FxLib.emit("voidmote", x.accent, floor + Vector3.new(0, 2, 0), 4, UP)
+		end)
+	end
+	-- the hand: a palm, four fingers and a thumb in ink with violet veins, out of the lid and down on the block
+	local s = math.clamp(x.r / 34, 0.7, 1.6)
+	local yaw = math.random() * math.pi * 2
+	local top = floor + Vector3.new(0, 40, 0)
+	local pieces: { { Vector3 | CFrame } } = {
+		{ Vector3.new(14, 3, 12) * s, CFrame.new(0, 0, 0) }, -- the palm
+		{ Vector3.new(2.6, 2.6, 9) * s, CFrame.new(-5.4 * s, 0, -10 * s) },
+		{ Vector3.new(2.6, 2.6, 10.5) * s, CFrame.new(-1.8 * s, 0, -10.8 * s) },
+		{ Vector3.new(2.6, 2.6, 10) * s, CFrame.new(1.8 * s, 0, -10.5 * s) },
+		{ Vector3.new(2.4, 2.4, 8) * s, CFrame.new(5.4 * s, 0, -9.5 * s) },
+		{ Vector3.new(2.6, 2.6, 8) * s, CFrame.new(8 * s, 0, 2 * s) * CFrame.Angles(0, math.rad(-50), 0) }, -- the thumb
+	}
+	local drop = 0.45
+	task.delay(math.max(0, dur - drop), function()
+		local base0 = CFrame.new(top) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(math.rad(-25), 0, 0)
+		local base1 = CFrame.new(floor + Vector3.new(0, 1.5 * s, 0)) * CFrame.Angles(0, yaw, 0)
+		for i, pc in pieces do
+			local size, off = pc[1] :: Vector3, pc[2] :: CFrame
+			local p = inkPart(size, base0 * off)
+			TweenService:Create(
+				p,
+				TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ CFrame = base1 * off }
+			):Play()
+			-- it sinks into the ground it crushed
+			fade(p, 0.6, { CFrame = base1 * off - Vector3.new(0, 3 * s, 0) }, drop + 0.5)
+			if i <= 3 and FxLib.pieces(2) > 1 then
+				-- violet veins along the top of the palm and two fingers
+				local v = part(
+					Vector3.new(0.3, 0.2, size.Z * 0.8),
+					base0 * off * CFrame.new(0, size.Y / 2, 0),
+					if an then WHITE else x.accent
+				)
+				TweenService:Create(
+					v,
+					TweenInfo.new(drop, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = base1 * off * CFrame.new(0, size.Y / 2, 0) }
+				):Play()
+				fade(v, 0.4, nil, drop + 0.3)
+			end
+		end
+	end)
+	-- the crush: rings, rubble thrown up, the burst across the block
+	task.delay(dur, function()
+		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.2, x.accent, 0.5, 0.5)
+		disc(floor + Vector3.new(0, 0.6, 0), UP, x.r * 0.7, if an then WHITE else DARK_INK, 0.4, 0.4)
+		bits(
+			floor + Vector3.new(0, 1, 0),
+			"rock",
+			10,
+			2.2,
+			40,
+			Color3.fromRGB(110, 100, 105),
+			x.style,
+			0.8,
+			nil,
+			0.8
+		)
+		FxLib.burst(x.c, x.r, "Dark", x.color, true)
+		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(90, 80, 95))
+	end)
+end
 SUPER.singularity = function(x) -- the black hole at Black Rift's heart (the old Singularity look): with a spinning disc, matter streaks in
 	local at = x.c + Vector3.new(0, 7, 0)
 	local meshed = PowerMeshes.ready("BlackHole")
@@ -5780,6 +6145,7 @@ local function groundBelow(pos: Vector3, down: number?): Vector3
 		Workspace:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -(down or 12) - 2, 0), groundParams)
 	return if hit then hit.Position else pos
 end
+darkGround = groundBelow
 
 -- A robot shot's glowing streak (Config.Fx.shot trail, life; the energy strip texture): a Trail between two
 -- attachments across the pellet, so the streak follows however the pellet moves

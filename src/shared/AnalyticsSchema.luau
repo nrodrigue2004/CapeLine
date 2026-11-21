@@ -40,6 +40,9 @@ AnalyticsSchema.EVENTS = {
 	-- a Time hero rewound (TimeService, 2026-11-21; sampled like casts): healed or only moved; value: health it gave
 	-- back (tunes Rewind's cap)
 	time_rewind = { "kind" },
+	-- a Dark hero's Umbra Walk (DarkService, 2026-11-21; sampled like casts): from shade or from the open (tunes
+	-- shadeRange)
+	dark_walk = { "kind" },
 	-- an Echo Pulse found robots (CombatService, Sound 2026-11-21; sampled like casts): found (none, few, many);
 	-- value: robots found (tunes its radius and the devices' outline cap)
 	sound_echo = { "found" },

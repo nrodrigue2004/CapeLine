@@ -14,6 +14,7 @@ return {
 		pvp_hit = true,
 		minion_done = true,
 		time_rewind = true,
+		dark_walk = true,
 		sound_echo = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report

@@ -108,6 +108,7 @@ local BoardService = require(Services.BoardService) -- WP2: the weekly boards
 local LoadBots = require(Services.LoadBots)
 local DevService = require(Services.DevService)
 local StealthService = require(Services.StealthService) -- sight cones, sneaking, takedowns, the Rogue's cloak
+local DarkService = require(Services.DarkService) -- the Dark path's darkness and shade test (2026-11-21)
 
 print(string.format("[Capeline] boot, balance %s, build %s", BalanceService.tag(), Config.Version.build))
 local t0 = os.clock()
@@ -187,6 +188,7 @@ boot("TravelStyleService", TravelStyleService.init) -- H8: travel power styles
 boot("SideQuestService", SideQuestService.init)
 boot("FlagService", FlagService.init)
 boot("StealthService", StealthService.init) -- 2026-11-21: after Mission, Flag and Combat
+boot("DarkService", DarkService.init) -- after Combat and Stealth: it sets their shade and dark hooks
 boot("ImpactService", ImpactService.init) -- 2026-11-19: rams and throws break walls (after Building and Flag)
 boot("FameService", FameService.init)
 boot("GuardService", GuardService.init)

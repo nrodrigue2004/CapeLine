@@ -6,6 +6,13 @@
 --     snaps its petals shut on a robot, and wilts into falling leaves when it ends
 --   * Elder Treant (Elderwood Rising): a hulking bark giant with a mossy canopy, blossoms and amber eyes; it heaves
 --     its arms up and slams them down (dust, rock chips, a crack ring and a thud; a camera shake near its hero)
+--   * Shadow Soldier (the Dark path's Umbral Legion and Nightfall, 2026-11-21): a lean ink-black warrior with a crested
+--     helm, a ragged violet cape, two glowing eyes and a blade of violet light in its right hand; it climbs out of a
+--     pool of ink, runs at robots, raises its blade and cuts down (a violet streak, ink spatter), and melts back into
+--     ink when it ends
+--   * Ink-Bone Brute (Umbral Legion's Bone Legion capstone): a stocky cartoon skeleton in pale violet bone with black
+--     ink ribs, a round skull, a big jaw and glowing eyes (stylised, never gory: it clatters, it never bleeds); it
+--     raises both bony fists and slams them down (dust, rock chips, a void ring), and falls apart into ink
 -- Phones: only the nearest Config.Minions.draw[preset] are drawn (the rest not at all), every body is a handful of
 -- anchored parts moved in one BulkMoveTo a frame, no shadows, no collisions, and the bursts go through FxLib's
 -- particle budget. PLACEHOLDER ART: part-built until a Blender minion set (Tasks.md).
@@ -42,6 +49,11 @@ local DIRT = Color3.fromRGB(120, 95, 70)
 local BLOOM = Color3.fromRGB(255, 150, 200)
 local EYE = Color3.fromRGB(255, 240, 140)
 local EYE_ELDER = Color3.fromRGB(255, 180, 70)
+-- Dark (2026-11-21)
+local INK = Color3.fromRGB(14, 8, 22)
+local CAPE = Color3.fromRGB(48, 20, 72)
+local BONE = Color3.fromRGB(178, 164, 208)
+local VOID = Color3.fromRGB(190, 110, 255) -- the path's accent (Config.Fx.paths.Dark): eyes, blade, rib glow
 
 -- a body piece: its name, size, rest offset from the feet (CFrame), colour, shape, material
 type Piece = {
@@ -51,6 +63,7 @@ type Piece = {
 	color: Color3,
 	shape: Enum.PartType?,
 	mat: Enum.Material?,
+	pv: Vector3?, -- an arm-like piece's pivot (feet space) when it is not its own top (the shadow soldier's blade)
 }
 
 local function P(
@@ -104,6 +117,39 @@ local BODY: { [string]: { Piece } } = {
 		P("eyeL", Vector3.new(0.25, 0.25, 0.1), CFrame.new(-0.3, 2.75, -0.68), EYE, nil, NEON),
 		P("eyeR", Vector3.new(0.25, 0.25, 0.1), CFrame.new(0.3, 2.75, -0.68), EYE, nil, NEON),
 	},
+	shade = {
+		P("footL", Vector3.new(0.5, 1.3, 0.55), CFrame.new(-0.4, 0.65, 0), INK, nil, PLASTIC),
+		P("footR", Vector3.new(0.5, 1.3, 0.55), CFrame.new(0.4, 0.65, 0), INK, nil, PLASTIC),
+		P("body", Vector3.new(1.5, 1.8, 0.9), CFrame.new(0, 2.15, 0), INK, nil, PLASTIC),
+		P(
+			"cape",
+			Vector3.new(1.5, 2.1, 0.12),
+			CFrame.new(0, 2.0, 0.55) * CFrame.Angles(math.rad(8), 0, 0),
+			CAPE,
+			nil,
+			PLASTIC
+		),
+		P("armL", Vector3.new(0.42, 1.8, 0.42), CFrame.new(-1.0, 2.1, 0), INK, nil, PLASTIC),
+		P("armR", Vector3.new(0.42, 1.8, 0.42), CFrame.new(1.0, 2.1, 0), INK, nil, PLASTIC),
+		P("head", Vector3.new(1.1, 1.1, 1.1), CFrame.new(0, 3.5, 0), INK, BALL, PLASTIC),
+		P("crest", Vector3.new(0.15, 0.8, 1.1), CFrame.new(0, 4.15, 0.1), INK, nil, PLASTIC),
+		P("eyeL", Vector3.new(0.3, 0.12, 0.1), CFrame.new(-0.22, 3.55, -0.52), VOID, nil, NEON),
+		P("eyeR", Vector3.new(0.3, 0.12, 0.1), CFrame.new(0.22, 3.55, -0.52), VOID, nil, NEON),
+	},
+	inkbone = {
+		P("footL", Vector3.new(0.4, 1.4, 0.4), CFrame.new(-0.45, 0.7, 0), BONE, nil, PLASTIC),
+		P("footR", Vector3.new(0.4, 1.4, 0.4), CFrame.new(0.45, 0.7, 0), BONE, nil, PLASTIC),
+		P("pelvis", Vector3.new(1.3, 0.4, 0.7), CFrame.new(0, 1.55, 0), BONE, nil, PLASTIC),
+		P("body", Vector3.new(1.7, 1.4, 1.0), CFrame.new(0, 2.5, 0), BONE, nil, PLASTIC),
+		P("ribA", Vector3.new(1.8, 0.14, 1.06), CFrame.new(0, 2.25, 0), INK, nil, PLASTIC),
+		P("ribB", Vector3.new(1.8, 0.14, 1.06), CFrame.new(0, 2.7, 0), INK, nil, PLASTIC),
+		P("armL", Vector3.new(0.45, 2.2, 0.45), CFrame.new(-1.25, 2.3, 0), BONE, nil, PLASTIC),
+		P("armR", Vector3.new(0.45, 2.2, 0.45), CFrame.new(1.25, 2.3, 0), BONE, nil, PLASTIC),
+		P("head", Vector3.new(1.4, 1.3, 1.3), CFrame.new(0, 3.8, 0), BONE, BALL, PLASTIC),
+		P("jawLow", Vector3.new(1.0, 0.25, 0.8), CFrame.new(0, 3.2, -0.25), BONE, nil, PLASTIC),
+		P("eyeL", Vector3.new(0.32, 0.3, 0.1), CFrame.new(-0.3, 3.9, -0.64), VOID, nil, NEON),
+		P("eyeR", Vector3.new(0.32, 0.3, 0.1), CFrame.new(0.3, 3.9, -0.64), VOID, nil, NEON),
+	},
 	elder = {
 		P("footL", Vector3.new(0.8, 1.4, 0.9), CFrame.new(-0.5, 0.7, 0), BARK_DARK, nil, WOOD),
 		P("footR", Vector3.new(0.8, 1.4, 0.9), CFrame.new(0.5, 0.7, 0), BARK_DARK, nil, WOOD),
@@ -118,6 +164,16 @@ local BODY: { [string]: { Piece } } = {
 		P("eyeR", Vector3.new(0.3, 0.2, 0.1), CFrame.new(0.4, 3.2, -0.72), EYE_ELDER, nil, NEON),
 	},
 }
+
+-- the soldier's blade of violet light, held in its right fist (it turns with the arm about the shoulder)
+table.insert(BODY.shade, {
+	name = "blade",
+	size = Vector3.new(0.14, 0.3, 2.6),
+	at = CFrame.new(1.0, 1.25, -1.1),
+	color = VOID,
+	mat = NEON,
+	pv = Vector3.new(1.0, 3.0, 0),
+})
 
 type Drawn = {
 	id: number,
@@ -161,13 +217,23 @@ local function anyPart(pc: Piece, scale: number, tint: Color3): BasePart
 		p.Shape = pc.shape
 	end
 	p.Material = pc.mat or PLASTIC
-	-- the leaves take a little of the caster's effect tint (a Robux tint shows on its minions too)
-	p.Color = if pc.color == LEAF or pc.color == LEAF_LIGHT then pc.color:Lerp(tint, 0.25) else pc.color
+	-- the leaves (and a shadow's glowing eyes, blade and cape) take a little of the caster's effect tint (a Robux tint
+	-- shows on its minions too)
+	local tinted = pc.color == LEAF or pc.color == LEAF_LIGHT or pc.color == VOID or pc.color == CAPE
+	p.Color = if tinted then pc.color:Lerp(tint, 0.25) else pc.color
 	p.Parent = folder
 	return p
 end
 
-local function burstUp(at: Vector3, scale: number, color: Color3)
+local function burstUp(at: Vector3, scale: number, color: Color3, set: string?)
+	if set == "Dark" then
+		-- it climbs out of a pool of ink: black gloom rolls off it, void motes rise
+		FxLib.emit("gloom", INK, at + Vector3.new(0, 0.5, 0), math.ceil(2 * scale), Vector3.new(0, 1, 0))
+		FxLib.emit("spatter", INK, at, math.ceil(2 * scale), Vector3.new(0, 1, 0))
+		FxLib.emit("voidmote", VOID:Lerp(color, 0.25), at + Vector3.new(0, 1.5 * scale, 0), 2)
+		FxLib.shock(at, 2.5 * scale, VOID)
+		return
+	end
 	FxLib.dust(at, 2 * scale, DIRT)
 	FxLib.emit("leaf", LEAF_LIGHT, at + Vector3.new(0, 1, 0), math.ceil(3 * scale), Vector3.new(0, 1, 0))
 	FxLib.emit("rock", DIRT, at, math.ceil(2 * scale), Vector3.new(0, 1, 0))
@@ -180,7 +246,7 @@ local function make(id: number, row: { number }): Drawn?
 		return nil
 	end
 	local list = BODY[kind] or BODY.sprout
-	local tint = CombatFx.colorOf("Nature", row[10])
+	local tint = CombatFx.colorOf(k.set or "Nature", row[10])
 	local parts = {}
 	for _, pc in list do
 		table.insert(parts, anyPart(pc, k.scale, tint))
@@ -212,7 +278,7 @@ local function make(id: number, row: { number }): Drawn?
 		seen = os.clock(),
 	}
 	if row[8] == MinionRules.STATE.rise then
-		burstUp(Vector3.new(row[3], row[4], row[5]), k.scale, tint)
+		burstUp(Vector3.new(row[3], row[4], row[5]), k.scale, tint, k.set)
 	end
 	return d
 end
@@ -225,16 +291,21 @@ local function unmake(d: Drawn, wilt: boolean)
 		end
 		return
 	end
-	-- it wilts: the body sinks and shrinks, its leaves fall
+	-- it wilts (a plant): the body sinks and shrinks, its leaves fall; a shadow or ink-bone melts back into ink
 	local at = Vector3.new(d.x, d.y, d.z)
-	FxLib.emit(
-		"leaf",
-		LEAF,
-		at + Vector3.new(0, 1.5 * d.scale, 0),
-		math.ceil(4 * d.scale),
-		Vector3.new(0, -1, 0)
-	)
-	FxLib.emit("smoke", DIRT, at, 1)
+	if d.k.set == "Dark" then
+		FxLib.emit("gloom", INK, at + Vector3.new(0, 1.2 * d.scale, 0), math.ceil(3 * d.scale))
+		FxLib.emit("voidmote", VOID, at + Vector3.new(0, 1.5 * d.scale, 0), 2, Vector3.new(0, 1, 0))
+	else
+		FxLib.emit(
+			"leaf",
+			LEAF,
+			at + Vector3.new(0, 1.5 * d.scale, 0),
+			math.ceil(4 * d.scale),
+			Vector3.new(0, -1, 0)
+		)
+		FxLib.emit("smoke", DIRT, at, 1)
+	end
 	for _, p in d.parts do
 		TweenService:Create(p, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 			Size = p.Size * 0.15,
@@ -252,15 +323,20 @@ local function angleLerp(a: number, b: number, t: number): number
 	return a + diff * t
 end
 
--- the Elder Treant's slam lands
+-- the Elder Treant's (or an ink-bone brute's) slam lands
 local function slam(d: Drawn)
 	local base = CFrame.new(d.x, d.y, d.z) * CFrame.Angles(0, d.yaw, 0)
 	local at = (base * CFrame.new(0, 0.2, -2.2 * d.scale)).Position
 	FxLib.dust(at, 4 * d.scale, DIRT)
 	FxLib.emit("rock", DIRT, at, 4, Vector3.new(0, 1, 0))
-	FxLib.emit("leaf", LEAF_LIGHT, at + Vector3.new(0, 3, 0), 3)
-	FxLib.shock(at, (d.k.slam or 8), d.color)
-	Juice.path("Nature", "hit", at)
+	if d.k.set == "Dark" then
+		FxLib.emit("voidmote", VOID, at + Vector3.new(0, 1, 0), 3, Vector3.new(0, 1, 0))
+		FxLib.shock(at, (d.k.slam or 6), VOID)
+	else
+		FxLib.emit("leaf", LEAF_LIGHT, at + Vector3.new(0, 3, 0), 3)
+		FxLib.shock(at, (d.k.slam or 8), d.color)
+	end
+	Juice.path(d.k.set or "Nature", "hit", at)
 	local cam = Workspace.CurrentCamera
 	if cam and (cam.CFrame.Position - at).Magnitude < 60 then
 		CameraController.shake(0.15, if d.owner == player.UserId then 0.45 else 0.2)
@@ -273,16 +349,21 @@ local function pose(d: Drawn, now: number, out: { CFrame })
 	local rise = math.clamp((now - d.born) / math.max(0.05, d.k.rise), 0, 1)
 	local grow = 0.25 + 0.75 * (1 - (1 - rise) ^ 3)
 	local walking = d.state == MinionRules.STATE.walk
-	local t = now * (if d.kind == "elder" then 5 else 11) + d.phase
+	local slams = d.k.slam ~= nil -- the treant and the ink-bone brute heave both arms; the others lunge
+	local t = now * (if slams then 5 else 11) + d.phase
 	local swing = if walking then math.sin(t) else 0
 	local bob = if walking then math.abs(math.sin(t)) * 0.18 * s else math.sin(now * 2 + d.phase) * 0.05 * s
 	local since = now - d.atkAt
-	local lunge, open, armUp = 0, 0, 0
+	local lunge, open, armUp, cut = 0, 0, 0, 0
 	if since < 0.45 then
 		local f = since / 0.45
-		if d.kind == "elder" then
+		if slams then
 			-- arms heave up (0 to 0.55), then come down hard
 			armUp = if f < 0.55 then f / 0.55 else math.max(0, 1 - (f - 0.55) / 0.15)
+		elseif d.kind == "shade" then
+			-- the blade arm rises (0 to 0.4), then cuts down hard as it lunges
+			cut = if f < 0.4 then f / 0.4 else math.max(0, 1 - (f - 0.4) / 0.15)
+			lunge = math.sin(f * math.pi) * 0.9 * s
 		else
 			lunge = math.sin(f * math.pi) * 1.1 * s
 			open = if f < 0.4 then f / 0.4 else math.max(0, 1 - (f - 0.4) / 0.2)
@@ -306,10 +387,12 @@ local function pose(d: Drawn, now: number, out: { CFrame })
 				* CFrame.new(0, -0.15, 0.3)
 				* CFrame.Angles(math.rad(35 * open), 0, 0)
 				* CFrame.new(0, 0, -0.3)
-		elseif name == "armL" or name == "armR" then
+		elseif name == "armL" or name == "armR" or name == "blade" then
 			local sway = if name == "armL" then swing else -swing
-			local shoulder = at * CFrame.new(0, 1.1, 0)
-			at = shoulder * CFrame.Angles(math.rad(sway * 20 + armUp * 160), 0, 0) * CFrame.new(0, -1.1, 0)
+			local lift = armUp + (if name == "armL" then 0 else cut)
+			local shoulder = if pc.pv then CFrame.new(pc.pv) else at * CFrame.new(0, pc.size.Y / 2, 0)
+			local turn = CFrame.Angles(math.rad(sway * 20 + lift * 160), 0, 0)
+			at = shoulder * turn * (shoulder:Inverse() * at)
 		elseif name == "head" or name == "crest" or name == "eyeL" or name == "eyeR" then
 			at = CFrame.new(0, 0, -lunge * 0.4) * at
 		end
@@ -366,10 +449,19 @@ local function frame(dt: number)
 		if row[9] ~= d.atk then
 			d.atk = row[9]
 			d.atkAt = now
-			if d.kind == "elder" then
+			if d.k.slam then
 				task.delay(0.3, function()
 					if drawn[id] == d then
 						slam(d)
+					end
+				end)
+			elseif d.kind == "shade" then
+				-- the blade comes down: a violet streak and ink flung off it
+				task.delay(0.22, function()
+					if drawn[id] == d then
+						local at = Vector3.new(d.x, d.y + 1.6 * d.scale, d.z)
+						FxLib.emit("slash", VOID:Lerp(d.color, 0.25), at, 1)
+						FxLib.emit("spatter", INK, at, 2)
 					end
 				end)
 			else

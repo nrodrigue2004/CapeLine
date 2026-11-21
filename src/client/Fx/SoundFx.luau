@@ -205,13 +205,22 @@ function SoundFx.heroHit(userId: number, at: Vector3, from: Vector3?)
 		-- the bounced shot: a ring of air flies back down the shot's line to the robot
 		local t = math.clamp((from - at).Magnitude / 200, 0.06, 0.3)
 		for k = 0, 1 do
-			local r = K.part(Vector3.new(0.15, 2 - k * 0.6, 2 - k * 0.6), CFrame.new(at), if k == 0 then color else accent, Enum.PartType.Cylinder)
+			local r = K.part(
+				Vector3.new(0.15, 2 - k * 0.6, 2 - k * 0.6),
+				CFrame.new(at),
+				if k == 0 then color else accent,
+				Enum.PartType.Cylinder
+			)
 			r.Transparency = 0.15
 			local look = (from - at).Unit
 			r.CFrame = CFrame.lookAt(at, at + look) * CFrame.Angles(0, math.rad(90), 0)
-			TweenService:Create(r, TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, k * 0.03), {
-				CFrame = CFrame.lookAt(from, from + look) * CFrame.Angles(0, math.rad(90), 0),
-			}):Play()
+			TweenService:Create(
+				r,
+				TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, k * 0.03),
+				{
+					CFrame = CFrame.lookAt(from, from + look) * CFrame.Angles(0, math.rad(90), 0),
+				}
+			):Play()
 			K.fade(r, 0.1, nil, t + k * 0.03)
 		end
 		task.delay(t, function()
@@ -246,7 +255,14 @@ local function hum(c: Vector3, radius: number, dur: number, color: Color3, accen
 					Enum.PartType.Cylinder
 				)
 				ring.Material = Enum.Material.ForceField
-				K.fade(ring, SF.hum.every * 1.2, { CFrame = CFrame.new(c + Vector3.new(0, y + 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+				K.fade(
+					ring,
+					SF.hum.every * 1.2,
+					{
+						CFrame = CFrame.new(c + Vector3.new(0, y + 1.2, 0))
+							* CFrame.Angles(0, 0, math.rad(90)),
+					}
+				)
 			end
 			if k % 2 == 0 then
 				FxLib.emit("dust", Color3.fromRGB(160, 150, 140), c + Vector3.new(0, 8, 0), 2)

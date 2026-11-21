@@ -260,6 +260,54 @@ end
 -- Hits: what lands on every hit and at the move's area (pos; dir from the hit into the target)
 ---------------------------------------------------------------------------
 
+-- Dark (2026-11-21): ink is black SmoothPlastic (it never glows), the void and the eyes glow in the accent
+local INK = Color3.fromRGB(14, 8, 22)
+local function inkPart(size: Vector3, cf: CFrame, shape: Enum.PartType?): BasePart
+	local p = K.part(size, cf, INK, shape)
+	p.Material = Enum.Material.SmoothPlastic
+	p.Reflectance = 0.08 -- a wet sheen
+	return p
+end
+TRAIL.inkdrip = function(from, to, x) -- ink drips fall off the flight and splat flat on the ground below
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local at = from:Lerp(to, t)
+		local drop = inkPart(Vector3.new(0.35, 0.55, 0.35) * x.s, CFrame.new(at), Enum.PartType.Ball)
+		local g = K.groundBelow(at, 14)
+		local fall = math.max(0.12, (at.Y - g.Y) / 40)
+		TweenService:Create(
+			drop,
+			TweenInfo.new(fall, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, t * 0.1),
+			{ CFrame = CFrame.new(g + Vector3.new(0, 0.1, 0)), Size = Vector3.new(1.2, 0.08, 1.2) * x.s }
+		):Play()
+		K.fade(drop, 0.3, nil, fall + t * 0.1 + 0.15)
+	end
+end
+TRAIL.tendril = function(from, to, x) -- a black tendril writhes along behind the flight, then snaps back to the hand
+	local d = (to - from).Unit
+	local right, up = basis(d)
+	local prev = from
+	for i = 1, x.n do
+		local t = i / x.n
+		local wave = math.sin(t * math.pi * 4 + i) * 0.8 * x.s
+		local at = from:Lerp(to, t) + right * wave + up * math.sin(t * math.pi * 2) * 0.6 * x.s
+		local seg = (at - prev).Magnitude
+		local thick = (0.55 - 0.3 * t) * x.s
+		local s = inkPart(Vector3.new(thick, thick, math.max(0.2, seg)), CFrame.lookAt((prev + at) / 2, at))
+		-- it snaps back toward the hand, the far end first
+		K.fade(
+			s,
+			0.2,
+			{ CFrame = CFrame.lookAt(from:Lerp(prev, 0.5), at), Size = Vector3.new(0.05, 0.05, seg) },
+			0.25 - t * 0.12
+		)
+		prev = at
+	end
+	if not x.an then
+		K.beam(from, to, 0.06 * x.s, x.accent, 0.2) -- a thin violet vein inside it
+	end
+end
+
 local HIT: { [string]: (Vector3, X, Vector3?) -> () } = {}
 HIT.none = function() end
 HIT.ring = function(pos, x) -- a flat shockwave ring
@@ -734,6 +782,138 @@ end
 -- Flairs: the cast flourish on the caster (o the chest, feet under it, d the aim)
 ---------------------------------------------------------------------------
 
+-- Dark (2026-11-21)
+HIT.splatter = function(pos, x) -- ink splats flat round the hit in spiky blots
+	local g = K.groundBelow(pos, 8)
+	local core = inkPart(
+		Vector3.new(0.1, 2.2, 2.2) * x.s,
+		CFrame.new(g + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	K.fade(core, 0.5, { Size = Vector3.new(0.05, 3.2, 3.2) * x.s }, 0.25)
+	for i = 1, x.n - 1 do
+		local a = i / (x.n - 1) * math.pi * 2 + math.random() * 0.5
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local at = g + out * (1.4 + math.random()) * x.s + Vector3.new(0, 0.07, 0)
+		local blot = inkPart(Vector3.new(0.9, 0.08, 0.4) * x.s, CFrame.lookAt(at, at + out))
+		TweenService:Create(blot, TweenInfo.new(0.08), { Size = Vector3.new(0.5, 0.08, 1.4) * x.s }):Play()
+		K.fade(blot, 0.4, nil, 0.3)
+	end
+end
+HIT.voidcrack = function(pos, x) -- violet cracks of the void split the ground open round the spot, glow, then seal
+	local g = K.groundBelow(pos, 8) + Vector3.new(0, 0.08, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + math.random() * 0.3
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local len = (2 + math.random() * 1.5) * x.s
+		local c = K.part(
+			Vector3.new(0.18, 0.06, len),
+			CFrame.lookAt(g + out * len / 2, g + out * len),
+			if x.an then WHITE else x.accent
+		)
+		c.Size = Vector3.new(0.18, 0.06, 0.2)
+		TweenService:Create(c, TweenInfo.new(0.07), { Size = Vector3.new(0.22, 0.06, len) }):Play()
+		K.fade(c, 0.35, { Size = Vector3.new(0.02, 0.06, len) }, 0.2)
+	end
+end
+HIT.inkpool = function(pos, x) -- an ink pool spreads and shadow hands reach up out of it, clutch, and sink
+	local g = K.groundBelow(pos, 8) + Vector3.new(0, 0.05, 0)
+	local pool = inkPart(
+		Vector3.new(0.1, 1, 1),
+		CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	TweenService:Create(pool, TweenInfo.new(0.2), { Size = Vector3.new(0.1, 6, 6) * x.s }):Play()
+	K.fade(pool, 0.5, nil, 0.6)
+	for i = 1, x.n - 1 do
+		local a = i / (x.n - 1) * math.pi * 2
+		local at = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6 * x.s
+		local arm = inkPart(Vector3.new(0.4, 0.2, 0.4) * x.s, CFrame.new(at))
+		TweenService:Create(arm, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.45, 2.2, 0.45) * x.s,
+			CFrame = CFrame.new(at + Vector3.new(0, 1.1 * x.s, 0)) * CFrame.Angles(math.rad(-20), a, 0),
+		}):Play()
+		K.fade(arm, 0.3, { Size = Vector3.new(0.3, 0.1, 0.3) * x.s, CFrame = CFrame.new(at) }, 0.35)
+	end
+end
+HIT.tendrils = function(pos, x) -- ink tendrils whip up round the target and coil shut over it
+	local g = K.groundBelow(pos, 8)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local base = g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.8 * x.s
+		local tip = pos + Vector3.new(math.cos(a + 1.2), 0.6, math.sin(a + 1.2)) * 0.5 * x.s
+		local len = (tip - base).Magnitude
+		local t = inkPart(Vector3.new(0.4, 0.4, 0.3) * x.s, CFrame.lookAt(base, tip))
+		TweenService:Create(
+			t,
+			TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+			{ Size = Vector3.new(0.4 * x.s, 0.4 * x.s, len), CFrame = CFrame.lookAt((base + tip) / 2, tip) }
+		):Play()
+		K.fade(t, 0.3, { Size = Vector3.new(0.1, 0.1, len) }, 0.3 + i * 0.02)
+	end
+end
+-- a pair of glowing eyes at `at` looking along `look` that opens, holds and narrows shut
+local function eyePair(at: Vector3, look: Vector3, s: number, color: Color3, hold: number)
+	local cf = CFrame.lookAt(at, at + look)
+	for k = -1, 1, 2 do
+		local e = K.part(
+			Vector3.new(0.4 * s, 0.05, 0.1),
+			cf * CFrame.new(k * 0.35 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(-12 * k)),
+			color
+		)
+		TweenService:Create(e, TweenInfo.new(0.08), { Size = Vector3.new(0.42 * s, 0.2 * s, 0.1) }):Play()
+		K.fade(e, 0.15, { Size = Vector3.new(0.42 * s, 0.02, 0.1) }, hold)
+	end
+end
+AbilityFx.eyePair = eyePair
+HIT.eyes = function(pos, x) -- pairs of glowing eyes open in the dark round the target, stare, and blink out
+	local count = math.max(1, math.floor(x.n / 2))
+	for i = 1, count do
+		local a = i / count * math.pi * 2 + math.random() * 0.4
+		local at = pos + Vector3.new(math.cos(a) * 2.2, 0.6 + (i % 2) * 0.8, math.sin(a) * 2.2) * x.s
+		task.delay(i * 0.04, function()
+			eyePair(at, (pos - at).Unit, x.s, if x.an then WHITE else x.accent, 0.35)
+		end)
+	end
+end
+HIT.gloomdome = function(pos, x) -- a dome of rolling black smoke swells over the spot and hangs, an eye glint in it
+	local g = K.groundBelow(pos, 10)
+	local dome = inkPart(Vector3.one * 2, CFrame.new(g), Enum.PartType.Ball)
+	dome.Transparency = 0.35
+	TweenService:Create(dome, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = Vector3.one * 8 * x.s })
+		:Play()
+	K.fade(dome, 0.6, nil, 0.5)
+	local rim = K.disc(g + Vector3.new(0, 0.1, 0), UP, 4 * x.s, x.accent, 0.5, 0.12)
+	if rim then
+		rim.Transparency = 0.4
+	end
+	eyePair(g + Vector3.new(0, 2.2 * x.s, 0), K.facing(g).LookVector, x.s * 1.3, x.accent, 0.5)
+end
+HIT.drain = function(pos, x, dir) -- violet motes are pulled out of the target back the way the siphon came
+	local back = if dir and dir.Magnitude > 1e-3 then -dir.Unit else UP
+	for i = 1, x.n do
+		local at = pos
+			+ Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 * x.s
+		local m = K.part(Vector3.one * 0.35 * x.s, CFrame.new(at), tone(x, i), Enum.PartType.Ball)
+		K.fade(m, 0.4, { CFrame = CFrame.new(at + back * (4 + i) * x.s), Size = Vector3.one * 0.1 }, i * 0.03)
+	end
+end
+HIT.handprint = function(pos, x) -- a giant handprint presses into the ground: a palm and four fingers sink in, violet edges
+	local g = K.groundBelow(pos, 12) + Vector3.new(0, 0.06, 0)
+	local yaw = math.random() * math.pi * 2
+	local base = CFrame.new(g) * CFrame.Angles(0, yaw, 0)
+	local palm = inkPart(Vector3.new(4.5, 0.12, 4) * x.s, base)
+	K.fade(palm, 0.6, nil, 0.7)
+	local fingers = math.min(5, x.n - 1)
+	for i = 1, fingers do
+		local off = (i - (fingers + 1) / 2) * 1.05 * x.s
+		local len = (if i == 1 or i == fingers then 2.4 else 3.4) * x.s
+		local f = inkPart(Vector3.new(0.8 * x.s, 0.12, len), base * CFrame.new(off, 0, -2 * x.s - len / 2))
+		K.fade(f, 0.6, nil, 0.7)
+	end
+	K.disc(g + Vector3.new(0, 0.1, 0), UP, 6 * x.s, x.accent, 0.45, 0.2)
+end
+
 local FLAIR: { [string]: (Vector3, Vector3, Vector3, X) -> () } = {}
 FLAIR.none = function() end
 FLAIR.sigil = function(_o, feet, _d, x) -- a rune circle at the feet
@@ -1036,6 +1216,28 @@ end
 -- Screens: a super's moment on the caster's screen (pooled frames, made once)
 ---------------------------------------------------------------------------
 
+FLAIR.inkrise = function(o, feet, _d, x) -- Dark: ink pours up the body from the feet in streams, then drains away
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 0.9, 0, math.sin(a) * 0.9)
+		local s = inkPart(Vector3.new(0.35, 0.3, 0.35) * x.s, CFrame.new(at))
+		TweenService:Create(s, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {
+			Size = Vector3.new(0.35 * x.s, 4.2, 0.35 * x.s),
+			CFrame = CFrame.new(at:Lerp(o, 0.15) + Vector3.new(0, 2.1, 0)),
+		}):Play()
+		K.fade(s, 0.25, { Size = Vector3.new(0.1, 0.4, 0.1), CFrame = CFrame.new(at) }, 0.2 + i * 0.02)
+	end
+end
+FLAIR.gaze = function(o, _feet, d, x) -- Dark: two glowing eyes open over each shoulder, stare ahead and narrow
+	local right, _ = basis(d)
+	for k = -1, 1, 2 do
+		local at = o + right * k * 1.6 + Vector3.new(0, 1.4, 0) - d * 0.6
+		eyePair(at, d, x.s * 1.2, if x.an then WHITE else x.accent, 0.3)
+		local cloud = inkPart(Vector3.one * 1.6 * x.s, CFrame.new(at - d * 0.3), Enum.PartType.Ball)
+		cloud.Transparency = 0.4
+		K.fade(cloud, 0.35, { Size = Vector3.one * 2.4 * x.s }, 0.2)
+	end
+end
 local S = M.kit.screen
 local SCREEN: { [string]: (Color3, string, number?) -> () } = {}
 SCREEN.none = function() end
@@ -1189,6 +1391,56 @@ function AbilityFx.grey(hold: number, tint: Color3?)
 end
 SCREEN.grey = function(tint, _style, hold)
 	AbilityFx.grey(hold or 4, tint)
+end
+-- Dark's darkness (2026-11-21): the world sinks into a violet dusk (darker, flatter, colder) while you stand in a
+-- Pitch Veil or under Nightfall; Nightfall's caster gets the deep version with its edges in the path's glow. One
+-- ColorCorrection made once and tweened (cheap on phones: nothing in the world is recoloured). AbilityFx.dusk is
+-- also how Fx.DarkFx darkens the screen of every other player standing inside the dark.
+local duskCC: ColorCorrectionEffect? = nil
+local duskUntil = 0
+function AbilityFx.dusk(hold: number, tint: Color3?, deep: boolean?)
+	duskUntil = math.max(duskUntil, os.clock() + hold)
+	local cc = duskCC
+	if not cc then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "DarkScreen"
+		made.Enabled = true
+		made.Parent = game:GetService("Lighting")
+		duskCC = made
+		cc = made
+	end
+	local c = cc :: ColorCorrectionEffect
+	TweenService:Create(c, TweenInfo.new(0.25), {
+		Saturation = if deep then -0.55 else -0.3,
+		Contrast = if deep then 0.3 else 0.15,
+		Brightness = if deep then -0.28 else -0.14,
+		TintColor = if deep then Color3.fromRGB(190, 160, 235) else Color3.fromRGB(215, 200, 240),
+	}):Play()
+	if deep then
+		for _, e in edges do
+			if tint then
+				e.BackgroundColor3 = tint
+			end
+			TweenService:Create(e, TweenInfo.new(0.25), { BackgroundTransparency = 0.5 }):Play()
+		end
+	end
+	task.delay(hold, function()
+		if os.clock() < duskUntil - 0.05 then
+			return -- a longer darkness still holds it
+		end
+		TweenService:Create(c, TweenInfo.new(0.4), {
+			Saturation = 0,
+			Contrast = 0,
+			Brightness = 0,
+			TintColor = Color3.new(1, 1, 1),
+		}):Play()
+		for _, e in edges do
+			TweenService:Create(e, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		end
+	end)
+end
+SCREEN.dusk = function(tint, _style, hold)
+	AbilityFx.dusk(hold or 4.5, tint, true)
 end
 SCREEN.pulse = function(tint) -- three quick pulses
 	for k = 0, 2 do
@@ -1628,7 +1880,9 @@ HIT.windowshatter = function(pos, x) -- panes of glass burst into shards that fl
 		)
 		pane.Material = Enum.Material.Glass
 		pane.Transparency = 0.3
-		local out = (cf.LookVector * -1 + Vector3.new(math.random() - 0.5, math.random(), math.random() - 0.5)).Unit
+		local out = (
+			cf.LookVector * -1 + Vector3.new(math.random() - 0.5, math.random(), math.random() - 0.5)
+		).Unit
 		K.fade(pane, 0.45, {
 			CFrame = CFrame.new(pane.Position + out * 5 * x.s) * CFrame.Angles(i, i * 2, i * 3),
 		})
@@ -1652,7 +1906,12 @@ HIT.hum = function(pos, x) -- shiver bands run up and down the target, a humming
 	end
 end
 HIT.ping = function(pos, x) -- a sonar blip lights on the target and its echo ring spreads
-	local blip = K.part(Vector3.one * 1.2 * x.s, CFrame.new(pos + Vector3.new(0, 2 * x.s, 0)), x.accent, Enum.PartType.Ball)
+	local blip = K.part(
+		Vector3.one * 1.2 * x.s,
+		CFrame.new(pos + Vector3.new(0, 2 * x.s, 0)),
+		x.accent,
+		Enum.PartType.Ball
+	)
 	K.fade(blip, 0.4, { Size = Vector3.one * 0.3 })
 	if x.n >= 2 then
 		K.disc(pos, K.facing(pos).LookVector, 2.8 * x.s, x.color, 0.4, 0.08)
@@ -1713,8 +1972,18 @@ FLAIR.machburst = function(o, _feet, d, x) -- a cone of vapour bursts off the ba
 end
 FLAIR.stamp = function(_o, feet, d, x) -- a foot stamps and a speaker cone pulses under it
 	local at = feet + d * 0.6 + Vector3.new(0, 0.1, 0)
-	local cone = K.part(Vector3.new(0.2, 2.6 * x.s, 2.6 * x.s), CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)), SOUND_DARK, Enum.PartType.Cylinder)
-	local cap = K.part(Vector3.new(0.3, 1 * x.s, 1 * x.s), CFrame.new(at + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), x.color, Enum.PartType.Cylinder)
+	local cone = K.part(
+		Vector3.new(0.2, 2.6 * x.s, 2.6 * x.s),
+		CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)),
+		SOUND_DARK,
+		Enum.PartType.Cylinder
+	)
+	local cap = K.part(
+		Vector3.new(0.3, 1 * x.s, 1 * x.s),
+		CFrame.new(at + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		x.color,
+		Enum.PartType.Cylinder
+	)
 	K.fade(cone, 0.3, nil, 0.15)
 	K.fade(cap, 0.3, { Size = Vector3.new(0.3, 2 * x.s, 2 * x.s) }, 0.05)
 end
@@ -1736,8 +2005,13 @@ FLAIR.fork = function(o, _feet, d, x) -- a tuning fork's hum: three bright tines
 	end
 end
 FLAIR.sonarsweep = function(_o, feet, _d, x) -- a sonar sweep line turns round the hero at its feet
-	local line = K.part(Vector3.new(0.2, 0.1, 4 * x.s), CFrame.new(feet + Vector3.new(0, 0.2, -2 * x.s)), x.accent)
-	K.fade(line, 0.35, { CFrame = CFrame.new(feet + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, math.pi, 0) * CFrame.new(0, 0, -2 * x.s) })
+	local line =
+		K.part(Vector3.new(0.2, 0.1, 4 * x.s), CFrame.new(feet + Vector3.new(0, 0.2, -2 * x.s)), x.accent)
+	K.fade(line, 0.35, {
+		CFrame = CFrame.new(feet + Vector3.new(0, 0.2, 0))
+			* CFrame.Angles(0, math.pi, 0)
+			* CFrame.new(0, 0, -2 * x.s),
+	})
 	if x.n >= 2 then
 		K.disc(feet + Vector3.new(0, 0.2, 0), UP, 3 * x.s, x.color, 0.35, 0.06)
 	end
@@ -1774,13 +2048,21 @@ SCREEN.equalizer = function(tint, style, hold)
 		for b = 0, beats - 1 do
 			task.delay(b * 0.2, function()
 				local h = 0.03 + math.abs(math.sin(i * 1.3 + b * 0.9)) * 0.12
-				TweenService:Create(l, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { Size = UDim2.new(0.8 / n, 0, h, 0) })
+				TweenService
+					:Create(
+						l,
+						TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+						{ Size = UDim2.new(0.8 / n, 0, h, 0) }
+					)
 					:Play()
 			end)
 		end
 		task.delay(dur, function()
-			TweenService:Create(l, TweenInfo.new(0.25), { Size = UDim2.new(0.8 / n, 0, 0, 0), BackgroundTransparency = 1 })
-				:Play()
+			TweenService:Create(
+				l,
+				TweenInfo.new(0.25),
+				{ Size = UDim2.new(0.8 / n, 0, 0, 0), BackgroundTransparency = 1 }
+			):Play()
 			task.delay(0.3, function()
 				l.AnchorPoint = Vector2.new(0.5, 0.5)
 				l.Size = UDim2.new(0.18, 0, 0, 3)
@@ -1794,7 +2076,7 @@ function AbilityFx.castOf(row: any): string?
 	return rec and rec.cast
 end
 
--- CombatFx's drawing kit (nil before init), for the Time path's own moments (Fx.TimeFx)
+-- CombatFx's drawing kit (nil before init), for the Time and Dark paths' own moments (Fx.TimeFx, Fx.DarkFx)
 function AbilityFx.kit(): any
 	return K
 end

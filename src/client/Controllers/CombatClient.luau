@@ -45,6 +45,7 @@ local SoulFx = require(script.Parent.Parent.Fx.SoulFx) -- the Soul path's (the r
 local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the rework, 2026-11-21)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx) -- the Sound path's (2026-11-21)
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
+local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -713,6 +714,11 @@ local function onResult(list: { any })
 			if row.set == "Time" and TimeFx.result(row, r, K.CAST, K.END) and kind == K.END then
 				hitPause(0.08) -- your frozen moment breaks: a beat of hit-stop
 				CameraController.punch(0.06)
+			end
+			-- the Dark path's darkness, ink pools and siphon streams; your Nightfall's hand lands with a hit-stop
+			if row.set == "Dark" and DarkFx.result(row, r, K) then
+				hitPause(0.12)
+				CameraController.punch(0.12)
 			end
 			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
 			if row.set == "Sound" then

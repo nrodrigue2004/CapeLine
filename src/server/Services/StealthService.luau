@@ -39,6 +39,9 @@ local IncidentService = require(script.Parent.IncidentService)
 
 local StealthService = {}
 
+-- DarkService sets this (the Dark path, 2026-11-21): a Pitch Veil or Nightfall darkness at this spot counts as shade
+StealthService.shadeHook = nil :: ((any, Vector3) -> boolean)?
+
 local S = Config.Stealth
 local FLY = HeroAnim.modeIndex.fly
 local GLIDE = HeroAnim.modeIndex.glide
@@ -311,6 +314,23 @@ local function darkNow(): (number, Vector3)
 	return StealthRules.darkness(name, f), Vector3.new(x, y, z)
 end
 
+-- Is a spot in shade now (the sun test: a building toward the sun, a roof overhead, the night)? The Dark path's
+-- Umbra Walk asks it for any hero, sneaking or not (DarkService, 2026-11-21)
+function StealthService.shadedAt(pos: Vector3): boolean
+	local _, sun = darkNow()
+	return StealthRules.shaded(
+		S,
+		EnemyService.heightAt,
+		pos.X,
+		pos.Y,
+		pos.Z,
+		sun.X,
+		sun.Y,
+		sun.Z,
+		EnemyService.ceilingAt(pos.X, pos.Z, pos.Y)
+	)
+end
+
 local function quietOf(player: Player): Quiet?
 	local stp, track, run = MissionService.stepFor(player)
 	local q = run and quiets[run]
@@ -395,7 +415,10 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 			sun.Y,
 			sun.Z,
 			EnemyService.ceilingAt(pos.X, pos.Z, pos.Y)
-		) or (q ~= nil and not q.paid and StealthRules.inSpots(q.spots, pos.X, pos.Z))
+		) or (q ~= nil and not q.paid and StealthRules.inSpots(q.spots, pos.X, pos.Z)) or (StealthService.shadeHook ~= nil and StealthService.shadeHook(
+			hero,
+			pos
+		))
 	end
 	st.shade = shade
 	local quiet = (st.sneak or cloaked) and now >= st.loudUntil

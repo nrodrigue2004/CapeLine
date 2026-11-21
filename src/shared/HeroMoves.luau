@@ -4686,4 +4686,143 @@ C.mirrorHall = S({
 	spin = 360,
 })
 
+-- Dark (Mystic, 2026-11-21): heavy, sinking, menacing; the hero's weight drops low and the hands claw. Gloom Spike
+-- flicks a clawed hand down and out from the hip, as if throwing the ink at the ground ahead; Umbra Walk sinks into a
+-- deep crouch with both arms folded in (into the shadow), then rises out of it leaning forward; Umbral Legion sweeps
+-- both arms up from the ground like lifting soldiers out of it; Ink Grasp lashes one arm out with the fingers hooked,
+-- then hauls back hard to the hip with the body leaning away; Dread Pulse hunches over and throws the head and arms
+-- back and wide in a silent roar; Pitch Veil draws one hand over the face like pulling a hood shut, then flings the
+-- arm out; Night Siphon holds a clawed hand out and pulls it slowly back toward the chest, the other arm braced;
+-- Nightfall crouches with both arms crossed low, then raises one arm straight up and brings it down like a hand
+-- crushing the block.
+C.inkFlick = S({
+	dur = 0.38,
+	a = 0.32,
+	c = 0.48,
+	R = {
+		w = { 30, 0, -30 },
+		h = { 60, 0, 20 },
+		f = { 40, 0, 30 },
+		e = { 90, 20, 10 },
+		wr = { 20, 0, 30 },
+	},
+	waist = { { 8, 24, 0 }, { -14, -20, 0 }, { -12, -14, 0 } },
+	neck = { { 10, 0, 0 }, { 14, 0, 0 } },
+	legs = "set",
+	dip = -0.35,
+})
+C.inkFlickL = HeroMoves.mirror(C.inkFlick)
+C.umbraSink = S({
+	dur = 0.6,
+	a = 0.45,
+	c = 0.55,
+	f = 0.85,
+	R = { w = { -10, 0, 20 }, h = { 30, 0, -40 }, f = { -30, 0, 20 }, e = { 120, 60, 30 }, wr = { 0, 0, 30 } },
+	L = {
+		w = { -10, 0, -20 },
+		h = { 30, 0, 40 },
+		f = { -30, 0, -20 },
+		e = { 120, 60, 30 },
+		wr = { 0, 0, -30 },
+	},
+	waist = { { 30, 0, 0 }, { 36, 0, 0 }, { -20, 0, 0 } },
+	neck = { { 20, 0, 0 }, { 10, 0, 0 } },
+	legs = "squat",
+	lift = -1.2,
+	dip = -1.6,
+})
+C.legionCall = S({
+	dur = 0.95,
+	a = 0.4,
+	c = 0.62,
+	f = 0.88,
+	R = { w = { -20, 0, 20 }, h = { 130, 0, 50 }, f = { 140, 0, 60 }, e = { 30, 0, 50 }, wr = { 60, 0, 0 } },
+	L = {
+		w = { -20, 0, -20 },
+		h = { 130, 0, -50 },
+		f = { 140, 0, -60 },
+		e = { 30, 0, 50 },
+		wr = { 60, 0, 0 },
+	},
+	waist = { { 30, 0, 0 }, { -14, 0, 0 }, { -18, 0, 0 } },
+	neck = { { 24, 0, 0 }, { -16, 0, 0 } },
+	legs = "kneel",
+	lift = -0.4,
+	dip = 0.3,
+})
+C.graspLash = S({
+	dur = 0.72,
+	a = 0.28,
+	c = 0.42,
+	f = 0.8,
+	R = { w = { 40, 0, -50 }, h = { 92, 0, 6 }, f = { 30, 0, 20 }, e = { 100, 4, 130 }, wr = { -50, 0, 40 } },
+	L = { w = { 30, 0, -20 }, h = { 10, 0, -30 }, f = { 20, 0, -40 }, e = { 60, 60, 80 } },
+	waist = { { 6, 30, 0 }, { -8, -24, 0 }, { 14, 30, 0 } },
+	neck = { { 0, 20, 0 }, { 0, -16, 0 } },
+	legs = "back",
+	dip = -0.4,
+})
+C.dreadRoar = S({
+	dur = 0.85,
+	a = 0.42,
+	c = 0.55,
+	f = 0.85,
+	R = {
+		w = { 30, 0, -10 },
+		h = { 40, 0, 110 },
+		f = { 30, 0, 100 },
+		e = { 120, 40, 60 },
+		wr = { -40, 0, 30 },
+	},
+	L = {
+		w = { 30, 0, 10 },
+		h = { 40, 0, -110 },
+		f = { 30, 0, -100 },
+		e = { 120, 40, 60 },
+		wr = { -40, 0, -30 },
+	},
+	waist = { { 34, 0, 0 }, { -26, 0, 0 }, { -20, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -40, 0, 0 }, { -30, 0, 0 } },
+	legs = "wide",
+	lift = -0.5,
+	dip = 0.2,
+})
+C.veilCast = S({
+	dur = 0.8,
+	a = 0.45,
+	c = 0.6,
+	f = 0.86,
+	R = { w = { 140, 0, -60 }, h = { 80, 0, 80 }, f = { 70, 0, 90 }, e = { 140, 80, 10 }, wr = { -30, 0, 0 } },
+	L = { w = { 20, 0, -20 }, h = { 40, 0, -40 }, f = { 30, 0, -30 }, e = { 70, 20, 30 } },
+	waist = { { 14, -20, 0 }, { -10, 24, 0 }, { -6, 16, 0 } },
+	neck = { { 26, 0, 0 }, { -10, 0, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.siphonDraw = S({
+	dur = 0.9,
+	a = 0.3,
+	c = 0.7,
+	f = 0.9,
+	R = { w = { 92, 0, 0 }, h = { 70, 0, -20 }, f = { 60, 0, -30 }, e = { 20, 0, 110 }, wr = { -70, 0, 30 } },
+	L = { w = { 30, 0, -30 }, h = { 50, 0, -30 }, f = { 40, 0, -30 }, e = { 90, 30, 70 } },
+	waist = { { -6, 16, 0 }, { 10, 24, 0 }, { 8, 20, 0 } },
+	neck = { { -4, 10, 0 }, { 10, 6, 0 } },
+	legs = "back",
+	dip = -0.3,
+})
+C.nightfallHand = S({
+	dur = 1.25,
+	a = 0.42,
+	c = 0.66,
+	f = 0.88,
+	R = { w = { 30, 0, -40 }, h = { 178, 0, 6 }, f = { 40, 0, 10 }, e = { 120, 4, 20 }, wr = { -40, 0, 0 } },
+	L = { w = { 30, 0, 40 }, h = { 40, 0, -60 }, f = { 30, 0, -70 }, e = { 120, 20, 40 }, wr = { -30, 0, 0 } },
+	waist = { { 30, 0, 0 }, { -14, 0, 0 }, { 30, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -30, 0, 0 }, { 20, 0, 0 } },
+	legs = "squat",
+	lift = -0.8,
+	dip = -1.4,
+})
+
 return HeroMoves

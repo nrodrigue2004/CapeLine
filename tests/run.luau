@@ -82,8 +82,8 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 160 abilities (20 paths) with unique network ids", function()
-	check(#Config.Abilities.order == 160, "160 abilities (Beast, Nature and Time added 2026-11-21)")
+test("config: every module loads; 168 abilities (21 paths) with unique network ids", function()
+	check(#Config.Abilities.order == 168, "168 abilities (Beast, Nature, Time and Dark added 2026-11-21)")
 	local perSet = {}
 	for num, id in Config.Abilities.order do
 		local a = Config.Abilities.list[id]
@@ -653,16 +653,17 @@ local SHAPES = {
 }
 
 test(
-	"M2: 20 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
+	"M2: 21 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 20
+			#AB.sets == 21
 				and AB.sets[1] == "Volt"
 				and AB.sets[17] == "Light"
 				and AB.sets[18] == "Colossus"
 				and AB.sets[19] == "Nature"
-				and AB.sets[20] == "Time",
-			"20 paths, Storm first, Light then the Shapeshifter's Size, Nature, then Time last"
+				and AB.sets[20] == "Time"
+				and AB.sets[21] == "Dark",
+			"21 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, then Dark last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -7541,7 +7542,7 @@ test(
 test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 160, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 168, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7881,6 +7882,7 @@ test(
 			zerohour = "field",
 			blackrift = "field",
 			colossus = "field",
+			nightfall = "field", -- Dark (2026-11-21)
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7961,7 +7963,7 @@ test(
 				end
 			end
 		end
-		check(paths == 20, "20 paths")
+		check(paths == 21, "21 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10100,7 +10102,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 		buffer.tostring(LookCodec.encode(back)) == buffer.tostring(LookCodec.encode(look)),
 		"and draws the exact look"
 	)
-	-- every one of the 20 paths maps to a style its brain knows, drawn in that path's look
+	-- every one of the 21 paths maps to a style its brain knows, drawn in that path's look
 	local brains = {
 		blaster = "flyer",
 		gunner = "sniper",
@@ -10126,7 +10128,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 20, "all 20 paths")
+	check(n == 21, "all 21 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
@@ -23448,7 +23450,9 @@ end);
 -- the arsenal 4 (nate 2026-11-21, Everything Left 801): Trident, Orb Scepter, Trick Cards, Skyrend; ONLY="Weapons4"
 (require :: any)("./weapons4_test")({ test = test, check = check, Config = Config });
 -- the Rogue rework (Marksman, Engineer, Trickster, 2026-11-21): ONLY="Rogue rework"
-(require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config })
+(require :: any)("./rogue_rework_test")({ test = test, check = check, Config = Config });
+-- the Dark path (the Mystic's sixth, 2026-11-21): ONLY="Dark path"
+(require :: any)("./dark_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
