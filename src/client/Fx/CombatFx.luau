@@ -2348,6 +2348,30 @@ MARK.soulflare = function(pos, style, color, accent, s) -- Spirit: spirit flames
 	end
 end
 local PRISM = { Color3.fromRGB(255, 120, 140), Color3.fromRGB(140, 255, 170), Color3.fromRGB(130, 170, 255) }
+MARK.claw = function(pos, style, color, accent, s) -- Beast: three claw rakes tear across the hit, dust and leaves
+	local cf = facing(pos) * CFrame.Angles(0, 0, math.rad(-35 + math.random() * 20))
+	local an = anime(style)
+	for k = -1, 1 do
+		local rake = part(
+			Vector3.new(if an then 0.12 else 0.35, 5.2 * s, 0.12),
+			cf * CFrame.new(k * 0.9 * s, 0, 0) * CFrame.Angles(0, 0, math.rad(8 * k)),
+			if an and k == 0 then WHITE else accent
+		)
+		rake.Material = Enum.Material.Neon
+		rake.Size = Vector3.new(rake.Size.X, 0.3, rake.Size.Z)
+		TweenService:Create(
+			rake,
+			TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, (k + 1) * 0.025),
+			{ Size = Vector3.new(rake.Size.X, 5.2 * s, rake.Size.Z) }
+		):Play()
+		fade(rake, 0.2, { Size = Vector3.new(0.05, 6 * s, 0.05) }, 0.1)
+	end
+	FxLib.emit("slash", color, pos, 2)
+	FxLib.dust(pos - Vector3.new(0, 1, 0), 1.5 * s, color)
+	if not an then
+		FxLib.emit("leaf", color, pos, 2)
+	end
+end
 MARK.prism = function(pos, style, color, accent, s) -- Light: a star glint splits into three colours
 	crossBars(facing(pos), 4 * s, if anime(style) then 0.12 else 0.35, accent, 0.18, 0)
 	for k = 1, 3 do
@@ -2546,6 +2570,74 @@ CAST.guardian = function(o, _feet, d, style, color, accent) -- Spirit: the guard
 		fade(p, 0.6, { CFrame = base * pc[2] * CFrame.new(0, 2, 0) })
 	end
 	FxLib.emit("wisp", accent, o, 4)
+end
+CAST.snarl = function(o, _feet, d, style, color, accent) -- Beast: a snarl: a burst of breath and two fangs flash
+	local mouth = o + Vector3.new(0, 1.2, 0) + d * 1.2
+	for _, sgn in { -1, 1 } do
+		local right = d:Cross(UP)
+		right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+		local fang = PIECE.spike(0.9, if anime(style) then WHITE else accent)
+		fang.CFrame = CFrame.lookAt(mouth + right * sgn * 0.4, mouth + right * sgn * 0.4 - UP)
+		fade(fang, 0.25, { Size = fang.Size * 1.6 })
+	end
+	FxLib.emit("smoke", Color3.fromRGB(235, 235, 230), mouth, 2, d)
+	disc(mouth + d * 1.5, d, 3, color, 0.25, 0.2)
+end
+CAST.shrink = function(o, feet, _d, style, color, accent) -- Size Shrink: rings fold in round the body to a spark
+	for k = 0, 2 do
+		local at = feet + Vector3.new(0, 0.6 + k * 1.6, 0)
+		local r = part(
+			Vector3.new(0.15, 7 - k, 7 - k),
+			CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)),
+			if anime(style) and k == 1 then WHITE else color,
+			Enum.PartType.Cylinder
+		)
+		r.Transparency = 0.2
+		TweenService
+			:Create(
+				r,
+				TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, k * 0.04),
+				{
+					Size = Vector3.new(0.15, 0.2, 0.2),
+					CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+				}
+			)
+			:Play()
+		fade(r, 0.05, nil, 0.26 + k * 0.04)
+	end
+	task.delay(0.28, function()
+		local pop = PIECE.glow(0.6, accent)
+		pop.CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0))
+		fade(pop, 0.2, { Size = Vector3.one * 2.4 })
+		FxLib.emit("star", accent, feet + Vector3.new(0, 0.4, 0), 3)
+	end)
+	FxLib.emit("implode", color, o, 1)
+end
+CAST.growth = function(o, feet, _d, style, color, accent) -- Size Grow: rings climb the body and swell, the ground cracks
+	for k = 0, 3 do
+		local r = part(
+			Vector3.new(0.2, 2, 2),
+			CFrame.new(feet) * CFrame.Angles(0, 0, math.rad(90)),
+			if anime(style) and k % 2 == 1 then WHITE else color,
+			Enum.PartType.Cylinder
+		)
+		r.Transparency = 0.25
+		TweenService
+			:Create(
+				r,
+				TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, k * 0.07),
+				{
+					Size = Vector3.new(0.2, 6 + k * 2.5, 6 + k * 2.5),
+					CFrame = CFrame.new(feet + Vector3.new(0, 1 + k * 2.2, 0))
+						* CFrame.Angles(0, 0, math.rad(90)),
+				}
+			)
+			:Play()
+		fade(r, 0.25, nil, 0.35 + k * 0.07)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 9, accent, 0.5, 0.4)
+	FxLib.dust(feet, 6, accent)
+	FxLib.charge(o, "Colossus", color)
 end
 CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shines above the head
 	local top = o + Vector3.new(0, 2.8, 0)
@@ -3287,6 +3379,43 @@ SUPER.titanrise = function(x) -- Colossus Titan Form: a red column, stone pillar
 		return PIECE.rock(3, Color3.fromRGB(120, 105, 90))
 	end, 9, 0.9, 0.15)
 	disc(x.o - Vector3.new(0, 2.8, 0), UP, x.r * 0.6, x.accent, 0.6, 0.6)
+end
+SUPER.rampage = function(x) -- Beast Apex Rampage: a feral roar shakes the block, claw gouges rip out in a ring
+	local at = x.o - Vector3.new(0, 3, 0)
+	-- the roar: two standing shock rings and a burst of breath
+	disc(x.o, UP, x.r * 0.5, x.accent, 0.45, 0.6)
+	disc(x.o + Vector3.new(0, 1.5, 0), x.d, 6, x.color, 0.35, 0.4)
+	FxLib.emit("smoke", Color3.fromRGB(240, 240, 235), x.o + x.d * 2, 4, x.d)
+	-- claw gouges: three parallel rakes torn into the ground at each of eight points round the beast
+	local n = FxLib.pieces(8)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local spot = at + out * x.r * 0.55
+		local cf = CFrame.lookAt(spot, spot + out)
+		task.delay(0.05 * i, function()
+			for k = -1, 1 do
+				local g = part(
+					Vector3.new(0.6, 0.4, 0.4),
+					cf * CFrame.new(k * 1.1, 0.2, 0),
+					if anime(x.style) and k == 0 then WHITE else x.color
+				)
+				g.Material = Enum.Material.Neon
+				TweenService:Create(
+					g,
+					TweenInfo.new(0.12, Enum.EasingStyle.Quad),
+					{ Size = Vector3.new(0.6, 0.4, 9), CFrame = cf * CFrame.new(k * 1.1, 0.2, -4.5) }
+				):Play()
+				fade(g, 0.5, nil, 0.9)
+			end
+			bits(spot, "rock", 3, 1.1, 16, Color3.fromRGB(110, 95, 80), x.style, 1.2)
+			FxLib.dust(spot, 2.5, x.accent)
+		end)
+	end
+	-- fangs of torn ground stand up round the edge
+	groundRing(at, x.r * 0.75, 10, function()
+		return PIECE.spike(2.4, Color3.fromRGB(120, 105, 90))
+	end, 6, 0.8, 0.5)
 end
 SUPER.singularity = function(x) -- Pulse Singularity: a black hole with a spinning disc, matter streaks in
 	local at = x.c + Vector3.new(0, 7, 0)

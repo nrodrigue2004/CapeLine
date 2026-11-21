@@ -1894,7 +1894,177 @@ add(104, "SiegeMode", {
 })
 
 ---------------------------------------------------------------------------
--- Colossus (Powerhouse): grows giant
+-- Beast (Powerhouse, 2026-11-21, in Colossus's place): a feral brawler: claws, pounces, a roar that blows the
+-- windows in, a maul that ends in a hurl, wild regeneration, a frenzy and the Apex Rampage
+---------------------------------------------------------------------------
+add(137, "FeralClaws", {
+	set = "Beast",
+	slot = "basic",
+	name = "Feral Claws",
+	shape = "arc",
+	coeff = 0.6,
+	hits = { 0.6, 0.6, 0.7, 1.15 }, -- left rake, right rake, a cross rake, both claws down
+	cd = 0.45,
+	range = 10,
+	cone = 120,
+	pts = 0,
+})
+add(138, "Pounce", {
+	set = "Beast",
+	slot = "skill",
+	name = "Pounce",
+	shape = "leap",
+	coeff = 1.7,
+	cd = 8,
+	range = 45,
+	radius = 8,
+	time = 0.55,
+	status = "stun", -- pinned under the beast
+	statusDur = 1,
+	structDmg = 700,
+	pts = 10,
+	mods = {
+		{ name = "Long Pounce", mul = { range = 1.3 } },
+		{ name = "Pinning Pounce", add = { statusDur = 0.6 } },
+	},
+	cap = { name = "Double Pounce", set = { recast = true } },
+})
+add(139, "PrimalRoar", {
+	charge = CHARGE, -- H2 charge-up power: hold to draw a deeper breath, a bigger roar
+	set = "Beast",
+	slot = "skill",
+	name = "Primal Roar",
+	shape = "cone",
+	coeff = 0.9,
+	cd = 12,
+	range = 28,
+	cone = 110,
+	status = "knockback",
+	knock = 18,
+	status2 = "slow",
+	slow = 0.5,
+	status2Dur = 3,
+	structDmg = 900, -- the roar blows the windows and the facade in
+	pts = 11,
+	mods = {
+		{ name = "Wide Roar", mul = { cone = 1.3 } },
+		{ name = "Long Roar", add = { status2Dur = 1.5 } },
+	},
+	cap = { name = "Deafening Roar", set = { status2 = "stun", status2Dur = 1.2 } },
+})
+add(140, "Maul", {
+	set = "Beast",
+	slot = "skill",
+	name = "Maul",
+	shape = "arc",
+	coeff = 0.4,
+	channel = 5, -- five savage rakes on what it grabbed
+	tick = 0.2,
+	cd = 11,
+	range = 10,
+	cone = 70,
+	maxTargets = 1,
+	endCoeff = 2.0, -- then it hurls the robot away
+	endStatus = "knockback",
+	endStatusDur = 1,
+	knock = 34,
+	structDmg = 800,
+	pts = 13,
+	mods = {
+		{ name = "Savage Maul", add = { channel = 3 } },
+		{ name = "Far Hurl", add = { knock = 16, endCoeff = 0.4 } },
+	},
+	cap = { name = "Pack Maul", set = { maxTargets = 3 } },
+})
+add(141, "WildMend", {
+	set = "Beast",
+	slot = "skill",
+	name = "Wild Mend",
+	shape = "buff",
+	coeff = 0,
+	-- nate 2026-11-21 (self-healing approved): heals `value` of max health every second for `duration` s (6% x 5 =
+	-- 30%), the hero only (CombatService.applyBuff: regen ticks)
+	cd = 20,
+	buff = "regen",
+	value = 0.06,
+	duration = 5,
+	extra = { { "mitigation", 0.1 } },
+	pts = 11,
+	mods = {
+		{ name = "Long Mend", add = { duration = 2 } },
+		{ name = "Deep Mend", add = { value = 0.02 } },
+	},
+	cap = { name = "Thick Hide", set = { extra = { { "mitigation", 0.25 } } } },
+})
+add(142, "WildBound", {
+	set = "Beast",
+	slot = "skill",
+	name = "Wild Bound",
+	shape = "launch",
+	travel = true,
+	coeff = 1.0,
+	cd = 10,
+	up = 35,
+	forward = 85,
+	radius = 12,
+	time = 0.8,
+	structDmg = 900, -- the landing caves the roof or the street in
+	pts = 9,
+	mods = {
+		{ name = "Long Bound", mul = { forward = 1.3 } },
+		{ name = "Heavy Landing", mul = { radius = 1.3 } },
+	},
+	cap = { name = "Bounding Run", set = { recasts = 2 } },
+})
+add(143, "SavageFrenzy", {
+	set = "Beast",
+	slot = "skill",
+	name = "Savage Frenzy",
+	shape = "buff",
+	coeff = 0,
+	cd = 22,
+	buff = "attackSpeed",
+	value = 0.4,
+	duration = 8,
+	extra = { { "power", 0.2 }, { "speed", 0.2 } },
+	pts = 12,
+	mods = {
+		{ name = "Long Frenzy", add = { duration = 3 } },
+		{ name = "Wild Frenzy", add = { value = 0.15 } },
+	},
+	cap = { name = "Unleashed", set = { extra = { { "power", 0.35 }, { "speed", 0.25 } } } },
+})
+add(144, "ApexRampage", {
+	set = "Beast",
+	slot = "super",
+	name = "Apex Rampage",
+	shape = "field",
+	at = "self",
+	-- the feral super (nate 2026-11-21: "crazy damage and destruction"): 10 s as a bigger, faster beast that
+	-- savages everything round it twice a second and wrecks the block (tickStruct x superStructMult), then a last
+	-- ground-splitting slam (endCoeff); x superMult at every rank
+	coeff = 0.35,
+	cd = 100,
+	radius = 24,
+	duration = 10,
+	tick = 0.5,
+	tickStruct = 1500,
+	endCoeff = 3.0,
+	buff = "power",
+	value = 0.5,
+	form = "feral",
+	scale = 1.5,
+	extra = { { "attackSpeed", 0.5 }, { "speed", 0.3 }, { "mitigation", 0.3 } },
+	pts = 20,
+	mods = {
+		{ name = "Long Rampage", add = { duration = 3 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "Apex Predator", set = { endCoeff = 5.0 } },
+})
+
+---------------------------------------------------------------------------
+-- Size (id Colossus; Shapeshifter since 2026-11-21, was Powerhouse's Colossus): shrinks tiny and grows giant
 ---------------------------------------------------------------------------
 add(105, "GiantSwipe", {
 	set = "Colossus",
@@ -1934,16 +2104,20 @@ add(107, "Grow", {
 	name = "Grow",
 	shape = "buff",
 	coeff = 0,
-	cd = 22,
+	-- the Shapeshifter rework (nate 2026-11-21: Size path): longer and stronger than the Powerhouse's 8 s Grow
+	-- (8 -> 15 s, scale 2 -> 2.4, +30% -> +45% power, 25% -> 30% less damage taken); a giant's hits break more
+	-- (giantStruct: x structure damage while the giant form lasts, CombatService.structOf)
+	cd = 26,
 	buff = "mitigation",
-	value = 0.25,
-	duration = 8,
+	value = 0.3,
+	duration = 15,
 	form = "giant",
-	scale = 2,
-	extra = { { "power", 0.3 } },
+	scale = 2.4,
+	extra = { { "power", 0.45 } },
 	heal = 0.15,
+	giantStruct = 1.5,
 	pts = 13,
-	mods = { { name = "Long Growth", add = { duration = 3 } }, { name = "Bigger", set = { scale = 2.4 } } },
+	mods = { { name = "Long Growth", add = { duration = 5 } }, { name = "Bigger", set = { scale = 2.8 } } },
 	cap = { name = "Growth Spurt", set = { heal = 0.3 } },
 })
 add(108, "CarToss", {
@@ -2000,7 +2174,7 @@ add(110, "BoulderFist", {
 add(111, "ShrinkDodge", {
 	set = "Colossus",
 	slot = "skill",
-	name = "Shrink Dodge",
+	name = "Shrink", -- id kept from Shrink Dodge so saves, loadouts and icons stay put
 	shape = "buff",
 	coeff = 0,
 	buff = "resist",
@@ -2012,14 +2186,19 @@ add(111, "ShrinkDodge", {
 	formDur = 25,
 	form = "tiny",
 	scale = 0.4,
-	extra = { { "speed", 0.3 } },
+	-- the Shapeshifter rework (2026-11-21): a real tiny form. Hard to hit (evade: that share of robot and boss
+	-- attacks miss, HeroService.damage), slips through gaps (the 0.4 body), and every hit it lands is a critical
+	-- hit (tinyCrit, CombatService.rollDamage), tinyBonus more on top
+	extra = { { "speed", 0.3 }, { "evade", 0.4 } },
+	tinyCrit = true,
+	tinyBonus = 0.1,
 	cd = 30,
-	pts = 9,
+	pts = 11,
 	mods = {
 		{ name = "Long Shrink", add = { formDur = 10, duration = 0.4 } },
 		{ name = "Quick Shrink", mul = { cd = 0.8 } },
 	},
-	cap = { name = "Ant Strike", set = { critHits = 1 } },
+	cap = { name = "Pinpoint Strike", set = { tinyBonus = 0.4 } },
 })
 add(112, "TitanForm", {
 	set = "Colossus",
@@ -2032,7 +2211,7 @@ add(112, "TitanForm", {
 	radius = 28,
 	duration = 10,
 	tick = 1,
-	tickStruct = 600,
+	tickStruct = 1200, -- 600 -> 1200 with the Size rework (2026-11-21): a titan's every step wrecks the block
 	buff = "mitigation",
 	value = 0.4,
 	form = "titan",
@@ -2484,7 +2663,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 17 paths (nate, 2026-11-16), in archetype order (Classes.paths); the 5 launch sets keep their ids
+	-- the 18 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21), in archetype order
+	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
 		"Frost",
@@ -2498,11 +2678,12 @@ return {
 		"Titan",
 		"Martial",
 		"Juggernaut",
-		"Colossus",
+		"Beast",
 		"Pulse",
 		"Mind",
 		"Spirit",
 		"Light",
+		"Colossus",
 	},
 	setName = {
 		Volt = "Storm",
@@ -2517,7 +2698,8 @@ return {
 		Titan = "Brawler",
 		Martial = "Martial Artist",
 		Juggernaut = "Juggernaut",
-		Colossus = "Colossus",
+		Beast = "Beast",
+		Colossus = "Size",
 		Pulse = "Gravity",
 		Mind = "Mind",
 		Spirit = "Spirit",
@@ -2536,6 +2718,7 @@ return {
 		Titan = { 255, 150, 60 },
 		Martial = { 255, 225, 120 },
 		Juggernaut = { 150, 160, 175 },
+		Beast = { 160, 205, 55 },
 		Colossus = { 230, 90, 60 },
 		Pulse = { 190, 120, 255 },
 		Mind = { 255, 110, 210 },
@@ -2587,6 +2770,7 @@ return {
 		Martial = { "SkyStep", "KiBlast" },
 		Juggernaut = { "Unstoppable", "ShockwaveStomp" },
 		Colossus = { "GiantStride", "BoulderFist" },
+		Beast = { "Pounce", "PrimalRoar" },
 		Mind = { "PsiPlatform", "Telekinesis" },
 		Spirit = { "SpiritRide", "GuardianRush" },
 		Light = { "LightRail", "PrismBeam" },

@@ -140,14 +140,19 @@ return function(T: any)
 			local hit = SoundPick.resolve(Config, set.hit)
 			check(hit ~= nil and #hit.regions >= 2, path .. " hits vary")
 		end
-		check(paths == 17, "17 paths")
-		-- no two paths share a clip: each element sounds like itself
+		check(paths == 18, "18 paths (Beast since 2026-11-21)")
+		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch; Beast plays
+		-- other recordings at its own pitch until its own are mixed (PLACEHOLDER SOUND, Tasks.md)
 		local seen = {}
 		for path, set in A.paths do
 			for m, r in set do
-				check(not seen[r.clip], path .. " " .. m .. " has its own clip")
-				seen[r.clip] = true
+				local key = r.clip .. "@" .. tostring(r.clipPitch or 1)
+				check(not seen[key], path .. " " .. m .. " has its own sound")
+				seen[key] = true
 			end
+		end
+		for m, r in A.paths.Beast do
+			check(r.clipPitch ~= nil and r.clipPitch ~= 1, "Beast " .. m .. " is pitched to its own sound")
 		end
 	end)
 

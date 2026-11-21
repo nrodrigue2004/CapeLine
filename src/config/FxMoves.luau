@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 136
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 144
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -194,12 +194,23 @@ return {
 		-- Colossus
 		GiantSwipe = { flair = "fan", hit = "shatter", size = 0.9 },
 		GiantStride = { flair = "dust", hit = "crater" },
-		Grow = { flair = "pillar", hit = "bloom" },
+		-- Size (the Shapeshifter's, 2026-11-21): Grow swells up out of rings that climb the body (CAST.growth),
+		-- Shrink folds in through rings that collapse to a spark (CAST.shrink)
+		Grow = { flair = "pillar", hit = "bloom", cast = "growth", size = 1.3 },
 		CarToss = { flair = "lines", hit = "sparks" },
 		ThunderClap = { flair = "flash", hit = "ring", size = 1.3 },
 		BoulderFist = { flair = "orbs", hit = "starburst", trail = "comet", size = 1.4 },
-		ShrinkDodge = { flair = "spin", hit = "spiral" },
+		ShrinkDodge = { flair = "spin", hit = "spiral", cast = "shrink" },
 		TitanForm = { flair = "crack", hit = "pillar", screen = "pulse", size = 1.4 },
+		-- Beast (2026-11-21): every move its own flair and hit over the path's claw marks and snarl
+		FeralClaws = { flair = "flash", hit = "cross", size = 0.9 },
+		Pounce = { flair = "dust", hit = "crater", trail = "smoke", size = 1.1 },
+		PrimalRoar = { flair = "burst", hit = "ring", size = 1.4 },
+		Maul = { flair = "lines", hit = "shatter" },
+		WildMend = { flair = "spin", hit = "petals" },
+		WildBound = { flair = "crack", hit = "starburst", size = 1.2 },
+		SavageFrenzy = { flair = "vent", hit = "sparks" },
+		ApexRampage = { flair = "pillar", hit = "rays", screen = "slash", size = 1.5 },
 		-- Pulse (gravity)
 		PushWave = { flair = "fan", hit = "ring", size = 0.8 },
 		Pull = { flair = "lines", hit = "spiral", trail = "spiral" },

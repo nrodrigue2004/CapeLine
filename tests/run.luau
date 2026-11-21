@@ -82,8 +82,8 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 136 abilities (17 paths) with unique network ids", function()
-	check(#Config.Abilities.order == 136, "136 abilities")
+test("config: every module loads; 144 abilities (18 paths) with unique network ids", function()
+	check(#Config.Abilities.order == 144, "144 abilities (Beast added 2026-11-21)")
 	local perSet = {}
 	for num, id in Config.Abilities.order do
 		local a = Config.Abilities.list[id]
@@ -653,11 +653,11 @@ local SHAPES = {
 }
 
 test(
-	"M2: 17 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
+	"M2: 18 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 17 and AB.sets[1] == "Volt" and AB.sets[17] == "Light",
-			"17 paths, Storm first, Light last"
+			#AB.sets == 18 and AB.sets[1] == "Volt" and AB.sets[17] == "Light" and AB.sets[18] == "Colossus",
+			"18 paths, Storm first, Light then the Shapeshifter's Size last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -7520,7 +7520,7 @@ test(
 test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 136, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 144, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7534,7 +7534,7 @@ test("Creator plan: all 36 weapons have an M1 and Z X C V, held with key 2, open
 				rows += 1
 				check(A.byNum[row.num] == row, aid .. " is in byNum")
 				check(
-					row.num > 136 and row.num <= 1023 and not nums[row.num],
+					row.num > #A.order and row.num <= 1023 and not nums[row.num],
 					aid .. " num unique, fits CombatUse"
 				)
 				nums[row.num] = true
@@ -7851,6 +7851,7 @@ test(
 			psistorm = "field",
 			ascend = "field",
 			dawn = "nova",
+			rampage = "field",
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7931,7 +7932,7 @@ test(
 				end
 			end
 		end
-		check(paths == 17, "17 paths")
+		check(paths == 18, "18 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10070,7 +10071,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 		buffer.tostring(LookCodec.encode(back)) == buffer.tostring(LookCodec.encode(look)),
 		"and draws the exact look"
 	)
-	-- every one of the 17 paths maps to a style its brain knows, drawn in that path's look
+	-- every one of the 18 paths maps to a style its brain knows, drawn in that path's look
 	local brains = {
 		blaster = "flyer",
 		gunner = "sniper",
@@ -10096,7 +10097,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 17, "all 17 paths")
+	check(n == 18, "all 18 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
@@ -23384,7 +23385,10 @@ end
 -- movement fixes (nate's playtest 2026-11-21): props swing, the Phase Rush, Weightless floats robots, omni moves,
 -- a long Shrink, walls that hold, the Swing's crawl, Yank, higher climbs, untwisted two-handed arms;
 -- ONLY="Move fixes 21"
-(require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config })
+(require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config });
+-- the Shapeshifter class, step 1 (nate 2026-11-21): the 5th archetype, the Size path (Colossus moved, Shrink a real
+-- form), Powerhouse's new Beast path, save v17; ONLY="Shapeshifter"
+(require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -16,6 +16,7 @@ local MeshFix = require(Shared:WaitForChild("MeshFix"))
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local CombatFx = require(script.Parent.CombatFx)
+local FxLib = require(script.Parent.FxLib)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
 
 local AuraFx = {}
@@ -29,7 +30,9 @@ local BIT = {
 	parry = 32,
 	resist = 64,
 	zeroG = 128,
+	regen = 16384, -- Wild Mend (HeroService.AURA, 2026-11-21)
 }
+local MEND = Color3.fromRGB(150, 235, 110)
 local GOLD = Color3.fromRGB(255, 220, 90)
 
 type Rig = {
@@ -155,7 +158,9 @@ local function update(player: Player, now: number)
 			h.FillTransparency = 0.8
 		else
 			h.FillTransparency = 1
-			if bit32.band(aura, BIT.parry) ~= 0 then
+			if bit32.band(aura, BIT.regen) ~= 0 then
+				color = MEND -- Wild Mend: a green glow while the wounds close
+			elseif bit32.band(aura, BIT.parry) ~= 0 then
 				color = Color3.new(1, 1, 1)
 			elseif bit32.band(aura, BIT.mitigation) ~= 0 then
 				color = Color3.fromRGB(255, 150, 60)
@@ -175,6 +180,15 @@ local function update(player: Player, now: number)
 			rig.motes.Color = ColorSequence.new(mc, GOLD)
 		end
 		rig.bubble.Transparency = if bit32.band(aura, BIT.shield) ~= 0 then 0.35 else 1
+	end
+	if bit32.band(aura, BIT.regen) ~= 0 and not awake and now >= rig.nextSpark then
+		-- Wild Mend: green motes and leaves rise off the healing hero (cartoon, no blood)
+		rig.nextSpark = now + 0.5
+		local root = rig.char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and PhaseClient.seesPlayer(player) then
+			FxLib.emit("wisp", MEND, root.Position - Vector3.new(0, 1.5, 0), 3, Vector3.new(0, 1, 0))
+			FxLib.emit("leaf", MEND, root.Position, 1, Vector3.new(0, 1, 0))
+		end
 	end
 	if awake and now >= rig.nextSpark then
 		rig.nextSpark = now + 0.5

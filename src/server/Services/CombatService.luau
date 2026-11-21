@@ -40,6 +40,7 @@ local ClashRules = require(Shared:WaitForChild("ClashRules"))
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
+local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -189,8 +190,12 @@ local function rollDamage(
 			crit = true
 		end
 	end
-	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0)
+	-- Shrink (Size path, 2026-11-21): every hit from the tiny form is a critical hit, tinyBonus harder on top
+	local tiny, tinyMult = ShiftRules.tinyHit(hero.tinyCrit, HeroService.inForm(hero, "tiny"))
+	crit = crit or tiny
+	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0) * tinyMult
 	local passive = Config.Classes[hero.classId].passive
+	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then
 		-- Elemental: every 5th hit deals +30%
 		hero.hitCount += 1
@@ -354,6 +359,9 @@ CombatService.wallPoint = wallPoint
 -- hero: whose move (its private mission run's ground marks only its party sees: PhaseRules, 2026-11-21)
 local function structural(eff: any, center: Vector3, radius: number, kind: number, hero: any?)
 	local dmg = structOf(eff)
+	if hero and hero.formStruct and os.clock() < (hero.formUntil or 0) then
+		dmg = math.floor(dmg * hero.formStruct) -- a Grow giant's hits break more (2026-11-21)
+	end
 	if not eff.structDmg and eff.slot == "basic" then
 		radius = math.min(radius, DS.basicStructRadius)
 	elseif eff.slot == "super" then
@@ -901,6 +909,20 @@ local function applyBuff(hero: any, eff: any, r: any)
 	end
 	if eff.form then
 		HeroService.setForm(hero, eff.form, eff.scale or 1, formDur)
+		hero.formStruct = eff.giantStruct -- Grow: a giant's hits break more (structural)
+		hero.tinyCrit = if eff.tinyCrit then eff.tinyBonus or 0 else nil -- Shrink: the tiny form's hits crit
+	end
+	if eff.buff == "regen" then
+		-- Wild Mend (nate 2026-11-21, self-healing approved): value x max health every second for the duration,
+		-- the caster only
+		for _, at in ShiftRules.regenTicks(eff) do
+			after(at, function()
+				if hero.alive and Status.has(hero.status, "regen", os.clock()) then
+					HeroService.heal(hero, hero.maxHealth * (eff.value or 0))
+					HeroService.sendStatus(hero)
+				end
+			end)
+		end
 	end
 	if eff.critHits then
 		hero.critHits = eff.critHits
