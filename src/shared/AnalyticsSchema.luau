@@ -43,6 +43,9 @@ AnalyticsSchema.EVENTS = {
 	-- a Dark hero's Umbra Walk (DarkService, 2026-11-21; sampled like casts): from shade or from the open (tunes
 	-- shadeRange)
 	dark_walk = { "kind" },
+	-- an Echo Pulse found robots (CombatService, Sound 2026-11-21; sampled like casts): found (none, few, many);
+	-- value: robots found (tunes its radius and the devices' outline cap)
+	sound_echo = { "found" },
 	-- a Morph hero changed form (CombatService, 2026-11-21; sampled like casts): which form; value: its seconds (tunes
 	-- the forms' times and which ones heroes pick)
 	morph_shift = { "form" },

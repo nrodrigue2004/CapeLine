@@ -2093,6 +2093,279 @@ function AbilityFx.markOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.mark
 end
+---------------------------------------------------------------------------
+-- Sound (Elemental, 2026-11-21): every move's own trail, hit and flair (rings of air, equalizer bars, notes, speaker
+-- cones). PLACEHOLDER ART: part-built until the VFX pass.
+---------------------------------------------------------------------------
+local SOUND_DARK = Color3.fromRGB(38, 30, 52)
+local GLASS = Color3.fromRGB(200, 235, 255)
+
+TRAIL.notes = function(from, to, x) -- musical notes tumble off the flight and float up
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local note = K.PIECE.note(1.1 * x.s, tone(x, i))
+		note.CFrame = CFrame.new(at) * CFrame.Angles(0, i, math.rad(if i % 2 == 0 then 15 else -15))
+		K.fade(note, 0.5, {
+			CFrame = CFrame.new(at + Vector3.new(0, 2.2 * x.s, 0)) * CFrame.Angles(0, i + 1, 0),
+		}, 0.04 * i)
+	end
+end
+TRAIL.machrings = function(from, to, x) -- vapour rings stand along the dash and blow out one after another
+	local d = to - from
+	local look = if d.Magnitude > 1e-3 then d.Unit else Vector3.new(0, 0, -1)
+	for i = 1, x.n do
+		local at = from:Lerp(to, i / (x.n + 1))
+		local ring = K.part(
+			Vector3.new(0.12, 4.5 * x.s, 4.5 * x.s),
+			CFrame.lookAt(at, at + look) * CFrame.Angles(0, math.rad(90), 0),
+			if x.an then WHITE else x.color:Lerp(WHITE, 0.55),
+			Enum.PartType.Cylinder
+		)
+		ring.Material = Enum.Material.ForceField
+		K.fade(ring, 0.3, { Size = Vector3.new(0.05, 7 * x.s, 7 * x.s) }, 0.03 * i)
+	end
+end
+
+HIT.eqpop = function(pos, x) -- equalizer bars pop up round the hit and drop back
+	local cf = K.facing(pos)
+	local right = cf.RightVector
+	local foot = pos - Vector3.new(0, 1.6 * x.s, 0)
+	for i = 1, x.n do
+		local off = (i - (x.n + 1) / 2) * 0.6 * x.s
+		local h = (0.6 + ((i * 7) % 5) * 0.4) * x.s
+		local bar = K.part(Vector3.new(0.4 * x.s, 0.1, 0.2), CFrame.new(foot + right * off), tone(x, i))
+		TweenService:Create(bar, TweenInfo.new(0.07, Enum.EasingStyle.Back), {
+			Size = Vector3.new(0.4 * x.s, h, 0.2),
+			CFrame = CFrame.new(foot + right * off + Vector3.new(0, h / 2, 0)),
+		}):Play()
+		K.fade(bar, 0.12, { Size = Vector3.new(0.4 * x.s, 0.1, 0.2) }, 0.12)
+	end
+end
+HIT.boomring = function(pos, x) -- a boom ring stands across the hit and blows out, a vapour puff inside
+	local cf = K.facing(pos)
+	K.disc(pos, cf.LookVector, 3.2 * x.s, if x.an then WHITE else x.color:Lerp(WHITE, 0.5), 0.3, 0.3)
+	if x.n >= 2 then
+		local puff = K.part(Vector3.one * 1.5 * x.s, CFrame.new(pos), WHITE, Enum.PartType.Ball)
+		puff.Material = Enum.Material.ForceField
+		K.fade(puff, 0.3, { Size = Vector3.one * 4 * x.s })
+	end
+end
+HIT.subthump = function(pos, x) -- a sub-bass ring slams the street and cracks run out from it
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.15, 0)
+	K.disc(g, UP, 5 * x.s, x.color, 0.35, 0.35)
+	for i = 1, math.max(0, x.n - 1) do
+		local a = i / x.n * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local crack = K.part(
+			Vector3.new(0.25, 0.08, 3 * x.s),
+			CFrame.lookAt(g + dir * 2 * x.s, g + dir * 4 * x.s),
+			SOUND_DARK
+		)
+		crack.Material = Enum.Material.Slate
+		K.fade(crack, 0.5, nil, 0.4)
+	end
+end
+HIT.windowshatter = function(pos, x) -- panes of glass burst into shards that fly back and spin
+	local cf = K.facing(pos)
+	for i = 1, x.n do
+		local pane = K.part(
+			Vector3.new(0.7, 0.9, 0.05) * x.s,
+			cf * CFrame.new((math.random() - 0.5) * 2 * x.s, (math.random() - 0.3) * 2 * x.s, 0),
+			if x.an and i % 2 == 0 then WHITE else GLASS
+		)
+		pane.Material = Enum.Material.Glass
+		pane.Transparency = 0.3
+		local out = (
+			cf.LookVector * -1 + Vector3.new(math.random() - 0.5, math.random(), math.random() - 0.5)
+		).Unit
+		K.fade(pane, 0.45, {
+			CFrame = CFrame.new(pane.Position + out * 5 * x.s) * CFrame.Angles(i, i * 2, i * 3),
+		})
+	end
+end
+HIT.hum = function(pos, x) -- shiver bands run up and down the target, a humming blur
+	for i = 1, x.n do
+		local band = K.part(
+			Vector3.new(0.12, 3.2 * x.s, 3.2 * x.s),
+			CFrame.new(pos + Vector3.new(0, (i - 2) * 0.9 * x.s, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			tone(x, i),
+			Enum.PartType.Cylinder
+		)
+		band.Material = Enum.Material.ForceField
+		TweenService:Create(
+			band,
+			TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 4, true),
+			{ CFrame = band.CFrame * CFrame.new(0.4 * x.s, 0, 0) }
+		):Play()
+		K.fade(band, 0.2, nil, 0.4)
+	end
+end
+HIT.ping = function(pos, x) -- a sonar blip lights on the target and its echo ring spreads
+	local blip = K.part(
+		Vector3.one * 1.2 * x.s,
+		CFrame.new(pos + Vector3.new(0, 2 * x.s, 0)),
+		x.accent,
+		Enum.PartType.Ball
+	)
+	K.fade(blip, 0.4, { Size = Vector3.one * 0.3 })
+	if x.n >= 2 then
+		K.disc(pos, K.facing(pos).LookVector, 2.8 * x.s, x.color, 0.4, 0.08)
+	end
+end
+HIT.deflect = function(pos, x) -- a shot knocked back off a ringing wall: a flat hex flash and two ripples
+	local cf = K.facing(pos)
+	local wall = K.part(Vector3.new(2.6, 2.6, 0.1) * x.s, cf, if x.an then WHITE else x.accent)
+	wall.Material = Enum.Material.ForceField
+	K.fade(wall, 0.25)
+	for k = 1, math.max(1, x.n - 1) do
+		task.delay(k * 0.05, function()
+			K.disc(pos, cf.LookVector, (1.2 + k) * x.s, x.color, 0.25, 0.08)
+		end)
+	end
+end
+HIT.bassring = function(pos, x) -- a speaker's bass ring rolls out low along the street with a bounce
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.3, 0)
+	for k = 1, x.n do
+		task.delay((k - 1) * 0.07, function()
+			K.disc(g, UP, (3 + k * 2.2) * x.s, tone(x, k), 0.4, 0.3)
+		end)
+	end
+end
+
+FLAIR.clap = function(o, _feet, d, x) -- two palms clap before the chest and a flat ring bursts from between them
+	local at = o + d * 1.3
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		local palm = K.part(
+			Vector3.new(0.2, 0.9, 0.7) * x.s,
+			CFrame.lookAt(at + right * side * 0.9 * x.s, at + d),
+			if x.an then WHITE else x.color
+		)
+		TweenService:Create(palm, TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = CFrame.lookAt(at + right * side * 0.12 * x.s, at + d),
+		}):Play()
+		K.fade(palm, 0.15, nil, 0.08)
+	end
+	if x.n >= 3 then
+		task.delay(0.06, function()
+			K.disc(at, d, 1.8 * x.s, x.accent, 0.2, 0.08)
+		end)
+	end
+end
+FLAIR.machburst = function(o, _feet, d, x) -- a cone of vapour bursts off the back as the hero goes supersonic
+	local back = o - d * 1.5
+	for k = 1, x.n do
+		local ring = K.part(
+			Vector3.new(0.1, (1.5 + k) * x.s, (1.5 + k) * x.s),
+			CFrame.lookAt(back - d * k * 0.5, back - d * (k * 0.5 + 1)) * CFrame.Angles(0, math.rad(90), 0),
+			WHITE,
+			Enum.PartType.Cylinder
+		)
+		ring.Material = Enum.Material.ForceField
+		K.fade(ring, 0.25, nil, 0.02 * k)
+	end
+end
+FLAIR.stamp = function(_o, feet, d, x) -- a foot stamps and a speaker cone pulses under it
+	local at = feet + d * 0.6 + Vector3.new(0, 0.1, 0)
+	local cone = K.part(
+		Vector3.new(0.2, 2.6 * x.s, 2.6 * x.s),
+		CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)),
+		SOUND_DARK,
+		Enum.PartType.Cylinder
+	)
+	local cap = K.part(
+		Vector3.new(0.3, 1 * x.s, 1 * x.s),
+		CFrame.new(at + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		x.color,
+		Enum.PartType.Cylinder
+	)
+	K.fade(cone, 0.3, nil, 0.15)
+	K.fade(cap, 0.3, { Size = Vector3.new(0.3, 2 * x.s, 2 * x.s) }, 0.05)
+end
+FLAIR.scream = function(o, _feet, d, x) -- rings pour from the mouth, widening as they go
+	local mouth = o + Vector3.new(0, 0.8, 0) + d * 0.8
+	for k = 1, x.n do
+		task.delay(k * 0.04, function()
+			K.disc(mouth + d * k * 0.9, d, (0.6 + k * 0.5) * x.s, tone(x, k), 0.18, 0.06)
+		end)
+	end
+end
+FLAIR.fork = function(o, _feet, d, x) -- a tuning fork's hum: three bright tines of sound rise off the hand
+	local hand = o + d * 1.2 + Vector3.new(0, 1, 0)
+	local right = basis(d)
+	for i = 1, x.n do
+		local off = right * (i - (x.n + 1) / 2) * 0.35 * x.s
+		local tine = K.part(Vector3.new(0.08, 1.4, 0.08) * x.s, CFrame.new(hand + off), tone(x, i))
+		K.fade(tine, 0.3, { CFrame = CFrame.new(hand + off + Vector3.new(0, 1.4 * x.s, 0)) })
+	end
+end
+FLAIR.sonarsweep = function(_o, feet, _d, x) -- a sonar sweep line turns round the hero at its feet
+	local line =
+		K.part(Vector3.new(0.2, 0.1, 4 * x.s), CFrame.new(feet + Vector3.new(0, 0.2, -2 * x.s)), x.accent)
+	K.fade(line, 0.35, {
+		CFrame = CFrame.new(feet + Vector3.new(0, 0.2, 0))
+			* CFrame.Angles(0, math.pi, 0)
+			* CFrame.new(0, 0, -2 * x.s),
+	})
+	if x.n >= 2 then
+		K.disc(feet + Vector3.new(0, 0.2, 0), UP, 3 * x.s, x.color, 0.35, 0.06)
+	end
+end
+FLAIR.speakers = function(o, _feet, d, x) -- two little speakers pop up over the shoulders and thump
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		local at = o + right * side * 1.4 * x.s + Vector3.new(0, 1.4 * x.s, 0)
+		local box = K.part(Vector3.new(0.9, 1.3, 0.6) * x.s, CFrame.lookAt(at, at + d), SOUND_DARK)
+		local cone = K.part(
+			Vector3.new(0.15, 0.7 * x.s, 0.7 * x.s),
+			CFrame.lookAt(at + d * 0.32 * x.s, at + d) * CFrame.Angles(0, math.rad(90), 0),
+			x.color,
+			Enum.PartType.Cylinder
+		)
+		K.fade(box, 0.25, nil, 0.35)
+		K.fade(cone, 0.25, { Size = Vector3.new(0.15, 1 * x.s, 1 * x.s) }, 0.35)
+	end
+end
+
+-- Bassquake's screen (2026-11-21): equalizer bars pump along the screen's bottom edge for the whole drop (the
+-- speed-line frames stood up as bars; no flash, so Reduce flashing keeps it)
+SCREEN.equalizer = function(tint, style, hold)
+	local dur = hold or 3
+	local n = #lines
+	for i, l in lines do
+		l.Rotation = 0
+		l.AnchorPoint = Vector2.new(0.5, 1)
+		l.Position = UDim2.fromScale((i - 0.5) / n, 1)
+		l.Size = UDim2.new(0.8 / n, 0, 0, 0)
+		l.BackgroundColor3 = if style == "Anime" and i % 2 == 0 then WHITE else tint
+		l.BackgroundTransparency = 0.25
+		local beats = math.max(1, math.floor(dur / 0.2))
+		for b = 0, beats - 1 do
+			task.delay(b * 0.2, function()
+				local h = 0.03 + math.abs(math.sin(i * 1.3 + b * 0.9)) * 0.12
+				TweenService
+					:Create(
+						l,
+						TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+						{ Size = UDim2.new(0.8 / n, 0, h, 0) }
+					)
+					:Play()
+			end)
+		end
+		task.delay(dur, function()
+			TweenService:Create(
+				l,
+				TweenInfo.new(0.25),
+				{ Size = UDim2.new(0.8 / n, 0, 0, 0), BackgroundTransparency = 1 }
+			):Play()
+			task.delay(0.3, function()
+				l.AnchorPoint = Vector2.new(0.5, 0.5)
+				l.Size = UDim2.new(0.18, 0, 0, 3)
+			end)
+		end)
+	end
+end
+
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast

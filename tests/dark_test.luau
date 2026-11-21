@@ -54,7 +54,7 @@ return function(T: any)
 
 	test("Dark path: the Mystic's 6th, 8 original moves, numbers 161 to 168", function()
 		check(A.sets[21] == "Dark" and A.setName.Dark == "Dark", "the 21st path")
-		check(#A.sets >= 21, "21 paths or more (Morph came after, 2026-11-21)")
+		check(#A.sets >= 21, "21 paths or more (Sound the 22nd)")
 		check(table.find(Config.Classes.Mystic.paths, "Dark") == 6, "the Mystic's sixth")
 		check(AbilityRules.archetypeOf(Config, "Dark") == "Mystic", "Dark is the Mystic's")
 		check(AbilityRules.pathReady(Config, "Dark"), "playable")
@@ -395,14 +395,12 @@ return function(T: any)
 		end
 		check(HeroAnim.BASIC_CLIPS.Dark and #HeroAnim.BASIC_CLIPS.Dark == 2, "a left and right ink flick")
 		check(HeroAnim.PATH_CLIPS.Dark ~= nil, "a fallback for new rows")
-		-- icons: a fresh sheet after every uploaded one
-		local sheet = 15 -- a later path's sheet may follow (Morph's 16, 2026-11-21)
+		-- icons: sheet 15 (uploaded; Sound's sheet 16 comes after it)
 		for _, id in DARK do
 			local ic = Config.Icons.ability[id]
-			check(ic ~= nil and ic[1] == sheet, id .. " is on sheet 15")
+			check(ic ~= nil and ic[1] == 15, id .. " is on sheet 15")
 		end
-		check(Config.Icons.sheets[sheet].file == "icons_" .. sheet .. ".png", "the sheet's file")
-		check(sheet >= 15, "after the Rogue rework's sheet 14")
+		check(Config.Icons.sheets[15].file == "icons_15.png", "sheet 15")
 		-- sounds (PLACEHOLDER SOUND until its own recordings)
 		for _, m in { "cast", "super", "hit", "charge" } do
 			check(

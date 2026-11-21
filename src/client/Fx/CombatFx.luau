@@ -4906,6 +4906,334 @@ SUPER.zerohour = function(x) -- Time Zero Hour: time stops in grey under a great
 		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 140, 125))
 	end)
 end
+---------------------------------------------------------------------------
+-- Sound (Elemental, 2026-11-21): the speaker. Neon violet with a lime accent; every look is rings of air, sound-wave
+-- marks, equalizer bars, speaker cones and cartoon musical notes (Volt stays lightning, Tide water). PLACEHOLDER ART:
+-- part-built until the VFX pass. Every hit's own ring and camera shake are Fx.SoundFx's.
+---------------------------------------------------------------------------
+local SOUND_GRILLE = Color3.fromRGB(38, 30, 52) -- a speaker's dark cone and grille
+local SOUND_CHROME = Color3.fromRGB(205, 210, 225)
+
+-- one equalizer bar standing at `at` (its foot), `h` tall, popping up then dropping back after `hold` s
+local function eqBar(
+	at: Vector3,
+	look: Vector3,
+	w: number,
+	h: number,
+	color: Color3,
+	hold: number,
+	delay: number?
+)
+	local cf = CFrame.lookAt(at, at + look)
+	local bar = part(Vector3.new(w, 0.1, w * 0.5), cf, color)
+	TweenService:Create(
+		bar,
+		TweenInfo.new(0.08, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
+		{ Size = Vector3.new(w, h, w * 0.5), CFrame = cf * CFrame.new(0, h / 2, 0) }
+	):Play()
+	fade(bar, 0.15, { Size = Vector3.new(w, 0.1, w * 0.5), CFrame = cf }, (delay or 0) + hold)
+	return bar
+end
+
+-- a row of equalizer bars across `right` at `at`, heights rising and falling like a level meter (n bars)
+local function eqRow(
+	at: Vector3,
+	right: Vector3,
+	look: Vector3,
+	n: number,
+	s: number,
+	color: Color3,
+	accent: Color3,
+	hold: number
+)
+	for i = 1, n do
+		local off = (i - (n + 1) / 2) * 0.75 * s
+		local h = (0.8 + math.abs(math.sin(i * 1.7 + os.clock() * 3)) * 2.2) * s
+		eqBar(at + right * off, look, 0.5 * s, h, if i % 2 == 0 then accent else color, hold, i * 0.02)
+	end
+end
+
+-- one speaker cone facing `look` at `at` (radius r): a dark grille, a chrome rim, a cone that thumps out once
+local function speakerCone(at: Vector3, look: Vector3, r: number, color: Color3, life: number, beats: number?)
+	local cf = CFrame.lookAt(at, at + look) * CFrame.Angles(0, math.rad(90), 0)
+	local rim = part(Vector3.new(0.3, r * 2.2, r * 2.2), cf, SOUND_CHROME, Enum.PartType.Cylinder)
+	rim.Material = Enum.Material.Metal
+	local cone = part(
+		Vector3.new(0.4, r * 1.8, r * 1.8),
+		cf * CFrame.new(0.1, 0, 0),
+		SOUND_GRILLE,
+		Enum.PartType.Cylinder
+	)
+	cone.Material = Enum.Material.SmoothPlastic
+	local cap =
+		part(Vector3.new(0.5, r * 0.6, r * 0.6), cf * CFrame.new(0.25, 0, 0), color, Enum.PartType.Cylinder)
+	for k = 0, (beats or 1) - 1 do
+		-- the cone pumps out and back on every beat
+		TweenService:Create(
+			cap,
+			TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true, k * 0.3),
+			{ CFrame = cf * CFrame.new(0.9, 0, 0), Size = Vector3.new(0.5, r * 0.75, r * 0.75) }
+		):Play()
+	end
+	for _, p in { rim, cone, cap } do
+		fade(p, 0.25, nil, life)
+	end
+	return cf
+end
+
+PIECE.note = function(s: number, c: Color3): BasePart
+	-- Sound: a cartoon musical note: an oval head, a stem and a flag, welded to the head so the note flies, spins and
+	-- fades as one piece (the stem and flag copy the head's transparency)
+	local head = part(Vector3.new(s * 0.55, s * 0.4, s * 0.25), CFrame.new(), c)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = head
+	local stem = part(Vector3.new(s * 0.08, s * 0.95, s * 0.08), CFrame.new(s * 0.24, s * 0.48, 0), c)
+	local flag = part(
+		Vector3.new(s * 0.32, s * 0.1, s * 0.07),
+		CFrame.new(s * 0.38, s * 0.85, 0) * CFrame.Angles(0, 0, math.rad(-35)),
+		c
+	)
+	for _, p in { stem, flag } do
+		p.Anchored = false
+		p.Massless = true
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = head, p
+		w.Parent = p
+		p.Parent = head
+	end
+	head:GetPropertyChangedSignal("Transparency"):Connect(function()
+		stem.Transparency = head.Transparency
+		flag.Transparency = head.Transparency
+	end)
+	return head
+end
+
+HEAD.soundring = function(from, to, style, color, accent, s) -- Sound: a ring of air flies flat-on, two ripples behind
+	local t = flightTime(from, to, 210)
+	for k = 0, 2 do
+		local r = PIECE.ring((2.8 - k * 0.7) * s, if k == 1 then accent else color)
+		r.Transparency = 0.15 + k * 0.2
+		fly(r, from, to, t, 0, k * 0.03, ACROSS)
+	end
+	if anime(style) then
+		beam(from, to, 0.05, WHITE, t + 0.05)
+	end
+end
+
+MARK.soundwave = function(pos, style, color, accent, s) -- Sound: rings burst out of the hit, equalizer bars jump round
+	local cf = facing(pos)
+	local look = cf.LookVector
+	for k = 0, 2 do
+		task.delay(k * 0.06, function()
+			disc(pos, look, (1.6 + k * 1.3) * s, if k == 1 then accent else color, 0.25 + k * 0.05, 0.12)
+		end)
+	end
+	eqRow(
+		pos - Vector3.new(0, 2.2, 0),
+		cf.RightVector,
+		Vector3.new(look.X, 0, look.Z),
+		FxLib.pieces(5, s),
+		0.8 * s,
+		if anime(style) then WHITE else color,
+		accent,
+		0.18
+	)
+	FxLib.emit("ripple", accent, pos, 2)
+end
+
+CAST.eqbars = function(o, feet, d, style, color, accent) -- Sound: equalizer bars pump up behind the hero
+	local f = flatLook(d)
+	local right = f:Cross(UP)
+	eqRow(feet - f * 1.6, right, f, FxLib.pieces(7), 1.1, if anime(style) then WHITE else color, accent, 0.3)
+	disc(o, f, 2.4, accent, 0.25, 0.1)
+	FxLib.emit("eqspark", accent, feet - f * 1.6, 3, UP)
+end
+CAST.subwoofer = function(_o, feet, _d, style, color, accent) -- Bass Drop: a subwoofer cone thumps under the feet
+	speakerCone(feet + Vector3.new(0, 0.2, 0), UP, 2.4, color, 0.45, 2)
+	for k = 0, 2 do
+		task.delay(k * 0.08, function()
+			disc(
+				feet + Vector3.new(0, 0.3, 0),
+				UP,
+				3 + k * 3,
+				if anime(style) and k == 1 then WHITE else accent,
+				0.3,
+				0.2
+			)
+		end)
+	end
+	FxLib.dust(feet, 4, nil)
+end
+CAST.shriek = function(o, _feet, d, style, color, accent) -- Shatter Shriek: a scream's mouth of rings widening ahead
+	local mouth = o + Vector3.new(0, 0.6, 0) + d * 1.2
+	for k = 0, 3 do
+		local r = PIECE.ring(1.2 + k * 1.1, if k % 2 == 0 then color else accent)
+		r.Transparency = 0.2 + k * 0.12
+		fly(r, mouth, mouth + d * (4 + k * 3), 0.18 + k * 0.04, 0, k * 0.04, ACROSS)
+	end
+	if anime(style) then
+		speedLines(mouth + d * 3, 1, WHITE, 6)
+	end
+	FxLib.emit("ripple", accent, mouth, 2, d)
+end
+CAST.tuningfork = function(o, _feet, d, style, color, accent) -- Resonance: a tuning fork rings in the raised hand
+	local hand = o + d * 1.2 + Vector3.new(0, 1.2, 0)
+	local cf = CFrame.lookAt(hand, hand + d)
+	local col = if anime(style) then WHITE else SOUND_CHROME
+	local handle = part(Vector3.new(0.18, 1.2, 0.18), cf * CFrame.new(0, -0.6, 0), col)
+	handle.Material = Enum.Material.Metal
+	for side = -1, 1, 2 do
+		local prong = part(Vector3.new(0.14, 1.6, 0.14), cf * CFrame.new(side * 0.3, 0.8, 0), col)
+		prong.Material = Enum.Material.Metal
+		-- the prongs blur as they ring
+		TweenService:Create(
+			prong,
+			TweenInfo.new(0.03, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 10, true),
+			{ CFrame = cf * CFrame.new(side * 0.42, 0.8, 0) }
+		):Play()
+		fade(prong, 0.25, nil, 0.45)
+	end
+	fade(handle, 0.25, nil, 0.45)
+	for k = 0, 2 do
+		task.delay(k * 0.1, function()
+			disc(hand + Vector3.new(0, 0.8, 0), d, 1 + k * 0.8, if k == 1 then accent else color, 0.25, 0.08)
+		end)
+	end
+end
+CAST.sonar = function(o, feet, _d, _style, color, accent) -- Echo Pulse: a sonar sweep turns round the hero
+	local arm = part(
+		Vector3.new(0.25, 0.15, 6),
+		CFrame.new(feet + Vector3.new(0, 0.3, 0)) * CFrame.new(0, 0, -3),
+		accent
+	)
+	arm.Transparency = 0.2
+	local start = os.clock()
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
+		local t = (os.clock() - start) / 0.45
+		if t >= 1 or not arm.Parent then
+			conn:Disconnect()
+			return
+		end
+		arm.CFrame = CFrame.new(feet + Vector3.new(0, 0.3, 0))
+			* CFrame.Angles(0, -t * math.pi * 2, 0)
+			* CFrame.new(0, 0, -3)
+	end))
+	fade(arm, 0.2, nil, 0.45)
+	disc(feet + Vector3.new(0, 0.25, 0), UP, 6, color, 0.45, 0.1)
+	FxLib.emit("glow", accent, o, 1)
+end
+CAST.speakerdome = function(o, _feet, _d, style, color, accent) -- Sonic Shield: a ringing dome of speaker grille
+	local dome =
+		part(Vector3.one * 2, CFrame.new(o), if anime(style) then WHITE else color, Enum.PartType.Ball)
+	dome.Material = Enum.Material.ForceField
+	dome.Transparency = 0.2
+	TweenService:Create(dome, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 9 }):Play()
+	fade(dome, 0.3, nil, 0.35)
+	for k = 0, 1 do
+		task.delay(k * 0.1, function()
+			disc(o, UP, 4.5 + k, accent, 0.3, 0.12)
+		end)
+	end
+end
+
+DASH.sonicboom = function(from, to, style, color, accent) -- Sound: a vapour cone and a boom ring where it broke through
+	local f = (to - from)
+	f = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
+	local at = from + f * 2
+	-- the vapour cone: stacked white rings, wide at the back, narrowing round where the hero went through
+	for k = 0, 3 do
+		local r = part(
+			Vector3.new(0.12, 6 - k * 1.2, 6 - k * 1.2),
+			CFrame.lookAt(at + f * k * 0.6, at + f * (k * 0.6 + 1)) * CFrame.Angles(0, math.rad(90), 0),
+			if k == 0 then WHITE else color:Lerp(WHITE, 0.6)
+		)
+		r.Material = Enum.Material.ForceField
+		fade(r, 0.3, { Size = r.Size * Vector3.new(1, 1.6, 1.6) }, k * 0.02)
+	end
+	disc(at, f, 5, if anime(style) then WHITE else accent, 0.35, 0.25)
+	FxLib.emit("smoke", Color3.fromRGB(235, 235, 240), at, 3, -f)
+	FxLib.emit("ripple", accent, at, 2)
+end
+
+SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, the drop rolls out in rings of bass
+	local row = A.list.Bassquake
+	local dur = (row and row.duration) or 3.2
+	local rings = (row and row.rings) or 4
+	local an = anime(x.style)
+	local SF = F.sound
+	local floor = x.c - Vector3.new(0, 2.6, 0)
+	local f = flatLook(x.d)
+	-- the stack: a tall cabinet of speakers drops out of the sky behind the hero and lands with a slam
+	local base = floor - f * 6
+	local h = SF.stack.height
+	local cab = part(
+		Vector3.new(9, h, 5),
+		CFrame.lookAt(base + Vector3.new(0, h / 2 + 40, 0), base + Vector3.new(0, h / 2 + 40, 0) + f),
+		SOUND_GRILLE
+	)
+	cab.Material = Enum.Material.SmoothPlastic
+	TweenService:Create(cab, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		CFrame = CFrame.lookAt(base + Vector3.new(0, h / 2, 0), base + Vector3.new(0, h / 2, 0) + f),
+	}):Play()
+	fade(cab, 0.4, nil, dur + 0.4)
+	local cones = SF.stack.cones[QualityController.name] or SF.stack.cones.medium
+	task.delay(0.25, function()
+		disc(floor + Vector3.new(0, 0.3, 0), UP, 14, WHITE, 0.4, 0.4)
+		FxLib.dust(floor, 10, nil)
+		for i = 1, cones do
+			local y = (i - 0.5) / cones * h
+			speakerCone(
+				base + Vector3.new(0, y, 0) + f * 2.6,
+				f,
+				math.min(3.2, h / cones * 0.4),
+				x.color,
+				dur,
+				rings
+			)
+		end
+	end)
+	-- the drop: one ring of bass per beat, each further out (Shared.SoundRules.ringRadius, as on the server), the
+	-- street shaking, equalizer bars jumping all along it
+	for k = 1, rings do
+		task.delay(0.25 + (k - 1) * (dur / rings), function()
+			local rr = x.r * k / rings
+			disc(
+				floor + Vector3.new(0, 0.4, 0),
+				UP,
+				rr,
+				if an and k % 2 == 0 then WHITE else x.color,
+				0.45,
+				0.6
+			)
+			disc(floor + Vector3.new(0, 1.2, 0), UP, rr * 0.92, x.accent, 0.35, 0.3)
+			local n = FxLib.pieces(8)
+			for i = 1, n do
+				local a = i / n * math.pi * 2 + k
+				local at = floor + Vector3.new(math.cos(a) * rr, 0.1, math.sin(a) * rr)
+				eqBar(
+					at,
+					Vector3.new(math.cos(a), 0, math.sin(a)),
+					1.2,
+					3 + (i % 3) * 2,
+					if i % 2 == 0 then x.accent else x.color,
+					0.2,
+					0.02 * i
+				)
+			end
+			bits(floor + Vector3.new(0, 4, 0), "note", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
+			FxLib.emit("ripple", x.accent, floor + Vector3.new(0, 2, 0), 3)
+		end)
+	end
+	-- the last beat: everything inside jumps, a white ring, the block's dust
+	task.delay(0.25 + dur, function()
+		disc(floor + Vector3.new(0, 0.5, 0), UP, x.r * 1.15, WHITE, 0.5, 0.6)
+		FxLib.burst(x.c, x.r, "Sound", x.color, true)
+		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 140, 135))
+		column(floor, 10, x.color, x.style, 0.5)
+	end)
+end
 SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over the street rips up the block, then bursts
 	local dur = (A.list.Singularity and A.list.Singularity.duration) or 3
 	local an = anime(x.style)

@@ -1,6 +1,6 @@
 -- The Morph path (Shapeshifter, 2026-11-21; nate: the Shapeshifter is "kinda like ant man + beast boy", Size is the
 -- ant-man half, Morph the beast-boy half; tendrils and extra arms approved, Everything Left 775). Checked here:
---   * 8 original abilities numbered 177 to 184 on the Shapeshifter (its second path, the 22nd): a basic, 6 skills
+--   * 8 original abilities numbered 177 to 184 on the Shapeshifter (its second path, the 23rd): a basic, 6 skills
 --     with 2 mods and a capstone, a super; every damaging move breaks buildings and ground; the charge-up count stays
 --     in range (Tendril Grab took Haymaker's)
 --   * Config.Morph's forms (Skyhawk, Coilfin, Prowler, Ramhorn, Chimera) and the extra arms; Shared.MorphRules: each
@@ -46,8 +46,8 @@ return function(T: any)
 	}
 
 	test("Morph path: the Shapeshifter's 2nd, 8 original moves, numbers 177 to 184", function()
-		local at = table.find(A.sets, "Morph")
-		check(at ~= nil and A.setName.Morph == "Morph", "a path")
+		check(A.sets[23] == "Morph" and A.setName.Morph == "Morph", "the 23rd path")
+		check(ProfileSchema.PATHS[23] == "Morph", "saved as the 23rd")
 		check(table.find(Config.Classes.Shapeshifter.paths, "Morph") == 2, "the Shapeshifter's second")
 		check(AbilityRules.archetypeOf(Config, "Morph") == "Shapeshifter", "Morph is the Shapeshifter's")
 		check(AbilityRules.pathReady(Config, "Morph"), "playable")
@@ -58,7 +58,7 @@ return function(T: any)
 			"a Morph hero can be made"
 		)
 		check(CreatorRules.pickOk(Config, "Shapeshifter", "Morph", "villain", "speed"), "and a villain")
-		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes the path")
+		check(Remotes.HeroLoadout.schema[2].max == #A.sets, "Hero.Loadout takes path 23")
 		check(
 			Remotes.HeroCreate.schema[4].max >= #Config.Classes.Shapeshifter.paths,
 			"Hero.Create takes the 2nd"
@@ -105,7 +105,7 @@ return function(T: any)
 		end
 		check(slots.basic == 1 and slots.skill == 6 and slots.super == 1, "a basic, 6 skills, a super")
 		check(A.list.WildWings.travel and A.list.WildWings.zeroG, "Wild Wings is the travel power (flight)")
-		-- the order is by number even with Sound's 169 to 176 apart
+		-- the order is by number (Sound's 169 to 176, then Morph's 177 to 184)
 		local last = 0
 		for _, id in A.order do
 			local n = A.list[id].num
@@ -381,15 +381,13 @@ return function(T: any)
 		end
 		check(HeroAnim.BASIC_CLIPS.Morph and #HeroAnim.BASIC_CLIPS.Morph == 2, "a left and right lash")
 		check(HeroAnim.PATH_CLIPS.Morph ~= nil, "a fallback for new rows")
-		-- icons: a fresh sheet after the Dark path's
-		local sheet
+		-- icons: sheet 17, after Sound's uploaded sheet 16
 		for _, id in MORPH do
 			local ic = Config.Icons.ability[id]
-			sheet = sheet or (ic and ic[1])
-			check(ic ~= nil and ic[1] == sheet, id .. " shares the Morph sheet")
+			check(ic ~= nil and ic[1] == 17, id .. " is on sheet 17")
 		end
-		check(sheet ~= nil and sheet >= 16, "after the Dark path's sheet 15")
-		check(Config.Icons.ability.GloomSpike[1] ~= sheet, "not on an uploaded sheet")
+		check(Config.Icons.sheets[17].file == "icons_17.png", "the sheet's file")
+		check(Config.Icons.ability.SonicClap[1] == 16, "Sound keeps its uploaded sheet 16")
 		-- sounds (PLACEHOLDER SOUND until its own recordings)
 		for _, m in { "cast", "super", "hit", "charge" } do
 			check(

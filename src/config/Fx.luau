@@ -156,6 +156,20 @@ return {
 	-- (list-combat 2026-11-20, the supers round) the supers' own Blender meshes: the light column's helix `helix` x its
 	-- width; Dawnburst's sunburst `dawn` x the radius (the mesh is 2 across); Meteor Leap's crater `crater` x the
 	-- radius, held `craterHold` s before it fades
+	-- the Sound path (2026-11-21, Fx.SoundFx; rules in Shared.SoundRules): every Sound hit's sound-wave ring and its camera
+	-- shake ({ time, amount } up close, fading to nothing at `range` studs from your hero; CameraController drops it
+	-- with Reduce motion or Camera motion Off), Echo Pulse's outlines through walls (at most `reveal` robots per
+	-- preset, Highlights stay well under Roblox's 31), Sonic Shield's dome and its bounced shots, Bassquake's speaker
+	-- stack and rings, Resonance's shiver. Phones draw the fewest (FxLib.pieces scales every part on top).
+	sound = {
+		shake = { hit = { 0.14, 0.45 }, big = { 0.35, 1.2 }, range = 90 },
+		ring = { life = 0.35, size = 1.6 },
+		reveal = { low = 4, medium = 8, high = 12 },
+		revealColor = { 170, 255, 80 },
+		shield = { radius = 4.2, pulse = 0.5 },
+		stack = { height = 22, cones = { low = 2, medium = 3, high = 4 } },
+		hum = { bands = { low = 2, medium = 3, high = 4 }, every = 0.25 },
+	},
 	supers = { helix = 1.35, dawn = 1.3, crater = 0.65, craterHold = 1.6 },
 	hurt = {
 		heavy = 0.12,
@@ -280,6 +294,7 @@ return {
 		Nature = { "THWIP!", "SKRITCH!", "KA-BLOOOM!" }, -- 2026-11-21
 		Time = { "TIK!", "TOK!", "KLA-DONNNG!" }, -- 2026-11-21: a clock's tick, its tock, the great bell
 		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
+		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
@@ -940,6 +955,30 @@ return {
 				alpha = 0,
 				spin = 200,
 			},
+			-- Sound (2026-11-21): rings of bent air that pop out fast and thin (the shockwave sheet, tinted, small: the
+			-- big ring stays FxLib.shock's), and equalizer flecks that shoot straight up like a level meter's peaks
+			ripple = {
+				tex = "shock",
+				size = { 0.5, 5 },
+				life = { 0.2, 0.3 },
+				speed = { 0.01, 0.01 },
+				spread = 0,
+				drag = 0,
+				rise = 0,
+				light = 1,
+				alpha = 0.2,
+			},
+			eqspark = {
+				tex = "spark",
+				size = { 0.6, 0.15 },
+				life = { 0.3, 0.55 },
+				speed = { 10, 22 },
+				spread = 12,
+				drag = 4,
+				rise = 6,
+				light = 1,
+				alpha = 0,
+			},
 			soulfire = {
 				tex = "fire",
 				size = { 1.6, 0.2 },
@@ -1103,6 +1142,13 @@ return {
 				charge = { voidmote = 2, gloom = 1 },
 				super = { gloom = 16, spatter = 12, voidmote = 12, implode = 1, dust = 6 },
 			},
+			sonic = { -- Sound (2026-11-21): ripples and equalizer flecks (Volt is sparks and crackle, Tide bubbles and spray)
+				impact = { ripple = 2, eqspark = 4, glow = 1 },
+				trail = { ripple = 1 },
+				burst = { ripple = 4, eqspark = 10, dust = 3 },
+				charge = { eqspark = 2, ripple = 1 },
+				super = { ripple = 6, eqspark = 18, dust = 8, rock = 6 },
+			},
 			wildform = { -- Morph (2026-11-21): morph puffs, shed fur and feathers (Beast's element is claw streaks and dust)
 				impact = { puff = 2, fur = 3, star = 1 },
 				trail = { puff = 1, fur = 1 },
@@ -1212,6 +1258,7 @@ return {
 			Nature = "verdant",
 			Time = "chrono",
 			Dark = "umbral",
+			Sound = "sonic",
 			Morph = "wildform",
 			Weapon = "steel",
 		},
@@ -1502,6 +1549,22 @@ return {
 			field = { piece = "inkblot", motion = "swirl" },
 			charge = { piece = "inkblot", n = 5, radius = 2.4, spin = 2 },
 			super = { look = "nightfall", tint = { 80, 30, 130 } },
+		},
+		-- Sound (Elemental, 2026-11-21): the speaker. Its claps fly as rings of air (HEAD.soundring), its hits burst
+		-- rings of sound with equalizer bars jumping round them (MARK.soundwave), its casts pump equalizer bars up
+		-- behind the hero (CAST.eqbars), its dash breaks the sound barrier with a vapour cone and a boom ring
+		-- (DASH.sonicboom), its areas pop cartoon musical notes, and Bassquake slams a giant speaker stack into the
+		-- street (SUPER.bassquake). Volt stays lightning, Tide water. PLACEHOLDER ART: part-built until the VFX pass.
+		Sound = {
+			piece = "note",
+			accent = { 170, 255, 80 },
+			head = "soundring",
+			mark = "soundwave",
+			cast = "eqbars",
+			dash = "sonicboom",
+			field = { piece = "note", motion = "pop" },
+			charge = { piece = "note", n = 4, radius = 2.4, spin = 3 },
+			super = { look = "bassquake", tint = { 225, 70, 255 } },
 		},
 		-- Morph (Shapeshifter, 2026-11-21): the hero's body itself, changing. Its grab is a living tendril with
 		-- suckers that whips out at the target (HEAD.lasher), its hits snap a pair of cartoon jaws shut on the robot

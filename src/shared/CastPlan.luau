@@ -234,7 +234,17 @@ function CastPlan.build(
 			plan.ex, plan.ey, plan.ez = ox, cy, oz
 		end
 		plan.cx, plan.cy, plan.cz, plan.radius = cx, cy, cz, eff.radius
-		local list = HitQuery.sphere(cx, cy, cz, eff.radius, cands, world.los)
+		local list = HitQuery.sphere(cx, cy, cz, eff.radius, cands, if eff.xray then nil else world.los)
+		if eff.xray and world.los then
+			-- Echo Pulse (Sound, 2026-11-21): the echo finds robots through walls; a player still needs a clear line
+			local los = world.los
+			for k = #list, 1, -1 do
+				local c: any = list[k]
+				if c.hero ~= nil and not los(cx, cy, cz, c.x, c.y, c.z) then
+					table.remove(list, k)
+				end
+			end
+		end
 		addHits(plan, eff, list, eff.coeff, true, seen)
 	elseif shape == "line" then
 		local lx, ly, lz = dx, dy, dz

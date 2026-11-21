@@ -45,6 +45,7 @@ local CombatFx = require(script.Parent.Parent.Fx.CombatFx)
 local TimeFx = require(script.Parent.Parent.Fx.TimeFx) -- the Time path's own moments (2026-11-21)
 local SoulFx = require(script.Parent.Parent.Fx.SoulFx) -- the Soul path's (the rework, 2026-11-21)
 local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the rework, 2026-11-21)
+local SoundFx = require(script.Parent.Parent.Fx.SoundFx) -- the Sound path's (2026-11-21)
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
@@ -547,7 +548,9 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	-- (the path's flourish is for skills and supers; every move, basics too, adds its own: Config.FxMoves)
 	CombatFx.castFlourish(eff, style, origin, dir, player.UserId)
 	if slot ~= "basic" then
-		Juice.path(eff.set, if slot == "super" then "super" else "cast", origin)
+		Juice.path(eff.set, if slot == "super" then "super" else "cast", origin, id)
+	else
+		Juice.move(id, "cast", origin) -- a basic with its own row (the Sound path's clap)
 	end
 	if eff.weapon then
 		Juice.path(CombatFx.setOf(eff), "cast", origin) -- the weapon's own swing, shot or twang (list-combat)
@@ -670,7 +673,8 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 			Juice.path(
 				CombatFx.setOf(row), -- a weapon move's own hit sound (slash, clang, shot: list-combat)
 				"hit",
-				EnemyRenderer.position(hits[1][1]) or Vector3.new(hits[1][5], hits[1][6], hits[1][7])
+				EnemyRenderer.position(hits[1][1]) or Vector3.new(hits[1][5], hits[1][6], hits[1][7]),
+				row and row.id -- a move with its own hit row (the Sound path: Config.Audio.moves)
 			)
 		end
 		CombatClient.HitConfirm:Fire(anyCrit)
@@ -735,6 +739,16 @@ local function onResult(list: { any })
 				hitPause(0.12)
 				CameraController.punch(0.12)
 			end
+			-- the Sound path (2026-11-21): every hit's ring and shake, Echo Pulse's outlines, Sonic Shield's dome, the
+			-- hum and the drop; your Bass Drop, Shatter Shriek, Resonance's shatter and the drop's last beat hit-stop
+			if
+				row.set == "Sound"
+				and SoundFx.result(row, r, K, EnemyRenderer.position, EnemyRenderer.modelOf)
+				and mine
+			then
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.12 else 0.06)
+			end
 			-- the Morph path's yanks, extra arms' punches and the Chimera's slam: a beat of hit-stop where it lands
 			if MorphFx.result(row, r, K) and mine then
 				hitPause(if row.slot == "super" then 0.12 else 0.07)
@@ -761,7 +775,9 @@ local function onResult(list: { any })
 			if kind == K.CAST and not mine then
 				Juice.fire(castSound(row.slot), r.o, { mine = false, userId = r.a })
 				if row.slot ~= "basic" then
-					Juice.path(row.set, if row.slot == "super" then "super" else "cast", r.o)
+					Juice.path(row.set, if row.slot == "super" then "super" else "cast", r.o, row.id)
+				else
+					Juice.move(row.id, "cast", r.o)
 				end
 				if row.weapon then
 					Juice.path(fxSet, "cast", r.o)
@@ -1007,6 +1023,7 @@ local function onEvents(list: { any })
 			if dmg > 0 then
 				HeroAnimator.hit(HeroAnimator.byUserId(ev[2]))
 				CombatFx.heroHit(Vector3.new(ev[3], ev[4], ev[5]) + CHEST, from, heavy)
+				SoundFx.heroHit(ev[2], Vector3.new(ev[3], ev[4], ev[5]) + CHEST, from) -- Sonic Shield throws it back
 			end
 			if mineHit then
 				if dmg > 0 then

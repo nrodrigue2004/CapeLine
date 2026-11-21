@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 176
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 184
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -42,6 +42,8 @@ return {
 			cards = { parts = 4, fx = { glitter = 1 } }, -- playing cards flutter along the path and flip away (Trickster)
 			inkdrip = { parts = 5, fx = { spatter = 1 } }, -- ink drips fall off the flight and splat (Dark)
 			tendril = { parts = 6, fx = { gloom = 1 } }, -- a black tendril writhes along behind, then snaps back (Dark)
+			notes = { parts = 4, fx = { eqspark = 1 } }, -- musical notes tumble off the flight and float up (Sound)
+			machrings = { parts = 4, fx = { ripple = 1 } }, -- vapour rings stand along the dash and blow out (Sound)
 			pawtrail = { parts = 4, fx = { fur = 1 } }, -- paw prints pressed along the pounce (Morph)
 			hoofdust = { parts = 3, fx = { dust = 1 } }, -- hoof dust kicked up down the charge (Morph)
 			sinew = { parts = 6, fx = { puff = 1 } }, -- a living teal tendril stretched to the target, reeling back (Morph)
@@ -112,6 +114,15 @@ return {
 			gloomdome = { parts = 2, fx = { gloom = 6 } }, -- a dome of rolling black smoke swells and hangs
 			drain = { parts = 5, fx = { voidmote = 4 } }, -- violet motes are pulled out of the target toward the hero
 			handprint = { parts = 6, fx = { gloom = 4, rock = 2 } }, -- a giant handprint presses into the ground
+			-- Sound (2026-11-21)
+			eqpop = { parts = 5, fx = { eqspark = 2 } }, -- equalizer bars pop up round the hit and drop back
+			boomring = { parts = 2, fx = { ripple = 2 } }, -- a boom ring stands and blows out, a vapour puff
+			subthump = { parts = 3, fx = { dust = 3, rock = 1 } }, -- a sub-bass ring slams the street, cracks run out
+			windowshatter = { parts = 6, fx = { shard = 3 } }, -- panes of glass burst into shards
+			hum = { parts = 3, fx = { ripple = 1 } }, -- shiver bands run up and down the target
+			ping = { parts = 2, fx = { ripple = 1, glow = 1 } }, -- a sonar ping blip and its echo ring
+			deflect = { parts = 3, fx = { ripple = 1, eqspark = 1 } }, -- a shot knocked back off a ringing wall
+			bassring = { parts = 4, fx = { ripple = 2, dust = 2 } }, -- a speaker's bass ring rolls out low
 			-- Morph (2026-11-21)
 			suckers = { parts = 4, fx = { puff = 1 } }, -- pink sucker rings pop off the lashed robot
 			updraft = { parts = 4, fx = { feather = 5 } }, -- a ring of wind and feathers spirals up
@@ -153,6 +164,14 @@ return {
 			vanish = { parts = 3, fx = { glitter = 6 } }, -- a curtain of glitter sweeps up the body (Trickster)
 			inkrise = { parts = 4, fx = { gloom = 2 } }, -- ink pours up the body from the feet (Dark)
 			gaze = { parts = 4, fx = { voidmote = 2 } }, -- two glowing eyes open over the shoulders and narrow (Dark)
+			-- Sound (2026-11-21)
+			clap = { parts = 3, fx = { ripple = 1 } }, -- two palms clap and a flat ring bursts from between them
+			machburst = { parts = 3, fx = { smoke = 2 } }, -- a cone of vapour bursts off the back
+			stamp = { parts = 2, fx = { dust = 3 } }, -- a foot stamps and a speaker cone pulses under it
+			scream = { parts = 4, fx = { ripple = 1 } }, -- rings pour from the mouth
+			fork = { parts = 3, fx = { eqspark = 2 } }, -- a tuning fork in the hand, its prongs ringing
+			sonarsweep = { parts = 2, fx = { ripple = 1 } }, -- a sonar sweep line turns round the hero
+			speakers = { parts = 4, fx = { ripple = 1 } }, -- two little speakers pop up at the shoulders and thump
 			feathers = { parts = 5, fx = { feather = 4 } }, -- feathers burst and spiral off the body (Morph)
 			pelt = { parts = 4, fx = { fur = 3 } }, -- stripes of fur ripple up the body (Morph)
 			horns = { parts = 3, fx = { puff = 1 } }, -- two horns sprout from the head and gleam (Morph)
@@ -367,6 +386,16 @@ return {
 		PitchVeil = { flair = "rune", hit = "gloomdome", size = 1.2 },
 		NightSiphon = { flair = "lines", hit = "drain", trail = "spiral", cast = "siphon" },
 		Nightfall = { flair = "burst", hit = "handprint", screen = "dusk", size = 1.5 },
+		-- Sound (2026-11-21): every move its own flair, hit and trail over the path's rings of air, sound-wave marks and
+		-- equalizer bars; the moves that need their own flourish swap it (subwoofer, shriek, tuning fork, sonar, dome)
+		SonicClap = { flair = "clap", hit = "eqpop", trail = "notes", size = 0.8 },
+		Supersonic = { flair = "machburst", hit = "boomring", trail = "machrings" },
+		BassDrop = { flair = "stamp", hit = "subthump", cast = "subwoofer", size = 1.2 },
+		ShatterShriek = { flair = "scream", hit = "windowshatter", cast = "shriek", size = 1.1 },
+		Resonance = { flair = "fork", hit = "hum", cast = "tuningfork" },
+		EchoPulse = { flair = "sonarsweep", hit = "ping", cast = "sonar" },
+		SonicShield = { flair = "speakers", hit = "deflect", cast = "speakerdome" },
+		Bassquake = { flair = "burst", hit = "bassring", screen = "equalizer", size = 1.5 },
 		-- Morph (2026-11-21): every move its own flair, hit and trail over the path's tendril lasher, chomping jaws and
 		-- the morph burst; each form's shift has its own flourish (feathers, pelt, horns, limbs)
 		TendrilLash = { flair = "flash", hit = "suckers", size = 0.8 },

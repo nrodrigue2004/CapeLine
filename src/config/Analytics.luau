@@ -15,6 +15,7 @@ return {
 		minion_done = true,
 		time_rewind = true,
 		dark_walk = true,
+		sound_echo = true,
 		morph_shift = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report

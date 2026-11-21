@@ -47,11 +47,11 @@ local Remotes: { [string]: RemoteDef } = {
 	WeaponMastery = { dir = "S2C" }, -- { id, level, opened = { "X", ... } } when a weapon's Mastery level goes up
 
 	-- Abilities (spec: Hero.Loadout, Skills.Rank, Skills.Mod, Skills.Respec). Ability numbers, 0 = empty.
-	-- HeroLoadout: loadout index (1-2), the main path (1-22, Abilities.sets; Nature 19th, Time 20th, Dark 21st and
-	-- Morph 22nd since 2026-11-21), skills 1-4, super
+	-- HeroLoadout: loadout index (1-2), the main path (1-23, Abilities.sets; Nature 19th, Time 20th, Dark 21st, Sound
+	-- 22nd and Morph 23rd since 2026-11-21; a path added after bumps the max), skills 1-4, super
 	HeroLoadout = {
 		dir = "C2S",
-		schema = { n(1, 2), n(1, 22), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
+		schema = { n(1, 2), n(1, 23), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
 		rate = 2,
 		burst = 3,
 	},
@@ -270,7 +270,7 @@ local Remotes: { [string]: RemoteDef } = {
 
 	-- Creator, HQ, shops and passes (M9; spec: Hero.Create {side, classId, setId, look, colors, titleId,
 	-- nounId} 1/10s, Hero.Select {slot} 1/5s). The look is one 128-byte LookCodec buffer.
-	-- HeroCreate: look, side (1 hero, 2 villain), archetype (1-5, the Shapeshifter fifth since 2026-11-21), path in the archetype (1-6: the Elemental has 6 since Nature, 2026-11-21), title, noun,
+	-- HeroCreate: look, side (1 hero, 2 villain), archetype (1-5, the Shapeshifter fifth since 2026-11-21), path in the archetype (1-7: the Elemental has 7 since Sound, 2026-11-21), title, noun,
 	-- mobility (1-5, Move.mobilityOrder), weapon (a 12-byte WeaponRules look: id, style, finish, colours, ...),
 	-- origin (1-5, Creator.origins; lore step 2)
 	HeroCreate = {
@@ -279,7 +279,7 @@ local Remotes: { [string]: RemoteDef } = {
 			{ t = "buffer", len = { 128 } },
 			n(1, 2),
 			n(1, 5),
-			n(1, 6),
+			n(1, 7),
 			n(1, 64), -- title (Config.Creator.titles; the save holds 64)
 			n(1, 64), -- noun
 			n(1, 5),

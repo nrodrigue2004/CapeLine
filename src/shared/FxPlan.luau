@@ -244,6 +244,7 @@ FxPlan.HEADS = {
 	"knife", -- Trickster: a conjured throwing knife of violet light
 	"card", -- Trickster (Wild Card): a glowing playing card spinning flat
 	"inkskim", -- Dark (2026-11-21): a blot of ink skims low along the ground, a spike bursts up where it lands
+	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
 	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 }
 FxPlan.MARKS = {
@@ -273,6 +274,7 @@ FxPlan.MARKS = {
 	"panel", -- Engineer: hard-light hex panels crack off the hit and fade
 	"mirrorshard", -- Trickster: mirror shards and a puff of glitter
 	"inkspike", -- Dark (2026-11-21): a shadow spike juts out of the ground under the hit, void cracks round it
+	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 }
 FxPlan.CASTS = {
@@ -335,13 +337,23 @@ FxPlan.CASTS = {
 	"grasp",
 	"dread",
 	"siphon",
+	-- Sound (2026-11-21): equalizer bars pump up behind the hero (the path's), a subwoofer cone thumps under the feet
+	-- (Bass Drop), a scream's mouth of rings (Shatter Shriek), a tuning fork rings in the hand (Resonance), a sonar
+	-- sweep round the hero (Echo Pulse), a dome of ringing speaker grille (Sonic Shield)
+	"eqbars",
+	"subwoofer",
+	"shriek",
+	"tuningfork",
+	"sonar",
+	"speakerdome",
 	-- Morph (2026-11-21): the cartoon morph burst, puffs and a spiral twist round the body and a pop
 	"shift",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
+-- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
-FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "stampede" }
+FxPlan.DASHES = { "none", "afterimage", "plow", "trail", "smoke", "fold", "swap", "sonicboom", "stampede" }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
 	"none",
@@ -365,6 +377,7 @@ FxPlan.PIECES = {
 	"panel", -- Engineer (the Rogue rework, 2026-11-21): a hard-light hex panel with a bright rim
 	"card", -- Trickster (the Rogue rework, 2026-11-21): a glowing playing card
 	"inkblot", -- Dark (2026-11-21): a glossy black blot of ink with a violet sheen
+	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 }
 FxPlan.SUPERS = {
@@ -389,6 +402,7 @@ FxPlan.SUPERS = {
 	"elderwood", -- Nature Elderwood Rising (2026-11-21): a colossal tree erupts out of the street
 	"zerohour", -- Time Zero Hour (2026-11-21): time stops in grey under a great clock in the sky
 	"blackrift", -- Space Black Rift (the rework, 2026-11-21): a jagged tear in space rips up the block
+	"bassquake", -- Sound Bassquake (2026-11-21): a giant speaker stack slams down and rings of bass roll out
 	"colossus", -- Soul Soul Colossus (the rework, 2026-11-21): a giant spirit of torn-out cores slams down
 	"railbreaker", -- Marksman Railbreaker (the Rogue rework, 2026-11-21): a giant hard-light railgun tears a trench
 	"lightforge", -- Engineer Lightforge Mech: hard-light panels fly in and lock into a walking mech
@@ -456,6 +470,8 @@ FxPlan.TRAILS = {
 	"cards", -- Trickster: playing cards flutter along the path and flip away
 	"inkdrip", -- Dark (2026-11-21): ink drips fall off the flight and splat
 	"tendril", -- Dark: a black tendril writhes along behind and snaps back
+	"notes", -- Sound (2026-11-21): musical notes tumble off the flight and float up
+	"machrings", -- Sound: vapour rings stand along the dash and blow out
 	-- Morph (2026-11-21): paw prints along the pounce, hoof dust down the charge, a living tendril stretched to the
 	-- target that reels back in
 	"pawtrail",
@@ -529,6 +545,16 @@ FxPlan.HITS = {
 	"gloomdome",
 	"drain",
 	"handprint",
+	-- Sound (2026-11-21): equalizer bars pop up, a boom ring, a sub-bass thump in the street, windows shattering, a
+	-- humming shiver, a sonar ping, a shot knocked back, a speaker's bass ring
+	"eqpop",
+	"boomring",
+	"subthump",
+	"windowshatter",
+	"hum",
+	"ping",
+	"deflect",
+	"bassring",
 	-- Morph (2026-11-21): sucker marks popping off the lash, an updraft of feathers, a giant paw print, a horn's V of
 	-- cracks, a tendril coiling round and reeling, a bed of tendril spikes, a flurry of fist pops, hoofprints
 	-- stamped round a trample
@@ -571,6 +597,13 @@ FxPlan.FLAIRS = {
 	"vanish", -- Trickster: a curtain of glitter sweeps up the body and the hero is gone
 	"inkrise", -- Dark (2026-11-21): ink pours up the body from the feet
 	"gaze", -- Dark: two glowing eyes open over the shoulders and narrow
+	"clap", -- Sound (2026-11-21): two palms clap and a flat ring bursts from between them
+	"machburst", -- Sound: a cone of vapour bursts off the back
+	"stamp", -- Sound: a foot stamps and a speaker cone pulses under it
+	"scream", -- Sound: rings pour from the mouth
+	"fork", -- Sound: a tuning fork in the hand, its prongs ringing
+	"sonarsweep", -- Sound: a sonar sweep line turns round the hero
+	"speakers", -- Sound: two little speakers pop up at the shoulders and thump
 	-- Morph (2026-11-21): feathers burst and spiral off the body (the Skyhawk), stripes of fur ripple up it (the
 	-- Prowler), two horns sprout from the head and gleam (the Ramhorn), arms sprout out of the back (Many Arms)
 	"feathers",
@@ -580,6 +613,7 @@ FxPlan.FLAIRS = {
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
+-- equalizer (Sound's Bassquake, 2026-11-21): equalizer bars pump along the screen's bottom edge for the drop
 -- roar (Morph's Chimera Stampede, 2026-11-21): the screen shudders twice with the roar, the edges flare in the tint
 FxPlan.SCREENS = {
 	"none",
@@ -593,6 +627,7 @@ FxPlan.SCREENS = {
 	"slowmo",
 	"grey",
 	"dusk",
+	"equalizer",
 	"roar",
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)

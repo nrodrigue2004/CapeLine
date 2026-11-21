@@ -80,9 +80,25 @@ function Juice.fire(id: string, at: Vector3?, data: { [string]: any }?)
 	end
 end
 
+-- A move's own sound row (Config.Audio.moves; the Sound path, 2026-11-21), capped at moveCap: true when it has one
+-- for this moment
+function Juice.move(id: string?, moment: string, at: Vector3?): boolean
+	local rows = id and A.moves[id]
+	local row = rows and rows[moment]
+	if not row then
+		return false
+	end
+	AudioController.playSpec(row, at, if row.volume > A.moveCap then { volume = A.moveCap } else nil)
+	return true
+end
+
 -- A path's own sound layer (Config.Audio.paths; overhaul plan step 6), on top of the slot's cast sound:
--- moment is "cast", "super", "hit" or "charge". Weapon moves ("Weapon:<look>") play Config.Audio.weapons.
-function Juice.path(set: string?, moment: string, at: Vector3?)
+-- moment is "cast", "super", "hit" or "charge". Weapon moves ("Weapon:<look>") play Config.Audio.weapons. A move
+-- with its own row (id, Config.Audio.moves) plays that instead.
+function Juice.path(set: string?, moment: string, at: Vector3?, id: string?)
+	if Juice.move(id, moment, at) then
+		return
+	end
 	local row = set and A.paths[set]
 	if not row and set and string.sub(set, 1, 7) == "Weapon:" then
 		row = A.weapons[string.sub(set, 8)] -- a weapon move's look (list-combat: Config.Audio.weapons)

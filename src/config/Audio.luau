@@ -538,6 +538,37 @@ local Audio = {
 				{ range = 60, clip = "Mind_charge", clipPitch = 0.45 }
 			),
 		},
+		-- Sound (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a hand clap's pop, a sub-bass
+		-- drop, a sonic boom, a shriek with glass breaking, a tuning fork's hum, a sonar ping, a speaker's thump;
+		-- art/audio/build.py P["Sound"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
+		-- Every Sound move also has its own row (Config.Audio.moves below), which plays in place of these; these stay
+		-- for the evil twin's shots and anything with no move of its own.
+		Sound = {
+			cast = s(
+				"swoosh.wav",
+				0.4,
+				1.35,
+				{ range = 100, vary = 0.06, clip = "Pulse_cast", clipPitch = 1.35 }
+			),
+			super = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.5,
+				{ range = 280, clip = "Titan_super", clipPitch = 0.7 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.3,
+				0.8,
+				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 0.75 }
+			),
+			charge = s(
+				"electronicpingshort.wav",
+				0.25,
+				0.5,
+				{ range = 60, clip = "Volt_charge", clipPitch = 0.5 }
+			),
+		},
 		-- Morph (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rubbery stretch-and-pop for the
 		-- morph burst, a wet sucker smack for the tendrils, a huge layered creature roar and hoof thunder for the
 		-- Chimera, a creaking tendril pull for the charge; art/audio/build.py P["Morph"], then a Hits upload; Tasks.md),
@@ -595,6 +626,127 @@ local Audio = {
 			super = s("electronicpingshort.wav", 0.8, 1.2, { range = 260 }),
 			hit = s("electronicpingshort.wav", 0.3, 2.4, { range = 80, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.25, 2, { range = 60 }),
+		},
+	},
+
+	-- every move's own sound row (the Sound path, 2026-11-21: "Sound is the one path where audio matters most"). A
+	-- move listed here plays its own row for each moment in place of its path's (Juice.path): cast (a skill), super, hit
+	-- (once per use), and the moments its own effects fire (Fx.SoundFx: Bassquake's ring on every beat, Resonance's
+	-- shatter as it ends). Each is its own recording at its own pitch; `boom` rows duck the city bed and the music
+	-- for a moment (AudioController, like the big booms in mix.duck). No row is louder than moveCap, and the Effects
+	-- slider (default 5) and the bus compressor sit over them all. PLACEHOLDER SOUND: until the Sound path's own
+	-- recordings are mixed (Tasks.md lists what to record), each plays another recording at its own pitch.
+	moveCap = 0.8,
+	moves = {
+		SonicClap = {
+			cast = s("clickfast.wav", 0.35, 1.6, { range = 90, vary = 0.1, clip = "block", clipPitch = 1.6 }),
+			hit = s(
+				"electronicpingshort.wav",
+				0.3,
+				0.6,
+				{ range = 80, vary = 0.1, clip = "Volt_hit", clipPitch = 0.6 }
+			),
+		},
+		Supersonic = {
+			cast = s("swoosh.wav", 0.6, 1.7, { range = 160, clip = "Titan_cast", clipPitch = 1.7 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				1.4,
+				{ range = 100, vary = 0.08, clip = "throwLand", clipPitch = 1.4 }
+			),
+		},
+		BassDrop = {
+			cast = s(
+				"action_jump_land.mp3",
+				0.75,
+				1.3,
+				{ range = 180, clip = "Colossus_super", clipPitch = 1.3, boom = true }
+			),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				0.55,
+				{ range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 0.55 }
+			),
+		},
+		ShatterShriek = {
+			cast = s("swoosh.wav", 0.55, 1.6, { range = 140, clip = "Frost_super", clipPitch = 1.6 }),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				1.3,
+				{ range = 100, vary = 0.1, clip = "shatter", clipPitch = 1.3 }
+			),
+		},
+		Resonance = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.4,
+				0.45,
+				{ range = 120, clip = "Light_charge", clipPitch = 0.45 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.25,
+				1.3,
+				{ range = 80, vary = 0.08, clip = "Mind_charge", clipPitch = 1.3 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.8,
+				1.2,
+				{ range = 220, clip = "Juggernaut_super", clipPitch = 1.2, boom = true }
+			),
+		},
+		EchoPulse = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				0.7,
+				{ range = 160, clip = "aimLock", clipPitch = 0.7 }
+			),
+			hit = s("clickfast.wav", 0.3, 1.5, { range = 90, vary = 0.08, clip = "reveal", clipPitch = 1.5 }),
+		},
+		SonicShield = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.5,
+				1.5,
+				{ range = 120, clip = "Gadgeteer_super", clipPitch = 1.5 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.35,
+				0.8,
+				{ range = 90, vary = 0.08, clip = "perfectBlock", clipPitch = 0.8 }
+			),
+		},
+		Bassquake = {
+			super = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.45,
+				{ range = 300, clip = "grenadeBoom", clipPitch = 0.45, boom = true }
+			),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				0.5,
+				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.5 }
+			),
+			ring = s(
+				"action_jump_land.mp3",
+				0.7,
+				0.6,
+				{ range = 260, vary = 0.04, clip = "clash", clipPitch = 0.6, boom = true }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.4,
+				{ range = 300, clip = "Colossus_hit", clipPitch = 0.4, boom = true }
+			),
 		},
 	},
 
@@ -732,6 +884,11 @@ for key, row in Audio.sounds do
 end
 for key, row in Audio.impact do
 	row.clip = row.clip or key
+end
+for id, rows in Audio.moves do
+	for moment, row in rows do
+		row.clip = row.clip or (id .. "_" .. moment)
+	end
 end
 for path, rows in Audio.paths do
 	for moment, row in rows do

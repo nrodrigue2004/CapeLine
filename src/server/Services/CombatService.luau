@@ -48,6 +48,7 @@ local TimeRules = require(Shared:WaitForChild("TimeRules"))
 local SoulRules = require(Shared:WaitForChild("SoulRules")) -- the Soul path (the rework, 2026-11-21)
 local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Marksman, Engineer, Trickster (2026-11-21)
 local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
+local SoundRules = require(Shared:WaitForChild("SoundRules")) -- the Sound path (Elemental, 2026-11-21)
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -612,6 +613,8 @@ end
 -- (Rust of Ages: they take `value` more damage until `untilT`). Robots only, never players.
 local banks: { [number]: TimeRules.Bank } = {}
 local rusted: { [number]: { untilT: number, value: number } } = {}
+-- Sound (2026-11-21): the robots an Echo Pulse found take more damage for a while (Shared.SoundRules), robots only
+local exposed: { [number]: SoundRules.Mark } = {}
 
 local function applyHit(
 	hero: any,
@@ -649,6 +652,7 @@ local function applyHit(
 	if rust and os.clock() < rust.untilT then
 		dmg *= 1 + rust.value -- Rust of Ages: the aged armour gives
 	end
+	dmg *= SoundRules.exposeMult(exposed, cand.id, os.clock()) -- Echo Pulse: found robots take more
 	if gblocked then
 		noStatus = true -- a blocked hit pushes nothing
 	end
@@ -1549,6 +1553,21 @@ local function resolve(
 			end
 		end
 	end
+	if eff.expose then
+		-- Echo Pulse (Sound): every robot the echo found is exposed for exposeDur s; devices outline them (r.dur)
+		local n = 0
+		for _, h in plan.hits do
+			if h.c.id < PVP_BASE then
+				SoundRules.expose(exposed, h.c.id, eff.expose, now + (eff.exposeDur or 6))
+				n += 1
+			end
+		end
+		r.x, r.dur = n, eff.reveal or eff.exposeDur
+		if hero.player and Config.Analytics.castSample > math.random() then -- sampled like casts
+			-- how many robots one echo finds (tunes its radius and the reveal cap)
+			Analytics.event(hero.player, "sound_echo", n, { SoundRules.foundBucket(n) })
+		end
+	end
 	if eff.burn and plan.hits[1] and plan.hits[1].c.id < PVP_BASE then
 		soulFire(hero, eff, num, seq, plan.hits[1].c.id) -- Soul Fire (Soul)
 	end
@@ -2229,8 +2248,15 @@ local function stepFields(now: number)
 			local r = record(hero, f.num, 0, K.TICK, f.pos, Vector3.new(0, 1, 0))
 			r.c = f.pos
 			local fieldEff = CastPlan.tickEff(eff, f)
+			-- Bassquake (Sound): each tick is a ring of bass one step further out (SoundRules.ringRadius)
+			local reach = f.radius
+			if eff.rings then
+				f.ring = (f.ring or 0) + 1
+				reach = SoundRules.ringRadius(f.radius, f.ring, eff.rings)
+				r.r = reach
+			end
 			local inside = if f.coeff > 0 or fieldEff.status
-				then CastPlan.area(f.pos.X, f.pos.Y, f.pos.Z, f.radius, cands(hero), nil)
+				then CastPlan.area(f.pos.X, f.pos.Y, f.pos.Z, reach, cands(hero), nil)
 				else {}
 			if f.exclude then
 				for k = #inside, 1, -1 do
@@ -2280,8 +2306,12 @@ local function stepFields(now: number)
 				end
 			end
 			if eff.tickStruct then
-				-- Siege Mode: every tick hits the buildings in the area
+				-- Siege Mode: every tick hits the buildings in the area (Resonance: the walls shake and crack)
 				structural({ structDmg = eff.tickStruct }, f.pos, f.radius, 1, hero)
+			end
+			if eff.ringStruct then
+				-- Bassquake: every window and wall out to this ring shatters (a super's: x superStructMult, wider)
+				structural({ structDmg = eff.ringStruct, slot = eff.slot }, f.pos, reach, 1, hero)
 			end
 			if eff.allyBuff then
 				-- Sandstorm hides heroes inside, Sanctuary makes them untouchable
@@ -2360,6 +2390,7 @@ local function sweepStale(now: number)
 			raftUntil[id] = nil
 		end
 	end
+	SoundRules.sweep(exposed, now)
 	for id, rs in rusted do
 		if now >= rs.untilT then
 			rusted[id] = nil
