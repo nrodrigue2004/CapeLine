@@ -442,8 +442,9 @@ local AURA = {
 	harvest = 131072, -- Soul Harvest (Soul): value = the share of max health a fallen robot gives back
 	swim = 262144, -- the Coilfin (Morph, 2026-11-21): value = the share faster it swims (MoveGuard's swim cap too)
 	arms = 524288, -- Many Arms (Morph): value = the extra arms' punches (Fx.MorphFx draws the arms)
-	kinetic = 1048576, -- Kinetic Sink (Energy, 2026-11-21): the sink is open (Fx.EnergyFx draws the glow it fills)
-	bright = 2097152, -- Burn Bright (Energy): basic hits detonate (Fx.EnergyFx draws the burning outline)
+	guise = 1048576, -- Robot Guise (Mimic, 2026-11-21): in a robot's look (the Guise attribute names the robot)
+	kinetic = 2097152, -- Kinetic Sink (Energy, 2026-11-21): the sink is open (Fx.EnergyFx draws the glow it fills)
+	bright = 4194304, -- Burn Bright (Energy): basic hits detonate (Fx.EnergyFx draws the burning outline)
 }
 HeroService.AURA = AURA
 
@@ -683,6 +684,9 @@ function HeroService.mitigate(hero: Hero, amount: number, now: number): number
 	return Status.absorb(hero.status, taken, now)
 end
 
+-- (hero, source): set by CombatService; every hit a hero takes (after a dodge) is remembered for Echo Shot (Mimic)
+HeroService.echoHook = nil :: ((Hero, any) -> ())?
+
 -- All damage to heroes goes through here (enemy shots and slams now, PvP from M8)
 function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if not hero.alive or amount <= 0 or hero.traveling then
@@ -713,6 +717,9 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 		return 0
 	end
 	hero.lastDamaged = now
+	if HeroService.echoHook and source then
+		HeroService.echoHook(hero, source) -- Echo Shot (Mimic, 2026-11-21): the hit is remembered as an echo
+	end
 	if Status.has(hero.status, "parry", now) and source and (source.enemy or source.pvp) then
 		Status.remove(hero.status, "parry")
 		HeroService.Parried:Fire(hero, source)

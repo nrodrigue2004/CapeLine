@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 208
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 216
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -54,6 +54,9 @@ return {
 			polarline = { parts = 5, fx = { polar = 1 } }, -- a red-to-blue field line strings out behind and snaps (Magnetism)
 			plasmastream = { parts = 3, fx = { plasma = 2 } }, -- magenta plasma drips off the path and fades up (Energy)
 			lancetrail = { parts = 3, fx = { plasma = 1 } }, -- a white-hot streak in a magenta sheath burns along (Energy)
+			stretch = { parts = 5, fx = { quickdrop = 1 } }, -- a stretched quicksilver arm springs back (Mimic)
+			slick = { parts = 5, fx = { quickdrop = 1 } }, -- a slick silver streak shines on the street and dries (Mimic)
+			echotrail = { parts = 4, fx = { mirrorglint = 1 } }, -- mirror ripple rings spread along the shot (Mimic)
 		},
 		hit = {
 			none = { parts = 0, fx = {} },
@@ -166,6 +169,15 @@ return {
 			pixels = { parts = 6, fx = { glitchbit = 4 } }, -- pixel blocks in shifted colours scatter and blink
 			cardboard = { parts = 4, fx = { paperbit = 3 } }, -- cardboard flaps fold flat round the spot
 			papertear = { parts = 6, fx = { paperbit = 5, halftone = 3 } }, -- strips of torn paper curl up
+			-- Mimic (2026-11-21)
+			dropsplash = { parts = 5, fx = { quickdrop = 3 } }, -- a crown of liquid metal splashes off the fist
+			puddleup = { parts = 4, fx = { quickdrop = 3 } }, -- a quicksilver puddle wells up under the robot and flicks it
+			visorblink = { parts = 3, fx = { scanpixel = 3 } }, -- a copied robot visor blinks on over the spot
+			slapprint = { parts = 5, fx = { quickdrop = 2, dust = 2 } }, -- a palm print spreads round the slap
+			slicegleam = { parts = 5, fx = { mirrorglint = 3 } }, -- a blade's gleam slices past in an arc
+			glassburst = { parts = 6, fx = { mirrorglint = 4 } }, -- mirror glass bursts out in shards
+			rebound = { parts = 4, fx = { mirrorglint = 2, quickdrop = 1 } }, -- the shot bounces off a mirror ring
+			chromewave = { parts = 6, fx = { quickdrop = 5, dust = 3 } }, -- a wave of chrome rolls out over the ground
 		},
 		flair = {
 			none = { parts = 0, fx = {} },
@@ -218,15 +230,6 @@ return {
 			sketchpad = { parts = 4, fx = { paperbit = 1 } }, -- a sketchpad page hangs ahead, a line drawn across it
 			glitch = { parts = 4, fx = { glitchbit = 2 } }, -- the body's outline jumps aside in shifted copies
 			paperfold = { parts = 3, fx = { paperbit = 2 } }, -- a paper sheet folds open like a pop-up book
-			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
-			-- Magnetism (2026-11-21)
-			polarsnap = { parts = 3, fx = { polar = 2 } }, -- red and blue palms snap together, a glint between them
-			plateyank = { parts = 3, fx = { chip = 2 } }, -- a scrap plate tears up out of the street to the feet
-			bluepole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a blue pole glows in the open palm, lines bend in
-			polarswap = { parts = 4, fx = { polar = 2 } }, -- a red and a blue orb swap round the hand
-			scraprise = { parts = 5, fx = { chip = 2 } }, -- bolts and hubcaps lift off the ground round the hero
-			ripclaw = { parts = 4, fx = { filing = 2 } }, -- field-line claws hook out of the hand and pull back
-			redpole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a red pole flares between both thrust palms
 			-- Energy (2026-11-21)
 			plasmaflick = { parts = 2, fx = { plasma = 1 } }, -- a glob of plasma flicked off the palm, fingers aglow
 			coilrings = { parts = 4, fx = { plasma = 1 } }, -- shock rings coil tight round the feet before the bound
@@ -236,6 +239,24 @@ return {
 			hexflash = { parts = 3, fx = { hexmote = 2 } }, -- three hexagon cells flash round the forearm, a bracer
 			flareup = { parts = 4, fx = { ember = 2, plasma = 1 } }, -- magenta flame licks up both arms
 			novacore = { parts = 3, fx = { plasma = 2 } }, -- a tiny white sun swells in the chest
+			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
+			-- Magnetism (2026-11-21)
+			polarsnap = { parts = 3, fx = { polar = 2 } }, -- red and blue palms snap together, a glint between them
+			plateyank = { parts = 3, fx = { chip = 2 } }, -- a scrap plate tears up out of the street to the feet
+			bluepole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a blue pole glows in the open palm, lines bend in
+			polarswap = { parts = 4, fx = { polar = 2 } }, -- a red and a blue orb swap round the hand
+			scraprise = { parts = 5, fx = { chip = 2 } }, -- bolts and hubcaps lift off the ground round the hero
+			ripclaw = { parts = 4, fx = { filing = 2 } }, -- field-line claws hook out of the hand and pull back
+			redpole = { parts = 3, fx = { polar = 1, filing = 1 } }, -- a red pole flares between both thrust palms
+			-- Mimic (2026-11-21)
+			chromeflex = { parts = 3, fx = { mirrorglint = 1 } }, -- a chrome shine runs down the punching forearm
+			melt = { parts = 5, fx = { quickdrop = 2 } }, -- the hero's outline sags and drips as it melts
+			copyscan = { parts = 4, fx = { scanpixel = 2 } }, -- scan lines ripple up and down the body
+			skinwave = { parts = 4, fx = { quickdrop = 1 } }, -- a wave of the new skin rolls up from the hand
+			bladeform = { parts = 4, fx = { mirrorglint = 2 } }, -- the forearms stretch into gleaming points
+			mirrorpane = { parts = 3, fx = { mirrorglint = 2 } }, -- a tall mirror pane flashes beside the hero
+			echoripple = { parts = 4, fx = { mirrorglint = 1 } }, -- rings ripple out from the open palm
+			liquidrise = { parts = 6, fx = { quickdrop = 3 } }, -- quicksilver columns rise off the street round the hero
 		},
 		trailPoints = 3,
 		-- a move's whole draw (its flair, its trail and a hit on superTargets robots) must fit in this share of a
@@ -494,6 +515,17 @@ return {
 		PlateRipper = { flair = "ripclaw", hit = "platepeel", cast = "ripfield", size = 1.1 },
 		RepelWave = { flair = "redpole", hit = "repelblast", cast = "repelpush", size = 1.2 },
 		IronMaelstrom = { flair = "burst", hit = "scrapcrush", screen = "fieldlines", size = 1.5 },
+		-- Mimic (2026-11-21): every move its own flair, hit and trail over the path's stretching fist, quicksilver
+		-- splash and copy-scan line; the moves that need their own flourish swap it (the guise's scan grid, the palm
+		-- slap, the blades forming, the mirror pane, the struck-mirror palm)
+		QuicksilverJab = { flair = "chromeflex", hit = "dropsplash", trail = "stretch", size = 0.8 },
+		LiquidSlide = { flair = "melt", hit = "puddleup", trail = "slick" },
+		RobotGuise = { flair = "copyscan", hit = "visorblink", cast = "guisescan" },
+		MaterialSkin = { flair = "skinwave", hit = "slapprint", cast = "palmslap", size = 1.1 },
+		BladeArms = { flair = "bladeform", hit = "slicegleam", cast = "armblades", size = 1.2 },
+		MirrorDouble = { flair = "mirrorpane", hit = "glassburst", cast = "mirrorrise", size = 1.1 },
+		EchoShot = { flair = "echoripple", hit = "rebound", trail = "echotrail", cast = "mirrorpalm" },
+		GrandMimicry = { flair = "liquidrise", hit = "chromewave", screen = "scanscreen", size = 1.5 },
 		-- Energy (2026-11-21): every move its own flair, hit and trail over the path's plasma orbs, shock rings and
 		-- hexagon cells; the moves that need their own flourish swap it (the sink's glow, the primed hand, the lance,
 		-- the hex weave, the burn)

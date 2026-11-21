@@ -13,6 +13,9 @@
 --   * Ink-Bone Brute (Umbral Legion's Bone Legion capstone): a stocky cartoon skeleton in pale violet bone with black
 --     ink ribs, a round skull, a big jaw and glowing eyes (stylised, never gory: it clatters, it never bleeds); it
 --     raises both bony fists and slams them down (dust, rock chips, a void ring), and falls apart into ink
+--   * Mirror Double (the Mimic path's, 2026-11-21): a chrome copy of a street robot (a boxy head with a cyan visor, a
+--     chest plate, long arms), it pours up out of a quicksilver puddle, heaves both fists down on robots, and melts
+--     back into beads when it ends
 -- Phones: only the nearest Config.Minions.draw[preset] are drawn (the rest not at all), every body is a handful of
 -- anchored parts moved in one BulkMoveTo a frame, no shadows, no collisions, and the bursts go through FxLib's
 -- particle budget. PLACEHOLDER ART: part-built until a Blender minion set (Tasks.md).
@@ -54,6 +57,10 @@ local INK = Color3.fromRGB(14, 8, 22)
 local CAPE = Color3.fromRGB(48, 20, 72)
 local BONE = Color3.fromRGB(178, 164, 208)
 local VOID = Color3.fromRGB(190, 110, 255) -- the path's accent (Config.Fx.paths.Dark): eyes, blade, rib glow
+-- Mimic (2026-11-21)
+local CHROME = Color3.fromRGB(205, 214, 230)
+local CHROME_DARK = Color3.fromRGB(120, 132, 150)
+local SCAN = Color3.fromRGB(60, 240, 255) -- the path's accent (Config.Fx.paths.Mimic): the copy's visor
 
 -- a body piece: its name, size, rest offset from the feet (CFrame), colour, shape, material
 type Piece = {
@@ -150,6 +157,38 @@ local BODY: { [string]: { Piece } } = {
 		P("eyeL", Vector3.new(0.32, 0.3, 0.1), CFrame.new(-0.3, 3.9, -0.64), VOID, nil, NEON),
 		P("eyeR", Vector3.new(0.32, 0.3, 0.1), CFrame.new(0.3, 3.9, -0.64), VOID, nil, NEON),
 	},
+	mirror = {
+		P(
+			"footL",
+			Vector3.new(0.5, 1.4, 0.6),
+			CFrame.new(-0.45, 0.7, 0),
+			CHROME_DARK,
+			nil,
+			Enum.Material.Foil
+		),
+		P(
+			"footR",
+			Vector3.new(0.5, 1.4, 0.6),
+			CFrame.new(0.45, 0.7, 0),
+			CHROME_DARK,
+			nil,
+			Enum.Material.Foil
+		),
+		P("body", Vector3.new(1.6, 1.8, 1.0), CFrame.new(0, 2.3, 0), CHROME, nil, Enum.Material.Foil),
+		P(
+			"plate",
+			Vector3.new(1.2, 0.8, 0.12),
+			CFrame.new(0, 2.5, -0.54),
+			CHROME_DARK,
+			nil,
+			Enum.Material.Foil
+		),
+		P("armL", Vector3.new(0.45, 2.2, 0.45), CFrame.new(-1.1, 2.2, 0), CHROME, nil, Enum.Material.Foil),
+		P("armR", Vector3.new(0.45, 2.2, 0.45), CFrame.new(1.1, 2.2, 0), CHROME, nil, Enum.Material.Foil),
+		P("head", Vector3.new(1.1, 0.95, 1.0), CFrame.new(0, 3.75, 0), CHROME, nil, Enum.Material.Foil),
+		P("eyeL", Vector3.new(0.4, 0.18, 0.1), CFrame.new(-0.2, 3.8, -0.52), SCAN, nil, NEON),
+		P("eyeR", Vector3.new(0.4, 0.18, 0.1), CFrame.new(0.2, 3.8, -0.52), SCAN, nil, NEON),
+	},
 	elder = {
 		P("footL", Vector3.new(0.8, 1.4, 0.9), CFrame.new(-0.5, 0.7, 0), BARK_DARK, nil, WOOD),
 		P("footR", Vector3.new(0.8, 1.4, 0.9), CFrame.new(0.5, 0.7, 0), BARK_DARK, nil, WOOD),
@@ -219,13 +258,30 @@ local function anyPart(pc: Piece, scale: number, tint: Color3): BasePart
 	p.Material = pc.mat or PLASTIC
 	-- the leaves (and a shadow's glowing eyes, blade and cape) take a little of the caster's effect tint (a Robux tint
 	-- shows on its minions too)
-	local tinted = pc.color == LEAF or pc.color == LEAF_LIGHT or pc.color == VOID or pc.color == CAPE
+	local tinted = pc.color == LEAF
+		or pc.color == LEAF_LIGHT
+		or pc.color == VOID
+		or pc.color == CAPE
+		or pc.color == SCAN
 	p.Color = if tinted then pc.color:Lerp(tint, 0.25) else pc.color
 	p.Parent = folder
 	return p
 end
 
 local function burstUp(at: Vector3, scale: number, color: Color3, set: string?)
+	if set == "Mimic" then
+		-- it pours up out of a quicksilver puddle: beads splash up, a chrome ring spreads
+		FxLib.emit(
+			"quickdrop",
+			CHROME,
+			at + Vector3.new(0, 0.5, 0),
+			math.ceil(3 * scale),
+			Vector3.new(0, 1, 0)
+		)
+		FxLib.emit("mirrorglint", SCAN:Lerp(color, 0.25), at + Vector3.new(0, 2 * scale, 0), 1)
+		FxLib.shock(at, 2.5 * scale, CHROME)
+		return
+	end
 	if set == "Dark" then
 		-- it climbs out of a pool of ink: black gloom rolls off it, void motes rise
 		FxLib.emit("gloom", INK, at + Vector3.new(0, 0.5, 0), math.ceil(2 * scale), Vector3.new(0, 1, 0))
@@ -293,7 +349,15 @@ local function unmake(d: Drawn, wilt: boolean)
 	end
 	-- it wilts (a plant): the body sinks and shrinks, its leaves fall; a shadow or ink-bone melts back into ink
 	local at = Vector3.new(d.x, d.y, d.z)
-	if d.k.set == "Dark" then
+	if d.k.set == "Mimic" then
+		FxLib.emit(
+			"quickdrop",
+			CHROME,
+			at + Vector3.new(0, 1.2 * d.scale, 0),
+			math.ceil(3 * d.scale),
+			Vector3.new(0, -1, 0)
+		)
+	elseif d.k.set == "Dark" then
 		FxLib.emit("gloom", INK, at + Vector3.new(0, 1.2 * d.scale, 0), math.ceil(3 * d.scale))
 		FxLib.emit("voidmote", VOID, at + Vector3.new(0, 1.5 * d.scale, 0), 2, Vector3.new(0, 1, 0))
 	else

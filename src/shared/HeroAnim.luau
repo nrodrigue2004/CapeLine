@@ -1359,6 +1359,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Reality = { aimed = "glitchChop", around = "duckSnap", self = "cutoutTada", move = "sketchStep" }, -- Reality (2026-11-21)
 	Magnet = { aimed = "repelThrust", around = "ripTear", self = "orbitSweep", move = "plateHop" }, -- Magnetism (2026-11-21)
 	Energy = { aimed = "pitchWind", around = "novaRise", self = "sinkOpen", move = "pulseCrouch" }, -- Energy (2026-11-21)
+	Mimic = { aimed = "echoPalm", around = "bladeSpin", self = "guiseScan", move = "pourDive" }, -- Mimic (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1570,7 +1571,6 @@ local ABILITY_CLIPS: { [string]: string } = {
 	ScrapOrbit = "orbitSweep",
 	PlateRipper = "ripTear",
 	RepelWave = "repelThrust",
-	IronMaelstrom = "maelstromWind",
 	-- Energy (2026-11-21)
 	PulseBound = "pulseCrouch",
 	KineticSink = "sinkOpen",
@@ -1579,6 +1579,15 @@ local ABILITY_CLIPS: { [string]: string } = {
 	HexBarrier = "hexPlant",
 	BurnBright = "burnFlex",
 	GoNova = "novaRise",
+	IronMaelstrom = "maelstromWind",
+	-- Mimic (2026-11-21)
+	LiquidSlide = "pourDive",
+	RobotGuise = "guiseScan",
+	MaterialSkin = "skinSlap",
+	BladeArms = "bladeSpin",
+	MirrorDouble = "mirrorRaise",
+	EchoShot = "echoPalm",
+	GrandMimicry = "giantPour",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1600,6 +1609,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Colossus = { "swipe", "swipeL" },
 	Beast = { "clawRake", "clawRakeL", "clawCross", "clawDown" },
 	Mind = { "psiFlick", "psiFlickL" },
+	Energy = { "kinFlick", "kinFlickL" }, -- Kinetic Bolt (2026-11-21)
 	Spirit = { "phantomPalm", "phantomPalmL" }, -- Phantom Palm (the rework, 2026-11-21)
 	Light = { "lance", "lanceL" },
 	Nature = { "thornFlick", "thornFlickL" },
@@ -1609,7 +1619,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Morph = { "lashWhip", "lashWhipL" }, -- Tendril Lash (2026-11-21)
 	Reality = { "panelFlick", "panelFlickL" }, -- Panel Pop (2026-11-21)
 	Magnet = { "lodeFlick", "lodeFlickL" }, -- Lodestone Shot (2026-11-21)
-	Energy = { "kinFlick", "kinFlickL" }, -- Kinetic Bolt (2026-11-21)
+	Mimic = { "stretchJab", "stretchJabL" }, -- Quicksilver Jab (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

@@ -47,12 +47,12 @@ local Remotes: { [string]: RemoteDef } = {
 	WeaponMastery = { dir = "S2C" }, -- { id, level, opened = { "X", ... } } when a weapon's Mastery level goes up
 
 	-- Abilities (spec: Hero.Loadout, Skills.Rank, Skills.Mod, Skills.Respec). Ability numbers, 0 = empty.
-	-- HeroLoadout: loadout index (1-2), the main path (1-26, Abilities.sets; Nature 19th, Time 20th, Dark 21st, Sound
-	-- 22nd, Morph 23rd, Reality 24th, Magnetism 25th and Energy 26th since 2026-11-21; a path added after bumps the
-	-- max), skills 1-4, super
+	-- HeroLoadout: loadout index (1-2), the main path (1-27, Abilities.sets; Nature 19th, Time 20th, Dark 21st, Sound
+	-- 22nd, Morph 23rd, Reality 24th, Magnetism 25th, Mimic 26th and Energy 27th since 2026-11-21; a path added after
+	-- bumps the max), skills 1-4, super
 	HeroLoadout = {
 		dir = "C2S",
-		schema = { n(1, 2), n(1, 26), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
+		schema = { n(1, 2), n(1, 27), n(0, 255), n(0, 255), n(0, 255), n(0, 255), n(0, 255) },
 		rate = 2,
 		burst = 3,
 	},

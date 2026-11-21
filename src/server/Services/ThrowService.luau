@@ -1339,6 +1339,19 @@ function ThrowService.init()
 		end
 		return took
 	end
+	-- Material Skin (Mimic, 2026-11-21): a car (any vehicle throwable, lifted or not) within reach turns the skin to steel
+	CombatService.carNearHook = function(at: Vector3, reach: number): boolean
+		for _, it in items do
+			local k = T.kinds[it.kind]
+			if k and k.vehicle then
+				local dx, dy, dz = it.x - at.X, it.y - at.Y, it.z - at.Z
+				if dx * dx + dz * dz <= reach * reach and math.abs(dy) <= reach then
+					return true
+				end
+			end
+		end
+		return false
+	end
 	-- Primed Pitch (Energy, 2026-11-21; Shared.EnergyRules): the nearest car or prop in the Titan's reach of the
 	-- hero (any weight: raw energy lifts it) is charged and flown to `to` on the shared arc; it is tagged
 	-- "EnergyPrimed" while it flies so every device outlines it in glowing magenta (Fx.EnergyFx), and the blast is

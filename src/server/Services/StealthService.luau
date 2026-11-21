@@ -28,6 +28,7 @@ local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Vanishing Act's
 local WorldClock = require(Shared:WaitForChild("WorldClock"))
 local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
+local Status = require(Shared:WaitForChild("Status")) -- Robot Guise's buff (Mimic, 2026-11-21)
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -244,6 +245,41 @@ function StealthService.vanish(hero: any, dur: number)
 	end
 end
 
+-- Robot Guise (the Mimic path, 2026-11-21): the hero wears a robot's look (the Guise attribute: the robot's kind) and
+-- robots take it for one of them: it is quiet at once (the guise cast is not loud, and what it did before is
+-- forgotten) and seen only at a bump, like the cloak (hero.cloaked), until it attacks (CombatService.guiseBreak,
+-- whose first attack lands as an ambush), is hit, or its time runs out. Players see the look only.
+function StealthService.guiseStart(hero: any, eff: any, kind: string, dur: number)
+	if not hero.alive or hero.downed or hero.traveling then
+		return
+	end
+	local st = stateOf(hero)
+	local now = os.clock()
+	hero.guise = { eff = eff, at = now, untilT = now + dur, kind = kind }
+	st.loudUntil = now
+	st.seenCast = math.max(st.seenCast, hero.lastCast or 0, now)
+	st.sendAt = 0
+	setAttr(hero, "Guise", kind)
+end
+
+-- Ends a guise (why: attack, hit, time, down); returns the guise's row when it was on (its ambush), else nil
+function StealthService.guiseBreak(hero: any, why: string): any?
+	local g = hero.guise
+	if not g then
+		return nil
+	end
+	hero.guise = nil
+	setAttr(hero, "Guise", nil)
+	if Status.has(hero.status, "guise", os.clock()) then
+		Status.remove(hero.status, "guise")
+		HeroService.sendStatus(hero)
+	end
+	if why == "time" or os.clock() > g.untilT then
+		return nil
+	end
+	return g.eff
+end
+
 -- A sneak takedown on robot `id`. Returns why not, or nil when it started
 function StealthService.takedown(hero: any, id: number): string?
 	if not hero.alive or hero.downed or hero.traveling or HeroService.disabled(hero) or hero.carry then
@@ -374,6 +410,7 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 	if not hero.alive or hero.downed then
 		setSneak(hero, false)
 		uncloak(hero, "down")
+		StealthService.guiseBreak(hero, "down")
 	end
 	if st.sneak and not sneakAllowed(hero) then
 		setSneak(hero, false)
@@ -401,6 +438,12 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 	elseif st.cloakUntil > 0 and not cloaked then
 		uncloak(hero, "time")
 	end
+	-- Robot Guise (Mimic): a hit or its time breaks it (an attack breaks it in CombatService)
+	local g = hero.guise
+	if g and ((hero.lastDamaged or 0) > g.at or now >= g.untilT) then
+		StealthService.guiseBreak(hero, if now >= g.untilT then "time" else "hit")
+	end
+	local guised = hero.guise ~= nil
 	-- shade: a building toward the sun, a roof overhead, a quiet route's shadow pool
 	local q = hero.player and quietOf(hero.player)
 	local shade = false
@@ -421,10 +464,10 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 		))
 	end
 	st.shade = shade
-	local quiet = (st.sneak or cloaked) and now >= st.loudUntil
+	local quiet = (st.sneak or cloaked or guised) and now >= st.loudUntil
 	hero.quiet = if quiet then true else nil
-	hero.vis = if quiet then StealthRules.visibility(S, st.sneak, shade, cloaked) else nil
-	hero.cloaked = if cloaked then true else nil
+	hero.vis = if quiet then StealthRules.visibility(S, st.sneak, shade, cloaked or guised) else nil
+	hero.cloaked = if cloaked or guised then true else nil
 	-- the quiet route
 	local qr = 0
 	if q and hero.player then
@@ -489,6 +532,9 @@ function StealthService.init()
 	end
 	-- Vanishing Act links to the cloak (the Rogue rework, 2026-11-21)
 	CombatService.cloakHook = StealthService.vanish
+	-- Robot Guise (Mimic, 2026-11-21)
+	CombatService.guiseStart = StealthService.guiseStart
+	CombatService.guiseBreak = StealthService.guiseBreak
 	-- a Rogue's decoys lure robots from far
 	HeroService.lureOf = function(hero: any): number?
 		return if isRogue(hero) then S.rogue.lure else nil

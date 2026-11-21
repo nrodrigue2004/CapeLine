@@ -51,8 +51,8 @@ return function(T: any)
 	test("Magnetism path: the Elemental's 8th, 8 original moves, numbers 193 to 200", function()
 		local at = table.find(A.sets, "Magnet")
 		check(
-			at ~= nil and at == 25 and A.setName.Magnet == "Magnetism",
-			"the 25th path (Energy came after it), shown as Magnetism"
+			at == 25 and A.setName.Magnet == "Magnetism",
+			"the 25th path, shown as Magnetism (Mimic is the 26th)"
 		)
 		check(table.find(Config.Classes.Elemental.paths, "Magnet") == 8, "the Elemental's eighth")
 		check(AbilityRules.archetypeOf(Config, "Magnet") == "Elemental", "Magnetism is the Elemental's")

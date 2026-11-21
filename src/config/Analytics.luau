@@ -20,6 +20,7 @@ return {
 		reality_toy = true,
 		magnet_metal = true,
 		energy_release = true,
+		mimic_copy = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report
 	perfEvery = 60, -- seconds between a sampled device's perf reports

@@ -3143,6 +3143,31 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER SOUND (Magnetism): Config.Audio.paths.Magnet and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Magnet"] to art/audio/build.py (a deep magnetic hum, metal clanks and snaps, filings hissing, scrap crumpling, a huge crush).
 - UPLOAD (nate): art/export/icons/icons_19.png (the 8 Magnetism icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
+## Studio list: Mimic path (2026-11-21)
+1140. NAMES: CREATOR > Shapeshifter lists three paths with MIMIC last; the POWERS screen shows three Shapeshifter tabs (one row on a phone, each tap-sized); the Test Lab path list and the DEV panel's Path button include Mimic.
+1141. QUICKSILVER JAB: the fist stretches out on a liquid-metal arm and snaps back; in a skin it changes (brick cracks walls, steel knocks robots back, water splashes round the hit and slows).
+1142. LIQUID SLIDE: the travel dash pours along the street as a chrome puddle and splashes up into the hero; robots at the end are knocked up; the street cracks.
+1143. ROBOT GUISE: the hero turns into the nearest robot's colours with a red visor; robots stop chasing and lose the hero (bump range only); other players still see the hero normally; the guise breaks on a hit, on Downed, on time and on the first attack, which ambushes (Inside Job stuns) with a visor shatter and a hit-stop.
+1144. MATERIAL SKIN: slapping beside a wall gives brick, next to a car gives steel, standing in water gives water, else quicksilver; the hero's parts take that look and go back exactly after (no leftover colours, also after a respawn); Shed Skin bursts the skin off at the end with a shake.
+1145. BLADE ARMS: a tap scythes with blades; held to full it swings hammers (a stun, a camera shake, a hit-stop, walls in front cave in); the charge ring and slow match the other charge-ups.
+1146. MIRROR DOUBLE: a mirror pane rises, a chrome robot double pours up out of a puddle, follows the hero, slams robots, and melts into beads when it ends.
+1147. ECHO SHOT: after a robot's shot it stuns, after a bomber or boss blast it knocks back in an area, after a punch it knocks up, after an ally's skill it flashes in that ally's path colour; with nothing to copy it is a plain slowing bolt.
+1148. GRAND MIMICRY: the street floods in quicksilver, a giant chrome copy of the strongest robot in range (a boss first) rises in that robot's colours, smashes every 0.75 s, then melts in one crash that wrecks the block; the cool scan screen comes and goes; with no robot near it is a plain chrome giant.
+1149. LOOKS AND ANIMS: each of the 8 plays its own cast clip (no two the same in the path; no twisted elbows or wrists), its own flair, hit and trail, its own icon once icons_20 is uploaded; Comic and Anime styles both read.
+1150. PHONE: every Mimic move fires from its touch button with stick aim; on a Low phone with 4 Mimic heroes (skins, guises, doubles and a giant up) the frame time holds (FrameProf "MimicFx", "CombatFx").
+1151. EVIL TWIN: a Mimic hero's evil twin fights as a striker and reads as Mimic.
+1152. PVP: in the Crater Liquid Slide, Echo Shot and Grand Mimicry hold a player only a short way (pvpCC); a guised hero is plainly visible to players; Echo Shot never copies a player's weapon or Robux item.
+1153. SOUND: each move plays its own (placeholder) sound; the giant's melt ducks the music for a beat; stacked casts never get ear-splitting (moveCap).
+1154. REDUCE MOTION: with Reduce motion or Camera motion Off the hammers', shed and giant shakes are gone; the scan screen has no flash.
+1155. SERVER LOAD: 30 bots with LoadBots, ten of them Mimic spamming Blade Arms, Mirror Double and Grand Mimicry: CombatService, StealthService, MinionService and BuildingService under budget.
+1156. GUISE LOOK: the recolour reads right on every body set and creator look (suits, capes, masks keep their shapes, take the robot colours) and comes back exactly.
+1157. SKIN UNDERWATER: Material Skin in the Deep areas gives water; the water skin's see-through look is not invisible against the sea tint.
+1158. ANALYTICS: mimic_copy events arrive (guise, skin, echo, giant) at the low-priority sample.
+1159. GUNSLINGER: Ricochet no longer charges (taps fire at once); Trick Shot still charges.
+- PLACEHOLDER ART (Mimic): the stretch fist, quicksilver splash, scan lines, palm slap, blades, mirror pane, puddle dash, the super's pool and columns, the giant copy (Fx.MimicFx), the guise visor and the Mirror Double minion (Fx.MinionFx) are part-built shapes (CombatFx, AbilityFx, MimicFx, MinionFx) until the VFX pass.
+- PLACEHOLDER SOUND (Mimic): Config.Audio.paths.Mimic and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Mimic"] to art/audio/build.py (liquid metal stretches and splashes, a scan chirp, glass rings, a giant's melt).
+- UPLOAD (nate): art/export/icons/icons_20.png (the 8 Mimic icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+
 ## Studio list: Energy path (2026-11-21)
 1160. NAMES: CREATOR > Elemental lists nine paths with ENERGY last; the POWERS screen shows nine Elemental tabs (two rows of five on a phone, each still tap-sized, a third row only if two would be too narrow); the Test Lab path list and the DEV panel's Path button include Energy; an Energy hero saves and loads with its ranks and loadout.
 1161. KINETIC BOLT: left and right flicks in turn; a magenta plasma orb with a white-hot core flies on a streak; hits pop in a hex-ring burst; never reads as Volt's lightning.
@@ -3154,7 +3179,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1167. HEX BARRIER: a wall of glowing hexagon panels stands at the aim (ForceField cells with a white-hot rim, more cells on High); robots' shots stop on it; you get a small shield; Charged Hexes zaps robots that touch it.
 1168. BURN BRIGHT: magenta flame tongues flare off you and you glow (a Highlight); for 8 s your basic hits detonate in small plasma pops (at most two a cast, three with Critical Mass) that crack the street; weapon moves never detonate.
 1169. GO NOVA (super): you kneel and rise, a white sun swells over you, rings race out over the street for 2.4 s (robots knocked, the street cracked ring by ring), then it collapses into a huge flash, column and blast that wrecks the block (screen flash, shake, music ducks); Hypernova's collapse hits harder.
-1170. LOOKS AND ANIMS: each of the 8 plays its own cast clip (no two the same in the path; no twisted elbows or wrists), its own flair, hit and trail, its own icon once icons_20 is uploaded; Comic and Anime styles both read; Energy never looks like Storm's lightning, Light's prisms, Sound's rings of air or the Martial Artist's gold ki.
+1170. LOOKS AND ANIMS: each of the 8 plays its own cast clip (no two the same in the path; no twisted elbows or wrists), its own flair, hit and trail, its own icon once icons_21 is uploaded; Comic and Anime styles both read; Energy never looks like Storm's lightning, Light's prisms, Sound's rings of air or the Martial Artist's gold ki.
 1171. PHONE: every Energy move fires from its touch button with stick aim; on a Low phone with 4 Energy heroes (sinks open, Burn Bright up, a nova and a hex barrier) the frame time holds (FrameProf "EnergyFx", "CombatFx"); outlines, primed glows and hex cells stay within their preset caps.
 1172. EVIL TWIN: an Energy hero's evil twin fights as a blaster (plasma bolts) and reads as Energy.
 1173. PVP: in the Crater Pulse Bound, Kinetic Sink's release, Primed Pitch and Go Nova move a player at most a short way (pvpCC, diminishing returns stop chains); a sink's store counts only damage after PvP compression; Burn Bright's pops on a flagged hero are compressed like any hit.
@@ -3166,4 +3191,4 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1179. ANALYTICS: energy_release events arrive (kind sink with an empty/some/most/full bucket, kind pitch with primed 1 or 0) within the per-minute budget.
 - PLACEHOLDER ART (Energy): the plasma orb, kinetic rings, hex cells, the sink field and store shell, the primed glow, the lance, the hex panels' dressing, Burn Bright's flames and the nova's sun, rings and collapse are part-built shapes (CombatFx, AbilityFx, Fx.EnergyFx) plus the effects library's plasma and hex-mote particles until the VFX pass.
 - PLACEHOLDER SOUND (Energy): Config.Audio.paths.Energy and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Energy"] to art/audio/build.py (a plasma hum, a kinetic thrum and whoomph, a charge whine, a hex chime, a huge nova roar).
-- UPLOAD (nate): art/export/icons/icons_20.png (the 8 Energy icons; icons_21 if Mimic's sheet 20 merges first) as an Image; its id into art/icons/ids.json and rerun icons.py.
+- UPLOAD (nate): art/export/icons/icons_21.png (the 8 Energy icons) as an Image; its id into art/icons/ids.json and rerun icons.py.

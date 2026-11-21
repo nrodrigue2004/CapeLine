@@ -35,8 +35,8 @@ local CORE = Color3.fromRGB(EF.core[1], EF.core[2], EF.core[3])
 local HOT = Color3.fromRGB(EF.hot[1], EF.hot[2], EF.hot[3])
 local WHITE = Color3.new(1, 1, 1)
 local UP = Vector3.new(0, 1, 0)
-local KINETIC_BIT = 1048576 -- HeroService.AURA.kinetic
-local BRIGHT_BIT = 2097152 -- HeroService.AURA.bright
+local KINETIC_BIT = 2097152 -- HeroService.AURA.kinetic
+local BRIGHT_BIT = 4194304 -- HeroService.AURA.bright
 local player = Players.LocalPlayer
 
 local function myPos(): Vector3?

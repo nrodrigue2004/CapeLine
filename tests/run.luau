@@ -82,10 +82,10 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 208 abilities (26 paths) with unique network ids", function()
+test("config: every module loads; 216 abilities (27 paths) with unique network ids", function()
 	check(
-		#Config.Abilities.order == 208,
-		"208 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism and Energy added 2026-11-21)"
+		#Config.Abilities.order == 216,
+		"216 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy added 2026-11-21)"
 	)
 	local perSet = {}
 	-- in number order, each number once (Morph's 177 to 184 came before the Sound path's 169 to 176 landed,
@@ -663,7 +663,7 @@ test(
 	"M2: 24 paths x 8 abilities; every skill and super has 2 mods and a capstone; shapes are known",
 	function()
 		check(
-			#AB.sets == 26
+			#AB.sets == 27
 				and AB.sets[1] == "Volt"
 				and AB.sets[17] == "Light"
 				and AB.sets[18] == "Colossus"
@@ -674,8 +674,9 @@ test(
 				and AB.sets[23] == "Morph"
 				and AB.sets[24] == "Reality"
 				and AB.sets[25] == "Magnet"
-				and AB.sets[26] == "Energy",
-			"26 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, then Energy last"
+				and AB.sets[26] == "Mimic"
+				and AB.sets[27] == "Energy",
+			"27 paths, Storm first, Light then the Shapeshifter's Size, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic, then Energy last"
 		)
 		for _, id in AB.order do
 			local a = AB.list[id]
@@ -7554,7 +7555,7 @@ test(
 test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 208, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 216, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7898,8 +7899,9 @@ test(
 			bassquake = "field", -- Sound (2026-11-21)
 			chimera = "field", -- Morph (2026-11-21)
 			pagetear = "field", -- Reality (2026-11-21)
-			maelstrom = "field", -- Magnetism (2026-11-21)
 			supernova = "field", -- Energy (2026-11-21)
+			maelstrom = "field", -- Magnetism (2026-11-21)
+			grandmimic = "field", -- Mimic (2026-11-21)
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7980,7 +7982,7 @@ test(
 				end
 			end
 		end
-		check(paths == 26, "26 paths")
+		check(paths == 27, "27 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10145,7 +10147,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 26, "all 26 paths")
+	check(n == 27, "all 27 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
@@ -23478,6 +23480,9 @@ end);
 (require :: any)("./reality_test")({ test = test, check = check, Config = Config });
 -- the Magnetism path (the Elemental's eighth, 2026-11-21): ONLY="Magnetism path"
 (require :: any)("./magnet_test")({ test = test, check = check, Config = Config });
+-- the Mimic path (the Shapeshifter's third, 2026-11-21): ONLY="Mimic path"
+(require :: any)("./mimic_test")({ test = test, check = check, Config = Config });
+-- the Energy path (the Elemental's ninth, 2026-11-21): ONLY="Energy path"
 (require :: any)("./energy_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then

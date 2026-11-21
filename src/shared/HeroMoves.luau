@@ -5370,6 +5370,129 @@ C.maelstromWind = S({
 	dip = -1.4,
 })
 
+-- Mimic (Shapeshifter, 2026-11-21): a liquid body that copies, loose and fluid, the arms reaching and reshaping.
+-- Quicksilver Jab shoots one straight arm out from a low guard and snaps it back (the arm stretches on devices);
+-- Liquid Slide dives low and flat like sliding into a base, both arms swept back; Robot Guise stands stiff and
+-- square, the arms pulled to the sides like a robot powering on; Material Skin crouches and slaps a palm flat to
+-- the side; Blade Arms spins a full turn with both arms out like scythes; Mirror Double sweeps both hands up from
+-- the street as if lifting a pane of glass; Echo Shot catches with one palm, recoils, and thrusts it back out; Grand
+-- Mimicry sinks to a knee with both palms on the street, then rises and throws the arms up as the giant pours up.
+C.stretchJab = S({
+	dur = 0.38,
+	a = 0.28,
+	c = 0.42,
+	R = { w = { 88, 0, -6 }, h = { 92, 0, 4 }, f = { 90, 0, 0 }, e = { 4, 0, 0 }, wr = { 0, 0, 0 } },
+	L = { w = { 30, 0, 30 }, h = { 40, 0, 20 }, f = { 30, 0, 20 }, e = { 100, 20, 20 } },
+	waist = { { 2, 24, 0 }, { -4, -30, 0 }, { -2, -20, 0 } },
+	neck = { { 4, -14, 0 }, { 0, 10, 0 } },
+	legs = "step",
+	dip = -0.15,
+})
+C.stretchJabL = HeroMoves.mirror(C.stretchJab)
+C.pourDive = S({
+	dur = 0.66,
+	a = 0.3,
+	c = 0.45,
+	f = 0.85,
+	R = { w = { -40, 0, 20 }, h = { -50, 0, 30 }, f = { -60, 0, 20 }, e = { 20, 0, 0 }, wr = { -20, 0, 0 } },
+	L = {
+		w = { -40, 0, -20 },
+		h = { -50, 0, -30 },
+		f = { -60, 0, -20 },
+		e = { 20, 0, 0 },
+		wr = { -20, 0, 0 },
+	},
+	waist = { { 30, 0, 0 }, { 60, 0, 0 }, { 10, 0, 0 } },
+	neck = { { -30, 0, 0 }, { -50, 0, 0 } },
+	legs = "kneel",
+	lift = -0.8,
+	dip = -1.4,
+})
+C.guiseScan = S({
+	dur = 0.75,
+	a = 0.4,
+	c = 0.55,
+	f = 0.88,
+	R = { w = { 0, 0, 12 }, h = { 5, 0, 12 }, f = { 90, 0, 0 }, e = { 90, 0, 0 }, wr = { 0, 0, 0 } },
+	L = { w = { 0, 0, -12 }, h = { 5, 0, -12 }, f = { 90, 0, 0 }, e = { 90, 0, 0 }, wr = { 0, 0, 0 } },
+	waist = { { 0, 0, 0 }, { 0, 45, 0 }, { 0, -10, 0 } },
+	neck = { { 0, 30, 0 }, { 0, -30, 0 }, { 0, 0, 0 } },
+	legs = "set",
+	lift = 0.1,
+	dip = 0.05,
+})
+C.skinSlap = S({
+	dur = 0.7,
+	a = 0.32,
+	c = 0.48,
+	f = 0.86,
+	R = { w = { 30, 0, 70 }, h = { 20, 0, 100 }, f = { 10, 0, 90 }, e = { 10, 0, 0 }, wr = { 0, 0, 80 } },
+	L = { w = { 20, 0, -30 }, h = { 30, 0, -40 }, f = { 20, 0, -30 }, e = { 80, 20, 30 } },
+	waist = { { 0, 20, -10 }, { 10, -20, 24 }, { 4, -10, 10 } },
+	neck = { { 0, -20, 0 }, { 10, 40, 0 } },
+	legs = "squat",
+	lift = -0.4,
+	dip = -0.9,
+})
+C.bladeSpin = S({
+	dur = 0.62,
+	a = 0.24,
+	c = 0.52,
+	f = 0.8,
+	R = { w = { 10, 0, 85 }, h = { 6, 0, 95 }, f = { 4, 0, 90 }, e = { 6, 0, 0 }, wr = { 0, 0, 30 } },
+	L = { w = { 10, 0, -85 }, h = { 6, 0, -95 }, f = { 4, 0, -90 }, e = { 6, 0, 0 }, wr = { 0, 0, -30 } },
+	waist = { { 14, 40, 0 }, { -16, -20, 0 }, { -10, -6, 0 } },
+	neck = { { 10, 0, 0 }, { -8, 0, 0 } },
+	legs = "wide",
+	dip = -0.7,
+	spin = 360,
+})
+C.mirrorRaise = S({
+	dur = 0.82,
+	a = 0.42,
+	c = 0.6,
+	f = 0.88,
+	R = { w = { -20, 0, 20 }, h = { 140, 0, 30 }, f = { 120, 0, 20 }, e = { 30, 0, 0 }, wr = { -50, 0, 0 } },
+	L = {
+		w = { -20, 0, -20 },
+		h = { 140, 0, -30 },
+		f = { 120, 0, -20 },
+		e = { 30, 0, 0 },
+		wr = { -50, 0, 0 },
+	},
+	waist = { { 30, 0, 0 }, { -20, 0, 0 }, { -10, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -30, 0, 0 } },
+	legs = "rise",
+	lift = 0.3,
+	dip = -0.6,
+})
+C.echoPalm = S({
+	dur = 0.6,
+	a = 0.36,
+	c = 0.48,
+	f = 0.84,
+	R = { w = { 80, 0, 10 }, h = { 88, 0, 0 }, f = { 92, 0, 0 }, e = { 8, 0, 0 }, wr = { -80, 0, 0 } },
+	L = { w = { 50, 0, -20 }, h = { 60, 0, -10 }, f = { 60, 0, -10 }, e = { 60, 10, 10 }, wr = { -40, 0, 0 } },
+	waist = { { -14, 10, 0 }, { 10, -20, 0 }, { 6, -14, 0 } },
+	neck = { { -10, 0, 0 }, { 6, 0, 0 } },
+	legs = "back",
+	lift = 0.1,
+	dip = -0.35,
+})
+C.giantPour = S({
+	dur = 1.3,
+	a = 0.5,
+	c = 0.7,
+	f = 0.9,
+	R = { w = { 30, 0, 30 }, h = { 170, 0, 40 }, f = { 160, 0, 30 }, e = { 20, 0, 0 }, wr = { -30, 0, 0 } },
+	L = { w = { 30, 0, -30 }, h = { 170, 0, -40 }, f = { 160, 0, -30 }, e = { 20, 0, 0 }, wr = { -30, 0, 0 } },
+	waist = { { 40, 0, 0 }, { -24, 0, 0 }, { -30, 0, 0 } },
+	neck = { { 30, 0, 0 }, { -40, 0, 0 }, { -20, 0, 0 } },
+	legs = "rise",
+	lift = 0.6,
+	dip = -1.5,
+})
+
 -- Energy (Elemental, 2026-11-21): springy and bright, a hero full of stored power. Kinetic Bolt cocks the palm at the
 -- shoulder and snaps it open forward, flicking a glob off the fingers; Pulse Bound sinks deep with both fists by the
 -- knees and springs up; Kinetic Sink throws both arms wide open (chest out, taking the hits) and pulls them into a

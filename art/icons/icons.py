@@ -53,6 +53,7 @@ import symbols_morph  # noqa: E402,F401  (the Morph path's symbols, 2026-11-21)
 import symbols_reality  # noqa: E402,F401  (the Reality path's symbols, 2026-11-21)
 import symbols_magnet  # noqa: E402,F401  (the Magnetism path's symbols, 2026-11-21)
 import symbols_energy  # noqa: E402,F401  (the Energy path's symbols, 2026-11-21)
+import symbols_mimic  # noqa: E402,F401  (the Mimic path's symbols, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -177,10 +178,13 @@ ABILITY = {
     "WhatIfDouble": "re_whatif", "PageTear": "re_pagetear",
     # Magnetism (2026-11-21, the Elemental's eighth path, id Magnet)
     "LodestoneShot": "mg_lodestone", "ScrapSurf": "mg_surf", "Attract": "mg_attract", "PolarityFlip": "mg_flip",
-    "ScrapOrbit": "mg_orbit", "PlateRipper": "mg_ripper", "RepelWave": "mg_repel", "IronMaelstrom": "mg_maelstrom",
     # Energy (2026-11-21, the Elemental's ninth path)
     "KineticBolt": "en_bolt", "PulseBound": "en_bound", "KineticSink": "en_sink", "PrimedPitch": "en_pitch",
     "EnergyLance": "en_lance", "HexBarrier": "en_hex", "BurnBright": "en_bright", "GoNova": "en_nova",
+    "ScrapOrbit": "mg_orbit", "PlateRipper": "mg_ripper", "RepelWave": "mg_repel", "IronMaelstrom": "mg_maelstrom",
+    # Mimic (2026-11-21, the Shapeshifter's third path)
+    "QuicksilverJab": "mi_jab", "LiquidSlide": "mi_slide", "RobotGuise": "mi_guise", "MaterialSkin": "mi_skin",
+    "BladeArms": "mi_blades", "MirrorDouble": "mi_double", "EchoShot": "mi_echo", "GrandMimicry": "mi_grand",
 }
 
 WEAPON = {
@@ -241,11 +245,12 @@ PATH_BG = {
     "Light": (250, 210, 80), "Beast": (130, 175, 40), "Nature": (45, 160, 70),
     "Time": (70, 95, 150),
     "Dark": (100, 40, 150),
+    "Energy": (200, 30, 180),
     "Sound": (150, 45, 190),
     "Morph": (20, 150, 130),
     "Reality": (220, 35, 130),
     "Magnet": (190, 35, 45),
-    "Energy": (200, 30, 180),
+    "Mimic": (120, 135, 165),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -361,6 +366,10 @@ def motif(path, S, c):
             S.arc(50, 50, 38 + k * 4, 30, 150, 3, c, steps=16)
         S.circle(50 + 42 * math.cos(math.radians(30)), 50 + 42 * math.sin(math.radians(30)), 4, c)
         S.circle(50 + 42 * math.cos(math.radians(150)), 50 + 42 * math.sin(math.radians(150)), 4, c)
+    elif path == "Mimic":
+        # a mirror's rim just inside the edge with a cyan scan line across it
+        S.arc(50, 50, 44, 0, 360, 2.5, c)
+        S.line([(10, 50), (90, 50)], 2.5, c)
     elif path == "Energy":
         # a ring of small hexagon cells round the disc's rim, a white-hot one at the top
         for k in range(8):
@@ -750,7 +759,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 208, len(abil)
+    assert len(abil) == 216, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -763,6 +772,9 @@ def build():
     # and the Dark path (num 161 to 168, 2026-11-21) on its own fresh sheet after every sheet before it (the Rogue
     # rework's too), so every uploaded sheet stays byte-identical
     dark_set = [a for a in abil if 160 < a["num"] <= 168]
+    # and the Energy path (num 209 to 216, 2026-11-21; 201 to 208 are Mimic's) on its own fresh sheet
+    # after every sheet before it, the same way
+    energy_set = [a for a in abil if 208 < a["num"] <= 216]
     # and the Sound path (num 169 to 176, 2026-11-21) on its own fresh sheet after Dark's, the same way
     sound_set = [a for a in abil if 168 < a["num"] <= 176]
     # and the Morph path (num 177 to 184, 2026-11-21; 169 to 176 are the Sound path's) on its own fresh sheet after
@@ -772,9 +784,9 @@ def build():
     reality_set = [a for a in abil if 184 < a["num"] <= 192]
     # and the Magnetism path (num 193 to 200, 2026-11-21) on its own fresh sheet after Reality's (sheet 19), the same way
     magnet_set = [a for a in abil if 192 < a["num"] <= 200]
-    # and the Energy path (num 209 to 216, 2026-11-21; 201 to 208 are kept for the Mimic path) on its own fresh sheet
-    # after every sheet before it, the same way
-    energy_set = [a for a in abil if 208 < a["num"] <= 216]
+    # and the Mimic path (num 201 to 208, 2026-11-21; 193 to 200 are Magnetism's) on its own fresh sheet after every
+    # sheet before it, so every uploaded sheet stays byte-identical
+    mimic_set = [a for a in abil if 200 < a["num"] <= 208]
     assert len(weps) == 40, len(weps)
     # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
     new_weps = [w for w in weps if w[0] > 36]
@@ -934,7 +946,16 @@ def build():
         cells_magnet.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     assert len(cells_magnet) == 8, [c[1] for c in cells_magnet]
     placed += [(magnet_at + i, c) for i, c in enumerate(cells_magnet)]
-    # the Energy path (2026-11-21) on a fresh sheet after every other
+    # the Mimic path (2026-11-21) on a fresh sheet after the last one placed
+    mimic_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_mimic = []
+    for a in mimic_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells_mimic.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring),
+                            a["set"]))
+    assert len(cells_mimic) == 8, [c[1] for c in cells_mimic]
+    placed += [(mimic_at + i, c) for i, c in enumerate(cells_mimic)]
+    # the Energy path (2026-11-21) on a fresh sheet after every other (after Mimic's 20th)
     energy_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
     cells_energy = []
     for a in energy_set:
@@ -959,7 +980,7 @@ def build():
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
     contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph +
-            cells_reality + cells_magnet + cells_energy)
+            cells_reality + cells_magnet + cells_mimic + cells_energy)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

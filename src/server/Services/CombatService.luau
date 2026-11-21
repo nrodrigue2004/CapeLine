@@ -53,6 +53,7 @@ local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path'
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- the Reality path (Mystic, 2026-11-21)
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism path (Elemental, 2026-11-21)
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- the Energy path (Elemental, 2026-11-21)
+local MimicRules = require(Shared:WaitForChild("MimicRules")) -- the Mimic path (Shapeshifter, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -526,7 +527,12 @@ local function pvpHit(
 	end
 	local gflag = if guard.outcome == "shatter" then 2 elseif guard.outcome ~= "hit" then 1 else 0
 	local dealt = if dmg > 0
-		then HeroService.damage(target, dmg, { pvp = hero, at = from, guarded = true })
+		then HeroService.damage(
+			target,
+			dmg,
+			-- shape, set and weapon: what an Echo Shot copies off the hit (its kind and path colour only, Mimic)
+			{ pvp = hero, at = from, guarded = true, shape = eff.shape, set = eff.set, weapon = eff.weapon }
+		)
 		else 0
 	if eff.drain then
 		drainFrom(hero, eff, dealt, true) -- Night Siphon off a player: its smaller pvpDrain (Dark)
@@ -1209,6 +1215,69 @@ local function applyBuff(hero: any, eff: any, r: any)
 	if eff.adapt then
 		HeroService.adapt(hero) -- Many Arms (Morph): sprouting arms is a change of shape too (the Adapt passive)
 	end
+	if eff.guise and CombatService.guiseStart then
+		-- Robot Guise (Mimic): the hero wears the nearest robot's look and robots take it for one of them
+		-- (StealthService); the guise row is kept for its ambush
+		local kind = Config.Mimic.guise.default
+		local best = (eff.guiseRange or 45) ^ 2
+		for _, c in cands(hero) do
+			if c.id < PVP_BASE then
+				local e = EnemyService.get(c.id)
+				local d2 = (c.x - pos.X) ^ 2 + (c.z - pos.Z) ^ 2
+				if e and e.alive and d2 < best and Config.Enemies[e.kind] then
+					best, kind = d2, e.kind
+				end
+			end
+		end
+		CombatService.guiseStart(hero, eff, kind, eff.duration)
+		HeroService.adapt(hero) -- a new shape: the Shapeshifter's Adapt
+		r.gk = Config.Enemies[kind] and Config.Enemies[kind].typeId or 0
+		if hero.player and Config.Analytics.castSample > math.random() then
+			Analytics.event(hero.player, "mimic_copy", 1, { MimicRules.copyLabel("guise", kind) })
+		end
+	end
+	if eff.skinName then
+		-- Material Skin (Mimic): the slap hits round the hand and cracks what it touched; the skin lasts the buff's
+		-- time (hero.skin: the basic jab reads it; the Skin attribute every device draws)
+		local at = hero.skinTouch or pos
+		local r2 = record(hero, eff.num or 0, 0, K.END, at, Vector3.new(0, -1, 0))
+		r2.c, r2.r = at, eff.radius or 8
+		r2.sk = MimicRules.skinId(Config.Mimic, eff.skinName)
+		hitArea(hero, eff, r2, at, eff.radius or 8, eff.coeff or 0)
+		structural(eff, at, 6, 1, hero)
+		hero.skinTouch = nil
+		hero.skin = eff.skinName
+		hero.skinUntil = os.clock() + eff.duration
+		hero.skinToken = (hero.skinToken or 0) + 1
+		local token = hero.skinToken
+		if hero.player then
+			hero.player:SetAttribute("Skin", eff.skinName)
+		end
+		HeroService.adapt(hero)
+		if hero.player and Config.Analytics.castSample > math.random() then
+			Analytics.event(hero.player, "mimic_copy", 1, { MimicRules.copyLabel("skin", eff.skinName) })
+		end
+		local shed = eff.shed
+		after(eff.duration, function()
+			if hero.skinToken ~= token then
+				return
+			end
+			hero.skin, hero.skinUntil = nil, nil
+			if hero.player then
+				hero.player:SetAttribute("Skin", nil)
+			end
+			local p = HeroService.position(hero)
+			if shed and hero.alive and p then
+				-- Shed Skin: the skin bursts off round the hero in a spray of what it was made of
+				local r3 = record(hero, eff.num or 0, 0, K.END, p, Vector3.new(0, 1, 0))
+				r3.c, r3.r = p, (eff.radius or 8) * 1.3
+				r3.sk = MimicRules.skinId(Config.Mimic, eff.skinName)
+				r3.sh = 2
+				hitArea(hero, eff, r3, p, (eff.radius or 8) * 1.3, shed)
+				structural(eff, p, 6, 1, hero)
+			end
+		end)
+	end
 	if eff.floatFoes and pos then
 		-- Weightless (2026-11-21): the robots round the hero float helpless too
 		CombatService.moveHit(hero, pos, eff.radius or 20, 0, "float", eff.floatFoes)
@@ -1563,6 +1632,24 @@ local function resolve(
 	if eff.fromShade then
 		r.sh = 1 -- Umbra Walk from shade: devices draw the deeper pools (Fx.DarkFx)
 	end
+	if eff.set == "Mimic" then
+		-- the Mimic path (2026-11-21): what devices draw the copy as (Fx.MimicFx). ef: Echo Shot's family; es: the
+		-- echoed ally's or rival's path (its colours only); hm: Blade Arms' hammers; sk: the jab's or the new skin;
+		-- ab: the first attack out of a guise
+		if eff.echoFam then
+			r.ef = MimicRules.familyId(Config.Mimic, eff.echoFam)
+			r.es = if eff.echoSet then table.find(A.sets, eff.echoSet) else nil
+		end
+		if eff.hammer then
+			r.hm = 1
+		end
+		if eff.mimicSkin or eff.skinName then
+			r.sk = MimicRules.skinId(Config.Mimic, eff.skinName or eff.mimicSkin)
+		end
+	end
+	if eff.ambushed then
+		r.ab = 1
+	end
 
 	-- hero travel (dashes, the Thunder Drop dive)
 	if plan.moveHero and plan.ex and plan.shape ~= "leap" then
@@ -1777,6 +1864,35 @@ local function resolve(
 			r.x = took
 			if took > 0 and hero.player and Config.Analytics.castSample > math.random() then
 				Analytics.event(hero.player, "magnet_metal", took, { "vortex" })
+			end
+		end
+		if eff.mimicGiant then
+			-- Grand Mimicry (Mimic): the giant copies the strongest robot in range (a boss first); devices draw that
+			-- robot's frame in quicksilver (r.mk: its kind's typeId, 0 a boss or nothing to copy)
+			local foes = {}
+			for _, c in cands(hero) do
+				if c.id < PVP_BASE then
+					local dx, dz = c.x - pos.X, c.z - pos.Z
+					if dx * dx + dz * dz <= (eff.radius or 30) ^ 2 then
+						local e = EnemyService.get(c.id)
+						if e and e.alive then
+							table.insert(foes, { id = c.id, kind = e.kind, maxHp = e.maxHealth or 0 })
+						elseif EnemyService.target(c.id) then
+							table.insert(foes, { id = c.id, kind = "boss", maxHp = 0, boss = true })
+						end
+					end
+				end
+			end
+			local pick = MimicRules.strongest(foes)
+			local k = pick and Config.Enemies[pick.kind]
+			r.mk = if k then k.typeId else 0
+			if hero.player and Config.Analytics.castSample > math.random() then
+				Analytics.event(
+					hero.player,
+					"mimic_copy",
+					1,
+					{ MimicRules.copyLabel("giant", pick and pick.kind) }
+				)
 			end
 		end
 		if eff.dark and CombatService.darkHook then
@@ -2316,6 +2432,43 @@ function CombatService.use(
 			DeepLayout.underwater(Config, root.X, root.Y, root.Z)
 		)
 	end
+	if eff.set == "Mimic" then
+		-- the Mimic path (2026-11-21): the skin's jab, Echo Shot's copy, Material Skin's touch
+		local t = os.clock()
+		local skin = if hero.skin and t < (hero.skinUntil or 0) then hero.skin else nil
+		local M = Config.Mimic
+		MimicRules.apply(
+			M,
+			eff,
+			skin,
+			MimicRules.echoNow(hero.echo, t, M.echo.memory + (eff.echoMemory or 0))
+		)
+		if
+			eff.echoFam
+			and eff.echoFam ~= "self"
+			and hero.player
+			and Config.Analytics.castSample > math.random()
+		then
+			Analytics.event(hero.player, "mimic_copy", 1, { MimicRules.copyLabel("echo", eff.echoFam) })
+		end
+		if eff.skin then
+			-- what the slap touches: the water at the feet, a car beside the hero, a wall in front or beside it
+			local T = M.touch
+			local wet = DeepLayout.underwater(Config, root.X, root.Y - T.wetBelow, root.Z)
+			local car = CombatService.carNearHook ~= nil and CombatService.carNearHook(root, T.car)
+			local wall, touch = false, nil
+			local f = flatDir(aim)
+			for _, d in { f, Vector3.new(-f.Z, 0, f.X), Vector3.new(f.Z, 0, -f.X), -f } do
+				local hit = world.rayDist(root.X, root.Y, root.Z, d.X, d.Y, d.Z, T.wall)
+				if hit < T.wall then
+					wall, touch = true, root + d * hit
+					break
+				end
+			end
+			MimicRules.skinBuff(M, eff, MimicRules.pickSkin(wet, car, wall))
+			hero.skinTouch = touch or (root - Vector3.new(0, 2.5, 0))
+		end
+	end
 	-- hold to charge: capped by the hold the server timed from the key press (CombatCharge)
 	local pressed = hero.chargeAt and hero.chargeAt[num]
 	if hero.chargeAt then
@@ -2324,6 +2477,16 @@ function CombatService.use(
 	end
 	if ChargeRules.chargeable(row) then
 		ChargeRules.apply(C, eff, ChargeRules.allowed(C, charge, pressed, now, latency, row))
+	end
+	if eff.bladeArms and MimicRules.armsPick(eff.chargeLevel) == "hammers" then
+		MimicRules.hammers(Config.Mimic, eff) -- Blade Arms (Mimic): a full charge swings hammers
+	end
+	if not eff.guise and CombatService.guiseBreak then
+		-- the first attack out of a Robot Guise breaks it and lands as an ambush (Mimic)
+		local guise = CombatService.guiseBreak(hero, "attack")
+		if guise then
+			MimicRules.ambush(eff, guise)
+		end
 	end
 	if eff.shadeRange and eff.range then
 		-- Umbra Walk (Dark, 2026-11-21): from shade it walks further (the server's own shade test, DarkService)
@@ -2359,6 +2522,17 @@ function CombatService.use(
 	)
 	hero.channel = nil -- any new use ends a channel
 	hero.lastCast = now
+	if row.slot == "skill" and not row.weapon then
+		-- Echo Shot (Mimic): allies near remember this skill as an echo (its kind of hit and this path's colours)
+		local fam = MimicRules.familyOfShape(row.shape)
+		if fam then
+			for _, h in heroesNear(root, Config.Mimic.echo.allyRange, hero) do
+				if h ~= hero then
+					h.echo = { fam = fam, set = row.set, ally = true, at = now }
+				end
+			end
+		end
+	end
 	FlagService.attacked(hero) -- attacking ends spawn protection
 	if hero.player then
 		-- the Combat funnel's first step once per account (a ladder; a sent step returns at once), the event
@@ -2916,6 +3090,12 @@ CombatService.yankHook = nil :: ((any, Vector3, number) -> boolean)?
 CombatService.magnetPull = nil :: ((any, Vector3, Vector3, number, number) -> boolean)?
 CombatService.magnetFling = nil :: ((any, Vector3, Vector3, number, number, number) -> number)?
 CombatService.magnetVortex = nil :: ((any, Vector3, number, number, number) -> number)?
+-- ThrowService sets this: is a car (a vehicle throwable) within `reach` of the point? (Material Skin, Mimic 2026-11-21)
+CombatService.carNearHook = nil :: ((Vector3, number) -> boolean)?
+-- StealthService sets these (Robot Guise, Mimic 2026-11-21): start a guise (the row, the copied robot's kind, its
+-- seconds), and break it (why); guiseBreak returns the guise row when the hero was in one
+CombatService.guiseStart = nil :: ((any, any, string, number) -> ())?
+CombatService.guiseBreak = nil :: ((any, string) -> any?)?
 -- ThrowService sets this (Energy, 2026-11-21): Primed Pitch charges the nearest car or prop by the hero and flies it
 -- to `to` over `delay` s (glowing on every device); true when it took one
 CombatService.primeHook = nil :: ((any, Vector3, Vector3, number) -> boolean)?
@@ -2965,6 +3145,26 @@ end
 
 function CombatService.init()
 	CombatService.Killed:Connect(harvestKill)
+	-- Echo Shot (Mimic, 2026-11-21): every hit a hero takes is remembered as its family (a robot's by its brain and
+	-- whether it was a melee blow, a boss's a blast, a rival's by its move's shape and its path's colour; a weapon
+	-- move's colour is never copied)
+	HeroService.echoHook = function(hero: any, source: any)
+		local fam: string?
+		local set: string? = nil
+		if source.boss then
+			fam = "blast"
+		elseif source.enemy then
+			local e = EnemyService.get(source.enemy)
+			local k = e and Config.Enemies[e.kind]
+			fam = MimicRules.familyOfRobot(k and k.ai, source.melee, false)
+		elseif source.pvp then
+			fam = MimicRules.familyOfShape(source.shape) or "shot"
+			set = if source.weapon then nil else source.set
+		end
+		if fam then
+			hero.echo = { fam = fam, set = set, ally = false, at = os.clock() }
+		end
+	end
 	partsFolder = Instance.new("Folder")
 	partsFolder.Name = "AbilityParts"
 	partsFolder.Parent = Workspace

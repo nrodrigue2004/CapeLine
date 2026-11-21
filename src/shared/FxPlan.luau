@@ -249,6 +249,7 @@ FxPlan.HEADS = {
 	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
 	"lodestone", -- Magnetism (2026-11-21): a spun slug of iron filings, half red and half blue, a spiral behind it
 	"plasmaorb", -- Energy (2026-11-21): a wobbling orb of magenta plasma round a white-hot core, a kinetic ripple behind
+	"stretchfist", -- Mimic (2026-11-21): a quicksilver fist on a stretching liquid-metal arm shoots out and snaps back
 }
 FxPlan.MARKS = {
 	"none",
@@ -280,8 +281,9 @@ FxPlan.MARKS = {
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
-	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
 	"kineticring", -- Energy (2026-11-21): a flat kinetic shock ring snaps out of the hit, a hexagon flash at its heart
+	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
+	"mercurysplash", -- Mimic (2026-11-21): a crown of liquid metal splashes up off the hit and beads roll off it
 }
 FxPlan.CASTS = {
 	"none",
@@ -372,8 +374,6 @@ FxPlan.CASTS = {
 	"attractlines",
 	"polarity",
 	"scrapring",
-	"ripfield",
-	"repelpush",
 	-- Energy (2026-11-21): a white-hot core gathers between the hands, plasma spiralling into it (the path's); the
 	-- body's outline glows and plasma streams into the chest (Kinetic Sink); the hand charges a ball of plasma that
 	-- sparks (Primed Pitch); a spear of white light is drawn out of the air between both hands (Energy Lance); hexagon
@@ -384,6 +384,18 @@ FxPlan.CASTS = {
 	"lancecharge",
 	"hexweave",
 	"brightburn",
+	"ripfield",
+	"repelpush",
+	-- Mimic (2026-11-21): a copy-scan line sweeps up the hero in the accent cyan (the path's), a scan grid copies the
+	-- robot and the visor lights (Robot Guise), the palm slaps and a print of it spreads (Material Skin), the
+	-- forearms run out into two blades (Blade Arms), a pane of liquid mirror rises up (Mirror Double), the palm
+	-- ripples like a struck mirror (Echo Shot)
+	"scanline",
+	"guisescan",
+	"palmslap",
+	"armblades",
+	"mirrorrise",
+	"mirrorpalm",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
@@ -391,6 +403,7 @@ FxPlan.CASTS = {
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
 -- fieldline (Magnetism, 2026-11-21): red and blue field lines arc over where the hero went
+-- pour (Mimic, 2026-11-21): the hero melts into a quicksilver puddle that flows along the way and splashes up at the end
 -- pulsewake (Energy, 2026-11-21): flat kinetic shock rings left along the way, each one a beat after the last
 FxPlan.DASHES = {
 	"none",
@@ -404,6 +417,7 @@ FxPlan.DASHES = {
 	"stampede",
 	"sketch",
 	"fieldline",
+	"pour",
 	"pulsewake",
 }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
@@ -419,6 +433,7 @@ FxPlan.PIECES = {
 	"plate",
 	"tri",
 	"ring",
+	"hexcell", -- Energy (2026-11-21): a glowing hexagon cell of hard energy with a white-hot rim
 	"flame",
 	"flake",
 	"thorn", -- Nature (2026-11-21): a hooked green thorn
@@ -433,7 +448,7 @@ FxPlan.PIECES = {
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
 	"scrap", -- Magnetism (2026-11-21): a bent plate of scrap metal with a rivet
-	"hexcell", -- Energy (2026-11-21): a glowing hexagon cell of hard energy with a white-hot rim
+	"droplet", -- Mimic (2026-11-21): a bead of quicksilver with a bright highlight
 }
 FxPlan.SUPERS = {
 	"none",
@@ -451,6 +466,7 @@ FxPlan.SUPERS = {
 	"titanrise",
 	"singularity",
 	"psistorm",
+	"supernova", -- Energy Go Nova (2026-11-21): the hero goes white-hot and rings of energy flatten the block outward
 	"ascend",
 	"dawn",
 	"rampage",
@@ -466,7 +482,7 @@ FxPlan.SUPERS = {
 	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
 	"maelstrom", -- Magnetism Iron Maelstrom (2026-11-21): a vortex of field lines crushes cars and robots into a ball
-	"supernova", -- Energy Go Nova (2026-11-21): the hero goes white-hot and rings of energy flatten the block outward
+	"grandmimic", -- Mimic Grand Mimicry (2026-11-21): a giant quicksilver copy of a robot rises, attacks, melts in a splash
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -524,6 +540,8 @@ FxPlan.TRAILS = {
 	"starfield", -- Space (the rework, 2026-11-21)
 	"chain", -- Soul (the rework, 2026-11-21)
 	"rifling", -- Marksman (the Rogue rework, 2026-11-21): rings of light spin down the shot like rifling
+	"plasmastream", -- Energy (2026-11-21): magenta plasma drips off the shot's path and fades upward
+	"lancetrail", -- Energy: a white-hot streak with a magenta sheath burns along the lance's line
 	"cable", -- Engineer: a cable of hard-light segments that blinks out from the hand
 	"cards", -- Trickster: playing cards flutter along the path and flip away
 	"inkdrip", -- Dark (2026-11-21): ink drips fall off the flight and splat
@@ -540,8 +558,9 @@ FxPlan.TRAILS = {
 	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
 	"filingstream", -- Magnetism (2026-11-21): iron filings stream along the flight in a spiral
 	"polarline", -- Magnetism: a red-to-blue field line strings out behind and snaps
-	"plasmastream", -- Energy (2026-11-21): magenta plasma drips off the shot's path and fades upward
-	"lancetrail", -- Energy: a white-hot streak with a magenta sheath burns along the lance's line
+	"stretch", -- Mimic (2026-11-21): a stretched quicksilver arm, beads along it, that springs back
+	"slick", -- Mimic: a slick silver streak on the street that shines and dries
+	"echotrail", -- Mimic: rings of mirror ripple spread along the shot like a struck mirror
 }
 FxPlan.HITS = {
 	"none",
@@ -631,6 +650,16 @@ FxPlan.HITS = {
 	"spikebed",
 	"fists",
 	"trample",
+	-- Energy (2026-11-21): a plasma pop with a ripple, a ground shock ring with dust, a white-hot release blast,
+	-- a primed thing's detonation, a lance's pierce, hexagon cells cracking off, a burning detonation, a nova ring
+	"plasmapop",
+	"boundring",
+	"sinkblast",
+	"primeblast",
+	"lancepierce",
+	"hexcrack",
+	"brightpop",
+	"novaring",
 	-- Reality (2026-11-21): a KAPOW starburst, an eraser's rub-out, rubber ducks squeaking up, arrows flipping
 	-- upside down, a paper ball crumpling, pixel blocks scattering, cardboard flaps folding flat, strips of torn paper
 	"kapow",
@@ -651,16 +680,17 @@ FxPlan.HITS = {
 	"platepeel",
 	"repelblast",
 	"scrapcrush",
-	-- Energy (2026-11-21): a plasma pop with a ripple, a ground shock ring with dust, a white-hot release blast,
-	-- a primed thing's detonation, a lance's pierce, hexagon cells cracking off, a burning detonation, a nova ring
-	"plasmapop",
-	"boundring",
-	"sinkblast",
-	"primeblast",
-	"lancepierce",
-	"hexcrack",
-	"brightpop",
-	"novaring",
+	-- Mimic (2026-11-21): liquid metal splashing off a fist, a puddle welling up under the robot, a copied visor
+	-- blinking on, a palm print spreading in the skin's stuff, a blade's gleam slicing past, mirror glass bursting, a
+	-- shot bouncing back off a mirror ring, a wave of chrome rolling out
+	"dropsplash",
+	"puddleup",
+	"visorblink",
+	"slapprint",
+	"slicegleam",
+	"glassburst",
+	"rebound",
+	"chromewave",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -690,6 +720,14 @@ FxPlan.FLAIRS = {
 	"scythe", -- Soul: a crescent of ghost light sweeps round the body
 	"conjure", -- the Rogue rework (2026-11-21): hard-light panels snap together at the hand (a weapon conjured)
 	"vanish", -- Trickster: a curtain of glitter sweeps up the body and the hero is gone
+	"plasmaflick", -- Energy (2026-11-21): a glob of plasma flicked off the palm, the fingers glowing
+	"coilrings", -- Energy: shock rings coil tight round the feet before the bound
+	"drinkglow", -- Energy: the body's edges glow and the air round it is drawn in
+	"chargehand", -- Energy: the open hand crackles with a magenta charge, a hex flash in the palm
+	"lancedraw", -- Energy: a line of white light stretches between both hands
+	"hexflash", -- Energy: three hexagon cells flash round the forearm like a bracer
+	"flareup", -- Energy: magenta flame licks up both arms
+	"novacore", -- Energy: a tiny white sun swells in the chest
 	"inkrise", -- Dark (2026-11-21): ink pours up the body from the feet
 	"gaze", -- Dark: two glowing eyes open over the shoulders and narrow
 	"clap", -- Sound (2026-11-21): two palms clap and a flat ring bursts from between them
@@ -720,19 +758,21 @@ FxPlan.FLAIRS = {
 	"scraprise", -- Magnetism: bolts and hubcaps lift off the ground round the hero
 	"ripclaw", -- Magnetism: field-line claws hook out of the hand and pull back
 	"redpole", -- Magnetism: a red pole flares between both thrust palms
-	"plasmaflick", -- Energy (2026-11-21): a glob of plasma flicked off the palm, the fingers glowing
-	"coilrings", -- Energy: shock rings coil tight round the feet before the bound
-	"drinkglow", -- Energy: the body's edges glow and the air round it is drawn in
-	"chargehand", -- Energy: the open hand crackles with a magenta charge, a hex flash in the palm
-	"lancedraw", -- Energy: a line of white light stretches between both hands
-	"hexflash", -- Energy: three hexagon cells flash round the forearm like a bracer
-	"flareup", -- Energy: magenta flame licks up both arms
-	"novacore", -- Energy: a tiny white sun swells in the chest
+	"chromeflex", -- Mimic (2026-11-21): a chrome shine runs down the punching forearm
+	"melt", -- Mimic: the hero's outline sags and drips like it is melting
+	"copyscan", -- Mimic: horizontal scan lines ripple up and down the body
+	"skinwave", -- Mimic: a wave of the new skin's colour rolls up the body from the slapping hand
+	"bladeform", -- Mimic: the forearms stretch into points that gleam
+	"mirrorpane", -- Mimic: a tall mirror pane flashes beside the hero
+	"echoripple", -- Mimic: rings ripple out from the open palm, like a mirror struck
+	"liquidrise", -- Mimic: quicksilver rises off the street round the hero in columns
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
 -- equalizer (Sound's Bassquake, 2026-11-21): equalizer bars pump along the screen's bottom edge for the drop
 -- roar (Morph's Chimera Stampede, 2026-11-21): the screen shudders twice with the roar, the edges flare in the tint
+-- scanscreen (Mimic's Grand Mimicry, 2026-11-21): a copy-scan line sweeps down the screen in the accent cyan, the
+-- world goes cool chrome for the copy (one ColorCorrection), scan bars flicker at the edges
 -- comicpage (Reality's Page Tear, 2026-11-21): the screen turns into a comic page (thick ink panel borders, the
 -- world printed bolder: one ColorCorrection), a tear rips across it as the page is redrawn
 FxPlan.SCREENS = {
@@ -751,6 +791,7 @@ FxPlan.SCREENS = {
 	"roar",
 	"comicpage",
 	"fieldlines", -- Magnetism Iron Maelstrom (2026-11-21): curved field lines sweep in from the screen's edges
+	"scanscreen",
 	"novaflash", -- Energy Go Nova (2026-11-21): the screen goes white-hot, then magenta rings sweep out from its middle
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
