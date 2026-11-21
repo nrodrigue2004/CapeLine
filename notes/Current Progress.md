@@ -1,5 +1,6 @@
 # Current Progress
 
+- 2026-11-21 playtest-gaps35: gaps34 + orchestral music (every loop re-composed for a sampled CC0 orchestra, our own hero and villain themes; Music atlas re-uploaded) and faces drawn flat on every head (Shared.FlatFace). Studio 951-956.
 - 2026-11-21 playtest-gaps33: gaps32 + the look-alike creator pieces: 62 Blender pieces (masks, headwear, a new Tail slot, back pieces, arm swaps, chest), 8 auras incl. elemental hair, 4 trails, Battle-Worn finish, AuraFx.form for the power-up forms. Studio 860-866.
 - 2026-11-21 lane-nature: the Nature path, the Elemental's 6th (19 paths, 152 powers): 8 moves from Thorn Volley to the Elderwood Rising super (a colossal tree that wrecks the block and leaves an Elder Treant), Sprout Brood's server-run plant minions (MinionService: 5 a hero, 24 a server, robots fight back), Heartwood Bloom's party regen and bark armour; icons sheet 10 (upload pending), sounds placeholder. Studio 900-919.
 - 2026-11-21 playtest-gaps32: gaps31 + missions lane: real ground holes (Studio 850-859), movement fixes (swing while carrying, Phase Rush, Weightless floats robots, steerable moves, fly-back lean, Shrink 25 s, two-handed arms, walls hold on grab and glide, swing wall crawl, Yank, higher wall leaps; Studio 820-830), renamed moves and HUD words, supers x1.6 damage and x3 destruction (840-841), cross-class borrow (842).

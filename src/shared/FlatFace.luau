@@ -109,15 +109,15 @@ function FlatFace.apply(head: Instance?): BasePart?
 	decal.Face = Enum.NormalId.Bottom -- the mesh-mapped copy goes under the chin, out of sight
 	if not bound[decal] then
 		bound[decal] = true
-		decal.Changed:Connect(function(prop: string)
-			if prop == "Texture" or prop == "Transparency" or prop == "Color3" then
-				copy()
+		pcall(function()
+			for _, prop in { "Texture", "Transparency", "Color3" } do
+				decal:GetPropertyChangedSignal(prop):Connect(copy)
 			end
-		end)
-		head:GetPropertyChangedSignal("Size"):Connect(function()
-			if cardPart.Parent == head then
-				place(head, cardPart, side)
-			end
+			head:GetPropertyChangedSignal("Size"):Connect(function()
+				if cardPart.Parent == head then
+					place(head, cardPart, side)
+				end
+			end)
 		end)
 	end
 	return cardPart

@@ -721,7 +721,7 @@ return function(T: any)
 		local ff = fs.readFile("src/shared/FlatFace.luau")
 		check(string.find(ff, 'Instance.new("Part")', 1, true) ~= nil, "a FaceCard part on the head's front")
 		check(
-			string.find(ff, "decal.Changed:Connect", 1, true) ~= nil,
+			string.find(ff, "decal:GetPropertyChangedSignal(prop):Connect(copy)", 1, true) ~= nil,
 			"the card follows the head's face decal"
 		)
 		check(
