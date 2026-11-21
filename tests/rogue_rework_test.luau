@@ -524,7 +524,6 @@ return function(T: any)
 		end
 		-- icons: a fresh sheet after the uploaded ones, every reworked move on it
 		local IC = Config.Icons
-		local last = #IC.sheets
 		each(function(id, _, _)
 			check(IC.ability[id] ~= nil and IC.ability[id][1] == 14, id .. " has its new icon")
 		end)
