@@ -1,7 +1,8 @@
 -- Weapons: the creator's weapon step and the weapon slot (nate's hero creator plan, 2026-11-16,
 -- https://claude.ai/artifact/VeuJPWz6kKE6gGsUBmqQC9). Any weapon pairs with any power. Key 1 holds the power,
 -- key 2 the weapon; M1 and Z X C V act on the held one. One weapon is free at creation; the rest unlock at a
--- safehouse Weapon Rack for Credits; the 5 Exotic weapons are sold for Robux (nate) and are tuned to the same
+-- safehouse Weapon Rack for Credits; the 5 Exotic weapons are sold for Robux only (nate; asked again 2026-11-21 on a
+-- decision card, "Robux only": locked until bought, the one exception to "no weapons in the Robux shop"), tuned to the same
 -- damage as the rest (sidegrades: they change how you play, not how strong you are). Per-weapon Mastery
 -- unlocks X, C and V. Guns are cartoon sci-fi blasters, never real-world firearms.
 -- A weapon row: { id, family, name, complexity, text, source }. Ids are saved: never reorder, only append.

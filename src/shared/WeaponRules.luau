@@ -89,7 +89,8 @@ end
 -- The creator's free pick: any weapon the Rack sells (never a Robux one), playable in this build
 function WeaponRules.freePickOk(Config: any, id: number): boolean
 	local w = WeaponRules.get(Config, id)
-	return w ~= nil and w.price ~= nil and WeaponRules.playable(Config, id)
+	-- Exotic weapons are earned at the Rack, never given free (they are the Rack's long goal)
+	return w ~= nil and w.price ~= nil and w.family ~= "exotic" and WeaponRules.playable(Config, id)
 end
 
 -- The Weapon Rack: can this be bought for Credits now? Returns ok, reason, price.
