@@ -1356,6 +1356,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Dark = { aimed = "graspLash", around = "dreadRoar", self = "veilCast", move = "umbraSink" }, -- Dark (2026-11-21)
 	Sound = { aimed = "shriekCup", around = "bassStamp", self = "shieldCross", move = "machTuck" }, -- Sound (2026-11-21)
 	Morph = { aimed = "graspYank", around = "snareRise", self = "armsSprout", move = "wingBurst" }, -- Morph (2026-11-21)
+	Magnet = { aimed = "repelThrust", around = "ripTear", self = "orbitSweep", move = "plateHop" }, -- Magnetism (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1552,6 +1553,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	TendrilSnare = "snareRise",
 	ManyArms = "armsSprout",
 	ChimeraStampede = "chimeraRoar",
+	-- Magnetism (2026-11-21)
+	ScrapSurf = "plateHop",
+	Attract = "attractHaul",
+	PolarityFlip = "polarTwist",
+	ScrapOrbit = "orbitSweep",
+	PlateRipper = "ripTear",
+	RepelWave = "repelThrust",
+	IronMaelstrom = "maelstromWind",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1580,6 +1589,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Dark = { "inkFlick", "inkFlickL" }, -- Gloom Spike (2026-11-21)
 	Sound = { "clapPop", "clapPopL" }, -- Sonic Clap (2026-11-21)
 	Morph = { "lashWhip", "lashWhipL" }, -- Tendril Lash (2026-11-21)
+	Magnet = { "lodeFlick", "lodeFlickL" }, -- Lodestone Shot (2026-11-21)
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

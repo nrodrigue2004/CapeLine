@@ -1351,6 +1351,7 @@ return {
 				Dark = "lobber", -- 2026-11-21: ink spikes lobbed out of the ground at range
 				Sound = "blaster", -- 2026-11-21: sonic claps at range
 				Morph = "striker", -- 2026-11-21: it prowls in close and lashes, like the Prowler
+				Magnet = "lobber", -- 2026-11-21: it hurls scrap metal in arcs
 			},
 			-- each style's fields go over the ones below (the blaster's are the base)
 			styles = {

@@ -170,6 +170,22 @@ return {
 		stack = { height = 22, cones = { low = 2, medium = 3, high = 4 } },
 		hum = { bands = { low = 2, medium = 3, high = 4 }, every = 0.25 },
 	},
+	-- the Magnetism path (2026-11-21, Fx.MagnetFx; rules in Shared.MagnetRules): Polarity Flip's red and blue lines
+	-- (at most `lines` a flip), Scrap Orbit's ring of scrap riding on the hero (`orbit` pieces per preset), Plate
+	-- Ripper's torn plates flying off the stripped robots (`plates` a robot, the first `stripped` robots a tick), and
+	-- Iron Maelstrom's vortex: its field-line rings and the ball of scrap over the centre (`ball` pieces per preset).
+	-- Phones draw the fewest (FxLib.pieces scales every part on top); the cars and props it moves are ThrowFly's.
+	magnet = {
+		red = { 235, 45, 55 },
+		blue = { 60, 130, 255 },
+		lines = 5,
+		orbit = { low = 5, medium = 8, high = 10 },
+		plates = 3,
+		stripped = 4,
+		ball = { low = 6, medium = 10, high = 14 },
+		vortexRings = { low = 2, medium = 3, high = 4 },
+		shake = { 0.25, 0.8 },
+	},
 	supers = { helix = 1.35, dawn = 1.3, crater = 0.65, craterHold = 1.6 },
 	hurt = {
 		heavy = 0.12,
@@ -296,6 +312,7 @@ return {
 		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
 		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
+		Magnet = { "KLANK!", "SHHNNK!", "KRA-KRUNCH!" }, -- 2026-11-21: metal slamming, filings snapping in, the scrap ball
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
 	awakenColor = { 255, 235, 120 },
@@ -861,6 +878,32 @@ return {
 				alpha = 0,
 				face = "streak",
 			},
+			-- Magnetism (2026-11-21): filing, an iron filing, a dark sliver that snaps along a field line and spins;
+			-- polar, a small hard glint of a pole (tinted red or blue by the move), quick and bright (the uploaded chip
+			-- and spark sheets, tinted; no upload)
+			filing = {
+				tex = "chip",
+				size = { 0.35, 0.2 },
+				life = { 0.35, 0.6 },
+				speed = { 14, 26 },
+				spread = 25,
+				drag = 5,
+				rise = 0,
+				light = 0,
+				alpha = 0,
+				spin = 600,
+			},
+			polar = {
+				tex = "spark",
+				size = { 0.9, 0.1 },
+				life = { 0.2, 0.35 },
+				speed = { 6, 14 },
+				spread = 90,
+				drag = 3,
+				rise = 2,
+				light = 1,
+				alpha = 0,
+			},
 			-- Morph (2026-11-21): puff, the cartoon smoke of a shape popping (fat, pale, quick to swell and gone);
 			-- fur, little tufts shed off a creature that tumble down; feather, a feather that rocks as it falls (the
 			-- uploaded smoke, spark and leaf sheets, tinted; no upload)
@@ -1149,6 +1192,13 @@ return {
 				charge = { eqspark = 2, ripple = 1 },
 				super = { ripple = 6, eqspark = 18, dust = 8, rock = 6 },
 			},
+			magnetic = { -- Magnetism (2026-11-21): iron filings and pole glints (Volt is sparks and crackle, Space stardust)
+				impact = { filing = 5, polar = 2, chip = 1 },
+				trail = { filing = 2 },
+				burst = { filing = 10, polar = 6, chip = 3 },
+				charge = { filing = 3, polar = 1 },
+				super = { filing = 18, polar = 10, chip = 8, rock = 6, dust = 6 },
+			},
 			wildform = { -- Morph (2026-11-21): morph puffs, shed fur and feathers (Beast's element is claw streaks and dust)
 				impact = { puff = 2, fur = 3, star = 1 },
 				trail = { puff = 1, fur = 1 },
@@ -1260,6 +1310,7 @@ return {
 			Dark = "umbral",
 			Sound = "sonic",
 			Morph = "wildform",
+			Magnet = "magnetic",
 			Weapon = "steel",
 		},
 		-- weapon moves by their look (Config.Fx.weaponLooks; the set "Weapon:<look>")
@@ -1582,6 +1633,24 @@ return {
 			field = { piece = "curl", motion = "rise" },
 			charge = { piece = "curl", n = 4, radius = 2.2, spin = 3 },
 			super = { look = "chimera", tint = { 20, 190, 160 } },
+		},
+		-- Magnetism (Elemental, id Magnet, 2026-11-21): the horseshoe magnet. Red pole and blue pole, field lines and iron
+		-- filings: its shots are spun slugs of filings, half red and half blue (HEAD.lodestone), its hits burst into
+		-- filings that snap into curved field lines between two pole dots (MARK.filings), its casts glow a horseshoe of
+		-- red and blue between the hands (CAST.poles), its areas lift bent scrap plates that turn, its charge gathers
+		-- scrap round the palms, and Iron Maelstrom spins a vortex of field lines that crushes cars and robots into a
+		-- ball of scrap (SUPER.maelstrom). Volt stays lightning, Space stars and night. PLACEHOLDER ART: part-built
+		-- until the VFX pass.
+		Magnet = {
+			piece = "scrap",
+			accent = { 60, 130, 255 },
+			head = "lodestone",
+			mark = "filings",
+			cast = "poles",
+			dash = "fieldline",
+			field = { piece = "scrap", motion = "orbit" },
+			charge = { piece = "scrap", n = 5, radius = 2.4, spin = 4 },
+			super = { look = "maelstrom", tint = { 235, 45, 55 } },
 		},
 		-- Space (id Pulse, the rework 2026-11-21): the night sky cut into the street. Its shots are star shards (HEAD.
 		-- starshard: a splinter of night sky with stars in it), its hits crack space like glass (MARK.rift: dark

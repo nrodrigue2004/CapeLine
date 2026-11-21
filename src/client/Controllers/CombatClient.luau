@@ -46,6 +46,7 @@ local TimeFx = require(script.Parent.Parent.Fx.TimeFx) -- the Time path's own mo
 local SoulFx = require(script.Parent.Parent.Fx.SoulFx) -- the Soul path's (the rework, 2026-11-21)
 local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the rework, 2026-11-21)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx) -- the Sound path's (2026-11-21)
+local MagnetFx = require(script.Parent.Parent.Fx.MagnetFx) -- the Magnetism path's (2026-11-21)
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
@@ -753,6 +754,24 @@ local function onResult(list: { any })
 			if MorphFx.result(row, r, K) and mine then
 				hitPause(if row.slot == "super" then 0.12 else 0.07)
 				CameraController.punch(if row.slot == "super" then 0.14 else 0.07)
+			end
+			-- the Magnetism path (2026-11-21): Polarity Flip's poles and lines, Scrap Orbit's ring, Plate Ripper's torn
+			-- plates (the endoskeleton shows), the maelstrom's grip; your Repel Wave, the flip's clash and the crush
+			-- hit-stop
+			if
+				row.set == "Magnet"
+				and MagnetFx.result(
+					row,
+					r,
+					K,
+					EnemyRenderer.position,
+					EnemyRenderer.each,
+					EnemyRenderer.strip
+				)
+				and mine
+			then
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.12 else 0.06)
 			end
 			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
 			if row.set == "Spirit" then

@@ -351,7 +351,10 @@ return function(T: any)
 	end)
 
 	test("Sound path: phones fit seven Elemental tabs", function()
-		check(#AbilityRules.paths(Config, "Elemental") == 7, "seven Elemental paths")
+		check(
+			#AbilityRules.paths(Config, "Elemental") >= 7,
+			"seven Elemental paths or more (Magnetism the eighth)"
+		)
 		check(
 			has("src/client/Ui/LoadoutScreen.luau", "#AbilityRules.paths(Config, tabsClass) > 5"),
 			"seven tabs take the narrow phone layout"

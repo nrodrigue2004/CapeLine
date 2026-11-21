@@ -50,6 +50,7 @@ local RogueRules = require(Shared:WaitForChild("RogueRules")) -- Marksman, Engin
 local DarkRules = require(Shared:WaitForChild("DarkRules")) -- the Dark path (2026-11-21)
 local SoundRules = require(Shared:WaitForChild("SoundRules")) -- the Sound path (Elemental, 2026-11-21)
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
+local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism path (Elemental, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -615,6 +616,8 @@ local banks: { [number]: TimeRules.Bank } = {}
 local rusted: { [number]: { untilT: number, value: number } } = {}
 -- Sound (2026-11-21): the robots an Echo Pulse found take more damage for a while (Shared.SoundRules), robots only
 local exposed: { [number]: SoundRules.Mark } = {}
+-- Magnetism (2026-11-21): the robots Plate Ripper stripped take more damage for a while (Shared.MagnetRules), robots only
+local stripped: { [number]: MagnetRules.Mark } = {}
 
 local function applyHit(
 	hero: any,
@@ -653,6 +656,9 @@ local function applyHit(
 		dmg *= 1 + rust.value -- Rust of Ages: the aged armour gives
 	end
 	dmg *= SoundRules.exposeMult(exposed, cand.id, os.clock()) -- Echo Pulse: found robots take more
+	-- Magnetism: a stripped robot's endoskeleton takes more, and metal moves bite harder on machines (never players:
+	-- pvpHit above takes the plain hit)
+	dmg *= MagnetRules.stripMult(stripped, cand.id, os.clock()) * MagnetRules.metalMult(eff, true)
 	if gblocked then
 		noStatus = true -- a blocked hit pushes nothing
 	end
@@ -1642,6 +1648,16 @@ local function resolve(
 		local pos = Vector3.new(f.x, f.y, f.z)
 		addField(hero, eff, num, pos, f.follow, eff.duration)
 		r.c, r.r, r.dur, r.f = pos, eff.radius, eff.duration, if f.follow then 1 else 0
+		if eff.vortex and CombatService.magnetVortex then
+			-- Iron Maelstrom (Magnetism): the cars and props in the block ride up into the ball of scrap and come down
+			-- on the centre as the field ends (ThrowService.vortex); r.x = how many it took
+			local n = math.min(eff.vortex, C.magnet.vortexMax)
+			local took = CombatService.magnetVortex(hero, pos, eff.radius or 30, n, eff.duration)
+			r.x = took
+			if took > 0 and hero.player and Config.Analytics.castSample > math.random() then
+				Analytics.event(hero.player, "magnet_metal", took, { "vortex" })
+			end
+		end
 		if eff.dark and CombatService.darkHook then
 			-- Pitch Veil, Nightfall (Dark): the field is darkness for its time (stealth shade, Umbra Walk, the dusk)
 			CombatService.darkHook(hero, pos, eff.radius or 12, now + eff.duration)
@@ -1763,6 +1779,7 @@ local function resolve(
 		local feet = HeroService.position(hero) or (origin - CHEST)
 		CombatService.portalHook(hero, eff, num, feet, Vector3.new(plan.cx, plan.cy, plan.cz), r)
 	end
+	local first0 = plan.hits[1] and plan.hits[1].c
 	if eff.yank and #plan.hits == 0 and CombatService.yankHook then
 		-- Tendril Grab (Morph): no robot on the tendril, so it snatches the nearest car or prop by the aim into the
 		-- hands (ThrowService.yank); r.x = -2 tells devices the tendril reached for a thing
@@ -1772,6 +1789,69 @@ local function resolve(
 		if CombatService.yankHook(hero, at, eff.range or 45) then
 			r.yk = 1
 		end
+	end
+	if eff.pullMetal and #plan.hits == 0 and CombatService.magnetPull then
+		-- Attract (Magnetism): no robot in the cone, so the nearest car, lamp post or sign in it is pulled into the
+		-- hands (ThrowService.yank); r.yk = 1 tells devices the field lines took a thing
+		if CombatService.magnetPull(hero, origin, dir, eff.range or 34, eff.cone or 45) then
+			r.yk = 1
+			if hero.player and Config.Analytics.castSample > math.random() then
+				Analytics.event(hero.player, "magnet_metal", 1, { "pull" })
+			end
+		end
+	end
+	if eff.fling and CombatService.magnetFling then
+		-- Repel Wave (Magnetism): the street things in the cone are hurled down the aim and smash the walls they
+		-- meet (ThrowService.fling, inside the throw and impact caps); r.x = how many flew
+		local n = MagnetRules.flingCount(eff, C.magnet.flingMax)
+		local flew = if n > 0
+			then CombatService.magnetFling(hero, origin, dir, eff.range or 28, eff.cone or 60, n)
+			else 0
+		r.x = flew
+		if flew > 0 and hero.player and Config.Analytics.castSample > math.random() then
+			Analytics.event(hero.player, "magnet_metal", flew, { "fling" })
+		end
+	end
+	if eff.flip and first0 and first0.id < PVP_BASE then
+		-- Polarity Flip (Magnetism): the robot hit turns red, the ones round it blue; opposite poles attract, so they
+		-- are pulled into it and everything slams together `flipTime` s later (robots only: players are not metal)
+		local hitC = first0
+		local at0 = Vector3.new(hitC.x, hitC.y, hitC.z)
+		local mates = MagnetRules.partners(cands(hero), hitC, eff.flipRadius or 20, eff.flip)
+		local time = eff.flipTime or 0.5
+		local ids = { hitC.id }
+		for _, m in mates do
+			table.insert(ids, m.id)
+			local d = (Vector3.new(m.x, m.y, m.z) - at0).Magnitude
+			EnemyService.applyStatus(m.id, "pull", time, {
+				x = at0.X,
+				y = at0.Y,
+				z = at0.Z,
+				speed = math.max(Config.Abilities.status.pullSpeed, d / time),
+				src = hero.id,
+			})
+		end
+		r.x = #mates -- devices draw a polarity line to each partner (Fx.MagnetFx)
+		after(time, function()
+			if not hero.alive then
+				return
+			end
+			local c0 = candOf(hitC.id)
+			local meet = if c0 then Vector3.new(c0.x, c0.y, c0.z) else at0
+			local r2 = record(hero, num, seq, K.END, meet, dir)
+			r2.c, r2.r = meet, 6
+			local clash = { set = eff.set, slot = eff.slot, metal = eff.metal }
+			local n = 0
+			for _, id in ids do
+				local c = candOf(id)
+				if c and not applyHit(hero, clash, r2, c, eff.clashCoeff or 1, true, meet, nil, true) then
+					applyStatus(hero, eff, "stun", eff.clashStun or 1, id, Vector3.new(c.x, c.y, c.z), meet)
+					n += 1
+				end
+			end
+			gainFor(hero, eff, n)
+			structural(eff, meet, 8, 1, hero)
+		end)
 	end
 	if eff.minions and CombatService.summonHook then
 		-- Sprout Brood, Elderwood Rising (2026-11-21): the minions come up where the cast lands
@@ -2278,6 +2358,10 @@ local function stepFields(now: number)
 			end
 			for _, c in inside do
 				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, nil)
+				if eff.strip and c.id < PVP_BASE then
+					-- Plate Ripper (Magnetism): the robot's plates are torn off; its endoskeleton takes more for a while
+					MagnetRules.strip(stripped, c.id, eff.strip, now + (eff.stripDur or 6))
+				end
 				if eff.feed and c.id < PVP_BASE then
 					-- Soul Colossus (Soul): this robot's core streams up into the colossus
 					f.fed = f.fed or {}
@@ -2391,6 +2475,7 @@ local function sweepStale(now: number)
 		end
 	end
 	SoundRules.sweep(exposed, now)
+	MagnetRules.sweep(stripped, now)
 	for id, rs in rusted do
 		if now >= rs.untilT then
 			rusted[id] = nil
@@ -2644,6 +2729,12 @@ CombatService.titanLift = nil :: ((any, Vector3, Vector3, number) -> boolean)?
 -- ThrowService sets this: Tendril Grab with no robot on it snatches the nearest car or prop within reach of `at`
 -- into the hands (Morph, 2026-11-21); true when it took one
 CombatService.yankHook = nil :: ((any, Vector3, number) -> boolean)?
+-- ThrowService sets these (Magnetism, 2026-11-21): Attract with no robot pulls the nearest street thing in the cone
+-- into the hands; Repel Wave hurls up to n of them down the aim (how many flew); Iron Maelstrom drags up to n into
+-- the ball over `hold` s and drops them on the centre (how many it took)
+CombatService.magnetPull = nil :: ((any, Vector3, Vector3, number, number) -> boolean)?
+CombatService.magnetFling = nil :: ((any, Vector3, Vector3, number, number, number) -> number)?
+CombatService.magnetVortex = nil :: ((any, Vector3, number, number, number) -> number)?
 
 function CombatService.fieldCount(): number
 	return #fields

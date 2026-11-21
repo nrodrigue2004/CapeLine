@@ -1591,6 +1591,32 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 			},
 			{ Vector3.new(1.2, 0.15, 2.2), feet * CFrame.new(0, -0.4, 3.6), petal, nil, 0.1 },
 		}
+	elseif set == "Magnet" then
+		-- Scrap Surf (Magnetism, 2026-11-21): a bent plate of street scrap to stand on, riding a cushion of magnetism:
+		-- a red glow strip down its left edge, a blue one down its right, and a hubcap riveted on its nose
+		-- (PLACEHOLDER ART until a Blender look)
+		local mag = F.magnet
+		pieces = {
+			{
+				Vector3.new(3.4, 0.35, 7.5),
+				feet,
+				Color3.fromRGB(80, 82, 90),
+				nil,
+				0,
+				Enum.Material.DiamondPlate,
+			},
+			{ Vector3.new(0.3, 0.2, 7.2), feet * CFrame.new(-1.6, -0.25, 0), rgb(mag.red), nil, 0.1 },
+			{ Vector3.new(0.3, 0.2, 7.2), feet * CFrame.new(1.6, -0.25, 0), rgb(mag.blue), nil, 0.1 },
+			{
+				Vector3.new(0.3, 1.6, 1.6),
+				feet * CFrame.new(0, 0.2, -3.2) * CFrame.Angles(0, 0, math.rad(90)),
+				Color3.fromRGB(190, 195, 205),
+				Enum.PartType.Cylinder,
+				0,
+				Enum.Material.Metal,
+			},
+			{ Vector3.new(3, 0.1, 7), feet * CFrame.new(0, -0.9, 0), color, nil, 0.6 },
+		}
 	else -- Light Rail and anything else: a bright rail under the feet
 		pieces = { { Vector3.new(1, 0.4, 14), feet * CFrame.new(0, 0, -3), color, nil, 0.1 } }
 	end
@@ -5232,6 +5258,301 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 		FxLib.burst(x.c, x.r, "Sound", x.color, true)
 		FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(150, 140, 135))
 		column(floor, 10, x.color, x.style, 0.5)
+	end)
+end
+---------------------------------------------------------------------------
+-- Magnetism (Elemental, id Magnet, 2026-11-21): the horseshoe magnet. Red pole, blue pole, curved field lines, iron
+-- filings and bent scrap; every look keeps both poles in it (Volt stays lightning, Space stars, Sound rings of air).
+-- PLACEHOLDER ART: part-built until the VFX pass. Polarity Flip's lines, Scrap Orbit's ring, Plate Ripper's torn
+-- plates and Iron Maelstrom's ball are Fx.MagnetFx's.
+---------------------------------------------------------------------------
+local MAG = F.magnet
+local MAG_RED = rgb(MAG.red)
+local MAG_BLUE = rgb(MAG.blue)
+local MAG_IRON = Color3.fromRGB(70, 72, 80) -- dark iron: filings and scrap
+local MAG_STEEL = Color3.fromRGB(165, 170, 182)
+
+-- one curved field line from `a` to `b` bowing `bow` studs out along `side`: n short neon dashes on the arc, red at
+-- `a` fading to blue at `b`, that flicker out after `life` s
+local function fieldArc(
+	a: Vector3,
+	b: Vector3,
+	side: Vector3,
+	bow: number,
+	n: number,
+	life: number,
+	an: boolean
+)
+	local prev = a
+	for i = 1, n do
+		local t = i / n
+		local at = a:Lerp(b, t) + side * (math.sin(t * math.pi) * bow)
+		local seg = prev - at
+		if seg.Magnitude > 0.05 then
+			local p = part(
+				Vector3.new(0.16, 0.16, seg.Magnitude),
+				CFrame.lookAt(at + seg / 2, prev),
+				if an then WHITE else MAG_RED:Lerp(MAG_BLUE, t)
+			)
+			fade(p, life * 0.5, nil, life * 0.5 + i * 0.01)
+		end
+		prev = at
+	end
+end
+
+-- a horseshoe magnet standing at `cf` (its open end along cf's look), `s` big: a red arm, a blue arm, a bent iron back
+local function horseshoe(cf: CFrame, s: number, life: number)
+	local arms = {}
+	for side = -1, 1, 2 do
+		local arm = part(
+			Vector3.new(0.45 * s, 0.45 * s, 1.4 * s),
+			cf * CFrame.new(side * 0.55 * s, 0, -0.3 * s),
+			if side < 0 then MAG_RED else MAG_BLUE
+		)
+		arm.Material = Enum.Material.SmoothPlastic
+		local tip = part(
+			Vector3.new(0.48 * s, 0.48 * s, 0.3 * s),
+			cf * CFrame.new(side * 0.55 * s, 0, -1.05 * s),
+			MAG_STEEL
+		)
+		tip.Material = Enum.Material.Metal
+		table.insert(arms, arm)
+		table.insert(arms, tip)
+	end
+	local back = part(Vector3.new(1.55 * s, 0.45 * s, 0.45 * s), cf * CFrame.new(0, 0, 0.45 * s), MAG_IRON)
+	back.Material = Enum.Material.Metal
+	table.insert(arms, back)
+	for _, p in arms do
+		fade(p, 0.2, nil, life)
+	end
+end
+
+PIECE.scrap = function(s: number, c: Color3): BasePart
+	-- Magnetism: a bent plate of scrap metal: a dull iron plate with a coloured rim stripe (the move's pole)
+	local plate = part(Vector3.new(s * 0.9, s * 0.12, s * 0.6), CFrame.new(), MAG_IRON:Lerp(c, 0.25))
+	plate.Material = Enum.Material.DiamondPlate
+	local rim = part(Vector3.new(s * 0.92, s * 0.06, s * 0.1), CFrame.new(0, s * 0.06, s * 0.28), c)
+	rim.Anchored = false
+	rim.Massless = true
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = plate, rim
+	w.Parent = rim
+	rim.Parent = plate
+	plate:GetPropertyChangedSignal("Transparency"):Connect(function()
+		rim.Transparency = plate.Transparency
+	end)
+	return plate
+end
+
+HEAD.lodestone = function(from, to, style, color, accent, s) -- Magnetism: a spun slug of filings, red nose, blue tail
+	local t = flightTime(from, to, 190)
+	local nose = part(Vector3.new(1.1, 1.1, 1.1) * s, CFrame.new(from), color, Enum.PartType.Ball)
+	local tail = part(Vector3.new(0.9, 0.9, 0.9) * s, CFrame.new(from), accent, Enum.PartType.Ball)
+	nose.Material, tail.Material = Enum.Material.Metal, Enum.Material.Metal
+	fly(nose, from, to, t, 6)
+	fly(tail, from, to, t, 6, 0.02)
+	-- the filings spiral behind it
+	for k = 1, 3 do
+		local f = part(Vector3.new(0.12, 0.12, 0.6) * s, CFrame.new(from), MAG_IRON)
+		fly(f, from, to, t, 10 + k * 3, 0.03 * k, CFrame.new(0.6 * s, 0, 0) * CFrame.Angles(0, 0, k * 2.1))
+	end
+	if anime(style) then
+		beam(from, to, 0.05, WHITE, t + 0.05)
+	end
+end
+
+MARK.filings = function(pos, style, color, accent, s) -- Magnetism: filings burst into field lines between two poles
+	local cf = facing(pos)
+	local right = cf.RightVector
+	local a, b = pos - right * 1.4 * s, pos + right * 1.4 * s
+	local an = anime(style)
+	for k = 1, 3 do
+		local side = (if k % 2 == 0 then 1 else -1) * UP
+		fieldArc(a, b, side, (0.6 + k * 0.45) * s, 6, 0.3, an and k == 2)
+	end
+	for _, at in { { a, color }, { b, accent } } do
+		local dot = part(Vector3.one * 0.6 * s, CFrame.new(at[1]), at[2], Enum.PartType.Ball)
+		fade(dot, 0.3, { Size = Vector3.one * 0.15 })
+	end
+	FxLib.emit("filing", MAG_IRON, pos, 4)
+	FxLib.emit("polar", accent, pos, 1)
+end
+
+CAST.poles = function(o, _feet, d, style, color, accent) -- Magnetism: a horseshoe of red and blue glows in the hands
+	local at = o + d * 1.4
+	local cf = CFrame.lookAt(at, at + d)
+	horseshoe(cf, 1, 0.3)
+	local right = cf.RightVector
+	fieldArc(at - right * 0.55 + d * -1.1, at + right * 0.55 + d * -1.1, d, 1.6, 5, 0.35, anime(style))
+	FxLib.emit("polar", color, at - right * 0.55, 1)
+	FxLib.emit("polar", accent, at + right * 0.55, 1)
+end
+CAST.attractlines = function(o, _feet, d, style, _color, accent) -- Attract: blue field lines bend into the palm
+	local palm = o + d * 1.3
+	local right = d:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	for k = -2, 2 do
+		local far = palm + d * 14 + right * k * 4 + UP * ((k % 2) * 2 - 1)
+		fieldArc(
+			far,
+			palm,
+			right * (if k < 0 then -1 else 1),
+			1.5 + math.abs(k),
+			6,
+			0.4,
+			anime(style) and k == 0
+		)
+	end
+	local glow = part(Vector3.one * 1.2, CFrame.new(palm), accent, Enum.PartType.Ball)
+	fade(glow, 0.35, { Size = Vector3.one * 2.6 })
+	FxLib.emit("filing", MAG_IRON, palm + d * 6, 4, -d)
+end
+CAST.polarity = function(o, _feet, d, style, color, accent) -- Polarity Flip: a red and a blue orb swap round the hand
+	local hand = o + d * 1.2 + UP * 0.4
+	local start = os.clock()
+	local red =
+		part(Vector3.one * 0.7, CFrame.new(hand), if anime(style) then WHITE else color, Enum.PartType.Ball)
+	local blue = part(Vector3.one * 0.7, CFrame.new(hand), accent, Enum.PartType.Ball)
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
+		local t = (os.clock() - start) / 0.4
+		if t >= 1 or not red.Parent then
+			conn:Disconnect()
+			return
+		end
+		local a = t * math.pi * 3
+		local off = Vector3.new(math.cos(a), math.sin(a) * 0.6, math.sin(a)) * 1.1
+		red.CFrame = CFrame.new(hand + off)
+		blue.CFrame = CFrame.new(hand - off)
+	end))
+	fade(red, 0.15, nil, 0.4)
+	fade(blue, 0.15, nil, 0.4)
+end
+CAST.scrapring = function(_o, feet, _d, style, color, accent) -- Scrap Orbit: a ring of scrap lifts and starts to turn
+	local n = FxLib.pieces(6)
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local p = PIECE.scrap(1.6, if i % 2 == 0 then color else accent)
+		local low = feet + Vector3.new(math.cos(a) * 4, 0.2, math.sin(a) * 4)
+		local high = feet + Vector3.new(math.cos(a + 0.8) * 5, 2.4, math.sin(a + 0.8) * 5)
+		p.CFrame = CFrame.new(low) * CFrame.Angles(0, a, 0)
+		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+			CFrame = CFrame.new(high) * CFrame.Angles(a, a * 2, 0.4),
+		}):Play()
+		fade(p, 0.2, nil, 0.4)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 5, if anime(style) then WHITE else MAG_STEEL, 0.35, 0.1)
+end
+CAST.ripfield = function(o, _feet, d, style, color, accent) -- Plate Ripper: a red and blue field churns open ahead
+	local at = o + d * 4
+	for k = 0, 1 do
+		task.delay(k * 0.08, function()
+			disc(at, d, 2 + k * 1.6, if k == 0 then color else accent, 0.3, 0.15)
+		end)
+	end
+	local right = d:Cross(UP)
+	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
+	for side = -1, 1, 2 do
+		-- two field-line claws hook out at the aim
+		fieldArc(o + d * 1.2, at + right * side * 2.4, UP * side, 1.4, 6, 0.35, anime(style))
+	end
+	FxLib.emit("filing", MAG_IRON, at, 5)
+end
+CAST.repelpush = function(o, _feet, d, style, color, accent) -- Repel Wave: a red shove ring pushes out of both palms
+	local palm = o + d * 1.3
+	for k = 0, 2 do
+		local r = PIECE.ring(1.6 + k * 1.4, if k == 1 then accent else color)
+		r.Transparency = 0.15 + k * 0.15
+		fly(r, palm, palm + d * (5 + k * 4), 0.2 + k * 0.05, 0, k * 0.04, ACROSS)
+	end
+	if anime(style) then
+		speedLines(palm + d * 4, 1, WHITE, 6)
+	end
+	FxLib.emit("polar", color, palm, 3, d)
+end
+
+DASH.fieldline = function(from, to, style, color, accent) -- Magnetism: field lines arc over where the hero went
+	local d = to - from
+	local flat = Vector3.new(d.X, 0, d.Z)
+	local side = if flat.Magnitude > 1e-3 then flat.Unit:Cross(UP) else Vector3.new(1, 0, 0)
+	fieldArc(from, to, UP, math.min(6, d.Magnitude * 0.2), 8, 0.45, anime(style))
+	fieldArc(from, to, side, 2, 6, 0.35, false)
+	FxLib.emit("polar", color, from, 2)
+	FxLib.emit("polar", accent, to, 2)
+end
+
+SUPER.maelstrom = function(x) -- Magnetism Iron Maelstrom: a vortex of field lines crushes the block into a ball
+	local row = A.list.IronMaelstrom
+	local dur = (row and row.duration) or 3.4
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 1, 0)
+	local lift = (Config.Combat.magnet and Config.Combat.magnet.lift) or 16
+	local ballAt = floor + Vector3.new(0, lift, 0)
+	-- the vortex: rings of field lines turning and narrowing up into the ball, red under blue
+	local rings = MAG.vortexRings[QualityController.name] or MAG.vortexRings.medium
+	local start = os.clock()
+	local parts: { BasePart } = {}
+	for k = 1, rings do
+		local ring = part(
+			Vector3.new(0.3, 1, 1),
+			CFrame.new(floor),
+			if k % 2 == 0 then x.accent else x.color,
+			Enum.PartType.Cylinder
+		)
+		ring.Material = Enum.Material.ForceField
+		table.insert(parts, ring)
+	end
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
+		local t = os.clock() - start
+		if t >= dur then
+			conn:Disconnect()
+			for _, p in parts do
+				fade(p, 0.25)
+			end
+			return
+		end
+		local grip = math.clamp(t / dur, 0, 1)
+		for k, p in parts do
+			local h = (k - 0.5) / rings
+			local r = x.r * (1 - h * 0.8) * (1 - grip * 0.5)
+			p.Size = Vector3.new(0.3, r * 2, r * 2)
+			p.CFrame = CFrame.new(floor + Vector3.new(0, h * lift, 0))
+				* CFrame.Angles(0, t * (3 + k), 0)
+				* CFrame.Angles(0, 0, math.rad(90 + math.sin(t * 4 + k) * 8))
+		end
+	end))
+	-- the ball of scrap gathers over the centre, swelling as it takes the street
+	local core = part(Vector3.one * 2, CFrame.new(ballAt), MAG_IRON, Enum.PartType.Ball)
+	core.Material = Enum.Material.CorrodedMetal
+	TweenService:Create(core, TweenInfo.new(dur * 0.9, Enum.EasingStyle.Quad), { Size = Vector3.one * 9 })
+		:Play()
+	local nScrap = MAG.ball[QualityController.name] or MAG.ball.medium
+	for i = 1, FxLib.pieces(nScrap) do
+		local a = i / nScrap * math.pi * 2
+		local p = PIECE.scrap(2.4, if i % 2 == 0 then x.color else x.accent)
+		local out = Vector3.new(math.cos(a), 0, math.sin(a)) * x.r * 0.8
+		p.CFrame = CFrame.new(floor + out + Vector3.new(0, 1, 0))
+		TweenService:Create(
+			p,
+			TweenInfo.new(dur * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.05),
+			{ CFrame = CFrame.new(ballAt + out.Unit * 3) * CFrame.Angles(a, a * 2, a * 3) }
+		):Play()
+		fade(p, 0.2, nil, dur)
+	end
+	-- the crush: the ball slams down on the centre, the block buckles
+	task.delay(dur, function()
+		TweenService:Create(core, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = CFrame.new(floor + Vector3.new(0, 2, 0)),
+		}):Play()
+		fade(core, 0.4, nil, 0.3)
+		task.delay(0.18, function()
+			disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.1, if an then WHITE else x.color, 0.5, 0.6)
+			disc(floor + Vector3.new(0, 1, 0), UP, x.r * 0.7, x.accent, 0.4, 0.4)
+			bits(floor + Vector3.new(0, 3, 0), "scrap", 8, 2, 28, MAG_STEEL, x.style, 0.8, nil, 0.9)
+			FxLib.burst(x.c, x.r, "Magnet", x.color, true)
+			FxLib.dust(floor, x.r * 0.6, Color3.fromRGB(140, 135, 130))
+		end)
 	end)
 end
 SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over the street rips up the block, then bursts
