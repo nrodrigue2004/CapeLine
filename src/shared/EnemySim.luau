@@ -51,6 +51,7 @@ local StealthRules = if script
 	then require(script.Parent.StealthRules)
 	else (require :: any)("./StealthRules")
 
+local TimeRules = if script then require(script.Parent.TimeRules) else (require :: any)("./TimeRules")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -278,6 +279,7 @@ export type Sim = {
 	byId: { [number]: Enemy },
 	shots: { Shot },
 	blockers: { Blocker },
+	drags: { TimeRules.Zone }, -- Time (2026-11-21): Dilation Dome and Zero Hour slow or stop shots inside them
 	bombs: { Bomb },
 	zones: { Zone },
 	events: { any },
@@ -342,6 +344,7 @@ function EnemySim.new(config: any, opts: { [string]: any }?): Sim
 		byId = {},
 		shots = {},
 		blockers = {},
+		drags = {},
 		bombs = {},
 		zones = {},
 		events = {},
@@ -1088,6 +1091,21 @@ function EnemySim.hold(sim: Sim, id: number, heroId: number?)
 			e.vx, e.vy, e.vz = 0, 0, 0
 		end
 	end
+end
+
+-- Time (2026-11-21): shots inside this sphere move at `mult` of their speed until untilT (0 stops them in the air;
+-- their flying time waits too). solo: whose zone it is (like a blocker, only that key's shots)
+function EnemySim.addDrag(
+	sim: Sim,
+	x: number,
+	y: number,
+	z: number,
+	r: number,
+	untilT: number,
+	mult: number,
+	solo: number?
+)
+	table.insert(sim.drags, { x = x, y = y, z = z, r = r, untilT = untilT, mult = mult, solo = solo })
 end
 
 -- Snow Wall pieces stop enemy shots
@@ -2981,17 +2999,21 @@ local function stepShots(sim: Sim, heroes: { Hero }, dt: number)
 			table.remove(sim.blockers, i)
 		end
 	end
+	TimeRules.sweep(sim.drags, now)
+	local dragging = #sim.drags > 0
 	local i = 1
 	while i <= #sim.shots do
 		local s = sim.shots[i]
-		if s.home and s.turn then
-			EnemySim.steer(s, heroes, dt)
+		-- a Time zone slows (or stops) the shot and its flying time with it
+		local sdt = if dragging then dt * TimeRules.dragAt(sim.drags, s.x, s.y, s.z, now, s.solo) else dt
+		if s.home and s.turn and sdt > 0 then
+			EnemySim.steer(s, heroes, sdt)
 		end
 		local ox, oy, oz = s.x, s.y, s.z
-		s.x += s.vx * dt
-		s.y += s.vy * dt
-		s.z += s.vz * dt
-		s.life -= dt
+		s.x += s.vx * sdt
+		s.y += s.vy * sdt
+		s.z += s.vz * sdt
+		s.life -= sdt
 		local done = s.life <= 0
 		-- a wall on the way stops it there, before any hero past the wall is checked (a thin tunnel wall
 		-- too: the path is looked at every 1.5 studs, not only where the shot ends up)

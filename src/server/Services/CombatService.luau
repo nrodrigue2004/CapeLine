@@ -41,6 +41,7 @@ local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
+local TimeRules = require(Shared:WaitForChild("TimeRules"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -61,6 +62,9 @@ CombatService.reviveHook = nil :: ((any, Vector3, number) -> ())?
 
 -- MinionService sets this: a cast with `minions` (Sprout Brood, Elderwood Rising) raises them where it lands
 CombatService.summonHook = nil :: ((any, any, number, Vector3) -> ())?
+
+-- TimeService sets this: Rewind takes the hero back along its own trail (true when it went; Time, 2026-11-21)
+CombatService.rewindHook = nil :: ((any, any, any) -> boolean)?
 
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
@@ -266,6 +270,9 @@ local function pvpStatus(
 )
 	local K8 = Config.Pvp.knock
 	local resist = 1 - Formulas.ccMultiplier(Config, target.stats.Resolve * Config.Pvp.minorScale)
+	if eff.pvpCC then
+		dur = math.min(dur, eff.pvpCC) -- Frozen Moment, Zero Hour: a player is never held longer (Time, 2026-11-21)
+	end
 	if KNOCK_KINDS[kind] then
 		local move: Vector3
 		local time = 0.35
@@ -290,7 +297,7 @@ local function pvpStatus(
 			end
 		end
 	elseif kind == "slow" then
-		HeroService.cc(target, "slow", dur * ccMult(hero), eff.slow or 0.6, resist)
+		HeroService.cc(target, "slow", dur * ccMult(hero), eff.pvpSlow or eff.slow or 0.6, resist)
 	elseif kind == "stun" or kind == "root" or kind == "float" then
 		HeroService.cc(target, kind, dur * ccMult(hero), nil, resist)
 	end
@@ -513,6 +520,11 @@ shareLinked = function(hero: any, id: number, dealt: number)
 	sharing = false
 end
 
+-- Time (2026-11-21): a frozen robot's banked hits (Frozen Moment, Zero Hour: Shared.TimeRules) and rusted robots
+-- (Rust of Ages: they take `value` more damage until `untilT`). Robots only, never players.
+local banks: { [number]: TimeRules.Bank } = {}
+local rusted: { [number]: { untilT: number, value: number } } = {}
+
 local function applyHit(
 	hero: any,
 	eff: any,
@@ -545,6 +557,10 @@ local function applyHit(
 		from = from,
 	})
 	dmg *= gmult * BlockService.robotMult(hero, cand.id, from) -- H5: the nemesis's plates, cloak, weak point
+	local rust = rusted[cand.id]
+	if rust and os.clock() < rust.untilT then
+		dmg *= 1 + rust.value -- Rust of Ages: the aged armour gives
+	end
 	if gblocked then
 		noStatus = true -- a blocked hit pushes nothing
 	end
@@ -557,6 +573,7 @@ local function applyHit(
 		flag = gflag
 	end
 	shareLinked(hero, cand.id, dealt or 0)
+	TimeRules.bankHit(banks, cand.id, dealt or 0, os.clock()) -- a frozen robot stores the hit (Time)
 	table.insert(r.h, {
 		cand.id,
 		math.floor(dealt + 0.5),
@@ -666,6 +683,82 @@ local function hitArea(
 		applyHit(hero, eff, r, c, coeff, true, center, nil, noStatus)
 	end
 	return #list
+end
+
+-- Time (2026-11-21): a frozen moment breaks. Everything the robot stored lands at once (its bank's share, drawn as a
+-- crit), then the move's own release hit (stasisCoeff; with stasisRadius a burst on everything round it) and the
+-- ground and walls round it crack. r: the record to draw into (a field's end shares its own), or nil for a new one.
+-- Returns how many it hit.
+local STASIS_MARK = -2 -- r.x on an END record: devices draw the moment breaking (Fx.TimeFx)
+local function releaseBank(hero: any, eff: any, num: number, id: number, r: any?): number
+	local amount = TimeRules.bankRelease(banks, id)
+	local c = candOf(id)
+	if not c or not hero.alive then
+		return 0
+	end
+	local at = Vector3.new(c.x, c.y, c.z)
+	local radius = eff.stasisRadius or 6
+	local rec = r
+	if not rec then
+		rec = record(hero, num, 0, K.END, at, Vector3.new(0, 1, 0))
+		rec.c, rec.r, rec.x = at, radius, STASIS_MARK
+	end
+	local n = 0
+	if amount > 0 then
+		local killed, e, dealt, flag = EnemyService.damage(id, amount, hero.id, nil)
+		if e then
+			n += 1
+			table.insert(rec.h, {
+				id,
+				math.floor(dealt + 0.5),
+				1,
+				if killed then 1 else 0,
+				e.x,
+				e.y,
+				e.z,
+				flag,
+			})
+			if killed then
+				HeroService.gainMeter(hero, "kill", 1)
+				CombatService.Killed:Fire(hero, e)
+			end
+		end
+	end
+	if eff.stasisCoeff and not r then
+		local burst = { set = eff.set, slot = eff.slot }
+		if eff.stasisRadius then
+			n += hitArea(hero, burst, rec, at, radius, eff.stasisCoeff, true)
+		else
+			local c2 = candOf(id)
+			if c2 then
+				applyHit(hero, burst, rec, c2, eff.stasisCoeff, true, at, nil, true)
+				n += 1
+			end
+		end
+		structural({ structDmg = DS.slotStruct.skill or 0, slot = "skill" }, at, radius, 2, hero)
+	end
+	return n
+end
+
+-- A robot frozen by a Time move starts banking (robots only; a stun it shrugged off, a boss's, opens none).
+-- timed: Frozen Moment's own release when the stun ends; a field's banks are released by the field's end
+local function freezeBank(hero: any, eff: any, num: number, id: number, untilT: number, timed: boolean)
+	if id > PVP_BASE then
+		return
+	end
+	local e = EnemyService.get(id)
+	if not (e and e.alive and Status.has(e.status, "stun", os.clock())) then
+		return
+	end
+	local _, made = TimeRules.bankOpen(banks, id, hero.id, eff.stasis or 0.5, untilT)
+	if made and timed then
+		after(math.max(0.05, untilT - os.clock()), function()
+			local n = releaseBank(hero, eff, num, id)
+			if n > 0 then
+				HeroService.gainMeter(hero, "skillHit", n)
+			end
+		end)
+	end
 end
 
 -- A perk burst around a point (Quakeheel, Echo Trail), drawn like an area hit of the hero's basic.
@@ -889,6 +982,23 @@ local function applyBuff(hero: any, eff: any, r: any)
 		if eff.staminaFree then
 			MoveGuard.freeStamina(h, os.clock() + eff.duration)
 			HeroService.buff(h, "zeroG", 1, eff.duration)
+		end
+	end
+	if eff.cdCut then
+		-- Borrowed Time (Quickening's capstone, Time 2026-11-21): every running skill cooldown of each hero reached
+		-- loses cdCut s (never a super, never Quickening itself)
+		local now = os.clock()
+		for _, h in targets do
+			for id, at in h.cooldowns.readyAt do
+				local row = A.list[id]
+				if row and row.slot == "skill" and not row.weapon and id ~= eff.id and at > now then
+					local cut = math.min(eff.cdCut, at - now)
+					Cooldowns.reduce(h.cooldowns, id, cut)
+					if h.player then
+						Net.fire("CooldownCut", h.player, row.num, cut)
+					end
+				end
+			end
 		end
 	end
 	r.dur = eff.duration
@@ -1137,8 +1247,41 @@ local function resolve(
 		applyHit(hero, eff, r, h.c, h.coeff, h.primary, from, knockDir)
 	end
 	gainFor(hero, eff, #plan.hits)
+	if eff.stasis and not plan.field then
+		-- Frozen Moment (Time, 2026-11-21): the robots it froze bank every hit until the stun ends, then it all lands
+		for _, h in plan.hits do
+			freezeBank(hero, eff, num, h.c.id, now + (eff.statusDur or 2), true)
+		end
+	end
+	if eff.rust then
+		-- Rust of Ages (Time): the robots it aged take more damage for rustDur s and decay rustTicks times
+		local ids = {}
+		for _, h in plan.hits do
+			if h.c.id < PVP_BASE then
+				table.insert(ids, h.c.id)
+				rusted[h.c.id] = { untilT = now + (eff.rustDur or 4), value = eff.rust }
+			end
+		end
+		if #ids > 0 and (eff.rustCoeff or 0) > 0 then
+			local decay = { set = eff.set, slot = eff.slot }
+			for k = 1, eff.rustTicks or 3 do
+				after(k, function()
+					if not hero.alive then
+						return
+					end
+					local r2 = record(hero, num, seq, K.TICK, origin, dir)
+					for _, id in ids do
+						local c = candOf(id)
+						if c then
+							applyHit(hero, decay, r2, c, eff.rustCoeff, true, origin, nil, true)
+						end
+					end
+				end)
+			end
+		end
+	end
 	-- structure damage where it lands (leaps and throws land later, below)
-	if BuildingState.castStruct(plan.shape, plan.cx ~= nil) and structOf(eff) > 0 then
+	if BuildingState.castStruct(plan.shape, plan.cx ~= nil) and structOf(eff) > 0 and not eff.structAtEnd then
 		local at = if plan.cx
 			then Vector3.new(plan.cx, plan.cy, plan.cz)
 			elseif plan.ex then Vector3.new(plan.ex, plan.ey, plan.ez)
@@ -1207,9 +1350,29 @@ local function resolve(
 		local pos = Vector3.new(f.x, f.y, f.z)
 		addField(hero, eff, num, pos, f.follow, eff.duration)
 		r.c, r.r, r.dur, r.f = pos, eff.radius, eff.duration, if f.follow then 1 else 0
+		if eff.drag ~= nil then
+			-- Dilation Dome, Zero Hour (Time): the robots' shots inside crawl or stop (EnemySim drag zones)
+			EnemyService.addDrag(
+				pos,
+				eff.radius or 10,
+				now + eff.duration,
+				eff.drag,
+				EnemyService.soloKey(hero)
+			)
+		end
 	end
 	if plan.buff then
 		applyBuff(hero, eff, r)
+		if eff.rewind and CombatService.rewindHook and not CombatService.rewindHook(hero, eff, r) then
+			-- nothing to go back to yet (just arrived, respawned, teleported): the cooldown comes back
+			local left = Cooldowns.left(hero.cooldowns, eff.id, os.clock())
+			if left > 1 then
+				Cooldowns.reduce(hero.cooldowns, eff.id, left - 1)
+				if hero.player then
+					Net.fire("CooldownCut", hero.player, num, left - 1)
+				end
+			end
+		end
 	end
 	if plan.pieces then
 		if plan.shape == "wall" then
@@ -1704,6 +1867,12 @@ local function stepFields(now: number)
 			end
 			for _, c in inside do
 				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, nil)
+				if eff.stasis and c.id < PVP_BASE then
+					-- Zero Hour (Time): every frozen robot banks what it takes until time starts again
+					freezeBank(hero, eff, f.num, c.id, f.untilT, false)
+					f.banked = f.banked or {}
+					f.banked[c.id] = true
+				end
 			end
 			if eff.allyHeal then
 				-- Healing Rain, Ward Totem, Fix-It Drone: heroes inside heal a part of their health each tick
@@ -1734,9 +1903,20 @@ local function stepFields(now: number)
 		end
 		if now >= f.untilT then
 			table.remove(fields, i)
+			if eff.structAtEnd and hero.alive then
+				-- Zero Hour: the frozen block breaks all at once as time starts again
+				structural(eff, f.pos, f.radius, 1, hero)
+			end
 			if eff.endCoeff or eff.endStatus then
 				local r = record(hero, f.num, 0, K.END, f.pos, Vector3.new(0, 1, 0))
 				r.c, r.r = f.pos, f.radius
+				if f.banked then
+					-- Zero Hour: time starts again and everything stacked lands at once
+					for id in f.banked do
+						releaseBank(hero, eff, f.num, id, r)
+					end
+					r.x = STASIS_MARK
+				end
 				for _, c in CastPlan.area(f.pos.X, f.pos.Y, f.pos.Z, f.radius, cands(hero), nil) do
 					applyHit(hero, eff, r, c, eff.endCoeff or 0, true, f.pos, nil, true)
 					if eff.endStatus then
@@ -1773,6 +1953,16 @@ local function sweepStale(now: number)
 	for id, untilT in raftUntil do
 		if now >= untilT then
 			raftUntil[id] = nil
+		end
+	end
+	for id, rs in rusted do
+		if now >= rs.untilT then
+			rusted[id] = nil
+		end
+	end
+	for id, b in banks do
+		if now > b.untilT + 2 then
+			banks[id] = nil -- its robot or hero went before the release (never left to grow)
 		end
 	end
 end

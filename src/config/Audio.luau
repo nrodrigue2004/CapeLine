@@ -456,6 +456,31 @@ local Audio = {
 				{ range = 60, clip = "Spirit_charge", clipPitch = 0.8 }
 			),
 		},
+		-- Time (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a clock's tick and tock, a great
+		-- bell for Zero Hour, a winding spring for the charge; art/audio/build.py P["Time"], then a Hits upload;
+		-- Tasks.md), it plays other recordings at its own pitch: a low bright ping for casts, a deep slow bell for Zero
+		-- Hour, a high dry tick for hits, a low rising wind-up for the charge
+		Time = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.35,
+				0.7,
+				{ range = 100, vary = 0.06, clip = "Light_cast", clipPitch = 0.7 }
+			),
+			super = s(
+				"electronicpingshort.wav",
+				0.9,
+				0.4,
+				{ range = 280, clip = "Light_super", clipPitch = 0.5 }
+			),
+			hit = s(
+				"electronicpingshort.wav",
+				0.3,
+				1.9,
+				{ range = 80, vary = 0.1, clip = "Mind_hit", clipPitch = 1.6 }
+			),
+			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60, clip = "Mind_charge", clipPitch = 0.6 }),
+		},
 		Pulse = {
 			cast = s("action_falling.mp3", 0.45, 0.6, { range = 100, vary = 0.08 }),
 			super = s("action_falling.mp3", 0.9, 0.25, { range = 240 }),

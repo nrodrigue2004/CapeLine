@@ -1311,6 +1311,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Spirit = { aimed = "sweep", around = "raise", self = "raise", move = "lunge" },
 	Light = { aimed = "blast2", around = "raise", self = "raise", move = "lunge" },
 	Nature = { aimed = "brambleWhip", around = "pollenBloom", self = "heartwoodVow", move = "petalRise" },
+	Time = { aimed = "momentLock", around = "domeSpread", self = "quickenWind", move = "skipBlink" },
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
 
@@ -1475,6 +1476,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	PollenBurst = "pollenBloom",
 	HeartwoodBloom = "heartwoodVow",
 	ElderwoodRising = "elderwoodCall",
+	-- Time (2026-11-21)
+	SkipAhead = "skipBlink",
+	DilationDome = "domeSpread",
+	FrozenMoment = "momentLock",
+	Rewind = "rewindTurn",
+	Quickening = "quickenWind",
+	RustOfAges = "rustBreath",
+	ZeroHour = "zeroHour",
 }
 HeroAnim.ABILITY_CLIPS = ABILITY_CLIPS
 
@@ -1499,6 +1508,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Spirit = { "spiritJab", "spiritJabL" },
 	Light = { "lance", "lanceL" },
 	Nature = { "thornFlick", "thornFlickL" },
+	Time = { "tickFlick", "tickFlickL" },
 }
 HeroAnim.BASIC_CLIPS = BASIC_CLIPS
 

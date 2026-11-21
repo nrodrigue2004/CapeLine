@@ -39,6 +39,7 @@ local PvpClient = require(script.Parent.PvpClient)
 local HeroAnimator = require(script.Parent.HeroAnimator)
 local State = require(script.Parent.Parent.State)
 local CombatFx = require(script.Parent.Parent.Fx.CombatFx)
+local TimeFx = require(script.Parent.Parent.Fx.TimeFx) -- the Time path's own moments (2026-11-21)
 local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
@@ -627,6 +628,11 @@ local function onResult(list: { any })
 			local fxSet = CombatFx.setOf(row)
 			local color = CombatFx.colorOf(fxSet, r.a)
 			local kind = r.k
+			-- the Time path's drag zones, grey stops, rewind trails and breaking moments (2026-11-21)
+			if row.set == "Time" and TimeFx.result(row, r, K.CAST, K.END) and kind == K.END then
+				hitPause(0.08) -- your frozen moment breaks: a beat of hit-stop
+				CameraController.punch(0.06)
+			end
 			if kind == K.CAST and not mine then
 				Juice.fire(castSound(row.slot), r.o, { mine = false, userId = r.a })
 				if row.slot ~= "basic" then
