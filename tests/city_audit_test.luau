@@ -149,6 +149,9 @@ return function(T: any)
 					or BuildingState.LANDS[a.shape] == true
 					or a.dropCoeff ~= nil
 					or a.tickStruct ~= nil
+					-- Material Skin (Mimic, 2026-11-21): a buff whose slap hits and breaks what it touched
+					-- (CombatService.applyBuff: hitArea and structural at the touch point)
+					or a.skin == true
 				if dmg <= 0 or not lands then
 					table.insert(bad, id .. " (" .. tostring(a.shape) .. ")")
 				end

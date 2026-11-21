@@ -7554,7 +7554,7 @@ test(
 test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 200, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 208, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -7899,6 +7899,7 @@ test(
 			chimera = "field", -- Morph (2026-11-21)
 			pagetear = "field", -- Reality (2026-11-21)
 			maelstrom = "field", -- Magnetism (2026-11-21)
+			grandmimic = "field", -- Mimic (2026-11-21)
 		}
 		local paths, elements, tuples, looks = 0, {}, {}, {}
 		for set in A.setColor do
@@ -7979,7 +7980,7 @@ test(
 				end
 			end
 		end
-		check(paths == 25, "25 paths")
+		check(paths == 26, "26 paths")
 		-- CombatFx draws every name the rows may use
 		local src = clientSources()["src/client/Fx/CombatFx.luau"]
 		local function drawn(prefix, list)
@@ -10144,7 +10145,7 @@ test("Lore 4: the evil twin copies its hero's look bytes and fights with its pat
 			check(e.maxHealth == Formulas.enemyHealth(Config, "EvilTwin", 12), path .. " twin HP")
 		end
 	end
-	check(n == 25, "all 25 paths")
+	check(n == 26, "all 26 paths")
 	check(
 		FakeRules.styleOf(Config, "Titan") == "smasher" and FakeRules.styleOf(Config, "Shadow") == "striker",
 		"melee paths"
