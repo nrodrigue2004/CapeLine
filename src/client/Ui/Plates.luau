@@ -79,7 +79,8 @@ local function refresh(p: Player)
 		return
 	end
 	-- a hero in another phase (a private mission run's, or the open world's seen from inside one) has no plate here
-	pl.bb.Enabled = PhaseClient.seesPlayer(p)
+	-- a cloaked Rogue (stealth, 2026-11-21) shows its plate only to its squad (enemies see the shimmer, StealthFx)
+	pl.bb.Enabled = PhaseClient.seesPlayer(p) and (p:GetAttribute("Cloaked") ~= true or SquadClient.isMate(p))
 	local bits = {}
 	local rank = PvpClient.fameRank(p)
 	local side = p:GetAttribute("PvpSide") or p:GetAttribute("Side")
@@ -237,6 +238,7 @@ local function watch(p: Player)
 			"SquadSlot",
 			"Sidekick",
 			"Phase",
+			"Cloaked",
 		}
 	do
 		p:GetAttributeChangedSignal(attr):Connect(function()

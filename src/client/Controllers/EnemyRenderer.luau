@@ -2302,6 +2302,19 @@ function EnemyRenderer.extra(id: number): number
 	return if body then body.extra else 0
 end
 
+-- A drawn robot's state on the wire (EnemySim: 1 Patrol, 2 Chase, 3 Attack, 4 Flee, 5 Dead), 0 when not drawn
+-- (stealth, 2026-11-21: StealthClient offers a takedown only on an unaware one)
+function EnemyRenderer.stateOf(id: number): number
+	local body = live[id]
+	return if body and body.state then body.state else 0
+end
+
+-- The model a drawn robot's head is in, for the "?" and "!" over it (StealthFx), or nil
+function EnemyRenderer.headOf(id: number): BasePart?
+	local body = live[id]
+	return body and (body.byName.Head or body.model.PrimaryPart)
+end
+
 local function onDelta(b: buffer)
 	local seq, t, rows = EnemyBuffer.decode(b)
 	if seq <= lastSeq and lastSeq - seq < 1000 then

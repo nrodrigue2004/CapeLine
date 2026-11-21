@@ -236,7 +236,7 @@ local function useGadget(player: Player, aim: Vector3)
 		HeroService.buff(hero, "shield", math.floor(hero.maxHealth * row.shield + 0.5), row.duration)
 		target = pos
 	elseif kind == "Decoy" then
-		local decoy = HeroService.addDecoy(pos, row.duration, EnemyService.soloKey(hero))
+		local decoy = HeroService.addDecoy(pos, row.duration, EnemyService.soloKey(hero), hero)
 		for _, c in EnemyService.candidatesFor(hero) do
 			if (Vector3.new(c.x, c.y, c.z) - pos).Magnitude <= row.radius then
 				EnemyService.applyStatus(c.id, "taunt", row.duration, { src = decoy })

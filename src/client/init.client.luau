@@ -78,6 +78,9 @@ local SetMotion = require(Fx.SetMotion)
 local ChargeFx = require(Fx.ChargeFx) -- H2: charge-up powers
 local ThrowClient = require(Controllers.ThrowClient) -- H3: pick up and throw
 local LockClient = require(Controllers.LockClient) -- nate's playtest 2026-11-19: soft and hard lock-on
+local StealthClient = require(Controllers.StealthClient) -- 2026-11-21: sneak, takedowns, the Rogue's cloak
+local StealthFx = require(Fx.StealthFx)
+local StealthHud = require(Ui.StealthHud)
 local ThrowFx = require(Fx.ThrowFx)
 local CraterDecor = require(Fx.CraterDecor) -- lore step 9: the Crater's loose lab debris, per preset
 local TravelClient = require(Controllers.TravelClient)
@@ -232,6 +235,7 @@ SetMotion.init()
 ChargeFx.init()
 ThrowClient.init() -- after BlockClient: it wraps CombatClient.blocked
 LockClient.init() -- after CombatClient and WorldFx: it aims casts (CombatClient.lockAim) and frames the camera
+StealthClient.init() -- after ThrowClient: it wraps CombatClient.blocked and owns B while a takedown prompt shows
 ThrowFx.init()
 CraterDecor.init()
 HeroAnimator.init()
@@ -283,6 +287,8 @@ NewsHud.init()
 FinisherFx.init()
 ImpactFrameFx.init()
 KoFx.init() -- first-30: a robot you take down lands as the big blow
+StealthFx.init() -- after ImpactFrameFx and HeroAnimator
+StealthHud.init()
 GuideClient.init()
 MoveTutor.init()
 Journal.init()
