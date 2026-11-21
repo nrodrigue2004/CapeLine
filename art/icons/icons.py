@@ -48,6 +48,7 @@ import symbols_rework  # noqa: E402,F401  (Space and Soul, the Pulse and Spirit 
 import symbols_weapons  # noqa: E402,F401  (the arsenal 4's weapons, 2026-11-21)
 import symbols_rogue  # noqa: E402,F401  (Marksman, Engineer, Trickster: the Rogue rework, 2026-11-21)
 import symbols_dark  # noqa: E402,F401  (the Dark path's symbols, 2026-11-21)
+import symbols_sound  # noqa: E402,F401  (the Sound path's symbols, 2026-11-21)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -160,6 +161,9 @@ ABILITY = {
     # Dark (2026-11-21, the Mystic's sixth path)
     "GloomSpike": "d_gloomspike", "UmbraWalk": "d_umbrawalk", "UmbralLegion": "d_legion", "InkGrasp": "d_grasp",
     "DreadPulse": "d_dread", "PitchVeil": "d_veil", "NightSiphon": "d_siphon", "Nightfall": "d_nightfall",
+    # Sound (2026-11-21, the Elemental's seventh path)
+    "SonicClap": "so_clap", "Supersonic": "so_supersonic", "BassDrop": "so_bassdrop", "ShatterShriek": "so_shriek",
+    "Resonance": "so_resonance", "EchoPulse": "so_echo", "SonicShield": "so_shield", "Bassquake": "so_bassquake",
 }
 
 WEAPON = {
@@ -220,6 +224,7 @@ PATH_BG = {
     "Light": (250, 210, 80), "Beast": (130, 175, 40), "Nature": (45, 160, 70),
     "Time": (70, 95, 150),
     "Dark": (100, 40, 150),
+    "Sound": (150, 45, 190),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -315,6 +320,11 @@ def motif(path, S, c):
         for x, h in ((20, 16), (34, 26), (50, 12), (66, 30), (80, 18)):
             S.line([(x, 0), (x, h)], 6, c)
             S.circle(x, h + 2, 5, c)
+    elif path == "Sound":
+        # equalizer bars standing along the disc's bottom rim
+        for i, h in enumerate((10, 18, 26, 16, 22, 12, 20)):
+            x = 14 + i * 11
+            S.rect(x, 96 - h, x + 7, 96, c, 2)
     elif path == "weapon":
         for i in range(-2, 4):
             S.line([(i * 30 - 10, 104), (i * 30 + 50, -4)], 7, c)
@@ -697,7 +707,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 168, len(abil)
+    assert len(abil) == 176, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -709,7 +719,9 @@ def build():
     time_set = [a for a in abil if 152 < a["num"] <= 160]
     # and the Dark path (num 161 to 168, 2026-11-21) on its own fresh sheet after every sheet before it (the Rogue
     # rework's too), so every uploaded sheet stays byte-identical
-    dark_set = [a for a in abil if a["num"] > 160]
+    dark_set = [a for a in abil if 160 < a["num"] <= 168]
+    # and the Sound path (num 169 to 176, 2026-11-21) on its own fresh sheet after Dark's, the same way
+    sound_set = [a for a in abil if a["num"] > 168]
     assert len(weps) == 40, len(weps)
     # the first 36 weapons keep their cells on sheet 3; the arsenal 4 (2026-11-21) go on a fresh last sheet
     new_weps = [w for w in weps if w[0] > 36]
@@ -836,6 +848,14 @@ def build():
         cells_dark.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     assert len(cells_dark) == 8, [c[1] for c in cells_dark]
     placed += [(dark_at + i, c) for i, c in enumerate(cells_dark)]
+    # the Sound path (2026-11-21) on a fresh sheet after Dark's
+    sound_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_sound = []
+    for a in sound_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells_sound.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
+    assert len(cells_sound) == 8, [c[1] for c in cells_sound]
+    placed += [(sound_at + i, c) for i, c in enumerate(cells_sound)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -852,7 +872,7 @@ def build():
         img.save(os.path.join(out_dir, name), optimize=True)
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
-    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark)
+    contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

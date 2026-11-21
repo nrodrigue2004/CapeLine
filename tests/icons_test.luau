@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 168, "168 powers (got " .. n .. ")")
+		check(n == 176, "176 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
@@ -116,7 +116,10 @@ return function(T: any)
 		-- the arsenal 4 weapons (2026-11-21) on another (13); the Rogue rework (2026-11-21) moves 24 powers to new
 		-- cells on sheet 14 (tests/rogue_rework_test.luau): still one cell a key; the Dark path's 8 (2026-11-21) on
 		-- another (15)
-		check(count == 203 + 129 + 8 + 8 + 8 + 4 + 8, "368 cells (got " .. count .. ")")
+		check(
+			count == 203 + 129 + 8 + 8 + 8 + 4 + 8 + 8,
+			"376 cells: Sound's 8 on sheet 16 (got " .. count .. ")"
+		)
 		for _, wid in { 37, 38, 39, 40 } do
 			check(
 				IC.weapon[wid][1] == 13 and #IC.sheets >= 14,

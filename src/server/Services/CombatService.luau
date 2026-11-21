@@ -1530,7 +1530,7 @@ local function resolve(
 			end
 		end
 		r.x, r.dur = n, eff.reveal or eff.exposeDur
-		if hero.player and math.random() < Config.Analytics.castSample then
+		if hero.player and Config.Analytics.castSample > math.random() then -- sampled like casts
 			-- how many robots one echo finds (tunes its radius and the reveal cap)
 			Analytics.event(hero.player, "sound_echo", n, { SoundRules.foundBucket(n) })
 		end

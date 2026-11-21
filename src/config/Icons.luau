@@ -23,6 +23,7 @@ return {
 		{ file = "icons_13.png", id = 118313108981731 },
 		{ file = "icons_14.png", id = 137550606071714 },
 		{ file = "icons_15.png", id = 79528977715289 },
+		{ file = "icons_16.png", id = 0 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -194,6 +195,14 @@ return {
 		PitchVeil = { 15, 5 },
 		NightSiphon = { 15, 6 },
 		Nightfall = { 15, 7 },
+		SonicClap = { 16, 0 },
+		Supersonic = { 16, 1 },
+		BassDrop = { 16, 2 },
+		ShatterShriek = { 16, 3 },
+		Resonance = { 16, 4 },
+		EchoPulse = { 16, 5 },
+		SonicShield = { 16, 6 },
+		Bassquake = { 16, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

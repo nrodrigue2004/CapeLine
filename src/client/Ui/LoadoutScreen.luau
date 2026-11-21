@@ -43,6 +43,7 @@ local beamButton: TextButton -- eye beams (2026-11-21): BEAMS: HANDS / BEAMS: EY
 local viewSet = "Volt"
 local tabsFrame: Frame? = nil
 local buildTabs: () -> ()
+local sizeTabs: () -> ()
 local draft = { set = "Volt", skills = {} :: { string }, super = nil :: string? }
 local draftIndex = 1
 local selectedSlot = 1 -- 1..4 skills, 5 super
@@ -620,6 +621,41 @@ end
 
 -- one tab per path of the hero's archetype (rebuilt when the archetype changes)
 local tabsClass: string? = nil
+-- The path tabs' layout. They share one row evenly; on a phone, when one row would make a tab narrower than a thumb
+-- (the Elemental's 7 since Sound, 2026-11-21, beside the loadout column), the tabs take two rows instead and the
+-- cards move down by one row.
+local TAB_GAP = 6
+local TAB_H = 40
+local tabsList: UIListLayout? = nil
+sizeTabs = function()
+	local frame = tabsFrame
+	if not frame or not tabsClass then
+		return
+	end
+	local paths = AbilityRules.paths(Config, tabsClass)
+	local n = #paths
+	local compact = Kit.compact()
+	local fair = frame.AbsoluteSize.X / math.max(5, n) - TAB_GAP
+	local twoRows = compact and n > 5 and fair < Config.Ui.phone.minTap + 8
+	local perRow = if twoRows then math.ceil(n / 2) else math.max(5, n)
+	local extra = if twoRows then TAB_H + 4 else 0
+	if tabsList then
+		tabsList.Parent = if twoRows then nil else frame
+	end
+	for i, set in paths do
+		local b = tabButtons[set]
+		if b then
+			local row, col = (i - 1) // perRow, (i - 1) % perRow
+			b.Size = UDim2.new(1 / perRow, -TAB_GAP, 0, TAB_H)
+			b.Position = if twoRows then UDim2.new(col / perRow, 0, 0, row * (TAB_H + 4)) else UDim2.new()
+		end
+	end
+	frame.Size = UDim2.new(frame.Size.X.Scale, frame.Size.X.Offset, 0, TAB_H + extra)
+	if compact and grid then
+		grid.Position = UDim2.fromOffset(10, 94 + extra)
+		grid.Size = UDim2.new(1, -330, 1, -100 - extra)
+	end
+end
 buildTabs = function()
 	local classId = State.hero.classId
 	if not tabsFrame or tabsClass == classId then
@@ -631,12 +667,11 @@ buildTabs = function()
 	end
 	table.clear(tabButtons)
 	local paths = AbilityRules.paths(Config, classId)
-	local w = 1 / math.max(5, #paths)
 	for i, set in paths do
 		local b = Kit.button({
 			Text = string.upper(A.setName[set] or set),
 			LayoutOrder = i,
-			Size = UDim2.new(w, -6, 1, 0),
+			Size = UDim2.new(1 / math.max(5, #paths), -6, 1, 0), -- sizeTabs lays the row out (two rows on a narrow phone)
 			TextWrapped = true, -- phone pass: two lines on a narrow tab
 			maxText = 18,
 		}, function()
@@ -646,6 +681,7 @@ buildTabs = function()
 		b.Parent = tabsFrame
 		tabButtons[set] = b
 	end
+	sizeTabs()
 	-- side-content: the MOBILITY tab sits in the header row, left of X (the path tabs keep their whole row on a phone)
 	local T = Config.Ui.touchTarget
 	local mb = Kit.button({
@@ -925,9 +961,10 @@ function LoadoutScreen.init()
 	tabs.Position = UDim2.fromOffset(10, 48)
 	local tl = Instance.new("UIListLayout")
 	tl.FillDirection = Enum.FillDirection.Horizontal
-	tl.Padding = UDim.new(0, 6)
+	tl.Padding = UDim.new(0, TAB_GAP)
 	tl.SortOrder = Enum.SortOrder.LayoutOrder
 	tl.Parent = tabs
+	tabsList = tl
 	tabs.Parent = panel
 	tabsFrame = tabs
 	-- the cards
@@ -1117,6 +1154,7 @@ function LoadoutScreen.init()
 		else
 			tabs.Size = UDim2.new(1, -20, 0, 40)
 			grid.Size = UDim2.new(1, -20, 1, -250)
+			grid.Position = UDim2.fromOffset(10, 94)
 			bottom.Position = UDim2.new(0, 10, 1, -152)
 			bottom.Size = UDim2.new(1, -20, 0, 150)
 			budget.Size = UDim2.new(1, -360, 0, 36)
@@ -1131,6 +1169,7 @@ function LoadoutScreen.init()
 			saveB.Size = UDim2.fromOffset(150, 44)
 			saveB.Position = UDim2.new(1, -154, 1, -46)
 		end
+		sizeTabs()
 	end
 	place()
 	Kit.LayoutChanged:Connect(function()

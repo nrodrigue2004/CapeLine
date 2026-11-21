@@ -4825,4 +4825,149 @@ C.nightfallHand = S({
 	dip = -1.4,
 })
 
+-- Sound (Elemental, 2026-11-21): punchy, on the beat; the hero moves like a DJ and a drummer. Sonic Clap claps
+-- both palms together out in front and pops them apart; Supersonic tucks low with the arms swept back like a jet,
+-- then throws the chest forward; Bass Drop jumps the shoulders up and stamps one foot down hard with both fists
+-- driven at the ground; Shatter Shriek leans back with the hands cupped at the mouth, then throws the head and chest
+-- forward into the scream; Resonance holds one arm up high like striking a tuning fork, then swings it level at the
+-- aim; Echo Pulse touches two fingers to the temple and sweeps the other arm flat round the hero; Sonic Shield
+-- crosses both arms in front and throws them wide; Bassquake crouches with both fists raised, then drops into a
+-- wide squat and slams both fists down like hitting the biggest drum.
+C.clapPop = S({
+	dur = 0.36,
+	a = 0.3,
+	c = 0.46,
+	R = { w = { 80, 0, -30 }, h = { 82, 0, 16 }, f = { 30, 0, 20 }, e = { 70, 10, 10 }, wr = { 0, 0, 40 } },
+	L = { w = { 80, 0, 30 }, h = { 60, 0, -36 }, f = { 20, 0, -30 }, e = { 70, 10, 10 } },
+	waist = { { 6, 10, 0 }, { -10, -14, 0 }, { -8, -10, 0 } },
+	neck = { { 8, 0, 0 }, { -6, 0, 0 } },
+	legs = "set",
+	dip = -0.3,
+})
+C.clapPopL = HeroMoves.mirror(C.clapPop)
+C.machTuck = S({
+	dur = 0.55,
+	a = 0.4,
+	c = 0.5,
+	f = 0.85,
+	R = { w = { -40, 0, 10 }, h = { -50, 0, 30 }, f = { -60, 0, 40 }, e = { 20, 0, 10 }, wr = { 0, 0, 20 } },
+	L = {
+		w = { -40, 0, -10 },
+		h = { -50, 0, -30 },
+		f = { -60, 0, -40 },
+		e = { 20, 0, 10 },
+		wr = { 0, 0, -20 },
+	},
+	waist = { { 30, 0, 0 }, { 40, 0, 0 }, { 20, 0, 0 } },
+	neck = { { -20, 0, 0 }, { -30, 0, 0 } },
+	legs = "squat",
+	lift = -0.6,
+	dip = 0.4,
+})
+C.bassStamp = S({
+	dur = 0.7,
+	a = 0.42,
+	c = 0.5,
+	f = 0.86,
+	R = { w = { 10, 0, -20 }, h = { 150, 0, 30 }, f = { -10, 0, 40 }, e = { 130, 0, 20 }, wr = { -30, 0, 0 } },
+	L = {
+		w = { 10, 0, 20 },
+		h = { 150, 0, -30 },
+		f = { -10, 0, -40 },
+		e = { 130, 0, 20 },
+		wr = { -30, 0, 0 },
+	},
+	waist = { { -16, 0, 0 }, { 30, 0, 0 }, { 22, 0, 0 } },
+	neck = { { -20, 0, 0 }, { 24, 0, 0 } },
+	legs = "hop",
+	lift = 0.5,
+	dip = -1.2,
+})
+C.shriekCup = S({
+	dur = 0.75,
+	a = 0.4,
+	c = 0.6,
+	f = 0.86,
+	R = {
+		w = { 60, 0, -60 },
+		h = { 130, 0, -20 },
+		f = { 50, 0, 50 },
+		e = { 150, 30, 40 },
+		wr = { -20, 0, 20 },
+	},
+	L = {
+		w = { 60, 0, 60 },
+		h = { 130, 0, 20 },
+		f = { 50, 0, -50 },
+		e = { 150, 30, 40 },
+		wr = { -20, 0, -20 },
+	},
+	waist = { { -24, 0, 0 }, { 26, 0, 0 }, { 18, 0, 0 } },
+	neck = { { -30, 0, 0 }, { 36, 0, 0 }, { 20, 0, 0 } },
+	legs = "wide",
+	dip = -0.4,
+})
+C.forkStrike = S({
+	dur = 0.78,
+	a = 0.45,
+	c = 0.58,
+	f = 0.86,
+	R = { w = { 20, 0, -20 }, h = { 170, 0, 10 }, f = { 90, 0, 0 }, e = { 10, 0, 20 }, wr = { 0, 30, 0 } },
+	L = { w = { 30, 0, 20 }, h = { 30, 0, -50 }, f = { 50, 0, -40 }, e = { 80, 20, 40 } },
+	waist = { { -10, -20, 0 }, { 10, 24, 0 }, { 6, 16, 0 } },
+	neck = { { -20, 0, 0 }, { 10, 10, 0 } },
+	legs = "step",
+	dip = -0.3,
+})
+C.sonarSweep = S({
+	dur = 0.85,
+	a = 0.35,
+	c = 0.7,
+	f = 0.9,
+	R = { w = { 10, 0, -20 }, h = { 92, 0, -60 }, f = { 92, 0, 80 }, e = { 10, 0, 10 }, wr = { 0, 0, 20 } },
+	L = {
+		w = { 30, 0, 30 },
+		h = { 120, 0, -40 },
+		f = { 120, 0, -40 },
+		e = { 140, 0, 60 },
+		wr = { -20, 0, 0 },
+	},
+	waist = { { 0, -40, 0 }, { 0, 40, 0 }, { 0, 20, 0 } },
+	neck = { { 10, -20, 0 }, { 0, 30, 0 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.shieldCross = S({
+	dur = 0.7,
+	a = 0.42,
+	c = 0.55,
+	f = 0.86,
+	R = { w = { 20, 0, -10 }, h = { 90, 0, 60 }, f = { 70, 0, -80 }, e = { 120, 10, 20 }, wr = { 0, 0, 20 } },
+	L = { w = { 20, 0, 10 }, h = { 90, 0, -60 }, f = { 70, 0, 80 }, e = { 120, 10, 20 }, wr = { 0, 0, -20 } },
+	waist = { { 20, 0, 0 }, { -16, 0, 0 }, { -10, 0, 0 } },
+	neck = { { 16, 0, 0 }, { -14, 0, 0 } },
+	legs = "wide",
+	lift = -0.3,
+	dip = 0.2,
+})
+C.drumSlam = S({
+	dur = 1.2,
+	a = 0.45,
+	c = 0.62,
+	f = 0.88,
+	R = { w = { 10, 0, -30 }, h = { 170, 0, 30 }, f = { 30, 0, 20 }, e = { 140, 10, 30 }, wr = { -50, 0, 0 } },
+	L = {
+		w = { 10, 0, 30 },
+		h = { 170, 0, -30 },
+		f = { 30, 0, -20 },
+		e = { 140, 10, 30 },
+		wr = { -50, 0, 0 },
+	},
+	waist = { { -20, 0, 0 }, { 40, 0, 0 }, { 30, 0, 0 } },
+	neck = { { -24, 0, 0 }, { 30, 0, 0 }, { 20, 0, 0 } },
+	legs = "squat",
+	lift = 0.6,
+	dip = -1.6,
+})
+
 return HeroMoves

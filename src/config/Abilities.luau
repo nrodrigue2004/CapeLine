@@ -275,7 +275,8 @@ add(14, "GlacierArmor", {
 	cap = { name = "Shatter Shell", set = { burst = 1.0, radius = 12 } },
 })
 add(15, "Shatter", {
-	charge = CHARGE, -- H2 charge-up power
+	-- (Frost Nova keeps Frost's charge-up; Shatter gave its charge to Sound's Shatter Shriek, 2026-11-21, so the
+	-- count stays in range)
 	set = "Frost",
 	slot = "skill",
 	name = "Shatter",
@@ -3539,6 +3540,7 @@ add(171, "BassDrop", {
 	cap = { name = "Sub Shock", set = { status2 = "knockup", status2Dur = 0.8 } },
 })
 add(172, "ShatterShriek", {
+	charge = CHARGE, -- H2 charge-up power (Sound's one: hold to draw a deeper breath, a bigger shriek; Frost's Shatter gave its charge up)
 	set = "Sound",
 	slot = "skill",
 	name = "Shatter Shriek",
@@ -3658,7 +3660,7 @@ add(176, "Bassquake", {
 	endStatusDur = 1,
 	pts = 20,
 	mods = { { name = "Wide Stack", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
-	cap = { name = "Encore", set = { endCoeff = 5.5 } },
+	cap = { name = "Encore", mul = { endCoeff = 1.6 } }, -- a mul: the super and rank scaling already sit on endCoeff
 })
 
 local byNum = {}

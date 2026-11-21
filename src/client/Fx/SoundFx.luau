@@ -26,6 +26,7 @@ local SoundRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 
 local AbilityFx = require(script.Parent.AbilityFx)
 local FxLib = require(script.Parent.FxLib)
+local Juice = require(script.Parent.Juice) -- each move's own sound rows (Config.Audio.moves), capped at moveCap
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local SquadClient = require(script.Parent.Parent.Controllers.SquadClient)
@@ -255,14 +256,9 @@ local function hum(c: Vector3, radius: number, dur: number, color: Color3, accen
 					Enum.PartType.Cylinder
 				)
 				ring.Material = Enum.Material.ForceField
-				K.fade(
-					ring,
-					SF.hum.every * 1.2,
-					{
-						CFrame = CFrame.new(c + Vector3.new(0, y + 1.2, 0))
-							* CFrame.Angles(0, 0, math.rad(90)),
-					}
-				)
+				K.fade(ring, SF.hum.every * 1.2, {
+					CFrame = CFrame.new(c + Vector3.new(0, y + 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+				})
 			end
 			if k % 2 == 0 then
 				FxLib.emit("dust", Color3.fromRGB(160, 150, 140), c + Vector3.new(0, 8, 0), 2)
@@ -283,9 +279,9 @@ function SoundFx.result(
 	K: { [string]: number },
 	pos: (number) -> Vector3?,
 	modelOf: (number) -> Model?
-)
+): boolean
 	if not row or row.set ~= "Sound" then
-		return
+		return false
 	end
 	local color, accent = colors()
 	local big = row.slot == "super" or r.k == K.END
@@ -327,6 +323,7 @@ function SoundFx.result(
 			for k = 1, row.rings do
 				task.delay(0.25 + (k - 1) * dur / row.rings, function()
 					shakeAt(r.c or r.o, k == row.rings)
+					Juice.move(row.id, "ring", r.c or r.o) -- a bass thump on every beat (ducks the music a moment)
 				end)
 			end
 		end
@@ -334,11 +331,15 @@ function SoundFx.result(
 		-- the hum peaks and the spot shatters, or the last beat of the drop lands
 		waveRing(r.c, WHITE, true)
 		shakeAt(r.c, true)
+		Juice.move(row.id, "done", r.c) -- Resonance's shatter, Bassquake's last drop
 		local Kit = AbilityFx.kit()
 		if Kit then
 			Kit.disc(r.c - Vector3.new(0, 1.5, 0), UP, (r.r or 14) + 3, accent, 0.4, 0.3)
 		end
+		return true
 	end
+	-- a big impact (the caller's hit-stop): Bass Drop's stun and Shatter Shriek's blast when they land
+	return r.k == K.CAST and #hits > 0 and (row.stun ~= nil or row.cone ~= nil)
 end
 
 -- Test hooks: what the module draws with (tests read the source too)

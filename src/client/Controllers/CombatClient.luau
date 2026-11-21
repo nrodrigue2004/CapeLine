@@ -720,11 +720,17 @@ local function onResult(list: { any })
 				hitPause(0.12)
 				CameraController.punch(0.12)
 			end
-			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
-			if row.set == "Sound" then
-				-- every Sound hit's ring and shake, Echo Pulse's outlines, Sonic Shield's dome, the hum and the drop
-				SoundFx.result(row, r, K, EnemyRenderer.position, EnemyRenderer.modelOf)
+			-- the Sound path (2026-11-21): every hit's ring and shake, Echo Pulse's outlines, Sonic Shield's dome, the
+			-- hum and the drop; your Bass Drop, Shatter Shriek, Resonance's shatter and the drop's last beat hit-stop
+			if
+				row.set == "Sound"
+				and SoundFx.result(row, r, K, EnemyRenderer.position, EnemyRenderer.modelOf)
+				and mine
+			then
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.12 else 0.06)
 			end
+			-- the Soul and Space paths' husks, doubles, cores, portals and pockets (the rework, 2026-11-21)
 			if row.set == "Spirit" then
 				SoulFx.result(row, r, K, EnemyRenderer.position)
 			elseif row.set == "Pulse" then
