@@ -36,7 +36,7 @@ ProfileSchema.WEAPON_WORDS = 2 -- 64 bits: weapons owned (Config.Weapons ids)
 ProfileSchema.WEAPON_FIELDS =
 	{ "mastery", "style", "finish", "main", "trim", "glow", "glowLevel", "emblem", "trail" }
 
--- The archetypes, the 25 paths (Config.Classes, Config.Abilities.sets) and the mobilities (Config.Move.mobility).
+-- The archetypes, the 26 paths (Config.Classes, Config.Abilities.sets) and the mobilities (Config.Move.mobility).
 -- The Shapeshifter is fifth and its Size path (id Colossus) last (2026-11-21), so every older index keeps its place.
 ProfileSchema.ARCHETYPES = { "Elemental", "Rogue", "Powerhouse", "Mystic", "Shapeshifter" }
 ProfileSchema.PATHS = {
@@ -64,6 +64,7 @@ ProfileSchema.PATHS = {
 	"Sound", -- the Elemental's seventh path (2026-11-21), last for the same reason: no migration
 	"Morph", -- the Shapeshifter's second path (2026-11-21), last for the same reason: no migration
 	"Reality", -- the Mystic's seventh path (2026-11-21), last for the same reason: no migration
+	"Magnet", -- Magnetism, the Elemental's eighth path (2026-11-21), last for the same reason: no migration
 	"Mimic", -- the Shapeshifter's third path (2026-11-21), last for the same reason: no migration
 }
 -- each path's archetype, from Config.Classes (a Colossus hero is a Shapeshifter since save v17)

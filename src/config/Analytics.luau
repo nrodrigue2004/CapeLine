@@ -18,6 +18,7 @@ return {
 		sound_echo = true,
 		morph_shift = true,
 		reality_toy = true,
+		magnet_metal = true,
 		mimic_copy = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report

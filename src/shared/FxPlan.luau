@@ -247,6 +247,7 @@ FxPlan.HEADS = {
 	"soundring", -- Sound (2026-11-21): a ring of air flies flat-on down the aim, two smaller ripples behind it
 	"lasher", -- Morph (2026-11-21): a living tendril with suckers whips out from the hand to the target
 	"panelshot", -- Reality (2026-11-21): a little comic panel spins end over end, halftone dots behind it
+	"lodestone", -- Magnetism (2026-11-21): a spun slug of iron filings, half red and half blue, a spiral behind it
 	"stretchfist", -- Mimic (2026-11-21): a quicksilver fist on a stretching liquid-metal arm shoots out and snaps back
 }
 FxPlan.MARKS = {
@@ -279,6 +280,7 @@ FxPlan.MARKS = {
 	"soundwave", -- Sound (2026-11-21): rings of sound burst out of the hit and equalizer bars jump round it
 	"chomp", -- Morph (2026-11-21): a pair of cartoon jaws snaps shut on the hit, teeth and a puff
 	"halftone", -- Reality (2026-11-21): a yellow comic starburst pops on the hit in a spray of halftone dots
+	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
 	"mercurysplash", -- Mimic (2026-11-21): a crown of liquid metal splashes up off the hit and beads roll off it
 }
 FxPlan.CASTS = {
@@ -362,6 +364,16 @@ FxPlan.CASTS = {
 	"sketchcar",
 	"glitchcut",
 	"cutout",
+	-- Magnetism (2026-11-21): a horseshoe of red and blue glows between the hands (the path's), blue field lines bend
+	-- into the open palm (Attract), a red and a blue orb swap round the hand (Polarity Flip), a ring of scrap lifts and
+	-- starts to turn (Scrap Orbit), a churning red and blue field opens at the aim (Plate Ripper), a red shove ring
+	-- pushes out of both palms (Repel Wave)
+	"poles",
+	"attractlines",
+	"polarity",
+	"scrapring",
+	"ripfield",
+	"repelpush",
 	-- Mimic (2026-11-21): a copy-scan line sweeps up the hero in the accent cyan (the path's), a scan grid copies the
 	-- robot and the visor lights (Robot Guise), the palm slaps and a print of it spreads (Material Skin), the
 	-- forearms run out into two blades (Blade Arms), a pane of liquid mirror rises up (Mirror Double), the palm
@@ -378,6 +390,7 @@ FxPlan.CASTS = {
 -- sonicboom (Sound, 2026-11-21): a vapour cone and a boom ring where the hero broke the sound barrier
 -- stampede (Morph's Ramhorn Charge, 2026-11-21): hoof dust stamped along the charge, a puff at every stride
 -- sketch (Reality, 2026-11-21): a pencil sketch of the hero is rubbed out, a dashed pencil line runs along the way
+-- fieldline (Magnetism, 2026-11-21): red and blue field lines arc over where the hero went
 -- pour (Mimic, 2026-11-21): the hero melts into a quicksilver puddle that flows along the way and splashes up at the end
 FxPlan.DASHES = {
 	"none",
@@ -390,6 +403,7 @@ FxPlan.DASHES = {
 	"sonicboom",
 	"stampede",
 	"sketch",
+	"fieldline",
 	"pour",
 }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
@@ -418,6 +432,7 @@ FxPlan.PIECES = {
 	"note", -- Sound (2026-11-21): a cartoon musical note (head, stem and flag)
 	"curl", -- Morph (2026-11-21): a curled living tendril tip with a pink sucker
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
+	"scrap", -- Magnetism (2026-11-21): a bent plate of scrap metal with a rivet
 	"droplet", -- Mimic (2026-11-21): a bead of quicksilver with a bright highlight
 }
 FxPlan.SUPERS = {
@@ -450,6 +465,7 @@ FxPlan.SUPERS = {
 	"nightfall", -- Dark Nightfall (2026-11-21): the block goes black, a giant shadow hand crushes it
 	"chimera", -- Morph Chimera Stampede (2026-11-21): a giant creature of every form tramples the block, rears, slams
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
+	"maelstrom", -- Magnetism Iron Maelstrom (2026-11-21): a vortex of field lines crushes cars and robots into a ball
 	"grandmimic", -- Mimic Grand Mimicry (2026-11-21): a giant quicksilver copy of a robot rises, attacks, melts in a splash
 }
 
@@ -522,6 +538,8 @@ FxPlan.TRAILS = {
 	"dotline", -- Reality (2026-11-21): a line of halftone print dots pops along the flight
 	"pencil", -- Reality: a dashed pencil line is drawn along the way and rubbed out
 	"glitchtrail", -- Reality: slabs of shifted colour jitter along the line and blink out
+	"filingstream", -- Magnetism (2026-11-21): iron filings stream along the flight in a spiral
+	"polarline", -- Magnetism: a red-to-blue field line strings out behind and snaps
 	"stretch", -- Mimic (2026-11-21): a stretched quicksilver arm, beads along it, that springs back
 	"slick", -- Mimic: a slick silver streak on the street that shines and dries
 	"echotrail", -- Mimic: rings of mirror ripple spread along the shot like a struck mirror
@@ -624,6 +642,16 @@ FxPlan.HITS = {
 	"pixels",
 	"cardboard",
 	"papertear",
+	-- Magnetism (2026-11-21): filings bursting into a spiral, scrap kicked out, blue jaws clamping, a red and a blue
+	-- disc slamming together, scrap grinding, armour plates peeling, a red shove ring, crushed scrap
+	"filingburst",
+	"scrapkick",
+	"magclamp",
+	"polarclash",
+	"grind",
+	"platepeel",
+	"repelblast",
+	"scrapcrush",
 	-- Mimic (2026-11-21): liquid metal splashing off a fist, a puddle welling up under the robot, a copied visor
 	-- blinking on, a palm print spreading in the skin's stuff, a blade's gleam slicing past, mirror glass bursting, a
 	-- shot bouncing back off a mirror ring, a wave of chrome rolling out
@@ -687,6 +715,13 @@ FxPlan.FLAIRS = {
 	"glitch", -- Reality: the body's outline jumps aside in colour-shifted copies
 	"paperfold", -- Reality: a paper sheet folds open beside the hero like a pop-up book
 	"pagecurl", -- Reality: a giant page corner curls up behind the hero
+	"polarsnap", -- Magnetism (2026-11-21): red and blue palms snap together, a glint between them
+	"plateyank", -- Magnetism: a scrap plate tears up out of the street to the feet
+	"bluepole", -- Magnetism: a blue pole glows in the open palm
+	"polarswap", -- Magnetism: a red and a blue orb swap round the hand
+	"scraprise", -- Magnetism: bolts and hubcaps lift off the ground round the hero
+	"ripclaw", -- Magnetism: field-line claws hook out of the hand and pull back
+	"redpole", -- Magnetism: a red pole flares between both thrust palms
 	"chromeflex", -- Mimic (2026-11-21): a chrome shine runs down the punching forearm
 	"melt", -- Mimic: the hero's outline sags and drips like it is melting
 	"copyscan", -- Mimic: horizontal scan lines ripple up and down the body
@@ -719,6 +754,7 @@ FxPlan.SCREENS = {
 	"equalizer",
 	"roar",
 	"comicpage",
+	"fieldlines", -- Magnetism Iron Maelstrom (2026-11-21): curved field lines sweep in from the screen's edges
 	"scanscreen",
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)

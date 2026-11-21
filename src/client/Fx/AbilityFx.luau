@@ -2808,6 +2808,270 @@ SCREEN.comicpage = function(tint, style, hold)
 	end)
 end
 
+---------------------------------------------------------------------------
+-- Magnetism (Elemental, 2026-11-21): every move's own trail, hit and flair (iron filings, red and blue poles, field
+-- lines, bent scrap). PLACEHOLDER ART: part-built until the VFX pass.
+---------------------------------------------------------------------------
+local MAG_RED = Color3.fromRGB(Config.Fx.magnet.red[1], Config.Fx.magnet.red[2], Config.Fx.magnet.red[3])
+local MAG_BLUE = Color3.fromRGB(Config.Fx.magnet.blue[1], Config.Fx.magnet.blue[2], Config.Fx.magnet.blue[3])
+local MAG_IRON = Color3.fromRGB(70, 72, 80)
+local MAG_STEEL = Color3.fromRGB(165, 170, 182)
+
+-- a short bent arc of neon dashes from a to b bowing out along `side` (a field line), red to blue
+local function magArc(a: Vector3, b: Vector3, side: Vector3, bow: number, n: number, life: number, x: X)
+	local prev = a
+	for i = 1, n do
+		local t = i / n
+		local at = a:Lerp(b, t) + side * (math.sin(t * math.pi) * bow)
+		local seg = prev - at
+		if seg.Magnitude > 0.05 then
+			local p = K.part(
+				Vector3.new(0.14, 0.14, seg.Magnitude),
+				CFrame.lookAt(at + seg / 2, prev),
+				if x.an then WHITE else MAG_RED:Lerp(MAG_BLUE, t)
+			)
+			K.fade(p, life, nil, i * 0.01)
+		end
+		prev = at
+	end
+end
+
+TRAIL.filingstream = function(from, to, x) -- iron filings stream along the flight in a spiral
+	local d = to - from
+	local right, up = basis(if d.Magnitude > 1e-3 then d.Unit else Vector3.new(0, 0, -1))
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local a = t * math.pi * 4
+		local at = from:Lerp(to, t) + (right * math.cos(a) + up * math.sin(a)) * 0.8 * x.s
+		local f = K.part(Vector3.new(0.1, 0.1, 0.7) * x.s, CFrame.lookAt(at, at + d), MAG_IRON)
+		f.Material = Enum.Material.Metal
+		K.fade(f, 0.3, { CFrame = CFrame.lookAt(at, at + d) * CFrame.Angles(0, 0, 3) }, 0.03 * i)
+	end
+end
+TRAIL.polarline = function(from, to, x) -- a red-to-blue field line strings out behind, then snaps
+	local d = to - from
+	local _, up = basis(if d.Magnitude > 1e-3 then d.Unit else Vector3.new(0, 0, -1))
+	magArc(from, to, up, math.min(3, d.Magnitude * 0.08) * x.s, math.max(2, x.n), 0.25, x)
+end
+
+HIT.filingburst = function(pos, x) -- filings burst out of the hit, then snap back into a tight spiral
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local out = Vector3.new(math.cos(a), math.sin(a * 2) * 0.4, math.sin(a)) * 1.8 * x.s
+		local f = K.part(Vector3.new(0.1, 0.1, 0.6) * x.s, CFrame.lookAt(pos, pos + out), MAG_IRON)
+		f.Material = Enum.Material.Metal
+		TweenService:Create(f, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+			CFrame = CFrame.lookAt(pos + out, pos + out * 2),
+		}):Play()
+		K.fade(f, 0.15, { CFrame = CFrame.lookAt(pos + out * 0.2, pos) * CFrame.Angles(0, 0, a) }, 0.12)
+	end
+end
+HIT.scrapkick = function(pos, x) -- scrap bits kicked out round the plate's take-off
+	local g = K.groundBelow(pos, 10) + Vector3.new(0, 0.3, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2 + 0.3
+		local p = K.PIECE.scrap(1 * x.s, tone(x, i))
+		p.CFrame = CFrame.new(g)
+		K.fade(p, 0.4, {
+			CFrame = CFrame.new(g + Vector3.new(math.cos(a) * 4, 1.5, math.sin(a) * 4) * x.s)
+				* CFrame.Angles(a, a, 0),
+		})
+	end
+end
+HIT.magclamp = function(pos, x) -- two blue horseshoe jaws clamp shut on the target
+	local cf = K.facing(pos)
+	for side = -1, 1, 2 do
+		local jaw = K.part(
+			Vector3.new(0.4, 2 * x.s, 0.4),
+			cf * CFrame.new(side * 1.6 * x.s, 0, 0),
+			if x.an then WHITE else MAG_BLUE
+		)
+		TweenService:Create(jaw, TweenInfo.new(0.08, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			CFrame = cf * CFrame.new(side * 0.5 * x.s, 0, 0),
+		}):Play()
+		K.fade(jaw, 0.2, nil, 0.12)
+	end
+	if x.n >= 3 then
+		magArc(pos - cf.RightVector * 1.6 * x.s, pos + cf.RightVector * 1.6 * x.s, UP, 1.2 * x.s, 5, 0.25, x)
+	end
+end
+HIT.polarclash = function(pos, x) -- a red and a blue disc slam together on the target, KLANK
+	local cf = K.facing(pos)
+	for side = -1, 1, 2 do
+		local d = K.part(
+			Vector3.new(0.3, 1.8 * x.s, 1.8 * x.s),
+			cf * CFrame.new(side * 2.5 * x.s, 0, 0),
+			if side < 0 then MAG_RED else MAG_BLUE,
+			Enum.PartType.Cylinder
+		)
+		TweenService:Create(d, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = cf * CFrame.new(side * 0.2, 0, 0),
+		}):Play()
+		K.fade(d, 0.2, { Size = Vector3.new(0.3, 2.6 * x.s, 2.6 * x.s) }, 0.08)
+	end
+	task.delay(0.07, function()
+		K.disc(pos, cf.RightVector, 2.6 * x.s, if x.an then WHITE else MAG_STEEL, 0.25, 0.15)
+	end)
+end
+HIT.grind = function(pos, x) -- scrap grinds round the target and sparks fly off it
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = K.PIECE.scrap(0.9 * x.s, tone(x, i))
+		local r = 1.6 * x.s
+		p.CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r))
+		K.fade(p, 0.25, {
+			CFrame = CFrame.new(pos + Vector3.new(math.cos(a + 1.4) * r, 0.4, math.sin(a + 1.4) * r))
+				* CFrame.Angles(0, a, 1),
+		})
+	end
+end
+HIT.platepeel = function(pos, x) -- armour plates peel off the target, spin and clatter away
+	local cf = K.facing(pos)
+	for i = 1, x.n do
+		local plate = K.part(
+			Vector3.new(0.9, 0.7, 0.12) * x.s,
+			cf * CFrame.new((i - (x.n + 1) / 2) * 0.5 * x.s, (i % 3 - 1) * 0.6 * x.s, -0.4),
+			if x.an and i % 2 == 0 then WHITE else MAG_STEEL
+		)
+		plate.Material = Enum.Material.Metal
+		local out = (cf.LookVector * -1 + Vector3.new(math.random() - 0.5, 0.8, math.random() - 0.5)).Unit
+		K.fade(plate, 0.5, {
+			CFrame = CFrame.new(plate.Position + out * 5 * x.s) * CFrame.Angles(i, i * 2, 0),
+		})
+	end
+end
+HIT.repelblast = function(pos, x) -- a red shove ring bursts outward off the target
+	local cf = K.facing(pos)
+	K.disc(pos, cf.LookVector, 3.4 * x.s, if x.an then WHITE else MAG_RED, 0.25, 0.25)
+	for k = 1, math.max(1, x.n - 1) do
+		task.delay(k * 0.05, function()
+			K.disc(pos, cf.LookVector, (1.6 + k) * x.s, MAG_RED:Lerp(WHITE, 0.4), 0.2, 0.08)
+		end)
+	end
+end
+HIT.scrapcrush = function(pos, x) -- scrap crumples together round the target and falls in a heap
+	local g = K.groundBelow(pos, 12) + Vector3.new(0, 0.3, 0)
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local p = K.PIECE.scrap(1.4 * x.s, tone(x, i))
+		p.CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 3, 1, math.sin(a) * 3) * x.s)
+		TweenService:Create(p, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = CFrame.new(pos) * CFrame.Angles(a, a * 2, 0),
+		}):Play()
+		K.fade(p, 0.35, { CFrame = CFrame.new(g + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2) }, 0.15)
+	end
+end
+
+FLAIR.polarsnap = function(o, _feet, d, x) -- red and blue palms snap together before the chest, a glint between
+	local at = o + d * 1.2
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		local palm = K.part(
+			Vector3.one * 0.6 * x.s,
+			CFrame.new(at + right * side * 0.8 * x.s),
+			if side < 0 then MAG_RED else MAG_BLUE,
+			Enum.PartType.Ball
+		)
+		TweenService:Create(palm, TweenInfo.new(0.06), { CFrame = CFrame.new(at + right * side * 0.15) })
+			:Play()
+		K.fade(palm, 0.12, nil, 0.07)
+	end
+end
+FLAIR.plateyank = function(_o, feet, d, x) -- a plate of scrap tears up out of the street and slaps under the feet
+	local from = feet + d * 3 - Vector3.new(0, 0.5, 0)
+	local plate =
+		K.part(Vector3.new(2.6, 0.25, 4) * x.s, CFrame.new(from) * CFrame.Angles(0.8, 0, 0), MAG_IRON)
+	plate.Material = Enum.Material.DiamondPlate
+	TweenService:Create(plate, TweenInfo.new(0.15, Enum.EasingStyle.Back), {
+		CFrame = CFrame.new(feet - Vector3.new(0, 0.2, 0)),
+	}):Play()
+	K.fade(plate, 0.2, nil, 0.2)
+	if x.n >= 3 then
+		K.disc(feet, UP, 3 * x.s, x.accent, 0.25, 0.06)
+	end
+end
+FLAIR.bluepole = function(o, _feet, d, x) -- a blue pole glows in the open palm, short lines bending into it
+	local palm = o + d * 1.3
+	local glow = K.part(
+		Vector3.one * 0.8 * x.s,
+		CFrame.new(palm),
+		if x.an then WHITE else MAG_BLUE,
+		Enum.PartType.Ball
+	)
+	K.fade(glow, 0.25, { Size = Vector3.one * 1.8 * x.s })
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		magArc(palm + d * 3 * x.s + right * side * 1.5, palm, right * side, 0.6, 4, 0.2, x)
+	end
+end
+FLAIR.polarswap = function(o, _feet, d, x) -- a red and a blue orb trade places round the hand
+	local hand = o + d * 1.2
+	local right = basis(d)
+	for side = -1, 1, 2 do
+		local orb = K.part(
+			Vector3.one * 0.5 * x.s,
+			CFrame.new(hand + right * side * 0.9),
+			if side < 0 then MAG_RED else MAG_BLUE,
+			Enum.PartType.Ball
+		)
+		K.fade(orb, 0.2, { CFrame = CFrame.new(hand - right * side * 0.9 + UP * 0.4) })
+	end
+end
+FLAIR.scraprise = function(_o, feet, _d, x) -- bolts and hubcaps lift off the ground round the hero
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local at = feet + Vector3.new(math.cos(a) * 2.5, 0.1, math.sin(a) * 2.5) * x.s
+		local bolt = K.part(Vector3.new(0.4, 0.4, 0.4) * x.s, CFrame.new(at), MAG_STEEL)
+		bolt.Material = Enum.Material.Metal
+		K.fade(bolt, 0.3, { CFrame = CFrame.new(at + Vector3.new(0, 2.5 * x.s, 0)) * CFrame.Angles(a, a, 0) })
+	end
+end
+FLAIR.ripclaw = function(o, _feet, d, x) -- field-line claws hook out of the hand and rake back
+	local hand = o + d * 1.1
+	local right, up = basis(d)
+	for i = 1, math.max(2, x.n - 1) do
+		local off = right * (i - 1.5) * 0.6 * x.s
+		magArc(hand + off, hand + d * 3 * x.s + off, up, 0.9 * x.s, 4, 0.22, x)
+	end
+end
+FLAIR.redpole = function(o, _feet, d, x) -- a red pole flares between both thrust palms
+	local at = o + d * 1.5
+	local flare =
+		K.part(Vector3.one * 1 * x.s, CFrame.new(at), if x.an then WHITE else MAG_RED, Enum.PartType.Ball)
+	K.fade(flare, 0.2, { Size = Vector3.one * 2.4 * x.s })
+	if x.n >= 3 then
+		K.disc(at, d, 1.6 * x.s, MAG_RED:Lerp(WHITE, 0.5), 0.18, 0.08)
+	end
+end
+
+-- Iron Maelstrom's screen (2026-11-21): curved field lines sweep in from the screen's edges toward the middle and
+-- hang there while the vortex turns (the speed-line frames, bowed; no flash, so Reduce flashing keeps it)
+SCREEN.fieldlines = function(tint, style, hold)
+	local dur = hold or 3
+	local n = #lines
+	for i, l in lines do
+		local a = (i - 1) / n * math.pi * 2
+		local c, s = math.cos(a), math.sin(a)
+		l.BackgroundColor3 = if style == "Anime" and i % 2 == 0
+			then WHITE
+			elseif i % 2 == 0 then MAG_BLUE
+			else tint
+		l.Rotation = math.deg(a) + 70
+		l.Position = UDim2.fromScale(0.5 + c * 0.75, 0.5 + s * 0.75)
+		l.BackgroundTransparency = 0.35
+		TweenService:Create(l, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.fromScale(0.5 + c * 0.42, 0.5 + s * 0.42),
+			Rotation = math.deg(a) + 110,
+		}):Play()
+		task.delay(dur, function()
+			TweenService:Create(l, TweenInfo.new(0.3), {
+				Position = UDim2.fromScale(0.5 + c * 0.1, 0.5 + s * 0.1),
+				BackgroundTransparency = 1,
+			}):Play()
+		end)
+	end
+end
+
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast

@@ -5256,6 +5256,120 @@ C.pageRip = S({
 	dip = -1.3,
 })
 
+-- Magnetism (Elemental, 2026-11-21): heavy, braced, like a hero hauling on an invisible cable. Lodestone Shot spins
+-- the slug between both palms at the hip and snaps one palm forward; Scrap Surf crouches, rips the plate up with
+-- both hands and hops onto it; Attract plants the feet, throws one open palm out and hauls it back to the chest;
+-- Polarity Flip points two fingers, twists the wrist over and snaps the hand shut; Scrap Orbit spreads both arms low
+-- and sweeps them up and round over the head; Plate Ripper hooks both hands like claws and tears them apart and
+-- down; Repel Wave draws both palms back to the hip and drives them out together; Iron Maelstrom kneels, then rises
+-- with both arms straight up, wrists turning as if winding the vortex, and drags them down on the crush.
+C.lodeFlick = S({
+	dur = 0.38,
+	a = 0.3,
+	c = 0.48,
+	R = { w = { 70, 0, -20 }, h = { 85, 0, 10 }, f = { 20, 0, 30 }, e = { 40, 10, 0 }, wr = { 0, 0, 60 } },
+	L = { w = { 40, 0, 30 }, h = { 40, 0, -30 }, f = { 60, 0, -40 }, e = { 80, 0, 20 } },
+	waist = { { 10, 20, 0 }, { -8, -18, 0 }, { -4, -10, 0 } },
+	neck = { { 6, 0, 0 }, { -6, 0, 0 } },
+	legs = "set",
+	dip = -0.3,
+})
+C.lodeFlickL = HeroMoves.mirror(C.lodeFlick)
+C.plateHop = S({
+	dur = 0.6,
+	a = 0.42,
+	c = 0.55,
+	f = 0.86,
+	R = { w = { -20, 0, -10 }, h = { 40, 0, 40 }, f = { -30, 0, 50 }, e = { 70, 0, 20 }, wr = { 0, 0, 30 } },
+	L = { w = { -20, 0, 10 }, h = { 40, 0, -40 }, f = { -30, 0, -50 }, e = { 70, 0, 20 }, wr = { 0, 0, -30 } },
+	waist = { { 40, 0, 0 }, { -10, 0, 0 }, { 10, 0, 0 } },
+	neck = { { -20, 0, 0 }, { 10, 0, 0 } },
+	legs = "hop",
+	lift = 0.8,
+	dip = -0.8,
+})
+C.attractHaul = S({
+	dur = 0.7,
+	a = 0.35,
+	c = 0.6,
+	f = 0.88,
+	R = { w = { 90, 0, -10 }, h = { 30, 0, 60 }, f = { 90, 0, 0 }, e = { 120, 0, 20 }, wr = { -40, 0, 0 } },
+	L = { w = { 30, 0, 30 }, h = { 60, 0, -40 }, f = { 40, 0, -30 }, e = { 70, 0, 30 } },
+	waist = { { 10, 20, 0 }, { -24, -20, 0 }, { -14, -10, 0 } },
+	neck = { { 10, 0, 0 }, { -16, 0, 0 } },
+	legs = "back",
+	dip = -0.4,
+})
+C.polarTwist = S({
+	dur = 0.6,
+	a = 0.38,
+	c = 0.52,
+	f = 0.86,
+	R = { w = { 95, 0, -10 }, h = { 92, 0, 0 }, f = { 0, 0, 90 }, e = { 20, 0, 0 }, wr = { 0, 80, 0 } },
+	L = { w = { 20, 0, 20 }, h = { 20, 0, -30 }, f = { 40, 0, -20 }, e = { 60, 0, 10 } },
+	waist = { { 0, 30, 0 }, { 0, -20, 0 }, { 0, -10, 0 } },
+	neck = { { 0, 20, 0 }, { 0, -16, 0 } },
+	legs = "step",
+	dip = -0.2,
+})
+C.orbitSweep = S({
+	dur = 0.85,
+	a = 0.4,
+	c = 0.68,
+	f = 0.9,
+	R = { w = { 10, 0, -30 }, h = { 20, 0, 70 }, f = { 170, 0, 40 }, e = { 10, 0, 10 }, wr = { 0, 0, 20 } },
+	L = { w = { 10, 0, 30 }, h = { 20, 0, -70 }, f = { 170, 0, -40 }, e = { 10, 0, 10 }, wr = { 0, 0, -20 } },
+	waist = { { 16, 0, 0 }, { -14, 30, 0 }, { -6, 0, 0 } },
+	neck = { { 10, 0, 0 }, { -24, 0, 0 } },
+	legs = "wide",
+	lift = 0.3,
+	dip = -0.2,
+})
+C.ripTear = S({
+	dur = 0.75,
+	a = 0.4,
+	c = 0.58,
+	f = 0.86,
+	R = { w = { 110, 0, -40 }, h = { 140, 0, 10 }, f = { 60, 0, 90 }, e = { 80, 30, 0 }, wr = { -50, 0, 0 } },
+	L = { w = { 110, 0, 40 }, h = { 140, 0, -10 }, f = { 60, 0, -90 }, e = { 80, 30, 0 }, wr = { -50, 0, 0 } },
+	waist = { { -16, 0, 0 }, { 30, 0, 0 }, { 20, 0, 0 } },
+	neck = { { -14, 0, 0 }, { 20, 0, 0 } },
+	legs = "wide",
+	dip = -0.7,
+})
+C.repelThrust = S({
+	dur = 0.65,
+	a = 0.4,
+	c = 0.52,
+	f = 0.86,
+	R = { w = { 20, 0, -30 }, h = { 30, 0, 40 }, f = { 92, 0, -10 }, e = { 120, 0, 10 }, wr = { -80, 0, 0 } },
+	L = { w = { 20, 0, 30 }, h = { 30, 0, -40 }, f = { 92, 0, 10 }, e = { 120, 0, 10 }, wr = { -80, 0, 0 } },
+	waist = { { -10, -20, 0 }, { 24, 0, 0 }, { 14, 0, 0 } },
+	neck = { { -10, 0, 0 }, { 10, 0, 0 } },
+	legs = "step",
+	lift = -0.2,
+	dip = -0.5,
+})
+C.maelstromWind = S({
+	dur = 1.25,
+	a = 0.45,
+	c = 0.62,
+	f = 0.9,
+	R = { w = { 10, 0, -30 }, h = { 100, 0, 20 }, f = { 175, 0, 10 }, e = { 175, 0, 10 }, wr = { 0, 120, 0 } },
+	L = {
+		w = { 10, 0, 30 },
+		h = { 100, 0, -20 },
+		f = { 175, 0, -10 },
+		e = { 175, 0, -10 },
+		wr = { 0, -120, 0 },
+	},
+	waist = { { 24, 0, 0 }, { -20, 0, 0 }, { 30, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -36, 0, 0 }, { 20, 0, 0 } },
+	legs = "kneel",
+	lift = 0.5,
+	dip = -1.4,
+})
+
 -- Mimic (Shapeshifter, 2026-11-21): a liquid body that copies, loose and fluid, the arms reaching and reshaping.
 -- Quicksilver Jab shoots one straight arm out from a low guard and snaps it back (the arm stretches on devices);
 -- Liquid Slide dives low and flat like sliding into a base, both arms swept back; Robot Guise stands stiff and

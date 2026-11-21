@@ -1352,6 +1352,7 @@ return {
 				Sound = "blaster", -- 2026-11-21: sonic claps at range
 				Morph = "striker", -- 2026-11-21: it prowls in close and lashes, like the Prowler
 				Reality = "blaster", -- 2026-11-21: comic panels popping at range
+				Magnet = "lobber", -- 2026-11-21: it hurls scrap metal in arcs
 				Mimic = "striker", -- 2026-11-21: it closes in and jabs with stretching quicksilver fists
 			},
 			-- each style's fields go over the ones below (the blaster's are the base)

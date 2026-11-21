@@ -26,6 +26,7 @@ return {
 		{ file = "icons_16.png", id = 99804351575818 },
 		{ file = "icons_17.png", id = 87224642292271 },
 		{ file = "icons_18.png", id = 126096483293214 },
+		{ file = "icons_19.png", id = 100673220042928 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -221,6 +222,14 @@ return {
 		GlitchSlice = { 18, 5 },
 		WhatIfDouble = { 18, 6 },
 		PageTear = { 18, 7 },
+		LodestoneShot = { 19, 0 },
+		ScrapSurf = { 19, 1 },
+		Attract = { 19, 2 },
+		PolarityFlip = { 19, 3 },
+		ScrapOrbit = { 19, 4 },
+		PlateRipper = { 19, 5 },
+		RepelWave = { 19, 6 },
+		IronMaelstrom = { 19, 7 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

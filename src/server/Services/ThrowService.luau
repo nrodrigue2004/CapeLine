@@ -44,6 +44,7 @@ local PhaseRules = require(Shared:WaitForChild("PhaseRules")) -- "Hide you fully
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local ThrowMath = require(Shared:WaitForChild("ThrowMath"))
+local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- Magnetism's street metal (2026-11-21)
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local Status = require(Shared:WaitForChild("Status"))
 local WreckArtKit = require(Shared:WaitForChild("WreckArtKit"))
@@ -1253,6 +1254,89 @@ function ThrowService.init()
 			return ThrowMath.canLift(T, kind, hero.classId, true, true)
 		end)
 		return id ~= nil and ThrowService.yank(hero, 2, id, range, 0.45, 0)
+	end
+	-- Magnetism (2026-11-21; Shared.MagnetRules): street metal moved by field lines. Every thing it moves is one of
+	-- these items (cars through VehicleService.take), flown on the shared arc every device draws (ThrowFly), so the
+	-- caps of the throw system hold; a thing in flight is busy and no other move takes it.
+	local MG = Config.Combat.magnet
+	local function spots(): { MagnetRules.Spot }
+		local out = {}
+		for _, it in items do
+			if not busy(it) then
+				table.insert(out, { id = it.id, x = it.x, y = it.y, z = it.z })
+			end
+		end
+		return out
+	end
+	local function takeIt(it: It?): boolean
+		return it ~= nil and not busy(it) and (not it.vehicle or VehicleService.take(it.vehicle) ~= nil)
+	end
+	-- Attract with no robot: the nearest thing in the cone into the hands (any weight: the field lines haul cars too)
+	CombatService.magnetPull = function(
+		hero: any,
+		origin: Vector3,
+		dir: Vector3,
+		range: number,
+		cone: number
+	): boolean
+		local ids = MagnetRules.coneTargets(spots(), origin.X, origin.Z, dir.X, dir.Z, range, cone, 1)
+		return ids[1] ~= nil and ThrowService.yank(hero, 2, ids[1], range, 0.45, 0)
+	end
+	-- Repel Wave: up to n things in the cone fly down the aim, smashing the wall they meet (ImpactService.throwWall)
+	-- and landing like a throw (CombatService.thrown: robots hit, props knocked over)
+	CombatService.magnetFling = function(
+		hero: any,
+		origin: Vector3,
+		dir: Vector3,
+		range: number,
+		cone: number,
+		n: number
+	): number
+		local flat = Vector3.new(dir.X, 0, dir.Z)
+		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+		local flew = 0
+		for _, id in MagnetRules.coneTargets(spots(), origin.X, origin.Z, flat.X, flat.Z, range, cone, n) do
+			local it = items[id]
+			if it and takeIt(it) then
+				local from = Vector3.new(it.x, it.y + 2, it.z)
+				local to, time, peak, wallAt = landing(it, from, from + flat * 200, 1.4)
+				fly(it, from, to, time, peak, hero, function()
+					if wallAt then
+						ImpactService.throwWall(hero, it.weight, wallAt, wallAt - from)
+					end
+					land(hero, it, from, to)
+				end)
+				flew += 1
+			end
+		end
+		return flew
+	end
+	-- Iron Maelstrom: up to n things in the radius ride up into the ball and come down round the centre as the field
+	-- ends (`hold` s: one slow high arc each, so every device draws them rising into the vortex and slamming down)
+	CombatService.magnetVortex = function(
+		hero: any,
+		center: Vector3,
+		radius: number,
+		n: number,
+		hold: number
+	): number
+		local ids = MagnetRules.nearTargets(spots(), center.X, center.Z, radius, n)
+		local took = 0
+		for k, id in ids do
+			local it = items[id]
+			if it and takeIt(it) then
+				local ox, oz = MagnetRules.vortexSpot(k, #ids, MG.spread)
+				local gy = ground(center.X + ox, center.Y + 20, center.Z + oz, 300) or center.Y
+				local from = Vector3.new(it.x, it.y + 2, it.z)
+				local to = Vector3.new(center.X + ox, gy, center.Z + oz)
+				local peak = MG.lift + math.max(0, center.Y - from.Y)
+				fly(it, from, to, math.max(0.6, hold), peak, hero, function()
+					land(hero, it, from, to, true)
+				end)
+				took += 1
+			end
+		end
+		return took
 	end
 	-- Material Skin (Mimic, 2026-11-21): a car (any vehicle throwable, lifted or not) within reach turns the skin to steel
 	CombatService.carNearHook = function(at: Vector3, reach: number): boolean

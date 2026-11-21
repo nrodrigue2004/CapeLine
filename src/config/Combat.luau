@@ -60,6 +60,10 @@ return {
 	-- Clones, Card Trap) and decoys are capped per hero and per server, the oldest going first, so a crowd of
 	-- Engineers and Tricksters stays inside the server's and the phones' budgets
 	rogue = { constructsPerHero = 3, constructsServer = 24, decoysPerHero = 3, decoysServer = 32 },
+	-- Magnetism (2026-11-21, ThrowService.fling and vortex): the most street things one Repel Wave hurls and one Iron
+	-- Maelstrom drags up (each one a ThrowFly every device flies, inside the throw caps the phones already budget);
+	-- `lift` is how high the maelstrom's ball rides over its centre
+	magnet = { flingMax = 5, vortexMax = 6, lift = 16, spread = 5 },
 	wallLife = 5,
 	parryRiposteRadius = 12,
 	-- Eye beams (nate 2026-11-21 03:04Z: "Yes we should have eye beams for sure"; Everything Left 769; Shared.EyeBeams):

@@ -625,6 +625,37 @@ local Audio = {
 				{ range = 60, clip = "Mind_charge", clipPitch = 1.25 }
 			),
 		},
+		-- Magnetism (id Magnet, 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a deep magnetic
+		-- hum, metal clanking and snapping together, filings hissing, scrap crumpling; art/audio/build.py P["Magnet"],
+		-- then a Hits upload; Tasks.md), it plays other recordings at its own pitch: a low electric whirr for casts,
+		-- the metal clank for hits, the deepest boom for the crush. Every Magnetism move also has its own row
+		-- (Config.Audio.moves below).
+		Magnet = {
+			cast = s(
+				"swoosh.wav",
+				0.45,
+				0.83,
+				{ range = 100, vary = 0.06, clip = "Gadgeteer_super", clipPitch = 0.83 }
+			),
+			super = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.37,
+				{ range = 300, clip = "grenadeBoom", clipPitch = 0.37 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.35,
+				0.93,
+				{ range = 85, vary = 0.1, clip = "clank", clipPitch = 0.93 }
+			),
+			charge = s(
+				"electronicpingshort.wav",
+				0.25,
+				0.62,
+				{ range = 60, clip = "Light_charge", clipPitch = 0.62 }
+			),
+		},
 		-- Mimic (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a liquid-metal gloop and shlink, a
 		-- mirror's ring, a copy-scan's digital sweep, a giant chrome splash; art/audio/build.py P["Mimic"], then a Hits
 		-- upload; Tasks.md), it plays other recordings at its own pitch. Every Mimic move also has its own row
@@ -912,6 +943,113 @@ local Audio = {
 				0.8,
 				0.55,
 				{ range = 300, clip = "grenadeBoom", clipPitch = 0.55, boom = true }
+			),
+		},
+		-- Magnetism (2026-11-21). PLACEHOLDER SOUND: each move plays another recording at its own pitch until its own
+		-- recordings are mixed (Tasks.md): a ringing slug, a plate tearing up, a hauling hum, a polarity snap and clang,
+		-- grinding scrap, plates ripping, a push, the vortex and the crush
+		LodestoneShot = {
+			cast = s(
+				"clickfast.wav",
+				0.35,
+				1.45,
+				{ range = 90, vary = 0.1, clip = "clank", clipPitch = 1.45 }
+			),
+			hit = s("clickfast.wav", 0.3, 1.12, { range = 80, vary = 0.1, clip = "block", clipPitch = 1.12 }),
+		},
+		ScrapSurf = {
+			cast = s("swoosh.wav", 0.55, 0.77, { range = 140, clip = "throwLand", clipPitch = 0.77 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.45,
+				1.27,
+				{ range = 100, vary = 0.08, clip = "heavy", clipPitch = 1.27 }
+			),
+		},
+		Attract = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				0.41,
+				{ range = 140, clip = "Mind_charge", clipPitch = 0.41 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				0.71,
+				{ range = 90, vary = 0.08, clip = "clank", clipPitch = 0.71 }
+			),
+		},
+		PolarityFlip = {
+			cast = s(
+				"electronicpingshort.wav",
+				0.45,
+				1.63,
+				{ range = 120, clip = "Volt_charge", clipPitch = 1.63 }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				0.58,
+				{ range = 100, vary = 0.08, clip = "clash", clipPitch = 0.58 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.7,
+				0.79,
+				{ range = 200, clip = "Juggernaut_super", clipPitch = 0.79, boom = true }
+			),
+		},
+		ScrapOrbit = {
+			cast = s("swoosh.wav", 0.5, 0.67, { range = 120, clip = "Titan_cast", clipPitch = 0.67 }),
+			hit = s(
+				"clickfast.wav",
+				0.3,
+				1.33,
+				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 1.33 }
+			),
+		},
+		PlateRipper = {
+			cast = s("swoosh.wav", 0.5, 0.57, { range = 140, clip = "Pulse_cast", clipPitch = 0.57 }),
+			hit = s(
+				"clickfast.wav",
+				0.4,
+				0.84,
+				{ range = 100, vary = 0.1, clip = "shatter", clipPitch = 0.84 }
+			),
+		},
+		RepelWave = {
+			cast = s(
+				"action_jump_land.mp3",
+				0.7,
+				0.69,
+				{ range = 180, clip = "Titan_super", clipPitch = 0.69, boom = true }
+			),
+			hit = s(
+				"action_jump_land.mp3",
+				0.5,
+				0.61,
+				{ range = 110, vary = 0.08, clip = "heavy", clipPitch = 0.61 }
+			),
+		},
+		IronMaelstrom = {
+			super = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.33,
+				{ range = 300, clip = "bossPhase", clipPitch = 0.33, boom = true }
+			),
+			hit = s(
+				"clickfast.wav",
+				0.45,
+				0.47,
+				{ range = 120, vary = 0.06, clip = "clank", clipPitch = 0.47 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				0.8,
+				0.31,
+				{ range = 300, clip = "Colossus_super", clipPitch = 0.31, boom = true }
 			),
 		},
 		-- Mimic (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a stretchy metal boing, a liquid pour,

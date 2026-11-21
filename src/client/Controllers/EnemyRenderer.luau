@@ -51,6 +51,7 @@ local EnemyBuffer = require(Shared:WaitForChild("EnemyBuffer"))
 local Status = require(Shared:WaitForChild("Status"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local RobotDamage = require(Shared:WaitForChild("RobotDamage"))
+local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- Plate Ripper's stripped shells (2026-11-21)
 local RigMath = require(Shared:WaitForChild("RigMath"))
 local NpcRig = require(Shared:WaitForChild("NpcRig"))
 local BodyShape = require(Shared:WaitForChild("BodyShape"))
@@ -129,6 +130,7 @@ type Body = {
 	order: { string },
 	broken: { [string]: boolean },
 	brokenN: number,
+	stripUntil: number?, -- Plate Ripper (Magnetism, 2026-11-21): every plate off until then (EnemyRenderer.strip)
 	pos: Vector3,
 	yaw: number,
 	speed: number,
@@ -2004,6 +2006,14 @@ local function updateShell(body: Body, near: boolean)
 			body.sparks.Enabled = fakeSpark
 		end
 	end
+	if body.stripUntil and not body.creature then
+		-- Plate Ripper: the plates are torn off while the strip lasts, then they clank back as far as its health allows
+		local on = os.clock() < body.stripUntil
+		shellHealth = MagnetRules.stripHealth(shellHealth, on, LOOK.stripBy)
+		if not on then
+			body.stripUntil = nil
+		end
+	end
 	local n = RobotDamage.count(shellHealth, #body.order, LOOK.stripBy)
 	if n == body.brokenN then
 		return
@@ -2798,6 +2808,15 @@ function EnemyRenderer.figure(kind: string, seed: number, parent: Instance): (Mo
 end
 
 -- The drawn model of a robot (nil when it is not drawn here)
+-- Plate Ripper (Magnetism, 2026-11-21): robot `id` shows its endoskeleton for `dur` s (every plate flies off with
+-- its chip and sparks near the camera; the server's strip mark is the same length)
+function EnemyRenderer.strip(id: number, dur: number)
+	local body = live[id]
+	if body then
+		body.stripUntil = math.max(body.stripUntil or 0, os.clock() + dur)
+	end
+end
+
 function EnemyRenderer.modelOf(id: number): Model?
 	local body = live[id]
 	return body and body.model

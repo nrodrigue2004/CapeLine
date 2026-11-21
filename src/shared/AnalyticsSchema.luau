@@ -52,6 +52,9 @@ AnalyticsSchema.EVENTS = {
 	-- a Reality move turned robots into toys (CombatService, 2026-11-21; sampled like casts): turned (none, few,
 	-- many); value: robots turned (tunes Rubber Reality's radius and the devices' toy cap)
 	reality_toy = { "turned" },
+	-- a Magnetism move moved street metal (CombatService, 2026-11-21; sampled like casts): kind (pull, fling, vortex);
+	-- value: how many cars and props it moved (tunes the fling and vortex caps against the throw caps)
+	magnet_metal = { "kind" },
 	-- a Mimic move copied something (CombatService, 2026-11-21; sampled like casts): what (a guise's robot kind, a
 	-- skin, an echo's family, the giant's kind); value: 1 (tunes which copies heroes find and use)
 	mimic_copy = { "what" },
