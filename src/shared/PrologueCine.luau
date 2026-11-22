@@ -543,7 +543,23 @@ end
 
 -- The segments of a beat (the chase: of one hop). o: the server's state (OpeningState: route points, roofHalf,
 -- runPath, lane, side)
+local beatSegs: (Config: any, o: any, step: string, hop: number?) -> { Seg }
+
+-- (2026-11-22, nate: "maybe we do the movie plus taps") the prologue plays as a film with only a few taps: a beat
+-- not in Config.Story.opening.qte.keep plays its moves with no prompt (the near-miss moments still play), so the
+-- whole run to the subway is a movie with the Spark, the big leap and the suit as the player's own moments
 function PrologueCine.beat(Config: any, o: any, step: string, hop: number?): { Seg }
+	local segs = beatSegs(Config, o, step, hop)
+	local keep = Config.Story.opening.qte.keep
+	if keep and not keep[step] then
+		for _, sg in segs do
+			sg.prompt = nil
+		end
+	end
+	return segs
+end
+
+beatSegs = function(Config: any, o: any, step: string, hop: number?): { Seg }
 	if step == "run" and o.start and o.spark then
 		return runBeat(Config, o)
 	elseif step == "spark" and o.spark then
@@ -566,7 +582,7 @@ end
 function PrologueCine.chase(Config: any, o: any): { Seg }
 	local out = {}
 	for hop = 3, #o.roofs do
-		for _, s in chaseHop(Config, o, hop) do
+		for _, s in PrologueCine.beat(Config, o, "chase", hop) do
 			table.insert(out, s)
 		end
 	end

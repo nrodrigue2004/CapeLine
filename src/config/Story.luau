@@ -1085,6 +1085,10 @@ return {
 				descend = true,
 				tunnel = true,
 			},
+			-- (2026-11-22, nate: "the prologue still has issues maybe we do the movie plus taps") only these beats
+			-- keep their prompts: the Spark (SHIELD or SMASH), the big leap (JUMP) and the suit (SUIT UP); every other
+			-- beat to the subway plays as film (PrologueCine.beat drops its prompts)
+			keep = { spark = true, leap = true, suit = true },
 			lead = 0.6,
 			-- (first-30, nate's playtest 2026-11-20: "Qtes shouldn't be timed in prologue") every prompt waits for
 			-- its press: no window runs out, a wrong key is ignored, nothing is missed. While a prompt waits the
