@@ -556,11 +556,27 @@ end
 ---------------------------------------------------------------------------
 
 -- Lodestar's n-th talk line for the story so far (a fixed rotation), or nil for the Dread Syndicate
+-- Act 3 (lore "Lodestar's fate"): is Lodestar gone from the HQ? (The Core cleared: the next mission is at or past
+-- guides.lodestar.gone.from, or every mission is done)
+function GuidePlan.lodestarGone(Config: any, story: any): boolean
+	local G = Config.Story.guides.lodestar.gone
+	if not G then
+		return false
+	end
+	local nxt = StoryPlan.nextMission(Config, story) or (#Config.Story.missions + 1)
+	return nxt >= G.from
+end
+
 function GuidePlan.talk(Config: any, story: any, side: string, n: number): Line?
 	if side == "villain" then
 		return nil
 	end
 	local L = Config.Story.guides.lodestar
+	if GuidePlan.lodestarGone(Config, story) then
+		-- his star stands where he did; Patch remembers him there
+		local g = L.gone.lines
+		return { who = "patch", text = g[(math.max(1, n) - 1) % #g + 1] }
+	end
 	local nxt = StoryPlan.nextMission(Config, story) or (#Config.Story.missions + 1)
 	local tier = L.talk[1]
 	for _, t in L.talk do

@@ -445,11 +445,15 @@ function StoryPlan.sceneLines(
 	return out
 end
 
--- The ending broadcast that plays after clearing mission num (nil for every mission but the act's last)
-function StoryPlan.ending(Config: any, num: number): string?
+-- The ending broadcast that plays after clearing mission num (nil for every mission but the act's last). Act 3's
+-- finale has one per side (`ending = { hero = ..., villain = ... }`): side picks it (the Vigil's when left out)
+function StoryPlan.ending(Config: any, num: number, side: string?): string?
 	local m = Config.Story.missions[num]
 	local id = m and m.ending
-	return if id and Config.Story.ending[id] then id else nil
+	if type(id) == "table" then
+		id = id[sideKey(side or "hero")]
+	end
+	return if type(id) == "string" and Config.Story.ending[id] then id else nil
 end
 
 -- How much progress a step takes

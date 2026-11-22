@@ -195,7 +195,7 @@ return function(T: any)
 			ProfileSchema.VERSION >= 14,
 			"no save version bump from the choices (the slots had room; 14 is side-content's lore and mobility ranks)"
 		)
-		check(#S.choices <= S.saveRoom.choices, "inside the save's 12 slots")
+		check(#S.choices <= S.saveRoom.choices, "inside the save's slots")
 	end)
 
 	test(

@@ -216,6 +216,10 @@ function FakeRules.dress(Config: any, id: string): { [string]: any }?
 		-- WP5: the Suspicious Hero incident's costumed fakes (Config.Incidents.dress, ids apart from these)
 		d = Config.Incidents.dress and Config.Incidents.dress[id]
 	end
+	if d == nil then
+		-- Act 3 (2026-11-22): a story mission boss's own look (Config.Story.dress: the gatekeepers' Mk II, Crane)
+		d = Config.Story and Config.Story.dress and Config.Story.dress[id]
+	end
 	if type(d) ~= "table" or type(d.look) ~= "table" then
 		return nil
 	end

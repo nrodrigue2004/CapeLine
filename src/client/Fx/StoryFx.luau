@@ -731,6 +731,91 @@ local function holoStep(st: any?, at: { number }?, t: number)
 	end
 end
 
+-- Lodestar's sacrifice (Act 3, The Core, Everything Left 309, 2026-11-22): the scene's `sacrifice` point is the core
+-- behind Crane's shield (a pale dome here). His figure glows gold as his light pours into the dome in a beam, then
+-- at the last line a white flash: the dome is gone, he fades to light, and only his gold star is left on the floor
+-- where he stood. Cartoon light, no injury shown. PLACEHOLDER ART: plain neon parts until the VFX pass.
+local sac: { key: any, beam: BasePart, dome: BasePart, flash: BasePart, star: BasePart }? = nil
+local GOLD = Color3.fromRGB(255, 214, 90)
+
+local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: number)
+	if not st or not at or not from then
+		if sac then
+			sac.beam:Destroy()
+			sac.dome:Destroy()
+			sac.flash:Destroy()
+			sac.star:Destroy()
+			sac = nil
+		end
+		return
+	end
+	if not sac or sac.key ~= st then
+		sacrificeStep(nil, nil, nil, 0)
+		sac = {
+			key = st,
+			beam = part(folder, Vector3.new(1, 1, 1), CFrame.new(), GOLD, Enum.Material.Neon),
+			dome = part(
+				folder,
+				Vector3.one * 30,
+				CFrame.new(),
+				Color3.fromRGB(170, 230, 255),
+				Enum.Material.ForceField,
+				Enum.PartType.Ball
+			),
+			flash = part(
+				folder,
+				Vector3.one,
+				CFrame.new(),
+				Color3.new(1, 1, 1),
+				Enum.Material.Neon,
+				Enum.PartType.Ball
+			),
+			star = part(folder, Vector3.new(2.2, 0.3, 2.2), CFrame.new(), GOLD, Enum.Material.Neon),
+		}
+	end
+	local h = sac :: any
+	local core = Vector3.new(at[1], at[2] + 8, at[3])
+	local him = Vector3.new(from[1], from[2] + 3, from[3])
+	local seconds = math.max(1, st.seconds)
+	local pour = seconds * 0.24 -- his light starts pouring at his second line
+	local burst = seconds * 0.74 -- the flash at his last line
+	local glow = math.clamp((t - pour) / (burst - pour), 0, 1)
+	-- the dome over the core until the flash
+	h.dome.CFrame = CFrame.new(core)
+	h.dome.Transparency = if t < burst then 0.35 else 1
+	-- the beam from him into the dome, thicker as he gives more
+	local len = (core - him).Magnitude
+	h.beam.Size = Vector3.new(0.4 + glow * 2.2, 0.4 + glow * 2.2, math.max(0.1, len))
+	h.beam.CFrame = CFrame.lookAt(him:Lerp(core, 0.5), core)
+	h.beam.Transparency = if t >= pour and t < burst then 0.6 - glow * 0.4 else 1
+	-- his figure: gold, then light, then gone
+	if lodestar then
+		local fade = math.clamp((t - burst) / 1.4, 0, 1)
+		for _, d in lodestar.model:GetDescendants() do
+			if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+				if glow > 0 then
+					d.Material = Enum.Material.Neon
+					d.Color = d.Color:Lerp(GOLD, glow * 0.25)
+				end
+				d.Transparency = fade
+			elseif d:IsA("Decal") then
+				d.Transparency = fade
+			end
+		end
+	end
+	local f = (t - burst) / 1.6
+	if f >= 0 and f <= 1 then
+		h.flash.Size = Vector3.one * (6 + f * 70)
+		h.flash.CFrame = CFrame.new(core)
+		h.flash.Transparency = f
+	else
+		h.flash.Transparency = 1
+	end
+	-- his star on the floor where he stood
+	h.star.CFrame = CFrame.new(from[1], from[2] + 0.2, from[3]) * CFrame.Angles(0, t * 0.6, 0)
+	h.star.Transparency = if t >= burst + 0.8 then 0 else 1
+end
+
 local function sceneStep()
 	local st = StoryClient.missionScene()
 	local m = StoryClient.mission
@@ -742,11 +827,13 @@ local function sceneStep()
 		end
 		lodestarStep(if StoryClient.inMission() and st then m.lodestar else nil, nil)
 		holoStep(nil, nil, 0)
+		sacrificeStep(nil, nil, nil, 0)
 		return
 	end
 	lodestarStep(m.lodestar, r.Position)
 	local _, t = StoryClient.missionScene()
 	holoStep(if st.holo then st else nil, m.holo, t)
+	sacrificeStep(if st.sacrifice then st else nil, m.sacrifice, m.lodestar, t)
 	if sceneKey ~= st then
 		sceneKey = st
 		playScene(st, r)

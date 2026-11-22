@@ -20,7 +20,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 17
+ProfileSchema.VERSION = 18
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -614,6 +614,27 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 		-- past crossMax) are unlearned, their mods and loadout slots cleared and their Credits refunded; every
 		-- hero on either side gets a free respec now (ProfileSchema.migrateShift).
 		ProfileSchema.migrateShift(p)
+	end,
+	[18] = function(p)
+		-- Act 3 (missions lane, 2026-11-22, Everything Left 304): the story's choice slots grow from 12 to 18 (the save's
+		-- room from 12 to 24, Config.Story.saveRoom). Every hero's picks keep their slots; the new slots start at 0
+		-- (not picked yet). repair() then clamps every slot inside the room.
+		if type(p.characters) ~= "table" then
+			return
+		end
+		for _, c in p.characters do
+			local st = type(c) == "table" and c.story
+			if type(st) == "table" then
+				if type(st.choices) ~= "table" then
+					st.choices = {}
+				end
+				for i = 1, #Config.Story.choices do
+					if type(st.choices[i]) ~= "number" then
+						st.choices[i] = 0
+					end
+				end
+			end
+		end
 	end,
 }
 ProfileSchema.MIGRATIONS = MIGRATIONS

@@ -63,6 +63,18 @@ return {
 		["scorchStory.2"] = 114324875948270,
 		["scorchStory.3"] = 137351606516168,
 		["scorchStory.4"] = 72978830499310,
+		["vantaMask.1"] = 0,
+		["vantaMask.2"] = 0,
+		["lodestarLight.1"] = 0,
+		["lodestarLight.2"] = 0,
+		["lodestarLight.3"] = 0,
+		["vigilEnd.1"] = 0,
+		["vigilEnd.2"] = 0,
+		["vigilEnd.3"] = 0,
+		["syndicateEnd.1"] = 0,
+		["syndicateEnd.2"] = 0,
+		["syndicateEnd.3"] = 0,
+		["lastSpark.1"] = 0,
 		["stolenLight.1"] = 0,
 		["stolenLight.2"] = 0,
 		["stolenLight.3"] = 0,
@@ -164,5 +176,6 @@ return {
 	aliases = {
 		LodestarGiver = "lodestar",
 		PatchRelay = "patch",
+		vanta = "Vanta", -- Act 3: the unmasked Chairman's speaker card wears the side quest giver's portrait
 	},
 }

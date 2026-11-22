@@ -1045,13 +1045,17 @@ return {
 		},
 	},
 	missionBits = { base = 16, perMission = 8, missions = 13 }, -- bits 16 to 119
+	-- (Act 3, 2026-11-22) missions 14 to 18's camera beats, once 16 to 119 were full: 6 a mission from bit 208 (208 to
+	-- 237), a hole in the wide bits that named scenes may not use (CinemaPlan.namedBit). Bits 240 to 249 are Lane
+	-- B's side quest pages; 202 to 207, 238, 239 and 250 to 255 stay free for named scenes.
+	lateBits = { from = 14, base = 208, perMission = 6, missions = 18 },
 	-- More named scenes once bits 0 to 15 were full (lore step 11, chain 4): the seen set's last 8 bits,
 	-- above the missions' (CinemaPlan.namedBit)
 	extraBits = { from = 120, to = 127 },
 	-- (2026-11-18) the seen set's second half once 0 to 127 were full: save v12 gives profile.seen its own 8
 	-- words (ProfileSchema.SEEN_WORDS), so named scenes may use 128 to 255 too (the Underwater chain first,
 	-- then the character and origin lines). CinemaPlan.namedBit accepts both ranges.
-	wideBits = { from = 128, to = 255 },
+	wideBits = { from = 128, to = 255 }, -- less Act 3's lateBits block, 208 to 237 (2026-11-22)
 
 	safe = {
 		quietSeconds = 6, -- no hit taken for this long
@@ -1407,6 +1411,136 @@ return {
 						scene = "glowing",
 						caption = "Silas Crane walks out, glowing with a Spark that was never his.",
 						at = 8,
+					},
+				},
+			},
+			-- Act 3 (2026-11-22, Everything Left 304, 308, 309, 310): the truce's unmasking, Lodestar's light, each side's
+			-- ending and the last stolen Spark (the lore's hook). DRAFT captions. PLACEHOLDER ART: drawn UI frames until
+			-- the comic art pass renders them (Config.ComicArt "vantaMask.<n>", "lodestarLight.<n>", "vigilEnd.<n>",
+			-- "syndicateEnd.<n>", "lastSpark.<n>" are 0; art/blender/panels.py needs scenes unmask, sacrifice, arrest,
+			-- vaultdoor, tower, lastspark).
+			vantaMask = {
+				title = "THE CHAIRMAN",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.82 },
+						sky = { 40, 20, 50 },
+						ground = { 60, 40, 50 },
+						scene = "unmask",
+						caption = "On the roofs of Old Town, the Chairman lifts the mask that nobody has ever seen under.",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.82 },
+						sky = { 70, 30, 90 },
+						ground = { 60, 40, 50 },
+						scene = "duchess",
+						caption = "Duchess Vanta. The Opal Room's queen ran the Syndicate all along.",
+						word = "GASP!",
+						at = 6,
+					},
+				},
+			},
+			lodestarLight = {
+				title = "LODESTAR",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 255, 230, 160 },
+						ground = { 60, 60, 80 },
+						scene = "sacrifice",
+						caption = "Lodestar gives the shield every last bit of his Spark.",
+						word = "FWAAASH!",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 200, 230, 255 },
+						ground = { 60, 60, 80 },
+						scene = "glow",
+						caption = "For a moment he is as bright as June was. Then the shield breaks.",
+						at = 4.5,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 40, 44, 70 },
+						ground = { 50, 50, 70 },
+						scene = "emblem",
+						caption = "When the light fades, only his star is left, still warm.",
+						at = 9,
+					},
+				},
+			},
+			vigilEnd = {
+				title = "HUMAN AGAIN",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 200, 240, 255 },
+						ground = { 70, 70, 90 },
+						scene = "spark",
+						caption = "The stolen Sparks pour out of Crane and streak home across the city.",
+						word = "WHOOSH!",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 120, 140, 180 },
+						ground = { 70, 70, 90 },
+						scene = "arrest",
+						caption = "What is left is just Silas: no Spark, no suit, very tired.",
+						at = 6,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 255, 200, 150 },
+						ground = { 80, 80, 100 },
+						scene = "city",
+						caption = "At sunrise the Vigil walks him down the tower steps, and the city watches.",
+						at = 11,
+					},
+				},
+			},
+			syndicateEnd = {
+				title = "NEW MANAGEMENT",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 40, 50, 80 },
+						ground = { 40, 40, 55 },
+						scene = "vaultdoor",
+						caption = "The Spark Vault's door swings shut. Silas Crane is on the wrong side of it.",
+						word = "KA-CHUNK!",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 70, 30, 90 },
+						ground = { 40, 40, 55 },
+						scene = "duchess",
+						caption = "Duchess Vanta takes his chair at the top of the tower.",
+						at = 6,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 30, 20, 50 },
+						ground = { 30, 30, 40 },
+						scene = "tower",
+						caption = "Over the city, the tower's sign lights up for its new owners.",
+						at = 11,
+					},
+				},
+			},
+			lastSpark = {
+				title = "ONE MORE",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.94, 0.82 },
+						sky = { 12, 14, 24 },
+						ground = { 20, 20, 30 },
+						scene = "lastspark",
+						caption = "Far under the city, in a Crane lab nobody has found, one stolen Spark is still glowing.",
+						at = 0,
 					},
 				},
 			},

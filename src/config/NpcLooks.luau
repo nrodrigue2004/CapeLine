@@ -273,6 +273,8 @@ return {
 		freed = { face = "Anime Surprise", hair = "Braided Ponytail Redhead" }, -- Most Wanted: a freed Spark
 		-- Act 2 (2026-11-22): June Crane, Silas's little sister (her portrait card; seen only as a hologram)
 		june = { face = "Freckled Grin", hair = "Light Brown Ethereal Hairstyle" },
+		-- Act 3 (2026-11-22): Duchess Vanta in person after the truce's unmasking (her side quest giver look's face and hair)
+		vanta = { face = "Sinister", hair = "Supermodel Sidepart Hair (Black)" },
 	},
 	-- The named helpers a side quest step draws (who stands in for a `find` step's witness, or the one carried in
 	-- a `carry` step): chain id, step number and side; `speaker` is their Config.Story.guides.speakers card (its

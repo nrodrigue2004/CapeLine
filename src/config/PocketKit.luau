@@ -296,6 +296,34 @@ return {
 			},
 			signs = { gate = { text = "OLD GROUNDS", board = "pkSignNavy", ink = "pkSignGold" } },
 		},
+		-- Act 3 (2026-11-22): Crane's Spark Vault, steel plate walls and floor, a dark steel ceiling, cell light
+		vault = {
+			backdrop = { kit = "SteelPlate", tint = "pkSteelDark", h = 40 },
+			trim = "craneNavy",
+			accent = "sparkGlow",
+			looks = {
+				["building:slate:ceiling"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:slate"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:steel"] = { kit = "SteelPlate" },
+				["plaza:steel"] = { kit = "Tile", tint = "pkLabFloor" },
+				["prop:steel"] = METAL,
+				["prop:glass"] = { mat = "Glass" },
+			},
+			signs = { gate = { text = "SPARK VAULT", board = "craneNavy", ink = "pkSignCream" } },
+		},
+		-- the summit of Crane Tower: concrete roof, steel pylons
+		core = {
+			trim = "pkSteelDark",
+			accent = "sparkGlow",
+			looks = {
+				["plaza:concrete"] = CONCRETE,
+				["plaza:slate:cylinder"] = { kit = "Tile", tint = "pkLabFloor" },
+				["building:concrete"] = CONCRETE,
+				["building:steel"] = { kit = "SteelPlate" },
+				["prop:steel"] = METAL,
+			},
+			signs = { lift = { text = "SUMMIT LIFT", board = "craneNavy", ink = "pkSignGold" } },
+		},
 		-- The Spark Pound, a Docks warehouse
 		pound = {
 			backdrop = { kit = "Warehouse", tint = "whTeal", h = 28 },

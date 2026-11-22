@@ -61,7 +61,9 @@ return function(T: any)
 					end
 				end
 			end
-			for name, K in S.bossScripts do
+			-- Act 2's own scripts (Act 3's move-list scripts are act3_test's)
+			for _, name in { "keeper", "drill", "riot" } do
+				local K = S.bossScripts[name]
 				check(used[name] == true, name .. " is used by a mission")
 				for _, id in { K.ids.dash, K.ids.cyclone } do
 					check(S.openWords[id] ~= nil, id .. " has its open word")
