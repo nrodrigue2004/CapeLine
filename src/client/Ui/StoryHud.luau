@@ -1205,6 +1205,10 @@ function StoryHud.init()
 	end, { thin = true, tap = false, inset = 66 })
 	-- the guide line box keeps clear of the trackers and the choice card (lore step 6)
 	GuideHud.keepClear(tracker)
+	-- (Everything Left 701) the daily tracker keeps clear of the mission, quest and next-mission trackers
+	Kit.keepClearOf(tracker)
+	Kit.keepClearOf(questPanel)
+	Kit.keepClearOf(nextPanel)
 	GuideHud.keepClear(questPanel)
 	GuideHud.keepClear(choiceCard)
 	-- fix-hud: the trackers' X (Backspace too) folds them until the next step; never the choice card (a story

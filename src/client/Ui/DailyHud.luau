@@ -407,6 +407,10 @@ local function placeTracker()
 	local y = m + P.row + P.gap
 	local blockers = { hb.status, hb.buffs, hb.wallet, hb.radar, hb.radarText, hb.tracker, hb.squad }
 	table.insert(blockers, TouchLayout.clusterBox(Config, a.X, a.Y, Kit.hudOptions() :: any))
+	-- (Everything Left 701) the mission and quest trackers own the top centre: the daily tracker steps aside
+	for _, b in Kit.clearBoxes() do
+		table.insert(blockers, b)
+	end
 	local x = math.floor((a.X - w) / 2)
 	for _ = 1, #blockers do
 		local moved = false
@@ -483,7 +487,28 @@ function DailyHud.init()
 		Visible = false,
 	})
 	panel.Parent = gui
-	Kit.fit(panel, 520, 300, 640, 560) -- phone pass: fits the safe area, scaled down a little at most
+	-- phone pass: fits the safe area, scaled down a little at most. Everything Left 701 (nate: "the daily card out
+	-- of the middle of the screen"): on a bigger screen the card sits at the right edge, under the incident
+	-- tracker, so the hero and the action stay in view; a phone keeps it centred (it fills the screen anyway)
+	Kit.fit(panel, 520, 300, 640, 560, function(p: GuiObject, compact: boolean)
+		if compact then
+			return
+		end
+		local a = Kit.area()
+		local hb = Kit.hudBoxes()
+		local opts = Kit.hudOptions() :: any
+		local k = p:GetAttribute("FitScale")
+		local h = p.Size.Y.Offset * (if type(k) == "number" then k else 1)
+		local top = hb.tracker.y + hb.tracker.h + P.gap
+		local bottom = a.Y - U.safe - 96 -- the flight pad's strip, as the action cluster keeps it
+		if opts.touch then
+			bottom = TouchLayout.clusterBox(Config, a.X, a.Y, opts).y - P.gap
+		end
+		if bottom - top >= h then
+			p.AnchorPoint = Vector2.new(1, 0)
+			p.Position = UDim2.fromOffset(a.X - U.safe, math.floor(math.max(top, (top + bottom - h) / 2)))
+		end -- else it stays centred: no room at the side
+	end)
 	PopupGate.card("daily", function()
 		return panel.Visible
 	end)
@@ -585,6 +610,7 @@ function DailyHud.init()
 	end
 	placeTracker()
 	Kit.LayoutChanged:Connect(placeTracker)
+	Kit.ClearChanged:Connect(placeTracker)
 	StoryClient.Changed:Connect(drawTracker)
 	CinemaClient.Changed:Connect(drawTracker)
 

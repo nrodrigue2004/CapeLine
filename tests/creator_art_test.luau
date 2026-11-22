@@ -741,4 +741,38 @@ return function(T: any)
 		local _, n = string.gsub(npc, "FlatFace%.apply%(", "")
 		check(n >= 2, "NpcRig's person faces and NpcRig.face both go flat (" .. n .. ")")
 	end)
+	-- Everything Left 701 (nate: "the mission tracker higher, the daily card out of the middle of the screen")
+	test(
+		"Lane B HUD: the daily card sits off the middle and the daily tracker keeps clear of the mission trackers",
+		function()
+			local daily = fs.readFile("src/client/Ui/DailyHud.luau")
+			local story = fs.readFile("src/client/Ui/StoryHud.luau")
+			local kit = fs.readFile("src/client/Ui/Kit.luau")
+			check(
+				string.find(kit, "function Kit.keepClearOf", 1, true) ~= nil,
+				"Kit keeps a list of top-centre cards"
+			)
+			check(string.find(kit, "function Kit.clearBoxes", 1, true) ~= nil, "Kit gives their boxes")
+			check(
+				string.find(story, "Kit.keepClearOf(tracker)", 1, true) ~= nil,
+				"the mission tracker is one"
+			)
+			check(
+				string.find(story, "Kit.keepClearOf(questPanel)", 1, true) ~= nil,
+				"the quest tracker is one"
+			)
+			check(
+				string.find(daily, "Kit.clearBoxes()", 1, true) ~= nil,
+				"the daily tracker steps aside for them"
+			)
+			check(
+				string.find(daily, "Kit.ClearChanged:Connect(placeTracker)", 1, true) ~= nil,
+				"and moves when they do"
+			)
+			check(
+				string.find(daily, "p.AnchorPoint = Vector2.new(1, 0)", 1, true) ~= nil,
+				"the daily card goes to the right edge"
+			)
+		end
+	)
 end

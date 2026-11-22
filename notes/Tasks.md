@@ -335,6 +335,14 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps43: start here (2026-11-22, build playtest-gaps43)
+Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the mission tracker higher, the daily card out of the middle of the screen"): project files capeline/Capeline-playtest-gaps43-2026-11-22.rbxl (Output "playtest-gaps43 (2026-11-22)"). If gaps35's checks (951-956: orchestral music, flat faces) are not done yet, do those too; they are in this build.
+
+1220. PC, join a returning hero with a daily reward waiting: the DAILY card opens at the right edge under the incident tracker (not over the hero in the middle); CLAIM and X work; on a small window with no room at the side it stays centred.
+1221. Tablet (touch, not phone size): the DAILY card sits at the right edge above the action buttons, never over them.
+1222. Phone: the DAILY card stays centred and fits, as before.
+1223. Start a mission (and track a side quest): the small daily tracker at the top moves aside from the mission and quest trackers instead of sitting on them; when the mission ends it comes back to the top centre.
+
 ### Playtest gaps35: start here (2026-11-21, build playtest-gaps35)
 Everything in gaps34 plus nate's two notes from 04:29Z and 04:40Z: project files capeline/Capeline-playtest-gaps35-2026-11-21.rbxl (Output "playtest-gaps35 (2026-11-21)"). The music is now a real orchestra ("MORE ORCHESTRA. like lego batman"): every loop re-composed with sampled brass, strings, woodwinds, harp, glockenspiel, timpani, cymbals and a choir, in our own hero and villain themes (art/audio/orch.py over the VS Chamber Orchestra CE, CC0; same tracks, lengths, context switching and loudness). Every character's face is drawn flat on the front of its head (Shared.FlatFace: nate saw the default smile with the real face squeezed in the head's top corner, on every model).
 

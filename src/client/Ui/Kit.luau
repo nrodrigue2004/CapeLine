@@ -136,7 +136,14 @@ end
 -- Size a centred panel to the screen: it fills the safe area (less a margin) up to maxW x maxH, and below
 -- minW x minH it keeps that design size and draws smaller with a UIScale (never under
 -- Config.Ui.phone.minPanelScale; a list inside it scrolls). Follows rotation and resizes.
-function Kit.fit(panel: GuiObject, minW: number, minH: number, maxW: number, maxH: number)
+function Kit.fit(
+	panel: GuiObject,
+	minW: number,
+	minH: number,
+	maxW: number,
+	maxH: number,
+	place: ((panel: GuiObject, compact: boolean) -> ())?
+)
 	local P = Config.Ui.phone
 	local scale = panel:FindFirstChild("Fit") :: UIScale?
 	if not scale then
@@ -162,9 +169,39 @@ function Kit.fit(panel: GuiObject, minW: number, minH: number, maxW: number, max
 		);
 		(scale :: UIScale).Scale = k
 		panel:SetAttribute("FitScale", k)
+		if place then
+			place(panel, TouchLayout.compact(Config, a.X, a.Y)) -- a card that sits off the middle (DailyHud)
+		end
 	end
 	apply()
 	Kit.LayoutChanged:Connect(apply)
+end
+
+-- Cards near the top centre that other HUD parts keep clear of (Everything Left 701, nate: "the mission
+-- tracker higher, the daily card out of the middle of the screen"): StoryHud's mission, quest and next-mission
+-- trackers. clearBoxes gives the visible ones' boxes in the safe area's pixels (the Kit.hudBoxes frame);
+-- ClearChanged fires when one shows, hides or moves.
+local clearOf: { GuiObject } = {}
+Kit.ClearChanged = Signal.new()
+function Kit.keepClearOf(f: GuiObject)
+	table.insert(clearOf, f)
+	for _, prop in { "Visible", "AbsolutePosition", "AbsoluteSize" } do
+		f:GetPropertyChangedSignal(prop):Connect(function()
+			Kit.ClearChanged:Fire()
+		end)
+	end
+end
+function Kit.clearBoxes(): { { x: number, y: number, w: number, h: number } }
+	local out = {}
+	for _, f in clearOf do
+		local g = f:FindFirstAncestorWhichIsA("LayerCollector")
+		if f.Visible and g and (not g:IsA("ScreenGui") or g.Enabled) then
+			local o = if g:IsA("ScreenGui") then g.AbsolutePosition else Vector2.zero
+			local p, z = f.AbsolutePosition - o, f.AbsoluteSize
+			table.insert(out, { x = p.X, y = p.Y, w = z.X, h = z.Y })
+		end
+	end
+	return out
 end
 
 ---------------------------------------------------------------------------
