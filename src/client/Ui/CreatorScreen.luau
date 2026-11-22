@@ -228,6 +228,9 @@ local function sourceText(p: CreatorRules.Piece): string
 		return "Pack: " .. (if pk then pk.name else "?")
 	elseif k == "starter" then
 		return "Starter pack"
+	elseif k == "friends" then
+		local n = s.n or 1
+		return if n == 1 then "Play with a friend" else string.format("Play with a friend (%d sessions)", n)
 	end
 	return ""
 end

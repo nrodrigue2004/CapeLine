@@ -371,6 +371,18 @@ return {
 					{ "Heirloom Crest", "heir:crest", "origin:10" },
 				},
 			},
+			-- 2026-11-22 (Everything Left 484, "play with a friend"): the Pair mark, earned by playing sessions on a
+			-- server with a Roblox friend (CreatorRules source friends:n; EconomyService counts one per session)
+			adds = {
+				{
+					base = 1505,
+					pieces = {
+						{ "Pair", "pair:none", "friends:1" },
+						{ "Pair Badge", "pair:badge", "friends:3" },
+						{ "Pair Crest", "pair:crest", "friends:5" },
+					},
+				},
+			},
 		},
 		{
 			id = "aura",
@@ -1514,6 +1526,7 @@ return {
 			serum = 102762339766627,
 			spirit = 78061385209721,
 			heir = 133957687197091,
+			pair = 111631280493320,
 		},
 		backings = {
 			badge = { face = 70994049547838, rim = 80286894126184 },
@@ -2264,6 +2277,7 @@ return {
 		serum = "⚱",
 		spirit = "♨",
 		heir = "⚿",
+		pair = "⚇", -- 2026-11-22: two friends (EL 484)
 	},
 
 	-- 48 fixed colours (primary, secondary, accent, hair, eyes and every slot's own colours pick from these);

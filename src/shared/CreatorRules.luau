@@ -63,7 +63,14 @@ local cache: { [any]: Index } = {}
 function CreatorRules.parse(s: string): Source
 	local parts = string.split(s, ":")
 	local kind = parts[1]
-	if kind == "lvl" or kind == "fame" or kind == "mission" or kind == "chains" or kind == "legacy" then
+	if
+		kind == "lvl"
+		or kind == "fame"
+		or kind == "mission"
+		or kind == "chains"
+		or kind == "legacy"
+		or kind == "friends"
+	then
 		return { kind = kind, n = tonumber(parts[2]) }
 	elseif kind == "pack" or kind == "origin" or kind == "pass" then
 		return { kind = kind, n = tonumber(parts[2]) }
@@ -321,6 +328,10 @@ local function earnedBy(Config: any, profile: any, b: any, s: Source): boolean
 		return b.chains >= n
 	elseif k == "origin" then
 		return b.origins[n] == true
+	elseif k == "friends" then
+		-- sessions shared with a Roblox friend (EL 484; EconomyService counts them, never invites sent)
+		local counts = profile.mmo and profile.mmo.counts
+		return type(counts) == "table" and (counts.friendSessions or 0) >= n
 	elseif k == "boss" then
 		local i = table.find(Config.Boss.order, s.a)
 		return i ~= nil and (profile.bosses[i] or 0) >= n

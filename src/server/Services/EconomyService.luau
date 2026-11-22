@@ -25,6 +25,26 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local EconomyService = {}
 -- (player, action) an earn action paid: incident, rescue, contract, mission, boss tiers (FameService, M8)
 EconomyService.Earned = Signal.new()
+-- (EL 484, Update 1's friend cosmetic, 2026-11-22: nate's call went to "play with a friend", never tied to sending
+-- invites) fired once a session when a player first shares a server with a Roblox friend, after the account's
+-- mmo.counts.friendSessions has gone up; CreatorService sweeps for the "friends:N" pieces
+EconomyService.FriendSession = Signal.new()
+local friendCounted: { [Player]: boolean } = {}
+
+local function countFriendSession(player: Player)
+	if friendCounted[player] then
+		return
+	end
+	local profile = DataService.get(player)
+	local mmo = profile and profile.mmo
+	if not mmo or type(mmo.counts) ~= "table" then
+		return
+	end
+	friendCounted[player] = true
+	mmo.counts.friendSessions = (mmo.counts.friendSessions or 0) + 1
+	DataService.changed(player)
+	EconomyService.FriendSession:Fire(player)
+end
 
 local friendsOf: { [Player]: { [Player]: boolean } } = {}
 
@@ -189,6 +209,8 @@ local function checkFriends(player: Player)
 				friendsOf[player][other] = true
 				friendsOf[other] = friendsOf[other] or {}
 				friendsOf[other][player] = true
+				countFriendSession(player)
+				countFriendSession(other)
 				showBoost(other)
 				Net.fire("Toast", other, {
 					id = "friendHere",
@@ -217,6 +239,7 @@ function EconomyService.init()
 		task.spawn(checkFriends, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		friendCounted[player] = nil
 		friendsOf[player] = nil
 		for other, set in friendsOf do
 			if set[player] then
