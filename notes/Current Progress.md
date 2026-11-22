@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 playtest-gaps50: gaps48 (Lane B) and gaps49 (missions lane) merged, nothing new; check both lists (1241-1247, 1220, 1260-1305).
 - 2026-11-22 playtest-gaps48: gaps47 + incidents by side, own sounds for the 12 newer paths, their moves and the 40 weapons, the prologue as movie plus taps (EL 825) and the cold open video (EL 824, waits on nate's ID check to upload). Studio 1241-1247.
 - 2026-11-22 playtest-gaps49 (missions lane): gaps47 + Titan after Grow fix (Studio 1220), Morph animals as real cartoon meshes (1260-1273), Mirror Double a true copy of its hero + Mirror Swirl (1290-1305), fun fights: Skylance openings, no blinking, every world boss's signature move opens it up, dives and charges end dazed (1280-1285). EL 823, 827.
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.
