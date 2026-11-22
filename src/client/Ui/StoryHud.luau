@@ -608,6 +608,10 @@ StoryHud.talkPressed = talkPressed
 local function showTalk(t: { [string]: any })
 	local side = State.hero.side or "hero"
 	local chain = SideQuestPlan.byBit(Config, t.bit or 0)
+	if chain then
+		-- (2026-11-22) the chain as this hero plays it (The Last Partner after Lodestar is gone: Patch's lines)
+		chain = SideQuestPlan.lens(Config, chain, StoryClient.journal)
+	end
 	local mine = type(t.giver) == "string" and talkAsked[t.giver] ~= nil
 	if type(t.giver) == "string" then
 		talkAsked[t.giver] = nil
@@ -668,6 +672,7 @@ local function questLines(q: { [string]: any }, side: string): (string?, string?
 		title = "KIND TEST"
 	else
 		local chain = SideQuestPlan.byBit(Config, q.bit or 0)
+		chain = chain and SideQuestPlan.lens(Config, chain, StoryClient.journal) -- (2026-11-22)
 		local step = chain and chain.steps[q.step or 0]
 		goal = step and SideQuestPlan.goal(step, side)
 		title = chain and string.format("%s  %d/%d", string.upper(chain.name), q.step or 1, #chain.steps)

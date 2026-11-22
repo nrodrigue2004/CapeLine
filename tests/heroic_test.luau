@@ -155,4 +155,125 @@ return function(T: any)
 		check(found, "Heroic Legend is a title")
 		check(Config.Icons.badgeGroup.heroic ~= nil, "the Badge Book's Heroic disc")
 	end)
+
+	-- The Last Partner after Lodestar is gone (missions lane 2026-11-22): the chain's `gone` overlay
+	test(
+		"Last Partner: after The Core, Patch's relay in Lodestar's booth gives it and nobody speaks as Lodestar",
+		function()
+			local SideQuestPlan = require("../src/shared/SideQuestPlan")
+			local GuidePlan = require("../src/shared/GuidePlan")
+			local chain = nil
+			for _, c in Config.SideQuests.chains do
+				if c.id == "LastPartner" then
+					chain = c
+				end
+			end
+			check(chain ~= nil and chain.gone ~= nil, "The Last Partner has its gone overlay")
+			if not chain then
+				return
+			end
+			local alive = story(10)
+			local gone = story(17)
+			check(
+				not GuidePlan.lodestarGone(Config, alive) and GuidePlan.lodestarGone(Config, gone),
+				"The Core decides"
+			)
+			check(SideQuestPlan.lens(Config, chain, alive) == chain, "before: the chain itself")
+			local after = SideQuestPlan.lens(Config, chain, gone)
+			check(
+				after.giver == "NightOwlRelay" and after.id == chain.id and after.bit == chain.bit,
+				"after: Patch's relay"
+			)
+			check(SideQuestPlan.giverOf(Config, chain, gone) == "NightOwlRelay", "giverOf")
+			local G = Config.SideQuests.givers.NightOwlRelay
+			check(G and G.relay and G.site == chain.site, "the relay stands at the Night Owl")
+			check(
+				G.story.shown == "gone" and Config.SideQuests.givers.LodestarGiver.story.shown == "alive",
+				"each shown once"
+			)
+			check(Config.ComicArt.aliases.NightOwlRelay == "patch", "the relay wears Patch's portrait")
+			-- the offering giver follows the story
+			local cAlive = { story = alive }
+			local cGone = { story = gone }
+			local function has(list: { any }): boolean
+				for _, c in list do
+					if c.id == "LastPartner" then
+						return true
+					end
+				end
+				return false
+			end
+			check(
+				has(SideQuestPlan.byGiver(Config, "LodestarGiver", cAlive)),
+				"Lodestar offers it while he lives"
+			)
+			check(not has(SideQuestPlan.byGiver(Config, "LodestarGiver", cGone)), "not after")
+			check(has(SideQuestPlan.byGiver(Config, "NightOwlRelay", cGone)), "Patch's relay offers it after")
+			check(not has(SideQuestPlan.byGiver(Config, "NightOwlRelay", cAlive)), "and not before")
+			-- no line spoken by Lodestar after his death: giver lines, every step's lines and the scenes they play
+			for _, key in { "offer", "resume", "done" } do
+				check(
+					after.lines[key] ~= nil and after.lines[key] ~= chain.lines[key],
+					"own " .. key .. " line"
+				)
+			end
+			local scenes = {}
+			for i, step in after.steps do
+				for _, l in step.lines or {} do
+					check(l.who ~= "lodestar", "step " .. i .. ": nobody speaks as Lodestar")
+				end
+				for _, side in { "hero", "villain" } do
+					local g = SideQuestPlan.goal(step, side)
+					check(
+						g ~= nil and g.kind == SideQuestPlan.goal(chain.steps[i], side).kind,
+						"step " .. i .. " same kind"
+					)
+					local tx = g and SideQuestPlan.text(g, side) or ""
+					check(
+						not string.find(tx, "Meet Lodestar") and not string.find(tx, "to Lodestar$"),
+						"goal: " .. tx
+					)
+				end
+				if step.scene then
+					table.insert(scenes, step.scene)
+				end
+			end
+			local C = Config.Cinema.scenes
+			for _, sc in scenes do
+				local def = C[sc]
+				check(def ~= nil, "scene " .. sc)
+				if def and def.lines then
+					for _, l in def.lines do
+						check(l.who ~= "lodestar", sc .. ": nobody speaks as Lodestar")
+					end
+				end
+			end
+			check(
+				table.find(scenes, "nightOwlGone") and table.find(scenes, "twoStarsGone"),
+				"the remembrance scenes"
+			)
+			local bits = {}
+			for name, def in C do
+				if type(def) == "table" and def.bit then
+					check(bits[def.bit] == nil, "scene bit " .. def.bit .. " once (" .. name .. ")")
+					bits[def.bit] = name
+				end
+			end
+			check(
+				#SideQuestPlan.validate(Config) == 0,
+				"side quest data valid: " .. (SideQuestPlan.validate(Config)[1] or "")
+			)
+			-- the journal rows name the giver this hero sees
+			local c =
+				{ story = gone, sq = { at = {}, done = { 0, 0, 0, 0 }, retired = 0, owed = 0, settled = 1 } }
+			local ok, rows = pcall(SideQuestPlan.journal, Config, c, 30, "hero", false)
+			if ok then
+				for _, r in rows do
+					if r.bit == chain.bit then
+						check(r.giver == "NightOwlRelay", "the Journal row names Patch's relay")
+					end
+				end
+			end
+		end
+	)
 end

@@ -644,6 +644,46 @@ return {
 				},
 			},
 		},
+		-- (missions lane 2026-11-22) The Last Partner after Lodestar is gone: the same shots on his empty booth, Patch
+		-- on the relay (DRAFT lines; bits 172 and 173, after the character lines' block)
+		nightOwlGone = {
+			bit = 172,
+			client = true,
+			seconds = 10,
+			shots = {
+				{
+					kind = "dolly",
+					t0 = 0,
+					t1 = 5,
+					from = { 0, 30, 60 },
+					to = { 0, 8, 18 },
+					at = { 0, 4, 0 },
+					at2 = { 0, 3, -20 },
+				},
+				{
+					kind = "orbit",
+					t0 = 5,
+					t1 = 10,
+					radius = 22,
+					height = 7,
+					yaw0 = -0.6,
+					yaw1 = 0.6,
+					lift = 4,
+				},
+			},
+			lines = {
+				{
+					at = 0.4,
+					who = "patch",
+					text = "His booth. Two coffees, both cold now. He never got to close his last case.",
+				},
+				{
+					at = 5.5,
+					who = "patch",
+					text = "Somebody's wearing his partner's face. We finish this for both of them.",
+				},
+			},
+		},
 		vesperStory = { bit = 161, client = true, seconds = 14, comic = "vesperStory" },
 		twoStars = {
 			bit = 162,
@@ -672,6 +712,36 @@ return {
 					at = 4,
 					who = "lodestar",
 					text = "That's her face and her voice, and none of her. Crack it. Show the city what's under it.",
+				},
+			},
+		},
+		twoStarsGone = {
+			bit = 173,
+			client = true,
+			seconds = 8,
+			shots = {
+				{ kind = "cut", t0 = 0, t1 = 3, from = { 14, 3, 18 }, at = { 0, 8, 0 } },
+				{
+					kind = "orbit",
+					t0 = 3,
+					t1 = 8,
+					radius = 22,
+					height = 6,
+					yaw0 = 0.3,
+					yaw1 = 1.7,
+					lift = 6,
+				},
+			},
+			lines = {
+				{
+					at = 0.3,
+					who = "vesper",
+					text = "Two stars on the clouds? How retro. Nobody's coming, darling. Smile for the cameras.",
+				},
+				{
+					at = 4,
+					who = "patch",
+					text = "That's her face and her voice, and none of her. Crack it. For both of them.",
 				},
 			},
 		},

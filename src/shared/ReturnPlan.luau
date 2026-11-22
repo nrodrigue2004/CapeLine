@@ -152,7 +152,7 @@ function ReturnPlan.facts(Config: any, profile: any, ctx: Ctx): { [string]: any 
 				open += 1
 				if not f.sideOpen then
 					f.sideOpen = chain.name
-					local g = Config.SideQuests.givers[chain.giver]
+					local g = Config.SideQuests.givers[row.giver or chain.giver] -- (the giver this hero sees)
 					f.sideGiver = g and g.name or nil
 				end
 			end

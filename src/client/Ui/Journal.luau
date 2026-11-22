@@ -406,7 +406,9 @@ local function drawQuests(j: any)
 						18
 					)
 				end
-				local giver = Config.SideQuests.givers[chain.giver]
+				-- (2026-11-22) the chain as this hero plays it: The Last Partner after Lodestar is gone
+				chain = SideQuestPlan.lens(Config, chain, { missions = j.missions or 0 })
+				local giver = Config.SideQuests.givers[r.giver or chain.giver]
 				local f = row(li * 1000 + r.bit, if chain.blurb then 100 else 78)
 				text(
 					f,

@@ -175,6 +175,7 @@ return {
 	-- the same portrait as another key
 	aliases = {
 		LodestarGiver = "lodestar",
+		NightOwlRelay = "patch",
 		PatchRelay = "patch",
 		vanta = "Vanta", -- Act 3: the unmasked Chairman's speaker card wears the side quest giver's portrait
 	},
