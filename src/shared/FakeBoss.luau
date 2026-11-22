@@ -21,6 +21,13 @@
 --   now, K) keeps K in the state, and step, attack and phaseOf read it. Each script names its three moves (`ids`:
 --   the lane, the circles and the ring) and may keep its boss in place on the lane (`dash.move = false`: a ground
 --   wave down the lane, the boss spent where it stood). Without K everything reads the prologue's Skylance.
+-- * Act 3's fights (2026-11-22, Everything Left 254, 255): a script with `moves` names its own move list per phase
+--   (K.moves[phase], cycled turn by turn) from its `attacks` rows, each row its own shape: a "lines" row is one or
+--   more lanes (fanned at the hero or `around` the boss, a `dash` lane carries the boss), a "circles" row drops
+--   circles on and round the hero (or `scatter`s them over the boss's floor), a "ring" is round the boss (or
+--   `onHero`). `forms` swap phase 1's list every `every` s (Crane's stolen powers, one archetype at a time: a
+--   "form" event names it); `cells` (phase 2) and `overload` (phase 3) are read by MissionService (weak points
+--   that bring its health down, a slower body that hits harder). A row's `steal` takes a skill off a hero it hits.
 
 local FakeBoss = {}
 
@@ -37,6 +44,7 @@ export type Attack = {
 	hurt: number, -- a strike's damage as a fraction of the hero's max health
 	dash: { number }?, -- lines: where Skylance ends its dash { x, z }
 	open: number?, -- after it lands, Skylance is open this long (stuck or dizzy; hits deal `exposed` times)
+	steal: number?, -- Act 3: a hero it hits loses one skill for this long (Crane steals it)
 }
 
 export type State = {
@@ -47,6 +55,8 @@ export type State = {
 	breakUntil: number,
 	broke: { [number]: boolean },
 	k: any?, -- the boss script (nil: the prologue's Skylance, Config.Story.opening.boss)
+	form: number, -- Act 3: the stolen power phase 1 is in (K.forms), 0 before the first
+	formAt: number, -- when the next form comes in
 }
 
 local function B(Config: any, K: any?): any
@@ -74,6 +84,8 @@ function FakeBoss.new(Config: any, now: number, K: any?): State
 		breakUntil = 0,
 		broke = {},
 		k = K,
+		form = 0,
+		formAt = 0,
 	}
 end
 
@@ -169,6 +181,92 @@ function FakeBoss.attack(
 	return dash(A.dash.spread)
 end
 
+-- Act 3: the move list a scripted boss uses now (its form's in phase 1 when it has forms), or nil for a script
+-- without `moves` (the three-move scripts above)
+function FakeBoss.movesOf(K: any?, st: State): { string }?
+	if not K or not K.moves then
+		return nil
+	end
+	local F = K.forms
+	if F and st.phase == 1 and st.form > 0 then
+		return F.list[st.form].moves
+	end
+	return K.moves[st.phase] or K.moves[#K.moves]
+end
+
+local function turn(ux: number, uz: number, a: number): { number }
+	local c, s = math.cos(a), math.sin(a)
+	return { ux * c - uz * s, ux * s + uz * c }
+end
+
+-- Act 3: one named move (K.attacks[name], its own shape) from the boss (bx, bz) at the hero (hx, hz)
+function FakeBoss.build(
+	K: any,
+	name: string,
+	phase: number,
+	bx: number,
+	bz: number,
+	hx: number,
+	hz: number,
+	u: number
+): Attack
+	local D = K.attacks[name]
+	local ux, uz = unit(hx - bx, hz - bz)
+	local a: Attack = {
+		id = D.id or name,
+		shape = D.shape,
+		warn = if phase >= 3 and D.warnFast then D.warnFast else D.warn,
+		r = D.r or (D.width or 8) / 2,
+		x = bx,
+		z = bz,
+		hurt = D.hurt,
+		open = D.open,
+	}
+	if D.shape == "lines" then
+		local n = D.n or 1
+		local dirs = {}
+		for k = 1, n do
+			local ang = if D.around
+				then (k - 1) * math.pi * 2 / n + u * math.pi * 2 / n * (D.jitter or 0)
+				else (k - (n + 1) / 2) * math.rad(D.fan or 0)
+			table.insert(dirs, turn(ux, uz, ang))
+		end
+		local len = D.length
+		if D.reach then
+			-- a lane aimed at the hero ends a few studs past them (never far behind: no teleports)
+			local reach = math.sqrt((hx - bx) ^ 2 + (hz - bz) ^ 2) + (D.past or 0)
+			len = math.clamp(reach, D.min or 0, D.length)
+		end
+		a.points, a.length, a.width = dirs, len, D.width
+		if D.dash then
+			a.dash = { bx + dirs[1][1] * len, bz + dirs[1][2] * len }
+		end
+	elseif D.shape == "circles" then
+		local pts = {}
+		local count = D.count or 1
+		if D.scatter then
+			-- the floor breaking up round the boss: circles spread over its floor, one under the hero
+			table.insert(pts, { hx, hz })
+			for k = 1, count - 1 do
+				local ang = (k / (count - 1) + u) * math.pi * 2
+				local rad = D.spread * (0.35 + 0.65 * ((k * 0.618 + u) % 1))
+				table.insert(pts, { bx + math.cos(ang) * rad, bz + math.sin(ang) * rad })
+			end
+		else
+			table.insert(pts, { hx, hz })
+			for k = 1, count - 1 do
+				local ang = (k / math.max(1, count - 1) + u) * math.pi * 2
+				table.insert(pts, { hx + math.cos(ang) * D.spread, hz + math.sin(ang) * D.spread })
+			end
+		end
+		a.points, a.x, a.z = pts, hx, hz
+	elseif D.shape == "ring" and D.onHero then
+		a.x, a.z = hx, hz
+	end
+	a.steal = D.steal
+	return a
+end
+
 -- Does a landed attack catch a hero standing at (hx, hz)?
 function FakeBoss.hits(a: Attack, hx: number, hz: number): boolean
 	if a.shape == "ring" then
@@ -229,14 +327,35 @@ function FakeBoss.step(
 		st.pending = nil
 		table.insert(out, { kind = "strike", attack = pend.attack })
 	end
+	-- Act 3: phase 1 swaps its stolen power every `every` s (a "form" event names the new one)
+	local F = st.k and st.k.forms
+	if F and st.phase == 1 and now >= st.breakUntil and (st.form == 0 or now >= st.formAt) then
+		st.form = st.form % #F.list + 1
+		st.formAt = now + F.every
+		st.turn = 0
+		table.insert(out, { kind = "form", form = st.form })
+	end
 	if not st.pending and now >= st.nextAt and now >= st.breakUntil then
 		st.turn += 1
-		local a = FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u, st.k)
+		local list = FakeBoss.movesOf(st.k, st)
+		local a = if list
+			then FakeBoss.build(st.k, list[(st.turn - 1) % #list + 1], st.phase, bx, bz, hx, hz, u)
+			else FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u, st.k)
 		st.pending = { at = now + a.warn, attack = a }
 		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase]
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out
+end
+
+-- Act 3: the health fraction a cell boss falls to once `broken` of its K.cells weak points are broken (phase 2's
+-- span shared out over the cells, the last one taking it just under the next phase line)
+function FakeBoss.cellFrac(K: any, broken: number): number
+	local C = K.cells
+	local hi = K.phases[C.phase - 1] or 1
+	local lo = K.phases[C.phase] or 0
+	local f = math.clamp(broken / C.count, 0, 1)
+	return math.max(0.001, hi - (hi - lo) * f - (if f >= 1 then 0.002 else 0))
 end
 
 -- Skylance may be hurt now (not during a phase break)

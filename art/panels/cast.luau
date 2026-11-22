@@ -115,6 +115,8 @@ local OUTFIT = {
 local PEOPLE = PeopleLooks.SPEAKERS
 -- the same portrait as another key (one render)
 local ALIAS = { PatchRelay = "patch", LodestarGiver = "lodestar" }
+-- speakers who wear a side quest giver's portrait (Act 3, 2026-11-22: the unmasked Chairman is Duchess Vanta)
+local SPEAKER_ALIAS = { vanta = "Vanta" }
 
 local P = Config.Creator.palette
 local function pal(i: number?): any
@@ -216,7 +218,7 @@ for _, k in LATE3 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
-	if not late[k] then
+	if not late[k] and not SPEAKER_ALIAS[k] then
 		table.insert(keys, k)
 	end
 end
@@ -238,6 +240,9 @@ for k in Config.SideQuests.givers do
 end
 table.sort(keys)
 local aliases = {}
+for k, v in SPEAKER_ALIAS do
+	aliases[k] = v
+end
 for _, k in keys do
 	if ALIAS[k] then
 		aliases[k] = ALIAS[k]

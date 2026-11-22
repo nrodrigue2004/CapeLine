@@ -196,6 +196,21 @@ return function(T: any)
 			end
 		end
 		Enemy.holdDash = function() end
+		-- (Act 3, 2026-11-22: the bosses' own looks, Crane's overload slow)
+		function Enemy.dress(id, dressId)
+			local e = W.enemies[id]
+			if e then
+				e.dress = dressId
+			end
+			W.dressed = W.dressed or {}
+			table.insert(W.dressed, dressId)
+			return true
+		end
+		function Enemy.applyStatus(_id, kind)
+			W.statuses = W.statuses or {}
+			table.insert(W.statuses, kind)
+			return 1
+		end
 		Enemy.untouchable = function()
 			return false
 		end
@@ -233,6 +248,10 @@ return function(T: any)
 			end,
 			moveObject = function(h, pos)
 				h.pos = pos
+				h.moved = (h.moved or 0) + 1
+			end,
+			removeObject = function(h)
+				h.removed = true
 			end,
 			inPhase = function(thing, phase)
 				if type(thing) == "table" then
@@ -601,6 +620,18 @@ return function(T: any)
 							e.health = math.max(1, e.health - 0.6)
 							hero.pos = roblox.Vector3.new(e.x + 10, e.y + 2, e.z)
 						end
+						-- (Act 3) Crane's Spark cells: break one a tick while they stand, as the party would
+						local cells = t.fb.cells
+						if cells and cells.left > 0 then
+							for _, h in cells.list do
+								if h.onBroken and not h.broke then
+									h.broke, h.hp = true, 0
+									h.onBroken(1)
+									out.cellsBroken = (out.cellsBroken or 0) + 1
+									break
+								end
+							end
+						end
 					elseif k == "defeat" or k == "boss" or k == "twin" or k == "chase" then
 						for id in t.enemies do
 							W.Enemy.kill(id)
@@ -690,6 +721,8 @@ return function(T: any)
 			end
 		end
 		out.exposed = W.exposed or 0
+		out.dressed = W.dressed or {}
+		out.statuses = W.statuses or {}
 		out.choice = nil
 		for _, ch in S.choices do
 			if ch.mission == num then
@@ -786,6 +819,48 @@ return function(T: any)
 				check((a.open or 0) > 0 and r.exposed > 0, name .. ": its big move leaves an opening")
 				check((a.phase or 0) >= 1, name .. ": a phase break")
 				check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+			end
+		end
+	end)
+
+	-- Act 3 (Everything Left 304, 254, 255, 2026-11-22): Taken's Collector, Hero Hall's three gatekeepers and the
+	-- Crane finale play their scripts for both sides; Crane changes stolen forms, has his cells broken, overloads
+	-- and goes down to the finisher
+	test("Missions walk: Act 3's scripted bosses telegraph, strike, open up and break phases", function()
+		if not placePath then
+			return
+		end
+		local S = T.Config.Story
+		for _, num in { 13, 16, 18 } do
+			local m = S.missions[num]
+			for _, side in { "hero", "villain" } do
+				local r = walk(num, side, 1, 1)
+				local name = m.id .. " " .. side
+				check(r.finished and r.home, name .. ": finished and home (" .. tostring(r.stuck) .. ")")
+				local a = r.attacks or {}
+				check((a.warn or 0) > 0 and (a.strike or 0) > 0, name .. ": telegraphs then strikes")
+				check((a.open or 0) > 0 and r.exposed > 0, name .. ": its big moves leave openings")
+				check((a.phase or 0) >= 1, name .. ": a phase break")
+				check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+				if num == 16 then
+					local d = table.concat(r.dressed, ",")
+					check(
+						string.find(d, "RadiantMk2", 1, true)
+							and string.find(d, "BulwarkMk2", 1, true)
+							and string.find(d, "SkylanceMk2", 1, true),
+						name .. ": the three gatekeepers come back upgraded (" .. d .. ")"
+					)
+				elseif num == 18 then
+					check(table.find(r.dressed, "CraneStolen") ~= nil, name .. ": Crane in his stolen body")
+					check((a.form or 0) >= 1, name .. ": a stolen form is named")
+					check(
+						(r.cellsBroken or 0) >= 1 and (a.free or 0) >= 1,
+						name .. ": a Spark cell breaks free"
+					)
+					check((a.overload or 0) >= 1, name .. ": the overload phase")
+					check(table.find(r.statuses, "slow") ~= nil, name .. ": overloaded, he slows")
+					check((a.dead or 0) >= 1, name .. ": the finisher's last hit")
+				end
 			end
 		end
 	end)

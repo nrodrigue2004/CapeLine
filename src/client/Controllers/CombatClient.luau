@@ -1436,6 +1436,20 @@ function CombatClient.init()
 			Cooldowns.reduce(book, row.id, seconds) -- Cooling Kill
 		end
 	end)
+	-- Act 3 (2026-11-22): Crane's SPARK GRAB held one skill off on the server; the button shows it and says which
+	Net.listen("CooldownLock", function(n: number, seconds: number)
+		local row = Config.Abilities.byNum[n]
+		if row and type(seconds) == "number" then
+			local now = os.clock()
+			if Cooldowns.left(book, row.id, now) < seconds then
+				Cooldowns.start(book, row.id, now, seconds)
+			end
+			State.Toast:Fire({
+				id = "note",
+				text = string.format(Config.Story.stealText, string.upper(row.name or row.id)),
+			})
+		end
+	end)
 	local labReset = 0
 	State.Changed:Connect(function()
 		-- a respec or a new loadout resets local cooldowns the server also cleared

@@ -267,6 +267,56 @@ local function figure(parent: Instance, feet: CFrame, sideOverride: string?): Mo
 	return rig.model
 end
 
+-- Act 3 (lore "Lodestar's fate": after The Core he is gone from the HQ): his gold star on a plinth where he used to
+-- stand, with a Remember prompt (Patch's lines there; GuidePlan.talk). PLACEHOLDER ART: plain parts until the art pass
+local function memorial(parent: Instance, feet: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "LodestarMemorial"
+	local function bit(size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Size = size
+		p.CFrame = cf
+		p.Color = color
+		p.Material = mat
+		p.Parent = m
+		return p
+	end
+	bit(
+		Vector3.new(2.4, 3.6, 2.4),
+		feet * CFrame.new(0, 1.8, 0),
+		Color3.fromRGB(70, 74, 90),
+		Enum.Material.Slate
+	)
+	local star = bit(
+		Vector3.new(1.8, 1.8, 0.3),
+		feet * CFrame.new(0, 4.6, 0) * CFrame.Angles(0, 0, math.rad(45)),
+		Color3.fromRGB(255, 214, 90),
+		Enum.Material.Neon
+	)
+	local light = Instance.new("PointLight")
+	light.Color = star.Color
+	light.Range = 10
+	light.Brightness = 1.2
+	light.Parent = star
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = G.lodestar.gone.prompt
+	prompt.ObjectText = "Lodestar"
+	prompt.KeyboardKeyCode = Enum.KeyCode.B
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = G.lodestar.range
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = star
+	prompt.Triggered:Connect(function()
+		talk()
+	end)
+	m.Parent = parent
+	return m
+end
+
 local hqModel: Model? = nil
 local hqCell: string? = nil
 local function onHq(state: { [string]: any })
@@ -275,7 +325,8 @@ local function onHq(state: { [string]: any })
 		and state.side ~= "villain"
 		and type(state.cell) == "table"
 		and not state.visit
-	local cellKey = if inside then table.concat(state.cell, ",") else nil
+	local gone = GuidePlan.lodestarGone(Config, story() or { missions = 0, pinned = 0 })
+	local cellKey = if inside then table.concat(state.cell, ",") .. (if gone then ":gone" else "") else nil
 	if hqModel and cellKey == hqCell then
 		return
 	end
@@ -290,7 +341,9 @@ local function onHq(state: { [string]: any })
 	local c = Vector3.new(state.cell[1], state.cell[2], state.cell[3])
 	local at = c + Vector3.new(G.lodestar.at[1], 0, G.lodestar.at[2])
 	local face = Vector3.new(c.X, at.Y, c.Z)
-	hqModel = figure(Workspace, CFrame.lookAt(at, face))
+	hqModel = if gone
+		then memorial(Workspace, CFrame.lookAt(at, face))
+		else figure(Workspace, CFrame.lookAt(at, face))
 end
 
 local devModel: Model? = nil

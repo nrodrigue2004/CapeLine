@@ -2,9 +2,9 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 missions lane (Everything Left 304, 254, 255, 308, 309, 310): Act 3 Become One, missions 13-18 (Taken, Uneasy Truce, Guardian Protocol, Hero Hall, The Core, Become One): Vanta unmasked, Hero Hall's Mk II gatekeepers, Lodestar's sacrifice and HQ memorial, Crane's multi-phase stolen-powers finale, both endings, choices 13-18 (save v18). Studio 1400-1426.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
 - 2026-11-22 playtest-gaps49 (missions lane): gaps47 + Titan after Grow fix (Studio 1220), Morph animals as real cartoon meshes (1260-1273), Mirror Double a true copy of its hero + Mirror Swirl (1290-1305), fun fights: Skylance openings, no blinking, every world boss's signature move opens it up, dives and charges end dazed (1280-1285). EL 823, 827.
-- 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.
 - 2026-11-22 playtest-gaps46: gaps45 + orchestral reward and story stingers (EL 717). Studio 1232-1234.
 - 2026-11-22 playtest-gaps45: gaps44 + 4 catalog beards (EL 99), WHAT'S NEW update notes (EL 688), hold-to-aim tip (EL 751), and 77 stale Everything Left entries re-marked. Studio 1229-1231.
@@ -15,5 +15,5 @@ Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 - Done (Lane B): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.
 - Waiting on nate in Studio: Tasks.md Studio lists 820-1219, including the phone list 940-950.
 - Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds reuse clips at new pitches (PLACEHOLDER SOUND). Both are listed in Tasks.md.
-- Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; Act 3 (needs a choice save room raise); evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
+- Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; nate approves the Act 3 DRAFT lines and the art pass for its pockets, cells and pages; The Last Partner's giver after Lodestar's death; evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
 - Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.

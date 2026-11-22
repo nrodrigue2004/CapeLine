@@ -854,6 +854,46 @@ function DRESS.pound(d: D)
 	prop(d, 2, "Barrel", -150, 0, 150, 0)
 end
 
+-- Taken (Act 3): the Spark Vault's sign over the door, hazard lines round the Collector's floor, cell light
+function DRESS.vault(d: D)
+	sign(d, "gate", 0, 34, 107.4, 34, 5, 0)
+	for i = -7, 7 do
+		put(d, 2, "mark", i * 10, 0.25, -45, 5, 0.05, 1.2, if i % 2 == 0 then "pkHazard" else "pkSignInk")
+	end
+	put(d, 1, "mark", 0, 0.25, 35, 14, 0.05, 130, "craneNavy")
+	light(d, 1, 0, 30, 40, "sparkGlow", true)
+	light(d, 1, 0, 30, -120, "workLamp", true)
+	light(d, 2, -100, 20, 35, "sparkGlow", false)
+	light(d, 2, 100, 20, 35, "sparkGlow", false)
+	prop(d, 2, "Crate", -160, 0, 150, 0)
+end
+
+-- The Core (Act 3): the summit's sign over the lifts, the landing ring round the middle, lamps on the parapet
+function DRESS.core(d: D)
+	sign(d, "lift", 0, 27, 182.6, 40, 5, 180)
+	for i = 0, 15 do
+		local a = i * math.pi / 8
+		put(
+			d,
+			2,
+			"mark",
+			math.cos(a) * 31,
+			0.45,
+			math.sin(a) * 31,
+			4,
+			0.05,
+			1.2,
+			if i % 2 == 0 then "pkHazard" else "pkSignInk",
+			{ ry = -math.deg(a) }
+		)
+	end
+	light(d, 1, 0, 26, 0, "sparkGlow", true)
+	for _, q in { { -150, 150 }, { 150, 150 }, { -150, -150 }, { 150, -150 } } do
+		put(d, 2, "prop", q[1], 6, q[2], 1, 8, 1, "pkSteelDark", { mat = "Metal" })
+		put(d, 2, "glow", q[1], 10.5, q[2], 2, 1, 2, "beaconLight")
+	end
+end
+
 -- The Archive (Act 2): the vault's sign over the door, brass rails on the shelves, reading lamps, a navy runner down
 -- the middle and the back hall's caution line
 function DRESS.archive(d: D)

@@ -38,6 +38,7 @@ return function(T: any)
 			end
 		end
 		st.acts[2].soon = true
+		st.acts[3].soon = true
 	end)
 
 	-- a pretend Act 2: two missions after Act 1's six and one choice in its first (test data, not lore)
@@ -64,17 +65,20 @@ return function(T: any)
 	end
 
 	test(
-		"WP11: Config.Story has three acts: Acts 1 and 2 out, Act 3 coming soon; the data checks out",
+		"WP11: Config.Story has three acts, all out (Act 3 Become One, 2026-11-22); the data checks out",
 		function()
 			check(#S.acts == 3, "three acts")
 			check(not StoryPlan.soon(Config, 1), "Act 1 is out")
 			check(not StoryPlan.soon(Config, 2), "Act 2 is out (Most Wanted and The Line, 2026-11-20)")
-			check(StoryPlan.soon(Config, 3), "Act 3 is coming soon")
+			check(not StoryPlan.soon(Config, 3), "Act 3 is out (Become One, 2026-11-22)")
 			check(StoryPlan.soon(Config, 4), "an act not listed reads as coming soon")
 			local problems = StoryPlan.validate(Config)
 			check(#problems == 0, "the act data is valid: " .. table.concat(problems, "; "))
 			for num, m in S.missions do
-				check(m.act == (if num <= 6 then 1 else 2), "mission " .. num .. " names its act")
+				check(
+					m.act == (if num <= 6 then 1 elseif num <= 12 then 2 else 3),
+					"mission " .. num .. " names its act"
+				)
 			end
 			for n, c in S.choices do
 				check(c.act == S.missions[c.mission].act, "choice " .. n .. " names its mission's act")
@@ -89,8 +93,8 @@ return function(T: any)
 				"Act 2 holds its 6 missions (3 to 6 since 2026-11-22)"
 			)
 			check(#StoryPlan.actChoices(Config, 2) == 6, "and their 6 choices")
-			check(#StoryPlan.actMissions(Config, 3) == 0, "Act 3 has no missions")
-			check(#StoryPlan.actChoices(Config, 3) == 0, "Act 3 has no choices")
+			check(#StoryPlan.actMissions(Config, 3) == 6, "Act 3 holds its 6 missions (Taken to Become One)")
+			check(#StoryPlan.actChoices(Config, 3) == 6, "and their 6 choices")
 			check(
 				#S.missions <= S.saveRoom.missions and #S.choices <= S.saveRoom.choices,
 				"the save has room for today's missions and choices"
@@ -120,7 +124,10 @@ return function(T: any)
 			seen[t] = true
 			for k, v in t do
 				if k == "act" and path ~= "acts" then
-					check(v == 1 or v == 2, path .. ".act is an act that is out (" .. tostring(v) .. ")")
+					check(
+						v == 1 or v == 2 or v == 3,
+						path .. ".act is an act that is out (" .. tostring(v) .. ")"
+					)
 				end
 				walk(v, tostring(k))
 			end
@@ -310,7 +317,7 @@ return function(T: any)
 		js.missions = 2 ^ 40
 		js.act = 9
 		js.choices = { 7, -1, "x" }
-		for i = 4, 20 do
+		for i = 4, S.saveRoom.choices + 8 do
 			js.choices[i] = 1
 		end
 		local jl = ProfileSchema.load(junk).characters[1].story
@@ -512,12 +519,12 @@ return function(T: any)
 				local b = find("Act_" .. a)
 				check(b ~= nil and b.Text == "ACT " .. a, d.name .. ": the ACT " .. a .. " tab")
 			end
-			check(find("ActSoon2") == nil and find("ActSoon3") ~= nil, d.name .. ": only Act 3's locked row")
-			local text = table.concat(labels(), "\n")
 			check(
-				not has(text, "Act 2: coming soon") and has(text, "Act 3: coming soon"),
-				d.name .. ": Act 3 coming soon"
+				find("ActSoon2") == nil and find("ActSoon3") == nil,
+				d.name .. ": no locked rows (all three acts out)"
 			)
+			local text = table.concat(labels(), "\n")
+			check(not has(text, "coming soon"), d.name .. ": nothing coming soon")
 			for num, m in S.missions do
 				if m.act == 1 then
 					check(has(text, string.upper(m.name)), d.name .. ": Act 1 lists " .. m.name)
@@ -530,7 +537,7 @@ return function(T: any)
 			report("act 2")
 			text = table.concat(labels(), "\n")
 			check(not has(text, "Act 2: coming soon"), d.name .. ": ACT 2 has no locked row")
-			check(find("ActSoon3") ~= nil, d.name .. ": with Act 3's locked row after it")
+			check(find("ActSoon3") == nil, d.name .. ": and no Act 3 locked row")
 			for num, m in S.missions do
 				if m.act == 2 then
 					check(
@@ -548,14 +555,19 @@ return function(T: any)
 			report("act 3")
 			text = table.concat(labels(), "\n")
 			check(
-				has(text, "Act 3: coming soon") and find("ActSoon2") == nil,
-				d.name .. ": ACT 3's locked row"
+				not has(text, "coming soon") and find("ActSoon2") == nil,
+				d.name .. ": ACT 3 has no locked row"
 			)
+			for num, m in S.missions do
+				if m.act == 3 then
+					check(
+						has(text, StoryPlan.missionIndex(Config, num) .. ". " .. string.upper(m.name)),
+						d.name .. ": ACT 3 lists " .. m.name
+					)
+				end
+			end
 			sim:tap(find("Act_1"))
-			check(
-				find("ActSoon3") ~= nil and has(table.concat(labels(), "\n"), "SAFEHOUSE"),
-				d.name .. ": back on ACT 1"
-			)
+			check(has(table.concat(labels(), "\n"), "SAFEHOUSE"), d.name .. ": back on ACT 1")
 			-- the other tabs still open on their own pages
 			sim:run("open rep", function()
 				Journal.open("rep")

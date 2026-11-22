@@ -120,6 +120,7 @@ local Remotes: { [string]: RemoteDef } = {
 	Toast = { dir = "S2C" }, -- { id = "levelUp" | "reward" | "saveDown" | "secondWind" | "gear", ... }
 	LootDrop = { dir = "S2C" }, -- { piece, kind = "stashed" | "salvaged", dust }
 	CooldownCut = { dir = "S2C" }, -- ability num, seconds (Cooling Kill)
+	CooldownLock = { dir = "S2C" }, -- ability num, seconds: a skill held off this long (Act 3: Crane's SPARK GRAB steals it)
 	GearEquip = { dir = "C2S", schema = { n(0, 2 ^ 31), n(1, 8) }, rate = 4, burst = 6 }, -- piece id (0 = take off), slot
 	GearUpgrade = { dir = "C2S", schema = { n(1, 2 ^ 31) }, rate = 4, burst = 6 },
 	-- up to 20 piece ids; GearService checks each
@@ -221,7 +222,9 @@ local Remotes: { [string]: RemoteDef } = {
 	-- 5 the exposition is over (watched or skipped; fix-flow 2026-11-19), 6 replay the prologue (the Journal)
 	OpeningAct = { dir = "C2S", schema = { n(1, 9) }, rate = 4, burst = 6 }, -- 7: the suit snapped (prologue-cine); 8 a prompt is up, 9 down (first-30)
 	OpeningIntro = { dir = "S2C" }, -- { replay, stage }: play the intro film on the stage (else the comic page), then send OpeningAct 5
-	MissionEnter = { dir = "C2S", schema = { n(2, 6), n(0, 1000000, true) }, rate = 0.2, burst = 2 },
+	-- (2026-11-22: every act's missions, up to the save's 24 mission bits; it was 2 to 6, so the Journal could not
+	-- start an Act 2 mission)
+	MissionEnter = { dir = "C2S", schema = { n(2, 24), n(0, 1000000, true) }, rate = 0.2, burst = 2 },
 	MissionLeave = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
 	MissionState = { dir = "S2C" }, -- { num, step, steps, side, kind, text, have, need, t, points, target, focus }, 2 Hz
 	-- missions lane (2026-11-20): a talk began (its fixed lines play) or a find spot was done (its line plays):

@@ -727,6 +727,86 @@ local function picture(parent: Frame, p: any)
 		local core = box(parent, 0.5, 0.6, 0.05, 0.07, Color3.fromRGB(200, 250, 255), 66)
 		core.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(core, 200)
+	elseif kind == "unmask" or kind == "duchess" then
+		-- Act 3 (2026-11-22): the Chairman on an Old Town roof lifting the plate (unmask), then Duchess Vanta in
+		-- purple with her pearls (duchess); the Opal Room's sign glows behind
+		local sign = box(parent, 0.62, 0.14, 0.3, 0.12, Color3.fromRGB(190, 110, 240), 62)
+		Kit.stroke(sign, ink, 2)
+		local coat = if kind == "unmask" then Color3.fromRGB(24, 24, 28) else Color3.fromRGB(70, 20, 110)
+		figure(parent, 0.4, coat, false)
+		if kind == "unmask" then
+			local plate = box(parent, 0.47, 0.24, 0.09, 0.1, Color3.fromRGB(200, 200, 210), 66)
+			plate.Rotation = -20
+			Kit.stroke(plate, ink, 2)
+		else
+			for i = 0, 4 do
+				local pearl =
+					box(parent, 0.395 + i * 0.012, 0.46, 0.012, 0.02, Color3.fromRGB(250, 245, 235), 66)
+				Kit.round(pearl, 200)
+			end
+		end
+	elseif kind == "sacrifice" then
+		-- Lodestar, arms wide, pouring gold light into a pale dome over the core
+		local dome = box(parent, 0.55, 0.22, 0.38, 0.5, Color3.fromRGB(170, 230, 255), 62)
+		dome.BackgroundTransparency = 0.45
+		Kit.round(dome, 200)
+		Kit.stroke(dome, ink, 2)
+		local beam = box(parent, 0.28, 0.44, 0.34, 0.05, Color3.fromRGB(255, 214, 90), 63)
+		beam.BackgroundTransparency = 0.2
+		figure(parent, 0.2, Color3.fromRGB(30, 50, 120), false)
+		local star = box(parent, 0.215, 0.6, 0.03, 0.04, Color3.fromRGB(255, 210, 70), 65)
+		star.Rotation = 45
+	elseif kind == "emblem" then
+		-- the floor where he stood, his gold star alone on it, rays round it
+		for i = 0, 7 do
+			local ray = box(parent, 0.5, 0.7, 0.5, 0.025, Color3.fromRGB(255, 230, 150), 62)
+			ray.AnchorPoint = Vector2.new(0.5, 0.5)
+			ray.Rotation = i * 22.5
+			ray.BackgroundTransparency = 0.4
+		end
+		local star = box(parent, 0.5, 0.7, 0.1, 0.18, Color3.fromRGB(255, 210, 70), 66)
+		star.AnchorPoint = Vector2.new(0.5, 0.5)
+		star.Rotation = 45
+		Kit.stroke(star, ink, 3)
+	elseif kind == "arrest" then
+		-- tired Silas in plain clothes between two Vigil heroes
+		figure(parent, 0.3, Color3.fromRGB(70, 150, 255), false)
+		figure(parent, 0.5, Color3.fromRGB(150, 150, 160), false)
+		figure(parent, 0.7, Color3.fromRGB(255, 200, 60), false)
+		local cuffs = box(parent, 0.5, 0.62, 0.05, 0.02, Color3.fromRGB(190, 195, 205), 66)
+		Kit.stroke(cuffs, ink, 2)
+	elseif kind == "vaultdoor" then
+		-- the round vault door closing, cell light glowing through the last gap
+		local glow = box(parent, 0.47, 0.1, 0.06, 0.62, Color3.fromRGB(200, 250, 255), 62)
+		glow.BackgroundTransparency = 0.1
+		local door = box(parent, 0.12, 0.08, 0.36, 0.66, Color3.fromRGB(110, 115, 125), 63)
+		Kit.round(door, 60)
+		Kit.stroke(door, ink, 3)
+		local wheel = box(door, 0.35, 0.38, 0.3, 0.24, Color3.fromRGB(70, 72, 80), 64)
+		Kit.round(wheel, 200)
+		Kit.stroke(wheel, ink, 2)
+	elseif kind == "tower" then
+		-- Crane Tower at night with a lit sign at the top
+		local tower = box(parent, 0.36, 0.04, 0.28, 0.68, Color3.fromRGB(40, 44, 60), 62)
+		Kit.stroke(tower, ink, 2)
+		for i = 0, 5 do
+			box(tower, 0.15, 0.2 + i * 0.12, 0.7, 0.05, Color3.fromRGB(255, 220, 120), 63)
+		end
+		local sign = box(parent, 0.32, 0.02, 0.36, 0.08, Color3.fromRGB(220, 70, 80), 64)
+		Kit.stroke(sign, ink, 2)
+	elseif kind == "lastspark" then
+		-- a dark lab, one glowing Spark in a cracked cell on a bench
+		local bench = box(parent, 0.3, 0.6, 0.4, 0.06, Color3.fromRGB(60, 60, 70), 63)
+		Kit.stroke(bench, ink, 2)
+		for i = 0, 7 do
+			local ray = box(parent, 0.5, 0.5, 0.36, 0.02, Color3.fromRGB(150, 230, 255), 62)
+			ray.AnchorPoint = Vector2.new(0.5, 0.5)
+			ray.Rotation = i * 22.5
+			ray.BackgroundTransparency = 0.5
+		end
+		local core = box(parent, 0.5, 0.5, 0.06, 0.1, Color3.fromRGB(200, 250, 255), 66)
+		core.AnchorPoint = Vector2.new(0.5, 0.5)
+		Kit.round(core, 200)
 	elseif kind == "garage" then
 		-- an Old Town garage with its door half up, a tow truck and a flame painted on the sign (Hostile Takeover)
 		local front = box(parent, 0.1, 0.3, 0.8, 0.42, Color3.fromRGB(150, 110, 90), 62)
