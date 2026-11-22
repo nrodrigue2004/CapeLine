@@ -865,6 +865,26 @@ def build_world():
     # lore, collectables and the rest of the world one-shots
     add("World", "collectNear", bell(2349, 0.6, 0.25) * 0.8, -22)
     add("World", "loreNear", place([(bell(1568, 0.8, 0.35) * 0.6, 0), (bell(2093, 0.7, 0.3) * 0.4, 0.12)]), -22)
+    # (gaps51, Everything Left 370, 371, 233) the last rows that borrowed other clips get their own
+    for i in range(2):  # robotSwing: a robot's melee blow: a servo whir into the swoosh, a faint metal tick
+        n = int(0.28 * SR)
+        t = np.arange(n) / SR
+        f = 380 + 900 * (t / 0.28) ** 0.7 * (1 + 0.15 * i)
+        servo = dsp.bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5, 300, 3000) * dsp.adsr(n, 0.02, 0.05, 0.7, 0.1)
+        add("World", "robotSwing_%d" % (i + 1), place([(servo * 0.5, 0), (src(sw((5, 12)[i]), 0, 1.15), 0.05),
+                                                       (src(KI + "impact_metal_light_00%d.ogg" % (1 + i), -12, 1.3), 0.02)]), -14)
+    add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
+                                    (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
+    add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),
+                                 (reverb(place([(bell(1760, 0.5, 0.2) * 0.4, 0), (bell(1319, 0.5, 0.2) * 0.4, 0.08),
+                                                (bell(988, 0.6, 0.25) * 0.4, 0.16)]), 0.8, 0.4), 0.05)]), -15)
+    add("World", "ghostRun", reverb(place([(chord([311, 466, 622], 1.4, 0.9, 0.12) * 0.5, 0), (bell(1245, 1.0, 0.5) * 0.3, 0.2),
+                                           (whoosh(1.4, 300, 900, 0.5, kind="pink") * 0.3, 0)]), 1.6, 0.5), -16)
+    add("World", "rageFull", place([(rumble(1.4, 70, 0.5, 1.0) * 0.8, 0), (thump(60, 26, 1.0, 0.3, 0.9, 3.0), 0),
+                                    (src(KS + "low_frequency_explosion_001.ogg", -2, 0.8), 0.02),
+                                    (src(KS + "engine_circular_002.ogg", -6, 0.6, d=1.2, fo=0.5), 0.05),
+                                    (sat(dsp.bp(dsp.noise(1.0), 120, 900) * dsp.adsr(int(1.0 * SR), 0.15, 0.2, 0.6, 0.4), 3.0) * 0.4, 0.05)]),
+        -8, max_len=2.2)
 
 
 # ---------------------------------------------------------------------------------------------------------

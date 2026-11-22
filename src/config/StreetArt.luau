@@ -30,7 +30,7 @@ return {
 		ShelterSeat = { size = { 4.400, 1.640, 0.900 }, offset = { 0.000, 0.870, 0.450 } }, -- 132 tris
 	},
 	Bush = {
-		Bush = { size = { 4.862, 3.575, 4.430 }, offset = { -0.023, 1.787, -0.000 } }, -- 1776 tris
+		Bush = { size = { 4.862, 3.575, 4.430 }, offset = { -0.023, 1.787, -0.000 } }, -- 1784 tris
 	},
 	CafeSet = {
 		CafeChairs = { size = { 5.580, 3.200, 1.300 }, offset = { 0.000, 1.600, -0.000 } }, -- 528 tris
@@ -63,6 +63,11 @@ return {
 		CraneJib = { size = { 4.200, 10.021, 27.870 }, offset = { 0.000, 27.111, -8.135 } }, -- 360 tris
 		CranePedestal = { size = { 6.800, 22.040, 6.800 }, offset = { 0.000, 10.510, -0.000 } }, -- 192 tris
 	},
+	LanternPost = {
+		LanternFrame = { size = { 1.500, 2.700, 1.500 }, offset = { 0.000, 8.350, -1.200 } }, -- 92 tris
+		LanternGlass = { size = { 1.100, 1.700, 1.100 }, offset = { 0.000, 8.050, -1.200 } }, -- 12 tris
+		PostWood = { size = { 1.000, 10.114, 1.820 }, offset = { 0.000, 4.994, -0.490 } }, -- 76 tris
+	},
 	Mailbox = {
 		MailBox = { size = { 1.050, 1.300, 1.650 }, offset = { 0.025, 3.750, -0.000 } }, -- 80 tris
 		MailPost = { size = { 0.400, 3.400, 0.400 }, offset = { 0.000, 1.700, -0.000 } }, -- 12 tris
@@ -81,6 +86,10 @@ return {
 	},
 	Pallet = {
 		Pallet = { size = { 4.000, 0.900, 4.000 }, offset = { 0.000, 0.450, -0.000 } }, -- 484 tris
+	},
+	PaperLantern = {
+		LanternCap = { size = { 3.100, 5.400, 3.100 }, offset = { 0.000, 0.700, -0.000 } }, -- 700 tris
+		LanternPaper = { size = { 3.000, 3.600, 3.000 }, offset = { 0.000, 0.000, -0.000 } }, -- 352 tris
 	},
 	Perch = {
 		Perch = { size = { 10.000, 6.390, 4.015 }, offset = { 0.000, -0.305, -1.992 } }, -- 1088 tris
@@ -111,6 +120,12 @@ return {
 	RoofVent = {
 		RoofVent = { size = { 3.372, 3.109, 3.248 }, offset = { -0.064, 1.461, -0.520 } }, -- 416 tris
 	},
+	Stalactite = {
+		StalactiteRock = { size = { 2.910, 6.204, 2.561 }, offset = { 0.045, -2.907, -0.000 } }, -- 72 tris
+	},
+	StalactiteLong = {
+		StalactiteLongRock = { size = { 2.910, 10.204, 2.561 }, offset = { 0.045, -4.907, -0.000 } }, -- 72 tris
+	},
 	StreetLamp = {
 		Bulb = { size = { 0.480, 0.169, 1.000 }, offset = { 0.000, 13.171, -3.400 } }, -- 64 tris
 		LampHead = { size = { 0.840, 0.814, 1.500 }, offset = { 0.000, 13.570, -3.400 } }, -- 128 tris
@@ -121,10 +136,19 @@ return {
 		SignalLights = { size = { 0.624, 2.540, 0.120 }, offset = { 0.000, 14.000, -9.080 } }, -- 156 tris
 		SignalPole = { size = { 0.975, 16.000, 9.500 }, offset = { 0.000, 8.000, -4.250 } }, -- 144 tris
 	},
+	WallClock = {
+		ClockFace = { size = { 2.600, 2.600, 0.200 }, offset = { 0.000, 0.000, -0.100 } }, -- 108 tris
+		ClockHands = { size = { 1.021, 1.587, 0.085 }, offset = { 0.330, 0.447, -0.257 } }, -- 168 tris
+		ClockRim = { size = { 3.060, 3.060, 0.360 }, offset = { 0.000, 0.000, -0.200 } }, -- 448 tris
+	},
 	WaterTower = {
 		TowerHoops = { size = { 9.040, 4.490, 9.040 }, offset = { 0.000, 8.350, -0.000 } }, -- 840 tris
 		TowerLegs = { size = { 9.800, 11.800, 10.020 }, offset = { 0.000, 5.900, -0.110 } }, -- 1220 tris
 		TowerRoof = { size = { 9.400, 3.825, 9.400 }, offset = { 0.000, 12.708, -0.000 } }, -- 324 tris
 		TowerTank = { size = { 8.900, 7.095, 8.900 }, offset = { 0.000, 8.052, -0.000 } }, -- 140 tris
+	},
+	WeaponRack = {
+		RackFrame = { size = { 1.100, 7.850, 16.000 }, offset = { 0.050, 3.925, -0.000 } }, -- 220 tris
+		RackStaffs = { size = { 0.500, 9.103, 12.280 }, offset = { 0.400, 4.852, -0.000 } }, -- 248 tris
 	},
 }

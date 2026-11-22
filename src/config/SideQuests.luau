@@ -1830,7 +1830,7 @@ return {
 		-- The Ghost Ferry's giver (Vigil only, 2026-11-22): Juniper, who keeps her grandpa's harbour light. A
 		-- Syndicate player gets her `none` line.
 		Juniper = {
-			name = "JUNIPER",
+			name = "MAISIE", -- (2026-11-22) shown as Maisie: Juniper is June Crane's name in the lore; the id stays
 			anchor = "site",
 			site = "HarbourLight",
 			color = { 255, 210, 120 },
@@ -5716,6 +5716,7 @@ return {
 						text = "Fly tonight's patient back to Rosa",
 					},
 					at = "Hospital",
+					scene = "nightShiftStory",
 					lines = {
 						{
 							who = "Rosa",
@@ -5901,6 +5902,7 @@ return {
 						text = "Plant Tilly's tracker on the coin truck",
 					},
 					at = "TillyGarage",
+					scene = "doubleCrossStory",
 					lines = {
 						{
 							who = "patch",
@@ -6074,6 +6076,7 @@ return {
 						text = "Find where the camera bot sends its footage",
 					},
 					at = "ComicShop",
+					scene = "fanMailStory",
 					lines = {
 						{
 							who = "patch",
@@ -6182,7 +6185,7 @@ return {
 			steps = {
 				-- 1. Juniper at the harbour light
 				{
-					hero = { kind = "talk", text = "Meet Juniper at the old harbour light" },
+					hero = { kind = "talk", text = "Meet Maisie at the old harbour light" },
 					at = "HarbourLight",
 					lines = {
 						{
@@ -6243,6 +6246,7 @@ return {
 						text = "Find where the ghost ferry's lamps go dark",
 					},
 					at = "HarbourLight",
+					scene = "ghostFerryStory",
 					lines = {
 						{
 							who = "patch",
@@ -6301,7 +6305,7 @@ return {
 						kind = "hold",
 						seconds = 25,
 						radius = 12,
-						text = "Guard Juniper while she puts Sunny's lamp on her light",
+						text = "Guard Maisie while she puts Sunny's lamp on her light",
 					},
 					at = "HarbourLight",
 					lines = {
@@ -6445,6 +6449,7 @@ return {
 						text = "Search Glitterbomb's dressing room",
 					},
 					at = "GossipMill",
+					scene = "showstopperStory",
 					lines = {
 						{
 							who = "patch",

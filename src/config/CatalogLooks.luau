@@ -121,5 +121,11 @@ return {
 		{ "Gentleman's White Moustache", 7292238066 },
 		{ "Captain's Beard Black", 7435964657 },
 		{ "Short Goatee", 99780978803702 },
+		-- 2026-11-22 (Lane B, Everything Left 99, gaps54): the last three for the plan's 15, each fetched and
+		-- rendered on a plain head (art/blender/panels.py beards; face attachments). Left out: White Beard (a stray
+		-- bottle mesh), Unkempt Beard (bones in it), Mustache and Goatee Beard (speckled, reads as dirt)
+		{ "Full Brown Trimmed Beard", 6351049364 },
+		{ "Black Full Trimmed Beard", 13631090328 },
+		{ "Brown Full Trimmed Beard", 13631062181 },
 	},
 }

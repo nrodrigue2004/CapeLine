@@ -1080,11 +1080,237 @@ def S_coreTruth(p, i):
         spark_end(p, 5)
 
 
+# ------------------------------------------------------------------ the one-side chains' twist pages (gaps52, EL 826)
+def ward(wall=(170, 190, 200), floor=(150, 160, 165), beds=3):
+    """St. Brigid's night ward: pale walls, beds in a row, a green monitor glow over each."""
+    room(wall, floor, w=40, d=24)
+    for k in range(beds):
+        x = -10 + k * 10
+        box((3.4, 7, 1.2), (x, -6, 1.6), (235, 235, 240))
+        box((3.4, 1.8, 0.6), (x, -9, 2.4), (250, 250, 252))
+        cyl(0.12, 0.12, 1.4, (x - 1.4, -6, 0.7), (150, 150, 156), metal=0.6)
+        screen((2, 1.4), (x + 2.6, -10.6, 5.2), (90, 255, 150), 2.0)
+    C.lamp((0, -4, 14), 1800, (190, 220, 255), size=10)
+
+
+def slip(at, rgb=(250, 248, 236), rot=(0, 0, 0)):
+    box((1.6, 2.2, 0.04), at, rgb, rot=rot, bev=0)
+
+
+def S_nightShiftStory(p, i):
+    if i == 1:
+        ward()
+        fig("Rosa", (-3, 1, 0), 20, "relaxed")
+        ball(1.3, (0, -6, 2.6), (170, 200, 230), scale=(1, 2.2, 0.5), rough=0.9)  # a patient under the blanket
+        ball(0.55, (0, -8.6, 2.9), (224, 172, 130), rough=0.8)
+        camera((0, 24, 6), (0, -3, 4), 34)
+    elif i == 2:
+        room((200, 200, 190), (150, 140, 130), w=40, d=24)
+        box((8, 4, 3), (5, -6, 1.5), (120, 90, 60))
+        glowbox((6, 0.3, 4), (0, -11.6, 8), (255, 240, 200), 1.2)
+        C.lamp((0, 0, 12), 2600, (255, 230, 190), size=6)
+        fig("vane", (2.2, -1, 0), -20, "point")
+        fig("Rosa", (-2.2, 0, 0), 20, "relaxed")
+        camera((0, 22, 5), (0, -1, 4), 36)
+    elif i == 3:
+        ward(wall=(110, 120, 140), floor=(90, 95, 105), beds=2)
+        box((6, 3, 3), (0, 1, 1.5), (180, 170, 150))
+        for k in range(5):
+            slip((-2 + k * 1.1, 1 + (k % 2) * 0.4, 3.05), rot=(0, 0, -15 + k * 9))
+        glowbox((1.4, 0.04, 0.4), (2.4, 0.8, 3.12), (200, 40, 40), 2.0)
+        fig("Rosa", (0, -2.2, 0), 0, "cower")
+        C.lamp((0, 6, 9), 2200, (255, 240, 220), size=4)
+        camera((0, 16, 10), (0, -1, 3), 38)
+    else:
+        room((40, 40, 60), (50, 50, 60), w=40, d=24)
+        glowbox((2, 30, 0.3), (0, -6, 16), (120, 255, 170), 0.6)
+        fig("vane", (6, -4, 0), -30, "point")
+        fig(robot("MedicUnit", 2), (-3, -2, 0), 60, "hold")
+        fig(robot("MedicUnit", 6), (-7, -5, 0), 60, "relaxed")
+        box((3.4, 7, 1.2), (-5, 2, 1.6), (235, 235, 240))
+        ball(1.3, (-5, 2, 2.6), (170, 200, 230), scale=(1, 2.2, 0.5), rough=0.9)
+        ball(0.55, (-5, -0.6, 2.9), (241, 194, 160), rough=0.8)
+        C.lamp((6, 4, 10), 2600, (150, 255, 180), size=6)
+        C.area((4, 14, 8), (4, -4, 4), 2400, (255, 246, 236), size=10)
+        camera((2, 28, 6), (0, -2, 4), 34)
+
+
+def coin_truck(at, yaw, open_=False):
+    van(at, yaw, (90, 110, 120), label=(230, 200, 70))
+    if open_:
+        x, y, z = at
+        a = math.radians(yaw)
+        bx, by = x + math.sin(a) * 6, y - math.cos(a) * 6
+        for s_ in (-1, 1):
+            box((0.2, 2.6, 4.6), (bx + s_ * 3.6 * math.cos(a), by + s_ * 3.6 * math.sin(a) - 1.2, 3.4),
+                (90, 110, 120), rot=(0, 0, yaw + s_ * 60))
+
+
+def S_doubleCrossStory(p, i):
+    if i == 1:
+        room((170, 120, 90), (90, 86, 84), w=40, d=24)
+        van((-8, -6, 0), 70, (220, 90, 60))
+        box((6, 3, 3), (6, -6, 1.5), (110, 100, 90), metal=0.3)
+        C.lamp((0, -2, 13), 3000, (255, 210, 160), size=6)
+        fig("Tilly", (3, 0, 0), -30, "point")
+        fig(("hero", (40, 40, 50)), (-2, 2, 0), 30, "relaxed")
+        camera((0, 24, 6), (0, -2, 4), 34)
+    elif i == 2:
+        city_day(p, seed=52)
+        coin_truck((-6, -10, 0), 90)
+        fig(("hero", (40, 40, 50)), (5, 2, 0), -40, "run")
+        streaks((0, -10, 3), (1, 0, 0), (255, 255, 255), count=8, length=10, seed=4)
+        camera((0, 30, 7), (0, -6, 4), 34)
+    elif i == 3:
+        city_night(p, seed=53, lit=0.25)
+        coin_truck((0, -8, 0), 180, open_=True)
+        box((1, 1, 1), (0, -3, 3.2), (40, 40, 46), metal=0.5)
+        cyl(0.35, 0.35, 0.6, (0, -2.4, 3.2), (20, 20, 26), axis="Y")
+        glowbox((0.3, 0.3, 0.3), (0.4, -2.5, 3.6), (255, 40, 40), 5)
+        fig(("hero", (40, 40, 50)), (0, 3, 0), 0, "cower")
+        C.lamp((0, -2, 8), 2500, (255, 240, 220), size=4)
+        camera((3, 22, 5), (0, -4, 3), 36)
+    else:
+        city_night(p, seed=54, lit=0.2)
+        water((30, 40, 55), z=-0.6)
+        box((40, 20, 0.6), (0, -2, 0), (110, 90, 70))
+        fig("brass", (2, -2, 0.3), -20, "point", scale=1.1)
+        fig("Tilly", (-8, -7, 0.3), 30, "relaxed")
+        C.lamp((2, 10, 10), 3000, (255, 200, 140), size=6)
+        camera((0, 28, 6), (-2, -3, 5), 34)
+
+
+def S_fanMailStory(p, i):
+    if i == 1:
+        room((230, 200, 150), (130, 100, 80), w=40, d=24)
+        for k in range(6):
+            box((2.6, 0.3, 3.6), (-12 + k * 4.8, -11.5, 6), tuple(random.Random(k).randint(80, 240) for _ in range(3)))
+        box((8, 3, 3), (0, -4, 1.5), (120, 80, 60))
+        for k in range(4):
+            slip((-2.4 + k * 1.6, -4, 3.05), rgb=(255, 236, 200), rot=(0, 0, -10 + k * 7))
+        fig("Penny", (0, 1, 0), 0, "cheer")
+        fig(citizen(41), (-5, 0, 0), 20, "wave", scale=0.9)
+        fig(citizen(42), (5, -0.5, 0), -20, "relaxed", scale=0.9)
+        camera((0, 24, 6), (0, -2, 4), 34)
+    elif i == 2:
+        city_day(p, seed=61)
+        fig(robot("BruteBot", 3), (5, -5, 0), -40, "punch")
+        fig(("hero", (60, 120, 230)), (-4, 0, 0), 40, "punch")
+        burst((1, -3, 4), (255, 220, 90), 3, rays=10)
+        camera((0, 26, 6), (0, -3, 4), 34)
+    elif i == 3:
+        city_day(p, seed=62)
+        ball(1, (4, -4, 9), (60, 60, 70), metal=0.6)
+        cyl(0.5, 0.5, 0.6, (4, -3.1, 9), (20, 20, 26), axis="Y")
+        glowbox((0.25, 0.25, 0.25), (4.4, -3, 9.4), (255, 40, 40), 5)
+        fig(("hero", (60, 120, 230)), (-3, -2, 0), 20, "hold")
+        fig(citizen(43), (-6, 0, 0), 40, "cower", scale=0.9)
+        camera((0, 26, 7), (0, -3, 5), 34)
+    else:
+        room((70, 60, 80), (60, 56, 60), w=40, d=24)
+        for k in range(4):
+            screen((4, 2.6), (-9 + k * 6, -11.4, 9), (180, 200, 255), 1.6)
+        fig("superfan", (0, -3, 0), 15, "fist", scale=1.05)
+        C.lamp((0, 8, 10), 2600, (200, 160, 255), size=6)
+        camera((0, 22, 6), (0, -3, 5), 34)
+
+
+def S_ghostFerryStory(p, i):
+    if i == 1:
+        water((25, 40, 70))
+        bpy.context.scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
+        for k in range(5):
+            ball(4 + k % 2 * 2, (-14 + k * 7, -12, 0), (70, 66, 64), scale=(1, 0.8, 0.7), rough=1.0)
+        ship((0, -18, 0), -8, glow=0.7)
+        C.lamp((0, 0, 14), 3000, (180, 220, 255), size=14)
+        cyl(2, 1.6, 18, (34, -50, 9), (220, 220, 220))
+        glowbox((3, 3, 2), (34, -50, 19), (255, 60, 40), 4)
+        burst((0, -12, 4), (255, 240, 200), 6, rays=12)
+        C.lamp((0, 10, 20), 3500, (160, 190, 255), size=20)
+        camera((0, 40, 10), (0, -16, 6), 34, k=1)
+    elif i == 2:
+        water((20, 30, 60))
+        bpy.context.scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.4
+        stars()
+        box((8, 30, 1), (-8, -2, 1.5), (110, 80, 60))
+        cyl(2.4, 2, 20, (-8, -20, 10), (230, 230, 230))
+        glowbox((3.4, 3.4, 2.4), (-8, -20, 21), (255, 230, 150), 4)
+        ship((18, -60, 0), 10, glow=0.7)
+        fig("Juniper", (-8, 4, 2), -30, "point")
+        C.lamp((-4, 10, 10), 2200, (255, 230, 190), size=6)
+        camera((-2, 26, 7), (2, -10, 6), 34)
+    elif i == 3:
+        water((30, 60, 80))
+        for k in range(8):
+            r = random.Random(k)
+            ball(r.uniform(0.25, 0.5), (r.uniform(-1.6, 1.6), r.uniform(-1.6, 0.4), r.uniform(1, 5)), (120, 130, 110),
+                 rough=1.0, coll=C.collection("People"))
+        fig(robot("Diver", 7), (0, -2, 0), 10, "wave")
+        glowbox((0.8, 0.8, 0.8), (0, -2, 7.3), (255, 240, 170), 6)
+        fig(("hero", (60, 120, 230)), (-6, 2, 0), 50, "relaxed")
+        C.lamp((0, 8, 10), 2600, (190, 255, 230), size=8)
+        camera((0, 24, 6), (-2, -1, 4), 34)
+    else:
+        water((40, 30, 30))
+        stars()
+        for k in range(5):
+            ball(5, (-16 + k * 8, -16, 0), (70, 60, 56), scale=(1, 0.8, 0.8), rough=1.0)
+        cyl(0.3, 0.3, 8, (6, -12, 6), (90, 80, 70), metal=0.4)
+        glowbox((2, 2, 2), (6, -12, 10.6), (255, 70, 40), 6)
+        burst((6, -12, 10.6), (255, 90, 50), 3, rays=8)
+        fig("wrecker", (-2, -10, 3), -15, "point", scale=1.05)
+        C.area((-2, 6, 8), (-2, -10, 6), 3000, (255, 236, 220), size=10)
+        C.lamp((4, 4, 12), 3500, (255, 120, 80), size=8)
+        camera((0, 30, 8), (1, -12, 7), 34)
+
+
+def S_showstopperStory(p, i):
+    if i == 1:
+        city_night(p, seed=71, lit=0.3)
+        box((14, 8, 8), (-8, -16, 4), (90, 70, 110))
+        glowbox((10, 0.3, 3), (-8, -11.9, 6), (255, 220, 120), 2.4)
+        fig("glitter", (4, -4, 0), -20, "cheer")
+        sparks(Vector((4, -4, 6)), 7, 60, seed=9, rgb=(255, 150, 240), size=(0.2, 0.6), strength=5)
+        burst((4, -4, 8), (255, 200, 240), 5, rays=12)
+        camera((0, 28, 6), (0, -6, 5), 34)
+    elif i == 2:
+        city_day(p, seed=72)
+        box((18, 12, 14), (0, -10, 7), (160, 150, 170))
+        fig("glitter", (-2, -8, 14), 10, "wave")
+        fig(("hero", (40, 40, 50)), (3, -6, 14), -20, "cheer")
+        cyl(0.8, 0.8, 1, (8, 4, 14), (30, 30, 36), axis="Y")
+        camera((0, 28, 18), (0, -8, 16), 34)
+    elif i == 3:
+        room((120, 60, 100), (70, 50, 60), w=40, d=24)
+        box((10, 4, 3), (0, -6, 1.5), (90, 60, 70))
+        for k in range(6):
+            glowbox((2.2, 0.2, 0.6), (-6 + k * 2.4, -11.6, 9), (255, 240, 200), 2)
+        ball(0.9, (-2, -5, 3.4), (240, 150, 230), metal=0.8, scale=(1, 1, 0.4))
+        box((1.4, 0.2, 1.8), (1.5, -5, 3.9), (230, 200, 70), metal=0.9, rot=(-20, 0, 0))
+        glowbox((0.6, 0.06, 0.6), (1.5, -4.8, 3.9), (80, 160, 255), 3, rot=(-20, 0, 0))
+        fig("Roxy", (-3, 1, 0), 20, "cower")
+        fig(("hero", (40, 40, 50)), (3, 1, 0), -30, "point")
+        C.lamp((0, 0, 12), 2600, (255, 210, 230), size=6)
+        camera((0, 22, 7), (0, -3, 4), 36)
+    else:
+        room((40, 50, 80), (40, 40, 56), w=40, d=24)
+        for k in range(6):
+            screen((3.6, 2.4), (-12 + (k % 3) * 5, -11.4, 6 + (k // 3) * 3.4), (150, 190, 255), 1.6)
+        box((4, 3, 1.6), (6, -5, 3), (40, 40, 46), metal=0.6)
+        glowbox((0.4, 0.06, 0.4), (6, -3.45, 3), (80, 160, 255), 4)
+        fig("glitter", (5, -1, 0), -30, "hands")
+        C.lamp((6, 6, 10), 2400, (150, 200, 255), size=6)
+        camera((0, 22, 6), (-1, -4, 5), 34)
+
+
 SCENES = {"lastStand": S_lastStand, "wrenStory": S_wrenStory, "tobyStory": S_tobyStory, "kingStory": S_kingStory,
           "brineLegend": S_brineLegend, "pitStory": S_pitStory, "tidewrightTale": S_tidewrightTale,
           "vesperStory": S_vesperStory, "larkStory": S_larkStory, "scorchStory": S_scorchStory,
           "cutStory": S_cutStory, "kindlerTruth": S_kindlerTruth, "masterLesson": S_masterLesson,
-          "podMessage": S_podMessage, "relicTruth": S_relicTruth, "coreTruth": S_coreTruth}
+          "podMessage": S_podMessage, "relicTruth": S_relicTruth, "coreTruth": S_coreTruth,
+          "nightShiftStory": S_nightShiftStory, "doubleCrossStory": S_doubleCrossStory,
+          "fanMailStory": S_fanMailStory, "ghostFerryStory": S_ghostFerryStory,
+          "showstopperStory": S_showstopperStory}
 
 
 def render(p, panels_module):

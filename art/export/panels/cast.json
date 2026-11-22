@@ -229,6 +229,228 @@
     },
     {
       "aspect": 2,
+      "caption": "Tilly Two-Tone had the job of the year: the Mint's coin truck, one guard bot, no capes.",
+      "ground": [
+        90,
+        80,
+        80
+      ],
+      "index": 1,
+      "key": "doubleCrossStory.1",
+      "page": "doubleCrossStory",
+      "scene": "garage",
+      "sky": [
+        255,
+        190,
+        120
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "You cased the route, stole the uniforms and posted the lookout. Everything went to plan.",
+      "ground": [
+        100,
+        100,
+        110
+      ],
+      "index": 2,
+      "key": "doubleCrossStory.2",
+      "page": "doubleCrossStory",
+      "scene": "city",
+      "sky": [
+        255,
+        210,
+        150
+      ],
+      "word": "VROOM!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "Then the truck doors swung open. No coins. Just a camera, pointed right at you.",
+      "ground": [
+        60,
+        60,
+        70
+      ],
+      "index": 3,
+      "key": "doubleCrossStory.3",
+      "page": "doubleCrossStory",
+      "scene": "van",
+      "sky": [
+        60,
+        60,
+        80
+      ],
+      "word": "CLICK!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "Marshal Kane Brass collects on rookies. Tilly sold you to him for her own bounty.",
+      "ground": [
+        70,
+        50,
+        40
+      ],
+      "index": 4,
+      "key": "doubleCrossStory.4",
+      "page": "doubleCrossStory",
+      "scene": "villain",
+      "sky": [
+        120,
+        60,
+        30
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Penny's fan club: forty members, a meetup every week and a letter for you every day.",
+      "ground": [
+        150,
+        110,
+        90
+      ],
+      "index": 1,
+      "key": "fanMailStory.1",
+      "page": "fanMailStory",
+      "scene": "club",
+      "sky": [
+        255,
+        220,
+        170
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Every letter said where robots would strike next. Every tip came true.",
+      "ground": [
+        110,
+        110,
+        120
+      ],
+      "index": 2,
+      "key": "fanMailStory.2",
+      "page": "fanMailStory",
+      "scene": "city",
+      "sky": [
+        150,
+        200,
+        240
+      ],
+      "word": "KRAK!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "A camera bot filmed every rescue and sent the footage to one garage near the shop.",
+      "ground": [
+        120,
+        90,
+        120
+      ],
+      "index": 3,
+      "key": "fanMailStory.3",
+      "page": "fanMailStory",
+      "scene": "tv",
+      "sky": [
+        255,
+        200,
+        230
+      ]
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "The garage is Rex Archer's: the club's vice president, in his own copy of your suit.",
+      "ground": [
+        60,
+        50,
+        70
+      ],
+      "index": 4,
+      "key": "fanMailStory.4",
+      "page": "fanMailStory",
+      "scene": "villain",
+      "sky": [
+        80,
+        40,
+        90
+      ],
+      "word": "RIIIP!"
+    },
+    {
+      "aspect": 2,
+      "caption": "Long ago the ferry Sunrise ran onto the rocks, the night a harbour light went wrong.",
+      "ground": [
+        40,
+        50,
+        70
+      ],
+      "index": 1,
+      "key": "ghostFerryStory.1",
+      "page": "ghostFerryStory",
+      "scene": "ghostship",
+      "sky": [
+        30,
+        40,
+        80
+      ],
+      "word": "CRUNCH!"
+    },
+    {
+      "aspect": 2,
+      "caption": "Now every night at three, her lamps blink past Maisie's grandpa's old light.",
+      "ground": [
+        40,
+        50,
+        60
+      ],
+      "index": 2,
+      "key": "ghostFerryStory.2",
+      "page": "ghostFerryStory",
+      "scene": "pier",
+      "sky": [
+        20,
+        30,
+        60
+      ]
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "The ghost is no ghost. It's Sunny, the Sunrise's guide robot, barnacled and still on its route.",
+      "ground": [
+        50,
+        70,
+        80
+      ],
+      "index": 3,
+      "key": "ghostFerryStory.3",
+      "page": "ghostFerryStory",
+      "scene": "salvage",
+      "sky": [
+        40,
+        70,
+        90
+      ],
+      "word": "BLINK!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "For forty years Sunny has warned ships away from a false beacon someone keeps lighting.",
+      "ground": [
+        50,
+        40,
+        40
+      ],
+      "index": 4,
+      "key": "ghostFerryStory.4",
+      "page": "ghostFerryStory",
+      "scene": "villain",
+      "sky": [
+        90,
+        40,
+        30
+      ]
+    },
+    {
+      "aspect": 2,
       "caption": "Brightharbor: a bright city by the sea, cheering for its famous heroes.",
       "ground": [
         70,
@@ -853,6 +1075,80 @@
     },
     {
       "aspect": 2,
+      "caption": "Night shift at St. Brigid's. For six years Rosa has watched over the city's Spark patients.",
+      "ground": [
+        60,
+        70,
+        90
+      ],
+      "index": 1,
+      "key": "nightShiftStory.1",
+      "page": "nightShiftStory",
+      "scene": "lab",
+      "sky": [
+        40,
+        50,
+        90
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Dr. Vane hired her. On her first night he held her hand and said every patient matters.",
+      "ground": [
+        70,
+        70,
+        90
+      ],
+      "index": 2,
+      "key": "nightShiftStory.2",
+      "page": "nightShiftStory",
+      "scene": "place",
+      "sky": [
+        60,
+        60,
+        100
+      ]
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "Then patients started waking up empty: no Spark, no memory. Every transfer slip had one signature.",
+      "ground": [
+        50,
+        50,
+        70
+      ],
+      "index": 3,
+      "key": "nightShiftStory.3",
+      "page": "nightShiftStory",
+      "scene": "scan",
+      "sky": [
+        30,
+        30,
+        60
+      ],
+      "word": "GASP!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "His. Tonight's name is on Dr. Vane's list, and his orderly bots are already rolling her away.",
+      "ground": [
+        40,
+        30,
+        50
+      ],
+      "index": 4,
+      "key": "nightShiftStory.4",
+      "page": "nightShiftStory",
+      "scene": "villain",
+      "sky": [
+        60,
+        20,
+        40
+      ],
+      "word": "WHIRR!"
+    },
+    {
+      "aspect": 2,
       "caption": "When the Old Quarry shut down, the Gravel family kept the mine tunnels under it.",
       "ground": [
         150,
@@ -1144,6 +1440,80 @@
         40,
         30,
         60
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Glitterbomb robs a jewel shop and the whole city calls it a show.",
+      "ground": [
+        120,
+        80,
+        120
+      ],
+      "index": 1,
+      "key": "showstopperStory.1",
+      "page": "showstopperStory",
+      "scene": "stage",
+      "sky": [
+        255,
+        170,
+        230
+      ],
+      "word": "BOOM!"
+    },
+    {
+      "aspect": 2,
+      "caption": "So you crashed her rooftop records and photobombed her live shots. Roxy's channel loved it.",
+      "ground": [
+        110,
+        90,
+        110
+      ],
+      "index": 2,
+      "key": "showstopperStory.2",
+      "page": "showstopperStory",
+      "scene": "tv",
+      "sky": [
+        255,
+        210,
+        170
+      ]
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "Then, in her dressing room, under the sequins: a Vigil badge.",
+      "ground": [
+        70,
+        50,
+        70
+      ],
+      "index": 3,
+      "key": "showstopperStory.3",
+      "page": "showstopperStory",
+      "scene": "stage",
+      "sky": [
+        60,
+        40,
+        70
+      ],
+      "word": "GASP!"
+    },
+    {
+      "aspect": 2.1052631578947367,
+      "caption": "Every stunt was a stakeout. Her hard drive holds footage of every crew in town. Yours too.",
+      "ground": [
+        50,
+        50,
+        70
+      ],
+      "index": 4,
+      "key": "showstopperStory.4",
+      "page": "showstopperStory",
+      "scene": "villain",
+      "sky": [
+        40,
+        50,
+        90
       ]
     },
     {
@@ -6327,7 +6697,7 @@
         "skin": 3,
         "tints": {}
       },
-      "name": "JUNIPER",
+      "name": "MAISIE",
       "people": "Juniper",
       "rgb": [
         [

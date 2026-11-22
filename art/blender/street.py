@@ -497,6 +497,61 @@ add("FoodCart", "CartUmbrella", kit.loft("CartUmbrella", [(7.6, 3.3, 3.3, 0, 0),
 
 
 # ---------------------------------------------------------------- sizes and offsets (Roblox axes: x, up, back)
+# ---------------------------------------------------------------- pockets (EL 320, Lane B 2026-11-22): the side quest
+# pockets' details that were boxes and no Config.PocketProps rule draws: the academy's clock, the sea cave's lantern posts and
+# stalactites, Iron Hall's paper lanterns and weapon rack. Placed by Shared.PocketDress (prop), never on a sidewalk.
+add("WallClock", "ClockRim", kit.torus("ClockRim", 1.35, 0.18, at=(0, 0.2, 0), axis="Y", segs=28, csegs=8))
+add("WallClock", "ClockFace", kit.cyl("ClockFace", 1.3, 1.3, 0.2, at=(0, 0.1, 0), segs=28, axis="Y"))
+hands = [kit.box("hh", 0.14, 0.06, 0.75, at=(0, 0.26, 0.32)), placed(kit.box("mh", 0.1, 0.06, 1.05), (0.33, 0.27, -0.12), (0, math.radians(-110), 0))]
+for k in range(12):
+    a = k * math.pi / 6
+    hands.append(kit.box("tick", 0.08, 0.05, 0.22 if k % 3 else 0.32, at=(math.sin(a) * 1.08, 0.24, math.cos(a) * 1.08)))
+    hands[-1].rotation_euler = (0, -a, 0)
+joined("WallClock", "ClockHands", hands)
+
+pl = kit.sphere("LanternPaper", 1.5, at=(0, 0, 0), scale=(1, 1, 1.2), segs=16, rings=12)
+add("PaperLantern", "LanternPaper", pl)
+cap = [kit.cyl("top", 0.7, 0.8, 0.3, at=(0, 0, 1.85), segs=14), kit.cyl("bot", 0.8, 0.7, 0.3, at=(0, 0, -1.85), segs=14),
+       kit.cyl("string", 0.05, 0.05, 1.4, at=(0, 0, 2.7), segs=6)]
+for k in range(8):
+    a = k * math.pi / 4
+    pts = [Vector((math.cos(a) * 1.51 * math.sin(t * math.pi / 8), math.sin(a) * 1.51 * math.sin(t * math.pi / 8),
+                   1.8 * math.cos(t * math.pi / 8))) for t in range(9)]
+    cap.append(kit.tube_along("rib", pts, [0.04] * 9, segs=4))
+joined("PaperLantern", "LanternCap", cap)
+
+post = [kit.loft("post", [(0, 0.5, 0.42, 0, 0), (4, 0.42, 0.4, 0.05, 0), (8, 0.4, 0.36, -0.06, 0), (10, 0.36, 0.34, 0, 0)],
+                 segs=8, power=2.0),
+        kit.box("arm", 0.3, 1.6, 0.3, at=(0, 0.6, 9.6))]
+joined("LanternPost", "PostWood", post)
+frame = [kit.box("roof", 1.5, 1.5, 0.25, at=(0, 1.2, 9.0)), kit.box("base", 1.3, 1.3, 0.2, at=(0, 1.2, 7.1))]
+for x in (-0.6, 0.6):
+    for y in (0.6, 1.8):
+        frame.append(kit.box("bar", 0.1, 0.1, 1.8, at=(x, y, 8.05)))
+frame.append(kit.cyl("hook", 0.08, 0.08, 0.6, at=(0, 1.2, 9.4), segs=6))
+joined("LanternPost", "LanternFrame", frame)
+add("LanternPost", "LanternGlass", kit.box("LanternGlass", 1.1, 1.1, 1.7, at=(0, 1.2, 8.05)))
+
+for name, ln in (("Stalactite", 6.0), ("StalactiteLong", 10.0)):
+    rock = kit.loft(name, [(0, 0.06, 0.06, 0, 0), (ln * 0.3, 0.45, 0.4, -0.1, 0.05), (ln * 0.7, 1.0, 0.9, 0.1, 0),
+                           (ln, 1.5, 1.3, 0, 0)], segs=9, power=2.0)
+    rock.location.z = -ln  # hangs down from its foot point at the ceiling
+    add(name, name + "Rock", rock, bev=None)
+
+rf = [kit.box("base", 1.0, 16.0, 0.6, at=(0, 0, 0.3)), kit.box("top", 1.0, 16.0, 0.5, at=(0, 0, 7.6))]
+for y in (-7.6, 7.6):
+    rf.append(kit.box("side", 1.0, 0.6, 7.6, at=(0, y, 3.9)))
+rf.append(kit.box("rail", 0.6, 15.0, 0.3, at=(0.3, 0, 5.6)))
+joined("WeaponRack", "RackFrame", rf, bev=0.05)
+poles = []
+for k in range(-2, 3):
+    poles.append(kit.cyl("staff", 0.14, 0.14, 7.2, at=(0.4, k * 3.0, 3.9), segs=8))
+    if k % 2 == 0:
+        poles.append(kit.loft("blade", [(0, 0.12, 0.05, 0, 0), (1.3, 0.25, 0.05, 0, 0), (1.9, 0.02, 0.02, 0, 0)], segs=6))
+        poles[-1].location = (0.4, k * 3.0, 7.5)
+joined("WeaponRack", "RackStaffs", poles)
+
+
 def bounds(ob):
     vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
     lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))

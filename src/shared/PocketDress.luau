@@ -619,9 +619,9 @@ function DRESS.academy(d: D)
 				{ kit = "SteelPlate" }
 			)
 		end
-		-- the classroom clock over the blackboard
-		put(d, 3, "prop", k * 194.4, D0 + 17, 65, 0.4, 3, 3, "pkSignCream")
-		-- a chair behind every desk
+		-- the classroom clock over the blackboard, facing the room (EL 320, 2026-11-22: an Art.Street mesh)
+		prop(d, 3, "WallClock", k * 194.2, D0 + 17, 65, k * 90)
+		-- a chair behind every desk (Config.PocketProps draws them as PkChairSchool)
 		for r = 0, 2 do
 			for c = 0, 3 do
 				put(d, 3, "prop", k * (110 + c * 20), D0 + 1.5, 44 + r * 24, 4, 3, 2, "pkMatBlue")
@@ -686,26 +686,13 @@ function DRESS.seacave(d: D)
 	local D0 = 20
 	-- lantern posts on the shelf: a driftwood post, a lantern on top and its warm light
 	for _, p in { { -90, 60 }, { 90, 60 }, { -40, 130 }, { 40, 130 } } do
-		put(d, 1, "prop", p[1], D0 + 5, p[2], 0.8, 10, 0.8, "wood", { kit = "Planks", tint = "pkDriftwood" })
-		put(d, 1, "glow", p[1], D0 + 11, p[2], 1.6, 2.2, 1.6, "workLamp")
-		light(d, 1, p[1], D0 + 12, p[2], "workLamp", true)
+		prop(d, 1, "LanternPost", p[1], D0, p[2], 0)
+		light(d, 1, p[1], D0 + 9, p[2], "workLamp", true)
 	end
 	-- stalactites hanging from the cave mouth
 	for i = -9, 9 do
-		local len = 4 + (i * 7 % 5 + 5) % 5 * 1.6
-		put(
-			d,
-			2,
-			"prop",
-			i * 21,
-			D0 + 39 - len / 2,
-			184.5,
-			2.4,
-			len,
-			2.4,
-			"rock",
-			{ kit = "CaveRock", tint = "pkCaveRock", ry = 45 }
-		)
+		local long = (i * 7 % 5 + 5) % 5 >= 3
+		prop(d, 2, if long then "StalactiteLong" else "Stalactite", i * 21, D0 + 39, 184.5, (i * 37) % 360)
 	end
 	sign(d, "wharf", 0, D0 + 5, 31, 16, 3, 180)
 	put(d, 2, "prop", -5, D0 + 2.5, 31.4, 0.6, 5, 0.6, "wood", { kit = "Planks", tint = "pkDriftwood" })
@@ -818,15 +805,11 @@ function DRESS.ironhall(d: D)
 	for _, z in { 30, 80 } do
 		put(d, 2, "prop", 0, D0 + 30, z, 390, 0.25, 0.25, "pkSignInk")
 		for _, x in { -60, 0, 60 } do
-			put(d, 2, "prop", x, D0 + 28, z, 0.2, 4, 0.2, "pkSignInk")
-			put(d, 2, "glow", x, D0 + 25, z, 3, 3.6, 3, "pkSignRed", { shape = "ball" })
+			prop(d, 2, "PaperLantern", x, D0 + 26.6, z, 0)
 		end
 	end
 	light(d, 1, 0, D0 + 20, 50, "foundryGlow", true)
-	put(d, 2, "prop", 64, D0 + 4, 50, 1, 8, 16, "wood", { kit = "Planks", tint = "pkDojoDark" })
-	for i = -2, 2 do
-		put(d, 3, "prop", 63.2, D0 + 5, 50 + i * 3, 0.4, 7, 0.4, "pkDojoWood")
-	end
+	prop(d, 2, "WeaponRack", 64, D0, 50, 180)
 	-- the inner dojo's braziers light the cage
 	for _, p in { { -180, -80 }, { 180, -80 }, { -180, -180 }, { 180, -180 } } do
 		light(d, 1, p[1], 8, p[2], "foundryGlow", true)

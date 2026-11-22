@@ -387,6 +387,17 @@ Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We sh
 1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
 1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
 
+### Playtest gaps51: start here (2026-11-22, build playtest-gaps51)
+Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and the last own sounds (Everything Left 370, 371, 233): project files capeline/Capeline-playtest-gaps51-2026-11-22.rbxl.
+
+1306. Comic pages (the intro page before the creator, the side quest story pages, Dev panel > comic page): each panel's picture drifts slowly and pushes in while it shows, the caption types on, and the sound word pops in with a bounce and wobbles a little; the picture never shows a gap at the panel's edge, on PC and on a phone.
+1307. A robot's melee swing whirs and swooshes; a stealth takedown thuds with a metal clang; the Rogue's cloak shimmers; the ghost run chimes; the Rage meter's full sound is a deep roar-like boom (all new clips, World atlas 110352899148080).
+1308. Missions lane's icons.py runs again (art/icons/icons.py): the twin incidents and the side contracts show their base job's symbol on the radar, map and board.
+1309. (gaps52) The five one-side side quest chains play their twist as a motion-comic story page: Night Shift step 5 (Rosa, the signed slips, Dr. Vane), Double Cross step 5 (the empty coin truck, Marshal Brass), Fan Mail step 5 (the club, Rex Archer in a copy of your suit), Ghost Ferry step 4 (the Sunrise, Sunny the guide robot, the false beacon), Showstopper step 5 (Glitterbomb's Vigil badge). Each page shows its 4 rendered panels (not plain frames), drifts, types and pops like the other story pages, plays once per hero (bits 240-244) and the step carries on after it.
+1500. (gaps53, Lane B) After dusk, near lit buildings: about one lit window in six shows a dark back-lit person (standing, waving, a pair) or a cat on the sill, sitting on the painted glass (not floating over the wall), on every kit front (brick, office, glass, stone, timber). The lit windows still go off at dawn and with a wrecked building.
+1501. (gaps54, Lane B) Creator > Facial hair shows 15 catalog beards; the 3 new ones (Full Brown Trimmed, Black Full Trimmed, Brown Full Trimmed Beard) load on the head in the right spot, show their Roblox tile, and save and reload on the hero.
+1502. (gaps55, Lane B) Side quest pockets: the sea cave shows driftwood lantern posts with glowing lanterns and rock stalactites along the cave mouth (hanging from the ceiling, not floating or upside down); Iron Hall shows red paper lanterns on its two lines and a wooden weapon rack with staffs by the mats; the Halo Academy's classrooms have a wall clock over each blackboard facing the room. On low preset some are left out (tiers 2 and 3).
+
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.
 

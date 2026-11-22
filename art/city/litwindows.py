@@ -5,6 +5,8 @@
 # 0.22 frame), so the light lands on the painted glass. Fx.LitWindows tiles the picture over a building's faces after
 # dusk in an unlit SurfaceGui, starting a tile at the face's centre like the kit texture (object space from the
 # part's centre: art/blender/block.py renders it the same way; `--night` there draws the proof).
+# People at windows (EL 274, Lane B 2026-11-22): about one lit window in six has someone in it, a dark back-lit
+# silhouette from the sill up (standing, waving, a pair, or a cat on the sill), so the night city reads as lived in.
 # Output: art/export/city/lit/Lit<Front>.png (512 px), preview art/preview/litwindows.png.
 # Run: python3 art/city/litwindows.py
 import os
@@ -45,6 +47,53 @@ WARM = [(255, 214, 140), (255, 196, 120), (255, 230, 170), (250, 206, 150)]
 COOL = [(170, 210, 255), (200, 225, 255)]
 
 
+PEOPLE = 0.17  # share of lit windows with someone in them
+
+
+def person(img, X, Y, m, g, s, rng):
+    """A back-lit silhouette in the glass g (pixel box, rows from the top) of `s` pixels a stud, seen from the sill up:
+    head and shoulders, maybe a waving arm or a second person, or a cat on the sill."""
+    gx0, gy0, gx1, gy1 = g
+    sill = gy1
+    kind = rng.choices(["stand", "wave", "pair", "cat"], [5, 2, 2, 1])[0]
+
+    def body(cx, top, sc=1.0):
+        r = 0.42 * s * sc
+        hy = top + r
+        head = (X - cx) ** 2 + (Y - hy) ** 2 <= r * r
+        neck = (abs(X - cx) <= r * 0.45) & (Y >= hy) & (Y <= hy + r * 1.3)
+        sh_top = hy + r * 1.2
+        half = (0.55 + 0.25 * np.clip((Y - sh_top) / (r * 1.5), 0, 1)) * s * sc  # rounded shoulders widening down
+        torso = (Y >= sh_top) & (abs(X - cx) <= half)
+        return head | neck | torso
+
+    w = gx1 - gx0
+    h = gy1 - gy0
+    top = gy0 + h * rng.uniform(0.18, 0.42)
+    if kind == "cat":
+        cx = rng.uniform(gx0 + w * 0.25, gx1 - w * 0.25)
+        r = 0.3 * s
+        cy = sill - r * 1.2
+        shape = ((X - cx) / (r * 1.3)) ** 2 + ((Y - cy) / r) ** 2 <= 1
+        shape |= (X - cx) ** 2 + (Y - (cy - r * 1.3)) ** 2 <= (r * 0.6) ** 2
+        for e in (-1, 1):  # ears
+            shape |= (abs(X - (cx + e * r * 0.35)) <= r * 0.18) & (Y >= cy - r * 2.1) & (Y <= cy - r * 1.6)
+        shape |= (abs(X - (cx + r * 1.5)) <= r * 0.12) & (Y >= cy - r * 0.2) & (Y <= sill)  # the tail down the sill
+    elif kind == "pair" and w >= 2.6 * s:
+        shape = body(gx0 + w * 0.32, top) | body(gx0 + w * 0.7, top + h * 0.06, 0.92)
+    else:
+        cx = rng.uniform(gx0 + w * 0.35, gx1 - w * 0.35)
+        shape = body(cx, top)
+        if kind == "wave":
+            side = rng.choice((-1, 1))
+            ax = cx + side * 0.75 * s
+            shape |= (abs(X - ax) <= 0.17 * s) & (Y >= top - 0.2 * s) & (Y <= top + 1.6 * s)
+            shape |= (X - ax) ** 2 + (Y - (top - 0.2 * s)) ** 2 <= (0.24 * s) ** 2
+    shape &= m
+    img[shape, :3] *= 0.16
+    img[shape, 3] = 0.96
+
+
 def draw(front, wins, seed):
     rng = random.Random(seed)
     img = np.zeros((N, N, 4), np.float32)
@@ -67,7 +116,9 @@ def draw(front, wins, seed):
                 img[m, 1] = c[1] / 255 * glow[m]
                 img[m, 2] = c[2] / 255 * glow[m]
                 img[m, 3] = 0.92
-                if rng.random() < 0.3:  # a blind part way down
+                if rng.random() < PEOPLE and (y1 - y0) >= 2.6 and (x1 - x0) >= 1.8:
+                    person(img, X, Y, m, (gx0, gy0, gx1, gy1), s, rng)
+                elif rng.random() < 0.3:  # a blind part way down
                     b = gy0 + (gy1 - gy0) * rng.uniform(0.25, 0.55)
                     mb = m & (Y < b)
                     img[mb, :3] *= 0.55

@@ -117,23 +117,23 @@ return {
 		tags = { FoundryChimney = "LifeSmoke", CraneBeam = "LifeGulls", CraneBoom = "LifeCrane" },
 	},
 	-- lit windows after dusk (shapes-2; Fx.LitWindows, Shared.LitPlan): each kit front's lit picture
-	-- (art/city/litwindows.py, uploaded) over the building faces near the camera in an unlit SurfaceGui; images 0
-	-- are not drawn. Budgets per preset: how far and how many faces.
+	-- (art/city/litwindows.py, uploaded; people at some windows since EL 274) over the building faces near the
+	-- camera in an unlit SurfaceGui; images 0 are not drawn. Budgets per preset: how far and how many faces.
 	lit = {
 		images = {
-			Brick = 137063544064516,
-			Curtain = 139610505527078,
-			Deco = 123684102732819,
-			DockBrick = 112466381364654,
-			Office = 100055992717480,
-			OldBrick = 98558163175432,
-			Panel = 115802676369115,
-			Plaster = 100336179747947,
-			Ribbon = 90387260414752,
-			Siding = 123205851847368,
-			Stone = 136381403359715,
-			Timber = 136566113405920,
-			Warehouse = 126791743241004,
+			Brick = 110481951433629,
+			Curtain = 74458165284736,
+			Deco = 109491392676816,
+			DockBrick = 137130924667422,
+			Office = 127920403271884,
+			OldBrick = 83855377723267,
+			Panel = 87692611633065,
+			Plaster = 73609789219743,
+			Ribbon = 89557154404952,
+			Siding = 98187459645504,
+			Stone = 136577070953609,
+			Timber = 98983054628588,
+			Warehouse = 115229621215655,
 		},
 		block = 48, -- studs a picture covers (4 x 4 storey bays)
 		pps = 6, -- canvas pixels a stud

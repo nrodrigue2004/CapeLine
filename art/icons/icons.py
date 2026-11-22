@@ -659,11 +659,24 @@ def ring_disc_icon(bg, name):
     return disc_icon(bg, None, name, GOLD)
 
 
+def block_field(src, key, field):
+    """A template's own field (`field = "X"`) inside `\t\t<key> = { ... \t\t},` or None."""
+    m = re.search(r"^\t\t%s = \{\n(.*?)^\t\t\},?$" % key, src, re.M | re.S)
+    if not m:
+        return None
+    f = re.search(r'^\t\t\t%s = "(\w+)"' % field, m.group(1), re.M)
+    return f.group(1) if f else None
+
+
 def set2_cells():
-    incidents = order_list(read("src/config/Incidents.luau"), "order")
+    inc_src = read("src/config/Incidents.luau")
+    # (gaps48) a side's twin job shows its base job's symbol (`like`), a side's own contract its kind's (`kind`):
+    # they take no cell of their own, so the uploaded sheets never move
+    incidents = [k for k in order_list(inc_src, "order") if not block_field(inc_src, k, "like")]
     ev_src = read("src/config/Events.luau")
     events = order_list(ev_src, "order") + order_list(ev_src, r"\n\trare") + order_list(ev_src, r"\n\tside")
-    contracts = order_list(read("src/config/Contracts.luau"), "order")
+    con_src = read("src/config/Contracts.luau")
+    contracts = [k for k in order_list(con_src, "order") if not block_field(con_src, k, "kind")]
     bosses = [m.group(1) for m in re.finditer(r"^\t\t(\w+) = \{\n\t\t\tname = ", read("src/config/Boss.luau"), re.M)]
     badges = re.findall(r'^\t\t\tid = "(\w+)",\n\t\t\tat = ', read("src/config/Badges.luau"), re.M)
     accolades = re.findall(r'accolade = \{\s*kind = "\w+",\s*id = "(\w+)"', read("src/config/Badges.luau"))
@@ -731,9 +744,9 @@ def set2_cells():
 
 SET2_GROUPS = [
     ("shape", "gap-icons2: the colorblind-safe marker shapes as white comic backings (tint with ImageColor3)", SHAPES),
-    ("incident", "every incident (Config.Incidents.order), a symbol on clear ground", None),
+    ("incident", "every incident (Config.Incidents.order), a symbol on clear ground (a Syndicate twin with `like` shows its hero\n\t-- job's symbol: IncidentPlan.like, 2026-11-22)", None),
     ("event", "every event (Config.Events order, rare and side), a symbol on clear ground", None),
-    ("contract", "every contract type (Config.Contracts.order), a symbol on clear ground", None),
+    ("contract", "every contract type (Config.Contracts.order), a symbol on clear ground; a type on another type's rules\n\t-- (ContractPlan.kind, 2026-11-22) shows that type's symbol", None),
     ("marker", "world markers: the bosses, givers, sites, quest steps, safehouses, beacons, HQs, squad, pings",
      MARKER_ORDER + list(MARKER_EXTRA)),
     ("badgeGroup", "the Badge Book's groups (Config.Badges.groups), discs", None),
