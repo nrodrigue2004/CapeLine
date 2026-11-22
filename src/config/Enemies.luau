@@ -774,7 +774,7 @@ return {
 		turnRate = 360,
 		-- a short sighting line (0.8 s, the last 0.25 s locked), a spear, and again 1.8 s later
 		aim = { time = 0.8, lock = 0.25, every = 1.8 },
-		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.1 },
+		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.45 }, -- heavier spears at the slower rhythm (same damage a second)
 		shotStyle = 4,
 		dash = { dist = 12, every = 3, plant = 0.9 }, -- every third throw a 12-stud sidestep; planted 0.9 s after each
 		coeff = 0.8,

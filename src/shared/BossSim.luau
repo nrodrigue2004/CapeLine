@@ -853,7 +853,9 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 		local at = p.resolveAt
 		sim.openUntil = at + O.time
 		sim.nextAttack = math.max(sim.nextAttack, sim.openUntil + 0.3)
+		local keep = sim.nextLower -- a hovering boss comes down for it, its own low timer untouched
 		BossSim.lower(sim, at, O.time)
+		sim.nextLower = keep
 		ev.open = O.time
 	end
 	if p.struct then
