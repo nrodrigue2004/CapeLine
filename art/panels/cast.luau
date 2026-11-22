@@ -203,11 +203,16 @@ local LATE_GIVERS = { "Rosa", "Tilly" }
 -- round 2 of the one-side chains (2026-11-22), after round 1's givers
 local LATE2 = { "superfan", "wrecker", "glitter" }
 local LATE2_GIVERS = { "Penny", "Juniper", "Roxy" }
+-- Act 2 missions 3 to 6 (2026-11-22): June Crane's recordings
+local LATE3 = { "june" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
 end
 for _, k in LATE2 do
+	late[k] = true
+end
+for _, k in LATE3 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -263,6 +268,9 @@ for _, k in LATE2 do
 end
 for _, k in LATE2_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
+for _, k in LATE3 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
 end
 
 local panels = {}

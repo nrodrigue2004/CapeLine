@@ -21,6 +21,12 @@ return {
 		["intro.2"] = 0,
 		["intro.3"] = 0,
 		["intro.4"] = 0,
+		["juneOne.1"] = 0,
+		["juneOne.2"] = 0,
+		["juneOne.3"] = 0,
+		["juneTwo.1"] = 0,
+		["juneTwo.2"] = 0,
+		["juneTwo.3"] = 0,
 		["kindlerTruth.1"] = 102688796924197,
 		["kindlerTruth.2"] = 140333626636655,
 		["kindlerTruth.3"] = 79987051218371,
@@ -57,6 +63,9 @@ return {
 		["scorchStory.2"] = 114324875948270,
 		["scorchStory.3"] = 137351606516168,
 		["scorchStory.4"] = 72978830499310,
+		["stolenLight.1"] = 0,
+		["stolenLight.2"] = 0,
+		["stolenLight.3"] = 0,
 		["tidewrightTale.1"] = 137762573002823,
 		["tidewrightTale.2"] = 122504989438046,
 		["tidewrightTale.3"] = 137359290366551,
@@ -76,7 +85,7 @@ return {
 	},
 	-- the portraits: 256 px cells, 4 to a row, on these sheets (image ids)
 	cell = 256,
-	sheets = { 87509785408282, 139690297509749, 110798494525982, 98137830770267, 99686427196578 },
+	sheets = { 87509785408282, 139690297509749, 110798494525982, 98137830770267, 94042941506671 },
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
 	portraits = {
@@ -149,6 +158,7 @@ return {
 		Penny = { 5, 2, 0 },
 		Juniper = { 5, 3, 0 },
 		Roxy = { 5, 0, 1 },
+		june = { 5, 1, 1 },
 	},
 	-- the same portrait as another key
 	aliases = {

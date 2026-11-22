@@ -626,6 +626,7 @@ local function playScene(st: any, r: BasePart)
 		},
 		seconds = seconds,
 		beat = true,
+		comic = st.comic, -- Act 2: a flashback page over the shot (Config.Cinema.comic.pages; June's pages)
 		clock = function(): number
 			local _, t = StoryClient.missionScene()
 			return t
@@ -640,6 +641,96 @@ local function playScene(st: any, r: BasePart)
 	})
 end
 
+-- The Old Grounds' hologram replay (Act 2, Everything Left 307, 2026-11-22): the accident as the grounds' old
+-- projectors play it back at the scene's `holo` point. Two flickering blue figures, a young Lodestar coaching and
+-- June training; her Spark swells as the recording runs, then a white flash (a cartoon burst of light, nobody hurt
+-- on screen) and only Lodestar's figure is left, kneeling. PLACEHOLDER ART: plain rigs in neon until a hologram look.
+local holoLayout = RigMath.layout(Config.HeroRig, nil, 1)
+local juneLayout = RigMath.layout(Config.HeroRig, nil, 0.82)
+local HOLO = Color3.fromRGB(120, 200, 255)
+local holo: { key: any, star: any, june: any, glow: BasePart, flash: BasePart }? = nil
+
+local function holoTint(model: Instance, a: number)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			d.Material = Enum.Material.Neon
+			d.Color = HOLO
+			d.Transparency = a
+			d.CastShadow = false
+		elseif d:IsA("Decal") then
+			d.Transparency = 1
+		end
+	end
+end
+
+local function holoBall(name: string, color: Color3): BasePart
+	local b = Instance.new("Part")
+	b.Name = name
+	b.Shape = Enum.PartType.Ball
+	b.Anchored = true
+	b.CanCollide = false
+	b.CanQuery = false
+	b.CanTouch = false
+	b.CastShadow = false
+	b.Material = Enum.Material.Neon
+	b.Color = color
+	b.Transparency = 1
+	b.Size = Vector3.one
+	b.Parent = folder
+	return b
+end
+
+local function holoStep(st: any?, at: { number }?, t: number)
+	if not st or not at then
+		if holo then
+			holo.star.model:Destroy()
+			holo.june.model:Destroy()
+			holo.glow:Destroy()
+			holo.flash:Destroy()
+			holo = nil
+		end
+		return
+	end
+	if not holo or holo.key ~= st then
+		holoStep(nil, nil, 0)
+		local star = NpcRig.person(holoLayout, "HoloLodestar", HOLO, HOLO, HOLO, HOLO)
+		local june = NpcRig.person(juneLayout, "HoloJune", HOLO, HOLO, HOLO, HOLO)
+		star.model.Parent = folder
+		june.model.Parent = folder
+		holo = {
+			key = st,
+			star = star,
+			june = june,
+			glow = holoBall("HoloSpark", Color3.fromRGB(255, 250, 220)),
+			flash = holoBall("HoloFlash", Color3.new(1, 1, 1)),
+		}
+	end
+	local h = holo :: any
+	local base = Vector3.new(at[1], at[2], at[3])
+	local seconds = math.max(1, st.seconds)
+	local burst = seconds * 0.63 -- the flash (her "STAR!" line)
+	-- the recording flickers: a soft shimmer and a hard dropout now and then
+	local flick = 0.45 + 0.1 * math.sin(t * 23) + (if (t * 7) % 3 < 0.12 then 0.35 else 0)
+	NpcRig.place(h.star, CFrame.new(base + Vector3.new(-6, 0, 0)) * CFrame.Angles(0, math.rad(-90), 0))
+	NpcRig.place(h.june, CFrame.new(base + Vector3.new(6, 0, 0)) * CFrame.Angles(0, math.rad(90), 0))
+	holoTint(h.star.model, flick)
+	holoTint(h.june.model, if t < burst then flick else 1)
+	-- June's Spark swells from a spark to a ball as big as her, shaking, then the white flash
+	local grow = math.clamp((t - seconds * 0.2) / (burst - seconds * 0.2), 0, 1)
+	local shake = Vector3.new(math.sin(t * 40), math.cos(t * 37), 0) * grow * 0.4
+	h.glow.Size = Vector3.one * (1 + grow * 7)
+	h.glow.Position = base + Vector3.new(6, 3, 0) + shake
+	h.glow.Transparency = if t < burst then 0.25 else 1
+	local f = (t - burst) / 1.6
+	if f >= 0 and f <= 1 then
+		h.flash.Size = Vector3.one * (8 + f * 60)
+		h.flash.Position = base + Vector3.new(6, 3, 0)
+		h.flash.Transparency = f
+	else
+		h.flash.Transparency = 1
+	end
+end
+
 local function sceneStep()
 	local st = StoryClient.missionScene()
 	local m = StoryClient.mission
@@ -650,9 +741,12 @@ local function sceneStep()
 			sceneKey = nil
 		end
 		lodestarStep(if StoryClient.inMission() and st then m.lodestar else nil, nil)
+		holoStep(nil, nil, 0)
 		return
 	end
 	lodestarStep(m.lodestar, r.Position)
+	local _, t = StoryClient.missionScene()
+	holoStep(if st.holo then st else nil, m.holo, t)
 	if sceneKey ~= st then
 		sceneKey = st
 		playScene(st, r)

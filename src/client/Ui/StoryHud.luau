@@ -836,7 +836,7 @@ local function broadcastFrame(now: number)
 	end
 	local enemy = t >= e.enemyAt
 	newsParts.Enemy.Visible = enemy
-	newsParts.Name.Visible = enemy
+	newsParts.Name.Visible = enemy and not e.nameless -- (Act 2's card names Lodestar itself)
 	newsParts.Sign.Visible = t >= e.seconds - 4
 end
 

@@ -271,6 +271,8 @@ return {
 		stagehand = { face = "Blinky", hair = false }, -- Live: the stagehand under a hood
 		parent = { face = "Bad News Face", hair = "Black Braid" }, -- Most Wanted: the Spark family's parent
 		freed = { face = "Anime Surprise", hair = "Braided Ponytail Redhead" }, -- Most Wanted: a freed Spark
+		-- Act 2 (2026-11-22): June Crane, Silas's little sister (her portrait card; seen only as a hologram)
+		june = { face = "Freckled Grin", hair = "Light Brown Ethereal Hairstyle" },
 	},
 	-- The named helpers a side quest step draws (who stands in for a `find` step's witness, or the one carried in
 	-- a `carry` step): chain id, step number and side; `speaker` is their Config.Story.guides.speakers card (its

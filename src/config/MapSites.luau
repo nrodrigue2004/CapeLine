@@ -29,6 +29,7 @@ return {
 		arena = true, -- Live (and the task forces' and the Nemesis Showdown's arena legs)
 		station = true, -- Most Wanted (and the task forces' station legs)
 		factory = true, -- The Line
+		memorial = true, -- Confession (Act 2, 2026-11-22)
 	},
 	lift = 0.5,
 	-- how far (studs) a ground point may move to find open ground, and a roof point to find a roof; roofTop: the
@@ -103,6 +104,18 @@ return {
 			sx = 0.5,
 			sz = 0.5,
 			keep = { building = true, prop = true, glow = true },
+		},
+		-- Confession: the old memorial stone on Brightwood Park's Great Lawn (Config.Park meadows GreatLawn, x -245,
+		-- z -795, 140 by 90): the stone, its benches and lamps come along; the visitors, logs and the drone's lap settle
+		-- on the lawn round it
+		memorial = {
+			name = "Great Lawn memorial",
+			x = -245,
+			z = -800,
+			yaw = 0,
+			sx = 0.55,
+			sz = 0.4,
+			keep = { prop = true, glow = true },
 		},
 	},
 }

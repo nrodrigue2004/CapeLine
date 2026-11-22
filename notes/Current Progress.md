@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
 - 2026-11-22 playtest-gaps49 (missions lane): gaps47 + Titan after Grow fix (Studio 1220), Morph animals as real cartoon meshes (1260-1273), Mirror Double a true copy of its hero + Mirror Swirl (1290-1305), fun fights: Skylance openings, no blinking, every world boss's signature move opens it up, dives and charges end dazed (1280-1285). EL 823, 827.
 - 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.
@@ -14,5 +15,5 @@ Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 - Done (Lane B): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.
 - Waiting on nate in Studio: Tasks.md Studio lists 820-1219, including the phone list 940-950.
 - Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds reuse clips at new pitches (PLACEHOLDER SOUND). Both are listed in Tasks.md.
-- Next (missions lane): nate's next playtest notes; Act 2 missions 3-6 and Act 3; evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
+- Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; Act 3 (needs a choice save room raise); evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
 - Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.

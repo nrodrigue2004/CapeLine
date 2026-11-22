@@ -209,8 +209,12 @@ local function onMissionTalk(t: any)
 	end
 	local s = m.side or "hero"
 	local key = if s == "villain" then "villain" else "hero"
-	local list = if t.kind == "talk" then st.lines else { st.clues and st.clues[t.i] }
-	local first = t.kind == "talk" -- a talk cuts in over the radio once, then its lines queue in order
+	-- (Act 2, 2026-11-22: "shout", a scripted boss's voice at its phase break i, from the step's `shouts`)
+	local list = if t.kind == "talk"
+		then st.lines
+		elseif t.kind == "shout" then { st.shouts and st.shouts[t.i] }
+		else { st.clues and st.clues[t.i] }
+	local first = t.kind == "talk" or t.kind == "shout" -- cuts in over the radio once, then its lines queue in order
 	for _, line in list or {} do
 		local text = (line.side == nil or line.side == key) and GuidePlan.lineText(line, s)
 		if text then

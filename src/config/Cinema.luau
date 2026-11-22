@@ -1314,6 +1314,101 @@ return {
 					},
 				},
 			},
+			-- June's flashback (Act 2 missions 3 to 6, 2026-11-22): the lore doc's six approved pages (nate 2026-11-19), three
+			-- on each comic page, read in The Archive from Crane's own drawings of her. Captions follow the doc's panel
+			-- words; the quoted lines are the doc's own. PLACEHOLDER ART: the drawn panels until the comic art pass
+			-- renders them (art/blender/panels.py; Config.ComicArt "juneOne.<n>", "juneTwo.<n>", "stolenLight.<n>").
+			juneOne = {
+				title = "JUNE",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 255, 214, 150 },
+						ground = { 90, 70, 60 },
+						scene = "radio",
+						caption = "Two kids: young Silas fixes an old radio in the garage. Little June hands him the wrong tools.",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 255, 250, 210 },
+						ground = { 90, 70, 60 },
+						scene = "glow",
+						caption = "June's Spark flares for the first time and lights up the whole garage. Silas is amazed, and a little scared.",
+						word = "FWOOM!",
+						at = 4.5,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 150, 190, 240 },
+						ground = { 70, 80, 100 },
+						scene = "vigil",
+						caption = "The Vigil comes: a younger Lodestar offers to train her. Silas begs her not to go. She goes anyway, grinning.",
+						at = 9,
+					},
+				},
+			},
+			juneTwo = {
+				title = "JUNE",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 250, 236, 200 },
+						ground = { 200, 180, 150 },
+						scene = "letters",
+						caption = "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained!\"",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 90, 100, 120 },
+						ground = { 50, 55, 65 },
+						scene = "funeral",
+						caption = 'A rainy funeral. The Vigil says "an accident in the field" and nothing more.',
+						at = 4.5,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 170, 200, 230 },
+						ground = { 80, 90, 110 },
+						scene = "ribbon",
+						caption = 'Years later, Silas cuts the ribbon on Crane Industries: "No more Sparks. No more accidents."',
+						at = 9,
+					},
+				},
+			},
+			-- Act 2's last page (Stolen Light): the broadcast ends, a Crane lab lights up, Crane walks out glowing with a
+			-- stolen Spark (the lore's Act 3 finale: Crane in a suit lit by stolen Sparks). DRAFT captions
+			stolenLight = {
+				title = "STOLEN LIGHT",
+				panels = {
+					{
+						rect = { 0.03, 0.12, 0.45, 0.4 },
+						sky = { 40, 40, 70 },
+						ground = { 30, 30, 40 },
+						scene = "tv",
+						caption = "The broadcast ends. The whole city is talking about the Vigil.",
+						at = 0,
+					},
+					{
+						rect = { 0.52, 0.12, 0.45, 0.4 },
+						sky = { 30, 50, 80 },
+						ground = { 30, 30, 40 },
+						scene = "lab",
+						caption = "Across town, every light in a Crane lab flickers at once.",
+						word = "VMMMM!",
+						at = 4,
+					},
+					{
+						rect = { 0.03, 0.56, 0.94, 0.38 },
+						sky = { 20, 30, 60 },
+						ground = { 25, 25, 35 },
+						scene = "glowing",
+						caption = "Silas Crane walks out, glowing with a Spark that was never his.",
+						at = 8,
+					},
+				},
+			},
 			-- Wren's story (The Hero Academy, step 5): how the honours class works
 			wrenStory = {
 				title = "WREN'S FIRST WEEK AT HALO ACADEMY",

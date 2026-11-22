@@ -626,6 +626,107 @@ local function picture(parent: Frame, p: any)
 			end
 			box(parent, x, 0.32, 0.25, 0.02, Color3.fromRGB(120, 125, 135), 66)
 		end
+	elseif kind == "radio" or kind == "glow" then
+		-- June's flashback (Act 2, 2026-11-22): the Crane family garage, a workbench with an old radio, young Silas
+		-- at it and little June beside him with a spanner (radio); her Spark flaring and lighting it all (glow)
+		local bench = box(parent, 0.08, 0.56, 0.5, 0.06, Color3.fromRGB(140, 96, 60), 63)
+		Kit.stroke(bench, ink, 2)
+		local set = box(parent, 0.2, 0.44, 0.16, 0.12, Color3.fromRGB(120, 80, 50), 64)
+		Kit.stroke(set, ink, 2)
+		box(set, 0.6, 0.25, 0.25, 0.5, Color3.fromRGB(230, 220, 200), 65)
+		figure(parent, 0.42, Color3.fromRGB(90, 110, 160), false) -- Silas
+		figure(parent, 0.66, Color3.fromRGB(255, 200, 90), false) -- June
+		if kind == "radio" then
+			local tool = box(parent, 0.72, 0.6, 0.07, 0.025, Color3.fromRGB(170, 175, 185), 65)
+			tool.Rotation = 30
+		else
+			for i = 0, 7 do
+				local ray = box(parent, 0.69, 0.55, 0.7, 0.04, Color3.fromRGB(255, 240, 170), 62)
+				ray.AnchorPoint = Vector2.new(0.5, 0.5)
+				ray.Rotation = i * 22.5
+				ray.BackgroundTransparency = 0.3
+			end
+			local core = box(parent, 0.69, 0.55, 0.14, 0.2, Color3.fromRGB(255, 255, 230), 66)
+			core.AnchorPoint = Vector2.new(0.5, 0.5)
+			Kit.round(core, 200)
+		end
+	elseif kind == "vigil" then
+		-- a younger Lodestar (dark hair, no scar) at the door, June grinning by him, Silas holding her back
+		local door = box(parent, 0.06, 0.3, 0.2, 0.42, Color3.fromRGB(110, 80, 60), 62)
+		Kit.stroke(door, ink, 2)
+		figure(parent, 0.3, Color3.fromRGB(30, 50, 120), false) -- Lodestar's navy
+		local star = box(parent, 0.315, 0.6, 0.03, 0.04, Color3.fromRGB(255, 210, 70), 65)
+		star.Rotation = 45
+		figure(parent, 0.52, Color3.fromRGB(255, 200, 90), false)
+		figure(parent, 0.74, Color3.fromRGB(90, 110, 160), false)
+	elseif kind == "letters" then
+		-- a letter on lined paper, a star doodle and a smiley in the margins
+		local sheet = box(parent, 0.2, 0.12, 0.6, 0.62, Color3.fromRGB(252, 248, 236), 62)
+		sheet.Rotation = -4
+		Kit.stroke(sheet, ink, 2)
+		for i = 0, 5 do
+			box(sheet, 0.08, 0.3 + i * 0.1, 0.84, 0.012, Color3.fromRGB(140, 180, 230), 63)
+		end
+		local doodle = box(sheet, 0.72, 0.08, 0.12, 0.14, Color3.fromRGB(255, 200, 60), 64)
+		doodle.Rotation = 45
+		Kit.stroke(doodle, ink, 2)
+		local smile = box(sheet, 0.1, 0.07, 0.12, 0.15, Color3.fromRGB(255, 225, 120), 64)
+		Kit.round(smile, 200)
+		Kit.stroke(smile, ink, 2)
+	elseif kind == "funeral" then
+		-- a rainy day: dark umbrellas round an empty chair, rain streaks over everything
+		for i = 0, 3 do
+			local x = 0.1 + i * 0.12
+			figure(parent, x, Color3.fromRGB(40, 40, 50), false)
+			local umb = box(parent, x - 0.03, 0.4, 0.12, 0.05, Color3.fromRGB(25, 25, 32), 65)
+			Kit.round(umb, 30)
+		end
+		local chair = box(parent, 0.7, 0.5, 0.1, 0.18, Color3.fromRGB(150, 110, 70), 63)
+		Kit.stroke(chair, ink, 2)
+		box(parent, 0.7, 0.4, 0.02, 0.12, Color3.fromRGB(150, 110, 70), 63)
+		for i = 0, 13 do
+			local drop = box(
+				parent,
+				(i * 0.073) % 1,
+				((i * 0.37) % 0.6),
+				0.006,
+				0.08,
+				Color3.fromRGB(190, 210, 235),
+				66
+			)
+			drop.Rotation = 12
+		end
+	elseif kind == "ribbon" then
+		-- grown Silas cutting a red ribbon in front of the new Crane Industries tower, a crowd watching
+		local tower = box(parent, 0.3, 0.06, 0.4, 0.66, Color3.fromRGB(70, 80, 100), 62)
+		Kit.stroke(tower, ink, 2)
+		for i = 0, 4 do
+			box(tower, 0.12, 0.1 + i * 0.16, 0.76, 0.06, Color3.fromRGB(140, 200, 255), 63)
+		end
+		box(parent, 0.04, 0.6, 0.92, 0.025, Color3.fromRGB(220, 40, 50), 65)
+		figure(parent, 0.47, Color3.fromRGB(40, 40, 55), false)
+		for i = 0, 3 do
+			figure(
+				parent,
+				0.05 + i * 0.08 + (if i > 1 then 0.62 else 0),
+				Color3.fromRGB(150, 150, 170),
+				false
+			)
+		end
+	elseif kind == "glowing" then
+		-- Act 2's last page: Crane in a lab doorway, lit from inside by a stolen Spark in his chest
+		local door = box(parent, 0.3, 0.12, 0.4, 0.6, Color3.fromRGB(30, 30, 40), 62)
+		Kit.stroke(door, ink, 3)
+		for i = 0, 7 do
+			local ray = box(parent, 0.5, 0.48, 0.8, 0.035, Color3.fromRGB(150, 230, 255), 62)
+			ray.AnchorPoint = Vector2.new(0.5, 0.5)
+			ray.Rotation = i * 22.5
+			ray.BackgroundTransparency = 0.35
+		end
+		figure(parent, 0.47, Color3.fromRGB(40, 40, 55), false)
+		local core = box(parent, 0.5, 0.6, 0.05, 0.07, Color3.fromRGB(200, 250, 255), 66)
+		core.AnchorPoint = Vector2.new(0.5, 0.5)
+		Kit.round(core, 200)
 	elseif kind == "garage" then
 		-- an Old Town garage with its door half up, a tow truck and a flame painted on the sign (Hostile Takeover)
 		local front = box(parent, 0.1, 0.3, 0.8, 0.42, Color3.fromRGB(150, 110, 90), 62)

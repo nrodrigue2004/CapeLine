@@ -187,6 +187,18 @@ return function(T: any)
 			end
 		end
 		Enemy.tune = function() end
+		-- (Act 2's scripted bosses, 2026-11-22: openings and the sidestep switch)
+		function Enemy.expose(id)
+			W.exposed = (W.exposed or 0) + 1
+			local e = W.enemies[id]
+			if e then
+				e.exposedUntil = W.clock
+			end
+		end
+		Enemy.holdDash = function() end
+		Enemy.untouchable = function()
+			return false
+		end
 		Enemy.usePocket = function() end
 		Enemy.useSite = function() end -- (on-map sites' own heights, Shared.MapSites)
 		Enemy.setPocketHeight = function() end
@@ -581,6 +593,14 @@ return function(T: any)
 								break
 							end
 						end
+					elseif k == "boss" and t.fb and W.clock - stageAt < 15 then
+						-- a scripted boss (Act 2) is worn down over 15 s so its telegraphs, openings and phase
+						-- breaks play, the hero standing in front of it
+						local e = t.bossId and W.Enemy.get(t.bossId)
+						if e then
+							e.health = math.max(1, e.health - 0.6)
+							hero.pos = roblox.Vector3.new(e.x + 10, e.y + 2, e.z)
+						end
 					elseif k == "defeat" or k == "boss" or k == "twin" or k == "chase" then
 						for id in t.enemies do
 							W.Enemy.kill(id)
@@ -662,6 +682,14 @@ return function(T: any)
 			end
 		end
 		out.home = W.Mission.runOf(player) == nil and player.attrs.Mission == nil and hero.scene == nil
+		-- the scripted bosses' moments the party saw (Boss.Attack with story = true) and openings made
+		out.attacks = {}
+		for _, e in W.log do
+			if e.name == "BossAttack" and e.player == player and type(e.data) == "table" and e.data.story then
+				out.attacks[e.data.k] = (out.attacks[e.data.k] or 0) + 1
+			end
+		end
+		out.exposed = W.exposed or 0
 		out.choice = nil
 		for _, ch in S.choices do
 			if ch.mission == num then
@@ -739,6 +767,27 @@ return function(T: any)
 			end
 		end
 		check(n >= 20, "every mission walked (" .. n .. ")")
+	end)
+
+	-- Act 2 missions 3 to 6 (Everything Left 303, 2026-11-22): the boss-lite fights play their scripts for both sides
+	test("Missions walk: Act 2's scripted bosses telegraph, strike, open up and break phases", function()
+		if not placePath then
+			return
+		end
+		local S = T.Config.Story
+		for _, num in { 9, 10, 12 } do -- (Confession, 11, is a talk and a chase: no boss)
+			local m = S.missions[num]
+			for _, side in { "hero", "villain" } do
+				local r = walk(num, side, 1, 1)
+				local name = m.id .. " " .. side
+				check(r.finished and r.home, name .. ": finished and home (" .. tostring(r.stuck) .. ")")
+				local a = r.attacks or {}
+				check((a.warn or 0) > 0 and (a.strike or 0) > 0, name .. ": telegraphs then strikes")
+				check((a.open or 0) > 0 and r.exposed > 0, name .. ": its big move leaves an opening")
+				check((a.phase or 0) >= 1, name .. ": a phase break")
+				check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+			end
+		end
 	end)
 
 	test("Missions walk: LEAVE with the choice card up sends the hero home", function()

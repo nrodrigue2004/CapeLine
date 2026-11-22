@@ -854,6 +854,67 @@ function DRESS.pound(d: D)
 	prop(d, 2, "Barrel", -150, 0, 150, 0)
 end
 
+-- The Archive (Act 2): the vault's sign over the door, brass rails on the shelves, reading lamps, a navy runner down
+-- the middle and the back hall's caution line
+function DRESS.archive(d: D)
+	sign(d, "vault", 0, 36, 107.4, 38, 5, 0)
+	for k = -1, 1, 2 do
+		for _, x in { 110, 140, 170 } do
+			for _, y in { 5, 11, 17 } do
+				put(d, 2, "prop", k * x + 2.3, y, 30, 0.4, 0.4, 118, "relicGold", { mat = "Metal" })
+			end
+		end
+		light(d, 1, k * 140, 30, 30, "workLamp", false)
+	end
+	put(d, 1, "mark", 0, 0.25, 30, 14, 0.05, 150, "craneNavy")
+	for i = -7, 7 do
+		put(d, 2, "mark", i * 10, 0.25, -60, 5, 0.05, 1.2, if i % 2 == 0 then "pkHazard" else "pkSignInk")
+	end
+	light(d, 1, 0, 30, 60, "window", true)
+	light(d, 1, 0, 30, -120, "workLamp", true)
+	light(d, 1, 0, 30, 150, "relicRed", false)
+	for _, q in { { -150, 160 }, { 150, 160 } } do
+		prop(d, 2, "Bench", q[1], 0, q[2], 0)
+	end
+end
+
+-- The Old Grounds: the gate's sign, worn hazard paint round the ring, lane lines on the old track, floodlights and
+-- the yard's junk (barrels, crates, pallets)
+function DRESS.grounds(d: D)
+	sign(d, "gate", 0, 26, 126.4, 34, 5, 180)
+	for i = 0, 15 do
+		local a = i * math.pi / 8
+		put(
+			d,
+			2,
+			"mark",
+			math.cos(a) * 31,
+			0.45,
+			-20 + math.sin(a) * 31,
+			4,
+			0.05,
+			1.2,
+			if i % 2 == 0 then "pkHazard" else "pkSignInk",
+			{ ry = -math.deg(a) }
+		)
+	end
+	for _, x in { -60, 60 } do
+		put(d, 2, "mark", x, 0.25, -20, 0.6, 0.05, 200, "line")
+	end
+	for _, q in { { -90, 100 }, { 90, 100 }, { -90, -150 }, { 90, -150 } } do
+		put(d, 1, "prop", q[1], 12, q[2], 1.2, 24, 1.2, "pkSteelDark", { mat = "Metal" })
+		put(d, 1, "glow", q[1], 24.5, q[2], 5, 2, 2, "beaconLight")
+		light(d, 1, q[1], 22, q[2], "beaconLight", true)
+	end
+	light(d, 1, 0, 16, -20, "beaconGlow", true)
+	for _, p in { { -160, 100 }, { 140, 40 }, { -60, -170 }, { 60, -160 } } do
+		prop(d, 2, "Barrel", p[1], 0, p[2], 0)
+	end
+	prop(d, 2, "Crate", 150, 0, -110, 20)
+	prop(d, 3, "Pallet", -140, 0, 150, 0)
+	prop(d, 3, "Crate", 100, 0, 150, 0)
+end
+
 -- Every pocket's dressing (looks() first, so the boxes carry their kit)
 function PocketDress.dress(Config: any, l: any, layout: string): Dress
 	local out: Dress = { extras = {}, lights = {}, props = {}, layout = layout }

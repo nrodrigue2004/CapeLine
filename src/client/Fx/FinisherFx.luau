@@ -125,7 +125,7 @@ function FinisherFx.init()
 			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 4, ev.z or 0)
 			CombatFx.say(
 				at,
-				if ev.a == "Cyclone" then "DIZZY! HIT IT!" else "STUCK! HIT IT!",
+				Config.Story.openWords[ev.a] or "STUCK! HIT IT!", -- each move's own word (Act 2's bosses too)
 				Color3.fromRGB(255, 220, 60),
 				true
 			)

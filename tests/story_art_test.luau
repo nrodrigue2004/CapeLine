@@ -136,7 +136,7 @@ return function(T: any)
 			check(seen[look] == true, "a mission uses " .. look)
 		end
 		check(StoryArtKit.lookFor({ kind = "break" }) == "StoryCrate", "the shard crate by default")
-		check(people == 1, "the bridge ring step has its people: " .. people)
+		check(people == 2, "the bridge and Stolen Light's crowd ring steps have their people: " .. people)
 		local ms = fs.readFile("src/server/Services/MissionService.luau")
 		check(
 			has(ms, "out.people = st.people or nil") and has(ms, "out.seconds = st.seconds"),

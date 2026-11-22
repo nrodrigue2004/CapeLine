@@ -8565,6 +8565,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./analytics_audit")({ test = test, check = check, Config = Config }); -- the Rogues File and the Journal's Badge Book, Mentor and Showdown tabs (own file, merges easily)
 (require :: any)("./rogues_test")({ test = test, check = check, Config = Config, placePath = process.args[1] });
 (require :: any)("./comic_art_test")({ test = test, check = check, Config = Config });
+(require :: any)("./act2_test")({ test = test, check = check, Config = Config });
 (require :: any)("./hairfit_test")({ test = test, check = check, Config = Config }); -- the hair fit pass: explicit catalog picks
 (require :: any)("./fit_test")({ test = test, check = check, Config = Config }); -- pt-fit: pieces and weapons on Roblox's own body
 (require :: any)("./flow_test")({ test = test, check = check, Config = Config, place = process.args[1] }); -- fix-flow
@@ -11012,9 +11013,18 @@ do
 			check(Config.Enemies[st.enemy].fake ~= nil, where .. ": " .. st.enemy .. " is a famous fake")
 		end
 		if st.kind == "scene" then
+			-- (Act 2, 2026-11-22: a beat's lines may follow a pick, `when`: at least 2 whichever option was picked)
 			local lines = StoryPlan.sceneLines(st, side)
+			local fewest = math.huge
+			for o = 1, 2 do
+				local picks = {}
+				for c = 1, Config.Story.saveRoom.choices do
+					picks[c] = o
+				end
+				fewest = math.min(fewest, #StoryPlan.sceneLines(st, side, picks))
+			end
 			check(
-				#lines >= 2 and st.seconds >= 5 and st.seconds <= 20,
+				fewest >= 2 and st.seconds >= 5 and st.seconds <= 20,
 				where .. ": a 5 to 20 s beat with lines"
 			)
 			for _, line in lines do
@@ -11075,8 +11085,9 @@ do
 		end
 	)
 
-	-- one test per mission and side: playable in its pocket, and in a mixed party both sides play at once
-	for n = 2, 6 do
+	-- one test per mission and side: playable in its pocket, and in a mixed party both sides play at once (every
+	-- mission after the prologue: Act 2's too since 2026-11-22)
+	for n = 2, #S.missions do
 		for _, side in { "hero", "villain" } do
 			local m = S.missions[n]
 			local label = if side == "villain" then "the Syndicate" else "the Vigil"

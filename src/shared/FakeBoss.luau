@@ -16,6 +16,11 @@
 --   shouts its line, the device cuts an impact frame and a name card; the fight ends, as before, when its face
 --   cracks to metal (FakeRules: half its health), then the swarm and Lodestar's rescue.
 -- Points are { x, z } on the chamber's floor; the server keeps them inside the chamber's walls.
+-- * Act 2's boss-lite fights (2026-11-22, Everything Left 303): a mission boss step with `script` runs the same
+--   machine on its own table (Config.Story.bossScripts, the same shape as Config.Story.opening.boss): new(Config,
+--   now, K) keeps K in the state, and step, attack and phaseOf read it. Each script names its three moves (`ids`:
+--   the lane, the circles and the ring) and may keep its boss in place on the lane (`dash.move = false`: a ground
+--   wave down the lane, the boss spent where it stood). Without K everything reads the prologue's Skylance.
 
 local FakeBoss = {}
 
@@ -41,15 +46,16 @@ export type State = {
 	pending: { at: number, attack: Attack }?, -- a telegraph on the floor, landing at `at`
 	breakUntil: number,
 	broke: { [number]: boolean },
+	k: any?, -- the boss script (nil: the prologue's Skylance, Config.Story.opening.boss)
 }
 
-local function B(Config: any): any
-	return Config.Story.opening.boss
+local function B(Config: any, K: any?): any
+	return K or Config.Story.opening.boss
 end
 
 -- The phase for a health fraction (1 to 3)
-function FakeBoss.phaseOf(Config: any, frac: number): number
-	local lines = B(Config).phases
+function FakeBoss.phaseOf(Config: any, frac: number, K: any?): number
+	local lines = B(Config, K).phases
 	local p = 1
 	for i, at in lines do
 		if frac <= at + 1e-9 then
@@ -59,14 +65,15 @@ function FakeBoss.phaseOf(Config: any, frac: number): number
 	return p
 end
 
-function FakeBoss.new(Config: any, now: number): State
+function FakeBoss.new(Config: any, now: number, K: any?): State
 	return {
 		phase = 1,
-		nextAt = now + B(Config).first,
+		nextAt = now + B(Config, K).first,
 		turn = 0,
 		pending = nil,
 		breakUntil = 0,
 		broke = {},
+		k = K,
 	}
 end
 
@@ -87,9 +94,11 @@ function FakeBoss.attack(
 	bz: number,
 	hx: number,
 	hz: number,
-	u: number
+	u: number,
+	K: any?
 ): Attack
-	local A = B(Config).attacks
+	local A = B(Config, K).attacks
+	local ids = (K and K.ids) or {}
 	local ux, uz = unit(hx - bx, hz - bz)
 	local function dash(spread: number?): Attack
 		local D = A.dash
@@ -106,7 +115,7 @@ function FakeBoss.attack(
 		local reach = math.sqrt((hx - bx) ^ 2 + (hz - bz) ^ 2) + (D.past or 0)
 		local len = math.clamp(reach, D.min or 0, D.length)
 		return {
-			id = "LanceDash",
+			id = ids.dash or "LanceDash",
 			shape = "lines",
 			warn = if phase >= 3 then D.warnFast else D.warn,
 			r = D.width / 2,
@@ -116,7 +125,8 @@ function FakeBoss.attack(
 			length = len,
 			width = D.width,
 			hurt = D.hurt,
-			dash = { bx + d[1] * len, bz + d[2] * len },
+			-- a script that keeps its boss in place (D.move == false) sends a wave down the lane instead
+			dash = if D.move == false then nil else { bx + d[1] * len, bz + d[2] * len },
 			open = D.stuck,
 		}
 	end
@@ -131,7 +141,7 @@ function FakeBoss.attack(
 				table.insert(pts, { hx + math.cos(a) * R.spread, hz + math.sin(a) * R.spread })
 			end
 			return {
-				id = "SpearRain",
+				id = ids.rain or "SpearRain",
 				shape = "circles",
 				warn = R.warn,
 				r = R.r,
@@ -146,7 +156,7 @@ function FakeBoss.attack(
 	if turn % 2 == 1 then
 		local C = A.cyclone
 		return {
-			id = "Cyclone",
+			id = ids.cyclone or "Cyclone",
 			shape = "ring",
 			warn = C.warn,
 			r = C.r,
@@ -201,15 +211,15 @@ function FakeBoss.step(
 	u: number
 ): { { [string]: any } }
 	local out = {}
-	local p = FakeBoss.phaseOf(Config, frac)
+	local p = FakeBoss.phaseOf(Config, frac, st.k)
 	if p > st.phase then
 		st.phase = p
 		st.turn = 0
 		if not st.broke[p] then
 			st.broke[p] = true
-			st.breakUntil = now + B(Config).breakFor
+			st.breakUntil = now + B(Config, st.k).breakFor
 			st.pending = nil -- a phase break wipes the floor clean
-			st.nextAt = now + B(Config).breakFor + B(Config).afterBreak
+			st.nextAt = now + B(Config, st.k).breakFor + B(Config, st.k).afterBreak
 			table.insert(out, { kind = "break", phase = p })
 			return out
 		end
@@ -221,9 +231,9 @@ function FakeBoss.step(
 	end
 	if not st.pending and now >= st.nextAt and now >= st.breakUntil then
 		st.turn += 1
-		local a = FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u)
+		local a = FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u, st.k)
 		st.pending = { at = now + a.warn, attack = a }
-		st.nextAt = now + a.warn + (a.open or 0) + B(Config).gap[st.phase]
+		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase]
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out

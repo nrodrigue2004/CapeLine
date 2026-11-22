@@ -84,8 +84,11 @@ return function(T: any)
 				#StoryPlan.actChoices(Config, 1) == 6,
 				"Act 1 holds the 6 choices (one a mission, act1-choices)"
 			)
-			check(#StoryPlan.actMissions(Config, 2) == 2, "Act 2 holds its first 2 missions")
-			check(#StoryPlan.actChoices(Config, 2) == 2, "and their 2 choices")
+			check(
+				#StoryPlan.actMissions(Config, 2) == 6,
+				"Act 2 holds its 6 missions (3 to 6 since 2026-11-22)"
+			)
+			check(#StoryPlan.actChoices(Config, 2) == 6, "and their 6 choices")
 			check(#StoryPlan.actMissions(Config, 3) == 0, "Act 3 has no missions")
 			check(#StoryPlan.actChoices(Config, 3) == 0, "Act 3 has no choices")
 			check(
@@ -299,7 +302,7 @@ return function(T: any)
 		ns.act = 2
 		local nl = ProfileSchema.load(newer).characters[1].story
 		check(nl.missions == 255, "mission bits 7 and 8 survive a load")
-		check(#nl.choices == 8 and nl.choices[7] == 2 and nl.choices[8] == 1, "choice slots 7 and 8 survive")
+		check(#nl.choices >= 8 and nl.choices[7] == 2 and nl.choices[8] == 1, "choice slots 7 and 8 survive")
 		check(nl.act == 2, "the act survives")
 		-- junk is repaired inside the room
 		local junk = ProfileSchema.default()
