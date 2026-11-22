@@ -3261,3 +3261,11 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1271. PVP: in the Crater a player in a form is as easy to see and hit as before (the creature is the same size as the old shell and the hit box is the hero's, unchanged); nothing about the numbers changed.
 1272. PHONE: on a Low phone with 6 Morph heroes in forms near you, the frame holds 30 fps; each creature is 4 to 9 parts with no shadows (Prowler 6, Skyhawk 4, Ramhorn 5, Coilfin 5, Chimera 8, arms 2 to 6).
 1273. BURST AND CLEAN UP: the morph burst still pops on every change of form; leaving a form, dying, respawning or changing character removes every creature piece (Workspace.MorphShells empties) and the hero's body shows again.
+
+Fun fights (nate 2026-11-22: "that first boss fight with skylance is not satisfying to play ... Make sure other enemies and bosses are fun and satisfying to fight"):
+1280. Prologue Skylance: she never blinks to a new spot between your hits; her LANCE DASH stops just past you and the spear sticks: "STUCK! HIT IT!" over her, the "SHE'S OPEN: HIT HER NOW!" toast, she stands still about 2.4 s and your hits land bigger.
+1281. Phase 3 Cyclone: after the ring lands she's dizzy ("DIZZY! HIT IT!") about 1.6 s.
+1282. Story mission and side quest Skylance and Redline: they let you get close, stand planted a moment after each throw, sidestep only now and then.
+1283. A world boss (Rustjaw's Stomp, Lumen Maw's Bite, Leviathan's Tail Sweep, Storm Colossus's Storm Lash, Swarm Queen's Drone Fist, Quarry Titan's Ground Slam or Boulder Leap, War-Frame's Stomp or Charge Laser): after the move lands, "OPENING! HIT IT!", it stops walking and attacking about 2.4 s, a hovering boss comes down, hits do 1.5x.
+1284. Radiant's dive and Bulwark's charge: after landing, the stun ring spins over them about 1 s (longer when Bulwark hits a wall); hit them then.
+1285. Phone: the OPENING words and toast are readable and do not cover the HUD buttons.
