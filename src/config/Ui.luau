@@ -133,7 +133,7 @@ return {
 		{
 			title = "FIGHT",
 			lines = {
-				"Click: your basic attack. Z X C V: the four skills of what you hold.",
+				"Click: basic attack. Z X C V: skills. Hold a skill to aim it, let go to cast.",
 				"1 holds your power, 2 your weapon. G: your Super.",
 				"Fill the Awakening meter in a fight, then press Y to let it loose.",
 				"Middle mouse locks on to a target; Tab moves the lock to the next one.",
