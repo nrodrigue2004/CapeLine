@@ -17,6 +17,7 @@ export type Key = {
 	step: number?,
 	default: number,
 	unit: string?,
+	hidden: boolean?, -- not on the SETTINGS screen (a saved marker, like newsSeen)
 	codes: { [number]: boolean }?, -- kind "bind": the key numbers it may take (0: the default key)
 }
 

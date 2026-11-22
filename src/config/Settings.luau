@@ -152,5 +152,18 @@ for _, b in Settings.binds do
 		{ id = "bind_" .. b.action, name = b.name .. " key", kind = "bind", default = 0, codes = codes }
 	)
 end
+-- 2026-11-22 (Everything Left 688): the last WHAT'S NEW update the player has opened (Config.Ui.whatsNew.update).
+-- Not a setting anyone changes: hidden from the SETTINGS screen, written when the WHAT'S NEW page opens. Kept after
+-- the binds so no older key moves.
+table.insert(Settings.keys, {
+	id = "newsSeen",
+	name = "What's new seen",
+	kind = "range",
+	lo = 0,
+	hi = 1000,
+	step = 1,
+	default = 0,
+	hidden = true,
+})
 
 return Settings

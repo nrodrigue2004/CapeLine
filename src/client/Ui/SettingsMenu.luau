@@ -498,7 +498,7 @@ draw = function()
 	local y = body.CanvasPosition
 	clear()
 	for _, k in Config.Settings.keys do
-		if k.kind ~= "bind" then
+		if k.kind ~= "bind" and not (k :: any).hidden then
 			settingRow(k)
 		end
 	end

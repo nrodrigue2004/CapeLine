@@ -64,3 +64,7 @@ If a bad build breaks saves (rollback):
 2. Pick the time just before the bad build went live (Unix seconds).
 3. For each affected player, once they are out of the game: `require(game.ServerScriptService.Server.Services.SaveAdmin).rollback(<userId>, <unixTime>)`. It puts back their newest save from before that time (Roblox keeps 30 days of versions) and refuses while a server holds their profile.
 4. Repair on load (ProfileSchema migrations) still runs on their next join.
+
+## Update notes: WHAT'S NEW (Lane B, 2026-11-22; Everything Left 688)
+- Every release: in `src/config/Ui.luau` `whatsNew`, raise `update` by 1 and rewrite `headline` and the sections (at most 4 sections of 3 short lines, newest first, words a player knows). Returning players get one "A NEW UPDATE IS OUT!" row on the WELCOME BACK card until they open it; the MENU button reads WHAT'S NEW! until then.
+- The first notes (update 1) describe the playtest builds; rewrite them for the launch build before going public.

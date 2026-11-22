@@ -23,6 +23,7 @@ return function(T: any)
 		story = true,
 		quests = true,
 		goals = true,
+		news = true, -- WHAT'S NEW (Everything Left 688)
 	}
 	local NOW = 1_800_000_000 -- a fixed time (a Thursday in 2027), so the season and the episode are stable
 	local TODAY = DR.day(Config, NOW)
@@ -235,6 +236,60 @@ return function(T: any)
 				R.ReturnOpen and R.ReturnOpen.dir == "C2S" and R.ReturnCard and R.ReturnCard.dir == "S2C",
 				"remotes"
 			)
+		end
+	)
+
+	test(
+		"Alive4: WHAT'S NEW: the update notes, once on the WELCOME BACK card until read (Everything Left 688)",
+		function()
+			local N = Config.Ui.whatsNew
+			check(
+				type(N.update) == "number" and N.update >= 1 and N.update <= 1000,
+				"an update number Settings.Set can save"
+			)
+			check(type(N.headline) == "string" and #N.headline <= 60, "a short headline")
+			check(#N.sections >= 1 and #N.sections <= 4, "1 to 4 sections")
+			for _, sec in N.sections do
+				check(#sec.lines >= 1 and #sec.lines <= 3, sec.title .. ": 1 to 3 lines")
+				for _, line in sec.lines do
+					check(#line <= 140, sec.title .. ": a short line")
+				end
+			end
+			-- the hidden marker: last of the keys (no older key moves), never on the SETTINGS screen
+			local keys = Config.Settings.keys
+			local k = keys[#keys]
+			check(
+				k.id == "newsSeen" and k.hidden == true and k.default == 0 and k.hi >= N.update,
+				"the newsSeen key"
+			)
+			check(#keys <= 64, "inside Settings.Set's range")
+			check(
+				has("src/client/Ui/SettingsMenu.luau", "not (k :: any).hidden"),
+				"SETTINGS skips hidden keys"
+			)
+			-- unread: the row is there, second (a reward waiting stays first), and its GO opens WHAT'S NEW
+			local p = hero(15)
+			p.settings = { newsSeen = 0 }
+			local cd = card(p, {})
+			local at = ids(cd).news
+			check(at ~= nil and at <= 2, "the NEW UPDATE row near the top")
+			check(
+				cd.todo[at].go == "news" and cd.todo[at].note == N.headline,
+				"it names the update and opens it"
+			)
+			-- read: gone
+			p.settings = { newsSeen = N.update }
+			check(ids(card(p, {})).news == nil, "no row once read")
+			check(has("src/client/Ui/ReturnHud.luau", 'key == "news"'), "ReturnHud's GO opens it")
+			check(
+				has("src/client/Ui/WhatsNewHud.luau", 'SettingsClient.set("newsSeen", NEWS.update)'),
+				"opening marks it read"
+			)
+			check(
+				has("src/client/Ui/WhatsNewHud.luau", 'Kit.dock(openButton, "WhatsNew"'),
+				"in the MENU drawer"
+			)
+			check(has("src/client/init.client.luau", "WhatsNewHud.init()"), "started on the device")
 		end
 	)
 end

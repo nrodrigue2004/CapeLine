@@ -80,6 +80,44 @@ return {
 		-- round buttons (touch and gamepad keep the buttons; the opening's verb buttons still show)
 		keyLine = { "Leap", "Fly", "Boost", "Down" },
 	},
+	-- WHAT'S NEW (Everything Left 688, 2026-11-22): the update notes, opened from the MENU drawer (Ui.WhatsNewHud) and
+	-- offered once on the WELCOME BACK card while the player has not opened this update (settings key newsSeen <
+	-- update). Fixed text, DRAFT wording until nate reads it. Each release: raise `update` by 1 and rewrite the
+	-- sections (Launch Checklist), newest first; at most 4 sections of at most 3 short lines.
+	whatsNew = {
+		update = 1,
+		headline = "Anime looks, a big orchestra and smoother screens",
+		sections = {
+			{
+				title = "NEW LOOKS",
+				lines = {
+					"16 anime pieces in the creator: masks, a shadow hood, headbands, a kasa, back swords, a scroll, wraps, a scarf and a collar.",
+					"4 more beards and moustaches from the Roblox catalog.",
+					"Every piece is earned by playing. Nothing sold changes your stats.",
+				},
+			},
+			{
+				title = "POWERS",
+				lines = {
+					"27 power paths across 5 archetypes, and every move has its own look.",
+					"Supers open with a cinematic flash of their own.",
+				},
+			},
+			{
+				title = "MUSIC",
+				lines = {
+					"A big heroic orchestra plays the city, the fights, the chases and the missions.",
+				},
+			},
+			{
+				title = "FIXES",
+				lines = {
+					"Faces sit right on every head.",
+					"The DAILY card and tracker keep out of the way of the action and your missions.",
+				},
+			},
+		},
+	},
 	-- HOW TO PLAY (Everything Left 86): a page per deeper system, opened from the MENU drawer (Ui.HelpHud). Fixed
 	-- text, DRAFT wording until nate reads it; each line true to today's controls and rules.
 	help = {
