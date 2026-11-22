@@ -3,7 +3,7 @@
 -- context"; Config.Audio.musicContext). Pure, so Lune checks every case. AudioController asks it twice a second
 -- with what is going on and crossfades to the answer (Config.Audio.music.fade).
 -- In order: the intro film's own pick; the creator or main menu (a calm loop); the prologue's beat (the Ceremony's
--- fanfare, the chase, the subway fight); a live boss nearby; a cutscene; an HQ; the deep; a mission (its tense loop,
+-- fanfare, the chase, the subway fight); a live boss nearby; a cutscene; an HQ; a hangout's jukebox; the deep; a mission (its tense loop,
 -- or the fight loop while you fight in it); a fight in the city (a hit dealt or taken in the last `combatHold` s,
 -- or a robot within `enemyRange` studs since a recent hit); else the patrol loop by day or night.
 
@@ -16,6 +16,7 @@ export type Context = {
 	boss: boolean?, -- a live boss within Config.Audio.music.bossRange
 	scene: boolean?, -- a cutscene is playing (CinemaClient)
 	hq: boolean?, -- inside an HQ
+	hangout: string?, -- inside a hangout (Config.Hangouts): its jukebox's loop
 	underwater: boolean?,
 	mission: boolean?, -- in a story mission
 	hitAgo: number?, -- seconds since this hero last dealt or took a hit
@@ -59,6 +60,9 @@ function MusicPlan.pick(Config: any, ctx: Context): string
 	end
 	if ctx.hq then
 		return C.hq
+	end
+	if ctx.hangout and Config.Audio.music[ctx.hangout] then
+		return ctx.hangout
 	end
 	if ctx.underwater then
 		return if MusicPlan.fighting(Config, ctx) then C.combat else C.deep

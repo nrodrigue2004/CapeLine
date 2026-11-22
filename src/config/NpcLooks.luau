@@ -257,6 +257,11 @@ return {
 		finn = { face = "Joyful Smile", hair = "Cool Boy Hair" }, -- Skipper Nell's deckhand grandson
 		dace = { face = "Awkward Grin", hair = "Short Blue Hair" }, -- the diver whose dredger cracked the seal
 		ambrose = { face = "Winky", hair = "Platinum Blonde Bundles", beard = "Fancy Moustache" }, -- an old stage magician, long white hair
+		-- the hangouts' hosts (Everything Left 737, Config.Hangouts)
+		dot = { face = "Friendly Grin", hair = "Lavender Updo" }, -- the Starlite Diner's owner
+		rook = { face = "Mildly Irritated Face", hair = false, beard = "Captain's Beard Black" }, -- the Rusty Hook's barman
+		bea = { face = "Glee", hair = "Blonde Action Ponytail" }, -- the Vigil's coach
+		vale = { face = "Good Intentioned", hair = "Supermodel Sidepart Hair (Black)" }, -- Crane Tower's receptionist
 		hoshi = { face = "Chill", hair = "Messy Samurai Ponytail in Brown", beard = "Styled Beard White" }, -- the calm old master
 		CaptainMeridian = { face = "Smile", hair = "Beautiful Hair for Beautiful People" }, -- the by-the-book flyer
 		OldBeacon = { face = "Friendly Grin", hair = "Hair Base In Brown", beard = "Styled Beard Brown" }, -- the old street hero, the drill coach

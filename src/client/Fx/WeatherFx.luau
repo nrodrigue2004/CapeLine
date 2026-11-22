@@ -154,6 +154,11 @@ function WeatherFx.sheltered(cam: Vector3): boolean
 	if DeepClient.underwater or HqClient.inside() then
 		return true
 	end
+	-- a hangout (Config.Hangouts): a room with a roof
+	local hangout = Players.LocalPlayer:GetAttribute("Hangout")
+	if type(hangout) == "string" and hangout ~= "" then
+		return true
+	end
 	if WorldClient.clockOverride ~= nil or StoryClient.inOpening() then
 		return true
 	end

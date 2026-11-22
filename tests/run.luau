@@ -23582,7 +23582,9 @@ end);
 -- the Mimic path (the Shapeshifter's third, 2026-11-21): ONLY="Mimic path"
 (require :: any)("./mimic_test")({ test = test, check = check, Config = Config });
 -- the Energy path (the Elemental's ninth, 2026-11-21): ONLY="Energy path"
-(require :: any)("./energy_test")({ test = test, check = check, Config = Config })
+(require :: any)("./energy_test")({ test = test, check = check, Config = Config });
+-- the city's hangouts (Everything Left 737, 2026-11-22): ONLY="Hangouts"
+(require :: any)("./hangout_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -32,6 +32,7 @@ local StoryClient = require(Controllers.StoryClient)
 local PvpClient = require(Controllers.PvpClient)
 local HqClient = require(Controllers.HqClient)
 local HallClient = require(Controllers.HallClient) -- hero-hall: Crane's Hero Hall
+local HangoutClient = require(Controllers.HangoutClient) -- EL 737: the diner, the bar, the rec room, the lobby
 local AudioController = require(Controllers.AudioController)
 local IdleWatch = require(Controllers.IdleWatch)
 local Telemetry = require(Controllers.Telemetry)
@@ -197,6 +198,7 @@ do
 			opening = if StoryClient.inOpening() then StoryClient.openingStep() else nil,
 			scene = CinemaClient.playing(),
 			hq = HqClient.inside(),
+			hangout = HangoutClient.track(),
 			underwater = DeepClient.underwater,
 			mission = StoryClient.inMission(),
 			hitAgo = if last > -math.huge then now - last else nil,
@@ -257,6 +259,7 @@ TetherFx.init()
 SwingTrailFx.init() -- the weapons' swing trails, lit during their moves (list-combat)
 HqClient.init()
 HallClient.init()
+HangoutClient.init()
 EmoteFx.init()
 GadgetClient.init()
 Hud.init()
