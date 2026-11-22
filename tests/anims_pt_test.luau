@@ -348,7 +348,19 @@ return function(T: any)
 				check(k[4] >= -60, name .. " right arm stays right")
 			end
 		end
-		check(n >= 6, "six captured clips: " .. n)
+		check(n >= 7, "seven captured clips: " .. n)
+		-- (EL 214) the captured emotes: each a real clip, played by EmoteFx frame by frame
+		local EmotePoses = require("../src/shared/EmotePoses")
+		for id, clipName in EmotePoses.MOTION do
+			check(EmotePoses.POSES[id] ~= nil, "emote " .. id .. " is a real emote (its pose stays the tile)")
+			check(NpcAnim.CLIPS[clipName] ~= nil, "emote " .. id .. " plays " .. clipName)
+		end
+		local fx = fs.readFile("src/client/Fx/EmoteFx.luau")
+		check(string.find(fx, "EmotePoses.MOTION[id]", 1, true) ~= nil, "EmoteFx plays them")
+		check(
+			string.find(fx, "HeroAnimator.emotePose(p, pose, 0.2)", 1, true) ~= nil,
+			"on Avatar Joint Upgrade rigs too"
+		)
 		local src = fs.readFile("art/anims/mocap.py")
 		check(string.find(src, "free for use in research and", 1, true) ~= nil, "the licence is recorded")
 	end)

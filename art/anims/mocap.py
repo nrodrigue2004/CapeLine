@@ -33,6 +33,7 @@ CLIPS = {
     "mocapTalk2": ("19_08", 11.7, 15.7, {"loop": True}),  # the other speaker of the same conversation
     "mocapShrug": ("141_21", 0.5, 1.6, {}),  # "Shrug"
     "mocapShrug2": ("111_25", 0.2, 1.4, {}),  # "Shrug", another actor
+    "mocapLaugh": ("13_14", 0.6, 3.0, {}),  # "laugh": the head thrown back, a hand to the chest
 }
 
 

@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 playtest-gaps58 (Lane B; gaps57 is the missions lane's): captured Wave, Big Wave, Shrug and Laugh emotes (EL 214). Studio 1504.
 - 2026-11-22 playtest-gaps56: gaps55 + motion-captured wave, talk and shrug for givers, helpers and citizens (EL 213). Studio 1503.
 - 2026-11-22 playtest-gaps55: gaps54 + the side quest pockets' last box details as Blender meshes (EL 320). Studio 1502.
 - 2026-11-22 playtest-gaps54: gaps53 + the last 3 catalog beards (15 in all, EL 99). Studio 1501.
