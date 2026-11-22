@@ -145,7 +145,7 @@ local Audio = {
 		hit = s("action_jump_land.mp3", 0.55, 0.8, { range = 90, vary = 0.08 }),
 		heavy = s("action_jump_land.mp3", 0.85, 0.55, { range = 140, vary = 0.06 }),
 		clank = s("clickfast.wav", 0.3, 0.75, { range = 80, vary = 0.12 }),
-		whoosh = s("swoosh.wav", 0.35, 0.9, { clip = "Martial_cast", range = 70, vary = 0.1 }), -- a robot's melee blow (list-combat)
+		whoosh = s("swoosh.wav", 0.35, 0.9, { clip = "robotSwing", range = 70, vary = 0.1 }), -- a robot's melee blow (list-combat; own clip gaps51)
 	},
 	sounds = {
 		leap = s("swoosh.wav", 0.6, 0.85, { range = 120 }),
@@ -165,12 +165,12 @@ local Audio = {
 		wallSmash = s("action_jump_land.mp3", 1, 0.45, { range = 220 }),
 		-- stealth (2026-11-21): the uploaded atlas clips nearest each moment (the Shadow path's hit for the blow, its
 		-- cast for the cloak, the Sniper lock's ping for being spotted, the step chime for a ghost run)
-		takedown = s("action_jump_land.mp3", 0.9, 0.8, { clip = "Shadow_hit", range = 90 }),
-		cloak = s("swoosh.wav", 0.55, 0.7, { clip = "Shadow_cast", range = 60 }),
+		takedown = s("action_jump_land.mp3", 0.9, 1, { range = 90 }), -- own clip (gaps51)
+		cloak = s("swoosh.wav", 0.55, 1, { range = 60 }), -- own clip (gaps51)
 		spotted = s("electronicpingshort.wav", 0.6, 1.3, { clip = "aimLock", range = 120 }),
-		ghostRun = s("electronicpingshort.wav", 0.7, 1.05, { clip = "questStep" }),
+		ghostRun = s("electronicpingshort.wav", 0.7, 1), -- own clip (gaps51)
 		-- Rage full (2026-11-21): the Fire path's super whoomp, pitched low (PLACEHOLDER SOUND until a roar is made)
-		rageFull = s("action_jump_land.mp3", 0.9, 0.6, { clip = "Fire_super", range = 110 }),
+		rageFull = s("action_jump_land.mp3", 0.9, 1, { range = 110 }), -- own clip (gaps51)
 		clash = s("action_jump_land.mp3", 1, 0.6, { range = 220 }),
 		-- moving (the sounds pass, Fx.MoveAudio): the ground pound slam, an awning's spring, a splash into water,
 		-- the Acrobat's dash, the sonic boom when a hero passes `Config.Audio.move.boomSpeed`, and the held rush of

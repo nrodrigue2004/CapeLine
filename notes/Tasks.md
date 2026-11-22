@@ -369,6 +369,13 @@ Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We sh
 1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
 1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
 
+### Playtest gaps51: start here (2026-11-22, build playtest-gaps51)
+Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and the last own sounds (Everything Left 370, 371, 233): project files capeline/Capeline-playtest-gaps51-2026-11-22.rbxl.
+
+1306. Comic pages (the intro page before the creator, the side quest story pages, Dev panel > comic page): each panel's picture drifts slowly and pushes in while it shows, the caption types on, and the sound word pops in with a bounce and wobbles a little; the picture never shows a gap at the panel's edge, on PC and on a phone.
+1307. A robot's melee swing whirs and swooshes; a stealth takedown thuds with a metal clang; the Rogue's cloak shimmers; the ghost run chimes; the Rage meter's full sound is a deep roar-like boom (all new clips, World atlas 110352899148080).
+1308. Missions lane's icons.py runs again (art/icons/icons.py): the twin incidents and the side contracts show their base job's symbol on the radar, map and board.
+
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.
 

@@ -26,6 +26,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local CinemaPlan = require(Shared:WaitForChild("CinemaPlan"))
 local ComicArt = require(Shared:WaitForChild("ComicArt"))
+local ComicMotion = require(Shared:WaitForChild("ComicMotion"))
 local NewsArtKit = require(Shared:WaitForChild("NewsArtKit"))
 local VillainCards = require(Shared:WaitForChild("VillainCards"))
 
@@ -51,6 +52,7 @@ local pageTitle: TextLabel
 local panels: { Frame } = {}
 local built: { [string]: { Frame } } = {} -- each page's panels, built the first time it shows and kept
 local pageOn: { id: string, def: any, shown: number }? = nil
+local motionReset: (list: { Frame }) -> ()
 
 local card: Frame
 local CARD_SCALE = Vector2.new(0.5, 0.16) -- the name card's share of the screen
@@ -902,6 +904,7 @@ local function openPage(id: string)
 		for _, f in panels do
 			f.Visible = false
 		end
+		motionReset(panels)
 		pageOn = { id = id, def = def, shown = 0 }
 		page.Enabled = true
 		return
@@ -932,6 +935,9 @@ local function openPage(id: string)
 			img.ScaleType = Enum.ScaleType.Crop
 			img.Image = art
 			img.ZIndex = 62
+			-- (EL 826) a motion comic: the picture sits a little larger than its panel so it can drift and push in
+			img.AnchorPoint = Vector2.new(0.5, 0.5)
+			img.Position = UDim2.fromScale(0.5, 0.5)
 			img.Parent = f
 		else
 			picture(f, p)
@@ -969,8 +975,59 @@ local function openPage(id: string)
 		f.Parent = pageRoot
 		table.insert(panels, f)
 	end
+	motionReset(panels)
 	pageOn = { id = id, def = def, shown = 0 }
 	page.Enabled = true
+end
+
+-- (EL 826, nate 2026-11-22: "I do like animated comic panels") each panel moves like a motion comic while it
+-- shows: the picture drifts and pushes in (Config.Cinema.comic.motion), the caption types on, the sound word pops
+-- and settles. Shared.ComicMotion has the maths.
+motionReset = function(list: { Frame })
+	for _, f in list do
+		local cap = f:FindFirstChild("Caption") :: TextLabel?
+		if cap then
+			cap.MaxVisibleGraphemes = -1
+		end
+		local w = f:FindFirstChild("Word")
+		local sc = w and w:FindFirstChildOfClass("UIScale")
+		if w and not sc then
+			sc = Instance.new("UIScale")
+			sc.Parent = w
+		end
+	end
+end
+
+local function motionFrame(def: any, list: { Frame }, t: number)
+	local M = C.comic.motion
+	if not M or not M.on then
+		return
+	end
+	for i, p in def.panels do
+		local f = list[i]
+		if f and f.Visible then
+			local nextAt = def.panels[i + 1] and def.panels[i + 1].at or nil
+			local m = ComicMotion.at(M, p, i, t, nextAt)
+			local img = f:FindFirstChild("Art") :: ImageLabel?
+			if img then
+				img.Size = UDim2.fromScale(m.zoom, m.zoom)
+				img.Position = UDim2.fromScale(0.5 + m.x, 0.5 + m.y)
+			end
+			local cap = f:FindFirstChild("Caption") :: TextLabel?
+			if cap then
+				cap.MaxVisibleGraphemes = m.chars
+			end
+			local w = f:FindFirstChild("Word") :: TextLabel?
+			if w then
+				w.Visible = m.word > 0
+				local sc = w:FindFirstChildOfClass("UIScale")
+				if sc then
+					sc.Scale = math.max(0.01, m.word)
+				end
+				w.Rotation = -10 + m.wobble
+			end
+		end
+	end
 end
 
 local function closePage()
@@ -985,6 +1042,7 @@ local function pageFrame(t: number)
 	if not on then
 		return
 	end
+	motionFrame(on.def, panels, t)
 	for i, p in on.def.panels do
 		local f = panels[i]
 		if f and t >= p.at and not f.Visible then

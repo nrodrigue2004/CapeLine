@@ -23438,6 +23438,7 @@ end
 -- nate's 2026-11-21 03:03Z prologue note (own file): the film title, QTE landings, the private prologue, Skylance's
 -- boss fight; ONLY="Prologue fix"
 (require :: any)("./prologue_fix_test")({ test = test, check = check, Config = Config, world = world });
+(require :: any)("./comic_motion_test")({ test = test, check = check, Config = Config });
 -- first-30 (2026-11-20, own file): the first 30 seconds and minutes; ONLY="First 30"
 (require :: any)("./first30_test")({
 	test = test,

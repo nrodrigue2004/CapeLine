@@ -1912,6 +1912,22 @@ return {
 			},
 		},
 		panelIn = 0.4, -- seconds a panel takes to slide in
+		-- (EL 826, nate 2026-11-22: "I do like animated comic panels though maybe we can use that for other
+		-- scenarios") every page plays as a motion comic (Shared.ComicMotion, CinemaHud): the picture starts `zoom[1]`
+		-- of the panel and pushes to `zoom[2]` while drifting up to `pan` of the panel (each panel its own way, or a
+		-- panel's own `move` = { x, y, zoom }), over `hold` s or until the next panel lands; the caption types on at
+		-- `type` letters a second; the sound word pops `wordAt` s after its panel (a back-out over `wordPop` s, then
+		-- a small wobble)
+		motion = {
+			on = true,
+			zoom = { 1.08, 1.2 },
+			pan = 0.05,
+			hold = 6,
+			type = 45,
+			wordAt = 0.45,
+			wordPop = 0.28,
+			wobble = 3,
+		},
 		ink = { 20, 18, 26 }, -- the ink borders
 		paper = { 250, 244, 228 },
 	},
