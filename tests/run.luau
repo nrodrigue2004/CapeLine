@@ -7514,6 +7514,7 @@ test(
 		-- + 4 printed suits (2026-11-22: web lines, checker, clouds, swirl)
 		-- + the last 3 catalog beards (2026-11-22, gaps54: 15 in all)
 		-- + the 3 Pair emblems (2026-11-22, EL 484: play with a friend)
+		-- + the Tidecaller suit, cape, mask and boots (2026-11-22, EL 453: Hero Pass season 2)
 		check(
 			count
 				== 121
@@ -7536,8 +7537,9 @@ test(
 					+ 4
 					+ 4
 					+ 3
-					+ 3,
-			"620 pieces beyond the first 146 (766 in all)"
+					+ 3
+					+ 4,
+			"624 pieces beyond the first 146 (770 in all)"
 		)
 		-- every piece's unlock can actually be earned
 		for _, p in idx.list do
