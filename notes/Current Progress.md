@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 playtest-gaps52: gaps51 + motion-comic story pages on the five one-side chains' twists (EL 826, 20 new panels). Studio 1309.
 - 2026-11-22 playtest-gaps51: gaps50 + motion comic pages (EL 826), the last own sounds (EL 370, 371, 233), icons.py runs with the side twins. Studio 1306-1308.
 - 2026-11-22 playtest-gaps50: gaps48 (Lane B) and gaps49 (missions lane) merged, nothing new; check both lists (1241-1247, 1220, 1260-1305).
 - 2026-11-22 playtest-gaps48: gaps47 + incidents by side, own sounds for the 12 newer paths, their moves and the 40 weapons, the prologue as movie plus taps (EL 825) and the cold open video (EL 824, waits on nate's ID check to upload). Studio 1241-1247.

@@ -43,4 +43,40 @@ return function(T: any)
 		check(string.find(hud, "motionFrame(on.def, panels, t)", 1, true) ~= nil, "the page runs the motion")
 		check(string.find(hud, "cap.MaxVisibleGraphemes = m.chars", 1, true) ~= nil, "captions type on")
 	end)
+	test("Comic motion: the five one-side chains play their twist as a story page (gaps52)", function()
+		local SQ = Config.SideQuests
+		local want = {
+			NightShift = "nightShiftStory",
+			DoubleCross = "doubleCrossStory",
+			FanMail = "fanMailStory",
+			GhostFerry = "ghostFerryStory",
+			Showstopper = "showstopperStory",
+		}
+		local seen = 0
+		for _, chain in SQ.chains do
+			local page = want[chain.id]
+			if page then
+				seen += 1
+				local n = 0
+				for _, step in chain.steps do
+					if step.scene == page then
+						n += 1
+					end
+				end
+				check(n == 1, chain.id .. ": its twist step plays " .. page)
+				local sc = Config.Cinema.scenes[page]
+				check(sc and sc.client and sc.comic == page, page .. ": a device comic scene")
+				check(sc.bit >= 240 and sc.bit <= 244, page .. ": Lane B's bits 240 to 244")
+				local pg = Config.Cinema.comic.pages[page]
+				check(pg and #pg.panels == 4, page .. ": four panels")
+				for i = 1, 4 do
+					check(
+						Config.ComicArt.panels[page .. "." .. i] ~= nil,
+						page .. " panel " .. i .. " has its art"
+					)
+				end
+			end
+		end
+		check(seen == 5, "all five chains: " .. seen)
+	end)
 end

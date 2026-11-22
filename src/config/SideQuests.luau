@@ -5716,6 +5716,7 @@ return {
 						text = "Fly tonight's patient back to Rosa",
 					},
 					at = "Hospital",
+					scene = "nightShiftStory",
 					lines = {
 						{
 							who = "Rosa",
@@ -5901,6 +5902,7 @@ return {
 						text = "Plant Tilly's tracker on the coin truck",
 					},
 					at = "TillyGarage",
+					scene = "doubleCrossStory",
 					lines = {
 						{
 							who = "patch",
@@ -6074,6 +6076,7 @@ return {
 						text = "Find where the camera bot sends its footage",
 					},
 					at = "ComicShop",
+					scene = "fanMailStory",
 					lines = {
 						{
 							who = "patch",
@@ -6243,6 +6246,7 @@ return {
 						text = "Find where the ghost ferry's lamps go dark",
 					},
 					at = "HarbourLight",
+					scene = "ghostFerryStory",
 					lines = {
 						{
 							who = "patch",
@@ -6445,6 +6449,7 @@ return {
 						text = "Search Glitterbomb's dressing room",
 					},
 					at = "GossipMill",
+					scene = "showstopperStory",
 					lines = {
 						{
 							who = "patch",
