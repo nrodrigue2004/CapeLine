@@ -58,6 +58,7 @@ local ImpactFrameFx = require(script.Parent.Parent.Fx.ImpactFrameFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
 local FxLib = require(script.Parent.Parent.Fx.FxLib)
+local SwingFx = require(script.Parent.Parent.Fx.SwingFx) -- an evil twin's swing line (Everything Left 695)
 local EyeBeamFx = require(script.Parent.Parent.Fx.EyeBeamFx) -- 2026-11-21: beams from the eyes
 
 -- The juice sound for a cast by its slot (basic, super, or any skill)
@@ -98,6 +99,9 @@ local AIM, RALLY, LOB, ZONE, MEND, REVEAL, BOOM = 8, 9, 10, 11, 12, 13, 14
 -- the famous fakes and the evil twin (lore step 4): a dive, charge or dash; a face cracking
 local DASH, UNMASK = 15, 16
 local LUNGE = 17 -- WP6: a Sneak Bot winds up its lunge
+local TRAVEL = 19 -- an evil twin's gap closer in its hero's mobility (Everything Left 695)
+-- EnemySim.TRAVEL_KINDS order: the clips a twin plays as it winds up and travels (Shared.NpcAnim)
+local TRAVEL_NAMES = { "swoop", "rush", "leap", "flip", "swing" }
 local PATH_SHOT = 4 -- shot style 4: a power path's shot (CombatFx.pathShot)
 local HOOKED = EnemySim.EXTRA.hooked
 
@@ -1224,6 +1228,34 @@ local function onEvents(list: { any })
 				color,
 				set
 			)
+		elseif kind == TRAVEL then
+			-- {19, e, x,y,z, tx,ty,tz, stage, kind, t}: an evil twin moves like its hero: it crouches (1), goes
+			-- (2: a streak for the swoop and the rush, take-off dust for the leap and flip, a line for the swing)
+			-- and lands (3: dust; the slam's own ring and quake come with SLAM)
+			local name = TRAVEL_NAMES[ev[10]] or "leap"
+			local from, to = Vector3.new(ev[3], ev[4], ev[5]), Vector3.new(ev[6], ev[7], ev[8])
+			local set, style, color = fakeLook(ev[2])
+			if ev[9] == 1 then
+				EnemyRenderer.act(ev[2], "travelWind")
+			elseif ev[9] == 2 then
+				EnemyRenderer.act(ev[2], "travel_" .. name)
+				if name == "swoop" or name == "rush" then
+					CombatFx.dash(from, to, style, color, set)
+				elseif name == "swing" then
+					local id = ev[2]
+					local mid = from:Lerp(to, 0.5)
+					local anchor = mid + Vector3.new(0, math.max(24, (to - from).Magnitude * 0.6), 0)
+					SwingFx.robotLine(function()
+						local at = EnemyRenderer.position(id)
+						return if at then at + Vector3.new(0, 2, 0) else nil
+					end, anchor, (ev[11] or 0.9) + 0.15, color)
+				else
+					FxLib.dust(from - Vector3.new(0, 2, 0), 5)
+				end
+				Juice.fire("lungeWind", from, { mine = false })
+			else
+				FxLib.dust(to - Vector3.new(0, 2, 0), if name == "rush" then 3 else 6)
+			end
 		elseif kind == LUNGE then
 			-- {17, e, x,y,z, tx,ty,tz, time, width}: a Sneak Bot coils for its lunge; the red lane fills along the
 			-- ground to the spot it will dash to (the robot telegraph: step out of it, or hit it with anything fast)

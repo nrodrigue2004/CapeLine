@@ -3376,3 +3376,11 @@ Fun fights (nate 2026-11-22: "that first boss fight with skylance is not satisfy
 1331. CO-OP: a mixed party (2 Vigil, 2 Syndicate) plays each mission with both sides' steps at once; a scripted boss aims at the nearest member and every member standing in a strike takes it.
 1332. PHONE: the boss telegraphs, the open words and the IT'S OPEN toast are readable on a phone and do not cover the buttons; the hologram and comic pages hold 30 fps on Low.
 1333. REPLAY: replaying a mission keeps the first choice (the choice card says so) and the boss scripts still play.
+
+## Studio list: missions lane sweep (2026-11-22, Everything Left)
+1450. EVIL TWIN PARITY (EL 695): with Dev's twin command, make one as a Flight hero with a blaster path (Storm): it flies; as a Super-speed, Leaping, Acrobat or Swing hero with the same path it fights on foot with aimed bolts and side dashes, never flying.
+1451. TWIN CLOSERS: a Brawler twin of each pick closes the gap its hero's way: Flight swoops in an arc, Super-speed rushes down a lane (stops at a wall), Leaping springs up and pounds, Acrobat flips in beside you, Swing shoots a line up and swings in. Each crouches first with a ring (or lane) on the ground for the whole wind-up and flight, and the twin is seen travelling the whole way (no blink).
+1452. TWIN OPENINGS: stepping out of the ring or jumping over the pound takes no hit; after it lands the twin stands dazed about 0.5 to 0.9 s (free hits); stunning it during the crouch cancels the closer.
+1453. TWIN SIDESTEP: hitting a Super-speed or Acrobat twin makes it dash or flip aside every few seconds, never through a wall.
+1454. TWIN WEAPON AND LOOK: a hero holding a weapon (key 2) gets a twin holding the same weapon (style, colours, trail) that fights with that family (sword: in close, gun: aimed shots); a power hero's twin carries it put away. A short or tall hero's twin is as short or tall.
+1455. TWIN POSES: the crouch, the swoop (fists ahead), the rush (lean and blur legs), the leap tuck and pound, the flip tuck and the swing (arm up on the line) read on the twin's body on PC and phone.

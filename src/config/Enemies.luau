@@ -1362,6 +1362,120 @@ return {
 				Energy = "blaster", -- 2026-11-21: magenta plasma bolts at range
 				Mimic = "striker", -- 2026-11-21: it closes in and jabs with stretching quicksilver fists
 			},
+			-- Parity (nate: "Evil twin should have same mobility, power, weapon? Appearance, everything"; missions
+			-- lane sweep 2026-11-22, Everything Left 695). EnemyService.spawnTwin reads the hero's own pick, held
+			-- weapon and look, and FakeRules.twinCfg folds them in (a plain spawn, with none, fights as before):
+			-- * weapons: a hero fighting with a weapon (key 2) gets a twin fighting with that weapon's family's
+			--   brain instead of its path's; every device draws the same weapon in its hand (WeaponKit)
+			weapons = {
+				fists = "smasher",
+				one = "duelist",
+				two = "smasher",
+				dual = "duelist",
+				shield = "smasher",
+				ranged = "gunner",
+				exotic = "duelist",
+			},
+			-- * grounded: a twin whose hero cannot fly never flies; the blaster brain becomes this one on foot
+			grounded = "gunner",
+			-- * mobility: what each pick adds to a ground brain (a flying hero's blaster twin already flies).
+			--   speedMult on its run; travel, its gap closer: it winds up `wind` s where a ring (or a lane, rush)
+			--   shows where it lands, travels `air` s along an arc `arc` studs high (rush: along the ground, up to
+			--   the first wall), and lands within `radius` of the spot with a hit of `coeff` (a grounded hero
+			--   only; jump or fly to clear it), then stands open `recover` s (a stun: the counter-punch window).
+			--   short: it lands this far before its hero (0: on the spot). min/max: the hero's distance it goes
+			--   for; climb: the most it rises to a roof. dodge: after a hit, at most every `every` s, a sidestep of
+			--   `dist` studs (a flip or a blur), never through a wall.
+			mobility = {
+				flight = {
+					speedMult = 1.1,
+					travel = {
+						kind = "swoop",
+						wind = 0.55,
+						air = 1.0,
+						arc = 26,
+						radius = 7,
+						coeff = 1.3,
+						recover = 0.8,
+						short = 0,
+						min = 26,
+						max = 110,
+						climb = 80,
+						every = 7,
+					},
+				},
+				speed = {
+					speedMult = 1.4,
+					travel = {
+						kind = "rush",
+						wind = 0.6,
+						air = 0.3,
+						arc = 0,
+						radius = 4, -- the lane's half width
+						coeff = 1.2,
+						stun = 0.3,
+						recover = 0.7,
+						short = 0,
+						min = 18,
+						max = 70,
+						climb = 3,
+						every = 6,
+					},
+					dodge = { every = 4, dist = 10 },
+				},
+				leap = {
+					speedMult = 1,
+					travel = {
+						kind = "leap",
+						wind = 0.65,
+						air = 1.0,
+						arc = 30,
+						radius = 9,
+						coeff = 1.6,
+						recover = 0.9,
+						short = 0,
+						min = 24,
+						max = 120,
+						climb = 90,
+						every = 6,
+					},
+				},
+				acrobat = {
+					speedMult = 1.1,
+					travel = {
+						kind = "flip",
+						wind = 0.4,
+						air = 0.7,
+						arc = 12,
+						radius = 5,
+						coeff = 1.0,
+						recover = 0.5,
+						short = 6,
+						min = 16,
+						max = 60,
+						climb = 40,
+						every = 5,
+					},
+					dodge = { every = 3.5, dist = 9 },
+				},
+				swing = {
+					speedMult = 1.05,
+					travel = {
+						kind = "swing",
+						wind = 0.5,
+						air = 0.9,
+						arc = 20,
+						radius = 6,
+						coeff = 1.3,
+						recover = 0.6,
+						short = 4,
+						min = 22,
+						max = 100,
+						climb = 70,
+						every = 6,
+					},
+				},
+			},
 			-- each style's fields go over the ones below (the blaster's are the base)
 			styles = {
 				blaster = {},

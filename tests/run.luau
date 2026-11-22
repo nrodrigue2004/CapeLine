@@ -23350,6 +23350,8 @@ end
 (require :: any)("./boss_anim_test")({ test = test, check = check, Config = Config });
 (require :: any)("./bosses3_test")({ test = test, check = check, Config = Config, world = world });
 (require :: any)("./drizzle_test")({ test = test, check = check, Config = Config, world = world });
+-- evil twin parity (missions lane sweep 2026-11-22, Everything Left 695); ONLY="Twin parity" runs just these
+(require :: any)("./twin_parity_test")({ test = test, check = check, Config = Config });
 -- pt-anims (nate's playtest 2026-11-19, own file): the upper-body layer, two-handed holds, robot and people clips;
 -- ONLY="PT anims" runs just these
 (require :: any)("./anims_pt_test")({ test = test, check = check, Config = Config });

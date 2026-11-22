@@ -420,10 +420,18 @@ local function layoutFor(typeId: number, body: any): RigMath.Layout
 	return layout
 end
 
--- A fake's rig: its hero look's gender and build proportions, scaled so the body is its kind's height
-local function fakeLayout(look: any, height: number): RigMath.Layout
+-- A fake's rig: its hero look's gender and build proportions, scaled so the body is its kind's height.
+-- tall: an evil twin (Everything Left 695) also takes its hero's height step (shorter or taller than standard
+-- by the same share as its hero)
+local function fakeLayout(look: any, height: number, tall: boolean?): RigMath.Layout
 	local factors = BodyShape.factors(Config, { gender = look.gender, build = look.build, height = 3 })
 	local base = RigMath.layout(Config.HeroRig, factors, 1)
+	if tall and type(look.height) == "number" and look.height ~= 3 then
+		-- the same scale on the hero's own proportions: standard-height heroes keep the kind's height
+		local own =
+			BodyShape.factors(Config, { gender = look.gender, build = look.build, height = look.height })
+		return RigMath.layout(Config.HeroRig, own, height / base.height)
+	end
 	return RigMath.layout(Config.HeroRig, factors, height / base.height)
 end
 
@@ -436,7 +444,8 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	local cfg = byType[typeId] or Config.Enemies.SparkDrone
 	local kind = kindByType[typeId] or "SparkDrone"
 	if cfg.twin then
-		cfg = FakeRules.twinCfg(Config, ident and ident.path) -- the path's fighting style (pose and moves)
+		-- the path's fighting style (pose and moves), with its hero's pick and weapon (Everything Left 695)
+		cfg = FakeRules.twinCfg(Config, ident and ident.path, ident and ident.mob, ident and ident.wfam)
 	end
 	-- a dress over a plain robot (lore step 11, the Underwater chain: Config.SideQuests.dress `robot`): drawn
 	-- like a costumed villain (it never cracks or reads FAKE) in its dress's path look
@@ -484,7 +493,9 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	local suit = rgb(body.suit or body.metal)
 	local trim = rgb(body.trim or body.eye)
 	local skin = rgb(LOOK.skins[1])
-	local layout = if heroLook then fakeLayout(heroLook, body.height) else layoutFor(typeId, body)
+	local layout = if heroLook
+		then fakeLayout(heroLook, body.height, ident ~= nil and ident.userId ~= nil)
+		else layoutFor(typeId, body)
 	local M, N = Enum.Material.Metal, Enum.Material.Neon
 	local SKIN = Enum.Material.SmoothPlastic
 	-- the shell: suit on the torso, upper arms and thighs, trim for gloves and boots (skin and hair colours
@@ -542,9 +553,13 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		heroFace = NpcRig.face(rig, CLASSIC_FACE)
 		-- a villain's own outfit draws the suit, shirt, pants and legs (PeopleLooks.strip)
 		local built = if fit and fit.clothes then PeopleLooks.strip(heroLook) else heroLook
-		local ok, err = pcall(LookKit.build, model, built)
+		-- an evil twin carries its hero's weapon (Everything Left 695), out only while it fights with it
+		local weapon = if ident and ident.userId and type(ident.weapon) == "table" then ident.weapon else nil
+		local ok, err = pcall(LookKit.build, model, built, weapon)
 		if not ok then
 			warn("[EnemyRenderer] fake look", kind, err)
+		elseif weapon then
+			pcall(LookKit.showWeapon, model, ident and ident.held == true)
 		end
 		local hl = model:FindFirstChild("HeroLook")
 		for _, d in if hl then hl:GetDescendants() else {} do

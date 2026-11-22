@@ -302,6 +302,99 @@ C.stagger = { -- stunned: arms dangling and swaying, head lolling, the chest cir
 	},
 }
 
+-- ------------------------------------------------------------------ an evil twin moving like its hero
+-- (Everything Left 695): the crouch before its gap closer (held while the ring shows), then one clip per pick's
+-- closer, long enough to cover the flight (EnemyRenderer moves the root along the server's arc)
+C.twinCrouch = { -- knees bent, arms swung back, chest down: about to spring
+	dur = 0.4,
+	loop = true,
+	joints = {
+		Waist = { K(0, -24), K(0.2, -28), K(0.4, -24) },
+		Neck = hold(16),
+		RightShoulder = hold(-50, 0, 10),
+		LeftShoulder = hold(-50, 0, -10),
+		RightElbow = hold(20),
+		LeftElbow = hold(20),
+		RightHip = hold(46),
+		LeftHip = hold(46),
+		RightKnee = hold(-70),
+		LeftKnee = hold(-70),
+	},
+}
+C.twinSwoop = { -- flight: both fists out ahead, legs together behind, a slight roll on the way
+	dur = 1.1,
+	joints = {
+		Waist = { K(0, -30), K(0.5, -36, 0, 6), K(1.1, -30) },
+		Neck = hold(30),
+		RightShoulder = { K(0, 120, 0, 6), K(0.2, 170, 0, 4), K(1.1, 170, 0, 4) },
+		LeftShoulder = { K(0, 120, 0, -6), K(0.2, 170, 0, -4), K(1.1, 170, 0, -4) },
+		RightElbow = hold(4),
+		LeftElbow = hold(4),
+		RightHip = hold(-14),
+		LeftHip = hold(-10),
+		RightKnee = hold(-8),
+		LeftKnee = hold(-14),
+	},
+}
+C.twinRush = { -- super-speed: a hard forward lean, arms knifing back, legs a blur
+	dur = 0.45,
+	joints = {
+		Waist = hold(-40),
+		Neck = hold(30),
+		RightShoulder = hold(-70, 0, 8),
+		LeftShoulder = hold(-70, 0, -8),
+		RightElbow = hold(10),
+		LeftElbow = hold(10),
+		RightHip = { K(0, 70), K(0.11, -30), K(0.22, 70), K(0.33, -30), K(0.45, 70) },
+		LeftHip = { K(0, -30), K(0.11, 70), K(0.22, -30), K(0.33, 70), K(0.45, -30) },
+		RightKnee = { K(0, -20), K(0.11, -80), K(0.22, -20), K(0.33, -80), K(0.45, -20) },
+		LeftKnee = { K(0, -80), K(0.11, -20), K(0.22, -80), K(0.33, -20), K(0.45, -80) },
+	},
+}
+C.twinLeap = { -- leaping: springs up straight, tucks at the top, then both fists come down for the pound
+	dur = 1.1,
+	joints = {
+		Waist = { K(0, 6), K(0.45, -30), K(0.85, -20), K(1.1, -36) },
+		RightShoulder = { K(0, 150, 0, 10), K(0.45, 60, 0, 20), K(0.85, 170, 0, 10), K(1.1, 60, 0, 8) },
+		LeftShoulder = { K(0, 150, 0, -10), K(0.45, 60, 0, -20), K(0.85, 170, 0, -10), K(1.1, 60, 0, -8) },
+		RightElbow = { K(0, 4), K(0.45, 90), K(0.85, 20), K(1.1, 10) },
+		LeftElbow = { K(0, 4), K(0.45, 90), K(0.85, 20), K(1.1, 10) },
+		RightHip = { K(0, -6), K(0.45, 90), K(0.85, 40), K(1.1, 50) },
+		LeftHip = { K(0, -6), K(0.45, 90), K(0.85, 40), K(1.1, 50) },
+		RightKnee = { K(0, 0), K(0.45, -110), K(0.85, -40), K(1.1, -70) },
+		LeftKnee = { K(0, 0), K(0.45, -110), K(0.85, -40), K(1.1, -70) },
+	},
+}
+C.twinFlip = { -- acrobat: a tight tuck through the flip, opening out to land
+	dur = 0.8,
+	joints = {
+		Waist = { K(0, -20), K(0.2, -60), K(0.5, -60, 0, 0), K(0.8, -10) },
+		Neck = { K(0, 0), K(0.2, 30), K(0.5, 30), K(0.8, 0) },
+		RightShoulder = { K(0, 40, 0, 10), K(0.2, 80, 0, 30), K(0.5, 80, 0, 30), K(0.8, 40, 0, 40) },
+		LeftShoulder = { K(0, 40, 0, -10), K(0.2, 80, 0, -30), K(0.5, 80, 0, -30), K(0.8, 40, 0, -40) },
+		RightElbow = { K(0, 20), K(0.2, 110), K(0.5, 110), K(0.8, 20) },
+		LeftElbow = { K(0, 20), K(0.2, 110), K(0.5, 110), K(0.8, 20) },
+		RightHip = { K(0, 20), K(0.2, 110), K(0.5, 110), K(0.8, 30) },
+		LeftHip = { K(0, 20), K(0.2, 110), K(0.5, 110), K(0.8, 30) },
+		RightKnee = { K(0, -20), K(0.2, -130), K(0.5, -130), K(0.8, -40) },
+		LeftKnee = { K(0, -20), K(0.2, -130), K(0.5, -130), K(0.8, -40) },
+	},
+}
+C.twinSwing = { -- swing: the right arm up on the line, the legs swinging through, a kick to land
+	dur = 1.0,
+	joints = {
+		Waist = { K(0, 6), K(0.5, -12), K(1.0, -20) },
+		RightShoulder = hold(175, 0, 8),
+		RightElbow = hold(6),
+		LeftShoulder = { K(0, 30, 0, -30), K(0.5, 50, 0, -40), K(1.0, 90, 0, -20) },
+		LeftElbow = hold(40),
+		RightHip = { K(0, -30), K(0.5, 50), K(0.85, 90), K(1.0, 70) },
+		LeftHip = { K(0, -20), K(0.5, 40), K(0.85, 20), K(1.0, 10) },
+		RightKnee = { K(0, -40), K(0.5, -60), K(0.85, -4), K(1.0, -10) },
+		LeftKnee = { K(0, -30), K(0.5, -80), K(0.85, -60), K(1.0, -50) },
+	},
+}
+
 -- Each AI kind's clips (Config.Enemies ai): what it holds on a wind-up and what each attack event plays.
 -- Events: swing (CombatEvents SWING), shot (SHOT), hook (a Grappler's shot), slam (SLAM), lob (LOB), rally.
 -- A missing event falls back to NpcAnim.DEFAULT; "hit", "hitHeavy" and "stagger" are everyone's.
@@ -315,6 +408,13 @@ NpcAnim.DEFAULT = {
 	rally = "command",
 	pull = "yank",
 	mend = "mendHand",
+	-- an evil twin's gap closer (Everything Left 695; CombatClient's TRAVEL): every brain the same
+	travelWind = "twinCrouch",
+	travel_swoop = "twinSwoop",
+	travel_rush = "twinRush",
+	travel_leap = "twinLeap",
+	travel_flip = "twinFlip",
+	travel_swing = "twinSwing",
 } :: { [string]: string }
 NpcAnim.AI = {
 	flyer = { windup = "windupAim", swing = "claw", shot = "zap", slam = "hammer" },

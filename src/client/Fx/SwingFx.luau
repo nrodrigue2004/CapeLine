@@ -178,6 +178,30 @@ local function step(_dt: number)
 	end
 end
 
+-- An evil twin's swing (Everything Left 695): a line from its hand (from(), each frame) to `anchor` for `life`
+-- seconds: it shoots out in feel.shoot like a hero's, then holds while the twin swings in, and is freed after.
+-- Looks only; the server moves the twin along its arc.
+function SwingFx.robotLine(from: () -> Vector3?, anchor: Vector3, life: number, color: Color3?)
+	local l = newLine()
+	local t0 = os.clock()
+	AudioController.play("swingShoot", anchor)
+	local conn: RBXScriptConnection? = nil
+	conn = RunService.Heartbeat:Connect(function()
+		local at = from()
+		local age = os.clock() - t0
+		if not at or age >= life then
+			if conn then
+				conn:Disconnect()
+			end
+			l.beam:Destroy()
+			l.a0:Destroy()
+			l.a1:Destroy()
+			return
+		end
+		draw(l, at, anchor, math.clamp(age / math.max(FEEL.shoot, 0.01), 0, 1), color or WHITE)
+	end)
+end
+
 function SwingFx.init()
 	MoveController.SwingShot:Connect(function(anchor: Vector3)
 		AudioController.play("swingShoot", anchor)
