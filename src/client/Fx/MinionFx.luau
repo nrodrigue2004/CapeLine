@@ -13,9 +13,10 @@
 --   * Ink-Bone Brute (Umbral Legion's Bone Legion capstone): a stocky cartoon skeleton in pale violet bone with black
 --     ink ribs, a round skull, a big jaw and glowing eyes (stylised, never gory: it clatters, it never bleeds); it
 --     raises both bony fists and slams them down (dust, rock chips, a void ring), and falls apart into ink
---   * Mirror Double (the Mimic path's, 2026-11-21): a chrome copy of a street robot (a boxy head with a cyan visor, a
---     chest plate, long arms), it pours up out of a quicksilver puddle, heaves both fists down on robots, and melts
---     back into beads when it ends
+--   * Mirror Double (the Mimic path's): a true copy of its hero since nate 2026-11-22 (Fx.MirrorCopyFx draws the
+--     hero's own body and look with a mirror shimmer, casting the hero's own moves, popping into glass shards); with
+--     no body to copy here (or past the preset's copy cap) the old chrome stand-in: a chrome robot (a boxy head with a
+--     cyan visor, a chest plate, long arms) that pours up out of a quicksilver puddle and melts back into beads
 -- Phones: only the nearest Config.Minions.draw[preset] are drawn (the rest not at all), every body is a handful of
 -- anchored parts moved in one BulkMoveTo a frame, no shadows, no collisions, and the bursts go through FxLib's
 -- particle budget. PLACEHOLDER ART: part-built until a Blender minion set (Tasks.md).
@@ -35,12 +36,15 @@ local MinionRules = require(Shared:WaitForChild("MinionRules"))
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local CombatFx = require(script.Parent.CombatFx)
+local MirrorCopyFx = require(script.Parent.MirrorCopyFx)
+local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local FxLib = require(script.Parent.FxLib)
 local Juice = require(script.Parent.Juice)
 
 local MinionFx = {}
 
 local M = Config.Minions
+local A = Config.Abilities
 local player = Players.LocalPlayer
 local folder: Folder
 
@@ -238,11 +242,15 @@ type Drawn = {
 	hp: number,
 	color: Color3,
 	seen: number,
+	copy: MirrorCopyFx.Copy?, -- a Mirror Double drawn as its hero (nil: the part body)
+	move: any?, -- the copied move of its latest attack (a copy's)
+	hurtAt: number,
 }
 
 -- the newest row of every minion this device knows, and the ones drawn
 local rows: { [number]: { number } } = {}
 local drawn: { [number]: Drawn } = {}
+local endedHow: { [number]: number } = {} -- why a minion ended (MinionRules.ENDS), kept until it is undrawn
 
 local function anyPart(pc: Piece, scale: number, tint: Color3): BasePart
 	local p = Instance.new("Part")
@@ -303,9 +311,13 @@ local function make(id: number, row: { number }): Drawn?
 	end
 	local list = BODY[kind] or BODY.sprout
 	local tint = CombatFx.colorOf(k.set or "Nature", row[10])
+	-- Mirror Double: a copy of its hero's own body when there is one to copy here
+	local copy = if k.copy then MirrorCopyFx.make(row[10], folder) else nil
 	local parts = {}
-	for _, pc in list do
-		table.insert(parts, anyPart(pc, k.scale, tint))
+	if not copy then
+		for _, pc in list do
+			table.insert(parts, anyPart(pc, k.scale, tint))
+		end
 	end
 	local yaw = row[6] / 256 * math.pi * 2
 	local d: Drawn = {
@@ -332,6 +344,9 @@ local function make(id: number, row: { number }): Drawn?
 		hp = row[7],
 		color = tint,
 		seen = os.clock(),
+		copy = copy,
+		move = nil,
+		hurtAt = -math.huge,
 	}
 	if row[8] == MinionRules.STATE.rise then
 		burstUp(Vector3.new(row[3], row[4], row[5]), k.scale, tint, k.set)
@@ -341,6 +356,13 @@ end
 
 local function unmake(d: Drawn, wilt: boolean)
 	drawn[d.id] = nil
+	local how = endedHow[d.id]
+	endedHow[d.id] = nil
+	if d.copy then
+		-- the copy pops into glass shards at no health, else melts back into beads (just gone when out of range)
+		MirrorCopyFx.drop(d.copy, how == MinionRules.ENDS.health, not wilt)
+		return
+	end
 	if not wilt then
 		for _, p in d.parts do
 			p:Destroy()
@@ -494,6 +516,11 @@ local function frame(dt: number)
 			unmake(d, row == nil or row[11] ~= 0)
 		end
 	end
+	for id in endedHow do
+		if not drawn[id] then
+			endedHow[id] = nil -- ended before it was ever drawn here
+		end
+	end
 	table.clear(cfList)
 	table.clear(partList)
 	local ease = 1 - math.exp(-dt * 12)
@@ -510,10 +537,34 @@ local function frame(dt: number)
 		end
 		d.tx, d.ty, d.tz, d.tyaw = row[3], row[4], row[5], row[6] / 256 * math.pi * 2
 		d.state = row[8]
+		if row[7] < d.hp then
+			d.hurtAt = now
+			if d.copy then
+				MirrorCopyFx.hurt(d.copy)
+			end
+		end
+		d.hp = row[7]
 		if row[9] ~= d.atk then
 			d.atk = row[9]
 			d.atkAt = now
-			if d.k.slam then
+			if d.copy then
+				-- the copy casts its hero's own move at what it went for
+				local mv = A.byNum[row[12] or 0]
+				d.move = mv
+				if mv then
+					local c = d.copy
+					local tid = row[13] or 0
+					local front = CFrame.new(d.x, d.y + 2, d.z)
+						* CFrame.Angles(0, d.yaw, 0)
+						* CFrame.new(0, 0, -d.k.reach)
+					local to = (if tid ~= 0 then EnemyRenderer.position(tid) else nil) or front.Position
+					task.delay(0.12, function()
+						if drawn[id] == d and d.copy == c then
+							MirrorCopyFx.cast(c, mv, to)
+						end
+					end)
+				end
+			elseif d.k.slam then
 				task.delay(0.3, function()
 					if drawn[id] == d then
 						slam(d)
@@ -536,6 +587,25 @@ local function frame(dt: number)
 		d.y += (d.ty - d.y) * ease
 		d.z += (d.tz - d.z) * ease
 		d.yaw = angleLerp(d.yaw, d.tyaw, ease)
+		local c = d.copy
+		if c then
+			MirrorCopyFx.pose(
+				c,
+				d.x,
+				d.y,
+				d.z,
+				d.yaw,
+				now,
+				d.state,
+				d.move,
+				d.atk,
+				now - d.atkAt,
+				now - d.hurtAt,
+				d.k.rise,
+				MinionRules.STATE.walk
+			)
+			continue
+		end
 		pose(d, now, out)
 		local rising = now - d.born < d.k.rise + 0.1
 		for i, p in d.parts do
@@ -572,6 +642,7 @@ local function onState(list: any)
 	end
 	for id, row in rows do
 		if row[11] ~= 0 then
+			endedHow[id] = row[11] -- a copy pops at no health, melts at its time
 			rows[id] = nil -- its end was sent once: wilt it now
 		end
 	end

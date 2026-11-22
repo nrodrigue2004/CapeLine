@@ -9,6 +9,8 @@
 --   * the server wiring (CombatService: skins, guise, echo, hammers, the giant; StealthService: the guise as a cloak
 --     robots lose; HeroService: the echo hook; ThrowService: the car check), fair in PvP (pvpCC caps)
 --   * every move's own look, cast clip, icon (sheet 20) and sound row; phones: caps per preset, three Shapeshifter tabs
+--   * Mirror Double as a true copy of its hero (nate 2026-11-22; Shared.MirrorCopy, Config.Mimic.copy): the hero's own
+--     moves at a share, the swirl, the wire row, PvP (hit by enemies only, revealed after a moment, glass), phones
 -- Called from tests/run.luau: require("./mimic_test")({ test = test, check = check, Config = Config })
 -- ONLY="Mimic path" runs just these.
 
@@ -476,5 +478,154 @@ return function(T: any)
 		local tabsW = 667 * 0.94 - 20
 		check((tabsW / 3) - 6 >= Config.Ui.phone.minTap, "each tab stays tap-sized on one row")
 		check(#string.upper(A.setName.Mimic) <= 12, "the tab's name fits")
+	end)
+
+	test("Mimic path: Mirror Double is a copy of its hero", function()
+		local MirrorCopy = require("../src/shared/MirrorCopy")
+		local MinionRules = require("../src/shared/MinionRules")
+		local MC = M.copy
+		local MK = Config.Minions.kinds.mirror
+		local row = A.list.MirrorDouble
+		check(MK.copy == true and MK.set == "Mimic", "the mirror minion is a copy of its hero")
+		check(MK.health <= 0.2, "low health: glass")
+		check(
+			row.cap.name == "Mirror Swirl" and row.cap.set.minionCount == 3,
+			"the capstone swirls three copies"
+		)
+		check(row.cap.set.copySwirl == true, "and they swirl first")
+		-- the hero's own moves, the basic between each skill; never a travel move, a summon, a buff or a super
+		local lo = {
+			basic = "QuicksilverJab",
+			skills = { "LiquidSlide", "MirrorDouble", "RobotGuise", "BladeArms", "EchoShot" },
+		}
+		local moves = MirrorCopy.moves(lo, A.list, MC)
+		check(#moves == 4, "the basic and two attacking skills in turn (" .. #moves .. ")")
+		check(
+			moves[1] == "QuicksilverJab" and moves[2] == "BladeArms",
+			"basic first, then the first attacking skill"
+		)
+		check(moves[3] == "QuicksilverJab" and moves[4] == "EchoShot", "then the basic and the next")
+		for _, id in moves do
+			local r = A.list[id]
+			check(not r.travel and not r.minions and not r.buff and r.slot ~= "super", id .. " is an attack")
+		end
+		check(
+			MirrorCopy.pick(moves, 1) == "QuicksilverJab" and MirrorCopy.pick(moves, 6) == "BladeArms",
+			"in turn"
+		)
+		local none = MirrorCopy.moves({ basic = nil, skills = { "RobotGuise" } }, A.list, MC)
+		check(#none == 1 and none[1] == MC.fallback, "nothing usable: the Mimic basic")
+		-- another path's loadout copies that path's moves
+		local other = MirrorCopy.moves(ProfileSchema.newLoadout(), A.list, MC)
+		check(#other >= 2 and other[1] == "ZapBolt", "a Volt loadout's copy throws Volt moves")
+		-- weaker than the hero, area capped, Destruction kept small
+		for _, id in moves do
+			local r = A.list[id]
+			local c = MirrorCopy.coeff(r, MC.share, MC)
+			check(c < (r.coeff or 0) or c == MC.minCoeff, id .. "'s copy is weaker than the hero's")
+			check(MirrorCopy.area(r, MC) <= MC.areaMax, id .. "'s area stays small")
+			check(MirrorCopy.struct(r, MC.share, MC) <= MC.structMax, id .. "'s wall damage stays small")
+		end
+		check(MC.swirlShare <= MC.share, "three swirling copies hit softer each")
+		check(MC.share * 3 < 1.2, "three copies together are no stronger than the hero")
+		-- PvP: revealed after a moment, its own hero sees it at once; glass
+		check(
+			not MirrorCopy.revealed(0.5, MC, false) and MirrorCopy.revealed(MC.reveal, MC, false),
+			"revealed in time"
+		)
+		check(MirrorCopy.revealed(0, MC, true), "its hero sees it at once")
+		check(MC.reveal <= 2, "the fake works only for a moment")
+		check(MirrorCopy.pvpTaken(100, MC) >= 100, "an enemy's blows pop it quickly")
+		-- it moves and casts like a hero (HeroAnim clips)
+		local W = MinionRules.STATE.walk
+		local base, act = MirrorCopy.clip(W, A.list.BladeArms, 1, 0.1, 9, W)
+		check(
+			base == "runFast" and act ~= nil and HeroAnim.CLIPS[act] ~= nil,
+			"runs and casts the move's own clip"
+		)
+		local b2, a2 = MirrorCopy.clip(MinionRules.STATE.idle, nil, 1, 9, 0.1, W)
+		check(b2 == nil and a2 == "flinch", "it flinches when hit")
+		check(HeroAnim.CLIPS.runFast ~= nil and HeroAnim.CLIPS.flinch ~= nil, "the clips exist")
+		-- the swirl: round its hero, then it fights
+		local book = MinionRules.newBook()
+		local MCfg = Config.Minions
+		local m = MinionRules.spawn(book, MCfg, {
+			kind = "mirror",
+			owner = 9,
+			x = 0,
+			y = 0,
+			z = 0,
+			now = 0,
+			ownerMax = 1000,
+			dur = 12,
+			coeff = 0.3,
+			num = row.num,
+			copy = true,
+		})
+		m.orbitUntil, m.orbitIx, m.orbitN, m.orbitR, m.orbitSpin = 3, 2, 3, MC.swirl.radius, MC.swirl.spin
+		local owner = { x = 10, y = 0, z = 0 }
+		local robot = { id = 4, x = 14, y = 0, z = 0, r = 2 }
+		check(MinionRules.step(m, MK, 0.1, 1, owner, { robot }) == nil, "swirling: no attack yet")
+		local d = math.sqrt((m.x - 10) ^ 2 + m.z ^ 2)
+		check(math.abs(d - MC.swirl.radius) < 0.01, "it circles its hero")
+		local hit
+		for t = 3.1, 6, 0.1 do
+			hit = hit or MinionRules.step(m, MK, 0.1, t, owner, { robot })
+		end
+		check(hit == robot, "then it fights")
+		m.move = A.list.BladeArms.num
+		local wire = MinionRules.pack(m)
+		check(
+			#wire == 13 and wire[12] == A.list.BladeArms.num and wire[13] == 4,
+			"its wire row names the move and target"
+		)
+		check(MinionRules.hurt(m, m.maxHp) and m.ended == "health", "a hit at no health pops it")
+		-- phones: copies and parts capped per preset, the rig never trimmed
+		check(
+			MC.draw.low <= 2 and MC.parts.low <= 50 and MC.shards.low <= 8,
+			"phones draw few copies, parts and shards"
+		)
+		local parts = {}
+		for _ = 1, 16 do
+			table.insert(parts, { 1, true })
+		end
+		for i = 1, 30 do
+			table.insert(parts, { i * 0.1, false })
+		end
+		local drop = MirrorCopy.trim(parts, 40)
+		check(#drop == 6, "trims down to the cap")
+		for _, i in drop do
+			check(not parts[i][2], "never a rig part")
+		end
+		check(drop[1] == 17, "smallest extras first")
+		check(#MirrorCopy.trim(parts, 100) == 0, "under the cap nothing goes")
+		-- the wiring
+		local ms = src("src/server/Services/MinionService.luau")
+		check(
+			string.find(ms, "CombatService.copyTargets = copiesFor", 1, true) ~= nil,
+			"enemy players may hit copies"
+		)
+		check(
+			string.find(ms, "FlagService.canHit(attacker, owner)", 1, true) ~= nil,
+			"only enemies who may hit its hero"
+		)
+		check(string.find(ms, "MirrorCopy.moves(hero.loadout", 1, true) ~= nil, "the hero's own loadout")
+		local cs = src("src/server/Services/CombatService.luau")
+		check(
+			string.find(cs, "not c.copy and c.id < PVP_BASE", 1, true) ~= nil,
+			"minions never go for copies"
+		)
+		check(string.find(cs, "CombatService.copyHitHook(cand.id, raw)", 1, true) ~= nil, "a hit on a copy")
+		local fx = src("src/client/Fx/MirrorCopyFx.luau")
+		check(
+			string.find(fx, "pcall(Preview.clone, char, true)", 1, true) ~= nil,
+			"the hero's own body and look"
+		)
+		check(string.find(fx, "MirrorCopy.revealed(", 1, true) ~= nil, "the marker after a moment")
+		check(not string.find(fx, "Blood", 1, true), "glass, never blood")
+		check(
+			has("src/client/Fx/MinionFx.luau", "MirrorCopyFx.make(row[10], folder)"),
+			"MinionFx draws the copy"
+		)
 	end)
 end

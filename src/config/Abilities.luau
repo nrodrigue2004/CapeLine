@@ -4250,9 +4250,12 @@ add(206, "MirrorDouble", {
 	slot = "skill",
 	name = "Mirror Double",
 	shape = "place",
-	-- a pane of liquid mirror cracks up out of the street where it is aimed (robots round it are hit) and a chrome
-	-- copy of a robot steps out of it to fight for the hero for minionDur s (Config.Minions.kinds.mirror; the
-	-- minions' budget and caps), then shatters back into quicksilver
+	-- a pane of liquid mirror cracks up out of the street where it is aimed (robots round it are hit) and a mirror
+	-- copy of the hero steps out of it (nate 2026-11-22: its own body and look with a mirror shimmer over it) to fight
+	-- beside it for minionDur s with the hero's own loadout moves at Config.Mimic.copy.share of their power
+	-- (Config.Minions.kinds.mirror, Shared.MirrorCopy; the minions' budget and caps). Robots chase it and enemy
+	-- players can hit it: at no health it pops into glass shards, at its end it melts back into quicksilver.
+	-- Mirror Swirl (the capstone): three copies swirl round the hero first and the robots near it go for them
 	coeff = 0.6,
 	radius = 7,
 	range = 30,
@@ -4267,7 +4270,7 @@ add(206, "MirrorDouble", {
 		{ name = "Twin Mirrors", add = { minionCount = 1 } },
 		{ name = "Long Reflection", add = { minionDur = 5 } },
 	},
-	cap = { name = "Perfect Copy", set = { minionCoeff = 0.95 } },
+	cap = { name = "Mirror Swirl", set = { minionCount = 3, copySwirl = true } },
 })
 add(207, "EchoShot", {
 	set = "Mimic",

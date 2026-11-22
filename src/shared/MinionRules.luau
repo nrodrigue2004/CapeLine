@@ -35,6 +35,17 @@ export type Minion = {
 	num: number, -- the ability that raised it (its hits are drawn as that move's)
 	key: number?, -- its hero's solo key (EnemyService.soloKey): private runs keep their own minions
 	decoy: number?, -- the server's decoy id robots aim at
+	-- a swirl round its hero before it fights (Mirror Swirl, the Mimic capstone: Shared.MirrorCopy): until orbitUntil
+	-- it circles its hero orbitR studs out at orbitSpin radians a second, the orbitIx-th of orbitN round the ring
+	orbitUntil: number?,
+	orbitIx: number?,
+	orbitN: number?,
+	orbitR: number?,
+	orbitSpin: number?,
+	-- a copy of its hero (Mirror Double, Shared.MirrorCopy): the ability num of its latest copied move and the id it
+	-- went for, sent on the wire so devices play that move's cast
+	copy: boolean?,
+	move: number?,
 }
 
 export type Book = { list: { Minion }, nextId: number }
@@ -134,6 +145,8 @@ function MinionRules.spawn(book: Book, cfg: any, opts: any): Minion
 		num = opts.num or 0,
 		key = opts.key,
 		decoy = nil,
+		copy = opts.copy,
+		move = nil,
 	}
 	table.insert(book.list, m)
 	return m
@@ -191,6 +204,19 @@ function MinionRules.step(
 		m.state = MinionRules.STATE.rise
 		return nil
 	end
+	if m.orbitUntil and now < m.orbitUntil then
+		-- the swirl: round and round its hero, the robots near it chasing the ring
+		local x, z = MinionRules.orbitAt(m, owner.x, owner.z, now)
+		if math.abs(x - m.x) + math.abs(z - m.z) > 1e-3 then
+			m.yaw = math.atan2(-(x - m.x), -(z - m.z))
+		end
+		m.x, m.z = x, z
+		if groundY then
+			m.y = groundY(m.x, owner.y + 4, m.z)
+		end
+		m.state = MinionRules.STATE.walk
+		return nil
+	end
 	-- keep the robot it fights while it stays near; else the nearest new one inside aggro and the leash
 	local t = find(cands, m.target)
 	if t and (d2(m.x, m.z, t.x, t.z) > k.aggro * 1.5 or d2(owner.x, owner.z, t.x, t.z) > k.leash) then
@@ -240,6 +266,14 @@ function MinionRules.step(
 	return nil
 end
 
+-- Where a swirling minion is at `now` round its hero at (cx, cz)
+function MinionRules.orbitAt(m: Minion, cx: number, cz: number, now: number): (number, number)
+	local n = math.max(1, m.orbitN or 1)
+	local a = ((m.orbitIx or 1) - 1) / n * math.pi * 2 + (now - m.born) * (m.orbitSpin or 3)
+	local r = m.orbitR or 6
+	return cx + math.cos(a) * r, cz + math.sin(a) * r
+end
+
 -- Damage taken (a robot's hit on it). Returns true when that ended it.
 function MinionRules.hurt(m: Minion, amount: number): boolean
 	if m.ended then
@@ -267,11 +301,12 @@ function MinionRules.sweep(book: Book): { Minion }
 	return gone
 end
 
--- One wire row: { id, kind, x, y, z, yaw (0-255), health (0-255), state, attacks (0-255), owner, ended (0 = alive) }
+-- One wire row: { id, kind, x, y, z, yaw (0-255), health (0-255), state, attacks (0-255), owner, ended (0 = alive) },
+-- and for a copy of its hero two more: { ..., move (ability num), target id }
 function MinionRules.pack(m: Minion): { number }
 	local yaw = math.floor((m.yaw % (math.pi * 2)) / (math.pi * 2) * 256 + 0.5) % 256
 	local hp = math.clamp(math.floor(m.hp / math.max(1, m.maxHp) * 255 + 0.5), 0, 255)
-	return {
+	local row = {
 		m.id,
 		m.kindId,
 		math.floor(m.x * 10 + 0.5) / 10,
@@ -284,6 +319,12 @@ function MinionRules.pack(m: Minion): { number }
 		m.owner,
 		if m.ended then MinionRules.ENDS[m.ended] or 1 else 0,
 	}
+	if m.copy then
+		-- a copy of its hero: its latest copied move (an ability num, 0 none) and the id it went for (0 none)
+		table.insert(row, m.move or 0)
+		table.insert(row, m.target or 0)
+	end
+	return row
 end
 
 -- The kind's name for an id on the wire (devices)
