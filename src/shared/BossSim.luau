@@ -28,6 +28,10 @@
 --   away (strike push); zones linger and hurt every tick (tick events); tall circles reach any height; crater hits dig
 --   (strike crater); a guard (the Swarm Queen's formations) cuts damage until every objective is broken, then the core
 --   is exposed and the boss comes down until they re-form (exposed and reform events).
+-- * Doctor Drizzle (2026-11-22; Config.Boss): waves roll out from the boss and hit each hero once as the crest passes
+--   (a jump or a flight clears it: tick events with push), puddle zones slow who they tick (tick slow), and its
+--   umbrella turns hits on its covered targets into plinks from its phases on, except during its opening (BossSim.
+--   umbrellaUp; plink events; BossSim.targets marks them covered).
 
 local BossMath = if script then require(script.Parent.BossMath) else (require :: any)("./BossMath")
 
@@ -77,6 +81,8 @@ export type Pending = {
 	dur: number, -- zone: how long it lingers, hurting every `tick` seconds between lo and hi up
 	tick: number,
 	crater: number, -- the hit digs a crater this wide (0: none)
+	speed: number, -- wave: how fast its crest rolls out (studs a second) from `from` studs to r
+	from: number,
 }
 export type Zone = {
 	a: string,
@@ -88,6 +94,23 @@ export type Zone = {
 	nextTick: number,
 	tick: number,
 	coeff: number,
+	slow: { number }?, -- a puddle: { speed multiplier, seconds } on who it ticks
+}
+-- Doctor Drizzle's flood wave: a ring rolling out from (x, z) that hits each hero once as its crest passes
+export type Wave = {
+	a: string,
+	x: number,
+	y: number,
+	z: number,
+	t0: number,
+	from: number,
+	r: number,
+	speed: number,
+	width: number,
+	up: number,
+	coeff: number,
+	push: number,
+	hit: { [number]: boolean },
 }
 export type Lift = { x: number, y: number, z: number, r: number, kind: string }
 export type Sim = {
@@ -135,6 +158,8 @@ export type Sim = {
 	liftAt: { [number]: number }, -- hero id -> may ride a lift again at
 	exposed: boolean, -- the guard is down (every formation broken)
 	exposedUntil: number,
+	waves: { Wave }, -- Doctor Drizzle's flood waves rolling out
+	plinkAt: number, -- the last umbrella plink event
 }
 
 local function objectHp(Config: any, hits: number, level: number): number
@@ -202,6 +227,8 @@ function BossSim.new(
 		liftAt = {},
 		exposed = false,
 		exposedUntil = 0,
+		waves = {},
+		plinkAt = -math.huge,
 	}
 	local lf = cfg.lifts
 	if lf then
@@ -261,7 +288,22 @@ export type Target = {
 	r: number,
 	weak: boolean,
 	objective: number?,
+	covered: boolean?, -- under Doctor Drizzle's open umbrella: hits there only plink
 }
+
+-- Doctor Drizzle's umbrella: open over its covered targets in its phases, folded while its opening lasts
+function BossSim.umbrellaUp(sim: Sim): boolean
+	local u = sim.cfg.umbrella
+	if not u or sim.state ~= "fight" or not table.find(u.phases, sim.phase) then
+		return false
+	end
+	return not (sim.openUntil ~= nil and sim.lastStep < sim.openUntil)
+end
+
+local function coveredKey(sim: Sim, key: string): boolean
+	local u = sim.cfg.umbrella
+	return u ~= nil and table.find(u.keys, key) ~= nil and BossSim.umbrellaUp(sim)
+end
 
 -- Every hittable spot right now (none while it lands, dies or leaves)
 function BossSim.targets(sim: Sim): { Target }
@@ -278,6 +320,7 @@ function BossSim.targets(sim: Sim): { Target }
 			z = sim.z + dz,
 			r = t.r,
 			weak = t.weak == true,
+			covered = if coveredKey(sim, t.id) then true else nil,
 		})
 	end
 	for _, ob in sim.objectives do
@@ -327,6 +370,15 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 		if key == sim.cfg.shield.key then
 			sim.shield -= 1
 			table.insert(sim.events, { k = "shield", left = sim.shield })
+		end
+		return 0, 0, nil
+	end
+	if coveredKey(sim, key) then
+		-- Doctor Drizzle's umbrella: the hit bounces off (a plink now and then for the devices' BLOCKED word)
+		local u = sim.cfg.umbrella
+		if sim.lastStep - sim.plinkAt >= (u.plinkGap or 0.8) then
+			sim.plinkAt = sim.lastStep
+			table.insert(sim.events, { k = "plink", key = key })
 		end
 		return 0, 0, nil
 	end
@@ -420,6 +472,8 @@ local function addPending(sim: Sim, p: Pending, warn: number)
 		alt = if p.alt ~= 0 then p.alt else nil,
 		shots = if #p.shots > 0 then p.shots else nil,
 		leap = if p.leap then true else nil,
+		speed = if p.shape == "wave" then p.speed else nil,
+		from = if p.shape == "wave" then p.from else nil,
 	})
 	if p.shape == "pull" then
 		table.insert(sim.events, { k = "pull", x = p.x, y = p.y, z = p.z, r = p.r, t = warn })
@@ -460,6 +514,8 @@ local function pending(sim: Sim, atk: any, now: number, src: string): Pending
 		dur = atk.dur or 0,
 		tick = atk.tick or 1,
 		crater = atk.crater or 0,
+		speed = atk.speed or 0,
+		from = atk.from or 0,
 	}
 end
 
@@ -764,8 +820,8 @@ local function hitTest(sim: Sim, p: Pending, h: Hero): boolean
 		end
 		local fx, fz = -math.sin(p.yaw), -math.cos(p.yaw)
 		return (fx * dx + fz * dz) / d >= math.cos(math.rad(p.arc / 2))
-	elseif p.shape == "zone" then
-		return false -- a zone hurts on its ticks (zoneTicks), not when it lands
+	elseif p.shape == "zone" or p.shape == "wave" then
+		return false -- a zone hurts on its ticks (zoneTicks) and a wave as its crest passes (waveStep), not when it lands
 	elseif up > sim.cfg.height + p.alt then
 		return false
 	end
@@ -892,9 +948,28 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 			nextTick = now,
 			tick = p.tick,
 			coeff = p.coeff,
+			slow = (BossSim.attackRow(sim, p.a) or {}).slow,
 		})
 		ev.dur = p.dur
 		ev.lo, ev.hi = p.lo, p.hi
+	elseif p.shape == "wave" then
+		-- Doctor Drizzle's flood wave starts rolling out from under it (hits from waveStep as the crest passes)
+		table.insert(sim.waves, {
+			a = p.a,
+			x = p.x,
+			y = p.y,
+			z = p.z,
+			t0 = p.resolveAt,
+			from = p.from,
+			r = p.r,
+			speed = math.max(p.speed, 1),
+			width = p.width,
+			up = p.up,
+			coeff = p.coeff,
+			push = p.push,
+			hit = {},
+		})
+		ev.r, ev.speed, ev.from, ev.width, ev.up = p.r, p.speed, p.from, p.width, p.up
 	end
 	if p.alt ~= 0 then
 		ev.alt = p.alt
@@ -1099,6 +1174,7 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 	end
 	BossSim.hoverStep(sim, now, dt)
 	BossSim.zoneTicks(sim, now, heroes)
+	BossSim.waveStep(sim, now, heroes)
 	BossSim.liftStep(sim, now, heroes)
 	BossSim.guardStep(sim, now)
 	if now >= sim.nextAttack then
@@ -1154,10 +1230,54 @@ function BossSim.zoneTicks(sim: Sim, now: number, heroes: { Hero })
 				end
 			end
 			if #hits > 0 then
-				table.insert(sim.events, { k = "tick", a = zn.a, hits = hits })
+				table.insert(sim.events, { k = "tick", a = zn.a, hits = hits, slow = zn.slow })
 			end
 		end
 	end
+end
+
+-- Doctor Drizzle's flood waves: each crest rolls out at its speed and hits every hero once as it passes them, if they
+-- are below its top (a jump, a leap or a flight clears it); the hit pushes them on out (tick events with push)
+function BossSim.waveStep(sim: Sim, now: number, heroes: { Hero })
+	local c = sim.cfg.counters
+	for i = #sim.waves, 1, -1 do
+		local w = sim.waves[i]
+		local front = w.from + (now - w.t0) * w.speed
+		if front - w.width / 2 > w.r then
+			table.remove(sim.waves, i)
+		elseif now >= w.t0 then
+			local dmg = heroDamage(sim, w.coeff) * (if sim.enraged and c then c.enrage.dmg else 1)
+			local hits = {}
+			for _, h in heroes do
+				if h.alive and not w.hit[h.id] and h.y - w.y <= w.up then
+					local d = math.sqrt((h.x - w.x) ^ 2 + (h.z - w.z) ^ 2)
+					if math.abs(d - front) <= w.width / 2 and d <= w.r then
+						w.hit[h.id] = true
+						table.insert(hits, { h.id, dmg })
+					end
+				end
+			end
+			if #hits > 0 then
+				table.insert(sim.events, {
+					k = "tick",
+					a = w.a,
+					hits = hits,
+					push = if w.push > 0 then w.push else nil,
+					wave = true,
+				})
+			end
+		end
+	end
+end
+
+-- The attack row of this boss by id (nil for the cannons' shells)
+function BossSim.attackRow(sim: Sim, id: string): any?
+	for _, a in sim.cfg.attacks do
+		if a.id == id then
+			return a
+		end
+	end
+	return nil
 end
 
 -- Where a hero standing on a lift is carried to (its body's middle, a little above), or nil

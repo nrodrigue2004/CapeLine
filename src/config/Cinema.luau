@@ -1139,6 +1139,7 @@ return {
 			StormColossus = "THE WEATHER MACHINE", -- bosses-3 (2026-11-20): DRAFT titles until nate OKs them
 			SwarmQueen = "THE HIVE CORE",
 			QuarryTitan = "THE MAGMA GOLEM",
+			DoctorDrizzle = "THE MAD METEOROLOGIST", -- 2026-11-22: DRAFT title until nate OKs it
 			NullWarFrame = "THE IRON OATH",
 		},
 		-- lore step 9: place and event cards in the same style (CinemaHud.card): the Crater the first time a

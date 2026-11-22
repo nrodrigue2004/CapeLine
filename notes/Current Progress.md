@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 lane-drizzle (EL 250): Doctor Drizzle, the seventh world boss (DRAFT): rain-cloud machine over the park's Great Lawn, umbrella plinks, flood wave, puddles, rods; meshes, card, marker, Rogues cards uploaded. Studio 1340-1353.
 - 2026-11-22 playtest-gaps49 (missions lane): gaps47 + Titan after Grow fix (Studio 1220), Morph animals as real cartoon meshes (1260-1273), Mirror Double a true copy of its hero + Mirror Swirl (1290-1305), fun fights: Skylance openings, no blinking, every world boss's signature move opens it up, dives and charges end dazed (1280-1285). EL 823, 827.
 - 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.

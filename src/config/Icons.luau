@@ -14,7 +14,7 @@ return {
 		{ file = "icons_4.png", id = 114564216412502 },
 		{ file = "icons_5.png", id = 129510062390276 },
 		{ file = "icons_6.png", id = 109444681852120 },
-		{ file = "icons_7.png", id = 136418899105863 },
+		{ file = "icons_7.png", id = 107913697605220 },
 		{ file = "icons_8.png", id = 115546856197191 },
 		{ file = "icons_9.png", id = 140252956221503 },
 		{ file = "icons_10.png", id = 105769489630225 },
@@ -434,6 +434,7 @@ return {
 		StormColossus = { 6, 62 },
 		SwarmQueen = { 6, 63 },
 		QuarryTitan = { 7, 0 },
+		DoctorDrizzle = { 7, 1 },
 	},
 	-- the Badge Book's groups (Config.Badges.groups), discs
 	badgeGroup = {

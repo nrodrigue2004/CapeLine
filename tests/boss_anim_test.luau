@@ -108,15 +108,18 @@ return function(T: any)
 					id .. " " .. seg .. " spins"
 				)
 			end
-			-- the defeat holds its collapsed pose; every other one-shot ends at rest
+			-- the defeat holds its collapsed pose; every other one-shot ends at rest (a held clip, like Doctor Drizzle's
+			-- folded umbrella, is eased by BossAnim.hold, never played)
 			for name, c in set.clips do
-				if not c.loop and name ~= "defeat" then
+				if c.hold then
+					check(not c.loop and c.dur > 0, id .. " " .. name .. " is a held pose")
+				elseif not c.loop and name ~= "defeat" then
 					local last = c.keys[#c.keys]
 					check(next(last.pose) == nil and last.t == c.dur, id .. " " .. name .. " ends at rest")
 				end
 			end
 		end
-		check(n == 7, "all seven bosses are animated (" .. n .. ")") -- bosses-3: the Storm Colossus, Swarm Queen and Quarry Titan
+		check(n == 8, "all eight bosses are animated (" .. n .. ")") -- bosses-3's three and Doctor Drizzle (2026-11-22)
 	end)
 
 	test("Boss anim: every attack's wind-up ends exactly at its hit time", function()

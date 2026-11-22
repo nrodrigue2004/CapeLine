@@ -5,7 +5,7 @@ return {
 	-- each world boss's name card portrait: 512 px cells, 4 to a sheet, { column, row (0-based), sheet }
 	cards = {
 		sheet = 103820509142461,
-		sheets = { 103820509142461, 86361612958243 },
+		sheets = { 103820509142461, 86361612958243, 113898018991603 },
 		cell = 512,
 		at = {
 			RustjawPrime = { 0, 0, 1 },
@@ -15,6 +15,7 @@ return {
 			StormColossus = { 0, 0, 2 },
 			SwarmQueen = { 1, 0, 2 },
 			QuarryTitan = { 0, 1, 2 },
+			DoctorDrizzle = { 0, 0, 3 },
 		},
 		-- the places' cards (Config.Cinema.nameCard.places), in the same sheets
 		places = {

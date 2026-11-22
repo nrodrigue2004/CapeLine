@@ -84,6 +84,13 @@
   "turned": 71,
   "verdict": "rotY180"
  },
+ "Bosses3": {
+  "asDrawn": 11,
+  "either": 11,
+  "meshes": 21,
+  "turned": 21,
+  "verdict": "rotY180"
+ },
  "Bramblebeast": {
   "asDrawn": 4,
   "either": 4,

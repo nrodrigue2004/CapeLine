@@ -585,7 +585,8 @@ MARKER = {
 MARKER_ORDER = list(MARKER)
 # bosses-3 (2026-11-20, DRAFT bosses): the new world bosses' markers go at the very end of the set (after the move
 # keys), so no cell before them moves and only the last sheet changes
-MARKER_EXTRA = {"StormColossus": "k_storm", "SwarmQueen": "k_swarm", "QuarryTitan": "k_titan"}
+MARKER_EXTRA = {"StormColossus": "k_storm", "SwarmQueen": "k_swarm", "QuarryTitan": "k_titan",
+                "DoctorDrizzle": "k_drizzle"}
 # the colorblind-safe shapes (Ui/Shapes.luau) as white comic backings the UI tints with ImageColor3; inner is
 # where the symbol sits on each (centre x, centre y, size; fractions of the cell)
 SHAPES = ["circle", "diamond", "triangle", "star", "square", "hex"]
@@ -1081,7 +1082,8 @@ VIGIL, SYNDICATE, GOLDC, CONTRACTC = (70, 150, 255), (235, 70, 80), (255, 200, 6
 MARKER_SHAPE = {"boss": ("diamond", (255, 90, 60)), "RustjawPrime": ("diamond", (255, 90, 60)),
                 "LumenMaw": ("diamond", (255, 90, 60)), "LeviathanEngine": ("diamond", (255, 90, 60)),
                 "NullWarFrame": ("diamond", (255, 90, 60)), "StormColossus": ("diamond", (255, 90, 60)),
-                "SwarmQueen": ("diamond", (255, 90, 60)), "QuarryTitan": ("diamond", (255, 90, 60)), "giver": ("circle", GOLDC), "site": ("square", GOLDC),
+                "SwarmQueen": ("diamond", (255, 90, 60)), "QuarryTitan": ("diamond", (255, 90, 60)),
+                "DoctorDrizzle": ("diamond", (255, 90, 60)), "giver": ("circle", GOLDC), "site": ("square", GOLDC),
                 "quest": ("circle", GOLDC), "safehouse": ("square", (90, 200, 120)), "beacon": ("circle", GOLDC),
                 "hqHero": ("square", VIGIL), "hqVillain": ("square", SYNDICATE), "squad": ("square", (90, 200, 120)),
                 "help": ("circle", (255, 220, 90)), "here": ("circle", (120, 220, 255)),

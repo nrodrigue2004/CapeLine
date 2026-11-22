@@ -130,7 +130,8 @@ return function(T: any)
 	test("Park: the world bosses' arenas stay clear of the park", function()
 		for id, def in Config.Boss.bosses do
 			local x, _, z = WorldMap.bossArena(Config, world, id)
-			if x and z then
+			-- Doctor Drizzle (2026-11-22) is the park's own boss: his arena is the Great Lawn (drizzle_test)
+			if x and z and def.arena ~= "park" then
 				local r = def.arenaRadius or 0
 				local dx = math.max(b.minX - x, 0, x - b.maxX)
 				local dz = math.max(b.minZ - z, 0, z - b.maxZ)

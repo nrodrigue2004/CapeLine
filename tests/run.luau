@@ -8238,8 +8238,8 @@ test("Remade bosses: every boss has its meshes, weak points inside their hit sph
 		check(bodies == 1 and lamps == 1, id .. " has one objective body and one lamp")
 	end
 	check(
-		n == 7,
-		"all seven bosses (Rustjaw Prime, the Lumen Maw, the Leviathan Engine, the War-Frame and bosses-3's three) are remade"
+		n == 8,
+		"all eight bosses (Rustjaw Prime, the Lumen Maw, the Leviathan Engine, the War-Frame, bosses-3's three and Doctor Drizzle) are remade"
 	)
 	-- only the look changes: the bosses' hit spheres and numbers are the ones the fight was tuned with
 	check(Config.Boss.bosses.RustjawPrime.targets[5].id == "core", "Rustjaw's core target is unchanged")
@@ -23311,6 +23311,7 @@ end
 -- the boss pass (2026-11-19, own file): boss animation, telegraphs, the surge wave and the Blackout; ONLY="Boss anim"
 (require :: any)("./boss_anim_test")({ test = test, check = check, Config = Config });
 (require :: any)("./bosses3_test")({ test = test, check = check, Config = Config, world = world });
+(require :: any)("./drizzle_test")({ test = test, check = check, Config = Config, world = world });
 -- pt-anims (nate's playtest 2026-11-19, own file): the upper-body layer, two-handed holds, robot and people clips;
 -- ONLY="PT anims" runs just these
 (require :: any)("./anims_pt_test")({ test = test, check = check, Config = Config });

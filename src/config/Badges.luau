@@ -95,6 +95,8 @@ return {
 				b("stormcolossus", "Storm Breaker", "boss:StormColossus", 1, "Defeat the Storm Colossus"),
 				b("swarmqueen", "Hive Buster", "boss:SwarmQueen", 1, "Defeat the Swarm Queen"),
 				b("quarrytitan", "Titan Toppler", "boss:QuarryTitan", 1, "Defeat the Quarry Titan"),
+				-- Doctor Drizzle (2026-11-22, DRAFT name): after the group's older badges so no save bit moves
+				b("doctordrizzle", "Rain Check", "boss:DoctorDrizzle", 1, "Defeat Doctor Drizzle"),
 			},
 		},
 		{

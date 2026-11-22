@@ -856,6 +856,13 @@ function WorldMap.bossArena(Config: any, world: World, bossId: string): (number?
 	elseif def.arena == "docks" then
 		local c = Config.City.docks.containers
 		return (c.minX + c.maxX) / 2, Config.City.ground.y + 0.6, (c.minZ + c.maxZ) / 2
+	elseif def.arena == "park" then
+		-- Doctor Drizzle (2026-11-22): over Brightwood Park's Great Lawn (its ground is flush with the city's)
+		for _, m in (if Config.Park then Config.Park.meadows else {}) do
+			if m.id == "GreatLawn" then
+				return m.x, Config.City.ground.y, m.z
+			end
+		end
 	elseif def.arena == "OldQuarry" and bossId ~= "LumenMaw" then
 		for _, lm in world.landmarks do
 			if lm.id == "OldQuarry" then

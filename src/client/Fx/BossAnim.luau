@@ -41,6 +41,7 @@ export type Anim = {
 	cfs: { CFrame },
 	conns: { RBXScriptConnection },
 	dead: boolean,
+	holds: { [string]: { want: number, w: number } }, -- held poses (Doctor Drizzle's folded umbrella), eased in and out
 }
 
 local function v3(t: { number }): Vector3
@@ -82,6 +83,7 @@ function BossAnim.attach(id: string, model: Model): Anim?
 		cfs = {},
 		conns = {},
 		dead = false,
+		holds = {},
 	}
 	local function add(p: Instance)
 		if not p:IsA("BasePart") or p == root or a.byPart[p] then
@@ -136,6 +138,20 @@ function BossAnim.play(a: Anim, name: string, delay: number?, weight: number?)
 		table.clear(a.actions)
 	end
 	table.insert(a.actions, { clip = c, start = a.clock + (delay or 0), w = weight or 1 })
+end
+
+-- A held pose (a clip's last key) eased toward weight `want` (0 lets it go): Doctor Drizzle's umbrella tipping back
+-- when it folds ("shut") and swinging over the cockpit again when it opens
+function BossAnim.hold(a: Anim, name: string, want: number)
+	if not a.set.clips[name] then
+		return
+	end
+	local h = a.holds[name]
+	if not h then
+		h = { want = want, w = want }
+		a.holds[name] = h
+	end
+	h.want = math.clamp(want, 0, 1)
 end
 
 -- An attack's warning began (Boss.Attack warn from the boss itself): the wind-up runs over the warning
@@ -211,6 +227,7 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 	if a.acc < rateNow(a) then
 		return
 	end
+	local held = a.acc -- the time since the last pose (the held poses ease over it)
 	a.acc = 0
 	-- the layers: idle (and the walk), then the attack and the one-shots on top
 	local pose = a.pose
@@ -242,6 +259,13 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 			-- after a hazard it is spent for a moment: the weak points show (blending in as the recover fades out)
 			atk.weak = true
 			BossAnim.play(a, "weak")
+		end
+	end
+	for name, h in a.holds do
+		h.w += math.clamp(h.want - h.w, -held * 2, held * 2)
+		local c = a.set.clips[name]
+		if c and h.w > 0.001 then
+			BossPose.add(pose, BossPose.sample(c, c.dur), h.w)
 		end
 	end
 	for i = #a.actions, 1, -1 do
