@@ -111,6 +111,16 @@ function FinisherFx.init()
 	WorldClient.BossAttack:Connect(function(ev: { [string]: any })
 		-- a boss's opening (the prologue's Skylance stuck or dizzy, nate 2026-11-22): a big word over it, a
 		-- thud and a short punch so the hero knows to go in now
+		-- a world boss spent after its signature move (Config.Boss.opening): the same call over its body
+		if ev.k == "strike" and ev.open and not ev.story then
+			local b = WorldClient.boss
+			local at = if b and b.x
+				then Vector3.new(b.x, (b.y or 0) + 30, b.z)
+				else Vector3.new(ev.x or 0, (ev.y or 0) + 30, ev.z or 0)
+			CombatFx.say(at, "OPENING! HIT IT!", Color3.fromRGB(255, 220, 60), true)
+			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.1 })
+			return
+		end
 		if ev.k == "open" then
 			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 4, ev.z or 0)
 			CombatFx.say(

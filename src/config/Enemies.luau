@@ -644,7 +644,7 @@ return {
 		shotRadius = 4,
 		shotStyle = 4, -- a power path's shot (CombatFx.pathShot in fake.path's look)
 		-- every 8 s a ring shows under its hero for 1.1 s, then it dives there: heroes within 11 studs are hit
-		dive = { every = 8, windup = 1.1, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.1, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -711,6 +711,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		-- its tower shield: front hits lose half; a hit from the side or back breaks the guard and stuns it
 		guard = { front = 110, block = 0.5, breakTime = 3, breakStun = 0.8 },
@@ -844,7 +845,7 @@ return {
 		shotStyle = 4, -- a power path's shot (CombatFx.pathShot in fake.path's look)
 		-- the pop quiz: every 8 s a ring shows under its hero for 1.2 s (a beat longer than Radiant's), then
 		-- it dives there; damage a second in the fakes' band (tests: between the elites and the world bosses)
-		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -977,7 +978,7 @@ return {
 		shotSpeed = 120,
 		shotRadius = 4,
 		shotStyle = 4,
-		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -1054,6 +1055,7 @@ return {
 			width = 5,
 			coeff = 2.0,
 			stun = 0.3,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1131,6 +1133,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1298,6 +1301,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1424,6 +1428,7 @@ return {
 						width = 5,
 						coeff = 2.3,
 						stun = 0.4,
+						recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 					},
 					mitigation = 0.1,
 				},

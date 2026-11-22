@@ -2,6 +2,8 @@
 -- BossSim: one world boss fight as plain data (spec: World boss "3 phases (66% and 33%), with weak points,
 -- one hazard per phase, shared bar"; Boss.State). BossService feeds it hero positions and hits; it moves
 -- the boss, picks attacks, warns, then resolves them against where the heroes are when the warning ends.
+-- * Openings (2026-11-22): its signature heavy move leaves it spent (still, lowered, hits x Config.Boss.opening.mult);
+--   the strike event carries `open` (seconds) for the devices' OPENING word.
 -- * Body parts and weak points are hit targets at offsets in the boss's facing frame; weak points take x2.
 -- * Objectives: Rustjaw's shoulder cannons shell heroes until broken; the Maw's generators heal it while
 --   they stand. Breaking them is the "objectives" part of contribution.
@@ -112,6 +114,7 @@ export type Sim = {
 	rng: any,
 	events: { any },
 	lastStep: number,
+	openUntil: number?, -- spent after its signature move until then (Config.Boss.opening)
 	shield: number, -- hits left on a phase shield (War-Frame), 0 = none
 	cover: { { number } }, -- pillars that block covered lines: { x, z, r }
 	blocks: ((number, number, number) -> { any })?, -- standing building boxes near a point (nil: open ground)
@@ -328,6 +331,10 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 		return 0, 0, nil
 	end
 	local dmg = amount * (if weakKey(sim, key) then sim.Config.Boss.weakMult else 1)
+	local O = sim.Config.Boss.opening
+	if O and sim.openUntil and sim.lastStep < sim.openUntil then
+		dmg *= O.mult -- spent after its signature move: the opening
+	end
 	local g = sim.cfg.guard
 	if g then
 		-- bosses-3: the formations shield the swarm; with them all broken the core takes `exposed` x (not x2)
@@ -840,6 +847,15 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 	end
 	local ev: { [string]: any } =
 		{ k = "strike", a = p.a, shape = p.shape, src = p.src, x = p.x, y = p.y, z = p.z, hits = hits }
+	-- its signature move spent it: an opening (Config.Boss.opening; nate 2026-11-22)
+	local O = sim.Config.Boss.opening
+	if O and O.attacks[p.a] and p.src == "boss" and sim.state == "fight" then
+		local at = p.resolveAt
+		sim.openUntil = at + O.time
+		sim.nextAttack = math.max(sim.nextAttack, sim.openUntil + 0.3)
+		BossSim.lower(sim, at, O.time)
+		ev.open = O.time
+	end
 	if p.struct then
 		ev.struct = p.r
 	end
@@ -1000,7 +1016,8 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		for _, p in sim.pending do
 			winding = winding or p.src == "boss"
 		end
-		if sim.cfg.speed > 0 and not winding then
+		local spent = sim.openUntil ~= nil and now < sim.openUntil
+		if sim.cfg.speed > 0 and not winding and not spent then
 			local dx, dz = cx - sim.x, cz - sim.z
 			local d = math.sqrt(dx * dx + dz * dz)
 			if d > 40 then

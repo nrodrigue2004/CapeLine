@@ -1535,6 +1535,10 @@ local function thinkFlyer(
 			local floor = sim.heightAt(lx, lz, ly)
 			table.insert(sim.events, { k = "slam", e = e.id, x = lx, y = floor, z = lz, r = dive.radius })
 			e.nextSpecial = now + dive.every
+			-- (nate 2026-11-22: fights must be fun) the landing leaves it dazed on the ground: the opening
+			if dive.recover then
+				Status.apply(e.status, "stun", dive.recover, now)
+			end
 		end
 		return
 	end
@@ -1864,6 +1868,10 @@ local function charge(sim: Sim, e: Enemy, heroes: { Hero })
 	e.x, e.z = ex, ez
 	e.y = sim.heightAt(ex, ez, sy) + halfHeight(e.cfg)
 	table.insert(sim.events, { k = "dash", e = e.id, x = sx, y = sy, z = sz, tx = ex, ty = e.y, tz = ez })
+	-- (nate 2026-11-22) a charge that missed leaves it skidding, open (longer if it hit a wall: go < dist)
+	if ch.recover then
+		Status.apply(e.status, "stun", ch.recover * (if go < ch.dist then 1.5 else 1), sim.now)
+	end
 end
 
 local function thinkBrute(

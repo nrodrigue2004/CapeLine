@@ -23254,6 +23254,7 @@ end
 	place = process.args[1],
 }); -- destroy-all: the park, the Deep, vehicles, park craters, sea splashes
 (require :: any)("./boss_counter_test")({ test = test, check = check, Config = Config, world = world });
+(require :: any)("./fun_fights_test")({ test = test, check = check, Config = Config }); -- nate 2026-11-22: fun fights
 -- boss fights pass (2026-11-20): a new hero's first boss, every telegraph and card, hits on the boss; ONLY="Boss fights"
 (require :: any)("./boss_fights_test")({ test = test, check = check, Config = Config });
 -- missions lane (2026-11-20): every Act 1 mission walked on the real services; ONLY="Missions walk"

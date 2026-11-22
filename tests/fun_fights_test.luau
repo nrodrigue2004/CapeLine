@@ -1,0 +1,93 @@
+-- Fun fights (nate 2026-11-22: "that first boss fight with skylance is not satisfying to play. Get a few hits in,
+-- teleports behind you ... Make sure other enemies and bosses are fun and satisfying to fight"): every world boss's
+-- signature heavy move leaves a real opening (it stops, takes more), and the robots' big lunges (dives, charges) end
+-- dazed. Called from tests/run.luau. ONLY="Fun fights" runs just these.
+
+return function(T: any)
+	local test, check, Config = T.test, T.check, T.Config
+	local BossSim = require("../src/shared/BossSim")
+	local EnemySim = require("../src/shared/EnemySim")
+	local Status = require("../src/shared/Status")
+	local Rng = require("../src/shared/Rng")
+
+	test("Fun fights: every world boss has a signature move that leaves an opening", function()
+		local O = Config.Boss.opening
+		check(O.time >= 2 and O.mult > 1, "a long enough, worthwhile opening")
+		local all = table.clone(Config.Boss.order)
+		table.insert(all, "NullWarFrame")
+		for _, id in all do
+			local cfg = Config.Boss.bosses[id]
+			if cfg and cfg.attacks then
+				local has = false
+				for _, a in cfg.attacks do
+					has = has or (O.attacks[a.id] == true and not a.react)
+				end
+				check(has, id .. " has a signature move with an opening")
+			end
+		end
+	end)
+
+	test("Fun fights: Rustjaw's stomp spends it (still, no attack, hits land harder)", function()
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 1e9, 20, 0, Rng.new(4))
+		BossSim.step(sim, 6, {})
+		local heroes = { { id = 1, x = 10, y = 0, z = 0, alive = true } }
+		local openAt: number? = nil
+		local t = 6
+		while t < 120 and not openAt do
+			t += 0.1
+			BossSim.step(sim, t, heroes)
+			for _, ev in BossSim.drain(sim) do
+				if ev.k == "strike" and ev.open then
+					openAt = t
+				end
+			end
+		end
+		check(openAt ~= nil, "the stomp opened it up")
+		local x, z = sim.x, sim.z
+		local normal = 1000 * 1
+		local dealt = BossSim.damage(sim, "body", normal)
+		check(dealt >= normal * Config.Boss.opening.mult - 1e-6, "hits in the opening deal more: " .. dealt)
+		local attacked = false
+		local stop = (openAt :: number) + Config.Boss.opening.time - 0.2
+		while t < stop do
+			t += 0.1
+			BossSim.step(sim, t, heroes)
+			for _, ev in BossSim.drain(sim) do
+				if ev.k == "warn" and ev.a ~= "Cannon" then
+					attacked = true
+				end
+			end
+		end
+		check(not attacked, "no new attack while it is spent")
+		check(math.abs(sim.x - x) < 0.01 and math.abs(sim.z - z) < 0.01, "it stands still")
+	end)
+
+	test("Fun fights: dives and charges end dazed; Skylance plants and rarely sidesteps", function()
+		for _, kind in { "Radiant", "Bulwark" } do
+			local c = Config.Enemies[kind]
+			local big = c.dive or c.charge
+			check(big ~= nil and (big.recover or 0) >= 1, kind .. "'s big move ends dazed")
+		end
+		local sim = EnemySim.new(Config, {})
+		local s = EnemySim.spawn(sim, "Skylance", 0, 0, 0, 10) :: any
+		local target = { id = 1, x = 0, y = 3, z = -40, alive = true }
+		local shots, dashes, planted = 0, 0, false
+		local t = 0
+		while t < 20 do
+			t += 0.1
+			EnemySim.step(sim, t, { target })
+			for _, ev in EnemySim.drainEvents(sim) do
+				if ev.k == "shot" and ev.e == s.id then
+					shots += 1
+				elseif ev.k == "dash" and ev.e == s.id then
+					dashes += 1
+				end
+			end
+			planted = planted or (s.plantUntil ~= nil and t < s.plantUntil)
+		end
+		check(shots >= 4, "it keeps throwing: " .. shots)
+		check(dashes <= math.ceil(shots / 2), "sidesteps are rare: " .. dashes .. " in " .. shots)
+		check(planted, "planted after a throw")
+		local _ = Status
+	end)
+end
