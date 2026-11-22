@@ -610,6 +610,11 @@ return {
 					{ "Stubble Beard [Black]", "cat:13895617178", "free" },
 					{ "Fancy Moustache", "cat:14874478651", "free" },
 					{ "Red Down Facing Moustache", "cat:16780013894", "free" },
+					-- 2026-11-22 (Lane B, Everything Left 99): four more (ids 324 to 327)
+					{ "Villain Moustache", "cat:13926442827", "free" },
+					{ "Gentleman's White Moustache", "cat:7292238066", "free" },
+					{ "Captain's Beard Black", "cat:7435964657", "free" },
+					{ "Short Goatee", "cat:99780978803702", "free" },
 				},
 			},
 		},
