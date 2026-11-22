@@ -480,6 +480,51 @@ return {
 				foot = { 4, 4, 0 },
 				pieces = { Pallet = { { 176, 136, 92 }, "Wood", true } },
 			},
+			-- the side quest pockets' details that were boxes (EL 320, Lane B 2026-11-22; Shared.PocketDress places them, never a sidewalk)
+			WallClock = {
+				tier = 3,
+				foot = { 2.8, 0.5, 0 },
+				pieces = {
+					ClockRim = { { 40, 40, 46 }, "Metal", false },
+					ClockFace = { { 250, 246, 230 }, "SmoothPlastic", false },
+					ClockHands = { { 20, 20, 26 }, "SmoothPlastic", false },
+				},
+			},
+			PaperLantern = {
+				tier = 2,
+				foot = { 3, 3, 0 },
+				pieces = {
+					LanternPaper = { { 235, 70, 55 }, "Neon", false, 0.15 },
+					LanternCap = { { 44, 32, 28 }, "Wood", false },
+				},
+			},
+			LanternPost = {
+				tier = 1,
+				foot = { 1.2, 1.2, 0 },
+				pieces = {
+					PostWood = { { 150, 124, 96 }, "Wood", false },
+					LanternFrame = { { 40, 40, 42 }, "Metal", false },
+					LanternGlass = { { 255, 214, 130 }, "Neon", false, 0.1 },
+				},
+			},
+			Stalactite = {
+				tier = 2,
+				foot = { 3, 3, 0 },
+				pieces = { StalactiteRock = { { 104, 96, 92 }, "Rock", false } },
+			},
+			StalactiteLong = {
+				tier = 2,
+				foot = { 3, 3, 0 },
+				pieces = { StalactiteLongRock = { { 104, 96, 92 }, "Rock", false } },
+			},
+			WeaponRack = {
+				tier = 2,
+				foot = { 1, 16, 0 },
+				pieces = {
+					RackFrame = { { 120, 80, 52 }, "Wood", false },
+					RackStaffs = { { 206, 176, 124 }, "Wood", false },
+				},
+			},
 			MooringBollard = {
 				tier = 2,
 				foot = { 2, 2, 0 },
