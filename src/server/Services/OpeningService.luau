@@ -308,7 +308,7 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 	local wasOpen = FakeBoss.open(st, now)
 	for _, ev in FakeBoss.step(Config, st, now, frac, fake.x, fake.z, pos.X, pos.Z, math.random()) do
 		if ev.kind == "break" then
-			EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = true })
+			EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = true, noDash = true })
 			local D = K.drones
 			if ev.phase == D.phase then
 				for k = 1, D.count do
@@ -358,11 +358,25 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 				if FakeBoss.hits(a, pos.X, pos.Z) then
 					HeroService.damage(r.hero, r.hero.maxHealth * a.hurt, { boss = true, story = true })
 				end
+				-- the punish window (2026-11-22): dazed where she stopped, taking more, and the device says so
+				local open = FakeBoss.openFor(Config, st.phase)
+				if open > 0 then
+					EnemyService.applyStatus(fid, "stun", open, { pierce = true })
+					EnemyService.expose(fid, K.open.mult, open)
+					local f = EnemyService.get(fid)
+					if f then
+						Net.fire(
+							"Toast",
+							r.player,
+							{ id = "beat", beat = "bossOpen", x = f.x, y = f.y, z = f.z }
+						)
+					end
+				end
 			end
 		end
 	end
 	if not wasOpen and FakeBoss.open(st, now) then
-		EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = false })
+		EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = false, noDash = true })
 	end
 end
 
@@ -567,7 +581,7 @@ local function enter(r: Run, step: string)
 		local at = v3(startAt(r, "fight"), 0) + Vector3.new(0, 0, -14)
 		local id = spawn(r, O.fight.fake, at, nil, room(r))
 		if id then
-			EnemyService.tune(id, { hpMult = O.fight.hpMult, dmgMult = O.fight.dmg })
+			EnemyService.tune(id, { hpMult = O.fight.hpMult, dmgMult = O.fight.dmg, noDash = true })
 			r.fakeId = id
 			r.boss = FakeBoss.new(Config, os.clock()) -- (nate's playtest 2026-11-21) a real boss fight
 		end

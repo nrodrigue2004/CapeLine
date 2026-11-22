@@ -8,6 +8,8 @@
 --   phase 1 LANCE DASH (a lane drawn from Skylance through the hero: it streaks down it), phase 2 SPEAR RAIN
 --   (rings round the hero, one on them) between dashes, with a pair of Spark Drones called in, and phase 3 the
 --   CYCLONE (a ring round itself: stay out of melee) and a twin LANCE DASH, faster.
+-- * (2026-11-22, nate: "not satisfying ... teleports behind you") each landed attack leaves Skylance OPEN for a
+--   moment (dazed, taking more damage; `open`), and her dash stops just past the hero, so dodge then punish.
 -- * A phase break (its health falls past a phase line) is a moment: Skylance can't be hurt for `breakFor` s and
 --   shouts its line, the device cuts an impact frame and a name card; the fight ends, as before, when its face
 --   cracks to metal (FakeRules: half its health), then the swarm and Lodestar's rescue.
@@ -86,6 +88,7 @@ function FakeBoss.attack(
 ): Attack
 	local A = B(Config).attacks
 	local ux, uz = unit(hx - bx, hz - bz)
+	local toHero = math.sqrt((hx - bx) ^ 2 + (hz - bz) ^ 2)
 	local function dash(spread: number?): Attack
 		local D = A.dash
 		local dirs = {}
@@ -96,6 +99,8 @@ function FakeBoss.attack(
 			table.insert(dirs, { ux * c - uz * s, ux * s + uz * c })
 		end
 		local d = dirs[1]
+		-- (2026-11-22) she streaks just past the hero and stops there, open, not across the chamber behind them
+		local reach = math.min(D.length, toHero + (D.past or D.length))
 		return {
 			id = "LanceDash",
 			shape = "lines",
@@ -104,10 +109,10 @@ function FakeBoss.attack(
 			x = bx,
 			z = bz,
 			points = dirs,
-			length = D.length,
+			length = reach,
 			width = D.width,
 			hurt = D.hurt,
-			dash = { bx + d[1] * D.length, bz + d[2] * D.length },
+			dash = { bx + d[1] * reach, bz + d[2] * reach },
 		}
 	end
 	if phase == 1 then
@@ -204,10 +209,16 @@ function FakeBoss.step(
 		st.turn += 1
 		local a = FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u)
 		st.pending = { at = now + a.warn, attack = a }
-		st.nextAt = now + a.warn + B(Config).gap[st.phase]
+		st.nextAt = now + a.warn + FakeBoss.openFor(Config, st.phase) + B(Config).gap[st.phase]
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out
+end
+
+-- How long Skylance stays open after an attack lands in a phase (0 without the open row)
+function FakeBoss.openFor(Config: any, phase: number): number
+	local o = B(Config).open
+	return if o then o.secs[math.clamp(phase, 1, #o.secs)] else 0
 end
 
 -- Skylance may be hurt now (not during a phase break)

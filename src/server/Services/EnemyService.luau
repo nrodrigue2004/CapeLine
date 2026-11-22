@@ -224,10 +224,17 @@ end
 -- prologue's rooftop Skylance, fix-flow 2026-11-19)
 function EnemyService.tune(
 	id: number,
-	opts: { hpMult: number?, dmgMult: number?, hits: number?, untouchable: boolean? }
+	opts: {
+		hpMult: number?,
+		dmgMult: number?,
+		hits: number?,
+		untouchable: boolean?,
+		noDash: boolean?,
+	}
 )
 	local e = sim.byId[id]
 	if e and e.alive then
+		e.noDash = opts.noDash or nil -- (2026-11-22) no sidestep dash: the prologue's Skylance stays in reach
 		if opts.hpMult then
 			e.maxHealth *= opts.hpMult
 			e.health = e.maxHealth
@@ -235,6 +242,16 @@ function EnemyService.tune(
 		e.dmgMult = opts.dmgMult
 		e.hitLife = opts.hits
 		e.untouchable = opts.untouchable or nil
+	end
+end
+
+-- A story boss's punish window (2026-11-22, nate: the Skylance fight "is not satisfying"): for `seconds` it
+-- takes `mult` x damage (EnemySim.damage reads takenMult and takenUntil)
+function EnemyService.expose(id: number, mult: number, seconds: number)
+	local e = sim.byId[id]
+	if e and e.alive then
+		e.takenMult = mult
+		e.takenUntil = sim.now + seconds
 	end
 end
 

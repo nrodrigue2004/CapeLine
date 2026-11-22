@@ -84,6 +84,8 @@ return {
 		fakeCracked = { text = "THE MASK CRACKS: IT'S A ROBOT!", juice = "unmask" },
 		fakeScrapped = { text = "FAKE SCRAPPED! THE CROWD CHEERS!", juice = "revive" },
 		panicSpread = { text = "PANIC IN THE STREETS!", juice = "grenadeBoom" },
+		-- the prologue's Skylance fight (2026-11-22): her punish window after each attack (OpeningService)
+		bossOpen = { text = "SHE'S OPEN: HIT HER NOW!", juice = "reveal" },
 	},
 	order = {
 		"RobotHeist",

@@ -66,6 +66,7 @@ export type ApplyOpts = {
 	resist: number?, -- 0..1 shortens crowd control (enemy ccResist, hero Resolve)
 	pvp: boolean?, -- PvP: stuns and roots halve on each repeat within 8 s, then 3 s immune
 	immune: { string }?,
+	pierce: boolean?, -- (2026-11-22) a scripted story daze: the target's ccResist does not shorten it
 }
 
 -- Returns the duration actually applied (0 when resisted or immune)
