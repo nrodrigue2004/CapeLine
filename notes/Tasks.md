@@ -352,6 +352,13 @@ Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We sh
 1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
 1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
 
+### Playtest gaps46: start here (2026-11-22, build playtest-gaps46)
+Everything in gaps45 plus Lane B's orchestral stingers (Everything Left 717, nate: "need better sounds badly"): project files capeline/Capeline-playtest-gaps46-2026-11-22.rbxl (Output "playtest-gaps46 (2026-11-22)"). Preview: capeline/audio/stings-preview-gaps46.mp3. If the Music atlas (111340161771400) is still in moderation, the music and these stingers are silent until Roblox approves it.
+
+1232. Level up, clear an incident, rescue a citizen, get a mentor reward, a badge and a board title, win the costume contest, rank a Hero Pass tier: each plays a short orchestral fanfare in the music's style (not a piano phrase), not too loud over the music.
+1233. A world boss goes down: a timpani roll into a full orchestra hit with a gong. A side quest villain's name card: low brass and a timpani hit; the encore: two low brass stabs. Finishing a chain still plays its jingle with the victory sting.
+1234. The loading screen's music still plays (same atlas, new id).
+
 ### Playtest gaps45: start here (2026-11-22, build playtest-gaps45)
 Everything in gaps44 plus Lane B's 4 more catalog beards, WHAT'S NEW update notes and the hold-to-aim tip: project files capeline/Capeline-playtest-gaps45-2026-11-22.rbxl (Output "playtest-gaps45 (2026-11-22)").
 

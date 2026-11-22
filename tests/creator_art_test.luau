@@ -804,4 +804,32 @@ return function(T: any)
 			)
 		end
 	)
+
+	test(
+		"Lane B sounds: the reward and story stingers are played by the orchestra (Everything Left 717)",
+		function()
+			local A, Clips = Config.Audio, Config.AudioClips
+			check(#A.orchestral >= 10, "the stingers")
+			for _, key in A.orchestral do
+				local row = A.sounds[key]
+				check(row ~= nil and row.clip == "orch_" .. key, key .. ": points at its orchestral region")
+				local c = Clips.clips["orch_" .. key]
+				check(
+					c ~= nil and c[1] == "Music" and c[3] > 1 and c[3] < 6,
+					key .. ": a short one-shot in the Music atlas"
+				)
+				check(c ~= nil and c[4] ~= true, key .. ": not a loop")
+			end
+			check(
+				A.sounds.questDone.clip == "questDone",
+				"a chain's end keeps its jingle under the victory sting"
+			)
+			check(Clips.atlases.Music ~= 0, "the Music atlas is uploaded")
+			local card = fs.readFile("src/first/LoadingCard.luau")
+			check(
+				string.find(card, "atlas = " .. Clips.atlases.Music, 1, true) ~= nil,
+				"the loading card plays the same Music atlas"
+			)
+		end
+	)
 end
