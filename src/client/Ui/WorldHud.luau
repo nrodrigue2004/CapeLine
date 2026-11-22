@@ -288,7 +288,7 @@ local function refreshTracker()
 				sub,
 				inc.frac,
 				if inc.heroic then HEROIC_COLOR else sideColor(inc.side),
-				{ "circle", "incident", inc.tid }
+				{ "circle", "incident", IncidentPlan.like(Config.Incidents, inc.tid) }
 			)
 		end
 	end

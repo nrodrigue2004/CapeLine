@@ -350,7 +350,8 @@ return {
 		square = { 5, 4 },
 		hex = { 5, 5 },
 	},
-	-- every incident (Config.Incidents.order), a symbol on clear ground
+	-- every incident (Config.Incidents.order), a symbol on clear ground (a Syndicate twin with `like` shows its hero
+	-- job's symbol: IncidentPlan.like, 2026-11-22)
 	incident = {
 		RobotHeist = { 5, 6 },
 		TowerFire = { 5, 7 },

@@ -25,7 +25,8 @@
 -- template's `requires` types must be on and unlocked or the template is skipped. `text` on a step is the
 -- tracker's line (villainText for villains); without it the kind's line below is shown. Fixed text only.
 -- where: the kind of spot it needs (street, tower, tram, sign, roof, crane, nest, any). side: hero, villain
--- or both; in "both" templates villains see villainName and play the same mechanics. (tune)
+-- or both; in "both" templates villains see villainName and play the same mechanics (since 2026-11-22 only Raid
+-- prep and the Suspicious hero are both). like: the template a twin plays like (IncidentPlan.like). (tune)
 return {
 	spawner = {
 		perHero = 2, -- every hero keeps 2 incidents within `radius`
@@ -110,6 +111,14 @@ return {
 		"DepotRaid",
 		"SignalJam",
 		"SuspiciousHero", -- WP5
+		-- the Syndicate's own (2026-11-22, Everything Left 17): appended so no older pick moves
+		"TramGrab",
+		"CourierChase",
+		"TurfWar",
+		"Copycat",
+		"GetawayTow",
+		"CargoSnatch",
+		"BountyHunters",
 	},
 	templates = {
 		RobotHeist = {
@@ -124,56 +133,46 @@ return {
 		TowerFire = {
 			num = 2,
 			name = "Tower fire",
-			villainName = "Smoke cover",
-			side = "both",
+			side = "hero",
 			where = "tower",
 			time = 120,
 			text = "Carry the 3 citizens off the balconies",
-			villainText = "Get the 3 witnesses clear of the smoke",
 			steps = { { kind = "rescue", count = 3, at = "balcony" } },
 		},
 		RunawayTram = {
 			num = 3,
 			name = "Runaway tram",
-			villainName = "Tram grab",
-			side = "both",
+			side = "hero",
 			where = "tram",
 			time = 60,
 			text = "Brake the tram before the gap",
-			villainText = "Stop the tram and take its cargo",
 			steps = { { kind = "object", hits = 14, label = "Tram", moving = 7 } }, -- moving: studs/s to the gap
 		},
 		FallingSign = {
 			num = 4,
 			name = "Falling sign",
-			villainName = "Loose billboard",
-			side = "both",
+			side = "hero",
 			where = "sign",
 			time = 40,
 			text = "Hold the billboard up",
-			villainText = "Hold the billboard while the crowd clears",
 			steps = { { kind = "hold", seconds = 5, radius = 12 } },
 		},
 		RooftopChase = {
 			num = 5,
 			name = "Rooftop chase",
-			villainName = "Rival runner",
-			side = "both",
+			side = "hero",
 			where = "roof",
 			time = 60,
 			text = "Catch the Velvet Paw bot",
-			villainText = "Catch the Vigil courier bot",
 			steps = { { kind = "runner", enemy = "SneakBot", hops = 6, speed = 26 } },
 		},
 		CatOnCrane = {
 			num = 6,
 			name = "Cat on a crane",
-			villainName = "Crane cat caper",
-			side = "both",
+			side = "hero",
 			where = "crane",
 			time = 75,
 			text = "Bring the cat down safely",
-			villainText = "Bring the cat down (even villains like cats)",
 			steps = { { kind = "rescue", count = 1, at = "crane", cat = true } },
 		},
 		RaidPrep = {
@@ -228,32 +227,27 @@ return {
 		SniperNest = {
 			num = 11,
 			name = "{Sniper} nest",
-			villainName = "Rooftop nest",
-			side = "both",
+			side = "hero",
 			where = "nest",
 			time = 100,
 			requires = { "Sniper" },
 			text = "Climb to the roof and clear the sniper nest",
-			villainText = "Clear the nest off your rooftop",
 			steps = {
 				{
 					kind = "nest",
 					enemies = { { "Sniper", 2, 2 }, { "SparkDrone", 1, 2 } },
 					text = "Clear the sniper nest",
-					villainText = "Clear the rival nest", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
 		MedicConvoy = {
 			num = 12,
 			name = "Medic convoy",
-			villainName = "Repair run",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 110,
 			requires = { "MedicUnit" },
 			text = "Stop the {MedicUnit}s before they reach the squad",
-			villainText = "Stop the {MedicUnit}s fixing a rival squad",
 			steps = {
 				{
 					kind = "convoy",
@@ -262,66 +256,56 @@ return {
 					speed = 9,
 					legs = 6,
 					text = "Stop the {MedicUnit}s",
-					villainText = "Wreck the {MedicUnit}s", -- side-content: the villain side's own line (draft for nate)
 				},
 				{
 					kind = "defeat",
 					enemies = { { "BruteBot", 1, 1 }, { "BurglarBot", 2, 3 } },
 					text = "Beat the squad they were fixing",
-					villainText = "Beat the rival squad", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
 		CaptainWarband = {
 			num = 13,
 			name = "Warband",
-			villainName = "Rival warband",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 110,
 			requires = { "Captain" },
 			text = "Break the warband: down its {Captain}",
-			villainText = "A rival {Captain} wants your turf: down it", -- side-content: the villain side's own line (draft for nate)
 			steps = {
 				{
 					kind = "leader",
 					leader = "Captain",
 					enemies = { { "BurglarBot", 2, 3 }, { "SparkDrone", 1, 2 } },
 					text = "Down the {Captain}",
-					villainText = "Down the rival {Captain}", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
 		MimicCrowd = {
 			num = 14,
 			name = "{Mimic} in the crowd",
-			villainName = "Copycat",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 90,
 			requires = { "Mimic" },
 			text = "A {Mimic} hides in the crowd: find it",
-			villainText = "A {Mimic} is copying your crew: find it",
 			steps = {
 				{
 					kind = "find",
 					enemies = { { "Mimic", 1, 1 } },
 					crowd = 6,
 					text = "Find the {Mimic}",
-					villainText = "Find the copycat {Mimic}",
 				},
 			},
 		},
 		BomberBarrage = {
 			num = 15,
 			name = "{Bomber} barrage",
-			villainName = "Shell storm",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 100,
 			requires = { "Bomber" },
 			text = "Shield the citizens from the {Bomber} barrage",
-			villainText = "Shield your crew from the {Bomber} barrage",
 			steps = {
 				{
 					kind = "barrage",
@@ -333,20 +317,17 @@ return {
 					warn = 2.5,
 					cover = 8,
 					text = "Stand in the red rings",
-					villainText = "Cover your crew in the red rings", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
 		GrapplerTow = {
 			num = 16,
 			name = "{Grappler} tow",
-			villainName = "Tow job",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 80,
 			requires = { "Grappler" },
 			text = "A {Grappler} is hauling a car away: stop it",
-			villainText = "A {Grappler} is hauling off your getaway car",
 			steps = {
 				{
 					kind = "tug",
@@ -354,25 +335,21 @@ return {
 					speed = 2.5,
 					dist = 110,
 					text = "Down the {Grappler}",
-					villainText = "Take the car back from the {Grappler}", -- side-content: the villain side's own line (draft for nate)
 				},
 				{
 					kind = "rescue",
 					count = 1,
 					text = "Get the driver out",
-					villainText = "Get your driver out",
 				},
 			},
 		},
 		ScaffoldCollapse = {
 			num = 17,
 			name = "Scaffold collapse",
-			villainName = "Scaffold slip",
-			side = "both",
+			side = "hero",
 			where = "tower",
 			time = 110,
 			text = "Brace the scaffold and get the workers down",
-			villainText = "Brace the scaffold before it drops on your crew",
 			steps = {
 				{
 					kind = "hold",
@@ -381,32 +358,27 @@ return {
 					at = "front",
 					prop = "Scaffold",
 					text = "Brace the scaffold",
-					villainText = "Brace it for your crew", -- side-content: the villain side's own line (draft for nate)
 				},
 				{
 					kind = "rescue",
 					count = 2,
 					at = "balcony",
 					text = "Carry the workers down",
-					villainText = "Get your crew down",
 				},
 			},
 		},
 		CraneLoad = {
 			num = 18,
 			name = "Runaway crane load",
-			villainName = "Swinging cargo",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 90,
 			text = "Robots cut a crane cable: catch the load",
-			villainText = "Catch the swinging cargo before it is lost",
 			steps = {
 				{
 					kind = "defeat",
 					enemies = { { "BurglarBot", 2, 3 } },
 					text = "Beat the cable cutters",
-					villainText = "Beat the rival cable cutters",
 				},
 				{
 					kind = "hold",
@@ -414,44 +386,37 @@ return {
 					radius = 10,
 					prop = "Load",
 					text = "Catch the load",
-					villainText = "Grab the cargo",
 				},
 			},
 		},
 		WaterMain = {
 			num = 19,
 			name = "Water main burst",
-			villainName = "Flooded street",
-			side = "both",
+			side = "hero",
 			where = "street",
 			time = 100,
 			text = "Shut the burst water main, then get people out",
-			villainText = "Shut the water main and clear the street",
 			steps = {
 				{
 					kind = "object",
 					hits = 10,
 					label = "Valve",
 					text = "Shut the valve",
-					villainText = "Shut the valve before your hideout floods",
 				},
 				{
 					kind = "rescue",
 					count = 3,
 					text = "Carry the soaked citizens out",
-					villainText = "Get your crew out of the flood",
 				},
 			},
 		},
 		DroneSwarm = {
 			num = 20,
 			name = "Rooftop drone swarm",
-			villainName = "Drone squatters",
-			side = "both",
+			side = "hero",
 			where = "nest",
 			time = 90,
 			text = "Clear the drone swarm off the roof",
-			villainText = "Run the drone squatters off your rooftop", -- side-content: the villain side's own line (draft for nate)
 			steps = {
 				{
 					kind = "nest",
@@ -460,7 +425,6 @@ return {
 						{ "Interceptor", 1, 2, "SparkDrone", 1, 2 },
 					},
 					text = "Clear the swarm",
-					villainText = "Clear the squatters", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
@@ -485,12 +449,10 @@ return {
 		SkyAmbush = {
 			num = 22,
 			name = "Sky ambush",
-			villainName = "Bounty hunters",
-			side = "both",
+			side = "hero",
 			where = "any",
 			time = 80,
 			text = "{Interceptor}s are hunting flyers: beat them",
-			villainText = "Bounty {Interceptor}s are hunting you: beat them", -- side-content: the villain side's own line (draft for nate)
 			steps = {
 				{
 					kind = "defeat",
@@ -499,7 +461,6 @@ return {
 						{ "SparkDrone", 1, 1 },
 					},
 					text = "Beat the jets",
-					villainText = "Beat the bounty jets", -- side-content: the villain side's own line (draft for nate)
 				},
 			},
 		},
@@ -578,6 +539,118 @@ return {
 					radius = 14,
 					panic = 2.5, -- the crowd scatters again every 2.5 s while you hold
 					villainText = "Let the panic spread: hold the square",
+				},
+			},
+		},
+		-- 2026-11-22 (Everything Left 17, nate: "heroes and villains have different side quests"): every incident is
+		-- one side's now (only the boss's Raid prep and the Suspicious hero, whose steps differ by side, stay both).
+		-- The rescue jobs stay the Vigil's; the Syndicate gets its own crimes on the same proven mechanics. `like`
+		-- names the hero job a twin plays like where the server has special handling (IncidentPlan.like).
+		TramGrab = {
+			num = 26,
+			name = "Tram grab",
+			side = "villain",
+			like = "RunawayTram", -- the moving tram and its symbol
+			where = "tram",
+			time = 75,
+			text = "Stop the cargo tram, then strip it before the Vigil comes",
+			steps = {
+				{ kind = "object", hits = 14, label = "Tram", moving = 7, text = "Stop the tram" },
+				{ kind = "hold", seconds = 5, radius = 12, prop = "Crates", text = "Strip the cargo" },
+			},
+		},
+		CourierChase = {
+			num = 27,
+			name = "Courier chase",
+			side = "villain",
+			like = "RooftopChase",
+			where = "roof",
+			time = 60,
+			text = "A Vigil courier bot has the patrol routes: catch it",
+			steps = {
+				{ kind = "runner", enemy = "SneakBot", hops = 6, speed = 26, text = "Catch the courier" },
+			},
+		},
+		TurfWar = {
+			num = 28,
+			name = "Turf war",
+			side = "villain",
+			like = "CaptainWarband",
+			where = "street",
+			time = 110,
+			requires = { "Captain" },
+			text = "A rival {Captain} is taking your block: down it",
+			steps = {
+				{
+					kind = "leader",
+					leader = "Captain",
+					enemies = { { "BurglarBot", 2, 3 }, { "SparkDrone", 1, 2 } },
+					text = "Down the rival {Captain}",
+				},
+			},
+		},
+		Copycat = {
+			num = 29,
+			name = "Copycat",
+			side = "villain",
+			like = "MimicCrowd",
+			where = "street",
+			time = 90,
+			requires = { "Mimic" },
+			text = "A {Mimic} is wearing your crew's face: find it",
+			steps = {
+				{ kind = "find", enemies = { { "Mimic", 1, 1 } }, crowd = 6, text = "Find the copycat" },
+			},
+		},
+		GetawayTow = {
+			num = 30,
+			name = "Getaway tow",
+			side = "villain",
+			like = "GrapplerTow",
+			where = "street",
+			time = 90,
+			requires = { "Grappler" },
+			text = "A {Grappler} is towing your getaway car: take it back",
+			steps = {
+				{
+					kind = "tug",
+					enemies = { { "Grappler", 1, 1 } },
+					speed = 2.5,
+					dist = 110,
+					text = "Down the {Grappler}",
+				},
+				{ kind = "hold", seconds = 4, radius = 10, text = "Hotwire the car" },
+			},
+		},
+		CargoSnatch = {
+			num = 31,
+			name = "Cargo snatch",
+			side = "villain",
+			like = "CraneLoad",
+			where = "street",
+			time = 90,
+			text = "A crane is lifting a shipment: beat the guards and grab it",
+			steps = {
+				{ kind = "defeat", enemies = { { "BurglarBot", 2, 3 } }, text = "Beat the dock guards" },
+				{ kind = "hold", seconds = 5, radius = 10, prop = "Load", text = "Grab the shipment" },
+			},
+		},
+		BountyHunters = {
+			num = 32,
+			name = "Bounty hunters",
+			side = "villain",
+			like = "SkyAmbush",
+			where = "any",
+			time = 80,
+			text = "Bounty {Interceptor}s are after your price: shoot them down",
+			steps = {
+				{
+					kind = "defeat",
+					enemies = {
+						{ "Interceptor", 2, 3, "SparkDrone", 2, 3 },
+						{ "SparkDrone", 1, 1 },
+					},
+					text = "Beat the bounty jets",
 				},
 			},
 		},

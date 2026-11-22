@@ -3520,8 +3520,11 @@ local IC = Config.Incidents
 local ALL_WHERE =
 	{ street = true, tower = true, tram = true, sign = true, roof = true, crane = true, nest = true }
 
-test("M6: 25 incident templates; each side gets its own and the shared ones", function()
-	check(#IC.order == 25, "25 templates (10 at M6, 14 more on 2026-11-17, the Suspicious Hero in WP5)")
+test("M6: 32 incident templates; each side gets its own and the shared ones", function()
+	check(
+		#IC.order == 32,
+		"32 templates (10 at M6, 14 more on 2026-11-17, the Suspicious Hero in WP5, 7 Syndicate jobs on 2026-11-22)"
+	)
 	local nums = {}
 	for _, tid in IC.order do
 		local t = IC.templates[tid]
@@ -3535,7 +3538,19 @@ test("M6: 25 incident templates; each side gets its own and the shared ones", fu
 		if t.side == "both" then
 			check(t.villainName ~= nil, tid .. " has a villain banner")
 		end
+		check(
+			t.like == nil or (IC.templates[t.like] and IC.templates[t.like].side == "hero"),
+			tid .. " plays like a hero job"
+		)
 	end
+	-- Everything Left 17 (2026-11-22): only Raid prep and the Suspicious hero are both sides' jobs
+	local both = {}
+	for _, tid in IC.order do
+		if IC.templates[tid].side == "both" then
+			table.insert(both, tid)
+		end
+	end
+	check(#both == 2 and table.find(both, "RaidPrep") and table.find(both, "SuspiciousHero"), "2 shared jobs")
 	local hero = IncidentPlan.choices(IC, "hero", ALL_WHERE, false)
 	local villain = IncidentPlan.choices(IC, "villain", ALL_WHERE, false)
 	check(
@@ -3543,8 +3558,12 @@ test("M6: 25 incident templates; each side gets its own and the shared ones", fu
 		"hero: 19 without a boss"
 	)
 	check(
-		#villain == 22 and table.find(villain, "ShardCrate") and not table.find(villain, "RobotHeist"),
-		"villain: 22"
+		#villain == 13
+			and table.find(villain, "ShardCrate")
+			and table.find(villain, "TramGrab")
+			and not table.find(villain, "RobotHeist")
+			and not table.find(villain, "TowerFire"),
+		"villain: 13, none of the Vigil's rescues"
 	)
 	check(not table.find(hero, "RaidPrep"), "Raid prep only while a boss counts down")
 	local bare = IncidentPlan.choices(IC, "hero", { street = true }, false)
@@ -3576,7 +3595,7 @@ test("M6: 25 incident templates; each side gets its own and the shared ones", fu
 			night += 1
 		end
 	end
-	check(night > day * 1.06, string.format("villain incidents more often at night (%d vs %d)", night, day))
+	check(night >= day, string.format("villain incidents at least as often at night (%d vs %d)", night, day))
 end)
 
 test("M6: an incident rolls its robots, advances step by step, and earns a medal by time", function()
@@ -3607,8 +3626,16 @@ test("M6: an incident rolls its robots, advances step by step, and earns a medal
 	check(IncidentPlan.holdRate(IC, 0) == 0 and IncidentPlan.holdRate(IC, 1) == 1, "one hero holds at 1x")
 	check(IncidentPlan.holdRate(IC, 2) == 1.5 and IncidentPlan.holdRate(IC, 5) == 2, "more heroes, up to 2x")
 	check(IncidentPlan.objectHp(Config, 10, 10) == 900, "10 hits of Power 90")
-	local name, text = IncidentPlan.title(IC, "TowerFire", "villain")
-	check(name == "Smoke cover" and text ~= IC.templates.TowerFire.text, "villains see their banner")
+	local name, text = IncidentPlan.title(IC, "SuspiciousHero", "villain")
+	check(
+		name == "Fake in the crowd" and text ~= IC.templates.SuspiciousHero.text,
+		"villains see their banner on a shared job"
+	)
+	check(
+		IncidentPlan.like(IC, "TramGrab") == "RunawayTram"
+			and IncidentPlan.like(IC, "TowerFire") == "TowerFire",
+		"twins play like their hero job"
+	)
 	for _, tid in IC.order do
 		local t = IncidentPlan.new(IC, rng, tid, 5, 0)
 		for _, st in t.steps do

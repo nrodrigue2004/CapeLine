@@ -430,6 +430,13 @@ function IncidentPlan.objectHp(Config: any, hits: number, level: number): number
 	return math.floor(hits * (Config.Stats.power.base + Config.Stats.power.perLevel * level) + 0.5)
 end
 
+-- The template whose special handling an incident gets (2026-11-22, Everything Left 17: a villain twin like
+-- the Syndicate's Tram grab names its hero original with `like`, so the server's tram code runs for it too)
+function IncidentPlan.like(cfg: any, tid: string): string
+	local t = cfg.templates[tid]
+	return if t and t.like then t.like else tid
+end
+
 -- The banner for a side
 function IncidentPlan.title(cfg: any, tid: string, side: string): (string, string)
 	local t = cfg.templates[tid]

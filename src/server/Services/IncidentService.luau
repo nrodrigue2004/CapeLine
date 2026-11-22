@@ -823,7 +823,7 @@ local function startStep(inc: Live)
 		end
 	elseif step.kind == "object" then
 		local hp = IncidentPlan.objectHp(Config, row.hits, robotLevel(inc))
-		local isTram = tid == "RunawayTram"
+		local isTram = IncidentPlan.like(IC, tid) == "RunawayTram"
 		local pos = if isTram then Vector3.new(inc.spot.x, inc.spot.y, inc.spot.z) else here
 		local yaw = if isTram then math.rad(90) else 0
 		inc.object = SiteKit.object(
@@ -1031,7 +1031,7 @@ local function finish(inc: Live, ok: boolean, now: number)
 				end
 			end
 		end
-		if inc.object and inc.plan.tid == "RunawayTram" then
+		if inc.object and IncidentPlan.like(IC, inc.plan.tid) == "RunawayTram" then
 			CitizenService.danger(inc.object.pos.X, inc.object.pos.Z, 40, 6)
 		end
 	end
