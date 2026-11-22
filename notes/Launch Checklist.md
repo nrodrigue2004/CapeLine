@@ -28,6 +28,7 @@
 - [ ] M12 verify Roblox's current AnalyticsService limits (custom event names, events per server per minute, custom field values) against Config.Analytics.budget and the 34 event names in Shared.AnalyticsSchema.
 - [x] M12 balance call: nate kept the current pacing (Credits x1.4, Renown x0.35) until soft launch data (Decisions 2026-11-16).
 - [ ] M12 soft launch (notes/Soft Launch Plan.md): quiet public launch first, no ad spend without a budget nate approves; the kill-or-scale decision at 8 weeks live.
+- [ ] Cold open video (Everything Left 824, 2026-11-22): verify your Roblox account with ID (the Open Cloud video upload answers "IdVerification" until then), then upload art/export/intro/ColdOpen.mp4 as a Video (if Roblox shows any upload fee, that is your call), wait for moderation, and put its id in Config.Story.opening.film.video. Until then the in-engine cold open plays.
 - [ ] Private server price.
 - [ ] Re-check Roblox rules (PvP, free-form creation, rewarded video ads) before launch.
 - [ ] M8 sounds (2026-11-19 sounds pass recorded the Downed heartbeat, revive chime and PvP flag horn; the rest still use shared rows): Downed heartbeat, revive chime, PvP flag horn, overload spark crackle, Crater warning alarm, ping blips (licences checked).

@@ -184,6 +184,8 @@ end
 -- Play one juice action's sound. `at` is a world spot (3D) or nil (2D, on you). opts: pitch, volume
 -- a scene's own track while it plays (the intro film: Fx.IntroFilm), nil: the world picks
 AudioController.musicOverride = nil :: string?
+-- (EL 824) the music fades out while a video with its own sound plays (Fx.IntroFilm's cold open)
+AudioController.musicHush = false
 -- (first-30, context music) set at boot (init.client): what is going on now, for Shared.MusicPlan (the menu, the
 -- prologue's beat, a cutscene, an HQ, the deep, a mission, the last hit); the boss, the night and the override are
 -- filled in here
@@ -378,8 +380,13 @@ local function track(name: string): Sound?
 	return snd
 end
 
+local hushed = false
+
 local function level(name: string): number
 	local spec = A.music[name]
+	if AudioController.musicHush then
+		return 0
+	end
 	return (spec and spec.volume or 0.4) * (if ducked then A.music.duck else 1)
 end
 
@@ -444,8 +451,9 @@ local function musicTick()
 		switch(want)
 	end
 	local d = os.clock() < duckUntil
-	if d ~= ducked then
+	if d ~= ducked or AudioController.musicHush ~= hushed then
 		ducked = d
+		hushed = AudioController.musicHush
 		local t = tracks[currentTrack]
 		if t then
 			TweenService:Create(t, TweenInfo.new(0.3), { Volume = level(currentTrack) }):Play()

@@ -1595,6 +1595,10 @@ return {
 				descend = true,
 				tunnel = true,
 			},
+			-- (2026-11-22, nate: "the prologue still has issues maybe we do the movie plus taps") only these beats
+			-- keep their prompts: the Spark (SHIELD or SMASH), the big leap (JUMP) and the suit (SUIT UP); every other
+			-- beat to the subway plays as film (PrologueCine.beat drops its prompts)
+			keep = { spark = true, leap = true, suit = true },
 			lead = 0.6,
 			-- (first-30, nate's playtest 2026-11-20: "Qtes shouldn't be timed in prologue") every prompt waits for
 			-- its press: no window runs out, a wrong key is ignored, nothing is missed. While a prompt waits the
@@ -1673,6 +1677,11 @@ return {
 			-- (nate's playtest 2026-11-21) the cold open's CAPELINE slam holds `hold` s, then fades and is gone in
 			-- `out` s (outline too), before the world's exposition shots start
 			titleHold = { hold = 1.2, out = 0.35 },
+			-- (EL 824, nate 2026-11-22: "Pre-rendered video") the cold open's video (art/export/intro/ColdOpen.mp4 from
+			-- art/blender/coldopen.py): 0 until nate's Roblox account is ID verified and the upload is approved;
+			-- then Fx.IntroFilm plays it for the first coldOpen seconds and the in-engine cold open is the fallback
+			video = 0,
+			videoVolume = 1,
 			on = true,
 			seconds = 45,
 			reach = 320,

@@ -284,170 +284,170 @@ local Audio = {
 	-- its element's own recording (clip "<Path>_<moment>"); the built-in fallbacks below play only without an atlas id.
 	-- Weapon sounds by the weapon's look (list-combat 2026-11-20, checklist 202: "weapon sounds for each family (slash,
 	-- clang, shot)"; Config.Fx.weaponLooks): the swing or shot on every move (basics too) and the hit, on top of
-	-- the shared hit thud. Recorded clips from the atlases (blades cut, clubs clang, guns bang, bows twang); a
-	-- new recording per look can replace a row's `clip` later.
+	-- the shared hit thud. Since 2026-11-22 every look has its own two recordings in the Weapons atlas
+	-- (art/audio/build.py build_weapons, clips W_<look>_<moment>): blades cut, clubs clang, blasters zap, bows twang.
 	weapons = {
 		fists = {
-			cast = s("swoosh.wav", 0.22, 1.25, { clip = "Martial_cast", range = 70, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.1, { clip = "Martial_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.22, 1.25, { clip = "W_fists_cast", range = 70, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.1, { clip = "W_fists_hit", range = 80, vary = 0.1 }),
 		},
 		edge = {
-			cast = s("swoosh.wav", 0.26, 1.3, { clip = "Blade_cast", range = 80, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.32, 1.1, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 1.3, { clip = "W_edge_cast", range = 80, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.32, 1.1, { clip = "W_edge_hit", range = 90, vary = 0.1 }),
 		},
 		heavy = {
-			cast = s("swoosh.wav", 0.3, 0.75, { clip = "Blade_cast", range = 100, vary = 0.06 }),
-			hit = s("action_jump_land.mp3", 0.4, 0.7, { clip = "heavy", range = 120, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.3, 0.75, { clip = "W_heavy_cast", range = 100, vary = 0.06 }),
+			hit = s("action_jump_land.mp3", 0.4, 0.7, { clip = "W_heavy_hit", range = 120, vary = 0.08 }),
 		},
 		blunt = {
-			cast = s("swoosh.wav", 0.26, 0.8, { clip = "basic", range = 90, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.38, 0.7, { clip = "clank", range = 110, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 0.8, { clip = "W_blunt_cast", range = 90, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.38, 0.7, { clip = "W_blunt_hit", range = 110, vary = 0.1 }),
 		},
 		pole = {
-			cast = s("swoosh.wav", 0.24, 1.0, { clip = "Blade_cast", range = 80, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.0, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.0, { clip = "W_pole_cast", range = 80, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.0, { clip = "W_pole_hit", range = 90, vary = 0.1 }),
 		},
 		shield = {
-			cast = s("swoosh.wav", 0.22, 0.85, { clip = "basic", range = 80, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.4, 0.8, { clip = "clank", range = 100, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.22, 0.85, { clip = "W_shield_cast", range = 80, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.4, 0.8, { clip = "W_shield_hit", range = 100, vary = 0.08 }),
 		},
 		shot = {
-			cast = s("clickfast.wav", 0.32, 1.0, { clip = "Gunslinger_cast", range = 160, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.28, 1.2, { clip = "Gunslinger_hit", range = 90, vary = 0.1 }),
+			cast = s("clickfast.wav", 0.32, 1.0, { clip = "W_shot_cast", range = 160, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.28, 1.2, { clip = "W_shot_hit", range = 90, vary = 0.1 }),
 		},
 		arrow = {
-			cast = s("swoosh.wav", 0.24, 1.5, { clip = "Blade_cast", range = 110, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.28, 1.4, { clip = "Blade_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.5, { clip = "W_arrow_cast", range = 110, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.4, { clip = "W_arrow_hit", range = 80, vary = 0.1 }),
 		},
 		thrown = {
-			cast = s("swoosh.wav", 0.24, 1.2, { clip = "Blade_cast", range = 100, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.32, 1.0, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.2, { clip = "W_thrown_cast", range = 100, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.32, 1.0, { clip = "W_thrown_hit", range = 90, vary = 0.1 }),
 		},
 		tether = {
-			cast = s("swoosh.wav", 0.26, 1.6, { clip = "Blade_cast", range = 90, vary = 0.12 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.3, { clip = "Martial_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 1.6, { clip = "W_tether_cast", range = 90, vary = 0.12 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.3, { clip = "W_tether_hit", range = 80, vary = 0.1 }),
 		},
 		-- the arsenal 4 (2026-11-21): the Trident splashes, the scepter hums, the cards flick, Skyrend booms
 		tide = {
-			cast = s("swoosh.wav", 0.26, 0.95, { clip = "Tide_cast", range = 90, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.32, 1.0, { clip = "Tide_hit", range = 100, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 0.95, { clip = "W_tide_cast", range = 90, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.32, 1.0, { clip = "W_tide_hit", range = 100, vary = 0.1 }),
 		},
 		arcane = {
-			cast = s("swoosh.wav", 0.24, 1.3, { clip = "Mind_cast", range = 110, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.28, 1.2, { clip = "Mind_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.3, { clip = "W_arcane_cast", range = 110, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.2, { clip = "W_arcane_hit", range = 90, vary = 0.1 }),
 		},
 		cards = {
-			cast = s("swoosh.wav", 0.22, 1.7, { clip = "Blade_cast", range = 90, vary = 0.14 }),
-			hit = s("clickfast.wav", 0.28, 1.4, { clip = "Light_hit", range = 80, vary = 0.12 }),
+			cast = s("swoosh.wav", 0.22, 1.7, { clip = "W_cards_cast", range = 90, vary = 0.14 }),
+			hit = s("clickfast.wav", 0.28, 1.4, { clip = "W_cards_hit", range = 80, vary = 0.12 }),
 		},
 		colossal = {
-			cast = s("swoosh.wav", 0.32, 0.6, { clip = "Blade_cast", range = 120, vary = 0.06 }),
-			hit = s("action_jump_land.mp3", 0.42, 0.6, { clip = "heavy", range = 140, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.32, 0.6, { clip = "W_colossal_cast", range = 120, vary = 0.06 }),
+			hit = s("action_jump_land.mp3", 0.42, 0.6, { clip = "W_colossal_hit", range = 140, vary = 0.08 }),
 		},
 		wind = {
-			cast = s("swoosh.wav", 0.24, 0.9, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("swoosh.wav", 0.26, 1.1, { clip = "Spirit_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 0.9, { clip = "W_wind_cast", range = 90, vary = 0.1 }),
+			hit = s("swoosh.wav", 0.26, 1.1, { clip = "W_wind_hit", range = 80, vary = 0.1 }),
 		},
 		-- the 36 originals each their own (the effects-distinctness pass, 2026-11-21): own clip and pitch per weapon
 		kata = { -- Martial Arts
-			cast = s("swoosh.wav", 0.25, 1.4, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.25, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.4, { clip = "W_kata_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.25, { clip = "W_kata_hit", range = 90, vary = 0.1 }),
 		},
 		gauntlet = { -- Power Gauntlets
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Pulse_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.8, { clip = "Pulse_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_gauntlet_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.8, { clip = "W_gauntlet_hit", range = 90, vary = 0.1 }),
 		},
 		striker = { -- Strikers
-			cast = s("swoosh.wav", 0.25, 1.2, { clip = "Fire_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.95, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.2, { clip = "W_striker_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.95, { clip = "W_striker_hit", range = 90, vary = 0.1 }),
 		},
 		katana = { -- Katana
-			cast = s("swoosh.wav", 0.25, 1.55, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.35, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.55, { clip = "W_katana_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.35, { clip = "W_katana_hit", range = 90, vary = 0.1 }),
 		},
 		hatchet = { -- Hand Axe
-			cast = s("swoosh.wav", 0.25, 1.05, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.1, { clip = "Earth_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.05, { clip = "W_hatchet_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.1, { clip = "W_hatchet_hit", range = 90, vary = 0.1 }),
 		},
 		baton = { -- Baton
-			cast = s("swoosh.wav", 0.25, 1.2, { clip = "Volt_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.15, { clip = "Volt_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.2, { clip = "W_baton_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { clip = "W_baton_hit", range = 90, vary = 0.1 }),
 		},
 		dagger = { -- Dagger
-			cast = s("swoosh.wav", 0.25, 1.35, { clip = "Shadow_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.3, { clip = "Shadow_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.35, { clip = "W_dagger_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.3, { clip = "W_dagger_hit", range = 90, vary = 0.1 }),
 		},
 		greataxe = { -- Great Axe
-			cast = s("swoosh.wav", 0.25, 0.8, { clip = "Frost_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.75, { clip = "Frost_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.8, { clip = "W_greataxe_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.75, { clip = "W_greataxe_hit", range = 90, vary = 0.1 }),
 		},
 		warhammer = { -- Warhammer
-			cast = s("swoosh.wav", 0.25, 0.75, { clip = "Titan_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.7, { clip = "Volt_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.75, { clip = "W_warhammer_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.7, { clip = "W_warhammer_hit", range = 90, vary = 0.1 }),
 		},
 		scythe = { -- Scythe
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "Spirit_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_scythe_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_scythe_hit", range = 90, vary = 0.1 }),
 		},
 		staff = { -- Bo Staff
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "basic", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_staff_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_staff_hit", range = 90, vary = 0.1 }),
 		},
 		twin = { -- Twin Blades
-			cast = s("swoosh.wav", 0.25, 1.45, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.5, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.45, { clip = "W_twin_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.5, { clip = "W_twin_hit", range = 90, vary = 0.1 }),
 		},
 		claws = { -- Claws
-			cast = s("swoosh.wav", 0.25, 1.3, { clip = "Juggernaut_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "Juggernaut_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.3, { clip = "W_claws_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_claws_hit", range = 90, vary = 0.1 }),
 		},
 		sai = { -- Sai
-			cast = s("swoosh.wav", 0.25, 1.25, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.4, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.25, { clip = "W_sai_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.4, { clip = "W_sai_hit", range = 90, vary = 0.1 }),
 		},
 		tonfa = { -- Tonfa
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "basic", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_tonfa_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_tonfa_hit", range = 90, vary = 0.1 }),
 		},
 		chucks = { -- Nunchucks
-			cast = s("swoosh.wav", 0.25, 1.6, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.25, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.6, { clip = "W_chucks_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.25, { clip = "W_chucks_hit", range = 90, vary = 0.1 }),
 		},
 		tower = { -- Tower Shield
-			cast = s("swoosh.wav", 0.25, 0.9, { clip = "Titan_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.65, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.9, { clip = "W_tower_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.65, { clip = "W_tower_hit", range = 90, vary = 0.1 }),
 		},
 		knight = { -- Sword and Shield
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "Light_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.0, { clip = "Light_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_knight_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.0, { clip = "W_knight_hit", range = 90, vary = 0.1 }),
 		},
 		twinGun = { -- Twin Blasters
-			cast = s("swoosh.wav", 0.25, 1.25, { clip = "Gunslinger_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "Fire_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.25, { clip = "W_twinGun_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_twinGun_hit", range = 90, vary = 0.1 }),
 		},
 		rifle = { -- Blaster Rifle
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Gunslinger_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "Light_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_rifle_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_rifle_hit", range = 90, vary = 0.1 }),
 		},
 		crossbow = { -- Crossbow
-			cast = s("swoosh.wav", 0.25, 0.9, { clip = "Gadgeteer_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.05, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.9, { clip = "W_crossbow_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.05, { clip = "W_crossbow_hit", range = 90, vary = 0.1 }),
 		},
 		cannon = { -- Arm Cannon
-			cast = s("swoosh.wav", 0.25, 0.7, { clip = "Pulse_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.95, { clip = "grenadeBoom", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.7, { clip = "W_cannon_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.95, { clip = "W_cannon_hit", range = 90, vary = 0.1 }),
 		},
 		yoyo = { -- Yo-yo
-			cast = s("swoosh.wav", 0.25, 1.8, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.1, { clip = "pop", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.8, { clip = "W_yoyo_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.1, { clip = "W_yoyo_hit", range = 90, vary = 0.1 }),
 		},
 		dart = { -- Rope Dart
-			cast = s("swoosh.wav", 0.25, 1.4, { clip = "Fire_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.3, { clip = "Fire_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.4, { clip = "W_dart_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.3, { clip = "W_dart_hit", range = 90, vary = 0.1 }),
 		},
 		rang = { -- Boomerang
-			cast = s("swoosh.wav", 0.25, 1.3, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.15, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.3, { clip = "W_rang_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { clip = "W_rang_hit", range = 90, vary = 0.1 }),
 		},
 	},
 	paths = {
@@ -535,297 +535,117 @@ local Audio = {
 			hit = s("action_jump_land.mp3", 0.5, 0.75, { range = 100, vary = 0.1 }),
 			charge = s("action_get_up.mp3", 0.35, 0.45, { range = 60 }),
 		},
-		-- Beast (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Beast"],
+		-- Beast (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (art/audio/build.py P["Beast"],
 		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
 		-- sounds like itself: a low growled swoosh, the boss roar for the super, heavy punches pitched up, a deep rumble
 		Beast = {
-			cast = s(
-				"swoosh.wav",
-				0.55,
-				0.7,
-				{ range = 110, vary = 0.08, clip = "Martial_cast", clipPitch = 0.72 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "bossPhase", clipPitch = 1.15 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				1.3,
-				{ range = 90, vary = 0.1, clip = "Titan_hit", clipPitch = 1.3 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.35,
-				0.6,
-				{ range = 60, clip = "Colossus_charge", clipPitch = 1.45 }
-			),
+			cast = s("swoosh.wav", 0.55, 0.7, { range = 110, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280 }),
+			hit = s("action_jump_land.mp3", 0.5, 1.3, { range = 90, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.35, 0.6, { range = 60 }),
 		},
-		-- Nature (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Nature"],
+		-- Nature (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (art/audio/build.py P["Nature"],
 		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
 		-- sounds like itself: an airy rustle for casts, a deep groaning rumble for Elderwood Rising, a woody knock
 		-- for hits, a soft rising hum for the charge
 		Nature = {
-			cast = s(
-				"swoosh.wav",
-				0.5,
-				1.2,
-				{ range = 100, vary = 0.08, clip = "Spirit_cast", clipPitch = 1.3 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "Earth_super", clipPitch = 0.8 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.4,
-				{ range = 80, vary = 0.1, clip = "Earth_hit", clipPitch = 1.4 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.9,
-				{ range = 60, clip = "Spirit_charge", clipPitch = 0.8 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.2, { range = 100, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.4, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.9, { range = 60 }),
 		},
-		-- Time (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a clock's tick and tock, a great
+		-- Time (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a clock's tick and tock, a great
 		-- bell for Zero Hour, a winding spring for the charge; art/audio/build.py P["Time"], then a Hits upload;
 		-- Tasks.md), it plays other recordings at its own pitch: a low bright ping for casts, a deep slow bell for Zero
 		-- Hour, a high dry tick for hits, a low rising wind-up for the charge
 		Time = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.35,
-				0.7,
-				{ range = 100, vary = 0.06, clip = "Light_cast", clipPitch = 0.7 }
-			),
-			super = s(
-				"electronicpingshort.wav",
-				0.9,
-				0.4,
-				{ range = 280, clip = "Light_super", clipPitch = 0.5 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				1.9,
-				{ range = 80, vary = 0.1, clip = "Mind_hit", clipPitch = 1.6 }
-			),
-			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60, clip = "Mind_charge", clipPitch = 0.6 }),
+			cast = s("electronicpingshort.wav", 0.35, 0.7, { range = 100, vary = 0.06 }),
+			super = s("electronicpingshort.wav", 0.9, 0.4, { range = 280 }),
+			hit = s("electronicpingshort.wav", 0.3, 1.9, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60 }),
 		},
-		-- Dark (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a wet ink splat, a deep hollow
+		-- Dark (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a wet ink splat, a deep hollow
 		-- swallow for the casts, a vast low crunch for the Nightfall hand, a creaking pull for the charge;
 		-- art/audio/build.py P["Dark"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch: Shadow's
 		-- cast and hit far lower and slower, Earth's super deep for the hand, Mind's charge lowest of all
 		Dark = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				0.62,
-				{ range = 100, vary = 0.06, clip = "Shadow_cast", clipPitch = 0.62 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.95,
-				0.35,
-				{ range = 300, clip = "Earth_super", clipPitch = 0.55 }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.32,
-				0.72,
-				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 0.72 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.45,
-				{ range = 60, clip = "Mind_charge", clipPitch = 0.45 }
-			),
+			cast = s("swoosh.wav", 0.4, 0.62, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.95, 0.35, { range = 300 }),
+			hit = s("action_jump_land.mp3", 0.32, 0.72, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.45, { range = 60 }),
 		},
-		-- Sound (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a hand clap's pop, a sub-bass
+		-- Sound (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a hand clap's pop, a sub-bass
 		-- drop, a sonic boom, a shriek with glass breaking, a tuning fork's hum, a sonar ping, a speaker's thump;
 		-- art/audio/build.py P["Sound"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
 		-- Every Sound move also has its own row (Config.Audio.moves below), which plays in place of these; these stay
 		-- for the evil twin's shots and anything with no move of its own.
 		Sound = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.35,
-				{ range = 100, vary = 0.06, clip = "Pulse_cast", clipPitch = 1.35 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.5,
-				{ range = 280, clip = "Titan_super", clipPitch = 0.7 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				0.8,
-				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 0.75 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.5,
-				{ range = 60, clip = "Volt_charge", clipPitch = 0.5 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.35, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.5, { range = 280 }),
+			hit = s("clickfast.wav", 0.3, 0.8, { range = 80, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.5, { range = 60 }),
 		},
-		-- Morph (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rubbery stretch-and-pop for the
+		-- Morph (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a rubbery stretch-and-pop for the
 		-- morph burst, a wet sucker smack for the tendrils, a huge layered creature roar and hoof thunder for the
 		-- Chimera, a creaking tendril pull for the charge; art/audio/build.py P["Morph"], then a Hits upload; Tasks.md),
 		-- it plays other recordings at its own pitch: the Martial cast brighter (a pop), the boss roar lower (the
 		-- Chimera), the Brawler's hit lower and the Size path's charge brighter
 		Morph = {
-			cast = s(
-				"swoosh.wav",
-				0.5,
-				1.18,
-				{ range = 100, vary = 0.08, clip = "Martial_cast", clipPitch = 1.18 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.8, { range = 300, clip = "bossPhase", clipPitch = 0.82 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				0.88,
-				{ range = 85, vary = 0.1, clip = "Titan_hit", clipPitch = 0.88 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.32,
-				1.2,
-				{ range = 60, clip = "Colossus_charge", clipPitch = 1.2 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.18, { range = 100, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.8, { range = 300 }),
+			hit = s("action_jump_land.mp3", 0.45, 0.88, { range = 85, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.32, 1.2, { range = 60 }),
 		},
-		-- Reality (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a paper rip, a cartoon pop and
+		-- Reality (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a paper rip, a cartoon pop and
 		-- boing, a rubber duck's squeak, a pencil scribble, a glitchy digital stutter, a giant page turning;
 		-- art/audio/build.py P["Reality"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
 		-- Every Reality move also has its own row (Config.Audio.moves), which plays in place of these.
 		Reality = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.55,
-				{ range = 100, vary = 0.06, clip = "Spirit_cast", clipPitch = 1.55 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				0.62,
-				{ range = 280, clip = "Light_super", clipPitch = 0.62 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				1.15,
-				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 1.15 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				1.25,
-				{ range = 60, clip = "Mind_charge", clipPitch = 1.25 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.55, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.8, 0.62, { range = 280 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 1.25, { range = 60 }),
 		},
-		-- Magnetism (id Magnet, 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a deep magnetic
+		-- Magnetism (id Magnet, 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a deep magnetic
 		-- hum, metal clanking and snapping together, filings hissing, scrap crumpling; art/audio/build.py P["Magnet"],
 		-- then a Hits upload; Tasks.md), it plays other recordings at its own pitch: a low electric whirr for casts,
 		-- the metal clank for hits, the deepest boom for the crush. Every Magnetism move also has its own row
 		-- (Config.Audio.moves below).
-		-- Energy (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rising plasma whine, a deep
+		-- Energy (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a rising plasma whine, a deep
 		-- kinetic thoom, a crackling release, a white-hot roar; art/audio/build.py P["Energy"], then a Hits upload;
 		-- Tasks.md), it plays other recordings at its own pitch: a bright charge whine for casts, a block's thump for
 		-- hits, a deep boom for the nova. Every Energy move also has its own row (Config.Audio.moves below).
 		Energy = {
-			cast = s(
-				"swoosh.wav",
-				0.45,
-				1.21,
-				{ range = 100, vary = 0.06, clip = "Light_charge", clipPitch = 1.21 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.43,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.43 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				1.37,
-				{ range = 85, vary = 0.1, clip = "block", clipPitch = 1.37 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.77,
-				{ range = 60, clip = "Mind_charge", clipPitch = 0.77 }
-			),
+			cast = s("swoosh.wav", 0.45, 1.21, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.43, { range = 300 }),
+			hit = s("clickfast.wav", 0.35, 1.37, { range = 85, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.77, { range = 60 }),
 		},
 		Magnet = {
-			cast = s(
-				"swoosh.wav",
-				0.45,
-				0.83,
-				{ range = 100, vary = 0.06, clip = "Gadgeteer_super", clipPitch = 0.83 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.37,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.37 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				0.93,
-				{ range = 85, vary = 0.1, clip = "clank", clipPitch = 0.93 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.62,
-				{ range = 60, clip = "Light_charge", clipPitch = 0.62 }
-			),
+			cast = s("swoosh.wav", 0.45, 0.83, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.37, { range = 300 }),
+			hit = s("clickfast.wav", 0.35, 0.93, { range = 85, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.62, { range = 60 }),
 		},
-		-- Mimic (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a liquid-metal gloop and shlink, a
+		-- Mimic (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a liquid-metal gloop and shlink, a
 		-- mirror's ring, a copy-scan's digital sweep, a giant chrome splash; art/audio/build.py P["Mimic"], then a Hits
 		-- upload; Tasks.md), it plays other recordings at its own pitch. Every Mimic move also has its own row
 		-- (Config.Audio.moves), which plays in place of these.
 		Mimic = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.27,
-				{ range = 100, vary = 0.06, clip = "Tide_cast", clipPitch = 1.27 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				0.71,
-				{ range = 280, clip = "Tide_super", clipPitch = 0.71 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				0.83,
-				{ range = 80, vary = 0.1, clip = "Frost_hit", clipPitch = 0.83 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.93,
-				{ range = 60, clip = "Blade_charge", clipPitch = 0.93 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.27, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.8, 0.71, { range = 280 }),
+			hit = s("electronicpingshort.wav", 0.3, 0.83, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.93, { range = 60 }),
 		},
-		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
+		-- Space (id Pulse, the rework 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a portal's
 		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
 		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright
 		-- glassy ping for hits (star shards), a falling hum for the charge
 		Pulse = {
-			cast = s("action_falling.mp3", 0.45, 0.75, { range = 100, vary = 0.08 }),
-			super = s("action_falling.mp3", 0.95, 0.2, { range = 260 }),
-			hit = s("electronicpingshort.wav", 0.3, 1.25, { range = 80, vary = 0.1 }),
-			charge = s("action_falling.mp3", 0.3, 0.8, { range = 60 }),
+			cast = s("action_falling.mp3", 0.45, 0.75, { range = 100, vary = 0.08, clip = "Space_cast" }),
+			super = s("action_falling.mp3", 0.95, 0.2, { range = 260, clip = "Space_super" }),
+			hit = s("electronicpingshort.wav", 0.3, 1.25, { range = 80, vary = 0.1, clip = "Space_hit" }),
+			charge = s("action_falling.mp3", 0.3, 0.8, { range = 60, clip = "Space_charge" }),
 		},
 		Mind = {
 			cast = s("electronicpingshort.wav", 0.35, 0.9, { range = 100, vary = 0.08 }),
@@ -833,15 +653,15 @@ local Audio = {
 			hit = s("electronicpingshort.wav", 0.3, 1.15, { range = 80, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.25, 0.75, { range = 60 }),
 		},
-		-- Soul (id Spirit, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a ghostly
+		-- Soul (id Spirit, the rework 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a ghostly
 		-- moan, a core torn loose with a crackle, the colossus's slam; art/audio/build.py, then a Hits upload;
 		-- Tasks.md), it plays the old Spirit sounds at its own pitch: a hollow rising wail for casts, a deep moan for
 		-- Soul Colossus, a breathy whoosh for hits, a low ghostly rise for the charge
 		Spirit = {
-			cast = s("action_get_up.mp3", 0.45, 1.1, { range = 100, vary = 0.08 }),
-			super = s("action_get_up.mp3", 0.95, 0.45, { range = 260 }),
-			hit = s("swoosh.wav", 0.35, 1.35, { range = 80, vary = 0.1 }),
-			charge = s("action_get_up.mp3", 0.3, 1.2, { range = 60 }),
+			cast = s("action_get_up.mp3", 0.45, 1.1, { range = 100, vary = 0.08, clip = "Soul_cast" }),
+			super = s("action_get_up.mp3", 0.95, 0.45, { range = 260, clip = "Soul_super" }),
+			hit = s("swoosh.wav", 0.35, 1.35, { range = 80, vary = 0.1, clip = "Soul_hit" }),
+			charge = s("action_get_up.mp3", 0.3, 1.2, { range = 60, clip = "Soul_charge" }),
 		},
 		Light = {
 			cast = s("electronicpingshort.wav", 0.35, 1.7, { range = 100, vary = 0.08 }),
@@ -856,552 +676,192 @@ local Audio = {
 	-- (once per use), and the moments its own effects fire (Fx.SoundFx: Bassquake's ring on every beat, Resonance's
 	-- shatter as it ends). Each is its own recording at its own pitch; `boom` rows duck the city bed and the music
 	-- for a moment (AudioController, like the big booms in mix.duck). No row is louder than moveCap, and the Effects
-	-- slider (default 5) and the bus compressor sit over them all. PLACEHOLDER SOUND: until the Sound path's own
+	-- slider (default 5) and the bus compressor sit over them all. Own clips since 2026-11-22 (build.py build_moves); was, until the Sound path's own
 	-- recordings are mixed (Tasks.md lists what to record), each plays another recording at its own pitch.
 	moveCap = 0.8,
 	moves = {
 		SonicClap = {
-			cast = s("clickfast.wav", 0.35, 1.6, { range = 90, vary = 0.1, clip = "block", clipPitch = 1.6 }),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				0.6,
-				{ range = 80, vary = 0.1, clip = "Volt_hit", clipPitch = 0.6 }
-			),
+			cast = s("clickfast.wav", 0.35, 1.6, { range = 90, vary = 0.1 }),
+			hit = s("electronicpingshort.wav", 0.3, 0.6, { range = 80, vary = 0.1 }),
 		},
 		Supersonic = {
-			cast = s("swoosh.wav", 0.6, 1.7, { range = 160, clip = "Titan_cast", clipPitch = 1.7 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.4,
-				{ range = 100, vary = 0.08, clip = "throwLand", clipPitch = 1.4 }
-			),
+			cast = s("swoosh.wav", 0.6, 1.7, { range = 160 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.4, { range = 100, vary = 0.08 }),
 		},
 		BassDrop = {
-			cast = s(
-				"action_jump_land.mp3",
-				0.75,
-				1.3,
-				{ range = 180, clip = "Colossus_super", clipPitch = 1.3, boom = true }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				0.55,
-				{ range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 0.55 }
-			),
+			cast = s("action_jump_land.mp3", 0.75, 1.3, { range = 180, boom = true }),
+			hit = s("action_jump_land.mp3", 0.45, 0.55, { range = 90, vary = 0.08 }),
 		},
 		ShatterShriek = {
-			cast = s("swoosh.wav", 0.55, 1.6, { range = 140, clip = "Frost_super", clipPitch = 1.6 }),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				1.3,
-				{ range = 100, vary = 0.1, clip = "shatter", clipPitch = 1.3 }
-			),
+			cast = s("swoosh.wav", 0.55, 1.6, { range = 140 }),
+			hit = s("clickfast.wav", 0.45, 1.3, { range = 100, vary = 0.1 }),
 		},
 		Resonance = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.4,
-				0.45,
-				{ range = 120, clip = "Light_charge", clipPitch = 0.45 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.25,
-				1.3,
-				{ range = 80, vary = 0.08, clip = "Mind_charge", clipPitch = 1.3 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				1.2,
-				{ range = 220, clip = "Juggernaut_super", clipPitch = 1.2, boom = true }
-			),
+			cast = s("electronicpingshort.wav", 0.4, 0.45, { range = 120 }),
+			hit = s("electronicpingshort.wav", 0.25, 1.3, { range = 80, vary = 0.08 }),
+			done = s("action_jump_land.mp3", 0.8, 1.2, { range = 220, boom = true }),
 		},
 		EchoPulse = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				0.7,
-				{ range = 160, clip = "aimLock", clipPitch = 0.7 }
-			),
-			hit = s("clickfast.wav", 0.3, 1.5, { range = 90, vary = 0.08, clip = "reveal", clipPitch = 1.5 }),
+			cast = s("electronicpingshort.wav", 0.45, 0.7, { range = 160 }),
+			hit = s("clickfast.wav", 0.3, 1.5, { range = 90, vary = 0.08 }),
 		},
 		SonicShield = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.5,
-				1.5,
-				{ range = 120, clip = "Gadgeteer_super", clipPitch = 1.5 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.35,
-				0.8,
-				{ range = 90, vary = 0.08, clip = "perfectBlock", clipPitch = 0.8 }
-			),
+			cast = s("electronicpingshort.wav", 0.5, 1.5, { range = 120 }),
+			hit = s("electronicpingshort.wav", 0.35, 0.8, { range = 90, vary = 0.08 }),
 		},
 		Bassquake = {
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.45,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.45, boom = true }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				0.5,
-				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.5 }
-			),
-			ring = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.6,
-				{ range = 260, vary = 0.04, clip = "clash", clipPitch = 0.6, boom = true }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.4,
-				{ range = 300, clip = "Colossus_hit", clipPitch = 0.4, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.8, 0.45, { range = 300, boom = true }),
+			hit = s("action_jump_land.mp3", 0.5, 0.5, { range = 120, vary = 0.06 }),
+			ring = s("action_jump_land.mp3", 0.7, 0.6, { range = 260, vary = 0.04, boom = true }),
+			done = s("action_jump_land.mp3", 0.8, 0.4, { range = 300, boom = true }),
 		},
-		-- Reality (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a panel's pop, a pencil scribble,
+		-- Reality (2026-11-21; own clips since 2026-11-22, build.py build_moves): a panel's pop, a pencil scribble,
 		-- a squeak, a flip's boing, a crash of cartoon metal, a digital stutter, cardboard flapping, the page ripping
 		PanelPop = {
-			cast = s(
-				"clickfast.wav",
-				0.32,
-				1.85,
-				{ range = 90, vary = 0.1, clip = "block", clipPitch = 1.85 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.28,
-				1.45,
-				{ range = 80, vary = 0.1, clip = "Volt_hit", clipPitch = 1.45 }
-			),
+			cast = s("clickfast.wav", 0.32, 1.85, { range = 90, vary = 0.1 }),
+			hit = s("electronicpingshort.wav", 0.28, 1.45, { range = 80, vary = 0.1 }),
 		},
 		UnrealStep = {
-			cast = s("swoosh.wav", 0.5, 1.95, { range = 140, clip = "Titan_cast", clipPitch = 1.95 }),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				0.65,
-				{ range = 90, vary = 0.08, clip = "reveal", clipPitch = 0.65 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.95, { range = 140 }),
+			hit = s("clickfast.wav", 0.3, 0.65, { range = 90, vary = 0.08 }),
 		},
 		RubberReality = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				1.75,
-				{ range = 140, clip = "Gadgeteer_super", clipPitch = 1.75 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.35,
-				2.1,
-				{ range = 90, vary = 0.12, clip = "perfectBlock", clipPitch = 2.1 }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 1.75, { range = 140 }),
+			hit = s("electronicpingshort.wav", 0.35, 2.1, { range = 90, vary = 0.12 }),
 		},
 		FlipPanel = {
-			cast = s("swoosh.wav", 0.5, 0.85, { range = 140, clip = "Frost_super", clipPitch = 0.85 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.4,
-				1.7,
-				{ range = 90, vary = 0.08, clip = "Earth_hit", clipPitch = 1.7 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.75,
-				{ range = 200, clip = "Juggernaut_super", clipPitch = 0.75, boom = true }
-			),
+			cast = s("swoosh.wav", 0.5, 0.85, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.4, 1.7, { range = 90, vary = 0.08 }),
+			done = s("action_jump_land.mp3", 0.7, 0.75, { range = 200, boom = true }),
 		},
 		SketchDrop = {
-			cast = s("clickfast.wav", 0.45, 0.55, { range = 140, clip = "shatter", clipPitch = 0.55 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.6,
-				0.85,
-				{ range = 160, vary = 0.06, clip = "throwLand", clipPitch = 0.85, boom = true }
-			),
+			cast = s("clickfast.wav", 0.45, 0.55, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.6, 0.85, { range = 160, vary = 0.06, boom = true }),
 		},
 		GlitchSlice = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				2.3,
-				{ range = 140, clip = "aimLock", clipPitch = 2.3 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				2.2,
-				{ range = 100, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 2.2 }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 2.3, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 2.2, { range = 100, vary = 0.1 }),
 		},
 		WhatIfDouble = {
-			cast = s("swoosh.wav", 0.45, 0.7, { range = 120, clip = "Pulse_cast", clipPitch = 0.7 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				1.15,
-				{ range = 140, vary = 0.08, clip = "clash", clipPitch = 1.15 }
-			),
+			cast = s("swoosh.wav", 0.45, 0.7, { range = 120 }),
+			hit = s("action_jump_land.mp3", 0.5, 1.15, { range = 140, vary = 0.08 }),
 		},
 		PageTear = {
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				1.3,
-				{ range = 300, clip = "Earth_super", clipPitch = 1.3, boom = true }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				0.45,
-				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.45 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.55,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.55, boom = true }
-			),
+			super = s("action_falling.mp3", 0.8, 1.3, { range = 300, boom = true }),
+			hit = s("clickfast.wav", 0.45, 0.45, { range = 120, vary = 0.06 }),
+			done = s("action_jump_land.mp3", 0.8, 0.55, { range = 300, boom = true }),
 		},
-		-- Magnetism (2026-11-21). PLACEHOLDER SOUND: each move plays another recording at its own pitch until its own
+		-- Magnetism (2026-11-21; own clips since 2026-11-22, build.py build_moves). Was: each move played another recording until its own
 		-- recordings are mixed (Tasks.md): a ringing slug, a plate tearing up, a hauling hum, a polarity snap and clang,
 		-- grinding scrap, plates ripping, a push, the vortex and the crush
 		LodestoneShot = {
-			cast = s(
-				"clickfast.wav",
-				0.35,
-				1.45,
-				{ range = 90, vary = 0.1, clip = "clank", clipPitch = 1.45 }
-			),
-			hit = s("clickfast.wav", 0.3, 1.12, { range = 80, vary = 0.1, clip = "block", clipPitch = 1.12 }),
+			cast = s("clickfast.wav", 0.35, 1.45, { range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.12, { range = 80, vary = 0.1 }),
 		},
 		ScrapSurf = {
-			cast = s("swoosh.wav", 0.55, 0.77, { range = 140, clip = "throwLand", clipPitch = 0.77 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.27,
-				{ range = 100, vary = 0.08, clip = "heavy", clipPitch = 1.27 }
-			),
+			cast = s("swoosh.wav", 0.55, 0.77, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.27, { range = 100, vary = 0.08 }),
 		},
 		Attract = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				0.41,
-				{ range = 140, clip = "Mind_charge", clipPitch = 0.41 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				0.71,
-				{ range = 90, vary = 0.08, clip = "clank", clipPitch = 0.71 }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 0.41, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 0.71, { range = 90, vary = 0.08 }),
 		},
 		PolarityFlip = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				1.63,
-				{ range = 120, clip = "Volt_charge", clipPitch = 1.63 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				0.58,
-				{ range = 100, vary = 0.08, clip = "clash", clipPitch = 0.58 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.79,
-				{ range = 200, clip = "Juggernaut_super", clipPitch = 0.79, boom = true }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 1.63, { range = 120 }),
+			hit = s("clickfast.wav", 0.4, 0.58, { range = 100, vary = 0.08 }),
+			done = s("action_jump_land.mp3", 0.7, 0.79, { range = 200, boom = true }),
 		},
 		ScrapOrbit = {
-			cast = s("swoosh.wav", 0.5, 0.67, { range = 120, clip = "Titan_cast", clipPitch = 0.67 }),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				1.33,
-				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 1.33 }
-			),
+			cast = s("swoosh.wav", 0.5, 0.67, { range = 120 }),
+			hit = s("clickfast.wav", 0.3, 1.33, { range = 80, vary = 0.1 }),
 		},
 		PlateRipper = {
-			cast = s("swoosh.wav", 0.5, 0.57, { range = 140, clip = "Pulse_cast", clipPitch = 0.57 }),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				0.84,
-				{ range = 100, vary = 0.1, clip = "shatter", clipPitch = 0.84 }
-			),
+			cast = s("swoosh.wav", 0.5, 0.57, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 0.84, { range = 100, vary = 0.1 }),
 		},
 		RepelWave = {
-			cast = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.69,
-				{ range = 180, clip = "Titan_super", clipPitch = 0.69, boom = true }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				0.61,
-				{ range = 110, vary = 0.08, clip = "heavy", clipPitch = 0.61 }
-			),
+			cast = s("action_jump_land.mp3", 0.7, 0.69, { range = 180, boom = true }),
+			hit = s("action_jump_land.mp3", 0.5, 0.61, { range = 110, vary = 0.08 }),
 		},
 		IronMaelstrom = {
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.33,
-				{ range = 300, clip = "bossPhase", clipPitch = 0.33, boom = true }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				0.47,
-				{ range = 120, vary = 0.06, clip = "clank", clipPitch = 0.47 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.31,
-				{ range = 300, clip = "Colossus_super", clipPitch = 0.31, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.8, 0.33, { range = 300, boom = true }),
+			hit = s("clickfast.wav", 0.45, 0.47, { range = 120, vary = 0.06 }),
+			done = s("action_jump_land.mp3", 0.8, 0.31, { range = 300, boom = true }),
 		},
-		-- Mimic (2026-11-21; PLACEHOLDER SOUND, Tasks.md lists what to record): a stretchy metal boing, a liquid pour,
+		-- Mimic (2026-11-21; own clips since 2026-11-22, build.py build_moves): a stretchy metal boing, a liquid pour,
 		-- a digital scan, a slap and a skin crackle, a blade's shlink and a hammer's clang, a mirror ringing up and
 		-- shattering, a struck-mirror ring, the giant's chrome roar and splash
 		QuicksilverJab = {
-			cast = s(
-				"swoosh.wav",
-				0.32,
-				1.63,
-				{ range = 90, vary = 0.1, clip = "Tide_hit", clipPitch = 1.63 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.28,
-				1.33,
-				{ range = 80, vary = 0.1, clip = "Frost_cast", clipPitch = 1.33 }
-			),
+			cast = s("swoosh.wav", 0.32, 1.63, { range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.33, { range = 80, vary = 0.1 }),
 		},
 		LiquidSlide = {
-			cast = s("swoosh.wav", 0.5, 0.62, { range = 140, clip = "Tide_cast", clipPitch = 0.62 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.4,
-				1.42,
-				{ range = 90, vary = 0.08, clip = "Tide_hit", clipPitch = 1.42 }
-			),
+			cast = s("swoosh.wav", 0.5, 0.62, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.4, 1.42, { range = 90, vary = 0.08 }),
 		},
 		RobotGuise = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				0.77,
-				{ range = 120, clip = "aimLock", clipPitch = 0.77 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				1.17,
-				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 1.17 }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 0.77, { range = 120 }),
+			hit = s("electronicpingshort.wav", 0.3, 1.17, { range = 80, vary = 0.1 }),
 		},
 		MaterialSkin = {
-			cast = s(
-				"action_jump_land.mp3",
-				0.5,
-				1.21,
-				{ range = 140, clip = "Earth_hit", clipPitch = 1.21 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				0.72,
-				{ range = 100, vary = 0.08, clip = "block", clipPitch = 0.72 }
-			),
-			done = s("clickfast.wav", 0.5, 0.58, { range = 140, clip = "shatter", clipPitch = 0.58 }),
+			cast = s("action_jump_land.mp3", 0.5, 1.21, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 0.72, { range = 100, vary = 0.08 }),
+			done = s("clickfast.wav", 0.5, 0.58, { range = 140 }),
 		},
 		BladeArms = {
-			cast = s("swoosh.wav", 0.5, 1.12, { range = 140, clip = "Blade_cast", clipPitch = 1.12 }),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				1.36,
-				{ range = 110, vary = 0.08, clip = "Blade_hit", clipPitch = 1.36 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.12, { range = 140 }),
+			hit = s("clickfast.wav", 0.45, 1.36, { range = 110, vary = 0.08 }),
 		},
 		MirrorDouble = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.5,
-				0.91,
-				{ range = 140, clip = "Light_cast", clipPitch = 0.91 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				1.52,
-				{ range = 110, vary = 0.1, clip = "shatter", clipPitch = 1.52 }
-			),
+			cast = s("electronicpingshort.wav", 0.5, 0.91, { range = 140 }),
+			hit = s("clickfast.wav", 0.45, 1.52, { range = 110, vary = 0.1 }),
 		},
 		EchoShot = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				1.44,
-				{ range = 140, clip = "Light_hit", clipPitch = 1.44 }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.08,
-				{ range = 110, vary = 0.08, clip = "clash", clipPitch = 1.08 }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 1.44, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.08, { range = 110, vary = 0.08 }),
 		},
 		GrandMimicry = {
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				0.57,
-				{ range = 300, clip = "Titan_super", clipPitch = 0.57, boom = true }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				0.51,
-				{ range = 120, vary = 0.06, clip = "heavy", clipPitch = 0.51 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.47,
-				{ range = 300, clip = "Tide_super", clipPitch = 0.47, boom = true }
-			),
+			super = s("action_falling.mp3", 0.8, 0.57, { range = 300, boom = true }),
+			hit = s("clickfast.wav", 0.45, 0.51, { range = 120, vary = 0.06 }),
+			done = s("action_jump_land.mp3", 0.8, 0.47, { range = 300, boom = true }),
 		},
-		-- Energy (2026-11-21). PLACEHOLDER SOUND: each move plays another recording at its own pitch until its own
+		-- Energy (2026-11-21; own clips since 2026-11-22, build.py build_moves). Was: each move played another recording until its own
 		-- recordings are mixed (Tasks.md): a plasma flick, a kinetic thoom, a drinking hum and its release, a charged
 		-- pitch and its detonation, a lance's whine, a hex shield's click, a flare, the nova's roar and collapse
 		KineticBolt = {
-			cast = s(
-				"clickfast.wav",
-				0.35,
-				1.57,
-				{ range = 90, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 1.57 }
-			),
-			hit = s("clickfast.wav", 0.3, 1.29, { range = 80, vary = 0.1, clip = "clank", clipPitch = 1.29 }),
+			cast = s("clickfast.wav", 0.35, 1.57, { range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.29, { range = 80, vary = 0.1 }),
 		},
 		PulseBound = {
-			cast = s("swoosh.wav", 0.55, 0.91, { range = 140, clip = "throwLand", clipPitch = 0.91 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.07,
-				{ range = 100, vary = 0.08, clip = "heavy", clipPitch = 1.07 }
-			),
+			cast = s("swoosh.wav", 0.55, 0.91, { range = 140 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.07, { range = 100, vary = 0.08 }),
 		},
 		KineticSink = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				0.53,
-				{ range = 140, clip = "Mind_charge", clipPitch = 0.53 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				0.81,
-				{ range = 90, vary = 0.08, clip = "block", clipPitch = 0.81 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.87,
-				{ range = 200, clip = "Titan_super", clipPitch = 0.87, boom = true }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 0.53, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 0.81, { range = 90, vary = 0.08 }),
+			done = s("action_jump_land.mp3", 0.7, 0.87, { range = 200, boom = true }),
 		},
 		PrimedPitch = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.45,
-				1.17,
-				{ range = 120, clip = "Volt_charge", clipPitch = 1.17 }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				0.73,
-				{ range = 110, vary = 0.08, clip = "heavy", clipPitch = 0.73 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.7,
-				0.67,
-				{ range = 220, clip = "grenadeBoom", clipPitch = 0.67, boom = true }
-			),
+			cast = s("electronicpingshort.wav", 0.45, 1.17, { range = 120 }),
+			hit = s("action_jump_land.mp3", 0.5, 0.73, { range = 110, vary = 0.08 }),
+			done = s("action_jump_land.mp3", 0.7, 0.67, { range = 220, boom = true }),
 		},
 		EnergyLance = {
-			cast = s("swoosh.wav", 0.5, 1.33, { range = 140, clip = "Pulse_cast", clipPitch = 1.33 }),
-			hit = s(
-				"clickfast.wav",
-				0.4,
-				1.19,
-				{ range = 100, vary = 0.1, clip = "shatter", clipPitch = 1.19 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.33, { range = 140 }),
+			hit = s("clickfast.wav", 0.4, 1.19, { range = 100, vary = 0.1 }),
 		},
 		HexBarrier = {
-			cast = s("swoosh.wav", 0.45, 1.11, { range = 120, clip = "Gadgeteer_super", clipPitch = 1.11 }),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				1.43,
-				{ range = 90, vary = 0.1, clip = "block", clipPitch = 1.43 }
-			),
+			cast = s("swoosh.wav", 0.45, 1.11, { range = 120 }),
+			hit = s("clickfast.wav", 0.35, 1.43, { range = 90, vary = 0.1 }),
 		},
 		BurnBright = {
-			cast = s("swoosh.wav", 0.5, 1.23, { range = 120, clip = "Titan_cast", clipPitch = 1.23 }),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				1.61,
-				{ range = 80, vary = 0.1, clip = "clank", clipPitch = 1.61 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.23, { range = 120 }),
+			hit = s("clickfast.wav", 0.35, 1.61, { range = 80, vary = 0.1 }),
 		},
 		GoNova = {
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.41,
-				{ range = 300, clip = "bossPhase", clipPitch = 0.41, boom = true }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.45,
-				0.83,
-				{ range = 120, vary = 0.06, clip = "clash", clipPitch = 0.83 }
-			),
-			done = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.43,
-				{ range = 300, clip = "Colossus_super", clipPitch = 0.43, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.8, 0.41, { range = 300, boom = true }),
+			hit = s("clickfast.wav", 0.45, 0.83, { range = 120, vary = 0.06 }),
+			done = s("action_jump_land.mp3", 0.8, 0.43, { range = 300, boom = true }),
 		},
 		-- the original eleven paths' supers (the distinctness pass, 2026-11-21): each its own sound, a boom that
 		-- ducks the city for its big beat. PLACEHOLDER SOUND: another recording at its own pitch until mixed.

@@ -369,6 +369,17 @@ Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We sh
 1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
 1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
 
+### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
+Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.
+
+1241. Incidents by side: as a hero the radar and map only offer hero jobs; as a villain the 7 Syndicate jobs (Tram Grab, Courier Chase, Turf War, Copycat, Getaway Tow, Cargo Snatch, Bounty Hunters) with their own titles and icons like the hero job they mirror; Raid Prep and Suspicious Hero show for both.
+1242. The 12 newer power paths (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Energy, Mimic, Space, Soul) each sound like themselves on cast, hit, charge and super (no more repitched clips from other paths).
+1243. Every Sound, Reality, Magnetism, Mimic and Energy move has its own cast and hit sound; nothing errors in the Output for a missing clip.
+1244. Weapons: each of the 40 weapon looks has its own swing and hit (a sword rings, a hammer thuds, a bow twangs, the Orb Scepter hums).
+1245. (Skylance's prologue fight moved to the missions lane's Everything Left 827; not in this build, check it in their next place.)
+1246. The prologue plays as a movie with only three taps (the spark, the leap, Suit Up); the other beats play on their own, and the taps work on a phone.
+1247. The cold open, while Config.Story.opening.film.video is 0: the in-engine cold open plays as before. After nate uploads art/export/intro/ColdOpen.mp4 and sets the id: the video fills the screen on PC, phone and tablet (no black side bars on a phone), the music is silent under it, the world's in-engine shots carry on at 13 s with no jump, and SKIP still works.
+
 ### Playtest gaps47: start here (2026-11-22, build playtest-gaps47)
 Everything in gaps46 plus Lane B's side-split content and city art (Everything Left 821, nate: "Just do all of them ... Make sure side quests are interesting though"): project files capeline/Capeline-playtest-gaps47-2026-11-22.rbxl.
 
@@ -2922,7 +2933,7 @@ pins at every spawn, safehouse, beacon and mission site, the ground band, privat
 880. PHONE: on the phone preset play Shrink, Grow, Wild Mend and Apex Rampage with 4 other heroes nearby: smooth frame rate, the tiny outline readable, every Beast and Size move on its touch button (no key needed); the POWERS screen's Beast and Size cards fit.
 881. ICONS: after nate uploads art/export/icons/icons_9.png and puts its id in art/icons/ids.json (then `python3 art/icons/icons.py`), the Beast buttons show their icons (claws, paw pounce, jaws, maul, leaf, bound, frenzy, crowned claws).
 - PLACEHOLDER ART (Shapeshifter): Beast's claw marks, snarl, rampage gouges and the Shrink and Grow rings are part-built shapes plus the effects library's sheets until the VFX pass; the Shrink and Beast cast clips are hand-keyed (HeroMoves) like the rest.
-- PLACEHOLDER SOUND (Beast): Config.Audio.paths.Beast plays other recordings at its own pitch (Martial cast, the boss roar, Titan hits, the Colossus rumble); add P["Beast"] to art/audio/build.py (growls and claw swipes from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Beast): Config.Audio.paths.Beast plays other recordings at its own pitch (Martial cast, the boss roar, Titan hits, the Colossus rumble); add P["Beast"] to art/audio/build.py (growls and claw swipes from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
 - UPLOAD (nate): art/export/icons/icons_9.png (the Beast icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: stealth (2026-11-21)
@@ -2973,7 +2984,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 918. EVIL TWIN: beat-a-hero twin of a Nature player: it fights as a lobber in Nature's look (thorns, petals).
 919. SERVER LOAD: 30 bots with LoadBots, five of them Nature casting Sprout Brood and Elderwood Rising: the server holds 24 minions at most, MinionService stays under 0.5 ms a frame in the micro profiler.
 - PLACEHOLDER ART (Nature): the Sproutling and Elder Treant bodies are part-built (Fx.MinionFx, about 11 parts each) until Blender meshes; the Elderwood tree, the bramble and the root rows are part-built shapes plus the effects library's leaf, petal and pollen sheets until the VFX pass; the Nature cast clips are hand-keyed (HeroMoves) like the rest.
-- PLACEHOLDER SOUND (Nature): Config.Audio.paths.Nature plays other recordings at its own pitch (Spirit cast and charge, Earth super and hit); add P["Nature"] to art/audio/build.py (rustles, wood knocks, creaks from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Nature): Config.Audio.paths.Nature plays other recordings at its own pitch (Spirit cast and charge, Earth super and hit); add P["Nature"] to art/audio/build.py (rustles, wood knocks, creaks from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
 - UPLOAD (nate): art/export/icons/icons_10.png (the Nature icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 ## Studio list: eye beams and Rage (2026-11-21)
 920. EYE BEAMS PICK: open POWERS (L or the POWERS button). Tap BEAMS: HANDS; it turns to BEAMS: EYES (orange) and the notice names your beam powers and says "looks only". Rejoin: the pick is kept. On a phone the button sits full-width above RESPEC/SAVE and is easy to hit.
@@ -3012,7 +3023,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 978. GRAVITY CRUSH: Crush (Pulse) no longer charges (it casts straight away); Repulse still charges.
 979. SERVER LOAD: 30 bots with LoadBots, five of them Time with Rewind and Dilation Dome: TimeService stays under 0.2 ms a frame and EnemyService's shot step does not grow with zones up.
 - PLACEHOLDER ART (Time): the clock faces, cogs, dome, sky clock and afterimages are part-built shapes plus the effects library's sand and chime sheets until the VFX pass (Fx.CombatFx, Fx.AbilityFx, Fx.TimeFx); the Time cast clips are hand-keyed (HeroMoves) like the rest.
-- PLACEHOLDER SOUND (Time): Config.Audio.paths.Time plays other recordings at its own pitch (Light cast and super, Mind hit and charge); add P["Time"] to art/audio/build.py (ticks, chimes, a big bell, sand from the CC0 packs), rebuild the Hits atlas and upload it.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Time): Config.Audio.paths.Time plays other recordings at its own pitch (Light cast and super, Mind hit and charge); add P["Time"] to art/audio/build.py (ticks, chimes, a big bell, sand from the CC0 packs), rebuild the Hits atlas and upload it.
 - UPLOAD (nate): art/export/icons/icons_11.png (the Time icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Space and Soul rework (2026-11-21)
@@ -3037,7 +3048,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1018. LOOKS AND ANIMS: each of the 16 plays its own cast clip (no two the same in a path) and its own icon (once sheet 12 is uploaded); Comic and Anime styles both draw them; the aura shows a teal outline under Spectral Double and soulfire motes under Soul Harvest for others too.
 1019. SERVER LOAD: 30 bots with LoadBots, six of them Space with Portal Gate up and six Soul with Soul Fire and Spectral Double: PortalService's 10 Hz step and CombatService stay under budget, and no hero is pulled back by the speed check after a portal trip.
 - PLACEHOLDER ART (Space and Soul): the portals, pocket sphere, rift, star shards, husk, double, cores, ghost flames and colossus are part-built shapes plus the effects library's stardust and soulfire sheets until the VFX pass (Fx.CombatFx, Fx.AbilityFx, Fx.RiftFx, Fx.SoulFx); the 18 new cast clips are hand-keyed (HeroMoves) like the rest.
-- PLACEHOLDER SOUND (Space and Soul): Config.Audio.paths.Pulse and .Spirit play the old Gravity and Spirit clips at new pitches; add their own (portal hum, glassy fold crack, rift roar; ghostly wail, core crackle, colossus slam) to art/audio/build.py, rebuild the Hits atlas and upload it.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Space and Soul): Config.Audio.paths.Pulse and .Spirit play the old Gravity and Spirit clips at new pitches; add their own (portal hum, glassy fold crack, rift roar; ghostly wail, core crackle, colossus slam) to art/audio/build.py, rebuild the Hits atlas and upload it.
 - UPLOAD (nate): art/export/icons/icons_12.png (the 16 Space and Soul icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 ## Studio list: the arsenal 4 weapons (2026-11-21, Everything Left 801)
 980. WEAPON RACK: the Rack lists Trident (2,500), Orb Scepter (2,500), Trick Cards (2,500) and Skyrend (3,500) for Credits with their icons (after the icons_13 upload) and pictures (after the Thumbs_11 upload); none is Exotic, none in the Robux shop; the creator's free pick offers them too.
@@ -3061,7 +3072,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 998. MESHES: after nate imports the new art/export/Weapons.fbx (all 40 weapons; replace ReplicatedStorage.Art.Weapons) and Claude pulls it, the four show their Blender meshes and baked textures instead of the part fallback; until then the part fallback (PLACEHOLDER ART) shows, with the hero's emblem on the trident's socket, the scepter's collar, the card case and the blade.
 999. SOUNDS AND LOOKS: each new weapon's cast and hit sound plays (tide, arcane, cards, colossal; recordings shared with paths until their own) and each has its own colour and comic words (SPLOOSH!-style for the trident, not the steel power's look).
 - PLACEHOLDER ART (arsenal 4): the signature moments (Fx.WeaponSigFx) are part-built shapes plus the effects library's sheets until the VFX pass; the weapons draw WeaponKit's part fallback until the Weapons.fbx import; the move clips are hand-keyed HeroMoves poses.
-- PLACEHOLDER SOUND (arsenal 4): Config.Audio.weapons tide, arcane, cards and colossal reuse path recordings (Tide, Mind, Blade, Light, heavy).
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (arsenal 4): Config.Audio.weapons tide, arcane, cards and colossal reuse path recordings (Tide, Mind, Blade, Light, heavy).
 - UPLOAD (nate): art/export/icons/icons_13.png (the arsenal 4's icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 - UPLOAD (nate): art/export/thumbs/Thumbs_11.png (the arsenal 4's pictures) with `python3 -I art/thumbs/upload.py`, then `python3 art/thumbs/patch.py --ids`.
 - IMPORT (nate): art/export/Weapons.fbx again (all 40; same steps as "Weapon meshes" above), then Claude pulls art/models/Weapons.rbxm and runs `python3 -I art/upload/meshcheck.py Weapons`.
@@ -3108,7 +3119,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1053. PVP: in the Crater, Dread Pulse only slows, Ink Grasp and Nightfall hold a player at most 0.75 to 1 s and the diminishing returns stop chains; minions never hit a player; the drain off players is small.
 1054. SERVER LOAD: 30 bots with LoadBots, ten of them Dark spamming Umbral Legion, Pitch Veil and Nightfall: never more than 5 minions a hero and 24 a server, at most 32 dark zones, CombatService and MinionService under budget.
 - PLACEHOLDER ART (Dark): the ink pieces, tendrils, eyes, smoke dome, giant hand, shadow soldiers and ink-bone brutes are part-built shapes (CombatFx, AbilityFx, Fx.DarkFx, Fx.MinionFx) plus the effects library's gloom, void mote and spatter particles until the VFX pass.
-- PLACEHOLDER SOUND (Dark): Config.Audio.paths.Dark plays Shadow's cast and hit, Earth's super and Mind's charge at new pitches; add its own (ink slurp, void hum, a deep whoomph for the hand) to art/audio/build.py.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Dark): Config.Audio.paths.Dark plays Shadow's cast and hit, Earth's super and Mind's charge at new pitches; add its own (ink slurp, void hum, a deep whoomph for the hand) to art/audio/build.py.
 - UPLOAD (nate): art/export/icons/icons_15.png (the 8 Dark icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Sound path (2026-11-21)
@@ -3133,7 +3144,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1078. SERVER LOAD: 30 bots with LoadBots, ten of them Sound spamming Echo Pulse, Resonance and Bassquake: CombatService under budget, the exposure book swept (no growth over 10 minutes).
 1079. TEST LAB: TRY each Sound move at every rank and both mods and the capstone; the DPS meter shows Bassquake far above any Sound skill.
 - PLACEHOLDER ART (Sound): the musical notes, speaker stack, subwoofer cone, tuning fork, sonar sweep, equalizer bars, shield dome and wave rings are part-built shapes (CombatFx, AbilityFx, Fx.SoundFx) plus the effects library's ripple and eqspark particles until the VFX pass.
-- PLACEHOLDER SOUND (Sound): Config.Audio.paths.Sound and Config.Audio.moves (SonicClap to Bassquake) play other recordings at new pitches. Record and add to art/audio/build.py: a hand clap's pop and its zing (Sonic Clap cast, hit); a jet whoosh and a sonic boom crack (Supersonic cast, hit); a sub-bass drop and a low thump (Bass Drop cast, hit); a shriek and breaking glass (Shatter Shriek cast, hit); a tuning fork's ring, a humming shiver and a glassy shatter-boom (Resonance cast, hit, done); a sonar ping and its echo blip (Echo Pulse cast, hit); a speaker's power-up hum and a ringing deflect (Sonic Shield cast, hit); a giant speaker slam, a heavy bass hit, a bass ring beat and the final drop (Bassquake super, hit, ring, done); a breathing-in charge (the path's charge). Keep each under the 0.8 move cap, peak-normalised like the others.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Sound): Config.Audio.paths.Sound and Config.Audio.moves (SonicClap to Bassquake) play other recordings at new pitches. Record and add to art/audio/build.py: a hand clap's pop and its zing (Sonic Clap cast, hit); a jet whoosh and a sonic boom crack (Supersonic cast, hit); a sub-bass drop and a low thump (Bass Drop cast, hit); a shriek and breaking glass (Shatter Shriek cast, hit); a tuning fork's ring, a humming shiver and a glassy shatter-boom (Resonance cast, hit, done); a sonar ping and its echo blip (Echo Pulse cast, hit); a speaker's power-up hum and a ringing deflect (Sonic Shield cast, hit); a giant speaker slam, a heavy bass hit, a bass ring beat and the final drop (Bassquake super, hit, ring, done); a breathing-in charge (the path's charge). Keep each under the 0.8 move cap, peak-normalised like the others.
 - UPLOAD (nate): art/export/icons/icons_16.png (the 8 Sound icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Morph path (2026-11-21)
@@ -3156,7 +3167,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1096. PVP: in the Crater the forms keep their numbers under the existing compression; Tendril Grab, Tendril Snare and the Chimera hold a player at most 0.75 to 1 s and diminishing returns stop chains; a Skyhawk dive or Ramhorn gore on a player follows the PvP knock caps.
 1097. SERVER LOAD: 30 bots with LoadBots, ten of them Morph spamming Ramhorn Charge, Tendril Snare and Chimera Stampede: CombatService and BuildingService under budget, no speed strikes from forms or swimming.
 - PLACEHOLDER ART (Morph): the path's effects (tendrils, suckers, puffs, fur, feathers, hoofprints, the roar) are parts plus the effects library's puff, fur and feather particles. The Skyhawk, Coilfin, Prowler, Ramhorn, Chimera and the extra arms are Blender meshes since 2026-11-22 (art/blender/morph.py, Art.Morph); Config.Morph's part shells stay only as the fallback while a form's meshes are missing.
-- PLACEHOLDER SOUND (Morph): Config.Audio.paths.Morph plays the Martial cast, the boss phase roar, Titan hits and the Colossus charge at new pitches; add P["Morph"] to art/audio/build.py (wet tendril slaps, wing flaps, purrs and growls, a big roar from the CC0 packs).
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Morph): Config.Audio.paths.Morph plays the Martial cast, the boss phase roar, Titan hits and the Colossus charge at new pitches; add P["Morph"] to art/audio/build.py (wet tendril slaps, wing flaps, purrs and growls, a big roar from the CC0 packs).
 - UPLOAD (nate): art/export/icons/icons_17.png (the 8 Morph icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Reality path (2026-11-21)
@@ -3176,7 +3187,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1113. SERVER LOAD: 30 bots with LoadBots, ten of them Reality spamming Rubber Reality, Sketch Drop and Page Tear: CombatService and BuildingService under budget, no errors.
 1114. SOUNDS: every move plays its own placeholder row (pops, a squeak, a page crash), none louder than the move cap.
 - PLACEHOLDER ART (Reality): the rubber ducks, doodles, the cardboard cut-out, the sketched car, boulder and bus, the page tear and every Reality flair and hit are part-built (Fx.RealityFx, CombatFx Reality block, AbilityFx Reality block); a VFX pass can swap meshes in.
-- PLACEHOLDER SOUND (Reality): Config.Audio.paths.Reality and Config.Audio.moves for the 8 moves play other recordings at new pitches; add P["Reality"] to art/audio/build.py (a paper rip, a cartoon pop and boing, a rubber duck squeak, a pencil scribble, a glitchy stutter, a giant page turning), then a Hits upload.
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Reality): Config.Audio.paths.Reality and Config.Audio.moves for the 8 moves play other recordings at new pitches; add P["Reality"] to art/audio/build.py (a paper rip, a cartoon pop and boing, a rubber duck squeak, a pencil scribble, a glitchy stutter, a giant page turning), then a Hits upload.
 - UPLOAD (nate): art/export/icons/icons_18.png (the 8 Reality icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 ## Studio list: Magnetism path (2026-11-21)
 1120. NAMES: CREATOR > Elemental lists eight paths with MAGNETISM last; the POWERS screen shows eight Elemental tabs (two rows of four on a phone, each still tap-sized); the Test Lab path list and the DEV panel's Path button include Magnetism; a Magnetism hero saves and loads with its ranks and loadout.
@@ -3198,7 +3209,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1136. SERVER LOAD: 30 bots with LoadBots, ten of them Magnetism spamming Repel Wave, Plate Ripper and Iron Maelstrom: CombatService, ThrowService, ImpactService and BuildingService under budget.
 1137. ENDOSKELETON: a stripped robot looks right for every robot kind (Grunt to Elite, the Sentinel, mini-bosses); fakes and dressed villains follow their own shell rules; creatures (no metal) never show a skeleton.
 - PLACEHOLDER ART (Magnetism): the lodestone slug, field lines, horseshoe glow, scrap pieces, the surf plate, the orbit ring, the torn plates and the maelstrom's vortex and scrap ball are part-built shapes (CombatFx, AbilityFx, Fx.MagnetFx) plus the effects library's filing and polar particles until the VFX pass.
-- PLACEHOLDER SOUND (Magnetism): Config.Audio.paths.Magnet and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Magnet"] to art/audio/build.py (a deep magnetic hum, metal clanks and snaps, filings hissing, scrap crumpling, a huge crush).
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Magnetism): Config.Audio.paths.Magnet and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Magnet"] to art/audio/build.py (a deep magnetic hum, metal clanks and snaps, filings hissing, scrap crumpling, a huge crush).
 - UPLOAD (nate): art/export/icons/icons_19.png (the 8 Magnetism icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Mimic path (2026-11-21)
@@ -3225,7 +3236,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Mimic): the stretch fist, quicksilver splash, scan lines, palm slap, blades, mirror pane, puddle dash, the super's pool and columns, the giant copy (Fx.MimicFx), the guise visor and the Mirror Double minion (Fx.MinionFx) are part-built shapes (CombatFx, AbilityFx, MimicFx, MinionFx) until the VFX pass.
 - PLACEHOLDER ART (Act 2 missions 3 to 6, 2026-11-22): The Archive and The Old Grounds pockets and the Confession memorial are boxes in the pocket kit; the Old Grounds hologram is two neon rigs and two balls (Fx.StoryFx); June's two comic pages and the Stolen Light page are drawn UI frames until the comic art pass renders them (Config.ComicArt "juneOne.<n>", "juneTwo.<n>", "stolenLight.<n>" are 0; art/blender/panels.py needs scenes radio, glow, vigil, letters, funeral, ribbon, glowing).
 - PLACEHOLDER ART (Mimic, 2026-11-22): Mirror Double's glass shards and melt (Fx.MirrorCopyFx) are part-built until the VFX pass; the copy itself is the hero's real body.
-- PLACEHOLDER SOUND (Mimic): Config.Audio.paths.Mimic and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Mimic"] to art/audio/build.py (liquid metal stretches and splashes, a scan chirp, glass rings, a giant's melt).
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Mimic): Config.Audio.paths.Mimic and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Mimic"] to art/audio/build.py (liquid metal stretches and splashes, a scan chirp, glass rings, a giant's melt).
 - UPLOAD (nate): art/export/icons/icons_20.png (the 8 Mimic icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: Energy path (2026-11-21)
@@ -3272,7 +3283,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1198. DESTRUCTION: the supers' big beats sit on the existing destruction (craters, collapses): nothing new breaks, the visuals match where the street breaks.
 1199. ANIME STYLE: in the Anime style the signatures go thinner and whiter (arcs, slash lines, flares) and still read as their path.
 - PLACEHOLDER ART (Energy): the plasma orb, kinetic rings, hex cells, the sink field and store shell, the primed glow, the lance, the hex panels' dressing, Burn Bright's flames and the nova's sun, rings and collapse are part-built shapes (CombatFx, AbilityFx, Fx.EnergyFx) plus the effects library's plasma and hex-mote particles until the VFX pass.
-- PLACEHOLDER SOUND (Energy): Config.Audio.paths.Energy and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Energy"] to art/audio/build.py (a plasma hum, a kinetic thrum and whoomph, a charge whine, a hex chime, a huge nova roar).
+- DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Energy): Config.Audio.paths.Energy and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Energy"] to art/audio/build.py (a plasma hum, a kinetic thrum and whoomph, a charge whine, a hex chime, a huge nova roar).
 - UPLOAD (nate): art/export/icons/icons_21.png (the 8 Energy icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
 ## Studio list: weapon effects distinctness (2026-11-21, Everything Left 749, pillar 750)

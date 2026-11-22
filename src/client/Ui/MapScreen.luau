@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
 local Net = require(Shared:WaitForChild("Net"))
 local Travel = require(Shared:WaitForChild("Travel"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
@@ -584,7 +585,14 @@ local function drawWorld()
 				14,
 				if inc.side == "villain" then Kit.color.syndicate else Kit.color.vigil
 			)
-			iconDot(d, "circle", d.BackgroundColor3, "incident", inc.tid, 2)
+			iconDot(
+				d,
+				"circle",
+				d.BackgroundColor3,
+				"incident",
+				IncidentPlan.like(Config.Incidents, inc.tid),
+				2
+			)
 			flyable(d, inc.pos, "the incident")
 			table.insert(worldMarks, d)
 		end

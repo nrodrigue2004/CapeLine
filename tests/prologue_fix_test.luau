@@ -18,6 +18,48 @@ return function(T: any)
 		check(11 + H.hold + H.out < 13, "out before the cold open ends (title at 11 s, world at 13 s)")
 	end)
 
+	test(
+		"Prologue fix: the cold open video takes the first coldOpen seconds, the in-engine film stays the fallback",
+		function()
+			local F = Config.Story.opening.film
+			check(type(F.video) == "number" and F.video >= 0, "video id (0 until nate's upload is approved)")
+			check(
+				type(F.videoVolume) == "number" and F.videoVolume > 0 and F.videoVolume <= 10,
+				"a real volume"
+			)
+			local film = fs.readFile("src/client/Fx/IntroFilm.luau")
+			check(
+				string.find(film, "vf.IsLoaded", 1, true) ~= nil,
+				"never waits on a video that has not loaded"
+			)
+			check(
+				string.find(film, "t >= fl.coldOpen then\n\t\tvideoOff()", 1, false) ~= nil,
+				"off at the cold open's end"
+			)
+			check(
+				string.find(film, "fl.events[nextEvent].t < fl.coldOpen", 1, true) ~= nil,
+				"its events are in the video"
+			)
+			check(
+				string.find(film, "not (videoOn and t < fl.coldOpen)", 1, true) ~= nil,
+				"no actors over the video"
+			)
+			check(
+				string.find(film, "videoOff%(%)\n\tlocal f = folder", 1, false) ~= nil,
+				"SKIP and stop end the video"
+			)
+			local audio = fs.readFile("src/client/Controllers/AudioController.luau")
+			check(
+				string.find(audio, "if AudioController.musicHush then", 1, true) ~= nil,
+				"the music hushes under it"
+			)
+			-- the renderer's frame data is the game's own film
+			local src = fs.readFile("art/intro/film.luau")
+			check(string.find(src, "IntroFilm.camera(film, t)", 1, true) ~= nil, "the game's camera")
+			check(string.find(src, "HeroAnim.sample", 1, true) ~= nil, "the game's clips")
+		end
+	)
+
 	test("Prologue fix: the long hop's ledge holds, and landings are set on the roof", function()
 		-- the ledge jump ends in the air and holds there; every other arc lands on its spot
 		local o = {

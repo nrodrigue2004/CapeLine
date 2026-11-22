@@ -18,6 +18,7 @@ local FrameProf =
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local IncidentPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IncidentPlan"))
 
 local Kit = require(script.Parent.Kit)
 local Shapes = require(script.Parent.Shapes)
@@ -117,7 +118,17 @@ local function draw()
 			if inc.state == WorldClient.ACTIVE and inc.pos then
 				n += 1
 				local col = if inc.side == "villain" then Kit.color.syndicate else Kit.color.vigil
-				place(n, inc.pos, origin, -yaw, "circle", col, 16, "incident", inc.tid)
+				place(
+					n,
+					inc.pos,
+					origin,
+					-yaw,
+					"circle",
+					col,
+					16,
+					"incident",
+					IncidentPlan.like(Config.Incidents, inc.tid)
+				)
 			end
 		end
 		for _, ev in WorldClient.events do

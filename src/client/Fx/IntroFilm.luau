@@ -18,6 +18,7 @@
 --   (AudioController.musicOverride). One RenderStepped step under FrameProf; actors are built a few a frame
 --   ahead of their first shot and destroyed once their part is over.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -75,6 +76,13 @@ local captionShown = 0
 local title: TextLabel? = nil
 local flash: Frame? = nil
 local sparkLight: PointLight? = nil
+-- the cold open as a pre-rendered video (EL 824, nate 2026-11-22: "Pre-rendered video"; art/blender/coldopen.py and
+-- art/intro/coldopen_post.py make art/export/intro/ColdOpen.mp4): once F.video has an id and the video has loaded,
+-- it plays full screen (cover-fit 16:9, under the letterbox) for the cold open's first F.coldOpen seconds; the
+-- in-engine cold open stays as the fallback (no id, not loaded in time, or a device that cannot play it)
+local videoGui: ScreenGui? = nil
+local videoFrame: VideoFrame? = nil
+local videoOn = false
 
 local function V(p: { number }): Vector3
 	return Vector3.new(p[1], p[2], p[3])
@@ -619,7 +627,102 @@ end
 -- The step
 ---------------------------------------------------------------------------
 
+local function videoOff()
+	videoOn = false
+	AudioController.musicHush = false
+	local vf = videoFrame
+	if vf then
+		pcall(function()
+			vf:Pause()
+		end)
+	end
+	if videoGui then
+		videoGui.Enabled = false
+	end
+end
+
+local function videoPrepare()
+	local id = tonumber(F.video) or 0
+	if id <= 0 or videoFrame then
+		return
+	end
+	local g = Kit.screen("IntroVideo", 5) -- under the letterbox (CinemaHud 6) and the film's own captions (7)
+	g.IgnoreGuiInset = true
+	g.ScreenInsets = Enum.ScreenInsets.None
+	g.Enabled = false
+	local back = Instance.new("Frame")
+	back.Name = "Black"
+	back.Size = UDim2.fromScale(1, 1)
+	back.BackgroundColor3 = Color3.new(0, 0, 0)
+	back.BorderSizePixel = 0
+	back.Parent = g
+	local vf = Instance.new("VideoFrame")
+	vf.Name = "ColdOpen"
+	vf.AnchorPoint = Vector2.new(0.5, 0.5)
+	vf.Position = UDim2.fromScale(0.5, 0.5)
+	vf.Size = UDim2.fromScale(1, 1)
+	vf.BackgroundTransparency = 1
+	vf.Looped = false
+	vf.Volume = F.videoVolume or 1
+	vf.Video = "rbxassetid://" .. id
+	-- cover: the width fills; a taller-than-16:9 screen fills by height instead (the sides crop)
+	local ar = Instance.new("UIAspectRatioConstraint")
+	ar.AspectRatio = 16 / 9
+	ar.AspectType = Enum.AspectType.ScaleWithParentSize
+	ar.DominantAxis = Enum.DominantAxis.Width
+	ar.Parent = vf
+	vf.Parent = back
+	videoGui, videoFrame = g, vf
+	local function fit()
+		local size = g.AbsoluteSize
+		if size.X > 0 and size.Y > 0 then
+			ar.DominantAxis = if size.X / size.Y >= 16 / 9
+				then Enum.DominantAxis.Width
+				else Enum.DominantAxis.Height
+		end
+	end
+	g:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ vf })
+		end)
+	end)
+end
+
+-- the video takes the cold open when it is ready now (never waits: the in-engine film plays instead)
+local function videoStart(fl: IntroFilm.Film): boolean
+	local vf, g = videoFrame, videoGui
+	if not vf or not g or not vf.IsLoaded then
+		return false
+	end
+	local ok = pcall(function()
+		vf.TimePosition = 0
+		vf:Play()
+	end)
+	if not ok then
+		return false
+	end
+	g.Enabled = true
+	videoOn = true
+	AudioController.musicHush = true
+	-- the cold open's events, words and title are in the video; the world's beats run from coldOpen on
+	while nextEvent <= #fl.events and fl.events[nextEvent].t < fl.coldOpen do
+		nextEvent += 1
+	end
+	while nextWord <= #fl.words and fl.words[nextWord].t < fl.coldOpen do
+		nextWord += 1
+	end
+	for _, a in order do
+		if a.last < fl.coldOpen then
+			a.dead = true
+		end
+	end
+	return true
+end
+
 local function stop()
+	videoOff()
 	local f = folder
 	folder = nil
 	film, stage = nil, nil
@@ -676,6 +779,9 @@ local function step()
 		return
 	end
 	local t = CinemaClient.time()
+	if videoOn and t >= fl.coldOpen then
+		videoOff()
+	end
 	buildAhead(t)
 	-- the title never outlives the cold open (a held or skipped frame can stall its tweens)
 	local tl = title
@@ -686,7 +792,7 @@ local function step()
 		local model = a.model
 		if model and not a.dead then
 			local p, yaw, clip, show = IntroFilm.at(a.track, t)
-			show = show and t <= a.last
+			show = show and t <= a.last and not (videoOn and t < fl.coldOpen)
 			if show then
 				if model.Parent ~= folder then
 					model.Parent = folder
@@ -766,6 +872,7 @@ function IntroFilmFx.scene(st: any, base: { [string]: any }): any?
 	table.sort(order, function(x, y)
 		return x.first < y.first
 	end)
+	videoStart(fl)
 	buildAhead(0)
 	if gui then
 		gui.Enabled = true
@@ -793,6 +900,7 @@ end
 
 function IntroFilmFx.init()
 	StoryClient.filmScene = IntroFilmFx.scene
+	videoPrepare()
 	RunService.RenderStepped:Connect(FrameProf.wrap("IntroFilm", step))
 end
 

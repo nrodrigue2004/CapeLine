@@ -3,12 +3,11 @@
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
+- 2026-11-22 playtest-gaps50: gaps48 (Lane B) and gaps49 (missions lane) merged, nothing new; check both lists (1241-1247, 1220, 1260-1305).
+- 2026-11-22 playtest-gaps48: gaps47 + incidents by side, own sounds for the 12 newer paths, their moves and the 40 weapons, the prologue as movie plus taps (EL 825) and the cold open video (EL 824, waits on nate's ID check to upload). Studio 1241-1247.
 - 2026-11-22 playtest-gaps49 (missions lane): gaps47 + Titan after Grow fix (Studio 1220), Morph animals as real cartoon meshes (1260-1273), Mirror Double a true copy of its hero + Mirror Swirl (1290-1305), fun fights: Skylance openings, no blinking, every world boss's signature move opens it up, dives and charges end dazed (1280-1285). EL 823, 827.
-- 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.
 - 2026-11-22 playtest-gaps46: gaps45 + orchestral reward and story stingers (EL 717). Studio 1232-1234.
-- 2026-11-22 playtest-gaps45: gaps44 + 4 catalog beards (EL 99), WHAT'S NEW update notes (EL 688), hold-to-aim tip (EL 751), and 77 stale Everything Left entries re-marked. Studio 1229-1231.
-- 2026-11-22 playtest-gaps44: gaps43 + Lane B anime pack (Everything Left 745): 16 earned creator pieces (masks, headwear, back swords, wraps, scarf, collar). Studio 1224-1228.
 - Done (2026-11-21, playtest gaps41 + the effects pass): 5 archetypes and 27 power paths (216 abilities): every path nate asked for. The Shapeshifter has Size, Morph and Mimic; Powerhouse has Beast; Elemental has Nature, Sound, Magnet and Energy; Mystic has Time, Dark and Reality. Spirit is shown as Soul and Pulse as Space. The Rogue rework shows Marksman, Engineer and Trickster, with conjured hard-light weapons. All path and ability ids are kept.
 - Done: stealth (sneak, sight cones, takedowns, Rogue cloak); real ground holes; the movement fixes; cross-class borrow (2 skills from level 25); supers x1.6 damage and x3 destruction; eye beams; the Rage perk; power-up forms on Awakening; 40 weapons (Trident, Orb Scepter, Trick Cards, Skyrend); the fair Crane Troopers, soft lock, block and Safehouse fixes.
 - Done (looks only): every weapon move and every original path's move now has its own look. The audits are notes/Weapon Fx Audit.md and notes/Fx Audit.md, both at 0 look-alikes.
@@ -16,4 +15,6 @@ Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 - Waiting on nate in Studio: Tasks.md Studio lists 820-1219, including the phone list 940-950.
 - Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds reuse clips at new pitches (PLACEHOLDER SOUND). Both are listed in Tasks.md.
 - Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; Act 3 (needs a choice save room raise); evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
+- Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds are now their own (2026-11-22). Both are listed in Tasks.md.
+- Next (missions lane): nate's next playtest notes; Act 2 missions 3-6 and Act 3; evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
 - Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.

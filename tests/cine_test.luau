@@ -214,8 +214,14 @@ return function(T: any)
 							worst < O.stuck[step],
 							step .. " fits its timer: " .. math.floor(worst) .. " < " .. O.stuck[step]
 						)
+						local tapped = false
+						for _, sg in segs do
+							tapped = tapped or sg.prompt ~= nil
+						end
 						check(
-							PrologueCine.quickest(Config, segs) < worst,
+							if tapped
+								then PrologueCine.quickest(Config, segs) < worst
+								else PrologueCine.quickest(Config, segs) <= worst,
 							step .. ": the quick way is quicker"
 						)
 						if step == "spark" then
@@ -245,6 +251,9 @@ return function(T: any)
 	)
 
 	test("prologue-cine: the prompts cover every kind and action, with real clips", function()
+		-- (2026-11-22) the authored prompts, all of them (Config's `keep` then plays most beats as film: below)
+		local keep = Q.keep
+		Q.keep = nil
 		local o = state(cases[1], "hero")
 		local ov = state(cases[1], "villain")
 		local actions, kinds, words, fx = {}, {}, {}, {}
@@ -276,7 +285,19 @@ return function(T: any)
 				fx[s.fx] = true
 			end
 		end
-		check(prompts >= 14, "plenty of prompts to the subway fight (" .. prompts .. ")")
+		check(prompts >= 14, "plenty of prompts authored to the subway fight (" .. prompts .. ")")
+		Q.keep = keep
+		-- nate 2026-11-22 ("the movie plus taps"): with `keep`, only the Spark, the big leap and the suit are taps
+		local taps = 0
+		for _, step in DIRECTED do
+			for _, sg in segsOf(o, step) do
+				if sg.prompt then
+					taps += 1
+					check(keep[step] == true, step .. " keeps its tap")
+				end
+			end
+		end
+		check(taps >= 2 and taps <= 4, "a few taps, the rest is film (" .. taps .. ")")
 		for _, a in { "Leap", "Block", "Basic", "Catch" } do
 			check(actions[a], "a prompt on " .. a)
 		end

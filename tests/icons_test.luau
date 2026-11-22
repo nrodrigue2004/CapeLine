@@ -225,7 +225,8 @@ return function(T: any)
 		end
 		local n = 0
 		for _, id in Config.Incidents.order do
-			cellOk(IC.incident[id], "incident " .. id)
+			local t = Config.Incidents.templates[id]
+			cellOk(IC.incident[t.like or id], "incident " .. id)
 			n += 1
 		end
 		check(n >= 24, "every incident (got " .. n .. ")")

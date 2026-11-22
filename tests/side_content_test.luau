@@ -324,15 +324,21 @@ return function(T: any)
 					end
 				end
 			end
-			local name = IncidentPlan.title(Config.Incidents, "SkyAmbush", "villain")
+			local name = IncidentPlan.title(Config.Incidents, "SuspiciousHero", "villain")
 			check(
-				name ~= IncidentPlan.title(Config.Incidents, "SkyAmbush", "hero"),
+				name ~= IncidentPlan.title(Config.Incidents, "SuspiciousHero", "hero"),
 				"a villain reads its own title"
 			)
 			check(
-				IncidentPlan.stepText(Config.Incidents, "CaptainWarband", 1, "villain")
-					~= IncidentPlan.stepText(Config.Incidents, "CaptainWarband", 1, "hero"),
+				IncidentPlan.stepText(Config.Incidents, "SuspiciousHero", 1, "villain")
+					~= IncidentPlan.stepText(Config.Incidents, "SuspiciousHero", 1, "hero"),
 				"and its own step line"
+			)
+			-- 2026-11-22 (Everything Left 17): the Syndicate's own crimes, not the Vigil's rescues in other words
+			check(
+				Config.Incidents.templates.TowerFire.side == "hero"
+					and Config.Incidents.templates.TurfWar.side == "villain",
+				"rescues are the Vigil's, turf wars the Syndicate's"
 			)
 		end
 	)
