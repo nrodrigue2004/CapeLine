@@ -86,24 +86,24 @@ return {
 			slam = 6,
 			slamStruct = 450,
 		},
-		-- Mimic (2026-11-21): Mirror Double. A chrome copy of a robot (its blocky frame, a visor of copied eyes, a
-		-- mirror shimmer running up it) steps out of a pane of liquid mirror; it fights with the robot's own punch,
-		-- a short slam that hits round where its fists land, and shatters back into quicksilver at its end
+		-- Mimic (2026-11-21): Mirror Double; a true copy of its hero since nate 2026-11-22 (Shared.MirrorCopy,
+		-- Config.Mimic.copy, Fx.MirrorCopyFx): the hero's own body and look with a mirror shimmer, it steps out of a
+		-- pane of liquid mirror, fights with the hero's own loadout moves (copy), pops into glass shards at no health
+		-- and melts back into quicksilver at its end. A device with no body to copy draws the old chrome stand-in.
 		mirror = {
 			id = 5,
 			set = "Mimic",
 			name = "Mirror Double",
-			health = 0.28,
-			speed = 24,
-			reach = 6,
-			every = 0.85,
+			copy = true, -- a copy of its hero: its attacks are the hero's own moves (MinionService, MirrorCopy)
+			health = 0.18, -- low: glass
+			speed = 26,
+			reach = 14, -- it casts from a short way off, like its hero
+			every = 1.1,
 			aggro = 45,
 			leash = 70,
-			follow = 7,
-			scale = 1.2,
+			follow = 6,
+			scale = 1,
 			rise = 0.45,
-			slam = 5,
-			slamStruct = 400,
 		},
 	},
 }

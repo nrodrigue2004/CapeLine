@@ -314,7 +314,10 @@ return function(T: any)
 		check(has(ms, "EnemyService.decoyHitHook = onDecoyHit"), "robots wear them down")
 		check(has(ms, "HeroService.addDecoy(") and has(ms, "HeroService.dropDecoy("), "robots aim at them")
 		check(has(ms, "CombatService.minionHit("), "their hits are the hero's")
-		check(has(cs, "if not c.hero and c.id < PVP_BASE then"), "robots only, never players")
+		check(
+			has(cs, "if not c.hero and not c.copy and c.id < PVP_BASE then"),
+			"robots only, never players or copies"
+		)
 		check(has(cs, "CombatService.summonHook(hero, eff, num, at)"), "a cast with minions summons")
 		check(has("src/server/Services/EnemyService.luau", "EnemyService.decoyHitHook(ev.hero"), "decoy hits")
 		check(has(ms, 'Net.fire("MinionState"'), "devices get their rows")

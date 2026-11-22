@@ -343,6 +343,24 @@ Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the m
 1222. Phone: the DAILY card stays centred and fits, as before.
 1223. Start a mission (and track a side quest): the small daily tracker at the top moves aside from the mission and quest trackers instead of sitting on them; when the mission ends it comes back to the top centre.
 
+### Mirror Double is a copy of you (lane-mimic, 2026-11-22; nate: "mimic ability should have some sort of ability that creates a copy of player")
+1240. Slot Mirror Double (Mimic) and cast it near robots: a copy of YOUR hero (same body, suit, hair, cape, emblem, weapon look) steps up out of the mirror pane, fading in, with a soft cyan shimmer over it; no name plate or health bar over it.
+1241. The copy runs to the nearest robot with your sprint stride, and attacks with your own slotted moves in turn (basic, skill, basic, skill), each with your move's own colours and that move's cast pose; numbers show as yours.
+1242. Change your loadout to another path (say Volt) and cast it: the copy throws that path's moves, not Mimic's.
+1243. Robots go for the copy and their hits wear it down: it flinches with a glint on each hit; at no health it pops into glass shards in your suit's colours (with a Mimic hit sound), no blood, no gore.
+1244. Let it run out (12 s): it melts away in quicksilver beads instead of shattering.
+1245. Take the Mirror Swirl capstone: three copies swirl round you for about 1.4 s and the robots near you turn to chase them; then the three break off and fight. Each hits softer than one plain copy.
+1246. Two players, both flagged: A casts Mirror Double; B sees A's copy look exactly like A for about 1.5 s, then a cyan outline and a small cyan diamond over its head mark it as a copy (A sees them at once).
+1247. B hits A's copy with any move: it takes the hit (numbers show) and pops after a blow or two; A takes no damage from it. Unflagged B cannot hit it; A's own friends' moves pass through it.
+1248. B (flagged) never gets attacked by A's copy (copies fight robots only); A's copy never goes for B's copies either.
+1249. Phone (Low preset): two copies at most are drawn as your hero (any more show as the chrome robot stand-in); frame rate holds with Mirror Swirl's three copies plus Sprout Brood or Umbral Legion out.
+1250. A hero with a lot of creator pieces on (cape, coat, hat, gloves, boots, weapon): on Low the copy may drop the smallest extras but never an arm, leg, torso or head.
+1251. A copy whose hero walks far away (past 140 studs) or leaves the server: it ends; nothing is left behind in Workspace.MinionFx.
+1252. Touch: Mirror Double casts from its button and aims like any placed move; the copy needs no input.
+1253. In a private mission run (phase), a copy only shows to and is hit by that run's heroes; open-world heroes never see it.
+1254. Your copy casting an area move (Blade Arms, Bassquake...) hits a few robots round its target and cracks the street a little, never a building's worth.
+1255. The Mirror Double icon (sheet 20, new upload 82667111946043) shows the hero stepping out of a mirror with its reflection inside, not a robot.
+
 ### Playtest gaps35: start here (2026-11-21, build playtest-gaps35)
 Everything in gaps34 plus nate's two notes from 04:29Z and 04:40Z: project files capeline/Capeline-playtest-gaps35-2026-11-21.rbxl (Output "playtest-gaps35 (2026-11-21)"). The music is now a real orchestra ("MORE ORCHESTRA. like lego batman"): every loop re-composed with sampled brass, strings, woodwinds, harp, glockenspiel, timpani, cymbals and a choir, in our own hero and villain themes (art/audio/orch.py over the VS Chamber Orchestra CE, CC0; same tracks, lengths, context switching and loudness). Every character's face is drawn flat on the front of its head (Shared.FlatFace: nate saw the default smile with the real face squeezed in the head's top corner, on every model).
 
@@ -3173,6 +3191,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1158. ANALYTICS: mimic_copy events arrive (guise, skin, echo, giant) at the low-priority sample.
 1159. GUNSLINGER: Ricochet no longer charges (taps fire at once); Trick Shot still charges.
 - PLACEHOLDER ART (Mimic): the stretch fist, quicksilver splash, scan lines, palm slap, blades, mirror pane, puddle dash, the super's pool and columns, the giant copy (Fx.MimicFx), the guise visor and the Mirror Double minion (Fx.MinionFx) are part-built shapes (CombatFx, AbilityFx, MimicFx, MinionFx) until the VFX pass.
+- PLACEHOLDER ART (Mimic, 2026-11-22): Mirror Double's glass shards and melt (Fx.MirrorCopyFx) are part-built until the VFX pass; the copy itself is the hero's real body.
 - PLACEHOLDER SOUND (Mimic): Config.Audio.paths.Mimic and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Mimic"] to art/audio/build.py (liquid metal stretches and splashes, a scan chirp, glass rings, a giant's melt).
 - UPLOAD (nate): art/export/icons/icons_20.png (the 8 Mimic icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 

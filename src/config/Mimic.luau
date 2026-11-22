@@ -89,4 +89,36 @@ return {
 		scale = 4.2, -- the copy's size over the robot's own
 		every = 0.75, -- one copied attack a tick (the row's tick)
 	},
+	-- Mirror Double as a true copy of the hero (nate 2026-11-22: "mimic ability should have some sort of ability that
+	-- creates a copy of player"; Shared.MirrorCopy, MinionService, Fx.MirrorCopyFx). The double is the hero's own
+	-- body and look (its live character cloned on each device, a mirror shimmer over it), and it fights with the
+	-- hero's own loadout moves at `share` of their power. Low health and glass: robots and enemy players can pop it
+	-- into shards. Fair in PvP: past `reveal` s every device shows its mirror marker and outline.
+	copy = {
+		share = 0.35, -- each copied move lands at this share of its own coeff (the hero's stats: nothing sold changes it)
+		swirlShare = 0.3, -- Mirror Swirl's copies (the capstone's three) each land at this share instead
+		minCoeff = 0.12, -- never weaker than this
+		moves = 2, -- the basic plus up to this many of the hero's slotted attacking skills, in turn
+		fallback = "QuicksilverJab", -- nothing usable slotted: the Mimic basic
+		shapes = {
+			bolt = true,
+			line = true,
+			chain = true,
+			cone = true,
+			arc = true,
+			area = true,
+			place = true,
+			nova = true,
+		},
+		areaMax = 8, -- a copied area move hits round its target this wide at most
+		areaCap = 4, -- and on this many robots at most
+		structMax = 500, -- a copied move's structure damage (at its share) never past this
+		reveal = 1.5, -- seconds: then every device shows the copy's marker and outline (its hero's at once)
+		pvpTaken = 1.5, -- an enemy player's hit on a copy counts this much (glass: a blow or two pops it)
+		swirl = { time = 1.4, radius = 6, spin = 3.2, taunt = 22 }, -- Mirror Swirl: s, studs, radians a second, studs
+		draw = { low = 2, medium = 4, high = 6 }, -- true copies drawn at once per preset (past it the chrome stand-in)
+		parts = { low = 45, medium = 90, high = 150 }, -- a cloned body's part cap per preset (small extras go first)
+		shards = { low = 6, medium = 10, high = 14 }, -- glass shards it pops into
+		shimmer = { 60, 240, 255 }, -- the mirror shimmer and marker (the path's copy-scan cyan)
+	},
 }

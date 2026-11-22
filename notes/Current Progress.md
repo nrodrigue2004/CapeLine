@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 lane-mimic: Mirror Double is a true copy of the caster (its own body and look, a mirror shimmer, the caster's own moves at 0.35, glass shards when popped, marked for enemies after 1.5 s); capstone Mirror Swirl swirls three. Studio 1240-1255.
 - 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - Done (2026-11-21, playtest gaps41 + the effects pass): 5 archetypes and 27 power paths (216 abilities): every path nate asked for. The Shapeshifter has Size, Morph and Mimic; Powerhouse has Beast; Elemental has Nature, Sound, Magnet and Energy; Mystic has Time, Dark and Reality. Spirit is shown as Soul and Pulse as Space. The Rogue rework shows Marksman, Engineer and Trickster, with conjured hard-light weapons. All path and ability ids are kept.
 - Done: stealth (sneak, sight cones, takedowns, Rogue cloak); real ground holes; the movement fixes; cross-class borrow (2 skills from level 25); supers x1.6 damage and x3 destruction; eye beams; the Rage perk; power-up forms on Awakening; 40 weapons (Trident, Orb Scepter, Trick Cards, Skyrend); the fair Crane Troopers, soft lock, block and Safehouse fixes.
