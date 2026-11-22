@@ -34,6 +34,11 @@ CLIPS = {
     "mocapShrug": ("141_21", 0.5, 1.6, {}),  # "Shrug"
     "mocapShrug2": ("111_25", 0.2, 1.4, {}),  # "Shrug", another actor
     "mocapLaugh": ("13_14", 0.6, 3.0, {}),  # "laugh": the head thrown back, a hand to the chest
+    # the emotes (EL 214, gaps58): the waist from upright (world), the deep bows halved for the R15 waist
+    "mocapBow": ("111_02", 0.9, 3.0, {"world": True, "wscale": 0.5}),  # "Bow"
+    "mocapBowGrand": ("113_02", 0.3, 2.7, {"world": True, "wscale": 0.6}),  # "Bow": one arm across, one out
+    "mocapFlex": ("79_94", 2.0, 4.4, {}),  # "flexing": one arm, then both up in a double biceps
+    "mocapCheer": ("79_69", 1.6, 4.0, {}),  # "very happy": fists pumped, then both arms up
 }
 
 
@@ -121,8 +126,11 @@ def basis(right, up):
 
 # ------------------------------------------------------------------ retarget
 class Rig:
-    def __init__(self, bvh):
+    def __init__(self, bvh, world=False):
         self.b = bvh
+        # world: the waist bends from upright (a bow folds at the hips, which the R15 rig can only show at its
+        # waist), not from the capture's hips
+        self.world = world
         J = bvh.index
         self.J = J
         # the rest frame (all rotations zero): the body's right, up and back in BVH space
@@ -152,7 +160,12 @@ class Rig:
         hips = basis(poss[J["RightUpLeg"]] - poss[J["LeftUpLeg"]], poss[J["Spine"]] - poss[J["Hips"]])
         chest = basis(poss[J["RightArm"]] - poss[J["LeftArm"]], poss[J["Neck"]] - poss[J["Spine"]])
         out = {}
-        waist = euler_xyz(hips.T @ chest)
+        base = hips
+        if self.world:
+            r = hips[:, 0].copy()
+            r[1] = 0.0
+            base = basis(r, np.array([0.0, 1.0, 0.0]))
+        waist = euler_xyz(base.T @ chest)
         if self.waist0 is None:  # and the body's: the capture's T-pose stands upright
             self.waist0 = waist
         out["Waist"] = (waist[0] - self.waist0[0], waist[1] - self.waist0[1], waist[2] - self.waist0[2])
@@ -201,9 +214,9 @@ def fetch(cap):
     return path
 
 
-def scan(cap):
+def scan(cap, world=False):
     b = Bvh(fetch(cap))
-    rig = Rig(b)
+    rig = Rig(b, world)
     step = int(round(0.25 / b.dt))
     for f in range(0, b.frames, step):
         o = rig.frame(f)
@@ -238,9 +251,9 @@ def unwrap(vals):
     return out
 
 
-def clip(name, cap, t0, t1, mirror=False, ease=0.35, scale=1.0, loop=False):
+def clip(name, cap, t0, t1, mirror=False, ease=0.35, scale=1.0, loop=False, world=False, wscale=1.0):
     b = Bvh(fetch(cap))
-    rig = Rig(b)
+    rig = Rig(b, world)
     n = int(round((t1 - t0) * RATE))
     joints = {}
     frames = []
@@ -256,7 +269,8 @@ def clip(name, cap, t0, t1, mirror=False, ease=0.35, scale=1.0, loop=False):
             # ease in and out of the R15 rest so the gesture starts and ends at the body's own idle
             w = min(1.0, t / ease, (dur - t) / ease) if ease > 0 else 1.0
             w = w * w * (3 - 2 * w)
-            keys.append((t, chans[0][k] * w * scale, chans[1][k] * w * scale, chans[2][k] * w * scale))
+            js = scale * (wscale if j == "Waist" else 1.0)
+            keys.append((t, chans[0][k] * w * js, chans[1][k] * w * js, chans[2][k] * w * js))
         joints[j] = keys
     return {"dur": dur, "loop": loop, "joints": joints, "src": "%s %.1f-%.1f s%s" % (cap, t0, t1, " mirrored" if mirror else "")}
 
@@ -293,6 +307,6 @@ if __name__ == "__main__":
         busiest(sys.argv[sys.argv.index("--busy") + 1], float(sys.argv[sys.argv.index("--busy") + 2]))
         sys.exit(0)
     if "--scan" in sys.argv:
-        scan(sys.argv[sys.argv.index("--scan") + 1])
+        scan(sys.argv[sys.argv.index("--scan") + 1], "--world" in sys.argv)
         sys.exit(0)
     write({name: clip(name, *spec[:3], **spec[3]) for name, spec in CLIPS.items()})

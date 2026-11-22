@@ -348,7 +348,20 @@ return function(T: any)
 				check(k[4] >= -60, name .. " right arm stays right")
 			end
 		end
-		check(n >= 7, "seven captured clips: " .. n)
+		check(n >= 11, "eleven captured clips: " .. n)
+		-- (gaps58) the bows fold at the waist (from upright: a real bow), never past the R15 waist's reach
+		local function deepest(clip: any): number
+			local d = 0
+			for _, k in clip.joints.Waist do
+				d = math.min(d, k[2])
+			end
+			return d
+		end
+		check(deepest(Mocap.mocapBow) <= -30 and deepest(Mocap.mocapBow) >= -70, "the bow folds forward")
+		check(
+			deepest(Mocap.mocapBowGrand) <= -40 and deepest(Mocap.mocapBowGrand) >= -75,
+			"the grand bow deeper"
+		)
 		-- (EL 214) the captured emotes: each a real clip, played by EmoteFx frame by frame
 		local EmotePoses = require("../src/shared/EmotePoses")
 		for id, clipName in EmotePoses.MOTION do

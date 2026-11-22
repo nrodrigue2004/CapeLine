@@ -153,9 +153,13 @@ EmotePoses.POSES = POSES
 -- (EL 214, Lane B 2026-11-22) emotes that play real motion capture (Shared.NpcMocap clips, sampled each frame and
 -- looped for the emote's time) in place of their held pose; the pose above stays the picture tile's
 EmotePoses.MOTION = {
+	[2] = "mocapBow", -- Bow
 	[3] = "mocapWave", -- Wave
+	[5] = "mocapFlex", -- Flex
 	[9] = "mocapLaugh", -- Laugh
+	[11] = "mocapCheer", -- Rookie Cheer
 	[13] = "mocapWaveBig", -- Big Wave
+	[14] = "mocapBowGrand", -- Grand Bow
 	[15] = "mocapShrug", -- Shrug
 } :: { [number]: string }
 EmotePoses.PHOTO_POSES = { 101, 102, 103, 104 }
