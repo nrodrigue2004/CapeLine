@@ -426,8 +426,8 @@ local function courierNext(player: Player, r: Run)
 end
 
 local function build(player: Player, r: Run)
-	local t = r.saved.type
-	local def = CC.types[t]
+	local t = ContractPlan.kind(CC, r.saved.type)
+	local def = CC.types[r.saved.type]
 	local rng = Rng.new(r.saved.seed)
 	local left = def.goal - r.saved.got
 	local level = r.saved.level
@@ -749,7 +749,7 @@ local function onKilled(_kind: string, _by: number?, _pos: Vector3, enemyId: num
 	local r = link.run
 	local id = enemyId :: number
 	r.alive[id] = nil
-	if r.saved.type == "DroneSweep" then
+	if ContractPlan.kind(CC, r.saved.type) == "DroneSweep" then
 		for i, squad in r.squads do
 			if squad[id] then
 				squad[id] = nil
@@ -760,16 +760,19 @@ local function onKilled(_kind: string, _by: number?, _pos: Vector3, enemyId: num
 				break
 			end
 		end
-	elseif r.saved.type == "VaultJob" or r.saved.type == "Defusal" then
+	elseif
+		ContractPlan.kind(CC, r.saved.type) == "VaultJob"
+		or ContractPlan.kind(CC, r.saved.type) == "Defusal"
+	then
 		for _, v in r.vaults do
 			v.guards[id] = nil
 		end
-	elseif r.saved.type == "Bounty" then
+	elseif ContractPlan.kind(CC, r.saved.type) == "Bounty" then
 		if id == r.bountyId then
 			r.bountyId = nil
 			progress(link.player, r, 1)
 		end
-	elseif r.saved.type == "Stakeout" then
+	elseif ContractPlan.kind(CC, r.saved.type) == "Stakeout" then
 		-- beaten before the photo: another Sneak Bot slips in nearby
 		if r.sneaks[id] then
 			r.sneaks[id] = nil
@@ -796,9 +799,9 @@ local function onPhoto(player: Player)
 		return
 	end
 	for _, r in table.clone(runs[player] or {}) do
-		if r.saved.type == "PhotoRecon" then
+		if ContractPlan.kind(CC, r.saved.type) == "PhotoRecon" then
 			for _, v in r.vaults do
-				if not v.done and (v.pos - pos).Magnitude <= CC.types.PhotoRecon.range then
+				if not v.done and (v.pos - pos).Magnitude <= CC.types[r.saved.type].range then
 					v.done = true
 					if v.ring then
 						v.ring:Destroy()
@@ -834,8 +837,8 @@ local function untag(r: Run, ids: { [number]: boolean })
 end
 
 local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
-	local t = r.saved.type
-	local def = CC.types[t]
+	local t = ContractPlan.kind(CC, r.saved.type)
+	local def = CC.types[r.saved.type]
 	local now = os.clock()
 	if t == "Escort" and r.truck and r.path and r.truckPos then
 		local near = #SiteKit.heroesIn(r.truckPos, def.near) > 0
@@ -929,7 +932,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 		-- Killed has not fired yet is dying, not gone: respawning it then lost the kill (2026-11-18 fix)
 		if (not r.bountyId or EnemyService.gone(r.bountyId)) and now >= r.bountyRetry then
 			r.bountyRetry = now + 5
-			local _, kind = ContractPlan.bounty(CC, r.saved.pick, r.saved.level, ready)
+			local _, kind = ContractPlan.bounty(CC, r.saved.pick, r.saved.level, ready, r.saved.type)
 			local id = EnemyService.spawnAt(kind, r.bountyAt, robotLevel(r) + def.elite.levelBonus, r.tag)
 			if id then
 				EnemyService.tune(id, { hpMult = def.elite.hpMult })
@@ -958,7 +961,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 		local holding = #SiteKit.heroesIn(r.gen, def.radius + 3) > 0
 		local near = (r.gen - pos).Magnitude <= 150
 		if near or r.held > 0 then
-			r.held = ContractPlan.holdTick(CC, r.held, holding, dt)
+			r.held = ContractPlan.holdTick(CC, r.held, holding, dt, r.saved.type)
 		end
 		local got = math.floor(r.held)
 		if got ~= r.saved.got then
@@ -1003,7 +1006,7 @@ end
 -- The radar's goal for a contract: the nearest shard, the next courier stop, the bounty, a charge or a
 -- lookout still to do. Returns distance and direction x 100 (0, 0, 0 for none).
 local function radar(r: Run, pos: Vector3): (number, number, number)
-	local t = r.saved.type
+	local t = ContractPlan.kind(CC, r.saved.type)
 	local targets: { Vector3 } = {}
 	if t == "ShardRecovery" then
 		for _, h in r.shards do
@@ -1041,9 +1044,9 @@ end
 -- Seconds left on a contract's clock (the courier's parcel, the nearest lit fuse), or 0
 local function clock(r: Run): number
 	local now = os.clock()
-	if r.saved.type == "RooftopCourier" then
+	if ContractPlan.kind(CC, r.saved.type) == "RooftopCourier" then
 		return math.floor(ContractPlan.courierLeft(CC, r.grabbedAt, now) or 0)
-	elseif r.saved.type == "Defusal" then
+	elseif ContractPlan.kind(CC, r.saved.type) == "Defusal" then
 		local best = 0
 		for _, v in r.vaults do
 			local left = not v.done and ContractPlan.fuseLeft(CC, v.woke, now)

@@ -236,7 +236,9 @@ return function(T: any)
 			end
 		end
 		for _, id in Config.Contracts.order do
-			cellOk(IC.contract[id], "contract " .. id)
+			-- a side's own type on another type's rules shows that type's symbol (2026-11-22)
+			local k = Config.Contracts.types[id].kind or id
+			cellOk(IC.contract[k], "contract " .. id)
 		end
 		for id in Config.Boss.bosses do
 			cellOk(IC.marker[id], "boss " .. id)

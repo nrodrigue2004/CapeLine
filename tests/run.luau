@@ -3620,7 +3620,17 @@ end)
 local CC = Config.Contracts
 
 test("M6: contract boards offer 4 for your side, the same until they change; max 3 accepted", function()
-	check(#CC.order == 12, "12 contract types (6 at M6, 6 more on 2026-11-17)")
+	check(#CC.order == 16, "16 contract types (6 at M6, 6 more on 2026-11-17, 4 more on 2026-11-22)")
+	-- 2026-11-22 (nate: hero and villain quests "must be different", only your own side's): 8 a side, none shared
+	local per = { hero = 0, villain = 0 }
+	for _, id in CC.order do
+		local side = CC.types[id].side
+		check(side == "hero" or side == "villain", id .. " is one side's job")
+		per[side] = (per[side] or 0) + 1
+		local k = ContractPlan.kind(CC, id)
+		check(CC.types[k] ~= nil and CC.types[k].kind == nil, id .. " runs a real type's rules")
+	end
+	check(per.hero == 8 and per.villain == 8, "8 jobs a side")
 	for w = 1, 60 do
 		local h = ContractPlan.offers(CC, 7, "hero", w, 10)
 		local v = ContractPlan.offers(CC, 7, "villain", w, 10)
@@ -4098,18 +4108,18 @@ test("Activities: 12 contracts: bounty names, Heroic offers and pay, timers, rep
 	end
 	local title, text = ContractPlan.title(
 		CC,
-		{ type = "Bounty", seed = 1, level = 50, got = 0, pick = 2 },
+		{ type = "MostWanted", seed = 1, level = 50, got = 0, pick = 2 },
 		"hero",
 		enemyName,
 		ready
 	)
 	check(
-		title == "Bounty: Iron Widow" and string.find(text, "Iron Widow", 1, true) ~= nil,
+		title == "Most wanted: Iron Widow" and string.find(text, "Iron Widow", 1, true) ~= nil,
 		"the bounty's name on the board"
 	)
 	local gt = ContractPlan.title(
 		CC,
-		{ type = "GeneratorHold", seed = 1, level = 5, got = 0 },
+		{ type = "PowerTap", seed = 1, level = 5, got = 0 },
 		"villain",
 		enemyName,
 		ready
