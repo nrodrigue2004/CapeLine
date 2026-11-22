@@ -9216,5 +9216,836 @@
       196,
       40
     ]
+  },
+  {
+    "bit": 7,
+    "boss": "DoctorDrizzle",
+    "bossArt": {
+      "debris": [
+        226,
+        232,
+        242
+      ],
+      "draft": true,
+      "fx": {
+        "at": [
+          [
+            0,
+            -2,
+            0
+          ],
+          [
+            -16,
+            2,
+            -6
+          ],
+          [
+            16,
+            2,
+            6
+          ],
+          [
+            0,
+            2,
+            -14
+          ],
+          [
+            0,
+            2,
+            14
+          ]
+        ],
+        "every": 0.05,
+        "kind": "rain",
+        "reach": 18
+      },
+      "glow": [
+        [
+          110,
+          200,
+          255
+        ],
+        [
+          255,
+          206,
+          70
+        ],
+        [
+          255,
+          84,
+          84
+        ]
+      ],
+      "look": "Doctor Drizzle: a mad weather scientist riding a giant rain-cloud machine",
+      "objective": {
+        "Rod": {
+          "offset": [
+            0,
+            11.2,
+            0
+          ],
+          "role": "objective",
+          "size": [
+            7.6,
+            22.4,
+            7.409
+          ]
+        },
+        "RodBulb": {
+          "offset": [
+            0,
+            8,
+            0
+          ],
+          "role": "objectiveGlow",
+          "size": [
+            4.29,
+            4.4,
+            4.4
+          ]
+        }
+      },
+      "objectiveParts": [
+        {
+          "at": [
+            0,
+            0.8,
+            0
+          ],
+          "color": [
+            112,
+            122,
+            146
+          ],
+          "mat": "SmoothPlastic",
+          "role": "objective",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "shape": "Cylinder",
+          "size": [
+            1.6,
+            7,
+            7
+          ]
+        },
+        {
+          "at": [
+            0,
+            11,
+            0
+          ],
+          "color": [
+            214,
+            162,
+            70
+          ],
+          "mat": "Metal",
+          "role": "objective",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "shape": "Cylinder",
+          "size": [
+            20,
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "at": [
+            0,
+            8,
+            0
+          ],
+          "role": "objectiveGlow",
+          "shape": "Ball",
+          "size": [
+            4.4,
+            4.4,
+            4.4
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "at": [
+            0,
+            20,
+            0
+          ],
+          "color": [
+            226,
+            232,
+            242
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "seg": "Body",
+          "shape": "Ball",
+          "size": [
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "at": [
+            -17,
+            15,
+            0
+          ],
+          "color": [
+            226,
+            232,
+            242
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "seg": "Body",
+          "shape": "Ball",
+          "size": [
+            22,
+            22,
+            22
+          ]
+        },
+        {
+          "at": [
+            17,
+            15,
+            0
+          ],
+          "color": [
+            226,
+            232,
+            242
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "seg": "Body",
+          "shape": "Ball",
+          "size": [
+            22,
+            22,
+            22
+          ]
+        },
+        {
+          "at": [
+            0,
+            6,
+            0
+          ],
+          "color": [
+            112,
+            122,
+            146
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "seg": "Body",
+          "shape": "Cylinder",
+          "size": [
+            8,
+            40,
+            40
+          ]
+        },
+        {
+          "at": [
+            0,
+            -3,
+            0
+          ],
+          "color": [
+            214,
+            162,
+            70
+          ],
+          "mat": "Metal",
+          "role": "body",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "seg": "Tank",
+          "shape": "Cylinder",
+          "size": [
+            9,
+            13,
+            13
+          ]
+        },
+        {
+          "at": [
+            0,
+            36,
+            -2
+          ],
+          "color": [
+            214,
+            162,
+            70
+          ],
+          "mat": "Metal",
+          "role": "body",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "seg": "Cockpit",
+          "shape": "Cylinder",
+          "size": [
+            7,
+            17,
+            17
+          ]
+        },
+        {
+          "at": [
+            0,
+            52,
+            -3.9
+          ],
+          "color": [
+            246,
+            202,
+            164
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "seg": "Brolly",
+          "shape": "Ball",
+          "size": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "at": [
+            0,
+            63,
+            1
+          ],
+          "color": [
+            226,
+            58,
+            58
+          ],
+          "mat": "SmoothPlastic",
+          "role": "body",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "seg": "Brolly",
+          "shape": "Cylinder",
+          "size": [
+            2,
+            50,
+            50
+          ]
+        },
+        {
+          "at": [
+            0,
+            -3,
+            -6
+          ],
+          "role": "weak",
+          "seg": "Tank",
+          "shape": "Ball",
+          "size": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "at": [
+            0,
+            41,
+            8.4
+          ],
+          "role": "weak",
+          "seg": "Cockpit",
+          "shape": "Ball",
+          "size": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "at": [
+            0,
+            53.9,
+            -8.7
+          ],
+          "role": "glow",
+          "seg": "Brolly",
+          "shape": "Block",
+          "size": [
+            7,
+            2,
+            1
+          ]
+        },
+        {
+          "at": [
+            -29,
+            12,
+            -1.5
+          ],
+          "color": [
+            214,
+            162,
+            70
+          ],
+          "mat": "Metal",
+          "role": "body",
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "seg": "PumpL",
+          "shape": "Cylinder",
+          "size": [
+            13,
+            9.6,
+            9.6
+          ]
+        },
+        {
+          "at": [
+            29,
+            12,
+            -1.5
+          ],
+          "color": [
+            214,
+            162,
+            70
+          ],
+          "mat": "Metal",
+          "role": "body",
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "seg": "PumpR",
+          "shape": "Cylinder",
+          "size": [
+            13,
+            9.6,
+            9.6
+          ]
+        }
+      ],
+      "pieces": {
+        "Brolly_Hull": {
+          "offset": [
+            0,
+            54.134,
+            1
+          ],
+          "role": "hull",
+          "seg": "Brolly",
+          "size": [
+            50,
+            33.731,
+            50
+          ]
+        },
+        "Cockpit_Glow": {
+          "offset": [
+            0,
+            47,
+            -9.553
+          ],
+          "role": "glow",
+          "seg": "Cockpit",
+          "size": [
+            7.788,
+            15,
+            3.026
+          ]
+        },
+        "Cockpit_Hull": {
+          "offset": [
+            0,
+            46.29,
+            -2.05
+          ],
+          "role": "hull",
+          "seg": "Cockpit",
+          "size": [
+            19.2,
+            26.98,
+            21.7
+          ]
+        },
+        "Cockpit_Plates3": {
+          "offset": [
+            0,
+            44,
+            -9.6
+          ],
+          "role": "shed3",
+          "seg": "Cockpit",
+          "size": [
+            17.6,
+            8.8,
+            1.2
+          ]
+        },
+        "Cockpit_Weak": {
+          "offset": [
+            0,
+            41,
+            8.5
+          ],
+          "role": "weak",
+          "seg": "Cockpit",
+          "size": [
+            6,
+            6,
+            2.1
+          ]
+        },
+        "Glow": {
+          "offset": [
+            0,
+            2.2,
+            0
+          ],
+          "role": "glow",
+          "seg": "Body",
+          "size": [
+            31.07,
+            2.2,
+            23.343
+          ]
+        },
+        "Hull": {
+          "offset": [
+            -0.118,
+            18.92,
+            0
+          ],
+          "role": "hull",
+          "seg": "Body",
+          "size": [
+            63.854,
+            38.503,
+            49.104
+          ]
+        },
+        "Plates3": {
+          "offset": [
+            0,
+            22.568,
+            19
+          ],
+          "role": "shed3",
+          "seg": "Body",
+          "size": [
+            22.886,
+            9.379,
+            9.868
+          ]
+        },
+        "PropL_Hull": {
+          "offset": [
+            -29,
+            13.04,
+            6.407
+          ],
+          "role": "hull",
+          "seg": "PropL",
+          "size": [
+            12.773,
+            11.12,
+            1.614
+          ]
+        },
+        "PropR_Hull": {
+          "offset": [
+            29,
+            13.04,
+            6.407
+          ],
+          "role": "hull",
+          "seg": "PropR",
+          "size": [
+            12.773,
+            11.12,
+            1.614
+          ]
+        },
+        "PumpL_Glow": {
+          "offset": [
+            -29,
+            12,
+            -13.1
+          ],
+          "role": "glow",
+          "seg": "PumpL",
+          "size": [
+            4.1,
+            3.899,
+            0.9
+          ]
+        },
+        "PumpL_Hull": {
+          "offset": [
+            -26.666,
+            12,
+            -4.05
+          ],
+          "role": "hull",
+          "seg": "PumpL",
+          "size": [
+            15.868,
+            11.2,
+            18.1
+          ]
+        },
+        "PumpL_Plates2": {
+          "offset": [
+            -29.6,
+            12,
+            -1.5
+          ],
+          "role": "shed2",
+          "seg": "PumpL",
+          "size": [
+            11.872,
+            11.872,
+            14
+          ]
+        },
+        "PumpR_Glow": {
+          "offset": [
+            29,
+            12,
+            -13.1
+          ],
+          "role": "glow",
+          "seg": "PumpR",
+          "size": [
+            4.1,
+            3.899,
+            0.9
+          ]
+        },
+        "PumpR_Hull": {
+          "offset": [
+            26.666,
+            12,
+            -4.05
+          ],
+          "role": "hull",
+          "seg": "PumpR",
+          "size": [
+            15.868,
+            11.2,
+            18.1
+          ]
+        },
+        "PumpR_Plates2": {
+          "offset": [
+            29.6,
+            12,
+            -1.5
+          ],
+          "role": "shed2",
+          "seg": "PumpR",
+          "size": [
+            11.872,
+            11.872,
+            14
+          ]
+        },
+        "Tank_Hull": {
+          "offset": [
+            0,
+            -4.1,
+            -0.15
+          ],
+          "role": "hull",
+          "seg": "Tank",
+          "size": [
+            12.8,
+            15.8,
+            13.1
+          ]
+        },
+        "Tank_Plates2": {
+          "offset": [
+            0,
+            -3,
+            0
+          ],
+          "role": "shed2",
+          "seg": "Tank",
+          "size": [
+            14.4,
+            6.4,
+            14.4
+          ]
+        },
+        "Tank_Weak": {
+          "offset": [
+            0,
+            -3,
+            -6.4
+          ],
+          "role": "weak",
+          "seg": "Tank",
+          "size": [
+            4.4,
+            6.16,
+            1.76
+          ]
+        }
+      },
+      "rig": [
+        {
+          "name": "Body",
+          "parent": "Root",
+          "pivot": [
+            0,
+            16,
+            0
+          ]
+        },
+        {
+          "name": "Tank",
+          "parent": "Body",
+          "pivot": [
+            0,
+            2.6,
+            0
+          ]
+        },
+        {
+          "name": "PumpL",
+          "parent": "Body",
+          "pivot": [
+            -24,
+            12,
+            -1.5
+          ]
+        },
+        {
+          "name": "PumpR",
+          "parent": "Body",
+          "pivot": [
+            24,
+            12,
+            -1.5
+          ]
+        },
+        {
+          "name": "PropL",
+          "parent": "PumpL",
+          "pivot": [
+            -29,
+            12,
+            6.4
+          ]
+        },
+        {
+          "name": "PropR",
+          "parent": "PumpR",
+          "pivot": [
+            29,
+            12,
+            6.4
+          ]
+        },
+        {
+          "name": "Cockpit",
+          "parent": "Body",
+          "pivot": [
+            0,
+            33,
+            -2
+          ]
+        },
+        {
+          "name": "Brolly",
+          "parent": "Cockpit",
+          "pivot": [
+            0,
+            39,
+            6.2
+          ]
+        }
+      ],
+      "set": "Bosses3",
+      "theme": [
+        110,
+        200,
+        255
+      ],
+      "triangles": 13854,
+      "weak": {
+        "gauge": [
+          0,
+          41,
+          8.5
+        ],
+        "tank": [
+          0,
+          -3,
+          -6.4
+        ]
+      }
+    },
+    "colors": [
+      [
+        150,
+        162,
+        186
+      ],
+      [
+        236,
+        70,
+        70
+      ],
+      [
+        110,
+        200,
+        255
+      ]
+    ],
+    "gold": 15,
+    "group": "bosses",
+    "id": "DoctorDrizzle",
+    "name": "Doctor Drizzle",
+    "title": "THE MAD METEOROLOGIST",
+    "weakColor": [
+      255,
+      196,
+      40
+    ]
   }
 ]

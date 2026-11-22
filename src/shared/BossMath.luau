@@ -41,7 +41,9 @@ end
 -- The week's bounty boss (list-combat 2026-11-20): one of the rotation by the weekly seed, the same on every server
 function BossMath.bounty(Config: any, weekSeed: number): string
 	local order = Config.Boss.order
-	return order[(weekSeed * 7 + 3) % #order + 1]
+	-- each week the next boss (was weekSeed * 7: with seven bosses that picked the same one every week; with six it
+	-- was this same step, 7 being 1 more than 6)
+	return order[(weekSeed + 3) % #order + 1]
 end
 
 function BossMath.nextDelay(Config: any, rng: any): number

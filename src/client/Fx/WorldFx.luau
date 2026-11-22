@@ -25,6 +25,10 @@
 --   updraft) and a hero riding one gets a whoosh. Lightning bolts fall from the clouds onto tall circles, gusts blow
 --   wind streaks, storm clouds and lava pools linger for their time, the Titan's rocks arc over during the warning.
 --   The Swarm Queen's drones are Fx.SwarmFx's (fists, walls, a giant; they drop when its formations break).
+-- * Doctor Drizzle (2026-11-22; DRAFT look until nate OKs it): a mad weather scientist's rain-cloud machine from
+--   Art.Bosses3. Rain falls from its belly all fight, its striped umbrella opens over the cockpit while Boss.State says
+--   brolly (and tips back when it folds: BossAnim.hold "shut"), a hit that bounces off it plinks (BLOCKED! HIT THE
+--   TANK!), its puddles lie blue on the grass, and its flood wave rolls out as a ring of water the hero jumps.
 -- Config.BossArt (parts: the same silhouette in at most the old part count; accents still take the phase colour
 -- and the weak points pulse gold). Bulwark's battle form (NullWarFrame) is in Art.Bosses too, in Bulwark's own look
 -- (2026-11-20); its parts fallback below wears the same colours (Tasks.md "Lore step 8: world bosses").
@@ -100,6 +104,23 @@ local shown: Shown? = nil
 -- bosses-3: lingering zones (storm clouds, lava pools) and the Titan's rocks in the air
 local zones: { { parts: { BasePart }, untilT: number } } = {}
 local rocks: { { part: BasePart, from: Vector3, to: Vector3, start: number, dur: number } } = {}
+-- Doctor Drizzle's flood waves rolling out (a ring of water segments, eased out to their reach)
+local waves: {
+	{
+		parts: { BasePart },
+		foam: { BasePart },
+		centre: Vector3,
+		from: number,
+		r: number,
+		speed: number,
+		start: number,
+		width: number,
+		up: number,
+		nextSplash: number,
+	}
+} =
+	{}
+local plinkSaid = 0
 
 local function part(
 	parent: Instance,
@@ -695,6 +716,10 @@ local function onState()
 	sh.state = s.state
 	if sh.anim then
 		BossAnim.state(sh.anim, s.hp, s.max, s.phase)
+		if B.bosses[s.id].umbrella then
+			-- Doctor Drizzle's umbrella: open over the cockpit (rest pose) or tipped back, folded ("shut")
+			BossAnim.hold(sh.anim, "shut", if s.brolly then 0 else 1)
+		end
 	end
 	if s.state == 3 then
 		hitFeedback(sh, s.hp, s.max)
@@ -812,6 +837,21 @@ local function lookFx(sh: Shown)
 					1,
 					Vector3.new(0, 1, 0)
 				)
+			elseif fx.kind == "rain" then
+				-- Doctor Drizzle: rain falls from the cloud's belly onto the lawn, a puff of cloud drifts off its top
+				local reach = fx.reach or 20
+				local drop = pos
+					+ Vector3.new(math.random(-reach, reach), 0, math.random(-reach, reach) * 0.8)
+				FxLib.emit("spatter", Color3.fromRGB(150, 200, 250), drop, 3, Vector3.new(0, -1, 0))
+				if math.random() < 0.3 then
+					FxLib.emit(
+						"cloud",
+						Color3.fromRGB(200, 208, 222),
+						pivot * Vector3.new(math.random(-20, 20), 30, math.random(-14, 14)),
+						1,
+						Vector3.new(0, 1, 0)
+					)
+				end
 			elseif fx.kind == "magma" then
 				-- bosses-3: embers rise off the Titan's cracks, a little smoke off its shoulders
 				FxLib.emit("spark", glow, pos, 3, Vector3.new(0, 1, 0))
@@ -867,6 +907,49 @@ local function zoneStep()
 				Debris:AddItem(p, 0.7)
 			end
 			table.remove(zones, i)
+		end
+	end
+	for i = #waves, 1, -1 do
+		local w = waves[i]
+		local front = w.from + (now - w.start) * w.speed
+		if front > w.r then
+			for _, p in w.parts do
+				p:Destroy()
+			end
+			for _, p in w.foam do
+				p:Destroy()
+			end
+			table.remove(waves, i)
+		else
+			-- the crest: segments round the ring at its front, a little lower and thinner as it spends itself
+			local n = #w.parts
+			local fade = math.clamp((front - w.from) / math.max(w.r - w.from, 1), 0, 1)
+			local h = w.up * (1 - 0.35 * fade)
+			local arc = 2 * math.pi * front / n * 1.08
+			for k, p in w.parts do
+				local a = (k - 1) / n * math.pi * 2
+				local at = w.centre + Vector3.new(math.cos(a) * front, h / 2, math.sin(a) * front)
+				p.Size = Vector3.new(arc, h, w.width * 0.7)
+				p.CFrame = CFrame.lookAt(at, Vector3.new(w.centre.X, at.Y, w.centre.Z))
+				p.Transparency = 0.25 + 0.5 * fade
+				local f = w.foam[k]
+				if f then
+					f.Size = Vector3.new(arc, 0.8, w.width * 0.8)
+					f.CFrame = p.CFrame * CFrame.new(0, h / 2 + 0.3, -0.4)
+					f.Transparency = 0.2 + 0.6 * fade
+				end
+			end
+			if now >= w.nextSplash then
+				w.nextSplash = now + 0.12
+				local a = math.random() * math.pi * 2
+				FxLib.emit(
+					"spatter",
+					Color3.fromRGB(200, 235, 255),
+					w.centre + Vector3.new(math.cos(a) * front, h, math.sin(a) * front),
+					4,
+					Vector3.new(math.cos(a), 1, math.sin(a))
+				)
+			end
 		end
 	end
 	for i = #rocks, 1, -1 do
@@ -1035,6 +1118,13 @@ local function warn(ev: { [string]: any })
 		end
 		SwarmFx.attack(bs.swarm, ev.a, t, pts)
 	end
+	-- Doctor Drizzle's flood wave: a JUMP! word over this hero's head when it is on the lawn in the wave's reach
+	if ev.shape == "wave" then
+		local hp = heroPos()
+		if hp and (hp - c).Magnitude <= (ev.r or 150) + 20 then
+			CombatFx.say(hp + Vector3.new(0, 3, 0), "JUMP THE WAVE!", Color3.fromRGB(120, 200, 255), true)
+		end
+	end
 	-- the boss winds up over the warning so the strike lands on the hit (the cannons have their own small kick)
 	local sh = shown
 	if sh and sh.anim and ev.src == "boss" and ev.a then
@@ -1106,9 +1196,38 @@ local function strike(ev: { [string]: any })
 	elseif ev.shape == "zone" then
 		-- bosses-3: storm clouds that stay in the sky (dark puffs crackling) or lava pools on the floor (orange, bubbling)
 		local lava = (ev.lo or 0) <= 0
+		local wet = ev.a == "PuddleSlick" -- Doctor Drizzle's puddle slicks: blue water on the grass, splashing
 		local parts: { BasePart } = {}
 		for _, p in ev.points or {} do
-			if lava then
+			if wet then
+				local pool = part(
+					folder,
+					Vector3.new(0.4, ev.r * 2, ev.r * 2),
+					CFrame.new(p[1], ev.y + 0.3, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
+					Color3.fromRGB(90, 170, 240),
+					Enum.Material.Glass,
+					Enum.PartType.Cylinder
+				)
+				pool.Transparency = 0.35
+				table.insert(parts, pool)
+				local rim = part(
+					folder,
+					Vector3.new(0.5, ev.r * 2.15, ev.r * 2.15),
+					CFrame.new(p[1], ev.y + 0.2, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
+					Color3.fromRGB(220, 244, 255),
+					Enum.Material.SmoothPlastic,
+					Enum.PartType.Cylinder
+				)
+				rim.Transparency = 0.55
+				table.insert(parts, rim)
+				FxLib.emit(
+					"spatter",
+					Color3.fromRGB(170, 220, 255),
+					Vector3.new(p[1], ev.y + 1, p[2]),
+					10,
+					Vector3.new(0, 1, 0)
+				)
+			elseif lava then
 				local pool = part(
 					folder,
 					Vector3.new(0.6, ev.r * 2, ev.r * 2),
@@ -1192,6 +1311,57 @@ local function strike(ev: { [string]: any })
 		end
 	elseif ev.shape == "column" then
 		CombatFx.nova(c + Vector3.new(0, ((ev.lo or 0) + (ev.hi or 0)) / 2, 0), ev.r, style, WARN, true)
+	elseif ev.shape == "wave" then
+		-- Doctor Drizzle's flood wave: a ring of water rolls out over the lawn from under the cloud
+		local q = QualityController.name
+		local n = if q == "low" then 16 elseif q == "medium" then 24 else 32
+		local w = {
+			parts = {},
+			foam = {},
+			centre = Vector3.new(ev.x, ev.y, ev.z),
+			from = ev.from or 14,
+			r = ev.r or 150,
+			speed = math.max(ev.speed or 45, 1),
+			start = os.clock(),
+			width = ev.width or 10,
+			up = ev.up or 8,
+			nextSplash = 0,
+		}
+		for _ = 1, n do
+			local p = part(
+				folder,
+				Vector3.one,
+				CFrame.new(w.centre),
+				Color3.fromRGB(70, 150, 230),
+				Enum.Material.Glass
+			)
+			p.CastShadow = false
+			table.insert(w.parts, p)
+			if q ~= "low" then
+				local f = part(folder, Vector3.one, CFrame.new(w.centre), Color3.fromRGB(240, 250, 255))
+				f.CastShadow = false
+				table.insert(w.foam, f)
+			end
+		end
+		table.insert(waves, w)
+		AudioController.play("bossPhase", c, { volume = 0.6, pitch = 1.6 })
+	end
+	if ev.a == "Cloudburst" then
+		-- the whole tank comes down at once: a curtain of rain under the cloud and a big splash on the lawn
+		local top = c + Vector3.new(0, (ev.alt or 20) + 4, 0)
+		for k = 1, 8 do
+			local a = k / 8 * math.pi * 2
+			local at = Vector3.new(math.cos(a), 0, math.sin(a)) * (ev.r or 40) * 0.6
+			FxLib.emit("spatter", Color3.fromRGB(150, 205, 255), top + at, 8, Vector3.new(0, -1, 0))
+			FxLib.emit(
+				"spatter",
+				Color3.fromRGB(200, 235, 255),
+				c + at + Vector3.new(0, 1, 0),
+				6,
+				Vector3.new(0, 1, 0)
+			)
+		end
+		FxLib.shock(c + Vector3.new(0, 0.6, 0), ev.r or 40, Color3.fromRGB(120, 200, 255))
 	end
 	if near(c, (ev.r or 40) + 60) then
 		CameraController.shake(0.4, if ev.struct then 1.2 else 0.6)
@@ -1416,6 +1586,16 @@ local function bigMoment(ev: { [string]: any })
 			end
 		else
 			CombatFx.banner("THE SWARM RE-FORMS!", WARN, style)
+		end
+	elseif ev.k == "plink" and s then
+		-- Doctor Drizzle's umbrella: a hit bounced off the canopy (a word now and then, only near the fight)
+		local top = s.model:GetPivot() * Vector3.new(0, 52, 0)
+		FxLib.emit("spark", Color3.fromRGB(255, 240, 200), top, 6, Vector3.new(0, 1, 0))
+		local now = os.clock()
+		if now - plinkSaid >= 3 and near(top, 300) then
+			plinkSaid = now
+			CombatFx.say(top, "BLOCKED! HIT THE TANK!", Color3.fromRGB(255, 220, 60), true)
+			AudioController.play("clash", top, { volume = 0.6, pitch = 1.8 })
 		end
 	elseif ev.k == "lift" then
 		-- bosses-3: a hero rides a lightning rod or roof pad up: a whoosh of light up the column

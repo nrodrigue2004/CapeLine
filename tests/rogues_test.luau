@@ -53,16 +53,16 @@ return function(T: any)
 				end
 			end
 			-- the counts: 20 robots, 4 fakes and the twin's, 18 finale villains (16 chains, 2 encores), 6 bosses (3 more
-			-- since bosses-3, 2026-11-20)
+			-- since bosses-3, 2026-11-20, and Doctor Drizzle, 2026-11-22)
 			local n = {}
 			for _, e in RoguesFile.list(Config) do
 				n[e.group] = (n[e.group] or 0) + 1
 			end
 			check(
-				n.robots == 20 and n.fakes == 4 and n.villains == 23 and n.bosses == 6,
-				"20 + 4 + 23 + 6 pages"
+				n.robots == 20 and n.fakes == 4 and n.villains == 23 and n.bosses == 7,
+				"20 + 4 + 23 + 7 pages"
 			)
-			check(#RoguesFile.list(Config) == 53, "53 pages")
+			check(#RoguesFile.list(Config) == 54, "54 pages")
 			-- the bosses keep the bits BossService has set since M6
 			for _, id in Config.Boss.order do
 				local e = RoguesFile.forBoss(Config, id)
@@ -123,7 +123,8 @@ return function(T: any)
 				end
 			end
 			-- bosses-3 (2026-11-20): 3 more world bosses, each a page and a gold page
-			check(slots == 59, "59 portrait slots: 53 pages and 6 gold pages (" .. slots .. ")")
+			-- Doctor Drizzle (2026-11-22): one more page and gold page
+			check(slots == 61, "61 portrait slots: 54 pages and 7 gold pages (" .. slots .. ")")
 			-- no slot without a page (a renamed page would leave an orphan upload)
 			local n = 0
 			for _, ids in R.portraits do
@@ -218,7 +219,7 @@ return function(T: any)
 		check(log["17"][2] == R.countMax, "the count stops at countMax")
 		check(RoguesFile.countText(1000) == "999+" and RoguesFile.countText(12) == "12", "the count shown")
 		local n, total = RoguesFile.count(Config, words)
-		check(n == 3 and total == 53, "3 of 53 (a gold page is extra)")
+		check(n == 3 and total == 54, "3 of 54 (a gold page is extra)")
 		check(RoguesFile.dateText(20775) == "18 Nov 2026", "a day as a date")
 		check(RoguesFile.dateText(11016) == "29 Feb 2000", "a leap day")
 		check(RoguesFile.dateText(20088) == "31 Dec 2024", "a year's end")
@@ -238,7 +239,7 @@ return function(T: any)
 		local words = table.create(RoguesFile.WORDS, 0)
 		Bits.set(words, 9)
 		local g, gt = RoguesFile.goldCount(Config, words)
-		check(g == 1 and gt == 6, "1 of 6 gold pages")
+		check(g == 1 and gt == 7, "1 of 7 gold pages")
 	end)
 
 	test("Rogues File: milestone rewards at 10, 25 and every page, earnable looks only", function()
@@ -680,9 +681,9 @@ return function(T: any)
 					end
 				end
 			end
-			check(pages == 53, d.name .. ": 53 pages drawn (" .. pages .. ")")
+			check(pages == 54, d.name .. ": 54 pages drawn (" .. pages .. ")")
 			-- 8 pages beaten (bit 9 is Rustjaw Prime's gold mark, not a page of its own)
-			check(unknown == 53 - 8, d.name .. ": 45 silhouettes (" .. unknown .. ")")
+			check(unknown == 54 - 8, d.name .. ": 46 silhouettes (" .. unknown .. ")")
 			check(gold, d.name .. ": Rustjaw Prime's gold page")
 			-- SHOWDOWN starts the fight and closes the Journal (one main panel)
 			sim:run("open showdown", function()

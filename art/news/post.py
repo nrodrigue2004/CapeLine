@@ -46,13 +46,17 @@ BOSSES = [
     ("StormColossus", (150, 230, 255)),
     ("SwarmQueen", (255, 170, 60)),
     ("QuarryTitan", (255, 130, 40)),
+    # Everything Left 250 (2026-11-22, DRAFT look): a third sheet, NewsCards3.png, after the places' cards (the
+    # Crater keeps its cell on the second sheet)
+    ("DoctorDrizzle", (110, 200, 255)),
 ]
+FIRST = 7  # the bosses laid before the places' cards
 # the places' cards (Config.Cinema.nameCard.places; list-combat 2026-11-20, Everything Left 403): the staged shot
 # from art/blender/place_cards.py (build/news/raw/place_<id>.png), inked the same way, in the sheets' free cells
 PLACES = [
     ("crater", (110, 200, 225)),  # the Crater card's slash colour
 ]
-SHEETS = ("NewsCards.png", "NewsCards2.png")
+SHEETS = ("NewsCards.png", "NewsCards2.png", "NewsCards3.png")
 PLATE = (1024, 288)
 PLATE_SLICE = (48, 44, 72, 44)  # left, top, right, bottom margins kept unstretched
 TV = (800, 520)
@@ -98,7 +102,7 @@ def cards_sheet():
         path = os.path.join(OUT, name)
         old = Image.open(path).convert("RGB") if os.path.isfile(path) else None
         sheet = Image.new("RGB", (CELL * 2, CELL * 2), INK)
-        entries = BOSSES + [("place:" + pid, rgb) for (pid, rgb) in PLACES]
+        entries = BOSSES[:FIRST] + [("place:" + pid, rgb) for (pid, rgb) in PLACES] + BOSSES[FIRST:]
         for i, (bid, rgb) in enumerate(entries[s * 4:s * 4 + 4]):
             c, r = i % 2, i // 2
             raw = "place_%s.png" % bid[6:] if bid.startswith("place:") else None

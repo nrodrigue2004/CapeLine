@@ -35,6 +35,7 @@ for _, set in
 		"Boots",
 		"Bosses",
 		"Bosses2",
+		"Bosses3", -- Doctor Drizzle (bosses3.py), 10 of 21 differ as drawn and all match rotY180, the rest are symmetric (2026-11-22)
 		"Bramblebeast",
 		"Capes",
 		"Coats",

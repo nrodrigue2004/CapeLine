@@ -565,11 +565,18 @@ local function handleEvents(f: Fight)
 			end
 		end
 		if ev.k == "tick" then
-			-- a storm cloud or a lava pool: damage only (no knock); nothing to draw that the strike did not start
+			-- a storm cloud or a lava pool: damage only (no knock); nothing to draw that the strike did not start.
+			-- Doctor Drizzle's puddles slow who they tick (ev.slow) and his flood wave sweeps who it hits on out (ev.push)
 			for _, hit in ev.hits do
 				local hero = HeroService.byId(hit[1])
 				if hero then
 					HeroService.damage(hero, newHeroHit(f, hero, hit[2]), { boss = true })
+					if ev.slow and hero.alive and not hero.downed then
+						HeroService.cc(hero, "slow", ev.slow[2], ev.slow[1])
+					end
+					if ev.push then
+						BossService.strikeHero(hero, ev, f.sim)
+					end
 				end
 			end
 			continue
@@ -624,6 +631,9 @@ local function stomp(f: Fight, now: number)
 	stomped.x, stomped.z = sim.x, sim.z
 	if moved < 4 or moved > 400 * 400 then
 		return -- standing still, or a leap's landing (its strike wrecks already)
+	end
+	if sim.cfg.hover and sim.alt > 10 then
+		return -- Doctor Drizzle's cloud drifts over the park's lamps and benches (it touches down only when it sags)
 	end
 	local r = (sim.cfg.bodyR or 12) + 4
 	local at = Vector3.new(sim.x, sim.y + 2, sim.z)
@@ -682,6 +692,8 @@ local function statePacket(now: number): { [string]: any }
 		alt = if s.alt ~= 0 then s.alt else nil,
 		low = if s.isLow then true else nil,
 		exposed = if s.exposed then true else nil,
+		-- Doctor Drizzle: his umbrella is open over the cockpit (hits there plink)
+		brolly = if BossSim.umbrellaUp(s) then true else nil,
 		lifts = BossService.liftList(s),
 	}
 end

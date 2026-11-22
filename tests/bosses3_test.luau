@@ -25,6 +25,8 @@ return function(T: any)
 
 	local B = Config.Boss
 	local NEW = { "StormColossus", "SwarmQueen", "QuarryTitan" }
+	-- the bosses the fair-fight checks below run on: bosses-3's three and Doctor Drizzle (2026-11-22)
+	local FIGHTS = { "StormColossus", "SwarmQueen", "QuarryTitan", "DoctorDrizzle" }
 	local world = T.world or WorldMap.build(Config, 202647)
 
 	local function hero(id: number, x: number, y: number, z: number): BossSim.Hero
@@ -53,17 +55,17 @@ return function(T: any)
 	end
 
 	test(
-		"bosses-3: six bosses take turns, one every 20 to 30 minutes; each new one is a DRAFT with an arena",
+		"bosses-3: seven bosses take turns, one every 20 to 30 minutes; each new one is a DRAFT with an arena",
 		function()
-			check(#B.order == 6, "six world bosses in the rotation")
+			check(#B.order == 7, "seven world bosses in the rotation (Doctor Drizzle since 2026-11-22)")
 			check(ProfileSchema.BOSSES == #B.order, "the save keeps a kill count for each")
 			local seen = {}
-			for turn = 0, 11 do
+			for turn = 0, 13 do
 				local id = BossMath.nextInOrder(Config, turn)
 				check(B.bosses[id] ~= nil and not B.bosses[id].mission, id .. " is a world boss")
 				check(
-					turn < 6 or id == BossMath.nextInOrder(Config, turn - 6),
-					"the order repeats every six turns"
+					turn < 7 or id == BossMath.nextInOrder(Config, turn - 7),
+					"the order repeats every seven turns"
 				)
 				seen[id] = true
 			end
@@ -487,6 +489,9 @@ return function(T: any)
 					-- in the air after a lift: air control carries it a few studs to what it wants
 					ok = math.sqrt(dx * dx + dy * dy + dz * dz) <= tg.r + REACH + 8
 				end
+				if ok and tg.covered then
+					ok = false -- Doctor Drizzle's umbrella is over it: a player sees the hits bounce and goes elsewhere
+				end
 				if ok then
 					local score = if tg.objective
 						then 3
@@ -674,7 +679,7 @@ return function(T: any)
 	test(
 		"bosses-3: a melee party of every mobility beats every new boss in time, takes real hits, really hits",
 		function()
-			for _, id in NEW do
+			for _, id in FIGHTS do
 				for k, mob in Config.Move.mobilityOrder do
 					local party = {}
 					for i = 1, 4 do
@@ -721,7 +726,7 @@ return function(T: any)
 			{ mob = "acrobat" },
 			{ mob = "swing" },
 		}
-		for k, id in NEW do
+		for k, id in FIGHTS do
 			local r = fight(id, squad, 300 + k)
 			print(
 				string.format(
@@ -740,7 +745,7 @@ return function(T: any)
 	end)
 
 	test("bosses-3: 30 heroes on each new boss keep its timers, zones and events small", function()
-		for k, id in NEW do
+		for k, id in FIGHTS do
 			local sim = BossSim.new(Config, id, 0, 0, 0, 1e9, 30, 0, Rng.new(400 + k))
 			local heroes = {}
 			for i = 1, 30 do

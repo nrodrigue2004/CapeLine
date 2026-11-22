@@ -552,6 +552,48 @@ local function tether(from: Vector3, at: Vector3, r: number, groundY: number, t:
 	reticle(at, r, groundY, t)
 end
 
+-- Doctor Drizzle's flood wave (2026-11-22): its whole reach dashed on the grass, and rings of outward chevrons that
+-- run out from under the cloud while it warns (the wave rolls that way: jump it as it comes)
+local function wave(c: Vector3, r: number, from: number, t: number)
+	local parts = {}
+	local s = scale()
+	table.insert(parts, disc(c, r, TINT, 0.1, 0.8))
+	local n = math.floor(math.clamp(math.floor(r * 0.5), 10, 28) * s / 2) * 2
+	local edge = dashes(parts, c, r, math.max(n, 6), 0, math.pi * 2, math.clamp(r * 0.03, 0.8, 2.6))
+	local rows = {}
+	local per = math.max(6, math.floor(10 * s))
+	for k = 1, 2 do
+		local row = {}
+		for i = 1, per do
+			local a = (i - 1 + k * 0.5) / per * math.pi * 2
+			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+			table.insert(row, { dir = dir, bars = chevron(parts, c + dir * from, dir, 5) })
+		end
+		table.insert(rows, row)
+	end
+	add(t, parts, function(f, now)
+		pulse(edge, f, now)
+		for k, row in rows do
+			-- each row runs out from the cloud's edge to the reach, again and again, faster as the wave nears
+			local g = ((now * (0.6 + f) + k * 0.5) % 1)
+			local at = from + (r - from) * g
+			for _, ch in row do
+				local base = c + ch.dir * at
+				for j, bar in ch.bars do
+					local side = if j == 1 then -1 else 1
+					local arm = (CFrame.fromAxisAngle(UP, math.rad(side * 40)) * CFrame.lookAt(
+						Vector3.zero,
+						-ch.dir
+					)).LookVector
+					local mid = base + arm * 2.5 + UP * 0.34
+					bar.CFrame = CFrame.lookAt(mid, mid + arm)
+					bar.Transparency = 0.15 + 0.6 * g
+				end
+			end
+		end
+	end)
+end
+
 ---------------------------------------------------------------------------
 -- Public
 ---------------------------------------------------------------------------
@@ -594,6 +636,8 @@ function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color
 		for _, p in ev.shots or {} do
 			tether(c + UP * 30, Vector3.new(p[1], p[2], p[3]), ev.r or 10, groundY, t)
 		end
+	elseif shape == "wave" then
+		wave(c, ev.r, ev.from or 14, t)
 	end
 end
 

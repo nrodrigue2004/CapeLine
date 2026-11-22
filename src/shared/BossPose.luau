@@ -24,7 +24,7 @@ local BossPose = {}
 export type Vec = { number } -- { rx, ry, rz, px, py, pz }
 export type Pose = { [string]: Vec }
 export type Key = { t: number, pose: Pose, e: string?, peak: boolean?, hit: boolean? }
-export type Clip = { dur: number, loop: boolean?, keys: { Key } }
+export type Clip = { dur: number, loop: boolean?, keys: { Key }, hold: boolean? } -- hold: BossAnim.hold eases it in and out
 export type Attack = { windup: Clip, recover: Clip }
 export type Set = {
 	segments: { string },
@@ -1491,6 +1491,167 @@ local titan: Set = {
 	},
 }
 
+-- Doctor Drizzle (2026-11-22, DRAFT look): the rain-cloud machine bobs and drifts, its tank swings under it, its
+-- pump propellers spin, and the Doctor works his levers in the cockpit under the striped umbrella. "shut" is held by
+-- Fx.BossAnim while the umbrella is folded (it tips back behind the cockpit; Boss.State brolly)
+local drizzle: Set = {
+	segments = { "Root", "Body", "Tank", "PumpL", "PumpR", "PropL", "PropR", "Cockpit", "Brolly" },
+	spin = { PropL = { axis = "z", rate = 640 }, PropR = { axis = "z", rate = -640 } },
+	clips = {
+		idle = clip(3.2, {
+			K(0, BossPose.NONE),
+			K(1.6, {
+				Root = V(2, 0, 3, 0, 1.6),
+				Body = V(0, 4, 2),
+				Tank = V(6, 0, -3),
+				Cockpit = V(-3, 8),
+				Brolly = V(0, 0, 4),
+				PumpL = V(4),
+				PumpR = V(-4),
+			}),
+			K(3.2, BossPose.NONE),
+		}, true),
+		-- drifting after the crowd: it leans into the drift and the tank trails behind
+		walk = clip(2.4, {
+			K(0, { Root = V(5, 0, 0), Tank = V(-10) }),
+			K(1.2, { Root = V(6, 0, 2, 0, 1), Tank = V(-14), Brolly = V(-4) }),
+			K(2.4, { Root = V(5, 0, 0), Tank = V(-10) }),
+		}, true),
+		flinch = clip(0.55, {
+			K(0, BossPose.NONE),
+			K(0.12, { Root = V(-6, 0, 5, 0, 1.5), Cockpit = V(-12, 10), Tank = V(16) }, "out"),
+			K(0.55, BossPose.NONE),
+		}),
+		-- it sags, dripping: the cloud lists, the tank drags, the Doctor slumps over his levers
+		weak = clip(2.4, {
+			K(0, BossPose.NONE),
+			K(
+				0.4,
+				{ Root = V(8, 0, 10, 0, -4), Cockpit = V(16, 8), Tank = V(-14, 0, 8), Brolly = V(10) },
+				"out"
+			),
+			K(1.8, { Root = V(6, 0, 8, 0, -3), Cockpit = V(12, 6), Tank = V(-10, 0, 6), Brolly = V(8) }),
+			K(2.4, BossPose.NONE),
+		}),
+		stagger = clip(1.6, {
+			K(0, BossPose.NONE),
+			K(
+				0.25,
+				{ Root = V(-8, 0, -10, 0, -2), Cockpit = V(-14, -12), Tank = V(20), Brolly = V(-10, 0, -8) },
+				"out"
+			),
+			K(0.8, { Root = V(5, 0, 5), Cockpit = V(8, 6), Tank = V(-8) }),
+			K(1.6, BossPose.NONE),
+		}),
+		-- the Doctor shakes his fist at the sky: the cloud swells and bounces
+		enrage = clip(2.2, {
+			K(0, BossPose.NONE),
+			K(
+				0.5,
+				{ Root = V(-4, 0, 0, 0, 3), Cockpit = V(-18, 20), Brolly = V(0, 0, 10), Body = V(0, 20) },
+				"out"
+			),
+			K(
+				1.6,
+				{ Root = V(-4, 0, 0, 0, 3), Cockpit = V(-18, -20), Brolly = V(0, 0, -10), Body = V(0, -20) }
+			),
+			K(2.2, BossPose.NONE),
+		}),
+		-- the cloud runs dry: it tips over and sinks, the umbrella flops back (it holds the last pose)
+		defeat = clip(3, {
+			K(0, BossPose.NONE),
+			K(0.5, { Root = V(8, 0, 10), Cockpit = V(14, 10), Brolly = V(30), Tank = V(-10) }, "out"),
+			K(3, {
+				Root = V(12, 0, 22, 0, -18),
+				Body = V(10, 20),
+				Cockpit = V(24, 20),
+				Brolly = V(70, 0, 16),
+				Tank = V(-24, 0, 14),
+			}, "in"),
+		}),
+		land = clip(2, {
+			K(0, { Root = V(0, 0, 0, 0, 12), Tank = V(-20), Brolly = V(-10) }),
+			K(1.2, { Root = V(-4, 0, 0, 0, -2), Tank = V(14), Cockpit = V(-10), Brolly = V(6) }, "out"),
+			K(2, BossPose.NONE),
+		}),
+		shot = clip(
+			0.4,
+			{ K(0, BossPose.NONE), K(0.08, { Body = V(0, 0, 0, 0, 0, 0.6) }, "out"), K(0.4, BossPose.NONE) }
+		),
+		-- held, not played: the umbrella folded and tipped back behind the cockpit (BossAnim.hold)
+		shut = {
+			dur = 0.6,
+			hold = true,
+			keys = { K(0, BossPose.NONE), K(0.6, { Brolly = V(72, 0, 6) }, "out") },
+		},
+	},
+	attacks = {
+		-- both pumps swing forward and the cloud leans in: the jet sweeps the grass
+		Sprinkler = attack(
+			0.7,
+			{ Root = V(-6, 0, 0, 0, 1), PumpL = V(-20, -16), PumpR = V(-20, 16), Cockpit = V(-8) },
+			{ Root = V(8), PumpL = V(24, 20), PumpR = V(24, -20), Cockpit = V(10) },
+			0.9
+		),
+		-- the Doctor leans back and flings: balloons arc out of the cloud
+		WaterBalloons = attack(
+			0.7,
+			{ Cockpit = V(-18, -14), Body = V(-6), Tank = V(10) },
+			{ Cockpit = V(14, 10), Body = V(6), Tank = V(-10) },
+			0.9
+		),
+		-- the signature: the cloud swells up high, then dumps its whole tank and sags (the opening follows)
+		Cloudburst = attack(
+			0.75,
+			{ Root = V(-4, 0, 0, 0, 5), Cockpit = V(-16), Tank = V(20), Brolly = V(-8) },
+			{ Root = V(6, 0, 4, 0, -5), Cockpit = V(14), Tank = V(-20, 0, 8), Brolly = V(10) },
+			1.4
+		),
+		-- the cloud shivers and hail rattles out of its belly
+		Hailstones = attack(
+			0.75,
+			{ Root = V(0, 0, 0, 0, 3), Body = V(0, 0, 6), Tank = V(-12) },
+			{ Root = V(0, 0, 0, 0, -1), Body = V(0, 0, -6), Tank = V(12) },
+			0.9
+		),
+		-- the tank swings out wide and sloshes the lawn
+		PuddleSlick = attack(
+			0.7,
+			{ Tank = V(-24, 0, -10), Body = V(0, 16) },
+			{ Tank = V(26, 0, 12), Body = V(0, -16), Root = V(0, 0, 0, 0, -1) },
+			1
+		),
+		-- it rises, then slams its belly down on the lawn: the wave rolls out
+		FloodWave = attack(
+			0.8,
+			{ Root = V(-6, 0, 0, 0, 6), Tank = V(18), Cockpit = V(-14) },
+			{ Root = V(6, 0, 0, 0, -6), Tank = V(-18), Cockpit = V(12), Brolly = V(8) },
+			1.2
+		),
+		-- the Doctor aims his hail cannon up at the flier
+		HailBalls = attack(
+			0.75,
+			{ Cockpit = V(-20, 12), Body = V(-6) },
+			{ Cockpit = V(-24, -8), Body = V(4), Root = V(0, 0, 0, 0, 1) },
+			0.9
+		),
+		-- the whole cloud whirls: its sprinklers spray round its body
+		SpinCycle = attack(
+			0.7,
+			{ Body = V(0, -30), PumpL = V(0, 0, -20), PumpR = V(0, 0, 20) },
+			{ Body = V(0, 34), PumpL = V(0, 0, 24), PumpR = V(0, 0, -24), Cockpit = V(0, -16) },
+			0.9
+		),
+		-- the right pump swings round to aim its hose at the kiter, then lassos them in
+		HoseLasso = attack(
+			0.75,
+			{ PumpR = V(-10, -26, 20), Cockpit = V(0, -18), Body = V(0, -14) },
+			{ PumpR = V(30, 20, -10), Cockpit = V(0, 14), Body = V(0, 12) },
+			0.9
+		),
+	},
+}
+
 BossPose.SETS = {
 	RustjawPrime = rust,
 	LumenMaw = maw,
@@ -1499,6 +1660,7 @@ BossPose.SETS = {
 	StormColossus = storm,
 	SwarmQueen = swarm,
 	QuarryTitan = titan,
+	DoctorDrizzle = drizzle,
 } :: { [string]: Set }
 
 -- Joint limits (degrees; studs for a move), per boss and segment: every key of every clip, with the idle at its
@@ -1545,6 +1707,15 @@ BossPose.LIMITS = {
 		Crown = L(32, 34, 4, 0),
 		ShellL = L(4, 4, 66, 0),
 		ShellR = L(4, 4, 66, 0),
+	},
+	DoctorDrizzle = {
+		Root = L(16, 4, 30, 24),
+		Body = L(14, 44, 10, 1),
+		Tank = L(36, 4, 20, 0),
+		PumpL = L(30, 30, 32, 0),
+		PumpR = L(36, 30, 32, 0),
+		Cockpit = L(30, 34, 4, 0),
+		Brolly = L(80, 4, 22, 0),
 	},
 	LumenMaw = {
 		Root = L(4, 4, 4, 20),
