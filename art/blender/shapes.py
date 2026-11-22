@@ -299,6 +299,20 @@ for y in (-13.6, -4.0, 6.0):
 wt.append(rbox(1.4, 1.5, 3.6, 0, 14.2, -0.3, bev=0.3, segs=2))
 wt.append(rbox(0.12, 1.0, 1.2, 0, 15.4, 1.0, bev=0.02, segs=1))  # the tail fin
 add(G, "WindTower", "WindTower", wt, WHITE)
+# the farm windmill's cap (2026-11-22, Everything Left 263: "domes are balls"): an onion-roofed cap over the
+# tower's ball box (frame 18 x 10 x 18): a flared eave ring, the dome in the box's own roof colour, white ribs down
+# it and a ball finial
+look("WindmillCap", (18, 10, 18))
+_prof = [(-4.2, 8.7), (-2.6, 8.4), (-1.1, 7.5), (0.4, 6.0), (1.6, 4.3), (2.6, 2.6), (3.3, 1.2), (3.6, 0.4)]
+_dome = [C(9.0, 0.8, 0, -4.6, 0, segs=24)]
+for (y0, r0), (y1, r1) in zip(_prof, _prof[1:]):
+    _dome.append(C(r0, y1 - y0, 0, (y0 + y1) / 2, 0, segs=24, r2=r1))
+add(G, "WindmillCap", "WindmillCapDome", _dome, WHITE, tint=True)
+_ribs = [T([(math.cos(k * math.pi / 4) * (r + 0.12), y, math.sin(k * math.pi / 4) * (r + 0.12)) for (y, r) in _prof],
+           0.16, segs=6) for k in range(8)]
+_ribs += [C(0.22, 0.9, 0, 4.0, 0, segs=8), S(0.42, 0, 4.56, 0, segs=10, rings=6),
+          TOR(9.05, 0.16, 0, -4.2, 0, segs=32, csegs=4)]
+add(G, "WindmillCap", "WindmillCapRibs", _ribs, WHITE)
 look("WindBladeV", (1, 22, 1))
 
 

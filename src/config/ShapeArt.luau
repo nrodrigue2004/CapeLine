@@ -2,7 +2,7 @@
 -- Round 2 of the living world (ReplicatedStorage.Art.Shapes; Shared.LifeKit): look -> its frame (the box it is
 -- drawn over, studs x, up, z), ring (a moulding run LifeKit lays along each edge of the box) and its meshes: each
 -- mesh's size and centre from the frame's middle, colour, material, transparency, maps (a baked texture set in its
--- SurfaceAppearance), tint (the box's palette colour paints it) and triangles. 59 meshes in 29 looks, 24814 triangles.
+-- SurfaceAppearance), tint (the box's palette colour paints it) and triangles. 61 meshes in 30 looks, 26702 triangles.
 return {
 	BeachTowel = {
 		frame = { 3.000, 0.200, 6.000 },
@@ -579,6 +579,26 @@ return {
 				color = { 244, 244, 240 },
 				mat = "SmoothPlastic",
 				tris = 328,
+			},
+		},
+	},
+	WindmillCap = {
+		frame = { 18.000, 10.000, 18.000 },
+		meshes = {
+			WindmillCapDome = {
+				size = { 18.000, 8.600, 18.000 },
+				offset = { 0.000, -0.700, -0.000 },
+				color = { 244, 244, 240 },
+				mat = "SmoothPlastic",
+				tint = true,
+				tris = 736,
+			},
+			WindmillCapRibs = {
+				size = { 18.420, 9.340, 18.420 },
+				offset = { 0.000, 0.310, -0.000 },
+				color = { 244, 244, 240 },
+				mat = "SmoothPlastic",
+				tris = 1152,
 			},
 		},
 	},

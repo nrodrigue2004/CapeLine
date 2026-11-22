@@ -1530,6 +1530,9 @@ return function(T: any)
 				CatHead = { 1.1, 1, 1 },
 				CatEar = { 0.3, 0.5, 0.2 },
 				CatTail = { 0.25, 0.25, 1.6 },
+				SignPost = { 1, 12, 1 }, -- the site sign (Everything Left 277)
+				SignFrame = { 16.8, 4.2, 0.4 },
+				SignLamp = { 5, 0.5, 5 },
 			}
 			local n = 0
 			for name, row in art do
@@ -1547,7 +1550,7 @@ return function(T: any)
 					end
 				end
 			end
-			check(n == 8, "8 meshes: " .. n)
+			check(n == 11, "11 meshes: " .. n)
 			local kit = fs.readFile("src/server/Services/SiteKit.luau")
 			local sq = fs.readFile("src/server/Services/SideQuestService.luau")
 			for _, name in { "CatBody", "CatHead", "CatEar", "CatTail" } do

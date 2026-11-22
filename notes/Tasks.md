@@ -352,6 +352,16 @@ Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We sh
 1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
 1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
 
+### Playtest gaps47: start here (2026-11-22, build playtest-gaps47)
+Everything in gaps46 plus Lane B's side-split content and city art (Everything Left 821, nate: "Just do all of them ... Make sure side quests are interesting though"): project files capeline/Capeline-playtest-gaps47-2026-11-22.rbxl.
+
+1235. As a hero, the Journal offers Night Shift (Rosa, the hospital), Fan Mail (Penny, the Old Town comic shop) and The Ghost Ferry (Juniper, the Docks lighthouse); as a villain, The Double Cross (Tilly, the garage) and Showstopper (Roxy, THE RUMOUR MILL). Neither side sees the other's five.
+1236. Play each to the end: every finale villain (Dr. Vane, Marshal Brass, Rex Archer the Superfan, the Wrecker, Glitterbomb) has their own outfit, name card and line; the twists land (Fan Mail's escort bus, the ghost is Sunny the guide bot, Glitterbomb is an undercover Vigil agent); each gives its title.
+1237. The Rogues File has the 5 new pages with their case-file cards after you beat each one.
+1238. Contract board: a hero sees only hero jobs (Drone sweep ... Most wanted), a villain only Syndicate jobs (Vault job, Hit job, Outpost raid, Smuggle run, Casing the job, Core heist, Getaway run, Power tap). Core heist, Getaway run, Power tap and Most wanted play like their base jobs, with the right icons and tracker.
+1239. Creator, Suit tab: Web Line Suit, Checker Suit, Cloud Print Suit and Swirl Suit print on the shirt and pants, the emblem stays clear, tints change them; their tiles show the print. Each shows how to earn it; none is sold.
+1240. Side quest site signs: real posts, an ink frame and a starburst lamp around the gold board (not plain blocks); the windmill on the farm has a ribbed cap, not a plain ball. The outskirts rocks and driftwood still have their stone texture.
+
 ### Playtest gaps46: start here (2026-11-22, build playtest-gaps46)
 Everything in gaps45 plus Lane B's orchestral stingers (Everything Left 717, nate: "need better sounds badly"): project files capeline/Capeline-playtest-gaps46-2026-11-22.rbxl (Output "playtest-gaps46 (2026-11-22)"). Preview: capeline/audio/stings-preview-gaps46.mp3. If the Music atlas (111340161771400) is still in moderation, the music and these stingers are silent until Roblox approves it.
 

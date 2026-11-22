@@ -1540,18 +1540,26 @@ end
 -- (2026-11-19) a comic sign board: a gold board in an ink frame, the name in Bangers with a thick stroke (SignKit).
 local function siteSign(name: string, door: any)
 	local m = SiteKit.prop("SiteSign", function(model)
-		SiteKit.part(model, Vector3.new(1, 12, 1), CFrame.new(-7, 6, 0), Color3.fromRGB(70, 80, 100))
-		SiteKit.part(model, Vector3.new(1, 12, 1), CFrame.new(7, 6, 0), Color3.fromRGB(70, 80, 100))
-		SiteKit.part(model, Vector3.new(16.8, 4.2, 0.4), CFrame.new(0, 11, 0), Color3.fromRGB(24, 22, 30))
+		-- the posts, frame and lamp wear their Blender meshes (2026-11-22, Everything Left 277: art/blender/
+		-- siteprops.py SignPost, SignFrame, SignLamp; plain parts until Art.SiteProps has them)
+		for _, x in { -7, 7 } do
+			local post =
+				SiteKit.part(model, Vector3.new(1, 12, 1), CFrame.new(x, 6, 0), Color3.fromRGB(70, 80, 100))
+			SiteKit.skin(post, "SignPost")
+		end
+		local frame =
+			SiteKit.part(model, Vector3.new(16.8, 4.2, 0.4), CFrame.new(0, 11, 0), Color3.fromRGB(24, 22, 30))
+		SiteKit.skin(frame, "SignFrame")
 		local board =
 			SiteKit.part(model, Vector3.new(16, 3.4, 0.6), CFrame.new(0, 11, 0), Color3.fromRGB(255, 200, 50))
-		SiteKit.part(
+		local lamp = SiteKit.part(
 			model,
 			Vector3.new(5, 0.5, 5),
 			CFrame.new(0, 14, 0),
 			Color3.fromRGB(255, 215, 80),
 			Enum.Material.Neon
 		)
+		SiteKit.skin(lamp, "SignLamp")
 		-- a fixed site name from Config.SideQuests.sites
 		SignKit.letter(
 			board,
