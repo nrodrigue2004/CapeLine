@@ -4226,6 +4226,30 @@
       "tab": "head"
     },
     {
+      "key": "head/an_clothmask",
+      "kit": "an_clothmask",
+      "name": "Cloth Face Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_ninjahood",
+      "kit": "an_ninjahood",
+      "name": "Shadow Hood",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_onimask",
+      "kit": "an_onimask",
+      "name": "Oni Half Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_foxmask",
+      "kit": "an_foxmask",
+      "name": "Kitsune Mask",
+      "tab": "head"
+    },
+    {
       "key": "aura/void",
       "kit": "void",
       "name": "Void Aura",
@@ -4388,6 +4412,30 @@
       "tab": "hat"
     },
     {
+      "key": "hat/an_headband",
+      "kit": "an_headband",
+      "name": "Training Headband",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_plateband",
+      "kit": "an_plateband",
+      "name": "Plate Headband",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_kasa",
+      "kit": "an_kasa",
+      "name": "Wanderer's Kasa",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_sidemask",
+      "kit": "an_sidemask",
+      "name": "Side Mask",
+      "tab": "hat"
+    },
+    {
       "key": "neck/cp_core",
       "kit": "cp_core",
       "name": "Power Core",
@@ -4397,6 +4445,18 @@
       "key": "neck/cp_collargem",
       "kit": "cp_collargem",
       "name": "Collar Gem",
+      "tab": "neck"
+    },
+    {
+      "key": "neck/an_longscarf",
+      "kit": "an_longscarf",
+      "name": "Long Scarf",
+      "tab": "neck"
+    },
+    {
+      "key": "neck/an_highcollar",
+      "kit": "an_highcollar",
+      "name": "High Collar",
       "tab": "neck"
     },
     {
@@ -4454,6 +4514,18 @@
       "tab": "arms"
     },
     {
+      "key": "arms/an_wraps",
+      "kit": "an_wraps",
+      "name": "Battle Wraps",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/an_bracers",
+      "kit": "an_bracers",
+      "name": "Plated Bracers",
+      "tab": "arms"
+    },
+    {
       "key": "backpack/cp_tendrils",
       "kit": "cp_tendrils",
       "name": "Tendrils",
@@ -4499,6 +4571,30 @@
       "key": "backpack/cp_shell",
       "kit": "cp_shell",
       "name": "Beetle Shell",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_katana",
+      "kit": "an_katana",
+      "name": "Back Katana",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_twinswords",
+      "kit": "an_twinswords",
+      "name": "Twin Blades",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_greatsword",
+      "kit": "an_greatsword",
+      "name": "Giant Blade",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_scroll",
+      "kit": "an_scroll",
+      "name": "Jutsu Scroll",
       "tab": "backpack"
     }
   ],

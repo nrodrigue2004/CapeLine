@@ -343,6 +343,15 @@ Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the m
 1222. Phone: the DAILY card stays centred and fits, as before.
 1223. Start a mission (and track a side quest): the small daily tracker at the top moves aside from the mission and quest trackers instead of sitting on them; when the mission ends it comes back to the top centre.
 
+### Playtest gaps44: start here (2026-11-22, build playtest-gaps44)
+Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We should probably add more anime customization"): project files capeline/Capeline-playtest-gaps44-2026-11-22.rbxl (Output "playtest-gaps44 (2026-11-22)"). 16 new creator pieces, all real meshes (ReplicatedStorage.Art.Anime), earned only, nothing sold.
+
+1224. Creator, Masks tab: Cloth Face Mask, Shadow Hood, Oni Half Mask and Kitsune Mask each show their picture tile and sit on the face (the face shows through the eye holes; the Shadow Hood hides the hair, the others keep it).
+1225. Creator, Headwear tab: Training Headband, Plate Headband, Wanderer's Kasa and Side Mask sit on the head with the hair under them, tails hanging at the back.
+1226. Creator, Back bling tab: Back Katana, Twin Blades, Giant Blade and Jutsu Scroll sit on the back, no blade through the head or arms when flying, gliding and casting.
+1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
+1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
+
 ### Playtest gaps35: start here (2026-11-21, build playtest-gaps35)
 Everything in gaps34 plus nate's two notes from 04:29Z and 04:40Z: project files capeline/Capeline-playtest-gaps35-2026-11-21.rbxl (Output "playtest-gaps35 (2026-11-21)"). The music is now a real orchestra ("MORE ORCHESTRA. like lego batman"): every loop re-composed with sampled brass, strings, woodwinds, harp, glockenspiel, timpani, cymbals and a choir, in our own hero and villain themes (art/audio/orch.py over the VS Chamber Orchestra CE, CC0; same tracks, lengths, context switching and loudness). Every character's face is drawn flat on the front of its head (Shared.FlatFace: nate saw the default smile with the real face squeezed in the head's top corner, on every model).
 

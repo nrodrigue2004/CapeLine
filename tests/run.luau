@@ -7420,6 +7420,9 @@ test(
 				elseif string.sub(p.kit, 1, 3) == "cp_" then
 					-- a look-alike piece (2026-11-21): its meshes in CosplayArt (LookKit builds its stand-in from them)
 					check(Config.CosplayArt[p.kit] ~= nil, p.name .. " has its look-alike meshes")
+				elseif string.sub(p.kit, 1, 3) == "an_" then
+					-- the anime pack (2026-11-22): its meshes in AnimeArt
+					check(Config.AnimeArt[p.kit] ~= nil, p.name .. " has its anime pack meshes")
 				else
 					local set = kits[p.tab]
 					check(
@@ -7440,9 +7443,10 @@ test(
 		-- + angel and devil wings and 6 anime tops (nate's playtest 4, 2026-11-21)
 		-- + the 62 look-alike pieces (2026-11-21: 20 masks, 15 headwear, 8 tails, 8 back, 9 arms, 2 chest) and 12
 		-- effects (8 auras and elemental hair, 4 trails)
+		-- + the 16 anime pack pieces (2026-11-22: 4 masks, 4 headwear, 4 back, 2 arms, 2 neck)
 		check(
-			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62 + 12,
-			"590 pieces beyond the first 146 (736 in all)"
+			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62 + 12 + 16,
+			"606 pieces beyond the first 146 (752 in all)"
 		)
 		-- every piece's unlock can actually be earned
 		for _, p in idx.list do

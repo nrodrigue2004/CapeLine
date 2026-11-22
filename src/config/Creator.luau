@@ -192,6 +192,16 @@ return {
 						{ "Winged Helm", "cp_winghelm", "rep:vigil:3" },
 					},
 				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1460,
+					pieces = {
+						{ "Cloth Face Mask", "an_clothmask", "free" },
+						{ "Shadow Hood", "an_ninjahood", "lvl:7" },
+						{ "Oni Half Mask", "an_onimask", "lvl:15" },
+						{ "Kitsune Mask", "an_foxmask", "drop" },
+					},
+				},
 			},
 		},
 		{
@@ -722,6 +732,16 @@ return {
 						{ "Bamboo Muzzle", "cp_muzzle", "lvl:7" },
 					},
 				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1470,
+					pieces = {
+						{ "Training Headband", "an_headband", "free" },
+						{ "Plate Headband", "an_plateband", "lvl:5" },
+						{ "Wanderer's Kasa", "an_kasa", "lvl:12" },
+						{ "Side Mask", "an_sidemask", "mission:3" },
+					},
+				},
 			},
 		},
 		{
@@ -798,6 +818,14 @@ return {
 						{ "Collar Gem", "cp_collargem", "lvl:9" },
 					},
 				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1495,
+					pieces = {
+						{ "Long Scarf", "an_longscarf", "free" },
+						{ "Turned-Up Collar", "an_highcollar", "lvl:10" },
+					},
+				},
 			},
 		},
 		{
@@ -835,6 +863,14 @@ return {
 						{ "Metal Arm", "cp_metalarm", "free" },
 						{ "Glow Veins", "cp_veins", "lvl:10" },
 						{ "Energy Arms", "cp_energyarms", "rep:vigil:4" },
+					},
+				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1490,
+					pieces = {
+						{ "Battle Wraps", "an_wraps", "free" },
+						{ "Plated Bracers", "an_bracers", "lvl:8" },
 					},
 				},
 			},
@@ -962,6 +998,16 @@ return {
 						{ "Blade Halo", "cp_bladehalo", "boss:RustjawPrime:3" },
 						{ "Spear Halo", "cp_spearhalo", "fame:4" },
 						{ "Beetle Shell", "cp_shell", "lvl:8" },
+					},
+				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1480,
+					pieces = {
+						{ "Back Katana", "an_katana", "free" },
+						{ "Twin Blades", "an_twinswords", "lvl:11" },
+						{ "Giant Blade", "an_greatsword", "boss:RustjawPrime:2" },
+						{ "Jutsu Scroll", "an_scroll", "lvl:6" },
 					},
 				},
 			},

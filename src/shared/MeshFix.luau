@@ -38,6 +38,7 @@ for _, set in
 		"Bramblebeast",
 		"Capes",
 		"Coats",
+		"Anime", -- the anime pack (anime.py), 51 of 51 (2026-11-22)
 		"Cosplay", -- the look-alike pieces (cosplay.py), 166 of 166 (2026-11-21)
 		"Crater",
 		"Deep",

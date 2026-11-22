@@ -13,6 +13,13 @@
   "turned": 42,
   "verdict": "rotY180"
  },
+ "Anime": {
+  "asDrawn": 14,
+  "either": 14,
+  "meshes": 51,
+  "turned": 51,
+  "verdict": "rotY180"
+ },
  "Arms": {
   "asDrawn": 34,
   "either": 34,

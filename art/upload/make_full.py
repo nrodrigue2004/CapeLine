@@ -27,6 +27,7 @@ SETS = [
     ("Belts", "Belts.fbx", None), ("Shoulders", "Shoulders.fbx", None), ("Backs", "Backs.fbx", None),
     ("Hats", "Hats.fbx", None), ("Hair", "Hair.fbx", None), ("Eyes", "Eyes.fbx", None), ("Ears", "Ears.fbx", None),
     ("Necks", "Necks.fbx", None), ("Wrists", "Wrists.fbx", None), ("Arms", "Arms.fbx", None), ("Cosplay", "Cosplay.fbx", None),
+    ("Anime", "Anime.fbx", None),
     ("Bramblebeast", "finales/Bramblebeast.fbx", "finales:Bramblebeast_"),
     ("Voidhound", "finales/Voidhound.fbx", "finales:Voidhound_"),
     ("WindupGiant", "finales/WindupGiant.fbx", "finales:WindupGiant_"),

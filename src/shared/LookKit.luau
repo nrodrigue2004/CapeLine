@@ -1647,14 +1647,26 @@ local MESH_LIBS: { [string]: { string } } = {
 	wrist = { "Wrists", "WristArt" },
 	arms = { "Arms", "ArmArt" },
 }
--- the 2026-11-21 look-alike pieces (art/blender/cosplay.py: every kit cp_, on any tab): the fit for a kit the tab's
--- own fit has no row for
-local COSPLAY = { "Cosplay", "CosplayArt" }
-local function cosplayFit(kit: string): any
-	local fits = (Config :: any).CosplayArt
-	return if string.sub(kit, 1, 3) == "cp_" and fits then fits[kit] else nil
+-- the cross-tab packs, each keyed by a kit prefix and good on any tab: the 2026-11-21 look-alike pieces
+-- (art/blender/cosplay.py, every kit cp_) and the 2026-11-22 anime pack (art/blender/anime.py, every kit an_).
+-- The fit for a kit the tab's own fit has no row for, and the Art folder and Config fit it comes from.
+local PACKS: { [string]: { string } } = {
+	cp_ = { "Cosplay", "CosplayArt" },
+	an_ = { "Anime", "AnimeArt" },
+}
+local function packOf(kit: string): ({ string }?, any)
+	local lib = PACKS[string.sub(kit, 1, 3)]
+	local fits = lib and (Config :: any)[lib[2]]
+	if not (lib and fits and fits[kit]) then
+		return nil, nil
+	end
+	return lib, fits[kit]
 end
--- PLACEHOLDER ART: a cp_ kit's part-built stand-in while Art.Cosplay is not there (a block per mesh, in the mesh's
+local function cosplayFit(kit: string): any
+	local _, fit = packOf(kit)
+	return fit
+end
+-- PLACEHOLDER ART: a pack kit's (cp_, an_) part-built stand-in while its Art folder is not there (a block per mesh, in the mesh's
 -- fitted box, colour role, glow and material)
 local function cosplaySpecs(kit: string?): { Spec }?
 	local fit = kit and cosplayFit(kit)
@@ -1689,8 +1701,9 @@ function pieceMeshes(
 	local fits = lib and (Config :: any)[lib[2]]
 	local fit = fits and fits[kit]
 	if not fit then
-		fit = cosplayFit(kit)
-		lib = if fit then COSPLAY else lib
+		local packLib, packFit = packOf(kit)
+		fit = packFit
+		lib = packLib or lib
 	end
 	local art = ReplicatedStorage:FindFirstChild("Art")
 	local src = art and lib and art:FindFirstChild(lib[1])
