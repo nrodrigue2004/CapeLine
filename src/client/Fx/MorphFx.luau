@@ -1,7 +1,10 @@
 -- MorphFx: the Morph path's bodies on every device (Shapeshifter, 2026-11-21; Config.Morph, Shared.MorphRules).
 -- * Forms: a player whose Form attribute is a Morph form (the server's HeroService.setForm: one string a player, so
---   a form costs the network almost nothing) wears that creature's shell, a few welded parts in its Morph colours
---   (PLACEHOLDER ART until the Blender pass), and the hero's own body is hidden on this device only
+--   a form costs the network almost nothing) wears that creature's shell: its Blender meshes (Config.MorphArt,
+--   art/blender/morph.py, ReplicatedStorage.Art.Morph; nate 2026-11-22: "the animals dont look good") painted the
+--   hero's Morph colour under their baked overlay maps, once every mesh of that form is imported (all or nothing,
+--   MorphRules.artReady), else Config.Morph's few welded parts (PLACEHOLDER ART fallback), and the hero's own body is
+--   hidden on this device only
 --   (LocalTransparencyModifier). The shells walk (legs swing with the speed), flap, sway and wave a little each
 --   frame; no shadows, no collision, no queries. Your own form always draws; other players' nearest
 --   Config.Morph.draw[preset] do (QualityController), the rest show the hero as it is.
@@ -23,6 +26,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local MorphRules = require(Shared:WaitForChild("MorphRules"))
+local MeshFix = require(Shared:WaitForChild("MeshFix"))
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
@@ -34,11 +38,20 @@ local FxLib = require(script.Parent.FxLib)
 local MorphFx = {}
 
 local M = Config.Morph
+local ART = Config.MorphArt
 local ARMS_BIT = 524288 -- HeroService.AURA.arms
 local UP = Vector3.new(0, 1, 0)
 local REFRESH = 0.5 -- seconds between the body-hiding and scale checks
 
-type Piece = { part: BasePart, weld: Weld, rest: CFrame, anim: string?, size: Vector3, at: Vector3 }
+type Piece = {
+	part: BasePart,
+	weld: Weld,
+	rest: CFrame,
+	anim: string?,
+	size: Vector3,
+	at: Vector3,
+	pivot: Vector3?,
+}
 type Shell = {
 	form: string?,
 	arms: number,
@@ -155,6 +168,82 @@ local function addPieces(
 	end
 end
 
+-- the imported creature meshes (ReplicatedStorage.Art.Morph), found once each
+local found: { [string]: MeshPart } = {}
+local function source(name: string): MeshPart?
+	local hit = found[name]
+	if hit and hit.Parent then
+		return hit
+	end
+	local art = ReplicatedStorage:FindFirstChild("Art")
+	local set = art and art:FindFirstChild(ART.set)
+	local src = set and set:FindFirstChild(name, true)
+	if src and src:IsA("MeshPart") then
+		found[name] = src
+		return src
+	end
+	return nil
+end
+
+local function hasMesh(name: string): boolean
+	return source(name) ~= nil
+end
+
+-- A form's (or the arms') Blender meshes welded to the anchor, painted the hero's colour: each keeps its baked
+-- SurfaceAppearance as an overlay (the map's alpha shows the part colour below, so any tint gets the same stripes,
+-- belly, eyes and horns). The first `limit` rows only (the arms by the buff).
+local function addMeshes(
+	out: { Piece },
+	rows: { any },
+	anchor: BasePart,
+	k: number,
+	tint: Color3,
+	limit: number?
+)
+	local turn = MeshFix.turn(ART.set)
+	for i, m in rows do
+		if limit and i > limit then
+			break
+		end
+		local src = source(m.name)
+		if not src then
+			continue
+		end
+		local p = MeshFix.clone(src)
+		for _, c in p:GetChildren() do
+			if c:IsA("SurfaceAppearance") then
+				pcall(function()
+					c.AlphaMode = Enum.AlphaMode.Overlay
+				end)
+			else
+				c:Destroy()
+			end
+		end
+		p.Anchored = false
+		p.Massless = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false -- phones: a shell never adds shadows
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = tint
+		local sz = Vector3.new(m.size[1], m.size[2], m.size[3]) * k
+		p.Size = sz
+		local pos = Vector3.new(m.offset[1], m.offset[2], m.offset[3]) * k
+		local rest = CFrame.new(pos) * turn
+		p.Name = "Morph_" .. m.name
+		p.CFrame = anchor.CFrame * rest
+		local w = Instance.new("Weld")
+		w.Part0 = anchor
+		w.Part1 = p
+		w.C0 = rest
+		w.Parent = p
+		p.Parent = shellFolder()
+		local pv = m.pivot and Vector3.new(m.pivot[1], m.pivot[2], m.pivot[3]) * k
+		table.insert(out, { part = p, weld = w, rest = rest, anim = m.anim, size = sz, at = pos, pivot = pv })
+	end
+end
+
 local function drop(p: Player)
 	local s = shells[p]
 	shells[p] = nil
@@ -186,14 +275,22 @@ local function build(p: Player, form: string?, arms: number): Shell?
 	}
 	local f = form and M.forms[form]
 	if f then
-		addPieces(s.pieces, f.shell, root, k, tones)
+		if MorphRules.artReady(ART, form, hasMesh) then
+			addMeshes(s.pieces, ART.forms[form :: string], root, k, tones.main)
+		else
+			addPieces(s.pieces, f.shell, root, k, tones)
+		end
 		s.hidden = hideable(char)
 		hide(s.hidden, true)
 	end
 	local torso = char:FindFirstChild("UpperTorso")
 	if arms > 0 and not f and torso and torso:IsA("BasePart") then
 		-- the extra arms ride on the hero's own body (a form's shell already is the body)
-		addPieces(s.pieces, M.armShell, torso, k, tones, math.min(#M.armShell, arms * 4))
+		if MorphRules.artReady(ART, "arms", hasMesh) then
+			addMeshes(s.pieces, ART.forms.arms, torso, k, tones.main, MorphRules.artCount(ART, "arms", arms))
+		else
+			addPieces(s.pieces, M.armShell, torso, k, tones, math.min(#M.armShell, arms * 4))
+		end
 	end
 	shells[p] = s
 	return s
@@ -266,14 +363,14 @@ local function animate(s: Shell, root: BasePart, dt: number, now: number)
 		if string.sub(a, 1, 3) == "leg" then
 			local n = tonumber(string.sub(a, 4)) or 1
 			local sign = if n == 1 or n == 4 then 1 else -1 -- diagonal pairs step together
-			local pivot = CFrame.new(pc.at + Vector3.new(0, pc.size.Y / 2, 0))
+			local pivot = CFrame.new(pc.pivot or (pc.at + Vector3.new(0, pc.size.Y / 2, 0)))
 			c = pivot * CFrame.Angles(swing * sign, 0, 0) * pivot:Inverse() * pc.rest
 		elseif a == "wingL" or a == "wingR" then
 			local sign = if a == "wingL" then 1 else -1
-			local pivot = CFrame.new(Vector3.new(sign * -0.9 * s.scale, pc.at.Y, pc.at.Z))
+			local pivot = CFrame.new(pc.pivot or Vector3.new(sign * -0.9 * s.scale, pc.at.Y, pc.at.Z))
 			c = pivot * CFrame.Angles(0, 0, flap * sign) * pivot:Inverse() * pc.rest
 		elseif a == "tail" then
-			local pivot = CFrame.new(Vector3.new(0, pc.at.Y, pc.at.Z - pc.size.Z / 2))
+			local pivot = CFrame.new(pc.pivot or Vector3.new(0, pc.at.Y, pc.at.Z - pc.size.Z / 2))
 			c = pivot * CFrame.Angles(0, sway, 0) * pivot:Inverse() * pc.rest
 		elseif string.sub(a, 1, 3) == "seg" then
 			local n = tonumber(string.sub(a, 4)) or 1

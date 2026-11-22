@@ -8,6 +8,8 @@
 -- * swimMult: the share the server's swim cap grows for a hero in the water with a swim buff.
 -- * drawSet: which players' shells a device draws (its own always, then the nearest by preset).
 -- * shiftOf: the form, scale and seconds a Morph row's shift lasts.
+-- * artReady / artCount (2026-11-22, nate: "the animals dont look good"): a form's Blender meshes (Config.MorphArt,
+--   art/blender/morph.py) are drawn only when every one of them is imported, all or nothing, else the part shell.
 
 local MorphRules = {}
 
@@ -130,6 +132,29 @@ function MorphRules.partsOf(M: any, form: string?, arms: number?): number
 	local a = math.clamp(math.floor((arms or 0) + 0.5), 0, 3)
 	n += math.min(#M.armShell, a * 4)
 	return n
+end
+
+-- Is every mesh of this form ("arms" for the extra arms) imported? has(name) says whether Art.Morph holds one.
+function MorphRules.artReady(art: any, form: string?, has: (string) -> boolean): boolean
+	local rows = form and art and art.forms[form]
+	if not rows or #rows == 0 then
+		return false
+	end
+	for _, m in rows do
+		if not has(m.name) then
+			return false
+		end
+	end
+	return true
+end
+
+-- the parts a form's (or the arms') mesh shell has: arms counts the extra arms drawn (2 a pair of the buff's value)
+function MorphRules.artCount(art: any, form: string, arms: number?): number
+	local rows = art.forms[form] or {}
+	if form == "arms" then
+		return math.min(#rows, math.clamp(math.floor((arms or 0) + 0.5), 0, 3) * 2)
+	end
+	return #rows
 end
 
 return MorphRules
