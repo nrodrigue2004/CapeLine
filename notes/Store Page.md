@@ -19,7 +19,7 @@ Test with Roblox's experience icon A/B tool if it is available (verify), 1 week 
 1. **Fly the city**: a hero banking between towers at sunset, speed lines, a building collapsing in the background with dust and chunks. Caption: "FLY. FIGHT. SAVE."
 2. **Build your hero**: the creator line-up: the 5 archetypes side by side (Elemental, Rogue, Powerhouse, Mystic, Shapeshifter), Comic and Anime looks mixed, each with one path's effect (for example Fire, Trickster, Titan, Time, Morph). Caption: "HERO OR VILLAIN?"
 3. **World boss**: 10+ players flying around the Lumen Maw over the Docks, the boss bar at the top, fireworks. Caption: "20-MINUTE WORLD BOSS" (check the number matches Config.Boss before upload).
-Optional 4th once a video is made: a 30 s trailer clip (Roblox allows video thumbnails; verify the rules).
+Optional 4th: the 28 s trailer art/export/intro/Trailer.mp4 (EL 681, made 2026-11-22 by art/intro/trailer.py from the cold open, the store art and the comic panels; Roblox allows video thumbnails, verify the rules; needs the ID check, Launch Checklist).
 
 ## Concept art (3, for the group page and update posts)
 Lodestar on a Downtown roof at dusk with the Vigil's signal behind him; a Syndicate crew on a crane at the Docks; Crane's War-Frame in its arena. (Rewritten 2026-11-22 for the current lore, EL 679.)
