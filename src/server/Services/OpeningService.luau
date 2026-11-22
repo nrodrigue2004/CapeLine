@@ -371,6 +371,11 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 						z = if e2 then e2.z else a.z,
 						story = true,
 					})
+					Net.fire(
+						"Toast",
+						r.player,
+						{ id = "beat", beat = "bossOpen", x = a.x, y = floorY, z = a.z }
+					)
 				end
 			end
 		end
