@@ -535,297 +535,117 @@ local Audio = {
 			hit = s("action_jump_land.mp3", 0.5, 0.75, { range = 100, vary = 0.1 }),
 			charge = s("action_get_up.mp3", 0.35, 0.45, { range = 60 }),
 		},
-		-- Beast (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Beast"],
+		-- Beast (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (art/audio/build.py P["Beast"],
 		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
 		-- sounds like itself: a low growled swoosh, the boss roar for the super, heavy punches pitched up, a deep rumble
 		Beast = {
-			cast = s(
-				"swoosh.wav",
-				0.55,
-				0.7,
-				{ range = 110, vary = 0.08, clip = "Martial_cast", clipPitch = 0.72 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "bossPhase", clipPitch = 1.15 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.5,
-				1.3,
-				{ range = 90, vary = 0.1, clip = "Titan_hit", clipPitch = 1.3 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.35,
-				0.6,
-				{ range = 60, clip = "Colossus_charge", clipPitch = 1.45 }
-			),
+			cast = s("swoosh.wav", 0.55, 0.7, { range = 110, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280 }),
+			hit = s("action_jump_land.mp3", 0.5, 1.3, { range = 90, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.35, 0.6, { range = 60 }),
 		},
-		-- Nature (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (art/audio/build.py P["Nature"],
+		-- Nature (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (art/audio/build.py P["Nature"],
 		-- needs the downloads, then a Hits upload; Tasks.md), it plays other recordings at its own pitch, so it still
 		-- sounds like itself: an airy rustle for casts, a deep groaning rumble for Elderwood Rising, a woody knock
 		-- for hits, a soft rising hum for the charge
 		Nature = {
-			cast = s(
-				"swoosh.wav",
-				0.5,
-				1.2,
-				{ range = 100, vary = 0.08, clip = "Spirit_cast", clipPitch = 1.3 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.3, { range = 280, clip = "Earth_super", clipPitch = 0.8 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				1.4,
-				{ range = 80, vary = 0.1, clip = "Earth_hit", clipPitch = 1.4 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.9,
-				{ range = 60, clip = "Spirit_charge", clipPitch = 0.8 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.2, { range = 100, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.3, { range = 280 }),
+			hit = s("action_jump_land.mp3", 0.45, 1.4, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.9, { range = 60 }),
 		},
-		-- Time (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a clock's tick and tock, a great
+		-- Time (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a clock's tick and tock, a great
 		-- bell for Zero Hour, a winding spring for the charge; art/audio/build.py P["Time"], then a Hits upload;
 		-- Tasks.md), it plays other recordings at its own pitch: a low bright ping for casts, a deep slow bell for Zero
 		-- Hour, a high dry tick for hits, a low rising wind-up for the charge
 		Time = {
-			cast = s(
-				"electronicpingshort.wav",
-				0.35,
-				0.7,
-				{ range = 100, vary = 0.06, clip = "Light_cast", clipPitch = 0.7 }
-			),
-			super = s(
-				"electronicpingshort.wav",
-				0.9,
-				0.4,
-				{ range = 280, clip = "Light_super", clipPitch = 0.5 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				1.9,
-				{ range = 80, vary = 0.1, clip = "Mind_hit", clipPitch = 1.6 }
-			),
-			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60, clip = "Mind_charge", clipPitch = 0.6 }),
+			cast = s("electronicpingshort.wav", 0.35, 0.7, { range = 100, vary = 0.06 }),
+			super = s("electronicpingshort.wav", 0.9, 0.4, { range = 280 }),
+			hit = s("electronicpingshort.wav", 0.3, 1.9, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.6, { range = 60 }),
 		},
-		-- Dark (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a wet ink splat, a deep hollow
+		-- Dark (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a wet ink splat, a deep hollow
 		-- swallow for the casts, a vast low crunch for the Nightfall hand, a creaking pull for the charge;
 		-- art/audio/build.py P["Dark"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch: Shadow's
 		-- cast and hit far lower and slower, Earth's super deep for the hand, Mind's charge lowest of all
 		Dark = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				0.62,
-				{ range = 100, vary = 0.06, clip = "Shadow_cast", clipPitch = 0.62 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.95,
-				0.35,
-				{ range = 300, clip = "Earth_super", clipPitch = 0.55 }
-			),
-			hit = s(
-				"action_jump_land.mp3",
-				0.32,
-				0.72,
-				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 0.72 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.45,
-				{ range = 60, clip = "Mind_charge", clipPitch = 0.45 }
-			),
+			cast = s("swoosh.wav", 0.4, 0.62, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.95, 0.35, { range = 300 }),
+			hit = s("action_jump_land.mp3", 0.32, 0.72, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.45, { range = 60 }),
 		},
-		-- Sound (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a hand clap's pop, a sub-bass
+		-- Sound (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a hand clap's pop, a sub-bass
 		-- drop, a sonic boom, a shriek with glass breaking, a tuning fork's hum, a sonar ping, a speaker's thump;
 		-- art/audio/build.py P["Sound"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
 		-- Every Sound move also has its own row (Config.Audio.moves below), which plays in place of these; these stay
 		-- for the evil twin's shots and anything with no move of its own.
 		Sound = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.35,
-				{ range = 100, vary = 0.06, clip = "Pulse_cast", clipPitch = 1.35 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.5,
-				{ range = 280, clip = "Titan_super", clipPitch = 0.7 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				0.8,
-				{ range = 80, vary = 0.1, clip = "Gadgeteer_hit", clipPitch = 0.75 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.5,
-				{ range = 60, clip = "Volt_charge", clipPitch = 0.5 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.35, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.5, { range = 280 }),
+			hit = s("clickfast.wav", 0.3, 0.8, { range = 80, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.5, { range = 60 }),
 		},
-		-- Morph (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rubbery stretch-and-pop for the
+		-- Morph (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a rubbery stretch-and-pop for the
 		-- morph burst, a wet sucker smack for the tendrils, a huge layered creature roar and hoof thunder for the
 		-- Chimera, a creaking tendril pull for the charge; art/audio/build.py P["Morph"], then a Hits upload; Tasks.md),
 		-- it plays other recordings at its own pitch: the Martial cast brighter (a pop), the boss roar lower (the
 		-- Chimera), the Brawler's hit lower and the Size path's charge brighter
 		Morph = {
-			cast = s(
-				"swoosh.wav",
-				0.5,
-				1.18,
-				{ range = 100, vary = 0.08, clip = "Martial_cast", clipPitch = 1.18 }
-			),
-			super = s("action_jump_land.mp3", 1, 0.8, { range = 300, clip = "bossPhase", clipPitch = 0.82 }),
-			hit = s(
-				"action_jump_land.mp3",
-				0.45,
-				0.88,
-				{ range = 85, vary = 0.1, clip = "Titan_hit", clipPitch = 0.88 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.32,
-				1.2,
-				{ range = 60, clip = "Colossus_charge", clipPitch = 1.2 }
-			),
+			cast = s("swoosh.wav", 0.5, 1.18, { range = 100, vary = 0.08 }),
+			super = s("action_jump_land.mp3", 1, 0.8, { range = 300 }),
+			hit = s("action_jump_land.mp3", 0.45, 0.88, { range = 85, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.32, 1.2, { range = 60 }),
 		},
-		-- Reality (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a paper rip, a cartoon pop and
+		-- Reality (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a paper rip, a cartoon pop and
 		-- boing, a rubber duck's squeak, a pencil scribble, a glitchy digital stutter, a giant page turning;
 		-- art/audio/build.py P["Reality"], then a Hits upload; Tasks.md), it plays other recordings at its own pitch.
 		-- Every Reality move also has its own row (Config.Audio.moves), which plays in place of these.
 		Reality = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.55,
-				{ range = 100, vary = 0.06, clip = "Spirit_cast", clipPitch = 1.55 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				0.62,
-				{ range = 280, clip = "Light_super", clipPitch = 0.62 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.3,
-				1.15,
-				{ range = 80, vary = 0.1, clip = "Shadow_hit", clipPitch = 1.15 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				1.25,
-				{ range = 60, clip = "Mind_charge", clipPitch = 1.25 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.55, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.8, 0.62, { range = 280 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 1.25, { range = 60 }),
 		},
-		-- Magnetism (id Magnet, 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a deep magnetic
+		-- Magnetism (id Magnet, 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a deep magnetic
 		-- hum, metal clanking and snapping together, filings hissing, scrap crumpling; art/audio/build.py P["Magnet"],
 		-- then a Hits upload; Tasks.md), it plays other recordings at its own pitch: a low electric whirr for casts,
 		-- the metal clank for hits, the deepest boom for the crush. Every Magnetism move also has its own row
 		-- (Config.Audio.moves below).
-		-- Energy (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a rising plasma whine, a deep
+		-- Energy (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a rising plasma whine, a deep
 		-- kinetic thoom, a crackling release, a white-hot roar; art/audio/build.py P["Energy"], then a Hits upload;
 		-- Tasks.md), it plays other recordings at its own pitch: a bright charge whine for casts, a block's thump for
 		-- hits, a deep boom for the nova. Every Energy move also has its own row (Config.Audio.moves below).
 		Energy = {
-			cast = s(
-				"swoosh.wav",
-				0.45,
-				1.21,
-				{ range = 100, vary = 0.06, clip = "Light_charge", clipPitch = 1.21 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.43,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.43 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				1.37,
-				{ range = 85, vary = 0.1, clip = "block", clipPitch = 1.37 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.77,
-				{ range = 60, clip = "Mind_charge", clipPitch = 0.77 }
-			),
+			cast = s("swoosh.wav", 0.45, 1.21, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.43, { range = 300 }),
+			hit = s("clickfast.wav", 0.35, 1.37, { range = 85, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.77, { range = 60 }),
 		},
 		Magnet = {
-			cast = s(
-				"swoosh.wav",
-				0.45,
-				0.83,
-				{ range = 100, vary = 0.06, clip = "Gadgeteer_super", clipPitch = 0.83 }
-			),
-			super = s(
-				"action_jump_land.mp3",
-				0.8,
-				0.37,
-				{ range = 300, clip = "grenadeBoom", clipPitch = 0.37 }
-			),
-			hit = s(
-				"clickfast.wav",
-				0.35,
-				0.93,
-				{ range = 85, vary = 0.1, clip = "clank", clipPitch = 0.93 }
-			),
-			charge = s(
-				"electronicpingshort.wav",
-				0.25,
-				0.62,
-				{ range = 60, clip = "Light_charge", clipPitch = 0.62 }
-			),
+			cast = s("swoosh.wav", 0.45, 0.83, { range = 100, vary = 0.06 }),
+			super = s("action_jump_land.mp3", 0.8, 0.37, { range = 300 }),
+			hit = s("clickfast.wav", 0.35, 0.93, { range = 85, vary = 0.1 }),
+			charge = s("electronicpingshort.wav", 0.25, 0.62, { range = 60 }),
 		},
-		-- Mimic (2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a liquid-metal gloop and shlink, a
+		-- Mimic (2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a liquid-metal gloop and shlink, a
 		-- mirror's ring, a copy-scan's digital sweep, a giant chrome splash; art/audio/build.py P["Mimic"], then a Hits
 		-- upload; Tasks.md), it plays other recordings at its own pitch. Every Mimic move also has its own row
 		-- (Config.Audio.moves), which plays in place of these.
 		Mimic = {
-			cast = s(
-				"swoosh.wav",
-				0.4,
-				1.27,
-				{ range = 100, vary = 0.06, clip = "Tide_cast", clipPitch = 1.27 }
-			),
-			super = s(
-				"action_falling.mp3",
-				0.8,
-				0.71,
-				{ range = 280, clip = "Tide_super", clipPitch = 0.71 }
-			),
-			hit = s(
-				"electronicpingshort.wav",
-				0.3,
-				0.83,
-				{ range = 80, vary = 0.1, clip = "Frost_hit", clipPitch = 0.83 }
-			),
-			charge = s(
-				"action_get_up.mp3",
-				0.3,
-				0.93,
-				{ range = 60, clip = "Blade_charge", clipPitch = 0.93 }
-			),
+			cast = s("swoosh.wav", 0.4, 1.27, { range = 100, vary = 0.06 }),
+			super = s("action_falling.mp3", 0.8, 0.71, { range = 280 }),
+			hit = s("electronicpingshort.wav", 0.3, 0.83, { range = 80, vary = 0.1 }),
+			charge = s("action_get_up.mp3", 0.3, 0.93, { range = 60 }),
 		},
-		-- Space (id Pulse, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a portal's
+		-- Space (id Pulse, the rework 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a portal's
 		-- hum, a glassy crack of folding space, the rift's roar; art/audio/build.py, then a Hits upload; Tasks.md), it
 		-- plays Gravity's at its own pitch: a low hollow whoom for casts, the deepest roar for Black Rift, a bright
 		-- glassy ping for hits (star shards), a falling hum for the charge
 		Pulse = {
-			cast = s("action_falling.mp3", 0.45, 0.75, { range = 100, vary = 0.08 }),
-			super = s("action_falling.mp3", 0.95, 0.2, { range = 260 }),
-			hit = s("electronicpingshort.wav", 0.3, 1.25, { range = 80, vary = 0.1 }),
-			charge = s("action_falling.mp3", 0.3, 0.8, { range = 60 }),
+			cast = s("action_falling.mp3", 0.45, 0.75, { range = 100, vary = 0.08, clip = "Space_cast" }),
+			super = s("action_falling.mp3", 0.95, 0.2, { range = 260, clip = "Space_super" }),
+			hit = s("electronicpingshort.wav", 0.3, 1.25, { range = 80, vary = 0.1, clip = "Space_hit" }),
+			charge = s("action_falling.mp3", 0.3, 0.8, { range = 60, clip = "Space_charge" }),
 		},
 		Mind = {
 			cast = s("electronicpingshort.wav", 0.35, 0.9, { range = 100, vary = 0.08 }),
@@ -833,15 +653,15 @@ local Audio = {
 			hit = s("electronicpingshort.wav", 0.3, 1.15, { range = 80, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.25, 0.75, { range = 60 }),
 		},
-		-- Soul (id Spirit, the rework 2026-11-21). PLACEHOLDER SOUND: until its own recordings are mixed (a ghostly
+		-- Soul (id Spirit, the rework 2026-11-21). Own clips since 2026-11-22 (build.py new_paths); was, until mixed (a ghostly
 		-- moan, a core torn loose with a crackle, the colossus's slam; art/audio/build.py, then a Hits upload;
 		-- Tasks.md), it plays the old Spirit sounds at its own pitch: a hollow rising wail for casts, a deep moan for
 		-- Soul Colossus, a breathy whoosh for hits, a low ghostly rise for the charge
 		Spirit = {
-			cast = s("action_get_up.mp3", 0.45, 1.1, { range = 100, vary = 0.08 }),
-			super = s("action_get_up.mp3", 0.95, 0.45, { range = 260 }),
-			hit = s("swoosh.wav", 0.35, 1.35, { range = 80, vary = 0.1 }),
-			charge = s("action_get_up.mp3", 0.3, 1.2, { range = 60 }),
+			cast = s("action_get_up.mp3", 0.45, 1.1, { range = 100, vary = 0.08, clip = "Soul_cast" }),
+			super = s("action_get_up.mp3", 0.95, 0.45, { range = 260, clip = "Soul_super" }),
+			hit = s("swoosh.wav", 0.35, 1.35, { range = 80, vary = 0.1, clip = "Soul_hit" }),
+			charge = s("action_get_up.mp3", 0.3, 1.2, { range = 60, clip = "Soul_charge" }),
 		},
 		Light = {
 			cast = s("electronicpingshort.wav", 0.35, 1.7, { range = 100, vary = 0.08 }),

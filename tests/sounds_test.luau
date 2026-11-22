@@ -144,8 +144,7 @@ return function(T: any)
 			paths == 27,
 			"27 paths (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy since 2026-11-21)"
 		)
-		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch; Beast plays
-		-- other recordings at its own pitch until its own are mixed (PLACEHOLDER SOUND, Tasks.md)
+		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch
 		local seen = {}
 		for path, set in A.paths do
 			for m, r in set do
@@ -154,8 +153,25 @@ return function(T: any)
 				seen[key] = true
 			end
 		end
-		for m, r in A.paths.Beast do
-			check(r.clipPitch ~= nil and r.clipPitch ~= 1, "Beast " .. m .. " is pitched to its own sound")
+		-- 2026-11-22 (Everything Left 373): the newer paths play their own mixed clips (build.py new_paths)
+		local Clips = require("../src/config/AudioClips")
+		for _, path in
+			{ "Beast", "Nature", "Time", "Dark", "Sound", "Morph", "Reality", "Magnet", "Energy", "Mimic" }
+		do
+			for m, r in A.paths[path] do
+				check(
+					r.clip == path .. "_" .. m and Clips.clips[r.clip .. "_1"] ~= nil,
+					path .. " " .. m .. " has its own clip"
+				)
+			end
+		end
+		for path, own in { Pulse = "Space", Spirit = "Soul" } do
+			for m, r in A.paths[path] do
+				check(
+					r.clip == own .. "_" .. m and Clips.clips[r.clip .. "_1"] ~= nil,
+					own .. " " .. m .. " has its own clip"
+				)
+			end
 		end
 	end)
 

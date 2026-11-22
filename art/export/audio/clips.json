@@ -784,6 +784,366 @@
    167.2051,
    0.894,
    false
+  ],
+  "Beast_cast_1": [
+   168.3491,
+   0.7673,
+   false
+  ],
+  "Beast_cast_2": [
+   169.3664,
+   0.4493,
+   false
+  ],
+  "Beast_super_1": [
+   170.0657,
+   2.0386,
+   false
+  ],
+  "Beast_hit_1": [
+   172.3543,
+   0.4997,
+   false
+  ],
+  "Beast_hit_2": [
+   173.104,
+   0.4444,
+   false
+  ],
+  "Beast_charge_1": [
+   173.7984,
+   1.2,
+   false
+  ],
+  "Nature_cast_1": [
+   175.2484,
+   0.4856,
+   false
+  ],
+  "Nature_cast_2": [
+   175.984,
+   0.4754,
+   false
+  ],
+  "Nature_super_1": [
+   176.7094,
+   2.2402,
+   false
+  ],
+  "Nature_hit_1": [
+   179.1996,
+   0.4102,
+   false
+  ],
+  "Nature_hit_2": [
+   179.8598,
+   0.2397,
+   false
+  ],
+  "Nature_charge_1": [
+   180.3495,
+   1.2,
+   false
+  ],
+  "Time_cast_1": [
+   181.7995,
+   0.7297,
+   false
+  ],
+  "Time_cast_2": [
+   182.7793,
+   0.7409,
+   false
+  ],
+  "Time_super_1": [
+   183.7701,
+   3.0,
+   false
+  ],
+  "Time_hit_1": [
+   187.0201,
+   0.3,
+   false
+  ],
+  "Time_hit_2": [
+   187.5701,
+   0.3,
+   false
+  ],
+  "Time_charge_1": [
+   188.1201,
+   0.4544,
+   false
+  ],
+  "Dark_cast_1": [
+   188.8245,
+   0.8409,
+   false
+  ],
+  "Dark_cast_2": [
+   189.9154,
+   1.2,
+   false
+  ],
+  "Dark_super_1": [
+   191.3654,
+   1.5186,
+   false
+  ],
+  "Dark_hit_1": [
+   193.134,
+   0.3,
+   false
+  ],
+  "Dark_hit_2": [
+   193.684,
+   0.3344,
+   false
+  ],
+  "Dark_charge_1": [
+   194.2683,
+   1.2,
+   false
+  ],
+  "Sound_cast_1": [
+   195.7183,
+   0.502,
+   false
+  ],
+  "Sound_cast_2": [
+   196.4703,
+   0.502,
+   false
+  ],
+  "Sound_super_1": [
+   197.2223,
+   1.778,
+   false
+  ],
+  "Sound_hit_1": [
+   199.2503,
+   0.2509,
+   false
+  ],
+  "Sound_hit_2": [
+   199.7512,
+   0.2384,
+   false
+  ],
+  "Sound_charge_1": [
+   200.2396,
+   1.2,
+   false
+  ],
+  "Morph_cast_1": [
+   201.6896,
+   0.5894,
+   false
+  ],
+  "Morph_cast_2": [
+   202.529,
+   0.621,
+   false
+  ],
+  "Morph_super_1": [
+   203.4,
+   2.3726,
+   false
+  ],
+  "Morph_hit_1": [
+   206.0225,
+   0.4891,
+   false
+  ],
+  "Morph_hit_2": [
+   206.7616,
+   0.5387,
+   false
+  ],
+  "Morph_charge_1": [
+   207.5503,
+   1.1503,
+   false
+  ],
+  "Reality_cast_1": [
+   208.9506,
+   1.2,
+   false
+  ],
+  "Reality_cast_2": [
+   210.4006,
+   1.2,
+   false
+  ],
+  "Reality_super_1": [
+   211.8506,
+   1.9769,
+   false
+  ],
+  "Reality_hit_1": [
+   214.0775,
+   0.2658,
+   false
+  ],
+  "Reality_hit_2": [
+   214.5933,
+   0.2697,
+   false
+  ],
+  "Reality_charge_1": [
+   215.113,
+   0.833,
+   false
+  ],
+  "Magnet_cast_1": [
+   216.196,
+   0.6423,
+   false
+  ],
+  "Magnet_cast_2": [
+   217.0883,
+   0.5479,
+   false
+  ],
+  "Magnet_super_1": [
+   217.8862,
+   3.0,
+   false
+  ],
+  "Magnet_hit_1": [
+   221.1362,
+   0.3209,
+   false
+  ],
+  "Magnet_hit_2": [
+   221.7071,
+   0.3333,
+   false
+  ],
+  "Magnet_charge_1": [
+   222.2904,
+   0.9953,
+   false
+  ],
+  "Energy_cast_1": [
+   223.5357,
+   0.6624,
+   false
+  ],
+  "Energy_cast_2": [
+   224.4481,
+   0.8653,
+   false
+  ],
+  "Energy_super_1": [
+   225.5634,
+   2.3578,
+   false
+  ],
+  "Energy_hit_1": [
+   228.1712,
+   0.4375,
+   false
+  ],
+  "Energy_hit_2": [
+   228.8587,
+   0.4375,
+   false
+  ],
+  "Energy_charge_1": [
+   229.5462,
+   0.6655,
+   false
+  ],
+  "Mimic_cast_1": [
+   230.4617,
+   0.88,
+   false
+  ],
+  "Mimic_cast_2": [
+   231.5917,
+   1.2,
+   false
+  ],
+  "Mimic_super_1": [
+   233.0417,
+   1.82,
+   false
+  ],
+  "Mimic_hit_1": [
+   235.1116,
+   0.3333,
+   false
+  ],
+  "Mimic_hit_2": [
+   235.695,
+   0.8,
+   false
+  ],
+  "Mimic_charge_1": [
+   236.745,
+   1.0,
+   false
+  ],
+  "Space_cast_1": [
+   237.995,
+   0.9504,
+   false
+  ],
+  "Space_cast_2": [
+   239.1953,
+   0.9445,
+   false
+  ],
+  "Space_super_1": [
+   240.3898,
+   2.1073,
+   false
+  ],
+  "Space_hit_1": [
+   242.7471,
+   0.4,
+   false
+  ],
+  "Space_hit_2": [
+   243.3971,
+   0.4,
+   false
+  ],
+  "Space_charge_1": [
+   244.0471,
+   1.2,
+   false
+  ],
+  "Soul_cast_1": [
+   245.4971,
+   0.6614,
+   false
+  ],
+  "Soul_cast_2": [
+   246.4085,
+   0.6544,
+   false
+  ],
+  "Soul_super_1": [
+   247.3129,
+   2.186,
+   false
+  ],
+  "Soul_hit_1": [
+   249.7489,
+   0.4,
+   false
+  ],
+  "Soul_hit_2": [
+   250.3989,
+   0.4,
+   false
+  ],
+  "Soul_charge_1": [
+   251.0489,
+   1.2,
+   false
   ]
  },
  "World": {
