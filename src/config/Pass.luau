@@ -169,5 +169,95 @@ return {
 				r("piece", "Opening Night Suit"), -- the costume set's centrepiece
 			},
 		},
+		-- season 2, Riptide (EL 453, Lane B gaps58): the sea season (Config.Episodes seasons[2]); the Tidecaller
+		-- set, the captured dances, sea tints, trims, props and the Sea Spray and Riptide travel styles (ids 31 to 40)
+		{
+			name = "Season Two: Riptide",
+			free = {
+				r("credits", 500),
+				r("title", 16),
+				r("dust", 40),
+				r("credits", 600),
+				r("travel", 31), -- Sea Spray (flight)
+				r("dust", 50),
+				r("credits", 700),
+				r("title", 17),
+				r("dust", 60),
+				r("emote", 26), -- The Twist
+				r("credits", 800),
+				r("dust", 70),
+				r("travel", 32), -- Sea Spray Run (speed)
+				r("credits", 900),
+				r("title", 18),
+				r("dust", 80),
+				r("credits", 1000),
+				r("tint", 16), -- Sea Glass
+				r("dust", 90),
+				r("travel", 33), -- Sea Spray Leap (leap)
+				r("credits", 1100),
+				r("title", 19),
+				r("dust", 100),
+				r("credits", 1200),
+				r("travel", 34), -- Sea Spray Flip (acrobat)
+				r("dust", 110),
+				r("credits", 1300),
+				r("title", 20),
+				r("dust", 120),
+				r("travel", 35), -- Sea Spray Line (swing)
+				r("credits", 1400),
+				r("dust", 130),
+				r("prop", 24), -- Season Two Poster
+				r("credits", 1500),
+				r("title", 21),
+				r("dust", 140),
+				r("credits", 1600),
+				r("dust", 150),
+				r("credits", 1800),
+				r("title", 22), -- Season Two Veteran
+			},
+			-- the paid track: a cosmetic on 32 tiers
+			paid = {
+				false,
+				r("title", 23),
+				r("tint", 17), -- Deep Teal
+				r("emote", 27), -- Curtsey
+				false,
+				r("travel", 36), -- Riptide (flight)
+				r("trim", 5),
+				r("piece", "Tidecaller Boots"),
+				false,
+				r("title", 24),
+				r("travel", 37), -- Riptide Rush (speed)
+				r("prop", 25), -- Diving Bell
+				r("emote", 28), -- High Five
+				r("tint", 18), -- Pearl
+				r("piece", "Tidecaller Mask"),
+				r("title", 25),
+				false,
+				r("travel", 38), -- Riptide Bound (leap)
+				r("trim", 6),
+				r("emote", 29), -- Happy Dance
+				false,
+				r("title", 26),
+				r("piece", "Tidecaller Cape"),
+				r("travel", 39), -- Riptide Twist (acrobat)
+				false,
+				r("tint", 19), -- Coral Glow
+				r("trim", 7),
+				r("title", 27),
+				r("emote", 30), -- Chicken Dance
+				r("travel", 40), -- Riptide Line (swing)
+				r("prop", 26), -- Lighthouse Lamp
+				r("title", 28),
+				false,
+				r("tint", 20), -- Abyss
+				r("trim", 8),
+				r("title", 29),
+				false,
+				r("prop", 27), -- Season Two Statue
+				r("title", 30),
+				r("piece", "Tidecaller Suit"), -- the costume set's centrepiece
+			},
+		},
 	},
 }

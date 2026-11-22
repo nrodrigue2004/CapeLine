@@ -315,7 +315,7 @@ local function drawStyles()
 		button((if (worn[mi] or 0) == 0 then "✓ " else "") .. "PLAIN", Kit.color.paper, function()
 			Net.send("TravelStyleSet", mi, 0)
 		end)
-		for slot = 1, Config.TravelStyles.perMobility do
+		for slot = 1, TravelStyleRules.maxSlot(Config) do
 			local s = TravelStyleRules.at(Config, m, slot)
 			if s then
 				-- earned styles are checked on the server; the device only knows bought and pass ones

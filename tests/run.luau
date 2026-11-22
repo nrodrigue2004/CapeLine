@@ -22748,10 +22748,13 @@ do
 		check(ShopRules.grant(C2, profile, "heroPass", "boundary", inS2), "the receipt grants")
 		check(profile.pass.season == 2 and profile.pass.paid, "set on the live season")
 		check(not PassRules.roll(profile.pass, 2) and profile.pass.paid, "the next roll keeps it")
-		-- no season 2 written: not sold off a stale season 1
+		-- no season 2 written: not sold off a stale season 1 (a config with season 1 only: the real one has 2)
+		local C1 = table.clone(Config)
+		C1.Pass = table.clone(P)
+		C1.Pass.seasons = { P.seasons[1] }
 		local p2 = ProfileSchema.default()
 		PassRules.roll(p2.pass, 1)
-		check(not ShopRules.available(Config, p2, "heroPass", inS2), "an ended season is not sold")
+		check(not ShopRules.available(C1, p2, "heroPass", inS2), "an ended season is not sold")
 		check(ShopRules.available(Config, p2, "heroPass", inS2 - P.weeks * 7 * 86400), "a live one is")
 	end)
 

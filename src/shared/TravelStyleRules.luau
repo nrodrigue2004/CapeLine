@@ -1,5 +1,6 @@
 -- TravelStyleRules: travel power styles as pure rules (spec: Hero MMO features > Travel power styles; H8).
--- A style's id is (mobility index - 1) * perMobility + its place (Config.TravelStyles). Owned: a shop or pass
+-- A style's id is (mobility index - 1) * perMobility + its place for the first perMobility places, then the later
+-- rows count on after them, one id a mobility a row (TravelStyleRules.idOf; Config.TravelStyles). Owned: a shop or pass
 -- style's bit in profile.mmo.travel, or an earned style whose condition holds now (a Badge Book group done,
 -- any mentor's quest line done), so an earned style never needs granting. Each hero wears one per mobility
 -- (mmo.travel, 0 = the plain look). Looks only: nothing here reads or writes a speed.
@@ -15,13 +16,32 @@ local TravelStyleRules = {}
 export type Style = {
 	id: number,
 	mobility: string,
-	slot: number, -- 1 to perMobility
+	slot: number, -- 1 to the mobility's list length
 	name: string,
 	source: string,
 	[string]: any,
 }
 
 local cache: { [any]: { Style } } = {}
+
+-- A mobility's slot as a style id: the first perMobility slots as they always were, then each later row of
+-- slots (Hero Pass season 2 on) one id a mobility after the last, so an id never moves (31 to 35 slot 7, ...)
+function TravelStyleRules.idOf(Config: any, mi: number, slot: number): number
+	local per, n = Config.TravelStyles.perMobility, #Config.Move.mobilityOrder
+	if slot <= per then
+		return (mi - 1) * per + slot
+	end
+	return n * per + (slot - per - 1) * n + mi
+end
+
+-- The most slots any mobility has (the device's list and the save's per-hero cap)
+function TravelStyleRules.maxSlot(Config: any): number
+	local most = 0
+	for _, m in Config.Move.mobilityOrder do
+		most = math.max(most, #(Config.TravelStyles.byMobility[m] or {}))
+	end
+	return most
+end
 
 -- Every style in id order
 function TravelStyleRules.list(Config: any): { Style }
@@ -34,7 +54,7 @@ function TravelStyleRules.list(Config: any): { Style }
 	for mi, m in Config.Move.mobilityOrder do
 		for i, row in TS.byMobility[m] or {} do
 			local s = table.clone(row) :: any
-			s.id = (mi - 1) * TS.perMobility + i
+			s.id = TravelStyleRules.idOf(Config, mi, i)
 			s.mobility = m
 			s.slot = i
 			table.insert(out, s)
@@ -56,10 +76,10 @@ end
 -- The style a mobility's slot names (slot 0 = none)
 function TravelStyleRules.at(Config: any, mobility: string, slot: number): Style?
 	local mi = table.find(Config.Move.mobilityOrder, mobility)
-	if not mi or slot < 1 or slot > Config.TravelStyles.perMobility then
+	if not mi or slot < 1 or slot > #(Config.TravelStyles.byMobility[mobility] or {}) then
 		return nil
 	end
-	return TravelStyleRules.byId(Config, (mi - 1) * Config.TravelStyles.perMobility + slot)
+	return TravelStyleRules.byId(Config, TravelStyleRules.idOf(Config, mi, slot))
 end
 
 -- Is an earned style's condition met on this account now?
