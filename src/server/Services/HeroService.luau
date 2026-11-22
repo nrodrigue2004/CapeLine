@@ -979,6 +979,45 @@ function HeroService.inForm(hero: Hero, form: string): boolean
 	return hero.form == form and os.clock() < (hero.formUntil or 0)
 end
 
+-- Sets a body's size for a form (Model.ScaleTo is absolute) and checks it took: nate 2026-11-22 "titan ability
+-- isnt making me larger, mmaybe because i used grow first". A giant going titan (or any scaled form into another)
+-- now confirms the new scale and tries again next frame if the body did not take it; Studio prints a [Form] line.
+local function scaleBody(char: Model, scale: number, form: string)
+	local before = 1
+	pcall(function()
+		before = char:GetScale()
+	end)
+	local ok, err = pcall(function()
+		char:ScaleTo(scale)
+	end)
+	local after = before
+	pcall(function()
+		after = char:GetScale()
+	end)
+	if RunService:IsStudio() then
+		print(
+			string.format(
+				"[Form] %s %s: scale %.2f -> %.2f (want %.2f)%s",
+				char.Name,
+				form,
+				before,
+				after,
+				scale,
+				if ok then "" else " ERROR " .. tostring(err)
+			)
+		)
+	end
+	if math.abs(after - scale) > 0.01 then
+		task.defer(function()
+			if char.Parent then
+				pcall(function()
+					char:ScaleTo(scale)
+				end)
+			end
+		end)
+	end
+end
+
 function HeroService.setForm(hero: Hero, form: string, scale: number, duration: number)
 	local player = hero.player
 	local char = player and player.Character
@@ -1005,9 +1044,7 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 	hero.formStruct = nil
 	HeroService.adapt(hero)
 	if char and (scale ~= 1 or wasScaled) then
-		pcall(function()
-			char:ScaleTo(scale)
-		end)
+		scaleBody(char, scale, form)
 	end
 	if player then
 		player:SetAttribute("Form", form)
@@ -1018,9 +1055,7 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		end
 		local c = hero.player and hero.player.Character
 		if c and c == char and scale ~= 1 then
-			pcall(function()
-				c:ScaleTo(1)
-			end)
+			scaleBody(c, 1, "none")
 		end
 		if hero.player then
 			hero.player:SetAttribute("Form", nil)

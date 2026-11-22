@@ -3244,4 +3244,5 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1217. GROUND: cracks, craters, slabs, spikes, dents and nets sit on the street (not floating, not buried) on roads, sidewalks, rooftops and the park.
 1218. TRAILS: the swing trail of each melee weapon now takes its weapon's own colour (the Katana's base trail is crimson, the Claws' amber); earned trail picks still look as before.
 1219. SOUND: each of the 36 originals' swings and hits play its own clip and pitch (Katana high and sharp, Warhammer low, Arm Cannon a boom, Yo-yo a pop).
+- [ ] 1220 Titan after Grow (nate 2026-11-22): cast Grow, then Titan Form while still giant: the hero grows to the titan size (about 4x); Output shows a [Form] line with the scale reaching 4.00. Then let Titan end: back to normal size.
 
