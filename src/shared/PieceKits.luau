@@ -1294,6 +1294,12 @@ top(
 		S("torso", V(0.14, 2.1, 0.04), CF(0, 0, TZ) * rz(40), "a", FABRIC)
 	)
 )
+-- printed patterns (2026-11-22): the print is the classic clothes (Config.Creator.suitArt); the body takes the
+-- main colour everywhere
+top("printWeb", { "p", "p", "p" }, {})
+top("printChecker", { "p", "p", "p" }, {})
+top("printClouds", { "p", "p", "p" }, {})
+top("printSwirl", { "p", "p", "p" }, {})
 top(
 	"vest",
 	{ "p", "skin", "s" },

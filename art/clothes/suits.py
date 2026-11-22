@@ -1506,6 +1506,147 @@ def officer():
     return s, p
 
 
+# ---------------------------------------------------------------- printed patterns (Everything Left 777, nate
+# approved 2026-11-22): an all-over print in the accent over the main paint, the emblem's spot left clear
+def print_regions(t, which):
+    """Every face the print covers: the torso's faces (the shirt's upper rows, the pants' lower) and the limbs."""
+    if which == "shirt":
+        rr = [(x, y, w, HEM) for _, (x, y, w, _) in t.torso_faces()]
+    else:
+        rr = [(x, y + HEM, w, 128 - HEM) for _, (x, y, w, _) in t.torso_faces()]
+    return rr + [(x, y, w, HAND) for _, _, (x, y, w, _) in t.limb_faces()]
+
+
+def emblem_clear(t):
+    """Keep the chest emblem's spot (rows 6 to 64 of the front, the middle 64 columns) clear of the print."""
+    fx, fy, _, _ = F()
+    for layer in (t.acc, t.ink, t.tone):
+        layer.d.rectangle([fx + 30, fy + 4, fx + 97, fy + 66], fill=CLEAR)
+
+
+def ink_outside(edge, box):
+    """The ink layer sits over the tint: keep an edge's ink only where the shape itself is not."""
+    from PIL import ImageChops
+    a = ImageChops.subtract(edge.im.getchannel("A"), box.im.getchannel("A"))
+    edge.im.putalpha(a)
+
+
+def web_lines():
+    # tinted a: an uneven net of thin lines in long diagonal runs (a lattice, never a spider's web: no centre,
+    # no rings), each line doubled with a fine ink edge so it reads at phone size
+    s, p = Tpl("shirt"), Tpl("pants")
+    rnd = random.Random(31)
+    for t, which in ((s, "shirt"), (p, "pants")):
+        rr = print_regions(t, which)
+        for x, y, w, h in rr:
+            box = Layer()
+            for k in range(-h, w + h, 14):
+                j = rnd.uniform(-3, 3)
+                box.d.line([(x + k + j, y), (x + k + h * 0.6 + j, y + h)], fill=FULL, width=2)
+                box.d.line([(x + k - j, y + h), (x + k + h * 0.6 - j, y)], fill=FULL, width=2)
+            clip(t, box, [(x, y, w, h)])
+            t.acc.im.alpha_composite(box.im)
+            ink = Layer()
+            ink.im.paste(Image.new("RGBA", (W, H), (20, 20, 30, 90)), mask=box.im.getchannel("A").point(lambda v: 255 if v > 0 else 0))
+            t.tone.im.alpha_composite(ink.im)
+        emblem_clear(t)
+    collar(s, FULL, h=5)
+    cuffs(s, FULL, h=6)
+    belt(p, fill=MIDT)
+    return s, p
+
+
+def checker():
+    # tinted a: a bold racing checkerboard down the sides and on the limbs, the chest and back plain under a
+    # checker band at the waist; ink round each band
+    s, p = Tpl("shirt"), Tpl("pants")
+    sq = 8
+    for t, which in ((s, "shirt"), (p, "pants")):
+        for side, (x, y, w, h) in t.torso_faces():
+            y0, y1 = (y, y + HEM) if which == "shirt" else (y + HEM, y + 128)
+            if side in ("R", "L"):
+                for yy in range(y0, y1, sq):
+                    for xx in range(x, x + w, sq):
+                        if ((xx - x) // sq + (yy - y0) // sq) % 2 == 0:
+                            t.acc.d.rectangle([xx, yy, min(xx + sq - 1, x + w - 1), min(yy + sq - 1, y1 - 1)], fill=FULL)
+            elif which == "shirt":
+                for yy in range(y1 - 2 * sq, y1, sq):
+                    for xx in range(x, x + w, sq):
+                        if ((xx - x) // sq + (yy - y0) // sq) % 2 == 0:
+                            t.acc.d.rectangle([xx, yy, xx + sq - 1, yy + sq - 1], fill=FULL)
+                t.ink.d.line([(x, y1 - 2 * sq - 1), (x + w - 1, y1 - 2 * sq - 1)], fill=INK, width=2)
+        for _, _, (x, y, w, _) in t.limb_faces():
+            for yy in range(y, y + HAND, sq):
+                for xx in range(x, x + w, sq):
+                    if ((xx - x) // sq + (yy - y) // sq) % 2 == 0:
+                        t.acc.d.rectangle([xx, yy, min(xx + sq - 1, x + w - 1), yy + sq - 1], fill=FULL)
+        emblem_clear(t)
+    collar(s, FULL, h=6)
+    belt(p, fill=LITE)
+    return s, p
+
+
+def clouds():
+    # tinted white: puffy cartoon clouds drifting over the main paint, each with an ink edge and a soft shadow
+    s, p = Tpl("shirt"), Tpl("pants")
+    rnd = random.Random(52)
+    for t, which in ((s, "shirt"), (p, "pants")):
+        for x, y, w, h in print_regions(t, which):
+            n = max(1, int(w * h / 1400))
+            box, shadow, edge = Layer(), Layer(), Layer()
+            for _ in range(n):
+                cx, cy = rnd.uniform(x + 4, x + w - 4), rnd.uniform(y + 6, y + h - 6)
+                r = rnd.uniform(6, 11)
+                for dx, dy, rr in ((-r, 2, r * 0.8), (0, -r * 0.4, r), (r, 2, r * 0.75), (r * 0.4, r * 0.35, r * 0.8)):
+                    bb = [cx + dx - rr, cy + dy - rr, cx + dx + rr, cy + dy + rr]
+                    edge.d.ellipse([bb[0] - 2, bb[1] - 2, bb[2] + 2, bb[3] + 2], fill=INK)
+                    box.d.ellipse(bb, fill=FULL)
+                    shadow.d.ellipse([bb[0], bb[1] + rr * 0.6, bb[2], bb[3]], fill=(0, 0, 0, 40))
+            for layer in (edge, box, shadow):
+                clip(t, layer, [(x, y, w, h)])
+            ink_outside(edge, box)
+            t.ink.im.alpha_composite(edge.im)
+            t.acc.im.alpha_composite(box.im)
+            t.tone.im.alpha_composite(shadow.im)
+        emblem_clear(t)
+    collar(s, LITE, h=5)
+    cuffs(s, LITE, h=6)
+    belt(p, fill=MIDT)
+    return s, p
+
+
+def swirl():
+    # tinted a: bold comic swirls (spirals of a thick and a thin stroke) scattered over the suit, ink edged
+    s, p = Tpl("shirt"), Tpl("pants")
+    rnd = random.Random(64)
+    import math as _m
+    for t, which in ((s, "shirt"), (p, "pants")):
+        for x, y, w, h in print_regions(t, which):
+            n = max(1, int(w * h / 1700))
+            box, edge = Layer(), Layer()
+            for _ in range(n):
+                cx, cy = rnd.uniform(x + 6, x + w - 6), rnd.uniform(y + 8, y + h - 8)
+                r0 = rnd.uniform(9, 15)
+                turn = rnd.choice((1, -1))
+                pts = []
+                for k in range(60):
+                    a = k / 60 * _m.pi * 4 * turn
+                    rr = r0 * (1 - k / 66)
+                    pts.append((cx + _m.cos(a) * rr, cy + _m.sin(a) * rr))
+                edge.d.line(pts, fill=INK, width=7, joint="curve")
+                box.d.line(pts, fill=FULL, width=4, joint="curve")
+            for layer in (edge, box):
+                clip(t, layer, [(x, y, w, h)])
+            ink_outside(edge, box)
+            t.ink.im.alpha_composite(edge.im)
+            t.acc.im.alpha_composite(box.im)
+        emblem_clear(t)
+    collar(s, FULL, h=5)
+    cuffs(s, FULL, h=6)
+    belt(p, fill=MIDT)
+    return s, p
+
+
 SUITS = {
     "plain": (plain, "a", "a", False, ("p", "p", "s")),
     "stripe": (stripe, "a", "a", False, ("p", "p", "s")),
@@ -1559,6 +1700,11 @@ SUITS = {
     "haori": (haori, "s", "s", True, ("p", "p", "s")),
     "gakuran": (gakuran, "gold", "gold", False, ("p", "p", "p")),
     "officer": (officer, "a", "a", False, ("p", "p", "s")),
+    # printed patterns (2026-11-22)
+    "printWeb": (web_lines, "a", "a", False, ("p", "p", "p")),
+    "printChecker": (checker, "a", "a", False, ("p", "p", "p")),
+    "printClouds": (clouds, "white", "white", False, ("p", "p", "p")),
+    "printSwirl": (swirl, "a", "a", False, ("p", "p", "p")),
 }
 
 # sample hero colours for the previews (LookKit.colors roles)

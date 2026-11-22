@@ -84,6 +84,19 @@ return {
 					{ "Officer Coat", "officer", "lvl:28" },
 				},
 			},
+			-- printed patterns (Everything Left 777, nate approved 2026-11-22): all-over prints in the hero's accent
+			-- (clouds in white) over the main colour, the emblem's spot left clear; earned only (art/clothes/suits.py)
+			adds = {
+				{
+					base = 1500,
+					pieces = {
+						{ "Web Line Suit", "printWeb", "chains:6" },
+						{ "Checker Suit", "printChecker", "lvl:35" },
+						{ "Cloud Print Suit", "printClouds", "rep:city:4" },
+						{ "Swirl Suit", "printSwirl", "drop" },
+					},
+				},
+			},
 		},
 		{
 			id = "back",
@@ -1431,6 +1444,30 @@ return {
 			officer = {
 				shirt = 140501741696403,
 				pants = 98176948121238,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printWeb = {
+				shirt = 117491737869766,
+				pants = 121342729230908,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printChecker = {
+				shirt = 86850102062202,
+				pants = 85434668455123,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printClouds = {
+				shirt = 89861055682863,
+				pants = 129063293937161,
+				tint = { "white", "white" },
+				parts = false,
+			},
+			printSwirl = {
+				shirt = 140175348600357,
+				pants = 88641816122703,
 				tint = { "a", "a" },
 				parts = false,
 			},

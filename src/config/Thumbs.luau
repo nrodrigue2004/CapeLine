@@ -18,7 +18,7 @@ return {
 		108399096130805,
 		136959332291287,
 		119523796974274,
-		89410594670110,
+		105938496758432,
 	},
 	cells = {
 		["suit/plain"] = 1,
@@ -631,5 +631,9 @@ return {
 		["weapon/39"] = 643,
 		["weapon/40"] = 644,
 		["backpack/an_scroll"] = 645,
+		["suit/printWeb"] = 646,
+		["suit/printChecker"] = 647,
+		["suit/printClouds"] = 648,
+		["suit/printSwirl"] = 649,
 	},
 }

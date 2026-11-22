@@ -7454,9 +7454,10 @@ test(
 		-- + the 62 look-alike pieces (2026-11-21: 20 masks, 15 headwear, 8 tails, 8 back, 9 arms, 2 chest) and 12
 		-- effects (8 auras and elemental hair, 4 trails)
 		-- + the 16 anime pack pieces (2026-11-22: 4 masks, 4 headwear, 4 back, 2 arms, 2 neck) and 4 more catalog beards
+		-- + 4 printed suits (2026-11-22: web lines, checker, clouds, swirl)
 		check(
-			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62 + 12 + 16 + 4,
-			"610 pieces beyond the first 146 (756 in all)"
+			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62 + 12 + 16 + 4 + 4,
+			"614 pieces beyond the first 146 (760 in all)"
 		)
 		-- every piece's unlock can actually be earned
 		for _, p in idx.list do
