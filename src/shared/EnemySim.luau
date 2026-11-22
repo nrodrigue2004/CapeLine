@@ -150,6 +150,11 @@ export type Enemy = {
 	-- a story robot no hero can touch yet (fix-flow, 2026-11-19: the prologue's rooftop Skylance until the
 	-- scripted fight): no damage, status, knock, launch or grab, and never a hit candidate
 	untouchable: boolean?,
+	noDash: boolean?, -- a story boss script moves it: its own sidestep is off
+	throws: number?, -- throws made (a thrower sidesteps every `dash.every`)
+	plantUntil: number?, -- planted after a throw until then (it does not back away)
+	exposedUntil: number?, -- an opening: hits deal exposedMult until then
+	exposedMult: number?,
 	dmgMult: number?, -- the opening's drones: 0 never attacks back, 0.35 a weak one
 	hitLife: number?, -- the opening's drones: any hit takes this share of its health (2 hits, 4 hits)
 	tag: number?, -- the incident, contract site or event that spawned it
@@ -731,6 +736,10 @@ function EnemySim.damage(
 	local cfg = e.cfg
 	local flag = EnemySim.HIT
 	local dealt = amount * (1 - (cfg.mitigation or 0))
+	-- an opening (a boss script's stuck spear, a dizzy spin): hits land harder for a moment
+	if e.exposedUntil and sim.now < e.exposedUntil then
+		dealt *= e.exposedMult or 1
+	end
 	-- a fair flyer staggers down to the ground when hit (at most once each staggerEvery s; 2026-11-21)
 	local fair = cfg.fair
 	if fair and amount > 0 and sim.now >= ((e :: any).staggerReady or 0) then
@@ -1526,6 +1535,10 @@ local function thinkFlyer(
 			local floor = sim.heightAt(lx, lz, ly)
 			table.insert(sim.events, { k = "slam", e = e.id, x = lx, y = floor, z = lz, r = dive.radius })
 			e.nextSpecial = now + dive.every
+			-- (nate 2026-11-22: fights must be fun) the landing leaves it dazed on the ground: the opening
+			if dive.recover then
+				Status.apply(e.status, "stun", dive.recover, now)
+			end
 		end
 		return
 	end
@@ -1855,6 +1868,10 @@ local function charge(sim: Sim, e: Enemy, heroes: { Hero })
 	e.x, e.z = ex, ez
 	e.y = sim.heightAt(ex, ez, sy) + halfHeight(e.cfg)
 	table.insert(sim.events, { k = "dash", e = e.id, x = sx, y = sy, z = sz, tx = ex, ty = e.y, tz = ez })
+	-- (nate 2026-11-22) a charge that missed leaves it skidding, open (longer if it hit a wall: go < dist)
+	if ch.recover then
+		Status.apply(e.status, "stun", ch.recover * (if go < ch.dist then 1.5 else 1), sim.now)
+	end
 end
 
 local function thinkBrute(
@@ -2223,8 +2240,18 @@ local function thinkSniper(sim: Sim, e: Enemy, target: Hero?, speed: number, can
 				)
 				e.aimUntil = 0
 				e.nextSpecial = now + aim.every
-				if cfg.dash then
-					dashAside(sim, e, target)
+				-- (nate 2026-11-22: "Get a few hits in, teleports behind you, get a few hits in, teleports. It's not
+				-- fun") a thrower sidesteps only every `every` throws, never while a story boss script holds it
+				-- (noDash), and stands planted for `plant` s after a throw: the opening to hit it
+				local D = cfg.dash
+				if D then
+					e.throws = (e.throws or 0) + 1
+					if not e.noDash and e.throws % (D.every or 1) == 0 then
+						dashAside(sim, e, target)
+					end
+					if D.plant and D.plant > 0 then
+						e.plantUntil = now + D.plant
+					end
 				end
 			end
 			return
@@ -2235,6 +2262,11 @@ local function thinkSniper(sim: Sim, e: Enemy, target: Hero?, speed: number, can
 		if canMove then
 			wander(sim, e, speed * 0.35, dt, 20)
 		end
+		return
+	end
+	if e.plantUntil and now < e.plantUntil then
+		e.state = EnemySim.ATTACK -- planted after a throw: it turns to watch but does not back away
+		turnToward(e, target.x, target.z, cfg.turnRate * 0.5, dt)
 		return
 	end
 	local d, cornered = keepRange(sim, e, target, cfg.keep.min, cfg.keep.max, speed, canMove, dt)

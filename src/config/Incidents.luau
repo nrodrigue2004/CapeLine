@@ -72,6 +72,8 @@ return {
 	-- visual where Juice draws one); sent to the heroes within beatRadius
 	beats = {
 		heroic = { text = "HEROIC INCIDENT NEARBY", juice = "rally" },
+		-- a boss's opening (the prologue's Skylance stuck or dizzy, nate 2026-11-22): a big readable cue on phones too
+		bossOpen = { text = "SHE'S OPEN: HIT HER NOW!", juice = "rally" },
 		nestCleared = { text = "NEST CLEARED!", juice = "revive" },
 		leaderDown = { text = "LEADER DOWN: THE WARBAND SCATTERS!", juice = "revive" },
 		found = { text = "FOUND IT!", juice = "reveal" },

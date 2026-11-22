@@ -85,7 +85,7 @@ return function(T: any)
 		end
 
 		-- the world the missions stand in
-		local V3, CF = roblox.Vector3, roblox.CFrame
+		local _V3, CF = roblox.Vector3, roblox.CFrame
 		local stubs: { [string]: any } = {}
 		stubs.Net = {
 			fire = function(name, player, data)
@@ -142,7 +142,7 @@ return function(T: any)
 		}
 		stubs.HeroService = Hero
 		local Enemy: any = { Killed = signal() }
-		function Enemy.spawnAt(kind, pos, level)
+		function Enemy.spawnAt(kind, pos, _level)
 			W.nextId += 1
 			local id = W.nextId
 			W.enemies[id] = {
@@ -264,7 +264,7 @@ return function(T: any)
 			return roblox.Instance.new("Model")
 		end
 		stubs.CityBuilder = {
-			part = function(b)
+			part = function(_b)
 				local p = roblox.Instance.new("Part")
 				return p
 			end,

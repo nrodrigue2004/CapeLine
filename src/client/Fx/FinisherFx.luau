@@ -23,6 +23,7 @@ local WorldClient = require(script.Parent.Parent.Controllers.WorldClient)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CombatClient = require(script.Parent.Parent.Controllers.CombatClient)
 local FxLib = require(script.Parent.FxLib)
+local CombatFx = require(script.Parent.CombatFx)
 local CinemaHud = require(script.Parent.Parent.Ui.CinemaHud)
 local ImpactFrameFx = require(script.Parent.ImpactFrameFx)
 
@@ -108,6 +109,30 @@ function FinisherFx.init()
 		end
 	end)
 	WorldClient.BossAttack:Connect(function(ev: { [string]: any })
+		-- a boss's opening (the prologue's Skylance stuck or dizzy, nate 2026-11-22): a big word over it, a
+		-- thud and a short punch so the hero knows to go in now
+		-- a world boss spent after its signature move (Config.Boss.opening): the same call over its body
+		if ev.k == "strike" and ev.open and not ev.story then
+			local b = WorldClient.boss
+			local at = if b and b.x
+				then Vector3.new(b.x, (b.y or 0) + 30, b.z)
+				else Vector3.new(ev.x or 0, (ev.y or 0) + 30, ev.z or 0)
+			CombatFx.say(at, "OPENING! HIT IT!", Color3.fromRGB(255, 220, 60), true)
+			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.1 })
+			return
+		end
+		if ev.k == "open" then
+			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 4, ev.z or 0)
+			CombatFx.say(
+				at,
+				if ev.a == "Cyclone" then "DIZZY! HIT IT!" else "STUCK! HIT IT!",
+				Color3.fromRGB(255, 220, 60),
+				true
+			)
+			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.2 })
+			CameraController.punch(0.25)
+			return
+		end
 		if ev.k == "phase" or ev.k == "dead" then
 			local at = Vector3.new(ev.x or 0, ev.y or 0, ev.z or 0)
 			local b = WorldClient.boss

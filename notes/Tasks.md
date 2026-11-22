@@ -343,6 +343,23 @@ Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the m
 1222. Phone: the DAILY card stays centred and fits, as before.
 1223. Start a mission (and track a side quest): the small daily tracker at the top moves aside from the mission and quest trackers instead of sitting on them; when the mission ends it comes back to the top centre.
 
+### Mirror Double is a copy of you (lane-mimic, 2026-11-22; nate: "mimic ability should have some sort of ability that creates a copy of player")
+1290. Slot Mirror Double (Mimic) and cast it near robots: a copy of YOUR hero (same body, suit, hair, cape, emblem, weapon look) steps up out of the mirror pane, fading in, with a soft cyan shimmer over it; no name plate or health bar over it.
+1291. The copy runs to the nearest robot with your sprint stride, and attacks with your own slotted moves in turn (basic, skill, basic, skill), each with your move's own colours and that move's cast pose; numbers show as yours.
+1292. Change your loadout to another path (say Volt) and cast it: the copy throws that path's moves, not Mimic's.
+1293. Robots go for the copy and their hits wear it down: it flinches with a glint on each hit; at no health it pops into glass shards in your suit's colours (with a Mimic hit sound), no blood, no gore.
+1294. Let it run out (12 s): it melts away in quicksilver beads instead of shattering.
+1295. Take the Mirror Swirl capstone: three copies swirl round you for about 1.4 s and the robots near you turn to chase them; then the three break off and fight. Each hits softer than one plain copy.
+1296. Two players, both flagged: A casts Mirror Double; B sees A's copy look exactly like A for about 1.5 s, then a cyan outline and a small cyan diamond over its head mark it as a copy (A sees them at once).
+1297. B hits A's copy with any move: it takes the hit (numbers show) and pops after a blow or two; A takes no damage from it. Unflagged B cannot hit it; A's own friends' moves pass through it.
+1298. B (flagged) never gets attacked by A's copy (copies fight robots only); A's copy never goes for B's copies either.
+1299. Phone (Low preset): two copies at most are drawn as your hero (any more show as the chrome robot stand-in); frame rate holds with Mirror Swirl's three copies plus Sprout Brood or Umbral Legion out.
+1300. A hero with a lot of creator pieces on (cape, coat, hat, gloves, boots, weapon): on Low the copy may drop the smallest extras but never an arm, leg, torso or head.
+1301. A copy whose hero walks far away (past 140 studs) or leaves the server: it ends; nothing is left behind in Workspace.MinionFx.
+1302. Touch: Mirror Double casts from its button and aims like any placed move; the copy needs no input.
+1303. In a private mission run (phase), a copy only shows to and is hit by that run's heroes; open-world heroes never see it.
+1304. Your copy casting an area move (Blade Arms, Bassquake...) hits a few robots round its target and cracks the street a little, never a building's worth.
+1305. The Mirror Double icon (sheet 20, new upload 82667111946043) shows the hero stepping out of a mirror with its reflection inside, not a robot.
 ### Playtest gaps44: start here (2026-11-22, build playtest-gaps44)
 Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We should probably add more anime customization"): project files capeline/Capeline-playtest-gaps44-2026-11-22.rbxl (Output "playtest-gaps44 (2026-11-22)"). 16 new creator pieces, all real meshes (ReplicatedStorage.Art.Anime), earned only, nothing sold.
 
@@ -3149,7 +3166,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1095. EVIL TWIN: a Morph hero's evil twin fights as a striker and reads as Morph.
 1096. PVP: in the Crater the forms keep their numbers under the existing compression; Tendril Grab, Tendril Snare and the Chimera hold a player at most 0.75 to 1 s and diminishing returns stop chains; a Skyhawk dive or Ramhorn gore on a player follows the PvP knock caps.
 1097. SERVER LOAD: 30 bots with LoadBots, ten of them Morph spamming Ramhorn Charge, Tendril Snare and Chimera Stampede: CombatService and BuildingService under budget, no speed strikes from forms or swimming.
-- PLACEHOLDER ART (Morph): the Skyhawk, Coilfin, Prowler, Ramhorn, Chimera and the extra arms are part-built cartoon shells (Config.Morph shells, Fx.MorphFx), and the path's effects (tendrils, suckers, puffs, fur, feathers, hoofprints, the roar) are parts plus the effects library's puff, fur and feather particles; Blender meshes later.
+- PLACEHOLDER ART (Morph): the path's effects (tendrils, suckers, puffs, fur, feathers, hoofprints, the roar) are parts plus the effects library's puff, fur and feather particles. The Skyhawk, Coilfin, Prowler, Ramhorn, Chimera and the extra arms are Blender meshes since 2026-11-22 (art/blender/morph.py, Art.Morph); Config.Morph's part shells stay only as the fallback while a form's meshes are missing.
 - DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Morph): Config.Audio.paths.Morph plays the Martial cast, the boss phase roar, Titan hits and the Colossus charge at new pitches; add P["Morph"] to art/audio/build.py (wet tendril slaps, wing flaps, purrs and growls, a big roar from the CC0 packs).
 - UPLOAD (nate): art/export/icons/icons_17.png (the 8 Morph icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
@@ -3217,6 +3234,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1158. ANALYTICS: mimic_copy events arrive (guise, skin, echo, giant) at the low-priority sample.
 1159. GUNSLINGER: Ricochet no longer charges (taps fire at once); Trick Shot still charges.
 - PLACEHOLDER ART (Mimic): the stretch fist, quicksilver splash, scan lines, palm slap, blades, mirror pane, puddle dash, the super's pool and columns, the giant copy (Fx.MimicFx), the guise visor and the Mirror Double minion (Fx.MinionFx) are part-built shapes (CombatFx, AbilityFx, MimicFx, MinionFx) until the VFX pass.
+- PLACEHOLDER ART (Mimic, 2026-11-22): Mirror Double's glass shards and melt (Fx.MirrorCopyFx) are part-built until the VFX pass; the copy itself is the hero's real body.
 - DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Mimic): Config.Audio.paths.Mimic and every Config.Audio.moves row of the path play other recordings at new pitches; add P["Mimic"] to art/audio/build.py (liquid metal stretches and splashes, a scan chirp, glass rings, a giant's melt).
 - UPLOAD (nate): art/export/icons/icons_20.png (the 8 Mimic icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
 
@@ -3288,4 +3306,28 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 1217. GROUND: cracks, craters, slabs, spikes, dents and nets sit on the street (not floating, not buried) on roads, sidewalks, rooftops and the park.
 1218. TRAILS: the swing trail of each melee weapon now takes its weapon's own colour (the Katana's base trail is crimson, the Claws' amber); earned trail picks still look as before.
 1219. SOUND: each of the 36 originals' swings and hits play its own clip and pitch (Katana high and sharp, Warhammer low, Arm Cannon a boom, Yo-yo a pop).
+- [ ] 1220 Titan after Grow (nate 2026-11-22): cast Grow, then Titan Form while still giant: the hero grows to the titan size (about 4x); Output shows a [Form] line with the scale reaching 4.00. Then let Titan end: back to normal size.
 
+## Studio list: Morph creatures remade in Blender (2026-11-22, nate: "the morph abilities look terrible. the animals dont look good.")
+1260. PROWLER: Prowler Shift turns the hero into a round-headed striped cartoon big cat (cheeks, muzzle, nose, big eyes with a shine, pink inner ears, claws, a curling tail), not boxes; it stands on the street (paws on the ground, not sunk or floating) and the hero's body is hidden.
+1261. PROWLER MOTION: running, the four legs step in diagonal pairs about the hips (no leg pops off the body at the shoulder or hip), the tail sways from its root; standing still the legs rest straight.
+1262. SKYHAWK: Wild Wings gives the round-bellied raptor (hooked yellow beak, golden eyes under angry brows, a pink crest, a striped fan tail, fingered wings with a pink band); the wings flap from the shoulders and the tail sways while flying.
+1263. RAMHORN: Ramhorn Charge gives the humped shaggy ram-bison (curled ivory horns with ridges, a pale snout with nostrils, floppy ears, a beard, dark hooves); the thick legs step under the body and the horns stay on the head during the charge.
+1264. COILFIN: Wild Wings underwater gives the finned sea serpent (head with eyes, frills and whiskers, four body segments with pink fins, a crescent tail fin); the segments wave side to side and their joins stay hidden (no gaps big enough to see through).
+1265. CHIMERA: Chimera Stampede gives the 3x chimera (striped cat body with a shaggy mane, small curled horns, fangs, two feathered wings on the shoulders, a finned serpent tail); at 3x the meshes grow with the body (no gaps, no floating pieces) and the walk, flap and tail sway play.
+1266. MANY ARMS: the extra tendril arms (ringed teal tendrils with pink knuckled fists) curl out of the back: 2 arms a pair of the buff (4 with Second Pair, 6 with Third Pair) and the fists jab in turn; they follow the torso while running, flying and punching.
+1267. TINTS: with the default Morph colour every creature is teal with darker stripes and a pale belly; with a shop FX tint (try orange and the rainbow tint) the whole creature takes that colour and still shows its stripes, belly, eyes, nose, horns, claws and pink accents (the baked map overlays the tint: SurfaceAppearance AlphaMode Overlay).
+1268. FACES: each creature's eyes look forward (not turned to the back or the side), the creature faces the way the hero moves (the head at the front), and nothing is mirrored (the right wing and legs match the left).
+1269. FALLBACK: in a place without Art.Morph (or with one mesh deleted from ReplicatedStorage.Art.Morph) the old part shells draw instead for that form, with no errors in Output.
+1270. OTHERS: another player in a form shows the same mesh creature in their colour; on Low only the nearest 4 others' creatures draw (8 Medium, 14 High) and the rest show the hero as before.
+1271. PVP: in the Crater a player in a form is as easy to see and hit as before (the creature is the same size as the old shell and the hit box is the hero's, unchanged); nothing about the numbers changed.
+1272. PHONE: on a Low phone with 6 Morph heroes in forms near you, the frame holds 30 fps; each creature is 4 to 9 parts with no shadows (Prowler 6, Skyhawk 4, Ramhorn 5, Coilfin 5, Chimera 8, arms 2 to 6).
+1273. BURST AND CLEAN UP: the morph burst still pops on every change of form; leaving a form, dying, respawning or changing character removes every creature piece (Workspace.MorphShells empties) and the hero's body shows again.
+
+Fun fights (nate 2026-11-22: "that first boss fight with skylance is not satisfying to play ... Make sure other enemies and bosses are fun and satisfying to fight"):
+1280. Prologue Skylance: she never blinks to a new spot between your hits; her LANCE DASH stops just past you and the spear sticks: "STUCK! HIT IT!" over her, the "SHE'S OPEN: HIT HER NOW!" toast, she stands still about 2.4 s and your hits land bigger.
+1281. Phase 3 Cyclone: after the ring lands she's dizzy ("DIZZY! HIT IT!") about 1.6 s.
+1282. Story mission and side quest Skylance and Redline: they let you get close, stand planted a moment after each throw, sidestep only now and then.
+1283. A world boss (Rustjaw's Stomp, Lumen Maw's Bite, Leviathan's Tail Sweep, Storm Colossus's Storm Lash, Swarm Queen's Drone Fist, Quarry Titan's Ground Slam or Boulder Leap, War-Frame's Stomp or Charge Laser): after the move lands, "OPENING! HIT IT!", it stops walking and attacking about 2.4 s, a hovering boss comes down, hits do 1.5x.
+1284. Radiant's dive and Bulwark's charge: after landing, the stun ring spins over them about 1 s (longer when Bulwark hits a wall); hit them then.
+1285. Phone: the OPENING words and toast are readable and do not cover the HUD buttons.

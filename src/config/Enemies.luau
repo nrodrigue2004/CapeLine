@@ -644,7 +644,7 @@ return {
 		shotRadius = 4,
 		shotStyle = 4, -- a power path's shot (CombatFx.pathShot in fake.path's look)
 		-- every 8 s a ring shows under its hero for 1.1 s, then it dives there: heroes within 11 studs are hit
-		dive = { every = 8, windup = 1.1, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.1, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -711,6 +711,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		-- its tower shield: front hits lose half; a hit from the side or back breaks the guard and stuns it
 		guard = { front = 110, block = 0.5, breakTime = 3, breakStun = 0.8 },
@@ -767,13 +768,15 @@ return {
 		speed = 26,
 		aggro = 130,
 		attackRange = 100,
-		keep = { min = 28, max = 70 },
+		-- (nate 2026-11-22: "teleports behind you ... It's not fun") it lets a hero close in (it was 28 to 70 and
+		-- backed off every time it was reached) and throws every 1.8 s, planted for 0.9 s after each throw
+		keep = { min = 12, max = 55 },
 		turnRate = 360,
-		-- a short sighting line (0.8 s, the last 0.25 s locked), a spear, and again 1.4 s later
-		aim = { time = 0.8, lock = 0.25, every = 1.4 },
-		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.1 },
+		-- a short sighting line (0.8 s, the last 0.25 s locked), a spear, and again 1.8 s later
+		aim = { time = 0.8, lock = 0.25, every = 1.8 },
+		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.45 }, -- heavier spears at the slower rhythm (same damage a second)
 		shotStyle = 4,
-		dash = { dist = 16 }, -- after each throw it dashes 16 studs to one side
+		dash = { dist = 12, every = 3, plant = 0.9 }, -- every third throw a 12-stud sidestep; planted 0.9 s after each
 		coeff = 0.8,
 		mitigation = 0.05,
 		ccResist = 0.4,
@@ -842,7 +845,7 @@ return {
 		shotStyle = 4, -- a power path's shot (CombatFx.pathShot in fake.path's look)
 		-- the pop quiz: every 8 s a ring shows under its hero for 1.2 s (a beat longer than Radiant's), then
 		-- it dives there; damage a second in the fakes' band (tests: between the elites and the world bosses)
-		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -909,7 +912,7 @@ return {
 		aim = { time = 0.8, lock = 0.25, every = 1.4 },
 		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.1 },
 		shotStyle = 4,
-		dash = { dist = 22 }, -- a racer's sidestep: further than Skylance's
+		dash = { dist = 22, every = 2, plant = 0.6 }, -- a racer's sidestep: further than Skylance's, every other throw
 		coeff = 0.8,
 		mitigation = 0.05,
 		ccResist = 0.4,
@@ -975,7 +978,7 @@ return {
 		shotSpeed = 120,
 		shotRadius = 4,
 		shotStyle = 4,
-		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2 },
+		dive = { every = 8, windup = 1.2, radius = 11, coeff = 2.2, recover = 1.2 }, -- dazed 1.2 s after (the opening)
 		fleeBelow = 0,
 		fleeTime = 0,
 		mitigation = 0.1,
@@ -1052,6 +1055,7 @@ return {
 			width = 5,
 			coeff = 2.0,
 			stun = 0.3,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1129,6 +1133,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1296,6 +1301,7 @@ return {
 			width = 5,
 			coeff = 2.3,
 			stun = 0.4,
+			recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 		},
 		mitigation = 0.15,
 		ccResist = 0.6,
@@ -1365,11 +1371,11 @@ return {
 					speed = 22,
 					aggro = 120,
 					attackRange = 100,
-					keep = { min = 26, max = 70 },
+					keep = { min = 14, max = 60 }, -- lets a hero close in (2026-11-22: no endless backing off)
 					turnRate = 360,
-					aim = { time = 0.7, lock = 0.25, every = 1.5 },
+					aim = { time = 0.7, lock = 0.25, every = 1.7 },
 					fire = { shotSpeed = 210, shotRadius = 3, coeff = 2.1 },
-					dash = { dist = 14 },
+					dash = { dist = 12, every = 2, plant = 0.7 },
 					coeff = 0.8,
 				},
 				lobber = {
@@ -1422,6 +1428,7 @@ return {
 						width = 5,
 						coeff = 2.3,
 						stun = 0.4,
+						recover = 1.0, -- (2026-11-22) skids to a stop open after it: 1.5 s if it hit a wall
 					},
 					mitigation = 0.1,
 				},

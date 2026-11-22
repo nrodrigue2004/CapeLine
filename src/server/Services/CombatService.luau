@@ -72,6 +72,10 @@ local CombatService = {}
 -- DeathService sets this: Dawnburst stands up every Downed ally within the radius
 CombatService.reviveHook = nil :: ((any, Vector3, number) -> ())?
 
+-- MinionService sets these (Mirror Double's copies, the Mimic path, nate 2026-11-22): the copies an attacker may hit
+-- in PvP (its candidates, c.copy set), and a hit on one (returns what it took and whether that popped it)
+CombatService.copyTargets = nil :: ((hero: any) -> { any })?
+CombatService.copyHitHook = nil :: ((decoy: number, damage: number) -> (number, boolean))?
 -- MinionService sets this: a cast with `minions` (Sprout Brood, Elderwood Rising) raises them where it lands
 CombatService.summonHook = nil :: ((any, any, number, Vector3) -> ())?
 
@@ -172,6 +176,13 @@ local function cands(hero: any): { any }
 	end
 	for _, c in FlagService.targetsFor(hero) do
 		table.insert(list, c)
+	end
+	-- Mirror Double's copies of the heroes it may hit (MinionService, Shared.MirrorCopy; nate 2026-11-22): glass
+	-- stand-ins an enemy player can pop (their ids are their decoys', below zero; c.copy is the minion)
+	if CombatService.copyTargets then
+		for _, c in CombatService.copyTargets(hero) do
+			table.insert(list, c)
+		end
 	end
 	return list
 end
@@ -647,6 +658,26 @@ local function applyHit(
 	end
 	if cand.hero then
 		return pvpHit(hero, eff, r, cand, coeff, primary, from, knockDir, noStatus)
+	end
+	if cand.copy then
+		-- a Mirror Double copy of a hero this one may hit: PvP damage on glass, no statuses (MinionService pops it)
+		if coeff <= 0 or not CombatService.copyHitHook or not FlagService.canHit(hero, cand.owner) then
+			return false
+		end
+		local raw, hit = rollDamage(hero, coeff, eff, true)
+		raw = FlagService.damage(hero, cand.owner, raw, eff.slot == "super")
+		local dealt, popped = CombatService.copyHitHook(cand.id, raw)
+		table.insert(r.h, {
+			cand.id,
+			math.floor(dealt + 0.5),
+			if hit then 1 else 0,
+			if popped then 1 else 0,
+			cand.x,
+			cand.y,
+			cand.z,
+			0,
+		})
+		return dealt > 0
 	end
 	local dmg, crit = 0, false
 	if coeff > 0 then
@@ -2907,7 +2938,7 @@ end
 function CombatService.minionCandidates(hero: any): { any }
 	local out = {}
 	for _, c in cands(hero) do
-		if not c.hero and c.id < PVP_BASE then
+		if not c.hero and not c.copy and c.id < PVP_BASE then
 			table.insert(out, c)
 		end
 	end

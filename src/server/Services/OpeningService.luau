@@ -358,6 +358,25 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 				if FakeBoss.hits(a, pos.X, pos.Z) then
 					HeroService.damage(r.hero, r.hero.maxHealth * a.hurt, { boss = true, story = true })
 				end
+				-- the opening: stuck spear or dizzy spin, it stands still and takes more (FinisherFx: OPENING!)
+				if a.open and a.open > 0 then
+					EnemyService.expose(fid, a.open, K.exposed or 1)
+					local e2 = EnemyService.get(fid)
+					Net.fire("BossAttack", r.player, {
+						k = "open",
+						a = a.id,
+						t = a.open,
+						x = if e2 then e2.x else a.x,
+						y = floorY,
+						z = if e2 then e2.z else a.z,
+						story = true,
+					})
+					Net.fire(
+						"Toast",
+						r.player,
+						{ id = "beat", beat = "bossOpen", x = a.x, y = floorY, z = a.z }
+					)
+				end
 			end
 		end
 	end
@@ -570,6 +589,7 @@ local function enter(r: Run, step: string)
 			EnemyService.tune(id, { hpMult = O.fight.hpMult, dmgMult = O.fight.dmg })
 			r.fakeId = id
 			r.boss = FakeBoss.new(Config, os.clock()) -- (nate's playtest 2026-11-21) a real boss fight
+			EnemyService.holdDash(id, true) -- the script moves it (nate 2026-11-22: no blinking away mid-combo)
 		end
 		r.hero.floor = FLOOR -- the prologue never defeats its hero
 	elseif step == "swarm" then

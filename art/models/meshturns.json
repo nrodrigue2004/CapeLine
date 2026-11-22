@@ -245,6 +245,13 @@
   "turned": 15,
   "verdict": "rotY180"
  },
+ "Morph": {
+  "asDrawn": 0,
+  "either": 0,
+  "meshes": 34,
+  "turned": 34,
+  "verdict": "rotY180"
+ },
  "Necks": {
   "asDrawn": 11,
   "either": 11,

@@ -155,27 +155,36 @@ def _blades(S, p):
     S.poly(star(84, 18, 8, 3, 4, 0), SHINE)
 
 
-@sym("mi_double")  # Mirror Double: a robot stepping out of a tall mirror pane, its chrome twin inside
+@sym("mi_double")  # Mirror Double: the hero stepping out of a tall mirror pane, its own mirror copy inside it
 def _double(S, p):
-    S.rect(14, 8, 56, 92, RIM, 4)
+    S.rect(10, 8, 52, 92, RIM, 4)
     S.group()
-    S.rect(18, 12, 52, 88, GLASS, 2)
+    S.rect(14, 12, 48, 88, GLASS, 2)
     S.group()
-    S.line([(22, 30), (36, 16)], 3, SHINE)
-    S.line([(24, 50), (46, 28)], 2, SHINE)
+    # the reflection: the same caped hero in the glass, tinted copy-scan cyan
+    S.poly([(22, 40), (40, 40), (44, 80), (18, 80)], CYAN)
+    S.circle(31, 30, 7, CYAN)
+    S.rect(24, 40, 38, 66, SHINE, 4)
     S.group()
-    # the copy stepping out to the right
-    S.rect(56, 38, 82, 70, CHROME, 4)
+    S.line([(18, 24), (28, 14)], 2.5, SHINE)
+    S.line([(38, 86), (46, 76)], 2, SHINE)
     S.group()
-    S.rect(58, 20, 80, 38, CHROME, 4)
+    # the copy stepping out to the right: a cape, a round head, a chrome body, one arm out
+    S.poly([(58, 40), (82, 40), (88, 84), (52, 84)], RIM)
     S.group()
-    S.rect(61, 26, 77, 32, CYAN, 2)
+    S.circle(70, 28, 9, RIM)
+    S.circle(70, 28, 7, CHROME)
     S.group()
-    S.rect(58, 70, 66, 90, CHROME, 2)
-    S.rect(72, 70, 80, 90, CHROME, 2)
-    S.line([(82, 46), (92, 60)], 6, CHROME)
+    S.rect(60, 38, 80, 68, RIM, 5)
+    S.rect(62, 40, 78, 66, CHROME, 4)
     S.group()
-    for x, y in ((50, 96), (88, 12)):
+    S.rect(62, 66, 69, 90, CHROME, 2)
+    S.rect(71, 66, 78, 90, CHROME, 2)
+    S.line([(79, 46), (92, 56)], 6, CHROME)
+    S.group()
+    S.line([(64, 44), (66, 60)], 2, SHINE)
+    S.group()
+    for x, y in ((54, 96), (90, 12)):
         S.poly(star(x, y, 6, 2, 4, 0), SHINE)
 
 

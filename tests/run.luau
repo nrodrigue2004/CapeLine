@@ -10290,7 +10290,7 @@ test(
 		local s = EnemySim.spawn(sim, "Skylance", 0, 0, 0, 10) :: any
 		local target = { id = 1, x = 0, y = 3, z = -50, alive = true }
 		local aimed, spear, dashed = false, false, false
-		run(sim, { target }, 0, 8, function(ev)
+		run(sim, { target }, 0, 14, function(ev) -- (2026-11-22) it sidesteps every third throw now
 			if ev.k == "aim" and ev.e == s.id then
 				aimed = true
 			elseif ev.k == "shot" and ev.e == s.id and ev.style == 4 then
@@ -23296,6 +23296,7 @@ end
 	place = process.args[1],
 }); -- destroy-all: the park, the Deep, vehicles, park craters, sea splashes
 (require :: any)("./boss_counter_test")({ test = test, check = check, Config = Config, world = world });
+(require :: any)("./fun_fights_test")({ test = test, check = check, Config = Config }); -- nate 2026-11-22: fun fights
 -- boss fights pass (2026-11-20): a new hero's first boss, every telegraph and card, hits on the boss; ONLY="Boss fights"
 (require :: any)("./boss_fights_test")({ test = test, check = check, Config = Config });
 -- missions lane (2026-11-20): every Act 1 mission walked on the real services; ONLY="Missions walk"

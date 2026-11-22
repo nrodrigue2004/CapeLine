@@ -66,6 +66,7 @@ for _, set in
 		"Hq",
 		"Life", -- living-world: 32 of 32 match it (2026-11-19)
 		"LoreBook", -- living-world: the lore book and shelf, 15 of 15 (2026-11-19)
+		"Morph", -- the Morph path's creatures and extra arms (art/blender/morph.py), 34 of 34 (2026-11-22)
 		"Necks",
 		"News",
 		"Park", -- the city park: 67 of 67 match it (2026-11-20)

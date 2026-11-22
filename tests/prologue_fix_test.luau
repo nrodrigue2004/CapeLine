@@ -175,4 +175,50 @@ return function(T: any)
 		)
 		check(FakeBoss.phaseOf(Config, crack) == 3, "the crack ends phase 3")
 	end)
+
+	test("Skylance fun pass: openings after its big moves, no blinking away (nate 2026-11-22)", function()
+		local K = Config.Story.opening.boss
+		-- the dash stops just past the hero, not 56 studs behind them, and sticks there open
+		local a = FakeBoss.attack(Config, 1, 1, 0, 0, 20, 0, 0)
+		check(
+			a.dash ~= nil and a.dash[1] > 20 and a.dash[1] <= 20 + K.attacks.dash.past + 0.01,
+			"lands just past"
+		)
+		check((a.open or 0) >= 2, "stuck long enough to punish")
+		local cyc = FakeBoss.attack(Config, 3, 1, 0, 0, 20, 0, 0)
+		check((cyc.open or 0) >= 1.2, "dizzy after its cyclone")
+		check(K.exposed > 1, "hits in an opening land harder")
+		-- the next attack waits out the opening
+		local st = FakeBoss.new(Config, 0)
+		local warnAt: number? = nil
+		local t = 0
+		while t < 12 do
+			for _, ev in FakeBoss.step(Config, st, t, 1, 0, 0, 20, 0, 0.3) do
+				if ev.kind == "warn" then
+					if warnAt then
+						check(t - warnAt >= a.warn + (a.open or 0) - 1e-6, "no attack during the opening")
+					end
+					warnAt = t
+				end
+			end
+			t += 0.1
+		end
+		-- its own AI: plants after a throw, sidesteps only every few throws, lets a hero close in
+		local S = Config.Enemies.Skylance
+		if S then
+			check(
+				(S.dash.every or 1) >= 2 and (S.dash.plant or 0) > 0,
+				"rare sidesteps, planted after throws"
+			)
+			check(S.keep.min <= 14, "a melee hero can reach it")
+		end
+		local svc = fs.readFile("src/server/Services/OpeningService.luau")
+		check(string.find(svc, "EnemyService.holdDash(id, true)", 1, true) ~= nil, "no sidestep in the fight")
+		check(
+			string.find(svc, "EnemyService.expose(fid", 1, true) ~= nil,
+			"the opening is real on the server"
+		)
+		local fin = fs.readFile("src/client/Fx/FinisherFx.luau")
+		check(string.find(fin, 'ev.k == "open"', 1, true) ~= nil, "the device calls the opening")
+	end)
 end

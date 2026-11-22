@@ -59,6 +59,24 @@ return {
 	-- 35s spent up to 38% of Rustjaw's fight Downed (one hit took 61% of its health); with the cap 13% (a hit at most 30%).
 	newHero = { gap = 8, maxHit = 0.3 },
 	weakMult = 2,
+	-- openings (nate 2026-11-22: "Make sure other enemies and bosses are fun and satisfying to fight"): each boss's
+	-- signature heavy move leaves it spent for `time` s after it lands: it stops walking and attacking, a hovering
+	-- boss comes down, and every hit deals `mult` times (an OPENING word on every device). Read the telegraph,
+	-- dodge, then punish.
+	opening = {
+		time = 2.4,
+		mult = 1.5,
+		attacks = {
+			Stomp = true, -- Rustjaw Prime and the War-Frame
+			Bite = true, -- Lumen Maw
+			TailSweep = true, -- the Leviathan Engine's tail slams down and sticks
+			StormLash = true, -- the storm boss
+			DroneFist = true, -- the Swarm Queen's drone fist punches into the street
+			GroundSlam = true, -- the magma titan
+			BoulderLeap = true,
+			ChargeLaser = true, -- the War-Frame overheats
+		},
+	},
 	contribution = {
 		damage = 0.5,
 		support = 0.3,
