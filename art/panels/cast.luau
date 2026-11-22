@@ -184,11 +184,30 @@ local portraits = {}
 local keys = {}
 -- speakers added after the first sheets were packed go last, in this order, so every older portrait keeps its
 -- sheet cell (post.py cuts a kept portrait from its old cell): act1-choices (2026-11-19) the Chairman; the
--- missions lane (2026-11-20) the people Act 1's missions talk to
-local LATE =
-	{ "chairman", "driver", "lookout", "grocer", "fence", "producer", "stagehand", "parent", "freed" }
+-- missions lane (2026-11-20) the people Act 1's missions talk to; the one-side chains (2026-11-22) their villains'
+-- voices and givers (LATE_GIVERS)
+local LATE = {
+	"chairman",
+	"driver",
+	"lookout",
+	"grocer",
+	"fence",
+	"producer",
+	"stagehand",
+	"parent",
+	"freed",
+	"vane",
+	"brass",
+}
+local LATE_GIVERS = { "Rosa", "Tilly" }
+-- round 2 of the one-side chains (2026-11-22), after round 1's givers
+local LATE2 = { "superfan", "wrecker", "glitter" }
+local LATE2_GIVERS = { "Penny", "Juniper", "Roxy" }
 local late = {}
 for _, k in LATE do
+	late[k] = true
+end
+for _, k in LATE2 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -201,8 +220,16 @@ for _, k in keys do
 	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
 end
 keys = {}
+for _, k in LATE_GIVERS do
+	late[k] = true
+end
+for _, k in LATE2_GIVERS do
+	late[k] = true
+end
 for k in Config.SideQuests.givers do
-	table.insert(keys, k)
+	if not late[k] then
+		table.insert(keys, k)
+	end
 end
 table.sort(keys)
 local aliases = {}
@@ -227,6 +254,15 @@ end
 
 for _, k in LATE do
 	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
+for _, k in LATE2 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE2_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
 
 local panels = {}
@@ -275,6 +311,11 @@ local VILLAINS: { [string]: string } = {
 	["MORROW THE MIRAGE"] = "morrow",
 	["CLAWBACK"] = "clawback",
 	["GALE"] = "gale",
+	["THE NIGHT DOCTOR"] = "vane",
+	["MARSHAL KANE BRASS"] = "brass",
+	["THE SUPERFAN"] = "superfan",
+	["THE WRECKER"] = "wrecker",
+	["GLITTERBOMB"] = "glitter",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -301,16 +342,13 @@ local function addVillain(name: string, title: string)
 	if fin then
 		local art = Config.FinaleArt[fin]
 		assert(art, "no Config.FinaleArt " .. fin)
-		table.insert(
-			villains,
-			{
-				name = name,
-				title = title,
-				finale = fin,
-				art = copy(art),
-				color = copy(FINALE_COLOR[fin] or art.tint),
-			}
-		)
+		table.insert(villains, {
+			name = name,
+			title = title,
+			finale = fin,
+			art = copy(art),
+			color = copy(FINALE_COLOR[fin] or art.tint),
+		})
 	else
 		local row = byKey[who]
 		assert(row, "no portrait row " .. who)
@@ -331,7 +369,19 @@ for _, id in chainIds do
 		addVillain(chain.villain.name, chain.villain.title)
 	end
 end
+-- villains added after the first sheets were packed go last, in this order, so every older card keeps its sheet
+-- cell (villains.py cuts a kept card from its old cell): the one-side chains (2026-11-22)
+local LATE_VILLAINS =
+	{ "THE NIGHT DOCTOR", "MARSHAL KANE BRASS", "THE SUPERFAN", "THE WRECKER", "GLITTERBOMB" }
+local lateRank = {}
+for i, n in LATE_VILLAINS do
+	lateRank[n] = i
+end
 table.sort(villains, function(a, b)
+	local ra, rb = lateRank[a.name] or 0, lateRank[b.name] or 0
+	if ra ~= rb then
+		return ra < rb
+	end
 	return a.name < b.name
 end)
 

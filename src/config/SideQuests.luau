@@ -437,6 +437,48 @@ return {
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-22 (Lane B, nate: "heroes and villains have different side quests", "make sure side quests are
+		-- interesting"): the one-side chains' homes. Night Shift (Vigil only): St. Brigid's, Uptown's hospital, a
+		-- tall block; The Double Cross (Syndicate only): Tilly's all-night garage in the Docks.
+		Hospital = {
+			name = "ST. BRIGID'S HOSPITAL",
+			district = "Uptown",
+			near = { 60, 220 },
+			height = { 60, 200 },
+			away = { landmark = 120, site = 250 },
+		},
+		TillyGarage = {
+			name = "TWO-TONE MOTORS",
+			district = "Docks",
+			near = { -120, 120 },
+			height = { 14, 50 },
+			away = { pad = 60, door = 120, site = 200 },
+		},
+		-- 2026-11-22, round 2: Fan Mail (Vigil only): Panel & Page Comics, an Old Town shop where Penny runs your fan
+		-- club; The Ghost Ferry (Vigil only): the Docks' old harbour light; Showstopper (Syndicate only): the
+		-- Rumour Mill, Roxy Rumour's gossip show studio, a low Downtown block. Their ids sort before the
+		-- origin lines' sites, so removing those never moves them; each is placed so no older pick moves.
+		ComicShop = {
+			name = "PANEL & PAGE COMICS",
+			district = "OldTown",
+			near = { -30, -20 },
+			height = { 18, 44 },
+			away = { pad = 60, door = 120, site = 300 },
+		},
+		HarbourLight = {
+			name = "THE OLD HARBOUR LIGHT",
+			district = "Docks",
+			near = { -250, -120 },
+			height = { 20, 60 },
+			away = { pad = 60, door = 120, site = 200 },
+		},
+		GossipMill = {
+			name = "THE RUMOUR MILL",
+			district = "Downtown",
+			near = { -200, -250 },
+			height = { 24, 80 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 250 },
+		},
 	},
 
 	-- Rooftop race courses (chain 2: Rooftop Racers over both skylines, nate): Shared.SideQuestSites.course
@@ -658,6 +700,179 @@ return {
 					beard = "Red Down Facing Moustache", -- a Roblox catalog beard (gap-villains, 2026-11-19)
 					visage = "Beast Mode", -- Roblox catalog face (picked for the character, 2026-11-19)
 					hair = "Crimson Shaggy 2.0", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- Night Shift's finale (Vigil only, 2026-11-22): Dr. Ambrose Vane, St. Brigid's kindly night director, whose
+		-- own Spark is going out; he drains sleeping patients' Sparks to keep it lit. A long black surgeon's coat with
+		-- violet piping and a row of glowing Spark vials, a surgeon's mask. The suit and brain are Masque-a-Rade's (a Shadow
+		-- floater: the Night Doctor works in the dark), as a machine that sparks apart.
+		NightDoctor = {
+			name = "The Night Doctor",
+			title = "St. Brigid's Night Director",
+			creature = false,
+			body = {
+				metal = { 150, 160, 175 },
+				eye = { 120, 200, 255 },
+				suit = { 235, 238, 242 },
+				trim = { 30, 40, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim: the suit's build (Masque-a-Rade's frame)
+				height = 4,
+				skin = 2,
+				hair = 19, -- silver
+				colors = { 18, 22, 9 }, -- white, black, lamp blue (sky)
+				pieces = {
+					suit = "Lab Coat",
+					head = "Respirator", -- the surgeon's mask
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Good Intentioned", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair (tinted silver)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Double Cross's finale (Syndicate only, 2026-11-22): Marshal Kane Brass, a thrown-out Vigil marshal
+		-- turned bounty hunter who baits Syndicate rookies into fake jobs and collects on them. A long duster, a
+		-- brass-plated helm, armoured gauntlets and a star on his chest. The suit and brain are the Bramblebeast's
+		-- titan brute (slams, a stomp, a charge), as a machine that sparks apart.
+		MarshalBrass = {
+			name = "Marshal Kane Brass",
+			title = "He Collects On Rookies",
+			creature = false,
+			body = {
+				metal = { 160, 130, 70 },
+				eye = { 255, 200, 80 },
+				suit = { 110, 80, 50 },
+				trim = { 220, 180, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 4, -- Titan: the suit's build (the Bramblebeast's titan frame)
+				height = 5,
+				skin = 4,
+				hair = 6, -- brown
+				colors = { 16, 4, 22 }, -- brown, gold, black
+				pieces = {
+					suit = "Officer Coat",
+					back = "Duster Coat",
+					hands = "Armored Gauntlets",
+					shoulders = "Riveted Pads",
+					feet = "Combat Boots",
+					belt = "Chain Belt",
+					beard = "Captain's Beard Black", -- a Roblox catalog beard (2026-11-22)
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = { hands = "Metal", shoulders = "Metal" },
+			},
+		},
+		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
+		-- knock-off of a hero's suit with a cape too long for him and a grin for the cameras. The suit and brain are
+		-- Redline's (a fast Fire racer: he does everything for the show), as a machine that sparks apart.
+		Superfan = {
+			name = "The Superfan",
+			title = "Your Number One Fan",
+			creature = false,
+			body = {
+				metal = { 170, 175, 190 },
+				eye = { 255, 220, 90 },
+				suit = { 40, 110, 220 },
+				trim = { 255, 210, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim: the suit's build (Redline's lean racer)
+				height = 4,
+				skin = 3,
+				hair = 7, -- blonde
+				colors = { 10, 4, 18 }, -- blue, gold, white
+				pieces = {
+					suit = "Rookie Suit",
+					back = "Long Cape",
+					head = "Masquerade",
+					hands = "Gloves",
+					feet = "Boots",
+					belt = "Utility Belt",
+					emblem = "Star",
+					visage = "Shiny Teeth", -- Roblox catalog face: the camera grin
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Ghost Ferry's finale (Vigil only, 2026-11-22): the Wrecker, third of a family of wreckers who light a
+		-- false beacon on the rocks and loot the ships that run aground. A salvage coat over a diver's rig. The
+		-- suit and brain are Captain Brine's (the heavy diving rig), as a machine that sparks apart.
+		Wrecker = {
+			name = "The Wrecker",
+			title = "He Lights The Wrong Way Home",
+			creature = false,
+			body = {
+				metal = { 120, 110, 95 },
+				eye = { 255, 160, 60 },
+				suit = { 60, 70, 60 },
+				trim = { 180, 120, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3, -- Heavy: the suit's build (Captain Brine's diving rig)
+				height = 4,
+				skin = 3,
+				hair = 22, -- black
+				colors = { 29, 27, 22 }, -- olive, bronze, black
+				pieces = {
+					suit = "Wetsuit",
+					back = "Field Coat",
+					hands = "Work Gloves",
+					feet = "Tall Boots",
+					belt = "Tool Belt",
+					shoulders = "Shell Pads",
+					beard = "Villain Moustache", -- a Roblox catalog moustache (2026-11-22)
+					visage = "Bad News Face", -- Roblox catalog face
+					hair = "Black Messy Hairstyle", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = { shoulders = "Metal" },
+			},
+		},
+		-- Showstopper's finale (Syndicate only, 2026-11-22): Glitterbomb, the glamorous villain who steals every
+		-- headline, really an undercover Vigil agent. A sequinned stage suit, a mask and a short cape. The suit and
+		-- brain are Masque-a-Rade's (a Shadow floater: smoke and mirrors), as a machine that sparks apart.
+		Glitterbomb = {
+			name = "Glitterbomb",
+			title = "She Steals The Show",
+			creature = false,
+			body = {
+				metal = { 200, 190, 220 },
+				eye = { 255, 120, 220 },
+				suit = { 240, 110, 190 },
+				trim = { 255, 230, 120 },
+			},
+			look = {
+				gender = 2,
+				build = 2, -- Normal: the suit's build (Masque-a-Rade's frame)
+				height = 3,
+				skin = 5,
+				hair = 13, -- lilac
+				colors = { 36, 4, 18 }, -- hot pink, gold, white
+				pieces = {
+					suit = "Opening Night Suit",
+					back = "Short Cape",
+					head = "Masquerade",
+					hands = "Gloves",
+					feet = "Tall Boots",
+					ears = "Gem Studs",
+					visage = "Winky", -- Roblox catalog face
+					hair = "Lavender Updo", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -1494,6 +1709,199 @@ return {
 				hair = { 60, 40, 30 },
 				shape = "messy",
 				extras = {},
+			},
+		},
+		-- Night Shift's giver (Vigil only, 2026-11-22): Nurse Rosa, St. Brigid's night nurse. Her Spark-powered
+		-- patients wake up drained and remember nothing of the night; the transfer slips all carry one signature.
+		-- A Syndicate hero gets her `none` line.
+		Rosa = {
+			name = "NURSE ROSA",
+			anchor = "site",
+			site = "Hospital",
+			color = { 120, 210, 200 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Not tonight, hero. Come back when you've got a few more fights behind you.",
+				villain = "Visiting hours are over. And you're not on any list I'd let in.",
+			},
+			portrait = {
+				bg = { 30, 70, 80 },
+				skin = { 120, 80, 55 },
+				hair = { 40, 30, 28 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 8,
+				hair = 22, -- black
+				colors = { 8, 18, 22 }, -- teal, white, black
+				pieces = {
+					suit = "Plain Tee", -- teal scrubs
+					feet = "Sneakers",
+					wrist = "Wrist Watch",
+					visage = "Tired Face", -- Roblox catalog face: three night shifts in a row
+					hair = "Black Braid", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Double Cross's giver (Syndicate only, 2026-11-22): Tilly Two-Tone, the Docks' best getaway driver, who
+		-- runs an all-night garage. She offers a rookie a big job on the Mint's coin truck and sells them to the
+		-- bounty hunter who set it up. A Vigil hero gets her `none` line.
+		Tilly = {
+			name = "TILLY TWO-TONE",
+			anchor = "site",
+			site = "TillyGarage",
+			color = { 250, 170, 60 },
+			style = "person",
+			blip = "guideInsider",
+			none = {
+				hero = "Cape and a smile? Shop's closed, sunshine. Try the next pier down.",
+				villain = "You're green, kid. Pull a few jobs, then come talk to Tilly.",
+			},
+			portrait = {
+				bg = { 70, 40, 20 },
+				skin = { 230, 180, 140 },
+				hair = { 230, 120, 40 },
+				shape = "messy",
+				extras = { "goggles" },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 2,
+				hair = 24, -- orange-red
+				colors = { 24, 22, 4 }, -- ember, black, gold
+				pieces = {
+					suit = "Overalls",
+					hands = "Work Gloves",
+					feet = "High Tops",
+					visage = "Slickfang", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- Fan Mail's giver (Vigil only, 2026-11-22): Penny, who runs your fan club out of Panel & Page Comics. A
+		-- Syndicate player gets her `none` line.
+		Penny = {
+			name = "PENNY",
+			anchor = "site",
+			site = "ComicShop",
+			color = { 255, 150, 200 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "You're new! Do a few more rescues and I'll start your fan club. I'm SO ready.",
+				villain = "Um. This is a hero fan club. Villains have their own. Probably. Bye!",
+			},
+			portrait = {
+				bg = { 90, 40, 80 },
+				skin = { 240, 200, 170 },
+				hair = { 250, 220, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 2,
+				skin = 2,
+				hair = 7, -- blonde
+				colors = { 14, 10, 18 }, -- pink, blue, white
+				pieces = {
+					suit = "Varsity Jacket",
+					feet = "High Tops",
+					hat = "Headphones",
+					visage = "Glee", -- Roblox catalog face
+					hair = "Blonde Flowy Pigtails", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Ghost Ferry's giver (Vigil only, 2026-11-22): Juniper, who keeps her grandpa's harbour light. A
+		-- Syndicate player gets her `none` line.
+		Juniper = {
+			name = "JUNIPER",
+			anchor = "site",
+			site = "HarbourLight",
+			color = { 255, 210, 120 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The light's quiet tonight. Come back when you've seen a bit more of the city, hero.",
+				villain = "Grandpa said never let a Syndicate type up the light. Sorry. Off you go.",
+			},
+			portrait = {
+				bg = { 20, 50, 80 },
+				skin = { 220, 170, 130 },
+				hair = { 180, 60, 40 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 24, -- red
+				colors = { 28, 11, 18 }, -- mustard, navy, white
+				pieces = {
+					suit = "Sweater",
+					feet = "Tall Boots",
+					neck = "Kerchief",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Red Long Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- Showstopper's giver (Syndicate only, 2026-11-22): Roxy Rumour, host of the Rumour Mill, the Syndicate's
+		-- gossip show and tip line. A Vigil hero gets her `none` line.
+		Roxy = {
+			name = "ROXY RUMOUR",
+			anchor = "site",
+			site = "GossipMill",
+			color = { 255, 90, 150 },
+			style = "person",
+			blip = "guideInsider",
+			none = {
+				hero = "A hero on my show? Darling, the ratings would never recover. Shoo!",
+				villain = "Nobody knows your name yet, darling. Make some noise and come back.",
+			},
+			portrait = {
+				bg = { 80, 20, 60 },
+				skin = { 150, 100, 70 },
+				hair = { 30, 20, 20 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 6,
+				hair = 22, -- black
+				colors = { 37, 22, 4 }, -- magenta, black, gold
+				pieces = {
+					suit = "Tuxedo",
+					feet = "Loafers",
+					wrist = "Bangles",
+					ears = "Gem Studs",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
 			},
 		},
 	},
@@ -5193,6 +5601,918 @@ return {
 							who = "gale",
 							hero = "Hoshi's favourite! I trained harder than you, and my Spark never woke. So I built one. Fight me!",
 							villain = "A thief from Hoshi's dojo? You're no better than me. Let's see whose fists are faster!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-22 (Lane B; nate 16:01Z: "Make sure side quests are interesting though. I did tell you that heroes
+		-- and villains have different side quests right"): one-side chains, each its own story for its side only.
+		-- Night Shift (Vigil only, character line): St. Brigid's Spark-powered patients wake drained, remembering
+		-- nothing. Nurse Rosa's trail of night transfers leads to orderly bots, a hidden ward and, at the end, the
+		-- hospital's kindly night director, Dr. Vane, whose own Spark is going out. The twist lands at step 5:
+		-- every transfer slip carries his signature.
+		{
+			id = "NightShift",
+			bit = 22,
+			name = "Night Shift",
+			layer = "character",
+			giver = "Rosa",
+			site = "Hospital",
+			unlock = { story = 3, level = 8, side = "hero", npc = true }, -- after Act 1's third mission; Vigil only
+			villain = { name = "THE NIGHT DOCTOR", title = "ST. BRIGID'S NIGHT DIRECTOR" },
+			reward = { share = 3, title = "Night Light" },
+			blurb = {
+				hero = "Spark patients at St. Brigid's wake up drained. Nurse Rosa wants to know who visits.",
+			},
+			lines = {
+				offer = {
+					text = "Three of my Spark patients woke up empty this week. No Spark, no memory. Something visits them at night.",
+				},
+				resume = {
+					text = "You're back. Good. Another patient woke up drained last night.",
+				},
+				done = {
+					text = "Dr. Vane is getting real help now, and my patients' Sparks are coming back. Thank you, hero.",
+				},
+			},
+			steps = {
+				-- 1. Rosa at the hospital door: the drained patients
+				{
+					hero = { kind = "talk", text = "Meet Nurse Rosa at St. Brigid's" },
+					at = "Hospital",
+					lines = {
+						{
+							who = "Rosa",
+							text = "Every one of them was moved in the night. Different wards, same story. They don't remember a thing.",
+						},
+						{
+							who = "patch",
+							text = "Sparks don't just switch off. Somebody is taking them. Let's find out who.",
+						},
+					},
+				},
+				-- 2. The back lot: what the night visitor dropped
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						text = "Search the hospital's back lot for clues",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "Rosa",
+							text = "The night porter saw lights out back around three. Look where the ambulances park.",
+						},
+						{
+							who = "patch",
+							text = "A glass vial, still glowing. That's a Spark in a bottle. Somebody's collecting.",
+						},
+					},
+				},
+				-- 3. The orderly bots on their rounds
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 60, 180 },
+						text = "Photograph the orderly bots on their night rounds",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "Rosa",
+							text = "We don't own any orderly bots. But I've seen them in the halls after midnight.",
+						},
+						{
+							who = "patch",
+							text = "Get their serial plates on camera. Somebody had to sign for them.",
+						},
+					},
+				},
+				-- 4. The bot with the night's transfer list
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the orderly bot with the transfer list",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "patch",
+							text = "One of them's running with a clipboard. That's tonight's list. Don't let it reach the river!",
+						},
+					},
+				},
+				-- 5. The twist: the signature on every slip; carry tonight's patient back
+				{
+					hero = {
+						kind = "carry",
+						range = { 120, 220 },
+						text = "Fly tonight's patient back to Rosa",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "Rosa",
+							text = "These slips... they're all signed by Dr. Vane. He hired me. He held my hand at my first night shift.",
+						},
+						{
+							who = "patch",
+							text = "Tonight's name is on that list, and the bots already took her. Get her back before they start.",
+						},
+					},
+				},
+				-- 6. The hidden ward under the hospital
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						range = { 40, 140 },
+						text = "Break up the night ward's guard bots",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "patch",
+							text = "Old boiler rooms under the east wing. Bots, and a machine full of glowing vials.",
+						},
+						{
+							who = "vane",
+							text = "Please don't touch the machine. Those Sparks grow back in a week. Mine never will.",
+						},
+					},
+				},
+				-- 7. Hold the ward while Rosa sends the Sparks home
+				{
+					hero = {
+						kind = "hold",
+						seconds = 25,
+						radius = 12,
+						text = "Guard Rosa while she sends the Sparks home",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "Rosa",
+							text = "If I open every vial at once, each Spark should find its way home. Keep his bots off me!",
+						},
+						{
+							who = "vane",
+							text = "Rosa, stop! Without them I'm gone by morning. You of all people know what that means!",
+						},
+					},
+				},
+				-- 8. The finale on the hospital roof: Dr. Vane in the dark
+				{
+					hero = {
+						kind = "finale",
+						enemy = "MasqueARade",
+						dress = "NightDoctor",
+						hpMult = 3,
+						adds = { { "SparkDrone", 2 } },
+						range = { 20, 60 },
+						text = "Stop the Night Doctor on the roof",
+					},
+					at = "Hospital",
+					lines = {
+						{
+							who = "vane",
+							text = "Thirty years I healed this city. Is one more night so much to ask? Lights out, hero.",
+						},
+						{
+							who = "Rosa",
+							text = "Don't hurt him more than you have to. He's sick. He was a good doctor once.",
+						},
+					},
+				},
+			},
+		},
+		-- The Double Cross (Syndicate only, character line): Tilly Two-Tone, the Docks' best getaway driver, offers a
+		-- rookie a big score: the Brightharbor Mint's coin truck. The casing, the stolen uniforms and the lookout all
+		-- go to plan until the truck opens empty: the job is a bounty hunter's sting, and Tilly sold you to clear
+		-- her own bounty. You catch her drone with the contract and take the bounty hunter down in front of her.
+		{
+			id = "DoubleCross",
+			bit = 23,
+			name = "The Double Cross",
+			layer = "character",
+			giver = "Tilly",
+			site = "TillyGarage",
+			unlock = { story = 3, level = 8, side = "villain", npc = true }, -- after Act 1's third mission; villains only
+			villain = { name = "MARSHAL KANE BRASS", title = "HE COLLECTS ON ROOKIES" },
+			reward = { share = 3, title = "Double Crosser" },
+			blurb = {
+				villain = "Tilly Two-Tone has a big job: the Mint's coin truck. Everything about it is too easy.",
+			},
+			lines = {
+				offer = {
+					text = "Kid, I've got the job of the year. The Mint's coin truck, one guard, no capes. I drive, you lift.",
+				},
+				resume = {
+					text = "Back for the truck? It still runs Thursdays. So do we.",
+				},
+				done = {
+					text = "No hard feelings? Fine, hard feelings. Here's your cut, and here's Brass's badge. Frame it.",
+				},
+			},
+			steps = {
+				-- 1. Tilly's garage: the pitch
+				{
+					villain = { kind = "talk", text = "Hear Tilly's pitch at Two-Tone Motors" },
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "Tilly",
+							text = "Every Thursday the Mint moves coins down Harbour Road. One truck, one guard bot. Easy money.",
+						},
+						{
+							who = "patch",
+							text = "The Mint's truck with one guard? Somebody's either lazy or very clever.",
+						},
+					},
+				},
+				-- 2. Casing the route
+				{
+					villain = {
+						kind = "photo",
+						count = 3,
+						range = { 60, 180 },
+						text = "Photograph the truck's guard bots along the route",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "Tilly",
+							text = "Snap the guard posts on the route. I want to know every bolt on every bot.",
+						},
+						{
+							who = "patch",
+							text = "Funny. Those aren't Mint bots. The paint's fresh over the old Vigil stars.",
+						},
+					},
+				},
+				-- 3. The uniforms
+				{
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Lift three Mint guard uniforms from the depot",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "Tilly",
+							text = "We walk up dressed as the Mint's own crew. Nobody shoots their own crew.",
+						},
+					},
+				},
+				-- 4. The lookout
+				{
+					villain = {
+						kind = "reach",
+						high = 40,
+						range = { 120, 260 },
+						text = "Get to the overpass lookout before the truck",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "Tilly",
+							text = "Get up high on the overpass. Signal me when the truck turns the corner.",
+						},
+						{
+							who = "patch",
+							text = "Tilly's van just drove the other way. Wasn't she the driver?",
+						},
+					},
+				},
+				-- 5. The job: plant the tracker and open the truck (the twist: it's empty)
+				{
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Plant Tilly's tracker on the coin truck",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "patch",
+							text = "The truck's empty. No coins, no guard. Just a camera pointed right at you.",
+						},
+						{
+							who = "brass",
+							text = "Smile, rookie. Tilly sold you for her own bounty. You're worth more to me than any coin truck.",
+						},
+					},
+				},
+				-- 6. The sting springs
+				{
+					villain = {
+						kind = "fight",
+						squads = { { "ShieldBearer", 2 }, { "BurglarBot", 3 } },
+						range = { 40, 140 },
+						text = "Fight your way out of Brass's sting",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "brass",
+							text = "Bounty bots, bag the rookie. Gently. I get paid more if they can still talk.",
+						},
+					},
+				},
+				-- 7. Tilly's drone with the bounty contract
+				{
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 24,
+						text = "Catch Tilly's drone with the bounty contract",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "Tilly",
+							text = "It's not personal, kid! Brass had my name on a list. Now he has yours. That's the business!",
+						},
+						{
+							who = "patch",
+							text = "That drone has the contract with Brass's name on it. Catch it and you own both of them.",
+						},
+					},
+				},
+				-- 8. The finale on the docks: Marshal Brass in his bounty rig, Tilly watching
+				{
+					villain = {
+						kind = "finale",
+						enemy = "Bramblebeast",
+						dress = "MarshalBrass",
+						hpMult = 4,
+						adds = { { "ShieldBearer", 1 } },
+						range = { 20, 60 },
+						text = "Beat Marshal Brass in front of Tilly",
+					},
+					at = "TillyGarage",
+					lines = {
+						{
+							who = "brass",
+							text = "Twelve rookies this year and not one got away. You'll look good on my wall.",
+						},
+						{
+							who = "Tilly",
+							text = "Okay, okay! He's slow on the left. Always was. Now we're even, right? Right?",
+						},
+					},
+				},
+			},
+		},
+		-- Fan Mail (Vigil only, character line): Penny runs your fan club out of Panel & Page Comics. Fan letters tip
+		-- off robot attacks before they happen, and a drone films every rescue. The twist at step 5: the club's
+		-- own vice president, Rex Archer, picks every meetup spot. He stages the attacks so he can "save the day"
+		-- on camera in a knock-off of your suit, and his next show puts the whole fan club in danger.
+		{
+			id = "FanMail",
+			bit = 24,
+			name = "Fan Mail",
+			layer = "character",
+			giver = "Penny",
+			site = "ComicShop",
+			unlock = { story = 4, level = 10, side = "hero", npc = true }, -- after Act 1's fourth mission; Vigil only
+			villain = { name = "THE SUPERFAN", title = "YOUR NUMBER ONE FAN" },
+			reward = { share = 3, title = "Fan Favourite" },
+			blurb = {
+				hero = "You have a fan club now! Penny runs it, and the fan letters keep knowing too much.",
+			},
+			lines = {
+				offer = {
+					text = "Oh my gosh, it's you! I run your fan club! Can I show you something weird about our letters?",
+				},
+				resume = {
+					text = "You came back! The club has been SO busy. And another weird letter showed up.",
+				},
+				done = {
+					text = "The club voted. You're still our favourite. Rex is getting help, and we got a new vice president: me!",
+				},
+			},
+			steps = {
+				-- 1. Penny at the comic shop: the club and its letters
+				{
+					hero = { kind = "talk", text = "Meet Penny at Panel & Page Comics" },
+					at = "ComicShop",
+					lines = {
+						{
+							who = "Penny",
+							text = "Forty members! We meet every week. But look: every letter says where robots will show up next.",
+						},
+						{
+							who = "patch",
+							text = "A fan who knows the future? That's not a fan. That's a plan. Let's read the rest.",
+						},
+					},
+				},
+				-- 2. The letters in the club's drop boxes around the block
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						text = "Collect the fan letters from the club's drop boxes",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "Penny",
+							text = "We put drop boxes on three corners so fans can write to you. Bring them back and we'll read them together!",
+						},
+					},
+				},
+				-- 3. The tip comes true
+				{
+					hero = {
+						kind = "incident",
+						count = 1,
+						text = "Stop the attack the fan letter warned about",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "patch",
+							text = "One letter says robots hit a street near here at noon. It's 11:58. Go!",
+						},
+					},
+				},
+				-- 4. The drone filming the rescue
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the bot that filmed the attack",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "patch",
+							text = "A bot with a camera was recording the whole fight. Somebody wanted footage. Grab it!",
+						},
+					},
+				},
+				-- 5. The twist: the footage goes to the club's vice president
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						text = "Find where the camera bot sends its footage",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "patch",
+							text = "The upload goes to a garage near the shop. The account belongs to... Rex Archer?",
+						},
+						{
+							who = "Penny",
+							text = "Rex is our vice president! He picks every meetup spot. He made us all matching capes!",
+						},
+					},
+				},
+				-- 6. The staged attack, before it starts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "BurglarBot", 3 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Smash Rex's staged robot attack before it starts",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "patch",
+							text = "He's hacked a whole crew of bots and parked them by the comic shop. Tonight's 'attack' is the fan club.",
+						},
+						{
+							who = "superfan",
+							text = "Hey! Those are MY robots! Do you know how long it took to set up this rescue?",
+						},
+					},
+				},
+				-- 7. Get the club out
+				{
+					hero = {
+						kind = "escort",
+						goal = 160,
+						speed = 9,
+						near = 40,
+						text = "Get the fan club's bus out of Rex's trap",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "Penny",
+							text = "Everyone's on the club bus for the meetup Rex picked. He said it was a surprise!",
+						},
+						{
+							who = "patch",
+							text = "Stay with that bus. Whatever Rex planned for the meetup, it's not cake.",
+						},
+					},
+				},
+				-- 8. The finale on the comic shop's street: the Superfan in his copy of your suit
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Redline",
+						dress = "Superfan",
+						hpMult = 3,
+						adds = { { "BurglarBot", 2 } },
+						range = { 20, 60 },
+						text = "Beat the Superfan in front of the fan club",
+					},
+					at = "ComicShop",
+					lines = {
+						{
+							who = "superfan",
+							text = "I wore your colours better than you ever did! Every rescue, every cheer: it should be ME!",
+						},
+						{
+							who = "Penny",
+							text = "Rex, we liked you because you were part of the club. You didn't have to be a hero to belong!",
+						},
+					},
+				},
+			},
+		},
+		-- The Ghost Ferry (Vigil only, character line): Juniper keeps the Docks' old harbour light. Every night at
+		-- three, the ferry Sunrise, sunk forty years ago, sails past with its lamps lit. The twist at step 4: the
+		-- "ghost" is Sunny, the sunken ferry's old guide robot, still running its route and flashing to warn ships
+		-- off the rocks, because the Wrecker lights a false beacon to run boats aground and loot them.
+		{
+			id = "GhostFerry",
+			bit = 25,
+			name = "The Ghost Ferry",
+			layer = "character",
+			giver = "Juniper",
+			site = "HarbourLight",
+			unlock = { story = 3, level = 12, side = "hero", npc = true }, -- after Act 1's third mission; Vigil only
+			villain = { name = "THE WRECKER", title = "HE LIGHTS THE WRONG WAY HOME" },
+			reward = { share = 3, title = "Lightkeeper" },
+			blurb = {
+				hero = "A ferry that sank forty years ago sails past the harbour light every night.",
+			},
+			lines = {
+				offer = {
+					text = "You'll think I'm silly. Every night at three, the Sunrise sails past my light. She sank before I was born.",
+				},
+				resume = {
+					text = "The Sunrise came by again last night. Her lamps were blinking, like she was trying to say something.",
+				},
+				done = {
+					text = "Sunny's lamp is on my light now. Every ship that sees it gets home safe. That's a good job for a ghost.",
+				},
+			},
+			steps = {
+				-- 1. Juniper at the harbour light
+				{
+					hero = { kind = "talk", text = "Meet Juniper at the old harbour light" },
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "Juniper",
+							text = "Grandpa kept this light for fifty years. He said the Sunrise sank on the rocks the night a light went wrong.",
+						},
+						{
+							who = "patch",
+							text = "Ghost ships aren't real. But something is out there at three a.m. Let's look.",
+						},
+					},
+				},
+				-- 2. Pictures of the ghost
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 80, 200 },
+						text = "Photograph the ghost ferry's blinking lamps",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "Juniper",
+							text = "The lamps blink in a pattern. Short, short, long. Get pictures before she fades out.",
+						},
+						{
+							who = "patch",
+							text = "Short, short, long... that's the old harbour code for 'turn back'. Who taught a ghost that?",
+						},
+					},
+				},
+				-- 3. The view from the top of the light
+				{
+					hero = {
+						kind = "reach",
+						high = 40,
+						range = { 0, 40 },
+						text = "Climb the harbour light to see where she sails",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "Juniper",
+							text = "From the top you can see the whole bay. Watch where her lamps go out.",
+						},
+						{
+							who = "patch",
+							text = "There's a second light out on the rocks. It's not on any map. Ships would steer right at it.",
+						},
+					},
+				},
+				-- 4. The twist: the ghost is Sunny, the ferry's old guide robot
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find where the ghost ferry's lamps go dark",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "patch",
+							text = "It's not a ghost. It's a robot: the Sunrise's old guide bot, covered in barnacles, still running its route.",
+						},
+						{
+							who = "Juniper",
+							text = "Sunny! Grandpa told me about Sunny. For forty years it's been warning ships away from that fake light!",
+						},
+					},
+				},
+				-- 5. The scrap bot taking Sunny's lamp
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the scrap bot running off with Sunny's lamp",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "wrecker",
+							text = "That old bucket's been scaring off my ships for years. Grab its lamp and sink the rest!",
+						},
+						{
+							who = "patch",
+							text = "Without its lamp, Sunny can't warn anyone. Get it back!",
+						},
+					},
+				},
+				-- 6. The false beacon on the rocks
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "BruteBot", 2 }, { "BurglarBot", 2 } },
+						range = { 60, 160 },
+						text = "Smash the guards at the false beacon",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "patch",
+							text = "That's the Wrecker's beacon. He lights it, ships run onto the rocks, and his bots loot them.",
+						},
+						{
+							who = "wrecker",
+							text = "Forty years my family's lit that lamp. The sea pays well, cape. Back off.",
+						},
+					},
+				},
+				-- 7. Relight the real harbour light
+				{
+					hero = {
+						kind = "hold",
+						seconds = 25,
+						radius = 12,
+						text = "Guard Juniper while she puts Sunny's lamp on her light",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "Juniper",
+							text = "If Sunny's lamp shines from up here, every ship will see the real way home. Give me time!",
+						},
+						{
+							who = "wrecker",
+							text = "Put that lamp out, girl! You'll ruin a family business!",
+						},
+					},
+				},
+				-- 8. The finale on the pier: the Wrecker in his old diving rig
+				{
+					hero = {
+						kind = "finale",
+						enemy = "CaptainBrine",
+						dress = "Wrecker",
+						hpMult = 3,
+						adds = { { "BurglarBot", 2 } },
+						range = { 20, 60 },
+						text = "Sink the Wrecker's last job on the pier",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "wrecker",
+							text = "My grandad lit the light that sank the Sunrise. Best haul we ever had. You won't take that from me!",
+						},
+						{
+							who = "Juniper",
+							text = "It was YOUR light that night? Sunny's been fixing your family's mess for forty years. Stop him!",
+						},
+					},
+				},
+			},
+		},
+		-- Showstopper (Syndicate only, character line): Roxy Rumour runs the Rumour Mill, the Syndicate's gossip
+		-- show and tip line. Glitterbomb, the glamorous new villain, steals every headline, and Roxy wants a rookie
+		-- to out-stunt her. The twist at step 5: Glitterbomb is an undercover Vigil agent, and every stunt she
+		-- films is evidence on Syndicate crews, you included. You grab the footage and beat her before she
+		-- reports in.
+		{
+			id = "Showstopper",
+			bit = 26,
+			name = "Showstopper",
+			layer = "character",
+			giver = "Roxy",
+			site = "GossipMill",
+			unlock = { story = 3, level = 10, side = "villain", npc = true }, -- after Act 1's third mission; Syndicate only
+			villain = { name = "GLITTERBOMB", title = "SHE STEALS THE SHOW" },
+			reward = { share = 3, title = "Showstopper" },
+			blurb = {
+				villain = "Glitterbomb steals every villain's headline. Roxy Rumour wants you to steal it back.",
+			},
+			lines = {
+				offer = {
+					text = "Darling, nobody knows your name! Glitterbomb gets every headline. Let's change that, shall we?",
+				},
+				resume = {
+					text = "Back for more spotlight? Glitterbomb was on three channels today. Three!",
+				},
+				done = {
+					text = "A Vigil spy in sequins! Your name is on every channel now, darling. And the footage? Never existed.",
+				},
+			},
+			steps = {
+				-- 1. Roxy at the Rumour Mill
+				{
+					villain = { kind = "talk", text = "Meet Roxy Rumour at the Rumour Mill" },
+					at = "GossipMill",
+					lines = {
+						{
+							who = "Roxy",
+							text = "Glitterbomb robs a jewel shop, and the city calls it a 'show'. You rob one, and nobody notices. Unfair!",
+						},
+						{
+							who = "patch",
+							text = "If you want the spotlight, you'll have to beat her at her own game. Roxy has ideas.",
+						},
+					},
+				},
+				-- 2. Her rooftop record
+				{
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Beat Glitterbomb's rooftop record",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "Roxy",
+							text = "She ran these roofs in forty-five seconds and posted it everywhere. Beat it, darling!",
+						},
+					},
+				},
+				-- 3. Photobomb her live shots
+				{
+					villain = {
+						kind = "photo",
+						count = 3,
+						range = { 80, 200 },
+						text = "Photobomb Glitterbomb's three live shots",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "Roxy",
+							text = "She's filming three stunts today. Get in every shot. Make it about YOU.",
+						},
+						{
+							who = "glitter",
+							text = "Hey! Who's the rookie in my shot? Smile, sweetie, you're on camera. Every second of you.",
+						},
+					},
+				},
+				-- 4. The calling card
+				{
+					villain = {
+						kind = "deliver",
+						range = { 120, 260 },
+						text = "Leave your calling card on her stage",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "Roxy",
+							text = "Her big show is tonight. Leave your card centre stage, so the whole city knows you were there first.",
+						},
+					},
+				},
+				-- 5. The twist: a Vigil badge in the dressing room
+				{
+					villain = {
+						kind = "find",
+						range = { 60, 160 },
+						text = "Search Glitterbomb's dressing room",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "patch",
+							text = "Under the sequins: a Vigil badge. And a hard drive full of footage. Every crew in town. You too.",
+						},
+						{
+							who = "Roxy",
+							text = "She's a SPY? Every 'stunt' was a stakeout! Darling, if that footage gets out, we're all done.",
+						},
+					},
+				},
+				-- 6. The footage drives
+				{
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "SparkDrone", 1 },
+						text = "Grab the three footage drives before the Vigil does",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "patch",
+							text = "She split the footage over three drives. Vigil drones are already coming for them.",
+						},
+					},
+				},
+				-- 7. Wipe it all
+				{
+					villain = {
+						kind = "hold",
+						seconds = 25,
+						radius = 12,
+						text = "Guard the Rumour Mill while Roxy wipes the footage",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "Roxy",
+							text = "Wiping takes time, darling. Keep everything with a badge away from my door!",
+						},
+						{
+							who = "glitter",
+							text = "You can wipe the drives. You can't wipe me. I remember every face.",
+						},
+					},
+				},
+				-- 8. The finale: Glitterbomb drops the act
+				{
+					villain = {
+						kind = "finale",
+						enemy = "MasqueARade",
+						dress = "Glitterbomb",
+						hpMult = 3,
+						adds = { { "SparkDrone", 2 } },
+						range = { 20, 60 },
+						text = "Beat Glitterbomb before she reports in",
+					},
+					at = "GossipMill",
+					lines = {
+						{
+							who = "glitter",
+							text = "Six months undercover in sequins, and a rookie blows it. Fine. Let's give them a real show.",
+						},
+						{
+							who = "Roxy",
+							text = "Lights, camera, darling! This is the headline we've been waiting for!",
 						},
 					},
 				},

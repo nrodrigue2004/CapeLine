@@ -47,6 +47,11 @@ PeopleLooks.SPEAKERS = {
 	dace = "Dace",
 	ambrose = "Ambrose",
 	hoshi = "Hoshi",
+	vane = "NightDoctor",
+	brass = "MarshalBrass",
+	superfan = "Superfan",
+	wrecker = "Wrecker",
+	glitter = "Glitterbomb",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

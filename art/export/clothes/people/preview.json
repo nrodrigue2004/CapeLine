@@ -584,5 +584,149 @@
    ],
    "face": "people/Face_Skylance"
   }
+ ],
+ [
+  {
+   "name": "Rosa",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "NightDoctor",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Cold"
+  },
+  {
+   "name": "Tilly",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    200,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "MarshalBrass",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    80,
+    50,
+    30
+   ],
+   "face": "faces/Face_Scarred"
+  },
+  {
+   "name": "Penny",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    240,
+    210,
+    110
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Superfan",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    240,
+    210,
+    110
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Juniper",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    190,
+    60,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Wrecker",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Scarred"
+  }
+ ],
+ [
+  {
+   "name": "Roxy",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Glitterbomb",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    200,
+    170,
+    240
+   ],
+   "face": "faces/Face_Sharp"
+  }
  ]
 ]
