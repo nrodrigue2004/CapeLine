@@ -240,6 +240,140 @@ def build_hits():
 # ---------------------------------------------------------------------------------------------------------
 # Paths: every power path's own layer (cast, super, hit, charge), element by element
 # ---------------------------------------------------------------------------------------------------------
+def build_moves():
+    """Every move's own row of the Sound, Reality, Magnetism, Mimic and Energy paths (Config.Audio.moves; 2026-11-22,
+    Everything Left 373: until now each played another path's recording at its own pitch). One clip each, named
+    <Move>_<moment> (the row's default clip), from the same CC0 packs and our synth layers."""
+    S = src
+    OI = OW + "Impacts/"
+    OP = OW + "Paper/"
+    OS = OW + "Scifi/"
+    W = RD + "WaterSplashSlime/"
+
+    def boom(g=0, low=1.0):
+        return place([(thump(75 * low, 28, 0.9, 0.3, 0.8, 3.0) * db(g), 0),
+                      (S(KS + "low_frequency_explosion_000.ogg", g - 3, 0.95), 0)])
+
+    def stutter(x, n=5, gap=0.045):
+        # a glitchy digital stutter: the start of x repeated n times
+        g = int(gap * SR)
+        seg = fade(x[: int(0.06 * SR)], 0.001, 0.01)
+        return place([(seg, k * (gap + 0.02)) for k in range(n)] + [(x, n * (gap + 0.02))])
+
+    M = {
+        # Sound: claps, sub drops, a sonic boom, a shriek with glass, a tuning fork, a sonar ping, a speaker's thump
+        "SonicClap": dict(cast=place([(S(OI + "slap2.opus", 0, 1.1), 0), (thump(70, 35, 0.4, 0.15, 0.5) * 0.7, 0.01)]),
+                          hit=place([(S(OI + "djembe1.opus", 0, 1.3), 0), (S(KI + "impact_glass_light_002.ogg", -8, 1.2), 0)])),
+        "Supersonic": dict(cast=place([(whoosh(0.5, 300, 7000, 0.85) * 0.6, 0), (boom(-6, 1.3), 0.42)]),
+                           hit=place([(S(KI + "impact_punch_heavy_002.ogg", 0, 0.9), 0), (thump(90, 40, 0.3, 0.1, 0.4) * 0.6, 0)])),
+        "BassDrop": dict(cast=place([(whoosh(0.6, 2500, 60, 0.9) * 0.5, 0), (thump(55, 22, 1.0, 0.45, 0.2, 3.0) * 0.9, 0.5)]),
+                         hit=place([(thump(48, 24, 0.7, 0.3, 0.3, 2.5), 0), (rumble(0.8, 100, 0.02, 0.5) * 0.5, 0)])),
+        "ShatterShriek": dict(cast=place([(S(KD + "high_up.ogg", 0, 1.3), 0), (bell(3136, 0.6, 0.3, bright=1.2) * 0.3, 0.05),
+                                          (S(KI + "impact_glass_medium_002.ogg", -4, 1.2), 0.25)]),
+                              hit=place([(S(KI + "impact_glass_heavy_002.ogg", 0, 1.1), 0), (S(KI + "impact_glass_light_004.ogg", -6, 1.4), 0.05)])),
+        "Resonance": dict(cast=bell(330, 1.2, 1.2, partials=((1, 1), (2.0, 0.15), (3.0, 0.05))) * 0.8,
+                          hit=place([(bell(660, 0.5, 0.3) * 0.6, 0), (S(KI + "impact_metal_light_001.ogg", -6), 0)]),
+                          done=place([(S(KI + "impact_glass_heavy_000.ogg", 0, 0.9), 0), (chord([330, 495, 660, 990], 1.6, 0.9, 0.0) * 0.3, 0),
+                                      (boom(-6, 1.1), 0)])),
+        "EchoPulse": dict(cast=reverb(bell(1200, 0.9, 0.35, partials=((1, 1), (2.0, 0.1))), 1.4, 0.45),
+                          hit=bell(1800, 0.4, 0.15, partials=((1, 1), (2.0, 0.2))) * 0.7),
+        "SonicShield": dict(cast=place([(S(KS + "force_field_000.ogg", 0, 1.1), 0), (bell(220, 1.0, 0.8) * 0.4, 0)]),
+                            hit=place([(S(KI + "impact_plate_light_001.ogg", 0, 1.1), 0), (bell(440, 0.4, 0.2) * 0.3, 0)])),
+        "Bassquake": dict(super=place([(rumble(2.0, 120, 0.1, 1.2) * 0.7, 0), (thump(50, 22, 1.2, 0.5, 0.4, 3.0), 0.3), (boom(0, 0.8), 0.9)]),
+                          hit=thump(60, 28, 0.45, 0.18, 0.4, 2.5),
+                          ring=place([(thump(70, 35, 0.35, 0.12, 0.3, 2.0) * 0.8, 0), (whoosh(0.4, 200, 900, 0.3) * 0.3, 0)]),
+                          done=place([(boom(0, 0.9), 0), (S(KI + "impact_glass_heavy_004.ogg", -4, 0.9), 0.02)])),
+        # Reality: paper and pencil, cartoon pops and boings, a glitch, a whole page tearing
+        "PanelPop": dict(cast=place([(S(KD + "pep_sound_1.ogg", 0, 1.1), 0), (S(OP + "tissue-pull.opus", -6, 1.4, d=0.3), 0)]),
+                         hit=place([(S(KD + "pep_sound_2.ogg", 0, 0.9), 0), (S(OI + "slap2.opus", -4, 1.2), 0)])),
+        "UnrealStep": dict(cast=place([(S(OP + "pencil-scratch-2.opus", 0, 1.4, d=0.35), 0), (S(KD + "phase_jump_1.ogg", -4), 0.05)]),
+                           hit=S(KD + "phase_jump_3.ogg", 0, 0.9)),
+        "RubberReality": dict(cast=place([(fade(dsp.sweep_sine(0.35, 300, 900, 2.0), 0.005, 0.12) * 0.5, 0), (S(KD + "pep_sound_3.ogg", -4, 1.5), 0.2)]),
+                              hit=place([(S(OI + "slap2.opus", 0, 0.9), 0), (fade(dsp.sweep_sine(0.25, 700, 250, 2.0), 0.005, 0.1) * 0.4, 0.02)])),
+        "FlipPanel": dict(cast=S(OP + "pageturn1.opus", 0, 1.1),
+                          hit=S(KI + "impact_plate_light_003.ogg", 0, 1.2),
+                          done=place([(S(OP + "pageturn2.opus", 0, 0.8), 0), (boom(-8, 1.2), 0.1)])),
+        "SketchDrop": dict(cast=place([(S(OP + "pencil-scratch-1.opus", 0, 1.2, d=0.5), 0), (whoosh(0.5, 3000, 400, 0.8) * 0.4, 0.3)]),
+                           hit=place([(S(KI + "impact_metal_heavy_003.ogg", 0, 1.1), 0), (S(OP + "crumples1.opus", -2, 1.2, d=0.4), 0.02),
+                                      (boom(-8, 1.2), 0)])),
+        "GlitchSlice": dict(cast=stutter(S(KS + "computer_noise_000.ogg", 0, 1.2, d=0.4)),
+                            hit=S(KD + "zap_three_tone_down.ogg", 0, 1.2)),
+        "WhatIfDouble": dict(cast=place([(S(OP + "paper-sketchbook-page-flips-2.opus", 0, 1.2, d=0.6), 0),
+                                         (chord([523, 659, 784], 0.8, 0.5, 0.05) * 0.25, 0.3)]),
+                             hit=place([(S(OP + "tissue-pull.opus", 0, 1.5, d=0.25), 0), (S(KD + "pep_sound_4.ogg", -4), 0)])),
+        "PageTear": dict(super=place([(S(OP + "tissue-pull.opus", 0, 0.55), 0), (S(OP + "crumples1.opus", -2, 0.7), 0.6), (boom(-2, 0.9), 1.0)]),
+                         hit=S(OP + "tissue-pull.opus", 0, 1.6, d=0.3),
+                         done=place([(S(OP + "crumples2.opus", 0, 0.8), 0), (boom(-4, 1.0), 0)])),
+        # Magnetism: ringing slugs, tearing plates, hums, snaps and clangs, grinding scrap, the vortex and the crush
+        "LodestoneShot": dict(cast=place([(S(KR + "metal_click.ogg", 0, 0.9), 0), (S(KS + "laser_retro_002.ogg", -4, 0.6), 0)]),
+                              hit=place([(S(KI + "impact_metal_light_002.ogg", 0), 0), (bell(1480, 0.6, 0.3, bright=1.3) * 0.3, 0)])),
+        "ScrapSurf": dict(cast=place([(S(OI + "scrape1.opus", 0, 0.9), 0), (whoosh(0.6, 400, 2000, 0.5) * 0.4, 0)]),
+                          hit=S(KI + "impact_metal_medium_002.ogg", 0, 0.9)),
+        "Attract": dict(cast=S(KS + "space_engine_low_000.ogg", 0, 1.4, d=1.0, fo=0.3),
+                        hit=place([(S(RD + "RPG/chain_02.opus", 0, 1.1, d=0.4), 0), (S(KI + "impact_metal_medium_000.ogg", -4), 0.05)])),
+        "PolarityFlip": dict(cast=place([(S(KD + "zap_2.ogg", 0, 0.7), 0), (S(KR + "metal_latch.ogg", 0), 0.05)]),
+                             hit=S(KI + "impact_metal_heavy_001.ogg", 0, 1.0),
+                             done=place([(boom(0, 1.0), 0), (S(KI + "impact_metal_heavy_004.ogg", 0, 0.8), 0)])),
+        "ScrapOrbit": dict(cast=place([(S(KS + "engine_circular_001.ogg", 0, 0.9, d=0.8), 0), (S(RD + "RPG/chain_03.opus", -4), 0.1)]),
+                           hit=S(KI + "impact_tin_medium_002.ogg", 0, 1.0)),
+        "PlateRipper": dict(cast=place([(S(OI + "scrape2.opus", 0, 0.8), 0), (S(OP + "crumples2.opus", -4, 0.7, d=0.6), 0.1)]),
+                            hit=S(KI + "impact_plate_heavy_002.ogg", 0, 0.9)),
+        "RepelWave": dict(cast=place([(S(KS + "force_field_003.ogg", 0, 0.7), 0), (boom(-4, 1.1), 0.05)]),
+                          hit=S(KI + "impact_metal_heavy_002.ogg", 0, 0.75)),
+        "IronMaelstrom": dict(super=place([(S(KS + "space_engine_large_002.ogg", 0, 0.8, d=1.6), 0), (S(RD + "RPG/chain_01.opus", -2, 0.7), 0.4),
+                                           (boom(-2, 0.8), 1.2)]),
+                              hit=S(KI + "impact_metal_medium_004.ogg", 0, 0.8),
+                              done=place([(S(OP + "crumples1.opus", 0, 0.5), 0), (boom(0, 0.7), 0.05), (S(KI + "impact_metal_heavy_000.ogg", 0, 0.6), 0.05)])),
+        # Mimic: liquid metal, scans, slaps and skin crackles, blades, mirrors, the giant's chrome splash
+        "QuicksilverJab": dict(cast=place([(S(KS + "slime_000.ogg", 0, 1.5), 0), (bell(2093, 0.5, 0.25) * 0.3, 0.03)]),
+                               hit=place([(S(KS + "slime_001.ogg", -2, 1.6), 0), (S(KI + "impact_metal_light_003.ogg", -2, 1.3), 0)])),
+        "LiquidSlide": dict(cast=place([(S(W + "splash_04.opus", 0, 1.2), 0), (S(KS + "slime_001.ogg", -4, 0.9), 0.05)]),
+                            hit=S(W + "splash_06.opus", 0, 1.3)),
+        "RobotGuise": dict(cast=place([(S(KS + "computer_noise_001.ogg", -2, 1.0, d=0.6), 0), (S(KD + "three_tone_1.ogg", -4), 0.3)]),
+                           hit=S(OS + "robotics1.opus", 0, 1.2, d=0.4)),
+        "MaterialSkin": dict(cast=place([(S(OI + "slap2.opus", 0, 0.9), 0), (S(KS + "explosion_crunch_001.ogg", -8, 1.6, d=0.3), 0.05)]),
+                             hit=S(KI + "impact_metal_medium_001.ogg", 0, 1.1),
+                             done=S(KI + "impact_glass_light_003.ogg", 0, 0.9)),
+        "BladeArms": dict(cast=place([(S(RD + "RPG/blade_01.opus", 0, 1.1), 0), (S(KS + "slime_000.ogg", -6, 1.2), 0)]),
+                          hit=place([(S(KR + "knife_slice.ogg", 0, 1.0), 0), (S(KI + "impact_metal_medium_003.ogg", -4, 1.2), 0)])),
+        "MirrorDouble": dict(cast=chord([1047, 1319, 1568, 2093], 1.0, 0.7, 0.08) * 0.6,
+                             hit=place([(S(KI + "impact_glass_heavy_001.ogg", 0, 1.0), 0), (bell(2637, 0.5, 0.2) * 0.3, 0)])),
+        "EchoShot": dict(cast=place([(bell(1760, 0.5, 0.3, bright=1.2) * 0.5, 0), (S(KS + "laser_small_002.ogg", -2, 1.0), 0)]),
+                         hit=place([(S(KI + "impact_glass_medium_003.ogg", 0, 1.1), 0), (bell(2349, 0.4, 0.2) * 0.3, 0)])),
+        "GrandMimicry": dict(super=place([(S(W + "splash_14.opus", 0, 0.6), 0.2), (S(RD + "RPG/creature_roar_01.opus", -4, 0.9, d=1.4), 0.4),
+                                          (chord([523, 784, 1047], 1.4, 0.8) * 0.25, 0.4), (boom(-2, 0.9), 0.6)]),
+                             hit=S(KI + "impact_metal_heavy_003.ogg", 0, 0.9),
+                             done=place([(S(W + "splash_12.opus", 0, 0.6), 0), (boom(-4, 0.9), 0)])),
+        # Energy: plasma flicks, kinetic thooms, a drinking hum and its release, a lance's whine, hex clicks, the nova
+        "KineticBolt": dict(cast=place([(S(KS + "laser_small_000.ogg", 0, 0.9), 0), (S(KD + "power_up_1.ogg", -8, 1.6, d=0.2), 0)]),
+                            hit=place([(S(KD + "zap_1.ogg", 0, 0.9, d=0.3), 0), (thump(150, 60, 0.2, 0.06, 0.3) * 0.6, 0)])),
+        "PulseBound": dict(cast=place([(thump(100, 45, 0.4, 0.12, 0.5) * 0.8, 0), (S(KD + "phaser_up_1.ogg", -4, 1.2), 0)]),
+                           hit=thump(80, 36, 0.5, 0.2, 0.6, 2.5)),
+        "KineticSink": dict(cast=S(KD + "phaser_down_1.ogg", 0, 0.6),
+                            hit=S(KS + "force_field_001.ogg", 0, 1.3),
+                            done=place([(S(KS + "low_frequency_explosion_000.ogg", 0, 1.0), 0), (chord([196, 294, 392], 1.2, 0.8) * 0.3, 0)])),
+        "PrimedPitch": dict(cast=place([(S(KD + "phaser_up_2.ogg", 0, 1.1), 0), (S(KS + "laser_retro_003.ogg", -6, 1.0), 0.1)]),
+                            hit=S(KD + "zap_2.ogg", 0, 1.1, d=0.3),
+                            done=place([(S(KS + "explosion_crunch_002.ogg", 0, 0.9), 0), (boom(-2, 1.0), 0)])),
+        "EnergyLance": dict(cast=S(KS + "laser_large_003.ogg", 0, 0.75),
+                            hit=place([(S(KS + "laser_large_004.ogg", -2, 1.2, d=0.3), 0), (S(KD + "zap_1.ogg", -4, 1.1), 0)])),
+        "HexBarrier": dict(cast=place([(S(KS + "force_field_004.ogg", 0, 1.2), 0), (S(KR + "metal_click.ogg", -2, 1.3), 0)]),
+                           hit=S(KI + "impact_plate_light_002.ogg", 0, 1.3)),
+        "BurnBright": dict(cast=place([(S(KS + "thruster_fire_001.ogg", 0, 1.0, d=0.8), 0), (S(KD + "power_up_4.ogg", -4), 0)]),
+                           hit=S(KS + "explosion_crunch_000.ogg", -2, 1.3, d=0.4)),
+        "GoNova": dict(super=place([(S(KD + "phaser_up_4.ogg", -2, 0.7), 0), (S(KS + "low_frequency_explosion_001.ogg", 0, 0.8), 0.7),
+                                    (chord([131, 196, 262, 392], 1.8, 1.0) * 0.3, 0.72), (rumble(1.4, 140, 0.05, 0.9) * 0.5, 0.75)]),
+                       hit=S(KS + "explosion_crunch_004.ogg", 0, 1.0),
+                       done=place([(S(KS + "low_frequency_explosion_000.ogg", 0, 0.7), 0), (rumble(1.5, 110, 0.05, 1.0) * 0.6, 0)])),
+    }
+    targets = dict(cast=-13, super=-9, hit=-14, charge=-16, done=-10, ring=-14)
+    lengths = dict(cast=1.2, super=3.0, hit=0.8, charge=1.2, done=2.0, ring=0.9)
+    for move, row in M.items():
+        for moment, x in row.items():
+            add("Hits", "%s_%s" % (move, moment), x, targets[moment], max_len=lengths[moment])
+    return list(M)
+
+
 def new_paths(P, boom, sw):
     """The 2026-11-21 paths' own sounds (Everything Left 373, mixed 2026-11-22; until then they borrowed other
     paths' clips at new pitches). Same CC0 packs as the rest (notes/Tools.md "Sounds") plus our synth layers."""
@@ -983,7 +1117,7 @@ def main():
         return 1
     dsp.ROOT = sys.argv[1]
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
-    builders = {"Hits": [build_hits, build_paths], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
+    builders = {"Hits": [build_hits, build_paths, build_moves], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
                 "Ambient": [build_ambient]}
     for name, fns in builders.items():
         if only is None or only == name:

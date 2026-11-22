@@ -1144,6 +1144,466 @@
    251.0489,
    1.2,
    false
+  ],
+  "SonicClap_cast": [
+   252.4989,
+   0.4283,
+   false
+  ],
+  "SonicClap_hit": [
+   253.1772,
+   0.162,
+   false
+  ],
+  "Supersonic_cast": [
+   253.5892,
+   1.2,
+   false
+  ],
+  "Supersonic_hit": [
+   255.0392,
+   0.4123,
+   false
+  ],
+  "BassDrop_cast": [
+   255.7015,
+   1.2,
+   false
+  ],
+  "BassDrop_hit": [
+   257.1515,
+   0.8,
+   false
+  ],
+  "ShatterShriek_cast": [
+   258.2015,
+   0.6217,
+   false
+  ],
+  "ShatterShriek_hit": [
+   259.0732,
+   0.2221,
+   false
+  ],
+  "Resonance_cast": [
+   259.5453,
+   1.2,
+   false
+  ],
+  "Resonance_hit": [
+   260.9953,
+   0.5,
+   false
+  ],
+  "Resonance_done": [
+   261.7453,
+   1.6207,
+   false
+  ],
+  "EchoPulse_cast": [
+   263.6159,
+   1.2,
+   false
+  ],
+  "EchoPulse_hit": [
+   265.0659,
+   0.4,
+   false
+  ],
+  "SonicShield_cast": [
+   265.7159,
+   1.0,
+   false
+  ],
+  "SonicShield_hit": [
+   266.9659,
+   0.5528,
+   false
+  ],
+  "Bassquake_super": [
+   267.7687,
+   2.3817,
+   false
+  ],
+  "Bassquake_hit": [
+   270.4004,
+   0.45,
+   false
+  ],
+  "Bassquake_ring": [
+   271.1004,
+   0.4,
+   false
+  ],
+  "Bassquake_done": [
+   271.7504,
+   1.5115,
+   false
+  ],
+  "PanelPop_cast": [
+   273.512,
+   0.3102,
+   false
+  ],
+  "PanelPop_hit": [
+   274.0721,
+   0.5012,
+   false
+  ],
+  "UnrealStep_cast": [
+   274.8233,
+   0.3581,
+   false
+  ],
+  "UnrealStep_hit": [
+   275.4315,
+   0.4154,
+   false
+  ],
+  "RubberReality_cast": [
+   276.0969,
+   0.4858,
+   false
+  ],
+  "RubberReality_hit": [
+   276.8327,
+   0.3997,
+   false
+  ],
+  "FlipPanel_cast": [
+   277.4824,
+   0.5108,
+   false
+  ],
+  "FlipPanel_hit": [
+   278.2432,
+   0.4144,
+   false
+  ],
+  "FlipPanel_done": [
+   278.9076,
+   1.5511,
+   false
+  ],
+  "SketchDrop_cast": [
+   280.7088,
+   0.466,
+   false
+  ],
+  "SketchDrop_hit": [
+   281.4248,
+   0.8,
+   false
+  ],
+  "GlitchSlice_cast": [
+   282.4748,
+   0.6583,
+   false
+  ],
+  "GlitchSlice_hit": [
+   283.3831,
+   0.8,
+   false
+  ],
+  "WhatIfDouble_cast": [
+   284.4331,
+   0.9218,
+   false
+  ],
+  "WhatIfDouble_hit": [
+   285.6049,
+   0.4488,
+   false
+  ],
+  "PageTear_super": [
+   286.3037,
+   3.0,
+   false
+  ],
+  "PageTear_hit": [
+   289.5537,
+   0.1875,
+   false
+  ],
+  "PageTear_done": [
+   289.9912,
+   2.0,
+   false
+  ],
+  "LodestoneShot_cast": [
+   292.2412,
+   0.4399,
+   false
+  ],
+  "LodestoneShot_hit": [
+   292.9311,
+   0.6,
+   false
+  ],
+  "ScrapSurf_cast": [
+   293.7811,
+   0.6092,
+   false
+  ],
+  "ScrapSurf_hit": [
+   294.6403,
+   0.1292,
+   false
+  ],
+  "Attract_cast": [
+   295.0194,
+   0.7127,
+   false
+  ],
+  "Attract_hit": [
+   295.9821,
+   0.3564,
+   false
+  ],
+  "PolarityFlip_cast": [
+   296.5885,
+   1.2,
+   false
+  ],
+  "PolarityFlip_hit": [
+   298.0385,
+   0.3562,
+   false
+  ],
+  "PolarityFlip_done": [
+   298.6447,
+   1.5114,
+   false
+  ],
+  "ScrapOrbit_cast": [
+   300.4061,
+   0.9056,
+   false
+  ],
+  "ScrapOrbit_hit": [
+   301.5617,
+   0.1309,
+   false
+  ],
+  "PlateRipper_cast": [
+   301.9426,
+   1.0809,
+   false
+  ],
+  "PlateRipper_hit": [
+   303.2734,
+   0.5172,
+   false
+  ],
+  "RepelWave_cast": [
+   304.0406,
+   1.2,
+   false
+  ],
+  "RepelWave_hit": [
+   305.4906,
+   0.1525,
+   false
+  ],
+  "IronMaelstrom_super": [
+   305.8932,
+   2.7114,
+   false
+  ],
+  "IronMaelstrom_hit": [
+   308.8545,
+   0.1332,
+   false
+  ],
+  "IronMaelstrom_done": [
+   309.2377,
+   2.0,
+   false
+  ],
+  "QuicksilverJab_cast": [
+   311.4877,
+   0.53,
+   false
+  ],
+  "QuicksilverJab_hit": [
+   312.2677,
+   0.8,
+   false
+  ],
+  "LiquidSlide_cast": [
+   313.3177,
+   1.2,
+   false
+  ],
+  "LiquidSlide_hit": [
+   314.7677,
+   0.3166,
+   false
+  ],
+  "RobotGuise_cast": [
+   315.3343,
+   0.8978,
+   false
+  ],
+  "RobotGuise_hit": [
+   316.4821,
+   0.2761,
+   false
+  ],
+  "MaterialSkin_cast": [
+   317.0081,
+   0.445,
+   false
+  ],
+  "MaterialSkin_hit": [
+   317.7031,
+   0.1278,
+   false
+  ],
+  "MaterialSkin_done": [
+   318.0809,
+   0.2028,
+   false
+  ],
+  "BladeArms_cast": [
+   318.5337,
+   0.4167,
+   false
+  ],
+  "BladeArms_hit": [
+   319.2004,
+   0.481,
+   false
+  ],
+  "MirrorDouble_cast": [
+   319.9314,
+   1.2,
+   false
+  ],
+  "MirrorDouble_hit": [
+   321.3814,
+   0.5,
+   false
+  ],
+  "EchoShot_cast": [
+   322.1314,
+   0.5,
+   false
+  ],
+  "EchoShot_hit": [
+   322.8814,
+   0.42,
+   false
+  ],
+  "GrandMimicry_super": [
+   323.5514,
+   1.8914,
+   false
+  ],
+  "GrandMimicry_hit": [
+   325.6927,
+   0.2267,
+   false
+  ],
+  "GrandMimicry_done": [
+   326.1694,
+   1.5117,
+   false
+  ],
+  "KineticBolt_cast": [
+   327.9311,
+   0.2626,
+   false
+  ],
+  "KineticBolt_hit": [
+   328.4437,
+   0.3333,
+   false
+  ],
+  "PulseBound_cast": [
+   329.027,
+   0.4317,
+   false
+  ],
+  "PulseBound_hit": [
+   329.7088,
+   0.5,
+   false
+  ],
+  "KineticSink_cast": [
+   330.4588,
+   0.5892,
+   false
+  ],
+  "KineticSink_hit": [
+   331.2979,
+   0.5813,
+   false
+  ],
+  "KineticSink_done": [
+   332.1292,
+   1.5378,
+   false
+  ],
+  "PrimedPitch_cast": [
+   333.9171,
+   0.3016,
+   false
+  ],
+  "PrimedPitch_hit": [
+   334.4687,
+   0.208,
+   false
+  ],
+  "PrimedPitch_done": [
+   334.9267,
+   1.5115,
+   false
+  ],
+  "EnergyLance_cast": [
+   336.6882,
+   0.7122,
+   false
+  ],
+  "EnergyLance_hit": [
+   337.6505,
+   0.8,
+   false
+  ],
+  "HexBarrier_cast": [
+   338.7005,
+   0.6359,
+   false
+  ],
+  "HexBarrier_hit": [
+   339.5864,
+   0.3644,
+   false
+  ],
+  "BurnBright_cast": [
+   340.2008,
+   0.8,
+   false
+  ],
+  "BurnBright_hit": [
+   341.2508,
+   0.3077,
+   false
+  ],
+  "GoNova_super": [
+   341.8085,
+   2.4178,
+   false
+  ],
+  "GoNova_hit": [
+   344.4763,
+   0.8,
+   false
+  ],
+  "GoNova_done": [
+   345.5263,
+   2.0,
+   false
   ]
  },
  "World": {

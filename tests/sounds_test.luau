@@ -165,6 +165,16 @@ return function(T: any)
 				)
 			end
 		end
+		-- and every move row resolves to a mixed clip (build.py build_moves for the newer paths' moves)
+		for move, set in A.moves do
+			for m, r in set do
+				local key = r.clip or (move .. "_" .. m)
+				check(
+					Clips.clips[key] ~= nil or Clips.clips[key .. "_1"] ~= nil,
+					move .. " " .. m .. " has a recorded clip (" .. key .. ")"
+				)
+			end
+		end
 		for path, own in { Pulse = "Space", Spirit = "Soul" } do
 			for m, r in A.paths[path] do
 				check(
