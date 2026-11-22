@@ -5,6 +5,7 @@
 #   Hits  - punches, impacts, blocks, robots breaking, every power path's cast, super, hit and charge
 #   World - movement (leap, land, pound, boost, sonic boom, swing, dash), destruction, the living city
 #   Ui    - buttons, rewards, stamps, stings, the boss siren
+#   Weapons - (2026-11-22) every weapon look's own swing or shot and hit (Hits stays under Roblox's 7 minutes)
 #   Loops - held sounds (flight wind, super-speed rush, the Downed heartbeat) and the city beds
 #   Ambient - (alive-world, 2026-11-20) the Ceremony crowd's applause loop and gasp, the scanner drone's hum, Patch's
 #           radio key-up, harbour gull cries, the Docks crane's winch, the park's birdsong bed and the rain bed
@@ -372,6 +373,115 @@ def build_moves():
         for moment, x in row.items():
             add("Hits", "%s_%s" % (move, moment), x, targets[moment], max_len=lengths[moment])
     return list(M)
+
+
+def build_weapons():
+    """Every weapon look's own swing (or shot) and hit (Config.Audio.weapons; 2026-11-22, Everything Left 202 and
+    376: until now each borrowed a power path's clip, so a Great Axe rang like ice). Two variants each, named
+    W_<look>_<moment>_<n>: real foley (swooshes, blades, wood and metal, cartoon blaster zaps, never real guns)."""
+    S = src
+    sw = lambda n: FS + "qubodup/Swooshes/swosh-%02d.opus" % (1 + (n - 1) % 43)  # noqa: E731
+    SP = FS + "Superpowers/"
+    WM = RD + "WoodMetal/"
+    OI = OW + "Impacts/"
+    W = RD + "WaterSplashSlime/"
+
+    def swing(n, r, g=0, lpf=None, extra=()):
+        return lambda i: place([(S(sw(n + 3 * i), g, r * (1 + 0.05 * i), lpf=lpf), 0)] + [e(i) for e in extra])
+
+    def lay(path, g=0, r=1.0, t=0.0, d=None):
+        return lambda i: (S(path(i) if callable(path) else path, g, r * (1 + 0.06 * i), d=d), t)
+
+    def tone(f, dur=0.4, decay=0.2, g=0.3, t=0.0):
+        return lambda i: (bell(f * (1 + 0.04 * i), dur, decay) * g, t)
+
+    def thud(f0=110, g=0.6, t=0.0):
+        return lambda i: (thump(f0 * (1 + 0.05 * i), f0 * 0.4, 0.3, 0.1, 0.4) * g, t)
+
+    def hits(*layers):
+        return lambda i: place([lay_(i) for lay_ in layers])
+
+    punch = lambda i: KI + "impact_punch_medium_00%d.ogg" % (1 + i)  # noqa: E731
+    punchH = lambda i: KI + "impact_punch_heavy_00%d.ogg" % (2 + i)  # noqa: E731
+    metalL = lambda i: KI + "impact_metal_light_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    metalM = lambda i: KI + "impact_metal_medium_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    metalH = lambda i: KI + "impact_metal_heavy_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    woodM = lambda i: KI + "impact_wood_medium_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    woodH = lambda i: KI + "impact_wood_heavy_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    plateH = lambda i: KI + "impact_plate_heavy_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    plateL = lambda i: KI + "impact_plate_light_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    blade = lambda i: RD + "RPG/blade_0%d.opus" % (1 + i)  # noqa: E731
+    hammer = lambda i: WM + "hammer_0%d.opus" % (1 + 2 * i)  # noqa: E731
+    mhit = lambda i: WM + "metal_hit_0%d.opus" % (1 + 2 * i)  # noqa: E731
+    laser = lambda i: KS + "laser_small_00%d.ogg" % (1 + 2 * i)  # noqa: E731
+    laserR = lambda i: KS + "laser_retro_00%d.ogg" % (1 + i)  # noqa: E731
+    zap = lambda i: KD + "zap_%d.ogg" % (1 + i)  # noqa: E731
+    chain = lambda i: RD + "RPG/chain_0%d.opus" % (1 + i)  # noqa: E731
+
+    WP = {
+        # the looks shared by many weapons (Config.Fx.weaponLooks)
+        "fists": (swing(1, 1.3, -2), hits(lay(punch), thud(100, 0.4))),
+        "edge": (swing(4, 1.25, extra=(lay(blade, -8, 1.2),)), hits(lay(KR + "knife_slice.ogg", 0, 1.0), lay(metalL, -6, 1.1))),
+        "heavy": (swing(7, 0.75, lpf=3000), hits(lay(metalH, 0, 0.85), thud(70, 0.6))),
+        "blunt": (swing(10, 0.9, lpf=3500), hits(lay(woodH, 0, 0.9), thud(90, 0.5))),
+        "pole": (swing(13, 1.05), hits(lay(woodM, 0, 1.05), thud(120, 0.3))),
+        "shield": (swing(16, 0.85, lpf=3000), hits(lay(plateH, 0, 0.95), thud(80, 0.5))),
+        "shot": (lambda i: S(laser(i), 0, 1.0), hits(lay(zap, 0, 1.1, d=0.3), thud(160, 0.3))),
+        "arrow": (lambda i: place([(S(SP + "western-fps-2d/arrow.opus", 0, 1.0 + 0.06 * i), 0), (S(KR + "creak_1.ogg", -10, 1.6, d=0.2), 0)]),
+                  hits(lay(woodM, 0, 1.3), lay(KR + "knife_slice.ogg", -6, 1.3))),
+        "thrown": (swing(19, 1.15), hits(lay(metalM, 0, 1.1))),
+        "tether": (lambda i: place([(S(chain(i), 0, 1.1), 0), (S(sw(22 + i), -4, 1.2), 0)]), hits(lay(metalL, 0, 0.95), lay(chain, -6, 1.3, d=0.3))),
+        "tide": (lambda i: place([(S(W + "splash_0%d.opus" % (2 + 2 * i), 0, 1.2), 0), (S(sw(25 + i), -6, 1.1), 0)]),
+                 hits(lay(lambda i: W + "splash_0%d.opus" % (5 + i), 0, 1.3))),
+        "arcane": (lambda i: place([(S(sw(28 + i), -2, 1.2), 0), (bell(1319 * (1 + 0.05 * i), 0.6, 0.3) * 0.3, 0.02)]),
+                   hits(lay(lambda i: KD + "phase_jump_%d.ogg" % (2 + i), 0, 1.0, d=0.35), tone(1760, 0.4, 0.15, 0.25))),
+        "cards": (lambda i: place([(S(OW + "Paper/pageturn%d.opus" % (1 + i), 0, 1.8, d=0.25), 0), (S(sw(31 + i), -6, 1.6), 0)]),
+                  hits(lay(lambda i: OW + "Paper/tissue-pull.opus", 0, 1.8, d=0.2), lay(KD + "pep_sound_1.ogg", -6, 1.4))),
+        "colossal": (swing(34, 0.6, lpf=2000, extra=(thud(60, 0.4, 0.15),)), hits(lay(metalH, 0, 0.7), thud(55, 0.8),
+                                                                                  lay(RD + "BreakingFalling/bfh1_rock_hit_01.opus", -4, 0.8))),
+        "wind": (lambda i: whoosh(0.45, 500 + 100 * i, 4000, 0.4) * 0.8, hits(lambda i: (whoosh(0.3, 3000, 600, 0.2) * 0.7, 0),
+                                                                              thud(140, 0.3))),
+        # the 36 originals, each its own
+        "kata": (swing(2, 1.45), hits(lay(punch, 0, 1.15), lay(OI + "slap2.opus", -6, 1.2))),
+        "gauntlet": (swing(5, 0.9, extra=(lay(KS + "force_field_001.ogg", -8, 1.4, d=0.3),)), hits(lay(punchH, 0, 0.9), lay(metalM, -4, 0.8))),
+        "striker": (swing(8, 1.3), hits(lay(punchH, 0, 1.1), lay(plateL, -6, 1.2))),
+        "katana": (lambda i: place([(S(KR + "draw_knife_%d.ogg" % (1 + i), -4, 1.1), 0), (S(sw(11 + i), 0, 1.5), 0.03)]),
+                   hits(lay(KR + "knife_slice.ogg", 0, 1.2), tone(2637, 0.4, 0.2, 0.25))),
+        "hatchet": (swing(14, 1.05), hits(lay(KR + "chop.ogg", 0, 1.0), lay(woodM, -4, 0.9))),
+        "baton": (swing(17, 1.25, extra=(lay(zap, -10, 1.4, d=0.2),)), hits(lay(woodM, 0, 1.3), lay(zap, -8, 1.2, d=0.2))),
+        "dagger": (swing(20, 1.45, -2), hits(lay(KR + "knife_slice.ogg", 0, 1.4), lay(blade, -8, 1.4))),
+        "greataxe": (swing(23, 0.7, lpf=2500), hits(lay(KR + "chop.ogg", 0, 0.7), lay(woodH, -2, 0.8), thud(65, 0.6))),
+        "warhammer": (swing(26, 0.68, lpf=2200), hits(lay(hammer, 0, 0.8), lay(metalH, -4, 0.75), thud(55, 0.7))),
+        "scythe": (lambda i: place([(S(sw(29 + i), 0, 0.85), 0), (S(blade(i), -8, 0.8), 0.1)]),
+                   hits(lay(blade, 0, 0.9), lay(KR + "knife_slice.ogg", -6, 0.8))),
+        "staff": (swing(32, 1.0), hits(lay(woodM, 0, 1.15), lay(woodM, -8, 1.6, t=0.06))),
+        "twin": (lambda i: place([(S(sw(35 + i), 0, 1.5), 0), (S(sw(38 + i), -4, 1.6), 0.08)]),
+                 hits(lay(blade, 0, 1.3), lay(KR + "knife_slice.ogg", -4, 1.4, t=0.05))),
+        "claws": (swing(41, 1.3), hits(lay(KR + "knife_slice.ogg", 0, 1.6), lay(OW + "Impacts/scrape1.opus", -4, 1.5, d=0.3))),
+        "sai": (swing(3, 1.3), hits(lay(metalL, 0, 1.3), tone(2349, 0.35, 0.15, 0.25))),
+        "tonfa": (swing(6, 1.1), hits(lay(woodH, 0, 1.2), thud(110, 0.4))),
+        "chucks": (lambda i: place([(S(sw(9 + i), 0, 1.7), 0), (S(sw(12 + i), -4, 1.8), 0.07), (S(chain(i), -10, 1.6, d=0.2), 0)]),
+                   hits(lay(woodM, 0, 1.4), lay(chain, -8, 1.5, d=0.2))),
+        "tower": (swing(15, 0.8, lpf=2500), hits(lay(plateH, 0, 0.8), thud(60, 0.7))),
+        "knight": (swing(18, 1.1, extra=(lay(blade, -8, 1.0),)), hits(lay(mhit, 0, 1.0), lay(KR + "knife_slice.ogg", -6, 1.0))),
+        "twinGun": (lambda i: place([(S(laser(i), 0, 1.25), 0), (S(laser(1 - i), -4, 1.35), 0.07)]), hits(lay(zap, 0, 1.3, d=0.25))),
+        "rifle": (lambda i: place([(S(KS + "laser_large_00%d.ogg" % i, 0, 1.2, d=0.5), 0), (thud(150, 0.3)(i)[0], 0)]),
+                  hits(lay(zap, 0, 0.9, d=0.3), thud(140, 0.4))),
+        "crossbow": (lambda i: place([(S(KR + "metal_latch.ogg", -2, 1.2), 0), (S(SP + "western-fps-2d/arrow.opus", 0, 0.9 + 0.05 * i), 0.03)]),
+                     hits(lay(woodM, 0, 1.2), lay(metalL, -6, 1.2))),
+        "cannon": (lambda i: place([(S(laserR(i), 0, 0.6), 0), (thump(90, 40, 0.5, 0.2, 0.6) * 0.7, 0)]),
+                   hits(lay(lambda i: KS + "explosion_crunch_00%d.ogg" % i, 0, 1.2, d=0.5), thud(70, 0.6))),
+        "yoyo": (lambda i: place([(S(KS + "engine_circular_00%d.ogg" % i, -4, 2.0, d=0.35), 0), (S(sw(21 + i), 0, 1.8), 0)]),
+                 hits(lay(lambda i: KD + "pep_sound_%d.ogg" % (2 + i), 0, 1.0), lay(woodM, -6, 1.6))),
+        "dart": (lambda i: place([(S(chain(i), -4, 1.4, d=0.3), 0), (S(sw(24 + i), 0, 1.4), 0)]),
+                 hits(lay(KR + "knife_slice.ogg", 0, 1.5), lay(metalL, -6, 1.4))),
+        "rang": (lambda i: place([(S(sw(27 + i), 0, 1.3), 0), (S(sw(30 + i), -6, 1.1), 0.18)]), hits(lay(woodM, 0, 1.25), thud(120, 0.3))),
+    }
+    for look, (cast, hit) in WP.items():
+        for i in range(2):
+            add("Weapons", "W_%s_cast_%d" % (look, i + 1), cast(i), -15, max_len=0.9)
+            add("Weapons", "W_%s_hit_%d" % (look, i + 1), hit(i), -15, max_len=0.8)
+    return list(WP)
 
 
 def new_paths(P, boom, sw):
@@ -1117,7 +1227,7 @@ def main():
         return 1
     dsp.ROOT = sys.argv[1]
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
-    builders = {"Hits": [build_hits, build_paths, build_moves], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
+    builders = {"Hits": [build_hits, build_paths, build_moves], "Weapons": [build_weapons], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
                 "Ambient": [build_ambient]}
     for name, fns in builders.items():
         if only is None or only == name:

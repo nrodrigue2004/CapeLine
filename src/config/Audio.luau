@@ -284,170 +284,170 @@ local Audio = {
 	-- its element's own recording (clip "<Path>_<moment>"); the built-in fallbacks below play only without an atlas id.
 	-- Weapon sounds by the weapon's look (list-combat 2026-11-20, checklist 202: "weapon sounds for each family (slash,
 	-- clang, shot)"; Config.Fx.weaponLooks): the swing or shot on every move (basics too) and the hit, on top of
-	-- the shared hit thud. Recorded clips from the atlases (blades cut, clubs clang, guns bang, bows twang); a
-	-- new recording per look can replace a row's `clip` later.
+	-- the shared hit thud. Since 2026-11-22 every look has its own two recordings in the Weapons atlas
+	-- (art/audio/build.py build_weapons, clips W_<look>_<moment>): blades cut, clubs clang, blasters zap, bows twang.
 	weapons = {
 		fists = {
-			cast = s("swoosh.wav", 0.22, 1.25, { clip = "Martial_cast", range = 70, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.1, { clip = "Martial_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.22, 1.25, { clip = "W_fists_cast", range = 70, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.1, { clip = "W_fists_hit", range = 80, vary = 0.1 }),
 		},
 		edge = {
-			cast = s("swoosh.wav", 0.26, 1.3, { clip = "Blade_cast", range = 80, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.32, 1.1, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 1.3, { clip = "W_edge_cast", range = 80, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.32, 1.1, { clip = "W_edge_hit", range = 90, vary = 0.1 }),
 		},
 		heavy = {
-			cast = s("swoosh.wav", 0.3, 0.75, { clip = "Blade_cast", range = 100, vary = 0.06 }),
-			hit = s("action_jump_land.mp3", 0.4, 0.7, { clip = "heavy", range = 120, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.3, 0.75, { clip = "W_heavy_cast", range = 100, vary = 0.06 }),
+			hit = s("action_jump_land.mp3", 0.4, 0.7, { clip = "W_heavy_hit", range = 120, vary = 0.08 }),
 		},
 		blunt = {
-			cast = s("swoosh.wav", 0.26, 0.8, { clip = "basic", range = 90, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.38, 0.7, { clip = "clank", range = 110, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 0.8, { clip = "W_blunt_cast", range = 90, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.38, 0.7, { clip = "W_blunt_hit", range = 110, vary = 0.1 }),
 		},
 		pole = {
-			cast = s("swoosh.wav", 0.24, 1.0, { clip = "Blade_cast", range = 80, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.0, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.0, { clip = "W_pole_cast", range = 80, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.0, { clip = "W_pole_hit", range = 90, vary = 0.1 }),
 		},
 		shield = {
-			cast = s("swoosh.wav", 0.22, 0.85, { clip = "basic", range = 80, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.4, 0.8, { clip = "clank", range = 100, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.22, 0.85, { clip = "W_shield_cast", range = 80, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.4, 0.8, { clip = "W_shield_hit", range = 100, vary = 0.08 }),
 		},
 		shot = {
-			cast = s("clickfast.wav", 0.32, 1.0, { clip = "Gunslinger_cast", range = 160, vary = 0.08 }),
-			hit = s("clickfast.wav", 0.28, 1.2, { clip = "Gunslinger_hit", range = 90, vary = 0.1 }),
+			cast = s("clickfast.wav", 0.32, 1.0, { clip = "W_shot_cast", range = 160, vary = 0.08 }),
+			hit = s("clickfast.wav", 0.28, 1.2, { clip = "W_shot_hit", range = 90, vary = 0.1 }),
 		},
 		arrow = {
-			cast = s("swoosh.wav", 0.24, 1.5, { clip = "Blade_cast", range = 110, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.28, 1.4, { clip = "Blade_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.5, { clip = "W_arrow_cast", range = 110, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.4, { clip = "W_arrow_hit", range = 80, vary = 0.1 }),
 		},
 		thrown = {
-			cast = s("swoosh.wav", 0.24, 1.2, { clip = "Blade_cast", range = 100, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.32, 1.0, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.2, { clip = "W_thrown_cast", range = 100, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.32, 1.0, { clip = "W_thrown_hit", range = 90, vary = 0.1 }),
 		},
 		tether = {
-			cast = s("swoosh.wav", 0.26, 1.6, { clip = "Blade_cast", range = 90, vary = 0.12 }),
-			hit = s("action_jump_land.mp3", 0.3, 1.3, { clip = "Martial_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 1.6, { clip = "W_tether_cast", range = 90, vary = 0.12 }),
+			hit = s("action_jump_land.mp3", 0.3, 1.3, { clip = "W_tether_hit", range = 80, vary = 0.1 }),
 		},
 		-- the arsenal 4 (2026-11-21): the Trident splashes, the scepter hums, the cards flick, Skyrend booms
 		tide = {
-			cast = s("swoosh.wav", 0.26, 0.95, { clip = "Tide_cast", range = 90, vary = 0.1 }),
-			hit = s("action_jump_land.mp3", 0.32, 1.0, { clip = "Tide_hit", range = 100, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.26, 0.95, { clip = "W_tide_cast", range = 90, vary = 0.1 }),
+			hit = s("action_jump_land.mp3", 0.32, 1.0, { clip = "W_tide_hit", range = 100, vary = 0.1 }),
 		},
 		arcane = {
-			cast = s("swoosh.wav", 0.24, 1.3, { clip = "Mind_cast", range = 110, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.28, 1.2, { clip = "Mind_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 1.3, { clip = "W_arcane_cast", range = 110, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.28, 1.2, { clip = "W_arcane_hit", range = 90, vary = 0.1 }),
 		},
 		cards = {
-			cast = s("swoosh.wav", 0.22, 1.7, { clip = "Blade_cast", range = 90, vary = 0.14 }),
-			hit = s("clickfast.wav", 0.28, 1.4, { clip = "Light_hit", range = 80, vary = 0.12 }),
+			cast = s("swoosh.wav", 0.22, 1.7, { clip = "W_cards_cast", range = 90, vary = 0.14 }),
+			hit = s("clickfast.wav", 0.28, 1.4, { clip = "W_cards_hit", range = 80, vary = 0.12 }),
 		},
 		colossal = {
-			cast = s("swoosh.wav", 0.32, 0.6, { clip = "Blade_cast", range = 120, vary = 0.06 }),
-			hit = s("action_jump_land.mp3", 0.42, 0.6, { clip = "heavy", range = 140, vary = 0.08 }),
+			cast = s("swoosh.wav", 0.32, 0.6, { clip = "W_colossal_cast", range = 120, vary = 0.06 }),
+			hit = s("action_jump_land.mp3", 0.42, 0.6, { clip = "W_colossal_hit", range = 140, vary = 0.08 }),
 		},
 		wind = {
-			cast = s("swoosh.wav", 0.24, 0.9, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("swoosh.wav", 0.26, 1.1, { clip = "Spirit_hit", range = 80, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.24, 0.9, { clip = "W_wind_cast", range = 90, vary = 0.1 }),
+			hit = s("swoosh.wav", 0.26, 1.1, { clip = "W_wind_hit", range = 80, vary = 0.1 }),
 		},
 		-- the 36 originals each their own (the effects-distinctness pass, 2026-11-21): own clip and pitch per weapon
 		kata = { -- Martial Arts
-			cast = s("swoosh.wav", 0.25, 1.4, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.25, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.4, { clip = "W_kata_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.25, { clip = "W_kata_hit", range = 90, vary = 0.1 }),
 		},
 		gauntlet = { -- Power Gauntlets
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Pulse_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.8, { clip = "Pulse_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_gauntlet_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.8, { clip = "W_gauntlet_hit", range = 90, vary = 0.1 }),
 		},
 		striker = { -- Strikers
-			cast = s("swoosh.wav", 0.25, 1.2, { clip = "Fire_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.95, { clip = "Martial_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.2, { clip = "W_striker_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.95, { clip = "W_striker_hit", range = 90, vary = 0.1 }),
 		},
 		katana = { -- Katana
-			cast = s("swoosh.wav", 0.25, 1.55, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.35, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.55, { clip = "W_katana_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.35, { clip = "W_katana_hit", range = 90, vary = 0.1 }),
 		},
 		hatchet = { -- Hand Axe
-			cast = s("swoosh.wav", 0.25, 1.05, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.1, { clip = "Earth_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.05, { clip = "W_hatchet_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.1, { clip = "W_hatchet_hit", range = 90, vary = 0.1 }),
 		},
 		baton = { -- Baton
-			cast = s("swoosh.wav", 0.25, 1.2, { clip = "Volt_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.15, { clip = "Volt_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.2, { clip = "W_baton_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { clip = "W_baton_hit", range = 90, vary = 0.1 }),
 		},
 		dagger = { -- Dagger
-			cast = s("swoosh.wav", 0.25, 1.35, { clip = "Shadow_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.3, { clip = "Shadow_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.35, { clip = "W_dagger_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.3, { clip = "W_dagger_hit", range = 90, vary = 0.1 }),
 		},
 		greataxe = { -- Great Axe
-			cast = s("swoosh.wav", 0.25, 0.8, { clip = "Frost_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.75, { clip = "Frost_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.8, { clip = "W_greataxe_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.75, { clip = "W_greataxe_hit", range = 90, vary = 0.1 }),
 		},
 		warhammer = { -- Warhammer
-			cast = s("swoosh.wav", 0.25, 0.75, { clip = "Titan_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.7, { clip = "Volt_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.75, { clip = "W_warhammer_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.7, { clip = "W_warhammer_hit", range = 90, vary = 0.1 }),
 		},
 		scythe = { -- Scythe
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "Spirit_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_scythe_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_scythe_hit", range = 90, vary = 0.1 }),
 		},
 		staff = { -- Bo Staff
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "basic", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_staff_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_staff_hit", range = 90, vary = 0.1 }),
 		},
 		twin = { -- Twin Blades
-			cast = s("swoosh.wav", 0.25, 1.45, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.5, { clip = "Blade_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.45, { clip = "W_twin_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.5, { clip = "W_twin_hit", range = 90, vary = 0.1 }),
 		},
 		claws = { -- Claws
-			cast = s("swoosh.wav", 0.25, 1.3, { clip = "Juggernaut_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "Juggernaut_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.3, { clip = "W_claws_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_claws_hit", range = 90, vary = 0.1 }),
 		},
 		sai = { -- Sai
-			cast = s("swoosh.wav", 0.25, 1.25, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.4, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.25, { clip = "W_sai_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.4, { clip = "W_sai_hit", range = 90, vary = 0.1 }),
 		},
 		tonfa = { -- Tonfa
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "basic", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_tonfa_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_tonfa_hit", range = 90, vary = 0.1 }),
 		},
 		chucks = { -- Nunchucks
-			cast = s("swoosh.wav", 0.25, 1.6, { clip = "Martial_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.25, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.6, { clip = "W_chucks_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.25, { clip = "W_chucks_hit", range = 90, vary = 0.1 }),
 		},
 		tower = { -- Tower Shield
-			cast = s("swoosh.wav", 0.25, 0.9, { clip = "Titan_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.65, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.9, { clip = "W_tower_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.65, { clip = "W_tower_hit", range = 90, vary = 0.1 }),
 		},
 		knight = { -- Sword and Shield
-			cast = s("swoosh.wav", 0.25, 1.1, { clip = "Light_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.0, { clip = "Light_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.1, { clip = "W_knight_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.0, { clip = "W_knight_hit", range = 90, vary = 0.1 }),
 		},
 		twinGun = { -- Twin Blasters
-			cast = s("swoosh.wav", 0.25, 1.25, { clip = "Gunslinger_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.2, { clip = "Fire_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.25, { clip = "W_twinGun_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.2, { clip = "W_twinGun_hit", range = 90, vary = 0.1 }),
 		},
 		rifle = { -- Blaster Rifle
-			cast = s("swoosh.wav", 0.25, 0.85, { clip = "Gunslinger_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.9, { clip = "Light_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.85, { clip = "W_rifle_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.9, { clip = "W_rifle_hit", range = 90, vary = 0.1 }),
 		},
 		crossbow = { -- Crossbow
-			cast = s("swoosh.wav", 0.25, 0.9, { clip = "Gadgeteer_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.05, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.9, { clip = "W_crossbow_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.05, { clip = "W_crossbow_hit", range = 90, vary = 0.1 }),
 		},
 		cannon = { -- Arm Cannon
-			cast = s("swoosh.wav", 0.25, 0.7, { clip = "Pulse_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 0.95, { clip = "grenadeBoom", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 0.7, { clip = "W_cannon_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 0.95, { clip = "W_cannon_hit", range = 90, vary = 0.1 }),
 		},
 		yoyo = { -- Yo-yo
-			cast = s("swoosh.wav", 0.25, 1.8, { clip = "Blade_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.1, { clip = "pop", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.8, { clip = "W_yoyo_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.1, { clip = "W_yoyo_hit", range = 90, vary = 0.1 }),
 		},
 		dart = { -- Rope Dart
-			cast = s("swoosh.wav", 0.25, 1.4, { clip = "Fire_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.3, { clip = "Fire_hit", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.4, { clip = "W_dart_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.3, { clip = "W_dart_hit", range = 90, vary = 0.1 }),
 		},
 		rang = { -- Boomerang
-			cast = s("swoosh.wav", 0.25, 1.3, { clip = "Spirit_cast", range = 90, vary = 0.1 }),
-			hit = s("clickfast.wav", 0.3, 1.15, { clip = "clank", range = 90, vary = 0.1 }),
+			cast = s("swoosh.wav", 0.25, 1.3, { clip = "W_rang_cast", range = 90, vary = 0.1 }),
+			hit = s("clickfast.wav", 0.3, 1.15, { clip = "W_rang_hit", range = 90, vary = 0.1 }),
 		},
 	},
 	paths = {
