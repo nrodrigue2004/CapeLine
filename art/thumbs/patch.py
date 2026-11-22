@@ -62,6 +62,14 @@ def main():
                 im = T.card(T.aura(p["kit"], layers), T.CARD["fx"], fit=0.92, outline=2) if layers else None
             if im is None:
                 continue
+        elif p["tab"] == "emblem":
+            # the drawn emblem tiles (gaps58: the friend emblems), only for pieces without a cell yet
+            if key in cells and key not in os.environ.get("THUMB_REDO", "").split(","):
+                continue
+            art = T.emblem(p["kit"])
+            if art is None:
+                continue
+            im = T.card(art, T.CARD.get(T.AREA.get("emblem", "torso"), T.PAPER), fit=0.8)
         elif p["tab"] not in T.SETS:
             continue
         else:
@@ -104,6 +112,32 @@ def main():
         im = T.card(src.crop(src.getbbox() or (0, 0, 1, 1)), T.CARD["weapon"], fit=0.84)
         sheets[s].alpha_composite(im, ((k % T.PER) * T.CELL, (k // T.PER) * T.CELL))
         changed.append(w["key"])
+    # new emotes (gaps58: Hero Pass season 2): a pose with a render and no cell takes the next free cell after the
+    # last pose tile on the pose sheets (else a fresh sheet), framed as thumbs.pose_tiles frames them
+    pose_free = [c for c in range(max(poses) + 1, (last_pose + 1) * per + 1) if c not in used] if poses else []
+    redo = os.environ.get("THUMB_REDO", "").split(",")
+    for t in T.pose_tiles({"poses": [q for q in P.get("poses", []) if q["key"] not in cells or q["key"] in redo]}):
+        key, im = t[0], t[1]
+        if key in cells:
+            s, k = divmod(cells[key] - 1, per)
+            if s not in sheets:
+                sheets[s] = T.Image.open(os.path.join(T.OUT, "Thumbs_%d.png" % (s + 1))).convert("RGBA")
+            x, y = (k % T.PER) * T.CELL, (k // T.PER) * T.CELL
+            sheets[s].paste(T.Image.new("RGBA", (T.CELL, T.CELL), (0, 0, 0, 0)), (x, y))
+            sheets[s].alpha_composite(im, (x, y))
+            changed.append(key)
+            continue
+        if not pose_free:
+            pose_free = list(range(len(ids) * per + 1, (len(ids) + 1) * per + 1))
+            ids.append(0)
+        cells[key] = pose_free.pop(0)
+        s, k = divmod(cells[key] - 1, per)
+        if s not in sheets:
+            path = os.path.join(T.OUT, "Thumbs_%d.png" % (s + 1))
+            sheets[s] = (T.Image.open(path).convert("RGBA") if os.path.exists(path) else
+                         T.Image.new("RGBA", (T.PER * T.CELL, T.PER * T.CELL), (0, 0, 0, 0)))
+        sheets[s].alpha_composite(im, ((k % T.PER) * T.CELL, (k // T.PER) * T.CELL))
+        changed.append(key)
     for s, im in sheets.items():
         name = "Thumbs_%d.png" % (s + 1)
         im.save(os.path.join(T.OUT, name))

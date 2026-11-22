@@ -179,7 +179,8 @@ return {
 		{ name = "Starlight", color = { 235, 240, 255 }, glow = { 170, 200, 255 }, pass = true },
 	},
 
-	-- Emotes and landing poses. Bits in profile.emotes: 1 to 19 emotes, 20 to 31 landing poses.
+	-- Emotes and landing poses. Bits in profile.emotes: 1 to 19 emotes, 20 to 25 landing poses, 26 to 30 emotes
+	-- (Hero Pass season 2; a landing pose is marked landing, so the bit range no longer says which).
 	-- earned = a reward elsewhere (Fame ranks, the starter pack); the rest are sold above.
 	-- PLACEHOLDER ART: poses are joint angles tweened on the rig until the animation pass (M11).
 	emotes = {
@@ -211,6 +212,12 @@ return {
 		[23] = { name = "Crater Landing", landing = true },
 		[24] = { name = "Float Down", landing = true },
 		[25] = { name = "Spotlight Landing", earned = true, landing = true }, -- H8: Hero Pass season 1
+		-- Hero Pass season 2 (EL 453, gaps58): motion-captured dances and greetings (Shared.EmotePoses.MOTION)
+		[26] = { name = "The Twist", earned = true },
+		[27] = { name = "Curtsey", earned = true },
+		[28] = { name = "High Five", earned = true },
+		[29] = { name = "Happy Dance", earned = true },
+		[30] = { name = "Chicken Dance", earned = true },
 	},
 	emoteTime = 2.4, -- seconds a pose holds
 	emoteRate = 1.5, -- seconds between emotes

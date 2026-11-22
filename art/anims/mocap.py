@@ -39,6 +39,12 @@ CLIPS = {
     "mocapBowGrand": ("113_02", 0.3, 2.7, {"world": True, "wscale": 0.6}),  # "Bow": one arm across, one out
     "mocapFlex": ("79_94", 2.0, 4.4, {}),  # "flexing": one arm, then both up in a double biceps
     "mocapCheer": ("79_69", 1.6, 4.0, {}),  # "very happy": fists pumped, then both arms up
+    # Hero Pass season 2's emotes (EL 453, gaps58): emote bits 26 to 30
+    "mocapTwist": ("141_12", 1.0, 3.4, {}),  # "Twist" (the dance)
+    "mocapCurtsey": ("141_26", 0.9, 3.0, {"world": True, "wscale": 0.6}),  # "Curtsey"
+    "mocapHighFive": ("141_22", 0.3, 1.5, {}),  # "High Five": the right hand up and slapped
+    "mocapHappyDance": ("142_09", 2.0, 4.4, {}),  # "Happy Dance"
+    "mocapChicken": ("143_34", 0.3, 2.7, {}),  # "Chicken Dance": elbows flapping
 }
 
 
