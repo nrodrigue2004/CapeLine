@@ -14,7 +14,7 @@ return {
 		{ file = "icons_4.png", id = 114564216412502 },
 		{ file = "icons_5.png", id = 129510062390276 },
 		{ file = "icons_6.png", id = 109444681852120 },
-		{ file = "icons_7.png", id = 107913697605220 },
+		{ file = "icons_7.png", id = 72486893365698 },
 		{ file = "icons_8.png", id = 115546856197191 },
 		{ file = "icons_9.png", id = 140252956221503 },
 		{ file = "icons_10.png", id = 105769489630225 },
@@ -449,6 +449,7 @@ return {
 		showoff = { 6, 18 },
 		pvp = { 6, 19 },
 		episodes = { 6, 20 },
+		heroic = { 7, 2 }, -- Heroic replays (2026-11-22): drawn into icons_7 cell 2 (icons.py BADGE_EXTRA)
 	},
 	-- the collections (Config.Collect.sets), discs
 	collect = {

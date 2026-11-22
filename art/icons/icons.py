@@ -597,6 +597,9 @@ BADGE_GROUP = {"explore": ("compass", (60, 180, 230)), "defeat": ("brokenbot", (
                "combat": ("starfist", (245, 140, 50)), "groups": ("trio", (60, 190, 120)),
                "nemesis": ("versus", (190, 60, 110)), "showoff": ("spotlight", (240, 100, 190)),
                "pvp": ("crater", (220, 70, 60)), "episodes": ("tv", (70, 130, 230))}
+# Heroic replays (missions lane 2026-11-22): the Badge Book's Heroic group goes at the very end of the second set
+# (after the extra markers), so no uploaded cell moves and only the last sheet of the set (icons_7) changes
+BADGE_EXTRA = {"heroic": ("heroicmedal", (200, 120, 255))}
 COLLECT = {"ComicCovers": ("comicbook", (70, 150, 240)), "LostToys": ("windkey", (240, 130, 60)),
            "ShipBells": ("bell", (40, 150, 200)), "DeepRelics": ("amphora", (40, 120, 170)),
            "RoofPigeons": ("pigeon", (130, 170, 210)), "CometShards": ("charm", (150, 90, 220)),
@@ -675,7 +678,7 @@ def set2_cells():
     assert contracts == list(CONTRACT), contracts
     for b in bosses:
         assert b in MARKER or b in MARKER_EXTRA, "no marker for boss " + b
-    assert badges == list(BADGE_GROUP), badges
+    assert badges == list(BADGE_GROUP) + list(BADGE_EXTRA), badges
     assert accolades == list(ACCOLADE), accolades
     assert collects == list(COLLECT), collects
     assert rogues == list(ROGUES), rogues
@@ -683,7 +686,7 @@ def set2_cells():
     # unique symbols inside each group (the first set's rule)
     for gname, table in (("incident", INCIDENT), ("event", EVENT), ("contract", CONTRACT),
                          ("marker", dict(MARKER, **MARKER_EXTRA)),
-                         ("badgeGroup", {k: v[0] for k, v in BADGE_GROUP.items()}),
+                         ("badgeGroup", {k: v[0] for k, v in dict(BADGE_GROUP, **BADGE_EXTRA).items()}),
                          ("collect", {k: v[0] for k, v in COLLECT.items()}), ("accolade", ACCOLADE),
                          ("journal", JOURNAL), ("rogues", {k: v[0] for k, v in ROGUES.items()}), ("daily", DAILY),
                          ("board", BOARD), ("moveKey", MOVEKEY)):
@@ -726,6 +729,8 @@ def set2_cells():
         cells.append(("moveKey", key, disc_icon(OTHER_BG["mobility"], None, name), "move keys"))
     for key, name in MARKER_EXTRA.items():
         cells.append(("marker", key, mark_icon(name), "markers"))
+    for key, (name, bg) in BADGE_EXTRA.items():
+        cells.append(("badgeGroup", key, disc_icon(bg, None, name), "badges"))
     return cells
 
 

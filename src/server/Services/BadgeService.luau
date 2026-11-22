@@ -23,6 +23,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local StoryPlan = require(Shared:WaitForChild("StoryPlan"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
+local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -38,6 +39,7 @@ local HeroService = require(script.Parent.HeroService)
 local IncidentService = require(script.Parent.IncidentService)
 local MentorService = require(script.Parent.MentorService)
 local MissionService = require(script.Parent.MissionService)
+local OpeningService = require(script.Parent.OpeningService)
 local NemesisService = require(script.Parent.NemesisService)
 local SquadService = require(script.Parent.SquadService)
 local TaskForceService = require(script.Parent.TaskForceService)
@@ -94,6 +96,16 @@ local function facts(player: Player, profile: any): { [string]: number }
 				end
 			end
 			quests = quests or SideQuestPlan.allDone(Config, ch) -- lore step 10: every chain or retired arc
+			-- Heroic replays (2026-11-22): the best hero's count, each act, and all 18
+			f.heroic = math.max(f.heroic or 0, HeroicRules.storyCount(Config, st))
+			for act in Config.Story.acts do
+				if HeroicRules.storyAct(Config, st, act) then
+					f["heroicAct:" .. act] = 1
+				end
+			end
+			if HeroicRules.storyAll(Config, st) then
+				f.heroicAll = 1
+			end
 		end
 	end
 	for i, set in picked do
@@ -446,6 +458,13 @@ function BadgeService.init()
 		if (info.party or 1) >= 2 and not info.taskForce then
 			BadgeService.bump(player, "squadMissions")
 		end
+		if info.heroic then
+			-- (the Heroic bits are marked after this signal, in the same pay: check once it is done)
+			task.defer(BadgeService.check, player)
+		end
+	end)
+	OpeningService.HeroicCleared:Connect(function(player: Player)
+		BadgeService.check(player)
 	end)
 	TaskForceService.Done:Connect(function(player: Player, tf: number, seconds: number?, party: number?)
 		BadgeService.bump(player, "tf:" .. tf)

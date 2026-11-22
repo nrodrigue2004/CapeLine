@@ -20,4 +20,23 @@ return {
 	-- what one Heroic roll adds to income in the economy check (HeroicRules.incomeBump): the share of
 	-- contracts a hero takes Heroic when offered (most do: it is clearly marked and pays more)
 	takeShare = { contract = 0.8 },
+	-- Heroic story replays (missions lane 2026-11-22; nate 2026-11-19: "Heroic replays of every mission (tougher
+	-- robots, better gear, finisher badge)"). Once Act 3 is cleared (mission `after`), every story mission the
+	-- hero has cleared shows a HEROIC toggle in the Journal. A Heroic run's robots, fakes, twins and bosses spawn
+	-- `levelBonus` levels over the mission level (the party's highest, as for any replay) with `hpMult` x their
+	-- health; every Heroic clear pays `rewardMult` x the mission's Credits and Renown; a member's first Heroic
+	-- clear of a mission adds a gear roll from `loot` (the act finales: `finaleLoot`) `gearLevels` item levels
+	-- higher. Choices are never asked again (the save keeps the first pick; branches read it). Clearing all 18 on
+	-- Heroic earns the Heroic Legend badge (its name is a title). Rules: Shared.HeroicRules story*. (tune)
+	story = {
+		on = true,
+		after = 18, -- Become One: Act 3's last mission
+		levelBonus = 5,
+		hpMult = 1.5, -- on top of the party's health scaling (Sidekick partyHp)
+		rewardMult = 1.5,
+		gearLevels = 2,
+		loot = "storyHeroic",
+		finaleLoot = "storyHeroicFinale",
+		tag = "HEROIC", -- the Journal toggle, the tracker and the result card (fixed text)
+	},
 }
