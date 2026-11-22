@@ -1890,115 +1890,284 @@ end
 
 ---------------------------------------------------------------------------
 -- The counters' attacks (pt-bosses, nate's playtest 2026-11-19: homing shots at fliers, a swat or snap at heroes
--- hovering by the body, the gap closers). PLACEHOLDER ANIMATION: simple hand-keyed poses so every attack id has a
--- clip; the animation pass (pt-anims) replaces them by adding real clips under the same ids in the sets above
--- (a clip already there wins: these only fill the gaps).
+-- hovering by the body, the gap closers). The missions lane sweep (2026-11-22, Everything Left 211: "simple code
+-- poses") gives each the main attacks' shape: a settle into the move (mid key), a held anticipation peak sold
+-- through the legs and chest, then the strike with follow-through on the secondary segments (jaw, tail, gears,
+-- forearms). PLACEHOLDER ANIMATION like every boss clip: a real clip added under the same id in the sets above
+-- still wins (these only fill the gaps).
 ---------------------------------------------------------------------------
 
 local COUNTERS: { [string]: { [string]: Attack } } = {
 	RustjawPrime = {
-		-- the shoulders hunch and the arms cock back, then both fling scrap up at the sky
-		JunkFlak = attack(0.75, {
-			ArmL = V(-20, 0, -30),
-			ArmR = V(-20, 0, 30),
-			Body = V(8),
-			Head = V(14),
-			Root = V(0, 0, 0, 0, -1),
-		}, { ArmL = V(110, 0, -20), ArmR = V(110, 0, 20), Body = V(-6), Head = V(24), Jaw = V(16) }, 0.9),
-		-- the right arm swings up and over, swatting the air above its shoulders
-		Swat = attack(
+		-- the knees dip and the shoulders hunch, both arms cocked low and back, then the whole titan heaves up and
+		-- flings scrap at the sky, the jaw roaring open
+		JunkFlak = attack(
 			0.75,
-			{ ArmR = V(-30, 0, 50), ForeR = V(30), Body = V(0, -20), Head = V(10, -10) },
-			{ ArmR = V(125, 0, 10), ForeR = V(10), Body = V(-6, 22), Head = V(20, 10) },
-			0.9
+			{
+				ArmL = V(-30, 0, -34),
+				ForeL = V(50),
+				ArmR = V(-30, 0, 34),
+				ForeR = V(50),
+				ThighL = V(26),
+				ShinL = V(-34),
+				ThighR = V(26),
+				ShinR = V(-34),
+				Body = V(14),
+				Head = V(16),
+				Root = V(0, 0, 0, 0, -2.4),
+			},
+			{
+				ArmL = V(124, 0, -22),
+				ForeL = V(8),
+				ArmR = V(124, 0, 22),
+				ForeR = V(8),
+				ThighL = V(-6),
+				ThighR = V(-6),
+				Body = V(-12),
+				Head = V(28),
+				Jaw = V(24),
+				Root = V(0, 0, 0, 0, 1.2),
+			},
+			0.9,
+			{
+				K(
+					0.4,
+					{ ArmL = V(-14, 0, -24), ArmR = V(-14, 0, 24), Body = V(8), Root = V(0, 0, 0, 0, -1) },
+					"out"
+				),
+			}
 		),
-		-- a deep crouch, then up and over: the Root lifts (the arc itself is WorldFx's) and lands in a crouch
-		Leap = attack(0.6, {
-			ThighL = V(40),
-			ThighR = V(40),
-			ShinL = V(-60),
-			ShinR = V(-60),
-			Body = V(20),
-			Root = V(0, 0, 0, 0, -6),
+		-- the chest twists away and the right arm cocks across the body, the left foot braced, then it swats up and
+		-- over its shoulders, the forearm whipping through last
+		Swat = attack(0.75, {
+			ArmR = V(-34, 0, 56),
+			ForeR = V(46),
+			ArmL = V(14, 0, -20),
+			Body = V(4, -28),
+			Head = V(12, -14),
+			ThighL = V(14),
+			ShinL = V(-18),
+			Root = V(0, 0, 0, 0, -1),
 		}, {
-			ThighL = V(30),
-			ThighR = V(30),
-			ShinL = V(-50),
-			ShinR = V(-50),
-			Body = V(16),
-			ArmL = V(-10, 0, -40),
-			ArmR = V(-10, 0, 40),
-			Root = V(0, 0, 0, 0, -5),
-		}, 1),
+			ArmR = V(132, 0, 6),
+			ForeR = V(-6),
+			ArmL = V(-8, 0, -30),
+			Body = V(-8, 28),
+			Head = V(24, 12),
+			Jaw = V(14),
+			Root = V(0, 0, 0, 0, 0.6),
+		}, 0.9, { K(0.4, { ArmR = V(-14, 0, 40), Body = V(2, -14), Head = V(6, -6) }, "out") }),
+		-- a deep coil (the Root sinks, arms swing back), then up and over: the arms throw forward for the take-off
+		-- (the arc itself is WorldFx's) and it lands in a heavy crouch
+		Leap = attack(
+			0.6,
+			{
+				ThighL = V(48),
+				ThighR = V(48),
+				ShinL = V(-72),
+				ShinR = V(-72),
+				Body = V(26),
+				ArmL = V(-40, 0, -20),
+				ArmR = V(-40, 0, 20),
+				Head = V(-8),
+				Root = V(0, 0, 0, 0, -7),
+			},
+			{
+				ThighL = V(34),
+				ThighR = V(34),
+				ShinL = V(-56),
+				ShinR = V(-56),
+				Body = V(18),
+				ArmL = V(-14, 0, -46),
+				ArmR = V(-14, 0, 46),
+				Head = V(6),
+				Jaw = V(12),
+				Root = V(0, 0, 0, 0, -5),
+			},
+			1,
+			{
+				K(0.3, {
+					ThighL = V(24),
+					ThighR = V(24),
+					ShinL = V(-36),
+					ShinR = V(-36),
+					Root = V(0, 0, 0, 0, -3),
+				}, "out"),
+			}
+		),
 	},
 	LumenMaw = {
-		-- the light sacs flare: the head tips up and the jaw opens to spit seekers at the sky
-		LightSeekers = attack(
-			0.75,
-			{ Head = V(-10), Jaw = V(20), Body = V(-8), Root = V(0, 0, 0, 0, -1) },
-			{ Head = V(24), Jaw = V(50), Body = V(10), Tail = V(10) },
-			0.9
-		),
-		-- it rears on its back legs and snaps straight up
-		SnapUp = attack(
-			0.75,
-			{ Body = V(-12), Head = V(-14), LegFL = V(-20), LegFR = V(-20), Root = V(0, 0, 0, 0, -2) },
-			{ Body = V(16), Head = V(22), Jaw = V(52), LegFL = V(30), LegFR = V(30), Root = V(0, 0, 0, 0, 6) },
-			1
-		),
-		-- the head aims low at its prey, then the lure beam lashes out
-		LureBeam = attack(
-			0.75,
-			{ Head = V(-16, 20), Jaw = V(30), Body = V(-6) },
-			{ Head = V(6, -10), Jaw = V(50), Body = V(6), Tail = V(0, 30) },
-			0.9
-		),
+		-- it sinks low, the light sacs swelling (the tail curls up), then the head snaps skyward and the jaw spits
+		-- the seekers, the tail lashing down with it
+		LightSeekers = attack(0.75, {
+			Head = V(-16),
+			Jaw = V(26),
+			Body = V(-10),
+			Tail = V(-24),
+			LegFL = V(16),
+			LegFR = V(16),
+			Root = V(0, 0, 0, 0, -1.6),
+		}, {
+			Head = V(28),
+			Jaw = V(56),
+			Body = V(12),
+			Tail = V(18),
+			LegFL = V(-10),
+			LegFR = V(-10),
+			Root = V(0, 0, 0, 0, 0.8),
+		}, 0.9, { K(0.4, { Head = V(-8), Body = V(-4), Tail = V(-10) }, "out") }),
+		-- it rocks back onto its back legs, front claws lifting, then rears and snaps straight up
+		SnapUp = attack(0.75, {
+			Body = V(-18),
+			Head = V(-18),
+			Jaw = V(14),
+			LegFL = V(-26),
+			LegFR = V(-26),
+			LegBL = V(18),
+			LegBR = V(18),
+			Tail = V(-14),
+			Root = V(0, 0, 0, 0, -2.4),
+		}, {
+			Body = V(22),
+			Head = V(28),
+			Jaw = V(58),
+			LegFL = V(40),
+			LegFR = V(40),
+			LegBL = V(-10),
+			LegBR = V(-10),
+			Tail = V(20),
+			Root = V(0, 0, 0, 0, 7),
+		}, 1, { K(0.4, { Body = V(-8), LegFL = V(-12), LegFR = V(-12), Root = V(0, 0, 0, 0, -1) }, "out") }),
+		-- the head lowers and turns to sight its prey, the jaw cracking open, then the lure beam lashes out and the
+		-- tail whips the other way
+		LureBeam = attack(0.75, {
+			Head = V(-20, 20),
+			Jaw = V(34),
+			Body = V(-8),
+			Tail = V(0, -24),
+			LegFL = V(10),
+		}, {
+			Head = V(8, -12),
+			Jaw = V(56),
+			Body = V(8),
+			Tail = V(0, 36),
+			LegFL = V(-6),
+		}, 0.9, { K(0.4, { Head = V(-10, 12), Body = V(-4) }, "out") }),
 	},
 	LeviathanEngine = {
-		-- the neck coils back and the head tips skyward to fire torpedoes up
-		SkyTorpedoes = attack(
-			0.75,
-			{ Neck = V(-20), Head = V(-10), Jaw = V(10) },
-			{ Neck = V(40), Head = V(28), Jaw = V(40) },
-			0.9
-		),
-		-- it surges up out of the water and snaps at what hovers above it
-		Breach = attack(
-			0.75,
-			{ Neck = V(-30), Head = V(-20), Root = V(0, 0, 0, 0, -4) },
-			{ Neck = V(40), Head = V(24), Jaw = V(42), Root = V(0, 0, 0, 0, 10) },
-			1
-		),
-		-- the head turns to sight the kiter, then fires its harpoon
-		Harpoon = attack(
-			0.75,
-			{ Neck = V(-10, 20), Head = V(-8, 16), Jaw = V(16) },
-			{ Neck = V(20, -10), Head = V(6, -8), Jaw = V(30) },
-			0.9
-		),
+		-- the hull settles low and turns into the shot, the neck coils back, then the head tips skyward and fires the torpedoes
+		SkyTorpedoes = attack(0.75, {
+			Neck = V(-26),
+			Head = V(-14),
+			Jaw = V(12),
+			Body = V(0, 8),
+			Root = V(0, 0, 0, 0, -2),
+		}, {
+			Neck = V(44),
+			Head = V(28),
+			Jaw = V(44),
+		}, 0.9, { K(0.4, { Neck = V(-12), Head = V(-6) }, "out") }),
+		-- it sinks under (the Root drops, the neck folds), then surges up out of the water and snaps at what hovers
+		-- above it
+		Breach = attack(0.75, {
+			Neck = V(-34),
+			Head = V(-24),
+			Jaw = V(10),
+			Body = V(0, -8),
+			Root = V(0, 0, 0, 0, -5),
+		}, {
+			Neck = V(46),
+			Head = V(28),
+			Jaw = V(48),
+			Root = V(0, 0, 0, 0, 11),
+		}, 1, { K(0.4, { Neck = V(-16), Root = V(0, 0, 0, 0, -2.4) }, "out") }),
+		-- the hull swings round and the neck draws back to sight the kiter, then the harpoon fires and the head kicks back
+		Harpoon = attack(0.75, {
+			Neck = V(-12, 26),
+			Head = V(-10, 18),
+			Jaw = V(18),
+			Body = V(0, 12),
+			Root = V(0, 0, 0, 0, -1),
+		}, {
+			Neck = V(26, -12),
+			Head = V(12, -10),
+			Jaw = V(34),
+		}, 0.9, { K(0.4, { Neck = V(-6, 14), Head = V(-4, 10) }, "out") }),
 	},
 	NullWarFrame = {
-		-- the shoulder pods tip up and the arms brace for the missile salvo
-		SeekerMissiles = attack(
-			0.75,
-			{ Body = V(10), ArmL = V(-20, 0, -30), ArmR = V(-20, 0, 30), Root = V(0, 0, 0, 0, -1) },
-			{ Body = V(-14), ArmL = V(40, 0, -40), ArmR = V(40, 0, 40), Head = V(20) },
-			0.9
-		),
-		-- both arms sweep up overhead for the flak burst
+		-- it plants its feet wide, the chest tipping back as the shoulder pods rise, then the salvo kicks it back
+		SeekerMissiles = attack(0.75, {
+			Body = V(14),
+			ArmL = V(-24, 0, -34),
+			ArmR = V(-24, 0, 34),
+			ForeL = V(30),
+			ForeR = V(30),
+			ThighL = V(10),
+			ThighR = V(10),
+			Head = V(10),
+			Root = V(0, 0, 0, 0, -1.6),
+		}, {
+			Body = V(-18),
+			ArmL = V(46, 0, -44),
+			ArmR = V(46, 0, 44),
+			ForeL = V(0),
+			ForeR = V(0),
+			ThighL = V(-4),
+			ThighR = V(-4),
+			Head = V(24),
+			Root = V(0, 0, 0, 0, -0.4),
+		}, 0.9, { K(0.4, { Body = V(6), ArmL = V(-10, 0, -20), ArmR = V(-10, 0, 20) }, "out") }),
+		-- a crouch with both arms crossed low, then they sweep up and out overhead for the flak burst
 		FlakBurst = attack(
 			0.75,
-			{ ArmL = V(-30, 0, -20), ArmR = V(-30, 0, 20), Body = V(12) },
-			{ ArmL = V(130, 0, -30), ArmR = V(130, 0, 30), Body = V(-10), Head = V(24) },
-			0.9
+			{
+				ArmL = V(-36, 0, 20),
+				ArmR = V(-36, 0, -20),
+				ForeL = V(44),
+				ForeR = V(44),
+				Body = V(16),
+				ThighL = V(22),
+				ShinL = V(-30),
+				ThighR = V(22),
+				ShinR = V(-30),
+				Root = V(0, 0, 0, 0, -2),
+			},
+			{
+				ArmL = V(128, 0, -36),
+				ArmR = V(128, 0, 36),
+				ForeL = V(4),
+				ForeR = V(4),
+				Body = V(-12),
+				Head = V(26),
+				Root = V(0, 0, 0, 0, 0.8),
+			},
+			0.9,
+			{
+				K(
+					0.4,
+					{ ArmL = V(-16, 0, 6), ArmR = V(-16, 0, -6), Body = V(8), Root = V(0, 0, 0, 0, -1) },
+					"out"
+				),
+			}
 		),
-		-- the right arm aims the grapple claw, then fires it out
-		GrappleClaw = attack(
-			0.75,
-			{ ArmR = V(-20, 0, 30), ForeR = V(40), Body = V(0, -20) },
-			{ ArmR = V(80, 0, 10), ForeR = V(0), Body = V(0, 16), Head = V(0, 10) },
-			0.9
-		),
+		-- the body turns side-on and the claw arm draws back to aim, the off arm out for balance, then it fires the
+		-- grapple out, the forearm snapping straight
+		GrappleClaw = attack(0.75, {
+			ArmR = V(-26, 0, 34),
+			ForeR = V(44),
+			ArmL = V(20, 0, -40),
+			Body = V(0, -28),
+			Head = V(0, 16),
+			ThighL = V(14),
+			Root = V(0, 0, 0, 0, -0.8),
+		}, {
+			ArmR = V(86, 0, 8),
+			ForeR = V(-4),
+			ArmL = V(-10, 0, -30),
+			Body = V(0, 20),
+			Head = V(0, 12),
+			Root = V(0, 0, 0, 0, 0.2),
+		}, 0.9, { K(0.4, { ArmR = V(-12, 0, 20), ForeR = V(30), Body = V(0, -14) }, "out") }),
 	},
 }
 for bossId, list in COUNTERS do

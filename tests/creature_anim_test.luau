@@ -61,6 +61,36 @@ return function(T: any)
 		end
 	end)
 
+	-- Everything Left 211 ("the 12 new boss counter attacks have simple code poses"): each has the main attacks'
+	-- shape now, a settle, the held anticipation and the strike, sold through more of the body
+	test("Counter anim: the 12 boss counters move like the main attacks", function()
+		local BossPose = require("../src/shared/BossPose")
+		local n = 0
+		for _, row in
+			{
+				{ "RustjawPrime", { "JunkFlak", "Swat", "Leap" } },
+				{ "LumenMaw", { "LightSeekers", "SnapUp", "LureBeam" } },
+				{ "LeviathanEngine", { "SkyTorpedoes", "Breach", "Harpoon" } },
+				{ "NullWarFrame", { "SeekerMissiles", "FlakBurst", "GrappleClaw" } },
+			}
+		do
+			local set = BossPose.SETS[row[1]]
+			for _, id in row[2] do
+				local a = set and set.attacks[id]
+				check(a ~= nil and #a.windup.keys >= 4, row[1] .. " " .. id .. ": rest, settle, peak, strike")
+				if a then
+					local segs = 0
+					for _ in a.windup.keys[3].pose do
+						segs += 1
+					end
+					check(segs >= 5, row[1] .. " " .. id .. ": the anticipation uses the whole body")
+				end
+				n += 1
+			end
+		end
+		check(n == 12, "all 12 counters")
+	end)
+
 	test("Creature anim: devices name the creature by its dress", function()
 		local d = FakeRules.dress(Config, "Voidhound")
 		check(d ~= nil and d.dressId == "Voidhound" and d.dress == true, "a dress carries its id")
