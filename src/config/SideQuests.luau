@@ -1830,7 +1830,7 @@ return {
 		-- The Ghost Ferry's giver (Vigil only, 2026-11-22): Juniper, who keeps her grandpa's harbour light. A
 		-- Syndicate player gets her `none` line.
 		Juniper = {
-			name = "JUNIPER",
+			name = "MAISIE", -- (2026-11-22) shown as Maisie: Juniper is June Crane's name in the lore; the id stays
 			anchor = "site",
 			site = "HarbourLight",
 			color = { 255, 210, 120 },
@@ -6182,7 +6182,7 @@ return {
 			steps = {
 				-- 1. Juniper at the harbour light
 				{
-					hero = { kind = "talk", text = "Meet Juniper at the old harbour light" },
+					hero = { kind = "talk", text = "Meet Maisie at the old harbour light" },
 					at = "HarbourLight",
 					lines = {
 						{
@@ -6301,7 +6301,7 @@ return {
 						kind = "hold",
 						seconds = 25,
 						radius = 12,
-						text = "Guard Juniper while she puts Sunny's lamp on her light",
+						text = "Guard Maisie while she puts Sunny's lamp on her light",
 					},
 					at = "HarbourLight",
 					lines = {
