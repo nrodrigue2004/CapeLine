@@ -176,6 +176,11 @@ HqArtKit.PROP_SPOTS = {
 	[22] = { 52, -48 },
 	-- side-content (2026-11-19): the Lore Shelf (every lore page read, Config.Lore.shelfProp) by the exit
 	[23] = { -28, -48 },
+	-- Hero Pass season 2 (High Tide, EL 453, gaps58)
+	[24] = { 28, -48 },
+	[25] = { -40, 52 },
+	[26] = { 40, 52 },
+	[27] = { 14, -50 },
 } :: { [number]: { number } }
 
 -- The props drawn from their own kit's parts, not an Art.Hq mesh (HqClient draws them; PLACEHOLDER ART until a
@@ -207,6 +212,10 @@ HqArtKit.PROPS = {
 	[20] = "HqTicketBooth",
 	[21] = "HqSpotRig",
 	[22] = "HqSeasonStatue",
+	[24] = "HqTidePoster", -- Hero Pass season 2 (High Tide)
+	[25] = "HqDivingBell",
+	[26] = "HqLighthouse",
+	[27] = "HqTideStatue",
 } :: { [number]: string }
 
 -- Today's prop part (HqClient props): its size, its middle's height and whether it is tilted

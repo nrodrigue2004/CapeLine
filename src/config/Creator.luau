@@ -96,6 +96,8 @@ return {
 						{ "Swirl Suit", "printSwirl", "drop" },
 					},
 				},
+				-- Hero Pass season 2 (High Tide, EL 453, gaps58): the Tidecaller set's centrepiece
+				{ base = 1510, pieces = { { "Tidecaller Suit", "tideSuit", "pass:2" } } },
 			},
 		},
 		{
@@ -135,6 +137,8 @@ return {
 					{ "Opening Night Cape", "cape:night", "pass:1" }, -- H8: Hero Pass season 1
 				},
 			},
+			-- Hero Pass season 2 (High Tide, EL 453, gaps58)
+			adds = { { base = 1511, pieces = { { "Tidecaller Cape", "cape:tide", "pass:2" } } } },
 		},
 		{
 			id = "head",
@@ -180,6 +184,8 @@ return {
 			},
 			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
 			adds = {
+				-- Hero Pass season 2 (High Tide, EL 453, gaps58)
+				{ base = 1512, pieces = { { "Tidecaller Mask", "tideMask", "pass:2" } } },
 				{
 					base = 1300,
 					pieces = {
@@ -284,6 +290,8 @@ return {
 					{ "Opening Night Boots", "nightBoots", "pass:1" }, -- H8: Hero Pass season 1
 				},
 			},
+			-- Hero Pass season 2 (High Tide, EL 453, gaps58)
+			adds = { { base = 1513, pieces = { { "Tidecaller Boots", "tideBoots", "pass:2" } } } },
 		},
 		{
 			id = "emblem",
@@ -1425,6 +1433,12 @@ return {
 				shirt = 96066923738978,
 				pants = 85540366732382,
 				tint = { "gold", "gold" },
+				parts = false,
+			},
+			tideSuit = {
+				shirt = 121333822540242,
+				pants = 112998474168391,
+				tint = { "a", "a" },
 				parts = false,
 			},
 			blazer = {

@@ -599,6 +599,37 @@ def s_night():
             H(gem, "a", True)]
 
 
+@style("tideMask")
+def s_tide():
+    # Hero Pass season 2 (High Tide): a sea domino with eye holes, swept fins at the temples (three ribs each, like a
+    # fish's fin), a wave crest ridge over the brow and a pearl at the middle
+    mask = wrap("Mask", -1.2, 1.2, [(4.73, 0.625), (5.0, 0.625)], hole=eyes_hole(0.14, 0.08, z=4.71), thick=0.04)
+    for v in mask.data.vertices:
+        if abs(v.co.x) > 0.4:
+            v.co.z += (abs(v.co.x) - 0.4) * 0.3
+    fins, ribs = [], []
+    for s in (-1, 1):
+        for k, (dz, ln, w) in enumerate(((0.0, 0.62, 0.07), (0.12, 0.52, 0.06), (0.24, 0.4, 0.05))):
+            pts = []
+            n = 8
+            for q in range(n):
+                t = q / (n - 1)
+                pts.append((s * (0.64 + 0.06 * t), 0.2 - ln * t, 4.86 + dz + 0.24 * t * (1 + k * 0.4)))
+            ribs.append(rod("r", pts, [w * (1 - 0.7 * q / (n - 1)) for q in range(n)], segs=5))
+        web = kit.box("w", 0.03, 0.5, 0.34, at=(s * 0.68, -0.05, 5.0))
+        wear.turn(web, (0.55, 0, 0), (s * 0.68, -0.05, 5.0))
+        fins.append(web)
+    crest = []
+    for q in range(9):
+        a = -0.6 + 1.2 * q / 8
+        x, y = sp(a, 0.655)
+        crest.append((x, y, 5.03 + 0.05 * math.sin(q / 8 * math.pi * 2) ** 2))
+    ridge = rod("Crest", crest, [0.035] * 9, segs=5)
+    pearl = ball("Pearl", 0.065, (0, 0.67, 5.02), segs=10, rings=6)
+    return [H(mask, "p"), H(join("Ribs", ribs), "a", mat="Metal"), H(join("Fins", fins), "s"), H(ridge, "a"),
+            H(pearl, "white", mat="Glass", alpha=0.0)]
+
+
 
 # ---------------------------------------------------------------- the 8 flat masks as meshes (2026-11-21)
 # They were head decals (art/clothes/masks.py) drawn round the old face's eyes; on Roblox's round head and the

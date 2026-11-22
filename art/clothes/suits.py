@@ -15,6 +15,7 @@
 # art/blender/clothed.py suits <page>), and art/preview/suit_templates.png (every template over its body paint).
 # Run: python3 art/clothes/suits.py   (PIL only)
 import json
+import math
 import os
 import random
 import sys
@@ -1315,6 +1316,59 @@ def night_tux():
     return s, p
 
 
+def tide_suit():
+    # tinted with the accent (Hero Pass season 2, High Tide): a breaking wave across the chest and back (each crest
+    # rises, curls over in white foam and drops), fish-scale arcs on the shoulders, three pearl buttons, wave cuffs;
+    # rolling wave lines down the legs and a wave band at the shins
+    s, p = Tpl("shirt"), Tpl("pants")
+    FOAM = (250, 252, 255, 255)
+    PEARL = (246, 240, 228, 255)
+    fx, fy, _, _ = F()
+    bx, by, _, _ = B()
+
+    def crest(t, x0, y0, w, h, n, foam=True, base=14):
+        # n breaking waves: a slow rise to the peak, a curl, a sharp drop
+        top = []
+        per = w / n
+        for k in range(n):
+            for j in range(9):
+                u = j / 8
+                top.append((x0 + k * per + u * per * 0.82, y0 + h - h * u ** 1.6))
+            top.append((x0 + k * per + per * 0.9, y0 + h * 0.35))
+            top.append((x0 + (k + 1) * per, y0 + h))
+        t.inked_poly(top + [(x0 + w, y0 + h + base), (x0, y0 + h + base)], FULL)
+        if foam:
+            for k in range(n):
+                cx, cy = x0 + k * per + per * 0.8, y0 + 3
+                t.inked_ellipse([cx - 6, cy - 4, cx + 6, cy + 6], FOAM, width=1)
+                t.ink.d.arc([cx - 3, cy - 1, cx + 3, cy + 4], 180, 450, fill=INK, width=1)
+
+    def swell(t, x, y, w, rows):
+        for r in rows:
+            pts = [(x + 4 + u, y + r + 4 * math.sin(u / 8.0)) for u in range(0, w - 7, 2)]
+            t.acc.d.line(pts, fill=FULL, width=6)
+            for dy in (-3, 3):
+                t.ink.d.line([(a, b_ + dy) for a, b_ in pts], fill=INK, width=1)
+
+    crest(s, fx, fy + 42, 128, 18, 4)
+    crest(s, bx, by + 42, 128, 18, 4)
+    s.torso_band(s.acc, 86, HEM, FULL)
+    s.torso_band(s.ink, 85, 87, INK)
+    for row in range(2):
+        for k in range(6 - row):
+            cx = fx + 14 + k * 20 + row * 10
+            s.ink.d.arc([cx - 10, fy + 6 + row * 10, cx + 10, fy + 26 + row * 10], 0, 180, fill=INK, width=2)
+    for k in range(3):
+        s.inked_ellipse([fx + 59, fy + 70 + k * 6, fx + 67, fy + 75 + k * 6], PEARL, width=1)
+    for x, y, w, _ in s.outer():
+        crest(s, x, y + HAND - 20, w, 7, 2, foam=False, base=6)
+    for x, y, w, _ in p.outer():
+        swell(p, x, y, w, (18, 38))
+        crest(p, x, y + HAND - 22, w, 7, 2, foam=False, base=6)
+    p.torso_band(p.acc, HEM, HEM + 8, FULL)
+    return s, p
+
+
 # kit -> (drawing, shirt tint, pants tint, keep the kit's parts, body paint (torso, arms, legs) for the previews)
 # ---------------------------------------------------------------- anime outfits (nate's playtest 4, 2026-11-20:
 # "more anime outfits"). Original designs in common anime school, pilot and wanderer styles; no show's costume.
@@ -1705,6 +1759,7 @@ SUITS = {
     "printChecker": (checker, "a", "a", False, ("p", "p", "p")),
     "printClouds": (clouds, "white", "white", False, ("p", "p", "p")),
     "printSwirl": (swirl, "a", "a", False, ("p", "p", "p")),
+    "tideSuit": (tide_suit, "a", "a", False, ("s", "s", "s")),
 }
 
 # sample hero colours for the previews (LookKit.colors roles)

@@ -177,6 +177,12 @@ return {
 		{ name = "Neon Night", color = { 255, 60, 200 }, glow = { 120, 60, 255 }, pass = true },
 		{ name = "Halftone Red", color = { 230, 60, 50 }, pass = true },
 		{ name = "Starlight", color = { 235, 240, 255 }, glow = { 170, 200, 255 }, pass = true },
+		-- Hero Pass season 2 tints (High Tide, EL 453, gaps58): earned on the pass, never sold
+		{ name = "Sea Glass", color = { 120, 230, 210 }, pass = true },
+		{ name = "Deep Teal", color = { 20, 140, 150 }, glow = { 90, 230, 220 }, pass = true },
+		{ name = "Pearl", color = { 246, 238, 226 }, glow = { 255, 240, 250 }, pass = true },
+		{ name = "Coral Glow", color = { 255, 110, 100 }, glow = { 255, 190, 150 }, pass = true },
+		{ name = "Abyss", color = { 20, 40, 110 }, glow = { 60, 200, 255 }, pass = true },
 	},
 
 	-- Emotes and landing poses. Bits in profile.emotes: 1 to 19 emotes, 20 to 25 landing poses, 26 to 30 emotes

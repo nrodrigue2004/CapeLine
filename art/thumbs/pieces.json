@@ -4165,6 +4165,24 @@
       "tab": "suit"
     },
     {
+      "key": "suit/tideSuit",
+      "kit": "tideSuit",
+      "name": "Tidecaller Suit",
+      "tab": "suit"
+    },
+    {
+      "key": "back/cape:tide",
+      "kit": "cape:tide",
+      "name": "Tidecaller Cape",
+      "tab": "back"
+    },
+    {
+      "key": "head/tideMask",
+      "kit": "tideMask",
+      "name": "Tidecaller Mask",
+      "tab": "head"
+    },
+    {
       "key": "head/cp_lens",
       "kit": "cp_lens",
       "name": "Lens Mask",
@@ -4307,6 +4325,12 @@
       "kit": "an_foxmask",
       "name": "Kitsune Mask",
       "tab": "head"
+    },
+    {
+      "key": "feet/tideBoots",
+      "kit": "tideBoots",
+      "name": "Tidecaller Boots",
+      "tab": "feet"
     },
     {
       "key": "emblem/pair:none",
@@ -9397,6 +9421,76 @@
       ],
       "i": 15,
       "name": "Starlight",
+      "rainbow": false
+    },
+    {
+      "color": [
+        120,
+        230,
+        210
+      ],
+      "i": 16,
+      "name": "Sea Glass",
+      "rainbow": false
+    },
+    {
+      "color": [
+        20,
+        140,
+        150
+      ],
+      "glow": [
+        90,
+        230,
+        220
+      ],
+      "i": 17,
+      "name": "Deep Teal",
+      "rainbow": false
+    },
+    {
+      "color": [
+        246,
+        238,
+        226
+      ],
+      "glow": [
+        255,
+        240,
+        250
+      ],
+      "i": 18,
+      "name": "Pearl",
+      "rainbow": false
+    },
+    {
+      "color": [
+        255,
+        110,
+        100
+      ],
+      "glow": [
+        255,
+        190,
+        150
+      ],
+      "i": 19,
+      "name": "Coral Glow",
+      "rainbow": false
+    },
+    {
+      "color": [
+        20,
+        40,
+        110
+      ],
+      "glow": [
+        60,
+        200,
+        255
+      ],
+      "i": 20,
+      "name": "Abyss",
       "rainbow": false
     }
   ],

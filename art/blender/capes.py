@@ -378,6 +378,28 @@ def s_night():
                                           (spark, "gold", True)]
 
 
+def wave_hem(u):
+    # a breaking-wave hem: each of 4 waves rises slowly to a crest and drops sharply
+    k = (u + 1) * 2.0
+    t = k - math.floor(k)
+    return 1.0 - 0.12 * (1 - t ** 1.6) if t < 0.85 else 1.0 - 0.12 * (t - 0.85) / 0.15
+
+
+@style("tide")
+def s_tide():
+    # Hero Pass season 2 (High Tide): a sea cape with a breaking-wave hem, an accent wave band, foam flecks in white
+    # and scallop-shell clasps
+    kw = dict(w_top=0.95, w_bot=1.4, drift=0.42, cols=16, hem=wave_hem)
+    band = hem_band("tide", 2.9, "a", False, at=0.7, width=0.1, w_top=0.95, w_bot=1.4, drift=0.42)
+    pts = []
+    for u, v, k in ((-0.6, 0.78, 0.7), (-0.2, 0.8, 0.9), (0.25, 0.79, 0.6), (0.65, 0.77, 0.8), (-0.4, 0.6, 0.5),
+                    (0.45, 0.58, 0.6), (0.05, 0.62, 0.5)):
+        x, y, z = on_sheet(u, v, 2.9, w_top=0.95, w_bot=1.4, drift=0.42)
+        pts.append((x, y, z, k))
+    foam = sparkles("tide", pts, "white", name="Foam")
+    return two_tone("tide", 2.9, **kw) + [yoke("tide"), clasps("tide", "white"), band, (foam, "white", True)]
+
+
 # ---------------------------------------------------------------- build, fit, export, preview
 def bounds(ob):
     xs = [v.co.x for v in ob.data.vertices]

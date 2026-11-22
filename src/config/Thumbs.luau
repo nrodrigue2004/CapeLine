@@ -18,7 +18,7 @@ return {
 		108399096130805,
 		132948869234671,
 		119523796974274,
-		104326717295854,
+		89294006461462,
 	},
 	cells = {
 		["suit/plain"] = 1,
@@ -643,5 +643,9 @@ return {
 		["emblem/pair:none"] = 650,
 		["emblem/pair:badge"] = 651,
 		["emblem/pair:crest"] = 652,
+		["suit/tideSuit"] = 653,
+		["back/cape:tide"] = 654,
+		["head/tideMask"] = 655,
+		["feet/tideBoots"] = 656,
 	},
 }

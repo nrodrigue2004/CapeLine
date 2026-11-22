@@ -5,7 +5,7 @@
 -- alpha lets the part colour show, AlphaMode Overlay) and triangles. A shape (HqArtKit.SHAPES) is stretched
 -- over its part; HqDummyBody's 15 meshes are the training dummy's R15 parts (NpcRig look "Hq"), each filling
 -- its part's box.
--- 289 meshes in 78 looks, 46270 triangles.
+-- 305 meshes in 82 looks, 48820 triangles.
 return {
 	HqBenchS = {
 		HqBenchSBoard = {
@@ -447,6 +447,39 @@ return {
 			tris = 76,
 		},
 	},
+	HqDivingBell = {
+		HqDivingBellBands = {
+			size = { 2.980, 3.067, 2.935 },
+			offset = { 0.000, 2.764, -0.000 },
+			color = { 182, 112, 58 },
+			mat = "Metal",
+			maps = true,
+			tris = 368,
+		},
+		HqDivingBellBrass = {
+			size = { 3.000, 2.700, 3.000 },
+			offset = { 0.000, 2.550, -0.000 },
+			color = { 226, 168, 58 },
+			mat = "Metal",
+			maps = true,
+			tris = 192,
+		},
+		HqDivingBellPorts = {
+			size = { 3.049, 0.520, 0.959 },
+			offset = { 0.000, 2.150, -0.930 },
+			color = { 130, 240, 230 },
+			mat = "Neon",
+			tris = 132,
+		},
+		HqDivingBellStand = {
+			size = { 2.800, 1.400, 2.800 },
+			offset = { 0.000, 0.700, -0.000 },
+			color = { 58, 62, 72 },
+			mat = "Metal",
+			maps = true,
+			tris = 64,
+		},
+	},
 	HqDummy = {
 		HqDummyBase = {
 			size = { 3.000, 0.600, 3.000 },
@@ -862,6 +895,39 @@ return {
 			mat = "Marble",
 			maps = true,
 			tris = 564,
+		},
+	},
+	HqLighthouse = {
+		HqLighthouseBase = {
+			size = { 2.145, 3.643, 2.200 },
+			offset = { 0.000, 1.822, -0.000 },
+			color = { 58, 62, 72 },
+			mat = "Metal",
+			maps = true,
+			tris = 136,
+		},
+		HqLighthouseLamp = {
+			size = { 0.840, 0.550, 0.840 },
+			offset = { 0.000, 3.850, -0.000 },
+			color = { 255, 236, 150 },
+			mat = "Neon",
+			tris = 44,
+		},
+		HqLighthouseRed = {
+			size = { 1.755, 2.400, 1.800 },
+			offset = { 0.000, 1.600, -0.000 },
+			color = { 226, 44, 44 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 104,
+		},
+		HqLighthouseWhite = {
+			size = { 1.560, 3.200, 1.600 },
+			offset = { 0.000, 2.800, -0.000 },
+			color = { 246, 246, 246 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 148,
 		},
 	},
 	HqMannequinS = {
@@ -2045,6 +2111,74 @@ return {
 			mat = "SmoothPlastic",
 			maps = true,
 			tris = 132,
+		},
+	},
+	HqTidePoster = {
+		HqTidePosterFoam = {
+			size = { 1.358, 0.670, 0.240 },
+			offset = { 0.175, 3.265, -0.060 },
+			color = { 236, 250, 250 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 144,
+		},
+		HqTidePosterFrame = {
+			size = { 2.600, 4.331, 0.775 },
+			offset = { 0.000, 2.134, 0.263 },
+			color = { 226, 168, 58 },
+			mat = "Metal",
+			maps = true,
+			tris = 464,
+		},
+		HqTidePosterHero = {
+			size = { 0.700, 0.570, 0.080 },
+			offset = { -0.350, 1.965, -0.070 },
+			color = { 226, 44, 44 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 56,
+		},
+		HqTidePosterPaper = {
+			size = { 2.300, 3.100, 0.060 },
+			offset = { 0.000, 2.600, 0.050 },
+			color = { 250, 206, 120 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 12,
+		},
+		HqTidePosterWave = {
+			size = { 2.000, 2.100, 0.060 },
+			offset = { 0.000, 2.400, -0.020 },
+			color = { 30, 110, 170 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 56,
+		},
+	},
+	HqTideStatue = {
+		HqTideStatueGold = {
+			size = { 1.907, 2.680, 0.640 },
+			offset = { 0.118, 2.480, -0.000 },
+			color = { 236, 190, 58 },
+			mat = "Foil",
+			maps = true,
+			tris = 390,
+		},
+		HqTideStatuePlinth = {
+			size = { 2.000, 0.850, 1.950 },
+			offset = { 0.000, 0.425, -0.000 },
+			color = { 30, 110, 170 },
+			mat = "SmoothPlastic",
+			maps = true,
+			tris = 112,
+		},
+		HqTideStatueWave = {
+			size = { 2.000, 1.400, 1.852 },
+			offset = { 0.000, 1.500, -0.000 },
+			color = { 60, 170, 220 },
+			mat = "Glass",
+			maps = true,
+			tris = 128,
 		},
 	},
 	HqToyShelf = {
