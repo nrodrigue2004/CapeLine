@@ -176,7 +176,7 @@ HqArtKit.PROP_SPOTS = {
 	[22] = { 52, -48 },
 	-- side-content (2026-11-19): the Lore Shelf (every lore page read, Config.Lore.shelfProp) by the exit
 	[23] = { -28, -48 },
-	-- Hero Pass season 2 (High Tide, EL 453, gaps58)
+	-- Hero Pass season 2 (Riptide, EL 453, gaps58)
 	[24] = { 28, -48 },
 	[25] = { -40, 52 },
 	[26] = { 40, 52 },
@@ -212,7 +212,7 @@ HqArtKit.PROPS = {
 	[20] = "HqTicketBooth",
 	[21] = "HqSpotRig",
 	[22] = "HqSeasonStatue",
-	[24] = "HqTidePoster", -- Hero Pass season 2 (High Tide)
+	[24] = "HqTidePoster", -- Hero Pass season 2 (Riptide)
 	[25] = "HqDivingBell",
 	[26] = "HqLighthouse",
 	[27] = "HqTideStatue",

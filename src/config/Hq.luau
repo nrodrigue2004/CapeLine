@@ -206,7 +206,7 @@ return {
 		[21] = "Spotlight Rig", -- H8
 		[22] = "Season One Statue", -- H8
 		[23] = "Lore Shelf", -- side-content (2026-11-19): every lore page read (Config.Lore)
-		[24] = "Season Two Poster", -- Hero Pass season 2, High Tide (free track; EL 453, gaps58)
+		[24] = "Season Two Poster", -- Hero Pass season 2, Riptide (free track; EL 453, gaps58)
 		[25] = "Diving Bell", -- Hero Pass season 2 (paid track)
 		[26] = "Lighthouse Lamp", -- Hero Pass season 2
 		[27] = "Season Two Statue", -- Hero Pass season 2

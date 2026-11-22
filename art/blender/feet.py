@@ -342,7 +342,7 @@ def s_night():
 
 @style("tideBoots")
 def s_tide():
-    # Hero Pass season 2 (High Tide): sea boots with a white crest cuff, a fin swept back from each heel and a
+    # Hero Pass season 2 (Riptide): sea boots with a white crest cuff, a fin swept back from each heel and a
     # pearl on the toe
     fin = kit.box("Fin", 0.08, 0.34, 0.42, at=(X, -0.66, 0.58))
     kit.bevel(fin, 0.03, 1)

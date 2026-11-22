@@ -601,7 +601,7 @@ def s_night():
 
 @style("tideMask")
 def s_tide():
-    # Hero Pass season 2 (High Tide): a sea domino with eye holes, swept fins at the temples (three ribs each, like a
+    # Hero Pass season 2 (Riptide): a sea domino with eye holes, swept fins at the temples (three ribs each, like a
     # fish's fin), a wave crest ridge over the brow and a pearl at the middle
     mask = wrap("Mask", -1.2, 1.2, [(4.73, 0.625), (5.0, 0.625)], hole=eyes_hole(0.14, 0.08, z=4.71), thick=0.04)
     for v in mask.data.vertices:

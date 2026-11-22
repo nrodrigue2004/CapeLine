@@ -52,7 +52,7 @@ return {
 		"Limited Edition",
 		"First Printing",
 		"Season One Legend",
-		-- Hero Pass season 2: High Tide (EL 453, gaps58); pass.titles holds 32 bits, so season 3 needs words(2)
+		-- Hero Pass season 2: Riptide (EL 453, gaps58); pass.titles holds 32 bits, so season 3 needs words(2)
 		"Season Two Rookie",
 		"Deckhand",
 		"Wave Rider",
@@ -74,7 +74,7 @@ return {
 		{ id = "passHolo", name = "Holo Trim", color = { 170, 240, 255 } },
 		{ id = "passNeon", name = "Neon Trim", color = { 255, 90, 200 } },
 		{ id = "passComic", name = "Halftone Trim", color = { 255, 120, 60 } },
-		-- season 2 (High Tide)
+		-- season 2 (Riptide)
 		{ id = "passFoam", name = "Sea Foam Trim", color = { 200, 250, 240 } },
 		{ id = "passPearl", name = "Pearl Trim", color = { 246, 236, 220 } },
 		{ id = "passCoral", name = "Coral Trim", color = { 255, 120, 110 } },

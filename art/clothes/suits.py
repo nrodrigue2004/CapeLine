@@ -1317,7 +1317,7 @@ def night_tux():
 
 
 def tide_suit():
-    # tinted with the accent (Hero Pass season 2, High Tide): a breaking wave across the chest and back (each crest
+    # tinted with the accent (Hero Pass season 2, Riptide): a breaking wave across the chest and back (each crest
     # rises, curls over in white foam and drops), fish-scale arcs on the shoulders, three pearl buttons, wave cuffs;
     # rolling wave lines down the legs and a wave band at the shins
     s, p = Tpl("shirt"), Tpl("pants")

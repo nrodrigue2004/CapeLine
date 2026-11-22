@@ -233,5 +233,232 @@ return {
 				},
 			},
 		},
+		-- season 2, Riptide (EL 453, Lane B gaps58): the sea season with the Tidecaller set on the pass
+		{
+			{
+				name = "Riptide",
+				theme = "The season turns and the sea starts pulling robots out of the deep",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "The water is moving wrong. Something is down there.",
+						villain = "The tide is turning. So is my luck.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Watch your footing on the piers, kid.",
+						villain = "Every wave brings in something worth taking.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Keep the harbour safe this week.",
+						villain = "Keep the harbour. Make it ours.",
+					},
+				},
+				events = { TidalSurge = 4, HarbourFog = 2 },
+				steps = {
+					{ key = "incident", n = 6, text = "Clear 6 incidents" },
+					{ key = "kill:Diver", n = 10, text = "Defeat 10 Divers" },
+					{ key = "rescue", n = 8, text = "Get 8 citizens to safety" },
+					{ key = "taskForce", n = 1, text = "Clear a task force" },
+				},
+			},
+			{
+				name = "Fog Bank",
+				theme = "A thick fog rolls in off the bay and the sneaky robots love it",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "You cannot see ten feet in this fog. Listen instead.",
+						villain = "Fog is the best cover money cannot buy.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "The quiet ones are the dangerous ones.",
+						villain = "Quiet hands, full pockets.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Find them before they find the city.",
+						villain = "Find them first. Then sell what they carry.",
+					},
+				},
+				events = { HarbourFog = 4, Blackout = 2 },
+				steps = {
+					{ key = "kill:SneakBot", n = 12, text = "Defeat 12 Sneak Bots" },
+					{ key = "find", n = 3, text = "Find 3 collection items" },
+					{ key = "contract", n = 3, text = "Finish 3 contracts" },
+					{ key = "mission", n = 1, text = "Clear a mission" },
+				},
+			},
+			{
+				name = "Cargo Run",
+				theme = "Ships and trains crowd the city with cargo, and the robots want it",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Every crate in this city is moving this week.",
+						villain = "Every crate in this city is moving. Some of them toward me.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Guard the shipments and the people around them.",
+						villain = "Nobody counts the crates twice.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Stay sharp on the rails and the docks.",
+						villain = "Rails, docks, trucks. Pick one and get rich.",
+					},
+				},
+				events = { SparkShipment = 4, TrainHijack = 2 },
+				steps = {
+					{ key = "contract", n = 4, text = "Finish 4 contracts" },
+					{ key = "kill:BruteBot", n = 10, text = "Defeat 10 Brute Bots" },
+					{ key = "incident", n = 6, text = "Clear 6 incidents" },
+					{ key = "taskForce", n = 1, text = "Clear a task force" },
+				},
+			},
+			{
+				name = "Lighthouse Watch",
+				theme = "Snipers take the high ground round the coast and the lighthouse goes dark",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Someone put out the lighthouse. Ships are running blind.",
+						villain = "The lighthouse is dark. Ships pay well for a light.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Snipers on the cliffs. Keep low, keep moving.",
+						villain = "A good sniper is a good investment.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Light it back up.",
+						villain = "Light it back up. For a fee.",
+					},
+				},
+				events = { AirshipDrop = 3, HarbourFog = 3 },
+				steps = {
+					{ key = "kill:Sniper", n = 8, text = "Defeat 8 Snipers" },
+					{ key = "rescue", n = 10, text = "Get 10 citizens to safety" },
+					{ key = "find", n = 3, text = "Find 3 collection items" },
+					{ key = "mission", n = 1, text = "Clear a mission" },
+				},
+			},
+			{
+				name = "Salt and Steel",
+				theme = "Heavy sea robots march out of the surf",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Anchors and torpedo sentries, walking up the beach.",
+						villain = "The deep is sending its heavy hitters.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Big robots fall hard. Make them fall.",
+						villain = "Big robots. Big scrap. Big payday.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "And if the big one shows, we stand together.",
+						villain = "And if the big one shows, I want the best seat.",
+					},
+				},
+				events = { TidalSurge = 3, RobotRampage = 3 },
+				steps = {
+					{ key = "kill:Anchor", n = 6, text = "Defeat 6 Anchors" },
+					{ key = "kill:TorpedoSentry", n = 6, text = "Defeat 6 Torpedo Sentries" },
+					{ key = "boss", n = 1, text = "Take part in a world boss fight" },
+					{ key = "taskForce", n = 1, text = "Clear a task force" },
+				},
+			},
+			{
+				name = "Pier Pressure",
+				theme = "The city throws a seaside fair on the piers and the robots crash it",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Fair week on the piers. Big crowds, big target.",
+						villain = "Fair week. Prizes, crowds and nobody watching.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Show them what a hero looks like up close.",
+						villain = "Win the costume contest. Then win everything else.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Make it a fair they will talk about.",
+						villain = "Make it a fair they will never forget.",
+					},
+				},
+				events = { ParadeGoneWrong = 3, DataTruck = 3 },
+				steps = {
+					{ key = "contest", n = 1, text = "Step on the stage in a costume contest" },
+					{ key = "incident", n = 8, text = "Clear 8 incidents" },
+					{ key = "rescue", n = 10, text = "Get 10 citizens to safety" },
+					{ key = "mission", n = 1, text = "Clear a mission" },
+				},
+			},
+			{
+				name = "Undertow",
+				theme = "Copies and fakes pull the city under, and nobody knows who to trust",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Someone is wearing our faces again.",
+						villain = "Someone is wearing our faces. Rude.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Trust what they do, not what they look like.",
+						villain = "Trust nobody. It has always worked for me.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Pull the fakes out into the light.",
+						villain = "Pull the fakes out. Then send them the bill.",
+					},
+				},
+				events = { YourDouble = 3, VaultBreach = 2, UptownVault = 2 },
+				steps = {
+					{ key = "kill:Mimic", n = 8, text = "Defeat 8 Mimics" },
+					{ key = "contract", n = 3, text = "Finish 3 contracts" },
+					{ key = "find", n = 4, text = "Find 4 collection items" },
+					{ key = "taskForce", n = 1, text = "Clear a task force" },
+				},
+			},
+			{
+				name = "Storm Surge",
+				theme = "The season's last week: the biggest storm of the year hits the coast",
+				panels = {
+					{
+						who = { 1, 3 },
+						hero = "Last week of the season, and the storm is here.",
+						villain = "Last week of the season. Storms are good for business.",
+					},
+					{
+						who = { 2, 4 },
+						hero = "Everything you learned. Use it now.",
+						villain = "One last big job before the waters settle.",
+					},
+					{
+						who = { 1, 3 },
+						hero = "Ride it out together.",
+						villain = "Ride it out on top.",
+					},
+				},
+				events = { TidalSurge = 3, MeteorShower = 2, RobotRampage = 2 },
+				steps = {
+					{ key = "kill", n = 120, text = "Defeat 120 robots" },
+					{ key = "boss", n = 2, text = "Take part in 2 world boss fights" },
+					{ key = "contest", n = 1, text = "Step on the stage in a costume contest" },
+					{ key = "taskForce", n = 1, text = "Clear a task force" },
+				},
+			},
+		},
 	},
 }

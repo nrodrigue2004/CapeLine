@@ -1253,7 +1253,7 @@ top(
 		S("waist", V(2.1, 0.22, 1.1), CF(0, 0.12, 0), "gold", GOLD)
 	)
 )
--- Hero Pass season 2's High Tide set (the drawn overlays carry the look; these parts are the fallback)
+-- Hero Pass season 2's Riptide set (the drawn overlays carry the look; these parts are the fallback)
 top(
 	"tideSuit",
 	{ "s", "s", "s" },

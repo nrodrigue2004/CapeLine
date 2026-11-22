@@ -387,7 +387,7 @@ def wave_hem(u):
 
 @style("tide")
 def s_tide():
-    # Hero Pass season 2 (High Tide): a sea cape with a breaking-wave hem, an accent wave band, foam flecks in white
+    # Hero Pass season 2 (Riptide): a sea cape with a breaking-wave hem, an accent wave band, foam flecks in white
     # and scallop-shell clasps
     kw = dict(w_top=0.95, w_bot=1.4, drift=0.42, cols=16, hem=wave_hem)
     band = hem_band("tide", 2.9, "a", False, at=0.7, width=0.1, w_top=0.95, w_bot=1.4, drift=0.42)

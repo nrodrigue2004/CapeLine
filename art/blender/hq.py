@@ -1055,7 +1055,7 @@ prop("HqSeasonStatue", [
     ("Trim", [TOR(0.96, 0.06, 0, 0.75, 0, segs=14, csegs=3), star(0.25, 0.1, 0.05, 0, 0.4, -1.0)], WHITE, None, None),
 ])
 
-# ---------------------------------------------------------------- Hero Pass season 2, High Tide (EL 453, gaps58)
+# ---------------------------------------------------------------- Hero Pass season 2, Riptide (EL 453, gaps58)
 SEA = (30, 110, 170)
 FOAMW = (236, 250, 250)
 # 24 the Season Two Poster: a framed poster: a breaking wave curling over a little surfing hero

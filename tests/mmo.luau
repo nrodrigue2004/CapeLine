@@ -1724,9 +1724,23 @@ return function(T: any)
 			check(ep == E.seasons[1][i + 1] and e == i + 1, "episode " .. (i + 1))
 			seen[ep] = true
 		end
-		check(PassRules.episode(Config, monday + 8 * 7 * 86400) == E.seasons[1][1], "replays when unwritten")
+		check(PassRules.episode(Config, monday + 8 * 7 * 86400) == E.seasons[2][1], "season 2 plays its own")
+		check(
+			PassRules.episode(Config, monday + #E.seasons * 8 * 7 * 86400) == E.seasons[#E.seasons][1],
+			"replays the last written season when unwritten"
+		)
 		local incidents = Config.Incidents.templates or Config.Incidents
-		for _, ep in E.seasons[1] do
+		local names = {}
+		local all = {}
+		for si, season in E.seasons do
+			check(#season == 8, "season " .. si .. ": 8 episodes")
+			for _, ep in season do
+				check(not names[ep.name], "a new name for every episode: " .. ep.name)
+				names[ep.name] = true
+				table.insert(all, ep)
+			end
+		end
+		for _, ep in all do
 			check(#ep.panels == 3 and #ep.steps == 4, ep.name .. ": 3 panels and 4 steps")
 			for _, p in ep.panels do
 				local h, v = Config.Mentors.list[p.who[1]], Config.Mentors.list[p.who[2]]
