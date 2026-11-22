@@ -938,7 +938,9 @@ local function frame()
 	local mKey = string.format("%s:%s", tostring(m.num), tostring(m.step))
 	if (m.num or 0) > 0 and not scene and hiddenMission ~= mKey then
 		tracker.Visible = true
-		trackTitle.Text = string.format("MISSION %d: %s", m.num, string.upper(missionName(m.num)))
+		trackTitle.Text = if m.opName
+			then "THIS WEEK'S OP: " .. string.upper(m.opName) -- Everything Left 341
+			else string.format("MISSION %d: %s", m.num, string.upper(missionName(m.num)))
 		trackText.Text = string.format("%s  (%d/%d)", m.text or "", m.step or 1, m.steps or 1)
 		trackFill.Size = UDim2.fromScale(math.clamp((m.have or 0) / math.max(1, m.need or 1), 0, 1), 1)
 		leaveButton.Visible = not m.done

@@ -1395,6 +1395,8 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		tf = run.tf,
 		leg = run.leg,
 		legs = run.tf and run.m.legs or nil,
+		-- the week's op (Everything Left 341): the tracker names it instead of a story mission
+		opName = if run.m.op then run.m.name else nil,
 	}
 	if not track or not st or track.done then
 		-- this side's job is done; the other side is still on theirs
@@ -1550,7 +1552,7 @@ local function pay(run: Run, player: Player): { [string]: any }
 	MissionService.Cleared:Fire(
 		player,
 		run.num,
-		{ mentor = mentor, sidekick = sidekick, taskForce = run.tf, party = #run.members }
+		{ mentor = mentor, sidekick = sidekick, taskForce = run.tf, party = #run.members, op = run.m.op }
 	)
 	if run.tf then
 		return MissionService.payTaskForce and MissionService.payTaskForce(run, player, out, own) or out

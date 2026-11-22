@@ -1739,7 +1739,11 @@ return function(T: any)
 				check(Config.Events.events[id] ~= nil and wt > 0, "a real event " .. id)
 			end
 			local last = ep.steps[4].key
-			check(last == "taskForce" or last == "mission", "the 4th step is a task force or a mission")
+			-- (Everything Left 341, 2026-11-22: the 4th step is the week's own op, a mission of its own)
+			check(
+				last == "taskForce" or last == "mission" or last == "op",
+				"the 4th step is a task force, a mission or the week's op"
+			)
 			for _, st in ep.steps do
 				local base, arg = string.match(st.key, "^(%a+):?(.*)$")
 				check(table.find({
@@ -1752,6 +1756,7 @@ return function(T: any)
 					"boss",
 					"mission",
 					"taskForce",
+					"op",
 				}, base) ~= nil, "a counted key " .. st.key)
 				if base == "kill" and arg ~= "" then
 					check(Config.Enemies[arg] ~= nil, "a robot kind " .. arg)
@@ -1775,7 +1780,7 @@ return function(T: any)
 		check(#PassRules.bump(ep, pe, "incident") == 0, "never twice")
 		PassRules.bump(ep, pe, "rescue", 99)
 		PassRules.bump(ep, pe, "contest")
-		done, all = PassRules.bump(ep, pe, "taskForce")
+		done, all = PassRules.bump(ep, pe, ep.steps[4].key) -- the week's op since Everything Left 341
 		check(#done == 1 and all and PassRules.episodeDone(ep, pe), "the episode done")
 		check(
 			PassRules.episodeRoll(pe, 101) and pe.steps == 0 and pe.counts[1] == 0,

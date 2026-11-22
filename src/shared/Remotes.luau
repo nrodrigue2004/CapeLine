@@ -457,6 +457,8 @@ local Remotes: { [string]: RemoteDef } = {
 	PassOpen = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
 	PassClaim = { dir = "C2S", schema = { n(1, 40), n(0, 1) }, rate = 2, burst = 6 },
 	EpisodeSeen = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
+	-- the week's own op (Everything Left 341): start it (PassService checks the level, MissionService the pocket)
+	EpisodeOp = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
 	PassState = { dir = "S2C" },
 	PassXp = { dir = "S2C" },
 	-- H8: travel power styles. TravelStyleSet: mobility index (Config.Move.mobilityOrder), slot (0 plain)

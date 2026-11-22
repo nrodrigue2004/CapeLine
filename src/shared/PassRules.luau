@@ -264,6 +264,29 @@ function PassRules.bump(ep: any, pe: any, key: string, n: number?): ({ number },
 	return done, (not was) and PassRules.episodeDone(ep, pe)
 end
 
+-- This week's op as a mission-shaped table for MissionService.enterCustom (Everything Left 341; Config.Episodes
+-- op): its own layout, waves and steps, robots at `level`, numbered opNum + the episode's number. nil: no op.
+function PassRules.opMission(Config: any, ep: any, e: number, level: number): any?
+	local E = Config.Episodes
+	local op = ep and ep.op
+	if not op then
+		return nil
+	end
+	return {
+		custom = true,
+		op = e, -- MissionService.Cleared's info.op: PassService counts the episode's "op" step
+		id = "Op" .. e, -- analytics: mission_start and mission_done
+		num = E.opNum + e,
+		name = op.name,
+		layout = op.layout,
+		waves = op.waves,
+		waveGap = op.waveGap or 14,
+		minLevel = math.max(E.opFloor, level),
+		minutes = op.minutes or E.opMinutes,
+		steps = op.steps,
+	}
+end
+
 -- The random events' weights this week (Config.Events ids; missing ones weigh 1)
 function PassRules.eventWeights(Config: any, t: number): { [string]: number }
 	local ep = PassRules.episode(Config, t)
