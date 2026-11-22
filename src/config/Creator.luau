@@ -628,6 +628,10 @@ return {
 					{ "Gentleman's White Moustache", "cat:7292238066", "free" },
 					{ "Captain's Beard Black", "cat:7435964657", "free" },
 					{ "Short Goatee", "cat:99780978803702", "free" },
+					-- 2026-11-22 (Lane B, Everything Left 99, gaps54): the last three for 15 (ids 328 to 330)
+					{ "Full Brown Trimmed Beard", "cat:6351049364", "free" },
+					{ "Black Full Trimmed Beard", "cat:13631090328", "free" },
+					{ "Brown Full Trimmed Beard", "cat:13631062181", "free" },
 				},
 			},
 		},
