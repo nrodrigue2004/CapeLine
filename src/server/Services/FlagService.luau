@@ -40,6 +40,10 @@ local flags: { [number]: PvpRules.Flag } = {}
 local lastBy: { [number]: { id: number, t: number } } = {} -- hero id -> who last dealt PvP damage
 local shown: { [number]: string } = {} -- what the owner last saw (FlagState on change only)
 local crater: { centre: { x: number, z: number }, size: number }? = nil
+-- Bounties (Everything Left 358, 491; Config.Pvp.bounty): each hero's PvP win streak this session and the
+-- bounty last posted for it (a toast goes out when one is posted or grows)
+local streaks: { [number]: number } = {}
+local posted: { [number]: number } = {}
 
 -- M10 squads set this: (a, b) -> true when the two heroes are allies (allies never hit each other)
 FlagService.allyCheck = nil :: ((any, any) -> boolean)?
@@ -181,6 +185,54 @@ end
 -- State to the owner and everyone's attributes
 ---------------------------------------------------------------------------
 
+-- A hero's bounty now (0: none): its streak and, for a villain, its Infamy rank; only while flagged
+function FlagService.bountyOf(hero: any): number
+	local player = hero.player
+	local rank = if player then player:GetAttribute("FameRank") else nil
+	return PvpRules.bounty(
+		Config,
+		FlagService.flagged(hero),
+		streaks[hero.id] or 0,
+		hero.side,
+		if typeof(rank) == "number" then rank else 1
+	)
+end
+
+-- A PvP win that paid adds to the winner's streak; a PvP defeat ends the loser's
+function FlagService.noteWin(hero: any)
+	streaks[hero.id] = (streaks[hero.id] or 0) + 1
+	FlagService.send(hero, true)
+end
+function FlagService.noteLoss(hero: any)
+	streaks[hero.id] = nil
+	FlagService.send(hero, true)
+end
+function FlagService.streak(hero: any): number
+	return streaks[hero.id] or 0
+end
+
+-- The bounty as an attribute every device reads (plates), and a toast to every flagged player when it is posted
+-- or grows (fixed text: the hero's name and the price)
+local function postBounty(hero: any)
+	local player = hero.player
+	if not player then
+		return
+	end
+	local b = FlagService.bountyOf(hero)
+	player:SetAttribute("Bounty", if b > 0 then b else nil)
+	local before = posted[hero.id] or 0
+	posted[hero.id] = b
+	if b > before then
+		local name = player:GetAttribute("HeroName")
+		local label = if typeof(name) == "string" and name ~= "" then name else player.DisplayName
+		for _, other in Players:GetPlayers() do
+			if other == player or other:GetAttribute("Pvp") then
+				Net.fire("Toast", other, { id = "bounty", name = label, credits = b, you = other == player })
+			end
+		end
+	end
+end
+
 function FlagService.send(hero: any, force: boolean?, reason: string?)
 	local player = hero.player
 	if not player then
@@ -195,6 +247,7 @@ function FlagService.send(hero: any, force: boolean?, reason: string?)
 	player:SetAttribute("InCrater", f.crater ~= "out" or nil)
 	local protect = math.max(0, f.protectUntil - now)
 	player:SetAttribute("Protected", protect > 0 or nil)
+	postBounty(hero)
 	local key = string.format(
 		"%s%s%s%d%d",
 		tostring(f.on),
@@ -420,6 +473,8 @@ function FlagService.init()
 		task.delay(Config.Pvp.combatLog.window + 1, function()
 			if not HeroService.byId(hero.id) then
 				flags[hero.id] = nil
+				streaks[hero.id] = nil
+				posted[hero.id] = nil
 				lastBy[hero.id] = nil
 				shown[hero.id] = nil
 			end

@@ -501,6 +501,9 @@ local function showResultNow(r: any)
 				"+" .. r.fame .. (if State.hero.side == "villain" then " Infamy" else " Fame")
 			)
 		end
+		if (r.bounty or 0) > 0 then
+			table.insert(parts, 1, "BOUNTY +" .. Kit.comma(r.bounty)) -- Everything Left 358: collected
+		end
 		local cut = r.cut and CUT_TEXT[r.cut]
 		resultText.Text = table.concat(parts, "   ") .. (if cut then ("\n" .. cut) else "")
 	else

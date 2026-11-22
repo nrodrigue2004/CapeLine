@@ -54,6 +54,22 @@ return {
 	-- Rewards, small on purpose: Fame or Infamy and Credits, no gear
 	reward = { fame = 15, credits = { 40, 2 } }, -- Credits 40 + 2 x target level
 
+	-- Bounties (spec Phase 2: "bounties on players (high Infamy and win streaks)"; missions lane sweep 2026-11-22,
+	-- Everything Left 358 and 491). Only on a flagged player (PvP stays opt-in): a win streak (PvP wins that paid
+	-- in a row this session, with no PvP defeat between) of `streakAt` or more, or a villain at Infamy rank
+	-- `infamyRank` or higher, puts a price on them. Every flagged player sees BOUNTY on their plate and a toast
+	-- when it is posted or grows. Whoever beats them in PvP is paid it on top of the win (Credits, x the
+	-- anti-farming factor, so a traded or farmed win pays nothing) plus fame.bounty Fame or Infamy. The bounty holder
+	-- loses nothing extra (a defeat costs what it always did); the streak just ends. Earned only, never sold.
+	bounty = {
+		streakAt = 3,
+		base = 150, -- Credits at the first streak step
+		step = 75, -- each win past it
+		infamyRank = 7, -- "Big Deal" and up (Config.Pvp.fame.ranks)
+		infamy = 200, -- what a notorious villain is worth on its own
+		max = 1200, -- (the Fame or Infamy for collecting one is fame.bounty)
+	},
+
 	-- Anti-farming
 	farm = {
 		sameTarget = 2, -- wins on one target that pay, per 30 minutes
@@ -84,6 +100,7 @@ return {
 		bossContributor = 30,
 		bossMvp = 50,
 		pvp = 15,
+		bounty = 10, -- on top of the win, for collecting a bounty (bounty.fame)
 		-- Rank thresholds and rewards. Reward kinds match the unlock tables (titles are M9's title wheel).
 		ranks = {
 			{ at = 0, reward = { title = "Rookie" } },

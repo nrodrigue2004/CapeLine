@@ -313,7 +313,8 @@ local function settle(
 	loserSide: string,
 	loserProfile: any?,
 	loserPlayer: Player?,
-	inBoss: boolean
+	inBoss: boolean,
+	loserBounty: number?
 )
 	local now = os.clock()
 	local reviews = #ledger.review
@@ -334,8 +335,16 @@ local function settle(
 		moved = EconomyService.takeOnHand(loserProfile, loserPlayer, loss)
 	end
 	local credits, fame = PvpRules.reward(Config, loserLevel, factor)
+	-- a bounty on the loser (Everything Left 358, 491): paid on top, cut by the same factor; the loser pays nothing more
+	local bountyCredits, bountyFame = PvpRules.bountyPay(Config, loserBounty or 0, factor)
 	if winner.player then
-		EconomyService.addCredits(winner.player, credits + moved)
+		EconomyService.addCredits(winner.player, credits + moved + bountyCredits)
+		if bountyFame > 0 then
+			FameService.add(winner.player, "bounty", factor)
+		end
+		if factor > 0 then
+			FlagService.noteWin(winner) -- a paid win adds to its streak (and maybe a bounty on it)
+		end
 		if fame > 0 then
 			FameService.add(winner.player, "pvp", factor)
 			local wp = DataService.get(winner.player)
@@ -347,8 +356,9 @@ local function settle(
 		Net.fire("PvpResult", winner.player, {
 			won = true,
 			other = loserName,
-			credits = credits + moved,
-			fame = fame,
+			credits = credits + moved + bountyCredits,
+			fame = fame + bountyFame,
+			bounty = if bountyCredits > 0 then bountyCredits else nil,
 			cut = why,
 		})
 		DataService.saveSoon(winner.player)
@@ -370,6 +380,8 @@ local function pvpDefeat(loser: any, winner: any)
 		player:SetAttribute("Overload", overload) -- everyone draws the sparks burst
 	end
 	local profile = player and DataService.get(player)
+	local bounty = FlagService.bountyOf(loser) -- read before the defeat ends its streak
+	FlagService.noteLoss(loser)
 	settle(
 		winner,
 		loser.id,
@@ -378,7 +390,8 @@ local function pvpDefeat(loser: any, winner: any)
 		loser.side,
 		profile,
 		player,
-		BossService.inFight(winner) or BossService.inFight(loser)
+		BossService.inFight(winner) or BossService.inFight(loser),
+		bounty
 	)
 	HeroService.gainMeter(winner, "kill", 1)
 	HeroService.Defeated:Fire(loser, { pvp = winner })
@@ -452,7 +465,11 @@ local function onLeaving(player: Player, profile: any)
 		c.side,
 		profile,
 		nil,
-		BossService.inFight(winner)
+		BossService.inFight(winner),
+		-- leaving with a bounty on you to dodge it still pays it (Everything Left 358)
+		if typeof(player:GetAttribute("Bounty")) == "number"
+			then player:GetAttribute("Bounty") :: number
+			else 0
 	)
 	local char = player.Character
 	if char then
