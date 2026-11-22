@@ -10248,7 +10248,7 @@ test(
 		local s = EnemySim.spawn(sim, "Skylance", 0, 0, 0, 10) :: any
 		local target = { id = 1, x = 0, y = 3, z = -50, alive = true }
 		local aimed, spear, dashed = false, false, false
-		run(sim, { target }, 0, 8, function(ev)
+		run(sim, { target }, 0, 14, function(ev) -- (2026-11-22) it sidesteps every third throw now
 			if ev.k == "aim" and ev.e == s.id then
 				aimed = true
 			elseif ev.k == "shot" and ev.e == s.id and ev.style == 4 then

@@ -1235,15 +1235,27 @@ return {
 		boss = {
 			phases = { 0.84, 0.67 },
 			first = 2.5,
-			gap = { 2.6, 2.0, 1.5 },
+			gap = { 1.6, 1.4, 1.1 }, -- after the opening (the dash's stuck or the cyclone's dizzy time)
 			breakFor = 1.8,
 			afterBreak = 0.8,
 			drones = { phase = 2, kind = "SparkDrone", count = 2, dmg = 0.1 },
 			attacks = {
-				dash = { length = 56, width = 8, warn = 1.0, warnFast = 0.75, hurt = 0.1, spread = 22 },
+				-- the dash stops `past` studs beyond the hero (at least `min`, at most `length`) and sticks: `stuck` s open
+				dash = {
+					length = 56,
+					min = 18,
+					past = 8,
+					width = 8,
+					warn = 1.0,
+					warnFast = 0.75,
+					hurt = 0.1,
+					spread = 22,
+					stuck = 2.4,
+				},
 				rain = { count = 4, spread = 11, r = 6, warn = 1.25, hurt = 0.08 },
-				cyclone = { r = 15, warn = 1.1, hurt = 0.1 },
+				cyclone = { r = 15, warn = 1.1, hurt = 0.1, dizzy = 1.6 },
 			},
+			exposed = 1.5, -- hits in an opening deal 1.5 times
 			-- each phase break's name card: Skylance's name with the phase's word, its line under it (DRAFT words)
 			lines = {
 				[2] = "You're quick. I'm QUICKER.",

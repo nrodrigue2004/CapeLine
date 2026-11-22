@@ -11,7 +11,7 @@ return function(T: any)
 
 	-- the first weapon with all four skills
 	local wid
-	for id, rows in W.skills do
+	for id, _rows in W.skills do
 		if A.list["W" .. id .. "V"] and (wid == nil or id < wid) then
 			wid = id
 		end

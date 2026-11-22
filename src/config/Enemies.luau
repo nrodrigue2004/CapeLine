@@ -767,13 +767,15 @@ return {
 		speed = 26,
 		aggro = 130,
 		attackRange = 100,
-		keep = { min = 28, max = 70 },
+		-- (nate 2026-11-22: "teleports behind you ... It's not fun") it lets a hero close in (it was 28 to 70 and
+		-- backed off every time it was reached) and throws every 1.8 s, planted for 0.9 s after each throw
+		keep = { min = 12, max = 55 },
 		turnRate = 360,
-		-- a short sighting line (0.8 s, the last 0.25 s locked), a spear, and again 1.4 s later
-		aim = { time = 0.8, lock = 0.25, every = 1.4 },
+		-- a short sighting line (0.8 s, the last 0.25 s locked), a spear, and again 1.8 s later
+		aim = { time = 0.8, lock = 0.25, every = 1.8 },
 		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.1 },
 		shotStyle = 4,
-		dash = { dist = 16 }, -- after each throw it dashes 16 studs to one side
+		dash = { dist = 12, every = 3, plant = 0.9 }, -- every third throw a 12-stud sidestep; planted 0.9 s after each
 		coeff = 0.8,
 		mitigation = 0.05,
 		ccResist = 0.4,
@@ -909,7 +911,7 @@ return {
 		aim = { time = 0.8, lock = 0.25, every = 1.4 },
 		fire = { shotSpeed = 190, shotRadius = 3.5, coeff = 2.1 },
 		shotStyle = 4,
-		dash = { dist = 22 }, -- a racer's sidestep: further than Skylance's
+		dash = { dist = 22, every = 2, plant = 0.6 }, -- a racer's sidestep: further than Skylance's, every other throw
 		coeff = 0.8,
 		mitigation = 0.05,
 		ccResist = 0.4,
@@ -1365,11 +1367,11 @@ return {
 					speed = 22,
 					aggro = 120,
 					attackRange = 100,
-					keep = { min = 26, max = 70 },
+					keep = { min = 14, max = 60 }, -- lets a hero close in (2026-11-22: no endless backing off)
 					turnRate = 360,
-					aim = { time = 0.7, lock = 0.25, every = 1.5 },
+					aim = { time = 0.7, lock = 0.25, every = 1.7 },
 					fire = { shotSpeed = 210, shotRadius = 3, coeff = 2.1 },
-					dash = { dist = 14 },
+					dash = { dist = 12, every = 2, plant = 0.7 },
 					coeff = 0.8,
 				},
 				lobber = {

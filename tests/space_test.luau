@@ -105,7 +105,7 @@ return function(T)
 				local b = SpaceLayout.back(S, i)
 				check(SpaceLayout.zoneAt(S, b.x, b.y, b.z) == i, w.id .. ": its return ring is on it")
 				-- far from the city and each other
-				local gx, _, gz = SpaceLayout.ground(S, i)
+				local gx, _, _gz = SpaceLayout.ground(S, i)
 				check(
 					math.abs(gx) - w.zone.half > Config.City.mapSize / 2 + 2000,
 					w.id .. " is far off the city map"

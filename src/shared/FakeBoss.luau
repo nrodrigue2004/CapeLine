@@ -8,6 +8,10 @@
 --   phase 1 LANCE DASH (a lane drawn from Skylance through the hero: it streaks down it), phase 2 SPEAR RAIN
 --   (rings round the hero, one on them) between dashes, with a pair of Spark Drones called in, and phase 3 the
 --   CYCLONE (a ring round itself: stay out of melee) and a twin LANCE DASH, faster.
+-- * Openings (nate 2026-11-22: "Get a few hits in, teleports behind you ... It's not fun"): a LANCE DASH ends a few
+--   studs past the hero with the spear stuck in the floor and a CYCLONE leaves it dizzy; either way it stands
+--   still for `open` s taking more damage (OpeningService: stun, EnemyService.expose, an OPENING! word). Its own
+--   sidestep is off for the fight, so it never blinks away mid-combo.
 -- * A phase break (its health falls past a phase line) is a moment: Skylance can't be hurt for `breakFor` s and
 --   shouts its line, the device cuts an impact frame and a name card; the fight ends, as before, when its face
 --   cracks to metal (FakeRules: half its health), then the swarm and Lodestar's rescue.
@@ -27,6 +31,7 @@ export type Attack = {
 	width: number?,
 	hurt: number, -- a strike's damage as a fraction of the hero's max health
 	dash: { number }?, -- lines: where Skylance ends its dash { x, z }
+	open: number?, -- after it lands, Skylance is open this long (stuck or dizzy; hits deal `exposed` times)
 }
 
 export type State = {
@@ -96,6 +101,10 @@ function FakeBoss.attack(
 			table.insert(dirs, { ux * c - uz * s, ux * s + uz * c })
 		end
 		local d = dirs[1]
+		-- (nate 2026-11-22: "teleports behind you ... It's not fun") the dash ends a few studs past the hero, not
+		-- far behind them, and its spear sticks in the floor there: Skylance is stuck, the opening to punish it
+		local reach = math.sqrt((hx - bx) ^ 2 + (hz - bz) ^ 2) + (D.past or 0)
+		local len = math.clamp(reach, D.min or 0, D.length)
 		return {
 			id = "LanceDash",
 			shape = "lines",
@@ -104,10 +113,11 @@ function FakeBoss.attack(
 			x = bx,
 			z = bz,
 			points = dirs,
-			length = D.length,
+			length = len,
 			width = D.width,
 			hurt = D.hurt,
-			dash = { bx + d[1] * D.length, bz + d[2] * D.length },
+			dash = { bx + d[1] * len, bz + d[2] * len },
+			open = D.stuck,
 		}
 	end
 	if phase == 1 then
@@ -135,7 +145,16 @@ function FakeBoss.attack(
 	end
 	if turn % 2 == 1 then
 		local C = A.cyclone
-		return { id = "Cyclone", shape = "ring", warn = C.warn, r = C.r, x = bx, z = bz, hurt = C.hurt }
+		return {
+			id = "Cyclone",
+			shape = "ring",
+			warn = C.warn,
+			r = C.r,
+			x = bx,
+			z = bz,
+			hurt = C.hurt,
+			open = C.dizzy, -- it spins itself dizzy
+		}
 	end
 	return dash(A.dash.spread)
 end
@@ -204,7 +223,7 @@ function FakeBoss.step(
 		st.turn += 1
 		local a = FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u)
 		st.pending = { at = now + a.warn, attack = a }
-		st.nextAt = now + a.warn + B(Config).gap[st.phase]
+		st.nextAt = now + a.warn + (a.open or 0) + B(Config).gap[st.phase]
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out

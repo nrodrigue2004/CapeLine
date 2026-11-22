@@ -238,6 +238,24 @@ function EnemyService.tune(
 	end
 end
 
+-- An opening on a robot (a boss script's stuck spear): stunned for `time` s and taking `mult` times damage
+function EnemyService.expose(id: number, time: number, mult: number)
+	local e = sim.byId[id]
+	if e and e.alive then
+		e.exposedUntil = sim.now + time
+		e.exposedMult = mult
+		EnemySim.applyStatus(sim, id, "stun", time)
+	end
+end
+
+-- A story boss script drives this robot's big moves: its own sidestep is off
+function EnemyService.holdDash(id: number, on: boolean)
+	local e = sim.byId[id]
+	if e then
+		e.noDash = on or nil
+	end
+end
+
 function EnemyService.untouchable(id: number): boolean
 	local e = sim.byId[id]
 	return e ~= nil and e.untouchable == true
