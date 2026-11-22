@@ -517,6 +517,61 @@ return {
 				foot = { 3, 3, 0 },
 				pieces = { StalactiteLongRock = { { 104, 96, 92 }, "Rock", false } },
 			},
+			-- the hangouts' furniture (EL 737, Lane B 2026-11-22; Shared.HangoutLayout places them, the server keeps
+			-- their seats and collision as plain parts under them)
+			Jukebox = {
+				tier = 2,
+				foot = { 4, 3, 0 },
+				pieces = {
+					JukeBody = { { 140, 36, 56 }, "SmoothPlastic", false },
+					JukeTrim = { { 210, 214, 222 }, "Metal", false },
+					JukeGlow = { { 255, 190, 90 }, "Neon", false, 0.1 },
+				},
+			},
+			DinerBooth = {
+				tier = 2,
+				foot = { 6, 11, 0 },
+				pieces = {
+					BoothSeat = { { 220, 52, 64 }, "SmoothPlastic", false },
+					BoothBase = { { 236, 232, 224 }, "SmoothPlastic", false },
+					BoothTable = { { 245, 240, 228 }, "SmoothPlastic", false },
+					BoothChrome = { { 205, 210, 218 }, "Metal", false },
+				},
+			},
+			Stool = {
+				tier = 2,
+				foot = { 2, 2, 0 },
+				pieces = {
+					StoolSeat = { { 205, 48, 58 }, "SmoothPlastic", false },
+					StoolPost = { { 205, 210, 218 }, "Metal", false },
+				},
+			},
+			PoolTable = {
+				tier = 2,
+				foot = { 7, 12, 0 },
+				pieces = {
+					PoolFelt = { { 34, 112, 66 }, "Fabric", false },
+					PoolWood = { { 92, 56, 34 }, "Wood", false },
+					PoolTrim = { { 24, 22, 22 }, "SmoothPlastic", false },
+				},
+			},
+			PingPong = {
+				tier = 2,
+				foot = { 5, 9, 0 },
+				pieces = {
+					PingTop = { { 30, 104, 70 }, "SmoothPlastic", false },
+					PingLines = { { 246, 246, 246 }, "SmoothPlastic", false },
+					PingFrame = { { 34, 34, 40 }, "Metal", false },
+				},
+			},
+			Couch = {
+				tier = 2,
+				foot = { 8, 4, 0 },
+				pieces = {
+					CouchBody = { { 46, 92, 180 }, "Fabric", false },
+					CouchCushion = { { 74, 130, 226 }, "Fabric", false },
+				},
+			},
 			WeaponRack = {
 				tier = 2,
 				foot = { 1, 16, 0 },

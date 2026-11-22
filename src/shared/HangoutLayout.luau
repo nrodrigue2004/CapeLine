@@ -246,8 +246,24 @@ local function light(b: B, x: number, y: number, z: number, range: number, color
 end
 
 -- A seat: a cushion the hero sits on (seat = true: a Roblox Seat), facing ry (0 faces -z)
-local function seat(b: B, x: number, y: number, z: number, w: number, d: number, color: any, ry: number)
-	put(b, "seat", x, y, z, w, 0.8, d, color, { seat = true, ry = ry, mat = "Fabric" })
+local function seat(
+	b: B,
+	x: number,
+	y: number,
+	z: number,
+	w: number,
+	d: number,
+	color: any,
+	ry: number,
+	art: string?
+)
+	put(b, "seat", x, y, z, w, 0.8, d, color, { seat = true, ry = ry, mat = "Fabric", art = art })
+end
+
+-- (dx, dz) turned by ry degrees (0 faces -z, as CFrame.Angles(0, ry, 0))
+local function rot(dx: number, dz: number, ry: number): (number, number)
+	local a = math.rad(ry)
+	return dx * math.cos(a) + dz * math.sin(a), -dx * math.sin(a) + dz * math.cos(a)
 end
 
 local INK = { 26, 26, 32 }
@@ -349,33 +365,42 @@ local function counter(b: B, st: any, width: number, top: any, front: any): numb
 end
 
 -- A stool in front of the counter
-local function stool(b: B, x: number, z: number, cushion: any)
-	put(b, "stoolLeg", x, 1.2, z, 0.5, 2.4, 0.5, CHROME, { mat = "Metal", deco = true })
-	seat(b, x, 2.8, z, 1.8, 1.8, cushion, 180)
+-- (art: the city kit's Blender piece drawn over these boxes on the device; the server hides the boxes once that
+-- mesh is imported and keeps the seat and the collision)
+local function stool(b: B, x: number, z: number, cushion: any, ry: number?)
+	put(b, "stoolLeg", x, 1.2, z, 0.5, 2.4, 0.5, CHROME, { mat = "Metal", deco = true, art = "Stool" })
+	seat(b, x, 2.8, z, 1.8, 1.8, cushion, ry or 180, "Stool")
+	prop(b, "Stool", x, z, ry or 180)
 end
 
 -- A booth along a side wall: a table between two benches (`side` -1 the west wall, 1 the east)
 local function booth(b: B, st: any, side: number, z: number)
 	local x = side * (st.size[1] / 2 - 4)
-	put(b, "table", x, 1.6, z, 6, 0.3, 3.4, CHROME, { mat = "Metal" })
-	put(b, "tableLeg", x, 0.8, z, 0.6, 1.6, 0.6, CHROME, { mat = "Metal", deco = true })
+	local A = { art = "DinerBooth" }
+	put(b, "table", x, 2.9, z, 6, 0.3, 3.4, CHROME, { mat = "Metal", art = "DinerBooth" })
+	put(b, "tableLeg", x, 1.4, z, 0.6, 2.8, 0.6, CHROME, { mat = "Metal", deco = true, art = "DinerBooth" })
 	for _, dz in { -3.4, 3.4 } do
-		put(b, "boothBase", x, 0.9, z + dz, 6, 1.8, 2.2, "trim")
-		put(b, "boothBack", x, 2.8, z + dz + (if dz > 0 then 1 else -1) * 1.0, 6, 3.8, 0.6, "trim")
-		seat(b, x, 2.2, z + dz, 6, 2.2, "trim", if dz > 0 then 0 else 180) -- facing the table
+		put(b, "boothBase", x, 0.95, z + dz, 6, 1.9, 2.2, "trim", A)
+		put(b, "boothBack", x, 2.45, z + dz + (if dz > 0 then 1 else -1) * 1.4, 6, 4.9, 0.6, "trim", A)
+		seat(b, x, 2.2, z + dz, 6, 2.2, "trim", if dz > 0 then 0 else 180, "DinerBooth") -- facing the table
 	end
+	prop(b, "DinerBooth", x, z, 0)
 end
 
 -- A jukebox against a wall at (x, z), facing ry
 local function jukebox(b: B, x: number, z: number, ry: number)
-	put(b, "jukebox", x, 2.6, z, 3.4, 5.2, 2.2, { 150, 40, 60 }, { ry = ry })
-	put(b, "jukeboxGlow", x, 3.6, z - (if ry == 0 then 1.15 else -1.15), 2.6, 2.4, 0.2, { 255, 180, 80 }, {
+	put(b, "jukebox", x, 2.9, z, 3.4, 5.8, 2.2, { 150, 40, 60 }, { ry = ry, art = "Jukebox" })
+	local gx, gz = rot(0, -1.15, ry)
+	put(b, "jukeboxGlow", x + gx, 3.6, z + gz, 2.6, 2.4, 0.2, { 255, 180, 80 }, {
 		neon = true,
 		deco = true,
 		ry = ry,
+		art = "Jukebox",
 	})
-	spot(b, "jukebox", x, 3, z + (if ry == 0 then -2.5 else 2.5))
-	light(b, x, 4, z, 10, { 255, 170, 90 })
+	local sx, sz = rot(0, -2.6, ry)
+	spot(b, "jukebox", x + sx, 3, z + sz)
+	light(b, x + gx, 4, z + gz, 10, { 255, 170, 90 })
+	prop(b, "Jukebox", x, z, ry)
 end
 
 -- A wall screen for a terminal on a side wall (side -1 west, 1 east) at z
@@ -409,11 +434,11 @@ function BUILD.diner(b: B, st: any)
 		"sign",
 		{ neon = true, sign = "SHAKES  PIE  BURGERS", deco = true }
 	)
-	for _, z in { -10, -2, 6 } do
+	for _, z in { -13, -2.5, 8 } do
 		booth(b, st, -1, z)
 		booth(b, st, 1, z)
 	end
-	jukebox(b, -st.size[1] / 2 + 3, st.size[3] / 2 - 3, 180)
+	jukebox(b, -st.size[1] / 2 + 3, st.size[3] / 2 - 3, 0)
 	screen(b, st, "boards", 1, st.size[3] / 2 - 6, "WEEKLY BOARDS")
 	prop(b, "FlowerTub", st.size[1] / 2 - 3, -st.size[3] / 2 + 3, 0)
 	prop(b, "WallClock", -st.size[1] / 2 + 0.5, -st.size[3] / 2 + 10, -90, 9)
@@ -438,19 +463,21 @@ function BUILD.bar(b: B, st: any)
 		{ 120, 200, 140 },
 		{ neon = true, deco = true }
 	)
-	put(b, "poolTable", -10, 1.8, -6, 7, 0.8, 12, { 30, 110, 60 }, { mat = "Fabric" })
-	put(b, "poolRim", -10, 1.6, -6, 8, 0.8, 13, DARKWOOD, { deco = true })
-	put(b, "poolLeg", -10, 0.7, -6, 5, 1.4, 10, DARKWOOD, { deco = true })
+	local P = { art = "PoolTable" }
+	put(b, "poolTable", -10, 2.25, -6, 6, 0.3, 11, { 30, 110, 60 }, { mat = "Fabric", art = "PoolTable" })
+	put(b, "poolRim", -10, 1.75, -6, 7, 0.7, 12, DARKWOOD, P)
+	put(b, "poolLeg", -10, 0.7, -6, 5, 1.4, 10, DARKWOOD, { deco = true, art = "PoolTable" })
+	prop(b, "PoolTable", -10, -6, 0)
 	light(b, -10, 8, -6, 14, { 255, 210, 140 })
+	-- high pub tables with bar stools
 	for _, t in { { 10, -8 }, { 15, 2 }, { 6, 4 } } do
-		put(b, "table", t[1], 2.4, t[2], 3.6, 0.3, 3.6, WOOD)
-		put(b, "tableLeg", t[1], 1.2, t[2], 0.6, 2.4, 0.6, DARKWOOD, { deco = true })
-		for _, o in { { 2.6, 0 }, { -2.6, 0 } } do
-			put(b, "stoolLeg", t[1] + o[1], 0.8, t[2], 0.5, 1.6, 0.5, DARKWOOD, { deco = true })
-			seat(b, t[1] + o[1], 1.9, t[2], 1.8, 1.8, { 150, 40, 40 }, if o[1] > 0 then 90 else -90)
+		put(b, "table", t[1], 3.7, t[2], 3.6, 0.3, 3.6, WOOD)
+		put(b, "tableLeg", t[1], 1.85, t[2], 0.6, 3.7, 0.6, DARKWOOD, { deco = true })
+		for _, o in { 2.7, -2.7 } do
+			stool(b, t[1] + o, t[2], { 150, 40, 40 }, if o > 0 then 90 else -90)
 		end
 	end
-	jukebox(b, st.size[1] / 2 - 3, -st.size[3] / 2 + 3, 0)
+	jukebox(b, st.size[1] / 2 - 3, -st.size[3] / 2 + 3, 180)
 	screen(b, st, "contracts", -1, st.size[3] / 2 - 8, "SYNDICATE JOBS")
 	screen(b, st, "squads", -1, -st.size[3] / 2 + 10, "CREWS")
 	screen(b, st, "boards", 1, st.size[3] / 2 - 8, "WEEKLY BOARDS")
@@ -466,18 +493,31 @@ function BUILD.rec(b: B, st: any)
 	-- the couches round the big screen on the west wall
 	screen(b, st, "boards", -1, 0, "WEEKLY BOARDS")
 	for _, z in { -6, 6 } do
-		put(b, "couch", -10, 1.0, z, 3.2, 2, 8, "trim", { mat = "Fabric" })
-		put(b, "couchBack", -8.4, 2.6, z, 0.8, 3.2, 8, "trim", { mat = "Fabric", deco = true })
-		seat(b, -10.2, 2.2, z, 7, 2.6, { 70, 140, 240 }, 90)
+		put(b, "couch", -10, 0.75, z, 3.2, 1.5, 8, "trim", { mat = "Fabric", art = "Couch" })
+		put(
+			b,
+			"couchBack",
+			-8.85,
+			2.0,
+			z,
+			0.9,
+			2.6,
+			8,
+			"trim",
+			{ mat = "Fabric", deco = true, art = "Couch" }
+		)
+		seat(b, -10.25, 1.5, z, 7, 2.4, { 70, 140, 240 }, 90, "Couch")
+		prop(b, "Couch", -10, z, 90)
 	end
 	put(b, "rug", -17, 0.05, 0, 10, 0.1, 22, { 230, 210, 120 }, { deco = true, mat = "Fabric" })
 	-- the ping-pong table, the boards
-	put(b, "pingPong", 10, 2.4, -4, 5, 0.3, 9, { 40, 120, 70 })
-	put(b, "pingPongNet", 10, 2.9, -4, 5.4, 0.8, 0.1, { 245, 245, 245 }, { deco = true })
-	put(b, "pingPongLeg", 10, 1.2, -4, 3.6, 2.4, 6, INK, { deco = true })
+	put(b, "pingPong", 10, 2.5, -4, 5, 0.2, 9, { 40, 120, 70 }, { art = "PingPong" })
+	put(b, "pingPongNet", 10, 2.9, -4, 5.4, 0.6, 0.1, { 245, 245, 245 }, { deco = true, art = "PingPong" })
+	put(b, "pingPongLeg", 10, 1.2, -4, 3.6, 2.4, 6, INK, { deco = true, art = "PingPong" })
+	prop(b, "PingPong", 10, -4, 0)
 	screen(b, st, "contracts", 1, st.size[3] / 2 - 10, "VIGIL CALLS")
 	screen(b, st, "squads", 1, -st.size[3] / 2 + 10, "TEAM UP")
-	jukebox(b, -st.size[1] / 2 + 3, st.size[3] / 2 - 3, 180)
+	jukebox(b, -st.size[1] / 2 + 3, st.size[3] / 2 - 3, 0)
 	prop(b, "VendingMachine", st.size[1] / 2 - 2.5, 4, -90)
 	prop(b, "Planter", -st.size[1] / 2 + 3, -st.size[3] / 2 + 3, 0)
 	prop(b, "WallClock", 0, st.size[3] / 2 - 0.5, 0, 9)

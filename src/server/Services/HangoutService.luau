@@ -13,7 +13,9 @@
 -- * The jukebox: one shared track per room (the room's Track attribute; the device's MusicPlan plays it).
 -- * Terminals: the weekly boards and squads open the device's panels (Terminal attribute, as in the Hero Hall);
 --   the Contract Board opens here (ContractService.openAt).
--- PLACEHOLDER ART: the rooms and their furniture are plain parts until a Blender pass (Tasks.md).
+-- The furniture (jukeboxes, booths, stools, the pool and ping-pong tables, couches) is the city kit's Blender props
+-- (art/blender/street.py), drawn on each device over invisible seats and collision boxes.
+-- PLACEHOLDER ART: the rooms' shells, counters, screens, exhibits and the street doors are plain parts (Tasks.md).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -80,6 +82,29 @@ local function label(p: BasePart, text: string, face: Enum.NormalId, color: Colo
 	g.Parent = p
 end
 
+-- Is a city kit prop's Blender art imported (every piece in ReplicatedStorage.Art.Street)? Then the device draws
+-- it (HangoutClient through CityProps) and its stand-in boxes here go invisible, keeping their seats and collision.
+local artMemo: { [string]: boolean } = {}
+local function artReady(name: string): boolean
+	if artMemo[name] ~= nil then
+		return artMemo[name]
+	end
+	local def = Config.City.kit.props[name]
+	local art = ReplicatedStorage:FindFirstChild("Art")
+	local street = art and art:FindFirstChild("Street")
+	local ok = def ~= nil and street ~= nil
+	if ok then
+		for piece in def.pieces do
+			if not (street :: Instance):FindFirstChild(piece, true) then
+				ok = false
+				break
+			end
+		end
+	end
+	artMemo[name] = ok
+	return ok
+end
+
 local function makeBox(parent: Instance, b: { [string]: any }): BasePart
 	local p: BasePart = if b.seat then Instance.new("Seat") else Instance.new("Part")
 	p.Name = b.kind
@@ -96,6 +121,10 @@ local function makeBox(parent: Instance, b: { [string]: any }): BasePart
 	p.CanTouch = b.seat == true
 	if b.kind == "door" then
 		p.Transparency = 0.35
+	end
+	if b.art and artReady(b.art) then
+		p.Transparency = 1
+		p.CastShadow = false
 	end
 	if b.sign then
 		local face = Enum.NormalId.Front -- -z: a room faces its door from the back wall's signs
