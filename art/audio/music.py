@@ -567,6 +567,118 @@ def boss_horn():
     return y[:n]
 
 
+# -- the orchestral stingers (2026-11-22, Lane B; nate: "need better sounds badly" and "MORE ORCHESTRA"): the reward
+# and story moments that were piano phrases (build.py's Ui atlas) are played by the same orchestra as the music, in the
+# hero key (C) or the villain key (D minor). (A chain's end, questDone, keeps its jingle under the victory sting.) Each is a one-shot (no loop wrap); Config.Audio.orchestral points those
+# rows at these regions ("orch_<row>"), and the Ui atlas clips stay for the rows not listed.
+def sting(beats, build, target=-13.0, room=1.4, mix=0.24, bpm=132):
+    O = Orch(bpm, 1, tail=0.1)
+    O.T.len = beats * O.b + 1.6  # room for the ring-out; the wrap at the end is near silence
+    n = int((O.T.len + 0.1) * SR)
+    O.T.L, O.T.R = np.zeros(n), np.zeros(n)
+    build(O)
+    y = O.render(room, mix, target)
+    f = int(0.5 * SR)
+    y[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
+    return y
+
+
+def _level_up(O):  # a rising trumpet arpeggio to a full C chord, timpani and crash, glock sparkle
+    for i, m in enumerate((60, 64, 67, 72)):
+        O.n("trumpetStac", m, i * 0.25, 0.3, -6, 0.1 * i - 0.15)
+    O.ch("trumpet", [72, 76, 79], 1.0, 2.2, -5, 0.1, rel=0.5)
+    O.ch("horn", [55, 60, 64], 1.0, 2.2, -7, -0.2, rel=0.5)
+    O.n("trombone", 48, 1.0, 2.2, -6, 0, rel=0.5)
+    O.ch("violins", [76, 79, 84], 1.0, 2.2, -10, 0.3, rel=0.5)
+    O.hit("timpMid", 1.0, -4)
+    O.hit("crash", 1.0, -10, 0.4)
+    for i, m in enumerate((84, 88, 91, 96)):
+        O.n("glock", m, 1.0 + i * 0.18, 1, -12, 0.4)
+
+
+def _boss_defeated(O):  # a timpani roll into the whole orchestra on C, gong and crash, then a second, higher chord
+    roll = orch.hit("timpRoll")[: int(0.8 * SR)] * np.linspace(0.3, 1, int(0.8 * SR))
+    O.T.put(roll, 0.0, -6)
+    O.choir([48, 55, 60, 64], 1.4, 3.0, -12, 0, "ah")
+    for at, top in ((1.4, 72), (2.6, 79)):
+        O.ch("trumpet", [top, top + 4, top + 7], at, 2.4 if at > 2 else 1.2, -6, 0.1, rel=0.7)
+        O.ch("horn", [55, 60, 64], at, 2.4 if at > 2 else 1.2, -8, -0.2, rel=0.7)
+        O.ch("trombone", [43, 48, 55], at, 2.4 if at > 2 else 1.2, -7, 0, rel=0.7)
+        O.n("tuba", 36, at, 2.4 if at > 2 else 1.2, -7, 0, rel=0.7)
+        O.ch("violins", [top + 4, top + 12], at, 2.4 if at > 2 else 1.2, -10, 0.3, rel=0.7)
+    O.hit("gong", 1.4, -8)
+    O.hit("bassDrum", 1.4, -3)
+    O.hit("crash", 2.6, -8, 0.4)
+    O.hit("timpLow", 2.6, -4)
+
+
+def _incident_clear(O):  # horns and strings rise three notes to a bright chord
+    for i, m in enumerate((60, 64, 67)):
+        O.n("hornStac", m, i * 0.33, 0.4, -7, -0.1)
+        O.n("violinsSpic", m + 12, i * 0.33, 0.4, -10, 0.25)
+    O.ch("horn", [60, 64, 67], 1.0, 1.8, -8, -0.1, rel=0.5)
+    O.ch("violins", [72, 76, 79, 84], 1.0, 1.8, -10, 0.25, rel=0.5)
+    O.hit("timpHigh", 1.0, -8)
+    O.n("glock", 84, 1.0, 1, -12, 0.4)
+
+
+def _rescue(O):  # a harp glissando up into a warm string chord and a flute note
+    for i, m in enumerate((60, 62, 64, 67, 69, 72, 74, 76, 79, 84)):
+        O.n("harp", m, i * 0.07, 1.2, -8, -0.3 + 0.06 * i)
+    O.ch("violins", [72, 76, 79], 0.75, 1.8, -11, 0.2, rel=0.6)
+    O.ch("violas", [60, 64], 0.75, 1.8, -12, -0.1, rel=0.6)
+    O.n("flute", 84, 0.75, 1.6, -10, 0.3, rel=0.5)
+
+
+def _reward_small(O):  # glock and flute arpeggio over a pizzicato (mentor rewards, badges, board titles)
+    for i, m in enumerate((72, 76, 79, 84)):
+        O.n("glock", m + 12, i * 0.2, 1, -10, 0.3)
+        O.n("fluteStac", m, i * 0.2, 0.3, -10, -0.2)
+    O.ch("violinsPizz", [60, 64, 67], 0.0, 1, -10, 0)
+    O.ch("horn", [60, 64, 67], 0.8, 1.6, -11, -0.1, rel=0.5)
+
+
+def _contest_win(O):  # two trumpet calls and a crash
+    O.ch("trumpetStac", [67, 72], 0.0, 0.3, -7, 0.1)
+    O.ch("trumpetStac", [67, 72], 0.5, 0.3, -7, 0.1)
+    O.ch("trumpet", [72, 76, 79], 1.0, 1.8, -6, 0.1, rel=0.5)
+    O.ch("trombone", [48, 55], 1.0, 1.8, -8, 0, rel=0.5)
+    O.hit("crash", 1.0, -10, 0.4)
+    O.hit("timpMid", 1.0, -6)
+
+
+def _pass_tier(O):  # a quick pizzicato climb and a glock ping (a Hero Pass tier)
+    for i, m in enumerate((60, 64, 67, 72, 76)):
+        O.n("violinsPizz", m, i * 0.15, 0.5, -9, -0.2 + 0.1 * i)
+    O.n("glock", 96, 0.75, 1, -11, 0.3)
+    O.ch("horn", [64, 67, 72], 0.75, 1.2, -12, 0, rel=0.4)
+
+
+def _quest_villain(O):  # the villain's name: low brass on D minor, a timpani hit and tremolo strings
+    O.T.put(orch.hit("timpLow"), 0.0, -3)
+    O.hit("bassDrum", 0.0, -5)
+    O.ch("trombone", [38, 45, 50], 0.0, 2.6, -5, 0, rel=0.8)
+    O.n("tuba", 26, 0.0, 2.6, -6, 0, rel=0.8)
+    O.ch("violinsTrem", [62, 65, 69], 0.1, 2.4, -12, 0.3, rel=0.8)
+    O.ch("celli", [38, 45], 0.0, 2.6, -10, -0.3, rel=0.8)
+    O.choir([50, 57, 62], 0.2, 2.2, -14, 0, "oh")
+
+
+def _quest_encore(O):  # the villain comes back: two low brass stabs
+    for at in (0.0, 0.6):
+        O.ch("tromboneStac", [38, 45, 50], at, 0.5, -5, 0)
+        O.n("tubaStac", 26, at, 0.5, -6, 0)
+        O.hit("timpLow", at, -5)
+    O.ch("horn", [50, 53, 57], 1.2, 1.6, -9, 0, rel=0.6)
+    O.hit("crashSoft", 1.2, -14, 0.4)
+
+
+STINGS = [("levelUp", 3.4, _level_up), ("bossDefeated", 5.2, _boss_defeated),
+          ("incidentClear", 2.8, _incident_clear), ("rescue", 2.6, _rescue), ("mentorReward", 2.4, _reward_small),
+          ("badgeEarned", 2.4, _reward_small), ("boardReward", 2.4, _reward_small), ("contestWin", 2.8, _contest_win),
+          ("passTier", 2.0, _pass_tier), ("questVillain", 2.8, _quest_villain), ("questEncore", 2.8, _quest_encore)]
+
+
 def main():
     if len(sys.argv) < 2:
         print("usage: python3 -I art/audio/music.py <download root>")
@@ -576,6 +688,7 @@ def main():
               ("victory", victory(), False), ("combat", combat_theme(), True), ("mission", mission_theme(), True),
               ("chase", chase_theme(), True), ("ceremony", ceremony_theme(), True), ("deep", deep_theme(), True),
               ("hq", hq_theme(), True), ("bossHorn", boss_horn(), False)]
+    tracks += [("orch_" + name, sting(beats, fn), False) for name, beats, fn in STINGS]
     if dsp.MISSING:
         print("music.py: missing", sorted(dsp.MISSING))
         return 1

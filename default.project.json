@@ -17,6 +17,7 @@
         "Activity": { "$path": "art/models/Activity.rbxm" },
         "Arms": { "$path": "art/models/Arms.rbxm" },
         "Cosplay": { "$path": "art/models/Cosplay.rbxm" },
+        "Anime": { "$path": "art/models/Anime.rbxm" },
         "Backs": { "$path": "art/models/Backs.rbxm" },
         "Belts": { "$path": "art/models/Belts.rbxm" },
         "Bodies": { "$path": "art/models/Bodies.rbxm" },

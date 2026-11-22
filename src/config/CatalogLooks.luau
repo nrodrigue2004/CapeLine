@@ -115,5 +115,11 @@ return {
 		{ "Stubble Beard [Black]", 13895617178 },
 		{ "Fancy Moustache", 14874478651 },
 		{ "Red Down Facing Moustache", 16780013894 },
+		-- 2026-11-22 (Lane B, Everything Left 99): four more, found by Claude, checked as face accessories (type 42)
+		-- through Open Cloud asset delivery
+		{ "Villain Moustache", 13926442827 },
+		{ "Gentleman's White Moustache", 7292238066 },
+		{ "Captain's Beard Black", 7435964657 },
+		{ "Short Goatee", 99780978803702 },
 	},
 }

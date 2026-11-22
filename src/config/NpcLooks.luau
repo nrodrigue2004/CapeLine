@@ -219,6 +219,17 @@ return {
 		Morrow = { clothes = 124073096104760, face = 0 }, -- a stage tuxedo lined in violet, mirror shards and card suits
 		Clawback = { clothes = 118389979001189, face = 0 }, -- a mustard repo jumpsuit, charcoal panels, the hook mark
 		Gale = { clothes = 93321209543915, face = 0 }, -- a teal fighter's sash top with wind swirls, black hakama
+		-- the one-side chains (2026-11-22): Night Shift (Vigil) and The Double Cross (Syndicate)
+		Rosa = { clothes = 79350996291205, face = 0 }, -- teal night-shift scrubs, the St. Brigid's cross, white clogs
+		Tilly = { clothes = 84114825692447, face = 0 }, -- a two-tone cherry and cream driver's jacket, the dice patch
+		NightDoctor = { clothes = 140410728977396, face = 0 }, -- a black surgeon's coat, violet piping, glowing Spark vials
+		MarshalBrass = { clothes = 126803213811053, face = 0 }, -- a bounty marshal's leather coat, tin star, cuff bandolier
+		Penny = { clothes = 134443093138468, face = 0 }, -- a pink varsity jacket with white sleeves, the fan club's star on the back
+		Juniper = { clothes = 134064310606357, face = 0 }, -- a mustard keeper's jumper with a navy wave band, a red kerchief, rubber boots
+		Roxy = { clothes = 108495229179496, face = 0 }, -- a magenta velvet tuxedo jacket, black satin lapels, the gold microphone brooch
+		Superfan = { clothes = 99064329705063, face = 0 }, -- a home-made blue and gold hero suit, a lopsided felt star, stitches showing
+		Wrecker = { clothes = 128004179105911, face = 0 }, -- an olive oilskin salvage coat over a diver's rig, rope coil, rubber waders
+		Glitterbomb = { clothes = 116499084160760, face = 0 }, -- a hot pink sequinned stage suit, gold sparkle bursts, white gloves
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

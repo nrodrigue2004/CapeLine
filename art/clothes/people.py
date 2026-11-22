@@ -1425,6 +1425,260 @@ def skylance():
     return s.im, p.im
 
 
+def rosa():
+    """Nurse Rosa: teal hospital scrubs (a v-neck top with a chest pocket of pens and a penlight, the St. Brigid's
+    cross badge in white), a cardigan's grey cuffs for the night shift, a wrist watch, scrub trousers, white
+    clogs."""
+    s, p = T(), T()
+    teal = (70, 170, 165)
+    top(s, teal, LOWER - 2)
+    s.limb_band((150, 150, 158), LOWER - 12, LOWER - 2)
+    fx, fy, _, _ = front()
+    vneck(s, shade(teal, 0.8), 30, 22)
+    pocket(s, fx + 82, fy + 34, 26, 22, teal)
+    for k, col in enumerate(((40, 80, 200), DARK, (230, 230, 236))):
+        s.d.rectangle([fx + 86 + k * 6, fy + 26, fx + 89 + k * 6, fy + 38], fill=col)
+    s.d.ellipse([fx + 20, fy + 32, fx + 44, fy + 56], fill=WHITE, outline=DARK)
+    s.d.rectangle([fx + 30, fy + 36, fx + 34, fy + 52], fill=(200, 50, 60))
+    s.d.rectangle([fx + 24, fy + 42, fx + 40, fy + 46], fill=(200, 50, 60))
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 46, by + 32, bx + 82, by + 68], fill=WHITE)
+    s.d.rectangle([bx + 60, by + 38, bx + 68, by + 62], fill=(200, 50, 60))
+    s.d.rectangle([bx + 52, by + 46, bx + 76, by + 54], fill=(200, 50, 60))
+    legs(p, teal, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, _ = slots["F"]
+        p.d.line([(x + w // 2, y + 4), (x + w // 2, y + HAND - 12)], fill=shade(teal, 0.85), width=2)
+    shoes(p, WHITE, HAND - 8, (200, 200, 206))
+    return s.im, p.im
+
+
+def tilly():
+    """Tilly Two-Tone: a getaway driver's two-tone jacket, cherry red on the right and cream on the left down the
+    middle, racing stripes on the sleeves, a dice patch on the back, grease-black jeans, high tops."""
+    s, p = T(), T()
+    red, cream = (200, 40, 50), (240, 226, 196)
+    top(s, red)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 64, fy, fx + 128, fy + UT_PX], fill=cream)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx, by, bx + 64, by + UT_PX], fill=cream)
+    x, y, w, _ = LEFT["F"]
+    s.d.rectangle([x, y, x + w, y + HAND], fill=cream)
+    for slots, stripe in ((RIGHT, cream), (LEFT, red)):
+        for sd in SIDES4:
+            x, y, w, _ = slots[sd]
+            s.d.rectangle([x + w // 2 - 5, y, x + w // 2 + 5, y + HAND], fill=stripe)
+    s.d.line([(fx + 64, fy + 20), (fx + 64, fy + UT_PX)], fill=STEEL, width=4)
+    lapels(s, shade(red, 0.8), 20, 20, (40, 40, 44))
+    s.d.rounded_rectangle([bx + 44, by + 34, bx + 84, by + 74], 6, fill=WHITE, outline=DARK, width=3)
+    for dx, dy in ((54, 44), (74, 64), (64, 54)):
+        s.d.ellipse([bx + dx - 4, by + dy - 4, bx + dx + 4, by + dy + 4], fill=DARK)
+    sash(s, (40, 40, 44), UT_PX - 10, 10)
+    legs(p, (40, 44, 58), HAND - 10)
+    shoes(p, (200, 40, 50), HAND - 10, WHITE)
+    return s.im, p.im
+
+
+def night_doctor():
+    """The Night Doctor (Dr. Vane): a long black surgeon's coat with a high collar and violet piping, a row of
+    glass Spark vials across the chest glowing violet, a silver hex clasp, gloves
+    black to the elbow, dark trousers and polished shoes."""
+    s, p = T(), T()
+    coat, violet = (28, 26, 34), (160, 90, 230)
+    top(s, coat)
+    s.limb_band(BLACK, HAND - 30, HAND)
+    fx, fy, _, _ = front()
+    lapels(s, shade(coat, 1.4), 60, 30, (60, 40, 80))
+    s.d.line([(fx + 34, fy), (fx + 64, fy + 60)], fill=violet, width=3)
+    s.d.line([(fx + 94, fy), (fx + 64, fy + 60)], fill=violet, width=3)
+    for k in range(5):
+        x0 = fx + 22 + k * 18
+        s.d.rounded_rectangle([x0, fy + 70, x0 + 10, fy + 92], 3, fill=(200, 150, 255), outline=(220, 220, 230))
+        s.d.rectangle([x0 + 2, fy + 66, x0 + 8, fy + 70], fill=STEEL)
+    s.d.line([(fx + 16, fy + 80), (fx + 112, fy + 80)], fill=(70, 60, 50), width=2)
+    s.d.regular_polygon((fx + 64, fy + 104, 8), 6, fill=(200, 200, 210), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.line([(bx + 64, by + 30), (bx + 64, by + UT_PX)], fill=violet, width=3)
+    legs(p, (36, 34, 44), HAND - 6)
+    p.outer_stripe(violet, 0, HAND - 6, 2)
+    shoes(p, (14, 14, 16), HAND - 6, (60, 60, 66))
+    return s.im, p.im
+
+
+def marshal_brass():
+    """Marshal Kane Brass: a bounty marshal's brown leather coat over a mustard waistcoat with brass buttons, a
+    tin star on the chest, a bandolier of brass cuffs (no guns), a wanted-poster patch on the back, dark denim and
+    tall riding boots."""
+    s, p = T(), T()
+    leather, mustard, brass = (110, 70, 40), (200, 160, 60), (220, 180, 80)
+    top(s, leather)
+    s.limb_band(shade(leather, 0.75), HAND - 14, HAND - 4)
+    fx, fy, _, _ = front()
+    lapels(s, shade(leather, 0.8), 70, 36, mustard)
+    buttons(s, fx + 64, fy + 46, 4, 14, brass, 4)
+    s.d.line([(fx + 12, fy + 4), (fx + 112, fy + UT_PX - 6)], fill=(60, 40, 24), width=10)
+    for k in range(5):
+        cx, cy = fx + 26 + k * 18, fy + 18 + k * 18
+        s.d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], outline=brass, width=3)
+    sx, sy = fx + 96, fy + 34
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = 12 if k % 2 == 0 else 5
+        pts.append((sx + math.cos(a) * r, sy + math.sin(a) * r))
+    s.d.polygon(pts, fill=(200, 205, 215), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 40, by + 24, bx + 88, by + 84], fill=(230, 210, 160), outline=(120, 90, 50), width=3)
+    s.d.rectangle([bx + 48, by + 32, bx + 80, by + 38], fill=(120, 90, 50))
+    s.d.ellipse([bx + 54, by + 44, bx + 74, by + 66], fill=(120, 90, 50))
+    s.d.rectangle([bx + 48, by + 72, bx + 80, by + 76], fill=(120, 90, 50))
+    legs(p, (50, 60, 90), HAND - 34)
+    belt(p, (60, 40, 24), brass)
+    shoes(p, (70, 44, 26), HAND - 34, (40, 26, 16))
+    return s.im, p.im
+
+
+def penny():
+    """Penny: the fan club president's pink varsity jacket with white sleeves, a big star patch (your fan club's
+    mark), a white tee, denim shorts over leggings, high tops."""
+    s, p = T(), T()
+    pink, blue = (240, 110, 170), (60, 110, 210)
+    top(s, pink)
+    for slots in (RIGHT, LEFT):
+        for sd in SIDES4:
+            x, y, w, _ = slots[sd]
+            s.d.rectangle([x, y, x + w, y + HAND], fill=WHITE)
+    s.limb_band(pink, HAND - 10, HAND)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 48, fy, fx + 80, fy + UT_PX], fill=WHITE)
+    s.d.line([(fx + 48, fy), (fx + 48, fy + UT_PX)], fill=shade(pink, 0.7), width=3)
+    s.d.line([(fx + 80, fy), (fx + 80, fy + UT_PX)], fill=shade(pink, 0.7), width=3)
+    sash(s, shade(pink, 0.75), UT_PX - 12, 12)
+    bx, by, _, _ = back()
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = 30 if k % 2 == 0 else 13
+        pts.append((bx + 64 + math.cos(a) * r, by + 56 + math.sin(a) * r))
+    s.d.polygon(pts, fill=(255, 220, 80), outline=DARK)
+    legs(p, (40, 40, 50), HAND - 10)
+    for slots in (RIGHT, LEFT):
+        for sd in SIDES4:
+            x, y, w, _ = slots[sd]
+            p.d.rectangle([x, y, x + w, y + 34], fill=blue)
+    shoes(p, WHITE, HAND - 10, (240, 110, 170))
+    return s.im, p.im
+
+
+def juniper():
+    """Juniper: a mustard cable-knit lighthouse keeper's jumper with a navy band of waves, a red kerchief, navy
+    work trousers, tall rubber boots."""
+    s, p = T(), T()
+    mustard, navy = (220, 170, 60), (40, 50, 100)
+    top(s, mustard)
+    overlay(s, cable_img(shade(mustard, 0.85)), 0.7)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy + 62, fx + 128, fy + 84], fill=navy)
+    for k in range(6):
+        wave(s.d, fx + 12 + k * 21, fy + 73, WHITE, 0.6, 3)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx, by + 62, bx + 128, by + 84], fill=navy)
+    s.limb_band(navy, HAND - 10, HAND)
+    s.d.polygon([(fx + 40, fy), (fx + 88, fy), (fx + 64, fy + 26)], fill=(200, 50, 50), outline=DARK)
+    legs(p, navy, HAND - 40)
+    shoes(p, (230, 190, 40), HAND - 40, (60, 50, 30))
+    return s.im, p.im
+
+
+def roxy():
+    """Roxy Rumour: a magenta velvet tuxedo jacket with black satin lapels, a gold microphone brooch, a black
+    blouse, black cigarette trousers with a magenta side stripe, black heels."""
+    s, p = T(), T()
+    mag = (190, 30, 100)
+    top(s, mag)
+    fx, fy, _, _ = front()
+    lapels(s, (24, 22, 26), 64, 36, (24, 22, 26))
+    buttons(s, fx + 64, fy + 76, 2, 14, GOLD, 4)
+    s.d.ellipse([fx + 92, fy + 24, fx + 104, fy + 36], fill=GOLD, outline=DARK)
+    s.d.rectangle([fx + 96, fy + 36, fx + 100, fy + 48], fill=GOLD)
+    s.limb_band((24, 22, 26), HAND - 12, HAND)
+    legs(p, (24, 22, 26), HAND - 6)
+    p.outer_stripe(mag, 0, HAND - 6, 4)
+    shoes(p, (14, 14, 16), HAND - 6, (190, 30, 100))
+    return s.im, p.im
+
+
+def superfan():
+    """The Superfan (Rex Archer): a home-made copy of a hero suit in blue and gold, the stitches showing, a
+    lopsided star on the chest cut from felt, a gold belt, blue tights with gold boots."""
+    s, p = T(), T()
+    blue, gold = (40, 100, 210), (240, 200, 60)
+    suit(s, blue)
+    fx, fy, _, _ = front()
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + 0.2 + k * math.pi / 5
+        r = 30 if k % 2 == 0 else 12
+        pts.append((fx + 64 + math.cos(a) * r, fy + 54 + math.sin(a) * r))
+    s.d.polygon(pts, fill=gold, outline=DARK)
+    for k in range(10):
+        s.d.line([(fx + 6 + k * 12, fy + 100), (fx + 12 + k * 12, fy + 100)], fill=WHITE, width=2)
+    s.limb_band(gold, HAND - 14, HAND)
+    for slots in (RIGHT, LEFT):
+        for sd in SIDES4:
+            x, y, w, _ = slots[sd]
+            s.d.line([(x + 4, y + 30), (x + w - 4, y + 30)], fill=WHITE, width=2)
+    legs(p, blue, HAND - 36)
+    belt(p, gold, (240, 240, 240))
+    shoes(p, gold, HAND - 36, shade(gold, 0.6))
+    return s.im, p.im
+
+
+def wrecker():
+    """The Wrecker: an olive oilskin salvage coat over a dark diver's rig, bronze buckles, a coil of rope across the
+    chest, a lantern hook on the belt, rubber waders."""
+    s, p = T(), T()
+    olive, rig, bronze = (90, 100, 50), (40, 44, 44), (180, 120, 40)
+    top(s, olive)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 40, fy, fx + 88, fy + UT_PX], fill=rig)
+    for k in range(3):
+        s.d.rectangle([fx + 40, fy + 30 + k * 28, fx + 52, fy + 38 + k * 28], fill=bronze)
+        s.d.rectangle([fx + 76, fy + 30 + k * 28, fx + 88, fy + 38 + k * 28], fill=bronze)
+    for k in range(6):
+        s.d.ellipse([fx + 8 + k * 18, fy + 6 + k * 16, fx + 24 + k * 18, fy + 22 + k * 16], outline=(200, 180, 130), width=3)
+    scuff(s, 21, 60)
+    legs(p, rig, HAND - 50)
+    belt(p, (60, 40, 24), bronze)
+    shoes(p, (50, 60, 40), HAND - 50, (30, 34, 24))
+    return s.im, p.im
+
+
+def glitterbomb():
+    """Glitterbomb: a hot pink sequinned stage suit, gold sparkle bursts on the chest and back, white gloves to the
+    elbow, pink tights and white boots."""
+    s, p = T(), T()
+    pink, gold = (240, 80, 170), (255, 220, 100)
+    suit(s, pink)
+    overlay(s, stars_img(7, 220, (255, 200, 240), gold), 0.8)
+    s.limb_band(WHITE, HAND - 34, HAND)
+    fx, fy, _, _ = front()
+    for cx, cy in ((fx + 64, fy + 54),):
+        for k in range(8):
+            a = k * math.pi / 4
+            s.d.line([(cx, cy), (cx + math.cos(a) * 28, cy + math.sin(a) * 28)], fill=gold, width=4)
+        s.d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=WHITE, outline=gold, width=2)
+    bx, by, _, _ = back()
+    for k in range(8):
+        a = k * math.pi / 4
+        s.d.line([(bx + 64, by + 54), (bx + 64 + math.cos(a) * 30, by + 54 + math.sin(a) * 30)], fill=gold, width=4)
+    legs(p, pink, HAND - 30)
+    overlay(p, stars_img(9, 120, (255, 200, 240), gold), 0.7)
+    shoes(p, WHITE, HAND - 30, (230, 230, 240))
+    return s.im, p.im
+
+
 # ---------------------------------------------------------------- the people (Config.NpcLooks.people order)
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
@@ -1434,6 +1688,11 @@ PEOPLE = {
     "Bramblebeast": bramblebeast, "CaptainBrine": brine, "Pitboss": pitboss, "Tidewright": tidewright,
     "Vesper": vesper, "Catchpole": catchpole, "Scorch": scorch, "Censor": censor, "Holloway": holloway,
     "Voidhound": voidhound, "Morrow": morrow, "Clawback": clawback, "Gale": gale,
+    # the one-side chains (2026-11-22): Night Shift's nurse and the Night Doctor, The Double Cross's driver and
+    # Marshal Brass
+    "Rosa": rosa, "Tilly": tilly, "NightDoctor": night_doctor, "MarshalBrass": marshal_brass,
+    "Penny": penny, "Juniper": juniper, "Roxy": roxy, "Superfan": superfan, "Wrecker": wrecker,
+    "Glitterbomb": glitterbomb,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
 }
@@ -1505,13 +1764,21 @@ PREVIEW = {
     "Morrow": (K[9], BLACKH, "Sharp"), "Clawback": (K[4], CHOC, "Scarred"), "Gale": (K[3], (55, 58, 66), "Sharp"),
     "Radiant": (K[2], (235, 195, 80), "Radiant"), "Bulwark": (K[6], BLACKH, "Bulwark"),
     "Skylance": (K[3], (150, 90, 210), "Skylance"),
+    "Rosa": (K[5], BLACKH, "Hero"), "Tilly": (K[2], (200, 70, 40), "Sharp"),
+    "NightDoctor": (K[2], BLACKH, "Cold"), "MarshalBrass": (K[4], CHOC, "Scarred"),
+    "Penny": (K[2], (240, 210, 110), "Hero"), "Juniper": (K[3], (190, 60, 40), "Hero"),
+    "Roxy": (K[6], BLACKH, "Sharp"), "Superfan": (K[3], (240, 210, 110), "Sharp"),
+    "Wrecker": (K[3], BLACKH, "Scarred"), "Glitterbomb": (K[5], (200, 170, 240), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
 # the on-body preview pages (art/blender/clothed.py people <page>): 8 a page, the famous fakes on a page of their
 # own (people 6)
-_rest = [n for n in PEOPLE if n not in FAKES]
-PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES]
+# the one-side chains' people (2026-11-22): people 7 and 8
+ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan", "Juniper", "Wrecker", "Roxy",
+            "Glitterbomb"]
+_rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE]
+PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]]
 
 
 def save(name, shirt, pants):

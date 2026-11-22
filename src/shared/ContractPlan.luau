@@ -29,6 +29,13 @@ export type Saved = {
 	pick: number?, -- 1 to 12: a bounty's name (and its robot type)
 }
 
+-- The rules a type runs on: its `kind` (another type's id: the Syndicate's Core heist runs Core recovery's
+-- rules with its own numbers, 2026-11-22), else its own id
+function ContractPlan.kind(cfg: any, id: string): string
+	local t = cfg.types[id]
+	return if t and type(t.kind) == "string" then t.kind else id
+end
+
 function ContractPlan.allowed(cfg: any, side: string): { string }
 	local out = {}
 	for _, id in cfg.order do
@@ -152,9 +159,10 @@ function ContractPlan.bounty(
 	cfg: any,
 	pick: number?,
 	level: number,
-	ready: (string, number) -> boolean
+	ready: (string, number) -> boolean,
+	typeId: string?
 ): (string, string)
-	local t = cfg.types.Bounty
+	local t = cfg.types[typeId or "Bounty"] or cfg.types.Bounty
 	local p = math.clamp(math.floor(pick or 1), 1, #t.names)
 	local list = {}
 	for _, kind in t.targets do
@@ -178,12 +186,13 @@ function ContractPlan.title(
 	local t = cfg.types[c.type]
 	local name = if side == "villain" and t.villainName then t.villainName else t.name
 	local text = if side == "villain" and t.villainText then t.villainText else t.text
-	if c.type == "Bounty" then
-		local who, kind = ContractPlan.bounty(cfg, c.pick, c.level, ready)
+	local k = ContractPlan.kind(cfg, c.type)
+	if k == "Bounty" then
+		local who, kind = ContractPlan.bounty(cfg, c.pick, c.level, ready, c.type)
 		return name .. ": " .. who, string.format(text, who, enemyName(kind))
-	elseif c.type == "RooftopCourier" then
+	elseif k == "RooftopCourier" then
 		return name, string.format(text, t.timeLimit)
-	elseif c.type == "GeneratorHold" then
+	elseif k == "GeneratorHold" then
 		return name, string.format(text, t.goal)
 	end
 	return name, text
@@ -206,8 +215,8 @@ end
 
 -- Protect the generator: seconds held after dt with or without a hero in the ring (it drains while empty,
 -- never below 0 or past the goal)
-function ContractPlan.holdTick(cfg: any, value: number, holding: boolean, dt: number): number
-	local t = cfg.types.GeneratorHold
+function ContractPlan.holdTick(cfg: any, value: number, holding: boolean, dt: number, typeId: string?): number
+	local t = cfg.types[typeId or "GeneratorHold"] or cfg.types.GeneratorHold
 	local v = if holding then value + dt else value - t.drain * dt
 	return math.clamp(v, 0, t.goal)
 end

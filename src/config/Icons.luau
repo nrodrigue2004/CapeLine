@@ -397,7 +397,8 @@ return {
 		UptownVault = { 5, 45 },
 		SparkShipment = { 5, 46 },
 	},
-	-- every contract type (Config.Contracts.order), a symbol on clear ground
+	-- every contract type (Config.Contracts.order), a symbol on clear ground; a type on another type's rules
+	-- (ContractPlan.kind, 2026-11-22) shows that type's symbol
 	contract = {
 		DroneSweep = { 5, 47 },
 		RescueRun = { 5, 48 },

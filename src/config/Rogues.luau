@@ -315,6 +315,42 @@ return {
 			phase = 1,
 			blurb = "The master's angriest old student. Fast hands, no honour.",
 		},
+		-- the one-side chains (2026-11-22): Night Shift (Vigil only) and The Double Cross (Syndicate only)
+		{
+			id = "NightDoctor",
+			bit = 82,
+			chain = "NightShift",
+			phase = 1,
+			blurb = "St. Brigid's night director. He drains Spark patients while they sleep.",
+		},
+		{
+			id = "MarshalBrass",
+			bit = 83,
+			chain = "DoubleCross",
+			phase = 1,
+			blurb = "A bounty marshal who sets up rookie crooks and collects on them.",
+		},
+		{
+			id = "Superfan",
+			bit = 84,
+			chain = "FanMail",
+			phase = 1,
+			blurb = "Your fan club's vice president, in a home-made copy of a hero suit.",
+		},
+		{
+			id = "Wrecker",
+			bit = 85,
+			chain = "GhostFerry",
+			phase = 1,
+			blurb = "Lights a false beacon on the rocks and loots the ships that crash.",
+		},
+		{
+			id = "Glitterbomb",
+			bit = 86,
+			chain = "Showstopper",
+			phase = 1,
+			blurb = "The city's most glamorous villain. Really a Vigil agent in sequins.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -433,6 +469,11 @@ return {
 			Morrow = 119749442871944,
 			Clawback = 90905397262894,
 			Gale = 90879586682179,
+			NightDoctor = 113715783025868,
+			MarshalBrass = 140618523054657,
+			Superfan = 139323260269407,
+			Wrecker = 75331626939383,
+			Glitterbomb = 105170013068864,
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,

@@ -389,7 +389,10 @@ THUMB_FRAME = {"poses": (3.0, 1.2, 0.0), "heads": (1.5, 1.12, 0.0), "hats": (1.5
                # the look-alike pieces (cosplay.py, 2026-11-21)
                "cosplay_heads": (1.6, 1.12, 0.0), "cosplay_hats": (1.6, 1.12, 0.1), "cosplay_tails": (2.6, 1.1, 0.0),
                "cosplay_backs": (3.0, 1.08, 0.0), "cosplay_arms": (2.0, 1.15, 0.0),
-               "cosplay_necks": (1.5, 1.3, 0.0)}
+               "cosplay_necks": (1.5, 1.3, 0.0),
+               # the anime pack (anime.py, 2026-11-22)
+               "anime_heads": (1.6, 1.12, 0.0), "anime_hats": (1.6, 1.12, 0.1), "anime_backs": (3.0, 1.08, 0.0),
+               "anime_arms": (2.0, 1.15, 0.0), "anime_necks": (1.5, 1.3, 0.0)}
 
 
 THUMB_ONE_SIDE = {"wrists", "arms", "ears"}

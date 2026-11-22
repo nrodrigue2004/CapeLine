@@ -12,6 +12,11 @@
 #                the colour is the part's ginger)
 #   CatEar       one ear, 0.3 x 0.5 x 0.2
 #   CatTail      the tail (its part is tipped up 40 degrees), 0.25 x 0.25 x 1.6
+#   SignPost     a side quest site sign's post (2026-11-22, Everything Left 277): a square steel post with a foot
+#                plate and bolts, two clamp brackets under the board and a ball cap, 1 x 12 x 1
+#   SignFrame    the sign's ink frame behind the board: a bevelled frame with rivets round its border and a
+#                scalloped crest across the top, 16.8 x 4.2 x 0.4 (the board and its lettering stay their own part)
+#   SignLamp     the lamp over the sign: a flat comic starburst that glows, 5 x 0.5 x 5
 # Output: art/export/SiteProps.fbx and src/config/SitePropArt.luau (generated); --preview renders
 # art/preview/siteprops.png.
 # Run: ~/tools/bpyenv/bin/python art/blender/siteprops.py [--preview] [--no-export]
@@ -96,7 +101,39 @@ def cat():
     mesh("Cat", "CatTail", tail, (220, 130, 50), "SmoothPlastic")
 
 
-for fn in (mark, relay, cat):
+# ---------------------------------------------------------------- a site's comic sign: post, frame and lamp
+def sign():
+    post = [B(0.62, 11.2, 0.62, 0, 0.2, 0, bev=0.08), B(1.0, 0.24, 1.0, 0, -5.88, 0, bev=0.04),
+            S(0.42, 0, 5.58, 0, segs=12, rings=8)]
+    for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        post.append(C(0.06, 0.1, sx * 0.36, -5.72, sz * 0.36, segs=6))
+    for y in (2.9, 4.4):  # the clamp brackets the board's frame hangs from
+        post.append(B(0.9, 0.22, 0.9, 0, y, 0, bev=0.04))
+    mesh("Sign", "SignPost", post, STEEL, "Metal")
+    frame = [B(16.8, 3.6, 0.28, 0, -0.3, 0, bev=0.12)]
+    # the crest: five scallops across the top edge
+    for k in range(5):
+        frame.append(C(0.6, 0.28, -6.4 + k * 3.2, 1.5, 0, segs=16, axis="z"))
+    # rivets round the border, front and back
+    for z in (-0.14, 0.14):
+        for k in range(9):
+            x = -7.8 + k * 1.95
+            for y in (-1.9, 1.3):
+                frame.append(S(0.06, x, y, z, segs=6, rings=4))
+        for y in (-1.1, -0.3, 0.5):
+            for x in (-8.2, 8.2):
+                frame.append(S(0.06, x, y, z, segs=6, rings=4))
+    mesh("Sign", "SignFrame", frame, (24, 22, 30), "SmoothPlastic")
+    pts = []
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        r = 2.5 if k % 2 == 0 else 1.55
+        pts.append((math.cos(a) * r, math.sin(a) * r))
+    burst = rings_mesh([[(x, -0.25, z) for (x, z) in pts], [(x, 0.25, z) for (x, z) in pts]])
+    mesh("Sign", "SignLamp", burst, (255, 215, 80), "Neon")
+
+
+for fn in (mark, relay, cat, sign):
     fn()
 
 

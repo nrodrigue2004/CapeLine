@@ -4106,6 +4106,50 @@
       "tab": "beard"
     },
     {
+      "kit": "cat:13926442827",
+      "name": "Villain Moustache",
+      "tab": "beard"
+    },
+    {
+      "kit": "cat:7292238066",
+      "name": "Gentleman's White Moustache",
+      "tab": "beard"
+    },
+    {
+      "kit": "cat:7435964657",
+      "name": "Captain's Beard Black",
+      "tab": "beard"
+    },
+    {
+      "kit": "cat:99780978803702",
+      "name": "Short Goatee",
+      "tab": "beard"
+    },
+    {
+      "key": "suit/printWeb",
+      "kit": "printWeb",
+      "name": "Web Line Suit",
+      "tab": "suit"
+    },
+    {
+      "key": "suit/printChecker",
+      "kit": "printChecker",
+      "name": "Checker Suit",
+      "tab": "suit"
+    },
+    {
+      "key": "suit/printClouds",
+      "kit": "printClouds",
+      "name": "Cloud Print Suit",
+      "tab": "suit"
+    },
+    {
+      "key": "suit/printSwirl",
+      "kit": "printSwirl",
+      "name": "Swirl Suit",
+      "tab": "suit"
+    },
+    {
       "key": "head/cp_lens",
       "kit": "cp_lens",
       "name": "Lens Mask",
@@ -4223,6 +4267,30 @@
       "key": "head/cp_winghelm",
       "kit": "cp_winghelm",
       "name": "Winged Helm",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_clothmask",
+      "kit": "an_clothmask",
+      "name": "Cloth Face Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_ninjahood",
+      "kit": "an_ninjahood",
+      "name": "Shadow Hood",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_onimask",
+      "kit": "an_onimask",
+      "name": "Oni Half Mask",
+      "tab": "head"
+    },
+    {
+      "key": "head/an_foxmask",
+      "kit": "an_foxmask",
+      "name": "Kitsune Mask",
       "tab": "head"
     },
     {
@@ -4388,6 +4456,30 @@
       "tab": "hat"
     },
     {
+      "key": "hat/an_headband",
+      "kit": "an_headband",
+      "name": "Training Headband",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_plateband",
+      "kit": "an_plateband",
+      "name": "Plate Headband",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_kasa",
+      "kit": "an_kasa",
+      "name": "Wanderer's Kasa",
+      "tab": "hat"
+    },
+    {
+      "key": "hat/an_sidemask",
+      "kit": "an_sidemask",
+      "name": "Side Mask",
+      "tab": "hat"
+    },
+    {
       "key": "neck/cp_core",
       "kit": "cp_core",
       "name": "Power Core",
@@ -4397,6 +4489,18 @@
       "key": "neck/cp_collargem",
       "kit": "cp_collargem",
       "name": "Collar Gem",
+      "tab": "neck"
+    },
+    {
+      "key": "neck/an_longscarf",
+      "kit": "an_longscarf",
+      "name": "Long Scarf",
+      "tab": "neck"
+    },
+    {
+      "key": "neck/an_highcollar",
+      "kit": "an_highcollar",
+      "name": "Turned-Up Collar",
       "tab": "neck"
     },
     {
@@ -4454,6 +4558,18 @@
       "tab": "arms"
     },
     {
+      "key": "arms/an_wraps",
+      "kit": "an_wraps",
+      "name": "Battle Wraps",
+      "tab": "arms"
+    },
+    {
+      "key": "arms/an_bracers",
+      "kit": "an_bracers",
+      "name": "Plated Bracers",
+      "tab": "arms"
+    },
+    {
       "key": "backpack/cp_tendrils",
       "kit": "cp_tendrils",
       "name": "Tendrils",
@@ -4499,6 +4615,30 @@
       "key": "backpack/cp_shell",
       "kit": "cp_shell",
       "name": "Beetle Shell",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_katana",
+      "kit": "an_katana",
+      "name": "Back Katana",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_twinswords",
+      "kit": "an_twinswords",
+      "name": "Twin Blades",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_greatsword",
+      "kit": "an_greatsword",
+      "name": "Giant Blade",
+      "tab": "backpack"
+    },
+    {
+      "key": "backpack/an_scroll",
+      "kit": "an_scroll",
+      "name": "Jutsu Scroll",
       "tab": "backpack"
     }
   ],

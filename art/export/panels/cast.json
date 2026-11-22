@@ -5290,6 +5290,757 @@
         150
       ],
       "style": "person"
+    },
+    {
+      "bg": [
+        20,
+        30,
+        50
+      ],
+      "color": [
+        120,
+        200,
+        255
+      ],
+      "extras": [
+        "spectacles"
+      ],
+      "face": {
+        "asset": 7317793,
+        "image": 7317606,
+        "name": "Good Intentioned"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "vane",
+      "look": {
+        "build": 1,
+        "colors": [
+          18,
+          22,
+          9
+        ],
+        "gender": 1,
+        "hair": 19,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Black Short Parted Hair",
+          "hands": "Tech Gloves",
+          "head": "Respirator",
+          "suit": "Lab Coat",
+          "visage": "Good Intentioned"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "DR. VANE",
+      "people": "NightDoctor",
+      "rgb": [
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          110,
+          210,
+          255
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7435964657.0,
+        "name": "Captain's Beard Black"
+      },
+      "bg": [
+        60,
+        45,
+        20
+      ],
+      "color": [
+        230,
+        180,
+        80
+      ],
+      "extras": [
+        "beard",
+        "star"
+      ],
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "hair": {
+        "asset": 9263386889.0,
+        "name": "Messy Samurai Ponytail in Brown"
+      },
+      "key": "brass",
+      "look": {
+        "build": 4,
+        "colors": [
+          16,
+          4,
+          22
+        ],
+        "gender": 1,
+        "hair": 6,
+        "height": 5,
+        "mats": {
+          "hands": "Metal",
+          "shoulders": "Metal"
+        },
+        "pieces": {
+          "back": "Duster Coat",
+          "beard": "Captain's Beard Black",
+          "belt": "Chain Belt",
+          "feet": "Combat Boots",
+          "hair": "Messy Samurai Ponytail in Brown",
+          "hands": "Armored Gauntlets",
+          "shoulders": "Riveted Pads",
+          "suit": "Officer Coat",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "MARSHAL BRASS",
+      "people": "MarshalBrass",
+      "rgb": [
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        70,
+        80
+      ],
+      "color": [
+        120,
+        210,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 141728790,
+        "image": 141728515,
+        "name": "Tired Face"
+      },
+      "hair": {
+        "asset": 7372442294.0,
+        "name": "Black Braid"
+      },
+      "key": "Rosa",
+      "look": {
+        "build": 2,
+        "colors": [
+          8,
+          18,
+          22
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Braid",
+          "suit": "Plain Tee",
+          "visage": "Tired Face",
+          "wrist": "Wrist Watch"
+        },
+        "skin": 8,
+        "tints": {}
+      },
+      "name": "NURSE ROSA",
+      "people": "Rosa",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        60,
+        40,
+        28
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        40,
+        20
+      ],
+      "color": [
+        250,
+        170,
+        60
+      ],
+      "extras": [
+        "goggles"
+      ],
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "hair": {
+        "asset": 5268665185.0,
+        "name": "Braided Ponytail Redhead"
+      },
+      "key": "Tilly",
+      "look": {
+        "build": 2,
+        "colors": [
+          24,
+          22,
+          4
+        ],
+        "gender": 2,
+        "hair": 24,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "High Tops",
+          "hair": "Braided Ponytail Redhead",
+          "hands": "Work Gloves",
+          "suit": "Overalls",
+          "visage": "Slickfang"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "TILLY TWO-TONE",
+      "people": "Tilly",
+      "rgb": [
+        [
+          255,
+          90,
+          40
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        40,
+        90
+      ],
+      "color": [
+        90,
+        150,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "superfan",
+      "look": {
+        "build": 1,
+        "colors": [
+          10,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 7,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "back": "Long Cape",
+          "belt": "Utility Belt",
+          "emblem": "Star",
+          "feet": "Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Gloves",
+          "head": "Masquerade",
+          "suit": "Rookie Suit",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "REX ARCHER",
+      "people": "Superfan",
+      "rgb": [
+        [
+          40,
+          110,
+          220
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13926442827.0,
+        "name": "Villain Moustache"
+      },
+      "bg": [
+        30,
+        40,
+        30
+      ],
+      "color": [
+        255,
+        160,
+        60
+      ],
+      "extras": [
+        "beard"
+      ],
+      "face": {
+        "asset": 268603331,
+        "image": 629929484,
+        "name": "Bad News Face"
+      },
+      "hair": {
+        "asset": 7259123616.0,
+        "name": "Black Messy Hairstyle"
+      },
+      "key": "wrecker",
+      "look": {
+        "build": 3,
+        "colors": [
+          29,
+          27,
+          22
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 4,
+        "mats": {
+          "shoulders": "Metal"
+        },
+        "pieces": {
+          "back": "Field Coat",
+          "beard": "Villain Moustache",
+          "belt": "Tool Belt",
+          "feet": "Tall Boots",
+          "hair": "Black Messy Hairstyle",
+          "hands": "Work Gloves",
+          "shoulders": "Shell Pads",
+          "suit": "Wetsuit",
+          "visage": "Bad News Face"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "THE WRECKER",
+      "people": "Wrecker",
+      "rgb": [
+        [
+          90,
+          110,
+          40
+        ],
+        [
+          180,
+          120,
+          40
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        30,
+        80
+      ],
+      "color": [
+        255,
+        120,
+        220
+      ],
+      "extras": [
+        "mask"
+      ],
+      "face": {
+        "asset": 7074864,
+        "image": 7074856,
+        "name": "Winky"
+      },
+      "hair": {
+        "asset": 451220849,
+        "name": "Lavender Updo"
+      },
+      "key": "glitter",
+      "look": {
+        "build": 2,
+        "colors": [
+          36,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 13,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "back": "Short Cape",
+          "ears": "Gem Studs",
+          "feet": "Tall Boots",
+          "hair": "Lavender Updo",
+          "hands": "Gloves",
+          "head": "Masquerade",
+          "suit": "Opening Night Suit",
+          "visage": "Winky"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "GLITTERBOMB",
+      "people": "Glitterbomb",
+      "rgb": [
+        [
+          255,
+          60,
+          140
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        40,
+        80
+      ],
+      "color": [
+        255,
+        150,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074729,
+        "image": 7074712,
+        "name": "Glee"
+      },
+      "hair": {
+        "asset": 6413290259.0,
+        "name": "Blonde Flowy Pigtails"
+      },
+      "key": "Penny",
+      "look": {
+        "build": 1,
+        "colors": [
+          14,
+          10,
+          18
+        ],
+        "gender": 2,
+        "hair": 7,
+        "height": 2,
+        "mats": {},
+        "pieces": {
+          "feet": "High Tops",
+          "hair": "Blonde Flowy Pigtails",
+          "hat": "Headphones",
+          "suit": "Varsity Jacket",
+          "visage": "Glee"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "PENNY",
+      "people": "Penny",
+      "rgb": [
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          40,
+          110,
+          220
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        50,
+        80
+      ],
+      "color": [
+        255,
+        210,
+        120
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 9057666593.0,
+        "name": "Red Long Hair"
+      },
+      "key": "Juniper",
+      "look": {
+        "build": 2,
+        "colors": [
+          28,
+          11,
+          18
+        ],
+        "gender": 2,
+        "hair": 24,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Tall Boots",
+          "hair": "Red Long Hair",
+          "neck": "Kerchief",
+          "suit": "Sweater",
+          "visage": "Smiling Girl"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "JUNIPER",
+      "people": "Juniper",
+      "rgb": [
+        [
+          230,
+          190,
+          60
+        ],
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        80,
+        20,
+        60
+      ],
+      "color": [
+        255,
+        90,
+        150
+      ],
+      "extras": {},
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "hair": {
+        "asset": 11700874636.0,
+        "name": "Supermodel Sidepart Hair (Black)"
+      },
+      "key": "Roxy",
+      "look": {
+        "build": 2,
+        "colors": [
+          37,
+          22,
+          4
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "ears": "Gem Studs",
+          "feet": "Loafers",
+          "hair": "Supermodel Sidepart Hair (Black)",
+          "suit": "Tuxedo",
+          "visage": "Know-It-All Grin",
+          "wrist": "Bangles"
+        },
+        "skin": 6,
+        "tints": {}
+      },
+      "name": "ROXY RUMOUR",
+      "people": "Roxy",
+      "rgb": [
+        [
+          200,
+          30,
+          90
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        120,
+        78,
+        52
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -5585,6 +6336,56 @@
       "key": "vesper",
       "name": "VESPER",
       "title": "THE EVENING STAR"
+    },
+    {
+      "color": [
+        120,
+        200,
+        255
+      ],
+      "key": "vane",
+      "name": "THE NIGHT DOCTOR",
+      "title": "ST. BRIGID'S NIGHT DIRECTOR"
+    },
+    {
+      "color": [
+        230,
+        180,
+        80
+      ],
+      "key": "brass",
+      "name": "MARSHAL KANE BRASS",
+      "title": "HE COLLECTS ON ROOKIES"
+    },
+    {
+      "color": [
+        90,
+        150,
+        255
+      ],
+      "key": "superfan",
+      "name": "THE SUPERFAN",
+      "title": "YOUR NUMBER ONE FAN"
+    },
+    {
+      "color": [
+        255,
+        160,
+        60
+      ],
+      "key": "wrecker",
+      "name": "THE WRECKER",
+      "title": "HE LIGHTS THE WRONG WAY HOME"
+    },
+    {
+      "color": [
+        255,
+        120,
+        220
+      ],
+      "key": "glitter",
+      "name": "GLITTERBOMB",
+      "title": "SHE STEALS THE SHOW"
     }
   ]
 }

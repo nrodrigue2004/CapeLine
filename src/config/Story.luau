@@ -2676,6 +2676,75 @@ return {
 					extras = { "scar" },
 				},
 			},
+			-- 2026-11-22 (Lane B): the one-side chains' villains. Night Shift: Dr. Vane, the Night Doctor (Vigil)
+			vane = {
+				name = "DR. VANE",
+				color = { 120, 200, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 30, 50 },
+					skin = { 225, 190, 160 },
+					hair = { 190, 195, 205 },
+					shape = "slick",
+					extras = { "spectacles" },
+				},
+			},
+			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
+			brass = {
+				name = "MARSHAL BRASS",
+				color = { 230, 180, 80 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 45, 20 },
+					skin = { 200, 150, 110 },
+					hair = { 90, 60, 35 },
+					shape = "messy",
+					extras = { "beard", "star" },
+				},
+			},
+			-- round 2 (2026-11-22): Fan Mail's Superfan (Vigil), The Ghost Ferry's Wrecker (Vigil), Showstopper's
+			-- Glitterbomb (Syndicate)
+			superfan = {
+				name = "REX ARCHER",
+				color = { 90, 150, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 40, 90 },
+					skin = { 230, 180, 140 },
+					hair = { 250, 220, 120 },
+					shape = "messy",
+					extras = {},
+				},
+			},
+			wrecker = {
+				name = "THE WRECKER",
+				color = { 255, 160, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 40, 30 },
+					skin = { 220, 170, 130 },
+					hair = { 30, 30, 30 },
+					shape = "messy",
+					extras = { "beard" },
+				},
+			},
+			glitter = {
+				name = "GLITTERBOMB",
+				color = { 255, 120, 220 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 90, 30, 80 },
+					skin = { 170, 120, 90 },
+					hair = { 200, 170, 240 },
+					shape = "slick",
+					extras = { "mask" },
+				},
+			},
 			censor = {
 				name = "THE CENSOR",
 				color = { 200, 200, 210 },
@@ -3057,6 +3126,11 @@ return {
 			["Chairman's Pick"] = 25, -- Safehouse, Syndicate: take the Chairman's deal
 			["Face of Hope"] = 26, -- Live, Vigil: show your face on air
 			["Prime Time Threat"] = 27, -- Live, Syndicate: threaten Crane on air
+			["Night Light"] = 28, -- side quest chain: Night Shift (Vigil only, 2026-11-22)
+			["Double Crosser"] = 29, -- side quest chain: The Double Cross (Syndicate only, 2026-11-22)
+			["Fan Favourite"] = 30, -- side quest chain: Fan Mail (Vigil only, 2026-11-22)
+			Lightkeeper = 31, -- side quest chain: The Ghost Ferry (Vigil only, 2026-11-22)
+			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
 			GoldTrim = 100,
 		},
 	},

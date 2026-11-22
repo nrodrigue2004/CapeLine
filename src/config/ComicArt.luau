@@ -76,7 +76,7 @@ return {
 	},
 	-- the portraits: 256 px cells, 4 to a row, on these sheets (image ids)
 	cell = 256,
-	sheets = { 87509785408282, 139690297509749, 110798494525982, 134888285602277 },
+	sheets = { 87509785408282, 139690297509749, 110798494525982, 98137830770267, 99686427196578 },
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
 	portraits = {
@@ -139,6 +139,16 @@ return {
 		stagehand = { 4, 0, 2 },
 		parent = { 4, 1, 2 },
 		freed = { 4, 2, 2 },
+		vane = { 4, 3, 2 },
+		brass = { 4, 0, 3 },
+		Rosa = { 4, 1, 3 },
+		Tilly = { 4, 2, 3 },
+		superfan = { 4, 3, 3 },
+		wrecker = { 5, 0, 0 },
+		glitter = { 5, 1, 0 },
+		Penny = { 5, 2, 0 },
+		Juniper = { 5, 3, 0 },
+		Roxy = { 5, 0, 1 },
 	},
 	-- the same portrait as another key
 	aliases = {

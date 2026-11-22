@@ -13,6 +13,13 @@
   "turned": 42,
   "verdict": "rotY180"
  },
+ "Anime": {
+  "asDrawn": 14,
+  "either": 14,
+  "meshes": 51,
+  "turned": 51,
+  "verdict": "rotY180"
+ },
  "Arms": {
   "asDrawn": 34,
   "either": 34,
@@ -337,10 +344,10 @@
   "verdict": "rotY180"
  },
  "Shapes": {
-  "asDrawn": 17,
-  "either": 17,
-  "meshes": 59,
-  "turned": 59,
+  "asDrawn": 19,
+  "either": 19,
+  "meshes": 61,
+  "turned": 61,
   "verdict": "rotY180"
  },
  "Shoulders": {
@@ -358,10 +365,10 @@
   "verdict": "rotY180"
  },
  "SiteProps": {
-  "asDrawn": 3,
-  "either": 3,
-  "meshes": 8,
-  "turned": 8,
+  "asDrawn": 6,
+  "either": 6,
+  "meshes": 11,
+  "turned": 11,
   "verdict": "rotY180"
  },
  "Stage": {

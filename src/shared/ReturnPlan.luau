@@ -26,7 +26,7 @@ local ProfileSchema = if script
 local ReturnPlan = {}
 
 -- go: what the row's GO button opens on the device (Ui.ReturnHud): daily, pass, episode, map, wanted, story,
--- quests, goals, contracts (the map with the safehouses: a board is at each)
+-- quests, goals, contracts (the map with the safehouses: a board is at each), news (WHAT'S NEW)
 export type Row = { id: string, text: string, note: string, go: string? }
 
 export type Ctx = {
@@ -59,6 +59,11 @@ function ReturnPlan.facts(Config: any, profile: any, ctx: Ctx): { [string]: any 
 		f.away = today - ctx.lastDay - 1
 	end
 	f.visit = ctx.visit
+	-- WHAT'S NEW (Everything Left 688): an update this player has not opened yet (the hidden settings key newsSeen)
+	local seen = type(profile.settings) == "table" and profile.settings.newsSeen or 0
+	if type(seen) == "number" and Config.Ui and Config.Ui.whatsNew and seen < Config.Ui.whatsNew.update then
+		f.newsHeadline = Config.Ui.whatsNew.headline
+	end
 	f.streak = d.streak
 	f.owed = d.owed > 0
 	f.trackDay = DailyRules.trackDay(Config, math.max(1, d.owed > 0 and d.owed or d.streak))
@@ -351,6 +356,15 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 			"Everything you do gives Pass XP",
 			"pass"
 		)
+	end
+	-- an update not yet read goes right after the most rewarding row (a reward waiting stays first)
+	if f.newsHeadline then
+		table.insert(todo, math.min(#todo + 1, 2), {
+			id = "news",
+			text = "A NEW UPDATE IS OUT!",
+			note = f.newsHeadline,
+			go = "news",
+		})
 	end
 	while #todo > W.rows do
 		table.remove(todo)

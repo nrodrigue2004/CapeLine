@@ -1623,6 +1623,29 @@ local Audio = {
 	},
 }
 
+-- the orchestral stingers (2026-11-22, Lane B; nate: "need better sounds badly", "MORE ORCHESTRA"): these reward and
+-- story moments play the music's own orchestra (art/audio/music.py STINGS, regions "orch_<row>" in the Music atlas)
+-- instead of the Ui atlas's piano phrases
+Audio.orchestral = {
+	"levelUp",
+	"bossDefeated",
+	"incidentClear",
+	"rescue",
+	"mentorReward",
+	"badgeEarned",
+	"boardReward",
+	"contestWin",
+	"passTier",
+	"questVillain",
+	"questEncore",
+}
+for _, key in Audio.orchestral do
+	local row = Audio.sounds[key]
+	if row and not row.clip then
+		row.clip = "orch_" .. key
+	end
+end
+
 -- each row's recorded clip is named after its key unless it says otherwise (the paths: "<Path>_<moment>")
 for key, row in Audio.sounds do
 	row.clip = row.clip or key

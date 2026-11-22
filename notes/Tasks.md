@@ -344,22 +344,54 @@ Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the m
 1223. Start a mission (and track a side quest): the small daily tracker at the top moves aside from the mission and quest trackers instead of sitting on them; when the mission ends it comes back to the top centre.
 
 ### Mirror Double is a copy of you (lane-mimic, 2026-11-22; nate: "mimic ability should have some sort of ability that creates a copy of player")
-1240. Slot Mirror Double (Mimic) and cast it near robots: a copy of YOUR hero (same body, suit, hair, cape, emblem, weapon look) steps up out of the mirror pane, fading in, with a soft cyan shimmer over it; no name plate or health bar over it.
-1241. The copy runs to the nearest robot with your sprint stride, and attacks with your own slotted moves in turn (basic, skill, basic, skill), each with your move's own colours and that move's cast pose; numbers show as yours.
-1242. Change your loadout to another path (say Volt) and cast it: the copy throws that path's moves, not Mimic's.
-1243. Robots go for the copy and their hits wear it down: it flinches with a glint on each hit; at no health it pops into glass shards in your suit's colours (with a Mimic hit sound), no blood, no gore.
-1244. Let it run out (12 s): it melts away in quicksilver beads instead of shattering.
-1245. Take the Mirror Swirl capstone: three copies swirl round you for about 1.4 s and the robots near you turn to chase them; then the three break off and fight. Each hits softer than one plain copy.
-1246. Two players, both flagged: A casts Mirror Double; B sees A's copy look exactly like A for about 1.5 s, then a cyan outline and a small cyan diamond over its head mark it as a copy (A sees them at once).
-1247. B hits A's copy with any move: it takes the hit (numbers show) and pops after a blow or two; A takes no damage from it. Unflagged B cannot hit it; A's own friends' moves pass through it.
-1248. B (flagged) never gets attacked by A's copy (copies fight robots only); A's copy never goes for B's copies either.
-1249. Phone (Low preset): two copies at most are drawn as your hero (any more show as the chrome robot stand-in); frame rate holds with Mirror Swirl's three copies plus Sprout Brood or Umbral Legion out.
-1250. A hero with a lot of creator pieces on (cape, coat, hat, gloves, boots, weapon): on Low the copy may drop the smallest extras but never an arm, leg, torso or head.
-1251. A copy whose hero walks far away (past 140 studs) or leaves the server: it ends; nothing is left behind in Workspace.MinionFx.
-1252. Touch: Mirror Double casts from its button and aims like any placed move; the copy needs no input.
-1253. In a private mission run (phase), a copy only shows to and is hit by that run's heroes; open-world heroes never see it.
-1254. Your copy casting an area move (Blade Arms, Bassquake...) hits a few robots round its target and cracks the street a little, never a building's worth.
-1255. The Mirror Double icon (sheet 20, new upload 82667111946043) shows the hero stepping out of a mirror with its reflection inside, not a robot.
+1290. Slot Mirror Double (Mimic) and cast it near robots: a copy of YOUR hero (same body, suit, hair, cape, emblem, weapon look) steps up out of the mirror pane, fading in, with a soft cyan shimmer over it; no name plate or health bar over it.
+1291. The copy runs to the nearest robot with your sprint stride, and attacks with your own slotted moves in turn (basic, skill, basic, skill), each with your move's own colours and that move's cast pose; numbers show as yours.
+1292. Change your loadout to another path (say Volt) and cast it: the copy throws that path's moves, not Mimic's.
+1293. Robots go for the copy and their hits wear it down: it flinches with a glint on each hit; at no health it pops into glass shards in your suit's colours (with a Mimic hit sound), no blood, no gore.
+1294. Let it run out (12 s): it melts away in quicksilver beads instead of shattering.
+1295. Take the Mirror Swirl capstone: three copies swirl round you for about 1.4 s and the robots near you turn to chase them; then the three break off and fight. Each hits softer than one plain copy.
+1296. Two players, both flagged: A casts Mirror Double; B sees A's copy look exactly like A for about 1.5 s, then a cyan outline and a small cyan diamond over its head mark it as a copy (A sees them at once).
+1297. B hits A's copy with any move: it takes the hit (numbers show) and pops after a blow or two; A takes no damage from it. Unflagged B cannot hit it; A's own friends' moves pass through it.
+1298. B (flagged) never gets attacked by A's copy (copies fight robots only); A's copy never goes for B's copies either.
+1299. Phone (Low preset): two copies at most are drawn as your hero (any more show as the chrome robot stand-in); frame rate holds with Mirror Swirl's three copies plus Sprout Brood or Umbral Legion out.
+1300. A hero with a lot of creator pieces on (cape, coat, hat, gloves, boots, weapon): on Low the copy may drop the smallest extras but never an arm, leg, torso or head.
+1301. A copy whose hero walks far away (past 140 studs) or leaves the server: it ends; nothing is left behind in Workspace.MinionFx.
+1302. Touch: Mirror Double casts from its button and aims like any placed move; the copy needs no input.
+1303. In a private mission run (phase), a copy only shows to and is hit by that run's heroes; open-world heroes never see it.
+1304. Your copy casting an area move (Blade Arms, Bassquake...) hits a few robots round its target and cracks the street a little, never a building's worth.
+1305. The Mirror Double icon (sheet 20, new upload 82667111946043) shows the hero stepping out of a mirror with its reflection inside, not a robot.
+### Playtest gaps44: start here (2026-11-22, build playtest-gaps44)
+Everything in gaps43 plus Lane B's anime pack (Everything Left 745, nate: "We should probably add more anime customization"): project files capeline/Capeline-playtest-gaps44-2026-11-22.rbxl (Output "playtest-gaps44 (2026-11-22)"). 16 new creator pieces, all real meshes (ReplicatedStorage.Art.Anime), earned only, nothing sold.
+
+1224. Creator, Masks tab: Cloth Face Mask, Shadow Hood, Oni Half Mask and Kitsune Mask each show their picture tile and sit on the face (the face shows through the eye holes; the Shadow Hood hides the hair, the others keep it).
+1225. Creator, Headwear tab: Training Headband, Plate Headband, Wanderer's Kasa and Side Mask sit on the head with the hair under them, tails hanging at the back.
+1226. Creator, Back bling tab: Back Katana, Twin Blades, Giant Blade and Jutsu Scroll sit on the back, no blade through the head or arms when flying, gliding and casting.
+1227. Creator, Arms tab: Battle Wraps and Plated Bracers on both forearms; Neck tab: Long Scarf (tails behind) and Turned-Up Collar (open at the front, face clear).
+1228. Wear a few of them, leave and rejoin: the look saves; a robot or other player sees the same pieces; tints from the colour picker change them.
+
+### Playtest gaps47: start here (2026-11-22, build playtest-gaps47)
+Everything in gaps46 plus Lane B's side-split content and city art (Everything Left 821, nate: "Just do all of them ... Make sure side quests are interesting though"): project files capeline/Capeline-playtest-gaps47-2026-11-22.rbxl.
+
+1235. As a hero, the Journal offers Night Shift (Rosa, the hospital), Fan Mail (Penny, the Old Town comic shop) and The Ghost Ferry (Juniper, the Docks lighthouse); as a villain, The Double Cross (Tilly, the garage) and Showstopper (Roxy, THE RUMOUR MILL). Neither side sees the other's five.
+1236. Play each to the end: every finale villain (Dr. Vane, Marshal Brass, Rex Archer the Superfan, the Wrecker, Glitterbomb) has their own outfit, name card and line; the twists land (Fan Mail's escort bus, the ghost is Sunny the guide bot, Glitterbomb is an undercover Vigil agent); each gives its title.
+1237. The Rogues File has the 5 new pages with their case-file cards after you beat each one.
+1238. Contract board: a hero sees only hero jobs (Drone sweep ... Most wanted), a villain only Syndicate jobs (Vault job, Hit job, Outpost raid, Smuggle run, Casing the job, Core heist, Getaway run, Power tap). Core heist, Getaway run, Power tap and Most wanted play like their base jobs, with the right icons and tracker.
+1239. Creator, Suit tab: Web Line Suit, Checker Suit, Cloud Print Suit and Swirl Suit print on the shirt and pants, the emblem stays clear, tints change them; their tiles show the print. Each shows how to earn it; none is sold.
+1240. Side quest site signs: real posts, an ink frame and a starburst lamp around the gold board (not plain blocks); the windmill on the farm has a ribbed cap, not a plain ball. The outskirts rocks and driftwood still have their stone texture.
+
+### Playtest gaps46: start here (2026-11-22, build playtest-gaps46)
+Everything in gaps45 plus Lane B's orchestral stingers (Everything Left 717, nate: "need better sounds badly"): project files capeline/Capeline-playtest-gaps46-2026-11-22.rbxl (Output "playtest-gaps46 (2026-11-22)"). Preview: capeline/audio/stings-preview-gaps46.mp3. If the Music atlas (111340161771400) is still in moderation, the music and these stingers are silent until Roblox approves it.
+
+1232. Level up, clear an incident, rescue a citizen, get a mentor reward, a badge and a board title, win the costume contest, rank a Hero Pass tier: each plays a short orchestral fanfare in the music's style (not a piano phrase), not too loud over the music.
+1233. A world boss goes down: a timpani roll into a full orchestra hit with a gong. A side quest villain's name card: low brass and a timpani hit; the encore: two low brass stabs. Finishing a chain still plays its jingle with the victory sting.
+1234. The loading screen's music still plays (same atlas, new id).
+
+### Playtest gaps45: start here (2026-11-22, build playtest-gaps45)
+Everything in gaps44 plus Lane B's 4 more catalog beards, WHAT'S NEW update notes and the hold-to-aim tip: project files capeline/Capeline-playtest-gaps45-2026-11-22.rbxl (Output "playtest-gaps45 (2026-11-22)").
+
+1229. Creator, Facial hair tab: the 4 new catalog items (Villain Moustache, Gentleman's White Moustache, Captain's Beard Black, Short Goatee) load and sit on the face.
+1230. Join a returning hero: the WELCOME BACK card has "A NEW UPDATE IS OUT!" near the top; GO opens WHAT'S NEW (scrolls on a phone, X closes). Rejoin: the row is gone and the MENU button reads WHAT'S NEW (no !). SETTINGS shows no new row.
+1231. The loading screen's tips include "Hold a skill to see where it lands, then let go to cast it."; HOW TO PLAY > FIGHT says it too.
 
 ### Playtest gaps35: start here (2026-11-21, build playtest-gaps35)
 Everything in gaps34 plus nate's two notes from 04:29Z and 04:40Z: project files capeline/Capeline-playtest-gaps35-2026-11-21.rbxl (Output "playtest-gaps35 (2026-11-21)"). The music is now a real orchestra ("MORE ORCHESTRA. like lego batman"): every loop re-composed with sampled brass, strings, woodwinds, harp, glockenspiel, timpani, cymbals and a choir, in our own hero and villain themes (art/audio/orch.py over the VS Chamber Orchestra CE, CC0; same tracks, lengths, context switching and loudness). Every character's face is drawn flat on the front of its head (Shared.FlatFace: nate saw the default smile with the real face squeezed in the head's top corner, on every model).

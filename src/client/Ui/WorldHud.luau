@@ -215,10 +215,11 @@ local function refreshTracker()
 			shownKeys["c" .. tostring(c[1])] = true
 			local id = WorldClient.contractByNum[c[1]]
 			local def = id and Config.Contracts.types[id]
+			local rules = id and ContractPlan.kind(Config.Contracts, id) -- a side's own type on another's rules
 			local sub = string.format("%d / %d", c[2], c[3])
-			if id == "Escort" then
+			if rules == "Escort" then
 				sub = string.format("%d%% of the route", math.floor(c[2] / math.max(1, c[3]) * 100))
-			elseif id == "GeneratorHold" then
+			elseif rules == "GeneratorHold" then
 				sub = string.format("%d / %d s held", c[2], c[3])
 			end
 			if c[9] and c[9] > 0 then
@@ -227,7 +228,7 @@ local function refreshTracker()
 			if c[4] and c[4] > 0 then
 				sub ..= string.format(
 					"   %s %d studs %s",
-					if id == "ShardRecovery" then "core" else "next",
+					if rules == "ShardRecovery" then "core" else "next",
 					c[4],
 					compass(c[5], c[6])
 				)
@@ -249,7 +250,7 @@ local function refreshTracker()
 				sub,
 				c[2] / math.max(1, c[3]),
 				if heroic then HEROIC_COLOR else Color3.fromRGB(255, 150, 70),
-				if id then { "hex", "contract", id } else nil
+				if id then { "hex", "contract", rules or id } else nil
 			)
 		end
 	end

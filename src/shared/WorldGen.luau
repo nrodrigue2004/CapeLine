@@ -986,7 +986,8 @@ local function tilePlan(
 				"white",
 				{ shape = "cylinder" }
 			)
-			box(list, "roof", cx, gy + m.height + 2, cz, 18, 10, 18, "roofRed", { shape = "ball" })
+			box(list, "roof", cx, gy + m.height + 2, cz, 18, 10, 18, "roofRed", { shape = "ball" }).look =
+				"WindmillCap" -- (city art, Everything Left 263: a ribbed cap mesh)
 			box(list, "prop", cx, gy + m.height - 6, cz - 10, 2, m.blade, 1, "wood").look = "WindBladeV"
 			box(list, "prop", cx, gy + m.height - 6, cz - 10, m.blade, 2, 1, "wood").look = "WindBladeH"
 			local rects = lotRects(w, x0, z0, size, nil, 3)

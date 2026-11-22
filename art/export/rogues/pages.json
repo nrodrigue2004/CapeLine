@@ -3759,6 +3759,593 @@
     "title": "The Master's Fallen Student"
   },
   {
+    "bit": 82,
+    "body": {
+      "build": "normal",
+      "eye": [
+        200,
+        120,
+        255
+      ],
+      "gender": 2,
+      "height": 5.8,
+      "metal": [
+        150,
+        120,
+        170
+      ],
+      "suit": [
+        80,
+        30,
+        120
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "colors": [
+      [
+        235,
+        238,
+        242
+      ],
+      [
+        30,
+        40,
+        60
+      ],
+      [
+        120,
+        200,
+        255
+      ]
+    ],
+    "dress": "NightDoctor",
+    "dressBody": {
+      "eye": [
+        120,
+        200,
+        255
+      ],
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        235,
+        238,
+        242
+      ],
+      "trim": [
+        30,
+        40,
+        60
+      ]
+    },
+    "group": "villains",
+    "id": "NightDoctor",
+    "kind": "MasqueARade",
+    "look": {
+      "build": 1,
+      "colors": [
+        18,
+        22,
+        9
+      ],
+      "gender": 1,
+      "hair": 19,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "head": "Respirator",
+        "suit": "Lab Coat",
+        "visage": "Good Intentioned"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Night Doctor",
+    "person": "NightDoctor",
+    "rgb": [
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        110,
+        210,
+        255
+      ]
+    ],
+    "tints": {},
+    "title": "St. Brigid's Night Director"
+  },
+  {
+    "bit": 83,
+    "body": {
+      "build": "titan",
+      "eye": [
+        140,
+        255,
+        90
+      ],
+      "gender": 1,
+      "height": 9.5,
+      "metal": [
+        255,
+        200,
+        90
+      ],
+      "suit": [
+        50,
+        130,
+        60
+      ],
+      "trim": [
+        255,
+        150,
+        40
+      ]
+    },
+    "colors": [
+      [
+        110,
+        80,
+        50
+      ],
+      [
+        220,
+        180,
+        80
+      ],
+      [
+        255,
+        200,
+        80
+      ]
+    ],
+    "dress": "MarshalBrass",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        80
+      ],
+      "metal": [
+        160,
+        130,
+        70
+      ],
+      "suit": [
+        110,
+        80,
+        50
+      ],
+      "trim": [
+        220,
+        180,
+        80
+      ]
+    },
+    "group": "villains",
+    "id": "MarshalBrass",
+    "kind": "Bramblebeast",
+    "look": {
+      "build": 4,
+      "colors": [
+        16,
+        4,
+        22
+      ],
+      "gender": 1,
+      "hair": 6,
+      "height": 5,
+      "mats": {
+        "hands": "Metal",
+        "shoulders": "Metal"
+      },
+      "pieces": {
+        "back": "Duster Coat",
+        "beard": "Captain's Beard Black",
+        "belt": "Chain Belt",
+        "feet": "Combat Boots",
+        "hair": "Messy Samurai Ponytail in Brown",
+        "hands": "Armored Gauntlets",
+        "shoulders": "Riveted Pads",
+        "suit": "Officer Coat",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 4,
+      "tints": {}
+    },
+    "name": "Marshal Kane Brass",
+    "person": "MarshalBrass",
+    "rgb": [
+      [
+        120,
+        75,
+        45
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "He Collects On Rookies"
+  },
+  {
+    "bit": 84,
+    "body": {
+      "build": "slim",
+      "eye": [
+        255,
+        80,
+        40
+      ],
+      "gender": 1,
+      "height": 5.4,
+      "metal": [
+        120,
+        110,
+        110
+      ],
+      "suit": [
+        220,
+        40,
+        40
+      ],
+      "trim": [
+        30,
+        30,
+        34
+      ]
+    },
+    "colors": [
+      [
+        40,
+        110,
+        220
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        255,
+        220,
+        90
+      ]
+    ],
+    "dress": "Superfan",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        90
+      ],
+      "metal": [
+        170,
+        175,
+        190
+      ],
+      "suit": [
+        40,
+        110,
+        220
+      ],
+      "trim": [
+        255,
+        210,
+        60
+      ]
+    },
+    "group": "villains",
+    "id": "Superfan",
+    "kind": "Redline",
+    "look": {
+      "build": 1,
+      "colors": [
+        10,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 7,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "back": "Long Cape",
+        "belt": "Utility Belt",
+        "emblem": "Star",
+        "feet": "Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Gloves",
+        "head": "Masquerade",
+        "suit": "Rookie Suit",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Superfan",
+    "person": "Superfan",
+    "rgb": [
+      [
+        40,
+        110,
+        220
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Your Number One Fan"
+  },
+  {
+    "bit": 85,
+    "body": {
+      "anchor": true,
+      "build": "heavy",
+      "eye": [
+        120,
+        230,
+        255
+      ],
+      "gender": 1,
+      "height": 7.5,
+      "metal": [
+        180,
+        130,
+        70
+      ],
+      "suit": [
+        20,
+        110,
+        120
+      ],
+      "trim": [
+        180,
+        120,
+        40
+      ]
+    },
+    "colors": [
+      [
+        60,
+        70,
+        60
+      ],
+      [
+        180,
+        120,
+        40
+      ],
+      [
+        255,
+        160,
+        60
+      ]
+    ],
+    "dress": "Wrecker",
+    "dressBody": {
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "metal": [
+        120,
+        110,
+        95
+      ],
+      "suit": [
+        60,
+        70,
+        60
+      ],
+      "trim": [
+        180,
+        120,
+        40
+      ]
+    },
+    "group": "villains",
+    "id": "Wrecker",
+    "kind": "CaptainBrine",
+    "look": {
+      "build": 3,
+      "colors": [
+        29,
+        27,
+        22
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 4,
+      "mats": {
+        "shoulders": "Metal"
+      },
+      "pieces": {
+        "back": "Field Coat",
+        "beard": "Villain Moustache",
+        "belt": "Tool Belt",
+        "feet": "Tall Boots",
+        "hair": "Black Messy Hairstyle",
+        "hands": "Work Gloves",
+        "shoulders": "Shell Pads",
+        "suit": "Wetsuit",
+        "visage": "Bad News Face"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Wrecker",
+    "person": "Wrecker",
+    "rgb": [
+      [
+        90,
+        110,
+        40
+      ],
+      [
+        180,
+        120,
+        40
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "He Lights The Wrong Way Home"
+  },
+  {
+    "bit": 86,
+    "body": {
+      "build": "normal",
+      "eye": [
+        200,
+        120,
+        255
+      ],
+      "gender": 2,
+      "height": 5.8,
+      "metal": [
+        150,
+        120,
+        170
+      ],
+      "suit": [
+        80,
+        30,
+        120
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "colors": [
+      [
+        240,
+        110,
+        190
+      ],
+      [
+        255,
+        230,
+        120
+      ],
+      [
+        255,
+        120,
+        220
+      ]
+    ],
+    "dress": "Glitterbomb",
+    "dressBody": {
+      "eye": [
+        255,
+        120,
+        220
+      ],
+      "metal": [
+        200,
+        190,
+        220
+      ],
+      "suit": [
+        240,
+        110,
+        190
+      ],
+      "trim": [
+        255,
+        230,
+        120
+      ]
+    },
+    "group": "villains",
+    "id": "Glitterbomb",
+    "kind": "MasqueARade",
+    "look": {
+      "build": 2,
+      "colors": [
+        36,
+        4,
+        18
+      ],
+      "gender": 2,
+      "hair": 13,
+      "height": 3,
+      "mats": {},
+      "pieces": {
+        "back": "Short Cape",
+        "ears": "Gem Studs",
+        "feet": "Tall Boots",
+        "hair": "Lavender Updo",
+        "hands": "Gloves",
+        "head": "Masquerade",
+        "suit": "Opening Night Suit",
+        "visage": "Winky"
+      },
+      "skin": 5,
+      "tints": {}
+    },
+    "name": "Glitterbomb",
+    "person": "Glitterbomb",
+    "rgb": [
+      [
+        255,
+        60,
+        140
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "She Steals The Show"
+  },
+  {
     "bit": 1,
     "boss": "RustjawPrime",
     "bossArt": {

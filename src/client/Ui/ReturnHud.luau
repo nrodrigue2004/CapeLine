@@ -47,6 +47,8 @@ local function go(key: string)
 		(require(Ui.NemesisHud) :: any).open()
 	elseif key == "story" or key == "quests" or key == "goals" then
 		(require(Ui.Journal) :: any).open(key)
+	elseif key == "news" then
+		(require(Ui.WhatsNewHud) :: any).open()
 	end
 end
 ReturnHud.go = go

@@ -1103,6 +1103,90 @@
      66
     ]
    ]
+  },
+  {
+   "name": "suits/preview/printWeb",
+   "kit": "printWeb",
+   "paint": [
+    [
+     255,
+     140,
+     40
+    ],
+    [
+     255,
+     140,
+     40
+    ],
+    [
+     255,
+     140,
+     40
+    ]
+   ]
+  },
+  {
+   "name": "suits/preview/printChecker",
+   "kit": "printChecker",
+   "paint": [
+    [
+     40,
+     190,
+     170
+    ],
+    [
+     40,
+     190,
+     170
+    ],
+    [
+     40,
+     190,
+     170
+    ]
+   ]
+  },
+  {
+   "name": "suits/preview/printClouds",
+   "kit": "printClouds",
+   "paint": [
+    [
+     30,
+     45,
+     120
+    ],
+    [
+     30,
+     45,
+     120
+    ],
+    [
+     30,
+     45,
+     120
+    ]
+   ]
+  },
+  {
+   "name": "suits/preview/printSwirl",
+   "kit": "printSwirl",
+   "paint": [
+    [
+     240,
+     110,
+     190
+    ],
+    [
+     240,
+     110,
+     190
+    ],
+    [
+     240,
+     110,
+     190
+    ]
+   ]
   }
  ]
 ]

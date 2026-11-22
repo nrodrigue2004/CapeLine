@@ -84,6 +84,19 @@ return {
 					{ "Officer Coat", "officer", "lvl:28" },
 				},
 			},
+			-- printed patterns (Everything Left 777, nate approved 2026-11-22): all-over prints in the hero's accent
+			-- (clouds in white) over the main colour, the emblem's spot left clear; earned only (art/clothes/suits.py)
+			adds = {
+				{
+					base = 1500,
+					pieces = {
+						{ "Web Line Suit", "printWeb", "chains:6" },
+						{ "Checker Suit", "printChecker", "lvl:35" },
+						{ "Cloud Print Suit", "printClouds", "rep:city:4" },
+						{ "Swirl Suit", "printSwirl", "drop" },
+					},
+				},
+			},
 		},
 		{
 			id = "back",
@@ -190,6 +203,16 @@ return {
 						{ "Stitched Sack", "cp_sack", "free" },
 						{ "Prong Helm", "cp_prong", "fame:5" },
 						{ "Winged Helm", "cp_winghelm", "rep:vigil:3" },
+					},
+				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1460,
+					pieces = {
+						{ "Cloth Face Mask", "an_clothmask", "free" },
+						{ "Shadow Hood", "an_ninjahood", "lvl:7" },
+						{ "Oni Half Mask", "an_onimask", "lvl:15" },
+						{ "Kitsune Mask", "an_foxmask", "drop" },
 					},
 				},
 			},
@@ -600,6 +623,11 @@ return {
 					{ "Stubble Beard [Black]", "cat:13895617178", "free" },
 					{ "Fancy Moustache", "cat:14874478651", "free" },
 					{ "Red Down Facing Moustache", "cat:16780013894", "free" },
+					-- 2026-11-22 (Lane B, Everything Left 99): four more (ids 324 to 327)
+					{ "Villain Moustache", "cat:13926442827", "free" },
+					{ "Gentleman's White Moustache", "cat:7292238066", "free" },
+					{ "Captain's Beard Black", "cat:7435964657", "free" },
+					{ "Short Goatee", "cat:99780978803702", "free" },
 				},
 			},
 		},
@@ -722,6 +750,16 @@ return {
 						{ "Bamboo Muzzle", "cp_muzzle", "lvl:7" },
 					},
 				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1470,
+					pieces = {
+						{ "Training Headband", "an_headband", "free" },
+						{ "Plate Headband", "an_plateband", "lvl:5" },
+						{ "Wanderer's Kasa", "an_kasa", "lvl:12" },
+						{ "Side Mask", "an_sidemask", "mission:3" },
+					},
+				},
 			},
 		},
 		{
@@ -798,6 +836,14 @@ return {
 						{ "Collar Gem", "cp_collargem", "lvl:9" },
 					},
 				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1495,
+					pieces = {
+						{ "Long Scarf", "an_longscarf", "free" },
+						{ "Turned-Up Collar", "an_highcollar", "lvl:10" },
+					},
+				},
 			},
 		},
 		{
@@ -835,6 +881,14 @@ return {
 						{ "Metal Arm", "cp_metalarm", "free" },
 						{ "Glow Veins", "cp_veins", "lvl:10" },
 						{ "Energy Arms", "cp_energyarms", "rep:vigil:4" },
+					},
+				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1490,
+					pieces = {
+						{ "Battle Wraps", "an_wraps", "free" },
+						{ "Plated Bracers", "an_bracers", "lvl:8" },
 					},
 				},
 			},
@@ -962,6 +1016,16 @@ return {
 						{ "Blade Halo", "cp_bladehalo", "boss:RustjawPrime:3" },
 						{ "Spear Halo", "cp_spearhalo", "fame:4" },
 						{ "Beetle Shell", "cp_shell", "lvl:8" },
+					},
+				},
+				-- 2026-11-22 anime pack (Everything Left 745; meshes art/blender/anime.py, Config.AnimeArt). Nothing sold.
+				{
+					base = 1480,
+					pieces = {
+						{ "Back Katana", "an_katana", "free" },
+						{ "Twin Blades", "an_twinswords", "lvl:11" },
+						{ "Giant Blade", "an_greatsword", "boss:RustjawPrime:2" },
+						{ "Jutsu Scroll", "an_scroll", "lvl:6" },
 					},
 				},
 			},
@@ -1380,6 +1444,30 @@ return {
 			officer = {
 				shirt = 140501741696403,
 				pants = 98176948121238,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printWeb = {
+				shirt = 117491737869766,
+				pants = 121342729230908,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printChecker = {
+				shirt = 86850102062202,
+				pants = 85434668455123,
+				tint = { "a", "a" },
+				parts = false,
+			},
+			printClouds = {
+				shirt = 89861055682863,
+				pants = 129063293937161,
+				tint = { "white", "white" },
+				parts = false,
+			},
+			printSwirl = {
+				shirt = 140175348600357,
+				pants = 88641816122703,
 				tint = { "a", "a" },
 				parts = false,
 			},

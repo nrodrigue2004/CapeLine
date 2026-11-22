@@ -6,7 +6,14 @@
 return {
 	-- 512 px cells, 2 x 2 on each 1024 sheet (image ids)
 	cell = 512,
-	sheets = { 89640566267243, 114091138905932, 80848563647327, 90098764792220, 92378852643470 },
+	sheets = {
+		89640566267243,
+		114091138905932,
+		80848563647327,
+		90098764792220,
+		75762687111465,
+		79539748233249,
+	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
 		["CAPTAIN BRINE"] = { 1, 0, 0 },
@@ -14,18 +21,23 @@ return {
 		["CLAWBACK"] = { 1, 0, 1 },
 		["DOCTOR HOLLOWAY"] = { 1, 1, 1 },
 		["GALE"] = { 2, 0, 0 },
+		["GLITTERBOMB"] = { 6, 0, 1 },
 		["HEADMASTER HALO"] = { 2, 1, 0 },
 		["MADAME MASQUE-A-RADE"] = { 2, 0, 1 },
+		["MARSHAL KANE BRASS"] = { 5, 1, 1 },
 		["MORROW THE MIRAGE"] = { 2, 1, 1 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },
 		["THE BRAMBLEBEAST"] = { 3, 0, 1 },
 		["THE CENSOR"] = { 3, 1, 1 },
 		["THE HARVEST KING"] = { 4, 0, 0 },
+		["THE NIGHT DOCTOR"] = { 5, 0, 1 },
 		["THE PITBOSS"] = { 4, 1, 0 },
+		["THE SUPERFAN"] = { 6, 0, 0 },
 		["THE TIDEWRIGHT"] = { 4, 0, 1 },
 		["THE TOYMAKER"] = { 4, 1, 1 },
 		["THE VOIDHOUND"] = { 5, 0, 0 },
+		["THE WRECKER"] = { 6, 1, 0 },
 		["VESPER"] = { 5, 1, 0 },
 	},
 }

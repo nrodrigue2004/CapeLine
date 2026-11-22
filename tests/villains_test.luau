@@ -53,7 +53,7 @@ return function(T: any)
 
 	test("Catalog beards: verified catalog facial hair, offered free in the creator", function()
 		local B = Config.CatalogLooks.beards
-		check(#B >= 8 and #B <= 12, "8 to 12 catalog beards (" .. #B .. ")")
+		check(#B >= 12 and #B <= 16, "12 to 16 catalog beards (" .. #B .. ")")
 		local ids, names = {}, {}
 		for _, b in B do
 			check(type(b[1]) == "string" and b[1] ~= "", "a beard has a name")

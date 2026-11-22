@@ -30,7 +30,7 @@ local HALFTONE = "rbxassetid://89303571654854"
 -- Config.Ui.logo holds the same id for the main menu.
 LoadingCard.LOGO = 138065040749947
 
-LoadingCard.MUSIC = { atlas = 134348266011026, start = 0.05, length = 34.2857, volume = 0.35, group = 0.2 }
+LoadingCard.MUSIC = { atlas = 111340161771400, start = 0.05, length = 34.2857, volume = 0.35, group = 0.2 }
 
 -- the skyline along the foot of the card: Brightharbor's towers in two layers drifting past (heights as a share
 -- of the strip, widths as a share of one screen; each layer is two copies side by side so it loops)
@@ -43,6 +43,7 @@ LoadingCard.SKYLINE = {
 LoadingCard.TIPS = {
 	"Touch a beacon to find it. Found beacons let you fly across the city from the map.",
 	"Hold Leap after the top of a jump to glide.",
+	"Hold a skill to see where it lands, then let go to cast it.", -- Everything Left 751: easier to find
 	"Every building can come down. Hit hard enough and the wall gives way.",
 	"PvP is your choice: raise the PVP flag only when you want a fight.",
 	"A world boss wakes every 20 to 30 minutes. Everyone who helps gets a reward.",

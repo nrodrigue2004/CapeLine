@@ -44,9 +44,9 @@ AREA = {"head": "head", "hat": "hat", "ears": "ears", "suit": "torso", "shirt": 
         "aura": "fx", "trail": "fx"}
 # the creator tab's render set (art/thumbs/cells/<set>)
 SETS = {"suit": ["suits"], "shirt": ["shirts"], "pants": ["pants"], "legs": ["legs"],
-        "head": ["heads", "masks", "cosplay_heads"], "hat": ["hats", "cosplay_hats"], "hands": ["gloves"],
-        "feet": ["boots"], "belt": ["belts"], "shoulders": ["shoulders"], "backpack": ["backs", "cosplay_backs"],
-        "ears": ["ears"], "neck": ["necks", "cosplay_necks"], "wrist": ["wrists"], "arms": ["arms", "cosplay_arms"],
+        "head": ["heads", "masks", "cosplay_heads", "anime_heads"], "hat": ["hats", "cosplay_hats", "anime_hats"], "hands": ["gloves"],
+        "feet": ["boots"], "belt": ["belts"], "shoulders": ["shoulders"], "backpack": ["backs", "cosplay_backs", "anime_backs"],
+        "ears": ["ears"], "neck": ["necks", "cosplay_necks", "anime_necks"], "wrist": ["wrists"], "arms": ["arms", "cosplay_arms", "anime_arms"],
         "back": ["capes", "coats"], "tail": ["cosplay_tails"]}
 
 
