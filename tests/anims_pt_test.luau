@@ -144,9 +144,10 @@ return function(T: any)
 					end
 				end
 			end
-			check(NpcAnim.gesture("giver", 15, false, 0.9) == "wave", "a hero walking up gets a wave")
-			check(NpcAnim.gesture("giver", 6, true, 0.9) == "talk", "and the talk once greeted")
-			check(NpcAnim.gesture("giver", 200, false, 0.3) ~= "wave", "no one near: an idle gesture")
+			-- (EL 213, 2026-11-22: the givers' wave and talk are motion captured, Shared.NpcMocap)
+			check(NpcAnim.gesture("giver", 15, false, 0.9) == "mocapWave", "a hero walking up gets a wave")
+			check(NpcAnim.gesture("giver", 6, true, 0.9) == "mocapTalk", "and the talk once greeted")
+			check(NpcAnim.gesture("giver", 200, false, 0.3) ~= "mocapWave", "no one near: an idle gesture")
 			-- bosses: every telegraphed attack has its own wind-up (BossPose, the boss pass)
 			local nb = 0
 			for boss, B in Config.Boss.bosses or {} do
@@ -317,5 +318,38 @@ return function(T: any)
 		end
 		local sq = fs.readFile("src/server/Services/SideQuestService.luau")
 		check(select(2, string.gsub(sq, '"NpcGesture"', "")) >= 2, "givers and helpers are tagged")
+	end)
+
+	test("PT anims: the motion-captured gestures are sane R15 poses (EL 213, mocap)", function()
+		local NpcAnim = require("../src/shared/NpcAnim")
+		local Mocap = require("../src/shared/NpcMocap")
+		local n = 0
+		for name, clip in Mocap :: any do
+			n += 1
+			check(NpcAnim.CLIPS[name] == clip, name .. " is in the clip set")
+			check(clip.dur >= 1 and clip.dur <= 6, name .. " a gesture's length")
+			for joint, keys in clip.joints do
+				check(#keys >= clip.dur * 8, name .. " " .. joint .. " dense keys (captured, not hand-keyed)")
+				check(
+					keys[1][2] == 0 and keys[#keys][2] == 0,
+					name .. " " .. joint .. " starts and ends at rest"
+				)
+				for _, k in keys do
+					for c = 2, 4 do
+						check(math.abs(k[c]) <= 200, name .. " " .. joint .. " no wrapped angles")
+					end
+					if string.find(joint, "Elbow") then
+						check(k[2] >= -1 and k[2] <= 170, name .. " elbows bend one way")
+					end
+				end
+			end
+			-- an arm's sideways swing keeps its side: a right arm never crosses far into the chest
+			for _, k in clip.joints.RightShoulder do
+				check(k[4] >= -60, name .. " right arm stays right")
+			end
+		end
+		check(n >= 6, "six captured clips: " .. n)
+		local src = fs.readFile("art/anims/mocap.py")
+		check(string.find(src, "free for use in research and", 1, true) ~= nil, "the licence is recorded")
 	end)
 end
