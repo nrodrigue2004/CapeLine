@@ -231,6 +231,7 @@ function FakeRules.dress(Config: any, id: string): { [string]: any }?
 		name = d.name,
 		title = d.title,
 		dress = true,
+		dressId = id, -- which dress (its finale model, outfit and creature clips are looked up by it on devices)
 		creature = d.creature == true,
 		body = body,
 		-- lore step 11, the Underwater chain: a dress over a plain robot, its path's look, height and trident

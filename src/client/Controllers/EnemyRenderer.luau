@@ -111,6 +111,7 @@ for _, fname in if #upFaces > 0 then {} else NL.faceOrder do
 end
 
 type Body = {
+	who: string?, -- a side quest creature (NpcAnim.CREATURE) by its kind or its dress
 	model: Model,
 	rig: NpcRig.Rig,
 	layout: RigMath.Layout,
@@ -462,7 +463,9 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	-- the 2026-11-18 art pass: a side quest finale's own model (Config.FinaleArt: ReplicatedStorage.Art.<Name>
 	-- once nate imports art/export/finales/<Name>.fbx; until then today's look) and a finale villain's own
 	-- outfit and face (Shared.PeopleLooks, once uploaded). Both PLACEHOLDER ART until nate approves them.
-	local who = PeopleLooks.villain(ident and ident.dress, kind)
+	-- (the dress's id, not its `dress = true` flag: missions lane sweep 2026-11-22, the Voidhound's model and the
+	-- dressed villains' outfits were looked up under the robot kind before)
+	local who = PeopleLooks.villain(ident and ident.dressId, kind)
 	local artCfg = who and Config.FinaleArt[who]
 	if artCfg and not NpcRig.meshes(nil, who) then
 		artCfg = nil
@@ -1533,6 +1536,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		creature = fake
 			and (if ident and ident.dress then ident.creature == true else cfg.fake.creature == true),
 		kind = kind,
+		who = who, -- a side quest creature's own clips (NpcAnim.CREATURE; Everything Left 217)
 		ident = ident,
 		lookParts = lookParts,
 		plate = plate,
@@ -2120,11 +2124,11 @@ function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: 
 	-- the hit react on the joints (NpcAnim): a heavy hit always shows; a light one never cuts an attack
 	local playing = body.actClip
 	local busy = playing ~= nil
-		and playing ~= "hit"
-		and playing ~= "hitHeavy"
+		and playing ~= NpcAnim.robotClip(body.cfg.ai, "hit", body.who)
+		and playing ~= NpcAnim.robotClip(body.cfg.ai, "hitHeavy", body.who)
 		and now - body.actAt < (NpcAnim.CLIPS[playing] :: any).dur
 	if heavy or not busy then
-		body.actClip = if heavy then "hitHeavy" else "hit"
+		body.actClip = NpcAnim.robotClip(body.cfg.ai, if heavy then "hitHeavy" else "hit", body.who)
 		body.actAt = now + freeze
 	end
 end
@@ -2136,7 +2140,7 @@ function EnemyRenderer.act(id: number, event: string)
 	if not body or disguised(body) then
 		return
 	end
-	local clip = NpcAnim.robotClip(body.cfg.ai, event)
+	local clip = NpcAnim.robotClip(body.cfg.ai, event, body.who)
 	if clip then
 		body.actClip = clip
 		body.actAt = os.clock()
@@ -2629,9 +2633,9 @@ local function pose(
 			clip, t = act, math.max(0, now - body.actAt)
 			w = NpcAnim.weight(t, c.dur, 0.08)
 		elseif stunned then
-			clip, t, w = "stagger", now + id * 0.37, 1
+			clip, t, w = NpcAnim.robotClip(cfg.ai, "stagger", body.who), now + id * 0.37, 1
 		elseif windup and not sneak then
-			clip, t, w = NpcAnim.robotClip(cfg.ai, "windup"), now, 1
+			clip, t, w = NpcAnim.robotClip(cfg.ai, "windup", body.who), now, 1
 		end
 		if act and not c or (c and now - body.actAt >= c.dur) then
 			body.actClip = nil

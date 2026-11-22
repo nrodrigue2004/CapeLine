@@ -395,6 +395,180 @@ C.twinSwing = { -- swing: the right arm up on the line, the legs swinging throug
 	},
 }
 
+-- ------------------------------------------------------------------ the side quest creatures (Everything Left 217)
+-- The Bramblebeast (a lumbering crop beast), the Wind-Up Giant (a stiff clockwork tin soldier) and the Voidhound
+-- (a hunting machine from the stars) move like what they are, not like a Brute Bot or a Captain: each has its own
+-- wind-up, strikes and hit reacts over the same server timings (NpcAnim.CREATURE; EnemyRenderer names the creature
+-- from its kind or its dress). PLACEHOLDER ANIMATION like the rest.
+C.brambleRear = { -- rears up on its hind legs, both bramble arms high and wide, the head thrown back, swaying
+	dur = 0.6,
+	loop = true,
+	joints = {
+		Waist = { K(0, 18, -6), K(0.3, 22, 6), K(0.6, 18, -6) },
+		Neck = { K(0, 24), K(0.3, 30), K(0.6, 24) },
+		RightShoulder = { K(0, 150, 0, 50), K(0.3, 160, 0, 56), K(0.6, 150, 0, 50) },
+		LeftShoulder = { K(0, 150, 0, -50), K(0.3, 160, 0, -56), K(0.6, 150, 0, -50) },
+		RightElbow = hold(50),
+		LeftElbow = hold(50),
+		RightKnee = hold(-24),
+		LeftKnee = hold(-24),
+	},
+}
+C.brambleSmash = strike(0.9, 0.3, 0.55, { -- both arms crash down together, the whole body folding into it
+	Waist = { { 20 }, { -50 }, { -40 } },
+	Neck = { { 20 }, { -20 }, { -14 } },
+	RightShoulder = { { 165, 0, 30 }, { 40, 0, 10 }, { 30, 0, 10 } },
+	LeftShoulder = { { 165, 0, -30 }, { 40, 0, -10 }, { 30, 0, -10 } },
+	RightElbow = { { 50 }, { 0 }, { 10 } },
+	LeftElbow = { { 50 }, { 0 }, { 10 } },
+	RightKnee = { { -20 }, { -60 }, { -50 } },
+	LeftKnee = { { -20 }, { -60 }, { -50 } },
+})
+C.brambleSwipe =
+	strike(0.7, 0.3, 0.55, { -- a wide raking swipe, the vines trailing: the chest twists right through it
+		Waist = { { 0, 40 }, { 0, -50 }, { 0, -40 } },
+		RightShoulder = { { 90, 0, 80 }, { 80, 0, -10 }, { 70, 0, -20 } },
+		RightElbow = { { 70 }, { 10 }, { 20 } },
+		LeftShoulder = { { 30, 0, -40 }, { 60, 0, -20 }, { 50, 0, -20 } },
+		Neck = { { 0, 20 }, { 0, -20 }, { 0, -16 } },
+	})
+C.brambleFlinch =
+	strike(0.5, 0.2, 0.45, { -- a hit rocks it like a tree in the wind: the top sways back, the arms shake
+		Waist = { { 0 }, { 24, 0, 10 }, { 16, 0, -6 } },
+		Neck = { { 0 }, { 30 }, { 20 } },
+		RightShoulder = { { 40, 0, 30 }, { 70, 0, 60 }, { 50, 0, 40 } },
+		LeftShoulder = { { 40, 0, -30 }, { 70, 0, -60 }, { 50, 0, -40 } },
+	})
+C.giantWind = { -- the clockwork winds: stiff jerks, the key arm cranking round on the beat, the head ticking
+	dur = 0.8,
+	loop = true,
+	joints = {
+		RightShoulder = {
+			K(0, 90, 0, 0),
+			K(0.19, 90, 0, 0),
+			K(0.2, 90, 0, 40),
+			K(0.39, 90, 0, 40),
+			K(0.4, 90, 0, 80),
+			K(0.59, 90, 0, 80),
+			K(0.6, 90, 0, 40),
+			K(0.79, 90, 0, 40),
+			K(0.8, 90, 0, 0),
+		},
+		RightElbow = hold(90),
+		LeftShoulder = hold(10, 0, -10),
+		Neck = { K(0, 0, 0), K(0.39, 0, 0), K(0.4, 0, 15), K(0.79, 0, 15), K(0.8, 0, 0) },
+		Waist = hold(-4),
+	},
+}
+C.giantChop =
+	strike(0.8, 0.35, 0.5, { -- a tin soldier's chop: the arm locks straight up, then drops in one stiff swing
+		RightShoulder = { { 180, 0, 6 }, { 30, 0, 6 }, { 30, 0, 6 } },
+		RightElbow = { { 0 }, { 0 }, { 0 } },
+		LeftShoulder = { { -20 }, { 10 }, { 10 } },
+		Waist = { { 6 }, { -16 }, { -16 } },
+		Neck = { { 0 }, { -6 }, { -6 } },
+	})
+C.giantStomp =
+	strike(1.0, 0.4, 0.55, { -- a marching stomp: the leg lifts dead straight to the hip, then slams down
+		RightHip = { { 90 }, { 0 }, { -4 } },
+		RightKnee = { { 0 }, { 0 }, { -10 } },
+		LeftKnee = { { -10 }, { -24 }, { -20 } },
+		RightShoulder = { { -40 }, { 40 }, { 30 } },
+		LeftShoulder = { { 40 }, { -40 }, { -30 } },
+		Waist = { { 6 }, { -10 }, { -8 } },
+	})
+C.giantWobble = { -- stunned: its spring has run down, it ticks side to side, arms locked at its sides
+	dur = 1.0,
+	loop = true,
+	joints = {
+		Waist = {
+			K(0, 0, 10),
+			K(0.24, 0, 10),
+			K(0.25, 0, -10),
+			K(0.74, 0, -10),
+			K(0.75, 0, 10),
+			K(1.0, 0, 10),
+		},
+		Neck = { K(0, 20, 0, -12), K(0.5, 20, 0, 12), K(1.0, 20, 0, -12) },
+		RightShoulder = hold(0, 0, 4),
+		LeftShoulder = hold(0, 0, -4),
+	},
+}
+C.giantJolt = strike(0.4, 0.15, 0.4, { -- a hit: a stiff jolt, the whole tin body ringing back in one piece
+	Waist = { { 0 }, { 14 }, { 10 } },
+	Neck = { { 0 }, { 10 }, { 8 } },
+	RightShoulder = { { 0 }, { 20, 0, 20 }, { 14, 0, 14 } },
+	LeftShoulder = { { 0 }, { 20, 0, -20 }, { 14, 0, -14 } },
+})
+C.houndCrouch = { -- a hunter on the scent: low, chest forward, one hand to the visor, the head sweeping
+	dur = 1.0,
+	loop = true,
+	joints = {
+		Waist = hold(-34),
+		Neck = { K(0, 30, -20), K(0.5, 30, 20), K(1.0, 30, -20) },
+		RightShoulder = hold(150, 0, 10),
+		RightElbow = hold(110),
+		LeftShoulder = hold(40, 0, -30),
+		LeftElbow = hold(30),
+		RightHip = hold(50),
+		LeftHip = hold(30),
+		RightKnee = hold(-70),
+		LeftKnee = hold(-50),
+	},
+}
+C.houndHowl = strike(1.2, 0.3, 0.5, { -- the call to its drones: chest up, head back, both arms flung out
+	Waist = { { -20 }, { 26 }, { 20 } },
+	Neck = { { 20 }, { 44 }, { 36 } },
+	RightShoulder = { { 30, 0, 20 }, { 100, 0, 80 }, { 90, 0, 70 } },
+	LeftShoulder = { { 30, 0, -20 }, { 100, 0, -80 }, { 90, 0, -70 } },
+	RightElbow = { { 60 }, { 10 }, { 14 } },
+	LeftElbow = { { 60 }, { 10 }, { 14 } },
+})
+C.houndPoint =
+	strike(0.6, 0.3, 0.45, { -- it points its drones at you: the arm snaps out level, the head follows
+		RightShoulder = { { 60, 0, 30 }, { 92, 0, 0 }, { 90, 0, 0 } },
+		RightElbow = { { 90 }, { 0 }, { 0 } },
+		Waist = { { 0, 20 }, { 0, -10 }, { 0, -8 } },
+		Neck = { { 0, 10 }, { 0, -6 }, { 0, -4 } },
+	})
+C.houndPounce =
+	strike(0.7, 0.35, 0.55, { -- a pounce: coiled low, then both claws forward with the body behind them
+		Waist = { { -40 }, { -10 }, { -16 } },
+		RightShoulder = { { 20, 0, 30 }, { 120, 0, 10 }, { 110, 0, 10 } },
+		LeftShoulder = { { 20, 0, -30 }, { 120, 0, -10 }, { 110, 0, -10 } },
+		RightElbow = { { 100 }, { 10 }, { 20 } },
+		LeftElbow = { { 100 }, { 10 }, { 20 } },
+		RightKnee = { { -80 }, { -10 }, { -20 } },
+		LeftKnee = { { -80 }, { -20 }, { -30 } },
+	})
+
+-- Each creature's own clips over its brain's (NpcAnim.robotClip's `who`); a missing event falls through
+NpcAnim.CREATURE = {
+	Bramblebeast = {
+		windup = "brambleRear",
+		slam = "brambleSmash",
+		swing = "brambleSwipe",
+		hit = "brambleFlinch",
+		hitHeavy = "brambleFlinch",
+	},
+	WindupGiant = {
+		windup = "giantWind",
+		swing = "giantChop",
+		slam = "giantStomp",
+		shot = "giantChop",
+		hit = "giantJolt",
+		hitHeavy = "giantJolt",
+		stagger = "giantWobble",
+	},
+	Voidhound = {
+		windup = "houndCrouch",
+		rally = "houndHowl",
+		shot = "houndPoint",
+		swing = "houndPounce",
+		slam = "houndPounce",
+	},
+} :: { [string]: { [string]: string } }
+
 -- Each AI kind's clips (Config.Enemies ai): what it holds on a wind-up and what each attack event plays.
 -- Events: swing (CombatEvents SWING), shot (SHOT), hook (a Grappler's shot), slam (SLAM), lob (LOB), rally.
 -- A missing event falls back to NpcAnim.DEFAULT; "hit", "hitHeavy" and "stagger" are everyone's.
@@ -439,8 +613,12 @@ NpcAnim.AI = {
 } :: { [string]: { [string]: string } }
 NpcAnim.EVENTS = { "windup", "swing", "shot", "hook", "slam", "lob", "rally", "pull", "mend" }
 
--- the clip a robot of AI kind `ai` plays for `event` (nil: none)
-function NpcAnim.robotClip(ai: string?, event: string): string?
+-- the clip a robot of AI kind `ai` plays for `event` (nil: none); who: a side quest creature's own set first
+function NpcAnim.robotClip(ai: string?, event: string, who: string?): string?
+	local mine = who and NpcAnim.CREATURE[who]
+	if mine and mine[event] then
+		return mine[event]
+	end
 	if event == "hit" or event == "hitHeavy" or event == "stagger" then
 		return event
 	end
