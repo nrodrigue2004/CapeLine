@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 missions lane (Heroic): every story mission replays on Heroic after Act 3 (+5 robot levels, x1.5 health and pay, Epic gear, badges up to Heroic Legend, save v19, choices kept); The Last Partner after The Core comes from Patch's relay as a remembrance (DRAFT); the 21 Act 2 and 3 comic panels rendered and uploaded. Studio 1430-1444.
 - 2026-11-22 missions lane sweep (Everything Left): evil twin parity (695: its hero's pick, weapon and height, telegraphed gap closers), player bounties (358, 491), each episode's own op as step 4 (341), the side quest creatures' clips and dressed villains drawn by their dress (217), richer boss counter poses (211); the rest of the lane's entries checked stale (Decisions). Studio 1450-1464.
 - 2026-11-22 missions lane (Everything Left 304, 254, 255, 308, 309, 310): Act 3 Become One, missions 13-18 (Taken, Uneasy Truce, Guardian Protocol, Hero Hall, The Core, Become One): Vanta unmasked, Hero Hall's Mk II gatekeepers, Lodestar's sacrifice and HQ memorial, Crane's multi-phase stolen-powers finale, both endings, choices 13-18 (save v18). Studio 1400-1426.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
@@ -17,5 +18,5 @@ Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 - Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds are now their own (2026-11-22). Both are listed in Tasks.md.
 - Next (missions lane): nate's next playtest notes; Act 3 (another lane); a Safehouse checkpoint if deaths go on; robots floating over ground holes.
 - Placeholders: the new paths' art is part-built (PLACEHOLDER ART) and their sounds reuse clips at new pitches (PLACEHOLDER SOUND). Both are listed in Tasks.md.
-- Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; nate approves the Act 3 DRAFT lines and the art pass for its pockets, cells and pages; The Last Partner's giver after Lodestar's death; evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
+- Next (missions lane): nate's next playtest notes; nate approves the Act 2 DRAFT lines; nate approves the Act 3 DRAFT lines and the art pass for its pockets, cells and pages; evil twin parity; a Safehouse checkpoint if deaths go on; robots floating over ground holes.
 - Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.

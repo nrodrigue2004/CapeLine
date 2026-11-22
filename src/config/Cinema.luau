@@ -1391,8 +1391,8 @@ return {
 			},
 			-- June's flashback (Act 2 missions 3 to 6, 2026-11-22): the lore doc's six approved pages (nate 2026-11-19), three
 			-- on each comic page, read in The Archive from Crane's own drawings of her. Captions follow the doc's panel
-			-- words; the quoted lines are the doc's own. PLACEHOLDER ART: the drawn panels until the comic art pass
-			-- renders them (art/blender/panels.py; Config.ComicArt "juneOne.<n>", "juneTwo.<n>", "stolenLight.<n>").
+			-- words; the quoted lines are the doc's own. Rendered art since 2026-11-22 (art/blender/scenes.py; Config.ComicArt
+			-- "juneOne.<n>", "juneTwo.<n>", "stolenLight.<n>"): June's Spark is a light flash, her memorial umbrellas and a star.
 			juneOne = {
 				title = "JUNE",
 				panels = {
@@ -1485,10 +1485,9 @@ return {
 				},
 			},
 			-- Act 3 (2026-11-22, Everything Left 304, 308, 309, 310): the truce's unmasking, Lodestar's light, each side's
-			-- ending and the last stolen Spark (the lore's hook). DRAFT captions. PLACEHOLDER ART: drawn UI frames until
-			-- the comic art pass renders them (Config.ComicArt "vantaMask.<n>", "lodestarLight.<n>", "vigilEnd.<n>",
-			-- "syndicateEnd.<n>", "lastSpark.<n>" are 0; art/blender/panels.py needs scenes unmask, sacrifice, arrest,
-			-- vaultdoor, tower, lastspark).
+			-- ending and the last stolen Spark (the lore's hook). DRAFT captions. Rendered art since 2026-11-22
+			-- (art/blender/scenes.py; Config.ComicArt "vantaMask.<n>", "lodestarLight.<n>", "vigilEnd.<n>",
+			-- "syndicateEnd.<n>", "lastSpark.<n>"); Lodestar's light is a gold dome then his star, never a body.
 			vantaMask = {
 				title = "THE CHAIRMAN",
 				panels = {

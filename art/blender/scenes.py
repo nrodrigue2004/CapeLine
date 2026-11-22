@@ -1080,11 +1080,386 @@ def S_coreTruth(p, i):
         spark_end(p, 5)
 
 
+# ------------------------------------------------------------------ the story's own pages (missions lane 2026-11-22)
+# June's flashback (Act 2: juneOne, juneTwo), Stolen Light (Act 2's end) and Act 3's pages (vantaMask, lodestarLight,
+# vigilEnd, syndicateEnd, lastSpark). The kids are the cast's June and Silas Crane at a child's scale. Cartoon only:
+# June's accident is never shown (the Old Grounds' hologram is a white flash); Lodestar's sacrifice is gold light
+# and his star; nobody is hurt on a page. (On these sets the camera sits on +y looking at -y: +x is the panel's left;
+# a figure at yaw 0 faces the camera and a positive yaw turns it toward the panel's right.)
+KID = 0.62  # a child's scale on the blocky body
+TEEN = 0.82
+
+
+def garage(p, warm=(255, 200, 130)):
+    """The Cranes' garage: a plank wall, a workbench, a hanging bulb, pegboard tools."""
+    wall = (150, 110, 80)
+    room(wall, (110, 100, 92), w=44, d=26, h=18)
+    box((18, 4, 0.5), (-6, -10, 2.4), (120, 84, 52))  # the bench top (a kid's reach)
+    for x in (-14, 2):
+        box((0.6, 3.6, 2.4), (x, -10, 1.2), (100, 70, 44))
+    box((16, 0.4, 7), (-6, -12.2, 9), (190, 160, 120))  # the pegboard
+    for k, (x, z) in enumerate(((-12, 10), (-9, 8.5), (-5, 10.5), (-1, 9), (2, 11))):
+        box((0.4, 0.3, 2.2 + k % 2), (x, -11.9, z), (90, 92, 100), metal=0.7, rot=(0, 0, k * 25))
+    cyl(0.05, 0.05, 5, (6, -2, 15.5), (40, 40, 40))
+    ball(0.6, (6, -2, 12.8), (255, 240, 200), emit=6)
+    C.lamp((6, -2, 12), 1800, warm, size=3)
+
+
+def radio_set(at):
+    x, y, z = at
+    box((3.2, 1.8, 2.2), (x, y, z + 1.1), (170, 120, 70), rough=0.4)
+    box((2.0, 0.2, 1.2), (x - 0.4, y + 0.9, z + 1.2), (210, 200, 170))
+    cyl(0.35, 0.35, 0.3, (x + 1.0, y + 1.0, z + 1.3), (60, 50, 40), axis="Y")
+    cyl(0.04, 0.04, 3.2, (x + 1.1, y - 0.4, z + 3.6), (160, 160, 170), metal=0.8, rot=(0, 18, 0))
+
+
+def wrench(M):
+    w = kit.box("Wrench", 0.22, 0.22, 1.5, at=(0, 0, 0))
+    w.location = (0, 0, -0.9)
+    w.data.materials.append(C.flat("wrench", (160, 165, 175), metal=0.8, rough=0.3))
+    return [C._apply(w, M["RightHand"])]
+
+
+def umbrella(at, rgb, r=2.6, tilt=0):
+    x, y, z = at
+    cyl(r, 0.1, 1.2, (x, y, z), rgb, segs=12, rot=(tilt, 0, 0))
+    cyl(0.05, 0.05, 3.2, (x, y, z - 1.6), (40, 40, 44), rot=(tilt, 0, 0))
+
+
+def rain(count=160, seed=4, area=(60, 40), top=30):
+    r = random.Random(seed)
+    for _ in range(count):
+        x = r.uniform(-area[0] / 2, area[0] / 2)
+        y = r.uniform(-area[1] / 2, area[1] / 5)  # none right in front of the lens
+        zt = r.uniform(2, top)
+        ob = kit.cyl("rain", 0.035, 0.035, 2.4, at=(0, 0, 0), segs=4)
+        ob.location = (x, y, zt)
+        ob.rotation_euler = (math.radians(8), 0, 0)
+        ob.data.materials.append(C.glow_mat("rain", (190, 210, 235), 0.6))
+        C.put(ob, C.collection("Fx"))
+
+
+def capsule(at, rgb, lit=True, h=7):
+    x, y, z = at
+    cyl(1.6, 1.6, 0.6, (x, y, z + 0.3), (70, 72, 80), metal=0.6)
+    cyl(1.6, 1.6, 0.6, (x, y, z + h - 0.3), (70, 72, 80), metal=0.6)
+    if lit:
+        cyl(1.35, 1.35, h - 1.2, (x, y, z + h / 2), rgb, emit=1.6, rough=0.2)
+    else:
+        cyl(1.35, 1.35, h - 1.2, (x, y, z + h / 2), darker(rgb, 0.6), rough=0.2)
+    for s_ in (-1, 1):
+        cyl(0.18, 0.18, 4, (x + s_ * 1.7, y - 1.2, z + 2), (40, 40, 46), rot=(60, 0, 0))
+
+
+def lab(p, glow_rgb=(120, 230, 255), lit=True, n=5):
+    room((40, 46, 62), (50, 52, 60), w=56, d=30, h=22)
+    for k in range(n):
+        capsule((-20 + k * 10, -10, 0), glow_rgb, lit and k % 2 == 0)
+    for k in range(6):
+        glowbox((6, 0.4, 0.5), (-22 + k * 9, -6, 20.5), (230, 240, 255), 1.5 if lit else 0.3)
+
+
+def star_emblem(at, size=2.2, rgb=(255, 210, 90), strength=6.0, lying=False):
+    """Lodestar's star: a five-point star slab, glowing gold."""
+    import bmesh
+    me = bpy.data.meshes.new("Star")
+    bm = bmesh.new()
+    pts = []
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5
+        rr = size if k % 2 == 0 else size * 0.45
+        pts.append((math.cos(a) * rr, math.sin(a) * rr))
+    top = [bm.verts.new((x, y, 0.25)) for x, y in pts]
+    bot = [bm.verts.new((x, y, -0.25)) for x, y in pts]
+    bm.faces.new(top)
+    bm.faces.new(list(reversed(bot)))
+    for k in range(10):
+        bm.faces.new((top[k], top[(k + 1) % 10], bot[(k + 1) % 10], bot[k]))
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("Star", me)
+    ob.location = at
+    ob.rotation_euler = (0, 0, 0) if lying else (math.radians(90), 0, 0)
+    ob.data.materials.append(C.glow_mat("star", rgb, strength))
+    C.put(ob, C.collection("Props"))
+    return ob
+
+
+def shield_dome(at, r, rgb=(150, 220, 255), strength=1.2):
+    d = kit.sphere("Shield", r, at=(0, 0, 0), scale=(1, 1, 0.75), segs=32, rings=16)
+    d.location = at
+    mod = d.modifiers.new("W", "WIREFRAME")
+    mod.thickness = 0.12
+    d.data.materials.append(C.glow_mat("shield", rgb, strength))
+    C.put(d, C.collection("Fx"))
+    return d
+
+
+def S_juneOne(p, i):
+    if i == 1:
+        garage(p)
+        radio_set((-7, -9.5, 2.65))
+        fig("crane", (-3, -6, 0), 35, "hands", scale=KID)
+        fig("june", (1.5, -5, 0), 25, "point", scale=KID * 0.9, extra=wrench)
+        C.area((0, 18, 10), (-3, -6, 3), 2600, (255, 226, 190), size=12)
+        camera((1, 15, 3.2), (-1.5, -6, 2.2), 34, fill=0.6)
+    elif i == 2:
+        garage(p, warm=(255, 230, 170))
+        radio_set((-8, -9.5, 2.65))
+        fig("june", (0, -5, 0), 0, "cheer", scale=KID * 0.9)
+        fig("crane", (-5, -3, 0), -55, "cower", scale=KID)
+        aura((0, -5, 0), (255, 220, 120), 4.5)
+        burst((0, -5, 2.6), (255, 236, 150), 5.5, rays=14)
+        C.lamp((0, -3, 4), 2200, (255, 220, 140), size=4)
+        camera((0, 16, 3.5), (-1.5, -4.5, 2.2), 36, fill=0.62)
+    else:
+        # the open garage door: the young Lodestar in the daylight, June going to him, Silas begging her to stay
+        g = tuple(p["ground"])
+        ground(lighter(g, 0.2))
+        box((60, 1, 18), (0, -16, 9), (150, 110, 80), bev=0, coll=C.collection("Set"))
+        glowbox((22, 0.4, 14), (8, -15.4, 7), tuple(p["sky"]), 0.45)
+        for x in (-3, 19):
+            box((1, 2, 14), (x, -15, 7), (120, 86, 60))
+        sun((50, 0, -20), 3.0, (255, 246, 230))
+        fig("lodestar", (10, -12, 0), 25, "wave", scale=0.95)
+        fig("june", (4, -8, 0), -35, "wave", scale=KID * 0.95)
+        fig("crane", (-4, -4, 0), -65, "kneel", scale=KID)
+        C.area((0, 20, 12), (4, -8, 4), 3000, (255, 240, 220), size=16)
+        camera((-2, 22, 6), (3, -8, 4), 34, fill=0.66)
+
+
+def S_juneTwo(p, i):
+    if i == 1:
+        # teen Silas behind his desk, June's doodled letters spread out in front of him
+        room((130, 150, 190), (150, 120, 90), w=34, d=22, h=16)
+        box((16, 7, 0.6), (0, -3, 2.3), (140, 96, 60))  # the desk
+        for x in (-7, 7):
+            box((0.6, 6, 2.3), (x, -3, 1.15), (110, 76, 48))
+        r = random.Random(3)
+        for k in range(6):
+            x, y = -5 + k * 2.1, -2.2 + r.uniform(-1.6, 1.6)
+            box((2.2, 2.8, 0.06), (x, y, 2.65), (250, 248, 236), rot=(0, 0, r.uniform(-25, 25)))
+            # June's doodles: a star and a little hero in crayon colours (no words)
+            box((0.6, 0.6, 0.03), (x - 0.4, y + 0.6, 2.7), (255, 190, 60), rot=(0, 0, 45))
+            box((0.25, 0.9, 0.03), (x + 0.4, y - 0.3, 2.7), (90, 150, 240))
+        star_emblem((2.5, -1.4, 2.75), 0.7, (255, 200, 80), 3.0, lying=True)
+        fig("crane", (0, -7.4, 0.8), 0, "sit", scale=TEEN)
+        box((3, 2.4, 2.4), (0, -8.0, 1.2), (110, 80, 60))  # his stool
+        C.lamp((-5, -2, 9), 1600, (255, 226, 170), size=3)
+        camera((4, 14, 8.5), (0, -5, 3.4), 34, k=1)
+    elif i == 2:
+        # a rainy memorial: umbrellas, a framed picture of June's star on an easel, flowers. No casket, no injury.
+        g = tuple(p["ground"])
+        ground(g)
+        skyline(y=-120, rgb=darker(tuple(p["sky"]), 0.2), seed=11, hmin=30, hmax=80, kitfronts=False)
+        box((0.3, 0.3, 6), (0, -8, 3), (90, 70, 50), rot=(-10, 0, 0))
+        box((4.4, 0.4, 5.4), (0, -7.6, 6.2), (60, 50, 44))
+        box((3.6, 0.3, 4.6), (0, -7.3, 6.2), (250, 236, 200))
+        star_emblem((0, -7.1, 6.3), 1.3, (255, 200, 80), 3.5)
+        for k, (x, c) in enumerate(((-2.2, (250, 250, 250)), (-1.2, (255, 220, 120)), (1.3, (255, 250, 250)),
+                                    (2.3, (255, 200, 120)))):
+            ball(0.6, (x, -6.6, 0.6), c, emit=0.3)
+        fig("crane", (-3.2, -2, 0), 165, "stand", scale=TEEN)
+        umbrella((-3.4, -2, 6.2), (30, 30, 36))
+        fig("lodestar", (4.4, -3, 0), 200, "relaxed")
+        umbrella((4.0, -2.8, 7.4), (40, 60, 110))
+        for k, x in enumerate((-9.5, -7, 9)):
+            fig(citizen(60 + k), (x, -4 + k, 0), 180 + (k - 1) * 15, "relaxed")
+            umbrella((x, -4 + k, 7.2), ((60, 60, 70), (80, 50, 60), (50, 70, 60))[k])
+        rain(150, seed=6, area=(50, 30), top=24)
+        sun((60, 0, 20), 0.9, (190, 200, 220))
+        C.area((0, 16, 10), (0, -5, 4), 2400, (210, 220, 240), size=16)
+        camera((-2, 19, 3.2), (0, -6, 4.6), 34, fill=0.64)
+    else:
+        city_day(p, seed=12)
+        box((40, 16, 26), (0, -22, 13), (220, 225, 235), coll=C.collection("Set"))
+        glowbox((30, 0.4, 3), (0, -13.8, 22), (90, 160, 240), 1.6)  # the new sign's light (no words on a panel)
+        for x in (-6, 6):
+            cyl(0.15, 0.15, 3.6, (x, -6, 1.8), (200, 180, 90), metal=0.8)
+        box((12, 0.15, 0.6), (0, -6, 3.2), (220, 30, 40))  # the ribbon
+
+        def scissors(M):
+            out = []
+            for s_ in (-1, 1):
+                b = kit.box("Blade", 0.15, 0.15, 1.6, at=(0, 0, 0))
+                b.location = (s_ * 0.15, 0, -1.2)
+                b.rotation_euler = (0, math.radians(s_ * 12), 0)
+                b.data.materials.append(C.flat("blade", (210, 215, 225), metal=0.9, rough=0.2))
+                out.append(C._apply(b, M["RightHand"]))
+            return out
+        fig("crane", (0.5, -4.6, 0), 5, "point", extra=scissors)
+        for k, x in enumerate((-9, -6, 6, 9, 12)):
+            fig(citizen(70 + k), (x, 2 + (k % 2) * 2, 0), 180 + (k - 2) * 12, "cheer" if k % 2 else "relaxed")
+        camera((0, 26, 6), (0, -5, 4), 34, fill=0.6)
+
+
+def S_stolenLight(p, i):
+    if i == 1:
+        city_night(p, seed=17, lit=0.3)
+        screen((24, 12), (0, -20, 13), (150, 200, 255), 3.0)
+        fig(("hero", (200, 40, 50)), (0, -19.4, 10), 0, "fist", scale=1.6)
+        for k, x in enumerate((-8, -4, 3, 7)):
+            fig(citizen(80 + k), (x, 2 + (k % 2) * 2.5, 0), 180 + (k - 1.5) * 14, "point" if k == 1 else "relaxed")
+        C.area((0, 22, 8), (0, -6, 5), 2600, (200, 220, 255), size=14)
+        camera((4, 24, 6), (0, -8, 8), 34, k=0.85)
+    elif i == 2:
+        lab(p, (120, 230, 255), lit=True)
+        sparks(Vector((-10, -10, 4)), 4, 26, seed=2, rgb=(150, 230, 255))
+        sparks(Vector((10, -10, 4)), 4, 26, seed=3, rgb=(150, 230, 255))
+        burst((0, -10, 4), (140, 230, 255), 5, rays=12)
+        C.lamp((0, -4, 12), 2200, (120, 210, 255), size=6)
+        camera((0, 22, 7), (0, -9, 5), 34, k=1)
+    else:
+        lab(p, (120, 230, 255), lit=False)
+        box((10, 1.2, 14), (0, -14.2, 7), (20, 24, 34), bev=0)  # the open door, dark beyond
+
+        def core(M):
+            c = kit.cyl("core", 0.5, 0.5, 0.2, at=(0, 0.6, 3.3), segs=24, axis="Y")
+            c.data.materials.append(C.glow_mat("core", (140, 240, 255), 9))
+            return [C._apply(c, M["UpperTorso"])]
+        fig("crane", (0, -8, 0), 0, "fist", extra=core)
+        aura((0, -8, 0), (120, 230, 255), 6)
+        streaks((0, -8, 4), (0, 0, 1), (160, 235, 255), 12, 8, seed=4)
+        C.area((0, 12, 6), (0, -8, 4), 2600, (150, 220, 255), size=10)
+        camera((3, 16, 3), (0, -8, 4.3), 34, fill=0.68)
+
+
+def S_vantaMask(p, i):
+    if i == 1:
+        city_night(p, seed=23, lit=0.25)
+        box((40, 30, 1), (0, -6, -0.5), (70, 56, 66), bev=0)
+        fig("chairman", (0, -6, 0), 15, "wave")
+        fig(("hero", (40, 90, 200)), (-7, 2, 0), -140, "relaxed")
+        fig(("hero", (120, 40, 140)), (7, 2, 0), 140, "relaxed")
+        C.area((0, 14, 10), (0, -6, 5), 2600, (220, 200, 255), size=12)
+        camera((0, 18, 5), (0, -4, 4.6), 34, fill=0.62)
+    else:
+        city_night(p, seed=24, lit=0.3)
+        fig("Vanta", (0, -4, 0), 0, "hands")
+        burst((0, -9, 6), (210, 140, 255), 9, rays=16, strength=3)
+        C.area((0, 14, 9), (0, -4, 5), 3200, (240, 210, 255), size=10)
+        camera((0, 14, 5.5), (0, -4, 5), 36, fill=0.7)
+
+
+def S_lodestarLight(p, i):
+    if i == 1:
+        room((60, 64, 84), (70, 72, 86), w=56, d=30, h=24)
+        shield_dome((0, -4, 0), 12, (255, 220, 140), 2.2)
+        fig("lodestar", (0, -4, 0), 0, "cheer")
+        aura((0, -4, 0), (255, 220, 130), 7)
+        burst((0, -7, 6), (255, 230, 150), 8, rays=16)  # behind him, so his face reads
+        for k, x in enumerate((-8.5, 8.5)):
+            fig(("hero", ((200, 40, 50), (40, 90, 200))[k]), (x, 2, 0), 180 + (k * 2 - 1) * 35, "cower")
+        C.lamp((0, 2, 6), 2600, (255, 220, 150), size=6)
+        camera((0, 24, 4), (0, -3, 4.2), 34, fill=0.6)
+    elif i == 2:
+        room((90, 100, 130), (80, 84, 100), w=56, d=30, h=24)
+        fig("lodestar", (0, -4, 0), 0, "cheer")
+        glow(Vector((0, -6, 4.5)), 10, (255, 236, 190), strength=2.5)
+        burst((0, -7, 5), (255, 240, 200), 10, rays=20, strength=3)
+        C.chunks(Vector((0, -4, 10)), 14, 18, seed=8, size=(0.4, 1.0), mats=[C.glow_mat("shard", (160, 220, 255), 1.5)])
+        C.lamp((0, 4, 6), 2200, (255, 245, 220), size=8)
+        camera((0, 20, 5), (0, -4, 5), 34, fill=0.66)
+    else:
+        room((40, 44, 66), (50, 52, 70), w=50, d=30, h=22)
+        star_emblem((0, -4, 0.3), 1.6, (255, 210, 90), 7.0, lying=True)
+        glow(Vector((0, -4, 0.6)), 6, (255, 210, 120), strength=3)
+        fig(("hero", (200, 40, 50)), (-3.6, -3, 0), -55, "kneel")  # beside the star, so it stays in view
+        C.lamp((0, -3, 3.5), 2000, (255, 210, 130), size=2)
+        C.area((4, 14, 9), (-1, -4, 1), 900, (200, 210, 255), size=10)
+        camera((3, 13, 6), (-1, -3.5, 1.4), 34, fill=0.55)
+
+
+def S_vigilEnd(p, i):
+    if i == 1:
+        city_day(p, seed=26)
+        fig("crane", (0, -4, 0), 0, "cheer")
+        burst((0, -7, 6.5), (190, 240, 255), 5, rays=14)  # behind him, so he stays seen
+        for k in range(8):
+            a = k * math.pi / 4
+            streaks((math.cos(a) * 8, -6 + math.sin(a) * 2, 7 + math.sin(a) * 4),
+                    (math.cos(a), 0.2, math.sin(a) * 0.6 + 0.4), (170, 235, 255), 3, 14, seed=k)
+        C.area((0, 18, 8), (0, -4, 4), 3000, (220, 240, 255), size=12)
+        camera((0, 22, 5), (0, -4, 6), 34, fill=0.58)
+    elif i == 2:
+        city_day(p, seed=27)
+        fig("crane", (0, -4, 0), 10, "sit")
+        box((5, 2.4, 1.2), (0, -4.8, 0.6), (120, 120, 130))
+        fig(("hero", (200, 40, 50)), (3.5, -2, 0), 60, "relaxed")
+        C.area((0, 16, 8), (0, -4, 3), 2400, (240, 236, 230), size=12)
+        camera((-4, 16, 4), (1, -4, 3), 36, fill=0.62)
+    else:
+        city_day(p, seed=28)
+        sun((15, 0, 60), 3.5, (255, 200, 150))
+        for k in range(6):
+            box((24, 3, 1), (0, -10 - k * 3, 0.5 + k * 1), (200, 200, 210), bev=0.02)
+        box((40, 20, 40), (0, -38, 20), (220, 215, 225), coll=C.collection("Set"))
+        fig("crane", (0, -10, 2.5), 10, "relaxed")
+        fig(("hero", (200, 40, 50)), (2.5, -9, 2.5), 0, "point")
+        fig(("hero", (40, 90, 200)), (-2.5, -9.5, 2.5), 0, "relaxed")
+        for k, x in enumerate((-12, -8, 8, 12, 15)):
+            fig(citizen(90 + k), (x, 2 + (k % 2) * 2, 0), 180 + (k - 2) * 10, "relaxed")
+        C.area((0, 24, 10), (0, -8, 4), 2600, (255, 220, 190), size=14)
+        camera((0, 30, 6), (0, -8, 5), 34, k=0.9)
+
+
+def S_syndicateEnd(p, i):
+    if i == 1:
+        room((60, 64, 80), (60, 62, 72), w=50, d=30, h=22)
+        door = cyl(8, 8, 1.6, (2, -12, 9), (150, 150, 160), axis="Y", metal=0.8, rough=0.3)
+        door.rotation_euler = (0, 0, math.radians(-12))
+        for k in range(6):
+            a = k * math.pi / 3
+            cyl(0.5, 0.5, 2, (2 + math.cos(a) * 5.5, -10.9, 9 + math.sin(a) * 5.5), (90, 90, 100), axis="Y",
+                metal=0.8)
+        cyl(1.4, 1.4, 0.6, (2, -10.8, 9), (200, 180, 90), axis="Y", metal=0.8)
+        glowbox((3, 0.3, 2), (2, -10.6, 13), (120, 230, 255), 2.5)  # his window: Crane's face's glow behind it
+        fig(("hero", (40, 40, 50)), (-8, -2, 0), -60, "relaxed")
+        fig(("hero", (120, 40, 140)), (-12, -5, 0), -50, "point")
+        C.lamp((-4, 2, 12), 2600, (220, 210, 255), size=6)
+        C.area((-10, 14, 8), (-10, -3, 3), 2200, (230, 220, 255), size=8)
+        camera((-2, 22, 7), (-2, -6, 6), 34, k=1)
+    elif i == 2:
+        room((50, 30, 70), (40, 34, 48), w=46, d=26, h=20)
+        glowbox((36, 0.4, 14), (0, -12.4, 9), (60, 70, 120), 1.2)
+        skyline(y=-60, rgb=(40, 40, 70), seed=31, hmin=20, hmax=60, lit=0.3, kitfronts=False)
+        box((5, 3, 1.4), (0, -5.6, 0.7), (120, 30, 60))  # the chair: seat, back and arms
+        box((5, 1, 9), (0, -7.4, 4.5), (120, 30, 60))
+        for x in (-2.8, 2.8):
+            box((0.6, 3, 3), (x, -5.6, 1.5), (100, 24, 50))
+        fig("Vanta", (0, -4.8, 0.2), 0, "sit")
+        C.area((0, 14, 9), (0, -4, 4), 2600, (240, 200, 255), size=10)
+        camera((0, 14, 5), (0, -4.5, 3.8), 36, fill=0.6)
+    else:
+        city_night(p, seed=32, lit=0.3)
+        box((30, 30, 140), (0, -60, 70), (40, 34, 56), bev=0, coll=C.collection("Set"))
+        glowbox((24, 0.6, 10), (0, -44.6, 120), (200, 120, 255), 4)  # the sign's new light (no words)
+        star = star_emblem((0, -44.2, 120), 3.6, (255, 220, 120), 5)
+        star.scale = (1, 1, 1)
+        camera((0, 70, 22), (0, -40, 96), 34, k=1)
+
+
+def S_lastSpark(p, i):
+    room((22, 24, 34), (26, 28, 38), w=60, d=34, h=22)
+    for k in range(5):
+        capsule((-24 + k * 12, -12, 0), (60, 80, 100), lit=False)
+    capsule((0, -4, 0), (120, 230, 255), lit=False)
+    ball(0.9, (0, -4, 3.6), (200, 250, 255), emit=12)
+    glow(Vector((0, -4, 3.6)), 5, (140, 230, 255), strength=6)
+    for k in range(4):
+        cyl(0.25, 0.25, 20, (-10 + k * 7, -4 + k, 0.3), (30, 30, 36), rot=(0, 90, k * 30))
+    C.lamp((0, -2, 5), 1800, (140, 220, 255), size=2)
+    camera((0, 17, 5), (0, -5, 3.5), 34, k=1)
+
+
 SCENES = {"lastStand": S_lastStand, "wrenStory": S_wrenStory, "tobyStory": S_tobyStory, "kingStory": S_kingStory,
           "brineLegend": S_brineLegend, "pitStory": S_pitStory, "tidewrightTale": S_tidewrightTale,
           "vesperStory": S_vesperStory, "larkStory": S_larkStory, "scorchStory": S_scorchStory,
           "cutStory": S_cutStory, "kindlerTruth": S_kindlerTruth, "masterLesson": S_masterLesson,
-          "podMessage": S_podMessage, "relicTruth": S_relicTruth, "coreTruth": S_coreTruth}
+          "podMessage": S_podMessage, "relicTruth": S_relicTruth, "coreTruth": S_coreTruth,
+          "juneOne": S_juneOne, "juneTwo": S_juneTwo, "stolenLight": S_stolenLight, "vantaMask": S_vantaMask,
+          "lodestarLight": S_lodestarLight, "vigilEnd": S_vigilEnd, "syndicateEnd": S_syndicateEnd,
+          "lastSpark": S_lastSpark}
 
 
 def render(p, panels_module):
