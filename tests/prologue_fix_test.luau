@@ -106,21 +106,6 @@ return function(T: any)
 			FakeBoss.hits(a, 20, 0) and not FakeBoss.hits(a, 20, 12) and not FakeBoss.hits(a, -5, 0),
 			"dash lane"
 		)
-		-- (2026-11-22, nate: "teleports behind you ... not fun") the dash stops just past the hero, and every
-		-- attack leaves Skylance open for a combo
-		check(
-			a.dash ~= nil and math.abs(a.dash[1] - (20 + K.attacks.dash.past)) < 1e-6,
-			"the dash ends just past the hero"
-		)
-		for p = 1, 3 do
-			check(FakeBoss.openFor(Config, p) >= 2 and K.open.mult > 1, "open after attacks in phase " .. p)
-		end
-		local svc = fs.readFile("src/server/Services/OpeningService.luau")
-		check(
-			string.find(svc, "noDash = true", 1, true) ~= nil
-				and string.find(svc, "EnemyService.expose", 1, true) ~= nil,
-			"no sidestep dash in the fight, and the open window takes more damage"
-		)
 		local rain = FakeBoss.attack(Config, 2, 1, 0, 0, 20, 0, 0)
 		check(
 			rain.shape == "circles" and FakeBoss.hits(rain, 20, 0),

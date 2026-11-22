@@ -731,11 +731,6 @@ function EnemySim.damage(
 	local cfg = e.cfg
 	local flag = EnemySim.HIT
 	local dealt = amount * (1 - (cfg.mitigation or 0))
-	-- a story boss's punish window (the prologue's Skylance, 2026-11-22): it takes more while it is open
-	local taken = (e :: any).takenMult
-	if taken and sim.now < ((e :: any).takenUntil or 0) then
-		dealt *= taken
-	end
 	-- a fair flyer staggers down to the ground when hit (at most once each staggerEvery s; 2026-11-21)
 	local fair = cfg.fair
 	if fair and amount > 0 and sim.now >= ((e :: any).staggerReady or 0) then
@@ -838,7 +833,7 @@ function EnemySim.applyStatus(
 		return 0
 	end
 	local o: Status.ApplyOpts = if opts then table.clone(opts) else {}
-	o.resist = if o.pierce then nil else e.cfg.ccResist
+	o.resist = e.cfg.ccResist
 	o.immune = e.cfg.immune
 	local wasLifted = Status.lifted(e.status, sim.now)
 	local dur = Status.apply(e.status, kind, duration, sim.now, o)
@@ -2228,7 +2223,7 @@ local function thinkSniper(sim: Sim, e: Enemy, target: Hero?, speed: number, can
 				)
 				e.aimUntil = 0
 				e.nextSpecial = now + aim.every
-				if cfg.dash and not (e :: any).noDash then -- (the prologue's boss fight keeps Skylance in reach)
+				if cfg.dash then
 					dashAside(sim, e, target)
 				end
 			end

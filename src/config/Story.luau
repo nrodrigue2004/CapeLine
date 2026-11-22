@@ -1243,21 +1243,8 @@ return {
 			breakFor = 1.8,
 			afterBreak = 0.8,
 			drones = { phase = 2, kind = "SparkDrone", count = 2, dmg = 0.1 },
-			-- (2026-11-22, nate: "Get a few hits in, teleports behind you ... It's not fun") after every attack lands
-			-- Skylance is OPEN: dazed where she stopped for `secs` (by phase), taking `mult` x damage, with the
-			-- "SHE'S OPEN" beat; her dash stops `past` studs beyond the hero (not across the room), and her own
-			-- sidestep dash is off for the fight, so a dodge is always followed by a combo that lands
-			open = { secs = { 2.8, 2.4, 2.0 }, mult = 1.6 },
 			attacks = {
-				dash = {
-					length = 56,
-					past = 8,
-					width = 8,
-					warn = 1.0,
-					warnFast = 0.75,
-					hurt = 0.1,
-					spread = 22,
-				},
+				dash = { length = 56, width = 8, warn = 1.0, warnFast = 0.75, hurt = 0.1, spread = 22 },
 				rain = { count = 4, spread = 11, r = 6, warn = 1.25, hurt = 0.08 },
 				cyclone = { r = 15, warn = 1.1, hurt = 0.1 },
 			},
