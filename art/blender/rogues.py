@@ -647,12 +647,15 @@ def render_page(page, people):
         finale_art = page.get("finaleArt")
         if finale_art:
             finale(page["finaleName"], finale_art)
-        elif g == "robots":
+        elif g == "robots" or page.get("robotKind"):
             i = page["index"]
             body = page.get("body") or {}
             suit, trim, eye = [tuple(c) for c in page["colors"]]
+            outfit = "uniforms/%s_Grunt" % pid
+            if page.get("robotKind"):
+                outfit = "uniforms/%s_Elite" % page["robotKind"]  # the villain's own robot, in its elite colours
             clothed.figure((0, 0, 0), 0, SKINS[i % len(SKINS)], HAIRS[(i * 5) % len(HAIRS)], turned=True,
-                           face=FACES[i % len(FACES)], outfit="uniforms/%s_Grunt" % pid,
+                           face=FACES[i % len(FACES)], outfit=outfit,
                            hair_on=not (body.get("helmet") or body.get("cap") or body.get("hook")))
             robot_gear(body, suit, trim, eye)
         else:
@@ -711,6 +714,12 @@ def main():
     robots = [p for p in pages if p["group"] == "robots"]
     for p in pages:
         p["index"] = robots.index(p) if p in robots else 0
+        # a finale villain that is a plain robot under its own card (Gale Warning's Captain Squall, 2026-11-23):
+        # its robot's seat in the robot list (skin, face, hair), drawn in that robot's Elite uniform
+        if p["group"] == "villains" and not p.get("person") and not p.get("finaleArt") and p.get("kind"):
+            same = [r for r in robots if r["id"] == p["kind"]]
+            p["index"] = robots.index(same[0]) if same else 0
+            p["robotKind"] = p["kind"]
         if ONLY and p["id"] not in ONLY:
             continue
         print("rogues.py:", p["id"], flush=True)

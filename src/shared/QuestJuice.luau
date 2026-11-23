@@ -75,7 +75,15 @@ export type Result = {
 	rewards: { string },
 }
 
-function QuestJuice.result(Config: any, chain: any, credits: number?, renown: number?): Result
+-- extra (2026-11-23, EL 873): { path = a power path the chain gave (a free event's prize), replay = true (Credits
+-- only: no cosmetic lines) }
+function QuestJuice.result(
+	Config: any,
+	chain: any,
+	credits: number?,
+	renown: number?,
+	extra: { [string]: any }?
+): Result
 	local out: Result = {
 		title = string.upper(chain.name or "SIDE QUEST") .. " COMPLETE!",
 		villain = if type(chain.villain) == "table" and type(chain.villain.name) == "string"
@@ -85,6 +93,15 @@ function QuestJuice.result(Config: any, chain: any, credits: number?, renown: nu
 		renown = math.max(0, math.floor(renown or 0)),
 		rewards = {},
 	}
+	local x = extra or {}
+	if type(x.path) == "string" then
+		local shown = (Config.Abilities.setName and Config.Abilities.setName[x.path]) or x.path
+		table.insert(out.rewards, "NEW POWER PATH: " .. string.upper(shown))
+	end
+	if x.replay then
+		table.insert(out.rewards, "REPLAY: CREDITS ONLY")
+		return out
+	end
 	local cos = SideQuestPlan.cosmetic(chain)
 	for _, r in QuestJuice.REWARDS do
 		local v = cos[r[1]]

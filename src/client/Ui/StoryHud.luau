@@ -590,8 +590,8 @@ local function sideOf(): string
 end
 
 -- A chain done: the result card with its title, pay and each cosmetic it gives
-local function questResult(chain: any, credits: number?, renown: number?)
-	local r = QuestJuice.result(Config, chain, credits, renown)
+local function questResult(chain: any, credits: number?, renown: number?, extra: { [string]: any }?)
+	local r = QuestJuice.result(Config, chain, credits, renown, extra)
 	local lines = {
 		{ r.title, Kit.color.gold, 34 },
 		{ Kit.payLine(r.credits, r.renown, 1), Kit.color.paper, 20, true },
@@ -640,7 +640,8 @@ local function questToast(data: { [string]: any })
 		finale = nil
 		task.delay(Config.Audio.sideQuest.doneDelay, function()
 			Juice.fire("questDone", nil, { mine = true })
-			questResult(chain, data.credits, data.renown)
+			-- (2026-11-23) a free event's prize (its power path) or a replay's Credits only
+			questResult(chain, data.credits, data.renown, { path = data.path, replay = data.replay })
 		end)
 	end
 end
@@ -726,6 +727,10 @@ local function showTalk(t: { [string]: any })
 	local text = line and GuidePlan.lineText(line, side)
 	if text then
 		GuideHud.say(chain.giver, text, { tag = "sideQuest", cut = mine })
+	end
+	-- (2026-11-23, EL 873) a chain's closing scene once it is done (Gale Warning: the wind comes home to you)
+	if t.kind == "done" and chain.doneScene then
+		CinemaClient.playScene(chain.doneScene)
 	end
 end
 

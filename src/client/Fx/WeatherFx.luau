@@ -21,6 +21,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local PocketLayout = require(Shared:WaitForChild("PocketLayout"))
+local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
 local WeatherPlan = require(Shared:WaitForChild("WeatherPlan"))
 
 local Controllers = script.Parent.Parent.Controllers
@@ -173,11 +174,30 @@ function WeatherFx.sheltered(cam: Vector3): boolean
 	return PocketLayout.at(Config, cam.X, cam.Y, cam.Z) ~= nil
 end
 
--- The weather now, or the Studio hold (Workspace WeatherForce)
+-- A side quest step that holds a weather on its members' devices while it runs (Gale Warning's squall,
+-- 2026-11-23: the goal's `weather`), or nil
+local function questWeather(): string?
+	local q = StoryClient.quest
+	if not q or q.test or (q.bit or 0) <= 0 then
+		return nil
+	end
+	local chain = SideQuestPlan.byBit(Config, q.bit)
+	local step = chain and chain.steps[q.step or 0]
+	local side = Players.LocalPlayer:GetAttribute("Side")
+	local goal = step and SideQuestPlan.goal(step, if side == "villain" then "villain" else "hero")
+	local w = goal and goal.weather
+	return if type(w) == "string" and W.kinds[w] then w else nil
+end
+
+-- The weather now, or the Studio hold (Workspace WeatherForce), or a quest step's own
 local function current(t: number): (string, string, number)
 	local force = Workspace:GetAttribute("WeatherForce")
 	if type(force) == "string" and W.kinds[force] then
 		return force, force, 1
+	end
+	local held = questWeather()
+	if held then
+		return held, held, 1
 	end
 	local from, to, k = WeatherPlan.at(W, t)
 	return from, to, k

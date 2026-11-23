@@ -6855,6 +6855,22 @@ return {
 					extras = { "mask" },
 				},
 			},
+			-- Gale Warning's villain (the free event, 2026-11-23, EL 873): a weather-crew robot officer that bottles the
+			-- city's wind; talks in capitals like the other machines
+			squall = {
+				name = "CAPTAIN SQUALL",
+				drawnPortrait = true, -- PLACEHOLDER ART: the drawn portrait until art/panels renders him (Tasks 1667)
+				color = { 150, 220, 210 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 60, 70 },
+					skin = { 150, 160, 175 },
+					hair = { 60, 70, 80 },
+					shape = "slick",
+					extras = { "cap" },
+				},
+			},
 			censor = {
 				name = "THE CENSOR",
 				color = { 200, 200, 210 },
@@ -8284,6 +8300,7 @@ return {
 			["Fan Favourite"] = 30, -- side quest chain: Fan Mail (Vigil only, 2026-11-22)
 			Lightkeeper = 31, -- side quest chain: The Ghost Ferry (Vigil only, 2026-11-22)
 			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
+			Windborne = 35, -- event chain: Gale Warning (the free event, 2026-11-23, EL 873)
 			GoldTrim = 100,
 		},
 	},

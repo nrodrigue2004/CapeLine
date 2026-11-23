@@ -120,6 +120,7 @@ local SQ_LOCKED = {
 	far = "Get a little closer to talk",
 	gone = "That side quest is not here right now",
 	notActive = "That side quest is not running",
+	season = "That free event has not started yet", -- (2026-11-23) an event chain before its season ends
 }
 
 local function draw(text: string, color: Color3, big: boolean?, life: number?): TextLabel

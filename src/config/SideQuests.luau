@@ -46,7 +46,7 @@ return {
 	minSteps = 5,
 	maxSteps = 10,
 	maxText = 60, -- tracker text cap (a phone's tracker row)
-	layers = { "district", "character", "origin" },
+	layers = { "district", "character", "origin", "event" }, -- "event": a free event chain (2026-11-23, EL 873)
 	-- where a district chain may be set (the city's districts, the outskirts rings, the quarry, the deep)
 	districts = {
 		"Downtown",
@@ -61,6 +61,13 @@ return {
 		"RadioHill", -- the hand-placed hill west of the city (the origin lines, Starblood Calling)
 	},
 	sides = { "hero", "villain" },
+	-- The free event chains (layer "event", missions lane 2026-11-23, EL 873): a chain with `event = { path }` opens
+	-- once the Hero Pass season that held that power path's free tier is over (Config.Abilities.passPaths: Gale's
+	-- season 2, Riptide; Shared.PassRules.season on Config.Pass) and stays open (`lastSeason`: the last season it runs,
+	-- nil for good); its giver (`event = true`) stands only while it is open. `replay`: a finished chain may be
+	-- played again, and a hero who already owns the path (or finished it) plays for Credits only. `early`: open
+	-- every event chain now (testing; DevService "eventchains 1/0" flips it in Studio).
+	events = { early = false },
 	pocketNum = 160, -- MissionState num for a side quest pocket run (after the Showdown's 150)
 	none = "Nothing for you right now. Come back later.", -- a giver with nothing to offer this hero yet
 	pocketMinutes = { 4, 15 },
@@ -1925,6 +1932,32 @@ return {
 				},
 				tints = {},
 				mats = {},
+			},
+		},
+		-- Gale Warning's giver (the free event, missions lane 2026-11-23, EL 873): Winnie Weatherby, BHN 24's weather
+		-- presenter, on the station's weather desk relay by the studio door (she is up on the roof with her
+		-- instruments, so she is a radio voice: `relay`, the box is PLACEHOLDER ART). Placed only while the event is
+		-- open (Config.SideQuests.events, SideQuestPlan.eventOpen).
+		WeatherDesk = {
+			name = "WINNIE WEATHERBY",
+			drawnPortrait = true, -- PLACEHOLDER ART: the drawn portrait until art/panels renders her (Tasks 1667)
+			anchor = "site",
+			site = "Studio",
+			dx = 6, -- beside Nora's door, not on it
+			event = true,
+			color = { 170, 240, 200 }, -- Gale's mint air
+			style = "radio",
+			relay = true,
+			blip = "radio",
+			none = {
+				text = "BHN 24 weather desk. Skies are calm today. Check back when the wind acts up!",
+			},
+			portrait = {
+				bg = { 40, 90, 110 },
+				skin = { 200, 150, 110 },
+				hair = { 230, 200, 120 },
+				shape = "messy",
+				extras = { "headset" },
 			},
 		},
 	},
@@ -6638,6 +6671,183 @@ return {
 						{
 							who = "Roxy",
 							text = "Lights, camera, darling! This is the headline we've been waiting for!",
+						},
+					},
+				},
+			},
+		},
+		-- The free event chains (missions lane 2026-11-23, Everything Left 873; nate's pick "Earn it in a later free
+		-- event"): layer "event", open by the Hero Pass schedule (`event`: SideQuestPlan.eventOpen) and replayable
+		-- (`replay`). Gale Warning hands out the Gale path after season 2 (Riptide) ends, for any hero who does not
+		-- own it yet; a hero who owns it (from the pass or an earlier run) plays it as a replay for Credits only.
+		-- Never sold, never twice (profile.pass.paths). The villain is the riot Captain robot under its own name card
+		-- (PLACEHOLDER ART: no dress or portrait of its own yet, Tasks 1661-1669).
+		{
+			id = "GaleWarning",
+			bit = 29, -- (27 and 28 are Lane B's The Curfew Bell and its Docks chain)
+			name = "Gale Warning",
+			layer = "event",
+			giver = "WeatherDesk",
+			site = "Studio",
+			event = { path = "Gale" }, -- opens once the season that held Gale's pass tier is over
+			replay = true,
+			unlock = { level = 5 },
+			villain = { name = "CAPTAIN SQUALL", title = "THE WIND THIEF" },
+			reward = { share = 3, title = "Windborne" },
+			doneScene = "galeGift",
+			blurb = {
+				hero = "The wind went still. Robots are bottling it on the roofs. Winnie Weatherby wants it back.",
+				villain = "A robot crew is bottling the city's wind. Winnie Weatherby says whoever frees it keeps it.",
+			},
+			lines = {
+				offer = {
+					hero = "Winnie Weatherby, BHN 24 weather! Not one breeze all week. My readings say someone is STEALING it.",
+					villain = "Winnie Weatherby, BHN 24 weather. No wind, no weather, no ratings. Get it back and keep it, I don't care.",
+				},
+				resume = {
+					text = "Still dead calm up here. My needles haven't moved. Back to the roofs!",
+				},
+				done = {
+					text = "Wind's back on every needle! And it followed you all the way down. Best forecast I ever gave.",
+				},
+				replay = {
+					text = "Squall's crew is bottling the breeze again! You know the drill. Same pay as a storm chaser.",
+				},
+			},
+			steps = {
+				-- 1. The weather desk
+				{
+					hero = {
+						kind = "talk",
+						text = "Talk to Winnie at the BHN 24 weather desk",
+						villainText = "Hear Winnie out at the BHN 24 weather desk",
+					},
+					villain = "same",
+					at = "Studio",
+					scene = "galeStill",
+					lines = {
+						{
+							who = "WeatherDesk",
+							text = "See the flags? Flat. The kites? Grounded. Every rooftop has a humming tin can on it.",
+						},
+						{
+							who = "patch",
+							hero = "Those cans are breathing in. Somebody is bottling the whole sky, kid.",
+							villain = "Bottled wind? Somebody's sitting on the best getaway weather in town.",
+						},
+					},
+				},
+				-- 2. The squall: the storm crew in the last wind left (the device holds the windy weather: `weather`)
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						range = { 40, 120 },
+						weather = "windy",
+						text = "Beat the storm crew in the squall",
+						villainText = "Rob the storm crew in the squall",
+					},
+					villain = "same",
+					at = "Studio",
+					lines = {
+						{
+							who = "WeatherDesk",
+							text = "They let a squall loose to keep everyone indoors! Hold on to something!",
+						},
+						{
+							who = "squall",
+							text = "WIND IS A RESOURCE. RESOURCES ARE COLLECTED. STAND STILL, LITTLE KITE.",
+						},
+					},
+				},
+				-- 3. The rooftop chase: a crewman runs with a full canister
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Chase the canister runner over the roofs",
+						villainText = "Catch the canister runner before the Vigil",
+					},
+					villain = "same",
+					at = "Studio",
+					lines = {
+						{
+							who = "patch",
+							hero = "One of them grabbed a full can and jumped the gap. Don't let it reach the next roof!",
+							villain = "That runner has a full can. Grab it and the breeze is yours.",
+						},
+					},
+				},
+				-- 4. The rescue (heroes) or the haul (villains): the dead calm left a window washer stuck high up
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly the stranded window washer to safety",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "SparkDrone", 1 },
+						text = "Grab three wind canisters off the roofs",
+					},
+					at = "Studio",
+					lines = {
+						{
+							who = "WeatherDesk",
+							hero = "A window washer's rig froze when the wind died. He's dangling up there. Go!",
+							villain = "Three cans are still on the roofs. Grab them before the crew does.",
+						},
+					},
+				},
+				-- 5. Opening the canisters on the uplink roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 25,
+						radius = 12,
+						text = "Guard the uplink while Winnie opens the cans",
+						villainText = "Guard the uplink while Winnie cracks the cans",
+					},
+					villain = "same",
+					at = "Studio",
+					lines = {
+						{
+							who = "WeatherDesk",
+							text = "I'm patching the cans into the uplink. When they pop, stand in the middle!",
+						},
+						{
+							who = "squall",
+							text = "UNAUTHORISED WEATHER DETECTED. CREW, RECOLLECT THE SKY.",
+						},
+					},
+				},
+				-- 6. The finale: Captain Squall comes for his master canister
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						hpMult = 5,
+						adds = { { "SparkDrone", 2 } },
+						range = { 40, 120 },
+						text = "Beat Captain Squall and free the wind",
+						villainText = "Beat Captain Squall and take the wind",
+					},
+					villain = "same",
+					at = "Studio",
+					scene = "squallRises",
+					lines = {
+						{
+							who = "squall",
+							text = "THE MASTER CAN HOLDS A WHOLE SEASON OF WIND. YOU WILL NOT OPEN IT.",
+						},
+						{
+							who = "patch",
+							hero = "His back tank is the master can. Crack it and the wind goes home!",
+							villain = "His back tank is the master can. Crack it and that wind answers to you.",
 						},
 					},
 				},

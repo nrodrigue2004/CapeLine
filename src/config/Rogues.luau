@@ -351,6 +351,14 @@ return {
 			phase = 1,
 			blurb = "The city's most glamorous villain. Really a Vigil agent in sequins.",
 		},
+		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
+		{
+			id = "CaptainSquall",
+			bit = 89, -- (87 and 88 are Lane B's)
+			chain = "GaleWarning",
+			phase = 1,
+			blurb = "A weather-crew robot officer that bottles the wind and sells calm days.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -483,6 +491,7 @@ return {
 			Superfan = 139323260269407,
 			Wrecker = 75331626939383,
 			Glitterbomb = 105170013068864,
+			CaptainSquall = 0, -- not uploaded yet (art/export/rogues/Rogue_CaptainSquall.png, Tasks 1661-1669)
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,
