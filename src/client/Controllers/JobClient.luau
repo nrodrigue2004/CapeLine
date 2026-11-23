@@ -87,10 +87,14 @@ function JobClient.init()
 			return
 		end
 		if e.up then
-			State.Toast:Fire({ id = "note", text = string.format(T.rankUp, def.name, e.rank or 1) })
+			State.Toast:Fire({
+				id = "note",
+				calm = true,
+				text = string.format(T.rankUp, def.name, e.rank or 1),
+			})
 			JobClient.RankUp:Fire(def.name, e.rank or 1)
 		elseif e.amount >= 10 then -- (a sweep's marks are small: they show as the markers, not toasts)
-			State.Toast:Fire({ id = "note", text = string.format(T.earned, e.amount, def.name) })
+			State.Toast:Fire({ id = "note", calm = true, text = string.format(T.earned, e.amount, def.name) })
 		end
 		JobClient.Changed:Fire()
 	end)

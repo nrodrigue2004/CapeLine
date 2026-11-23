@@ -60,6 +60,7 @@ Popups.busy = function(): boolean
 	return false
 end
 Popups.chip = nil :: TextLabel?
+Popups.crowded = false -- (EL 899) Ui.Toasts: no room left for a toast under the top-centre boxes
 Popups.mode = 0 -- Config.Ui.popups.modes: 0 All, 1 Important only, 2 Off
 Popups.dropped = 0 -- (tests) popups the mode left out
 -- draws a brief line as a small toast (Ui.Toasts sets it: Popups cannot require Toasts)
@@ -85,6 +86,16 @@ function Popups.cardUp(name: string?): boolean
 	return PopupQueue.up(q, name)
 end
 
+-- EL 899: is an urgent toast up (the answer to a tap, a boss's opening cue)?
+function Popups.urgentUp(): boolean
+	for _, s in q.showing do
+		if s.kind == "toast" and s.urgent then
+			return true
+		end
+	end
+	return false
+end
+
 -- EL 894: is a big card up (a result card or anything above it: the guide line box waits for it)?
 function Popups.bigUp(): boolean
 	for _, s in q.showing do
@@ -106,6 +117,7 @@ local function ctx(): PopupQueue.Ctx
 		blocked = blocked,
 		freeFor = clock - blockedAt,
 		phone = Kit.compact(),
+		crowded = Popups.crowded,
 	}
 end
 

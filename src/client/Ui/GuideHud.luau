@@ -496,6 +496,11 @@ function GuideHud.supersede(tag: string)
 	GuidePlan.supersede(Q, tag, os.clock(), Config.Story.guides.queue.handover)
 end
 
+-- The line box (StealthHud keeps it clear and is skipped by Kit.belowTop, so the two never chase each other)
+function GuideHud.frame(): Frame
+	return box
+end
+
 -- Drop a tag's lines (GuideClient's stage lines when a mission ends)
 function GuideHud.cancel(tag: string)
 	GuidePlan.cancel(Q, tag)

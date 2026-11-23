@@ -46,6 +46,7 @@ export type Ctx = {
 	blocked: boolean, -- loading, menu, creator, prologue or cutscene
 	freeFor: number, -- seconds since the screen was last blocked
 	phone: boolean,
+	crowded: boolean?, -- (EL 899) no room for a toast under the top-centre boxes: only an urgent one starts
 }
 
 export type Queue = {
@@ -213,6 +214,7 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 	for _, pass in { "card", "toast" } do
 		local overCard = if ctx.phone then 0 else (P.overCard or full)
 		local toastCap = if cards > 0 then math.min(full, overCard) else full
+		local roomy = not breath and not ctx.crowded
 		local i = 1
 		while i <= #q.waiting do
 			local w = q.waiting[i]
@@ -227,7 +229,7 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 					go = true
 					cards += 1
 				end
-			elseif (toasts < toastCap and (w.urgent or not breath)) or (w.critical and toasts == 0) then
+			elseif (toasts < toastCap and (w.urgent or roomy)) or (w.critical and toasts == 0) then
 				go = true
 				toasts += 1
 			elseif w.urgent and (toastCap > 0 or w.critical) then

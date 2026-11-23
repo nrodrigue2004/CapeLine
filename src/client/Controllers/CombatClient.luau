@@ -1934,9 +1934,10 @@ function CombatClient.init()
 	Net.listen("WeaponMastery", function(data)
 		local w = WeaponRules.get(Config, data.id)
 		local name = string.upper(if w then w.name else "Weapon")
-		State.Toast:Fire({ id = "note", text = string.format("%s MASTERY %d", name, data.level) })
+		-- (EL 899, Lane B: news, not the answer to a tap: it waits its turn instead of pushing in)
+		State.Toast:Fire({ id = "note", calm = true, text = string.format("%s MASTERY %d", name, data.level) })
 		for _, key in data.opened or {} do
-			State.Toast:Fire({ id = "note", text = name .. ": " .. key .. " UNLOCKED" })
+			State.Toast:Fire({ id = "note", calm = true, text = name .. ": " .. key .. " UNLOCKED" })
 			Juice.fire("skillRank", nil, { mine = true })
 		end
 	end)

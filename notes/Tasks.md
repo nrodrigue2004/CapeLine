@@ -470,6 +470,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1560. (Lane B) The mission box at the top and no daily box (EL 896-897): on a PC, the mission box sits at the very top centre (the button row is at the right); on a phone it stays just under the row. No small daily box on the HUD; DAILY in the menu shows the count and opens the card.
 1561. (Lane B) The cast in the cutscenes (EL 898): Framed's bridge scene shows Radiant hovering over the bridge, The Copy's scan scene shows your copy on the roof, Live's scenes show Bulwark; one figure each (the real one, once there, replaces the stand-in).
 1562. (Lane B) Fleeing citizens (EL 900): scare citizens near the camera: they run with both hands up, elbows bent, no twisting or flailing.
+1563. (Lane B) The top of the screen (polish pass): on a 1280 x 720 PC screen during a world boss, the boss bar sits between the radar and SHOP, touching neither; on a phone it sits just under the buttons. The incident tracker's top title stops short of its X. On a phone in a mission with the stealth meter and a guide line up, no toast drops onto the action buttons (it waits). A weapon's mastery level waits its turn instead of pushing in.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

@@ -1399,7 +1399,10 @@ function StoryHud.init()
 	-- top centre free (a PC or tablet: the row sits at the right), the mission box goes to the very top
 	-- (Config.Ui.missionTop.free); else just under the row as before. The quest, skip and folded boxes follow it.
 	local MT = U.missionTop
+	local lastPlan: any = nil
 	local function placeTop(plan: any?)
+		plan = plan or lastPlan
+		lastPlan = plan
 		local a = Kit.area()
 		local w = math.min(a.X * 0.6, 420)
 		local x0 = (a.X - w) / 2
@@ -1421,6 +1424,8 @@ function StoryHud.init()
 		if plan == nil then
 			y = MT.under + U.safe + U.phone.row -- no plan yet: under the row
 		end
+		-- (polish pass) and under the world boss bar when it holds the top centre
+		y = Kit.belowTop(y, w, tracker, MT.under, { foldChip, skipPanel, questPanel, nextPanel })
 		tracker.Position = UDim2.new(0.5, 0, 0, y)
 		foldChip.Position = UDim2.new(0.5, 0, 0, y)
 		skipPanel.Position = UDim2.new(0.5, 0, 0, y + 70)
@@ -1431,6 +1436,9 @@ function StoryHud.init()
 	end
 	placeTop(nil)
 	Kit.DockLaid:Connect(placeTop)
+	Kit.ClearChanged:Connect(function()
+		placeTop(nil)
+	end)
 	-- fix-hud: the trackers' X (Backspace too) folds them until the next step; never the choice card (a story
 	-- choice waits for its answer)
 	Dismiss.attach(tracker, function()
