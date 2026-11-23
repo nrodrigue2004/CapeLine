@@ -20,6 +20,9 @@ return {
 	-- min..max studs, stopped by the next wall) and how thick (particles a second a front; fronts per preset:
 	-- Presets collapse.roll)
 	collapseFx = { rollMult = 1.6, rollMin = 40, rollMax = 130, rollRate = 9, cloudRate = 24 },
+	-- (2026-11-23, Everything Left 859, cinematic) after a collapse's cloud settles, fine dust motes and a few embers
+	-- hang in the air catching the light for `seconds` (motes and embers a second; never on the low preset)
+	collapseHang = { seconds = 9, motes = 5, embers = 2 },
 	-- destroy-all round 4 (2026-11-20): the worst case held by tests (30 heroes, a boss and 3 collapses at once):
 	-- the server's building work in ms a frame (of the spec's 8 ms of scripts), the 2 Hz loop's own frame, BuildingDiff bytes a player in the
 	-- worst second, the join snapshot's bytes, and a Low device's collapse dust particles a second (3 clouds and their

@@ -747,8 +747,47 @@ local function dustCloud(rec: Rec, seconds: number): BasePart?
 			end
 		end
 	end)
+	-- the hang (Destruction.collapseHang, 859): motes and embers drifting in the light once the cloud settles
+	local H = D.collapseHang
+	local hang = if H and QualityController.name ~= "low" then H.seconds else 0
+	if hang > 0 then
+		local function drift(color: Color3, rate: number, size: number, light: number): ParticleEmitter
+			local m = Instance.new("ParticleEmitter")
+			m.Texture = DUST_TEXTURE
+			m.Shape = Enum.ParticleEmitterShape.Box
+			m.Color = ColorSequence.new(color)
+			m.LightEmission = light
+			m.LightInfluence = 1 - light
+			m.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.3, 0.45),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			m.Size = NumberSequence.new(size)
+			m.Lifetime = NumberRange.new(4, 6)
+			m.Speed = NumberRange.new(0.5, 2)
+			m.Acceleration = Vector3.new(0, 0.6, 0)
+			m.SpreadAngle = Vector2.new(180, 180)
+			m.RotSpeed = NumberRange.new(-20, 20)
+			m.Rate = rate
+			m.Enabled = false
+			m.Parent = p
+			return m
+		end
+		local motes = drift(Color3.fromRGB(236, 226, 206), H.motes, 0.5, 0.25)
+		local embers = drift(Color3.fromRGB(255, 150, 60), H.embers, 0.25, 1)
+		task.delay(seconds, function()
+			motes.Enabled, embers.Enabled = true, true
+		end)
+		task.delay(seconds + hang, function()
+			motes.Enabled, embers.Enabled = false, false
+		end)
+	end
+	-- the cloud's slot frees as before; the motes only keep the part a little longer
 	task.delay(seconds + 4, function()
 		liveDust -= 1
+	end)
+	task.delay(seconds + hang + 6, function()
 		p:Destroy()
 	end)
 	return p
