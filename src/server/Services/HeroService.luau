@@ -20,6 +20,7 @@ local Formulas = require(Shared:WaitForChild("Formulas"))
 local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
 local RogueRules = require(Shared:WaitForChild("RogueRules")) -- decoy caps (the Rogue rework, 2026-11-21)
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
+local HitFeel = require(Shared:WaitForChild("HitFeel")) -- the hurt grace (EL 839)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local Status = require(Shared:WaitForChild("Status"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
@@ -49,6 +50,8 @@ export type Hero = {
 	mobility: string, -- flight, speed, leap, acrobat, swing (Config.Move.mobility)
 	mobRanks: { number }, -- side-content: each pick's trained rank (Config.Move.mobilityOrder; Shared.MoveRanks)
 	mobMoves: { number }, -- the move picked at each pick's choice ranks (Shared.MoveRanks.slotOf; nate 2026-11-20)
+	graceUntil: number?, -- hit feel (EL 839): after a heavy robot or boss hit, more of them do less until then
+	evadeAt: number?, -- hit feel (EL 839): the last slide or roll dodge window (MoveEvade, MoveGuard)
 	dodgeUntil: number?, -- move-2: an Acrobat's flip makes attacks miss until then (MoveGuard's MoveFlip)
 	flipAt: number?, -- when its last flip was taken (the cooldown on the server's clock)
 	formToken: number?,
@@ -737,6 +740,12 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	end
 	local hadShield = Status.has(hero.status, "shield", now)
 	amount = HeroService.mitigate(hero, amount, now)
+	if source and (source.enemy or source.boss) and amount > 0 then
+		-- hit feel (EL 839, nate: "the player takes too much damage"; Shared.HitFeel.grace): a heavy hit opens a short
+		-- grace where robot and boss hits land at a share, so a pack never stun-locks a hero down
+		amount, hero.graceUntil =
+			HitFeel.grace(Config.Combat.feel, hero.graceUntil or 0, now, amount, math.max(1, hero.maxHealth))
+	end
 	if hadShield then
 		hero.meterDirty = true -- the shield bar changed
 	end

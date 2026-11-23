@@ -34,6 +34,9 @@ local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
+local HitFeel = require(Shared:WaitForChild("HitFeel")) -- the hit feel pass (EL 839, 2026-11-23)
+local KnockRules = require(Shared:WaitForChild("KnockRules"))
+local Status = require(Shared:WaitForChild("Status"))
 
 local InputController = require(script.Parent.InputController)
 local MoveController = require(script.Parent.MoveController)
@@ -76,6 +79,8 @@ local player = Players.LocalPlayer
 
 local CombatClient = {}
 CombatClient.HitConfirm = Signal.new() -- (crit)
+-- (count, tier word or nil, class): your combo counter after a blow landed (Ui.ComboHud; EL 839)
+CombatClient.Combo = Signal.new()
 CombatClient.Cast = Signal.new() -- (abilityId)
 -- (kind "heavy" | "crit" | "super", where) your own big blow landed: FinisherFx slows this device a beat (2026-11-23)
 CombatClient.BigHit = Signal.new()
@@ -130,6 +135,10 @@ local AIM, RALLY, LOB, ZONE, MEND, REVEAL, BOOM = 8, 9, 10, 11, 12, 13, 14
 -- the famous fakes and the evil twin (lore step 4): a dive, charge or dash; a face cracking
 local DASH, UNMASK = 15, 16
 local LUNGE = 17 -- WP6: a Sneak Bot winds up its lunge
+-- hit feel (EL 839): a thrown robot's landing reaction and a plain strike's tell (EnemyService.REACT, TELL)
+local REACT, TELL = 20, 21
+local REACT_KIND = { "splat", "bounce", "slide", "down" }
+local waveCheck: (at: Vector3, typeId: number, id: number) -> () -- (with the events below)
 local TRAVEL = 19 -- an evil twin's gap closer in its hero's mobility (Everything Left 695)
 -- EnemySim.TRAVEL_KINDS order: the clips a twin plays as it winds up and travels (Shared.NpcAnim)
 local TRAVEL_NAMES = { "swoop", "rush", "leap", "flip", "swing" }
@@ -676,6 +685,12 @@ end
 
 local IMPACT = Config.Audio.impact
 local lastThud = 0
+-- hit feel (EL 839, Config.Combat.feel): the hit-stop bucket and your combo counter
+local FEEL = C.feel
+local LIFTED = Status.BITS.lifted
+local stopBucket = HitFeel.bucket(FEEL, os.clock())
+local combo = HitFeel.newCombo()
+CombatClient.combo = combo -- (Ui.ComboHud reads the count and when it lapses)
 local HURT = Config.Fx.hurt
 local AIM_ALLY = Config.Fx.robots.aim.ally
 local SWING_FX = Config.Fx.robots.swing
@@ -691,7 +706,46 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 	local tick = r.k == K.TICK
 	local heavyRow = row ~= nil and (row.coeff or 0) >= C.heavyCoeff
 	local bossStop = 0
-	for _, h in hits do
+	-- hit feel (EL 839, Shared.HitFeel): each hit's reaction class by its strength, the blow's the biggest of them
+	local knockKind = if row and KnockRules.damaging(row) then KnockRules.kind(C.knock, row) else nil
+	local classes: { string } = table.create(#hits)
+	local blow: string? = nil
+	for i, h in hits do
+		local cfg = EnemyRenderer.cfgOf(h[1])
+		local cls = HitFeel.react(FEEL, {
+			tick = tick,
+			crit = h[3] == 1,
+			heavy = heavyRow,
+			kind = knockKind,
+			killed = h[4] == 1,
+			boss = (cfg ~= nil and cfg.miniBoss == true)
+				or (
+					not tick
+					and CombatClient.bossOf ~= nil
+					and (CombatClient.bossOf(h[1], Vector3.new(h[5], h[6], h[7])))
+				),
+			immune = cfg ~= nil and cfg.immune ~= nil and table.find(cfg.immune, "knockback") ~= nil,
+			airborne = bit32.band(EnemyRenderer.flags(h[1]), LIFTED) ~= 0,
+		})
+		classes[i] = cls
+		if HitFeel.bigger(FEEL, cls, blow) then
+			blow = cls
+		end
+	end
+	local now0 = os.clock()
+	-- the hit-stop for the whole blow (you and every robot it hit freeze together), from the bucket so a hail of
+	-- multi-hits never freezes the game
+	local blowStop = if mine and blow
+		then HitFeel.stop(FEEL, blow, stopBucket, now0, CameraController.reduceMotion)
+		else 0
+	-- the combo counter and its ramp (numbers grow, the thud climbs)
+	local ramp = 1
+	if mine and #hits > 0 then
+		local count, word = HitFeel.combo(FEEL, combo, now0, if tick then 1 else #hits)
+		ramp = HitFeel.ramp(FEEL, count)
+		CombatClient.Combo:Fire(count, word, blow)
+	end
+	for i, h in hits do
 		local pos = EnemyRenderer.position(h[1]) or Vector3.new(h[5], h[6], h[7])
 		local crit = h[3] == 1
 		anyCrit = anyCrit or crit
@@ -708,11 +762,17 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 			local big = crit or heavyRow
 			local from = r.o or (Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.Position) or pos
 			local dir = pos - from
-			local freeze = if mine and not CameraController.reduceMotion
-				then (if big then C.critPause else C.hitPause)
-				else 0
+			local freeze = if mine then blowStop else 0
+			local cls = classes[i]
 			-- (EL 884) a boss flinches like a heavy hit at your big blows (and every blow in its opening), sprays more
-			EnemyRenderer.impact(h[1], dir, big or (bossHit and mine and bossOpen), freeze)
+			-- (EL 839) and squashes into the blow by its class
+			EnemyRenderer.impact(
+				h[1],
+				dir,
+				big or cls ~= "light" and cls ~= "tick" or (bossHit and mine and bossOpen),
+				freeze,
+				HitFeel.row(FEEL, cls).squash
+			)
 			if bossHit and CombatClient.bossImpact then
 				CombatClient.bossImpact(h[1], pos, dir, big or bossOpen)
 			end
@@ -737,7 +797,7 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 			style,
 			mine,
 			h[8],
-			BossCinema.numberScale(Config, bossHit, bossOpen)
+			BossCinema.numberScale(Config, bossHit, bossOpen) * (if mine then ramp else 1)
 		)
 		if
 			not wordDone
@@ -758,7 +818,8 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 	end
 	if mine and #hits > 0 then
 		local heavy = heavyRow
-		hitPause(math.max(if anyCrit or heavy then C.critPause else C.hitPause, bossStop))
+		local feel = blow or "light"
+		hitPause(math.max(blowStop, bossStop))
 		-- first-30 (nate 2026-11-20, cinematic): a super's blow or a crit cuts to black and white impact frames
 		if not tick and (anyCrit or heavy or (row and row.slot == "super")) then
 			-- (2026-11-23) your own big blow slows this device a beat (FinisherFx.beat)
@@ -792,21 +853,36 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 		if not tick then
 			-- weighty hits: every hit you land shakes the camera and thuds; heavy and crit hits harder
 			local W = C.weight
-			local sh = if anyCrit or heavy then W.shakeHeavy else W.shake
-			CameraController.shake(sh[1], sh[2])
+			-- (EL 839) the shake and the kick by the blow's class: the camera jolts along the hit
+			local st, sa = HitFeel.shake(FEEL, feel)
+			CameraController.shake(st, sa)
+			local h1 = hits[1]
+			local at1 = EnemyRenderer.position(h1[1]) or Vector3.new(h1[5], h1[6], h1[7])
+			local cam = Workspace.CurrentCamera
+			if cam then
+				CameraController.kick(at1 - cam.CFrame.Position, HitFeel.kick(FEEL, feel, 1, false))
+			end
 			local now = os.clock()
 			if now - lastThud >= W.thudGap then
 				lastThud = now
 				-- (nate's playtest 2026-11-23: "my attacks and powers arent making noise") your own hits thud on
-				-- you, full volume, not 20 to 40 studs off at the robot where distance swallowed them
-				AudioController.playSpec(if anyCrit or heavy then IMPACT.heavy else IMPACT.hit, nil)
+				-- you, full volume, not 20 to 40 studs off at the robot where distance swallowed them; (EL 839) a
+				-- chain climbs in pitch with the combo
+				local spec = if anyCrit
+						or heavy
+						or feel == "launch"
+						or feel == "finisher"
+					then IMPACT.heavy
+					else IMPACT.hit
+				AudioController.playSpec(spec, nil, { pitch = (spec.pitch or 1) * ramp })
 				AudioController.playSpec(IMPACT.clank, nil)
 			end
 		end
 		-- the camera punch: a small FOV kick on crits and heavy hits, smaller on the rest (never on ticks)
 		if r.k ~= K.TICK then
-			CameraController.punch(if anyCrit or heavy then C.punchHeavy else C.punchHit)
-			if anyCrit or heavy then
+			-- (EL 839) the FOV punch by the blow's class, capped
+			CameraController.punch(math.min(FEEL.caps.punch, HitFeel.row(FEEL, feel).punch))
+			if anyCrit or heavy or feel == "launch" or feel == "finisher" then
 				CameraController.push() -- lore step 7: a gentle push in on heavy hits
 			end
 			Juice.path(
@@ -1169,6 +1245,32 @@ local function fakeLook(e: number): (string?, string, Color3)
 	return set, styleOf(player.UserId), CombatFx.colorOf(set, userId)
 end
 
+-- The last robot of a fight went down to you (EL 839, Config.Combat.feel.finisher): no other robot drawn within
+-- waveNear of you and enough of them downed by you lately: a slow-mo beat (FinisherFx "waveClear")
+local myKills: { number } = {}
+waveCheck = function(at: Vector3, typeId: number, id: number)
+	local F = C.feel.finisher
+	local now = os.clock()
+	table.insert(myKills, now)
+	while #myKills > 0 and now - myKills[1] > F.waveWindow do
+		table.remove(myKills, 1)
+	end
+	local me = myChest()
+	if not me then
+		return
+	end
+	local others = 0
+	for other, p in EnemyRenderer.each() do
+		if other ~= id and (p - me).Magnitude <= F.waveNear then
+			others += 1
+		end
+	end
+	if HitFeel.waveClear(C.feel, others, #myKills) then
+		table.clear(myKills)
+		CombatClient.Finish:Fire("waveClear", typeId, at, player.UserId, id)
+	end
+end
+
 local function onEvents(list: { any })
 	local hideEnemy = CombatClient.hideEnemy
 	for _, ev in list do
@@ -1222,7 +1324,8 @@ local function onEvents(list: { any })
 					CinemaClient.hurt()
 					CombatFx.hurt(from, heavy)
 					local sh = if heavy then HURT.shakeHeavy else HURT.shake
-					CameraController.shake(sh[1], sh[2])
+					-- (EL 839) readable, never punishing: the hurt shake is capped (Config.Combat.feel.grace.shake)
+					CameraController.shake(sh[1], math.min(sh[2], C.feel.grace.shake))
 					local now = os.clock()
 					if now - lastHurt >= HURT.gap then
 						lastHurt = now
@@ -1259,14 +1362,25 @@ local function onEvents(list: { any })
 				)
 			then
 				CombatClient.Finish:Fire("die", ev[6], at0, ev[7], ev[2])
+				waveCheck(at0, ev[6], ev[2])
 				Juice.fire("defeat", at0, { mine = false })
 				AudioController.playSpec(IMPACT.launch, at0)
 				CombatClient.BigHit:Fire("kill", at0)
 				CameraController.shake(0.08, 0.15)
 				continue
 			end
-			local pos, metal, creature = EnemyRenderer.kill(ev[2])
+			-- (EL 839) it bursts into its own pieces along the blow (yours away from you; anyone else's straight up)
+			local hero = ev[7] == player.UserId
+				and player.Character
+				and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local pos, metal, creature = EnemyRenderer.kill(
+				ev[2],
+				if hero then Vector3.new(ev[3], ev[4], ev[5]) - hero.Position else Vector3.zero
+			)
 			CombatClient.Finish:Fire("die", ev[6], pos or Vector3.new(ev[3], ev[4], ev[5]), ev[7], ev[2])
+			if ev[7] == player.UserId then
+				waveCheck(pos or Vector3.new(ev[3], ev[4], ev[5]), ev[6], ev[2])
+			end
 			if creature then
 				-- a cartoon creature (lore step 11, chain 4) bursts into light, never into metal parts
 				EnemyRenderer.lightBurst(pos or Vector3.new(ev[3], ev[4], ev[5]), metal)
@@ -1277,6 +1391,32 @@ local function onEvents(list: { any })
 			if ev[7] == player.UserId then
 				CameraController.shake(0.08, 0.15)
 			end
+		elseif kind == REACT then
+			-- {20, e, x,y,z, what, dx, dz}: splat on a wall, ground bounce, slide, knocked down (EL 839)
+			local what = REACT_KIND[ev[6]]
+			if what then
+				local at = EnemyRenderer.position(ev[2]) or Vector3.new(ev[3], ev[4], ev[5])
+				EnemyRenderer.react(ev[2], what, Vector3.new(ev[7], 0, ev[8]))
+				if near(at, SWING_FX.near) then
+					if what == "splat" then
+						CombatFx.blocked(at, at - Vector3.new(ev[7], 0, ev[8]) * 3) -- sparks off the wall
+						AudioController.playSpec(IMPACT.crash, at)
+						local p = myChest()
+						if p and (p - at).Magnitude < 40 then
+							CameraController.shake(0.12, 0.35)
+						end
+					elseif what == "bounce" or what == "down" then
+						AudioController.playSpec(
+							IMPACT.clank,
+							at,
+							{ pitch = if what == "down" then 0.8 else 1 }
+						)
+					end
+				end
+			end
+		elseif kind == TELL then
+			-- {21, e, x,y,z, t, heroId}: a plain strike winds up; the glint only when it is coming at you (EL 839)
+			EnemyRenderer.tell(ev[2], ev[6], ev[7] == player.UserId)
 		elseif kind == WARN then
 			CombatFx.warn(Vector3.new(ev[3], ev[4], ev[5]), ev[6], ev[7], ev[8], ev[9])
 		elseif kind == SLAM then
@@ -1686,6 +1826,15 @@ end
 function CombatClient.init()
 	Net.listen("CombatResult", onResult)
 	Net.listen("CombatEvents", onEvents)
+	-- hit feel (EL 839): a power slide's start and a landing roll are dodges; the server opens the window on its own
+	-- clock (MoveEvade, Shared.HitFeel.evade) and MoveDodged answers a miss
+	MoveController.Feel:Connect(function(kind: string)
+		if kind == "slide" then
+			Net.send("MoveEvade", 1)
+		elseif kind == "roll" then
+			Net.send("MoveEvade", 2)
+		end
+	end)
 	InputController.Pressed:Connect(function(action)
 		local kit = State.kit()
 		if action == "Basic" then

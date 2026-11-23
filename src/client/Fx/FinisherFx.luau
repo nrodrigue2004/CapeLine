@@ -202,6 +202,8 @@ function FinisherFx.init()
 			FinisherFx.enemyDown(typeId, at, by, id)
 		elseif what == "unmask" then
 			FinisherFx.play("unmask", at, by, id)
+		elseif what == "waveClear" then
+			FinisherFx.play("waveClear", at, by, id) -- (EL 839) the last robot of a fight: a slow-mo beat
 		end
 	end)
 	WorldClient.BossAttack:Connect(function(ev: { [string]: any })
