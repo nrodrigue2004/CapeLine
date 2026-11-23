@@ -483,6 +483,28 @@ function StoryPlan.need(step: any): number
 	return 1 -- reach, choice, chase, boss, fake, twin (one per hero, set when they spawn), warframe, talk, deliver
 end
 
+-- The mission tracker's lines (stability pass, nate 2026-11-23: "the scanner count in safehouse mission is
+-- incorrect"): the text line used to end "(2/9)", the step of the mission, which read as 2 of 9 robots. A step
+-- whose goal is a count of things (robots, relays, crates, spots, people, twins) now shows that count, have of
+-- need, and the step of the mission moves to the title as STEP n/m.
+local COUNTED = { defeat = true, ["break"] = true, find = true, carry = true, twin = true }
+StoryPlan.COUNTED = COUNTED
+
+-- "have/need" for a counted step whose goal is more than one thing, else nil (a bar only)
+function StoryPlan.countText(kind: string?, have: number?, need: number?): string?
+	local n = math.floor(need or 0)
+	if not kind or not COUNTED[kind] or n < 2 then
+		return nil
+	end
+	return string.format("%d/%d", math.clamp(math.floor(have or 0), 0, n), n)
+end
+
+-- The tracker's text line: the goal, then its count when it has one
+function StoryPlan.trackerText(text: string?, kind: string?, have: number?, need: number?): string
+	local count = StoryPlan.countText(kind, have, need)
+	return if count then string.format("%s  %s", text or "", count) else text or ""
+end
+
 -- A choice's option as a side sees it (its label, flag, reputation and cosmetic), or nil
 function StoryPlan.option(Config: any, choiceNum: number, side: string, option: number): any?
 	local c = Config.Story.choices[choiceNum]

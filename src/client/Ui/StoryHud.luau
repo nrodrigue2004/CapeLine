@@ -974,15 +974,22 @@ local function frame()
 	local mKey = string.format("%s:%s", tostring(m.num), tostring(m.step))
 	if (m.num or 0) > 0 and not scene and hiddenMission ~= mKey then
 		tracker.Visible = true
-		trackTitle.Text = if m.opName
-			then "THIS WEEK'S OP: " .. string.upper(m.opName) -- Everything Left 341
-			else string.format(
-				"%sMISSION %d: %s",
-				if m.heroic then Config.Heroic.story.tag .. " " else "", -- Heroic replays (2026-11-22)
-				m.num,
-				string.upper(missionName(m.num))
-			)
-		trackText.Text = string.format("%s  (%d/%d)", m.text or "", m.step or 1, m.steps or 1)
+		-- (stability pass 2026-11-23: the step of the mission is in the title; the text line ends with the goal's own
+		-- count, StoryPlan.trackerText, never the step: "(2/9)" read as 2 of 9 scanner drones)
+		trackTitle.Text = string.format(
+			"%s  STEP %d/%d",
+			if m.opName
+				then "THIS WEEK'S OP: " .. string.upper(m.opName) -- Everything Left 341
+				else string.format(
+					"%sMISSION %d: %s",
+					if m.heroic then Config.Heroic.story.tag .. " " else "", -- Heroic replays (2026-11-22)
+					m.num,
+					string.upper(missionName(m.num))
+				),
+			m.step or 1,
+			m.steps or 1
+		)
+		trackText.Text = StoryPlan.trackerText(m.text, m.kind, m.have, m.need)
 		trackFill.Size = UDim2.fromScale(math.clamp((m.have or 0) / math.max(1, m.need or 1), 0, 1), 1)
 		leaveButton.Visible = not m.done
 		foldChip.Visible = false
