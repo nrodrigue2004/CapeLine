@@ -2021,7 +2021,8 @@ local function frame(dt: number)
 			poseClip(n, cheerOf(n), now)
 		end
 		for name, n in stageNpcs do
-			poseClip(n, if name == "crane" then NpcAnim.crowd.crane else NpcAnim.crowd.stage, now)
+			-- Crane speaks with real captured gestures while his heroes wave; he presents the scanner after
+			poseClip(n, if name == "crane" then NpcAnim.crowd.craneTalk else NpcAnim.crowd.stage, now)
 		end
 	elseif step == "scan" then
 		sweep(o, t)

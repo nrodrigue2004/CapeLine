@@ -837,6 +837,7 @@ NpcAnim.crowd = {
 	},
 	stage = "stageWave",
 	crane = "present",
+	craneTalk = "mocapTalk", -- (Lane B 2026-11-23) his ceremony speech: captured conversation gestures (CMU 18_08)
 	scan = "gasp",
 	waiting = "armsCrossed", -- (first-30 polish round 2) the stage between its moments: arms folded, weight shifting
 	blend = 0.25, -- seconds a crowd member crossfades from one clip to the next
