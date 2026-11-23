@@ -2,8 +2,27 @@
 -- Round 2 of the living world (ReplicatedStorage.Art.Shapes; Shared.LifeKit): look -> its frame (the box it is
 -- drawn over, studs x, up, z), ring (a moulding run LifeKit lays along each edge of the box) and its meshes: each
 -- mesh's size and centre from the frame's middle, colour, material, transparency, maps (a baked texture set in its
--- SurfaceAppearance), tint (the box's palette colour paints it) and triangles. 61 meshes in 30 looks, 26702 triangles.
+-- SurfaceAppearance), tint (the box's palette colour paints it) and triangles. 74 meshes in 35 looks, 28046 triangles.
 return {
+	BarnDoors = {
+		frame = { 11.000, 11.000, 0.500 },
+		meshes = {
+			BarnLeaves = {
+				size = { 10.600, 10.400, 0.300 },
+				offset = { 0.000, -0.200, -0.000 },
+				color = { 150, 42, 36 },
+				mat = "Wood",
+				tris = 88,
+			},
+			BarnTrim = {
+				size = { 11.000, 11.000, 0.550 },
+				offset = { 0.000, 0.000, 0.125 },
+				color = { 244, 244, 240 },
+				mat = "Wood",
+				tris = 240,
+			},
+		},
+	},
 	BeachTowel = {
 		frame = { 3.000, 0.200, 6.000 },
 		meshes = {
@@ -21,6 +40,32 @@ return {
 				color = { 244, 244, 240 },
 				mat = "Fabric",
 				tris = 36,
+			},
+		},
+	},
+	Chimney = {
+		frame = { 2.600, 9.000, 2.600 },
+		meshes = {
+			ChimneyCap = {
+				size = { 2.900, 0.450, 2.900 },
+				offset = { 0.000, 3.850, -0.000 },
+				color = { 150, 150, 146 },
+				mat = "Concrete",
+				tris = 44,
+			},
+			ChimneyPots = {
+				size = { 1.823, 0.900, 0.760 },
+				offset = { 0.000, 4.500, -0.000 },
+				color = { 186, 98, 62 },
+				mat = "SmoothPlastic",
+				tris = 72,
+			},
+			ChimneyStack = {
+				size = { 2.560, 8.200, 2.560 },
+				offset = { 0.000, -0.400, -0.000 },
+				color = { 158, 74, 56 },
+				mat = "Brick",
+				tris = 132,
 			},
 		},
 	},
@@ -42,6 +87,39 @@ return {
 				mat = "SmoothPlastic",
 				tint = true,
 				tris = 48,
+			},
+		},
+	},
+	Cupola = {
+		frame = { 3.400, 3.000, 3.400 },
+		meshes = {
+			CupolaBox = {
+				size = { 3.000, 2.000, 3.000 },
+				offset = { 0.000, -0.500, -0.000 },
+				color = { 244, 244, 240 },
+				mat = "Wood",
+				tris = 44,
+			},
+			CupolaLouvres = {
+				size = { 3.180, 1.020, 3.180 },
+				offset = { 0.000, -0.550, -0.000 },
+				color = { 40, 42, 48 },
+				mat = "SmoothPlastic",
+				tris = 144,
+			},
+			CupolaRoof = {
+				size = { 3.536, 1.300, 3.536 },
+				offset = { 0.000, 1.150, -0.000 },
+				color = { 150, 42, 36 },
+				mat = "SmoothPlastic",
+				tris = 12,
+			},
+			CupolaVane = {
+				size = { 1.650, 1.400, 0.120 },
+				offset = { 0.125, 2.400, -0.000 },
+				color = { 40, 42, 48 },
+				mat = "Metal",
+				tris = 52,
 			},
 		},
 	},
@@ -161,6 +239,25 @@ return {
 				color = { 244, 244, 240 },
 				mat = "SmoothPlastic",
 				tris = 560,
+			},
+		},
+	},
+	LoftDoor = {
+		frame = { 4.500, 4.000, 0.500 },
+		meshes = {
+			LoftLeaf = {
+				size = { 4.000, 3.600, 0.300 },
+				offset = { 0.000, 0.000, -0.000 },
+				color = { 150, 42, 36 },
+				mat = "Wood",
+				tris = 44,
+			},
+			LoftTrim = {
+				size = { 4.550, 4.775, 2.625 },
+				offset = { 0.000, 0.362, 1.188 },
+				color = { 244, 244, 240 },
+				mat = "Wood",
+				tris = 236,
 			},
 		},
 	},
@@ -326,6 +423,26 @@ return {
 				color = { 214, 220, 228 },
 				mat = "Metal",
 				tris = 180,
+			},
+		},
+	},
+	PorchRoof = {
+		frame = { 7.000, 0.600, 3.200 },
+		meshes = {
+			PorchHood = {
+				size = { 7.120, 1.755, 3.400 },
+				offset = { 0.000, 0.550, -0.000 },
+				color = { 244, 244, 240 },
+				mat = "SmoothPlastic",
+				tint = true,
+				tris = 88,
+			},
+			PorchPosts = {
+				size = { 6.900, 7.825, 3.400 },
+				offset = { 0.000, -3.712, 0.100 },
+				color = { 244, 244, 240 },
+				mat = "SmoothPlastic",
+				tris = 148,
 			},
 		},
 	},

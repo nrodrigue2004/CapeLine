@@ -75,7 +75,8 @@ return {
 			PondPads = true,
 			PoolLadder = true,
 		},
-		keep = { PondRim = true }, -- prop looks that dress a box which stays (the pond's water)
+		keep = { PondRim = true, PorchRoof = true }, -- prop looks that dress a box which stays (the pond's water; a porch
+		-- roof's ceiling slab under its hood, the posts reaching down to the step: EL 263)
 		-- the water's surface (nate: "pools need to look better as well"): a ripple picture tiled on every pool,
 		-- pond and fountain's top (art/shapes/decals.py, uploaded), drifting on the devices near it (Fx.WaterSurface)
 		water = { image = 74012329694187, studs = 10, drift = 0.6, radius = 260, transparency = 0.2 },
