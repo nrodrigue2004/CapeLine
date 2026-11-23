@@ -156,7 +156,14 @@ local function anchor(): Vector3?
 	local list = {}
 	for _, h in HeroService.all() do
 		local p = h.player and h.alive and HeroService.position(h)
-		if p and not EventPlan.inPocket(EC, p.Y) and not h.traveling and not h.scene then
+		-- (polish pass 2) nor one in the Crater or a control ring: the whole server's event would sit in a PvP zone
+		if
+			p
+			and not EventPlan.inPocket(EC, p.Y)
+			and not h.traveling
+			and not h.scene
+			and not IncidentService.pvpZone(p.X, p.Z)
+		then
 			table.insert(list, p)
 		end
 	end

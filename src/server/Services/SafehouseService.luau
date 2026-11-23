@@ -33,6 +33,8 @@ local S = W.safehouse
 local deathSpot: { [number]: Vector3 } = {} -- hero id -> where they were defeated
 local chosen: { [number]: number } = {} -- hero id -> the safehouse picked on the Defeated screen (M8)
 local joined: { [Player]: boolean } = {} -- first spawn handled
+local lost: { [number]: boolean } = {} -- hero id -> defeated with no usable spot (polish pass 2)
+local catching: { [number]: number } = {} -- hero id -> a fall's set-down is on its way until then (polish pass 2)
 
 local function char(player: Player): any?
 	local profile = DataService.get(player)
@@ -132,6 +134,7 @@ local function onSpawned(hero: any)
 	local override = SafehouseService.spawnOverride and SafehouseService.spawnOverride(hero)
 	if override then
 		deathSpot[hero.id] = nil
+		chosen[hero.id] = nil -- (polish pass 2) a pick made in a pocket never steers a later city respawn
 		joined[player] = true
 		task.spawn(placeCharacter, hero, override)
 		return
@@ -145,8 +148,14 @@ local function onSpawned(hero: any)
 	local pick = chosen[hero.id]
 	chosen[hero.id] = nil
 	local id = 0
-	if died and pick and Travel.has(c.safehouses, pick) then
+	local defeated = died ~= nil or lost[hero.id] == true
+	lost[hero.id] = nil
+	if defeated and pick and Travel.has(c.safehouses, pick) then
 		id = pick
+	elseif not died and defeated then
+		-- (polish pass 2) defeated with no spot to go by (the body fell out of the world, or was gone before the
+		-- defeat was read): the last chosen safehouse, never the plaza's default spawn
+		id = Travel.respawnAt(CityBuilder.world.safehouses, c.safehouses, c.lastSafehouse, S.homeSafehouse)
 	elseif died then
 		id = Travel.respawnAt(
 			CityBuilder.world.safehouses,
@@ -268,6 +277,44 @@ local function addPrompt(part: BasePart, kind: string, id: number)
 	prompt.Parent = part
 end
 
+-- (polish pass 2) a hero who fell out of the world is set down at the nearest visited safehouse (10 Hz: a fall is fast)
+local function fallPass()
+	for _, hero in HeroService.all() do
+		local player = hero.player
+		local pos = player and hero.alive and HeroService.position(hero)
+		local now = os.clock()
+		if
+			pos
+			and not hero.traveling
+			and not hero.scene
+			and Travel.fellOut(W, pos.Y)
+			and now >= (catching[hero.id] or 0)
+		then
+			catching[hero.id] = now + 2 -- one set-down at a time (placing streams the spot in first)
+			local c = char(player)
+			local to = if c
+				then Travel.respawnAt(
+					CityBuilder.world.safehouses,
+					c.safehouses,
+					c.lastSafehouse,
+					S.homeSafehouse,
+					pos.X,
+					pos.Z
+				)
+				else S.homeSafehouse
+			local cf = respawnCFrame(to)
+			if cf then
+				local model = player.Character
+				local root = model and model:FindFirstChild("HumanoidRootPart")
+				if root and root:IsA("BasePart") then
+					root.AssemblyLinearVelocity = Vector3.zero
+				end
+				task.spawn(placeCharacter, hero, cf)
+			end
+		end
+	end
+end
+
 local function visitPass()
 	for _, hero in HeroService.all() do
 		local player = hero.player
@@ -306,8 +353,10 @@ function SafehouseService.init()
 	end
 	HeroService.Defeated:Connect(function(hero)
 		local pos = HeroService.position(hero)
-		if pos then
+		if pos and not Travel.fellOut(Config.World, pos.Y) then
 			deathSpot[hero.id] = pos
+		else
+			lost[hero.id] = true
 		end
 	end)
 	HeroService.Spawned:Connect(onSpawned)
@@ -322,9 +371,14 @@ function SafehouseService.init()
 		joined[player] = nil
 	end)
 	task.spawn(function()
+		local n = 0
 		while true do
-			task.wait(0.5)
-			visitPass()
+			task.wait(0.1)
+			fallPass()
+			n += 1
+			if n % 5 == 0 then
+				visitPass()
+			end
 		end
 	end)
 	Workspace:SetAttribute("Safehouses", #W.safehouses)

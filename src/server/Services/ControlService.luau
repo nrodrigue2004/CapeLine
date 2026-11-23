@@ -40,7 +40,8 @@ local contested: { [number]: boolean } = {}
 local week = 0
 local pending: { [string]: any } = {} -- takes made here, not yet in the store
 local stored: { [string]: any } = {} -- the store's total at the last flush
-local paid: { [Player]: { number } } = {}
+-- user id -> the paid takes' times this hour (polish pass 2: by user id and kept through a rejoin, which reset the cap)
+local paid: { [number]: { number } } = {}
 local dirty = true
 local lastSend = 0
 
@@ -94,10 +95,10 @@ local function zoneAt(x: number, z: number): { x: number, z: number, r: number }
 end
 
 local function pay(player: Player)
-	local ledger = paid[player]
+	local ledger = paid[player.UserId]
 	if not ledger then
 		ledger = {}
-		paid[player] = ledger
+		paid[player.UserId] = ledger
 	end
 	local now = os.time()
 	if not ControlRules.payable(Config, ledger, now) then
@@ -165,7 +166,13 @@ local function tick(dt: number)
 		local v, s = 0, 0
 		local inside = {}
 		for _, hero in heroes do
-			if hero.player and hero.alive and FlagService.flag(hero).crater == "in" then
+			-- (polish pass 2) a hero nobody can hit (a safehouse's radius, a fast-travel flight) never holds a point
+			if
+				hero.player
+				and hero.alive
+				and FlagService.flag(hero).crater == "in"
+				and not FlagService.safe(hero)
+			then
 				local pos = HeroService.position(hero)
 				if pos and ControlRules.inside(Config, p, pos.X, pos.Z) then
 					table.insert(inside, hero)
@@ -215,9 +222,6 @@ function ControlService.init()
 				Net.fire("ControlState", player, view())
 			end
 		end)
-	end)
-	Players.PlayerRemoving:Connect(function(player)
-		paid[player] = nil
 	end)
 	local acc, flushAcc = 0, 0
 	RunService.Heartbeat:Connect(function(dt)

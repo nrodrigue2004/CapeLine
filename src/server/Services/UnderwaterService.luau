@@ -179,7 +179,8 @@ function UnderwaterService.init()
 	end
 	HeroService.Removed:Connect(function(hero)
 		letGo(hero.id, os.clock())
-		opened[hero.id] = nil
+		-- (polish pass 2) the caches' cooldowns stay with the player (a hero's id is its user id): a rejoin opened
+		-- all ten again at once, each with its pay and a 35% gear roll
 	end)
 	HeroService.Spawned:Connect(function(hero)
 		task.defer(function()

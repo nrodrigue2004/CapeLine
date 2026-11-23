@@ -208,6 +208,33 @@ local function revive(hero: any, helper: any)
 	DeathService.Revived:Fire(hero, helper)
 end
 
+-- (polish pass 2, 2026-11-23) Stand a Downed hero up with nobody kneeling: a mission's camera beat started over their
+-- Downed count (the fight that downed them is over and the party is watching the scene), which ran out mid-scene and
+-- sent them back to the pocket's start. Up at the revive's health, with its grace; no helper's Renown. False when the
+-- hero was not Downed.
+function DeathService.standUp(hero: any): boolean
+	if not hero or not downs[hero.id] or not hero.downed then
+		return false
+	end
+	downs[hero.id] = nil
+	hero.downed = nil
+	hero.alive = true
+	hero.health = math.max(1, math.floor(hero.maxHealth * D.reviveHealth + 0.5))
+	hero.lastDamaged = os.clock()
+	hero.reviveSafeUntil = os.clock() + (D.reviveGrace or 0)
+	local hum = HeroService.humanoid(hero)
+	if hum then
+		hum.Health = hero.health
+	end
+	HeroService.applyWalkSpeed(hero)
+	if hero.player then
+		hero.player:SetAttribute("Downed", nil)
+		hero.player:SetAttribute("GiveUp", nil)
+	end
+	sendDown(hero, { revived = true })
+	return true
+end
+
 local function onRevive(player: Player, userId: number)
 	local helper = HeroService.get(player)
 	local target = Players:GetPlayerByUserId(userId)

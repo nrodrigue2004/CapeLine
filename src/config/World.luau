@@ -147,6 +147,10 @@ return {
 		{ id = 15, name = "Southmoor", district = "Outskirts", tile = { 23, 35 } },
 		{ id = 16, name = "Westbrook", district = "Outskirts", tile = { 11, 23 } },
 	},
+	-- (polish pass 2, 2026-11-23) a hero below this height has fallen out of the world (through a healing hole, off
+	-- the map's edge): below every floor there is (the Trench's is -240) and above Roblox's -500 part kill, so they are
+	-- set down at their nearest visited safehouse instead of dying and coming back on the plaza
+	fallCatch = { below = -280 },
 	safehouse = {
 		pad = 36, -- the pad is 36 x 36 studs
 		safeRadius = 40,

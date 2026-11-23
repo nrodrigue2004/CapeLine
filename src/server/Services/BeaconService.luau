@@ -154,6 +154,11 @@ local function travel(player: Player, beaconId: number)
 	local hero = HeroService.get(player)
 	local c = char(player)
 	local pos = hero and HeroService.position(hero)
+	if hero and hero.downed then
+		-- (polish pass 2) the MAP's tap while Downed said nothing at all: now it says why
+		Net.fire("FastTravel", player, { ok = false, reason = "downed", wait = 0 })
+		return
+	end
 	if not hero or not c or not pos or not hero.alive then
 		return
 	end

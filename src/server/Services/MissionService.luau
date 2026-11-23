@@ -84,6 +84,7 @@ local PocketArt = require(script.Parent.PocketArt)
 local StoryService = require(script.Parent.StoryService)
 local Analytics = require(script.Parent.Analytics)
 local CinemaService = require(script.Parent.CinemaService)
+local DeathService = require(script.Parent.DeathService)
 local CinemaPlan = require(Shared:WaitForChild("CinemaPlan"))
 
 local MissionService = {}
@@ -1169,6 +1170,14 @@ local function startStep(run: Run, track: Track)
 	end
 	local l = run.layout
 	local k = st.kind
+	-- (polish pass 2) a member Downed when a camera beat, a talk or a choice starts stands up: the fight is over, nobody
+	-- can kneel by them through the letterbox, and the count ran out mid-scene (MissionRules.standOnScene)
+	for _, p in membersOf(run, track.key) do
+		local h = run.heroes[p]
+		if h and MissionRules.standOnScene(k, h.downed == true) then
+			DeathService.standUp(h)
+		end
+	end
 	if k == "hold" then
 		local list = if st.at then { l.points[st.at] } else l.lists[st.list or "stations"]
 		for i = 1, st.points or 1 do
