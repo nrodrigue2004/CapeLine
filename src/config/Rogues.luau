@@ -407,6 +407,13 @@ return {
 			phase = 1,
 			blurb = "The quarry surveyor who sets off rockfalls to scare everyone off its Spark vein.",
 		},
+		{
+			id = "SalvageKing",
+			bit = 96,
+			chain = "FathomsFinds",
+			phase = 1,
+			blurb = "An undersea TV star who sinks cargo boats so he can find their treasure on air.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -555,6 +562,7 @@ return {
 			Thrapp = 88006084857211,
 			Conductor = 99293811889801,
 			Surveyor = 121596640507222,
+			SalvageKing = 87555109229550,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -247,6 +247,8 @@ return {
 		Conductor = { clothes = 133940804235767, face = 0 }, -- a crimson conductor's coat, double brass buttons, the ticket punch, Brightharbor Transit's winged wheel on the back
 		Hollis = { clothes = 88002366093542, face = 0 }, -- an orange hi-vis vest with reflective bands over a sky-blue work shirt, pencils, a crossed pick on the back
 		Surveyor = { clothes = 109309434211640, face = 0 }, -- a khaki field coat with teal trim, four flap pockets, a measuring tape strap, contour lines and a theodolite on the back
+		Juno = { clothes = 98364738021337, face = 0 }, -- a teal wetsuit with orange side panels, a dive knife strap, an orange salvage float on the back
+		SalvageKing = { clothes = 104631055781262, face = 0 }, -- a navy dive jacket with gold piping, a ship's-wheel crest, a spotlight star and waves on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

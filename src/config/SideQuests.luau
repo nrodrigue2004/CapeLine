@@ -562,6 +562,18 @@ return {
 			spot = { 60, -60 }, -- the north-east floor, clear of the mine lift and the ring
 			clear = 10,
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Underwater district's second chain): Juno's salvage buoy over
+		-- the shelf's middle band, between the Reef Station and the drop, where the newest wrecks lie.
+		ZoneWreckBuoy = {
+			name = "JUNO'S SALVAGE BUOY",
+			district = "Underwater",
+			deep = "shelf",
+			near = { -900, 2650 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1150,6 +1162,40 @@ return {
 					feet = "Loafers",
 					visage = "Know-It-All Grin", -- Roblox catalog face
 					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- Fathom's Finds' finale (Lane B, 2026-11-23): Dash Fathom, the Salvage King, the undersea TV host in a
+		-- navy and gold dive suit with a camera on his shoulder, on the Anchor's frame with Tide powers.
+		SalvageKing = {
+			name = "The Salvage King",
+			title = "Star Of Fathom's Finds",
+			creature = false,
+			robot = true,
+			path = "Tide",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 60, 70, 90 },
+				eye = { 255, 210, 80 },
+				suit = { 30, 45, 90 },
+				trim = { 220, 180, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 11, 4, 5 }, -- navy, gold, cream
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Shiny Teeth", -- Roblox catalog face
+					hair = "Brown Charmer Hair", -- Roblox catalog hair: the TV host's swoop
 				},
 				tints = {},
 				mats = {},
@@ -2493,6 +2539,41 @@ return {
 					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
 				},
 				hairless = true, -- no catalog hair comes in his silver: bald under his beanie
+				tints = {},
+				mats = {},
+			},
+		},
+		Juno = {
+			name = "JUNO THE DIVER",
+			anchor = "site",
+			site = "ZoneWreckBuoy",
+			color = { 80, 210, 220 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The shelf's no place for a beginner. Come back when you can hold your breath a bit longer.",
+				villain = "Nothing on my buoy for you yet. Come back when the shelf knows your name.",
+			},
+			portrait = {
+				bg = { 20, 50, 70 },
+				skin = { 120, 80, 55 },
+				hair = { 30, 25, 20 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 6,
+				hair = 22, -- black
+				colors = { 8, 3, 22 }, -- teal, orange, black
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Check It", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -9279,6 +9360,222 @@ return {
 							who = "surveyor",
 							hero = "I measured every inch of this rock! I know exactly where to make it fall on you!",
 							villain = "You think you can dig in MY vein? I'll bury you under a ton of gravel!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Underwater district's second chain): Fathom's Finds. Every
+		-- week the city's favourite undersea show finds a fresh wreck full of treasure, and every week another
+		-- cargo boat goes down off the shelf (crews always pulled out in time). Juno, a salvage diver who has
+		-- worked the shelf for twenty years, says wrecks don't line up for the cameras. The twist lands at step 4:
+		-- the boats were holed by the show's own camera drones. Dash Fathom, the show's host, sinks the cargo
+		-- himself, then "finds" it on air. The Vigil pull the crews out, catch the drones on tape and send the
+		-- footage to the coast guard; the Dread Syndicate raid the planted treasure, steal his dive logs and run
+		-- the loot to a fence. Both face the Salvage King in his diving rig at the wreck field.
+		{
+			id = "FathomsFinds",
+			bit = 36,
+			name = "Fathom's Finds",
+			layer = "district",
+			district = "Underwater",
+			giver = "Juno",
+			site = "ZoneWreckBuoy",
+			unlock = { story = 3, level = 14 }, -- after Act 1's third mission, past the Coral Shelf's floor
+			villain = { name = "THE SALVAGE KING", title = "STAR OF FATHOM'S FINDS" },
+			reward = { share = 3, title = "Deep Water" },
+			blurb = {
+				hero = "A boat sinks off the shelf every week, and a TV show finds it the next day. Suspicious.",
+				villain = "A TV show finds sunken treasure every single week. Whoever plants it has a lot more.",
+			},
+			lines = {
+				offer = {
+					hero = "Twenty years I've dived this shelf. Wrecks don't line up for the cameras. Help me find out who sinks them?",
+					villain = "That TV show finds a new treasure wreck every week. Funny, nobody else ever does. Want a look?",
+				},
+				resume = {
+					hero = "Another boat's due to go down tonight. Let's go.",
+					villain = "The show films again tomorrow. Let's get to the treasure first.",
+				},
+				done = {
+					hero = "No more boats on the bottom, and the shelf's quiet again. You'd make a fine salvage diver.",
+					villain = "His treasure's in your pockets and his show's off the air. Leave me my buoy, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Juno at her salvage buoy
+				{
+					hero = { kind = "talk", text = "Meet Juno the salvage diver at her buoy" },
+					villain = { kind = "talk", text = "Get Juno the salvage diver's tip at her buoy" },
+					lines = {
+						{
+							who = "Juno",
+							hero = "Four boats in four weeks, all sunk off this shelf, and the TV show finds every one the next day.",
+							villain = "Fathom's Finds digs up a treasure wreck every week. Nobody's that lucky. Somebody plants it.",
+						},
+						{
+							who = "patch",
+							hero = "Sentries are circling the newest wreck, and its crew's still in the water. Let's go!",
+							villain = "Sentries guarding a wreck that hasn't been 'found' yet? Somebody's protecting the set.",
+						},
+					},
+				},
+				-- 2. The sentries on the wreck / the planted chests
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Drive the sentries off the newest wreck",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab the treasure chests planted on the wreck",
+					},
+					lines = {
+						{
+							who = "fathom",
+							text = "Hello, deep-sea fans! Dash Fathom here, and tonight we dive the wreck of a lifetime!",
+						},
+					},
+				},
+				-- 3. A deckhand in the water / the camera drone
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a stranded deckhand up to the surface",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the camera drone with tonight's footage",
+					},
+					lines = {
+						{
+							who = "Juno",
+							hero = "The deckhand's tangled in the rigging and running out of air! Get her up, fast!",
+							villain = "That drone films every dive before it airs. Grab it and we see the show before the city does.",
+						},
+					},
+				},
+				-- 4. The twist: the drones hole the boats
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						witness = true,
+						text = "Find the cargo captain who saw the drones",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the footage to a rival channel",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The captain saw it. The show's camera drones cut the hull before it sank. Fathom sinks them himself!",
+							villain = "The raw footage shows his drones cutting the boat's hull. Dash Fathom sinks his own wrecks!",
+						},
+						{
+							who = "Juno",
+							hero = "Dash Fathom? He used to dive with me, before the cameras. Now he sinks ships for ratings.",
+							villain = "So the treasure's his own, planted for the show. Which means he's got a whole vault of it.",
+						},
+					},
+				},
+				-- 5. The next boat / the set
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard tonight's cargo boat from the drones",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the show's underwater set while your crew loots it",
+					},
+					lines = {
+						{
+							who = "fathom",
+							hero = "Cut! Cut! Who let a hero onto my set? This is a LIVE show!",
+							villain = "Thieves on my set? Don't you know who I am? I'm Dash Fathom!",
+						},
+					},
+				},
+				-- 6. The dive logs / the vault
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Scrap the drones he sends after the cargo boat",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Crack Fathom's three treasure lockers",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "He's sending everything he's got. Smash those drones before they reach the boat!",
+							villain = "Three lockers, a whole season of 'treasure'. Every coin is real. Take it all.",
+						},
+					},
+				},
+				-- 7. The coast guard / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the footage to the coast guard",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The coast guard has the footage. Fathom's suited up in his diving rig at the wreck field. End this.",
+							villain = "Fathom's in his diving rig at the wreck field, and he wants his treasure back. Show him who found it.",
+						},
+					},
+				},
+				-- 8. The finale: the Salvage King at the wreck field
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "SalvageKing",
+						hpMult = 3,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop the Salvage King. That's a wrap!",
+						villainText = "Topple the Salvage King and take his treasure",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "fathom",
+							hero = "You've ruined my show! No matter. A hero lost at sea makes GREAT television!",
+							villain = "You stole my treasure? This episode ends with YOU on the bottom!",
 						},
 					},
 				},

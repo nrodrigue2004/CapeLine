@@ -2247,6 +2247,62 @@ def surveyor():
     return s.im, p.im
 
 
+def juno():
+    """Juno the diver (Fathom's Finds, 2026-11-23): a teal wetsuit with orange side panels and a zip up the front, a
+    dive knife strap across the chest, an orange salvage float and a coiled line on the back, teal wetsuit legs and
+    black dive boots."""
+    s, p = T(), T()
+    teal, orange = (30, 130, 140), (240, 120, 40)
+    top(s, teal)
+    s.limb_band(orange, HAND - 14, HAND - 8)
+    side_stripes(s, orange, 0, UT_PX, wd=10)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=(30, 30, 34), width=3)  # the zip
+    s.d.rectangle([fx + 58, fy + 4, fx + 70, fy + 14], fill=(200, 200, 205), outline=DARK)
+    s.d.line([(fx + 110, fy + 6), (fx + 20, fy + 100)], fill=(30, 30, 34), width=7)  # the knife strap
+    s.d.rectangle([fx + 28, fy + 70, fx + 40, fy + 98], fill=(60, 60, 66), outline=DARK)  # the knife
+    bx, by, _, _ = back()
+    s.d.rounded_rectangle([bx + 44, by + 10, bx + 84, by + 84], 16, fill=orange, outline=DARK, width=3)  # the float
+    s.d.rectangle([bx + 44, by + 40, bx + 84, by + 50], fill=(245, 245, 240))
+    for r in (10, 18):
+        s.d.ellipse([bx + 104 - r, by + 60 - r, bx + 104 + r, by + 60 + r], outline=(230, 220, 190), width=3)  # the line
+    legs(p, teal, HAND - 8)
+    p.outer_stripe(orange, 0, HAND - 8, 6)
+    shoes(p, (25, 25, 28), HAND - 8, orange)
+    return s.im, p.im
+
+
+def salvage_king():
+    """The Salvage King (Dash Fathom, Fathom's Finds' finale, 2026-11-23): a navy dive jacket with gold piping and
+    big gold shoulder stars like a showman's, a gold ship's-wheel crest on the chest, a spotlight star and waves on
+    the back, navy trousers with a gold stripe and heavy gold-capped dive boots."""
+    s, p = T(), T()
+    navy, gold, cream = (30, 45, 95), (230, 185, 70), (240, 230, 205)
+    top(s, navy)
+    s.limb_band(gold, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    lapels(s, shade(navy, 0.75), 50, 30, cream)
+    s.d.line([(fx + 64, fy + 50), (fx + 64, fy + UT_PX)], fill=gold, width=3)
+    cx, cy = fx + 96, fy + 34  # the ship's-wheel crest
+    s.d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], outline=gold, width=4)
+    for a in range(0, 360, 45):
+        dx, dy = 17 * math.cos(math.radians(a)), 17 * math.sin(math.radians(a))
+        s.d.line([(cx, cy), (cx + dx, cy + dy)], fill=gold, width=3)
+    bx, by, _, _ = back()
+    pts = []
+    for i in range(10):  # the spotlight star
+        r = 30 if i % 2 == 0 else 13
+        a = math.radians(-90 + i * 36)
+        pts.append((bx + 64 + r * math.cos(a), by + 40 + r * math.sin(a)))
+    s.d.polygon(pts, fill=gold, outline=DARK)
+    for y in (by + 80, by + 94):
+        wave(s.d, bx + 64, y, cream, 1.4, 4)
+    legs(p, navy, HAND - 6)
+    p.outer_stripe(gold, 0, HAND - 6, 4)
+    shoes(p, (40, 40, 46), HAND - 12, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2276,6 +2332,8 @@ PEOPLE = {
     "Rico": rico, "Conductor": conductor,
     # The Rockfall (Old Quarry district chain, 2026-11-23): the blaster and the Surveyor
     "Hollis": hollis, "Surveyor": surveyor,
+    # Fathom's Finds (Underwater district chain, 2026-11-23): the salvage diver and the Salvage King
+    "Juno": juno, "SalvageKing": salvage_king,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2364,6 +2422,7 @@ PREVIEW = {
     "Odessa": (K[7], SILVER, "Hero"), "Thrapp": (K[2], BLACKH, "Sharp"),
     "Rico": (K[6], BLACKH, "Hero"), "Conductor": (K[5], SILVER, "Stern"),
     "Hollis": (K[2], SILVER, "Stern"), "Surveyor": (K[3], (110, 70, 40), "Sharp"),
+    "Juno": (K[6], BLACKH, "Hero"), "SalvageKing": (K[2], (120, 80, 45), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2377,7 +2436,7 @@ DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own prev
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
-DISTRICT5 = ["Hollis", "Surveyor"]  # the Old Quarry's second chain (2026-11-23): page 13
+DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing"]  # the Old Quarry's second chain (2026-11-23): page 13
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5]

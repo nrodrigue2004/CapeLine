@@ -61,6 +61,7 @@ PeopleLooks.SPEAKERS = {
 	thrapp = "Thrapp",
 	conductor = "Conductor",
 	surveyor = "Surveyor",
+	fathom = "SalvageKing",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

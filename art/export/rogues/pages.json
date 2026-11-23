@@ -5295,6 +5295,120 @@
     "title": "Claim Jumper Of The Deep Vein"
   },
   {
+    "bit": 96,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        30,
+        45,
+        90
+      ],
+      [
+        220,
+        180,
+        70
+      ],
+      [
+        255,
+        210,
+        80
+      ]
+    ],
+    "dress": "SalvageKing",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        80
+      ],
+      "metal": [
+        60,
+        70,
+        90
+      ],
+      "suit": [
+        30,
+        45,
+        90
+      ],
+      "trim": [
+        220,
+        180,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "SalvageKing",
+    "kind": "Anchor",
+    "look": {
+      "build": 2,
+      "colors": [
+        11,
+        4,
+        5
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Salvage King",
+    "person": "SalvageKing",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        250,
+        240,
+        150
+      ]
+    ],
+    "tints": {},
+    "title": "Star Of Fathom's Finds"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

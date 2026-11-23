@@ -8086,6 +8086,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        30,
+        60
+      ],
+      "color": [
+        240,
+        200,
+        90
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "fathom",
+      "look": {
+        "build": 2,
+        "colors": [
+          11,
+          4,
+          5
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "THE SALVAGE KING",
+      "people": "SalvageKing",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        50,
+        70
+      ],
+      "color": [
+        80,
+        210,
+        220
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Juno",
+      "look": {
+        "build": 2,
+        "colors": [
+          8,
+          3,
+          22
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Check It"
+        },
+        "skin": 6,
+        "tints": {}
+      },
+      "name": "JUNO THE DIVER",
+      "people": "Juno",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        120,
+        78,
+        52
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8521,6 +8662,16 @@
       "key": "surveyor",
       "name": "THE SURVEYOR",
       "title": "CLAIM JUMPER OF THE DEEP VEIN"
+    },
+    {
+      "color": [
+        240,
+        200,
+        90
+      ],
+      "key": "fathom",
+      "name": "THE SALVAGE KING",
+      "title": "STAR OF FATHOM'S FINDS"
     }
   ]
 }
