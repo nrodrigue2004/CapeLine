@@ -303,4 +303,25 @@ return function(T: any)
 			"started"
 		)
 	end)
+	-- Boss arena dressing (EL 888)
+	test("ArenaDress: barricades, police lamps and searchlights ring a live boss's arena", function()
+		local A = Config.Cinema.arena
+		check(A.lamps.low == 0 and A.lights.low == 0, "Low: no lamps or beams")
+		for _, p in { "low", "medium", "high" } do
+			check(A.barricades[p] >= A.lamps[p], p .. ": lamps sit on barricades")
+		end
+		check(A.ring >= 1 and A.near > A.ring, "on the arena's edge, drawn only near it")
+		check(A.beam.night < A.beam.day, "brighter at night")
+		local src = fs.readFile("src/client/Fx/ArenaDress.luau")
+		check(string.find(src, "Enum.Material.Water", 1, true) ~= nil, "never on the water")
+		check(string.find(src, "CanQuery = false", 1, true) ~= nil, "no collision or queries")
+		check(
+			string.find(src, "BossCinema", 1, true) == nil and string.find(src, "BossRig", 1, true) == nil,
+			"boss motion untouched"
+		)
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "ArenaDress.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
 end
