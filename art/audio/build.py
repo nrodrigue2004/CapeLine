@@ -1058,6 +1058,28 @@ def build_world():
         hum = np.sin(2 * np.pi * np.cumsum(55 + 40 * t / dur) / SR) * swell
         hiss = dsp.bp(dsp.noise(dur), 3000, 9000) * swell ** 2 * 0.3
         add("World", "bossWindup_%d" % (i + 1), place([(whine * swell * 0.7, 0), (sat(hum, 2.0) * 0.6, 0), (hiss, 0)]), -11)
+    # recorded ahead for the missions lane's next movement job (EL 880: car and tram surfing, the squadmate carry,
+    # the mobility time trials); rows in Config.Audio.sounds
+    for i in range(2):  # surfLand: boots landing on a car roof: a hollow metal boom and a creak
+        add("World", "surfLand_%d" % (i + 1), place([(thump(90, 40, 0.4, 0.12, 0.6, 2.4) * 0.7, 0), (src(KI + "impact_metal_heavy_00%d.ogg" % (1 + 2 * i), -2, 0.9), 0),
+                                                     (src(RD + "WoodMetal/metal_sheet_0%d.opus" % (4 + i), -8, 1.1), 0.04)]), -11)
+    for i in range(2):  # surfJump: kicking off a moving car: a metal pop and the air
+        add("World", "surfJump_%d" % (i + 1), place([(src(KI + "impact_metal_light_00%d.ogg" % (2 + i), -2, 0.9), 0), (whoosh(0.45, 500, 2800, 0.35) * 0.5, 0.02)]), -12)
+    for i in range(2):  # carryLift: hoisting a squadmate: a grunt-free heave (cloth and a low swell)
+        add("World", "carryLift_%d" % (i + 1), place([(whoosh(0.5, 300, 1200, 0.6, kind="pink") * 0.5, 0), (src(KI + "impact_soft_medium_00%d.ogg" % (2 + i), -4, 0.8), 0.25),
+                                                      (thump(110, 60, 0.3, 0.1, 0.2, 1.8) * 0.4, 0.25)]), -14)
+    add("World", "carryDrop", place([(thump(100, 45, 0.35, 0.1, 0.4, 2.0) * 0.6, 0), (src(KI + "impact_soft_heavy_001.ogg", -2, 1.0), 0),
+                                     (src(KI + "footstep_concrete_003.ogg", -8, 0.9), 0.1)]), -13)
+    add("World", "trialCount", place([(bell(880, 0.35, 0.12) * 0.6, 0), (dsp.bp(dsp.noise(0.02), 2000, 6000) * 0.2, 0)]), -14)
+    add("World", "trialGo", place([(bell(1760, 0.7, 0.3) * 0.6, 0), (bell(2637, 0.7, 0.3) * 0.4, 0), (whoosh(0.5, 800, 4000, 0.2) * 0.3, 0)]), -11)
+    for i in range(2):  # trialGate: passing a checkpoint ring: a bright rising two-note chime and a swish
+        f = (1319, 1480)[i]
+        add("World", "trialGate_%d" % (i + 1), place([(bell(f, 0.5, 0.18) * 0.5, 0), (bell(f * 1.5, 0.6, 0.22) * 0.45, 0.07),
+                                                      (whoosh(0.35, 1500, 5000, 0.3) * 0.25, 0)]), -12)
+    add("World", "trialFinish", reverb(place([(bell(1047, 1.2, 0.5) * 0.5, 0), (bell(1319, 1.2, 0.5) * 0.45, 0.08), (bell(1568, 1.2, 0.5) * 0.45, 0.16),
+                                              (bell(2093, 1.6, 0.7) * 0.5, 0.26), (thump(90, 40, 0.4, 0.15, 0.4, 2.0) * 0.4, 0.26)]), 1.2, 0.3), -10)
+    add("World", "trialRecord", reverb(place([(bell(1568, 0.9, 0.35) * 0.45, 0), (bell(2093, 0.9, 0.35) * 0.45, 0.1), (bell(2637, 0.9, 0.35) * 0.45, 0.2),
+                                              (bell(3136, 1.5, 0.6) * 0.5, 0.3), (chord([1047, 1319, 1568], 1.4, 0.7, 0.04) * 0.3, 0.3)]), 1.4, 0.35), -10)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),

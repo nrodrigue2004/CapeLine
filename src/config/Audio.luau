@@ -231,6 +231,17 @@ local Audio = {
 		-- heat vision and frost breath (EL 884, recorded ahead for the missions lane's powers): the held beam and
 		-- breath loop at the caster while channelling (stop them on release); starts, scorches, freezes and shatters
 		barrelRoll = s("swoosh.wav", 0.9, 1, { range = 140, vary = 0.08 }), -- Flight's Barrel Roll (EL 874)
+		-- car and tram surfing, the squadmate carry and the mobility time trials (EL 880, recorded ahead for the
+		-- missions lane): play these where those moves and courses land
+		surfLand = s("action_jump_land.mp3", 0.9, 1, { range = 140, vary = 0.08 }),
+		surfJump = s("swoosh.wav", 0.8, 1, { range = 120, vary = 0.08 }),
+		carryLift = s("swoosh.wav", 0.7, 1, { range = 90, vary = 0.06 }),
+		carryDrop = s("action_jump_land.mp3", 0.7, 1, { range = 90 }),
+		trialCount = s("electronicpingshort.wav", 0.7, 1),
+		trialGo = s("electronicpingshort.wav", 0.9, 1),
+		trialGate = s("electronicpingshort.wav", 0.8, 1, { vary = 0.04 }),
+		trialFinish = s("electronicpingshort.wav", 1, 1, { duck = true }),
+		trialRecord = s("electronicpingshort.wav", 1, 1, { duck = true }),
 		heatBeam = s("action_falling.mp3", 0.7, 1, { loop = true, range = 150 }),
 		heatBeamStart = s("swoosh.wav", 0.9, 1, { range = 160, vary = 0.06 }),
 		heatScorch = s("action_jump_land.mp3", 0.6, 1, { range = 120, vary = 0.1 }),

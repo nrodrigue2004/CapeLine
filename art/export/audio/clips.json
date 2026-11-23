@@ -2172,24 +2172,89 @@
    1.4268,
    false
   ],
-  "takedown": [
+  "surfLand_1": [
    144.5964,
+   0.4037,
+   false
+  ],
+  "surfLand_2": [
+   145.2502,
+   0.4,
+   false
+  ],
+  "surfJump_1": [
+   145.9002,
+   0.47,
+   false
+  ],
+  "surfJump_2": [
+   146.6202,
+   0.4832,
+   false
+  ],
+  "carryLift_1": [
+   147.3533,
+   0.5122,
+   false
+  ],
+  "carryLift_2": [
+   148.1155,
+   0.5029,
+   false
+  ],
+  "carryDrop": [
+   148.8684,
+   0.45,
+   false
+  ],
+  "trialCount": [
+   149.5684,
+   0.35,
+   false
+  ],
+  "trialGo": [
+   150.1684,
+   0.7,
+   false
+  ],
+  "trialGate_1": [
+   151.1184,
+   0.67,
+   false
+  ],
+  "trialGate_2": [
+   152.0384,
+   0.67,
+   false
+  ],
+  "trialFinish": [
+   152.9584,
+   2.341,
+   false
+  ],
+  "trialRecord": [
+   155.5494,
+   2.6354,
+   false
+  ],
+  "takedown": [
+   158.4347,
    0.575,
    false
   ],
   "cloak": [
-   145.4215,
-   1.1457,
+   159.2598,
+   1.1446,
    false
   ],
   "ghostRun": [
-   146.8172,
-   2.5444,
+   160.6544,
+   2.5105,
    false
   ],
   "rageFull": [
-   149.6116,
-   2.0173,
+   163.4149,
+   2.0172,
    false
   ]
  },
