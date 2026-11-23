@@ -508,11 +508,21 @@ local function overClips(body: Body, react: string?)
 			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(math.rad(15), 0, 0))
 		end
 	elseif react == "flinch" then
-		NpcRig.over(rig, "Waist", NpcRig.animBase(rig, "Waist") * CFrame.Angles(math.rad(14), 0, 0))
+		-- (EL 212) a moving cower, not a held one: ducking deeper and coming back up in a nervous rhythm, the
+		-- arms shaking over the head, each citizen at its own beat
+		local now = os.clock() + (body.key % 97) * 0.41
+		local duck = 0.5 + 0.5 * math.sin(now * 3.1)
+		local shake = math.sin(now * 27) * 0.06
+		NpcRig.over(
+			rig,
+			"Waist",
+			NpcRig.animBase(rig, "Waist") * CFrame.Angles(math.rad(8 + 12 * duck), 0, 0)
+		)
+		NpcRig.over(rig, "Neck", CFrame.Angles(math.rad(-6 - 10 * duck), math.sin(now * 1.7) * 0.25, 0))
 		for _, side in SIDES do
 			local name, sign = side[1], side[2]
-			NpcRig.over(rig, name .. "Shoulder", CFrame.Angles(math.rad(-85), 0, -sign * 0.35))
-			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(math.rad(95), 0, 0))
+			NpcRig.over(rig, name .. "Shoulder", CFrame.Angles(math.rad(-85) + shake, 0, -sign * 0.35))
+			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(math.rad(95) - shake * sign, 0, 0))
 		end
 	elseif react == "point" or react == "photo" then
 		lifePose(body, react, true)
