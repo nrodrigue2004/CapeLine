@@ -1047,6 +1047,17 @@ def build_world():
     for i in range(2):  # feelPoleFling: whipping round and off the pole: a rising whoosh
         add("World", "feelPoleFling_%d" % (i + 1), place([(whoosh(0.6, 400, 3600, 0.55), 0), (src(sw((30, 35)[i]), -3, 1.05), 0.05),
                                                           (src(RD + "WoodMetal/metal_hit_0%d.opus" % (3 + i), -14, 1.4), 0)]), -11)
+    for i in range(2):  # bossWindup (EL 884's telegraphs): a boss charging a big attack: a rising servo whine with a
+        # building power hum and a hiss, about 1.5 s, peaking at the end where the blow lands
+        dur = 1.5
+        n = int(dur * SR)
+        t = np.arange(n) / SR
+        f = (220 + 30 * i) * (1 + 3.2 * (t / dur) ** 1.6)
+        whine = dsp.bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * 0.3, 150, 6000)
+        swell = (t / dur) ** 1.4
+        hum = np.sin(2 * np.pi * np.cumsum(55 + 40 * t / dur) / SR) * swell
+        hiss = dsp.bp(dsp.noise(dur), 3000, 9000) * swell ** 2 * 0.3
+        add("World", "bossWindup_%d" % (i + 1), place([(whine * swell * 0.7, 0), (sat(hum, 2.0) * 0.6, 0), (hiss, 0)]), -11)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),
