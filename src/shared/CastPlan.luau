@@ -56,6 +56,79 @@ local function flat(dx: number, dz: number): (number, number)
 	return dx / l, dz / l
 end
 
+-- (polish pass 3, 2026-11-23) a leap row with no `time` of its own: the server lands it after this long and the
+-- caster's device flies it in the same time (it flew 1.1 s, so Prowler Shift's landing hit went off before the hero
+-- arrived)
+CastPlan.LEAP_TIME = 1.0
+-- a field "at the aim" with no range of its own goes this far (five weapon moves had none and came down on the hero)
+CastPlan.AIM_RANGE = 40
+-- the second line of Twin Spark and Cross Wave, 25 degrees to the side of the flat aim
+CastPlan.TWIN_DEG = 25
+function CastPlan.twinDir(lx: number, lz: number): (number, number)
+	local a = math.rad(CastPlan.TWIN_DEG)
+	return lx * math.cos(a) - lz * math.sin(a), lx * math.sin(a) + lz * math.cos(a)
+end
+
+-- (polish pass 3, 2026-11-23) the aim preview a row shows while its key is held (Fx.AimPreview), matching where
+-- CastPlan puts the hit: "self" a ring at the feet (novas, fields dropped where the hero stands or that follow the
+-- hero, launches: what stood where the hero left), "area" a ring at the aim point within range (fields at the aim,
+-- placed things), "land" a ring where a leap or throw comes down, "cone", "line" (bolts, chains, dashes, lines) and
+-- "none" (buffs; a ride keeps its strip down the aim). Before this a Static Field, a Sentry or a Stone Pillar showed
+-- its ring out at the aim, 40 studs off, and leaps and throws only a strip.
+function CastPlan.previewKind(eff: any): string
+	local shape = eff and eff.shape
+	if shape == "nova" or shape == "launch" then
+		return "self"
+	elseif shape == "field" then
+		return if eff.at == "aim" then "area" else "self"
+	elseif shape == "place" or shape == "wall" or shape == "ramp" then
+		return "area"
+	elseif shape == "leap" or shape == "throw" then
+		return "land"
+	elseif shape == "cone" or shape == "arc" then
+		return "cone"
+	elseif shape == "buff" or shape == nil then
+		return "none"
+	end
+	return "line"
+end
+
+-- Where a leap comes down (the server's plan, the caster's flight and the aim ring all use this): a unit ray along
+-- the aim (never steeper than -0.2 down) from 4 studs over the chest finds how far, and the hero travels that far
+-- along the flat aim, landing on the floor below
+function CastPlan.leapLand(
+	ox: number,
+	oy: number,
+	oz: number,
+	dx: number,
+	dy: number,
+	dz: number,
+	range: number,
+	world: World
+): (number, number, number)
+	local ry = math.max(dy, -0.2)
+	local rl = math.sqrt(dx * dx + ry * ry + dz * dz)
+	local rx, rz = dx, dz
+	if rl > 1e-4 then
+		rx, ry, rz = dx / rl, ry / rl, dz / rl
+	end
+	local d = math.max(0, world.rayDist(ox, oy + 4, oz, rx, ry, rz, range) - 3)
+	local fx, fz = flat(dx, dz)
+	local tx, tz = ox + fx * d, oz + fz * d
+	return tx, world.groundY(tx, oy + 20, tz) + 3, tz
+end
+
+-- How far out an "area" or "land" preview's ring may go (the same reach CastPlan.build gives the cast): a wall stands
+-- 10 studs ahead, a ramp's middle half its length ahead, everything else its range
+function CastPlan.previewReach(eff: any): number
+	if eff.shape == "wall" then
+		return 10
+	elseif eff.shape == "ramp" then
+		return (eff.range or 0) / 2 + 2
+	end
+	return eff.range or CastPlan.AIM_RANGE
+end
+
 local function coeffFor(eff: any, c: Candidate, base: number): number
 	local k = base
 	if eff.bonusVs == "slow" and c.flags and bit32.band(c.flags, SLOW_BIT) ~= 0 then
@@ -275,8 +348,7 @@ function CastPlan.build(
 		addHits(plan, eff, list, eff.coeff, true, seen)
 		if eff.twin then
 			-- a second line 25 degrees to the side
-			local a = math.rad(25)
-			local tx, tz = lx * math.cos(a) - lz * math.sin(a), lx * math.sin(a) + lz * math.cos(a)
+			local tx, tz = CastPlan.twinDir(lx, lz)
 			local d2 = if eff.pierce then range else world.rayDist(ox, oy, oz, tx, ly, tz, range)
 			local ex2, ey2, ez2 = ox + tx * d2, oy + ly * d2, oz + tz * d2
 			plan.twin = { ex2, ey2, ez2 }
@@ -292,20 +364,11 @@ function CastPlan.build(
 	elseif shape == "leap" then
 		-- as the client flies it (CombatClient.fire): a unit ray along the aim (never steeper than -0.2 down)
 		-- finds how far, and the hero travels that far along the flat aim, landing on the floor below
-		local ry = math.max(dy, -0.2)
-		local rl = math.sqrt(dx * dx + ry * ry + dz * dz)
-		local rx, rz = dx, dz
-		if rl > 1e-4 then
-			rx, ry, rz = dx / rl, ry / rl, dz / rl
-		end
-		local d = math.max(0, world.rayDist(ox, oy + 4, oz, rx, ry, rz, range) - 3)
-		local fx, fz = flat(dx, dz)
-		local tx, tz = ox + fx * d, oz + fz * d
-		local ty = world.groundY(tx, oy + 20, tz) + 3
+		local tx, ty, tz = CastPlan.leapLand(ox, oy, oz, dx, dy, dz, range, world)
 		plan.ex, plan.ey, plan.ez = tx, ty, tz
 		plan.cx, plan.cy, plan.cz, plan.radius = tx, ty, tz, eff.radius
 		plan.moveHero = true
-		plan.delay = eff.time or 1
+		plan.delay = eff.time or CastPlan.LEAP_TIME
 		-- hits are found at landing (the server calls CastPlan.area then)
 	elseif shape == "throw" then
 		local grab: Candidate? = nil
@@ -329,7 +392,7 @@ function CastPlan.build(
 	elseif shape == "field" then
 		local fx, fy, fz = ox, oy, oz
 		if eff.at == "aim" then
-			local d = world.rayDist(ox, oy, oz, dx, dy, dz, range)
+			local d = world.rayDist(ox, oy, oz, dx, dy, dz, if range > 0 then range else CastPlan.AIM_RANGE)
 			fx, fy, fz = ox + dx * d, oy + dy * d, oz + dz * d
 		end
 		if eff.at ~= "self" then

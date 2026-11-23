@@ -156,6 +156,8 @@ HeroService.Removed = Signal.new() -- (hero)
 -- scales (blocking, charging, carrying) each return a multiplier
 HeroService.guardHook = nil :: ((any, number, any?) -> number)?
 HeroService.speedHooks = {} :: { [string]: (any) -> number }
+-- CombatService sets this: end a hero's channel and tell every device (polish pass 3)
+HeroService.cutChannel = nil :: ((any) -> ())?
 HeroService.Parried = Signal.new() -- (hero, source) a hit was turned aside by Parry Stance
 HeroService.Dodged = Signal.new() -- (hero, source) a hit missed an Acrobat mid-flip (move-2)
 HeroService.Reflected = Signal.new() -- (hero, enemyId, amount) Thorns sends part of a robot's hit back
@@ -308,6 +310,10 @@ function HeroService.cc(hero: Hero, kind: string, duration: number, value: numbe
 		Status.apply(hero.status, kind, duration, now, { value = value, resist = resist, pvp = true })
 	if applied > 0 then
 		if kind == "stun" then
+			-- (polish pass 3) CombatService tells every device the beam stopped (its END mark)
+			if HeroService.cutChannel then
+				HeroService.cutChannel(hero)
+			end
 			hero.channel = nil
 		end
 		HeroService.applyWalkSpeed(hero)
@@ -1136,6 +1142,34 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		hero.formEff = nil
 		HeroService.adapt(hero) -- back to normal is a change of form too
 	end)
+end
+
+-- (polish pass 3, 2026-11-23) a form ends now (Downed, defeated): the body back to its size, the look off, its extras
+-- gone, so a kneeling Titan or a respawned hero never stays giant or keeps a mech's look and destruction
+function HeroService.endForm(hero: Hero)
+	if not hero.form then
+		return
+	end
+	hero.formToken = (hero.formToken or 0) + 1
+	if hero.form == "tiny" then
+		Status.remove(hero.status, "evade")
+	elseif hero.form == "hawk" then
+		Status.remove(hero.status, "zeroG")
+	elseif hero.form == "coil" then
+		Status.remove(hero.status, "swim")
+	end
+	local char = hero.player and hero.player.Character
+	if char and (hero.formScale or 1) ~= 1 then
+		scaleBody(char, 1, "none")
+	end
+	if hero.player then
+		hero.player:SetAttribute("Form", nil)
+	end
+	hero.form = nil
+	hero.formUntil = nil
+	hero.formStruct = nil
+	hero.formScale = 1
+	hero.formEff = nil
 end
 
 -- Decoys (the Decoy gadget, Holo Decoy, Tide Mirror, Out of Body's husk): fake heroes robots chase for a few seconds. Ids are negative.

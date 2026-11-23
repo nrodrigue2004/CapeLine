@@ -23,9 +23,10 @@ local Remotes: { [string]: RemoteDef } = {
 	-- Combat (spec: Hit resolution). abilityNum, aimDir, targetHint (enemy id or 0), seq, the hero's own
 	-- position as the client saw it (used only to pick the rewind time, never trusted for range)
 	-- (5th, optional: the charge claimed, 0-100; the server caps it by the hold it timed from CombatCharge)
+	-- (6th, optional, polish pass 3: the combo step the device showed; AbilityRules.comboClaim takes it only when next)
 	CombatUse = {
 		dir = "C2S",
-		schema = { n(1, 1023), V3, n(0, 65535), n(0, 2 ^ 31), n(0, 100, true) },
+		schema = { n(1, 1023), V3, n(0, 65535), n(0, 2 ^ 31), n(0, 100, true), n(0, 8, true) },
 		rate = 12,
 		burst = 12,
 	},

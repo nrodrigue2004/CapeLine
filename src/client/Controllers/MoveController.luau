@@ -388,12 +388,14 @@ local function ccLeft(kind: string): boolean
 	return c ~= nil and os.clock() < c.untilT
 end
 
--- Downed, stunned or rooted: no moving under your own power (crawling aside), no leap, no flight
-local function held(): boolean
-	return ccLeft("stun") or ccLeft("root")
-end
 local function downed(): boolean
 	return player:GetAttribute("Downed") == true
+end
+-- Downed, stunned or rooted: no moving under your own power (crawling aside), no leap, no flight. (polish pass 3,
+-- 2026-11-23: Downed counts here as the comment always said; a hero Downed mid-swing, mid-ride, on a wall, a ceiling
+-- or running on water kept going until the key came up or the ride ran out, a kneeling hero swinging between towers)
+local function held(): boolean
+	return ccLeft("stun") or ccLeft("root") or downed()
 end
 MoveController.held = held
 

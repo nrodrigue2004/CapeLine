@@ -15,6 +15,9 @@ return {
 	-- weapons' 1.39; x2.4 puts them near 1.6, above the weapons; basics 0.59 -> about 0.83; supers 1.42 -> about 2.3
 	powerDamage = { basic = 1.4, skill = 2.4, super = 1.6 },
 	cooldownLeeway = 0.1,
+	-- (polish pass 3, 2026-11-23) a combo string's press may reach the server this much later than the 1.0 s gap on the
+	-- device and still count as the next hit (AbilityRules.comboClaim): network jitter no longer restarts a string
+	comboSlack = 0.3,
 	rewindMax = 0.15, -- seconds the attacker's position is rewound for lag
 	historyRate = 30, -- position samples per second, 1 s kept
 	historyKeep = 1.0,

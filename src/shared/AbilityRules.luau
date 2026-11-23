@@ -8,6 +8,27 @@
 local AbilityRules = {}
 
 local SCALED = { "coeff", "endCoeff", "touchCoeff", "fieldCoeff", "delayCoeff", "hfCoeff", "trail" }
+-- (polish pass 3, 2026-11-23) rank 2's +10% also reaches a move's other damage numbers: Grenade Roll's whole hit is its
+-- dropCoeff (rank 2 used to add nothing at all), Polarity Flip's clash, Pulse Bound's landing ring, Core Rip's rip,
+-- Rust of Ages' decay, Frozen Moment's release, Searing Gaze's and Ward Totem's burn, the summons' minions. The super
+-- multiplier stays on SCALED only (a super's minions keep their own tuning).
+local RANKED = table.clone(SCALED)
+for _, k in
+	{
+		"dropCoeff",
+		"clashCoeff",
+		"landCoeff",
+		"ripCoeff",
+		"rustCoeff",
+		"stasisCoeff",
+		"burnCoeff",
+		"minionCoeff",
+	}
+do
+	table.insert(RANKED, k)
+end
+AbilityRules.SCALED = SCALED
+AbilityRules.RANKED = RANKED
 
 local function applyMod(eff: { [string]: any }, mod: any)
 	if mod.add then
@@ -73,8 +94,8 @@ function AbilityRules.effective(
 		end
 	end
 	if r >= 2 then
-		for _, k in SCALED do
-			if eff[k] then
+		for _, k in RANKED do
+			if type(eff[k]) == "number" then
 				eff[k] *= 1 + A.rankCoeff
 			end
 		end
@@ -539,6 +560,16 @@ function AbilityRules.afterUse(state: RecastState, id: string, eff: any, now: nu
 	return 0.35
 end
 
+-- (polish pass 3, 2026-11-23) the seconds a lapsed recast window still owes (0 while the window is open or nothing is
+-- owed), so the HUD's ring shows the wait instead of a ready button that does nothing (Double Back, Second Fold)
+function AbilityRules.recastLeft(state: RecastState, id: string, now: number): number
+	local w = state[id]
+	if not w or now <= w.untilT then
+		return 0
+	end
+	return math.max(0, w.untilT - AbilityRules.RECAST_WINDOW + w.full - now)
+end
+
 function AbilityRules.blocked(state: RecastState, id: string, now: number): boolean
 	local w = state[id]
 	if not w or now <= w.untilT then
@@ -558,6 +589,37 @@ function AbilityRules.comboStep(lastAt: number?, lastStep: number?, now: number,
 		return lastStep % hits + 1
 	end
 	return 1
+end
+
+-- (polish pass 3, 2026-11-23) the server's step from the step the caster's device claims: a combo's press times reach
+-- the server bunched or spread by the network, so its own 1.0 s gap could restart a string the device kept going (the
+-- device showed hit 3, the server hit 1: the finisher went off on the wrong press). The claim is taken when it is a
+-- fresh string (1) or the next step within the gap plus `slack`; anything else (a skip to the finisher) gets the
+-- server's own step.
+function AbilityRules.comboClaim(
+	lastAt: number?,
+	lastStep: number?,
+	now: number,
+	hits: number,
+	claim: number?,
+	slack: number
+): number
+	local own = AbilityRules.comboStep(lastAt, lastStep, now, hits)
+	if not claim or claim < 1 or claim > hits or claim ~= math.floor(claim) then
+		return own
+	end
+	if claim == 1 then
+		return 1
+	end
+	if
+		lastAt
+		and lastStep
+		and now - lastAt <= AbilityRules.COMBO_GAP + slack
+		and claim == lastStep % hits + 1
+	then
+		return claim
+	end
+	return own
 end
 
 return AbilityRules

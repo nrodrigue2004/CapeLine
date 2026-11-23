@@ -48,7 +48,14 @@ local function hold(hero: any, which: number)
 	end
 	hero.held = held
 	hero.combo.at, hero.combo.step = 0, 0 -- a fresh string after a swap
-	hero.channel = nil
+	CombatService.endChannel(hero)
+	-- (polish pass 3, 2026-11-23) a held beam or breath stops with the swap, and a charge's glow and slow go
+	-- (they kept pouring or slowing the hero with the other set in hand)
+	CombatService.endSweep(hero, false)
+	if hero.chargeAt and next(hero.chargeAt) then
+		table.clear(hero.chargeAt)
+		CombatService.chargeEnded(hero)
+	end
 	WeaponService.showHeld(hero)
 	HeroService.sendState(hero)
 end

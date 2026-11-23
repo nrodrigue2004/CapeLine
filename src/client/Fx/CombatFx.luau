@@ -8934,6 +8934,7 @@ export type CastData = {
 	a: number?, -- the caster's user id (their effect tint)
 	thrown: boolean?,
 	cj: number?, -- Sketch Drop's conjured thing (1 car, 2 boulder, 3 bus: Reality, 2026-11-21)
+	cut: (() -> boolean)?, -- (polish pass 3) a channel's flurry stops once this says the server ended it
 }
 
 local function castShapes(row: any, style: string, data: CastData)
@@ -8978,8 +8979,12 @@ local function castShapes(row: any, style: string, data: CastData)
 		if row.channel then
 			-- a flurry: more slashes over the channel
 			local n = row.channel
+			local cut = data.cut
 			for i = 1, n - 1 do
 				task.delay(i * (row.tick or 0.15), function()
+					if cut and cut() then
+						return -- the channel stopped early (polish pass 3)
+					end
 					CombatFx.arc(
 						o,
 						d,

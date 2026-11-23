@@ -610,6 +610,7 @@ return {
 				sig = "cycloneRang",
 				shape = "field",
 				at = "aim",
+				range = 40, -- (polish pass 3) it had none and came down on the hero
 				coeff = 0.5,
 				cd = 18,
 				radius = 12,
@@ -1773,6 +1774,7 @@ return {
 				sig = "bulletStorm",
 				shape = "field",
 				at = "aim",
+				range = 40, -- (polish pass 3) it had none and came down on the hero
 				coeff = 0.55,
 				tick = 0.5,
 				cd = 17,
@@ -1886,6 +1888,7 @@ return {
 				sig = "skyfallVolley",
 				shape = "field",
 				at = "aim",
+				range = 45, -- (polish pass 3) it had none and came down on the hero
 				coeff = 0.55,
 				tick = 0.5,
 				cd = 17,
@@ -2043,6 +2046,7 @@ return {
 				sig = "smokeStar",
 				shape = "field",
 				at = "aim",
+				range = 35, -- (polish pass 3) it had none and came down on the hero
 				coeff = 0.3,
 				tick = 0.5,
 				cd = 12,
@@ -2167,6 +2171,7 @@ return {
 				sig = "typhoon",
 				shape = "field",
 				at = "aim",
+				range = 40, -- (polish pass 3) it had none and came down on the hero
 				coeff = 0.55,
 				tick = 0.5,
 				cd = 17,

@@ -267,6 +267,21 @@ function BlockService.interruptHero(hero: any, info: any): boolean
 	return true
 end
 
+-- (polish pass 3, 2026-11-23) a wind-up that ends with the hero stunned, knocked up or lifted fizzles (CombatService):
+-- the same cooldown back as an interrupt, and the device's stumble (the cut)
+function BlockService.cutWindup(hero: any, num: number, id: string, full: number)
+	local now = os.clock()
+	local cd = GuardMath.refund(G, full)
+	local left = Cooldowns.left(hero.cooldowns, id, now)
+	if left > cd then
+		Cooldowns.reduce(hero.cooldowns, id, left - cd)
+	end
+	if hero.windup and hero.windup.num == num then
+		hero.windup = nil
+	end
+	send(hero, { cut = num, cd = cd })
+end
+
 ---------------------------------------------------------------------------
 -- Robots
 ---------------------------------------------------------------------------
