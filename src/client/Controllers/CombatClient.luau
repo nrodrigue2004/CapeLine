@@ -676,10 +676,10 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 			local now = os.clock()
 			if now - lastThud >= W.thudGap then
 				lastThud = now
-				local at = EnemyRenderer.position(hits[1][1])
-					or Vector3.new(hits[1][5], hits[1][6], hits[1][7])
-				AudioController.playSpec(if anyCrit or heavy then IMPACT.heavy else IMPACT.hit, at)
-				AudioController.playSpec(IMPACT.clank, at)
+				-- (nate's playtest 2026-11-23: "my attacks and powers arent making noise") your own hits thud on
+				-- you, full volume, not 20 to 40 studs off at the robot where distance swallowed them
+				AudioController.playSpec(if anyCrit or heavy then IMPACT.heavy else IMPACT.hit, nil)
+				AudioController.playSpec(IMPACT.clank, nil)
 			end
 		end
 		-- the camera punch: a small FOV kick on crits and heavy hits, smaller on the rest (never on ticks)

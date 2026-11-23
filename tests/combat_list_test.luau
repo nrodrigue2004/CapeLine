@@ -247,7 +247,7 @@ return function(T: any)
 							look .. " " .. moment .. " clip " .. tostring(spec.clip) .. " is recorded"
 						)
 						check(
-							spec.volume > 0 and spec.volume <= 0.5,
+							spec.volume > 0 and spec.volume < Config.Audio.impact.hit.volume, -- (louder since 2026-11-23)
 							look .. " " .. moment .. " sits under the hit thud"
 						)
 					end

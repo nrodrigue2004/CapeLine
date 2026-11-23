@@ -594,8 +594,43 @@ function AudioController.init()
 				table.insert(list, s)
 			end
 		end
+		-- (nate's playtest 2026-11-23: attacks and powers silent) an atlas that fails to load plays its rows'
+		-- built-in fallbacks instead of nothing (Shared.SoundPick.down), and says so in Studio's error box
+		local byId = {}
+		for atlas, id in Config.AudioClips.atlases do
+			byId["rbxassetid://" .. string.format("%d", id)] = atlas
+		end
 		pcall(function()
-			ContentProvider:PreloadAsync(list)
+			ContentProvider:PreloadAsync(list, function(contentId: string, status: Enum.AssetFetchStatus)
+				local atlas = byId[contentId]
+				if atlas and status == Enum.AssetFetchStatus.Failure then
+					SoundPick.setDown(atlas, true)
+					warn(
+						"[Audio] the "
+							.. atlas
+							.. " sound atlas failed to load ("
+							.. contentId
+							.. "): its fallbacks play"
+					)
+				end
+			end)
+		end)
+		-- and a second look a little later: an atlas still not loaded is set down too, up again once it loads
+		task.delay(12, function()
+			for _, s in list do
+				local atlas = string.sub(s.Name, 6)
+				if not s.IsLoaded then
+					SoundPick.setDown(atlas, true)
+					warn(
+						"[Audio] the "
+							.. atlas
+							.. " sound atlas has not loaded after 12 s: its fallbacks play"
+					)
+					s.Loaded:Once(function()
+						SoundPick.setDown(atlas, false)
+					end)
+				end
+			end
 		end)
 	end)
 	Kit.Clicked:Connect(function()

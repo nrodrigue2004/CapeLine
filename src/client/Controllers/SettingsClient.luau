@@ -83,7 +83,9 @@ local function apply(id: string)
 	elseif id == "music" then
 		group("Music").Volume = v / 10
 	elseif id == "sfx" then
-		group("Effects").Volume = v / 10
+		-- (nate's playtest 2026-11-23: attacks and powers "arent making noise") nate's default 5 is full volume now
+		-- (it was half: with the rows' own volumes and distance a basic attack played at about a tenth); 10 doubles
+		group("Effects").Volume = v / 5
 	elseif id == "cameraMotion" then
 		CameraController.setMotion(v) -- lore step 7: Full, Reduced (half) or Off (Config.Cinema.camera)
 	elseif id == "softLock" then

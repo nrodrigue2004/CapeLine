@@ -328,7 +328,7 @@ return function(T: any)
 		for _, m in { "cast", "super", "hit", "charge" } do
 			check(SoundPick.resolve(Config, AU.paths.Sound[m]) ~= nil, "Sound " .. m .. " sound plays")
 		end
-		check(AU.moveCap and AU.moveCap <= 1, "a loudness cap")
+		check(AU.moveCap and AU.moveCap <= 1.2, "a loudness cap") -- 1.2 since 2026-11-23 (nate: powers silent)
 		local keys = {}
 		for _, id in SOUND do
 			local rows = AU.moves[id]
