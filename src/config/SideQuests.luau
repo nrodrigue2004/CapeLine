@@ -1710,7 +1710,7 @@ return {
 					feet = "Loafers",
 					neck = "High Collar",
 					visage = "Chill", -- Roblox catalog face (picked for the character, 2026-11-19)
-					hair = "Black Short Parted Hair", -- Roblox catalog hair
+					hair = "Black Celebrity Gamer Hair", -- Roblox catalog hair
 				},
 				tints = { head = { 22, 22, 0 }, back = { 22, 20, 0 } }, -- an all-black visor (the bar), a black cape
 				mats = {},

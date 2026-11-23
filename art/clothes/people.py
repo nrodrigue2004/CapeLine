@@ -2789,6 +2789,65 @@ def fossil_queen():
     return s.im, p.im
 
 
+def marlo():
+    """Marlo the reef keeper (The Glow Reef, 2026-11-23): a sea-green wetsuit top with a coral-pink stripe across
+    the chest, a dive torch clipped on, a seahorse and three coral sprigs on the back, sea-green legs with a pink
+    side stripe and yellow fins-style boots."""
+    s, p = T(), T()
+    sea, pink, yellow = (40, 150, 120), (250, 120, 140), (250, 210, 60)
+    top(s, sea)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy + 34, fx + 128, fy + 46], fill=pink)  # the chest stripe
+    s.d.rounded_rectangle([fx + 84, fy + 54, fx + 104, fy + 70], 4, fill=(60, 60, 66), outline=DARK)  # the torch
+    s.d.ellipse([fx + 98, fy + 56, fx + 110, fy + 68], fill=(255, 250, 200), outline=DARK)
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=shade(sea, 0.6), width=3)  # the zip
+    bx, by, _, _ = back()
+    for x, h in ((bx + 26, 34), (bx + 102, 28), (bx + 90, 20)):  # coral sprigs
+        s.d.line([(x, by + 100), (x, by + 100 - h)], fill=pink, width=5)
+        s.d.line([(x, by + 100 - h // 2), (x - 8, by + 100 - h + 4)], fill=pink, width=4)
+        s.d.line([(x, by + 100 - h // 2 - 4), (x + 8, by + 100 - h)], fill=pink, width=4)
+    # the seahorse: a curled body, a snout and a fin
+    s.d.ellipse([bx + 50, by + 18, bx + 74, by + 40], fill=yellow, outline=DARK, width=2)  # the head
+    s.d.polygon([(bx + 72, by + 26), (bx + 88, by + 24), (bx + 88, by + 32), (bx + 72, by + 34)], fill=yellow,
+                outline=DARK)  # the snout
+    s.d.ellipse([bx + 52, by + 36, bx + 76, by + 72], fill=yellow, outline=DARK, width=2)  # the belly
+    s.d.arc([bx + 46, by + 64, bx + 70, by + 92], 270, 180, fill=yellow, width=6)  # the curled tail
+    s.d.ellipse([bx + 58, by + 24, bx + 63, by + 29], fill=DARK)
+    legs(p, sea, HAND - 8)
+    p.outer_stripe(pink, 0, HAND - 8, 5)
+    shoes(p, yellow, HAND - 8)
+    return s.im, p.im
+
+
+def angler():
+    """The Angler (Ignatius Gill, The Glow Reef's finale, 2026-11-23): a deep-navy long coat with a jagged white
+    collar like a grin of teeth, a glowing cyan bulb crest, a fishing rod arching over the back to a glowing lure,
+    navy trousers with a cyan stripe and black boots."""
+    s, p = T(), T()
+    navy, cyan, white = (20, 30, 60), (90, 240, 255), (240, 240, 235)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    teeth = [(fx + 30, fy)]
+    for k in range(9):  # the jagged collar
+        teeth.append((fx + 34 + k * 7, fy + (14 if k % 2 == 0 else 4)))
+    teeth.append((fx + 98, fy))
+    s.d.polygon(teeth, fill=white, outline=DARK)
+    buttons(s, fx + 64, fy + 34, 4, 18, cyan, 4)
+    cx, cy = fx + 98, fy + 44  # the bulb crest
+    s.d.line([(cx - 10, cy + 18), (cx - 4, cy + 4), (cx, cy)], fill=(160, 160, 170), width=2)
+    s.d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=cyan, outline=DARK, width=2)
+    bx, by, _, _ = back()
+    s.d.arc([bx + 20, by + 10, bx + 120, by + 150], 180, 270, fill=(150, 110, 70), width=5)  # the rod
+    s.d.line([(bx + 70, by + 10), (bx + 70, by + 54)], fill=(200, 200, 210), width=1)  # the line
+    for r, a in ((16, 90), (11, 160), (7, 255)):  # the glowing lure
+        glow = tuple(int(c * a / 255 + n * (255 - a) / 255) for c, n in zip(cyan, navy))  # cyan fading into navy
+        s.d.ellipse([bx + 70 - r, by + 62 - r, bx + 70 + r, by + 62 + r], fill=glow)
+    legs(p, navy, HAND - 8)
+    p.outer_stripe(cyan, 0, HAND - 8, 4)
+    shoes(p, (20, 20, 25), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2836,6 +2895,8 @@ PEOPLE = {
     "Clem": clem, "Saucerman": saucerman,
     # The Big Dig (Old Quarry district chain, 2026-11-23): the fossil student and the Fossil Queen
     "Rory": rory, "FossilQueen": fossil_queen,
+    # The Glow Reef (Underwater district chain, 2026-11-23): the reef keeper and the Angler
+    "Marlo": marlo, "Angler": angler,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2933,6 +2994,7 @@ PREVIEW = {
     "Mags": (K[2], SILVER, "Hero"), "GullKing": (K[1], (250, 240, 200), "Sharp"),
     "Clem": (K[3], SILVER, "Hero"), "Saucerman": (K[1], (120, 90, 220), "Sharp"),
     "Rory": (K[5], (60, 40, 30), "Hero"), "FossilQueen": (K[1], (130, 30, 30), "Sharp"),
+    "Marlo": (K[4], (50, 35, 25), "Hero"), "Angler": (K[2], SILVER, "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2947,7 +3009,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Marlo", "Angler"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

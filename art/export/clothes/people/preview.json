@@ -1271,6 +1271,34 @@
     30
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Marlo",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    50,
+    35,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Angler",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
