@@ -31,7 +31,11 @@ function EyeBeams.clean(v: any): number
 end
 
 -- Does a hero with this choice fire this row from its eyes?
+-- (a row with `eyes`, Searing Gaze since 2026-11-23, is an eye power: it always fires from the eyes)
 function EyeBeams.uses(config: any, beamFrom: number?, row: any?): boolean
+	if row and row.eyes == true and not row.weapon and row.set ~= "Weapon" then
+		return true
+	end
 	return beamFrom == EyeBeams.EYES and EyeBeams.eligible(config, row)
 end
 
@@ -107,7 +111,7 @@ function EyeBeams.clip(row: any, windup: boolean?): string
 	if windup then
 		return "eyeWindup"
 	end
-	if row and row.channel then
+	if row and (row.channel or row.sweep) then
 		return "eyeChannel"
 	end
 	return "eyeCast"

@@ -55,6 +55,7 @@ import symbols_magnet  # noqa: E402,F401  (the Magnetism path's symbols, 2026-11
 import symbols_energy  # noqa: E402,F401  (the Energy path's symbols, 2026-11-21)
 import symbols_mimic  # noqa: E402,F401  (the Mimic path's symbols, 2026-11-21)
 import symbols_gale  # noqa: E402,F401  (the Gale path's symbols, 2026-11-23)
+import symbols_sweep  # noqa: E402,F401  (Searing Gaze and Rime Breath, 2026-11-23)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -185,6 +186,8 @@ ABILITY = {
     # Gale (2026-11-23, the Elemental's tenth path; Hero Pass season 2's free path)
     "GustDart": "ga_dart", "JetStream": "ga_jet", "CalmEye": "ga_eye", "Updraft": "ga_updraft",
     "PressureFront": "ga_front", "LowPressure": "ga_vacuum", "FairWind": "ga_fair", "HowlingFunnel": "ga_funnel",
+    # the held beam and breath (2026-11-23): Fire's and Frost's ninth moves
+    "SearingGaze": "fi_gaze", "RimeBreath": "fr_breath",
     "ScrapOrbit": "mg_orbit", "PlateRipper": "mg_ripper", "RepelWave": "mg_repel", "IronMaelstrom": "mg_maelstrom",
     # Mimic (2026-11-21, the Shapeshifter's third path)
     "QuicksilverJab": "mi_jab", "LiquidSlide": "mi_slide", "RobotGuise": "mi_guise", "MaterialSkin": "mi_skin",
@@ -790,7 +793,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 224, len(abil)
+    assert len(abil) == 226, len(abil)  # (Searing Gaze and Rime Breath, 2026-11-23)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -808,6 +811,8 @@ def build():
     energy_set = [a for a in abil if 208 < a["num"] <= 216]
     # and the Gale path (num 217 to 224, 2026-11-23) on its own fresh sheet after Energy's, the same way
     gale_set = [a for a in abil if 216 < a["num"] <= 224]
+    # and the held beam and breath (num 225 and 226, 2026-11-23) right after Gale's on that same sheet (not uploaded)
+    held_set = [a for a in abil if 224 < a["num"] <= 226]
     # and the Sound path (num 169 to 176, 2026-11-21) on its own fresh sheet after Dark's, the same way
     sound_set = [a for a in abil if 168 < a["num"] <= 176]
     # and the Morph path (num 177 to 184, 2026-11-21; 169 to 176 are the Sound path's) on its own fresh sheet after
@@ -1004,6 +1009,11 @@ def build():
         cells_gale.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     assert len(cells_gale) == 8, [c[1] for c in cells_gale]
     placed += [(gale_at + i, c) for i, c in enumerate(cells_gale)]
+    cells_held = []
+    for a in held_set:
+        cells_held.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], None), a["set"]))
+    assert len(cells_held) == 2, [c[1] for c in cells_held]
+    placed += [(gale_at + 8 + i, c) for i, c in enumerate(cells_held)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -1021,7 +1031,7 @@ def build():
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
     contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph +
-            cells_reality + cells_magnet + cells_mimic + cells_energy + cells_gale)
+            cells_reality + cells_magnet + cells_mimic + cells_energy + cells_gale + cells_held)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

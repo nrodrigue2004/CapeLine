@@ -67,7 +67,7 @@ return function(T: any)
 		"ApexRampage",
 	}
 
-	test("Shapeshifter: a 5th archetype with its own numbers and passive; 28 paths, 224 powers", function()
+	test("Shapeshifter: a 5th archetype with its own numbers and passive; 28 paths, 226 powers", function()
 		check(
 			#CL.order == 5 and CL.order[5] == "Shapeshifter",
 			"the Shapeshifter is fifth (old numbers keep theirs)"
@@ -105,9 +105,10 @@ return function(T: any)
 		for _, set in A.sets do
 			check(owner[set] ~= nil, set .. " has an archetype")
 			check(AbilityRules.pathReady(Config, set), set .. " is playable")
-			check(#rowsOf(set) == 8, set .. " has 8 abilities")
+			local want = if set == "Fire" or set == "Frost" then 9 else 8 -- the held beam and breath (2026-11-23)
+			check(#rowsOf(set) == want, set .. " has " .. want .. " abilities")
 		end
-		check(#A.order == 224, "224 powers")
+		check(#A.order == 226, "226 powers")
 		check(A.setName.Colossus == "Size" and A.setName.Beast == "Beast", "shown as Size and Beast")
 		check(AbilityRules.archetypeOf(Config, "Colossus") == "Shapeshifter", "Size is the Shapeshifter's")
 		check(AbilityRules.archetypeOf(Config, "Beast") == "Powerhouse", "Beast is the Powerhouse's")

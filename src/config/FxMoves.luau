@@ -477,6 +477,7 @@ return {
 		GlacierArmor = { flair = "rimecoat", hit = "shatter" },
 		Shatter = { flair = "crystalgrip", hit = "starburst", trail = "spiral", mark = "prism", size = 1.3 },
 		BlizzardDome = { flair = "snowswirl", hit = "rune", screen = "whiteout", size = 1.5 },
+		RimeBreath = { flair = "vent", hit = "glass" }, -- the held breath (2026-11-23; its stream is Fx.SweepFx)
 		-- Fire
 		FlareShot = { flair = "fireflick", hit = "bloom", trail = "comet", size = 0.8 },
 		FlameJets = { flair = "flametongue", hit = "ring" },
@@ -486,6 +487,7 @@ return {
 		HeatHaze = { flair = "heatshimmer", hit = "spiral" },
 		PhoenixDive = { flair = "wings", hit = "firering", trail = "ribbon", size = 1.2 },
 		Sunfall = { flair = "sunflare", hit = "crater", screen = "heatwave", size = 1.5 },
+		SearingGaze = { flair = "gaze", hit = "weld", trail = "lancetrail" }, -- the held beam (2026-11-23; Fx.SweepFx)
 		-- Earth
 		PebbleBarrage = { flair = "rockfist", hit = "shatter", trail = "beads", size = 0.8 },
 		RockRide = { flair = "boulderrise", hit = "ring" },

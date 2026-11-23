@@ -257,6 +257,8 @@ return {
 		LowPressure = { 22, 5 },
 		FairWind = { 22, 6 },
 		HowlingFunnel = { 22, 7 },
+		SearingGaze = { 22, 8 },
+		RimeBreath = { 22, 9 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {

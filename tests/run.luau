@@ -92,10 +92,10 @@ local M = Config.Move
 -- Config and basics
 ---------------------------------------------------------------------------
 
-test("config: every module loads; 224 abilities (28 paths) with unique network ids", function()
+test("config: every module loads; 226 abilities (28 paths) with unique network ids", function()
 	check(
-		#Config.Abilities.order == 224,
-		"224 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy added 2026-11-21, Gale 2026-11-23)"
+		#Config.Abilities.order == 226,
+		"226 abilities (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy added 2026-11-21, Gale 2026-11-23, Searing Gaze and Rime Breath 2026-11-23)"
 	)
 	local perSet = {}
 	-- in number order, each number once (Morph's 177 to 184 came before the Sound path's 169 to 176 landed,
@@ -109,7 +109,9 @@ test("config: every module loads; 224 abilities (28 paths) with unique network i
 		perSet[a.set] = (perSet[a.set] or 0) + 1
 	end
 	for _, set in Config.Abilities.sets do
-		check(perSet[set] == 8, set .. " has 8 abilities")
+		-- 8 a path; Fire and Frost have a 9th (Searing Gaze, Rime Breath: the held beam and breath, 2026-11-23)
+		local want = if set == "Fire" or set == "Frost" then 9 else 8
+		check(perSet[set] == want, set .. " has " .. want .. " abilities")
 	end
 	for _, cls in Config.Classes.order do
 		check(Config.Classes[cls].healthMult ~= nil, cls .. " has a health mult")
@@ -7672,7 +7674,7 @@ test(
 test("Creator plan: all 40 weapons have an M1 and Z X C V, held with key 2, opened by Mastery", function()
 	local WeaponRules = require("../src/shared/WeaponRules")
 	local A, W = Config.Abilities, Config.Weapons
-	check(#A.order == 224, "weapon moves stay out of the power order and loadouts")
+	check(#A.order == 226, "weapon moves stay out of the power order and loadouts")
 	local SHAPES =
 		{ arc = true, bolt = true, chain = true, dash = true, cone = true, nova = true, line = true }
 	SHAPES.buff, SHAPES.field = true, true
@@ -23676,6 +23678,8 @@ end);
 -- the Energy path (the Elemental's ninth, 2026-11-21): ONLY="Energy path"
 (require :: any)("./energy_test")({ test = test, check = check, Config = Config });
 (require :: any)("./gale_test")({ test = test, check = check, Config = Config });
+-- Searing Gaze and Rime Breath, held beam and breath (2026-11-23, Everything Left 886): ONLY="Sweep"
+(require :: any)("./sweep_test")({ test = test, check = check, Config = Config });
 -- the city's hangouts (Everything Left 737, 2026-11-22): ONLY="Hangouts"
 (require :: any)("./hangout_test")({ test = test, check = check, Config = Config });
 -- Hero Pass season 2 and the v19 save (Everything Left 453, 2026-11-23): ONLY="Season 2"

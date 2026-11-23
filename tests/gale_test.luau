@@ -445,7 +445,12 @@ return function(T: any)
 		end
 		for id, ic in Config.Icons.ability do
 			if ic[1] == sheet then
-				check(A.list[id] and A.list[id].set == "Gale", id .. " shares the sheet only with Gale")
+				-- (the held beam and breath, 2026-11-23, sit after the eight in cells 8 and 9 of that unuploaded sheet)
+				local held = (id == "SearingGaze" or id == "RimeBreath") and ic[2] >= 8
+				check(
+					A.list[id] and (A.list[id].set == "Gale" or held),
+					id .. " shares the sheet only with Gale"
+				)
 			end
 		end
 		check(

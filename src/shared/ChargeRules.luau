@@ -16,8 +16,10 @@ local ChargeRules = {}
 
 local CHARGE_SHAPES = { bolt = true, line = true, chain = true, cone = true, arc = true, nova = true }
 
+-- (a held beam or breath, `sweep`: 2026-11-23, goes off when the key goes down and stops when it comes up, so it
+-- neither aims first nor charges)
 function ChargeRules.aimable(row: any): boolean
-	return row ~= nil and (row.slot == "skill" or row.slot == "super")
+	return row ~= nil and (row.slot == "skill" or row.slot == "super") and not row.sweep
 end
 
 function ChargeRules.chargeable(row: any): boolean
@@ -25,6 +27,7 @@ function ChargeRules.chargeable(row: any): boolean
 		and row.slot == "skill"
 		and (CHARGE_SHAPES[row.shape or ""] == true or row.charge ~= nil)
 		and not row.channel
+		and not row.sweep
 		and (row.coeff or 0) > 0
 end
 

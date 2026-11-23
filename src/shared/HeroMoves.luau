@@ -5936,4 +5936,40 @@ C.funnelCall = S({
 	dip = -1.3,
 })
 
+-- Held beams and breaths (2026-11-23, Everything Left 886): Searing Gaze braces with one foot back, leaning into the
+-- stare, one hand up at the temple steadying the head and the other fist clenched back at the hip; Rime Breath fills
+-- the chest and leans over the breath, both arms swept back and wide, the head pushed forward. Both loop while held.
+C.gazeChannel = {
+	dur = 0.8,
+	loop = true,
+	joints = {
+		Waist = { K(0, -14), K(0.4, -16, 2), K(0.8, -14) },
+		Neck = { K(0, 12, 3), K(0.4, 14, -3), K(0.8, 12, 3) },
+		RightShoulder = hold(140, 0, 30),
+		RightElbow = hold(125),
+		LeftShoulder = hold(-28, 0, -22),
+		LeftElbow = hold(70),
+		RightHip = hold(-18),
+		RightKnee = hold(24),
+		LeftHip = hold(14),
+		LeftKnee = hold(10),
+	},
+}
+C.breathBlow = {
+	dur = 0.9,
+	loop = true,
+	joints = {
+		Waist = { K(0, -20), K(0.45, -24), K(0.9, -20) },
+		Neck = { K(0, 16), K(0.45, 20), K(0.9, 16) },
+		RightShoulder = { K(0, -40, 0, 46), K(0.45, -46, 0, 50), K(0.9, -40, 0, 46) },
+		LeftShoulder = { K(0, -40, 0, -46), K(0.45, -46, 0, -50), K(0.9, -40, 0, -46) },
+		RightElbow = hold(20),
+		LeftElbow = hold(20),
+		RightHip = hold(-24),
+		RightKnee = hold(30),
+		LeftHip = hold(16),
+		LeftKnee = hold(8),
+	},
+}
+
 return HeroMoves

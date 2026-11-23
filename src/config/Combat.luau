@@ -109,6 +109,38 @@ return {
 		-- down, then up). Particle counts follow the device's FxLib budget (QualityController's preset)
 		sparks = { low = 2, medium = 4, high = 6 },
 	},
+	-- Held beams and breaths (Everything Left 886, 2026-11-23; Abilities `sweep`: Searing Gaze and Rime Breath;
+	-- Shared.SweepRules). The key down starts it, the camera steers it (CombatAim, at most `aimRate` a second, the
+	-- server turns it at most `turnRate` degrees a second), the key up or `hold` ends it. NATE TO TUNE.
+	sweep = {
+		aimRate = 8, -- aim updates a second from the caster's device
+		turnRate = 540, -- degrees a second the server lets the beam swing
+		reachSlack = 4,
+		-- the heat meter (Searing Gaze): fills while the beam is on, cools after a short pause; at `max` the eyes
+		-- overheat: the beam stops and the power is locked `lockout` s while the meter cools from the top
+		heat = { max = 100, rise = 25, cool = 30, coolDelay = 0.6, lockout = 4, start = 85 },
+		-- what a beam may break: structure hits and ground marks a second per hero and on the whole server
+		struct = { perSecond = 3, serverPerSecond = 12, radius = 3.5 },
+		-- a burning robot: one burn tick every `every` s, at most `max` burning per hero
+		burn = { every = 0.5, max = 8 },
+		-- Rime Breath: a robot's chill fades `fade` x as fast as it builds while out of the breath; the frozen look
+		-- lasts the freeze; a frozen robot shatters on a hit of at least `shatterMin` coeff (ticks never do)
+		chill = { fade = 1.5, shatterMin = 0.5, frozenMax = 12 },
+		-- ice on the ground: a slippery patch under where the breath lands every `every` s (none within `gap` of
+		-- another), `size` studs, alive `life` s; at most `perHero` live per hero and `max` on the server
+		ice = { every = 0.35, gap = 5, size = 9, life = 8, perHero = 6, max = 24, slow = 0.55 }, -- robots on one slow to `slow`
+		-- water: a breath that reaches open water freezes a walkable sheet at the surface (Terrain water turns to Ice
+		-- in a slab `depth` deep and back after `life` s; parts where there is no Terrain water), at most `perHero`
+		-- live per hero and `max` on the server, never two within `gap`
+		water = { every = 0.5, gap = 30, size = 12, depth = 3, life = 10, perHero = 4, max = 16 }, -- gap: slabs never overlap
+		-- the mouth: this far under the eye point (Rime Breath leaves from the mouth)
+		mouthDrop = 0.3,
+		moveScale = 0.6, -- the hero moves at this share of its speed while it pours one (braced)
+		-- devices: the caster's screen (heat shimmer or frost rim, a slow push in), particles per preset
+		screen = { push = 0.06, fovIn = 6, shimmer = 0.35, frost = 0.45 },
+		sparks = { low = 2, medium = 4, high = 7 },
+		mist = { low = 3, medium = 6, high = 10 },
+	},
 	-- Collision freeze (spec: Clash moments): two heroes' heavy hits land this close within `window`
 	-- seconds: both freeze, a shockwave rings out, the camera pushes. One per pair per 5 s.
 	clash = { window = 0.15, reach = 20, freeze = 0.3, radius = 14, push = 0.08, pairCooldown = 5 },
