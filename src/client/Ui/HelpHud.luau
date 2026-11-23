@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local Kit = require(script.Parent.Kit)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 
 local HelpHud = {}
 
@@ -38,7 +39,12 @@ local function show(i: number)
 		maxText = 30,
 	})
 	head.Parent = body
+	-- (Lane B polish 2026-11-23, mobile first) a phone reads its own buttons, not keys; menu keys in brackets go
+	local touch = InputController.device == "touch"
 	for n, line in page.lines do
+		if touch then
+			line = (page.touch and page.touch[n]) or string.gsub(line, " %(%u%)", "")
+		end
 		local l = Kit.label({
 			Text = line,
 			Size = UDim2.new(1, -8, 0, 56),

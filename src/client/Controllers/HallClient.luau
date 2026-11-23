@@ -114,7 +114,13 @@ local function drawScore()
 		table.insert(rows, string.format("%d. %s  %s", i, tostring(r[1]), Kit.comma(r[2] or 0)))
 	end
 	if #rows == 0 then
-		table.insert(rows, "No scores yet. Stand on the orange pad and press B!")
+		local key = InputController.promptKey()
+		table.insert(
+			rows,
+			if InputController.device == "touch"
+				then "No scores yet. Stand on the orange pad and tap its button!"
+				else "No scores yet. Stand on the orange pad and press " .. key .. "!"
+		)
 	end
 	l.Text = table.concat(rows, "\n")
 end

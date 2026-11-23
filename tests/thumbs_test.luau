@@ -33,7 +33,13 @@ return function(T: any)
 						)
 						cat += 1
 					else
-						check(pic == nil, p.name .. ": catalog hair keeps its text tile")
+						-- (Lane B polish 2026-11-23) catalog hair and beards show Roblox's own item thumbnail
+						check(
+							pic ~= nil
+								and pic.catalog == true
+								and string.find(pic.image, "rbxthumb://type=Asset&id=", 1, true) == 1,
+							p.name .. ": catalog hair shows the catalog's own thumbnail"
+						)
 					end
 				elseif TEXT[p.tab] then
 					check(pic == nil, p.name .. ": a text tile")

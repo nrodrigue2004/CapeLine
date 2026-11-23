@@ -85,4 +85,47 @@ return function(ctx: { [string]: any })
 			end
 		end
 	)
+	test(
+		"Polish B: the creator speaks each device's own controls, and catalog hair shows its picture",
+		function()
+			local fs = require("@lune/fs")
+			local cs = fs.readFile("src/client/Ui/CreatorScreen.luau")
+			check(string.find(cs, "Z X C V: skills", 1, true) == nil, "no keyboard keys told to a phone")
+			check(string.find(cs, 'dev == "touch"', 1, true) ~= nil, "touch gets its buttons")
+			check(
+				string.find(cs, 'PadScheme.glyph(Config, "ButtonR2"', 1, true) ~= nil,
+				"a pad gets its own button names"
+			)
+			check(Config.Ui.catalogThumbs ~= nil, "catalog hair tiles show the catalog's picture")
+			-- HOW TO PLAY on a phone: the move, fight and block pages read the screen's buttons, never keys
+			for _, page in Config.Ui.help do
+				for n, line in page.lines do
+					local keyish = string.find(line, "^%u: ")
+						or string.find(line, "Z X C V", 1, true)
+						or string.find(line, "Left Shift", 1, true)
+						or string.find(line, "Hold Q", 1, true)
+						or string.find(line, "Space:", 1, true)
+						or string.find(line, "Gamepad:", 1, true)
+						or string.find(line, "Middle mouse", 1, true)
+						or string.find(line, "press Y", 1, true)
+						or string.find(line, "1 holds", 1, true)
+					if keyish then
+						check(
+							page.touch ~= nil and page.touch[n] ~= nil,
+							page.title .. " line " .. n .. " has a phone line"
+						)
+					end
+				end
+			end
+			check(
+				string.find(fs.readFile("src/client/Ui/HelpHud.luau"), "page.touch[n]", 1, true) ~= nil,
+				"HelpHud reads them"
+			)
+			check(
+				string.find(fs.readFile("src/client/Controllers/HallClient.luau"), "tap its button", 1, true)
+					~= nil,
+				"the Hall says tap"
+			)
+		end
+	)
 end
