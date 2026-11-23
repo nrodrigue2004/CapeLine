@@ -1242,7 +1242,8 @@ top(
 		S("torso", V(0.08, 0.08, 0.04), CF(0, 0.2, TZ - 0.03), "dark", { shape = "Ball" })
 	)
 )
--- H8: Hero Pass season 1's Opening Night set (PLACEHOLDER ART until the art pass)
+-- H8: Hero Pass season 1's Opening Night set (its drawn Shirt and Pants overlays carry the look, Config.Creator
+-- suitArt nightTux with parts = false; these parts are the fallback)
 top(
 	"nightTux",
 	{ "dark", "dark", "dark" },

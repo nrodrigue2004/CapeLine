@@ -73,7 +73,7 @@ return {
 					{ "Magma Veins", "magma", "drop" },
 					{ "Frost Shell", "frost", "drop" },
 					{ "Starfield Suit", "starfield", "fame:8" },
-					-- H8: Hero Pass season 1's costume set (PieceKits; PLACEHOLDER ART until the art pass)
+					-- H8: Hero Pass season 1's costume set (drawn overlays, suitArt nightTux)
 					{ "Opening Night Suit", "nightTux", "pass:1" },
 					-- anime outfits (nate's playtest 4, 2026-11-20); ids 891 to 896
 					{ "Academy Blazer", "blazer", "free" },
