@@ -2174,6 +2174,69 @@ function EnemyRenderer.kill(id: number): (Vector3?, Color3?, boolean)
 	return pos, color, creature
 end
 
+-- The killing blow throws the robot (2026-11-23, nate: "I want to FEEL like a superhero"; Config.Fx.robots.fling):
+-- your own kill launches the body along a long arc away from you, tumbling, and it bursts where it comes down
+-- (onDone gets that spot). Not for creatures (they burst into light), not on the low preset, at most `max` at once;
+-- false: nothing was flung (the caller bursts it at once, as before).
+local flung: { { body: Body, t: number, from: CFrame, vel: Vector3, spin: Vector3, onDone: (Vector3, Color3?) -> () } } =
+	{}
+EnemyRenderer.timeScale = 1 -- (FinisherFx's slow-mo: a flung body slows with it)
+function EnemyRenderer.fling(id: number, dir: Vector3, onDone: (Vector3, Color3?) -> ()): boolean
+	local FL = Config.Fx.robots.fling
+	local body = live[id]
+	if not FL or not body or body.creature or QualityController.name == "low" or #flung >= FL.max then
+		return false
+	end
+	local root = body.rig and body.rig.root
+	if not root then
+		return false
+	end
+	live[id] = nil
+	for _, snap in snapshots do
+		snap.rows[id] = nil
+	end
+	if body.loco then
+		NpcLoco.stop(body.loco)
+		NpcRig.overDone(body.rig)
+	end
+	body.bar.Enabled = false
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	local r = math.random()
+	table.insert(flung, {
+		body = body,
+		t = 0,
+		from = root.CFrame,
+		vel = flat * (FL.out[1] + (FL.out[2] - FL.out[1]) * r) + Vector3.new(0, FL.up, 0),
+		spin = Vector3.new(FL.spin * (0.6 + r), FL.spin * (r - 0.5), FL.spin * 0.4 * (0.5 - r)),
+		onDone = onDone,
+	})
+	return true
+end
+
+local function stepFlung(dt: number)
+	if #flung == 0 then
+		return
+	end
+	local FL = Config.Fx.robots.fling
+	for i = #flung, 1, -1 do
+		local f = flung[i]
+		f.t += dt * EnemyRenderer.timeScale
+		local t = f.t
+		local root = f.body.rig.root
+		local p = f.from.Position + f.vel * t + Vector3.new(0, -0.5 * FL.gravity * t * t, 0)
+		root.CFrame = CFrame.new(p)
+			* f.from.Rotation
+			* CFrame.Angles(f.spin.X * t, f.spin.Y * t, f.spin.Z * t)
+		if t >= FL.life or (t > 0.25 and p.Y < f.from.Position.Y - 6) then
+			table.remove(flung, i)
+			local metal = f.body.metal
+			release(f.body)
+			f.onDone(p, metal)
+		end
+	end
+end
+
 -- A cartoon creature's defeat (nate's rule: creatures burst into light, never blood): a bright flash and a
 -- swirl of glowing motes in its light colour that drift up and fade, inside the debris budget, and one seed
 -- of light left on the ground for a moment (the Bramblebeast shrinks back into a seed)
@@ -2264,6 +2327,12 @@ end
 function EnemyRenderer.position(id: number): Vector3?
 	local body = live[id]
 	return body and body.pos
+end
+
+-- A live robot's metal tint (its chips on a big hit), nil for creatures or a gone body
+function EnemyRenderer.metalOf(id: number): Color3?
+	local body = live[id]
+	return if body and not body.creature then body.metal else nil
 end
 
 -- A famous fake's or an evil twin's power path (its attacks take that path's look), else nil; and, for a twin,
@@ -2799,6 +2868,7 @@ local function render()
 			animated
 		)
 	end
+	stepFlung(math.min(dt, 0.1)) -- killing blows' tumbling arcs (EnemyRenderer.fling)
 	if #roots > 0 then
 		Workspace:BulkMoveTo(roots, cframes, Enum.BulkMoveMode.FireCFrameChanged)
 	end

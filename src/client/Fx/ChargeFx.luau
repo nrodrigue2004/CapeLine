@@ -17,6 +17,7 @@ local FrameProf = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local CombatFx = require(script.Parent.CombatFx)
 local FxLib = require(script.Parent.FxLib)
 local Juice = require(script.Parent.Juice)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local ChargeFx = {}
 
@@ -63,6 +64,8 @@ local function step()
 				local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if root then
 					FxLib.gather(root.Position, row.set, hl.FillColor)
+					-- the rising suck-in as the hold starts (Lane B's castCharge row, 2026-11-23)
+					AudioController.play("castCharge", root.Position)
 				end
 			end
 			if g and row then

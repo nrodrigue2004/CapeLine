@@ -253,7 +253,7 @@ function MoveRanks.speeds(cfg: any, pick: string): { [string]: number }
 		if m.flip then -- move-2: the scurry and the flip
 			out.crawlBurst = m.crawlBurst + 12 -- plus the hold onto the face
 			out.flip = math.sqrt(m.flip.speed * m.flip.speed + m.flip.up * m.flip.up)
-			out.sprint = m.run + cfg.sprint.speed - cfg.run.speed
+			out.sprint = m.run + (cfg.sprint.speed - cfg.run.speed) * (m.sprintGain or 1)
 		end
 	elseif pick == "swing" then
 		out.swing = m.maxSpeed

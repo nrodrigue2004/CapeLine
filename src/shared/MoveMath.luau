@@ -670,4 +670,36 @@ end
 MoveMath.len3 = len3
 MoveMath.len2 = len2
 
+-- The Acrobat's air jumps at a hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5"): the base
+-- `jumps`, `up.jumps` from `up.jumpsLevel`, plus rank 5's `up.rankBonus` at any level
+function MoveMath.airJumps(cfg: any, level: number): number
+	local a = cfg.mobility.acrobat
+	local up = a.up or {}
+	local n = a.jumps or 1
+	if up.jumpsLevel and level >= up.jumpsLevel then
+		n = math.max(n, up.jumps or n)
+	end
+	return n + (up.rankBonus or 0)
+end
+
+-- A mobility pick's level perk (nate 2026-11-23: "i didnt realize my level also makes my mobility better"): the
+-- level it comes at and its words (Config.Move.mobility.<pick>.up.at and .text), or nil
+function MoveMath.levelPerk(cfg: any, pick: string): (number?, string?)
+	local m = cfg.mobility[pick]
+	local up = m and m.up
+	if not up or not up.at then
+		return nil, nil
+	end
+	return up.at, up.text
+end
+
+-- The mobility perk a level-up from `from` to `to` unlocks for `pick` (its words), or nil
+function MoveMath.perkUnlocked(cfg: any, pick: string, from: number, to: number): string?
+	local at, text = MoveMath.levelPerk(cfg, pick)
+	if at and from < at and to >= at then
+		return text
+	end
+	return nil
+end
+
 return MoveMath

@@ -20,6 +20,7 @@ local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local State = require(script.Parent.Parent.State)
+local SpeedFx = require(script.Parent.SpeedFx)
 
 local MoveAudio = {}
 
@@ -58,6 +59,7 @@ function MoveAudio.init()
 		if MoveAudio.boomNow(speed, armed, now - lastBoom) then
 			armed, lastBoom = false, now
 			AudioController.play("sonicBoom", rootPos())
+			SpeedFx.boom(rootPos(), v) -- the ring and the punch (cinematic movement, 2026-11-23)
 			CameraController.shake(M.boomShake[1], M.boomShake[2])
 		elseif speed < M.boomReset then
 			armed = true

@@ -698,7 +698,8 @@ function BUILD.archive(l: Layout, _Config: any)
 		box(l, "building", k * 107, 20, 110, 186, 40, 4, "slate")
 		box(l, "building", k * 120, 20, -50, 160, 40, 4, "slate")
 	end
-	box(l, "prop", 26, 13, 104, 22, 22, 4, "steel", { tag = "decor", ghost = true, shape = "cylinder" })
+	-- (a slab, not an upright cylinder: as a cylinder it stood as a 4-wide post; PkVaultDoor draws it round)
+	box(l, "prop", 26, 13, 104, 22, 22, 4, "steel", deco)
 	box(l, "glow", 0, 30, 108, 26, 1.2, 0.4, "beaconGlow", deco)
 	point(l, "vault", 0, 0.5, 116)
 	point(l, "door", 0, 0.5, 118)
@@ -1793,7 +1794,7 @@ function BUILD.vault(l: Layout, _Config: any)
 	for k = -1, 1, 2 do
 		box(l, "building", k * 107, 20, 110, 186, 40, 4, "slate")
 	end
-	box(l, "prop", 24, 13, 104, 22, 22, 4, "steel", { tag = "decor", ghost = true, shape = "cylinder" }) -- the door
+	box(l, "prop", 24, 13, 104, 22, 22, 4, "steel", deco) -- the door (drawn round by PkVaultDoor)
 	box(l, "glow", 0, 30, 108, 26, 1.2, 0.4, "sparkGlow", deco)
 	point(l, "gate", 0, 0.5, 125)
 	point(l, "exit", 0, 0.5, 140)

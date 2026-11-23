@@ -1680,6 +1680,130 @@ def glitterbomb():
 
 
 # ---------------------------------------------------------------- the people (Config.NpcLooks.people order)
+# ---------------------------------------------------------------- Act 3's gatekeepers and Crane (missions lane, 2026-11-23)
+# The Mk II looks (Config.Story.dress RadiantMk2, BulwarkMk2, SkylanceMk2): each famous fake's own suit taken into the
+# upgrade's colours by its key colours (every pixel keeps its shading against its key), with glowing circuit traces
+# along its seams and a "II" chevron badge over the emblem and on the back. CraneStolen: Silas Crane's body of stolen
+# powers, a black armoured suit lit from inside by cyan Spark veins and stars, gold trim and a burst of light.
+def _recolour(im, pairs):
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    rgb, al = a[..., :3], a[..., 3:]
+    src = np.array([p[0] for p in pairs], np.float32)
+    dst = np.array([p[1] for p in pairs], np.float32)
+    d = ((rgb[..., None, :] - src[None, None]) ** 2).sum(-1)
+    k = d.argmin(-1)
+    lum = lambda c: c[..., 0] * 0.3 + c[..., 1] * 0.59 + c[..., 2] * 0.11 + 1.0  # noqa: E731
+    ratio = np.clip(lum(rgb) / lum(src[k]), 0.35, 1.4)[..., None]
+    near = d.min(-1)[..., None] < 90 ** 2
+    out = np.where(near, np.clip(dst[k] * ratio, 0, 255), rgb)
+    return Image.fromarray(np.concatenate([out, al], -1).astype(np.uint8), "RGBA")
+
+
+def _traces(t, c, seed, n=26):
+    """Glowing circuit traces: right-angled runs with a pad at each end, over the drawn areas only."""
+    rng = random.Random(seed)
+
+    def draw(d):
+        for _ in range(n):
+            x, y = rng.randrange(W), rng.randrange(H)
+            pts = [(x, y)]
+            for _ in range(rng.randint(2, 4)):
+                if rng.random() < 0.5:
+                    x += rng.choice((-1, 1)) * rng.randint(8, 26)
+                else:
+                    y += rng.choice((-1, 1)) * rng.randint(8, 26)
+                pts.append((x, y))
+            d.line(pts, fill=c + (255,), width=2)
+            for q in (pts[0], pts[-1]):
+                d.ellipse([q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3], fill=c + (255,))
+    overlay(t, sheet(draw))
+
+
+def _mk2_badge(d, cx, cy, c, ink):
+    """The Mk II chevron badge: a downward chevron over two bars."""
+    d.polygon([(cx - 16, cy - 10), (cx, cy + 2), (cx + 16, cy - 10), (cx + 16, cy - 2), (cx, cy + 10), (cx - 16, cy - 2)],
+              fill=c, outline=ink)
+    for dx in (-5, 5):
+        d.rectangle([cx + dx - 2, cy + 12, cx + dx + 2, cy + 24], fill=c, outline=ink)
+
+
+class _Wrap:
+    def __init__(self, im):
+        self.im = im
+        self.d = ImageDraw.Draw(im)
+
+
+def _mk2(fn, pairs, trace, badge, ink, seed):
+    sh, pa = fn()
+    s, p = _Wrap(_recolour(sh, pairs)), _Wrap(_recolour(pa, pairs))
+    _traces(s, trace, seed)
+    _traces(p, trace, seed + 1, 18)
+    fx, fy, _, _ = front()
+    bx, by, _, _ = back()
+    _mk2_badge(s.d, fx + 64, fy + EMBLEM_Y - 30, badge, ink)
+    _mk2_badge(s.d, bx + 64, by + 18, badge, ink)
+    return s.im, p.im
+
+
+def radiant_mk2():
+    """Radiant Mk II: the Golden Dawn's suit in black and gold, the rays electric yellow, orange circuit glow."""
+    return _mk2(radiant, [((250, 196, 40), (30, 28, 34)), (WHITE, (236, 186, 56)), ((255, 236, 150), (255, 226, 40)),
+                          ((255, 246, 120), (255, 236, 70))], (255, 140, 50), (255, 214, 50), (20, 18, 22), 61)
+
+
+def bulwark_mk2():
+    """Bulwark Mk II: the Unbreakable's armour in charcoal and gold, red edges and red circuit glow."""
+    return _mk2(bulwark, [((36, 92, 205), (46, 48, 56)), ((190, 196, 208), (226, 180, 64)),
+                          ((255, 214, 40), (214, 44, 40)), ((70, 76, 90), (24, 24, 30))], (255, 70, 50),
+                (230, 182, 60), (20, 20, 24), 62)
+
+
+def skylance_mk2():
+    """Skylance Mk II: the Silver Streak's suit in midnight, the streaks ultraviolet edged in cyan glow."""
+    return _mk2(skylance, [((40, 140, 225), (32, 30, 62)), (WHITE, (150, 80, 240)), ((90, 250, 255), (80, 255, 255))],
+                (90, 255, 255), (150, 80, 240), (16, 14, 30), 63)
+
+
+def crane_stolen():
+    """Silas Crane, Become One: a black armoured suit lit from inside by stolen Sparks (cyan veins and stars over
+    plate seams), a cyan burst of light on the chest in a gold ring, gold trim at the collar, belt and cuffs, plated
+    black legs with cyan knee lights and a cyan line down each side; on the back the Crane C in gold over a glow."""
+    s, p = T(), T()
+    black, plate, cyan, gold = (24, 26, 34), (40, 44, 58), (80, 255, 255), (236, 190, 70)
+    suit(s, black, HAND)
+    overlay(s, net_img(plate, 22))
+    overlay(s, veins_img(cyan, 71, 34))
+    overlay(s, stars_img(72, 70, (200, 255, 255), cyan))
+    fx, fy, _, _ = front()
+    bx, by, _, _ = back()
+    s.d.ellipse([fx + 30, fy + EMBLEM_Y - 30, fx + 98, fy + EMBLEM_Y + 34], fill=gold)
+    s.d.ellipse([fx + 36, fy + EMBLEM_Y - 24, fx + 92, fy + EMBLEM_Y + 28], fill=(14, 16, 22))
+    for i in range(12):
+        a = i * math.pi / 6
+        r0, r1 = 6, 24 if i % 2 == 0 else 16
+        s.d.line([(fx + 64 + math.cos(a) * r0, fy + EMBLEM_Y + 2 + math.sin(a) * r0),
+                  (fx + 64 + math.cos(a) * r1, fy + EMBLEM_Y + 2 + math.sin(a) * r1)], fill=cyan, width=4)
+    s.d.ellipse([fx + 56, fy + EMBLEM_Y - 6, fx + 72, fy + EMBLEM_Y + 10], fill=(230, 255, 255))
+    s.d.rectangle([fx + 36, fy, fx + 92, fy + 5], fill=gold)
+    s.torso_sides_stripe(cyan, 0, 128, 4)
+    s.d.ellipse([bx + 30, by + 20, bx + 98, by + 88], fill=(30, 90, 100))
+    s.d.arc([bx + 40, by + 30, bx + 88, by + 78], 40, 320, fill=gold, width=10)
+    belt(s, gold, (80, 255, 255), UT_PX - 8, 8)
+    s.limb_band(gold, HAND - 6, HAND)
+    hands(s, (30, 32, 40))
+    legs(p, black, HAND - 6)
+    overlay(p, net_img(plate, 22))
+    overlay(p, veins_img(cyan, 73, 26))
+    p.torso(black, UT_PX - 4, 128, 1.0, 0.86)
+    p.outer_stripe(cyan, 0, HAND - 6, 3)
+    for slots in (RIGHT, LEFT):
+        x, y, w, _ = slots["F"]
+        p.d.ellipse([x + w // 2 - 7, y + LOWER - 6, x + w // 2 + 7, y + LOWER + 8], fill=cyan)
+    shoes(p, (30, 32, 40), HAND - 6, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -1695,6 +1819,8 @@ PEOPLE = {
     "Glitterbomb": glitterbomb,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
+    # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
+    "RadiantMk2": radiant_mk2, "BulwarkMk2": bulwark_mk2, "SkylanceMk2": skylance_mk2, "CraneStolen": crane_stolen,
 }
 
 # Their faces (faces.py numbers: brow thickness, arch, tilt; eye half width, half height, tilt, lid, lash; iris;
@@ -1764,6 +1890,8 @@ PREVIEW = {
     "Morrow": (K[9], BLACKH, "Sharp"), "Clawback": (K[4], CHOC, "Scarred"), "Gale": (K[3], (55, 58, 66), "Sharp"),
     "Radiant": (K[2], (235, 195, 80), "Radiant"), "Bulwark": (K[6], BLACKH, "Bulwark"),
     "Skylance": (K[3], (150, 90, 210), "Skylance"),
+    "RadiantMk2": (K[2], (235, 195, 80), "Radiant"), "BulwarkMk2": (K[6], BLACKH, "Bulwark"),
+    "SkylanceMk2": (K[3], (60, 90, 220), "Skylance"), "CraneStolen": (K[1], (110, 70, 40), "Sharp"),
     "Rosa": (K[5], BLACKH, "Hero"), "Tilly": (K[2], (200, 70, 40), "Sharp"),
     "NightDoctor": (K[2], BLACKH, "Cold"), "MarshalBrass": (K[4], CHOC, "Scarred"),
     "Penny": (K[2], (240, 210, 110), "Hero"), "Juniper": (K[3], (190, 60, 40), "Hero"),
@@ -1772,13 +1900,14 @@ PREVIEW = {
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
+ACT3 = ["RadiantMk2", "BulwarkMk2", "SkylanceMk2", "CraneStolen"]  # their own page (people 9)
 # the on-body preview pages (art/blender/clothed.py people <page>): 8 a page, the famous fakes on a page of their
 # own (people 6)
 # the one-side chains' people (2026-11-22): people 7 and 8
 ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan", "Juniper", "Wrecker", "Roxy",
             "Glitterbomb"]
-_rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE]
-PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]]
+_rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3]
+PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3]
 
 
 def save(name, shirt, pants):
@@ -1836,7 +1965,8 @@ if __name__ == "__main__":
     rows = []
     for page in PAGES:
         rows.append([{"name": n, "skin": PREVIEW[n][0], "hair": PREVIEW[n][1],
-                      "face": ("people/Face_" + n) if n in FACES else ("faces/Face_" + PREVIEW[n][2])} for n in page])
+                      "face": ("people/Face_" + n) if n in FACES else
+                      ("people/Face_" + PREVIEW[n][2]) if PREVIEW[n][2] in FACES else ("faces/Face_" + PREVIEW[n][2])} for n in page])
     with open(os.path.join(OUT, "preview.json"), "w") as f:
         json.dump(rows, f, indent=1)
     print("wrote", len(sheets), "outfits and", made, "faces")

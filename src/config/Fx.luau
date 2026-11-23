@@ -55,7 +55,7 @@ return {
 		},
 		cat = { tail = 28, tailRate = 0.9, head = 22, headEvery = 3.5, breathe = 0.04 },
 	},
-	fov = { base = 70, leap = 1.06, boost = 1.17, blend = 6 },
+	fov = { base = 70, leap = 1.08, boost = 1.24, blend = 6 }, -- (2026-11-23 cinematic movement: leap 1.06 -> 1.08, boost 1.17 -> 1.24)
 	landShake = { time = 0.1, amount = 0.35, minFall = 25 },
 	-- the landing crack (gap polish 2026-11-19): a comic crack decal drawn by art/fx/textures.py --cracks
 	-- (art/export/fx/crack_1..3.png, preview art/preview/fx_cracks.png), uploaded from the cloud as Image assets;
@@ -86,6 +86,8 @@ return {
 	hitFlash = 0.1, -- the robot turns white this long on a hit (was 0.08; weighty hits)
 	numbers = { rise = 3, life = 0.8, critScale = 1.5 },
 	enemyDeath = { parts = 6, life = 2 },
+	-- a big blow's chips off each robot it hits (CombatFx.chips; up to 3 robots a blow)
+	enemyChips = { parts = 4, life = 1.2, speed = 45 },
 	-- a robot shot's streak (list-combat 2026-11-20): a camera-facing Trail in the energy strip texture behind the
 	-- pellet, `trail` wide and `life` seconds long, so a shot reads as a streak you can see coming
 	shot = {
@@ -270,6 +272,10 @@ return {
 		},
 	},
 	robots = {
+		-- the killing blow (EnemyRenderer.fling, 2026-11-23, "I want to FEEL like a superhero"): your own kill throws
+		-- the robot away from you, `out` studs/s flat (a random pick between) and `up` up, tumbling `spin` rad/s,
+		-- under `gravity`, and it bursts where it lands or after `life` s; at most `max` in the air at once
+		fling = { max = 4, out = { 38, 55 }, up = 34, spin = 9, gravity = 90, life = 1.1 },
 		-- ally: (list-combat 2026-11-20) a lock on another hero within `near` studs pings from them, quieter and lower
 		aim = {
 			color = { 255, 40, 40 },

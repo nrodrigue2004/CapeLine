@@ -61,9 +61,19 @@ local function near(a: number, b: number, tolerance: number, message: string)
 end
 
 local only = process.env.ONLY
+-- SHARD=k/N runs every Nth test from the k-th (k from 1), so the suite can run as N shorter runs (2026-11-23: Lune
+-- 0.8.9's freeze hits the full suite's long run; tests/shards.sh runs them one at a time through tests/run.sh)
+local shardK, shardN = string.match(process.env.SHARD or "", "^(%d+)/(%d+)$")
+local shardAt = 0
 local function test(name: string, fn: () -> ())
 	if only and not string.find(name, only, 1, true) then
 		return
+	end
+	if shardN then
+		shardAt += 1
+		if (shardAt - 1) % tonumber(shardN) :: number + 1 ~= tonumber(shardK) then
+			return
+		end
 	end
 	current = name
 	if process.env.TRACE then
@@ -8666,7 +8676,8 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 -- WP10: the group-join piece and creator codes (own file, merges easily)
 (require :: any)("./promo_test")({ test = test, check = check, Config = Config, placePath = process.args[1] }); -- WP11: story acts (Act 1 today, Acts 2 and 3 coming soon), own file
 (require :: any)("./acts_test")({ test = test, check = check, Config = Config, placePath = process.args[1] }); -- act1-choices: a choice in every Act 1 mission (own file, merges easily)
-(require :: any)("./act1_choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
+(require :: any)("./act1_choices_test")({ test = test, check = check, Config = Config }); -- choices pass (2026-11-23): every pick has a consequence and a later payoff (own file)
+(require :: any)("./choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
 (require :: any)("./weapon_ranks_test")({ test = test, check = check, Config = Config }); -- weapon ranks (nate 2026-11-21, "Mix")
 (require :: any)("./fair_flyer_test")({ test = test, check = check, Config = Config }); -- the Crane Trooper is fair to melee (2026-11-21)
 (require :: any)("./side_content_test")({ test = test, check = check, Config = Config, world = world }); -- side-content: lore pages, mobility training, each side's own content
@@ -11313,6 +11324,8 @@ do
 				arena = true,
 				reward = true,
 				say = true,
+				result = true, -- choices pass (2026-11-23): the consequence card's words
+				later = true, -- and the payoffs' Journal words (lines and branches in the data)
 			}
 			local flags = {}
 			check(#StoryPlan.actChoices(Config, 1) == 6, "6 choices: one a mission in Act 1")
@@ -22521,10 +22534,17 @@ do
 		for id, p in NL.people do
 			check(fs.isFile("art/export/clothes/people/" .. id .. ".png"), id .. "'s outfit is drawn")
 			if p.cracked ~= nil then
-				check(
-					fs.isFile("art/export/clothes/people/Face_" .. id .. "_Cracked.png"),
-					id .. "'s cracked face"
-				)
+				-- the Mk II suits keep their famous fake's uploaded cracked face (the same id): drawn once
+				local drawn = false
+				for other, q in NL.people do
+					if
+						q.cracked == p.cracked
+						and fs.isFile("art/export/clothes/people/Face_" .. other .. "_Cracked.png")
+					then
+						drawn = true
+					end
+				end
+				check(drawn, id .. "'s cracked face")
 			end
 		end
 		local R15 = {}
@@ -23498,6 +23518,8 @@ end
 (require :: any)("./story_art_test")({ test = test, check = check, Config = Config, placePath = placePath });
 -- the pocket props and the plaza board's art pass (gap-props2, 2026-11-19, own file); ONLY="Pocket props" or ONLY="Board art"
 (require :: any)("./pocket_props_test")({ test = test, check = check, Config = Config, placePath = placePath });
+-- Acts 2 and 3's art pass (missions lane, 2026-11-23, own file); ONLY="Act art" runs just these
+(require :: any)("./act_art_test")({ test = test, check = check, Config = Config, placePath = placePath });
 -- the villain name cards and catalog beards (gap-villains, 2026-11-19, own file); ONLY="Villain cards" or ONLY="Catalog beards"
 (require :: any)("./villains_test")({ test = test, check = check, Config = Config });
 -- nate's playtest 2026-11-19 (pt-ui, own file): the popup line, every card closes, the contest's skipped card,

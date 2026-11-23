@@ -15,6 +15,12 @@
 -- * The Echo Drone's motion (bob, blink) is a pure function of time and its owner's seed: the same on every device.
 -- * check(Config): every look known, built on its boxes, its meshes inside the frame (with REACH to spare), Neon and
 --   moving meshes present.
+-- * The second set (missions lane, 2026-11-23; art/blender/story2.py, Art.Story2, Config.StoryArt2): Acts 2 and 3's
+--   props. StorySparkCell over a Spark cell's parts (BOXES.cell, centred on its Root: `centred`), StoryFreedSpark
+--   (a freed Spark's light, June's Spark), StoryHoloRig (the Old Grounds' replay emitters), StoryShieldDome,
+--   StoryLightBeam and StoryStar (Lodestar's sacrifice), StoryMemorial (the HQ memorial), StoryParkStone
+--   (Confession's memorial stone at its map site: SITE_LOOKS names the boxes it stands over). SETS lists where each
+--   set's meshes and fits are; a look is ready only once every one of its meshes is imported.
 
 local StoryArtKit = {}
 
@@ -40,22 +46,62 @@ StoryArtKit.BOXES = {
 		{ size = { 5, 4, 5 }, at = { 0, 2, 0 }, color = { 120, 90, 200 } },
 		{ size = { 1.5, 3, 1.5 }, at = { 0, 5, 0 }, color = { 160, 230, 255 }, neon = true },
 	},
-} :: { [string]: { Box } }
+	-- Act 3's Spark cell (MissionService.startCells): centred on its Root, a glowing core between two steel caps
+	cell = {
+		{ size = { 2.6, 2.6, 2.6 }, at = { 0, 0, 0 }, color = { 200, 250, 255 }, neon = true },
+		{ size = { 3.4, 0.5, 3.4 }, at = { 0, 1.6, 0 }, color = { 70, 75, 90 } },
+		{ size = { 3.4, 0.5, 3.4 }, at = { 0, -1.6, 0 }, color = { 70, 75, 90 } },
+	},
+}
+
+-- Story looks over a map site's kept boxes (MissionService.buildSite): layout -> the look, its core box (its foot
+-- and turn) and every box it stands for ("kind:color:sx:sy:sz", like Config.PocketProps), each the nearest within
+-- `reach` studs of the core; `turn` degrees added to the core's turn (the stone's plaque faces the lawn, +z)
+StoryArtKit.SITE_LOOKS = {
+	memorial = {
+		look = "StoryParkStone",
+		core = "prop:slate:12:8:3",
+		with = { "glow:beaconGlow:6:2:0.4", "prop:roofRed:8:1.2:2" },
+		reach = 8,
+		turn = 180,
+	},
+}
+
+-- The art sets in lookup order: the Art folder each set's meshes are in and its fit table in Config
+StoryArtKit.SETS =
+	{ { set = "Story", fit = "StoryArt" }, { set = "Story2", fit = "StoryArt2" } } :: { [string]: { Box } }
 
 -- look -> the boxes it stands in for, how far its meshes may reach past its frame (studs x, up, z each way), and
 -- the meshes the device moves or lights on its own
-StoryArtKit.LOOKS =
-	{
-		StoryTrain = { boxes = "train", reach = { 0.2, 0.2, 0.2 } },
-		StoryCrate = { boxes = "crate", reach = { 0.2, 0.6, 0.2 } },
-		StoryRelay = { boxes = "crate", reach = { 0.2, 1.6, 0.2 } },
-		StoryScreen = { boxes = "crate", reach = { 1.3, 0.6, 0.2 } },
-		-- (2026-11-23, nate: "these armored cars in mission 3 are tiny"): drawn and hit at `scale` x its frame, truck-sized
-		StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 }, scale = 2.4 },
-		StoryTrap = { reach = { 0.3, 0.3, 0.3 }, moves = "StoryTrapGirder", sink = 0.55 },
-		StoryBeacon = { reach = { 0.1, 0.2, 0.1 }, moves = "StoryBeaconRings" },
-		EchoDrone = { reach = { 0.1, 0.1, 0.1 }, moves = "EchoDroneEye" },
-	} :: { [string]: { boxes: string?, reach: { number }, moves: string?, sink: number?, scale: number? } }
+StoryArtKit.LOOKS = {
+	StoryTrain = { boxes = "train", reach = { 0.2, 0.2, 0.2 } },
+	StoryCrate = { boxes = "crate", reach = { 0.2, 0.6, 0.2 } },
+	StoryRelay = { boxes = "crate", reach = { 0.2, 1.6, 0.2 } },
+	StoryScreen = { boxes = "crate", reach = { 1.3, 0.6, 0.2 } },
+	-- (2026-11-23, nate: "these armored cars in mission 3 are tiny"): drawn and hit at `scale` x its frame, truck-sized
+	StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 }, scale = 2.4 },
+	StoryTrap = { reach = { 0.3, 0.3, 0.3 }, moves = "StoryTrapGirder", sink = 0.55 },
+	StoryBeacon = { reach = { 0.1, 0.2, 0.1 }, moves = "StoryBeaconRings" },
+	EchoDrone = { reach = { 0.1, 0.1, 0.1 }, moves = "EchoDroneEye" },
+	-- the second set (story2.py)
+	StorySparkCell = { boxes = "cell", reach = { 0.2, 0.2, 0.2 }, centred = true },
+	StoryFreedSpark = { reach = { 0.1, 0.1, 0.1 } },
+	StoryHoloRig = { reach = { 0.1, 0.1, 0.1 } },
+	StoryShieldDome = { reach = { 0.4, 0.4, 0.4 } },
+	StoryLightBeam = { reach = { 0.1, 0.1, 0.1 } },
+	StoryStar = { reach = { 0.1, 0.1, 0.1 } },
+	StoryMemorial = { reach = { 0.1, 0.1, 0.1 } },
+	StoryParkStone = { reach = { 0.1, 0.1, 0.1 } },
+} :: {
+	[string]: {
+		boxes: string?,
+		reach: { number },
+		moves: string?,
+		sink: number?,
+		centred: boolean?,
+		scale: number?,
+	},
+}
 
 -- The girder's low end on the ground (the pivot it lifts about) and its high end, from the trap's foot (story.py)
 StoryArtKit.GIRDER_LOW = { -4.2, 0.62, 0 }
@@ -102,10 +148,26 @@ function StoryArtKit.lookFor(st: any): string
 	return "StoryCrate"
 end
 
--- A look's fit table ({ frame, meshes }), or nil
+-- A look's fit table ({ frame, meshes }) from whichever set has it, or nil
 function StoryArtKit.fit(Config: any, look: string): any?
-	local a = Config.StoryArt and Config.StoryArt[look]
-	return if type(a) == "table" and type(a.meshes) == "table" then a else nil
+	for _, s in StoryArtKit.SETS do
+		local a = Config[s.fit] and Config[s.fit][look]
+		if type(a) == "table" and type(a.meshes) == "table" then
+			return a
+		end
+	end
+	return nil
+end
+
+-- The Art folder a look's meshes are in ("Story" or "Story2"), or nil for an unknown look
+function StoryArtKit.setOf(Config: any, look: string): string?
+	for _, s in StoryArtKit.SETS do
+		local a = Config[s.fit] and Config[s.fit][look]
+		if type(a) == "table" then
+			return s.set
+		end
+	end
+	return nil
 end
 
 function StoryArtKit.ready(Config: any, look: string, has: (string) -> boolean): boolean
@@ -151,8 +213,12 @@ function StoryArtKit.scale(look: string): number
 	return if l and l.scale then l.scale else 1
 end
 
--- A look's frame middle over its foot (studs up)
+-- A look's frame middle over its foot (studs up); 0 for a look centred on its model's Root (the Spark cell)
 function StoryArtKit.middle(Config: any, look: string): number
+	local row = StoryArtKit.LOOKS[look]
+	if row and row.centred then
+		return 0
+	end
 	local fit = StoryArtKit.fit(Config, look)
 	return if fit then fit.frame[2] / 2 else 0
 end
@@ -252,9 +318,11 @@ function StoryArtKit.check(Config: any): { string }
 			table.insert(bad, look .. ": no " .. row.moves .. " mesh")
 		end
 	end
-	for look in Config.StoryArt or {} do
-		if not StoryArtKit.LOOKS[look] then
-			table.insert(bad, look .. ": not a story look")
+	for _, s in StoryArtKit.SETS do
+		for look in Config[s.fit] or {} do
+			if not StoryArtKit.LOOKS[look] then
+				table.insert(bad, look .. ": not a story look")
+			end
 		end
 	end
 	return bad

@@ -8551,6 +8551,25 @@ end
 
 -- Enemy defeated: bolts and plates fly, sparks fade in 2 s (spec juice row; machines only, no gore).
 -- Shares the device debris budget (DebrisBudget).
+-- A big blow knocks chips off a robot (2026-11-23, nate: "game just isnt satisfying"; Config.Fx.enemyChips): a few
+-- metal bits fly out along the blow's way `dir`, inside the debris budget
+function CombatFx.chips(pos: Vector3, dir: Vector3, metal: Color3)
+	local E = F.enemyChips
+	local n = DebrisBudget.lease(E.parts, E.life)
+	local way = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
+	for _ = 1, n do
+		local size =
+			Vector3.new(0.3 + math.random() * 0.4, 0.2 + math.random() * 0.3, 0.3 + math.random() * 0.4)
+		local p = part(size, CFrame.new(pos), metal)
+		p.Material = Enum.Material.Metal
+		p.Anchored = false
+		local spread = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5)
+		p.AssemblyLinearVelocity = (way + spread).Unit * (E.speed * (0.7 + math.random() * 0.6))
+		p.AssemblyAngularVelocity = Vector3.new(math.random(), math.random(), math.random()) * 14
+		fade(p, E.life)
+	end
+end
+
 function CombatFx.burst(pos: Vector3, style: string, metal: Color3?)
 	FxLib.wreck(pos)
 	local n = DebrisBudget.lease(F.enemyDeath.parts, F.enemyDeath.life)

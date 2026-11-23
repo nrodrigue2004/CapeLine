@@ -73,6 +73,8 @@ local player = Players.LocalPlayer
 local CombatClient = {}
 CombatClient.HitConfirm = Signal.new() -- (crit)
 CombatClient.Cast = Signal.new() -- (abilityId)
+-- (kind "heavy" | "crit" | "super", where) your own big blow landed: FinisherFx slows this device a beat (2026-11-23)
+CombatClient.BigHit = Signal.new()
 -- lore step 7: a blow that may be a finisher: ("die", typeId, pos, byUserId, enemyId) or ("unmask", 0, pos,
 -- byUserId, enemyId); FinisherFx decides (elites and fakes only)
 CombatClient.Finish = Signal.new()
@@ -400,6 +402,15 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	if slot == "super" then
 		CameraController.orbit(if seq % 2 == 0 then 1 else -1) -- lore step 7: a small orbit on supers
 	end
+	-- (2026-11-23, nate: "the abilities/powers" need to feel cinematic) a skill or super cast pushes the view in a
+	-- touch; the release punch lands on the hit
+	local castPush = Config.Cinema.camera.cast[slot]
+	if castPush then
+		CameraController.push(castPush)
+		if slot == "super" then
+			CameraController.cutIn() -- the close shot as it goes off (853)
+		end
+	end
 	local shape = eff.shape
 	local step = 1
 	if eff.hits then
@@ -661,6 +672,28 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 		local heavy = heavyRow
 		hitPause(if anyCrit or heavy then C.critPause else C.hitPause)
 		-- first-30 (nate 2026-11-20, cinematic): a super's blow or a crit cuts to black and white impact frames
+		if not tick and (anyCrit or heavy or (row and row.slot == "super")) then
+			-- (2026-11-23) your own big blow slows this device a beat (FinisherFx.beat)
+			local h1p = EnemyRenderer.position(hits[1][1]) or Vector3.new(hits[1][5], hits[1][6], hits[1][7])
+			CombatClient.BigHit:Fire(
+				if row and row.slot == "super" then "super" elseif anyCrit then "crit" else "heavy",
+				h1p
+			)
+			-- chips fly off the robots it hit, away from you (EnemyRenderer.metalOf: robots only)
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			for i = 1, math.min(3, #hits) do
+				local id = hits[i][1]
+				local metal = EnemyRenderer.metalOf(id)
+				local at = EnemyRenderer.position(id)
+				if metal and at then
+					CombatFx.chips(
+						at + Vector3.new(0, 1, 0),
+						if hrp then at - hrp.Position else Vector3.yAxis,
+						metal
+					)
+				end
+			end
+		end
 		if not tick and (anyCrit or (row and row.slot == "super")) then
 			local h1 = hits[1]
 			ImpactFrameFx.cut(
@@ -1107,6 +1140,29 @@ local function onEvents(list: { any })
 				end
 			end
 		elseif kind == DIE then
+			-- your own killing blow throws the robot in a long tumbling arc first (EnemyRenderer.fling, nate
+			-- 2026-11-23: "I want to FEEL like a superhero"); it bursts where it comes down
+			local at0 = Vector3.new(ev[3], ev[4], ev[5])
+			local hrp = ev[7] == player.UserId
+				and player.Character
+				and player.Character:FindFirstChild("HumanoidRootPart")
+			local style = styleOf(ev[7])
+			if
+				hrp
+				and EnemyRenderer.fling(
+					ev[2],
+					at0 - (hrp :: BasePart).Position,
+					function(landed: Vector3, metal: Color3?)
+						CombatFx.burst(landed, style, metal)
+					end
+				)
+			then
+				CombatClient.Finish:Fire("die", ev[6], at0, ev[7], ev[2])
+				Juice.fire("defeat", at0, { mine = false })
+				CombatClient.BigHit:Fire("kill", at0)
+				CameraController.shake(0.08, 0.15)
+				continue
+			end
 			local pos, metal, creature = EnemyRenderer.kill(ev[2])
 			CombatClient.Finish:Fire("die", ev[6], pos or Vector3.new(ev[3], ev[4], ev[5]), ev[7], ev[2])
 			if creature then

@@ -20,6 +20,7 @@ local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 
 local State = require(script.Parent.Parent.State)
 local HeroAnimator = require(script.Parent.Parent.Controllers.HeroAnimator)
+local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local WorldClient = require(script.Parent.Parent.Controllers.WorldClient)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -28,6 +29,7 @@ local FxLib = require(script.Parent.FxLib)
 local CombatFx = require(script.Parent.CombatFx)
 local CinemaHud = require(script.Parent.Parent.Ui.CinemaHud)
 local ImpactFrameFx = require(script.Parent.ImpactFrameFx)
+local StoryProps = require(script.Parent.StoryProps)
 
 local FinisherFx = {}
 
@@ -44,6 +46,7 @@ end
 
 local function restore()
 	HeroAnimator.timeScale = 1
+	EnemyRenderer.timeScale = 1
 	FxLib.setTimeScale(1)
 end
 
@@ -73,6 +76,7 @@ function FinisherFx.play(what: string, at: Vector3, by: number?, seed: number?):
 	)
 	-- the time-slow feel (this device only)
 	HeroAnimator.timeScale = plan.slow
+	EnemyRenderer.timeScale = plan.slow
 	FxLib.setTimeScale(plan.slow)
 	local stop = math.max(plan.hitStop, plan.freeze)
 	if stop > 0 then
@@ -95,6 +99,33 @@ function FinisherFx.play(what: string, at: Vector3, by: number?, seed: number?):
 	return plan
 end
 
+-- A beat of slow-mo on your own big blow (2026-11-23, nate: "abilities/powers need to feel cinematic";
+-- Config.Cinema.camera.beat): animations and effects on this device run at `slow` for `seconds`. A finisher's
+-- own slow wins (never cut short); at most one beat every `gap` s; Camera motion Off or Reduce flashing: none.
+local beatNext = 0
+function FinisherFx.beat(kind: string)
+	local B = Config.Cinema.camera.beat
+	local row = B[kind]
+	local now = os.clock()
+	if not row or now < beatNext or now < restoreAt or CameraController.reduceMotion then
+		return
+	end
+	if CameraController.motion.push <= 0 then
+		return
+	end
+	beatNext = now + B.gap
+	HeroAnimator.timeScale = row.slow
+	EnemyRenderer.timeScale = row.slow -- a flung robot hangs in the air too
+	FxLib.setTimeScale(row.slow)
+	restoreAt = now + row.seconds
+	local mine = restoreAt
+	task.delay(row.seconds, function()
+		if restoreAt == mine then
+			restore()
+		end
+	end)
+end
+
 -- An enemy went down (CombatClient's DIE): a finisher when it was an elite robot
 function FinisherFx.enemyDown(typeId: number, at: Vector3, by: number?, id: number?)
 	if eliteByType[typeId] then
@@ -102,8 +133,37 @@ function FinisherFx.enemyDown(typeId: number, at: Vector3, by: number?, id: numb
 	end
 end
 
--- Act 3: a freed Spark's light streaks up from a broken cell and away over the city (PLACEHOLDER ART: a neon ball)
+-- Act 3: a freed Spark's light streaks up from a broken cell and away over the city: its Blender look (a glowing
+-- core with a twinkle and a halo, Art.Story2 StoryFreedSpark; missions lane 2026-11-23) with a trail, else a ball
 local function sparkHome(from: Vector3)
+	local ang = math.random() * math.pi * 2
+	local delta = Vector3.new(math.cos(ang) * 120, 160, math.sin(ang) * 120)
+	local look = StoryProps.place("StoryFreedSpark", CFrame.new(from - Vector3.new(0, 1, 0)), Workspace)
+	if look then
+		for _, mp in look:GetChildren() do
+			if mp:IsA("BasePart") then
+				mp.CastShadow = false
+				if mp.Name == "StoryFreedSparkCore" then
+					local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+					a0.Position, a1.Position = Vector3.new(0, 0.6, 0), Vector3.new(0, -0.6, 0)
+					a0.Parent, a1.Parent = mp, mp
+					local trail = Instance.new("Trail")
+					trail.Attachment0, trail.Attachment1 = a0, a1
+					trail.Lifetime = 0.6
+					trail.Color = ColorSequence.new(Color3.fromRGB(220, 250, 255))
+					trail.LightEmission = 1
+					trail.Parent = mp
+				end
+				TweenService:Create(
+					mp,
+					TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = mp.CFrame * CFrame.Angles(0, math.pi * 3, 0) + delta }
+				):Play()
+			end
+		end
+		Debris:AddItem(look, 1.8)
+		return
+	end
 	local p = Instance.new("Part")
 	p.Name = "FreedSpark"
 	p.Shape = Enum.PartType.Ball
@@ -126,8 +186,7 @@ local function sparkHome(from: Vector3)
 	trail.Color = ColorSequence.new(p.Color)
 	trail.LightEmission = 1
 	trail.Parent = p
-	local ang = math.random() * math.pi * 2
-	local to = from + Vector3.new(math.cos(ang) * 120, 160, math.sin(ang) * 120)
+	local to = from + delta
 	TweenService
 		:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = to })
 		:Play()
@@ -135,6 +194,9 @@ local function sparkHome(from: Vector3)
 end
 
 function FinisherFx.init()
+	CombatClient.BigHit:Connect(function(kind: string)
+		FinisherFx.beat(kind)
+	end)
 	CombatClient.Finish:Connect(function(what: string, typeId: number, at: Vector3, by: number?, id: number?)
 		if what == "die" then
 			FinisherFx.enemyDown(typeId, at, by, id)

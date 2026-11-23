@@ -273,7 +273,7 @@ return function(T: any)
 	test("Pocket props: the fit data (meshes, tints, triangles, no faces)", function()
 		local names = {}
 		local tris = 0
-		local setTris = { 0, 0 }
+		local setTris = { 0, 0, 0 }
 		for look, fit in PocketPropKit.all(Config) do
 			check(#fit.frame == 3, look .. " has a frame")
 			local lt = 0
@@ -293,9 +293,13 @@ return function(T: any)
 					check(not m.maps, name .. ": glow and glass stay flat")
 				end
 			end
-			check(lt > 0 and lt <= 4000, look .. " is light enough for phones: " .. lt)
+			local k = if Config.PocketPropArt3[look] then 3 elseif Config.PocketPropArt2[look] then 2 else 1
+			-- the third set's long runs (a 120-stud stack wall, the old tower) may take up to 8,000; each is one mesh
+			check(
+				lt > 0 and lt <= (if k == 3 then 8000 else 4000),
+				look .. " is light enough for phones: " .. lt
+			)
 			tris += lt
-			local k = if Config.PocketPropArt2[look] then 2 else 1
 			setTris[k] += lt
 			local rule
 			for _, r in Config.PocketProps.rules do
@@ -306,8 +310,8 @@ return function(T: any)
 			check(not tinted or (rule and rule.tint ~= nil), look .. ": a tinted mesh has a tint rule")
 		end
 		check(
-			setTris[1] < 60000 and setTris[2] < 60000,
-			"each set's triangles: " .. setTris[1] .. ", " .. setTris[2]
+			setTris[1] < 60000 and setTris[2] < 60000 and setTris[3] < 60000,
+			"each set's triangles: " .. setTris[1] .. ", " .. setTris[2] .. ", " .. setTris[3]
 		)
 		-- Halo's statue: a plain sculpted head (no face or hair meshes), its halo a glow
 		local st = Config.PocketPropArt2.PkStatue

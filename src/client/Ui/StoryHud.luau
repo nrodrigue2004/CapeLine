@@ -419,6 +419,64 @@ local function fillCardNow(lines: { any }, credits: number, renown: number)
 	end)
 end
 
+-- choices pass (nate's playtest 2026-11-23: "the choices dont even matter either"): the consequence card right
+-- after a pick: YOU CHOSE, the pick, what it caused (Config.Story.choices[].result), what it paid, and a line that
+-- it will come back. It waits in Ui.Popups as "choiceResult" (the answer to a tap: it shows over a camera beat).
+local consequenceCard: Frame
+local consequenceToken = 0
+local function showConsequence(id: number, option: number)
+	local side = State.hero.side or "hero"
+	local cq = StoryPlan.consequence(Config, id, side, option)
+	if not cq or not consequenceCard then
+		return
+	end
+	local W = S.choiceCard
+	Popups.show("choiceResult", function()
+		for _, c in consequenceCard:GetChildren() do
+			if c:IsA("TextLabel") then
+				c:Destroy()
+			end
+		end
+		local rows = {
+			{ W.head, Kit.color.muted, 14, 18 },
+			{ string.upper(cq.label), Kit.color.gold, 28, 34 },
+			{ cq.result, Kit.color.paper, 17, 40 },
+		}
+		if #cq.gains > 0 then
+			table.insert(rows, { table.concat(cq.gains, "  |  "), Kit.color.gold, 14, 20 })
+		end
+		table.insert(rows, { W.footer[StoryPlan.sideKey(side)], Kit.color.muted, 14, 18 })
+		for i, row in rows do
+			local l = Kit.label({
+				Text = row[1],
+				Size = UDim2.new(1, -20, 0, row[4]),
+				LayoutOrder = i,
+				TextColor3 = row[2],
+				Font = if i == 3 then Kit.bodyFont else nil,
+				maxText = row[3],
+			})
+			l.TextWrapped = true
+			l.Parent = consequenceCard
+		end
+		consequenceCard.Visible = true
+		Kit.pulse(consequenceCard, 0.2)
+		consequenceToken += 1
+		local token = consequenceToken
+		task.delay(6.5, function()
+			if token == consequenceToken then
+				consequenceCard.Visible = false
+			end
+		end)
+		return consequenceCard
+	end, function()
+		return consequenceCard.Visible
+	end, function()
+		consequenceCard.Visible = false
+	end, function()
+		return W.head .. ": " .. string.upper(cq.label)
+	end)
+end
+
 -- pt-ui: the result card waits its turn in Ui.Popups ("missionResult")
 local function fillCard(lines: { any }, credits: number, renown: number)
 	Popups.show("missionResult", function()
@@ -508,6 +566,14 @@ local function showResult(r: { [string]: any })
 		end
 	elseif not r.heroic then
 		table.insert(lines, { "Replay: first-clear rewards already earned", Kit.color.muted, 14 })
+	end
+	-- choices pass (2026-11-23): an earlier pick that paid off in this mission, named on the card
+	local j = StoryClient.journal
+	local back = if j and j.choices
+		then StoryPlan.remembered(Config, j, State.hero.side or "hero", r.num or 0)
+		else {}
+	if back[1] then
+		table.insert(lines, { S.choiceCard.remembered .. back[1], Kit.color.gold, 15 })
 	end
 	fillCard(lines, r.credits or 0, r.renown or 0)
 end
@@ -692,7 +758,7 @@ end
 
 local news: Frame
 local newsParts: { [string]: TextLabel } = {}
-local newsOn: { id: string, at: number }? = nil
+local newsOn: { id: string, at: number, lines: { any } }? = nil
 
 local function buildBroadcast()
 	news = Kit.frame({
@@ -838,7 +904,13 @@ local function showBroadcast(id: string)
 	local name = player:GetAttribute("HeroName")
 	newsParts.Name.Text =
 		string.upper(if typeof(name) == "string" and name ~= "" then name else player.DisplayName)
-	newsOn = { id = id, at = os.clock() }
+	-- choices pass (2026-11-23): the broadcast's `when` lines read this hero's own picks (sorted by time)
+	local j = StoryClient.journal
+	newsOn = {
+		id = id,
+		at = os.clock(),
+		lines = StoryPlan.endingLines(Config, id, State.hero.side or "hero", j and j.choices or {}),
+	}
 	news.Visible = true
 	news.BackgroundTransparency = 1
 	TweenService:Create(news, TweenInfo.new(0.6), { BackgroundTransparency = 0 }):Play()
@@ -858,7 +930,7 @@ local function broadcastFrame(now: number)
 		return
 	end
 	local show = nil
-	for _, l in e.lines do
+	for _, l in on.lines do
 		if t >= l.at then
 			show = l
 		end
@@ -1296,6 +1368,29 @@ function StoryHud.init()
 	rlist.Parent = resultCard
 	Kit.stroke(resultCard, Kit.color.gold, 3)
 	resultCard.Parent = gui
+	-- choices pass (2026-11-23): the consequence card, high on the screen so the subtitles and buttons stay clear
+	consequenceCard = Kit.frame({
+		Name = "Consequence",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0.17, 0), -- under a camera beat's letterbox bar
+		Size = UDim2.new(0.86, 0, 0, 160),
+		BackgroundColor3 = Kit.color.night,
+		Visible = false,
+		ZIndex = 19,
+	})
+	local climit2 = Instance.new("UISizeConstraint")
+	climit2.MaxSize = Vector2.new(460, 160)
+	climit2.Parent = consequenceCard
+	local clist = Instance.new("UIListLayout")
+	clist.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	clist.SortOrder = Enum.SortOrder.LayoutOrder
+	clist.Padding = UDim.new(0, 2)
+	clist.Parent = consequenceCard
+	local cpad = Instance.new("UIPadding")
+	cpad.PaddingTop = UDim.new(0, 6)
+	cpad.Parent = consequenceCard
+	Kit.stroke(consequenceCard, Kit.color.gold, 3)
+	consequenceCard.Parent = gui
 	buildPrologue()
 	buildBroadcast()
 	buildMarker()
@@ -1313,6 +1408,7 @@ function StoryHud.init()
 		for _, l in (o and o.say) or {} do
 			GuideHud.say(l.who, l.text, { tag = "choice" })
 		end
+		showConsequence(id, option) -- choices pass (2026-11-23): what you chose and what it caused
 	end)
 	Net.listen("Toast", function(data: any)
 		if type(data) == "table" and type(data.id) == "string" and string.sub(data.id, 1, 2) == "sq" then

@@ -73,6 +73,7 @@ for _, set in
 		"Park", -- the city park: 67 of 67 match it (2026-11-20)
 		"PocketProps",
 		"PocketProps2",
+		"PocketProps3", -- Acts 2 and 3's pocket props (actprops.py), rotY180 by meshcheck (2026-11-23)
 		"Powers", -- list-combat: the power summons, rides and forms, 37 of 37 with the nemesis armour (2026-11-20)
 		"Prologue",
 		"Robots",
@@ -81,6 +82,7 @@ for _, set in
 		"Shapes", -- shapes-2: the living world's round 2, 59 of 59 match it (2026-11-19)
 		"Shoulders",
 		"Story",
+		"Story2", -- Acts 2 and 3's story props (story2.py), rotY180 by meshcheck (2026-11-23)
 		"Street",
 		"Trooper",
 		"Vehicles",
