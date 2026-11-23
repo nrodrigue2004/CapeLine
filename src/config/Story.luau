@@ -6828,6 +6828,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Glass Ghost (Uptown, 2026-11-23): Nadia Vale, the Architect
+			architect = {
+				name = "THE ARCHITECT",
+				color = { 120, 200, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 40, 60 },
+					skin = { 225, 185, 160 },
+					hair = { 30, 28, 30 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8314,6 +8328,7 @@ return {
 			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
 			["Lights On"] = 33, -- side quest chain: The Curfew Bell (Old Town, 2026-11-23)
 			["Pier Pressure"] = 34, -- side quest chain: The Iron Tide (Docks, 2026-11-23)
+			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
 			GoldTrim = 100,
 		},
 	},

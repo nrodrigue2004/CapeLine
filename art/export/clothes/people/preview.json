@@ -845,6 +845,34 @@
     200
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Des",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Architect",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Cold"
   }
  ]
 ]

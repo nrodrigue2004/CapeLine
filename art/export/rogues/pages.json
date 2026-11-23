@@ -4464,29 +4464,28 @@
   {
     "bit": 88,
     "body": {
-      "build": "titan",
+      "build": "heavy",
       "eye": [
+        255,
         120,
-        200,
-        255
+        60
       ],
-      "gender": 1,
-      "height": 9.5,
+      "height": 7,
+      "hookArm": true,
       "metal": [
-        90,
-        100,
-        120
-      ],
-      "riot": true,
-      "suit": [
-        40,
+        120,
         110,
-        220
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
       ],
       "trim": [
-        175,
-        180,
-        190
+        200,
+        120,
+        50
       ]
     },
     "colors": [
@@ -4530,8 +4529,9 @@
       ]
     },
     "group": "villains",
+    "height": 8,
     "id": "Harbourmaster",
-    "kind": "Bulwark",
+    "kind": "Grappler",
     "look": {
       "build": 3,
       "colors": [
@@ -4579,6 +4579,128 @@
     ],
     "tints": {},
     "title": "Queen Of The Iron Tide"
+  },
+  {
+    "bit": 90,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        40,
+        44,
+        52
+      ],
+      [
+        90,
+        160,
+        230
+      ],
+      [
+        120,
+        210,
+        255
+      ]
+    ],
+    "dress": "Architect",
+    "dressBody": {
+      "eye": [
+        120,
+        210,
+        255
+      ],
+      "metal": [
+        150,
+        170,
+        190
+      ],
+      "suit": [
+        40,
+        44,
+        52
+      ],
+      "trim": [
+        90,
+        160,
+        230
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Architect",
+    "kind": "Captain",
+    "look": {
+      "build": 1,
+      "colors": [
+        21,
+        10,
+        23
+      ],
+      "gender": 2,
+      "hair": 22,
+      "height": 5,
+      "mats": {
+        "hands": "Metal"
+      },
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Lavender Updo",
+        "hands": "Tech Gloves",
+        "hat": "Flight Goggles",
+        "suit": "Trench Coat",
+        "visage": "Bad News Face"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Architect",
+    "person": "Architect",
+    "rgb": [
+      [
+        55,
+        58,
+        66
+      ],
+      [
+        40,
+        110,
+        220
+      ],
+      [
+        200,
+        240,
+        255
+      ]
+    ],
+    "tints": {},
+    "title": "Ghost Of The Zenith Tower"
   },
   {
     "bit": 1,

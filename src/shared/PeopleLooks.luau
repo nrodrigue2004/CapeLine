@@ -55,6 +55,7 @@ PeopleLooks.SPEAKERS = {
 	glitter = "Glitterbomb",
 	bellman = "Bellman",
 	harbourmaster = "Harbourmaster",
+	architect = "Architect",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

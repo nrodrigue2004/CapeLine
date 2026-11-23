@@ -365,6 +365,13 @@ return {
 			phase = 1,
 			blurb = "The beloved harbour chief who walls her own dockworkers in to sell their pier.",
 		},
+		{
+			id = "Architect",
+			bit = 90,
+			chain = "GlassGhost",
+			phase = 1,
+			blurb = "The architect blamed for a fire she didn't start, haunting her own tower.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -499,6 +506,7 @@ return {
 			Glitterbomb = 105170013068864,
 			Bellman = 75705181657053,
 			Harbourmaster = 102285016640168,
+			Architect = 76661014823280,
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,

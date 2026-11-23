@@ -491,6 +491,16 @@ return {
 			height = { 14, 60 },
 			away = { pad = 60, door = 120, site = 200 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's own district chain): the Zenith Tower's lobby, a tall
+		-- Uptown glass tower where night guard Des keeps the desk. Its id sorts after every older site, so no
+		-- older pick moves.
+		ZenithTower = {
+			name = "THE ZENITH TOWER",
+			district = "Uptown",
+			near = { 120, -150 }, -- the south-east, clear of the bank, Vesper's penthouse and St. Brigid's
+			height = { 60, 220 },
+			away = { landmark = 120, site = 250 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -862,6 +872,43 @@ return {
 				},
 				tints = {},
 				mats = { hands = "Metal", shoulders = "Metal" },
+			},
+		},
+		-- The Glass Ghost's finale (Uptown district chain, 2026-11-23): Nadia Vale, the Architect, who designed the
+		-- Zenith Tower and was blamed for its opening night fire, back in a powered site suit wired into her own
+		-- building's systems: a charcoal coat over blueprint lines and site goggles. Over the Captain's frame
+		-- (it hangs back and rallies the tower's drones), on the Volt path for the building's power.
+		Architect = {
+			name = "The Architect",
+			title = "Ghost Of The Zenith Tower",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 170, 190 },
+				eye = { 120, 210, 255 },
+				suit = { 40, 44, 52 },
+				trim = { 90, 160, 230 },
+			},
+			look = {
+				gender = 2,
+				build = 1, -- Slim
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 21, 10, 23 }, -- charcoal, blue, ice
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Flight Goggles",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Bad News Face", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = { hands = "Metal" },
 			},
 		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
@@ -1976,6 +2023,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Chill", -- Roblox catalog face: steady hands on the crane levers
 					hair = "Black Ponytail", -- Roblox catalog hair (tinted chocolate)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Glass Ghost's giver (Uptown district chain, 2026-11-23): Desmond "Des" Okoro, the Zenith Tower's
+		-- night guard, who has watched the tower lock its own doors and light its own screens after midnight.
+		Des = {
+			name = "NIGHT GUARD DES",
+			anchor = "site",
+			site = "ZenithTower",
+			color = { 120, 200, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The tower can wait a few more nights, hero. Come back with more fights behind you.",
+				villain = "Nothing in the Zenith Tower for you yet. Come back when Uptown knows your name.",
+			},
+			portrait = {
+				bg = { 25, 35, 60 },
+				skin = { 120, 80, 60 },
+				hair = { 30, 25, 20 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 7,
+				hair = 22, -- black
+				colors = { 11, 28, 22 }, -- navy, mustard, black
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Loafers",
+					visage = "Joyful Smile", -- Roblox catalog face: the friendliest guard in Uptown
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -7240,6 +7324,226 @@ return {
 							who = "harbourmaster",
 							hero = "Forty years I kept this harbour! Every box, every berth, every tide! It's mine to sell!",
 							villain = "My cranes, my harbour, my sale! You want the tide? Then drown in it!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown had no district chain): The Glass Ghost. After midnight the
+		-- Zenith Tower, Uptown's proudest glass tower, locks its own doors, sets its security drones on the cleaners
+		-- and lights every screen with one line: THIS TOWER WAS BUILT ON A LIE. Night guard Des wants his people
+		-- out. The twist lands at step 4: the "ghost" is Nadia Vale, the architect the board blamed for the opening
+		-- night fire, alive and wired into her own building; the board faked the fire reports and buried her. The
+		-- Vigil get the night shift out, find her old assistant and take the truth to the papers, but stop her
+		-- before her rampage hurts anyone; the Dread Syndicate steal the board's secrets and cut Vale in on the
+		-- blackmail. Both face the Architect in her site suit at the top of the tower.
+		{
+			id = "GlassGhost",
+			bit = 30,
+			name = "The Glass Ghost",
+			layer = "district",
+			district = "Uptown",
+			giver = "Des",
+			site = "ZenithTower",
+			unlock = { story = 3, level = 8 }, -- after Act 1's third mission
+			villain = { name = "THE ARCHITECT", title = "GHOST OF THE ZENITH TOWER" },
+			reward = { share = 3, title = "Fire Code" },
+			blurb = {
+				hero = "After midnight the Zenith Tower locks its doors and sets its drones on the night shift.",
+				villain = "Uptown's proudest tower has a ghost in its wires. Ghosts know where the bodies are buried.",
+			},
+			lines = {
+				offer = {
+					hero = "After midnight my tower locks itself and the drones go after my cleaners. Help me get my people out?",
+					villain = "Every screen in the Zenith Tower says it was built on a lie. Lies are worth money. Want a look?",
+				},
+				resume = {
+					hero = "It's past midnight. The tower's waking up. Let's go.",
+					villain = "The screens are lit again. Let's go and read them.",
+				},
+				done = {
+					hero = "The tower's quiet, the board's in the papers and Nadia's name is clean. Uptown owes you, hero.",
+					villain = "The board pays you and Nadia both now. Just leave my desk alone, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Midnight at the Zenith Tower's desk
+				{
+					hero = { kind = "talk", text = "Meet night guard Des at the Zenith Tower" },
+					villain = { kind = "talk", text = "Get night guard Des's tip at the Zenith Tower" },
+					at = "ZenithTower",
+					lines = {
+						{
+							who = "Des",
+							hero = "Midnight, every night. The doors lock, the lifts stop, and the drones go after my cleaners.",
+							villain = "Every screen lights up with the same line: this tower was built on a lie. Somebody knows something.",
+						},
+						{
+							who = "patch",
+							hero = "Nobody's logged in to the tower's system. It's running itself. Let's clear the lobby first.",
+							villain = "A building that rats on its owners? Find out what it knows before the board does.",
+						},
+					},
+				},
+				-- 2. The lobby seals / the executives' keycards
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						text = "Stop the tower's drones from sealing the lobby",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "SparkDrone", 2 },
+						text = "Lift three board members' keycards",
+					},
+					at = "ZenithTower",
+					lines = {
+						{
+							who = "architect",
+							text = "Good evening, Zenith Tower. Doors locked. Lifts stopped. Tonight, my building tells the truth.",
+						},
+					},
+				},
+				-- 3. A cleaner on a locked floor / the board's courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a trapped night cleaner off a locked floor",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the board's courier bot and its files",
+					},
+					lines = {
+						{
+							who = "Des",
+							hero = "Mrs. Pell's stuck on forty-one. The lift won't go and the drones won't let her near the stairs!",
+							villain = "The board's sending its files out by courier bot tonight. That's a board with something to hide.",
+						},
+					},
+				},
+				-- 4. The twist: the architect is alive
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the messages on the tower's screens",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the board's secret files",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every message is signed N. Vale. Nadia Vale, the architect. They said she started the opening night fire!",
+							villain = "The board faked the fire reports and blamed the architect, Nadia Vale. And her badge opened a door last night.",
+						},
+						{
+							who = "Des",
+							hero = "Nadia? She brought us coffee at the opening. They said she ran. She's been in the walls all this time?",
+							villain = "Nadia Vale's alive? Then she knows everything the board buried. That's worth more than any file.",
+						},
+					},
+				},
+				-- 5. Her old assistant / the board's vault
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find Nadia Vale's old assistant",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the tower roof while your crew taps the vault",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "Vale had an assistant, Theo Marsh. He quit the day after the fire. He'll know what she's planning.",
+							villain = "Your crew's cracking the board's vault from the roof. Keep the tower's drones off them.",
+						},
+					},
+				},
+				-- 6. The fire doors / the vault
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the lobby while Des opens the fire doors",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the board's vault",
+					},
+					lines = {
+						{
+							who = "architect",
+							hero = "You're opening MY doors? I built them so nobody could be trapped. The board made me a liar. Not tonight.",
+							villain = "Thieves in the board's vault? Take it all. Every page you steal is one more they can't hide.",
+						},
+					},
+				},
+				-- 7. The control floor / the getaway
+				{
+					hero = {
+						kind = "reach",
+						high = 40,
+						range = { 60, 160 },
+						text = "Get up to the tower's control floor",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the tower's drones to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "Theo says she's wired the whole top floor to her site suit. She means to bring the tower down with the board inside.",
+							villain = "Vale's suited up on the top floor. She wants a partner, not a thief. Show her which one you are.",
+						},
+					},
+				},
+				-- 8. The finale: the Architect at the top of the tower
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Architect",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Architect. The truth, not the tower!",
+						villainText = "Beat the Architect and take her deal",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "architect",
+							hero = "They buried me under my own tower! I'll bring it down on every one of them!",
+							villain = "You want in? Then prove it. Nobody gets a key to my tower for free.",
 						},
 					},
 				},

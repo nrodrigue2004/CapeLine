@@ -1918,6 +1918,60 @@ def harbourmaster():
     return s.im, p.im
 
 
+def des():
+    """Night guard Des (The Glass Ghost, 2026-11-23): a navy security guard's shirt with mustard shoulder flashes, a
+    gold shield badge, a radio on the chest, a black tie, the tower's sky-blue Z on the back, navy trousers with a
+    mustard side stripe and black shoes."""
+    s, p = T(), T()
+    navy, mustard, sky = (30, 44, 90), (225, 185, 70), (110, 200, 250)
+    top(s, navy)
+    s.limb_band(mustard, 4, 12)  # the shoulder flashes
+    fx, fy, _, _ = front()
+    tie(s, (20, 20, 24), 58)
+    badge(s, fx + 30, fy + 34, 9, (230, 190, 70))
+    s.d.rectangle([fx + 88, fy + 26, fx + 100, fy + 46], fill=(30, 30, 34), outline=DARK)  # the radio
+    s.d.line([(fx + 96, fy + 26), (fx + 96, fy + 14)], fill=(30, 30, 34), width=2)
+    pocket(s, fx + 16, fy + 50, 26, 18, shade(navy, 0.8))
+    pocket(s, fx + 86, fy + 50, 26, 18, shade(navy, 0.8))
+    bx, by, _, _ = back()
+    s.d.line([(bx + 40, by + 30), (bx + 88, by + 30)], fill=sky, width=8)  # the tower's Z
+    s.d.line([(bx + 88, by + 30), (bx + 40, by + 84)], fill=sky, width=8)
+    s.d.line([(bx + 40, by + 84), (bx + 88, by + 84)], fill=sky, width=8)
+    legs(p, navy, HAND - 6)
+    p.outer_stripe(mustard, 0, HAND - 6, 4)
+    shoes(p, (18, 18, 20), HAND - 6)
+    return s.im, p.im
+
+
+def architect():
+    """The Architect (Nadia Vale, The Glass Ghost's finale, 2026-11-23): a charcoal long coat over blueprint-blue
+    panels ruled with white grid lines, a sky-blue circuit trim glowing down the front, a drafting compass on the
+    back over the tower's outline, dark trousers with blueprint stripes and black work boots."""
+    s, p = T(), T()
+    coal, blue, line, sky = (40, 44, 52), (40, 90, 170), (210, 225, 245), (120, 210, 255)
+    top(s, coal)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 40, fy, fx + 88, fy + UT_PX], fill=blue)  # the blueprint panel
+    for g in range(fx + 40, fx + 89, 12):
+        s.d.line([(g, fy), (g, fy + UT_PX)], fill=line, width=1)
+    for g in range(fy, fy + UT_PX, 12):
+        s.d.line([(fx + 40, g), (fx + 88, g)], fill=line, width=1)
+    lapels(s, shade(coal, 1.3), 70, 30, sky)
+    s.d.line([(fx + 40, fy), (fx + 40, fy + UT_PX)], fill=sky, width=3)  # the circuit trim
+    s.d.line([(fx + 88, fy), (fx + 88, fy + UT_PX)], fill=sky, width=3)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 46, by + 20, bx + 82, by + 96], outline=line, width=3)  # the tower's outline
+    for g in range(by + 32, by + 96, 12):
+        s.d.line([(bx + 46, g), (bx + 82, g)], fill=line, width=1)
+    s.d.line([(bx + 64, by + 6), (bx + 44, by + 70)], fill=sky, width=5)  # a drafting compass
+    s.d.line([(bx + 64, by + 6), (bx + 84, by + 70)], fill=sky, width=5)
+    s.d.ellipse([bx + 58, by + 2, bx + 70, by + 14], fill=sky, outline=DARK)
+    legs(p, (34, 36, 44), HAND - 6)
+    p.outer_stripe(blue, 0, HAND - 6, 5)
+    shoes(p, (18, 18, 20), HAND - 6, (60, 60, 66))
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -1935,6 +1989,8 @@ PEOPLE = {
     "Ines": ines, "Bellman": bellman,
     # The Iron Tide (Docks district chain, 2026-11-23): the crane operator and the Harbourmaster
     "Marisol": marisol, "Harbourmaster": harbourmaster,
+    # The Glass Ghost (Uptown district chain, 2026-11-23): the night guard and the Architect
+    "Des": des, "Architect": architect,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2017,6 +2073,7 @@ PREVIEW = {
     "Wrecker": (K[3], BLACKH, "Scarred"), "Glitterbomb": (K[5], (200, 170, 240), "Sharp"),
     "Ines": (K[3], (90, 60, 40), "Hero"), "Bellman": (K[2], SILVER, "Stern"),
     "Marisol": (K[4], (40, 30, 25), "Hero"), "Harbourmaster": (K[5], SILVER, "Stern"),
+    "Des": (K[6], BLACKH, "Hero"), "Architect": (K[2], BLACKH, "Cold"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2028,7 +2085,7 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
             "Glitterbomb"]
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
-DISTRICT3 = ["Marisol", "Harbourmaster"]  # the Docks chain (2026-11-23): its own preview page
+DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect"]  # the Docks and Uptown chains (2026-11-23)
 _rest = [n for n in _rest if n not in DISTRICT3]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3]
