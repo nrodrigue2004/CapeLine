@@ -841,8 +841,12 @@ return {
 	-- swims up and down too (`swimVertical` of the swim speed, so the 3D speed stays inside the server's cap), Leap
 	-- rises, Down sinks. On the ground a lock turns the body to the target, so strafing and backpedalling circle it.
 	omni = {
-		flightAccel = 110, -- studs/s^2 toward the stick's velocity (cruise 60: a full reverse in about a second)
-		swoop = 0.8, -- a boost this close to the camera's look (dot) keeps the swooping turn (flight.turnRate)
+		-- (nate 2026-11-23, Everything Left 882: "flight needs to be omnidirecitonal", not turn-then-go): every flight
+		-- step, boosting too, eases straight to the stick's 3D way; the old swooping turn (a boost along the look
+		-- turning at flight.turnRate) is gone (swoop above any dot), and the eases are quicker
+		flightAccel = 170, -- studs/s^2 toward the stick's velocity (cruise 60: a full reverse in under a second; was 110)
+		boostFlightAccel = 300, -- the same while boosting, so a boost changes way at once (boost 120: about 0.8 s to reverse)
+		swoop = 2, -- a boost this close to the camera's look (dot) would keep the swooping turn: never (was 0.8)
 		face = 10, -- per second the body turns toward where it faces
 		faceMoveAt = 0.75, -- share of cruise speed forward past which a free flier faces its travel
 		lean = { forward = 28, side = 22, back = 18 },

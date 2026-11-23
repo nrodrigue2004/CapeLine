@@ -362,6 +362,17 @@ end
 
 local function squad(run: Run, track: Track, kind: string, n: number, at: Vector3, ring: number?): number
 	local got = 0
+	-- the robot cap (EL 881, Config.Story.waveCap): only the room left under the run's cap comes
+	local alive = 0
+	for id in track.enemies do
+		if EnemyService.alive(id) then
+			alive += 1
+		end
+	end
+	n = MissionRules.waveRoom(Config.Story.waveCap, alive, #run.members, n)
+	if n <= 0 then
+		return 0
+	end
 	-- (stability pass 2026-11-23: every robot on the point's own floor, MissionRules.ringSpot)
 	local function floorAt(x: number, z: number): number
 		return EnemyService.heightAt(x, z, at.Y + 3)
@@ -372,7 +383,7 @@ local function squad(run: Run, track: Track, kind: string, n: number, at: Vector
 		local cfg = Config.Enemies[kind]
 		local up = if cfg and cfg.flies then 6 else 0 -- (flyers start low: in reach, 2026-11-21; was 14)
 		-- a step's `dmg` scales its robots' hits (the Safehouse, nate 2026-11-21: "ive died like 6 times")
-		local opts = if track.st.dmg then { dmg = track.st.dmg } else nil
+		local opts = { dmg = track.st.dmg or Config.Story.waveCap.dmg }
 		local x, z = MissionRules.ringSpot(floorAt, at.X, at.Z, a, r)
 		if spawn(run, track, kind, Vector3.new(x, at.Y + up, z), opts) then
 			got += 1

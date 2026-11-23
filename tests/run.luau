@@ -8683,6 +8683,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
 (require :: any)("./weapon_ranks_test")({ test = test, check = check, Config = Config }); -- weapon ranks (nate 2026-11-21, "Mix")
 (require :: any)("./fair_flyer_test")({ test = test, check = check, Config = Config }); -- the Crane Trooper is fair to melee (2026-11-21)
+(require :: any)("./reach_test")({ test = test, check = check, Config = Config }); -- fights a hero can always finish (2026-11-23)
 (require :: any)("./side_content_test")({ test = test, check = check, Config = Config, world = world }); -- side-content: lore pages, mobility training, each side's own content
 (require :: any)("./balance_test")({ test = test, check = check, Config = Config });
 -- WP9: the HQ's WANTED poster and nemesis heads (own file, merges easily)

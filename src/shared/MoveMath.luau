@@ -176,7 +176,8 @@ function MoveMath.flightStep(
 	if input.omni and om and not swoop then
 		local dx, dz = tx - vx, tz - vz
 		local d = len2(dx, dz)
-		local rate = if tSpeed > 1e-3 then om.flightAccel else math.max(fl.decel, om.flightAccel)
+		local push = if boosting then om.boostFlightAccel or om.flightAccel else om.flightAccel
+		local rate = if tSpeed > 1e-3 then push else math.max(fl.decel, push)
 		local step = rate * dt
 		if d <= step then
 			vx, vz = tx, tz

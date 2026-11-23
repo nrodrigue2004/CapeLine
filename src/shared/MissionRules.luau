@@ -95,4 +95,17 @@ function MissionRules.ringSpot(
 	return cx + math.cos(a) * 1.5, cz + math.sin(a) * 1.5
 end
 
+-- How many of a wave's `want` robots may come now (nate 2026-11-23, Everything Left 881: "keep dying on the 3d
+-- mission because there are like 50 robots"): waves came on a clock whether or not the last were beaten, so a slow
+-- hold piled them up. A run keeps at most cap.alive robots up (cap.perHero more for each hero past the first);
+-- a wave only fills the room left, and none comes while fewer than cap.minRoom would fit (the next wave waits).
+function MissionRules.waveRoom(cap: any, alive: number, heroes: number, want: number): number
+	local most = cap.alive + cap.perHero * math.max(0, heroes - 1)
+	local room = most - alive
+	if room < (cap.minRoom or 1) then
+		return 0
+	end
+	return math.max(0, math.min(want, room))
+end
+
 return MissionRules

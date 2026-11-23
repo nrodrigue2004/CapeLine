@@ -3310,6 +3310,11 @@ return {
 
 	-- Act 1 (nate's lore, build plan step 5): minLevel and the order gate entry; first clears pay once. Levels,
 	-- minutes and rewards are the old Act 1's at the same index, so pacing and totals do not move.
+	-- the mission robot cap (nate 2026-11-23, Everything Left 881: "keep dying ... there are like 50 robots";
+	-- Shared.MissionRules.waveRoom): at most `alive` of a run's wave robots up at once (+`perHero` for each hero past
+	-- the first), a wave waits until `minRoom` fit, and every wave robot hits at `dmg` x (a superhero shrugs off
+	-- small fry; a step's own dmg wins)
+	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.7 },
 	missions = {
 		{
 			num = 1,
@@ -3398,7 +3403,7 @@ return {
 					points = 3,
 					seconds = 10,
 					radius = 12,
-					waves = { { "SparkDrone", 4 }, { "SparkDrone", 5 }, { "BurglarBot", 3 } },
+					waves = { { "SparkDrone", 3 }, { "SparkDrone", 3 }, { "BurglarBot", 2 } }, -- (was 4, 5, 3: EL 881)
 					waveGap = 14,
 					people = true, -- a person pinned under a girder at each ring (StoryFx; cosmetic)
 					text = "Get the people off the bridge",
