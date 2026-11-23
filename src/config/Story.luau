@@ -3339,6 +3339,23 @@ return {
 		noSkip = { scene = true },
 		lost = 150,
 	},
+	-- scene actors (missions lane 2026-11-23, nate's playtest: "the copy or radiant doesnt show up on the
+	-- cutscenes but they show up after it ends"; Shared.StoryPlan.sceneActor and sceneBodies, MissionService): a
+	-- camera beat whose focus is the spot a later step's fake, boss or evil twin spawns at (before the next scene or
+	-- choice) has that very robot standing there from its first tick, held (no AI, no hits, untouchable) facing the
+	-- party; the step adopts it. A person-style speaker with no body (`foes` have theirs; Lodestar where the beat
+	-- sets `lodestar`) stands `beside` studs off the focus, or at a layout point named `<who>At`, and a talk step
+	-- at that point keeps the same person. `comms`: [mission][stage] = { who = true }, a person who only calls in
+	-- that beat (no body). Patch, the insider, June and the Chairman are radio, Crane a broadcast, by style.
+	sceneActors = {
+		foes = { radiant = true, bulwark = true, skylance = true, copy = true },
+		comms = { [8] = { [9] = { lodestar = true } } }, -- The Line's end: "Come back to the safehouse"
+		beside = 7,
+		streamSeconds = 4, -- RequestStreamAroundAsync's wait for the focus at a beat's start
+		-- a side quest finale's scene (SideQuestService): its villain is held for the scene's seconds plus this
+		-- (the device waits for a quiet moment before it plays)
+		sideQuestWait = 3,
+	},
 	missions = {
 		{
 			num = 1,

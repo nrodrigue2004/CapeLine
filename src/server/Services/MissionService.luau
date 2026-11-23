@@ -129,6 +129,7 @@ type Track = {
 	people: { any }?,
 	-- Act 2 (2026-11-22): a boss step's script (Shared.FakeBoss on Config.Story.bossScripts[st.script])
 	fb: any?,
+	lodestarAt: { number }?, -- (scene actors) where a camera beat that names no spot stands Lodestar
 }
 
 type Run = {
@@ -147,6 +148,10 @@ type Run = {
 	stages: number,
 	tracks: { [string]: Track },
 	kept: { [number]: boolean }, -- a cracked fake held still through the next camera beat
+	-- scene actors (missions lane 2026-11-23): the fake, boss or twins a camera beat shows, held until their
+	-- step adopts them (keyed by that step), and the people it shows in person (keyed by speaker)
+	actors: { [any]: any },
+	bodies: { [string]: { model: Model, at: { number } } },
 	level: number,
 	entry: CFrame,
 	startedAt: number,
@@ -528,6 +533,7 @@ local function newTrack(key: string, lead: Player, st: any?): Track
 		prompts = nil,
 		people = nil,
 		fb = nil,
+		lodestarAt = nil,
 		done = st == nil,
 		stalled = false,
 		endAt = 0,
@@ -639,6 +645,9 @@ end
 -- The chase, boss and defeat steps' robots. A full server (Enemies.caps.perServer) builds none: the step
 -- waits (track.retry) and tickTrack tries again each tick, so a boss or a chase never skips; a defeat step
 -- fights the robots that came (need is how many). A switched-off type lets the story move on.
+-- (scene actors, below) a step takes the robot its camera beat showed
+local adopt: (Run, Track, any, Player?) -> number?
+
 local function robots(run: Run, track: Track)
 	local st = track.st
 	local l = run.layout
@@ -657,7 +666,9 @@ local function robots(run: Run, track: Track)
 		enabled = EnemySim.enabled(Config, st.enemy)
 	elseif k == "boss" then
 		local at = v3(l.points[st.at or "boss"] or l.points.boss) -- (Act 3: Hero Hall's three gates)
-		track.bossId = spawn(run, track, st.enemy, at, { hpMult = st.hpMult })
+		-- (scene actors: the robot the camera beat before showed standing here, held, is this boss)
+		local held = adopt(run, track, st)
+		track.bossId = held or spawn(run, track, st.enemy, at, { hpMult = st.hpMult })
 		if track.bossId then
 			got = 1
 			local b = EnemyService.get(track.bossId)
@@ -671,7 +682,7 @@ local function robots(run: Run, track: Track)
 				EnemyService.holdDash(track.bossId, true) -- no sidestepping away mid-combo
 			end
 			-- Act 3: a boss in its own look, name and title (Config.Story.dress: the gatekeepers' Mk II, Crane)
-			if st.dress then
+			if st.dress and not held then
 				EnemyService.dress(track.bossId, st.dress)
 			end
 			if st.adds then
@@ -785,6 +796,35 @@ local function promptAt(
 	return m
 end
 
+-- A person from their speaker card at point p, facing `face` (default: the way the party comes from, the pocket's
+-- spawn): its skin and hair colours, their Roblox catalog face and hair (Config.NpcLooks.cast), a shirt in their
+-- card colour (PLACEHOLDER ART: plain clothes until an outfit). Cosmetic: a failure returns nil and never blocks
+-- the story. A talk step's person and a camera beat's (scene bodies, below) are the same.
+local function personRig(run: Run, who: string, p: { number }, face: Vector3?): Model?
+	local sp = GuidePlan.speaker(Config, who)
+	if not sp then
+		return nil
+	end
+	local made: Model? = nil
+	pcall(function()
+		local pt = sp.portrait
+		local skin = Color3.fromRGB(pt.skin[1], pt.skin[2], pt.skin[3])
+		local hair = Color3.fromRGB(pt.hair[1], pt.hair[2], pt.hair[3])
+		local shirt = Color3.fromRGB(sp.color[1], sp.color[2], sp.color[3])
+			:Lerp(Color3.new(0.2, 0.2, 0.25), 0.35)
+		local rig = NpcRig.person(npcLayout, "Talk" .. who, shirt, Color3.fromRGB(50, 52, 64), skin, hair)
+		NpcRig.wearCast(rig, PeopleLooks.castPick(Config, who))
+		local from = run.layout.points.spawn or { p[1], p[2], p[3] + 10 }
+		local f = face or v3(from)
+		local d = Vector3.new(f.X - p[1], 0, f.Z - p[3])
+		local yaw = if d.Magnitude > 0.1 then math.atan2(-d.X, -d.Z) else 0
+		NpcRig.place(rig, CFrame.new(v3(p, -1.5)) * CFrame.Angles(0, yaw, 0))
+		rig.model.Parent = run.model
+		made = rig.model
+	end)
+	return made
+end
+
 local function startTalk(run: Run, track: Track, st: any)
 	local p = run.layout.points[st.at or "spawn"]
 	if not p then
@@ -793,27 +833,18 @@ local function startTalk(run: Run, track: Track, st: any)
 	end
 	local sp = GuidePlan.speaker(Config, st.who)
 	if st.npc ~= "lodestar" and sp then
-		-- the person, from their speaker card: its skin and hair colours, their Roblox catalog face and hair
-		-- (Config.NpcLooks.cast), a shirt in their card colour (PLACEHOLDER ART: plain clothes until an outfit);
-		-- Lodestar is drawn by each device, like in the camera beats
-		local pt = sp.portrait
-		local skin = Color3.fromRGB(pt.skin[1], pt.skin[2], pt.skin[3])
-		local hair = Color3.fromRGB(pt.hair[1], pt.hair[2], pt.hair[3])
-		local shirt = Color3.fromRGB(sp.color[1], sp.color[2], sp.color[3])
-			:Lerp(Color3.new(0.2, 0.2, 0.25), 0.35)
-		-- (cosmetic: a failure here never blocks the story; the prompt below still goes up)
-		pcall(function()
-			local rig =
-				NpcRig.person(npcLayout, "Talk" .. st.who, shirt, Color3.fromRGB(50, 52, 64), skin, hair)
-			table.insert(track.things, rig.model)
-			NpcRig.wearCast(rig, PeopleLooks.castPick(Config, st.who))
-			-- face the way the party comes from (the pocket's spawn)
-			local from = run.layout.points.spawn or { p[1], p[2], p[3] + 10 }
-			local d = Vector3.new(from[1] - p[1], 0, from[3] - p[3])
-			local yaw = if d.Magnitude > 0.1 then math.atan2(-d.X, -d.Z) else 0
-			NpcRig.place(rig, CFrame.new(v3(p, -1.5)) * CFrame.Angles(0, yaw, 0))
-			rig.model.Parent = run.model
-		end)
+		-- (Lodestar is drawn by each device, like in the camera beats.) A person the camera beat before showed
+		-- standing here is the same one (scene bodies): it stays, nothing pops
+		local b = run.bodies[st.who]
+		if b and b.at[1] == p[1] and b.at[2] == p[2] and b.at[3] == p[3] then
+			run.bodies[st.who] = nil
+			table.insert(track.things, b.model)
+		else
+			local m = personRig(run, st.who, p)
+			if m then
+				table.insert(track.things, m)
+			end
+		end
 	end
 	promptAt(run, track, p, "Talk", if sp then sp.name else "", 0, function(): boolean
 		if track.talkAt then
@@ -893,6 +924,233 @@ local function startCarry(run: Run, track: Track, st: any)
 	track.need = math.max(1, n)
 	if n == 0 then
 		track.have = 1
+	end
+end
+
+---------------------------------------------------------------------------
+-- Scene actors (missions lane 2026-11-23; nate's playtest: "the copy or radiant doesnt show up on the cutscenes but
+-- they show up after it ends"; Config.Story.sceneActors, StoryPlan.sceneActor and sceneBodies). A camera beat that
+-- looks at the spot a later step's fake, boss or evil twins spawn at builds them as the beat starts, on that spot,
+-- in their own look, health and dress, held (EnemyService.hold: no AI, no damage, untouchable) facing the party;
+-- the step adopts the same robots and lets them go. The people the beat shows in person with nothing else to draw
+-- them stand beside the focus (or at their own `<who>At` point, where a talk step keeps them); Lodestar is drawn
+-- by each device at the spot the state packet names. Every member's device is asked to stream in the focus.
+---------------------------------------------------------------------------
+
+local SA = S.sceneActors
+
+-- Where a fake, boss or twin step's robot stands (its camera beat uses the very same spot)
+local function actorSpot(run: Run, st: any): Vector3?
+	local l = run.layout
+	if st.kind == "boss" then
+		local p = l.points[st.at or "boss"] or l.points.boss -- (Act 3: Hero Hall's three gates)
+		return p and v3(p)
+	end
+	local p = l.points[st.at or "boss"]
+	return p and v3(p, 2)
+end
+
+-- Each hero's own copy round the twin step's point
+local function twinSpot(at: Vector3, i: number): Vector3
+	local a = i * 2.1
+	return at + Vector3.new(math.cos(a) * 8, 0, math.sin(a) * 8)
+end
+
+-- Where the party stands (what the held actors face): the members' middle, else the pocket's spawn
+local function partyAt(run: Run): Vector3?
+	local sum, n = Vector3.zero, 0
+	for _, h in run.heroes do
+		local p = HeroService.position(h)
+		if p then
+			sum += p
+			n += 1
+		end
+	end
+	if n > 0 then
+		return sum / n
+	end
+	local s = run.layout.points.spawn
+	return if s then v3(s) else nil
+end
+
+local function dropActors(run: Run, before: number?)
+	for st, a in run.actors do
+		if before == nil or a.stage < before then
+			for _, id in a.ids do
+				EnemyService.remove(id)
+			end
+			run.actors[st] = nil
+		end
+	end
+end
+
+local function dropBodies(run: Run)
+	for who, b in run.bodies do
+		b.model:Destroy()
+		run.bodies[who] = nil
+	end
+end
+
+-- The step takes its held actor (a twin: that member's own): it gets its AI back and counts as the step's robot
+adopt = function(run: Run, track: Track, st: any, player: Player?): number?
+	local a = run.actors[st]
+	if not a then
+		return nil
+	end
+	local id: number? = nil
+	if st.kind == "twin" then
+		id = player and a.twins[player]
+		if player then
+			a.twins[player] = nil
+		end
+	else
+		id = a.ids[1]
+	end
+	if id then
+		local at = table.find(a.ids, id)
+		if at then
+			table.remove(a.ids, at)
+		end
+	end
+	if #a.ids == 0 then
+		run.actors[st] = nil
+	end
+	if not (id and EnemyService.alive(id)) then
+		return nil
+	end
+	EnemyService.hold(id, false)
+	track.enemies[id] = true
+	return id
+end
+
+local function sceneActors(run: Run, track: Track, face: Vector3?)
+	local keys = if track.key == "both" then { "hero", "villain" } else { track.key }
+	for _, side in keys do
+		local lead = leadFor(run, side)
+		local story = lead and StoryService.story(lead)
+		local j, s = nil, nil
+		if lead then
+			j, s = StoryPlan.sceneActor(Config, run.num, run.stage, side, if story then story.choices else {})
+		end
+		local at = s and actorSpot(run, s)
+		if s and j and at and not run.actors[s] then
+			-- one robot for the spot: the other side's own copy of the same step shares it
+			local sig = s.kind .. ":" .. tostring(s.enemy) .. ":" .. tostring(s.at)
+			local twin = nil
+			for _, o in run.actors do
+				if o.sig == sig then
+					twin = o
+				end
+			end
+			if twin then
+				run.actors[s] = twin
+			else
+				local a = { st = s, stage = j, sig = sig, ids = {}, twins = {} }
+				run.actors[s] = a
+				if s.kind == "twin" then
+					local key = if StoryPlan.shared(Config, run.num, j) then "both" else side
+					for i, p in membersOf(run, key) do
+						local id = EnemyService.spawnTwin(p, twinSpot(at, i), run.foeLevel, TAG - run.pocket)
+						if id then
+							if run.foeHp ~= 1 then
+								EnemyService.tune(id, { hpMult = run.foeHp }) -- (Heroic: the twin's health too)
+							end
+							a.twins[p] = id
+							table.insert(a.ids, id)
+						end
+					end
+				else
+					local id = EnemyService.spawnAt(s.enemy, at, run.foeLevel, TAG - run.pocket)
+					if id then
+						local hpMult = (s.hpMult or 1) * run.partyHp -- (as spawn: more health per player)
+						local dmg = if s.kind == "fake" then s.dmg else nil
+						if hpMult ~= 1 or dmg then
+							EnemyService.tune(id, { hpMult = hpMult, dmgMult = dmg })
+						end
+						if s.kind == "boss" and s.dress then
+							EnemyService.dress(id, s.dress) -- (Act 3: its own look from the first frame)
+						end
+						table.insert(a.ids, id)
+					end
+				end
+				for _, id in a.ids do
+					EnemyService.setPhase(id, run.phase)
+					EnemyService.hold(id, true, face)
+				end
+			end
+		end
+	end
+end
+
+-- Beside the focus: off to one side of the line from the focus to the party, on the floor there
+local function besideFocus(focus: { number }, face: Vector3?, n: number): { number }
+	local f = v3(focus)
+	local to = if face then Vector3.new(face.X - f.X, 0, face.Z - f.Z) else Vector3.zero
+	local dir = if to.Magnitude > 0.5 then to.Unit else Vector3.new(0, 0, 1)
+	local side = dir:Cross(Vector3.new(0, 1, 0)) * (if n % 2 == 1 then 1 else -1)
+	local p = f + side * SA.beside * (1 + (n - 1) // 2) + dir * 2
+	local floor = EnemyService.heightAt(p.X, p.Z, f.Y + 3)
+	local y = if floor and math.abs(floor - f.Y) < 12 then floor + 0.5 else f.Y
+	return { p.X, y, p.Z }
+end
+
+local function sceneBodies(run: Run, track: Track, st: any, face: Vector3?)
+	local l = run.layout
+	local focus = l.points[st.focus or "spawn"]
+	local keys = if track.key == "both" then { "hero", "villain" } else { track.key }
+	local want: { [string]: boolean } = {}
+	local n = 0
+	for _, side in keys do
+		local lead = leadFor(run, side)
+		local story = lead and StoryService.story(lead)
+		if lead then
+			for _, who in StoryPlan.sceneBodies(Config, run.num, run.stage, st, side, story and story.choices) do
+				if not want[who] then
+					want[who] = true
+					n += 1
+					local at = l.points[who .. "At"] or (who == "lodestar" and l.points.lodestar) or nil
+					if not at and focus then
+						at = besideFocus(focus, face, n)
+					end
+					if at then
+						if who == "lodestar" then
+							track.lodestarAt = at -- each device draws him (StoryFx), as at `lodestar`
+						elseif not run.bodies[who] then
+							local m = personRig(run, who, at, face)
+							if m then
+								run.bodies[who] = { model = m, at = at }
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	-- a person from an earlier beat this one does not show goes
+	for who, b in run.bodies do
+		if not want[who] then
+			b.model:Destroy()
+			run.bodies[who] = nil
+		end
+	end
+end
+
+local function startScene(run: Run, track: Track, st: any)
+	if run.m.custom then
+		return
+	end
+	local face = partyAt(run)
+	sceneActors(run, track, face)
+	sceneBodies(run, track, st, face)
+	-- the focus streamed in on every member's device (a mission pocket is far from where they were)
+	local f = if st.focus == "fake" then keptPos(run) else run.layout.points[st.focus or "spawn"]
+	if f then
+		local pos = v3(f)
+		for _, p in membersOf(run, track.key) do
+			task.spawn(pcall, function()
+				p:RequestStreamAroundAsync(pos, SA.streamSeconds)
+			end)
+		end
 	end
 end
 
@@ -996,13 +1254,15 @@ local function startStep(run: Run, track: Track)
 			end
 		end
 	elseif k == "fake" then
-		track.fakeId = spawn(
-			run,
-			track,
-			st.enemy,
-			v3(l.points[st.at or "boss"], 2),
-			{ hpMult = st.hpMult, dmg = st.dmg }
-		)
+		-- (scene actors: the fake the camera beat before showed standing here, held, is this one)
+		track.fakeId = adopt(run, track, st)
+			or spawn(
+				run,
+				track,
+				st.enemy,
+				v3(l.points[st.at or "boss"], 2),
+				{ hpMult = st.hpMult, dmg = st.dmg }
+			)
 		if not track.fakeId then
 			track.have = 1 -- the fake is switched off: the story moves on
 		else
@@ -1018,15 +1278,11 @@ local function startStep(run: Run, track: Track)
 		local at = v3(l.points[st.at or "boss"], 2)
 		local n = 0
 		for i, p in membersOf(run, track.key) do
-			local a = i * 2.1
-			local id = EnemyService.spawnTwin(
-				p,
-				at + Vector3.new(math.cos(a) * 8, 0, math.sin(a) * 8),
-				run.foeLevel,
-				TAG - run.pocket
-			)
+			-- (scene actors: the copy the camera beat before showed, held, is this hero's twin)
+			local held = adopt(run, track, st, p)
+			local id = held or EnemyService.spawnTwin(p, twinSpot(at, i), run.foeLevel, TAG - run.pocket)
 			if id then
-				if run.foeHp ~= 1 then
+				if run.foeHp ~= 1 and not held then
 					EnemyService.tune(id, { hpMult = run.foeHp }) -- (Heroic: the twin's health too)
 				end
 				track.enemies[id] = true
@@ -1048,6 +1304,8 @@ local function startStep(run: Run, track: Track)
 		startFind(run, track, st)
 	elseif k == "carry" then
 		startCarry(run, track, st)
+	elseif k == "scene" then
+		startScene(run, track, st)
 	end
 	-- "choice" waits in tickTrack(): the prompt goes up once the step starts; "scene" runs on the clock
 end
@@ -1099,12 +1357,22 @@ startStage = function(run: Run)
 	if not keep then
 		dropKept(run) -- a cracked fake stays only through the camera beat right after it
 	end
+	dropActors(run, run.stage) -- (scene actors: one whose step was passed by never comes)
 	for key, st in plan do
 		run.tracks[key] = newTrack(key, leads[key] or run.player, st or nil)
 	end
 	for _, t in run.tracks do
 		startStep(run, t)
 		phaseTrack(run, t)
+	end
+	-- (scene bodies) a person a camera beat showed stays through the next beats and into a talk at their spot
+	local talkOrScene = false
+	for _, t in run.tracks do
+		local k = t.st and t.st.kind
+		talkOrScene = talkOrScene or k == "scene" or k == "talk"
+	end
+	if not talkOrScene then
+		dropBodies(run)
 	end
 end
 
@@ -1941,7 +2209,7 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 	end
 	if st.kind == "scene" then
 		out.focus = if st.focus == "fake" then keptPos(run) else run.layout.points[st.focus or "spawn"]
-		out.lodestar = if st.lodestar then run.layout.points[st.lodestar] else nil
+		out.lodestar = if st.lodestar then run.layout.points[st.lodestar] else track.lodestarAt
 		out.seen = sceneSeen(run, track) or nil -- lore step 7: SKIP shows when every hero here saw it
 		-- Act 2 (2026-11-22): the Old Grounds' hologram replay stands at `holo` (StoryFx draws it)
 		out.holo = if st.holo then run.layout.points[st.holo] else nil
@@ -2058,6 +2326,8 @@ end
 local function release(run: Run)
 	cleanStage(run)
 	dropKept(run)
+	dropActors(run)
+	dropBodies(run)
 	if busy[run.pocket] == run then
 		busy[run.pocket] = nil
 		EnemyService.usePocket(run.pocket, nil)
@@ -2294,6 +2564,8 @@ local function begin(
 		stages = if m.custom then #m.steps else StoryPlan.stages(Config, num),
 		tracks = {},
 		kept = {},
+		actors = {},
+		bodies = {},
 		level = level,
 		entry = entries[player] or (root0 and root0.CFrame) or CFrame.new(),
 		startedAt = os.clock(),
@@ -2662,6 +2934,7 @@ function MissionService.jumpStage(player: Player, n: number)
 		return
 	end
 	dropKept(run)
+	dropActors(run)
 	run.stage = n
 	startStage(run)
 	sendState(run)

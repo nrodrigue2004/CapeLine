@@ -720,7 +720,17 @@ local function showTalk(t: { [string]: any })
 			end
 		end
 		if step.scene then
-			CinemaClient.playScene(step.scene)
+			-- (scene actors: a finale's scene goes round its villain's spot, `at`)
+			local at = t.at
+			CinemaClient.playScene(
+				step.scene,
+				if type(at) == "table"
+						and type(at[1]) == "number"
+						and type(at[2]) == "number"
+						and type(at[3]) == "number"
+					then at
+					else nil
+			)
 		end
 		return
 	end

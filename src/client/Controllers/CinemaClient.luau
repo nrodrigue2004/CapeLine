@@ -259,14 +259,15 @@ function CinemaClient.hurt()
 	end
 end
 
--- A device-started scene from Config.Cinema.scenes, its shots placed round the hero
-function CinemaClient.playScene(id: string): (boolean, string?)
+-- A device-started scene from Config.Cinema.scenes, its shots placed round the hero, or round `at` (scene actors,
+-- missions lane 2026-11-23: a side quest finale's scene goes round its villain's spot, where the server holds it)
+function CinemaClient.playScene(id: string, at: { number }?): (boolean, string?)
 	local def = Config.Cinema.scenes[id]
 	local r = root()
 	if not def or not def.client or not r then
 		return false, "none"
 	end
-	local p = r.Position
+	local p = if at then Vector3.new(at[1], at[2], at[3]) else r.Position
 	return CinemaClient.play({
 		owner = "client",
 		key = id,

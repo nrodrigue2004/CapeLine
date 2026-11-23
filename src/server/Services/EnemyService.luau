@@ -263,6 +263,32 @@ function EnemyService.holdDash(id: number, on: boolean)
 	end
 end
 
+-- A scene actor (missions lane 2026-11-23, MissionService): on, it stands still with no AI, deals no damage and
+-- no hero can touch it, facing `face`; off, it gets back what it had (its AI, its damage, touchable)
+function EnemyService.hold(id: number, on: boolean, face: Vector3?)
+	local e = sim.byId[id]
+	if not (e and e.alive) then
+		return
+	end
+	if on then
+		if not e.heldWas then
+			e.heldWas = { scripted = e.scripted, dmgMult = e.dmgMult }
+		end
+		e.scripted = true
+		e.dmgMult = 0
+		e.untouchable = true
+		e.vx, e.vz = 0, 0
+		if face and (face.X - e.x) ^ 2 + (face.Z - e.z) ^ 2 > 0.01 then
+			e.yaw = math.atan2(-(face.X - e.x), -(face.Z - e.z)) -- EnemySim's yawTo
+		end
+	elseif e.heldWas then
+		e.scripted = e.heldWas.scripted
+		e.dmgMult = e.heldWas.dmgMult
+		e.untouchable = nil
+		e.heldWas = nil
+	end
+end
+
 function EnemyService.untouchable(id: number): boolean
 	local e = sim.byId[id]
 	return e ~= nil and e.untouchable == true
