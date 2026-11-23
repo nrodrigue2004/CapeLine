@@ -14,6 +14,10 @@ local Controllers = script.Controllers
 local Fx = script.Fx
 local Ui = script.Ui
 
+-- Studio only, first of all: every error on screen as it happens (nate 2026-11-23, no Output panel for him)
+local ErrorBox = require(script.Controllers.ErrorBox)
+task.spawn(ErrorBox.init)
+
 local QualityController = require(Controllers.QualityController)
 local CityProps = require(Controllers.CityProps)
 local PocketDecor = require(Controllers.PocketDecor)

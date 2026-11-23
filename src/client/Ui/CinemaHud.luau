@@ -96,6 +96,12 @@ local function setBars(on: boolean)
 end
 
 local function buildBars()
+	-- (nate 2026-11-23: "why is there a black bar at the top of every cutscene") the bars ride their own full-bleed
+	-- screen: under CinemaHud's safe insets the top bar hung below Roblox's top bar with the world showing above it,
+	-- a lone strip instead of a letterbox. Edge to edge, both bars match.
+	local edge = Kit.screen("CinemaBars", 6)
+	edge.ScreenInsets = Enum.ScreenInsets.None
+	edge.IgnoreGuiInset = true
 	for i = 1, 2 do
 		local bar = Kit.frame({
 			Name = if i == 1 then "LetterTop" else "LetterBottom",
@@ -107,7 +113,7 @@ local function buildBars()
 			Visible = false,
 			ZIndex = 30,
 		})
-		bar.Parent = gui
+		bar.Parent = edge
 		table.insert(bars, bar)
 	end
 	skip = Kit.button({
