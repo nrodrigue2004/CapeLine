@@ -643,6 +643,17 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Farmland chain): Thistledown Farm, Farmer Clem's barn on the
+		-- south Farmland rings (the same rule as the Old Grange). Its id sorts after every older site.
+		ZoneThistle = {
+			name = "THISTLEDOWN FARM",
+			district = "Farmland",
+			farm = "barn",
+			near = { 300, 1800 }, -- south of the hub, far from Furrow Farm, the King's Acre and the Old Grange
+			reach = 900,
+			apart = { "Homestead", "KingsAcre", "ZoneGrange" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1482,6 +1493,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Know-It-All Grin", -- Roblox catalog face
 					hair = "Blonde Spiked Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Crop Circles' finale (Lane B, 2026-11-23): Barnaby Glimmer, the Saucerman, host of the TV show
+		-- "They're Here!", in a silver sequin showman's jacket with an alien-head badge and a flying saucer on the
+		-- back. Over the Interceptor's frame (his saucer rig flies), on the Light path (spotlights and beams).
+		Saucerman = {
+			name = "The Saucerman",
+			title = "Star Of They're Here",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 190, 195, 210 },
+				eye = { 110, 255, 130 },
+				suit = { 185, 190, 205 },
+				trim = { 25, 25, 30 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 12, -- violet
+				colors = { 19, 22, 6 }, -- silver, black, lime
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Shiny Teeth", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair (a TV host's quiff)
 				},
 				tints = {},
 				mats = {},
@@ -3072,6 +3118,43 @@ return {
 					visage = "Freckled Grin", -- Roblox catalog face
 					hair = "Loose White Anime Side Buns", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Clem = {
+			name = "FARMER CLEM",
+			anchor = "site",
+			site = "ZoneThistle",
+			color = { 255, 120, 100 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Nothing here for a new hero yet, friend. Come back when the city knows your name.",
+				villain = "This is an honest farm. Come back when the valley's heard of you.",
+			},
+			portrait = {
+				bg = { 110, 40, 35 },
+				skin = { 225, 180, 140 },
+				hair = { 230, 230, 230 },
+				shape = "lines",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 3,
+				hair = 18, -- white
+				colors = { 1, 10, 16 }, -- red, blue, brown
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Wide Brim",
+					feet = "Sneakers",
+					visage = "Good Intentioned", -- Roblox catalog face
+					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
+				},
+				hairless = true, -- no catalog hair comes in his white: bald under his hat
 				tints = {},
 				mats = {},
 			},
@@ -11423,6 +11506,230 @@ return {
 							who = "gullking",
 							hero = "All hail the Gull King! My flock will peck you to pieces, hero! Metaphorically!",
 							villain = "Egg thieves! The flock never forgets! Neither do I!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Farmland chain): The Crop Circles. Crop circles appear in
+		-- the Farmland's wheat every night, lights hum over the fields and the cows hide in the barns. Half the
+		-- valley packs up and leaves. Farmer Clem won't budge. The twist lands at step 4: the "UFOs" are camera
+		-- drones, and the invasion is a hoax staged by Barnaby Glimmer, host of the TV show "They're Here!", for
+		-- the biggest live finale in TV history. The Vigil calm the valley, guard Clem's barn and take the proof
+		-- to the city; the Dread Syndicate loot the empty farmhouses, rob his trailer and sell his props. Both face
+		-- the Saucerman in his flying saucer rig over the fields.
+		{
+			id = "CropCircles",
+			bit = 43,
+			name = "The Crop Circles",
+			layer = "district",
+			district = "Farmland",
+			giver = "Clem",
+			site = "ZoneThistle",
+			unlock = { story = 3, level = 13 }, -- after Act 1's third mission, past the Farmland's level floor
+			villain = { name = "THE SAUCERMAN", title = "STAR OF THEY'RE HERE" },
+			reward = { share = 3, title = "UFO Spotter" },
+			blurb = {
+				hero = "Crop circles every night, lights over the fields, and the whole valley is packing up.",
+				villain = "The valley thinks aliens are coming, and the farmhouses stand empty. Help yourself.",
+			},
+			lines = {
+				offer = {
+					hero = "Lights in the sky, circles in my wheat, and my cows won't leave the barn. Help me, friend?",
+					villain = "Half the valley ran from the lights. Empty farmhouses, full of stuff. Want in?",
+				},
+				resume = {
+					hero = "The lights are back over the fields. Let's go.",
+					villain = "The valley's dark and empty tonight. Let's go.",
+				},
+				done = {
+					hero = "No more lights, the neighbours are coming home, and the cows are out in the sun. Thank you, friend.",
+					villain = "His show's cancelled and his props are yours. Now leave my farm be, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Farmer Clem at Thistledown Farm
+				{
+					hero = { kind = "talk", text = "Meet Farmer Clem at Thistledown Farm" },
+					villain = { kind = "talk", text = "Get Farmer Clem's tip at Thistledown Farm" },
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "Clem",
+							hero = "Every night, a new circle in my wheat and lights humming overhead. Half my neighbours have run off.",
+							villain = "Folks are fleeing the farms since the lights started. Empty houses, doors wide open.",
+						},
+						{
+							who = "patch",
+							hero = "Lights over the fields right now, and robots flattening the wheat! Go!",
+							villain = "The lights are up and the farmhouses are empty. Now's your chance. Go!",
+						},
+					},
+				},
+				-- 2. The wheat flatteners / the empty farmhouses
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the robots flattening the wheat",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab the valuables from three empty farmhouses",
+					},
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "saucerman",
+							text = "People of Earth! Your farms are OURS! Ahem. Was that scary enough? Do it again, louder.",
+						},
+					},
+				},
+				-- 3. The farm lad on the barn roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the farm lad down from the barn roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the invasion's script",
+					},
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "Clem",
+							hero = "Young Ollie climbed onto the barn roof to film the lights, and now he's stuck! Get him down!",
+							villain = "That bot's carrying pages of some script. Aliens don't need scripts. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: a TV hoax
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the camera lenses on the UFOs",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the script to a rival TV station in town",
+					},
+					at = "ZoneThistle",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Those UFOs are camera drones, all from one TV crew! The whole invasion is a hoax!",
+							villain = "The script's for They're Here, Barnaby Glimmer's alien show. The invasion is staged!",
+						},
+						{
+							who = "Clem",
+							hero = "Barnaby Glimmer? That TV fella? He's scaring my whole valley half to death for his ratings!",
+							villain = "Glimmer! Then the money for his big finale is sitting in his trailer up the road.",
+						},
+					},
+				},
+				-- 5. Guard the barn / hold the trailer roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Clem's barn while the cows are led out",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties Glimmer's trailer",
+					},
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "saucerman",
+							hero = "You're RUINING my shot! Somebody get that hero out of frame!",
+							villain = "My finale budget! That was for the giant mothership!",
+						},
+					},
+				},
+				-- 6. The stagehand / the props
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the stagehand who quit Glimmer's crew",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the three alien costumes from his set",
+					},
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "patch",
+							hero = "A stagehand walked off Glimmer's set this morning. He saw the whole hoax. Find him!",
+							villain = "His alien costumes are worth a fortune to collectors. Three of them. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the stagehand's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his camera drones to your buyer with the costumes",
+					},
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has pulled his show. But Glimmer's in a saucer rig over the fields, and he's going live anyway.",
+							villain = "The costumes are sold and his show's pulled. He's in a saucer rig over the fields, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Saucerman over the fields
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Saucerman",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Saucerman before he scares off the valley",
+						villainText = "Topple the Saucerman and steal his show",
+					},
+					villain = "same",
+					at = "ZoneThistle",
+					lines = {
+						{
+							who = "saucerman",
+							hero = "Live from Earth! Tonight the aliens WIN, and the ratings go through the ROOF!",
+							villain = "Thieves on my set? CUT! Security, beam them UP!",
 						},
 					},
 				},

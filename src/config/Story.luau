@@ -7076,6 +7076,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Crop Circles: Barnaby Glimmer, the Saucerman (Farmland district chain, 2026-11-23)
+			saucerman = {
+				name = "THE SAUCERMAN",
+				color = { 120, 255, 140 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 60, 40 },
+					skin = { 240, 205, 180 },
+					hair = { 120, 90, 220 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8615,6 +8629,7 @@ return {
 			["Old Hand"] = 50, -- level 38
 			["Pack Leader"] = 51, -- side quest chain: The Lost Pets (Suburbs, 2026-11-23)
 			["Gull Chaser"] = 52, -- side quest chain: The Gull Raids (Coast, 2026-11-23)
+			["UFO Spotter"] = 53, -- side quest chain: The Crop Circles (Farmland, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

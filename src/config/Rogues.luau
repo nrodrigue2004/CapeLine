@@ -456,6 +456,13 @@ return {
 			phase = 1,
 			blurb = "A shut-down bird showman whose robot gulls raid the whole coast.",
 		},
+		{
+			id = "Saucerman",
+			bit = 103,
+			chain = "CropCircles",
+			phase = 1,
+			blurb = "A TV showman who fakes an alien invasion over the farms for ratings.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -611,6 +618,7 @@ return {
 			Static = 114909792471408,
 			KennelKing = 71151262612714,
 			GullKing = 135034267308477,
+			Saucerman = 95017375670779,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

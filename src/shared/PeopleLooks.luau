@@ -68,6 +68,7 @@ PeopleLooks.SPEAKERS = {
 	static = "Static",
 	kennelking = "KennelKing",
 	gullking = "GullKing",
+	saucerman = "Saucerman",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
