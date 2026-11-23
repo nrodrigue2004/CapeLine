@@ -190,10 +190,10 @@ function BuildingService.hit(
 	end
 	if dmg >= D.structure.chunkCost then -- basic hits chip quietly (no crater, cracks or running citizens)
 		impact(center, radius, kind or 2)
-		-- a heavy hit at the ground digs a crater there (fix-destroy: CraterService, terrain or part ground)
-		if n == 0 or kind == 1 then
-			CraterService.blast(center, radius, dmg, phase, light)
-		end
+		-- a heavy hit at the ground digs a crater there (fix-destroy: CraterService, terrain or part ground); one
+		-- beside a wall digs the street at its foot too (2026-11-23: it used to only crack the wall). CraterService
+		-- says no when the hit is up a wall or on a roof.
+		CraterService.blast(center, radius, dmg, phase, light)
 		-- citizens near any big hit run too, wreckable building or not
 		BuildingService.Danger:Fire(center.X, center.Z, radius + 20, 4)
 	elseif n > 0 then

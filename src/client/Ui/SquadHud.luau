@@ -9,6 +9,8 @@
 --   visit their HQ; the owner's card says ACCEPT or NO for 30 s. VISITING YOUR HQ lists your visitors with
 --   KICK; while you visit, a LEAVE HQ row tops the panel and LEAVE HQ sits in the top row. Fixed text only
 --   (Config.Hq.visit.text).
+-- * Everything Left 357: FRIENDS IN OTHER SERVERS under the server list: your Roblox friends in other Capeline
+--   servers with how full each is; JOIN (open, with room) asks on JoinHud's confirm card, then hops there.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +24,7 @@ local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local SquadClient = require(script.Parent.Parent.Controllers.SquadClient)
 local HqClient = require(script.Parent.Parent.Controllers.HqClient) -- WP12: visits
+local LinkClient = require(script.Parent.Parent.Controllers.LinkClient) -- Everything Left 357: friends elsewhere
 
 local SquadHud = {}
 
@@ -284,10 +287,50 @@ local function drawPanel()
 		note("Nobody else is free to invite right now.")
 	end
 	note(VT.hint)
+	-- Everything Left 357: friends in other Capeline servers, JOIN when their server is open with room (the confirm
+	-- card asks first); a private, reserved or full server is listed without it
+	local LT = Config.Servers.text
+	order += 1
+	local fh = Kit.label({
+		Text = LT.heading,
+		Size = UDim2.new(1, -8, 0, 26),
+		LayoutOrder = order,
+		TextColor3 = Kit.color.gold,
+		maxText = 20,
+	})
+	fh.Parent = body
+	if not LinkClient.loaded then
+		note("Looking for your friends...")
+	elseif not LinkClient.on then
+		note(LT.off)
+	elseif #LinkClient.friends == 0 then
+		note(LT.none)
+	else
+		for _, f in LinkClient.friends do
+			local text = string.format(LT.row, f.name or "?")
+				.. "  "
+				.. string.format(LT.count, f.count or 0, f.max or 0)
+			if f.state == "open" then
+				row(text, LT.join, function()
+					LinkClient.askFriend(f)
+				end)
+			else
+				row(
+					string.format(LT.row, f.name or "?")
+						.. "  "
+						.. (if f.state == "full" then LT.fullRow else LT.privateRow),
+					nil,
+					nil,
+					Kit.color.muted
+				)
+			end
+		end
+	end
 end
 
 function SquadHud.open()
 	panel.Visible = true
+	LinkClient.refresh() -- Everything Left 357: the friends in other servers, fresh
 	drawPanel()
 end
 
@@ -538,6 +581,7 @@ function SquadHud.init()
 			answerVisit(false)
 		end)
 	end)
+	LinkClient.Changed:Connect(drawPanel)
 	HqClient.VisitorsChanged:Connect(function()
 		leaveButton.Visible = HqClient.visiting() ~= nil
 		drawPanel()

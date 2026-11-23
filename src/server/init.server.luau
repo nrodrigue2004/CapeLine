@@ -93,13 +93,15 @@ local CreatorService = require(Services.CreatorService)
 local HqService = require(Services.HqService)
 local HallService = require(Services.HallService) -- hero-hall: Crane's Hero Hall
 local HangoutService = require(Services.HangoutService) -- EL 737: the city's hangouts
-local PlotService = require(Services.PlotService) -- EL 487: the weekly villain plot
 local VisitService = require(Services.VisitService) -- WP12: visit a friend's HQ
 local ShopService = require(Services.ShopService)
 local RepService = require(Services.RepService) -- lore step 12: the city remembers
 local PurchaseService = require(Services.PurchaseService)
 local SettingsService = require(Services.SettingsService)
 local SquadService = require(Services.SquadService)
+local TeleportHub = require(Services.TeleportHub) -- Everything Left 357, 501: joins and party hops
+local ServerLink = require(Services.ServerLink) -- Everything Left 356: talk between servers
+local PlotService = require(Services.PlotService) -- Everything Left 487: the weekly villain plot
 local WeaponService = require(Services.WeaponService)
 local DailyService = require(Services.DailyService) -- WP1: the daily login streak and daily quests
 local PromoService = require(Services.PromoService) -- WP10: the group-join piece and creator codes
@@ -199,13 +201,15 @@ boot("CreatorService", CreatorService.init)
 boot("HqService", HqService.init)
 boot("HallService", HallService.init) -- hero-hall: the Hall's prompts, lifts, dummies, Burst Test, launch pad
 boot("HangoutService", HangoutService.init) -- EL 737: the diner, the bar, the rec room and Crane Tower's lobby
-boot("PlotService", PlotService.init) -- EL 487: the weekly villain plot (Config.Plots)
 boot("VisitService", VisitService.init) -- WP12: after HqService (it draws the copies) and GuardService
 boot("ShopService", ShopService.init)
 boot("RepService", RepService.init) -- lore step 12: reputation tiers, side rewards, the city's reactions
 boot("PurchaseService", PurchaseService.init)
 boot("SettingsService", SettingsService.init)
 boot("SquadService", SquadService.init)
+boot("TeleportHub", TeleportHub.init) -- after SquadService (the party helper reads squads)
+boot("ServerLink", ServerLink.init) -- after NewsService and TeleportHub
+boot("PlotService", PlotService.init) -- after PassService and EventService; before DataService (the roll on load)
 boot("WeaponService", WeaponService.init)
 boot("DailyService", DailyService.init) -- WP1: before DataService (a loaded profile counts the day)
 boot("PromoService", PromoService.init) -- WP10: before DataService (a loaded profile checks the group)

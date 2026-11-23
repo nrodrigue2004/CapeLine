@@ -137,6 +137,9 @@ local SettingsClient = require(Controllers.SettingsClient)
 local SquadClient = require(Controllers.SquadClient)
 local SettingsMenu = require(Ui.SettingsMenu)
 local SquadHud = require(Ui.SquadHud)
+local LinkClient = require(Controllers.LinkClient) -- Everything Left 356, 357: other servers and joins
+local JoinHud = require(Ui.JoinHud) -- Everything Left 357: the confirm card, boss alert and teleport cover
+local PlotClient = require(Controllers.PlotClient) -- Everything Left 487: the weekly villain plot
 local Radar = require(Ui.Radar)
 local MainMenu = require(Ui.MainMenu)
 local PhotoMode = require(Ui.PhotoMode)
@@ -300,6 +303,7 @@ do
 	CombatClient.HitConfirm:Connect(Popups.fought)
 end
 MapScreen.init()
+PlotClient.init() -- before WorldHud and the Journal (they read it)
 WorldHud.init()
 CreatorScreen.init()
 WeaponRack.init()
@@ -323,7 +327,9 @@ TravelClient.init()
 SettingsClient.init()
 SquadClient.init()
 SettingsMenu.init()
+LinkClient.init()
 SquadHud.init()
+JoinHud.init()
 Radar.init()
 MainMenu.init()
 PhotoMode.init()

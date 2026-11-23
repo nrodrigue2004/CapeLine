@@ -3,10 +3,17 @@
 -- with the side it serves (SideQuestService: a giver whose chains are all one side's, Duchess Vanta for the
 -- Syndicate); on a device of the other side its parts, decals, signs and talk prompt are switched off (local only:
 -- the model stays on the server and shows again if this hero's side changes). Event-driven, no per-frame work.
+-- (2026-11-22) A model may also be for one point of this hero's story (attributes StoryWho and StoryShown, from a
+-- giver's `story`): Lodestar's diner booth while he lives, Patch's relay there once he is gone (The Core on).
 
 local CollectionService = game:GetService("CollectionService")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local StoryPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryPlan"))
 local State = require(script.Parent.Parent.State)
+local StoryClient = require(script.Parent.StoryClient)
 
 local SideOnly = {}
 
@@ -16,9 +23,27 @@ local function mySide(): string
 	return if State.hero and State.hero.side == "villain" then "villain" else "hero"
 end
 
--- Show or hide one thing for this device's side
+-- Where this hero's story is for one guide: "gone" once the guide's `gone.from` mission is next (or every
+-- mission is done), else "alive"; "alive" until the Journal's state has come
+local function storyPoint(who: string): string
+	local guide = Config.Story.guides[who]
+	local from = guide and guide.gone and guide.gone.from
+	local j = StoryClient.journal
+	if not from or not j then
+		return "alive"
+	end
+	local nxt = StoryPlan.nextMission(Config, { missions = j.missions or 0 }) or (#Config.Story.missions + 1)
+	return if nxt >= from then "gone" else "alive"
+end
+SideOnly.storyPoint = storyPoint
+
+-- Show or hide one thing for this device's side (and story point)
 local function apply(m: Instance)
 	local hide = m:GetAttribute(TAG) ~= nil and m:GetAttribute(TAG) ~= mySide()
+	local who = m:GetAttribute("StoryWho")
+	if type(who) == "string" and m:GetAttribute("StoryShown") ~= storyPoint(who) then
+		hide = true
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.LocalTransparencyModifier = if hide then 1 else 0
@@ -75,6 +100,17 @@ function SideOnly.init()
 		if now ~= last then
 			last = now
 			applyAll()
+		end
+	end)
+	-- (2026-11-22) the story moved past a guide's last mission: swap the givers that follow it
+	local lastPoint = storyPoint("lodestar")
+	StoryClient.Changed:Connect(function(what)
+		if what == "journal" then
+			local now = storyPoint("lodestar")
+			if now ~= lastPoint then
+				lastPoint = now
+				applyAll()
+			end
 		end
 	end)
 end

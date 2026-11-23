@@ -74,6 +74,9 @@ function LootTable.roll(config: any, rng: RngLike, source: string, ctx: { [strin
 			pity.legendary += 1
 		end
 	end
+	if src.upgrade and rng:next() < src.legendary then
+		out[1] = "Legendary" -- a Heroic finale's roll (Config.Loot storyHeroicFinale): no pity, gated below
+	end
 	if src.boss then
 		local hasEpic = false
 		for _, tier in out do

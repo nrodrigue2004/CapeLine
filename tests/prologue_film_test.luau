@@ -1,5 +1,5 @@
 -- The prologue as a pre-rendered film (EL 831, nate 2026-11-23: "Pre-rendered video"; art/blender/prologue_film.py,
--- Config.PrologueFilm, Shared.FilmCues, Fx.PrologueVideo, OpeningService's OpeningAct 10-12). What this proves
+-- Config.PrologueFilm, Shared.FilmCues, Fx.PrologueVideo, OpeningService's OpeningAct 11-13). What this proves
 -- headless: the cues fit the film (branches back to back, taps and the choice inside their branch, in order), each
 -- side hears its own lines in time order from known speakers, the other side's branch is jumped over, the server
 -- holds the beats for the film and ends it on the descent, and nothing plays until a video id is set.
@@ -79,8 +79,8 @@ return function(T: any)
 		)
 		local rem = fs.readFile("src/shared/Remotes.luau")
 		check(
-			string.find(rem, 'OpeningAct = { dir = "C2S", schema = { n(1, 12) }', 1, true) ~= nil,
-			"acts 10 to 12"
+			string.find(rem, 'OpeningAct = { dir = "C2S", schema = { n(1, 13) }', 1, true) ~= nil,
+			"acts 11 to 13"
 		)
 		local hud = fs.readFile("src/client/Ui/StoryHud.luau")
 		check(

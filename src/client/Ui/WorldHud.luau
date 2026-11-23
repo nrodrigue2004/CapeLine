@@ -4,6 +4,8 @@
 --   running events, each with a progress bar and the time left. An incident shows its current step's line
 --   (Config.Incidents); a contract its radar and clock; anything Heroic (Config.Heroic) is tagged HEROIC in
 --   the Heroic colour.
+-- * Everything Left 487: the weekly villain plot's row (PLOT: name, both sides' stages, your side's bar) for a few
+--   seconds after your own points or a new stage (Ui.PlotHud.row).
 -- * Markers in the world: incidents (blue Vigil, red Syndicate) within 450 studs, events and the boss.
 -- * Boss: a countdown banner from T minus 60 s, then the shared HP bar with the phase marks, the time left
 --   and the hero's own tier and rank. The result card shows for 5 s (tap to close).
@@ -30,6 +32,7 @@ local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local Dismiss = require(script.Parent.Dismiss) -- fix-hud
 local Shapes = require(script.Parent.Shapes)
+local PlotHud = require(script.Parent.PlotHud) -- Everything Left 487: the weekly plot's tracker row
 local State = require(script.Parent.Parent.State)
 local WorldClient = require(script.Parent.Parent.Controllers.WorldClient)
 local JuiceFx = require(script.Parent.Parent.Fx.JuiceFx)
@@ -291,6 +294,13 @@ local function refreshTracker()
 				{ "circle", "incident", IncidentPlan.like(Config.Incidents, inc.tid) }
 			)
 		end
+	end
+	-- Everything Left 487: the weekly villain plot's row, a few seconds after your points or a new stage
+	local pTitle, pSub, pFrac, pSide = PlotHud.row()
+	if pTitle and pSub and n < shownRows then
+		n += 1
+		shownKeys["plot"] = true
+		setRow(rows[n], pTitle, pSub, pFrac or 0, sideColor(if pSide == "s" then "villain" else "hero"), nil)
 	end
 	for i = n + 1, MAX_ROWS do
 		rows[i].Visible = false

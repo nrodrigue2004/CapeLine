@@ -249,12 +249,95 @@ function SideQuestPlan.visible(chain: any, devOn: boolean): boolean
 	return not chain.dev or devOn
 end
 
--- The chains a giver offers
-function SideQuestPlan.byGiver(Config: any, giver: string): { any }
+---------------------------------------------------------------------------
+-- After a giver is gone (missions lane 2026-11-22): a chain's `gone` overlay
+---------------------------------------------------------------------------
+-- A chain whose giver leaves the story (The Last Partner: Lodestar, from The Core on; Config.Story.guides
+-- .lodestar.gone.from) carries `gone = { who, giver, blurb?, lines?, steps = { [i] = { lines?, scene?, hero?,
+-- villain? } } }`. For a hero whose story is past that point, lens() is the chain as they play it: another giver,
+-- its own offer/resume/done lines, each listed step's lines and scene replaced, and goal texts swapped (a step's
+-- hero/villain there give only { text }). Everything else (id, bit, kinds, sites, rewards) is the chain's own.
+
+-- Is this chain's `gone` overlay in force for this story?
+function SideQuestPlan.isGone(Config: any, chain: any, story: any?): boolean
+	local G = chain and chain.gone
+	if not G or type(story) ~= "table" then
+		return false
+	end
+	local guide = Config.Story.guides[G.who]
+	local from = guide and guide.gone and guide.gone.from
+	if not from then
+		return false
+	end
+	local nxt = StoryPlan.nextMission(Config, story) or (#Config.Story.missions + 1)
+	return nxt >= from
+end
+
+local lensCache: { [any]: any } = {}
+
+local function overlayGoal(goal: any, over: any): any
+	if type(over) ~= "table" or type(goal) ~= "table" then
+		return goal
+	end
+	local g = table.clone(goal)
+	for k, v in over do
+		g[k] = v
+	end
+	return g
+end
+
+-- The chain as this story plays it (the chain itself unless its `gone` overlay is in force)
+function SideQuestPlan.lens(Config: any, chain: any, story: any?): any
+	if not SideQuestPlan.isGone(Config, chain, story) then
+		return chain
+	end
+	local got = lensCache[chain]
+	if got then
+		return got
+	end
+	local G = chain.gone
+	local out = table.clone(chain)
+	out.giver = G.giver or chain.giver
+	out.blurb = G.blurb or chain.blurb
+	out.lines = G.lines or chain.lines
+	out.steps = {}
+	for i, step in chain.steps do
+		local o = G.steps and G.steps[i]
+		if o then
+			local st = table.clone(step)
+			st.lines = o.lines or step.lines
+			st.scene = o.scene or step.scene
+			local hero = SideQuestPlan.goal(step, "hero")
+			if o.hero then
+				st.hero = overlayGoal(hero, o.hero)
+			end
+			if o.villain then
+				st.villain = overlayGoal(SideQuestPlan.goal(step, "villain"), o.villain)
+			elseif step.villain == "same" then
+				st.villain = "same"
+			end
+			out.steps[i] = st
+		else
+			out.steps[i] = step
+		end
+	end
+	out.lensed = true
+	lensCache[chain] = out
+	return out
+end
+
+-- Who gives this chain to this story (the `gone` overlay's giver once its first giver is gone)
+function SideQuestPlan.giverOf(Config: any, chain: any, story: any?): string
+	return SideQuestPlan.lens(Config, chain, story).giver
+end
+
+-- The chains a giver offers (c: the character asking, so a chain whose giver is gone is offered by its new one)
+function SideQuestPlan.byGiver(Config: any, giver: string, c: any?): { any }
 	local out = {}
-	for _, c in Q(Config).chains do
-		if c.giver == giver then
-			table.insert(out, c)
+	for _, chain in Q(Config).chains do
+		local who = if c then SideQuestPlan.giverOf(Config, chain, c.story) else chain.giver
+		if who == giver then
+			table.insert(out, chain)
 		end
 	end
 	return out
@@ -426,6 +509,8 @@ function SideQuestPlan.journal(Config: any, c: any, level: number, side: string,
 					why = why,
 					n = if type(n) == "number" then n else nil,
 					after = if why == "after" then n else nil,
+					-- (2026-11-22) who gives it to this hero now (The Last Partner after Lodestar is gone)
+					giver = SideQuestPlan.giverOf(Config, chain, c.story),
 				})
 			end
 		end
@@ -444,7 +529,7 @@ function SideQuestPlan.talkPick(
 	devOn: boolean
 ): (any?, string)
 	local open = nil
-	for _, chain in SideQuestPlan.byGiver(Config, giver) do
+	for _, chain in SideQuestPlan.byGiver(Config, giver, c) do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st = SideQuestPlan.state(Config, c, chain, level, side)
 			if st == "active" then
@@ -472,7 +557,7 @@ function SideQuestPlan.giverWhy(
 	devOn: boolean
 ): (string?, any)
 	local done, any = true, false
-	for _, chain in SideQuestPlan.byGiver(Config, giver) do
+	for _, chain in SideQuestPlan.byGiver(Config, giver, c) do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
 			if st == "locked" and why ~= "side" and why ~= "origin" then

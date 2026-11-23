@@ -1175,12 +1175,22 @@ local function refresh(player: Player)
 	local chain, idx = nil, nil
 	if c then
 		chain, idx = SideQuestPlan.pinned(Config, c)
+		-- (2026-11-22) the chain as this hero plays it (The Last Partner after Lodestar is gone: Patch's relay)
+		if chain then
+			chain = SideQuestPlan.lens(Config, chain, c.story)
+		end
 	end
-	-- (or a side that changed: another character slot on the same chain and step)
+	-- (or a side that changed: another character slot on the same chain and step; chains compare by id, since a
+	-- squadmate's group may be another hero's view of the same chain)
 	if
 		g
 		and not g.test
-		and (g.chain ~= chain or g.idx ~= idx or g.members[player] ~= StoryService.side(player))
+		and (
+			chain == nil
+			or g.chain.id ~= chain.id
+			or g.idx ~= idx
+			or g.members[player] ~= StoryService.side(player)
+		)
 	then
 		leave(player)
 		g = nil
@@ -1469,7 +1479,19 @@ local function talk(player: Player, giverId: string)
 		and goal
 		and goal.st.kind == "talk"
 		and not goal.done
-		and (goal.st.giver or g.chain.giver) == giverId
+		and (
+			(goal.st.giver or g.chain.giver) == giverId
+			-- (2026-11-22) or this hero's own giver for the chain (a squadmate's Lodestar, your Patch relay)
+			or (
+				goal.st.giver == nil
+				and SideQuestPlan.giverOf(
+						Config,
+						SideQuestPlan.byBit(Config, g.chain.bit) or g.chain,
+						c.story
+					)
+					== giverId
+			)
+		)
 	then
 		setHave(g, goal, 1)
 		-- (the step's own lines follow from setHave; this only tells the device its press was heard)
@@ -1478,6 +1500,7 @@ local function talk(player: Player, giverId: string)
 	end
 	local chain, kind =
 		SideQuestPlan.talkPick(Config, c, giverId, hero.level, StoryService.side(player), devOn())
+	-- (2026-11-22) the lines the device plays are the chain as this hero sees it (StoryHud lenses it the same way)
 	if chain and kind == "resume" then
 		SideQuestPlan.resume(c, chain)
 		StoryService.changed(player)
@@ -1758,6 +1781,13 @@ local function placeGivers()
 				model:SetAttribute("SideOnly", only)
 				CollectionService:AddTag(model, "SideOnly")
 			end
+			-- (2026-11-22) a giver for one point of the story (Lodestar alive, or his booth's relay once he is gone):
+			-- the devices whose story is elsewhere hide it the same way (Controllers.SideOnly)
+			if gv.story then
+				model:SetAttribute("StoryWho", gv.story.who)
+				model:SetAttribute("StoryShown", gv.story.shown)
+				CollectionService:AddTag(model, "SideOnly")
+			end
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.ActionText = "Talk"
 			prompt.ObjectText = gv.name
@@ -1778,7 +1808,13 @@ local function placeGivers()
 				end
 			end)
 			givers[id] = { pos = pos }
-			where[id] = { math.floor(px), math.floor(pz), only } -- side-content: the side it serves (nil: both)
+			-- side-content: the side it serves (nil: both); 2026-11-22: and the story point it is shown at
+			where[id] = {
+				math.floor(px),
+				math.floor(pz),
+				only,
+				if gv.story then gv.story.who .. ":" .. gv.story.shown else nil,
+			}
 		end
 	end
 	-- the map's giver markers (positions only; the Journal's rows say which chains are open)

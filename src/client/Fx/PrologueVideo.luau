@@ -7,9 +7,9 @@
 --   and whenever the video has not loaded within `load` s.
 -- * Config.PrologueFilm (generated with the film, so nothing can drift): the side's branch (the hero's SHIELD or the
 --   villain's SMASH; the other side's is skipped by a seek), the taps (the video holds on the frame until the press:
---   QteHud's prompt, its key, a tap or a click), the Ceremony's choice card over its frame (OpeningAct 11; the
+--   QteHud's prompt, its key, a tap or a click), the Ceremony's choice card over its frame (OpeningAct 12; the
 --   server's card, StoryHud draws it), and every line cued to the video's own time (GuideHud.timeline).
--- * SKIP (a prologue seen before) ends the film at once; the film's end (or SKIP) is OpeningAct 12.
+-- * SKIP (a prologue seen before) ends the film at once; the film's end (or SKIP) is OpeningAct 13.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -155,7 +155,7 @@ local function finish()
 	end
 	r.ended = true
 	QteHud.hide()
-	Net.send("OpeningAct", 12)
+	Net.send("OpeningAct", 13)
 	-- out of the film's white flash into the world
 	local g, w, vf = gui, white, frame
 	if w then
@@ -220,7 +220,7 @@ local function start(side: string, seen: boolean)
 		skipBtn.Visible = seen
 	end
 	cinemaBars(false)
-	Net.send("OpeningAct", 10)
+	Net.send("OpeningAct", 11)
 	return true
 end
 
@@ -311,7 +311,7 @@ local function tick()
 		r.asked = true
 		r.askedAt = os.clock()
 		hold()
-		Net.send("OpeningAct", 11)
+		Net.send("OpeningAct", 12)
 		return
 	end
 	if r.asked and r.askedAt then

@@ -1991,6 +1991,16 @@ function HeroAnim.sampleKeys(keys: { Key }, t: number, dur: number, loop: boolea
 	return { k[2], k[3], k[4], k[5] }
 end
 
+-- The time to sample a mode clip at: a looping clip runs on the clock, a one-shot one (the flip, the vault, a bound)
+-- from when the mode began (2026-11-23: the clock's time was always past a one-shot's end)
+function HeroAnim.modeTime(name: string, clock: number, elapsed: number): number
+	local clip = C[name]
+	if clip and not clip.loop then
+		return math.max(0, elapsed)
+	end
+	return clock
+end
+
 function HeroAnim.sample(name: string, t: number): Angles
 	local clip = C[name]
 	local out: Angles = {}

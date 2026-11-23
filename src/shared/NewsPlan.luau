@@ -38,13 +38,21 @@ NewsPlan.KINDS = {
 	-- WP5: a Suspicious Hero unmasked in the street (the Vigil exposes it; the Syndicate spreads the panic)
 	"fakeVigil",
 	"fakeSyndicate",
+	-- Everything Left 487, the weekly villain plot (Config.Plots): a = the plot's num for plotStart, num * 10 +
+	-- the stage for plotVigil / plotSyndicate, PlotRules.packNews for plotNow (the bar)
+	"plotStart",
+	"plotVigil",
+	"plotSyndicate",
+	"plotNow",
 }
 NewsPlan.CODE = {} :: { [string]: number }
 for i, k in NewsPlan.KINDS do
 	NewsPlan.CODE[k] = i
 end
 
-export type Fact = { k: number, t: number?, n: number?, a: number?, at: number? }
+-- x = 1: a fact from another server (Everything Left 356, ServerLink): its line starts with news.farPrefix and it
+-- never flashes
+export type Fact = { k: number, t: number?, n: number?, a: number?, at: number?, x: number? }
 
 -- The thing a fact is about, from config only (a boss, a fake, a mission's name, a count). A world boss's
 -- arrival names it with its title (the name card's: "RUSTJAW PRIME, THE JUNKYARD TITAN")
@@ -88,13 +96,51 @@ local function thing(Config: any, kind: string, a: number?): string?
 			end
 		end
 		return nil
+	elseif kind == "plotStart" or kind == "plotVigil" or kind == "plotSyndicate" or kind == "plotNow" then
+		-- Everything Left 487: the plot's name (and a stage, or both sides' stages) from Config.Plots
+		local num, stage = n, 0
+		if kind == "plotVigil" or kind == "plotSyndicate" then
+			num, stage = n // 10, n % 10
+		elseif kind == "plotNow" then
+			num = n // 100
+		end
+		local plot
+		for _, p in Config.Plots.plots do
+			if p.num == num then
+				plot = p
+			end
+		end
+		if not plot then
+			return nil
+		end
+		if kind == "plotStart" then
+			return plot.headline
+		elseif kind == "plotNow" then
+			return string.format(
+				"%s: VIGIL STAGE %d, SYNDICATE STAGE %d",
+				string.upper(plot.name),
+				(n // 10) % 10,
+				n % 10
+			)
+		end
+		if stage < 1 or stage > #Config.Plots.stages then
+			return nil
+		end
+		return string.format("%s (STAGE %d)", string.upper(plot.name), stage)
 	end
 	return ""
 end
 
 -- Does this kind name a hero?
 function NewsPlan.named(kind: string): boolean
-	return kind ~= "boss" and kind ~= "bossAway" and kind ~= "sideStart" and kind ~= "sideDraw"
+	return kind ~= "boss"
+		and kind ~= "bossAway"
+		and kind ~= "sideStart"
+		and kind ~= "sideDraw"
+		and kind ~= "plotStart"
+		and kind ~= "plotVigil"
+		and kind ~= "plotSyndicate"
+		and kind ~= "plotNow"
 end
 
 -- A fact's line (nil for a bad fact): the template with the hero's name and the thing put in
@@ -103,7 +149,9 @@ function NewsPlan.text(Config: any, fact: Fact, name: string?): string?
 	if not kind then
 		return nil
 	end
-	local tpl = Config.Cinema.news.templates[kind]
+	local N = Config.Cinema.news
+	local farTpl = if fact.x == 1 then N.farTemplates[kind] else nil
+	local tpl = farTpl or N.templates[kind]
 	local th = thing(Config, kind, fact.a)
 	if not tpl or th == nil then
 		return nil
@@ -119,13 +167,16 @@ function NewsPlan.text(Config: any, fact: Fact, name: string?): string?
 	out = string.gsub(out, "%%t", function()
 		return thingText
 	end)
+	if fact.x == 1 and not farTpl then
+		out = N.farPrefix .. out
+	end
 	return out
 end
 
 -- Does it also flash on every HUD (toast + corner TV)?
 function NewsPlan.flash(Config: any, fact: Fact): boolean
 	local kind = NewsPlan.KINDS[fact.k]
-	return kind ~= nil and Config.Cinema.news.flash[kind] == true
+	return kind ~= nil and fact.x ~= 1 and Config.Cinema.news.flash[kind] == true
 end
 
 function NewsPlan.feed(): { Fact }
@@ -144,6 +195,7 @@ function NewsPlan.push(Config: any, feed: { Fact }, fact: Fact, now: number): bo
 			and f.t == fact.t
 			and f.n == fact.n
 			and f.a == fact.a
+			and f.x == fact.x
 			and now - (f.at or 0) < N.repeatGap
 		then
 			return false

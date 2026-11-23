@@ -9,6 +9,8 @@
 --   canJoin: who a mission may pull in with its leader (loaded, standing, free).
 --   partyLevels: the levels the sidekick and mentor pay reads (only members still in the run).
 --   markSeen: a camera beat counts as seen when the run moves off it (never as it starts).
+--   ringSpot: where a squad's robot stands round its step's point, on that point's own floor (stability pass
+--     2026-11-23: Uneasy Truce's roof fight put every robot on the street or the next roofs, off the tracker's count).
 
 local MissionRules = {}
 
@@ -64,6 +66,33 @@ end
 -- beat re-entered at its own start is not seen yet), and never while a returning account's menu holds it.
 function MissionRules.markSeen(from: string, to: string, cut: boolean, hold: boolean): boolean
 	return cut and not hold and from ~= to
+end
+
+-- A squad robot's spot round a step's point (cx, cz) at angle a and radius r (stability pass 2026-11-23): the
+-- ring spot when its floor is the point's own floor (within tol studs), else the same angle closer in, down to the
+-- point itself. floorAt(x, z) is the floor a robot would stand on there (the server's EnemyService.heightAt; a wall
+-- or the next building reads its roof). Without this, a ring of 20 to 28 studs round a roof point (Uneasy Truce's
+-- contact, The Signal's tower top) or near a wall (Most Wanted's station, the Old Grounds' props) put robots on
+-- the street, the next roof or inside a wall: the tracker counted them but nobody could reach them.
+MissionRules.RING_TRIES = { 1, 0.66, 0.4, 0.2 }
+function MissionRules.ringSpot(
+	floorAt: (number, number) -> number,
+	cx: number,
+	cz: number,
+	a: number,
+	r: number,
+	tol: number?
+): (number, number)
+	local base = floorAt(cx, cz)
+	local t = tol or 3
+	for _, k in MissionRules.RING_TRIES do
+		local x, z = cx + math.cos(a) * r * k, cz + math.sin(a) * r * k
+		if math.abs(floorAt(x, z) - base) <= t then
+			return x, z
+		end
+	end
+	-- (a hair apart, so the robots spread out from the point itself)
+	return cx + math.cos(a) * 1.5, cz + math.sin(a) * 1.5
 end
 
 return MissionRules

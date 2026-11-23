@@ -7,7 +7,8 @@ local BossMath = {}
 
 -- (1 + 0.1 x (L - 1)): the same level scale robots use
 local function levelScale(Config: any, level: number): number
-	return 1 + Config.Enemies.scale.hpPerLevel * (level - 1)
+	local s = Config.Boss.scale or Config.Enemies.scale -- (world bosses keep their own scale, 2026-11-23)
+	return 1 + s.hpPerLevel * (level - 1)
 end
 
 -- Max HP: (60,000 + 4,000 per hero near at the start) at level 20, scaled to the median level, minus the

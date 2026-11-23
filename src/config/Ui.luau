@@ -330,6 +330,10 @@ return {
 			nameCard = { pri = "news", life = 4, stale = 4, fightOk = true }, -- CinemaHud: boss, place, event cards
 			squadInvite = { pri = "social", life = 31, fightOk = true, important = "card" }, -- SquadHud: JOIN / NO, Config.Squad.inviteLife
 			visitAsk = { pri = "social", life = 31, fightOk = true, important = "card" }, -- SquadHud: ACCEPT / NO, Config.Hq.visit.askLife
+			-- Everything Left 357: JoinHud's confirm card (JOIN / NO, Config.Servers.join.confirmLife; from your own tap, so
+			-- it may show in a fight) and the world boss alert from another server (Config.Servers.alert.life; not in a fight)
+			joinConfirm = { pri = "social", life = 21, fightOk = true, important = "card" },
+			bossFar = { pri = "news", life = 21, stale = 30 },
 			-- fix-hud (nate, gaps7: "need a way to get rid of popups"): every card has a short life now, and an X
 			contestVote = { pri = "social", fightOk = true, important = "card", noTap = true }, -- ContestHud: the stars card (its X; closes when the vote does)
 			drones = { pri = "info", life = 12 }, -- HqHud: COLLECT (going away by itself or its X collects too)

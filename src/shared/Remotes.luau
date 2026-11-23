@@ -220,11 +220,17 @@ local Remotes: { [string]: RemoteDef } = {
 	OpeningState = { dir = "S2C" }, -- { step, t, target, side, left, the scene's points }: the Ceremony prologue
 	-- 1 the Spark fires, 2 skip a camera beat (replays only), 3 Create First, 4 play the prologue (main menu),
 	-- 5 the exposition is over (watched or skipped; fix-flow 2026-11-19), 6 replay the prologue (the Journal)
-	OpeningAct = { dir = "C2S", schema = { n(1, 12) }, rate = 4, burst = 6 }, -- 7: the suit snapped (prologue-cine); 8 a prompt is up, 9 down (first-30); 10 the prologue film plays, 11 its choice frame, 12 it ended (EL 831)
+	OpeningAct = { dir = "C2S", schema = { n(1, 13) }, rate = 4, burst = 6 }, -- 7: the suit snapped (prologue-cine); 8 a prompt is up, 9 down (first-30); 10 the Heroic replay (2026-11-22); 11 the prologue film plays, 12 its choice frame, 13 it ended (EL 831)
 	OpeningIntro = { dir = "S2C" }, -- { replay, stage }: play the intro film on the stage (else the comic page), then send OpeningAct 5
 	-- (2026-11-22: every act's missions, up to the save's 24 mission bits; it was 2 to 6, so the Journal could not
 	-- start an Act 2 mission)
-	MissionEnter = { dir = "C2S", schema = { n(2, 24), n(0, 1000000, true) }, rate = 0.2, burst = 2 },
+	-- (3rd, optional: 1 a Heroic replay, Config.Heroic.story; 2026-11-22)
+	MissionEnter = {
+		dir = "C2S",
+		schema = { n(2, 24), n(0, 1000000, true), n(0, 1, true) },
+		rate = 0.2,
+		burst = 2,
+	},
 	MissionLeave = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
 	MissionState = { dir = "S2C" }, -- { num, step, steps, side, kind, text, have, need, t, points, target, focus }, 2 Hz
 	-- missions lane (2026-11-20): a talk began (its fixed lines play) or a find spot was done (its line plays):
@@ -494,6 +500,20 @@ local Remotes: { [string]: RemoteDef } = {
 	PromoGroup = { dir = "C2S", schema = {}, rate = 0.2, burst = 2 },
 	PromoState = { dir = "S2C" },
 	PromoResult = { dir = "S2C" },
+	-- Everything Left 356, 357: other servers (ServerLink, TeleportHub). LinkOpen: ask for the friends in other
+	-- servers (the squad panel); LinkJoin: kind (1 a friend: their user id; 2 a boss alert: its ticket) after the
+	-- confirm card. LinkFriends ({ on, list = { u, name, state, count, max } }), LinkAlert ({ boss, ticket, life })
+	-- and LinkTeleport ({ state = "going" | "retry" | "failed" | "arrived", ... }): S2C. Only numbers go up.
+	LinkOpen = { dir = "C2S", schema = {}, rate = 0.5, burst = 3 },
+	LinkJoin = { dir = "C2S", schema = { n(1, 2), n(1, 2 ^ 52) }, rate = 0.5, burst = 2 },
+	LinkFriends = { dir = "S2C" },
+	LinkAlert = { dir = "S2C" },
+	LinkTeleport = { dir = "S2C" },
+	-- Everything Left 487: the weekly villain plot (PlotService). PlotOpen: ask for the bar; PlotClaim: take what
+	-- is owed (the server decides). PlotState: the bar, your points and what is owed (S2C).
+	PlotOpen = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
+	PlotClaim = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
+	PlotState = { dir = "S2C" },
 }
 
 return Remotes

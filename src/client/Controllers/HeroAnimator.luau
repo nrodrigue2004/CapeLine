@@ -68,6 +68,7 @@ type Rig = {
 	modeFrom: string?,
 	modeTo: string?,
 	modeAt: number,
+	modeFromAt: number?,
 	action: Action?,
 	frame: number,
 	-- the held weapon's ready stance (HeroAnim.holdClip): the clip, how much of it shows, the carried weapon's id
@@ -512,15 +513,22 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		want = HeroAnimator.cineMode -- the prologue's directed move (prologue-cine): its own pose, not the mode's
 	end
 	if want ~= r.modeTo then
-		r.modeFrom, r.modeTo, r.modeAt = r.modeTo, want, now
+		r.modeFrom, r.modeTo, r.modeFromAt, r.modeAt = r.modeTo, want, r.modeAt, now
 	end
 	local wTo = math.clamp((now - r.modeAt) / HeroAnim.modeBlend, 0, 1)
 	if wTo >= 1 then
 		r.modeFrom = nil
 	end
 	local clipNow = now - modeLag
-	local from = if r.modeFrom then HeroAnim.sample(r.modeFrom, clipNow) else nil
-	local to = if r.modeTo then HeroAnim.sample(r.modeTo, clipNow) else nil
+	-- a one-shot mode clip (the flip, the vault, a bound) plays from its own start; a looping one runs on the clock
+	-- (2026-11-23, nate: "the ctrl flip isnt even a flip": the flip was read at the clock's time, always past its end,
+	-- so it showed its last key, a whole turn back to upright, and never turned at all)
+	local from = if r.modeFrom
+		then HeroAnim.sample(r.modeFrom, HeroAnim.modeTime(r.modeFrom, clipNow, now - (r.modeFromAt or 0)))
+		else nil
+	local to = if r.modeTo
+		then HeroAnim.sample(r.modeTo, HeroAnim.modeTime(r.modeTo, clipNow, now - r.modeAt))
+		else nil
 	-- the held state (guard, carry, charge-up, revive...) fades in and out like the stance, and hides it
 	local dtHold = math.clamp(now - r.holdLast, 0, 0.1)
 	r.holdLast = now

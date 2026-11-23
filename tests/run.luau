@@ -145,8 +145,16 @@ test("formulas: power, health, damage, caps", function()
 	near(Formulas.critChance(Config, 600), 0.5, 1e-6, "crit chance 600 Precision = 50% (cap)")
 	near(Formulas.ccMultiplier(Config, 1e9), 0.5, 1e-6, "CC floor 0.5")
 	check(Formulas.enemyHealth(Config, "SparkDrone", 1) == 100, "Spark Drone 100 HP at level 1")
-	check(Formulas.enemyHealth(Config, "SparkDrone", 11) == 200, "Spark Drone doubles at zone level 11")
-	near(Formulas.enemyDamage(Config, "SparkDrone", 1), 12, 1e-6, "Spark Drone shot = (20 + 4) x 0.5")
+	check(
+		Formulas.enemyHealth(Config, "SparkDrone", 11) == 160,
+		"Spark Drone x1.6 at zone level 11 (6% a level since the 2026-11-23 superhero pass)"
+	)
+	near(
+		Formulas.enemyDamage(Config, "SparkDrone", 1),
+		6,
+		1e-6,
+		"Spark Drone shot = (10 + 2) x 0.5 (superhero pass)"
+	)
 end)
 
 test("remotes: every schema is valid and checks its arguments", function()
@@ -2214,7 +2222,7 @@ test("M2: populate mixes the robot kinds and keeps ground robots on streets", fu
 	check(EnemySim.count(sim) <= Config.Enemies.caps.perServer, "cap holds")
 end)
 
-test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 to 3 s", function()
+test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 1.2 to 3 s", function()
 	local hp = Formulas.enemyHealth(Config, "BurglarBot", 10)
 	local power = Formulas.power(Config, 10)
 	for _, set in AB.sets do
@@ -2237,7 +2245,7 @@ test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 t
 			local t = hp / dps(cls)
 			-- Push Wave is a cone that hits a crowd, so it is the slowest on one target
 			local most = if a.shape == "cone" then 3.8 else 3.2
-			check(t >= 1.6 and t <= most, string.format("%s %s kills a L10 Burglar in %.1f s", set, cls, t))
+			check(t >= 1.0 and t <= most, string.format("%s %s kills a L10 Burglar in %.1f s", set, cls, t))
 		end
 	end
 	check(
@@ -2245,7 +2253,8 @@ test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 t
 		"a Blaster never out-tanks a Bruiser"
 	)
 	local zapT = hp / (Formulas.damage(Config, power, AB.list.ZapBolt.coeff, "Elemental") / 0.5)
-	check(zapT >= 2 and zapT <= 3, string.format("Blaster Zap: %.2f s (spec 2 to 3)", zapT))
+	-- (2026-11-23 superhero pass: spec 2 to 3 s -> 1.5 to 2.5 before the power bonus, notes/Decisions.md)
+	check(zapT >= 1.5 and zapT <= 2.5, string.format("Blaster Zap: %.2f s (1.5 to 2.5)", zapT))
 	-- total coefficient of one use (channels and fields add up their ticks)
 	local function total(a: any): number
 		local n = 1
@@ -8649,6 +8658,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./comic_art_test")({ test = test, check = check, Config = Config });
 (require :: any)("./act2_test")({ test = test, check = check, Config = Config });
 (require :: any)("./act3_test")({ test = test, check = check, Config = Config });
+(require :: any)("./heroic_test")({ test = test, check = check, Config = Config });
 (require :: any)("./hairfit_test")({ test = test, check = check, Config = Config }); -- the hair fit pass: explicit catalog picks
 (require :: any)("./fit_test")({ test = test, check = check, Config = Config }); -- pt-fit: pieces and weapons on Roblox's own body
 (require :: any)("./flow_test")({ test = test, check = check, Config = Config, place = process.args[1] }); -- fix-flow
@@ -12850,7 +12860,7 @@ do
 		-- no free text: the server sends ids only and the device builds every line
 		local ns = readFile("src/server/Services/NewsService.luau")
 		check(
-			string.find(ns, "return { k = f.k, t = f.t, n = f.n, a = f.a, g =", 1, true) ~= nil,
+			string.find(ns, "return { k = f.k, t = f.t, n = f.n, a = f.a, x = f.x, g =", 1, true) ~= nil,
 			"facts are ids"
 		)
 		check(
@@ -14257,7 +14267,7 @@ test(
 				'NewsService.post("double", player)',
 				'NewsService.post("doubleDown", ev.target)',
 				"EventPlan.rarePay(EC, credits, renown)",
-				"PassRules.eventWeights(Config, os.time()),\n\t\t\t\trareAllowed,", -- lore step 12 adds sideAllowed
+				"EventService.weights(PassRules.eventWeights(Config, os.time())),\n\t\t\t\trareAllowed,", -- lore step 12 adds sideAllowed; EL 487 the plot's tilt
 				"player.Idled:Connect",
 				"OpeningService.running(player)",
 				"MissionService.runOf(player) ~= nil",
@@ -23436,6 +23446,11 @@ end
 (require :: any)("./bounty_test")({ test = test, check = check, Config = Config });
 -- the week's own op (missions lane sweep 2026-11-22, Everything Left 341); ONLY="Episode op" runs just these
 (require :: any)("./episode_op_test")({ test = test, check = check, Config = Config });
+-- talk between servers and joining a friend (missions lane 2026-11-22, Everything Left 356, 357, 501's helper);
+-- ONLY="Servers" runs just these
+(require :: any)("./servers_test")({ test = test, check = check, Config = Config });
+-- the weekly villain plot (missions lane 2026-11-22, Everything Left 487); ONLY="Plot" runs just these
+(require :: any)("./plot_test")({ test = test, check = check, Config = Config });
 -- the side quest creatures' own clips (missions lane sweep 2026-11-22, Everything Left 217); ONLY="Creature anim"
 (require :: any)("./creature_anim_test")({ test = test, check = check, Config = Config });
 -- pt-anims (nate's playtest 2026-11-19, own file): the upper-body layer, two-handed holds, robot and people clips;
@@ -23632,8 +23647,6 @@ end);
 (require :: any)("./energy_test")({ test = test, check = check, Config = Config });
 -- the city's hangouts (Everything Left 737, 2026-11-22): ONLY="Hangouts"
 (require :: any)("./hangout_test")({ test = test, check = check, Config = Config });
--- the weekly villain plot (Everything Left 487, 2026-11-23): ONLY="Villain plot"
-(require :: any)("./plot_test")({ test = test, check = check, Config = Config });
 -- Hero Pass season 2 and the v19 save (Everything Left 453, 2026-11-23): ONLY="Season 2"
 (require :: any)("./season2_test")({ test = test, check = check, Config = Config });
 -- the prologue as a pre-rendered film (EL 831, 2026-11-23): ONLY="Prologue film"

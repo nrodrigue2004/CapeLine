@@ -716,6 +716,18 @@ def _k_drizzle(S, p):
         S.poly([(x, y - 9), (x + 5, y), (x, y + 5), (x - 5, y)], p["c"])
 
 
+@sym("heroicmedal")
+def _heroicmedal(S, p):
+    # the Heroic badges (missions lane 2026-11-22): a star medal on a two-tail ribbon under a little laurel crown
+    S.poly([(30, 8), (46, 8), (56, 44), (40, 44)], p["r"])
+    S.poly([(70, 8), (54, 8), (44, 44), (60, 44)], p["b"])
+    S.group().circle(50, 64, 30, p["y"])
+    S.group().poly(star(50, 64, 22, 10, 5), p["w"])
+    S.group()
+    for a in (-1, 1):
+        S.arc(50, 64, 36, 200 if a < 0 else 290, 250 if a < 0 else 340, 4, p["g"])
+
+
 @sym("k_giver")
 def _k_giver(S, p):
     S.poly([(14, 18), (86, 18), (86, 64), (48, 64), (30, 84), (32, 64), (14, 64)], p["w"])

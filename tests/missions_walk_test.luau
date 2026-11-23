@@ -142,9 +142,11 @@ return function(T: any)
 		}
 		stubs.HeroService = Hero
 		local Enemy: any = { Killed = signal() }
-		function Enemy.spawnAt(kind, pos, _level)
+		function Enemy.spawnAt(kind, pos, level)
 			W.nextId += 1
 			local id = W.nextId
+			W.levels = W.levels or {}
+			table.insert(W.levels, level) -- (Heroic replays: the level each robot spawned at)
 			W.enemies[id] = {
 				id = id,
 				kind = kind,
@@ -158,7 +160,10 @@ return function(T: any)
 			return id
 		end
 		function Enemy.spawnTwin(_, pos, level)
-			return Enemy.spawnAt("Twin", pos, level)
+			local id = Enemy.spawnAt("Twin", pos, level)
+			W.twins = W.twins or {}
+			W.twins[id] = true
+			return id
 		end
 		function Enemy.alive(id)
 			local e = W.enemies[id]
@@ -186,7 +191,12 @@ return function(T: any)
 				Enemy.Killed:Fire(nil, nil, nil, id)
 			end
 		end
-		Enemy.tune = function() end
+		Enemy.tune = function(id, opts)
+			local e = W.enemies[id]
+			if e and opts and opts.hpMult then
+				e.hpMult = (e.hpMult or 1) * opts.hpMult -- (Heroic replays: the health bump)
+			end
+		end
 		-- (Act 2's scripted bosses, 2026-11-22: openings and the sidestep switch)
 		function Enemy.expose(id)
 			W.exposed = (W.exposed or 0) + 1
@@ -214,8 +224,22 @@ return function(T: any)
 		Enemy.untouchable = function()
 			return false
 		end
-		Enemy.usePocket = function() end
-		Enemy.useSite = function() end -- (on-map sites' own heights, Shared.MapSites)
+		-- (stability pass 2026-11-23: the floor a robot stands on, so squads land on their step's floor,
+		-- MissionRules.ringSpot: the pocket's own heights, or the map site's ground, roofs and pieces)
+		Enemy.usePocket = function(_, l)
+			W.pocketL = l
+		end
+		Enemy.useSite = function(_, l) -- (on-map sites' own heights, Shared.MapSites)
+			W.siteL = l
+		end
+		function Enemy.heightAt(x, z, y)
+			if W.pocketL then
+				return W.PocketLayout.heightAt(W.pocketL, x, z)
+			elseif W.siteL then
+				return W.MapSites.standing(W.Config, W.world, W.siteL, x, y, z) or (y + 50) -- (inside: a wall)
+			end
+			return y - 3
+		end
 		Enemy.setPocketHeight = function() end
 		Enemy.target = function() end
 		-- (the phasing layer: a run's robots carry its phase, PhaseService)
@@ -332,8 +356,10 @@ return function(T: any)
 			addCredits = function() end,
 		}
 		stubs.GearService = {
-			grant = function()
-				return {}
+			grant = function(_, source, zone)
+				W.grants = W.grants or {}
+				table.insert(W.grants, { source = source, zone = zone })
+				return { {} }
 			end,
 			grantPiece = function() end,
 			refresh = function() end,
@@ -466,6 +492,9 @@ return function(T: any)
 		W.StoryPlan = load(shared:FindFirstChild("StoryPlan"))
 		W.ProfileSchema = load(shared:FindFirstChild("ProfileSchema"))
 		W.BossSim = load(shared:FindFirstChild("BossSim"))
+		W.PocketLayout = load(shared:FindFirstChild("PocketLayout"))
+		W.MapSites = load(shared:FindFirstChild("MapSites"))
+		W.MissionRules = load(shared:FindFirstChild("MissionRules"))
 		W.Story = load(services:FindFirstChild("StoryService"))
 		W.Mission = load(services:FindFirstChild("MissionService"))
 		W.Enemy = Enemy
@@ -532,17 +561,32 @@ return function(T: any)
 	end
 
 	-- one mission start to finish; returns what happened
-	local function walk(num: number, side: string, own: number, earlier: number, leaveAtChoice: boolean?): any
+	local function walk(
+		num: number,
+		side: string,
+		own: number,
+		earlier: number,
+		leaveAtChoice: boolean?,
+		heroic: boolean?
+	): any
 		local W = boot()
 		local Config, StoryPlan = W.Config, W.StoryPlan
 		local S = Config.Story
 		local m = S.missions[num]
-		local player, story = newPlayer(W, side, math.max(m.minLevel, 10))
+		local player, story = newPlayer(W, side, math.max(m.minLevel, if heroic then 22 else 10))
 		-- the story so far: every earlier mission cleared, every earlier choice on `earlier`
+		-- (a Heroic walk, 2026-11-22: the whole story cleared, so Heroic is open)
 		story.opening = true
-		for k = 1, num - 1 do
+		for k = 1, if heroic then #S.missions else num - 1 do
 			StoryPlan.clear(story, k)
 		end
+		if heroic then
+			for _, ch in S.choices do
+				story.choices[ch.num] =
+					math.min(earlier, #ch[if side == "villain" then "villain" else "hero"])
+			end
+		end
+		local picksBefore = table.clone(story.choices)
 		for _, ch in S.choices do
 			if ch.mission < num or (ch.mission == 1 and num > 1) then
 				story.choices[ch.num] =
@@ -550,12 +594,19 @@ return function(T: any)
 			end
 		end
 		local out = { stuck = nil, steps = {}, texts = {}, errors = W.errors, finished = false }
-		local ok, why = W.Mission.enter(player, num)
+		-- (stability pass 2026-11-23, nate: "the scanner count in safehouse mission is incorrect"): every counted
+		-- step's goal as the tracker shows it (need), what the step really made (robots, targets, spots, people,
+		-- ring seconds), the kills the walker made, the robots' floors and the progress it ended on
+		out.counts = {}
+		local counts: { [any]: any } = {}
+		local ok, why = W.Mission.enter(player, num, heroic)
 		if not ok then
 			out.stuck = "could not enter: " .. tostring(why)
 			return out
 		end
 		local run = W.Mission.runOf(player)
+		out.partyHp = run and run.partyHp
+		out.foeHp = run and run.foeHp
 		-- (missions on the map, Config.MapSites: where the run plays, and the highest the hero stood during it)
 		out.layouts, out.topY = {}, -math.huge
 		local limit = W.clock + m.minutes * 60
@@ -591,6 +642,45 @@ return function(T: any)
 						table.insert(out.steps, tag)
 						local text = StoryPlan.text(st, side)
 						table.insert(out.texts, { stage = run.stage, kind = k, text = text })
+						if StoryPlan.COUNTED[k] or k == "hold" then
+							local made = 0
+							local floors = {}
+							if k == "defeat" or k == "twin" then
+								for id in t.enemies do
+									made += 1
+									local e = W.Enemy.get(id)
+									if e and W.pocketL then
+										-- (ground robots: on the floor under the step's point, PocketLayout heights)
+										table.insert(floors, W.PocketLayout.heightAt(W.pocketL, e.x, e.z))
+									end
+								end
+							elseif k == "break" then
+								for _, h in t.things do
+									if type(h) == "table" and h.onBroken then
+										made += 1
+									end
+								end
+							elseif k == "find" then
+								made = #(t.prompts or {})
+							elseif k == "carry" then
+								made = #(t.people or {})
+							elseif k == "hold" then
+								made = #t.points * st.seconds
+							end
+							local rec = {
+								tag = tag,
+								kind = k,
+								stage = run.stage,
+								need = t.need,
+								config = StoryPlan.need(st),
+								made = made,
+								killed = 0,
+								track = t,
+								floors = floors,
+							}
+							counts[t] = rec
+							table.insert(out.counts, rec)
+						end
 					end
 					local l = run.layout
 					local function v3(p, up)
@@ -635,6 +725,9 @@ return function(T: any)
 					elseif k == "defeat" or k == "boss" or k == "twin" or k == "chase" then
 						for id in t.enemies do
 							W.Enemy.kill(id)
+							if counts[t] then
+								counts[t].killed += 1
+							end
 							break
 						end
 					elseif k == "reach" then
@@ -712,6 +805,25 @@ return function(T: any)
 				out.result = e.data
 			end
 		end
+		for _, rec in out.counts do
+			rec.have, rec.done = rec.track.have, rec.track.done
+			rec.track = nil
+			-- what the tracker was sent for that step (MissionState's need and have)
+			rec.sent = {}
+			for _, e in W.log do
+				local d = e.data
+				if
+					e.name == "MissionState"
+					and e.player == player
+					and type(d) == "table"
+					and d.step == rec.stage
+					and d.kind == rec.kind
+				then
+					rec.sent[d.need] = true
+					rec.lastSent = d
+				end
+			end
+		end
 		out.home = W.Mission.runOf(player) == nil and player.attrs.Mission == nil and hero.scene == nil
 		-- the scripted bosses' moments the party saw (Boss.Attack with story = true) and openings made
 		out.attacks = {}
@@ -730,6 +842,27 @@ return function(T: any)
 			end
 		end
 		out.time = W.clock
+		out.story = story
+		out.StoryPlan = StoryPlan
+		out.picksBefore = picksBefore
+		out.levels = W.levels or {}
+		out.grants = W.grants or {}
+		out.twinMults = {}
+		for id in W.twins or {} do
+			table.insert(out.twinMults, W.enemies[id].hpMult or 1)
+		end
+		out.missionLevel = math.max(m.minLevel, if heroic then 22 else 10)
+		out.asked = 0
+		for _, e in W.log do
+			if
+				e.name == "ChoicePrompt"
+				and e.player == player
+				and type(e.data) == "table"
+				and e.data.id >= 0
+			then
+				out.asked += 1
+			end
+		end
 		return out
 	end
 
@@ -802,6 +935,255 @@ return function(T: any)
 		check(n >= 20, "every mission walked (" .. n .. ")")
 	end)
 
+	-- Stability pass (2026-11-23, nate: "the scanner count in safehouse mission is incorrect"): for every mission
+	-- step with a counted goal (robots, break targets, spots, people, twins; ring seconds), on both sides and both
+	-- branches, the tracker's total is what the step really made and what the config asks for, every robot the
+	-- walker beat counted (the step ends on the last one, never short or over), the tracker's line shows that count
+	-- (never the step of the mission) and a squad's robots stand on their step's own floor.
+	test("Missions walk: every counted goal's tracker total is what spawns and every one counts", function()
+		if not placePath then
+			return
+		end
+		local S = T.Config.Story
+		local n, seenSafehouse = 0, false
+		for num, m in S.missions do
+			if m.opening then
+				continue
+			end
+			for _, side in { "hero", "villain" } do
+				for o = 1, 2 do
+					local r = walk(num, side, o, o)
+					local name = string.format("%s %s (picks %d)", m.id, side, o)
+					check(r.stuck == nil, name .. ": " .. tostring(r.stuck))
+					for _, c in r.counts do
+						n += 1
+						local at = string.format("%s stage %d %s", name, c.stage, c.kind)
+						check(
+							c.need == c.made,
+							string.format(
+								"%s: the tracker's total %d is what it made (%d)",
+								at,
+								c.need,
+								c.made
+							)
+						)
+						if c.kind ~= "twin" then
+							-- (a twin is one per hero, set when they spawn; the rest read their config)
+							check(
+								c.need == c.config,
+								string.format("%s: the total %d is the config's (%d)", at, c.need, c.config)
+							)
+						end
+						check(c.done, at .. ": the step finished")
+						check(
+							c.have >= c.need and (c.kind == "hold" or c.have == c.need),
+							string.format("%s: it ended on %s of %d", at, tostring(c.have), c.need)
+						)
+						if c.kind == "defeat" or c.kind == "twin" then
+							check(
+								c.killed == c.need,
+								string.format("%s: %d kills ended it (needs %d)", at, c.killed, c.need)
+							)
+						end
+						for sentNeed in c.sent do
+							check(
+								sentNeed == c.need,
+								string.format("%s: sent %d of %d", at, sentNeed, c.need)
+							)
+						end
+						local d = c.lastSent
+						if d and c.kind ~= "hold" then
+							local line = r.StoryPlan.trackerText(d.text, d.kind, d.need, d.need)
+							if c.need >= 2 then
+								check(
+									string.sub(line, -#string.format("%d/%d", c.need, c.need))
+										== string.format("%d/%d", c.need, c.need),
+									at .. ": the tracker shows the count (" .. line .. ")"
+								)
+							end
+							check(
+								not string.find(line, string.format("(%d/%d)", d.step, d.steps), 1, true),
+								at .. ": the line never shows the mission's step (" .. line .. ")"
+							)
+						end
+						if #c.floors > 0 then
+							local lo, hi = math.huge, -math.huge
+							for _, f in c.floors do
+								lo, hi = math.min(lo, f), math.max(hi, f)
+							end
+							check(
+								hi - lo <= 3,
+								string.format("%s: its robots share a floor (%.1f to %.1f)", at, lo, hi)
+							)
+						end
+						if m.id == "Safehouse" and c.stage == 2 then
+							seenSafehouse = true
+							check(
+								c.need == (if side == "villain" then 3 else 4),
+								at .. ": 4 scanner robots or 3 relays (" .. c.need .. ")"
+							)
+						end
+					end
+				end
+			end
+		end
+		check(seenSafehouse, "the Safehouse's scanner step was walked")
+		check(n >= 60, "every counted step checked (" .. n .. ")")
+	end)
+
+	-- MissionRules.ringSpot on the real layouts: every squad, boss add and wave robot of missions 2 to 18 stands on
+	-- its step point's own floor (pockets: PocketLayout heights; map sites: ground, roofs and pieces, never inside)
+	test("Missions walk: every squad robot's spot is on its step's floor", function()
+		if not placePath then
+			return
+		end
+		local W = boot()
+		local Config, MissionRules = W.Config, W.MissionRules
+		local bad, n = {}, 0
+		for _, m in Config.Story.missions do
+			if m.opening then
+				continue
+			end
+			local onMap = Config.MapSites.on[m.layout]
+			local l = if onMap
+				then W.MapSites.layout(Config, W.world, m.layout)
+				else W.PocketLayout.build(Config, 1, m.layout)
+			for _, side in { "hero", "villain" } do
+				local steps = table.clone(m[side])
+				for _, st in (m.branches and m.branches[side]) or {} do
+					table.insert(steps, st)
+				end
+				for _, st in steps do
+					local rings = {}
+					if st.kind == "defeat" then
+						local p = if st.room
+							then l.lists.rooms[st.room]
+							elseif st.at then l.points[st.at]
+							else l.points.spawn
+						for _, row in st.squads do
+							table.insert(rings, { p = p, r = 20, n = row[2] })
+						end
+					elseif st.kind == "boss" and st.adds then
+						table.insert(
+							rings,
+							{ p = l.points[st.at or "boss"] or l.points.boss, r = 22, n = st.adds[2] }
+						)
+					elseif st.kind == "break" and st.guards and not st.train then
+						local list = if st.at then { l.points[st.at] } else l.lists[st.list or "crates"]
+						for i = 1, st.points or 1 do
+							table.insert(rings, { p = list[i], r = 14, n = st.guards[2] })
+						end
+					end
+					for _, ring in rings do
+						local p = ring.p
+						local function floorAt(x, z)
+							if onMap then
+								return W.MapSites.standing(Config, W.world, l, x, p[2] + 3, z) or (p[2] + 50)
+							end
+							return W.PocketLayout.heightAt(l, x, z)
+						end
+						local base = floorAt(p[1], p[3])
+						for i = 1, ring.n do
+							for _, off in { 0, 0.25, 0.5 } do
+								n += 1
+								local a = i / ring.n * math.pi * 2 + off
+								local x, z =
+									MissionRules.ringSpot(floorAt, p[1], p[3], a, ring.r + (i % 3) * 4)
+								if math.abs(floorAt(x, z) - base) > 3 then
+									table.insert(bad, string.format("%s %s %s", m.id, side, st.kind))
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		check(n > 100, "squad spots checked (" .. n .. ")")
+		check(#bad == 0, #bad .. " squad spots off their step's floor: " .. (bad[1] or ""))
+		-- the rule itself: a ring spot off a roof comes in to the roof; a flat floor keeps the ring
+		local function roof(x, z)
+			return if math.abs(x) <= 10 and math.abs(z) <= 10 then 28 else 0
+		end
+		local x, z = MissionRules.ringSpot(roof, 0, 0, 0, 24)
+		check(roof(x, z) == 28 and x > 0, "off the roof: in to the roof (" .. x .. ")")
+		x, z = MissionRules.ringSpot(function()
+			return 3
+		end, 0, 0, 0, 24)
+		check(math.abs(x - 24) < 1e-6 and math.abs(z) < 1e-6, "a flat floor keeps the ring spot")
+	end)
+
+	-- Stability pass (2026-11-23): two heroes in The Copy's twin fight, one LEAVEs: their twin goes with them, the
+	-- count drops to one and beating the other hero's own twin ends the step (it used to wait on a twin nobody hunted)
+	test("Missions walk: a member who leaves mid-twin takes their twin and the count", function()
+		if not placePath then
+			return
+		end
+		local W = boot()
+		local S = W.Config.Story
+		local num = 0
+		for k, m in S.missions do
+			if m.id == "TheCopy" then
+				num = k
+			end
+		end
+		local level = S.missions[num].minLevel + 5
+		local a, storyA = newPlayer(W, "hero", level)
+		local b, storyB = newPlayer(W, "hero", level)
+		b.Name, b.UserId = "Mate", 2
+		W.heroes[b].id = 2
+		for _, st in { storyA, storyB } do
+			st.opening = true
+			for k = 1, num - 1 do
+				W.StoryPlan.clear(st, k)
+			end
+		end
+		W.Mission.partyOf = function()
+			return { b }
+		end
+		local ok, why = W.Mission.enter(a, num)
+		check(ok, "both enter The Copy: " .. tostring(why))
+		if not ok then
+			return
+		end
+		for _ = 1, 30 do
+			W.run(0.1)
+		end
+		local run = W.Mission.runOf(a)
+		check(run ~= nil and #run.members == 2, "a party of two")
+		local stage = 0
+		for i, st in S.missions[num].hero do
+			if st.kind == "twin" then
+				stage = i
+			end
+		end
+		W.Mission.jumpStage(a, stage)
+		W.run(0.1)
+		local track = nil
+		for _, t in run.tracks do
+			if t.st and t.st.kind == "twin" then
+				track = t
+			end
+		end
+		check(track ~= nil, "the twin fight is on")
+		if not track then
+			return
+		end
+		check(track.need == 2, "a twin each (" .. track.need .. ")")
+		local mine, theirs = track.twinOf[a], track.twinOf[b]
+		check(mine ~= nil and theirs ~= nil, "both twins stand")
+		W.handlers.MissionLeave(b)
+		for _ = 1, 30 do
+			W.run(0.1)
+		end
+		check(W.Mission.runOf(b) == nil, "the mate is home")
+		check(not W.Enemy.alive(theirs), "their twin went with them")
+		check(track.need == 1 and not track.done, "the count is one (" .. track.need .. ")")
+		W.Enemy.kill(mine)
+		W.run(0.1)
+		check(track.done, "beating your own twin ends the step")
+		check(#W.errors == 0, "no script errors: " .. (W.errors[1] or ""))
+	end)
+
 	-- Act 2 missions 3 to 6 (Everything Left 303, 2026-11-22): the boss-lite fights play their scripts for both sides
 	test("Missions walk: Act 2's scripted bosses telegraph, strike, open up and break phases", function()
 		if not placePath then
@@ -863,6 +1245,88 @@ return function(T: any)
 				end
 			end
 		end
+	end)
+
+	-- Heroic replays (missions lane 2026-11-22, Config.Heroic.story): every mission 2 to 18 on Heroic for both
+	-- sides, on a save with the whole story cleared: robots at the mission level plus the bonus with more health,
+	-- the Heroic clear marked once with its higher tier gear roll, no choice asked again, the picks unchanged
+	test("Missions walk: every mission replays on Heroic for both sides", function()
+		if not placePath then
+			return
+		end
+		local Config = T.Config
+		local H = Config.Heroic.story
+		for num, m in Config.Story.missions do
+			if not m.opening then
+				for _, side in { "hero", "villain" } do
+					local r = walk(num, side, 1, 2, nil, true)
+					local name = string.format("Heroic %s %s", m.id, side)
+					check(r.stuck == nil, name .. ": " .. tostring(r.stuck))
+					check(
+						r.finished and r.result and r.result.heroic == true,
+						name .. ": a Heroic result card"
+					)
+					check(r.home, name .. ": the hero goes home")
+					check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+					check(
+						r.result ~= nil and r.result.heroicFirst == true and r.result.first == false,
+						name .. ": the first Heroic clear (no second first-clear pay)"
+					)
+					check(
+						r.story.heroic ~= nil and (r.story.heroic // 2 ^ (num - 1)) % 2 == 1,
+						name .. ": its Heroic bit is saved"
+					)
+					local want = if m.loot == "storyFinale" then H.finaleLoot else H.loot
+					local g = r.grants[1]
+					check(
+						#r.grants == 1 and g.source == want and g.zone == r.missionLevel + H.gearLevels,
+						name .. ": one Heroic gear roll, " .. want .. " at item level +" .. H.gearLevels
+					)
+					local lowest = math.huge
+					for _, lv in r.levels do
+						lowest = math.min(lowest, lv)
+					end
+					check(
+						#r.levels == 0 or lowest >= r.missionLevel + H.levelBonus,
+						name .. ": robots spawn " .. H.levelBonus .. " levels up (" .. tostring(lowest) .. ")"
+					)
+					check(
+						r.foeHp == H.hpMult and math.abs((r.partyHp or 0) - H.hpMult) < 1e-6,
+						name .. ": robots get the Heroic health (solo: x" .. tostring(r.partyHp) .. ")"
+					)
+					local twins = true
+					for _, e in r.twinMults or {} do
+						twins = twins and e >= H.hpMult - 1e-6
+					end
+					check(twins, name .. ": evil twins get it too")
+					check(r.asked == 0, name .. ": no choice card on Heroic")
+					for i, o in r.picksBefore do
+						check(r.story.choices[i] == o, name .. ": choice " .. i .. " keeps its first pick")
+					end
+				end
+			end
+		end
+	end)
+
+	test("Missions walk: Heroic is refused before Act 3 is done", function()
+		if not placePath then
+			return
+		end
+		local r = walk(3, "hero", 1, 1, nil, false)
+		check(r.finished, "a normal replay still plays")
+		local W = boot()
+		local Config = W.Config
+		local player, story = newPlayer(W, "hero", 20)
+		for k = 1, 10 do
+			W.StoryPlan.clear(story, k)
+		end
+		local ok, why = W.Mission.enter(player, 3, true)
+		check(not ok and why == "heroic", "Heroic needs Act 3 cleared (" .. tostring(why) .. ")")
+		for k = 11, #Config.Story.missions do
+			W.StoryPlan.clear(story, k)
+		end
+		local ok2 = W.Mission.enter(player, 3, true)
+		check(ok2, "and opens once it is")
 	end)
 
 	test("Missions walk: LEAVE with the choice card up sends the hero home", function()

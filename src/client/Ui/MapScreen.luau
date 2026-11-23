@@ -679,7 +679,8 @@ local function drawWorld()
 		for _, r in j.sq or {} do
 			local chain = SideQuestPlan.byBit(Config, r.bit)
 			if chain and (r.state == "open" or r.state == "active") then
-				want[chain.giver] = want[chain.giver] or r.state == "active"
+				local who = r.giver or chain.giver -- (2026-11-22: the giver this hero sees, Patch's relay after Lodestar)
+				want[who] = want[who] or r.state == "active"
 			end
 		end
 		for id, active in want do

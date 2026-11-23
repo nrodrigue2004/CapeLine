@@ -91,6 +91,7 @@ local MISSION_REASONS: { [string]: string } = {
 	full = "Too many missions running: try again in a minute",
 	loading = "Still loading",
 	mission = "That mission cannot be started here",
+	heroic = "Heroic opens once you finish Act 3", -- Heroic replays (2026-11-22)
 }
 
 local SQ_IDS = {
@@ -255,6 +256,8 @@ local IMPORTANT = {
 	eventDone = true,
 	sqDone = true,
 	episodeDone = true,
+	plotPaid = true,
+	linkFailed = true,
 	collectSet = true,
 	accolade = true,
 	fameRank = true,
@@ -479,63 +482,6 @@ function Toasts.show(data: { [string]: any })
 				string.format("NOW PLAYING: %s (%s)", tostring(data.track or ""), tostring(data.by or "")),
 				Kit.color.paper
 			)
-		end
-		return
-	end
-	if id == "plot" then
-		-- the weekly villain plot (Everything Left 487, Server.PlotService): a mark crossed, a round's end, a new round
-		local plot
-		for _, row in Config.Plots.plots do
-			if row.id == data.plot then
-				plot = row
-			end
-		end
-		if not plot then
-			return
-		end
-		local villain = State.hero and State.hero.side == "villain"
-		local k = data.kind
-		if k == "mark" then
-			local pct = math.floor((tonumber(data.share) or 0) * 100 + 0.5)
-			if data.side == "villain" then
-				push(
-					string.format(
-						"SYNDICATE PLOT %s: %d%% DONE%s",
-						plot.name,
-						pct,
-						if villain then "" else "! Push it back"
-					),
-					Color3.fromRGB(255, 110, 90)
-				)
-			else
-				push(
-					string.format(
-						"PLOT %s: %d%% FOILED%s",
-						plot.name,
-						pct,
-						if villain then "! The heroes are winning" else ""
-					),
-					Color3.fromRGB(110, 190, 255)
-				)
-			end
-		elseif k == "end" then
-			local mine = (data.winner == "villain") == (villain == true)
-			push(
-				if data.winner == "villain"
-					then string.format("THE SYNDICATE PULLED OFF %s!", plot.name)
-					else string.format("%s FOILED!", plot.name),
-				if mine then Kit.color.gold else Color3.fromRGB(255, 170, 60),
-				true,
-				4
-			)
-			if mine then
-				push(
-					string.format("+%s Renown for everyone who pushed", Kit.comma(tonumber(data.renown) or 0)),
-					Kit.color.gold
-				)
-			end
-		elseif k == "start" then
-			push(string.format("The Syndicate tries %s again", plot.name), Kit.color.paper)
 		end
 		return
 	end
@@ -1064,6 +1010,42 @@ function Toasts.show(data: { [string]: any })
 			Kit.color.gold,
 			true
 		)
+	elseif id == "plotPaid" then
+		-- Everything Left 487: the weekly villain plot paid (this week's claim, or last week's leftovers)
+		local PT = Config.Plots.text
+		push(
+			string.format(
+				if data.last then PT.lastWeek else PT.paid,
+				Kit.comma(data.credits or 0),
+				Kit.comma(data.renown or 0)
+			),
+			Kit.color.gold,
+			true
+		)
+	elseif id == "plotOwed" then
+		push("Weekly plot reward ready: CLAIM it in the Journal (REP)", Kit.color.gold)
+	elseif id == "plotStage" then
+		local plot
+		for _, p in Config.Plots.plots do
+			if p.num == data.num then
+				plot = p
+			end
+		end
+		if plot then
+			push(
+				string.format("%s: VIGIL STAGE %d, SYNDICATE STAGE %d", plot.name, data.v or 0, data.s or 0),
+				Kit.color.gold
+			)
+		end
+	elseif id == "linkArrived" or id == "linkFriendArrived" then
+		-- Everything Left 357: a join from another server (Roblox display names only)
+		local ST = Config.Servers.text
+		push(
+			string.format(if id == "linkArrived" then ST.arrived else ST.friendArrived, data.name or "?"),
+			Kit.color.gold
+		)
+	elseif id == "linkFailed" then
+		push(data.text or Config.Servers.text.why.failed, Kit.color.paper)
 	elseif id == "contestWait" then
 		push("Watch every contestant before you vote", Kit.color.muted)
 	elseif id == "saveDown" then

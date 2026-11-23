@@ -61,6 +61,7 @@ local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
 local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
 local TaskForcePlan = require(Shared:WaitForChild("TaskForcePlan"))
 local MissionRules = require(Shared:WaitForChild("MissionRules"))
+local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
@@ -156,6 +157,11 @@ type Run = {
 	away: { [number]: number }?, -- H4: user id -> when they left (rejoin within Config.TaskForce.rejoin)
 	panel: boolean?, -- H4: the comic panel between task force legs is up (no stage starts, nothing is paid)
 	phase: number?, -- the run's private phase (PhaseService; see "Phasing" below)
+	-- Heroic replays (2026-11-22, Config.Heroic.story): the run is Heroic; its robots' level (the mission
+	-- level plus the bonus; `level` stays the mission level for raises and pay)
+	heroic: boolean?,
+	foeLevel: number,
+	foeHp: number, -- (Heroic: the health bump; 1 otherwise)
 }
 
 local busy: { [number]: Run } = {} -- pocket index -> its run
@@ -180,11 +186,12 @@ end
 -- colliding, the hits are the combat target's), tagged with the look each device draws over them (Fx.StoryProps,
 -- gap-story 2026-11-19; until Art.Story is imported, or out of the preset's budget, these parts show)
 local function storyParts(m: Model, boxes: string, st: any)
+	local k = StoryArtKit.scale(StoryArtKit.lookFor(st)) -- (the armored trucks are truck-sized, 2026-11-23)
 	for _, b in StoryArtKit.BOXES[boxes] do
 		SiteKit.part(
 			m,
-			Vector3.new(b.size[1], b.size[2], b.size[3]),
-			CFrame.new(b.at[1], b.at[2], b.at[3]),
+			Vector3.new(b.size[1] * k, b.size[2] * k, b.size[3] * k),
+			CFrame.new(b.at[1] * k, b.at[2] * k, b.at[3] * k),
 			Color3.fromRGB(b.color[1], b.color[2], b.color[3]),
 			if b.neon then Enum.Material.Neon else nil
 		)
@@ -282,7 +289,7 @@ local function spawn(
 	pos: Vector3,
 	opts: { hpMult: number?, dmg: number?, scripted: boolean? }?
 ): number?
-	local id = EnemyService.spawnAt(kind, pos, run.level, TAG - run.pocket, opts and opts.scripted)
+	local id = EnemyService.spawnAt(kind, pos, run.foeLevel, TAG - run.pocket, opts and opts.scripted)
 	if id then
 		EnemyService.setPhase(id, run.phase) -- (Phasing: the run's own from its first frame)
 		track.enemies[id] = true
@@ -296,6 +303,10 @@ end
 
 local function squad(run: Run, track: Track, kind: string, n: number, at: Vector3, ring: number?): number
 	local got = 0
+	-- (stability pass 2026-11-23: every robot on the point's own floor, MissionRules.ringSpot)
+	local function floorAt(x: number, z: number): number
+		return EnemyService.heightAt(x, z, at.Y + 3)
+	end
 	for i = 1, n do
 		local a = i / n * math.pi * 2 + rng:range(0, 0.5)
 		local r = (ring or 18) + (i % 3) * 4
@@ -303,7 +314,8 @@ local function squad(run: Run, track: Track, kind: string, n: number, at: Vector
 		local up = if cfg and cfg.flies then 6 else 0 -- (flyers start low: in reach, 2026-11-21; was 14)
 		-- a step's `dmg` scales its robots' hits (the Safehouse, nate 2026-11-21: "ive died like 6 times")
 		local opts = if track.st.dmg then { dmg = track.st.dmg } else nil
-		if spawn(run, track, kind, at + Vector3.new(math.cos(a) * r, up, math.sin(a) * r), opts) then
+		local x, z = MissionRules.ringSpot(floorAt, at.X, at.Z, a, r)
+		if spawn(run, track, kind, Vector3.new(x, at.Y + up, z), opts) then
 			got += 1
 		end
 	end
@@ -473,7 +485,7 @@ local cellStep: (any, any, number, number) -> ()
 local function warframeArena(run: Run, track: Track)
 	local l = run.layout
 	local b = l.points.boss
-	local level = run.level
+	local level = run.foeLevel -- (Heroic: the bonus levels)
 	local hp = BossMath.warframeHp(Config, level) * run.partyHp
 	local sim = BossSim.new(Config, "NullWarFrame", b[1], b[2], b[3], hp, level, os.clock(), rng)
 	sim.cover = {}
@@ -761,6 +773,11 @@ local function startStep(run: Run, track: Track)
 				table.insert(track.things, SiteKit.ring(v3(p), st.radius))
 			end
 		end
+		-- (stability pass 2026-11-23: the goal is the rings that stand, as find and carry count their spots)
+		track.need = math.max(1, #track.points) * st.seconds
+		if #track.points == 0 then
+			track.have = track.need -- no ring in this layout: the story moves on
+		end
 		track.waveAt = os.clock() + 2
 	elseif k == "break" then
 		if st.train then
@@ -793,14 +810,17 @@ local function startStep(run: Run, track: Track)
 			}
 		else
 			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "crates"]
+			local k = StoryArtKit.scale(StoryArtKit.lookFor(st))
+			local n = 0
 			for i = 1, st.points or 1 do
 				local p = list and list[i]
 				if p then
+					n += 1
 					local h = SiteKit.object(
 						"StoryCrate",
 						v3(p),
-						2,
-						5,
+						2 * k,
+						5 * k,
 						st.hits,
 						function(m)
 							storyParts(m, "crate", st)
@@ -819,6 +839,11 @@ local function startStep(run: Run, track: Track)
 						squad(run, track, st.guards[1], st.guards[2], v3(p), 14)
 					end
 				end
+			end
+			-- (stability pass 2026-11-23: the goal is the targets that stand, never more than can break)
+			track.need = math.max(1, n)
+			if n == 0 then
+				track.have = 1 -- nothing to break in this layout: the story moves on
 			end
 		end
 	elseif k == "chase" or k == "boss" or k == "defeat" then
@@ -849,10 +874,13 @@ local function startStep(run: Run, track: Track)
 			local id = EnemyService.spawnTwin(
 				p,
 				at + Vector3.new(math.cos(a) * 8, 0, math.sin(a) * 8),
-				run.level,
+				run.foeLevel,
 				TAG - run.pocket
 			)
 			if id then
+				if run.foeHp ~= 1 then
+					EnemyService.tune(id, { hpMult = run.foeHp }) -- (Heroic: the twin's health too)
+				end
 				track.enemies[id] = true
 				track.twinOf[p] = id
 				n += 1
@@ -948,6 +976,16 @@ local function tickChoice(run: Run, track: Track, st: any)
 	local story = StoryService.story(lead)
 	if not story then
 		track.have = 1
+		return
+	end
+	if run.heroic and story.choices[st.choice] == 0 then
+		-- Heroic (2026-11-22): choices are never asked on a Heroic run (a helper who has not made this pick
+		-- makes it on a normal run); the branches read the leaders' saved picks
+		task.delay(1.5, function()
+			if track.st == st and not track.done then
+				track.have = 1
+			end
+		end)
 		return
 	end
 	if story.choices[st.choice] ~= 0 then
@@ -1242,7 +1280,6 @@ local function scriptTick(run: Run, track: Track, now: number)
 		return x, z
 	end
 	local frac = boss.health / math.max(1, boss.maxHealth)
-	local wasOpen = FakeBoss.open(fb, now)
 	for _, ev in FakeBoss.step(Config, fb, now, frac, boss.x, boss.z, tx :: number, tz :: number, rng:next()) do
 		if ev.kind == "break" then
 			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })
@@ -1342,11 +1379,13 @@ local function scriptTick(run: Run, track: Track, now: number)
 			end
 		end
 	end
-	if not wasOpen and FakeBoss.open(fb, now) then
-		EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = false })
-	end
 	-- Act 3's Spark cells: his body can't be hurt while any stands; they ride on him
 	local cells = fb.cells
+	-- a phase break over (and no cell standing): hurtable again (2026-11-23: this compared with an open check made
+	-- at the same instant, so after the first phase break the boss stayed untouchable for good)
+	if FakeBoss.reopen(fb, now, EnemyService.untouchable(id), cells and cells.left) then
+		EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = false })
+	end
 	if cells and cells.left > 0 then
 		if FakeBoss.open(fb, now) and not EnemyService.untouchable(id) then
 			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })
@@ -1580,6 +1619,7 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		legs = run.tf and run.m.legs or nil,
 		-- the week's op (Everything Left 341): the tracker names it instead of a story mission
 		opName = if run.m.op then run.m.name else nil,
+		heroic = run.heroic or nil, -- Heroic replays: the tracker's HEROIC tag
 	}
 	if not track or not st or track.done then
 		-- this side's job is done; the other side is still on theirs
@@ -1646,7 +1686,7 @@ local function bossPacket(run: Run): { [string]: any }
 		phase = s.phase,
 		at = 0,
 		objectives = objectives,
-		level = run.level,
+		level = run.foeLevel,
 		shield = s.shield or 0,
 		mission = true,
 	}
@@ -1685,6 +1725,20 @@ local function releaseMember(run: Run, player: Player)
 		MissionService.setRaise(hero, nil) -- H4: the raise never leaves the pocket
 		PhaseService.leave(hero) -- (Phasing: back to the open world)
 	end
+	-- (stability pass 2026-11-23: a member who goes mid-twin takes their twin with them: it hunted only them, had
+	-- no marker for anyone else and still sat in the count, so the rest of the party could be left one short)
+	for _, tr in run.tracks do
+		local id = tr.twinOf[player]
+		tr.twinOf[player] = nil
+		if id and tr.st and tr.st.kind == "twin" and not tr.done and tr.enemies[id] then
+			tr.enemies[id] = nil
+			EnemyService.remove(id)
+			tr.need = math.max(1, tr.need - 1)
+			if next(tr.enemies) == nil then
+				tr.have = math.max(tr.have, tr.need) -- no twin left standing: the step is won
+			end
+		end
+	end
 	local side = run.sides[player]
 	run.sides[player] = nil
 	local t = side and run.tracks[side]
@@ -1715,6 +1769,26 @@ local function release(run: Run)
 	run.phase = nil
 end
 
+-- Heroic (2026-11-22): a member who has cleared this mission gets it marked cleared on Heroic; the first time,
+-- a higher tier gear roll a couple of item levels up (Shared.HeroicRules.storyLoot). Every 18 on Heroic: the
+-- Heroic Legend badge (BadgeService reads the save's bits after this clear)
+local function heroicClear(run: Run, player: Player, story: any, own: number, out: { [string]: any })
+	if not StoryPlan.cleared(story, run.num) then
+		return
+	end
+	local wasAll = HeroicRules.storyAll(Config, story)
+	if not HeroicRules.storyMark(story, run.num) then
+		return
+	end
+	out.heroicFirst = true
+	local source, zone = HeroicRules.storyLoot(Config, run.num, own)
+	out.drops = (out.drops or 0) + #GearService.grant(player, source, zone)
+	out.heroicCount = HeroicRules.storyCount(Config, story)
+	out.heroicAll = (not wasAll and HeroicRules.storyAll(Config, story)) or nil
+	StoryService.changed(player)
+	DataService.saveSoon(player)
+end
+
 local function pay(run: Run, player: Player): { [string]: any }
 	local story = StoryService.story(player)
 	local out: { [string]: any } =
@@ -1725,6 +1799,14 @@ local function pay(run: Run, player: Player): { [string]: any }
 	-- H4: paid at your own level; a sidekick +20% Renown, the top member +10% as a mentor
 	local own = run.levels[player] or run.level
 	local credits, renown = EconomyService.reward(player, "mission", own)
+	if run.heroic then
+		-- Heroic (2026-11-22): the clear pays rewardMult x (the extra on top of the usual row)
+		local hc, hr = HeroicRules.storyPay(Config, credits, renown, true)
+		EconomyService.addCredits(player, hc - credits)
+		EconomyService.addRenown(player, hr - renown)
+		credits, renown = hc, hr
+		out.heroic = true
+	end
 	out.credits, out.renown = credits, renown
 	local levels = MissionRules.partyLevels(run.members, run.levels) -- members who left no longer count
 	local mult, mentor, sidekick = SidekickRules.renown(Config.Sidekick, own, levels)
@@ -1734,11 +1816,14 @@ local function pay(run: Run, player: Player): { [string]: any }
 		out.renown += extra
 	end
 	out.sidekick, out.mentor = sidekick or nil, mentor or nil
-	MissionService.Cleared:Fire(
-		player,
-		run.num,
-		{ mentor = mentor, sidekick = sidekick, taskForce = run.tf, party = #run.members, op = run.m.op }
-	)
+	MissionService.Cleared:Fire(player, run.num, {
+		mentor = mentor,
+		sidekick = sidekick,
+		taskForce = run.tf,
+		party = #run.members,
+		op = run.m.op,
+		heroic = run.heroic,
+	})
 	if run.tf then
 		return MissionService.payTaskForce and MissionService.payTaskForce(run, player, out, own) or out
 	elseif run.m.custom then
@@ -1767,6 +1852,9 @@ local function pay(run: Run, player: Player): { [string]: any }
 		out.rep = rep
 		StoryService.changed(player)
 		DataService.saveSoon(player)
+	end
+	if run.heroic then
+		heroicClear(run, player, story, own, out)
 	end
 	return out
 end
@@ -1873,7 +1961,8 @@ local function begin(
 	pocket: number,
 	m: any,
 	num: number,
-	tf: number?
+	tf: number?,
+	heroic: boolean?
 ): Run
 	local phase = PhaseService.open() -- (Phasing; first, so an on-map site is in the phase the frame it is made)
 	local layout, model = buildPocket(pocket, m.layout, phase)
@@ -1884,6 +1973,8 @@ local function begin(
 		table.insert(list, heroes[p].level)
 	end
 	local level = SidekickRules.missionLevel(list, m.minLevel)
+	-- Heroic (2026-11-22): robots over the mission level, with more health on top of the party's scaling
+	local foeLevel, foeHp = HeroicRules.storyFoes(Config, level, heroic)
 	local root0 = HeroService.rootPart(heroes[player])
 	local run: Run = {
 		num = num,
@@ -1906,7 +1997,10 @@ local function begin(
 		startedAt = os.clock(),
 		done = false,
 		levels = levels,
-		partyHp = SidekickRules.partyHp(Config.Sidekick, #members),
+		partyHp = SidekickRules.partyHp(Config.Sidekick, #members) * foeHp,
+		heroic = heroic or nil,
+		foeLevel = foeLevel,
+		foeHp = foeHp,
 		tf = tf,
 		leg = if tf then 1 else nil,
 		legAt = os.clock(),
@@ -2097,7 +2191,7 @@ function MissionService.bossOf(run: any): number?
 	return t and t.bossId
 end
 
-function MissionService.enter(player: Player, num: number): (boolean, string?)
+function MissionService.enter(player: Player, num: number, heroic: boolean?): (boolean, string?)
 	local hero = HeroService.get(player)
 	local story = StoryService.story(player)
 	if not hero or not story or not hero.loaded then
@@ -2115,6 +2209,13 @@ function MissionService.enter(player: Player, num: number): (boolean, string?)
 	local ok, why = StoryPlan.canEnter(Config, story, hero.level, num)
 	if not ok then
 		return false, why
+	end
+	if heroic then
+		-- Heroic replays (2026-11-22): open after Act 3, on a mission the leader has cleared
+		local hok, hwhy = HeroicRules.canStory(Config, story, num)
+		if not hok then
+			return false, hwhy
+		end
 	end
 	local pocket = freePocket()
 	if not pocket then
@@ -2147,7 +2248,7 @@ function MissionService.enter(player: Player, num: number): (boolean, string?)
 			sides[mate] = StoryService.side(mate)
 		end
 	end
-	begin(player, members, heroes, entries, sides, pocket, m, num)
+	begin(player, members, heroes, entries, sides, pocket, m, num, nil, heroic)
 	return true, nil
 end
 
@@ -2252,8 +2353,8 @@ end
 
 function MissionService.init()
 	EnemyService.setPocketHeight(pocketHeight)
-	Net.on("MissionEnter", function(player, num)
-		local ok, why = MissionService.enter(player, num)
+	Net.on("MissionEnter", function(player, num, _, mode)
+		local ok, why = MissionService.enter(player, num, mode == 1)
 		local run = runs[player]
 		if ok and run then
 			Analytics.event(

@@ -1,6 +1,10 @@
 -- Hit resolution (spec: Movement and combat rules > Hit resolution). (tune)
 return {
 	useRate = 12, -- Combat.Use per second
+	-- the superhero pass (nate 2026-11-23: "my powers do barely any damage", "I want to FEEL like a superhero"): a
+	-- power's hits on robots (not weapons, not PvP) x this by slot. Power skills averaged coeff 0.66 against the
+	-- weapons' 1.39; x2.4 puts them near 1.6, above the weapons; basics 0.59 -> about 0.83; supers 1.42 -> about 2.3
+	powerDamage = { basic = 1.4, skill = 2.4, super = 1.6 },
 	cooldownLeeway = 0.1,
 	rewindMax = 0.15, -- seconds the attacker's position is rewound for lag
 	historyRate = 30, -- position samples per second, 1 s kept
@@ -117,7 +121,7 @@ return {
 		kinds = {
 			field = { dist = 0, lift = 0, speed = 0 }, -- fields and channels tick: they hold robots, never shove
 			jab = { dist = 2.5, lift = 0, speed = 0 }, -- basics and combo hits: a small shove
-			strike = { dist = 10, lift = 3, speed = 45 }, -- most skills
+			strike = { dist = 18, lift = 6, speed = 60 }, -- most skills (2026-11-23 superhero pass: was 10, 3, 45)
 			heavy = { dist = 28, lift = 8, speed = 65 }, -- smashes, slams, big hitters
 			charged = { dist = 46, lift = 12, speed = 80 }, -- a fully charged skill (lerped by the charge level)
 			super = { dist = 64, lift = 16, speed = 90 }, -- supers and team-up combos
@@ -125,9 +129,9 @@ return {
 			thrown = { dist = 50, lift = 10, speed = 80 }, -- the swung robot itself when it is thrown
 		},
 		order = { "field", "jab", "strike", "heavy", "charged", "super", "swing", "thrown" },
-		heavyCoeff = 1.8, -- a skill this heavy is a smash
+		heavyCoeff = 1.2, -- a skill this heavy is a smash (2026-11-23 superhero pass: was 1.8, so almost no power launched)
 		slamShapes = { nova = true, leap = true }, -- slams and landings: heavy from slamCoeff
-		slamCoeff = 1.2,
+		slamCoeff = 0.8, -- (was 1.2)
 		lastHit = 2.5, -- a combo's last hit (the finisher) shoves this many times a jab
 		crit = 1.25, -- a crit throws further
 		miniBoss = 0.1, -- mini-bosses barely move (world bosses not at all)

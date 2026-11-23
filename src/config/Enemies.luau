@@ -52,7 +52,10 @@ return {
 		"SaltDog",
 		"CaptainBrine",
 	},
-	scale = { hpPerLevel = 0.1, dmgBase = 20, dmgPerLevel = 4 },
+	-- the superhero pass (nate 2026-11-23: "i still take so much damage from nothing ... Im a superhero", "one bot can
+	-- kill me"): robot damage halved (20 + 4 x L -> 10 + 2 x L) and their health grows slower with the zone (10% -> 6% a
+	-- level), so regular robots melt and a hero trades hits and wins easily
+	scale = { hpPerLevel = 0.06, dmgBase = 10, dmgPerLevel = 2 },
 	SparkDrone = {
 		typeId = 1,
 		name = "Crane Trooper", -- a jet-boot android (was "Spark Trooper" before nate's lore; id SparkDrone kept so saves and data stay put)
@@ -184,9 +187,9 @@ return {
 		attackRange = 70,
 		turnRate = 90, -- degrees per second
 		aimCone = 10, -- fires when the target is within this many degrees of its facing
-		fire = { every = 0.4, shotSpeed = 120, shotRadius = 2.5 },
+		fire = { every = 0.6, shotSpeed = 120, shotRadius = 2.5 }, -- (2026-11-23 superhero pass: every 0.4 -> 0.6)
 		shield = { every = 6, time = 1.5 }, -- the shield flickers on: hits are blocked
-		coeff = 0.6,
+		coeff = 0.45, -- (2026-11-23: 0.6 -> 0.45; it out-traded a hero standing still)
 		immune = { "knockback", "knockup", "pull", "float" },
 		fleeBelow = 0,
 		radius = 3,

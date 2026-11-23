@@ -252,6 +252,12 @@ local function rollDamage(
 	crit = crit or tiny
 	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0) * tinyMult
 	dmg *= weak or 1
+	-- powers hit hardest (nate 2026-11-23: "The weapon damage isn't horrible but my powers do barely any damage",
+	-- "I want to FEEL like a superhero"): a power's hits on robots x Combat.powerDamage by slot (weapons and PvP
+	-- keep their own numbers)
+	if eff and not pvp and eff.set ~= "Weapon" then
+		dmg *= C.powerDamage and C.powerDamage[eff.slot or "skill"] or 1
+	end
 	local passive = Config.Classes[hero.classId].passive
 	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then
@@ -459,6 +465,23 @@ local function wallPoint(origin: Vector3, at: Vector3): Vector3
 	return Vector3.new(x, y, z)
 end
 CombatService.wallPoint = wallPoint
+
+-- Where a move's line first meets the ground (2026-11-23, nate: "having difficulty destroying terrain. Abilities and
+-- powers dont really seem to do it"): the wall ray only knew the city's parts, so a shot or slash aimed down at a
+-- lawn, a hill or the seabed (Terrain) went on to its full reach, under the ground or far past it, and dug nothing.
+-- The line now stops on the ground parts and Terrain too (a little past its reach), and the blast lands there.
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Include
+groundParams.IgnoreWater = false
+local function landPoint(origin: Vector3, at: Vector3): Vector3
+	local d = at - origin
+	local len = d.Magnitude
+	if len < 0.5 then
+		return at
+	end
+	local hit = Workspace:Raycast(origin, d / len * (len + (DS.ground.landReach or 8)), groundParams)
+	return if hit then hit.Position else at
+end
 
 -- hero: whose move (its private mission run's ground marks only its party sees: PhaseRules, 2026-11-21)
 local function structural(eff: any, center: Vector3, radius: number, kind: number, hero: any?)
@@ -1822,7 +1845,7 @@ local function resolve(
 			structural(eff, at, 6, 1, hero)
 		else
 			if not plan.cx then
-				at = wallPoint(origin, at)
+				at = landPoint(origin, wallPoint(origin, at))
 			end
 			structural(eff, at, plan.radius or eff.radius or 12, if plan.shape == "nova" then 1 else 2, hero)
 		end
@@ -3201,6 +3224,7 @@ function CombatService.init()
 	partsFolder.Parent = Workspace
 	local city = Workspace:WaitForChild("City")
 	losParams.FilterDescendantsInstances = { city }
+	groundParams.FilterDescendantsInstances = { city, Workspace.Terrain }
 	Net.on(
 		"CombatUse",
 		function(player, num: number, aim: Vector3, hint: number, seq: number, charge: number?)

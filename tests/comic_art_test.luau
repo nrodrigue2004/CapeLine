@@ -36,6 +36,28 @@ return function(T: any)
 		end
 	)
 
+	test("Comic art: the Act 2 and Act 3 pages are rendered (2026-11-22, missions lane)", function()
+		for _, id in
+			{
+				"juneOne",
+				"juneTwo",
+				"stolenLight",
+				"vantaMask",
+				"lodestarLight",
+				"vigilEnd",
+				"syndicateEnd",
+				"lastSpark",
+			}
+		do
+			local page = Config.Cinema.comic.pages[id]
+			check(page ~= nil, id .. " is a comic page")
+			for i in (page and page.panels or {}) do
+				local v = A.panels[id .. "." .. i]
+				check(type(v) == "number" and v > 0, id .. "." .. i .. " has an uploaded image")
+			end
+		end
+	end)
+
 	test(
 		"Comic art: every speaker, giver and mentor has a portrait cell or an alias, or the drawn fallback",
 		function()

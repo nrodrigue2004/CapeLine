@@ -44,16 +44,18 @@ StoryArtKit.BOXES = {
 
 -- look -> the boxes it stands in for, how far its meshes may reach past its frame (studs x, up, z each way), and
 -- the meshes the device moves or lights on its own
-StoryArtKit.LOOKS = {
-	StoryTrain = { boxes = "train", reach = { 0.2, 0.2, 0.2 } },
-	StoryCrate = { boxes = "crate", reach = { 0.2, 0.6, 0.2 } },
-	StoryRelay = { boxes = "crate", reach = { 0.2, 1.6, 0.2 } },
-	StoryScreen = { boxes = "crate", reach = { 1.3, 0.6, 0.2 } },
-	StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 } },
-	StoryTrap = { reach = { 0.3, 0.3, 0.3 }, moves = "StoryTrapGirder", sink = 0.55 },
-	StoryBeacon = { reach = { 0.1, 0.2, 0.1 }, moves = "StoryBeaconRings" },
-	EchoDrone = { reach = { 0.1, 0.1, 0.1 }, moves = "EchoDroneEye" },
-} :: { [string]: { boxes: string?, reach: { number }, moves: string?, sink: number? } }
+StoryArtKit.LOOKS =
+	{
+		StoryTrain = { boxes = "train", reach = { 0.2, 0.2, 0.2 } },
+		StoryCrate = { boxes = "crate", reach = { 0.2, 0.6, 0.2 } },
+		StoryRelay = { boxes = "crate", reach = { 0.2, 1.6, 0.2 } },
+		StoryScreen = { boxes = "crate", reach = { 1.3, 0.6, 0.2 } },
+		-- (2026-11-23, nate: "these armored cars in mission 3 are tiny"): drawn and hit at `scale` x its frame, truck-sized
+		StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 }, scale = 2.4 },
+		StoryTrap = { reach = { 0.3, 0.3, 0.3 }, moves = "StoryTrapGirder", sink = 0.55 },
+		StoryBeacon = { reach = { 0.1, 0.2, 0.1 }, moves = "StoryBeaconRings" },
+		EchoDrone = { reach = { 0.1, 0.1, 0.1 }, moves = "EchoDroneEye" },
+	} :: { [string]: { boxes: string?, reach: { number }, moves: string?, sink: number?, scale: number? } }
 
 -- The girder's low end on the ground (the pivot it lifts about) and its high end, from the trap's foot (story.py)
 StoryArtKit.GIRDER_LOW = { -4.2, 0.62, 0 }
@@ -141,6 +143,12 @@ function StoryArtKit.meshes(Config: any, look: string): { Mesh }
 		return a.name < b.name
 	end)
 	return out
+end
+
+-- How much bigger than its frame a look is drawn and hit (1 for most; the armored trucks are truck-sized)
+function StoryArtKit.scale(look: string): number
+	local l = StoryArtKit.LOOKS[look]
+	return if l and l.scale then l.scale else 1
 end
 
 -- A look's frame middle over its foot (studs up)

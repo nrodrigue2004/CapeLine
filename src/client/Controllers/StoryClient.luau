@@ -154,12 +154,18 @@ function StoryClient.playIntro(data: any?)
 end
 
 -- The Journal's REPLAY of the prologue: the exposition, then the prologue (the server checks it may)
-function StoryClient.replayPrologue()
-	Net.send("OpeningAct", 6)
+-- (heroic: the Heroic replay, Config.Heroic.story, 2026-11-22)
+function StoryClient.replayPrologue(heroic: boolean?)
+	Net.send("OpeningAct", if heroic then 10 else 6)
 end
 
-function StoryClient.enter(num: number)
-	Net.send("MissionEnter", num)
+-- (heroic: a Heroic replay of a cleared mission once Act 3 is done; the server checks it may)
+function StoryClient.enter(num: number, heroic: boolean?)
+	if heroic then
+		Net.send("MissionEnter", num, 0, 1)
+	else
+		Net.send("MissionEnter", num)
+	end
 end
 
 function StoryClient.leave()

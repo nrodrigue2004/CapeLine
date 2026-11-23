@@ -58,6 +58,7 @@ local FlowPlan = require(Shared:WaitForChild("FlowPlan"))
 local PrologueCine = require(Shared:WaitForChild("PrologueCine"))
 local QtePlan = require(Shared:WaitForChild("QtePlan"))
 local IntroFilm = require(Shared:WaitForChild("IntroFilm"))
+local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 
 local BuildingService = require(script.Parent.BuildingService)
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -81,8 +82,12 @@ OpeningService.Finished = Signal.new()
 -- (player) the exposition before the creator is over on the device (OpeningAct 5; CreatorService opens the
 -- creator on it, fix-flow 2026-11-19)
 OpeningService.IntroDone = Signal.new()
+-- (player) a Heroic replay of the prologue was cleared (BadgeService checks the Heroic badges)
+OpeningService.HeroicCleared = Signal.new()
 -- players whose Journal REPLAY is waiting on its exposition (the prologue starts when it ends)
 local replayAsked: { [Player]: boolean } = {}
+-- Heroic replays (2026-11-22, Config.Heroic.story): that waiting replay is the Heroic one
+local heroicAsked: { [Player]: boolean } = {}
 
 local O = Config.Story.opening
 local CODE = OpeningPlan.CODE
@@ -119,6 +124,10 @@ type Run = {
 	-- missions do") the run's own private phase (PhaseService, as a mission run's): no other hero sees, touches,
 	-- throws, grabs or pings this hero, and this hero sees none of them, from the ceremony to the end
 	phase: number?,
+	-- Heroic replays (2026-11-22): a Heroic replay (robots over the hero's level with more health), and whether
+	-- the hero cracked the fake in the subway fight (a Heroic clear needs the win, not the scripted rescue)
+	heroic: boolean?,
+	heroicWon: boolean?,
 	-- the subway fight's boss script (Shared.FakeBoss; nil outside the fight) and the phase the device was told
 	boss: FakeBoss.State?,
 	-- first-30: a prologue prompt waiting for its press on the device (OpeningAct 8 / 9) holds the beat's stuck
@@ -309,7 +318,6 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 		end
 		return x, z
 	end
-	local wasOpen = FakeBoss.open(st, now)
 	for _, ev in FakeBoss.step(Config, st, now, frac, fake.x, fake.z, pos.X, pos.Z, math.random()) do
 		if ev.kind == "break" then
 			EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = true })
@@ -384,7 +392,9 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 			end
 		end
 	end
-	if not wasOpen and FakeBoss.open(st, now) then
+	-- a phase break over: hurtable again (nate 2026-11-23: "im not even damaging skylance"; this used to compare
+	-- with an open check made at the same instant, so after the first break it stayed untouchable for good)
+	if FakeBoss.reopen(st, now, EnemyService.untouchable(fid)) then
 		EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = false })
 	end
 end
@@ -403,7 +413,11 @@ local function room(r: Run): { number }?
 end
 
 local function spawn(r: Run, kind: string, pos: Vector3, scripted: boolean?, bounds: { number }?): number?
-	local id = EnemyService.spawnAt(kind, pos, r.hero.level, TAG, scripted)
+	local level, hpMult = HeroicRules.storyFoes(Config, r.hero.level, r.heroic)
+	local id = EnemyService.spawnAt(kind, pos, level, TAG, scripted)
+	if id and hpMult ~= 1 then
+		EnemyService.tune(id, { hpMult = hpMult }) -- (Heroic; a later tune keeps this health)
+	end
 	if id then
 		r.enemies[id] = true
 		EnemyService.solo(id, r.hero.id, bounds) -- this hero's alone, nobody else's to see or hit
@@ -548,8 +562,8 @@ local function askPick(r: Run, now: number)
 	send(r)
 end
 
--- The prologue film (EL 831): the device says the video is playing (OpeningAct 10), its choice frame is up (11) or
--- it is over (12). Only a ceremony that has not started moving on takes it, and only with a video in Config.
+-- The prologue film (EL 831): the device says the video is playing (OpeningAct 11), its choice frame is up (12) or
+-- it is over (13). Only a ceremony that has not started moving on takes it, and only with a video in Config.
 local function filmOn(r: Run): boolean
 	return r.film ~= nil
 end
@@ -724,6 +738,41 @@ setStep = function(r: Run, step: string)
 	end
 end
 
+-- Heroic (2026-11-22): the prologue cleared on Heroic (the fake cracked): Heroic pay, and the first time the
+-- mission's Heroic bit and a higher tier gear roll (Shared.HeroicRules), as MissionService does for 2 to 18
+local function heroicClear(r: Run)
+	local player = r.player
+	local story = StoryService.story(player)
+	if not story then
+		return
+	end
+	local credits, renown = EconomyService.reward(player, "mission", r.hero.level)
+	local hc, hr = HeroicRules.storyPay(Config, credits, renown, true)
+	EconomyService.addCredits(player, hc - credits)
+	EconomyService.addRenown(player, hr - renown)
+	local wasAll = HeroicRules.storyAll(Config, story)
+	local first = HeroicRules.storyMark(story, 1)
+	local drops = 0
+	if first then
+		local source, zone = HeroicRules.storyLoot(Config, 1, r.hero.level)
+		drops = #GearService.grant(player, source, zone)
+	end
+	Net.fire("MissionResult", player, {
+		num = 1,
+		first = false,
+		heroic = true,
+		heroicFirst = first or nil,
+		heroicCount = HeroicRules.storyCount(Config, story),
+		heroicAll = (first and not wasAll and HeroicRules.storyAll(Config, story)) or nil,
+		credits = hc,
+		renown = hr,
+		drops = drops,
+	})
+	OpeningService.HeroicCleared:Fire(player)
+	StoryService.changed(player)
+	DataService.saveSoon(player)
+end
+
 function OpeningService.finish(player: Player)
 	local r = runs[player]
 	if not r then
@@ -737,6 +786,9 @@ function OpeningService.finish(player: Player)
 	holdRow(r, false)
 	StoryService.cancelAsk(player)
 	reward(r)
+	if r.heroic and r.heroicWon then
+		heroicClear(r)
+	end
 	GearService.setStreet(player, false)
 	runs[player] = nil
 	PhaseService.close(r.phase)
@@ -782,8 +834,9 @@ function OpeningService.running(player: Player): boolean
 	return runs[player] ~= nil
 end
 
--- Start the prologue for a character made in the creator (force: the dev command, a replay)
-function OpeningService.start(player: Player, force: boolean?): boolean
+-- Start the prologue for a character made in the creator (force: the dev command, a replay; heroic: the Journal's
+-- Heroic replay, Config.Heroic.story)
+function OpeningService.start(player: Player, force: boolean?, heroic: boolean?): boolean
 	local hero = HeroService.get(player)
 	local story = StoryService.story(player)
 	if not hero or not story or runs[player] then
@@ -827,6 +880,7 @@ function OpeningService.start(player: Player, force: boolean?): boolean
 		startedAt = os.clock(),
 		side = StoryService.side(player),
 		replay = force == true or returning,
+		heroic = (force == true and heroic == true and HeroicRules.canStory(Config, story, 1)) or nil,
 		hold = returning and not force,
 		heldAt = os.clock(),
 		fellAt = nil,
@@ -1038,6 +1092,7 @@ local function step(r: Run, now: number, dt: number)
 			or not fake.alive
 			or FakeRules.cracked(Config, fake.health / math.max(1, fake.maxHealth))
 		if cracked or hero.health <= hero.maxHealth * O.fight.lowHealth then
+			r.heroicWon = (r.heroic and cracked) or nil -- (Heroic: the win, not the scripted low-health rescue)
 			setStep(r, "swarm")
 		end
 	elseif s == "swarm" then
@@ -1066,21 +1121,28 @@ end
 -- The Journal's REPLAY of the prologue (fix-flow, 2026-11-19): a made hero out in the city, out of any scene or
 -- fight, watches the exposition again (skippable) and then plays the prologue as a replay (SKIP on every camera
 -- beat, no second rewards: StoryPlan.clear pays mission 1 once)
-local function replay(player: Player)
+local function replay(player: Player, heroic: boolean?)
 	local hero = HeroService.get(player)
 	local c = StoryService.char(player)
 	if not hero or not c or runs[player] or replayAsked[player] or HeroService.inCombat(hero) then
+		return
+	end
+	if heroic and not HeroicRules.canStory(Config, c.story, 1) then
+		Net.fire("Toast", player, { id = "missionRefused", reason = "heroic" })
 		return
 	end
 	if not FlowPlan.prologueOk({ created = c.created, opening = 1 }, hero.scene, true) then
 		return
 	end
 	replayAsked[player] = true
+	heroicAsked[player] = heroic or nil
 	Net.fire("OpeningIntro", player, { replay = true, stage = OpeningService.introStage(player) })
 	task.delay(Config.Story.opening.intro.timeout, function()
 		if replayAsked[player] then
 			replayAsked[player] = nil
-			OpeningService.start(player, true)
+			local h = heroicAsked[player]
+			heroicAsked[player] = nil
+			OpeningService.start(player, true, h)
 		end
 	end)
 end
@@ -1090,13 +1152,15 @@ local function onAct(player: Player, act: number)
 		CinemaService.markScene(player, Config.Story.opening.intro.scene)
 		if replayAsked[player] then
 			replayAsked[player] = nil
-			OpeningService.start(player, true)
+			local h = heroicAsked[player]
+			heroicAsked[player] = nil
+			OpeningService.start(player, true, h)
 		else
 			OpeningService.IntroDone:Fire(player)
 		end
 		return
-	elseif act == 6 then
-		replay(player)
+	elseif act == 6 or act == 10 then
+		replay(player, act == 10) -- 10: the Heroic replay (2026-11-22)
 		return
 	end
 	local r = runs[player]
@@ -1122,15 +1186,15 @@ local function onAct(player: Player, act: number)
 		else
 			OpeningService.finish(player)
 		end
-	elseif act == 10 then
+	elseif act == 11 then
 		-- the prologue film started on the device (EL 831): only from a ceremony that is under way and not held
 		if r.step == "ceremony" and not r.hold and not r.film and (tonumber(O.video.id) or 0) > 0 then
 			r.film = os.clock()
 			send(r)
 		end
-	elseif act == 11 and r.film then
-		filmAsk(r)
 	elseif act == 12 and r.film then
+		filmAsk(r)
+	elseif act == 13 and r.film then
 		filmDone(r)
 	elseif act == 8 or act == 9 then
 		-- first-30: a prompt went up on the device (8) or was answered (9); only on the prompt beats
@@ -1184,6 +1248,7 @@ function OpeningService.init()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		replayAsked[player] = nil
+		heroicAsked[player] = nil
 		local r = runs[player]
 		if r then
 			clearEnemies(r)

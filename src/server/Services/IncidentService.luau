@@ -54,6 +54,8 @@ local IncidentService = {}
 
 local IC = Config.Incidents
 local S = IC.spawner
+-- Everything Left 487: { [template] = weight multiplier } from the week's villain plot (PlotService keeps it current)
+IncidentService.boost = {} :: { [string]: number }
 IncidentService.Cleared = Signal.new() -- (incident) an incident was cleared (Raid prep weakens the boss)
 IncidentService.Rescued = Signal.new() -- (hero) a citizen reached safety (the boss counts it as support)
 -- WP5: (incident, heroId?) a Suspicious Hero's mask cracked (the news and the Fake Spotter badge count it)
@@ -920,7 +922,8 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 		IncidentService.prep,
 		Config.World.clock.nightVillain,
 		Config,
-		here
+		here,
+		IncidentService.boost -- Everything Left 487: the weekly plot's templates (PlotService sets it)
 	)
 	if not tid then
 		return false

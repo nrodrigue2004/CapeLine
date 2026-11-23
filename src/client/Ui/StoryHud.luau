@@ -446,8 +446,17 @@ local function showResult(r: { [string]: any })
 		}, r.credits or 0, r.renown or 0)
 		return
 	end
+	local heroicCol = Color3.fromRGB(Config.Heroic.color[1], Config.Heroic.color[2], Config.Heroic.color[3])
 	local lines = {
-		{ string.format("%s CLEAR!", string.upper(missionName(r.num or 0))), Kit.color.gold, 34 },
+		{
+			string.format(
+				"%s%s CLEAR!",
+				if r.heroic then Config.Heroic.story.tag .. " " else "",
+				string.upper(missionName(r.num or 0))
+			),
+			if r.heroic then heroicCol else Kit.color.gold,
+			34,
+		},
 		{
 			Kit.payLine(r.credits or 0, r.renown or 0, 1),
 			Kit.color.paper,
@@ -455,6 +464,28 @@ local function showResult(r: { [string]: any })
 			true, -- counts up
 		},
 	}
+	if r.heroic then
+		-- Heroic replays (2026-11-22): the first Heroic clear's gear, the count, and the finisher badge
+		if r.heroicFirst then
+			if (r.drops or 0) > 0 then
+				table.insert(lines, { string.format("%d HEROIC GEAR", r.drops), heroicCol, 18 })
+			end
+			local total = 0
+			for _ in Config.Story.missions do
+				total += 1
+			end
+			table.insert(lines, {
+				string.format("%d / %d CLEARED ON HEROIC", r.heroicCount or 0, total),
+				Kit.color.paper,
+				16,
+			})
+		else
+			table.insert(lines, { "Heroic gear for this mission already earned", Kit.color.muted, 14 })
+		end
+		if r.heroicAll then
+			table.insert(lines, { "HEROIC LEGEND! Every mission on Heroic", heroicCol, 20 })
+		end
+	end
 	if r.first then
 		if (r.drops or 0) > 0 then
 			table.insert(lines, { string.format("%d NEW GEAR", r.drops), Kit.color.paper, 18 })
@@ -475,7 +506,7 @@ local function showResult(r: { [string]: any })
 				16,
 			})
 		end
-	else
+	elseif not r.heroic then
 		table.insert(lines, { "Replay: first-clear rewards already earned", Kit.color.muted, 14 })
 	end
 	fillCard(lines, r.credits or 0, r.renown or 0)
@@ -577,6 +608,10 @@ StoryHud.talkPressed = talkPressed
 local function showTalk(t: { [string]: any })
 	local side = State.hero.side or "hero"
 	local chain = SideQuestPlan.byBit(Config, t.bit or 0)
+	if chain then
+		-- (2026-11-22) the chain as this hero plays it (The Last Partner after Lodestar is gone: Patch's lines)
+		chain = SideQuestPlan.lens(Config, chain, StoryClient.journal)
+	end
 	local mine = type(t.giver) == "string" and talkAsked[t.giver] ~= nil
 	if type(t.giver) == "string" then
 		talkAsked[t.giver] = nil
@@ -637,6 +672,7 @@ local function questLines(q: { [string]: any }, side: string): (string?, string?
 		title = "KIND TEST"
 	else
 		local chain = SideQuestPlan.byBit(Config, q.bit or 0)
+		chain = chain and SideQuestPlan.lens(Config, chain, StoryClient.journal) -- (2026-11-22)
 		local step = chain and chain.steps[q.step or 0]
 		goal = step and SideQuestPlan.goal(step, side)
 		title = chain and string.format("%s  %d/%d", string.upper(chain.name), q.step or 1, #chain.steps)
@@ -938,10 +974,22 @@ local function frame()
 	local mKey = string.format("%s:%s", tostring(m.num), tostring(m.step))
 	if (m.num or 0) > 0 and not scene and hiddenMission ~= mKey then
 		tracker.Visible = true
-		trackTitle.Text = if m.opName
-			then "THIS WEEK'S OP: " .. string.upper(m.opName) -- Everything Left 341
-			else string.format("MISSION %d: %s", m.num, string.upper(missionName(m.num)))
-		trackText.Text = string.format("%s  (%d/%d)", m.text or "", m.step or 1, m.steps or 1)
+		-- (stability pass 2026-11-23: the step of the mission is in the title; the text line ends with the goal's own
+		-- count, StoryPlan.trackerText, never the step: "(2/9)" read as 2 of 9 scanner drones)
+		trackTitle.Text = string.format(
+			"%s  STEP %d/%d",
+			if m.opName
+				then "THIS WEEK'S OP: " .. string.upper(m.opName) -- Everything Left 341
+				else string.format(
+					"%sMISSION %d: %s",
+					if m.heroic then Config.Heroic.story.tag .. " " else "", -- Heroic replays (2026-11-22)
+					m.num,
+					string.upper(missionName(m.num))
+				),
+			m.step or 1,
+			m.steps or 1
+		)
+		trackText.Text = StoryPlan.trackerText(m.text, m.kind, m.have, m.need)
 		trackFill.Size = UDim2.fromScale(math.clamp((m.have or 0) / math.max(1, m.need or 1), 0, 1), 1)
 		leaveButton.Visible = not m.done
 		foldChip.Visible = false
