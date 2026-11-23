@@ -32,6 +32,7 @@ return function(ctx: { [string]: any })
 			local trees = UiSim.load(roblox.deserializePlace(fs.readFile(placePath)))
 			for _, d in DEVICES do
 				local sim = UiSim.new(trees, d)
+				sim.fakeClock = true -- the guide line is timed on os.clock: a busy machine must not run it out
 				sim:run("Input", sim:require("Client.Controllers.InputController").init)
 				local M = {}
 				for _, m in { "Hud", "StoryHud", "Toasts", "StealthHud", "GuideHud", "DailyHud" } do

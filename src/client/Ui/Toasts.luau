@@ -286,6 +286,8 @@ local IMPORTANT = {
 }
 local GROUP = { reward = "reward", loot = "loot", beat = "beat", sqStep = "sq", badgeMate = "badgeMate" }
 local PRI = Config.Ui.popups.pri
+local CUT = Config.Ui.popups.cut
+local said = 0 -- (EL 906) lines pushed for the moment showing now
 local cur: { [string]: any } = { pri = PRI.minor }
 
 local function specFor(data: { [string]: any }): { [string]: any }
@@ -328,6 +330,11 @@ local function sumReward(a: any, b: any): any
 end
 
 local function push(text: string, color: Color3, big: boolean?, life: number?, after: ((TextLabel) -> ())?)
+	-- EL 906: one line a moment (its first, the headline); the rest is on the screen it points to
+	if said >= CUT.lines then
+		return
+	end
+	said += 1
 	local spec = table.clone(cur)
 	spec.life = (life or 3.5) + 0.4
 	spec.data = { text = text, color = color, big = big, life = life, after = after }
@@ -385,7 +392,14 @@ end
 local function juice(data: { [string]: any })
 	local id = data.id
 	if id == "levelUp" then
-		Juice.fire("levelUp", nil, { level = data.level })
+		-- EL 906: what this level opens rides on the badge, not in toasts of its own
+		local pick = State.hero and State.hero.mobility
+		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, data.level - 1, data.level)
+		Juice.fire(
+			"levelUp",
+			nil,
+			{ level = data.level, unlock = Progress.unlockAt(Config, data.level), perk = perk }
+		)
 	elseif id == "reward" and data.action == "rescue" then
 		local char = Players.LocalPlayer.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -418,6 +432,11 @@ end
 function Toasts.show(data: { [string]: any })
 	local id = data.id
 	juice(data)
+	-- EL 906: left out when the screen already says it (the juice above still plays)
+	if CUT.quiet[id] or (id == "reward" and CUT.paidOn[data.action or ""]) then
+		return
+	end
+	said = 0
 	cur = specFor(data)
 	cur.credits, cur.renown = data.credits, data.renown
 	if id == "weekNews" then
@@ -534,18 +553,14 @@ function Toasts.show(data: { [string]: any })
 		return
 	end
 	if id == "levelUp" then
+		-- EL 906: one line (was up to four); the badge shows what it opened. With the badge off (Settings
+		-- "Popups: Important only") the opened thing joins this line instead.
 		local unlock = Progress.unlockAt(Config, data.level)
-		push(string.format("LEVEL %d!", data.level), Kit.color.gold, true, 4.5)
-		if unlock then
-			push("Unlocked: " .. unlock, Kit.color.paper, false, 5)
+		local text = string.format("LEVEL %d!  +1 SKILL POINT", data.level)
+		if unlock and Popups.mode ~= Config.Ui.popups.modes.all then
+			text = string.format("LEVEL %d!  UNLOCKED: %s", data.level, string.upper(unlock))
 		end
-		push("+1 Skill Point (POWERS)", Kit.color.paper, false, 4)
-		-- the mobility pick's level perk, when this level unlocks it (2026-11-23)
-		local pick = State.hero and State.hero.mobility
-		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, data.level - 1, data.level)
-		if perk then
-			push("MOBILITY: " .. perk, Kit.color.gold, false, 5)
-		end
+		push(text, Kit.color.gold, true, 4.5)
 	elseif id == "reward" then
 		push(
 			string.format(
@@ -686,23 +701,17 @@ function Toasts.show(data: { [string]: any })
 			push(data.text, Kit.color.paper, false, 5)
 		end
 	elseif id == "eventDone" then
-		push(
-			string.format(
-				"%s DONE!  +%s CREDITS  +%s RENOWN",
-				string.upper(data.name or "Event"),
-				Kit.comma(data.credits or 0),
-				Kit.comma(data.renown or 0)
-			),
-			Kit.color.gold,
-			true,
-			4.5
+		local pay = string.format(
+			"+%s CREDITS  +%s RENOWN",
+			Kit.comma(data.credits or 0),
+			Kit.comma(data.renown or 0)
 		)
-		-- lore step 12: a side-vs-side event's result and the reputation it paid
+		-- lore step 12: a side-vs-side event's result and the reputation it paid (EL 906: one line with the pay)
 		if data.winner then
 			local mine = data.result == "win"
 			push(
 				string.format(
-					"%s%s",
+					"%s%s  %s",
 					if data.winner == "hero"
 						then "THE VIGIL WINS!"
 						elseif data.winner == "villain" then "THE SYNDICATE WINS!"
@@ -713,10 +722,18 @@ function Toasts.show(data: { [string]: any })
 							data.rep,
 							string.upper(Config.Story.rep.words[data.track or ""] or "")
 						)
-						else ""
+						else "",
+					pay
 				),
 				if mine then Kit.color.gold else Kit.color.paper,
-				mine,
+				true,
+				4.5
+			)
+		else
+			push(
+				string.format("%s DONE!  %s", string.upper(data.name or "Event"), pay),
+				Kit.color.gold,
+				true,
 				4.5
 			)
 		end

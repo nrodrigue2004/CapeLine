@@ -23741,6 +23741,13 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
+});
+-- fewer popups (EL 906, 2026-11-23): ONLY="Fewer popups"
+(require :: any)("./fewer_popups_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = process.args[1],
 })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
