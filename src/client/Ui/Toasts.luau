@@ -30,6 +30,7 @@ local Toasts = {}
 local G = Config.Gear
 local gui: ScreenGui
 local stack: Frame
+local TOP = 70 -- the stack's top under the button row, when nothing holds the top centre
 local MAX = 4
 
 local UNLOCK_NAMES: { [string]: string } = {
@@ -284,6 +285,11 @@ local cur: { [string]: any } = { pri = PRI.minor }
 
 local function specFor(data: { [string]: any }): { [string]: any }
 	local id = data.id
+	-- EL 899 (nate 2026-11-23: "its open hit it now", my weapon mastery level, and the mission popup all
+	-- overlapping): a boss's opening is time-critical: first in line, over a card, any small note pushed off
+	if id == "beat" and (data.beat == "storyOpen" or data.beat == "bossOpen") then
+		return { pri = PRI.story + 5, urgent = true, critical = true, important = true }
+	end
 	if URGENT[id] then
 		return { pri = PRI.story, urgent = true }
 	elseif ALERT[id] then
@@ -1086,7 +1092,7 @@ function Toasts.init()
 	stack.Name = "Stack"
 	stack.BackgroundTransparency = 1
 	stack.AnchorPoint = Vector2.new(0.5, 0)
-	stack.Position = UDim2.new(0.5, 0, 0, 70)
+	stack.Position = UDim2.new(0.5, 0, 0, TOP)
 	stack.Size = UDim2.new(0.9, 0, 0, 260)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)
@@ -1117,6 +1123,18 @@ function Toasts.init()
 		return draw(text, Kit.color.gold, false, 3.6)
 	end
 	stack.Parent = gui
+	-- EL 894-895 (nate 2026-11-23: "popups overlap each other all the time"): the stack starts under whatever
+	-- holds the top centre (the mission and quest trackers, the next-mission card, the guide line box), never
+	-- under it
+	local function restack()
+		local y = Kit.belowTop(TOP, math.min(Kit.area().X * 0.9, 420))
+		if stack.Position.Y.Offset ~= y then
+			stack.Position = UDim2.new(0.5, 0, 0, y)
+		end
+	end
+	restack()
+	Kit.ClearChanged:Connect(restack)
+	Kit.LayoutChanged:Connect(restack)
 	State.Toast:Connect(Toasts.show)
 end
 

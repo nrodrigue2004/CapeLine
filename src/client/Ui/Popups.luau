@@ -85,6 +85,16 @@ function Popups.cardUp(name: string?): boolean
 	return PopupQueue.up(q, name)
 end
 
+-- EL 894: is a big card up (a result card or anything above it: the guide line box waits for it)?
+function Popups.bigUp(): boolean
+	for _, s in q.showing do
+		if s.kind == "card" and s.pri >= P.pri.result then
+			return true
+		end
+	end
+	return false
+end
+
 local function ctx(): PopupQueue.Ctx
 	local blocked = Popups.busy()
 	if blocked then

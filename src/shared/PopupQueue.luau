@@ -26,6 +26,7 @@ export type Item = {
 	kind: string, -- "card" | "toast"
 	pri: number,
 	urgent: boolean,
+	critical: boolean, -- EL 899: a time-critical cue ("IT'S OPEN: HIT IT NOW!"): shows over a card, pushes any note off
 	offer: boolean,
 	fightOk: boolean, -- a card that may show while fighting (a timed ask: squad invite, visit ask)
 	group: string?,
@@ -53,6 +54,8 @@ export type Queue = {
 	waiting: { Item },
 	showing: { Item },
 	more: number, -- folded items since the last read (the "+N more" chip)
+	now: number?, -- the last step's clock
+	cardGone: number?, -- when the last card went away (P.between)
 }
 
 export type Step = { show: { Item }, close: { Item } }
@@ -90,7 +93,8 @@ function PopupQueue.push(q: Queue, spec: { [string]: any }, now: number): (Item,
 		name = spec.name or kind,
 		kind = kind,
 		pri = spec.pri or 0,
-		urgent = spec.urgent == true,
+		urgent = spec.urgent == true or spec.critical == true,
+		critical = spec.critical == true,
 		offer = spec.offer == true,
 		fightOk = spec.fightOk == true,
 		group = spec.group,
@@ -112,6 +116,9 @@ function PopupQueue.closed(q: Queue, id: number)
 	for i, s in q.showing do
 		if s.id == id then
 			table.remove(q.showing, i)
+			if s.kind == "card" then
+				q.cardGone = q.now
+			end
 			return
 		end
 	end
@@ -153,6 +160,7 @@ end
 -- One tick: which popups to put up and which to take down (their life is over)
 function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 	local P = q.P
+	q.now = now
 	local out: Step = { show = {}, close = {} }
 	-- 1. take down what has had its time (a cut life while others wait)
 	local toastsWaiting = 0
@@ -170,6 +178,9 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 		if life and now - (s.shown :: number) >= life then
 			table.remove(q.showing, i)
 			table.insert(out.close, s)
+			if s.kind == "card" then
+				q.cardGone = now
+			end
 		end
 	end
 	-- 2. drop what ran out or went stale while waiting (stale ones count toward "+N more")
@@ -194,8 +205,14 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 	local full = if ctx.phone then P.phoneToasts else P.maxToasts
 	-- cards first (a phone shows no toast at all over a big card: it would cover the card's title; the card is
 	-- short and a tap closes it), then toasts
+	-- EL 895 (nate 2026-11-23: "there are 5 different popups on my screen at once when i finish a mission"): no
+	-- device shows more than P.overCard toasts over a big card (0: none), and after a card goes the next card
+	-- or toast waits P.between s, so a mission's end reads as one card, then the next
+	local gone = q.cardGone
+	local breath = gone ~= nil and now - gone < (P.between or 0)
 	for _, pass in { "card", "toast" } do
-		local toastCap = if ctx.phone and cards > 0 then 0 else full
+		local overCard = if ctx.phone then 0 else (P.overCard or full)
+		local toastCap = if breath then 0 elseif cards > 0 then math.min(full, overCard) else full
 		local i = 1
 		while i <= #q.waiting do
 			local w = q.waiting[i]
@@ -203,21 +220,24 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 			if w.kind ~= pass then
 				go = false
 			elseif w.kind == "card" then
-				if PopupQueue.cardMay(P, w, ctx, now) and (cards < P.maxCards or w.urgent) then
+				if
+					PopupQueue.cardMay(P, w, ctx, now)
+					and (w.urgent or (cards < P.maxCards and not breath))
+				then
 					go = true
 					cards += 1
 				end
-			elseif toasts < toastCap then
+			elseif toasts < toastCap or (w.critical and toasts == 0) then
 				go = true
 				toasts += 1
-			elseif w.urgent and toastCap > 0 then
+			elseif w.urgent and (toastCap > 0 or w.critical) then
 				-- an answer to a tap pushes the oldest small note off (never a big moment: then it waits first in line)
 				local oldest, at = nil, nil
 				for k, s in q.showing do
 					if
 						s.kind == "toast"
 						and not s.urgent
-						and s.pri < P.pri.result
+						and (s.pri < P.pri.result or w.critical)
 						and (oldest == nil or s.id < oldest.id)
 					then
 						oldest, at = s, k

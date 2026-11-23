@@ -218,7 +218,9 @@ end
 
 -- Each frame: ends the line whose time is up, then starts the next. paused: a camera beat (or the prologue,
 -- or a broadcast) is on, so open-world lines wait and one showing is cut. Returns the line that started.
-function GuidePlan.tick(Config: any, Q: Queue, now: number, paused: boolean): Entry?
+-- held (EL 894, nate 2026-11-23: dialogue "keeps getting in the way of other popups"): a big card is up, so only a
+-- cut line (the person you walked up to) may start; the rest wait for the card to go.
+function GuidePlan.tick(Config: any, Q: Queue, now: number, paused: boolean, held: boolean?): Entry?
 	local cur = Q.current
 	if cur and (now >= Q.untilT or (paused and cur.world)) then
 		Q.current = nil
@@ -237,7 +239,7 @@ function GuidePlan.tick(Config: any, Q: Queue, now: number, paused: boolean): En
 		end
 	end
 	for k, p in Q.pending do
-		if not (p.world and paused) then
+		if not (p.world and paused) and not (held and not p.cut) then
 			table.remove(Q.pending, k)
 			Q.current = p
 			Q.untilT = now + (p.hold or GuidePlan.duration(Config, p.text))
@@ -265,6 +267,23 @@ function GuidePlan.cancel(Q: Queue, tag: string)
 		else
 			i += 1
 		end
+	end
+end
+
+-- EL 894 (nate 2026-11-23: "again dialogue isnt synced"): a new stage began, so the old stage's lines that still
+-- wait are dropped (they talk about a goal that is done) and the one showing ends within `keep` s; the new
+-- stage's lines then come straight after
+function GuidePlan.supersede(Q: Queue, tag: string, now: number, keep: number)
+	local i = 1
+	while i <= #Q.pending do
+		if Q.pending[i].tag == tag then
+			table.remove(Q.pending, i)
+		else
+			i += 1
+		end
+	end
+	if Q.current and Q.current.tag == tag then
+		Q.untilT = math.min(Q.untilT, now + keep)
 	end
 end
 

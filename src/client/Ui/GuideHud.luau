@@ -25,6 +25,7 @@ local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
 local SettingsClient = require(script.Parent.Parent.Controllers.SettingsClient)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local Popups = require(script.Parent.Popups)
 
 local GuideHud = {}
 
@@ -296,6 +297,7 @@ local function build()
 	})
 	box.Active = false
 	box.Parent = gui
+	Kit.keepClearOf(box) -- EL 894: the toasts step below the line box instead of under it
 	portraitHolder = Instance.new("Frame")
 	portraitHolder.Name = "Portrait"
 	portraitHolder.BackgroundTransparency = 1
@@ -406,7 +408,8 @@ end
 local function frame()
 	local now = os.clock()
 	local paused = scene.hold or scene.cinematic or scene.hidden
-	local started = GuidePlan.tick(Config, Q, now, paused)
+	-- EL 894: while a big card (a result, the level badge's moment) is up, only a cut line starts
+	local started = GuidePlan.tick(Config, Q, now, paused, Popups.bigUp())
 	if started then
 		show(started)
 	elseif not Q.current and shown then
@@ -486,6 +489,11 @@ end
 -- Keep the box clear of this frame while it shows (the story trackers)
 function GuideHud.keepClear(f: GuiObject)
 	table.insert(clear, f)
+end
+
+-- EL 894: a new stage: drop the old stage's waiting lines and end its line showing soon (GuidePlan.supersede)
+function GuideHud.supersede(tag: string)
+	GuidePlan.supersede(Q, tag, os.clock(), Config.Story.guides.queue.handover)
 end
 
 -- Drop a tag's lines (GuideClient's stage lines when a mission ends)

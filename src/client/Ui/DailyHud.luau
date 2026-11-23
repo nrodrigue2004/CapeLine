@@ -428,7 +428,9 @@ local function placeTracker()
 	for _, b in blockers do
 		clash = clash or overlaps({ x = x, y = y, w = w, h = h }, b)
 	end
-	folded = hb.compact or clash or x + w > a.X - m
+	-- EL 897 (nate 2026-11-23: "get the daily box out of my hud put it somewher else"): with ui.tracker off the
+	-- box never sits on the HUD; its count rides on the DAILY button and the quests are on the DAILY card
+	folded = not D.ui.tracker or hb.compact or clash or x + w > a.X - m
 	tracker.Position = UDim2.fromOffset(math.clamp(x, m, math.max(m, a.X - m - w)), y) -- on screen even folded
 	tracker.Size = UDim2.fromOffset(w, h)
 	drawTracker()

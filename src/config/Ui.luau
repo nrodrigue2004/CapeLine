@@ -228,6 +228,10 @@ return {
 	-- MENU drawer after the prologue: its name and blurb with START when it is open (StoryClient.enter, the
 	-- Journal's own START), or the level it needs. Shown out in the city with no side quest tracked, no card up
 	-- and nothing busy (Ui.Popups' rule); its X folds it until the next mission.
+	-- EL 896 (nate 2026-11-23: "THE mission box should be higher on the screen"): the mission box's top when the
+	-- button row leaves the top centre free (px under the safe edge), else `under` px below the row; gap: how
+	-- far a row button must stay from the box's sides
+	missionTop = { free = 6, under = 8, gap = 12 },
 	nextMission = {
 		y = 64, -- the mission tracker's slot (never both: it shows only out of a mission)
 		pill = { x = 330, y = 56, w = 240, h = 40 }, -- a phone's pill: right of the status panel, under the top row
@@ -302,8 +306,10 @@ return {
 		giveUp = 600,
 		tick = 0.1,
 		maxCards = 1,
-		maxToasts = 2,
+		maxToasts = 1, -- EL 895 (nate 2026-11-23: "popups overlap each other all the time"): one at a time (was 2)
 		phoneToasts = 1,
+		overCard = 0, -- EL 895: toasts over a big card on a PC or tablet (a phone always 0): none, they wait
+		between = 0.5, -- EL 895: seconds of clear screen after a card before the next card or toast
 		calm = 4,
 		offerCalm = 8,
 		combatHold = 30,

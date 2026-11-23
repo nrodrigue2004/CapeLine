@@ -263,8 +263,12 @@ local function layout()
 	local opts = Kit.hudOptions()
 	local compact = TouchLayout.compact(Config, area.X, area.Y)
 	local row = if compact then U.phone.rowCompact else U.phone.row
-	meter.Position = UDim2.new(0.5, 0, 0, U.safe + row + (if compact then 8 else 40))
-	hint.Position = UDim2.new(0.5, 0, 0, U.safe + row + (if compact then 112 else 146))
+	-- EL 899 (nate 2026-11-23: "the hidden pop up, the daily popup, and the mission popup all overlapping"): the
+	-- meter starts under the mission, quest and guide boxes when they hold the top centre
+	local top = U.safe + row + (if compact then 8 else 40)
+	local y = Kit.belowTop(top, 220, meter)
+	meter.Position = UDim2.new(0.5, 0, 0, y)
+	hint.Position = UDim2.new(0.5, 0, 0, y + (if compact then 104 else 106))
 	if compact then
 		hint.Size = UDim2.fromOffset(math.min(340, area.X - 2 * U.safe), 78)
 	end
@@ -423,6 +427,8 @@ function StealthHud.init()
 	build()
 	layout()
 	Kit.LayoutChanged:Connect(layout)
+	Kit.ClearChanged:Connect(layout) -- EL 899: a tracker or the guide line box came or went at the top centre
+	Kit.keepClearOf(meter) -- and the toasts step under the meter
 	InputController.DeviceChanged:Connect(layout)
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then

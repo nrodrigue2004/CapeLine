@@ -31,7 +31,7 @@ return function(T: any)
 		return n
 	end
 
-	test("pt-ui: at most 1 card and 2 toasts at once (1 toast on a phone, none over a card there)", function()
+	test("pt-ui: at most 1 card and 1 toast at once, no toast over a card (EL 895)", function()
 		local q = PopupQueue.new(P)
 		for i = 1, 3 do
 			PopupQueue.push(q, { kind = "card", name = "c" .. i, pri = 50, life = 5 }, 0)
@@ -41,7 +41,17 @@ return function(T: any)
 		end
 		PopupQueue.step(q, 0, ctx())
 		check(shown(q, "card") == P.maxCards and P.maxCards == 1, "one card")
-		check(shown(q, "toast") == P.maxToasts and P.maxToasts == 2, "two toasts")
+		check(shown(q, "toast") == 0 and P.overCard == 0, "no toast over the card (EL 895)")
+		PopupQueue.step(q, 5, ctx())
+		check(shown(q, "card") == 0 and shown(q, "toast") == 0, "a clear breath after the card goes")
+		PopupQueue.step(q, 5 + P.between, ctx())
+		check(shown(q, "card") == 1 and shown(q, "toast") == 0, "then the next card, still on its own")
+		local t = PopupQueue.new(P)
+		for _ = 1, 3 do
+			PopupQueue.push(t, { kind = "toast", pri = 70, life = 3 }, 0)
+		end
+		PopupQueue.step(t, 0, ctx())
+		check(shown(t, "toast") == P.maxToasts and P.maxToasts == 1, "one toast at a time")
 		local ph = PopupQueue.new(P)
 		for _ = 1, 3 do
 			PopupQueue.push(ph, { kind = "toast", pri = 70, life = 3 }, 0)
@@ -54,6 +64,7 @@ return function(T: any)
 		PopupQueue.step(pc, 0, ctx({ phone = true }))
 		check(shown(pc, "card") == 1 and shown(pc, "toast") == 0, "a phone shows no toast over a card")
 		PopupQueue.step(pc, 5, ctx({ phone = true }))
+		PopupQueue.step(pc, 5 + P.between, ctx({ phone = true }))
 		check(shown(pc, "card") == 0 and shown(pc, "toast") == 1, "the toast comes when the card goes")
 	end)
 
@@ -84,7 +95,7 @@ return function(T: any)
 			)
 			-- while toasts wait, the ones up are cut to `hurry`
 			local out = PopupQueue.step(q, P.hurry, ctx())
-			check(#out.close == 2, "toasts up are hurried while others wait")
+			check(#out.close == P.maxToasts, "toasts up are hurried while others wait")
 			check(out.show[1] == big, "the big moment shows before the small notes")
 			-- a big moment never folds away, however long it waits
 			local q2 = PopupQueue.new(P)
@@ -99,7 +110,6 @@ return function(T: any)
 
 	test("pt-ui: the answer to a tap pushes off a small note, never a big moment", function()
 		local q = PopupQueue.new(P)
-		PopupQueue.push(q, { kind = "toast", pri = P.pri.result, life = 4 }, 0)
 		PopupQueue.push(q, { kind = "toast", pri = P.pri.minor, life = 4 }, 0)
 		PopupQueue.step(q, 0, ctx())
 		local u = PopupQueue.push(q, { kind = "toast", pri = P.pri.story, urgent = true, life = 3 }, 0.1)
@@ -107,11 +117,10 @@ return function(T: any)
 		check(out.show[1] == u and #out.close == 1 and out.close[1].pri == P.pri.minor, "the small note goes")
 		local q2 = PopupQueue.new(P)
 		PopupQueue.push(q2, { kind = "toast", pri = P.pri.result, life = 4 }, 0)
-		PopupQueue.push(q2, { kind = "toast", pri = P.pri.result, life = 4 }, 0)
 		PopupQueue.step(q2, 0, ctx())
 		local u2 = PopupQueue.push(q2, { kind = "toast", pri = P.pri.story, urgent = true, life = 3 }, 0.1)
 		local out2 = PopupQueue.step(q2, 0.1, ctx())
-		check(#out2.close == 0 and q2.waiting[1] == u2, "two big moments stay; the answer is first in line")
+		check(#out2.close == 0 and q2.waiting[1] == u2, "a big moment stays; the answer is first in line")
 	end)
 
 	test(

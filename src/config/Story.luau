@@ -182,6 +182,7 @@ local SAFEHOUSE_AFTER = {
 
 local FRAMED_BRIDGE = {
 	kind = "scene",
+	cast = { kind = "Radiant", hover = 14 }, -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
 	seconds = 15.5,
 	focus = "boss",
 	lines = {
@@ -238,6 +239,7 @@ local FRAMED_FAKE = {
 }
 local FRAMED_PROOF = {
 	kind = "scene",
+	cast = "Radiant", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
 	seconds = 8,
 	focus = "fake",
 	lines = {
@@ -271,6 +273,7 @@ local FRAMED_NEWS = {
 
 local COPY_SCAN = {
 	kind = "scene",
+	cast = "twin", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
 	seconds = 15.5,
 	focus = "copy",
 	lines = {
@@ -438,6 +441,7 @@ local SIGNAL_ON_AIR = {
 
 local LIVE_EVENT = {
 	kind = "scene",
+	cast = "Bulwark", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
 	seconds = 16.5,
 	focus = "boss",
 	lines = {
@@ -499,6 +503,7 @@ local LIVE_FAKE = {
 }
 local LIVE_UNMASKED = {
 	kind = "scene",
+	cast = "Bulwark", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
 	seconds = 8,
 	focus = "fake",
 	lines = {
@@ -6303,6 +6308,10 @@ return {
 	-- through one line queue on the device (Ui.GuideHud, Shared.GuidePlan): one line at a time with its
 	-- speaker's portrait, name colour and blip. Subtitles and a blip now, real voice lines later (nate). All
 	-- text is fixed here; a line with `hero` and `villain` texts reads by the side (nothing free-typed).
+	-- EL 898 (nate 2026-11-23: "the copy or radiant doesnt show up on the cutscenes"): a scene step's `cast` stand-in
+	-- (StoryFx): steps away when a real fake or twin is drawn within `near` studs of the focus; seed: the fake's
+	-- look pick; a hovering flyer bobs `bob` studs at `bobSpeed`
+	sceneCast = { near = 40, seed = 7, bob = 0.8, bobSpeed = 1.6 },
 	guides = {
 		-- style: "person" (in person), "radio" (a RADIO tag, a static flicker on the portrait) or "broadcast"
 		-- (Crane on the stage, the plaza speakers and TV: an ON AIR tag). blip: a Config.Audio.sounds key,
@@ -7142,7 +7151,17 @@ return {
 		maxChars = 120, -- a line fits a phone's subtitle box (3 to 4 short rows)
 		-- the queue: a line shows base + chars * perChar seconds (min to max); a camera beat's lines stay until
 		-- the next (at most `hold`); open-world lines wait while a camera beat runs, and go stale after `ttl`
-		queue = { base = 1.2, perChar = 0.055, min = 3, max = 7, hold = 6, ttl = 25, catchUp = 6 },
+		-- handover (EL 894): when a mission stage ends, the line still showing from it ends within this many seconds
+		queue = {
+			base = 1.2,
+			perChar = 0.055,
+			min = 3,
+			max = 7,
+			hold = 6,
+			ttl = 25,
+			catchUp = 6,
+			handover = 1.5,
+		},
 		-- the box: centred under the letterbox on a camera beat; in play, the widest free spot clear of the
 		-- action buttons, the HUD's status corner and the top row (Shared.GuidePlan.box)
 		box = { maxW = 560, minW = 250, h = 84, hCompact = 78, portrait = 56, letterbox = 0.1 },

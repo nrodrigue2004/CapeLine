@@ -484,11 +484,15 @@ end
 local function overClips(body: Body, react: string?)
 	local rig = body.rig
 	if body.state == FLEE then
-		local flail = math.sin(os.clock() * 16 + body.phase) * 0.25
+		-- EL 900: one held hands-up shape over the run (Config.Destruction ... loco.flee): no scissoring, no twist
+		local F = LOCO.flee
+		local flail = math.sin(os.clock() * F.flailSpeed + (body.key % 97) * 0.7) * F.flail
+		NpcRig.over(rig, "Waist", CFrame.Angles(F.lean, 0, 0))
 		for _, side in SIDES do
 			local name, sign = side[1], side[2]
-			NpcRig.over(rig, name .. "Shoulder", CFrame.Angles(LOCO.fleeArms + flail * sign, 0, sign * 0.2))
-			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(math.rad(20), 0, 0))
+			NpcRig.over(rig, name .. "Shoulder", CFrame.Angles(LOCO.fleeArms + flail, 0, sign * F.spread))
+			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(F.elbow, 0, 0))
+			NpcRig.over(rig, name .. "Wrist", CFrame.identity)
 		end
 	elseif react == "cheer" and NpcAnim.CLIPS.mocapCheer then
 		-- the motion-captured cheer (EL 212: real motion instead of held arm angles), each citizen at its own beat;
@@ -587,15 +591,30 @@ local function pose(
 	end
 	local rig = body.rig
 	local swing = if moving then math.sin(body.phase) * (if fleeing then 0.9 else 0.55) else 0
-	NpcRig.turn(rig, "Waist", if fleeing then CFrame.Angles(math.rad(-12), 0, 0) else CFrame.identity)
-	local armUp = if fleeing then math.rad(-150) else 0
+	-- EL 900: the code pose's flee leans a little forward like the clip one (it leaned back before)
+	NpcRig.turn(rig, "Waist", if fleeing then CFrame.Angles(LOCO.flee.lean, 0, 0) else CFrame.identity)
+	local armUp = if fleeing then LOCO.fleeArms else 0
 	local idle = if body.state == PAUSE then math.sin(os.clock() * 1.5) * 0.05 else 0
 	for _, side in SIDES do
 		local name, sign = side[1], side[2]
 		NpcRig.turn(rig, name .. "Hip", CFrame.Angles(swing * sign, 0, 0))
 		NpcRig.turn(rig, name .. "Knee", CFrame.Angles(-math.max(0, swing * sign) * 0.6, 0, 0))
-		NpcRig.turn(rig, name .. "Shoulder", CFrame.Angles(armUp - swing * sign * 0.8 - idle * sign, 0, 0))
-		NpcRig.turn(rig, name .. "Elbow", CFrame.Angles(if moving then math.rad(20) else math.rad(5), 0, 0))
+		if fleeing then
+			-- EL 900: raised arms hold still over the run (swinging them from overhead read as contortion)
+			NpcRig.turn(rig, name .. "Shoulder", CFrame.Angles(armUp, 0, sign * LOCO.flee.spread))
+			NpcRig.turn(rig, name .. "Elbow", CFrame.Angles(LOCO.flee.elbow, 0, 0))
+		else
+			NpcRig.turn(
+				rig,
+				name .. "Shoulder",
+				CFrame.Angles(armUp - swing * sign * 0.8 - idle * sign, 0, 0)
+			)
+			NpcRig.turn(
+				rig,
+				name .. "Elbow",
+				CFrame.Angles(if moving then math.rad(20) else math.rad(5), 0, 0)
+			)
+		end
 	end
 	-- lore step 12: the reaction over the walk (arms only, so the feet keep walking)
 	if react == "cheer" then
