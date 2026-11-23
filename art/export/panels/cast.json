@@ -8517,6 +8517,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        120,
+        40,
+        80
+      ],
+      "color": [
+        255,
+        140,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7131541,
+        "image": 7131482,
+        "name": "Alright"
+      },
+      "hair": {
+        "asset": 451220849,
+        "name": "Lavender Updo"
+      },
+      "key": "confectioner",
+      "look": {
+        "build": 2,
+        "colors": [
+          14,
+          18,
+          36
+        ],
+        "gender": 2,
+        "hair": 13,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Lavender Updo",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Alright"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "THE CONFECTIONER",
+      "people": "Confectioner",
+      "rgb": [
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          60,
+          140
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        50,
+        30
+      ],
+      "color": [
+        255,
+        210,
+        140
+      ],
+      "extras": {},
+      "face": {
+        "asset": 236399287,
+        "image": 236455674,
+        "name": "Happy Wink"
+      },
+      "hair": {
+        "asset": 13745548,
+        "name": "Cinnamon Hair"
+      },
+      "key": "Fenn",
+      "look": {
+        "build": 2,
+        "colors": [
+          18,
+          16,
+          26
+        ],
+        "gender": 1,
+        "hair": 3,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Cinnamon Hair",
+          "suit": "Plain Tee",
+          "visage": "Happy Wink"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "FENN THE BAKER",
+      "people": "Fenn",
+      "rgb": [
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          255,
+          220,
+          140
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8982,6 +9123,16 @@
       "key": "fogmaker",
       "name": "THE FOGMAKER",
       "title": "LORD OF THE GREY HARBOUR"
+    },
+    {
+      "color": [
+        255,
+        140,
+        200
+      ],
+      "key": "confectioner",
+      "name": "THE CONFECTIONER",
+      "title": "QUEEN OF SWEETCO"
     }
   ]
 }

@@ -470,7 +470,7 @@ return {
 			district = "Docks",
 			near = { -120, 120 },
 			height = { 14, 50 },
-			away = { pad = 60, door = 120, site = 200 },
+			away = { pad = 60, door = 120, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
 		},
 		-- 2026-11-22, round 2: Fan Mail (Vigil only): Panel & Page Comics, an Old Town shop where Penny runs your fan
 		-- club; The Ghost Ferry (Vigil only): the Docks' old harbour light; Showstopper (Syndicate only): the
@@ -507,7 +507,7 @@ return {
 			district = "Docks",
 			near = { 40, -300 }, -- the south quay, clear of the Spark Pound, Two-Tone Motors and the old light
 			height = { 14, 60 },
-			away = { pad = 60, door = 120, site = 200 },
+			away = { pad = 60, door = 120, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's own district chain): the Zenith Tower's lobby, a tall
 		-- Uptown glass tower where night guard Des keeps the desk. Its id sorts after every older site, so no
@@ -598,9 +598,18 @@ return {
 		ZoneTugBerth = {
 			name = "LUDO'S TUG BERTH",
 			district = "Docks",
-			near = { 260, -240 }, -- the east quay, clear of the Spark Pound and the Pier Nine co-op
+			near = { 260, -240 }, -- picks the warehouse north of Two-Tone Motors (door: 2 studs nearer the Foundry)
 			height = { 14, 60 },
-			away = { pad = 60, door = 120, site = 200 },
+			away = { pad = 60, door = 110, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Old Town's second district chain): Fenn's Bakery, his gran's old
+		-- shop on a low Old Town block. Its id sorts after every older site, so no older pick moves.
+		ZoneBakery = {
+			name = "FENN'S BAKERY",
+			district = "OldTown",
+			near = { -50, -250 }, -- the south side; Old Town is full at 200 apart, so 120 (its own building still)
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 120 },
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -1297,6 +1306,42 @@ return {
 					visage = "Meanie", -- Roblox catalog face
 					beard = "Villain Moustache", -- a Roblox catalog moustache
 					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Sweet Shop War's finale (Lane B, 2026-11-23): Augusta Sweet, the Confectioner, SweetCo's candy queen,
+		-- in a pink and white striped coat with a lollipop crest and a giant whisk on the back. Over the Warden's
+		-- frame (a guard android with a front shield: her giant lollipop), on the Frost path (her freezer rig ices
+		-- the shop fronts).
+		Confectioner = {
+			name = "The Confectioner",
+			title = "Queen Of SweetCo",
+			creature = false,
+			robot = true,
+			path = "Frost",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 230, 200, 215 },
+				eye = { 150, 230, 255 },
+				suit = { 240, 110, 170 },
+				trim = { 250, 245, 245 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 13, -- lilac
+				colors = { 14, 18, 36 }, -- pink, white, hot pink
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Alright", -- Roblox catalog face
+					hair = "Lavender Updo", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2747,6 +2792,41 @@ return {
 					beard = "Styled Beard White", -- a Roblox catalog beard
 				},
 				hairless = true, -- no catalog hair comes in his white: bald under his hat
+				tints = {},
+				mats = {},
+			},
+		},
+		Fenn = {
+			name = "FENN THE BAKER",
+			anchor = "site",
+			site = "ZoneBakery",
+			color = { 255, 210, 140 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The ovens aren't ready for heroes yet. Come back when the city knows your name.",
+				villain = "Nothing in my bakery for you yet. Come back when Old Town's heard of you.",
+			},
+			portrait = {
+				bg = { 90, 50, 30 },
+				skin = { 240, 200, 170 },
+				hair = { 190, 100, 60 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 1,
+				hair = 3, -- orange (cinnamon)
+				colors = { 18, 16, 26 }, -- white, brown, peach
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Happy Wink", -- Roblox catalog face
+					hair = "Cinnamon Hair", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -10201,6 +10281,231 @@ return {
 							who = "fogmaker",
 							hero = "Can't see your hand in front of your face? Neither can you see THIS coming!",
 							villain = "My fog, my harbour, my profits! I'll bury you in grey!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Old Town's second district chain): The Sweet Shop War. One by one
+		-- Old Town's little bakeries and sweet shops are wrecked at night: ovens rigged, sugar swapped for salt,
+		-- shop fronts frozen solid. Fenn, who runs his gran's old bakery, is next on the list. The twist lands at
+		-- step 4: the wrecking bots are SweetCo's own delivery bots. Augusta Sweet, the candy factory queen whose
+		-- shops fill every mall, wants Old Town's family shops gone so only SweetCo is left. The Vigil save the
+		-- bakers, guard Fenn's ovens and take her orders to the city; the Dread Syndicate raid her delivery vans,
+		-- steal her secret recipe book and sell it to the highest bidder. Both face the Confectioner in her
+		-- powered candy rig in Old Town.
+		{
+			id = "SweetShopWar",
+			bit = 39,
+			name = "The Sweet Shop War",
+			layer = "district",
+			district = "OldTown",
+			giver = "Fenn",
+			site = "ZoneBakery",
+			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			villain = { name = "THE CONFECTIONER", title = "QUEEN OF SWEETCO" },
+			reward = { share = 3, title = "Sweet Tooth" },
+			blurb = {
+				hero = "Old Town's little bakeries are wrecked one by one. The one with the best buns is next.",
+				villain = "Someone's wrecking Old Town's sweet shops. Whoever's behind it has a vault of sugar money.",
+			},
+			lines = {
+				offer = {
+					hero = "Four bakeries wrecked in two weeks, and my gran's ovens are next. Help me keep this place open?",
+					villain = "Somebody wants every sweet shop in Old Town gone, and they pay well for it. Want to know who?",
+				},
+				resume = {
+					hero = "The ovens are warm and the street's too quiet. Let's go.",
+					villain = "The vans roll at dawn. Let's go.",
+				},
+				done = {
+					hero = "The ovens are safe and the street smells of fresh bread again. First bun's always on the house for you.",
+					villain = "Her vault's yours and her factory's shut. Leave my bakery out of it, and the buns are free.",
+				},
+			},
+			steps = {
+				-- 1. Fenn at his bakery
+				{
+					hero = { kind = "talk", text = "Meet Fenn the baker at his gran's bakery" },
+					villain = { kind = "talk", text = "Get Fenn the baker's tip at his gran's bakery" },
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "Fenn",
+							hero = "Rigged ovens, salt in the sugar sacks, shop fronts frozen solid. Somebody wants us all shut down.",
+							villain = "Every sweet shop that gets wrecked sells out to the same buyer a week later. Funny, that.",
+						},
+						{
+							who = "patch",
+							hero = "Bots are wrecking the cake shop round the corner right now, with the baker still inside! Go!",
+							villain = "Bots are hitting a cake shop now. Whoever sent them has delivery vans parked close by.",
+						},
+					},
+				},
+				-- 2. The wrecking bots / the delivery vans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the bots wrecking the cake shop",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab three crates off the parked delivery vans",
+					},
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "confectioner",
+							text = "Such a shame about these quaint little shops. Never mind. There's a SweetCo just down the road.",
+						},
+					},
+				},
+				-- 3. A baker on the roof / the price list
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the cake shop's baker down from the frozen roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the buyout offers",
+					},
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "Fenn",
+							hero = "Mrs. Okoro climbed onto her roof to get away, and now it's frozen over! Get her down before she slips!",
+							villain = "That bot carries the buyout offers to the wrecked shops. See who's buying. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: SweetCo's own delivery bots
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the wrecking bots' delivery hatches",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the van crates to a fence in town",
+					},
+					at = "ZoneBakery",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every wrecking bot has a SweetCo delivery hatch. They're Augusta Sweet's own delivery bots!",
+							villain = "The crates are full of SweetCo lollipops, and the buyout offers are all signed Augusta Sweet!",
+						},
+						{
+							who = "Fenn",
+							hero = "Augusta Sweet? The candy queen? She wants every family shop gone so there's only SweetCo left!",
+							villain = "Augusta Sweet! Her candy tastes like cardboard, and now she's wrecking the shops that taste better!",
+						},
+					},
+				},
+				-- 5. Guard the ovens / hold the factory roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Fenn's ovens while the morning batch bakes",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties SweetCo's sugar vault",
+					},
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "confectioner",
+							hero = "Gran's recipe? Gran's ovens? Nobody wants GRAN'S anything! They want SWEETCO!",
+							villain = "That's my sugar money! Do you know how many lollipops that is?",
+						},
+					},
+				},
+				-- 6. The witness / the recipe book
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the van driver who saw the bots loaded at the factory",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the three pages of SweetCo's secret recipe book",
+					},
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "patch",
+							hero = "A van driver quit this morning. He saw the bots loaded at the factory. Find him!",
+							villain = "Her secret recipes are split across three delivery vans. Grab every page.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the driver's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun SweetCo's drones to your buyer with the recipes",
+					},
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has shut her factory down. But she's in a candy rig in Old Town, and she's coming for Fenn's ovens.",
+							villain = "The recipes are sold and her factory's shut. She's in a candy rig in Old Town, out for you. Go get her.",
+						},
+					},
+				},
+				-- 8. The finale: the Confectioner in Old Town
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Confectioner",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Confectioner before she freezes Old Town solid",
+						villainText = "Topple the Confectioner and take her sugar empire",
+					},
+					villain = "same",
+					at = "ZoneBakery",
+					lines = {
+						{
+							who = "confectioner",
+							hero = "I'll freeze you solid and sell you as a lolly! Strawberry flavour!",
+							villain = "Thieves! I'll ice you over and serve you for dessert!",
 						},
 					},
 				},

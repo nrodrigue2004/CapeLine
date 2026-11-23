@@ -7014,6 +7014,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Sweet Shop War: Augusta Sweet, the Confectioner (Old Town district chain, 2026-11-23)
+			confectioner = {
+				name = "THE CONFECTIONER",
+				color = { 255, 140, 200 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 120, 40, 80 },
+					skin = { 240, 200, 175 },
+					hair = { 190, 160, 230 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8535,6 +8549,7 @@ return {
 			["Deep Water"] = 42, -- side quest chain: Fathom's Finds (Underwater, 2026-11-23)
 			["Blue Chip"] = 43, -- side quest chain: The Market Crash (Uptown, 2026-11-23)
 			["Fog Cutter"] = 44, -- side quest chain: The Grey Harbour (Docks, 2026-11-23)
+			["Sweet Tooth"] = 45, -- side quest chain: The Sweet Shop War (Old Town, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

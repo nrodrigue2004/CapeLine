@@ -362,6 +362,19 @@ return function(ctx: { [string]: any })
 		check(string.find(t, "YOU LEAD THE MISSION NOW", 1, true) ~= nil, "the new leader's line")
 		check(string.find(t, "LEADS THE MISSION NOW", 1, true) ~= nil, "the others' line")
 	end)
+	test("Polish B: every side quest site resolves to a place and a door on several seeds", function()
+		-- (2026-11-23) the Docks have six warehouses about 115 studs apart and the Foundry's door by two: three
+		-- Docks sites at 200 apart resolved to nothing (Two-Tone Motors and the Pier Nine co-op never stood)
+		local WorldMap = require("../src/shared/WorldMap")
+		local SideQuestSites = require("../src/shared/SideQuestSites")
+		for _, seed in { 202647, 12345 } do
+			local world = WorldMap.build(Config, seed)
+			for id in Config.SideQuests.sites do
+				local b, d = SideQuestSites.place(Config, world, id)
+				check(b ~= nil and d ~= nil, id .. " resolves on seed " .. seed)
+			end
+		end
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")
