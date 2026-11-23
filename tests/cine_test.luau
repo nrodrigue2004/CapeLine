@@ -394,7 +394,10 @@ return function(T: any)
 				"the run is counted where the body is"
 			)
 			local remotes = require("../src/shared/Remotes")
-			check(remotes.OpeningAct.schema[1].max == 9, "OpeningAct takes 1-9 (8 and 9: a prompt waits)")
+			check(
+				remotes.OpeningAct.schema[1].max == 10,
+				"OpeningAct takes 1-10 (8 and 9: a prompt waits; 10 the Heroic replay)"
+			)
 			local fx = src("src/client/Fx/PrologueFx.luau")
 			local slow = string.match(fx, "local function slowLeap.-\nend\n") or ""
 			check(
