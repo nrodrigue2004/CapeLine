@@ -3380,6 +3380,8 @@ Fun fights (nate 2026-11-22: "that first boss fight with skylance is not satisfy
 1285. Phone: the OPENING words and toast are readable and do not cover the HUD buttons.
 1286. Prologue subway fight: keep hitting Skylance through both phase breaks (84% and 67%); its health bar keeps falling after each break and the fight reaches the face crack.
 1287. An Act 2 and an Act 3 scripted boss: after each phase break the boss takes damage again (Act 3: once every Spark cell is broken).
+1288. Press Ctrl (Down) as an Acrobat: the hero does a whole tucked front flip, readable on your screen and on a friend's.
+1289. Superhero balance: at level 5, stand and trade basics with any regular robot and win with most of your health; a power skill clearly out-hits a weapon move; skills throw robots; Skylance's fight still feels fair; mission 3's armored trucks are truck-sized and their hits line up; a power shot at a lawn, a hill or the road digs it, in the city and in a mission.
 
 ## Studio list: Act 2 missions 3 to 6, The Past (2026-11-22, Everything Left 303 and 307)
 1310. JOURNAL: after The Line, Act 2 shows The Archive (level 11), The Old Grounds (12), Confession (13) and Stolen Light (14) in order; each unlocks with Patch's level-up radio line (different words for the Vigil and the Syndicate).
