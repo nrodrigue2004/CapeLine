@@ -202,4 +202,83 @@ return function(T: any)
 			"standing and trading basics, no regular robot takes 20% of a hero's health: " .. worstKind
 		)
 	end)
+
+	test(
+		'Fun fights: cinematic movement and powers (nate 2026-11-23: "the movement needs to feel more cinematic")',
+		function()
+			local CC = Config.Cinema.camera
+			check(CC.bank.max > 0 and CC.bank.max <= 0.2, "flight banks into turns, gently")
+			check(CC.landDip.studs > 0 and CC.landDip.max <= 3, "a hard landing dips the camera, not too far")
+			check(
+				CC.cast.skill > 0 and CC.cast.super > CC.cast.skill,
+				"a super's cast pushes in more than a skill's"
+			)
+			for _, k in { "heavy", "crit", "super" } do
+				local b = CC.beat[k]
+				check(b and b.slow > 0 and b.slow < 1 and b.seconds <= 0.4, k .. ": a short slow-mo beat")
+			end
+			check(CC.beat.gap >= 0.5, "beats never strobe")
+			local fs = require("@lune/fs")
+			local cam = fs.readFile("src/client/Controllers/CameraController.luau")
+			check(string.find(cam, "CC.bank.max", 1, true) ~= nil, "the camera banks")
+			check(string.find(cam, "CC.rumble.amount", 1, true) ~= nil, "boosting rumbles")
+			check(string.find(cam, "dipTotal", 1, true) ~= nil, "landings dip")
+			local cc = fs.readFile("src/client/Controllers/CombatClient.luau")
+			check(string.find(cc, "CombatClient.BigHit:Fire(", 1, true) ~= nil, "big blows fire BigHit")
+			check(string.find(cc, "Config.Cinema.camera.cast[slot]", 1, true) ~= nil, "casts push in")
+			local ff = fs.readFile("src/client/Fx/FinisherFx.luau")
+			check(string.find(ff, "CombatClient.BigHit:Connect", 1, true) ~= nil, "FinisherFx plays the beat")
+		end
+	)
+
+	test(
+		'Fun fights: omnidirectional on foot (nate 2026-11-23, third ask: "you still havne\'t added omnidirectional")',
+		function()
+			local HeroAnim = require("../src/shared/HeroAnim")
+			local og = Config.Move.omni.ground
+			check(
+				og and og.faceCamera == true and og.turn > 0,
+				"on foot the body faces the camera while it moves"
+			)
+			for _, n in { "runBack", "strafeR", "strafeL" } do
+				check(HeroAnim.CLIPS[n] ~= nil and HeroAnim.CLIPS[n].loop == true, n .. " is a looping clip")
+			end
+			check(
+				HeroAnim.modeClip("ground", 18, false, nil, { back = 1, side = 0 }) == "runBack",
+				"walking back backpedals"
+			)
+			check(
+				HeroAnim.modeClip("ground", 30, false, nil, { back = 0.9 }) == "runBack",
+				"a sprint back too, never a turn"
+			)
+			check(
+				HeroAnim.modeClip("ground", 18, false, nil, { side = 0.95 }) == "strafeR",
+				"sideways right side-steps"
+			)
+			check(HeroAnim.modeClip("ground", 18, false, nil, { side = -0.95 }) == "strafeL", "and left")
+			check(
+				HeroAnim.modeClip("ground", 18, false, "strafeR", { side = 0.5 }) == "strafeR",
+				"no flicker at the edge"
+			)
+			check(
+				HeroAnim.modeClip("ground", 18, false, nil, { side = 0.2 }) == nil,
+				"forward stays the walk"
+			)
+			check(
+				HeroAnim.modeClip("ground", 2, false, nil, { back = 1 }) == nil,
+				"standing still is the idle"
+			)
+			local L = HeroAnim.CLIPS.strafeL.joints
+			check(L.LeftHip[1][4] == -HeroAnim.CLIPS.strafeR.joints.RightHip[1][4], "strafeL mirrors strafeR")
+			local fs = require("@lune/fs")
+			local mc = fs.readFile("src/client/Controllers/MoveController.luau")
+			check(string.find(mc, "og.faceCamera and moving", 1, true) ~= nil, "the ground faces the camera")
+			check(
+				string.find(mc, 'mode == "air" and og and og.faceCamera', 1, true) ~= nil,
+				"a jump faces the camera"
+			)
+			local ha = fs.readFile("src/client/Controllers/HeroAnimator.luau")
+			check(string.find(ha, "side = side", 1, true) ~= nil, "the animator passes the side share")
+		end
+	)
 end

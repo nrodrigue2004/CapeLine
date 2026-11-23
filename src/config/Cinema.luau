@@ -1147,6 +1147,28 @@ return {
 		lean = { max = 0.06, rise = 9, fall = 4 }, -- radians of roll into a dash; blend in and out per second
 		push = { heavy = 0.05, finisher = 0.1, time = 0.28 }, -- FOV narrowed by this share (a gentle push in)
 		orbit = { super = 0.32, time = 0.9 }, -- radians a super swings the camera round the hero
+		-- cinematic movement and powers (nate 2026-11-23: "the movement needs to feel more cinematic", "And the
+		-- abilities/powers"). All scaled by Camera motion (Off: none); shakes and the rumble off with Reduce flashing.
+		-- * bank: flying, the camera rolls into a turn (radians at full turn rate and cruise speed), eased in and out
+		-- * speedFov: flying fast past cruise widens the view up to this share more (on top of Fx.fov.leap)
+		-- * rumble: boosting, a fine shake of `amount` studs that grows with speed
+		-- * landDip: a hard landing (minFall+ studs/s) drops the camera `studs` (more by fall, at most max) and
+		--   springs it back over `time` s
+		-- * cast: a skill or super cast pushes the view in this share (the release punch follows on the hit)
+		-- * beat: your own heavy, crit or super hit slows this device's animations and effects to `slow` for
+		--   `seconds` (FinisherFx.beat; a finisher's own slow wins); at most one every `gap` s
+		bank = { max = 0.1, rise = 4, fall = 3 },
+		speedFov = 0.12,
+		rumble = { amount = 0.05 },
+		landDip = { studs = 0.9, max = 2.2, minFall = 40, time = 0.4 },
+		cast = { skill = 0.035, super = 0.09 },
+		beat = {
+			heavy = { slow = 0.55, seconds = 0.12 },
+			crit = { slow = 0.6, seconds = 0.1 },
+			super = { slow = 0.3, seconds = 0.32 },
+			kill = { slow = 0.45, seconds = 0.16 }, -- your killing blow: the flung robot hangs a beat (EnemyRenderer.fling)
+			gap = 0.6,
+		},
 		-- (first-30 polish 2026-11-20) a cutscene's field of view, held for the whole scene (the gameplay FOV's
 		-- leap and boost widening no longer pumps the zoom mid-shot), and the seconds its end eases from the last
 		-- shot to the follow camera instead of snapping behind the hero

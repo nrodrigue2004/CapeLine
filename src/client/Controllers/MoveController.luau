@@ -1052,11 +1052,19 @@ local function orientation(mode: string, dt: number): CFrame
 	local cam = Workspace.CurrentCamera.CFrame
 	local camFlat = Vector3.new(cam.LookVector.X, 0, cam.LookVector.Z)
 	local flatVel = Vector3.new(vel.X, 0, vel.Z)
-	local dir = if flatVel.Magnitude > 2
-		then flatVel.Unit
+	-- a jump or a fall faces the camera too (Config.Move.omni.ground: never a turn round in the air)
+	local og = M.omni.ground
+	local camAir = mode == "air" and og and og.faceCamera and camFlat.Magnitude > 1e-3
+	local dir = if camAir
+		then camFlat.Unit
+		elseif flatVel.Magnitude > 2 then flatVel.Unit
 		elseif camFlat.Magnitude > 1e-3 then camFlat.Unit
 		else Vector3.new(0, 0, -1)
 	local yaw = math.atan2(-dir.X, -dir.Z)
+	if camAir then
+		local k = 1 - math.exp(-og.turn * dt)
+		yaw = lastYaw + ((yaw - lastYaw + math.pi) % (2 * math.pi) - math.pi) * k
+	end
 	-- bank into turns
 	local yawRate = ((yaw - lastYaw + math.pi) % (2 * math.pi) - math.pi) / math.max(dt, 1e-3)
 	lastYaw = yaw
@@ -1926,15 +1934,21 @@ step = function(dt: number)
 				return
 			end
 		end
-		-- lock-on: the body turns to the target, so the stick strafes and backpedals round it
+		-- lock-on: the body turns to the target, so the stick strafes and backpedals round it; with no lock the body
+		-- faces the camera's flat look while it moves (Config.Move.omni.ground, nate 2026-11-23: "you still havne't
+		-- added omnidirectional movement"), so back is a backpedal and sideways a side-step, never a turn round
 		local lock = MoveController.lockAt
-		if lock and not held() and not downed() then
+		local og = M.omni.ground
+		local camLook = Workspace.CurrentCamera.CFrame.LookVector
+		local camWay = Vector3.new(camLook.X, 0, camLook.Z)
+		local faceCam = og and og.faceCamera and moving and camWay.Magnitude > 1e-3
+		if (lock or faceCam) and not held() and not downed() then
 			hum.AutoRotate = false
 			groundLocked = true
-			local to = Vector3.new(lock.X - pos.X, 0, lock.Z - pos.Z)
-			if to.Magnitude > 0.5 then
+			local to = if lock then Vector3.new(lock.X - pos.X, 0, lock.Z - pos.Z) else camWay
+			if to.Magnitude > 0.5 or (not lock and to.Magnitude > 1e-3) then
 				local want = CFrame.lookAt(pos, pos + to.Unit)
-				local k = 1 - math.exp(-M.omni.groundTurn * dt)
+				local k = 1 - math.exp((if lock then M.omni.groundTurn else og.turn) * -dt)
 				root.CFrame = root.CFrame:Lerp(want, k)
 			end
 		elseif groundLocked then

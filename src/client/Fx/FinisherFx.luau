@@ -20,6 +20,7 @@ local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 
 local State = require(script.Parent.Parent.State)
 local HeroAnimator = require(script.Parent.Parent.Controllers.HeroAnimator)
+local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local WorldClient = require(script.Parent.Parent.Controllers.WorldClient)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -44,6 +45,7 @@ end
 
 local function restore()
 	HeroAnimator.timeScale = 1
+	EnemyRenderer.timeScale = 1
 	FxLib.setTimeScale(1)
 end
 
@@ -73,6 +75,7 @@ function FinisherFx.play(what: string, at: Vector3, by: number?, seed: number?):
 	)
 	-- the time-slow feel (this device only)
 	HeroAnimator.timeScale = plan.slow
+	EnemyRenderer.timeScale = plan.slow
 	FxLib.setTimeScale(plan.slow)
 	local stop = math.max(plan.hitStop, plan.freeze)
 	if stop > 0 then
@@ -93,6 +96,33 @@ function FinisherFx.play(what: string, at: Vector3, by: number?, seed: number?):
 		end
 	end)
 	return plan
+end
+
+-- A beat of slow-mo on your own big blow (2026-11-23, nate: "abilities/powers need to feel cinematic";
+-- Config.Cinema.camera.beat): animations and effects on this device run at `slow` for `seconds`. A finisher's
+-- own slow wins (never cut short); at most one beat every `gap` s; Camera motion Off or Reduce flashing: none.
+local beatNext = 0
+function FinisherFx.beat(kind: string)
+	local B = Config.Cinema.camera.beat
+	local row = B[kind]
+	local now = os.clock()
+	if not row or now < beatNext or now < restoreAt or CameraController.reduceMotion then
+		return
+	end
+	if CameraController.motion.push <= 0 then
+		return
+	end
+	beatNext = now + B.gap
+	HeroAnimator.timeScale = row.slow
+	EnemyRenderer.timeScale = row.slow -- a flung robot hangs in the air too
+	FxLib.setTimeScale(row.slow)
+	restoreAt = now + row.seconds
+	local mine = restoreAt
+	task.delay(row.seconds, function()
+		if restoreAt == mine then
+			restore()
+		end
+	end)
 end
 
 -- An enemy went down (CombatClient's DIE): a finisher when it was an elite robot
@@ -135,6 +165,9 @@ local function sparkHome(from: Vector3)
 end
 
 function FinisherFx.init()
+	CombatClient.BigHit:Connect(function(kind: string)
+		FinisherFx.beat(kind)
+	end)
 	CombatClient.Finish:Connect(function(what: string, typeId: number, at: Vector3, by: number?, id: number?)
 		if what == "die" then
 			FinisherFx.enemyDown(typeId, at, by, id)

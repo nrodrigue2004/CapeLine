@@ -837,6 +837,11 @@ return {
 		-- the rail at `rail`), and a dash, ride or boost that is not along the look faces the camera and leans
 		-- (MoveMath.facesCamera) instead of turning round
 		moves = { push = 0.35, keep = 50, turn = 240, ride = 7, rail = 3 },
+		-- on foot and in a jump (nate 2026-11-23, third ask: "you still havne't added omnidirectional movement"):
+		-- the body faces the camera's flat look while it moves (`turn` a second), so walking back backpedals and
+		-- sideways side-steps (HeroAnim runBack, strafeL, strafeR past `sideShare` of the speed to one side) and the
+		-- hero never turns round; standing still keeps where it faces; the touch stick the same
+		ground = { faceCamera = true, turn = 14, sideShare = 0.6 },
 	},
 	-- wall grabs in the air (Acrobat and Super-speed): a wall hit within grabAngle degrees of head-on is run or
 	-- climbed up, a more glancing one is run along; `regrab` s after leaving a wall the hero may grab one again

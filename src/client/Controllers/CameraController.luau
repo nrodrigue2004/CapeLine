@@ -35,6 +35,10 @@ local fovKick = 0
 local pushKick = 0
 local lean, leanWant, leanUntil = 0, 0, 0
 local orbitTotal, orbitLeft = 0, 0
+-- cinematic movement (2026-11-23): the flight bank, the boost rumble and the landing dip
+local bank = 0
+local lastYaw: number? = nil
+local dipTotal, dipLeft = 0, 0
 -- the Swing's speed feel (2026-11-19, Config.Move.mobility.swing.feel): FOV wider and the camera pulled back with
 -- the swing's speed, both scaled by Camera motion (Off: none)
 local SWING = Config.Move.mobility.swing.feel
@@ -131,6 +135,12 @@ function CameraController.init()
 		if fallSpeed >= ls.minFall then
 			CameraController.shake(ls.time, ls.amount * math.clamp(fallSpeed / 60, 0.5, 2))
 		end
+		-- a hard landing dips the camera and springs it back (Cinema.camera.landDip)
+		local D = CC.landDip
+		if fallSpeed >= D.minFall and CameraController.motion.push > 0 then
+			dipTotal = math.min(D.max, D.studs * fallSpeed / D.minFall) * CameraController.motion.push
+			dipLeft = D.time
+		end
 	end)
 	-- one-hand flight's auto-turn: the stick's sideways push swings the camera (and so the flight path)
 	-- around the hero before the default camera runs
@@ -177,7 +187,10 @@ function CameraController.init()
 				target = F.base * F.leap
 			elseif mode == "fly" then
 				local s = MoveController.velocity.Magnitude
-				target = F.base * (1 + (F.leap - 1) * math.clamp(s / Config.Move.flight.cruise, 0, 1))
+				local cruise = Config.Move.flight.cruise
+				target = F.base * (1 + (F.leap - 1) * math.clamp(s / cruise, 0, 1))
+				-- (2026-11-23) faster than cruise widens it more, so speed reads
+				target *= 1 + CC.speedFov * math.clamp((s - cruise) / cruise, 0, 1) * CameraController.motion.push
 			end
 			local sp = MoveController.swingPose
 			local swingK = if sp.state ~= "none"
@@ -216,6 +229,45 @@ function CameraController.init()
 			lean += (wantLean - lean) * math.min(1, dt * rate)
 			if math.abs(lean) > 1e-4 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				cam.CFrame *= CFrame.Angles(0, 0, lean)
+			end
+			-- (2026-11-23, cinematic movement) flying, the camera banks into the turn: the camera's own yaw rate
+			-- this frame, by speed; eased in and out
+			local look = cam.CFrame.LookVector
+			local yawNow = math.atan2(-look.X, -look.Z)
+			local wantBank = 0
+			if mode == "fly" and lastYaw and dt > 0 and cam.CameraType ~= Enum.CameraType.Scriptable then
+				local d = (yawNow - lastYaw + math.pi) % (2 * math.pi) - math.pi
+				local speedK =
+					math.clamp(MoveController.velocity.Magnitude / Config.Move.flight.cruise, 0, 1.5)
+				wantBank = math.clamp(d / dt / 3, -1, 1) * CC.bank.max * speedK * CameraController.motion.lean
+			end
+			lastYaw = yawNow
+			bank += (wantBank - bank) * math.min(
+				1,
+				dt * (if math.abs(wantBank) > math.abs(bank) then CC.bank.rise else CC.bank.fall)
+			)
+			if math.abs(bank) > 1e-4 and cam.CameraType ~= Enum.CameraType.Scriptable then
+				cam.CFrame *= CFrame.Angles(0, 0, bank)
+			end
+			-- the landing dip: down fast, back up eased
+			if dipLeft > 0 then
+				dipLeft = math.max(0, dipLeft - dt)
+				local k = dipLeft / CC.landDip.time
+				if cam.CameraType ~= Enum.CameraType.Scriptable then
+					cam.CFrame -= Vector3.new(0, dipTotal * math.sin(k * math.pi) * k, 0)
+				end
+			end
+			-- boosting: a fine rumble that grows with speed (Reduce flashing or Camera motion Off: none)
+			if
+				MoveController.boosting
+				and not CameraController.reduceMotion
+				and CameraController.motion.shake > 0
+				and cam.CameraType ~= Enum.CameraType.Scriptable
+			then
+				local k = CC.rumble.amount
+					* CameraController.motion.shake
+					* math.clamp(MoveController.velocity.Magnitude / Config.Move.flight.cruise, 0, 2)
+				cam.CFrame *= CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0)
 			end
 			-- the swing's pull-back: eased, and never through a wall behind the camera
 			swingPull += (SWING.pull * swingK - swingPull) * math.min(1, dt * 3)

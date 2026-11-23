@@ -148,6 +148,61 @@ C.flyBack = {
 		LeftAnkle = hold(-20),
 	},
 }
+-- on foot, omnidirectional (nate 2026-11-23: "you still havne't added omnidirectional movement"): the body faces
+-- the camera (Config.Move.omni.ground), so walking back backpedals, upright with a slight lean back and short quick
+-- steps, and walking sideways side-steps, the lead leg reaching out and the other closing in, a lean into it
+C.runBack = {
+	dur = 0.56,
+	loop = true,
+	joints = {
+		Waist = hold(6),
+		Neck = hold(-4),
+		RightShoulder = { K(0, 26, 0, 8), K(0.28, -22, 0, 8), K(0.56, 26, 0, 8) },
+		LeftShoulder = { K(0, -22, 0, -8), K(0.28, 26, 0, -8), K(0.56, -22, 0, -8) },
+		RightElbow = hold(58),
+		LeftElbow = hold(58),
+		RightHip = { K(0, -26), K(0.14, 6), K(0.28, 30), K(0.42, 4), K(0.56, -26) },
+		LeftHip = { K(0, 30), K(0.14, 4), K(0.28, -26), K(0.42, 6), K(0.56, 30) },
+		RightKnee = { K(0, -8), K(0.14, -48), K(0.28, -14), K(0.42, -10), K(0.56, -8) },
+		LeftKnee = { K(0, -14), K(0.14, -10), K(0.28, -8), K(0.42, -48), K(0.56, -14) },
+		RightAnkle = { K(0, 18), K(0.14, -10), K(0.28, 0), K(0.56, 18) },
+		LeftAnkle = { K(0, 0), K(0.28, 18), K(0.42, -10), K(0.56, 0) },
+		Root = {
+			K(0, 0, 0, 0, -0.06),
+			K(0.14, 0, 0, 0, 0.06),
+			K(0.28, 0, 0, 0, -0.06),
+			K(0.42, 0, 0, 0, 0.06),
+			K(0.56, 0, 0, 0, -0.06),
+		},
+	},
+}
+C.strafeR = {
+	dur = 0.5,
+	loop = true,
+	joints = {
+		Waist = hold(-6, 0, -8),
+		Neck = hold(4, 0, 6),
+		RightShoulder = { K(0, 10, 0, 24), K(0.25, -6, 0, 14), K(0.5, 10, 0, 24) },
+		LeftShoulder = { K(0, -6, 0, -14), K(0.25, 10, 0, -24), K(0.5, -6, 0, -14) },
+		RightElbow = hold(46),
+		LeftElbow = hold(46),
+		RightHip = { K(0, 8, 0, 26), K(0.25, 4, 0, 4), K(0.5, 8, 0, 26) },
+		LeftHip = { K(0, 4, 0, 4), K(0.25, 8, 0, -16), K(0.5, 4, 0, 4) },
+		RightKnee = { K(0, -14), K(0.12, -40), K(0.25, -12), K(0.5, -14) },
+		LeftKnee = { K(0, -12), K(0.25, -14), K(0.37, -40), K(0.5, -12) },
+		RightAnkle = hold(0, 0, -10),
+		LeftAnkle = hold(0, 0, -6),
+		Root = {
+			K(0, 0, 0, 0, -0.05),
+			K(0.12, 0, 0, 0, 0.07),
+			K(0.25, 0, 0, 0, -0.05),
+			K(0.37, 0, 0, 0, 0.07),
+			K(0.5, 0, 0, 0, -0.05),
+		},
+	},
+}
+-- strafeL: strafeR mirrored (left and right swapped, the sideways turns flipped)
+C.strafeL = HeroAnim.mirror(C.strafeR)
 C.glide = {
 	dur = 1.2,
 	loop = true,
@@ -1036,8 +1091,9 @@ HeroAnim.CLIPS = C
 -- ctx (the animation pass, optional): vy the vertical speed (a steep fall in flight dives), giveUp (the Downed
 -- hero gave up), ride (the hero's power path, for its travel power's own ride pose).
 -- back: the share of the speed going backwards relative to where the body faces (0..1; flyBack past backShare)
-export type ModeCtx = { vy: number?, giveUp: boolean?, ride: string?, back: number? }
+export type ModeCtx = { vy: number?, giveUp: boolean?, ride: string?, back: number?, side: number? }
 HeroAnim.backShare = 0.55
+HeroAnim.sideShare = 0.6 -- side: the share of the speed to the body's right (+) or left (-), the side-step past this
 HeroAnim.sprintSpeed = 44 -- running faster than this (Super-speed) leans into the sprint
 HeroAnim.runFastSpeed = ClimbAnim.runFastSpeed -- everyone's sprint stride past this (move-2)
 HeroAnim.flyFastSpeed = 95 -- flying faster than this (a boost) locks into the boost pose
@@ -1069,6 +1125,20 @@ function HeroAnim.modeClip(
 		return if still then "downed" else "downedMove"
 	end
 	if mode == nil or mode == "ground" then
+		-- omnidirectional on foot (Config.Move.omni.ground): backpedal and side-step at any pace, never turned round
+		if speed > 3 then
+			local back = ctx and ctx.back or 0
+			local backAt = if current == "runBack" then HeroAnim.backShare - 0.15 else HeroAnim.backShare
+			if back >= backAt then
+				return "runBack"
+			end
+			local side = ctx and ctx.side or 0
+			local stepping = current == "strafeR" or current == "strafeL"
+			local sideAt = if stepping then HeroAnim.sideShare - 0.15 else HeroAnim.sideShare
+			if math.abs(side) >= sideAt then
+				return if side > 0 then "strafeR" else "strafeL"
+			end
+		end
 		local fast = if current == "sprint" then HeroAnim.sprintSpeed - 6 else HeroAnim.sprintSpeed
 		if speed > fast then
 			return "sprint"

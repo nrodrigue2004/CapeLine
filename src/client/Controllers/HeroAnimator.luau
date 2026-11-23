@@ -493,13 +493,16 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 	r.blocking = p:GetAttribute("Blocking") == true
 
 	-- how much of the flat move is backwards from where the body faces (flyBack: the omni lean back, 2026-11-21)
-	local back = 0
+	-- and to the side (+ right: the on-foot side-step, omni ground 2026-11-23)
+	local back, side = 0, 0
 	if speed > 1 then
 		local lk = r.root.CFrame.LookVector
 		local fl = Vector3.new(lk.X, 0, lk.Z)
 		local fv = Vector3.new(vel.X, 0, vel.Z)
 		if fl.Magnitude > 1e-3 and fv.Magnitude > 1 then
 			back = math.max(0, -fv.Unit:Dot(fl.Unit))
+			local rt = Vector3.new(-fl.Z, 0, fl.X).Unit -- the flat right of the look
+			side = fv.Unit:Dot(rt)
 		end
 	end
 	local ctx = {
@@ -507,6 +510,7 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		giveUp = p:GetAttribute("GiveUp") == true,
 		ride = p:GetAttribute("PowerSet") :: any,
 		back = back,
+		side = side,
 	}
 	local want = HeroAnim.modeClip(mode, speed, downed, r.modeTo, ctx)
 	if p == player and HeroAnimator.cineMode and HeroAnim.CLIPS[HeroAnimator.cineMode :: string] then
