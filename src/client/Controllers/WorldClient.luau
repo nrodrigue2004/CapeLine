@@ -163,6 +163,10 @@ WorldClient.clockOverride = nil :: number?
 -- the time-of-day light now (WorldClock.lightKey): Fx.WeatherLook adds its `rays` to the SunRays, Fx.WeatherFx its
 -- `haze` to the Atmosphere
 WorldClient.lightNow = nil :: { [string]: any }?
+-- a lightning flash now (0..1, Fx.WeatherFx): the sunlit faces flash a cool white over the time-of-day tint
+WorldClient.flashLight = 0
+local shiftBase: Color3? = nil
+local flashing = false
 local function lightStep()
 	if WorldClient.clockStart == 0 and not WorldClient.clockOverride then
 		return
@@ -179,7 +183,9 @@ local function lightStep()
 	local key = WorldClock.lightKey(L.keys, Lighting.ClockTime)
 	WorldClient.lightNow = key
 	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(rgb3(key.ambient), L.ease)
-	Lighting.ColorShift_Top = Lighting.ColorShift_Top:Lerp(rgb3(key.shift), L.ease)
+	local shift = (shiftBase or Lighting.ColorShift_Top):Lerp(rgb3(key.shift), L.ease)
+	shiftBase = shift
+	Lighting.ColorShift_Top = shift
 	local grade = Lighting:FindFirstChild("Grade")
 	if grade and grade:IsA("ColorCorrectionEffect") then
 		grade.TintColor = grade.TintColor:Lerp(rgb3(key.tint), L.ease)
@@ -264,6 +270,12 @@ function WorldClient.init()
 		if acc >= 0.1 then
 			acc = 0
 			lightStep()
+		end
+		-- a lightning flash: the sunlit faces flash a cool white, every frame while it lasts (EL 858)
+		local fl = WorldClient.flashLight
+		if (fl > 0 or flashing) and shiftBase then
+			flashing = fl > 0
+			Lighting.ColorShift_Top = shiftBase:Lerp(rgb3(Config.Weather.lightning.color), math.min(1, fl))
 		end
 	end))
 end

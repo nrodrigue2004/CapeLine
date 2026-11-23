@@ -32,6 +32,7 @@ local StoryClient = require(Controllers.StoryClient)
 local WorldClient = require(Controllers.WorldClient)
 local Net = require(Shared:WaitForChild("Net"))
 local WeatherLook = require(script.Parent.WeatherLook)
+local CombatFx = require(script.Parent.CombatFx) -- Reduce flashing
 
 local WeatherFx = {}
 
@@ -61,6 +62,7 @@ local lastCam: Vector3? = nil
 local shown: { [number]: boolean } = {} -- lightning windows whose bolt has shown
 local rolled: { [number]: boolean } = {} -- and whose thunder has rolled
 local strikeFlash = 0 -- a roof strike's flash, fading (WeatherLook.strike)
+local lit = false -- a flash is lighting the city now (ExposureCompensation is ours while it is)
 WeatherFx.look = nil :: WeatherPlan.Look?
 WeatherFx.kind = "clear"
 
@@ -299,6 +301,16 @@ local function step(dt: number)
 			AudioController.play("collapse", nil, { pitch = L.pitch, volume = L.volume })
 		end
 		shown[w - 4], rolled[w - 4] = nil, nil
+	end
+
+	-- the flash lights the city (EL 858): exposure up and a cool white on sunlit faces for its length
+	if CombatFx.reduceFlashing then
+		flash *= L.reduced
+	end
+	if flash > 0.01 or lit then
+		lit = flash > 0.01
+		Lighting.ExposureCompensation = flash * L.exposure
+		WorldClient.flashLight = if lit then flash else 0
 	end
 
 	-- the sky and the grade, eased a few times a second (underwater the Atmosphere is DeepClient's)

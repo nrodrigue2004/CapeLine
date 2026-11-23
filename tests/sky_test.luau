@@ -95,4 +95,19 @@ return function(T: any)
 		)
 		check(string.find(src, "ColorShift_Top", 1, true) ~= nil, "the sunlit tint")
 	end)
+
+	test("Skybox: lightning lights the city and Reduce flashing tones it down", function()
+		local L = Config.Weather.lightning
+		check(L.exposure > 0 and L.exposure <= 1.5, "an exposure kick, not a white-out")
+		check(L.reduced > 0 and L.reduced < 1, "Reduce flashing scales it down")
+		check(#L.color == 3, "a flash colour")
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(
+			string.find(fx, "Lighting.ExposureCompensation = flash * L.exposure", 1, true) ~= nil,
+			"the exposure"
+		)
+		check(string.find(fx, "CombatFx.reduceFlashing", 1, true) ~= nil, "Reduce flashing honoured")
+		local wc = fs.readFile("src/client/Controllers/WorldClient.luau")
+		check(string.find(wc, "WorldClient.flashLight", 1, true) ~= nil, "the sunlit faces flash")
+	end)
 end

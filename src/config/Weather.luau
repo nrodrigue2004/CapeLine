@@ -288,7 +288,13 @@ return {
 		gap = 11, -- one window this long, at most one flash in it
 		chance = 0.7,
 		flash = 0.35, -- seconds a flash lasts (two quick pulses)
-		bright = 0.55, -- the grade's brightness kick at a flash's peak
+		bright = 0.3, -- the grade's brightness kick at a flash's peak
+		-- (EL 858, nate 2026-11-23 "more cinematic": the flash lights the whole city, not only the screen) stops of
+		-- Lighting.ExposureCompensation at a flash's peak, and the cool white the sunlit faces take; `reduced` of both
+		-- with Reduce flashing on. Two property writes a frame while a flash lasts: nothing on Low costs more.
+		exposure = 1.1,
+		color = { 190, 210, 255 },
+		reduced = 0.3,
 		thunder = { 1.2, 3.5 }, -- seconds from flash to thunder (seeded, the same for everyone)
 		pitch = 0.42,
 		volume = 0.7,
