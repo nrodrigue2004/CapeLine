@@ -175,7 +175,7 @@ return function(T: any)
 		"pt-ui: every card that pops by itself is in the line and closes (life or a close button)",
 		function()
 			local src = ""
-			for _, dir in { "src/client/Ui", "src/client/Fx" } do
+			for _, dir in { "src/client/Ui", "src/client/Fx", "src/client/Controllers" } do
 				for _, f in fs.readDir(dir) do
 					if string.sub(f, -5) == ".luau" then
 						src ..= fs.readFile(dir .. "/" .. f)

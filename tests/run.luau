@@ -715,8 +715,11 @@ test(
 		end
 		for _, set in AB.sets do
 			check(
-				per[set].basic == 1 and per[set].skill == 6 and per[set].super == 1,
-				set .. ": 1 basic, 6 skills, 1 super"
+				-- Fire and Frost carry a 7th, held skill (Searing Gaze, Rime Breath, Everything Left 886)
+				per[set].basic == 1
+					and per[set].skill == ((set == "Fire" or set == "Frost") and 7 or 6)
+					and per[set].super == 1,
+				set .. ": 1 basic, 6 skills (7 on Fire and Frost), 1 super"
 			)
 			check(AB.starter[set] ~= nil and #AB.starter[set] == 2, set .. " has 2 starter skills")
 			check(AB.setName[set] ~= nil and AB.setColor[set] ~= nil, set .. " name and colour")

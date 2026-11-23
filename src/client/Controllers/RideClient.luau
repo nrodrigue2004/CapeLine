@@ -413,6 +413,7 @@ local function buildUi()
 	gui.Active = true
 	gui.Enabled = false
 	gui.Adornee = anchor
+	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 	button = Kit.button({
 		Text = C.words.ask,
