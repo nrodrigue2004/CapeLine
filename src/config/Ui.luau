@@ -232,6 +232,9 @@ return {
 	-- button row leaves the top centre free (px under the safe edge), else `under` px below the row; gap: how
 	-- far a row button must stay from the box's sides
 	missionTop = { free = 6, under = 8, gap = 12 },
+	-- the world boss bar (WorldHud, Lane B polish 2026-11-23): in the free span between the radar and the button
+	-- row (minW..maxW px, `gap` from each), else under the row
+	bossBar = { top = 6, h = 62, minW = 260, maxW = 560, gap = 10 },
 	nextMission = {
 		y = 64, -- the mission tracker's slot (never both: it shows only out of a mission)
 		pill = { x = 330, y = 56, w = 240, h = 40 }, -- a phone's pill: right of the status panel, under the top row

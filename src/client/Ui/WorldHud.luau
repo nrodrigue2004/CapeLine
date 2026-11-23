@@ -154,7 +154,8 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	t.Text = title
 	t.TextColor3 = color
 	t.Position = UDim2.fromOffset(x, 2)
-	t.Size = UDim2.new(1, -(x + 6), 0, 20)
+	-- (polish pass 2026-11-23) the top row's title stops short of the tracker's X (it ran under it)
+	t.Size = UDim2.new(1, -(x + 6 + (if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0)), 0, 20)
 	local subLabel = f:FindFirstChild("Sub") :: TextLabel
 	subLabel.Text = sub
 	subLabel.Position = UDim2.fromOffset(x, 22)
@@ -848,6 +849,54 @@ function WorldHud.init()
 	})
 	bossMine.Parent = bossPanel
 	bossPanel.Parent = gui
+	-- Lane B polish pass (2026-11-23; nate: "popups overlap each other all the time"): the boss bar takes the free
+	-- span of the top between the radar and the button row (it sat over both on a 1280 px screen); where that
+	-- span is too narrow (a phone), it goes just under the row. Kit.keepClearOf: the toasts, the stealth meter and
+	-- the story boxes step under it.
+	local lastPlan: any = nil
+	local function placeBoss(plan: any?)
+		lastPlan = plan or lastPlan
+		local a = Kit.area()
+		local hb = Kit.hudBoxes()
+		local B = U.bossBar
+		local lo = U.safe
+		for _, b in { hb.radar, hb.status } do
+			if b and b.y < B.top + B.h then
+				lo = math.max(lo, b.x + b.w + B.gap)
+			end
+		end
+		local hi = a.X - U.safe
+		local rowBottom = U.safe + U.phone.row
+		if lastPlan then
+			local boxes = {}
+			for _, b in lastPlan.row do
+				table.insert(boxes, b)
+			end
+			if lastPlan.more then
+				table.insert(boxes, lastPlan.more)
+			end
+			for _, b in boxes do
+				rowBottom = math.max(rowBottom, b.y + b.h)
+				if b.y < B.top + B.h and b.x + b.w > lo then
+					hi = math.min(hi, b.x - B.gap)
+				end
+			end
+		end
+		if hi - lo >= B.minW then
+			local w = math.min(B.maxW, hi - lo)
+			local cx = math.clamp(a.X / 2, lo + w / 2, hi - w / 2)
+			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
+			bossPanel.Position = UDim2.fromOffset(cx, B.top)
+			bossPanel.Size = UDim2.fromOffset(w, 62)
+		else
+			local w = math.min(B.maxW, a.X - 2 * U.safe - 2 * lo)
+			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
+			bossPanel.Position = UDim2.fromOffset(a.X / 2, rowBottom + B.gap)
+			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), 62)
+		end
+		banner.Position = bossPanel.Position
+	end
+	limit.MinSize = Vector2.new(U.bossBar.minW, 62)
 
 	banner = Kit.label({
 		Name = "BossBanner",
@@ -863,6 +912,12 @@ function WorldHud.init()
 	})
 	Kit.round(banner, 8)
 	banner.Parent = gui
+	placeBoss(nil)
+	Kit.LayoutChanged:Connect(function()
+		placeBoss(nil)
+	end)
+	Kit.DockLaid:Connect(placeBoss)
+	Kit.keepClearOf(bossPanel)
 
 	markerFolder = Instance.new("Folder")
 	markerFolder.Name = "WorldMarkers"
