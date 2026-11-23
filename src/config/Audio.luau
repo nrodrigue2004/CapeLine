@@ -637,12 +637,7 @@ local Audio = {
 		Gale = {
 			cast = s("swoosh.wav", 0.72, 1.4, { range = 100, vary = 0.06, clip = "GaleGustDart_cast" }),
 			super = s("action_falling.mp3", 1.28, 0.5, { range = 300, clip = "GaleTornado_super" }),
-			hit = s(
-				"swoosh.wav",
-				0.56,
-				1.6,
-				{ range = 85, vary = 0.1, clip = "Space_hit", clipPitch = 0.72 }
-			),
+			hit = s("swoosh.wav", 0.56, 1.6, { range = 85, vary = 0.1, clip = "GaleHit" }),
 			charge = s("swoosh.wav", 0.4, 1.1, { range = 60, clip = "GalePressureWall_cast" }),
 		},
 		Magnet = {
