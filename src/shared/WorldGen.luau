@@ -321,6 +321,9 @@ LOTS.park = function(list, rng, x0, z0, x1, z1, gy)
 		BoxKit.tree(list, rng:range(x0 + 6, x1 - 6), gy, rng:range(z0 + 6, z1 - 6), rng:range(9, 14))
 	end
 	box(list, "prop", cx, gy + 1, cz, math.min(w - 10, 8), 2, 2, "wood").look = "ParkBench"
+	-- EL 263 (2026-11-23): a cobbled path across the park past the bench (flat, walk-through; its lamps, planters
+	-- and bin are street props, dressLot)
+	box(list, "field", cx, gy + 0.12, cz + 3, w - 2, 0.24, 4, "sand", { ghost = true }).kit = "Cobble"
 	local _ = d
 end
 
@@ -613,10 +616,13 @@ local function dressLot(
 		if kind == "barn" and front then
 			body.tint = kit.barnTint
 		end
-		if kind == "apt" and front then
+		-- window rows give way once the body's own front (its windows drawn in) is in; a shop's front band
+		-- (colour "window") is its real shop front, so it stays (EL 263 houses and shops, 2026-11-23)
+		if front and (kind == "apt" or kind == "house" or kind == "bighouse" or kind == "shop") then
 			for k = first, #list do
-				if list[k].kind == "band" then
-					list[k].plain = front
+				local b = list[k]
+				if b.kind == "band" and not (kind == "shop" and b.color == "window") then
+					b.plain = front
 				end
 			end
 		end
@@ -660,6 +666,12 @@ local function dressLot(
 	elseif kind == "park" then
 		put("Bush", r[1] + 3.2, r[2] + 3.2, 0)
 		put("Bush", r[3] - 3.2, r[4] - 3.2, 0)
+		-- EL 263: lamps at both ends of the path, a planter and a bin by the bench
+		local pz = (r[2] + r[4]) / 2 + 5.4
+		put("StreetLamp", r[1] + 2.5, pz, 90)
+		put("StreetLamp", r[3] - 2.5, pz, -90)
+		put("Planter", (r[1] + r[3]) / 2 - 7, (r[2] + r[4]) / 2 - 2.4, 0)
+		put("Bin", (r[1] + r[3]) / 2 + 6, (r[2] + r[4]) / 2 - 1.6, 0)
 	end
 end
 
