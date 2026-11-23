@@ -4814,7 +4814,14 @@ test(
 		PvpRules.set(f, false, 0) -- even with the switch off ...
 		check(PvpRules.flagged(Config, f, 12), "... the Crater keeps PvP on")
 		check(
-			PvpRules.craterStep(Config, f, false, 12, 301) == "out" and not PvpRules.flagged(Config, f, 12),
+			PvpRules.craterStep(Config, f, false, 12, 301) == nil and PvpRules.flagged(Config, f, 12),
+			"a step over the border is not leaving yet (no flicker)"
+		)
+		check(PvpRules.craterStep(Config, f, true, 12, 301.5) == nil, "back in: still in")
+		PvpRules.craterStep(Config, f, false, 12, 302)
+		check(
+			PvpRules.craterStep(Config, f, false, 12, 302 + Config.Pvp.crater.outGrace) == "out"
+				and not PvpRules.flagged(Config, f, 12),
 			"leaving ends it"
 		)
 		local low = PvpRules.newFlag()
@@ -23765,7 +23772,9 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
-})
+});
+-- the polish pass (2026-11-23, notes/Polish Pass.md): ONLY="Polish pass"
+(require :: any)("./polish_pass_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -3806,3 +3806,22 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1744. SCENE ACTORS: a side quest finale's scene (City Watch, Halo's bell, Curtain Call, the Wind-Up Giant, the King's Harvest, Brine's rig) films round the villain's spot with the villain standing there held, and it fights once the scene is over.
 1745. SCENE ACTORS: in a far pocket on a phone the held actor and the focus are streamed in when each beat starts (nothing missing or grey at the focus).
 1780. PVP ZONES (EL 907): the map and radar show 5 control points (Tower Row, Lantern Lane, Fish Market, Skyline Park, Old Orchard), each ring about 300 studs across, none on or beside a side quest giver, quest site or story mission marker, one in each corner of the map.
+
+## Studio list: the polish pass (2026-11-23, polish lane; notes/Polish Pass.md)
+1750. ROBOTS FLINCH: hit a Burglar Bot or Sneak Bot with a basic combo: each real hit makes it reel (it stops, no shot or swing comes out for a moment, a wind-up you hit into is cut), yet between your hits it still fights back; a Turret, a boss and a famous fake never flinch.
+1751. BITERS AT YOUR EDGE: let a pack of Swarmers (or Wind-Up Toys, Salt Dogs) surround you and walk round: they nip from a ring at your body's edge and never stand inside your character, even when you walk into them.
+1752. WAITING THEIR TURN: pull 9 or more robots onto one hero: those past six circle the fight about 16 studs out facing you (no wandering off home), and one steps in each time you drop one.
+1753. NO LAP SPAWNS: in every Act 1 to 3 defeat step and boss adds, and a boss's phase drones, no robot appears within about 10 studs of a member; a robot the failsafe brings back lands about 10 studs off, never on you.
+1754. BOSS TELEGRAPHS: in Act 2 and 3 boss fights the fast phase-3 lanes still show a full second or more before they land; at each phase break (and when the boss falls) any warning on the floor disappears at once, none runs out with no hit. Same for a world boss's phase.
+1755. HIGH OVER A SLAM: fly well above a mission boss's lane, circles or ring: the strike does not hit you; on the floor or mid-leap it does.
+1756. STAMINA EVERYWHERE: as a Swing hero chain lines across Downtown without touching the street: the stamina bar refills while swinging; a Leaper's climb and bounds, a ride, a pound and a dash refill too.
+1757. SOFT LOCK STEADY: walk up to two robots standing side by side: the soft lock bracket stays on one, never flickering between them; aim clearly at the other and it moves.
+1758. SNIPER INTERRUPT: while a Sniper's red laser is on you, hit it: the laser goes off and no round comes; it aims again after its cooldown.
+1759. CHARGE CUT: hold a skill to charge and get stunned (a Shield Bearer's bash), knocked up or Downed: the charge pose, aim lines and slow end at once, nothing goes off.
+1760. REVIVE GRACE: get Downed among robots and be revived: for about 2.5 s their hits miss you, enough to stand and move; in PvP a revived hero is not covered.
+1761. MARKERS: on every hold step the marker points at the next ring to hold; on defeat steps, once three or fewer robots are left, it points at the nearest one.
+1762. FIRE PATCHES: stand in two Bombers' overlapping fire patches: you burn no faster than in one.
+1763. FAST TRAVEL ARRIVAL: arrive from a beacon trip: the camera eases from the chase shot to behind you, no snap.
+1764. DOWNED CAMERA: hard lock a robot and get Downed: the lock lets go and the camera stops turning toward it.
+1765. PARRIED HOOK: parry or dodge a Grappler's hook and an Interceptor's net: no yank and no net when the hit missed.
+1781. RING BORDER: stand on the edge of the Crater or a control ring and step back and forth across it: the warning countdown keeps going (no restart, no LEAVE flashing); walk 2 s out and it ends.

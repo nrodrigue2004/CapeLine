@@ -198,6 +198,9 @@ export type Enemy = {
 	nextTravel: number?,
 	nextDodge: number?,
 	hurtAt: number?, -- the last hit that did damage (a twin's sidestep answers it)
+	flinchUntil: number?, -- (polish pass) a hit's flinch: no new attack until then (EnemySim.flinches)
+	flinchReady: number?, -- the next flinch may come from then
+	waitHero: Hero?, -- (polish pass) a hero in sight with robots enough on it: this one circles, waiting its turn
 	-- knockback by move (nate's playtest 2026-11-19): a launch along an arc (EnemySim.launch), and a hero's hold
 	-- on it (Config.Throw.swing: grabbed while stunned, carried and swung; the server moves it)
 	launch: Launch?,
@@ -441,6 +444,7 @@ EnemySim.halfHeight = halfHeight
 -- body's edge, so a thin wall (a 2-stud tunnel wall in a pocket) is never stepped over in one tick, however
 -- fast the robot goes or however long the tick.
 local STEP_UP = 2.5 -- a ground robot steps up at most this (a kerb), never onto a roof
+local HERO_RADIUS = 1.4 -- a hero's body round its centre (a biter stands at its edge: EnemySim.standOff)
 local FLY_FLOOR = 4 -- a flier's centre keeps this far above the roof or ground under it
 local FLY_HEAD = 3 -- and this far below a ceiling
 local FLY_CLIMB = 3 -- a flier rises onto a roof at most this far above its centre in one move; more is a wall
@@ -751,6 +755,26 @@ local function cutHook(sim: Sim, e: Enemy)
 	end
 end
 
+-- Does this hit make robot `e` flinch? (polish pass 2026-11-23, Config.Enemies.flinch) A plain robot's real hit
+-- (not blocked, at least minShare of its health, so a damage-over-time tick never does) does; a boss, mini boss,
+-- famous fake, twin or a planted sentry never flinches (their scripts and openings own their timing)
+function EnemySim.flinches(config: any, e: Enemy, dealt: number, flag: number): boolean
+	local FL = config.Enemies.flinch
+	local cfg = e.cfg
+	if not FL or flag == EnemySim.BLOCKED or dealt == math.huge or e.boss then
+		return false
+	end
+	if cfg.miniBoss or cfg.boss or cfg.fake or cfg.travel or e.ai == "sentry" then
+		return false
+	end
+	return dealt >= e.maxHealth * FL.minShare
+end
+
+-- Is robot `e` flinching now? (it loses its beat)
+function EnemySim.flinching(e: any, now: number): boolean
+	return e.flinchUntil ~= nil and now < e.flinchUntil
+end
+
 -- Damage from the Combat service. fromX/fromZ: where the hit came from (the Sentinel's guard checks it).
 -- Returns killed, the enemy (nil if unknown or dead already), the damage dealt, and a flag (HIT, BLOCKED,
 -- BROKE).
@@ -819,6 +843,18 @@ function EnemySim.damage(
 	e.health -= dealt
 	if dealt > 0 then
 		e.hurtAt = sim.now
+		-- (polish pass 2026-11-23, nate: "robots not reacting to damage") a real hit makes a plain robot flinch: it
+		-- loses its next beat (no new attack, a strike on its way is cut) for flinch.time s, at most once each
+		-- flinch.every s (EnemySim.flinches)
+		if EnemySim.flinches(sim.config, e, dealt, flag) and sim.now >= (e.flinchReady or 0) then
+			local FL = sim.config.Enemies.flinch
+			e.flinchUntil = sim.now + FL.time
+			e.flinchReady = sim.now + FL.every
+			-- (polish pass) and a Sniper's aim or a burst on its way breaks (the laser goes off on every device with
+			-- the aim flag): hitting a Sniper is the answer to its round
+			e.aimUntil = 0
+			e.burstLeft = 0
+		end
 	end
 	if attacker and not e.target then
 		e.target = attacker -- getting hit draws aggro
@@ -1350,6 +1386,8 @@ local function separate(sim: Sim, e: Enemy)
 					flyBounds(sim, e)
 				elseif groundClear(sim, e, dx / d, dz / d, push) then
 					e.x, e.z = e.x + dx / d * push, e.z + dz / d * push
+					-- (polish pass) feet stay on the floor it was pushed onto (a push off a kerb never leaves it floating)
+					e.y = sim.heightAt(e.x, e.z, e.y) + halfHeight(e.cfg)
 				end
 			end
 		end
@@ -1497,8 +1535,14 @@ local function stepTells(sim: Sim, heroes: { Hero })
 		end
 		table.remove(list, i)
 		local e = t.e
-		if not e.alive or e.launch or e.held or not Status.canAct(e.status, now) then
-			continue -- interrupted
+		if
+			not e.alive
+			or e.launch
+			or e.held
+			or not Status.canAct(e.status, now)
+			or EnemySim.flinching(e, now)
+		then
+			continue -- interrupted (a flinch too: the hero's hit got in first)
 		end
 		table.insert(sim.events, { k = "swing", e = e.id, back = t.back })
 		for _, h in heroes do
@@ -1584,9 +1628,11 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 			e.aware, e.sus = EnemySim.SUSPICIOUS, S.awareness.search
 		end
 	end
+	e.waitHero = nil
 	if not target and not Status.has(e.status, "blind", now) then
 		local caps = sim.config.Enemies.caps
 		local best, bestD = nil, math.huge
+		local waitD = math.huge
 		for _, h in heroes do
 			if h.alive and (not cfg.hunter or inAir(h)) then
 				local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
@@ -1594,8 +1640,13 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 				local reach = if h.quiet
 					then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id then cfg.aggro * 1.6 else -1)
 					else math.max(cfg.aggro, h.lure or 0)
-				if d < reach and d < bestD and attackersOf(sim, h.id, e) < caps.attackingOneHero then
-					best, bestD = h, d
+				if d < reach and d < bestD then
+					if attackersOf(sim, h.id, e) < caps.attackingOneHero then
+						best, bestD = h, d
+					elseif d < waitD then
+						-- (polish pass) this hero has robots enough on it: this one waits its turn round the fight
+						e.waitHero, waitD = h, d
+					end
 				end
 			end
 		end
@@ -2631,6 +2682,13 @@ local function thinkMedic(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 end
 
 -- Swarmer: each one runs for its own spot around the hero (so a pack surrounds it), lunges in, and nips
+-- How close a small biter stands to a hero's centre (polish pass 2026-11-23): its body's edge on the hero's
+-- (HERO_RADIUS), inside its bite reach
+function EnemySim.standOff(e: any): number
+	local M = e.cfg and e.cfg.attackRange or 3
+	return math.min(M - 0.5, (e.cfg.radius or 1.3) + HERO_RADIUS)
+end
+
 local function thinkSwarm(sim: Sim, e: Enemy, target: Hero?, speed: number, canMove: boolean, dt: number)
 	local cfg = e.cfg
 	local now = sim.now
@@ -2659,17 +2717,30 @@ local function thinkSwarm(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 		end
 		if d > cfg.attackRange then
 			e.state = EnemySim.CHASE
-			local ring = if d > 10 then 3 else 0
+			-- (polish pass 2026-11-23) up close it closes to its bite ring round the hero's body, never inside it
+			local ring = if d > 10 then 3 else EnemySim.standOff(e)
 			if canMove then
 				walk(sim, e, target.x + math.cos(a) * ring, target.z + math.sin(a) * ring, speed, dt)
 			end
 			if d <= cfg.lunge.range and d > cfg.attackRange + 2 and now >= e.nextSpecial then
 				e.lungeUntil = now + cfg.lunge.time
-				e.lungeX, e.lungeZ = target.x, target.z
+				-- the hop lands at the hero's edge, on its own side (was the hero's centre: it stood in the hero)
+				local k = math.max(0, d - EnemySim.standOff(e)) / math.max(d, 1e-3)
+				e.lungeX, e.lungeZ = e.x + (target.x - e.x) * k, e.z + (target.z - e.z) * k
 				e.nextSpecial = now + cfg.lunge.every
 			end
 		else
 			e.state = EnemySim.ATTACK
+			-- (polish pass) a hero walking into it: it steps back out to its ring instead of standing inside them
+			local ring = EnemySim.standOff(e)
+			if canMove and d < ring * 0.7 then
+				local ux, uz = e.x - target.x, e.z - target.z
+				local l = math.sqrt(ux * ux + uz * uz)
+				if l < 1e-3 then
+					ux, uz, l = math.cos(a), math.sin(a), 1
+				end
+				walk(sim, e, target.x + ux / l * ring, target.z + uz / l * ring, speed, dt)
+			end
 		end
 	else
 		e.state = EnemySim.ATTACK
@@ -3203,6 +3274,36 @@ local function twinTravel(sim: Sim, e: Enemy, target: Hero?, canMove: boolean): 
 	return true
 end
 
+-- Waiting its turn (polish pass 2026-11-23; nate: robots "stand idle in a fight"): a robot that sees a hero who already
+-- has caps.attackingOneHero robots on them no longer wanders off round its home; it circles at caps.waitRing studs,
+-- facing the fight, and steps in as soon as a place frees up (upkeepTarget picks it up next tick)
+local function waitTurn(sim: Sim, e: Enemy, h: Hero, speed: number, canMove: boolean, dt: number): boolean
+	local ring = sim.config.Enemies.caps.waitRing
+	if not ring or e.ai == "sentry" or e.disguised then
+		return false
+	end
+	e.state = EnemySim.CHASE
+	local a = e.id * 2.39996 + sim.now * 0.15 -- spread round the hero, drifting slowly
+	local tx, tz = h.x + math.cos(a) * ring, h.z + math.sin(a) * ring
+	if canMove then
+		if e.ai == "flyer" then
+			moveToward(
+				sim,
+				e,
+				tx,
+				sim.heightAt(tx, tz, e.y) + (e.cfg.hover and e.cfg.hover.min or 6),
+				tz,
+				speed * 0.6,
+				dt
+			)
+		else
+			walk(sim, e, tx, tz, speed * 0.6, dt)
+		end
+	end
+	e.yaw = yawTo(h.x - e.x, h.z - e.z)
+	return true
+end
+
 local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	local now = sim.now
 	local st = e.status
@@ -3270,6 +3371,14 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 		e.vx, e.vy, e.vz = 0, 0, 0
 		return
 	end
+	-- a flinch (polish pass): it reels from the hit, no step or new attack this beat
+	if EnemySim.flinching(e, now) then
+		e.vx, e.vz = 0, 0
+		if e.ai ~= "flyer" then
+			e.vy = 0
+		end
+		return
+	end
 
 	-- a toy (the Reality path's Rubber Reality and Page Tear, 2026-11-21): redrawn as a rubber duck or a doodle, it
 	-- can only wobble where it stands; any wind-up, aim or burst it had is dropped (devices draw the toy)
@@ -3316,6 +3425,8 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 			alertTo(sim, e, target.id, target.quiet == true) -- a quiet hero it found calls its friends
 		end
 	elseif investigate(sim, e, speed, canMove, dt) then
+		return
+	elseif e.waitHero and waitTurn(sim, e, e.waitHero, speed, canMove, dt) then
 		return
 	end
 	if e.cfg.travel and twinTravel(sim, e, target, canMove) then
@@ -3468,13 +3579,22 @@ local function stepBombs(sim: Sim, heroes: { Hero })
 			table.remove(sim.zones, j)
 		elseif now >= z.nextTick then
 			z.nextTick += z.tick
+			-- (polish pass 2026-11-23) overlapping patches never stack: a hero burns at most once a tick, whatever
+			-- number of patches it stands in (two Bombers' patches ticked a hero up to four times as hard)
+			local burned = (sim :: any).burnedAt
+			if not burned then
+				burned = {};
+				(sim :: any).burnedAt = burned
+			end
 			for _, h in heroes do
 				if
 					h.alive
 					and h.solo == z.solo
 					and dist2(z.x, z.z, h.x, h.z) <= z.r
 					and math.abs(h.y - z.y) <= 6
+					and now - (burned[h.id] or -math.huge) >= z.tick * 0.9
 				then
+					burned[h.id] = now
 					table.insert(sim.events, { k = "hit", hero = h.id, damage = z.damage, e = z.enemyId })
 				end
 			end
@@ -3889,6 +4009,10 @@ end
 
 function EnemySim.forgetHero(sim: Sim, heroId: number)
 	sim.heroMeta[heroId] = nil
+	local burned = (sim :: any).burnedAt
+	if burned then
+		burned[heroId] = nil
+	end
 	for _, e in sim.enemies do
 		if e.target == heroId then
 			e.target = nil

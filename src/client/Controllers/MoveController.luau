@@ -2750,6 +2750,11 @@ step = function(dt: number)
 		end
 		mode = MoveController.mode
 	end
+	-- (polish pass 2026-11-23) a mode with no stamina rule of its own refills like the air (MoveMath.restsStamina)
+	if MoveMath.restsStamina(mode) then
+		MoveController.stamina =
+			MoveMath.staminaStep(M, MoveController.stamina, false, false, dt, os.clock() - drainAt)
+	end
 	if mode == "air" then
 		vel = Vector3.new(MoveMath.airStep(M, vel.X, vel.Y, vel.Z, dt))
 		if hopping then

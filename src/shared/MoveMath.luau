@@ -325,6 +325,23 @@ function MoveMath.ceilingOn(cfg: any, y: number): boolean
 end
 
 ---------------------------------------------------------------------------
+-- The movement modes with no stamina rule of their own (polish pass 2026-11-23): they refill like the air after
+-- regenDelay (a Swing hero chaining lines, a Leaper on a wall, a ride, a pound, a dash used to freeze the bar until
+-- they touched the ground). Ground, air, glide and flight step their own; wall, wall run and crawl drain.
+MoveMath.RESTING_MODES = {
+	swing = true,
+	climb = true,
+	bound = true,
+	ride = true,
+	flip = true,
+	pound = true,
+	dash = true,
+	water = true,
+}
+function MoveMath.restsStamina(mode: string): boolean
+	return MoveMath.RESTING_MODES[mode] == true
+end
+
 -- Stamina: Config.Move.stamina.max (200 since nate 2026-11-19, was 100). Boost drains 14/s; regen 40/s on the ground and 20/s gliding or cruising (nate 2026-11-20), after regenDelay s
 ---------------------------------------------------------------------------
 

@@ -17,6 +17,7 @@ return {
 		id = "CometCrater", -- the landmark (Config.World.landmarks)
 		warn = 5, -- seconds of warning ring at the border before PvP is forced
 		leaveOut = 24, -- Leave places the hero this far outside the border
+		outGrace = 1.5, -- seconds outside before a hero counts as out (no flicker on the border; polish pass)
 		renownMult = 1.5, -- +50% Renown while inside
 	},
 
@@ -40,6 +41,9 @@ return {
 		reviveWarden = 1.5, -- Warden Controllers (the Controller class) revive faster
 		reviveRange = 8,
 		reviveHealth = 0.35, -- back up with this share of health
+		-- (polish pass 2026-11-23) robot and boss hits miss a just-revived hero for this many seconds, so the robots
+		-- that downed them never drop them again before they can stand and move (PvP hits are not covered)
+		reviveGrace = 2.5,
 		reviveRenown = 40, -- the helper's Renown pop
 		giveUp = 2, -- Give Up respawns this long after the tap
 		crawlSpeed = 4, -- studs a second while Downed

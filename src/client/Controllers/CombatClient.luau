@@ -1717,6 +1717,7 @@ end
 -- shows its aim while held (AimPreview) and casts on release; damaging skills also charge (the server times
 -- the hold from CombatCharge). Pressing a running channel's key still stops it at once.
 type Hold = { action: string, id: string, t0: number, charge: boolean, posed: boolean, full: boolean }
+local HOLD_BREAKS = { "stun", "knockup", "float" } -- what drops a hold (CombatClient.fire refuses these too)
 local holding: Hold? = nil
 
 releaseHold = function()
@@ -1770,6 +1771,25 @@ end
 updateHold = function()
 	local h = holding
 	if not h then
+		return
+	end
+	-- (polish pass 2026-11-23) stunned, lifted, Downed or defeated while holding: the hold drops at once, so the
+	-- charge pose, the aim and the slow never stay stuck on a hero who cannot cast (it used to wait for the key up)
+	local char0 = player.Character
+	local hum0 = char0 and char0:FindFirstChildOfClass("Humanoid")
+	local cc = State.status.cc
+	local now0 = os.clock()
+	local stopped = not hum0 or hum0.Health <= 0 or PvpClient.downed()
+	for _, kind in HOLD_BREAKS do
+		stopped = stopped or (cc[kind] ~= nil and now0 < cc[kind].untilT)
+	end
+	if stopped then
+		holding = nil
+		AimPreview.hide()
+		MoveController.setScale("charge", nil)
+		if h.posed then
+			HeroAnimator.stopAction(player)
+		end
 		return
 	end
 	local held = os.clock() - h.t0

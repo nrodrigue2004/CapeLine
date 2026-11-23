@@ -32,6 +32,7 @@ local FxLib = require(script.Parent.Parent.Fx.FxLib)
 local MapScreen = require(script.Parent.Parent.Ui.MapScreen)
 local LoadoutScreen = require(script.Parent.Parent.Ui.LoadoutScreen)
 local MoveController = require(script.Parent.MoveController)
+local CameraController = require(script.Parent.CameraController)
 local QualityController = require(script.Parent.QualityController)
 
 local TravelClient = {}
@@ -97,11 +98,15 @@ local function stop()
 	MoveController.endTravel(T.dive)
 	setGroups(false)
 	local cam = Workspace.CurrentCamera
+	local last = cam.CFrame
 	cam.CameraType = Enum.CameraType.Custom
 	local char = me.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
 		cam.CameraSubject = hum
+		-- (polish pass 2026-11-23) ease from the flight's chase shot to the follow camera, as a cutscene's end does,
+		-- instead of snapping behind the hero on arrival
+		CameraController.blendFrom(last, Config.Cinema.camera.blendOut)
 	end
 end
 

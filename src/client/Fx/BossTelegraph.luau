@@ -42,8 +42,10 @@ type Tele = {
 	update: (f: number, now: number) -> (),
 	parts: { BasePart },
 	done: boolean,
+	key: any?, -- whose it is (BossTelegraph.keyOf): a phase break clears that boss's own
 }
 local active: { Tele } = {}
+local drawingKey: any = nil -- the key of the warn being drawn now (add tags its parts with it)
 local folder: Instance? = nil
 
 local function scale(): number
@@ -220,8 +222,14 @@ local function cracks(
 end
 
 local function add(t: number, parts: { BasePart }, update: (f: number, now: number) -> ())
-	local tele: Tele =
-		{ start = os.clock(), dur = math.max(t, 0.05), update = update, parts = parts, done = false }
+	local tele: Tele = {
+		start = os.clock(),
+		dur = math.max(t, 0.05),
+		update = update,
+		parts = parts,
+		done = false,
+		key = drawingKey,
+	}
 	update(0, tele.start)
 	table.insert(active, tele)
 end
@@ -605,6 +613,7 @@ end
 -- A Boss.Attack warn: draw its telegraph for its warning time. struct: a slam that cracks the ground; color: the
 -- boss's look (the pull's motes)
 function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color3?)
+	drawingKey = BossTelegraph.keyOf(ev)
 	local t = ev.t or 1
 	local c = Vector3.new(ev.x, groundY, ev.z)
 	local shape = ev.shape
@@ -699,6 +708,33 @@ function BossTelegraph.step()
 			tele.update(f, now)
 		end
 	end
+end
+
+-- Whose telegraph a Boss.Attack event is (polish pass 2026-11-23): a mission boss's by its robot id, a world boss's
+-- by its number ("world" when it has none)
+function BossTelegraph.keyOf(ev: { [string]: any }): any
+	if ev.story then
+		return ev.id or "story"
+	end
+	return ev.num or "world"
+end
+
+-- A phase break wiped the boss's pending attack on the server (BossSim and Shared.FakeBoss both clear it): its
+-- telegraph on the floor goes too, so no warning ever runs out with no hit (polish pass 2026-11-23; nate: boss
+-- phase changes "pop"). Only that boss's; returns how many went
+function BossTelegraph.clear(key: any): number
+	local n = 0
+	for i = #active, 1, -1 do
+		local tele = active[i]
+		if tele.key == key then
+			for _, p in tele.parts do
+				p:Destroy()
+			end
+			table.remove(active, i)
+			n += 1
+		end
+	end
+	return n
 end
 
 -- How many telegraphs are up (Dev panel, tests)

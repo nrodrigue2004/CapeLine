@@ -114,9 +114,21 @@ end
 -- Returns the new state when it changed.
 function PvpRules.craterStep(config: any, f: Flag, inside: boolean, level: number, now: number): string?
 	local before = f.crater
+	-- (polish pass 2026-11-23: a hero on the border flickered in and out, restarting the 5 s warning and flashing
+	-- LEAVE; out now counts only after `outGrace` seconds outside, and stepping back in keeps the countdown)
+	local fa = f :: any
 	if not inside then
-		f.crater = "out"
-	elseif f.crater == "out" then
+		if f.crater ~= "out" then
+			fa.outSince = fa.outSince or now
+			if now - fa.outSince >= (P(config).crater.outGrace or 0) then
+				f.crater = "out"
+				fa.outSince = nil
+			end
+		end
+		return if f.crater ~= before then f.crater else nil
+	end
+	fa.outSince = nil
+	if f.crater == "out" then
 		f.crater = "warn"
 		f.warnUntil = now + P(config).crater.warn
 	elseif f.crater == "warn" and now >= f.warnUntil and level >= P(config).minLevel then
