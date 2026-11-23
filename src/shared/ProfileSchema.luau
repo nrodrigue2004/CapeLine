@@ -26,7 +26,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 22
+ProfileSchema.VERSION = 23
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -690,6 +690,17 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 		-- with no times, no ghosts and nothing paid. repair() cleans it (TrialMath.clean).
 		if type(p.trials) ~= "table" then
 			p.trials = TrialMath.blank()
+		end
+	end,
+	[23] = function(p)
+		-- the Scout and HQ Operator jobs (Lane B, 2026-11-23, Everything Left 492; Config.Jobs): every hero starts with no
+		-- job picked, no job XP and every ops slot empty. repair() cleans it (JobRules.repair).
+		if type(p.characters) == "table" then
+			for _, c in p.characters do
+				if type(c) == "table" and type(c.jobs) ~= "table" then
+					c.jobs = JobRules.default(Config)
+				end
+			end
 		end
 	end,
 }
