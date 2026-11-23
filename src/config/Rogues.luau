@@ -435,6 +435,13 @@ return {
 			phase = 1,
 			blurb = "A candy queen who wrecks Old Town's family sweet shops so only hers are left.",
 		},
+		{
+			id = "Static",
+			bit = 100,
+			chain = "OffAir",
+			phase = 1,
+			blurb = "A fired shock jock who jams every radio so the city hears only him.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -587,6 +594,7 @@ return {
 			Crasher = 89669180580680,
 			Fogmaker = 134942532920851,
 			Confectioner = 90048837451394,
+			Static = 114909792471408,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

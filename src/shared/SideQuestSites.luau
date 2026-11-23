@@ -1530,7 +1530,7 @@ end
 -- Radio Hill sites (lore step 11, the origin lines: the Alien line's radio mast)
 ---------------------------------------------------------------------------
 
-SideQuestSites.HILL_KINDS = { terrace = true }
+SideQuestSites.HILL_KINDS = { terrace = true, back = true }
 SideQuestSites.HILL = "RadioHill" -- the Config.World.landmarks id the hill sites stand on
 
 local hillCache: { [any]: { [any]: any } } = setmetatable({}, { __mode = "k" }) :: any
@@ -1559,7 +1559,8 @@ end
 
 -- A hill site (Config.SideQuests.sites with `hill`), or nil: "terrace" is the middle of the first terrace (the
 -- top of the widest step, between its edge and the next step's) on the side facing the map's middle, where the
--- town is; the way in faces town. { kind, x, z, sx, sz, top, door } with door.y the terrace's top.
+-- town is; the way in faces town. "back" (Off the Air, 2026-11-23) is the same spot on the hill's far side, its
+-- way in facing away from town. { kind, x, z, sx, sz, top, door } with door.y the terrace's top.
 function SideQuestSites.hill(Config: any, _world: any, id: string): any?
 	local st = Config.SideQuests.sites[id]
 	if not st or not SideQuestSites.HILL_KINDS[st.hill] then
@@ -1585,11 +1586,14 @@ function SideQuestSites.hill(Config: any, _world: any, id: string): any?
 		else
 			fz = if centre.z < 0 then 1 else -1
 		end
+		if st.hill == "back" then -- the far side: away from town
+			fx, fz = -fx, -fz
+		end
 		local out = (s1.sx / 2 + s2.sx / 2) / 2 -- the terrace's middle, from the hill's middle
 		local top = s1.cy + s1.sy / 2
 		local x, z = s1.cx + fx * out, s1.cz + fz * out
 		found = {
-			kind = "terrace",
+			kind = st.hill,
 			x = x,
 			z = z,
 			sx = (s1.sx - s2.sx) / 2,

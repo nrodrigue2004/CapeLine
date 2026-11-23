@@ -2282,8 +2282,8 @@
         "name": "Stare"
       },
       "hair": {
-        "asset": 6441556987.0,
-        "name": "Black Short Wolf Cut"
+        "asset": 5644883846.0,
+        "name": "Cool Boy Hair"
       },
       "key": "catchpole",
       "look": {
@@ -2304,7 +2304,7 @@
           "beard": "Stubble Beard [Black]",
           "belt": "Tool Belt",
           "feet": "Combat Boots",
-          "hair": "Black Short Wolf Cut",
+          "hair": "Cool Boy Hair",
           "hands": "Work Gloves",
           "hat": "Tracker Lens",
           "suit": "Ranger Harness",
@@ -7672,8 +7672,8 @@
         "name": "Take Over the World"
       },
       "hair": {
-        "asset": 6441556987.0,
-        "name": "Black Short Wolf Cut"
+        "asset": 5644883846.0,
+        "name": "Cool Boy Hair"
       },
       "key": "thrapp",
       "look": {
@@ -7689,7 +7689,7 @@
         "mats": {},
         "pieces": {
           "feet": "Loafers",
-          "hair": "Black Short Wolf Cut",
+          "hair": "Cool Boy Hair",
           "hands": "Tech Gloves",
           "hat": "Top Hat",
           "suit": "Trench Coat",
@@ -8171,9 +8171,9 @@
       ],
       "extras": {},
       "face": {
-        "asset": 7074786,
-        "image": 7074780,
-        "name": "Check It"
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
       },
       "hair": {
         "asset": 376527350,
@@ -8195,7 +8195,7 @@
           "feet": "Sneakers",
           "hair": "Black Ponytail",
           "suit": "Plain Tee",
-          "visage": "Check It"
+          "visage": "Laughing Fun"
         },
         "skin": 6,
         "tints": {}
@@ -8655,6 +8655,152 @@
         255,
         224,
         196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 99780978803702.0,
+        "name": "Short Goatee"
+      },
+      "bg": [
+        50,
+        50,
+        60
+      ],
+      "color": [
+        230,
+        60,
+        70
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "static",
+      "look": {
+        "build": 2,
+        "colors": [
+          20,
+          22,
+          1
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Short Goatee",
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Sinister"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "THE STATIC",
+      "people": "Static",
+      "rgb": [
+        [
+          110,
+          115,
+          125
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          235,
+          60,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        30,
+        100
+      ],
+      "color": [
+        190,
+        140,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
+      },
+      "hair": {
+        "asset": 5644883846.0,
+        "name": "Cool Boy Hair"
+      },
+      "key": "Kofi",
+      "look": {
+        "build": 2,
+        "colors": [
+          35,
+          3,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Cool Boy Hair",
+          "suit": "Plain Tee",
+          "visage": "Laughing Fun"
+        },
+        "skin": 7,
+        "tints": {}
+      },
+      "name": "DJ KOFI",
+      "people": "Kofi",
+      "rgb": [
+        [
+          70,
+          20,
+          110
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        86,
+        56,
+        38
       ],
       "style": "person",
       "tints": {}
@@ -9133,6 +9279,16 @@
       "key": "confectioner",
       "name": "THE CONFECTIONER",
       "title": "QUEEN OF SWEETCO"
+    },
+    {
+      "color": [
+        230,
+        60,
+        70
+      ],
+      "key": "static",
+      "name": "THE STATIC",
+      "title": "KING OF THE AIRWAVES"
     }
   ]
 }

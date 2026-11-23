@@ -255,6 +255,8 @@ return {
 		Fogmaker = { clothes = 84685833598290, face = 0 }, -- a grey oilskin coat with gold buttons and a tug badge, two fog tanks and fog on the back
 		Fenn = { clothes = 83828638023093, face = 0 }, -- a white baker's jacket, a flour-dusted brown apron with a rolling pin, a wheat sheaf and a bun on the back
 		Confectioner = { clothes = 98285126454065, face = 0 }, -- a pink and white candy-striped coat, a lollipop crest, a whisk and a swirl lollipop on the back
+		Kofi = { clothes = 79932254333329, face = 0 }, -- a purple bomber jacket, headphones round the neck, a bolt patch, a record and signal arcs on the back
+		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview
