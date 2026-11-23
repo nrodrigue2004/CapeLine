@@ -1302,6 +1302,15 @@ return {
 	-- mission bosses, the famous fakes and the evil twin) gets the same six beats; Shared.BossCinema holds the rules,
 	-- Fx.BossFightFx plays them on the device (this device only: the server is never slowed). Everything is scaled by
 	-- Camera motion (Off: no camera moves) and Reduce flashing (no hit stop, flashes or shakes), and counts by preset.
+	-- mission start and end shots (2026-11-23, Lane B, EL 842 "game still needs to be more cinematic"; Fx.MissionShots):
+	-- as a story mission starts, a high wide shot behind the hero sweeps down to over the shoulder while the
+	-- MISSION card slams in; as it ends, the camera orbits the hero in close before the result card. Device-started
+	-- (CinemaClient, owner "client": only in a quiet moment, a hit stops it), letterboxed, off with Camera motion Off.
+	missionShots = {
+		start = { seconds = 3.0, back = 34, up = 18, endBack = 11, endUp = 4.5, side = 3.5, ahead = 14 },
+		finish = { seconds = 3.2, radius = 11, height = 3.2, turn = 150, look = 2.6 },
+		sting = "questVillain", -- the start card's orchestral sting (Config.Audio.sounds)
+	},
 	boss = {
 		-- a world boss's landing push-in waits this long after the land event (Boss.schedule.landing x 0.8 + 0.2;
 		-- devices keep the bundled Config and never read the live Boss.schedule: tests/boss_cinema_test checks it)

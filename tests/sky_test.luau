@@ -282,4 +282,25 @@ return function(T: any)
 			"EmoteFx plays them"
 		)
 	end)
+	-- Mission start and end shots (EL 842)
+	test("Cinema: missions open on a sweeping shot with their card and end on an orbit", function()
+		local M = Config.Cinema.missionShots
+		check(M.start.seconds >= 2 and M.start.seconds <= 5 and M.finish.seconds <= 5, "short shots")
+		check(
+			M.start.back > M.start.endBack and M.start.up > M.start.endUp,
+			"from high and far to the shoulder"
+		)
+		check(Config.Audio.sounds[M.sting] ~= nil, "the sting is a sound row")
+		local src = fs.readFile("src/client/Fx/MissionShots.luau")
+		check(
+			string.find(src, 'owner = "client"', 1, true) ~= nil,
+			"a device scene: quiet moments only, a hit stops it"
+		)
+		check(string.find(src, "def.opening", 1, true) ~= nil, "never the prologue")
+		check(string.find(src, '"cameraMotion"', 1, true) ~= nil, "off with Camera motion Off")
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "MissionShots.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
 end

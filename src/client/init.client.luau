@@ -60,6 +60,7 @@ local CityLife = require(Fx.CityLife)
 local ParkLife = require(Fx.ParkLife)
 local LitWindows = require(Fx.LitWindows)
 local LampGlow = require(Fx.LampGlow)
+local MissionShots = require(Fx.MissionShots)
 local FarSkyline = require(Fx.FarSkyline) -- 2026-11-21: the buildings past the streaming radius
 local WaterSurface = require(Fx.WaterSurface)
 local ImpactFx = require(Fx.ImpactFx) -- 2026-11-19: rams and throws through walls
@@ -236,6 +237,7 @@ CityLife.init() -- the living world: traffic, pigeons, steam, flags, news drones
 ParkLife.init() -- the city park: joggers, dogs, picnics, buskers, ducks, rowboats, the carousel, fountains, splashes
 LitWindows.init() -- shapes-2: the kit fronts' windows light up after dusk
 LampGlow.init() -- EL 856: the nearest street lamps pool warm light on the pavement after dusk
+MissionShots.init() -- EL 842: a mission opens on a sweeping shot with its card and ends on an orbit
 FarSkyline.init() -- 2026-11-21: stand-ins for the hub buildings not streamed in, with window bands
 WaterSurface.init() -- shapes-2: pools, ponds and fountains ripple
 ImpactFx.init()
