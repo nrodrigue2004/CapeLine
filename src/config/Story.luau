@@ -3336,6 +3336,12 @@ return {
 	-- much damage"): tests/hit_feel_test.luau's sim has a level-matched solo hero standing in a normal mission wave
 	-- keep at least half its health (it kept 36% of it at 0.7 against drones, Sneak Bots and Brute Bots)
 	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.5 },
+	-- (polish pass 2026-11-23) a squad's robot never comes down closer than this to a member (MissionRules.ringSpot)
+	spawnClear = 10,
+	-- (polish pass) a defeat step's marker goes to its nearest robot once this few are left (MissionRules.markRobot)
+	markLast = 3,
+	-- (polish pass) a mission boss's floor strikes reach this high over the floor (a leap still gets hit)
+	bossHitHeight = 18,
 	-- the mission failsafes (missions lane QA, 2026-11-23; nate: missions are "glitchy", a hero without flight
 	-- stuck under a boss, "I didn't know what to do"; Shared.MissionRules.outOfReach and stalled): every `every` s a
 	-- step's robot that stands more than `high` studs over its floor (and no member flies), sinks `below` under it
@@ -7854,7 +7860,7 @@ return {
 					past = 8,
 					width = 9,
 					warn = 1.2,
-					warnFast = 0.9,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.14,
 					spread = 24,
 					stuck = 3,
@@ -7911,7 +7917,7 @@ return {
 					past = 8,
 					width = 9,
 					warn = 1.1,
-					warnFast = 0.85,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.14,
 					spread = 22,
 					stuck = 2.8,
@@ -7945,7 +7951,7 @@ return {
 					past = 6,
 					width = 8,
 					warn = 1.2,
-					warnFast = 0.9,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.13,
 					open = 2.6,
 				},
@@ -7997,7 +8003,7 @@ return {
 					past = 8,
 					width = 9,
 					warn = 1.2,
-					warnFast = 0.9,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.14,
 					open = 2.8,
 				},
@@ -8096,7 +8102,7 @@ return {
 					past = 8,
 					width = 8,
 					warn = 1.1,
-					warnFast = 0.85,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.14,
 					open = 2.6,
 				},
@@ -8195,7 +8201,7 @@ return {
 					past = 8,
 					width = 9,
 					warn = 1.2,
-					warnFast = 0.9,
+					warnFast = 1.0, -- (polish pass 2026-11-23: every mission boss telegraph 1 s or more)
 					hurt = 0.14,
 					open = 2.6,
 				},

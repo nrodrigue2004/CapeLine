@@ -29,7 +29,17 @@ local function angleOff(cam: Cam, c: Cand): (number, number)
 	return math.deg(math.acos(math.clamp(dot, -1, 1))), d
 end
 
-function LockRules.pick(cands: { Cand }, cam: Cam, hero: P3, range: number, angle: number): number?
+-- keep, stick (polish pass 2026-11-23; nate: lock-on "jumping targets"): the target held now scores `stick` better,
+-- so two robots side by side no longer swap the lock every frame; another takes it only when clearly better
+function LockRules.pick(
+	cands: { Cand },
+	cam: Cam,
+	hero: P3,
+	range: number,
+	angle: number,
+	keep: number?,
+	stick: number?
+): number?
 	local best, bestScore = nil, math.huge
 	for i, c in cands do
 		local hx, hy, hz = c.x - hero.x, c.y - hero.y, c.z - hero.z
@@ -39,6 +49,9 @@ function LockRules.pick(cands: { Cand }, cam: Cam, hero: P3, range: number, angl
 			local a = angleOff(cam, c)
 			if a <= angle then
 				local score = a / angle + 0.5 * hd / reach
+				if keep ~= nil and c.id == keep then
+					score -= stick or 0
+				end
 				if score < bestScore then
 					best, bestScore = i, score
 				end

@@ -23765,7 +23765,9 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
-})
+});
+-- the polish pass (2026-11-23, notes/Polish Pass.md): ONLY="Polish pass"
+(require :: any)("./polish_pass_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

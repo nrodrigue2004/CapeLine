@@ -286,6 +286,9 @@ return {
 			-- touch (nate 2026-11-21 04:15Z "we just need to make sure it is playable and fun on mobile"): a thumb
 			-- aims less finely than a mouse, so on touch the soft lock takes targets this many times wider
 			touchAngle = 1.35,
+			-- (polish pass 2026-11-23) the soft target held scores this much better (LockRules.pick), so the lock no
+			-- longer flips between two robots side by side frame to frame
+			stick = 0.2,
 		},
 		hard = {
 			range = 120, -- studs: a new lock finds targets this far
