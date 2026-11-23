@@ -36,6 +36,7 @@ local SettingsClient = require(script.Parent.SettingsClient)
 local HqClient = require(script.Parent.HqClient)
 local GuideHud = require(script.Parent.Parent.Ui.GuideHud)
 local PrologueFx = require(script.Parent.Parent.Fx.PrologueFx)
+local StoryProps = require(script.Parent.Parent.Fx.StoryProps)
 
 local GuideClient = {}
 
@@ -268,7 +269,10 @@ local function figure(parent: Instance, feet: CFrame, sideOverride: string?): Mo
 end
 
 -- Act 3 (lore "Lodestar's fate": after The Core he is gone from the HQ): his gold star on a plinth where he used to
--- stand, with a Remember prompt (Patch's lines there; GuidePlan.talk). PLACEHOLDER ART: plain parts until the art pass
+-- stand, with a Remember prompt (Patch's lines there; GuidePlan.talk). Since the missions lane art pass (2026-11-23)
+-- the Blender memorial (Art.Story2 StoryMemorial: a granite plinth with a gold band and plaque, his star upright
+-- on top, glowing, flowers and a candle) stands there and the parts below are hidden (the star part keeps the
+-- prompt and the light); before the import the parts show.
 local function memorial(parent: Instance, feet: CFrame): Model
 	local m = Instance.new("Model")
 	m.Name = "LodestarMemorial"
@@ -313,6 +317,14 @@ local function memorial(parent: Instance, feet: CFrame): Model
 	prompt.Triggered:Connect(function()
 		talk()
 	end)
+	if StoryProps.place("StoryMemorial", feet, m) then
+		for _, p in m:GetChildren() do
+			if p:IsA("Part") then
+				p.Transparency = 1
+			end
+		end
+		star.CFrame = feet * CFrame.new(0, 5.3, 0)
+	end
 	m.Parent = parent
 	return m
 end

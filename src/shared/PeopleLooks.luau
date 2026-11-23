@@ -297,7 +297,7 @@ function PeopleLooks.castProblems(Config: any): { string }
 	return out
 end
 
--- Problems with the tables (tests): every person is a giver, a dress, a finale villain or a helper; every id
+-- Problems with the tables (tests): every person is a giver, a dress (side quest or story), a finale villain or a helper; every id
 -- is a whole number; every helper points at a witness or carry goal on its side and has a speaker card
 function PeopleLooks.problems(Config: any): { string }
 	local out = {}
@@ -310,6 +310,7 @@ function PeopleLooks.problems(Config: any): { string }
 	for id, p in NL.people or {} do
 		local known = SQ.givers[id] ~= nil
 			or (SQ.dress and SQ.dress[id] ~= nil)
+			or (Config.Story and Config.Story.dress and Config.Story.dress[id] ~= nil)
 			or (finale[id] and Config.Enemies[id] ~= nil)
 			or (NL.helpers and NL.helpers[id] ~= nil)
 		if not known then

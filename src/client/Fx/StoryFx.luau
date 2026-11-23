@@ -41,6 +41,7 @@ local QualityController = require(script.Parent.Parent.Controllers.QualityContro
 local StoryArtKit =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("StoryArtKit"))
 local RigMath = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RigMath"))
+local MeshFix = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MeshFix"))
 local NpcAnim = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("NpcAnim"))
 local HeroAnim = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("HeroAnim"))
 local Juice = require(script.Parent.Juice) -- first-30: a person freed at a ring is a rescue (cheer, chime, SAVED!)
@@ -644,11 +645,23 @@ end
 -- The Old Grounds' hologram replay (Act 2, Everything Left 307, 2026-11-22): the accident as the grounds' old
 -- projectors play it back at the scene's `holo` point. Two flickering blue figures, a young Lodestar coaching and
 -- June training; her Spark swells as the recording runs, then a white flash (a cartoon burst of light, nobody hurt
--- on screen) and only Lodestar's figure is left, kneeling. PLACEHOLDER ART: plain rigs in neon until a hologram look.
+-- on screen) and only Lodestar's figure is left, kneeling. The figures are plain rigs in hologram light; since the
+-- missions lane art pass (2026-11-23) they stand on the replay emitters (Art.Story2 StoryHoloRig: two projector
+-- pads and their light cones) and June's Spark is the freed-Spark look (StoryFreedSpark) swelling; before the
+-- import, the rigs stand on nothing and the Spark is a ball.
 local holoLayout = RigMath.layout(Config.HeroRig, nil, 1)
 local juneLayout = RigMath.layout(Config.HeroRig, nil, 0.82)
 local HOLO = Color3.fromRGB(120, 200, 255)
-local holo: { key: any, star: any, june: any, glow: BasePart, flash: BasePart }? = nil
+local holo: {
+	key: any,
+	star: any,
+	june: any,
+	glow: BasePart,
+	flash: BasePart,
+	rig: Model?,
+	spark: Model?,
+}? =
+	nil
 
 local function holoTint(model: Instance, a: number)
 	for _, d in model:GetDescendants() do
@@ -687,10 +700,17 @@ local function holoStep(st: any?, at: { number }?, t: number)
 			holo.june.model:Destroy()
 			holo.glow:Destroy()
 			holo.flash:Destroy()
+			if holo.rig then
+				holo.rig:Destroy()
+			end
+			if holo.spark then
+				holo.spark:Destroy()
+			end
 			holo = nil
 		end
 		return
 	end
+	local base = Vector3.new(at[1], at[2], at[3])
 	if not holo or holo.key ~= st then
 		holoStep(nil, nil, 0)
 		local star = NpcRig.person(holoLayout, "HoloLodestar", HOLO, HOLO, HOLO, HOLO)
@@ -703,10 +723,11 @@ local function holoStep(st: any?, at: { number }?, t: number)
 			june = june,
 			glow = holoBall("HoloSpark", Color3.fromRGB(255, 250, 220)),
 			flash = holoBall("HoloFlash", Color3.new(1, 1, 1)),
+			rig = StoryProps.place("StoryHoloRig", CFrame.new(base), folder),
+			spark = StoryProps.place("StoryFreedSpark", CFrame.new(base), folder),
 		}
 	end
 	local h = holo :: any
-	local base = Vector3.new(at[1], at[2], at[3])
 	local seconds = math.max(1, st.seconds)
 	local burst = seconds * 0.63 -- the flash (her "STAR!" line)
 	-- the recording flickers: a soft shimmer and a hard dropout now and then
@@ -715,12 +736,33 @@ local function holoStep(st: any?, at: { number }?, t: number)
 	NpcRig.place(h.june, CFrame.new(base + Vector3.new(6, 0, 0)) * CFrame.Angles(0, math.rad(90), 0))
 	holoTint(h.star.model, flick)
 	holoTint(h.june.model, if t < burst then flick else 1)
+	if h.rig then
+		-- the emitters' light cones flicker with the recording; June's cone goes dark after the flash
+		for _, p in h.rig:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "StoryHoloRigCone" then
+				p.Transparency = 0.8 + (flick - 0.45) * 0.3
+			end
+		end
+	end
 	-- June's Spark swells from a spark to a ball as big as her, shaking, then the white flash
 	local grow = math.clamp((t - seconds * 0.2) / (burst - seconds * 0.2), 0, 1)
 	local shake = Vector3.new(math.sin(t * 40), math.cos(t * 37), 0) * grow * 0.4
-	h.glow.Size = Vector3.one * (1 + grow * 7)
-	h.glow.Position = base + Vector3.new(6, 3, 0) + shake
-	h.glow.Transparency = if t < burst then 0.25 else 1
+	local sparkAt = base + Vector3.new(6, 3, 0) + shake
+	if h.spark then
+		local k = 0.6 + grow * 3.6
+		StoryProps.pose(
+			h.spark,
+			"StoryFreedSpark",
+			CFrame.new(sparkAt - Vector3.new(0, k, 0)) * CFrame.Angles(0, t * 2, 0),
+			k
+		)
+		StoryProps.fade(h.spark, "StoryFreedSpark", if t < burst then 0.1 else 1)
+		h.glow.Transparency = 1
+	else
+		h.glow.Size = Vector3.one * (1 + grow * 7)
+		h.glow.Position = sparkAt
+		h.glow.Transparency = if t < burst then 0.25 else 1
+	end
 	local f = (t - burst) / 1.6
 	if f >= 0 and f <= 1 then
 		h.flash.Size = Vector3.one * (8 + f * 60)
@@ -732,11 +774,25 @@ local function holoStep(st: any?, at: { number }?, t: number)
 end
 
 -- Lodestar's sacrifice (Act 3, The Core, Everything Left 309, 2026-11-22): the scene's `sacrifice` point is the core
--- behind Crane's shield (a pale dome here). His figure glows gold as his light pours into the dome in a beam, then
--- at the last line a white flash: the dome is gone, he fades to light, and only his gold star is left on the floor
--- where he stood. Cartoon light, no injury shown. PLACEHOLDER ART: plain neon parts until the VFX pass.
-local sac: { key: any, beam: BasePart, dome: BasePart, flash: BasePart, star: BasePart }? = nil
+-- behind Crane's shield dome. His figure glows gold as his light pours into the dome in a beam, then at the last
+-- line a white flash: the dome is gone, he fades to light, and only his gold star is left on the floor where he
+-- stood. Cartoon light, no injury shown. Since the missions lane art pass (2026-11-23) the dome is a geodesic shell
+-- of force panes and glowing struts, the beam a gold tube wound with light and the star his own bevelled gold star
+-- (Art.Story2 StoryShieldDome, StoryLightBeam, StoryStar); before the import, plain neon parts. The flash and his
+-- gold fade stay light on parts.
+local sac: {
+	key: any,
+	beam: BasePart,
+	dome: BasePart,
+	flash: BasePart,
+	star: BasePart,
+	domeLook: Model?,
+	beamLook: Model?,
+	starLook: Model?,
+}? =
+	nil
 local GOLD = Color3.fromRGB(255, 214, 90)
+local DOME = 30 -- the dome's width (studs; the mesh look's frame is a little wider for its glowing nodes)
 
 local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: number)
 	if not st or not at or not from then
@@ -745,10 +801,16 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 			sac.dome:Destroy()
 			sac.flash:Destroy()
 			sac.star:Destroy()
+			for _, m in { sac.domeLook, sac.beamLook, sac.starLook } do
+				if m then
+					m:Destroy()
+				end
+			end
 			sac = nil
 		end
 		return
 	end
+	local core = Vector3.new(at[1], at[2] + 8, at[3])
 	if not sac or sac.key ~= st then
 		sacrificeStep(nil, nil, nil, 0)
 		sac = {
@@ -756,7 +818,7 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 			beam = part(folder, Vector3.new(1, 1, 1), CFrame.new(), GOLD, Enum.Material.Neon),
 			dome = part(
 				folder,
-				Vector3.one * 30,
+				Vector3.one * DOME,
 				CFrame.new(),
 				Color3.fromRGB(170, 230, 255),
 				Enum.Material.ForceField,
@@ -771,23 +833,54 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 				Enum.PartType.Ball
 			),
 			star = part(folder, Vector3.new(2.2, 0.3, 2.2), CFrame.new(), GOLD, Enum.Material.Neon),
+			domeLook = StoryProps.place(
+				"StoryShieldDome",
+				CFrame.new(core - Vector3.new(0, StoryArtKit.middle(Config, "StoryShieldDome"), 0)),
+				folder
+			),
+			beamLook = StoryProps.place("StoryLightBeam", CFrame.new(core), folder),
+			starLook = StoryProps.place("StoryStar", CFrame.new(from[1], from[2], from[3]), folder),
 		}
 	end
 	local h = sac :: any
-	local core = Vector3.new(at[1], at[2] + 8, at[3])
 	local him = Vector3.new(from[1], from[2] + 3, from[3])
 	local seconds = math.max(1, st.seconds)
 	local pour = seconds * 0.24 -- his light starts pouring at his second line
 	local burst = seconds * 0.74 -- the flash at his last line
 	local glow = math.clamp((t - pour) / (burst - pour), 0, 1)
-	-- the dome over the core until the flash
-	h.dome.CFrame = CFrame.new(core)
-	h.dome.Transparency = if t < burst then 0.35 else 1
+	-- the dome over the core until the flash (the shell turns slowly; it shivers as his light fills it)
+	if h.domeLook then
+		h.dome.Transparency = 1
+		local shiver = if t >= pour and t < burst then math.sin(t * 30) * 0.004 * glow else 0
+		StoryProps.pose(
+			h.domeLook,
+			"StoryShieldDome",
+			CFrame.new(core - Vector3.new(0, StoryArtKit.middle(Config, "StoryShieldDome") * (1 + shiver), 0))
+				* CFrame.Angles(0, t * 0.15, 0),
+			1 + shiver
+		)
+		StoryProps.fade(h.domeLook, "StoryShieldDome", if t < burst then 0 else 1)
+	else
+		h.dome.CFrame = CFrame.new(core)
+		h.dome.Transparency = if t < burst then 0.35 else 1
+	end
 	-- the beam from him into the dome, thicker as he gives more
 	local len = (core - him).Magnitude
-	h.beam.Size = Vector3.new(0.4 + glow * 2.2, 0.4 + glow * 2.2, math.max(0.1, len))
-	h.beam.CFrame = CFrame.lookAt(him:Lerp(core, 0.5), core)
-	h.beam.Transparency = if t >= pour and t < burst then 0.6 - glow * 0.4 else 1
+	local width = 0.4 + glow * 2.2
+	local beamOn = t >= pour and t < burst
+	local light = h.beamLook and h.beamLook:FindFirstChild("StoryLightBeamLight")
+	if light and light:IsA("BasePart") then
+		h.beam.Transparency = 1
+		light.Size = Vector3.new(width, width, math.max(0.1, len))
+		light.CFrame = CFrame.lookAt(him:Lerp(core, 0.5), core)
+			* CFrame.Angles(0, 0, t * 4)
+			* MeshFix.of(light)
+		light.Transparency = if beamOn then 0.35 - glow * 0.3 else 1
+	else
+		h.beam.Size = Vector3.new(width, width, math.max(0.1, len))
+		h.beam.CFrame = CFrame.lookAt(him:Lerp(core, 0.5), core)
+		h.beam.Transparency = if beamOn then 0.6 - glow * 0.4 else 1
+	end
 	-- his figure: gold, then light, then gone
 	if lodestar then
 		local fade = math.clamp((t - burst) / 1.4, 0, 1)
@@ -812,8 +905,16 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 		h.flash.Transparency = 1
 	end
 	-- his star on the floor where he stood
-	h.star.CFrame = CFrame.new(from[1], from[2] + 0.2, from[3]) * CFrame.Angles(0, t * 0.6, 0)
-	h.star.Transparency = if t >= burst + 0.8 then 0 else 1
+	local starShown = t >= burst + 0.8
+	local spin = CFrame.new(from[1], from[2], from[3]) * CFrame.Angles(0, t * 0.6, 0)
+	if h.starLook then
+		h.star.Transparency = 1
+		StoryProps.pose(h.starLook, "StoryStar", spin, 1)
+		StoryProps.fade(h.starLook, "StoryStar", if starShown then 0 else 1)
+	else
+		h.star.CFrame = spin * CFrame.new(0, 0.2, 0)
+		h.star.Transparency = if starShown then 0 else 1
+	end
 end
 
 local function sceneStep()

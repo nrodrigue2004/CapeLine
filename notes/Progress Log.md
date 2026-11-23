@@ -2,6 +2,7 @@
 
 The full dated lines that used to live in Current Progress.md (moved 2026-11-21 so that file stays under 20 lines). Newest first.
 
+- Done (Lane B, moved here 2026-11-23): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.
 - 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-21 lane-fxweapons: weapon effects distinctness: all 36 original weapons get their own look (colour, pieces, mark, words, sound) and every move its own signature (180 sigs over 67 Fx.WeaponSigFx recipes), V moves cut to impact frames; audit in notes/Weapon Fx Audit.md, tests/weapon_fx_test.luau. Studio 1200-1219.
 - 2026-11-21 lane-fxpaths: effects-distinctness pass on the original eleven paths (Storm, Frost, Fire, Earth, Tide, Brawler, Martial, Juggernaut, Mind, Light, Blade): an audit (tests/fx_audit.luau, notes/Fx Audit.md: 216 samey pairs over 72 of 88 moves, now 0), a signature per path on every move (AbilityFx SIG), 51 new flairs and 33 new hits, 16 new cast clips, the supers each their own letterbox screen and boom; tests/fx_unique_test.luau holds it. Looks only. Studio 1180-1199.
@@ -158,3 +159,4 @@ The full dated lines that used to live in Current Progress.md (moved 2026-11-21 
 - 2026-11-22 playtest-gaps47: gaps46 + EL 821: 5 one-side side quest chains (3 Vigil, 2 Syndicate), contracts split 8 a side, 4 printed suits, sign and windmill meshes. Studio 1235-1240.
 - 2026-11-22 playtest-gaps46: gaps45 + orchestral reward and story stingers (EL 717). Studio 1232-1234.
 - 2026-11-22 playtest-gaps44: gaps43 + Lane B anime pack (Everything Left 745): 16 earned creator pieces (masks, headwear, back swords, wraps, scarf, collar). Studio 1224-1228.
+- Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.

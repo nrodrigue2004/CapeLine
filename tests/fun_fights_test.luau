@@ -340,7 +340,10 @@ return function(T: any)
 		local cam = fs.readFile("src/client/Controllers/CameraController.luau")
 		check(string.find(cam, "function CameraController.cutIn()", 1, true) ~= nil, "CameraController.cutIn")
 		check(string.find(cam, "cutLeft = 0", 1, true) ~= nil, "any input skips it")
-		check(string.find(cam, "CameraController.reduceMotion", 1, true) ~= nil, "motion settings turn it off")
+		check(
+			string.find(cam, "CameraController.reduceMotion", 1, true) ~= nil,
+			"motion settings turn it off"
+		)
 		local cc = fs.readFile("src/client/Controllers/CombatClient.luau")
 		check(string.find(cc, "CameraController.cutIn()", 1, true) ~= nil, "a super cuts in")
 	end)

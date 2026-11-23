@@ -203,6 +203,61 @@ end
 -- Pockets
 ---------------------------------------------------------------------------
 
+-- A site's story look (Shared.StoryArtKit.SITE_LOOKS, missions lane 2026-11-23: Confession's memorial stone on the
+-- Great Lawn): its boxes' parts move into a model of their own in Sites, tagged with the look and a Root at the core
+-- box's foot, so each device dresses it like a break target (Fx.StoryProps: the parts hidden there, never removed,
+-- colliding as before). Gone with the site.
+local function sigMatch(b: any, sig: string): boolean
+	local s = string.split(sig, ":")
+	return b.kind == s[1]
+		and b.color == s[2]
+		and math.abs(b.sx - (tonumber(s[3]) :: number)) < 0.01
+		and math.abs(b.sy - (tonumber(s[4]) :: number)) < 0.01
+		and math.abs(b.sz - (tonumber(s[5]) :: number)) < 0.01
+end
+
+local function siteLook(layout: string, l: any, site: Model, parts: { [number]: BasePart }, phase: number?)
+	local row = StoryArtKit.SITE_LOOKS[layout]
+	if not row then
+		return
+	end
+	for i, b in l.boxes do
+		if not sigMatch(b, row.core) then
+			continue
+		end
+		local m = SiteKit.model("SiteLook" .. layout)
+		SiteKit.inPhase(m, phase)
+		local root = Instance.new("Part")
+		root.Name = "Root"
+		root.Anchored = true
+		root.CanCollide = false
+		root.CanQuery = false
+		root.CanTouch = false
+		root.Transparency = 1
+		root.Size = Vector3.one
+		root.CFrame = CFrame.new(b.cx, b.cy - b.sy / 2, b.cz)
+			* CFrame.Angles(0, math.rad((b.ry or 0) + row.turn), 0)
+		root.Parent = m
+		m.PrimaryPart = root
+		parts[i].Parent = m
+		for _, sig in row.with do
+			for j, o in l.boxes do
+				if sigMatch(o, sig) and math.sqrt((o.cx - b.cx) ^ 2 + (o.cz - b.cz) ^ 2) <= row.reach then
+					parts[j].Parent = m
+					break
+				end
+			end
+		end
+		m:SetAttribute("StoryLook", row.look)
+		site.AncestryChanged:Connect(function(_, parent)
+			if parent == nil then
+				m:Destroy()
+			end
+		end)
+		return
+	end
+end
+
 -- A layout on the real map (Config.MapSites.on, missions lane 2026-11-20, nate's "Mix"): Shared.MapSites gives the
 -- same point and list names at its site in world studs; the run's own set pieces (its `keep` boxes) are a Sites
 -- model in the run's phase, so only the party sees and touches them. The permanent pieces (Harbour Bridge, Crane
@@ -218,9 +273,13 @@ local function buildSite(index: number, layout: string, phase: number?): (Pocket
 	end
 	local m = SiteKit.model("MissionSite" .. index)
 	SiteKit.inPhase(m, phase) -- the same frame it is made (PhaseClient hides it from everyone else)
-	for _, b in l.boxes do
-		CityBuilder.part(b).Parent = m
+	local parts = {}
+	for i, b in l.boxes do
+		local p = CityBuilder.part(b)
+		p.Parent = m
+		parts[i] = p
 	end
+	siteLook(layout, l, m, parts, phase)
 	EnemyService.useSite(index, l) -- robots stand on its set pieces
 	return l, m
 end
@@ -1166,21 +1225,10 @@ startCells = function(run: Run, track: Track, boss: any, floorY: number)
 			3,
 			C.hits,
 			function(m)
-				-- PLACEHOLDER ART: a glowing Spark cell is a neon core in a steel cage until the art pass
-				SiteKit.part(
-					m,
-					Vector3.new(2.6, 2.6, 2.6),
-					CFrame.new(),
-					Color3.fromRGB(200, 250, 255),
-					Enum.Material.Neon
-				)
-				SiteKit.part(m, Vector3.new(3.4, 0.5, 3.4), CFrame.new(0, 1.6, 0), Color3.fromRGB(70, 75, 90))
-				SiteKit.part(
-					m,
-					Vector3.new(3.4, 0.5, 3.4),
-					CFrame.new(0, -1.6, 0),
-					Color3.fromRGB(70, 75, 90)
-				)
+				-- a glowing core between two steel caps (Shared.StoryArtKit.BOXES.cell), dressed on each device as
+				-- the Spark cell look (Fx.StoryProps, Art.Story2: missions lane 2026-11-23); these parts show
+				-- until it is imported or past the preset's budget
+				storyParts(m, "cell", { look = "StorySparkCell" })
 			end,
 			nil,
 			function()
