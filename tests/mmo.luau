@@ -962,8 +962,18 @@ return function(T: any)
 			"the villain mentors"
 		)
 		check(#MentorRules.forSide(MC, "hero") == 2 and #MentorRules.forSide(MC, "villain") == 2, "2 a side")
-		local allowed =
-			{ id = 1, name = 1, initial = 1, side = 1, group = 1, blurb = 1, colors = 1, look = 1, emote = 1 }
+		local allowed = {
+			id = 1,
+			name = 1,
+			initial = 1,
+			side = 1,
+			group = 1,
+			blurb = 1,
+			colors = 1,
+			look = 1,
+			emote = 1,
+			parts = 1,
+		}
 		local kinds = { trail = 0, aura = 0 }
 		for _, m in MC.list do
 			for k in m do

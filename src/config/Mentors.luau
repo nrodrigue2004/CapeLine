@@ -17,6 +17,12 @@ return {
 	list = {
 		{
 			id = "CaptainMeridian",
+			parts = {
+				"Drill One: Patrol",
+				"Drill Two: Clean Sweep",
+				"Drill Three: Field Orders",
+				"Final Drill: Big Iron",
+			}, -- the quest line's part names (Lane B 2026-11-23, DRAFT for nate)
 			name = "Captain Meridian",
 			initial = "M",
 			side = "hero",
@@ -35,6 +41,7 @@ return {
 		},
 		{
 			id = "OldBeacon",
+			parts = { "Street Smarts", "Hold the Block", "Odd Jobs", "Light the Way" }, -- the quest line's part names (Lane B 2026-11-23, DRAFT for nate)
 			name = "Old Beacon",
 			initial = "B",
 			side = "hero",
@@ -52,6 +59,7 @@ return {
 		},
 		{
 			id = "TheMargrave",
+			parts = { "First Dividend", "Hostile Takeover", "Signed and Sealed", "The Big Score" }, -- the quest line's part names (Lane B 2026-11-23, DRAFT for nate)
 			name = "The Margrave",
 			initial = "M",
 			side = "villain",
@@ -70,6 +78,7 @@ return {
 		},
 		{
 			id = "TheVelvetPaw",
+			parts = { "Cat's Cradle", "Nine Lives", "Fence Work", "The Grand Heist" }, -- the quest line's part names (Lane B 2026-11-23, DRAFT for nate)
 			name = "The Velvet Paw",
 			initial = "V",
 			side = "villain",
@@ -161,5 +170,5 @@ return {
 			questDone = "Sparks, for my favourite. Do not get caught.",
 		},
 	},
-	partNames = { "Part 1", "Part 2", "Part 3", "Part 4" }, -- PLACEHOLDER CONTENT: lore thread to fill
+	partNames = { "Part 1", "Part 2", "Part 3", "Part 4" }, -- the fallback when a mentor has no `parts` of its own
 }

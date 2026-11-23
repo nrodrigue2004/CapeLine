@@ -205,7 +205,14 @@ local function render(d: { [string]: any })
 		else
 			state = "opens at level " .. part.level
 		end
-		text(cardBody, string.format("%s: %s", M.partNames[i], state), 20, 14, nil, 2 + i)
+		text(
+			cardBody,
+			string.format("%s: %s", (m.parts or M.partNames)[i] or M.partNames[i], state),
+			20,
+			14,
+			nil,
+			2 + i
+		)
 	end
 	-- the look reward
 	text(

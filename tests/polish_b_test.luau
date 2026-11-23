@@ -210,6 +210,18 @@ return function(ctx: { [string]: any })
 			check(t.x + w <= wl.x, "on a phone BOSS FIGHT! ends before CREDITS starts")
 		end
 	)
+	test("Polish B: each mentor's quest line has its own part names (EL 330)", function()
+		local M = Config.Mentors
+		for _, m in M.list do
+			check(
+				type(m.parts) == "table" and #m.parts == #M.quest,
+				m.name .. " names all " .. #M.quest .. " parts"
+			)
+			for _, n in m.parts or {} do
+				check(not string.find(n, "^Part %d"), m.name .. ": " .. n .. " is a real name")
+			end
+		end
+	end)
 	test("Polish B: a jump of several levels names every skipped unlock", function()
 		local Progress = require("../src/shared/Progress")
 		local all = {}

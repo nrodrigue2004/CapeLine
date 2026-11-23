@@ -1434,3 +1434,4 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 Lane B: a multi-level jump sends Toast levelUp `from` (EconomyService.addRenown) and the one banner and level badge list every unlock past it (Progress.unlocksBetween) with the summed skill points; still one popup.
 - 2026-11-23 Lane B phone pass: shop pack cards show the piece count and 3 names on a phone (6 elsewhere) then +N more; the Journal's 11 tabs sit in two rows (6 + 5).
 - 2026-11-23 Lane B phone pass: on a phone the boss bar keeps its place over the hero card's Renown line during a fight (tried right of the card under the top row: it covered the gadget, grab and SUPER buttons, which matter more mid-fight).
+- 2026-11-23 Lane B (EL 330): each mentor's quest parts got draft names in the mentor's voice (Config.Mentors list[].parts; partNames stays the fallback); nate can rename them.
