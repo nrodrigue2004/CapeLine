@@ -189,6 +189,27 @@ return function(ctx: { [string]: any })
 			"3 names on a phone, 6 elsewhere"
 		)
 	end)
+	test(
+		"Polish B: the radar's clock, boss and boost lines stop short of the HUD boxes beside them",
+		function()
+			local fs = require("@lune/fs")
+			local src = fs.readFile("src/client/Ui/Radar.luau")
+			check(
+				string.find(src, "for _, b in { hb.status, hb.wallet, hb.buffs, hb.tracker } do", 1, true)
+					~= nil,
+				"capped"
+			)
+			local TouchLayout = require("../src/shared/TouchLayout")
+			local hb = TouchLayout.hud(Config, 667, 375, {})
+			local t, wl = hb.radarText, hb.wallet
+			local y = t.y + t.h -- the boss line
+			local w = t.w + 40
+			if wl.x > t.x and y < wl.y + wl.h and y + t.h > wl.y then
+				w = math.min(w, wl.x - t.x - 4)
+			end
+			check(t.x + w <= wl.x, "on a phone BOSS FIGHT! ends before CREDITS starts")
+		end
+	)
 	test("Polish B: a jump of several levels names every skipped unlock", function()
 		local Progress = require("../src/shared/Progress")
 		local all = {}

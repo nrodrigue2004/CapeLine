@@ -470,8 +470,17 @@ function Radar.init()
 		disc.Interactable = hb.radarTaps
 		disc.Active = hb.radarTaps
 		for i, l in { clockText, bossText, boostText } do
-			l.Position = UDim2.fromOffset(t.x, t.y + (i - 1) * t.h)
-			l.Size = UDim2.fromOffset(t.w + (if i == 1 then 70 else 40), t.h) -- the clock's line holds the weather too
+			local y = t.y + (i - 1) * t.h
+			local w = t.w + (if i == 1 then 70 else 40) -- the clock's line holds the weather too
+			-- (Lane B phone pass 2026-11-23) a line stops short of a HUD box beside it (on a phone the wallet's
+			-- CREDITS line sits level with BOSS FIGHT!); the text shrinks to fit instead of running under it
+			for _, b in { hb.status, hb.wallet, hb.buffs, hb.tracker } do
+				if b and b.x > t.x and y < b.y + b.h and y + t.h > b.y then
+					w = math.min(w, b.x - t.x - 4)
+				end
+			end
+			l.Position = UDim2.fromOffset(t.x, y)
+			l.Size = UDim2.fromOffset(w, t.h)
 		end
 		-- the ping wheel opens beside the radar; on a phone under the top row's middle, clear of the stick
 		if hb.compact then
