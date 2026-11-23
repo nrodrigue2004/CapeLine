@@ -2755,9 +2755,10 @@ return function(T: any)
 			check(HeroAnim.loops("runFast"), "the sprint stride loops")
 			local pro = fs.readFile("src/client/Fx/PrologueFx.luau")
 			local film = fs.readFile("src/client/Fx/IntroFilm.luau")
+			-- (Lane B polish 2026-11-23) the prologue's runners moved on to motion-captured gaits (NpcAnim.gait)
 			check(
-				string.find(pro, 'local RUN_CLIP = "runFast"', 1, true) ~= nil,
-				"the prologue's runners use it"
+				string.find(pro, "NpcAnim.gait(speed", 1, true) ~= nil,
+				"the prologue's runners run on mocap"
 			)
 			check(
 				string.find(film, 'HeroAnim.sample("runFast"', 1, true) ~= nil,

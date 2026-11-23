@@ -38,7 +38,6 @@ local OpeningPlan = require(Shared:WaitForChild("OpeningPlan"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local NpcRig = require(Shared:WaitForChild("NpcRig"))
-local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local NpcAnim = require(Shared:WaitForChild("NpcAnim")) -- first-30: the crowd's cheers, the stage's wave, the gasp
 local PeopleLooks = require(Shared:WaitForChild("PeopleLooks"))
 local RigMath = require(Shared:WaitForChild("RigMath"))
@@ -527,28 +526,27 @@ local function clipTurn(a: { number }): CFrame
 	return cf
 end
 
--- A running person (the crowd fleeing, the shover running off) takes the heroes' own sprint stride (HeroAnim
--- runFast: knees up, fists pumping, a bob; list-combat 2026-11-20, was a hip and shoulder swing), its pace matched
--- to the run's speed so the feet keep up with the ground
-local RUN_CLIP = "runFast"
-local function poseRun(n: Npc, speed: number, t: number)
-	local angles = HeroAnim.sample(RUN_CLIP, t * speed / HeroAnim.runFastSpeed + n.phase)
+-- A walking or running person (the crowd fleeing, the shover running off): (Lane B polish 2026-11-23, nate: "The
+-- animations are shit") real motion-captured gait cycles over the whole body (Shared.NpcGait through NpcAnim.gait:
+-- a walk, a jog or a run by speed, its pace matched to the ground so the feet keep up); still under half a stud a
+-- second
+local gaitNow: { [string]: { number } } = {}
+local function poseGait(n: Npc, speed: number, t: number)
+	if speed < 0.5 then
+		for joint in n.rig.motors do
+			NpcRig.turn(n.rig, joint, CFrame.identity)
+		end
+		return
+	end
+	local name, ct = NpcAnim.gait(speed, t, n.phase)
+	local angles = NpcAnim.sample(name, ct, gaitNow)
 	for joint in n.rig.motors do
 		local a = angles[joint]
 		NpcRig.turn(n.rig, joint, if a then clipTurn(a) else CFrame.identity)
 	end
 end
-
 local function poseWalk(n: Npc, speed: number, t: number)
-	if speed > 8 then
-		poseRun(n, speed, t)
-		return
-	end
-	local swing = math.sin(t * (6 + speed * 0.3) + n.phase) * math.clamp(speed / 14, 0, 1) * 0.8
-	for _, s in { { "Left", 1 }, { "Right", -1 } } do
-		NpcRig.turn(n.rig, s[1] .. "Hip", CFrame.Angles(swing * s[2], 0, 0))
-		NpcRig.turn(n.rig, s[1] .. "Shoulder", CFrame.Angles(-swing * s[2] * 0.9, 0, 0))
-	end
+	poseGait(n, speed, t)
 end
 
 -- A whole-body clip from Shared.NpcAnim (first-30, 2026-11-20: was a shoulder sine), crossfading from the clip the

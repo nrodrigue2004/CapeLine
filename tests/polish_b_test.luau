@@ -128,4 +128,38 @@ return function(ctx: { [string]: any })
 			)
 		end
 	)
+	test("Polish B: walkers and runners move on motion-captured gait cycles", function()
+		local NpcAnim = require("../src/shared/NpcAnim")
+		local Gait = require("../src/shared/NpcGait")
+		for _, name in { "mocapWalk", "mocapJog", "mocapRun" } do
+			local c = Gait[name]
+			check(c ~= nil and c.loop == true and c.dur > 0.4 and c.dur < 1.6, name .. " is one looped cycle")
+			local n = 0
+			for joint, keys in c.joints do
+				n += 1
+				local a, b = keys[1], keys[#keys]
+				check(
+					a[2] == b[2] and a[3] == b[3] and a[4] == b[4],
+					name .. " " .. joint .. " loops without a jump"
+				)
+			end
+			check(n >= 15, name .. " moves the whole body (" .. n .. " joints)")
+			check(NpcAnim.CLIPS[name] ~= nil, name .. " is an NpcAnim clip")
+		end
+		local w = NpcAnim.gaitRate(4)
+		local r = NpcAnim.gaitRate(24)
+		check(w == "mocapWalk" and r == "mocapRun", "a stroll walks, a sprint runs")
+		local _, slow = NpcAnim.gaitRate(4)
+		local _, fast = NpcAnim.gaitRate(14)
+		check(fast > slow, "faster bodies step faster")
+		-- the knees only ever bend backward
+		for _, name in { "mocapWalk", "mocapRun" } do
+			for _, k in Gait[name].joints.LeftKnee do
+				check(k[2] <= 1, name .. ": the knee bends the right way")
+			end
+		end
+		local fs = require("@lune/fs")
+		local cr = fs.readFile("src/client/Controllers/CitizenRenderer.luau")
+		check(string.find(cr, "NpcAnim.gaitRate(body.speed)", 1, true) ~= nil, "citizens walk and run on it")
+	end)
 end

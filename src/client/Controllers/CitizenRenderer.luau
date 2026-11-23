@@ -106,6 +106,7 @@ type Body = {
 	pos: Vector3,
 	yaw: number,
 	phase: number,
+	gait: number?, -- (Lane B polish 2026-11-23) cycles of its motion-captured gait walked so far
 	speed: number,
 	state: number,
 	-- Roblox's own idle, walk and run on this body (NpcLoco), loaded the first time it is near enough
@@ -455,6 +456,7 @@ end
 -- the time, a bit of talk, a shrug, a point. Stateless: the beat and the pick come from the clock and the key.
 local GESTURE_EVERY = 8
 local gestureScratch: { [string]: { number } } = {}
+local gaitScratch: { [string]: { number } } = {}
 local function gesture(body: Body)
 	local now = os.clock() + (body.key % 97) * 0.83
 	local cycle = math.floor(now / GESTURE_EVERY)
@@ -573,7 +575,8 @@ local function pose(
 	local fleeing = body.state == FLEE
 	local react = if joints or animated then reactionAt(body.pos, fleeing, body.key) else nil
 	body.phase += dt * (if fleeing then 14 else 8) * (if moving then 1 else 0)
-	local bob = if moving and not animated then math.abs(math.sin(body.phase)) * 0.15 else 0
+	-- (Lane B polish 2026-11-23) a posed body's step bob comes from its motion-captured gait (the Root's lift)
+	local bob = if moving and not animated and not joints then math.abs(math.sin(body.phase)) * 0.15 else 0
 	if react == "cheer" then
 		bob += math.abs(math.sin(os.clock() * 7)) * 0.35 -- little hops
 	end
@@ -590,30 +593,55 @@ local function pose(
 		return
 	end
 	local rig = body.rig
-	local swing = if moving then math.sin(body.phase) * (if fleeing then 0.9 else 0.55) else 0
-	-- EL 900: the code pose's flee leans a little forward like the clip one (it leaned back before)
-	NpcRig.turn(rig, "Waist", if fleeing then CFrame.Angles(LOCO.flee.lean, 0, 0) else CFrame.identity)
-	local armUp = if fleeing then LOCO.fleeArms else 0
-	local idle = if body.state == PAUSE then math.sin(os.clock() * 1.5) * 0.05 else 0
-	for _, side in SIDES do
-		local name, sign = side[1], side[2]
-		NpcRig.turn(rig, name .. "Hip", CFrame.Angles(swing * sign, 0, 0))
-		NpcRig.turn(rig, name .. "Knee", CFrame.Angles(-math.max(0, swing * sign) * 0.6, 0, 0))
+	-- (Lane B polish 2026-11-23, nate: "civilians running away get glitchy", "The animations are shit") a moving
+	-- citizen walks or runs on real motion capture (Shared.NpcGait through NpcAnim.gaitRate, its pace matched to its
+	-- speed); a fleeing one holds its arms up over the run's legs
+	if moving then
+		local name, rate = NpcAnim.gaitRate(body.speed)
+		body.gait = (body.gait or (body.key % 97) / 97) + dt * rate
+		local clip = NpcAnim.CLIPS[name]
+		for joint, a in NpcAnim.sample(name, body.gait * clip.dur, gaitScratch) do
+			local cf = CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3]))
+			NpcRig.turn(rig, joint, if (a[4] or 0) ~= 0 then CFrame.new(0, a[4], 0) * cf else cf)
+		end
 		if fleeing then
-			-- EL 900: raised arms hold still over the run (swinging them from overhead read as contortion)
-			NpcRig.turn(rig, name .. "Shoulder", CFrame.Angles(armUp, 0, sign * LOCO.flee.spread))
-			NpcRig.turn(rig, name .. "Elbow", CFrame.Angles(LOCO.flee.elbow, 0, 0))
-		else
-			NpcRig.turn(
-				rig,
-				name .. "Shoulder",
-				CFrame.Angles(armUp - swing * sign * 0.8 - idle * sign, 0, 0)
-			)
-			NpcRig.turn(
-				rig,
-				name .. "Elbow",
-				CFrame.Angles(if moving then math.rad(20) else math.rad(5), 0, 0)
-			)
+			local F = LOCO.flee
+			NpcRig.turn(rig, "Waist", CFrame.Angles(F.lean, 0, 0))
+			for _, side in SIDES do
+				local name2, sign = side[1], side[2]
+				NpcRig.turn(rig, name2 .. "Shoulder", CFrame.Angles(LOCO.fleeArms, 0, sign * F.spread))
+				NpcRig.turn(rig, name2 .. "Elbow", CFrame.Angles(F.elbow, 0, 0))
+				NpcRig.turn(rig, name2 .. "Wrist", CFrame.identity)
+			end
+		end
+	end
+	local swing = 0
+	if not moving then
+		-- EL 900: the code pose's flee leans a little forward like the clip one (it leaned back before)
+		NpcRig.turn(rig, "Waist", if fleeing then CFrame.Angles(LOCO.flee.lean, 0, 0) else CFrame.identity)
+		NpcRig.turn(rig, "Root", CFrame.identity)
+		local armUp = if fleeing then LOCO.fleeArms else 0
+		local idle = if body.state == PAUSE then math.sin(os.clock() * 1.5) * 0.05 else 0
+		for _, side in SIDES do
+			local name, sign = side[1], side[2]
+			NpcRig.turn(rig, name .. "Hip", CFrame.Angles(swing * sign, 0, 0))
+			NpcRig.turn(rig, name .. "Knee", CFrame.Angles(-math.max(0, swing * sign) * 0.6, 0, 0))
+			if fleeing then
+				-- EL 900: raised arms hold still over the run (swinging them from overhead read as contortion)
+				NpcRig.turn(rig, name .. "Shoulder", CFrame.Angles(armUp, 0, sign * LOCO.flee.spread))
+				NpcRig.turn(rig, name .. "Elbow", CFrame.Angles(LOCO.flee.elbow, 0, 0))
+			else
+				NpcRig.turn(
+					rig,
+					name .. "Shoulder",
+					CFrame.Angles(armUp - swing * sign * 0.8 - idle * sign, 0, 0)
+				)
+				NpcRig.turn(
+					rig,
+					name .. "Elbow",
+					CFrame.Angles(if moving then math.rad(20) else math.rad(5), 0, 0)
+				)
+			end
 		end
 	end
 	-- lore step 12: the reaction over the walk (arms only, so the feet keep walking)
