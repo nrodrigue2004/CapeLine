@@ -2740,8 +2740,11 @@ test(
 			Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 5))
 		end
 		local before = p.currency.dust
-		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Epic", 30, { slot = "feet" }))
+		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 30, { slot = "feet" }))
 		check(kind2 == "salvaged" and p.currency.dust > before and #p.stash == 150, "stash full: salvaged")
+		-- (polish pass 7) a higher tier than the stash's weakest piece takes that piece's place instead
+		local kind3 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Epic", 30, { slot = "feet" }))
+		check(kind3 == "replaced" and #p.stash == 150, "stash full: a better tier replaces the weakest")
 	end
 )
 
@@ -23809,7 +23812,10 @@ end);
 -- the fifth polish pass (2026-11-23, notes/Polish Pass.md "Fifth pass": playing together): ONLY="Polish pass 5"
 (require :: any)("./polish_pass5_test")({ test = test, check = check, Config = Config });
 -- the sixth polish pass (2026-11-23, notes/Polish Pass.md "Sixth pass": performance and smoothness): ONLY="Polish pass 6"
-(require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config });
+(require :: any)("./polish_pass7_test")({ test = test, check = check, Config = Config });
+-- level milestones (2026-11-23, levels 25 to 40): ONLY="Milestones"
+(require :: any)("./milestones_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

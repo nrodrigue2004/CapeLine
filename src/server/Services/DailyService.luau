@@ -388,7 +388,7 @@ function DailyService.init()
 	-- the signals players already make
 	IncidentService.Cleared:Connect(function(inc: any)
 		for heroId in inc.helpers or {} do
-			DailyService.count(playerOf(heroId), "incident")
+			DailyService.count(IncidentService.paidPlayer(inc, heroId), "incident")
 		end
 	end)
 	EconomyService.Earned:Connect(function(player: Player, action: any)

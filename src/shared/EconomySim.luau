@@ -191,7 +191,8 @@ function EconomySim.run(Config: any, heroes: number, hours: number, seed: number
 			total += c
 			h.credits += c
 			local was = h.level
-			h.level, h.xp = Progress.addRenown(Config, h.level, h.xp, r)
+			-- (polish pass 7) the rookie boost, as EconomyService.addRenown pays it (firstSession had it; run() did not)
+			h.level, h.xp = Progress.addRenown(Config, h.level, h.xp, r * Progress.rookie(Config, h.level))
 			for lv = was + 1, h.level do
 				table.insert(reached[lv], b / 2)
 			end

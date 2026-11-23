@@ -361,6 +361,48 @@ function GearMath.canWear(config: any, heroLevel: number, piece: Piece): boolean
 	return piece.ilvl <= heroLevel + G(config).equipSlack
 end
 
+-- (polish pass 7, 2026-11-23) the zone level a drop for this hero rolls its item level from: the zone's, but never so
+-- high that the piece could not be worn (zone + spread stays within hero level + equipSlack). A level 8 rookie at a
+-- world boss the server's median put at level 30 got item level 28 to 32 pieces it could not wear for 20 levels; a
+-- level 50 helping at a level 5 incident still gets level 5 gear (rewards follow the zone).
+function GearMath.dropLevel(config: any, zoneLevel: number, heroLevel: number?): number
+	if not heroLevel then
+		return zoneLevel
+	end
+	local g = G(config)
+	return math.max(1, math.min(zoneLevel, math.floor(heroLevel) + g.equipSlack - g.ilvlSpread))
+end
+
+-- (polish pass 7) is `piece` an upgrade over `worn` (the piece in its slot now, nil when the slot is empty) for a hero
+-- of this level? A piece the hero cannot wear yet is never better. Stat pieces compare their budget (gear score, with
+-- upgrades); gadgets their tier. A new drop, the stash list and the piece card all use this one rule.
+function GearMath.better(config: any, piece: Piece, worn: Piece?, heroLevel: number): boolean
+	if not GearMath.canWear(config, heroLevel, piece) then
+		return false
+	end
+	if not worn or worn.id == piece.id then
+		return worn == nil
+	end
+	if worn.slot ~= piece.slot then
+		return false
+	end
+	if piece.gadget > 0 or not GearMath.mainStat(config, piece) then
+		return piece.tier > worn.tier
+	end
+	return GearMath.budget(config, piece) > GearMath.budget(config, worn)
+end
+
+-- (polish pass 7) a piece the player has put work into: upgraded, retuned, or a Mythic. A salvage of several pieces
+-- at once never takes one (only a single salvage, after the piece card's confirm tap).
+function GearMath.invested(config: any, piece: Piece): boolean
+	return piece.up > 0 or piece.retunes > 0 or GearMath.isMythic(config, piece)
+end
+
+-- (polish pass 7) a piece worth keeping: invested, an Epic set piece or a perk. A full stash never auto-salvages one.
+function GearMath.valued(config: any, piece: Piece): boolean
+	return GearMath.invested(config, piece) or piece.set > 0 or piece.perk > 0
+end
+
 -- Add up what a hero wears: stats, gear score (7 stat slots with upgrades), sets, perks, gadget
 function GearMath.totals(config: any, worn: { Piece }): Totals
 	local g = G(config)

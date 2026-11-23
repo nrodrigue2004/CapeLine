@@ -37,13 +37,14 @@ local stashList: ScrollingFrame
 local card: Frame
 local cardTitle: TextLabel
 local cardBody: TextLabel
-local cardButtons: Frame
+local cardButtons: GuiObject
 local stylesList: ScrollingFrame
 local lootList: ScrollingFrame
 
 local tab = "STASH"
 local slotFilter = 0 -- 0 = every slot
 local picked: number? = nil -- piece id
+local confirmSalvage: number? = nil -- (polish pass 7) the piece whose SALVAGE was tapped once: a second tap salvages
 local styleSlot = 1
 
 local REASONS = {
@@ -57,6 +58,7 @@ local REASONS = {
 	max = "Already +10",
 	gadget = "Gadgets cannot be upgraded",
 	["not owned"] = "That piece is gone",
+	invested = "Upgraded, retuned and Mythic pieces salvage one at a time",
 	count = "Pick 1 to 20 pieces",
 }
 
@@ -128,6 +130,29 @@ end
 
 local function isWorn(id: number): boolean
 	return table.find(State.profile.equipment, id) ~= nil
+end
+
+-- (polish pass 7) worn by another of the account's heroes (the server refuses to salvage or equip it here)
+local function wornElsewhere(id: number): boolean
+	local list = State.profile.wornElsewhere
+	return list ~= nil and table.find(list, id) ~= nil
+end
+
+-- (polish pass 7) the piece the active hero wears in this piece's slot, and whether this one beats it
+local function wornIn(slot: number): any?
+	local eq = State.profile.equipment
+	return find(eq and eq[slot])
+end
+
+local function isBetter(piece: any): boolean
+	return not isWorn(piece.id)
+		and not wornElsewhere(piece.id)
+		and GearMath.better(Config, piece, wornIn(piece.slot), State.hero.level or 1)
+end
+
+-- a piece worth a second tap before it is salvaged: Rare or better, or one with work or a set or perk in it
+local function askFirst(piece: any): boolean
+	return piece.tier >= 3 or GearMath.valued(Config, piece)
 end
 
 local function clear(frame: Instance)
@@ -212,8 +237,31 @@ local function refreshCard()
 		1,
 		string.format("Item level %d  |  Budget %d", piece.ilvl, GearMath.budget(Config, piece))
 	)
-	if not GearMath.canWear(Config, State.hero.level, piece) then
+	local canWear = GearMath.canWear(Config, State.hero.level, piece)
+	if not canWear then
 		table.insert(lines, string.format("Needs level %d", piece.ilvl - G.equipSlack))
+	end
+	-- (polish pass 7) how it compares with what this hero wears in the slot
+	local now = wornIn(piece.slot)
+	if now and now.id ~= piece.id and piece.gadget == 0 and now.gadget == 0 then
+		local diff = GearMath.budget(Config, piece) - GearMath.budget(Config, now)
+		table.insert(
+			lines,
+			if diff > 0
+				then string.format("BETTER: +%d budget over your %s", diff, GearScreen.pieceName(now))
+				elseif diff < 0 then string.format(
+					"%d budget under your %s",
+					diff,
+					GearScreen.pieceName(now)
+				)
+				else "The same budget as what you wear"
+		)
+	elseif not now and canWear and piece.gadget == 0 then
+		table.insert(lines, "BETTER: that slot is empty")
+	end
+	local elsewhere = wornElsewhere(piece.id)
+	if elsewhere then
+		table.insert(lines, "Another of your heroes wears this piece")
 	end
 	if piece.retunes > 0 then
 		table.insert(lines, string.format("Retuned %d / %d", piece.retunes, G.retune.max))
@@ -231,10 +279,16 @@ local function refreshCard()
 		cardButton("TAKE OFF", Kit.color.paper, function()
 			Net.send("GearEquip", 0, piece.slot)
 		end)
-	else
-		cardButton("EQUIP", Color3.fromRGB(120, 230, 140), function()
-			Net.send("GearEquip", piece.id, piece.slot)
-		end)
+	elseif not elsewhere then
+		if canWear then
+			cardButton("EQUIP", Color3.fromRGB(120, 230, 140), function()
+				Net.send("GearEquip", piece.id, piece.slot)
+			end)
+		else
+			cardButton(string.format("NEEDS LV %d", piece.ilvl - G.equipSlack), Kit.color.paper, function()
+				notice(REASONS.level)
+			end)
+		end
 	end
 	local cost = GearMath.upgradeCost(Config, piece)
 	if cost and piece.gadget == 0 then
@@ -257,11 +311,21 @@ local function refreshCard()
 			)
 		end
 	end
-	if not worn then
+	if not worn and not elsewhere then
+		-- (polish pass 7) a Rare or better piece, or one with work, a set or a perk in it, takes a second tap
 		cardButton(
-			string.format("SALVAGE +%d DUST", GearMath.salvageValue(Config, piece)),
+			if confirmSalvage == piece.id
+				then "TAP AGAIN TO SALVAGE"
+				else string.format("SALVAGE +%d DUST", GearMath.salvageValue(Config, piece)),
 			Color3.fromRGB(255, 150, 120),
 			function()
+				if confirmSalvage ~= piece.id and askFirst(piece) then
+					confirmSalvage = piece.id
+					notice("Salvage " .. GearScreen.pieceName(piece) .. "? Tap again to confirm")
+					refreshCard()
+					return
+				end
+				confirmSalvage = nil
 				Net.send("GearSalvage", { piece.id })
 				picked = nil
 			end
@@ -311,13 +375,18 @@ local function refreshStash()
 				GearScreen.pieceName(p),
 				if p.up > 0 then " +" .. p.up else "",
 				p.ilvl,
-				if isWorn(p.id) then "  WORN" else ""
+				if isWorn(p.id)
+					then "  WORN"
+					elseif wornElsewhere(p.id) then "  ALT"
+					elseif isBetter(p) then "  BETTER"
+					else ""
 			),
 			BackgroundColor3 = tierColor(p),
 			LayoutOrder = i,
 			maxText = 14,
 		}, function()
 			picked = p.id
+			confirmSalvage = nil
 			refreshCard()
 		end)
 		leftIcon(b, GearScreen.pieceIcon(p), if Kit.compact() then 30 else 44) -- a phone's cards keep room for text
@@ -640,7 +709,13 @@ function GearScreen.init()
 	}, function()
 		local ids = {}
 		for _, p in State.profile.stash do
-			if p.tier == 1 and not isWorn(p.id) and #ids < G.salvage.maxPerRequest then
+			if
+				p.tier == 1
+				and not isWorn(p.id)
+				and not wornElsewhere(p.id)
+				and not GearMath.invested(Config, p)
+				and #ids < G.salvage.maxPerRequest
+			then
 				table.insert(ids, p.id)
 			end
 		end
@@ -677,7 +752,17 @@ function GearScreen.init()
 		maxText = 15,
 	})
 	cardBody.Parent = card
-	cardButtons = Instance.new("Frame")
+	-- (polish pass 7) a scrolling grid: a phone's card fits about one row, so a Rare's RETUNE and SALVAGE buttons sat
+	-- below the panel's edge
+	local cbScroll = Instance.new("ScrollingFrame")
+	cbScroll.BorderSizePixel = 0
+	cbScroll.ScrollBarThickness = 6
+	cbScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	cbScroll.CanvasSize = UDim2.new()
+	cbScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	cbScroll.Name = "CardButtons"
+	cbScroll:SetAttribute("ButtonGrid", true) -- (the phone test asks it to show one button row, not a list's 90 px)
+	cardButtons = cbScroll
 	cardButtons.BackgroundTransparency = 1
 	cardButtons.Size = UDim2.new(1, -16, 0.45, -8)
 	cardButtons.Position = UDim2.new(0, 8, 0.55, 0)

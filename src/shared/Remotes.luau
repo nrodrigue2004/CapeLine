@@ -125,7 +125,7 @@ local Remotes: { [string]: RemoteDef } = {
 	-- Style.Apply, Toast). Piece ids are numbers; the server checks ownership, level and the wallet.
 	ProfileSync = { dir = "S2C" }, -- ProfileSchema.clientView
 	Toast = { dir = "S2C" }, -- { id = "levelUp" | "reward" | "saveDown" | "secondWind" | "gear", ... }
-	LootDrop = { dir = "S2C" }, -- { piece, kind = "stashed" | "salvaged", dust }
+	LootDrop = { dir = "S2C" }, -- { piece, kind = "stashed" | "replaced" | "salvaged", dust, better }
 	CooldownCut = { dir = "S2C" }, -- ability num, seconds (Cooling Kill)
 	CooldownLock = { dir = "S2C" }, -- ability num, seconds: a skill held off this long (Act 3: Crane's SPARK GRAB steals it)
 	GearEquip = { dir = "C2S", schema = { n(0, 2 ^ 31), n(1, 8) }, rate = 4, burst = 6 }, -- piece id (0 = take off), slot

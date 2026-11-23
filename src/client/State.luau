@@ -134,7 +134,13 @@ function State.init()
 		State.Toast:Fire(data)
 	end)
 	Net.listen("LootDrop", function(data)
-		State.Toast:Fire({ id = "loot", piece = data.piece, kind = data.kind, dust = data.dust })
+		State.Toast:Fire({
+			id = "loot",
+			piece = data.piece,
+			kind = data.kind,
+			dust = data.dust,
+			better = data.better,
+		})
 	end)
 end
 
