@@ -13,6 +13,9 @@ local Config = if script
 local PromoRules = if script
 	then require(script.Parent:WaitForChild("PromoRules"))
 	else (require :: any)("./PromoRules")
+local JobRules = if script
+	then require(script.Parent:WaitForChild("JobRules"))
+	else (require :: any)("./JobRules")
 
 local ProfileSchema = {}
 
@@ -136,6 +139,8 @@ function ProfileSchema.newCharacter(side: string?, classId: string?): { [string]
 	return {
 		side = side or "hero",
 		classId = classId or "Elemental",
+		-- the Scout and HQ Operator jobs (Everything Left 492, Shared.JobRules): pick, progress, ops slots, ops seed
+		jobs = JobRules.default(Config),
 		level = 1,
 		xp = 0,
 		bonusPoints = 0, -- story Skill Points from Act 1 choices (M7)
@@ -881,6 +886,7 @@ local function repair(p: any): any
 				c.hq.level = num(c.hq.level, 1, 6, 1)
 				c.hq.droneAt = num(c.hq.droneAt, 0, 2 ^ 40, 0)
 				c.hq.trophies = cleanNumbers(c.hq.trophies, 12, 1, 64)
+				c.jobs = JobRules.repair(Config, c.jobs)
 				c.mmo.tfWeek = cleanNumbers(c.mmo.tfWeek, 4, 0, 2 ^ 20, true)
 				local nm = c.mmo.nemesis
 				nm.seed = num(nm.seed, 0, 2 ^ 32, 0)

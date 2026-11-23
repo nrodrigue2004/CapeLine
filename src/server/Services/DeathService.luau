@@ -40,6 +40,7 @@ local DeathService = {}
 DeathService.Downed = Signal.new() -- (hero)
 DeathService.Revived = Signal.new() -- (hero, helper)
 DeathService.PvpDefeat = Signal.new() -- (loser, winner)
+DeathService.Pinged = Signal.new() -- (hero, kind, position) a ping placed (JobService: the Scout's sweep, EL 492)
 DeathService.PvpWon = Signal.new() -- (winner, loser id) a PvP win that paid (past the anti-farming ledger)
 
 local D = Config.Pvp.downed
@@ -536,6 +537,7 @@ function DeathService.init()
 			return
 		end
 		ping(hero, kind, pos, hero.downed)
+		DeathService.Pinged:Fire(hero, kind, pos)
 	end)
 	DataService.Leaving:Connect(onLeaving)
 	HeroService.Spawned:Connect(function(hero)

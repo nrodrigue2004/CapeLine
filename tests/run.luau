@@ -23685,7 +23685,9 @@ end);
 -- the skybox (EL 842, 2026-11-23): ONLY="Skybox"
 (require :: any)("./sky_test")({ test = test, check = check, Config = Config });
 -- the feel moves (EL 879, 2026-11-23): ONLY="Feel moves"
-(require :: any)("./feel_test")({ test = test, check = check, Config = Config })
+(require :: any)("./feel_test")({ test = test, check = check, Config = Config });
+-- the Scout and HQ Operator jobs (EL 492, 2026-11-23): ONLY="Jobs"
+(require :: any)("./jobs_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

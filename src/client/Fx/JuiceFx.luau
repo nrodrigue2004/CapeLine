@@ -619,7 +619,8 @@ end
 
 -- H7: a badge earned: the stamp with the badge's name, then confetti
 function JuiceFx.badgeEarned(_at: Vector3?, data: { [string]: any }?)
-	stamp("BADGE!", GOLD, data and data.name and string.upper(data.name) or nil)
+	-- (a job's rank up, Everything Left 492, stamps RANK UP! with the job and rank)
+	stamp(data and data.stamp or "BADGE!", GOLD, data and data.name and string.upper(data.name) or nil)
 	confetti(24)
 end
 

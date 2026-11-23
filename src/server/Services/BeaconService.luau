@@ -28,7 +28,10 @@ local MoveGuard = require(script.Parent.MoveGuard)
 local DataService = require(script.Parent.DataService)
 local Analytics = require(script.Parent.Analytics)
 
+local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+
 local BeaconService = {}
+BeaconService.Discovered = Signal.new() -- (player, beacon id) a hero found a beacon (JobService: the Scout, EL 492)
 
 local W = Config.World
 local B = W.beacon
@@ -191,6 +194,7 @@ local function discoverPass()
 					local d = (b.x - pos.X) ^ 2 + (b.y - pos.Y) ^ 2 + (b.z - pos.Z) ^ 2
 					if d <= r2 then
 						c.beacons = Travel.add(c.beacons, id)
+						BeaconService.Discovered:Fire(player, id)
 						DataService.changed(player)
 						DataService.saveSoon(player)
 						Net.fire("Toast", player, {

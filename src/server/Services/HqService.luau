@@ -47,7 +47,10 @@ local FlagService = require(script.Parent.FlagService)
 local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
 local CreatorService = require(script.Parent.CreatorService)
 
+local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+
 local HqService = {}
+HqService.Collected = Signal.new() -- (player, credits) the drones' haul was collected (JobService: the HQ Operator, EL 492)
 
 local H = Config.Hq
 local Bits = ProfileSchema.Bits
@@ -574,6 +577,7 @@ local function collect(player: Player, given: any?)
 	if player.Parent then
 		Net.fire("Toast", player, { id = "drones", credits = credits })
 	end
+	HqService.Collected:Fire(player, credits)
 end
 
 local function drones(player: Player, profile: any)

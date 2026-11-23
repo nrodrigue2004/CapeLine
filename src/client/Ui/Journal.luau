@@ -17,6 +17,7 @@
 --   Journal", "the Collections page lives in the Journal next to the Badge Book").
 -- * MENTOR: your mentor's card (MentorHud's; spec H6: "the mentor shown in the Journal").
 -- * SHOWDOWN: your nemesis's WANTED poster and the Showdown start (NemesisHud's; spec H5: "started from the
+-- * JOBS: the Scout and HQ Operator jobs and the ops desk (Ui.JobHud; Everything Left 492).
 --   Journal"). The other screens stay as they are; the Journal is one main panel (Kit.opening).
 -- Opened with the JOURNAL button or J. PLACEHOLDER look until the UI pass (M10).
 
@@ -38,6 +39,7 @@ local MentorHud = require(script.Parent.MentorHud)
 local NemesisHud = require(script.Parent.NemesisHud)
 local LoreClient = require(script.Parent.Parent.Controllers.LoreClient)
 local PlotHud = require(script.Parent.PlotHud) -- Everything Left 487: the weekly villain plot on the REP tab
+local JobHud = require(script.Parent.JobHud) -- Everything Left 492: the Scout and HQ Operator jobs (JOBS)
 
 local Journal = {}
 
@@ -69,6 +71,9 @@ local TABS = {
 		{ "mentor", "MENTOR" },
 		{ "showdown", "SHOWDOWN" },
 	},
+	{
+		{ "jobs", Config.Jobs.text.tab }, -- Everything Left 492
+	},
 }
 -- the tabs drawn from another screen's data (each asks its server for it when it opens)
 local FEEDS = {
@@ -77,6 +82,7 @@ local FEEDS = {
 	badges = BadgeHud,
 	mentor = MentorHud,
 	showdown = NemesisHud,
+	jobs = JobHud, -- Everything Left 492: the jobs and the ops desk (JobService)
 	rep = PlotHud, -- Everything Left 487: the weekly plot's card on top of REP (its bar comes from PlotService)
 }
 
@@ -698,6 +704,9 @@ local function draw()
 		return
 	elseif tab == "goals" then
 		drawGoals() -- list-combat: the long goals as bars
+		return
+	elseif tab == "jobs" then
+		JobHud.drawInto(body) -- Everything Left 492
 		return
 	end
 	if not j then

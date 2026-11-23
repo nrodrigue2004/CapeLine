@@ -22,7 +22,10 @@ local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local HeroService = require(script.Parent.HeroService)
 
+local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+
 local LoreService = {}
+LoreService.Found = Signal.new() -- (player, page bit) a new lore page (JobService: the Scout, EL 492)
 
 local L = Config.Lore
 local Bits = ProfileSchema.Bits
@@ -94,6 +97,7 @@ function LoreService.give(player: Player, bit: number)
 			inD += 1
 		end
 	end
+	LoreService.Found:Fire(player, bit)
 	Net.fire("LoreFound", player, {
 		bit = bit,
 		found = have,

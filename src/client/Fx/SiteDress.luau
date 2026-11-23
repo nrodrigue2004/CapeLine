@@ -118,7 +118,7 @@ local function build(site: SiteDressPlan.Site): Built
 				else
 					l = Instance.new("PointLight")
 				end
-				l.Range = it.light.range
+				(l :: any).Range = it.light.range
 				l.Color = p.Color
 				l.Brightness = 0
 				l.Shadows = false

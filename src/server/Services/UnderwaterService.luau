@@ -25,7 +25,10 @@ local CityBuilder = require(script.Parent.CityBuilder)
 local EconomyService = require(script.Parent.EconomyService)
 local GearService = require(script.Parent.GearService)
 
+local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+
 local UnderwaterService = {}
+UnderwaterService.CacheOpened = Signal.new() -- (player) a sunken cache opened (JobService: the Scout, EL 492)
 
 local D = Config.Deep
 local opened: { [number]: { [number]: number } } = {} -- hero id -> cache id -> when it opens again
@@ -90,6 +93,7 @@ local function openCache(hero: any, cache: any, now: number)
 	EconomyService.reward(player, "deepCache", level)
 	GearService.grant(player, "deepCache", level)
 	Net.fire("Toast", player, { id = "note", text = "Sunken cache opened!" })
+	UnderwaterService.CacheOpened:Fire(player)
 	Net.fire("DeepState", player, stateFor(hero, now))
 end
 
