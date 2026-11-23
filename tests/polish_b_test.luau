@@ -145,6 +145,10 @@ return function(ctx: { [string]: any })
 			end
 			check(n >= 15, name .. " moves the whole body (" .. n .. " joints)")
 			check(NpcAnim.CLIPS[name] ~= nil, name .. " is an NpcAnim clip")
+			for _, keys in c.joints do
+				check(keys[1][6] == 1, name .. ": dense keys play linear (no stop at every key)")
+				break
+			end
 		end
 		local w = NpcAnim.gaitRate(4)
 		local r = NpcAnim.gaitRate(24)
@@ -161,5 +165,19 @@ return function(ctx: { [string]: any })
 		local fs = require("@lune/fs")
 		local cr = fs.readFile("src/client/Controllers/CitizenRenderer.luau")
 		check(string.find(cr, "NpcAnim.gaitRate(body.speed)", 1, true) ~= nil, "citizens walk and run on it")
+	end)
+	test("Polish B: the captured gestures play linear between their dense keys (no 10 Hz stutter)", function()
+		local Mocap = require("../src/shared/NpcMocap")
+		for name, c in Mocap do
+			for joint, keys in c.joints do
+				for _, k in keys do
+					if k[6] ~= 1 then
+						check(false, name .. " " .. joint .. " has an eased key")
+						break
+					end
+				end
+			end
+		end
+		check(true, "every captured key is linear")
 	end)
 end

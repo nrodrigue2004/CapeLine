@@ -106,7 +106,7 @@ def main():
         "-- people (Lane B polish 2026-11-23): CMU motion capture (mocap.cs.cmu.edu, free for commercial use; \"The data",
         "-- used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF",
         "-- EIA-0196217.\"), retargeted onto the whole blocky R15 body (art/anims/fullbody.py), one seamless gait cycle",
-        "-- each, in place. Keys { t, rx, ry, rz, lift } in degrees for CFrame.Angles on each Motor6D.Transform (the",
+        "-- each, in place. Keys { t, rx, ry, rz, lift, 1 } (1: linear to the next key) in degrees for CFrame.Angles on each Motor6D.Transform (the",
         "-- Root's lift in studs); `speed`: the capture's own ground speed, studs a second, so a body moving at another",
         "-- speed plays the cycle faster or slower. Shared.NpcAnim adds these to its clip set (looped).",
         "return {",
@@ -124,7 +124,7 @@ def main():
         for j in sorted(ks):
             lines.append("\t\t\t%s = {" % j)
             for k in ks[j]:
-                lines.append("\t\t\t\t{ %.3f, %.1f, %.1f, %.1f, %.2f }," % k)
+                lines.append("\t\t\t\t{ %.3f, %.1f, %.1f, %.1f, %.2f, 1 }," % k)
             lines.append("\t\t\t},")
         lines.append("\t\t},")
         lines.append("\t},")

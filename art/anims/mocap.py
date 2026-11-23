@@ -302,7 +302,7 @@ def write(clips):
             rows.append("\t\tloop = true,")
         rows.append("\t\tjoints = {")
         for j in sorted(c["joints"]):
-            ks = ", ".join("{ %.1f, %.1f, %.1f, %.1f, 0 }" % k for k in c["joints"][j])
+            ks = ", ".join("{ %.1f, %.1f, %.1f, %.1f, 0, 1 }" % k for k in c["joints"][j])  # 1: linear between the dense keys
             rows.append("\t\t\t%s = { %s }," % (j, ks))
         rows.append("\t\t},")
         rows.append("\t},")
