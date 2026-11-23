@@ -5884,6 +5884,126 @@
     "title": "King Of The Airwaves"
   },
   {
+    "bit": 101,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        90,
+        40,
+        130
+      ],
+      [
+        235,
+        190,
+        60
+      ],
+      [
+        255,
+        200,
+        60
+      ]
+    ],
+    "dress": "KennelKing",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        60
+      ],
+      "metal": [
+        200,
+        180,
+        120
+      ],
+      "suit": [
+        90,
+        40,
+        130
+      ],
+      "trim": [
+        235,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "KennelKing",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        35,
+        28,
+        1
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Fancy Moustache",
+        "feet": "Armored Boots",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Kennel King",
+    "person": "KennelKing",
+    "rgb": [
+      [
+        70,
+        20,
+        110
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        235,
+        60,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Show Ring"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

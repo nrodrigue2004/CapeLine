@@ -66,6 +66,7 @@ PeopleLooks.SPEAKERS = {
 	fogmaker = "Fogmaker",
 	confectioner = "Confectioner",
 	static = "Static",
+	kennelking = "KennelKing",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

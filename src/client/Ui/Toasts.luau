@@ -590,10 +590,19 @@ function Toasts.show(data: { [string]: any })
 				end
 			)
 		else
+			-- polish pass 7 (missions lane, 2026-11-23): `better` = it beats what you wear in its slot; kind
+			-- "replaced" = a full stash gave up its weakest piece for it
+			-- (one line a moment, CUT.lines: the swap rides in the headline, like "Stash full: ... became Dust")
 			push(
-				string.format("%s  (ilvl %d)", GearScreen.pieceName(piece), piece.ilvl),
+				string.format(
+					"%s%s%s  (ilvl %d)",
+					if data.better then "BETTER!  " else "",
+					if data.kind == "replaced" then "Stash full, weakest swapped for: " else "",
+					GearScreen.pieceName(piece),
+					piece.ilvl
+				),
 				color,
-				piece.tier >= 4,
+				piece.tier >= 4 or data.better == true,
 				4.5,
 				function(l)
 					lootIcon(l, piece)

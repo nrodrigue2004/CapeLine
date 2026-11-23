@@ -2537,6 +2537,68 @@ def static_king():
     return s.im, p.im
 
 
+def bea():
+    """Dr. Bea the vet (The Lost Pets, 2026-11-23): mint-green vet's scrubs with a white collar, a stethoscope
+    round the neck, a paw print on the pocket, a big paw print and a bone on the back, mint trousers and white
+    clogs."""
+    s, p = T(), T()
+    mint, white, teal = (150, 215, 190), (250, 250, 248), (40, 130, 120)
+    top(s, mint)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 26), (fx + 88, fy)], fill=white, outline=shade(mint, 0.7))  # V neck
+    s.d.arc([fx + 34, fy - 6, fx + 94, fy + 58], 10, 170, fill=(60, 60, 70), width=4)  # the stethoscope
+    s.d.ellipse([fx + 58, fy + 52, fx + 70, fy + 64], fill=(190, 190, 200), outline=DARK, width=2)
+    s.d.rectangle([fx + 80, fy + 60, fx + 108, fy + 86], fill=shade(mint, 0.9), outline=shade(mint, 0.65))  # pocket
+
+    def paw(d, cx, cy, k, c):
+        d.ellipse([cx - 8 * k, cy - 4 * k, cx + 8 * k, cy + 8 * k], fill=c)
+        for ox, oy in ((-9, -9), (-3, -14), (3, -14), (9, -9)):
+            d.ellipse([cx + ox * k - 3 * k, cy + oy * k - 3 * k, cx + ox * k + 3 * k, cy + oy * k + 3 * k], fill=c)
+
+    paw(s.d, fx + 94, fy + 78, 0.8, teal)
+    bx, by, _, _ = back()
+    paw(s.d, bx + 64, by + 54, 2.4, teal)
+    s.d.rounded_rectangle([bx + 40, by + 84, bx + 88, by + 92], 4, fill=white, outline=DARK)  # the bone
+    for x in (bx + 40, bx + 88):
+        for y in (by + 83, by + 93):
+            s.d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=white, outline=DARK)
+    legs(p, mint, HAND - 8)
+    shoes(p, white, HAND - 10)
+    return s.im, p.im
+
+
+def kennel_king():
+    """The Kennel King (Gideon Pike, The Lost Pets' finale, 2026-11-23): a royal-purple show judge's coat with gold
+    braid and a gold rosette, a red sash, a gold crown over a dog-bone crest on the back, cream jodhpurs with a
+    purple stripe and black riding boots."""
+    s, p = T(), T()
+    purple, gold, red, cream = (90, 40, 130), (235, 190, 60), (200, 40, 50), (240, 230, 205)
+    top(s, purple)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 10, fy), (fx + 30, fy), (fx + 118, fy + UT_PX - 20), (fx + 98, fy + UT_PX)], fill=red)  # sash
+    buttons(s, fx + 40, fy + 40, 3, 20, gold, 4)
+    cx, cy = fx + 92, fy + 30  # the rosette
+    for a in range(0, 360, 30):
+        r = math.radians(a)
+        s.d.ellipse([cx + 9 * math.cos(r) - 5, cy + 9 * math.sin(r) - 5, cx + 9 * math.cos(r) + 5,
+                     cy + 9 * math.sin(r) + 5], fill=gold, outline=shade(gold, 0.7))
+    s.d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=red, outline=DARK)
+    s.d.polygon([(cx - 6, cy + 10), (cx - 12, cy + 30), (cx - 2, cy + 24)], fill=red)
+    s.d.polygon([(cx + 6, cy + 10), (cx + 12, cy + 30), (cx + 2, cy + 24)], fill=red)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 34, by + 50), (bx + 34, by + 20), (bx + 49, by + 36), (bx + 64, by + 14), (bx + 79, by + 36),
+                 (bx + 94, by + 20), (bx + 94, by + 50)], fill=gold, outline=DARK)  # the crown
+    s.d.rounded_rectangle([bx + 40, by + 70, bx + 88, by + 80], 5, fill=cream, outline=DARK)  # the bone crest
+    for x in (bx + 40, bx + 88):
+        for y in (by + 68, by + 82):
+            s.d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=cream, outline=DARK)
+    s.limb_band(gold, HAND - 14, HAND - 8)  # gold braid at the cuffs
+    legs(p, cream, HAND - 30)
+    p.outer_stripe(purple, 0, HAND - 30, 5)
+    shoes(p, (25, 22, 25), HAND - 30)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2576,6 +2638,8 @@ PEOPLE = {
     "Fenn": fenn, "Confectioner": confectioner,
     # Off the Air (Radio Hill district chain, 2026-11-23): the DJ and the Static
     "Kofi": kofi, "Static": static_king,
+    # The Lost Pets (Suburbs district chain, 2026-11-23): the vet and the Kennel King
+    "Bea": bea, "KennelKing": kennel_king,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2669,6 +2733,7 @@ PREVIEW = {
     "Ludo": (K[2], SILVER, "Stern"), "Fogmaker": (K[1], BLACKH, "Sharp"),
     "Fenn": (K[1], (190, 100, 60), "Hero"), "Confectioner": (K[2], (190, 160, 230), "Sharp"),
     "Kofi": (K[6], BLACKH, "Hero"), "Static": (K[2], BLACKH, "Sharp"),
+    "Bea": (K[3], (200, 120, 60), "Hero"), "KennelKing": (K[1], BLACKH, "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2683,7 +2748,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

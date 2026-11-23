@@ -246,6 +246,8 @@ local LATE16 = { "confectioner" }
 local LATE16_GIVERS = { "Fenn" }
 local LATE17 = { "static" }
 local LATE17_GIVERS = { "Kofi" }
+local LATE18 = { "kennelking" }
+local LATE18_GIVERS = { "Bea" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -296,6 +298,9 @@ for _, k in LATE16 do
 	late[k] = true
 end
 for _, k in LATE17 do
+	late[k] = true
+end
+for _, k in LATE18 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -354,6 +359,9 @@ for _, k in LATE16_GIVERS do
 	late[k] = true
 end
 for _, k in LATE17_GIVERS do
+	late[k] = true
+end
+for _, k in LATE18_GIVERS do
 	late[k] = true
 end
 for k in Config.SideQuests.givers do
@@ -484,6 +492,12 @@ end
 for _, k in LATE17_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
+for _, k in LATE18 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE18_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
 
 local panels = {}
 local ids = {}
@@ -550,6 +564,7 @@ local VILLAINS: { [string]: string } = {
 	["THE FOGMAKER"] = "fogmaker",
 	["THE CONFECTIONER"] = "confectioner",
 	["THE STATIC"] = "static",
+	["THE KENNEL KING"] = "kennelking",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -625,6 +640,7 @@ local LATE_VILLAINS = {
 	"THE FOGMAKER",
 	"THE CONFECTIONER",
 	"THE STATIC",
+	"THE KENNEL KING",
 }
 local lateRank = {}
 for i, n in LATE_VILLAINS do

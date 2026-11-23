@@ -7042,6 +7042,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Lost Pets: Gideon Pike, the Kennel King (Suburbs district chain, 2026-11-23)
+			kennelking = {
+				name = "THE KENNEL KING",
+				color = { 235, 190, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 25, 90 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8565,6 +8579,7 @@ return {
 			["Fog Cutter"] = 44, -- side quest chain: The Grey Harbour (Docks, 2026-11-23)
 			["Sweet Tooth"] = 45, -- side quest chain: The Sweet Shop War (Old Town, 2026-11-23)
 			["Clear Signal"] = 46, -- side quest chain: Off the Air (Radio Hill, 2026-11-23)
+			["Pack Leader"] = 51, -- side quest chain: The Lost Pets (Suburbs, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

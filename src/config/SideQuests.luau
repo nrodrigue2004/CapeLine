@@ -621,6 +621,18 @@ return {
 			district = "RadioHill",
 			hill = "back",
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Suburbs chain): Pawprint Vets, Dr. Bea's clinic, an
+		-- outskirts shop lot north-east of the hub (the same rule as Tick-Tock Toys). Its id sorts after every older
+		-- site, so no older pick moves.
+		ZonePetVet = {
+			name = "PAWPRINT VETS",
+			district = "Suburbs",
+			lot = "shop",
+			near = { 1100, -1000 }, -- north-east of the hub, far from the toy shop, the dojo, the garage and Maple Close
+			rings = { 2, 5 },
+			height = { 10, 20 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1389,6 +1401,42 @@ return {
 					visage = "Sinister", -- Roblox catalog face
 					beard = "Short Goatee", -- a Roblox catalog goatee
 					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Lost Pets' finale (Lane B, 2026-11-23): Gideon Pike, the Kennel King, a pet-show champion, in a
+		-- royal-purple judge's coat with gold braid, a red sash, a gold rosette and a crown over a bone on the back.
+		-- Over the Captain's frame (he barks orders), on the Beast path (his rig howls, pounces and claws).
+		KennelKing = {
+			name = "The Kennel King",
+			title = "Lord Of The Show Ring",
+			creature = false,
+			robot = true,
+			path = "Beast",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 180, 120 },
+				eye = { 255, 200, 60 },
+				suit = { 90, 40, 130 },
+				trim = { 235, 190, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 35, 28, 1 }, -- deep purple, gold, red
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					beard = "Fancy Moustache", -- a Roblox catalog moustache
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2908,6 +2956,41 @@ return {
 					feet = "Sneakers",
 					visage = "Laughing Fun", -- Roblox catalog face
 					hair = "Cool Boy Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Bea = {
+			name = "DR. BEA THE VET",
+			anchor = "site",
+			site = "ZonePetVet",
+			color = { 150, 230, 200 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My waiting room's full of worried owners. Come back when the city knows your name, hero.",
+				villain = "This is a clinic, not a hideout. Come back when the Suburbs have heard of you.",
+			},
+			portrait = {
+				bg = { 30, 90, 80 },
+				skin = { 230, 185, 150 },
+				hair = { 200, 90, 50 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 3,
+				hair = 24, -- red
+				colors = { 31, 18, 10 }, -- sea foam, white, blue
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -10812,6 +10895,230 @@ return {
 							who = "static",
 							hero = "This is Vaughn Hale, LIVE! And tonight's top story is YOU, flattened!",
 							villain = "Thieves on MY air? I'll drown you out with a wall of noise!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Suburbs chain): The Lost Pets. Dogs and cats are vanishing
+		-- all over the Suburbs, and a day later most come home, a little stiff and very quiet. Dr. Bea at Pawprint
+		-- Vets is the first to notice: the pets that came home tick. The twist lands at step 4: they are clockwork
+		-- copies, and the real pets are being groomed as "champions" for Gideon Pike, the Kennel King, who has won
+		-- every pet show in the country with other people's pets. The Vigil save the pets, guard Bea's clinic and
+		-- take the proof to the city; the Dread Syndicate rob his prize vault, steal his gold trophies and sell
+		-- his secrets. Both face the Kennel King in his show-ring rig in the Suburbs. Every pet goes home safe.
+		{
+			id = "LostPets",
+			bit = 41,
+			name = "The Lost Pets",
+			layer = "district",
+			district = "Suburbs",
+			giver = "Bea",
+			site = "ZonePetVet",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "THE KENNEL KING", title = "LORD OF THE SHOW RING" },
+			reward = { share = 3, title = "Pack Leader" },
+			blurb = {
+				hero = "Pets are going missing all over the Suburbs, and the ones that come home tick.",
+				villain = "Someone's stealing the Suburbs' pets and winning prize money with them. Take the prizes.",
+			},
+			lines = {
+				offer = {
+					hero = "Twelve pets gone this week, and the ones that came back home TICK. Help me find the real ones?",
+					villain = "Somebody's winning every pet show with stolen pets. That's a lot of prize money. Want in?",
+				},
+				resume = {
+					hero = "The waiting room's full of worried owners. Let's go.",
+					villain = "The show van leaves at dawn. Let's go.",
+				},
+				done = {
+					hero = "Every pet's home, every copy's scrap, and my waiting room is full of happy tails. Thank you.",
+					villain = "His prizes are yours and the pets are home. I'll pretend I never saw you. Deal?",
+				},
+			},
+			steps = {
+				-- 1. Dr. Bea at Pawprint Vets
+				{
+					hero = { kind = "talk", text = "Meet Dr. Bea at Pawprint Vets" },
+					villain = { kind = "talk", text = "Get Dr. Bea's tip at Pawprint Vets" },
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "Bea",
+							hero = "A dog came in today for a check-up. No heartbeat, just a tick-tock. That's not Biscuit.",
+							villain = "Stolen pets keep turning up at fancy pet shows with new names and gold rosettes.",
+						},
+						{
+							who = "patch",
+							hero = "Bots with nets are grabbing pets in the park right now! Go!",
+							villain = "The pet-nappers' van is parked round the corner, and it's full of cages. Go!",
+						},
+					},
+				},
+				-- 2. The net bots / the cages
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "SparkDrone", 1 } },
+						text = "Scrap the net bots and free the pets",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab the show papers from three cages on the van",
+					},
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "kennelking",
+							text = "Mongrels, every one. Never mind. With a good grooming, they'll all be champions. MY champions.",
+						},
+					},
+				},
+				-- 3. A lost girl on a roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly Maya down from the roof she climbed to find her cat",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the show entry list",
+					},
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "Bea",
+							hero = "Little Maya climbed onto a roof calling for her cat, and now she's too scared to move! Get her down!",
+							villain = "That bot carries the entry list for every big show. See who's entering the stolen pets. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: clockwork copies
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the wind-up keys on the pets that came home",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the entry list to a fence in town",
+					},
+					at = "ZonePetVet",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "They're clockwork copies with wind-up keys! The real pets were swapped, and they're all entered in Gideon Pike's shows!",
+							villain = "Every stolen pet on that list is entered under one owner: Gideon Pike, the Kennel King!",
+						},
+						{
+							who = "Bea",
+							hero = "Gideon Pike? He's won every pet show in the country! With other people's pets, all along!",
+							villain = "Gideon Pike! Best in Show forty years running, and not one of those pets was ever his!",
+						},
+					},
+				},
+				-- 5. Guard the clinic / hold the vault roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Bea's clinic while she scans the clockwork copies",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his prize vault",
+					},
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "kennelking",
+							hero = "Hands OFF my champions! Do you know how long it takes to groom a poodle?",
+							villain = "My prize money! Forty years of rosettes! Put it BACK!",
+						},
+					},
+				},
+				-- 6. The groomer / the trophies
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the groomer who saw the pets being swapped",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Kennel King's three gold trophies",
+					},
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "patch",
+							hero = "A groomer quit his kennels this morning. He saw the swaps. Find him!",
+							villain = "His three gold trophies are on show round the Suburbs. Solid gold. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the groomer's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer with the trophies",
+					},
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has freed every pet in his kennels. But he's in a show-ring rig in the Suburbs, and he's coming.",
+							villain = "The trophies are sold and his kennels are shut. He's in a show-ring rig in the Suburbs, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Kennel King in the Suburbs
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "KennelKing",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Kennel King before he steals every pet in town",
+						villainText = "Topple the Kennel King and take his crown",
+					},
+					villain = "same",
+					at = "ZonePetVet",
+					lines = {
+						{
+							who = "kennelking",
+							hero = "SIT! STAY! Lose! You'll be the best-groomed hero I ever flattened!",
+							villain = "Thieves in MY show ring? Disqualified! The judge's decision is FINAL!",
 						},
 					},
 				},
