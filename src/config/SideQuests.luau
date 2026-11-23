@@ -519,6 +519,16 @@ return {
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a second Coast chain): Sandpiper Pier, a lifeguard pier on the east
+		-- shore (the same rule as Gull Point Pier). Its id sorts after every older site, so no older pick moves.
+		ZoneSandpiper = {
+			name = "SANDPIPER PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { 2350, -450 }, -- the east shore, far from Gull Point
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -962,6 +972,43 @@ return {
 					visage = "Smile", -- Roblox catalog face: the smile never moves
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Low Tide's finale (Coast district chain, 2026-11-23): Amos Penhallow, the Beachcomber, the Coast's
+		-- kindly old shell seller, in a powered dredging rig: a sun-bleached oilskin, a fisherman's cap, a metal
+		-- detector on his back. Over the Grappler's heavy frame (it grabs and throws), on the Tide path.
+		Beachcomber = {
+			name = "The Beachcomber",
+			title = "King Of The Low Tide",
+			creature = false,
+			robot = true,
+			path = "Tide",
+			height = 8,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 140, 110 },
+				eye = { 120, 230, 220 },
+				suit = { 200, 170, 90 },
+				trim = { 60, 110, 120 },
+			},
+			look = {
+				gender = 1,
+				build = 3, -- Heavy: the Grappler's frame
+				height = 5,
+				skin = 3,
+				hair = 19, -- silver
+				colors = { 28, 8, 16 }, -- mustard, teal, brown
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Bucket Hat",
+					hands = "Work Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					beard = "Styled Beard White", -- a Roblox catalog beard
+				},
+				hairless = true,
 				tints = {},
 				mats = {},
 			},
@@ -2152,6 +2199,43 @@ return {
 					feet = "Sneakers",
 					visage = "Big Sad Eyes", -- Roblox catalog face: the kid nobody listens to
 					hair = "Crimson Shaggy 2.0", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Low Tide's giver (Coast district chain, 2026-11-23): Bree Kalani, head lifeguard at Sandpiper Pier,
+		-- who has pulled three kids off the sandbars this week because the sea keeps going out too far.
+		Bree = {
+			name = "LIFEGUARD BREE",
+			anchor = "site",
+			site = "ZoneSandpiper",
+			color = { 240, 80, 70 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The beach is calm today, hero. Come back with a few more fights behind you.",
+				villain = "Nothing washing up for you yet. Come back when the Coast knows your name.",
+			},
+			portrait = {
+				bg = { 30, 90, 120 },
+				skin = { 170, 120, 85 },
+				hair = { 40, 30, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 22, -- black
+				colors = { 1, 4, 23 }, -- red, gold, ice
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Glee", -- Roblox catalog face: sunny, until somebody's in the water
+					hair = "Black Flowy Pigtails", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -8057,6 +8141,225 @@ return {
 							who = "primrose",
 							hero = "You've trampled my petunias! That's a fine. That's a VERY big fine!",
 							villain = "Thieves on MY street? Section nine, paragraph four: thieves get mulched!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Coast's second district chain): The Low Tide. Every night the
+		-- sea at Sandpiper Beach pulls back half a mile, strands the fishing boats and leaves the surf kids on the
+		-- sandbars, and robot diggers chew up the wet seabed before the tide rushes home at dawn. Lifeguard Bree
+		-- wants her beach safe. The twist lands at step 4: the pipes run to the old sea fort, where Amos Penhallow,
+		-- the Beachcomber who sells shell necklaces and tells the kids pirate stories, has stolen dock pumps to
+		-- drain the bay over the wreck of the Marigold and her gold. The Vigil save the stranded, shut the pumps
+		-- and give the wreck to the harbour museum; the Dread Syndicate dig the gold first. Both face the
+		-- Beachcomber in his dredging rig at the end.
+		{
+			id = "LowTide",
+			bit = 32,
+			name = "The Low Tide",
+			layer = "district",
+			district = "Coast",
+			giver = "Bree",
+			site = "ZoneSandpiper",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the coast's level floor
+			villain = { name = "THE BEACHCOMBER", title = "KING OF THE LOW TIDE" },
+			reward = { share = 3, title = "High Water" },
+			blurb = {
+				hero = "Each night the sea at Sandpiper Beach goes out too far and strands the boats and kids.",
+				villain = "Robot diggers work the drained seabed every night. Somebody's looking for treasure.",
+			},
+			lines = {
+				offer = {
+					hero = "The tide goes out half a mile every night and the kids follow it. I can't watch the whole bay. Help me?",
+					villain = "Robots dig the bay floor every night the sea goes out. Nobody digs that hard for shells. Interested?",
+				},
+				resume = {
+					hero = "The tide's going out again. Let's go.",
+					villain = "The sea's out and the diggers are busy. Let's go.",
+				},
+				done = {
+					hero = "The tide keeps its own time again and the Marigold's in the museum. Sandpiper owes you, hero.",
+					villain = "The gold's yours and the sea's back. Just stay off my lifeguard tower, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Sunset at Sandpiper Pier
+				{
+					hero = { kind = "talk", text = "Meet Lifeguard Bree at Sandpiper Pier" },
+					villain = { kind = "talk", text = "Get Lifeguard Bree's tip at Sandpiper Pier" },
+					at = "ZoneSandpiper",
+					lines = {
+						{
+							who = "Bree",
+							hero = "Every night the water goes out further than any tide should. Then it comes back all at once.",
+							villain = "Robots dig the wet sand every night the sea goes out. They load carts. Heavy carts.",
+						},
+						{
+							who = "patch",
+							hero = "Tides don't do that on their own. Something's pulling the water. Let's start with those diggers.",
+							villain = "Night diggers with carts? That's a treasure hunt. Let's find out what for.",
+						},
+					},
+				},
+				-- 2. The diggers / their finds
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Stop the robot diggers on the drained beach",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab three of the diggers' finds",
+					},
+					at = "ZoneSandpiper",
+					lines = {
+						{
+							who = "beachcomber",
+							text = "Dig, my lovelies, dig. The sea gives up her secrets to them as is patient.",
+						},
+					},
+				},
+				-- 3. A kid on the sandbar / the cart bot
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a stranded surf kid off the sandbar",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the cart bot hauling the night's finds",
+					},
+					lines = {
+						{
+							who = "Bree",
+							hero = "Kai walked out after a shell and now the water's turning! Get him before the tide hits!",
+							villain = "That cart bot takes everything the diggers find somewhere up the shore. Follow it.",
+						},
+					},
+				},
+				-- 4. The twist: the old sea fort's pumps
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the pipes running up the beach",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the cart bot's old wreck map",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The pipes run to the old sea fort. Stolen dock pumps, draining the bay. The fort's Amos Penhallow's.",
+							villain = "It's a map of the Marigold, a gold ship sunk off this beach. Inked by A. Penhallow. The Beachcomber.",
+						},
+						{
+							who = "Bree",
+							hero = "Amos? He sells the kids shell necklaces and tells them pirate stories. He's sending them out on the sand?",
+							villain = "Old Amos? He told the kids the Marigold story every summer. Guess he was telling himself.",
+						},
+					},
+				},
+				-- 5. The pumphouse / the fort tower
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the pumphouse while Bree shuts the valves",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the fort tower while your crew digs",
+					},
+					lines = {
+						{
+							who = "beachcomber",
+							hero = "Forty years I've combed this beach for her! One more night and the Marigold's mine!",
+							villain = "Diggers on MY wreck? I drew that map! The sea's mine to empty and the gold's mine to keep!",
+						},
+					},
+				},
+				-- 6. The fisherman / the gold
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find the fisherman who saw the pumps go in",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the Marigold's gold chests",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "Old Ned's boat was the first one stranded. He saw the pumps go in and Amos paid him to keep quiet.",
+							villain = "The diggers found the hold. Three chests. Grab them before the sea comes back.",
+						},
+					},
+				},
+				-- 7. The museum / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the wreck map to the harbour museum",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the tide to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The museum has it. Penhallow's in a dredging rig on the beach and the pumps are roaring again.",
+							villain = "Penhallow's strapped into his dredging rig. He wants his gold. Show him whose it is now.",
+						},
+					},
+				},
+				-- 8. The finale: the Beachcomber on Sandpiper Beach
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Beachcomber",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Beachcomber. Let the sea come home!",
+						villainText = "Topple the Beachcomber and keep the gold",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "beachcomber",
+							hero = "You'd give the Marigold to a museum? She's mine! Forty years of sand in my boots!",
+							villain = "Thieves on my beach! I'll bury you in the sand with the rest of the wreck!",
 						},
 					},
 				},

@@ -228,6 +228,8 @@ local LATE7_GIVERS = { "Milo" }
 -- the missions lane's free event, Gale Warning (2026-11-23)
 local LATE8 = { "squall" }
 local LATE8_GIVERS = { "WeatherDesk" }
+local LATE9 = { "beachcomber" }
+local LATE9_GIVERS = { "Bree" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -251,6 +253,9 @@ for _, k in LATE7 do
 	late[k] = true
 end
 for _, k in LATE8 do
+	late[k] = true
+end
+for _, k in LATE9 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -282,6 +287,9 @@ for _, k in LATE7_GIVERS do
 	late[k] = true
 end
 for _, k in LATE8_GIVERS do
+	late[k] = true
+end
+for _, k in LATE9_GIVERS do
 	late[k] = true
 end
 for k in Config.SideQuests.givers do
@@ -358,6 +366,12 @@ end
 for _, k in LATE8_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
+for _, k in LATE9 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE9_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
 
 local panels = {}
 local ids = {}
@@ -415,6 +429,7 @@ local VILLAINS: { [string]: string } = {
 	["THE ARCHITECT"] = "architect",
 	["THE PRESIDENT"] = "primrose",
 	["CAPTAIN SQUALL"] = "squall",
+	["THE BEACHCOMBER"] = "beachcomber",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -481,6 +496,7 @@ local LATE_VILLAINS = {
 	"THE ARCHITECT",
 	"THE PRESIDENT",
 	"CAPTAIN SQUALL",
+	"THE BEACHCOMBER",
 }
 local lateRank = {}
 for i, n in LATE_VILLAINS do

@@ -7508,6 +7508,151 @@
         110
       ],
       "style": "radio"
+    },
+    {
+      "beard": {
+        "asset": 7177954907.0,
+        "name": "Styled Beard White"
+      },
+      "bg": [
+        40,
+        80,
+        90
+      ],
+      "color": [
+        220,
+        190,
+        110
+      ],
+      "extras": [
+        "beard"
+      ],
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "key": "beachcomber",
+      "look": {
+        "build": 3,
+        "colors": [
+          28,
+          8,
+          16
+        ],
+        "gender": 1,
+        "hair": 19,
+        "hairless": true,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Styled Beard White",
+          "feet": "Armored Boots",
+          "hands": "Work Gloves",
+          "hat": "Bucket Hat",
+          "suit": "Trench Coat",
+          "visage": "Know-It-All Grin"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "THE BEACHCOMBER",
+      "people": "Beachcomber",
+      "rgb": [
+        [
+          230,
+          190,
+          60
+        ],
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        90,
+        120
+      ],
+      "color": [
+        240,
+        80,
+        70
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074729,
+        "image": 7074712,
+        "name": "Glee"
+      },
+      "hair": {
+        "asset": 6413288640.0,
+        "name": "Black Flowy Pigtails"
+      },
+      "key": "Bree",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          23
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Flowy Pigtails",
+          "suit": "Plain Tee",
+          "visage": "Glee"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "LIFEGUARD BREE",
+      "people": "Bree",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          200,
+          240,
+          255
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -7903,6 +8048,16 @@
       "key": "squall",
       "name": "CAPTAIN SQUALL",
       "title": "THE WIND THIEF"
+    },
+    {
+      "color": [
+        220,
+        190,
+        110
+      ],
+      "key": "beachcomber",
+      "name": "THE BEACHCOMBER",
+      "title": "KING OF THE LOW TIDE"
     }
   ]
 }

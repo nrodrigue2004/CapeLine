@@ -117,7 +117,14 @@ return {
 	},
 	-- the portraits: 256 px cells, 4 to a row, on these sheets (image ids)
 	cell = 256,
-	sheets = { 87509785408282, 139690297509749, 110798494525982, 98137830770267, 82564609606503 },
+	sheets = {
+		87509785408282,
+		139690297509749,
+		110798494525982,
+		98137830770267,
+		82564609606503,
+		138461695445172,
+	},
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
 	portraits = {
@@ -201,6 +208,8 @@ return {
 		Milo = { 5, 1, 3 },
 		squall = { 5, 2, 3 },
 		WeatherDesk = { 5, 3, 3 },
+		beachcomber = { 6, 0, 0 },
+		Bree = { 6, 1, 0 },
 	},
 	-- the same portrait as another key
 	aliases = {

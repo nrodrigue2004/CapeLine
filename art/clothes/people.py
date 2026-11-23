@@ -2026,6 +2026,56 @@ def primrose():
     return s.im, p.im
 
 
+def bree():
+    """Lifeguard Bree (The Low Tide, 2026-11-23): a red lifeguard top with a white cross on the chest and a whistle
+    on a yellow lanyard, a white cross and wave on the back, red board shorts with a yellow side stripe, bare legs
+    and sneakers."""
+    s, p = T(), T()
+    red, yellow, white = (230, 60, 55), (250, 210, 60), (245, 245, 240)
+    top(s, red, sleeve=HAND - 30)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 24, fy + 30, fx + 46, fy + 38], fill=white)  # the white cross
+    s.d.rectangle([fx + 31, fy + 23, fx + 39, fy + 45], fill=white)
+    s.d.line([(fx + 44, fy), (fx + 64, fy + 56), (fx + 84, fy)], fill=yellow, width=4)  # the lanyard
+    s.d.ellipse([fx + 58, fy + 54, fx + 72, fy + 64], fill=(200, 200, 210), outline=DARK)  # the whistle
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 44, by + 26, bx + 84, by + 42], fill=white)
+    s.d.rectangle([bx + 56, by + 14, bx + 72, by + 54], fill=white)
+    s.d.arc([bx + 30, by + 66, bx + 64, by + 96], 180, 360, fill=white, width=5)  # a wave
+    s.d.arc([bx + 64, by + 66, bx + 98, by + 96], 0, 180, fill=white, width=5)
+    legs(p, red, HAND - 44)
+    p.outer_stripe(yellow, 0, HAND - 44, 5)
+    shoes(p, (240, 240, 240), HAND - 14, (60, 130, 200))
+    return s.im, p.im
+
+
+def beachcomber():
+    """The Beachcomber (Amos Penhallow, The Low Tide's finale, 2026-11-23): a sun-bleached mustard oilskin with
+    toggle buttons and a string of shell necklaces, a teal neckerchief, a metal detector and a gold coin stitched
+    on the back, rolled brown canvas trousers and rubber boots."""
+    s, p = T(), T()
+    oil, teal, shell = (205, 170, 85), (50, 140, 140), (245, 225, 205)
+    top(s, oil)
+    s.limb_band(shade(oil, 0.75), HAND - 14, HAND - 4)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 26), (fx + 88, fy)], fill=teal, outline=DARK)  # the neckerchief
+    for i in range(4):
+        s.d.rectangle([fx + 60, fy + 36 + i * 18, fx + 68, fy + 42 + i * 18], fill=(110, 80, 50))  # toggles
+    for i in range(8):
+        x = fx + 36 + i * 8
+        y = fy + 30 + int(14 * (1 - ((i - 3.5) / 3.5) ** 2))
+        s.d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=shell, outline=DARK)  # the shells
+    pocket(s, fx + 16, fy + 66, 30, 24, shade(oil, 0.8))
+    pocket(s, fx + 82, fy + 66, 30, 24, shade(oil, 0.8))
+    bx, by, _, _ = back()
+    s.d.line([(bx + 40, by + 20), (bx + 76, by + 80)], fill=(70, 70, 80), width=5)  # the detector's shaft
+    s.d.ellipse([bx + 66, by + 76, bx + 96, by + 92], outline=(70, 70, 80), width=5)  # its coil
+    s.d.ellipse([bx + 36, by + 70, bx + 58, by + 92], fill=(240, 200, 60), outline=DARK)  # a gold coin
+    legs(p, (120, 80, 50), HAND - 16)
+    shoes(p, (40, 70, 60), HAND - 34)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2047,6 +2097,8 @@ PEOPLE = {
     "Des": des, "Architect": architect,
     # The Perfect Street (Suburbs district chain, 2026-11-23): Milo and the President
     "Milo": milo, "Primrose": primrose,
+    # The Low Tide (Coast district chain, 2026-11-23): the lifeguard and the Beachcomber
+    "Bree": bree, "Beachcomber": beachcomber,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2131,6 +2183,7 @@ PREVIEW = {
     "Marisol": (K[4], (40, 30, 25), "Hero"), "Harbourmaster": (K[5], SILVER, "Stern"),
     "Des": (K[6], BLACKH, "Hero"), "Architect": (K[2], BLACKH, "Cold"),
     "Milo": (K[2], (200, 120, 60), "Hero"), "Primrose": (K[1], SILVER, "Stern"),
+    "Bree": (K[4], BLACKH, "Hero"), "Beachcomber": (K[3], SILVER, "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2143,9 +2196,10 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
-_rest = [n for n in _rest if n not in DISTRICT3]
+DISTRICT4 = ["Bree", "Beachcomber"]  # the Coast's second chain (2026-11-23): page 12
+_rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
-    DISTRICT3]
+    DISTRICT3] + [DISTRICT4]
 
 
 def save(name, shirt, pants):

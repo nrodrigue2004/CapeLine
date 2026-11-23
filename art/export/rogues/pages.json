@@ -4823,6 +4823,122 @@
     "title": "Queen Of Maple Close"
   },
   {
+    "bit": 92,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        200,
+        170,
+        90
+      ],
+      [
+        60,
+        110,
+        120
+      ],
+      [
+        120,
+        230,
+        220
+      ]
+    ],
+    "dress": "Beachcomber",
+    "dressBody": {
+      "eye": [
+        120,
+        230,
+        220
+      ],
+      "metal": [
+        150,
+        140,
+        110
+      ],
+      "suit": [
+        200,
+        170,
+        90
+      ],
+      "trim": [
+        60,
+        110,
+        120
+      ]
+    },
+    "group": "villains",
+    "height": 8,
+    "id": "Beachcomber",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        28,
+        8,
+        16
+      ],
+      "gender": 1,
+      "hair": 19,
+      "hairless": true,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Styled Beard White",
+        "feet": "Armored Boots",
+        "hands": "Work Gloves",
+        "hat": "Bucket Hat",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Beachcomber",
+    "person": "Beachcomber",
+    "rgb": [
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "King Of The Low Tide"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

@@ -902,5 +902,35 @@
    ],
    "face": "faces/Face_Stern"
   }
+ ],
+ [
+  {
+   "name": "Bree",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Beachcomber",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  }
  ]
 ]

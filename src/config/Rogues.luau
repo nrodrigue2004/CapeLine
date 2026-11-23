@@ -379,6 +379,13 @@ return {
 			phase = 1,
 			blurb = "The residents' president who locks up untidy neighbours to win Best Street.",
 		},
+		{
+			id = "Beachcomber",
+			bit = 92,
+			chain = "LowTide",
+			phase = 1,
+			blurb = "The kindly shell seller who drains the bay at night to dig up a gold wreck.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -523,6 +530,7 @@ return {
 			Harbourmaster = 102285016640168,
 			Architect = 76661014823280,
 			Primrose = 135050121346048,
+			Beachcomber = 122993693203629,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

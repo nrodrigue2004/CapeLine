@@ -6856,6 +6856,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Low Tide (Coast, 2026-11-23): Amos Penhallow, the Beachcomber
+			beachcomber = {
+				name = "THE BEACHCOMBER",
+				color = { 220, 190, 110 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 80, 90 },
+					skin = { 210, 160, 120 },
+					hair = { 230, 230, 225 },
+					shape = "slick",
+					extras = { "beard" },
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8360,6 +8374,7 @@ return {
 			Windborne = 35, -- event chain: Gale Warning (the free event, 2026-11-23, EL 873)
 			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
 			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
+			["High Water"] = 38, -- side quest chain: The Low Tide (Coast, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
