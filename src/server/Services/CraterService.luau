@@ -262,14 +262,18 @@ local function dig(c: CraterRules.Crater, scale: number?): boolean
 		s = { region = region, mats = mats, occ = occ }
 	end
 	local keep = s :: any
-	-- names for the pure carve, from the original read every time
+	-- names for the pure carve, from the original read every time. (2026-11-23, nate: "i get an error everytime i try
+	-- to destroy the terrain ... the central park area") Counted loops: ReadVoxels' arrays also carry a `Size` key (a
+	-- Vector3), which a plain `for i, plane in` loop walked into and then tried to iterate.
 	local names, occs = {}, {}
-	for i, plane in keep.mats do
+	for i = 1, #keep.mats do
+		local plane = keep.mats[i]
 		names[i], occs[i] = {}, {}
-		for j, row in plane do
+		for j = 1, #plane do
+			local row = plane[j]
 			names[i][j], occs[i][j] = {}, {}
-			for k, m in row do
-				names[i][j][k] = m.Name
+			for k = 1, #row do
+				names[i][j][k] = row[k].Name
 				occs[i][j][k] = keep.occ[i][j][k]
 			end
 		end
