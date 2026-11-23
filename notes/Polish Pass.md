@@ -210,3 +210,40 @@ All the state remotes together (incidents, contracts, the event, the boss standi
 Checked and fine (no change): EnemySim's separate pass (90 x 90 at 10 Hz, about 0.05 ms a frame) and populate; MoveGuard and HeroService.simHeroes (already kept tables, perf pass 2026-11-18); FlagState (already sent on a change); CombatResult (batched per frame by resultRate); DebrisBudget leases always hand back; BuildingFx dust clouds are counted against the preset's emitters; CombatFx's per-effect RenderStepped connections all disconnect at their end; Enemy.Delta per device (perf pass 2026-11-18).
 
 Left as found: CombatService's `cands` still makes a fresh candidate row per robot each cast and field tick (pooling them would let a knock mid-cast move a row another hit is using; it needs a per-frame version stamp on EnemySim first). The world boss's BossState goes every 0.5 s during a fight (its health moves that often). Citizen.Delta is Lane B's.
+
+## Seventh pass (2026-11-23)
+
+Progression and rewards (retention: the first 30 minutes, then days 1 to 7), no new features: gear, abilities, the pacing
+sim, the daily and weekly loops in the missions lane's systems, save and load, and phones. Every fix has a test in
+`tests/polish_pass7_test.luau` (`ONLY="Polish pass 7"`). Studio checks are 1920-1931 in Tasks.md.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A drop's item level came from the zone level only, and a world boss's is the server's median: a level 8 rookie at a level 30 boss got item level 28-32 pieces it could not wear for 20 levels (story pieces and contract rewards the same). | `GearMath.dropLevel`: the zone level, capped so zone + spread never tops hero level + equipSlack. Every drop is wearable the moment it lands; a level 50 at a level 5 incident still gets level 5 gear. All three grant paths use it. | #1 |
+| 2 | Nothing said a new drop was better than what you wear. | `GearMath.better` (one rule: wearable, bigger budget with upgrades; gadgets by tier; an empty slot): LootDrop carries `better`, State passes it to the toast. | #2 #3 |
+| 3 | The stash list sorted by tier, so a low-level Epic sat above a better Rare with no hint. | The list marks BETTER pieces; the card says "BETTER: +N budget over your X" (or how far under). | #2 #3 |
+| 4 | A full stash turned every new drop into Dust, an Epic or a Legendary too (only Mythic was kept). | A drop of a higher tier than the stash's weakest piece takes its place (`Inventory.weakest`: unworn, not upgraded, retuned, set, perk or Mythic; that piece becomes Dust). Kind "replaced". | #4 |
+| 5 | SALVAGE was one tap on any piece, a Legendary or a +10 included: a misclick cost it for good. | A Rare or better piece, or one with upgrades, a retune, a set or a perk, asks TAP AGAIN TO SALVAGE first. | #5 #6 #7 |
+| 6 | SALVAGE UNWORN COMMONS sent Commons another of your heroes wore; the server refused the whole request ("Take it off before salvaging"). | ClientView lists `wornElsewhere`; the bulk button leaves those (and invested pieces) out, the list marks them ALT. | #5 #6 #7 |
+| 7 | The server took upgraded and Mythic pieces in a many-piece salvage. | A request of several pieces refuses any upgraded, retuned or Mythic one ("invested"); one at a time is still fine. | #5 #6 #7 |
+| 8 | A piece an alt wears showed EQUIP and SALVAGE, both refused. | The card says another hero wears it and shows neither. | #5 #6 #7 |
+| 9 | A piece above your level showed EQUIP, refused with "Your level is too low". | It shows NEEDS LV N instead. | #5 #6 #7 |
+| 10 | On a phone the piece card's button grid had room for about one row: a Rare's RETUNE and SALVAGE sat past the panel's edge. | The buttons scroll inside the card. | #5 #6 #7 |
+| 11 | A respec unlearned every skill but the two starters and the super: a level 30 hero left the safehouse with two skills and an empty super slot, and both loadouts were reset. | `AbilityRules.respecKeep`: every slotted skill and super stays at rank 1 in both loadouts; everything above rank 1, mods and unslotted skills come back as points and Credits (refund = old - kept). The active loadout stays. | #8 |
+| 12 | A respec and a mod pick were not saved soon (a rank and a loadout were). | Both save soon. | #8 |
+| 13 | On join, a loadout with one skill trimmed (past the borrow limit, a path no longer open) was refused whole: the hero met the starter kit with every other pick gone. | `AbilityRules.repairLoadout` takes the bad picks out and keeps the rest (slots, budget, super gate). | #9-#12 |
+| 14 | The borrow-limit trim walked the ranks in hash order: which borrowed skills survived was luck, a slotted one could go while an unused one stayed. | A fixed order: slotted first, then the highest rank, then the id. | #9-#12 |
+| 15 | A cross-class skill dropped by the cross limit still used up a borrow place, so a later same-archetype skill was dropped too. | Only kept skills count. | #9-#12 |
+| 16 | Ranks dropped on join (a trim, a tuning change's free respec) gave their points back but not the Credits they cost. | The difference goes to the bank, once (the save then holds the trimmed ranks). | #9-#12 |
+| 17 | Level 40's unlock line (level-up banner, next unlock) named only the trophy, not Mythic gear. | `Progress.unlockAt` lists Mythic with Epic and Legendary. | #13 |
+| 18 | The other side's heroes who hit an incident's robots are not paid its clear, but still got its Hero Pass XP and episode counts, daily quest count, reputation and mentor count. | `IncidentService.paidPlayer`: the same side rule for all four. | #14 |
+| 19 | The HQ drones' clock was cleared on join, before the haul was tapped or banked: a server that stopped in between lost the haul. | `droneAt` clears only when the haul is banked; a second Loaded (a slot switch, a Legacy restart) banks another hero's waiting haul first and never counts the same time twice. | #15 |
+| 20 | The 1,000-hero pacing sim (`EconomySim.run`) left out the rookie boost the game pays below level 7 (firstSession had it). | run() boosts Renown like EconomyService.addRenown. | #16 |
+| 21 | Save and load: nothing checked that today's fields (v19's travel word, v20 Heroic, v21 Mythic pity, v22 trials, v23 jobs) survive a v19 save, a JSON round trip and a second load. | Test only: all of them, plus pity, the drones' clock, the bank, the bounty week, today's contracts and an upgraded piece, survive two round trips. No schema change, no version bump. | #20 |
+| 22 | The pacing sim (1,000 heroes, 160 hours): every story mission is done by level 20 (about 4.5 hours), and the next unlock line was level 30 (about 15 hours): some 10 hours, days 2 to 7 of a 2-hour-a-day player, with "NEXT LV 30" and nothing between, though level 25 opens skills from any class and 40 Heroic replays. | `Progress.unlockAt` names "Powers from any class" (Abilities.crossLevel) and "Heroic replays" (Heroic.minLevel). No tuning number changed. | #13 #22 |
+
+The sim, median hours to each level (after #20): level 5 and 10 inside the first 30 minutes (the rookie boost), 15 at 2.0 h, 20 at 4.5 h, 25 at 8.0 h, 30 at 15.0 h, 40 at 43.5 h, the cap (50) at 89.5 h; the 10-hour band 20 to 28 and the hours to 40 (40 to 55) and the cap (+35 to 55) are inside their Config targets (tests M9 and Level cap 50). Credits a 30-minute block: about 1,150 at level 11, 1,540 at 21, 1,350 at 26 (the story missions' pay ends at 20), 1,800 at 41.
+
+Left for nate (content, not polish): after level 25 the next unlock is 30, then 40 (about 28 hours apart in the sim); weapon mastery, HQ levels, Heroic and side quests fill it, but no level line names them. A new unlock in the 30s would be a feature.
+
+For the HUD and toasts lane (not touched here): LootDrop now carries `better = true` when the drop beats the worn piece (State passes it to the "loot" toast as `data.better`), and a new kind "replaced" (a full stash gave up its weakest piece for this one: `data.dust` is that piece's Dust). Suggested toast lines: "BETTER than your <slot>!" on better drops, and "Stash full: your weakest piece became N Dust" on "replaced" (today it shows as a plain drop).
