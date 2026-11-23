@@ -5029,5 +5029,127 @@
    0.7569,
    false
   ]
+ },
+ "Voice": {
+  "voice_plucky_super": [
+   0.05,
+   0.6748,
+   false
+  ],
+  "voice_plucky_rescue": [
+   0.9748,
+   1.1961,
+   false
+  ],
+  "voice_plucky_incidentClear": [
+   2.4209,
+   1.2757,
+   false
+  ],
+  "voice_plucky_levelUp": [
+   3.9466,
+   0.7133,
+   false
+  ],
+  "voice_plucky_downed": [
+   4.9098,
+   0.597,
+   false
+  ],
+  "voice_plucky_emote": [
+   5.7568,
+   1.1847,
+   false
+  ],
+  "voice_gravel_super": [
+   7.1915,
+   0.7657,
+   false
+  ],
+  "voice_gravel_rescue": [
+   8.2072,
+   1.2976,
+   false
+  ],
+  "voice_gravel_incidentClear": [
+   9.7549,
+   1.3805,
+   false
+  ],
+  "voice_gravel_levelUp": [
+   11.3854,
+   0.7799,
+   false
+  ],
+  "voice_gravel_downed": [
+   12.4153,
+   0.6247,
+   false
+  ],
+  "voice_gravel_emote": [
+   13.29,
+   0.6644,
+   false
+  ],
+  "voice_showboat_super": [
+   14.2044,
+   1.7188,
+   false
+  ],
+  "voice_showboat_rescue": [
+   16.1732,
+   1.9689,
+   false
+  ],
+  "voice_showboat_incidentClear": [
+   18.3921,
+   1.7609,
+   false
+  ],
+  "voice_showboat_levelUp": [
+   20.4029,
+   2.0795,
+   false
+  ],
+  "voice_showboat_downed": [
+   22.7325,
+   1.5318,
+   false
+  ],
+  "voice_showboat_emote": [
+   24.5143,
+   1.7589,
+   false
+  ],
+  "voice_patrol_super": [
+   26.5232,
+   0.8923,
+   false
+  ],
+  "voice_patrol_rescue": [
+   27.6655,
+   1.5196,
+   false
+  ],
+  "voice_patrol_incidentClear": [
+   29.4351,
+   1.4365,
+   false
+  ],
+  "voice_patrol_levelUp": [
+   31.1215,
+   0.9061,
+   false
+  ],
+  "voice_patrol_downed": [
+   32.2776,
+   1.1274,
+   false
+  ],
+  "voice_patrol_emote": [
+   33.655,
+   1.0544,
+   false
+  ]
  }
 }

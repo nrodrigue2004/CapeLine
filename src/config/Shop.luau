@@ -229,7 +229,8 @@ return {
 	emoteTime = 2.4, -- seconds a pose holds
 	emoteRate = 1.5, -- seconds between emotes
 
-	-- Voice packs: 6 short sounds each (M11 audio). PLACEHOLDER: sound ids are 0 until free-licensed clips.
+	-- Voice packs: 6 lines each. Their clips are in the Voice atlas (Config.AudioClips voice_<pack>_<line>, EL 106/374);
+	-- an id here (a licensed recording, later) plays in place of that line.
 	voiceSounds = {
 		plucky = { 0, 0, 0, 0, 0, 0 },
 		gravel = { 0, 0, 0, 0, 0, 0 },

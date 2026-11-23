@@ -449,7 +449,7 @@ return {
 		{
 			id = "voice",
 			name = "Voice",
-			-- 6 short sounds each (M11 audio; sound ids in Config.Shop.voiceSounds are PLACEHOLDER 0s)
+			-- 6 short lines each: the Voice atlas clips voice_<pack>_<line> (EL 106/374, Kenney Voiceover Pack CC0, re-voiced by art/audio/build.py)
 			pieces = {
 				{ "Plucky", "plucky", "free" },
 				{ "Gravel", "gravel", "lvl:40" },

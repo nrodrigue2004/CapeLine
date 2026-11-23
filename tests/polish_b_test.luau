@@ -180,6 +180,25 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
+		local Clips = require("../src/config/AudioClips")
+		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")
+		for pack in Config.Shop.voiceSounds do
+			for _, line in Config.Audio.voice.lines do
+				local c = Clips.clips["voice_" .. pack .. "_" .. line]
+				check(
+					c ~= nil and c[1] == "Voice" and c[3] > 0.3 and c[3] < 2.5,
+					pack .. " " .. line .. " has a clip"
+				)
+			end
+		end
+		local fs = require("@lune/fs")
+		local ac = fs.readFile("src/client/Controllers/AudioController.luau")
+		check(
+			string.find(ac, '"voice_" .. pack .. "_" .. line', 1, true) ~= nil,
+			"the voice line plays its clip"
+		)
+	end)
 	test("Polish B: names stay out of Roblox's automatic translation (EL 369)", function()
 		local fs = require("@lune/fs")
 		local plates = fs.readFile("src/client/Ui/Plates.luau")

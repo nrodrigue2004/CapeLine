@@ -7,6 +7,7 @@
 #   Ui    - buttons, rewards, stamps, stings, the boss siren
 #   Weapons - (2026-11-22) every weapon look's own swing or shot and hit (Hits stays under Roblox's 7 minutes)
 #   Feel  - (2026-11-23) the hit feel pass: the combo stamp, wall splats, bounces, knockdowns, strike tells
+#   Voice - (2026-11-23) the creator's 4 voice packs, 6 lines each (Kenney Voiceover Pack, CC0, re-voiced)
 #   Loops - held sounds (flight wind, super-speed rush, the Downed heartbeat) and the city beds
 #   Ambient - (alive-world, 2026-11-20) the Ceremony crowd's applause loop and gasp, the scanner drone's hum, Patch's
 #           radio key-up, harbour gull cries, the Docks crane's winch, the park's birdsong bed and the rain bed
@@ -1430,6 +1431,54 @@ def onsets(x, thr_db=-30, gap=0.12):
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Voice (EL 106/374, 2026-11-23): the creator's 4 voice packs, 6 lines each (Config.Audio.voice.lines: super,
+# rescue, incidentClear, levelUp, downed, emote). Kenney's Voiceover Pack (CC0, two voices) re-voiced per pack:
+# pitch moved without changing speed (ffmpeg rubberband), plus each pack's own colour (an arena hall for the
+# Showboat, a radio band for Night Patrol, a growl for Gravel). Clips voice_<pack>_<line>.
+# ---------------------------------------------------------------------------------------------------------
+KV = "kenney-voiceover-fighter-for-godot/addons/kenney voiceover pack/voice type %d/%s.ogg"
+VOICE_LINES = ["super", "rescue", "incidentClear", "levelUp", "downed", "emote"]
+# pack: (voice type, semitones, the six source clips in VOICE_LINES order)
+VOICE_PACKS = {
+    "plucky": (1, 1.5, ["power_up", "objective_achieved", "mission_completed", "level_up", "war_medic", "war_go_go_go"]),
+    "gravel": (2, -4.0, ["power_up", "war_target_destroyed", "objective_achieved", "level_up", "war_medic", "ready"]),
+    "showboat": (1, -1.0, ["power_up", "congratulations", "you_win", "new_highscore", "war_cover_me", "you_win"]),
+    "patrol": (2, -2.0, ["power_up", "objective_achieved", "war_target_destroyed", "level_up", "war_call_for_backup", "war_watch_my_back"]),
+}
+
+
+def vox(rel, semis):
+    """A voice clip, pitch moved by `semis` semitones at the same speed (ffmpeg's rubberband)."""
+    SOURCES.add(rel.split("/")[0])
+    path = os.path.join(dsp.ROOT, rel)
+    if not os.path.isfile(path):
+        dsp.MISSING.add(rel)
+        return np.zeros(441)
+    import subprocess
+    ratio = 2 ** (semis / 12)
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-af", "rubberband=pitch=%.5f:formant=shifted" % ratio,
+                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype=np.float32).astype(np.float64)
+
+
+def build_voice():
+    for pack, (kind, semis, srcs) in VOICE_PACKS.items():
+        for line, name in zip(VOICE_LINES, srcs):
+            x = vox(KV % (kind, name), semis)
+            if pack == "gravel":
+                x = sat(lp(x, 5200), 1.6)  # a rougher, darker throat
+            elif pack == "showboat":
+                x = reverb(x, t60=1.4, mix=0.3)  # the arena announcer
+            elif pack == "patrol":
+                x = sat(lp(hp(x, 380, 4), 3200, 4), 2.2)  # over the comm radio
+                click = hp(dsp.rng.standard_normal(int(0.045 * SR)), 1800) * np.exp(-np.arange(int(0.045 * SR)) / (0.012 * SR))
+                x = place([(click * 0.25, 0.0), (x, 0.03), (click * 0.2, 0.05 + len(x) / SR)])
+            else:
+                x = hp(x, 140)  # plucky: light and bright
+            add("Voice", "voice_%s_%s" % (pack, line), fade(x, 0.002, 0.04), target=-11.0)
+
+
 def build_ambient():
     g = np.random.default_rng(20261120)
     # --- applause: 46 people clapping, each their own rate and hands (the single clap take's claps), near ones
@@ -1640,7 +1689,7 @@ def main():
     dsp.ROOT = sys.argv[1]
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     builders = {"Hits": [build_hits, build_paths, build_moves], "Moves": [build_path_moves], "Weapons": [build_weapons], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
-                "Ambient": [build_ambient], "Feel": [build_feel]}
+                "Ambient": [build_ambient], "Feel": [build_feel], "Voice": [build_voice]}
     for name, fns in builders.items():
         if only is None or only == name:
             for fn in fns:

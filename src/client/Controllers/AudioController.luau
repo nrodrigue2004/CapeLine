@@ -317,6 +317,8 @@ function AudioController.duck(seconds: number)
 	duckUntil = math.max(duckUntil, os.clock() + seconds)
 end
 
+local voiceRows: { [string]: { clip: string } } = {}
+
 -- A hero's voice line (line = "super", "rescue", ...). Other heroes' lines are heard close by only.
 function AudioController.voice(userId: number?, line: string)
 	local p = if userId then Players:GetPlayerByUserId(userId) else player
@@ -331,8 +333,15 @@ function AudioController.voice(userId: number?, line: string)
 	local pack = p:GetAttribute("Voice")
 	local ids = typeof(pack) == "string" and Config.Shop.voiceSounds[pack]
 	local asset = idx and ids and ids[idx] or 0
-	if asset <= 0 then
-		return -- PLACEHOLDER: no voice clips until nate picks licensed ones
+	-- EL 106/374: the packs' lines are clips in the Voice atlas (voice_<pack>_<line>); a licensed id wins
+	local pick: SoundPick.Pick? = nil
+	if asset <= 0 and idx and typeof(pack) == "string" then
+		local key = "voice_" .. pack .. "_" .. line
+		voiceRows[key] = voiceRows[key] or { clip = key }
+		pick = SoundPick.resolve(Config, voiceRows[key])
+		if not pick then
+			return -- the Voice atlas is not uploaded yet
+		end
 	end
 	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if p ~= player then
@@ -343,7 +352,13 @@ function AudioController.voice(userId: number?, line: string)
 	end
 	lastVoice[p.UserId] = now
 	local snd = Instance.new("Sound")
-	snd.SoundId = "rbxassetid://" .. tostring(asset)
+	snd.SoundId = if pick then pick.id else "rbxassetid://" .. tostring(asset)
+	if pick then
+		local r = pick.regions[1]
+		snd.PlaybackRegionsEnabled = true
+		snd.PlaybackRegion = NumberRange.new(r.start, r.start + r.length)
+		snd.TimePosition = r.start
+	end
 	snd.Volume = 0.8
 	snd.SoundGroup = group("Voice", group("Effects"))
 	snd.RollOffMaxDistance = A.voice.range
