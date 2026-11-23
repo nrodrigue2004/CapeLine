@@ -2276,7 +2276,6 @@ return {
 		-- open (Config.SideQuests.events, SideQuestPlan.eventOpen).
 		WeatherDesk = {
 			name = "WINNIE WEATHERBY",
-			drawnPortrait = true, -- PLACEHOLDER ART: the drawn portrait until art/panels renders her (Tasks 1667)
 			anchor = "site",
 			site = "Studio",
 			dx = 6, -- beside Nora's door, not on it

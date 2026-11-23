@@ -267,6 +267,7 @@ return {
 		insider = { face = "Stare", hair = false }, -- a voice in a hood
 		copy = { face = "Sinister", hair = "Black Short Wolf Cut" }, -- your robot copy
 		squall = { face = "Bandage", hair = false }, -- Gale Warning's robot officer (EL 873): a patched steel face under his cap
+		WeatherDesk = { face = "Friendly Grin", hair = "Blonde Action Ponytail" }, -- Winnie Weatherby, BHN 24's weather presenter (Gale Warning)
 		toymaker = { face = "Mr. Chuckles", hair = false, beard = "Styled Beard White" }, -- the toy shop's old inventor, bald and sly
 		lark = { face = "Alright", hair = "Shimmering Brown French Braids" }, -- Patch's big sister, a flier
 		wren = { face = "Smiling Girl", hair = "Black Flowy Pigtails" }, -- the runaway student

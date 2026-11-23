@@ -7413,6 +7413,101 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        70
+      ],
+      "color": [
+        150,
+        220,
+        210
+      ],
+      "extras": [
+        "cap"
+      ],
+      "face": {
+        "asset": 20418682,
+        "image": 20418584,
+        "name": "Bandage"
+      },
+      "key": "squall",
+      "name": "CAPTAIN SQUALL",
+      "outfit": {
+        "suit": [
+          [
+            60,
+            80,
+            95
+          ],
+          [
+            150,
+            220,
+            210
+          ],
+          [
+            40,
+            50,
+            60
+          ]
+        ]
+      },
+      "shape": "slick",
+      "skin": [
+        150,
+        160,
+        175
+      ],
+      "style": "person"
+    },
+    {
+      "bg": [
+        40,
+        90,
+        110
+      ],
+      "color": [
+        170,
+        240,
+        200
+      ],
+      "extras": [
+        "headset"
+      ],
+      "face": {
+        "asset": 25321961,
+        "image": 25321744,
+        "name": "Friendly Grin"
+      },
+      "hair": {
+        "asset": 398673196,
+        "name": "Blonde Action Ponytail"
+      },
+      "key": "WeatherDesk",
+      "name": "WINNIE WEATHERBY",
+      "outfit": {
+        "pants": "Slacks",
+        "pantsTint": [
+          40,
+          46,
+          60
+        ],
+        "shirt": "Blazer",
+        "shirtTint": [
+          60,
+          150,
+          140
+        ]
+      },
+      "shape": "messy",
+      "skin": [
+        200,
+        150,
+        110
+      ],
+      "style": "radio"
     }
   ],
   "villains": [
@@ -7798,6 +7893,16 @@
       "key": "primrose",
       "name": "THE PRESIDENT",
       "title": "QUEEN OF MAPLE CLOSE"
+    },
+    {
+      "color": [
+        150,
+        220,
+        210
+      ],
+      "key": "squall",
+      "name": "CAPTAIN SQUALL",
+      "title": "THE WIND THIEF"
     }
   ]
 }

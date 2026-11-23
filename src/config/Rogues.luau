@@ -523,7 +523,7 @@ return {
 			Harbourmaster = 102285016640168,
 			Architect = 76661014823280,
 			Primrose = 135050121346048,
-			CaptainSquall = 0, -- not uploaded yet (art/export/rogues/Rogue_CaptainSquall.png, Tasks 1661-1669)
+			CaptainSquall = 84141740322394,
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,

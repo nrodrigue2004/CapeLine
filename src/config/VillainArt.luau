@@ -13,13 +13,11 @@ return {
 		90098764792220,
 		75762687111465,
 		76993965343524,
-		95354989096116,
+		102712478260207,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
 		["CAPTAIN BRINE"] = { 1, 0, 0 },
-		-- PLACEHOLDER ART (2026-11-23, EL 873): a free cell of sheet 7, empty until Captain Squall is drawn there and
-		-- the sheet is uploaded again (Tasks 1661-1669); the card shows his words over the empty cell till then
 		["CAPTAIN SQUALL"] = { 7, 1, 1 },
 		["CATCHPOLE"] = { 1, 1, 0 },
 		["CLAWBACK"] = { 1, 0, 1 },

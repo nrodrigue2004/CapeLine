@@ -6915,7 +6915,6 @@ return {
 			-- city's wind; talks in capitals like the other machines
 			squall = {
 				name = "CAPTAIN SQUALL",
-				drawnPortrait = true, -- PLACEHOLDER ART: the drawn portrait until art/panels renders him (Tasks 1667)
 				color = { 150, 220, 210 },
 				style = "person",
 				blip = "guideFake",

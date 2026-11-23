@@ -81,6 +81,15 @@ local OUTFIT = {
 	},
 	TheVelvetPaw = { suit = { { 120, 30, 60 }, { 40, 30, 40 }, { 40, 30, 40 } } },
 	copy = { suit = { { 150, 152, 162 }, { 120, 122, 132 }, { 90, 92, 100 } } },
+	-- Gale Warning (the free event, 2026-11-23): Captain Squall's steel weather-crew officer suit, Winnie
+	-- Weatherby's presenter blazer
+	squall = { suit = { { 60, 80, 95 }, { 150, 220, 210 }, { 40, 50, 60 } } },
+	WeatherDesk = {
+		shirt = "Blazer",
+		shirtTint = { 60, 150, 140 },
+		pants = "Slacks",
+		pantsTint = { 40, 46, 60 },
+	},
 	-- missions lane (2026-11-20): Act 1's mission talks
 	driver = {
 		shirt = "ButtonShirt",
@@ -216,6 +225,9 @@ local LATE6 = { "architect" }
 local LATE6_GIVERS = { "Des" }
 local LATE7 = { "primrose" }
 local LATE7_GIVERS = { "Milo" }
+-- the missions lane's free event, Gale Warning (2026-11-23)
+local LATE8 = { "squall" }
+local LATE8_GIVERS = { "WeatherDesk" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -236,6 +248,9 @@ for _, k in LATE6 do
 	late[k] = true
 end
 for _, k in LATE7 do
+	late[k] = true
+end
+for _, k in LATE8 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -264,6 +279,9 @@ for _, k in LATE6_GIVERS do
 	late[k] = true
 end
 for _, k in LATE7_GIVERS do
+	late[k] = true
+end
+for _, k in LATE8_GIVERS do
 	late[k] = true
 end
 for k in Config.SideQuests.givers do
@@ -334,6 +352,12 @@ end
 for _, k in LATE7_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
+for _, k in LATE8 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE8_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
 
 local panels = {}
 local ids = {}
@@ -390,6 +414,7 @@ local VILLAINS: { [string]: string } = {
 	["THE HARBOURMASTER"] = "harbourmaster",
 	["THE ARCHITECT"] = "architect",
 	["THE PRESIDENT"] = "primrose",
+	["CAPTAIN SQUALL"] = "squall",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -455,6 +480,7 @@ local LATE_VILLAINS = {
 	"THE HARBOURMASTER",
 	"THE ARCHITECT",
 	"THE PRESIDENT",
+	"CAPTAIN SQUALL",
 }
 local lateRank = {}
 for i, n in LATE_VILLAINS do
