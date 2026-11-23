@@ -60,6 +60,9 @@ CLIPS = {
     "mocapArmsFold": ("137_28", 17.0, 23.0, {}),  # arms folded, a look each way, arms dropped (one gesture)
     "mocapWaitFold": ("137_28", 18.2, 22.2, {"loop": True, "ease": 0}),  # the held fold, head turns, looped
     "mocapLookAround": ("137_28", 4.0, 9.0, {}),  # weight on one leg, a look round over the shoulder
+    # (Lane B polish, 2026-11-23) "scared" (79_73): hands up by the face, peeking side to side; the citizens'
+    # flinch under fights and collapses (CitizenRenderer), looped seamlessly
+    "mocapScared": ("79_73", 3.9, 5.4, {"loop": True, "ease": 0}),
 }
 
 

@@ -2,7 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
-- 2026-11-23 playtest-gaps81 (missions lane): polish pass 3 (29 power fixes), PvP no hit and hide (10 s combat hold), Lane B phone pass and mentors. Full suite 2,056,663 passed. Next free gaps82.
+- 2026-11-23 playtest-gaps82 (missions lane): polish pass 4 (22 robot and boss fixes: phase pauses, true telegraphs, kills that read), Lane B mocap idles and fear. Full suite 2,061,695 passed (1 count fixed). Next free gaps83.
 - 2026-11-23 polish lane, fourth pass (enemies and bosses): 22 fixes, no new features: a boss's phase is a 2.2 s beat with its wind-up dropped (no hit from a cleared mark), the drawn boss holds its warned aim, homing reticles show the real landing; mini bosses topple, fakes crack as hurt, flung robots stop on walls, no robot vanishes on a late event; Unstoppable's full path, others' follow looks end on Downed, Wardens from level 10. notes/Polish Pass.md, tests/polish_pass4_test.luau. Studio 1830-1846.
 - 2026-11-23 polish lane, third pass (the power fantasy): 29 fixes in powers, weapons, combos, mobility, Awakening and destruction, no new features: channels, beams, wind-ups, rides and forms end on stun or Downed and stop drawing; combo strings survive lag, finishers land heavy; aim rings sit where casts land; five weapon volleys no longer fall on you; rank 2 scales every damage number; combos, echoes, counters, bursts and end blasts break buildings. notes/Polish Pass.md, tests/polish_pass3_test.luau. Studio 1800-1815.
 - 2026-11-23 playtest-gaps80 (missions lane): polish pass 2 (21 fixes: drops, pity, spawns, respawn, PvP zones, travel), Lane B mocap walks, emotes, voices, crowd, level banner. Full suite 2,056,376 passed. Next free gaps81.

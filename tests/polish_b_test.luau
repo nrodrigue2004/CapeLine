@@ -330,6 +330,18 @@ return function(ctx: { [string]: any })
 			end
 		end
 	end)
+	test("Polish B: citizens flinch on captured fear", function()
+		local Mocap = require("../src/shared/NpcMocap")
+		local c = Mocap.mocapScared
+		check(c ~= nil and c.loop == true, "the scared capture loops")
+		for _, keys in c.joints do
+			local a, b = keys[1], keys[#keys]
+			check(a[2] == b[2] and a[3] == b[3] and a[4] == b[4], "the flinch loops with no jump")
+		end
+		local fs = require("@lune/fs")
+		local cr = fs.readFile("src/client/Controllers/CitizenRenderer.luau")
+		check(string.find(cr, 'NpcAnim.sample("mocapScared"', 1, true) ~= nil, "the flinch plays it")
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")

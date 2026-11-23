@@ -1454,3 +1454,4 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 polish pass 4: Unstoppable's device dash runs the full range (walls are rams); other heroes' follow fields and summons end when that hero is Downed or defeated (CombatFx.followCut).
 - 2026-11-23 polish pass 4: the Warden (NullSentinel) swaps into open-world squads from level 10 (chance 0.15, max 1, squads of 4+), so the Iron Curfew plot's Wardens exist outside side quests.
 - 2026-11-23 polish pass 4: a story boss script's dash lane braces the boss at the lane start for the warning (EnemyService.brace, EnemySim braceUntil: no step, still fights).
+- 2026-11-23 (Lane B): the citizens' flinch plays CMU 79_73 "scared" (mocapScared, a seamless 1.5 s loop) on arms and head over the keyed duck; the keyed arms stay as the fallback. The prologue scan's gasp stays keyed (it must face the hero; the captured flinches turn away).
