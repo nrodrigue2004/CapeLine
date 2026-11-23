@@ -1265,6 +1265,18 @@ local function buildCard()
 	local lim = Instance.new("UISizeConstraint")
 	lim.MaxSize = CARD_MAX
 	lim.Parent = card
+	-- (Lane B phone pass 2026-11-23) on a phone 32% down sits on the hero card's Renown and CREDITS lines: the card
+	-- drops just under the HUD's left column instead
+	local function placeCard()
+		local hb = Kit.hudBoxes()
+		local a = Kit.area()
+		local top = if hb.compact and hb.wallet then hb.wallet.y + hb.wallet.h + 8 else 0
+		local half = math.min(a.Y * CARD_SCALE.Y, CARD_MAX.Y) / 2
+		local y = math.max(a.Y * 0.32, top + half)
+		card.Position = UDim2.new(0.04, 0, 0, math.floor(y))
+	end
+	placeCard()
+	Kit.LayoutChanged:Connect(placeCard)
 	Kit.stroke(card, Kit.color.gold, 3)
 	cardStroke = card:FindFirstChildOfClass("UIStroke")
 	-- the drawn comic plate (9-sliced, its margins scaled with the card's height so the ink keeps its weight)
