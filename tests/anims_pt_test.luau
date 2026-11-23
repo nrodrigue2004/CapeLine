@@ -331,8 +331,14 @@ return function(T: any)
 			for joint, keys in clip.joints do
 				check(#keys >= clip.dur * 8, name .. " " .. joint .. " dense keys (captured, not hand-keyed)")
 				check(
-					keys[1][2] == 0 and keys[#keys][2] == 0,
-					name .. " " .. joint .. " starts and ends at rest"
+					(keys[1][2] == 0 and keys[#keys][2] == 0)
+						-- or a seamless loop (the crowd's captured cheer): its last key is its first
+						or (
+							clip.loop == true
+							and keys[1][2] == keys[#keys][2]
+							and keys[1][4] == keys[#keys][4]
+						),
+					name .. " " .. joint .. " starts and ends at rest (or closes its loop)"
 				)
 				for _, k in keys do
 					for c = 2, 4 do

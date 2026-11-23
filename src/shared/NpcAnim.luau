@@ -827,7 +827,14 @@ C.gasp = { -- the scan stops on the hero: hands up to the chest, leaning back, a
 -- who plays what in the Ceremony (PrologueFx): the crowd picks a cheer by weight (seeded per person), the fakes
 -- wave, Crane presents; on the scan everyone gasps toward the hero; the run is HeroAnim runFast
 NpcAnim.crowd = {
-	cheer = { { "cheer", 3 }, { "cheerPump", 2 }, { "clap", 2 } },
+	-- (first-30 polish 2026-11-23) plus a captured cheer (CMU 80_43 "happy", looped seamlessly, both hands)
+	cheer = {
+		{ "cheer", 2 },
+		{ "cheerPump", 2 },
+		{ "clap", 2 },
+		{ "mocapCrowdHappy", 2 },
+		{ "mocapCrowdHappy2", 2 },
+	},
 	stage = "stageWave",
 	crane = "present",
 	scan = "gasp",

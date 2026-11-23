@@ -180,6 +180,26 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: the Ceremony crowd cheers on a seamless captured loop", function()
+		local NpcAnim = require("../src/shared/NpcAnim")
+		local Mocap = require("../src/shared/NpcMocap")
+		local names = {}
+		for _, row in NpcAnim.crowd.cheer do
+			names[row[1]] = true
+		end
+		for _, name in { "mocapCrowdHappy", "mocapCrowdHappy2" } do
+			local c = Mocap[name]
+			check(names[name] == true and c ~= nil and c.loop == true, name .. " is a looping crowd cheer")
+			local worst = 0
+			for _, keys in c.joints do
+				local a, b = keys[1], keys[#keys]
+				worst = math.max(worst, math.abs(a[2] - b[2]), math.abs(a[3] - b[3]), math.abs(a[4] - b[4]))
+			end
+			check(worst < 12, name .. " loops without a jump (" .. math.floor(worst) .. " degrees)")
+			local pose = NpcAnim.sample(name, 1.3, {})
+			check(pose.RightShoulder ~= nil, name .. " samples")
+		end
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")

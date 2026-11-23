@@ -51,6 +51,10 @@ CLIPS = {
     # (EL 214, 2026-11-23) the second "superhero" capture (55_22) for Power Up and Comic Pose
     "mocapPowerUp": ("55_22", 7.0, 9.4, {}),  # fists gathered in, then both arms flung out wide
     "mocapComicPose": ("55_22", 15.0, 17.4, {}),  # fists gathered, then one fist to the sky, the other arm out
+    # (first-30 polish, 2026-11-23) the Ceremony crowd's cheer: "happy", fists bouncing by the head; 1.75-4.8 s is
+    # the window whose ends match best (1.9 degrees apart), so it loops with no ease back to rest
+    "mocapCrowdHappy": ("80_43", 1.75, 4.8, {"loop": True, "ease": 0}),
+    "mocapCrowdHappy2": ("80_43", 1.75, 4.8, {"loop": True, "ease": 0, "mirror": True}),
 }
 
 
@@ -283,6 +287,12 @@ def clip(name, cap, t0, t1, mirror=False, ease=0.35, scale=1.0, loop=False, worl
             w = w * w * (3 - 2 * w)
             js = scale * (wscale if j == "Waist" else 1.0)
             keys.append((t, chans[0][k] * w * js, chans[1][k] * w * js, chans[2][k] * w * js))
+        if loop and ease <= 0:
+            # a seamless loop window (no ease to rest): spread the ends' small drift over the clip so the last key
+            # is the first (no pop at the wrap)
+            d = [keys[-1][c] - keys[0][c] for c in (1, 2, 3)]
+            keys = [(t, *(keys[i][c + 1] - d[c] * i / n for c in range(3))) for i, (t, *_) in enumerate(keys)]
+            keys[-1] = (keys[-1][0], *keys[0][1:])
         joints[j] = keys
     return {"dur": dur, "loop": loop, "joints": joints, "src": "%s %.1f-%.1f s%s" % (cap, t0, t1, " mirrored" if mirror else "")}
 
