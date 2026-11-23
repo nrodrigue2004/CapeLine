@@ -157,4 +157,17 @@ return function(T: any)
 		local init = fs.readFile("src/client/init.client.luau")
 		check(string.find(init, "LampGlow.init()", 1, true) ~= nil, "started")
 	end)
+
+	-- (2026-11-23, nate: "theres like a really large transparent square in the sky") the top face was the floor view
+	test("Skybox: the top face looks up (a Blender camera at rest looks down)", function()
+		local src = fs.readFile("art/blender/skybox.py")
+		check(
+			string.find(src, '"up": (math.radians(180), 0, 0)', 1, true) ~= nil,
+			"the up camera turned to the sky"
+		)
+		check(string.find(src, '"dn": (0, 0, 0)', 1, true) ~= nil, "the down camera at rest")
+		local proj = serde.decode("json", fs.readFile("default.project.json"))
+		local sky = proj.tree.Lighting.Sky["$properties"]
+		check(sky.SkyboxUp == "rbxassetid://" .. tostring(Config.Sky.day.Up), "the place's top face")
+	end)
 end

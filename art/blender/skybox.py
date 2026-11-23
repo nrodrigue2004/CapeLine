@@ -56,8 +56,10 @@ FACES = {
     "nx": (math.radians(90), 0, math.radians(90)),
     "py": (math.radians(90), 0, 0),
     "ny": (math.radians(90), 0, math.radians(180)),
-    "up": (0, 0, 0),
-    "dn": (math.radians(180), 0, 0),
+    # (2026-11-23 fix: a Blender camera at rest looks DOWN -z, so (0, 0, 0) is the floor view; the first build had
+    # these swapped and the sky's top face showed the pale floor colour as a big flat square overhead)
+    "up": (math.radians(180), 0, 0),
+    "dn": (0, 0, 0),
 }
 
 
