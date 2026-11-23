@@ -3734,3 +3734,15 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1677. FELL OUT: fall out of a sealed pocket (the Safehouse tunnels) if you find a gap: you are put back at its start with a toast.
 1678. ERRORS ON SCREEN: if a mission or side quest pocket ever fails to start, a toast says "That mission hit a snag. Try again in a moment" (never nothing).
 
+
+## Studio list: phone pass for today's missions-lane features (2026-11-23, missions lane)
+1680. PHONE (Device Emulator iPhone SE, iPhone 14, a 932 x 430 phone and an iPad, both hands): the carry ask card sits top-left over the radar and status card (top-right left-handed), its HANG ON and NO tappable, and a thumb starting a move just under it moves the hero (Roblox's dynamic thumbstick zone is assumed to sit in the safe area under the top bar: TouchLayout.stickZone); nothing covers the action buttons while it is up.
+1681. PHONE: a trial's pad card (START, BOARD), countdown, run bar (QUIT beside the clock, never beside a skill) and result card read and tap well; the board fits the screen and its rows scroll; another pick's course shows FOR <PICK> HEROES and BOARD only.
+1682. PHONE: GRAB, CARRY and LET GO prompts are a thumb tall (56 px) and easy to hit; holding something, the two-line prompt (ATTACK: THROW / TAP HERE: SET DOWN) reads at a glance and a tap on it sets the thing down.
+1683. PHONE: the movement buttons' new words (SLIDE, ROLL, KICK, BOUNCE, SWING, JUMP OFF, HOLD ON, LET GO) read on the buttons with and without icons; one thumb sprinting on BOOST and sliding across to DOWN (SLIDE) slides (Config.Move.feel.slide.grace 0.3 s).
+1684. PHONE: one-hand flight (Settings) rolls with the stick pushed sideways plus BOOST (ROLL), and a double flick still turns the camera as before; the default stick rolls as before.
+1685. PHONE: Searing Gaze and Rime Breath hold on their skill button and sweep by dragging it; letting go anywhere stops the beam; the heat bar and HOT tag beside the button read and never cover the next button.
+1686. LOW-END PHONE (Low preset): six heroes pouring beams at once draws at most 3 others (Config.Combat.sweep.drawn) and keeps 30 fps; a boss fight on Low keeps 30 fps with the springs capped (Config.Cinema.boss.rig subs).
+1687. LOW-END PHONE: a 30-minute session of casts, weapons and stances never prints Roblox's 256-track warning (HeroAnimator lets idle tracks go past Config.Fx.animTracks.maxLoaded 96) and a let-go clip plays again the next time; on Low the first-load preload fetches only the travel poses (a first cast may show the code pose for a moment); others' tracks are still spotted (scanned every 0.1 s).
+1688. PHONE: the Journal's FREE EVENTS row (Gale Warning) and every side quest row wrap their state and page lines on two lines at a readable size; REPLAY and ACCEPT tap well.
+1689. PHONE: an Acrobat's SWING word still shows by lamp posts and flag poles in every district (the poles kept by the SwingPole tag's signals instead of a fresh list each scan), including props that stream in and out.

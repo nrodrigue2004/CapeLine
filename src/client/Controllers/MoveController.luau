@@ -277,7 +277,9 @@ local fs = {
 	poleLookAt = 0,
 	poleTan = Vector3.zero,
 	polePart = nil :: BasePart?, -- the nearest pole in reach found by the last search
+	poleList = nil :: { Instance }?, -- the SwingPole-tagged parts (feel.poles)
 	hintAt = 0,
+	boostUp = -math.huge, -- when BOOST last let go (the power slide's touch grace)
 	-- surfing and the carry (EL 879): the pose the body follows now and its mode
 	follow = nil :: { at: (number) -> (CFrame?, Vector3?), mode: string }?,
 }
@@ -1975,11 +1977,13 @@ function feel.feelPose(name: string, time: number)
 	MoveController.feelPoseUntil = os.clock() + time
 end
 
--- is the hero sprinting now (everyone's sprint on Boost, the touch stick at its edge)
+-- is the hero sprinting now (everyone's sprint on Boost, the touch stick at its edge). On a phone one thumb sprints
+-- on BOOST and then slides across to DOWN (SLIDE), so BOOST counts for M.feel.slide.grace s after it lets go (the
+-- missions lane's phone pass, 2026-11-23)
 function feel.sprintingNow(): boolean
 	return ClimbMath.sprinting(
 		M,
-		InputController.isDown("Boost"),
+		InputController.isDown("Boost") or os.clock() - fs.boostUp < (M.feel.slide.grace or 0),
 		InputController.device == "touch",
 		InputController.moveVector().Magnitude
 	)
@@ -2271,12 +2275,37 @@ function feel.upright(part: BasePart): (boolean, Vector3)
 end
 
 -- Lamp-post swing (Acrobat): the nearest upright pole in reach at the hero's height, or nil
+-- the tagged poles, kept by the tag's signals instead of a fresh GetTagged list 16 times a second (the missions
+-- lane's phone pass, 2026-11-23: no table built per scan on a phone), and a cheap flat-distance skip first
+function feel.poles(): { Instance }
+	if not fs.poleList then
+		local CS = game:GetService("CollectionService")
+		local tag = M.feel.pole.tag
+		local list = CS:GetTagged(tag)
+		fs.poleList = list
+		CS:GetInstanceAddedSignal(tag):Connect(function(inst)
+			table.insert(list, inst)
+		end)
+		CS:GetInstanceRemovedSignal(tag):Connect(function(inst)
+			local i = table.find(list, inst)
+			if i then
+				list[i] = list[#list]
+				list[#list] = nil
+			end
+		end)
+	end
+	return fs.poleList
+end
+
 function feel.findPole(pos: Vector3): BasePart?
 	local P = M.feel.pole
 	local best: BasePart?, bestD = nil, P.reach
-	for _, inst in game:GetService("CollectionService"):GetTagged(P.tag) do
+	for _, inst in feel.poles() do
 		local up, e = false, Vector3.zero
-		if inst:IsA("BasePart") and inst.Parent then
+		local near = inst:IsA("BasePart")
+			and math.abs((inst :: BasePart).Position.X - pos.X) < bestD
+			and math.abs((inst :: BasePart).Position.Z - pos.Z) < bestD
+		if near and inst.Parent then
 			up, e = feel.upright(inst)
 		end
 		if up then
@@ -3386,7 +3415,10 @@ end
 -- the stick's side for a roll now (-1, 0, +1): pushed mostly sideways (MoveActs.rollSide)
 rollStick = function(): number
 	local mv = InputController.moveVector()
-	return MoveActs.rollSide(MOVES.barrelRoll, mv.X, -mv.Z)
+	-- one-hand flight (the phone's right-thumb stick): its sideways push turns the camera and leaves moveVector's X
+	-- at 0, so the roll reads that push instead (the missions lane's phone pass, 2026-11-23)
+	local x = if InputController.stickMode == "oneHand" then InputController.turnRate() else mv.X
+	return MoveActs.rollSide(MOVES.barrelRoll, x, -mv.Z)
 end
 -- every flying frame: a strafe key (or the stick) tapped to the same side twice inside `tap` s rolls
 rollWatch = function(now: number)
@@ -3745,6 +3777,9 @@ function MoveController.flyTo(target: Vector3): boolean
 end
 
 local function onReleased(action: string)
+	if action == "Boost" then
+		fs.boostUp = os.clock() -- the slide's grace for a thumb sliding from BOOST to SLIDE (feel.sprintingNow)
+	end
 	if MoveController.rideInput and MoveController.rideInput(action, false) then
 		return
 	end

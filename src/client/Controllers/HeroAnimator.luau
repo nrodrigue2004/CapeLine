@@ -51,6 +51,7 @@ local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local AnimTracks = require(Shared:WaitForChild("AnimTracks"))
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
+local QualityController = require(script.Parent.QualityController)
 
 local HeroAnimator = {}
 
@@ -114,6 +115,8 @@ type Rig = {
 	-- the uploaded tracks: yours (loaded through your Animator) or, on another hero, the clips its replicated
 	-- tracks play now (present)
 	tracks: { [string]: any },
+	trackUsed: { [string]: number }, -- when each loaded track was last asked for (the cap lets the oldest idle go)
+	trackN: number,
 	modeTrack: AnimationTrack?,
 	modeFromLive: boolean,
 	stateTrack: AnimationTrack?,
@@ -128,6 +131,7 @@ type Rig = {
 	holdFading: boolean,
 	holdTrackW: number,
 	present: { [string]: boolean },
+	presentAt: number, -- when the replicated tracks were last looked up (every Config.Fx.animTracks.scanGap s)
 }
 
 local rigs: { [Player]: Rig } = {}
@@ -210,6 +214,9 @@ local function rigOf(p: Player): Rig?
 		posedUntil = 0,
 		posedW = 0,
 		tracks = {},
+		trackUsed = {},
+		trackN = 0,
+		presentAt = -math.huge,
 		modeTrack = nil,
 		modeFromLive = false,
 		stateTrack = nil,
@@ -263,7 +270,37 @@ local function trackFor(r: Rig, p: Player, layer: string, clip: string?): Animat
 	local key = layer .. ":" .. clip
 	local have = r.tracks[key]
 	if have ~= nil then
+		if have ~= false then
+			r.trackUsed[key] = os.clock()
+		end
 		return if have == false then nil else have
+	end
+	-- (the missions lane's phone pass, 2026-11-23) at the cap, the least recently used idle track is let go first
+	local AT = Config.Fx.animTracks
+	while r.trackN >= AT.maxLoaded do
+		local oldKey, oldAt = nil, math.huge
+		for k, t in r.tracks do
+			if
+				t ~= false
+				and t ~= r.modeTrack
+				and t ~= r.stateTrack
+				and t ~= r.actTrack
+				and t ~= r.holdTrack
+				and not t.IsPlaying
+				and (r.trackUsed[k] or 0) < oldAt
+			then
+				oldKey, oldAt = k, r.trackUsed[k] or 0
+			end
+		end
+		if not oldKey then
+			break
+		end
+		local old = r.tracks[oldKey]
+		r.tracks[oldKey], r.trackUsed[oldKey] = nil, nil
+		r.trackN -= 1
+		pcall(function()
+			old:Destroy()
+		end)
 	end
 	local animator = r.hum and r.hum:FindFirstChildOfClass("Animator")
 	if not animator then
@@ -284,6 +321,8 @@ local function trackFor(r: Rig, p: Player, layer: string, clip: string?): Animat
 		track.Looped = HeroAnim.loops(clip)
 	end)
 	r.tracks[key] = track
+	r.trackUsed[key] = os.clock()
+	r.trackN += 1
 	return track
 end
 
@@ -331,6 +370,11 @@ end
 
 -- another hero's replicated tracks: the clips they play now (their device loaded them; nothing loads here)
 local function scanPresent(r: Rig)
+	local now = os.clock()
+	if now - r.presentAt < Config.Fx.animTracks.scanGap then
+		return -- looked up a moment ago (a list per hero per frame is a lot for a phone)
+	end
+	r.presentAt = now
 	table.clear(r.present)
 	local animator = r.hum and r.hum:FindFirstChildOfClass("Animator")
 	if not animator then
@@ -1001,8 +1045,10 @@ local function preload()
 	end
 	task.delay(4, function()
 		local list = {}
-		for _, id in ANIM_IDS do
-			if type(id) == "number" and id > 0 then
+		-- low: only the travel poses ahead of time (the rest load the first time they play)
+		local all = Config.Fx.animTracks.preloadAll[QualityController.name] ~= false
+		for clip, id in ANIM_IDS do
+			if type(id) == "number" and id > 0 and (all or MASKS[clip] == "full") then
 				local anim = Instance.new("Animation")
 				anim.AnimationId = "rbxassetid://" .. id
 				table.insert(list, anim)
