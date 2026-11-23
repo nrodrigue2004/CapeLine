@@ -7318,7 +7318,7 @@ test(
 				check(list[row.weapon].family == "exotic", key .. ": only Exotic weapons are sold for Robux")
 			end
 		end
-		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 9, exotic = 5 }
+		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 8, exotic = 6 }
 		for _, f in W.families do
 			check(perFamily[f.id] == want[f.id], f.name .. " count")
 		end

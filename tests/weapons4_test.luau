@@ -27,8 +27,8 @@ return function(T: any)
 		return string.find(src(path), needle, 1, true) ~= nil
 	end
 
-	test("Weapons4: the four are Rack weapons for Credits, playable, never Exotic or Robux", function()
-		for _, id in NEW do
+	test("Weapons4: the Trident, Orb Scepter and Skyrend are Rack weapons for Credits, playable, never Exotic or Robux", function()
+		for _, id in { 37, 38, 40 } do
 			local w = WeaponRules.get(Config, id)
 			check(w ~= nil, id .. " is listed")
 			if not w then
@@ -53,10 +53,16 @@ return function(T: any)
 			WeaponRules.get(Config, 37).family == "two" and WeaponRules.get(Config, 40).family == "two",
 			"two-handers"
 		)
-		check(
-			WeaponRules.get(Config, 38).family == "ranged" and WeaponRules.get(Config, 39).family == "ranged",
-			"ranged"
-		)
+		check(WeaponRules.get(Config, 38).family == "ranged", "ranged")
+		-- Trick Cards moved to the Exotic tier (nate 2026-11-23, Everything Left 875): Robux only, never the free
+		-- pick, and a Rack owner keeps it
+		local cards = WeaponRules.get(Config, 39)
+		check(cards ~= nil and cards.family == "exotic", "Trick Cards are Exotic")
+		check(cards ~= nil and cards.robux == "weaponCards", "Trick Cards are sold as weaponCards")
+		local p = Config.Shop.products.weaponCards
+		check(p ~= nil and p.kind == "weapon" and p.weapon == 39 and p.robux > 0, "the weaponCards product gives weapon 39")
+		check(not WeaponRules.freePickOk(Config, 39), "Trick Cards are never the free pick")
+		check(WeaponRules.playable(Config, 39), "Trick Cards stay playable")
 	end)
 
 	test("Weapons4: five rows each as W<id><key>, Mastery opens Z X C V, ranks like powers", function()

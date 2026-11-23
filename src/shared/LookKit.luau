@@ -974,27 +974,42 @@ end
 -- Shape the body for the look's gender, build and height (BodyShape): every body part and its attachments
 -- scale from their first-seen size, the joints follow the moved attachments, and the hip height follows the
 -- legs. The HumanoidRootPart (the collider and hit capsule) never changes. Safe to call again on a new look.
+-- The model's own scale (Model.ScaleTo: Grow, Titan Form, Shrink), 1 when it has none
+local function modelScale(char: Model): number
+	local ok, s = pcall(function()
+		return char:GetScale()
+	end)
+	return if ok and type(s) == "number" and s > 0 then s else 1
+end
+LookKit.modelScale = modelScale
+
+-- Titan fix (nate 2026-11-23, "Titan still isn't making his character larger"): the shape works at the model's
+-- scale. Base sizes and positions are kept at scale 1, the shape is drawn at today's scale, and ShapedSize is
+-- stored at scale 1, so a form's ScaleTo is no longer "something else resized the body" (LookKit.shapeLost) and
+-- the guard no longer builds the look back at normal size; a look built while giant stays giant.
 function LookKit.shapeBody(char: Model, look: any)
 	local factors, tall = BodyShape.factors(Config, look)
+	local sc = modelScale(char)
 	for name, f in factors do
 		local p = char:FindFirstChild(name)
 		if p and p:IsA("BasePart") then
 			local base = p:GetAttribute("BaseSize")
 			if typeof(base) ~= "Vector3" then
-				base = p.Size
+				base = p.Size / sc
 				p:SetAttribute("BaseSize", base)
 			end
 			local k = Vector3.new(f[1], f[2], f[3])
-			p.Size = (base :: Vector3) * k
-			p:SetAttribute("ShapedSize", p.Size) -- what the shape set (LookKit.shapeLost: anything else undid it)
+			local shaped = (base :: Vector3) * k
+			p.Size = shaped * sc
+			p:SetAttribute("ShapedSize", shaped) -- what the shape set, at scale 1 (LookKit.shapeLost)
 			for _, a in p:GetChildren() do
 				if a:IsA("Attachment") then
 					local bp = a:GetAttribute("BasePos")
 					if typeof(bp) ~= "Vector3" then
-						bp = a.Position
+						bp = a.Position / sc
 						a:SetAttribute("BasePos", bp)
 					end
-					a.Position = (bp :: Vector3) * k
+					a.Position = (bp :: Vector3) * k * sc
 				end
 			end
 		end
@@ -1018,10 +1033,10 @@ function LookKit.shapeBody(char: Model, look: any)
 	if hum then
 		local baseHip = hum:GetAttribute("BaseHip")
 		if type(baseHip) ~= "number" then
-			baseHip = hum.HipHeight
+			baseHip = hum.HipHeight / sc
 			hum:SetAttribute("BaseHip", baseHip)
 		end
-		hum.HipHeight = (baseHip :: number) * tall
+		hum.HipHeight = (baseHip :: number) * tall * sc
 	end
 end
 
@@ -1034,7 +1049,7 @@ function LookKit.shapeLost(char: Model): boolean
 		local p = char:FindFirstChild(name)
 		if p and p:IsA("BasePart") then
 			local want = p:GetAttribute("ShapedSize")
-			if typeof(want) == "Vector3" and (p.Size - want).Magnitude > 0.01 then
+			if typeof(want) == "Vector3" and BodyShape.lost(p.Size, want, modelScale(char)) then
 				return true
 			end
 		end

@@ -4,6 +4,23 @@
 -- Rules live in Shared.ThrowMath; the server (ThrowService) and the client (ThrowClient, ThrowFx) read this.
 return {
 	reach = 10, -- the Grab prompt shows on the nearest liftable thing this close
+	-- a refused grab says why on screen (nate 2026-11-23: "grab button not wokring"; ThrowService.refuse, at most
+	-- one line every `gap` s); Studio also prints a [Grab] line with the reason key
+	refuse = {
+		gap = 1.2,
+		gone = "That's gone: grab something else",
+		busy = "Someone else has that",
+		hands = "Your hands are busy",
+		block = "Stop blocking to grab",
+		travel = "Can't grab while travelling",
+		stunned = "Can't grab while you're dazed",
+		weight = "Too heavy: Powerhouse heroes (or Awakened) lift that",
+		far = "Get closer to grab it",
+		run = "Not in a mission run: that belongs to the open city",
+		car = "That car is busy",
+		awake = "That robot is fighting back: stun it first",
+		big = "That robot is too big to lift",
+	},
 	liftTime = 0.3, -- seconds to raise it overhead (no throw before then)
 	carrySpeed = 0.8, -- you move at 80% while carrying (no flight boost)
 	carryMax = 8, -- after this long it is set down where you stand

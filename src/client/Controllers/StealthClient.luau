@@ -167,7 +167,7 @@ function StealthClient.init()
 			end
 		elseif action == "Cloak" then
 			StealthClient.cloak()
-		elseif action == "Catch" then
+		elseif action == "Catch" and not (ThrowClient.holding and ThrowClient.holding()) then
 			StealthClient.takedown()
 		elseif action == "Boost" and sneaking and MoveController.mode == "ground" then
 			StealthClient.setSneak(false) -- a sprint stands you up
