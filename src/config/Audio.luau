@@ -632,29 +632,18 @@ local Audio = {
 			hit = s("clickfast.wav", 0.56, 1.37, { range = 85, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.4, 0.77, { range = 60 }),
 		},
-		-- Gale (2026-11-23). PLACEHOLDER SOUND: no recording of its own yet (Lane B owns the sounds; the rows wanted are in
-		-- Decisions.md): it plays existing clips at its own pitch, every clip@pitch its own: a lunge's wind for casts, the
-		-- Space rift's hollow roar slowed for the funnel, Space's glassy hits pitched down to a buffet of air, a rising hum
+		-- Gale (2026-11-23). Own wind clips (Lane B, World atlas; AudioClips Gale*): the dart's flick for casts and hits,
+		-- the tornado's howl for the super, the pressure wall's rush for the charge
 		Gale = {
-			cast = s(
-				"swoosh.wav",
-				0.72,
-				1.4,
-				{ range = 100, vary = 0.06, clip = "lungeWind", clipPitch = 0.92 }
-			),
-			super = s(
-				"action_falling.mp3",
-				1.28,
-				0.5,
-				{ range = 300, clip = "Space_super", clipPitch = 0.62 }
-			),
+			cast = s("swoosh.wav", 0.72, 1.4, { range = 100, vary = 0.06, clip = "GaleGustDart_cast" }),
+			super = s("action_falling.mp3", 1.28, 0.5, { range = 300, clip = "GaleTornado_super" }),
 			hit = s(
 				"swoosh.wav",
 				0.56,
 				1.6,
 				{ range = 85, vary = 0.1, clip = "Space_hit", clipPitch = 0.72 }
 			),
-			charge = s("swoosh.wav", 0.4, 1.1, { range = 60, clip = "Space_charge", clipPitch = 1.3 }),
+			charge = s("swoosh.wav", 0.4, 1.1, { range = 60, clip = "GalePressureWall_cast" }),
 		},
 		Magnet = {
 			cast = s("swoosh.wav", 0.72, 0.83, { range = 100, vary = 0.06 }),
@@ -898,81 +887,50 @@ local Audio = {
 			hit = s("clickfast.wav", 0.72, 0.83, { range = 120, vary = 0.06 }),
 			done = s("action_jump_land.mp3", 1.2, 0.43, { range = 300, boom = true }),
 		},
-		-- Gale (2026-11-23). PLACEHOLDER SOUND: existing recordings at Gale's own pitches until Lane B mixes its own
-		-- (Decisions.md lists the rows wanted): a flicked dart of air, a jet's roar, a cyclone's whirl, a rising rush, a
-		-- wall of air, the vacuum's suck and its thump, a breeze, the funnel's howl and its collapse
+		-- Gale (2026-11-23). Own wind clips (Lane B, World atlas; AudioClips Gale*): a flicked dart of air, a jet's roar, a
+		-- cyclone's whirl, a rising rush, a wall of air, the vacuum's suck and its thump, a breeze, the funnel's howl
 		GustDart = {
-			cast = s(
-				"swoosh.wav",
-				0.56,
-				1.6,
-				{ range = 90, vary = 0.1, clip = "lungeWind", clipPitch = 1.31 }
-			),
-			hit = s(
-				"swoosh.wav",
-				0.48,
-				1.5,
-				{ range = 80, vary = 0.1, clip = "Space_hit", clipPitch = 1.12 }
-			),
+			cast = s("swoosh.wav", 0.56, 1.6, { range = 90, vary = 0.1, clip = "GaleGustDart_cast" }),
+			hit = s("swoosh.wav", 0.48, 1.5, { range = 80, vary = 0.1, clip = "GaleGustDart_hit" }),
 		},
 		JetStream = {
-			cast = s("swoosh.wav", 0.88, 0.9, { range = 140, clip = "Supersonic_cast", clipPitch = 0.86 }),
-			hit = s(
-				"swoosh.wav",
-				0.64,
-				1.1,
-				{ range = 100, vary = 0.08, clip = "lungeWind", clipPitch = 0.74 }
-			),
+			cast = s("swoosh.wav", 0.88, 0.9, { range = 140, clip = "GaleJetStream_cast" }),
+			hit = s("swoosh.wav", 0.64, 1.1, { range = 100, vary = 0.08, clip = "GaleJetStream_hit" }),
 		},
 		CalmEye = {
-			cast = s("swoosh.wav", 0.8, 0.8, { range = 140, clip = "Space_cast", clipPitch = 1.07 }),
-			hit = s(
-				"swoosh.wav",
-				0.56,
-				1.3,
-				{ range = 90, vary = 0.08, clip = "Mimic_hit", clipPitch = 1.21 }
-			),
+			cast = s("swoosh.wav", 0.8, 0.8, { range = 140, clip = "GaleCyclone_cast" }),
+			hit = s("swoosh.wav", 0.56, 1.3, { range = 90, vary = 0.08, clip = "GaleCyclone_hit" }),
 		},
 		Updraft = {
-			cast = s("swoosh.wav", 0.8, 1.2, { range = 140, clip = "Supersonic_cast", clipPitch = 1.12 }),
-			hit = s(
-				"swoosh.wav",
-				0.64,
-				1,
-				{ range = 100, vary = 0.08, clip = "Space_hit", clipPitch = 0.91 }
-			),
+			cast = s("swoosh.wav", 0.8, 1.2, { range = 140, clip = "GaleUpdraft_cast" }),
+			hit = s("swoosh.wav", 0.64, 1, { range = 100, vary = 0.08, clip = "GaleUpdraft_hit" }),
 		},
 		PressureFront = {
-			cast = s("swoosh.wav", 0.8, 1, { range = 140, clip = "lungeWind", clipPitch = 1.08 }),
+			cast = s("swoosh.wav", 0.8, 1, { range = 140, clip = "GalePressureWall_cast" }),
 			hit = s(
 				"action_jump_land.mp3",
 				0.72,
 				1.2,
-				{ range = 110, vary = 0.08, clip = "Bassquake_hit", clipPitch = 1.34 }
+				{ range = 110, vary = 0.08, clip = "GalePressureWall_hit" }
 			),
 		},
 		LowPressure = {
-			cast = s("swoosh.wav", 0.72, 0.7, { range = 140, clip = "Space_cast", clipPitch = 0.83 }),
-			hit = s(
-				"clickfast.wav",
-				0.56,
-				0.9,
-				{ range = 90, vary = 0.08, clip = "Sound_hit", clipPitch = 0.77 }
-			),
+			cast = s("swoosh.wav", 0.72, 0.7, { range = 140, clip = "GaleVacuum_cast" }),
+			hit = s("clickfast.wav", 0.56, 0.9, { range = 90, vary = 0.08, clip = "GaleVacuum_hit" }),
 			done = s(
 				"action_jump_land.mp3",
 				1.12,
 				0.8,
-				{ range = 200, boom = true, clip = "Bassquake_done", clipPitch = 1.27 }
+				{ range = 200, boom = true, clip = "GaleVacuum_hit", clipPitch = 0.82 }
 			),
 		},
 		FairWind = {
-			cast = s("swoosh.wav", 0.72, 1.3, { range = 120, clip = "lungeWind", clipPitch = 1.19 }),
+			cast = s("swoosh.wav", 0.72, 1.3, { range = 120, clip = "GaleTailwind_cast" }),
 			hit = s(
 				"swoosh.wav",
 				0.48,
 				1.4,
-				{ range = 80, vary = 0.1, clip = "Supersonic_hit", clipPitch = 1.23 }
+				{ range = 80, vary = 0.1, clip = "GaleTailwind_cast", clipPitch = 0.82 }
 			),
 		},
 		HowlingFunnel = {
@@ -980,19 +938,14 @@ local Audio = {
 				"action_falling.mp3",
 				1.2,
 				0.45,
-				{ range = 300, boom = true, clip = "Space_super", clipPitch = 0.51 }
+				{ range = 300, boom = true, clip = "GaleTornado_super" }
 			),
-			hit = s(
-				"swoosh.wav",
-				0.72,
-				0.8,
-				{ range = 120, vary = 0.06, clip = "Bassquake_hit", clipPitch = 0.86 }
-			),
+			hit = s("swoosh.wav", 0.72, 0.8, { range = 120, vary = 0.06, clip = "GaleTornado_hit" }),
 			done = s(
 				"action_jump_land.mp3",
 				1.2,
 				0.42,
-				{ range = 300, boom = true, clip = "Bassquake_super", clipPitch = 0.58 }
+				{ range = 300, boom = true, clip = "GaleTornado_hit", clipPitch = 0.82 }
 			),
 		},
 		-- the original eleven paths' supers (the distinctness pass, 2026-11-21): each its own sound, a boom that
