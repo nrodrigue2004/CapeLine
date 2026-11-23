@@ -560,6 +560,9 @@ end
 -- with one tap"): the minutes away since the last leave make a haul; a COLLECT card banks it. A haul
 -- nobody tapped is banked anyway when the player leaves, so it is never lost.
 local hauls: { [Player]: number } = {}
+-- (polish pass 7) the hero whose droneAt the waiting haul was counted from: it is cleared only once the haul is
+-- banked, so a server that stops before the tap (or before the leave) loses nothing; the next join counts it again
+local haulChar: { [Player]: any } = {}
 
 local function collect(player: Player, given: any?)
 	local credits = hauls[player]
@@ -568,6 +571,11 @@ local function collect(player: Player, given: any?)
 		return
 	end
 	hauls[player] = nil
+	local from = haulChar[player]
+	haulChar[player] = nil
+	if from and from.hq then
+		from.hq.droneAt = 0 -- banked: the time away is spent
+	end
 	profile.currency.banked += credits
 	local hero = HeroService.get(player)
 	if hero then
@@ -581,20 +589,29 @@ local function collect(player: Player, given: any?)
 end
 
 local function drones(player: Player, profile: any)
+	-- a haul still waiting from another hero on this account (a switch or a Legacy restart) is banked first, so
+	-- the same time away is never counted twice
+	if hauls[player] and haulChar[player] ~= ProfileSchema.active(profile) then
+		collect(player, profile)
+	elseif hauls[player] then
+		return -- this hero's haul is already waiting for its tap
+	end
 	local c = ProfileSchema.active(profile)
 	local at = c.hq.droneAt
-	c.hq.droneAt = 0
 	if at <= 0 then
 		return
 	end
 	local credits = HqRules.drones(Config, c.hq.level, os.time() - at)
 	if credits > 0 then
-		hauls[player] = (hauls[player] or 0) + credits
+		hauls[player] = credits
+		haulChar[player] = c
 		Net.fire(
 			"DronesReady",
 			player,
 			{ credits = hauls[player], minutes = math.floor((os.time() - at) / 60) }
 		)
+	else
+		c.hq.droneAt = 0
 	end
 end
 

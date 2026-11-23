@@ -493,6 +493,84 @@ function AbilityRules.validate(config: any, hero: HeroView, loadout: Loadout): (
 	return true, nil
 end
 
+-- (polish pass 7, 2026-11-23) A saved loadout with its bad picks taken out (a skill no longer learned, a path no
+-- longer open, past the slots or the points budget, a super not learned), the rest kept in their order. On join a
+-- loadout with one borrowed skill trimmed used to be refused whole, so the hero met the starter kit with every other
+-- pick gone. Returns nil only when the path itself is wrong.
+function AbilityRules.repairLoadout(config: any, hero: HeroView, loadout: Loadout): Loadout?
+	local A = config.Abilities
+	local main = hero.startSet or A.defaultLoadout.set
+	if loadout.set ~= main then
+		return nil
+	end
+	local skills = {}
+	local cap = AbilityRules.skillSlots(config, hero.level)
+	local pts = 0
+	for _, id in loadout.skills do
+		local row = A.list[id]
+		local ok = row ~= nil
+			and row.slot == "skill"
+			and not table.find(skills, id)
+			and #skills < cap
+			and (row.set == main or AbilityRules.pathOwned(config, row.set, hero.paths))
+			and AbilityRules.setUnlocked(config, hero.level, row.set, hero.startSet, hero.paths)
+			and (hero.ranks[id] or 0) >= 1
+			and pts + row.pts <= A.loadoutCap
+		if ok then
+			table.insert(skills, id)
+			pts += row.pts
+		end
+	end
+	local super = loadout.super
+	if super then
+		local row = A.list[super]
+		if
+			not row
+			or row.slot ~= "super"
+			or row.set ~= main
+			or not AbilityRules.superUnlocked(config, hero.level)
+			or (hero.ranks[super] or 0) < 1
+		then
+			super = nil
+		end
+	end
+	return { set = main, basic = AbilityRules.basicOf(config, main), skills = skills, super = super }
+end
+
+-- (polish pass 7) A respec's ranks: the main path's starters, plus every skill and super slotted in a loadout kept
+-- at rank 1, so no slot stands empty after a respec (the old respec unlearned them: a level 30 hero walked out of the
+-- safehouse with two skills and no super). Ranks above 1 and every mod come back as points and Credits. The rank 1
+-- learn cost of the kept picks stays spent (AbilityService refunds creditsSpent(old) - creditsSpent(kept)). Weapon
+-- skills go back to their Mastery rank 1 (AbilityRules.weaponRank).
+function AbilityRules.respecKeep(
+	config: any,
+	hero: HeroView,
+	loadouts: { Loadout }
+): ({ [string]: number }, { Loadout })
+	local main = hero.startSet or config.Abilities.defaultLoadout.set
+	local ranks, starterLoadout = AbilityRules.starter(config, main)
+	for _, l in loadouts do
+		for _, id in (l.skills or {}) :: { string } do
+			if (hero.ranks[id] or 0) >= 1 then
+				ranks[id] = math.max(ranks[id] or 0, 1)
+			end
+		end
+		if l.super and (hero.ranks[l.super] or 0) >= 1 then
+			ranks[l.super] = math.max(ranks[l.super] or 0, 1)
+		end
+	end
+	local view = table.clone(hero) :: any
+	view.ranks = ranks
+	local out = {}
+	for i, l in loadouts do
+		out[i] = AbilityRules.repairLoadout(config, view, l) or table.clone(starterLoadout)
+	end
+	if #out == 0 then
+		out[1] = starterLoadout
+	end
+	return ranks, out
+end
+
 -- A new hero's ranks and loadout for a primary set
 function AbilityRules.starter(config: any, set: string): ({ [string]: number }, Loadout)
 	local ranks = {}

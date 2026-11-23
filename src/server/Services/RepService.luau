@@ -25,7 +25,6 @@ local EventService = require(script.Parent.EventService)
 local SideQuestService = require(script.Parent.SideQuestService)
 local StoryService = require(script.Parent.StoryService)
 local NewsService = require(script.Parent.NewsService)
-local HeroService = require(script.Parent.HeroService)
 local HqService = require(script.Parent.HqService)
 
 local RepService = {}
@@ -106,9 +105,9 @@ function RepService.init()
 	local E = R.earn
 	IncidentService.Cleared:Connect(function(inc: any)
 		for heroId in inc.helpers or {} do
-			local h = HeroService.byId(heroId)
-			if h and h.player then
-				RepService.add(h.player, E.incident)
+			local player = IncidentService.paidPlayer(inc, heroId)
+			if player then
+				RepService.add(player, E.incident)
 			end
 		end
 	end)

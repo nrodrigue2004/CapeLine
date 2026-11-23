@@ -115,7 +115,7 @@ return function(T: any)
 		local hs = fs.readFile("src/server/Services/HeroService.luau")
 		check(string.find(hs, 'row.set == "Weapon"', 1, true) ~= nil, "a rejoin keeps weapon ranks")
 		check(
-			string.find(hs, "cross <= (Config.Abilities.crossMax or 0)", 1, true) ~= nil,
+			string.find(hs, "open = cross < (Config.Abilities.crossMax or 0)", 1, true) ~= nil, -- (polish pass 7: kept ones count)
 			"a rejoin keeps 2 cross skills"
 		)
 	end)
