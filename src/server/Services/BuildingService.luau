@@ -61,6 +61,7 @@ local records: { [number]: any } = {}
 local flags: { [number]: { { part: BasePart, collide: boolean, query: boolean } } } = {}
 local droneJobs: { { number } } = {} -- drone id, building id, seconds left: sent with the next diff
 local clashes: { [number]: { number } } = {} -- hero id -> clash times
+local clashSweep = 0
 local impactTimes: { number } = {}
 
 -- wrecked: no collision or queries (Collapsed); open: queries off only (Damaged: shots pass its holes)
@@ -214,6 +215,16 @@ function BuildingService.clash(hero: any, at: Vector3, from: Vector3): Vector3?
 		return nil
 	end
 	local now = os.clock()
+	-- (polish pass 6, leaks) every hero who ever clashed kept a list here for the server's life: lists with nothing in
+	-- the window go, at most every 30 s
+	if now >= clashSweep then
+		clashSweep = now + 30
+		for id, l in clashes do
+			if #l == 0 or now - l[#l] > D.clash.window then
+				clashes[id] = nil
+			end
+		end
+	end
 	local list = clashes[hero.id] or {}
 	clashes[hero.id] = list
 	for i = #list, 1, -1 do

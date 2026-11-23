@@ -177,7 +177,13 @@ local PREDICTED =
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function skipList(): { Instance }
+-- (polish pass 6, perf) kept SKIP_KEEP s, and the aim's params take it only when it is a new list (the aim and the
+-- leap's land check rebuilt it and copied it into the params every ray, every frame a key was held)
+local SKIP_KEEP = 0.25
+local skipKept: { Instance }? = nil
+local skipAt = -math.huge
+local skipSetOn: { Instance }? = nil
+local function freshSkip(): { Instance }
 	local skip = {}
 	for _, name in { "Fx", "Enemies", "MoveFx", "LoadBots", "AbilityParts", "HqDecor" } do
 		local inst = Workspace:FindFirstChild(name)
@@ -189,6 +195,24 @@ local function skipList(): { Instance }
 		table.insert(skip, player.Character)
 	end
 	return skip
+end
+local function skipList(): { Instance }
+	local now = os.clock()
+	if
+		not skipKept
+		or now - skipAt >= SKIP_KEEP
+		or (player.Character and not table.find(skipKept, player.Character))
+	then
+		skipKept, skipAt = freshSkip(), now
+	end
+	return skipKept :: { Instance }
+end
+local function skipRays()
+	local list = skipList()
+	if skipSetOn ~= list then
+		skipSetOn = list
+		rayParams.FilterDescendantsInstances = list
+	end
 end
 
 -- 0 when ready, 1 right after use (HUD sweeps)
@@ -289,7 +313,7 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 	if bestPos then
 		return bestPos, bestId, bestPos
 	end
-	rayParams.FilterDescendantsInstances = skipList()
+	skipRays()
 	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * 400, rayParams)
 	local point = if hit then hit.Position else ray.Origin + ray.Direction.Unit * 400
 	return point, 0, nil
@@ -299,7 +323,7 @@ end
 CombatClient.aimAt = aim
 
 local function rayDist(from: Vector3, dir: Vector3, max: number): number
-	rayParams.FilterDescendantsInstances = skipList()
+	skipRays()
 	local hit = Workspace:Raycast(from, dir * max, rayParams)
 	return if hit then (hit.Position - from).Magnitude else max
 end
