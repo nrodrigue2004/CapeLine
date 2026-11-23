@@ -2521,6 +2521,9 @@ return {
 		brake = { from = 80, to = 25, within = 0.5, gap = 1, push = 0.04 },
 		skim = { speed = 70, height = 9, every = 0.12, ring = 14 },
 		apex = { rise = 55 },
+		-- the cloud punch (865): crossing City.ceilingCloudY within `band` studs at `vy`+ studs/s up or down, Clouds
+		-- cover `minCover`+: a white wash `alpha` x cover, gone in `time` s, at most every `gap` s
+		cloud = { band = 40, vy = 40, minCover = 0.3, alpha = 0.75, time = 0.6, gap = 2 },
 		ghosts = { speed = 120, every = 0.07, max = 5, life = 0.28, alpha = 0.55, color = { 190, 225, 255 } },
 	},
 }

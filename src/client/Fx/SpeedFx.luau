@@ -13,6 +13,7 @@
 -- * brake: flight slowing from `from` to under `to` within `within` s puffs a ring ahead (863)
 -- * skim: flying fast low over water throws a spray ring at the surface and splashes (864)
 -- * ghosts: past `speed` the body leaves fading afterimages (866; medium and high presets)
+-- * cloud: crossing the cloud layer fast washes the view white, by the Clouds' cover (865)
 -- * apex: a leap or a swing's fling that rose at `rise`+ studs/s hangs a beat at its top (867, camera.beat.apex)
 -- Changes nothing about movement.
 
@@ -283,6 +284,33 @@ waterParams.IgnoreWater = false
 
 local fastAt, lastBrake, lastGhost, lastSkim, lastDive = -99, -99, -99, -99, -99
 local peakVy, prevVy = 0, 0
+local lastCloud = -99
+local mistFrame: Frame? = nil
+local function mist(cover: number)
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	if not gui then
+		return
+	end
+	if not mistFrame or not mistFrame.Parent then
+		local sg = Instance.new("ScreenGui")
+		sg.Name = "CloudMist"
+		sg.IgnoreGuiInset = true
+		sg.ResetOnSpawn = false
+		sg.DisplayOrder = -5 -- under the HUD
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromScale(1, 1)
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = Color3.fromRGB(245, 248, 255)
+		f.BackgroundTransparency = 1
+		f.Parent = sg
+		sg.Parent = gui
+		mistFrame = f
+	end
+	local f = mistFrame :: Frame
+	f.BackgroundTransparency = 1 - S.cloud.alpha * cover
+	TweenService:Create(f, TweenInfo.new(S.cloud.time, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+		:Play()
+end
 local function stepMoves(now: number)
 	local v = MoveController.velocity
 	local speed = v.Magnitude
@@ -347,6 +375,25 @@ local function stepMoves(now: number)
 		FinisherFx.beat("apex")
 	end
 	prevVy = v.Y
+	-- punching through the cloud layer (865): crossing City.ceilingCloudY fast, a white mist washes the view,
+	-- scaled by the Clouds' cover (WeatherFx eases it per weather), none under `minCover`
+	local CL = S.cloud
+	local y = root.Position.Y
+	local cloudY = Config.City.ceilingCloudY
+	if
+		cloudY
+		and math.abs(v.Y) >= CL.vy
+		and math.abs(y - cloudY) <= CL.band
+		and now - lastCloud >= CL.gap
+	then
+		local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
+		local cover = if clouds and clouds.Enabled then clouds.Cover else 0
+		if cover >= CL.minCover then
+			lastCloud = now
+			mist(math.clamp(cover, 0, 1))
+			flash = 1
+		end
+	end
 	-- afterimages
 	local G = S.ghosts
 	if speed >= G.speed and QualityController.name ~= "low" and now - lastGhost >= G.every and char then
