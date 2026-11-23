@@ -564,6 +564,13 @@ function DevPanel.init()
 		b.Text = if passPaths then "Pass paths: on" else "Pass paths: off"
 		Net.send("DevCommand", "passpaths", if passPaths then 1 else 0)
 	end)
+	local eventChains = false
+	add("Event chains: schedule", function(b)
+		-- the free event chains (2026-11-23, EL 873): open Gale Warning now, or back to the Hero Pass schedule
+		eventChains = not eventChains
+		b.Text = if eventChains then "Event chains: open" else "Event chains: schedule"
+		Net.send("DevCommand", "eventchains", if eventChains then 1 else 0)
+	end)
 	local keys = ShopRules.keys(Config)
 	local buyIdx = 1
 	add("Buy " .. keys[1], function(b)

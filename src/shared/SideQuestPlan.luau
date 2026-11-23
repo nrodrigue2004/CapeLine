@@ -13,6 +13,10 @@
 --   "both" goal for a shared step) and the group moves on when every side present has finished.
 -- * Pay: a step pays a share of a contract at the hero's level (Config.SideQuests.pay); the chain's end its
 --   reward share and one cosmetic or title.
+-- * Free event chains (layer "event", 2026-11-23, EL 873): `event = { path, lastSeason? }` opens a chain once the Hero
+--   Pass season that held that power path's free tier is over (eventOpen; Config.SideQuests.events.early opens
+--   it now), `replay` lets a finished one be played again; the finale gives the path (eventPrize, never twice:
+--   profile.pass.paths, no save change), and a hero who already owns it (or finished it) plays for Credits only.
 
 local ProfileSchema = if script
 	then require(script.Parent.ProfileSchema)
@@ -379,19 +383,25 @@ function SideQuestPlan.pinned(Config: any, c: any): (any?, number?)
 end
 
 -- Unlock state of a chain for a hero: "done", "active" (in progress), "open" (may be accepted) or "locked",
--- with the reason a locked one is locked ("level", "story", "after", "origin", "side") and its number
+-- with the reason a locked one is locked ("level", "story", "after", "origin", "side", "season": an event
+-- chain before its season is over) and its number. now: os.time() unless given (tests)
 function SideQuestPlan.state(
 	Config: any,
 	c: any,
 	chain: any,
 	level: number,
-	side: string
+	side: string,
+	now: number?
 ): (string, string?, any)
 	if SideQuestPlan.isDone(c, chain) then
 		return "done", nil, nil
 	end
 	if SideQuestPlan.stepOf(c, chain) then
 		return "active", nil, nil
+	end
+	-- a free event chain waits for its season to end (2026-11-23): n is the season that has to be over
+	if chain.event and not SideQuestPlan.eventOpen(Config, chain, now) then
+		return "locked", "season", SideQuestPlan.eventSeason(Config, chain)
 	end
 	local u = chain.unlock or {}
 	if u.side and u.side ~= side then
@@ -426,6 +436,9 @@ function SideQuestPlan.accept(
 	fromJournal: boolean?
 ): (boolean, string?)
 	local st, why = SideQuestPlan.state(Config, c, chain, level, side)
+	if st == "done" and SideQuestPlan.canReplay(Config, chain) then
+		st = "open" -- (2026-11-23) a finished event chain is played again, for Credits only
+	end
 	if st ~= "open" then
 		return false, why or st
 	end
@@ -495,12 +508,22 @@ function SideQuestPlan.reset(c: any, chain: any)
 end
 
 -- The Journal's rows: every visible chain with its state, step, steps and lock reason
-function SideQuestPlan.journal(Config: any, c: any, level: number, side: string, devOn: boolean): { any }
+-- (2026-11-23) owned: the power paths the account owns (PassRules.ownedPaths), so an event chain whose path is
+-- owned reads as a replay; an event chain before its season stays hidden
+function SideQuestPlan.journal(
+	Config: any,
+	c: any,
+	level: number,
+	side: string,
+	devOn: boolean,
+	owned: { [string]: boolean }?
+): { any }
 	local rows = {}
 	for _, chain in Q(Config).chains do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
-			if why ~= "side" and why ~= "origin" then -- a line for another side or origin stays hidden
+			-- a line for another side or origin stays hidden, and so does an event that has not begun
+			if why ~= "side" and why ~= "origin" and why ~= "season" then
 				table.insert(rows, {
 					bit = chain.bit,
 					state = st,
@@ -511,6 +534,10 @@ function SideQuestPlan.journal(Config: any, c: any, level: number, side: string,
 					after = if why == "after" then n else nil,
 					-- (2026-11-22) who gives it to this hero now (The Last Partner after Lodestar is gone)
 					giver = SideQuestPlan.giverOf(Config, chain, c.story),
+					-- (2026-11-23) an event chain played again or with its path owned: Credits only
+					replay = if chain.event and (st == "done" or st == "open" or st == "active")
+						then SideQuestPlan.isReplay(Config, chain, c, owned) or nil
+						else nil,
 				})
 			end
 		end
@@ -518,8 +545,8 @@ function SideQuestPlan.journal(Config: any, c: any, level: number, side: string,
 	return rows
 end
 
--- What the giver does on Talk: the chain to resume, else the first to start, else nil. kind: "resume",
--- "offer" or "none" (the giver has nothing for this hero now)
+-- What the giver does on Talk: the chain to resume, else the first to start, else a finished event chain to play
+-- again, else nil. kind: "resume", "offer", "replay" (2026-11-23) or "none" (the giver has nothing for this hero now)
 function SideQuestPlan.talkPick(
 	Config: any,
 	c: any,
@@ -528,7 +555,7 @@ function SideQuestPlan.talkPick(
 	side: string,
 	devOn: boolean
 ): (any?, string)
-	local open = nil
+	local open, again = nil, nil
 	for _, chain in SideQuestPlan.byGiver(Config, giver, c) do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st = SideQuestPlan.state(Config, c, chain, level, side)
@@ -536,11 +563,16 @@ function SideQuestPlan.talkPick(
 				return chain, "resume"
 			elseif st == "open" and not open then
 				open = chain
+			elseif st == "done" and not again and SideQuestPlan.canReplay(Config, chain) then
+				again = chain -- (2026-11-23) a finished event chain, offered again ("replay") when nothing is new
 			end
 		end
 	end
 	if open then
 		return open, "offer"
+	end
+	if again then
+		return again, "replay"
 	end
 	return nil, "none"
 end
@@ -560,7 +592,7 @@ function SideQuestPlan.giverWhy(
 	for _, chain in SideQuestPlan.byGiver(Config, giver, c) do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
-			if st == "locked" and why ~= "side" and why ~= "origin" then
+			if st == "locked" and why ~= "side" and why ~= "origin" and why ~= "season" then
 				return why, n
 			end
 			if st ~= "locked" then
@@ -575,6 +607,100 @@ function SideQuestPlan.giverWhy(
 		return "done", nil
 	end
 	return nil, nil
+end
+
+---------------------------------------------------------------------------
+-- Free event chains (missions lane 2026-11-23, Everything Left 873)
+---------------------------------------------------------------------------
+-- nate's pick: after Hero Pass season 2 (Riptide) ends, players who missed its free Gale tier earn the Gale path
+-- in a later free event, never sold. An event chain names the path (`event.path`, one of Config.Abilities
+-- .passPaths); it opens once the season that held that path is over (Config.Pass's schedule) and stays open unless
+-- `event.lastSeason` names its last season. Config.SideQuests.events.early opens every event chain now (testing).
+
+local function passRules(): any
+	-- (required here, not at the top: PassRules requires CreatorRules, which requires this module)
+	return if script then require((script :: any).Parent.PassRules) else (require :: any)("./PassRules")
+end
+
+-- The season whose end opens this event chain (the pass season that held its path), or nil
+function SideQuestPlan.eventSeason(Config: any, chain: any): number?
+	local ev = chain and chain.event
+	local gate = Config.Abilities and Config.Abilities.passPaths
+	return if type(ev) == "table" and gate then gate[ev.path] else nil
+end
+
+-- Is this chain open now? Every chain that is not an event chain is. now: os.time() unless given.
+function SideQuestPlan.eventOpen(Config: any, chain: any, now: number?): boolean
+	local ev = chain and chain.event
+	if type(ev) ~= "table" then
+		return true
+	end
+	local E = Q(Config).events
+	if E and E.early then
+		return true
+	end
+	local after = SideQuestPlan.eventSeason(Config, chain)
+	if not after then
+		return false
+	end
+	local season = passRules().season(Config.Pass, now or os.time())
+	return season > after and (ev.lastSeason == nil or season <= ev.lastSeason)
+end
+
+-- Does this giver stand now? An event giver (`event = true`) only while one of its chains is open; every other
+-- giver always
+function SideQuestPlan.giverOpen(Config: any, giverId: string, now: number?): boolean
+	local g = Q(Config).givers[giverId]
+	if not (g and g.event) then
+		return g ~= nil
+	end
+	for _, chain in Q(Config).chains do
+		if chain.giver == giverId and SideQuestPlan.eventOpen(Config, chain, now) then
+			return true
+		end
+	end
+	return false
+end
+
+-- May this finished chain be played again now?
+function SideQuestPlan.canReplay(Config: any, chain: any, now: number?): boolean
+	return chain.replay == true and SideQuestPlan.eventOpen(Config, chain, now)
+end
+
+-- Does the account own this event chain's power path? (owned: PassRules.ownedPaths, or the profile itself)
+function SideQuestPlan.ownsPrize(Config: any, chain: any, owned: any): boolean
+	local ev = chain and chain.event
+	if type(ev) ~= "table" or type(owned) ~= "table" then
+		return false
+	end
+	if owned.pass ~= nil then
+		owned = passRules().ownedPaths(Config, owned) -- a profile
+	end
+	return owned[ev.path] == true
+end
+
+-- Is this hero's run of an event chain a replay (Credits only)? Finished on this hero, or its path already owned.
+function SideQuestPlan.isReplay(Config: any, chain: any, c: any, owned: any): boolean
+	if not (chain and chain.event) then
+		return false
+	end
+	return SideQuestPlan.isDone(c, chain) or SideQuestPlan.ownsPrize(Config, chain, owned)
+end
+
+-- Give an event chain's power path to the profile, once ever. Returns the path given, or nil (owned already, or
+-- not an event chain).
+function SideQuestPlan.eventPrize(Config: any, chain: any, profile: any): string?
+	local ev = chain and chain.event
+	if type(ev) ~= "table" or type(profile) ~= "table" or type(profile.pass) ~= "table" then
+		return nil
+	end
+	if SideQuestPlan.ownsPrize(Config, chain, profile) then
+		return nil
+	end
+	if passRules().give(Config, profile, { kind = "path", v = ev.path }) then
+		return ev.path
+	end
+	return nil
 end
 
 ---------------------------------------------------------------------------
@@ -848,7 +974,13 @@ function SideQuestPlan.allDone(Config: any, c: any): boolean
 	local any = false
 	for _, chain in Q(Config).chains do
 		local u = chain.unlock or {}
-		if not chain.dev and (not u.side or u.side == c.side) and (not u.origin or u.origin == c.origin) then
+		-- (an event chain is not needed: it may not be open yet, 2026-11-23)
+		if
+			not chain.dev
+			and not chain.event
+			and (not u.side or u.side == c.side)
+			and (not u.origin or u.origin == c.origin)
+		then
 			if type(sq.done) ~= "table" or not Bits.get(sq.done, chain.bit) then
 				return false
 			end
@@ -1098,6 +1230,10 @@ local function checkGoal(
 	if goal.range and (type(goal.range) ~= "table" or goal.range[1] > goal.range[2]) then
 		no("range")
 	end
+	-- (2026-11-23, Gale Warning) a goal may hold a weather on its members' devices while it runs (Fx.WeatherFx)
+	if goal.weather ~= nil and not (Config.Weather and Config.Weather.kinds[goal.weather]) then
+		no("weather " .. tostring(goal.weather))
+	end
 end
 
 local function checkLine(Config: any, line: any, where: string, bad: { string }, sides: { string }?)
@@ -1258,7 +1394,40 @@ function SideQuestPlan.checkChain(Config: any, chain: any, ids: { [string]: any 
 		no("villain name card (name and title)")
 	end
 	checkReward(Config, chain.reward, where, bad)
-	for _, key in { "offer", "resume", "done" } do
+	-- (2026-11-23, EL 873) a free event chain: its layer, a Hero Pass power path as the prize, a giver that stands
+	-- only while it is open, a replay line when it may be played again, and its closing scene
+	if chain.layer == "event" or chain.event ~= nil then
+		local ev = chain.event
+		local gate = Config.Abilities and Config.Abilities.passPaths
+		if chain.layer ~= "event" or type(ev) ~= "table" then
+			no("an event chain has layer event and an event table")
+		elseif not (gate and gate[ev.path]) then
+			no("event path " .. tostring(ev.path) .. " is not a Hero Pass path")
+		elseif
+			ev.lastSeason ~= nil and (type(ev.lastSeason) ~= "number" or ev.lastSeason <= gate[ev.path])
+		then
+			no("event lastSeason comes after the path's season")
+		end
+		if giver and giver.event ~= true then
+			no("an event chain's giver is an event giver")
+		end
+		if chain.replay ~= nil and chain.replay ~= true then
+			no("replay")
+		end
+	elseif giver and giver.event then
+		no("an event giver gives only event chains")
+	end
+	if chain.doneScene ~= nil then
+		local sc = Config.Cinema.scenes[chain.doneScene]
+		if not sc or not sc.client then
+			no("doneScene " .. tostring(chain.doneScene) .. " (a device scene)")
+		end
+	end
+	local keys = { "offer", "resume", "done" }
+	if chain.replay then
+		table.insert(keys, "replay")
+	end
+	for _, key in keys do
 		local l = chain.lines and chain.lines[key]
 		if not l then
 			no("giver line " .. key)

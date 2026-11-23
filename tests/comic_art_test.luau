@@ -80,8 +80,11 @@ return function(T: any)
 			end
 			for _, key in ComicArt.portraitKeys(Config) do
 				local has = A.portraits[key] ~= nil or A.aliases[key] ~= nil
-				-- the Dev panel's test giver alone keeps the drawn portrait
-				check(has or key == "SampleGiver", key .. " has a rendered portrait")
+				-- the Dev panel's test giver keeps the drawn portrait, and so does a speaker or giver marked
+				-- drawnPortrait (PLACEHOLDER ART until the next art/panels pass renders it: Gale Warning's two, 2026-11-23)
+				local row = Config.Story.guides.speakers[key] or Config.SideQuests.givers[key]
+				local drawn = type(row) == "table" and row.drawnPortrait == true
+				check(has or drawn or key == "SampleGiver", key .. " has a rendered portrait")
 				local p = ComicArt.portrait(Config, key)
 				local sheet = has and A.sheets[(A.portraits[A.aliases[key] or key])[1]]
 				if sheet and sheet ~= 0 then

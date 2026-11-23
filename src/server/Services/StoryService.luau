@@ -21,6 +21,7 @@ local GearMath = require(Shared:WaitForChild("GearMath"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
 local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
+local PassRules = require(Shared:WaitForChild("PassRules"))
 local RunService = game:GetService("RunService")
 
 local DataService = require(script.Parent.DataService)
@@ -266,7 +267,9 @@ function StoryService.send(player: Player)
 			c,
 			hero.level,
 			StoryService.side(player),
-			StoryService.devChains()
+			StoryService.devChains(),
+			-- (2026-11-23) the account's power paths: a free event chain whose path is owned reads as a replay
+			PassRules.ownedPaths(Config, DataService.get(player))
 		),
 	})
 end

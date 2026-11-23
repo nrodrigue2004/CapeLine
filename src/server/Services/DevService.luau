@@ -711,6 +711,13 @@ local commands: { [string]: (player: Player, hero: any, value: number) -> () } =
 		HeroService.sendState(hero)
 		DataService.changed(player)
 	end,
+	-- the free event chains (2026-11-23, EL 873): eventchains 1 opens them now (Config.SideQuests.events.early, as if
+	-- their season had ended: Gale Warning's giver steps out at BHN 24), 0 goes back to the Hero Pass schedule
+	eventchains = function(player, _, on)
+		Config.SideQuests.events.early = on ~= 0
+		SideQuestService.placeEventGivers()
+		StoryService.changed(player)
+	end,
 	pieces = function(player)
 		local profile = DataService.get(player)
 		if profile then

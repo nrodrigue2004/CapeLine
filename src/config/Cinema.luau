@@ -1091,6 +1091,97 @@ return {
 		fanMailStory = { bit = 242, client = true, seconds = 14, comic = "fanMailStory" },
 		ghostFerryStory = { bit = 243, client = true, seconds = 14, comic = "ghostFerryStory" },
 		showstopperStory = { bit = 244, client = true, seconds = 14, comic = "showstopperStory" },
+		-- Gale Warning (the free event chain, missions lane 2026-11-23, EL 873; Cinema.wideBits 174 to 176, after the
+		-- character lines' 160 to 173): the dead-calm city at the weather desk, Captain Squall stepping up before
+		-- the finale, and the wind coming home to the hero once he falls (the chain's doneScene)
+		galeStill = {
+			bit = 174,
+			client = true,
+			seconds = 10,
+			shots = {
+				{
+					kind = "dolly",
+					t0 = 0,
+					t1 = 5,
+					from = { 0, 12, 26 },
+					to = { 0, 40, 46 },
+					at = { 0, 4, 0 },
+					at2 = { 0, 30, -80 },
+				},
+				{ kind = "cut", t0 = 5, t1 = 10, from = { -24, 50, 20 }, at = { 40, 46, -120 } },
+			},
+			lines = {
+				{
+					at = 0.4,
+					who = "WeatherDesk",
+					text = "Brightharbor, this is your weather. There isn't any. Not a breath for seven days.",
+				},
+				{
+					at = 5.4,
+					who = "patch",
+					text = "Look at the roofs. Those tin cans are pulling the sky in like a drain.",
+				},
+			},
+		},
+		squallRises = {
+			bit = 175,
+			client = true,
+			seconds = 8,
+			shots = {
+				{ kind = "cut", t0 = 0, t1 = 3, from = { 12, 4, 16 }, at = { 0, 7, 0 } },
+				{
+					kind = "orbit",
+					t0 = 3,
+					t1 = 8,
+					radius = 20,
+					height = 6,
+					yaw0 = -0.4,
+					yaw1 = 1.2,
+					lift = 5,
+				},
+			},
+			lines = {
+				{
+					at = 0.3,
+					who = "squall",
+					text = "CAPTAIN SQUALL, WEATHER COLLECTION. YOUR BREEZE IS NOW COMPANY PROPERTY.",
+				},
+				{
+					at = 4,
+					who = "WeatherDesk",
+					text = "That tank on his back is humming like a hurricane. Crack it open!",
+				},
+			},
+		},
+		galeGift = {
+			bit = 176,
+			client = true,
+			seconds = 10,
+			shots = {
+				{ kind = "orbit", t0 = 0, t1 = 6, radius = 16, height = 4, yaw0 = 0, yaw1 = 2.2, lift = 6 },
+				{
+					kind = "dolly",
+					t0 = 6,
+					t1 = 10,
+					from = { 0, 6, 18 },
+					to = { 0, 30, 36 },
+					at = { 0, 4, 0 },
+					at2 = { 0, 26, -60 },
+				},
+			},
+			lines = {
+				{
+					at = 0.4,
+					who = "WeatherDesk",
+					text = "Every flag in the city just snapped straight! And look, the wind is curling round YOU.",
+				},
+				{
+					at = 5.6,
+					who = "patch",
+					text = "A whole season of wind, and it picked you. Brightharbor has a new forecast, kid.",
+				},
+			},
+		},
 		galeChallenge = {
 			bit = 201,
 			client = true,

@@ -4823,6 +4823,61 @@
     "title": "Queen Of Maple Close"
   },
   {
+    "bit": 89,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        110,
+        30,
+        40
+      ],
+      [
+        240,
+        200,
+        90
+      ],
+      [
+        255,
+        215,
+        90
+      ]
+    ],
+    "group": "villains",
+    "id": "CaptainSquall",
+    "kind": "Captain",
+    "name": "CAPTAIN SQUALL",
+    "title": "THE WIND THIEF"
+  },
+  {
     "bit": 1,
     "boss": "RustjawPrime",
     "bossArt": {

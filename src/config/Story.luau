@@ -6911,6 +6911,22 @@ return {
 					extras = { "mask" },
 				},
 			},
+			-- Gale Warning's villain (the free event, 2026-11-23, EL 873): a weather-crew robot officer that bottles the
+			-- city's wind; talks in capitals like the other machines
+			squall = {
+				name = "CAPTAIN SQUALL",
+				drawnPortrait = true, -- PLACEHOLDER ART: the drawn portrait until art/panels renders him (Tasks 1667)
+				color = { 150, 220, 210 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 60, 70 },
+					skin = { 150, 160, 175 },
+					hair = { 60, 70, 80 },
+					shape = "slick",
+					extras = { "cap" },
+				},
+			},
 			censor = {
 				name = "THE CENSOR",
 				color = { 200, 200, 210 },
@@ -8342,6 +8358,7 @@ return {
 			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
 			["Lights On"] = 33, -- side quest chain: The Curfew Bell (Old Town, 2026-11-23)
 			["Pier Pressure"] = 34, -- side quest chain: The Iron Tide (Docks, 2026-11-23)
+			Windborne = 35, -- event chain: Gale Warning (the free event, 2026-11-23, EL 873)
 			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
 			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
 			GoldTrim = 100,

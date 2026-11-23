@@ -46,6 +46,7 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local Net = require(Shared:WaitForChild("Net"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
+local PassRules = require(Shared:WaitForChild("PassRules"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
 local OpeningPlan = require(Shared:WaitForChild("OpeningPlan"))
 local RigMath = require(Shared:WaitForChild("RigMath"))
@@ -1138,18 +1139,34 @@ complete = function(g: Group)
 			Net.fire("Toast", player, { id = "sqTest", n = g.test })
 		elseif c and hero and SideQuestPlan.stepOf(c, chain) == g.idx then
 			local credits, renown = SideQuestPlan.stepPay(Config, hero.level, finale)
+			-- (2026-11-23, EL 873) a free event chain this hero finished before, or whose power path the account
+			-- owns already, is a replay: Credits only, no Renown, cosmetic or path (worked out before advance sets done)
+			local profile = DataService.get(player)
+			local replay = SideQuestPlan.isReplay(Config, chain, c, profile)
+			if replay then
+				renown = 0
+			end
 			local res = SideQuestPlan.advance(c, chain)
 			if res == "done" then
 				local cc, cr = SideQuestPlan.chainPay(Config, chain, hero.level)
-				local reward = SideQuestPlan.cosmetic(chain) :: { [string]: any }
-				reward.credits, reward.renown = credits + cc, renown + cr
+				local reward = (if replay then {} else SideQuestPlan.cosmetic(chain)) :: { [string]: any }
+				reward.credits, reward.renown = credits + cc, if replay then 0 else renown + cr
 				StoryService.pay(player, reward, hero.level)
+				-- the event's prize: its power path, once ever on the account (profile.pass.paths), opened on
+				-- the live hero at once like the pass tier's claim (PassService)
+				local path = if replay or not profile
+					then nil
+					else SideQuestPlan.eventPrize(Config, chain, profile)
+				if path then
+					hero.paths = PassRules.ownedPaths(Config, profile)
+					HeroService.sendState(hero)
+					DataService.saveSoon(player)
+				end
 				-- (the pay rides the toast for the chain's result card: the juice pass, 2026-11-18)
-				Net.fire(
-					"Toast",
-					player,
+				local done =
 					{ id = "sqDone", bit = chain.bit, credits = reward.credits, renown = reward.renown }
-				)
+				done.path, done.replay = path, replay or nil -- a free event's prize, or a replay's Credits only
+				Net.fire("Toast", player, done)
 				Net.fire("SideQuestTalk", player, { bit = chain.bit, kind = "done" })
 			else
 				StoryService.pay(player, { credits = credits, renown = renown }, hero.level)
@@ -1504,7 +1521,8 @@ local function talk(player: Player, giverId: string)
 	if chain and kind == "resume" then
 		SideQuestPlan.resume(c, chain)
 		StoryService.changed(player)
-	elseif chain and kind == "offer" then
+	elseif chain and (kind == "offer" or kind == "replay") then
+		-- ("replay", 2026-11-23: a finished event chain played again for Credits only)
 		if SideQuestPlan.accept(Config, c, chain, hero.level, StoryService.side(player), false) then
 			Net.fire("Toast", player, { id = "sqStart", bit = chain.bit })
 			StoryService.changed(player)
@@ -1753,72 +1771,93 @@ local function placeSites(): { [string]: { number } }
 	return out
 end
 
-local function placeGivers()
+local where: { [string]: any } = {} -- the map's giver markers
+-- One giver in the world (placeGivers; a free event's giver once its event opens: placeEventGivers)
+local function placeGiver(id: string, gv: any)
 	local world = CityBuilder.world
-	local where = {}
+	local x, z, y = anchor(gv)
+	local px, py, pz = x, y, z
+	if y == nil then
+		px, py, pz = IncidentSpots.groundNear(Config, world, x, z, if gv.anchor == "site" then 6 else 40, rng)
+	end
+	local pos = Vector3.new(px, py, pz)
+	local body: any
+	local model: Instance
+	if gv.relay then
+		local m, b = relayModel(gv.name, gv.color, pos)
+		body, model = b, m
+	else
+		local m, b = npcModel(gv.name, gv.color, pos, if gv.look then id else nil, gv.look)
+		body, model = b, m
+	end
+	-- side-content: a giver for one side only is hidden on the other side's devices (StoryClient)
+	local only = SideQuestPlan.giverSide(Config, id)
+	if only then
+		model:SetAttribute("SideOnly", only)
+		CollectionService:AddTag(model, "SideOnly")
+	end
+	-- (2026-11-22) a giver for one point of the story (Lodestar alive, or his booth's relay once he is gone):
+	-- the devices whose story is elsewhere hide it the same way (Controllers.SideOnly)
+	if gv.story then
+		model:SetAttribute("StoryWho", gv.story.who)
+		model:SetAttribute("StoryShown", gv.story.shown)
+		CollectionService:AddTag(model, "SideOnly")
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Talk"
+	prompt.ObjectText = gv.name
+	prompt.HoldDuration = 0 -- a tap talks (fix-respawn: a 0.2 s hold dropped every quick click or tap)
+	prompt.MaxActivationDistance = SQ.range
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = Enum.KeyCode.B
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt:SetAttribute("Giver", id) -- the device answers the press at once (StoryHud)
+	prompt.Parent = body
+	prompt.Triggered:Connect(function(player)
+		local hero = HeroService.get(player)
+		local p = hero and HeroService.position(hero)
+		if p and (p - body.Position).Magnitude <= SQ.range + 4 then
+			talk(player, id)
+		else
+			refuse(player, "far", id)
+		end
+	end)
+	givers[id] = { pos = pos }
+	-- side-content: the side it serves (nil: both); 2026-11-22: and the story point it is shown at
+	where[id] = {
+		math.floor(px),
+		math.floor(pz),
+		only,
+		if gv.story then gv.story.who .. ":" .. gv.story.shown else nil,
+	}
+end
+
+-- Every giver that stands now; a free event's giver (gv.event, 2026-11-23) only while its event is open
+local function placeGivers()
 	ReplicatedStorage:SetAttribute("SideQuestSites", HttpService:JSONEncode(placeSites()))
 	for id, gv in SQ.givers do
-		if not gv.dev or RunService:IsStudio() then
-			local x, z, y = anchor(gv)
-			local px, py, pz = x, y, z
-			if y == nil then
-				px, py, pz =
-					IncidentSpots.groundNear(Config, world, x, z, if gv.anchor == "site" then 6 else 40, rng)
-			end
-			local pos = Vector3.new(px, py, pz)
-			local body: any
-			local model: Instance
-			if gv.relay then
-				local m, b = relayModel(gv.name, gv.color, pos)
-				body, model = b, m
-			else
-				local m, b = npcModel(gv.name, gv.color, pos, if gv.look then id else nil, gv.look)
-				body, model = b, m
-			end
-			-- side-content: a giver for one side only is hidden on the other side's devices (StoryClient)
-			local only = SideQuestPlan.giverSide(Config, id)
-			if only then
-				model:SetAttribute("SideOnly", only)
-				CollectionService:AddTag(model, "SideOnly")
-			end
-			-- (2026-11-22) a giver for one point of the story (Lodestar alive, or his booth's relay once he is gone):
-			-- the devices whose story is elsewhere hide it the same way (Controllers.SideOnly)
-			if gv.story then
-				model:SetAttribute("StoryWho", gv.story.who)
-				model:SetAttribute("StoryShown", gv.story.shown)
-				CollectionService:AddTag(model, "SideOnly")
-			end
-			local prompt = Instance.new("ProximityPrompt")
-			prompt.ActionText = "Talk"
-			prompt.ObjectText = gv.name
-			prompt.HoldDuration = 0 -- a tap talks (fix-respawn: a 0.2 s hold dropped every quick click or tap)
-			prompt.MaxActivationDistance = SQ.range
-			prompt.RequiresLineOfSight = false
-			prompt.KeyboardKeyCode = Enum.KeyCode.B
-			prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
-			prompt:SetAttribute("Giver", id) -- the device answers the press at once (StoryHud)
-			prompt.Parent = body
-			prompt.Triggered:Connect(function(player)
-				local hero = HeroService.get(player)
-				local p = hero and HeroService.position(hero)
-				if p and (p - body.Position).Magnitude <= SQ.range + 4 then
-					talk(player, id)
-				else
-					refuse(player, "far", id)
-				end
-			end)
-			givers[id] = { pos = pos }
-			-- side-content: the side it serves (nil: both); 2026-11-22: and the story point it is shown at
-			where[id] = {
-				math.floor(px),
-				math.floor(pz),
-				only,
-				if gv.story then gv.story.who .. ":" .. gv.story.shown else nil,
-			}
+		if (not gv.dev or RunService:IsStudio()) and SideQuestPlan.giverOpen(Config, id) then
+			placeGiver(id, gv)
 		end
 	end
 	-- the map's giver markers (positions only; the Journal's rows say which chains are open)
 	ReplicatedStorage:SetAttribute("SideQuestGivers", HttpService:JSONEncode(where))
+end
+
+-- A free event that opened while the server runs (its season ended, or Studio's "eventchains 1"): its giver steps
+-- out now. Returns how many givers were placed.
+function SideQuestService.placeEventGivers(): number
+	local n = 0
+	for id, gv in SQ.givers do
+		if gv.event and not givers[id] and SideQuestPlan.giverOpen(Config, id) then
+			placeGiver(id, gv)
+			n += 1
+		end
+	end
+	if n > 0 then
+		ReplicatedStorage:SetAttribute("SideQuestGivers", HttpService:JSONEncode(where))
+	end
+	return n
 end
 
 -- Dev: finish the tracked step (every goal of the player's group)
@@ -1960,7 +1999,7 @@ function SideQuestService.init()
 		waiting[player] = nil
 		sent[player] = nil
 	end)
-	local acc, sendAcc, refreshAcc = 0, 0, 0
+	local acc, sendAcc, refreshAcc, eventAcc = 0, 0, 0, 0
 	RunService.Heartbeat:Connect(FrameProf.wrap("SideQuestService", function(dt)
 		acc += dt
 		sendAcc += dt
@@ -1983,6 +2022,12 @@ function SideQuestService.init()
 			refreshAcc = 0
 			for _, player in Players:GetPlayers() do
 				refresh(player)
+			end
+			-- (2026-11-23) a free event opening mid-server (once a minute is plenty)
+			eventAcc += 1
+			if eventAcc >= 60 then
+				eventAcc = 0
+				SideQuestService.placeEventGivers()
 			end
 		end
 		if sendAcc >= 0.5 then

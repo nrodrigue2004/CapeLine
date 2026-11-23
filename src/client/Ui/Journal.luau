@@ -414,7 +414,12 @@ local function actButton(parent: Instance, label: string, slot: number, color: C
 	b.Parent = parent
 end
 
-local LAYER_TITLE = { district = "DISTRICT CHAINS", character = "CHARACTER LINES", origin = "ORIGIN LINES" }
+local LAYER_TITLE = {
+	district = "DISTRICT CHAINS",
+	character = "CHARACTER LINES",
+	origin = "ORIGIN LINES",
+	event = "FREE EVENTS", -- (2026-11-23, EL 873) Gale Warning
+}
 
 -- lore step 10: one page row per side quest chain (the server's rows: state, step, lock reason)
 local function drawQuests(j: any)
@@ -461,7 +466,8 @@ local function drawQuests(j: any)
 				end
 				local line
 				if r.state == "done" then
-					line = "DONE"
+					-- (2026-11-23) a free event chain may be played again, for Credits only
+					line = if r.replay then "DONE. Play it again for Credits" else "DONE"
 				elseif r.state == "active" then
 					local step = chain.steps[r.step]
 					local goal = step and SideQuestPlan.goal(step, j.side)
@@ -476,6 +482,9 @@ local function drawQuests(j: any)
 					end
 				elseif r.state == "open" then
 					line = string.format("Talk to %s in %s", giver and giver.name or "?", where)
+					if r.replay then
+						line ..= " (prize owned: Credits only)"
+					end
 				elseif r.why == "level" then
 					line = string.format("Opens at level %d", r.n or 1)
 				elseif r.why == "story" then
@@ -522,6 +531,10 @@ local function drawQuests(j: any)
 					end
 				elseif r.state == "open" and not (chain.unlock and chain.unlock.npc) then
 					actButton(f, "ACCEPT", 1, Kit.color.gold, function()
+						StoryClient.sideQuest(1, r.bit)
+					end)
+				elseif r.state == "done" and r.replay and not (chain.unlock and chain.unlock.npc) then
+					actButton(f, "REPLAY", 1, Kit.color.gold, function()
 						StoryClient.sideQuest(1, r.bit)
 					end)
 				end

@@ -379,6 +379,14 @@ return {
 			phase = 1,
 			blurb = "The residents' president who locks up untidy neighbours to win Best Street.",
 		},
+		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
+		{
+			id = "CaptainSquall",
+			bit = 89, -- (87 and 88 are Lane B's)
+			chain = "GaleWarning",
+			phase = 1,
+			blurb = "A weather-crew robot officer that bottles the wind and sells calm days.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -515,6 +523,7 @@ return {
 			Harbourmaster = 102285016640168,
 			Architect = 76661014823280,
 			Primrose = 135050121346048,
+			CaptainSquall = 0, -- not uploaded yet (art/export/rogues/Rogue_CaptainSquall.png, Tasks 1661-1669)
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,
