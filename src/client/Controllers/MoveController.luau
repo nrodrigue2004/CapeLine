@@ -3384,10 +3384,19 @@ local rollUntil = 0
 local rollSign = 0
 local function barrelRoll(side: number): boolean
 	local m = MOVES.barrelRoll
-	if not root or trip or side == 0 or MoveController.mode ~= "fly" or not canUse("barrelRoll") then
+	if not root or trip or side == 0 or MoveController.mode ~= "fly" or not activeMoves.barrelRoll then
 		return false
 	end
-	if held() or downed() or MoveController.stamina < m.stamina then
+	-- a refused roll says why on screen (never a silent miss)
+	if not canUse("barrelRoll") then
+		State.Toast:Fire({ id = "note", text = "BARREL ROLL RECHARGING" })
+		return false
+	end
+	if held() or downed() then
+		return false
+	end
+	if MoveController.stamina < m.stamina then
+		State.Toast:Fire({ id = "note", text = "TOO TIRED TO ROLL: LET STAMINA REFILL" })
 		return false
 	end
 	local cam = Workspace.CurrentCamera.CFrame
@@ -3396,6 +3405,7 @@ local function barrelRoll(side: number): boolean
 	local wall = Workspace:Raycast(root.Position, dir * (m.range + 2), rayParams)
 	local reach = MoveActs.rollReach(m, if wall then wall.Distance else nil)
 	if reach <= 0 then
+		State.Toast:Fire({ id = "note", text = "NO ROOM TO ROLL THAT WAY" })
 		return false
 	end
 	local now = os.clock()
@@ -3418,11 +3428,33 @@ rollStick = function(): number
 	-- one-hand flight (the phone's right-thumb stick): its sideways push turns the camera and leaves moveVector's X
 	-- at 0, so the roll reads that push instead (the missions lane's phone pass, 2026-11-23)
 	local x = if InputController.stickMode == "oneHand" then InputController.turnRate() else mv.X
+	if InputController.device == "mouse" then
+		-- keys (nate 2026-11-23 "barrel roll doesnt work"): A or D counts with W or S held too, since a flier
+		-- nearly always holds W; the forward limit is only for a stick's diagonal
+		return if math.abs(mv.X) > 0.3 then (if mv.X > 0 then 1 else -1) else 0
+	end
 	return MoveActs.rollSide(MOVES.barrelRoll, x, -mv.Z)
 end
 -- every flying frame: a strafe key (or the stick) tapped to the same side twice inside `tap` s rolls
+local rollHintAt = -math.huge
 rollWatch = function(now: number)
 	if not activeMoves.barrelRoll then
+		-- a Flight hero without the move yet: a double tap says how to get it (never a silent miss)
+		if mobility() ~= "flight" then
+			return
+		end
+		local side = rollStick()
+		if side ~= 0 and side ~= rollWas then
+			if MoveActs.rollTap(MOVES.barrelRoll, rollSideAt[side], now) and now - rollHintAt > 30 then
+				rollHintAt = now
+				State.Toast:Fire({
+					id = "note",
+					text = "BARREL ROLL: train Flight to rank 5 (level 40), then pick it on POWERS > MOBILITY",
+				})
+			end
+			rollSideAt[side] = now
+		end
+		rollWas = side
 		return
 	end
 	local side = rollStick()
