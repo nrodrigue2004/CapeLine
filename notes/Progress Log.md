@@ -160,3 +160,4 @@ The full dated lines that used to live in Current Progress.md (moved 2026-11-21 
 - 2026-11-22 playtest-gaps46: gaps45 + orchestral reward and story stingers (EL 717). Studio 1232-1234.
 - 2026-11-22 playtest-gaps44: gaps43 + Lane B anime pack (Everything Left 745): 16 earned creator pieces (masks, headwear, back swords, wraps, scarf, collar). Studio 1224-1228.
 - Testing: tests/run.sh freezes on the cloud machine when other runs share it, so use a plain `lune run tests/run.luau build/Capeline.rbxl`, one suite at a time.
+- Next (missions lane): nate's next playtest notes; nate approves the Act 2 and Act 3 DRAFT lines (and The Last Partner's remembrance lines) and the Acts 2 and 3 art pass in Studio (1470-1481) (vault, core, archive, grounds were box kit); a Safehouse checkpoint if deaths go on; robots floating over ground holes.
