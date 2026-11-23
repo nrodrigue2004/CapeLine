@@ -2729,6 +2729,66 @@ def saucerman():
     return s.im, p.im
 
 
+def rory():
+    """Rory the fossil student (The Big Dig, 2026-11-23): a khaki field shirt with two flap pockets and a red
+    bandana, a brush and a trowel in the pocket, an ammonite and a dinosaur footprint on the back, brown cargo
+    trousers with knee pockets and hiking boots."""
+    s, p = T(), T()
+    khaki, red, brown = (200, 180, 130), (200, 55, 50), (110, 80, 55)
+    top(s, khaki, sleeve=HAND - 34)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 38, fy), (fx + 64, fy + 22), (fx + 90, fy)], fill=red, outline=DARK)  # the bandana
+    for x in (fx + 22, fx + 80):
+        s.d.rectangle([x, fy + 40, x + 26, fy + 66], fill=shade(khaki, 0.9), outline=shade(khaki, 0.6))
+        s.d.rectangle([x, fy + 40, x + 26, fy + 48], fill=shade(khaki, 0.8), outline=shade(khaki, 0.6))
+    s.d.line([(fx + 30, fy + 34), (fx + 30, fy + 50)], fill=(150, 110, 70), width=3)  # the brush
+    s.d.rectangle([fx + 27, fy + 30, fx + 33, fy + 36], fill=(60, 50, 40))
+    s.d.polygon([(fx + 88, fy + 30), (fx + 98, fy + 30), (fx + 93, fy + 46)], fill=(170, 170, 180), outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 44, by + 46  # the ammonite
+    for r in (20, 14, 8, 3):
+        s.d.arc([cx - r, cy - r, cx + r, cy + r], 0, 300, fill=brown, width=3)
+    fx2, fy2 = bx + 86, by + 72  # the footprint
+    s.d.ellipse([fx2 - 9, fy2 - 6, fx2 + 9, fy2 + 12], fill=brown)
+    for ox, oy in ((-11, -12), (0, -18), (11, -12)):
+        s.d.polygon([(fx2 + ox - 4, fy2 + oy + 8), (fx2 + ox, fy2 + oy - 6), (fx2 + ox + 4, fy2 + oy + 8)], fill=brown)
+    legs(p, brown, HAND - 10)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["F"]
+        p.d.rectangle([x + 10, y + 50, x + w - 10, y + 76], fill=shade(brown, 0.85), outline=shade(brown, 0.6))
+    shoes(p, (90, 60, 35), HAND - 10)
+    return s.im, p.im
+
+
+def fossil_queen():
+    """The Fossil Queen (Cordelia Shale, The Big Dig's finale, 2026-11-23): a deep-green safari coat with gold
+    buttons and a belt, an amber pendant, a gold ammonite and two crossed pickaxes on the back, tan riding
+    trousers and black boots."""
+    s, p = T(), T()
+    green, gold, amber, tan = (40, 80, 55), (225, 185, 70), (240, 150, 40), (205, 175, 125)
+    top(s, green)
+    fx, fy, _, _ = front()
+    lapels(s, shade(green, 0.75), 50, 30)
+    buttons(s, fx + 54, fy + 56, 3, 16, gold, 4)
+    buttons(s, fx + 74, fy + 56, 3, 16, gold, 4)
+    s.d.rectangle([fx, fy + UT_PX - 24, fx + 128, fy + UT_PX - 14], fill=(60, 40, 25))  # the belt
+    s.d.rectangle([fx + 56, fy + UT_PX - 26, fx + 72, fy + UT_PX - 12], fill=gold, outline=DARK)
+    s.d.line([(fx + 46, fy), (fx + 64, fy + 36), (fx + 82, fy)], fill=gold, width=2)  # the pendant
+    s.d.ellipse([fx + 57, fy + 34, fx + 71, fy + 50], fill=amber, outline=DARK, width=2)
+    bx, by, _, _ = back()
+    for sx in (-1, 1):  # crossed pickaxes
+        s.d.line([(bx + 64 - sx * 34, by + 100), (bx + 64 + sx * 30, by + 20)], fill=(120, 85, 50), width=5)
+        hx, hy = bx + 64 + sx * 30, by + 20
+        s.d.arc([hx - 20, hy - 8, hx + 20, hy + 20], 200, 340, fill=(170, 170, 180), width=6)
+    cx, cy = bx + 64, by + 62  # the gold ammonite
+    s.d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=green)
+    for r in (18, 12, 7, 3):
+        s.d.arc([cx - r, cy - r, cx + r, cy + r], 0, 300, fill=gold, width=3)
+    legs(p, tan, HAND - 30)
+    shoes(p, (25, 22, 25), HAND - 30)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2774,6 +2834,8 @@ PEOPLE = {
     "Mags": mags, "GullKing": gull_king,
     # The Crop Circles (Farmland district chain, 2026-11-23): the farmer and the Saucerman
     "Clem": clem, "Saucerman": saucerman,
+    # The Big Dig (Old Quarry district chain, 2026-11-23): the fossil student and the Fossil Queen
+    "Rory": rory, "FossilQueen": fossil_queen,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2870,6 +2932,7 @@ PREVIEW = {
     "Bea": (K[3], (200, 120, 60), "Hero"), "KennelKing": (K[1], BLACKH, "Stern"),
     "Mags": (K[2], SILVER, "Hero"), "GullKing": (K[1], (250, 240, 200), "Sharp"),
     "Clem": (K[3], SILVER, "Hero"), "Saucerman": (K[1], (120, 90, 220), "Sharp"),
+    "Rory": (K[5], (60, 40, 30), "Hero"), "FossilQueen": (K[1], (130, 30, 30), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2884,7 +2947,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

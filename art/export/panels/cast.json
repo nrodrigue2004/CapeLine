@@ -2362,8 +2362,8 @@
         "name": "Chill"
       },
       "hair": {
-        "asset": 11219692974.0,
-        "name": "Black Celebrity Gamer Hair"
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
       },
       "key": "censor",
       "look": {
@@ -2380,7 +2380,7 @@
         "pieces": {
           "back": "Long Cape",
           "feet": "Loafers",
-          "hair": "Black Celebrity Gamer Hair",
+          "hair": "Black Short Parted Hair",
           "hands": "Gloves",
           "head": "Mono Visor",
           "neck": "High Collar",
@@ -9234,6 +9234,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        40
+      ],
+      "color": [
+        240,
+        150,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "hair": {
+        "asset": 2956239660.0,
+        "name": "Belle Of Belfast Long Red Hair"
+      },
+      "key": "fossilqueen",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          4,
+          3
+        ],
+        "gender": 2,
+        "hair": 24,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Belle Of Belfast Long Red Hair",
+          "hands": "Tech Gloves",
+          "hat": "Wide Brim",
+          "suit": "Trench Coat",
+          "visage": "Check It"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE FOSSIL QUEEN",
+      "people": "FossilQueen",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          255,
+          140,
+          40
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        70,
+        40
+      ],
+      "color": [
+        230,
+        200,
+        140
+      ],
+      "extras": {},
+      "face": {
+        "asset": 150182501,
+        "image": 150070305,
+        "name": "Awkward Grin"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "Rory",
+      "look": {
+        "build": 1,
+        "colors": [
+          16,
+          1,
+          5
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Short Parted Hair",
+          "suit": "Plain Tee",
+          "visage": "Awkward Grin"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "RORY THE DIGGER",
+      "people": "Rory",
+      "rgb": [
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -9749,6 +9891,16 @@
       "key": "saucerman",
       "name": "THE SAUCERMAN",
       "title": "STAR OF THEY'RE HERE"
+    },
+    {
+      "color": [
+        240,
+        150,
+        40
+      ],
+      "key": "fossilqueen",
+      "name": "THE FOSSIL QUEEN",
+      "title": "QUEEN OF THE DIG"
     }
   ]
 }

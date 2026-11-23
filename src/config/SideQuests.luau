@@ -654,6 +654,15 @@ return {
 			apart = { "Homestead", "KingsAcre", "ZoneGrange" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Old Quarry chain): the dig camp on the quarry floor's west
+		-- side, where Rory's museum crew dug out a T-rex (a floor spot, read from the hand-placed landmark).
+		ZoneDigCamp = {
+			name = "THE DIG CAMP",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { -70, 20 }, -- the west floor, clear of the mine lift, the ring and the blasting shed
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1533,6 +1542,42 @@ return {
 				mats = {},
 			},
 		},
+		-- The Big Dig's finale (Lane B, 2026-11-23): Cordelia Shale, the Fossil Queen, a fossil professor who sells
+		-- museum finds to private collectors, in a deep-green safari coat with an amber pendant and crossed pickaxes
+		-- on the back. Over the Grappler's frame (she grabs and won't let go), on the Earth path (rock and quake).
+		FossilQueen = {
+			name = "The Fossil Queen",
+			title = "Queen Of The Dig",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 150, 110 },
+				eye = { 255, 160, 40 },
+				suit = { 40, 80, 55 },
+				trim = { 225, 185, 70 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 24, -- red
+				colors = { 7, 4, 3 }, -- green, gold, orange
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Wide Brim",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face
+					hair = "Belle Of Belfast Long Red Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
 		-- knock-off of a hero's suit with a cape too long for him and a grin for the cameras. The suit and brain are
 		-- Redline's (a fast Fire racer: he does everything for the show), as a machine that sparks apart.
@@ -1665,7 +1710,7 @@ return {
 					feet = "Loafers",
 					neck = "High Collar",
 					visage = "Chill", -- Roblox catalog face (picked for the character, 2026-11-19)
-					hair = "Black Celebrity Gamer Hair", -- Roblox catalog hair
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = { head = { 22, 22, 0 }, back = { 22, 20, 0 } }, -- an all-black visor (the bar), a black cape
 				mats = {},
@@ -3155,6 +3200,41 @@ return {
 					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
 				},
 				hairless = true, -- no catalog hair comes in his white: bald under his hat
+				tints = {},
+				mats = {},
+			},
+		},
+		Rory = {
+			name = "RORY THE DIGGER",
+			anchor = "site",
+			site = "ZoneDigCamp",
+			color = { 230, 200, 140 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "This dig needs a seasoned hero. Come back when the city knows your name!",
+				villain = "Nothing here but old rocks and dust. Come back when the quarry's heard of you.",
+			},
+			portrait = {
+				bg = { 90, 70, 40 },
+				skin = { 150, 100, 70 },
+				hair = { 30, 25, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 3,
+				skin = 5,
+				hair = 22, -- black
+				colors = { 16, 1, 5 }, -- brown, red, cream
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Awkward Grin", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -11730,6 +11810,230 @@ return {
 							who = "saucerman",
 							hero = "Live from Earth! Tonight the aliens WIN, and the ratings go through the ROOF!",
 							villain = "Thieves on my set? CUT! Security, beam them UP!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Old Quarry chain): The Big Dig. Rory's museum crew finds a
+		-- whole T-rex in the Old Quarry's wall. Then the dino bots come at night, stomping and roaring, and the
+		-- crew runs. Rory stays. The twist lands at step 4: every dino bot carries the stamp of Shale Antiquities.
+		-- Professor Cordelia Shale, Rory's old teacher, sells museum fossils to private collectors and wants the
+		-- T-rex for herself. The Vigil save the diggers, guard the T-rex and take the proof to the city; the Dread
+		-- Syndicate grab the fossil crates, rob her amber vault and sell her buyers' list. Both face the Fossil
+		-- Queen in her digging rig on the quarry floor.
+		{
+			id = "BigDig",
+			bit = 44,
+			name = "The Big Dig",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Rory",
+			site = "ZoneDigCamp",
+			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
+			villain = { name = "THE FOSSIL QUEEN", title = "QUEEN OF THE DIG" },
+			reward = { share = 3, title = "Fossil Finder" },
+			blurb = {
+				hero = "A T-rex turned up in the Old Quarry, and now dino bots stomp the dig every night.",
+				villain = "There's a T-rex in the Old Quarry, worth millions to collectors. Someone's already trying.",
+			},
+			lines = {
+				offer = {
+					hero = "We found a whole T-rex! Then the dino bots came, and the crew ran. Help me save the dig?",
+					villain = "Somebody wants our T-rex badly. Collectors pay millions for one. Want to know who?",
+				},
+				resume = {
+					hero = "The T-rex is still in the wall. Let's go.",
+					villain = "Her crates move at dawn. Let's go.",
+				},
+				done = {
+					hero = "The T-rex is going to the museum, and it'll have your name on the plaque. Thank you!",
+					villain = "Her amber's yours and her buyers are gone. Leave the T-rex for the museum, deal?",
+				},
+			},
+			steps = {
+				-- 1. Rory at the dig camp
+				{
+					hero = { kind = "talk", text = "Meet Rory at the dig camp in the Old Quarry" },
+					villain = { kind = "talk", text = "Get Rory's tip at the dig camp in the Old Quarry" },
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "Rory",
+							hero = "A whole T-rex, right there in the wall! Then the dino bots came, roaring, and everyone ran.",
+							villain = "Every night the dino bots come, and every morning another crate of fossils is gone.",
+						},
+						{
+							who = "patch",
+							hero = "Dino bots are stomping through the dig right now! Go!",
+							villain = "Fossil crates are stacked by the dig, and the guards just ran off. Go!",
+						},
+					},
+				},
+				-- 2. The dino bots / the fossil crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BruteBot", 2 }, { "BurglarBot", 2 } },
+						text = "Scrap the dino bots stomping through the dig",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab three crates of fossils from the dig",
+					},
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "fossilqueen",
+							text = "Shoo, little diggers. Fossils belong to people who can AFFORD them.",
+						},
+					},
+				},
+				-- 3. A digger on the ledge / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped digger down from the quarry ledge",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the buyers' list",
+					},
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "Rory",
+							hero = "Doctor Lin ran up onto a ledge to get away from the bots, and now she can't get down!",
+							villain = "That bot carries a list of who's buying the fossils. Catch it and you'll know who's selling.",
+						},
+					},
+				},
+				-- 4. The twist: Shale Antiquities
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the stamps on the dino bots",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyers' list to a fence in town",
+					},
+					at = "ZoneDigCamp",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every dino bot carries the stamp of Shale Antiquities! Professor Cordelia Shale built them!",
+							villain = "Every buyer on that list buys from Shale Antiquities. Professor Cordelia Shale's secret shop!",
+						},
+						{
+							who = "Rory",
+							hero = "Professor Shale? She was my teacher! She wants our T-rex for her private collectors!",
+							villain = "Shale! Then her amber vault must be somewhere near this quarry.",
+						},
+					},
+				},
+				-- 5. Guard the T-rex / hold the ledge
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the T-rex while the museum crew packs it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the ledge while your crew empties Shale's amber vault",
+					},
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "fossilqueen",
+							hero = "That T-rex is MINE! I've waited my whole career for it!",
+							villain = "My amber! Do you know how old that is? OLDER THAN YOU!",
+						},
+					},
+				},
+				-- 6. The night digger / the amber jewels
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the digger who saw Shale's crew at night",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Fossil Queen's three amber jewels",
+					},
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "patch",
+							hero = "A night digger saw Shale's crew load the bots. He's hiding near the quarry. Find him!",
+							villain = "Her three biggest amber jewels are hidden round the quarry. Priceless. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the digger's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to your buyer with the amber",
+					},
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has shut Shale Antiquities down. But she's in a digging rig in the quarry, and she's coming.",
+							villain = "The amber's sold and her shop's shut. She's in a digging rig in the quarry, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Fossil Queen on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "FossilQueen",
+						hpMult = 3,
+						adds = { { "BruteBot", 2 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Fossil Queen before she digs up the T-rex",
+						villainText = "Topple the Fossil Queen and take her amber",
+					},
+					villain = "same",
+					at = "ZoneDigCamp",
+					lines = {
+						{
+							who = "fossilqueen",
+							hero = "I'll bury you so deep they'll dig you up in a million years!",
+							villain = "Thieves! You'll be the next fossil in my collection!",
 						},
 					},
 				},

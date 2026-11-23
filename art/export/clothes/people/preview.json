@@ -1243,6 +1243,34 @@
     220
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Rory",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    60,
+    40,
+    30
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "FossilQueen",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    130,
+    30,
+    30
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

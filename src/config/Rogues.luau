@@ -463,6 +463,13 @@ return {
 			phase = 1,
 			blurb = "A TV showman who fakes an alien invasion over the farms for ratings.",
 		},
+		{
+			id = "FossilQueen",
+			bit = 104,
+			chain = "BigDig",
+			phase = 1,
+			blurb = "A fossil professor whose dino bots scare off a dig to steal its T-rex.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -619,6 +626,7 @@ return {
 			KennelKing = 71151262612714,
 			GullKing = 135034267308477,
 			Saucerman = 95017375670779,
+			FossilQueen = 102171341983901,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

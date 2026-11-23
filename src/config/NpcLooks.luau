@@ -262,6 +262,8 @@ return {
 		GullKing = { clothes = 73348350139659, face = 0 }, -- a white feathered coat, a yellow beak collar, a crown crest with a chip fork, grey gull wings on the back
 		Clem = { clothes = 76655958522105, face = 0 }, -- a red plaid shirt under denim overalls, a pencil in the bib, a horseshoe and a cow-print patch on the back
 		Saucerman = { clothes = 111125359778333, face = 0 }, -- a silver sequin showman's jacket, an alien-head badge, a flying saucer with a green beam on the back
+		Rory = { clothes = 140725432550637, face = 0 }, -- a khaki field shirt, a red bandana, a brush and trowel, an ammonite and a dino footprint on the back
+		FossilQueen = { clothes = 133273722697865, face = 0 }, -- a deep-green safari coat, gold buttons, an amber pendant, crossed pickaxes and a gold ammonite on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
