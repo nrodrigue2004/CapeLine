@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local PromoRules = require(Shared:WaitForChild("PromoRules"))
@@ -491,6 +492,41 @@ local function keyRows()
 	reset.Parent = f
 end
 
+-- Console lane (EL 890): the controller's buttons, read-only (Config.Input; the glyphs for the pad in use), shown when
+-- a pad is connected
+local function padRows()
+	if not UserInputService.GamepadEnabled then
+		return
+	end
+	order += 1
+	local h = Kit.label({
+		Name = "PadHeading",
+		Text = "CONTROLLER",
+		Size = UDim2.new(1, -8, 0, 30),
+		LayoutOrder = order,
+		TextColor3 = Kit.color.gold,
+		maxText = 24,
+	})
+	h.Parent = body
+	local hints = PadScheme.hints(Config, InputController.platform)
+	for _, a in Config.Input.actions do
+		local hint = hints[a.id]
+		if hint then
+			local f = rowFrame()
+			label(f, a.name)
+			local k = Kit.label({
+				Text = hint,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Size = UDim2.new(0.42, 0, 0, T - 8),
+				Position = UDim2.new(1, -6, 0.5, 0),
+				TextColor3 = Kit.color.gold,
+				maxText = 20,
+			})
+			k.Parent = f
+		end
+	end
+end
+
 draw = function()
 	if not gui.Enabled then
 		return
@@ -498,11 +534,16 @@ draw = function()
 	local y = body.CanvasPosition
 	clear()
 	for _, k in Config.Settings.keys do
-		if k.kind ~= "bind" and not (k :: any).hidden then
+		if
+			k.kind ~= "bind"
+			and not (k :: any).hidden
+			and (not (k :: any).pad or UserInputService.GamepadEnabled)
+		then
 			settingRow(k)
 		end
 	end
 	keyRows()
+	padRows()
 	muteRows()
 	promoRows()
 	body.CanvasPosition = y
@@ -528,6 +569,16 @@ end
 function SettingsMenu.init()
 	gui = Kit.screen("Settings", 22)
 	gui.Enabled = false
+	-- the pad's VIEW + RT opens and shuts it (console lane; Config.Input.pad.quick)
+	InputController.Pressed:Connect(function(action: string)
+		if action == "Settings" then
+			if gui.Enabled then
+				SettingsMenu.close()
+			else
+				SettingsMenu.open()
+			end
+		end
+	end)
 	local panel = Kit.frame({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -537,6 +588,7 @@ function SettingsMenu.init()
 	Kit.stroke(panel, Kit.color.gold, 3)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(640, 900)
+	Kit.tvLimit(limit) -- a TV: bigger (console lane)
 	limit.Parent = panel
 	panel.Parent = gui
 	local title = Kit.label({

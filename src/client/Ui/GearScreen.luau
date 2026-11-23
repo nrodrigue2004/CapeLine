@@ -8,6 +8,7 @@
 -- Opens with the GEAR button, I on a keyboard, or Select on a gamepad. Every button only asks; the server
 -- checks and answers with a notice. PLACEHOLDER look until the UI pass (M10).
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -576,7 +577,18 @@ function GearScreen.init()
 	tl.Padding = UDim.new(0, 6)
 	tl.Parent = tabs
 	tabs.Parent = panel
-	for _, name in { "STASH", "STYLES", "LOOT INFO" } do
+	local TAB_ORDER = { "STASH", "STYLES", "LOOT INFO" }
+	-- a pad's LB / RB steps through the tabs (console lane; Kit.padTabs)
+	Kit.padTabs(panel, function(dir: number)
+		local i = table.find(TAB_ORDER, tab) or 1
+		tab = TAB_ORDER[(i - 1 + dir) % #TAB_ORDER + 1]
+		refresh()
+		local b = tabButtons[tab]
+		if b then
+			GuiService.SelectedObject = b
+		end
+	end)
+	for _, name in TAB_ORDER do
 		local b = Kit.button({ Text = name, Size = UDim2.new(0.31, 0, 1, 0), maxText = 16 }, function()
 			tab = name
 			refresh()

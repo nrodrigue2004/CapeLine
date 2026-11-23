@@ -16,15 +16,23 @@
 -- on touch, the left-handed layout and one-hand flight swap Roblox's left thumbstick for this module's own
 -- stick on the right side (the HUD buttons move left for left-handed). In one-hand mode the stick's sideways
 -- push turns the camera (auto-turn) and up and down fly forward and back. autoAim turns touch aim assist off.
+-- Console (EL 890, 2026-11-23; Config.Input, Shared.PadScheme): the pad's play layer is Config.Input.pad.play (the
+-- lines below say the same); holding VIEW (Select) and pressing a button is the quick layer (Map, Journal, Emote,
+-- Photo, Powers, Gear, Squad, Settings, Shop, Task Force, Ping, Cloak), a tap of VIEW alone is Menu. While a
+-- screen has the pad's selection the play buttons rest (A presses, the D-pad moves), B goes back (menuBack: Kit.back
+-- closes the top screen) and LB / RB change tabs (menuTab). padHints follow the pad: Xbox or PlayStation glyphs
+-- (InputController.platform), swapped live when the pad changes.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
+local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 
 local InputController = {}
 
@@ -38,6 +46,48 @@ local down: { [string]: boolean } = {}
 local r3At, r3Down, r3Gadget = 0, false, false
 local l3At, l3Down, l3Sneak = 0, false, false -- stealth: a tap of L3 swaps, a hold sneaks (Config.Stealth.keys)
 local flickAt, flickOut = 0, false
+-- the quick layer: VIEW (Config.Input.pad.mod) held; a chord pressed while it was; the quick actions held down
+local modHeld, modChord = false, false
+local quickDown: { [string]: string } = {} -- (by KeyCode name)
+local MOD = (Enum.KeyCode :: any)[Config.Input.pad.mod]
+local QUICK: { [string]: string } = Config.Input.pad.quick -- by KeyCode name
+-- the menu layer's hooks (the Hud sets them from Kit): B goes back, LB / RB change tabs; each returns true when it
+-- did something
+InputController.menuBack = nil :: (() -> boolean)?
+InputController.menuTab = nil :: ((dir: number) -> boolean)?
+InputController.padLook = Vector2.zero -- the right stick (CameraController's camera speed)
+InputController.padAssist = true -- Settings "padAssist": the pad's light aim assist (Config.Input.assist)
+InputController.padSens = 1 -- Settings "padSens": the right stick's camera speed (1 = Roblox's own)
+
+-- Is a screen holding the pad's selection (the play buttons rest)? A selection left on something no longer drawn
+-- (a screen that hid without letting go) is let go here, so the pad never sticks in a menu that is not there.
+function InputController.inMenu(): boolean
+	local sel = GuiService.SelectedObject
+	if not sel then
+		return false
+	end
+	local n: Instance? = sel
+	while n do
+		if n:IsA("GuiObject") and not (n :: GuiObject).Visible then
+			GuiService.SelectedObject = nil
+			return false
+		elseif n:IsA("LayerCollector") then
+			if not (n :: any).Enabled then
+				GuiService.SelectedObject = nil
+				return false
+			end
+			return true
+		end
+		n = n.Parent
+	end
+	GuiService.SelectedObject = nil -- not under any screen (destroyed)
+	return false
+end
+
+-- Is VIEW held for the quick layer?
+function InputController.modHeld(): boolean
+	return modHeld
+end
 
 InputController.autoAim = true -- Settings: aim assist on touch
 InputController.stickMode = "default" :: string -- "default", "left" (left-handed) or "oneHand"
@@ -105,6 +155,16 @@ local KEYS: { [Enum.KeyCode]: string } = {
 	-- R3: a tap toggles the lock, a hold (Config.Combat.lock.padHold) is the Gadget (see init)
 }
 
+-- the pad's play layer from Config.Input (tunable there; tests/console_test keeps the lines above equal to it)
+for code in table.clone(KEYS) do
+	if string.sub(code.Name, 1, 6) == "Button" or string.sub(code.Name, 1, 4) == "DPad" then
+		KEYS[code] = nil
+	end
+end
+for name, action in Config.Input.pad.play do
+	KEYS[(Enum.KeyCode :: any)[name]] = action
+end
+
 -- Gamepad keys that also fire a second action: X catches in the opening's catch step (StoryHud only
 -- listens then), so a controller can finish the opening
 local ALSO: { [Enum.KeyCode]: string } = {
@@ -134,6 +194,61 @@ InputController.padHints = {
 	Cloak = "LS hold",
 	Takedown = "X",
 }
+
+-- The pad's make ("xbox" or "ps": Shared.PadScheme.platform) and the prompts' words for it. PadChanged fires when
+-- the hints change (a PlayStation pad plugged in): every prompt that shows a button reads them again.
+InputController.platform = "xbox"
+InputController.PadChanged = Signal.new() -- (platform)
+local XBOX_HINTS = table.clone(InputController.padHints)
+local function refreshPad()
+	local platform = "xbox"
+	pcall(function()
+		local str = UserInputService:GetStringForKeyCode(Enum.KeyCode.ButtonA)
+		local img = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonA)
+		platform = PadScheme.platform(str, img)
+	end)
+	for action, hint in XBOX_HINTS do
+		InputController.padHints[action] = PadScheme.translate(Config, hint, platform)
+	end
+	for action, hint in PadScheme.hints(Config, platform) do
+		if not XBOX_HINTS[action] then
+			InputController.padHints[action] = hint
+		end
+	end
+	if platform ~= InputController.platform then
+		InputController.platform = platform
+		InputController.PadChanged:Fire(platform)
+	end
+end
+refreshPad()
+
+-- What a prompt shows for an action on the device in use: the key on PC, the pad's button, or nil on touch
+function InputController.glyph(action: string): string?
+	if InputController.device == "gamepad" then
+		return InputController.padHints[action]
+	elseif InputController.device == "mouse" then
+		return InputController.hints[action]
+	end
+	return nil
+end
+
+-- The world prompts' key on this device (ProximityPrompts: B on PC, the pad's X or square, a tap on touch)
+function InputController.promptKey(): string
+	if InputController.device == "gamepad" then
+		return PadScheme.glyph(Config, "ButtonX", InputController.platform)
+	elseif InputController.device == "touch" then
+		return "the button"
+	end
+	return "B"
+end
+
+-- The move cards' button words for a device (MoveActs.howTo): a pad's named for its make
+function InputController.moveKeys(device: string): { [string]: string }?
+	if device == "gamepad" then
+		return PadScheme.moveKeys(Config, InputController.platform)
+	end
+	return nil
+end
 
 -- Key hints shown on the HUD buttons for keyboard players
 InputController.hints = {
@@ -390,6 +505,64 @@ function InputController.aimRay(): Ray
 	return cam:ViewportPointToRay(v.X / 2, v.Y * 0.45)
 end
 
+-- A pad button going down, before the play layer reads it: the quick layer (VIEW held) and the menu layer (a
+-- screen has the selection). True when it was taken here.
+function InputController.padBegan(key: Enum.KeyCode): boolean
+	if key == MOD then
+		modHeld, modChord = true, false
+		return true -- a tap of it alone is Menu (on the release)
+	end
+	local quick = QUICK[key.Name]
+	if modHeld and quick then
+		modChord = true
+		quickDown[key.Name] = quick
+		InputController.set(quick, true)
+		return true
+	end
+	if modHeld then
+		modChord = true
+		return true -- not a quick button: nothing while VIEW is held
+	end
+	if InputController.inMenu() then
+		if key == Enum.KeyCode.ButtonB then
+			if InputController.menuBack then
+				InputController.menuBack()
+			end
+			return true
+		elseif key == Enum.KeyCode.ButtonL1 or key == Enum.KeyCode.ButtonR1 then
+			if InputController.menuTab then
+				InputController.menuTab(if key == Enum.KeyCode.ButtonL1 then -1 else 1)
+			end
+			return true
+		end
+		return true -- A, the D-pad and the sticks are the screen's (Roblox's selection); no casting from a menu
+	end
+	if key == Enum.KeyCode.ButtonB and InputController.menuBack and InputController.menuBack() then
+		return true -- a screen was open (no selection in it): B closed it instead of Down
+	end
+	return false
+end
+
+-- A pad button coming up: the quick layer's releases and VIEW's tap. True when it was taken here.
+function InputController.padEnded(key: Enum.KeyCode): boolean
+	if key == MOD then
+		local tap = modHeld and not modChord
+		modHeld, modChord = false, false
+		if tap then
+			InputController.set("Menu", true)
+			InputController.set("Menu", false)
+		end
+		return true
+	end
+	local q = quickDown[key.Name]
+	if q then
+		quickDown[key.Name] = nil
+		InputController.set(q, false)
+		return true
+	end
+	return false
+end
+
 function InputController.init()
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		InputController.device = "touch"
@@ -412,6 +585,9 @@ function InputController.init()
 			return -- touch actions come from the Hud buttons
 		elseif t == Enum.UserInputType.Gamepad1 then
 			setDevice("gamepad")
+			if InputController.padBegan(input.KeyCode) then
+				return
+			end
 		elseif t == Enum.UserInputType.Keyboard or t == Enum.UserInputType.MouseButton1 then
 			setDevice("mouse")
 		end
@@ -462,6 +638,7 @@ function InputController.init()
 	end)
 	UserInputService.InputChanged:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			InputController.padLook = Vector2.new(input.Position.X, input.Position.Y)
 			-- a sideways flick of the right stick (LockClient cycles the lock with it)
 			local x = input.Position.X
 			local L = Config.Combat.lock.hard
@@ -496,6 +673,9 @@ function InputController.init()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Gamepad1 and InputController.padEnded(input.KeyCode) then
+			return
+		end
 		local hold = touchHolds[input]
 		if hold then
 			touchHolds[input] = nil
@@ -548,8 +728,20 @@ function InputController.init()
 			InputController.set(also, false)
 		end
 	end)
+	-- VIEW is ours (the quick layer and the top row), not Roblox's own select-the-first-button toggle
+	pcall(function()
+		GuiService.AutoSelectGuiEnabled = false
+	end)
+	UserInputService.GamepadConnected:Connect(refreshPad)
+	InputController.DeviceChanged:Connect(function(d: string)
+		if d == "gamepad" then
+			refreshPad()
+		end
+	end)
 	RunService:BindToRenderStep("CapelineAimDrag", Enum.RenderPriority.Camera.Value - 2, applyAimDrag)
 	UserInputService.WindowFocusReleased:Connect(function()
+		modHeld, modChord = false, false
+		table.clear(quickDown)
 		table.clear(touchHolds)
 		table.clear(mouseHolds)
 		for action in down do

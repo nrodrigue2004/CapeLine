@@ -30,6 +30,7 @@ local Kit = require(script.Parent.Parent.Ui.Kit)
 local CombatClient = require(script.Parent.CombatClient)
 local HqClient = require(script.Parent.HqClient)
 local MoveController = require(script.Parent.MoveController)
+local InputController = require(script.Parent.InputController)
 
 local HallClient = {}
 
@@ -96,10 +97,11 @@ local function words(g: SurfaceGui, text: string, color: Color3, size: UDim2?, p
 	return l
 end
 
+-- ({key}: the terminals' prompt key on this device, InputController.promptKey: B on PC, the pad's X or square)
 local SCREENS = {
-	hallBoards = { "WEEKLY BOARDS", "Press B to see the top heroes" },
-	hallContracts = { "CONTRACT BOARD", "Press B for today's jobs" },
-	hallSquads = { "SQUADS", "Press B to team up" },
+	hallBoards = { "WEEKLY BOARDS", "Press {key} to see the top heroes" },
+	hallContracts = { "CONTRACT BOARD", "Press {key} for today's jobs" },
+	hallSquads = { "SQUADS", "Press {key} to team up" },
 }
 
 local function drawScore()
@@ -135,7 +137,8 @@ local function dress(part: BasePart)
 		local faceZ = -((part:GetAttribute("Ref") or 1) :: number)
 		local g = surface(part, 0, faceZ)
 		words(g, s[1], GOLD, UDim2.fromScale(0.9, 0.42), UDim2.fromScale(0.05, 0.1))
-		words(g, s[2], Color3.fromRGB(230, 234, 246), UDim2.fromScale(0.9, 0.22), UDim2.fromScale(0.05, 0.62))
+		local line = string.gsub(s[2], "{key}", InputController.promptKey())
+		words(g, line, Color3.fromRGB(230, 234, 246), UDim2.fromScale(0.9, 0.22), UDim2.fromScale(0.05, 0.62))
 	elseif tag == "hallScore" then
 		local g = surface(part, 0, 1)
 		words(

@@ -143,6 +143,11 @@ function DevPanel.init()
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -16, 0, 16),
 	}, function()
+		if not panel.Visible then
+			Kit.opening("DevPanel", panel, function() -- the pad's B closes it (console lane)
+				panel.Visible = false
+			end)
+		end
 		panel.Visible = not panel.Visible
 	end)
 	toggle.Parent = gui

@@ -21,6 +21,7 @@
 --   Journal"). The other screens stay as they are; the Journal is one main panel (Kit.opening).
 -- Opened with the JOURNAL button or J. PLACEHOLDER look until the UI pass (M10).
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -792,6 +793,7 @@ function Journal.init()
 	})
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(640, 720)
+	Kit.tvLimit(limit) -- a TV: bigger (console lane)
 	limit.Parent = panel
 	panel.Parent = gui
 	local close = Kit.button({
@@ -834,6 +836,21 @@ function Journal.init()
 			tabButtons[def[1]] = b
 		end
 	end
+	-- a pad's LB / RB steps through the tabs in reading order (console lane; Kit.padTabs)
+	local order: { string } = {}
+	for _, rowTabs in TABS do
+		for _, def in rowTabs do
+			table.insert(order, def[1])
+		end
+	end
+	Kit.padTabs(panel, function(dir: number)
+		local i = table.find(order, tab) or 1
+		local id = order[(i - 1 + dir) % #order + 1]
+		tab = id
+		draw()
+		feed(id)
+		GuiService.SelectedObject = tabButtons[id]
+	end)
 	local top = 8 + #TABS * (tabH + 6) + 4
 	body = Instance.new("ScrollingFrame")
 	body.BackgroundTransparency = 1

@@ -17,6 +17,7 @@ local FrameProf =
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
@@ -234,17 +235,26 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 		end
 	end
 	local ray = InputController.aimRay()
-	local touchAim = InputController.device == "gamepad"
-		or (InputController.device == "touch" and InputController.autoAim)
+	local touchAim = InputController.device == "touch" and InputController.autoAim
 	local slack = if touchAim then Config.Move.touch.autoAimAngle else 6
 	local maxDist = if touchAim then math.min(math.max(range, 12), Config.Move.touch.autoAimRange) else range
+	-- console lane (EL 890): a pad's aim assist is light and capped (Config.Input.assist): robots inside its angle and
+	-- range (Settings "padAssist"), heroes only inside a mouse's slack, so a pad gets no edge in PvP
+	local pad = InputController.device == "gamepad"
+	local playerSlack = slack
+	if pad then
+		local on = InputController.padAssist
+		slack = PadScheme.assistAngle(Config, false, on)
+		playerSlack = PadScheme.assistAngle(Config, true, on)
+		maxDist = if on then math.min(math.max(range, 12), Config.Input.assist.range) else range
+	end
 	local bestId, bestAng, bestPos = 0, slack, nil
-	local function consider(id: number, pos: Vector3)
+	local function consider(id: number, pos: Vector3, hero: boolean?)
 		local toEnemy = pos - ray.Origin
 		local fromHero = (pos - origin).Magnitude
 		if fromHero <= maxDist + 3 and toEnemy.Magnitude > 1 then
 			local ang = math.deg(math.acos(math.clamp(toEnemy.Unit:Dot(ray.Direction.Unit), -1, 1)))
-			if ang < bestAng then
+			if ang < bestAng and (not hero or ang < playerSlack) then
 				bestId, bestAng, bestPos = id, ang, pos
 			end
 		end
@@ -253,7 +263,7 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 		consider(id, pos)
 	end
 	for _, t in PvpClient.targets() do
-		consider(t.id, t.pos)
+		consider(t.id, t.pos, true)
 	end
 	for _, source in targetSources do
 		for _, t in source() do
@@ -1828,6 +1838,24 @@ function CombatClient.holdState(): (string?, number, boolean)
 end
 
 function CombatClient.init()
+	-- console lane: the camera slows a little while a robot sits near the crosshair on a pad (never for heroes;
+	-- Config.Input.assist.friction, CameraController.padFriction)
+	CameraController.padFriction = function(): number?
+		local ray = InputController.aimRay()
+		local best: number? = nil
+		local far = Config.Input.assist.frictionRange
+		for _, pos in EnemyRenderer.each() do
+			local to = pos - ray.Origin
+			local d = to.Magnitude
+			if d > 1 and d <= far then
+				local ang = math.deg(math.acos(math.clamp(to.Unit:Dot(ray.Direction.Unit), -1, 1)))
+				if best == nil or ang < best then
+					best = ang
+				end
+			end
+		end
+		return best
+	end
 	Net.listen("CombatResult", onResult)
 	Net.listen("CombatEvents", onEvents)
 	-- hit feel (EL 839): a power slide's start and a landing roll are dodges; the server opens the window on its own

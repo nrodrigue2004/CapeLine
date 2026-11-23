@@ -190,13 +190,23 @@ local function step()
 	if gui.Size.X.Offset ~= pw or gui.Size.Y.Offset ~= ph then
 		gui.Size = UDim2.fromOffset(pw, ph)
 	end
+	-- the buttons named for this device (console lane: a pad's B or PlayStation's circle grabs on the ground and
+	-- sets down; its RT or R2 throws)
+	local pad = InputController.device == "gamepad"
+	local grabKey = if pad then InputController.padHints.Down else InputController.hints.Catch
 	if held then
 		gui.Adornee = root
 		label.Text = if swingable()
 			then (if touch
 				then "ATTACK: SWING / HOLD: THROW\nTAP HERE: SET DOWN"
+				elseif pad then "SWING: "
+					.. InputController.padHints.Basic
+					.. "  /  hold: THROW  /  "
+					.. grabKey
+					.. ": drop"
 				else "SWING: click  /  hold: THROW  /  B: drop")
 			elseif touch then "ATTACK: THROW\nTAP HERE: SET DOWN"
+			elseif pad then "THROW: " .. InputController.padHints.Basic .. "  /  " .. grabKey .. ": set down"
 			else "THROW: attack  /  B: set down"
 		gui.StudsOffset = Vector3.new(0, 9, 0)
 		gui.Enabled = root ~= nil
@@ -207,7 +217,7 @@ local function step()
 		end
 		targetModel = nil
 		gui.Adornee = anchor
-		label.Text = if InputController.device == "touch" then "GRAB" else "GRAB [B]"
+		label.Text = if InputController.device == "touch" then "GRAB" else "GRAB [" .. grabKey .. "]"
 		gui.StudsOffset = Vector3.new(0, 4, 0)
 		gui.Enabled = pos ~= nil
 	elseif m then
@@ -215,7 +225,7 @@ local function step()
 			targetModel = m
 			gui.Adornee = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 		end
-		label.Text = if InputController.device == "touch" then "GRAB" else "GRAB [B]"
+		label.Text = if InputController.device == "touch" then "GRAB" else "GRAB [" .. grabKey .. "]"
 		gui.StudsOffset = Vector3.new(0, 3, 0)
 		gui.Enabled = true
 	else
@@ -468,7 +478,12 @@ function ThrowClient.init()
 		return held ~= nil or (before ~= nil and before())
 	end
 	InputController.Pressed:Connect(function(action: string)
-		if action == "Catch" and StoryClient.openingStep() ~= "catch" then
+		-- (console lane: a pad's Catch is X, Skill 1's button, so a pad grabs with B on the ground below instead)
+		if
+			action == "Catch"
+			and StoryClient.openingStep() ~= "catch"
+			and InputController.device ~= "gamepad"
+		then
 			-- hands full: B always sets it down (a takedown waits; 2026-11-23)
 			if not held and ThrowClient.catchTaken and ThrowClient.catchTaken() then
 				return -- stealth: a takedown prompt is up, B takes the robot down (StealthClient)

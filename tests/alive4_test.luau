@@ -255,9 +255,16 @@ return function(T: any)
 					check(#line <= 140, sec.title .. ": a short line")
 				end
 			end
-			-- the hidden marker: last of the keys (no older key moves), never on the SETTINGS screen
+			-- the hidden marker: right after the binds (no older key moves; the console lane's pad keys follow it), never on
+			-- the SETTINGS screen
 			local keys = Config.Settings.keys
-			local k = keys[#keys]
+			local at = 0
+			for i, key in keys do
+				if key.kind == "bind" then
+					at = i
+				end
+			end
+			local k = keys[at + 1]
 			check(
 				k.id == "newsSeen" and k.hidden == true and k.default == 0 and k.hi >= N.update,
 				"the newsSeen key"

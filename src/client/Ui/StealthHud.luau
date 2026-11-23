@@ -430,6 +430,7 @@ function StealthHud.init()
 	Kit.ClearChanged:Connect(layout) -- EL 899: a tracker or the guide line box came or went at the top centre
 	Kit.keepClearOf(meter) -- and the toasts step under the meter
 	InputController.DeviceChanged:Connect(layout)
+	InputController.PadChanged:Connect(layout) -- PlayStation glyphs (console lane)
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then
 			hint.Visible = false

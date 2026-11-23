@@ -393,7 +393,7 @@ return function(T: any)
 			"the main menu selects its first button"
 		)
 		check(
-			has("src/client/Ui/CreatorScreen.luau", "Kit.padFocus(gui)"),
+			has("src/client/Ui/CreatorScreen.luau", "Kit.padFocus(gui, nil, function()"), -- (console lane: B is BACK)
 			"the creator selects its first button"
 		)
 		check(has("src/client/Ui/Hud.luau", "Kit.modalButton()"), "Select goes back into an open pick")

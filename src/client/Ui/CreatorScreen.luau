@@ -1796,7 +1796,15 @@ function CreatorScreen.open(opts: { [string]: any })
 	gui.Enabled = true
 	layout()
 	refresh()
-	Kit.padFocus(gui) -- a controller starts on the first button (onboarding check)
+	-- a controller starts on the first button (onboarding check); the pad's B is BACK, a step at a time (console
+	-- lane): on the first step it stays (a new hero must be made), an edit's first step cancels
+	Kit.padFocus(gui, nil, function()
+		if step > 1 then
+			goStep(step - 1)
+		elseif mode == "edit" then
+			CreatorScreen.close()
+		end
+	end)
 end
 
 function CreatorScreen.close()
