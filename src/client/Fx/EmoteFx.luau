@@ -277,9 +277,10 @@ function EmoteFx.init()
 		watch(p)
 	end
 	Players.PlayerAdded:Connect(watch)
-	MoveController.Landed:Connect(function(_, fallSpeed)
+	MoveController.Landed:Connect(function(_, fallSpeed, rolled)
 		local landing = State.profile.landing or 0
-		if landing > 0 and (fallSpeed or 0) >= LANDING_SPEED then
+		-- a feel-move landing roll keeps running (Config.Move.feel.roll): no landing pose over it
+		if landing > 0 and not rolled and (fallSpeed or 0) >= LANDING_SPEED then
 			Net.send("EmotePlay", landing)
 		end
 	end)

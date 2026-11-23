@@ -211,6 +211,14 @@ local function displayMode(): string
 	if mode == "air" and os.clock() < MoveController.vaultUntil then
 		return "climbVault" -- over the top of a Hulk climb (move-2)
 	end
+	-- the feel moves (Shared.FeelAnim): a wall kick-jump, a dolphin leap or a pound bounce shown over the air mode;
+	-- the pole swing mirrored when the pole is on the left
+	if mode == "air" and os.clock() < MoveController.feelPoseUntil and MoveController.feelPose ~= "" then
+		return MoveController.feelPose
+	end
+	if mode == "poleSwing" and MoveController.poleLeft then
+		return "poleSwingL"
+	end
 	if mode == "ground" then
 		local r = rigs[player]
 		local hum = r and r.hum

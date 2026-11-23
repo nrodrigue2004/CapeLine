@@ -23678,7 +23678,9 @@ end);
 -- the prologue as a pre-rendered film (EL 831, 2026-11-23): ONLY="Prologue film"
 (require :: any)("./prologue_film_test")({ test = test, check = check, Config = Config });
 -- the skybox (EL 842, 2026-11-23): ONLY="Skybox"
-(require :: any)("./sky_test")({ test = test, check = check, Config = Config })
+(require :: any)("./sky_test")({ test = test, check = check, Config = Config });
+-- the feel moves (EL 879, 2026-11-23): ONLY="Feel moves"
+(require :: any)("./feel_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

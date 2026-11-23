@@ -46,6 +46,7 @@ local Juice = require(Fx.Juice)
 local CombatFx = require(Fx.CombatFx)
 local MoveFx = require(Fx.MoveFx)
 local SpeedFx = require(Fx.SpeedFx) -- cinematic movement: wind streaks, the boom ring, close passes, super landings
+local FeelFx = require(Fx.FeelFx) -- the feel moves: slide sparks, roll dust, kicks, vaults, bounces, dolphin, pole
 local MoveAudio = require(Fx.MoveAudio) -- the sounds pass: pound, bounce, splash, dash, sonic boom, the Super Speed rush
 local SwingFx = require(Fx.SwingFx) -- the Swing's lines, shots, misses and whooshes (2026-11-19)
 local IceFx = require(Fx.IceFx) -- gap polish 2026-11-19: the Snow Wall, Ice Slide and raft looks
@@ -223,6 +224,7 @@ CombatFx.init()
 MoveFx.init()
 MoveAudio.init()
 SpeedFx.init()
+FeelFx.init()
 SwingFx.init()
 IceFx.init()
 AuraFx.init()

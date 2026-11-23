@@ -9,6 +9,7 @@
 -- props in reach loose (BuildingFx flings a copy of each piece as debris); the prop is gone from this device for
 -- Config.Destruction.street.respawn seconds, then stands again. Every device hears the same impacts.
 
+local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,6 +23,12 @@ local MeshFix = require(Shared:WaitForChild("MeshFix"))
 local QualityController = require(script.Parent.QualityController)
 
 local KIT = Config.City.kit
+-- the feel moves' lamp-post swing (Config.Move.feel.pole): these pieces are tagged so MoveController finds them
+local POLE = Config.Move.feel.pole
+local POLES: { [string]: boolean } = {}
+for _, name in POLE.pieces do
+	POLES[name] = true
+end
 local CELL = 140 -- props are bucketed like the hub's chunks
 local PER_STEP = 40 -- props built per frame at most, so a district never hitches in
 local TILES_PER_STEP = 4 -- outskirts tiles laid out per WorldMap.propsStep (about 0.1 ms on a PC)
@@ -134,6 +141,9 @@ local function makeProp(pr: Prop, parent: Instance): number
 		p.CanQuery = pc.collide
 		p.CanTouch = false
 		p.CastShadow = pc.material ~= Enum.Material.Neon and pc.see == 0
+		if POLES[pc.piece] then
+			CollectionService:AddTag(p, POLE.tag) -- an Acrobat can swing round it
+		end
 		p.Parent = model
 		made += 1
 	end

@@ -46,6 +46,16 @@ HeroAnim.MODES = {
 	"crawl",
 	"flip",
 	"climbVault",
+	-- appended by the feel moves (2026-11-23, EL 879): the power slide, landing roll, vault, wall kick-jump, pole
+	-- swing, dolphin leap and pound bounce (Shared.FeelAnim.MODES, in this order)
+	"powerSlide",
+	"feelRoll",
+	"feelVault",
+	"wallHop",
+	"poleSwing",
+	"dolphin",
+	"poundBounce",
+	"poleSwingL",
 }
 HeroAnim.modeIndex = {} :: { [string]: number }
 for i, m in HeroAnim.MODES do
@@ -1066,6 +1076,12 @@ for name, clip in ClimbAnim.CLIPS do
 	assert(C[name] == nil, "ClimbAnim clip " .. name .. " is already a HeroAnim clip")
 	C[name] = clip
 end
+-- the feel moves (2026-11-23, EL 879): slide, roll, vault, wall kick, pole swing, dolphin, pound bounce (Shared.FeelAnim)
+local FeelAnim = if script then require((script :: any).Parent.FeelAnim) else (require :: any)("./FeelAnim")
+for name, clip in FeelAnim.CLIPS do
+	assert(C[name] == nil, "FeelAnim clip " .. name .. " is already a HeroAnim clip")
+	C[name] = clip
+end
 -- stealth (2026-11-21): the sneak crouch, the takedowns and the cloak swirl (Shared.StealthAnim)
 local StealthAnim = if script
 	then require((script :: any).Parent.StealthAnim)
@@ -1185,7 +1201,7 @@ end
 HeroAnim.landSpeed = 22 -- a landing faster than this bends the knees
 HeroAnim.landHardSpeed = 70 -- and this fast is the superhero landing (EmoteFx's big landing too)
 HeroAnim.rollSpeed = 40 -- landing this fast on the move rolls through it
-local AIRBORNE = {
+local AIRBORNE: { [string]: boolean } = {
 	air = true,
 	glide = true,
 	fly = true,
@@ -1197,6 +1213,10 @@ local AIRBORNE = {
 	climbVault = true,
 	bound = true,
 }
+-- the feel moves in the air (Shared.FeelAnim)
+for name in FeelAnim.AIRBORNE do
+	AIRBORNE[name] = true
+end
 function HeroAnim.transition(from: string?, to: string?, fall: number, flat: number): string?
 	from, to = from or "ground", to or "ground"
 	if from == to then
