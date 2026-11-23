@@ -3318,8 +3318,10 @@ return {
 	-- the mission robot cap (nate 2026-11-23, Everything Left 881: "keep dying ... there are like 50 robots";
 	-- Shared.MissionRules.waveRoom): at most `alive` of a run's wave robots up at once (+`perHero` for each hero past
 	-- the first), a wave waits until `minRoom` fit, and every wave robot hits at `dmg` x (a superhero shrugs off
-	-- small fry; a step's own dmg wins)
-	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.7 },
+	-- small fry; a step's own dmg wins). dmg 0.7 -> 0.5 (missions lane 2026-11-23, EL 839, nate: the player "takes too
+	-- much damage"): tests/hit_feel_test.luau's sim has a level-matched solo hero standing in a normal mission wave
+	-- keep at least half its health (it kept 36% of it at 0.7 against drones, Sneak Bots and Brute Bots)
+	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.5 },
 	-- the mission failsafes (missions lane QA, 2026-11-23; nate: missions are "glitchy", a hero without flight
 	-- stuck under a boss, "I didn't know what to do"; Shared.MissionRules.outOfReach and stalled): every `every` s a
 	-- step's robot that stands more than `high` studs over its floor (and no member flies), sinks `below` under it
@@ -6887,6 +6889,48 @@ return {
 					extras = { "beard" },
 				},
 			},
+			-- The Blue Ribbon (Farmland, 2026-11-23): Cornelius Thrapp, the Seed Baron
+			thrapp = {
+				name = "THE SEED BARON",
+				color = { 230, 190, 70 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 60, 20 },
+					skin = { 230, 190, 170 },
+					hair = { 30, 28, 30 },
+					shape = "slick",
+					extras = {},
+				},
+			},
+			-- The Last Train (Downtown, 2026-11-23): Mabel Grint, the Conductor
+			conductor = {
+				name = "THE CONDUCTOR",
+				color = { 220, 90, 100 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 20, 30 },
+					skin = { 160, 105, 70 },
+					hair = { 200, 200, 205 },
+					shape = "slick",
+					extras = {},
+				},
+			},
+			-- The Rockfall: Vera Marlow, the Surveyor (Old Quarry district chain, 2026-11-23)
+			surveyor = {
+				name = "THE SURVEYOR",
+				color = { 120, 220, 190 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 45, 30 },
+					skin = { 225, 180, 150 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8392,6 +8436,9 @@ return {
 			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
 			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
 			["High Water"] = 38, -- side quest chain: The Low Tide (Coast, 2026-11-23)
+			["Seed Keeper"] = 39, -- side quest chain: The Blue Ribbon (Farmland, 2026-11-23)
+			["Mind The Gap"] = 40, -- side quest chain: The Last Train (Downtown, 2026-11-23)
+			["Bedrock"] = 41, -- side quest chain: The Rockfall (Old Quarry, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

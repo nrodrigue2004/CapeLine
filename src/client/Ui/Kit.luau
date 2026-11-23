@@ -177,6 +177,36 @@ function Kit.fit(
 	Kit.LayoutChanged:Connect(apply)
 end
 
+-- A small in-play card (the carry ask, a trial's pad card and run bar; the missions lane's phone pass, 2026-11-23):
+-- on touch it takes TouchLayout.cornerCard's box (over the display-only radar and status card, beside the top row,
+-- above the move stick, clear of the action buttons); with a mouse or a pad `elsewhere(card)` places it as before.
+-- arrange(card, corner, w, h) then lays out its words and buttons for that box (corner: the touch box, w x h its
+-- size in pixels). Follows rotation, resizes, left-handed and the device changing.
+function Kit.cornerCard(
+	card: GuiObject,
+	elsewhere: (card: GuiObject) -> (),
+	arrange: (card: GuiObject, corner: boolean, w: number, h: number) -> ()
+)
+	local function apply()
+		local o = Kit.hudOptions()
+		if o.touch ~= false then
+			local a = Kit.area()
+			local b = TouchLayout.cornerCard(Config, a.X, a.Y, o :: any)
+			card.AnchorPoint = Vector2.zero
+			card.Position = UDim2.fromOffset(math.floor(b.x), math.floor(b.y))
+			card.Size = UDim2.fromOffset(math.floor(b.w), math.floor(b.h))
+			card:SetAttribute("Corner", true)
+			arrange(card, true, math.floor(b.w), math.floor(b.h))
+		else
+			elsewhere(card)
+			card:SetAttribute("Corner", false)
+			arrange(card, false, card.Size.X.Offset, card.Size.Y.Offset)
+		end
+	end
+	apply()
+	Kit.LayoutChanged:Connect(apply)
+end
+
 -- Cards near the top centre that other HUD parts keep clear of (Everything Left 701, nate: "the mission
 -- tracker higher, the daily card out of the middle of the screen"): StoryHud's mission, quest and next-mission
 -- trackers. clearBoxes gives the visible ones' boxes in the safe area's pixels (the Kit.hudBoxes frame);

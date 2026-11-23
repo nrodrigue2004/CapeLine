@@ -4939,6 +4939,362 @@
     "title": "King Of The Low Tide"
   },
   {
+    "bit": 93,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        200,
+        160,
+        50
+      ],
+      [
+        30,
+        30,
+        36
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "dress": "Thrapp",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        60
+      ],
+      "metal": [
+        40,
+        40,
+        46
+      ],
+      "suit": [
+        200,
+        160,
+        50
+      ],
+      "trim": [
+        30,
+        30,
+        36
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Thrapp",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        28,
+        22,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Black Short Wolf Cut",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "suit": "Trench Coat",
+        "visage": "Take Over the World"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Seed Baron",
+    "person": "Thrapp",
+    "rgb": [
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Blue Ribbon"
+  },
+  {
+    "bit": 94,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        120,
+        30,
+        45
+      ],
+      [
+        210,
+        170,
+        70
+      ],
+      [
+        255,
+        220,
+        120
+      ]
+    ],
+    "dress": "Conductor",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        120
+      ],
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        120,
+        30,
+        45
+      ],
+      "trim": [
+        210,
+        170,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Conductor",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 2,
+      "colors": [
+        2,
+        4,
+        22
+      ],
+      "gender": 2,
+      "hair": 19,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Black Braid",
+        "hands": "Tech Gloves",
+        "hat": "Ball Cap",
+        "suit": "Trench Coat",
+        "visage": "Aghast"
+      },
+      "skin": 5,
+      "tints": {}
+    },
+    "name": "The Conductor",
+    "person": "Conductor",
+    "rgb": [
+      [
+        160,
+        30,
+        45
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Driver Of The Last Train"
+  },
+  {
+    "bit": 95,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        170,
+        150,
+        100
+      ],
+      [
+        60,
+        120,
+        110
+      ],
+      [
+        120,
+        230,
+        200
+      ]
+    ],
+    "dress": "Surveyor",
+    "dressBody": {
+      "eye": [
+        120,
+        230,
+        200
+      ],
+      "metal": [
+        90,
+        80,
+        60
+      ],
+      "suit": [
+        170,
+        150,
+        100
+      ],
+      "trim": [
+        60,
+        120,
+        110
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Surveyor",
+    "kind": "Grappler",
+    "look": {
+      "build": 1,
+      "colors": [
+        16,
+        8,
+        21
+      ],
+      "gender": 2,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Messy Samurai Ponytail in Brown",
+        "hands": "Tech Gloves",
+        "hat": "Flight Goggles",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Surveyor",
+    "person": "Surveyor",
+    "rgb": [
+      [
+        120,
+        75,
+        45
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        55,
+        58,
+        66
+      ]
+    ],
+    "tints": {},
+    "title": "Claim Jumper Of The Deep Vein"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

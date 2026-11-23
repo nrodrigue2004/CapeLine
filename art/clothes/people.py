@@ -2076,6 +2076,177 @@ def beachcomber():
     return s.im, p.im
 
 
+def odessa():
+    """Granny Odessa (The Blue Ribbon, 2026-11-23): a green cardigan over a cream blouse, a seed-packet pattern on
+    the pockets, a brass seed-library key on a cord, a sheaf of wheat embroidered on the back, brown corduroy
+    trousers and garden shoes."""
+    s, p = T(), T()
+    green, cream, brass = (70, 130, 70), (240, 230, 200), (210, 170, 80)
+    top(s, green)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 46, fy, fx + 82, fy + UT_PX], fill=cream)  # the blouse
+    buttons(s, fx + 64, fy + 20, 5, 18, (120, 90, 60), 3)
+    for x in (fx + 12, fx + 92):
+        s.d.rectangle([x, fy + 70, x + 24, fy + 96], fill=(230, 200, 120), outline=DARK)  # seed-packet pockets
+        s.d.ellipse([x + 7, fy + 76, x + 17, fy + 86], fill=(200, 80, 60))
+    s.d.line([(fx + 48, fy), (fx + 64, fy + 50), (fx + 80, fy)], fill=(90, 60, 40), width=2)  # the key's cord
+    s.d.rectangle([fx + 61, fy + 48, fx + 67, fy + 62], fill=brass, outline=DARK)
+    bx, by, _, _ = back()
+    for dx in (-14, -5, 5, 14):
+        s.d.line([(bx + 64, by + 96), (bx + 64 + dx, by + 30)], fill=(230, 190, 90), width=4)  # the wheat
+        s.d.ellipse([bx + 58 + dx, by + 22, bx + 70 + dx, by + 40], fill=(230, 190, 90), outline=DARK)
+    s.d.line([(bx + 52, by + 80), (bx + 76, by + 80)], fill=(200, 80, 60), width=4)
+    legs(p, (120, 80, 50), HAND - 6)
+    p.outer_stripe(shade((120, 80, 50), 0.8), 0, HAND - 6, 3)
+    shoes(p, (60, 90, 60), HAND - 6)
+    return s.im, p.im
+
+
+def thrapp():
+    """The Seed Baron (Cornelius Thrapp, The Blue Ribbon's finale, 2026-11-23): a mustard three-piece suit with a
+    black waistcoat, a gold seed-packet pin and a blue prize ribbon on the lapel, black crow-feather trim at the
+    cuffs, the Thrapp Seeds sunburst on the back, mustard trousers with a black pinstripe and black shoes."""
+    s, p = T(), T()
+    mustard, black, gold = (205, 165, 55), (30, 30, 36), (240, 200, 70)
+    top(s, mustard)
+    s.limb_band(black, HAND - 10, HAND - 2)  # crow-feather cuffs
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 44, fy, fx + 84, fy + UT_PX], fill=black)  # the waistcoat
+    lapels(s, shade(mustard, 0.8), 60, 30, gold)
+    buttons(s, fx + 64, fy + 44, 4, 14, gold, 3)
+    s.d.rectangle([fx + 20, fy + 28, fx + 32, fy + 42], fill=gold, outline=DARK)  # the seed-packet pin
+    s.d.ellipse([fx + 92, fy + 22, fx + 108, fy + 38], fill=(50, 90, 200), outline=DARK)  # the blue ribbon
+    s.d.polygon([(fx + 94, fy + 36), (fx + 98, fy + 52), (fx + 102, fy + 38)], fill=(50, 90, 200))
+    s.d.polygon([(fx + 102, fy + 36), (fx + 106, fy + 52), (fx + 108, fy + 38)], fill=(50, 90, 200))
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 46, by + 36, bx + 82, by + 72], fill=gold, outline=DARK)  # the sunburst
+    for a in range(0, 360, 30):
+        x2 = bx + 64 + 30 * math.cos(math.radians(a))
+        y2 = by + 54 + 30 * math.sin(math.radians(a))
+        s.d.line([(bx + 64, by + 54), (x2, y2)], fill=gold, width=3)
+    s.d.ellipse([bx + 54, by + 44, bx + 74, by + 64], fill=black)
+    legs(p, mustard, HAND - 6)
+    p.outer_stripe(black, 0, HAND - 6, 2)
+    shoes(p, black, HAND - 6, gold)
+    return s.im, p.im
+
+
+def rico():
+    """Rico the busker (The Last Train, 2026-11-23): a deep purple bowling shirt with gold piping, a gold saxophone
+    embroidered on the chest pocket, music notes and a subway map line on the back, black jeans and sneakers."""
+    s, p = T(), T()
+    purple, gold = (70, 30, 110), (230, 190, 70)
+    top(s, purple, sleeve=HAND - 24)
+    s.limb_band(gold, HAND - 28, HAND - 24)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 10), (fx + 64, fy + UT_PX)], fill=gold, width=3)  # the placket
+    buttons(s, fx + 70, fy + 30, 4, 18, (240, 240, 230), 3)
+    pocket(s, fx + 18, fy + 30, 30, 26, shade(purple, 1.3))
+    s.d.arc([fx + 20, fy + 34, fx + 44, fy + 56], 0, 180, fill=gold, width=4)  # the sax
+    s.d.line([(fx + 42, fy + 46), (fx + 42, fy + 30)], fill=gold, width=4)
+    bx, by, _, _ = back()
+    s.d.line([(bx + 10, by + 80), (bx + 50, by + 60), (bx + 90, by + 70), (bx + 120, by + 40)], fill=gold, width=5)  # a subway line
+    for x, y in ((bx + 10, by + 80), (bx + 50, by + 60), (bx + 90, by + 70), (bx + 120, by + 40)):
+        s.d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(245, 245, 240), outline=DARK)
+    for x, y in ((bx + 40, by + 20), (bx + 76, by + 28)):  # music notes
+        s.d.ellipse([x, y + 10, x + 10, y + 18], fill=gold)
+        s.d.line([(x + 9, y + 14), (x + 9, y - 4)], fill=gold, width=2)
+    legs(p, (30, 30, 36), HAND - 6)
+    shoes(p, (240, 240, 240), HAND - 6, (200, 60, 60))
+    return s.im, p.im
+
+
+def conductor():
+    """The Conductor (Mabel Grint, The Last Train's finale, 2026-11-23): a crimson conductor's coat with a double row
+    of brass buttons, gold cuff braid, a ticket punch on a chain and a gold winged-wheel badge (Brightharbor Transit's own
+    mark), big on the back, black trousers with a crimson stripe and black shoes."""
+    s, p = T(), T()
+    crimson, gold = (150, 35, 50), (225, 185, 70)
+    top(s, crimson)
+    s.limb_band(gold, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    lapels(s, shade(crimson, 0.75), 50, 30, gold)
+    buttons(s, fx + 50, fy + 44, 4, 16, gold, 4)
+    buttons(s, fx + 78, fy + 44, 4, 16, gold, 4)
+    s.d.ellipse([fx + 96, fy + 22, fx + 110, fy + 36], outline=gold, width=3)  # the winged-wheel badge
+    s.d.line([(fx + 103, fy + 22), (fx + 103, fy + 36)], fill=gold, width=2)
+    s.d.polygon([(fx + 96, fy + 27), (fx + 86, fy + 22), (fx + 89, fy + 30)], fill=gold)
+    s.d.polygon([(fx + 110, fy + 27), (fx + 120, fy + 22), (fx + 117, fy + 30)], fill=gold)
+    s.d.line([(fx + 20, fy + 60), (fx + 30, fy + 90)], fill=(170, 170, 180), width=2)  # the punch's chain
+    s.d.rectangle([fx + 24, fy + 88, fx + 38, fy + 100], fill=(150, 150, 160), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 44, by + 34, bx + 84, by + 74], outline=gold, width=6)  # the big winged wheel
+    for a in range(0, 180, 45):
+        dx, dy = 18 * math.cos(math.radians(a)), 18 * math.sin(math.radians(a))
+        s.d.line([(bx + 64 - dx, by + 54 - dy), (bx + 64 + dx, by + 54 + dy)], fill=gold, width=3)
+    s.d.polygon([(bx + 44, by + 50), (bx + 10, by + 30), (bx + 18, by + 46), (bx + 8, by + 50), (bx + 20, by + 62)], fill=gold)
+    s.d.polygon([(bx + 84, by + 50), (bx + 118, by + 30), (bx + 110, by + 46), (bx + 120, by + 50), (bx + 108, by + 62)], fill=gold)
+    legs(p, (24, 24, 28), HAND - 6)
+    p.outer_stripe(crimson, 0, HAND - 6, 4)
+    shoes(p, (18, 18, 20), HAND - 6, gold)
+    return s.im, p.im
+
+
+def hollis():
+    """Hollis the blaster (The Rockfall, 2026-11-23): an orange hi-vis work vest with silver reflective bands over a
+    sky-blue work shirt, a chest pocket full of pencils, a crossed pick and fuse coil on the back, denim jeans and
+    brown work boots."""
+    s, p = T(), T()
+    orange, sky, silver = (240, 120, 30), (110, 160, 210), (215, 220, 225)
+    top(s, sky, sleeve=HAND - 20)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy, fx + 46, fy + UT_PX], fill=orange)  # the vest's two fronts
+    s.d.rectangle([fx + 82, fy, fx + 128, fy + UT_PX], fill=orange)
+    for y in (fy + 56, fy + 84):  # the reflective bands
+        s.d.rectangle([fx, y, fx + 46, y + 8], fill=silver)
+        s.d.rectangle([fx + 82, y, fx + 128, y + 8], fill=silver)
+    buttons(s, fx + 64, fy + 20, 4, 22, (240, 240, 235), 3)
+    pocket(s, fx + 88, fy + 18, 28, 24, shade(orange, 0.85))
+    for i, c in enumerate(((240, 200, 60), (200, 60, 60), (60, 60, 60))):  # the pencils
+        s.d.rectangle([fx + 92 + i * 7, fy + 10, fx + 96 + i * 7, fy + 22], fill=c)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx, by, bx + 128, by + UT_PX], fill=orange)
+    for y in (by + 56, by + 84):
+        s.d.rectangle([bx, y, bx + 128, y + 8], fill=silver)
+    s.d.line([(bx + 40, by + 12), (bx + 88, by + 50)], fill=(60, 50, 40), width=6)  # the crossed pick handles
+    s.d.line([(bx + 88, by + 12), (bx + 40, by + 50)], fill=(60, 50, 40), width=6)
+    s.d.arc([bx + 30, by + 4, bx + 58, by + 24], 180, 360, fill=silver, width=6)  # the pick heads
+    s.d.arc([bx + 70, by + 4, bx + 98, by + 24], 180, 360, fill=silver, width=6)
+    s.d.line([(bx + 10, by + 30), (bx + 18, by + 22), (bx + 26, by + 34), (bx + 32, by + 24)], fill=(250, 220, 80), width=3)  # the fuse coil
+    legs(p, (60, 90, 140), HAND - 8)
+    shoes(p, (110, 70, 40), HAND - 8, (60, 40, 25))
+    return s.im, p.im
+
+
+def surveyor():
+    """The Surveyor (Vera Marlow, The Rockfall's finale, 2026-11-23): a khaki field coat with teal trim and four
+    flap pockets, a measuring tape strap across the chest, a survey stake badge, a theodolite and contour lines on
+    the back, charcoal trousers and brown field boots."""
+    s, p = T(), T()
+    khaki, teal = (175, 155, 105), (50, 130, 120)
+    top(s, khaki)
+    s.limb_band(teal, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 4), (fx + 64, fy + UT_PX)], fill=teal, width=3)
+    for x, y in ((fx + 12, fy + 24), (fx + 84, fy + 24), (fx + 12, fy + 70), (fx + 84, fy + 70)):
+        pocket(s, x, y, 30, 24, shade(khaki, 0.85))
+        s.d.rectangle([x, y, x + 30, y + 6], fill=teal)
+    s.d.line([(fx + 8, fy + 4), (fx + 112, fy + 96)], fill=(240, 200, 50), width=6)  # the measuring tape strap
+    for i in range(0, 100, 12):
+        s.d.line([(fx + 8 + i, fy + 4 + i * 0.88), (fx + 12 + i, fy + i * 0.88)], fill=DARK, width=1)
+    bx, by, _, _ = back()
+    for r in (18, 30, 42, 54):  # the contour lines
+        s.d.ellipse([bx + 64 - r, by + 60 - r * 0.7, bx + 64 + r, by + 60 + r * 0.7], outline=teal, width=3)
+    s.d.rectangle([bx + 56, by + 46, bx + 72, by + 60], fill=(60, 60, 66), outline=DARK)  # the theodolite
+    s.d.ellipse([bx + 52, by + 48, bx + 60, by + 56], fill=(120, 230, 200))
+    s.d.line([(bx + 64, by + 60), (bx + 52, by + 82)], fill=(60, 60, 66), width=3)
+    s.d.line([(bx + 64, by + 60), (bx + 76, by + 82)], fill=(60, 60, 66), width=3)
+    legs(p, (55, 55, 60), HAND - 6)
+    p.outer_stripe(teal, 0, HAND - 6, 3)
+    shoes(p, (110, 70, 40), HAND - 6, (60, 40, 25))
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2099,6 +2270,12 @@ PEOPLE = {
     "Milo": milo, "Primrose": primrose,
     # The Low Tide (Coast district chain, 2026-11-23): the lifeguard and the Beachcomber
     "Bree": bree, "Beachcomber": beachcomber,
+    # The Blue Ribbon (Farmland district chain, 2026-11-23): Granny Odessa and the Seed Baron
+    "Odessa": odessa, "Thrapp": thrapp,
+    # The Last Train (Downtown district chain, 2026-11-23): Rico the busker and the Conductor
+    "Rico": rico, "Conductor": conductor,
+    # The Rockfall (Old Quarry district chain, 2026-11-23): the blaster and the Surveyor
+    "Hollis": hollis, "Surveyor": surveyor,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2184,6 +2361,9 @@ PREVIEW = {
     "Des": (K[6], BLACKH, "Hero"), "Architect": (K[2], BLACKH, "Cold"),
     "Milo": (K[2], (200, 120, 60), "Hero"), "Primrose": (K[1], SILVER, "Stern"),
     "Bree": (K[4], BLACKH, "Hero"), "Beachcomber": (K[3], SILVER, "Stern"),
+    "Odessa": (K[7], SILVER, "Hero"), "Thrapp": (K[2], BLACKH, "Sharp"),
+    "Rico": (K[6], BLACKH, "Hero"), "Conductor": (K[5], SILVER, "Stern"),
+    "Hollis": (K[2], SILVER, "Stern"), "Surveyor": (K[3], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2196,10 +2376,11 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
-DISTRICT4 = ["Bree", "Beachcomber"]  # the Coast's second chain (2026-11-23): page 12
-_rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4]
+DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
+DISTRICT5 = ["Hollis", "Surveyor"]  # the Old Quarry's second chain (2026-11-23): page 13
+_rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
-    DISTRICT3] + [DISTRICT4]
+    DISTRICT3] + [DISTRICT4] + [DISTRICT5]
 
 
 def save(name, shirt, pants):

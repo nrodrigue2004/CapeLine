@@ -53,6 +53,7 @@ local StealthRules = if script
 
 local TimeRules = if script then require(script.Parent.TimeRules) else (require :: any)("./TimeRules")
 local DarkRules = if script then require(script.Parent.DarkRules) else (require :: any)("./DarkRules")
+local HitFeel = if script then require(script.Parent.HitFeel) else (require :: any)("./HitFeel")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -230,6 +231,23 @@ export type Launch = {
 	entryX: number?,
 	entryZ: number?,
 	fall: number?,
+	-- hit feel (EL 839, 2026-11-23; Config.Combat.feel): y0 the height it left from (a juggle pops it from where it
+	-- is, easing down to base over the arc), pops the juggles this air time, stage 0 the throw, 1 a bounce, 2 a slide
+	y0: number?,
+	pops: number?,
+	stage: number?,
+}
+
+-- A plain strike on its way (EL 839): lands `at` on hero `hero` if it is still in `reach`; back: a Sneak Bot's stab
+-- from behind (its swing event's flag)
+export type Tell = {
+	e: Enemy,
+	hero: number,
+	coeff: number,
+	cc: { [string]: any }?,
+	at: number,
+	reach: number,
+	back: boolean?,
 }
 
 export type Shot = {
@@ -324,6 +342,8 @@ export type Sim = {
 	-- of its throw and its fall (2026-11-21: the server marks the ground, CraterService; tests fake it)
 	landHit: ((Enemy, number, number, number, number) -> ())?,
 	launched: { Enemy },
+	-- plain strikes showing their wind-up before they land (Config.Enemies.melee.tell, EL 839)
+	tells: { Tell },
 	dark: number, -- stealth: 0 day to 1 night (the server sets it from WorldClock; shortens every sight cone)
 }
 
@@ -389,6 +409,7 @@ function EnemySim.new(config: any, opts: { [string]: any }?): Sim
 		wallHit = o.wallHit,
 		landHit = o.landHit,
 		launched = {},
+		tells = {},
 		dark = 0,
 	}
 end
@@ -981,6 +1002,9 @@ function EnemySim.launch(
 		base = base,
 		src = src,
 		ghost = 0,
+		y0 = e.y, -- (EL 839) from where it is: a robot hit again in the air never snaps back down to its floor
+		pops = if prior then prior.pops else 0,
+		stage = 0,
 	}
 	e.windupUntil = 0 -- a launch interrupts a wind-up, an aim, a beam and a hook like any crowd control
 	e.aimUntil = 0
@@ -989,6 +1013,34 @@ function EnemySim.launch(
 	if not prior then
 		table.insert(sim.launched, e)
 	end
+	return true
+end
+
+-- A juggle (EL 839, Config.Combat.feel.juggle): a hit on a robot already thrown pops it up again from where it is,
+-- along (dx, dz). Past the pops cap it does not pop (the hit spikes it: its arc ends and it falls). Returns true
+-- when it popped.
+function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: number?): boolean
+	local e = sim.byId[id]
+	local L = e and e.launch
+	local F = sim.config.Combat and sim.config.Combat.feel
+	if not e or not L or not F or e.held then
+		return false
+	end
+	local dist, lift, speed = HitFeel.juggle(F, L.pops or 0)
+	if not dist then
+		if not L.fall and L.ghost <= 0 then
+			L.total = L.moved -- spiked: the arc ends here and it drops
+		end
+		return false
+	end
+	local pops = (L.pops or 0) + 1
+	if
+		not EnemySim.launch(sim, id, dx, dz, dist :: number, lift :: number, speed :: number, src or L.src)
+	then
+		return false
+	end
+	local N = e.launch :: Launch
+	N.pops = pops
 	return true
 end
 
@@ -1005,10 +1057,56 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 	if e.ai ~= "flyer" then
 		local ground = sim.heightAt(e.x, e.z, e.y)
 		e.y = ground + halfHeight(e.cfg)
-		if landed and L and sim.landHit then
-			sim.landHit(e, e.x, ground, e.z, math.max(L.speed, L.fall or 0))
+		local speed = if L then math.max(L.speed, L.fall or 0) else 0
+		if landed and L and sim.landHit and (L.stage or 0) == 0 then
+			sim.landHit(e, e.x, ground, e.z, speed)
+		end
+		-- hit feel (EL 839, Config.Combat.feel.land): a hard landing bounces once, skids on along the ground, then
+		-- leaves the robot knocked down a beat (a stun: it lies there, then gets up); devices pose each (a "react")
+		local F = sim.config.Combat and sim.config.Combat.feel
+		if landed and L and F and e.alive then
+			local stage = L.stage or 0
+			local what = HitFeel.land(F, if stage == 0 then speed else F.land.slide.minSpeed, stage)
+			local R = F.land
+			local go = false
+			if what == "bounce" then
+				go = EnemySim.launch(
+					sim,
+					e.id,
+					L.dx,
+					L.dz,
+					R.bounce.dist,
+					R.bounce.lift,
+					R.bounce.speed,
+					L.src
+				)
+			elseif what == "slide" then
+				go = EnemySim.launch(sim, e.id, L.dx, L.dz, R.slide.dist, 0, R.slide.speed, L.src)
+			end
+			if go then
+				local N = e.launch :: Launch
+				N.stage = if what == "bounce" then 1 else 2
+				N.pops = L.pops
+			elseif what == "down" or (what ~= nil) then
+				what = "down"
+				EnemySim.applyStatus(sim, e.id, "stun", R.down.time)
+			end
+			if what then
+				table.insert(
+					sim.events,
+					{ k = "react", e = e.id, what = what, x = e.x, y = e.y, z = e.z, dx = L.dx, dz = L.dz }
+				)
+			end
 		end
 	end
+end
+
+-- A thrown robot stopped by a wall that held (EL 839): devices splat it against the wall
+local function splat(sim: Sim, e: Enemy, L: Launch)
+	table.insert(
+		sim.events,
+		{ k = "react", e = e.id, what = "splat", x = e.x, y = e.y, z = e.z, dx = L.dx, dz = L.dz }
+	)
 end
 
 -- One launched robot's flight this step (a stud at a time, so a thin wall is never skipped)
@@ -1033,7 +1131,7 @@ local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 	while advance > 0 and L.moved < L.total do
 		local step = math.min(1, advance, L.total - L.moved)
 		local u = (L.moved + step) / L.total
-		local y = L.base + L.lift * 4 * u * (1 - u)
+		local y = L.base + ((L.y0 or L.base) - L.base) * (1 - u) + L.lift * 4 * u * (1 - u)
 		local feet = y - half
 		local ax, az = e.x + L.dx * (step + r), e.z + L.dz * (step + r)
 		local ahead = sim.heightAt(ax, az, y)
@@ -1054,6 +1152,7 @@ local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 				if not ok then
 					-- the far wall held: back out of the hole it came in by
 					e.x, e.z = L.entryX or e.x, L.entryZ or e.z
+					splat(sim, e, L)
 					endLaunch(sim, e)
 					EnemySim.applyStatus(sim, e.id, "stun", (K and K.wallStun) or 0.8)
 					return false
@@ -1070,6 +1169,7 @@ local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 				and sim.wallHit ~= nil
 				and sim.wallHit(e, ax, y, az, L.dx, L.dz, L.total, false)
 			if not broke then
+				splat(sim, e, L)
 				endLaunch(sim, e)
 				EnemySim.applyStatus(sim, e.id, "stun", (K and K.wallStun) or 0.8)
 				return false
@@ -1355,6 +1455,61 @@ local function melee(sim: Sim, e: Enemy, h: Hero, coeff: number, cc: { [string]:
 		ccValue = if cc then cc.value else nil,
 		breaker = if cc and cc.breaker then true else nil, -- WP6: a Sneak Bot's lunge breaks a hero's block
 	})
+end
+
+-- A plain strike with a tell (EL 839, Config.Enemies.melee.tell): the robot winds up (a "tell" event: devices draw
+-- its arm back and a glint), and the blow lands `tell` s later on the hero if it is still within reach + slack and
+-- the robot is still free to swing (a stun, a throw or a hold in the meantime cancels it: an interrupt). No tell
+-- configured: it lands at once as before.
+local function tellMelee(sim: Sim, e: Enemy, h: Hero, coeff: number, reach: number, back: boolean?)
+	local M = sim.config.Enemies.melee
+	local t = M and M.tell or 0
+	if t <= 0 then
+		melee(sim, e, h, coeff)
+		table.insert(sim.events, { k = "swing", e = e.id, back = back })
+		return
+	end
+	if e.dmgMult == 0 then
+		return
+	end
+	table.insert(sim.tells, {
+		e = e,
+		hero = h.id,
+		coeff = coeff,
+		at = sim.now + t,
+		reach = reach + (M.slack or 0),
+		back = back,
+	})
+	table.insert(sim.events, { k = "tell", e = e.id, t = t, hero = h.id })
+end
+
+-- The tells due now: each lands on a hero still in reach, or whiffs (a "swing" either way: the blow is thrown)
+local function stepTells(sim: Sim, heroes: { Hero })
+	local list = sim.tells
+	if #list == 0 then
+		return
+	end
+	local now = sim.now
+	for i = #list, 1, -1 do
+		local t = list[i]
+		if now < t.at then
+			continue
+		end
+		table.remove(list, i)
+		local e = t.e
+		if not e.alive or e.launch or e.held or not Status.canAct(e.status, now) then
+			continue -- interrupted
+		end
+		table.insert(sim.events, { k = "swing", e = e.id, back = t.back })
+		for _, h in heroes do
+			if h.id == t.hero then
+				if h.alive and dist2(e.x, e.z, h.x, h.z) <= t.reach and math.abs(h.y - e.y) < 8 then
+					melee(sim, e, h, t.coeff)
+				end
+				break
+			end
+		end
+	end
 end
 
 local function attackersOf(sim: Sim, heroId: number, except: Enemy): number
@@ -1874,8 +2029,14 @@ local function thinkSneak(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 	e.yaw = yawTo(target.x - e.x, target.z - e.z)
 	if now >= e.nextMelee and math.abs(target.y - e.y) < 8 then
 		local back = behind(target, e, cfg.stab.behindAngle)
-		melee(sim, e, target, if back then cfg.stab.backCoeff else cfg.stab.frontCoeff)
-		table.insert(sim.events, { k = "swing", e = e.id, back = back })
+		tellMelee(
+			sim,
+			e,
+			target,
+			if back then cfg.stab.backCoeff else cfg.stab.frontCoeff,
+			cfg.attackRange,
+			back
+		)
 		e.nextMelee = now + cfg.stab.cooldown
 		e.cloakUntil = now -- striking reveals it
 	end
@@ -2515,8 +2676,7 @@ local function thinkSwarm(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 	end
 	if d <= cfg.attackRange + 1 and dy < 6 and now >= e.nextMelee then
 		e.yaw = yawTo(target.x - e.x, target.z - e.z)
-		melee(sim, e, target, cfg.coeff)
-		table.insert(sim.events, { k = "swing", e = e.id })
+		tellMelee(sim, e, target, cfg.coeff, cfg.attackRange + 1)
 		e.nextMelee = now + cfg.bite.every
 	end
 end
@@ -2592,8 +2752,7 @@ local function thinkMimic(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 	if now >= e.nextMelee and math.abs(target.y - e.y) < 8 then
 		local coeff = if e.ambush then cfg.ambush.coeff else cfg.coeff
 		e.ambush = false
-		melee(sim, e, target, coeff)
-		table.insert(sim.events, { k = "swing", e = e.id })
+		tellMelee(sim, e, target, coeff, cfg.attackRange)
 		e.nextMelee = now + cfg.stab.cooldown
 	end
 end
@@ -2654,8 +2813,7 @@ local function thinkGrappler(sim: Sim, e: Enemy, target: Hero?, speed: number, c
 	end
 	e.state = EnemySim.ATTACK
 	if now >= e.nextMelee then
-		melee(sim, e, target, cfg.coeff)
-		table.insert(sim.events, { k = "swing", e = e.id })
+		tellMelee(sim, e, target, cfg.coeff, cfg.attackRange)
 		e.nextMelee = now + cfg.punch.every
 	end
 end
@@ -3448,6 +3606,7 @@ function EnemySim.step(sim: Sim, now: number, heroes: { Hero }, maxTicks: number
 	stepShots(sim, heroes, dt)
 	stepBombs(sim, heroes)
 	stepLaunches(sim, dt)
+	stepTells(sim, heroes)
 	-- who each robot may see: a solo hero (the prologue, a private mission run's party) only by its own story's
 	-- robots, and those robots only by it. The lists are the sim's own, kept from step to step and cleared in place
 	-- (a run is on most of the time now: no new tables a frame; a key's list goes once nobody has that key)

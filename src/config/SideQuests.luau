@@ -540,6 +540,36 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a second Farmland chain): the Old Grange, a barn lot on the west
+		-- Farmland rings where Granny Odessa keeps the seed library. Its id sorts after every older site.
+		ZoneGrange = {
+			name = "THE OLD GRANGE",
+			district = "Farmland",
+			farm = "barn",
+			near = { -1700, -300 }, -- west of the hub, far from Furrow Farm and the King's Acre
+			reach = 700,
+			apart = { "Homestead", "KingsAcre" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Downtown's third district chain): Fulton Street station, a low
+		-- Downtown block over the old subway where Rico busks. Its id sorts after every older site.
+		ZoneStation = {
+			name = "FULTON STREET STATION",
+			district = "Downtown",
+			near = { 0, 200 }, -- north of the Beacon Tower, the same block in the old and grown Downtown
+			height = { 14, 140 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 150 },
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Old Quarry's second district chain): the old blasting shed on
+		-- the quarry floor's north-east side, where retired blaster Hollis keeps his charts and his kettle. A quarry
+		-- spot is read from the hand-placed landmark, so it never moves with the weekly seed.
+		ZoneBlastShed = {
+			name = "THE BLASTING SHED",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { 60, -60 }, -- the north-east floor, clear of the mine lift and the ring
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1020,6 +1050,115 @@ return {
 					beard = "Styled Beard White", -- a Roblox catalog beard
 				},
 				hairless = true,
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Blue Ribbon's finale (Farmland district chain, 2026-11-23): Cornelius Thrapp, the Seed Baron, owner of
+		-- Thrapp Seeds, in a powered crow-wing rig: a mustard three-piece suit, a gold seed-packet pin, a top hat.
+		-- Over the Interceptor's frame (a fast flyer that hunts heroes in the air and nets them, like his crows), on
+		-- the Nature path.
+		Thrapp = {
+			name = "The Seed Baron",
+			title = "Lord Of The Blue Ribbon",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 40, 40, 46 },
+				eye = { 255, 210, 60 },
+				suit = { 200, 160, 50 },
+				trim = { 30, 30, 36 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 28, 22, 4 }, -- mustard, black, gold
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Top Hat",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Take Over the World", -- Roblox catalog face
+					hair = "Black Short Wolf Cut", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Last Train's finale (Downtown district chain, 2026-11-23): Mabel Grint, the Conductor, the subway's
+		-- beloved announcer whose voice was replaced by a recording, in a powered conductor's rig: a maroon
+		-- conductor's coat with brass buttons, a peaked cap, a ticket punch. Over the Warden's shield frame (the
+		-- train doors she slams shut), on the Volt path for the third rail.
+		Conductor = {
+			name = "The Conductor",
+			title = "Driver Of The Last Train",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 110, 100 },
+				eye = { 255, 220, 120 },
+				suit = { 120, 30, 45 },
+				trim = { 210, 170, 70 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 5,
+				hair = 19, -- silver
+				colors = { 2, 4, 22 }, -- crimson, gold, black
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Ball Cap",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Aghast", -- Roblox catalog face
+					hair = "Black Braid", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Rockfall's finale (Lane B, 2026-11-23): Vera Marlow, the Surveyor, the city's quarry surveyor in a
+		-- khaki field coat, theodolite goggles and a drill rig, on the Grappler's frame with Earth powers.
+		Surveyor = {
+			name = "The Surveyor",
+			title = "Claim Jumper Of The Deep Vein",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 90, 80, 60 },
+				eye = { 120, 230, 200 },
+				suit = { 170, 150, 100 },
+				trim = { 60, 120, 110 },
+			},
+			look = {
+				gender = 2,
+				build = 1, -- Slim
+				height = 5,
+				skin = 3,
+				hair = 16, -- brown
+				colors = { 16, 8, 21 }, -- brown, teal, charcoal
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Flight Goggles",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -2248,6 +2387,120 @@ return {
 					visage = "Glee", -- Roblox catalog face: sunny, until somebody's in the water
 					hair = "Black Flowy Pigtails", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Blue Ribbon's giver (Farmland district chain, 2026-11-23): Granny Odessa Bell, who has kept the
+		-- Farmland seed library in the Old Grange for fifty years: every farm's own seeds, handed down.
+		Odessa = {
+			name = "GRANNY ODESSA",
+			anchor = "site",
+			site = "ZoneGrange",
+			color = { 150, 210, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Come back when you've a few more fights behind you, dear. The seeds will keep.",
+				villain = "Nothing in my seed library for the likes of you yet. Come back when you're famous.",
+			},
+			portrait = {
+				bg = { 70, 60, 30 },
+				skin = { 110, 75, 55 },
+				hair = { 230, 230, 230 },
+				shape = "messy",
+				extras = { "spectacles" },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 2,
+				skin = 7,
+				hair = 19, -- silver
+				colors = { 7, 5, 16 }, -- green, cream, brown
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Straw Sun Hat",
+					hands = "Work Gloves",
+					feet = "Sneakers",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair (white with age)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Last Train's giver (Downtown district chain, 2026-11-23): Rico Vance, a busker who plays sax at the
+		-- bottom of Fulton Street station every night and has watched the last train run with nobody driving.
+		Rico = {
+			name = "RICO THE BUSKER",
+			anchor = "site",
+			site = "ZoneStation",
+			color = { 250, 190, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Come back with a few more fights behind you, friend. The trains aren't going anywhere.",
+				villain = "Nothing on my line for you yet. Come back when Downtown hums your tune.",
+			},
+			portrait = {
+				bg = { 50, 30, 60 },
+				skin = { 140, 95, 70 },
+				hair = { 30, 25, 20 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 6,
+				hair = 22, -- black
+				colors = { 35, 4, 22 }, -- deep purple, gold, black
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Bucket Hat",
+					feet = "Sneakers",
+					visage = "Chill", -- Roblox catalog face: three chords and a smile
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hollis = {
+			name = "HOLLIS THE BLASTER",
+			anchor = "site",
+			site = "ZoneBlastShed",
+			color = { 255, 160, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The quarry's no place for a rookie, hero. Come back with some grit on your boots.",
+				villain = "Nothing down here for you yet. Come back when the quarry knows your name.",
+			},
+			portrait = {
+				bg = { 70, 50, 30 },
+				skin = { 200, 150, 120 },
+				hair = { 200, 200, 200 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 3,
+				hair = 19, -- silver
+				colors = { 3, 9, 16 }, -- orange, sky, brown
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Beanie",
+					feet = "Sneakers",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
+				},
+				hairless = true, -- no catalog hair comes in his silver: bald under his beanie
 				tints = {},
 				mats = {},
 			},
@@ -8371,6 +8624,669 @@ return {
 							who = "beachcomber",
 							hero = "You'd give the Marigold to a museum? She's mine! Forty years of sand in my boots!",
 							villain = "Thieves on my beach! I'll bury you in the sand with the rest of the wreck!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Farmland's second district chain): The Blue Ribbon. The Harvest
+		-- Fair is a week away and robot crows are raiding every farm, but they don't eat the crops: they steal the
+		-- seed. Granny Odessa keeps the Farmland seed library in the Old Grange, every farm's own seed handed down.
+		-- The twist lands at step 4: the crows carry Thrapp Seeds tags. Cornelius Thrapp, the Seed Baron who
+		-- sponsors the fair's blue ribbon, is stealing the old seed so every farm must buy his patented Thrapp
+		-- Gold. The Vigil bring the seed home and show the judges at the fair; the Dread Syndicate rob his seed
+		-- vault and sell it back to him. Both face the Seed Baron in his crow-wing rig at the end.
+		{
+			id = "BlueRibbon",
+			bit = 33,
+			name = "The Blue Ribbon",
+			layer = "district",
+			district = "Farmland",
+			giver = "Odessa",
+			site = "ZoneGrange",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "THE SEED BARON", title = "LORD OF THE BLUE RIBBON" },
+			reward = { share = 3, title = "Seed Keeper" },
+			blurb = {
+				hero = "Robot crows raid every farm before the Harvest Fair. They don't eat crops: they take seed.",
+				villain = "Robot crows steal every farm's seed for somebody. Seed that rare is worth a fortune.",
+			},
+			lines = {
+				offer = {
+					hero = "Robot crows are stealing seed from every farm, and the fair's in a week. Help an old woman keep it?",
+					villain = "Somebody's paying robot crows to steal seed. Rare seed. I keep a library of it. Interested, dear?",
+				},
+				resume = {
+					hero = "The crows are flying again, dear. Let's go.",
+					villain = "The crows are out. So's the money. Let's go.",
+				},
+				done = {
+					hero = "The seed's home, the fair's honest and Thrapp's ribbon is in the bin. Bless you, hero.",
+					villain = "Thrapp's vault is yours. Just leave my library be, and we'll get along fine, dear.",
+				},
+			},
+			steps = {
+				-- 1. The seed library at the Old Grange
+				{
+					hero = { kind = "talk", text = "Meet Granny Odessa at the Old Grange" },
+					villain = { kind = "talk", text = "Get Granny Odessa's tip at the Old Grange" },
+					at = "ZoneGrange",
+					lines = {
+						{
+							who = "Odessa",
+							hero = "Fifty years I've kept every farm's seed in this grange. Now metal crows come and take it by the beakful.",
+							villain = "Crows that steal seed and leave the corn? Somebody's paying for that seed. Paying well.",
+						},
+						{
+							who = "patch",
+							hero = "Robot crows with seed hoppers. Somebody built them to collect, not to eat. Let's catch a few.",
+							villain = "Rare seed, stolen to order? Find the buyer and you find the money. Let's start with the crows.",
+						},
+					},
+				},
+				-- 2. The crows on the grange / their hoppers
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 4 } },
+						text = "Knock the robot crows off the Old Grange",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "SparkDrone", 3 },
+						text = "Grab three of the crows' seed hoppers",
+					},
+					at = "ZoneGrange",
+					lines = {
+						{
+							who = "thrapp",
+							text = "Fly, my beauties, fly. Every seed you bring me is one more farm that buys from Thrapp.",
+						},
+					},
+				},
+				-- 3. A farmhand in the crow storm / the hopper truck
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a farmhand out of the crow storm",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the bot hauling the crows' seed",
+					},
+					lines = {
+						{
+							who = "Odessa",
+							hero = "Young Tobiah went after his family's seed tin and the crows have him cornered. Get him out!",
+							villain = "Every night a little bot carts the seed off down the farm road. Follow it to the buyer.",
+						},
+					},
+				},
+				-- 4. The twist: Thrapp Seeds tags
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the tags on the downed crows",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the crows' seed ledger",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every crow is tagged Thrapp Seeds. Cornelius Thrapp. He sponsors the fair's blue ribbon!",
+							villain = "The ledger's on Thrapp Seeds paper. Every stolen seed, every farm. Then a line: sell Thrapp Gold to all.",
+						},
+						{
+							who = "Odessa",
+							hero = "He wants every farm buying his seed every year, forever. Steal the old seed and they've no choice.",
+							villain = "Cornelius Thrapp? He shook my hand at last year's fair. I counted my fingers after, dear.",
+						},
+					},
+				},
+				-- 5. The grange against the crows / Thrapp's silo
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the Old Grange while Odessa hides the last seed",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold Thrapp's silo roof while your crew cuts in",
+					},
+					lines = {
+						{
+							who = "thrapp",
+							hero = "Heirloom seed? Sentimental rubbish! Thrapp Gold grows faster, taller, and it's MINE!",
+							villain = "Thieves in my silo? That seed is patented! Every kernel is mine by law!",
+						},
+					},
+				},
+				-- 6. The stolen seed / the seed vault
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find where the crows stash the stolen seed",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot Thrapp's seed vault",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "The crows fly home to an old windpump past the fields. That's where he keeps it all.",
+							villain = "Three vault drawers of stolen seed. Thrapp will pay anything to get it back.",
+						},
+					},
+				},
+				-- 7. The fair judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the crow tags to the fair judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the crows to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges have seen it. Thrapp's in a crow-wing rig over the fairground and the whole flock's with him.",
+							villain = "Thrapp's up in his crow-wing rig. He wants his seed back. Show him who owns it now.",
+						},
+					},
+				},
+				-- 8. The finale: the Seed Baron over the fairground
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Thrapp",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Seed Baron. The seed comes home!",
+						villainText = "Ground the Seed Baron and take his vault",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "thrapp",
+							hero = "You can't stop progress! Every field in this county will grow Thrapp Gold!",
+							villain = "My seed, my crows, my ribbon! You'll be pecked to pieces!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Downtown's third district chain): The Last Train. After midnight
+		-- the last train out of Fulton Street runs with nobody in the cab, stops at a station sealed off forty years
+		-- ago, and every rider wakes at the end of the line with empty pockets. Rico the busker plays sax at the
+		-- bottom of the stairs and has seen it all. The twist lands at step 4: the voice calling the stops is Mabel
+		-- Grint, the subway's beloved announcer for thirty years, replaced by a recording and let go; she has
+		-- wired herself into the line and robs the riders to buy back her voice. The Vigil get the riders out, find
+		-- her old cab and take the ledger to the transit board; the Dread Syndicate take over her ghost line. Both
+		-- face the Conductor in her rig at the ghost station.
+		{
+			id = "LastTrain",
+			bit = 34,
+			name = "The Last Train",
+			layer = "district",
+			district = "Downtown",
+			giver = "Rico",
+			site = "ZoneStation",
+			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			villain = { name = "THE CONDUCTOR", title = "DRIVER OF THE LAST TRAIN" },
+			reward = { share = 3, title = "Mind The Gap" },
+			blurb = {
+				hero = "After midnight Downtown's last train runs with no driver. Its riders wake up robbed.",
+				villain = "Downtown's last train robs its riders every night. Somebody's running a ghost line.",
+			},
+			lines = {
+				offer = {
+					hero = "The last train runs with nobody driving, and the riders wake up with empty pockets. Ride it with me?",
+					villain = "Every night the last train picks the riders' pockets clean. That's a business. Want a ticket?",
+				},
+				resume = {
+					hero = "Midnight's coming. The last train's due. Let's go.",
+					villain = "The last train's due, and so's the take. Let's go.",
+				},
+				done = {
+					hero = "The last train has a driver again and Mabel's voice is back on the line. Thanks, friend.",
+					villain = "The ghost line's yours. Just leave my stairs to me and my sax, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Rico at the bottom of the stairs
+				{
+					hero = { kind = "talk", text = "Meet Rico the busker at Fulton Street station" },
+					villain = { kind = "talk", text = "Get Rico the busker's tip at Fulton Street" },
+					at = "ZoneStation",
+					lines = {
+						{
+							who = "Rico",
+							hero = "Twelve years I've played these stairs. Last month the last train started running with an empty cab.",
+							villain = "The riders come back up at dawn with nothing in their pockets. Somebody's collecting fares the hard way.",
+						},
+						{
+							who = "patch",
+							hero = "There's no driver logged on that train, and turnstile bots are guarding the platform. Let's clear them.",
+							villain = "A train that robs its riders? Somebody's making a fortune underground. Let's find them.",
+						},
+					},
+				},
+				-- 2. The turnstile bots / the fare boxes
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Stop the turnstile bots herding riders onto the last train",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BurglarBot", 2 },
+						text = "Crack three of the platform's fare boxes",
+					},
+					at = "ZoneStation",
+					lines = {
+						{
+							who = "conductor",
+							text = "This is the last train. All aboard, please. Mind the gap, and mind your pockets. Not that it helps.",
+						},
+					},
+				},
+				-- 3. A sleeping rider / the collector
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a sleeping rider out of the last carriage",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the bot carrying off the night's take",
+					},
+					lines = {
+						{
+							who = "Rico",
+							hero = "Mrs. Okon's asleep in the last carriage and the doors are closing! Get her off before it leaves!",
+							villain = "A little bot carries the night's take up the old tunnel. Follow it and you'll find the boss.",
+						},
+					},
+				},
+				-- 4. The twist: Mabel's voice
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the wires at the sealed ghost station",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the ghost line's take ledger",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The wires run to an old announcer's booth. That voice isn't a recording. It's Mabel Grint, live!",
+							villain = "The ledger's signed M. Grint. Mabel Grint, who called the stops for thirty years before the recording.",
+						},
+						{
+							who = "Rico",
+							hero = "Mabel? She used to hum along to my sax over the speakers. They let her go when they put in the recording.",
+							villain = "Mabel? She called every stop like it was a song. Guess she's singing for her supper now.",
+						},
+					},
+				},
+				-- 5. The platform / the tunnel
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the platform while Rico gets the riders upstairs",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the station roof while your crew taps her line",
+					},
+					lines = {
+						{
+							who = "conductor",
+							hero = "Thirty years I called these stops! They swapped me for a tape! Every fare is MINE now!",
+							villain = "Thieves on my line? This is my train. Get off at the next stop. All of you!",
+						},
+					},
+				},
+				-- 6. Her old cab / her strongbox
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find the old driver who worked Mabel's line",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the ghost station's strongboxes",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "Old Sam drove her line for twenty years. If anyone can talk her down, it's him.",
+							villain = "Three strongboxes in the ghost station. A month of fares. Take them all.",
+						},
+					},
+				},
+				-- 7. The transit board / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the transit board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the turnstile bots to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board's seen it, and they want her voice back on the line. But she's in a conductor's rig at the ghost station.",
+							villain = "Grint's suited up at the ghost station. She wants her line back. Show her who drives it now.",
+						},
+					},
+				},
+				-- 8. The finale: the Conductor at the ghost station
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Conductor",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Conductor. End of the line!",
+						villainText = "Topple the Conductor and take her line",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "conductor",
+							hero = "Next stop: nowhere! This train doesn't stop for heroes!",
+							villain = "Tickets, please! Oh, you haven't got one? Then you're thrown off!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Old Quarry's second district chain): The Rockfall. The old
+		-- quarry has started falling in: rockfalls every night, the walls cracking, hikers trapped on the terraces,
+		-- and the city wants it fenced off for good. Hollis, the blaster who worked the quarry for forty years,
+		-- knows rock doesn't fall like that on its own. The twist lands at step 4: the survey stakes carry the
+		-- city surveyor's own mark. Vera Marlow found a Spark crystal vein under the floor and is setting off the
+		-- rockfalls so the quarry is closed and sold to her shell company cheap. The Vigil get the hikers out,
+		-- shore up the wall, and take her charge map to the land office; the Dread Syndicate rob her crystal
+		-- crates, steal her claim map, and jump her claim. Both face the Surveyor in her drill rig on the floor.
+		{
+			id = "Rockfall",
+			bit = 35,
+			name = "The Rockfall",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Hollis",
+			site = "ZoneBlastShed",
+			unlock = { story = 3, level = 22 }, -- after Act 1's third mission, past the Old Quarry's floor
+			villain = { name = "THE SURVEYOR", title = "CLAIM JUMPER OF THE DEEP VEIN" },
+			reward = { share = 3, title = "Bedrock" },
+			blurb = {
+				hero = "The Old Quarry falls in every night. Its old blaster says rock never falls like that.",
+				villain = "Someone keeps bringing the Old Quarry down. Whatever's under it must be worth a lot.",
+			},
+			lines = {
+				offer = {
+					hero = "Forty years I blasted this quarry. Rock doesn't fall like this unless somebody tells it to. Help me find who.",
+					villain = "Somebody's caving in my old quarry on purpose. Nobody does that for nothing. Want to find out what for?",
+				},
+				resume = {
+					hero = "The walls are groaning again. Let's go.",
+					villain = "Something's buried down there, and it's ours to dig. Let's go.",
+				},
+				done = {
+					hero = "The walls are holding and the quarry stays open. You've got the makings of a blaster, kid.",
+					villain = "The vein's yours. Just leave me my shed and my kettle, and don't blow up my quarry.",
+				},
+			},
+			steps = {
+				-- 1. Hollis at his blasting shed
+				{
+					hero = { kind = "talk", text = "Meet Hollis the blaster at his shed in the Old Quarry" },
+					villain = { kind = "talk", text = "Get Hollis the blaster's tip at his shed" },
+					at = "ZoneBlastShed",
+					scene = "quarryNight",
+					lines = {
+						{
+							who = "Hollis",
+							hero = "Three rockfalls this week, every one at night, every one right where nobody's looking. That's no accident.",
+							villain = "The city wants this quarry fenced off for good. Funny. Somebody's been digging here every night.",
+						},
+						{
+							who = "patch",
+							hero = "There are drill bots on the terraces, and the hikers up there are stuck. Let's clear them out.",
+							villain = "Crates are going up the mine lift at night. Let's see what's in them before somebody else does.",
+						},
+					},
+				},
+				-- 2. The drill bots / the crystal crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the drill bots cracking the quarry walls",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Crack three crates going up the mine lift",
+					},
+					at = "MineLift",
+					lines = {
+						{
+							who = "surveyor",
+							text = "Unsafe ground, I'm afraid. Unstable walls. This whole quarry is condemned. Off you go.",
+						},
+					},
+				},
+				-- 3. A hiker on the terrace / the courier drone
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped hiker down from the cracking terrace",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying crystal samples",
+					},
+					at = "QuarryRing",
+					lines = {
+						{
+							who = "Hollis",
+							hero = "There's a hiker on the top terrace, and that ledge is going to go! Get them down before it does!",
+							villain = "Those crates glow. That's Spark crystal! Follow the bot taking the samples and find the buyer.",
+						},
+					},
+				},
+				-- 4. The twist: the surveyor's stakes
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the charges hidden behind the survey stakes",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the crystal samples in town",
+					},
+					at = "QuarryGate",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every charge sits behind a survey stake, and every stake is stamped V. MARLOW. The city's own surveyor!",
+							villain = "The buyer paid in Marlow Holdings cash. Vera Marlow, the city surveyor who said this place was unsafe.",
+						},
+						{
+							who = "Hollis",
+							hero = "Vera Marlow? She's the one who wrote the report saying the quarry has to close. She's blowing it up herself!",
+							villain = "Marlow! She found a crystal vein and wants the quarry closed so she can buy it for pennies.",
+						},
+					},
+				},
+				-- 5. Shore up the wall / jump the claim
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the cracked wall while Hollis braces it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the quarry rim while your crew stakes the claim",
+					},
+					at = "ZoneBlastShed",
+					lines = {
+						{
+							who = "surveyor",
+							hero = "That vein is MINE! I found it, I measured it, and nobody else is getting a single crystal!",
+							villain = "Claim jumpers? On my vein? I've filed every paper in the city. You've got nothing!",
+						},
+					},
+				},
+				-- 6. The last charge / her plans
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the quarry worker who saw where the last charge went",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal Marlow's claim maps from her survey tents",
+					},
+					at = "QuarryGate",
+					lines = {
+						{
+							who = "patch",
+							hero = "A worker saw her drill rig head for the floor with one big charge left. Find them!",
+							villain = "Three tents, three maps. Whoever holds the maps holds the vein. Grab them all.",
+						},
+					},
+				},
+				-- 7. The land office / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the city land office",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun Marlow's drill bots to the claims office",
+					},
+					at = "QuarryGate",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The land office has frozen her sale. But she's in a drill rig on the quarry floor. Stop her before she brings it down.",
+							villain = "Your claim's filed. Marlow's in her drill rig on the floor, and she wants her vein back. Show her it's yours.",
+						},
+					},
+				},
+				-- 8. The finale: the Surveyor on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Surveyor",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Surveyor before she brings the quarry down",
+						villainText = "Topple the Surveyor and take her vein",
+					},
+					villain = "same",
+					at = "QuarryRing",
+					lines = {
+						{
+							who = "surveyor",
+							hero = "I measured every inch of this rock! I know exactly where to make it fall on you!",
+							villain = "You think you can dig in MY vein? I'll bury you under a ton of gravel!",
 						},
 					},
 				},

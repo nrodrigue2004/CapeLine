@@ -78,6 +78,9 @@ local Remotes: { [string]: RemoteDef } = {
 	-- server's own clock, HeroService.damage misses it); MoveDodged tells the device an attack missed it
 	MoveGrab = { dir = "C2S", schema = { V3 }, rate = 6, burst = 6 },
 	MoveFlip = { dir = "C2S", schema = {}, rate = 3, burst = 3 },
+	-- hit feel (EL 839, 2026-11-23): a power slide started (1) or a landing roll (2); the server opens a short dodge
+	-- window on its own clock (Config.Combat.feel.evade, MoveGuard), at most once every `cooldown` s
+	MoveEvade = { dir = "C2S", schema = { n(1, 2) }, rate = 3, burst = 3 },
 	MoveDodged = { dir = "S2C" },
 	-- the Swing's line (2026-11-19): where your line hangs (zero: none) so other devices draw it; looks only, the
 	-- server checks the reach and sets the SwingAt attribute

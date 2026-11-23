@@ -7653,6 +7653,439 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        60,
+        20
+      ],
+      "color": [
+        230,
+        190,
+        70
+      ],
+      "extras": {},
+      "face": {
+        "asset": 12732366,
+        "image": 12732236,
+        "name": "Take Over the World"
+      },
+      "hair": {
+        "asset": 6441556987.0,
+        "name": "Black Short Wolf Cut"
+      },
+      "key": "thrapp",
+      "look": {
+        "build": 1,
+        "colors": [
+          28,
+          22,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Black Short Wolf Cut",
+          "hands": "Tech Gloves",
+          "hat": "Top Hat",
+          "suit": "Trench Coat",
+          "visage": "Take Over the World"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "THE SEED BARON",
+      "people": "Thrapp",
+      "rgb": [
+        [
+          230,
+          190,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        60,
+        30
+      ],
+      "color": [
+        150,
+        210,
+        90
+      ],
+      "extras": [
+        "spectacles"
+      ],
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "Odessa",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          5,
+          16
+        ],
+        "gender": 2,
+        "hair": 19,
+        "height": 2,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Platinum Blonde Bundles",
+          "hands": "Work Gloves",
+          "hat": "Straw Sun Hat",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 7,
+        "tints": {}
+      },
+      "name": "GRANNY ODESSA",
+      "people": "Odessa",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        86,
+        56,
+        38
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        20,
+        30
+      ],
+      "color": [
+        220,
+        90,
+        100
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250633,
+        "image": 629923753,
+        "name": "Aghast"
+      },
+      "hair": {
+        "asset": 7372442294.0,
+        "name": "Black Braid"
+      },
+      "key": "conductor",
+      "look": {
+        "build": 2,
+        "colors": [
+          2,
+          4,
+          22
+        ],
+        "gender": 2,
+        "hair": 19,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Black Braid",
+          "hands": "Tech Gloves",
+          "hat": "Ball Cap",
+          "suit": "Trench Coat",
+          "visage": "Aghast"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "THE CONDUCTOR",
+      "people": "Conductor",
+      "rgb": [
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        30,
+        60
+      ],
+      "color": [
+        250,
+        190,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074764,
+        "image": 7074749,
+        "name": "Chill"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "Rico",
+      "look": {
+        "build": 2,
+        "colors": [
+          35,
+          4,
+          22
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Short Parted Hair",
+          "hat": "Bucket Hat",
+          "suit": "Plain Tee",
+          "visage": "Chill"
+        },
+        "skin": 6,
+        "tints": {}
+      },
+      "name": "RICO THE BUSKER",
+      "people": "Rico",
+      "rgb": [
+        [
+          70,
+          20,
+          110
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        120,
+        78,
+        52
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        45,
+        30
+      ],
+      "color": [
+        120,
+        220,
+        190
+      ],
+      "extras": {},
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "hair": {
+        "asset": 9263386889.0,
+        "name": "Messy Samurai Ponytail in Brown"
+      },
+      "key": "surveyor",
+      "look": {
+        "build": 1,
+        "colors": [
+          16,
+          8,
+          21
+        ],
+        "gender": 2,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Messy Samurai Ponytail in Brown",
+          "hands": "Tech Gloves",
+          "hat": "Flight Goggles",
+          "suit": "Trench Coat",
+          "visage": "Know-It-All Grin"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "THE SURVEYOR",
+      "people": "Surveyor",
+      "rgb": [
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          55,
+          58,
+          66
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        70,
+        50,
+        30
+      ],
+      "color": [
+        255,
+        160,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "key": "Hollis",
+      "look": {
+        "build": 3,
+        "colors": [
+          3,
+          9,
+          16
+        ],
+        "gender": 1,
+        "hair": 19,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Sneakers",
+          "hat": "Beanie",
+          "suit": "Plain Tee",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "HOLLIS THE BLASTER",
+      "people": "Hollis",
+      "rgb": [
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8058,6 +8491,36 @@
       "key": "beachcomber",
       "name": "THE BEACHCOMBER",
       "title": "KING OF THE LOW TIDE"
+    },
+    {
+      "color": [
+        230,
+        190,
+        70
+      ],
+      "key": "thrapp",
+      "name": "THE SEED BARON",
+      "title": "LORD OF THE BLUE RIBBON"
+    },
+    {
+      "color": [
+        220,
+        90,
+        100
+      ],
+      "key": "conductor",
+      "name": "THE CONDUCTOR",
+      "title": "DRIVER OF THE LAST TRAIN"
+    },
+    {
+      "color": [
+        120,
+        220,
+        190
+      ],
+      "key": "surveyor",
+      "name": "THE SURVEYOR",
+      "title": "CLAIM JUMPER OF THE DEEP VEIN"
     }
   ]
 }

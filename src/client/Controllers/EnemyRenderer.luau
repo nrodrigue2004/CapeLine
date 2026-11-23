@@ -49,6 +49,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local MeshFix = require(Shared:WaitForChild("MeshFix"))
 local EnemyBuffer = require(Shared:WaitForChild("EnemyBuffer"))
 local Status = require(Shared:WaitForChild("Status"))
+local HitFeel = require(Shared:WaitForChild("HitFeel")) -- the hit feel pass (EL 839)
 local Rng = require(Shared:WaitForChild("Rng"))
 local RobotDamage = require(Shared:WaitForChild("RobotDamage"))
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- Plate Ripper's stripped shells (2026-11-21)
@@ -157,6 +158,15 @@ type Body = {
 	flinchDir: Vector3,
 	flinchStuds: number,
 	flinchTilt: number,
+	-- hit feel (EL 839, Config.Combat.feel): the squash on a hit (share, when), a landing reaction's pose (splat,
+	-- bounce, slide, down: when and along which way), the smoke under the shell at low health (made the first time)
+	squash: number?,
+	squashAt: number?,
+	reactKind: string?,
+	reactAt: number?,
+	reactDir: Vector3?,
+	smoke: ParticleEmitter?,
+	tellUntil: number?,
 	look: string?,
 	glow: Color3,
 	turned: boolean,
@@ -246,6 +256,7 @@ local live: { [number]: Body } = {}
 local pool: { [number]: { Body } } = {}
 local folder: Folder
 local flashGlow: (model: Model, seconds: number) -> ()
+local wearSmoke: (body: any, near: boolean) -> () -- (EL 839: defined with the shell code below)
 
 local function rgb(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
@@ -1696,6 +1707,11 @@ local function release(body: Body)
 	body.bar.Enabled = false
 	body.rally.Enabled = false
 	body.sparks.Enabled = false
+	body.reactKind = nil
+	body.squash = nil
+	if body.smoke then
+		body.smoke.Enabled = false
+	end
 	if body.light then
 		body.light.Enabled = false
 	end
@@ -2050,6 +2066,40 @@ local function updateShell(body: Body, near: boolean)
 	body.lastFlags = -1
 end
 
+-- A badly hurt robot smokes from under its shell (EL 839, Config.Combat.feel.wear; never on the low preset, only near
+-- the camera, never a creature or a cloaked robot): one emitter a body, made the first time it is needed
+local SMOKE = Color3.fromRGB(70, 70, 76)
+wearSmoke = function(body: Body, near: boolean)
+	local on, _ = HitFeel.wear(Config.Combat.feel, body.health, QualityController.name == "low")
+	on = on and near and not body.creature and bit32.band(body.flags, BITS.cloak) == 0
+	local sm = body.smoke
+	if not sm then
+		if not on then
+			return
+		end
+		local at = body.byName.Core or (body.rig and body.rig.parts.UpperTorso)
+		if not at then
+			return
+		end
+		sm = Instance.new("ParticleEmitter")
+		sm.Name = "WearSmoke"
+		sm.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		sm.Color = ColorSequence.new(SMOKE)
+		sm.Transparency = NumberSequence.new(0.45, 1)
+		sm.Size = NumberSequence.new(0.6, 1.8)
+		sm.Lifetime = NumberRange.new(0.8, 1.3)
+		sm.Speed = NumberRange.new(2, 4)
+		sm.SpreadAngle = Vector2.new(25, 25)
+		sm.EmissionDirection = Enum.NormalId.Top
+		sm.Rate = 5
+		sm.Parent = at
+		body.smoke = sm
+	end
+	if sm.Enabled ~= on then
+		sm.Enabled = on
+	end
+end
+
 -- The white hit flash over real Shirt and Pants (they hide the part colour): a few pooled Highlights, each
 -- on one robot for the flash (Roblox draws at most 31 at once, so the pool stays small)
 local glows: { Highlight } = {}
@@ -2105,13 +2155,17 @@ end
 
 -- Weighty hits (Config.Combat.weight): robot `id` holds still for `freeze` seconds (your hit-stop; 0 for
 -- other players' hits), then recoils along `dir` (from the hit into the robot), more when `heavy`
-function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: number)
+function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: number, squash: number?)
 	local body = live[id]
 	if not body or disguised(body) then
 		return
 	end
 	local W = Config.Combat.weight
 	local now = os.clock()
+	if squash and squash > 0 then
+		-- hit feel (EL 839): it squashes down on the blow and springs back (after the freeze)
+		body.squash, body.squashAt = squash, now + freeze
+	end
 	local flat = Vector3.new(dir.X, 0, dir.Z)
 	if freeze > 0 then
 		body.freezeUntil = now + freeze
@@ -2147,6 +2201,130 @@ function EnemyRenderer.act(id: number, event: string)
 	end
 end
 
+-- Hit feel (EL 839, Config.Combat.feel.land): a thrown robot's landing reaction from the server (EnemySim "react"):
+-- "splat" (flat against the wall that stopped it, sliding down it), "bounce" (a flip off the ground), "slide" (on its
+-- back skidding along the ground) or "down" (lying knocked down, then getting up). dir: the way it was thrown
+local REACT_TIME = { splat = 0.8, bounce = 0.35, slide = 0.4 }
+local GET_UP = 0.35
+local function reactTime(kind: string): number
+	if kind == "down" then
+		return Config.Combat.feel.land.down.time + GET_UP
+	end
+	return REACT_TIME[kind] or 0.4
+end
+function EnemyRenderer.react(id: number, kind: string, dir: Vector3)
+	local body = live[id]
+	if not body or disguised(body) or body.creature or body.cfg.ai == "flyer" then
+		return
+	end
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	body.reactKind, body.reactAt = kind, os.clock()
+	body.reactDir = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	if kind == "splat" or kind == "down" then
+		body.squash, body.squashAt = Config.Combat.feel.classes.heavy.squash, os.clock()
+	end
+end
+
+-- The robot's own pieces burst off on its defeat (EL 839, Config.Combat.feel.finisher.parts by preset): its head,
+-- arms and chest plates fly away from the blow (machines only: metal pieces, never anything else), inside the
+-- debris budget; nothing for a creature
+local PIECE_ORDER = {
+	"Head",
+	"LeftUpperArm",
+	"RightUpperArm",
+	"UpperTorso",
+	"LeftLowerArm",
+	"RightLowerArm",
+	"LeftUpperLeg",
+	"RightUpperLeg",
+}
+local KEEP_CHILD = { SpecialMesh = true, Decal = true, Texture = true, SurfaceAppearance = true }
+local function pieces(body: Body, dir: Vector3)
+	if body.creature or not body.rig then
+		return
+	end
+	local F = Config.Combat.feel
+	local want = HitFeel.parts(F, QualityController.name, 8)
+	local n = DebrisBudget.lease(want, 1.6)
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zero
+	local made = 0
+	for _, name in PIECE_ORDER do
+		if made >= n then
+			break
+		end
+		local src = body.rig.parts[name]
+		if src and src:IsA("BasePart") and src.Transparency < 1 then
+			made += 1
+			local p = MeshFix.clone(src)
+			for _, c in p:GetChildren() do
+				if not KEEP_CHILD[c.ClassName] then
+					c:Destroy()
+				end
+			end
+			p.Anchored = false
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p.CFrame = src.CFrame
+			p.AssemblyLinearVelocity = (
+				flat * (0.8 + math.random() * 0.6)
+				+ Vector3.new(
+					(math.random() - 0.5) * 0.9,
+					0.9 + math.random() * 0.6,
+					(math.random() - 0.5) * 0.9
+				)
+			) * 34
+			p.AssemblyAngularVelocity = Vector3.new(
+				math.random() - 0.5,
+				math.random() - 0.5,
+				math.random() - 0.5
+			) * 18
+			p.Parent = folder
+			task.delay(1.6, function()
+				p:Destroy()
+			end)
+		end
+	end
+	if made < n then
+		DebrisBudget.give(n - made)
+	end
+end
+
+-- A plain strike's tell (EL 839, Config.Enemies.melee.tell): its wind-up pose for `t` s and, when `glint` (the blow is
+-- coming at you), a white glint at its eyes so you can read it and dodge
+function EnemyRenderer.tell(id: number, t: number, glint: boolean)
+	local body = live[id]
+	if not body or disguised(body) then
+		return
+	end
+	body.tellUntil = os.clock() + t
+	local head = body.rig and body.rig.parts.Head
+	if not glint or not head or DebrisBudget.lease(1, t) < 1 then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Shape = Enum.PartType.Ball
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = Color3.fromRGB(255, 245, 210)
+	p.Size = Vector3.one * 0.4
+	p.CFrame = head.CFrame * CFrame.new(0, 0.1, -head.Size.Z * 0.55)
+	p.Parent = folder
+	TweenService:Create(p, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.one * 1.6,
+		Transparency = 1,
+	}):Play()
+	task.delay(t, function()
+		p:Destroy()
+	end)
+end
+
 -- A melee swing pose (Sneak stab, Sentinel sweep) for 0.3 s
 function EnemyRenderer.swing(id: number, event: string?)
 	local body = live[id]
@@ -2158,12 +2336,15 @@ end
 
 -- Remove at once (death); returns the last drawn position, the body colour for the burst and whether it was
 -- a cartoon creature (lore step 11, chain 4: it bursts into light, never into metal parts)
-function EnemyRenderer.kill(id: number): (Vector3?, Color3?, boolean)
+function EnemyRenderer.kill(id: number, dir: Vector3?): (Vector3?, Color3?, boolean)
 	local body = live[id]
 	if not body then
 		return nil, nil, false
 	end
 	live[id] = nil
+	if dir and body.model.Parent then
+		pieces(body, dir) -- (EL 839) its own pieces fly off along the blow
+	end
 	local pos = body.pos
 	local color = body.metal
 	local creature = body.creature
@@ -2231,6 +2412,7 @@ local function stepFlung(dt: number)
 		if t >= FL.life or (t > 0.25 and p.Y < f.from.Position.Y - 6) then
 			table.remove(flung, i)
 			local metal = f.body.metal
+			pieces(f.body, f.vel) -- (EL 839) it bursts into its own pieces where it comes down
 			release(f.body)
 			f.onDone(p, metal)
 		end
@@ -2521,7 +2703,8 @@ local function pose(
 	local flyer = cfg.ai == "flyer"
 	local lifted = bit32.band(flags, BITS.lifted) ~= 0
 	local stunned = bit32.band(flags, BITS.stun) ~= 0
-	local windup = bit32.band(flags, BITS.windup) ~= 0
+	-- (EL 839) a plain strike's tell holds its wind-up pose too
+	local windup = bit32.band(flags, BITS.windup) ~= 0 or now < (body.tellUntil or 0)
 	local attacking = body.state == ATTACK
 	local swinging = now < body.swingUntil
 	local speed = body.speed
@@ -2564,15 +2747,61 @@ local function pose(
 			)
 			* root.Rotation
 	end
+	-- hit feel (EL 839, Config.Combat.feel): the squash on a hit (it dips into the blow and springs back), the limp of a
+	-- badly hurt robot, and a landing reaction's pose (splat, bounce, slide, knocked down) over the tumble
+	local HF = Config.Combat.feel
+	if body.squash and body.squashAt then
+		local st = (now - body.squashAt) / 0.18
+		if st >= 1 then
+			body.squash = nil
+		elseif st >= 0 then
+			root *= CFrame.new(0, -L.height * body.squash * 0.3 * math.sin(st * math.pi) * (1 - st * 0.4), 0)
+		end
+	end
+	local _, limp = HitFeel.wear(HF, body.health, true)
+	if limp > 0 and not flyer and speed > 2 then
+		local b = math.sin(body.phase)
+		root *= CFrame.new(0, -math.max(0, b) * HF.wear.dip * limp * L.height * 0.2, 0) * CFrame.Angles(
+			0,
+			0,
+			math.rad(7 * limp * b)
+		)
+	end
+	local react = body.reactKind
+	local rt = if react then now - (body.reactAt or now) else 0
+	if react and (rt >= reactTime(react) or flyer) then
+		body.reactKind = nil
+		react = nil
+	end
 	-- held by a hero (fix-carry): drawn in the carrier's hands, not tumbling (heldAt, set by ThrowClient; placed
 	-- again after physics by placeHeld so it never trails the hands)
 	local held = EnemyRenderer.heldAt and EnemyRenderer.heldAt(id, L.height)
 	if held then
 		root = held
+		react = nil
+	elseif react then
+		-- facing back the way the blow came, so it lands on its back, its back against the wall
+		local d = body.reactDir or Vector3.new(0, 0, -1)
+		local base = CFrame.lookAt(body.pos, body.pos - d)
+		if react == "splat" then
+			local k = math.clamp(rt / 0.08, 0, 1)
+			local down = math.clamp((rt - 0.25) / 0.55, 0, 1)
+			down = down * down * (3 - 2 * down)
+			root = base * CFrame.new(0, -L.height * 0.35 * down, 0) * CFrame.Angles(math.rad(12 * k), 0, 0)
+		elseif react == "bounce" then
+			root = base * CFrame.Angles(math.pi * 2 * math.clamp(rt / reactTime(react), 0, 1), 0, 0)
+		else
+			local total = reactTime(react)
+			local fall = math.clamp(rt / 0.15, 0, 1)
+			local up = if react == "down" then math.clamp((rt - (total - GET_UP)) / GET_UP, 0, 1) else 0
+			local lie = fall * (1 - up * up * (3 - 2 * up))
+			root = base * CFrame.new(0, -L.height * 0.4 * lie, 0) * CFrame.Angles(math.rad(85 * lie), 0, 0)
+		end
 	elseif lifted then
 		root *= CFrame.Angles(math.rad((now * 540) % 360), 0, math.rad(25)) -- tumble
 	elseif stunned then
-		root *= CFrame.Angles(0, 0, math.rad(math.sin(now * 14) * 10))
+		-- dazed: it reels round on its feet (EL 839: the stun spin) as well as the wobble
+		root *= CFrame.Angles(0, math.sin(now * 3 + id) * math.rad(25), math.rad(math.sin(now * 14) * 10))
 	end
 	local up = if flyer and not held then L.hip else L.ground - L.height * 0.5
 	table.insert(roots, rig.root)
@@ -2609,7 +2838,7 @@ local function pose(
 		CFrame.Angles(math.rad(8 + math.clamp(speed, 0, 20) * 1.6 + math.sin(now * 2.2 + id) * 3), 0, 0)
 	)
 	if stunned then
-		put(rig, "Stun", CFrame.Angles(0, now * 6, 0))
+		put(rig, "Stun", CFrame.Angles(0, now * math.rad(HF.wear.spin), 0))
 	end
 	local aiming = look.rifle and (attacking or bit32.band(extra, EXTRA.aim) ~= 0)
 	local mending = look.medpack and bit32.band(extra, EXTRA.mend) ~= 0
@@ -2630,6 +2859,8 @@ local function pose(
 				upperA, elbowA = math.rad(if sign > 0 then 25 else 35), math.rad(if sign > 0 then 65 else 60)
 			end
 			yawA = if sign < 0 then math.rad(-30) else math.rad(8)
+		elseif react and react ~= "bounce" then
+			upperA, elbowA = math.rad(165), math.rad(25) -- (EL 839) arms flung up: splatted, skidding or flat out
 		elseif lunging then
 			upperA, elbowA = math.rad(150), math.rad(10) -- reaching out ahead
 		elseif coiled then
@@ -2675,8 +2906,8 @@ local function pose(
 			end
 			continue
 		end
-		-- legs: knees bend back
-		local thighA = s * sign * swingA
+		-- legs: knees bend back (a limping robot drags its right leg: EL 839)
+		local thighA = s * sign * swingA * (if sign > 0 then 1 - limp else 1)
 		local kneeA = math.max(0, -math.cos(body.phase) * sign) * swingA
 		if flyer then
 			thighA, kneeA = math.rad(-10), math.rad(35)
@@ -2695,7 +2926,7 @@ local function pose(
 	-- the attack, hit, stagger and wind-up clips (NpcAnim) over it all; a lunge, its coil and a tumble keep
 	-- their code poses
 	local clip, t, w = nil, 0, 0
-	if not (lunging or coiled or lifted) then
+	if not (lunging or coiled or lifted or react) then
 		local act = body.actClip
 		local c = act and NpcAnim.CLIPS[act]
 		if c and now - body.actAt < c.dur then
@@ -2835,6 +3066,7 @@ local function render()
 			end
 		end
 		updateShell(body, dist < LOOK.chipRange)
+		wearSmoke(body, dist < LOOK.chipRange)
 		applyFlags(body)
 		edges(body, dist < LOOK.chipRange)
 		if body.medLight and bit32.band(body.extra, EXTRA.mend) ~= 0 and dist < poseNear then

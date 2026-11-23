@@ -931,6 +931,92 @@
     200
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Odessa",
+   "skin": [
+    86,
+    56,
+    38
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Thrapp",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Rico",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Conductor",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  }
+ ],
+ [
+  {
+   "name": "Hollis",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Surveyor",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
