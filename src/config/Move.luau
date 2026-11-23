@@ -92,9 +92,35 @@ return {
 	-- the buttons' names in a move's `how` (the MOBILITY tab's cards; InputController's bindings): PC, gamepad and
 	-- the touch buttons
 	moveKeys = {
-		mouse = { Leap = "Space", Fly = "F", Boost = "Shift", Down = "Ctrl" },
-		gamepad = { Leap = "A", Fly = "Y", Boost = "LT", Down = "B" },
-		touch = { Leap = "LEAP", Fly = "FLY", Boost = "BOOST", Down = "DOWN" },
+		-- Roll: Barrel Roll's input in words (Flight rank 5; the BOOST button reads ROLL on a phone while the stick
+		-- is pushed sideways)
+		mouse = { Leap = "Space", Fly = "F", Boost = "Shift", Down = "Ctrl", Roll = "double-tap A or D" },
+		gamepad = {
+			Leap = "A",
+			Fly = "Y",
+			Boost = "LT",
+			Down = "B",
+			Roll = "push the stick sideways and press LT",
+		},
+		touch = {
+			Leap = "LEAP",
+			Fly = "FLY",
+			Boost = "BOOST",
+			Down = "DOWN",
+			Roll = "push the stick sideways and tap ROLL",
+		},
+	},
+	-- the collide-nothing body (Unreal Step, the Reality path's travel power; MoveController.phaseDash): a dash
+	-- through buildings that ends inside one holds on as a ghost up to `time` s (twice that while still inside;
+	-- `drain` stamina a second while flying) and is carried out (never left in the walls): the first open spot on
+	-- along the travel line (every `step` studs up to `far`), else the nearest open side (eight ways round and
+	-- straight up, up to `side`), flown to at `speed`. `clear`: a building within this many studs counts as inside.
+	-- (These were the old Phase move's numbers, kept for Unreal Step when Barrel Roll took Flight rank 5, 2026-11-23.)
+	ghost = {
+		time = 1.2,
+		drain = 18,
+		clear = 3,
+		exit = { step = 4, far = 60, side = 40, speed = 60 },
 	},
 	moves = {
 		-- Flight rank 3
@@ -126,37 +152,32 @@ return {
 			hold = 0.6, -- the wake's lift lasts this long after the ally leaves it (the server checks 5 times a second)
 		},
 		-- Flight rank 5
-		phase = {
-			name = "Phase",
-			text = "Double-tap Boost: a ghost rush you steer through walls and robots, ending in a shockwave",
-			how = "While flying, tap {Boost} twice and steer; hold {Boost} into a building to flicker through", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
-			-- the Phase Rush (nate's playtest 2026-11-21: "I think the phase ability is kinda lame for flying"): Boost
-			-- tapped twice within `tap` s while flying launches a ghost rush of `range` studs in `time` s along the
-			-- stick's 3D way (the camera's look with no stick), steered like any omni dash (omni.moves.turn), through walls
-			-- (nothing breaks) and robots: no damage taken while it runs, robots it passes within `width` are hit
-			-- for `coeff` x power and dazed `stun` s, and where it ends a shockwave (`shock`) knocks robots away and
-			-- flips cars. `stamina` a rush, every `cooldown` s. A granted distance (MoveGuard.grant), like Blink.
-			rush = {
-				tap = 0.3,
-				range = 70,
-				time = 0.35,
-				width = 10,
-				coeff = 0.6,
-				stun = 0.6,
-				shock = { radius = 18, coeff = 1.1, knock = 30 },
-				stamina = 25,
-				cooldown = 5,
-			},
-			-- boosting into a wall passes through as a ghost for up to `time` s (stamina `drain` a second on top),
-			-- every `cooldown` s after it ends; nothing breaks
-			time = 1.2,
-			drain = 18,
-			cooldown = 3,
-			clear = 3, -- the flicker holds on (up to 2 x time) while a building is within this many studs
-			-- a flicker that runs out still inside a building carries the hero out (never left in the walls): the
-			-- first open spot on along the travel line (every `step` studs up to `far`), else the nearest open side
-			-- (eight ways round and straight up, up to `side`), flown to at `speed` while still a ghost
-			exit = { step = 4, far = 60, side = 40, speed = 60 },
+		-- Barrel Roll (nate 2026-11-23, Everything Left 874: Phase's replacement, "remove it or replace it with
+		-- something better"). While flying, a strafe key tapped twice to one side within `tap` s (A or D; a double
+		-- flick of the stick works too), or on a gamepad or phone the stick pushed sideways (`side` of its push at
+		-- least, `fwd` at most forward or back) as Boost goes down (BOOST reads ROLL then): a corkscrew roll that
+		-- way, `range` studs (short of a wall: at least `min`) in `time` s, a granted distance like Blink. Every hit
+		-- misses for `dodge` s (the Acrobat flip's dodge window, HeroService); robots within `radius` of the path
+		-- are flung away (`coeff` x power and a `knock`, through KnockRules) and cars there flip. `stamina` a roll,
+		-- every `cooldown` s. The wind spiral round the path: `spiral` studs out, `turns` turns.
+		barrelRoll = {
+			name = "Barrel Roll",
+			text = "Snap a corkscrew roll sideways: hits miss you and robots by your path go flying",
+			how = "While flying, {Roll} to roll that way", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
+			tap = 0.3,
+			side = 0.7,
+			fwd = 0.45,
+			range = 26,
+			min = 8,
+			time = 0.32,
+			dodge = 0.35,
+			radius = 10,
+			coeff = 0.5,
+			knock = 34,
+			stamina = 14,
+			cooldown = 3.5,
+			spiral = 3.5,
+			turns = 1,
 		},
 		-- (nate's sheet called it Comet; Comet is an old-lore name the text checks refuse, so it shows as Blazing Ram)
 		blazeRam = {
@@ -423,7 +444,7 @@ return {
 				},
 				{
 					name = "Sound Barrier",
-					choice = { "phase", "blazeRam" }, -- the rank's move: pick one (Config.Move.moves)
+					choice = { "barrelRoll", "blazeRam" }, -- the rank's move: pick one (Config.Move.moves)
 					text = "Boost 148 studs/s and it drains less",
 					set = {
 						{ "flight.boost", 148 },

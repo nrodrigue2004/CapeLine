@@ -23621,6 +23621,9 @@ end
 -- a long Shrink, walls that hold, the Swing's crawl, Yank, higher climbs, untwisted two-handed arms;
 -- ONLY="Move fixes 21"
 (require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config });
+-- Barrel Roll (nate 2026-11-23, Everything Left 874): Flight rank 5's corkscrew dodge in Phase's place;
+-- ONLY="Barrel Roll"
+(require :: any)("./barrel_roll_test")({ test = test, check = check, Config = Config });
 -- the Shapeshifter class, step 1 (nate 2026-11-21): the 5th archetype, the Size path (Colossus moved, Shrink a real
 -- form), Powerhouse's new Beast path, save v17; ONLY="Shapeshifter"
 (require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config });

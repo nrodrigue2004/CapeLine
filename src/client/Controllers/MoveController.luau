@@ -30,7 +30,7 @@
 --            line as the hero falls), Leap while swinging zips up the line and pops over the top; Fly on the
 --            ground zips to the spot aimed at. SwingFx draws the line, CameraController the speed feel
 -- The 20 mobility moves (nate's mobility upgrade rework, 2026-11-20; Config.Move.moves, Shared.MoveActs): the ones
--- that change how the hero moves live here (Phase, Blink's dash, Meteor Strike's aimed pound, Moon Jump, Kick
+-- that change how the hero moves live here (Barrel Roll, Blink's dash, Meteor Strike's aimed pound, Moon Jump, Kick
 -- Chain, Ceiling Drop, Slingshot, Double Zip, Yank's aim, Wrecking Kick's wall kick, Sky Hook, Slipstream's
 -- cruise); MoveController.act tells the server (MoveAct) and Acted tells MoveActClient to draw it. The rest
 -- (Sonic Boom Dive, Tornado Run, Afterimage, Sonic Wake, Impact Landing, Wall Crusher, Shadow Flip, Blazing Ram)
@@ -101,7 +101,7 @@ MoveController.SwingReleased = Signal.new()
 MoveController.SwingMissed = Signal.new()
 MoveController.Zipped = Signal.new()
 -- the mobility moves: one went off on this device (id, where, direction, extra), a wall kick-off (contact, wall
--- normal, "climb" or "acrobat", the Kick Chain count), Phase starting or ending (on)
+-- normal, "climb" or "acrobat", the Kick Chain count), the ghost body starting or ending (on; Unreal Step)
 MoveController.Acted = Signal.new()
 MoveController.Kicked = Signal.new()
 MoveController.Phased = Signal.new()
@@ -129,8 +129,9 @@ local chargeStart = 0
 local lastLeap = -math.huge
 local airSince = 0
 local dashUntil = 0
-local dashSteer = false -- the dash now follows the stick (MoveController.dash's steer: travel powers, Phase Rush)
-local phaseRush: (now: number) -> boolean -- Phase Rush (below, by the Phase flicker)
+local dashSteer = false -- the dash now follows the stick (MoveController.dash's steer: travel powers)
+local rollWatch: (now: number) -> () -- Barrel Roll's double tap (below, by Blink)
+local rollStick: () -> number -- the stick's side for a roll (below, by Blink)
 local dashReturn = "air"
 local lastYaw = 0
 local roll = 0
@@ -181,12 +182,12 @@ local swingSky = false -- the line hangs from the sky (SwingMath.skyAnchor): the
 local drainAt = -math.huge -- when stamina last went down (regen waits Config.Move.stamina.regenDelay after it)
 local lastStamina = M.stamina.max
 local ride: { kind: string, speed: number, untilT: number, dir: Vector3 }? = nil
--- the mobility moves' state: Phase's flicker, Moon Jump's one extra leap, Kick Chain's count, Slingshot's crouch,
+-- the mobility moves' state: the ghost body (Unreal Step), Moon Jump's one extra leap, Kick Chain's count, Slingshot's crouch,
 -- Meteor Strike's aimed pound
 local phasing = false
 local phaseStart = -math.huge
-local phaseEnded = -math.huge
-local phaseOutUntil = 0 -- a flicker carrying the hero out of a building (Phase's exit) until then
+local phaseOutUntil = 0 -- a ghost carrying the hero out of a building (MoveActs.ghostExit) until then
+local GHOST = Config.Move.ghost -- the ghost body's numbers
 local phaseGroups: { [BasePart]: string } = {}
 local PHASE_GROUP = "TravelFlight" -- BeaconService.GROUP: collides with nothing (the street is held below)
 local overlap = OverlapParams.new()
@@ -969,6 +970,10 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 	local out: { leap: string, fly: string?, boost: string?, down: string? } = { leap = "LEAP" }
 	if flying then
 		out.leap, out.fly, out.boost, out.down = "UP", "LAND", "BOOST", "DOWN"
+		-- Barrel Roll on a pad or a phone: with the stick sideways, BOOST rolls
+		if InputController.device ~= "mouse" and canUse("barrelRoll") and rollStick() ~= 0 then
+			out.boost = "ROLL"
+		end
 		return out
 	end
 	if canFly() then
@@ -1161,9 +1166,9 @@ local function buildingOf(part: Instance): number?
 	return nil
 end
 
--- Phase (Flight rank 5): boosting into a wreckable wall passes through it as a flicker, breaking nothing. The body
--- goes in the collide-nothing group while it lasts (up to Config.Move.moves.phase.time, twice that while still
--- inside a building) and the street is held under it. MoveGuard checks speed only, so the boost is allowed as ever.
+-- The ghost body (Unreal Step, the Reality path's travel power): the body goes in the collide-nothing group while
+-- it lasts (Config.Move.ghost: up to `time` s after the dash, twice that while still inside a building) and the
+-- street is held under it. MoveGuard checks speed only.
 local function setPhase(on: boolean)
 	if on then
 		local char = player.Character
@@ -1185,10 +1190,9 @@ local function setPhase(on: boolean)
 	end
 end
 
-local function endPhase(now: number)
+local function endPhase(_now: number)
 	if phasing then
 		phasing = false
-		phaseEnded = now
 		setPhase(false)
 		MoveController.Phased:Fire(false)
 	end
@@ -1198,14 +1202,6 @@ MoveController.endPhase = function()
 end
 function MoveController.phasing(): boolean
 	return phasing
-end
-
-local function startPhase(now: number, pos: Vector3, v: Vector3)
-	phasing = true
-	phaseStart = now
-	setPhase(true)
-	MoveController.Phased:Fire(true)
-	MoveController.act("phase", pos, v, nil)
 end
 
 -- is there building within r of a point? (the hero's own body left out)
@@ -1219,7 +1215,7 @@ local function inBuilding(at: Vector3, r: number): boolean
 end
 
 local function phaseStep(pos: Vector3, now: number, dt: number)
-	local m = MOVES.phase
+	local m = GHOST
 	overlap.FilterDescendantsInstances = rayParams.FilterDescendantsInstances
 	if now < phaseOutUntil then
 		return -- flying out to the open spot, still a ghost (a dash)
@@ -1233,13 +1229,13 @@ local function phaseStep(pos: Vector3, now: number, dt: number)
 	if flying then
 		MoveController.stamina = math.max(0, MoveController.stamina - m.drain * dt)
 	end
-	local over = not MoveActs.phaseHolds(m, phaseStart, now, inside)
+	local over = not MoveActs.ghostHolds(m, phaseStart, now, inside)
 	if inside and (over or not flying) then
 		-- out of time (or out of the flight) inside a building: carry the hero out along its travel, or to the
-		-- nearest open side, never left in the walls (MoveActs.phaseExit); with nothing open the flicker goes on
+		-- nearest open side, never left in the walls (MoveActs.ghostExit); with nothing open the ghost goes on
 		local r = root :: BasePart
 		local travel = if vel.Magnitude > 1 then vel else r.CFrame.LookVector
-		local x, y, z = MoveActs.phaseExit(
+		local x, y, z = MoveActs.ghostExit(
 			m,
 			pos.X,
 			pos.Y,
@@ -1273,52 +1269,11 @@ local function phaseStep(pos: Vector3, now: number, dt: number)
 	end
 end
 
--- Phase Rush (Flight rank 5, nate's playtest 2026-11-21: "I think the phase ability is kinda lame for flying"): a
--- double-tapped Boost launches a ghost rush along the stick's 3D way (the camera's look with no stick), steered
--- while it runs (an omni dash), through walls and robots as the same flicker; the server hits what it passes, ends
--- it in a shockwave and keeps the hero unhurt for its time (MoveActService). Never down into the street.
-local boostTapAt = -math.huge
-phaseRush = function(now: number): boolean
-	local R = MOVES.phase.rush
-	if not root or phasing or not MoveActs.ready(MoveController.moveBook, "phaseRush", now) then
-		return false
-	end
-	if MoveController.stamina < R.stamina then
-		return false
-	end
-	local _, full = wishDirs()
-	local dir = if full.Magnitude > 0.3 then full.Unit else Workspace.CurrentCamera.CFrame.LookVector
-	local pos = root.Position
-	local range = R.range
-	if dir.Y < -0.05 then
-		-- not into the street or the ground: stop short of anything that is not a building
-		local hit = Workspace:Raycast(pos, dir * (range + 4), rayParams)
-		if hit and not buildingOf(hit.Instance) then
-			range = math.max(0, hit.Distance - 4)
-		end
-	end
-	if range < 8 then
-		return false
-	end
-	MoveController.stamina -= R.stamina
-	drainAt = now
-	MoveActs.start(MoveController.moveBook, "phaseRush", now, R.cooldown)
-	phasing = true
-	phaseStart = now
-	setPhase(true)
-	MoveController.Phased:Fire(true)
-	local time = R.time * range / R.range
-	phaseOutUntil = now + time + 0.05 -- phaseStep waits out the rush (then the usual way out of a building)
-	MoveController.act("phase", pos, dir * range, nil, 0, 2)
-	MoveController.dash(dir, range, time, true)
-	return true
-end
-
 -- Unreal Step (the Reality path's travel power, 2026-11-21): a dash the hero rides as an unwritten sketch, through
--- any building in the way (the same collide-nothing body as Phase, and the same way out if it ends inside one:
+-- any building in the way (the collide-nothing ghost body, and its way out if it ends inside one:
 -- phaseStep carries the hero to the open). Never down into the street: a downward aim is flattened
--- (Shared.RealityRules.phaseDir, as the server's plan). Phased fires with "sketch" so the Phase flicker stays off
--- (Fx.RealityFx draws the pencil sketch instead).
+-- (Shared.RealityRules.phaseDir, as the server's plan). Phased fires with "sketch" (Fx.RealityFx draws the
+-- pencil sketch).
 function MoveController.phaseDash(dir: Vector3, distance: number, time: number)
 	if not root or trip or dir.Magnitude < 0.1 then
 		return
@@ -1360,16 +1315,6 @@ local function ramStep(mode: string, v: Vector3, pos: Vector3, now: number, dt: 
 	end
 	local hit = Workspace:Raycast(pos, v.Unit * (speed * dt + RAM.reach), rayParams)
 	if not hit or v.Unit:Dot(-hit.Normal) < RAM.facing then
-		return v
-	end
-	if
-		mode == "fly"
-		and MoveController.boosting
-		and activeMoves.phase
-		and buildingOf(hit.Instance)
-		and MoveActs.phaseOn(MOVES.phase, phaseEnded, now, MoveController.stamina)
-	then
-		startPhase(now, pos, v) -- Phase: through it as a flicker, nothing breaks
 		return v
 	end
 	if
@@ -2127,6 +2072,7 @@ step = function(dt: number)
 	elseif mode == "fly" then
 		local vertical = (if InputController.isDown("Leap") then 1 else 0)
 			- (if InputController.isDown("Down") then 1 else 0)
+		rollWatch(now) -- Barrel Roll: a double tap of a strafe key
 		local wantBoost = InputController.isDown("Boost") and scale >= 1 -- no boost while blocking or carrying
 		if wantBoost and not MoveController.boosting and MoveController.stamina < M.stamina.boostMin then
 			wantBoost = false
@@ -2572,6 +2518,68 @@ local function yank(air: boolean?): boolean
 end
 
 -- Blink (Super-speed rank 5): Boost tapped again while already running fast: a 30-stud dash along the stick
+-- Barrel Roll (Flight rank 5, nate 2026-11-23: Phase's replacement; Config.Move.moves.barrelRoll): while flying, a
+-- double tap of a strafe key (A or D twice, a double flick of the stick) or the stick pushed sideways with Boost
+-- pressed (gamepad and touch: BOOST reads ROLL then) snaps a corkscrew roll that way: a granted sideways dash of up
+-- to `range` studs in `time` s (short of a wall), the body spinning a full turn about its flight axis (HeroAnim's
+-- barrelRoll clip on every device). The server dodges every hit for `dodge` s and flings the robots by the path
+-- (MoveActService). Not while a travel trip, a dash or anything else holds the hero.
+local rollSideAt: { [number]: number } = { [-1] = -math.huge, [1] = -math.huge } -- each side's last press
+local rollWas = 0 -- the stick's side last frame (-1, 0, +1)
+local rollUntil = 0
+local rollSign = 0
+local function barrelRoll(side: number): boolean
+	local m = MOVES.barrelRoll
+	if not root or trip or side == 0 or MoveController.mode ~= "fly" or not canUse("barrelRoll") then
+		return false
+	end
+	if held() or downed() or MoveController.stamina < m.stamina then
+		return false
+	end
+	local cam = Workspace.CurrentCamera.CFrame
+	local dx, dz = MoveActs.rollWay(cam.LookVector.X, cam.LookVector.Z, side)
+	local dir = Vector3.new(dx, 0, dz)
+	local wall = Workspace:Raycast(root.Position, dir * (m.range + 2), rayParams)
+	local reach = MoveActs.rollReach(m, if wall then wall.Distance else nil)
+	if reach <= 0 then
+		return false
+	end
+	local now = os.clock()
+	MoveController.stamina -= m.stamina
+	drainAt = now
+	local time = m.time * reach / m.range
+	rollUntil, rollSign = now + m.time, side -- the spin plays out whole, even on a roll cut short by a wall
+	MoveController.act("barrelRoll", root.Position, dir * reach, m.cooldown, 0, 0, side)
+	MoveController.dash(dir, reach, time)
+	return true
+end
+-- -1 rolling left, +1 right, 0 not rolling (HeroAnimator's display mode, the camera's lean)
+function MoveController.rolling(): number
+	local mode = MoveController.mode
+	return if (mode == "dash" or mode == "fly") and os.clock() < rollUntil then rollSign else 0
+end
+-- the stick's side for a roll now (-1, 0, +1): pushed mostly sideways (MoveActs.rollSide)
+rollStick = function(): number
+	local mv = InputController.moveVector()
+	return MoveActs.rollSide(MOVES.barrelRoll, mv.X, -mv.Z)
+end
+-- every flying frame: a strafe key (or the stick) tapped to the same side twice inside `tap` s rolls
+rollWatch = function(now: number)
+	if not activeMoves.barrelRoll then
+		return
+	end
+	local side = rollStick()
+	if side ~= 0 and side ~= rollWas then
+		if MoveActs.rollTap(MOVES.barrelRoll, rollSideAt[side], now) then
+			rollSideAt[side] = -math.huge
+			barrelRoll(side)
+		else
+			rollSideAt[side] = now
+		end
+	end
+	rollWas = side
+end
+
 local function blink(): boolean
 	if not root or not canUse("blink") then
 		return false
@@ -2775,15 +2783,9 @@ local function onPressed(action: string)
 	elseif action == "Boost" then
 		if pick == "speed" and mode == "ground" then
 			blink()
-		elseif mode == "fly" and activeMoves.phase then
-			-- Phase Rush (Flight rank 5, 2026-11-21): a second tap of Boost within rush.tap s
-			local now = os.clock()
-			if now - boostTapAt <= MOVES.phase.rush.tap then
-				boostTapAt = -math.huge
-				phaseRush(now)
-			else
-				boostTapAt = now
-			end
+		elseif mode == "fly" and activeMoves.barrelRoll and InputController.device ~= "mouse" then
+			-- Barrel Roll on a pad or a phone: the stick pushed sideways as Boost goes down
+			barrelRoll(rollStick())
 		end
 	elseif action == "Down" then
 		if mode == "climb" or mode == "bound" then

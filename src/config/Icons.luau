@@ -526,7 +526,7 @@ return {
 	mobmove = {
 		sonicDive = { 8, 0 },
 		slipstream = { 8, 1 },
-		phase = { 8, 2 },
+		barrelRoll = { 8, 2 }, -- PLACEHOLDER ART: the old Phase cell (haze) until a roll icon is drawn and uploaded (Tasks)
 		blazeRam = { 8, 3 },
 		tornadoRun = { 8, 4 },
 		afterimage = { 8, 5 },
