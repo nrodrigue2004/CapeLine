@@ -34,6 +34,9 @@ local Remotes: { [string]: RemoteDef } = {
 	CombatEvents = { dir = "S2C" }, -- enemy shots, deaths and hero hits for the effects, 10 Hz batches
 
 	CombatCancel = { dir = "C2S", schema = { n(0, 2 ^ 31) }, rate = 4, burst = 4 }, -- stop a channel (seq)
+	-- a held beam or breath (Searing Gaze, Rime Breath; 2026-11-23, Shared.SweepRules): its seq and the camera's aim
+	-- while the key is held (Config.Combat.sweep.aimRate a second; the server turns it at most turnRate a second)
+	CombatAim = { dir = "C2S", schema = { n(0, 2 ^ 31), V3 }, rate = 10, burst = 12 },
 	Awaken = { dir = "C2S", schema = {}, rate = 1, burst = 2 }, -- spend a full Awakening meter
 	-- eye beams (2026-11-21, Shared.EyeBeams): where the beam powers fire from, 0 the hands, 1 the eyes (a look only;
 	-- HeroService saves it on the character and answers with HeroState)

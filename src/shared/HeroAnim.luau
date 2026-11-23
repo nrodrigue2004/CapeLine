@@ -1705,6 +1705,8 @@ local ABILITY_CLIPS: { [string]: string } = {
 	LowPressure = "vacuumClaw",
 	FairWind = "windBack",
 	HowlingFunnel = "funnelCall",
+	SearingGaze = "gazeChannel", -- held beams and breaths (2026-11-23): Fire's and Frost's ninth moves
+	RimeBreath = "breathBlow",
 	IronMaelstrom = "maelstromWind",
 	-- Mimic (2026-11-21)
 	LiquidSlide = "pourDive",

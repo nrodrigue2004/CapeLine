@@ -28,6 +28,7 @@ local LabRules = require(Shared:WaitForChild("LabRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
 local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
+local SweepRules = require(Shared:WaitForChild("SweepRules")) -- held beams and breaths (2026-11-23)
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path's forms (2026-11-21)
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
@@ -61,6 +62,7 @@ local AimPreview = require(script.Parent.Parent.Fx.AimPreview)
 local FxLib = require(script.Parent.Parent.Fx.FxLib)
 local SwingFx = require(script.Parent.Parent.Fx.SwingFx) -- an evil twin's swing line (Everything Left 695)
 local EyeBeamFx = require(script.Parent.Parent.Fx.EyeBeamFx) -- 2026-11-21: beams from the eyes
+local SweepFx = require(script.Parent.Parent.Fx.SweepFx) -- 2026-11-23: Searing Gaze and Rime Breath, held
 
 -- The juice sound for a cast by its slot (basic, super, or any skill)
 local function castSound(slot: string?): string
@@ -90,6 +92,25 @@ local releaseHold: () -> ()
 local updateHold: () -> ()
 local seq = 0
 local channel: { seq: number, id: string, untilT: number }? = nil
+-- a held beam or breath you are pouring now (Searing Gaze, Rime Breath; Shared.SweepRules, Config.Combat.sweep):
+-- started on the key down, steered by your camera, stopped on the key up; the heat meter is predicted here like
+-- the server's and synced by its OVERHEAT mark
+local SW = Config.Combat.sweep
+local SWEEP_END, OVERHEAT_MARK, FREEZE_MARK, SHATTER_MARK = -5, -6, -7, -8 -- CombatService's END marks
+local myHeat = SweepRules.newHeat(os.clock())
+type Sweep = {
+	id: string,
+	seq: number,
+	kind: string,
+	action: string?,
+	untilT: number,
+	dir: Vector3,
+	sent: Vector3,
+	sentAt: number,
+	last: number,
+}
+local sweeping: Sweep? = nil
+local sweepResult: (r: any, row: any, mine: boolean, color: Color3) -> boolean -- (below, with the hold code)
 local CHEST = Vector3.new(0, 1.5, 0)
 local F_BOLT_LIFE = Config.Fx.bolt.life -- an instant beam's life (the eye rays last as long, twice over)
 
@@ -325,6 +346,13 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	if not Cooldowns.ready(book, id, now, 0) or AbilityRules.blocked(recast, id, now) then
 		return false
 	end
+	if row.sweep and sweeping then
+		return false -- one held beam or breath at a time
+	end
+	if row.sweep == "heat" and not SweepRules.canStart(SW.heat, myHeat, now) then
+		State.Toast:Fire({ id = "note", text = "TOO HOT: LET YOUR EYES COOL" })
+		return false
+	end
 	local eff = State.effective(id)
 	if eff.set == "Morph" then
 		-- the Morph path (2026-11-21): the same sums as the server (a form's basic, Many Arms' punches, Wild Wings in
@@ -427,7 +455,30 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	end
 	-- every ability's own look (Config.FxMoves): your predicted shapes draw with this move in scope
 	local fxPrev = CombatFx.begin(id, true)
-	if eff.cast and eff.cast > 0 then
+	if eff.sweep then
+		-- a held beam or breath: it pours from now until the key comes up (or its hold, or the meter's top)
+		local hold = eff.hold or 3
+		if eff.sweep == "heat" then
+			SweepRules.setOn(SW.heat, myHeat, true, now)
+			hold = math.min(hold, SweepRules.timeLeft(SW.heat, myHeat.v) + 0.05)
+		end
+		local s: Sweep = {
+			id = id,
+			seq = seq,
+			kind = eff.sweep,
+			action = nil,
+			untilT = now + hold,
+			dir = dir,
+			sent = dir,
+			sentAt = now,
+			last = now,
+		}
+		sweeping = s
+		MoveController.setScale("sweep", SW.moveScale) -- braced while it pours
+		SweepFx.start(player.UserId, row, color, dir, hold, function()
+			return if sweeping == s then s.dir else nil
+		end)
+	elseif eff.cast and eff.cast > 0 then
 		CombatFx.windup(if eyes then eyeFn else myChest, eff.cast, style, color, fxSet)
 		if eyes then
 			EyeBeamFx.glow(char, eff.cast, color, style, true) -- the eyes swell through the wind-up
@@ -777,6 +828,12 @@ local function onResult(list: { any })
 		local mine = r.a == player.UserId
 		local row = A.byNum[r.n]
 		local style = styleOf(r.a)
+		if row and row.sweep then
+			-- Searing Gaze and Rime Breath (2026-11-23): held, drawn by SweepFx from start to stop
+			sweepResult(r, row, mine, CombatFx.colorOf(CombatFx.setOf(row), r.a))
+			drawHits(r, row, style, mine)
+			continue
+		end
 		if row then
 			local fxSet = CombatFx.setOf(row)
 			local color = CombatFx.colorOf(fxSet, r.a)
@@ -1343,6 +1400,129 @@ local function onEvents(list: { any })
 	end
 end
 
+-- Held beams and breaths (2026-11-23, Everything Left 886): stop yours (the key up, its hold, a stun, the meter's
+-- top); overheat: the eyes overheated (the power locks out like the server's)
+local function stopSweep(overheat: boolean?)
+	local s = sweeping
+	if not s then
+		return
+	end
+	sweeping = nil
+	local now = os.clock()
+	Net.send("CombatCancel", s.seq)
+	if s.kind == "heat" then
+		if overheat then
+			SweepRules.overheat(SW.heat, myHeat, now)
+			if Cooldowns.left(book, s.id, now) < SW.heat.lockout then
+				Cooldowns.start(book, s.id, now, SW.heat.lockout)
+			end
+			State.Toast:Fire({ id = "note", text = "OVERHEATED!" })
+		else
+			SweepRules.setOn(SW.heat, myHeat, false, now)
+		end
+	end
+	SweepFx.stop(player.UserId, overheat)
+	HeroAnimator.stopAction(player)
+	MoveController.setScale("sweep", nil)
+end
+CombatClient.stopSweep = stopSweep
+
+-- Each frame while you pour one: the camera's aim (the soft lock's pick when there is one), turned like the
+-- server turns it, sent at aimRate when it moved; the meter's top overheats it
+local function updateSweep()
+	local s = sweeping
+	if not s then
+		return
+	end
+	local now = os.clock()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local cc = State.status.cc
+	local stunned = false
+	for _, kind in { "stun", "knockup", "float" } do
+		if cc[kind] and now < cc[kind].untilT then
+			stunned = true
+		end
+	end
+	if not root or not hum or hum.Health <= 0 or stunned or now >= s.untilT or PvpClient.downed() then
+		stopSweep(false)
+		return
+	end
+	if s.kind == "heat" and SweepRules.overheated(SW.heat, SweepRules.heatAt(SW.heat, myHeat, now)) then
+		stopSweep(true)
+		return
+	end
+	local row = A.list[s.id]
+	local origin = root.Position + CHEST
+	local point = aim(rangeOf(row), origin)
+	local want = point - origin
+	if want.Magnitude < 0.5 then
+		want = Workspace.CurrentCamera.CFrame.LookVector
+	end
+	local dt = math.min(0.1, now - s.last)
+	s.last = now
+	local x, y, z = SweepRules.turn(s.dir.X, s.dir.Y, s.dir.Z, want.X, want.Y, want.Z, SW.turnRate * dt)
+	s.dir = Vector3.new(x, y, z)
+	if now - s.sentAt >= 1 / SW.aimRate and s.dir:Dot(s.sent) < 0.9998 then
+		s.sentAt, s.sent = now, s.dir
+		Net.send("CombatAim", s.seq, want.Unit)
+	end
+end
+
+-- The heat meter now (Hud): 0 to 1, locked out, pouring
+function CombatClient.heatState(): (number, boolean, boolean)
+	local v, locked = SweepRules.meter(SW.heat, myHeat, os.clock())
+	return v, locked, sweeping ~= nil and sweeping.kind == "heat"
+end
+
+-- A held beam's or breath's result (anyone's): starts, aim, stops, burns, scorches, freezes, shatters
+sweepResult = function(r: any, row: any, mine: boolean, color: Color3): boolean
+	local kind = r.k
+	if kind == K.CAST then
+		if not mine then
+			SweepFx.start(r.a, row, color, r.d, r.dur or row.hold or 3)
+			HeroAnimator.cast(HeroAnimator.byUserId(r.a), row)
+		end
+	elseif kind == K.TICK then
+		if r.sw and not mine then
+			SweepFx.aim(r.a, r.d)
+		end
+		if r.c and row.sweep == "heat" then
+			SweepFx.scorch(r.c)
+		end
+		for _, h in r.h or {} do
+			local at = EnemyRenderer.position(h[1]) or Vector3.new(h[5], h[6], h[7])
+			if row.sweep == "heat" then
+				SweepFx.burn(at, h[1])
+			end
+		end
+	elseif kind == K.END then
+		if r.x == FREEZE_MARK and r.fz and r.c then
+			SweepFx.freeze(r.fz, r.c, r.dur or 3, EnemyRenderer.modelOf(r.fz))
+		elseif r.x == SHATTER_MARK and r.c then
+			SweepFx.shatter(r.fz, r.c, mine)
+			if mine then
+				hitPause(0.08)
+			end
+		elseif r.sw then
+			local over = r.x == OVERHEAT_MARK
+			if mine then
+				local s = sweeping
+				if s and s.seq == r.s then
+					stopSweep(over) -- the server ended it (a stun, its hold, the meter's top)
+				elseif over then
+					SweepRules.overheat(SW.heat, myHeat, os.clock()) -- keep the meter in step
+				end
+			else
+				SweepFx.stop(r.a, over)
+				HeroAnimator.stopAction(HeroAnimator.byUserId(r.a))
+			end
+		end
+	end
+	return r.x == SWEEP_END
+end
+
 -- Hold to aim and charge (overhaul plan step 3; Config.Combat.charge, Shared.ChargeRules): a skill or super key
 -- shows its aim while held (AimPreview) and casts on release; damaging skills also charge (the server times
 -- the hold from CombatCharge). Pressing a running channel's key still stops it at once.
@@ -1368,6 +1548,16 @@ startHold = function(action: string, id: string)
 	end
 	if channel and channel.id == id and os.clock() < channel.untilT then
 		CombatClient.fire(id) -- stops the channel
+		return
+	end
+	if row.sweep then
+		-- a held beam or breath goes off on the key down and stops on the key up (touch buttons alike)
+		if holding then
+			releaseHold()
+		end
+		if CombatClient.fire(id) and sweeping then
+			sweeping.action = action
+		end
 		return
 	end
 	if not ChargeRules.aimable(row) then
@@ -1500,9 +1690,14 @@ function CombatClient.init()
 		if h and h.action == action then
 			releaseHold()
 		end
+		local s = sweeping
+		if s and s.action == action then
+			stopSweep(false)
+		end
 	end)
 	RunService.Heartbeat:Connect(FrameProf.wrap("CombatClient", function()
 		updateHold()
+		updateSweep()
 		if InputController.isDown("Basic") then
 			local basic = State.kit().basic
 			if basic then
@@ -1511,6 +1706,7 @@ function CombatClient.init()
 		end
 	end))
 	player.CharacterAdded:Connect(function()
+		stopSweep(false)
 		holding = nil
 		AimPreview.hide()
 		MoveController.setScale("charge", nil)

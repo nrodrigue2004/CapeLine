@@ -5,6 +5,8 @@
 --   drifting frost motes (the effects library's snowflake sheet)
 -- * ramp: snow rails along both sloped edges (thin wedges matching the slope) and frost motes
 -- * raft: a snow rim round its top
+-- * patch (Rime Breath's slippery ground ice, 2026-11-23): a frosted crust over the glassy sheet, a few frost motes
+-- * sheet (Rime Breath's frozen water on a pool or the sea): a snow rim like a raft's and a cracked white crust
 -- The tagged part itself (its size, collision box and life) is unchanged. Budgets per device preset
 -- (Config.Fx.polish.presets: shards, frost motes; low draws no motes). Nothing runs per frame.
 
@@ -171,7 +173,38 @@ local function raft(p: BasePart)
 	end
 end
 
-local DRESS = { wall = wall, ramp = ramp, raft = raft }
+-- Rime Breath's ground ice (2026-11-23): the glassy patch the server made (slippery: low friction) gets a frosted
+-- crust a touch inside its edge and, on medium and high, a few frost motes
+local function patch(p: BasePart)
+	local b = budget()
+	local s = p.Size
+	local crust = deco(
+		"Part",
+		p,
+		Vector3.new(s.X * 0.8, 0.06, s.Z * 0.8),
+		p.CFrame * CFrame.new(0, s.Y / 2 + 0.03, 0) * CFrame.Angles(0, math.rad(37), 0),
+		rgb(I.snow),
+		Enum.Material.Snow
+	)
+	crust.Transparency = 0.45
+	motes(p, math.floor(b.frost * 0.5))
+end
+
+local function sheet(p: BasePart)
+	raft(p)
+	local s = p.Size
+	local crust = deco(
+		"Part",
+		p,
+		Vector3.new(s.X * 0.6, 0.08, s.Z * 0.6),
+		p.CFrame * CFrame.new(0, s.Y / 2 + 0.04, 0) * CFrame.Angles(0, math.rad(20), 0),
+		rgb(I.snow),
+		Enum.Material.Glacier
+	)
+	crust.Transparency = 0.3
+end
+
+local DRESS = { wall = wall, ramp = ramp, raft = raft, patch = patch, sheet = sheet }
 
 local function dress(inst: Instance)
 	if not inst:IsA("BasePart") or inst:FindFirstChild("IceLook") then

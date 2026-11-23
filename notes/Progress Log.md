@@ -2,6 +2,7 @@
 
 The full dated lines that used to live in Current Progress.md (moved 2026-11-21 so that file stays under 20 lines). Newest first.
 
+- 2026-11-22 missions lane (Heroic): every story mission replays on Heroic after Act 3 (+5 robot levels, x1.5 health and pay, Epic gear, badges up to Heroic Legend, save v19, choices kept); The Last Partner after The Core comes from Patch's relay as a remembrance (DRAFT); the 21 Act 2 and 3 comic panels rendered and uploaded. Studio 1430-1444.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
 - 2026-11-22 lane-drizzle (EL 250): Doctor Drizzle, the seventh world boss (DRAFT): rain-cloud machine over the park's Great Lawn, umbrella plinks, flood wave, puddles, rods; meshes, card, marker, Rogues cards uploaded. Studio 1340-1353.
 - Done (Lane B, moved here 2026-11-23): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.

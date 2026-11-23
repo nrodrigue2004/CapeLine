@@ -4984,6 +4984,75 @@ add(224, "HowlingFunnel", {
 	cap = { name = "Category Five", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
 })
 
+---------------------------------------------------------------------------
+-- Held beams and breaths (nate 2026-11-23, Everything Left 886: "add a heat ray vision ... and a frost breath
+-- ... abilities"): a 9th move on Fire and on Frost, numbers 225 and 226 (appended, so every saved id and number
+-- stays). Original names and looks. `sweep` marks a held channel (Shared.SweepRules, Config.Combat.sweep): it goes
+-- off when the key goes down, follows the camera's aim while held (CombatAim) and stops on release; `hold` is the
+-- most seconds one use may last. The server owns every hit, burn, freeze, cut and ice patch, and caps them.
+--   sweep "heat"  a beam from the eyes along the aim: ticks `coeff` every `tick`, sets robots alight (burn
+--                 seconds at burnCoeff a second), cuts the walls and ground it touches (tickStruct every structEvery
+--                 s at the beam's end, capped a second) and builds heat; at the meter's top it overheats (a lockout)
+--   sweep "frost" a cone breath from the mouth: ticks `coeff`, slows, and a robot kept in it `freezeAt` seconds
+--                 freezes solid for `freezeDur` (stopped, an ice shell); a hard hit on a frozen robot shatters it
+--                 for `shatter` x more; it ices the ground (slippery patches) and freezes water into walkable ice
+---------------------------------------------------------------------------
+add(225, "SearingGaze", {
+	set = "Fire",
+	slot = "skill",
+	name = "Searing Gaze",
+	shape = "line",
+	sweep = "heat",
+	eyes = true, -- always from the eyes (whatever BEAMS: HANDS / EYES says)
+	-- the hero stares and a white-orange beam pours from both eyes: swept across a street it burns every robot it
+	-- crosses, slices glowing cuts in the walls and scorches the road; held too long the eyes overheat
+	coeff = 0.2, -- a tick (5 a second)
+	tick = 0.2,
+	cd = 3, -- short: the heat meter is the real limit
+	range = 70,
+	width = 2.5,
+	hold = 4,
+	burn = 2.5, -- seconds a robot burns after the beam leaves it
+	burnCoeff = 0.25, -- a second while it burns
+	tickStruct = 420, -- structure damage at the beam's end every structEvery s (Config.Combat.sweep caps it)
+	structEvery = 0.4,
+	structDmg = 420,
+	pts = 13,
+	mods = {
+		{ name = "Long Gaze", mul = { range = 1.25 } },
+		{ name = "White Heat", mul = { burnCoeff = 1.6 } },
+	},
+	cap = { name = "Slag Cutter", mul = { tickStruct = 1.6 } },
+})
+add(226, "RimeBreath", {
+	set = "Frost",
+	slot = "skill",
+	name = "Rime Breath",
+	shape = "cone",
+	sweep = "frost",
+	-- the hero draws a breath and blows a roaring cone of frost: robots in it slow, frost over and, kept in it,
+	-- freeze solid in a shell of ice; the street it sweeps ices over and the water it touches freezes to walk on
+	coeff = 0.12, -- a tick (4 a second)
+	tick = 0.25,
+	cd = 8,
+	range = 26,
+	cone = 40,
+	hold = 3,
+	status = "slow",
+	slow = 0.5,
+	statusDur = 0.6,
+	pvpCC = 0.6, -- a player is only slowed, never frozen
+	freezeAt = 1.25, -- seconds in the breath (a robot's chill fades when it is out of it)
+	freezeDur = 3,
+	shatter = 1.5, -- a hard hit on a frozen robot: +150% of that hit, and the ice breaks
+	pts = 12,
+	mods = {
+		{ name = "Deep Chill", mul = { freezeAt = 0.7 } },
+		{ name = "Long Breath", add = { hold = 1 } },
+	},
+	cap = { name = "Permafrost", add = { freezeDur = 1.5, shatter = 0.5 } },
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do

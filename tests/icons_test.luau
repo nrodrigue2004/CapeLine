@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 224, "224 powers (got " .. n .. ")")
+		check(n == 226, "226 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
