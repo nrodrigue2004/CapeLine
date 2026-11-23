@@ -117,18 +117,18 @@ return {
 			id = "SkySiege",
 			num = 4,
 			name = "Sky Siege",
-			villain = "Air Marshal Gale",
-			headline = "AIR MARSHAL GALE'S DRONES BLOT OUT THE SKY",
+			villain = "Air Marshal Kestrel",
+			headline = "AIR MARSHAL KESTREL'S DRONES BLOT OUT THE SKY",
 			incidents = { "SkyAmbush", "BomberBarrage", "RooftopChase", "CourierChase", "ShardCrate" },
 			events = { "AirshipDrop", "MeteorShower" },
 			robots = { "SparkDrone" },
 			vigil = {
 				goal = "Clear the skies",
-				line = "Gale rules the rooftops this week. Take the sky back one drone at a time.",
+				line = "Kestrel rules the rooftops this week. Take the sky back one drone at a time.",
 			},
 			syndicate = {
 				goal = "Grab what falls",
-				line = "Every drone Gale loses drops its cargo. Be underneath it.",
+				line = "Every drone Kestrel loses drops its cargo. Be underneath it.",
 			},
 		},
 		{
