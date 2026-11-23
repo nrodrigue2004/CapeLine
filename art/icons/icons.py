@@ -231,8 +231,9 @@ GADGET = {"GrapplingHook": "g_grapple", "SmokeBomb": "g_smoke", "ShieldDrone": "
 ACTION = {"Awaken": "a_awaken", "Block": "a_block", "Power": "a_power"}
 # the mobility rework's 20 moves (nate 2026-11-20; Config.Move.moves, offered by the rank rows' `choice`): a third set
 # on its own sheet after the second, so the uploaded sheets stay byte-identical. Rank 5's moves get a gold ring.
+# barrelRoll (2026-11-23) keeps the old Phase cell's "haze" symbol: PLACEHOLDER ART until a roll symbol is drawn.
 MOBMOVE = {
-    "sonicDive": "wingdive", "slipstream": "jet", "phase": "haze", "blazeRam": "fireball",
+    "sonicDive": "wingdive", "slipstream": "jet", "barrelRoll": "haze", "blazeRam": "fireball",
     "tornadoRun": "tornado", "afterimage": "decoy", "sonicWake": "wave", "blink": "flash",
     "impactLanding": "stomp", "wallCrusher": "crack", "meteorStrike": "meteor", "moonJump": "rising",
     "kickChain": "wallrun", "ceilingDrop": "slam", "shadowFlip": "clones", "slingshot": "launch",

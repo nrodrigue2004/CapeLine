@@ -99,6 +99,11 @@ local function free(): boolean
 	return hum ~= nil and hum.Health > 0 and not (CombatClient.blocked and CombatClient.blocked())
 end
 
+-- Is something in your hands now (B sets it down before anything else uses it)?
+function ThrowClient.holding(): boolean
+	return held ~= nil
+end
+
 local function grab()
 	if held then
 		Net.send("WorldGrab", 0) -- set it down
@@ -457,7 +462,8 @@ function ThrowClient.init()
 	end
 	InputController.Pressed:Connect(function(action: string)
 		if action == "Catch" and StoryClient.openingStep() ~= "catch" then
-			if ThrowClient.catchTaken and ThrowClient.catchTaken() then
+			-- hands full: B always sets it down (a takedown waits; 2026-11-23)
+			if not held and ThrowClient.catchTaken and ThrowClient.catchTaken() then
 				return -- stealth: a takedown prompt is up, B takes the robot down (StealthClient)
 			end
 			grab() -- B: the interact key

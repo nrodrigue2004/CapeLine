@@ -4,7 +4,7 @@
 --   Tornado Run (a tight circle at speed), Afterimage (a hard stop from top speed), Wall Crusher (a climb's kick-off),
 --   Shadow Flip (a flip), Wrecking Kick's bowl (a fast release), Blazing Ram and Slipstream's stamina on a ram;
 -- * hands MoveController the robots near a point (Ceiling Drop) and Yank's target along the aim;
--- * draws every move: its own (MoveController.Acted, Kicked, Phased) and other heroes' (MoveActFx), all with the
+-- * draws every move: its own (MoveController.Acted, Kicked) and other heroes' (MoveActFx), all with the
 --   effects library (FxLib), the gadget decoy (GadgetFx.decoy) and the juice table's uploaded sounds (Juice).
 -- Its frame loop is profiled (FrameProf "MoveActClient") and does nothing for a hero without a move that needs it.
 
@@ -28,6 +28,7 @@ local EnemyRenderer = require(script.Parent.EnemyRenderer)
 local FxLib = require(script.Parent.Parent.Fx.FxLib)
 local GadgetFx = require(script.Parent.Parent.Fx.GadgetFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
+local AudioController = require(script.Parent.AudioController)
 
 local MoveActClient = {}
 
@@ -38,7 +39,7 @@ local player = Players.LocalPlayer
 local LOOK: { [string]: { set: string, color: Color3 } } = {
 	sonicDive = { set = "Pulse", color = Color3.fromRGB(190, 225, 255) },
 	slipstream = { set = "Pulse", color = Color3.fromRGB(170, 240, 255) },
-	phase = { set = "Spirit", color = Color3.fromRGB(170, 140, 255) },
+	barrelRoll = { set = "Pulse", color = Color3.fromRGB(200, 235, 255) },
 	blazeRam = { set = "Fire", color = Color3.fromRGB(255, 140, 40) },
 	tornadoRun = { set = "Earth", color = Color3.fromRGB(215, 205, 185) },
 	afterimage = { set = "Volt", color = Color3.fromRGB(120, 220, 255) },
@@ -69,15 +70,6 @@ end
 -- Drawing
 ---------------------------------------------------------------------------
 
--- a body flickering (Phase): who, until when
-local flickers: { [Model]: number } = {}
-
-local function flicker(char: Model?, dur: number)
-	if char then
-		flickers[char] = os.clock() + dur
-	end
-end
-
 -- Draw one move going off. at, dir: as MoveActFx carries them (for FROM_START moves: the start and the offset to
 -- the target); owner: whose it is; mine: this device's own hero (camera kick too)
 function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, owner: Player?, mine: boolean)
@@ -94,30 +86,36 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		if mine then
 			CameraController.shake(0.25, 0.8)
 		end
-	elseif id == "phase" and extra == 2 then
-		-- the Phase Rush (2026-11-21): a ghost streak along the way, then the shockwave where the hero comes out
-		local R = MOVES.phase.rush
-		local r = rootOf(owner)
-		flicker(if r then r.Parent :: Model else nil, R.time + 0.3)
-		FxLib.emit("glow", c, at, 1)
+	elseif id == "barrelRoll" then
+		-- a wind spiral round the hero as it rolls (MoveActs.rollSpiral), a streak along the way, the whoosh
+		-- (Config.Audio's barrelRoll, Lane B's spinning whoosh) and, on your own screen, the camera leaning into the roll
+		local m = MOVES.barrelRoll
+		local side = if type(extra) == "number" and extra < 0 then -1 else 1
+		local len = dir.Magnitude
+		local way = if len > 0.1 then dir / len else Vector3.xAxis
+		local front = Vector3.yAxis:Cross(way)
+		front = if front.Magnitude > 1e-3 then front.Unit else Vector3.zAxis
+		local time = m.time * math.clamp(len / m.range, 0.2, 1)
 		FxLib.trail(at, at + dir, set, c)
-		FxLib.emit("wisp", c, at, 8, dir)
-		Juice.fire("boost", at, { mine = mine })
-		task.delay(R.time * math.clamp(dir.Magnitude / R.range, 0.1, 1), function()
-			local r2 = rootOf(owner)
-			local p = if r2 then r2.Position else at + dir
-			FxLib.shock(p, R.shock.radius, c)
-			FxLib.burst(p, R.shock.radius * 0.6, set, c, true)
-			Juice.fire("clash", p, { mine = mine })
-			if mine then
-				CameraController.shake(0.2, 0.6)
+		AudioController.play("barrelRoll", at) -- Lane B's spinning whoosh (Config.Audio barrelRoll)
+		if mine then
+			CameraController.lean(way)
+		end
+		local t0 = os.clock()
+		task.spawn(function()
+			while true do
+				local u = math.min(1, (os.clock() - t0) / time)
+				local r = rootOf(owner)
+				local along, up, fwd = MoveActs.rollSpiral(m, u, len, side)
+				local mid = if r then r.Position else at + way * along
+				FxLib.emit("wisp", c, mid + Vector3.yAxis * up + front * fwd, 1, way)
+				if u >= 1 then
+					break
+				end
+				task.wait(0.03)
 			end
+			FxLib.emit("wisp", c, at + dir, 4, way)
 		end)
-	elseif id == "phase" then
-		local r = rootOf(owner)
-		flicker(if r then r.Parent :: Model else nil, MOVES.phase.time * 1.5)
-		FxLib.emit("glow", c, at, 1)
-		FxLib.emit("wisp", c, at, 6, dir)
 	elseif id == "blazeRam" then
 		FxLib.burst(at, 8, set, c)
 		if dir.Magnitude > 0.1 then
@@ -207,7 +205,7 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 			FxLib.trail(at, lines.second, set, c)
 		end
 		FxLib.trail(at, at + dir, set, c)
-		Juice.fire("boost", at, { mine = mine })
+		AudioController.play("barrelRoll", at) -- Lane B's spinning whoosh (Config.Audio barrelRoll)
 	elseif id == "yank" then
 		FxLib.trail(at, at + dir, set, c)
 		FxLib.emit("glow", c, at + dir, 1)
@@ -268,19 +266,6 @@ end
 local function step(dt: number)
 	local root = rootOf(player)
 	local now = os.clock()
-	-- flickers (Phase) on every body that has one
-	for char, untilT in flickers do
-		local done = now >= untilT or not char.Parent
-		local a = if done then 0 else 0.45 + 0.35 * math.sin(now * 32)
-		for _, d in char:GetDescendants() do
-			if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
-				d.LocalTransparencyModifier = a
-			end
-		end
-		if done then
-			flickers[char] = nil
-		end
-	end
 	if not root or (State.hero.mobility ~= "speed" and now > blazeUntil) then
 		return
 	end
@@ -441,24 +426,8 @@ function MoveActClient.init()
 			MoveController.act("wreckingKick", root.Position, v, MOVES.wreckingKick.cooldown)
 		end
 	end)
-	MoveController.Phased:Connect(function(on: boolean, kind: string?)
-		local char = player.Character
-		if char then
-			if on and kind == "sketch" then
-				return -- Unreal Step (Reality): Fx.RealityFx draws its pencil sketch, not the Phase flicker
-			elseif on then
-				flicker(char, MOVES.phase.time * 2)
-			else
-				flickers[char] = os.clock() -- back to solid next frame
-			end
-		end
-	end)
 	-- this device's own moves
 	MoveController.Acted:Connect(function(id: string, at: Vector3, dir: Vector3, extra: any)
-		if id == "phase" and extra ~= 2 then
-			FxLib.emit("glow", LOOK.phase.color, at, 1)
-			return -- the flicker comes from Phased (the Rush draws below)
-		end
 		if FROM_START[id] or (id == "meteorStrike" and extra == 1) then
 			at, dir = dir, at - dir
 		end

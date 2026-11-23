@@ -1582,6 +1582,36 @@ local function thinkFlyer(
 	end
 	local d = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
 	local floor = sim.heightAt(target.x, target.z, target.y)
+	-- out of a grounded hero's reach too long: it comes down beside them for a while (Config.Combat.flyerReach)
+	local FR = sim.config.Combat and sim.config.Combat.flyerReach
+	if FR then
+		local x = e :: any
+		local myFloor = sim.heightAt(e.x, e.z, e.y)
+		local heroLow = target.y - floor < 4
+		if x.lowUntil and x.lowUntil > now then
+			if canMove then
+				local ox, oz = e.x - target.x, e.z - target.z
+				local ol = math.max(1, math.sqrt(ox * ox + oz * oz))
+				local r = math.max(6, (cfg.orbit and cfg.orbit.min or 20) * 0.4)
+				moveToward(sim, e, target.x + ox / ol * r, floor + FR.low, target.z + oz / ol * r, speed, dt)
+			end
+			e.yaw = yawTo(target.x - e.x, target.z - e.z)
+			e.state = EnemySim.ATTACK
+			if e.burstLeft <= 0 and now >= e.nextBurst then
+				e.nextBurst = now + cfg.burst.every -- it lands to fight: no bursts while it is down
+			end
+			return
+		end
+		if heroLow and e.y - myFloor > FR.high then
+			x.highSince = x.highSince or now
+			if now - x.highSince >= FR.after then
+				x.highSince = nil
+				x.lowUntil = now + FR.stay
+			end
+		else
+			x.highSince = nil
+		end
+	end
 	if d > cfg.attackRange then
 		e.state = EnemySim.CHASE
 		if canMove then
@@ -3071,6 +3101,13 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 		return
 	end
 
+	-- a dazed flyer falls to the ground under it (Config.Combat.flyerReach: never stranded out of reach)
+	local FR = sim.config.Combat and sim.config.Combat.flyerReach
+	if e.ai == "flyer" and FR and (Status.has(st, "stun", now) or Status.has(st, "toy", now)) then
+		local floorY = sim.heightAt(e.x, e.z, e.y)
+		e.y = math.max(floorY + FR.above, e.y - FR.fall * dt)
+	end
+
 	if Status.has(st, "stun", now) then
 		e.vx, e.vy, e.vz = 0, 0, 0
 		return
@@ -3487,6 +3524,7 @@ end
 -- Alive enemies as hit-query candidates (flags let Shatter see a slowed target)
 function EnemySim.candidates(sim: Sim): { any }
 	local out = table.create(#sim.enemies)
+	local BH = sim.config.Combat and sim.config.Combat.bossHit
 	for _, e in sim.enemies do
 		-- a disguised Mimic is a citizen until it shows itself; an untouchable story robot is never a target
 		if e.alive and not e.disguised and not e.untouchable then
@@ -3495,7 +3533,9 @@ function EnemySim.candidates(sim: Sim): { any }
 				x = e.x,
 				y = e.y,
 				z = e.z,
-				r = e.cfg.radius or 2.5,
+				r = if BH and (e.cfg.miniBoss or e.cfg.boss)
+					then (e.cfg.radius or 2.5) * BH.mult + BH.pad
+					else e.cfg.radius or 2.5,
 				flags = e.flags,
 				solo = e.solo,
 			})

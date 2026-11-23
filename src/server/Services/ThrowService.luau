@@ -487,13 +487,41 @@ local function landing(
 	return to, time, peak, wallAt
 end
 
+-- Why a grab is refused, or nil when it may (the reason keys are Config.Throw.refuse's)
+local function grabBlock(hero: any): string?
+	if not hero.alive then
+		return "stunned"
+	elseif hero.carry then
+		return "hands"
+	elseif hero.traveling then
+		return "travel"
+	elseif hero.channel then
+		return "hands"
+	elseif HeroService.disabled(hero) then
+		return "stunned"
+	elseif BlockService.blocking(hero) then
+		return "block"
+	end
+	return nil
+end
+
 local function canGrab(hero: any): boolean
-	return hero.alive
-		and not hero.carry
-		and not hero.traveling
-		and not hero.channel
-		and not HeroService.disabled(hero)
-		and not BlockService.blocking(hero)
+	return grabBlock(hero) == nil
+end
+
+-- A refused grab says why on the hero's screen (nate 2026-11-23: "grab button not wokring"), at most one line
+-- every Config.Throw.refuse.gap s; Studio prints the reason key too
+local refusedAt: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function refuse(hero: any, why: string)
+	if RunService:IsStudio() then
+		print("[Grab] refused:", why, hero.player and hero.player.Name or hero.id)
+	end
+	local now = os.clock()
+	if not hero.player or now - (refusedAt[hero] or -math.huge) < T.refuse.gap then
+		return
+	end
+	refusedAt[hero] = now
+	Net.fire("Toast", hero.player, { id = "note", text = T.refuse[why] or T.refuse.far })
 end
 
 local function grab(hero: any, id: number, yanked: boolean?, taken: boolean?)
@@ -511,12 +539,33 @@ local function grab(hero: any, id: number, yanked: boolean?, taken: boolean?)
 	end
 	local it = items[id]
 	local root = HeroService.rootPart(hero)
-	if not it or not root or busy(it) or not canGrab(hero) then
+	if not it or not root then
+		refuse(hero, "gone")
+		return
+	end
+	if busy(it) then
+		refuse(hero, if it.vehicle then "car" else "busy")
+		return
+	end
+	local blockWhy = grabBlock(hero)
+	if blockWhy then
+		refuse(hero, blockWhy)
 		return
 	end
 	-- (Yank, the Swing's earned rank 3 move: whatever it pulls in, it holds; it never comes from Robux)
 	if not yanked and not ThrowMath.canLift(T, it.kind, hero.classId, HeroService.awakened(hero)) then
+		refuse(hero, "weight")
 		return
+	end
+	-- where the thing really is now: a blast, a knock or a car's drive can move it after the server last noted it
+	-- (the prompt on the device follows the model, so the reach check must too)
+	if not it.vehicle or VehicleService.free(it.vehicle) then
+		local okPivot, pv = pcall(function()
+			return it.model:GetPivot().Position
+		end)
+		if okPivot and pv then
+			it.x, it.y, it.z = pv.X, pv.Y, pv.Z
+		end
 	end
 	local p = root.Position
 	local d = Vector3.new(it.x - p.X, 0, it.z - p.Z).Magnitude
@@ -524,9 +573,11 @@ local function grab(hero: any, id: number, yanked: boolean?, taken: boolean?)
 	-- anything it brought in within its own range is held (2026-11-21)
 	local reach = if yanked then Config.Move.moves.yank.range + 12 else T.reach + 3
 	if d > reach or math.abs(it.y - p.Y) > reach then
+		refuse(hero, "far")
 		return
 	end
 	if it.vehicle and not taken and not VehicleService.take(it.vehicle) then
+		refuse(hero, "car")
 		return
 	end
 	it.busy = true
@@ -636,13 +687,20 @@ local swinging: { [any]: { start: number, yaw: number } } = {} -- hero -> the sw
 
 -- Grab a live robot that is stunned (or flying from a hit): it is held overhead and thinks no more
 local function grabRobot(hero: any, id: number, yanked: boolean?)
-	if hero.carry or not canGrab(hero) then
+	local blockWhy = grabBlock(hero)
+	if blockWhy then
+		refuse(hero, blockWhy)
 		return
 	end
 	local root = HeroService.rootPart(hero)
 	local e = EnemyService.get(id)
 	-- (never a robot of another run: a private mission run's are its party's alone, PhaseService)
-	if not root or not e or not e.alive or e.held or not EnemyService.reaches(id, hero) then
+	if not root or not e or not e.alive or not EnemyService.reaches(id, hero) then
+		refuse(hero, "gone")
+		return
+	end
+	if e.held then
+		refuse(hero, "busy")
 		return
 	end
 	local now = EnemyService.now()
@@ -652,10 +710,12 @@ local function grabRobot(hero: any, id: number, yanked: boolean?)
 		left = math.max(left, S.robot.stunAtLeast)
 	end
 	if not ThrowMath.canHoldRobot(T, e.cfg, left) then
+		refuse(hero, if ThrowMath.canHoldRobot(T, e.cfg, math.huge) then "awake" else "big")
 		return
 	end
 	local p = root.Position
 	if (Vector3.new(e.x, e.y, e.z) - p).Magnitude > S.robot.reach + (if yanked then 12 else 4) then -- lag slack
+		refuse(hero, "far")
 		return
 	end
 	EnemyService.hold(id, hero.id)
@@ -1382,6 +1442,8 @@ function ThrowService.init()
 		-- else would see it float; "Hide you fully", nate 2026-11-20). Setting one down (id 0) is always fine.
 		if hero and (id == 0 or not hero.phase) then
 			grab(hero, id)
+		elseif hero then
+			refuse(hero, "run")
 		end
 	end)
 	Net.on("WorldThrow", function(player: Player, aim: Vector3)

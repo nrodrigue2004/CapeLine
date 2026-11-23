@@ -181,7 +181,7 @@ function MoveGuard.boosting(hero: any): boolean
 	return t ~= nil and t.boosting
 end
 
--- The mobility moves (MoveActService): a cost taken off the stamina mirror (Phase, Blazing Ram) or a refill
+-- The mobility moves (MoveActService): a cost taken off the stamina mirror (Barrel Roll, Blazing Ram) or a refill
 -- (Slipstream); the device does the same sum on its own copy
 function MoveGuard.spend(hero: any, amount: number)
 	local t = tracks[hero.id]

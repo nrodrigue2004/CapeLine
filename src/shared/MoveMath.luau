@@ -176,7 +176,8 @@ function MoveMath.flightStep(
 	if input.omni and om and not swoop then
 		local dx, dz = tx - vx, tz - vz
 		local d = len2(dx, dz)
-		local rate = if tSpeed > 1e-3 then om.flightAccel else math.max(fl.decel, om.flightAccel)
+		local push = if boosting then om.boostFlightAccel or om.flightAccel else om.flightAccel
+		local rate = if tSpeed > 1e-3 then push else math.max(fl.decel, push)
 		local step = rate * dt
 		if d <= step then
 			vx, vz = tx, tz
@@ -400,7 +401,7 @@ function MoveMath.facesCamera(cfg: any, vx: number, vz: number, camX: number, ca
 	if v < 2 or c < 1e-3 then
 		return true
 	end
-	return (vx * camX + vz * camZ) / (v * c) < cfg.omni.swoop
+	return (vx * camX + vz * camZ) / (v * c) < (cfg.omni.faceTravel or cfg.omni.swoop)
 end
 
 -- A travel power's direction (the omni moves, 2026-11-21): the stick's flat way (wx, wz: camera-relative, at most

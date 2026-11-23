@@ -7318,7 +7318,7 @@ test(
 				check(list[row.weapon].family == "exotic", key .. ": only Exotic weapons are sold for Robux")
 			end
 		end
-		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 9, exotic = 5 }
+		local want = { fists = 4, one = 6, two = 8, dual = 5, shield = 3, ranged = 8, exotic = 6 }
 		for _, f in W.families do
 			check(perFamily[f.id] == want[f.id], f.name .. " count")
 		end
@@ -8671,6 +8671,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./act2_test")({ test = test, check = check, Config = Config });
 (require :: any)("./act3_test")({ test = test, check = check, Config = Config });
 (require :: any)("./heroic_test")({ test = test, check = check, Config = Config });
+(require :: any)("./mythic_test")({ test = test, check = check, Config = Config }); -- Mythic gear (Phase 2, 2026-11-23; own file, merges easily)
 (require :: any)("./hairfit_test")({ test = test, check = check, Config = Config }); -- the hair fit pass: explicit catalog picks
 (require :: any)("./fit_test")({ test = test, check = check, Config = Config }); -- pt-fit: pieces and weapons on Roblox's own body
 (require :: any)("./flow_test")({ test = test, check = check, Config = Config, place = process.args[1] }); -- fix-flow
@@ -8682,6 +8683,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
 (require :: any)("./weapon_ranks_test")({ test = test, check = check, Config = Config }); -- weapon ranks (nate 2026-11-21, "Mix")
 (require :: any)("./fair_flyer_test")({ test = test, check = check, Config = Config }); -- the Crane Trooper is fair to melee (2026-11-21)
+(require :: any)("./reach_test")({ test = test, check = check, Config = Config }); -- fights a hero can always finish (2026-11-23)
 (require :: any)("./side_content_test")({ test = test, check = check, Config = Config, world = world }); -- side-content: lore pages, mobility training, each side's own content
 (require :: any)("./balance_test")({ test = test, check = check, Config = Config });
 -- WP9: the HQ's WANTED poster and nemesis heads (own file, merges easily)
@@ -23619,6 +23621,9 @@ end
 -- a long Shrink, walls that hold, the Swing's crawl, Yank, higher climbs, untwisted two-handed arms;
 -- ONLY="Move fixes 21"
 (require :: any)("./move_fixes21_test")({ test = test, check = check, Config = Config });
+-- Barrel Roll (nate 2026-11-23, Everything Left 874): Flight rank 5's corkscrew dodge in Phase's place;
+-- ONLY="Barrel Roll"
+(require :: any)("./barrel_roll_test")({ test = test, check = check, Config = Config });
 -- the Shapeshifter class, step 1 (nate 2026-11-21): the 5th archetype, the Size path (Colossus moved, Shrink a real
 -- form), Powerhouse's new Beast path, save v17; ONLY="Shapeshifter"
 (require :: any)("./shapeshifter_test")({ test = test, check = check, Config = Config });

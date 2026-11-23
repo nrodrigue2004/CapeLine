@@ -5,7 +5,9 @@
 -- breaks or grants anything, and the tests run both. Vectors are plain numbers; nothing here touches an Instance.
 -- * the wire: ids (the 20 in pick, rank, option order) and num / idOf for the MoveAct remote's first argument
 -- * cooldowns: ready / start on a { [id] = until } book (the device's and the server's)
--- * Flight: dive (Sonic Boom Dive), inWake / wakeCruise (Slipstream), phaseOn (Phase), blazeDamage (Blazing Ram)
+-- * Flight: dive (Sonic Boom Dive), inWake / wakeCruise (Slipstream), rollSide / rollTap / rollWay / rollReach /
+--   rollSpiral (Barrel Roll), blazeDamage (Blazing Ram); ghostHolds / ghostExit (the collide-nothing body:
+--   Unreal Step, Config.Move.ghost)
 -- * Super-speed: circled (Tornado Run), stopped (Afterimage), wakeSpeed (Sonic Wake), blinkReach (Blink)
 -- * Leaping: impact (Impact Landing), apex / meteorAim (Meteor Strike), moonLeap (Moon Jump)
 -- * Acrobat: chainStep / kickMult (Kick Chain), dropPick (Ceiling Drop), slingPlan (Slingshot)
@@ -132,22 +134,56 @@ function MoveActs.wakeCruise(m: any, cruise: number, boost: number): number
 	return math.min(cruise * m.ally, boost)
 end
 
--- Phase: may a flicker start now (cooldown since the last one ended, and stamina for its drain)?
-function MoveActs.phaseOn(m: any, endedAt: number, now: number, stamina: number): boolean
-	return now - endedAt >= m.cooldown and stamina >= m.drain * 0.25
+-- Barrel Roll: the stick's side for a roll (-1 left, +1 right, 0 none): pushed at least m.side sideways and at
+-- most m.fwd forward or back (sx: right, sy: forward)
+function MoveActs.rollSide(m: any, sx: number, sy: number): number
+	if math.abs(sx) < m.side or math.abs(sy) > m.fwd then
+		return 0
+	end
+	return if sx > 0 then 1 else -1
 end
 
--- Phase: does the flicker go on? Up to `time` s; while still inside a building, up to twice that
-function MoveActs.phaseHolds(m: any, startedAt: number, now: number, inside: boolean): boolean
+-- Barrel Roll: is a press to a side the second of a double tap (the last press that side at lastAt)?
+function MoveActs.rollTap(m: any, lastAt: number, now: number): boolean
+	return now - lastAt <= m.tap
+end
+
+-- Barrel Roll: the flat way a roll goes, the camera's right (side +1) or left (-1) of its flat look (lx, lz)
+function MoveActs.rollWay(lx: number, lz: number, side: number): (number, number)
+	local l = len2(lx, lz)
+	if l < 1e-4 then
+		lx, lz, l = 0, -1, 1
+	end
+	-- the right of a flat look (x, z) is (-z, x)
+	return -lz / l * side, lx / l * side
+end
+
+-- Barrel Roll: how far it rolls with a wall `wall` studs that way (nil: none): short of it, never under m.min
+-- (0: no room, no roll)
+function MoveActs.rollReach(m: any, wall: number?): number
+	local reach = if wall then math.min(m.range, wall - 3) else m.range
+	return if reach >= m.min then reach else 0
+end
+
+-- Barrel Roll: the wind spiral round the path at u (0 start .. 1 end): how far along (studs) and the offset up and
+-- to the front of the path (studs), turning m.turns times the roll's way (side)
+function MoveActs.rollSpiral(m: any, u: number, length: number, side: number): (number, number, number)
+	local a = u * m.turns * 2 * math.pi * side
+	return u * length, math.cos(a) * m.spiral, math.sin(a) * m.spiral
+end
+
+-- The ghost body (Config.Move.ghost; Unreal Step): does it go on? Up to `time` s; while still inside a building,
+-- up to twice that
+function MoveActs.ghostHolds(m: any, startedAt: number, now: number, inside: boolean): boolean
 	local t = now - startedAt
 	return t < m.time or (inside and t < m.time * 2)
 end
 
--- Phase: where a flicker that ran out inside a building carries the hero (never left in the walls): the first open
+-- The ghost body: where a ghost that ran out inside a building carries the hero (never left in the walls): the first open
 -- spot on along the travel (dx, dy, dz; flattened, never down), else the nearest open side round it or straight
 -- up. blocked(x, y, z): is there building within reach of that point? Nil when nothing is open (then the device
--- keeps the flicker going until it is out).
-function MoveActs.phaseExit(
+-- keeps the ghost going until it is out).
+function MoveActs.ghostExit(
 	m: any,
 	px: number,
 	py: number,

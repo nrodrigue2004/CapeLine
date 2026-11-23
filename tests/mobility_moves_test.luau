@@ -250,7 +250,7 @@ return function(T: any)
 		check(not MoveActs.idOf(M, 21), "nothing past 20")
 	end)
 
-	test("Mobility moves: Flight's Sonic Boom Dive, Slipstream, Phase and Blazing Ram", function()
+	test("Mobility moves: Flight's Sonic Boom Dive, Slipstream, Barrel Roll and Blazing Ram", function()
 		local d = MV.sonicDive
 		check(MoveActs.dive(d, 60, 90), "a high fast landing booms")
 		check(
@@ -281,17 +281,19 @@ return function(T: any)
 			slip >= allyWake and slip >= base,
 			"the slip buff's cap covers the wake (never under the plain cap)"
 		)
-		local ph = MV.phase
-		check(MoveActs.phaseOn(ph, -math.huge, 0, 50), "Phase is ready at first")
-		check(not MoveActs.phaseOn(ph, 0, ph.cooldown - 0.1, 50), "and waits its cooldown after one ends")
-		check(not MoveActs.phaseOn(ph, -math.huge, 0, 0), "and needs stamina")
-		check(MoveActs.phaseHolds(ph, 0, ph.time - 0.1, false), "it holds its time")
-		check(not MoveActs.phaseHolds(ph, 0, ph.time + 0.1, false), "then ends in the open")
-		check(MoveActs.phaseHolds(ph, 0, ph.time + 0.1, true), "but holds on while still inside")
-		check(not MoveActs.phaseHolds(ph, 0, ph.time * 2 + 0.1, true), "never past twice its time")
-		-- a Phase is a boost: inside the boost cap
-		local boost = MoveMath.guardCap(cfg, { flight = true }, true, {})
-		check(run(boost, cfg.flight.boost, 2) == 0, "a boost through a building passes the speed check")
+		-- Barrel Roll (2026-11-23, in Phase's place): faster than the cruise cap, so a granted distance
+		local br = MV.barrelRoll
+		local cruiseCap = MoveMath.guardCap(cfg, { flight = true }, false, {})
+		check(
+			run(cruiseCap, cfg.flight.cruise, 2, br.range, br.time, br.range + 8) == 0,
+			"a Barrel Roll, granted, passes the speed check"
+		)
+		-- the ghost body (Unreal Step) still holds its time, and on while inside
+		local gh = M.ghost
+		check(MoveActs.ghostHolds(gh, 0, gh.time - 0.1, false), "the ghost holds its time")
+		check(not MoveActs.ghostHolds(gh, 0, gh.time + 0.1, false), "then ends in the open")
+		check(MoveActs.ghostHolds(gh, 0, gh.time + 0.1, true), "but holds on while still inside")
+		check(not MoveActs.ghostHolds(gh, 0, gh.time * 2 + 0.1, true), "never past twice its time")
 		local b = MV.blazeRam
 		check(
 			MoveActs.blazeDamage(b, 1000) > 1000 and b.throw > 1 and b.stamina > 0,
@@ -557,7 +559,10 @@ return function(T: any)
 		end
 		-- Flight: a landing after a big fall booms
 		pick("flight", 1, 1)
-		check(MC.has("sonicDive") and MC.has("phase") and not MC.has("slipstream"), "the picked moves are on")
+		check(
+			MC.has("sonicDive") and MC.has("barrelRoll") and not MC.has("slipstream"),
+			"the picked moves are on"
+		)
 		root.CFrame = roblox.CFrame.new(0, -80, 0)
 		root.Position = roblox.Vector3.new(0, -80, 0)
 		sim:run("land", function()
@@ -605,10 +610,10 @@ return function(T: any)
 		check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, " | "))
 	end)
 	test(
-		"Mobility moves: a Phase that runs out inside a building carries the hero out, never into the walls",
+		"Mobility moves: a ghost (Unreal Step) that runs out inside a building carries the hero out, never into the walls",
 		function()
-			local ph = MV.phase
-			-- a block from x 0..40, z -20..20, y 0..60 (and the hero's reach round each point: phase.clear)
+			local ph = M.ghost
+			-- a block from x 0..40, z -20..20, y 0..60 (and the hero's reach round each point: ghost.clear)
 			local function box(x0: number, x1: number, z0: number, z1: number, y1: number)
 				return function(x: number, y: number, z: number): boolean
 					local r = ph.clear
@@ -617,7 +622,7 @@ return function(T: any)
 			end
 			local inBlock = box(0, 40, -20, 20, 60)
 			-- flying +X through its middle: out the far side, on the travel line
-			local x, y, z = MoveActs.phaseExit(ph, 20, 30, 0, 1, 0, 0, inBlock)
+			local x, y, z = MoveActs.ghostExit(ph, 20, 30, 0, 1, 0, 0, inBlock)
 			check(x ~= nil and not inBlock(x, y :: number, z :: number), "an open spot")
 			check(
 				x and x > 40 and math.abs((z :: number) - 0) < 1e-6 and y == 30,
@@ -625,20 +630,20 @@ return function(T: any)
 			)
 			-- a long block along the travel (x 0..400): the nearest open side instead
 			local long = box(0, 400, -10, 10, 60)
-			x, y, z = MoveActs.phaseExit(ph, 20, 30, 0, 1, 0, 0, long)
+			x, y, z = MoveActs.ghostExit(ph, 20, 30, 0, 1, 0, 0, long)
 			check(x ~= nil and not long(x, y :: number, z :: number), "a long block: still an open spot")
 			check(
 				x and math.abs(z :: number) > 10 and math.abs((x :: number) - 20) < 1e-6,
 				"out the nearest side"
 			)
 			-- a dive into it never exits downward (the street)
-			x, y, z = MoveActs.phaseExit(ph, 20, 30, 0, 0, -1, 0, inBlock)
+			x, y, z = MoveActs.ghostExit(ph, 20, 30, 0, 0, -1, 0, inBlock)
 			check(y ~= nil and (y :: number) >= 30, "never down through the street")
 			-- nothing open in reach: nil (the device keeps the flicker on until it is out)
-			x = MoveActs.phaseExit(ph, 20, 30, 0, 1, 0, 0, function()
+			x = MoveActs.ghostExit(ph, 20, 30, 0, 1, 0, 0, function()
 				return true
 			end)
-			check(x == nil, "nothing open: no exit, the flicker holds")
+			check(x == nil, "nothing open: no exit, the ghost holds")
 			-- flown out at the exit's speed, inside the flight cap (no pull-back)
 			local cap = MoveMath.guardCap(M, { flight = true }, false, {})
 			check(
@@ -646,7 +651,7 @@ return function(T: any)
 				"inside the cap"
 			)
 			local mc = fs.readFile("src/client/Controllers/MoveController.luau")
-			check(string.find(mc, "MoveActs.phaseExit(", 1, true) ~= nil, "the device uses it")
+			check(string.find(mc, "MoveActs.ghostExit(", 1, true) ~= nil, "the device uses it")
 			check(
 				string.find(mc, "or phasing -- a ghost never lands", 1, true) ~= nil,
 				"a ghost never lands in a wall"

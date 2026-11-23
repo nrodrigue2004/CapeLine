@@ -36,7 +36,7 @@ return function(T: any)
 			"the hero body's Humanoid does not rescale its parts"
 		)
 		check(
-			has("src/shared/LookKit.luau", 'p:SetAttribute("ShapedSize", p.Size)'),
+			has("src/shared/LookKit.luau", 'p:SetAttribute("ShapedSize", shaped)'),
 			"shapeBody records its sizes"
 		)
 	end)
@@ -472,5 +472,56 @@ return function(T: any)
 			end
 		end
 		check(found, "a new hero meets at least one giver whose chain waits for something, and hears what")
+	end)
+	test("Fix respawn: a form's scale is never a lost shape (Titan grows the real body, EL 876)", function()
+		local BodyShape = require("../src/shared/BodyShape")
+		local shaped = { 2, 1.6, 1 }
+		check(not BodyShape.lost({ 2, 1.6, 1 }, shaped, 1), "the shaped size at scale 1 holds")
+		check(
+			not BodyShape.lost({ 6, 4.8, 3 }, shaped, 3),
+			"a Titan at 3x is the same shape, three times bigger"
+		)
+		check(not BodyShape.lost({ 3, 2.4, 1.5 }, shaped, 1.5), "Grow at 1.5x holds")
+		check(BodyShape.lost({ 2, 1.6, 1 }, shaped, 3), "back at normal size while the model says 3x: lost")
+		check(BodyShape.lost({ 1, 1, 1 }, shaped, 1), "a part resized by something else: lost")
+		check(BodyShape.lost({ 2.2, 1.6, 1 }, shaped, nil), "no scale reads as 1")
+		local fs = require("@lune/fs")
+		local kit = fs.readFile("src/shared/LookKit.luau")
+		check(
+			string.find(kit, "BodyShape.lost(p.Size, want, modelScale(char))", 1, true) ~= nil,
+			"shapeLost reads the model's scale"
+		)
+		check(
+			string.find(kit, "p.Size = shaped * sc", 1, true) ~= nil,
+			"shapeBody draws the shape at the model's scale"
+		)
+		local thr = T.Config.Throw.refuse
+		for _, key in
+			{
+				"gone",
+				"busy",
+				"hands",
+				"block",
+				"travel",
+				"stunned",
+				"weight",
+				"far",
+				"run",
+				"car",
+				"awake",
+				"big",
+			}
+		do
+			check(
+				type(thr[key]) == "string" and #thr[key] > 0 and #thr[key] <= 60,
+				"a refused grab says why: " .. key
+			)
+		end
+		local svc = fs.readFile("src/server/Services/ThrowService.luau")
+		for key in thr do
+			if key ~= "gap" then
+				check(string.find(svc, '"' .. key .. '"', 1, true) ~= nil, "ThrowService uses refuse." .. key)
+			end
+		end
 	end)
 end

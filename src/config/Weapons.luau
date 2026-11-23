@@ -1,7 +1,7 @@
 -- Weapons: the creator's weapon step and the weapon slot (nate's hero creator plan, 2026-11-16,
 -- https://claude.ai/artifact/VeuJPWz6kKE6gGsUBmqQC9). Any weapon pairs with any power. Key 1 holds the power,
 -- key 2 the weapon; M1 and Z X C V act on the held one. One weapon is free at creation; the rest unlock at a
--- safehouse Weapon Rack for Credits; the 5 Exotic weapons are sold for Robux only (nate; asked again 2026-11-21 on a
+-- safehouse Weapon Rack for Credits; the 6 Exotic weapons are sold for Robux only (nate; asked again 2026-11-21 on a
 -- decision card, "Robux only": locked until bought, the one exception to "no weapons in the Robux shop"), tuned to the same
 -- damage as the rest (sidegrades: they change how you play, not how strong you are). Per-weapon Mastery
 -- unlocks X, C and V. Guns are cartoon sci-fi blasters, never real-world firearms.
@@ -59,7 +59,9 @@ return {
 		-- the arsenal 4 (nate 2026-11-21, Everything Left 801): Rack weapons, none Exotic (none needs Robux)
 		{ 37, "two", "Trident", 3, "Drill thrusts, a recall throw, geysers", "credits:2500" },
 		{ 38, "ranged", "Orb Scepter", 3, "Orb bolts, an orbiting wisp, a ward", "credits:2500" },
-		{ 39, "ranged", "Trick Cards", 3, "Fanned deals, sticky cards, a card storm", "credits:2500" },
+		-- Trick Cards moved to the Exotic tier (nate 2026-11-23, Everything Left 875): Robux only from now on, like
+		-- every Exotic; anyone who already took it from the Rack keeps it (weaponsOwned)
+		{ 39, "exotic", "Trick Cards", 3, "Fanned deals, sticky cards, a card storm", "robux:weaponCards" },
 		{ 40, "two", "Skyrend", 4, "A huge blade: wind-ups, a leaping crash", "credits:3500" },
 	},
 	-- all 40 are playable (the first slice built one per family; the other 29 kits came 2026-11-17). The list

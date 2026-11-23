@@ -20,7 +20,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 20
+ProfileSchema.VERSION = 21
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -245,7 +245,7 @@ function ProfileSchema.default(): { [string]: any }
 		frames = words(ProfileSchema.SMALL_WORDS), -- Photo Mode frames (M7 quest rewards, M11)
 		props = words(ProfileSchema.SMALL_WORDS), -- HQ props (M7 quest rewards, M9)
 		currency = { credits = 0, banked = 0, dust = 0 },
-		pity = { epic = 0, legendary = 0 },
+		pity = { epic = 0, legendary = 0, mythic = 0 }, -- mythic: defeated bosses in a row with no Mythic (v21)
 		characters = { ProfileSchema.newCharacter() },
 		active = 1,
 		purchases = { passes = {}, receipts = {}, slots = 0, tints = 0 }, -- slots, tints: a bit per slot or tint
@@ -666,6 +666,13 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 			end
 		end
 	end,
+	[21] = function(p)
+		-- Mythic gear (lane-mythic, 2026-11-23, Everything Left 495): the Mythic pity counter starts at 0. Every
+		-- piece already saved keeps its tier (no Mythic existed before this version).
+		if type(p.pity) == "table" and type(p.pity.mythic) ~= "number" then
+			p.pity.mythic = 0
+		end
+	end,
 }
 ProfileSchema.MIGRATIONS = MIGRATIONS
 
@@ -954,6 +961,7 @@ local function repair(p: any): any
 	p.currency.dust = num(p.currency.dust, 0, 2 ^ 40, 0)
 	p.pity.epic = num(p.pity.epic, 0, 1000, 0)
 	p.pity.legendary = num(p.pity.legendary, 0, 1000, 0)
+	p.pity.mythic = num(p.pity.mythic, 0, 1000, 0)
 	p.purchases.slots = num(p.purchases.slots, 0, 2047, 0) -- bits 4 to 10: bought hero slots
 	p.purchases.tints = num(p.purchases.tints, 0, 2 ^ 31, 0)
 	for i = 1, ProfileSchema.BOSSES do -- an older save gets 0 for a boss added since (the Leviathan Engine)

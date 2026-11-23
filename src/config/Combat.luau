@@ -1,5 +1,14 @@
 -- Hit resolution (spec: Movement and combat rules > Hit resolution). (tune)
 return {
+	-- flyers within reach (nate 2026-11-23, Everything Left 883: "i cant even film radiant because i hurt him while
+	-- he was in mid air and i dont have flight"): a stunned or toyed flyer drops (`fall` studs/s) to `above` over the
+	-- ground under it (it no longer freezes in the air out of reach), and a flyer that has hung more than `high`
+	-- studs over the ground for `after` s while its hero is on the ground comes down beside it (`low` over the floor)
+	-- for `stay` s, so a hero with no flight can always finish any flying fight (Radiant, Skylance, every flyer)
+	-- bosses easier to hit (nate 2026-11-23, Everything Left 883: "i can barely hit this dude radiant"): a mini-boss
+	-- or boss robot's hit body is its radius x `mult` + `pad` studs for every shot, cone and blast (EnemySim.candidates)
+	bossHit = { mult = 1.5, pad = 1.5 },
+	flyerReach = { fall = 40, above = 2.5, high = 14, after = 3, low = 4, stay = 4 },
 	useRate = 12, -- Combat.Use per second
 	-- the superhero pass (nate 2026-11-23: "my powers do barely any damage", "I want to FEEL like a superhero"): a
 	-- power's hits on robots (not weapons, not PvP) x this by slot. Power skills averaged coeff 0.66 against the

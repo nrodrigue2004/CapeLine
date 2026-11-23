@@ -88,4 +88,23 @@ function BodyShape.standard(look: any): boolean
 	return (look.build or 2) == 2 and (look.height or 3) == 3 and (look.gender or 1) == 1
 end
 
+-- Has a shaped part lost its shape? `shaped` is what LookKit.shapeBody set at scale 1 and `scale` the model's
+-- scale now (Model.ScaleTo: Grow, Titan Form), so a form's scaling is never a lost shape (nate 2026-11-23: Titan
+-- did not grow the body because the shape guard put it back). Works on Vector3s or { x, y, z } tables.
+function BodyShape.lost(size: any, shaped: any, scale: number?): boolean
+	local s = scale or 1
+	local function c(v: any, i: number): number
+		if type(v) == "table" then
+			return v[i]
+		end
+		return if i == 1 then v.X elseif i == 2 then v.Y else v.Z
+	end
+	local d = 0
+	for i = 1, 3 do
+		local e = c(size, i) - c(shaped, i) * s
+		d += e * e
+	end
+	return math.sqrt(d) > 0.01 * math.max(1, s)
+end
+
 return BodyShape

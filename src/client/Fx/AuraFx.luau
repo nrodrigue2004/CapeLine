@@ -6,6 +6,9 @@
 -- Art (Everything Left 387, 2026-11-20): the shield bubble is Art.Guard's geodesic bubble (a ForceField ball while
 -- the mesh is missing) and the Awakened sparks rise as textured motes (Config.Fx.lib.textures spark and glow, the
 -- uploaded sheets) with the old rings under them; the outlines stay Highlights (the readable buff colour).
+--   Mythic     (2026-11-23) a hero wearing a Mythic piece (the Mythic attribute GearService sets) sheds red motes
+--              and, with no buff showing, wears a red edge. Capped per preset (Config.Gear.mythic.aura through
+--              GearMath.auraPick: the nearest few heroes in range). Drawn with the uploaded glow motes sheet like the other auras.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +19,8 @@ local MeshFix = require(Shared:WaitForChild("MeshFix"))
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local LookKit = require(Shared:WaitForChild("LookKit"))
+local GearMath = require(Shared:WaitForChild("GearMath"))
+local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CombatFx = require(script.Parent.CombatFx)
 local FxLib = require(script.Parent.FxLib)
@@ -42,11 +47,14 @@ local MEND = Color3.fromRGB(150, 235, 110)
 local BARK = Color3.fromRGB(176, 120, 70) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
 local BLOSSOM = Color3.fromRGB(255, 150, 200)
 local GOLD = Color3.fromRGB(255, 220, 90)
+local MA = Config.Gear.mythic.aura
+local MYTHIC = Color3.fromRGB(MA.color[1], MA.color[2], MA.color[3])
 
 type Rig = {
 	highlight: Highlight,
 	bubble: BasePart,
 	motes: ParticleEmitter,
+	mythic: ParticleEmitter, -- the Mythic aura's red motes (the uploaded glow sheet)
 	char: Model,
 	lastKey: string,
 	nextSpark: number,
@@ -94,6 +102,7 @@ local function rigFor(player: Player): Rig?
 		rig.highlight:Destroy()
 		rig.bubble:Destroy()
 		rig.motes:Destroy()
+		rig.mythic:Destroy()
 	end
 	local h = Instance.new("Highlight")
 	h.FillTransparency = 1
@@ -141,15 +150,38 @@ local function rigFor(player: Player): Rig?
 	e.Shape = Enum.ParticleEmitterShape.Cylinder
 	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 	e.Parent = root
-	local r = { highlight = h, bubble = b, motes = e, char = char, lastKey = "", nextSpark = 0 }
+	-- the Mythic aura: red motes curling up off the hero (the uploaded glow motes sheet), on only while drawn
+	local m = Instance.new("ParticleEmitter")
+	m.Name = "MythicMotes"
+	m.Texture = texOf("glow")
+	m.Enabled = false
+	m.Rate = MA.rate.medium
+	m.Color = ColorSequence.new(MYTHIC, Color3.fromRGB(255, 140, 110))
+	m.Lifetime = NumberRange.new(0.8, 1.4)
+	m.Speed = NumberRange.new(1, 2.5)
+	m.Acceleration = Vector3.new(0, 3, 0)
+	m.SpreadAngle = Vector2.new(180, 180)
+	m.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(0.4, 0.45),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	m.Transparency = NumberSequence.new(0.2, 1)
+	m.LightEmission = 0.8
+	m.Shape = Enum.ParticleEmitterShape.Cylinder
+	m.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	m.Parent = root
+	local r = { highlight = h, bubble = b, motes = e, mythic = m, char = char, lastKey = "", nextSpark = 0 }
 	rigs[player] = r
 	return r
 end
 
-local function update(player: Player, now: number)
+local function update(player: Player, now: number, mythicRate: number?)
 	local aura = player:GetAttribute("Aura") or 0
 	local awake = player:GetAttribute("Awakened") == true
-	local key = tostring(aura) .. (if awake then "A" else "")
+	local key = tostring(aura)
+		.. (if awake then "A" else "")
+		.. (if mythicRate then "M" .. mythicRate else "")
 	local rig = rigFor(player)
 	if not rig then
 		return
@@ -182,7 +214,13 @@ local function update(player: Player, now: number)
 				color = CombatFx.colorOf(set)
 			elseif bit32.band(aura, BIT.speed) ~= 0 then
 				color = Color3.fromRGB(190, 140, 255)
+			elseif mythicRate then
+				color = MYTHIC -- the Mythic aura's edge shows only while no buff needs the outline
 			end
+		end
+		rig.mythic.Enabled = mythicRate ~= nil and PhaseClient.seesPlayer(player)
+		if mythicRate then
+			rig.mythic.Rate = mythicRate
 		end
 		h.OutlineColor = color or Color3.new(1, 1, 1)
 		h.OutlineTransparency = if color then 0.1 else 1
@@ -354,8 +392,28 @@ function AuraFx.init()
 		end
 		acc = 0
 		local now = os.clock()
+		-- the Mythic aura's cap: the nearest heroes wearing one, up to the preset's count (GearMath.auraPick)
+		local camera = workspace.CurrentCamera
+		local cam = camera and camera.CFrame.Position
+		local wearers = {}
 		for _, p in Players:GetPlayers() do
-			update(p, now)
+			local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if typeof(p:GetAttribute("Mythic")) == "number" and root then
+				local d = if p == Players.LocalPlayer or not cam then 0 else (root.Position - cam).Magnitude
+				table.insert(wearers, { p.UserId, d })
+			end
+		end
+		local drawn: { [number]: boolean } = {}
+		local rate = 0
+		if #wearers > 0 then
+			local ids
+			ids, rate = GearMath.auraPick(Config, QualityController.name, wearers)
+			for _, id in ids do
+				drawn[id] = true
+			end
+		end
+		for _, p in Players:GetPlayers() do
+			update(p, now, if drawn[p.UserId] then rate else nil)
 		end
 		for p in rigs do
 			if p.Parent == nil then

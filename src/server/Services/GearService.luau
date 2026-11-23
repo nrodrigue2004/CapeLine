@@ -63,6 +63,11 @@ function GearService.refresh(player: Player)
 	end
 	local totals = GearMath.totals(Config, worn)
 	HeroService.applyGear(hero, totals)
+	-- the Mythic aura (2026-11-23): every client draws it on a hero wearing one (Fx.AuraFx); nil when none
+	local mythic = if totals.mythic > 0 then totals.mythic else nil
+	if player:GetAttribute("Mythic") ~= mythic then
+		player:SetAttribute("Mythic", mythic)
+	end
 	-- the carried weapon and its Mastery (hero creator plan; WeaponService runs the slot in play)
 	-- (Studio's Test Lab carries any weapon for the session with every skill key open: Shared.LabRules)
 	hero.weapon = LabRules.weaponOf(hero.lab, WeaponRules.carried(Config, profile, char))
@@ -139,6 +144,32 @@ function GearService.grant(player: Player, source: string, zoneLevel: number): {
 	return out
 end
 
+-- The Mythic roll for one defeated world boss (Phase 2, 2026-11-23; Config.Loot.mythic, LootTable.mythic): the hero's
+-- contribution tier picks the chance, level 40+ only, with its own pity. The only way a Mythic piece is made. Returns
+-- the stored piece, or nil.
+function GearService.grantMythic(player: Player, bossTier: string, zoneLevel: number): any?
+	local profile = DataService.get(player)
+	local hero = HeroService.get(player)
+	if not profile or not hero then
+		return nil
+	end
+	if not LootTable.mythic(Config, rng, bossTier, { level = hero.level, pity = profile.pity }) then
+		DataService.changed(player)
+		return nil
+	end
+	local ilvl = GearMath.itemLevel(Config, rng, zoneLevel)
+	local piece = GearMath.roll(Config, rng, "Mythic", ilvl) -- always a stat piece (never the gadget slot)
+	local kind, stored, dust = Inventory.add(Config, profile, piece)
+	Net.fire("LootDrop", player, { piece = stored, kind = kind, dust = dust })
+	Analytics.event(player, "gear_drop", 1, { "Mythic", "bossMythic", ilvl })
+	if GearService.onRareDrop then
+		GearService.onRareDrop(player, profile)
+	end
+	DataService.changed(player)
+	DataService.saveSoon(player)
+	return stored
+end
+
 -- Run one gear request under the profile's lock; fn returns ok, reason, extra
 -- One piece of a set tier (story rewards: the Rare Decoy gadget from Save the Train, the
 -- 10% Epic crate from Test Her). opts.gadget names the gadget.
@@ -153,6 +184,9 @@ function GearService.grantPiece(
 		return nil
 	end
 	local o = opts or {}
+	if G.tiers[tier] == nil or G.tiers[tier].bossOnly then
+		return nil -- Mythic comes only from GearService.grantMythic (a world boss win), never a set reward
+	end
 	local ilvl = GearMath.itemLevel(Config, rng, zoneLevel)
 	local piece = GearMath.roll(Config, rng, tier, ilvl, { gadget = o.gadget ~= nil })
 	if o.gadget then
