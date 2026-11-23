@@ -1010,5 +1010,89 @@ return {
 			tag = "SwingPole",
 			pieces = { "Pole", "SignalPole", "OldPost", "PowerPole", "DockMast", "FlagPole" },
 		},
+		-- car and tram surfing (nate, 2026-11-23, Everything Left 879, the rest of his movement list; Shared.RideMath,
+		-- RideService, Controllers.RideClient). A `picks` hero landing on (or zipping onto) a moving vehicle's roof rides
+		-- it: the ambient traffic cars each device drives (Fx.CityLife; other devices draw the car under the rider) and
+		-- the server's moving vehicles tagged `tag` (the escorts, the towed car, the runaway tram). The feet catch the
+		-- roof `catchBelow` under to `catchAbove` over it, `inset` inside its edge, falling no faster than `maxFall`.
+		-- Standing, the stick walks the roof at `walk`; a brake or a turn harder than `standGrip` studs/s^2 throws a
+		-- standing rider off (`throwUp` up, the vehicle's speed kept); Down held crouches and holds on through
+		-- anything (`crouchGrip`). Leap jumps off keeping `jump.keep` of the vehicle's speed, plus `jump.add` along the
+		-- stick and `jump.up` up. No catch for `cooldown` s after leaving one. A traffic car's roof is `car.roof` over
+		-- its root, `car.size` across (x, z). The server lets a rider move as fast as a vehicle may go (`maxSpeed`,
+		-- above the traffic's flee speed) plus the jump, for the ride and `grantKeep` s after, and checks every `check`
+		-- s that the rider is over a real road lane (a traffic car: `lane` studs either side of a lane's middle, at
+		-- `height` over the street) or the tagged vehicle's roof (its footprint plus `slack`, grown by `lagSpeed` s of
+		-- its speed); a rider who is not simply stops riding there, never pulled back. (tune)
+		surf = {
+			picks = { "swing" },
+			tag = "Surfable",
+			catchAbove = 3.2,
+			catchBelow = 1.4,
+			inset = 0.4,
+			maxFall = 140,
+			walk = 7,
+			standGrip = 34,
+			crouchGrip = 999,
+			throwUp = 22,
+			jump = { up = 54, keep = 1, add = 12 },
+			cooldown = 0.7,
+			car = { roof = 4.6, size = { 5.4, 10.2 } },
+			maxSpeed = 60,
+			grantKeep = 2.5,
+			check = 0.5,
+			slack = 6,
+			lagSpeed = 0.4,
+			lane = 6,
+			height = { 2, 12 },
+			-- the words on the touch buttons and the toast lines (UI words, no free text)
+			words = { leap = "JUMP OFF", down = "HOLD ON" },
+		},
+		-- hero carry (nate, 2026-11-23, Everything Left 879; Shared.RideMath, RideService, Controllers.RideClient): a
+		-- flying hero (the Flight pick, or anyone in a Weightless buff) presses Grab (B, or taps CARRY over the mate)
+		-- within `reach` studs of a squadmate; the mate gets a card for `askLife` s and accepts with one tap. The carried
+		-- hero hangs under the carrier's arms (`hold`: the carried root's offset on the carrier's root, studs), rising
+		-- into it over `snap` s; the carrier flies at `scale` of its speed. Either lets go with Grab or Leap; the carry
+		-- also ends on a stun from damage, Downed, a server move of either hero (a mission pocket, fast travel, respawn),
+		-- PvP flags that do not match, leaving the squad, landing for `landedFor` s, or after `maxTime` s. The server
+		-- checks every `check` s that the carried hero is within `leash` studs of where the carrier was in the last
+		-- `lag` s (both devices' lag), and lets the carried hero move as fast as the carrier may fly, for the carry and
+		-- `grantKeep` s after (the fall keeps the speed). `cooldown` s between asks. (tune)
+		carry = {
+			reach = 12,
+			askLife = 10,
+			hold = { 0, -4.4, -0.8 },
+			snap = 0.35,
+			scale = 0.85,
+			maxTime = 75,
+			landedFor = 1.5,
+			check = 0.25,
+			leash = 16,
+			lag = 0.6,
+			grantKeep = 3,
+			cooldown = 2,
+			-- the words on the prompt and the touch buttons (UI words, no free text)
+			words = { ask = "CARRY", leap = "LET GO", catch = "LET GO" },
+			-- the server's notes (RideNote keys; %s is a hero name). Fixed text, no free text.
+			lines = {
+				mate = "Only squadmates can be carried",
+				fly = "Take off first to carry a squadmate",
+				busy = "Not right now",
+				flag = "Your PvP flags must match to carry",
+				far = "Get closer to carry",
+				wait = "Wait a moment",
+				asked = "Asked %s to hang on",
+				declined = "%s would rather walk",
+				gone = "The ask ran out",
+				on = "Carrying %s: Grab or Leap lets go",
+				held = "%s has you: Grab or Leap lets go",
+				downed = "Dropped!",
+				moved = "Let go",
+				stun = "Knocked loose!",
+				time = "Arms tired: let go",
+				landed = "Set down",
+				let = "Let go",
+			},
+		},
 	},
 }

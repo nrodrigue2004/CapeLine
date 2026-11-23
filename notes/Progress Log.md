@@ -2,6 +2,7 @@
 
 The full dated lines that used to live in Current Progress.md (moved 2026-11-21 so that file stays under 20 lines). Newest first.
 
+- 2026-11-22 missions lane (Heroic): every story mission replays on Heroic after Act 3 (+5 robot levels, x1.5 health and pay, Epic gear, badges up to Heroic Legend, save v19, choices kept); The Last Partner after The Core comes from Patch's relay as a remembrance (DRAFT); the 21 Act 2 and 3 comic panels rendered and uploaded. Studio 1430-1444.
 - 2026-11-22 missions lane (Everything Left 304, 254, 255, 308, 309, 310): Act 3 Become One, missions 13-18 (Taken, Uneasy Truce, Guardian Protocol, Hero Hall, The Core, Become One): Vanta unmasked, Hero Hall's Mk II gatekeepers, Lodestar's sacrifice and HQ memorial, Crane's multi-phase stolen-powers finale, both endings, choices 13-18 (save v18). Studio 1400-1426.
 - 2026-11-22 missions lane (Heroic): every story mission replays on Heroic after Act 3 (+5 robot levels, x1.5 health and pay, Epic gear, badges up to Heroic Legend, save v19, choices kept); The Last Partner after The Core comes from Patch's relay as a remembrance (DRAFT); the 21 Act 2 and 3 comic panels rendered and uploaded. Studio 1430-1444.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.

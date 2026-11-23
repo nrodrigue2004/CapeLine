@@ -13,6 +13,9 @@ local Config = if script
 local PromoRules = if script
 	then require(script.Parent:WaitForChild("PromoRules"))
 	else (require :: any)("./PromoRules")
+local TrialMath = if script -- the mobility time trials' save (v22, 2026-11-23)
+	then require(script.Parent:WaitForChild("TrialMath"))
+	else (require :: any)("./TrialMath")
 
 local ProfileSchema = {}
 
@@ -20,7 +23,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 21
+ProfileSchema.VERSION = 22
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -353,6 +356,10 @@ function ProfileSchema.default(): { [string]: any }
 		plot = { week = 0, v = 0, s = 0, got = 0, vSeen = 0, sSeen = 0, vPaid = 0, sPaid = 0 },
 		-- side-content (save v14, 2026-11-19): the lore pages read on this account (Config.Lore bits - 1, Shared.LorePlan)
 		lore = words(2),
+		-- the mobility time trials (save v22, 2026-11-23, EL 879; Shared.TrialMath, Config.Trials): per course id the
+		-- all-time best and this week's best (ms), the best run's ghost (TrialMath.encode text), the medal paid today
+		-- and its UTC day, and the week weekBest counts
+		trials = TrialMath.blank(),
 	}
 end
 
@@ -671,6 +678,13 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 		-- piece already saved keeps its tier (no Mythic existed before this version).
 		if type(p.pity) == "table" and type(p.pity.mythic) ~= "number" then
 			p.pity.mythic = 0
+		end
+	end,
+	[22] = function(p)
+		-- the mobility time trials (missions lane, 2026-11-23, Everything Left 879; Config.Trials): every account starts
+		-- with no times, no ghosts and nothing paid. repair() cleans it (TrialMath.clean).
+		if type(p.trials) ~= "table" then
+			p.trials = TrialMath.blank()
 		end
 	end,
 }
@@ -1135,6 +1149,7 @@ local function repair(p: any): any
 	for _, k in { "vSeen", "sSeen", "vPaid", "sPaid" } do
 		pl[k] = num(pl[k], 0, 9, 0)
 	end
+	p.trials = TrialMath.clean(Config.Trials, p.trials) -- v22: times, ghosts and the day's medal pay made safe
 	p.version = ProfileSchema.VERSION
 	return p
 end
@@ -1251,6 +1266,8 @@ function ProfileSchema.clientView(profile: any, walletOnly: boolean?): { [string
 		passPaid = profile.pass.paid,
 		-- lore step 7: the scenes seen on this save (CinemaPlan bits: a seen scene may be skipped)
 		seen = Bits.list(profile.seen),
+		-- v22: the time trials' best times (ms by course id; TrialHud shows them on the pads; ghosts come with a run)
+		trialBest = profile.trials.best,
 	}
 end
 

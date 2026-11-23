@@ -58,6 +58,12 @@ HeroAnim.MODES = {
 	"dolphin",
 	"poundBounce",
 	"poleSwingL",
+	-- appended by car and tram surfing and the hero carry (2026-11-23, EL 879): standing and crouched on a roof, hanging
+	-- under a flying squadmate, and flying with one held (Shared.RideAnim.MODES, in this order)
+	"surf",
+	"surfLow",
+	"carried",
+	"carrying",
 }
 HeroAnim.modeIndex = {} :: { [string]: number }
 for i, m in HeroAnim.MODES do
@@ -1104,6 +1110,12 @@ for name, clip in FeelAnim.CLIPS do
 	assert(C[name] == nil, "FeelAnim clip " .. name .. " is already a HeroAnim clip")
 	C[name] = clip
 end
+-- surfing and the carry (2026-11-23, EL 879): the roof stances, hanging and holding (Shared.RideAnim)
+local RideAnim = if script then require((script :: any).Parent.RideAnim) else (require :: any)("./RideAnim")
+for name, clip in RideAnim.CLIPS do
+	assert(C[name] == nil, "RideAnim clip " .. name .. " is already a HeroAnim clip")
+	C[name] = clip
+end
 -- stealth (2026-11-21): the sneak crouch, the takedowns and the cloak swirl (Shared.StealthAnim)
 local StealthAnim = if script
 	then require((script :: any).Parent.StealthAnim)
@@ -1241,6 +1253,9 @@ local AIRBORNE: { [string]: boolean } = {
 	barrelRoll = true,
 }
 -- the feel moves in the air (Shared.FeelAnim)
+for name in RideAnim.AIRBORNE do
+	AIRBORNE[name] = true
+end
 for name in FeelAnim.AIRBORNE do
 	AIRBORNE[name] = true
 end

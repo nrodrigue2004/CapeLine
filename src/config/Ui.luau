@@ -331,6 +331,8 @@ return {
 			levelBadge = { pri = "juice", life = 3, stale = 6, fightOk = true }, -- JuiceFx: the spinning level badge
 			nameCard = { pri = "news", life = 4, stale = 4, fightOk = true }, -- CinemaHud: boss, place, event cards
 			squadInvite = { pri = "social", life = 31, fightOk = true, important = "card" }, -- SquadHud: JOIN / NO, Config.Squad.inviteLife
+			-- EL 879 (2026-11-23): a flying squadmate asks to carry you (RideClient: HANG ON / NO, Config.Move.feel.carry.askLife)
+			carryAsk = { pri = "social", life = 11, fightOk = true, important = "card" },
 			visitAsk = { pri = "social", life = 31, fightOk = true, important = "card" }, -- SquadHud: ACCEPT / NO, Config.Hq.visit.askLife
 			-- Everything Left 357: JoinHud's confirm card (JOIN / NO, Config.Servers.join.confirmLife; from your own tap, so
 			-- it may show in a fight) and the world boss alert from another server (Config.Servers.alert.life; not in a fight)

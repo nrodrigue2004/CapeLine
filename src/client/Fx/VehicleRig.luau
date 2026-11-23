@@ -235,6 +235,13 @@ local function step(dt: number)
 	end
 end
 
+-- The eased pose a driven vehicle is drawn at now (its root part's frame; nil when it is not drawn here): car
+-- surfing (EL 879, Controllers.RideClient) rides the drawn vehicle, not the server's steps
+function VehicleRig.poseOf(m: Model): CFrame?
+	local rig = rigs[m]
+	return if rig and rig.live and rig.sm then rig.sm * rig.rootOff else nil
+end
+
 -- Stop drawing a vehicle (a hub car that flips again: VehicleFx's arc draws it)
 function VehicleRig.release(m: Model)
 	local rig = rigs[m]

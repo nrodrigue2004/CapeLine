@@ -180,6 +180,8 @@ local function tramModel(m: Model)
 	SiteKit.part(m, Vector3.new(6, 0.8, 30), CFrame.new(0, 10, 0), Color3.fromRGB(60, 60, 70))
 	SiteKit.part(m, Vector3.new(0.4, 4, 0.4), CFrame.new(0, 12, -6), Color3.fromRGB(40, 40, 48))
 	SiteKit.look(m, "Tram") -- the hub's Tram look (Art.Vehicles) once imported (Fx.ActivityProps)
+	-- tram surfing (EL 879, 2026-11-23): a Swing hero may ride the runaway tram's roof (RideService)
+	game:GetService("CollectionService"):AddTag(m, Config.Move.feel.surf.tag)
 end
 
 local function relayModel(m: Model)

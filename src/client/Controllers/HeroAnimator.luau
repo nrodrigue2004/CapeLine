@@ -222,6 +222,10 @@ local function displayMode(): string
 	if mode == "poleSwing" and MoveController.poleLeft then
 		return "poleSwingL"
 	end
+	-- the hero carry (EL 879, Controllers.RideClient): flying with a squadmate held under the arms
+	if mode == "fly" and MoveController.carrying then
+		return "carrying"
+	end
 	if mode == "ground" then
 		local r = rigs[player]
 		local hum = r and r.hum
