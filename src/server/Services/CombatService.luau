@@ -840,7 +840,13 @@ local function applyHit(
 			miniBoss = e.cfg ~= nil and e.cfg.miniBoss == true,
 			knock = own,
 		})
-		if plan.dist > 0 then
+		local airborne = EnemyService.launching(cand.id)
+		if airborne and not C.feel.launchKinds[plan.kind] then
+			-- a juggle (EL 839, Shared.HitFeel): a jab or a strike on a robot already thrown pops it up again from
+			-- where it is (past the cap it spikes it down instead)
+			EnemyService.juggle(cand.id, knockDir or flatDir(at - from), hero.id)
+			launched = true
+		elseif plan.dist > 0 then
 			local dir = knockDir or flatDir(at - from)
 			launched = EnemyService.launch(cand.id, dir, plan.dist, plan.lift, plan.speed, hero.id)
 			if launched and plan.speed > 0 then

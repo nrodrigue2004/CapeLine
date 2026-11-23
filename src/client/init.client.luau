@@ -100,6 +100,7 @@ local LockClient = require(Controllers.LockClient) -- nate's playtest 2026-11-19
 local StealthClient = require(Controllers.StealthClient) -- 2026-11-21: sneak, takedowns, the Rogue's cloak
 local StealthFx = require(Fx.StealthFx)
 local StealthHud = require(Ui.StealthHud)
+local ComboHud = require(Ui.ComboHud) -- the combo counter (hit feel, EL 839)
 local ThrowFx = require(Fx.ThrowFx)
 local CraterDecor = require(Fx.CraterDecor) -- lore step 9: the Crater's loose lab debris, per preset
 local TravelClient = require(Controllers.TravelClient)
@@ -344,6 +345,7 @@ ImpactFrameFx.init()
 KoFx.init() -- first-30: a robot you take down lands as the big blow
 StealthFx.init() -- after ImpactFrameFx and HeroAnimator
 StealthHud.init()
+ComboHud.init()
 GuideClient.init()
 MoveTutor.init()
 Journal.init()

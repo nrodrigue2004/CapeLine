@@ -1763,5 +1763,8 @@ return {
 			},
 		},
 	},
-	melee = { reach = 2 }, -- added to a melee radius to cover the hero's body
+	-- reach: added to a melee radius to cover the hero's body. tell (missions lane 2026-11-23, EL 839): a plain strike
+	-- (a Sneak Bot's stab, a Swarmer's bite, a Mimic's or a Grappler's punch) shows its wind-up `tell` s before it
+	-- lands (the robot's arm comes back, its eyes glint) and lands only on a hero still within its reach + `slack`
+	melee = { reach = 2, tell = 0.3, slack = 2.5 },
 }

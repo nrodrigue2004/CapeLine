@@ -23703,6 +23703,8 @@ end);
 (require :: any)("./sky_test")({ test = test, check = check, Config = Config });
 -- the feel moves (EL 879, 2026-11-23): ONLY="Feel moves"
 (require :: any)("./feel_test")({ test = test, check = check, Config = Config });
+-- hit feel (EL 839, 2026-11-23): ONLY="Hit feel"
+(require :: any)("./hit_feel_test")({ test = test, check = check, Config = Config });
 -- surfing, carry, trials (EL 879, 2026-11-23): ONLY="Ride trials"
 (require :: any)("./ride_trials_test")({ test = test, check = check, Config = Config });
 -- the Scout and HQ Operator jobs (EL 492, 2026-11-23): ONLY="Jobs"

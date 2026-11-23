@@ -347,8 +347,10 @@ function CinemaPlan.finisher(
 end
 
 -- Which blows are finishers: the one that brings down a boss or an elite robot, or ends a boss's phase or
--- cracks a fake's face (ends its first phase). what: "bossDead", "bossPhase", "eliteDead", "unmask".
-CinemaPlan.FINISHERS = { bossDead = true, bossPhase = true, eliteDead = true, unmask = true }
+-- cracks a fake's face (ends its first phase). what: "bossDead", "bossPhase", "eliteDead", "unmask", and (hit feel,
+-- EL 839, 2026-11-23) "waveClear": your blow that downs the last robot of a fight (Shared.HitFeel.waveClear).
+CinemaPlan.FINISHERS =
+	{ bossDead = true, bossPhase = true, eliteDead = true, unmask = true, waveClear = true }
 
 -- The role this device plays: the finishing player's own, a shorter one nearby, else none
 function CinemaPlan.role(Config: any, byMe: boolean, distance: number): string?

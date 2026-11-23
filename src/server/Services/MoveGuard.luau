@@ -17,6 +17,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Status = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Status"))
 local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local MoveCheck = require(Shared:WaitForChild("MoveCheck"))
+local HitFeel = require(Shared:WaitForChild("HitFeel")) -- the slide and roll dodges (EL 839)
 local PosHistory = require(Shared:WaitForChild("PosHistory"))
 local Travel = require(Shared:WaitForChild("Travel"))
 local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
@@ -288,6 +289,22 @@ function MoveGuard.init()
 		hero.dodgeUntil = untilT
 		local f = cfg.mobility.acrobat.flip
 		MoveGuard.grant(hero, f.speed * f.time + 4)
+	end)
+	-- hit feel (EL 839): a power slide's start or a landing roll dodges robot, boss and PvP hits for a beat
+	-- (Shared.HitFeel.evade: its window on this clock, at most once every cooldown); a stunned or Downed hero none
+	local EVADE_KINDS = { "slide", "roll" }
+	Net.on("MoveEvade", function(player, n: number)
+		local hero = HeroService.get(player)
+		if not hero or not hero.alive or hero.downed or HeroService.disabled(hero) then
+			return
+		end
+		local now = os.clock()
+		local ok, untilT =
+			HitFeel.evade(Config.Combat.feel, EVADE_KINDS[n] or "", hero.evadeAt or -math.huge, now)
+		if ok then
+			hero.evadeAt = now
+			hero.dodgeUntil = math.max(hero.dodgeUntil or 0, untilT)
+		end
 	end)
 	HeroService.Dodged:Connect(function(hero)
 		if hero.player then

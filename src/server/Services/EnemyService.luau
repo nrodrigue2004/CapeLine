@@ -77,6 +77,10 @@ EnemyService.LUNGE = 17
 EnemyService.AWARE = 18
 -- an evil twin's gap closer in its hero's mobility (Everything Left 695): {19, e, x,y,z, tx,ty,tz, stage, kind, t}
 EnemyService.TRAVEL = 19
+-- hit feel (EL 839, 2026-11-23): a thrown robot's landing reaction {20, e, x,y,z, what, dx, dz} (what: 1 splat on a
+-- wall, 2 ground bounce, 3 slide, 4 knocked down), and a plain strike's tell {21, e, x,y,z, t, heroId}
+EnemyService.REACT, EnemyService.TELL = 20, 21
+local REACT_CODE = { splat = 1, bounce = 2, slide = 3, down = 4 }
 EnemyService.Aware = Signal.new() -- (robot id, level 1 or 2, hero id or nil) StealthService: who was spotted
 
 -- Evil twins alive now and who they copy (EnemyIdentity: the look, path, name and title every device draws)
@@ -440,6 +444,16 @@ function EnemyService.launch(
 	return EnemySim.launch(sim, id, dir.X, dir.Z, distance, lift, speed, src)
 end
 
+-- Is robot `id` flying from a throw now? (a hit on it is a juggle)
+function EnemyService.launching(id: number): boolean
+	return EnemySim.launching(sim, id)
+end
+
+-- A juggle (EL 839): pop a thrown robot up again from where it is (Shared.HitFeel.juggle); false past the cap
+function EnemyService.juggle(id: number, dir: Vector3, src: number?): boolean
+	return EnemySim.juggle(sim, id, dir.X, dir.Z, src)
+end
+
 -- (robot, contact, direction, the throw's distance, leaving a building it broke into, the hero's id) -> broke:
 -- set by ImpactService
 EnemyService.launchWall = nil :: ((any, Vector3, Vector3, number, boolean, number?) -> boolean)?
@@ -718,6 +732,19 @@ local function handleEvents()
 		elseif ev.k == "aware" then
 			table.insert(out, { EnemyService.AWARE, ev.e, ev.x, ev.y, ev.z, ev.lvl, ev.hero or 0 })
 			EnemyService.Aware:Fire(ev.e, ev.lvl, ev.hero)
+		elseif ev.k == "react" then
+			local code = REACT_CODE[ev.what]
+			if code then
+				table.insert(
+					out,
+					{ EnemyService.REACT, ev.e, ev.x, ev.y, ev.z, code, ev.dx or 0, ev.dz or 0 }
+				)
+			end
+		elseif ev.k == "tell" then
+			local e = sim.byId[ev.e]
+			if e then
+				table.insert(out, { EnemyService.TELL, ev.e, e.x, e.y, e.z, ev.t, ev.hero or 0 })
+			end
 		elseif ev.k == "unmask" then
 			-- (6th: who cracked it, for the slow-mo finisher; lore step 7)
 			table.insert(out, { EnemyService.UNMASK, ev.e, ev.x, ev.y, ev.z, ev.by or 0 })
