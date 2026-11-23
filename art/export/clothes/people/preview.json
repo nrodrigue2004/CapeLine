@@ -959,6 +959,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Rico",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Conductor",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
   }
  ]
 ]

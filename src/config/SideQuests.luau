@@ -543,6 +543,15 @@ return {
 			apart = { "Homestead", "KingsAcre" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Downtown's third district chain): Fulton Street station, a low
+		-- Downtown block over the old subway where Rico busks. Its id sorts after every older site.
+		ZoneStation = {
+			name = "FULTON STREET STATION",
+			district = "Downtown",
+			near = { 0, 200 }, -- north of the Beacon Tower, the same block in the old and grown Downtown
+			height = { 14, 140 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 150 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1059,6 +1068,43 @@ return {
 					feet = "Loafers",
 					visage = "Take Over the World", -- Roblox catalog face
 					hair = "Black Short Wolf Cut", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Last Train's finale (Downtown district chain, 2026-11-23): Mabel Grint, the Conductor, the subway's
+		-- beloved announcer whose voice was replaced by a recording, in a powered conductor's rig: a maroon
+		-- conductor's coat with brass buttons, a peaked cap, a ticket punch. Over the Warden's shield frame (the
+		-- train doors she slams shut), on the Volt path for the third rail.
+		Conductor = {
+			name = "The Conductor",
+			title = "Driver Of The Last Train",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 110, 100 },
+				eye = { 255, 220, 120 },
+				suit = { 120, 30, 45 },
+				trim = { 210, 170, 70 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 5,
+				hair = 19, -- silver
+				colors = { 2, 4, 22 }, -- crimson, gold, black
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Ball Cap",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Aghast", -- Roblox catalog face
+					hair = "Black Braid", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2326,6 +2372,44 @@ return {
 					feet = "Sneakers",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair (white with age)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Last Train's giver (Downtown district chain, 2026-11-23): Rico Vance, a busker who plays sax at the
+		-- bottom of Fulton Street station every night and has watched the last train run with nobody driving.
+		Rico = {
+			name = "RICO THE BUSKER",
+			anchor = "site",
+			site = "ZoneStation",
+			color = { 250, 190, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Come back with a few more fights behind you, friend. The trains aren't going anywhere.",
+				villain = "Nothing on my line for you yet. Come back when Downtown hums your tune.",
+			},
+			portrait = {
+				bg = { 50, 30, 60 },
+				skin = { 140, 95, 70 },
+				hair = { 30, 25, 20 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 6,
+				hair = 22, -- black
+				colors = { 35, 4, 22 }, -- deep purple, gold, black
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Bucket Hat",
+					feet = "Sneakers",
+					visage = "Chill", -- Roblox catalog face: three chords and a smile
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -8668,6 +8752,225 @@ return {
 							who = "thrapp",
 							hero = "You can't stop progress! Every field in this county will grow Thrapp Gold!",
 							villain = "My seed, my crows, my ribbon! You'll be pecked to pieces!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Downtown's third district chain): The Last Train. After midnight
+		-- the last train out of Fulton Street runs with nobody in the cab, stops at a station sealed off forty years
+		-- ago, and every rider wakes at the end of the line with empty pockets. Rico the busker plays sax at the
+		-- bottom of the stairs and has seen it all. The twist lands at step 4: the voice calling the stops is Mabel
+		-- Grint, the subway's beloved announcer for thirty years, replaced by a recording and let go; she has
+		-- wired herself into the line and robs the riders to buy back her voice. The Vigil get the riders out, find
+		-- her old cab and take the ledger to the transit board; the Dread Syndicate take over her ghost line. Both
+		-- face the Conductor in her rig at the ghost station.
+		{
+			id = "LastTrain",
+			bit = 34,
+			name = "The Last Train",
+			layer = "district",
+			district = "Downtown",
+			giver = "Rico",
+			site = "ZoneStation",
+			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			villain = { name = "THE CONDUCTOR", title = "DRIVER OF THE LAST TRAIN" },
+			reward = { share = 3, title = "Mind The Gap" },
+			blurb = {
+				hero = "After midnight Downtown's last train runs with no driver. Its riders wake up robbed.",
+				villain = "Downtown's last train robs its riders every night. Somebody's running a ghost line.",
+			},
+			lines = {
+				offer = {
+					hero = "The last train runs with nobody driving, and the riders wake up with empty pockets. Ride it with me?",
+					villain = "Every night the last train picks the riders' pockets clean. That's a business. Want a ticket?",
+				},
+				resume = {
+					hero = "Midnight's coming. The last train's due. Let's go.",
+					villain = "The last train's due, and so's the take. Let's go.",
+				},
+				done = {
+					hero = "The last train has a driver again and Mabel's voice is back on the line. Thanks, friend.",
+					villain = "The ghost line's yours. Just leave my stairs to me and my sax, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Rico at the bottom of the stairs
+				{
+					hero = { kind = "talk", text = "Meet Rico the busker at Fulton Street station" },
+					villain = { kind = "talk", text = "Get Rico the busker's tip at Fulton Street" },
+					at = "ZoneStation",
+					lines = {
+						{
+							who = "Rico",
+							hero = "Twelve years I've played these stairs. Last month the last train started running with an empty cab.",
+							villain = "The riders come back up at dawn with nothing in their pockets. Somebody's collecting fares the hard way.",
+						},
+						{
+							who = "patch",
+							hero = "There's no driver logged on that train, and turnstile bots are guarding the platform. Let's clear them.",
+							villain = "A train that robs its riders? Somebody's making a fortune underground. Let's find them.",
+						},
+					},
+				},
+				-- 2. The turnstile bots / the fare boxes
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Stop the turnstile bots herding riders onto the last train",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BurglarBot", 2 },
+						text = "Crack three of the platform's fare boxes",
+					},
+					at = "ZoneStation",
+					lines = {
+						{
+							who = "conductor",
+							text = "This is the last train. All aboard, please. Mind the gap, and mind your pockets. Not that it helps.",
+						},
+					},
+				},
+				-- 3. A sleeping rider / the collector
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a sleeping rider out of the last carriage",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the bot carrying off the night's take",
+					},
+					lines = {
+						{
+							who = "Rico",
+							hero = "Mrs. Okon's asleep in the last carriage and the doors are closing! Get her off before it leaves!",
+							villain = "A little bot carries the night's take up the old tunnel. Follow it and you'll find the boss.",
+						},
+					},
+				},
+				-- 4. The twist: Mabel's voice
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the wires at the sealed ghost station",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the ghost line's take ledger",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The wires run to an old announcer's booth. That voice isn't a recording. It's Mabel Grint, live!",
+							villain = "The ledger's signed M. Grint. Mabel Grint, who called the stops for thirty years before the recording.",
+						},
+						{
+							who = "Rico",
+							hero = "Mabel? She used to hum along to my sax over the speakers. They let her go when they put in the recording.",
+							villain = "Mabel? She called every stop like it was a song. Guess she's singing for her supper now.",
+						},
+					},
+				},
+				-- 5. The platform / the tunnel
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the platform while Rico gets the riders upstairs",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the station roof while your crew taps her line",
+					},
+					lines = {
+						{
+							who = "conductor",
+							hero = "Thirty years I called these stops! They swapped me for a tape! Every fare is MINE now!",
+							villain = "Thieves on my line? This is my train. Get off at the next stop. All of you!",
+						},
+					},
+				},
+				-- 6. Her old cab / her strongbox
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find the old driver who worked Mabel's line",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the ghost station's strongboxes",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "Old Sam drove her line for twenty years. If anyone can talk her down, it's him.",
+							villain = "Three strongboxes in the ghost station. A month of fares. Take them all.",
+						},
+					},
+				},
+				-- 7. The transit board / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the transit board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the turnstile bots to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board's seen it, and they want her voice back on the line. But she's in a conductor's rig at the ghost station.",
+							villain = "Grint's suited up at the ghost station. She wants her line back. Show her who drives it now.",
+						},
+					},
+				},
+				-- 8. The finale: the Conductor at the ghost station
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Conductor",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Conductor. End of the line!",
+						villainText = "Topple the Conductor and take her line",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "conductor",
+							hero = "Next stop: nowhere! This train doesn't stop for heroes!",
+							villain = "Tickets, please! Oh, you haven't got one? Then you're thrown off!",
 						},
 					},
 				},

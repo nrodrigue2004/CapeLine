@@ -7799,6 +7799,149 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        20,
+        30
+      ],
+      "color": [
+        220,
+        90,
+        100
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250633,
+        "image": 629923753,
+        "name": "Aghast"
+      },
+      "hair": {
+        "asset": 7372442294.0,
+        "name": "Black Braid"
+      },
+      "key": "conductor",
+      "look": {
+        "build": 2,
+        "colors": [
+          2,
+          4,
+          22
+        ],
+        "gender": 2,
+        "hair": 19,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Black Braid",
+          "hands": "Tech Gloves",
+          "hat": "Ball Cap",
+          "suit": "Trench Coat",
+          "visage": "Aghast"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "THE CONDUCTOR",
+      "people": "Conductor",
+      "rgb": [
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        30,
+        60
+      ],
+      "color": [
+        250,
+        190,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074764,
+        "image": 7074749,
+        "name": "Chill"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "Rico",
+      "look": {
+        "build": 2,
+        "colors": [
+          35,
+          4,
+          22
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Short Parted Hair",
+          "hat": "Bucket Hat",
+          "suit": "Plain Tee",
+          "visage": "Chill"
+        },
+        "skin": 6,
+        "tints": {}
+      },
+      "name": "RICO THE BUSKER",
+      "people": "Rico",
+      "rgb": [
+        [
+          70,
+          20,
+          110
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        120,
+        78,
+        52
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8214,6 +8357,16 @@
       "key": "thrapp",
       "name": "THE SEED BARON",
       "title": "LORD OF THE BLUE RIBBON"
+    },
+    {
+      "color": [
+        220,
+        90,
+        100
+      ],
+      "key": "conductor",
+      "name": "THE CONDUCTOR",
+      "title": "DRIVER OF THE LAST TRAIN"
     }
   ]
 }

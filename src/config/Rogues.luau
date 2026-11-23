@@ -393,6 +393,13 @@ return {
 			phase = 1,
 			blurb = "The seed tycoon whose robot crows steal every farm's seed so they must buy his.",
 		},
+		{
+			id = "Conductor",
+			bit = 94,
+			chain = "LastTrain",
+			phase = 1,
+			blurb = "The beloved subway announcer, replaced by a tape, now robs the last train.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -539,6 +546,7 @@ return {
 			Primrose = 135050121346048,
 			Beachcomber = 122993693203629,
 			Thrapp = 88006084857211,
+			Conductor = 99293811889801,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

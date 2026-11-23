@@ -5060,6 +5060,126 @@
     "title": "Lord Of The Blue Ribbon"
   },
   {
+    "bit": 94,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        120,
+        30,
+        45
+      ],
+      [
+        210,
+        170,
+        70
+      ],
+      [
+        255,
+        220,
+        120
+      ]
+    ],
+    "dress": "Conductor",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        120
+      ],
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        120,
+        30,
+        45
+      ],
+      "trim": [
+        210,
+        170,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Conductor",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 2,
+      "colors": [
+        2,
+        4,
+        22
+      ],
+      "gender": 2,
+      "hair": 19,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Black Braid",
+        "hands": "Tech Gloves",
+        "hat": "Ball Cap",
+        "suit": "Trench Coat",
+        "visage": "Aghast"
+      },
+      "skin": 5,
+      "tints": {}
+    },
+    "name": "The Conductor",
+    "person": "Conductor",
+    "rgb": [
+      [
+        160,
+        30,
+        45
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Driver Of The Last Train"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",
