@@ -215,6 +215,15 @@ local Audio = {
 		-- a boss's entrance (its name card) and its stagger or armour break: orchestral stingers (EL 882, nate
 		-- 2026-11-23: "these boss fights aren't hitting because they aren't cinematic at all")
 		bossIntro = s("action_falling.mp3", 1, 1, { duck = true }),
+		-- heat vision and frost breath (EL 884, recorded ahead for the missions lane's powers): the held beam and
+		-- breath loop at the caster while channelling (stop them on release); starts, scorches, freezes and shatters
+		heatBeam = s("action_falling.mp3", 0.7, 1, { loop = true, range = 150 }),
+		heatBeamStart = s("swoosh.wav", 0.9, 1, { range = 160, vary = 0.06 }),
+		heatScorch = s("action_jump_land.mp3", 0.6, 1, { range = 120, vary = 0.1 }),
+		frostBreath = s("action_falling.mp3", 0.6, 1, { loop = true, range = 140 }),
+		frostBreathStart = s("swoosh.wav", 0.8, 1, { range = 140, vary = 0.06 }),
+		freezeSolid = s("electronicpingshort.wav", 0.8, 1, { range = 120, vary = 0.08 }),
+		iceShatter = s("clickfast.wav", 1, 1, { range = 160, vary = 0.08 }),
 		bossStagger = s("action_jump_land.mp3", 0.9, 1, { range = 500 }),
 		combo = s("electronicpingshort.wav", 0.8, 1.05, { range = 200 }),
 		purchase = s("electronicpingshort.wav", 0.7, 1.3),
