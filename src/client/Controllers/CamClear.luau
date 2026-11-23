@@ -153,11 +153,32 @@ function CamClear.fadeNear(at: Vector3?)
 			end
 		end
 		overlap.FilterDescendantsInstances = include
-		for _, p in Workspace:GetPartBoundsInRadius(at, C().fade, overlap) do
+		local function hide(p: BasePart)
 			keep[p] = true
 			if faded[p] == nil then
 				faded[p] = p.LocalTransparencyModifier
 				p.LocalTransparencyModifier = 1
+			end
+		end
+		for _, p in Workspace:GetPartBoundsInRadius(at, C().fade, overlap) do
+			hide(p)
+		end
+		-- (Lane B polish 2026-11-23, nate: "sometimes the camera just goes inside the characters") your own hero
+		-- and a scene's stand-ins (StoryFx) are the subject of the shot, so they only fade when the lens is right
+		-- inside one of their parts (`inside` studs), never for being close
+		local own: { Instance } = {}
+		local me = Players.LocalPlayer.Character
+		if me then
+			table.insert(own, me)
+		end
+		local story = Workspace:FindFirstChild("StoryFx")
+		if story then
+			table.insert(own, story)
+		end
+		if #own > 0 then
+			overlap.FilterDescendantsInstances = own
+			for _, p in Workspace:GetPartBoundsInRadius(at, C().inside or 1.2, overlap) do
+				hide(p)
 			end
 		end
 	end

@@ -34,6 +34,59 @@ return function(ctx: { [string]: any })
 			string.find(jf, '"UNLOCKED: " .. unlock', 1, true) ~= nil,
 			"the level badge says what it opened"
 		)
+		-- the cutscene lens: never seen from inside your own hero or a scene's stand-in (they fade only then)
+		local cc2 = fs.readFile("src/client/Controllers/CamClear.luau")
+		check(
+			string.find(cc2, 'FindFirstChild("StoryFx")', 1, true) ~= nil,
+			"a scene's stand-ins fade with the lens in them"
+		)
+		check(
+			string.find(cc2, "C().inside", 1, true) ~= nil,
+			"and your own hero, only when the lens is inside it"
+		)
+		check(
+			Config.Cinema.camera.clear.inside < Config.Cinema.camera.clear.fade,
+			"the subject's fade is tighter"
+		)
+	end)
+	test("Fewer popups: news waits out a cutscene; the answer to a tap still shows", function()
+		local PopupQueue = require("../src/shared/PopupQueue")
+		local P = Config.Ui.popups
+		local q = PopupQueue.new(P)
+		PopupQueue.push(q, { kind = "toast", pri = P.pri.result, life = 3 }, 0)
+		local busy =
+			{ fighting = false, calmFor = 99, blocked = true, freeFor = 0, phone = false, crowded = false }
+		check(#PopupQueue.step(q, 1, busy).show == 0, "a news toast waits while a cutscene plays")
+		PopupQueue.push(q, { kind = "toast", pri = P.pri.story, urgent = true, life = 3 }, 1)
+		local out = PopupQueue.step(q, 2, busy)
+		check(#out.show == 1 and out.show[1].urgent, "the answer to a tap shows over it")
+		local free =
+			{ fighting = false, calmFor = 99, blocked = false, freeFor = 5, phone = false, crowded = false }
+		PopupQueue.step(q, 6, free)
+		local later = PopupQueue.step(q, 6.1, free)
+		check(
+			#q.showing == 1 and #q.waiting == 0,
+			"the news shows once the scene ends (" .. #later.show .. ")"
+		)
+	end)
+	test("Cutscene lens: no shot of any scene puts the camera inside the hero it films", function()
+		local CinemaPlan = require("../src/shared/CinemaPlan")
+		local n, bad = 0, {}
+		for name, scene in Config.Cinema.scenes do
+			for i, s in scene.shots or {} do
+				for step = 0, 20 do
+					local b = CinemaPlan.sample(s, step / 20, {})
+					n += 1
+					-- the hero stands at the scene's origin: a 2.5 stud column from the feet to above the head
+					if math.sqrt(b[1] * b[1] + b[3] * b[3]) < 2.5 and b[2] > -1 and b[2] < 7 then
+						table.insert(bad, name .. " shot " .. i)
+						break
+					end
+				end
+			end
+		end
+		check(n > 1000, "every scene's shots sampled (" .. n .. ")")
+		check(#bad == 0, "no lens inside the hero: " .. table.concat(bad, ", "))
 	end)
 	test(
 		"Fewer popups: a mission's end shows its card and one level up line, not a stack of toasts",

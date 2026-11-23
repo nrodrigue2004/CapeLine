@@ -214,7 +214,9 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 	for _, pass in { "card", "toast" } do
 		local overCard = if ctx.phone then 0 else (P.overCard or full)
 		local toastCap = if cards > 0 then math.min(full, overCard) else full
-		local roomy = not breath and not ctx.crowded
+		-- (Lane B polish 2026-11-23) news waits out a cutscene, the prologue or a menu too: only the answer to a tap
+		-- or a critical cue shows over one
+		local roomy = not breath and not ctx.crowded and not ctx.blocked
 		local i = 1
 		while i <= #q.waiting do
 			local w = q.waiting[i]
