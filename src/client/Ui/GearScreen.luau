@@ -760,6 +760,8 @@ function GearScreen.init()
 	cbScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	cbScroll.CanvasSize = UDim2.new()
 	cbScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	cbScroll.Name = "CardButtons"
+	cbScroll:SetAttribute("ButtonGrid", true) -- (the phone test asks it to show one button row, not a list's 90 px)
 	cardButtons = cbScroll
 	cardButtons.BackgroundTransparency = 1
 	cardButtons.Size = UDim2.new(1, -16, 0.45, -8)
