@@ -1215,6 +1215,34 @@
     200
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Clem",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Saucerman",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    120,
+    90,
+    220
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

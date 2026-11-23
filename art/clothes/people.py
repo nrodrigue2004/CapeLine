@@ -2668,6 +2668,67 @@ def gull_king():
     return s.im, p.im
 
 
+def clem():
+    """Farmer Clem (The Crop Circles, 2026-11-23): a red plaid work shirt under blue denim overalls with brass
+    buttons and a bib pocket holding a pencil, a horseshoe and a cow-print patch on the back, denim trousers
+    and brown work boots."""
+    s, p = T(), T()
+    red, denim, brass = (190, 50, 45), (60, 95, 150), (210, 170, 80)
+    top(s, red)
+    overlay(s, plaid_img(red, shade(red, 0.6), (240, 220, 200)), 0.55)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 30, fy + 34, fx + 98, fy + UT_PX], fill=denim, outline=shade(denim, 0.7))  # the bib
+    for x in (fx + 36, fx + 92):
+        s.d.line([(x, fy), (x, fy + 36)], fill=denim, width=8)  # the straps
+        s.d.ellipse([x - 5, fy + 32, x + 5, fy + 42], fill=brass, outline=DARK)
+    s.d.rectangle([fx + 50, fy + 50, fx + 78, fy + 74], fill=shade(denim, 0.85), outline=shade(denim, 0.6))
+    s.d.line([(fx + 70, fy + 40), (fx + 72, fy + 56)], fill=(240, 200, 60), width=3)  # the pencil
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 30, by + 30, bx + 98, by + UT_PX], fill=denim, outline=shade(denim, 0.7))
+    s.d.rounded_rectangle([bx + 40, by + 58, bx + 88, by + 96], 6, fill=WHITE, outline=DARK, width=2)  # cow patch
+    for x, y, r in ((bx + 52, by + 68, 6), (bx + 72, by + 78, 8), (bx + 58, by + 88, 4)):
+        s.d.ellipse([x - r, y - r, x + r, y + r], fill=(30, 30, 30))
+    s.d.arc([bx + 48, by + 8, bx + 80, by + 44], 200, 340, fill=(160, 160, 170), width=6)  # the horseshoe
+    legs(p, denim, HAND - 10)
+    shoes(p, (110, 70, 40), HAND - 10)
+    return s.im, p.im
+
+
+def saucerman():
+    """The Saucerman (Barnaby Glimmer, The Crop Circles' finale, 2026-11-23): a silver sequin showman's jacket with
+    a green cartoon alien-head badge and a black shirt, a flying saucer with a green beam on the back, black
+    trousers with a silver stripe and silver boots."""
+    s, p = T(), T()
+    silver, green, black = (190, 195, 210), (90, 230, 110), (25, 25, 30)
+    top(s, silver)
+    rng = random.Random(41)
+
+    def sequins(d):
+        for _ in range(900):
+            x, y = rng.randrange(W), rng.randrange(H)
+            v = rng.choice((235, 255, 150))
+            d.ellipse([x, y, x + 2, y + 2], fill=(v, v, v + 0 if v < 250 else 255, 255))
+
+    overlay(s, sheet(sequins), 0.5)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 64, fy + UT_PX), (fx + 84, fy)], fill=black)  # the shirt
+    cx, cy = fx + 100, fy + 36  # the alien-head badge
+    s.d.ellipse([cx - 10, cy - 12, cx + 10, cy + 10], fill=green, outline=DARK, width=2)
+    s.d.ellipse([cx - 7, cy - 4, cx - 1, cy + 3], fill=DARK)
+    s.d.ellipse([cx + 1, cy - 4, cx + 7, cy + 3], fill=DARK)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 44, by + 52), (bx + 84, by + 52), (bx + 104, by + UT_PX - 4), (bx + 24, by + UT_PX - 4)],
+                fill=(150, 255, 160, 255))  # the beam
+    s.d.ellipse([bx + 18, by + 34, bx + 110, by + 58], fill=(170, 175, 190), outline=DARK, width=2)  # the saucer
+    s.d.chord([bx + 44, by + 14, bx + 84, by + 50], 180, 360, fill=(140, 220, 255), outline=DARK, width=2)
+    for x in (bx + 34, bx + 54, bx + 74, bx + 94):
+        s.d.ellipse([x - 3, by + 43, x + 3, by + 49], fill=(255, 220, 80))
+    legs(p, black, HAND - 12)
+    p.outer_stripe(silver, 0, HAND - 12, 5)
+    shoes(p, silver, HAND - 12)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2711,6 +2772,8 @@ PEOPLE = {
     "Bea": bea, "KennelKing": kennel_king,
     # The Gull King (Coast district chain, 2026-11-23): the fishmonger and the Gull King
     "Mags": mags, "GullKing": gull_king,
+    # The Crop Circles (Farmland district chain, 2026-11-23): the farmer and the Saucerman
+    "Clem": clem, "Saucerman": saucerman,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2806,6 +2869,7 @@ PREVIEW = {
     "Kofi": (K[6], BLACKH, "Hero"), "Static": (K[2], BLACKH, "Sharp"),
     "Bea": (K[3], (200, 120, 60), "Hero"), "KennelKing": (K[1], BLACKH, "Stern"),
     "Mags": (K[2], SILVER, "Hero"), "GullKing": (K[1], (250, 240, 200), "Sharp"),
+    "Clem": (K[3], SILVER, "Hero"), "Saucerman": (K[1], (120, 90, 220), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2820,7 +2884,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

@@ -9091,6 +9091,149 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        40
+      ],
+      "color": [
+        120,
+        255,
+        140
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "saucerman",
+      "look": {
+        "build": 2,
+        "colors": [
+          19,
+          22,
+          6
+        ],
+        "gender": 1,
+        "hair": 12,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE SAUCERMAN",
+      "people": "Saucerman",
+      "rgb": [
+        [
+          175,
+          180,
+          190
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          140,
+          210,
+          70
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        110,
+        40,
+        35
+      ],
+      "color": [
+        255,
+        120,
+        100
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317793,
+        "image": 7317606,
+        "name": "Good Intentioned"
+      },
+      "key": "Clem",
+      "look": {
+        "build": 3,
+        "colors": [
+          1,
+          10,
+          16
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Sneakers",
+          "hat": "Wide Brim",
+          "suit": "Plain Tee",
+          "visage": "Good Intentioned"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "FARMER CLEM",
+      "people": "Clem",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          40,
+          110,
+          220
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "lines",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -9596,6 +9739,16 @@
       "key": "gullking",
       "name": "THE GULL KING",
       "title": "LORD OF THE FLOCK"
+    },
+    {
+      "color": [
+        120,
+        255,
+        140
+      ],
+      "key": "saucerman",
+      "name": "THE SAUCERMAN",
+      "title": "STAR OF THEY'RE HERE"
     }
   ]
 }

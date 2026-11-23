@@ -6124,6 +6124,126 @@
     "title": "Lord Of The Flock"
   },
   {
+    "bit": 103,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        185,
+        190,
+        205
+      ],
+      [
+        25,
+        25,
+        30
+      ],
+      [
+        110,
+        255,
+        130
+      ]
+    ],
+    "dress": "Saucerman",
+    "dressBody": {
+      "eye": [
+        110,
+        255,
+        130
+      ],
+      "metal": [
+        190,
+        195,
+        210
+      ],
+      "suit": [
+        185,
+        190,
+        205
+      ],
+      "trim": [
+        25,
+        25,
+        30
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Saucerman",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        19,
+        22,
+        6
+      ],
+      "gender": 1,
+      "hair": 12,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Saucerman",
+    "person": "Saucerman",
+    "rgb": [
+      [
+        175,
+        180,
+        190
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        140,
+        210,
+        70
+      ]
+    ],
+    "tints": {},
+    "title": "Star Of They're Here"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",
