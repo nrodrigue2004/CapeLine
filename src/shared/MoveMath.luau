@@ -401,7 +401,7 @@ function MoveMath.facesCamera(cfg: any, vx: number, vz: number, camX: number, ca
 	if v < 2 or c < 1e-3 then
 		return true
 	end
-	return (vx * camX + vz * camZ) / (v * c) < cfg.omni.swoop
+	return (vx * camX + vz * camZ) / (v * c) < (cfg.omni.faceTravel or cfg.omni.swoop)
 end
 
 -- A travel power's direction (the omni moves, 2026-11-21): the stick's flat way (wx, wz: camera-relative, at most

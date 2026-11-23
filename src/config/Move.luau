@@ -868,6 +868,7 @@ return {
 		flightAccel = 170, -- studs/s^2 toward the stick's velocity (cruise 60: a full reverse in under a second; was 110)
 		boostFlightAccel = 300, -- the same while boosting, so a boost changes way at once (boost 120: about 0.8 s to reverse)
 		swoop = 2, -- a boost this close to the camera's look (dot) would keep the swooping turn: never (was 0.8)
+		faceTravel = 0.8, -- a boost or dash this close to the camera's look (dot) faces its travel (MoveMath.facesCamera)
 		face = 10, -- per second the body turns toward where it faces
 		faceMoveAt = 0.75, -- share of cruise speed forward past which a free flier faces its travel
 		lean = { forward = 28, side = 22, back = 18 },
