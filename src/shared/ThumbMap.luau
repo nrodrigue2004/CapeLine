@@ -85,10 +85,31 @@ function ThumbMap.catalogFace(Config: any, kit: string): Pic?
 	return nil
 end
 
--- what a creator piece's tile shows: its cell, a catalog face's image, or nil (the text tile)
+-- (Lane B polish 2026-11-23: 49 hair tiles of tiny catalog names) any other catalog piece (hair, beards) shows
+-- Roblox's own thumbnail of the item (rbxthumb, never our drawing) at Config.Ui.catalogThumbs px (nil: text tiles)
+function ThumbMap.catalogThumb(Config: any, kit: string): Pic?
+	local px = Config.Ui and Config.Ui.catalogThumbs
+	local id = tonumber(string.match(kit, "^cat:(%d+)$") or "")
+	if not id or not px then
+		return nil
+	end
+	return {
+		image = string.format("rbxthumb://type=Asset&id=%d&w=%d&h=%d", id, px, px),
+		x = 0,
+		y = 0,
+		w = 0,
+		h = 0,
+		catalog = true,
+	}
+end
+
+-- what a creator piece's tile shows: its cell, a catalog face's image, a catalog item's thumbnail, or nil (text)
 function ThumbMap.creator(Config: any, p: { tab: string, kit: string }): Pic?
 	if p.tab == "visage" then
-		return ThumbMap.catalogFace(Config, p.kit)
+		return ThumbMap.catalogFace(Config, p.kit) or ThumbMap.catalogThumb(Config, p.kit)
+	end
+	if string.sub(p.kit, 1, 4) == "cat:" then
+		return ThumbMap.catalogThumb(Config, p.kit)
 	end
 	return ThumbMap.pic(Config, ThumbMap.creatorKey(Config, p))
 end

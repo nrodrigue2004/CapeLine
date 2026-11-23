@@ -217,6 +217,9 @@ return {
 	-- first-30 (2026-11-20): teaching the mobility moves (Ui.MoveTutor): a NEW MOVE card when a move is picked, its
 	-- name stamped the first `named` uses a session, and once a session `remind` s in, a move not used yet gets
 	-- the card again (TRY THIS MOVE). How to do each move is the move's own `how` (Config.Move.moves).
+	-- (Lane B polish 2026-11-23) catalog hair and beard tiles in the creator show Roblox's own item thumbnail
+	-- (rbxthumb://type=Asset) at this many px, instead of a text tile of the item's long catalog name; nil: text
+	catalogThumbs = 150,
 	moveTutor = {
 		named = 1, -- EL 906: once a session (was 2: every move stamped twice a session)
 		remind = 240,
