@@ -212,6 +212,22 @@ return {
 		scan = { height = 6, thick = 0.12, width = 3.4 },
 		screen = { saturation = -0.35, contrast = 0.15, tint = { 215, 235, 255 } },
 	},
+	-- the Gale path (2026-11-23, Fx.GaleFx; rules in Shared.GaleRules): mint-white air with sky-white streaks. Calm Eye's
+	-- cyclone is drawn round at most `eyes` heroes per preset (the nearest first, your own always) with `eyeStreaks`
+	-- streaks each; Howling Funnel draws `funnelRings` rings up its height and `debris` pieces of street whirling round
+	-- it; Low Pressure's inrush draws `inrush` streaks. Phones (low) draw the fewest.
+	gale = {
+		air = { 170, 240, 200 },
+		sky = { 235, 250, 255 },
+		eyes = { low = 2, medium = 4, high = 6 },
+		eyeStreaks = { low = 3, medium = 5, high = 8 },
+		funnelRings = { low = 4, medium = 6, high = 9 },
+		debris = { low = 3, medium = 6, high = 10 },
+		inrush = { low = 3, medium = 5, high = 8 },
+		funnelHeight = 46,
+		spin = 1.2, -- turns a second of the funnel's debris
+		shake = { 0.25, 0.8 },
+	},
 	-- the Energy path (2026-11-21, Fx.EnergyFx; rules in Shared.EnergyRules): magenta plasma with a white-hot core.
 	-- Kinetic Sink's glow on the hero swells with its store; Burn Bright's burning outline and the glowing outline
 	-- on a Primed Pitch thing are Highlights (Roblox draws few at once: at most `outlines` heroes and `primed`
@@ -359,6 +375,7 @@ return {
 		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
 		Magnet = { "KLANK!", "SHHNNK!", "KRA-KRUNCH!" }, -- 2026-11-21: metal slamming, filings snapping in, the scrap ball
 		Energy = { "VWOMM!", "FWASSH!", "KA-THOOOOM!" }, -- 2026-11-21: a plasma pop, the release, the nova
+		Gale = { "FWIP!", "WHOOOSH!", "HOOOWWL!" }, -- 2026-11-23: a dart of air, a gust, the funnel
 		Mimic = { "SHLINK!", "BLOOP!", "KA-SPLOOSH!" }, -- 2026-11-21: a blade forming, a quicksilver drop, the giant melting
 	},
 	warnColor = { 255, 60, 50 }, -- enemy attack telegraphs
@@ -928,6 +945,31 @@ return {
 			-- Energy (2026-11-21): plasma, a soft magenta-white glob of raw energy that swells and fades as it drifts
 			-- up; hexmote, a small hexagon cell of hard energy that spins off a shield or a release (the uploaded
 			-- glow and hex sheets, tinted; no upload)
+			-- Gale (2026-11-23): windstreak, a thin fast streak of air that stretches and is gone; swirlmote, a fleck of
+			-- grit and leaf whirled up and round (the uploaded glow and leaf sheets, tinted; no upload)
+			windstreak = {
+				tex = "glow",
+				size = { 1.3, 0 },
+				life = { 0.18, 0.32 },
+				speed = { 18, 30 },
+				spread = 40,
+				drag = 3,
+				rise = 0,
+				light = 0.6,
+				alpha = 0.35,
+			},
+			swirlmote = {
+				tex = "leaf",
+				size = { 0.6, 0.4 },
+				life = { 0.7, 1.1 },
+				speed = { 6, 12 },
+				spread = 180,
+				drag = 2,
+				rise = 4,
+				light = 0.2,
+				alpha = 0,
+				spin = 300,
+			},
 			plasma = {
 				tex = "glow",
 				size = { 1.1, 0.2 },
@@ -1353,6 +1395,13 @@ return {
 				charge = { eqspark = 2, ripple = 1 },
 				super = { ripple = 6, eqspark = 18, dust = 8, rock = 6 },
 			},
+			aero = { -- Gale (2026-11-23): streaks of air and whirled grit (Frost is flakes, Tide drops, Space stardust)
+				impact = { windstreak = 4, swirlmote = 2, dust = 1 },
+				trail = { windstreak = 2 },
+				burst = { windstreak = 10, swirlmote = 6, dust = 2 },
+				charge = { windstreak = 3, swirlmote = 1 },
+				super = { windstreak = 18, swirlmote = 12, dust = 8, rock = 4 },
+			},
 			kinetic = { -- Energy (2026-11-21): plasma globs and hexagon cells (Volt is sparks and crackle, Light glints)
 				impact = { plasma = 4, hexmote = 2, glow = 1 },
 				trail = { plasma = 2 },
@@ -1481,6 +1530,7 @@ return {
 			Reality = "comic",
 			Magnet = "magnetic",
 			Energy = "kinetic",
+			Gale = "aero",
 			Mimic = "mimicry",
 			Weapon = "steel",
 		},
@@ -1861,6 +1911,22 @@ return {
 		-- (CAST.plasmacore), its dash leaves shock rings along the way (DASH.pulsewake), its pieces are hexagon cells
 		-- (PIECE.hexcell) and Go Nova goes supernova over the block (SUPER.supernova). Volt stays lightning, Light
 		-- prisms and the Martial Artist's ki its warm gold aura. PLACEHOLDER ART: part-built until the VFX pass.
+		-- Gale (Elemental, 2026-11-23): wind and air. Mint-white air with sky-white streaks: its shots are spinning darts
+		-- of packed air (HEAD.airdart), its hits burst in a puff ring with swirl lines (MARK.gustburst), its casts
+		-- draw the air spiralling into the palms (CAST.windgather), its dash leaves wind streaks (DASH.windwake), its
+		-- pieces are curls of wind (PIECE.gustcurl) and Howling Funnel spins a travelling tornado (SUPER.galefunnel).
+		-- Frost stays snow and ice, Tide water, Space stars. PLACEHOLDER ART: part-built until the VFX pass.
+		Gale = {
+			piece = "gustcurl",
+			accent = { 235, 250, 255 },
+			head = "airdart",
+			mark = "gustburst",
+			cast = "windgather",
+			dash = "windwake",
+			field = { piece = "gustcurl", motion = "swirl" },
+			charge = { piece = "gustcurl", n = 6, radius = 2.4, spin = 7 },
+			super = { look = "galefunnel", tint = { 170, 240, 200 } },
+		},
 		Energy = {
 			piece = "hexcell",
 			accent = { 255, 230, 250 },

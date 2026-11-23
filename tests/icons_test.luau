@@ -33,7 +33,7 @@ return function(T: any)
 			cellOk(IC.ability[id], "ability " .. id)
 			n += 1
 		end
-		check(n == 216, "216 powers (got " .. n .. ")")
+		check(n == 224, "224 powers (got " .. n .. ")")
 		for _, row in Config.Weapons.list do
 			cellOk(IC.weapon[row[1]], "weapon " .. row[3])
 		end
@@ -117,10 +117,10 @@ return function(T: any)
 		-- cells on sheet 14 (tests/rogue_rework_test.luau): still one cell a key; the Dark path's 8 (2026-11-21) on
 		-- another (15); Sound's 8 (2026-11-21) on another (16, uploaded); the Morph path's 8 (2026-11-21) on another (17,
 		-- uploaded); the Reality path's 8 (2026-11-21) on another (18); Magnetism's 8 (2026-11-21) on another (19); Mimic's 8
-		-- (2026-11-21) on another (20); Energy's 8 (2026-11-21) on another (21); Doctor Drizzle's marker (2026-11-22) on 7; the Heroic badge group's disc (2026-11-22) on 7 too
+		-- (2026-11-21) on another (20); Energy's 8 (2026-11-21) on another (21); Doctor Drizzle's marker (2026-11-22) on 7; the Heroic badge group's disc (2026-11-22) on 7 too; Gale's 8 (2026-11-23) on another (22, not uploaded)
 		check(
-			count == 203 + 129 + 8 + 8 + 8 + 4 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 1 + 1,
-			"418 cells: Sound's 8 on sheet 16, Morph's on 17, Reality's on 18, Magnetism's on 19, Mimic's on 20, Energy's on 21 (got "
+			count == 203 + 129 + 8 + 8 + 8 + 4 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 1 + 1 + 8,
+			"426 cells: Sound's 8 on sheet 16, Morph's on 17, Reality's on 18, Magnetism's on 19, Mimic's on 20, Energy's on 21, Gale's on 22 (got "
 				.. count
 				.. ")"
 		)

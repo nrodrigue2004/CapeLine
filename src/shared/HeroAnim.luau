@@ -1429,6 +1429,7 @@ local PATH_CLIPS: { [string]: { [string]: string } } = {
 	Reality = { aimed = "glitchChop", around = "duckSnap", self = "cutoutTada", move = "sketchStep" }, -- Reality (2026-11-21)
 	Magnet = { aimed = "repelThrust", around = "ripTear", self = "orbitSweep", move = "plateHop" }, -- Magnetism (2026-11-21)
 	Energy = { aimed = "pitchWind", around = "novaRise", self = "sinkOpen", move = "pulseCrouch" }, -- Energy (2026-11-21)
+	Gale = { aimed = "frontShove", around = "funnelCall", self = "windBack", move = "jetLean" }, -- Gale (2026-11-23)
 	Mimic = { aimed = "echoPalm", around = "bladeSpin", self = "guiseScan", move = "pourDive" }, -- Mimic (2026-11-21)
 }
 HeroAnim.PATH_CLIPS = PATH_CLIPS
@@ -1649,6 +1650,14 @@ local ABILITY_CLIPS: { [string]: string } = {
 	HexBarrier = "hexPlant",
 	BurnBright = "burnFlex",
 	GoNova = "novaRise",
+	-- Gale (2026-11-23)
+	JetStream = "jetLean",
+	CalmEye = "eyeSpin",
+	Updraft = "liftSweep",
+	PressureFront = "frontShove",
+	LowPressure = "vacuumClaw",
+	FairWind = "windBack",
+	HowlingFunnel = "funnelCall",
 	IronMaelstrom = "maelstromWind",
 	-- Mimic (2026-11-21)
 	LiquidSlide = "pourDive",
@@ -1680,6 +1689,7 @@ local BASIC_CLIPS: { [string]: { string } } = {
 	Beast = { "clawRake", "clawRakeL", "clawCross", "clawDown" },
 	Mind = { "psiFlick", "psiFlickL" },
 	Energy = { "kinFlick", "kinFlickL" }, -- Kinetic Bolt (2026-11-21)
+	Gale = { "gustFlick", "gustFlickL" }, -- Gust Dart (2026-11-23)
 	Spirit = { "phantomPalm", "phantomPalmL" }, -- Phantom Palm (the rework, 2026-11-21)
 	Light = { "lance", "lanceL" },
 	Nature = { "thornFlick", "thornFlickL" },

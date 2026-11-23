@@ -2,6 +2,7 @@
 
 The full dated lines that used to live in Current Progress.md (moved 2026-11-21 so that file stays under 20 lines). Newest first.
 
+- 2026-11-22 lane-drizzle (EL 250): Doctor Drizzle, the seventh world boss (DRAFT): rain-cloud machine over the park's Great Lawn, umbrella plinks, flood wave, puddles, rods; meshes, card, marker, Rogues cards uploaded. Studio 1340-1353.
 - Done (Lane B, moved here 2026-11-23): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.
 - 2026-11-22 playtest-gaps43: gaps42 + Lane B HUD fix (Everything Left 701): the DAILY card off the middle on PC and tablets, the daily tracker clear of the mission trackers. Studio 1220-1223.
 - 2026-11-21 lane-fxweapons: weapon effects distinctness: all 36 original weapons get their own look (colour, pieces, mark, words, sound) and every move its own signature (180 sigs over 67 Fx.WeaponSigFx recipes), V moves cut to impact frames; audit in notes/Weapon Fx Audit.md, tests/weapon_fx_test.luau. Studio 1200-1219.

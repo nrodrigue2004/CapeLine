@@ -185,12 +185,31 @@ function AbilityRules.paths(config: any, classId: string): { string }
 	return out
 end
 
+-- A Hero Pass path (Abilities.passPaths, 2026-11-23: Gale, season 2's free path) is open only to a player who
+-- claimed it (owned: the set of claimed pass paths, PassRules.ownedPaths); every other path is always owned
+function AbilityRules.pathOwned(config: any, set: string, owned: { [string]: boolean }?): boolean
+	local gate = config.Abilities.passPaths
+	if not (gate and gate[set]) then
+		return true
+	end
+	return owned ~= nil and owned[set] == true
+end
+
 -- Mostly one path (nate, 2026-11-16): the hero's main path is open from level 1; another path of the same
--- archetype opens for borrowing at Abilities.borrowLevel.
-function AbilityRules.setUnlocked(config: any, level: number, set: string, startSet: string?): boolean
+-- archetype opens for borrowing at Abilities.borrowLevel. A Hero Pass path is borrowed only once claimed (owned).
+function AbilityRules.setUnlocked(
+	config: any,
+	level: number,
+	set: string,
+	startSet: string?,
+	owned: { [string]: boolean }?
+): boolean
 	local main = startSet or config.Abilities.defaultLoadout.set
 	if set == main then
 		return true
+	end
+	if not AbilityRules.pathOwned(config, set, owned) then
+		return false
 	end
 	local arch = AbilityRules.archetypeOf(config, set)
 	if arch == nil then
@@ -288,6 +307,7 @@ export type HeroView = {
 	credits: number?,
 	weapon: number?, -- the equipped weapon (its Z X C V rank like skills: weapon ranks, nate 2026-11-21)
 	weaponMastery: number?, -- that weapon's Mastery points
+	paths: { [string]: boolean }?, -- the Hero Pass paths this player claimed (PassRules.ownedPaths; 2026-11-23)
 }
 
 -- Weapon ranks (nate 2026-11-21, card "Mix": "Mastery from use opens each skill, then you rank it up in the
@@ -346,7 +366,10 @@ function AbilityRules.canRank(
 		end
 		return true, nil, wpts, wcr
 	end
-	if not AbilityRules.setUnlocked(config, hero.level, row.set, hero.startSet) then
+	if row.set ~= hero.startSet and not AbilityRules.pathOwned(config, row.set, hero.paths) then
+		return false, "pass path", 0, 0
+	end
+	if not AbilityRules.setUnlocked(config, hero.level, row.set, hero.startSet, hero.paths) then
 		return false, "set locked", 0, 0
 	end
 	local main = hero.startSet or config.Abilities.defaultLoadout.set
@@ -418,7 +441,10 @@ function AbilityRules.validate(config: any, hero: HeroView, loadout: Loadout): (
 			return false, "duplicate"
 		end
 		seen[id] = true
-		if not AbilityRules.setUnlocked(config, hero.level, row.set, hero.startSet) then
+		if row.set ~= main and not AbilityRules.pathOwned(config, row.set, hero.paths) then
+			return false, "pass path"
+		end
+		if not AbilityRules.setUnlocked(config, hero.level, row.set, hero.startSet, hero.paths) then
 			return false, "set locked"
 		end
 		if (hero.ranks[id] or 0) < 1 then

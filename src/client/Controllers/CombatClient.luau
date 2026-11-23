@@ -49,6 +49,7 @@ local RiftFx = require(script.Parent.Parent.Fx.RiftFx) -- the Space path's (the 
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx) -- the Sound path's (2026-11-21)
 local MagnetFx = require(script.Parent.Parent.Fx.MagnetFx) -- the Magnetism path's (2026-11-21)
 local EnergyFx = require(script.Parent.Parent.Fx.EnergyFx) -- the Energy path's (2026-11-21)
+local GaleFx = require(script.Parent.Parent.Fx.GaleFx) -- the Gale path's (2026-11-23)
 local ConjureFx = require(script.Parent.Parent.Fx.ConjureFx) -- the Rogue's conjured weapons (the Rogue rework, 2026-11-21)
 local DarkFx = require(script.Parent.Parent.Fx.DarkFx) -- the Dark path's dusk, pools and siphon (2026-11-21)
 local MorphFx = require(script.Parent.Parent.Fx.MorphFx) -- the Morph path's forms and tendrils (2026-11-21)
@@ -842,6 +843,12 @@ local function onResult(list: { any })
 			-- the Energy path (2026-11-21): Kinetic Sink's release, Burn Bright's detonations, Primed Pitch's blast, the
 			-- lance's pierce and Go Nova's collapse hit-stop for your own
 			if row.set == "Energy" and EnergyFx.result(row, r, K, EnemyRenderer.position) and mine then
+				hitPause(if row.slot == "super" then 0.12 else 0.07)
+				CameraController.punch(if row.slot == "super" then 0.13 else 0.06)
+			end
+			-- the Gale path (2026-11-23): Calm Eye's cyclone, the funnel's debris, Low Pressure's inrush; your Pressure
+			-- Front's wall, the vacuum's thump, Updraft's crash and the funnel's collapse hit-stop
+			if row.set == "Gale" and GaleFx.result(row, r, K, EnemyRenderer.position) and mine then
 				hitPause(if row.slot == "super" then 0.12 else 0.07)
 				CameraController.punch(if row.slot == "super" then 0.13 else 0.06)
 			end

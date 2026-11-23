@@ -10,7 +10,8 @@
 -- 2026-11-17: heroic 0/1 (the incidents, events and contracts the Dev panel starts are Heroic), contractstart
 -- 1-12 (take that contract type here, no board).
 -- M9: creator (open the creator to remake this hero), hq (enter your HQ), hqlevel n, away n (offline drones
--- for n hours away), pieces (unlock every creator piece), buy n (test-purchase shop item n with a fixed
+-- for n hours away), pieces (unlock every creator piece), passpaths 0/1 (forget or claim the Hero Pass power paths:
+-- Gale, 2026-11-23), buy n (test-purchase shop item n with a fixed
 -- receipt id: the second time grants nothing), legacy (the level cap and retire at HQ next).
 -- Lore step 2: street 0/1 (the street outfit off or on, CreatorService.streetOutfit).
 -- Lore step 3: prologue 0/1 (the Ceremony prologue from its first beat as the Vigil or the Syndicate), opening n
@@ -43,6 +44,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local AbilityRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AbilityRules"))
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+local PassRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PassRules")) -- passpaths (Gale)
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -690,6 +692,24 @@ local commands: { [string]: (player: Player, hero: any, value: number) -> () } =
 			ProfileSchema.active(profile).hq.droneAt = os.time() - math.max(1, hours) * 3600
 			HqService.payDrones(player, profile)
 		end
+	end,
+	-- Gale (2026-11-23): passpaths 1 claims every Hero Pass power path on this save (as the free tier would), 0 forgets
+	-- them, so the pass-gated path can be tried before its season
+	passpaths = function(player, hero, on)
+		local profile = DataService.get(player)
+		if not profile then
+			return
+		end
+		if on == 0 then
+			profile.pass.paths = { 0, 0 }
+		else
+			for set in Config.Abilities.passPaths or {} do
+				PassRules.give(Config, profile, { kind = "path", v = set })
+			end
+		end
+		hero.paths = PassRules.ownedPaths(Config, profile)
+		HeroService.sendState(hero)
+		DataService.changed(player)
 	end,
 	pieces = function(player)
 		local profile = DataService.get(player)

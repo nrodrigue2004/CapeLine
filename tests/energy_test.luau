@@ -52,10 +52,7 @@ return function(T: any)
 
 	test("Energy path: the Elemental's 9th, 8 original moves, numbers 209 to 216", function()
 		local at = table.find(A.sets, "Energy")
-		check(
-			at ~= nil and at == #A.sets and A.setName.Energy == "Energy",
-			"the newest path, shown as Energy"
-		)
+		check(at ~= nil and at == 27 and A.setName.Energy == "Energy", "the newest path, shown as Energy")
 		check(table.find(Config.Classes.Elemental.paths, "Energy") == 9, "the Elemental's ninth")
 		check(AbilityRules.archetypeOf(Config, "Energy") == "Elemental", "Energy is the Elemental's")
 		check(AbilityRules.pathReady(Config, "Energy"), "playable")

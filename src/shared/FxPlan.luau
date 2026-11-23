@@ -330,6 +330,7 @@ FxPlan.HEADS = {
 	"lodestone", -- Magnetism (2026-11-21): a spun slug of iron filings, half red and half blue, a spiral behind it
 	"plasmaorb", -- Energy (2026-11-21): a wobbling orb of magenta plasma round a white-hot core, a kinetic ripple behind
 	"stretchfist", -- Mimic (2026-11-21): a quicksilver fist on a stretching liquid-metal arm shoots out and snaps back
+	"airdart", -- Gale (2026-11-23): a spinning dart of packed air, a corkscrew of streaks round it
 }
 FxPlan.MARKS = {
 	"none",
@@ -364,6 +365,7 @@ FxPlan.MARKS = {
 	"kineticring", -- Energy (2026-11-21): a flat kinetic shock ring snaps out of the hit, a hexagon flash at its heart
 	"filings", -- Magnetism (2026-11-21): filings burst and snap into curved field lines between a red and a blue dot
 	"mercurysplash", -- Mimic (2026-11-21): a crown of liquid metal splashes up off the hit and beads roll off it
+	"gustburst", -- Gale (2026-11-23): a puff ring of air bursts on the hit, swirl lines curling off it
 }
 FxPlan.CASTS = {
 	"none",
@@ -476,6 +478,12 @@ FxPlan.CASTS = {
 	"armblades",
 	"mirrorrise",
 	"mirrorpalm",
+	-- Gale (2026-11-23): air spirals into both palms (the path's); a ring of wind closes round the hero (Calm Eye); the
+	-- air in front packs into a rippling pane (Pressure Front); streaks are torn out of the air ahead (Low Pressure)
+	"windgather",
+	"eyeform",
+	"pressurebuild",
+	"vacuumdraw",
 }
 -- fold (Space, the rework 2026-11-21): the hero folds away into a slit of night sky and unfolds at the end
 -- swap (Trickster, the Rogue rework 2026-11-21): a puff of cards where the hero was, a pop where it lands
@@ -499,6 +507,7 @@ FxPlan.DASHES = {
 	"fieldline",
 	"pour",
 	"pulsewake",
+	"windwake", -- Gale (2026-11-23): long streaks of wind stretch along the way and curl off at the end
 }
 FxPlan.MOTIONS = { "fall", "rise", "swirl", "orbit", "pop" }
 FxPlan.PIECES = {
@@ -529,6 +538,7 @@ FxPlan.PIECES = {
 	"comicpanel", -- Reality (2026-11-21): a little white comic panel with a black ink border
 	"scrap", -- Magnetism (2026-11-21): a bent plate of scrap metal with a rivet
 	"droplet", -- Mimic (2026-11-21): a bead of quicksilver with a bright highlight
+	"gustcurl", -- Gale (2026-11-23): a pale curl of wind, a hooked ribbon with a bright edge
 }
 FxPlan.SUPERS = {
 	"none",
@@ -563,6 +573,7 @@ FxPlan.SUPERS = {
 	"pagetear", -- Reality Page Tear (2026-11-21): the page rips open over the block, then folds it down like paper
 	"maelstrom", -- Magnetism Iron Maelstrom (2026-11-21): a vortex of field lines crushes cars and robots into a ball
 	"grandmimic", -- Mimic Grand Mimicry (2026-11-21): a giant quicksilver copy of a robot rises, attacks, melts in a splash
+	"galefunnel", -- Gale Howling Funnel (2026-11-23): a tornado spins down and howls down the street, debris whirling in it
 }
 
 -- a path's look row, or nil (weapon moves and unknown sets keep the shapes alone)
@@ -641,6 +652,8 @@ FxPlan.TRAILS = {
 	"stretch", -- Mimic (2026-11-21): a stretched quicksilver arm, beads along it, that springs back
 	"slick", -- Mimic: a slick silver streak on the street that shines and dries
 	"echotrail", -- Mimic: rings of mirror ripple spread along the shot like a struck mirror
+	"gustline", -- Gale (2026-11-23): a corkscrew of air spins off the dart's line
+	"frontwake", -- Gale: dust rolls up behind the pressure wall as it goes
 }
 FxPlan.HITS = {
 	"none",
@@ -805,6 +818,16 @@ FxPlan.HITS = {
 	"sliceline",
 	"crossarc",
 	"bladerain",
+	-- Gale (2026-11-23): a puff of air, the jet's wake, a curved wall of wind, a rising column, a flat wall of air, the
+	-- air rushing back in, a ribbon of wind, grit and chunks whipping past in the funnel
+	"gustpuff",
+	"jetwash",
+	"eyewall",
+	"thermalpop",
+	"frontslam",
+	"vacuumpop",
+	"tailgust",
+	"funnelhit",
 }
 FxPlan.FLAIRS = {
 	"none",
@@ -932,6 +955,14 @@ FxPlan.FLAIRS = {
 	"arcfan",
 	"swordring",
 	"skycleave",
+	"palmgust", -- Gale (2026-11-23): two fingers flick and a tight curl of air spins off them
+	"jetkick", -- Gale: a jet of wind kicks out under the feet
+	"eyespin", -- Gale: a ring of grit starts to turn round the hero's knees
+	"liftpalms", -- Gale: both palms sweep up and the air rises with them
+	"pushpalms", -- Gale: both palms shove and the air in front ripples flat
+	"drawin", -- Gale: a clawed hand pulls and streaks of air are drawn to it
+	"backwind", -- Gale: a breeze gusts in behind the hero's back
+	"funnelcall", -- Gale: one arm spins overhead and a little whirl forms
 }
 -- grey (Time's Zero Hour, 2026-11-21): the world drains to grey for the whole stop (one ColorCorrection, no recolour)
 -- dusk (Dark's Nightfall, 2026-11-21): the world goes dark and violet for the whole night (one ColorCorrection)
@@ -975,6 +1006,7 @@ FxPlan.SCREENS = {
 	"psiwarp",
 	"dawnflare",
 	"splitscreen",
+	"skyhowl", -- Gale Howling Funnel (2026-11-23): streaks of wind sweep round the screen's edge, the sky greys over
 }
 -- the skills with a screen of their own (the rest are supers'): Bullet Time's slow world (item 173)
 -- (Smoke and Scope, the Rogue rework 2026-11-21: Bullet Time's id, its screen now a scope's vignette)

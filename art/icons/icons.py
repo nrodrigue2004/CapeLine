@@ -54,6 +54,7 @@ import symbols_reality  # noqa: E402,F401  (the Reality path's symbols, 2026-11-
 import symbols_magnet  # noqa: E402,F401  (the Magnetism path's symbols, 2026-11-21)
 import symbols_energy  # noqa: E402,F401  (the Energy path's symbols, 2026-11-21)
 import symbols_mimic  # noqa: E402,F401  (the Mimic path's symbols, 2026-11-21)
+import symbols_gale  # noqa: E402,F401  (the Gale path's symbols, 2026-11-23)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CELL = 128
@@ -181,6 +182,9 @@ ABILITY = {
     # Energy (2026-11-21, the Elemental's ninth path)
     "KineticBolt": "en_bolt", "PulseBound": "en_bound", "KineticSink": "en_sink", "PrimedPitch": "en_pitch",
     "EnergyLance": "en_lance", "HexBarrier": "en_hex", "BurnBright": "en_bright", "GoNova": "en_nova",
+    # Gale (2026-11-23, the Elemental's tenth path; Hero Pass season 2's free path)
+    "GustDart": "ga_dart", "JetStream": "ga_jet", "CalmEye": "ga_eye", "Updraft": "ga_updraft",
+    "PressureFront": "ga_front", "LowPressure": "ga_vacuum", "FairWind": "ga_fair", "HowlingFunnel": "ga_funnel",
     "ScrapOrbit": "mg_orbit", "PlateRipper": "mg_ripper", "RepelWave": "mg_repel", "IronMaelstrom": "mg_maelstrom",
     # Mimic (2026-11-21, the Shapeshifter's third path)
     "QuicksilverJab": "mi_jab", "LiquidSlide": "mi_slide", "RobotGuise": "mi_guise", "MaterialSkin": "mi_skin",
@@ -251,6 +255,7 @@ PATH_BG = {
     "Reality": (220, 35, 130),
     "Magnet": (190, 35, 45),
     "Mimic": (120, 135, 165),
+    "Gale": (70, 170, 140),
 }
 FAMILY_BG = {"fists": (245, 140, 60), "one": (225, 70, 80), "two": (150, 90, 210), "dual": (40, 180, 170),
              "shield": (70, 130, 230), "ranged": (80, 190, 100), "exotic": (235, 90, 170)}
@@ -370,6 +375,12 @@ def motif(path, S, c):
         # a mirror's rim just inside the edge with a cyan scan line across it
         S.arc(50, 50, 44, 0, 360, 2.5, c)
         S.line([(10, 50), (90, 50)], 2.5, c)
+    elif path == "Gale":
+        # three curls of wind round the disc's rim
+        for a0 in (200, 320, 80):
+            S.arc(50, 50, 42, a0, a0 + 70, 3, c, steps=10)
+            r = math.radians(a0 + 70)
+            S.arc(50 + 36 * math.cos(r), 50 + 36 * math.sin(r), 6, a0 + 70, a0 + 300, 3, c, steps=8)
     elif path == "Energy":
         # a ring of small hexagon cells round the disc's rim, a white-hot one at the top
         for k in range(8):
@@ -778,7 +789,7 @@ def build():
     weps = weapons()
     tiers = order_list(gear, "tierOrder")
     assert tiers == TIER_ORDER, tiers
-    assert len(abil) == 216, len(abil)
+    assert len(abil) == 224, len(abil)
     # the first 136 powers keep their cells on the uploaded sheets; the Beast path (num 137 to 144, 2026-11-21)
     # goes on a fresh sheet after the mobility moves (a fourth set), so no uploaded sheet changes
     # and the Nature path (num 145 to 152) goes on its own fresh sheet after that (a fifth set), so the Beast sheet
@@ -794,6 +805,8 @@ def build():
     # and the Energy path (num 209 to 216, 2026-11-21; 201 to 208 are Mimic's) on its own fresh sheet
     # after every sheet before it, the same way
     energy_set = [a for a in abil if 208 < a["num"] <= 216]
+    # and the Gale path (num 217 to 224, 2026-11-23) on its own fresh sheet after Energy's, the same way
+    gale_set = [a for a in abil if 216 < a["num"] <= 224]
     # and the Sound path (num 169 to 176, 2026-11-21) on its own fresh sheet after Dark's, the same way
     sound_set = [a for a in abil if 168 < a["num"] <= 176]
     # and the Morph path (num 177 to 184, 2026-11-21; 169 to 176 are the Sound path's) on its own fresh sheet after
@@ -982,6 +995,14 @@ def build():
         cells_energy.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
     assert len(cells_energy) == 8, [c[1] for c in cells_energy]
     placed += [(energy_at + i, c) for i, c in enumerate(cells_energy)]
+    # the Gale path (2026-11-23) on a fresh sheet after Energy's (21st), so every uploaded sheet stays byte-identical
+    gale_at = ((placed[-1][0] + PER_SHEET) // PER_SHEET) * PER_SHEET
+    cells_gale = []
+    for a in gale_set:
+        ring = GOLD if a["slot"] == "super" else None
+        cells_gale.append(("ability", a["id"], disc_icon(PATH_BG[a["set"]], a["set"], ABILITY[a["id"]], ring), a["set"]))
+    assert len(cells_gale) == 8, [c[1] for c in cells_gale]
+    placed += [(gale_at + i, c) for i, c in enumerate(cells_gale)]
     global MOVE_ORDER
     MOVE_ORDER = move_order
     n_sheets = (placed[-1][0] + PER_SHEET) // PER_SHEET
@@ -999,7 +1020,7 @@ def build():
         files.append(name)
     write_config(files, layout, slots, mobility, gadgets)
     contact(cells + cells3 + cells4 + cells5 + cells6 + cells7 + cells_w + cells_rogue + cells_dark + cells_sound + cells_morph +
-            cells_reality + cells_magnet + cells_mimic + cells_energy)
+            cells_reality + cells_magnet + cells_mimic + cells_energy + cells_gale)
     contact2(cells2)
     print("icons:", len(cells) + len(cells2), "cells on", n_sheets, "sheets ->", out_dir)
 

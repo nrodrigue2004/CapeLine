@@ -158,11 +158,12 @@ function LabRules.pathAbilities(
 end
 
 -- The other paths of a path's archetype (where borrowed skills come from)
-function LabRules.borrowPaths(Config: any, set: string): { string }
+function LabRules.borrowPaths(Config: any, set: string, owned: { [string]: boolean }?): { string }
 	local out = {}
 	local arch = AbilityRules.archetypeOf(Config, set)
 	for _, s in (if arch then AbilityRules.paths(Config, arch) else {}) do
-		if s ~= set then
+		-- a Hero Pass path (Gale, 2026-11-23) is offered only once claimed (Dev passpaths 1 claims it)
+		if s ~= set and AbilityRules.pathOwned(Config, s, owned) then
 			table.insert(out, s)
 		end
 	end
@@ -239,7 +240,7 @@ function LabRules.try(
 	if row.slot == "basic" then
 		return false, "basic", nil, nil -- the path's basic is always on M1
 	end
-	if not AbilityRules.setUnlocked(Config, hero.level, row.set, main) then
+	if not AbilityRules.setUnlocked(Config, hero.level, row.set, main, hero.paths) then
 		return false, "set locked", nil, nil
 	end
 	ranks[id] = AbilityRules.maxRank(row)

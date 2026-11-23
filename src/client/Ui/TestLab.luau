@@ -320,7 +320,7 @@ local function powersPage()
 	end
 	row(p.super)
 	-- borrowed skills: the archetype's other paths
-	local others = LabRules.borrowPaths(Config, main)
+	local others = LabRules.borrowPaths(Config, main, State.hero.paths)
 	if #others == 0 then
 		return
 	end

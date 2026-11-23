@@ -56,6 +56,7 @@ local REASONS = {
 	["over budget"] = "Over the 52-point budget",
 	["not learned"] = "Learn it first",
 	["set locked"] = "Other paths of your archetype open at level 15",
+	["pass path"] = "This path opens free on the Hero Pass (Season Two)", -- Gale, 2026-11-23
 	["borrow limit"] = "You can learn up to 5 skills from other paths",
 	["main path only"] = "Basics and supers come from your main path",
 	["not the main path"] = "Your loadout uses your main path",
@@ -248,7 +249,7 @@ local function card(id: string, order: number): Frame
 	local eff = AbilityRules.effective(Config, id, math.max(rank, 1), h.mods[id])
 	local unlocked = if isWeapon
 		then wOpen
-		else AbilityRules.setUnlocked(Config, h.level, row.set, h.startSet)
+		else AbilityRules.setUnlocked(Config, h.level, row.set, h.startSet, h.paths)
 	local f = Kit.frame({
 		Name = id,
 		LayoutOrder = order,
@@ -818,7 +819,9 @@ refresh = function()
 			b.BackgroundColor3 = if viewSet == WEAPON then Kit.color.gold else Color3.fromRGB(210, 210, 215)
 			continue
 		end
-		local open = AbilityRules.setUnlocked(Config, h.level, set, h.startSet)
+		local open = AbilityRules.setUnlocked(Config, h.level, set, h.startSet, h.paths)
+		-- a Hero Pass path not claimed yet (Gale, 2026-11-23) says where it comes from instead of a level
+		local passLocked = set ~= h.startSet and not AbilityRules.pathOwned(Config, set, h.paths)
 		local name = string.upper(A.setName[set] or set)
 		-- six or seven path tabs (the Elemental since Nature, the Mystic since Dark, seven since Sound and Reality, 2026-11-21) are too narrow on a phone for the counts: there each
 		-- shows its name alone, a locked one greyed darker (the path's card still says what it needs)
@@ -827,6 +830,7 @@ refresh = function()
 			then name
 			elseif set == h.startSet then name .. " (MAIN)"
 			elseif open then string.format("%s  %d/%d", name, borrowed, A.borrowMax)
+			elseif passLocked then name .. " PASS"
 			else string.format("%s LV%d", name, A.borrowLevel)
 		b.BackgroundColor3 = if set == viewSet
 			then rgb(A.setColor[set])
@@ -1090,8 +1094,20 @@ function LoadoutScreen.init()
 		BackgroundColor3 = Kit.color.paper,
 		maxText = 16,
 	}, function()
-		if not AbilityRules.setUnlocked(Config, State.hero.level, viewSet, State.hero.startSet) then
-			notice(REASONS["set locked"])
+		if
+			not AbilityRules.setUnlocked(
+				Config,
+				State.hero.level,
+				viewSet,
+				State.hero.startSet,
+				State.hero.paths
+			)
+		then
+			notice(
+				REASONS[if AbilityRules.pathOwned(Config, viewSet, State.hero.paths)
+					then "set locked"
+					else "pass path"]
+			)
 			return
 		end
 		draft.set = viewSet -- the primary set gives the basic attack and the look

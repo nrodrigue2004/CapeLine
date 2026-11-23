@@ -59,6 +59,9 @@ AnalyticsSchema.EVENTS = {
 	-- Sink's release, store a bucket of how full; pitch: Primed Pitch, thing or plasma); value: the store's share of
 	-- a full one in percent, or 1 for a primed thing (tunes absorbFull and how often a thing is in reach)
 	energy_release = { "kind", "store" },
+	-- a Gale move carried street things (CombatService, 2026-11-23; sampled like casts): kind (funnel: Howling Funnel);
+	-- value: how many cars and props it tore loose and dropped where it died (tunes vortex against the throw caps)
+	gale_carry = { "kind" },
 	-- a Mimic move copied something (CombatService, 2026-11-21; sampled like casts): what (a guise's robot kind, a
 	-- skin, an echo's family, the giant's kind); value: 1 (tunes which copies heroes find and use)
 	mimic_copy = { "what" },

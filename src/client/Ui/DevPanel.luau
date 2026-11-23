@@ -557,6 +557,13 @@ function DevPanel.init()
 	add("All pieces", function()
 		Net.send("DevCommand", "pieces")
 	end)
+	local passPaths = false
+	add("Pass paths: off", function(b)
+		-- Gale (2026-11-23): claim or forget the Hero Pass power paths, to try the pass-gated path before its season
+		passPaths = not passPaths
+		b.Text = if passPaths then "Pass paths: on" else "Pass paths: off"
+		Net.send("DevCommand", "passpaths", if passPaths then 1 else 0)
+	end)
 	local keys = ShopRules.keys(Config)
 	local buyIdx = 1
 	add("Buy " .. keys[1], function(b)

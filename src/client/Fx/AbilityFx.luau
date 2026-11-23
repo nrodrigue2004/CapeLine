@@ -5535,6 +5535,225 @@ SCREEN.novaflash = function(tint, style, hold)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Gale (Elemental, 2026-11-23): every move's own trail, hit and flair (mint-white air, sky-white streaks, curls of
+-- wind, puff rings, grit whirled up). PLACEHOLDER ART: part-built until the VFX pass. One table keeps the locals few.
+---------------------------------------------------------------------------
+local GL = {
+	sky = Color3.fromRGB(Config.Fx.gale.sky[1], Config.Fx.gale.sky[2], Config.Fx.gale.sky[3]),
+	grit = Color3.fromRGB(165, 160, 150),
+}
+-- a curved ribbon of wind round cf's Y axis: n thin slabs over `sweep` radians from a0
+GL.ribbon = function(cf: CFrame, r: number, a0: number, sweep: number, n: number, color: Color3, life: number)
+	for k = 0, n - 1 do
+		local a = a0 + sweep * k / math.max(1, n - 1)
+		local seg = K.part(
+			Vector3.new(0.1, 0.1, r * math.abs(sweep) / math.max(1, n) * 1.2 + 0.2),
+			cf * CFrame.new(math.cos(a) * r, k * 0.12, math.sin(a) * r) * CFrame.Angles(0, -a, 0),
+			color
+		)
+		K.fade(seg, life, nil, k * 0.02)
+	end
+end
+
+TRAIL.gustline = function(from, to, x) -- a corkscrew of air spins off the dart's line
+	local d = to - from
+	if d.Magnitude < 0.5 then
+		return
+	end
+	local right, up = basis(d.Unit)
+	for i = 1, x.n do
+		local t = i / (x.n + 1)
+		local a = t * math.pi * 4
+		local at = from:Lerp(to, t) + (right * math.cos(a) + up * math.sin(a)) * 0.6 * x.s
+		local bit = K.part(Vector3.new(0.08, 0.08, 0.8) * x.s, CFrame.lookAt(at, at + d), tone(x, i))
+		K.fade(bit, 0.25, { Size = Vector3.new(0.03, 0.03, 0.2) }, 0.02 * i)
+	end
+end
+TRAIL.frontwake = function(from, to, x) -- dust rolls up behind the pressure wall as it goes
+	for i = 1, x.n do
+		local at = K.groundBelow(from:Lerp(to, i / (x.n + 1)), 12) + Vector3.new(0, 0.6, 0)
+		local puff = K.part(Vector3.one * 1.2 * x.s, CFrame.new(at), GL.grit, Enum.PartType.Ball)
+		puff.Transparency = 0.5
+		K.fade(puff, 0.45, { CFrame = CFrame.new(at + UP * 1.5), Size = Vector3.one * 3 * x.s }, 0.04 * i)
+	end
+end
+
+HIT.gustpuff = function(pos, x) -- a puff of air bursts, three swirl lines curl off it
+	local puff = K.part(Vector3.one * 0.8 * x.s, CFrame.new(pos), GL.sky, Enum.PartType.Ball)
+	puff.Transparency = 0.4
+	K.fade(puff, 0.14, { Size = Vector3.one * 2.2 * x.s })
+	for k = 1, math.max(1, x.n - 1) do
+		GL.ribbon(CFrame.new(pos) * CFrame.Angles(k, k * 2, 0), 0.9 * x.s, 0, 2, 3, tone(x, k), 0.18)
+	end
+end
+HIT.jetwash = function(pos, x) -- the jet's wake flattens the grit aside in two curling waves
+	local g = K.groundBelow(pos, 12) + Vector3.new(0, 0.2, 0)
+	K.disc(g, UP, 3.5 * x.s, if x.an then WHITE else x.color, 0.25, 0.08)
+	for k = 1, math.max(1, x.n - 1) do
+		GL.ribbon(CFrame.new(g), (1.5 + k) * x.s, k, 2.4, 4, tone(x, k), 0.25)
+	end
+end
+HIT.eyewall = function(pos, x) -- a curved wall of wind slaps the robot round
+	local cf = K.facing(pos)
+	local wall = K.part(Vector3.new(3 * x.s, 3 * x.s, 0.12), cf, x.color)
+	wall.Material = Enum.Material.ForceField
+	K.fade(wall, 0.2, { CFrame = cf * CFrame.new(1.5 * x.s, 0, 0) * CFrame.Angles(0, 0.8, 0) })
+	for k = 1, math.max(1, x.n - 2) do
+		GL.ribbon(CFrame.new(pos), (1 + k * 0.5) * x.s, k, 2.6, 4, tone(x, k), 0.22)
+	end
+end
+HIT.thermalpop = function(pos, x) -- a column of rising air bursts up out of the street
+	local g = K.groundBelow(pos, 14) + Vector3.new(0, 0.2, 0)
+	local col = K.part(Vector3.new(2.5, 1, 2.5) * x.s, CFrame.new(g), x.color, Enum.PartType.Cylinder)
+	col.Material = Enum.Material.ForceField
+	col.CFrame = CFrame.new(g) * CFrame.Angles(0, 0, math.rad(90))
+	K.fade(col, 0.35, {
+		Size = Vector3.new(12 * x.s, 3 * x.s, 3 * x.s),
+		CFrame = CFrame.new(g + UP * 6 * x.s) * CFrame.Angles(0, 0, math.rad(90)),
+	})
+	K.disc(g, UP, 4 * x.s, if x.an then WHITE else GL.sky, 0.3, 0.1)
+	for k = 1, math.max(0, x.n - 2) do
+		local at = g + Vector3.new(math.cos(k * 2) * 1.5, 0.5, math.sin(k * 2) * 1.5) * x.s
+		local fleck = K.part(Vector3.one * 0.3 * x.s, CFrame.new(at), GL.grit)
+		K.fade(fleck, 0.5, { CFrame = CFrame.new(at + UP * 8 * x.s) * CFrame.Angles(k, k, 0) })
+	end
+end
+HIT.frontslam = function(pos, x) -- a flat wall of air slams the robot and rolls on past
+	local cf = K.facing(pos)
+	local pane = K.part(Vector3.new(4 * x.s, 3 * x.s, 0.15), cf, if x.an then WHITE else x.color)
+	pane.Material = Enum.Material.ForceField
+	K.fade(pane, 0.22, { CFrame = cf * CFrame.new(0, 0, -3 * x.s), Size = Vector3.new(6, 4, 0.1) * x.s })
+	for k = 1, math.max(1, x.n - 2) do
+		K.disc(pos + cf.LookVector * (k * 0.5), cf.LookVector, (1.5 + k * 0.7) * x.s, tone(x, k), 0.18, 0.05)
+	end
+end
+HIT.vacuumpop = function(pos, x) -- the air rushes back in with a thump, grit spiralling into the middle
+	local shell = K.part(Vector3.one * 6 * x.s, CFrame.new(pos), x.color, Enum.PartType.Ball)
+	shell.Material = Enum.Material.ForceField
+	K.fade(shell, 0.2, { Size = Vector3.one * 0.6 })
+	task.delay(0.2, function()
+		local thump = K.part(Vector3.one * 1 * x.s, CFrame.new(pos), GL.sky, Enum.PartType.Ball)
+		K.fade(thump, 0.2, { Size = Vector3.one * 4 * x.s })
+	end)
+	for k = 1, math.max(1, x.n - 2) do
+		local a = k / math.max(1, x.n - 2) * math.pi * 2
+		local from = pos + Vector3.new(math.cos(a) * 4, 0.5, math.sin(a) * 4) * x.s
+		local fleck = K.part(Vector3.one * 0.3 * x.s, CFrame.new(from), GL.grit)
+		K.fade(fleck, 0.22, { CFrame = CFrame.new(pos) * CFrame.Angles(a, a, 0) })
+	end
+end
+HIT.tailgust = function(pos, x) -- a ribbon of wind loops round the hero and away
+	GL.ribbon(CFrame.new(pos), 2.2 * x.s, 0, 4.4, math.max(3, x.n + 1), if x.an then WHITE else x.color, 0.3)
+end
+HIT.funnelhit = function(pos, x) -- grit and chunks whip past the robot in the spin
+	GL.ribbon(CFrame.new(pos), 2 * x.s, 0, 3.6, 5, if x.an then WHITE else x.color, 0.25)
+	for k = 1, math.max(1, x.n - 2) do
+		local a = k * 1.7
+		local at = pos + Vector3.new(math.cos(a), 0.3 * k, math.sin(a)) * 1.6 * x.s
+		local chunk = K.part(Vector3.one * 0.5 * x.s, CFrame.new(at), GL.grit)
+		K.fade(
+			chunk,
+			0.3,
+			{ CFrame = CFrame.new(pos + Vector3.new(-math.sin(a), 0.6, math.cos(a)) * 3 * x.s) }
+		)
+	end
+end
+
+FLAIR.palmgust = function(o, _feet, d, x) -- two fingers flick and a tight curl of air spins off them
+	local tip = o + d * 1.4
+	GL.ribbon(
+		CFrame.lookAt(tip, tip + d) * CFrame.Angles(math.rad(90), 0, 0),
+		0.4 * x.s,
+		0,
+		3,
+		3,
+		GL.sky,
+		0.15
+	)
+end
+FLAIR.jetkick = function(_o, feet, d, x) -- a jet of wind kicks out under the feet
+	local back = feet - d * 1.5
+	for k = 1, x.n do
+		local s = K.part(
+			Vector3.new(0.12, 0.12, 2.5 * x.s),
+			CFrame.lookAt(feet, back) * CFrame.new(k * 0.3 - 0.5, 0, -1),
+			tone(x, k)
+		)
+		K.fade(s, 0.2, { Size = Vector3.new(0.04, 0.04, 4 * x.s) })
+	end
+end
+FLAIR.eyespin = function(_o, feet, _d, x) -- a ring of grit starts to turn round the hero's knees
+	GL.ribbon(CFrame.new(feet + UP * 1.2), 2.5 * x.s, 0, 5, math.max(3, x.n), GL.grit, 0.3)
+end
+FLAIR.liftpalms = function(o, _feet, d, x) -- both palms sweep up and the air rises with them
+	local right = basis(d)
+	for _, side in { -1, 1 } do
+		local at = o + d * 0.8 + right * side * 0.8
+		local s = K.part(Vector3.new(0.12, 1.2 * x.s, 0.12), CFrame.new(at - UP), GL.sky)
+		K.fade(s, 0.25, { CFrame = CFrame.new(at + UP * 2.5) })
+	end
+end
+FLAIR.pushpalms = function(o, _feet, d, x) -- both palms shove and the air in front ripples flat
+	local at = o + d * 1.6
+	for k = 1, x.n do
+		K.disc(at + d * (k * 0.4), d, (0.8 + k * 0.4) * x.s, tone(x, k), 0.14, 0.04)
+	end
+end
+FLAIR.drawin = function(o, _feet, d, x) -- a clawed hand pulls and streaks of air are drawn to it
+	local hand = o + d * 1.2
+	for i = 1, x.n do
+		local a = i / x.n * math.pi * 2
+		local from = hand + d * 2.5 + Vector3.new(math.cos(a), math.sin(a), 0) * 1.2 * x.s
+		local s = K.part(Vector3.new(0.08, 0.08, 1 * x.s), CFrame.lookAt(from, hand), tone(x, i))
+		K.fade(s, 0.18, { CFrame = CFrame.lookAt(hand, hand + (hand - from)) })
+	end
+end
+FLAIR.backwind = function(o, _feet, d, x) -- a breeze gusts in behind the hero's back
+	local behind = o - d * 2
+	for k = 1, x.n do
+		local from = behind + Vector3.new(math.cos(k * 2) * 1.2, math.sin(k * 2) * 0.8, 0)
+		local s = K.part(Vector3.new(0.1, 0.1, 1.5 * x.s), CFrame.lookAt(from, from + d), tone(x, k))
+		K.fade(s, 0.25, { CFrame = CFrame.lookAt(from + d * 3, from + d * 4) }, 0.03 * k)
+	end
+end
+FLAIR.funnelcall = function(o, _feet, _d, x) -- one arm spins overhead and a little whirl forms
+	GL.ribbon(
+		CFrame.new(o + UP * 2.5),
+		1.2 * x.s,
+		0,
+		6,
+		math.max(4, x.n + 2),
+		if x.an then WHITE else x.color,
+		0.4
+	)
+end
+
+-- Howling Funnel's screen (2026-11-23): the letterbox, the screen's edges grey like a storm sky and streaks of wind
+-- sweep round the screen as the funnel howls (no flash, so Reduce flashing keeps it)
+SCREEN.skyhowl = function(tint, style, hold)
+	SCREEN.bars()
+	local dur = hold or 4
+	for _, e in edges do
+		e.BackgroundColor3 = Color3.fromRGB(110, 120, 130)
+		e.BackgroundTransparency = 0.55
+		TweenService:Create(e, TweenInfo.new(dur), { BackgroundTransparency = 1 }):Play()
+	end
+	local n = #lines
+	for i, l in lines do
+		local a = (i - 1) / n * math.pi * 2
+		l.BackgroundColor3 = if style == "Anime" or i % 2 == 0 then WHITE else tint
+		l.Rotation = math.deg(a) + 90
+		l.Position = UDim2.fromScale(0.5 + math.cos(a) * 0.45, 0.5 + math.sin(a) * 0.45)
+		l.BackgroundTransparency = 0.3
+		TweenService:Create(l, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
+			Position = UDim2.fromScale(0.5 + math.cos(a + 1.2) * 0.45, 0.5 + math.sin(a + 1.2) * 0.45),
+			Rotation = math.deg(a + 1.2) + 90,
+			BackgroundTransparency = 1,
+		}):Play()
+	end
+end
+
 function AbilityFx.castOf(row: any): string?
 	local rec = AbilityFx.recipe(row)
 	return rec and rec.cast

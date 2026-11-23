@@ -31,6 +31,7 @@ local LabRules = require(Shared:WaitForChild("LabRules"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local RageRules = require(Shared:WaitForChild("RageRules"))
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- Kinetic Sink's store (Energy, 2026-11-21)
+local PassRules = require(Shared:WaitForChild("PassRules")) -- the Hero Pass paths a player claimed (Gale, 2026-11-23)
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -63,6 +64,7 @@ export type Hero = {
 	rage: RageRules.Meter, -- the Rage Legendary perk's meter (2026-11-21; PerkService drains it and shows it)
 	kinetic: EnergyRules.Store?, -- Kinetic Sink's open store (Energy, 2026-11-21; CombatService opens and releases it)
 	overcharge: EnergyRules.Over?, -- Burn Bright (Energy): basic hits detonate until untilT (CombatService)
+	paths: { [string]: boolean }?, -- the Hero Pass paths this player claimed (Gale, 2026-11-23; PassRules.ownedPaths)
 	startSet: string?, -- the creator's starting set (Volt or Blade), open from level 1 (M9)
 	styles: { [string]: boolean },
 	loadout: AbilityRules.Loadout,
@@ -416,6 +418,7 @@ function HeroService.sendState(hero: Hero)
 		held = hero.held,
 		weapon = hero.weapon,
 		weaponMastery = hero.weaponMastery,
+		paths = hero.paths or {}, -- the Hero Pass paths claimed (2026-11-23; the creator and POWERS screens show the rest locked)
 		lab = LabRules.view(hero.lab, hero.god), -- Studio's Test Lab switches (always a table: the merge clears it)
 	})
 end
@@ -847,6 +850,8 @@ local function applyProfileInner(hero: Hero, char: any, currency: any)
 	hero.mobRanks = table.clone(char.mobRanks or { 0, 0, 0, 0, 0 })
 	hero.mobMoves = table.clone(char.mobMoves or { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 })
 	hero.ranks = table.clone(char.ranks)
+	-- the Hero Pass power paths this player claimed (Gale, 2026-11-23): borrowing one needs it (AbilityRules.pathOwned)
+	hero.paths = if hero.player then PassRules.ownedPaths(Config, DataService.get(hero.player)) else nil
 	-- skills past the borrow limits are dropped; their points return. Weapon skills keep their ranks (weapon
 	-- ranks, 2026-11-21), and up to crossMax skills of other archetypes stay (nate 2026-11-21 03:07Z)
 	local kept, cross = 0, 0
@@ -855,6 +860,8 @@ local function applyProfileInner(hero: Hero, char: any, currency: any)
 		local open = row ~= nil
 		if row and row.set == "Weapon" then
 			open = row.slot == "skill"
+		elseif row and not AbilityRules.pathOwned(Config, row.set, hero.paths) and row.set ~= path then
+			open = false -- a Hero Pass path not claimed on this save: its borrowed skills drop and their points return
 		elseif row and row.set ~= path then
 			kept += 1
 			open = row.slot == "skill" and kept <= Config.Abilities.borrowMax

@@ -1363,6 +1363,7 @@ return {
 				Reality = "blaster", -- 2026-11-21: comic panels popping at range
 				Magnet = "lobber", -- 2026-11-21: it hurls scrap metal in arcs
 				Energy = "blaster", -- 2026-11-21: magenta plasma bolts at range
+				Gale = "blaster", -- 2026-11-23: darts of packed air at range
 				Mimic = "striker", -- 2026-11-21: it closes in and jabs with stretching quicksilver fists
 			},
 			-- Parity (nate: "Evil twin should have same mobility, power, weapon? Appearance, everything"; missions

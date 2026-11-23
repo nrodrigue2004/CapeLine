@@ -1,5 +1,5 @@
 -- Every ability's own look (nate's playtest 2026-11-19: "Need more unique effects"). On top of its path's
--- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 216
+-- palette and look (Config.Fx.paths: head, mark, flourish, dash, drift, motes, super moment), each of the 224
 -- powers has a recipe here, drawn by the client's Fx/AbilityFx (rules and costs in Shared.FxPlan):
 --   flair   the cast flourish on the caster (every slot, basics too): a sigil, a ground crack, an aura burst...
 --   hit     what lands on every hit and at the move's area (a nova's heart, a landing): a shockwave ring, a
@@ -54,6 +54,8 @@ return {
 			polarline = { parts = 5, fx = { polar = 1 } }, -- a red-to-blue field line strings out behind and snaps (Magnetism)
 			plasmastream = { parts = 3, fx = { plasma = 2 } }, -- magenta plasma drips off the path and fades up (Energy)
 			lancetrail = { parts = 3, fx = { plasma = 1 } }, -- a white-hot streak in a magenta sheath burns along (Energy)
+			gustline = { parts = 3, fx = { windstreak = 2 } }, -- a corkscrew of air spins off the dart's line (Gale)
+			frontwake = { parts = 4, fx = { windstreak = 1, dust = 1 } }, -- dust rolls up behind the pressure wall (Gale)
 			stretch = { parts = 5, fx = { quickdrop = 1 } }, -- a stretched quicksilver arm springs back (Mimic)
 			slick = { parts = 5, fx = { quickdrop = 1 } }, -- a slick silver streak shines on the street and dries (Mimic)
 			echotrail = { parts = 4, fx = { mirrorglint = 1 } }, -- mirror ripple rings spread along the shot (Mimic)
@@ -157,6 +159,15 @@ return {
 			hexcrack = { parts = 5, fx = { hexmote = 3 } }, -- hexagon cells crack off a shield and spin away
 			brightpop = { parts = 4, fx = { plasma = 3, ember = 2 } }, -- a burning detonation, magenta flame
 			novaring = { parts = 5, fx = { plasma = 6, dust = 3 } }, -- a ring of white-hot energy races over the street
+			-- Gale (2026-11-23)
+			gustpuff = { parts = 3, fx = { windstreak = 3 } }, -- a puff of air bursts, three swirl lines curl off it
+			jetwash = { parts = 3, fx = { windstreak = 2, dust = 1 } }, -- the jet's wake flattens grass and grit aside
+			eyewall = { parts = 4, fx = { windstreak = 2, swirlmote = 2 } }, -- a curved wall of wind slaps the robot round
+			thermalpop = { parts = 5, fx = { swirlmote = 3, dust = 2 } }, -- a column of rising air bursts up out of the street
+			frontslam = { parts = 5, fx = { windstreak = 3, dust = 3 } }, -- a flat wall of air slams flat and rolls on
+			vacuumpop = { parts = 5, fx = { swirlmote = 4, dust = 2 } }, -- the air rushes back in with a thump, grit spiralling
+			tailgust = { parts = 3, fx = { windstreak = 2 } }, -- a ribbon of wind loops round the hero and away
+			funnelhit = { parts = 6, fx = { swirlmote = 5, dust = 4, rock = 2 } }, -- grit and chunks whip past in the spin
 			spikebed = { parts = 7, fx = { rock = 2, fur = 2 } }, -- tendril spikes burst up in a ring and curl in
 			fists = { parts = 6, fx = { star = 3 } }, -- a flurry of cartoon fist pops round the hit
 			trample = { parts = 6, fx = { dust = 5, rock = 3 } }, -- hoofprints stamped round in a ring, cracks between
@@ -278,6 +289,15 @@ return {
 			hexflash = { parts = 3, fx = { hexmote = 2 } }, -- three hexagon cells flash round the forearm, a bracer
 			flareup = { parts = 4, fx = { ember = 2, plasma = 1 } }, -- magenta flame licks up both arms
 			novacore = { parts = 3, fx = { plasma = 2 } }, -- a tiny white sun swells in the chest
+			-- Gale (2026-11-23)
+			palmgust = { parts = 2, fx = { windstreak = 1 } }, -- two fingers flick and a tight curl of air spins off them
+			jetkick = { parts = 3, fx = { windstreak = 2 } }, -- a jet of wind kicks out under the feet
+			eyespin = { parts = 4, fx = { swirlmote = 2 } }, -- a ring of grit starts to turn round the hero's knees
+			liftpalms = { parts = 3, fx = { swirlmote = 1, windstreak = 1 } }, -- both palms sweep up and the air rises
+			pushpalms = { parts = 3, fx = { windstreak = 2 } }, -- both palms shove and the air in front ripples flat
+			drawin = { parts = 4, fx = { windstreak = 2 } }, -- a clawed hand pulls and streaks of air are drawn to it
+			backwind = { parts = 3, fx = { windstreak = 2, swirlmote = 1 } }, -- a breeze gusts in behind the hero's back
+			funnelcall = { parts = 3, fx = { swirlmote = 2 } }, -- one arm spins overhead and a little whirl forms
 			pagecurl = { parts = 4, fx = { paperbit = 3 } }, -- a giant page corner curls up behind the hero
 			-- Magnetism (2026-11-21)
 			polarsnap = { parts = 3, fx = { polar = 2 } }, -- red and blue palms snap together, a glint between them
@@ -714,5 +734,21 @@ return {
 		HexBarrier = { flair = "hexflash", hit = "hexcrack", cast = "hexweave" },
 		BurnBright = { flair = "flareup", hit = "brightpop", cast = "brightburn" },
 		GoNova = { flair = "novacore", hit = "novaring", screen = "novaflash", size = 1.5 },
+		-- Gale (2026-11-23): every move its own flair, hit and trail over the path's air darts, puff rings and wind
+		-- curls; the cyclone, the pressure wall and the vacuum swap the path's gathering flourish for their own
+		GustDart = { flair = "palmgust", hit = "gustpuff", trail = "gustline", size = 0.8 },
+		JetStream = { flair = "jetkick", hit = "jetwash" },
+		CalmEye = { flair = "eyespin", hit = "eyewall", cast = "eyeform", size = 1.2 },
+		Updraft = { flair = "liftpalms", hit = "thermalpop", size = 1.1 },
+		PressureFront = {
+			flair = "pushpalms",
+			hit = "frontslam",
+			trail = "frontwake",
+			cast = "pressurebuild",
+			size = 1.2,
+		},
+		LowPressure = { flair = "drawin", hit = "vacuumpop", cast = "vacuumdraw", size = 1.2 },
+		FairWind = { flair = "backwind", hit = "tailgust" },
+		HowlingFunnel = { flair = "funnelcall", hit = "funnelhit", screen = "skyhowl", size = 1.5 },
 	},
 }

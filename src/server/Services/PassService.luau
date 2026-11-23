@@ -192,6 +192,15 @@ local function claim(player: Player, tier: number, track: number)
 	if row.kind == "title" or row.kind == "trim" then
 		BadgeService.book(player)
 	end
+	if row.kind == "path" then
+		-- a power path (Gale, season 2's free path, 2026-11-23): open it on the live hero at once (borrow and the
+		-- creator's path list read hero.paths)
+		local hero = HeroService.get(player)
+		if hero then
+			hero.paths = PassRules.ownedPaths(Config, profile)
+			HeroService.sendState(hero)
+		end
+	end
 	DataService.changed(player)
 	DataService.saveSoon(player)
 	sendState(player, { tier, track })

@@ -9,7 +9,8 @@
 --   claimed titles, trims, emotes, tints, styles, props and pieces stay forever.
 -- Reward kinds: credits, dust, title (titles[n]), trim (trims[n]), emote (Config.Shop.emotes bit), tint
 -- (Config.Shop.tints n), travel (Config.TravelStyles id), piece (a Config.Creator piece name), prop
--- (Config.Hq.props bit). Names are fixed text.
+-- (Config.Hq.props bit), path (a power path of Config.Abilities.passPaths, FREE track only: Gale on season 2's tier
+-- 11, 2026-11-23). Names are fixed text.
 local function r(kind: string, v: any): { [string]: any }
 	return { kind = kind, v = v }
 end
@@ -184,7 +185,9 @@ return {
 				r("title", 17),
 				r("dust", 60),
 				r("emote", 26), -- The Twist
-				r("credits", 800),
+				-- the season's new power set (2026-11-23, Update 2: "a new power set each season"): the Gale path, on
+				-- the FREE track (was 800 Credits), so nothing sold changes stats (Config.Abilities.passPaths)
+				r("path", "Gale"),
 				r("dust", 70),
 				r("travel", 32), -- Sea Spray Run (speed)
 				r("credits", 900),

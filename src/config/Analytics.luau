@@ -20,6 +20,7 @@ return {
 		reality_toy = true,
 		magnet_metal = true,
 		energy_release = true,
+		gale_carry = true,
 		mimic_copy = true,
 	},
 	perfSample = 0.1, -- perf_sample: 10% of devices report

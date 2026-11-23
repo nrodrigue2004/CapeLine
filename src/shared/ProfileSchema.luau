@@ -67,6 +67,7 @@ ProfileSchema.PATHS = {
 	"Magnet", -- Magnetism, the Elemental's eighth path (2026-11-21), last for the same reason: no migration
 	"Mimic", -- the Shapeshifter's third path (2026-11-21), last for the same reason: no migration
 	"Energy", -- the Elemental's ninth path (2026-11-21, the 27th after Mimic), last for the same reason: no migration
+	"Gale", -- the Elemental's tenth path (2026-11-23, the 28th; Hero Pass season 2's free path), last too: no migration
 }
 -- each path's archetype, from Config.Classes (a Colossus hero is a Shapeshifter since save v17)
 local PATH_ARCH = {}
@@ -327,7 +328,9 @@ function ProfileSchema.default(): { [string]: any }
 		},
 		-- H8: the Hero Pass (Shared.PassRules): season, xp, paid = the season's paid track (from a receipt),
 		-- claimed = tier bits per track, day = the last daily first-win bonus (UTC day), titles and trims =
-		-- pass looks kept forever (Config.Pass.titles / trims)
+		-- pass looks kept forever (Config.Pass.titles / trims); paths = the Hero Pass power paths claimed from a free
+		-- tier (bit = the path's place in PATHS - 1; Gale, season 2, 2026-11-23), kept forever. Added without a version
+		-- bump: repair fills and cleans it (like promo)
 		pass = {
 			season = 0,
 			xp = 0,
@@ -336,6 +339,7 @@ function ProfileSchema.default(): { [string]: any }
 			day = 0,
 			titles = words(1),
 			trims = words(1),
+			paths = words(2),
 		},
 		-- H8: this week's episode: week (PassRules.week), steps = done bits, counts per step, intro = the week
 		-- whose panels were shown
@@ -1002,6 +1006,7 @@ local function repair(p: any): any
 	pass.day = num(pass.day, 0, 2 ^ 31, 0)
 	pass.titles = cleanNumbers(pass.titles, 1, 0, 2 ^ 32 - 1, true)
 	pass.trims = cleanNumbers(pass.trims, 1, 0, 2 ^ 32 - 1, true)
+	pass.paths = cleanNumbers(pass.paths, 2, 0, 2 ^ 32 - 1, true)
 	local ep = p.episode
 	ep.week = num(ep.week, 0, 2 ^ 31, 0)
 	ep.steps = num(ep.steps, 0, 15, 0)
