@@ -12,6 +12,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CinemaPlan"))
@@ -100,6 +102,38 @@ function FinisherFx.enemyDown(typeId: number, at: Vector3, by: number?, id: numb
 	end
 end
 
+-- Act 3: a freed Spark's light streaks up from a broken cell and away over the city (PLACEHOLDER ART: a neon ball)
+local function sparkHome(from: Vector3)
+	local p = Instance.new("Part")
+	p.Name = "FreedSpark"
+	p.Shape = Enum.PartType.Ball
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = Color3.fromRGB(220, 250, 255)
+	p.Size = Vector3.one * 2
+	p.Position = from
+	p.Parent = Workspace
+	local trail = Instance.new("Trail")
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Position, a1.Position = Vector3.new(0, 0.8, 0), Vector3.new(0, -0.8, 0)
+	a0.Parent, a1.Parent = p, p
+	trail.Attachment0, trail.Attachment1 = a0, a1
+	trail.Lifetime = 0.6
+	trail.Color = ColorSequence.new(p.Color)
+	trail.LightEmission = 1
+	trail.Parent = p
+	local ang = math.random() * math.pi * 2
+	local to = from + Vector3.new(math.cos(ang) * 120, 160, math.sin(ang) * 120)
+	TweenService
+		:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = to })
+		:Play()
+	Debris:AddItem(p, 1.8)
+end
+
 function FinisherFx.init()
 	CombatClient.Finish:Connect(function(what: string, typeId: number, at: Vector3, by: number?, id: number?)
 		if what == "die" then
@@ -125,12 +159,39 @@ function FinisherFx.init()
 			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 4, ev.z or 0)
 			CombatFx.say(
 				at,
-				if ev.a == "Cyclone" then "DIZZY! HIT IT!" else "STUCK! HIT IT!",
+				Config.Story.openWords[ev.a] or "STUCK! HIT IT!", -- each move's own word (Act 2's bosses too)
 				Color3.fromRGB(255, 220, 60),
 				true
 			)
 			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.2 })
 			CameraController.punch(0.25)
+			return
+		end
+		-- Act 3 (2026-11-22): Crane's fight. A new stolen power's name over him; a Spark cell broken (its light streaks
+		-- up and away home); the overload (a white-hot shock, a long shake: the arena breaking up round him)
+		if ev.k == "form" and type(ev.name) == "string" then
+			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 14, ev.z or 0)
+			CombatFx.say(at, ev.name, Color3.fromRGB(150, 240, 255), true)
+			FxLib.shock(
+				Vector3.new(ev.x or 0, (ev.y or 0) + 0.5, ev.z or 0),
+				14,
+				Color3.fromRGB(150, 240, 255)
+			)
+			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 0.8 })
+			return
+		elseif ev.k == "free" then
+			local at = Vector3.new(ev.x or 0, ev.y or 0, ev.z or 0)
+			FxLib.burst(at, 5, nil, Color3.fromRGB(220, 250, 255), true)
+			sparkHome(at)
+			CombatFx.say(at + Vector3.new(0, 4, 0), "SPARK FREED!", Color3.fromRGB(220, 250, 255), true)
+			CameraController.punch(0.2)
+			return
+		elseif ev.k == "overload" then
+			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 0.5, ev.z or 0)
+			FxLib.shock(at, 30, Color3.fromRGB(255, 250, 230))
+			FxLib.burst(at + Vector3.new(0, 6, 0), 10, nil, Color3.fromRGB(255, 240, 200), true)
+			CombatFx.say(at + Vector3.new(0, 16, 0), "OVERLOAD!", Color3.fromRGB(255, 120, 80), true)
+			CameraController.shake(2.5, 0.6)
 			return
 		end
 		if ev.k == "phase" or ev.k == "dead" then

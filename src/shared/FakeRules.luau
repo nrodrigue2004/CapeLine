@@ -159,25 +159,47 @@ end
 
 -- An evil twin's config for a power path: the twin's base, then its style's fields on top (cached; treat it
 -- as read-only). fake.path is the path, so its attacks are drawn in that path's look.
-function FakeRules.twinCfg(Config: any, path: string?): any
+-- Parity (missions lane sweep 2026-11-22, Everything Left 695): mob is its hero's mobility pick and wfam the
+-- family of the weapon its hero fights with (nil: fighting with powers). A weapon hero's twin takes that
+-- family's brain (twin.weapons); a twin whose hero cannot fly fights on foot (twin.grounded for the blaster);
+-- a ground twin gets its pick's run speed, gap closer and sidestep (twin.mobility). With neither, as before.
+function FakeRules.twinCfg(Config: any, path: string?, mob: string?, wfam: string?): any
 	local base = Config.Enemies.EvilTwin
-	local p = if path and base.twin.paths[path] then path else base.twin.default
+	local t = base.twin
+	local p = if path and t.paths[path] then path else t.default
+	local m = if mob and t.mobility and t.mobility[mob] then mob else nil
+	local w = if wfam and t.weapons and t.weapons[wfam] then wfam else nil
 	local cache = twins[Config]
 	if not cache then
 		cache = {}
 		twins[Config] = cache
 	end
-	local hit = cache[p]
+	local key = p .. "|" .. (m or "") .. "|" .. (w or "")
+	local hit = cache[key]
 	if hit then
 		return hit
 	end
+	local style = if w then t.weapons[w] else t.paths[p]
+	if m and m ~= "flight" and style == "blaster" and t.grounded then
+		style = t.grounded
+	end
 	local out = table.clone(base)
-	for k, v in base.twin.styles[base.twin.paths[p]] do
+	for k, v in t.styles[style] do
 		out[k] = v
 	end
 	out.fake = { title = base.fake.title, path = p }
-	out.style = base.twin.paths[p]
-	cache[p] = out
+	out.style = style
+	if m then
+		local row = t.mobility[m]
+		out.mob = m
+		out.speed = (out.speed or 0) * (row.speedMult or 1)
+		if out.ai ~= "flyer" then
+			out.travel = row.travel
+			out.dodge = row.dodge
+		end
+	end
+	out.wfam = w
+	cache[key] = out
 	return out
 end
 
@@ -194,6 +216,10 @@ function FakeRules.dress(Config: any, id: string): { [string]: any }?
 		-- WP5: the Suspicious Hero incident's costumed fakes (Config.Incidents.dress, ids apart from these)
 		d = Config.Incidents.dress and Config.Incidents.dress[id]
 	end
+	if d == nil then
+		-- Act 3 (2026-11-22): a story mission boss's own look (Config.Story.dress: the gatekeepers' Mk II, Crane)
+		d = Config.Story and Config.Story.dress and Config.Story.dress[id]
+	end
 	if type(d) ~= "table" or type(d.look) ~= "table" then
 		return nil
 	end
@@ -209,6 +235,7 @@ function FakeRules.dress(Config: any, id: string): { [string]: any }?
 		name = d.name,
 		title = d.title,
 		dress = true,
+		dressId = id, -- which dress (its finale model, outfit and creature clips are looked up by it on devices)
 		creature = d.creature == true,
 		body = body,
 		-- lore step 11, the Underwater chain: a dress over a plain robot, its path's look, height and trident

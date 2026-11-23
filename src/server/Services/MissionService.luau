@@ -57,10 +57,12 @@ local StoryArtKit = require(Shared:WaitForChild("StoryArtKit"))
 local BossSim = require(Shared:WaitForChild("BossSim"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
+local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
 local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
 local TaskForcePlan = require(Shared:WaitForChild("TaskForcePlan"))
 local MissionRules = require(Shared:WaitForChild("MissionRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
+local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -122,6 +124,8 @@ type Track = {
 	found: { boolean }?,
 	prompts: { { at: { number }, fn: (Player) -> () } }?,
 	people: { any }?,
+	-- Act 2 (2026-11-22): a boss step's script (Shared.FakeBoss on Config.Story.bossScripts[st.script])
+	fb: any?,
 }
 
 type Run = {
@@ -417,6 +421,7 @@ local function newTrack(key: string, lead: Player, st: any?): Track
 		found = nil,
 		prompts = nil,
 		people = nil,
+		fb = nil,
 		done = st == nil,
 		endAt = 0,
 		retry = false,
@@ -443,7 +448,7 @@ local function cleanTrack(run: Run, track: Track, keepFake: boolean?)
 		EnemyService.remove(id)
 	end
 	table.clear(track.enemies)
-	track.bossId, track.fakeId, track.chase = nil, nil, nil
+	track.bossId, track.fakeId, track.chase, track.fb = nil, nil, nil, nil
 	if track.st and track.st.kind == "choice" then
 		StoryService.cancelAsk(track.lead)
 	end
@@ -458,6 +463,12 @@ end
 local finishRun: (Run, boolean) -> ()
 local startStage: (Run) -> ()
 local nextLeg: (Run) -> ()
+-- Act 3's scripted boss helpers (below, by scriptTick)
+local bossDmg: (any, any) -> number?
+local stealSkill: (any, number) -> ()
+local startCells: (Run, Track, any, number) -> ()
+local endCells: (Track) -> ()
+local cellStep: (any, any, number, number) -> ()
 
 local function warframeArena(run: Run, track: Track)
 	local l = run.layout
@@ -494,13 +505,23 @@ local function robots(run: Run, track: Track)
 		end
 		enabled = EnemySim.enabled(Config, st.enemy)
 	elseif k == "boss" then
-		local at = v3(l.points.boss)
+		local at = v3(l.points[st.at or "boss"] or l.points.boss) -- (Act 3: Hero Hall's three gates)
 		track.bossId = spawn(run, track, st.enemy, at, { hpMult = st.hpMult })
 		if track.bossId then
 			got = 1
 			local b = EnemyService.get(track.bossId)
 			if b then
 				b.boss = true -- a mission boss: no stealth takedown (StealthRules.canTakedown)
+			end
+			-- Act 2's boss-lite fights: telegraphed moves and openings on top of its own AI (scriptTick)
+			local K = st.script and S.bossScripts[st.script]
+			if K then
+				track.fb = FakeBoss.new(Config, os.clock(), K)
+				EnemyService.holdDash(track.bossId, true) -- no sidestepping away mid-combo
+			end
+			-- Act 3: a boss in its own look, name and title (Config.Story.dress: the gatekeepers' Mk II, Crane)
+			if st.dress then
+				EnemyService.dress(track.bossId, st.dress)
 			end
 			if st.adds then
 				squad(run, track, st.adds[1], st.adds[2], at, 22)
@@ -1052,6 +1073,288 @@ local function fakeStep(track: Track, st: any)
 	end
 end
 
+-- A scripted mission boss (Act 2, Everything Left 303; the prologue's bossTick for a party): its telegraphs go to
+-- every member as Boss.Attack warn and strike events (story = true: WorldFx draws them, no world boss is shown), a
+-- landed strike hurts each member standing in it, a lane carries the boss (kept within the script's `arena` of the
+-- step's boss point) or sends a quake down it, and the opening after it (stuck or dizzy) stuns it and lets hits
+-- deal `exposed` times (the device's word, the bossOpen beat). A phase break holds it untouchable for a moment, its
+-- voice shouts the step's line (MissionTalk "shout") and the script's drones come in.
+-- Act 3: a scripted boss's damage now (the step's `dmg`, raised by the script's overload once it is in)
+bossDmg = function(st: any, fb: any): number?
+	local O = fb and fb.k and fb.k.overload
+	if O and fb.phase >= O.phase then
+		return (st.dmg or 1) * O.dmg
+	end
+	return st.dmg
+end
+
+-- Act 3: Crane's SPARK GRAB: one skill of a hero it caught is held off for `seconds` (the server's cooldown and the
+-- device's, CooldownLock: the hero sees which one was stolen)
+stealSkill = function(h: any, seconds: number)
+	local book, l = h.cooldowns, h.loadout
+	if not (book and l and h.player and type(l.skills) == "table") then
+		return
+	end
+	local now = os.clock()
+	for _, sid in l.skills do
+		local row = Config.Abilities.list[sid]
+		if row and Cooldowns.left(book, sid, now) < seconds then
+			Cooldowns.start(book, sid, now, seconds)
+			Net.fire("CooldownLock", h.player, row.num, seconds)
+			return
+		end
+	end
+end
+
+-- Act 3's Spark cells (Become One phase 2, lore "Free the Sparks"): glowing weak points that ride round the boss's
+-- body (SiteKit objects: each takes `hits` blows). Each one broken frees its Spark (a light streaks home: Boss.Attack
+-- "free") and brings the boss's health down a share of the phase (FakeBoss.cellFrac); the last one ends the phase.
+startCells = function(run: Run, track: Track, boss: any, floorY: number)
+	local fb = track.fb
+	local C = fb.k.cells
+	if fb.cells then
+		return
+	end
+	local cells = { list = {}, left = C.count, broken = 0 }
+	fb.cells = cells
+	for i = 1, C.count do
+		local a = (i - 1) / C.count * math.pi * 2
+		local pos = Vector3.new(boss.x + math.cos(a) * C.ring, floorY + C.lift, boss.z + math.sin(a) * C.ring)
+		local h
+		h = SiteKit.object(
+			"SparkCell",
+			pos,
+			0,
+			3,
+			C.hits,
+			function(m)
+				-- PLACEHOLDER ART: a glowing Spark cell is a neon core in a steel cage until the art pass
+				SiteKit.part(
+					m,
+					Vector3.new(2.6, 2.6, 2.6),
+					CFrame.new(),
+					Color3.fromRGB(200, 250, 255),
+					Enum.Material.Neon
+				)
+				SiteKit.part(m, Vector3.new(3.4, 0.5, 3.4), CFrame.new(0, 1.6, 0), Color3.fromRGB(70, 75, 90))
+				SiteKit.part(
+					m,
+					Vector3.new(3.4, 0.5, 3.4),
+					CFrame.new(0, -1.6, 0),
+					Color3.fromRGB(70, 75, 90)
+				)
+			end,
+			nil,
+			function()
+				if track.fb ~= fb or not cells.list[i] then
+					return
+				end
+				cells.list[i] = nil
+				cells.left -= 1
+				cells.broken += 1
+				local b = track.bossId and EnemyService.get(track.bossId)
+				if b and b.alive then
+					b.health = math.min(b.health, b.maxHealth * FakeBoss.cellFrac(fb.k, cells.broken))
+				end
+				fireAll(
+					run,
+					"BossAttack",
+					{ k = "free", x = h.pos.X, y = h.pos.Y, z = h.pos.Z, story = true }
+				)
+				if cells.left <= 0 and track.bossId then
+					EnemyService.tune(track.bossId, { dmgMult = bossDmg(track.st, fb), untouchable = false })
+				end
+			end
+		)
+		h.perHit = true
+		h.angle = a
+		cells.list[i] = h
+		table.insert(track.things, h)
+	end
+end
+
+endCells = function(track: Track)
+	local cells = track.fb and track.fb.cells
+	if not cells then
+		return
+	end
+	for i, h in cells.list do
+		cells.list[i] = nil
+		local at = table.find(track.things, h)
+		if at then
+			table.remove(track.things, at)
+		end
+		SiteKit.removeObject(h)
+	end
+	cells.left = 0
+end
+
+cellStep = function(fb: any, boss: any, floorY: number, now: number)
+	local C = fb.k.cells
+	local cells = fb.cells
+	if (cells.movedAt or 0) > now - 0.2 then
+		return
+	end
+	cells.movedAt = now
+	for _, h in cells.list do
+		local a = h.angle + now * C.spin
+		SiteKit.moveObject(
+			h,
+			Vector3.new(
+				boss.x + math.cos(a) * C.ring,
+				floorY + C.lift + math.sin(now * 2 + h.angle) * 1.2,
+				boss.z + math.sin(a) * C.ring
+			)
+		)
+	end
+end
+
+local function scriptTick(run: Run, track: Track, now: number)
+	local st, fb, id = track.st, track.fb, track.bossId
+	local boss = id and EnemyService.get(id)
+	if not fb or not id or not boss or not boss.alive then
+		return
+	end
+	local K = fb.k
+	local home = run.layout.points[st.at or "boss"] or run.layout.points.boss
+	local floorY = home[2]
+	-- the nearest member (the one it goes for)
+	local tx, tz, best = nil, nil, math.huge
+	local heroes = heroesOf(run, track.key)
+	for _, h in heroes do
+		local p = HeroService.position(h)
+		if p and h.alive ~= false then
+			local d = (p.X - boss.x) ^ 2 + (p.Z - boss.z) ^ 2
+			if d < best then
+				tx, tz, best = p.X, p.Z, d
+			end
+		end
+	end
+	if not tx then
+		return
+	end
+	local function inside(x: number, z: number): (number, number)
+		local dx, dz = x - home[1], z - home[3]
+		local m = math.sqrt(dx * dx + dz * dz)
+		if m > K.arena then
+			return home[1] + dx / m * K.arena, home[3] + dz / m * K.arena
+		end
+		return x, z
+	end
+	local frac = boss.health / math.max(1, boss.maxHealth)
+	local wasOpen = FakeBoss.open(fb, now)
+	for _, ev in FakeBoss.step(Config, fb, now, frac, boss.x, boss.z, tx :: number, tz :: number, rng:next()) do
+		if ev.kind == "break" then
+			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })
+			if K.cells and ev.phase == K.cells.phase then
+				startCells(run, track, boss, floorY)
+			elseif K.cells and ev.phase > K.cells.phase then
+				endCells(track)
+			end
+			if K.overload and ev.phase == K.overload.phase then
+				fireAll(
+					run,
+					"BossAttack",
+					{ k = "overload", x = boss.x, y = floorY, z = boss.z, story = true }
+				)
+				-- too many Sparks, too little control: slower from here on (and hitting harder, bossDmg)
+				EnemyService.applyStatus(id, "slow", 600, { value = K.overload.slow })
+			end
+			local D = K.drones
+			if D and ev.phase == D.phase then
+				squad(run, track, D.kind, D.count, Vector3.new(boss.x, floorY + 2, boss.z), 16)
+			end
+			local line = st.shouts and st.shouts[ev.phase]
+			if line then
+				tellMembers(run, track, { num = run.num, stage = run.stage, kind = "shout", i = ev.phase })
+			end
+			fireAll(run, "BossAttack", {
+				k = "phase",
+				phase = ev.phase,
+				x = boss.x,
+				y = floorY,
+				z = boss.z,
+				story = true,
+			})
+		elseif ev.kind == "form" then
+			-- Act 3: Crane's next stolen power (its name over him on every member's screen); his troopers come in
+			local F = K.forms
+			local f = F.list[ev.form]
+			fireAll(run, "BossAttack", {
+				k = "form",
+				form = ev.form,
+				name = f.name,
+				x = boss.x,
+				y = floorY,
+				z = boss.z,
+				story = true,
+			})
+			if F.calls and fb.formsSeen then
+				squad(run, track, F.calls[1], F.calls[2], Vector3.new(boss.x, floorY + 2, boss.z), 24)
+			end
+			fb.formsSeen = true
+		elseif ev.kind == "warn" or ev.kind == "strike" then
+			local a = ev.attack
+			if ev.kind == "warn" and a.shape == "circles" then
+				for _, q in a.points or {} do
+					q[1], q[2] = inside(q[1], q[2])
+				end
+			end
+			fireAll(run, "BossAttack", {
+				k = ev.kind,
+				a = a.id,
+				shape = a.shape,
+				x = a.x,
+				y = floorY,
+				z = a.z,
+				r = a.r,
+				t = a.warn,
+				points = a.points,
+				length = a.length,
+				width = a.width,
+				story = true,
+			})
+			if ev.kind == "strike" then
+				if a.dash then
+					local x, z = inside(a.dash[1], a.dash[2])
+					EnemyService.place(id, Vector3.new(x, floorY + 2, z))
+				end
+				for _, h in heroes do
+					local p = HeroService.position(h)
+					if p and FakeBoss.hits(a, p.X, p.Z) then
+						HeroService.damage(h, (h.maxHealth or 0) * a.hurt, { boss = true, story = true })
+						if a.steal then
+							stealSkill(h, a.steal)
+						end
+					end
+				end
+				if a.open and a.open > 0 then
+					EnemyService.expose(id, a.open, K.exposed or 1)
+					local e2 = EnemyService.get(id)
+					local ox, oz = if e2 then e2.x else a.x, if e2 then e2.z else a.z
+					fireAll(
+						run,
+						"BossAttack",
+						{ k = "open", a = a.id, t = a.open, x = ox, y = floorY, z = oz, story = true }
+					)
+					fireAll(run, "Toast", { id = "beat", beat = "storyOpen", x = ox, y = floorY, z = oz })
+				end
+			end
+		end
+	end
+	if not wasOpen and FakeBoss.open(fb, now) then
+		EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = false })
+	end
+	-- Act 3's Spark cells: his body can't be hurt while any stands; they ride on him
+	local cells = fb.cells
+	if cells and cells.left > 0 then
+		if FakeBoss.open(fb, now) and not EnemyService.untouchable(id) then
+			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })
+		end
+		cellStep(fb, boss, floorY, now)
+	end
+end
+
 local function tickTrack(run: Run, track: Track, dt: number, now: number)
 	local st = track.st
 	if track.done or not st then
@@ -1070,6 +1373,8 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 		trainStep(track, dt)
 	elseif k == "chase" then
 		chaseStep(track, dt)
+	elseif k == "boss" and track.fb then
+		scriptTick(run, track, now)
 	elseif k == "fake" then
 		fakeStep(track, st)
 	elseif k == "scene" then
@@ -1273,6 +1578,8 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		tf = run.tf,
 		leg = run.leg,
 		legs = run.tf and run.m.legs or nil,
+		-- the week's op (Everything Left 341): the tracker names it instead of a story mission
+		opName = if run.m.op then run.m.name else nil,
 	}
 	if not track or not st or track.done then
 		-- this side's job is done; the other side is still on theirs
@@ -1298,6 +1605,10 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		out.focus = if st.focus == "fake" then keptPos(run) else run.layout.points[st.focus or "spawn"]
 		out.lodestar = if st.lodestar then run.layout.points[st.lodestar] else nil
 		out.seen = sceneSeen(run, track) or nil -- lore step 7: SKIP shows when every hero here saw it
+		-- Act 2 (2026-11-22): the Old Grounds' hologram replay stands at `holo` (StoryFx draws it)
+		out.holo = if st.holo then run.layout.points[st.holo] else nil
+		-- Act 3 (2026-11-22): Lodestar's sacrifice pours into the core at `sacrifice` (StoryFx draws it)
+		out.sacrifice = if st.sacrifice then run.layout.points[st.sacrifice] else nil
 	end
 	return out
 end
@@ -1407,7 +1718,7 @@ end
 local function pay(run: Run, player: Player): { [string]: any }
 	local story = StoryService.story(player)
 	local out: { [string]: any } =
-		{ num = run.num, first = false, ending = StoryPlan.ending(Config, run.num) }
+		{ num = run.num, first = false, ending = StoryPlan.ending(Config, run.num, run.sides[player]) }
 	if not story then
 		return out
 	end
@@ -1426,7 +1737,7 @@ local function pay(run: Run, player: Player): { [string]: any }
 	MissionService.Cleared:Fire(
 		player,
 		run.num,
-		{ mentor = mentor, sidekick = sidekick, taskForce = run.tf, party = #run.members }
+		{ mentor = mentor, sidekick = sidekick, taskForce = run.tf, party = #run.members, op = run.m.op }
 	)
 	if run.tf then
 		return MissionService.payTaskForce and MissionService.payTaskForce(run, player, out, own) or out
@@ -1469,7 +1780,7 @@ function finishRun(run: Run, ok: boolean)
 	run.done = true
 	cleanStage(run)
 	local members = table.clone(run.members)
-	local ending = if ok then StoryPlan.ending(Config, run.num) else nil
+	local hasEnding = ok and StoryPlan.ending(Config, run.num) ~= nil
 	if ok then
 		for _, player in members do
 			if player.Parent then
@@ -1504,6 +1815,10 @@ function finishRun(run: Run, ok: boolean)
 			if player.Parent and runs[player] == run then
 				travel(run, player, run.entries[player] or run.entry, function()
 					one()
+					-- (Act 3: each side its own ending)
+					local ending = if hasEnding
+						then StoryPlan.ending(Config, run.num, run.sides[player])
+						else nil
 					if ending then
 						task.delay(BROADCAST_DELAY, function()
 							if player.Parent then
@@ -1955,7 +2270,7 @@ function MissionService.init()
 	end)
 	Net.on("MissionLeave", MissionService.leave)
 	Net.on("SceneSkip", MissionService.skipScene)
-	EnemyService.Killed:Connect(function(_, _, _, enemyId)
+	EnemyService.Killed:Connect(function(_, by, at, enemyId)
 		for _, run in busy do
 			run.kept[enemyId] = nil
 			for _, t in run.tracks do
@@ -1967,6 +2282,15 @@ function MissionService.init()
 							t.have += 1
 						elseif st.kind == "boss" and enemyId == t.bossId then
 							t.have = 1
+							if st.finisher then
+								-- Act 3: the last hit on Crane plays the slow-mo boss finisher (FinisherFx bossDead)
+								local p = if typeof(at) == "Vector3" then at else Vector3.zero
+								fireAll(
+									run,
+									"BossAttack",
+									{ k = "dead", by = by, x = p.X, y = p.Y, z = p.Z, story = true }
+								)
+							end
 						end
 					end
 				end

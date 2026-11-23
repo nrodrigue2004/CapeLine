@@ -25,6 +25,7 @@ local LookCodec = require(Shared:WaitForChild("LookCodec"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
 local QualityRules = require(Shared:WaitForChild("QualityRules"))
+local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -74,6 +75,8 @@ EnemyService.DASH, EnemyService.UNMASK = 15, 16
 EnemyService.LUNGE = 17
 -- stealth (2026-11-21): a robot turned suspicious (6th: 1, "?") or alerted (2, "!"); 7th the hero (0 none)
 EnemyService.AWARE = 18
+-- an evil twin's gap closer in its hero's mobility (Everything Left 695): {19, e, x,y,z, tx,ty,tz, stage, kind, t}
+EnemyService.TRAVEL = 19
 EnemyService.Aware = Signal.new() -- (robot id, level 1 or 2, hero id or nil) StealthService: who was spotted
 
 -- Evil twins alive now and who they copy (EnemyIdentity: the look, path, name and title every device draws)
@@ -285,7 +288,18 @@ function EnemyService.spawnTwin(player: Player, pos: Vector3, level: number, tag
 		return nil
 	end
 	local path = if hero then hero.startSet else char.startSet
-	local e = EnemySim.spawnTwin(sim, path, pos.X, pos.Y, pos.Z, level)
+	-- parity (Everything Left 695): its hero's mobility, and the weapon it fights with when key 2 is held
+	local mob = if hero then hero.mobility else char.mobility
+	local weaponId = if hero then hero.weapon else nil
+	local wfam: string? = nil
+	if hero and hero.held == "weapon" and weaponId then
+		for _, row in Config.Weapons.list do
+			if row[1] == weaponId then
+				wfam = row[2]
+			end
+		end
+	end
+	local e = EnemySim.spawnTwin(sim, path, pos.X, pos.Y, pos.Z, level, mob, wfam)
 	if not e then
 		return nil
 	end
@@ -300,6 +314,11 @@ function EnemyService.spawnTwin(player: Player, pos: Vector3, level: number, tag
 		path = e.path,
 		name = if typeof(name) == "string" and name ~= "" then name else player.DisplayName,
 		title = if typeof(title) == "string" then title else "",
+		mob = e.cfg.mob, -- the pick and weapon family its brain was built from (FakeRules.twinCfg, same on devices)
+		wfam = e.cfg.wfam,
+		-- the weapon in its hand, drawn like its hero's (shown only while it fights with it)
+		weapon = if weaponId and weaponId > 0 then WeaponRules.lookOf(profile, weaponId) else nil,
+		held = wfam ~= nil,
 	}
 	idents[e.id] = ident
 	Net.fireAll("EnemyIdentity", ident)
@@ -689,6 +708,11 @@ local function handleEvents()
 			table.insert(out, { EnemyService.BOOM, ev.e, ev.x, ev.y, ev.z, ev.r })
 		elseif ev.k == "dash" then
 			table.insert(out, { EnemyService.DASH, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz })
+		elseif ev.k == "travel" then
+			table.insert(
+				out,
+				{ EnemyService.TRAVEL, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz, ev.stage, ev.kind, ev.t }
+			)
 		elseif ev.k == "lunge" then
 			table.insert(out, { EnemyService.LUNGE, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz, ev.t, ev.w })
 		elseif ev.k == "aware" then

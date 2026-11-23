@@ -26,10 +26,23 @@
 -- `low` every `every` s for `lowFor` s, and at each phase), `lifts` (lightning rods round the arena and pads on nearby
 -- roofs that ride a hero up to it), `guard` (its formations shield it; break them all and the core is exposed for
 -- `reform` s, then they re-form) and `forms` (the swarm's shape in each phase).
+-- Doctor Drizzle (2026-11-22) adds: wave (a ring of water that rolls out from the boss: hits each hero once as its
+-- crest passes, below `up`; a jump clears it), zone `slow` (a puddle slows whoever it ticks) and per boss `umbrella`
+-- (from its phases it shrugs off hits on its `keys` targets, except while its signature move's opening lasts).
 return {
 	-- bosses-3 (nate 2026-11-20, "more bosses", Mix picked): six world bosses take turns, still one every 20 to 30
 	-- minutes (the schedule below is unchanged). The last three are DRAFTS (names and looks) until nate OKs them.
-	order = { "RustjawPrime", "LumenMaw", "LeviathanEngine", "StormColossus", "SwarmQueen", "QuarryTitan" },
+	-- Doctor Drizzle (Everything Left 250, the spec's Update 1 boss; 2026-11-22) joins as the seventh, still one boss
+	-- every 20 to 30 minutes.
+	order = {
+		"RustjawPrime",
+		"LumenMaw",
+		"LeviathanEngine",
+		"StormColossus",
+		"SwarmQueen",
+		"QuarryTitan",
+		"DoctorDrizzle",
+	},
 	schedule = {
 		every = { 1200, 1800 },
 		firstClamp = 360, -- spec: a new account's first boss within 6 minutes of them joining
@@ -75,6 +88,7 @@ return {
 			GroundSlam = true, -- the magma titan
 			BoulderLeap = true,
 			ChargeLaser = true, -- the War-Frame overheats
+			Cloudburst = true, -- Doctor Drizzle dumps his whole tank: the cloud sags and the umbrella folds
 		},
 	},
 	contribution = {
@@ -884,6 +898,179 @@ return {
 					coeff = 1.8,
 					struct = true,
 					crater = 20,
+					cooldown = 12,
+					phases = { 1, 2, 3 },
+				},
+			},
+		},
+		-- Doctor Drizzle (Everything Left 250: the spec's Update 1 names "the Doctor Drizzle boss" and nothing more, so the
+		-- design is Claude's DRAFT for nate to OK; 2026-11-22). A cartoon mad weather scientist in goggles and a lab coat
+		-- who rides a giant rain-cloud machine over Brightwood Park's Great Lawn, under a striped umbrella. Not the
+		-- Storm Colossus (a hovering Crane war machine of lightning and wind high over the plaza): Drizzle is low, slow
+		-- and wet, a cloud that drifts after the crowd at treetop height. Its own mechanics (BossSim):
+		-- * umbrella: from phase 2 the striped umbrella opens over his cockpit: the cockpit and the barometer on its back
+		--   (the top's weak point) shrug off every hit (a PLINK) until he folds it. He folds it for his Cloudburst's
+		--   opening, so the top is open only then; the brass rain tank under the cloud (the other weak point) is always
+		--   open, right where the Cloudburst falls. Read it, step out, then dive under or onto him.
+		-- * wave: the flood wave rolls out from under the cloud across the lawn (a ring that grows at `speed` studs a
+		--   second, `width` thick, `up` studs tall): JUMP it, fly over it or be swept back. Each hero is hit once.
+		-- * puddles: the puddle slicks linger on the grass (zone) and slow whoever wades in (`slow`: { speed x, s }).
+		-- * rods: three of his lightning rods stand on the lawn round him and zap bolts at the crowd until broken (the
+		--   objectives; they never heal him). Cartoon rain and hail only: plain water, never acid, never blood.
+		DoctorDrizzle = {
+			num = 8,
+			name = "Doctor Drizzle",
+			draft = true,
+			rogues = 7,
+			arena = "park", -- Brightwood Park's Great Lawn (WorldMap.bossArena, Config.Park.meadows GreatLawn)
+			arenaRadius = 150,
+			height = 72, -- from the cloud's belly to the umbrella's tip
+			speed = 4, -- the cloud drifts after the crowd
+			turn = 45,
+			-- it floats over the treetops and the park's structures, so it never gets stuck on one; the counter test's
+			-- rules still hold (a boss that moves can always get unstuck and pushes through what it bumps)
+			bodyR = 20,
+			smash = { every = 0.6, dmg = 1200, slow = 0.6, reach = 1, at = 24 },
+			unstick = { after = 4 },
+			-- it floats `high` (its belly) and sags to `low` for lowFor s at each phase and after its Cloudburst
+			hover = { high = 22, low = 5, rate = 18, lowFor = 6 },
+			umbrella = { phases = { 2, 3 }, keys = { "cockpit", "gauge" }, plinkGap = 0.8 },
+			counters = {
+				meleeR = 55,
+				air = 14,
+				kiteRange = 120,
+				kiteAfter = 10,
+				enrage = { after = 25, gap = 0.7, dmg = 1.25 },
+			},
+			gap = { 3.4, 3.0, 2.6 },
+			-- offsets from its hover base (the cloud's belly)
+			targets = {
+				{ id = "body", at = { 0, 16, 0 }, r = 24 },
+				{ id = "pumpL", at = { -27, 12, -2 }, r = 7 },
+				{ id = "pumpR", at = { 27, 12, -2 }, r = 7 },
+				{ id = "cockpit", at = { 0, 45, -3 }, r = 12 }, -- the brass tub and the Doctor in it
+				{ id = "gauge", at = { 0, 41, 8 }, r = 5, weak = true }, -- the storm barometer behind his seat
+				{ id = "tank", at = { 0, -3, -2 }, r = 6, weak = true }, -- the brass rain tank under the cloud
+			},
+			-- objectives: his lightning rods on the lawn (ring: degrees round the arena) that zap bolts at the crowd
+			objectives = {
+				kind = "rod",
+				hits = 26,
+				list = { { ring = 30 }, { ring = 150 }, { ring = 270 } },
+				fire = { every = 6, r = 9, warn = 1.5, coeff = 0.9, tall = true },
+			},
+			attacks = {
+				-- a jet of spray sweeps the grass in front of him
+				{
+					id = "Sprinkler",
+					shape = "cone",
+					r = 70,
+					arc = 110,
+					warn = 1.3,
+					coeff = 1.5,
+					phases = { 1, 2, 3 },
+				},
+				-- water balloons lobbed at the crowd (they burst in a splash)
+				{
+					id = "WaterBalloons",
+					shape = "circles",
+					r = 11,
+					count = 5,
+					warn = 1.7,
+					coeff = 1.3,
+					phases = { 1, 2 },
+				},
+				-- the signature: he pulls the big lever and the whole cloud dumps on the lawn under it (up: from the grass
+				-- to its belly); then it sags, spent, and he folds the umbrella: the opening
+				{
+					id = "Cloudburst",
+					shape = "ring",
+					r = 46,
+					up = 28,
+					warn = 1.8,
+					coeff = 2.0,
+					phases = { 1, 2, 3 },
+				},
+				-- hail out of the cloud's belly (it falls from the sky, so it reaches fliers too)
+				{
+					id = "Hailstones",
+					shape = "circles",
+					tall = true,
+					r = 8,
+					count = 7,
+					warn = 1.6,
+					coeff = 1.1,
+					phases = { 3 },
+				},
+				-- phase 2's hazard: puddle slicks that stay on the grass and slow whoever wades in
+				{
+					id = "PuddleSlick",
+					shape = "zone",
+					r = 22,
+					count = 3,
+					lo = -4,
+					hi = 8,
+					dur = 10,
+					tick = 1,
+					slow = { 0.6, 1.2 },
+					warn = 1.8,
+					coeff = 0.3,
+					phases = { 2 },
+					hazard = true,
+				},
+				-- phase 3's hazard: the flood wave rolls out across the lawn from under him: jump it or fly over it
+				{
+					id = "FloodWave",
+					shape = "wave",
+					r = 150,
+					from = 14,
+					speed = 45,
+					width = 10,
+					up = 8,
+					push = 30,
+					warn = 1.8,
+					coeff = 1.6,
+					phases = { 3 },
+					hazard = true,
+				},
+				-- counters (react): hailballs that home on fliers, the sprinklers whirling round its body, a fire hose that
+				-- lassos a kiter and reels them in
+				{
+					id = "HailBalls",
+					shape = "homing",
+					react = "air",
+					r = 10,
+					count = 3,
+					track = 0.6,
+					maxTrack = 40,
+					warn = 1.6,
+					coeff = 1.3,
+					cooldown = 6,
+					phases = { 1, 2, 3 },
+				},
+				{
+					id = "SpinCycle",
+					shape = "column",
+					react = "hover",
+					r = 52,
+					lo = 16,
+					hi = 130,
+					drop = 30,
+					warn = 1.2,
+					coeff = 1.8,
+					cooldown = 7,
+					phases = { 1, 2, 3 },
+				},
+				{
+					id = "HoseLasso",
+					shape = "tether",
+					react = "kite",
+					r = 10,
+					track = 0.6,
+					maxTrack = 40,
+					yank = 30,
+					warn = 1.6,
+					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },
 				},

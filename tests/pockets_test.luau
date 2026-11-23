@@ -31,6 +31,10 @@ return function(T: any)
 		"ashlab",
 		"ironhall",
 		"pound",
+		"archive", -- Act 2 (2026-11-22)
+		"grounds",
+		"vault", -- Act 3 (2026-11-22)
+		"core",
 	}
 	local GEOM =
 		{ "kind", "cx", "cy", "cz", "sx", "sy", "sz", "shape", "ry", "tag", "ghost", "ref", "art", "color" }

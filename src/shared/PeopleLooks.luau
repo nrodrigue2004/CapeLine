@@ -48,6 +48,7 @@ PeopleLooks.SPEAKERS = {
 	ambrose = "Ambrose",
 	hoshi = "Hoshi",
 	vane = "NightDoctor",
+	vanta = "Vanta", -- Act 3: the Chairman unmasked is the side quest giver Duchess Vanta
 	brass = "MarshalBrass",
 	superfan = "Superfan",
 	wrecker = "Wrecker",

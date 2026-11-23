@@ -12,8 +12,18 @@
 --     n, and the text on the Episode card;
 --   each step pays stepRenown and stepXp (Pass XP); all four add doneRenown, doneXp and the week's badge
 --   (Config.Badges group "episodes": episode number e within the season list).
--- PLACEHOLDER CONTENT: the panel lines are drafts for the lore thread to rewrite.
+--   op: the week's own operation (missions lane sweep 2026-11-22, Everything Left 341: "a new mission or task force
+--     step each week"): a short mission of its own, in the theme, built from the step kinds that already exist
+--     (hold, break, reach, chase, defeat, boss with an Act 2 boss script's telegraphs and openings, twin), in one
+--     of the robot pockets. Started from the Episode tab's PLAY THIS WEEK'S OP (with squadmates within
+--     opNear studs), solo or up to 4, from level opFloor; robots at the leader's level. It pays a normal mission
+--     clear each time and counts the episode's 4th step (key "op") once. name, layout, waves, steps as a mission.
+-- PLACEHOLDER CONTENT: the panel lines and the ops' names and step lines are drafts for the lore thread to rewrite.
 return {
+	opFloor = 5,
+	opNear = 60,
+	opNum = 170, -- MissionState num for an op run: opNum + the episode's number (after the side quests' 160)
+	opMinutes = 10,
 	stepRenown = 600,
 	stepXp = 750,
 	doneRenown = 1500,
@@ -41,11 +51,36 @@ return {
 					},
 				},
 				events = { ParadeGoneWrong = 4, StadiumLockdown = 2 },
+				op = {
+					name = "The Runaway Float",
+					layout = "station",
+					waves = { { "SparkDrone", 4 }, { "BurglarBot", 4 } },
+					waveGap = 14,
+					steps = {
+						{
+							kind = "break",
+							points = 3,
+							hits = 14,
+							guards = { "Turret", 2 },
+							text = "Smash the robots' float rigs",
+							villainText = "Strip the float rigs before the robots do",
+						},
+						{
+							kind = "boss",
+							enemy = "BruteBot",
+							hpMult = 3.5,
+							adds = { "SparkDrone", 2 },
+							script = "drill",
+							text = "Beat the parade crasher",
+							villainText = "Scrap the bot that crashed our party",
+						},
+					},
+				},
 				steps = {
 					{ key = "incident", n = 6, text = "Clear 6 incidents" },
 					{ key = "rescue", n = 10, text = "Get 10 citizens to safety" },
 					{ key = "contest", n = 1, text = "Step on the stage in a costume contest" },
-					{ key = "taskForce", n = 1, text = "Clear a task force" },
+					{ key = "op", n = 1, text = "This week's op: The Runaway Float" },
 				},
 			},
 			{
@@ -69,11 +104,40 @@ return {
 					},
 				},
 				events = { Blackout = 4, PowerPlantOverload = 3 },
+				op = {
+					name = "The Grid Thief",
+					layout = "dungeon",
+					steps = {
+						{
+							kind = "defeat",
+							squads = { { "SneakBot", 4 }, { "SparkDrone", 3 } },
+							room = 1,
+							text = "Clear the dark substation",
+							villainText = "Clear the substation, it's our blackout now",
+						},
+						{
+							kind = "reach",
+							at = "gauntletEnd",
+							turrets = 4,
+							room = 2,
+							text = "Run the sparking cable hall",
+						},
+						{
+							kind = "boss",
+							enemy = "NullSentinel",
+							hpMult = 3.5,
+							adds = { "SneakBot", 2 },
+							script = "keeper",
+							text = "Beat the Warden draining the grid",
+							villainText = "Beat the Warden stealing our power",
+						},
+					},
+				},
 				steps = {
 					{ key = "incident:SignalJam", n = 2, text = "Clear 2 Signal Jam incidents" },
 					{ key = "kill:SneakBot", n = 15, text = "Defeat 15 Sneak Bots" },
 					{ key = "contract", n = 3, text = "Finish 3 contracts" },
-					{ key = "mission", n = 1, text = "Clear a mission" },
+					{ key = "op", n = 1, text = "This week's op: The Grid Thief" },
 				},
 			},
 			{
@@ -93,11 +157,36 @@ return {
 					{ who = { 1, 3 }, hero = "Hold the harbour.", villain = "Take the harbour." },
 				},
 				events = { TidalSurge = 4, HarbourFog = 3 },
+				op = {
+					name = "Wash-Up",
+					layout = "station",
+					waves = { { "SparkDrone", 4 }, { "BurglarBot", 4 }, { "SparkDrone", 5 } },
+					waveGap = 14,
+					steps = {
+						{
+							kind = "hold",
+							points = 3,
+							seconds = 12,
+							radius = 12,
+							text = "Hold the three flood gates",
+							villainText = "Hold the three gates while the crew loots",
+						},
+						{
+							kind = "boss",
+							enemy = "Captain",
+							hpMult = 3.5,
+							adds = { "BurglarBot", 2 },
+							script = "riot",
+							text = "Beat the tide crew's captain",
+							villainText = "Take the tide crew's captain down",
+						},
+					},
+				},
 				steps = {
 					{ key = "kill:Diver", n = 12, text = "Defeat 12 Divers" },
 					{ key = "find", n = 3, text = "Find 3 collection items" },
 					{ key = "incident", n = 8, text = "Clear 8 incidents" },
-					{ key = "taskForce", n = 1, text = "Clear a task force" },
+					{ key = "op", n = 1, text = "This week's op: Wash-Up" },
 				},
 			},
 			{
@@ -121,11 +210,27 @@ return {
 					},
 				},
 				events = { AirshipDrop = 4, MeteorShower = 2 },
+				op = {
+					name = "Crate Drop",
+					layout = "tower",
+					steps = {
+						{ kind = "reach", at = "top", text = "Climb to the drop zone" },
+						{
+							kind = "boss",
+							enemy = "Captain",
+							hpMult = 3.5,
+							adds = { "Interceptor", 2 },
+							script = "riot",
+							text = "Beat the freight boss",
+							villainText = "Beat the freight boss and keep the crates",
+						},
+					},
+				},
 				steps = {
 					{ key = "kill", n = 60, text = "Defeat 60 robots" },
 					{ key = "boss", n = 1, text = "Take part in a world boss fight" },
 					{ key = "contract", n = 3, text = "Finish 3 contracts" },
-					{ key = "mission", n = 1, text = "Clear a mission" },
+					{ key = "op", n = 1, text = "This week's op: Crate Drop" },
 				},
 			},
 			{
@@ -149,11 +254,38 @@ return {
 					},
 				},
 				events = { VaultBreach = 4, TrainHijack = 2 },
+				op = {
+					name = "The Inside Job",
+					layout = "dungeon",
+					steps = {
+						{
+							kind = "defeat",
+							squads = { { "BurglarBot", 6 } },
+							room = 1,
+							text = "Stop the vault crew",
+							villainText = "Beat the rival vault crew",
+						},
+						{
+							kind = "reach",
+							at = "gauntletEnd",
+							turrets = 5,
+							room = 2,
+							text = "Get through the vault's turret hall",
+						},
+						{
+							kind = "defeat",
+							squads = { { "BurglarBot", 4 }, { "BruteBot", 1 } },
+							room = 3,
+							text = "Clear the vault floor",
+							villainText = "Clear the vault floor, the cash is ours",
+						},
+					},
+				},
 				steps = {
 					{ key = "incident:VaultBreach", n = 2, text = "Clear 2 Vault Breach incidents" },
 					{ key = "incident:RobotHeist", n = 3, text = "Clear 3 Robot Heist incidents" },
 					{ key = "contract", n = 4, text = "Finish 4 contracts" },
-					{ key = "taskForce", n = 1, text = "Clear a task force" },
+					{ key = "op", n = 1, text = "This week's op: The Inside Job" },
 				},
 			},
 			{
@@ -173,11 +305,42 @@ return {
 					{ who = { 1, 3 }, hero = "Reopen the crossings.", villain = "Own the crossings." },
 				},
 				events = { BridgeSiege = 4, RobotRampage = 2 },
+				op = {
+					name = "Hold the Span",
+					layout = "station",
+					waves = { { "SparkDrone", 5 }, { "BruteBot", 2 }, { "SparkDrone", 5 } },
+					waveGap = 14,
+					steps = {
+						{
+							kind = "hold",
+							points = 3,
+							seconds = 12,
+							radius = 12,
+							text = "Hold the span's three supports",
+							villainText = "Hold the supports, the toll is ours",
+						},
+						{
+							kind = "break",
+							points = 3,
+							hits = 16,
+							guards = { "Turret", 2 },
+							text = "Smash the siege rams",
+						},
+						{
+							kind = "boss",
+							enemy = "BruteBot",
+							hpMult = 3.5,
+							adds = { "SparkDrone", 2 },
+							script = "drill",
+							text = "Beat the bridge breaker",
+						},
+					},
+				},
 				steps = {
 					{ key = "kill:BruteBot", n = 10, text = "Defeat 10 Brute Bots" },
 					{ key = "rescue", n = 12, text = "Get 12 citizens to safety" },
 					{ key = "incident", n = 8, text = "Clear 8 incidents" },
-					{ key = "mission", n = 1, text = "Clear a mission" },
+					{ key = "op", n = 1, text = "This week's op: Hold the Span" },
 				},
 			},
 			{
@@ -197,11 +360,26 @@ return {
 					{ who = { 1, 3 }, hero = "Own the skyline.", villain = "Own the skyline." },
 				},
 				events = { AirshipDrop = 2, StadiumLockdown = 2 },
+				op = {
+					name = "Skyline Sprint",
+					layout = "rooftops",
+					steps = {
+						{ kind = "reach", at = "contact", text = "Reach the signal on the roofs" },
+						{
+							kind = "chase",
+							enemy = "SneakBot",
+							hops = 10,
+							speed = 30,
+							text = "Catch the ambush scout",
+							villainText = "Catch the scout before it talks",
+						},
+					},
+				},
 				steps = {
 					{ key = "incident:RooftopChase", n = 3, text = "Clear 3 Rooftop Chase incidents" },
 					{ key = "incident:SkyAmbush", n = 2, text = "Clear 2 Sky Ambush incidents" },
 					{ key = "find", n = 3, text = "Find 3 collection items" },
-					{ key = "taskForce", n = 1, text = "Clear a task force" },
+					{ key = "op", n = 1, text = "This week's op: Skyline Sprint" },
 				},
 			},
 			{
@@ -225,11 +403,23 @@ return {
 					},
 				},
 				events = { RobotRampage = 3, MeteorShower = 2, ParadeGoneWrong = 2 },
+				op = {
+					name = "Encore",
+					layout = "tower",
+					steps = {
+						{ kind = "reach", at = "top", text = "Climb to the season's last stage" },
+						{
+							kind = "twin",
+							text = "Beat your own double",
+							villainText = "Beat the fake wearing your face",
+						},
+					},
+				},
 				steps = {
 					{ key = "kill", n = 100, text = "Defeat 100 robots" },
 					{ key = "boss", n = 2, text = "Take part in 2 world boss fights" },
 					{ key = "contest", n = 1, text = "Step on the stage in a costume contest" },
-					{ key = "taskForce", n = 1, text = "Clear a task force" },
+					{ key = "op", n = 1, text = "This week's op: Encore" },
 				},
 			},
 		},

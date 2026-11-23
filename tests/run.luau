@@ -8320,8 +8320,8 @@ test("Remade bosses: every boss has its meshes, weak points inside their hit sph
 		check(bodies == 1 and lamps == 1, id .. " has one objective body and one lamp")
 	end
 	check(
-		n == 7,
-		"all seven bosses (Rustjaw Prime, the Lumen Maw, the Leviathan Engine, the War-Frame and bosses-3's three) are remade"
+		n == 8,
+		"all eight bosses (Rustjaw Prime, the Lumen Maw, the Leviathan Engine, the War-Frame, bosses-3's three and Doctor Drizzle) are remade"
 	)
 	-- only the look changes: the bosses' hit spheres and numbers are the ones the fight was tuned with
 	check(Config.Boss.bosses.RustjawPrime.targets[5].id == "core", "Rustjaw's core target is unchanged")
@@ -8647,6 +8647,8 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./analytics_audit")({ test = test, check = check, Config = Config }); -- the Rogues File and the Journal's Badge Book, Mentor and Showdown tabs (own file, merges easily)
 (require :: any)("./rogues_test")({ test = test, check = check, Config = Config, placePath = process.args[1] });
 (require :: any)("./comic_art_test")({ test = test, check = check, Config = Config });
+(require :: any)("./act2_test")({ test = test, check = check, Config = Config });
+(require :: any)("./act3_test")({ test = test, check = check, Config = Config });
 (require :: any)("./hairfit_test")({ test = test, check = check, Config = Config }); -- the hair fit pass: explicit catalog picks
 (require :: any)("./fit_test")({ test = test, check = check, Config = Config }); -- pt-fit: pieces and weapons on Roblox's own body
 (require :: any)("./flow_test")({ test = test, check = check, Config = Config, place = process.args[1] }); -- fix-flow
@@ -11094,9 +11096,18 @@ do
 			check(Config.Enemies[st.enemy].fake ~= nil, where .. ": " .. st.enemy .. " is a famous fake")
 		end
 		if st.kind == "scene" then
+			-- (Act 2, 2026-11-22: a beat's lines may follow a pick, `when`: at least 2 whichever option was picked)
 			local lines = StoryPlan.sceneLines(st, side)
+			local fewest = math.huge
+			for o = 1, 2 do
+				local picks = {}
+				for c = 1, Config.Story.saveRoom.choices do
+					picks[c] = o
+				end
+				fewest = math.min(fewest, #StoryPlan.sceneLines(st, side, picks))
+			end
 			check(
-				#lines >= 2 and st.seconds >= 5 and st.seconds <= 20,
+				fewest >= 2 and st.seconds >= 5 and st.seconds <= 20,
 				where .. ": a 5 to 20 s beat with lines"
 			)
 			for _, line in lines do
@@ -11157,8 +11168,9 @@ do
 		end
 	)
 
-	-- one test per mission and side: playable in its pocket, and in a mixed party both sides play at once
-	for n = 2, 6 do
+	-- one test per mission and side: playable in its pocket, and in a mixed party both sides play at once (every
+	-- mission after the prologue: Act 2's too since 2026-11-22)
+	for n = 2, #S.missions do
 		for _, side in { "hero", "villain" } do
 			local m = S.missions[n]
 			local label = if side == "villain" then "the Syndicate" else "the Vigil"
@@ -12407,7 +12419,8 @@ do
 				step .. ": every CUT beat is a scene"
 			)
 		end
-		-- every mission camera beat: its own bit above the named ones, under 128, and 5 to 20 s
+		-- every mission camera beat: its own bit above the named ones, under 128 (missions 14 to 18: in
+		-- Cinema.lateBits, 208 to 237, never a named bit), and 5 to 20 s
 		local mb = {}
 		local n = 0
 		for num, m in Config.Story.missions do
@@ -12416,8 +12429,20 @@ do
 					if st.kind == "scene" then
 						local bit = CinemaPlan.sceneBit(Config, num, stage)
 						check(
-							bit ~= nil and bit >= Ci.missionBits.base and bit < 128,
+							bit ~= nil
+								and (
+									(bit >= Ci.missionBits.base and bit < 128)
+									or (num >= Ci.lateBits.from and bit >= Ci.lateBits.base and bit < 238)
+								),
 							"mission " .. num .. " stage " .. stage
+						)
+						check(
+							not CinemaPlan.namedBit(Config, bit :: number),
+							"a mission bit is not a named one"
+						)
+						check(
+							(bit :: number) < 240 or (bit :: number) > 249,
+							"never Lane B's side quest page bits"
 						)
 						check(not bits[bit :: number], "a mission bit never reuses a named one")
 						mb[bit :: number] = true
@@ -12434,9 +12459,17 @@ do
 			"stable bits"
 		)
 		check(
-			CinemaPlan.missionBit(Config, 14, 1) == nil and CinemaPlan.missionBit(Config, 2, 9) == nil,
+			CinemaPlan.missionBit(Config, 19, 1) == nil and CinemaPlan.missionBit(Config, 2, 9) == nil,
 			"range"
 		)
+		check(
+			CinemaPlan.missionBit(Config, 14, 1) == 208
+				and CinemaPlan.missionBit(Config, 18, 6) == 237
+				and CinemaPlan.missionBit(Config, 14, 7) == nil,
+			"Act 3's late bits (208 to 237)"
+		)
+		local late = CinemaPlan.missionBit(Config, Ci.lateBits.missions, Ci.lateBits.perMission) :: number
+		check(late < ProfileSchema.SEEN_WORDS * 32, "the late bits fit the save's seen set")
 		local maxBit =
 			CinemaPlan.missionBit(Config, Ci.missionBits.missions, Ci.missionBits.perMission) :: number
 		check(maxBit < ProfileSchema.SEEN_WORDS * 32, "every bit fits the save's seen set")
@@ -23396,6 +23429,15 @@ end
 -- the boss pass (2026-11-19, own file): boss animation, telegraphs, the surge wave and the Blackout; ONLY="Boss anim"
 (require :: any)("./boss_anim_test")({ test = test, check = check, Config = Config });
 (require :: any)("./bosses3_test")({ test = test, check = check, Config = Config, world = world });
+(require :: any)("./drizzle_test")({ test = test, check = check, Config = Config, world = world });
+-- evil twin parity (missions lane sweep 2026-11-22, Everything Left 695); ONLY="Twin parity" runs just these
+(require :: any)("./twin_parity_test")({ test = test, check = check, Config = Config });
+-- player bounties (missions lane sweep 2026-11-22, Everything Left 358, 491); ONLY="Bounty" runs just these
+(require :: any)("./bounty_test")({ test = test, check = check, Config = Config });
+-- the week's own op (missions lane sweep 2026-11-22, Everything Left 341); ONLY="Episode op" runs just these
+(require :: any)("./episode_op_test")({ test = test, check = check, Config = Config });
+-- the side quest creatures' own clips (missions lane sweep 2026-11-22, Everything Left 217); ONLY="Creature anim"
+(require :: any)("./creature_anim_test")({ test = test, check = check, Config = Config });
 -- pt-anims (nate's playtest 2026-11-19, own file): the upper-body layer, two-handed holds, robot and people clips;
 -- ONLY="PT anims" runs just these
 (require :: any)("./anims_pt_test")({ test = test, check = check, Config = Config });

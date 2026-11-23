@@ -404,6 +404,15 @@ return {
 			where = "World boss: the Old Quarry",
 			blurb = "A grumpy magma golem of quarry boulders. Mind the lava!",
 		},
+		-- Doctor Drizzle (2026-11-22; DRAFT name until nate OKs it)
+		{
+			boss = "DoctorDrizzle",
+			bit = 7,
+			gold = 15,
+			colors = { { 150, 162, 186 }, { 236, 70, 70 }, { 110, 200, 255 } },
+			where = "World boss: Brightwood Park",
+			blurb = "A mad weather scientist in a rain-cloud machine. Jump the flood!",
+		},
 	},
 	-- a gold page: the boss beaten in a fight at this level or higher (BossService's fight level, the Heroic
 	-- band's floor), as one of these tiers
@@ -482,6 +491,7 @@ return {
 			StormColossus = 132968893117258, -- bosses-3 (2026-11-20, DRAFT looks)
 			SwarmQueen = 86709755006155,
 			QuarryTitan = 70560735313072,
+			DoctorDrizzle = 118701027751989, -- Everything Left 250 (2026-11-22, DRAFT look)
 		},
 		gold = {
 			RustjawPrime = 133221914344474,
@@ -490,6 +500,7 @@ return {
 			StormColossus = 85879266068007,
 			SwarmQueen = 104157954337276,
 			QuarryTitan = 133382348338219,
+			DoctorDrizzle = 110548404005589,
 		},
 	},
 	firstBit = { robots = 16, fakes = 48, villains = 64, bosses = 1, gold = 9, milestones = 120 },

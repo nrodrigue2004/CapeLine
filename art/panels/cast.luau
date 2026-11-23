@@ -115,6 +115,8 @@ local OUTFIT = {
 local PEOPLE = PeopleLooks.SPEAKERS
 -- the same portrait as another key (one render)
 local ALIAS = { PatchRelay = "patch", LodestarGiver = "lodestar" }
+-- speakers who wear a side quest giver's portrait (Act 3, 2026-11-22: the unmasked Chairman is Duchess Vanta)
+local SPEAKER_ALIAS = { vanta = "Vanta" }
 
 local P = Config.Creator.palette
 local function pal(i: number?): any
@@ -203,6 +205,8 @@ local LATE_GIVERS = { "Rosa", "Tilly" }
 -- round 2 of the one-side chains (2026-11-22), after round 1's givers
 local LATE2 = { "superfan", "wrecker", "glitter" }
 local LATE2_GIVERS = { "Penny", "Juniper", "Roxy" }
+-- Act 2 missions 3 to 6 (2026-11-22): June Crane's recordings
+local LATE3 = { "june" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -210,8 +214,11 @@ end
 for _, k in LATE2 do
 	late[k] = true
 end
+for _, k in LATE3 do
+	late[k] = true
+end
 for k in Config.Story.guides.speakers do
-	if not late[k] then
+	if not late[k] and not SPEAKER_ALIAS[k] then
 		table.insert(keys, k)
 	end
 end
@@ -233,6 +240,9 @@ for k in Config.SideQuests.givers do
 end
 table.sort(keys)
 local aliases = {}
+for k, v in SPEAKER_ALIAS do
+	aliases[k] = v
+end
 for _, k in keys do
 	if ALIAS[k] then
 		aliases[k] = ALIAS[k]
@@ -263,6 +273,9 @@ for _, k in LATE2 do
 end
 for _, k in LATE2_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
+for _, k in LATE3 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
 end
 
 local panels = {}

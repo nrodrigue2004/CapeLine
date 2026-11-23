@@ -551,6 +551,7 @@ BOSS_VIEW = {  # the camera's yaw round the boss (degrees from its front), a lif
     "StormColossus": (28, 0.0, 0.9),
     "SwarmQueen": (30, 0.0, 1.0),
     "QuarryTitan": (26, 0.0, 0.75),
+    "DoctorDrizzle": (24, 0.0, 1.0),  # Everything Left 250 (2026-11-22, DRAFT look), in Bosses3.fbx
 }
 
 

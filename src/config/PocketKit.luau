@@ -264,6 +264,66 @@ return {
 			},
 			signs = { front = { text = "IRON HALL", board = "pkSignInk", ink = "pkSignRed" } },
 		},
+		-- The Archive (Act 2, 2026-11-22): Crane's private vault, stone walls, dark wood shelves, a steel ceiling
+		archive = {
+			backdrop = { kit = "Ashlar", tint = "pkIronStone", h = 44 },
+			trim = "craneNavy",
+			accent = "beaconGlow",
+			looks = {
+				["building:slate:ceiling"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:slate"] = { kit = "Ashlar", tint = "pkIronStone" },
+				["building:wood"] = { kit = "Planks", tint = "pkDojoDark" },
+				["plaza:slate"] = { kit = "Terrazzo" },
+				["plaza:sidewalk"] = { kit = "Tile", tint = "pkLabFloor" },
+				["prop:steel"] = METAL,
+				["prop:wood"] = { kit = "Planks", tint = "pkDojoWood" },
+			},
+			signs = { vault = { text = "CRANE ARCHIVE", board = "craneNavy", ink = "pkSignCream" } },
+		},
+		-- The Old Grounds: the Vigil's ruined training yard, packed dirt, cracked concrete and old brick
+		grounds = {
+			trim = "pkSteelDark",
+			accent = "beaconGlow",
+			looks = {
+				["plaza:rock"] = { kit = "Sand", tint = "pkPitSand" },
+				["plaza:slate:cylinder"] = { kit = "Concrete", tint = "pkPillar" },
+				["building:concrete"] = CONCRETE,
+				["building:brick"] = { kit = "Brickwork", tint = "pkIronBrick" },
+				["plaza:sidewalk"] = { kit = "Concrete", tint = "pkTunnelFloor" },
+				["prop:steel"] = METAL,
+				["prop:wood"] = { kit = "Planks", tint = "pkDriftwood" },
+				["prop:concrete"] = CONCRETE,
+			},
+			signs = { gate = { text = "OLD GROUNDS", board = "pkSignNavy", ink = "pkSignGold" } },
+		},
+		-- Act 3 (2026-11-22): Crane's Spark Vault, steel plate walls and floor, a dark steel ceiling, cell light
+		vault = {
+			backdrop = { kit = "SteelPlate", tint = "pkSteelDark", h = 40 },
+			trim = "craneNavy",
+			accent = "sparkGlow",
+			looks = {
+				["building:slate:ceiling"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:slate"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:steel"] = { kit = "SteelPlate" },
+				["plaza:steel"] = { kit = "Tile", tint = "pkLabFloor" },
+				["prop:steel"] = METAL,
+				["prop:glass"] = { mat = "Glass" },
+			},
+			signs = { gate = { text = "SPARK VAULT", board = "craneNavy", ink = "pkSignCream" } },
+		},
+		-- the summit of Crane Tower: concrete roof, steel pylons
+		core = {
+			trim = "pkSteelDark",
+			accent = "sparkGlow",
+			looks = {
+				["plaza:concrete"] = CONCRETE,
+				["plaza:slate:cylinder"] = { kit = "Tile", tint = "pkLabFloor" },
+				["building:concrete"] = CONCRETE,
+				["building:steel"] = { kit = "SteelPlate" },
+				["prop:steel"] = METAL,
+			},
+			signs = { lift = { text = "SUMMIT LIFT", board = "craneNavy", ink = "pkSignGold" } },
+		},
 		-- The Spark Pound, a Docks warehouse
 		pound = {
 			backdrop = { kit = "Warehouse", tint = "whTeal", h = 28 },

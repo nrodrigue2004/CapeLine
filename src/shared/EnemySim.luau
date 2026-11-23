@@ -192,6 +192,11 @@ export type Enemy = {
 	slams: number, -- slams so far (every Nth is a shockwave)
 	unmasked: boolean, -- its face has cracked
 	path: string?, -- an evil twin's power path
+	-- an evil twin's gap closer in its hero's mobility (cfg.travel; Everything Left 695): "wind" then "air"
+	tv: { [string]: any }?,
+	nextTravel: number?,
+	nextDodge: number?,
+	hurtAt: number?, -- the last hit that did damage (a twin's sidestep answers it)
 	-- knockback by move (nate's playtest 2026-11-19): a launch along an arc (EnemySim.launch), and a hero's hold
 	-- on it (Config.Throw.swing: grabbed while stunned, carried and swung; the server moves it)
 	launch: Launch?,
@@ -632,8 +637,18 @@ function EnemySim.spawn(sim: Sim, kind: string, x: number, y: number, z: number,
 end
 
 -- An evil twin that fights with a power path's moves (FakeRules.twinCfg); nil when the twin is switched off
-function EnemySim.spawnTwin(sim: Sim, path: string?, x: number, y: number, z: number, level: number?): Enemy?
-	return spawnWith(sim, "EvilTwin", FakeRules.twinCfg(sim.config, path), x, y, z, level)
+-- mob, wfam: its hero's mobility pick and held weapon's family (parity, Everything Left 695; FakeRules.twinCfg)
+function EnemySim.spawnTwin(
+	sim: Sim,
+	path: string?,
+	x: number,
+	y: number,
+	z: number,
+	level: number?,
+	mob: string?,
+	wfam: string?
+): Enemy?
+	return spawnWith(sim, "EvilTwin", FakeRules.twinCfg(sim.config, path, mob, wfam), x, y, z, level)
 end
 
 local function removeAt(sim: Sim, index: number)
@@ -781,6 +796,9 @@ function EnemySim.damage(
 		dealt = e.maxHealth / e.hitLife -- a story robot that takes a set number of hits
 	end
 	e.health -= dealt
+	if dealt > 0 then
+		e.hurtAt = sim.now
+	end
 	if attacker and not e.target then
 		e.target = attacker -- getting hit draws aggro
 	end
@@ -2682,7 +2700,11 @@ local function keepMedium(sim: Sim, e: Enemy, px: number, py: number, pz: number
 		if sim.water(e.x, e.y, e.z) then
 			e.y = sim.waterTop + 8 -- a land flyer skims the surface over a swimming hero
 		end
-	elseif sim.water(e.x, sim.waterTop + 1, e.z) and not sim.water(px, sim.waterTop + 1, pz) then
+	elseif
+		not (e.tv and e.tv.phase == "air") -- a twin's leap over the water lands past it (its spot is dry)
+		and sim.water(e.x, sim.waterTop + 1, e.z)
+		and not sim.water(px, sim.waterTop + 1, pz)
+	then
 		e.x, e.y, e.z = px, py, pz
 	end
 end
@@ -2803,6 +2825,196 @@ local function investigate(sim: Sim, e: Enemy, speed: number, canMove: boolean, 
 	return true
 end
 
+---------------------------------------------------------------------------
+-- An evil twin moves like its hero (Everything Left 695, Config.Enemies.EvilTwin.twin.mobility): a ground twin's
+-- gap closer in its hero's mobility (a swoop, a rush, a leap, a flip or a swing) and a sidestep after a hit.
+-- Every closer is telegraphed (a ring where it lands, or a lane for the rush) for its wind-up and flight, lands a
+-- hit only on a grounded hero in that ring, and leaves the twin open (stunned) for a moment after. No teleports:
+-- it travels the whole way along the arc every device draws from Enemy.Delta.
+---------------------------------------------------------------------------
+
+EnemySim.TRAVEL_KINDS = { swoop = 1, rush = 2, leap = 3, flip = 4, swing = 5 }
+
+local function travelEvent(sim: Sim, e: Enemy, tv: { [string]: any }, stage: number)
+	table.insert(sim.events, {
+		k = "travel",
+		e = e.id,
+		x = tv.fx,
+		y = tv.fy,
+		z = tv.fz,
+		tx = tv.tx,
+		ty = tv.ty,
+		tz = tv.tz,
+		stage = stage, -- 1 the wind-up, 2 the launch, 3 the landing
+		kind = EnemySim.TRAVEL_KINDS[tv.row.kind] or 1,
+		t = if stage == 1 then tv.row.wind else tv.row.air,
+	})
+end
+
+-- The flight along the arc (or the ground, rush) while "air"; lands and hits at its end. True while it travels.
+local function stepTravelAir(sim: Sim, e: Enemy, heroes: { Hero }): boolean
+	local tv = e.tv
+	if not tv or tv.phase ~= "air" then
+		return false
+	end
+	local row = tv.row
+	local u = math.clamp((sim.now - tv.t0) / math.max(row.air, 0.05), 0, 1)
+	local hh = halfHeight(e.cfg)
+	e.x = tv.fx + (tv.tx - tv.fx) * u
+	e.z = tv.fz + (tv.tz - tv.fz) * u
+	e.y = tv.fy + (tv.ty - tv.fy) * u + row.arc * 4 * u * (1 - u)
+	e.vx, e.vy, e.vz = 0, 0, 0
+	e.state = EnemySim.ATTACK
+	if u < 1 then
+		return true
+	end
+	e.tv = nil
+	e.y = sim.heightAt(e.x, e.z, tv.ty) + hh
+	local floor = e.y - hh
+	local reach = row.radius + sim.config.Enemies.melee.reach
+	for _, h in heroes do
+		if h.alive and not airborne(sim, h, 4) and math.abs(h.y - e.y) <= 8 then
+			local inside = if row.kind == "rush"
+				then segDist2(h.x, h.z, tv.fx, tv.fz, tv.tx, tv.tz) <= reach
+				else dist2(e.x, e.z, h.x, h.z) <= reach
+			if inside then
+				melee(sim, e, h, row.coeff, if row.stun then { cc = "stun", time = row.stun } else nil)
+			end
+		end
+	end
+	if row.kind ~= "rush" then
+		table.insert(sim.events, { k = "slam", e = e.id, x = e.x, y = floor, z = e.z, r = row.radius })
+	end
+	travelEvent(sim, e, tv, 3)
+	e.nextTravel = sim.now + row.every
+	e.nextMelee = math.max(e.nextMelee, sim.now + row.recover + 0.3)
+	if row.recover > 0 then
+		Status.apply(e.status, "stun", row.recover, sim.now) -- the opening: it lands and stands there, dazed
+	end
+	return true
+end
+
+-- The wind-up and the choice to travel (before the brain thinks). True while the twin is busy with it.
+local function twinTravel(sim: Sim, e: Enemy, target: Hero?, canMove: boolean): boolean
+	local row = e.cfg.travel
+	local now = sim.now
+	local tv = e.tv
+	if tv and tv.phase == "wind" then
+		if now > tv.t0 + 0.25 or not canMove then
+			e.tv = nil -- stunned or rooted past its launch: the ring has gone, so no landing without a warning
+			e.windupUntil = 0
+			e.nextTravel = now + row.every * 0.5
+			return false
+		end
+		e.state = EnemySim.ATTACK
+		if now >= tv.t0 then
+			tv.phase = "air"
+			tv.t0 = now
+			e.windupUntil = 0
+			travelEvent(sim, e, tv, 2)
+		end
+		return true
+	end
+	-- a sidestep after a hit (a flip or a blur), never into a wall
+	local dodge = e.cfg.dodge
+	if
+		dodge
+		and target
+		and canMove
+		and e.hurtAt
+		and now - e.hurtAt < 0.35
+		and now >= (e.nextDodge or 0)
+		and e.windupUntil == 0
+	then
+		e.nextDodge = now + dodge.every
+		local dx, dz = target.x - e.x, target.z - e.z
+		local l = math.max(1e-3, math.sqrt(dx * dx + dz * dz))
+		local sx, sz = -dz / l, dx / l
+		e.orbitDir = -e.orbitDir
+		for _, sign in { e.orbitDir, -e.orbitDir } do
+			local nx, nz = e.x + sx * sign * dodge.dist, e.z + sz * sign * dodge.dist
+			if groundClear(sim, e, sx * sign, sz * sign, dodge.dist) and clearStep(sim, e, nx, nz) then
+				local fx, fy, fz = e.x, e.y, e.z
+				e.x, e.z = nx, nz
+				e.y = sim.heightAt(nx, nz, fy) + halfHeight(e.cfg)
+				table.insert(
+					sim.events,
+					{ k = "dash", e = e.id, x = fx, y = fy, z = fz, tx = nx, ty = e.y, tz = nz }
+				)
+				break
+			end
+		end
+	end
+	if e.nextTravel == nil then
+		e.nextTravel = now + 1.5 -- a moment to read it first
+	end
+	if not target or not canMove or e.windupUntil > 0 or e.dmgMult == 0 or e.noDash or now < e.nextTravel then
+		return false
+	end
+	local d = dist2(e.x, e.z, target.x, target.z)
+	if d < row.min or d > row.max then
+		return false
+	end
+	local hh = halfHeight(e.cfg)
+	local fx, fy, fz = e.x, e.y, e.z
+	local ux, uz = (target.x - fx) / d, (target.z - fz) / d
+	local tx, tz = target.x - ux * row.short, target.z - uz * row.short
+	if row.kind == "rush" then
+		-- along the ground to its hero (and a little past), stopping at the first wall or the water
+		local r = bodyRadius(e)
+		local go = 0
+		local want = d + 4
+		while go + 1 <= want and clearStep(sim, e, fx + ux * (go + 1 + r), fz + uz * (go + 1 + r)) do
+			go += 1
+		end
+		if go < row.min * 0.5 then
+			e.nextTravel = now + 1
+			return false
+		end
+		tx, tz = fx + ux * go, fz + uz * go
+	end
+	local ty = sim.heightAt(tx, tz, target.y) + hh
+	if ty - fy > row.climb or sim.water(tx, sim.waterTop + 1, tz) then
+		e.nextTravel = now + 1.5 -- too high a roof or open water: it walks for now
+		return false
+	end
+	e.yaw = yawTo(tx - fx, tz - fz)
+	tv = {
+		phase = "wind",
+		row = row,
+		t0 = now + row.wind,
+		fx = fx,
+		fy = fy,
+		fz = fz,
+		tx = tx,
+		ty = ty,
+		tz = tz,
+	}
+	e.tv = tv
+	e.state = EnemySim.ATTACK
+	e.windupUntil = now + row.wind -- the device holds its wind-up pose
+	if row.kind == "rush" then
+		table.insert(sim.events, {
+			k = "warn",
+			e = e.id,
+			x = fx,
+			y = fy - hh,
+			z = fz,
+			r = dist2(fx, fz, tx, tz),
+			t = row.wind + row.air,
+			arc = math.deg(2 * math.atan(row.radius / math.max(1, dist2(fx, fz, tx, tz)))) * 2,
+			yaw = e.yaw,
+		})
+	else
+		table.insert(
+			sim.events,
+			{ k = "warn", e = e.id, x = tx, y = ty - hh, z = tz, r = row.radius, t = row.wind + row.air }
+		)
+	end
+	travelEvent(sim, e, tv, 1)
+	return true
+end
+
 local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	local now = sim.now
 	local st = e.status
@@ -2815,6 +3027,11 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 
 	-- launched by a hit, or held by a hero: no thinking until it lands or is let go
 	if e.launch or e.held then
+		e.tv = nil -- a twin knocked out of its leap drops it
+		return
+	end
+	-- an evil twin in the air on its gap closer flies on to its spot (a stun waits for the landing)
+	if e.tv and stepTravelAir(sim, e, heroes) then
 		return
 	end
 
@@ -2904,6 +3121,9 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 			alertTo(sim, e, target.id, target.quiet == true) -- a quiet hero it found calls its friends
 		end
 	elseif investigate(sim, e, speed, canMove, dt) then
+		return
+	end
+	if e.cfg.travel and twinTravel(sim, e, target, canMove) then
 		return
 	end
 	local ai = e.ai

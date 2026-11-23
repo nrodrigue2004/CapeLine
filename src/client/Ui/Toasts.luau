@@ -228,6 +228,7 @@ local URGENT = {
 	visit = true,
 }
 local ALERT = {
+	bounty = true, -- a bounty posted or raised (Everything Left 358)
 	saveDown = true,
 	secondWind = true,
 	revivedBy = true,
@@ -842,6 +843,22 @@ function Toasts.show(data: { [string]: any })
 		push("PVP ON: other flagged players can fight you", Color3.fromRGB(255, 120, 110), true)
 	elseif id == "pvpOff" then
 		push("PvP off", Kit.color.paper)
+	elseif id == "bounty" then
+		-- a bounty posted or raised on a flagged player (Everything Left 358): fixed text, a name and a price
+		local price = Kit.comma(tonumber(data.credits) or 0)
+		if data.you then
+			push(
+				"BOUNTY ON YOU: " .. price .. " Credits. Every flagged player can see it",
+				Kit.color.gold,
+				true,
+				5
+			)
+		else
+			push(
+				"BOUNTY: " .. string.upper(tostring(data.name or "")) .. " is worth " .. price,
+				Kit.color.gold
+			)
+		end
 	elseif id == "pvpRefused" then
 		local text = PVP_REASONS[data.reason or ""]
 		if text then

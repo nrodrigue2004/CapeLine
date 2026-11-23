@@ -423,6 +423,31 @@ function PvpRules.fameFor(config: any, action: string, side: string): number
 	return if type(v) == "number" then v else 0
 end
 
+-- A flagged player's bounty in Credits (Config.Pvp.bounty; 0: none): its PvP win streak, and for a villain its
+-- Infamy rank. Never on an unflagged player (PvP is opt-in).
+function PvpRules.bounty(config: any, flagged: boolean, streak: number, side: string?, rank: number): number
+	local b = P(config).bounty
+	if not b or not flagged then
+		return 0
+	end
+	local v = 0
+	if streak >= b.streakAt then
+		v += b.base + (streak - b.streakAt) * b.step
+	end
+	if side == "villain" and rank >= b.infamyRank then
+		v += b.infamy
+	end
+	return math.min(v, b.max)
+end
+
+-- What collecting a bounty pays: Credits and Fame, both cut by the win's anti-farming factor
+function PvpRules.bountyPay(config: any, bounty: number, factor: number): (number, number)
+	if bounty <= 0 or factor <= 0 then
+		return 0, 0
+	end
+	return math.floor(bounty * factor), math.floor(P(config).fame.bounty * factor)
+end
+
 -- Points to the next rank, or nil at the top
 function PvpRules.nextRank(config: any, points: number): number?
 	local ranks = P(config).fame.ranks

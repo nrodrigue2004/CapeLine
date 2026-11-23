@@ -1,7 +1,8 @@
 {
   "aliases": {
     "LodestarGiver": "lodestar",
-    "PatchRelay": "patch"
+    "PatchRelay": "patch",
+    "vanta": "Vanta"
   },
   "panels": [
     {
@@ -524,6 +525,115 @@
     },
     {
       "aspect": 2,
+      "caption": "Two kids: young Silas fixes an old radio in the garage. Little June hands him the wrong tools.",
+      "ground": [
+        90,
+        70,
+        60
+      ],
+      "index": 1,
+      "key": "juneOne.1",
+      "page": "juneOne",
+      "scene": "radio",
+      "sky": [
+        255,
+        214,
+        150
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "June's Spark flares for the first time and lights up the whole garage. Silas is amazed, and a little scared.",
+      "ground": [
+        90,
+        70,
+        60
+      ],
+      "index": 2,
+      "key": "juneOne.2",
+      "page": "juneOne",
+      "scene": "glow",
+      "sky": [
+        255,
+        250,
+        210
+      ],
+      "word": "FWOOM!"
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "The Vigil comes: a younger Lodestar offers to train her. Silas begs her not to go. She goes anyway, grinning.",
+      "ground": [
+        70,
+        80,
+        100
+      ],
+      "index": 3,
+      "key": "juneOne.3",
+      "page": "juneOne",
+      "scene": "vigil",
+      "sky": [
+        150,
+        190,
+        240
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained!\"",
+      "ground": [
+        200,
+        180,
+        150
+      ],
+      "index": 1,
+      "key": "juneTwo.1",
+      "page": "juneTwo",
+      "scene": "letters",
+      "sky": [
+        250,
+        236,
+        200
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "A rainy funeral. The Vigil says \"an accident in the field\" and nothing more.",
+      "ground": [
+        50,
+        55,
+        65
+      ],
+      "index": 2,
+      "key": "juneTwo.2",
+      "page": "juneTwo",
+      "scene": "funeral",
+      "sky": [
+        90,
+        100,
+        120
+      ]
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "Years later, Silas cuts the ribbon on Crane Industries: \"No more Sparks. No more accidents.\"",
+      "ground": [
+        80,
+        90,
+        110
+      ],
+      "index": 3,
+      "key": "juneTwo.3",
+      "page": "juneTwo",
+      "scene": "ribbon",
+      "sky": [
+        170,
+        200,
+        230
+      ]
+    },
+    {
+      "aspect": 2,
       "caption": "Ashgrove Labs paid volunteers to sit in the Kindler, a ring of light. Most felt nothing.",
       "ground": [
         90,
@@ -743,6 +853,24 @@
       ]
     },
     {
+      "aspect": 2.037940379403794,
+      "caption": "Far under the city, in a Crane lab nobody has found, one stolen Spark is still glowing.",
+      "ground": [
+        20,
+        20,
+        30
+      ],
+      "index": 1,
+      "key": "lastSpark.1",
+      "page": "lastSpark",
+      "scene": "lastspark",
+      "sky": [
+        12,
+        14,
+        24
+      ]
+    },
+    {
       "aspect": 2,
       "caption": "Years ago, the Crater was a busy city block.",
       "ground": [
@@ -814,6 +942,61 @@
         70,
         80,
         110
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Lodestar gives the shield every last bit of his Spark.",
+      "ground": [
+        60,
+        60,
+        80
+      ],
+      "index": 1,
+      "key": "lodestarLight.1",
+      "page": "lodestarLight",
+      "scene": "sacrifice",
+      "sky": [
+        255,
+        230,
+        160
+      ],
+      "word": "FWAAASH!"
+    },
+    {
+      "aspect": 2,
+      "caption": "For a moment he is as bright as June was. Then the shield breaks.",
+      "ground": [
+        60,
+        60,
+        80
+      ],
+      "index": 2,
+      "key": "lodestarLight.2",
+      "page": "lodestarLight",
+      "scene": "glow",
+      "sky": [
+        200,
+        230,
+        255
+      ]
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "When the light fades, only his star is left, still warm.",
+      "ground": [
+        50,
+        50,
+        70
+      ],
+      "index": 3,
+      "key": "lodestarLight.3",
+      "page": "lodestarLight",
+      "scene": "emblem",
+      "sky": [
+        40,
+        44,
+        70
       ]
     },
     {
@@ -1335,6 +1518,116 @@
     },
     {
       "aspect": 2,
+      "caption": "The broadcast ends. The whole city is talking about the Vigil.",
+      "ground": [
+        30,
+        30,
+        40
+      ],
+      "index": 1,
+      "key": "stolenLight.1",
+      "page": "stolenLight",
+      "scene": "tv",
+      "sky": [
+        40,
+        40,
+        70
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "Across town, every light in a Crane lab flickers at once.",
+      "ground": [
+        30,
+        30,
+        40
+      ],
+      "index": 2,
+      "key": "stolenLight.2",
+      "page": "stolenLight",
+      "scene": "lab",
+      "sky": [
+        30,
+        50,
+        80
+      ],
+      "word": "VMMMM!"
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "Silas Crane walks out, glowing with a Spark that was never his.",
+      "ground": [
+        25,
+        25,
+        35
+      ],
+      "index": 3,
+      "key": "stolenLight.3",
+      "page": "stolenLight",
+      "scene": "glowing",
+      "sky": [
+        20,
+        30,
+        60
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "The Spark Vault's door swings shut. Silas Crane is on the wrong side of it.",
+      "ground": [
+        40,
+        40,
+        55
+      ],
+      "index": 1,
+      "key": "syndicateEnd.1",
+      "page": "syndicateEnd",
+      "scene": "vaultdoor",
+      "sky": [
+        40,
+        50,
+        80
+      ],
+      "word": "KA-CHUNK!"
+    },
+    {
+      "aspect": 2,
+      "caption": "Duchess Vanta takes his chair at the top of the tower.",
+      "ground": [
+        40,
+        40,
+        55
+      ],
+      "index": 2,
+      "key": "syndicateEnd.2",
+      "page": "syndicateEnd",
+      "scene": "duchess",
+      "sky": [
+        70,
+        30,
+        90
+      ]
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "Over the city, the tower's sign lights up for its new owners.",
+      "ground": [
+        30,
+        30,
+        40
+      ],
+      "index": 3,
+      "key": "syndicateEnd.3",
+      "page": "syndicateEnd",
+      "scene": "tower",
+      "sky": [
+        30,
+        20,
+        50
+      ]
+    },
+    {
+      "aspect": 2,
       "caption": "Long ago Velmara stood in the sun, a city of bronze towers by the bay.",
       "ground": [
         210,
@@ -1482,6 +1775,43 @@
       "word": "GLUG!"
     },
     {
+      "aspect": 0.9756097560975611,
+      "caption": "On the roofs of Old Town, the Chairman lifts the mask that nobody has ever seen under.",
+      "ground": [
+        60,
+        40,
+        50
+      ],
+      "index": 1,
+      "key": "vantaMask.1",
+      "page": "vantaMask",
+      "scene": "unmask",
+      "sky": [
+        40,
+        20,
+        50
+      ]
+    },
+    {
+      "aspect": 0.9756097560975611,
+      "caption": "Duchess Vanta. The Opal Room's queen ran the Syndicate all along.",
+      "ground": [
+        60,
+        40,
+        50
+      ],
+      "index": 2,
+      "key": "vantaMask.2",
+      "page": "vantaMask",
+      "scene": "duchess",
+      "sky": [
+        70,
+        30,
+        90
+      ],
+      "word": "GASP!"
+    },
+    {
       "aspect": 2,
       "caption": "For twelve years Lodestar and Vesper kept Brightharbor's night sky safe.",
       "ground": [
@@ -1552,6 +1882,61 @@
         255,
         200,
         230
+      ]
+    },
+    {
+      "aspect": 2,
+      "caption": "The stolen Sparks pour out of Crane and streak home across the city.",
+      "ground": [
+        70,
+        70,
+        90
+      ],
+      "index": 1,
+      "key": "vigilEnd.1",
+      "page": "vigilEnd",
+      "scene": "spark",
+      "sky": [
+        200,
+        240,
+        255
+      ],
+      "word": "WHOOSH!"
+    },
+    {
+      "aspect": 2,
+      "caption": "What is left is just Silas: no Spark, no suit, very tired.",
+      "ground": [
+        70,
+        70,
+        90
+      ],
+      "index": 2,
+      "key": "vigilEnd.2",
+      "page": "vigilEnd",
+      "scene": "arrest",
+      "sky": [
+        120,
+        140,
+        180
+      ]
+    },
+    {
+      "aspect": 4.39766081871345,
+      "caption": "At sunrise the Vigil walks him down the tower steps, and the city watches.",
+      "ground": [
+        80,
+        80,
+        100
+      ],
+      "index": 3,
+      "key": "vigilEnd.3",
+      "page": "vigilEnd",
+      "scene": "city",
+      "sky": [
+        255,
+        200,
+        150
       ]
     },
     {
@@ -6411,6 +6796,37 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        60,
+        100
+      ],
+      "color": [
+        255,
+        230,
+        140
+      ],
+      "extras": {},
+      "face": {
+        "asset": 12145366,
+        "image": 12145059,
+        "name": "Freckled Grin"
+      },
+      "hair": {
+        "asset": 5945436918.0,
+        "name": "Light Brown Ethereal Hairstyle"
+      },
+      "key": "june",
+      "name": "JUNE CRANE",
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "radio"
     }
   ],
   "villains": [

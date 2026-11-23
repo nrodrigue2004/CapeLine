@@ -35,6 +35,7 @@ local IncidentService = require(script.Parent.IncidentService)
 local MissionService = require(script.Parent.MissionService)
 local PlotService = require(script.Parent.PlotService) -- EL 487: the weekly villain plot counts the same keys
 local TaskForceService = require(script.Parent.TaskForceService)
+local SquadService = require(script.Parent.SquadService)
 
 local PassService = {}
 
@@ -99,6 +100,8 @@ local function sendState(player: Player, claimed: { number }?)
 			theme = ep.theme,
 			panels = ep.panels,
 			steps = steps,
+			op = if ep.op then ep.op.name else nil,
+			opFloor = E.opFloor,
 			done = PassRules.episodeDone(ep, profile.episode),
 			intro = profile.episode.intro ~= profile.episode.week,
 			endsAt = PassRules.weekEnds(os.time()),
@@ -201,6 +204,37 @@ local function seen(player: Player)
 	end
 end
 
+-- PLAY THIS WEEK'S OP (Everything Left 341): the episode's own mission, with squadmates standing near
+local function playOp(player: Player)
+	local profile = DataService.get(player)
+	local hero = HeroService.get(player)
+	if not profile or not hero then
+		return
+	end
+	local ep, e = roll(profile)
+	if hero.level < E.opFloor then
+		Net.fire("Toast", player, { id = "missionRefused", reason = "level" })
+		return
+	end
+	local m = PassRules.opMission(Config, ep, e, hero.level)
+	if not m then
+		return
+	end
+	local players = { player }
+	local at = HeroService.position(hero)
+	for _, p in SquadService.mates(player) do
+		local h = HeroService.get(p)
+		local b = h and HeroService.position(h)
+		if at and b and (at - b).Magnitude <= E.opNear then
+			table.insert(players, p)
+		end
+	end
+	local ok, why = MissionService.enterCustom(players, m)
+	if not ok then
+		Net.fire("Toast", player, { id = "missionRefused", reason = why })
+	end
+end
+
 local function playerOf(heroId: number?): Player?
 	local hero = heroId and HeroService.byId(heroId)
 	return hero and hero.player or nil
@@ -212,6 +246,7 @@ function PassService.init()
 	end)
 	Net.on("PassClaim", claim)
 	Net.on("EpisodeSeen", seen)
+	Net.on("EpisodeOp", playOp)
 	DataService.Loaded:Connect(function(player: Player, profile: any)
 		roll(profile)
 		task.delay(6, function()
@@ -242,6 +277,9 @@ function PassService.init()
 		end
 	end)
 	MissionService.Cleared:Connect(function(player: Player, _num: any, info: any)
+		if info and info.op then
+			PassService.count(player, "op") -- the week's own op (Everything Left 341)
+		end
 		if not (info and info.taskForce) then
 			PassService.xp(player, P.xp.mission, "mission", "mission")
 			PassService.count(player, "mission")

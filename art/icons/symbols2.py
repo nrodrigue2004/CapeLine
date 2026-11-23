@@ -698,6 +698,24 @@ def _k_titan(S, p):
     S.circle(60, 36, 4, p["y"])
 
 
+@sym("k_drizzle")
+def _k_drizzle(S, p):
+    # Doctor Drizzle (Everything Left 250, 2026-11-22, DRAFT): a red and white umbrella over his rain cloud, drops
+    dome = [(50 + 40 * math.cos(math.radians(a)), 40 - 30 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+    S.poly(dome, p["r"])
+    S.group()
+    for a0 in (45, 135):
+        wedge = [(50, 40)] + [(50 + 40 * math.cos(math.radians(a)), 40 - 30 * math.sin(math.radians(a)))
+                              for a in range(a0 - 16, a0 + 17, 4)]
+        S.poly(wedge, p["w"])
+    S.group().line([(50, 6), (50, 12)], 4, p["y"])
+    S.line([(50, 40), (50, 54)], 4, p["y"])
+    cloud(S, p, 50, 64, 1.0, p["s"])
+    S.group()
+    for x, y in ((30, 88), (50, 92), (70, 88)):
+        S.poly([(x, y - 9), (x + 5, y), (x, y + 5), (x - 5, y)], p["c"])
+
+
 @sym("k_giver")
 def _k_giver(S, p):
     S.poly([(14, 18), (86, 18), (86, 64), (48, 64), (30, 84), (32, 64), (14, 64)], p["w"])

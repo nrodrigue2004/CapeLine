@@ -74,6 +74,8 @@ return {
 		heroic = { text = "HEROIC INCIDENT NEARBY", juice = "rally" },
 		-- a boss's opening (the prologue's Skylance stuck or dizzy, nate 2026-11-22): a big readable cue on phones too
 		bossOpen = { text = "SHE'S OPEN: HIT HER NOW!", juice = "rally" },
+		-- a story mission boss's opening (Act 2's boss-lite fights, 2026-11-22): the same cue, any boss
+		storyOpen = { text = "IT'S OPEN: HIT IT NOW!", juice = "rally" },
 		nestCleared = { text = "NEST CLEARED!", juice = "revive" },
 		leaderDown = { text = "LEADER DOWN: THE WARBAND SCATTERS!", juice = "revive" },
 		found = { text = "FOUND IT!", juice = "reveal" },

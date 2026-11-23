@@ -177,7 +177,7 @@ function CinemaPlan.bit(Config: any, id: string): number?
 end
 
 -- Is this bit in a named scene's range? 0 up to the missions' base, then Cinema.extraBits (120 to 127, above
--- the missions') and Cinema.wideBits (128 to 255, the seen set's second half since save v12)
+-- the missions') and Cinema.wideBits (128 to 255, the seen set's second half since save v12, less lateBits)
 function CinemaPlan.namedBit(Config: any, bit: number): boolean
 	local C = Config.Cinema
 	if type(bit) ~= "number" or bit % 1 ~= 0 then
@@ -185,6 +185,10 @@ function CinemaPlan.namedBit(Config: any, bit: number): boolean
 	end
 	if bit >= 0 and bit < C.missionBits.base then
 		return true
+	end
+	local L = C.lateBits
+	if L and bit >= L.base and bit < L.base + (L.missions - L.from + 1) * L.perMission then
+		return false -- (Act 3) the later missions' camera beats
 	end
 	for _, x in { C.extraBits, C.wideBits } do
 		if x ~= nil and bit >= x.from and bit <= x.to then
@@ -197,6 +201,14 @@ end
 -- The bit of a mission stage's camera beat, or nil outside the range
 function CinemaPlan.missionBit(Config: any, num: number, stage: number): number?
 	local M = Config.Cinema.missionBits
+	local L = Config.Cinema.lateBits
+	if L and num >= L.from and num <= L.missions then
+		-- (Act 3) the later missions' beats, from lateBits.base
+		if stage < 1 or stage > L.perMission then
+			return nil
+		end
+		return L.base + (num - L.from) * L.perMission + (stage - 1)
+	end
 	if num < 1 or num > M.missions or stage < 1 or stage > M.perMission then
 		return nil
 	end

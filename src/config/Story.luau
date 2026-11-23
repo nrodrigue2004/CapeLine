@@ -978,6 +978,1376 @@ local LINE_AFTER = {
 		},
 	},
 }
+-- Act 2 missions 3 to 6 (nate's lore "Act 2 draft, The Past", missions 3-6; Everything Left 303 and 307, 2026-11-22).
+-- The twist: Crane's little sister Juniper ("June") died when her Spark overloaded while Lodestar trained her. June's
+-- flashback pages are the lore doc's approved panels (2026-11-19, word for word in Config.Cinema.comic.pages juneOne
+-- and juneTwo); the Old Grounds' hologram replay is the accident itself (the doc: "players see it as the hologram
+-- replay"). Lodestar's sacrifice is set up for Act 3 (his lines in Confession and Stolen Light), never played here.
+-- Every line below is DRAFT (Claude's words, nate to approve); the choices are the doc's draft rows 2-3 to 2-6.
+
+-- The Archive: Crane's private archive under his Uptown offices (a sealed vault, so it keeps a pocket)
+local ARCHIVE_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "vault",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "Crane's private archive, three floors under his Uptown offices. If he had a sister, she's in here.",
+		},
+		{
+			at = 5.5,
+			who = "patch",
+			hero = "I can crack her file, but I need a relay in the reading room and time. Get me in there.",
+			villain = "The Chairman wants every page Crane keeps on that sister. Leverage, he says. Get in.",
+		},
+		{
+			at = 10.5,
+			who = "crane",
+			text = "Visitors in my archive? These are private memories. Leave them alone.",
+		},
+	},
+}
+local ARCHIVE_PAGE_ONE = {
+	kind = "scene",
+	seconds = 17,
+	focus = "console",
+	comic = "juneOne", -- June's flashback, pages 1 to 3 (Config.Cinema.comic.pages)
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "Opening it. There are drawings in here. Like a comic somebody made for her.",
+		},
+		{ at = 11, who = "crane", text = "...Put that down. That was hers." },
+	},
+}
+local ARCHIVE_KEEPER = {
+	kind = "boss",
+	enemy = "NullSentinel", -- the archive's Keeper: a Warden with the keeper script on top
+	hpMult = 3.5,
+	adds = { "SparkDrone", 2 },
+	script = "keeper", -- telegraphs and openings (Config.Story.bossScripts, Shared.FakeBoss)
+	text = "Beat the archive's Keeper",
+	villainText = "Scrap the archive's Keeper",
+	radio = {
+		{
+			who = "patch",
+			hero = "The archive's Keeper woke up! When it rushes and sticks in the shelves, that's your opening!",
+			villain = "The Keeper wants your copies back. When it rushes and gets stuck, smash it!",
+		},
+	},
+	-- what the boss's voice says at each phase break (MissionTalk "shout")
+	shouts = {
+		[2] = { who = "crane", text = "Those are my memories. You don't get to read them." },
+		[3] = { who = "crane", text = "Keeper! Burn every page if you have to!" },
+	},
+}
+local ARCHIVE_PAGE_TWO = {
+	kind = "scene",
+	seconds = 17,
+	focus = "console",
+	comic = "juneTwo", -- pages 4 to 6
+	lines = {
+		{ at = 0.5, who = "patch", text = "The rest of it. Her letters home. Then... a funeral." },
+		{
+			at = 11,
+			who = "patch",
+			hero = "'An accident in the field.' That's all the Vigil ever said. And Old Star signed it.",
+			villain = "'An accident in the field.' Signed by the Vigil. Signed by Lodestar himself.",
+		},
+	},
+}
+local ARCHIVE_AFTER = {
+	kind = "scene",
+	seconds = 13,
+	focus = "console",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 9, 1 },
+			text = "Sending it to Old Star now. ...He went quiet. Then he said: 'The Old Grounds. Tonight.'",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 9, 2 },
+			text = "Okay. We keep it to ourselves, for now. But one place keeps coming up in it: the Old Grounds.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 9, 1 },
+			text = "June Crane's file. The one soft spot Crane has, in my hand. Well done.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "villain",
+			when = { 9, 2 },
+			text = "One copy for the Chairman, one under your mattress. Dangerous. Smart, but dangerous.",
+		},
+		{
+			at = 6.5,
+			who = "crane",
+			text = "You've read about my sister. Now go and see where she died. The Old Grounds remember.",
+		},
+	},
+}
+
+-- The Old Grounds: the Vigil's abandoned training grounds, where it happened (a ruined yard far out of town: a
+-- pocket). Crane's machines replay the lesson as a hologram while the party fights through the ruins.
+local GROUNDS_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "gate",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "The Vigil's old training grounds. Closed for years. Crane's robots got here first.",
+		},
+		{
+			at = 5.5,
+			who = "patch",
+			hero = "His machines are playing something back. Holograms. Of that day, I think.",
+			villain = "Crane's machines are playing old footage. Footage the Chairman would pay a lot for.",
+		},
+		{
+			at = 10.5,
+			who = "crane",
+			text = "Welcome to the Old Grounds. Watch closely. This is where the Vigil made me.",
+		},
+	},
+}
+local GROUNDS_GATE = {
+	kind = "defeat",
+	squads = { { "BurglarBot", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
+	at = "gate",
+	text = "Fight through the ruined gate",
+	villainText = "Smash Crane's robots at the gate",
+	radio = {
+		{
+			who = "patch",
+			hero = "Robots at the gate! Clear them out and we can get in.",
+			villain = "Crane's robots at the gate. Make some noise. Nobody's here to hear it.",
+		},
+	},
+}
+local GROUNDS_DRONE = {
+	kind = "chase",
+	enemy = "SparkDrone",
+	hops = 6,
+	speed = 22,
+	text = "Catch the drone carrying the end of the recording",
+	villainText = "Catch the drone before it beams the footage to Crane",
+	radio = {
+		{
+			who = "patch",
+			hero = "That drone has the end of the recording! Don't let it get away!",
+			villain = "That drone's sending everything back to Crane. Knock it out of the sky!",
+		},
+	},
+}
+-- the hologram replay of the overload (Fx.StoryFx draws it at `holo`: young Lodestar and June in blue light, her
+-- Spark swelling to a white flash; a cartoon burst of light, nobody hurt on screen). The recording's own lines.
+local GROUNDS_REPLAY = {
+	kind = "scene",
+	seconds = 19,
+	focus = "ring",
+	holo = "ring",
+	lines = {
+		{
+			at = 0.5,
+			who = "lodestar",
+			text = "(recording) Again, June. Harder. The city needs heroes who never stop.",
+		},
+		{
+			at = 4.5,
+			who = "june",
+			text = "(recording) Star, it's too much today. Something's wrong. It's too bright!",
+		},
+		{
+			at = 8.5,
+			who = "lodestar",
+			text = "(recording) Push through it! You're the strongest I've ever trained!",
+		},
+		{ at = 12, who = "june", text = "(recording) STAR!" },
+		{
+			at = 15,
+			who = "patch",
+			hero = "...Her Spark overloaded. And he was the one pushing her.",
+			villain = "Her Spark overloaded, and Lodestar pushed her into it. Now THAT is a secret.",
+		},
+	},
+}
+local GROUNDS_DRILL = {
+	kind = "boss",
+	enemy = "BruteBot", -- the grounds' old training robot, rewired by Crane
+	hpMult = 4,
+	adds = { "Interceptor", 2 },
+	script = "drill",
+	text = "Beat the old training robot Crane rewired",
+	villainText = "Scrap the old training robot",
+	radio = {
+		{
+			who = "patch",
+			hero = "The grounds' old drill robot! Its fist quake runs down a line. Sidestep it, then hit it while it's stuck!",
+			villain = "Big old training robot, rewired by Crane. Dodge the quake line, then wreck it while its fist is stuck!",
+		},
+	},
+	shouts = {
+		[2] = { who = "crane", text = "Again. Harder. Isn't that how the Vigil trains?" },
+		[3] = { who = "crane", text = "Don't stop now. Heroes never stop, remember?" },
+	},
+}
+local GROUNDS_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "ring",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 10, 1 },
+			text = "Got the whole record. Proof of what really happened. ...I wish I didn't have it.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 10, 2 },
+			text = "It's dark. The robots stopped. The record's gone, but we saw it. We can't unsee it.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 10, 1 },
+			text = "Old Vigil Spark tech, in Syndicate hands. Today is a good day.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 10, 2 },
+			text = "Wrecked. Crane gets nothing. Neither do we. Tidy, I suppose.",
+		},
+		{
+			at = 5.5,
+			who = "lodestar",
+			hero = "You saw it. All of it. Come to the park tomorrow night, by the old stone. I owe you the truth.",
+			villain = "So you saw. Then you know what I am. The park, tomorrow night. Even you deserve the truth.",
+		},
+		{ at = 11.5, who = "patch", text = "Old Star? ...He's gone. He just walked off into the dark." },
+	},
+}
+
+-- Confession: Lodestar admits everything at the old stone in Brightwood Park (on the map: the Great Lawn)
+local CONFESS_OPEN = {
+	kind = "scene",
+	seconds = 13,
+	focus = "memorial",
+	lodestar = "memorial",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			hero = "Brightwood Park, by the old stone. Old Star's already here. He hasn't moved in an hour.",
+			villain = "Brightwood Park. The old hero asked for you. Alone. I'm listening in anyway.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			text = "Thank you for coming. What I have to say is long overdue.",
+		},
+	},
+}
+local CONFESS_TALK = {
+	kind = "talk",
+	at = "memorial",
+	who = "lodestar",
+	npc = "lodestar",
+	text = "Hear Lodestar out",
+	villainText = "Hear the old hero's confession",
+	lines = {
+		{
+			who = "lodestar",
+			text = "June Crane was my student. The brightest Spark I ever trained. And the kindest.",
+		},
+		{
+			who = "lodestar",
+			text = "I pushed her. Every day, harder. I thought pressure was how you made a hero.",
+		},
+		{
+			who = "lodestar",
+			text = "Her Spark grew past what she could hold. I saw it happening. I told her to keep going.",
+		},
+	},
+}
+local CONFESS_TRUTH = {
+	kind = "scene",
+	seconds = 16,
+	focus = "memorial",
+	lodestar = "memorial",
+	lines = {
+		{
+			at = 0.5,
+			who = "lodestar",
+			text = "It wasn't an accident in the field. It was me. I took Silas Crane's sister from him.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			text = "The Vigil buried it to save its name, and I let them. Every machine he builds starts with me.",
+		},
+		{
+			at = 11.5,
+			who = "patch",
+			hero = "...Old Star. Why didn't you ever tell us?",
+			villain = "Crane's whole war is grief. And the old hero just handed you the reason.",
+		},
+	},
+}
+local CONFESS_DRONE = {
+	kind = "chase",
+	enemy = "Interceptor",
+	hops = 6,
+	speed = 22,
+	text = "Catch the drone that recorded Lodestar's confession",
+	villainText = "Catch the drone before Crane gets your leverage",
+	radio = {
+		{
+			who = "patch",
+			hero = "A hunter drone recorded everything Old Star said! Stop it before it reaches Crane!",
+			villain = "That drone recorded the confession. Your leverage is flying away. Catch it!",
+		},
+	},
+}
+-- the setup for Act 3 (lore "More decisions": Lodestar gives up his own Spark in The Core): his promise only
+local CONFESS_AFTER = {
+	kind = "scene",
+	seconds = 16,
+	focus = "memorial",
+	lodestar = "memorial",
+	lines = {
+		{
+			at = 0.5,
+			who = "lodestar",
+			side = "hero",
+			when = { 11, 1 },
+			text = "You're staying? ...Then I'll spend whatever I have left making this right.",
+		},
+		{
+			at = 0.5,
+			who = "lodestar",
+			side = "hero",
+			when = { 11, 2 },
+			text = "I understand. Take the time you need. The Vigil's door stays open, even if mine shouldn't.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 11, 1 },
+			text = "We keep it quiet. A secret like that is worth more every day nobody hears it.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "villain",
+			when = { 11, 2 },
+			text = "You leaked it to the news? ...It's on every channel. Crane didn't even have to lift a finger.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			hero = "If it ever comes to it, I have one thing left to give him. My own Spark. Remember that.",
+			villain = "When Crane comes for me, I'll pay him what I owe. All of it. My Spark too, if it takes that.",
+		},
+		{ at = 11.5, who = "patch", text = "...Old Star, don't talk like that. Please." },
+	},
+}
+
+-- Stolen Light (the act's end): Crane tells the whole city on every screen from Crane's Hero Hall plaza, where the
+-- Ceremony was; the crowd turns on the Vigil. Cliffhanger: Crane walks out of a lab glowing with his first stolen
+-- Spark (a comic page, Config.Cinema.comic.pages.stolenLight), then the Act 2 ending broadcast.
+local LIGHT_OPEN = {
+	kind = "scene",
+	seconds = 19,
+	focus = "screen",
+	lines = {
+		{
+			at = 0.5,
+			who = "crane",
+			text = "Brightharbor. Tonight you deserve the truth about the heroes you cheer for.",
+		},
+		{
+			at = 5,
+			who = "crane",
+			text = "Years ago the Vigil trained my little sister, June. Their best hero pushed her until her Spark gave out.",
+		},
+		{
+			at = 10.5,
+			who = "crane",
+			text = "They called it an accident. They lied to you. And Lodestar still leads them.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			hero = "He's telling the whole city. The crowd's turning on us. On Old Star.",
+			villain = "The whole city just turned on the Vigil. Sweet, sweet chaos. Time to work.",
+		},
+	},
+}
+local LIGHT_RIOT = {
+	kind = "boss",
+	enemy = "Captain", -- Crane's riot captain, with the riot script on top
+	hpMult = 4.5,
+	adds = { "ShieldBearer", 2 },
+	script = "riot",
+	text = "Beat Crane's riot captain",
+	villainText = "Smash Crane's riot captain",
+	radio = {
+		{
+			who = "patch",
+			hero = "Riot captain! When it shield-rushes and wedges in the floor, that's your opening. Hit it hard!",
+			villain = "Riot captain, loud and proud. Dodge the shield rush, then smash it while it's wedged!",
+		},
+	},
+	shouts = {
+		[2] = { who = "crane", text = "Look at them, Brightharbor. Your heroes, brawling in the street." },
+		[3] = { who = "crane", text = "Enough. I don't need the screens anymore." },
+	},
+}
+local LIGHT_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "screen",
+	lodestar = "backstage",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 12, 1 },
+			text = "The drone was empty! A decoy. Crane was never in it. So where IS he?",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 12, 2 },
+			text = "The crowd's safe. A few of them even said thank you. Quietly. ...Where did Crane go?",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 12, 1 },
+			text = "Lab plans and an address. Crane's been building something for himself. Find out what.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 12, 2 },
+			text = "Our member walks free. Loyalty, on a night like this. The Syndicate remembers.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			hero = "Let them boo me. They're right to. But when Crane comes, I'll be the one standing in front.",
+			villain = "The city wants my head. Fair. But when Crane comes for real, stay behind me. Not beside.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			text = "Wait. Something's lighting up on the edge of town. That's a Crane lab. Look!",
+		},
+	},
+}
+local LIGHT_CLIFF = {
+	kind = "scene",
+	seconds = 15,
+	focus = "screen",
+	comic = "stolenLight", -- the cliffhanger page
+	lines = {
+		{
+			at = 0.5,
+			who = "crane",
+			text = "Ten years I studied what took her from me. Tonight I finally understand it.",
+		},
+		{ at = 8.5, who = "crane", text = "No more Sparks? No. One more. Mine." },
+	},
+}
+
+-- Act 3, "Become One" (nate's lore "Act 3 draft, Become One", approved 2026-11-19; Everything Left 304, 254, 255, 308,
+-- 309, 310, 2026-11-22). Sparks vanish into Crane's Spark Vault; the Vigil and the Syndicate meet in a truce and the
+-- Chairman's mask comes off (Duchess Vanta, the Syndicate's own reveal); Crane switches on every fake in the city;
+-- Radiant, Bulwark and Skylance come back upgraded as Hero Hall's gatekeepers; Lodestar gives his own Spark to break
+-- Crane's shield at the core (he is gone from the HQ after); Crane fights in a body of stolen powers (stolen light, the
+-- Spark cells, the overload) and each side gets its own ending (Vigil: arrested, human again; Syndicate: locked in his
+-- own Spark Vault, his tower taken), both closing on one stolen Spark still glowing. Every line below is DRAFT
+-- (Claude's words, nate to approve); the choices are the doc's draft rows 3-1 to 3-6.
+
+-- Taken: abduction drones carry Sparks to Crane's Spark Vault under Crane Tower (a sealed vault: a pocket)
+local TAKEN_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "gate",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "Sparks are vanishing all over the city. Drones grab them and fly them here. Under Crane Tower.",
+		},
+		{
+			at = 5.5,
+			who = "patch",
+			hero = "The Spark Vault. Whoever he took is in there. Let's get them out.",
+			villain = "The Chairman says Crane keeps their Sparks in cells. Bottled power. Worth a fortune.",
+		},
+		{
+			at = 10.5,
+			who = "crane",
+			text = "Every Spark I keep is one accident that never happens. You should be thanking me.",
+		},
+	},
+}
+local TAKEN_DRONE = {
+	kind = "chase",
+	enemy = "Interceptor",
+	hops = 6,
+	speed = 22,
+	text = "Follow the abduction drone into the vault",
+	villainText = "Tail the abduction drone to the cells",
+	radio = {
+		{
+			who = "patch",
+			hero = "That drone's carrying someone's Spark! Follow it and knock it down!",
+			villain = "That drone knows the way to the cells. Follow it, then knock it down.",
+		},
+	},
+}
+local TAKEN_VAULT = {
+	kind = "scene",
+	seconds = 15,
+	focus = "vault",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			hero = "Rows and rows of glowing cells. Every one of them is somebody's Spark.",
+			villain = "Look at it. Every cell in here is a Spark, bottled. Crane's been busy.",
+		},
+		{
+			at = 5.5,
+			who = "crane",
+			text = "Careful. Those cells are the safest those Sparks have ever been.",
+		},
+		{
+			at = 10.5,
+			who = "crane",
+			text = "My Collector will see you out. Collector? Collect them.",
+		},
+	},
+}
+local TAKEN_COLLECTOR = {
+	kind = "boss",
+	enemy = "BruteBot", -- the vault's Collector: a Brute Bot with a tractor claw, the collector script on top
+	hpMult = 5,
+	adds = { "SparkDrone", 2 },
+	script = "collector",
+	text = "Beat the Collector",
+	villainText = "Scrap the Collector",
+	radio = {
+		{
+			who = "patch",
+			hero = "The Collector! When its grab beam burns out or it spins itself dizzy, hit it hard!",
+			villain = "Big ugly Collector. Dodge the grab beam, then smash it while it cools down!",
+		},
+	},
+	shouts = {
+		[2] = { who = "crane", text = "Collector, those are mine. Take them back." },
+		[3] = { who = "crane", text = "Fine. Take theirs too." },
+	},
+}
+local TAKEN_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "vault",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 13, 1 },
+			text = "Everyone's out and safe. Some of them can't even remember being taken.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 13, 2 },
+			text = "The cells are smashed. Every Spark flew straight home. The people will follow.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 13, 1 },
+			text = "A van full of bottled Sparks. Crane did the hard part for us.",
+		},
+		{
+			at = 0.5,
+			who = "chairman",
+			side = "villain",
+			when = { 13, 2 },
+			text = "Our people, back where they belong. The Syndicate looks after its own.",
+		},
+		{
+			at = 6,
+			who = "patch",
+			text = "There's a message on every screen. The Syndicate wants a meeting. With the Vigil.",
+		},
+		{
+			at = 11,
+			who = "crane",
+			text = "Take what you like. I only need enough for one.",
+		},
+	},
+}
+
+-- Uneasy Truce: the Vigil and the Syndicate meet on Old Town's roofs (the Syndicate's turf), because neither can beat
+-- Crane alone. The Chairman takes the mask off: Duchess Vanta (lore "More decisions": the Syndicate's own reveal)
+local TRUCE_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "contact",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			hero = "Old Town's roofs. Syndicate turf. Old Star says we hear them out. I say we keep one eye open.",
+			villain = "The Chairman wants the Vigil on our roofs tonight. A truce. I know, I know.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			text = "Crane is taking Sparks from both sides. Alone, we lose. That's all tonight is.",
+		},
+		{
+			at = 11,
+			who = "chairman",
+			text = "Punctual. Good. Let's see if the Vigil keeps its word better than its secrets.",
+		},
+	},
+}
+local TRUCE_TABLE = {
+	kind = "scene",
+	seconds = 16,
+	focus = "contact",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "lodestar",
+			text = "We share what we know about Crane. We fight him together. After that, we go back to normal.",
+		},
+		{
+			at = 6,
+			who = "chairman",
+			text = "Normal. Charming. Trust works both ways, old hero. So let's stop hiding.",
+		},
+		{
+			at = 11.5,
+			who = "patch",
+			hero = "Wait. Is the Chairman... taking off the mask?",
+			villain = "No way. Nobody has ever seen the Chairman's face. NOBODY.",
+		},
+	},
+}
+-- the reveal (lore "The masked boss's codename": players assume a man): a comic page over the shot, then her lines
+local TRUCE_MASK = {
+	kind = "scene",
+	seconds = 16,
+	focus = "contact",
+	comic = "vantaMask",
+	lines = {
+		{ at = 0.5, who = "chairman", text = "You've followed the Chairman for a long time. Meet her." },
+		{
+			at = 6,
+			who = "vanta",
+			text = "Duchess Vanta. Yes, darling, the Opal Room was always mine. So was every order you followed.",
+		},
+		{
+			at = 11.5,
+			who = "patch",
+			hero = "The Chairman is DUCHESS VANTA? She's been running both halves of Old Town!",
+			villain = "Duchess Vanta. All this time. ...Okay, that's actually amazing.",
+		},
+	},
+}
+local TRUCE_HUNTERS = {
+	kind = "defeat",
+	squads = { { "Interceptor", 2 }, { "ShieldBearer", 1 }, { "BurglarBot", 2 } },
+	at = "contact",
+	text = "Fight off Crane's hunters with the Syndicate",
+	villainText = "Fight off Crane's hunters with the Vigil",
+	radio = {
+		{
+			who = "patch",
+			hero = "Crane's hunters found the meeting! Back to back with the Syndicate. Weird, but go!",
+			villain = "Hunters! Side by side with the Vigil, just this once. Don't get used to it.",
+		},
+	},
+}
+local TRUCE_DRONE = {
+	kind = "chase",
+	enemy = "Interceptor",
+	hops = 6,
+	speed = 24,
+	text = "Catch the drone that recorded the truce",
+	villainText = "Catch the drone before Crane hears our terms",
+	radio = {
+		{
+			who = "patch",
+			hero = "A hunter drone recorded everything! Catch it before it reaches Crane!",
+			villain = "That drone heard every word. Knock it out of the sky.",
+		},
+	},
+}
+local TRUCE_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "contact",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 14, 1 },
+			text = "I sent the Syndicate everything. Crane's factories, his archive, all of it. Feels wrong. Works, though.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 14, 2 },
+			text = "I kept the factory maps back. Just in case the Duchess gets ideas.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 14, 1 },
+			text = "We honour it. Until Crane falls. A Duchess keeps her word, darling. Mostly.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 14, 2 },
+			text = "Smile at the Vigil. Shake their hands. And when Crane falls, we're ready for them.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			hero = "A truce with the Syndicate. June would have laughed at me. Then she'd have said do it.",
+			villain = "For now we're on the same side. Don't make me regret it, rookie.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			text = "Uh oh. Every fake on my scanner just switched on. ALL of them. At once.",
+		},
+	},
+}
+
+-- Guardian Protocol: Crane switches on every fake in the city at once (on the map: the Downtown crossroads). Defend the
+-- streets and put the factory and archive proof on every screen to win the public back
+local GUARD_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "mast",
+	lines = {
+		{
+			at = 0.5,
+			who = "crane",
+			text = "Brightharbor, for your safety, Guardian Protocol is now active. Please stay indoors.",
+		},
+		{
+			at = 5.5,
+			who = "patch",
+			hero = "Every fake hero in the city is in the streets. They're herding people like cattle!",
+			villain = "Every fake in town is out. And every shop is wide open. Just saying.",
+		},
+		{
+			at = 10.5,
+			who = "patch",
+			hero = "Hold the streets. Then we put the factory and archive proof on every screen in town.",
+			villain = "Vanta wants our mark on that broadcast. If the city's watching, it watches us.",
+		},
+	},
+}
+local GUARD_STREET = {
+	kind = "defeat",
+	squads = { { "Interceptor", 2 }, { "BurglarBot", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
+	at = "mast",
+	text = "Take the crossroads back from Crane's fakes",
+	villainText = "Smash Crane's fakes off our streets",
+	radio = {
+		{
+			who = "patch",
+			hero = "Clear the crossroads! We need it to set up the broadcast.",
+			villain = "Clear the crossroads. Nobody herds people on Syndicate streets but us.",
+		},
+	},
+}
+local GUARD_MAST = {
+	kind = "hold",
+	points = 1,
+	seconds = 30,
+	radius = 16,
+	at = "mast",
+	waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 }, { "Bomber", 1 } },
+	waveGap = 10,
+	text = "Hold the crossroads while the proof goes out",
+	villainText = "Hold the crossroads while the broadcast goes out",
+	radio = {
+		{
+			who = "patch",
+			hero = "Uploading the factory footage and June's file to every screen. Hold the ring for me!",
+			villain = "Broadcast's going out with our mark on it. Hold the ring and look good doing it.",
+		},
+	},
+}
+local GUARD_AFTER = {
+	kind = "scene",
+	seconds = 17,
+	focus = "mast",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 15, 1 },
+			text = "The hospital held. Every nurse in there is cheering. For us. On camera.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 15, 2 },
+			text = "The school's safe. Two hundred kids just watched the Vigil save the day. Again.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 15, 1 },
+			text = "The hideout stands. Crane's toys couldn't touch it. Good work, darling.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 15, 2 },
+			text = "Every till in Downtown, emptied while the fakes looked the other way. Delicious.",
+		},
+		{
+			at = 6,
+			who = "patch",
+			text = "It's out. The copier line, the fakes, June's file. Every screen in the city.",
+		},
+		{
+			at = 11.5,
+			who = "crane",
+			text = "So they've seen it. It doesn't matter anymore. Come to Hero Hall. I'll be waiting.",
+		},
+	},
+}
+
+-- Hero Hall: storm Crane's tower (the Beacon Tower's hall on the Downtown plaza; on the map). Radiant, Bulwark and
+-- Skylance come back upgraded as the gatekeepers (Mk II looks over the famous fakes' suits and brains)
+local HALL_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "gateOne",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			hero = "Hero Hall. Crane's up top. And something's coming down to meet us.",
+			villain = "Hero Hall. Vanta wants the tower. First we have to get through the front door.",
+		},
+		{
+			at = 5.5,
+			who = "crane",
+			text = "You remember my heroes. I rebuilt them. Better. Radiant, Bulwark, Skylance: the doors.",
+		},
+		{
+			at = 10.5,
+			who = "radiant",
+			text = "Radiant Mark Two. Twice as bright. Three times as angry.",
+		},
+	},
+}
+local HALL_RADIANT = {
+	kind = "boss",
+	enemy = "Radiant",
+	at = "gateOne",
+	dress = "RadiantMk2", -- the upgraded look (Config.Story.dress), Radiant's flyer brain under it
+	hpMult = 1.2,
+	adds = { "SparkDrone", 2 },
+	script = "radiant2",
+	text = "Beat Radiant Mk II, the first gatekeeper",
+	villainText = "Scrap Radiant Mk II, the first gatekeeper",
+	radio = {
+		{
+			who = "patch",
+			hero = "Radiant's dive lane! Sidestep it. When it smacks the ground, it's grounded. Go!",
+			villain = "Shiny new Radiant. Dodge the dive, then hit it while it's stuck in the floor!",
+		},
+	},
+	shouts = {
+		[2] = { who = "radiant", text = "Prism mode! Let's see you dodge THIS." },
+		[3] = { who = "radiant", text = "Full brightness! Look at me!" },
+	},
+}
+local HALL_BULWARK = {
+	kind = "boss",
+	enemy = "Bulwark",
+	at = "gateTwo",
+	dress = "BulwarkMk2",
+	hpMult = 0.8,
+	adds = { "ShieldBearer", 2 },
+	script = "bulwark2",
+	text = "Beat Bulwark Mk II, the second gatekeeper",
+	villainText = "Scrap Bulwark Mk II, the second gatekeeper",
+	radio = {
+		{
+			who = "patch",
+			hero = "Bulwark charges down a lane and wedges in the wall. Sidestep, then hit it from behind!",
+			villain = "The big one again. Let it charge, step aside, smash it while it's wedged.",
+		},
+	},
+	shouts = {
+		[2] = { who = "bulwark", text = "Mark Two shield online. Nothing passes." },
+		[3] = { who = "bulwark", text = "I. Do. Not. Fall." },
+	},
+}
+local HALL_SKYLANCE = {
+	kind = "boss",
+	enemy = "Skylance",
+	at = "gateThree",
+	dress = "SkylanceMk2",
+	hpMult = 1.3,
+	adds = { "Interceptor", 2 },
+	script = "skylance2",
+	text = "Beat Skylance Mk II, the last gatekeeper",
+	villainText = "Scrap Skylance Mk II, the last gatekeeper",
+	radio = {
+		{
+			who = "patch",
+			hero = "Skylance! No more blinking away: when its lance sticks in the floor, it's yours!",
+			villain = "The fast one. Dodge the lance, then wreck it while it's stuck.",
+		},
+	},
+	shouts = {
+		[2] = { who = "crane", text = "Skylance. Storm mode. Don't hold back." },
+		[3] = { who = "crane", text = "Is this what heroes are? Wreckers? Then wreck me if you can." },
+	},
+}
+local HALL_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "gateThree",
+	lodestar = "backstage",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 16, 1 },
+			text = "Three cores, out in one piece. Maybe one day they can be something better than fakes.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 16, 2 },
+			text = "Three cores, smashed. No more Radiant, no more Bulwark, no more Skylance. Ever.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 16, 1 },
+			text = "Skylance works for us now. Every queen needs a fast messenger.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 16, 2 },
+			text = "Melted down. Crane's finest heroes, sold by the pound. How fitting.",
+		},
+		{
+			at = 6,
+			who = "lodestar",
+			hero = "The lifts go all the way to the top. To the core. Whatever happens up there, stay close.",
+			villain = "The core's at the top. Whatever Crane has waiting, let me go in first.",
+		},
+		{ at = 11, who = "patch", text = "Old Star? You've got that voice again. The one I don't like." },
+	},
+}
+
+-- The Core: the summit of Crane Tower, where Crane fuses the stolen Sparks behind a shield. Lodestar gives up his own
+-- Spark to break it (lore "Lodestar's fate", 2026-11-19: he sacrifices himself and dies, paying off his guilt over
+-- June; after Act 3 he is gone from the HQ). Cartoon: his light pours into the shield and he fades to light; a star
+-- emblem is all that is left. No injury is shown.
+local CORE_OPEN = {
+	kind = "scene",
+	seconds = 15,
+	focus = "core",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "The top of Crane Tower. That light in the middle... it's every Spark he took. Fused into one.",
+		},
+		{
+			at = 6,
+			who = "crane",
+			text = "Almost done. A few more minutes and I'll never need to be afraid of a Spark again.",
+		},
+		{
+			at = 11,
+			who = "lodestar",
+			text = "Cut the power to that core. Whatever it takes. Go!",
+		},
+	},
+}
+local CORE_GUARDS = {
+	kind = "defeat",
+	squads = { { "NullSentinel", 1 }, { "ShieldBearer", 2 }, { "Interceptor", 2 } },
+	at = "core",
+	text = "Break through the core's guards",
+	villainText = "Smash the core's guards",
+	radio = {
+		{
+			who = "patch",
+			hero = "Wardens round the core! Flank them, their shields only face forward.",
+			villain = "Guards round the core. Go round the shields, smash them from behind.",
+		},
+	},
+}
+local CORE_HOLD = {
+	kind = "hold",
+	points = 1,
+	seconds = 25,
+	radius = 18,
+	at = "core",
+	waves = { { "SparkDrone", 2 }, { "Grappler", 1 }, { "Interceptor", 2 } },
+	waveGap = 10,
+	text = "Hold the core's edge while Patch cracks the shield",
+	villainText = "Guard the core's edge while Patch picks the shield",
+	radio = {
+		{
+			who = "patch",
+			text = "Shield's up round the core! I'm cracking it. Stand in the ring and keep them off me!",
+		},
+	},
+}
+local CORE_SHIELD = {
+	kind = "scene",
+	seconds = 14,
+	focus = "core",
+	lodestar = "lodestar",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "It's not working! The shield feeds on Sparks. Every hit just makes it stronger!",
+		},
+		{
+			at = 5,
+			who = "crane",
+			text = "You can't break it with a Spark. Unless you give it every last bit of one.",
+		},
+		{
+			at = 10,
+			who = "lodestar",
+			text = "...Then that's what I'll do.",
+		},
+	},
+}
+-- the sacrifice (Fx.StoryFx draws it at `sacrifice`: Lodestar's light pours into the shield, a white flash, his
+-- figure fades to light and leaves his star emblem on the floor)
+local CORE_SACRIFICE = {
+	kind = "scene",
+	seconds = 19,
+	focus = "core",
+	lodestar = "lodestar",
+	sacrifice = "core",
+	lines = {
+		{
+			at = 0.5,
+			who = "lodestar",
+			hero = "Patch. Rookie. I told you I had one thing left to give. This is it.",
+			villain = "I told you to stay behind me. Stay there. This one's mine.",
+		},
+		{
+			at = 5,
+			who = "lodestar",
+			text = "June, I pushed you too far. Tonight I'll go as far as it takes. For you.",
+		},
+		{
+			at = 10,
+			who = "patch",
+			text = "Old Star, NO! Stop! Your Spark won't come back!",
+		},
+		{
+			at = 14,
+			who = "lodestar",
+			text = "Silas... this is for her. Let them go.",
+		},
+	},
+}
+local CORE_PAGE = {
+	kind = "scene",
+	seconds = 15,
+	focus = "emblem",
+	comic = "lodestarLight",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			text = "...He's gone. The shield's gone. There's just his star on the floor.",
+		},
+		{
+			at = 9,
+			who = "crane",
+			text = "He gave it all. For June. ...Why didn't he do that ten years ago?",
+		},
+	},
+}
+local CORE_AFTER = {
+	kind = "scene",
+	seconds = 15,
+	focus = "core",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 17, 1 },
+			text = "Keep his star safe. He'd pretend to hate a fuss. He'd love it.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 17, 2 },
+			text = "We'll leave it where he stood. The brightest thing up here. Like him.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 17, 1 },
+			text = "A stolen Spark in your pocket. Keep it quiet. And keep it.",
+		},
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			when = { 17, 2 },
+			text = "You let it fly home? ...The old hero would have liked that. Don't tell anyone I said so.",
+		},
+		{
+			at = 6,
+			who = "crane",
+			text = "The shield is gone. Fine. I don't need it anymore. I'll hold them all myself.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			text = "He's pulling the Sparks INTO himself! He's becoming one with them!",
+		},
+	},
+}
+
+-- Become One (the finale): Crane in a body made of stolen powers, on the summit (the lore's 3 approved phases: Stolen
+-- Light, Free the Sparks, Overload; Config.Story.bossScripts.crane), then each side's own ending
+local ONE_OPEN = {
+	kind = "scene",
+	seconds = 16,
+	focus = "boss",
+	lines = {
+		{
+			at = 0.5,
+			who = "crane",
+			text = "Look at me. Every Spark this city ever feared, in one body. In MY control.",
+		},
+		{
+			at = 6,
+			who = "patch",
+			hero = "That's not a suit. Those are people's Sparks. We get them back. All of them.",
+			villain = "Vanta says the tower is ours once he's down. So, you know. Get him down.",
+		},
+		{
+			at = 11.5,
+			who = "crane",
+			text = "No more accidents. No more heroes. Only me.",
+		},
+	},
+}
+local ONE_CRANE = {
+	kind = "boss",
+	enemy = "BruteBot", -- the body under the dress: the brute brain (slams, a warning ring), Crane's look on top
+	dress = "CraneStolen",
+	hpMult = 11,
+	dmg = 1.4,
+	finisher = true, -- the last hit plays the slow-mo boss finisher on the hero who landed it
+	adds = { "SparkDrone", 2 },
+	script = "crane",
+	text = "Defeat Silas Crane",
+	villainText = "Bring down Silas Crane",
+	radio = {
+		{
+			who = "patch",
+			hero = "He switches stolen powers every few seconds. Read the floor, dodge, then hit him when he's spent!",
+			villain = "He keeps swapping powers. Watch the floor, dodge, and punish him every time he's spent.",
+		},
+	},
+	shouts = {
+		[2] = { who = "crane", text = "Stay away from the cells! Those Sparks are MINE!" },
+		[3] = { who = "crane", text = "It's too much... too bright... no. NO. Not like June. Not like her!" },
+	},
+}
+local ONE_FALL = {
+	kind = "scene",
+	seconds = 15,
+	focus = "boss",
+	lines = {
+		{
+			at = 0.5,
+			who = "crane",
+			text = "I can't hold them. It's what happened to her. I'm burning up just like June did.",
+		},
+		{
+			at = 6,
+			who = "patch",
+			hero = "His Spark body is overloading! Talk to him. Or finish it. It's your call.",
+			villain = "He's done. Vanta wants the tower, and the tower wants a new name.",
+		},
+	},
+}
+-- the Vigil's ending (lore "Crane's fate": the stolen Sparks leave him and he is arrested, human again)
+local ONE_VIGIL = {
+	kind = "scene",
+	seconds = 18,
+	focus = "boss",
+	comic = "vigilEnd",
+	text = "Silas Crane, human again",
+	lines = {
+		{
+			at = 0.5,
+			who = "june",
+			side = "hero",
+			when = { 18, 1 },
+			text = "(recording) Silas, if Star ever shows you this: it's not your fault. Go fix radios. Be happy.",
+		},
+		{
+			at = 0.5,
+			who = "patch",
+			side = "hero",
+			when = { 18, 2 },
+			text = "One last hit and the Sparks pour out of him. Every one, flying home.",
+		},
+		{
+			at = 7,
+			who = "crane",
+			side = "hero",
+			text = "They're leaving. All of them. ...I'm just Silas again. Take me in. I'm tired.",
+		},
+		{
+			at = 12.5,
+			who = "patch",
+			side = "hero",
+			text = "Silas Crane, under arrest. Human. Old Star, we did it. You did it.",
+		},
+	},
+}
+-- the Syndicate's ending (lore: you lock him in his own Spark Vault and take his tower)
+local ONE_SYNDICATE = {
+	kind = "scene",
+	seconds = 18,
+	focus = "boss",
+	comic = "syndicateEnd",
+	text = "Silas Crane, locked in his own Spark Vault",
+	lines = {
+		{
+			at = 0.5,
+			who = "vanta",
+			side = "villain",
+			text = "Into the Spark Vault with him. Let him keep his precious Sparks company. From the inside.",
+		},
+		{
+			at = 6.5,
+			who = "vanta",
+			side = "villain",
+			when = { 18, 1 },
+			text = "Leave the Crane name on the tower. Let the city see whose tower it really is now. Ours.",
+		},
+		{
+			at = 6.5,
+			who = "vanta",
+			side = "villain",
+			when = { 18, 2 },
+			text = "Take the Crane name down. Put yours up there instead. Big letters, darling.",
+		},
+		{
+			at = 12.5,
+			who = "patch",
+			side = "villain",
+			text = "Crane Tower belongs to the Syndicate. The whole skyline is yours.",
+		},
+	},
+}
+-- both endings close on one stolen Spark still glowing somewhere (the lore's hook for a later story update)
+local ONE_LAST = {
+	kind = "scene",
+	seconds = 14,
+	focus = "boss",
+	comic = "lastSpark",
+	lines = {
+		{
+			at = 0.5,
+			who = "patch",
+			hero = "Wait. My scanner just pinged one Spark we didn't free. It's somewhere under the city.",
+			villain = "Wait. One Spark isn't on any list. It's glowing somewhere under the city.",
+		},
+		{
+			at = 8,
+			who = "patch",
+			text = "...And now it's gone dark. Whoever has it, this isn't over.",
+		},
+	},
+}
 
 return {
 	-- The Ceremony prologue (nate's lore, build plan step 3; mission 1): about 4 minutes, right after the creator.
@@ -1431,13 +2801,13 @@ return {
 	-- 2 and 3: their story is nate's to decide (drafts only under "Proposals (NOT decided)" in the notes).
 	acts = {
 		{ num = 1 },
-		{ num = 2 }, -- missions lane (nate 2026-11-20): Most Wanted and The Line are out; 3 to 6 next
-		{ num = 3, soon = true },
+		{ num = 2 }, -- missions lane: Most Wanted and The Line (2026-11-20), missions 3 to 6 (2026-11-22, Everything Left 303)
+		{ num = 3 }, -- missions lane: Become One, missions 13 to 18 (2026-11-22, Everything Left 304)
 	},
 	-- the only words a coming-soon act shows (its tab and its locked row)
 	actText = { tab = "ACT %d", soon = "Act %d: coming soon", locked = "LOCKED" },
 	-- the save's room (ProfileSchema repairs to it): mission first-clear bits and choice slots across all acts
-	saveRoom = { missions = 24, choices = 12 },
+	saveRoom = { missions = 24, choices = 24 }, -- choices 12 -> 24 for Act 3 (save v18, 2026-11-22)
 
 	-- Act 1 (nate's lore, build plan step 5): minLevel and the order gate entry; first clears pay once. Levels,
 	-- minutes and rewards are the old Act 1's at the same index, so pacing and totals do not move.
@@ -1955,6 +3325,1175 @@ return {
 				villain = { { kind = "none" }, { kind = "none" } },
 			},
 		},
+		-- Act 2 missions 3 to 6 (Everything Left 303 and 307, 2026-11-22; DRAFT lines): The Archive, The Old Grounds,
+		-- Confession and Stolen Light, the act's end
+		{
+			num = 9,
+			act = 2,
+			id = "TheArchive",
+			name = "The Archive",
+			minLevel = 11,
+			layout = "archive",
+			minutes = 12,
+			loot = "story",
+			blurb = "Break into Crane's private archive and find his sister's file.",
+			hero = {
+				ARCHIVE_OPEN,
+				{
+					kind = "find",
+					list = "scanners",
+					points = 3,
+					seconds = 1.5,
+					verb = "Shut off",
+					object = "Scanner post",
+					text = "Shut off the archive's Spark scanners",
+					waves = { { "SparkDrone", 2 }, { "BurglarBot", 1 } },
+					waveGap = 18,
+					clues = {
+						{ who = "patch", text = "One down. The archive's half blind now." },
+						{ who = "patch", text = "Two. The drones are getting suspicious. Quick." },
+						{ who = "patch", text = "All three! Nothing in here can scan your Spark now." },
+					},
+				},
+				{
+					kind = "find",
+					list = "stacks",
+					points = 3,
+					seconds = 2,
+					verb = "Search",
+					object = "Records stack",
+					text = "Search the stacks for his sister's file",
+					clues = {
+						{ who = "patch", text = "Crane, Silas. Top of every class. Not it. Keep looking." },
+						{
+							who = "patch",
+							text = "The very first Spark registry. The first name on it is... a Crane?",
+						},
+						{
+							who = "patch",
+							text = "Found it! Crane, Juniper. 'June'. Sealed by order of the Vigil.",
+						},
+					},
+				},
+				ARCHIVE_PAGE_ONE,
+				{
+					kind = "hold",
+					points = 1,
+					seconds = 30,
+					radius = 14,
+					at = "relay",
+					waves = { { "SparkDrone", 2 }, { "Grappler", 1 }, { "Bomber", 1 } },
+					waveGap = 11,
+					text = "Protect Patch's relay while it decrypts the file",
+					radio = {
+						{
+							who = "patch",
+							text = "The rest is locked tight. My relay's cracking it. Stand in the ring and keep the bots off it!",
+						},
+					},
+				},
+				ARCHIVE_KEEPER,
+				ARCHIVE_PAGE_TWO,
+				{ kind = "choice", choice = 9, text = "What do you do with June's file?" },
+				ARCHIVE_AFTER,
+			},
+			villain = {
+				ARCHIVE_OPEN,
+				{
+					kind = "break",
+					at = "door",
+					points = 1,
+					hits = 26,
+					guards = { "ShieldBearer", 2 },
+					text = "Crack the vault door's lock",
+					radio = {
+						{
+							who = "patch",
+							text = "Vault lock, Crane's very best. Hit it till it gives. Mind the shield bots.",
+						},
+					},
+				},
+				{
+					kind = "find",
+					list = "stacks",
+					points = 3,
+					seconds = 2,
+					verb = "Rifle through",
+					object = "Records stack",
+					text = "Rifle the stacks for anything worth leverage",
+					clues = {
+						{ who = "chairman", text = "Crane's tax files. Cute, but not why you're there." },
+						{
+							who = "chairman",
+							text = "The first Spark registry, with a Crane on page one. Interesting.",
+						},
+						{
+							who = "patch",
+							text = "Crane, Juniper. 'June'. Sealed by the Vigil. The Chairman will love it.",
+						},
+					},
+				},
+				ARCHIVE_PAGE_ONE,
+				{
+					kind = "find",
+					list = "drives",
+					points = 3,
+					seconds = 3,
+					verb = "Copy",
+					object = "Archive drive",
+					text = "Copy June's file onto the archive's drives",
+					waves = { { "SparkDrone", 2 }, { "Bomber", 1 } },
+					waveGap = 15,
+					clues = {
+						{ who = "chairman", text = "One copy. Keep going." },
+						{
+							who = "chairman",
+							text = "Two. Crane can burn the originals now. It won't help him.",
+						},
+						{ who = "chairman", text = "Three copies. Now that is leverage." },
+					},
+				},
+				ARCHIVE_KEEPER,
+				ARCHIVE_PAGE_TWO,
+				{ kind = "choice", choice = 9, text = "Who gets June's file?" },
+				ARCHIVE_AFTER,
+			},
+		},
+		{
+			num = 10,
+			act = 2,
+			id = "OldGrounds",
+			name = "The Old Grounds",
+			minLevel = 12,
+			layout = "grounds",
+			minutes = 12,
+			loot = "story",
+			renown = 900,
+			blurb = "The Vigil's abandoned training grounds, where it happened.",
+			hero = {
+				GROUNDS_OPEN,
+				GROUNDS_GATE,
+				{
+					kind = "find",
+					list = "projectors",
+					points = 3,
+					seconds = 2,
+					verb = "Play",
+					object = "Hologram projector",
+					text = "Follow the hologram replays through the ruins",
+					waves = { { "SparkDrone", 2 }, { "Swarmer", 4 } },
+					waveGap = 18,
+					clues = {
+						{
+							who = "june",
+							text = "(recording) Star! Watch this! I lit the whole yard up on my own!",
+						},
+						{
+							who = "lodestar",
+							text = "(recording) Good. Now again, twice as bright. A hero never stops at good.",
+						},
+						{
+							who = "june",
+							text = "(recording) My hands are shaking, Star. It feels too big today.",
+						},
+					},
+				},
+				GROUNDS_DRONE,
+				GROUNDS_REPLAY,
+				GROUNDS_DRILL,
+				{ kind = "choice", choice = 10, text = "June's record" },
+				{ kind = "branch", choice = 10 },
+				GROUNDS_AFTER,
+			},
+			villain = {
+				GROUNDS_OPEN,
+				GROUNDS_GATE,
+				{
+					kind = "find",
+					list = "caches",
+					points = 3,
+					seconds = 2,
+					verb = "Crack",
+					object = "Old Vigil locker",
+					text = "Crack the old Vigil lockers for Spark tech",
+					waves = { { "SparkDrone", 2 }, { "Swarmer", 4 } },
+					waveGap = 18,
+					clues = {
+						{
+							who = "chairman",
+							text = "Old Vigil gear. Training suits, Spark dampers. Worth a fortune.",
+						},
+						{
+							who = "june",
+							text = "(recording) Star! Watch this! I lit the whole yard up on my own!",
+						},
+						{ who = "patch", text = "A Spark damper with a name tag on it. 'J. Crane'. Huh." },
+					},
+				},
+				GROUNDS_DRONE,
+				GROUNDS_REPLAY,
+				GROUNDS_DRILL,
+				{ kind = "choice", choice = 10, text = "The old Spark tech" },
+				{ kind = "branch", choice = 10 },
+				GROUNDS_AFTER,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "hold",
+						points = 1,
+						seconds = 25,
+						radius = 14,
+						at = "ring",
+						waves = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						waveGap = 11,
+						text = "Guard the projector while Patch saves June's record",
+						radio = {
+							{
+								who = "patch",
+								text = "Saving the whole recording. It's proof. Keep them off the projector!",
+							},
+						},
+					},
+					{
+						kind = "break",
+						at = "projector",
+						points = 1,
+						hits = 20,
+						guards = { "BurglarBot", 2 },
+						text = "Smash the projector core to stop its robots",
+						radio = {
+							{
+								who = "patch",
+								text = "Shut it down. Smash the projector core and every robot here goes quiet.",
+							},
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "find",
+						list = "tech",
+						points = 3,
+						seconds = 2,
+						verb = "Load",
+						object = "Spark tech crate",
+						text = "Load the old Spark tech for the Syndicate",
+						waves = { { "SparkDrone", 2 } },
+						waveGap = 16,
+						clues = {
+							{ who = "chairman", text = "One crate. Careful, it's older than you are." },
+							{ who = "chairman", text = "Two. The Vigil kept good toys." },
+							{ who = "chairman", text = "Three. Load it up and let's go." },
+						},
+					},
+					{
+						kind = "break",
+						list = "tech",
+						points = 3,
+						hits = 8,
+						text = "Wreck the old Spark tech so Crane can't have it",
+						radio = {
+							{
+								who = "patch",
+								text = "Wreck it all. If you can't have it, neither can Crane.",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			num = 11,
+			act = 2,
+			id = "Confession",
+			name = "Confession",
+			minLevel = 13,
+			layout = "memorial",
+			minutes = 11,
+			loot = "story",
+			blurb = "Lodestar asks to meet in the park. He has something to admit.",
+			hero = {
+				CONFESS_OPEN,
+				CONFESS_TALK,
+				CONFESS_TRUTH,
+				{
+					kind = "hold",
+					points = 1,
+					seconds = 25,
+					radius = 14,
+					at = "memorial",
+					waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "BurglarBot", 2 } },
+					waveGap = 11,
+					text = "Shield Lodestar from Crane's hunters",
+					radio = {
+						{
+							who = "lodestar",
+							text = "They followed me here. Of course they did. Stay close and keep them off me.",
+						},
+					},
+				},
+				{
+					kind = "carry",
+					list = "visitors",
+					points = 3,
+					to = "gate",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 18,
+					text = "Carry the park's visitors to the gate",
+					radio = {
+						{
+							who = "patch",
+							text = "People in the park! Carry them to the gate before the hunters scare them silly.",
+						},
+					},
+				},
+				CONFESS_DRONE,
+				{ kind = "choice", choice = 11, text = "Lodestar" },
+				CONFESS_AFTER,
+			},
+			villain = {
+				CONFESS_OPEN,
+				CONFESS_TALK,
+				CONFESS_TRUTH,
+				{
+					kind = "defeat",
+					squads = { { "Interceptor", 2 }, { "Grappler", 1 }, { "Bomber", 1 } },
+					at = "memorial",
+					text = "Run off the hunters. Nobody takes your leverage",
+					radio = {
+						{
+							who = "chairman",
+							text = "Crane's hunters want the old hero. He's worth more to us free. Drive them off.",
+						},
+					},
+				},
+				{
+					kind = "find",
+					list = "logs",
+					points = 3,
+					seconds = 1.5,
+					verb = "Pull",
+					object = "Hunter scanner log",
+					text = "Pull the scanner logs out of the wrecked hunters",
+					clues = {
+						{ who = "chairman", text = "A scanner log. Crane's hunting routes. Useful." },
+						{ who = "chairman", text = "Two. Every Spark they're watching, on one list." },
+						{ who = "patch", text = "Three. Crane's been tailing Old Star for weeks. Creepy." },
+					},
+				},
+				CONFESS_DRONE,
+				{ kind = "choice", choice = 11, text = "Lodestar's secret" },
+				CONFESS_AFTER,
+			},
+		},
+		{
+			num = 12,
+			act = 2,
+			id = "StolenLight",
+			name = "Stolen Light",
+			minLevel = 14,
+			layout = "arena",
+			minutes = 13,
+			loot = "storyFinale",
+			finale = true,
+			ending = "act2", -- the Act 2 ending broadcast plays after it (Config.Story.ending)
+			blurb = "Crane tells the whole city the story on air. The crowd turns on the Vigil.",
+			hero = {
+				LIGHT_OPEN,
+				{
+					kind = "carry",
+					list = "crowd",
+					points = 3,
+					to = "exit",
+					waves = { { "ShieldBearer", 1 }, { "BurglarBot", 2 } },
+					waveGap = 16,
+					text = "Carry people out of the angry crowd",
+					radio = {
+						{
+							who = "patch",
+							text = "Riot bots are pushing into the crowd! Get people out to the side street!",
+						},
+					},
+				},
+				{ kind = "choice", choice = 12, text = "Crane or the crowd?" },
+				{ kind = "branch", choice = 12 },
+				LIGHT_RIOT,
+				LIGHT_AFTER,
+				LIGHT_CLIFF,
+			},
+			villain = {
+				LIGHT_OPEN,
+				{
+					kind = "talk",
+					at = "stagehand",
+					who = "lookout",
+					text = "Meet the Chairman's runner by the stage",
+					lines = {
+						{
+							who = "lookout",
+							text = "Crane's on every screen and his office is empty. Everyone's out here watching.",
+						},
+						{
+							who = "lookout",
+							text = "And the hunters grabbed one of ours in the riot. There's a cage by the pillars.",
+						},
+						{ who = "chairman", text = "Two jobs, one night. Pick one. Make it count." },
+					},
+				},
+				{ kind = "choice", choice = 12, text = "The office or our own?" },
+				{ kind = "branch", choice = 12 },
+				LIGHT_RIOT,
+				LIGHT_AFTER,
+				LIGHT_CLIFF,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "chase",
+						enemy = "Interceptor",
+						hops = 6,
+						speed = 26,
+						text = "Chase Crane's getaway drone",
+						radio = {
+							{ who = "patch", text = "Crane's leaving in a drone! Over the plaza, go!" },
+						},
+					},
+					{
+						kind = "hold",
+						list = "crowd",
+						points = 3,
+						seconds = 10,
+						radius = 12,
+						people = true,
+						waves = { { "ShieldBearer", 1 }, { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						waveGap = 12,
+						text = "Shield the crowd from the riot bots",
+						radio = {
+							{
+								who = "patch",
+								text = "Stand in each ring and hold the riot back. Even if they boo you.",
+							},
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "find",
+						list = "office",
+						points = 3,
+						seconds = 2,
+						verb = "Search",
+						object = "Crane's office",
+						text = "Raid Crane's empty office during the broadcast",
+						waves = { { "BurglarBot", 2 } },
+						waveGap = 16,
+						clues = {
+							{ who = "chairman", text = "Crane's desk. Empty, except for a lab key card." },
+							{
+								who = "patch",
+								text = "Lab plans. 'Project Stolen Light'. Spark cells... inside a person?",
+							},
+							{
+								who = "chairman",
+								text = "A lab on the edge of town. Crane isn't here at all. He's THERE.",
+							},
+						},
+					},
+					{
+						kind = "break",
+						at = "cage",
+						points = 1,
+						hits = 24,
+						guards = { "ShieldBearer", 2 },
+						text = "Break our captured member out of the hunters' cage",
+						radio = {
+							{
+								who = "chairman",
+								text = "One of ours in a hunter cage. Nobody cages the Syndicate. Break it open.",
+							},
+						},
+					},
+				},
+			},
+		},
+		-- Act 3, Become One (nate's lore "Act 3 draft", 2026-11-19; Everything Left 304, 2026-11-22). Levels 15 to 20
+		{
+			num = 13,
+			act = 3,
+			id = "Taken",
+			name = "Taken",
+			minLevel = 15,
+			layout = "vault",
+			minutes = 12,
+			loot = "story",
+			blurb = "Sparks are vanishing. Follow the drones to Crane's Spark Vault.",
+			hero = {
+				TAKEN_OPEN,
+				TAKEN_DRONE,
+				{
+					kind = "carry",
+					list = "pods",
+					points = 3,
+					to = "exit",
+					waves = { { "SparkDrone", 2 }, { "BurglarBot", 1 } },
+					waveGap = 16,
+					text = "Carry the taken Sparks out of their pods",
+					radio = {
+						{
+							who = "patch",
+							text = "People in those pods! Carry them to the vault door. Gently. They're dizzy.",
+						},
+					},
+				},
+				TAKEN_VAULT,
+				{ kind = "choice", choice = 13, text = "The prisoners or the cells?" },
+				{ kind = "branch", choice = 13 },
+				TAKEN_COLLECTOR,
+				TAKEN_AFTER,
+			},
+			villain = {
+				TAKEN_OPEN,
+				TAKEN_DRONE,
+				{
+					kind = "find",
+					list = "racks",
+					points = 3,
+					seconds = 2,
+					verb = "Pry open",
+					object = "Spark cell rack",
+					text = "Pry open the Spark cell racks",
+					waves = { { "SparkDrone", 2 }, { "BurglarBot", 1 } },
+					waveGap = 16,
+					clues = {
+						{
+							who = "chairman",
+							text = "Bottled Sparks, labelled and stacked. Crane is tidy, I'll give him that.",
+						},
+						{
+							who = "chairman",
+							text = "Two racks. A Spark like this could light Old Town for a month.",
+						},
+						{
+							who = "patch",
+							text = "Three. Some of these labels have Syndicate names on them. Ours.",
+						},
+					},
+				},
+				TAKEN_VAULT,
+				{ kind = "choice", choice = 13, text = "The cells or our own?" },
+				{ kind = "branch", choice = 13 },
+				TAKEN_COLLECTOR,
+				TAKEN_AFTER,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "hold",
+						points = 1,
+						seconds = 25,
+						radius = 14,
+						at = "exit",
+						waves = { { "SparkDrone", 2 }, { "Grappler", 1 } },
+						waveGap = 10,
+						text = "Hold the vault door while the freed Sparks run",
+						radio = {
+							{
+								who = "patch",
+								text = "Everyone's running for the door! Hold it open till the last one's out!",
+							},
+						},
+					},
+					{
+						kind = "break",
+						list = "racks",
+						points = 3,
+						hits = 10,
+						text = "Smash the Spark cell racks so the Sparks fly home",
+						radio = {
+							{
+								who = "patch",
+								text = "Smash the racks! A freed Spark flies straight back to its person.",
+							},
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "find",
+						list = "loads",
+						points = 3,
+						seconds = 2,
+						verb = "Load",
+						object = "Spark cell crate",
+						text = "Load the Spark cells into the getaway van",
+						waves = { { "SparkDrone", 2 } },
+						waveGap = 14,
+						clues = {
+							{ who = "chairman", text = "One crate. Handle with care, it hums." },
+							{ who = "chairman", text = "Two. The van's getting heavy." },
+							{ who = "chairman", text = "Three. Go, before Crane counts them." },
+						},
+					},
+					{
+						kind = "break",
+						at = "pen",
+						points = 1,
+						hits = 24,
+						guards = { "ShieldBearer", 2 },
+						text = "Break our own people out of the holding pen",
+						radio = {
+							{
+								who = "chairman",
+								text = "Syndicate members in a Crane pen. Unacceptable. Break it open.",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			num = 14,
+			act = 3,
+			id = "UneasyTruce",
+			name = "Uneasy Truce",
+			minLevel = 16,
+			layout = "rooftops",
+			minutes = 12,
+			loot = "story",
+			renown = 900,
+			blurb = "Neither side can beat Crane alone. A truce on the rooftops.",
+			hero = {
+				TRUCE_OPEN,
+				{
+					kind = "talk",
+					at = "lodestar",
+					who = "lodestar",
+					npc = "lodestar",
+					text = "Talk to Lodestar before the meeting",
+					lines = {
+						{
+							who = "lodestar",
+							text = "I know what the Syndicate is. Tonight that doesn't matter.",
+						},
+						{
+							who = "lodestar",
+							text = "Keep your hands where they can see them. And watch theirs.",
+						},
+						{
+							who = "lodestar",
+							text = "If this goes wrong, you get Patch out first. Promise me.",
+						},
+					},
+				},
+				TRUCE_TABLE,
+				TRUCE_MASK,
+				{
+					kind = "talk",
+					at = "vantaAt",
+					who = "vanta",
+					text = "Hear Duchess Vanta's terms",
+					lines = {
+						{
+							who = "vanta",
+							text = "My terms are simple. Crane goes down. What's his gets shared out after.",
+						},
+						{
+							who = "vanta",
+							text = "And the Vigil stops raiding my Opal Room. For the length of the truce.",
+						},
+					},
+				},
+				{ kind = "choice", choice = 14, text = "Patch's intel" },
+				TRUCE_HUNTERS,
+				TRUCE_DRONE,
+				TRUCE_AFTER,
+			},
+			villain = {
+				TRUCE_OPEN,
+				{
+					kind = "find",
+					list = "bugs",
+					points = 3,
+					seconds = 1.5,
+					verb = "Sweep",
+					object = "Rooftop vent",
+					text = "Sweep the roofs for Crane's listening bugs",
+					clues = {
+						{ who = "chairman", text = "A Crane bug in the vent. Crush it. Quietly." },
+						{
+							who = "chairman",
+							text = "Another one. He's been listening to Old Town for months.",
+						},
+						{ who = "patch", text = "Last one! Nobody hears this meeting but us." },
+					},
+				},
+				TRUCE_TABLE,
+				TRUCE_MASK,
+				{
+					kind = "talk",
+					at = "vantaAt",
+					who = "vanta",
+					text = "Take your orders from Duchess Vanta, face to face",
+					lines = {
+						{
+							who = "vanta",
+							text = "Twenty years I gave orders from behind a mask. You earned the face.",
+						},
+						{
+							who = "vanta",
+							text = "The truce holds until Crane falls. After that, his tower is ours.",
+						},
+					},
+				},
+				{ kind = "choice", choice = 14, text = "The truce" },
+				TRUCE_HUNTERS,
+				TRUCE_DRONE,
+				TRUCE_AFTER,
+			},
+		},
+		{
+			num = 15,
+			act = 3,
+			id = "GuardianProtocol",
+			name = "Guardian Protocol",
+			minLevel = 17,
+			layout = "station",
+			minutes = 13,
+			loot = "story",
+			blurb = "Crane wakes every fake in the city. Defend the streets.",
+			hero = {
+				GUARD_OPEN,
+				GUARD_STREET,
+				{ kind = "choice", choice = 15, text = "Who do you defend?" },
+				{ kind = "branch", choice = 15 },
+				{
+					kind = "find",
+					list = "relays",
+					points = 3,
+					seconds = 2,
+					verb = "Plant",
+					object = "Broadcast relay",
+					text = "Plant Patch's proof uploaders on the street relays",
+					waves = { { "Interceptor", 2 }, { "BurglarBot", 1 } },
+					waveGap = 15,
+					clues = {
+						{ who = "patch", text = "Uploader one is live. The copier line footage is queued." },
+						{
+							who = "patch",
+							text = "Two. June's file is queued too. Old Star said yes. He's sure.",
+						},
+						{
+							who = "patch",
+							text = "Three! Every screen in the city is ours in thirty seconds.",
+						},
+					},
+				},
+				GUARD_MAST,
+				GUARD_AFTER,
+			},
+			villain = {
+				GUARD_OPEN,
+				GUARD_STREET,
+				{ kind = "choice", choice = 15, text = "The hideout or the loot?" },
+				{ kind = "branch", choice = 15 },
+				{
+					kind = "find",
+					list = "relays",
+					points = 3,
+					seconds = 2,
+					verb = "Splice",
+					object = "Broadcast relay",
+					text = "Splice the Syndicate's mark into the street relays",
+					waves = { { "Interceptor", 2 }, { "BurglarBot", 1 } },
+					waveGap = 15,
+					clues = {
+						{
+							who = "vanta",
+							text = "One relay. When the city sees the truth, it sees our mark beside it.",
+						},
+						{ who = "vanta", text = "Two. Fear and gratitude. The same face, darling." },
+						{
+							who = "patch",
+							text = "Three. The Syndicate's mark is in the feed. The Vigil won't notice. Probably.",
+						},
+					},
+				},
+				GUARD_MAST,
+				GUARD_AFTER,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "hold",
+						points = 1,
+						seconds = 25,
+						radius = 14,
+						at = "hospital",
+						waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
+						waveGap = 10,
+						text = "Defend the hospital doors",
+						radio = {
+							{
+								who = "patch",
+								text = "The fakes are at the hospital doors! Stand in the ring and hold!",
+							},
+						},
+					},
+					{
+						kind = "hold",
+						points = 1,
+						seconds = 25,
+						radius = 14,
+						at = "school",
+						waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
+						waveGap = 10,
+						text = "Defend the school gates",
+						radio = {
+							{
+								who = "patch",
+								text = "Kids at the school windows! Hold the gates. Nobody gets in.",
+							},
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "hold",
+						points = 1,
+						seconds = 25,
+						radius = 14,
+						at = "hideout",
+						waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
+						waveGap = 10,
+						text = "Defend the Syndicate hideout",
+						radio = {
+							{
+								who = "vanta",
+								text = "The fakes found our hideout. Hold the door. Nobody takes what's mine.",
+							},
+						},
+					},
+					{
+						kind = "find",
+						list = "shops",
+						points = 3,
+						seconds = 2,
+						verb = "Empty",
+						object = "Shop till",
+						text = "Empty the tills while the fakes are busy",
+						waves = { { "BurglarBot", 2 } },
+						waveGap = 14,
+						clues = {
+							{ who = "vanta", text = "One till. Busy fakes make lazy guards." },
+							{ who = "vanta", text = "Two. The whole street's looking the other way." },
+							{ who = "vanta", text = "Three. Now go and look heroic for the cameras." },
+						},
+					},
+				},
+			},
+		},
+		{
+			num = 16,
+			act = 3,
+			id = "HeroHall",
+			name = "Hero Hall",
+			minLevel = 18,
+			layout = "arena",
+			minutes = 14,
+			loot = "story",
+			blurb = "Storm the tower. Radiant, Bulwark and Skylance guard the doors.",
+			hero = {
+				HALL_OPEN,
+				HALL_RADIANT,
+				{
+					kind = "carry",
+					list = "crowd",
+					points = 3,
+					to = "exit",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 16,
+					text = "Get the Hall's staff out before the next door",
+					radio = {
+						{
+							who = "patch",
+							text = "There are tour guides trapped on the plaza! Carry them to the side street.",
+						},
+					},
+				},
+				HALL_BULWARK,
+				HALL_SKYLANCE,
+				{ kind = "choice", choice = 16, text = "The gatekeepers' cores" },
+				{ kind = "branch", choice = 16 },
+				HALL_AFTER,
+			},
+			villain = {
+				HALL_OPEN,
+				HALL_RADIANT,
+				{
+					kind = "find",
+					list = "office",
+					points = 3,
+					seconds = 2,
+					verb = "Crack",
+					object = "Security panel",
+					text = "Crack Hero Hall's security codes",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 16,
+					clues = {
+						{
+							who = "vanta",
+							text = "One panel. Crane's codes are his birthday. Sentimental man.",
+						},
+						{ who = "vanta", text = "Two. The lifts answer to us now." },
+						{
+							who = "patch",
+							text = "Three! Every door in Hero Hall just unlocked for the Syndicate.",
+						},
+					},
+				},
+				HALL_BULWARK,
+				HALL_SKYLANCE,
+				{ kind = "choice", choice = 16, text = "The gatekeepers" },
+				{ kind = "branch", choice = 16 },
+				HALL_AFTER,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "find",
+						list = "cores",
+						points = 3,
+						seconds = 2,
+						verb = "Pull out",
+						object = "Gatekeeper core",
+						text = "Pull the gatekeepers' cores out whole",
+						clues = {
+							{ who = "patch", text = "Radiant's core. Still warm. Careful." },
+							{ who = "patch", text = "Bulwark's. Heavy. Like a bowling ball made of grumpy." },
+							{
+								who = "patch",
+								text = "Skylance's. All three safe. No more fakes, but no more wrecking either.",
+							},
+						},
+					},
+					{
+						kind = "break",
+						list = "cores",
+						points = 3,
+						hits = 8,
+						text = "Smash the gatekeepers' cores for good",
+						radio = {
+							{ who = "patch", text = "Smash the cores. Crane never rebuilds them again." },
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "find",
+						at = "gateThree",
+						points = 1,
+						seconds = 4,
+						verb = "Reprogram",
+						object = "Skylance's core",
+						text = "Reprogram Skylance to work for the Syndicate",
+						clues = {
+							{
+								who = "patch",
+								text = "Done. Skylance answers to Duchess Vanta now. Creepy. Useful.",
+							},
+						},
+					},
+					{
+						kind = "break",
+						list = "cores",
+						points = 3,
+						hits = 8,
+						text = "Melt the gatekeepers down for parts",
+						radio = {
+							{
+								who = "vanta",
+								text = "Strip them. Melt them. Crane's heroes, sold for scrap.",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			num = 17,
+			act = 3,
+			id = "TheCore",
+			name = "The Core",
+			minLevel = 19,
+			layout = "core",
+			minutes = 14,
+			loot = "story",
+			renown = 900,
+			blurb = "Climb to the core of the tower. Lodestar makes his last call.",
+			hero = {
+				CORE_OPEN,
+				{
+					kind = "break",
+					list = "conduits",
+					points = 3,
+					hits = 14,
+					guards = { "BurglarBot", 1 },
+					text = "Cut the Spark conduits feeding the core",
+					radio = {
+						{
+							who = "patch",
+							text = "Three conduits pump Sparks into the core. Cut them and it starves!",
+						},
+					},
+				},
+				CORE_GUARDS,
+				CORE_HOLD,
+				CORE_SHIELD,
+				CORE_SACRIFICE,
+				CORE_PAGE,
+				{ kind = "choice", choice = 17, text = "Lodestar's star" },
+				{ kind = "branch", choice = 17 },
+				CORE_AFTER,
+			},
+			villain = {
+				CORE_OPEN,
+				{
+					kind = "find",
+					list = "taps",
+					points = 3,
+					seconds = 2,
+					verb = "Siphon",
+					object = "Conduit valve",
+					text = "Siphon Sparks off the core's conduits",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 14,
+					clues = {
+						{ who = "vanta", text = "One valve. A little off the top never hurt anyone." },
+						{ who = "vanta", text = "Two. The core is flickering. Good." },
+						{
+							who = "patch",
+							text = "Three. The core's running on fumes. Now we just have to get to it.",
+						},
+					},
+				},
+				CORE_GUARDS,
+				CORE_HOLD,
+				CORE_SHIELD,
+				CORE_SACRIFICE,
+				CORE_PAGE,
+				{ kind = "choice", choice = 17, text = "The loose Spark" },
+				{ kind = "branch", choice = 17 },
+				CORE_AFTER,
+			},
+			branches = {
+				hero = {
+					{
+						kind = "find",
+						at = "emblem",
+						points = 1,
+						seconds = 2,
+						verb = "Take",
+						object = "Lodestar's star emblem",
+						text = "Take Lodestar's star emblem to remember him",
+						clues = { { who = "patch", text = "It's still warm. Like he's still holding it." } },
+					},
+					{
+						kind = "find",
+						at = "emblem",
+						points = 1,
+						seconds = 2,
+						verb = "Kneel by",
+						object = "Lodestar's star emblem",
+						text = "Leave Lodestar's star where he stood",
+						clues = { { who = "patch", text = "Rest, Old Star. We've got it from here." } },
+					},
+				},
+				villain = {
+					{
+						kind = "find",
+						at = "spark",
+						points = 1,
+						seconds = 1.5,
+						verb = "Snatch",
+						object = "Loose stolen Spark",
+						text = "Snatch a stolen Spark as the core breaks",
+						clues = { { who = "vanta", text = "Got it. Pocket it before anyone sees." } },
+					},
+					{
+						kind = "find",
+						at = "spark",
+						points = 1,
+						seconds = 1.5,
+						verb = "Let go of",
+						object = "Loose stolen Spark",
+						text = "Let the loose Spark fly home",
+						clues = { { who = "patch", text = "There it goes. Back to whoever it belongs to." } },
+					},
+				},
+			},
+		},
+		{
+			num = 18,
+			act = 3,
+			id = "BecomeOne",
+			name = "Become One",
+			minLevel = 20,
+			layout = "core",
+			minutes = 15,
+			loot = "storyFinale",
+			finale = true,
+			-- each side's own ending broadcast (Config.Story.ending; StoryPlan.ending reads the side)
+			ending = { hero = "act3", villain = "act3s" },
+			blurb = "The final fight: Silas Crane in a body made of stolen powers.",
+			hero = {
+				ONE_OPEN,
+				{
+					kind = "carry",
+					list = "captives",
+					points = 3,
+					to = "exit",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 14,
+					text = "Carry the last captured Sparks off the summit",
+					radio = {
+						{
+							who = "patch",
+							text = "Three people still strapped to his machines! Get them to the lift before the fight!",
+						},
+					},
+				},
+				ONE_CRANE,
+				ONE_FALL,
+				{ kind = "choice", choice = 18, text = "June's last message" },
+				ONE_VIGIL,
+				ONE_LAST,
+			},
+			villain = {
+				ONE_OPEN,
+				{
+					kind = "find",
+					list = "consoles",
+					points = 3,
+					seconds = 2,
+					verb = "Hack",
+					object = "Tower console",
+					text = "Lock Crane Tower's systems to the Syndicate",
+					waves = { { "SparkDrone", 2 } },
+					waveGap = 14,
+					clues = {
+						{ who = "vanta", text = "The lifts. Ours." },
+						{ who = "vanta", text = "The screens. Ours." },
+						{ who = "vanta", text = "The Spark Vault's door. Ours. Now let's give it a tenant." },
+					},
+				},
+				ONE_CRANE,
+				ONE_FALL,
+				{ kind = "choice", choice = 18, text = "The name on the tower" },
+				ONE_SYNDICATE,
+				ONE_LAST,
+			},
+		},
 	},
 
 	-- Choices (nate's lore: one per side in every Act 1 mission; Framed, The Signal and The Copy first, then The
@@ -2157,6 +4696,150 @@ return {
 				{ label = "Sell It Yourself", flag = "coreSold", rep = { "city", 100 } },
 			},
 		},
+		-- Act 2 missions 3 to 6 (nate's lore "Story choices draft", rows 2-3 to 2-6; DRAFT rewards: reputation only,
+		-- one option of each pair the side's own track and the other City Reputation, as rows 2-1 and 2-2)
+		{
+			num = 9,
+			act = 2,
+			mission = 9, -- The Archive
+			skillPoints = 0,
+			hero = {
+				{ label = "Tell Lodestar", flag = "fileShared", rep = { "side", 100 } },
+				{ label = "Wait Until You're Sure", flag = "fileHeld", rep = { "city", 100 } },
+			},
+			villain = {
+				{ label = "Give It to the Chairman", flag = "fileToChairman", rep = { "side", 100 } },
+				{ label = "Keep a Copy", flag = "fileCopied", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 10,
+			act = 2,
+			mission = 10, -- The Old Grounds
+			skillPoints = 0,
+			hero = {
+				{ label = "Save June's Record", flag = "recordSaved", rep = { "city", 100 } },
+				{ label = "Shut It Down", flag = "recordShut", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Take the Spark Tech", flag = "techTaken", rep = { "side", 100 } },
+				{ label = "Wreck It", flag = "techWrecked", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 11,
+			act = 2,
+			mission = 11, -- Confession
+			skillPoints = 0,
+			hero = {
+				{ label = "Stand by Him", flag = "stoodBy", rep = { "side", 100 } },
+				{ label = "Step Away for a While", flag = "steppedAway", rep = { "city", 100 } },
+			},
+			villain = {
+				{ label = "Keep the Secret", flag = "secretKept", rep = { "side", 100 } },
+				{ label = "Leak It to the News", flag = "secretLeaked", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 12,
+			act = 2,
+			mission = 12, -- Stolen Light
+			skillPoints = 0,
+			hero = {
+				{ label = "Chase Crane", flag = "craneChased", rep = { "side", 100 } },
+				{ label = "Shield the Crowd", flag = "crowdShielded", rep = { "city", 100 } },
+			},
+			villain = {
+				{ label = "Raid His Office", flag = "officeRaided", rep = { "side", 100 } },
+				{ label = "Free Our Member", flag = "memberFreed", rep = { "city", 100 } },
+			},
+		},
+		-- Act 3 (nate's lore "Story choices draft", rows 3-1 to 3-6; DRAFT rewards: reputation only, as Act 2's, one
+		-- option of each pair the side's own track and the other City Reputation). Slots 13 to 18 (save v18)
+		{
+			num = 13,
+			act = 3,
+			mission = 13, -- Taken
+			skillPoints = 0,
+			hero = {
+				{ label = "Free the Prisoners First", flag = "prisonersFreed", rep = { "city", 100 } },
+				{ label = "Destroy the Cells First", flag = "cellsSmashed", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Steal the Spark Cells", flag = "cellsStolen", rep = { "side", 100 } },
+				{ label = "Free Your Own People", flag = "ownFreed", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 14,
+			act = 3,
+			mission = 14, -- Uneasy Truce
+			skillPoints = 0,
+			hero = {
+				{ label = "Share Patch's Intel", flag = "intelShared", rep = { "city", 100 } },
+				{ label = "Hold Some Back", flag = "intelHeld", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Honour the Truce", flag = "truceHonoured", rep = { "city", 100 } },
+				{ label = "Plan a Betrayal", flag = "betrayalPlanned", rep = { "side", 100 } },
+			},
+		},
+		{
+			num = 15,
+			act = 3,
+			mission = 15, -- Guardian Protocol
+			skillPoints = 0,
+			hero = {
+				{ label = "Defend the Hospital", flag = "hospitalHeld", rep = { "city", 100 } },
+				{ label = "Defend the School", flag = "schoolHeld", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Defend Your Hideout", flag = "hideoutHeld", rep = { "side", 100 } },
+				{ label = "Loot While They're Busy", flag = "fakesLooted", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 16,
+			act = 3,
+			mission = 16, -- Hero Hall
+			skillPoints = 0,
+			hero = {
+				{ label = "Spare Their Cores", flag = "coresSpared", rep = { "city", 100 } },
+				{ label = "Destroy Their Cores", flag = "coresSmashed", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Reprogram One", flag = "gatekeeperTaken", rep = { "side", 100 } },
+				{ label = "Melt Them for Parts", flag = "gatekeepersMelted", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 17,
+			act = 3,
+			mission = 17, -- The Core
+			skillPoints = 0,
+			hero = {
+				{ label = "Take His Star Emblem", flag = "emblemTaken", rep = { "side", 100 } },
+				{ label = "Leave It With Him", flag = "emblemLeft", rep = { "city", 100 } },
+			},
+			villain = {
+				{ label = "Snatch a Stolen Spark", flag = "sparkSnatched", rep = { "side", 100 } },
+				{ label = "Let It Go", flag = "sparkFreed", rep = { "city", 100 } },
+			},
+		},
+		{
+			num = 18,
+			act = 3,
+			mission = 18, -- Become One
+			skillPoints = 0,
+			hero = {
+				{ label = "Show Him June's Message", flag = "juneShown", rep = { "city", 100 } },
+				{ label = "Just Finish the Fight", flag = "fightFinished", rep = { "side", 100 } },
+			},
+			villain = {
+				{ label = "Keep the Crane Name", flag = "craneNameKept", rep = { "city", 100 } },
+				{ label = "Put Your Own Name Up", flag = "ownNameUp", rep = { "side", 100 } },
+			},
+		},
 	},
 	perks = {
 		NullEcho = {
@@ -2195,6 +4878,95 @@ return {
 			},
 			enemyAt = 13, -- seconds: the PUBLIC ENEMY #1 card slams in
 			enemy = "PUBLIC ENEMY #1",
+			sign = "TO BE CONTINUED",
+		},
+		-- The end of Act 2 (nate's lore: Crane tells the whole city the story on air and the public turns on the
+		-- Vigil; Stolen Light): the same news screen after Stolen Light. The card names Lodestar (fixed text), so
+		-- the hero's own name is not shown under it (`nameless`). DRAFT lines.
+		act2 = {
+			seconds = 20,
+			channel = "CRANE NEWS NETWORK",
+			breaking = "BREAKING NEWS",
+			headline = "THE VIGIL'S BURIED SECRET",
+			ticker = "Lodestar trained June Crane  *  The Vigil called it an accident  *  Crane Industries: no more accidents",
+			lines = {
+				{
+					at = 1,
+					who = "crane",
+					text = "Tonight Brightharbor heard the truth about the Vigil and my sister, June.",
+				},
+				{
+					at = 6,
+					who = "crane",
+					text = "Crane Industries will make sure no Spark is ever pushed that far again.",
+				},
+				{
+					at = 11,
+					who = "crane",
+					text = "From tonight, every Spark in this city is mine to keep safe. Every one.",
+				},
+			},
+			enemyAt = 14,
+			enemy = "WANTED: LODESTAR",
+			nameless = true,
+			sign = "TO BE CONTINUED",
+		},
+		-- The end of Act 3 (nate's lore "Crane's fate", 2026-11-19): split by side, after Become One. The Vigil's: the
+		-- stolen Sparks leave Crane and he is arrested, human again (Patch on every screen); the Syndicate's: he is
+		-- locked in his own Spark Vault and the Syndicate takes his tower (Duchess Vanta on every screen). The hero's
+		-- name goes under the card. DRAFT lines.
+		act3 = {
+			seconds = 20,
+			channel = "BRIGHTHARBOR NEWS",
+			breaking = "BREAKING NEWS",
+			headline = "SILAS CRANE ARRESTED",
+			ticker = "The stolen Sparks are home  *  Crane is in custody, human again  *  His factories still send robots",
+			lines = {
+				{
+					at = 1,
+					who = "patch",
+					text = "This is Patch, on every screen in the city. Silas Crane is in custody. Human again.",
+				},
+				{
+					at = 6,
+					who = "patch",
+					text = "Every Spark he stole is flying home. Old Star would have loved to see this.",
+				},
+				{
+					at = 11,
+					who = "patch",
+					text = "His factories are still sending robots, so we're not done. But tonight, we won.",
+				},
+			},
+			enemyAt = 14,
+			enemy = "HERO OF BRIGHTHARBOR",
+			sign = "TO BE CONTINUED",
+		},
+		act3s = {
+			seconds = 20,
+			channel = "SYNDICATE BROADCAST",
+			breaking = "BREAKING NEWS",
+			headline = "CRANE TOWER UNDER NEW MANAGEMENT",
+			ticker = "Silas Crane: missing  *  The Dread Syndicate runs the skyline  *  Crane's robots still on the streets",
+			lines = {
+				{
+					at = 1,
+					who = "vanta",
+					text = "Good evening, Brightharbor. Silas Crane won't be joining us. Ever again.",
+				},
+				{
+					at = 6,
+					who = "vanta",
+					text = "His tower, his screens, his city. All under new management. Mine.",
+				},
+				{
+					at = 11,
+					who = "vanta",
+					text = "His robots still roam. Let them. Every city needs a reason to pay for protection.",
+				},
+			},
+			enemyAt = 14,
+			enemy = "THE NEW FACE OF CRANE TOWER",
 			sign = "TO BE CONTINUED",
 		},
 	},
@@ -2430,6 +5202,36 @@ return {
 					hair = { 30, 22, 18 },
 					shape = "messy",
 					extras = {},
+				},
+			},
+			-- Act 2 missions 3 to 6 (2026-11-22): June Crane, Silas Crane's little sister, heard only in the Old
+			-- Grounds' hologram recordings (a radio-style card: the recording's static)
+			june = {
+				name = "JUNE CRANE",
+				color = { 255, 230, 140 },
+				style = "radio",
+				blip = "guideInsider",
+				portrait = {
+					bg = { 40, 60, 100 },
+					skin = { 241, 194, 160 },
+					hair = { 140, 96, 60 },
+					shape = "messy",
+					extras = {},
+				},
+			},
+			-- Act 3 (2026-11-22): Duchess Vanta in person once the Chairman's mask comes off at the truce (the side quest
+			-- giver's own card, Config.SideQuests.givers.Vanta, and portrait: Config.ComicArt alias)
+			vanta = {
+				name = "DUCHESS VANTA",
+				color = { 190, 110, 240 },
+				style = "person",
+				blip = "guideInsider",
+				portrait = {
+					bg = { 50, 20, 60 },
+					skin = { 160, 105, 70 },
+					hair = { 175, 180, 190 },
+					shape = "slick",
+					extras = { "pearls" },
 				},
 			},
 			freed = {
@@ -2878,7 +5680,7 @@ return {
 		box = { maxW = 560, minW = 250, h = 84, hCompact = 78, portrait = 56, letterbox = 0.1 },
 		-- where the lore doc puts each guide (mission numbers): Lodestar pulls you out in the prologue and runs
 		-- the safehouse; Patch is on the radio in every mission
-		appears = { lodestar = { 1, 2 }, patch = { 1, 2, 3, 4, 5, 6 } },
+		appears = { lodestar = { 1, 2, 10, 11, 12, 14, 16, 17 }, patch = { 1, 2, 3, 4, 5, 6 } },
 		-- Patch on the radio in the open world (outside missions and the prologue; the "Guide radio" setting
 		-- turns it off): at most one line every `gap` seconds; firstIncident and firstBoss once a session;
 		-- unlock[n] when a level-up opens mission n; idle[n] when the hero stands still `idle` seconds with
@@ -2945,6 +5747,57 @@ return {
 						hero = "Level up! I traced the fakes' parts to a plant at the Docks. The Line is open.",
 						villain = "Level up! A Crane plant at the Docks, with a priceless core. The Line is open.",
 					},
+					[9] = {
+						who = "patch",
+						hero = "Level up! I found where Crane keeps his secrets. The Archive is open.",
+						villain = "Level up! Crane's private archive, full of leverage. The Archive is open.",
+					},
+					[10] = {
+						who = "patch",
+						hero = "Level up! June's file points at the Vigil's old training grounds. The Old Grounds is open.",
+						villain = "Level up! Old Vigil Spark tech, just lying in some ruins. The Old Grounds is open.",
+					},
+					[11] = {
+						who = "patch",
+						hero = "Level up! Old Star wants to talk. In the park. Confession is open.",
+						villain = "Level up! The old hero has a confession to make. Confession is open.",
+					},
+					[12] = {
+						who = "patch",
+						hero = "Level up! Crane's going on air at the Hero Hall tonight. Stolen Light is open.",
+						villain = "Level up! Crane's big broadcast. His office will be empty. Stolen Light is open.",
+					},
+					-- Act 3 (2026-11-22, DRAFT)
+					[13] = {
+						who = "patch",
+						hero = "Level up! Act 3. Sparks are vanishing all over the city. Taken is open.",
+						villain = "Level up! Act 3. Crane's bottling Sparks in a vault. Taken is open.",
+					},
+					[14] = {
+						who = "patch",
+						hero = "Level up! The Syndicate wants a truce. I know. Uneasy Truce is open.",
+						villain = "Level up! The Chairman wants to meet the Vigil. Uneasy Truce is open.",
+					},
+					[15] = {
+						who = "patch",
+						hero = "Level up! Every fake in town just switched on. Guardian Protocol is open.",
+						villain = "Level up! Crane's fakes are on our streets. Guardian Protocol is open.",
+					},
+					[16] = {
+						who = "patch",
+						hero = "Level up! Time to storm Crane's tower. Hero Hall is open.",
+						villain = "Level up! Crane's tower, ripe for the taking. Hero Hall is open.",
+					},
+					[17] = {
+						who = "patch",
+						hero = "Level up! The core's at the top of the tower. The Core is open.",
+						villain = "Level up! The core's full of stolen Sparks. The Core is open.",
+					},
+					[18] = {
+						who = "patch",
+						hero = "Level up! This is it. For Old Star. Become One is open.",
+						villain = "Level up! One fight left, then the tower is ours. Become One is open.",
+					},
 				},
 				idle = {
 					[2] = {
@@ -2981,6 +5834,56 @@ return {
 						who = "patch",
 						hero = "The fake factory is still running. The Line is pinned in your Journal.",
 						villain = "That copier core is still sitting there. The Line is in your Journal.",
+					},
+					[9] = {
+						who = "patch",
+						hero = "Crane's archive is still sealed. The Archive is pinned in your Journal.",
+						villain = "That archive won't rob itself. The Archive is in your Journal.",
+					},
+					[10] = {
+						who = "patch",
+						hero = "The Old Grounds are waiting. I don't want to go either. It's in your Journal.",
+						villain = "Old Vigil tech, rusting away. The Old Grounds is in your Journal.",
+					},
+					[11] = {
+						who = "patch",
+						hero = "Old Star's still waiting in the park. Confession is pinned in your Journal.",
+						villain = "The old hero's confession won't wait forever. It's in your Journal.",
+					},
+					[12] = {
+						who = "patch",
+						hero = "Crane's broadcast is about to start. Stolen Light is pinned in your Journal.",
+						villain = "Crane's office, empty all night. Stolen Light is in your Journal.",
+					},
+					[13] = {
+						who = "patch",
+						hero = "People are still missing. Taken is pinned in your Journal.",
+						villain = "All those bottled Sparks, just sitting there. Taken is in your Journal.",
+					},
+					[14] = {
+						who = "patch",
+						hero = "The Syndicate's still waiting on the roofs. Uneasy Truce is in your Journal.",
+						villain = "Don't keep the Chairman waiting. Uneasy Truce is in your Journal.",
+					},
+					[15] = {
+						who = "patch",
+						hero = "The fakes are still herding people. Guardian Protocol is in your Journal.",
+						villain = "Fakes on our turf. Guardian Protocol is in your Journal.",
+					},
+					[16] = {
+						who = "patch",
+						hero = "Hero Hall won't storm itself. It's pinned in your Journal.",
+						villain = "Vanta wants that tower. Hero Hall is in your Journal.",
+					},
+					[17] = {
+						who = "patch",
+						hero = "Old Star's waiting at the lifts. The Core is in your Journal.",
+						villain = "The core won't wait. The Core is in your Journal.",
+					},
+					[18] = {
+						who = "patch",
+						hero = "Crane's still up there. For Old Star. Become One is in your Journal.",
+						villain = "One fight from the top of the city. Become One is in your Journal.",
 					},
 				},
 				-- first-30 (2026-11-20): a level-up that opens a skill slot or a move training rank (GuidePlan.powerAt);
@@ -3061,6 +5964,86 @@ return {
 						"Crane's next move is coming. Rest while you can, rookie.",
 					},
 				},
+				-- Act 2 (2026-11-22, DRAFT): after The Line asks about Crane's sister, after the Old Grounds, after
+				-- the confession (he keeps his promise to Act 3 in the last line), and after Act 2
+				{
+					from = 9,
+					lines = {
+						"Crane said that about his sister? ...Not now, rookie. Soon.",
+						"Some doors are hard to open. Patch will find this one before I'm ready.",
+						"Train hard. But listen to your Spark. Never push it past what it can hold.",
+					},
+				},
+				{
+					from = 11,
+					lines = {
+						"You saw the Old Grounds. I won't make you wait any longer. The park.",
+						"I've had years to find the words. They're still not good enough.",
+						"Whatever you think of me tomorrow, you earned the truth.",
+					},
+				},
+				{
+					from = 12,
+					lines = {
+						"I can't give June back. But I can stand between Crane and the rest of you.",
+						"If it comes to it, my Spark is the last thing I have to give. I'll give it.",
+						"Thank you for still being here. It means more than I can say.",
+					},
+				},
+				{
+					from = 13,
+					lines = {
+						"Crane has a Spark of his own now. A stolen one. This is on me to stop.",
+						"The city boos me. Good. Let them watch me make it right.",
+						"Rest, rookie. What comes next will need all of us.",
+					},
+				},
+				-- Act 3 (2026-11-22, DRAFT): after Taken, the truce, Guardian Protocol and Hero Hall (his last words
+				-- before The Core). After The Core he is gone (`gone` below)
+				{
+					from = 14,
+					lines = {
+						"Crane's bottling Sparks like June's. I won't let one more of them go out.",
+						"The Syndicate wants to talk. I don't like it. I'll go anyway.",
+						"Patch hasn't slept in two days. Make him eat something.",
+					},
+				},
+				{
+					from = 15,
+					lines = {
+						"Duchess Vanta. Twenty years I chased the Chairman. Should have checked the Opal Room.",
+						"A truce isn't trust. But tonight it's enough.",
+						"Whatever Crane does next, he'll do it big. Be ready.",
+					},
+				},
+				{
+					from = 16,
+					lines = {
+						"The city saw the truth. Some of them even waved at me today.",
+						"Hero Hall. I took my oath in that lobby, a long time ago.",
+						"Radiant, Bulwark, Skylance. He'll send them all. Don't let their faces fool you.",
+					},
+				},
+				{
+					from = 17,
+					lines = {
+						"If I don't come back down from that tower, the Safehouse is yours. Look after Patch.",
+						"June would be older than you now. She'd have been the best of us.",
+						"I've been carrying this for ten years. Tomorrow I put it down.",
+					},
+				},
+			},
+			-- Act 3 (lore "Lodestar's fate": after The Core he is gone from the HQ): once The Core is cleared (the next
+			-- mission at or past `from`) his figure is not drawn; his star stands where he used to, and Patch talks
+			-- there instead (PLACEHOLDER ART: a plinth and a gold star until the art pass). DRAFT lines.
+			gone = {
+				from = 18,
+				prompt = "Remember",
+				lines = {
+					"He used to stand right here and pretend not to listen to me. ...I miss that.",
+					"Old Star left the Safehouse to you, you know. Don't let the plants die.",
+					"Every time a Spark comes home, I think: that one's for him.",
+				},
 			},
 		},
 	},
@@ -3083,6 +6066,603 @@ return {
 		rescue = 5,
 		mission = 50,
 	},
+
+	-- Act 2's boss-lite fights (Everything Left 303, 2026-11-22): a mission `boss` step with `script` runs Shared.FakeBoss
+	-- on one of these (the same shape as opening.boss; MissionService.scriptTick drives it). Its robot keeps its own
+	-- AI; on top, one telegraphed move every few seconds aimed at the nearest member: phase 1 the lane (`dash`),
+	-- phase 2 the circles (`rain`) between lanes, phase 3 the ring (`cyclone`) and a twin lane, faster. A lane ends
+	-- a few studs past the hero and leaves the boss STUCK, a ring leaves it DIZZY: it stands still `stuck` / `dizzy`
+	-- s taking `exposed` times damage (EnemyService.expose; the device's word is openWords[id]). A phase break holds
+	-- it untouchable `breakFor` s while its voice shouts (the step's `shouts`) and `drones` come in. `arena`: how far
+	-- from the step's boss point a lane may carry it. `hurt` is a fraction of the hero's max health. Its own sidestep is
+	-- off (no blinking away mid-combo). Moves and names are DRAFT (Claude's, nate to approve).
+	bossScripts = {
+		-- The Archive's Keeper (a Warden): rushes down the aisle and jams in the shelves, then a storm of burning
+		-- pages (cartoon paper and sparks), then a shredder spin
+		keeper = {
+			ids = { dash = "ShelfCharge", rain = "PageStorm", cyclone = "ShredSpin" },
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.2, 1.9, 1.6 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "SparkDrone", count = 2 },
+			attacks = {
+				dash = {
+					length = 60,
+					min = 20,
+					past = 8,
+					width = 9,
+					warn = 1.2,
+					warnFast = 0.9,
+					hurt = 0.14,
+					spread = 24,
+					stuck = 3,
+				},
+				rain = { count = 5, spread = 12, r = 6, warn = 1.4, hurt = 0.1 },
+				cyclone = { r = 15, warn = 1.2, hurt = 0.14, dizzy = 2.2 },
+			},
+			exposed = 1.6,
+		},
+		-- The Old Grounds' drill robot (a Brute Bot rewired by Crane): a fist slammed into the ground sends a quake
+		-- down the lane (it stays put, fist stuck in the dirt), mortar drills, then a spinning-top whirl
+		drill = {
+			ids = { dash = "FistQuake", rain = "DrillMortar", cyclone = "SpinTop" },
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.4, 2, 1.7 },
+			breakFor = 2,
+			afterBreak = 1,
+			arena = 80,
+			drones = { phase = 2, kind = "Interceptor", count = 2 },
+			attacks = {
+				dash = {
+					length = 70,
+					min = 30,
+					past = 10,
+					width = 10,
+					warn = 1.3,
+					warnFast = 1,
+					hurt = 0.15,
+					spread = 26,
+					stuck = 3,
+					move = false,
+				},
+				rain = { count = 5, spread = 14, r = 7, warn = 1.5, hurt = 0.11 },
+				cyclone = { r = 17, warn = 1.3, hurt = 0.15, dizzy = 2.4 },
+			},
+			exposed = 1.6,
+		},
+		-- Stolen Light's riot captain: a shield rush that wedges in the stage floor, a foam barrage (cartoon riot
+		-- foam: it splats, never hurts more than a hit), then a shock ring off the shield
+		riot = {
+			ids = { dash = "ShieldRush", rain = "FoamBarrage", cyclone = "ShockRing" },
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2, 1.8, 1.5 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 90,
+			drones = { phase = 2, kind = "ShieldBearer", count = 2 },
+			attacks = {
+				dash = {
+					length = 64,
+					min = 22,
+					past = 8,
+					width = 9,
+					warn = 1.1,
+					warnFast = 0.85,
+					hurt = 0.14,
+					spread = 22,
+					stuck = 2.8,
+				},
+				rain = { count = 6, spread = 13, r = 6, warn = 1.3, hurt = 0.1 },
+				cyclone = { r = 16, warn = 1.1, hurt = 0.14, dizzy = 2.2 },
+			},
+			exposed = 1.6,
+		},
+		-- Act 3's fights (Everything Left 254, 255, 2026-11-22): scripts with their own move list per phase (`moves`,
+		-- Shared.FakeBoss.build: every row its own shape). Every move telegraphs 1 s or more and every phase has a move
+		-- that leaves an opening (`open`: stuck, dizzy or spent, hits deal `exposed` times). DRAFT names.
+		-- Taken's Collector (a Brute Bot with a tractor claw): a grab beam down a lane that burns out, dropped cells,
+		-- a three-claw sweep, then a vacuum spin
+		collector = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.2, 1.9, 1.6 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 75,
+			drones = { phase = 2, kind = "SparkDrone", count = 2 },
+			moves = { { "grab", "drop" }, { "drop", "grab", "sweep" }, { "vacuum", "sweep", "grab" } },
+			attacks = {
+				grab = {
+					id = "GrabBeam",
+					shape = "lines",
+					reach = true,
+					length = 60,
+					min = 20,
+					past = 6,
+					width = 8,
+					warn = 1.2,
+					warnFast = 0.9,
+					hurt = 0.13,
+					open = 2.6,
+				},
+				drop = {
+					id = "CellDrop",
+					shape = "circles",
+					count = 5,
+					spread = 12,
+					r = 6,
+					warn = 1.4,
+					hurt = 0.1,
+				},
+				sweep = {
+					id = "ClawSweep",
+					shape = "lines",
+					n = 3,
+					fan = 25,
+					reach = true,
+					length = 55,
+					min = 20,
+					past = 6,
+					width = 7,
+					warn = 1.3,
+					hurt = 0.12,
+				},
+				vacuum = { id = "VacuumSpin", shape = "ring", r = 15, warn = 1.3, hurt = 0.14, open = 2.2 },
+			},
+			exposed = 1.6,
+		},
+		-- Hero Hall's gatekeepers, Mk II (lore: "Radiant, Bulwark and Skylance return upgraded as the gatekeepers"):
+		-- each fake's old signature move grown up, plus two new ones
+		radiant2 = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.1, 1.8, 1.5 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "SparkDrone", count = 2 },
+			moves = { { "dive", "prism" }, { "prism", "dive", "cross" }, { "halo", "cross", "dive" } },
+			attacks = {
+				dive = {
+					id = "SunDive",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 65,
+					min = 24,
+					past = 8,
+					width = 9,
+					warn = 1.2,
+					warnFast = 0.9,
+					hurt = 0.14,
+					open = 2.8,
+				},
+				prism = {
+					id = "PrismRain",
+					shape = "circles",
+					count = 6,
+					spread = 13,
+					r = 6,
+					warn = 1.4,
+					hurt = 0.1,
+				},
+				cross = {
+					id = "SolarCross",
+					shape = "lines",
+					n = 4,
+					around = true,
+					length = 55,
+					width = 7,
+					warn = 1.3,
+					hurt = 0.13,
+				},
+				halo = { id = "HaloBurst", shape = "ring", r = 16, warn = 1.2, hurt = 0.14, open = 2.2 },
+			},
+			exposed = 1.6,
+		},
+		bulwark2 = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.3, 2, 1.7 },
+			breakFor = 2,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "ShieldBearer", count = 2 },
+			moves = {
+				{ "charge", "quake" },
+				{ "rubble", "charge", "quake" },
+				{ "stomp", "rubble", "charge" },
+			},
+			attacks = {
+				charge = {
+					id = "WallCharge",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 60,
+					min = 20,
+					past = 6,
+					width = 10,
+					warn = 1.2,
+					warnFast = 1,
+					hurt = 0.15,
+					open = 3,
+				},
+				quake = {
+					id = "ShieldQuake",
+					shape = "lines",
+					n = 3,
+					fan = 30,
+					length = 60,
+					width = 8,
+					warn = 1.4,
+					hurt = 0.13,
+					open = 2,
+				},
+				rubble = {
+					id = "RubbleRain",
+					shape = "circles",
+					count = 5,
+					spread = 14,
+					r = 7,
+					warn = 1.5,
+					hurt = 0.11,
+				},
+				stomp = { id = "TitanStomp", shape = "ring", r = 18, warn = 1.3, hurt = 0.15, open = 2.4 },
+			},
+			exposed = 1.6,
+		},
+		skylance2 = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2, 1.7, 1.5 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "Interceptor", count = 2 },
+			moves = { { "lance", "fan" }, { "rain", "lance", "fan" }, { "cyclone", "rain", "lance" } },
+			attacks = {
+				lance = {
+					id = "StormLance",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 70,
+					min = 20,
+					past = 8,
+					width = 8,
+					warn = 1.1,
+					warnFast = 0.85,
+					hurt = 0.14,
+					open = 2.6,
+				},
+				fan = {
+					id = "SpearFan",
+					shape = "lines",
+					n = 3,
+					fan = 22,
+					reach = true,
+					length = 64,
+					min = 24,
+					past = 6,
+					width = 7,
+					warn = 1.2,
+					hurt = 0.12,
+				},
+				rain = {
+					id = "SpearStorm",
+					shape = "circles",
+					count = 6,
+					spread = 12,
+					r = 6,
+					warn = 1.3,
+					hurt = 0.1,
+				},
+				cyclone = { id = "GaleCyclone", shape = "ring", r = 15, warn = 1.1, hurt = 0.14, open = 2.2 },
+			},
+			exposed = 1.6,
+		},
+		-- Become One: Silas Crane in a body of stolen powers (the lore's approved finale, 2026-11-19):
+		-- * phase 1 STOLEN LIGHT: one copied power from each archetype, a new one every 20 s (`forms`: a form event
+		--   names it, and he calls in Crane Troopers each time), each form its own pair of moves;
+		-- * phase 2 FREE THE SPARKS: Spark cells open on his body (`cells`: weak points; his body can't be hurt while
+		--   any stand, each one broken frees a Spark and takes his health down, hit them in his openings); a SPARK
+		--   GRAB ring on a hero steals one of their skills for a few seconds (`steal`);
+		-- * phase 3 OVERLOAD: too many Sparks, too little control (`overload`: slower, hits harder); the floor breaks
+		--   up round him and an overload nova leaves him spent the longest. The last hit is the slow-mo finisher.
+		crane = {
+			phases = { 0.66, 0.33 },
+			first = 3.5,
+			gap = { 2, 2, 2.4 },
+			breakFor = 3,
+			afterBreak = 1.2,
+			arena = 85,
+			forms = {
+				every = 20,
+				calls = { "SparkDrone", 2 }, -- he calls his troopers in as each new power comes (not the first)
+				list = {
+					{ id = "Might", name = "STOLEN MIGHT", moves = { "slam", "quake" } }, -- Powerhouse
+					{ id = "Storm", name = "STOLEN STORM", moves = { "bolts", "lance" } }, -- Elemental
+					{ id = "Rift", name = "STOLEN RIFT", moves = { "star", "bolts" } }, -- Mystic
+					{ id = "Shade", name = "STOLEN SHADOW", moves = { "knives", "lance" } }, -- Rogue
+					{ id = "Shape", name = "STOLEN SHAPE", moves = { "giant", "quake" } }, -- Shapeshifter
+				},
+			},
+			moves = {
+				{ "slam", "lance" },
+				{ "grab", "bolts", "star", "lance" },
+				{ "collapse", "nova", "quake", "collapse", "lance" },
+			},
+			cells = { phase = 2, count = 4, hits = 8, ring = 7, lift = 6, spin = 0.6 },
+			overload = { phase = 3, dmg = 1.35, slow = 0.7 },
+			attacks = {
+				slam = { id = "StolenSlam", shape = "ring", r = 15, warn = 1.2, hurt = 0.14, open = 2.2 },
+				quake = {
+					id = "StolenQuake",
+					shape = "lines",
+					n = 2,
+					fan = 26,
+					reach = true,
+					length = 70,
+					min = 30,
+					past = 10,
+					width = 9,
+					warn = 1.3,
+					warnFast = 1,
+					hurt = 0.14,
+					open = 2.4,
+				},
+				bolts = {
+					id = "StolenBolts",
+					shape = "circles",
+					count = 5,
+					spread = 13,
+					r = 6,
+					warn = 1.4,
+					hurt = 0.1,
+				},
+				lance = {
+					id = "StolenLance",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 70,
+					min = 22,
+					past = 8,
+					width = 9,
+					warn = 1.2,
+					warnFast = 0.9,
+					hurt = 0.14,
+					open = 2.6,
+				},
+				star = {
+					id = "StolenStar",
+					shape = "lines",
+					n = 6,
+					around = true,
+					jitter = 1,
+					length = 60,
+					width = 7,
+					warn = 1.4,
+					hurt = 0.13,
+					open = 1.8,
+				},
+				knives = {
+					id = "StolenKnives",
+					shape = "lines",
+					n = 3,
+					fan = 18,
+					reach = true,
+					length = 64,
+					min = 26,
+					past = 6,
+					width = 6,
+					warn = 1.1,
+					hurt = 0.12,
+				},
+				giant = { id = "StolenGiant", shape = "ring", r = 19, warn = 1.4, hurt = 0.15, open = 2.4 },
+				grab = {
+					id = "SparkGrab",
+					shape = "ring",
+					onHero = true,
+					r = 8,
+					warn = 1.2,
+					hurt = 0.08,
+					steal = 5,
+				},
+				collapse = {
+					id = "FloorBreak",
+					shape = "circles",
+					scatter = true,
+					count = 8,
+					spread = 70,
+					r = 9,
+					warn = 1.8,
+					hurt = 0.18,
+				},
+				nova = { id = "OverloadNova", shape = "ring", r = 24, warn = 1.7, hurt = 0.2, open = 3.2 },
+			},
+			exposed = 1.6,
+		},
+	},
+	-- the word over a boss in its opening, by move id (FinisherFx; the prologue's spear and cyclone too). DRAFT
+	openWords = {
+		LanceDash = "STUCK! HIT IT!",
+		Cyclone = "DIZZY! HIT IT!",
+		ShelfCharge = "JAMMED! HIT IT!",
+		ShredSpin = "DIZZY! HIT IT!",
+		FistQuake = "FIST STUCK! HIT IT!",
+		SpinTop = "DIZZY! HIT IT!",
+		ShieldRush = "WEDGED! HIT IT!",
+		ShockRing = "SPENT! HIT IT!",
+		-- Act 3 (2026-11-22)
+		GrabBeam = "BURNT OUT! HIT IT!",
+		VacuumSpin = "DIZZY! HIT IT!",
+		SunDive = "GROUNDED! HIT IT!",
+		HaloBurst = "BURNT OUT! HIT IT!",
+		WallCharge = "WEDGED! HIT IT!",
+		ShieldQuake = "SHIELD DOWN! HIT IT!",
+		TitanStomp = "DIZZY! HIT IT!",
+		StormLance = "STUCK! HIT IT!",
+		GaleCyclone = "DIZZY! HIT IT!",
+		StolenSlam = "DIZZY! HIT HIM!",
+		StolenQuake = "FIST STUCK! HIT HIM!",
+		StolenLance = "STUCK! HIT HIM!",
+		StolenStar = "SPENT! HIT HIM!",
+		StolenGiant = "DIZZY! HIT HIM!",
+		OverloadNova = "OVERLOADED! HIT HIM!",
+	},
+	-- Act 3: a mission boss's own look, name and title over its robot (EnemyService.dress, Shared.FakeRules.dress:
+	-- the same rows as Config.SideQuests.dress). The gatekeepers' Mk II looks go over the famous fakes' own suits
+	-- (`famous`: their faces still crack and read FAKE); Crane's body of stolen powers goes over a Brute Bot (`robot`:
+	-- he never cracks, no robot underneath shows: a powered suit lit by stolen Sparks). PLACEHOLDER ART: the creator
+	-- pieces and colours until the art pass gives them their own suits. DRAFT names.
+	dress = {
+		RadiantMk2 = {
+			name = "Radiant Mk II",
+			title = "Gatekeeper of Hero Hall",
+			creature = false,
+			famous = true,
+			body = {
+				metal = { 200, 180, 120 },
+				eye = { 255, 120, 60 },
+				suit = { 40, 36, 30 },
+				trim = { 255, 210, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hair = 4,
+				colors = { 22, 4, 47 }, -- black, gold, electric yellow: the upgrade
+				pieces = {
+					suit = "Chevron Suit",
+					back = "Long Cape",
+					hands = "Long Cuffs",
+					feet = "Winged Boots",
+					emblem = "Burst",
+					hat = "Halo",
+					shoulders = "Epaulettes",
+					belt = "Sash",
+					trail = "Sparkle Trail",
+					visage = "Shiny Teeth",
+					hair = "Blonde Spiked Hair",
+				},
+				tints = { back = { 22, 4, 0 }, belt = { 4, 0, 0 } },
+				mats = { shoulders = "Metal", hands = "Metal" },
+			},
+		},
+		BulwarkMk2 = {
+			name = "Bulwark Mk II",
+			title = "Gatekeeper of Hero Hall",
+			creature = false,
+			famous = true,
+			body = {
+				metal = { 90, 100, 120 },
+				eye = { 255, 90, 60 },
+				suit = { 30, 30, 40 },
+				trim = { 255, 210, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 4,
+				height = 5,
+				skin = 4,
+				hair = 22,
+				colors = { 21, 4, 1 }, -- charcoal, gold, red
+				pieces = {
+					suit = "Plated Suit",
+					hands = "Armored Gauntlets",
+					feet = "Combat Boots",
+					shoulders = "Great Pauldrons",
+					belt = "Champion Belt",
+					arms = "Arm Plates",
+					emblem = "Hex Badge",
+					visage = "Man Face",
+					hair = "Black Short Parted Hair",
+				},
+				tints = { shoulders = { 4, 21, 0 } },
+				mats = { suit = "Metal", shoulders = "Metal" },
+			},
+		},
+		SkylanceMk2 = {
+			name = "Skylance Mk II",
+			title = "Gatekeeper of Hero Hall",
+			creature = false,
+			famous = true,
+			body = {
+				metal = { 170, 185, 200 },
+				eye = { 190, 90, 255 },
+				suit = { 44, 40, 70 },
+				trim = { 80, 255, 255 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 3,
+				hair = 12,
+				colors = { 44, 46, 48 }, -- midnight, cyan glow, ultraviolet
+				pieces = {
+					suit = "Racer Stripe",
+					back = "Wind Scarf",
+					hands = "Fingerless Gloves",
+					feet = "Tall Boots",
+					emblem = "Ring Star",
+					shoulders = "Wingtips",
+					arms = "Bracers",
+					trail = "Streak Trail",
+					visage = "Blinky",
+					hair = "True Blue Hair",
+				},
+				tints = { back = { 46, 44, 0 } },
+				mats = { arms = "Metal" },
+			},
+		},
+		CraneStolen = {
+			name = "Silas Crane",
+			title = "Become One",
+			creature = false,
+			robot = true,
+			path = "Light", -- a body of stolen Sparks: drawn in light
+			height = 10,
+			dmgMult = 1.4,
+			body = {
+				metal = { 60, 60, 80 },
+				eye = { 200, 250, 255 },
+				suit = { 30, 34, 50 },
+				trim = { 80, 255, 255 },
+			},
+			look = {
+				gender = 1,
+				build = 3, -- Heavy: the stolen powers fill him out
+				height = 5,
+				skin = 1,
+				hair = 16,
+				colors = { 22, 46, 4 }, -- black, cyan glow, gold
+				pieces = {
+					suit = "Starfield Suit", -- a suit lit from inside by stolen Sparks
+					back = "Long Cape",
+					hands = "Armored Gauntlets",
+					feet = "Armored Boots",
+					shoulders = "Great Pauldrons",
+					emblem = "Burst",
+					visage = "Know-It-All Grin", -- Crane's own catalog face and hair (Config.NpcLooks.cast.crane)
+					hair = "Brown Charmer Hair",
+				},
+				tints = { back = { 22, 46, 0 } },
+				mats = { hands = "Neon", shoulders = "Metal" },
+			},
+		},
+	},
+	-- Act 3's SPARK GRAB: what a hero reads when Crane steals one of their skills for a few seconds (%s: its name)
+	stealText = "STOLEN: %s!",
 
 	-- Bulwark's battle form (Live, mission 6; the old mission 6 fight reused): 13,500 HP at level 20, scaled by
 	-- the party's median level. A BossSim boss with a back shield in phase 2 and pillars that block its laser in

@@ -88,6 +88,12 @@ local function refresh(p: Player)
 	if p:GetAttribute("Pvp") then
 		table.insert(bits, "PVP")
 		pl.tag.TextColor3 = PvpClient.ringColor(side)
+		-- a bounty on a flagged player (Everything Left 358; Config.Pvp.bounty): the price, in gold
+		local bounty = p:GetAttribute("Bounty")
+		if typeof(bounty) == "number" and bounty > 0 then
+			table.insert(bits, 1, "BOUNTY " .. Kit.comma(bounty))
+			pl.tag.TextColor3 = Kit.color.gold
+		end
 	else
 		pl.tag.TextColor3 = Kit.color.paper
 	end
@@ -239,6 +245,7 @@ local function watch(p: Player)
 			"Sidekick",
 			"Phase",
 			"Cloaked",
+			"Bounty",
 		}
 	do
 		p:GetAttributeChangedSignal(attr):Connect(function()

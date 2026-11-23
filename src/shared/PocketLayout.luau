@@ -173,6 +173,24 @@ function BUILD.station(l: Layout)
 	end
 	point(l, "roofEnd", 110, 51.5, -110)
 	point(l, "boss", 0, 0.5, -120)
+	-- Guardian Protocol (Act 3 mission 3, 2026-11-22; points only): the crossroads where the broadcast goes out
+	-- (`mast`), the hospital and school doors on the south blocks' fronts (the Vigil's pick), the Syndicate's hideout
+	-- door on the west street and the shops it empties (`shops`), and the street relays (`relays`)
+	point(l, "mast", 0, 0.5, 0)
+	point(l, "hospital", -52, 0.5, -95)
+	box(l, "glow", -64.6, 8, -95, 0.4, 3, 12, "relicRed") -- the hospital's sign on its block's front
+	point(l, "school", 52, 0.5, 95)
+	box(l, "glow", 64.6, 8, 95, 0.4, 3, 12, "workLamp") -- the school's sign
+	point(l, "hideout", -95, 0.5, 50)
+	box(l, "glow", -95, 8, 64.6, 12, 3, 0.4, "nullGlow") -- the hideout's door lamp
+	for _, q in { { 95, -40 }, { 40, -95 }, { -40, 95 } } do
+		add(l, "shops", q[1], 0.5, q[2])
+	end
+	for _, q in { { -130, 0 }, { 130, 0 }, { 0, 130 } } do
+		add(l, "relays", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 3, q[2] + 4, 2, 6, 2, "steel")
+		box(l, "glow", q[1], 6.5, q[2] + 4, 2.4, 1, 2.4, "beaconGlow")
+	end
 end
 
 -- The Line (Act 2 mission 2, missions lane 2026-11-20): Crane's plant at the Docks. A factory hall (no roof, so
@@ -272,6 +290,14 @@ function BUILD.rooftops(l: Layout)
 	-- the chase: a lap of the outer roofs
 	for _, i in { 12, 7, 2, 3, 4, 9, 14, 19, 24, 23, 22 } do
 		add(l, "path", roofs[i][1], roofs[i][2], roofs[i][3])
+	end
+	-- Uneasy Truce (Act 3 mission 2, 2026-11-22; points only): the meeting on the middle roof (`contact`), Lodestar
+	-- on its one side and the Chairman's chair on the other (`lodestar`, `vantaAt`), and Crane's bugs in the vents of
+	-- the roofs round it (`bugs`)
+	point(l, "lodestar", c[1] - 12, c[2], c[3] + 8)
+	point(l, "vantaAt", c[1] + 12, c[2], c[3] - 8)
+	for _, i in { 12, 14, 18 } do
+		add(l, "bugs", roofs[i][1] + 8, roofs[i][2], roofs[i][3] + 8)
 	end
 	point(l, "spawn", 0, 3, 180)
 end
@@ -629,7 +655,181 @@ function BUILD.arena(l: Layout, Config: any)
 	-- missions lane: backstage, where the producer (the Vigil) and the paid stagehand (the Syndicate) wait
 	point(l, "backstage", -50, 3.5, -150)
 	point(l, "stagehand", 50, 3.5, -150)
+	-- Stolen Light (Act 2 mission 6, 2026-11-22; points only, so Live's plaza stays as it was): the stage under the
+	-- giant screen where Crane's broadcast plays (`screen`), the crowd on the plaza (`crowd`) and the way out
+	-- (`exit`), the Syndicate member Crane's guards caged by the east screens (`cage`), the stage trucks the
+	-- Syndicate searches for Crane's papers (`office`) and the decoy drone's lap (`path`)
+	point(l, "screen", 0, 3.5, -165)
+	point(l, "exit", -90, 0.5, 140)
+	point(l, "cage", 110, 0.5, -60)
+	for _, c in { { -60, 60 }, { 60, 80 }, { 0, 30 } } do
+		add(l, "crowd", c[1], 0.5, c[2])
+	end
+	for _, c in { { -110, -150 }, { -140, -90 }, { 130, -150 } } do
+		add(l, "office", c[1], 0.5, c[2])
+	end
+	for _, c in { { 0, 100 }, { -120, 20 }, { -100, -100 }, { 100, -100 }, { 130, 20 } } do
+		add(l, "path", c[1], 0.5, c[2])
+	end
+	-- Hero Hall (Act 3 mission 4, 2026-11-22; points only, so Live's plaza stays as it was): the three gates the
+	-- gatekeepers hold on the way to the Hall's doors (`gateOne` on the south plaza, `gateTwo` in the middle,
+	-- `gateThree` under the stage), where their cores lie after (`cores`)
+	for _, c in { { "gateOne", 0, 80 }, { "gateTwo", 0, -20 }, { "gateThree", 0, -110 } } do
+		point(l, c[1], c[2], 0.5, c[3])
+		add(l, "cores", c[2] + 6, 0.5, c[3])
+	end
 	point(l, "spawn", 0, 3, 170)
+end
+
+-- The Archive (Act 2 mission 3, Everything Left 303, 2026-11-22): Crane's private archive three floors under his
+-- Uptown offices, a sealed vault (so it keeps a pocket). The entry hall (the spawn) with its security scanners
+-- (`scanners`), the round vault door slid aside (`vault`, `door` the Syndicate's way in: the steel door to break),
+-- the reading room in the middle with Crane's console (`console`: June's file) and Patch's relay spot (`relay`),
+-- the stacks in both wings (`stacks`: rows of shelves; `drives`: the drives the Syndicate copies) and the back hall
+-- where the Keeper waits (`boss`: open floor 70 studs round it, so its rushes never hit a shelf). A low ceiling.
+-- Boxes are PLACEHOLDER ART
+function BUILD.archive(l: Layout, _Config: any)
+	local deco = { tag = "decor", ghost = true }
+	local H = 44
+	box(l, "building", 0, H + 1, 0, 400, 2, 400, "slate", { tag = "ceiling" })
+	box(l, "plaza", 0, 0.1, -20, 392, 0.2, 340, "slate")
+	-- the entry hall's wall and the vault door (rolled aside)
+	for k = -1, 1, 2 do
+		box(l, "building", k * 107, 20, 110, 186, 40, 4, "slate")
+		box(l, "building", k * 120, 20, -50, 160, 40, 4, "slate")
+	end
+	box(l, "prop", 26, 13, 104, 22, 22, 4, "steel", { tag = "decor", ghost = true, shape = "cylinder" })
+	box(l, "glow", 0, 30, 108, 26, 1.2, 0.4, "beaconGlow", deco)
+	point(l, "vault", 0, 0.5, 116)
+	point(l, "door", 0, 0.5, 118)
+	for _, q in { { -60, 150 }, { 60, 140 }, { -20, 128 } } do
+		add(l, "scanners", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 4, q[2] + 3, 2, 8, 2, "steel", deco)
+		box(l, "glow", q[1], 8.6, q[2] + 3, 2.4, 1, 2.4, "relicRed", deco)
+	end
+	-- the reading room: the console on its desk, reading tables, the relay spot beside it
+	point(l, "console", 0, 0.5, 60)
+	box(l, "prop", 0, 2, 66, 18, 4, 6, "wood", deco)
+	box(l, "glow", 0, 6, 68, 12, 5, 0.4, "window", deco)
+	point(l, "relay", -30, 0.5, 30)
+	box(l, "glow", -30, 0.3, 30, 6, 0.4, 6, "beaconGlow", deco)
+	for _, q in { { 40, 20 }, { 40, 50 }, { -40, 80 } } do
+		box(l, "prop", q[1], 1.5, q[2], 14, 3, 6, "wood", deco)
+		box(l, "glow", q[1], 5, q[2], 1.5, 1, 1.5, "workLamp", deco)
+	end
+	-- the stacks: shelf rows in both wings
+	for k = -1, 1, 2 do
+		for _, x in { 110, 140, 170 } do
+			box(l, "building", k * x, 9, 30, 4, 18, 120, "wood")
+		end
+	end
+	for _, q in { { -125, 40 }, { 125, -10 }, { -155, 70 } } do
+		add(l, "stacks", q[1], 0.5, q[2])
+	end
+	for _, q in { { 155, 60 }, { -125, -10 }, { 125, 80 } } do
+		add(l, "drives", q[1], 0.5, q[2])
+	end
+	-- the back hall: filing cabinets along its back wall and a sealed records cage
+	for i = -6, 6 do
+		box(l, "prop", i * 26, 5, -192, 10, 10, 5, "steel", deco)
+	end
+	for _, x in { -90, 90 } do
+		box(l, "glow", x, H - 0.6, -120, 10, 0.6, 3, "workLamp", deco)
+		box(l, "glow", x, H - 0.6, 20, 10, 0.6, 3, "workLamp", deco)
+	end
+	point(l, "boss", 0, 0.5, -120)
+end
+
+-- The Old Grounds (Act 2 mission 4): the Vigil's abandoned training grounds far out of town, where June's Spark
+-- overloaded (an outdoor pocket: the grounds are fenced off from everything). The broken gate (`gate`, the spawn
+-- behind it), the training ring in the middle (`ring`: the hologram replay, the Vigil's hold; the drill robot's
+-- fight round it, `boss`), the grounds' old projectors (`projectors`, the main one `projector`), the Syndicate's
+-- caches and the old Spark tech (`caches`, `tech`), where Lodestar waits after (`lodestar`), the drone's lap (`path`),
+-- an obstacle course, a cracked training tower and ruined walls. Boxes are PLACEHOLDER ART
+function BUILD.grounds(l: Layout, _Config: any)
+	local deco = { tag = "decor", ghost = true }
+	box(l, "plaza", 0, 0.1, 0, 392, 0.2, 392, "rock")
+	-- the fence line and its broken gate
+	for k = -1, 1, 2 do
+		box(l, "building", k * 104, 5, 128, 168, 10, 3, "concrete")
+		box(l, "building", k * 16, 12, 128, 6, 24, 6, "concrete")
+	end
+	box(l, "prop", 30, 1, 140, 26, 2, 3, "steel", deco) -- the fallen gate
+	point(l, "gate", 0, 0.5, 115)
+	-- the training ring: a worn circle of concrete with light posts round it
+	box(l, "plaza", 0, 0.25, -20, 64, 0.3, 64, "slate", { shape = "cylinder" })
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		box(l, "prop", math.cos(a) * 36, 5, -20 + math.sin(a) * 36, 1.6, 10, 1.6, "steel", deco)
+		box(l, "glow", math.cos(a) * 36, 10.5, -20 + math.sin(a) * 36, 2.4, 1, 2.4, "beaconGlow", deco)
+	end
+	point(l, "ring", 0, 0.5, -20)
+	point(l, "boss", 0, 0.5, -20)
+	point(l, "lodestar", -18, 0.5, 14)
+	-- the projectors (dish heads on posts), the main one on a plinth
+	for _, q in { { -70, 30 }, { 70, 10 }, { -40, -90 } } do
+		add(l, "projectors", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 3, q[2] - 4, 2, 6, 2, "steel", deco)
+		box(l, "glow", q[1], 6.5, q[2] - 4, 3, 2, 1, "beaconGlow", deco)
+	end
+	point(l, "projector", 50, 0.5, -84)
+	box(l, "prop", 50, 1.5, -92, 10, 3, 6, "concrete", deco)
+	box(l, "glow", 50, 6, -92, 6, 4, 1, "beaconGlow", deco)
+	-- the Syndicate's caches and the old Spark tech: crates and battered cases
+	for _, q in { { -120, 60 }, { 130, -40 }, { -150, -120 } } do
+		add(l, "caches", q[1], 0.5, q[2])
+		box(l, "prop", q[1] + 5, 2, q[2], 4, 4, 4, "wood", deco)
+	end
+	for _, q in { { 110, 80 }, { -110, -50 }, { 130, -140 } } do
+		add(l, "tech", q[1], 0.5, q[2])
+		box(l, "glow", q[1] - 5, 1.5, q[2], 3, 3, 3, "sparkGlow", deco)
+	end
+	-- the obstacle course down the west side: climbing walls and hurdles
+	for i = 0, 3 do
+		box(l, "building", -175, 6, 60 - i * 60, 3, 12, 30, "brick")
+		box(l, "prop", -150, 1.5, 30 - i * 60, 16, 3, 1, "wood", deco)
+	end
+	-- the cracked training tower and the ruined bleachers on the east side
+	box(l, "building", 160, 20, 100, 30, 40, 30, "brick")
+	for r = 0, 2 do
+		box(l, "building", 175, 1 + r * 2, -60, 12 - r * 3, 2 + r * 4, 90, "concrete")
+	end
+	box(l, "building", 120, 4, -180, 80, 8, 3, "brick") -- a ruined wall
+	box(l, "building", -110, 3, -180, 50, 6, 3, "brick")
+	for _, q in { { -80, 80 }, { 80, 60 }, { 120, -60 }, { 0, -150 }, { -120, -80 }, { -60, 0 } } do
+		add(l, "path", q[1], 0.5, q[2])
+	end
+end
+
+-- Confession (Act 2 mission 5): the old stone memorial in a quiet corner of the park, where Lodestar tells the truth
+-- (on the map: Brightwood Park's Great Lawn, Config.MapSites; this pocket is its fallback). The stone and its plaque
+-- (`memorial`), benches and lamps round it, visitors stuck in the park when Crane's machines come (`visitors`), the
+-- park gate they run to (`gate`), Lodestar's old patrol logs hidden round the lawn (`logs`, the Syndicate's find)
+-- and the drone's lap (`path`). Boxes are PLACEHOLDER ART
+function BUILD.memorial(l: Layout, _Config: any)
+	box(l, "plaza", 0, 0.1, 0, 392, 0.2, 392, "grass")
+	box(l, "plaza", 0, 0.2, -20, 40, 0.2, 40, "sidewalk", { shape = "cylinder" })
+	box(l, "prop", 0, 4, -32, 12, 8, 3, "slate") -- the stone
+	box(l, "glow", 0, 5, -30.3, 6, 2, 0.4, "beaconGlow") -- its plaque
+	point(l, "memorial", 0, 0.5, -20)
+	for _, q in { { -16, -8 }, { 16, -8 } } do
+		box(l, "prop", q[1], 1, q[2], 8, 2, 2.5, "wood") -- a bench
+	end
+	for _, q in { { -24, -36 }, { 24, -36 }, { -24, 6 }, { 24, 6 } } do
+		box(l, "prop", q[1], 5, q[2], 0.8, 10, 0.8, "steel")
+		box(l, "glow", q[1], 10.4, q[2], 1.6, 0.8, 1.6, "workLamp")
+	end
+	box(l, "prop", 0, 0.6, -28, 8, 1.2, 2, "roofRed") -- flowers at the stone's foot
+	point(l, "gate", 0, 0.5, 150)
+	for _, q in { { -60, 20 }, { 70, -10 }, { -30, -90 } } do
+		add(l, "visitors", q[1], 0.5, q[2])
+	end
+	for _, q in { { 90, 60 }, { -100, 40 }, { 50, -110 } } do
+		add(l, "logs", q[1], 0.5, q[2])
+	end
+	for _, q in { { -90, 90 }, { 90, 90 }, { 120, -60 }, { 0, -140 }, { -120, -60 } } do
+		add(l, "path", q[1], 0.5, q[2])
+	end
 end
 
 -- Framed (mission 3): a rail and road bridge over the water, two towers with cables, stranded people on the
@@ -1577,6 +1777,124 @@ function BUILD.pound(l: Layout, _Config: any)
 	box(l, "prop", 0, 17.2, -160, 42, 0.4, 28, "steel", deco)
 	box(l, "glow", 0, H - 0.6, -160, 4, 0.6, 4, "relicRed", deco)
 	point(l, "cell", 0, 1.5, -150)
+end
+
+-- Taken (Act 3 mission 1, Everything Left 304, 2026-11-22): Crane's Spark Vault under Crane Tower, a sealed hall (so
+-- it keeps a pocket; the Syndicate's ending locks Crane in it). The entry hall (the spawn) behind a steel wall and the
+-- vault door (`gate`, `exit` the way out), the long hall of glowing Spark cell racks (`vault` the middle aisle,
+-- `racks` in front of them, `loads` the crates of filled cells), the prisoners' pods in the aisles (`pods`), the
+-- Syndicate members' holding pen (`pen`), the drone's lap (`path`) and the Collector's floor at the back (`boss`: 75
+-- studs of open floor round it). A low ceiling. Boxes are PLACEHOLDER ART
+function BUILD.vault(l: Layout, _Config: any)
+	local deco = { tag = "decor", ghost = true }
+	local H = 40
+	box(l, "building", 0, H + 1, 0, 400, 2, 400, "slate", { tag = "ceiling" })
+	box(l, "plaza", 0, 0.1, -20, 392, 0.2, 340, "steel")
+	for k = -1, 1, 2 do
+		box(l, "building", k * 107, 20, 110, 186, 40, 4, "slate")
+	end
+	box(l, "prop", 24, 13, 104, 22, 22, 4, "steel", { tag = "decor", ghost = true, shape = "cylinder" }) -- the door
+	box(l, "glow", 0, 30, 108, 26, 1.2, 0.4, "sparkGlow", deco)
+	point(l, "gate", 0, 0.5, 125)
+	point(l, "exit", 0, 0.5, 140)
+	point(l, "vault", 0, 0.5, 40)
+	-- the cell racks: four long rows with glowing cells along them
+	for _, x in { -130, -70, 70, 130 } do
+		box(l, "building", x, 10, 35, 4, 20, 120, "steel")
+		for z = -15, 85, 20 do
+			box(l, "glow", x + (if x < 0 then 2.4 else -2.4), 6, z, 0.4, 3, 3, "sparkGlow", deco)
+			box(l, "glow", x + (if x < 0 then 2.4 else -2.4), 13, z + 10, 0.4, 3, 3, "sparkGlow", deco)
+		end
+	end
+	for _, q in { { -55, 60 }, { 55, 0 }, { -115, 10 } } do
+		add(l, "racks", q[1], 0.5, q[2])
+	end
+	for _, q in { { 115, 70 }, { -155, -10 }, { 30, 90 } } do
+		add(l, "loads", q[1], 0.5, q[2])
+		box(l, "prop", q[1] + 5, 2, q[2], 4, 4, 4, "steel", deco)
+	end
+	-- the prisoners' pods: glass tubes in the aisles
+	for _, q in { { -100, 70 }, { 100, 20 }, { -40, -10 } } do
+		add(l, "pods", q[1], 0.5, q[2])
+		box(
+			l,
+			"prop",
+			q[1] + 6,
+			5,
+			q[2],
+			6,
+			10,
+			6,
+			"glass",
+			{ tag = "decor", ghost = true, shape = "cylinder" }
+		)
+		box(l, "glow", q[1] + 6, 10.4, q[2], 6.4, 0.8, 6.4, "beaconGlow", deco)
+	end
+	-- the holding pen in the east corner
+	point(l, "pen", 140, 0.5, -150)
+	for b = -3, 3 do
+		box(l, "prop", 140 + b * 5, 8, -165, 0.5, 16, 0.5, "steel", deco)
+	end
+	for _, q in { { 0, 90 }, { -100, 40 }, { -40, -80 }, { 60, -100 }, { 100, 50 } } do
+		add(l, "path", q[1], 0.5, q[2])
+	end
+	-- the back hall: a big cell tank on the back wall, work lamps
+	box(l, "glow", 0, 18, -196, 60, 24, 2, "sparkGlow", deco)
+	for _, x in { -90, 90 } do
+		box(l, "glow", x, H - 0.6, -120, 10, 0.6, 3, "workLamp", deco)
+		box(l, "glow", x, H - 0.6, 30, 10, 0.6, 3, "workLamp", deco)
+	end
+	point(l, "boss", 0, 0.5, -120)
+end
+
+-- The Core and Become One (Act 3 missions 5 and 6, 2026-11-22): the open summit of Crane Tower over the city (a pocket:
+-- the fight breaks the floor up). The lifts (`lift`, `exit` the pad by them), the core floating over the middle where
+-- Crane fuses the stolen Sparks (`core`; the shield dome and Lodestar's sacrifice; Crane's fight, `boss`, 85 studs of
+-- open floor round it), where Lodestar stands and his star is left (`lodestar`, `emblem`), a loose Spark (`spark`), the
+-- Spark conduits on their pylons (`conduits`, the Syndicate's `taps`), the machines the last captives are strapped to
+-- (`captives`) and the tower's consoles (`consoles`). A low parapet, no ceiling. Boxes are PLACEHOLDER ART
+function BUILD.core(l: Layout, _Config: any)
+	local deco = { tag = "decor", ghost = true }
+	box(l, "plaza", 0, 0.1, 0, 392, 0.2, 392, "concrete")
+	box(l, "plaza", 0, 0.25, 0, 60, 0.3, 60, "slate", { shape = "cylinder" })
+	for k = -1, 1, 2 do
+		box(l, "building", k * 186, 2, 0, 4, 4, 380, "concrete")
+		box(l, "building", 0, 2, k * 186, 380, 4, 4, "concrete")
+	end
+	-- the core: a ball of fused Sparks over the middle, rings round it
+	point(l, "core", 0, 0.5, 0)
+	point(l, "boss", 0, 0.5, 0)
+	box(l, "glow", 0, 26, 0, 12, 12, 12, "sparkGlow", { tag = "decor", ghost = true, shape = "ball" })
+	box(l, "glow", 0, 26, 0, 26, 0.6, 26, "beaconGlow", { tag = "decor", ghost = true, shape = "cylinder" })
+	point(l, "lodestar", -16, 0.5, 36)
+	point(l, "emblem", -16, 0.5, 36)
+	point(l, "spark", 20, 0.5, -20)
+	-- the conduit pylons on the edge, pipes of light running in to the core
+	for _, q in { { 110, 110 }, { -110, 110 }, { 0, -150 } } do
+		box(l, "building", q[1], 20, q[2], 8, 40, 8, "steel")
+		box(l, "glow", q[1], 40.5, q[2], 9, 1, 9, "sparkGlow", deco)
+		add(l, "conduits", q[1] * 0.72, 0.5, q[2] * 0.72)
+	end
+	for _, q in { { 90, 40 }, { -90, 40 }, { 30, -110 } } do
+		add(l, "taps", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 2, q[2] - 4, 3, 4, 3, "steel", deco)
+	end
+	-- the machines the last captives are strapped to, the tower's consoles
+	for _, q in { { -120, -40 }, { 120, -40 }, { 0, -140 } } do
+		add(l, "captives", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 5, q[2] - 6, 8, 10, 3, "steel", deco)
+		box(l, "glow", q[1], 9, q[2] - 4.4, 6, 1, 0.4, "sparkGlow", deco)
+	end
+	for _, q in { { -140, 90 }, { 140, 90 }, { -60, -150 } } do
+		add(l, "consoles", q[1], 0.5, q[2])
+		box(l, "prop", q[1], 2, q[2] - 3, 6, 4, 2, "steel", deco)
+		box(l, "glow", q[1], 4.4, q[2] - 3, 5, 2, 0.4, "window", deco)
+	end
+	-- the lifts by the spawn
+	point(l, "lift", 0, 0.5, 130)
+	point(l, "exit", 0, 0.5, 150)
+	box(l, "building", 0, 12, 186, 40, 24, 6, "steel")
+	box(l, "glow", 0, 10, 182.8, 30, 18, 0.4, "window", deco)
 end
 
 function PocketLayout.known(layout: any): boolean

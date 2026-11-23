@@ -268,6 +268,18 @@ local function drawEpisode(d: { [string]: any })
 	if ep.done then
 		line("EPISODE DONE! See you next week.", 24, 16, Kit.color.gold, Kit.font)
 	end
+	-- the week's own op (Everything Left 341): its own short mission, solo or with squadmates near you
+	if ep.op then
+		local level = State.hero and State.hero.level or 0
+		if level >= (ep.opFloor or 0) then
+			button("PLAY THIS WEEK'S OP: " .. string.upper(ep.op), Kit.color.gold, function()
+				Net.send("EpisodeOp")
+				Kit.closePanels()
+			end)
+		else
+			line(string.format("This week's op opens at level %d.", ep.opFloor or 0), 20, 13, Kit.color.muted)
+		end
+	end
 	-- the weekly villain plot on this server (Everything Left 487, Server.PlotService's Workspace attributes)
 	local plotId = workspace:GetAttribute("Plot")
 	local plot

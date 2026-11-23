@@ -767,6 +767,24 @@ return {
 			},
 		},
 		belt = {
+			-- Doctor Drizzle's drop (2026-11-22, DRAFT name): his barometer buckle; never rolled by loot (tier "Boss")
+			{
+				n = 30,
+				name = "Barometer Buckle",
+				shape = "buckle",
+				tier = "Boss",
+				boss = "DoctorDrizzle",
+				color = { 70, 120, 200 },
+			},
+			{
+				n = 31,
+				name = "Shiny Barometer Buckle",
+				shape = "buckle",
+				tier = "Boss",
+				boss = "DoctorDrizzle",
+				shiny = true,
+				color = { 255, 214, 60 },
+			},
 			-- lore step 12 (the city remembers): side styles at Gizmo's bench, Credits only, opened by your own
 			-- side's reputation tier (rep = { track, tier }); never rolled by loot (tier "Rep"), looks only
 			{
