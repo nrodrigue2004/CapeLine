@@ -1144,7 +1144,15 @@ local function strike(ev: { [string]: any })
 	BossTelegraph.strike(ev, ev.y, lookColor(ev.num))
 	local sh = shown
 	if sh and sh.anim then
-		if ev.src == "boss" then
+		if ev.src == "boss" and ev.open and not ev.story then
+			-- (EL 884) its signature move spent it: it reels, open (Fx.BossFightFx's dazed stars and outline)
+			BossAnim.strike(sh.anim, ev.a)
+			task.delay(0.35, function()
+				if shown == sh and sh.anim then
+					BossAnim.play(sh.anim, "weak")
+				end
+			end)
+		elseif ev.src == "boss" then
 			BossAnim.strike(sh.anim, ev.a)
 		elseif ev.src == "cannon" then
 			BossAnim.play(sh.anim, "shot")
@@ -1658,6 +1666,17 @@ function WorldFx.bossFocus(): (Vector3?, number)
 	local def = B.bosses[sh.id]
 	local h = if def then def.height else 20
 	return sh.model:GetPivot().Position + Vector3.new(0, h * 0.5, 0), h
+end
+
+-- The drawn world boss (or the War-Frame) for the boss fights' cinema (Fx.BossFightFx, EL 884): its model and height,
+-- or nil when none is drawn
+function WorldFx.bossModel(): (Model?, number)
+	local sh = shown
+	if not sh or not sh.model.Parent then
+		return nil, 0
+	end
+	local def = B.bosses[sh.id]
+	return sh.model, if def then def.height else 20
 end
 
 function WorldFx.init()
