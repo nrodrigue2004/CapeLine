@@ -911,7 +911,8 @@ local PEOPLE: any = {
 		idle = {
 			{ "lookAround", 1 },
 			{ "mocapLookAround", 2 },
-			{ "point", 2 },
+			{ "point", 1 },
+			{ "mocapPoint", 1 }, -- (Lane B 2026-11-23) a captured point down the street (CMU 13_27)
 			{ "mocapShrug2", 1 },
 			{ "mocapArmsFold", 1 },
 		},
@@ -924,11 +925,13 @@ local PEOPLE: any = {
 			{ "lookAround", 1 },
 			{ "mocapLookAround", 2 },
 			{ "mocapArmsFold", 1 },
-			{ "checkTime", 2 },
+			{ "checkTime", 1 },
+			{ "mocapPhone", 1 }, -- (Lane B 2026-11-23) a captured phone call (CMU 79_36)
 			{ "mocapTalk", 1 },
 			{ "mocapTalk2", 1 },
 			{ "mocapShrug", 1 },
 			{ "point", 1 },
+			{ "mocapPoint", 1 },
 		},
 	},
 }

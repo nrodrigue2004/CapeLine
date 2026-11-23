@@ -490,6 +490,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1580. (Lane B, EL 830) Prologue ceremony: Silas Crane talks with captured hand gestures while his heroes wave; when the scan starts he goes back to presenting the scanner.
 1581. (Lane B, EL 830, 213) Captured waiting: in the prologue the stage heroes and Crane wait with folded arms and turn their heads (a looped capture, no snap at the loop point). Quest givers, helpers and citizens sometimes fold their arms or look around on real captured motion, mixed in with the hand-made idles.
 1582. (Lane B, EL 212) When a fight or a collapse is nearby, citizens who flinch now hold their hands up by their face and peek from side to side, using captured scared motion (CMU 79_73). They still duck up and down as before, and each citizen moves on its own timing. Check that it reads as cowering and not as waving.
+1583. (Lane B, EL 213) More captured idles: sometimes a citizen lifts a hand to their ear for a phone call (CMU 79_36). Helpers and citizens sometimes swing an arm out to point down the street (CMU 13_27). Both are mixed in with the hand-made idles. Check that the phone hand reaches the ear on the blocky head.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

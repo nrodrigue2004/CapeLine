@@ -63,6 +63,9 @@ CLIPS = {
     # (Lane B polish, 2026-11-23) "scared" (79_73): hands up by the face, peeking side to side; the citizens'
     # flinch under fights and collapses (CitizenRenderer), looped seamlessly
     "mocapScared": ("79_73", 3.9, 5.4, {"loop": True, "ease": 0}),
+    # (Lane B polish, 2026-11-23) more captured idles for the people: a phone call and a point down the street
+    "mocapPhone": ("79_36", 0.9, 4.2, {}),  # "answering the phone": the right hand to the ear, a word, hand down
+    "mocapPoint": ("13_27", 15.1, 17.5, {}),  # "direct traffic, wave, point": the right arm out straight, a look
 }
 
 

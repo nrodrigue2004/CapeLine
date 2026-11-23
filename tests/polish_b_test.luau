@@ -315,7 +315,20 @@ return function(ctx: { [string]: any })
 				kind .. " idles with the captured fold and look round"
 			)
 		end
-		for _, name in { "mocapArmsFold", "mocapLookAround" } do
+		local function inIdle(kind, name)
+			for _, row in NpcAnim.PEOPLE[kind].idle do
+				if row[1] == name then
+					return true
+				end
+			end
+			return false
+		end
+		check(inIdle("citizen", "mocapPhone"), "citizens take a captured phone call")
+		check(
+			inIdle("helper", "mocapPoint") and inIdle("citizen", "mocapPoint"),
+			"helpers and citizens point on capture"
+		)
+		for _, name in { "mocapArmsFold", "mocapLookAround", "mocapPhone", "mocapPoint" } do
 			local c = Mocap[name]
 			for j, keys in c.joints do
 				local a, b = keys[1], keys[#keys]
