@@ -1193,6 +1193,25 @@ end
 for key, row in Audio.impact do
 	row.clip = row.clip or key
 end
+-- every other path move's own cast and hit (EL 888, Lane B 2026-11-23; art/audio/build.py build_path_moves, the Moves
+-- atlas): its path's cast and hit rows (their volume, pitch and range) playing the move's own recordings
+local MoveSounds = if script
+	then require((script :: any).Parent.MoveSounds)
+	else (require :: any)("./MoveSounds")
+for id, path in MoveSounds.moves do
+	local p = Audio.paths[path]
+	if p and not Audio.moves[id] then
+		local rows = {}
+		for _, moment in { "cast", "hit" } do
+			if p[moment] then
+				local row = table.clone(p[moment])
+				row.clip = nil
+				rows[moment] = row
+			end
+		end
+		Audio.moves[id] = rows
+	end
+end
 for id, rows in Audio.moves do
 	for moment, row in rows do
 		row.clip = row.clip or (id .. "_" .. moment)

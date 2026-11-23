@@ -365,4 +365,42 @@ return function(T: any)
 			"started"
 		)
 	end)
+	-- Every path move's own cast and hit (EL 888)
+	test("Sounds: every path move casts and hits with its own recording", function()
+		local Clips = Config.AudioClips
+		check((Clips.atlases.Moves or 0) > 0, "the Moves atlas is uploaded")
+		local last = 0
+		for _, c in Clips.clips do
+			if c[1] == "Moves" then
+				last = math.max(last, c[2] + c[3])
+			end
+		end
+		check(last < 420, "the Moves atlas is under Roblox's 7 minutes")
+		local n = 0
+		for id, a in Config.Abilities.list do
+			if a.set ~= "Weapon" and a.slot ~= "super" and Config.Audio.paths[a.set] then
+				local rows = Config.Audio.moves[id]
+				check(rows ~= nil and rows.cast ~= nil, id .. ": its own cast row")
+				if rows and rows.cast then
+					local clip = rows.cast.clip
+					check(
+						Clips.clips[clip] ~= nil or Clips.clips[clip .. "_1"] ~= nil,
+						id .. ": its cast is recorded"
+					)
+				end
+				n += 1
+			end
+		end
+		check(n >= 150, "every path's moves")
+		local seen = {}
+		for id in Config.MoveSounds.moves do
+			local c = Clips.clips[id .. "_cast"]
+			check(c ~= nil and c[1] == "Moves", id .. ": in the Moves atlas")
+			local key = c and (tostring(c[2]))
+			check(key == nil or not seen[key], id .. ": a recording of its own")
+			if key then
+				seen[key] = true
+			end
+		end
+	end)
 end
