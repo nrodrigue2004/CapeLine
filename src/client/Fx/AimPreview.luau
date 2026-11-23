@@ -77,6 +77,7 @@ local function dress(p: Part, kind: string)
 		d.Name = "AimArt"
 		d.Face = Enum.NormalId.Top
 		d.Texture = "rbxassetid://" .. tostring(ART.ring)
+		d.Transparency = 1 -- (made hidden: a frame hides only what it showed before, polish pass 6)
 		d.Parent = p
 	else
 		local t = Instance.new("Texture")
@@ -84,6 +85,7 @@ local function dress(p: Part, kind: string)
 		t.Face = Enum.NormalId.Top
 		t.Texture = "rbxassetid://" .. tostring(ART.chevron)
 		t.StudsPerTileV = ART.tile
+		t.Transparency = 1
 		t.Parent = p
 	end
 end
@@ -108,10 +110,28 @@ local function parts()
 	end
 end
 
+-- (polish pass 6, perf) each part's picture, found once (it was looked up by name twice a part every frame), and
+-- which parts show now: a frame hides only what it stopped drawing (every part was hidden and shown again each frame,
+-- two property writes a part)
+local artOf: { [Part]: Instance | false } = setmetatable({}, { __mode = "k" }) :: any
+local shown: { [Part]: boolean } = {}
+local used: { [Part]: boolean } = {}
+local function artFor(p: Part): Instance?
+	local a = artOf[p]
+	if a == nil then
+		local found = p:FindFirstChild("AimArt")
+		a = if found and (found:IsA("Decal") or found:IsA("Texture")) then found else false
+		artOf[p] = a
+	end
+	return if a then a else nil
+end
+
 -- show a part: its picture tinted (the part itself stays clear), or the neon part
 local function show(p: Part, c: Color3, alpha: number, width: number?)
-	local art = p:FindFirstChild("AimArt")
-	if art and (art:IsA("Decal") or art:IsA("Texture")) then
+	used[p] = true
+	shown[p] = true
+	local art: any = artFor(p)
+	if art then
 		p.Transparency = 1
 		art.Color3 = c
 		art.Transparency = math.max(0, alpha - ART.clearer)
@@ -135,22 +155,30 @@ function AimPreview.kind(eff: any): string
 	return CastPlan.previewKind(eff)
 end
 
+local function off(p: Part)
+	p.Transparency = 1
+	local art: any = artFor(p)
+	if art then
+		art.Transparency = 1
+	end
+end
+
+-- hide what was shown and not drawn again this frame (all of it after AimPreview.hide's empty frame)
+local function hideUnused()
+	for p in shown do
+		if not used[p] then
+			shown[p] = nil
+			if p.Parent then
+				off(p)
+			end
+		end
+	end
+	table.clear(used)
+end
+
 local function hideAll()
-	local function off(p: Part?)
-		if not p then
-			return
-		end
-		p.Transparency = 1
-		local art = p:FindFirstChild("AimArt")
-		if art and (art:IsA("Decal") or art:IsA("Texture")) then
-			art.Transparency = 1
-		end
-	end
-	off(ring)
-	off(strip)
-	for _, r in rays do
-		off(r)
-	end
+	table.clear(used)
+	hideUnused()
 end
 
 -- draw it for this frame. origin: your chest; point: the aim point; feet: the ground under you
@@ -165,7 +193,7 @@ function AimPreview.draw(
 	landAt: Vector3? -- (polish pass 3) where a leap comes down (CastPlan.leapLand), its ring drawn there
 )
 	parts()
-	hideAll()
+	table.clear(used)
 	local kind = AimPreview.kind(eff)
 	local pulse = if level >= 1 then 0.5 + 0.5 * math.sin(os.clock() * 14) else 0
 	local c = color:Lerp(WHITE, 0.15 + 0.5 * pulse)
@@ -240,6 +268,7 @@ function AimPreview.draw(
 			show(r, c, alpha, rw)
 		end
 	end
+	hideUnused()
 	-- the path's charge motes around the hand while it charges (a super's aim holds them half-gathered)
 	local gather = if level > 0 then level elseif eff.slot == "super" then 0.6 else 0
 	if gather > 0 then

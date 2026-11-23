@@ -62,6 +62,15 @@ local swingPull = 0
 local blendCf: CFrame? = nil
 local blendTime, blendLeft = 0, 0
 local pullParams = RaycastParams.new()
+-- (polish pass 6, perf) the pull rays' filter is set only when the character changes (it was a new list every frame of
+-- a swing, a fast flight or a cut-in)
+local pullOn: Instance? = nil
+local function pullFilter(char: Instance)
+	if pullOn ~= char then
+		pullOn = char
+		pullParams.FilterDescendantsInstances = { char }
+	end
+end
 pullParams.FilterType = Enum.RaycastFilterType.Exclude
 
 -- Settings changed: Camera motion's option and Reduce flashing (the scales are kept in one table)
@@ -388,7 +397,7 @@ function CameraController.init()
 			swingPull += (math.max(SWING.pull * swingK, CC.flyPull * flyK) - swingPull) * math.min(1, dt * 3)
 			if swingPull > 0.05 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local back = -cam.CFrame.LookVector * swingPull
-				pullParams.FilterDescendantsInstances = { player.Character :: Instance }
+				pullFilter(player.Character :: Instance)
 				local hit = Workspace:Raycast(cam.CFrame.Position, back * 1.2, pullParams)
 				local k = if hit then math.max(0, (hit.Distance / 1.2 - 0.5) / swingPull) else 1
 				cam.CFrame += back * math.min(1, k)
@@ -403,7 +412,7 @@ function CameraController.init()
 					local rc = root.CFrame
 					local head = rc.Position + Vector3.new(0, C.height, 0)
 					local want = (rc * CFrame.new(C.side, C.height - 0.3, -C.dist)).Position
-					pullParams.FilterDescendantsInstances = { char :: Instance }
+					pullFilter(char :: Instance)
 					local hit = Workspace:Raycast(head, want - head, pullParams)
 					local eye = if hit
 						then head + (want - head).Unit * math.max(1.5, hit.Distance - 0.5)

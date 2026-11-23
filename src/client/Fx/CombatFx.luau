@@ -8025,7 +8025,14 @@ local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Exclude
 
 -- What effects never land on: the effects, the robots, the load-test bots and every hero
-local function skipList(): { Instance }
+-- (polish pass 6, perf) the list is kept SKIP_KEEP s and a ray's params take it only when it is a new list: every
+-- ground ray (shot marks, scorches, sparks: many a second in a crowd) looked up four folders, walked every player and
+-- copied a 30-entry filter into the params
+local SKIP_KEEP = 0.25
+local skipKept: { Instance }? = nil
+local skipAt = -math.huge
+local skipSet: { [RaycastParams]: { Instance } } = setmetatable({}, { __mode = "k" }) :: any
+local function freshSkip(): { Instance }
 	local skip: { Instance } = { folder }
 	for _, name in { "Enemies", "LoadBots", "MoveFx", "AbilityParts" } do
 		local inst = Workspace:FindFirstChild(name)
@@ -8040,10 +8047,25 @@ local function skipList(): { Instance }
 	end
 	return skip
 end
+local function skipList(): { Instance }
+	local now = os.clock()
+	if not skipKept or now - skipAt >= SKIP_KEEP then
+		skipKept, skipAt = freshSkip(), now
+	end
+	return skipKept :: { Instance }
+end
+-- params.FilterDescendantsInstances = skipList(), set only when the kept list changed
+local function skipFor(params: RaycastParams)
+	local list = skipList()
+	if skipSet[params] ~= list then
+		skipSet[params] = list
+		params.FilterDescendantsInstances = list
+	end
+end
 
 -- The ground under a point (within `down` studs), else the point itself
 local function groundBelow(pos: Vector3, down: number?): Vector3
-	groundParams.FilterDescendantsInstances = skipList()
+	skipFor(groundParams)
 	local hit =
 		Workspace:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -(down or 12) - 2, 0), groundParams)
 	return if hit then hit.Position else pos
@@ -8083,7 +8105,7 @@ end
 -- the time it gets there and the hit, else the full life and nil
 local SCORCH = Color3.fromRGB(40, 36, 34)
 local function shotEnd(pos: Vector3, vel: Vector3, life: number): (number, RaycastResult?)
-	groundParams.FilterDescendantsInstances = skipList()
+	skipFor(groundParams)
 	local hit = Workspace:Raycast(pos, vel * life, groundParams)
 	if hit then
 		return math.max(0.02, (hit.Position - pos).Magnitude / vel.Magnitude), hit

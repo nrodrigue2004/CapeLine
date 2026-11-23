@@ -190,7 +190,21 @@ function UnderwaterService.init()
 		end)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		letGo(player.UserId, os.clock())
+		local now = os.clock()
+		letGo(player.UserId, now)
+		-- (polish pass 6, leaks) the cooldowns stay through a rejoin (polish pass 2), but only those still running: a
+		-- leaver whose caches are all open again leaves no row behind
+		local mine = opened[player.UserId]
+		if mine then
+			for id, at in mine do
+				if at <= now then
+					mine[id] = nil
+				end
+			end
+			if next(mine) == nil then
+				opened[player.UserId] = nil
+			end
+		end
 	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(FrameProf.wrap("UnderwaterService", function(dt)

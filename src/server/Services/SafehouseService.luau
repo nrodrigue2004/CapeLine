@@ -369,6 +369,7 @@ function SafehouseService.init()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		joined[player] = nil
+		catching[player.UserId] = nil -- (polish pass 6, leaks) a hero's id is its user id; the row stayed for good
 	end)
 	task.spawn(function()
 		local n = 0

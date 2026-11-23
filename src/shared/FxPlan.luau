@@ -208,6 +208,70 @@ function FxPlan.plan(L: any, element: string, moment: string, share: number, sca
 	return out
 end
 
+-- (polish pass 6, perf) plan, kept: the same list for the same element, moment, share and scale (a plan is pure data
+-- from Config), so a hit no longer builds, sorts and fills new tables. Frozen, read only. At most MEMO_MAX lists are
+-- kept (any scale may come in); past that the memo starts over.
+local MEMO_MAX = 512
+FxPlan.MEMO_MAX = MEMO_MAX
+local memo: { [any]: any } = {}
+local memoCount = 0
+function FxPlan.planKept(L: any, element: string, moment: string, share: number, scale: number?): { Emit }
+	local s = scale or 1
+	local byL = memo[L]
+	if not byL then
+		byL = {}
+		memo[L] = byL
+	end
+	local byElement = byL[element]
+	if not byElement then
+		byElement = {}
+		byL[element] = byElement
+	end
+	local byKey = byElement[moment]
+	if not byKey then
+		byKey = {}
+		byElement[moment] = byKey
+	end
+	local byShare = byKey[share]
+	if not byShare then
+		byShare = {}
+		byKey[share] = byShare
+	end
+	local list = byShare[s]
+	if not list then
+		if memoCount >= MEMO_MAX then
+			table.clear(memo)
+			memoCount = 0
+			return FxPlan.planKept(L, element, moment, share, scale)
+		end
+		local fresh = FxPlan.plan(L, element, moment, share, s)
+		for _, e in fresh do
+			table.freeze(e)
+		end
+		list = table.freeze(fresh)
+		byShare[s] = list
+		memoCount += 1
+	end
+	return list
+end
+
+-- trailPoints, kept the same way (by length step count: at most L.trailMax lists)
+local trailMemo: { [any]: { [number]: { number } } } = {}
+function FxPlan.trailKept(L: any, length: number): { number }
+	local n = math.clamp(math.floor(length / L.trailStep), 1, L.trailMax)
+	local byL = trailMemo[L]
+	if not byL then
+		byL = {}
+		trailMemo[L] = byL
+	end
+	local list = byL[n]
+	if not list then
+		list = table.freeze(FxPlan.trailPoints(L, length))
+		byL[n] = list
+	end
+	return list
+end
+
 -- One moment of a group of one-off effects in Config.Fx.lib (`group` "wreck": "spark" or "pop"; "throw": "grab",
 -- "land_<weight>", "back" or "smash"), the same count rule as plan (one-off kinds always show, the rest scale)
 function FxPlan.momentPlan(L: any, group: string, moment: string, share: number): { Emit }

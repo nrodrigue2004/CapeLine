@@ -68,6 +68,7 @@ local SiteKit = require(script.Parent.SiteKit)
 local OpeningService = require(script.Parent.OpeningService)
 local MissionService = require(script.Parent.MissionService)
 local NewsService = require(script.Parent.NewsService)
+local SendGate = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SendGate"))
 
 local EventService = {}
 
@@ -1322,6 +1323,7 @@ function EventService.init()
 		end)
 	end)
 	local acc, sendAcc = 0, 0
+	local eventGate = SendGate.new(Config.Net.stateKeep or 5)
 	RunService.Heartbeat:Connect(FrameProf.wrap("EventService", function(dt)
 		acc += dt
 		sendAcc += dt
@@ -1358,7 +1360,14 @@ function EventService.init()
 			sendAcc = 0
 			watchMoves(now)
 			if next(live) then
-				Net.fireAll("EventState", { list = packet() })
+				-- (polish pass 6, network) to everyone once a second only when something but the time left moved (the
+				-- devices count the time down themselves), else every EVENT_KEEP s: 30 packets a second down to a few
+				local list = packet()
+				if SendGate.due(eventGate, "all", SendGate.listKey(list, 4), now) then
+					Net.fireAll("EventState", { list = list })
+				end
+			else
+				SendGate.forget(eventGate, "all")
 			end
 			-- ended events stay one send so every client sees the result
 			for id, ev in live do

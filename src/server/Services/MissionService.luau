@@ -2307,6 +2307,9 @@ end
 -- only on a drift)
 local KEEP = 3
 local lastSent: { [Player]: { key: string, at: number } } = {}
+local bossOf: { [any]: { [string]: any } } = {}
+local bossKeyOf: { [any]: string } = {}
+local bossSent: { [Player]: { key: string, at: number } } = {}
 local function sendTo(player: Player, packet: { [string]: any }, force: boolean?)
 	local key = MissionRules.packetKey(packet)
 	local last = lastSent[player]
@@ -2362,6 +2365,9 @@ end
 
 local function travel(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 	Net.fire("MissionState", player, { fade = true })
+	-- (polish pass 6, streaming) the pocket (or the street back home) starts streaming in now, under the fade: the
+	-- request at the move itself made the hero wait out the stream (up to 5 s) after the fade had already ended
+	task.spawn(pcall, player.RequestStreamAroundAsync, player, cf.Position, FADE + 3)
 	-- (missions QA: the lost-member failsafe leaves a member alone while a trip is on)
 	local r: any = run
 	r.arrive = r.arrive or {}
@@ -3200,6 +3206,7 @@ function MissionService.init()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		lastSent[player] = nil
+		bossSent[player] = nil
 		local run = runs[player]
 		if run and run.tf and not run.done then
 			MissionService.leaveTaskForce(run, player)
@@ -3227,15 +3234,29 @@ function MissionService.init()
 		end
 		if sendAcc >= 0.5 then
 			sendAcc = 0
+			-- (polish pass 6, network) the War-Frame's packet is built once a run (it was built again for each member) and
+			-- goes to a member when it changed or every KEEP s (MissionRules.packetKey, as the tracker)
+			table.clear(bossOf)
 			for player, run in runs do
 				if not run.done then
 					sendTo(player, statePacket(run, player))
-					local b = bossPacket(run)
+					local b = bossOf[run]
+					if not b then
+						b = bossPacket(run)
+						bossOf[run] = b
+						bossKeyOf[run] = if b.mission then MissionRules.packetKey(b) else ""
+					end
 					if b.mission then
-						Net.fire("BossState", player, b)
+						local key = bossKeyOf[run]
+						local last = bossSent[player]
+						if not last or last.key ~= key or now - last.at >= KEEP then
+							bossSent[player] = { key = key, at = now }
+							Net.fire("BossState", player, b)
+						end
 					end
 				end
 			end
+			table.clear(bossKeyOf)
 		end
 	end))
 end

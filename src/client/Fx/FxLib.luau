@@ -62,17 +62,41 @@ local MAX_EMITTERS = 300 -- a rainbow tint makes many colours: past this, reuse 
 local count = 0
 local firstOf: { [string]: string } = {}
 
+-- (polish pass 6, perf) the emitter for a kind, colour and size is looked up by numbers (the kind, the colour's
+-- 16-level code, the size), so an emit builds no strings; the name strings are made once, with the emitter
+local byCode: { [string]: { [number]: { [number]: { att: Attachment, pe: ParticleEmitter } } } } = {}
+local function colourCode(c: Color3): number
+	return math.floor(c.R * 15 + 0.5) * 256 + math.floor(c.G * 15 + 0.5) * 16 + math.floor(c.B * 15 + 0.5)
+end
+
 local function emitterFor(kind: string, color: Color3, size: number?): (Attachment?, ParticleEmitter?)
 	local k = L.kinds[kind]
 	if not k then
 		return nil, nil
 	end
-	local key = kind .. ":" .. quantize(color) .. ":" .. tostring(size or 0)
-	if not emitters[key] and count >= MAX_EMITTERS and firstOf[kind .. tostring(size or 0)] then
-		key = firstOf[kind .. tostring(size or 0)]
+	local sz = size or 0
+	local byKind = byCode[kind]
+	if not byKind then
+		byKind = {}
+		byCode[kind] = byKind
+	end
+	local code = colourCode(color)
+	local bySize = byKind[code]
+	local hit = bySize and bySize[sz]
+	if hit and hit.att.Parent then
+		return hit.att, hit.pe
+	end
+	local key = kind .. ":" .. quantize(color) .. ":" .. tostring(sz)
+	if not emitters[key] and count >= MAX_EMITTERS and firstOf[kind .. tostring(sz)] then
+		key = firstOf[kind .. tostring(sz)]
 	end
 	local e = emitters[key]
 	if e and e.att.Parent then
+		if not bySize then
+			bySize = {}
+			byKind[code] = bySize
+		end
+		bySize[sz] = e
 		return e.att, e.pe
 	end
 	local att = Instance.new("Attachment")
@@ -118,6 +142,11 @@ local function emitterFor(kind: string, color: Color3, size: number?): (Attachme
 	pe.TimeScale = timeScale
 	pe.Parent = att
 	emitters[key] = { att = att, pe = pe }
+	if not bySize then
+		bySize = {}
+		byKind[code] = bySize
+	end
+	bySize[sz] = emitters[key]
 	count += 1
 	firstOf[kind .. tostring(size or 0)] = firstOf[kind .. tostring(size or 0)] or key
 	return att, pe
@@ -186,7 +215,7 @@ function FxLib.impact(
 )
 	local element = FxPlan.elementOf(L, set)
 	local s = (scale or 1) * (if style == "Comic" then 0.8 else 1)
-	run(FxPlan.plan(L, element, "impact", share(), s), color, pos, dir)
+	run(FxPlan.planKept(L, element, "impact", share(), s), color, pos, dir)
 end
 
 -- along a bolt, beam, chain hop or dash
@@ -197,8 +226,8 @@ function FxLib.trail(from: Vector3, to: Vector3, set: string?, color: Color3)
 		return
 	end
 	local element = FxPlan.elementOf(L, set)
-	local plan = FxPlan.plan(L, element, "trail", share(), 1)
-	for _, t in FxPlan.trailPoints(L, len) do
+	local plan = FxPlan.planKept(L, element, "trail", share(), 1)
+	for _, t in FxPlan.trailKept(L, len) do
 		run(plan, color, from + d * t, nil)
 	end
 end
@@ -206,7 +235,7 @@ end
 -- an area going off: the element's burst plus a flat shockwave ring at the floor
 function FxLib.burst(center: Vector3, radius: number, set: string?, color: Color3, big: boolean?)
 	local element = FxPlan.elementOf(L, set)
-	run(FxPlan.plan(L, element, "burst", share(), if big then 1.6 else 1), color, center, nil)
+	run(FxPlan.planKept(L, element, "burst", share(), if big then 1.6 else 1), color, center, nil)
 	FxLib.shock(center - Vector3.new(0, 1.2, 0), radius, color)
 end
 
@@ -226,13 +255,13 @@ end
 -- the element's own motes while a skill charges or a windup builds (overhaul plan step 6)
 function FxLib.charge(pos: Vector3, set: string?, color: Color3)
 	local element = FxPlan.elementOf(L, set)
-	run(FxPlan.plan(L, element, "charge", share(), 1), color, pos, nil)
+	run(FxPlan.planKept(L, element, "charge", share(), 1), color, pos, nil)
 end
 
 -- a super's big moment: the element's own super particles on top of its burst
 function FxLib.super(pos: Vector3, set: string?, color: Color3)
 	local element = FxPlan.elementOf(L, set)
-	run(FxPlan.plan(L, element, "super", share(), 1), color, pos, nil)
+	run(FxPlan.planKept(L, element, "super", share(), 1), color, pos, nil)
 end
 
 -- the path pieces (CombatFx's part-built heads, marks and motes) share their own budget a second per preset;

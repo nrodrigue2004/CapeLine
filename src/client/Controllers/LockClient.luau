@@ -287,12 +287,29 @@ end
 -- The frame
 ---------------------------------------------------------------------------
 
+-- (polish pass 6, perf) the City folder is looked up once (again only once it is gone) and each params is given it
+-- only when it changed (both rays set a new filter list every time: the back ray every locked frame)
+local cityKept: Instance? = nil
+local filtered: { [RaycastParams]: Instance } = {}
+local function cityFolder(): Instance?
+	if not (cityKept and cityKept.Parent) then
+		cityKept = Workspace:FindFirstChild("City")
+	end
+	return cityKept
+end
+local function onlyCity(params: RaycastParams, city: Instance)
+	if filtered[params] ~= city then
+		filtered[params] = city
+		params.FilterDescendantsInstances = { city }
+	end
+end
+
 local function sight(from: Vector3, to: Vector3): boolean
-	local city = Workspace:FindFirstChild("City")
+	local city = cityFolder()
 	if not city then
 		return true
 	end
-	rayParams.FilterDescendantsInstances = { city }
+	onlyCity(rayParams, city)
 	local d = to - from
 	return Workspace:Raycast(from, d * 0.95, rayParams) == nil
 end
@@ -464,9 +481,9 @@ local function camPost(dt: number)
 	local back = f.pull
 	if back > 0 then
 		-- never through a wall behind the camera
-		local city = Workspace:FindFirstChild("City")
+		local city = cityFolder()
 		if city then
-			backParams.FilterDescendantsInstances = { city }
+			onlyCity(backParams, city)
 			local hit = Workspace:Raycast(cam.CFrame.Position, cam.CFrame.LookVector * -back, backParams)
 			if hit then
 				back = math.max(0, (hit.Position - cam.CFrame.Position).Magnitude - 1)

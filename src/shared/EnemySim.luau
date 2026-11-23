@@ -343,7 +343,7 @@ export type Sim = {
 	-- in a pocket: fliers stay under it, so a tunnel wall is a wall to them too)
 	ceilingAt: (x: number, z: number, y: number) -> number?,
 	waterTop: number, -- sea robots keep below this
-	heroMeta: { [number]: { nextSpawn: number } },
+	heroMeta: { [number]: { nextSpawn: number, seen: number? } },
 	rngNext: () -> number,
 	ticksLastStep: number,
 	-- (robot, x, y, z, dx, dz, distance, exit) a launched robot meets a building's wall (exit: leaving one it broke
@@ -1584,6 +1584,28 @@ local function attackersOf(sim: Sim, heroId: number, except: Enemy): number
 	return n
 end
 
+-- (polish pass 6, perf) attackersOf for every hero at once: one pass over the robots (the same sums, added in the same
+-- order) where a pick over a crowd of heroes made one pass a hero. The sim's own scratch table, cleared in place; valid
+-- until the next call (nothing in between changes a robot's target or state).
+local function attackTally(sim: Sim, except: Enemy): { [number]: number }
+	local o = sim :: any
+	local tally = o.attackTally
+	if not tally then
+		tally = {}
+		o.attackTally = tally
+	end
+	table.clear(tally)
+	for _, r in sim.enemies do
+		local t = r.target
+		if t and r ~= except and r.alive and (r.state == EnemySim.ATTACK or r.state == EnemySim.CHASE) then
+			tally[t] = (tally[t] or 0) + (r.cfg.attackWeight or 1)
+		end
+	end
+	return tally
+end
+EnemySim.attackTally = attackTally
+EnemySim.attackersOf = attackersOf
+
 -- (polish pass 5, playing together) a boss or mini boss (not a hero's own evil twin, which hunts only them) keeps a
 -- threat tally
 function EnemySim.threatKeeper(e: any): boolean
@@ -1645,8 +1667,24 @@ local function nearestHeroDist(e: Enemy, heroes: { Hero }): number
 end
 
 -- A hero at least `over` studs above the ground or roof under it (an Interceptor's prey)
+-- (polish pass 6, perf) the ground under each hero is read once a step (every Interceptor's pick read it again for
+-- every hero in the server, each think)
 local function airborne(sim: Sim, h: Hero, over: number): boolean
-	return h.y - sim.heightAt(h.x, h.z, h.y) >= over
+	local o = sim :: any
+	local cache = o.groundUnder
+	if not cache then
+		cache = setmetatable({}, { __mode = "k" }) -- (by the hero's table: gone with it)
+		o.groundUnder = cache
+	end
+	local g = cache[h]
+	if not g then
+		g = {}
+		cache[h] = g
+	end
+	if g[5] ~= sim.now or g[1] ~= h.x or g[2] ~= h.y or g[3] ~= h.z then
+		g[1], g[2], g[3], g[4], g[5] = h.x, h.y, h.z, sim.heightAt(h.x, h.z, h.y), sim.now
+	end
+	return h.y - g[4] >= over
 end
 
 -- Keep, drop or pick a target. Taunts force one; blind stops new picks.
@@ -1712,7 +1750,8 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		then
 			local R = caps.rebalance
 			e.rebalAt = now + R.every
-			local mine = attackersOf(sim, target.id, e)
+			local tally = attackTally(sim, e)
+			local mine = tally[target.id] or 0
 			if mine >= R.crowd then
 				local dT = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
 				local best, bestN = nil, mine - R.gap + 1
@@ -1720,7 +1759,7 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 					if h.alive and h ~= target and not h.quiet and (not cfg.hunter or inAir(h)) then
 						local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
 						if d < cfg.aggro and d <= dT + R.slack then
-							local n = attackersOf(sim, h.id, e)
+							local n = tally[h.id] or 0
 							if n < bestN then
 								best, bestN = h, n
 							end
@@ -1737,6 +1776,7 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 	if not target and not Status.has(e.status, "blind", now) then
 		local best, bestD = nil, math.huge
 		local waitD = math.huge
+		local tally: { [number]: number }? = nil -- (polish pass 6) counted once, on the first hero in reach
 		for _, h in heroes do
 			if h.alive and (not cfg.hunter or inAir(h)) then
 				local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
@@ -1745,7 +1785,11 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 					then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id then cfg.aggro * 1.6 else -1)
 					else math.max(cfg.aggro, h.lure or 0)
 				-- (polish pass 5) each robot already on a hero puts them `spread` studs farther (a party splits a squad)
-				local n = if d < reach then attackersOf(sim, h.id, e) else 0
+				local n = 0
+				if d < reach then
+					tally = tally or attackTally(sim, e)
+					n = (tally :: any)[h.id] or 0
+				end
 				local score = d + n * (caps.spread or 0)
 				if d < reach and score < bestD then
 					if n < caps.attackingOneHero then
@@ -4000,6 +4044,7 @@ function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string
 				meta = { nextSpawn = now + 1 }
 				sim.heroMeta[h.id] = meta
 			end
+			meta.seen = now
 			local near = 0
 			for _, e in sim.enemies do
 				if e.alive and dist3(e.x, e.y, e.z, h.x, h.y, h.z) <= cfg.radius then
@@ -4021,6 +4066,27 @@ function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string
 					meta.nextSpawn = now + cfg.respawn / cfg.count
 				else
 					meta.nextSpawn = now + 0.5
+				end
+			end
+		end
+	end
+	-- (polish pass 6, leaks) a decoy, minion or copy (negative ids, never sent through forgetHero) left a row here and in
+	-- the burn tally for good: rows nobody has been for 30 s go (a new row starts as the first did)
+	if now >= ((sim :: any).metaSweep or 0) then
+		(sim :: any).metaSweep = now + 10
+		local burned = (sim :: any).burnedAt
+		for id, meta in sim.heroMeta do
+			if now - ((meta :: any).seen or now) > 30 then
+				sim.heroMeta[id] = nil
+				if burned then
+					burned[id] = nil
+				end
+			end
+		end
+		if burned then
+			for id, at in burned do
+				if now - at > 30 and not sim.heroMeta[id] then
+					burned[id] = nil
 				end
 			end
 		end
@@ -4127,6 +4193,13 @@ function EnemySim.forgetHero(sim: Sim, heroId: number)
 	for _, e in sim.enemies do
 		if e.target == heroId then
 			e.target = nil
+		end
+		-- (polish pass 6) a boss's threat row and a robot's suspicion go with the hero (they were kept for the robot's life)
+		if e.threat then
+			e.threat[heroId] = nil
+		end
+		if e.susHero == heroId then
+			e.susHero = nil
 		end
 	end
 end

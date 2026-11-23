@@ -33,6 +33,7 @@ local FrameProf =
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local SendGate = require(Shared:WaitForChild("SendGate"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
@@ -749,17 +750,32 @@ local function sendContribution(f: Fight)
 			f.fighters[h.id] = true
 		end
 	end
+	-- (polish pass 6, network) a fighter's standing goes out when it moved, or every Config.Net.stateKeep s (it went
+	-- to every fighter every second, the same four numbers for most of them)
+	local gate = (f :: any).contribGate
+	if not gate then
+		gate = SendGate.new(Config.Net.stateKeep or 5);
+		(f :: any).contribGate = gate
+	end
+	local now = os.clock()
 	for heroId in f.fighters do
 		local hero = HeroService.byId(heroId)
 		if hero and hero.player then
-			Net.fire("BossContribution", hero.player, {
+			local row = {
 				score = math.floor((scores[heroId] or 0) * 1000),
 				tier = tiers[heroId] or "",
 				rank = rankOf[heroId] or 0,
 				heroes = #ranked,
-			})
+			}
+			local key = SendGate.rowKey({ row.score, row.tier, row.rank, row.heroes })
+			if SendGate.due(gate, hero.player, key, now) then
+				Net.fire("BossContribution", hero.player, row)
+			end
 		end
 	end
+	SendGate.keepOnly(gate, function(p)
+		return (p :: Player).Parent ~= nil
+	end)
 end
 
 -- "Rises in N minutes" (list-combat 2026-11-20): once per wait at each Config.Boss.schedule.alerts mark, to every
