@@ -28,6 +28,7 @@ local EnemyRenderer = require(script.Parent.EnemyRenderer)
 local FxLib = require(script.Parent.Parent.Fx.FxLib)
 local GadgetFx = require(script.Parent.Parent.Fx.GadgetFx)
 local Juice = require(script.Parent.Parent.Fx.Juice)
+local AudioController = require(script.Parent.AudioController)
 
 local MoveActClient = {}
 
@@ -87,7 +88,7 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		end
 	elseif id == "barrelRoll" then
 		-- a wind spiral round the hero as it rolls (MoveActs.rollSpiral), a streak along the way, the whoosh
-		-- (Config.Audio's "boost" juice row) and, on your own screen, the camera leaning into the roll
+		-- (Config.Audio's barrelRoll, Lane B's spinning whoosh) and, on your own screen, the camera leaning into the roll
 		local m = MOVES.barrelRoll
 		local side = if type(extra) == "number" and extra < 0 then -1 else 1
 		local len = dir.Magnitude
@@ -96,7 +97,7 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		front = if front.Magnitude > 1e-3 then front.Unit else Vector3.zAxis
 		local time = m.time * math.clamp(len / m.range, 0.2, 1)
 		FxLib.trail(at, at + dir, set, c)
-		Juice.fire("boost", at, { mine = mine })
+		AudioController.play("barrelRoll", at) -- Lane B's spinning whoosh (Config.Audio barrelRoll)
 		if mine then
 			CameraController.lean(way)
 		end
@@ -204,7 +205,7 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 			FxLib.trail(at, lines.second, set, c)
 		end
 		FxLib.trail(at, at + dir, set, c)
-		Juice.fire("boost", at, { mine = mine })
+		AudioController.play("barrelRoll", at) -- Lane B's spinning whoosh (Config.Audio barrelRoll)
 	elseif id == "yank" then
 		FxLib.trail(at, at + dir, set, c)
 		FxLib.emit("glow", c, at + dir, 1)
