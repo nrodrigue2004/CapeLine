@@ -214,7 +214,7 @@ return function(T: any)
 		-- the server runs the same: CombatService.wallPoint over BuildingState.wallPoint; chips show (kind 4)
 		local cs = fs.readFile("src/server/Services/CombatService.luau")
 		check(
-			string.find(cs, "at = wallPoint(origin, at)", 1, true) ~= nil,
+			string.find(cs, "at = landPoint(origin, wallPoint(origin, at))", 1, true) ~= nil,
 			"casts blast where they meet a wall"
 		)
 		local bs = fs.readFile("src/server/Services/BuildingService.luau")

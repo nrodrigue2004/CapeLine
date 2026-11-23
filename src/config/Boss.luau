@@ -30,6 +30,9 @@
 -- crest passes, below `up`; a jump clears it), zone `slow` (a puddle slows whoever it ticks) and per boss `umbrella`
 -- (from its phases it shrugs off hits on its `keys` targets, except while its signature move's opening lasts).
 return {
+	-- the world bosses' level scale (2026-11-23): the robots' was cut for the superhero pass (Config.Enemies.scale);
+	-- a world boss is a raid and keeps the old one, (20 + 4 x L) x coeff damage and 10% health a level
+	scale = { hpPerLevel = 0.1, dmgBase = 20, dmgPerLevel = 4 },
 	-- bosses-3 (nate 2026-11-20, "more bosses", Mix picked): six world bosses take turns, still one every 20 to 30
 	-- minutes (the schedule below is unchanged). The last three are DRAFTS (names and looks) until nate OKs them.
 	-- Doctor Drizzle (Everything Left 250, the spec's Update 1 boss; 2026-11-22) joins as the seventh, still one boss

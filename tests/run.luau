@@ -145,8 +145,16 @@ test("formulas: power, health, damage, caps", function()
 	near(Formulas.critChance(Config, 600), 0.5, 1e-6, "crit chance 600 Precision = 50% (cap)")
 	near(Formulas.ccMultiplier(Config, 1e9), 0.5, 1e-6, "CC floor 0.5")
 	check(Formulas.enemyHealth(Config, "SparkDrone", 1) == 100, "Spark Drone 100 HP at level 1")
-	check(Formulas.enemyHealth(Config, "SparkDrone", 11) == 200, "Spark Drone doubles at zone level 11")
-	near(Formulas.enemyDamage(Config, "SparkDrone", 1), 12, 1e-6, "Spark Drone shot = (20 + 4) x 0.5")
+	check(
+		Formulas.enemyHealth(Config, "SparkDrone", 11) == 160,
+		"Spark Drone x1.6 at zone level 11 (6% a level since the 2026-11-23 superhero pass)"
+	)
+	near(
+		Formulas.enemyDamage(Config, "SparkDrone", 1),
+		6,
+		1e-6,
+		"Spark Drone shot = (10 + 2) x 0.5 (superhero pass)"
+	)
 end)
 
 test("remotes: every schema is valid and checks its arguments", function()
@@ -2214,7 +2222,7 @@ test("M2: populate mixes the robot kinds and keeps ground robots on streets", fu
 	check(EnemySim.count(sim) <= Config.Enemies.caps.perServer, "cap holds")
 end)
 
-test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 to 3 s", function()
+test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 1.2 to 3 s", function()
 	local hp = Formulas.enemyHealth(Config, "BurglarBot", 10)
 	local power = Formulas.power(Config, 10)
 	for _, set in AB.sets do
@@ -2237,7 +2245,7 @@ test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 t
 			local t = hp / dps(cls)
 			-- Push Wave is a cone that hits a crowd, so it is the slowest on one target
 			local most = if a.shape == "cone" then 3.8 else 3.2
-			check(t >= 1.6 and t <= most, string.format("%s %s kills a L10 Burglar in %.1f s", set, cls, t))
+			check(t >= 1.0 and t <= most, string.format("%s %s kills a L10 Burglar in %.1f s", set, cls, t))
 		end
 	end
 	check(
@@ -2245,7 +2253,8 @@ test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 2 t
 		"a Blaster never out-tanks a Bruiser"
 	)
 	local zapT = hp / (Formulas.damage(Config, power, AB.list.ZapBolt.coeff, "Elemental") / 0.5)
-	check(zapT >= 2 and zapT <= 3, string.format("Blaster Zap: %.2f s (spec 2 to 3)", zapT))
+	-- (2026-11-23 superhero pass: spec 2 to 3 s -> 1.5 to 2.5 before the power bonus, notes/Decisions.md)
+	check(zapT >= 1.5 and zapT <= 2.5, string.format("Blaster Zap: %.2f s (1.5 to 2.5)", zapT))
 	-- total coefficient of one use (channels and fields add up their ticks)
 	local function total(a: any): number
 		local n = 1

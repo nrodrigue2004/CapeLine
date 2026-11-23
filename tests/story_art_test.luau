@@ -93,8 +93,8 @@ return function(T: any)
 			"the train's target: lift 4, radius 10"
 		)
 		check(
-			has(ms, '"StoryCrate",\n\t\t\t\t\t\tv3(p),\n\t\t\t\t\t\t2,\n\t\t\t\t\t\t5,'),
-			"a crate's target: lift 2, radius 5"
+			has(ms, '"StoryCrate",\n\t\t\t\t\t\tv3(p),\n\t\t\t\t\t\t2 * k,\n\t\t\t\t\t\t5 * k,'),
+			"a crate's target: lift 2, radius 5 (x the look's scale: the armored trucks, 2026-11-23)"
 		)
 		local sk = fs.readFile("src/server/Services/SiteKit.luau")
 		local a = string.find(sk, "function SiteKit.part(", 1, true) or 0

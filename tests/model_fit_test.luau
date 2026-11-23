@@ -564,12 +564,13 @@ return function(T: any)
 				for _, m in list do
 					local p = made and made[m.name]
 					if p then
+						local k = StoryArtKit.scale(look) -- (the armored trucks: drawn at k x, 2026-11-23)
 						compare(
 							t,
 							look,
 							p,
-							at * CFrame.new(m.offset[1], m.offset[2] + 1.5, m.offset[3]),
-							v3(m.size)
+							at * CFrame.new(m.offset[1] * k, (m.offset[2] + 1.5) * k, m.offset[3] * k),
+							v3(m.size) * k
 						)
 					end
 				end

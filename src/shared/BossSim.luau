@@ -421,7 +421,8 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 end
 
 local function heroDamage(sim: Sim, coeff: number): number
-	local s = sim.Config.Enemies.scale
+	-- world bosses keep their own scale (Config.Boss.scale: still a raid's threat after the robots' superhero pass)
+	local s = sim.Config.Boss.scale or sim.Config.Enemies.scale
 	return (s.dmgBase + s.dmgPerLevel * sim.level) * coeff
 end
 
