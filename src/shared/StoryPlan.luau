@@ -514,6 +514,48 @@ function StoryPlan.sceneLines(
 	return out
 end
 
+-- (polish pass 5, nate 2026-11-23: "dialogue isnt synced") a camera beat's lines on its clock, each given its
+-- reading time: a line starts at its own `at`, or once the line before it has been up its reading time
+-- (Config.Story.guides.queue: the guide box's own timing, at most `hold`), whichever is later. 189 lines across the
+-- acts were cut by the next line (or the beat's end) before they could be read, and each device's guide box then
+-- caught up on its own, out of step with the camera and with the other members. Returns the lines and the beat's
+-- length (its `seconds`, or the last line's end when that is later).
+local function readTime(Config: any, text: string): number
+	local q = Config.Story.guides.queue
+	return math.min(math.clamp(q.base + #text * q.perChar, q.min, q.max), q.hold)
+end
+StoryPlan.readTime = readTime
+
+function StoryPlan.sceneTimed(
+	Config: any,
+	step: any,
+	side: string,
+	choices: { number }?
+): ({ { at: number, who: string, text: string } }, number)
+	local out = StoryPlan.sceneLines(step, side, choices)
+	local free = 0
+	for _, l in out do
+		l.at = math.max(l.at, free)
+		free = l.at + readTime(Config, l.text)
+	end
+	return out, math.max(step.seconds or 0, free)
+end
+
+-- The beat's length on the server (every member's lines fit): the longest of both sides with no picks, every first
+-- option and every second option
+function StoryPlan.sceneSeconds(Config: any, step: any): number
+	local n = (Config.Story.saveRoom and Config.Story.saveRoom.choices) or 24
+	local best = step.seconds or 0
+	for o = 0, 2 do
+		local picks = table.create(n, o)
+		for _, side in { "hero", "villain" } do
+			local _, len = StoryPlan.sceneTimed(Config, step, side, picks)
+			best = math.max(best, len)
+		end
+	end
+	return best
+end
+
 -- The ending broadcast that plays after clearing mission num (nil for every mission but the act's last). Act 3's
 -- finale has one per side (`ending = { hero = ..., villain = ... }`): side picks it (the Vigil's when left out)
 function StoryPlan.ending(Config: any, num: number, side: string?): string?

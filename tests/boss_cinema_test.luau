@@ -218,7 +218,7 @@ return function(T: any)
 			end
 			check(n >= 4, "boss, fake, twin and War-Frame steps send their entrance (" .. n .. ")")
 			check(
-				has(ms, "bossDown(run, enemyId, by, p)"),
+				has(ms, "bossDown(run, enemyId, by, p, nil, t)"),
 				"every mission boss's last hit sends the finisher"
 			)
 			check(has(ms, "bossDown(run, enemyId, by, p, member)"), "your evil twin's too, to you")

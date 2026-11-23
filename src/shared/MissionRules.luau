@@ -62,6 +62,69 @@ function MissionRules.partyLevels(members: { any }, levels: { [any]: number }): 
 	return out
 end
 
+-- (polish pass 5) who leads a run once its leader goes: the next member on the leader's side, else the next member
+-- at all (nil when nobody is left)
+function MissionRules.nextLead(members: { any }, sides: { [any]: string }, leaving: any): any?
+	local side = sides[leaving]
+	local any = nil
+	for _, p in members do
+		if p ~= leaving then
+			if sides[p] == side then
+				return p
+			end
+			any = any or p
+		end
+	end
+	return any
+end
+
+-- (polish pass 5) the party's robot health share as the party changes size mid-run: the factor that takes a robot
+-- tuned for `old` heroes to `new` (SidekickRules.partyHp rows); 1 when nothing changed
+function MissionRules.partyScale(rows: { number }, old: number, new: number): number
+	local a = rows[math.clamp(old, 1, #rows)]
+	local b = rows[math.clamp(new, 1, #rows)]
+	if not a or not b or a <= 0 then
+		return 1
+	end
+	return b / a
+end
+
+-- (polish pass 5, network) a tracker packet as a string with every field but the step's clock `t` (keys sorted,
+-- nested tables too): MissionService sends a member the state only when this changes (or for a keep-alive)
+local function keyOf(v: any, out: { string })
+	if type(v) ~= "table" then
+		table.insert(out, tostring(v))
+		return
+	end
+	local rows = {}
+	for k, val in v do
+		if k ~= "t" then
+			table.insert(rows, { tostring(k), val })
+		end
+	end
+	table.sort(rows, function(a, b)
+		return a[1] < b[1]
+	end)
+	table.insert(out, "{")
+	for _, r in rows do
+		table.insert(out, r[1])
+		table.insert(out, "=")
+		keyOf(r[2], out)
+		table.insert(out, ",")
+	end
+	table.insert(out, "}")
+end
+function MissionRules.packetKey(v: any): string
+	local out = {}
+	keyOf(v, out)
+	return table.concat(out)
+end
+
+-- (polish pass 5) the level a member is paid at: the one they finish on when it is higher than the one they came in at
+function MissionRules.payLevel(entry: number, now: number?): number
+	return math.max(entry, now or entry)
+end
+
 -- Mark the beat `from` seen as the prologue goes to `to`? Only a camera beat, only when it really ends (a
 -- beat re-entered at its own start is not seen yet), and never while a returning account's menu holds it.
 function MissionRules.markSeen(from: string, to: string, cut: boolean, hold: boolean): boolean

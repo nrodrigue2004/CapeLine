@@ -159,6 +159,7 @@ type Run = {
 	done: boolean,
 	levels: { [Player]: number }, -- H4: each member's own level (pay, the Renown bonus)
 	partyHp: number, -- H4: robots' and bosses' health for the party size
+	hpN: number?, -- (polish pass 5) the party size partyHp was set for
 	tf: number?, -- H4: the task force index (nil for an Act 1 mission)
 	leg: number?,
 	legAt: number?,
@@ -479,6 +480,17 @@ local function fireAll(run: Run, name: string, data: any)
 	end
 end
 
+-- (polish pass 5) a fight's entrance and finisher (the name card, the camera push in, the slow-mo orbit) go to the
+-- members of that fight's own side: in a mixed party the other side, on its own step in the same pocket, had its
+-- camera pulled to a boss that was not theirs
+local function fireTrack(run: Run, track: Track, name: string, data: any)
+	for _, p in run.members do
+		if p.Parent and (track.key == "both" or run.sides[p] == track.key) then
+			Net.fire(name, p, data)
+		end
+	end
+end
+
 -- M10 squads set this: (leader) -> squadmates who may come along (near, free, out of combat)
 MissionService.partyOf = nil :: ((Player) -> { Player })?
 -- H4: (player, num, { mentor, sidekick, taskForce, party }) a member was paid for a clear (badges, H7)
@@ -510,6 +522,12 @@ end
 
 -- Who answers a side's choice: the leader on the leader's side, else that side's first member
 local function leadFor(run: Run, key: string): Player?
+	-- (polish pass 5) whoever answered this side's last choice (a SKIP AHEAD handed it on): their picks lead the
+	-- branches after it, so the story goes the way the card was answered
+	local chose = (run :: any).chose and (run :: any).chose[key]
+	if chose and table.find(run.members, chose) then
+		return chose
+	end
 	if key == "both" or run.sides[run.player] == key then
 		return run.player
 	end
@@ -522,7 +540,11 @@ local function newTrack(key: string, lead: Player, st: any?): Track
 		lead = lead,
 		st = st,
 		have = 0,
-		need = if st then StoryPlan.need(st) else 1,
+		-- (polish pass 5) a camera beat runs until every member's lines have been read (StoryPlan.sceneSeconds)
+		need = if st and st.kind == "scene"
+			then StoryPlan.sceneSeconds(Config, st)
+			elseif st then StoryPlan.need(st)
+			else 1,
 		stepAt = os.clock(),
 		things = {},
 		enemies = {},
@@ -634,18 +656,20 @@ local function bossIntro(run: Run, track: Track, id: number?, to: Player?)
 	if to then
 		Net.fire("BossAttack", to, ev)
 	else
-		fireAll(run, "BossAttack", ev)
+		fireTrack(run, track, "BossAttack", ev)
 	end
 end
 
 -- (2026-11-23, EL 884) a mission boss is beaten (a fake's face cracked, a boss or a twin down): the finisher's slow-mo
 -- (FinisherFx bossDead), the camera's orbit round it and the victory sting on the members' devices (Fx.BossFightFx)
-local function bossDown(run: Run, id: number?, by: number?, at: Vector3?, to: Player?)
+local function bossDown(run: Run, id: number?, by: number?, at: Vector3?, to: Player?, track: Track?)
 	local e = id and EnemyService.get(id)
 	local p = at or (e and Vector3.new(e.x, e.y, e.z)) or Vector3.zero
 	local ev = { k = "dead", id = id, by = by, x = p.X, y = p.Y, z = p.Z, story = true }
 	if to then
 		Net.fire("BossAttack", to, ev)
+	elseif track then
+		fireTrack(run, track, "BossAttack", ev)
 	else
 		fireAll(run, "BossAttack", ev)
 	end
@@ -1438,6 +1462,9 @@ local function tickChoice(run: Run, track: Track, st: any)
 			return
 		end
 		StoryService.choose(lead, st.choice, option)
+		local r: any = run
+		r.chose = r.chose or {}
+		r.chose[track.key] = lead
 		track.have = 1
 	end)
 end
@@ -1539,7 +1566,7 @@ local function fakeStep(run: Run, track: Track, st: any)
 	local cracked = not e or not e.alive or FakeRules.cracked(Config, e.health / math.max(1, e.maxHealth))
 	if cracked and track.have < 1 then
 		track.have = 1
-		bossDown(run, track.fakeId, nil, nil) -- its face cracks: the boss finisher
+		bossDown(run, track.fakeId, nil, nil, nil, track) -- its face cracks: the boss finisher
 		if st.news then
 			local def = Config.Enemies[st.enemy]
 			Net.fireAll("Toast", { id = "news", key = st.news, name = def and def.name or st.enemy })
@@ -2262,6 +2289,7 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		out.lodestar = run.layout.points[st.at or "spawn"]
 	end
 	if st.kind == "scene" then
+		out.seconds = track.need -- (polish pass 5) the beat's length with its lines' reading time
 		out.focus = if st.focus == "fake" then keptPos(run) else run.layout.points[st.focus or "spawn"]
 		out.lodestar = if st.lodestar then run.layout.points[st.lodestar] else track.lodestarAt
 		out.seen = sceneSeen(run, track) or nil -- lore step 7: SKIP shows when every hero here saw it
@@ -2273,10 +2301,26 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 	return out
 end
 
+-- (polish pass 5, network) the tracker state went to every member every 0.5 s whether or not anything moved (up to
+-- 30 heroes in pockets: 60 packets a second of the same step). Each member now gets it when it changes (any field
+-- but the step's clock `t`) and at least every `KEEP` s, which keeps a device's clock honest (StoryClient moves it
+-- only on a drift)
+local KEEP = 3
+local lastSent: { [Player]: { key: string, at: number } } = {}
+local function sendTo(player: Player, packet: { [string]: any }, force: boolean?)
+	local key = MissionRules.packetKey(packet)
+	local last = lastSent[player]
+	local now = os.clock()
+	if force or not last or last.key ~= key or now - last.at >= KEEP then
+		lastSent[player] = { key = key, at = now }
+		Net.fire("MissionState", player, packet)
+	end
+end
+
 local function sendState(run: Run)
 	for _, p in run.members do
 		if p.Parent then
-			Net.fire("MissionState", p, statePacket(run, p))
+			sendTo(p, statePacket(run, p), true)
 		end
 	end
 end
@@ -2333,6 +2377,36 @@ local function travel(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 	end)
 end
 
+-- (polish pass 5) robots' health follows the party's size: a squad of four that lost two to a disconnect (or a
+-- LEAVE) used to fight the rest of the run, boss included, at four heroes' health (2.8x a solo's), close to a soft
+-- lock for whoever stayed. Every robot of the run (and the War-Frame) keeps its share of health and goes to the new
+-- size's row; later spawns use it too. A task force rejoin scales back up the same way.
+local function rescale(run: Run)
+	local n = #run.members
+	local was = run.hpN or n
+	if n == 0 or n == was or run.done then
+		run.hpN = if n > 0 then n else was
+		return
+	end
+	local k = MissionRules.partyScale(Config.Sidekick.partyHp, was, n)
+	run.hpN = n
+	run.partyHp = SidekickRules.partyHp(Config.Sidekick, n) * run.foeHp
+	for _, t in run.tracks do
+		for id in t.enemies do
+			local e = EnemyService.get(id)
+			if e and e.alive and e.maxHealth then
+				e.maxHealth *= k
+				e.health = math.min(e.maxHealth, e.health * k)
+			end
+		end
+		local wf = t.wf
+		if wf and wf.sim then
+			wf.sim.maxHp *= k
+			wf.sim.hp = math.min(wf.sim.maxHp, wf.sim.hp * k)
+		end
+	end
+end
+
 -- One member out of the run (back in the city, or gone). A side left with nobody has nothing more to do.
 local function releaseMember(run: Run, player: Player)
 	local at = table.find(run.members, player)
@@ -2371,6 +2445,8 @@ local function releaseMember(run: Run, player: Player)
 		cleanTrack(run, t)
 	end
 	player:SetAttribute("Mission", nil)
+	rescale(run)
+	lastSent[player] = nil -- (polish pass 5) the next run's first state always goes
 	if player.Parent then
 		Net.fire("MissionState", player, { num = 0 })
 		Net.fire("BossState", player, { state = BossService.STATE.idle, at = 0 })
@@ -2423,7 +2499,10 @@ local function pay(run: Run, player: Player): { [string]: any }
 		return out
 	end
 	-- H4: paid at your own level; a sidekick +20% Renown, the top member +10% as a mentor
-	local own = run.levels[player] or run.level
+	-- (polish pass 5) a member who levelled up in the pocket is paid at the level they finish on, not the one they
+	-- came in at (MissionRules.payLevel; the sidekick and mentor bonuses still read the levels the party came in at)
+	local live = run.heroes[player] or HeroService.get(player)
+	local own = MissionRules.payLevel(run.levels[player] or run.level, live and live.level)
 	local credits, renown = EconomyService.reward(player, "mission", own)
 	if run.heroic then
 		-- Heroic (2026-11-22): the clear pays rewardMult x (the extra on top of the usual row)
@@ -2435,7 +2514,8 @@ local function pay(run: Run, player: Player): { [string]: any }
 	end
 	out.credits, out.renown = credits, renown
 	local levels = MissionRules.partyLevels(run.members, run.levels) -- members who left no longer count
-	local mult, mentor, sidekick = SidekickRules.renown(Config.Sidekick, own, levels)
+	local mult, mentor, sidekick =
+		SidekickRules.renown(Config.Sidekick, run.levels[player] or run.level, levels)
 	if mult > 1 and renown > 0 then
 		local extra = math.floor(renown * (mult - 1) + 0.5)
 		EconomyService.addRenown(player, extra)
@@ -2548,6 +2628,28 @@ function finishRun(run: Run, ok: boolean)
 	end)
 end
 
+-- (polish pass 5) the leader leaving (LEAVE, or a dropped connection) used to end the run for everyone: a squad
+-- mid-boss went home with nothing. When others are still in a story run the next member leads it (MissionRules.
+-- nextLead: the leader's side first); a choice the leader was asked is asked again of that side's next member
+-- (tickChoice). A task force passes its lead the same way already; a custom run (a Showdown) still ends.
+local function passLead(run: Run, leaving: Player): boolean
+	if run.m.custom or run.tf or run.done then
+		return false
+	end
+	local sides = {}
+	for _, p in run.members do
+		sides[p] = run.sides[p] or "hero"
+	end
+	local nextOne = MissionRules.nextLead(run.members, sides, leaving)
+	if not nextOne then
+		return false
+	end
+	run.player = nextOne
+	run.hero = run.heroes[nextOne]
+	run.entry = run.entries[nextOne] or run.entry
+	return true
+end
+
 -- A member who is not the leader goes home on their own
 local function memberLeave(run: Run, player: Player)
 	if player.Parent then
@@ -2626,6 +2728,7 @@ local function begin(
 		done = false,
 		levels = levels,
 		partyHp = SidekickRules.partyHp(Config.Sidekick, #members) * foeHp,
+		hpN = #members,
 		heroic = heroic or nil,
 		foeLevel = foeLevel,
 		foeHp = foeHp,
@@ -2783,6 +2886,9 @@ function MissionService.rejoin(player: Player): boolean
 			hero.scene = "mission"
 			PhaseService.join(run.phase, hero) -- (Phasing)
 			player:SetAttribute("Mission", run.num)
+			-- (polish pass 5) the city's world boss bar goes, as on the way in (begin); the party's health comes back up
+			Net.fire("BossState", player, { state = BossService.STATE.idle, at = 0 })
+			rescale(run)
 			local raise = SidekickRules.raised(Config.Sidekick, hero.level, run.level)
 			MissionService.setRaise(hero, if raise > hero.level then raise else nil)
 			travel(run, player, CFrame.new(v3(run.layout.points.spawn, 3)), function()
@@ -2912,7 +3018,7 @@ function MissionService.leave(player: Player)
 	if run and not run.done then
 		if run.tf then
 			MissionService.leaveTaskForce(run, player)
-		elseif player == run.player then
+		elseif player == run.player and not passLead(run, player) then
 			finishRun(run, false)
 		else
 			memberLeave(run, player)
@@ -2947,6 +3053,11 @@ function MissionService.skipAhead(player: Player): boolean
 	if st.kind == "choice" then
 		StoryService.cancelAsk(track.lead)
 		track.asked = false
+		-- (polish pass 5) the choice goes to whoever pressed SKIP AHEAD on that side: asked again of the same chooser,
+		-- a leader who walked away from the keys held the whole party at the choice for good
+		if isMember(run, track, player) then
+			track.lead = player
+		end
 	elseif st.kind == "warframe" and track.wf then
 		track.wf.over = true
 		track.have = track.need
@@ -3060,7 +3171,7 @@ function MissionService.init()
 							t.have = 1
 							-- the last hit on every mission boss plays the slow-mo boss finisher (FinisherFx bossDead; was
 							-- Crane's alone, `finisher`, until EL 884)
-							bossDown(run, enemyId, by, p)
+							bossDown(run, enemyId, by, p, nil, t)
 						end
 					end
 				end
@@ -3077,11 +3188,12 @@ function MissionService.init()
 		return if previous then previous(hero) else nil
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		lastSent[player] = nil
 		local run = runs[player]
 		if run and run.tf and not run.done then
 			MissionService.leaveTaskForce(run, player)
 		elseif run then
-			if player == run.player then
+			if player == run.player and not passLead(run, player) then
 				releaseMember(run, player)
 				finishRun(run, false) -- the others go home
 			else
@@ -3106,7 +3218,7 @@ function MissionService.init()
 			sendAcc = 0
 			for player, run in runs do
 				if not run.done then
-					Net.fire("MissionState", player, statePacket(run, player))
+					sendTo(player, statePacket(run, player))
 					local b = bossPacket(run)
 					if b.mission then
 						Net.fire("BossState", player, b)

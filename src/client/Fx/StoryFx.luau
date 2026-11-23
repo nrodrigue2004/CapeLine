@@ -610,7 +610,8 @@ local function playScene(st: any, r: BasePart)
 	local side = back:Cross(Vector3.new(0, 1, 0)) * 10
 	local from = at + back * dist + side + Vector3.new(0, 14, 0)
 	local to = from:Lerp(at, 0.22)
-	local seconds = math.max(1, st.seconds)
+	-- (polish pass 5) the server's length: the beat runs until its lines have been read (StoryPlan.sceneSeconds)
+	local seconds = math.max(1, tonumber(m.seconds) or st.seconds)
 	CinemaClient.play({
 		owner = "mission",
 		key = st,

@@ -133,6 +133,11 @@ export type Enemy = {
 	orbitFlip: number,
 	alive: boolean,
 	lastHeroNear: number,
+	-- (polish pass 5, playing together) a boss's threat tally (hero id -> { damage, at }) and when it next looks; when a
+	-- chasing robot next looks for a less crowded hero
+	threat: { [number]: { number } }?,
+	aggroAt: number?,
+	rebalAt: number?,
 	status: Status.Book,
 	liftBase: number?,
 	flags: number,
@@ -862,6 +867,10 @@ function EnemySim.damage(
 	if attacker and not e.target then
 		e.target = attacker -- getting hit draws aggro
 	end
+	-- (polish pass 5) a boss keeps a fading tally of who hurts it (EnemySim.bossThreat; upkeepTarget turns to the top)
+	if attacker and dealt > 0 and dealt ~= math.huge and EnemySim.threatKeeper(e) then
+		EnemySim.addThreat(sim.config, e, attacker, dealt, sim.now)
+	end
 	if
 		cfg.fake
 		and not cfg.fake.costumed -- a costumed villain's suit (lore step 11) is no fake: no crack, no FAKE
@@ -1575,6 +1584,56 @@ local function attackersOf(sim: Sim, heroId: number, except: Enemy): number
 	return n
 end
 
+-- (polish pass 5, playing together) a boss or mini boss (not a hero's own evil twin, which hunts only them) keeps a
+-- threat tally
+function EnemySim.threatKeeper(e: any): boolean
+	local cfg = e.cfg
+	return (e.boss or cfg.boss or cfg.miniBoss) and not cfg.travel or false
+end
+
+-- A hero's threat on robot e at `now`: their damage, fading by half each Config.Enemies.caps.bossAggro.fade s
+function EnemySim.threatOf(config: any, e: any, heroId: number, now: number): number
+	local row = e.threat and e.threat[heroId]
+	if not row then
+		return 0
+	end
+	local fade = config.Enemies.caps.bossAggro.fade
+	return row[1] * 0.5 ^ ((now - row[2]) / fade)
+end
+
+function EnemySim.addThreat(config: any, e: any, heroId: number, dealt: number, now: number)
+	e.threat = e.threat or {}
+	e.threat[heroId] = { EnemySim.threatOf(config, e, heroId, now) + dealt, now }
+end
+
+-- The hero a boss should turn to (or nil to keep its target): the top threat in reach once it beats the target's by
+-- `ratio` and is `share` of its health
+function EnemySim.bossTurn(
+	config: any,
+	e: any,
+	targetId: number?,
+	heroes: { any },
+	now: number,
+	reach: number
+): any?
+	local A = config.Enemies.caps.bossAggro
+	if not A or not e.threat then
+		return nil
+	end
+	local mine = if targetId then EnemySim.threatOf(config, e, targetId, now) else 0
+	local best, bestT = nil, math.max(mine * A.ratio, e.maxHealth * A.share)
+	for _, h in heroes do
+		if h.alive and h.id ~= targetId and not h.quiet then
+			local t = EnemySim.threatOf(config, e, h.id, now)
+			local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
+			if t > bestT and d <= reach then
+				best, bestT = h, t
+			end
+		end
+	end
+	return best
+end
+
 local function nearestHeroDist(e: Enemy, heroes: { Hero }): number
 	local best = math.huge
 	for _, h in heroes do
@@ -1632,8 +1691,50 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		end
 	end
 	e.waitHero = nil
+	local caps = sim.config.Enemies.caps
+	-- (polish pass 5, playing together) a boss turns to whoever hurts it most (with some stickiness), and a chasing
+	-- robot on a crowded hero moves to a free one near it: no six robots on one hero while the rest stand free
+	if target and #heroes > 1 and not Status.has(e.status, "blind", now) then
+		if EnemySim.threatKeeper(e) then
+			if now >= (e.aggroAt or 0) then
+				e.aggroAt = now + caps.bossAggro.every
+				local turn = EnemySim.bossTurn(sim.config, e, target.id, heroes, now, cfg.aggro * 1.6)
+				if turn and (not cfg.hunter or inAir(turn)) then
+					target = turn
+					e.target = turn.id
+				end
+			end
+		elseif
+			caps.rebalance
+			and not cfg.travel
+			and e.state ~= EnemySim.ATTACK
+			and now >= (e.rebalAt or 0)
+		then
+			local R = caps.rebalance
+			e.rebalAt = now + R.every
+			local mine = attackersOf(sim, target.id, e)
+			if mine >= R.crowd then
+				local dT = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
+				local best, bestN = nil, mine - R.gap + 1
+				for _, h in heroes do
+					if h.alive and h ~= target and not h.quiet and (not cfg.hunter or inAir(h)) then
+						local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
+						if d < cfg.aggro and d <= dT + R.slack then
+							local n = attackersOf(sim, h.id, e)
+							if n < bestN then
+								best, bestN = h, n
+							end
+						end
+					end
+				end
+				if best then
+					target = best
+					e.target = best.id
+				end
+			end
+		end
+	end
 	if not target and not Status.has(e.status, "blind", now) then
-		local caps = sim.config.Enemies.caps
 		local best, bestD = nil, math.huge
 		local waitD = math.huge
 		for _, h in heroes do
@@ -1643,9 +1744,12 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 				local reach = if h.quiet
 					then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id then cfg.aggro * 1.6 else -1)
 					else math.max(cfg.aggro, h.lure or 0)
-				if d < reach and d < bestD then
-					if attackersOf(sim, h.id, e) < caps.attackingOneHero then
-						best, bestD = h, d
+				-- (polish pass 5) each robot already on a hero puts them `spread` studs farther (a party splits a squad)
+				local n = if d < reach then attackersOf(sim, h.id, e) else 0
+				local score = d + n * (caps.spread or 0)
+				if d < reach and score < bestD then
+					if n < caps.attackingOneHero then
+						best, bestD = h, score
 					elseif d < waitD then
 						-- (polish pass) this hero has robots enough on it: this one waits its turn round the fight
 						e.waitHero, waitD = h, d
@@ -1657,7 +1761,11 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		e.target = if best then best.id else nil
 		if best then
 			e.airSeen = now
-			if best.lure and bestD > cfg.aggro and e.aware < EnemySim.SUSPICIOUS then
+			if
+				best.lure
+				and dist3(e.x, e.y, e.z, best.x, best.y, best.z) > cfg.aggro
+				and e.aware < EnemySim.SUSPICIOUS
+			then
 				-- drawn by a Rogue's lure from past its sight: it comes to look ("?")
 				e.aware = EnemySim.SUSPICIOUS
 				table.insert(

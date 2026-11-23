@@ -1671,6 +1671,16 @@ return {
 		attackingOneHero = 6,
 		waitRing = 16, -- (polish pass 2026-11-23) a robot past the cap circles the fight this far out (EnemySim waitTurn)
 		aiTicksPerFrame = 40,
+		-- (polish pass 5, playing together) robots spread their attention over a party: a hero already fought by n
+		-- robots scores n * spread studs farther when a robot picks (EnemySim upkeepTarget), so two heroes side by side
+		-- split a squad instead of one taking six while the other stands free
+		spread = 9,
+		-- and a chasing robot on a hero with `crowd`+ others on them moves to a hero with at least `gap` fewer within
+		-- its sight and `slack` studs of its own, looked at every `every` s (never mid-attack, never a taunt or a twin)
+		rebalance = { every = 2, crowd = 3, gap = 2, slack = 25 },
+		-- a boss or mini boss turns to the hero hurting it most once their damage (fading over `fade` s) is `ratio`
+		-- times its target's and at least `share` of its health, at most every `every` s
+		bossAggro = { every = 4, fade = 8, ratio = 1.5, share = 0.03 },
 	},
 	tickRate = 10, -- World.Tick (spec: Server lifecycle)
 	-- M1/M2 stand-in for the incident spawner (M6): keep a few robots near every hero. The mix is weights.
