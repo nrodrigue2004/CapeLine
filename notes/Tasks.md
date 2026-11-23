@@ -3850,3 +3850,19 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1795. ROOKIE DROPS: a new hero clearing incidents to level 10: gear drops come about one in three clears; Loot Info says 30% below level 10.
 1796. CACHE REJOIN: open a sunken cache, rejoin, swim to it: it stays shut until its cooldown ends.
 1797. BOARD MIDNIGHT: stay online over midnight UTC and open the Contract Board: the x2 shows again.
+1800. CHANNEL STUN: start Freeze Beam on a robot and get knocked up by a Bomber: the beam stops on your screen and a friend's at once.
+1801. CHANNEL AGAIN: press Freeze Beam again mid-beam, and cast Thousand Cuts then Zap Bolt: the beam and the flurry stop on both screens.
+1802. WINDUP STUN: start Orb Nova (Orb Scepter V) and get stunned before it goes off: it fizzles with the stumble and a short cooldown, no blast.
+1803. DOWNED FORM: get Downed in Titan Form and in Lightforge Mech: the body shrinks back at once, the mech's aura and shots stop.
+1804. DOWNED RIDE AND SWING: get Downed on a Hoverboard, mid-swing and on a wall: the board goes, you let go and fall.
+1805. SWAP HOLD: hold a skill to aim (or Searing Gaze) and press 2: the aim, the charging pose and the slow go, the beam stops.
+1806. COMBO LAG: with 200 ms ping (Studio's network sim) mash a weapon's M1: the 4th hit is always the finisher, never a reset to hit 1.
+1807. FINISHER FEEL: land a 4-hit string: the 4th hit freezes and kicks like a heavy hit.
+1808. RECAST RING: use Bolt Ride with Double Back and wait 3 s: the button shows its cooldown counting, not ready.
+1809. AIM RINGS: hold Static Field, Sentry Construct, Stone Pillar: the ring sits at your feet; Gravity Well at the aim; Meteor Leap and Lift and Throw show where they land; Ground Spark's strip lies on the street.
+1810. WEAPON VOLLEYS: cast Skyfall Volley, Bullet Storm, Typhoon, Cyclone Rang and Smoke Star at a robot 30 studs off: each lands on it, not on you.
+1811. BIG ROBOT ARC: slash a Brute standing half off your crosshair: it is hit.
+1812. COMBO BREAKS: pull off a team-up combo next to a building: walls come down.
+1813. BURSTS BREAK: Flashpoint, Night Mark, Float's Drop and Apex Rampage's end next to walls: cracks and holes each time.
+1814. COUNTER BREAKS: parry a Brute against a wall: the wall behind it cracks.
+1815. YOUR LINES: Pierce Shot through a wall draws through it; Twin Spark draws both lines.

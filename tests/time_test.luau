@@ -302,7 +302,7 @@ return function(T: any)
 		check(A.list.ZeroHour.selfBuff == "speed", "the hero moves freely")
 		local cs = "src/server/Services/CombatService.luau"
 		check(has(cs, "and not eff.structAtEnd then"), "nothing breaks while time is stopped")
-		check(has(cs, "if eff.structAtEnd and hero.alive then"), "the block breaks as time starts")
+		check(has(cs, "local endBlast = eff.structAtEnd or"), "the block breaks as time starts") -- (polish pass 3: any end blast)
 		check(has(cs, "releaseBank(hero, eff, f.num, id, r)"), "the banked hits land with it")
 		check(A.list.RustOfAges.structDmg >= 1000, "Rust of Ages crumbles walls")
 	end)

@@ -176,6 +176,11 @@ local SWEEP_END = -5 -- r.x on a held beam's or breath's END record: it stopped 
 local OVERHEAT_MARK = -6 -- ... the eyes overheated (the caster's device locks the power and shows the meter)
 local FREEZE_MARK = -7 -- r.x on an END record: robot r.fz froze solid for r.dur s (devices draw the ice shell)
 local SHATTER_MARK = -8 -- r.x on an END record: robot r.fz's ice shattered at r.c (shards, iceShatter)
+-- (polish pass 3, 2026-11-23) r.x on a channel's END record: it stopped early (the key again, a stun, a lift, Downed, a
+-- block, a new cast, its targets gone), so every device stops drawing the held beam or the flurry then, not at its
+-- full time
+local CHANNEL_END = -9
+CombatService.CHANNEL_END = CHANNEL_END
 
 -- What this hero's abilities can hit: robots and targets, plus flagged heroes when it may fight them
 local function cands(hero: any): { any }
@@ -345,6 +350,21 @@ local function flatDir(v: Vector3): Vector3
 	local f = Vector3.new(v.X, 0, v.Z)
 	return if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
 end
+
+-- (polish pass 3, 2026-11-23) end the hero's channel (Freeze Beam, Night Siphon, Thousand Cuts, Hundred Fists, Maul)
+-- and tell every device (CHANNEL_END), so the beam or the flurry stops where the hits stop
+local function endChannel(hero: any)
+	local ch = hero.channel
+	if not ch then
+		return
+	end
+	hero.channel = nil
+	local pos = HeroService.position(hero)
+	local r =
+		record(hero, ch.num, ch.seq, K.END, if pos then pos + CHEST else Vector3.zero, Vector3.new(0, 0, -1))
+	r.x = CHANNEL_END
+end
+CombatService.endChannel = endChannel
 
 local function ccMult(hero: any): number
 	local class = Config.Classes[hero.classId]
@@ -1532,6 +1552,8 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 	local comboEff =
 		{ coeff = pair.coeff, status = pair.status, statusDur = pair.statusDur, slow = pair.slow }
 	hitArea(hero, comboEff, r, mid, pair.radius, pair.coeff)
+	-- (polish pass 3, 2026-11-23) two supers meeting break the block like a super does (they broke nothing at all)
+	structural({ slot = "super" }, mid, pair.radius, 1, hero)
 end
 
 local function echo(hero: any, eff: any, num: number, seq: number, origin: Vector3, dir: Vector3, plan: any)
@@ -1552,6 +1574,13 @@ local function echo(hero: any, eff: any, num: number, seq: number, origin: Vecto
 		end
 		for _, c in list do
 			applyHit(hero, eff, r, c, eff.coeff * eff.echo, true, origin, nil)
+		end
+		-- (polish pass 3, 2026-11-23) the echo (Aftershock, Twin Quake) shakes the walls again, at its share
+		local at = r.c or (r.e and landPoint(origin, wallPoint(origin, r.e)))
+		if at then
+			local share =
+				{ structDmg = math.floor(structOf(eff) * math.clamp(eff.echo, 0, 1)), slot = eff.slot }
+			structural(share, at, plan.radius or eff.radius or 10, if r.c then 1 else 2, hero)
 		end
 	end)
 end
@@ -1686,7 +1715,15 @@ local function resolve(
 	end
 	local comboStep = 1
 	if eff.hits then
-		comboStep = AbilityRules.comboStep(hero.combo.at, hero.combo.step, now, #eff.hits)
+		-- (polish pass 3) the device's own step when it is the next one in time (AbilityRules.comboClaim)
+		comboStep = AbilityRules.comboClaim(
+			hero.combo.at,
+			hero.combo.step,
+			now,
+			#eff.hits,
+			eff.comboClaim,
+			C.comboSlack or 0
+		)
 		hero.combo.at, hero.combo.step = now, comboStep
 	end
 	local plan =
@@ -2304,6 +2341,10 @@ local function resolve(
 			if eff.delayStruct then
 				-- Wild Card (Trickster): the card's burst cracks the wall and the street round it
 				structural(eff, at, radius, 1, hero)
+			else
+				-- (polish pass 3, 2026-11-23) every marked burst (Flashpoint, Night Mark, Overload Exit) cracks what
+				-- stands round the robot; it broke nothing before
+				structural(eff, at, radius, 2, hero)
 			end
 		end)
 	end
@@ -2401,6 +2442,10 @@ local function resolve(
 				local c = candOf(id)
 				if c then
 					applyHit(hero, eff, r2, c, eff.endCoeff, true, origin, nil, true)
+					if not eff.pocketLift then
+						-- (polish pass 3, 2026-11-23) the held robot's drop or pop cracks the street under it
+						structural(eff, Vector3.new(c.x, c.y, c.z), 6, 1, hero)
+					end
 					if eff.pocketLift then
 						-- Pocket Dimension (Space): spat out of the pocket, the robot crashes into the street; the
 						-- ground cracks (and with Pocket Collapse everything round the landing takes the hit)
@@ -2485,7 +2530,8 @@ function CombatService.use(
 	hint: number,
 	seq: number,
 	latency: number,
-	charge: number?
+	charge: number?,
+	claim: number? -- (polish pass 3) the combo step the device showed (AbilityRules.comboClaim)
 ): boolean
 	local row = A.byNum[num]
 	if hero.creatorSafe and hero.scene ~= "creator" then
@@ -2530,6 +2576,7 @@ function CombatService.use(
 		return false
 	end
 	local eff = HeroService.effective(hero, row.id)
+	eff.comboClaim = claim
 	if eff.set == "Morph" then
 		-- the Morph path (2026-11-21): a form's own basic, Many Arms' punches, Wild Wings in the water
 		local t = os.clock()
@@ -2608,7 +2655,13 @@ function CombatService.use(
 	local awake = HeroService.awakened(hero)
 	if slot == "super" and awake then
 		local aw = A.awakening
-		eff.coeff *= 1 + aw.superCoeff
+		-- (polish pass 3, 2026-11-23) every damage number of the super, not only `coeff` (Lightforge Mech's end blast,
+		-- the field supers' end slams were left at their plain size)
+		for _, k in AbilityRules.SCALED do
+			if type(eff[k]) == "number" then
+				eff[k] *= 1 + aw.superCoeff
+			end
+		end
 		if eff.radius then
 			eff.radius *= 1.15
 		end
@@ -2631,7 +2684,7 @@ function CombatService.use(
 		now,
 		AbilityRules.afterUse(hero.recast, row.id, eff, now, full)
 	)
-	hero.channel = nil -- any new use ends a channel
+	endChannel(hero) -- any new use ends a channel
 	if hero.sweep then
 		CombatService.endSweep(hero, false) -- and a held beam or breath
 	end
@@ -2679,6 +2732,12 @@ function CombatService.use(
 				end
 			end
 			local pos = HeroService.position(hero)
+			if hero.alive and pos and (HeroService.disabled(hero) or hero.carry or hero.traveling) then
+				-- (polish pass 3, 2026-11-23) stunned, knocked up or lifted through the wind-up (any wind-up, not only
+				-- a heavy one a hit can cut): it fizzles like an interrupt, with the same cooldown back
+				BlockService.cutWindup(hero, num, row.id, full)
+				return
+			end
 			if hero.alive and pos then
 				resolve(hero, eff, num, seq, castOrigin(hero, row, pos, dir), dir, hint)
 			end
@@ -2705,6 +2764,10 @@ local function riposte(hero: any, source: any)
 	r.e = target
 	if (target - pos).Magnitude <= 45 then
 		applyHit(hero, eff, r, c, eff.coeff, true, pos)
+		-- (polish pass 3, 2026-11-23) the counter cracks the wall or street behind the robot it sends back
+		local back = (target - pos) * Vector3.new(1, 0, 1)
+		local hitAt = if back.Magnitude > 0.1 then target + back.Unit * 3 else target
+		structural(eff, landPoint(pos + CHEST, wallPoint(pos + CHEST, hitAt)), 6, 2, hero)
 	end
 	if eff.refund then
 		Cooldowns.reduce(hero.cooldowns, row.id, eff.cd * eff.refund)
@@ -3142,11 +3205,31 @@ end
 
 local function stepChannels(now: number)
 	for _, hero in HeroService.all() do
+		if hero.chargeAt and next(hero.chargeAt) and HeroService.disabled(hero) then
+			-- (polish pass 3) a charge a stun, a lift or Downed dropped on the device: its glow and slow go here too
+			table.clear(hero.chargeAt)
+			CombatService.chargeEnded(hero)
+		end
 		local ch = hero.channel
+		if
+			ch
+			and (
+				not hero.alive
+				or HeroService.disabled(hero)
+				or BlockService.blocking(hero)
+				or hero.carry
+				or hero.traveling
+			)
+		then
+			-- (polish pass 3, 2026-11-23) stunned, knocked up, lifted, Downed, defeated, blocking, carrying or flying
+			-- off on a fast travel: the channel stops (only a stun did, and the beam kept drawing its full time)
+			endChannel(hero)
+			continue
+		end
 		if ch and now >= ch.nextAt then
 			local pos = HeroService.position(hero)
-			if not hero.alive or not pos then
-				hero.channel = nil
+			if not pos then
+				endChannel(hero)
 				continue
 			end
 			local eff = ch.eff
@@ -3171,6 +3254,9 @@ local function stepChannels(now: number)
 			ch.ticksLeft -= 1
 			ch.nextAt = now + ch.tick
 			if ch.ticksLeft <= 0 or #live == 0 then
+				if #live == 0 then
+					endChannel(hero) -- its targets are gone or out of reach: the beam stops on every device now
+				end
 				hero.channel = nil
 				if #live > 0 and (eff.endStatus or eff.endCoeff) then
 					local r2 = record(hero, ch.num, ch.seq, K.END, origin, Vector3.new(0, 0, -1))
@@ -3178,6 +3264,11 @@ local function stepChannels(now: number)
 						local c = candOf(id)
 						if c then
 							applyHit(hero, eff, r2, c, eff.endCoeff or 0, true, origin, nil, true)
+							if (eff.endCoeff or 0) > 0 then
+								-- (polish pass 3) the channel's last blow cracks the wall or street at the robot
+								local at = Vector3.new(c.x, c.y, c.z)
+								structural(eff, landPoint(origin, wallPoint(origin, at)), 6, 2, hero)
+							end
 							if eff.endStatus then
 								applyStatus(
 									hero,
@@ -3202,6 +3293,11 @@ local function stepFields(now: number)
 	while i <= #fields do
 		local f = fields[i]
 		local hero = f.hero
+		if f.follow and not hero.alive and not f.quiet then
+			-- (polish pass 3, 2026-11-23) Downed or defeated: what followed the hero (an aura, Lightforge Mech, Siege
+			-- Mode, a ride's trail) ends with no end blast, never ticking round a kneeling hero or the respawn
+			f.untilT, f.quiet = now, true
+		end
 		if f.follow then
 			local p = HeroService.position(hero)
 			if p then
@@ -3224,7 +3320,7 @@ local function stepFields(now: number)
 			end
 		end
 		local eff = f.eff
-		if now >= f.nextTick then
+		if now >= f.nextTick and not f.quiet then
 			f.nextTick = now + f.tick
 			local r = record(hero, f.num, 0, K.TICK, f.pos, Vector3.new(0, 1, 0))
 			r.c = f.pos
@@ -3319,11 +3415,14 @@ local function stepFields(now: number)
 		end
 		if now >= f.untilT then
 			table.remove(fields, i)
-			if eff.structAtEnd and hero.alive then
-				-- Zero Hour: the frozen block breaks all at once as time starts again
+			-- Zero Hour: the frozen block breaks all at once as time starts again; (polish pass 3, 2026-11-23) any field's
+			-- end blast (Apex Rampage, Psychic Storm's Crushing Mind, the Mirror Clones' shatter) breaks what stands in it
+			-- too, where only Zero Hour's did
+			local endBlast = eff.structAtEnd or ((eff.endCoeff or 0) > 0 and not f.followId)
+			if endBlast and hero.alive and not f.quiet then
 				structural(eff, f.pos, f.radius, 1, hero)
 			end
-			if eff.endCoeff or eff.endStatus then
+			if (eff.endCoeff or eff.endStatus) and not f.quiet then
 				local r = record(hero, f.num, 0, K.END, f.pos, Vector3.new(0, 1, 0))
 				r.c, r.r = f.pos, f.radius
 				if f.banked then
@@ -3695,6 +3794,29 @@ local function harvestKill(hero: any, e: any)
 	end
 end
 
+-- (polish pass 3, 2026-11-23) Downed or defeated: everything the hero was holding stops now and is told to every
+-- device: a channel, a held beam or breath, a wind-up on its way, a charge's glow and slow, a ride (its board and the
+-- Ride attribute), a form (the body back to its size). What followed the hero ends in stepFields.
+function CombatService.heroDown(hero: any)
+	endChannel(hero)
+	hero.channel = nil
+	CombatService.endSweep(hero, false)
+	if hero.windup then
+		hero.windup.cancelled = true
+		hero.windup = nil
+	end
+	if hero.chargeAt and next(hero.chargeAt) then
+		table.clear(hero.chargeAt)
+		CombatService.chargeEnded(hero)
+	end
+	hero.rideToken = nil
+	Status.remove(hero.status, "ride")
+	if hero.player and hero.player:GetAttribute("Ride") then
+		hero.player:SetAttribute("Ride", nil)
+	end
+	HeroService.endForm(hero)
+end
+
 function CombatService.init()
 	CombatService.Killed:Connect(harvestKill)
 	-- Echo Shot (Mimic, 2026-11-21): every hit a hero takes is remembered as its family (a robot's by its brain and
@@ -3725,13 +3847,13 @@ function CombatService.init()
 	groundParams.FilterDescendantsInstances = { city, Workspace.Terrain }
 	Net.on(
 		"CombatUse",
-		function(player, num: number, aim: Vector3, hint: number, seq: number, charge: number?)
+		function(player, num: number, aim: Vector3, hint: number, seq: number, charge: number?, step: number?)
 			local hero = HeroService.get(player)
 			if not hero then
 				return
 			end
 			local t0 = os.clock()
-			CombatService.use(hero, num, aim, hint, seq, player:GetNetworkPing(), charge)
+			CombatService.use(hero, num, aim, hint, seq, player:GetNetworkPing(), charge, step)
 			PerfMonitor.add("combat", (os.clock() - t0) * 1000)
 		end
 	)
@@ -3793,7 +3915,7 @@ function CombatService.init()
 	Net.on("CombatCancel", function(player, seq: number)
 		local hero = HeroService.get(player)
 		if hero and hero.channel and hero.channel.seq == seq then
-			hero.channel = nil
+			endChannel(hero)
 		end
 		if hero and hero.sweep and hero.sweep.seq == seq then
 			CombatService.endSweep(hero, false) -- a held beam or breath: the key came up
@@ -3814,9 +3936,9 @@ function CombatService.init()
 		end
 	end)
 	HeroService.Defeated:Connect(function(hero)
-		hero.channel = nil
-		CombatService.endSweep(hero, false)
+		CombatService.heroDown(hero)
 	end)
+	HeroService.cutChannel = endChannel -- a stun on a hero ends its channel, and its devices are told
 	-- a hero who leaves takes their fields, links, raft and pound timer along (nothing ticks for a gone hero)
 	HeroService.Removed:Connect(function(hero)
 		for i = #fields, 1, -1 do

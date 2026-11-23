@@ -1,8 +1,9 @@
 --!strict
 -- AimPreview: the aim shown while a skill or super key is held (hold to aim and charge, overhaul plan step 3).
 -- One shape per ability shape, in the power's colour, on your screen only:
---   area   a flat ring around you (novas) or at the aim point (fields, placed things, launches)
---   line   a strip from you along the aim (bolts, lines, chains, dashes, leaps, rides)
+--   area   a flat ring around you (novas, fields at your feet, launches) or at the aim point (fields at the aim,
+--          placed things) or where a leap or throw comes down (Shared.CastPlan.previewKind, polish pass 3)
+--   line   a strip from you along the aim (bolts, lines, chains, dashes, rides; flat on the street for ground lines)
 --   cone   a fan of rays (cones and arcs)
 -- A charge grows it (ChargeRules.apply's size) and brightens it; at full charge it pulses white.
 -- While a skill charges (or a super is aimed) the path's own charge motes orbit the hand, closing in and
@@ -16,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local CastPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CastPlan"))
 
 local CombatFx = require(script.Parent.CombatFx)
 local FxLib = require(script.Parent.FxLib)
@@ -124,24 +126,13 @@ local function show(p: Part, c: Color3, alpha: number, width: number?)
 	end
 end
 
--- which preview an ability shape uses
-function AimPreview.kind(shape: string?): string
-	if shape == "nova" then
-		return "self"
-	elseif
-		shape == "field"
-		or shape == "place"
-		or shape == "launch"
-		or shape == "wall"
-		or shape == "ramp"
-	then
-		return "area"
-	elseif shape == "cone" or shape == "arc" then
-		return "cone"
-	elseif shape == "buff" then
-		return "none"
+-- which preview an ability uses (polish pass 3, 2026-11-23: by the row, as CastPlan places it, Shared.CastPlan
+-- .previewKind; a field dropped at the feet showed its ring out at the aim). A shape name alone still works.
+function AimPreview.kind(eff: any): string
+	if type(eff) == "string" then
+		return CastPlan.previewKind({ shape = eff, at = "aim" })
 	end
-	return "line"
+	return CastPlan.previewKind(eff)
 end
 
 local function hideAll()
@@ -170,11 +161,12 @@ function AimPreview.draw(
 	point: Vector3,
 	color: Color3,
 	level: number,
-	style: string?
+	style: string?,
+	landAt: Vector3? -- (polish pass 3) where a leap comes down (CastPlan.leapLand), its ring drawn there
 )
 	parts()
 	hideAll()
-	local kind = AimPreview.kind(eff.shape)
+	local kind = AimPreview.kind(eff)
 	local pulse = if level >= 1 then 0.5 + 0.5 * math.sin(os.clock() * 14) else 0
 	local c = color:Lerp(WHITE, 0.15 + 0.5 * pulse)
 	local alpha = 0.72 - 0.25 * level
@@ -183,14 +175,17 @@ function AimPreview.draw(
 	if dir.Magnitude < 0.1 then
 		dir = Vector3.new(0, 0, -1)
 	end
-	if kind == "self" or kind == "area" then
+	if kind == "self" or kind == "area" or kind == "land" then
 		local r = eff.radius or 10
 		local at = feet
-		if kind == "area" then
+		if kind == "area" or kind == "land" then
 			local flat = Vector3.new(point.X - feet.X, 0, point.Z - feet.Z)
-			local d = math.min(flat.Magnitude, range)
+			local d = math.min(flat.Magnitude, CastPlan.previewReach(eff))
 			at = feet + (if flat.Magnitude > 0.1 then flat.Unit * d else Vector3.zero)
 			at = Vector3.new(at.X, point.Y + 0.2, at.Z)
+			if kind == "land" and landAt then
+				at = landAt + Vector3.new(0, 0.2, 0)
+			end
 		end
 		local rg = ring :: Part
 		if ringArt then
@@ -218,8 +213,16 @@ function AimPreview.draw(
 		local len = math.min(range, dir.Magnitude)
 		local w = math.max(0.6, (eff.width or 1.5) * 0.5)
 		local st = strip :: Part
+		local from, way = origin, dir.Unit
+		if eff.ground then
+			-- (polish pass 3) a line that runs along the street (Ground Spark, Mud Wave) is shown on the street, flat
+			local flat = Vector3.new(dir.X, 0, dir.Z)
+			way = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, -1)
+			from = feet + Vector3.new(0, 0.2, 0)
+			len = range
+		end
 		st.Size = Vector3.new(w, 0.15, len)
-		st.CFrame = CFrame.lookAt(origin + dir.Unit * len / 2, origin + dir.Unit * len) * TURN
+		st.CFrame = CFrame.lookAt(from + way * len / 2, from + way * len) * TURN
 		show(st, c, alpha, w)
 	elseif kind == "cone" then
 		local f = dir.Unit

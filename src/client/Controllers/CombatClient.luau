@@ -38,6 +38,7 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local HitFeel = require(Shared:WaitForChild("HitFeel")) -- the hit feel pass (EL 839, 2026-11-23)
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local Status = require(Shared:WaitForChild("Status"))
+local CastPlan = require(Shared:WaitForChild("CastPlan")) -- (polish pass 3) the leap's time, the twin line's way
 
 local InputController = require(script.Parent.InputController)
 local MoveController = require(script.Parent.MoveController)
@@ -110,6 +111,12 @@ local channel: { seq: number, id: string, untilT: number }? = nil
 -- the server's and synced by its OVERHEAT mark
 local SW = Config.Combat.sweep
 local SWEEP_END, OVERHEAT_MARK, FREEZE_MARK, SHATTER_MARK = -5, -6, -7, -8 -- CombatService's END marks
+local CHANNEL_END = -9 -- (polish pass 3) a channel stopped early: its beam or flurry stops on this device too
+-- the channels the server stopped, by caster and seq ("userId:seq" -> when), read by the beams and flurries drawn
+local channelCut: { [string]: number } = {}
+local function cutKey(a: number, seqNo: number): string
+	return a .. ":" .. seqNo
+end
 local myHeat = SweepRules.newHeat(os.clock())
 type Sweep = {
 	id: string,
@@ -185,12 +192,21 @@ local function skipList(): { Instance }
 end
 
 -- 0 when ready, 1 right after use (HUD sweeps)
+-- (polish pass 3, 2026-11-23) a recast capstone whose window lapsed still owes the rest of its cooldown
+-- (AbilityRules.blocked): the HUD shows that wait, not a ready button that does nothing
 function CombatClient.cooldownFraction(id: string): number
-	return Cooldowns.fraction(book, id, os.clock())
+	local now = os.clock()
+	local owed = AbilityRules.recastLeft(recast, id, now)
+	local w = recast[id]
+	if owed > 0 and w then
+		return math.clamp(owed / math.max(w.full, 0.1), 0, 1)
+	end
+	return Cooldowns.fraction(book, id, now)
 end
 
 function CombatClient.cooldownLeft(id: string): number
-	return Cooldowns.left(book, id, os.clock())
+	local now = os.clock()
+	return math.max(Cooldowns.left(book, id, now), AbilityRules.recastLeft(recast, id, now))
 end
 
 local function rangeOf(eff: any): number
@@ -288,6 +304,24 @@ local function rayDist(from: Vector3, dir: Vector3, max: number): number
 	return if hit then (hit.Position - from).Magnitude else max
 end
 
+-- the device's world for CastPlan's sums (a leap's landing: CastPlan.leapLand), on this device's rays
+local deviceWorld: any = {
+	rayDist = function(
+		ox: number,
+		oy: number,
+		oz: number,
+		dx: number,
+		dy: number,
+		dz: number,
+		max: number
+	): number
+		return rayDist(Vector3.new(ox, oy, oz), Vector3.new(dx, dy, dz), max)
+	end,
+	groundY = function(x: number, y: number, z: number): number
+		return y - rayDist(Vector3.new(x, y, z), Vector3.new(0, -1, 0), 400)
+	end,
+}
+
 local function hitPause(time: number)
 	if CameraController.reduceMotion then
 		return
@@ -328,6 +362,11 @@ function CombatClient.hold(which: number)
 	State.hero.held = held
 	combo.at, combo.step = 0, 0
 	channel = nil
+	-- (polish pass 3, 2026-11-23) a held aim, charge or beam belongs to the set that was in hand: it drops with the
+	-- swap (the charge pose, the aim and the slow stayed until the key came up, then nothing went off)
+	if CombatClient.dropHold then
+		CombatClient.dropHold()
+	end
 	Net.send("WeaponHold", which)
 	Juice.fire("ui", nil, { mine = true })
 	State.Changed:Fire()
@@ -579,7 +618,17 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		)
 		if eff.channel then
 			channel = { seq = seq, id = id, untilT = now + eff.channel * (eff.tick or 0.15) }
-			CombatFx.cast(eff, style, { o = origin, d = dir, step = step, a = player.UserId })
+			local mySeq = seq
+			CombatFx.cast(eff, style, {
+				o = origin,
+				d = dir,
+				step = step,
+				a = player.UserId,
+				-- (polish pass 3) the flurry stops with the channel (the key again, a stun, the server's END mark)
+				cut = function(): boolean
+					return channel == nil or channel.seq ~= mySeq
+				end,
+			})
 		end
 		if step == 3 and style ~= "Anime" then
 			CombatFx.word(origin + dir * eff.range, fxSet, color, false)
@@ -607,7 +656,8 @@ function CombatClient.fire(id: string, charge: number?): boolean
 			local f = Vector3.new(dir.X, 0, dir.Z)
 			ld = if f.Magnitude > 1e-3 then f.Unit else Vector3.new(0, 0, -1)
 		end
-		local d = rayDist(origin, ld, eff.range)
+		-- (polish pass 3) a piercing line (Pierce Shot, Railbreaker) goes on through walls on the server: drawn so too
+		local d = if eff.pierce then eff.range else rayDist(origin, ld, eff.range)
 		CombatFx.line(
 			if eyes then EyeBeamFx.shot(char, origin + ld * d, 0.35, color, style) or origin else origin,
 			origin + ld * d,
@@ -618,22 +668,33 @@ function CombatClient.fire(id: string, charge: number?): boolean
 			(eff.set == "Blade" or eff.sword == true),
 			fxSet
 		)
+		if eff.twin then
+			-- (polish pass 3) Twin Spark and Cross Wave: your own second line, where the server's second line hits
+			local tx, tz = CastPlan.twinDir(ld.X, ld.Z)
+			local tw = Vector3.new(tx, ld.Y, tz)
+			local d2 = if eff.pierce then eff.range else rayDist(origin, tw, eff.range)
+			CombatFx.line(
+				origin,
+				origin + tw * d2,
+				eff.width or 5,
+				style,
+				color,
+				eff.ground,
+				(eff.set == "Blade" or eff.sword == true),
+				fxSet
+			)
+		end
 		if slot == "super" then
 			CameraController.shake(0.2, 0.5)
 		end
 	elseif shape == "leap" then
-		local d = math.max(
-			0,
-			rayDist(
-				origin + Vector3.new(0, 4, 0),
-				Vector3.new(dir.X, math.max(dir.Y, -0.2), dir.Z).Unit,
-				eff.range
-			) - 3
-		)
-		local target = origin + Vector3.new(dir.X, 0, dir.Z).Unit * d
-		local down = rayDist(target + Vector3.new(0, 20, 0), Vector3.new(0, -1, 0), 400)
-		local land = target + Vector3.new(0, 20 - down + 3, 0)
-		MoveController.arcTo(land, eff.time or 1.1, math.max(20, d * 0.35))
+		-- the server's own landing sums (CastPlan.leapLand), so the aim ring, the flight and the hit agree
+		local lx, ly, lz =
+			CastPlan.leapLand(origin.X, origin.Y, origin.Z, dir.X, dir.Y, dir.Z, eff.range, deviceWorld)
+		local land = Vector3.new(lx, ly, lz)
+		local d = (Vector3.new(lx, origin.Y, lz) - origin).Magnitude
+		-- (polish pass 3) the server's landing time (CastPlan.LEAP_TIME for a row with none; this flew 1.1 s)
+		MoveController.arcTo(land, eff.time or CastPlan.LEAP_TIME, math.max(20, d * 0.35))
 	elseif shape == "buff" then
 		CombatFx.buffPop(origin, style, color)
 		if eff.zeroG then
@@ -670,7 +731,16 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		)
 	end
 	Juice.fire(castSound(slot), origin, { mine = true })
-	Net.send("CombatUse", eff.num, dir, hint, seq, math.floor(chargeLevel * 100 + 0.5))
+	-- (polish pass 3) the combo step shown here goes too: the server keeps it when it is the next one in time
+	Net.send(
+		"CombatUse",
+		eff.num,
+		dir,
+		hint,
+		seq,
+		math.floor(chargeLevel * 100 + 0.5),
+		if eff.hits then step else nil
+	)
 	CombatClient.lastUse = os.clock() -- LockClient: the soft lock holds harder while you fight (2026-11-21)
 	CombatClient.Cast:Fire(id)
 	return true
@@ -715,6 +785,11 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 	local wordDone = false
 	local tick = r.k == K.TICK
 	local heavyRow = row ~= nil and (row.coeff or 0) >= C.heavyCoeff
+	-- (polish pass 3, 2026-11-23) a combo string's last hit is its finisher: it lands as a heavy blow on the device too
+	-- (the server already throws it as one, KnockRules `last`); it felt as light as the jabs before it
+	if row and row.hits and r.m == #row.hits and r.k == K.CAST then
+		heavyRow = true
+	end
 	local bossStop = 0
 	-- hit feel (EL 839, Shared.HitFeel): each hit's reaction class by its strength, the blow's the biggest of them
 	local knockKind = if row and KnockRules.damaging(row) then KnockRules.kind(C.knock, row) else nil
@@ -960,6 +1035,23 @@ local function onResult(list: { any })
 			local fxSet = CombatFx.setOf(row)
 			local color = CombatFx.colorOf(fxSet, r.a)
 			local kind = r.k
+			if kind == K.END and r.x == CHANNEL_END then
+				-- (polish pass 3) the server stopped this channel early: its beam or flurry stops now
+				local now = os.clock()
+				for k, at in channelCut do
+					if now - at > 10 then
+						channelCut[k] = nil
+					end
+				end
+				channelCut[cutKey(r.a, r.s)] = now
+				if mine and channel and channel.seq == r.s then
+					channel = nil
+				end
+				if not mine then
+					HeroAnimator.stopAction(HeroAnimator.byUserId(r.a))
+				end
+				continue
+			end
 			-- the Time path's drag zones, grey stops, rewind trails and breaking moments (2026-11-21)
 			if row.set == "Time" and TimeFx.result(row, r, K.CAST, K.END) and kind == K.END then
 				hitPause(0.08) -- your frozen moment breaks: a beat of hit-stop
@@ -1097,9 +1189,19 @@ local function onResult(list: { any })
 							data = nil :: any -- already drawn from the prediction
 						else
 							local tid = r.x
+							local key = cutKey(r.a, r.s)
 							data.target = function()
+								if channelCut[key] then
+									return nil -- the server stopped it (polish pass 3)
+								end
 								return EnemyRenderer.position(tid)
 							end
+						end
+					end
+					if data and row.channel and row.shape == "arc" then
+						local key = cutKey(r.a, r.s)
+						data.cut = function(): boolean
+							return channelCut[key] ~= nil
 						end
 					end
 					if data and EyeBeamFx.uses(r.a, row) then
@@ -1807,6 +1909,17 @@ updateHold = function()
 	local origin = root.Position + CHEST
 	local point = aim(rangeOf(eff), origin)
 	local color = CombatFx.colorOf(CombatFx.setOf(eff), player.UserId)
+	local landAt: Vector3? = nil
+	if eff.shape == "leap" then
+		-- (polish pass 3) a leap's ring where the leap really comes down (it can carry past the aim point)
+		local dir = point - origin
+		if dir.Magnitude > 0.5 then
+			dir = dir.Unit
+			local lx, ly, lz =
+				CastPlan.leapLand(origin.X, origin.Y, origin.Z, dir.X, dir.Y, dir.Z, eff.range, deviceWorld)
+			landAt = Vector3.new(lx, ly - 3, lz)
+		end
+	end
 	AimPreview.draw(
 		eff,
 		origin,
@@ -1814,7 +1927,8 @@ updateHold = function()
 		point,
 		color,
 		level,
-		State.hero.fxStyle
+		State.hero.fxStyle,
+		landAt
 	)
 	if h.charge and level > 0 and not h.posed then
 		h.posed = true
@@ -1829,6 +1943,21 @@ updateHold = function()
 		else
 			Juice.fire("skillRank", origin, { mine = true })
 		end
+	end
+end
+
+-- (polish pass 3, 2026-11-23) drop what is held without casting it (a power or weapon swap): the aim, the charge's
+-- pose and slow, a pouring beam or breath
+function CombatClient.dropHold()
+	local h = holding
+	holding = nil
+	AimPreview.hide()
+	MoveController.setScale("charge", nil)
+	if h and h.posed then
+		HeroAnimator.stopAction(player)
+	end
+	if sweeping then
+		stopSweep(false)
 	end
 end
 

@@ -38,6 +38,11 @@ local GuardService = require(script.Parent.GuardService)
 
 local DeathService = {}
 DeathService.Downed = Signal.new() -- (hero)
+-- (polish pass 3) what a Downed or defeated hero was holding stops (CombatService.heroDown once init runs: the
+-- channel, a held beam, a wind-up, a charge, a ride, a form)
+DeathService.combatCut = function(hero: any)
+	hero.channel = nil
+end
 DeathService.Revived = Signal.new() -- (hero, helper)
 DeathService.PvpDefeat = Signal.new() -- (loser, winner)
 DeathService.Pinged = Signal.new() -- (hero, kind, position) a ping placed (JobService: the Scout's sweep, EL 492)
@@ -134,7 +139,7 @@ local function down(hero: any, source: any?)
 	hero.alive = false
 	hero.downed = true
 	hero.health = 0
-	hero.channel = nil
+	DeathService.combatCut(hero)
 	local hum = HeroService.humanoid(hero)
 	if hum then
 		hum.Health = math.max(1, hum.MaxHealth * 0.01) -- the body stays up (kneeling, crawling)
@@ -411,7 +416,7 @@ local function pvpDefeat(loser: any, winner: any)
 	FlagService.clearAttacker(loser)
 	loser.alive = false
 	loser.health = 0
-	loser.channel = nil
+	DeathService.combatCut(loser)
 	overload += 1
 	local player = loser.player
 	if player then
@@ -544,6 +549,7 @@ function DeathService.init()
 	HeroService.resetHandler = onReset
 	-- Dawnburst (Light): every Downed ally within the radius stands up (allowed allies only)
 	local CombatService = require(script.Parent.CombatService) :: any
+	DeathService.combatCut = CombatService.heroDown
 	CombatService.reviveHook = function(helper: any, pos: Vector3, radius: number)
 		for id in table.clone(downs) do
 			local hero = HeroService.byId(id)

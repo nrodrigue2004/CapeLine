@@ -201,8 +201,10 @@ function HitQuery.coneAll(
 	local found = {}
 	for _, c in candidates do
 		local ang, dist = angleTo(ox, oy, oz, dx, dy, dz, c)
-		-- a body touching the hero always counts (melee at point blank)
-		local inside = dist <= c.r + 1.5 or (dist <= range + c.r and ang <= coneDeg / 2)
+		-- a body touching the hero always counts (melee at point blank); (polish pass 3, 2026-11-23) a body whose edge is
+		-- inside the wedge counts too, not only its centre (a big robot half inside a slash was missed), up to 15 degrees
+		local slack = if dist > 0 then math.min(15, math.deg(math.atan(c.r / dist))) else 0
+		local inside = dist <= c.r + 1.5 or (dist <= range + c.r and ang <= coneDeg / 2 + slack)
 		if inside and (not los or los(ox, oy, oz, c.x, c.y, c.z)) then
 			table.insert(found, { c = c, d = dist })
 		end
