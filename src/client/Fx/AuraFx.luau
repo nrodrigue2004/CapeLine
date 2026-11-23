@@ -8,7 +8,7 @@
 -- uploaded sheets) with the old rings under them; the outlines stay Highlights (the readable buff colour).
 --   Mythic     (2026-11-23) a hero wearing a Mythic piece (the Mythic attribute GearService sets) sheds red motes
 --              and, with no buff showing, wears a red edge. Capped per preset (Config.Gear.mythic.aura through
---              GearMath.auraPick: the nearest few heroes in range). PLACEHOLDER ART: basic particles for now.
+--              GearMath.auraPick: the nearest few heroes in range). Drawn with the uploaded glow motes sheet like the other auras.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -54,7 +54,7 @@ type Rig = {
 	highlight: Highlight,
 	bubble: BasePart,
 	motes: ParticleEmitter,
-	mythic: ParticleEmitter, -- the Mythic aura's red motes (PLACEHOLDER ART)
+	mythic: ParticleEmitter, -- the Mythic aura's red motes (the uploaded glow sheet)
 	char: Model,
 	lastKey: string,
 	nextSpark: number,
@@ -150,7 +150,7 @@ local function rigFor(player: Player): Rig?
 	e.Shape = Enum.ParticleEmitterShape.Cylinder
 	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 	e.Parent = root
-	-- the Mythic aura: red motes curling up off the hero (PLACEHOLDER ART: basic particles), on only while drawn
+	-- the Mythic aura: red motes curling up off the hero (the uploaded glow motes sheet), on only while drawn
 	local m = Instance.new("ParticleEmitter")
 	m.Name = "MythicMotes"
 	m.Texture = texOf("glow")
