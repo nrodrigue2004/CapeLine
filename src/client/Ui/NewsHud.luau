@@ -417,6 +417,7 @@ local function onFacts(data: any)
 				t = tonumber(f.t),
 				n = tonumber(f.n),
 				a = tonumber(f.a),
+				x = if f.x == 1 then 1 else nil, -- Everything Left 356: from another server
 			}
 			if
 				NewsPlan.text(Config, fact, "X")

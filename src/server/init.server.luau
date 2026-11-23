@@ -98,6 +98,9 @@ local RepService = require(Services.RepService) -- lore step 12: the city rememb
 local PurchaseService = require(Services.PurchaseService)
 local SettingsService = require(Services.SettingsService)
 local SquadService = require(Services.SquadService)
+local TeleportHub = require(Services.TeleportHub) -- Everything Left 357, 501: joins and party hops
+local ServerLink = require(Services.ServerLink) -- Everything Left 356: talk between servers
+local PlotService = require(Services.PlotService) -- Everything Left 487: the weekly villain plot
 local WeaponService = require(Services.WeaponService)
 local DailyService = require(Services.DailyService) -- WP1: the daily login streak and daily quests
 local PromoService = require(Services.PromoService) -- WP10: the group-join piece and creator codes
@@ -202,6 +205,9 @@ boot("RepService", RepService.init) -- lore step 12: reputation tiers, side rewa
 boot("PurchaseService", PurchaseService.init)
 boot("SettingsService", SettingsService.init)
 boot("SquadService", SquadService.init)
+boot("TeleportHub", TeleportHub.init) -- after SquadService (the party helper reads squads)
+boot("ServerLink", ServerLink.init) -- after NewsService and TeleportHub
+boot("PlotService", PlotService.init) -- after PassService and EventService; before DataService (the roll on load)
 boot("WeaponService", WeaponService.init)
 boot("DailyService", DailyService.init) -- WP1: before DataService (a loaded profile counts the day)
 boot("PromoService", PromoService.init) -- WP10: before DataService (a loaded profile checks the group)

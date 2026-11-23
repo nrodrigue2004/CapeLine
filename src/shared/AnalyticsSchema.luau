@@ -111,6 +111,10 @@ AnalyticsSchema.EVENTS = {
 	pass_claim = { "track", "kind" }, -- value: the tier
 	episode_step = { "episode" }, -- value: the step
 	episode_done = { "episode" },
+	-- Everything Left 357: a hop out of this server: value 1 left (fields: friend, boss or party), 0 failed (the reason)
+	server_hop = { "kind" },
+	-- Everything Left 487: the weekly villain plot paid (value: Credits; the plot id or "last", rewards in it)
+	plot_reward = { "plot", "count" },
 	travel_style = { "mobility" }, -- value: the style id worn (0 = plain)
 	-- WP2: the weekly boards
 	board_open = { "board", "filter" }, -- value: your rank (0 = not ranked)

@@ -74,6 +74,11 @@ local EventService = {}
 -- (player, id, result, rep) every hero an event paid; result is the winning side or "draw" for a side event
 -- (nil for the rest). RepService pays own-side reputation from it (lore step 12).
 EventService.Paid = Signal.new()
+-- Everything Left 487: the weekly villain plot's tilt on the episode's weights (PlotService sets it; it multiplies
+-- the plot's events into the episode's map)
+EventService.weights = function(base: { [string]: number }): { [string]: number }
+	return base
+end
 
 local EC = Config.Events
 local STATE = { active = 0, done = 1, failed = 2 }
@@ -1324,7 +1329,7 @@ function EventService.init()
 				plan,
 				now,
 				rng,
-				PassRules.eventWeights(Config, os.time()),
+				EventService.weights(PassRules.eventWeights(Config, os.time())),
 				rareAllowed,
 				sideAllowed
 			)

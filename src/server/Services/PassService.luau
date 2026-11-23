@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local PassRules = require(Shared:WaitForChild("PassRules"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
@@ -37,6 +38,8 @@ local TaskForceService = require(script.Parent.TaskForceService)
 local SquadService = require(script.Parent.SquadService)
 
 local PassService = {}
+-- (player, key, n) every count towards the episode, done or not (PlotService scores the weekly plot from it)
+PassService.Counted = Signal.new()
 
 local P = Config.Pass
 local E = Config.Episodes
@@ -139,6 +142,7 @@ end
 
 -- Count towards this week's episode steps
 function PassService.count(player: Player, key: string, n: number?)
+	PassService.Counted:Fire(player, key, n or 1) -- Everything Left 487: the weekly villain plot counts the same keys
 	local profile = DataService.get(player)
 	if not profile then
 		return

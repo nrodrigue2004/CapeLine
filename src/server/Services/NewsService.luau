@@ -35,7 +35,11 @@ local IncidentService = require(script.Parent.IncidentService)
 local BossService = require(script.Parent.BossService)
 local MissionService = require(script.Parent.MissionService)
 
+local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
+
 local NewsService = {}
+-- (kind, titleId, nounId, a) a fact this server made went out (Everything Left 356: ServerLink shares some)
+NewsService.Posted = Signal.new()
 
 local CODE = NewsPlan.CODE
 local feed = NewsPlan.feed()
@@ -58,7 +62,7 @@ local function nameIds(player: Player?): (number?, number?)
 end
 
 local function wire(f: NewsPlan.Fact, now: number): { [string]: any }
-	return { k = f.k, t = f.t, n = f.n, a = f.a, g = math.max(0, now - (f.at or now)) }
+	return { k = f.k, t = f.t, n = f.n, a = f.a, x = f.x, g = math.max(0, now - (f.at or now)) }
 end
 
 -- Add a fact and send it to everyone (a repeat is dropped)
@@ -75,7 +79,30 @@ function NewsService.post(kind: string, player: Player?, a: number?)
 	local now = os.clock()
 	if NewsPlan.push(Config, feed, fact, now) then
 		Net.fireAll("NewsFact", { list = { wire(fact, now) } })
+		NewsService.Posted:Fire(kind, t, n, a)
 	end
+end
+
+-- A fact from another server (Everything Left 356, ServerLink): only the shared kinds, only safe name ids; it
+-- reads "ELSEWHERE IN BRIGHTHARBOR" and never flashes. False when it is dropped.
+function NewsService.far(k: number, t: number?, n: number?, a: number?): boolean
+	local kind = NewsPlan.KINDS[k]
+	if not kind or not table.find(Config.Servers.news.share, kind) then
+		return false
+	end
+	if t == 0 or n == 0 or not (t and n and CreatorRules.nameOk(Config, t, n)) then
+		t, n = nil, nil -- no name, or one this build does not allow: "A HERO"
+	end
+	local fact: NewsPlan.Fact = { k = k, t = t, n = n, a = a, x = 1 }
+	if NewsPlan.text(Config, fact, "X") == nil then
+		return false
+	end
+	local now = os.clock()
+	if not NewsPlan.push(Config, feed, fact, now) then
+		return false
+	end
+	Net.fireAll("NewsFact", { list = { wire(fact, now) } })
+	return true
 end
 
 local function heroPlayer(heroId: number?): Player?

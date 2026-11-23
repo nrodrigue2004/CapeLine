@@ -182,7 +182,7 @@ function IncidentPlan.choices(
 	return out
 end
 
--- rng: anything with :range(lo, hi) (Rng)
+-- rng: anything with :range(lo, hi) (Rng). boost: { [template] = weight multiplier } (the weekly plot's)
 function IncidentPlan.pick(
 	cfg: any,
 	rng: any,
@@ -193,7 +193,8 @@ function IncidentPlan.pick(
 	prep: boolean,
 	nightBoost: number?,
 	Config: any?,
-	level: number?
+	level: number?,
+	boost: { [string]: number }? -- Everything Left 487: the weekly plot's templates weigh this much more
 ): string?
 	local list = IncidentPlan.choices(cfg, side, valid, prep, Config, level)
 	if prep then
@@ -218,6 +219,9 @@ function IncidentPlan.pick(
 		local w = if t.prep then 0.5 else 1
 		if night and t.side == "villain" then
 			w *= nightBoost or 1.3
+		end
+		if boost and boost[tid] then
+			w *= boost[tid]
 		end
 		weights[i] = w
 		total += w

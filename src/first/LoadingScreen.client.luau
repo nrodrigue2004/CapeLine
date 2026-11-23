@@ -29,6 +29,25 @@ local tipAt = math.random(1, #LoadingCard.TIPS)
 card.setTip(tipAt)
 
 gui.Parent = player:WaitForChild("PlayerGui")
+-- Everything Left 357: a hop to another server (a friend's, a boss fight's) shows this same comic card. Roblox shows
+-- the copy handed to SetTeleportGui between the servers (it can't run code, so it stands still); arriving, the copy
+-- Roblox carried over is dropped, since this card is already up.
+pcall(function()
+	local TeleportService = game:GetService("TeleportService")
+	local arriving = TeleportService:GetArrivingTeleportGui()
+	if arriving then
+		arriving:Destroy()
+	end
+	local hop = Instance.new("ScreenGui")
+	hop.Name = "TeleportCard"
+	hop.IgnoreGuiInset = true
+	hop.DisplayOrder = 100
+	hop.ResetOnSpawn = false
+	local hopCard = LoadingCard.build(hop)
+	hopCard.status.Text = "TRAVELLING ACROSS BRIGHTHARBOR"
+	hopCard.setTip(math.random(1, #LoadingCard.TIPS))
+	TeleportService:SetTeleportGui(hop)
+end)
 -- sound at once: the day patrol in the Music group (list-combat 2026-11-20; LoadingCard.MUSIC)
 local M = LoadingCard.MUSIC
 local SoundService = game:GetService("SoundService")
