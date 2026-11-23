@@ -10,6 +10,7 @@
 -- * The starter pack offer shows once after your first world boss, with a big NO THANKS.
 -- Nothing here changes a stat; only the 2x pass touches a number (earned Credits and Renown).
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -414,6 +415,22 @@ local function build()
 		end)
 		b.Parent = tabRow
 	end
+	-- a pad's LB / RB steps through the tabs (console lane; Kit.padTabs)
+	Kit.padTabs(gui, function(dir: number)
+		local i = 1
+		for k, t in S.tabs do
+			if t.id == tab then
+				i = k
+			end
+		end
+		local t = S.tabs[(i - 1 + dir) % #S.tabs + 1]
+		tab = t.id
+		refresh()
+		local b = tabRow:FindFirstChild(t.id)
+		if b and b:IsA("GuiObject") then
+			GuiService.SelectedObject = b
+		end
+	end)
 	grid = Instance.new("ScrollingFrame")
 	grid.BackgroundTransparency = 1
 	grid.Position = UDim2.new(0.32, 0, 0, 58 + T)

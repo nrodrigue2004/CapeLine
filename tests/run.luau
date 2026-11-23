@@ -23452,6 +23452,14 @@ local missionWalker = (require :: any)("./missions_walk_test")({
 	world = world,
 	walker = missionWalker,
 });
+-- missions lane (2026-11-23, nate: "the copy or radiant doesnt show up on the cutscenes"): ONLY="Scene actors"
+(require :: any)("./scene_actors_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
+});
 -- list-combat (2026-11-20: quieter defaults, powers and weapons break walls); ONLY="List combat" runs these
 (require :: any)("./intro_film_test")({ test = test, check = check, Config = Config, world = world });
 (require :: any)("./retention_test")({ test = test, check = check, Config = Config }); -- list-combat retention
@@ -23730,6 +23738,13 @@ end);
 (require :: any)("./gale_event_test")({ test = test, check = check, Config = Config });
 -- the missions lane's phone pass (2026-11-23): ONLY="Phone pass"
 (require :: any)("./phone_pass_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = process.args[1],
+});
+-- console support (EL 890, 2026-11-23): ONLY="Console"
+(require :: any)("./console_test")({
 	test = test,
 	check = check,
 	Config = Config,

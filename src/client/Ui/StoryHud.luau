@@ -338,6 +338,9 @@ local function refreshChoice()
 		b.Parent = choiceCard
 		Kit.pulse(b, 0.2)
 	end
+	-- a pad starts on the first pick; B has no back here (the choice must be made), the D-pad moves between them
+	-- (console lane)
+	Kit.padFocus(choiceCard, true)
 end
 
 local function buildTracker(name: string, y: number): (Frame, TextLabel, TextLabel, Frame)
@@ -723,7 +726,17 @@ local function showTalk(t: { [string]: any })
 		end
 		if step.scene then
 			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
-			CinemaClient.playScene(step.scene, { quiet = step.lines ~= nil and #step.lines > 0 })
+			-- (scene actors: a finale's scene goes round its villain's spot, `at`)
+			local at = t.at
+			CinemaClient.playScene(step.scene, {
+				quiet = step.lines ~= nil and #step.lines > 0,
+				at = if type(at) == "table"
+						and type(at[1]) == "number"
+						and type(at[2]) == "number"
+						and type(at[3]) == "number"
+					then at
+					else nil,
+			})
 		end
 		return
 	end
@@ -921,6 +934,10 @@ local function showBroadcast(id: string)
 		lines = StoryPlan.endingLines(Config, id, State.hero.side or "hero", j and j.choices or {}),
 	}
 	news.Visible = true
+	Kit.padFocus(news, true, function() -- the pad's B closes it, as CLOSE (console lane)
+		newsOn = nil
+		news.Visible = false
+	end)
 	news.BackgroundTransparency = 1
 	TweenService:Create(news, TweenInfo.new(0.6), { BackgroundTransparency = 0 }):Play()
 end

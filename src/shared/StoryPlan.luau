@@ -428,6 +428,71 @@ function StoryPlan.lineFor(line: any, side: string, choices: { number }?): boole
 	return true
 end
 
+-- Scene actors (missions lane 2026-11-23, Config.Story.sceneActors): the later step whose fake, boss or evil twin
+-- stands where camera beat i looks. Walks on past the side's other steps (a hold, a fight, a carry) and stops at
+-- the next camera beat or choice, or at a spawning step somewhere else. Returns its stage and step, or nil.
+local ACTOR = { fake = true, boss = true, twin = true }
+StoryPlan.ACTOR = ACTOR
+function StoryPlan.sceneActor(
+	Config: any,
+	num: number,
+	i: number,
+	side: string,
+	choices: { number }
+): (number?, any?)
+	local st = StoryPlan.stage(Config, num, i, side, choices)
+	if not st or st.kind ~= "scene" or st.focus == nil or st.focus == "fake" then
+		return nil, nil
+	end
+	for j = i + 1, StoryPlan.stages(Config, num) do
+		local s = StoryPlan.stage(Config, num, j, side, choices)
+		if s then
+			if s.kind == "scene" or s.kind == "choice" then
+				return nil, nil
+			elseif ACTOR[s.kind] then
+				if (s.at or "boss") == st.focus then
+					return j, s
+				end
+				return nil, nil
+			end
+		end
+	end
+	return nil, nil
+end
+
+-- The people a camera beat shows in person that nothing else draws: each speaker of the side's lines whose card
+-- style is "person", not one of the `foes` (their robot is the scene actor or the kept fake), not a radio call
+-- (`comms`), and Lodestar only when the beat does not already stand him somewhere (`lodestar`). Sorted.
+function StoryPlan.sceneBodies(
+	Config: any,
+	num: number,
+	i: number,
+	step: any,
+	side: string,
+	choices: { number }?
+): { string }
+	local A = Config.Story.sceneActors
+	local comms = A.comms[num] and A.comms[num][i] or {}
+	local seen, out = {}, {}
+	for _, l in StoryPlan.sceneLines(step, side, choices) do
+		local who = l.who
+		local sp = Config.Story.guides.speakers[who]
+		if
+			not seen[who]
+			and sp
+			and sp.style == "person"
+			and not A.foes[who]
+			and not comms[who]
+			and not (who == "lodestar" and step.lodestar ~= nil)
+		then
+			seen[who] = true
+			table.insert(out, who)
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- A camera beat's subtitled lines for a side (and the hero's picks, for the `when` lines), by time:
 -- { at, who, text }
 function StoryPlan.sceneLines(

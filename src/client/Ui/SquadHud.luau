@@ -25,6 +25,7 @@ local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local SquadClient = require(script.Parent.Parent.Controllers.SquadClient)
 local HqClient = require(script.Parent.Parent.Controllers.HqClient) -- WP12: visits
 local LinkClient = require(script.Parent.Parent.Controllers.LinkClient) -- Everything Left 357: friends elsewhere
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 
 local SquadHud = {}
 
@@ -375,6 +376,7 @@ local function drawPanel()
 end
 
 function SquadHud.open()
+	Kit.opening("SquadHud", panel, SquadHud.close) -- the pad's B closes it (console lane)
 	panel.Visible = true
 	LinkClient.refresh() -- Everything Left 357: the friends in other servers, fresh
 	drawPanel()
@@ -423,6 +425,12 @@ local function answerVisit(yes: boolean)
 end
 
 function SquadHud.init()
+	-- the pad's VIEW + LT opens and shuts the squad panel (console lane; Config.Input.pad.quick)
+	InputController.Pressed:Connect(function(action: string)
+		if action == "Squad" and panel then
+			SquadHud.toggle()
+		end
+	end)
 	gui = Kit.screen("Squad", 9)
 	list = Instance.new("Frame")
 	list.Name = "SquadList"
@@ -453,6 +461,7 @@ function SquadHud.init()
 	Kit.stroke(panel, Kit.color.gold, 3)
 	local lim = Instance.new("UISizeConstraint")
 	lim.MaxSize = Vector2.new(520, 640)
+	Kit.tvLimit(lim) -- a TV: bigger (console lane)
 	lim.Parent = panel
 	panel.Parent = gui
 	local title = Kit.label({

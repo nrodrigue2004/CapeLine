@@ -17,12 +17,16 @@ local Players = game:GetService("Players")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CinemaPlan"))
 local BossCinema = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossCinema"))
+local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
 local CamClear = require(script.Parent.CamClear)
 
 local CameraController = {}
+-- console lane: how far (degrees) the nearest robot is off the crosshair, or nil (CombatClient sets it; the pad's
+-- camera friction)
+CameraController.padFriction = nil :: (() -> number?)?
 -- (first-30 polish, 2026-11-20) a cutscene owns the field of view: CinemaClient sets this while its camera plays,
 -- so the gameplay FOV (the leap and boost widening) never pumps the zoom mid-shot; kicks and pushes still land
 CameraController.fovOverride = nil :: number?
@@ -232,6 +236,19 @@ function CameraController.init()
 			if math.abs(rate) >= 0.08 then
 				yaw = -rate * 2.2 * dt -- about 125 degrees a second at full push
 			end
+			-- console lane (EL 890): the right stick's camera speed setting and the light aim friction near a robot,
+			-- on top of Roblox's own turn (Shared.PadScheme.camTurn)
+			local pitch = 0
+			if InputController.device == "gamepad" then
+				local look = InputController.padLook
+				local fr = 1
+				if look.Magnitude >= Config.Input.camera.dead and CameraController.padFriction then
+					fr = PadScheme.friction(Config, CameraController.padFriction(), InputController.padAssist)
+				end
+				local py, pp = PadScheme.camTurn(Config, look.X, look.Y, InputController.padSens, fr, dt)
+				yaw += py
+				pitch = pp
+			end
 			-- a super's small orbit: an eased swing of orbitTotal over CC.orbit.time
 			if orbitLeft > 0 then
 				local T = CC.orbit.time
@@ -240,7 +257,7 @@ function CameraController.init()
 				local k1 = 1 - orbitLeft / T
 				yaw += orbitTotal * (CinemaPlan.ease(k1) - CinemaPlan.ease(k0))
 			end
-			if yaw == 0 then
+			if yaw == 0 and pitch == 0 then
 				return
 			end
 			local cam = Workspace.CurrentCamera
@@ -250,7 +267,17 @@ function CameraController.init()
 				return
 			end
 			local pivot = root.Position
-			cam.CFrame = CFrame.new(pivot) * CFrame.Angles(0, yaw, 0) * CFrame.new(-pivot) * cam.CFrame
+			local cf = CFrame.new(pivot) * CFrame.Angles(0, yaw, 0) * CFrame.new(-pivot) * cam.CFrame
+			if pitch ~= 0 then
+				-- about the camera's right axis, kept inside maxPitch
+				local now = math.asin(math.clamp(cf.LookVector.Y, -1, 1))
+				local limit = math.rad(Config.Input.camera.maxPitch)
+				local d = math.clamp(now + pitch, -limit, limit) - now
+				if math.abs(d) > 1e-5 then
+					cf = CFrame.new(pivot) * CFrame.fromAxisAngle(cf.RightVector, d) * CFrame.new(-pivot) * cf
+				end
+			end
+			cam.CFrame = cf
 		end)
 	)
 	RunService:BindToRenderStep(

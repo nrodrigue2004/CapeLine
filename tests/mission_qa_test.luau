@@ -945,6 +945,14 @@ return function(T: any)
 						if not e then
 							continue
 						end
+						-- (scene actors, 2026-11-23: a finale's villain stands held for its scene first, then fights)
+						for _ = 1, 60 do
+							if not e.held then
+								break
+							end
+							W.run(1)
+						end
+						check(not e.held, name .. ": the villain's scene hold ends")
 						local spot = goal.bossAt
 							or (c and roblox.Vector3.new(c.path[1][1], c.path[1][2], c.path[1][3]))
 							or goal.target

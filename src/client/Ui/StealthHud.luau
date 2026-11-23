@@ -433,6 +433,7 @@ function StealthHud.init()
 	Kit.keepClearOf(meter) -- and the toasts step under the meter
 	GuideHud.keepClear(meter) -- the guide line box finds a spot clear of it
 	InputController.DeviceChanged:Connect(layout)
+	InputController.PadChanged:Connect(layout) -- PlayStation glyphs (console lane)
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then
 			hint.Visible = false

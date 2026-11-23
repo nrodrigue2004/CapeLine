@@ -297,16 +297,18 @@ function CinemaClient.hurt()
 	end
 end
 
--- A device-started scene from Config.Cinema.scenes, its shots placed round the hero
+-- A device-started scene from Config.Cinema.scenes, its shots placed round the hero, or round opts.at (scene actors,
+-- missions lane 2026-11-23: a side quest finale's scene goes round its villain's spot, where the server holds it)
 -- opts.quiet (EL 894, nate 2026-11-23: "again dialogue isnt synced"): the caller says its own lines over the shots
 -- (a side quest step's), so the scene's own subtitles stay out and never cut over them
-function CinemaClient.playScene(id: string, opts: { quiet: boolean? }?): (boolean, string?)
+function CinemaClient.playScene(id: string, opts: { quiet: boolean?, at: { number }? }?): (boolean, string?)
+	local at = opts and opts.at
 	local def = Config.Cinema.scenes[id]
 	local r = root()
 	if not def or not def.client or not r then
 		return false, "none"
 	end
-	local p = r.Position
+	local p = if at then Vector3.new(at[1], at[2], at[3]) else r.Position
 	return CinemaClient.play({
 		owner = "client",
 		key = id,

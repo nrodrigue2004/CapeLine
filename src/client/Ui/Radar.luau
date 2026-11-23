@@ -354,6 +354,18 @@ local function buildWheel()
 	end
 end
 
+-- The ping wheel open or shut (PING, the pad's VIEW + D-pad left): a screen the pad's B closes (console lane)
+function Radar.toggleWheel()
+	if wheel.Visible then
+		wheel.Visible = false
+		return
+	end
+	Kit.opening("PingWheel", wheel, function()
+		wheel.Visible = false
+	end)
+	wheel.Visible = true
+end
+
 function Radar.init()
 	gui = Kit.screen("Radar", 2)
 	disc = Instance.new("TextButton")
@@ -422,7 +434,7 @@ function Radar.init()
 		BackgroundColor3 = Kit.color.paper,
 		maxText = 16,
 	}, function()
-		wheel.Visible = not wheel.Visible
+		Radar.toggleWheel()
 	end)
 	ping.Parent = gui
 	local squad = Kit.button({
@@ -436,6 +448,11 @@ function Radar.init()
 	end)
 	squad.Parent = gui
 	buildWheel()
+	InputController.Pressed:Connect(function(action: string)
+		if action == "Ping" then
+			Radar.toggleWheel()
+		end
+	end)
 	-- phone pass: PING and SQUAD join the top row; the radar and its lines take their box from the HUD plan
 	-- (smaller on a phone, where it sits over the move stick and so does not take taps: MAP opens the map)
 	Kit.dock(ping, "Ping", 5)

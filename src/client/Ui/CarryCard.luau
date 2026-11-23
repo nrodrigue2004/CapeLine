@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local Kit = require(script.Parent.Kit)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 
 local CarryCard = {}
 
@@ -103,6 +104,12 @@ function CarryCard.init(answer: (number) -> ())
 	end)
 	no.Parent = card
 	CarryCard.card, CarryCard.text, CarryCard.yes, CarryCard.no = card, text, yes, no
+	-- a pad: X (square) answers HANG ON from play (RideClient's Catch); VIEW goes into the card and B there says NO
+	-- (console lane); the card never takes the stick from the hero as it pops
+	Kit.padFocus(card, false, function()
+		card.Visible = false
+		answer(0)
+	end)
 	Kit.cornerCard(card, function(c: GuiObject)
 		-- with a mouse or a pad: under the top middle, as before
 		c.AnchorPoint = Vector2.new(0.5, 0)
@@ -119,6 +126,11 @@ function CarryCard.show(name: string?)
 	end
 	text.Text =
 		CarryCard.line(name, card:GetAttribute("Corner") == true and card:GetAttribute("Stacked") ~= true)
+	local yes = CarryCard.yes
+	if yes then
+		local k = if InputController.device == "gamepad" then InputController.padHints.Catch else nil
+		yes.Text = if k then "HANG ON (" .. k .. ")" else "HANG ON"
+	end
 	card.Visible = true
 	Kit.bounce(card)
 end

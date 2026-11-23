@@ -89,9 +89,10 @@ function MoveActs.start(book: { [string]: number }, id: string, now: number, cd:
 end
 
 -- A move's input in plain words for a device ("mouse", "gamepad" or "touch"): its `how` with the buttons named
-function MoveActs.howTo(base: any, id: string, device: string): string
+-- (keys: the words to use instead, e.g. a PlayStation pad's from Shared.PadScheme.moveKeys)
+function MoveActs.howTo(base: any, id: string, device: string, keys: { [string]: string }?): string
 	local mv = base.moves[id]
-	local keys = base.moveKeys[device] or base.moveKeys.mouse
+	local keys = keys or base.moveKeys[device] or base.moveKeys.mouse
 	return (string.gsub(mv and mv.how or "", "{(%a+)}", function(k)
 		return keys[k] or k
 	end))

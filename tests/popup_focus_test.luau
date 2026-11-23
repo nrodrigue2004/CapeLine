@@ -87,7 +87,7 @@ return function(T: any)
 			local cc = fs.readFile("src/client/Controllers/CinemaClient.luau")
 			check(
 				string.find(cc, "if opts and opts.quiet then nil else def.lines", 1, true) ~= nil
-					and string.find(sh, "{ quiet = step.lines ~= nil", 1, true) ~= nil,
+					and string.find(sh, "quiet = step.lines ~= nil and #step.lines > 0,", 1, true) ~= nil,
 				"a side quest step's scene keeps its stock lines out of the step's own (EL 894)"
 			)
 			local P = Config.Ui.popups

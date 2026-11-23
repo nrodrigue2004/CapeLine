@@ -78,6 +78,10 @@ local function apply(id: string)
 		InputController.setStick(stickMode())
 	elseif id == "autoAim" then
 		InputController.autoAim = v == 1
+	elseif id == "padAssist" then
+		InputController.padAssist = v == 1 -- console lane: the pad's light aim assist (Config.Input.assist)
+	elseif id == "padSens" then
+		InputController.padSens = v / 100 -- the right stick's camera speed
 	elseif id == "damageNumbers" then
 		CombatFx.showNumbers = v == 1
 	elseif id == "music" then

@@ -430,6 +430,8 @@ function TrialHud.showPad(index: number?, best: number?, mine: boolean?)
 		padTitle.Size = UDim2.fromOffset(tw, padTitle.Size.Y.Offset)
 		padInfo.Size = UDim2.fromOffset(tw, padInfo.Size.Y.Offset)
 	end
+	-- a pad: the card pops as the hero steps on it, so it never takes the stick; VIEW goes into it (console lane)
+	Kit.padFocus(pad, false)
 	pad.Visible = true
 end
 
@@ -456,6 +458,14 @@ function TrialHud.run(seconds: number?, passed: number?, total: number?, best: n
 	end
 	pad.Visible = false
 	result.Visible = false
+	if not bar.Visible then
+		-- a pad: VIEW goes onto QUIT and B there quits (console lane); the run keeps the stick
+		Kit.padFocus(bar, false, function()
+			if TrialHud.onQuit then
+				TrialHud.onQuit()
+			end
+		end)
+	end
 	bar.Visible = true
 	barClock.Text = TrialMath.clock(seconds)
 	barInfo.Text = string.format(
@@ -504,6 +514,10 @@ function TrialHud.result(index: number, d: { [string]: any })
 	)
 	resInfo.Text = table.concat(bits, "   ")
 	result.Visible = true
+	-- a pad starts on AGAIN; B closes it as CLOSE (console lane)
+	Kit.padFocus(result, true, function()
+		result.Visible = false
+	end)
 	Kit.bounce(result)
 end
 

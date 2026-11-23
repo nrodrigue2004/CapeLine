@@ -8,15 +8,41 @@ return function(T: any)
 	local WorldMap = require("../src/shared/WorldMap")
 	local Rng = require("../src/shared/Rng")
 	local IncidentSpots = require("../src/shared/IncidentSpots")
+	local SideQuestSites = require("../src/shared/SideQuestSites")
+	local MapSites = require("../src/shared/MapSites")
 	local C = Config.Control
 
-	test("Control: 3 to 5 points a region, clear of safe places and of each other", function()
-		check(#C.regions >= 4, "four regions")
-		for _, r in C.regions do
-			check(#r.points >= 3 and #r.points <= 5, r.id .. ": 3 to 5 points (spec)")
-		end
-		local world = WorldMap.build(Config, 1)
+	test("Control: one big point a region, clear of quests, safe places and each other", function()
+		-- nate 2026-11-23 17:02Z "i want less pvp zones" / "just larger" / "and not in the way of other stuffl ike
+		-- quests"
+		check(#C.regions >= 4, "four regions or more")
 		local pts = ControlRules.points(Config)
+		check(#pts <= 6, "few zones (" .. #pts .. ")")
+		for _, r in C.regions do
+			check(#r.points == 1, r.id .. ": one point a region")
+		end
+		check(C.radius >= 140, "rings big (nate: just larger)")
+		local world = WorldMap.build(Config, 1)
+		-- every place a quest happens on the map: side quest sites (their doors or squares) and story missions'
+		-- map points
+		local quests = {}
+		for id in Config.SideQuests.sites do
+			local ok, x, z = pcall(SideQuestSites.spot, Config, world, id)
+			if ok and x then
+				table.insert(quests, { name = "side quest site " .. id, x = x, z = z })
+			end
+		end
+		for name in Config.MapSites.sites do
+			local l = MapSites.on(Config, name) and MapSites.layout(Config, world, name)
+			if l then
+				for k, p in l.points do
+					if type(p[1]) == "number" then
+						table.insert(quests, { name = "mission " .. name .. "." .. k, x = p[1], z = p[3] })
+					end
+				end
+			end
+		end
+		check(#quests > 40, "quest spots found (" .. #quests .. ")")
 		local settled = {}
 		for _, p in pts do
 			local rng = Rng.new(Rng.hash(p.id, 490))
@@ -33,52 +59,32 @@ return function(T: any)
 				local d = math.sqrt((b.x - x) ^ 2 + (b.z - z) ^ 2)
 				check(d > C.radius + 30, p.name .. ": clear of beacon " .. tostring(id))
 			end
+			for _, q in quests do
+				local d = math.sqrt((q.x - x) ^ 2 + (q.z - z) ^ 2)
+				check(
+					d > C.radius + C.questClear,
+					p.name .. ": clear of " .. q.name .. " (" .. math.floor(d) .. ")"
+				)
+			end
 		end
 		for a = 1, #pts do
 			for b = a + 1, #pts do
 				local d = math.sqrt((settled[a].x - settled[b].x) ^ 2 + (settled[a].z - settled[b].z) ^ 2)
-				check(d > C.radius * 4, pts[a].name .. " and " .. pts[b].name .. " apart")
-				-- nate 2026-11-23 "space them out": no two points crowd each other
 				check(
-					d >= 420,
-					pts[a].name
-						.. " and "
-						.. pts[b].name
-						.. " at least 420 studs apart ("
-						.. math.floor(d)
-						.. ")"
+					d >= 900,
+					pts[a].name .. " and " .. pts[b].name .. " far apart (" .. math.floor(d) .. ")"
 				)
 			end
 		end
-		-- and none stands alone: every point has another within 1,000 studs, and the map's four outskirts sides
-		-- (north, east, south, west of the hub) each hold one
-		for a = 1, #pts do
-			local near = math.huge
-			for b = 1, #pts do
-				if a ~= b then
-					near = math.min(
-						near,
-						math.sqrt((settled[a].x - settled[b].x) ^ 2 + (settled[a].z - settled[b].z) ^ 2)
-					)
-				end
-			end
-			check(
-				near <= 1000,
-				pts[a].name .. " has a neighbour within 1,000 studs (" .. math.floor(near) .. ")"
-			)
-		end
-		local sides = { n = false, e = false, s = false, w = false }
+		-- spread over the map (nate earlier: "3 right next to each other but then nothing near them"): one in each
+		-- corner round the hub
+		local q = {}
 		for a = 1, #pts do
 			local x, z = settled[a].x, settled[a].z
-			sides.n = sides.n or z < -1000
-			sides.s = sides.s or z > 1000
-			sides.e = sides.e or x > 1000
-			sides.w = sides.w or x < -1000
+			q[(if x < 0 then "w" else "e") .. (if z < 0 then "n" else "s")] = true
 		end
-		check(sides.n and sides.e and sides.s and sides.w, "points north, east, south and west of the hub")
-		check(C.radius >= 70, "rings big enough to fight in (nate: too small)")
+		check(q.wn and q.en and q.ws and q.es, "a point in each corner of the map")
 	end)
-
 	test("Control: one side takes, both sides hold it, nobody lets it settle", function()
 		local p = ControlRules.points(Config)[1]
 		local what, side = nil, nil

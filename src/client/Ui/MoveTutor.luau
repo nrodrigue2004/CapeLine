@@ -50,7 +50,12 @@ function MoveTutor.how(id: string): string?
 		return nil
 	end
 	local dev = InputController.device
-	return MoveActs.howTo(Config.Move, id, if dev == "touch" or dev == "gamepad" then dev else "mouse")
+	return MoveActs.howTo(
+		Config.Move,
+		id,
+		if dev == "touch" or dev == "gamepad" then dev else "mouse",
+		InputController.moveKeys(dev) -- a PlayStation pad's own button names (console lane)
+	)
 end
 
 -- The moves this hero has now

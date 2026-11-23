@@ -165,5 +165,23 @@ table.insert(Settings.keys, {
 	default = 0,
 	hidden = true,
 })
+-- console lane (EL 890, 2026-11-23): the controller's light aim assist and the right stick's camera speed
+-- (Config.Input.assist and .camera; `pad`: on SETTINGS only with a controller). Appended after newsSeen so no older
+-- key moves.
+table.insert(
+	Settings.keys,
+	{ id = "padAssist", name = "Controller aim assist", kind = "toggle", default = 1, pad = true }
+)
+table.insert(Settings.keys, {
+	id = "padSens",
+	name = "Controller camera speed",
+	kind = "range",
+	lo = 50,
+	hi = 200,
+	step = 10,
+	default = 100,
+	unit = "%",
+	pad = true, -- shown only with a controller connected
+})
 
 return Settings

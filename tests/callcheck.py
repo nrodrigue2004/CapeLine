@@ -47,6 +47,13 @@ for f in files:
         for member in set(re.findall(r'(?<![\w.:])' + re.escape(local) + r'\.(\w+)', code)):
             if member not in ex:
                 problems.append((f, f'{local}.{member} not in {tn}'))
+    # a module function defined twice: the second silently replaces the first (2026-11-23: two EnemyService.hold,
+    # a scene actor's hold and the throw grab's, so the scene actors called the grab)
+    seen = {}
+    for fn in re.findall(r'^function\s+(\w+\.\w+)\s*\(', code, re.M):
+        if fn in seen:
+            problems.append((f, f'{fn} is defined twice'))
+        seen[fn] = True
 for f, p in sorted(set(problems)):
     print(f.replace(root + '/', ''), '|', p)
 print(len(set(problems)), 'problems')

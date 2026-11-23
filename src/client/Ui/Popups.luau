@@ -173,16 +173,22 @@ local function decorate(item: PopupQueue.Item, h: Handle)
 	if typeof(obj) == "Instance" and obj:IsA("GuiObject") then
 		local c = P.cards[item.name]
 		local id = item.id
-		Dismiss.attach(obj, function()
+		local function close()
 			Popups.dismiss(id)
 			-- a card that toggles a panel and gave no hide: hide the panel
 			if not h.hide and typeof(h.obj) ~= "Instance" and obj.Parent then
 				obj.Visible = false
 			end
-		end, {
+		end
+		Dismiss.attach(obj, close, {
 			small = item.kind == "toast",
 			tap = not (c and c.noTap),
 		})
+		if item.kind ~= "toast" then
+			-- a card with buttons: VIEW goes into it on a pad and B there sends it away (console lane); it pops by
+			-- itself, so it never takes the stick from the hero
+			Kit.padFocus(obj, false, close)
+		end
 	end
 end
 

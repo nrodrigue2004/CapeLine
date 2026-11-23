@@ -544,7 +544,11 @@ function RideClient.init()
 		return (before ~= nil and before()) or gui.Enabled or player:GetAttribute("CarriedBy") ~= nil
 	end
 	InputController.Pressed:Connect(function(action: string)
-		if action == "Catch" and gui.Enabled and not ThrowClient.holding() then
+		if action == "Catch" and card.Visible and InputController.device == "gamepad" then
+			-- a pad's X (square) says HANG ON to the ask card from play (console lane; the card shows it)
+			card.Visible = false
+			Net.send("CarryAnswer", 1)
+		elseif action == "Catch" and gui.Enabled and not ThrowClient.holding() then
 			ask()
 		elseif action == "Catch" and player:GetAttribute("CarriedBy") then
 			Net.send("CarryDrop")
