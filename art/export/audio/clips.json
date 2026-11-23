@@ -4962,5 +4962,72 @@
    0.3108,
    false
   ]
+ },
+ "Feel": {
+  "comboStamp_1": [
+   0.05,
+   0.59,
+   false
+  ],
+  "comboStamp_2": [
+   0.89,
+   0.59,
+   false
+  ],
+  "comboStamp_3": [
+   1.73,
+   0.59,
+   false
+  ],
+  "robotSplat_1": [
+   2.57,
+   0.5582,
+   false
+  ],
+  "robotSplat_2": [
+   3.3782,
+   0.553,
+   false
+  ],
+  "robotSplat_3": [
+   4.1812,
+   0.5505,
+   false
+  ],
+  "robotBounce_1": [
+   4.9817,
+   0.41,
+   false
+  ],
+  "robotBounce_2": [
+   5.6417,
+   0.41,
+   false
+  ],
+  "robotBounce_3": [
+   6.3017,
+   0.41,
+   false
+  ],
+  "robotDown_1": [
+   6.9617,
+   0.6,
+   false
+  ],
+  "robotDown_2": [
+   7.8117,
+   0.6,
+   false
+  ],
+  "strikeTell_1": [
+   8.6617,
+   0.7569,
+   false
+  ],
+  "strikeTell_2": [
+   9.6686,
+   0.7569,
+   false
+  ]
  }
 }

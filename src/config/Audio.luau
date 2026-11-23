@@ -152,6 +152,14 @@ local Audio = {
 		-- heavy slam and scrap clattering out where it comes down
 		launch = s("swoosh.wav", 0.8, 0.9, { clip = "robotLaunch", range = 120, vary = 0.08 }),
 		crash = s("action_jump_land.mp3", 1.1, 0.7, { clip = "robotCrash", range = 160, vary = 0.08 }),
+		-- the hit feel pass's reactions (EL 839, gaps75; Lane B's own clips 2026-11-23, Feel atlas): a robot slammed
+		-- into a wall, bounced off the ground, knocked flat; a plain strike's wind-up aimed at you; the combo
+		-- counter's tier word stamping on (yours only)
+		splat = s("action_jump_land.mp3", 1.1, 0.7, { clip = "robotSplat", range = 160, vary = 0.06 }),
+		bounce = s("clickfast.wav", 0.8, 0.75, { clip = "robotBounce", range = 110, vary = 0.1 }),
+		down = s("action_jump_land.mp3", 0.9, 0.6, { clip = "robotDown", range = 120, vary = 0.06 }),
+		tell = s("electronicpingshort.wav", 0.7, 1.6, { clip = "strikeTell", range = 60, vary = 0.05 }),
+		stamp = s("electronicpingshort.wav", 0.8, 2.1, { clip = "comboStamp", vary = 0.03 }),
 	},
 	sounds = {
 		leap = s("swoosh.wav", 0.6, 0.85, { range = 120 }),
