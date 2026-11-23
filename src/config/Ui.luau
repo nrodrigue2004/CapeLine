@@ -129,6 +129,12 @@ return {
 				"Gamepad: A Leap, Y Fly, LT Boost, B Down.",
 				"Touch a beacon to find it, then fly across the city from the MAP.",
 			},
+			-- (Lane B polish 2026-11-23, mobile first) a phone's own words for the lines above, by line number
+			touch = {
+				[1] = "LEAP button: Leap. Hold it after the top of a jump to glide.",
+				[2] = "FLY button: Fly. BOOST while it has stamina. DOWN to drop.",
+				[3] = "Move with the stick on the left; drag the right side of the screen to look.",
+			},
 		},
 		{
 			title = "FIGHT",
@@ -137,6 +143,12 @@ return {
 				"1 holds your power, 2 your weapon. G: your Super.",
 				"Fill the Awakening meter in a fight, then press Y to let it loose.",
 				"Middle mouse locks on to a target; Tab moves the lock to the next one.",
+			},
+			touch = {
+				[1] = "The big button: basic attack. The 4 buttons round it: skills. Hold one to aim, let go to cast.",
+				[2] = "WEAPON swaps between your power and your weapon. SUPER: your Super.",
+				[3] = "Fill the Awakening meter in a fight, then tap AWAKEN to let it loose.",
+				[4] = "LOCK locks on to a target; tap it again to move the lock to the next one.",
 			},
 		},
 		{
@@ -147,6 +159,7 @@ return {
 				"Heavy hits, full charges and grabs are breakers: they shatter a block.",
 				"A light hit, a stun or a knock interrupts a heavy wind-up or a charge.",
 			},
+			touch = { [1] = "Hold BLOCK to block. You move at half speed and cannot cast." },
 		},
 		{
 			title = "POWERS",

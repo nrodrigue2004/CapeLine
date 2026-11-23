@@ -97,6 +97,35 @@ return function(ctx: { [string]: any })
 				"a pad gets its own button names"
 			)
 			check(Config.Ui.catalogThumbs ~= nil, "catalog hair tiles show the catalog's picture")
+			-- HOW TO PLAY on a phone: the move, fight and block pages read the screen's buttons, never keys
+			for _, page in Config.Ui.help do
+				for n, line in page.lines do
+					local keyish = string.find(line, "^%u: ")
+						or string.find(line, "Z X C V", 1, true)
+						or string.find(line, "Left Shift", 1, true)
+						or string.find(line, "Hold Q", 1, true)
+						or string.find(line, "Space:", 1, true)
+						or string.find(line, "Gamepad:", 1, true)
+						or string.find(line, "Middle mouse", 1, true)
+						or string.find(line, "press Y", 1, true)
+						or string.find(line, "1 holds", 1, true)
+					if keyish then
+						check(
+							page.touch ~= nil and page.touch[n] ~= nil,
+							page.title .. " line " .. n .. " has a phone line"
+						)
+					end
+				end
+			end
+			check(
+				string.find(fs.readFile("src/client/Ui/HelpHud.luau"), "page.touch[n]", 1, true) ~= nil,
+				"HelpHud reads them"
+			)
+			check(
+				string.find(fs.readFile("src/client/Controllers/HallClient.luau"), "tap its button", 1, true)
+					~= nil,
+				"the Hall says tap"
+			)
 		end
 	)
 end
