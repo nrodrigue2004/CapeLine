@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
+local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local MoveActs = require(Shared:WaitForChild("MoveActs"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
@@ -443,7 +444,21 @@ local function rankCard(pick: string, n: number, order: number): Frame
 			50,
 			56
 		)
-		line("Swap picks free in the creator; every pick keeps its own ranks.", 108, 36, true)
+		-- the pick's level perk in place of the swap note (2026-11-23, nate: "i didnt realize my level also makes
+		-- my mobility better"): greyed until the level, UNLOCKED after
+		local at, text = MoveMath.levelPerk(M, pick)
+		if at and text then
+			local got = (h.level or 1) >= at
+			line(
+				string.format("LEVEL %d: %s%s", at, text, if got then " (UNLOCKED)" else ""),
+				108,
+				36,
+				not got,
+				Kit.font
+			)
+		else
+			line("Swap picks free in the creator; every pick keeps its own ranks.", 108, 36, true)
+		end
 		return f
 	end
 	local row = m.ranks[n]

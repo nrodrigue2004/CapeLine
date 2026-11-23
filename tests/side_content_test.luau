@@ -228,10 +228,31 @@ return function(T: any)
 			"one copy a pick and rank"
 		)
 		check(
-			MoveRanks.config(Config.Move, "leap", 5).mobility.acrobat.up.jumps == 2,
+			MoveRanks.config(Config.Move, "leap", 5).mobility.acrobat.up.rankBonus == 0,
 			"a pick's ranks touch only its own numbers"
 		)
-		check(MoveRanks.config(Config.Move, "acrobat", 5).mobility.acrobat.up.jumps == 3, "Triple Jump")
+		check(MoveRanks.config(Config.Move, "acrobat", 5).mobility.acrobat.up.rankBonus == 1, "Triple Jump")
+		-- nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not" (1 ground jump + the air jumps)
+		local MoveMath = require("../src/shared/MoveMath")
+		check(1 + MoveMath.airJumps(Config.Move, 1) == 3, "a triple jump from the start")
+		check(1 + MoveMath.airJumps(Config.Move, 5) == 5, "5 jumps at level 5")
+		check(
+			1 + MoveMath.airJumps(MoveRanks.config(Config.Move, "acrobat", 5), 3) == 4,
+			"rank 5 adds one at any level"
+		)
+		check(1 + MoveMath.airJumps(MoveRanks.config(Config.Move, "acrobat", 5), 5) == 6, "and 6 at level 5")
+		-- every pick shows its level perk (nate: "i didnt realize my level also makes my mobility better")
+		for pick, m in Config.Move.mobility do
+			if type(m) == "table" and m.up then
+				local at, text = MoveMath.levelPerk(Config.Move, pick)
+				check(at ~= nil and type(text) == "string" and #text > 0, pick .. " names its level perk")
+			end
+		end
+		check(
+			MoveMath.perkUnlocked(Config.Move, "acrobat", 4, 5) ~= nil,
+			"the level-up to 5 announces the Acrobat's jumps"
+		)
+		check(MoveMath.perkUnlocked(Config.Move, "acrobat", 5, 6) == nil, "and only once")
 	end)
 
 	test(

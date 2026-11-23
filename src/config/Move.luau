@@ -380,7 +380,7 @@ return {
 			name = "Flight",
 			text = "Fly anywhere: cruise, boost, hover and dive",
 			swim = 50,
-			up = { boostLevel = 10, boost = 120 }, -- level 10: faster boost (inside the 125 flight cap)
+			up = { boostLevel = 10, boost = 120, at = 10, text = "Faster boost (120 studs/s)" }, -- level 10: faster boost (inside the 125 flight cap)
 			-- training ranks (side-content, 2026-11-19; `ranks` below says when and what they cost): each row sets
 			-- numbers in this hero's own copy of Config.Move (Shared.MoveRanks), so the device's feel and the server's
 			-- speed caps (MoveMath.speedCap, MoveGuard) always move together
@@ -456,7 +456,14 @@ return {
 			smash = 45,
 			cap = 100,
 			swim = 60,
-			up = { trailLevel = 12, trailSpeed = 70, trailRadius = 7, trailCoeff = 0.25 }, -- level 12: the trail hurts robots
+			up = {
+				trailLevel = 12,
+				trailSpeed = 70,
+				trailRadius = 7,
+				trailCoeff = 0.25,
+				at = 12,
+				text = "Your speed trail hurts robots",
+			}, -- level 12: the trail hurts robots
 			ranks = {
 				{
 					name = "Quick Feet",
@@ -511,7 +518,7 @@ return {
 			bounce = { up = 70, out = 50, max = 3, reach = 6, keep = 0.8 }, -- Leap near a wall in the air
 			pound = { speed = 160, radius = 12, coeff = 0.8, cooldown = 3, minFall = 15 }, -- Down in the air
 			swim = 36,
-			up = { poundLevel = 10, poundRadius = 18 },
+			up = { poundLevel = 10, poundRadius = 18, at = 10, text = "Wider ground pound (18 studs)" },
 			-- the Hulk wall climb (nate's playtest 2026-11-19 20:42Z: "he'd grab a piece of the building and do a large
 			-- vertical jump and grab onto the next piece and so on"; Shared.ClimbMath): a leap, fall or jump into a
 			-- wall grabs it (fingers dig in: a crack and dust where the hands bite, the building takes a `bite`
@@ -596,10 +603,12 @@ return {
 			-- just seems so much worse than everything else"; "should we add wall crawling?"): crawl on any wall or
 			-- ceiling, flips that dodge attacks, the best air control and the fastest climb, on top of the double and
 			-- triple jump, the glide and the wall runs
-			text = "Crawl on walls and ceilings, flip past hits",
+			text = "Triple jump (5 jumps from level 5), crawl walls and ceilings, wall-run, flip past hits",
 			jump = 55, -- each air jump's upward speed
 			jumpForward = 35,
-			jumps = 1, -- extra jumps in the air (2 from level 10)
+			-- air jumps by hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not"; MoveMath.airJumps):
+			-- a triple jump from the start (2 in the air), 5 jumps in a row from level 5 (4 in the air); rank 5 adds one
+			jumps = 2,
 			-- wall crawl (Shared.ClimbMath.crawl*): walk, jump or fall into any wall, or rise into a ceiling, and the
 			-- hero sticks to it; the stick crawls over the face (up is up on a wall, the camera's forward on a
 			-- ceiling), round outside corners and into inside ones, and onto a roof at the top; Boost scurries at
@@ -629,7 +638,14 @@ return {
 			run = 24,
 			cap = 75,
 			swim = 45,
-			up = { jumpsLevel = 10, jumps = 2 }, -- level 10: 2 air jumps (rank 5: 3)
+			up = {
+				jumpsLevel = 5,
+				jumps = 4,
+				rankBonus = 0,
+				at = 5,
+				text = "5 jumps in a row (4 in the air)",
+			}, -- level 5: 4 air jumps (rank 5's rankBonus: +1)
+			airKeep = 0.7, -- share of the flat speed an air jump keeps (was 0.5: chained jumps keep their run)
 			ranks = {
 				{
 					name = "Spider Grip",
@@ -665,9 +681,9 @@ return {
 				{
 					name = "Triple Jump",
 					choice = { "shadowFlip", "slingshot" }, -- the rank's move: pick one (Config.Move.moves)
-					text = "A third jump in the air, quicker flips",
+					text = "One more air jump (6 jumps in a row from level 5), quicker flips",
 					set = {
-						{ "mobility.acrobat.up.jumps", 3 },
+						{ "mobility.acrobat.up.rankBonus", 1 },
 						{ "mobility.acrobat.jump", 66 },
 						{ "mobility.acrobat.flip.cooldown", 0.6 },
 					},
@@ -765,7 +781,7 @@ return {
 			},
 			cap = 120,
 			swim = 45,
-			up = { rangeLevel = 10, range = 220 },
+			up = { rangeLevel = 10, range = 220, at = 10, text = "Longer lines (220 studs)" },
 			ranks = {
 				{
 					name = "Long Line",

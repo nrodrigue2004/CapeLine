@@ -17,6 +17,7 @@ local VisitRules = require(Shared:WaitForChild("VisitRules")) -- WP12: the visit
 local Kit = require(script.Parent.Kit)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local State = require(script.Parent.Parent.State)
+local MoveMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MoveMath"))
 local GearScreen = require(script.Parent.GearScreen)
 local ContractBoard = require(script.Parent.ContractBoard)
 local Popups = require(script.Parent.Popups)
@@ -513,6 +514,12 @@ function Toasts.show(data: { [string]: any })
 			push("Unlocked: " .. unlock, Kit.color.paper, false, 5)
 		end
 		push("+1 Skill Point (POWERS)", Kit.color.paper, false, 4)
+		-- the mobility pick's level perk, when this level unlocks it (2026-11-23)
+		local pick = State.hero and State.hero.mobility
+		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, data.level - 1, data.level)
+		if perk then
+			push("MOBILITY: " .. perk, Kit.color.gold, false, 5)
+		end
 	elseif id == "reward" then
 		push(
 			string.format(

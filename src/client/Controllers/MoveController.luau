@@ -996,13 +996,7 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 		end
 	elseif pick == "acrobat" then
 		out.down = "FLIP"
-		if
-			air
-			and airJumps
-				< (if level() >= M.mobility.acrobat.up.jumpsLevel
-					then M.mobility.acrobat.up.jumps or 2
-					else M.mobility.acrobat.jumps)
-		then
+		if air and airJumps < MoveMath.airJumps(M, level()) then
 			out.leap = "JUMP"
 		end
 	elseif pick == "swing" then
@@ -2740,11 +2734,11 @@ local function onPressed(action: string)
 		elseif (mode == "air" or mode == "glide") and pick == "acrobat" then
 			-- Acrobat: jump again in the air
 			local a = M.mobility.acrobat
-			local most = if level() >= a.up.jumpsLevel then a.up.jumps or 2 else a.jumps
+			local most = MoveMath.airJumps(M, level())
 			if airJumps < most and root then
 				airJumps += 1
 				local flat = wishDirs()
-				local keep = Vector3.new(vel.X, 0, vel.Z) * 0.5
+				local keep = Vector3.new(vel.X, 0, vel.Z) * (a.airKeep or 0.5)
 				vel = keep + flat * a.jumpForward + Vector3.new(0, a.jump, 0)
 				setMode("air")
 				MoveController.Leaped:Fire(root.Position)
