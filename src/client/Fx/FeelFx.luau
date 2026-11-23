@@ -10,7 +10,7 @@
 -- * poleCatch, poleFling: the clang on the pole (feelPoleCatch), sparks off the hand, then the fling's whoosh
 --   (feelPoleFling) with a punch and a ring
 -- Particles go through FxLib (its per-preset budget, so phones draw fewer); shakes and punches through the camera's
--- motion setting. The sounds are PLACEHOLDER SOUND rows (Config.Audio.sounds feel*) on clips already shipped.
+-- motion setting. The sounds are Config.Audio.sounds feel* rows, Lane B's own clips (World atlas, 2026-11-23).
 -- Changes nothing about movement. Client only.
 
 local Debris = game:GetService("Debris")

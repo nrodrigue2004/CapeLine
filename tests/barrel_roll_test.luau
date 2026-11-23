@@ -129,10 +129,7 @@ return function(T: any)
 	end)
 
 	test("Barrel Roll: a full turn about the flight axis on every device", function()
-		check(
-			HeroAnim.modeIndex.barrelRoll == 21,
-			"a mode appended (the indexes before it kept)"
-		)
+		check(HeroAnim.modeIndex.barrelRoll == 21, "a mode appended (the indexes before it kept)")
 		check(Remotes.MoveMode.schema[1].max == #HeroAnim.MODES, "MoveMode carries it")
 		check(HeroAnim.modeClip("barrelRoll", 60, false, nil, { side = 1 }) == "barrelRoll", "to the right")
 		check(HeroAnim.modeClip("barrelRoll", 60, false, nil, { side = -1 }) == "barrelRollL", "to the left")

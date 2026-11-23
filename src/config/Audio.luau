@@ -195,8 +195,8 @@ local Audio = {
 		bounce = s("action_jump_land.mp3", 0.6, 1.4, { range = 100 }),
 		splash = s("impact_water.mp3", 0.7, 1, { range = 120 }),
 		dash = s("swoosh.wav", 0.6, 1.3, { range = 100, vary = 0.06 }),
-		-- the feel moves (2026-11-23, EL 879; Config.Move.feel, Fx.FeelFx): PLACEHOLDER SOUND, each row reuses a clip
-		-- already shipped (no new audio files) until Lane B makes its own: the slide's scrape, the roll's tumble, the
+		-- the feel moves (2026-11-23, EL 879; Config.Move.feel, Fx.FeelFx): each row plays Lane B's own clips by its
+		-- name from the World atlas (feelSlide_1.., 2026-11-23; the files below are the fallbacks): the slide's scrape, the roll's tumble, the
 		-- wall kick's push-off, the vault's hand plant, the pound bounce's spring (and its PERFECT one), the dolphin
 		-- leap's splash out, the pole catch's clang and the fling's whoosh
 		feelSlide = s("swoosh.wav", 0.55, 0.7, { range = 90, vary = 0.06 }),

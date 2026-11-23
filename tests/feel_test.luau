@@ -330,7 +330,7 @@ return function(T: any)
 		for kind in string.gmatch(fx, 'FxLib.emit%("([%w_]+)"') do
 			check(Config.Fx.lib.kinds[kind] ~= nil, "particle kind " .. kind)
 		end
-		check(string.find(fx, "PLACEHOLDER SOUND", 1, true) ~= nil, "the sounds are labelled placeholders")
+		check(string.find(fx, "Lane B's own clips", 1, true) ~= nil, "the sounds are Lane B's own clips")
 		-- words are fixed UI words
 		check(
 			#F.bounce.words.chain == #F.bounce.up and F.bounce.words.perfect == "PERFECT!",
