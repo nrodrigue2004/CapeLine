@@ -253,7 +253,7 @@
       },
       "Sky": {
         "$className": "Sky",
-        "$properties": { "StarCount": 3000, "CelestialBodiesShown": true, "SkyboxBk": "rbxassetid://99502518498630", "SkyboxDn": "rbxassetid://70739134699585", "SkyboxFt": "rbxassetid://101695704794137", "SkyboxLf": "rbxassetid://134109741067948", "SkyboxRt": "rbxassetid://97680456516389", "SkyboxUp": "rbxassetid://139624841224386" }
+        "$properties": { "StarCount": 3000, "CelestialBodiesShown": true, "SkyboxBk": "rbxassetid://99502518498630", "SkyboxDn": "rbxassetid://139624841224386", "SkyboxFt": "rbxassetid://101695704794137", "SkyboxLf": "rbxassetid://134109741067948", "SkyboxRt": "rbxassetid://97680456516389", "SkyboxUp": "rbxassetid://70739134699585" }
       }
     }
   }
