@@ -360,18 +360,29 @@ local function spawn(
 	return id
 end
 
-local function squad(run: Run, track: Track, kind: string, n: number, at: Vector3, ring: number?): number
+local function squad(
+	run: Run,
+	track: Track,
+	kind: string,
+	n: number,
+	at: Vector3,
+	ring: number?,
+	capped: boolean?
+): number
 	local got = 0
-	-- the robot cap (EL 881, Config.Story.waveCap): only the room left under the run's cap comes
-	local alive = 0
-	for id in track.enemies do
-		if EnemyService.alive(id) then
-			alive += 1
+	-- the robot cap (EL 881, Config.Story.waveCap): a repeating wave or a boss's summons (capped) only fills the room
+	-- left under the run's cap; a step's own fixed squad (a defeat goal's count, a fight's opening adds) comes whole
+	if capped then
+		local alive = 0
+		for id in track.enemies do
+			if EnemyService.alive(id) then
+				alive += 1
+			end
 		end
-	end
-	n = MissionRules.waveRoom(Config.Story.waveCap, alive, #run.members, n)
-	if n <= 0 then
-		return 0
+		n = MissionRules.waveRoom(Config.Story.waveCap, alive, #run.members, n)
+		if n <= 0 then
+			return 0
+		end
 	end
 	-- (stability pass 2026-11-23: every robot on the point's own floor, MissionRules.ringSpot)
 	local function floorAt(x: number, z: number): number
@@ -1104,7 +1115,7 @@ local function tickWarframe(run: Run, track: Track, now: number)
 				end
 			end
 		elseif ev.k == "summon" then
-			squad(run, track, ev.kind, ev.n, Vector3.new(sim.x, sim.y + 4, sim.z), 40)
+			squad(run, track, ev.kind, ev.n, Vector3.new(sim.x, sim.y + 4, sim.z), 40, true)
 		elseif ev.k == "dead" then
 			wf.over = true
 			track.have = 1
@@ -1133,7 +1144,7 @@ local function holdStep(run: Run, track: Track, st: any, dt: number, now: number
 		track.wave += 1
 		local w = waves[(track.wave - 1) % #waves + 1]
 		local p = track.points[(track.wave - 1) % math.max(1, #track.points) + 1] or run.layout.points.spawn
-		squad(run, track, w[1], w[2], v3(p), 26)
+		squad(run, track, w[1], w[2], v3(p), 26, true)
 		track.waveAt = now + (st.waveGap or run.m.waveGap or 14)
 	end
 end
@@ -1358,7 +1369,7 @@ local function scriptTick(run: Run, track: Track, now: number)
 			end
 			local D = K.drones
 			if D and ev.phase == D.phase then
-				squad(run, track, D.kind, D.count, Vector3.new(boss.x, floorY + 2, boss.z), 16)
+				squad(run, track, D.kind, D.count, Vector3.new(boss.x, floorY + 2, boss.z), 16, true)
 			end
 			local line = st.shouts and st.shouts[ev.phase]
 			if line then
@@ -1386,7 +1397,7 @@ local function scriptTick(run: Run, track: Track, now: number)
 				story = true,
 			})
 			if F.calls and fb.formsSeen then
-				squad(run, track, F.calls[1], F.calls[2], Vector3.new(boss.x, floorY + 2, boss.z), 24)
+				squad(run, track, F.calls[1], F.calls[2], Vector3.new(boss.x, floorY + 2, boss.z), 24, true)
 			end
 			fb.formsSeen = true
 		elseif ev.kind == "warn" or ev.kind == "strike" then
@@ -1509,7 +1520,7 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 		local w = st.waves[(track.wave - 1) % #st.waves + 1]
 		local at = stepTarget(run, track, run.player) or run.layout.points.spawn
 		if at then
-			squad(run, track, w[1], w[2], v3(at), 30)
+			squad(run, track, w[1], w[2], v3(at), 30, true)
 		end
 		track.waveAt = now + (st.waveGap or 16)
 	elseif k == "talk" and track.talkAt then
