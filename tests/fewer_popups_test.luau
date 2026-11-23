@@ -49,6 +49,26 @@ return function(ctx: { [string]: any })
 			"the subject's fade is tighter"
 		)
 	end)
+	test("Fewer popups: news waits out a cutscene; the answer to a tap still shows", function()
+		local PopupQueue = require("../src/shared/PopupQueue")
+		local P = Config.Ui.popups
+		local q = PopupQueue.new(P)
+		PopupQueue.push(q, { kind = "toast", pri = P.pri.result, life = 3 }, 0)
+		local busy =
+			{ fighting = false, calmFor = 99, blocked = true, freeFor = 0, phone = false, crowded = false }
+		check(#PopupQueue.step(q, 1, busy).show == 0, "a news toast waits while a cutscene plays")
+		PopupQueue.push(q, { kind = "toast", pri = P.pri.story, urgent = true, life = 3 }, 1)
+		local out = PopupQueue.step(q, 2, busy)
+		check(#out.show == 1 and out.show[1].urgent, "the answer to a tap shows over it")
+		local free =
+			{ fighting = false, calmFor = 99, blocked = false, freeFor = 5, phone = false, crowded = false }
+		PopupQueue.step(q, 6, free)
+		local later = PopupQueue.step(q, 6.1, free)
+		check(
+			#q.showing == 1 and #q.waiting == 0,
+			"the news shows once the scene ends (" .. #later.show .. ")"
+		)
+	end)
 	test("Cutscene lens: no shot of any scene puts the camera inside the hero it films", function()
 		local CinemaPlan = require("../src/shared/CinemaPlan")
 		local n, bad = 0, {}
