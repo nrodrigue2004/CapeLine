@@ -931,6 +931,34 @@
     200
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Odessa",
+   "skin": [
+    86,
+    56,
+    38
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Thrapp",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

@@ -532,6 +532,17 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a second Farmland chain): the Old Grange, a barn lot on the west
+		-- Farmland rings where Granny Odessa keeps the seed library. Its id sorts after every older site.
+		ZoneGrange = {
+			name = "THE OLD GRANGE",
+			district = "Farmland",
+			farm = "barn",
+			near = { -1700, -300 }, -- west of the hub, far from Furrow Farm and the King's Acre
+			reach = 700,
+			apart = { "Homestead", "KingsAcre" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1012,6 +1023,43 @@ return {
 					beard = "Styled Beard White", -- a Roblox catalog beard
 				},
 				hairless = true,
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Blue Ribbon's finale (Farmland district chain, 2026-11-23): Cornelius Thrapp, the Seed Baron, owner of
+		-- Thrapp Seeds, in a powered crow-wing rig: a mustard three-piece suit, a gold seed-packet pin, a top hat.
+		-- Over the Interceptor's frame (a fast flyer that hunts heroes in the air and nets them, like his crows), on
+		-- the Nature path.
+		Thrapp = {
+			name = "The Seed Baron",
+			title = "Lord Of The Blue Ribbon",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 40, 40, 46 },
+				eye = { 255, 210, 60 },
+				suit = { 200, 160, 50 },
+				trim = { 30, 30, 36 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 28, 22, 4 }, -- mustard, black, gold
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Top Hat",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Take Over the World", -- Roblox catalog face
+					hair = "Black Short Wolf Cut", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -2239,6 +2287,45 @@ return {
 					feet = "Sneakers",
 					visage = "Glee", -- Roblox catalog face: sunny, until somebody's in the water
 					hair = "Black Flowy Pigtails", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Blue Ribbon's giver (Farmland district chain, 2026-11-23): Granny Odessa Bell, who has kept the
+		-- Farmland seed library in the Old Grange for fifty years: every farm's own seeds, handed down.
+		Odessa = {
+			name = "GRANNY ODESSA",
+			anchor = "site",
+			site = "ZoneGrange",
+			color = { 150, 210, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Come back when you've a few more fights behind you, dear. The seeds will keep.",
+				villain = "Nothing in my seed library for the likes of you yet. Come back when you're famous.",
+			},
+			portrait = {
+				bg = { 70, 60, 30 },
+				skin = { 110, 75, 55 },
+				hair = { 230, 230, 230 },
+				shape = "messy",
+				extras = { "spectacles" },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 2,
+				skin = 7,
+				hair = 19, -- silver
+				colors = { 7, 5, 16 }, -- green, cream, brown
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Straw Sun Hat",
+					hands = "Work Gloves",
+					feet = "Sneakers",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair (white with age)
 				},
 				tints = {},
 				mats = {},
@@ -8363,6 +8450,224 @@ return {
 							who = "beachcomber",
 							hero = "You'd give the Marigold to a museum? She's mine! Forty years of sand in my boots!",
 							villain = "Thieves on my beach! I'll bury you in the sand with the rest of the wreck!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Farmland's second district chain): The Blue Ribbon. The Harvest
+		-- Fair is a week away and robot crows are raiding every farm, but they don't eat the crops: they steal the
+		-- seed. Granny Odessa keeps the Farmland seed library in the Old Grange, every farm's own seed handed down.
+		-- The twist lands at step 4: the crows carry Thrapp Seeds tags. Cornelius Thrapp, the Seed Baron who
+		-- sponsors the fair's blue ribbon, is stealing the old seed so every farm must buy his patented Thrapp
+		-- Gold. The Vigil bring the seed home and show the judges at the fair; the Dread Syndicate rob his seed
+		-- vault and sell it back to him. Both face the Seed Baron in his crow-wing rig at the end.
+		{
+			id = "BlueRibbon",
+			bit = 33,
+			name = "The Blue Ribbon",
+			layer = "district",
+			district = "Farmland",
+			giver = "Odessa",
+			site = "ZoneGrange",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "THE SEED BARON", title = "LORD OF THE BLUE RIBBON" },
+			reward = { share = 3, title = "Seed Keeper" },
+			blurb = {
+				hero = "Robot crows raid every farm before the Harvest Fair. They don't eat crops: they take seed.",
+				villain = "Robot crows steal every farm's seed for somebody. Seed that rare is worth a fortune.",
+			},
+			lines = {
+				offer = {
+					hero = "Robot crows are stealing seed from every farm, and the fair's in a week. Help an old woman keep it?",
+					villain = "Somebody's paying robot crows to steal seed. Rare seed. I keep a library of it. Interested, dear?",
+				},
+				resume = {
+					hero = "The crows are flying again, dear. Let's go.",
+					villain = "The crows are out. So's the money. Let's go.",
+				},
+				done = {
+					hero = "The seed's home, the fair's honest and Thrapp's ribbon is in the bin. Bless you, hero.",
+					villain = "Thrapp's vault is yours. Just leave my library be, and we'll get along fine, dear.",
+				},
+			},
+			steps = {
+				-- 1. The seed library at the Old Grange
+				{
+					hero = { kind = "talk", text = "Meet Granny Odessa at the Old Grange" },
+					villain = { kind = "talk", text = "Get Granny Odessa's tip at the Old Grange" },
+					at = "ZoneGrange",
+					lines = {
+						{
+							who = "Odessa",
+							hero = "Fifty years I've kept every farm's seed in this grange. Now metal crows come and take it by the beakful.",
+							villain = "Crows that steal seed and leave the corn? Somebody's paying for that seed. Paying well.",
+						},
+						{
+							who = "patch",
+							hero = "Robot crows with seed hoppers. Somebody built them to collect, not to eat. Let's catch a few.",
+							villain = "Rare seed, stolen to order? Find the buyer and you find the money. Let's start with the crows.",
+						},
+					},
+				},
+				-- 2. The crows on the grange / their hoppers
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 4 } },
+						text = "Knock the robot crows off the Old Grange",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "SparkDrone", 3 },
+						text = "Grab three of the crows' seed hoppers",
+					},
+					at = "ZoneGrange",
+					lines = {
+						{
+							who = "thrapp",
+							text = "Fly, my beauties, fly. Every seed you bring me is one more farm that buys from Thrapp.",
+						},
+					},
+				},
+				-- 3. A farmhand in the crow storm / the hopper truck
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a farmhand out of the crow storm",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the bot hauling the crows' seed",
+					},
+					lines = {
+						{
+							who = "Odessa",
+							hero = "Young Tobiah went after his family's seed tin and the crows have him cornered. Get him out!",
+							villain = "Every night a little bot carts the seed off down the farm road. Follow it to the buyer.",
+						},
+					},
+				},
+				-- 4. The twist: Thrapp Seeds tags
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the tags on the downed crows",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the crows' seed ledger",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every crow is tagged Thrapp Seeds. Cornelius Thrapp. He sponsors the fair's blue ribbon!",
+							villain = "The ledger's on Thrapp Seeds paper. Every stolen seed, every farm. Then a line: sell Thrapp Gold to all.",
+						},
+						{
+							who = "Odessa",
+							hero = "He wants every farm buying his seed every year, forever. Steal the old seed and they've no choice.",
+							villain = "Cornelius Thrapp? He shook my hand at last year's fair. I counted my fingers after, dear.",
+						},
+					},
+				},
+				-- 5. The grange against the crows / Thrapp's silo
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the Old Grange while Odessa hides the last seed",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold Thrapp's silo roof while your crew cuts in",
+					},
+					lines = {
+						{
+							who = "thrapp",
+							hero = "Heirloom seed? Sentimental rubbish! Thrapp Gold grows faster, taller, and it's MINE!",
+							villain = "Thieves in my silo? That seed is patented! Every kernel is mine by law!",
+						},
+					},
+				},
+				-- 6. The stolen seed / the seed vault
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find where the crows stash the stolen seed",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot Thrapp's seed vault",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "The crows fly home to an old windpump past the fields. That's where he keeps it all.",
+							villain = "Three vault drawers of stolen seed. Thrapp will pay anything to get it back.",
+						},
+					},
+				},
+				-- 7. The fair judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the crow tags to the fair judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the crows to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges have seen it. Thrapp's in a crow-wing rig over the fairground and the whole flock's with him.",
+							villain = "Thrapp's up in his crow-wing rig. He wants his seed back. Show him who owns it now.",
+						},
+					},
+				},
+				-- 8. The finale: the Seed Baron over the fairground
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Thrapp",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Seed Baron. The seed comes home!",
+						villainText = "Ground the Seed Baron and take his vault",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "thrapp",
+							hero = "You can't stop progress! Every field in this county will grow Thrapp Gold!",
+							villain = "My seed, my crows, my ribbon! You'll be pecked to pieces!",
 						},
 					},
 				},

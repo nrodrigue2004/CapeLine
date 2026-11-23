@@ -4939,6 +4939,127 @@
     "title": "King Of The Low Tide"
   },
   {
+    "bit": 93,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        200,
+        160,
+        50
+      ],
+      [
+        30,
+        30,
+        36
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "dress": "Thrapp",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        60
+      ],
+      "metal": [
+        40,
+        40,
+        46
+      ],
+      "suit": [
+        200,
+        160,
+        50
+      ],
+      "trim": [
+        30,
+        30,
+        36
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Thrapp",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        28,
+        22,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Black Short Wolf Cut",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "suit": "Trench Coat",
+        "visage": "Take Over the World"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Seed Baron",
+    "person": "Thrapp",
+    "rgb": [
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Blue Ribbon"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

@@ -2076,6 +2076,62 @@ def beachcomber():
     return s.im, p.im
 
 
+def odessa():
+    """Granny Odessa (The Blue Ribbon, 2026-11-23): a green cardigan over a cream blouse, a seed-packet pattern on
+    the pockets, a brass seed-library key on a cord, a sheaf of wheat embroidered on the back, brown corduroy
+    trousers and garden shoes."""
+    s, p = T(), T()
+    green, cream, brass = (70, 130, 70), (240, 230, 200), (210, 170, 80)
+    top(s, green)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 46, fy, fx + 82, fy + UT_PX], fill=cream)  # the blouse
+    buttons(s, fx + 64, fy + 20, 5, 18, (120, 90, 60), 3)
+    for x in (fx + 12, fx + 92):
+        s.d.rectangle([x, fy + 70, x + 24, fy + 96], fill=(230, 200, 120), outline=DARK)  # seed-packet pockets
+        s.d.ellipse([x + 7, fy + 76, x + 17, fy + 86], fill=(200, 80, 60))
+    s.d.line([(fx + 48, fy), (fx + 64, fy + 50), (fx + 80, fy)], fill=(90, 60, 40), width=2)  # the key's cord
+    s.d.rectangle([fx + 61, fy + 48, fx + 67, fy + 62], fill=brass, outline=DARK)
+    bx, by, _, _ = back()
+    for dx in (-14, -5, 5, 14):
+        s.d.line([(bx + 64, by + 96), (bx + 64 + dx, by + 30)], fill=(230, 190, 90), width=4)  # the wheat
+        s.d.ellipse([bx + 58 + dx, by + 22, bx + 70 + dx, by + 40], fill=(230, 190, 90), outline=DARK)
+    s.d.line([(bx + 52, by + 80), (bx + 76, by + 80)], fill=(200, 80, 60), width=4)
+    legs(p, (120, 80, 50), HAND - 6)
+    p.outer_stripe(shade((120, 80, 50), 0.8), 0, HAND - 6, 3)
+    shoes(p, (60, 90, 60), HAND - 6)
+    return s.im, p.im
+
+
+def thrapp():
+    """The Seed Baron (Cornelius Thrapp, The Blue Ribbon's finale, 2026-11-23): a mustard three-piece suit with a
+    black waistcoat, a gold seed-packet pin and a blue prize ribbon on the lapel, black crow-feather trim at the
+    cuffs, the Thrapp Seeds sunburst on the back, mustard trousers with a black pinstripe and black shoes."""
+    s, p = T(), T()
+    mustard, black, gold = (205, 165, 55), (30, 30, 36), (240, 200, 70)
+    top(s, mustard)
+    s.limb_band(black, HAND - 10, HAND - 2)  # crow-feather cuffs
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 44, fy, fx + 84, fy + UT_PX], fill=black)  # the waistcoat
+    lapels(s, shade(mustard, 0.8), 60, 30, gold)
+    buttons(s, fx + 64, fy + 44, 4, 14, gold, 3)
+    s.d.rectangle([fx + 20, fy + 28, fx + 32, fy + 42], fill=gold, outline=DARK)  # the seed-packet pin
+    s.d.ellipse([fx + 92, fy + 22, fx + 108, fy + 38], fill=(50, 90, 200), outline=DARK)  # the blue ribbon
+    s.d.polygon([(fx + 94, fy + 36), (fx + 98, fy + 52), (fx + 102, fy + 38)], fill=(50, 90, 200))
+    s.d.polygon([(fx + 102, fy + 36), (fx + 106, fy + 52), (fx + 108, fy + 38)], fill=(50, 90, 200))
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 46, by + 36, bx + 82, by + 72], fill=gold, outline=DARK)  # the sunburst
+    for a in range(0, 360, 30):
+        import math
+        x2 = bx + 64 + 30 * math.cos(math.radians(a))
+        y2 = by + 54 + 30 * math.sin(math.radians(a))
+        s.d.line([(bx + 64, by + 54), (x2, y2)], fill=gold, width=3)
+    s.d.ellipse([bx + 54, by + 44, bx + 74, by + 64], fill=black)
+    legs(p, mustard, HAND - 6)
+    p.outer_stripe(black, 0, HAND - 6, 2)
+    shoes(p, black, HAND - 6, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2099,6 +2155,8 @@ PEOPLE = {
     "Milo": milo, "Primrose": primrose,
     # The Low Tide (Coast district chain, 2026-11-23): the lifeguard and the Beachcomber
     "Bree": bree, "Beachcomber": beachcomber,
+    # The Blue Ribbon (Farmland district chain, 2026-11-23): Granny Odessa and the Seed Baron
+    "Odessa": odessa, "Thrapp": thrapp,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2184,6 +2242,7 @@ PREVIEW = {
     "Des": (K[6], BLACKH, "Hero"), "Architect": (K[2], BLACKH, "Cold"),
     "Milo": (K[2], (200, 120, 60), "Hero"), "Primrose": (K[1], SILVER, "Stern"),
     "Bree": (K[4], BLACKH, "Hero"), "Beachcomber": (K[3], SILVER, "Stern"),
+    "Odessa": (K[7], SILVER, "Hero"), "Thrapp": (K[2], BLACKH, "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2196,7 +2255,7 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
-DISTRICT4 = ["Bree", "Beachcomber"]  # the Coast's second chain (2026-11-23): page 12
+DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp"]  # the Coast's second chain (2026-11-23): page 12
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4]

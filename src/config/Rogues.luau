@@ -386,6 +386,13 @@ return {
 			phase = 1,
 			blurb = "The kindly shell seller who drains the bay at night to dig up a gold wreck.",
 		},
+		{
+			id = "Thrapp",
+			bit = 93,
+			chain = "BlueRibbon",
+			phase = 1,
+			blurb = "The seed tycoon whose robot crows steal every farm's seed so they must buy his.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -531,6 +538,7 @@ return {
 			Architect = 76661014823280,
 			Primrose = 135050121346048,
 			Beachcomber = 122993693203629,
+			Thrapp = 88006084857211,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

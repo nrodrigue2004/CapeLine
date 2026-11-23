@@ -241,6 +241,8 @@ return {
 		Primrose = { clothes = 111520420588936, face = 0 }, -- a lilac twinset with pearls, a green gardening apron, a clipped hedge and rule book on the back
 		Bree = { clothes = 133661954583813, face = 0 }, -- a red lifeguard top with a white cross and whistle, red board shorts
 		Beachcomber = { clothes = 101029913372252, face = 0 }, -- a mustard oilskin with shell necklaces, a teal neckerchief, a metal detector on the back
+		Odessa = { clothes = 108931616346341, face = 0 }, -- a green cardigan over a cream blouse, seed-packet pockets, the library key, wheat on the back
+		Thrapp = { clothes = 118543837389447, face = 0 }, -- a mustard three-piece suit, black waistcoat, a blue prize ribbon, the Thrapp sunburst on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

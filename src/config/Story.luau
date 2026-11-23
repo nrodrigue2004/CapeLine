@@ -6887,6 +6887,20 @@ return {
 					extras = { "beard" },
 				},
 			},
+			-- The Blue Ribbon (Farmland, 2026-11-23): Cornelius Thrapp, the Seed Baron
+			thrapp = {
+				name = "THE SEED BARON",
+				color = { 230, 190, 70 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 60, 20 },
+					skin = { 230, 190, 170 },
+					hair = { 30, 28, 30 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8392,6 +8406,7 @@ return {
 			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
 			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
 			["High Water"] = 38, -- side quest chain: The Low Tide (Coast, 2026-11-23)
+			["Seed Keeper"] = 39, -- side quest chain: The Blue Ribbon (Farmland, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
