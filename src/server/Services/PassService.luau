@@ -269,7 +269,7 @@ function PassService.init()
 	-- Pass XP and the episode's steps
 	IncidentService.Cleared:Connect(function(inc: any)
 		for heroId in inc.helpers or {} do
-			local player = playerOf(heroId)
+			local player = IncidentService.paidPlayer(inc, heroId)
 			if player then
 				PassService.xp(player, P.xp.incident, "incident", "incident")
 				PassService.count(player, "incident")

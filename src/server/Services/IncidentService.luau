@@ -59,6 +59,16 @@ local S = IC.spawner
 -- Everything Left 487: { [template] = weight multiplier } from the week's villain plot (PlotService keeps it current)
 IncidentService.boost = {} :: { [string]: number }
 IncidentService.Cleared = Signal.new() -- (incident) an incident was cleared (Raid prep weakens the boss)
+
+-- (polish pass 7) the player a cleared incident's helper row pays, or nil: the other side's heroes who hit its robots
+-- are not paid its clear (side-content), so the Hero Pass, the daily quests, reputation and mentors skip them too
+function IncidentService.paidPlayer(inc: any, heroId: number): Player?
+	local hero = HeroService.byId(heroId)
+	if not hero or not hero.player or not IncidentPlan.sees(inc.side, hero.side) then
+		return nil
+	end
+	return hero.player
+end
 IncidentService.Rescued = Signal.new() -- (hero) a citizen reached safety (the boss counts it as support)
 -- WP5: (incident, heroId?) a Suspicious Hero's mask cracked (the news and the Fake Spotter badge count it)
 IncidentService.FakeUnmasked = Signal.new()

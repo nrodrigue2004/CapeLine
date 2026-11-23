@@ -1224,6 +1224,21 @@ end
 
 -- The owner's client view (Profile.Sync): stash, styles, wallet, pity and the active character's gear.
 -- walletOnly: just the wallet and level (most syncs: rewards and spending), merged into the last full view.
+-- The piece ids the account's other heroes wear (not `char`)
+function ProfileSchema.wornElsewhere(profile: any, char: any): { number }
+	local out = {}
+	for _, c in profile.characters do
+		if c ~= char and type(c.equipment) == "table" then
+			for _, id in c.equipment do
+				if id ~= 0 and not table.find(out, id) then
+					table.insert(out, id)
+				end
+			end
+		end
+	end
+	return out
+end
+
 function ProfileSchema.clientView(profile: any, walletOnly: boolean?): { [string]: any }
 	local c = ProfileSchema.active(profile)
 	if walletOnly then
@@ -1235,6 +1250,8 @@ function ProfileSchema.clientView(profile: any, walletOnly: boolean?): { [string
 		currency = profile.currency,
 		pity = profile.pity,
 		equipment = c.equipment,
+		-- (polish pass 7) pieces the account's other heroes wear: the stash marks them and its bulk salvage leaves them out
+		wornElsewhere = ProfileSchema.wornElsewhere(profile, c),
 		shown = c.shown,
 		level = c.level,
 		xp = c.xp,

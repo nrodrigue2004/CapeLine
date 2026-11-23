@@ -381,9 +381,9 @@ function MentorService.init()
 	-- the quest line's counts
 	IncidentService.Cleared:Connect(function(inc: any)
 		for heroId in inc.helpers or {} do
-			local h = HeroService.byId(heroId)
-			if h and h.player then
-				count(h.player, "incident")
+			local player = IncidentService.paidPlayer(inc, heroId)
+			if player then
+				count(player, "incident")
 			end
 		end
 	end)

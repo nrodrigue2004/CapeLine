@@ -50,8 +50,27 @@ function Inventory.hasStyle(profile: any, styleId: number): boolean
 	return styleId > 0 and Bits.get(profile.styles, styleId)
 end
 
+-- (polish pass 7) The stash's weakest piece a full stash may give up: nobody wears it and nobody put work into it
+-- (GearMath.valued). Lowest tier, then lowest budget, then oldest. Returns its index and the piece, or nil.
+function Inventory.weakest(config: any, profile: any): (number?, any?)
+	local at, worst = nil, nil
+	for i, other in profile.stash do
+		if GearMath.valued(config, other) or Inventory.wornBy(profile, other.id) then
+			continue
+		end
+		if
+			not worst
+			or other.tier < worst.tier
+			or (other.tier == worst.tier and GearMath.budget(config, other) < GearMath.budget(config, worst))
+		then
+			at, worst = i, other
+		end
+	end
+	return at, worst
+end
+
 -- A new piece from a drop. Its style unlocks forever. A full stash turns it into Lumen Dust instead.
--- Returns "stashed" or "salvaged", the piece (with its id) and any Dust gained.
+-- Returns "stashed", "replaced" (a full stash gave up its weakest piece) or "salvaged", the piece (with its id) and any Dust gained.
 function Inventory.add(config: any, profile: any, piece: any): (string, any, number)
 	piece.id = profile.nextPieceId
 	profile.nextPieceId += 1
@@ -88,6 +107,19 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 			profile.currency.dust += dust
 			table.insert(profile.stash, piece)
 			return "stashed", piece, dust
+		end
+	end
+	if #profile.stash >= config.Gear.stashCap then
+		-- (polish pass 7, 2026-11-23) a full stash used to turn every new drop to Dust, a better piece too: now a drop
+		-- of a higher tier than the stash's weakest piece takes that piece's place (the weakest is salvaged for its
+		-- Dust). Only pieces nobody wears and nobody has put work into (GearMath.valued) are ever taken.
+		local at, worst = Inventory.weakest(config, profile)
+		if at and worst and piece.tier > worst.tier then
+			table.remove(profile.stash, at)
+			local dust = GearMath.salvageValue(config, worst)
+			profile.currency.dust += dust
+			table.insert(profile.stash, piece)
+			return "replaced", piece, dust
 		end
 	end
 	if #profile.stash >= config.Gear.stashCap then
@@ -138,11 +170,17 @@ function Inventory.salvage(config: any, profile: any, ids: { number }): (boolean
 			return false, "duplicate", 0
 		end
 		seen[id] = true
-		if not Inventory.find(profile, id) then
+		local piece = Inventory.find(profile, id)
+		if not piece then
 			return false, "not owned", 0
 		end
 		if Inventory.wornBy(profile, id) then
 			return false, "worn", 0
+		end
+		-- (polish pass 7) a salvage of several pieces at once never takes an upgraded, retuned or Mythic piece:
+		-- those go one at a time, from the piece card's confirm tap
+		if #ids > 1 and GearMath.invested(config, piece) then
+			return false, "invested", 0
 		end
 	end
 	local dust = 0

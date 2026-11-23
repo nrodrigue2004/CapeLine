@@ -877,6 +877,11 @@ local function validLoadout(hero: Hero, l: any): AbilityRules.Loadout?
 	if AbilityRules.validate(Config, hero, loadout) then
 		return loadout
 	end
+	-- (polish pass 7) a bad pick is taken out and the rest kept, not the whole loadout thrown away
+	local fixed = AbilityRules.repairLoadout(Config, hero, loadout)
+	if fixed and AbilityRules.validate(Config, hero, fixed) then
+		return fixed
+	end
 	return nil
 end
 
@@ -901,8 +906,38 @@ local function applyProfileInner(hero: Hero, char: any, currency: any)
 	hero.paths = if hero.player then PassRules.ownedPaths(Config, DataService.get(hero.player)) else nil
 	-- skills past the borrow limits are dropped; their points return. Weapon skills keep their ranks (weapon
 	-- ranks, 2026-11-21), and up to crossMax skills of other archetypes stay (nate 2026-11-21 03:07Z)
+	-- (polish pass 7) in a fixed order, slotted picks first, then the highest ranks: the trim used to walk the ranks
+	-- in hash order, so which borrowed skills survived was luck and a slotted one could go while an unused one stayed;
+	-- a dropped cross-class skill no longer uses up a borrow place either. Credits the dropped ranks cost go back to
+	-- the bank below, like their points.
+	local spentBefore = AbilityRules.creditsSpent(Config, hero.ranks, path)
+	local slotted: { [string]: boolean } = {}
+	for _, l in (if type(char.loadouts) == "table" then char.loadouts else {}) do
+		if type(l) == "table" and type(l.skills) == "table" then
+			for _, sid in l.skills do
+				if type(sid) == "string" then
+					slotted[sid] = true
+				end
+			end
+		end
+	end
+	local order = {}
+	for id in hero.ranks do
+		table.insert(order, id)
+	end
+	table.sort(order, function(a, b)
+		local sa, sb = slotted[a] == true, slotted[b] == true
+		if sa ~= sb then
+			return sa
+		end
+		local ra, rb = hero.ranks[a] or 0, hero.ranks[b] or 0
+		if ra ~= rb then
+			return ra > rb
+		end
+		return a < b
+	end)
 	local kept, cross = 0, 0
-	for id in table.clone(hero.ranks) do
+	for _, id in order do
 		local row = Config.Abilities.list[id]
 		local open = row ~= nil
 		if row and row.set == "Weapon" then
@@ -910,11 +945,15 @@ local function applyProfileInner(hero: Hero, char: any, currency: any)
 		elseif row and not AbilityRules.pathOwned(Config, row.set, hero.paths) and row.set ~= path then
 			open = false -- a Hero Pass path not claimed on this save: its borrowed skills drop and their points return
 		elseif row and row.set ~= path then
-			kept += 1
-			open = row.slot == "skill" and kept <= Config.Abilities.borrowMax
+			open = row.slot == "skill" and kept < Config.Abilities.borrowMax
 			if open and AbilityRules.archetypeOf(Config, row.set) ~= hero.classId then
-				cross += 1
-				open = cross <= (Config.Abilities.crossMax or 0)
+				open = cross < (Config.Abilities.crossMax or 0)
+				if open then
+					cross += 1
+				end
+			end
+			if open then
+				kept += 1
 			end
 		end
 		if not open then
@@ -930,6 +969,13 @@ local function applyProfileInner(hero: Hero, char: any, currency: any)
 		-- more points spent than earned (a tuning change): free respec
 		hero.ranks = AbilityRules.starter(Config, hero.startSet or "Volt")
 		hero.mods = {}
+	end
+	-- (polish pass 7) points come back by themselves (they are counted from the ranks); the Credits those ranks cost
+	-- go to the bank, once: the save then holds the trimmed ranks
+	local back = spentBefore - AbilityRules.creditsSpent(Config, hero.ranks, path)
+	if back > 0 and type(currency) == "table" and type(currency.banked) == "number" then
+		currency.banked += back
+		char.ranks = table.clone(hero.ranks) -- at once, so a second load before the next save never pays it again
 	end
 	local l1 = validLoadout(hero, char.loadouts[1])
 	local starterRanks, starterLoadout = AbilityRules.starter(Config, hero.startSet or "Volt")

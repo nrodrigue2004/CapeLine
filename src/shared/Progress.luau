@@ -172,16 +172,25 @@ function Progress.unlockAt(config: any, level: number): string?
 	if A.borrowLevel == level then
 		table.insert(out, "Borrow powers")
 	end
+	-- (polish pass 7) the pacing sim's dead zone: levels 20 to 30 (about 10 hours, days 2 to 7) showed no unlock at
+	-- all, though level 25 opens skills from any class and 40 opens Heroic replays; both are named now
+	if A.crossMax and A.crossLevel == level then
+		table.insert(out, "Powers from any class")
+	end
 	if A.secondLoadoutLevel == level then
 		table.insert(out, "Second loadout")
 	end
 	if config.Pvp and config.Pvp.minLevel == level then
 		table.insert(out, "PvP flag")
 	end
-	for _, tier in { "Epic", "Legendary" } do
+	-- (polish pass 7) Mythic too: level 40's line named only the trophy, not the gear tier that opens there
+	for _, tier in { "Epic", "Legendary", "Mythic" } do
 		if config.Gear and config.Gear.tierLevel and config.Gear.tierLevel[tier] == level then
 			table.insert(out, tier .. " gear")
 		end
+	end
+	if config.Heroic and config.Heroic.minLevel == level then
+		table.insert(out, "Heroic replays")
 	end
 	for _, m in (config.Story and config.Story.missions) or {} do
 		if not m.opening and m.minLevel == level and (m.act or 1) == 1 then

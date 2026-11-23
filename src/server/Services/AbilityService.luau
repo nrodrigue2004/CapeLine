@@ -68,6 +68,9 @@ function AbilityService.pickMod(hero: any, id: string, pick: number): (boolean, 
 		return false, "rank"
 	end
 	hero.mods[id] = pick -- changing the pick later is free (players try builds without fear)
+	if hero.player then
+		DataService.saveSoon(hero.player) -- (polish pass 7) the pick is saved like a rank
+	end
 	return true, nil
 end
 
@@ -82,17 +85,26 @@ function AbilityService.respec(hero: any): (boolean, string?)
 	if hero.player and not SafehouseService.near(hero) then
 		return false, "safehouse"
 	end
+	-- (polish pass 7) back to the main path's starters plus every slotted skill and super at rank 1, so no slot is
+	-- empty after a respec; everything above rank 1, every mod and every unslotted skill comes back as points and
+	-- Credits (AbilityRules.respecKeep)
+	local ranks, loadouts = AbilityRules.respecKeep(Config, hero, hero.loadouts or { hero.loadout })
 	local refund = AbilityRules.creditsSpent(Config, hero.ranks, hero.startSet)
-	-- back to the main path's free starters; borrowed skills are unlearned too
-	local ranks, loadout = AbilityRules.starter(Config, hero.startSet or A.defaultLoadout.set)
+		- AbilityRules.creditsSpent(Config, ranks, hero.startSet)
 	EconomyService.refund(hero, refund)
 	hero.ranks = ranks
 	hero.mods = {}
-	hero.loadout = loadout
-	hero.loadouts = { loadout, table.clone(loadout) }
-	hero.loadoutIndex = 1
+	hero.loadouts = { loadouts[1], loadouts[2] or table.clone(loadouts[1]) }
+	if hero.loadoutIndex ~= 2 or hero.level < A.secondLoadoutLevel then
+		hero.loadoutIndex = 1
+	end
+	hero.loadout = hero.loadouts[hero.loadoutIndex]
+	hero.setId = hero.loadout.set
 	hero.respecAt = now + A.respecCooldown
 	Cooldowns.clear(hero.cooldowns)
+	if hero.player then
+		DataService.saveSoon(hero.player) -- (polish pass 7) a respec, its refund and the kept picks survive a crash
+	end
 	return true, nil
 end
 

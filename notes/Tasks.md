@@ -3927,3 +3927,16 @@ Polish pass 6 (2026-11-23, performance and smoothness; notes/Polish Pass.md "Six
 1904. ROBOT STREAM: watch robots for 5 minutes on a phone: they move as smoothly as before (no jumps or wrong bodies); the Memory tab's Lua heap does not climb.
 1905. MISSION TRIP: start a mission and come back, on a phone: the pocket is there when the fade lifts (no standing in grey for seconds).
 1906. LONG SERVER: run a server 2 hours with players joining and leaving (LoadBots on and off): the server's Lua memory settles instead of climbing.
+Polish pass 7 (2026-11-23, progression and rewards; notes/Polish Pass.md "Seventh pass").
+1920. ROOKIE AT A BOSS (2 players: a level 8 and a level 30): beat a world boss together: every piece the level 8 gets can be worn at once (EQUIP, never NEEDS LV); the level 30's drops are still about level 30.
+1921. BETTER DROP: with a Common head worn, loot a Rare head: the stash list marks it BETTER and its card says how much budget it adds over the worn one; a worse piece has no mark.
+1922. FULL STASH: fill the stash to 150 (Dev panel loot), then loot an Epic: the Epic is in the stash and the weakest unworn Common became Dust; loot a Common: it becomes Dust as before.
+1923. SALVAGE CONFIRM (phone): pick a Rare piece, tap SALVAGE once: it reads TAP AGAIN TO SALVAGE and nothing is lost; tap again: it goes. A Common goes on one tap.
+1924. ALT'S GEAR: with a second hero wearing a Common, on the first hero press SALVAGE UNWORN COMMONS: every other Common goes (the alt's stays and is marked ALT); its card has no EQUIP or SALVAGE.
+1925. CARD ON A PHONE: open a Rare piece's card on a small phone: EQUIP, UPGRADE, both RETUNE buttons and SALVAGE are all reachable by scrolling the card's buttons.
+1926. RESPEC KEEPS SLOTS: a level 25+ hero with 4 ranked skills and a super respecs at a safehouse: all 4 skills and the super stay slotted at rank 1, the points and Credits above rank 1 come back, mods are cleared; rejoin: the same.
+1927. MOD SAVED: pick a rank 3 mod, then leave at once: on rejoin the mod is still picked.
+1928. LOADOUT AFTER A TRIM: (Studio, edit a save so one slotted borrowed skill is past the borrow limit) join: only that skill is gone from the loadout, the rest stay; its Credits are in the bank.
+1929. LEVEL 40 LINE: reach level 40: the level-up banner names Mythic gear.
+1930. VILLAIN AT A HERO INCIDENT (2 players, one each side): the villain hits a hero incident's robots until it clears: no Hero Pass XP, daily quest count, reputation or mentor count for the villain; the hero gets all of them.
+1931. DRONE HAUL: with HQ drones on, be away an hour and join with the haul waiting: switch hero slots before tapping COLLECT: the haul is banked once (not lost, not doubled), and the new slot's own haul, if any, is offered; leave without tapping: the Credits are in the bank on the next join, once.
