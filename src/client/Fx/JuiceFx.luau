@@ -420,9 +420,21 @@ local function levelBadge(_at: Vector3?, data: { [string]: any }?): Frame
 			break
 		end
 	end
+	-- EL 906: what this level opened (the toast no longer lists it), else the next unlock
+	local now = data and (data.unlock or data.perk)
+	if now then
+		unlock = if data
+				and data.unlock
+				and data.perk
+			then string.upper(data.unlock) .. "  +  MOBILITY: " .. string.upper(data.perk)
+			elseif data and data.unlock then string.upper(data.unlock)
+			else "MOBILITY: " .. string.upper(now)
+	end
 	if unlock then
 		local s = Kit.label({
-			Text = string.format("NEXT AT %d: %s", nextAt, string.upper(unlock)),
+			Text = if now
+				then "UNLOCKED: " .. unlock
+				else string.format("NEXT AT %d: %s", nextAt, string.upper(unlock)),
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0.42, 66),
 			Size = UDim2.fromOffset(340, 30),

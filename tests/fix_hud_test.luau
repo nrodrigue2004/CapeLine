@@ -192,7 +192,7 @@ return function(T: { [string]: any })
 		local Toasts = sim:require("Client.Ui.Toasts")
 		pass(sim, Popups, Config.Ui.popups.between) -- (EL 895) the clear breath after a card
 		sim:run("toast", function()
-			Toasts.show({ id = "incident", name = "Fire", medal = "gold" })
+			Toasts.show({ id = "safehouse", name = "Fire" })
 		end)
 		local stack = find(sim, "Toasts", "Stack")
 		-- (EL 895) the medal's stamp card shows first, on its own; its toast follows once the stamp goes
@@ -265,7 +265,7 @@ return function(T: { [string]: any })
 		local Toasts = sim:require("Client.Ui.Toasts")
 		sim:run("toasts", function()
 			for i = 1, 6 do
-				Toasts.show({ id = "incident", name = "Fire " .. i, medal = "gold" })
+				Toasts.show({ id = "safehouse", name = "Fire " .. i })
 			end
 			sim:require("Client.Fx.Juice").fire("contractDone", nil, { name = "X" })
 		end)

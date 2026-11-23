@@ -680,10 +680,13 @@ function PassHud.init()
 				end
 			)
 		elseif
-			d.reason == "mission"
-			or d.reason == "boss"
-			or d.reason == "contest"
-			or d.reason == "episode"
+			Config.Ui.popups.cut.passXp -- EL 906: off; the PASS panel shows the XP (a tier up still pops)
+			and (
+				d.reason == "mission"
+				or d.reason == "boss"
+				or d.reason == "contest"
+				or d.reason == "episode"
+			)
 		then
 			-- the results screen hook: what this paid on the pass
 			card(

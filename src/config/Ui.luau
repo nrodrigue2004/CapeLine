@@ -218,7 +218,7 @@ return {
 	-- name stamped the first `named` uses a session, and once a session `remind` s in, a move not used yet gets
 	-- the card again (TRY THIS MOVE). How to do each move is the move's own `how` (Config.Move.moves).
 	moveTutor = {
-		named = 2,
+		named = 1, -- EL 906: once a session (was 2: every move stamped twice a session)
 		remind = 240,
 		tagNew = "NEW MOVE",
 		tagTry = "TRY THIS MOVE",
@@ -316,6 +316,32 @@ return {
 		toastFloor = 0.55, -- EL 899: the lowest a toast may start, as a share of the screen's height (else it waits)
 		calm = 4,
 		offerCalm = 8,
+		-- EL 906 (nate 2026-11-23: "there is just so many. We dont need this many. the player has eyes"): fewer
+		-- popups, not just queued ones. quiet: toasts never shown because the screen already says it (the trackers
+		-- count the step, the button shows PvP off, the stamp says the incident is cleared, the map shows the
+		-- slot); their juice and sounds still play. lines: one line a moment (a level up was 4 toasts, a new week
+		-- 3); the rest is on the screen it points to. paidOn: reward toasts left out because a card or a pop on
+		-- the spot shows that pay. passXp: the HERO PASS +XP card after a mission (a tier up still pops).
+		cut = {
+			quiet = {
+				sqStep = true,
+				episodeStep = true,
+				missionSkipped = true,
+				sqSkipped = true,
+				respawnPick = true,
+				slotSwitched = true,
+				lookWorn = true,
+				pvpOff = true,
+				photo = true,
+				photoRecon = true,
+				incident = true,
+				sqTest = true,
+			},
+			lines = 1,
+			paidOn = { mission = true, rescue = true },
+			passXp = false,
+			mastery = "unlocks", -- weapon mastery: only the level that opens something new says so
+		},
 		combatHold = 30,
 		hurry = 2.2,
 		moreLife = 3,

@@ -1935,10 +1935,15 @@ function CombatClient.init()
 		local w = WeaponRules.get(Config, data.id)
 		local name = string.upper(if w then w.name else "Weapon")
 		-- (EL 899, Lane B: news, not the answer to a tap: it waits its turn instead of pushing in)
-		State.Toast:Fire({ id = "note", calm = true, text = string.format("%s MASTERY %d", name, data.level) })
-		for _, key in data.opened or {} do
-			State.Toast:Fire({ id = "note", calm = true, text = name .. ": " .. key .. " UNLOCKED" })
-			Juice.fire("skillRank", nil, { mine = true })
+		-- EL 906 (nate: "the player has eyes"): a mastery level says so only when it opens something, in one line
+		local opened = data.opened or {}
+		if #opened > 0 or Config.Ui.popups.cut.mastery ~= "unlocks" then
+			local text = string.format("%s MASTERY %d", name, data.level)
+			if #opened > 0 then
+				text ..= ": " .. table.concat(opened, ", ") .. " UNLOCKED"
+				Juice.fire("skillRank", nil, { mine = true })
+			end
+			State.Toast:Fire({ id = "note", calm = true, text = text })
 		end
 	end)
 	Net.listen("CooldownCut", function(n: number, seconds: number)
