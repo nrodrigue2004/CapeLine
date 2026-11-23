@@ -602,6 +602,63 @@ add(G, "RadioMast", "MastWhite", whites, WHITE, "Metal")
 add(G, "RadioMast", "MastKit", plat, (120, 126, 134), "Metal")
 add(G, "RadioMast", "MastLight", [S(0.45, 0, 66.2, 0, segs=8, rings=5)], (255, 60, 50), "Neon")
 
+# ================================================================ the outskirts homes (Everything Left 263, 2026-11-23,
+# nate: "too many simple shapes"): BoxKit.houseDress's chimney and porch roof, the barns' doors, loft door and cupola.
+# A house faces +z (its door side), like the shop awning. Flat colours, low poly.
+BRICK = (158, 74, 56)
+look("Chimney", (2.6, 9, 2.6))  # a brick stack up through the roof slope
+_ch = [rbox(2.4, 8.2, 2.4, 0, -0.4, 0, bev=0.05, segs=1)]
+for y in (-2.2, 1.6):  # proud brick courses
+    _ch.append(rbox(2.56, 0.3, 2.56, 0, y, 0, bev=0.03, segs=1))
+add(G, "Chimney", "ChimneyStack", _ch, BRICK, "Brick")
+add(G, "Chimney", "ChimneyCap", [rbox(2.9, 0.45, 2.9, 0, 3.85, 0, bev=0.08, segs=1)], (150, 150, 146), "Concrete")
+add(G, "Chimney", "ChimneyPots", [C(0.38, 0.9, x, 4.5, 0, segs=10, r2=0.3) for x in (-0.55, 0.55)], (186, 98, 62))
+
+look("PorchRoof", (7, 0.6, 3.2))  # a gabled porch hood over the front door on two white posts
+_pr = []
+for k in (-1, 1):  # the two roof slopes, ridge running out from the wall (along z)
+    sl = rbox(3.9, 0.22, 3.4, k * 1.75, 0.55, 0, bev=0.04, segs=1)
+    turn(sl, "z", -k * 24, pivot=(k * 1.75, 0.55, 0))
+    _pr.append(sl)
+add(G, "PorchRoof", "PorchHood", _pr, WHITE, tint=True)
+_pp = [prism([(-1.6, -0.25), (1.6, -0.25), (1.6, 0.2), (-1.6, 0.2)], -3.45, 3.45)]  # the beam under the hood
+_pp += [rbox(0.4, 7.4, 0.4, x, -3.9, 1.3, bev=0.06, segs=1) for x in (-3.1, 3.1)]  # posts down to the step
+_pp += [rbox(4.6, 0.35, 1.6, 0, -7.45, 1.0, bev=0.05, segs=1)]  # the front step
+add(G, "PorchRoof", "PorchPosts", _pp, WHITE)
+
+BARN = (150, 42, 36)
+look("BarnDoors", (11, 11, 0.5))  # tall double doors with the white frame and the X braces
+add(G, "BarnDoors", "BarnLeaves", [rbox(5.2, 10.4, 0.3, x, -0.2, 0, bev=0.03, segs=1) for x in (-2.7, 2.7)], BARN, "Wood")
+_bx = [rbox(11, 0.5, 0.5, 0, 5.25, 0.1, bev=0.05, segs=1), rbox(0.5, 11, 0.5, -5.25, 0, 0.1, bev=0.05, segs=1),
+       rbox(0.5, 11, 0.5, 5.25, 0, 0.1, bev=0.05, segs=1), rbox(0.3, 10.4, 0.42, 0, -0.2, 0.1, bev=0.03, segs=1)]
+for x in (-2.7, 2.7):
+    _bx.append(T([(x - 2.3, -5.0, 0.2), (x + 2.3, 4.6, 0.2)], 0.2, segs=4))
+    _bx.append(T([(x + 2.3, -5.0, 0.2), (x - 2.3, 4.6, 0.2)], 0.2, segs=4))
+add(G, "BarnDoors", "BarnTrim", _bx, WHITE, "Wood")
+
+look("LoftDoor", (4.5, 4, 0.5))  # the hay loft door with its hoist beam
+add(G, "LoftDoor", "LoftLeaf", [rbox(4.0, 3.6, 0.3, 0, 0, 0, bev=0.03, segs=1)], BARN, "Wood")
+_lt = [rbox(4.5, 0.35, 0.45, 0, 1.85, 0.1, bev=0.04, segs=1), rbox(4.5, 0.35, 0.45, 0, -1.85, 0.1, bev=0.04, segs=1),
+       rbox(0.35, 4, 0.45, -2.1, 0, 0.1, bev=0.04, segs=1), rbox(0.35, 4, 0.45, 2.1, 0, 0.1, bev=0.04, segs=1),
+       T([(-1.8, -1.6, 0.2), (1.8, 1.6, 0.2)], 0.16, segs=4), rbox(0.5, 0.5, 2.6, 0, 2.5, 1.2, bev=0.05, segs=1)]
+add(G, "LoftDoor", "LoftTrim", _lt, WHITE, "Wood")
+
+look("Cupola", (3.4, 3, 3.4))  # the barn's vent cupola on the ridge: louvred box, pyramid roof, weathervane
+_cu = [rbox(3.0, 2.0, 3.0, 0, -0.5, 0, bev=0.05, segs=1)]
+add(G, "Cupola", "CupolaBox", _cu, WHITE, "Wood")
+_lv = []
+for k in range(3):
+    y = -1.0 + k * 0.45
+    _lv += [rbox(2.2, 0.12, 0.12, 0, y, z, bev=0, segs=1) for z in (-1.53, 1.53)]
+    _lv += [rbox(0.12, 0.12, 2.2, x, y, 0, bev=0, segs=1) for x in (-1.53, 1.53)]
+add(G, "Cupola", "CupolaLouvres", _lv, DARK)
+_rf = [C(2.5, 1.3, 0, 1.15, 0, segs=4, r2=0.05)]
+turn(_rf[0], "up", 45)
+add(G, "Cupola", "CupolaRoof", _rf, BARN)
+_wv = [C(0.06, 1.4, 0, 2.4, 0, segs=6), T([(-0.7, 2.9, 0), (0.7, 2.9, 0)], 0.05, segs=4),
+       prism([(-0.05, 2.75), (0.05, 2.75), (0.05, 3.05), (-0.05, 3.05)], 0.4, 0.95)]
+add(G, "Cupola", "CupolaVane", _wv, DARK, "Metal")
+
 # ================================================================ bake, the fit table and the export
 MAPS = {}
 if "--no-bake" not in sys.argv:

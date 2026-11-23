@@ -191,8 +191,8 @@ end
 -- A lived-in house's dressing (Everything Left 263, 2026-11-23: "outskirts houses are simple parts"): window rows
 -- down both side walls and across the back, two front windows either side of the door, a porch roof over the door
 -- and a brick chimney through the roof; a house of 16 studs or more gets an upstairs row all round. 6 or 7 parts
--- (BoxKit.house's body, roof and door are 4). Window rows are bands (glass, no collision), the chimney and porch
--- ledges, so WorldMap.outskirtsBuildings hides them with the house when it breaks. Picks come from the house's
+-- (BoxKit.house's body, roof and door are 4). Window rows are bands (glass, no collision), the chimney a ghost prop and
+-- the porch a thin one (Art.Shapes Chimney and PorchRoof), so WorldMap.outskirtsBuildings hides them with the house. Picks come from the house's
 -- spot, not the tile's rng, so the rest of the tile lays out as before.
 function BoxKit.houseDress(
 	list: { Box },
@@ -216,8 +216,9 @@ function BoxKit.houseDress(
 	if h >= 16 then
 		BoxKit.box(list, "band", cx, gy + h * 0.74, cz, sx + 0.4, 2.6, sz + 0.4, "window")
 	end
-	-- the porch roof over the door, on two thin posts' worth of overhang (one slab)
-	BoxKit.box(list, "ledge", cx, gy + 7.6, cz + sz / 2 + 1.6, 7, 0.6, 3.2, trim or "white")
+	-- the porch roof over the door (Art.Shapes PorchRoof: a gabled hood in the roof's colour on two white posts and
+	-- a step; the box until the meshes are in)
+	BoxKit.box(list, "prop", cx, gy + 7.6, cz + sz / 2 + 1.6, 7, 0.6, 3.2, trim or "white").look = "PorchRoof"
 	-- the chimney on the slope away from the street, side by the house's spot
 	local rise = math.min(sx, sz) * 0.35
 	local side = if (math.floor(cx) + math.floor(cz)) % 2 == 0 then 1 else -1
@@ -227,7 +228,8 @@ function BoxKit.houseDress(
 	else
 		chx, chz = cx + side * sx * 0.3, cz - sz * 0.22
 	end
-	BoxKit.box(list, "ledge", chx, gy + h + rise / 2 + 1.5, chz, 2.6, rise + 3, 2.6, "brick")
+	BoxKit.box(list, "prop", chx, gy + h + rise / 2 + 1.5, chz, 2.6, rise + 3, 2.6, "brick", { ghost = true }).look =
+		"Chimney"
 end
 
 -- A tree: trunk and a ball of leaves (2 parts; Art.Life's trunk and a crown over them, Shared.LifeKit). Returns

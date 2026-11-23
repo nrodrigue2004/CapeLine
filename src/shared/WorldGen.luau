@@ -263,18 +263,10 @@ LOTS.house = function(list, rng, x0, z0, x1, z1, gy)
 	local sx = math.min(w - 8, rng:range(18, 26))
 	local sz = math.min(d - 8, rng:range(16, 22))
 	local h = rng:range(10, 14)
-	BoxKit.house(
-		list,
-		cx,
-		gy,
-		cz,
-		sx,
-		sz,
-		h,
-		HOUSE_BODY[rng:int(1, #HOUSE_BODY)],
-		HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
-	)
-	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h)
+	local body = HOUSE_BODY[rng:int(1, #HOUSE_BODY)]
+	local roof = HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
+	BoxKit.house(list, cx, gy, cz, sx, sz, h, body, roof)
+	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h, roof)
 	if rng:chance(0.5) then
 		BoxKit.tree(list, x0 + 4, gy, z1 - 4, rng:range(8, 12))
 	end
@@ -285,18 +277,10 @@ LOTS.bighouse = function(list, rng, x0, z0, x1, z1, gy)
 	local sx = math.max(18, math.min(w - 6, rng:range(28, 36)))
 	local sz = math.max(16, math.min(d - 8, rng:range(22, 28)))
 	local h = rng:range(18, 22)
-	BoxKit.house(
-		list,
-		cx,
-		gy,
-		cz,
-		sx,
-		sz,
-		h,
-		HOUSE_BODY[rng:int(1, #HOUSE_BODY)],
-		HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
-	)
-	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h)
+	local body = HOUSE_BODY[rng:int(1, #HOUSE_BODY)]
+	local roof = HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
+	BoxKit.house(list, cx, gy, cz, sx, sz, h, body, roof)
+	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h, roof)
 	BoxKit.fence(list, x0 + 1, z1 - 1, x1 - 1, z1 - 1, gy)
 end
 
@@ -392,9 +376,9 @@ LOTS.barn = function(list, rng, x0, z0, x1, z1, gy)
 	-- EL 263 (2026-11-23): a barn reads as a barn: tall white-framed double doors, a hay loft door above them and a
 	-- vent cupola on the ridge (3 parts; ghost props and a ledge, so they go with the barn when it breaks)
 	local front = cz + sz / 2 + 0.25
-	BoxKit.box(list, "prop", cx, gy + 5.5, front, 11, 11, 0.5, "white", { ghost = true })
-	BoxKit.box(list, "prop", cx, gy + h - 3, front, 4.5, 4, 0.5, "white", { ghost = true })
-	BoxKit.box(list, "ledge", cx, top + 1.2, cz, 3.4, 3, 3.4, "white")
+	BoxKit.box(list, "prop", cx, gy + 5.5, front, 11, 11, 0.5, "white", { ghost = true }).look = "BarnDoors"
+	BoxKit.box(list, "prop", cx, gy + h - 3, front, 4.5, 4, 0.5, "white", { ghost = true }).look = "LoftDoor"
+	BoxKit.box(list, "prop", cx, top + 1.2, cz, 3.4, 3, 3.4, "white", { ghost = true }).look = "Cupola"
 end
 
 LOTS.silo = function(list, rng, x0, z0, x1, z1, gy)
