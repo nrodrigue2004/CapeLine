@@ -3893,3 +3893,19 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1844. UNSTOPPABLE WALLS: cast Unstoppable at a building 15 studs off: you ram through it the whole 55 studs; at a beacon tower (pinned) you stop at the wall.
 1845. DOWNED FOLLOW LOOKS: a friend runs Blade Storm or an aura and gets Downed: the look ends on your screen at once.
 1846. WARDENS: play incidents at level 10+: a big squad now and then brings a Warden (shielded guard); never below level 10.
+Polish pass 5 (2026-11-23, playing together; notes/Polish Pass.md "Fifth pass"). Multiplayer ones need Studio's Test > Clients and Servers with 2-3 players:
+1860. SCENE LINES: play Act 1 mission 1's first camera beat: every line stays up long enough to read; the camera holds until the last line is read, then the step moves on.
+1861. SCENE SYNC (2 players): two squadmates start a mission together: both screens show the same shot and the same line at the same moment through every camera beat; no stutter in the camera push.
+1862. LEADER LEAVES (3 players): mid-mission the leader presses LEAVE (and, on a second run, closes the game): the other two stay in, the mission goes on and they finish it and are paid.
+1863. PARTY SHRINKS (3 players): two leave during a boss step: the boss's bar keeps its percent and the one left can finish it in a normal time.
+1864. TASK FORCE REJOIN (2 players): leave a task force and rejoin within 3 minutes: no world boss bar from the city over the mission; robots' health rises back.
+1865. STUCK CHOICE (2 players): the leader never answers a choice card; after SKIP AHEAD shows, the other player presses it: the card comes to them; their answer sets the next steps' branch.
+1866. SQUAD SIDE QUEST (2 players): one squadmate starts a finale step; the other walks up 3 s later: their scene starts at the same moment as the first's; walk up after the scene ended: no scene, the fight goes on.
+1867. MIXED BOSS (hero + villain squad): a mixed party's boss step on one side: only that side gets the name card, camera push and finisher slow-mo.
+1868. ROBOTS SPLIT (2 players): stand 6 studs apart next to an incident squad: both of you are fought, not one.
+1869. ROBOTS SWAP (2 players): one hero pulls six robots; the second runs in near them: some robots turn to the second hero within a few seconds.
+1870. MISSION BOSS AGGRO (2 players): one tanks a mission boss, the other deals heavy damage from behind: the boss turns to them within about 4 s; light chip damage never turns it.
+1871. WORLD BOSS SPREAD (3+ players): stand apart round Rustjaw Prime: its circle and line attacks aim at each of you over a minute, not always the same two.
+1872. QUARRY TITAN TERRACES: fight the Quarry Titan and pull it onto the quarry's terraces: its feet stay on each terrace (it climbs, never sunk to the waist); a leap lands on the ground there.
+1873. MVP NAMES: finish a world boss: the MVP spotlight and result card show hero names as on the plates.
+1874. SQUAD SHARE PHASE (2 players): one squadmate in a map-site mission near an incident the other clears: the one in the mission gets no incident pay.

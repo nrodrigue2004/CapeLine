@@ -264,7 +264,7 @@ return function(T: any)
 				"StoryHud says the option's lines"
 			)
 			check(
-				has(hud, "StoryPlan.sceneLines(st, side, choices)"),
+				has(hud, "StoryPlan.sceneTimed(Config, st, side, choices)"), -- (polish pass 5: timed by reading time)
 				"and reads scene lines by the hero's picks"
 			)
 			check(

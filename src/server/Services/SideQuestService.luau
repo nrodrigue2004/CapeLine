@@ -1102,11 +1102,16 @@ local function join(g: Group, player: Player, side: string)
 	if not g.test then
 		local goal = g.goals[key]
 		local at = shot and goal and goal.st.kind == "finale" and goal.bossAt or nil
+		-- (polish pass 5) a squadmate who joins a step already under way is told how far in it is (`t`): the scene
+		-- plays from the group's moment (or not at all once it is over) and lines long said stay unsaid, where each
+		-- joiner used to get the whole scene from its start, on their own, mid-fight
+		local late = if not fresh and goal then os.clock() - goal.startedAt else nil
 		Net.fire("SideQuestTalk", player, {
 			bit = g.chain.bit,
 			kind = "step",
 			step = g.idx,
 			at = if at then { at.X, at.Y, at.Z } else nil,
+			t = if late and late > 0.5 then math.floor(late * 10) / 10 else nil,
 		})
 	end
 	pushState(player, stateFor(g, player))

@@ -132,6 +132,7 @@ export type Sim = {
 	endsAt: number,
 	nextAttack: number,
 	cycle: number,
+	homingTurn: number?, -- (polish pass 5) where the next homing volley starts along the hero list
 	pending: { Pending },
 	objectives: { Objective },
 	rng: any,
@@ -450,6 +451,22 @@ local function near(sim: Sim, heroes: { Hero }, range: number): { Hero }
 	return out
 end
 
+-- (polish pass 5, playing together) the heroes an attack aims at, starting `turn` places along: an attack with fewer
+-- marks than heroes (2 lines, 3 circles, homing shots) used to take the first heroes in the server's list every time,
+-- so in a crowd the same few were hunted all fight and the rest were never aimed at
+function BossSim.rotated(list: { Hero }, turn: number): { Hero }
+	local n = #list
+	if n <= 1 then
+		return list
+	end
+	local out = table.create(n)
+	local k = turn % n
+	for i = 1, n do
+		out[i] = list[(i - 1 + k) % n + 1]
+	end
+	return out
+end
+
 local function turnToward(sim: Sim, tx: number, tz: number, dt: number)
 	local dx, dz = tx - sim.x, tz - sim.z
 	if dx * dx + dz * dz < 1 then
@@ -699,7 +716,8 @@ local function startReactive(sim: Sim, atk: any, target: Hero?, now: number, her
 	sim.cool[atk.id] = now + (atk.cooldown or 8)
 	local p = pending(sim, atk, now, "boss")
 	if atk.shape == "homing" then
-		for _, h in heroes do
+		sim.homingTurn = (sim.homingTurn or 0) + atk.count -- (polish pass 5: the next volley starts further along)
+		for _, h in BossSim.rotated(heroes, sim.homingTurn - atk.count) do
 			if #p.shots >= atk.count then
 				break
 			end
@@ -756,7 +774,7 @@ local function startAttack(sim: Sim, now: number, heroes: { Hero })
 	sim.cycle += 1
 	local atk = if hazard and sim.cycle % 2 == 0 then hazard else list[(sim.cycle // 2) % #list + 1]
 	local p = pending(sim, atk, now, "boss")
-	local targets = near(sim, heroes, 300)
+	local targets = BossSim.rotated(near(sim, heroes, 300), sim.cycle * math.max(1, atk.count or 1))
 	if atk.shape == "circles" or atk.shape == "zone" then
 		for i = 1, atk.count do
 			local h = targets[((i - 1) % math.max(1, #targets)) + 1]
@@ -1195,6 +1213,7 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		end
 	end
 	BossSim.hoverStep(sim, now, dt)
+	BossSim.settle(sim, dt)
 	BossSim.zoneTicks(sim, now, heroes)
 	BossSim.waveStep(sim, now, heroes)
 	BossSim.liftStep(sim, now, heroes)
@@ -1208,6 +1227,28 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 			table.remove(sim.pending, i)
 			resolve(sim, p, heroes)
 		end
+	end
+end
+
+-- (polish pass 5; pass 4's leftover) a walking boss on ground that is not flat keeps its feet on it: BossService gives
+-- the sim `ground(x, z)` for a boss whose config has followGround (the Quarry Titan: its 220-stud leash reaches the
+-- quarry's 15 to 45 stud terraces, where it used to walk on at the pit floor's height, sunk to the waist). It climbs
+-- at `climb` studs a second and drops at `fall`; a leap's landing (a jump of more than `snap` studs) sets it down at
+-- once.
+function BossSim.settle(sim: Sim, dt: number)
+	local f = (sim :: any).ground
+	local G = sim.cfg.followGround
+	if not f or not G then
+		return
+	end
+	local s: any = sim
+	local gy = f(sim.x, sim.z)
+	local jumped = s.groundX == nil or (sim.x - s.groundX) ^ 2 + (sim.z - s.groundZ) ^ 2 > G.snap * G.snap
+	s.groundX, s.groundZ = sim.x, sim.z
+	if jumped then
+		sim.y = gy
+	else
+		sim.y += math.clamp(gy - sim.y, -G.fall * dt, G.climb * dt)
 	end
 end
 

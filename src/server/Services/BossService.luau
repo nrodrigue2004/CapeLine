@@ -305,6 +305,16 @@ local function begin()
 			return BuildingState.boxesNear(book, x, z, r)
 		end
 	end
+	-- (polish pass 5) a boss on uneven ground (the Quarry Titan's terraces) keeps its feet on it (BossSim.settle);
+	-- never below the landing spot, never up onto anything taller than the quarry's walls
+	local FG = sim.cfg.followGround
+	if FG then
+		local world = CityBuilder.world
+		local top = at.Y + Config.World.quarry.wallHeight;
+		(sim :: any).ground = function(x: number, z: number): number
+			return math.clamp(WorldMap.heightAt(world, x, z), at.Y, top)
+		end
+	end
 	if book and sim.cfg.lifts then
 		BossSim.addRoofPads(sim, BuildingState.boxesNear(book, at.X, at.Z, sim.cfg.arenaRadius))
 	end
@@ -329,6 +339,12 @@ end
 local function nameOf(heroId: number): string
 	local hero = HeroService.byId(heroId)
 	local player = hero and hero.player
+	-- (polish pass 5) the MVP spotlight and result cards name the hero as their plate does (HeroName), not the
+	-- account's display name nobody in the fight had seen
+	local hn = player and player:GetAttribute("HeroName")
+	if typeof(hn) == "string" and hn ~= "" then
+		return hn
+	end
 	return if player then player.DisplayName else "Hero"
 end
 
