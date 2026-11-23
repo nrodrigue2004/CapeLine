@@ -288,7 +288,7 @@ return function(T: any)
 			has("src/client/Fx/AuraFx.luau", "GearMath.auraPick(Config, QualityController.name"),
 			"per preset"
 		)
-		check(has("src/client/Fx/AuraFx.luau", "PLACEHOLDER ART"), "labelled PLACEHOLDER ART")
+		check(has("src/client/Fx/AuraFx.luau", "MythicMotes"), "the Mythic motes use the uploaded glow sheet")
 		check(has("src/client/Ui/GearScreen.luau", "GearMath.isMythic(Config, piece)"), "the card names it")
 	end)
 end
