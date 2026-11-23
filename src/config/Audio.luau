@@ -148,6 +148,10 @@ local Audio = {
 		heavy = s("action_jump_land.mp3", 1.3, 0.55, { range = 140, vary = 0.06 }),
 		clank = s("clickfast.wav", 0.5, 0.75, { range = 80, vary = 0.12 }),
 		whoosh = s("swoosh.wav", 0.35, 0.9, { clip = "robotSwing", range = 70, vary = 0.1 }), -- a robot's melee blow (list-combat; own clip gaps51)
+		-- your killing blow's fling (EnemyRenderer.fling; Everything Left 839): a metal whomp as the robot leaves, a
+		-- heavy slam and scrap clattering out where it comes down
+		launch = s("swoosh.wav", 0.8, 0.9, { clip = "robotLaunch", range = 120, vary = 0.08 }),
+		crash = s("action_jump_land.mp3", 1.1, 0.7, { clip = "robotCrash", range = 160, vary = 0.08 }),
 	},
 	sounds = {
 		leap = s("swoosh.wav", 0.6, 0.85, { range = 120 }),

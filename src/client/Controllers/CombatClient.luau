@@ -1161,11 +1161,13 @@ local function onEvents(list: { any })
 					at0 - (hrp :: BasePart).Position,
 					function(landed: Vector3, metal: Color3?)
 						CombatFx.burst(landed, style, metal)
+						AudioController.playSpec(IMPACT.crash, landed)
 					end
 				)
 			then
 				CombatClient.Finish:Fire("die", ev[6], at0, ev[7], ev[2])
 				Juice.fire("defeat", at0, { mine = false })
+				AudioController.playSpec(IMPACT.launch, at0)
 				CombatClient.BigHit:Fire("kill", at0)
 				CameraController.shake(0.08, 0.15)
 				continue
