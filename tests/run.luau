@@ -23741,7 +23741,7 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
-})
+});
 -- Lane B's polish pass (2026-11-23): the top centre at PC, phone and tablet sizes: ONLY="Top centre"
 (require :: any)("./top_centre_test")({
 	test = test,
