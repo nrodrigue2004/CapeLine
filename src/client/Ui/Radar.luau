@@ -33,6 +33,7 @@ local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 local CinemaClient = require(script.Parent.Parent.Controllers.CinemaClient)
 local JobClient = require(script.Parent.Parent.Controllers.JobClient) -- EL 492: the Scout's radar reach and cache marks
 local DeepClient = require(script.Parent.Parent.Controllers.DeepClient)
+local ControlClient = require(script.Parent.Parent.Controllers.ControlClient) -- EL 490: the control points
 
 local Radar = {}
 
@@ -164,6 +165,21 @@ local function draw()
 		for _, dz in dangers do
 			n += 1
 			place(n, dz.pos, origin, -yaw, "triangle", Color3.fromRGB(255, 90, 80), 20, "marker", "danger")
+		end
+		-- Everything Left 490: the control points in their holder's colour (PvP zones: seen before walking in)
+		for _, cp in ControlClient.points() do
+			n += 1
+			place(
+				n,
+				Vector3.new(cp.x, 0, cp.z),
+				origin,
+				-yaw,
+				"diamond",
+				ControlClient.color(cp.o),
+				14,
+				"marker",
+				"control"
+			)
 		end
 		-- Everything Left 492: a rank 8 Scout sees the unopened sunken caches within the radar's reach
 		if JobClient.perk("Scout", "cacheMarks") then

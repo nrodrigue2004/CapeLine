@@ -626,7 +626,9 @@ local function frame()
 			flagButton.Text = if f.crater == "in" then "PVP ZONE" else "PVP ON"
 			flagButton.BackgroundColor3 = sideColor()
 			flagNote.Text = if f.crater ~= "out"
-				then "Leave the Crater to switch off"
+				then (if f.zone == "control"
+					then "Leave the control point to switch off"
+					else "Leave the Crater to switch off")
 				elseif f.on and offIn > 0 then ("Can switch off in " .. math.ceil(offIn) .. "s")
 				else ""
 		else
@@ -643,13 +645,18 @@ local function frame()
 	if f.crater == "warn" then
 		craterBar.Visible = true
 		local left = math.max(0, (f.warnLeft or 0) - since)
-		craterText.Text = if (State.hero.level or 1) >= Config.Pvp.minLevel
-			then ("PVP ZONE IN " .. math.ceil(left))
-			else "THE CRATER: PVP ZONE"
+		local high = (State.hero.level or 1) >= Config.Pvp.minLevel
+		if f.zone == "control" then -- Everything Left 490: a control point's ring
+			craterText.Text = if high
+				then string.format(Config.Control.text.warn, math.ceil(left))
+				else Config.Control.text.warnLow
+		else
+			craterText.Text = if high then ("PVP ZONE IN " .. math.ceil(left)) else "THE CRATER: PVP ZONE"
+		end
 		craterLeave.Visible = true
 	elseif f.crater == "in" then
 		craterBar.Visible = true
-		craterText.Text = "PVP ZONE  +50% RENOWN"
+		craterText.Text = if f.zone == "control" then Config.Control.text.inside else "PVP ZONE  +50% RENOWN"
 		craterLeave.Visible = false
 	else
 		craterBar.Visible = false

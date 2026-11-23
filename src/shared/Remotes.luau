@@ -525,6 +525,9 @@ local Remotes: { [string]: RemoteDef } = {
 	JobState = { dir = "S2C" },
 	JobEarned = { dir = "S2C" },
 	JobMarks = { dir = "S2C" },
+	-- Everything Left 490: map control (ControlService). ControlState: { points = { x, y, z, o (0 nobody, 1 Vigil,
+	-- 2 Syndicate), p (progress -100..100), c (contested) }, holders = { per region 0/1/2 }, week, next } (S2C).
+	ControlState = { dir = "S2C" },
 }
 
 return Remotes

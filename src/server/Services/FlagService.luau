@@ -47,6 +47,10 @@ local posted: { [number]: number } = {}
 
 -- M10 squads set this: (a, b) -> true when the two heroes are allies (allies never hit each other)
 FlagService.allyCheck = nil :: ((any, any) -> boolean)?
+-- Everything Left 490: the control points' rings (ControlService sets it): the ring a point stands in, or nil. Inside
+-- one works like the Crater (the warning with LEAVE, then PvP for level 10+), without the Crater's Renown bonus
+FlagService.zoneAt = nil :: ((x: number, z: number) -> { x: number, z: number, r: number }?)?
+local zoneOf: { [number]: { x: number, z: number, r: number } } = {} -- hero id -> the control ring it is in
 
 function FlagService.flag(hero: any): PvpRules.Flag
 	local f = flags[hero.id]
@@ -244,12 +248,15 @@ function FlagService.send(hero: any, force: boolean?, reason: string?)
 	player:SetAttribute("Pvp", flagged or nil)
 	player:SetAttribute("PvpSide", hero.side)
 	player:SetAttribute("PvpId", if hero.pvpSlot > 0 then HeroService.PVP_BASE + hero.pvpSlot else nil)
-	player:SetAttribute("InCrater", f.crater ~= "out" or nil)
+	local zone = zoneOf[hero.id]
+	player:SetAttribute("InCrater", (f.crater ~= "out" and not zone) or nil)
+	player:SetAttribute("InControl", (f.crater ~= "out" and zone ~= nil) or nil) -- Everything Left 490
 	local protect = math.max(0, f.protectUntil - now)
 	player:SetAttribute("Protected", protect > 0 or nil)
 	postBounty(hero)
 	local key = string.format(
-		"%s%s%s%d%d",
+		"%s%s%s%s%d%d",
+		if zone then "z" else "",
 		tostring(f.on),
 		tostring(flagged),
 		f.crater,
@@ -264,6 +271,7 @@ function FlagService.send(hero: any, force: boolean?, reason: string?)
 		on = f.on,
 		flagged = flagged,
 		crater = f.crater,
+		zone = if zone then "control" else nil, -- Everything Left 490: a control point's ring, not the Crater
 		warnLeft = if f.crater == "warn" then math.max(0, f.warnUntil - now) else 0,
 		offIn = PvpRules.offIn(Config, f, now),
 		protectLeft = protect,
@@ -299,12 +307,27 @@ end
 local function onLeave(player: Player)
 	local hero = HeroService.get(player)
 	local c = crater
-	if not hero or not c or not hero.alive then
+	if not hero or not hero.alive or (not c and not zoneOf[hero.id]) then
 		return
 	end
 	local f = FlagService.flag(hero)
 	local pos = HeroService.position(hero)
 	if f.crater ~= "warn" or not pos then
+		return
+	end
+	-- a control point's ring (Everything Left 490): set down just outside it, straight out from its middle
+	local zone = zoneOf[hero.id]
+	if zone then
+		local out = Vector3.new(pos.X - zone.x, 0, pos.Z - zone.z)
+		local dir = if out.Magnitude > 0.1 then out.Unit else Vector3.new(1, 0, 0)
+		local at = Vector3.new(zone.x, 0, zone.z) + dir * (zone.r + P.crater.leaveOut)
+		SafehouseService.place(hero, CFrame.new(at.X, CityBuilder.heightAt(at.X, at.Z) + 4, at.Z))
+		f.crater = "out"
+		zoneOf[hero.id] = nil
+		FlagService.send(hero, true)
+		return
+	end
+	if not c then
 		return
 	end
 	local dx, dz = pos.X - c.centre.x, pos.Z - c.centre.z
@@ -435,13 +458,17 @@ local function tick()
 		end
 		local f = FlagService.flag(hero)
 		local pos = HeroService.position(hero)
-		if c and pos then
-			local inside = hero.alive
-				and not hero.scene
-				and pos.Y < POCKET_Y
-				and PvpRules.inCrater(c.centre, c.size, pos.X, pos.Z)
-			local changed = PvpRules.craterStep(Config, f, inside, hero.level, now)
-			if changed == "in" then
+		if pos then
+			local open = hero.alive and not hero.scene and pos.Y < POCKET_Y
+			local inCrater = open and c ~= nil and PvpRules.inCrater(c.centre, c.size, pos.X, pos.Z)
+			local zone = if open
+					and not inCrater
+					and FlagService.zoneAt
+				then FlagService.zoneAt(pos.X, pos.Z)
+				else nil
+			zoneOf[hero.id] = zone
+			local changed = PvpRules.craterStep(Config, f, inCrater or zone ~= nil, hero.level, now)
+			if changed == "in" and inCrater then
 				Net.fire("Toast", hero.player, { id = "craterIn" })
 			end
 		end
@@ -473,6 +500,7 @@ function FlagService.init()
 		task.delay(Config.Pvp.combatLog.window + 1, function()
 			if not HeroService.byId(hero.id) then
 				flags[hero.id] = nil
+				zoneOf[hero.id] = nil
 				streaks[hero.id] = nil
 				posted[hero.id] = nil
 				lastBy[hero.id] = nil
