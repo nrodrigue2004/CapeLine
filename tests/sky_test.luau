@@ -244,4 +244,14 @@ return function(T: any)
 			)
 		end
 	)
+	-- Citizens' cheer is motion capture (EL 212)
+	test("Citizens: the cheer plays the captured cheer over the walk", function()
+		local NpcAnim = (require :: any)("../src/shared/NpcAnim")
+		local c = NpcAnim.CLIPS.mocapCheer
+		check(c ~= nil and c.dur > 1, "the captured cheer is a clip")
+		local a = NpcAnim.sample("mocapCheer", c.dur * 0.5)
+		check(a.LeftShoulder ~= nil and a.RightShoulder ~= nil, "it moves both arms")
+		local src = fs.readFile("src/client/Controllers/CitizenRenderer.luau")
+		check(string.find(src, 'NpcAnim.sample("mocapCheer"', 1, true) ~= nil, "the renderer plays it")
+	end)
 end

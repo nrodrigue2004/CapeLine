@@ -425,6 +425,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1527. (Lane B) Night glow (EL 856): at night (DevPanel clock 23) on Medium or High, lit windows, neon signs and lamp bulbs have a soft bloom halo; at noon the bloom looks as before; the sky and stars are not blown out.
 1528. (Lane B) Hanging dust (EL 842): at dawn and golden hour (DevPanel clock 6 and 17.8) on Medium or High, a few slow glowing dust motes drift round the camera; none at noon, at night, in rain, snow or wind, or on Low.
 1529. (Lane B) Boss stingers (EL 882): reach a world boss so its name card slams in; a dark orchestral entrance (timpani roll, two brass hits, gong and choir) plays with it and the music ducks; DevPanel boss phase plays the short brass stagger hit where the missions lane wires it.
+1530. (Lane B) Citizens cheer (EL 212): as a Vigil hero with rep, walk past citizens (or land a big hit near them); the nearest cheer with the captured cheer (arms up, real motion, each at its own beat) while their legs keep walking; no arms through heads.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

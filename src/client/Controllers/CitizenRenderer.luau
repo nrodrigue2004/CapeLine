@@ -490,6 +490,16 @@ local function overClips(body: Body, react: string?)
 			NpcRig.over(rig, name .. "Shoulder", CFrame.Angles(LOCO.fleeArms + flail * sign, 0, sign * 0.2))
 			NpcRig.over(rig, name .. "Elbow", CFrame.Angles(math.rad(20), 0, 0))
 		end
+	elseif react == "cheer" and NpcAnim.CLIPS.mocapCheer then
+		-- the motion-captured cheer (EL 212: real motion instead of held arm angles), each citizen at its own beat;
+		-- the waist stays the walk's so the legs and hips keep moving
+		local c = NpcAnim.CLIPS.mocapCheer
+		local t = (os.clock() + (body.key % 97) * 0.37) % c.dur
+		for joint, a in NpcAnim.sample("mocapCheer", t, gestureScratch) do
+			if joint ~= "Waist" then
+				NpcRig.over(rig, joint, CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3])))
+			end
+		end
 	elseif react == "cheer" then
 		local wave = math.sin(os.clock() * 9) * 0.35
 		for _, side in SIDES do
