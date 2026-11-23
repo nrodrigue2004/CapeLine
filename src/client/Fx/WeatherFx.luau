@@ -33,6 +33,7 @@ local WorldClient = require(Controllers.WorldClient)
 local Net = require(Shared:WaitForChild("Net"))
 local WeatherLook = require(script.Parent.WeatherLook)
 local CombatFx = require(script.Parent.CombatFx) -- Reduce flashing
+local WetStreets = require(script.Parent.WetStreets)
 
 local WeatherFx = {}
 
@@ -225,6 +226,7 @@ local function step(dt: number)
 	local look = WeatherPlan.mix(W, from, to, k, b)
 	local under = DeepClient.underwater
 	local inside = WeatherFx.sheltered(cam)
+	local outRain = look.rain -- the streets stay wet while you shelter
 	if inside then
 		look = WeatherPlan.mix(W, "clear", "clear", 1, b)
 	end
@@ -274,6 +276,7 @@ local function step(dt: number)
 
 	-- the new weathers' pieces (snow, caps, debris, shimmer, aurora)
 	WeatherLook.step(look, cam, lead, groundY, dt, preset)
+	WetStreets.step(if under then 0 else outRain, cam, preset, dt) -- wet roads and puddles (EL 857)
 	local name = if WeatherFx.kind == "clear" or inside then "" else (W.names[WeatherFx.kind] or "")
 	if Players.LocalPlayer:GetAttribute("Weather") ~= name then
 		Players.LocalPlayer:SetAttribute("Weather", name)

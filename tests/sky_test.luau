@@ -110,4 +110,40 @@ return function(T: any)
 		local wc = fs.readFile("src/client/Controllers/WorldClient.luau")
 		check(string.find(wc, "WorldClient.flashLight", 1, true) ~= nil, "the sunlit faces flash")
 	end)
+
+	test("Skybox: rain soaks the streets and they dry; puddles are seeded and only off Low", function()
+		local WeatherPlan = (require :: any)("../src/shared/WeatherPlan")
+		local W = Config.Weather
+		local wet = 0
+		for _ = 1, 20 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 1, 1 / 60)
+		end
+		check(wet > 0.4 and wet < 0.6, "about half soaked after 20 s of rain")
+		for _ = 1, 30 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 1.6, 1 / 60)
+		end
+		check(wet == 1, "a storm soaks fully, never past 1")
+		for _ = 1, 60 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 0, 1 / 60)
+		end
+		check(wet > 0.4 and wet < 0.6, "drying is slower than soaking")
+		local have = 0
+		for cx = -20, 19 do
+			for cz = -20, 19 do
+				local ox, oz, d, turn = WeatherPlan.puddle(W, cx, cz)
+				local ox2 = WeatherPlan.puddle(W, cx, cz)
+				check(ox == ox2, "the same puddle every time")
+				if ox then
+					have += 1
+					check(ox > 0 and ox < 1 and oz > 0 and oz < 1, "inside its cell")
+					check(d >= W.wet.size[1] and d <= W.wet.size[2] and turn >= 0, "a sensible size")
+				end
+			end
+		end
+		local share = have / 1600
+		check(math.abs(share - W.wet.chance) < 0.08, "about `chance` of cells have one: " .. share)
+		check(W.wet.puddles.low == 0, "no puddles on Low")
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(string.find(fx, "WetStreets.step(", 1, true) ~= nil, "WeatherFx runs it")
+	end)
 end

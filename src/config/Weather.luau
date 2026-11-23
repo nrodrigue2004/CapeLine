@@ -284,6 +284,25 @@ return {
 		volume = 1,
 		pitch = 0.55,
 	},
+	-- wet streets (EL 857, nate 2026-11-23 "more cinematic... the graphics/world"): rain soaks the roads over `soak`
+	-- seconds and they dry over `dry`; the road parts (workspace.City.Base, Asphalt) darken by `darken` and take
+	-- `sheen` Reflectance (Future lighting mirrors the sky and the lit windows in them), and shiny puddles lie on the
+	-- road near the camera (`puddles` by preset, Low none; within `range`, a fixed seeded spot per `cell` studs so they
+	-- stay put as you move). Local looks only.
+	wet = {
+		soak = 40,
+		dry = 120,
+		darken = 0.35,
+		sheen = 0.22,
+		puddles = { low = 0, medium = 14, high = 28 },
+		range = 150,
+		cell = 22,
+		chance = 0.35, -- share of cells with a puddle
+		size = { 5, 14 },
+		color = { 52, 58, 70 },
+		reflect = 0.55,
+		every = 0.8, -- seconds between placing passes
+	},
 	lightning = {
 		gap = 11, -- one window this long, at most one flash in it
 		chance = 0.7,
