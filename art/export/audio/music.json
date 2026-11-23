@@ -108,5 +108,15 @@
   310.7257,
   2.8727,
   false
+ ],
+ "orch_bossIntro": [
+  313.8484,
+  3.7818,
+  false
+ ],
+ "orch_bossStagger": [
+  317.8802,
+  2.2363,
+  false
  ]
 }

@@ -212,6 +212,10 @@ local Audio = {
 		bossWarning = s("action_falling.mp3", 1, 0.3, { duck = true, clip = "bossHorn", vary = 0 }),
 		bossPhase = s("action_jump_land.mp3", 1, 0.35, { range = 500 }),
 		bossDefeated = s("electronicpingshort.wav", 1, 1),
+		-- a boss's entrance (its name card) and its stagger or armour break: orchestral stingers (EL 882, nate
+		-- 2026-11-23: "these boss fights aren't hitting because they aren't cinematic at all")
+		bossIntro = s("action_falling.mp3", 1, 1, { duck = true }),
+		bossStagger = s("action_jump_land.mp3", 0.9, 1, { range = 500 }),
 		combo = s("electronicpingshort.wav", 0.8, 1.05, { range = 200 }),
 		purchase = s("electronicpingshort.wav", 0.7, 1.3),
 		photo = s("clickfast.wav", 0.8, 1),
@@ -1182,6 +1186,8 @@ Audio.orchestral = {
 	"passTier",
 	"questVillain",
 	"questEncore",
+	"bossIntro",
+	"bossStagger",
 }
 for _, key in Audio.orchestral do
 	local row = Audio.sounds[key]

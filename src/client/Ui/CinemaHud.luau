@@ -35,6 +35,7 @@ local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local GuideHud = require(script.Parent.GuideHud)
 local CinemaClient = require(script.Parent.Parent.Controllers.CinemaClient)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local CinemaHud = {}
 
@@ -1346,6 +1347,10 @@ function CinemaHud.nameCard(bossId: string, ownName: string?, ownTitle: string?)
 		name, title = ownName, ownTitle or ""
 	end
 	local art = Config.BossArt[bossId]
+	if not ownName then
+		-- the boss's entrance stinger (a side quest villain's card plays its own questVillain)
+		AudioController.play("bossIntro")
+	end
 	CinemaHud.card(
 		name,
 		title,

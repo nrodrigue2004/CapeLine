@@ -226,4 +226,22 @@ return function(T: any)
 			"the view carries weaponsOwned"
 		)
 	end)
+	-- Boss entrances and staggers (EL 882): orchestral stingers from the Music atlas; the boss name card plays one
+	test(
+		"Sounds: boss entrance and stagger stingers are recorded and the boss card plays the entrance",
+		function()
+			local SoundPick = (require :: any)("../src/shared/SoundPick")
+			for _, key in { "bossIntro", "bossStagger" } do
+				local row = Config.Audio.sounds[key]
+				check(row ~= nil and row.clip == "orch_" .. key, key .. " is an orchestral stinger")
+				local p = SoundPick.resolve(Config, row)
+				check(p ~= nil and #p.regions >= 1, key .. " is recorded")
+			end
+			local src = fs.readFile("src/client/Ui/CinemaHud.luau")
+			check(
+				string.find(src, 'AudioController.play("bossIntro")', 1, true) ~= nil,
+				"the boss card plays it"
+			)
+		end
+	)
 end

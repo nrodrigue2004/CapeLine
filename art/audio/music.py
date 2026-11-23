@@ -673,10 +673,39 @@ def _quest_encore(O):  # the villain comes back: two low brass stabs
     O.hit("crashSoft", 1.2, -14, 0.4)
 
 
+def _boss_intro(O):  # a boss arrives (its name card, EL 882 "boss fights aren't cinematic"): a timpani roll swells into
+    # two low brass hits with the bass drum and gong, then the whole orchestra and choir hold a dark C minor chord
+    roll = orch.hit("timpRoll")[: int(0.9 * SR)] * np.linspace(0.15, 1, int(0.9 * SR))
+    O.T.put(roll, 0.0, -7)
+    for at in (0.9, 1.35):
+        O.ch("tromboneStac", [36, 43, 48], at, 0.4, -4, 0)
+        O.n("tubaStac", 24, at, 0.4, -5, 0)
+        O.hit("bassDrum", at, -3)
+        O.hit("timpLow", at, -4)
+    O.hit("gong", 1.8, -6)
+    O.hit("crash", 1.8, -10, 0.4)
+    O.ch("trombone", [36, 43, 48, 51], 1.8, 2.6, -5, 0, rel=0.9)
+    O.ch("horn", [55, 60, 63], 1.8, 2.6, -7, -0.2, rel=0.9)
+    O.n("tuba", 24, 1.8, 2.6, -6, 0, rel=0.9)
+    O.ch("violinsTrem", [63, 67, 72], 1.8, 2.4, -11, 0.3, rel=0.9)
+    O.ch("celli", [36, 43], 1.8, 2.6, -9, -0.3, rel=0.9)
+    O.choir([48, 55, 60, 63], 1.8, 2.4, -11, 0, "ah")
+
+
+def _boss_stagger(O):  # a boss staggers or its armour breaks: a brass sforzando and a big drum, short and sharp
+    O.ch("trumpetStac", [67, 72, 75], 0.0, 0.35, -5, 0.1)
+    O.ch("tromboneStac", [43, 48, 55], 0.0, 0.35, -4, 0)
+    O.hit("timpMid", 0.0, -3)
+    O.hit("bassDrum", 0.0, -2)
+    O.hit("crash", 0.0, -9, 0.4)
+    O.ch("violinsSpic", [79, 84], 0.0, 0.3, -10, 0.3)
+
+
 STINGS = [("levelUp", 3.4, _level_up), ("bossDefeated", 5.2, _boss_defeated),
           ("incidentClear", 2.8, _incident_clear), ("rescue", 2.6, _rescue), ("mentorReward", 2.4, _reward_small),
           ("badgeEarned", 2.4, _reward_small), ("boardReward", 2.4, _reward_small), ("contestWin", 2.8, _contest_win),
-          ("passTier", 2.0, _pass_tier), ("questVillain", 2.8, _quest_villain), ("questEncore", 2.8, _quest_encore)]
+          ("passTier", 2.0, _pass_tier), ("questVillain", 2.8, _quest_villain), ("questEncore", 2.8, _quest_encore),
+          ("bossIntro", 4.8, _boss_intro), ("bossStagger", 1.4, _boss_stagger)]
 
 
 def main():
