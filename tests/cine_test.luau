@@ -119,6 +119,28 @@ return function(T: any)
 					"the run's street is open" .. tag
 				)
 			end
+			-- (EL 892, nate 2026-11-23: "the character just walks through walls") its middle legs keep the street's
+			-- clearance on both sides, and the DODGE roll lands in the street
+			for i = 3, #r.runPath - 1 do
+				check(
+					OpeningPlan.clearWide(
+						Config,
+						c.world,
+						r.runPath[i - 1],
+						r.runPath[i],
+						O.runRoute.pad - 0.5
+					),
+					"the run keeps clear of the buildings" .. tag
+				)
+			end
+			for _, s in PrologueCine.beat(Config, o, "run") do
+				if s.id == "dodge" then
+					check(
+						OpeningPlan.clearLine(Config, c.world, s.from, s.to),
+						"the DODGE roll stays in the street" .. tag
+					)
+				end
+			end
 			local run = PrologueCine.beat(Config, o, "run")
 			local last = run[#run]
 			local stop = PrologueCine.at(last, 1)

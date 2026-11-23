@@ -6,6 +6,7 @@
 #   World - movement (leap, land, pound, boost, sonic boom, swing, dash), destruction, the living city
 #   Ui    - buttons, rewards, stamps, stings, the boss siren
 #   Weapons - (2026-11-22) every weapon look's own swing or shot and hit (Hits stays under Roblox's 7 minutes)
+#   Feel  - (2026-11-23) the hit feel pass: the combo stamp, wall splats, bounces, knockdowns, strike tells
 #   Loops - held sounds (flight wind, super-speed rush, the Downed heartbeat) and the city beds
 #   Ambient - (alive-world, 2026-11-20) the Ceremony crowd's applause loop and gasp, the scanner drone's hum, Patch's
 #           radio key-up, harbour gull cries, the Docks crane's winch, the park's birdsong bed and the rain bed
@@ -1241,6 +1242,46 @@ def build_world():
 # ---------------------------------------------------------------------------------------------------------
 # Ui: buttons, rewards and stings (bells and the CC0 piano for the musical bits, Kenney's interface clicks)
 # ---------------------------------------------------------------------------------------------------------
+def build_feel():
+    """The hit feel pass's own sounds (Feel atlas; 2026-11-23, Lane B)."""
+    # the hit feel pass's own sounds (2026-11-23, Lane B, for the missions lane's gaps75 rows, Everything Left 839:
+    # until now the combo stamp borrowed crit, the wall splat robotCrash, the bounce and knockdown a low clank, and
+    # the strike tell had none). In their own small atlas (Feel) so no other atlas is rebuilt or uploaded again.
+    # comboStamp: the combo counter's tier word slams on (a punchy stamp, a bright rising two-note ping)
+    for i in range(3):
+        add("Feel", "comboStamp_%d" % (i + 1), place([(thump(180, 70, 0.18, 0.06, 0.8, 2.4) * 0.7, 0),
+                                                    (src(KI + "impact_punch_heavy_00%d.ogg" % i, -4, 1.2), 0),
+                                                    (bell(1047 * (1 + 0.12 * i), 0.35, 0.15) * 0.35, 0.03),
+                                                    (bell(1568 * (1 + 0.12 * i), 0.5, 0.2) * 0.35, 0.09)]), -12)
+    # robotSplat: a robot slammed flat into a wall (a plate crunch, a body thud, the panel rattling after)
+    for i in range(3):
+        add("Feel", "robotSplat_%d" % (i + 1), place([(thump(90, 35, 0.5, 0.18, 0.9, 2.8), 0),
+                                                    (src(KI + "impact_plate_heavy_00%d.ogg" % i, 0, 0.85), 0),
+                                                    (src(KI + "impact_punch_heavy_00%d.ogg" % (2 + i), -6, 0.8), 0.01),
+                                                    (src(KI + "impact_plate_light_00%d.ogg" % (1 + i), -12, 1.1), 0.14),
+                                                    (src(KI + "impact_plate_light_00%d.ogg" % (2 + i), -16, 1.2), 0.24)]), -9)
+    # robotBounce: a thrown robot off the ground (a springy metal boing over a light thud)
+    for i in range(3):
+        n = int(0.4 * SR)
+        t = np.arange(n) / SR
+        boing = np.sin(2 * np.pi * np.cumsum(320 + 260 * np.exp(-t * 9)) / SR) * np.exp(-t * 9)
+        add("Feel", "robotBounce_%d" % (i + 1), place([(thump(130, 55, 0.22, 0.08, 0.6, 2.2) * 0.8, 0),
+                                                     (src(KI + "impact_metal_medium_00%d.ogg" % i, -2, 1.0 + 0.06 * i), 0),
+                                                     (boing * 0.25, 0.01)]), -12)
+    # robotDown: knocked flat (a heavier slam and a scrape as it skids)
+    for i in range(2):
+        add("Feel", "robotDown_%d" % (i + 1), place([(thump(75, 30, 0.6, 0.2, 0.7, 2.8), 0),
+                                                   (src(KI + "impact_metal_heavy_00%d.ogg" % (1 + i), -2, 0.75), 0),
+                                                   (dsp.bp(dsp.noise(0.45), 900, 4000) * dsp.adsr(int(0.45 * SR), 0.02, 0.1, 0.6, 0.25) * 0.25, 0.08)]), -10)
+    # strikeTell: a robot winding up a blow aimed at you (a short rising servo whine ending in a bright glint)
+    for i in range(2):
+        n = int(0.42 * SR)
+        t = np.arange(n) / SR
+        f = 500 + 1400 * (t / t[-1]) ** 1.5 * (1 + 0.1 * i)
+        whine = dsp.bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4, 400, 5000) * np.minimum(1, t * 6)
+        add("Feel", "strikeTell_%d" % (i + 1), place([(whine * 0.5, 0), (bell(2637 + 200 * i, 0.4, 0.12) * 0.5, 0.36)]), -14)
+
+
 def build_ui():
     for i, f in enumerate(("click_002.wav", "click_003.wav", "click_005.wav")):
         add("Ui", "ui_%d" % (i + 1), place([(src(KF + f, 0), 0), (src(KU + "click%d.wav" % (i + 1), -8), 0)]), -18)
@@ -1599,7 +1640,7 @@ def main():
     dsp.ROOT = sys.argv[1]
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     builders = {"Hits": [build_hits, build_paths, build_moves], "Moves": [build_path_moves], "Weapons": [build_weapons], "World": [build_world], "Ui": [build_ui], "Loops": [build_loops],
-                "Ambient": [build_ambient]}
+                "Ambient": [build_ambient], "Feel": [build_feel]}
     for name, fns in builders.items():
         if only is None or only == name:
             for fn in fns:

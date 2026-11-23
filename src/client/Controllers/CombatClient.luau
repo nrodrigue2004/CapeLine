@@ -1400,23 +1400,27 @@ local function onEvents(list: { any })
 				if near(at, SWING_FX.near) then
 					if what == "splat" then
 						CombatFx.blocked(at, at - Vector3.new(ev[7], 0, ev[8]) * 3) -- sparks off the wall
-						AudioController.playSpec(IMPACT.crash, at)
+						AudioController.playSpec(IMPACT.splat, at) -- Lane B's own splat (2026-11-23)
 						local p = myChest()
 						if p and (p - at).Magnitude < 40 then
 							CameraController.shake(0.12, 0.35)
 						end
 					elseif what == "bounce" or what == "down" then
-						AudioController.playSpec(
-							IMPACT.clank,
-							at,
-							{ pitch = if what == "down" then 0.8 else 1 }
-						)
+						-- Lane B's own bounce and knockdown (2026-11-23)
+						AudioController.playSpec(if what == "down" then IMPACT.down else IMPACT.bounce, at)
 					end
 				end
 			end
 		elseif kind == TELL then
 			-- {21, e, x,y,z, t, heroId}: a plain strike winds up; the glint only when it is coming at you (EL 839)
 			EnemyRenderer.tell(ev[2], ev[6], ev[7] == player.UserId)
+			if ev[7] == player.UserId then
+				-- the wind-up's whine and glint, only for the blow coming at you (Lane B's own, 2026-11-23)
+				AudioController.playSpec(
+					IMPACT.tell,
+					EnemyRenderer.position(ev[2]) or Vector3.new(ev[3], ev[4], ev[5])
+				)
+			end
 		elseif kind == WARN then
 			CombatFx.warn(Vector3.new(ev[3], ev[4], ev[5]), ev[6], ev[7], ev[8], ev[9])
 		elseif kind == SLAM then

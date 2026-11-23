@@ -2667,6 +2667,10 @@ return {
 	-- "i dont want the player to keep anything about their avatar"): heroes wear only our clothes, faces, hair
 	-- and gear. Kept as a switch.
 	avatar = { on = false },
+	-- (EL 893, nate 2026-11-23: "maybe jsut give player god mode during character creation") while the creator is
+	-- open the hero takes no damage and robots lose it; an edit's god mode ends when the device closes the creator,
+	-- on a cast, or after `maxSeconds` (a new hero's creator scene keeps it until PLAY)
+	safe = { maxSeconds = 600 },
 	-- heroes stand on Roblox's own default blocky R15 body (HeroBody.robloxBody; nate's 2026-11-18 playtest: our
 	-- Blender body's clothing UVs made every Shirt and Pants look wrong). false = the Blender hero body.
 	robloxBody = true,

@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -248,6 +249,53 @@ end
 -- Start a segment's move from where the body is now. Not yet (false) while the body is far from the move's start:
 -- a beat that begins in a new place (the first roof, the subway) waits for the server's placing to arrive, so no
 -- move ever flies the hero across the map (the beat's stuck timer still holds)
+-- (EL 892, nate 2026-11-23: "the character just walks through walls") the directed moves fly the body through
+-- everything, so a street car, a knocked barrier or a roof's water tank stood in its way: the feet now ride up
+-- over whatever solid thing is under them (a ray down from `look` studs above, past the hero, the prologue's own
+-- people and the robots), up to Q.over.lift studs, eased so it reads as a vault, not a snap. Returns a function
+-- of the authored feet point that gives the feet's height for this frame.
+local overParams = RaycastParams.new()
+overParams.FilterType = Enum.RaycastFilterType.Exclude
+overParams.RespectCanCollide = true
+local function overProps(): ({ number }) -> number
+	local O = Q.over
+	local lift = 0
+	local last = os.clock()
+	local skip: { Instance } = {}
+	if player.Character then
+		table.insert(skip, player.Character)
+	end
+	for _, name in { "Prologue", "Enemies", "Citizens" } do
+		local f = Workspace:FindFirstChild(name)
+		if f then
+			table.insert(skip, f)
+		end
+	end
+	overParams.FilterDescendantsInstances = skip
+	return function(p: { number }): number
+		local now = os.clock()
+		local dt = math.min(now - last, 0.1)
+		last = now
+		local want = 0
+		if O then
+			local top = Vector3.new(p[1], p[2] + O.look, p[3])
+			local hit = Workspace:Raycast(top, Vector3.new(0, -(O.look + 0.5), 0), overParams)
+			if hit then
+				local h = hit.Position.Y - p[2]
+				if h > 0.3 and h <= O.lift then
+					want = h
+				end
+			end
+			if want > lift then
+				lift = math.min(want, lift + O.rise * dt)
+			else
+				lift = math.max(want, lift - O.fall * dt)
+			end
+		end
+		return p[2] + lift
+	end
+end
+
 local function startMove(seg: PrologueCine.Seg): boolean
 	local f = feet()
 	if not f then
@@ -274,18 +322,19 @@ local function startMove(seg: PrologueCine.Seg): boolean
 		return true
 	end
 	local at: (number) -> Vector3
+	local over = overProps()
 	if seg.move == "run" and seg.path then
 		local path = table.clone(seg.path)
 		path[1] = here -- from where the body is (a roll or a cut left it a little off the path)
 		at = function(u: number): Vector3
 			local p = PrologueCine.runAt(path, u)
-			return Vector3.new(p[1], p[2] + up, p[3])
+			return Vector3.new(p[1], over(p) + up, p[3])
 		end
 	else
 		local to, height = seg.to, seg.height or 0
 		at = function(u: number): Vector3
 			local p = PrologueCine.arcAt(here, to, height, u)
-			return Vector3.new(p[1], p[2] + up, p[3])
+			return Vector3.new(p[1], over(p) + up, p[3])
 		end
 	end
 	setGroups(true)

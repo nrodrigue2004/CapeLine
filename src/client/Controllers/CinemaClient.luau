@@ -194,6 +194,43 @@ end
 
 -- Play a scene. A server beat starts at once; a device-started one waits for a safe moment (up to
 -- Config.Cinema.safe.waitSeconds). Returns whether it started now, and why not.
+-- (EL 891, nate 2026-11-23: "cutscenes dont show characters a good bit of the time") the world streams round the
+-- hero, not the camera, so a shot of a speaker, a giver or a villain past the streaming radius showed an empty
+-- street. Each shot's look point and camera spot further than `near` studs from the hero is asked to stream in
+-- (at most `max` a scene; Config.Cinema.stream)
+local function streamShots(scene: Scene)
+	local C = Config.Cinema.stream
+	local r = root()
+	local lp = Players.LocalPlayer
+	if not C or not r or not lp then
+		return
+	end
+	local here = r.Position
+	local asked: { Vector3 } = {}
+	local function want(p: { number }?)
+		if not p or #asked >= C.max then
+			return
+		end
+		local v = Vector3.new(p[1], p[2], p[3])
+		if (v - here).Magnitude < C.near then
+			return
+		end
+		for _, a in asked do
+			if (a - v).Magnitude < C.near * 0.5 then
+				return
+			end
+		end
+		table.insert(asked, v)
+		task.spawn(pcall, lp.RequestStreamAroundAsync, lp, v, C.timeout)
+	end
+	for _, shot in scene.shots do
+		want(shot.at)
+		want(shot.center)
+		want(shot.at2)
+		want(shot.from)
+	end
+end
+
 function CinemaClient.play(scene: Scene): (boolean, string?)
 	local cur = CinemaClient.current
 	if cur and cur.owner == scene.owner and cur.key == scene.key then
@@ -222,6 +259,7 @@ function CinemaClient.play(scene: Scene): (boolean, string?)
 	scene.startedAt = os.clock()
 	CinemaClient.current = scene
 	setCamera(wantsCam, scene.free)
+	streamShots(scene)
 	CinemaClient.Changed:Fire(scene)
 	return true, nil
 end

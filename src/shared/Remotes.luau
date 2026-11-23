@@ -312,6 +312,9 @@ local Remotes: { [string]: RemoteDef } = {
 		burst = 3,
 	},
 	HeroSelect = { dir = "C2S", schema = { n(1, 10) }, rate = 0.2, burst = 2 }, -- a character slot (new = create)
+	-- (EL 893, nate 2026-11-23: "im getting attacked in the character creator") the creator closed on this device:
+	-- its god mode ends (CreatorService)
+	CreatorShut = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
 	CreatorOpen = { dir = "S2C" }, -- { mode = "create" | "edit" | "first", side, classIdx, hq, origin }: open it
 	CreatorResult = { dir = "S2C" }, -- { ok, reason }
 	LookSave = { dir = "C2S", schema = { n(1, 4) }, rate = 1, burst = 2 }, -- save the look on mannequin n (HQ)

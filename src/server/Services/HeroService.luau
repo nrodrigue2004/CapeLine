@@ -106,6 +106,7 @@ export type Hero = {
 	gadget: string?,
 	luckyCount: number, -- Lucky Strike: every 8th hit
 	traveling: boolean, -- on a fast-travel flight: untargetable (BeaconService)
+	creatorSafe: number?, -- (EL 893) god mode in the character creator until this os.clock() (CreatorService.open)
 	travelRoute: { from: Vector3, to: Vector3 }?, -- the fast-travel arc it flies (MoveGuard; gap polish 2026-11-19)
 	placedAt: number?, -- when SafehouseService.place last moved the body (a fast travel in the air does not land)
 	raise: number?, -- H4: a sidekick's level inside a mission pocket (MissionService.setRaise)
@@ -693,12 +694,29 @@ end
 -- (hero, source): set by CombatService; every hit a hero takes (after a dodge) is remembered for Echo Shot (Mimic)
 HeroService.echoHook = nil :: ((Hero, any) -> ())?
 
+-- (EL 893) Is the hero in the character creator's god mode? The creator scene of a new hero always is; an edit
+-- lasts until the device closes it, a cast, or its time runs out
+function HeroService.creatorSafe(hero: Hero, now: number?): boolean
+	if hero.scene == "creator" then
+		return true
+	end
+	local untilT = hero.creatorSafe
+	if untilT and (now or os.clock()) < untilT then
+		return true
+	end
+	hero.creatorSafe = nil
+	return false
+end
+
 -- All damage to heroes goes through here (enemy shots and slams now, PvP from M8)
 function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if not hero.alive or amount <= 0 or hero.traveling then
 		return 0
 	end
 	local now = os.clock()
+	if HeroService.creatorSafe(hero, now) then
+		return 0 -- in the character creator: god mode (EL 893, CreatorService.open)
+	end
 	-- move-2: an Acrobat's flip (MoveFlip, the server's own window) dodges every attack (not falls, fields' ticks
 	-- from no one, or story damage)
 	if
@@ -1197,7 +1215,10 @@ function HeroService.simHeroes(): { any }
 			local e = entryFor(hero.id)
 			e.x, e.y, e.z = pos.X, pos.Y, pos.Z
 			-- a hidden hero (Smoke Bomb, Shadow Step) is lost by every robot until it shows again
-			e.alive = hero.alive and not hero.traveling and not Status.has(hero.status, "hidden", now)
+			e.alive = hero.alive
+				and not hero.traveling
+				and not Status.has(hero.status, "hidden", now)
+				and not HeroService.creatorSafe(hero, now) -- in the character creator (EL 893)
 			e.lx, e.lz = lx, lz
 			e.scene = hero.scene -- the opening or a mission: no ambient robots spawn around them
 			-- the prologue: alone with its own story's robots (EnemySim's solo rule); a private mission run's hero with

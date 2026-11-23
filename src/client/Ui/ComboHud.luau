@@ -4,7 +4,7 @@
 -- big comic count ("12 HITS") sits at the right edge, a little over the middle (clear of the move stick, the action
 -- buttons at the bottom right and the radar at the top right on a phone), popping on each hit and turning hotter as
 -- it climbs; each tier's word ("NICE!", "GREAT!", "SUPER!"...) stamps in once under it with the crit sound row
--- (PLACEHOLDER SOUND for Lane B: Juice "crit"). A bar under the count runs down the window; the counter fades when
+-- (its own stamp sound, Config.Audio.impact.stamp). A bar under the count runs down the window; the counter fades when
 -- the chain drops. Cosmetic only: the server never counts it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +19,7 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local Kit = require(script.Parent.Kit)
 local Controllers = script.Parent.Parent.Controllers
 local CombatClient = require(Controllers.CombatClient)
-local Juice = require(script.Parent.Parent.Fx.Juice)
+local AudioController = require(Controllers.AudioController)
 
 local ComboHud = {}
 
@@ -72,7 +72,7 @@ local function onCombo(count: number, word: string?, cls: string?)
 			TextTransparency = 1,
 			Rotation = 0,
 		}):Play()
-		Juice.fire("crit", nil, { mine = true }) -- PLACEHOLDER SOUND (Lane B): the tier stamp reuses the crit row
+		AudioController.playSpec(Config.Audio.impact.stamp, nil) -- the tier stamp (Lane B's own sound, 2026-11-23)
 	end
 end
 
