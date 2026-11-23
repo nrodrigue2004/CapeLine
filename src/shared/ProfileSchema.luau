@@ -20,7 +20,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 19
+ProfileSchema.VERSION = 20
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -188,7 +188,7 @@ function ProfileSchema.newCharacter(side: string?, classId: string?): { [string]
 			missions = 0,
 			pinned = 0,
 			perks = 0,
-			heroic = 0, -- Heroic replays cleared (save v19; bit n - 1 like missions; Shared.HeroicRules)
+			heroic = 0, -- Heroic replays cleared (save v20; bit n - 1 like missions; Shared.HeroicRules)
 		},
 		-- side quests (lore step 10, Shared.SideQuestPlan): at[chain id] = the current step of a chain in
 		-- progress; done = chains finished (bit = the chain's Config.SideQuests bit); retired = the 8 arcs before
@@ -637,7 +637,7 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 			end
 		end
 	end,
-	[19] = function(p)
+	[20] = function(p)
 		-- Heroic replays (missions lane, 2026-11-22; Config.Heroic.story): every hero's story gets its Heroic clear
 		-- bits, none cleared yet. repair() clamps them inside the missions' room.
 		if type(p.characters) ~= "table" then

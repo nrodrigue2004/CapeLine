@@ -1,5 +1,5 @@
 -- Heroic replays (missions lane, 2026-11-22; nate 2026-11-19: "Heroic replays of every mission (tougher robots,
--- better gear, finisher badge)"): the rules (Shared.HeroicRules story*), the loot sources, the save (v19), the
+-- better gear, finisher badge)"): the rules (Shared.HeroicRules story*), the loot sources, the save (v20), the
 -- remotes, the badges and titles. Run by tests/run.luau (ONLY="Heroic" runs this file); the Missions walk plays
 -- every mission on Heroic on the real MissionService.
 
@@ -98,8 +98,8 @@ return function(T: any)
 		check(#S.missions == 18, "18 story missions")
 	end)
 
-	test("Heroic: save v19 adds the Heroic bits and keeps them inside the room", function()
-		check(ProfileSchema.VERSION >= 19, "save v19")
+	test("Heroic: save v20 adds the Heroic bits and keeps them inside the room", function()
+		check(ProfileSchema.VERSION >= 20, "save v20")
 		local fresh = ProfileSchema.default()
 		local c = ProfileSchema.active(fresh) or ProfileSchema.newCharacter("hero")
 		check(c.story.heroic == 0, "a new hero has none")
