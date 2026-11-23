@@ -23,7 +23,12 @@
 -- PreSimulation, after the Animator, blended from what the Animator
 -- set (or from rest where it set nothing). Transform is local to each device, so every device animates
 -- everyone it can see; heroes past HeroAnim.range are left alone, past nearRange they update every other frame.
--- PLACEHOLDER ANIMATION: hand-keyed poses (HeroAnim, HeroMoves) until real animations.
+-- * tracks (Everything Left 204, 205, 206, 2026-11-23): a clip with an uploaded Animation (Config.AnimIds, Shared
+--   .AnimTracks) plays through your hero's Animator instead of its code pose: the mode pose as a full-body track, a
+--   held state or an action on the upper body (the legs and the Root stay the code layer so the stride and the
+--   flight pitch carry on). Your tracks replicate to every device, which spots them by id and skips that layer's code
+--   pose; until a track has loaded (or when it never does, or the id is 0) the code pose plays, as before.
+-- PLACEHOLDER ANIMATION: hand-keyed poses (HeroAnim, HeroMoves), baked and polished into the uploaded tracks.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -40,6 +45,7 @@ local RigJoints = require(Shared:WaitForChild("RigJoints"))
 local CarryPose = require(Shared:WaitForChild("CarryPose"))
 local StealthAnim = require(Shared:WaitForChild("StealthAnim"))
 local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
+local AnimTracks = require(Shared:WaitForChild("AnimTracks"))
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
 
@@ -48,6 +54,13 @@ local HeroAnimator = {}
 local player = Players.LocalPlayer
 local IDENTITY = CFrame.identity
 local RAD = math.rad
+
+-- the uploaded tracks (Shared.AnimTracks): ids by clip, each clip's mask, and clip by id for others' tracks
+local ANIM_IDS: { [string]: number } = (Config.AnimIds and Config.AnimIds.ids) or {}
+local MASKS = AnimTracks.masks(HeroAnim)
+local BY_ID = AnimTracks.byId(ANIM_IDS)
+local TRACKS_ON = AnimTracks.any(ANIM_IDS)
+local UPPER = AnimTracks.UPPER
 
 type Action = {
 	clip: string,
@@ -95,6 +108,18 @@ type Rig = {
 	posed: { [string]: { number } }?,
 	posedUntil: number,
 	posedW: number,
+	-- the uploaded tracks: yours (loaded through your Animator) or, on another hero, the clips its replicated
+	-- tracks play now (present)
+	tracks: { [string]: any },
+	modeTrack: AnimationTrack?,
+	modeFromLive: boolean,
+	stateTrack: AnimationTrack?,
+	stateTrackClip: string?,
+	actTrack: AnimationTrack?,
+	actTrackFor: Action?,
+	actFading: boolean,
+	stateFading: boolean,
+	present: { [string]: boolean },
 }
 
 local rigs: { [Player]: Rig } = {}
@@ -176,6 +201,16 @@ local function rigOf(p: Player): Rig?
 		posed = nil,
 		posedUntil = 0,
 		posedW = 0,
+		tracks = {},
+		modeTrack = nil,
+		modeFromLive = false,
+		stateTrack = nil,
+		stateTrackClip = nil,
+		actTrack = nil,
+		actTrackFor = nil,
+		actFading = false,
+		stateFading = false,
+		present = {},
 	}
 	local kinds = {}
 	for _, j in motors do
@@ -200,6 +235,102 @@ local function toCFrame(a: { number }): CFrame
 		cf = CFrame.new(0, a[4], 0) * cf
 	end
 	return cf
+end
+
+-- Your hero's track for a clip in a layer ("mode", "state", "action"), loaded once through the Animator; nil when the
+-- clip has no id, its mask does not fit the layer, the hero is someone else's (their own device plays theirs) or the
+-- load failed (the code pose plays)
+local function trackFor(r: Rig, p: Player, layer: string, clip: string?): AnimationTrack?
+	if not TRACKS_ON or p ~= player or not clip then
+		return nil
+	end
+	local id = AnimTracks.use(ANIM_IDS, MASKS, layer, clip)
+	if id == 0 then
+		return nil
+	end
+	local key = layer .. ":" .. clip
+	local have = r.tracks[key]
+	if have ~= nil then
+		return if have == false then nil else have
+	end
+	local animator = r.hum and r.hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return nil
+	end
+	local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://" .. id
+	local ok, track = pcall(function()
+		return (animator :: Animator):LoadAnimation(anim)
+	end)
+	if not ok or not track then
+		r.tracks[key] = false
+		return nil
+	end
+	local prio = (Enum.AnimationPriority :: any)[AnimTracks.PRIORITY[layer]]
+	pcall(function()
+		track.Priority = prio
+		track.Looped = HeroAnim.loops(clip)
+	end)
+	r.tracks[key] = track
+	return track
+end
+
+-- a track that has loaded (an Animation that never loads keeps a length of 0: the code pose stays)
+local function loaded(t: AnimationTrack?): boolean
+	return t ~= nil and t.Length > 0
+end
+
+-- a loaded track still on (playing, or fading out because we stopped it): one that ran out by itself (a slow frame
+-- past a one-shot's end) hands back to the code pose, which holds the clip's last key
+local function driving(t: AnimationTrack?, fading: boolean): boolean
+	return loaded(t) and ((t :: AnimationTrack).IsPlaying or fading)
+end
+
+local function stopTrack(t: AnimationTrack?, fade: number)
+	if t then
+		pcall(function()
+			t:Stop(fade)
+		end)
+	end
+end
+
+local function playTrack(t: AnimationTrack?, fade: number)
+	if t then
+		pcall(function()
+			t:Play(fade, 1, HeroAnimator.timeScale)
+		end)
+	end
+end
+
+-- a track's speed: the slow-mo finisher's, 0 while held (a hit-stop) or once a one-shot reaches its end (it holds the
+-- last frame like the code clip does, for a windup or a held state longer than the clip)
+local function pace(t: AnimationTrack?, held: boolean)
+	if not t or t.Length <= 0 then
+		return
+	end
+	local want = HeroAnimator.timeScale
+	if held or (not t.Looped and t.TimePosition >= t.Length - 0.04) then
+		want = 0
+	end
+	if t.Speed ~= want then
+		t:AdjustSpeed(want)
+	end
+end
+
+-- another hero's replicated tracks: the clips they play now (their device loaded them; nothing loads here)
+local function scanPresent(r: Rig)
+	table.clear(r.present)
+	local animator = r.hum and r.hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	for _, t in (animator :: Animator):GetPlayingAnimationTracks() do
+		local anim = t.Animation
+		local clip = anim and BY_ID[AnimTracks.parseId(anim.AnimationId)]
+		if clip and t.Length > 0 then
+			r.present[clip] = true
+		end
+	end
 end
 
 -- your display mode: MoveController's, with a zip or launch arc and swimming told apart (the MoveMode you send)
@@ -263,7 +394,21 @@ function HeroAnimator.play(p: Player?, clip: string, dur: number?, soft: boolean
 	if soft and busy(r, now) then
 		return
 	end
-	r.action = { clip = clip, start = now, dur = dur or HeroAnim.CLIPS[clip].dur, soft = soft }
+	local a: Action = { clip = clip, start = now, dur = dur or HeroAnim.CLIPS[clip].dur, soft = soft }
+	r.action = a
+	-- its uploaded track (yours): the last one fades out, this one in
+	if TRACKS_ON and p == player then
+		stopTrack(r.actTrack, HeroAnim.fadeOut)
+		local t = trackFor(r, p :: Player, "action", clip)
+		r.actTrack, r.actTrackFor = t, if t then a else nil
+		r.actFading = false
+		if t then
+			pcall(function()
+				t.TimePosition = 0
+			end)
+			playTrack(t, HeroAnim.fadeIn)
+		end
+	end
 end
 
 -- the action a hero plays now (TetherFx swings the whip, yo-yo and rope dart lines along it): clip, time, length
@@ -374,6 +519,8 @@ function HeroAnimator.stopAction(p: Player?)
 	local r = p and rigs[p]
 	if r then
 		r.action = nil
+		stopTrack(r.actTrack, HeroAnim.fadeOut)
+		r.actTrack, r.actTrackFor = nil, nil
 	end
 end
 
@@ -541,9 +688,24 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 	if p == player and HeroAnimator.cineMode and HeroAnim.CLIPS[HeroAnimator.cineMode :: string] then
 		want = HeroAnimator.cineMode -- the prologue's directed move (prologue-cine): its own pose, not the mode's
 	end
-	if want ~= r.modeTo then
-		r.modeFrom, r.modeTo, r.modeFromAt, r.modeAt = r.modeTo, want, r.modeAt, now
+	local own = TRACKS_ON and p == player
+	if TRACKS_ON and not own then
+		scanPresent(r)
 	end
+	if want ~= r.modeTo then
+		local wasLive = if own then loaded(r.modeTrack) else (r.modeTo ~= nil and r.present[r.modeTo] == true)
+		r.modeFrom, r.modeTo, r.modeFromAt, r.modeAt = r.modeTo, want, r.modeAt, now
+		r.modeFromLive = wasLive
+		if own then
+			stopTrack(r.modeTrack, HeroAnim.modeBlend)
+			r.modeTrack = trackFor(r, p, "mode", want)
+			playTrack(r.modeTrack, HeroAnim.modeBlend)
+		end
+	end
+	-- which layers a track drives now (their code poses are skipped; nil clip names never are)
+	local toLive = r.modeTo ~= nil
+		and (if own then driving(r.modeTrack, false) else TRACKS_ON and r.present[r.modeTo :: string] == true)
+	local fromLive = r.modeFrom ~= nil and r.modeFromLive
 	local wTo = math.clamp((now - r.modeAt) / HeroAnim.modeBlend, 0, 1)
 	if wTo >= 1 then
 		r.modeFrom = nil
@@ -552,10 +714,10 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 	-- a one-shot mode clip (the flip, the vault, a bound) plays from its own start; a looping one runs on the clock
 	-- (2026-11-23, nate: "the ctrl flip isnt even a flip": the flip was read at the clock's time, always past its end,
 	-- so it showed its last key, a whole turn back to upright, and never turned at all)
-	local from = if r.modeFrom
+	local from = if r.modeFrom and not fromLive
 		then HeroAnim.sample(r.modeFrom, HeroAnim.modeTime(r.modeFrom, clipNow, now - (r.modeFromAt or 0)))
 		else nil
-	local to = if r.modeTo
+	local to = if r.modeTo and not toLive
 		then HeroAnim.sample(r.modeTo, HeroAnim.modeTime(r.modeTo, clipNow, now - r.modeAt))
 		else nil
 	-- the held state (guard, carry, charge-up, revive...) fades in and out like the stance, and hides it
@@ -567,6 +729,32 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		r.stateClip = stateWant
 	end
 	r.stateW = if stateWant then math.min(1, r.stateW + fade) else math.max(0, r.stateW - fade)
+	if own then
+		local st = r.stateTrack
+		if stateWant and (stateWant ~= r.stateTrackClip or r.stateFading) then
+			-- a new held state (or the same again): the last one fades out, this one in
+			stopTrack(st, HeroAnim.holdBlend)
+			r.stateTrackClip = stateWant
+			r.stateTrack = trackFor(r, p, "state", stateWant)
+			r.stateFading = false
+			if r.stateTrack then
+				pcall(function()
+					(r.stateTrack :: AnimationTrack).TimePosition = 0
+				end)
+			end
+			playTrack(r.stateTrack, HeroAnim.holdBlend)
+		elseif not stateWant and st and not r.stateFading then
+			-- the state ends: its track fades out with the code fade (the clip name stays for the fade)
+			stopTrack(st, HeroAnim.holdBlend)
+			r.stateFading = true
+		end
+	end
+	local stLive = r.stateClip ~= nil
+		and (
+			if own
+				then r.stateTrackClip == r.stateClip and driving(r.stateTrack, r.stateFading)
+				else TRACKS_ON and r.present[r.stateClip :: string] == true
+		)
 	local state = if r.stateW > 0 and r.stateClip
 		then HeroAnim.sample(r.stateClip :: string, clipNow)
 		else nil
@@ -592,10 +780,40 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		wAct = HeroAnim.actionWeight(t, a.dur)
 		if wAct <= 0 and t >= a.dur then
 			r.action = nil
+			if own and r.actTrackFor == a then
+				stopTrack(r.actTrack, 0)
+				r.actTrack, r.actTrackFor = nil, nil
+			end
 		else
 			act = HeroAnim.sample(a.clip, t)
+			if own and r.actTrackFor == a then
+				-- the track ends with the action's fade out (a channel or windup longer than the clip loops or holds)
+				if
+					t >= a.dur - HeroAnim.fadeOut
+					and not r.actFading
+					and r.actTrack
+					and r.actTrack.IsPlaying
+				then
+					stopTrack(r.actTrack, HeroAnim.fadeOut)
+					r.actFading = true
+				end
+				pace(r.actTrack, a.holdUntil ~= nil and now < a.holdUntil)
+			end
 		end
 	end
+	if own then
+		pace(r.modeTrack, false)
+		pace(r.stateTrack, false)
+	end
+	local acLive = act ~= nil
+		and a ~= nil
+		and (
+			if own
+				then r.actTrackFor == a and driving(r.actTrack, r.actFading)
+				else TRACKS_ON and r.present[(a :: Action).clip] == true
+		)
+	local actJoints = if acLive and a then HeroAnim.CLIPS[a.clip].joints else nil
+	local stJoints = if stLive and r.stateClip then HeroAnim.CLIPS[r.stateClip :: string].joints else nil
 	-- a cast that leaves the legs alone, cast standing still: the feet set and the knees bend under it, so the
 	-- whole body moves (a running hero keeps the Animator's stride)
 	local brace = if act
@@ -624,8 +842,11 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		local st = state and state[name]
 		local br = brace and brace[name]
 		local ep = posed and posed[name]
+		-- this joint's action or state comes from its track (the Animator set it: base below)
+		local acT = actJoints ~= nil and UPPER[name] == true and actJoints[name] ~= nil
+		local stT = stJoints ~= nil and r.stateW > 0 and UPPER[name] == true and stJoints[name] ~= nil
 		local last = r.written[motor]
-		if f or tt or ac or hd or st or br or ep then
+		if f or tt or ac or hd or st or br or ep or acT or stT then
 			-- what the Animator set this frame, or rest if it left our last pose in place
 			local base = motor.Transform
 			if last and base == last then
@@ -646,13 +867,17 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 				st = st and HeroAnim.upperRoot(st)
 				ac = ac and HeroAnim.upperRoot(ac)
 			end
-			if st and lw > 0 then
+			if stT then
+				out = out:Lerp(base, r.stateW) -- the state's track, over the code layers under it
+			elseif st and lw > 0 then
 				out = out:Lerp(toCFrame(st), r.stateW * lw)
 			end
 			if br then
 				out = out:Lerp(toCFrame(br), wAct)
 			end
-			if ac and lw > 0 then
+			if acT then
+				out = out:Lerp(base, wAct) -- the action's track
+			elseif ac and lw > 0 then
 				out = out:Lerp(toCFrame(ac), wAct * lw)
 			end
 			if ep then
@@ -713,8 +938,30 @@ local function update()
 	end
 end
 
+-- fetch every uploaded Animation in the background once, so a first cast or take-off plays its track, not the code
+-- pose while it loads
+local function preload()
+	if not TRACKS_ON then
+		return
+	end
+	task.delay(4, function()
+		local list = {}
+		for _, id in ANIM_IDS do
+			if type(id) == "number" and id > 0 then
+				local anim = Instance.new("Animation")
+				anim.AnimationId = "rbxassetid://" .. id
+				table.insert(list, anim)
+			end
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end)
+	end)
+end
+
 function HeroAnimator.init()
 	RunService.PreSimulation:Connect(FrameProf.wrap("HeroAnimator", update))
+	preload()
 	-- the two-handed weapon copies (HeroAnim.warm): one solved a frame after load, so no first swing waits
 	local warming: RBXScriptConnection? = nil
 	warming = RunService.Heartbeat:Connect(function()
