@@ -56,7 +56,7 @@ local actView: number? = nil -- WP11: the STORY tab's act (nil: the act the hero
 local heroicPick: { [number]: boolean } = {}
 local HEROIC = Config.Heroic.story
 local tabButtons: { [string]: TextButton } = {}
--- two rows (a phone fits four or five tabs a row; side-content added LORE to the first)
+-- two rows (a phone fits five or six tabs a row; side-content added LORE to the first, jobs joined it)
 local TABS = {
 	{
 		{ "story", "STORY" },
@@ -64,6 +64,8 @@ local TABS = {
 		{ "lore", "LORE" },
 		{ "rep", "REP" },
 		{ "perks", "PERKS" },
+		{ "jobs", Config.Jobs.text.tab }, -- Everything Left 492 (Lane B phone pass 2026-11-23: joined the first row,
+		-- so the tabs take two rows, not three, and the page keeps its room on a phone)
 	},
 	{
 		{ "goals", "GOALS" },
@@ -71,9 +73,6 @@ local TABS = {
 		{ "badges", "BADGES" },
 		{ "mentor", "MENTOR" },
 		{ "showdown", "SHOWDOWN" },
-	},
-	{
-		{ "jobs", Config.Jobs.text.tab }, -- Everything Left 492
 	},
 }
 -- the tabs drawn from another screen's data (each asks its server for it when it opens)

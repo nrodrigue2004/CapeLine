@@ -180,6 +180,15 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: a pack card names its count and a few pieces, not the whole list (phones)", function()
+		local fs = require("@lune/fs")
+		local src = fs.readFile("src/client/Ui/ShopHud.luau")
+		check(string.find(src, '"%d PIECES: %s"', 1, true) ~= nil, "the count leads")
+		check(
+			string.find(src, "if Kit.compact() then 3 else 6", 1, true) ~= nil,
+			"3 names on a phone, 6 elsewhere"
+		)
+	end)
 	test("Polish B: a jump of several levels names every skipped unlock", function()
 		local Progress = require("../src/shared/Progress")
 		local all = {}

@@ -1432,3 +1432,4 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 polish pass 2: the Crater's +50% Renown needs the hero flagged; a safe hero never holds a control point; control pay caps are by user id; incidents, contract sites and event anchors are never in a PvP zone.
 - 2026-11-23 polish pass 2: a Downed mission member stands up (revive health and grace, no helper Renown) when a scene, talk or choice step starts; a fast travel sets a carried citizen down; open-world squads spawn 10 studs clear of heroes.
 - 2026-11-23 Lane B: a multi-level jump sends Toast levelUp `from` (EconomyService.addRenown) and the one banner and level badge list every unlock past it (Progress.unlocksBetween) with the summed skill points; still one popup.
+- 2026-11-23 Lane B phone pass: shop pack cards show the piece count and 3 names on a phone (6 elsewhere) then +N more; the Journal's 11 tabs sit in two rows (6 + 5).

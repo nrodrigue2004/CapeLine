@@ -98,7 +98,14 @@ local function itemText(key: string, row: any, kind: string?): (string, string, 
 		for _, p in CreatorRules.packPieces(Config, row.pack) do
 			table.insert(names, p.name)
 		end
-		return string.upper(pk.name), table.concat(names, ", "), rgb(pk.color)
+		-- (Lane B phone pass 2026-11-23) the count, then a few names: the whole list ran off a phone's card;
+		-- the picture and the preview show the rest
+		local shown = if Kit.compact() then 3 else 6
+		local list = table.concat(table.move(names, 1, math.min(shown, #names), 1, {}), ", ")
+		if #names > shown then
+			list ..= string.format(" +%d more", #names - shown)
+		end
+		return string.upper(pk.name), string.format("%d PIECES: %s", #names, list), rgb(pk.color)
 	elseif kind == "tint" then
 		local t = S.tints[row.tint]
 		return string.upper(t.name) .. " EFFECTS", "A colour over every power effect", rgb(t.color)
