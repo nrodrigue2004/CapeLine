@@ -7,15 +7,23 @@
 -- 33%, the defeat collapse and the entrance. The Leviathan's gears, turbine and tide wheel turn all the time.
 -- Draw only: BossSim's hit boxes, shapes and times never change (the model's visual moves a few studs at most).
 -- Cheap: one BulkMoveTo for every piece; 60 Hz near on high, 30 Hz on low, less far away (QualityController).
+-- The joints pass (2026-11-23, EL 210): Shared.BossRig layers living joints over the clips: chains that curve and lag
+-- with follow-through (the Leviathan's four-link neck, the Maw's five-link tail, jaws, arms, wings, the umbrella),
+-- weight shifts on Rustjaw's steps, a sink into every wind-up and a recoil kick at the strike, hits that bend the
+-- segment they land on (BossAnim.hit), the defeat folding link by link, and breathing the chains follow. Its springs
+-- are budgeted by preset (Config.Cinema.boss.rig: fewer chain links on low).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local BossPose = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossPose"))
+local BossRig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossRig"))
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 
 local BossAnim = {}
+
+local RIG = Config.Cinema.boss.rig
 
 type Piece = { part: BasePart, seg: string, rest: CFrame }
 type Action = { clip: BossPose.Clip, start: number, w: number }
@@ -27,7 +35,7 @@ export type Anim = {
 	pieces: { Piece },
 	byPart: { [BasePart]: Piece },
 	actions: { Action },
-	attack: { id: string, start: number, warn: number, hazard: boolean, weak: boolean? }?,
+	attack: { id: string, start: number, warn: number, hazard: boolean, weak: boolean?, peak: number }?,
 	clock: number,
 	idleT: number,
 	walkW: number,
@@ -42,6 +50,10 @@ export type Anim = {
 	conns: { RBXScriptConnection },
 	dead: boolean,
 	holds: { [string]: { want: number, w: number } }, -- held poses (Doctor Drizzle's folded umbrella), eased in and out
+	joints: BossRig.State?, -- the living joints over the clips (Shared.BossRig)
+	preset: string, -- the preset its joint budget is for
+	deadAt: number?, -- when the defeat began (the chains fold from here)
+	lastRoot: CFrame, -- where its feet were drawn last (hits come in world space)
 }
 
 local function v3(t: { number }): Vector3
@@ -84,6 +96,10 @@ function BossAnim.attach(id: string, model: Model): Anim?
 		conns = {},
 		dead = false,
 		holds = {},
+		joints = nil,
+		preset = QualityController.name,
+		deadAt = nil,
+		lastRoot = root.CFrame,
 	}
 	local function add(p: Instance)
 		if not p:IsA("BasePart") or p == root or a.byPart[p] then
@@ -101,6 +117,22 @@ function BossAnim.attach(id: string, model: Model): Anim?
 	for _, p in model:GetChildren() do
 		add(p)
 	end
+	-- each segment's middle (its pieces' rest centres, studs from the feet): where a hit picks the segment it bends
+	local sums: { [string]: { number } } = {}
+	for _, piece in a.pieces do
+		local c = piece.rest.Position
+		local t = sums[piece.seg] or { 0, 0, 0, 0 }
+		t[1] += c.X
+		t[2] += c.Y
+		t[3] += c.Z
+		t[4] += 1
+		sums[piece.seg] = t
+	end
+	local centres: { [string]: { number } } = {}
+	for seg, t in sums do
+		centres[seg] = { t[1] / t[4], t[2] / t[4], t[3] / t[4] }
+	end
+	a.joints = BossRig.new(id, fit.rig, centres, RIG[a.preset] or RIG.medium)
 	-- a plate that breaks off (WorldFx moves it out of the model) stops following; a late part (the shield) joins
 	table.insert(a.conns, model.ChildAdded:Connect(add))
 	table.insert(
@@ -133,6 +165,7 @@ function BossAnim.play(a: Anim, name: string, delay: number?, weight: number?)
 		return
 	end
 	if name == "defeat" then
+		a.deadAt = a.clock + (delay or 0)
 		a.dead = true
 		a.attack = nil
 		table.clear(a.actions)
@@ -165,7 +198,24 @@ function BossAnim.attack(a: Anim, attackId: string, warn: number)
 			hazard = atk.hazard == true
 		end
 	end
-	a.attack = { id = attackId, start = a.clock, warn = warn, hazard = hazard, weak = false }
+	local timing = BossPose.timing(a.id, attackId, warn)
+	local peak = if timing and warn > 0 then timing.peak / warn else 0.6
+	a.attack = { id = attackId, start = a.clock, warn = warn, hazard = hazard, weak = false, peak = peak }
+	if a.joints then
+		BossRig.ready(a.joints)
+	end
+end
+
+-- A hit landed on the boss at `at` (world) pushed along `dir`: the segment it lands on bends away and springs back
+-- (a heavy hit or a crit bends it fully). Draw only.
+function BossAnim.hit(a: Anim, at: Vector3, dir: Vector3, heavy: boolean)
+	local j = a.joints
+	if not j or a.dead then
+		return
+	end
+	local p = a.lastRoot:PointToObjectSpace(at)
+	local d = a.lastRoot:VectorToObjectSpace(dir)
+	BossRig.hit(j, { p.X, p.Y, p.Z }, { d.X, d.Y, d.Z }, if heavy then RIG.heavy else RIG.hit, RIG.hitGap)
 end
 
 -- The strike arrived from the server: snap the clip to its hit if the client ran early or late
@@ -279,6 +329,38 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 			end
 		end
 	end
+	-- the living joints on top (Shared.BossRig): curves, lag, weight, anticipation, recoil, hits, the fold, breath
+	local j = a.joints
+	if j then
+		if a.preset ~= QualityController.name then
+			a.preset = QualityController.name
+			BossRig.setBudget(j, RIG[a.preset] or RIG.medium)
+		end
+		local windU, recoverT, peak = nil, nil, nil
+		local at = a.attack
+		if at then
+			local e = a.clock - at.start
+			if e < at.warn then
+				windU = math.clamp(e / math.max(at.warn, 1e-3), 0, 1)
+				peak = at.peak
+			else
+				recoverT = e - at.warn
+				BossRig.recoil(j, 1)
+			end
+		end
+		local walkU = if walk and walk.dur > 0 then (a.clock % walk.dur) / walk.dur else 0
+		BossRig.apply(j, pose, held, {
+			t = a.clock,
+			phase = a.phase,
+			busy = busy or #a.actions > 0,
+			walkW = a.walkW,
+			walkU = walkU,
+			windU = windU,
+			peak = peak,
+			recoverT = recoverT,
+			deadT = if a.deadAt and a.clock >= a.deadAt then a.clock - a.deadAt else nil,
+		})
+	end
 	-- the segments, parents first: each turns about its pivot in its parent's frame
 	local xf: { [string]: CFrame } = {}
 	local r = pose.Root
@@ -301,6 +383,7 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 	local parts, cfs = a.parts, a.cfs
 	table.clear(parts)
 	table.clear(cfs)
+	a.lastRoot = rootCF
 	table.insert(parts, a.root)
 	table.insert(cfs, rootCF)
 	for _, piece in a.pieces do

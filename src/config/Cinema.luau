@@ -1369,6 +1369,18 @@ return {
 		-- the solo check (tests/boss_cinema_test.luau): a mission boss at its mission's level takes one hero `min` to
 		-- `max` s at `power` x Power a second with `uptime` (Decisions 2026-11-20's model), less the openings' share
 		solo = { power = 1.8, uptime = 0.7, min = 40, max = 100 },
+		-- 7. the joints (EL 210, Shared.BossRig over Shared.BossPose, run by Fx.BossAnim): by preset, `links` springs
+		-- a chain runs (links past it follow rigidly but still curve, sway and fold), at most `springs` a boss,
+		-- sub-stepped every `step` s. A hit bends the segment it lands on with `hit` of its full push (heavy hits
+		-- and crits `heavy`), at most once every `hitGap` s a segment
+		rig = {
+			low = { links = 2, springs = 10, step = 1 / 30 },
+			medium = { links = 4, springs = 20, step = 1 / 45 },
+			high = { links = 8, springs = 40, step = 1 / 60 },
+			hit = 0.5,
+			heavy = 1,
+			hitGap = 0.12,
+		},
 	},
 
 	news = {

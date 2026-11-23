@@ -351,6 +351,15 @@ local function bossOf(id: number, at: Vector3): (boolean, boolean)
 	return false, false
 end
 
+-- CombatClient's hit on a boss: a world boss's (or the War-Frame's) joints bend where it lands (EL 210, Shared.BossRig);
+-- a mission boss's robot already recoils through EnemyRenderer.impact
+local function bossImpact(id: number, at: Vector3, dir: Vector3, heavy: boolean)
+	if bosses[id] or EnemyRenderer.cfgOf(id) then
+		return
+	end
+	WorldFx.bossHit(at, dir, heavy)
+end
+
 ---------------------------------------------------------------------------
 -- 4. The stagger
 ---------------------------------------------------------------------------
@@ -531,6 +540,7 @@ function BossFightFx.init()
 	folder.Name = "BossFightFx"
 	folder.Parent = Workspace
 	CombatClient.bossOf = bossOf
+	CombatClient.bossImpact = bossImpact
 	WorldClient.BossAttack:Connect(onAttack)
 	RunService.RenderStepped:Connect(FrameProf.wrap("BossFightFx", frame))
 end
