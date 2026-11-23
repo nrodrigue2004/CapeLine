@@ -84,6 +84,12 @@ return function(T: any)
 				end
 			end
 			check(n >= 5, "Framed, The Copy and Live's scenes have their cast")
+			local cc = fs.readFile("src/client/Controllers/CinemaClient.luau")
+			check(
+				string.find(cc, "if opts and opts.quiet then nil else def.lines", 1, true) ~= nil
+					and string.find(sh, "{ quiet = step.lines ~= nil", 1, true) ~= nil,
+				"a side quest step's scene keeps its stock lines out of the step's own (EL 894)"
+			)
 			local P = Config.Ui.popups
 			check(P.maxToasts == 1 and P.overCard == 0 and P.between > 0, "one popup at a time")
 		end

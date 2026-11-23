@@ -721,7 +721,8 @@ local function showTalk(t: { [string]: any })
 			end
 		end
 		if step.scene then
-			CinemaClient.playScene(step.scene)
+			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
+			CinemaClient.playScene(step.scene, { quiet = step.lines ~= nil and #step.lines > 0 })
 		end
 		return
 	end

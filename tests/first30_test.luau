@@ -575,6 +575,7 @@ return function(T: any)
 			local Popups = sim:require("Client.Ui.Popups")
 			sim:run("clear", function()
 				Popups.clearAll()
+				Popups.advance(Config.Ui.popups.between) -- (EL 895) the clear breath after the card
 			end)
 			frames(3)
 			for k = 1, MT.named + 1 do
