@@ -1481,10 +1481,12 @@ return function(T: any)
 				for _, b in sim:boxes() do
 					if b.screen.Name == "GuideHud" or b.screen.Name == "CinemaHud" then
 						shown[b.screen.Name] = true
+					elseif b.screen.Name == "CinemaBars" then
+						shown.CinemaHud = true -- the bars ride their own edge-to-edge screen (2026-11-23)
 					end
 				end
 				check(shown.GuideHud and shown.CinemaHud, d.name .. ": the bars and a subtitle are up")
-				local issues = sim:issues({ only = { CinemaHud = true, GuideHud = true } })
+				local issues = sim:issues({ only = { CinemaHud = true, CinemaBars = true, GuideHud = true } })
 				local bad = {}
 				for _, i in issues do
 					if string.find(i, "overlap", 1, true) or string.find(i, "off", 1, true) then

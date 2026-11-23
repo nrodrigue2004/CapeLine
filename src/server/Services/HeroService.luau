@@ -831,7 +831,7 @@ local function validLoadout(hero: Hero, l: any): AbilityRules.Loadout?
 end
 
 -- Copy a saved character onto the live hero (on join). Anything invalid falls back to the starter kit.
-function HeroService.applyProfile(hero: Hero, char: any, currency: any)
+local function applyProfileInner(hero: Hero, char: any, currency: any)
 	hero.lab = nil -- a wipe or a character switch ends the Studio Test Lab
 	hero.level = char.level
 	hero.xp = char.xp
@@ -899,6 +899,28 @@ function HeroService.applyProfile(hero: Hero, char: any, currency: any)
 	end
 	HeroService.refresh(hero)
 	HeroService.applyWalkSpeed(hero)
+end
+
+-- (nate's playtest 2026-11-23: side quests stuck on "Still loading", no damage dealt, huge damage taken) one bad
+-- field in a save must never leave the hero half-loaded for the whole session: on any error the hero is still
+-- marked loaded (with whatever was copied, the rest the starter kit's) and the error goes to the Studio error box
+function HeroService.applyProfile(hero: Hero, char: any, currency: any)
+	local ok, err = xpcall(applyProfileInner, debug.traceback, hero, char, currency)
+	if ok then
+		return
+	end
+	local text = "[Capeline] the saved hero failed to load: " .. tostring(err)
+	warn(text)
+	local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
+	if log then
+		log.Value = string.sub(log.Value .. text .. "\n", -3000)
+	end
+	hero.loaded = true
+	if hero.player then
+		hero.player:SetAttribute("HeroLoaded", true)
+	end
+	pcall(HeroService.refresh, hero)
+	pcall(HeroService.applyWalkSpeed, hero)
 end
 
 -- Write the live hero back into its saved character (before every save)

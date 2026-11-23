@@ -37,6 +37,18 @@ end
 
 local cache: { [any]: Pick | false } = setmetatable({}, { __mode = "k" }) :: any
 
+-- (nate's playtest 2026-11-23: "my attacks and powers arent making noise") an atlas this device could not load
+-- (AudioController's preload says Failure) is set down here: every row on it plays its built-in fallback instead of
+-- silence until it loads
+SoundPick.down = {} :: { [string]: boolean }
+
+function SoundPick.setDown(atlas: string, isDown: boolean)
+	if (SoundPick.down[atlas] == true) ~= isDown then
+		SoundPick.down[atlas] = if isDown then true else nil
+		table.clear(cache)
+	end
+end
+
 -- The row's recorded sound (atlas id and regions), or nil while it has none (fallback plays)
 function SoundPick.resolve(Config: any, row: any): Pick?
 	if type(row) ~= "table" or type(row.clip) ~= "string" then
@@ -51,7 +63,7 @@ function SoundPick.resolve(Config: any, row: any): Pick?
 	local Clips = Config.AudioClips
 	local regions, atlas, loop = SoundPick.variants(Clips, row.clip)
 	local id = atlas and Clips.atlases[atlas] or 0
-	if #regions == 0 or not atlas or id <= 0 then
+	if #regions == 0 or not atlas or id <= 0 or SoundPick.down[atlas] then
 		cache[row] = false
 		return nil
 	end
