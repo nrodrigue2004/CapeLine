@@ -5116,6 +5116,8 @@ test(
 					check(Config.Shop.packs[p.source.n or 0] ~= nil, p.name .. " pack")
 				elseif k == "pass" then -- H8: a Hero Pass season's costume set
 					check(Config.Pass.seasons[p.source.n or 0] ~= nil, p.name .. " pass season")
+				elseif k == "friends" then -- EL 484: sessions played with a Roblox friend
+					check((p.source.n or 0) >= 1 and (p.source.n or 0) <= 10, p.name .. " friend sessions")
 				else
 					check(
 						k == "free"
@@ -5326,6 +5328,34 @@ test(
 		check(CreatorRules.maxSlots(profile) == 4, "slot 4 bought")
 	end
 )
+
+test("EL 484: the Pair emblems unlock from sessions played with a Roblox friend", function()
+	local CreatorRules = require("../src/shared/CreatorRules")
+	local ProfileSchema = require("../src/shared/ProfileSchema")
+	local function pairs_(profile)
+		local got = {}
+		for _, p in CreatorRules.earned(Config, profile) do
+			if p.source.kind == "friends" then
+				table.insert(got, p.name)
+			end
+		end
+		table.sort(got)
+		return table.concat(got, ",")
+	end
+	local profile = ProfileSchema.default()
+	check(pairs_(profile) == "", "no friend sessions, no Pair")
+	profile.mmo.counts.friendSessions = 1
+	check(pairs_(profile) == "Pair", "one session: the bare Pair mark")
+	profile.mmo.counts.friendSessions = 3
+	check(pairs_(profile) == "Pair,Pair Badge", "three sessions: the badge too")
+	profile.mmo.counts.friendSessions = 5
+	check(pairs_(profile) == "Pair,Pair Badge,Pair Crest", "five sessions: the crest")
+	check(ProfileSchema.load(profile).mmo.counts.friendSessions == 5, "the count survives the save repair")
+	check(
+		Config.Creator.emblemArt.shapes.pair and Config.Creator.shapes.pair,
+		"the Pair mark is drawn and has a glyph"
+	)
+end)
 
 test(
 	"M9: play unlocks are account-wide and land once: levels, rep, Fame, bosses, missions, quests, Legacy",
@@ -7483,9 +7513,33 @@ test(
 		-- + the 16 anime pack pieces (2026-11-22: 4 masks, 4 headwear, 4 back, 2 arms, 2 neck) and 4 more catalog beards
 		-- + 4 printed suits (2026-11-22: web lines, checker, clouds, swirl)
 		-- + the last 3 catalog beards (2026-11-22, gaps54: 15 in all)
+		-- + the 3 Pair emblems (2026-11-22, EL 484: play with a friend)
+		-- + the Tidecaller suit, cape, mask and boots (2026-11-22, EL 453: Hero Pass season 2)
 		check(
-			count == 121 + 92 + 24 + 47 + 73 + 36 + 5 + 4 + 5 + 49 + 44 + 8 + 2 + 6 + 62 + 12 + 16 + 4 + 4 + 3,
-			"617 pieces beyond the first 146 (763 in all)"
+			count
+				== 121
+					+ 92
+					+ 24
+					+ 47
+					+ 73
+					+ 36
+					+ 5
+					+ 4
+					+ 5
+					+ 49
+					+ 44
+					+ 8
+					+ 2
+					+ 6
+					+ 62
+					+ 12
+					+ 16
+					+ 4
+					+ 4
+					+ 3
+					+ 3
+					+ 4,
+			"624 pieces beyond the first 146 (770 in all)"
 		)
 		-- every piece's unlock can actually be earned
 		for _, p in idx.list do
@@ -22728,10 +22782,13 @@ do
 		check(ShopRules.grant(C2, profile, "heroPass", "boundary", inS2), "the receipt grants")
 		check(profile.pass.season == 2 and profile.pass.paid, "set on the live season")
 		check(not PassRules.roll(profile.pass, 2) and profile.pass.paid, "the next roll keeps it")
-		-- no season 2 written: not sold off a stale season 1
+		-- no season 2 written: not sold off a stale season 1 (a config with season 1 only: the real one has 2)
+		local C1 = table.clone(Config)
+		C1.Pass = table.clone(P)
+		C1.Pass.seasons = { P.seasons[1] }
 		local p2 = ProfileSchema.default()
 		PassRules.roll(p2.pass, 1)
-		check(not ShopRules.available(Config, p2, "heroPass", inS2), "an ended season is not sold")
+		check(not ShopRules.available(C1, p2, "heroPass", inS2), "an ended season is not sold")
 		check(ShopRules.available(Config, p2, "heroPass", inS2 - P.weeks * 7 * 86400), "a live one is")
 	end)
 
@@ -23578,7 +23635,11 @@ end);
 -- the Mimic path (the Shapeshifter's third, 2026-11-21): ONLY="Mimic path"
 (require :: any)("./mimic_test")({ test = test, check = check, Config = Config });
 -- the Energy path (the Elemental's ninth, 2026-11-21): ONLY="Energy path"
-(require :: any)("./energy_test")({ test = test, check = check, Config = Config })
+(require :: any)("./energy_test")({ test = test, check = check, Config = Config });
+-- the city's hangouts (Everything Left 737, 2026-11-22): ONLY="Hangouts"
+(require :: any)("./hangout_test")({ test = test, check = check, Config = Config });
+-- Hero Pass season 2 and the v19 save (Everything Left 453, 2026-11-23): ONLY="Season 2"
+(require :: any)("./season2_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

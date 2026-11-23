@@ -464,4 +464,51 @@ return {
 			},
 		},
 	},
+	tide = {
+		triangles = 890,
+		pieces = {
+			{
+				mesh = "Cape_tide_Outer",
+				role = "p",
+				glow = false,
+				offset = { 0.000, -0.556, 0.776 },
+				size = { 2.713, 2.772, 0.522 },
+			},
+			{
+				mesh = "Cape_tide_Lining",
+				role = "s",
+				glow = false,
+				offset = { 0.000, -0.556, 0.764 },
+				size = { 2.713, 2.772, 0.522 },
+			},
+			{
+				mesh = "Cape_tide_Yoke",
+				role = "p",
+				glow = false,
+				offset = { 0.000, 0.744, -0.021 },
+				size = { 1.920, 0.311, 1.138 },
+			},
+			{
+				mesh = "Cape_tide_Clasps",
+				role = "white",
+				glow = false,
+				offset = { 0.000, 0.630, -0.560 },
+				size = { 1.693, 0.260, 0.060 },
+			},
+			{
+				mesh = "Cape_tide_Band",
+				role = "a",
+				glow = false,
+				offset = { 0.000, -1.200, 0.818 },
+				size = { 2.595, 0.100, 0.143 },
+			},
+			{
+				mesh = "Cape_tide_Foam",
+				role = "white",
+				glow = true,
+				offset = { 0.037, -1.188, 0.869 },
+				size = { 1.811, 0.803, 0.200 },
+			},
+		},
+	},
 }

@@ -482,6 +482,28 @@ local function buildBase()
 		iconDot(d, "square", color, "marker", if hq.side == "hero" then "hqHero" else "hqVillain", 1.4)
 		hqDots[hq.side] = d
 	end
+	-- the hangouts' doors (Everything Left 737; HangoutService puts each door's spot on the Hangouts folder)
+	local hangouts = game:GetService("Workspace"):FindFirstChild("Hangouts")
+	for _, id in Config.Hangouts.order do
+		local at = hangouts and hangouts:GetAttribute("door_" .. id)
+		local st = Config.Hangouts.rooms[id]
+		if typeof(at) == "Vector3" and st then
+			local color = Color3.fromRGB(st.palette.sign[1], st.palette.sign[2], st.palette.sign[3])
+			local d = dot("Hangout_" .. id, at.X, at.Z, 12, color, "icons")
+			local l = Kit.label({
+				Text = st.name,
+				AnchorPoint = Vector2.new(0.5, 0),
+				Size = UDim2.fromOffset(120, 14),
+				Position = UDim2.new(0.5, 0, 1, 2),
+				TextColor3 = color,
+				TextStrokeTransparency = 0.2,
+				Font = Kit.bodyFont,
+				maxText = 11,
+			})
+			l.Parent = d
+			table.insert(tags, l)
+		end
+	end
 	buildYou()
 end
 

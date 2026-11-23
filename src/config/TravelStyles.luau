@@ -1,14 +1,16 @@
 -- TravelStyles: how a mobility looks and sounds while moving (spec: Hero MMO features > Travel power styles;
 -- H8). Never how fast it is: a style is a trail, a take-off burst and a landing effect (and for swing, the
 -- line itself), drawn on every screen by TravelStyleFx from the TravelStyle attribute. Pure data.
--- 6 styles per mobility (Config.Move.mobilityOrder), 30 in all. A style's id is fixed:
--- (mobility index - 1) * 6 + its place in the list; never reorder or delete one (saved in profile.mmo.travel
--- bits and in each hero's mmo.travel, one per mobility, 0 = the plain look).
+-- 6 styles per mobility (Config.Move.mobilityOrder), 30 in all, then the later rows (Hero Pass season 2 on:
+-- slots 7 and up, one row of 5 at a time). A style's id is fixed: (mobility index - 1) * 6 + its place for the
+-- first 6, then 30 + (place - 7) * 5 + mobility index (TravelStyleRules.idOf); never reorder or delete one (saved
+-- in profile.mmo.travel bits and in each hero's mmo.travel, one per mobility, 0 = the plain look).
 -- Sources (looks only, nothing random):
 --   earned "badge": every badge in a Badge Book group (Config.Badges group id `group`)
 --   earned "mentor": any of your heroes finished a mentor's quest line (H6)
 --   "shop": a Robux product in Config.Shop.products (travel<id>, 99 to 199 Robux; id 0 until nate makes it)
---   "pass": a Hero Pass reward (Config.Pass), season 1 (one on the free track, one on the paid track)
+--   "pass": a Hero Pass reward (Config.Pass): one on the free track and one on the paid track a season (`season`,
+--   1 when left out)
 -- look: c1, c2 = colours; trail = width and life (s); burst = the take-off and landing effect kind:
 --   "ring" (a flat ring), "sparks" (bright bits), "puff" (soft clouds), "petals" (flat petals), "ink" (dark
 --   splats), "prism" (rainbow shards); glow = the trail glows (LightEmission).
@@ -113,6 +115,29 @@ return {
 				0.7,
 				1
 			),
+			-- Hero Pass season 2, Riptide (slots 7 and 8: ids 31 to 40, TravelStyleRules)
+			st(
+				"Sea Spray",
+				"pass",
+				{ track = "free", season = 2 },
+				{ 236, 252, 255 },
+				{ 90, 210, 220 },
+				"puff",
+				1.5,
+				0.6,
+				0.6
+			),
+			st(
+				"Riptide",
+				"pass",
+				{ track = "paid", season = 2 },
+				{ 40, 200, 230 },
+				{ 20, 70, 170 },
+				"ring",
+				1.4,
+				0.7,
+				1
+			),
 		},
 		speed = {
 			st(
@@ -167,6 +192,29 @@ return {
 				{ 255, 255, 255 },
 				{ 200, 160, 255 },
 				"prism",
+				2,
+				0.35,
+				1
+			),
+			-- Hero Pass season 2, Riptide (slots 7 and 8: ids 31 to 40, TravelStyleRules)
+			st(
+				"Sea Spray Run",
+				"pass",
+				{ track = "free", season = 2 },
+				{ 236, 252, 255 },
+				{ 90, 210, 220 },
+				"puff",
+				1.8,
+				0.4,
+				0.6
+			),
+			st(
+				"Riptide Rush",
+				"pass",
+				{ track = "paid", season = 2 },
+				{ 40, 200, 230 },
+				{ 20, 70, 170 },
+				"ring",
 				2,
 				0.35,
 				1
@@ -229,6 +277,29 @@ return {
 				0.7,
 				1
 			),
+			-- Hero Pass season 2, Riptide (slots 7 and 8: ids 31 to 40, TravelStyleRules)
+			st(
+				"Sea Spray Leap",
+				"pass",
+				{ track = "free", season = 2 },
+				{ 236, 252, 255 },
+				{ 90, 210, 220 },
+				"puff",
+				1.2,
+				0.6,
+				0.6
+			),
+			st(
+				"Riptide Bound",
+				"pass",
+				{ track = "paid", season = 2 },
+				{ 40, 200, 230 },
+				{ 20, 70, 170 },
+				"ring",
+				1.2,
+				0.7,
+				1
+			),
 		},
 		acrobat = {
 			st(
@@ -287,6 +358,29 @@ return {
 				0.6,
 				1
 			),
+			-- Hero Pass season 2, Riptide (slots 7 and 8: ids 31 to 40, TravelStyleRules)
+			st(
+				"Sea Spray Flip",
+				"pass",
+				{ track = "free", season = 2 },
+				{ 236, 252, 255 },
+				{ 90, 210, 220 },
+				"puff",
+				1,
+				0.6,
+				0.6
+			),
+			st(
+				"Riptide Twist",
+				"pass",
+				{ track = "paid", season = 2 },
+				{ 40, 200, 230 },
+				{ 20, 70, 170 },
+				"ring",
+				1,
+				0.6,
+				1
+			),
 		},
 		swing = {
 			st(
@@ -341,6 +435,29 @@ return {
 				{ 255, 255, 255 },
 				{ 200, 160, 255 },
 				"prism",
+				0.9,
+				0.6,
+				1
+			),
+			-- Hero Pass season 2, Riptide (slots 7 and 8: ids 31 to 40, TravelStyleRules)
+			st(
+				"Sea Spray Line",
+				"pass",
+				{ track = "free", season = 2 },
+				{ 236, 252, 255 },
+				{ 90, 210, 220 },
+				"puff",
+				0.9,
+				0.5,
+				0.6
+			),
+			st(
+				"Riptide Line",
+				"pass",
+				{ track = "paid", season = 2 },
+				{ 40, 200, 230 },
+				{ 20, 70, 170 },
+				"ring",
 				0.9,
 				0.6,
 				1

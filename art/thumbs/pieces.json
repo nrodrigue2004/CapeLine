@@ -4126,6 +4126,21 @@
       "tab": "beard"
     },
     {
+      "kit": "cat:6351049364",
+      "name": "Full Brown Trimmed Beard",
+      "tab": "beard"
+    },
+    {
+      "kit": "cat:13631090328",
+      "name": "Black Full Trimmed Beard",
+      "tab": "beard"
+    },
+    {
+      "kit": "cat:13631062181",
+      "name": "Brown Full Trimmed Beard",
+      "tab": "beard"
+    },
+    {
       "key": "suit/printWeb",
       "kit": "printWeb",
       "name": "Web Line Suit",
@@ -4148,6 +4163,24 @@
       "kit": "printSwirl",
       "name": "Swirl Suit",
       "tab": "suit"
+    },
+    {
+      "key": "suit/tideSuit",
+      "kit": "tideSuit",
+      "name": "Tidecaller Suit",
+      "tab": "suit"
+    },
+    {
+      "key": "back/cape:tide",
+      "kit": "cape:tide",
+      "name": "Tidecaller Cape",
+      "tab": "back"
+    },
+    {
+      "key": "head/tideMask",
+      "kit": "tideMask",
+      "name": "Tidecaller Mask",
+      "tab": "head"
     },
     {
       "key": "head/cp_lens",
@@ -4292,6 +4325,30 @@
       "kit": "an_foxmask",
       "name": "Kitsune Mask",
       "tab": "head"
+    },
+    {
+      "key": "feet/tideBoots",
+      "kit": "tideBoots",
+      "name": "Tidecaller Boots",
+      "tab": "feet"
+    },
+    {
+      "key": "emblem/pair:none",
+      "kit": "pair:none",
+      "name": "Pair",
+      "tab": "emblem"
+    },
+    {
+      "key": "emblem/pair:badge",
+      "kit": "pair:badge",
+      "name": "Pair Badge",
+      "tab": "emblem"
+    },
+    {
+      "key": "emblem/pair:crest",
+      "kit": "pair:crest",
+      "name": "Pair Crest",
+      "tab": "emblem"
     },
     {
       "key": "aura/void",
@@ -4715,9 +4772,29 @@
       "landing": true,
       "name": "Spotlight Landing"
     },
+    "26": {
+      "landing": false,
+      "name": "The Twist"
+    },
+    "27": {
+      "landing": false,
+      "name": "Curtsey"
+    },
+    "28": {
+      "landing": false,
+      "name": "High Five"
+    },
+    "29": {
+      "landing": false,
+      "name": "Happy Dance"
+    },
     "3": {
       "landing": false,
       "name": "Wave"
+    },
+    "30": {
+      "landing": false,
+      "name": "Chicken Dance"
     },
     "4": {
       "landing": false,
@@ -8422,6 +8499,181 @@
       "name": "Spotlight Landing"
     },
     {
+      "id": 26,
+      "joints": {
+        "LeftElbow": [
+          80,
+          0,
+          0
+        ],
+        "LeftKnee": [
+          -35,
+          0,
+          0
+        ],
+        "LeftShoulder": [
+          40,
+          0,
+          -60
+        ],
+        "RightElbow": [
+          80,
+          0,
+          0
+        ],
+        "RightKnee": [
+          -35,
+          0,
+          0
+        ],
+        "RightShoulder": [
+          40,
+          0,
+          60
+        ],
+        "Waist": [
+          0,
+          25,
+          0
+        ]
+      },
+      "key": "emote/26",
+      "kind": "emote",
+      "name": "The Twist"
+    },
+    {
+      "id": 27,
+      "joints": {
+        "LeftHip": [
+          20,
+          0,
+          0
+        ],
+        "LeftKnee": [
+          -45,
+          0,
+          0
+        ],
+        "LeftShoulder": [
+          0,
+          0,
+          -30
+        ],
+        "Neck": [
+          -15,
+          0,
+          0
+        ],
+        "RightHip": [
+          0,
+          0,
+          0
+        ],
+        "RightShoulder": [
+          0,
+          0,
+          30
+        ],
+        "Waist": [
+          -15,
+          0,
+          0
+        ]
+      },
+      "key": "emote/27",
+      "kind": "emote",
+      "name": "Curtsey"
+    },
+    {
+      "id": 28,
+      "joints": {
+        "RightElbow": [
+          10,
+          0,
+          0
+        ],
+        "RightShoulder": [
+          150,
+          0,
+          20
+        ],
+        "Waist": [
+          0,
+          -15,
+          0
+        ]
+      },
+      "key": "emote/28",
+      "kind": "emote",
+      "name": "High Five"
+    },
+    {
+      "id": 29,
+      "joints": {
+        "LeftShoulder": [
+          0,
+          0,
+          -135
+        ],
+        "Neck": [
+          15,
+          0,
+          0
+        ],
+        "RightKnee": [
+          -25,
+          0,
+          0
+        ],
+        "RightShoulder": [
+          0,
+          0,
+          135
+        ]
+      },
+      "key": "emote/29",
+      "kind": "emote",
+      "name": "Happy Dance"
+    },
+    {
+      "id": 30,
+      "joints": {
+        "LeftElbow": [
+          0,
+          0,
+          -120
+        ],
+        "LeftKnee": [
+          -30,
+          0,
+          0
+        ],
+        "LeftShoulder": [
+          0,
+          0,
+          -45
+        ],
+        "RightElbow": [
+          0,
+          0,
+          120
+        ],
+        "RightKnee": [
+          -30,
+          0,
+          0
+        ],
+        "RightShoulder": [
+          0,
+          0,
+          45
+        ]
+      },
+      "key": "emote/30",
+      "kind": "emote",
+      "name": "Chicken Dance"
+    },
+    {
       "id": 101,
       "joints": {
         "LeftElbow": [
@@ -9169,6 +9421,76 @@
       ],
       "i": 15,
       "name": "Starlight",
+      "rainbow": false
+    },
+    {
+      "color": [
+        120,
+        230,
+        210
+      ],
+      "i": 16,
+      "name": "Sea Glass",
+      "rainbow": false
+    },
+    {
+      "color": [
+        20,
+        140,
+        150
+      ],
+      "glow": [
+        90,
+        230,
+        220
+      ],
+      "i": 17,
+      "name": "Deep Teal",
+      "rainbow": false
+    },
+    {
+      "color": [
+        246,
+        238,
+        226
+      ],
+      "glow": [
+        255,
+        240,
+        250
+      ],
+      "i": 18,
+      "name": "Pearl",
+      "rainbow": false
+    },
+    {
+      "color": [
+        255,
+        110,
+        100
+      ],
+      "glow": [
+        255,
+        190,
+        150
+      ],
+      "i": 19,
+      "name": "Coral Glow",
+      "rainbow": false
+    },
+    {
+      "color": [
+        20,
+        40,
+        110
+      ],
+      "glow": [
+        60,
+        200,
+        255
+      ],
+      "i": 20,
+      "name": "Abyss",
       "rainbow": false
     }
   ],

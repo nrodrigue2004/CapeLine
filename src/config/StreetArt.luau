@@ -30,15 +30,25 @@ return {
 		ShelterSeat = { size = { 4.400, 1.640, 0.900 }, offset = { 0.000, 0.870, 0.450 } }, -- 132 tris
 	},
 	Bush = {
-		Bush = { size = { 4.862, 3.575, 4.430 }, offset = { -0.023, 1.787, -0.000 } }, -- 1784 tris
+		Bush = { size = { 4.862, 3.575, 4.430 }, offset = { -0.023, 1.787, -0.000 } }, -- 1776 tris
 	},
 	CafeSet = {
 		CafeChairs = { size = { 5.580, 3.200, 1.300 }, offset = { 0.000, 1.600, -0.000 } }, -- 528 tris
 		CafeTable = { size = { 2.560, 7.700, 2.600 }, offset = { 0.000, 3.850, -0.000 } }, -- 160 tris
 		Umbrella = { size = { 6.000, 1.973, 6.000 }, offset = { 0.000, 6.836, -0.000 } }, -- 64 tris
 	},
+	Couch = {
+		CouchBody = { size = { 8.100, 3.300, 3.200 }, offset = { 0.000, 1.650, -0.000 } }, -- 352 tris
+		CouchCushion = { size = { 6.700, 2.100, 2.400 }, offset = { 0.000, 2.400, -0.250 } }, -- 264 tris
+	},
 	Crate = {
 		Crate = { size = { 3.110, 3.000, 3.240 }, offset = { 0.000, 1.500, -0.000 } }, -- 484 tris
+	},
+	DinerBooth = {
+		BoothBase = { size = { 6.200, 4.900, 10.000 }, offset = { 0.000, 2.450, -0.000 } }, -- 176 tris
+		BoothChrome = { size = { 6.000, 2.870, 3.400 }, offset = { 0.000, 1.435, -0.000 } }, -- 108 tris
+		BoothSeat = { size = { 5.800, 2.900, 9.500 }, offset = { 0.000, 3.350, -0.000 } }, -- 528 tris
+		BoothTable = { size = { 5.800, 0.220, 3.200 }, offset = { 0.000, 2.950, -0.000 } }, -- 108 tris
 	},
 	DockLight = {
 		DockLamps = { size = { 4.400, 0.976, 0.783 }, offset = { 0.000, 20.900, -0.750 } }, -- 132 tris
@@ -62,6 +72,11 @@ return {
 		CraneHook = { size = { 1.173, 10.861, 0.800 }, offset = { 0.004, 22.669, -21.400 } }, -- 154 tris
 		CraneJib = { size = { 4.200, 10.021, 27.870 }, offset = { 0.000, 27.111, -8.135 } }, -- 360 tris
 		CranePedestal = { size = { 6.800, 22.040, 6.800 }, offset = { 0.000, 10.510, -0.000 } }, -- 192 tris
+	},
+	Jukebox = {
+		JukeBody = { size = { 3.400, 5.700, 2.000 }, offset = { 0.000, 3.050, -0.000 } }, -- 232 tris
+		JukeGlow = { size = { 2.300, 3.750, 0.240 }, offset = { 0.000, 3.475, -1.080 } }, -- 188 tris
+		JukeTrim = { size = { 3.700, 5.770, 2.320 }, offset = { 0.000, 2.885, -0.010 } }, -- 336 tris
 	},
 	LanternPost = {
 		LanternFrame = { size = { 1.500, 2.700, 1.500 }, offset = { 0.000, 8.350, -1.200 } }, -- 92 tris
@@ -94,10 +109,20 @@ return {
 	Perch = {
 		Perch = { size = { 10.000, 6.390, 4.015 }, offset = { 0.000, -0.305, -1.992 } }, -- 1088 tris
 	},
+	PingPong = {
+		PingFrame = { size = { 5.621, 3.150, 7.400 }, offset = { 0.000, 1.575, -0.000 } }, -- 112 tris
+		PingLines = { size = { 5.400, 0.555, 9.000 }, offset = { 0.000, 2.878, -0.000 } }, -- 72 tris
+		PingTop = { size = { 5.000, 0.200, 9.000 }, offset = { 0.000, 2.500, -0.000 } }, -- 12 tris
+	},
 	Planter = {
 		Crown = { size = { 6.362, 5.708, 6.210 }, offset = { 0.002, 11.201, -0.000 } }, -- 2570 tris
 		PlanterBox = { size = { 3.400, 1.400, 3.400 }, offset = { 0.000, 0.700, -0.000 } }, -- 108 tris
 		Trunk = { size = { 0.785, 8.626, 0.800 }, offset = { 0.012, 5.701, -0.000 } }, -- 80 tris
+	},
+	PoolTable = {
+		PoolFelt = { size = { 6.000, 0.200, 11.000 }, offset = { 0.000, 2.200, -0.000 } }, -- 12 tris
+		PoolTrim = { size = { 6.720, 0.120, 11.720 }, offset = { 0.000, 2.660, -0.000 } }, -- 288 tris
+		PoolWood = { size = { 7.000, 2.688, 12.000 }, offset = { 0.000, 1.281, -0.000 } }, -- 860 tris
 	},
 	PowerPole = {
 		PowerPole = { size = { 6.400, 24.000, 1.850 }, offset = { 0.000, 12.000, -0.425 } }, -- 220 tris
@@ -125,6 +150,10 @@ return {
 	},
 	StalactiteLong = {
 		StalactiteLongRock = { size = { 2.910, 10.204, 2.561 }, offset = { 0.045, -4.907, -0.000 } }, -- 72 tris
+	},
+	Stool = {
+		StoolPost = { size = { 1.576, 2.600, 1.600 }, offset = { 0.000, 1.300, -0.000 } }, -- 320 tris
+		StoolSeat = { size = { 1.848, 0.500, 1.876 }, offset = { 0.000, 2.750, -0.000 } }, -- 212 tris
 	},
 	StreetLamp = {
 		Bulb = { size = { 0.480, 0.169, 1.000 }, offset = { 0.000, 13.171, -3.400 } }, -- 64 tris

@@ -3,17 +3,20 @@
 -- device poses that hero for Config.Shop.emoteTime seconds.
 -- * Poses are joint angles tweened onto the rig's Motor6D C0s (the Animator writes Transform, so walking
 --   still blends underneath) and tweened back after. PLACEHOLDER ART: real animations in the M11 pass.
+--   Emotes in EmotePoses.MOTION play captured motion instead (EL 214, Shared.NpcMocap), sampled every frame.
 -- * EMOTE (H) opens a small picker of the emotes you own. A fall faster than LANDING_SPEED plays your
 --   equipped landing pose.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local EmotePoses = require(Shared:WaitForChild("EmotePoses"))
+local NpcAnim = require(Shared:WaitForChild("NpcAnim"))
 local RigJoints = require(Shared:WaitForChild("RigJoints"))
 
 local Kit = require(script.Parent.Parent.Ui.Kit)
@@ -56,6 +59,58 @@ local function play(char: Model, id: number, hold: number?)
 	local base = if cur then cur.base else {}
 	playing[char] = { seq = seq, base = base }
 	local joints = motors(char)
+	local clip = EmotePoses.MOTION[id]
+	if clip and NpcAnim.CLIPS[clip] then
+		-- (EL 214) a captured emote: the clip sampled every frame onto the joints, looped for the emote's time
+		local dur = NpcAnim.CLIPS[clip].dur
+		local t0 = os.clock()
+		local p = Players:GetPlayerFromCharacter(char)
+		local frame: { [string]: { number } } = {}
+		local conn: RBXScriptConnection
+		conn = RunService.Heartbeat:Connect(function()
+			local now = playing[char]
+			local t = os.clock() - t0
+			if not now or now.seq ~= seq or t >= (hold or S.emoteTime) or not char.Parent then
+				conn:Disconnect()
+				return
+			end
+			NpcAnim.sample(clip, t % dur, frame)
+			local pose: Pose = {}
+			for name, a in frame do
+				pose[name] = { a[1], a[2], a[3] }
+			end
+			local constraintsHere = false
+			for name, m in joints do
+				if not RigJoints.c0Writable(m) then
+					constraintsHere = true
+					continue
+				end
+				if not base[m] then
+					base[m] = m.C0
+				end
+				local a = pose[name]
+				m.C0 = if a
+					then base[m] * CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3]))
+					else base[m]
+			end
+			if constraintsHere then
+				HeroAnimator.emotePose(p, pose, 0.2)
+			end
+		end)
+		task.delay(hold or S.emoteTime, function()
+			local now = playing[char]
+			if not now or now.seq ~= seq then
+				return
+			end
+			for m, c0 in base do
+				if m.Parent then
+					TweenService:Create(m, TweenInfo.new(0.25), { C0 = c0 }):Play()
+				end
+			end
+			playing[char] = nil
+		end)
+		return
+	end
 	local info = TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	local constraints = false
 	for name, m in joints do

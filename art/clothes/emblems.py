@@ -274,11 +274,23 @@ def m_heir():
     return m
 
 
+def m_pair():
+    m = mask()
+    d = draw(m)  # two friends side by side, shoulder to shoulder (EL 484: the play-with-a-friend mark)
+    for cx, top in ((350, 170), (674, 170)):
+        d.ellipse([cx - 125, top, cx + 125, top + 250], fill=255)
+        d.rounded_rectangle([cx - 200, top + 300, cx + 200, top + 700], radius=150, fill=255)
+    d.rectangle([340, 470, 684, 560], fill=255)  # the arms over each other's shoulders
+    d.rectangle([497, 430, 527, 900], fill=0)  # a gap so the two read as two
+    return m
+
+
 SHAPES = {"star": m_star, "spark": m_spark, "diamond": m_diamond, "orb": m_orb, "peak": m_peak, "heart": m_heart,
           "cross": m_cross, "moon": m_moon, "clover": m_clover, "flower": m_flower, "hex": m_hex,
           "ringstar": m_ringstar, "quad": m_quad, "burst": m_burst, "spade": m_spade, "lab": m_lab,
           "alien": m_alien, "relic": m_relic, "tech": m_tech, "dojo": m_dojo,
-          "born": m_born, "storm": m_storm, "serum": m_serum, "spirit": m_spirit, "heir": m_heir}
+          "born": m_born, "storm": m_storm, "serum": m_serum, "spirit": m_spirit, "heir": m_heir,
+          "pair": m_pair}
 
 
 def grow(m, width):

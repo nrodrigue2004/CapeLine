@@ -61,6 +61,7 @@ local NAMES = {
 	"Shop",
 	"Hq",
 	"Hall", -- Crane's Hero Hall: the Beacon Tower's enterable base and the hub plaza (Shared.HallLayout)
+	"Hangouts", -- EL 737: the diner, the Syndicate bar, the Vigil rec room, Crane Tower's lobby (Shared.HangoutLayout)
 	"Settings",
 	"Stealth", -- sight cones, sneaking, takedowns, the Rogue's cloak and lures, quiet routes (2026-11-21)
 	"Squad",

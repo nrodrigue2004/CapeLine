@@ -340,6 +340,20 @@ def s_night():
         pair(heel, "lfoot", "a", True)
 
 
+@style("tideBoots")
+def s_tide():
+    # Hero Pass season 2 (Riptide): sea boots with a white crest cuff, a fin swept back from each heel and a
+    # pearl on the toe
+    fin = kit.box("Fin", 0.08, 0.34, 0.42, at=(X, -0.66, 0.58))
+    kit.bevel(fin, 0.03, 1)
+    wear.turn(fin, (-0.45, 0, 0), (X, -0.6, 0.4))
+    pearl = wear.ball("Pearl", 0.09, (X, 0.86, 0.22), segs=10, rings=6)
+    return pair(shoe(), "lfoot", "p", mat="Leather") + pair(sole(), "lfoot", "dark") + \
+        pair(shaft("Shaft", 0.3, 0.9, 0.56, 0.6), "lshin", "p", mat="Leather") + \
+        pair(band("Cuff", 0.95, 0.62, 0.07), "lshin", "a") + pair(fin, "lshin", "s") + \
+        pair(pearl, "lfoot", "white", mat="Glass")
+
+
 @style("ice")
 def s_ice():
     shards = []

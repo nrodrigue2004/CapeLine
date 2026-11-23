@@ -1125,6 +1125,12 @@ head.nightMask = cat( -- H8: Hero Pass season 1 (Opening Night Mask)
 	both(S("head", V(0.24, 0.08, 0.04), CF(-0.24, 0.16, FZ - 0.08), "white", { neon = true })),
 	both(S("head", V(0.3, 0.14, 0.06), CF(-0.62, 0.22, FZ + 0.02) * rz(25), "gold", GOLD))
 )
+head.tideMask = cat( -- Hero Pass season 2 (Tidecaller Mask)
+	S("head", V(1.2, 0.36, 0.08), CF(0, 0.16, FZ - 0.03), "p"),
+	S("head", V(0.5, 0.06, 0.08), CF(0, 0.36, FZ - 0.05), "a"),
+	both(S("head", V(0.24, 0.08, 0.04), CF(-0.24, 0.16, FZ - 0.08), "white", { neon = true })),
+	both(S("head", V(0.08, 0.36, 0.5), CF(-0.66, 0.3, FZ + 0.3) * rx(-30), "s", { shape = "Wedge" }))
+)
 head.goalie = cat(
 	S("head", V(1.2, 1.28, 0.1), CF(0, 0, FZ - 0.03), "white"),
 	S("head", V(0.08, 0.5, 0.04), CF(-0.2, -0.2, FZ - 0.09), "dark"),
@@ -1245,6 +1251,15 @@ top(
 		both(S("torso", V(0.12, 0.9, 0.05), CF(-0.32, 0.35, TZ - 0.03) * rz(-15), "gold", GOLD)),
 		S("torso", V(0.16, 0.16, 0.05), CF(0.55, 0.45, TZ - 0.04), "gold", { shape = "Ball", neon = true }),
 		S("waist", V(2.1, 0.22, 1.1), CF(0, 0.12, 0), "gold", GOLD)
+	)
+)
+-- Hero Pass season 2's Riptide set (the drawn overlays carry the look; these parts are the fallback)
+top(
+	"tideSuit",
+	{ "s", "s", "s" },
+	cat(
+		S("torso", V(2.04, 0.3, 0.04), CF(0, 0.1, TZ), "a"),
+		S("torso", V(0.1, 0.1, 0.04), CF(0, -0.25, TZ - 0.03), "white", { shape = "Ball" })
 	)
 )
 -- anime outfits (nate's playtest 4, 2026-11-20: "more anime outfits"; the drawn overlays in art/clothes/suits.py
@@ -1826,6 +1841,12 @@ local feetKit = {
 		shins(S("lshin", V(1.1, 0.1, 1.1), CF(0, 0.22, 0), "gold", GOLD)),
 		feet(S("lfoot", V(0.5, 0.14, 0.2), CF(0, -0.1, 0.45), "a", { neon = true }))
 	),
+	tideBoots = cat( -- Hero Pass season 2 (Tidecaller Boots)
+		feet(S("lfoot", SHOE, CF(0, 0, -0.04), "p", { mat = Enum.Material.Leather })),
+		shins(S("lshin", V(1.08, 0.7, 1.08), CF(0, -0.1, 0), "p", { mat = Enum.Material.Leather })),
+		shins(S("lshin", V(1.12, 0.1, 1.12), CF(0, 0.24, 0), "a")),
+		feet(S("lfoot", V(0.14, 0.14, 0.14), CF(0, 0.05, -0.5), "white", { shape = "Ball" }))
+	),
 	ice = cat(
 		feet(S("lfoot", SHOE, CF(0, 0, -0.04), "ice", { mat = Enum.Material.Glass })),
 		shins(S("lshin", V(1.1, 0.5, 1.1), CF(0, -0.2, 0), "ice", { mat = Enum.Material.Glass, alpha = 0.2 }))
@@ -2097,6 +2118,12 @@ local back = {
 		S("torso", V(1.92, 0.14, 0.1), CF(0, -2.35, 0.62), "gold", GOLD),
 		S("torso", V(0.16, 0.16, 0.04), CF(-0.45, -0.6, 0.68), "gold", { shape = "Ball", neon = true }),
 		S("torso", V(0.16, 0.16, 0.04), CF(0.45, -1.4, 0.68), "gold", { shape = "Ball", neon = true })
+	),
+	["cape:tide"] = cat( -- Hero Pass season 2 (Tidecaller Cape)
+		S("torso", V(1.9, 2.9, 0.08), CF(0, -0.95, 0.62), "p", FABRIC),
+		S("torso", V(1.92, 0.16, 0.1), CF(0, -1.9, 0.62), "a"),
+		S("torso", V(0.12, 0.12, 0.04), CF(-0.4, -2.1, 0.68), "white", { shape = "Ball", neon = true }),
+		S("torso", V(0.12, 0.12, 0.04), CF(0.35, -2.15, 0.68), "white", { shape = "Ball", neon = true })
 	),
 	["cape:star"] = cat(
 		S("torso", V(1.9, 3.0, 0.08), CF(0, -1.0, 0.62), "dark"),

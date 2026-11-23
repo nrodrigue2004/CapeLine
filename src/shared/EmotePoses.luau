@@ -131,6 +131,40 @@ POSES = {
 		RightShoulder = { 0, 0, 120 },
 		LeftShoulder = { 0, 0, -120 },
 	}, -- Spotlight Spin: a half turn to face the crowd, arms up (H8 Hero Pass)
+	-- Hero Pass season 2 (EL 453, gaps58): each plays its capture (MOTION below); these are the picture tiles
+	[26] = {
+		Waist = { 0, 25, 0 },
+		RightShoulder = { 40, 0, 60 },
+		LeftShoulder = { 40, 0, -60 },
+		RightElbow = { 80, 0, 0 },
+		LeftElbow = { 80, 0, 0 },
+		RightKnee = { -35, 0, 0 },
+		LeftKnee = { -35, 0, 0 },
+	}, -- The Twist: knees bent, hips turned
+	[27] = {
+		Waist = { -15, 0, 0 },
+		Neck = { -15, 0, 0 },
+		RightShoulder = { 0, 0, 30 },
+		LeftShoulder = { 0, 0, -30 },
+		RightHip = { 0, 0, 0 },
+		LeftHip = { 20, 0, 0 },
+		LeftKnee = { -45, 0, 0 },
+	}, -- Curtsey: one foot back, a dip
+	[28] = { RightShoulder = { 150, 0, 20 }, RightElbow = { 10, 0, 0 }, Waist = { 0, -15, 0 } }, -- High Five
+	[29] = {
+		RightShoulder = { 0, 0, 135 },
+		LeftShoulder = { 0, 0, -135 },
+		Neck = { 15, 0, 0 },
+		RightKnee = { -25, 0, 0 },
+	}, -- Happy Dance: both arms up, a bounce
+	[30] = {
+		RightShoulder = { 0, 0, 45 },
+		LeftShoulder = { 0, 0, -45 },
+		RightElbow = { 0, 0, 120 },
+		LeftElbow = { 0, 0, -120 },
+		RightKnee = { -30, 0, 0 },
+		LeftKnee = { -30, 0, 0 },
+	}, -- Chicken Dance: elbows out like wings
 	-- Photo Mode's own poses (free, only on your screen while you take a photo; M11)
 	[101] = {
 		RightShoulder = { 80, 0, 20 },
@@ -150,6 +184,23 @@ POSES = {
 }
 
 EmotePoses.POSES = POSES
+-- (EL 214, Lane B 2026-11-22) emotes that play real motion capture (Shared.NpcMocap clips, sampled each frame and
+-- looped for the emote's time) in place of their held pose; the pose above stays the picture tile's
+EmotePoses.MOTION = {
+	[2] = "mocapBow", -- Bow
+	[3] = "mocapWave", -- Wave
+	[5] = "mocapFlex", -- Flex
+	[9] = "mocapLaugh", -- Laugh
+	[11] = "mocapCheer", -- Rookie Cheer
+	[13] = "mocapWaveBig", -- Big Wave
+	[14] = "mocapBowGrand", -- Grand Bow
+	[15] = "mocapShrug", -- Shrug
+	[26] = "mocapTwist", -- The Twist (Hero Pass season 2)
+	[27] = "mocapCurtsey", -- Curtsey
+	[28] = "mocapHighFive", -- High Five
+	[29] = "mocapHappyDance", -- Happy Dance
+	[30] = "mocapChicken", -- Chicken Dance
+} :: { [number]: string }
 EmotePoses.PHOTO_POSES = { 101, 102, 103, 104 }
 EmotePoses.POSE_NAMES = { [101] = "Ready", [102] = "Look Out", [103] = "Take Off", [104] = "Thinking" }
 

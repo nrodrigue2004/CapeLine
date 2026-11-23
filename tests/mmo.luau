@@ -1477,7 +1477,7 @@ return function(T: any)
 
 	test("H8: 30 travel styles, 6 per mobility: 2 earned, 2 shop, 2 pass; looks only", function()
 		local list = TravelStyleRules.list(Config)
-		check(#list == 30, "30 styles")
+		check(#list == 40, "40 styles: the first 30, then season 2's two a mobility")
 		local names = {}
 		for _, m in Config.Move.mobilityOrder do
 			local n = { badge = 0, mentor = 0, shop = 0, pass = 0 }
@@ -1512,7 +1512,26 @@ return function(T: any)
 			check(n.badge + n.mentor == 2 and n.shop == 2 and n.pass == 2, m .. ": 2 earned, 2 shop, 2 pass")
 			check(n.badge == 1 and n.mentor == 1, m .. ": a badge accolade and a mentor reward")
 			check(tracks.free and tracks.paid, m .. ": one on each pass track")
+			-- (EL 453, gaps58) Hero Pass season 2's two (slots 7 and 8), ids after the first 30, never moving them
+			local mi = table.find(Config.Move.mobilityOrder, m) :: number
+			for slot, track in { [7] = "free", [8] = "paid" } do
+				local s = TravelStyleRules.at(Config, m, slot) :: any
+				check(
+					s ~= nil and s.source == "pass" and s.track == track and s.season == 2,
+					m .. " season 2 " .. track
+				)
+				check(s.id == 30 + (slot - 7) * 5 + mi, m .. " slot " .. slot .. ": id " .. s.id)
+				check(not names[s.name], "unique name " .. s.name)
+				names[s.name] = true
+			end
+			check(TravelStyleRules.at(Config, m, 9) == nil, m .. ": no slot 9")
 		end
+		local ids = {}
+		for _, s in list do
+			check(not ids[s.id] and s.id >= 1 and s.id <= 40, "id " .. s.id .. " once")
+			ids[s.id] = true
+		end
+		check(TravelStyleRules.maxSlot(Config) == 8, "8 slots a mobility")
 		local P = require("../src/shared/ProfileSchema")
 		local profile = P.default()
 		local c = P.newCharacter()
@@ -1597,8 +1616,11 @@ return function(T: any)
 							elseif r.kind == "travel" then
 								local s = TravelStyleRules.byId(Config, r.v)
 								check(
-									s ~= nil and s.source == "pass" and s.track == track,
-									"a pass style on its track"
+									s ~= nil
+										and s.source == "pass"
+										and s.track == track
+										and (s.season or 1) == si,
+									"a pass style on its track, from its own season"
 								)
 								travel[r.v] = true
 							elseif r.kind == "piece" then
@@ -1694,11 +1716,12 @@ return function(T: any)
 		local title = pass.titles[1]
 		check(PassRules.roll(pass, 2) and pass.xp == 0 and not pass.paid, "a new season")
 		check(pass.titles[1] == title and P.Bits.get(profile.emotes, 19), "earned looks stay forever")
-		check(
-			PassRules.data(PS, 2) == nil and not ShopRules.available(Config, profile, "heroPass"),
-			"no season 2 yet"
-		)
-		check(not PassRules.canClaim(PS, pass, 2, false), "nothing to claim in an unwritten season")
+		check(PassRules.data(PS, 2) ~= nil, "season 2 is written (Riptide)")
+		local unwritten = #PS.seasons + 1
+		check(PassRules.data(PS, unwritten) == nil, "no season " .. unwritten .. " yet")
+		check(PassRules.roll(pass, unwritten), "a season past the written ones")
+		check(not ShopRules.available(Config, profile, "heroPass"), "not sold off an unwritten season")
+		check(not PassRules.canClaim(PS, pass, unwritten, false), "nothing to claim in an unwritten season")
 	end)
 
 	test("H8: weekly episodes: Monday reset, rotation, steps and the event mix", function()
@@ -1724,9 +1747,23 @@ return function(T: any)
 			check(ep == E.seasons[1][i + 1] and e == i + 1, "episode " .. (i + 1))
 			seen[ep] = true
 		end
-		check(PassRules.episode(Config, monday + 8 * 7 * 86400) == E.seasons[1][1], "replays when unwritten")
+		check(PassRules.episode(Config, monday + 8 * 7 * 86400) == E.seasons[2][1], "season 2 plays its own")
+		check(
+			PassRules.episode(Config, monday + #E.seasons * 8 * 7 * 86400) == E.seasons[#E.seasons][1],
+			"replays the last written season when unwritten"
+		)
 		local incidents = Config.Incidents.templates or Config.Incidents
-		for _, ep in E.seasons[1] do
+		local names = {}
+		local all = {}
+		for si, season in E.seasons do
+			check(#season == 8, "season " .. si .. ": 8 episodes")
+			for _, ep in season do
+				check(not names[ep.name], "a new name for every episode: " .. ep.name)
+				names[ep.name] = true
+				table.insert(all, ep)
+			end
+		end
+		for _, ep in all do
 			check(#ep.panels == 3 and #ep.steps == 4, ep.name .. ": 3 panels and 4 steps")
 			for _, p in ep.panels do
 				local h, v = Config.Mentors.list[p.who[1]], Config.Mentors.list[p.who[2]]
@@ -1817,7 +1854,10 @@ return function(T: any)
 		local p = P.default()
 		check(p.pass.season == 0 and p.pass.xp == 0 and p.pass.paid == false, "a fresh pass")
 		check(#p.pass.claimed.free == 2 and #p.pass.claimed.paid == 2, "40 tier bits per track")
-		check(p.episode.week == 0 and #p.episode.counts == 4 and #p.mmo.travel == 1, "episode and styles")
+		check(
+			p.episode.week == 0 and #p.episode.counts == 4 and #p.mmo.travel == 2,
+			"episode and styles (2 words of styles since v19)"
+		)
 		check(#P.newCharacter().mmo.travel == 5, "a style per mobility")
 		local bad = P.load({
 			version = P.VERSION,

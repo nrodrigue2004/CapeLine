@@ -96,6 +96,8 @@ return {
 						{ "Swirl Suit", "printSwirl", "drop" },
 					},
 				},
+				-- Hero Pass season 2 (Riptide, EL 453, gaps58): the Tidecaller set's centrepiece
+				{ base = 1510, pieces = { { "Tidecaller Suit", "tideSuit", "pass:2" } } },
 			},
 		},
 		{
@@ -135,6 +137,8 @@ return {
 					{ "Opening Night Cape", "cape:night", "pass:1" }, -- H8: Hero Pass season 1
 				},
 			},
+			-- Hero Pass season 2 (Riptide, EL 453, gaps58)
+			adds = { { base = 1511, pieces = { { "Tidecaller Cape", "cape:tide", "pass:2" } } } },
 		},
 		{
 			id = "head",
@@ -180,6 +184,8 @@ return {
 			},
 			-- 2026-11-21 look-alike pieces (nate approved the audit's list; meshes art/blender/cosplay.py, Config.CosplayArt)
 			adds = {
+				-- Hero Pass season 2 (Riptide, EL 453, gaps58)
+				{ base = 1512, pieces = { { "Tidecaller Mask", "tideMask", "pass:2" } } },
 				{
 					base = 1300,
 					pieces = {
@@ -284,6 +290,8 @@ return {
 					{ "Opening Night Boots", "nightBoots", "pass:1" }, -- H8: Hero Pass season 1
 				},
 			},
+			-- Hero Pass season 2 (Riptide, EL 453, gaps58)
+			adds = { { base = 1513, pieces = { { "Tidecaller Boots", "tideBoots", "pass:2" } } } },
 		},
 		{
 			id = "emblem",
@@ -369,6 +377,18 @@ return {
 					{ "Serum Crest", "serum:crest", "origin:8" },
 					{ "Spirit Crest", "spirit:crest", "origin:9" },
 					{ "Heirloom Crest", "heir:crest", "origin:10" },
+				},
+			},
+			-- 2026-11-22 (Everything Left 484, "play with a friend"): the Pair mark, earned by playing sessions on a
+			-- server with a Roblox friend (CreatorRules source friends:n; EconomyService counts one per session)
+			adds = {
+				{
+					base = 1505,
+					pieces = {
+						{ "Pair", "pair:none", "friends:1" },
+						{ "Pair Badge", "pair:badge", "friends:3" },
+						{ "Pair Crest", "pair:crest", "friends:5" },
+					},
 				},
 			},
 		},
@@ -1415,6 +1435,12 @@ return {
 				tint = { "gold", "gold" },
 				parts = false,
 			},
+			tideSuit = {
+				shirt = 121333822540242,
+				pants = 112998474168391,
+				tint = { "a", "a" },
+				parts = false,
+			},
 			blazer = {
 				shirt = 129725905289842,
 				pants = 125829661976074,
@@ -1514,6 +1540,7 @@ return {
 			serum = 102762339766627,
 			spirit = 78061385209721,
 			heir = 133957687197091,
+			pair = 111631280493320,
 		},
 		backings = {
 			badge = { face = 70994049547838, rim = 80286894126184 },
@@ -2264,6 +2291,7 @@ return {
 		serum = "⚱",
 		spirit = "♨",
 		heir = "⚿",
+		pair = "⚇", -- 2026-11-22: two friends (EL 484)
 	},
 
 	-- 48 fixed colours (primary, secondary, accent, hair, eyes and every slot's own colours pick from these);

@@ -551,6 +551,88 @@ for k in range(-2, 3):
         poles[-1].location = (0.4, k * 3.0, 7.5)
 joined("WeaponRack", "RackStaffs", poles)
 
+# ---------------------------------------------------------------- hangouts (EL 737, Lane B 2026-11-22): the diner, bar,
+# rec room and lobby furniture (Shared.HangoutLayout places them; each faces +y here, -z in the game)
+jb = [kit.box("body", 3.4, 2.0, 4.0, at=(0, 0, 2.2)), kit.cyl("arch", 1.7, 1.7, 2.0, at=(0, 0, 4.2), segs=24, axis="Y")]
+joined("Jukebox", "JukeBody", jb, bev=0.08)
+arch = [Vector((-1.45, 1.05, 0.6))] + [Vector((-math.cos(t * math.pi / 10) * 1.45, 1.05, 4.2 + math.sin(t * math.pi / 10) * 1.45))
+                                      for t in range(11)] + [Vector((1.45, 1.05, 0.6))]
+trim = [kit.tube_along("archTrim", arch, [0.12] * len(arch), segs=8), kit.box("plinth", 3.7, 2.3, 0.4, at=(0, 0, 0.2))]
+for k in range(5):
+    trim.append(kit.box("grille", 2.4, 0.12, 0.12, at=(0, 1.04, 0.9 + k * 0.32)))
+for x in (-1.25, 1.25):
+    trim.append(kit.cyl("pillar", 0.14, 0.14, 3.4, at=(x, 1.02, 2.5), segs=8))
+joined("Jukebox", "JukeTrim", trim)
+glow = [kit.box("panel", 2.3, 0.1, 1.6, at=(0, 1.02, 3.3)), kit.cyl("dome", 1.15, 1.15, 0.1, at=(0, 1.02, 4.2), segs=24, axis="Y")]
+for x in (-0.8, 0.0, 0.8):
+    glow.append(kit.cyl("bubble", 0.12, 0.12, 1.4, at=(x, 1.08, 2.3), segs=8))
+joined("Jukebox", "JukeGlow", glow)
+
+seats, base, table, chrome = [], [], [], []
+for y in (-3.4, 3.4):
+    sgn = 1 if y > 0 else -1
+    seats.append(kit.box("cushion", 5.8, 2.0, 0.6, at=(0, y, 2.2)))
+    seats.append(kit.box("backrest", 5.8, 0.7, 2.6, at=(0, y + sgn * 1.0, 3.5)))
+    base.append(kit.box("bench", 6.0, 2.2, 1.9, at=(0, y, 0.95)))
+    base.append(kit.box("backframe", 6.2, 0.4, 4.9, at=(0, y + sgn * 1.4, 2.45)))
+    for k in range(4):
+        seats.append(kit.box("tuft", 1.3, 0.2, 2.2, at=(-2.1 + k * 1.4, y + sgn * 0.62, 3.5)))
+joined("DinerBooth", "BoothSeat", seats, bev=0.12)
+joined("DinerBooth", "BoothBase", base, bev=0.06)
+add("DinerBooth", "BoothTable", kit.box("BoothTable", 5.8, 3.2, 0.22, at=(0, 0, 2.95)), bev=0.05)
+chrome += [kit.box("edge", 6.0, 3.4, 0.14, at=(0, 0, 2.8)), kit.cyl("pedestal", 0.22, 0.22, 2.7, at=(0, 0, 1.4), segs=10),
+           kit.cyl("foot", 0.9, 1.0, 0.16, at=(0, 0, 0.08), segs=16)]
+joined("DinerBooth", "BoothChrome", chrome)
+
+add("Stool", "StoolSeat", kit.cyl("StoolSeat", 0.95, 0.9, 0.5, at=(0, 0, 2.75), segs=18), bev=0.12)
+add("Stool", "StoolPost", kit.join("StoolPost", [kit.cyl("post", 0.14, 0.14, 2.6, at=(0, 0, 1.3), segs=10),
+                                                 kit.cyl("disc", 0.75, 0.8, 0.14, at=(0, 0, 0.07), segs=18),
+                                                 kit.torus("ring", 0.6, 0.06, at=(0, 0, 1.0), segs=18, csegs=6)]))
+
+add("PoolTable", "PoolFelt", kit.box("PoolFelt", 6.0, 11.0, 0.2, at=(0, 0, 2.2)))
+pw = [kit.box("apron", 7.0, 12.0, 0.7, at=(0, 0, 1.75))]
+for x in (-3.25, 3.25):
+    pw.append(kit.box("railL", 0.5, 12.0, 0.45, at=(x, 0, 2.4)))
+for y in (-5.75, 5.75):
+    pw.append(kit.box("railE", 7.0, 0.5, 0.45, at=(0, y, 2.4)))
+for x in (-2.9, 2.9):
+    for y in (-5.4, 5.4):
+        pw.append(kit.loft("leg", [(0, 0.42, 0.42, x, y), (0.7, 0.3, 0.3, x, y), (1.5, 0.38, 0.38, x, y)], segs=10, power=2.0))
+joined("PoolTable", "PoolWood", pw, bev=0.06)
+pk = []
+for x in (-3.0, 3.0):
+    for y in (-5.5, 0.0, 5.5):
+        pk.append(kit.cyl("pocket", 0.36, 0.36, 0.12, at=(x, y, 2.66), segs=12))
+pk.append(kit.box("diamonds", 0.12, 9.0, 0.04, at=(-3.25, 0, 2.64)))
+pk.append(kit.box("diamonds2", 0.12, 9.0, 0.04, at=(3.25, 0, 2.64)))
+joined("PoolTable", "PoolTrim", pk)
+
+add("PingPong", "PingTop", kit.box("PingTop", 5.0, 9.0, 0.2, at=(0, 0, 2.5)))
+lines = [kit.box("centre", 0.06, 9.0, 0.02, at=(0, 0, 2.61)), kit.box("net", 5.4, 0.05, 0.55, at=(0, 0, 2.88))]
+for x in (-2.47, 2.47):
+    lines.append(kit.box("side", 0.06, 9.0, 0.02, at=(x, 0, 2.61)))
+for y in (-4.47, 4.47):
+    lines.append(kit.box("end", 5.0, 0.06, 0.02, at=(0, y, 2.61)))
+joined("PingPong", "PingLines", lines)
+pf = [kit.cyl("netPost", 0.07, 0.07, 0.7, at=(x, 0, 2.8), segs=6) for x in (-2.75, 2.75)]
+for x in (-2.1, 2.1):
+    for y in (-3.6, 3.6):
+        pf.append(kit.box("leg", 0.2, 0.2, 2.4, at=(x, y, 1.2)))
+pf += [kit.box("brace", 4.4, 0.2, 0.2, at=(0, -3.6, 0.5)), kit.box("brace", 4.4, 0.2, 0.2, at=(0, 3.6, 0.5))]
+joined("PingPong", "PingFrame", pf)
+
+cb = [kit.box("base", 8.0, 3.2, 1.2, at=(0, 0, 0.75)), kit.box("back", 8.0, 0.9, 2.6, at=(0, -1.15, 2.0))]
+for x in (-3.65, 3.65):
+    cb.append(kit.box("arm", 0.8, 3.2, 2.1, at=(x, 0, 1.25)))
+cb += [kit.box("foot", 0.3, 0.3, 0.3, at=(x, y, 0.15)) for x in (-3.7, 3.7) for y in (-1.4, 1.4)]
+joined("Couch", "CouchBody", cb, bev=0.18)
+cc = []
+for k in range(3):
+    x = -2.25 + k * 2.25
+    cc.append(kit.box("seat", 2.2, 2.4, 0.5, at=(x, 0.25, 1.6)))
+    cc.append(kit.box("pillow", 2.2, 0.6, 1.8, at=(x, -0.45, 2.55)))
+joined("Couch", "CouchCushion", cc, bev=0.2)
+
 
 def bounds(ob):
     vs = [ob.matrix_world @ v.co for v in ob.data.vertices]

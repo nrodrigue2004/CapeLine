@@ -151,7 +151,7 @@ return function(T: any)
 			end
 			check(outer, style .. ": the cloth itself")
 		end
-		check(n == 12, "12 capes")
+		check(n == 13, "13 capes (the Tidecaller Cape, Hero Pass season 2)")
 	end)
 
 	-- Round 2 (2026-11-18): the head pieces, gloves, boots, coats and scarves as worn meshes (art/blender/heads.py,
@@ -177,9 +177,9 @@ return function(T: any)
 	local MATS =
 		{ Metal = true, Glass = true, Fabric = true, Leather = true, Rubber = true, Wood = true, Foil = true }
 	local SETS = {
-		{ art = "HeadArt", fbx = "Heads", tab = "head", prefix = "Head_", budget = 2400, n = 27 },
+		{ art = "HeadArt", fbx = "Heads", tab = "head", prefix = "Head_", budget = 2400, n = 28 },
 		{ art = "GloveArt", fbx = "Gloves", tab = "hands", prefix = "Glove_", budget = 1600, n = 19 },
-		{ art = "BootArt", fbx = "Boots", tab = "feet", prefix = "Boot_", budget = 1800, n = 21 },
+		{ art = "BootArt", fbx = "Boots", tab = "feet", prefix = "Boot_", budget = 1800, n = 22 },
 		{ art = "CoatArt", fbx = "Coats", tab = "back", prefix = "Coat_", budget = 2600, n = 8 },
 		-- round 3 (2026-11-18): belts, shoulders, back bling and headwear (art/blender/belts.py, shoulders.py,
 		-- backs.py, hats.py)

@@ -449,6 +449,42 @@ function Toasts.show(data: { [string]: any })
 		end
 		return
 	end
+	if id == "hangout" then
+		-- the city's hangouts (Everything Left 737, HangoutService): in, the wrong side, mid-fight, a new song
+		local k = data.kind
+		if k == "in" then
+			push(tostring(data.room or ""), Kit.color.gold, true, 3)
+			if data.host then
+				push(
+					string.format(
+						"%s: %s. Find EXIT by the door to go back out",
+						data.host,
+						tostring(data.blurb or "")
+					),
+					Kit.color.paper,
+					false,
+					4
+				)
+			end
+		elseif k == "side" then
+			push(
+				string.format(
+					"%s is for %s only",
+					tostring(data.room or ""),
+					if data.side == "hero" then "heroes" else "villains"
+				),
+				Color3.fromRGB(255, 170, 60)
+			)
+		elseif k == "combat" then
+			push("Not in the middle of a fight! Lose the heat first", Color3.fromRGB(255, 170, 60))
+		elseif k == "track" then
+			push(
+				string.format("NOW PLAYING: %s (%s)", tostring(data.track or ""), tostring(data.by or "")),
+				Kit.color.paper
+			)
+		end
+		return
+	end
 	if id == "friendHere" then
 		-- the friend boost (spec: Social table "+10% Renown per friend in the server, max +30%")
 		if data.name then

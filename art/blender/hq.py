@@ -1055,6 +1055,53 @@ prop("HqSeasonStatue", [
     ("Trim", [TOR(0.96, 0.06, 0, 0.75, 0, segs=14, csegs=3), star(0.25, 0.1, 0.05, 0, 0.4, -1.0)], WHITE, None, None),
 ])
 
+# ---------------------------------------------------------------- Hero Pass season 2, Riptide (EL 453, gaps58)
+SEA = (30, 110, 170)
+FOAMW = (236, 250, 250)
+# 24 the Season Two Poster: a framed poster: a breaking wave curling over a little surfing hero
+wave_pts = [(-1.0, -1.1), (1.0, -1.1), (1.0, -0.2), (0.75, 0.55), (0.35, 0.95), (-0.1, 1.0), (-0.45, 0.8),
+            (-0.3, 0.55), (0.0, 0.62), (0.25, 0.4), (0.2, 0.0), (-0.2, -0.35), (-0.7, -0.5), (-1.0, -0.55)]
+surfer = face([(-0.12, -0.05), (0.12, -0.05), (0.1, 0.25), (0.25, 0.4), (0.2, 0.47), (0.05, 0.35), (0.0, 0.5),
+               (-0.05, 0.35), (-0.22, 0.42), (-0.25, 0.35), (-0.1, 0.25)], -0.04, 0.04)
+prop("HqTidePoster", [
+    ("Frame", frame_z(2.6, 3.4, 0.2, 0.25, 0, 2.6, 0) + [T([(-0.9, 0, 0.6), (-0.6, 1.0, 0.2)], 0.07, segs=4), T([(0.9, 0, 0.6), (0.6, 1.0, 0.2)], 0.07, segs=4)], BRASS, "Metal", None),
+    ("Paper", [B(2.3, 3.1, 0.06, 0, 2.6, 0.05)], (250, 206, 120), None, None),
+    ("Wave", [at(face(wave_pts, -0.03, 0.03), 0, 2.45, -0.02)], SEA, None, None),
+    ("Foam", [S(0.12, x, 2.45 + y, -0.06, segs=6, rings=4) for x, y in ((0.75, 0.6), (0.4, 0.98), (0.0, 1.03), (-0.4, 0.85))], FOAMW, None, None),
+    ("Hero", [at(surfer, -0.35, 1.75, -0.07), at(B(0.7, 0.08, 0.06), -0.35, 1.72, -0.07)], RED, None, None),
+])
+# 25 the Diving Bell: an old brass diving bell on a riveted stand, three glowing portholes
+prop("HqDivingBell", [
+    ("Brass", [lathe([(1.5, 1.2), (1.4, 1.4), (1.3, 2.8), (1.05, 3.5), (0.5, 3.85), (0.0, 3.9)], segs=16)], BRASS, "Metal", None),
+    ("Bands", [TOR(1.42, 0.07, 0, 1.3, 0, segs=18, csegs=4), TOR(1.28, 0.06, 0, 2.9, 0, segs=18, csegs=4),
+               TOR(0.2, 0.06, 0, 4.05, 0, axis="z", segs=10, csegs=4)], BRONZE, "Metal", None),
+    ("Ports", [C(0.26, 0.1, math.sin(a) * 1.36, 2.15, math.cos(a) * 1.36, segs=12, axis="z") for a in (math.pi, math.pi * 0.62, math.pi * 1.38)], (130, 240, 230), "Neon", None),
+    ("Stand", [RB(2.8, 0.4, 2.8, 0, 0.2, 0, r=0.1, segs=1), C(0.12, 1.0, 0, 0.9, 0, segs=6)], CHARCOAL, "Metal", None),
+])
+# 26 the Lighthouse Lamp: a little red and white striped lighthouse with a glowing lantern room
+tower = []
+for k in range(4):
+    y0 = 0.4 + k * 0.8
+    tower.append(C(0.9 - k * 0.1, 0.8, 0, y0 + 0.4, 0, segs=14, r2=0.8 - k * 0.1))
+prop("HqLighthouse", [
+    ("Red", [tower[0], tower[2]], RED, None, None),
+    ("White", [tower[1], tower[3], C(0.55, 0.3, 0, 4.25, 0, segs=12, r2=0.2)], WHITE, None, None),
+    ("Base", [C(1.1, 0.4, 0, 0.2, 0, segs=14), TOR(0.62, 0.05, 0, 3.6, 0, segs=14, csegs=3)], CHARCOAL, "Metal", None),
+    ("Lamp", [C(0.42, 0.55, 0, 3.85, 0, segs=12)], (255, 236, 150), "Neon", None),
+])
+# 27 the Season Two Statue: a little gold hero riding a curling wave, on a round sea-blue plinth
+st2 = [RB(0.8, 1.0, 0.5, 0, 2.7, 0, r=0.1, segs=2), S(0.32, 0, 3.5, 0, segs=10, rings=6),
+       RB(0.3, 1.0, 0.3, -0.25, 1.75, 0, r=0.06, segs=1), RB(0.3, 1.0, 0.3, 0.25, 1.75, 0.1, r=0.06, segs=1),
+       T([(0.35, 3.05, 0), (0.75, 3.3, 0), (1.0, 3.5, 0)], 0.12, segs=5), T([(-0.35, 3.05, 0), (-0.8, 3.2, 0)], 0.12, segs=5),
+       RB(1.6, 0.12, 0.5, 0, 1.2, 0, r=0.05, segs=1)]
+crest_ = face([(-1.0, 0.8), (1.0, 0.8), (1.0, 1.1), (0.6, 1.9), (0.1, 2.2), (-0.3, 2.0), (-0.1, 1.75), (0.2, 1.7),
+               (0.3, 1.3), (-0.4, 1.15), (-1.0, 1.1)], 0.25, 0.4)
+prop("HqTideStatue", [
+    ("Gold", st2, GOLD, "Foil", None),
+    ("Wave", [crest_, lathe([(0.95, 0.8), (0.9, 1.0), (0.0, 1.05)], segs=14)], (60, 170, 220), "Glass", None),
+    ("Plinth", [lathe([(1.0, 0), (1.0, 0.7), (0.85, 0.8), (0.85, 0.85)], segs=14)], SEA, None, None),
+])
+
 
 # ================================================================ the reputation tiers' dressing (HqArtKit.DRESS: each
 # look's foot is its RepTiers piece's middle, front -z; the glowing screens, LEDs, frames, note icons and the
@@ -1705,7 +1752,7 @@ if "--preview" in sys.argv:
         "stations_V": "The Safehouse's station consoles", "stations_S": "The Foundry's station consoles",
         "trophies_V": "Trophy Wall (Vigil): 7 of 12 filled", "trophies_S": "Trophy Wall (Syndicate)",
         "wanted_V": "WANTED board, mounts, nemesis heads (Vigil)", "wanted_S": "WANTED board and mounts (Syndicate)",
-        "dummies": "Training dummies and the boss sim (Vigil, Syndicate)", "props": "The 22 thank-you, collection and pass props",
+        "dummies": "Training dummies and the boss sim (Vigil, Syndicate)", "props": "The 26 thank-you, collection and pass props",
         "notes_V": "Safehouse rank 1 and 5: thank-you wall, banner", "rig_V": "Safehouse rank 2: Patch's hacking rig",
         "relics_V": "Safehouse rank 3 and 4: the relic case", "vault_S": "Foundry rank 1 and 4: the loot vault",
         "screen_S": "Foundry rank 2 and 5: trophy screen, carpet", "captive_S": "Foundry rank 3: the captured robot",
@@ -1765,11 +1812,12 @@ if "--preview" in sys.argv:
             cam = ((4, 9, -36), (0, 4.5, 0), 34)
         elif shot == "props":
             ground(160, (70, 72, 82))
-            for i, bit in enumerate(range(1, 23)):
+            for i, bit in enumerate(range(1, 27)):
                 x, z = (i % 6 - 2.5) * 7, (i // 6) * 7 - 10
                 look = ["HqCafeSign", "HqFern", "HqMapTable", "HqThanksEasel", "HqRescueBell", "HqCityKey", "HqComicRack", "HqToyShelf", "HqShipBell", "HqSeaCase",
                         "HqPigeonCoop", "HqStarLamp", "HqPartsRack", "HqPlateWall", "HqCoreCase", "HqRibbonBoard", "HqKeepsakeBox", "HqCrestBanner",
-                        "HqSeasonPoster", "HqTicketBooth", "HqSpotRig", "HqSeasonStatue"][i]
+                        "HqSeasonPoster", "HqTicketBooth", "HqSpotRig", "HqSeasonStatue",
+                        "HqTidePoster", "HqDivingBell", "HqLighthouse", "HqTideStatue"][i]  # the Lore Shelf (23) is parts
                 place_look(look, (x, 0, z), 0)
             scale_hero(-21, 0, -15, yaw=200)
             cam = ((8, 22, -40), (0, 1.0, 1), 36)
