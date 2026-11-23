@@ -71,3 +71,11 @@ If a bad build breaks saves (rollback):
 ## Update notes: WHAT'S NEW (Lane B, 2026-11-22; Everything Left 688)
 - Every release: in `src/config/Ui.luau` `whatsNew`, raise `update` by 1 and rewrite `headline` and the sections (at most 4 sections of 3 short lines, newest first, words a player knows). Returning players get one "A NEW UPDATE IS OUT!" row on the WELCOME BACK card until they open it; the MENU button reads WHAT'S NEW! until then.
 - The first notes (update 1) describe the playtest builds; rewrite them for the launch build before going public.
+
+## Translations (Lane B, 2026-11-23; Everything Left 369)
+Most Roblox players are not English speakers, so turn on Roblox's own translation before going public (no code needed; every menu, button and line is plain text the translator can capture).
+1. Creator Dashboard > Capeline > Localization > Settings: source language English; turn on **Automatic Text Capture** (Use Translated Content stays on).
+2. Same page > Languages: add Spanish, Portuguese (Brazil), Indonesian, French, German, Russian, Korean, Japanese, Thai, Turkish, Chinese (Simplified), Italian, Polish and Vietnamese, and turn on **Automatic Translation** for each.
+3. Experience Information: turn on automatic translation for the title and description too (the store page's words in notes/Store Page.md).
+4. After a week of play, glance over Localization > Translations for the most-seen strings (the HUD buttons, the prologue lines) and fix any odd ones by hand.
+Player and hero names are never translated (their labels have AutoLocalize off).

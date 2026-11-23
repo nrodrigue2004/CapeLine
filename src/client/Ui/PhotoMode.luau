@@ -131,6 +131,7 @@ local function backdrop(name: string)
 		end
 		local cap = Kit.label({
 			Text = string.upper(tostring(player:GetAttribute("HeroName") or player.DisplayName)),
+			AutoLocalize = false, -- a name (EL 369)
 			AnchorPoint = Vector2.new(0, 0),
 			Position = UDim2.fromOffset(28, 28),
 			Size = UDim2.fromOffset(260, 46),

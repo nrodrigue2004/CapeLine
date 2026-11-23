@@ -185,8 +185,10 @@ local function attach(p: Player, char: Model)
 	button.Activated:Connect(function()
 		openMenu(p)
 	end)
+	-- EL 369: names are never translated (Roblox's automatic translation would turn a hero name into words)
 	local name = Kit.label({
 		Text = p.DisplayName,
+		AutoLocalize = false,
 		Size = UDim2.new(1, 0, 0, 26),
 		TextColor3 = Kit.color.paper,
 		TextStrokeTransparency = 0.2,
@@ -195,6 +197,7 @@ local function attach(p: Player, char: Model)
 	name.Parent = bb
 	local who = Kit.label({
 		Text = "",
+		AutoLocalize = false,
 		Size = UDim2.new(1, 0, 0, 16),
 		Position = UDim2.fromOffset(0, 26),
 		TextColor3 = Kit.color.paper,
@@ -266,6 +269,7 @@ local function build()
 	Kit.stroke(menu, Kit.color.paper, 2)
 	menu.Parent = gui
 	menuTitle = Kit.label({
+		AutoLocalize = false, -- a name (EL 369)
 		Size = UDim2.new(1, -60, 0, 36),
 		Position = UDim2.fromOffset(12, 6),
 		TextXAlignment = Enum.TextXAlignment.Left,

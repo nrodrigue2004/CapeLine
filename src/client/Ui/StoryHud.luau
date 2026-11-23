@@ -924,6 +924,7 @@ local function showBroadcast(id: string)
 	newsParts.Enemy.Text = e.enemy
 	newsParts.Sign.Text = e.sign
 	local name = player:GetAttribute("HeroName")
+	newsParts.Name.AutoLocalize = false -- a name (EL 369)
 	newsParts.Name.Text =
 		string.upper(if typeof(name) == "string" and name ~= "" then name else player.DisplayName)
 	-- choices pass (2026-11-23): the broadcast's `when` lines read this hero's own picks (sorted by time)

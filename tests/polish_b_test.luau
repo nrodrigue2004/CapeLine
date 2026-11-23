@@ -180,6 +180,25 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: names stay out of Roblox's automatic translation (EL 369)", function()
+		local fs = require("@lune/fs")
+		local plates = fs.readFile("src/client/Ui/Plates.luau")
+		local _, n = string.gsub(plates, "AutoLocalize = false", "")
+		check(n >= 3, "name plates and the player menu keep names as written")
+		check(
+			string.find(fs.readFile("src/client/Ui/PhotoMode.luau"), "AutoLocalize = false", 1, true) ~= nil,
+			"photo caption"
+		)
+		check(
+			string.find(fs.readFile("src/client/Ui/StoryHud.luau"), "Name.AutoLocalize = false", 1, true)
+				~= nil,
+			"news name"
+		)
+		check(
+			string.find(fs.readFile("notes/Launch Checklist.md"), "Automatic Translation", 1, true) ~= nil,
+			"nate's steps"
+		)
+	end)
 	test("Polish B: Power Up and Comic Pose play the superhero capture", function()
 		local EmotePoses = require("../src/shared/EmotePoses")
 		local Mocap = require("../src/shared/NpcMocap")
