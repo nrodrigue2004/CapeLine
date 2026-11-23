@@ -428,6 +428,13 @@ return {
 			phase = 1,
 			blurb = "A tow boss who fogs the harbour so ships run aground and pay his tow fees.",
 		},
+		{
+			id = "Confectioner",
+			bit = 99,
+			chain = "SweetShopWar",
+			phase = 1,
+			blurb = "A candy queen who wrecks Old Town's family sweet shops so only hers are left.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -579,6 +586,7 @@ return {
 			SalvageKing = 87555109229550,
 			Crasher = 89669180580680,
 			Fogmaker = 134942532920851,
+			Confectioner = 90048837451394,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

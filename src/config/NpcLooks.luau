@@ -253,6 +253,8 @@ return {
 		Crasher = { clothes = 130142948462241, face = 0 }, -- a black power suit with gold pinstripes, a gold coin brooch, a red falling chart and coins on the back
 		Ludo = { clothes = 134009691312096, face = 0 }, -- an orange cable-knit jumper with a navy band and anchor badge, a life ring and crossed oars on the back
 		Fogmaker = { clothes = 84685833598290, face = 0 }, -- a grey oilskin coat with gold buttons and a tug badge, two fog tanks and fog on the back
+		Fenn = { clothes = 83828638023093, face = 0 }, -- a white baker's jacket, a flour-dusted brown apron with a rolling pin, a wheat sheaf and a bun on the back
+		Confectioner = { clothes = 98285126454065, face = 0 }, -- a pink and white candy-striped coat, a lollipop crest, a whisk and a swirl lollipop on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

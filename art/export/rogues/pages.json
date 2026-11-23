@@ -5650,6 +5650,125 @@
     "title": "Lord Of The Grey Harbour"
   },
   {
+    "bit": 99,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        240,
+        110,
+        170
+      ],
+      [
+        250,
+        245,
+        245
+      ],
+      [
+        150,
+        230,
+        255
+      ]
+    ],
+    "dress": "Confectioner",
+    "dressBody": {
+      "eye": [
+        150,
+        230,
+        255
+      ],
+      "metal": [
+        230,
+        200,
+        215
+      ],
+      "suit": [
+        240,
+        110,
+        170
+      ],
+      "trim": [
+        250,
+        245,
+        245
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Confectioner",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 2,
+      "colors": [
+        14,
+        18,
+        36
+      ],
+      "gender": 2,
+      "hair": 13,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Lavender Updo",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Alright"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Confectioner",
+    "person": "Confectioner",
+    "rgb": [
+      [
+        240,
+        110,
+        190
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        255,
+        60,
+        140
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of SweetCo"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

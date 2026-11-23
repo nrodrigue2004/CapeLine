@@ -1101,6 +1101,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Fenn",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    190,
+    100,
+    60
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Confectioner",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    160,
+    230
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

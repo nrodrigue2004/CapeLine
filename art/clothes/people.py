@@ -2410,6 +2410,66 @@ def fogmaker():
     return s.im, p.im
 
 
+def fenn():
+    """Fenn the baker (The Sweet Shop War, 2026-11-23): a white baker's jacket with two rows of brown buttons, a
+    flour-dusted brown apron with a rolling-pin pocket, a wheat sheaf and a bun on the back, brown check trousers
+    and brown shoes."""
+    s, p = T(), T()
+    white, brown, flour = (248, 246, 240), (130, 85, 50), (235, 225, 210)
+    top(s, white)
+    fx, fy, _, _ = front()
+    buttons(s, fx + 46, fy + 14, 4, 18, brown, 4)
+    buttons(s, fx + 82, fy + 14, 4, 18, brown, 4)
+    s.d.rectangle([fx + 22, fy + 60, fx + 106, fy + UT_PX], fill=brown)  # the apron
+    for k in range(12):
+        x, y = fx + 26 + (k * 37) % 76, fy + 64 + (k * 23) % 40
+        s.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=flour)
+    s.d.rectangle([fx + 70, fy + 80, fx + 96, fy + 96], fill=shade(brown, 0.8), outline=DARK)
+    s.d.rounded_rectangle([fx + 64, fy + 76, fx + 102, fy + 82], 3, fill=(210, 170, 110), outline=DARK)  # the pin
+    bx, by, _, _ = back()
+    for a in (-24, 0, 24):  # the wheat sheaf
+        s.d.line([(bx + 64, by + 90), (bx + 64 + a, by + 24)], fill=(220, 170, 70), width=4)
+        for k in range(4):
+            y = by + 28 + k * 9
+            x = bx + 64 + a * (90 - (y - by)) / 66
+            s.d.ellipse([x - 5, y - 4, x + 5, y + 4], fill=(230, 185, 80), outline=shade((230, 185, 80), 0.7))
+    s.d.ellipse([bx + 46, by + 70, bx + 82, by + 94], fill=(200, 130, 60), outline=DARK, width=2)  # the bun
+    legs(p, brown, HAND - 8)
+    overlay(p, plaid_img(brown, shade(brown, 0.7), shade(brown, 1.3)), 0.6)
+    shoes(p, (90, 60, 35), HAND - 8)
+    return s.im, p.im
+
+
+def confectioner():
+    """The Confectioner (Augusta Sweet, The Sweet Shop War's finale, 2026-11-23): a pink and white candy-striped
+    coat with a white collar, a lollipop crest and big pink buttons, a giant whisk and a swirl lollipop on the back,
+    white trousers with a pink stripe and pink boots."""
+    s, p = T(), T()
+    pink, white, hot = (240, 120, 180), (250, 245, 245), (255, 60, 140)
+    top(s, pink)
+    stripes = sheet(lambda d: [d.line([(x, 0), (x, H)], fill=white + (255,), width=6) for x in range(0, W, 18)])
+    overlay(s, stripes, 0.85)
+    fx, fy, _, _ = front()
+    lapels(s, white, 40, 30, hot)
+    buttons(s, fx + 64, fy + 50, 3, 18, hot, 6)
+    cx, cy = fx + 98, fy + 30  # the lollipop crest
+    s.d.line([(cx, cy + 6), (cx, cy + 24)], fill=white, width=3)
+    s.d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=hot, outline=DARK, width=2)
+    s.d.arc([cx - 5, cy - 5, cx + 5, cy + 5], 0, 300, fill=white, width=2)
+    bx, by, _, _ = back()
+    s.d.line([(bx + 40, by + 96), (bx + 40, by + 44)], fill=(200, 200, 210), width=6)  # the whisk
+    for w in (8, 14, 20):
+        s.d.ellipse([bx + 40 - w, by + 8, bx + 40 + w, by + 50], outline=(210, 210, 220), width=3)
+    s.d.line([(bx + 92, by + 96), (bx + 92, by + 56)], fill=white, width=5)  # the swirl lollipop
+    s.d.ellipse([bx + 70, by + 14, bx + 114, by + 58], fill=hot, outline=DARK, width=3)
+    for r in (16, 10, 4):
+        s.d.arc([bx + 92 - r, by + 36 - r, bx + 92 + r, by + 36 + r], 30, 320, fill=white, width=3)
+    legs(p, white, HAND - 6)
+    p.outer_stripe(hot, 0, HAND - 6, 5)
+    shoes(p, hot, HAND - 12)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2445,6 +2505,8 @@ PEOPLE = {
     "Priya": priya, "Crasher": crasher,
     # The Grey Harbour (Docks district chain, 2026-11-23): the tug captain and the Fogmaker
     "Ludo": ludo, "Fogmaker": fogmaker,
+    # The Sweet Shop War (Old Town district chain, 2026-11-23): the baker and the Confectioner
+    "Fenn": fenn, "Confectioner": confectioner,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2536,6 +2598,7 @@ PREVIEW = {
     "Juno": (K[6], BLACKH, "Hero"), "SalvageKing": (K[2], (120, 80, 45), "Sharp"),
     "Priya": (K[5], (120, 75, 45), "Hero"), "Crasher": (K[1], (250, 240, 200), "Sharp"),
     "Ludo": (K[2], SILVER, "Stern"), "Fogmaker": (K[1], BLACKH, "Sharp"),
+    "Fenn": (K[1], (190, 100, 60), "Hero"), "Confectioner": (K[2], (190, 160, 230), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2549,7 +2612,7 @@ DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own prev
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
-DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker"]  # the Old Quarry's second chain (2026-11-23): page 13
+DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5]
