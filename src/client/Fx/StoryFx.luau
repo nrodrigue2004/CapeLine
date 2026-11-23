@@ -38,6 +38,7 @@ local CombatFx = require(script.Parent.CombatFx)
 local PrologueFx = require(script.Parent.PrologueFx)
 local StoryProps = require(script.Parent.StoryProps)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
+local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local StoryArtKit =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("StoryArtKit"))
 local RigMath = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RigMath"))
@@ -917,6 +918,109 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 	end
 end
 
+-- EL 898 (nate 2026-11-23: "the copy or radiant doesnt show up on the cutscenes but they show up after it ends"):
+-- a scene that frames a fake or your copy before it is in the fight (Config.Story's `cast` on the scene step:
+-- "twin" or a fake's kind) draws a stand-in at the shot's focus for the scene's length: your own hero for the copy,
+-- the fake's look for a fake, facing you (a flyer hovers `hover` studs up and bobs). When the real one is drawn
+-- near the focus the stand-in steps away, so there are never two.
+local cast: { key: any, model: Model, lift: number, feet: CFrame }? = nil
+
+local function dropCast()
+	if cast then
+		cast.model:Destroy()
+		cast = nil
+	end
+end
+
+local function realNear(at: Vector3, r: number): boolean
+	for id, pos in EnemyRenderer.each() do
+		local cfg = EnemyRenderer.cfgOf(id)
+		if cfg and (cfg.fake or cfg.twin) and (pos - at).Magnitude < r then
+			return true
+		end
+	end
+	return false
+end
+
+local function copyOfMe(): Model?
+	local c = player.Character
+	if not c then
+		return nil
+	end
+	local was = c.Archivable
+	c.Archivable = true
+	local ok, m = pcall(function()
+		return c:Clone()
+	end)
+	c.Archivable = was
+	if not ok or not m then
+		return nil
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BaseScript") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("BillboardGui") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		end
+	end
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.PlatformStand = true
+	end
+	return m
+end
+
+local function castStep(st: any?, focus: { number }?, r: BasePart, t: number)
+	local spec = st and st.cast
+	if not spec or not focus then
+		dropCast()
+		return
+	end
+	local C = Config.Story.sceneCast
+	local at = Vector3.new(focus[1], focus[2], focus[3])
+	if realNear(at, C.near) then
+		dropCast()
+		return
+	end
+	if not cast or cast.key ~= st then
+		dropCast()
+		local model: Model? = nil
+		local lift = 0
+		local kind = if type(spec) == "table" then spec.kind else spec
+		if kind == "twin" then
+			model = copyOfMe()
+			local hrp = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local hum = model and model:FindFirstChildOfClass("Humanoid")
+			if model and hrp and hum then
+				lift = hum.HipHeight + hrp.Size.Y / 2 -- the pivot (the root) stands this far over its feet
+			end
+		elseif type(kind) == "string" and Config.Enemies[kind] then
+			local ok, m, rig = pcall(EnemyRenderer.figure, kind, C.seed, folder)
+			if ok and m then
+				model = m
+				NpcRig.place(rig, CFrame.new())
+				lift = m:GetPivot().Position.Y
+			end
+		end
+		if not model then
+			return
+		end
+		model.Name = "SceneCast"
+		model.Parent = folder
+		local hover = if type(spec) == "table" then spec.hover or 0 else 0
+		cast = { key = st, model = model, lift = lift + hover, feet = CFrame.new(at) }
+	end
+	local c = cast :: any
+	local bob = if c.lift > 0 then math.sin(t * C.bobSpeed) * C.bob else 0
+	local look = Vector3.new(r.Position.X, at.Y, r.Position.Z)
+	local face = if (look - at).Magnitude > 0.5 then CFrame.lookAt(at, look) else CFrame.new(at)
+	c.model:PivotTo(face + Vector3.new(0, c.lift + bob, 0))
+end
+
 local function sceneStep()
 	local st = StoryClient.missionScene()
 	local m = StoryClient.mission
@@ -927,6 +1031,7 @@ local function sceneStep()
 			sceneKey = nil
 		end
 		lodestarStep(if StoryClient.inMission() and st then m.lodestar else nil, nil)
+		dropCast()
 		holoStep(nil, nil, 0)
 		sacrificeStep(nil, nil, nil, 0)
 		return
@@ -934,6 +1039,7 @@ local function sceneStep()
 	lodestarStep(m.lodestar, r.Position)
 	local _, t = StoryClient.missionScene()
 	holoStep(if st.holo then st else nil, m.holo, t)
+	castStep(st, m.focus, r, t)
 	sacrificeStep(if st.sacrifice then st else nil, m.sacrifice, m.lodestar, t)
 	if sceneKey ~= st then
 		sceneKey = st

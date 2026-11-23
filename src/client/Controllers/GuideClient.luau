@@ -188,6 +188,7 @@ local function onMission()
 		return
 	end
 	stageKey = key
+	GuideHud.supersede("stage") -- EL 894: the last stage's leftover lines never play over this one's
 	if os.clock() - StoryClient.missionAt > G.radio.stageLate then
 		return -- joined late: the stage's lines already played
 	end

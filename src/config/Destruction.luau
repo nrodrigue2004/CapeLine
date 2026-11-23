@@ -382,6 +382,11 @@ return {
 			max = 16, -- and no citizenAnimMax
 			keep = 1.15, -- an animated citizen stays animated out to near x keep (no start-stop at the edge)
 			fleeArms = math.rad(-150), -- shoulders thrown up over the run while fleeing (the old flee pose)
+			-- EL 900 (nate 2026-11-23: "civilians running away get glitchy ... their body starts like contorting"): the
+			-- hands-up run is one held shape over the run clip: arms up and a little out (spread), elbows bent (elbow),
+			-- wrists and waist taken off the clip so nothing twists against the raised arms (lean: a slight forward
+			-- lean), and both arms bob together, slowly (flail rad at flailSpeed rad/s), never scissoring
+			flee = { spread = 0.32, elbow = math.rad(38), lean = math.rad(8), flail = 0.1, flailSpeed = 6 },
 		},
 	},
 }

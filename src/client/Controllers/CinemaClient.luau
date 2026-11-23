@@ -298,7 +298,9 @@ function CinemaClient.hurt()
 end
 
 -- A device-started scene from Config.Cinema.scenes, its shots placed round the hero
-function CinemaClient.playScene(id: string): (boolean, string?)
+-- opts.quiet (EL 894, nate 2026-11-23: "again dialogue isnt synced"): the caller says its own lines over the shots
+-- (a side quest step's), so the scene's own subtitles stay out and never cut over them
+function CinemaClient.playScene(id: string, opts: { quiet: boolean? }?): (boolean, string?)
 	local def = Config.Cinema.scenes[id]
 	local r = root()
 	if not def or not def.client or not r then
@@ -312,7 +314,7 @@ function CinemaClient.playScene(id: string): (boolean, string?)
 		bit = def.bit,
 		shots = if def.shots then CinemaPlan.around(def.shots, p.X, p.Y, p.Z) else {},
 		seconds = CinemaPlan.length(def),
-		lines = def.lines,
+		lines = if opts and opts.quiet then nil else def.lines,
 		comic = def.comic,
 	})
 end

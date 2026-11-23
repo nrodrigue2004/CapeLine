@@ -234,6 +234,35 @@ function Kit.clearBoxes(): { { x: number, y: number, w: number, h: number } }
 	return out
 end
 
+-- EL 894-899 (nate 2026-11-23: "right now i have the hidden pop up, the daily popup, and the mission popup all
+-- overlapping"): the y (safe-area px) where a top-centre frame `w` px wide may start at or below `base` without
+-- sitting on a clear box (the trackers, the guide line box, the stealth meter); `self` (the asker) is skipped
+function Kit.belowTop(base: number, w: number, self: GuiObject?, gap: number?): number
+	local a = Kit.area()
+	local x0 = (a.X - w) / 2
+	local y = base
+	local boxes = {}
+	for _, f in clearOf do
+		if f ~= self then
+			local g = f:FindFirstAncestorWhichIsA("LayerCollector")
+			if f.Visible and g and (not g:IsA("ScreenGui") or g.Enabled) then
+				local o = if g:IsA("ScreenGui") then g.AbsolutePosition else Vector2.zero
+				local p, z = f.AbsolutePosition - o, f.AbsoluteSize
+				table.insert(boxes, { x = p.X, y = p.Y, w = z.X, h = z.Y })
+			end
+		end
+	end
+	table.sort(boxes, function(p, q)
+		return p.y < q.y
+	end)
+	for _, b in boxes do
+		if b.x < x0 + w and x0 < b.x + b.w and b.y < y + 40 then
+			y = math.max(y, b.y + b.h + (gap or 6))
+		end
+	end
+	return y
+end
+
 ---------------------------------------------------------------------------
 -- The top row of screen buttons from every module, laid out by TouchLayout.dock. The declutter pass (nate's
 -- playtest 2026-11-19): the row holds only Config.Ui.dock.row (POWERS, GEAR, MAP, SHOP, LEAVE) and pinned

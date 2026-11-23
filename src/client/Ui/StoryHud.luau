@@ -714,6 +714,7 @@ local function showTalk(t: { [string]: any })
 		if not step then
 			return
 		end
+		GuideHud.supersede("sideQuest") -- EL 894: the last step's leftover lines never play over this one's
 		for _, l in step.lines or {} do
 			local text = GuidePlan.lineText(l, side)
 			if text then
@@ -721,7 +722,8 @@ local function showTalk(t: { [string]: any })
 			end
 		end
 		if step.scene then
-			CinemaClient.playScene(step.scene)
+			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
+			CinemaClient.playScene(step.scene, { quiet = step.lines ~= nil and #step.lines > 0 })
 		end
 		return
 	end
@@ -1386,6 +1388,42 @@ function StoryHud.init()
 	Kit.keepClearOf(nextPanel)
 	GuideHud.keepClear(questPanel)
 	GuideHud.keepClear(choiceCard)
+	-- EL 896 (nate 2026-11-23: "THE mission box should be higher on the screen"): where the button row leaves the
+	-- top centre free (a PC or tablet: the row sits at the right), the mission box goes to the very top
+	-- (Config.Ui.missionTop.free); else just under the row as before. The quest, skip and folded boxes follow it.
+	local MT = U.missionTop
+	local function placeTop(plan: any?)
+		local a = Kit.area()
+		local w = math.min(a.X * 0.6, 420)
+		local x0 = (a.X - w) / 2
+		local y = MT.free
+		local boxes = {}
+		if plan then
+			for _, b in plan.row do
+				table.insert(boxes, b)
+			end
+			if plan.more then
+				table.insert(boxes, plan.more)
+			end
+		end
+		for _, b in boxes do
+			if b.x < x0 + w + MT.gap and x0 - MT.gap < b.x + b.w then
+				y = math.max(y, b.y + b.h + MT.under)
+			end
+		end
+		if plan == nil then
+			y = MT.under + U.safe + U.phone.row -- no plan yet: under the row
+		end
+		tracker.Position = UDim2.new(0.5, 0, 0, y)
+		foldChip.Position = UDim2.new(0.5, 0, 0, y)
+		skipPanel.Position = UDim2.new(0.5, 0, 0, y + 70)
+		questPanel.Position = UDim2.new(0.5, 0, 0, y + 72)
+		if not Kit.compact() then
+			nextPanel.Position = UDim2.new(0.5, 0, 0, y)
+		end
+	end
+	placeTop(nil)
+	Kit.DockLaid:Connect(placeTop)
 	-- fix-hud: the trackers' X (Backspace too) folds them until the next step; never the choice card (a story
 	-- choice waits for its answer)
 	Dismiss.attach(tracker, function()

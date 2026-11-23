@@ -20,6 +20,7 @@ local Kit = require(script.Parent.Kit)
 local Controllers = script.Parent.Parent.Controllers
 local CombatClient = require(Controllers.CombatClient)
 local AudioController = require(Controllers.AudioController)
+local Popups = require(script.Parent.Popups)
 
 local ComboHud = {}
 
@@ -129,6 +130,9 @@ function ComboHud.init()
 			show(false)
 			return
 		end
+		-- EL 895 (Lane B, nate 2026-11-23: "5 different popups on my screen at once when i finish a mission"): the
+		-- count steps aside while a big card (the mission's result, the level badge) is up
+		holder.Visible = not Popups.cardUp()
 		local left = math.clamp(1 - (now - c.last) / FEEL.combo.window, 0, 1)
 		bar.Size = UDim2.new(left, 0, 0, 4)
 	end))

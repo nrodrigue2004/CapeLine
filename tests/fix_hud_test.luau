@@ -190,10 +190,13 @@ return function(T: { [string]: any })
 		check(card.Parent == nil, "and the card is gone")
 		-- a toast: its small X and a tap anywhere on it
 		local Toasts = sim:require("Client.Ui.Toasts")
+		pass(sim, Popups, Config.Ui.popups.between) -- (EL 895) the clear breath after a card
 		sim:run("toast", function()
 			Toasts.show({ id = "incident", name = "Fire", medal = "gold" })
 		end)
 		local stack = find(sim, "Toasts", "Stack")
+		-- (EL 895) the medal's stamp card shows first, on its own; its toast follows once the stamp goes
+		pass(sim, Popups, P.cards.stamp.life + P.between + 0.25)
 		local toast
 		for _, c in stack:GetChildren() do
 			if c:IsA("TextLabel") and c.Name ~= "More" then
@@ -234,6 +237,7 @@ return function(T: { [string]: any })
 				sent += 1
 			end
 		end)
+		pass(sim, Popups, P.between) -- (EL 895) the clear breath after the name card
 		fire(sim, "DronesReady", { credits = 300, minutes = 90 })
 		check(Popups.cardUp("drones"), "the drones card is up")
 		local dx
@@ -248,6 +252,7 @@ return function(T: { [string]: any })
 		end
 		check(not Popups.cardUp("drones") and sent == 1, "its X collects and closes")
 		-- by itself: it collects at the end of its life too
+		pass(sim, Popups, P.between)
 		fire(sim, "DronesReady", { credits = 300, minutes = 90 })
 		pass(sim, Popups, P.cards.drones.life + 0.5)
 		check(not Popups.cardUp("drones") and sent == 2, "its life ends it, collected")
@@ -264,7 +269,10 @@ return function(T: { [string]: any })
 			end
 			sim:require("Client.Fx.Juice").fire("contractDone", nil, { name = "X" })
 		end)
-		check(#Popups.queue.showing >= 2 and #Popups.queue.waiting >= 1, "a card, toasts and a line")
+		check(
+			#Popups.queue.showing >= 1 and #Popups.queue.waiting >= 2,
+			"a card up and toasts in line (EL 895)"
+		)
 		-- the trackers fold too: a contract in the world tracker
 		local WC = sim:require("Client.Controllers.WorldClient")
 		sim:run("contract", function()

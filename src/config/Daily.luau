@@ -85,6 +85,7 @@ return {
 
 	-- the screens
 	ui = {
+		tracker = false, -- EL 897 (nate 2026-11-23): the small quest box off the HUD (into the DAILY button)
 		showAfter = 4, -- seconds after the hero is free (made, the prologue done, no scene) to show the card
 		freeWait = 600, -- how long the server waits for a busy hero to be free before giving up for this join
 		trackerShow = 6, -- seconds the small tracker opens after a quest moves on
