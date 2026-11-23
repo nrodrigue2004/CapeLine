@@ -1443,3 +1443,12 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 polish pass 3: arcs and cones count a robot whose body edge is in the wedge (HitQuery.coneAll, up to 15 degrees of slack).
 - 2026-11-23 polish pass 3: destruction from team-up combos (a super's), echoes (their share), counters, marked bursts, hold drops, field end blasts and channels' last blows.
 - 2026-11-23 polish pass 3: the aim preview follows CastPlan (previewKind, previewReach, leapLand shared by plan, flight and ring); a leap with no time lands at CastPlan.LEAP_TIME 1.0 s on both sides; a lapsed recast window shows its owed cooldown on the HUD.
+- 2026-11-23 polish pass 4: a world boss's phase line is a beat (Config.Boss.phaseBreak 2.2 s): its pending attacks and the cannons' shells drop (the devices already cleared their telegraphs), no step, turn or attack in it; still hittable.
+- 2026-11-23 polish pass 4: homing warnings carry track and maxTrack so the reticle shows where the shot lands; the drawn boss holds a cone's or lane's warned aim until it lands (the server's turning is unchanged: holding it there doubled a new hero's Downed time in the boss sim).
+- 2026-11-23 polish pass 4: mini bosses topple where they stand on defeat (Config.Fx.robots.topple), never flung; a boss beaten while hovering falls to its ground before it collapses.
+- 2026-11-23 polish pass 4: masked fakes show up to Config.Enemies.fakes.hairlines (3) face cracks before the 50% crack (FakeRules.hairlines).
+- 2026-11-23 polish pass 4: robots missing from Enemy.Delta linger 0.35 s for their defeat event (different remotes, no ordering) and defeated ids are ignored for 1.5 s; flung bodies stop on walls and ground (raycast).
+- 2026-11-23 polish pass 4: the health byte is floor with 1..254 in between (full only when whole, empty only when down) (EnemyBuffer.healthByte); robot bars and rallies get a few pixels on top of their stud size for phones.
+- 2026-11-23 polish pass 4: Unstoppable's device dash runs the full range (walls are rams); other heroes' follow fields and summons end when that hero is Downed or defeated (CombatFx.followCut).
+- 2026-11-23 polish pass 4: the Warden (NullSentinel) swaps into open-world squads from level 10 (chance 0.15, max 1, squads of 4+), so the Iron Curfew plot's Wardens exist outside side quests.
+- 2026-11-23 polish pass 4: a story boss script's dash lane braces the boss at the lane start for the warning (EnemyService.brace, EnemySim braceUntil: no step, still fights).

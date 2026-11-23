@@ -3866,3 +3866,20 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1813. BURSTS BREAK: Flashpoint, Night Mark, Float's Drop and Apex Rampage's end next to walls: cracks and holes each time.
 1814. COUNTER BREAKS: parry a Brute against a wall: the wall behind it cracks.
 1815. YOUR LINES: Pierce Shot through a wall draws through it; Twin Spark draws both lines.
+1830. BOSS PHASE BEAT: take Rustjaw Prime past 66% mid-wind-up: its floor marks clear, it staggers and roars about 2 s without walking or attacking, then fights on; no hit lands from a cleared mark.
+1831. CANNON BEAT: same break with a cannon still up: no shell lands inside the beat.
+1832. BOSS AIM: circle a world boss while it winds up a cone or lanes: its body holds the warned aim until the strike.
+1833. HOMING RING: stand in a homing shot's reticle and run: the ring trails behind you and the shot lands where it shows.
+1834. BOSS FALLS DOWN: beat the Storm Colossus or Doctor Drizzle while it floats: it drops to the ground, slams, then collapses and sinks.
+1835. LANE BRACE: fight Act 2's and Act 3's scripted bosses: on each dash lane it stands at the lane's start through the warning and dashes down the drawn lane.
+1836. FAKE HAIRLINES: hit Radiant, Bulwark or Skylance down from full: hairline cracks run across its face one by one (each with a chip) before the mask cracks at half health.
+1837. MINI BOSS DOWN: beat Bulwark, Skylance and the Wind-Up Giant: each sinks to its knees, topples away from your blow, lies a beat, then bursts; never thrown across the street.
+1838. FLING STOPS: kill a robot next to a wall and on flat ground: the flung body bursts on the wall or the street, never through the wall or half under the floor.
+1839. NO VANISH: on 200 ms ping, kill 30 robots: every one is thrown or bursts into pieces; none just disappears, none blinks back after its death.
+1840. POOLED BODIES: fight a long incident: a new robot never arrives stripped, lying down or mid-swing.
+1841. LANDING LEGS: throw robots into walls and along the street: splatted, skidding and knocked down robots keep their legs still.
+1842. SCRATCH BAR: tap a full-health Bulwark once: its health bar shows; a robot on its last hit still shows a sliver.
+1843. PHONE BARS: on a phone, look at robots 60 to 120 studs off: their health bars and a Captain's rally stay readable.
+1844. UNSTOPPABLE WALLS: cast Unstoppable at a building 15 studs off: you ram through it the whole 55 studs; at a beacon tower (pinned) you stop at the wall.
+1845. DOWNED FOLLOW LOOKS: a friend runs Blade Storm or an aura and gets Downed: the look ends on your screen at once.
+1846. WARDENS: play incidents at level 10+: a big squad now and then brings a Warden (shielded guard); never below level 10.

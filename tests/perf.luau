@@ -97,8 +97,8 @@ return function(T: any)
 			buffer.writeu8(
 				b,
 				offset + 8,
-				math.floor(math.clamp(e.health / math.max(1, e.maxHealth), 0, 1) * 255 + 0.5)
-			)
+				require("../src/shared/EnemyBuffer").healthByte(e.health, e.maxHealth)
+			) -- (polish pass 4)
 			buffer.writeu8(b, offset + 9, (e.state % 8) + (e.typeId % 32) * 8)
 			buffer.writeu8(b, offset + 10, (e.flags or 0) % 256)
 			buffer.writeu8(

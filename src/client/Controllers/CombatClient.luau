@@ -596,7 +596,10 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		CameraController.punch(0.05)
 		CameraController.lean(way)
 	elseif shape == "dash" then
-		local d = math.max(0, rayDist(origin, dir, eff.range) - 3)
+		-- (polish pass 4, pass 3's leftover) Unstoppable (`through`) runs the server's whole path, as CastPlan plans it:
+		-- each wall on the way is a ram (MoveController's dash rams; the hole opens here at once, BuildingFx.predict)
+		-- and a wall that holds (a pinned building) stops the body as any ram does. Other dashes stop 3 short of a wall.
+		local d = if eff.through then eff.range else math.max(0, rayDist(origin, dir, eff.range) - 3)
 		CombatFx.dash(origin, origin + dir * d, style, color, fxSet)
 		MoveController.dash(dir, d, eff.time or 0.18, eff.travel == true)
 		CameraController.punch(0.05)
@@ -761,6 +764,25 @@ local function casterPos(userId: number, fallback: Vector3): () -> Vector3?
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		return if root then root.Position + CHEST else fallback
 	end
+end
+
+-- (polish pass 4, pass 3's leftover) a follow look that rides on a hero (a follow field, a summon round them) ends
+-- once that hero is Downed or defeated: the server's ticks stop then, so the look stops with them. A bot or a hero
+-- not in this server keeps the look its full time.
+local function casterFollow(userId: number, fallback: Vector3): () -> Vector3?
+	local fn = casterPos(userId, fallback)
+	CombatFx.followCut[fn] = function(): boolean
+		local p = Players:GetPlayerByUserId(userId)
+		if not p then
+			return false
+		end
+		if p:GetAttribute("Downed") == true then
+			return true
+		end
+		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		return hum ~= nil and hum.Health <= 0
+	end
+	return fn
 end
 
 local IMPACT = Config.Audio.impact
@@ -1210,7 +1232,7 @@ local function onResult(list: { any })
 						eyeCast(r, row, data, style, color)
 					end
 					if row.shape == "field" and r.f == 1 then
-						data.follow = casterPos(r.a, r.c or r.o)
+						data.follow = casterFollow(r.a, r.c or r.o)
 					end
 					if row.shape == "ride" then
 						data.caster = casterPos(r.a, r.o)
@@ -1462,6 +1484,37 @@ local function onEvents(list: { any })
 				and player.Character
 				and player.Character:FindFirstChild("HumanoidRootPart")
 			local style = styleOf(ev[7])
+			-- (polish pass 4) a mini boss or famous fake falls where it stands, a beat, then bursts (never thrown away
+			-- like a grunt): EnemyRenderer.topple
+			local dcfg = EnemyRenderer.cfgOf(ev[2])
+			if
+				dcfg
+				and dcfg.miniBoss
+				and EnemyRenderer.topple(
+					ev[2],
+					if hrp then at0 - (hrp :: BasePart).Position else Vector3.zero,
+					function(landed: Vector3, metal: Color3?, creature: boolean)
+						if creature then
+							EnemyRenderer.lightBurst(landed, metal)
+						else
+							CombatFx.burst(landed, style, metal)
+						end
+						AudioController.playSpec(IMPACT.crash, landed)
+						if near(landed, 120) then
+							CameraController.shake(0.1, 0.25)
+						end
+					end
+				)
+			then
+				CombatClient.Finish:Fire("die", ev[6], at0, ev[7], ev[2])
+				if ev[7] == player.UserId then
+					waveCheck(at0, ev[6], ev[2])
+					CombatClient.BigHit:Fire("kill", at0)
+				end
+				Juice.fire("defeat", at0, { mine = false })
+				AudioController.playSpec(IMPACT.heavy, at0)
+				continue
+			end
 			if
 				hrp
 				and EnemyRenderer.fling(

@@ -255,6 +255,16 @@ function EnemyService.expose(id: number, time: number, mult: number)
 	end
 end
 
+-- (polish pass 4) a story boss script's lane warning: robot `id` stands still (it still turns and fights) for `time` s,
+-- so its dash at the strike starts where every device drew the lane
+function EnemyService.brace(id: number, time: number)
+	local e = sim.byId[id]
+	if e and e.alive then
+		e.braceUntil = sim.now + time
+		e.vx, e.vz = 0, 0
+	end
+end
+
 -- A story boss script drives this robot's big moves: its own sidestep is off
 function EnemyService.holdDash(id: number, on: boolean)
 	local e = sim.byId[id]
