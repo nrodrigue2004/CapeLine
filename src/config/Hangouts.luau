@@ -72,7 +72,7 @@ return {
 			district = "Docks",
 			near = { 0, 0 }, -- studs from the district's middle
 			height = { 12, 120 },
-			away = { pad = 70, door = 120, site = 120 },
+			away = { pad = 70, door = 120, site = 110 }, -- 110: the Docks warehouses stand 112 apart (2026-11-23)
 			size = { 54, 17, 42 },
 			palette = {
 				floor = { 92, 62, 44 },

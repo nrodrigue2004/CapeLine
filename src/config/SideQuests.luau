@@ -468,9 +468,9 @@ return {
 		TillyGarage = {
 			name = "TWO-TONE MOTORS",
 			district = "Docks",
-			near = { -120, 120 },
+			near = { -242, -57 }, -- the north-west warehouse (the Docks: see the note on ZoneTugBerth)
 			height = { 14, 50 },
-			away = { pad = 60, door = 120, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
+			away = { pad = 60, door = 80, site = 100 },
 		},
 		-- 2026-11-22, round 2: Fan Mail (Vigil only): Panel & Page Comics, an Old Town shop where Penny runs your fan
 		-- club; The Ghost Ferry (Vigil only): the Docks' old harbour light; Showstopper (Syndicate only): the
@@ -505,9 +505,9 @@ return {
 		YardOffice = {
 			name = "THE PIER NINE CO-OP",
 			district = "Docks",
-			near = { 40, -300 }, -- the south quay, clear of the Spark Pound, Two-Tone Motors and the old light
+			near = { -130, -178 }, -- the middle south warehouse
 			height = { 14, 60 },
-			away = { pad = 60, door = 120, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
+			away = { pad = 60, door = 120, site = 100 },
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's own district chain): the Zenith Tower's lobby, a tall
 		-- Uptown glass tower where night guard Des keeps the desk. Its id sorts after every older site, so no
@@ -592,15 +592,17 @@ return {
 			height = { 40, 220 },
 			away = { landmark = 120, site = 250 },
 		},
-		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' second district chain): Captain Ludo's tug berth, a low
-		-- shed on the east quay where his old tugboat ties up. Its id sorts after every older site, so no older pick
-		-- moves.
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' second district chain): Captain Ludo's tug berth, a
+		-- warehouse where his old tugboat ties up. The Docks have six warehouses in two rows (112 apart across, 120
+		-- between rows) and the Foundry's door by the two north-west ones, so each Docks site has its own: the old
+		-- light and the Spark Pound as before, Two-Tone Motors (door 80) north-west, Pier Nine middle south, this
+		-- berth middle north (door 110), and the Rusty Hook hangout keeps the south-east (Config.Hangouts, site 110).
 		ZoneTugBerth = {
 			name = "LUDO'S TUG BERTH",
 			district = "Docks",
-			near = { 260, -240 }, -- picks the warehouse north of Two-Tone Motors (door: 2 studs nearer the Foundry)
+			near = { -130, -57 }, -- the middle north warehouse
 			height = { 14, 60 },
-			away = { pad = 60, door = 110, site = 100 }, -- the Docks have six warehouses ~115 apart (see Decisions)
+			away = { pad = 60, door = 110, site = 100 },
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: Old Town's second district chain): Fenn's Bakery, his gran's old
 		-- shop on a low Old Town block. Its id sorts after every older site, so no older pick moves.
