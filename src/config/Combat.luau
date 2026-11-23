@@ -42,6 +42,83 @@ return {
 		sparkLife = 0.35,
 		thudGap = 0.05, -- at most one thud this often (multi-hits stay clean)
 	},
+	-- Hit feel (missions lane 2026-11-23, Everything Left 839; nate: "game just isnt satisfying to play besides flying
+	-- through buildings"; Shared.HitFeel). Every hit on a robot gets a reaction class by its strength (Shared.HitFeel.react):
+	-- tick (a field's or channel's tick: a flash only), light (basics and jabs: a flinch), heavy (most skills, crits of
+	-- a light: a stagger), launch (heavies, charged hits and supers: a launch), juggle (a hit on a robot already in the
+	-- air) and finisher (the killing blow). Each class sets the hit-stop (you and the robot freeze together), the
+	-- camera's shake {time, amount}, its kick (studs it jolts along the hit), the FOV punch and the robot's squash
+	-- (share it squashes down on the hit). Reduce flashing drops stop, shake, kick and punch; Camera motion scales them.
+	-- light and heavy keep the weighty hits' numbers above (hitPause, critPause, weight.shake, punchHit). (tune)
+	feel = {
+		classes = {
+			tick = { stop = 0, shake = { 0, 0 }, kick = 0, punch = 0, squash = 0.04 },
+			light = { stop = 0.06, shake = { 0.07, 0.22 }, kick = 0.12, punch = 0.012, squash = 0.1 },
+			heavy = { stop = 0.11, shake = { 0.16, 0.55 }, kick = 0.3, punch = 0.03, squash = 0.18 },
+			launch = { stop = 0.13, shake = { 0.18, 0.6 }, kick = 0.4, punch = 0.035, squash = 0.24 },
+			juggle = { stop = 0.08, shake = { 0.1, 0.3 }, kick = 0.2, punch = 0.02, squash = 0.12 },
+			finisher = { stop = 0.16, shake = { 0.22, 0.7 }, kick = 0.5, punch = 0.04, squash = 0.3 },
+		},
+		order = { "tick", "light", "heavy", "launch", "juggle", "finisher" },
+		-- the knock kinds (Config.Combat.knock.kinds) that throw a robot: a hit of one of them reads as a launch
+		launchKinds = { heavy = true, charged = true, super = true, swing = true, thrown = true },
+		-- caps: one hit-stop is at most `stop` s; hit-stops spend from a bucket of `bucket` s that refills `refill` s a
+		-- second, so a hail of multi-hits never freezes the game (a stop under `minStop` is skipped); the kick at most
+		-- `kick` studs, the punch at most `punch`, the shake at most `shake`
+		caps = {
+			stop = 0.2,
+			bucket = 0.32,
+			refill = 0.4,
+			minStop = 0.02,
+			kick = 0.6,
+			punch = 0.05,
+			shake = 0.8,
+		},
+		-- the combo counter (Ui.ComboHud): your hits on robots chain while each lands within `window` s of the last; it
+		-- shows from `show` hits, each tier's word once as the count passes it; every hit after the first grows the
+		-- damage numbers and lifts the hit sound's pitch `step` (at most `max` more), so a chain ramps up
+		combo = {
+			window = 2.2,
+			show = 3,
+			tiers = {
+				{ 5, "NICE!" },
+				{ 10, "GREAT!" },
+				{ 20, "SUPER!" },
+				{ 35, "HEROIC!" },
+				{ 60, "UNSTOPPABLE!" },
+			},
+			step = 0.025,
+			max = 0.3,
+		},
+		-- juggles: a hit on a robot already thrown pops it up again from where it is (EnemySim.juggle): `lift` studs,
+		-- `dist` along the hit at `speed`; at most `max` pops an air time, then the next hit spikes it down (no pop)
+		juggle = { max = 4, dist = 5, lift = 7, speed = 32 },
+		-- how a thrown robot comes down (EnemySim, the server's): landing at `bounce.minSpeed` studs/s or more it bounces
+		-- once (a small arc on along the throw); then at `slide.minSpeed` or more it skids on along the ground; a landing
+		-- at `down.minSpeed` or more leaves it knocked down (a stun of `down.time` s: it lies there, then gets up). A wall
+		-- that holds splats it (Config.Combat.knock.wallStun, the stagger it already had)
+		land = {
+			bounce = { minSpeed = 64, dist = 7, lift = 4, speed = 34 },
+			slide = { minSpeed = 40, dist = 6, speed = 24 },
+			down = { minSpeed = 40, time = 0.9 },
+		},
+		-- robots wearing down (EnemyRenderer, near the camera; never blood, machines only): smoke from under the shell
+		-- below `smokeBelow` of health (not on the low preset), a limp below `limpBelow` (the stride drops `limp` on
+		-- one side and the body dips), the stun spin `spin` degrees a second when stunned
+		wear = { smokeBelow = 0.35, limpBelow = 0.25, limp = 0.55, dip = 0.25, spin = 220 },
+		-- the killing blow: the finisher class above; the last robot of a fight (no other robot within `waveNear`
+		-- studs of you and at least `waveMin` robots you downed in the last `waveWindow` s) slows time a beat (FinisherFx
+		-- "waveClear"); the robot bursts into up to `parts` of its own pieces by preset (its head, arms, chest plates),
+		-- inside the debris budget
+		finisher = { waveNear = 90, waveMin = 2, waveWindow = 25, parts = { low = 2, medium = 4, high = 6 } },
+		-- the hero's own hurt: a hit taking `heavy` of your health or more opens a grace of `time` s in which robot and
+		-- boss hits do `mult` of their damage (no stun-lock deaths to a pack); the hurt shake is at most `shake`
+		grace = { heavy = 0.12, time = 0.6, mult = 0.5, shake = 0.45 },
+		-- dodges: the power slide's start and the landing roll make robot, boss and PvP attacks miss for `slide` and
+		-- `roll` s (MoveEvade, the server's own clock), at most once every `cooldown` s (the flip and Barrel Roll keep
+		-- their own windows)
+		evade = { slide = 0.25, roll = 0.3, cooldown = 0.9 },
+	},
 	punchHit = 0.012, -- camera FOV kick on your hits (CameraController.punch; clash uses its own)
 	punchHeavy = 0.03,
 	-- Hold to aim and charge (overhaul plan step 3; Shared.ChargeRules). A skill or super key shows its aim

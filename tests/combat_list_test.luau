@@ -4089,7 +4089,12 @@ return function(T: any)
 			check(a2 and math.abs(math.abs(a2.Rotation) - 180) < 1, "the second arrow points behind")
 			check(a1 and a2 and a2.Bar.Size.X.Scale > a1.Bar.Size.X.Scale, "a heavy hit's arrow is wider")
 			check(sounds[#sounds] == SimConfig.Audio.impact.heavy, "a heavy thud on a melee blow")
-			check(shakes[#shakes] == H.shakeHeavy[2], "a harder shake")
+			-- capped since EL 839 (Config.Combat.feel.grace.shake): readable, never punishing
+			check(
+				shakes[#shakes] == math.min(H.shakeHeavy[2], SimConfig.Combat.feel.grace.shake)
+					and shakes[#shakes] > H.shake[2],
+				"a harder shake"
+			)
 			-- a big hit on another hero nearby: sparks only
 			local n = #sounds
 			sim:run("other", function()

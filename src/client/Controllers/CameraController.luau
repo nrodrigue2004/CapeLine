@@ -34,6 +34,8 @@ local F = Config.Fx.fov
 local CC = Config.Cinema.camera
 local shakeTime, shakeLeft, shakeAmount = 0, 0, 0
 local fovKick = 0
+-- hit feel (EL 839): the camera's kick along a hit (CameraController.kick): a jolt that eases back
+local kickVec, kickTime, kickLeft = Vector3.zero, 0, 0
 local pushKick = 0
 local lean, leanWant, leanUntil = 0, 0, 0
 local orbitTotal, orbitLeft = 0, 0
@@ -131,6 +133,19 @@ function CameraController.bossShot(kind: string, at: Vector3, height: number): b
 	bossShot = { kind = kind, t = 0, at = at, height = height, yaw0 = math.atan2(off.Z, off.X) }
 	cutLeft = 0
 	return true
+end
+
+-- A kick along a hit (hit feel, EL 839; Shared.HitFeel.kick sets `studs` by the hit's class, capped): the camera jolts
+-- `studs` along `dir` and eases back over `time` s. Scaled by Camera motion's shake; none under Reduce flashing
+function CameraController.kick(dir: Vector3, studs: number, time: number?)
+	local scale = CameraController.motion.shake
+	if CameraController.reduceMotion or scale <= 0 or studs <= 0 or dir.Magnitude < 1e-3 then
+		return
+	end
+	local want = dir.Unit * studs * scale
+	if kickLeft <= 0 or want.Magnitude >= kickVec.Magnitude * (kickLeft / math.max(kickTime, 1e-3)) then
+		kickVec, kickTime, kickLeft = want, time or 0.14, time or 0.14
+	end
 end
 
 -- A quick FOV push (camera push 8% on clash moments; small on supers)
@@ -423,6 +438,13 @@ function CameraController.init()
 				local k = shakeAmount * math.max(0, shakeLeft / shakeTime)
 				local rx, ry = (math.random() - 0.5) * k, (math.random() - 0.5) * k
 				cam.CFrame *= CFrame.new(rx, ry, 0) * CFrame.Angles(ry * 0.02, rx * 0.02, 0)
+			end
+			if kickLeft > 0 then
+				-- a sharp jolt, then an ease back (the hit's kick)
+				kickLeft -= dt
+				local u = 1 - math.max(0, kickLeft) / kickTime
+				local k = if u < 0.25 then u / 0.25 else (1 - (u - 0.25) / 0.75) ^ 2
+				cam.CFrame += kickVec * k
 			end
 		end)
 	)
