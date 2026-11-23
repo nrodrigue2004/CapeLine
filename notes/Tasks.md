@@ -423,6 +423,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1525. (Lane B) Robux shop (EL 878): open the shop; every tab fills with cards (Exotic weapons with prices, packs, slots, travel styles), no red error on screen; buy nothing, just check owned items show OWNED.
 1526. (Lane B) Killing-blow sounds (EL 839): finish a robot so it flings; a metal whomp as it leaves and a heavy slam with scrap clattering where it lands, heard at both spots; a robot killed by someone else has neither.
 1527. (Lane B) Night glow (EL 856): at night (DevPanel clock 23) on Medium or High, lit windows, neon signs and lamp bulbs have a soft bloom halo; at noon the bloom looks as before; the sky and stars are not blown out.
+1528. (Lane B) Hanging dust (EL 842): at dawn and golden hour (DevPanel clock 6 and 17.8) on Medium or High, a few slow glowing dust motes drift round the camera; none at noon, at night, in rain, snow or wind, or on Low.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

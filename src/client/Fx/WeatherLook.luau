@@ -32,6 +32,7 @@ local W = Config.Weather
 local S = W.snow
 local D = W.debris
 local H = W.heat
+local M = W.motes
 local A = W.aurora
 local K = W.strikes
 
@@ -72,6 +73,7 @@ end
 local built = false
 local snowPart: Part, snowE: ParticleEmitter
 local windPart: Part, leafE: ParticleEmitter, paperE: ParticleEmitter
+local motePart: Part, moteE: ParticleEmitter
 local heatPart: Part, heatE: ParticleEmitter
 local auroraPart: Part
 local curtains: { Beam } = {}
@@ -141,6 +143,26 @@ local function build()
 		Rotation = NumberRange.new(0, 360),
 		RotSpeed = spin,
 		Drag = 0.5,
+	})
+
+	motePart = holderPart("WeatherMotes", Vector3.new(M.box, M.box * 0.4, M.box))
+	moteE = emitter(motePart, S.texture, {
+		Name = "Motes",
+		EmissionDirection = Enum.NormalId.Top,
+		Speed = NumberRange.new(M.speed[1], M.speed[2]),
+		Lifetime = NumberRange.new(M.lifetime[1], M.lifetime[2]),
+		Size = NumberSequence.new(M.size[1], M.size[2]),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, M.transparency),
+			NumberSequenceKeypoint.new(0.8, M.transparency),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Color = ColorSequence.new(rgb(M.color)),
+		LightInfluence = 0.3,
+		LightEmission = M.emission,
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 1,
 	})
 
 	heatPart = holderPart("WeatherHeat", Vector3.new(H.box, 0.2, H.box))
@@ -348,6 +370,17 @@ function WeatherLook.step(look: any, cam: Vector3, lead: Vector3, ground: number
 		leafE.Acceleration, paperE.Acceleration = acc, acc
 	else
 		leafE.Rate, paperE.Rate = 0, 0
+	end
+
+	-- hanging dust in the low sun (EL 842): only with the time-of-day haze, never in rain, snow or wind
+	local tod = WorldClient.lightNow
+	local still = 1 - math.clamp((look.rain or 0) + look.snow + look.debris, 0, 1)
+	local motes = (M.rate[preset] or 0) * (if tod then tod.haze else 0) * still
+	if motes > 0.05 then
+		motePart.CFrame = CFrame.new(cam + lead * 0.5)
+		moteE.Rate = motes
+	else
+		moteE.Rate = 0
 	end
 
 	-- heat shimmer on the ground near the camera

@@ -208,6 +208,19 @@ return {
 	},
 	-- snow (Fx.WeatherLook): flakes in a box over the camera like the rain, slower and drifting; caps on the roofs
 	-- nearest the camera (`caps` by preset, within `capRange`) and the lawns' Terrain colour whiten as it settles
+	-- hanging dust (EL 842's world list, nate 2026-11-23 "more cinematic... graphics/world"): slow glowing motes
+	-- drifting round the camera in the low sun's haze at dawn and golden hour (Config.World.light haze), none in
+	-- rain, snow or wind; Low none. Uses the snow dot texture.
+	motes = {
+		box = 70, -- studs round the camera
+		rate = { low = 0, medium = 7, high = 14 }, -- per second at full haze
+		lifetime = { 7, 11 },
+		size = { 0.1, 0.22 },
+		speed = { 0.2, 0.8 },
+		color = { 255, 228, 180 },
+		transparency = 0.35,
+		emission = 0.7,
+	},
 	snow = {
 		texture = 101572142684934, -- art/export/fx/snow.png (art/fx/textures.py --weather)
 		flakes = { low = 90, medium = 200, high = 360 },

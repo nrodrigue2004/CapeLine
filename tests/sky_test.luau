@@ -111,6 +111,16 @@ return function(T: any)
 			string.find(src, "tod.glow", 1, true) ~= nil and string.find(src, "tod.bloom", 1, true) ~= nil,
 			"applied"
 		)
+		local M = Config.Weather.motes
+		check(M.rate.low == 0 and M.rate.medium > 0 and M.rate.high >= M.rate.medium, "motes by preset")
+		check(
+			string.find(src, "tod.haze", 1, true) ~= nil and string.find(src, "look.rain", 1, true) ~= nil,
+			"motes follow the haze"
+		)
+		check(
+			WorldClock.lightKey(keys, 12).haze == 0 and WorldClock.lightKey(keys, 17.8).haze > 0.4,
+			"golden hour hazy"
+		)
 	end)
 
 	test("Skybox: lightning lights the city and Reduce flashing tones it down", function()
