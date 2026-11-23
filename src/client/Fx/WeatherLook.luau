@@ -32,6 +32,7 @@ local W = Config.Weather
 local S = W.snow
 local D = W.debris
 local H = W.heat
+local M = W.motes
 local A = W.aurora
 local K = W.strikes
 
@@ -72,6 +73,7 @@ end
 local built = false
 local snowPart: Part, snowE: ParticleEmitter
 local windPart: Part, leafE: ParticleEmitter, paperE: ParticleEmitter
+local motePart: Part, moteE: ParticleEmitter
 local heatPart: Part, heatE: ParticleEmitter
 local auroraPart: Part
 local curtains: { Beam } = {}
@@ -84,6 +86,7 @@ local lawnBase: { [Enum.Material]: Color3 } = {}
 local lastLawn = -1
 local sunBase: number? = nil
 local bloomBase: number? = nil
+local threshBase: number? = nil -- the place's Bloom Threshold (the night glow lowers it)
 local starBase: number? = nil
 local auroraShown = 0
 
@@ -140,6 +143,26 @@ local function build()
 		Rotation = NumberRange.new(0, 360),
 		RotSpeed = spin,
 		Drag = 0.5,
+	})
+
+	motePart = holderPart("WeatherMotes", Vector3.new(M.box, M.box * 0.4, M.box))
+	moteE = emitter(motePart, S.texture, {
+		Name = "Motes",
+		EmissionDirection = Enum.NormalId.Top,
+		Speed = NumberRange.new(M.speed[1], M.speed[2]),
+		Lifetime = NumberRange.new(M.lifetime[1], M.lifetime[2]),
+		Size = NumberSequence.new(M.size[1], M.size[2]),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, M.transparency),
+			NumberSequenceKeypoint.new(0.8, M.transparency),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Color = ColorSequence.new(rgb(M.color)),
+		LightInfluence = 0.3,
+		LightEmission = M.emission,
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 1,
 	})
 
 	heatPart = holderPart("WeatherHeat", Vector3.new(H.box, 0.2, H.box))
@@ -223,6 +246,7 @@ local function build()
 	sunBase = rays and rays.Intensity
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	bloomBase = bloom and bloom.Intensity
+	threshBase = bloom and bloom.Threshold
 	local sky = Lighting:FindFirstChildOfClass("Sky")
 	starBase = sky and sky.StarCount
 end
@@ -348,6 +372,17 @@ function WeatherLook.step(look: any, cam: Vector3, lead: Vector3, ground: number
 		leafE.Rate, paperE.Rate = 0, 0
 	end
 
+	-- hanging dust in the low sun (EL 842): only with the time-of-day haze, never in rain, snow or wind
+	local tod = WorldClient.lightNow
+	local still = 1 - math.clamp((look.rain or 0) + look.snow + look.debris, 0, 1)
+	local motes = (M.rate[preset] or 0) * (if tod then tod.haze else 0) * still
+	if motes > 0.05 then
+		motePart.CFrame = CFrame.new(cam + lead * 0.5)
+		moteE.Rate = motes
+	else
+		moteE.Rate = 0
+	end
+
 	-- heat shimmer on the ground near the camera
 	if look.heat > 0.02 and ground and cam.Y - (ground :: number) < 120 then
 		heatPart.CFrame = CFrame.new(cam.X + lead.X, (ground :: number) + 0.5, cam.Z + lead.Z)
@@ -372,7 +407,10 @@ function WeatherLook.step(look: any, cam: Vector3, lead: Vector3, ground: number
 		end
 		local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 		if bloom and bloomBase then
-			bloom.Intensity = bloomBase + H.bloom * look.heat
+			-- plus the night glow: windows, neon and lamps bloom after dusk (Config.World.light, EL 856)
+			local tod = WorldClient.lightNow
+			bloom.Intensity = bloomBase + H.bloom * look.heat + (if tod then tod.bloom or 0 else 0)
+			bloom.Threshold = (threshBase or bloom.Threshold) - (if tod then tod.glow or 0 else 0)
 		end
 	end
 

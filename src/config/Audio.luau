@@ -148,6 +148,10 @@ local Audio = {
 		heavy = s("action_jump_land.mp3", 1.3, 0.55, { range = 140, vary = 0.06 }),
 		clank = s("clickfast.wav", 0.5, 0.75, { range = 80, vary = 0.12 }),
 		whoosh = s("swoosh.wav", 0.35, 0.9, { clip = "robotSwing", range = 70, vary = 0.1 }), -- a robot's melee blow (list-combat; own clip gaps51)
+		-- your killing blow's fling (EnemyRenderer.fling; Everything Left 839): a metal whomp as the robot leaves, a
+		-- heavy slam and scrap clattering out where it comes down
+		launch = s("swoosh.wav", 0.8, 0.9, { clip = "robotLaunch", range = 120, vary = 0.08 }),
+		crash = s("action_jump_land.mp3", 1.1, 0.7, { clip = "robotCrash", range = 160, vary = 0.08 }),
 	},
 	sounds = {
 		leap = s("swoosh.wav", 0.6, 0.85, { range = 120 }),
@@ -208,6 +212,10 @@ local Audio = {
 		bossWarning = s("action_falling.mp3", 1, 0.3, { duck = true, clip = "bossHorn", vary = 0 }),
 		bossPhase = s("action_jump_land.mp3", 1, 0.35, { range = 500 }),
 		bossDefeated = s("electronicpingshort.wav", 1, 1),
+		-- a boss's entrance (its name card) and its stagger or armour break: orchestral stingers (EL 882, nate
+		-- 2026-11-23: "these boss fights aren't hitting because they aren't cinematic at all")
+		bossIntro = s("action_falling.mp3", 1, 1, { duck = true }),
+		bossStagger = s("action_jump_land.mp3", 0.9, 1, { range = 500 }),
 		combo = s("electronicpingshort.wav", 0.8, 1.05, { range = 200 }),
 		purchase = s("electronicpingshort.wav", 0.7, 1.3),
 		photo = s("clickfast.wav", 0.8, 1),
@@ -1178,6 +1186,8 @@ Audio.orchestral = {
 	"passTier",
 	"questVillain",
 	"questEncore",
+	"bossIntro",
+	"bossStagger",
 }
 for _, key in Audio.orchestral do
 	local row = Audio.sounds[key]

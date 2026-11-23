@@ -951,6 +951,20 @@ def build_world():
         servo = dsp.bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5, 300, 3000) * dsp.adsr(n, 0.02, 0.05, 0.7, 0.1)
         add("World", "robotSwing_%d" % (i + 1), place([(servo * 0.5, 0), (src(sw((5, 12)[i]), 0, 1.15), 0.05),
                                                        (src(KI + "impact_metal_light_00%d.ogg" % (1 + i), -12, 1.3), 0.02)]), -14)
+    # (2026-11-23, Everything Left 839: "game just isnt satisfying to play") your killing blow flings the robot
+    # (EnemyRenderer.fling): robotLaunch as it leaves (a metal whomp into a tearing whoosh), robotCrash where it
+    # comes down (a heavy metal slam, a body thud, then scrap and bolts clattering out)
+    for i in range(2):
+        add("World", "robotLaunch_%d" % (i + 1), place([(thump(100, 40, 0.4, 0.12, 0.6, 2.6) * 0.8, 0),
+                                                        (src(KI + "impact_metal_heavy_00%d.ogg" % (3 + i), -2, 0.85), 0),
+                                                        (src(sw((19, 28)[i]), -2, 0.95, peak=0.1), 0.03),
+                                                        (whoosh(0.5, 400, 2600, 0.3) * 0.35, 0.03)]), -10)
+    for i in range(3):
+        add("World", "robotCrash_%d" % (i + 1), place([(thump(70, 28, 0.9, 0.25, 0.9, 3.0), 0),
+                                                       (src(KI + "impact_metal_heavy_00%d.ogg" % i, 0, 0.7), 0),
+                                                       (src(RD + "WoodMetal/metal_sheet_0%d.opus" % (1 + i), -4, 0.9), 0.02),
+                                                       (src(KI + "impact_plate_heavy_00%d.ogg" % (i + 1), -6, 0.8), 0.04)]
+                                                      + [(src(KI + "impact_metal_light_00%d.ogg" % ((k + i) % 5), -10 - 2 * k, 1.1 + 0.08 * k), 0.12 + 0.07 * k + 0.02 * i) for k in range(5)]), -8)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),

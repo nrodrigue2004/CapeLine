@@ -64,7 +64,7 @@ function WorldClock.lightKey(keys: { any }, clockTime: number): { [string]: any 
 		local x, y = a[field], b[field]
 		out[field] = { x[1] + (y[1] - x[1]) * f, x[2] + (y[2] - x[2]) * f, x[3] + (y[3] - x[3]) * f }
 	end
-	for _, field in { "rays", "haze" } do
+	for _, field in { "rays", "haze", "bloom", "glow" } do
 		local x, y = a[field] or 0, b[field] or 0
 		out[field] = x + (y - x) * f
 	end

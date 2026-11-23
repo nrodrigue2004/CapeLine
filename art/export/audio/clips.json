@@ -1977,23 +1977,48 @@
    0.3731,
    false
   ],
-  "takedown": [
+  "robotLaunch_1": [
    103.5037,
+   0.53,
+   false
+  ],
+  "robotLaunch_2": [
+   104.2837,
+   0.6714,
+   false
+  ],
+  "robotCrash_1": [
+   105.2051,
+   0.9,
+   false
+  ],
+  "robotCrash_2": [
+   106.3551,
+   0.9,
+   false
+  ],
+  "robotCrash_3": [
+   107.5051,
+   0.9,
+   false
+  ],
+  "takedown": [
+   108.6551,
    0.575,
    false
   ],
   "cloak": [
-   104.3288,
-   1.1472,
+   109.4801,
+   1.0837,
    false
   ],
   "ghostRun": [
-   105.726,
-   2.6,
+   110.8139,
+   2.5975,
    false
   ],
   "rageFull": [
-   108.5759,
+   113.6614,
    2.0173,
    false
   ]
