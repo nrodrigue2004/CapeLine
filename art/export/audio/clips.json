@@ -2077,24 +2077,109 @@
    0.6,
    false
   ],
-  "takedown": [
+  "feelSlide_1": [
    125.8075,
+   0.7,
+   false
+  ],
+  "feelSlide_2": [
+   126.7575,
+   0.7,
+   false
+  ],
+  "feelRoll_1": [
+   127.7074,
+   0.45,
+   false
+  ],
+  "feelRoll_2": [
+   128.4074,
+   0.45,
+   false
+  ],
+  "feelKick_1": [
+   129.1074,
+   0.3434,
+   false
+  ],
+  "feelKick_2": [
+   129.7008,
+   0.4448,
+   false
+  ],
+  "feelVault_1": [
+   130.3956,
+   0.4978,
+   false
+  ],
+  "feelVault_2": [
+   131.1434,
+   0.4151,
+   false
+  ],
+  "feelBounce_1": [
+   131.8086,
+   0.6112,
+   false
+  ],
+  "feelBounce_2": [
+   132.6698,
+   0.5533,
+   false
+  ],
+  "feelBouncePerfect": [
+   133.473,
+   0.76,
+   false
+  ],
+  "feelDolphin_1": [
+   134.483,
+   0.8376,
+   false
+  ],
+  "feelDolphin_2": [
+   135.5706,
+   0.8337,
+   false
+  ],
+  "feelPoleCatch_1": [
+   136.6543,
+   0.8,
+   false
+  ],
+  "feelPoleCatch_2": [
+   137.7043,
+   0.8,
+   false
+  ],
+  "feelPoleFling_1": [
+   138.7543,
+   0.8156,
+   false
+  ],
+  "feelPoleFling_2": [
+   139.8198,
+   1.1633,
+   false
+  ],
+  "takedown": [
+   141.2332,
    0.575,
    false
   ],
   "cloak": [
-   126.6325,
-   1.1407,
+   142.0582,
+   1.1962,
    false
   ],
   "ghostRun": [
-   128.0232,
-   2.4106,
+   143.5044,
+   2.4951,
    false
   ],
   "rageFull": [
-   130.6838,
-   2.0172,
+   146.2495,
+   2.0173,
    false
   ]
  },

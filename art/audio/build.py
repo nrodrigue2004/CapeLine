@@ -1012,6 +1012,41 @@ def build_world():
         flutter = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * (5 + i) * t))
         add("World", "barrelRoll_%d" % (i + 1), place([(whoosh(0.6, 500, 3200, 0.45) * flutter, 0), (src(sw((8, 17)[i]), -2, 1.0), 0.02),
                                                        (thump(130, 55, 0.25, 0.08, 0.4, 2.2) * 0.4, 0)]), -11)
+    # the feel moves (2026-11-23, Everything Left 880, the missions lane's slide, roll, wall kick, vault, ground-pound
+    # bounce, dolphin leap and lamp-post swing): their own clips, replacing the PLACEHOLDER SOUND rows
+    for i in range(2):  # feelSlide: shoes skidding on concrete into a gritty scrape
+        n = int(0.7 * SR)
+        scrape = dsp.bp(dsp.noise(0.7, "pink"), 900, 5000) * dsp.adsr(n, 0.02, 0.1, 0.7, 0.35)
+        add("World", "feelSlide_%d" % (i + 1), place([(scrape * 0.8, 0), (src(KI + "footstep_concrete_00%d.ogg" % (2 + i), -2, 0.8), 0),
+                                                      (src(RD + "BreakingFalling/bfh1_rock_falling_0%d.opus" % (5 + i), -12, 1.2, d=0.6, fo=0.3), 0.1)]), -13)
+    for i in range(2):  # feelRoll: a tumble and pop-up, a soft thud with cloth rustle
+        add("World", "feelRoll_%d" % (i + 1), place([(thump(95, 45, 0.3, 0.1, 0.3, 2.0) * 0.6, 0), (src(KI + "impact_soft_medium_00%d.ogg" % (1 + i), -2, 1.0), 0.02),
+                                                     (whoosh(0.4, 700, 2200, 0.4, kind="pink") * 0.35, 0.05), (src(KI + "footstep_concrete_00%d.ogg" % i, -6, 1.1), 0.32)]), -13)
+    for i in range(2):  # feelKick: a foot slapping off a wall and the push away
+        add("World", "feelKick_%d" % (i + 1), place([(src(KI + "impact_punch_medium_00%d.ogg" % (1 + i), 0, 0.85), 0), (thump(120, 60, 0.2, 0.06, 0.5, 2.0) * 0.5, 0),
+                                                     (src(sw((22, 26)[i]), -4, 1.1), 0.03)]), -12)
+    for i in range(2):  # feelVault: hands slapping a ledge, a quick whoosh over
+        add("World", "feelVault_%d" % (i + 1), place([(src(KI + "impact_soft_medium_00%d.ogg" % (3 + i), -2, 1.2), 0), (src(KI + "impact_plate_light_00%d.ogg" % (1 + i), -10, 1.1), 0),
+                                                      (whoosh(0.35, 600, 2600, 0.5) * 0.4, 0.05)]), -13)
+    for i in range(2):  # feelBounce: the ground-pound bounce: a springy boing over a low thud
+        n = int(0.45 * SR)
+        t = np.arange(n) / SR
+        boing = np.sin(2 * np.pi * np.cumsum(180 + 260 * np.exp(-t * 7) * (1 + 0.4 * np.sin(2 * np.pi * 14 * t))) / SR) * dsp.env_exp(n, 0.16)
+        add("World", "feelBounce_%d" % (i + 1), place([(thump(80, 32, 0.5, 0.15, 0.7, 2.6), 0), (boing * 0.4, 0.01),
+                                                       (src(KI + "impact_mining_00%d.ogg" % (1 + i), -8, 0.9), 0)]), -11)
+    n = int(0.7 * SR)  # feelBouncePerfect: the timed bounce: the boing plus a bright rising chime
+    add("World", "feelBouncePerfect", place([(thump(80, 32, 0.5, 0.15, 0.7, 2.6), 0), (whoosh(0.5, 600, 4000, 0.3) * 0.4, 0.02),
+                                             (bell(1568, 0.5, 0.2) * 0.35, 0.04), (bell(2093, 0.5, 0.2) * 0.35, 0.1), (bell(3136, 0.6, 0.25) * 0.3, 0.16)]), -10)
+    for i in range(2):  # feelDolphin: bursting out of the water: a splash and the spray falling back
+        add("World", "feelDolphin_%d" % (i + 1), place([(src(RD + "WaterSplashSlime/splash_0%d.opus" % (2 + i), 0, 1.0), 0),
+                                                        (whoosh(0.5, 500, 3000, 0.3) * 0.35, 0),
+                                                        (dsp.bp(dsp.noise(0.6), 2000, 8000) * dsp.env_exp(int(0.6 * SR), 0.2) * 0.25, 0.25)]), -12)
+    for i in range(2):  # feelPoleCatch: a hand grabbing a metal pole: a ringing clang
+        add("World", "feelPoleCatch_%d" % (i + 1), place([(src(RD + "WoodMetal/metal_hit_0%d.opus" % (1 + i), 0, 1.1), 0),
+                                                          (bell(740 + 90 * i, 0.8, 0.3) * 0.2, 0)]), -12)
+    for i in range(2):  # feelPoleFling: whipping round and off the pole: a rising whoosh
+        add("World", "feelPoleFling_%d" % (i + 1), place([(whoosh(0.6, 400, 3600, 0.55), 0), (src(sw((30, 35)[i]), -3, 1.05), 0.05),
+                                                          (src(RD + "WoodMetal/metal_hit_0%d.opus" % (3 + i), -14, 1.4), 0)]), -11)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),
