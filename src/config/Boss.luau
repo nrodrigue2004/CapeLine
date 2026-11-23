@@ -779,6 +779,8 @@ return {
 			rogues = 6,
 			arena = "OldQuarry", -- the quarry pit (shared with the Lumen Maw; they never come at once)
 			arenaRadius = 220, -- the pit is 4 tiles wide: room for its leap to land on a kiter
+			-- (polish pass 5) its feet follow the pit's terraces (BossSim.settle, BossService gives the ground)
+			followGround = { climb = 14, fall = 40, snap = 30 },
 			height = 92,
 			speed = 4,
 			turn = 40,

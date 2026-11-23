@@ -51,6 +51,7 @@ export type Scene = {
 	-- position and look point each frame), and `free`: the hero is not held still (it moves in the scene)
 	follow: ((dt: number) -> (Vector3, Vector3))?,
 	free: boolean?,
+	offset: number?, -- (polish pass 5) seconds already in when it starts (a squadmate's side quest step)
 }
 
 CinemaClient.Changed = Signal.new() -- (scene?) a scene started or ended
@@ -256,7 +257,7 @@ function CinemaClient.play(scene: Scene): (boolean, string?)
 	end
 	waiting = nil
 	lastShot, lastCf, easeFrom = nil, nil, nil
-	scene.startedAt = os.clock()
+	scene.startedAt = os.clock() - (scene.offset or 0) -- (polish pass 5) a joiner starts at the group's moment
 	CinemaClient.current = scene
 	setCamera(wantsCam, scene.free)
 	streamShots(scene)
@@ -301,7 +302,10 @@ end
 -- missions lane 2026-11-23: a side quest finale's scene goes round its villain's spot, where the server holds it)
 -- opts.quiet (EL 894, nate 2026-11-23: "again dialogue isnt synced"): the caller says its own lines over the shots
 -- (a side quest step's), so the scene's own subtitles stay out and never cut over them
-function CinemaClient.playScene(id: string, opts: { quiet: boolean?, at: { number }? }?): (boolean, string?)
+function CinemaClient.playScene(
+	id: string,
+	opts: { quiet: boolean?, at: { number }?, t: number? }?
+): (boolean, string?)
 	local at = opts and opts.at
 	local def = Config.Cinema.scenes[id]
 	local r = root()
@@ -318,6 +322,7 @@ function CinemaClient.playScene(id: string, opts: { quiet: boolean?, at: { numbe
 		seconds = CinemaPlan.length(def),
 		lines = if opts and opts.quiet then nil else def.lines,
 		comic = def.comic,
+		offset = opts and opts.t or nil,
 	})
 end
 

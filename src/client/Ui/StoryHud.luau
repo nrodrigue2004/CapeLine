@@ -35,6 +35,7 @@ local StoryPlan = require(Shared:WaitForChild("StoryPlan"))
 local OpeningPlan = require(Shared:WaitForChild("OpeningPlan"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
 local GuidePlan = require(Shared:WaitForChild("GuidePlan"))
+local CinemaPlan = require(Shared:WaitForChild("CinemaPlan"))
 local Net = require(Shared:WaitForChild("Net"))
 local QuestJuice = require(Shared:WaitForChild("QuestJuice"))
 
@@ -198,7 +199,12 @@ local function sceneText(st: any, side: string, t: number)
 	local choices = j and j.choices or {}
 	local picks = table.concat(choices, ",")
 	if lineCache.step ~= st or lineCache.side ~= side or lineCache.picks ~= picks then
-		lineCache = { step = st, side = side, list = StoryPlan.sceneLines(st, side, choices), picks = picks }
+		lineCache = {
+			step = st,
+			side = side,
+			list = (StoryPlan.sceneTimed(Config, st, side, choices)),
+			picks = picks,
+		}
 	end
 	GuideHud.timeline(lineCache, lineCache.list, t)
 end
@@ -718,13 +724,19 @@ local function showTalk(t: { [string]: any })
 			return
 		end
 		GuideHud.supersede("sideQuest") -- EL 894: the last step's leftover lines never play over this one's
-		for _, l in step.lines or {} do
-			local text = GuidePlan.lineText(l, side)
-			if text then
-				GuideHud.say(l.who, text, { tag = "sideQuest" })
+		-- (polish pass 5) joined a squadmate's step `late` seconds in: lines said long ago stay unsaid (as a mission
+		-- stage's), and the scene plays from the group's moment, or not at all once it is over
+		local late = if type(t.t) == "number" then math.max(0, t.t) else 0
+		if late <= Config.Story.guides.radio.stageLate then
+			for _, l in step.lines or {} do
+				local text = GuidePlan.lineText(l, side)
+				if text then
+					GuideHud.say(l.who, text, { tag = "sideQuest" })
+				end
 			end
 		end
-		if step.scene then
+		local def = step.scene and Config.Cinema.scenes[step.scene]
+		if step.scene and def and late < CinemaPlan.length(def) - 1 then
 			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
 			-- (scene actors: a finale's scene goes round its villain's spot, `at`)
 			local at = t.at
@@ -736,6 +748,7 @@ local function showTalk(t: { [string]: any })
 						and type(at[3]) == "number"
 					then at
 					else nil,
+				t = if late > 0 then late else nil,
 			})
 		end
 		return

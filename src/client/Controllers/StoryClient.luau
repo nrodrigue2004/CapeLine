@@ -29,6 +29,7 @@ StoryClient.Broadcast = Signal.new() -- (id) an act's ending broadcast (lore ste
 StoryClient.Picked = Signal.new() -- (id, option) this hero answered a choice card (act1-choices: its lines play)
 
 StoryClient.missionAt = 0 -- os.clock() when the mission's current step began on the server (from its `t`)
+StoryClient.MISSION_DRIFT = 0.25 -- (polish pass 5) seconds off before the step's clock is moved to a packet's
 
 StoryClient.journal = nil :: { [string]: any }?
 StoryClient.opening = { step = 0 } :: { [string]: any }
@@ -221,9 +222,17 @@ function StoryClient.init()
 			StoryClient.Fade:Fire()
 			return
 		end
+		local was = StoryClient.mission
 		StoryClient.mission = m
 		if m.t then
-			StoryClient.missionAt = os.clock() - (tonumber(m.t) or 0)
+			-- (polish pass 5) the step's clock is set when the step (or the run) is new, and otherwise moved only when it
+			-- drifts by more than `MISSION_DRIFT`: every packet's arrival jitter used to nudge it twice a second, so a
+			-- camera beat's dolly stuttered back and forth and its timed lines could flicker past a cue
+			local at = os.clock() - (tonumber(m.t) or 0)
+			local fresh = was.num ~= m.num or was.step ~= m.step or was.kind ~= m.kind or was.side ~= m.side
+			if fresh or math.abs(at - StoryClient.missionAt) > StoryClient.MISSION_DRIFT then
+				StoryClient.missionAt = at
+			end
 		end
 		StoryClient.Changed:Fire("mission")
 	end)

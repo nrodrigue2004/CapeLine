@@ -193,7 +193,9 @@ local function tick(dt: number)
 		if what == "taken" and side then
 			taken(p, side, inside)
 			dirty = true
-		elseif what == "lost" or math.abs(p.progress - before) > 0 then
+		elseif what == "lost" or ControlRules.shownMoved(before, p.progress) then
+			-- (polish pass 5, network) only when the percent the devices show moves: any change at all used to send
+			-- the whole map's 12 points to every device twice a second while anyone stood in a ring
 			dirty = true
 		end
 	end

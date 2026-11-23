@@ -281,7 +281,14 @@ function SquadService.init()
 				for _, mate in SquadService.mates(hero.player) do
 					local mh = HeroService.get(mate)
 					local mp = mh and HeroService.position(mh)
-					if mh and mp and (mp - pos).Magnitude <= Q.shareRange then
+					-- (polish pass 5) never a mate in a private run of their own (a mission on a map site, the prologue):
+					-- they could not see the incident, its robots or its rings, yet were paid its clear and its drop
+					if
+						mh
+						and mp
+						and (mp - pos).Magnitude <= Q.shareRange
+						and PhaseRules.sees(nil, mh.phase)
+					then
 						add[mh.id] = true
 					end
 				end

@@ -135,4 +135,9 @@ function ControlRules.payable(Config: any, ledger: { number }, now: number): boo
 	return #ledger < Config.Control.pay.perHour
 end
 
+-- (polish pass 5, network) has a point's progress moved by what the devices show (ControlService's whole percent)?
+function ControlRules.shownMoved(before: number, after: number): boolean
+	return math.floor(before * 100 + 0.5) ~= math.floor(after * 100 + 0.5)
+end
+
 return ControlRules
