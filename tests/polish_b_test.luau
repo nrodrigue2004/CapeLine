@@ -180,6 +180,38 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: a jump of several levels names every skipped unlock", function()
+		local Progress = require("../src/shared/Progress")
+		local all = {}
+		for L = 2, 8 do
+			local u = Progress.unlockAt(Config, L)
+			if u then
+				table.insert(all, u)
+			end
+		end
+		check(#all >= 2, "levels 2 to 8 open at least two things")
+		local joined = Progress.unlocksBetween(Config, 1, 8) or ""
+		for _, u in all do
+			check(string.find(joined, u, 1, true) ~= nil, "the level 8 banner names " .. u)
+		end
+		check(
+			Progress.unlocksBetween(Config, 7, 8) == Progress.unlockAt(Config, 8),
+			"one level: just its own"
+		)
+		local fs = require("@lune/fs")
+		check(
+			string.find(
+				fs.readFile("src/server/Services/EconomyService.luau"),
+				"from = level - gained",
+				1,
+				true
+			) ~= nil,
+			"the server says where the jump began"
+		)
+		local t = fs.readFile("src/client/Ui/Toasts.luau")
+		local _, n = string.gsub(t, "Progress.unlocksBetween", "")
+		check(n >= 2, "the banner and the badge both list the jump")
+	end)
 	test("Polish B: the Ceremony crowd cheers on a seamless captured loop", function()
 		local NpcAnim = require("../src/shared/NpcAnim")
 		local Mocap = require("../src/shared/NpcMocap")

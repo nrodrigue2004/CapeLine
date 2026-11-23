@@ -111,7 +111,7 @@ function EconomyService.addRenown(player: Player, amount: number, exact: boolean
 	local level, xp, gained = Progress.addRenown(Config, hero.level, hero.xp, amount)
 	HeroService.setProgress(hero, level, xp)
 	if gained > 0 then
-		Net.fire("Toast", player, { id = "levelUp", level = level })
+		Net.fire("Toast", player, { id = "levelUp", level = level, from = level - gained }) -- from: a multi-level jump lists every skipped unlock
 		DataService.saveSoon(player)
 	end
 	return gained

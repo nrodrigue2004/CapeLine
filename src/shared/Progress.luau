@@ -126,6 +126,19 @@ Progress.CAP_UNLOCK = "Level cap, Legacy" -- at Config.Stats.levelCap (50 since 
 
 -- What a level unlocks (from the config: skill and super slots, move training ranks, the Contract Board,
 -- borrowing, the second loadout, the PvP flag, gear tiers, story missions; the cap's line), or nil
+-- Everything opened from just past `from` up to `to` (a jump of several levels at once: every skipped level's
+-- unlocks, oldest first, joined), else nil
+function Progress.unlocksBetween(config: any, from: number?, to: number): string?
+	local out = {}
+	for L = math.max((from or to - 1) + 1, 1), to do
+		local u = Progress.unlockAt(config, L)
+		if u then
+			table.insert(out, u)
+		end
+	end
+	return if #out > 0 then table.concat(out, ", ") else nil
+end
+
 function Progress.unlockAt(config: any, level: number): string?
 	if level == config.Stats.levelCap then
 		return Progress.CAP_UNLOCK

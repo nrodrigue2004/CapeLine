@@ -394,11 +394,12 @@ local function juice(data: { [string]: any })
 	if id == "levelUp" then
 		-- EL 906: what this level opens rides on the badge, not in toasts of its own
 		local pick = State.hero and State.hero.mobility
-		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, data.level - 1, data.level)
+		local from = if type(data.from) == "number" then data.from else data.level - 1
+		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, from, data.level)
 		Juice.fire(
 			"levelUp",
 			nil,
-			{ level = data.level, unlock = Progress.unlockAt(Config, data.level), perk = perk }
+			{ level = data.level, unlock = Progress.unlocksBetween(Config, from, data.level), perk = perk }
 		)
 	elseif id == "reward" and data.action == "rescue" then
 		local char = Players.LocalPlayer.Character
@@ -555,8 +556,11 @@ function Toasts.show(data: { [string]: any })
 	if id == "levelUp" then
 		-- EL 906: one line (was up to four); the badge shows what it opened. With the badge off (Settings
 		-- "Popups: Important only") the opened thing joins this line instead.
-		local unlock = Progress.unlockAt(Config, data.level)
-		local text = string.format("LEVEL %d!  +1 SKILL POINT", data.level)
+		local from = if type(data.from) == "number" then data.from else data.level - 1
+		local unlock = Progress.unlocksBetween(Config, from, data.level) -- every skipped level's unlocks too
+		local points = (data.level - from) * (Config.Abilities.pointsPerLevel or 1)
+		local text =
+			string.format("LEVEL %d!  +%d SKILL POINT%s", data.level, points, if points > 1 then "S" else "")
 		if unlock and Popups.mode ~= Config.Ui.popups.modes.all then
 			text = string.format("LEVEL %d!  UNLOCKED: %s", data.level, string.upper(unlock))
 		end
