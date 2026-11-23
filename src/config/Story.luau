@@ -16,7 +16,7 @@
 -- Shared stages (the same table in both lists)
 local SAFEHOUSE_TUNNELS = {
 	kind = "scene",
-	seconds = 10,
+	seconds = 14,
 	focus = "door",
 	lodestar = "door", -- Lodestar stands here (in person)
 	lines = {
@@ -29,6 +29,35 @@ local SAFEHOUSE_TUNNELS = {
 			at = 5,
 			who = "patch",
 			text = "Hi again! Patch, your friendly voice in the walls. Old Star, did you warn them about the drones?",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 9.5,
+			who = "lodestar",
+			side = "hero",
+			when = { 4, 1 },
+			text = "That kid you pulled clear at the Hall? Patch found her. Safe at home, telling everyone about you.",
+		},
+		{
+			at = 9.5,
+			who = "patch",
+			side = "hero",
+			when = { 4, 2 },
+			text = "The news crew you caught put you on every channel. Half the city thinks you're a hero now. Half.",
+		},
+		{
+			at = 9.5,
+			who = "patch",
+			side = "villain",
+			when = { 4, 1 },
+			text = "Crane's stolen medal is on every news show. 'Taken by a rogue.' The Syndicate loved it.",
+		},
+		{
+			at = 9.5,
+			who = "patch",
+			side = "villain",
+			when = { 4, 2 },
+			text = "That keycard you lifted opens Crane's service doors. I already copied it. You're welcome.",
 		},
 	},
 }
@@ -153,12 +182,41 @@ local SAFEHOUSE_AFTER = {
 
 local FRAMED_BRIDGE = {
 	kind = "scene",
-	seconds = 11,
+	seconds = 15.5,
 	focus = "boss",
 	lines = {
 		{ at = 0.5, who = "patch", text = "Radiant's over the bridge, and the cables are snapping!" },
 		{ at = 4, who = "radiant", text = "Stay back, citizens! A rogue Spark hero did this!" },
 		{ at = 7.5, who = "patch", text = "A rogue Spark? Those are Radiant's own light bolts!" },
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 11,
+			who = "patch",
+			side = "hero",
+			when = { 5, 1 },
+			text = "Old Star kept your real name off every file, like he promised. Crane's scanners have nothing on you.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			side = "hero",
+			when = { 5, 2 },
+			text = "No name, no file. Even I don't know who you are. Old Star says that's how it should be.",
+		},
+		{
+			at = 11,
+			who = "chairman",
+			side = "villain",
+			when = { 5, 1 },
+			text = "My people kept your face off Crane's news, as agreed. Now earn it on that bridge.",
+		},
+		{
+			at = 11,
+			who = "chairman",
+			side = "villain",
+			when = { 5, 2 },
+			text = "You wanted a bigger cut. Here's your chance to earn it. Don't come back empty-handed.",
+		},
 	},
 }
 local FRAMED_FAKE = {
@@ -212,7 +270,7 @@ local FRAMED_NEWS = {
 
 local COPY_SCAN = {
 	kind = "scene",
-	seconds = 11,
+	seconds = 15.5,
 	focus = "copy",
 	lines = {
 		{ at = 0.5, who = "patch", text = "Hold still. Something on that roof is scanning you." },
@@ -222,6 +280,35 @@ local COPY_SCAN = {
 			text = "It copied your Spark. Your face, your powers. That's YOU over there!",
 		},
 		{ at = 8, who = "copy", text = "Copy complete. I'll take your life from here." },
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 11,
+			who = "patch",
+			side = "hero",
+			when = { 1, 1 },
+			text = "The people you saved on the bridge keep posting sightings of this thing. It's wearing your good name.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			side = "hero",
+			when = { 1, 2 },
+			text = "Bad news: Radiant's drones followed you here after that chase. Incoming, right now!",
+		},
+		{
+			at = 11,
+			who = "patch",
+			side = "villain",
+			when = { 1, 1 },
+			text = "Radiant's data core scrambles Crane's scanners up here. Nobody is coming to help your copy.",
+		},
+		{
+			at = 11,
+			who = "patch",
+			side = "villain",
+			when = { 1, 2 },
+			text = "Bad news: that cash van had a tracker in it. Crane's guards are coming up the stairs.",
+		},
 	},
 }
 local COPY_TWIN = {
@@ -301,7 +388,7 @@ local SIGNAL_WARDEN = {
 }
 local SIGNAL_ON_AIR = {
 	kind = "scene",
-	seconds = 11,
+	seconds = 15,
 	focus = "mast",
 	lines = {
 		{
@@ -315,12 +402,41 @@ local SIGNAL_ON_AIR = {
 			who = "crane",
 			text = "Brightharbor, criminals hijacked our towers tonight. Tomorrow, Bulwark speaks at the Hero Hall.",
 		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 10.5,
+			who = "patch",
+			side = "hero",
+			when = { 3, 1 },
+			text = "Your twin's core showed me this tower's signal path. Sparing it paid off.",
+		},
+		{
+			at = 10.5,
+			who = "patch",
+			side = "hero",
+			when = { 3, 2 },
+			text = "Your twin's core is scrap, so no more copies of you. Its sparks still crackle on you, though.",
+		},
+		{
+			at = 10.5,
+			who = "patch",
+			side = "villain",
+			when = { 3, 1 },
+			text = "Your little Echo Drone cracked the tower's door codes. Cute AND useful.",
+		},
+		{
+			at = 10.5,
+			who = "patch",
+			side = "villain",
+			when = { 3, 2 },
+			text = "The buyer of your twin's core just paid up. Somewhere a rich man keeps your face in a box.",
+		},
 	},
 }
 
 local LIVE_EVENT = {
 	kind = "scene",
-	seconds = 12,
+	seconds = 16.5,
 	focus = "boss",
 	lines = {
 		{ at = 0.5, who = "crane", text = "Brightharbor! The hero who never falls: Bulwark!" },
@@ -330,6 +446,35 @@ local LIVE_EVENT = {
 			text = "Citizens. I am your shield. Every rogue Spark will be brought in.",
 		},
 		{ at = 8.5, who = "patch", text = "Cameras rolling. The whole city is watching. Crack that face!" },
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 12,
+			who = "patch",
+			side = "hero",
+			when = { 2, 1 },
+			text = "The insider from the tower sent this producer our way. Trusting her paid off.",
+		},
+		{
+			at = 12,
+			who = "patch",
+			side = "hero",
+			when = { 2, 2 },
+			text = "The insider won't answer my calls since you tested her. We're on our own tonight.",
+		},
+		{
+			at = 12,
+			who = "patch",
+			side = "villain",
+			when = { 2, 1 },
+			text = "The feed you shared won us fans. Half this crowd is cheering for the Syndicate tonight.",
+		},
+		{
+			at = 12,
+			who = "patch",
+			side = "villain",
+			when = { 2, 2 },
+			text = "Crane sent guards for the ransom crew and lost them. Now let's give him something worse.",
+		},
 	},
 }
 local LIVE_FAKE = {
@@ -689,7 +834,7 @@ local LIVE_STAGEHAND = {
 -- Most Wanted: the registration law is in force and Crane's hunter squads sweep the city. The hideout moves.
 local WANTED_OPEN = {
 	kind = "scene",
-	seconds = 16,
+	seconds = 20,
 	focus = "spawn",
 	lines = {
 		{
@@ -707,6 +852,35 @@ local WANTED_OPEN = {
 			who = "patch",
 			hero = "Hunter squads on every street. Old Star says the safehouse is blown. We're moving everyone.",
 			villain = "Hunter squads on every street. The Chairman has a job for you. A big one.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15.5,
+			who = "patch",
+			side = "hero",
+			when = { 6, 1 },
+			text = "Since you showed your face on TV, strangers keep thanking me for you. The hunters noticed too.",
+		},
+		{
+			at = 15.5,
+			who = "patch",
+			side = "hero",
+			when = { 6, 2 },
+			text = "Your mask kept you off the hunters' list. They're hunting a costume, not a person.",
+		},
+		{
+			at = 15.5,
+			who = "patch",
+			side = "villain",
+			when = { 6, 1 },
+			text = "Since you threatened Crane on air, the Syndicate's new recruits ask for you by name.",
+		},
+		{
+			at = 15.5,
+			who = "patch",
+			side = "villain",
+			when = { 6, 2 },
+			text = "The footage money's spent. The Chairman wants to know where his share went.",
 		},
 	},
 }
@@ -803,7 +977,7 @@ local WANTED_AFTER = {
 -- The Line: Patch traces fake parts to a Crane plant at the Docks: the copier line where the fakes are built
 local LINE_OPEN = {
 	kind = "scene",
-	seconds = 13,
+	seconds = 17.5,
 	focus = "screen",
 	lines = {
 		{
@@ -821,6 +995,35 @@ local LINE_OPEN = {
 			at = 9.5,
 			who = "patch",
 			text = "Alarm boxes on the walls. Cut those first, or the whole place locks down.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 13,
+			who = "patch",
+			side = "hero",
+			when = { 7, 1 },
+			text = "A mum from the tunnel families used to work here. She drew us a map. Slow and safe paid off.",
+		},
+		{
+			at = 13,
+			who = "patch",
+			side = "hero",
+			when = { 7, 2 },
+			text = "Your roof run put Crane's turrets on alert. They doubled the guards here. Keep your head down.",
+		},
+		{
+			at = 13,
+			who = "patch",
+			side = "villain",
+			when = { 7, 1 },
+			text = "Your three new recruits are on watch outside. They owe the Syndicate. They'll warn us.",
+		},
+		{
+			at = 13,
+			who = "patch",
+			side = "villain",
+			when = { 7, 2 },
+			text = "One of the Sparks you let go works here now. She owes you. She left the side door open.",
 		},
 	},
 }
@@ -988,7 +1191,7 @@ local LINE_AFTER = {
 -- The Archive: Crane's private archive under his Uptown offices (a sealed vault, so it keeps a pocket)
 local ARCHIVE_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "vault",
 	lines = {
 		{
@@ -1006,6 +1209,35 @@ local ARCHIVE_OPEN = {
 			at = 10.5,
 			who = "crane",
 			text = "Visitors in my archive? These are private memories. Leave them alone.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 8, 1 },
+			text = "Since you blew the copier line, Crane's down to old fakes. He's guarding this place with scrap bots.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 8, 2 },
+			text = "My trackers in the fakes say three are guarding this archive. I know exactly where they stand.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 8, 1 },
+			text = "The copier core is in my workshop. Our first faces roll off it next week. Thanks to you.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 8, 2 },
+			text = "You sold my copier core without asking. Remember that I remember.",
 		},
 	},
 }
@@ -1104,7 +1336,7 @@ local ARCHIVE_AFTER = {
 -- pocket). Crane's machines replay the lesson as a hologram while the party fights through the ruins.
 local GROUNDS_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "gate",
 	lines = {
 		{
@@ -1122,6 +1354,35 @@ local GROUNDS_OPEN = {
 			at = 10.5,
 			who = "crane",
 			text = "Welcome to the Old Grounds. Watch closely. This is where the Vigil made me.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 9, 1 },
+			text = "Old Star read June's file because you shared it. He hasn't slept since. Let's get him answers.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 9, 2 },
+			text = "Old Star still doesn't know we have June's file. Let's be sure first. Like you said.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 9, 1 },
+			text = "Crane's sister's file is on my desk. Leverage. Now let's see what the Old Grounds add to it.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 9, 2 },
+			text = "A little bird says you kept a copy of that file. Keep it safe. I'd hate for it to go missing.",
 		},
 	},
 }
@@ -1253,7 +1514,7 @@ local GROUNDS_AFTER = {
 -- Confession: Lodestar admits everything at the old stone in Brightwood Park (on the map: the Great Lawn)
 local CONFESS_OPEN = {
 	kind = "scene",
-	seconds = 13,
+	seconds = 15,
 	focus = "memorial",
 	lodestar = "memorial",
 	lines = {
@@ -1267,6 +1528,35 @@ local CONFESS_OPEN = {
 			at = 6,
 			who = "lodestar",
 			text = "Thank you for coming. What I have to say is long overdue.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 10.5,
+			who = "lodestar",
+			side = "hero",
+			when = { 10, 1 },
+			text = "Patch showed me the record you saved. I watched all of it. I owe you the rest of the story.",
+		},
+		{
+			at = 10.5,
+			who = "lodestar",
+			side = "hero",
+			when = { 10, 2 },
+			text = "You shut the replay down. Thank you. I couldn't have watched it again.",
+		},
+		{
+			at = 10.5,
+			who = "lodestar",
+			side = "villain",
+			when = { 10, 1 },
+			text = "Your Syndicate has the old Vigil tech now. Be careful with it. It's what she trained with.",
+		},
+		{
+			at = 10.5,
+			who = "lodestar",
+			side = "villain",
+			when = { 10, 2 },
+			text = "You wrecked the old tech so Crane can't use it. That was kinder than you know.",
 		},
 	},
 }
@@ -1381,7 +1671,7 @@ local CONFESS_AFTER = {
 -- Spark (a comic page, Config.Cinema.comic.pages.stolenLight), then the Act 2 ending broadcast.
 local LIGHT_OPEN = {
 	kind = "scene",
-	seconds = 19,
+	seconds = 20,
 	focus = "screen",
 	lines = {
 		{
@@ -1400,10 +1690,39 @@ local LIGHT_OPEN = {
 			text = "They called it an accident. They lied to you. And Lodestar still leads them.",
 		},
 		{
-			at = 15,
+			at = 14.5,
 			who = "patch",
 			hero = "He's telling the whole city. The crowd's turning on us. On Old Star.",
 			villain = "The whole city just turned on the Vigil. Sweet, sweet chaos. Time to work.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 17,
+			who = "patch",
+			side = "hero",
+			when = { 11, 1 },
+			text = "You stood by Old Star, so he's here. On the roof, right behind you. He won't hide from this.",
+		},
+		{
+			at = 17,
+			who = "patch",
+			side = "hero",
+			when = { 11, 2 },
+			text = "You stepped away, so Old Star came alone. He's on the roof. He looks so tired.",
+		},
+		{
+			at = 17,
+			who = "patch",
+			side = "villain",
+			when = { 11, 1 },
+			text = "We kept the secret, and Crane told everyone anyway. All that leverage, gone in one broadcast.",
+		},
+		{
+			at = 17,
+			who = "patch",
+			side = "villain",
+			when = { 11, 2 },
+			text = "Your leak beat Crane to it. Now he has to tell it his way. He's furious. Everyone's listening.",
 		},
 	},
 }
@@ -1501,7 +1820,7 @@ local LIGHT_CLIFF = {
 -- Taken: abduction drones carry Sparks to Crane's Spark Vault under Crane Tower (a sealed vault: a pocket)
 local TAKEN_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "gate",
 	lines = {
 		{
@@ -1519,6 +1838,35 @@ local TAKEN_OPEN = {
 			at = 10.5,
 			who = "crane",
 			text = "Every Spark I keep is one accident that never happens. You should be thanking me.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 12, 1 },
+			text = "The decoy drone you chased had a flight log. It's how I found this vault. Good chase after all.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 12, 2 },
+			text = "The people you shielded at the plaza are calling in Spark sightings. They trust us again. A little.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 12, 1 },
+			text = "The lab plans from Crane's office led us here. Project Stolen Light. Let's see it for ourselves.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 12, 2 },
+			text = "The member you freed was held in these vaults. She drew us the way in. Loyalty pays.",
 		},
 	},
 }
@@ -1630,7 +1978,7 @@ local TAKEN_AFTER = {
 -- Crane alone. The Chairman takes the mask off: Duchess Vanta (lore "More decisions": the Syndicate's own reveal)
 local TRUCE_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "contact",
 	lodestar = "lodestar",
 	lines = {
@@ -1649,6 +1997,35 @@ local TRUCE_OPEN = {
 			at = 11,
 			who = "chairman",
 			text = "Punctual. Good. Let's see if the Vigil keeps its word better than its secrets.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 13, 1 },
+			text = "The prisoners you freed first are keeping watch on these roofs. Nobody sneaks up on us tonight.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 13, 2 },
+			text = "Crane's collector drones followed the Sparks you set loose. They're on the roofs. Get ready.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 13, 1 },
+			text = "Crane wants his Spark cells back. His collectors tracked the van here. Deal with them.",
+		},
+		{
+			at = 15,
+			who = "chairman",
+			side = "villain",
+			when = { 13, 2 },
+			text = "The people you freed are watching the stairs. Loyalty buys time. We'll need it.",
 		},
 	},
 }
@@ -1778,7 +2155,7 @@ local TRUCE_AFTER = {
 -- streets and put the factory and archive proof on every screen to win the public back
 local GUARD_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "mast",
 	lines = {
 		{
@@ -1797,6 +2174,35 @@ local GUARD_OPEN = {
 			who = "patch",
 			hero = "Hold the streets. Then we put the factory and archive proof on every screen in town.",
 			villain = "Vanta wants our mark on that broadcast. If the city's watching, it watches us.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 14, 1 },
+			text = "The Syndicate used my intel. Their crews are holding the east streets. For once, they're helping.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 14, 2 },
+			text = "The factory maps I held back just showed us where the fakes come from. Worth keeping.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 14, 1 },
+			text = "The truce holds, darling. Vigil to the east, us to the west. How civilised.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 14, 2 },
+			text = "Smile at the Vigil today. I've marked every one of their safehouses for tomorrow.",
 		},
 	},
 }
@@ -1882,7 +2288,7 @@ local GUARD_AFTER = {
 -- Skylance come back upgraded as the gatekeepers (Mk II looks over the famous fakes' suits and brains)
 local HALL_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "gateOne",
 	lines = {
 		{
@@ -1900,6 +2306,35 @@ local HALL_OPEN = {
 			at = 10.5,
 			who = "radiant",
 			text = "Radiant Mark Two. Twice as bright. Three times as angry.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 15, 1 },
+			text = "The nurses from the hospital are outside Hero Hall. Cheering. With signs. They've got our backs.",
+		},
+		{
+			at = 15,
+			who = "patch",
+			side = "hero",
+			when = { 15, 2 },
+			text = "The school kids made you a banner. It's hanging off the bus stop outside Hero Hall.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 15, 1 },
+			text = "Our hideout stood, so every crew in it is behind you tonight. Don't waste them.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 15, 2 },
+			text = "The tills paid for new toys for every crew. Crane's heroes won't know what hit them.",
 		},
 	},
 }
@@ -2019,7 +2454,7 @@ local HALL_AFTER = {
 -- emblem is all that is left. No injury is shown.
 local CORE_OPEN = {
 	kind = "scene",
-	seconds = 15,
+	seconds = 19.5,
 	focus = "core",
 	lodestar = "lodestar",
 	lines = {
@@ -2037,6 +2472,35 @@ local CORE_OPEN = {
 			at = 11,
 			who = "lodestar",
 			text = "Cut the power to that core. Whatever it takes. Go!",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15,
+			who = "lodestar",
+			side = "hero",
+			when = { 16, 1 },
+			text = "You spared the gatekeepers' cores. Good. Whatever Crane made them, they can be something better.",
+		},
+		{
+			at = 15,
+			who = "lodestar",
+			side = "hero",
+			when = { 16, 2 },
+			text = "Three cores smashed. Crane has no heroes left to send. It's just him now.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 16, 1 },
+			text = "Skylance is circling the summit for us. Our own fast messenger. Your gift, darling.",
+		},
+		{
+			at = 15,
+			who = "vanta",
+			side = "villain",
+			when = { 16, 2 },
+			text = "Crane's heroes, melted for parts. He has nothing left but that core. And us, coming.",
 		},
 	},
 }
@@ -2194,7 +2658,7 @@ local CORE_AFTER = {
 -- Light, Free the Sparks, Overload; Config.Story.bossScripts.crane), then each side's own ending
 local ONE_OPEN = {
 	kind = "scene",
-	seconds = 16,
+	seconds = 20,
 	focus = "boss",
 	lines = {
 		{
@@ -2212,6 +2676,35 @@ local ONE_OPEN = {
 			at = 11.5,
 			who = "crane",
 			text = "No more accidents. No more heroes. Only me.",
+		},
+		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
+		{
+			at = 15.5,
+			who = "patch",
+			side = "hero",
+			when = { 17, 1 },
+			text = "Old Star's emblem is in your pocket. I swear it's glowing. He's still with us.",
+		},
+		{
+			at = 15.5,
+			who = "patch",
+			side = "hero",
+			when = { 17, 2 },
+			text = "We left his star where he stood. It's shining up here. He's watching this fight.",
+		},
+		{
+			at = 15.5,
+			who = "vanta",
+			side = "villain",
+			when = { 17, 1 },
+			text = "That stolen Spark in your pocket is humming. Don't let Crane smell it on you.",
+		},
+		{
+			at = 15.5,
+			who = "vanta",
+			side = "villain",
+			when = { 17, 2 },
+			text = "You let that Spark go. One fewer for Crane. Sentimental. Fine. Just win.",
 		},
 	},
 }
@@ -3017,6 +3510,7 @@ return {
 				COPY_GROCER,
 				COPY_TRAIL,
 				COPY_SCAN,
+				{ kind = "branch", choice = 1 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): Framed's pick
 				COPY_TWIN,
 				{ kind = "choice", choice = 3, text = "Your twin's core" },
 				COPY_AFTER,
@@ -3025,9 +3519,44 @@ return {
 				COPY_FENCE,
 				COPY_TRAIL,
 				COPY_SCAN,
+				{ kind = "branch", choice = 1 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): Framed's pick
 				COPY_TWIN,
 				{ kind = "choice", choice = 3, text = "Your twin's core" },
 				COPY_AFTER,
+			},
+			-- choices pass (2026-11-23): Framed's pick (choice 1) comes back here. Saving the bridge or pulling the
+			-- core leaves you a clear roof; chasing the fake or grabbing the cash brings a squad after you (DRAFT)
+			branches = {
+				hero = {
+					{ kind = "none" }, -- the people you saved report your twin: nobody follows you
+					{
+						kind = "defeat",
+						squads = { { "SparkDrone", 3 } },
+						dmg = 0.6,
+						text = "Radiant's drones followed you from the bridge: beat them",
+						radio = {
+							{
+								who = "patch",
+								text = "You chased Radiant, so its drones chased you. They followed you all the way here!",
+							},
+						},
+					},
+				},
+				villain = {
+					{ kind = "none" }, -- Radiant's core scrambles Crane's scanners: nobody follows you
+					{
+						kind = "defeat",
+						squads = { { "BurglarBot", 2 }, { "SparkDrone", 1 } },
+						dmg = 0.6,
+						text = "The cash van's tracker led guards here: beat them",
+						radio = {
+							{
+								who = "patch",
+								text = "That cash had a tracker in it! Crane's guards followed it straight to us!",
+							},
+						},
+					},
+				},
 			},
 		},
 		{
@@ -3126,6 +3655,7 @@ return {
 			blurb = "Unmask a famous fake live on every screen in the city.",
 			hero = {
 				LIVE_PRODUCER,
+				{ kind = "branch", choice = 2 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): The Signal's pick (the Vigil's plays out in The Signal itself)
 				{
 					kind = "hold",
 					points = 3,
@@ -3151,6 +3681,7 @@ return {
 			},
 			villain = {
 				LIVE_STAGEHAND,
+				{ kind = "branch", choice = 2 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): The Signal's pick
 				{
 					kind = "break",
 					points = 3,
@@ -3171,6 +3702,26 @@ return {
 				LIVE_BATTLE,
 				{ kind = "choice", choice = 6, text = "Crane is still on air" },
 				LIVE_AFTER,
+			},
+			-- choices pass (2026-11-23): The Signal's pick (choice 2) comes back for the Syndicate: a ransom makes
+			-- Crane send guards backstage; a shared feed won the crowd. The Vigil's pick changes Live's lines (DRAFT)
+			branches = {
+				hero = { { kind = "none" }, { kind = "none" } },
+				villain = {
+					{ kind = "none" }, -- the feed you shared won the crowd: nobody comes backstage
+					{
+						kind = "defeat",
+						squads = { { "BurglarBot", 2 }, { "SparkDrone", 2 } },
+						dmg = 0.6,
+						text = "Crane's guards hunt the ransom crew: beat them",
+						radio = {
+							{
+								who = "patch",
+								text = "Crane paid your ransom and wants payback. His guards are backstage, looking for you!",
+							},
+						},
+					},
+				},
 			},
 		},
 		-- Act 2, The Past (nate's lore; DRAFT lines): missions 1 and 2 first (nate 2026-11-20)
@@ -3965,6 +4516,7 @@ return {
 			blurb = "Neither side can beat Crane alone. A truce on the rooftops.",
 			hero = {
 				TRUCE_OPEN,
+				{ kind = "branch", choice = 13 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): Taken's pick
 				{
 					kind = "talk",
 					at = "lodestar",
@@ -4011,6 +4563,7 @@ return {
 			},
 			villain = {
 				TRUCE_OPEN,
+				{ kind = "branch", choice = 13 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): Taken's pick
 				{
 					kind = "find",
 					list = "bugs",
@@ -4050,6 +4603,40 @@ return {
 				TRUCE_HUNTERS,
 				TRUCE_DRONE,
 				TRUCE_AFTER,
+			},
+			-- choices pass (2026-11-23): Taken's pick (choice 13) comes back on the roofs: the people you freed
+			-- keep watch, while Sparks set loose or cells stolen bring Crane's collectors after you (DRAFT)
+			branches = {
+				hero = {
+					{ kind = "none" }, -- the prisoners you freed keep watch: no ambush
+					{
+						kind = "defeat",
+						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
+						dmg = 0.6,
+						text = "Collector drones followed the freed Sparks: beat them",
+						radio = {
+							{
+								who = "patch",
+								text = "The Sparks you set loose flew home, and the collectors followed them. Here!",
+							},
+						},
+					},
+				},
+				villain = {
+					{
+						kind = "defeat",
+						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
+						dmg = 0.6,
+						text = "Crane's collectors want their Spark cells back: beat them",
+						radio = {
+							{
+								who = "chairman",
+								text = "Crane tracked his stolen cells to our roofs. Send his collectors home in pieces.",
+							},
+						},
+					},
+					{ kind = "none" }, -- the people you freed watch the stairs: no ambush
+				},
 			},
 		},
 		{
@@ -4502,6 +5089,12 @@ return {
 	-- and a few add a cosmetic (the Echo Drone, the crackling arena) or a title or Credits (`reward`): nothing
 	-- that changes stats. The choice number is the save slot, kept from the old Act 1 so older picks keep their
 	-- meaning (1 the first mission choice, 2 the trust test, 3 the robot core; 4 to 6 the new ones).
+	-- choices pass (nate's playtest 2026-11-23: "the choices dont even matter either"): every option also has
+	-- `result` (the consequence card right after the pick: what you chose and what it caused) and `later` (each
+	-- payoff, { mission, ending?, text }: the Journal's YOUR CHOICES list shows its text once that mission is
+	-- cleared, and the mission's result card names the first one). StoryPlan.validate checks every `later` is
+	-- real: a `when` line for that pick in that mission's scenes (or the named ending broadcast), or a branch of
+	-- this choice there that plays differently by option. All of it DRAFT text for nate to approve.
 	choices = {
 		{
 			num = 1,
@@ -4509,12 +5102,51 @@ return {
 			mission = 3,
 			skillPoints = 2,
 			hero = {
-				{ label = "Save the Bridge", flag = "bridgeSaved", rep = { "city", 100 } },
-				{ label = "Chase the Fake", flag = "fakeChased", rep = { "side", 100 } },
+				{
+					label = "Save the Bridge",
+					flag = "bridgeSaved",
+					result = "The bridge held, and everyone on it got home.",
+					later = {
+						{ mission = 3, text = "You stopped the runaway train before the gap." },
+						{
+							mission = 4,
+							text = "The people you saved reported your twin. Nobody followed you.",
+						},
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Chase the Fake",
+					flag = "fakeChased",
+					result = "You ran Radiant down. The bridge was left to the train.",
+					later = {
+						{ mission = 3, text = "You chased Radiant across the towers." },
+						{ mission = 4, text = "Radiant's drones followed you into The Copy." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Grab the Data Core", flag = "coreStolen", rep = { "side", 100 } },
-				{ label = "Grab the Cash", flag = "cashGrabbed", rep = { "side", 100 } },
+				{
+					label = "Grab the Data Core",
+					flag = "coreStolen",
+					result = "Radiant's data core is yours. Crane's fakes have a weak spot.",
+					later = {
+						{ mission = 3, text = "You ran Radiant down and ripped out its core." },
+						{ mission = 4, text = "The core scrambled Crane's scanners. Nobody followed you." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Grab the Cash",
+					flag = "cashGrabbed",
+					result = "The cash is yours. So is the tracker hidden in it.",
+					later = {
+						{ mission = 3, text = "You cracked the armored cash van." },
+						{ mission = 4, text = "The van's tracker led Crane's guards to you in The Copy." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 		},
 		{
@@ -4523,12 +5155,52 @@ return {
 			mission = 5,
 			skillPoints = 2,
 			hero = {
-				{ label = "Trust Her", flag = "insiderTrusted", rep = { "side", 100 } },
-				{ label = "Test Her", flag = "insiderTested", rep = { "city", 100 } },
+				{
+					label = "Trust Her",
+					flag = "insiderTrusted",
+					result = "You trusted the insider. She kept the mast quiet for you.",
+					later = {
+						{ mission = 5, text = "Trusting her: no guards on the deck." },
+						{ mission = 6, text = "The insider sent Live's producer your way." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Test Her",
+					flag = "insiderTested",
+					result = "You tested her, and the tower's guards came running.",
+					later = {
+						{ mission = 5, text = "Testing her tipped off the guards." },
+						{ mission = 6, text = "The insider stopped answering Patch's calls." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Share the Feed", flag = "feedShared", rep = { "city", 100 } },
-				{ label = "Hold It for Ransom", flag = "feedRansomed", rep = { "side", 100 } },
+				{
+					label = "Share the Feed",
+					flag = "feedShared",
+					result = "You gave the truth feed to the whole city for free.",
+					later = {
+						{
+							mission = 6,
+							text = "The shared feed won the crowd. Nobody came backstage at Live.",
+						},
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Hold It for Ransom",
+					flag = "feedRansomed",
+					result = "You held the feed for ransom. Crane paid, and he is furious.",
+					later = {
+						{
+							mission = 6,
+							text = "Crane sent guards backstage at Live to hunt the ransom crew.",
+						},
+					},
+					rep = { "side", 100 },
+				},
 			},
 		},
 		{
@@ -4537,14 +5209,44 @@ return {
 			mission = 4,
 			skillPoints = 2,
 			hero = {
-				{ label = "Spare the Core", flag = "twinStudied", rep = { "side", 100 } },
-				{ label = "Destroy It", flag = "twinDestroyed", rep = { "city", 100 }, arena = true }, -- Live's
+				{
+					label = "Spare the Core",
+					flag = "twinStudied",
+					result = "You spared your twin's core. Patch is studying it.",
+					later = {
+						{ mission = 5, text = "The twin's core showed Patch the tower's signal path." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Destroy It",
+					flag = "twinDestroyed",
+					result = "Your twin is scrap. Its sparks still crackle around you.",
+					later = { { mission = 5, text = "No more copies of you: Patch confirmed it." } },
+					rep = { "city", 100 },
+					arena = true,
+				}, -- Live's
 				-- arena pillars crackle (a cosmetic arena effect)
 			},
 			villain = {
-				{ label = "Reprogram It", flag = "twinMinion", rep = { "side", 100 }, perk = "NullEcho" }, -- the
+				{
+					label = "Reprogram It",
+					flag = "twinMinion",
+					result = "Your twin's core is now a little drone that follows you.",
+					later = { { mission = 5, text = "Your Echo Drone cracked the tower's door codes." } },
+					rep = { "side", 100 },
+					perk = "NullEcho",
+				}, -- the
 				-- twin's core as a little drone minion (cosmetic)
-				{ label = "Sell It", flag = "twinSold", rep = { "side", 100 } },
+				{
+					label = "Sell It",
+					flag = "twinSold",
+					result = "You sold your twin's core. Someone out there owns your face.",
+					later = {
+						{ mission = 5, text = "The buyer paid up. A rich man keeps your face in a box." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 		},
 		-- act1-choices (nate, 2026-11-19: "every mission should get a choice, for act 1 too"; the lore doc's
@@ -4564,6 +5266,13 @@ return {
 				{
 					label = "Pull the Kid Clear",
 					flag = "kidPulled",
+					result = "The kid is safe, but Crane told the city you grabbed her.",
+					later = {
+						{
+							mission = 2,
+							text = "Lodestar found the kid you saved. She tells everyone about you.",
+						},
+					},
 					rep = { "side", 60 },
 					reward = { title = "First Save" },
 					say = {
@@ -4573,6 +5282,8 @@ return {
 				{
 					label = "Catch the News Crew",
 					flag = "crewCaught",
+					result = "You saved the news crew, live. The city saw the real you.",
+					later = { { mission = 2, text = "The crew's footage put you on every channel." } },
 					rep = { "city", 60 }, -- saved on camera: the city saw it
 					reward = { credits = 100 },
 					say = {
@@ -4584,6 +5295,10 @@ return {
 				{
 					label = "Grab the Medal",
 					flag = "medalGrabbed",
+					result = "Crane's medal is yours, and the whole Hall saw you take it.",
+					later = {
+						{ mission = 2, text = "The stolen medal made the news. The Syndicate noticed." },
+					},
 					rep = { "side", 60 },
 					reward = { title = "Medal Snatcher" },
 					say = { { who = "crane", text = "My medal! That rogue is a thief too! Officers!" } },
@@ -4591,6 +5306,13 @@ return {
 				{
 					label = "Grab the Keycard",
 					flag = "keycardGrabbed",
+					result = "Crane's keycard is yours. To the crowd you're just one more victim.",
+					later = {
+						{
+							mission = 2,
+							text = "Patch copied the keycard: Crane's service doors open for you.",
+						},
+					},
 					rep = { "city", 40 }, -- quiet work: to the crowd you are one more of Crane's scanner victims
 					reward = { credits = 150 },
 					say = {
@@ -4608,12 +5330,16 @@ return {
 				{
 					label = "Tell Your Real Name",
 					flag = "nameTold",
+					result = "Lodestar knows your real name, and swore to keep it safe.",
+					later = { { mission = 3, text = "Lodestar kept your name off every file." } },
 					rep = { "side", 100 },
 					reward = { title = "True Name" },
 				},
 				{
 					label = "Keep It Secret",
 					flag = "nameKept",
+					result = "Your name stays secret, even from your friends.",
+					later = { { mission = 3, text = "No name, no file: Crane's scanners know nothing." } },
 					rep = { "side", 50 },
 					reward = { credits = 150 },
 				},
@@ -4622,12 +5348,16 @@ return {
 				{
 					label = "Take the Deal",
 					flag = "dealTaken",
+					result = "You work for the Chairman now, and he hides your face.",
+					later = { { mission = 3, text = "The Chairman kept your face off Crane's news." } },
 					rep = { "city", 50 }, -- the Chairman's people keep your face off Crane's news
 					reward = { title = "Chairman's Pick" },
 				},
 				{
 					label = "Demand a Bigger Cut",
 					flag = "cutDemanded",
+					result = "A bigger cut, and the Chairman is watching you closely.",
+					later = { { mission = 3, text = "The Chairman made you earn your bigger cut." } },
 					rep = { "side", 100 },
 					reward = { credits = 250 },
 				},
@@ -4642,12 +5372,30 @@ return {
 				{
 					label = "Show Your Face",
 					flag = "faceShown",
+					result = "The whole city saw your real face. You're a person, not a robot.",
+					later = {
+						{
+							mission = 6,
+							ending = "act1",
+							text = "Crane's news says every scanner has your face.",
+						},
+						{ mission = 7, text = "Strangers thank Patch for you. The hunters noticed too." },
+					},
 					rep = { "city", 150 }, -- proof you're real, live
 					reward = { title = "Face of Hope" },
 				},
 				{
 					label = "Keep the Mask On",
 					flag = "maskKept",
+					result = "Your mask stayed on. The city saw the robot fall, not you.",
+					later = {
+						{
+							mission = 6,
+							ending = "act1",
+							text = "Crane's news asks what your mask is hiding.",
+						},
+						{ mission = 7, text = "Your mask kept you off the hunters' list." },
+					},
 					rep = { "side", 100 },
 					reward = { credits = 250 },
 				},
@@ -4656,12 +5404,26 @@ return {
 				{
 					label = "Threaten Crane",
 					flag = "craneThreatened",
+					result = "You threatened Crane, live, on every screen.",
+					later = {
+						{ mission = 6, ending = "act1", text = "Crane answered your threat on the news." },
+						{ mission = 7, text = "New Syndicate recruits ask for you by name." },
+					},
 					rep = { "side", 150 },
 					reward = { title = "Prime Time Threat" },
 				},
 				{
 					label = "Sell the Footage",
 					flag = "footageSold",
+					result = "You sold the footage. Every channel replays Bulwark's fall.",
+					later = {
+						{
+							mission = 6,
+							ending = "act1",
+							text = "Crane swore on the news to find the seller.",
+						},
+						{ mission = 7, text = "The Chairman wants his share of the footage money." },
+					},
 					rep = { "city", 50 }, -- the buyer airs it: the city sees Bulwark fall again
 					reward = { credits = 400 },
 				},
@@ -4674,12 +5436,44 @@ return {
 			mission = 7,
 			skillPoints = 0, -- as Act 1's last three (act1-choices): reputation, no points
 			hero = {
-				{ label = "Through the Tunnels", flag = "tunnelsTaken", rep = { "side", 100 } },
-				{ label = "Across the Roofs", flag = "roofsTaken", rep = { "city", 100 } },
+				{
+					label = "Through the Tunnels",
+					flag = "tunnelsTaken",
+					result = "Through the tunnels, slow and safe. Every family made it.",
+					later = {
+						{ mission = 7, text = "You cleared the hunters out of the tunnels." },
+						{ mission = 8, text = "A tunnel family drew Patch a map of the Crane plant." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Across the Roofs",
+					flag = "roofsTaken",
+					result = "Over the roofs, fast and loud. Everyone made it. Barely.",
+					later = {
+						{ mission = 7, text = "You led the families over the turret roofs." },
+						{ mission = 8, text = "Your roof run put the plant's guards on alert." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Recruit Them", flag = "sparksRecruited", rep = { "side", 100 } },
-				{ label = "Let Them Go, Owing You", flag = "sparksOwe", rep = { "city", 100 } },
+				{
+					label = "Recruit Them",
+					flag = "sparksRecruited",
+					result = "The freed Sparks joined the Syndicate.",
+					later = { { mission = 8, text = "Your recruits kept watch outside the Crane plant." } },
+					rep = { "side", 100 },
+				},
+				{
+					label = "Let Them Go, Owing You",
+					flag = "sparksOwe",
+					result = "The freed Sparks walked free, owing you a favour.",
+					later = {
+						{ mission = 8, text = "A Spark who owed you left the plant's side door open." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4688,12 +5482,44 @@ return {
 			mission = 8,
 			skillPoints = 0,
 			hero = {
-				{ label = "Blow Up the Line", flag = "lineBlown", rep = { "city", 100 } },
-				{ label = "Leave It Running", flag = "lineTracked", rep = { "side", 100 } },
+				{
+					label = "Blow Up the Line",
+					flag = "lineBlown",
+					result = "The copier line is scrap. No new fakes from that plant.",
+					later = {
+						{ mission = 8, text = "You planted charges on the copier line." },
+						{ mission = 9, text = "Crane guards his archive with old scrap bots now." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Leave It Running",
+					flag = "lineTracked",
+					result = "The line runs on, and every fake carries Patch's tracker.",
+					later = {
+						{ mission = 8, text = "You left the line running with Patch's tracker in it." },
+						{ mission = 9, text = "Patch's trackers showed where the archive's fakes stand." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Hand It to the Chairman", flag = "coreToChairman", rep = { "side", 100 } },
-				{ label = "Sell It Yourself", flag = "coreSold", rep = { "city", 100 } },
+				{
+					label = "Hand It to the Chairman",
+					flag = "coreToChairman",
+					result = "The Chairman has the copier core. The Syndicate can build faces.",
+					later = {
+						{ mission = 9, text = "The Chairman's first faces roll off the core next week." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Sell It Yourself",
+					flag = "coreSold",
+					result = "You sold the copier core yourself. The Chairman wasn't asked.",
+					later = { { mission = 9, text = "The Chairman remembers that you sold his core." } },
+					rep = { "city", 100 },
+				},
 			},
 		},
 		-- Act 2 missions 3 to 6 (nate's lore "Story choices draft", rows 2-3 to 2-6; DRAFT rewards: reputation only,
@@ -4704,12 +5530,36 @@ return {
 			mission = 9, -- The Archive
 			skillPoints = 0,
 			hero = {
-				{ label = "Tell Lodestar", flag = "fileShared", rep = { "side", 100 } },
-				{ label = "Wait Until You're Sure", flag = "fileHeld", rep = { "city", 100 } },
+				{
+					label = "Tell Lodestar",
+					flag = "fileShared",
+					result = "You shared June's file. Lodestar knows you know.",
+					later = { { mission = 10, text = "Lodestar read June's file and hasn't slept since." } },
+					rep = { "side", 100 },
+				},
+				{
+					label = "Wait Until You're Sure",
+					flag = "fileHeld",
+					result = "You're keeping June's file quiet until you're sure.",
+					later = { { mission = 10, text = "Lodestar still doesn't know you have June's file." } },
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Give It to the Chairman", flag = "fileToChairman", rep = { "side", 100 } },
-				{ label = "Keep a Copy", flag = "fileCopied", rep = { "city", 100 } },
+				{
+					label = "Give It to the Chairman",
+					flag = "fileToChairman",
+					result = "The Chairman has June's file. Leverage on Crane.",
+					later = { { mission = 10, text = "June's file sits on the Chairman's desk." } },
+					rep = { "side", 100 },
+				},
+				{
+					label = "Keep a Copy",
+					flag = "fileCopied",
+					result = "You kept a secret copy of June's file.",
+					later = { { mission = 10, text = "The Chairman knows about your copy of the file." } },
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4718,12 +5568,48 @@ return {
 			mission = 10, -- The Old Grounds
 			skillPoints = 0,
 			hero = {
-				{ label = "Save June's Record", flag = "recordSaved", rep = { "city", 100 } },
-				{ label = "Shut It Down", flag = "recordShut", rep = { "side", 100 } },
+				{
+					label = "Save June's Record",
+					flag = "recordSaved",
+					result = "June's record is saved: proof of what really happened.",
+					later = {
+						{ mission = 10, text = "You guarded the projector while Patch saved the record." },
+						{ mission = 11, text = "Lodestar watched the record you saved, all of it." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Shut It Down",
+					flag = "recordShut",
+					result = "The replay is dark. The record is gone.",
+					later = {
+						{ mission = 10, text = "You smashed the projector core." },
+						{ mission = 11, text = "Lodestar thanked you for shutting the replay down." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Take the Spark Tech", flag = "techTaken", rep = { "side", 100 } },
-				{ label = "Wreck It", flag = "techWrecked", rep = { "city", 100 } },
+				{
+					label = "Take the Spark Tech",
+					flag = "techTaken",
+					result = "The old Vigil Spark tech belongs to the Syndicate now.",
+					later = {
+						{ mission = 10, text = "You loaded the old Spark tech for the Syndicate." },
+						{ mission = 11, text = "Lodestar warned you: June trained with that tech." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Wreck It",
+					flag = "techWrecked",
+					result = "The old Spark tech is wrecked. Nobody gets it.",
+					later = {
+						{ mission = 10, text = "You wrecked the old Spark tech." },
+						{ mission = 11, text = "Lodestar called wrecking the tech a kindness." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4732,12 +5618,38 @@ return {
 			mission = 11, -- Confession
 			skillPoints = 0,
 			hero = {
-				{ label = "Stand by Him", flag = "stoodBy", rep = { "side", 100 } },
-				{ label = "Step Away for a While", flag = "steppedAway", rep = { "city", 100 } },
+				{
+					label = "Stand by Him",
+					flag = "stoodBy",
+					result = "You stood by Lodestar. He'll spend everything to make it right.",
+					later = { { mission = 12, text = "Lodestar stood right behind you at Stolen Light." } },
+					rep = { "side", 100 },
+				},
+				{
+					label = "Step Away for a While",
+					flag = "steppedAway",
+					result = "You stepped away from Lodestar for a while.",
+					later = { { mission = 12, text = "Lodestar came to Stolen Light alone." } },
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Keep the Secret", flag = "secretKept", rep = { "side", 100 } },
-				{ label = "Leak It to the News", flag = "secretLeaked", rep = { "city", 100 } },
+				{
+					label = "Keep the Secret",
+					flag = "secretKept",
+					result = "You kept Lodestar's secret. Leverage for later.",
+					later = {
+						{ mission = 12, text = "Crane told the secret anyway. Your leverage was gone." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Leak It to the News",
+					flag = "secretLeaked",
+					result = "You leaked Lodestar's secret to every channel.",
+					later = { { mission = 12, text = "Your leak forced Crane to tell the story his way." } },
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4746,12 +5658,60 @@ return {
 			mission = 12, -- Stolen Light
 			skillPoints = 0,
 			hero = {
-				{ label = "Chase Crane", flag = "craneChased", rep = { "side", 100 } },
-				{ label = "Shield the Crowd", flag = "crowdShielded", rep = { "city", 100 } },
+				{
+					label = "Chase Crane",
+					flag = "craneChased",
+					result = "You chased Crane's drone. It was a decoy.",
+					later = {
+						{ mission = 12, ending = "act2", text = "Crane mocked your chase on the news." },
+						{ mission = 13, text = "The decoy's flight log led Patch to the Spark Vault." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Shield the Crowd",
+					flag = "crowdShielded",
+					result = "You shielded the crowd. A few of them said thank you.",
+					later = {
+						{
+							mission = 12,
+							ending = "act2",
+							text = "Crane had to admit on air that you shielded the crowd.",
+						},
+						{ mission = 13, text = "The people you shielded call in Spark sightings now." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Raid His Office", flag = "officeRaided", rep = { "side", 100 } },
-				{ label = "Free Our Member", flag = "memberFreed", rep = { "city", 100 } },
+				{
+					label = "Raid His Office",
+					flag = "officeRaided",
+					result = "You raided Crane's office: lab plans and an address.",
+					later = {
+						{
+							mission = 12,
+							ending = "act2",
+							text = "Crane answered your office raid on the news.",
+						},
+						{ mission = 13, text = "The lab plans led the Syndicate to the Spark Vault." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Free Our Member",
+					flag = "memberFreed",
+					result = "You broke our captured member out of the hunters' cage.",
+					later = {
+						{
+							mission = 12,
+							ending = "act2",
+							text = "Crane told the city to lock its doors against you.",
+						},
+						{ mission = 13, text = "The member you freed drew the way into the vaults." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		-- Act 3 (nate's lore "Story choices draft", rows 3-1 to 3-6; DRAFT rewards: reputation only, as Act 2's, one
@@ -4762,12 +5722,48 @@ return {
 			mission = 13, -- Taken
 			skillPoints = 0,
 			hero = {
-				{ label = "Free the Prisoners First", flag = "prisonersFreed", rep = { "city", 100 } },
-				{ label = "Destroy the Cells First", flag = "cellsSmashed", rep = { "side", 100 } },
+				{
+					label = "Free the Prisoners First",
+					flag = "prisonersFreed",
+					result = "You freed the prisoners first. Every one of them got out.",
+					later = {
+						{ mission = 13, text = "You held the vault door while the prisoners ran." },
+						{ mission = 14, text = "The freed prisoners kept watch at the truce: no ambush." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Destroy the Cells First",
+					flag = "cellsSmashed",
+					result = "You smashed the cells. Every Spark flew home.",
+					later = {
+						{ mission = 13, text = "You smashed the Spark cell racks." },
+						{ mission = 14, text = "Collector drones followed the freed Sparks to the truce." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Steal the Spark Cells", flag = "cellsStolen", rep = { "side", 100 } },
-				{ label = "Free Your Own People", flag = "ownFreed", rep = { "city", 100 } },
+				{
+					label = "Steal the Spark Cells",
+					flag = "cellsStolen",
+					result = "You stole a van full of Crane's Spark cells.",
+					later = {
+						{ mission = 13, text = "You loaded the Spark cells into the van." },
+						{ mission = 14, text = "Crane's collectors tracked the stolen cells to the truce." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Free Your Own People",
+					flag = "ownFreed",
+					result = "You freed your own people first.",
+					later = {
+						{ mission = 13, text = "You broke your people out of the holding pen." },
+						{ mission = 14, text = "Your freed people guarded the truce's stairs: no ambush." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4776,12 +5772,40 @@ return {
 			mission = 14, -- Uneasy Truce
 			skillPoints = 0,
 			hero = {
-				{ label = "Share Patch's Intel", flag = "intelShared", rep = { "city", 100 } },
-				{ label = "Hold Some Back", flag = "intelHeld", rep = { "side", 100 } },
+				{
+					label = "Share Patch's Intel",
+					flag = "intelShared",
+					result = "You shared Patch's intel. The Syndicate knows what you know.",
+					later = {
+						{ mission = 15, text = "Syndicate crews used the intel to hold the east streets." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Hold Some Back",
+					flag = "intelHeld",
+					result = "You kept the factory maps back, just in case.",
+					later = {
+						{ mission = 15, text = "The maps you held back showed where the fakes came from." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Honour the Truce", flag = "truceHonoured", rep = { "city", 100 } },
-				{ label = "Plan a Betrayal", flag = "betrayalPlanned", rep = { "side", 100 } },
+				{
+					label = "Honour the Truce",
+					flag = "truceHonoured",
+					result = "You honoured the truce. For now.",
+					later = { { mission = 15, text = "Vanta kept the truce: Vigil east, Syndicate west." } },
+					rep = { "city", 100 },
+				},
+				{
+					label = "Plan a Betrayal",
+					flag = "betrayalPlanned",
+					result = "You're planning a betrayal for when Crane falls.",
+					later = { { mission = 15, text = "Vanta marked every Vigil safehouse for later." } },
+					rep = { "side", 100 },
+				},
 			},
 		},
 		{
@@ -4790,12 +5814,48 @@ return {
 			mission = 15, -- Guardian Protocol
 			skillPoints = 0,
 			hero = {
-				{ label = "Defend the Hospital", flag = "hospitalHeld", rep = { "city", 100 } },
-				{ label = "Defend the School", flag = "schoolHeld", rep = { "side", 100 } },
+				{
+					label = "Defend the Hospital",
+					flag = "hospitalHeld",
+					result = "The hospital held. The nurses cheered you on camera.",
+					later = {
+						{ mission = 15, text = "You held the hospital doors." },
+						{ mission = 16, text = "The nurses came to cheer you on at Hero Hall." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Defend the School",
+					flag = "schoolHeld",
+					result = "The school is safe. Two hundred kids saw it.",
+					later = {
+						{ mission = 15, text = "You held the school gates." },
+						{ mission = 16, text = "The school kids hung a banner for you outside Hero Hall." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Defend Your Hideout", flag = "hideoutHeld", rep = { "side", 100 } },
-				{ label = "Loot While They're Busy", flag = "fakesLooted", rep = { "city", 100 } },
+				{
+					label = "Defend Your Hideout",
+					flag = "hideoutHeld",
+					result = "The Syndicate hideout stands.",
+					later = {
+						{ mission = 15, text = "You held the hideout door." },
+						{ mission = 16, text = "Every crew from the hideout backed you at Hero Hall." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Loot While They're Busy",
+					flag = "fakesLooted",
+					result = "You emptied the tills while the fakes looked away.",
+					later = {
+						{ mission = 15, text = "You emptied Downtown's tills." },
+						{ mission = 16, text = "The tills bought new toys for every crew at Hero Hall." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4804,12 +5864,48 @@ return {
 			mission = 16, -- Hero Hall
 			skillPoints = 0,
 			hero = {
-				{ label = "Spare Their Cores", flag = "coresSpared", rep = { "city", 100 } },
-				{ label = "Destroy Their Cores", flag = "coresSmashed", rep = { "side", 100 } },
+				{
+					label = "Spare Their Cores",
+					flag = "coresSpared",
+					result = "You pulled the gatekeepers' cores out whole.",
+					later = {
+						{ mission = 16, text = "You pulled out three cores in one piece." },
+						{ mission = 17, text = "Lodestar was glad you spared the cores." },
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Destroy Their Cores",
+					flag = "coresSmashed",
+					result = "You smashed the gatekeepers' cores for good.",
+					later = {
+						{ mission = 16, text = "You smashed three cores." },
+						{ mission = 17, text = "With its heroes smashed, Crane had nobody left to send." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Reprogram One", flag = "gatekeeperTaken", rep = { "side", 100 } },
-				{ label = "Melt Them for Parts", flag = "gatekeepersMelted", rep = { "city", 100 } },
+				{
+					label = "Reprogram One",
+					flag = "gatekeeperTaken",
+					result = "Skylance works for the Syndicate now.",
+					later = {
+						{ mission = 16, text = "You reprogrammed Skylance." },
+						{ mission = 17, text = "Skylance circled the summit for the Syndicate." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Melt Them for Parts",
+					flag = "gatekeepersMelted",
+					result = "Crane's heroes, melted down for parts.",
+					later = {
+						{ mission = 16, text = "You melted the gatekeepers down." },
+						{ mission = 17, text = "Crane had nothing left but his core." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4818,12 +5914,48 @@ return {
 			mission = 17, -- The Core
 			skillPoints = 0,
 			hero = {
-				{ label = "Take His Star Emblem", flag = "emblemTaken", rep = { "side", 100 } },
-				{ label = "Leave It With Him", flag = "emblemLeft", rep = { "city", 100 } },
+				{
+					label = "Take His Star Emblem",
+					flag = "emblemTaken",
+					result = "You carry Lodestar's star emblem.",
+					later = {
+						{ mission = 17, text = "You took Lodestar's star." },
+						{ mission = 18, text = "Patch says the star in your pocket glows." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Leave It With Him",
+					flag = "emblemLeft",
+					result = "Lodestar's star stays where he stood.",
+					later = {
+						{ mission = 17, text = "You left Lodestar's star where he stood." },
+						{ mission = 18, text = "His star shone over the final fight." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 			villain = {
-				{ label = "Snatch a Stolen Spark", flag = "sparkSnatched", rep = { "side", 100 } },
-				{ label = "Let It Go", flag = "sparkFreed", rep = { "city", 100 } },
+				{
+					label = "Snatch a Stolen Spark",
+					flag = "sparkSnatched",
+					result = "A stolen Spark hums in your pocket.",
+					later = {
+						{ mission = 17, text = "You snatched a stolen Spark." },
+						{ mission = 18, text = "Vanta warned you: Crane can smell that Spark." },
+					},
+					rep = { "side", 100 },
+				},
+				{
+					label = "Let It Go",
+					flag = "sparkFreed",
+					result = "You let the loose Spark fly home.",
+					later = {
+						{ mission = 17, text = "You let the Spark go free." },
+						{ mission = 18, text = "Vanta called you sentimental. One fewer for Crane." },
+					},
+					rep = { "city", 100 },
+				},
 			},
 		},
 		{
@@ -4832,14 +5964,77 @@ return {
 			mission = 18, -- Become One
 			skillPoints = 0,
 			hero = {
-				{ label = "Show Him June's Message", flag = "juneShown", rep = { "city", 100 } },
-				{ label = "Just Finish the Fight", flag = "fightFinished", rep = { "side", 100 } },
+				{
+					label = "Show Him June's Message",
+					flag = "juneShown",
+					result = "Crane heard June's message before the end.",
+					later = {
+						{ mission = 18, text = "June's recording played for Silas." },
+						{
+							mission = 18,
+							ending = "act3",
+							text = "The news says Silas asked for a radio to fix.",
+						},
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Just Finish the Fight",
+					flag = "fightFinished",
+					result = "You finished the fight. The Sparks poured out of him.",
+					later = {
+						{ mission = 18, text = "One last hit freed every Spark." },
+						{
+							mission = 18,
+							ending = "act3",
+							text = "The news says Silas never heard June's message.",
+						},
+					},
+					rep = { "side", 100 },
+				},
 			},
 			villain = {
-				{ label = "Keep the Crane Name", flag = "craneNameKept", rep = { "city", 100 } },
-				{ label = "Put Your Own Name Up", flag = "ownNameUp", rep = { "side", 100 } },
+				{
+					label = "Keep the Crane Name",
+					flag = "craneNameKept",
+					result = "The Crane name stays up. The tower is the Syndicate's.",
+					later = {
+						{ mission = 18, text = "Vanta left the Crane name up for everyone to see." },
+						{
+							mission = 18,
+							ending = "act3s",
+							text = "Vanta told the city the name isn't his any more.",
+						},
+					},
+					rep = { "city", 100 },
+				},
+				{
+					label = "Put Your Own Name Up",
+					flag = "ownNameUp",
+					result = "Your own name goes up on Crane Tower.",
+					later = {
+						{ mission = 18, text = "Your name went up on the tower." },
+						{ mission = 18, ending = "act3s", text = "Vanta told the city to learn your name." },
+					},
+					rep = { "side", 100 },
+				},
 			},
 		},
+	},
+	-- choices pass (2026-11-23): the consequence card after a pick (StoryHud, Ui.popups.cards.choiceResult) and the
+	-- Journal's YOUR CHOICES words. DRAFT text for nate to approve.
+	choiceCard = {
+		head = "YOU CHOSE",
+		footer = { hero = "Brightharbor will remember this.", villain = "The Syndicate will remember this." },
+		title = "YOUR CHOICES",
+		notYet = "not yet",
+		later = "LATER: ",
+		waiting = "What it changes shows up as you play on.",
+		remembered = "YOUR CHOICE: ", -- the result card's line in the mission where a pick pays off
+		points = "+%d SKILL POINTS",
+		rep = "+%d %s",
+		titleWord = "TITLE: %s",
+		credits = "+%d CREDITS",
 	},
 	perks = {
 		NullEcho = {
@@ -4866,14 +6061,43 @@ return {
 					text = "Tonight a criminal used a cheap trick to attack Bulwark on live TV.",
 				},
 				{
-					at = 6,
+					at = 8,
 					who = "crane",
 					text = "So tonight the Hero Registration Act is law. Every Spark registers.",
 				},
 				{
-					at = 11,
+					at = 11.5,
 					who = "crane",
 					text = "And the one behind this attack is now public enemy number one.",
+				},
+				-- choices pass (2026-11-23): Live's pick on the news, before the card (the lines after it moved 6 -> 8, 11 -> 11.5) (DRAFT lines, nate to approve)
+				{
+					at = 4.5,
+					who = "crane",
+					side = "hero",
+					when = { 6, 1 },
+					text = "And yes, Brightharbor, you saw the face. Every scanner in the city has it now.",
+				},
+				{
+					at = 4.5,
+					who = "crane",
+					side = "hero",
+					when = { 6, 2 },
+					text = "A masked criminal. Ask yourselves what else that mask is hiding.",
+				},
+				{
+					at = 4.5,
+					who = "crane",
+					side = "villain",
+					when = { 6, 1 },
+					text = "To the thug who threatened me on live TV: I am not afraid of you.",
+				},
+				{
+					at = 4.5,
+					who = "crane",
+					side = "villain",
+					when = { 6, 2 },
+					text = "Whoever sold that footage to every channel in town: I will find you.",
 				},
 			},
 			enemyAt = 13, -- seconds: the PUBLIC ENEMY #1 card slams in
@@ -4904,6 +6128,35 @@ return {
 					at = 11,
 					who = "crane",
 					text = "From tonight, every Spark in this city is mine to keep safe. Every one.",
+				},
+				-- choices pass (2026-11-23): the act's last pick on the news (DRAFT lines, nate to approve)
+				{
+					at = 15,
+					who = "crane",
+					side = "hero",
+					when = { 12, 1 },
+					text = "One of the Vigil chased my drone through the plaza tonight. It was empty. Of course it was.",
+				},
+				{
+					at = 15,
+					who = "crane",
+					side = "hero",
+					when = { 12, 2 },
+					text = "Yes, one of them shielded the crowd. One. The rest of the Vigil lied to you.",
+				},
+				{
+					at = 15,
+					who = "crane",
+					side = "villain",
+					when = { 12, 1 },
+					text = "And to whoever ransacked my office tonight: you took nothing I can't replace.",
+				},
+				{
+					at = 15,
+					who = "crane",
+					side = "villain",
+					when = { 12, 2 },
+					text = "Syndicate thugs broke a prisoner out of my custody tonight. Lock your doors.",
 				},
 			},
 			enemyAt = 14,
@@ -4937,6 +6190,21 @@ return {
 					who = "patch",
 					text = "His factories are still sending robots, so we're not done. But tonight, we won.",
 				},
+				-- choices pass (2026-11-23): the act's last pick on the news (DRAFT lines, nate to approve)
+				{
+					at = 15,
+					who = "patch",
+					side = "hero",
+					when = { 18, 1 },
+					text = "And Silas heard June's message. They say he asked for a radio to fix. Just one.",
+				},
+				{
+					at = 15,
+					who = "patch",
+					side = "hero",
+					when = { 18, 2 },
+					text = "Silas never heard June's message. Maybe one day someone will play it for him.",
+				},
 			},
 			enemyAt = 14,
 			enemy = "HERO OF BRIGHTHARBOR",
@@ -4963,6 +6231,21 @@ return {
 					at = 11,
 					who = "vanta",
 					text = "His robots still roam. Let them. Every city needs a reason to pay for protection.",
+				},
+				-- choices pass (2026-11-23): the act's last pick on the news (DRAFT lines, nate to approve)
+				{
+					at = 15,
+					who = "vanta",
+					side = "villain",
+					when = { 18, 1 },
+					text = "The Crane name stays on the tower. Every time he looks up, he'll know it isn't his.",
+				},
+				{
+					at = 15,
+					who = "vanta",
+					side = "villain",
+					when = { 18, 2 },
+					text = "Look up, Brightharbor. There's a new name on the skyline. Learn it.",
 				},
 			},
 			enemyAt = 14,

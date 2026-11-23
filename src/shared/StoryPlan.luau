@@ -273,6 +273,10 @@ function StoryPlan.validate(Config: any): { string }
 	if #S.choices > S.saveRoom.choices then
 		no("more choices than the save's " .. S.saveRoom.choices .. " slots")
 	end
+	-- choices pass (2026-11-23): every pick shows its consequence and pays off later
+	for _, msg in StoryPlan.validateConsequences(Config) do
+		no(msg)
+	end
 	return out
 end
 
@@ -554,6 +558,256 @@ end
 
 function StoryPlan.flag(Config: any, story: any, side: string, name: string): boolean
 	return StoryPlan.flags(Config, story, side)[name] == true
+end
+
+---------------------------------------------------------------------------
+-- Consequences (choices pass, nate's playtest 2026-11-23: "the choices dont even matter either")
+---------------------------------------------------------------------------
+-- Every option names its `result` (the consequence card right after the pick) and its `later` payoffs
+-- ({ mission, ending?, text }). A payoff is real when the data plays it: a `when` line for that pick (and side)
+-- in that mission's steps or branches (or the named ending broadcast), or a branch of this choice there whose
+-- step for this option differs from the other option's.
+
+-- Does a list of lines hold one for this pick and side?
+local function hasWhen(lines: any, choiceNum: number, side: string, option: number): boolean
+	for _, l in lines or {} do
+		local w = l.when
+		if w and w[1] == choiceNum and w[2] == option and l.side == side then
+			return true
+		end
+	end
+	return false
+end
+
+local function branchStep(m: any, key: string, option: number): any
+	local list = m.branches and m.branches[key]
+	local b = list and list[option]
+	return if b and b.kind ~= "none" then b else nil
+end
+
+-- How a `later` payoff plays: "line" (a `when` line), "branch" (a branch that differs by option), "ending" (the
+-- ending broadcast's `when` line), or nil when the data does not back it
+function StoryPlan.payoff(Config: any, choiceNum: number, side: string, option: number, entry: any): string?
+	local S = Config.Story
+	local key = sideKey(side)
+	if type(entry) ~= "table" then
+		return nil
+	end
+	if entry.ending ~= nil then
+		local e = S.ending[entry.ending]
+		return if e and hasWhen(e.lines, choiceNum, key, option) then "ending" else nil
+	end
+	local m = S.missions[entry.mission or 0]
+	if not m then
+		return nil
+	end
+	for _, st in m[key] or {} do
+		if hasWhen(st.lines, choiceNum, key, option) then
+			return "line"
+		end
+	end
+	for _, st in (m.branches and m.branches[key]) or {} do
+		if hasWhen(st.lines, choiceNum, key, option) then
+			return "line"
+		end
+	end
+	for _, st in m[key] or {} do
+		if st.kind == "branch" and st.choice == choiceNum then
+			local mine, other = branchStep(m, key, option), branchStep(m, key, 3 - option)
+			if mine ~= other then
+				return "branch"
+			end
+		end
+	end
+	return nil
+end
+
+-- Problems with the consequences (part of validate): every option of every choice has a result, payoffs that
+-- the data really plays, and at least one outside the pick's own mission (or on its act's ending)
+function StoryPlan.validateConsequences(Config: any): { string }
+	local S = Config.Story
+	local out = {}
+	for n, c in S.choices do
+		local home = S.missions[c.mission]
+		if not (home and home.hero) then
+			continue -- a choice in a mission with no steps yet (an act that is data only) has nothing to play
+		end
+		for _, key in { "hero", "villain" } do
+			for o, opt in c[key] or {} do
+				local where = string.format("choice %d %s %d", n, key, o)
+				if type(opt.result) ~= "string" or #opt.result == 0 or #opt.result > 80 then
+					table.insert(out, where .. ": a result of 1 to 80 characters")
+				end
+				local outside = false
+				for i, e in opt.later or {} do
+					local at = type(e) == "table" and S.missions[e.mission or 0]
+					if type(e) == "table" and not (at and (at.hero or e.ending)) then
+						continue -- a payoff in a mission this Config leaves out or has no steps for yet (data only)
+					end
+					local kind = StoryPlan.payoff(Config, n, key, o, e)
+					if not kind then
+						table.insert(
+							out,
+							string.format(
+								"%s: later[%d] is not played in mission %s",
+								where,
+								i,
+								tostring(e.mission)
+							)
+						)
+					end
+					if type(e.text) ~= "string" or #e.text == 0 or #e.text > 80 then
+						table.insert(out, string.format("%s: later[%d] text of 1 to 80 characters", where, i))
+					end
+					if e.ending ~= nil and StoryPlan.ending(Config, e.mission or 0, key) ~= e.ending then
+						table.insert(
+							out,
+							string.format(
+								"%s: later[%d] ending %s is not mission %s's",
+								where,
+								i,
+								tostring(e.ending),
+								tostring(e.mission)
+							)
+						)
+					end
+					if kind and (e.ending ~= nil or (e.mission or 0) ~= c.mission) then
+						outside = true
+					end
+				end
+				if not outside then
+					table.insert(out, where .. ": no payoff after its own mission")
+				end
+			end
+		end
+	end
+	local played = {} -- the endings some mission here ends with (a cut-away act's are left out)
+	for _, m in S.missions do
+		local id = m.ending
+		for _, v in (if type(id) == "table" then id else { id }) :: any do
+			played[v] = true
+		end
+	end
+	for id, e in S.ending do
+		if not played[id] then
+			continue
+		end
+		for i, l in e.lines or {} do
+			local w = l.when
+			if w ~= nil then
+				local c = S.choices[w[1]]
+				if
+					not c
+					or (l.side ~= "hero" and l.side ~= "villain")
+					or not (c[l.side] and c[l.side][w[2]])
+				then
+					table.insert(
+						out,
+						string.format("ending %s line %d: `when` needs its side's real option", id, i)
+					)
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- The consequence card for a pick: { label, result, gains } (gains: the pay as words: Skill Points the first
+-- time, reputation, a title, Credits)
+function StoryPlan.consequence(Config: any, choiceNum: number, side: string, option: number): any?
+	local c = Config.Story.choices[choiceNum]
+	local o = StoryPlan.option(Config, choiceNum, side, option)
+	if not c or not o then
+		return nil
+	end
+	local W = Config.Story.choiceCard
+	local gains = {}
+	if (c.skillPoints or 0) > 0 then
+		table.insert(gains, string.format(W.points, c.skillPoints))
+	end
+	if o.rep then
+		local track = o.rep[1]
+		if track == "side" then
+			track = if sideKey(side) == "villain" then "syndicate" else "vigil"
+		end
+		table.insert(
+			gains,
+			string.format(W.rep, o.rep[2], string.upper(Config.Story.rep.labels[track] or track))
+		)
+	end
+	local r = o.reward or {}
+	if r.title then
+		table.insert(gains, string.format(W.titleWord, string.upper(r.title)))
+	end
+	if r.credits then
+		table.insert(gains, string.format(W.credits, r.credits))
+	end
+	return { label = o.label, result = o.result or "", gains = gains }
+end
+
+-- Is a payoff in view yet? (its mission cleared: the ending plays after that same mission)
+local function seen(story: any, e: any): boolean
+	return StoryPlan.cleared(story, e.mission or 0)
+end
+
+-- The Journal's YOUR CHOICES rows for an act, in mission order: { mission, label (nil: not picked yet), result,
+-- later = { texts of the payoffs seen so far }, more (payoffs still to come) }
+function StoryPlan.choiceLog(Config: any, story: any, side: string, act: number): { any }
+	local out = {}
+	for _, n in StoryPlan.actChoices(Config, act) do
+		local c = Config.Story.choices[n]
+		local pick = story.choices[n] or 0
+		local o = StoryPlan.option(Config, n, side, pick)
+		local row = {
+			choice = n,
+			mission = c.mission,
+			label = o and o.label,
+			result = o and o.result,
+			later = {},
+			more = 0,
+		}
+		for _, e in (o and o.later) or {} do
+			if seen(story, e) then
+				table.insert(row.later, e.text)
+			else
+				row.more += 1
+			end
+		end
+		table.insert(out, row)
+	end
+	return out
+end
+
+-- The payoffs a mission's clear shows on its result card: this hero's earlier picks that pay off in mission
+-- num (its own pick's same-mission branch left out: the card names what came back from before)
+function StoryPlan.remembered(Config: any, story: any, side: string, num: number): { string }
+	local out = {}
+	for n, c in Config.Story.choices do
+		local o = StoryPlan.option(Config, n, side, story.choices[n] or 0)
+		if o and c.mission ~= num then
+			for _, e in o.later or {} do
+				if e.mission == num and e.ending == nil then
+					table.insert(out, e.text)
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- An ending broadcast's lines for a side and its picks, by time (`when` lines read by the hero's own pick)
+function StoryPlan.endingLines(Config: any, id: string, side: string, choices: { number }?): { any }
+	local e = Config.Story.ending[id]
+	local out = {}
+	for _, l in (e and e.lines) or {} do
+		if StoryPlan.lineFor(l, side, choices) then
+			table.insert(out, l)
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.at < b.at
+	end)
+	return out
 end
 -- Skill Points an act grants in all (Act 1 when act is left out): its choices plus its missions that give
 -- one (spec: 8 for Act 1)

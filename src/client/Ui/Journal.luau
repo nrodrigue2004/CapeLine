@@ -329,24 +329,50 @@ local function drawStory(j: any)
 		end
 	end
 	-- the act's choices picked so far, in mission order (the choice numbers are save slots); each side reads
-	-- its own options
-	local order = StoryPlan.actChoices(Config, shown)
-	if #order > 0 then
-		local r = row(S.saveRoom.missions + 1, 32 + #order * 24)
-		text(r, "YOUR CHOICES", UDim2.fromOffset(10, 4), UDim2.new(0.6, 0, 0, 24), nil, 20)
-		for k, i in order do
-			local c = S.choices[i]
-			local pick = j.choices[i] or 0
-			local t = if pick > 0 then StoryPlan.labels(Config, i, side)[pick] else "not yet"
+	-- its own options. choices pass (2026-11-23): each pick with what it caused and its payoffs seen so far
+	local log = if #StoryPlan.actChoices(Config, shown) > 0
+		then StoryPlan.choiceLog(Config, j, side, shown)
+		else {}
+	if #log > 0 then
+		local W = S.choiceCard
+		local LINE, NOTE = 22, 34 -- a pick's row; a wrapped note (two short rows on a phone)
+		local h = 32
+		for _, e in log do
+			h += LINE
+			if e.label then
+				h += NOTE * (1 + #e.later + (if #e.later == 0 and e.more > 0 then 1 else 0))
+			end
+		end
+		local r = row(S.saveRoom.missions + 1, h + 6)
+		text(r, W.title, UDim2.fromOffset(10, 4), UDim2.new(0.6, 0, 0, 24), nil, 20)
+		local y = 32
+		local function note(t: string, color: Color3?)
+			local l =
+				text(r, t, UDim2.fromOffset(22, y), UDim2.new(1, -32, 0, NOTE - 4), color, 14, Kit.bodyFont)
+			l.TextWrapped = true
+			y += NOTE
+		end
+		for _, e in log do
 			text(
 				r,
-				string.format("%s: %s", S.missions[c.mission].name, t),
-				UDim2.fromOffset(10, 6 + k * 24),
-				UDim2.new(1, -20, 0, 20),
+				string.format("%s: %s", S.missions[e.mission].name, e.label or W.notYet),
+				UDim2.fromOffset(10, y),
+				UDim2.new(1, -20, 0, LINE - 2),
 				nil,
 				15,
 				Kit.bodyFont
 			)
+			y += LINE
+			if e.label then
+				note(e.result or "", nil)
+				local tint = if side == "villain" then Kit.color.syndicate else Kit.color.vigil
+				for _, t in e.later do
+					note(W.later .. t, tint)
+				end
+				if #e.later == 0 and e.more > 0 then
+					note(W.waiting, Kit.color.muted)
+				end
+			end
 		end
 	end
 	local p = row(S.saveRoom.missions + 2, 52)
