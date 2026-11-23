@@ -395,8 +395,8 @@ return function(T: any)
 			)
 			local remotes = require("../src/shared/Remotes")
 			check(
-				remotes.OpeningAct.schema[1].max == 10,
-				"OpeningAct takes 1-10 (8 and 9: a prompt waits; 10 the Heroic replay)"
+				remotes.OpeningAct.schema[1].max == 13,
+				"OpeningAct takes 1-13 (8 and 9: a prompt waits; 10 the Heroic replay; 11-13 the prologue film)"
 			)
 			local fx = src("src/client/Fx/PrologueFx.luau")
 			local slow = string.match(fx, "local function slowLeap.-\nend\n") or ""
