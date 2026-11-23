@@ -462,12 +462,12 @@ function WeatherLook.strike(x: number, y: number, z: number, seed: number, cam: 
 	task.delay(1.2, function()
 		folder:Destroy()
 	end)
-	-- PLACEHOLDER SOUND: the collapse rumble pitched down (as the storm's thunder) until a recorded thunder clip
+	-- the near clap, the far roll further off (EL 858: their own thunder clips)
 	local near = 1 - math.clamp(d / K.show, 0, 1)
 	AudioController.play(
-		"collapse",
+		if near > 0.4 then "thunderNear" else "thunderFar",
 		nil,
-		{ pitch = K.pitch + 0.2 * near, volume = K.volume * (0.35 + 0.65 * near) }
+		{ volume = K.volume * (0.35 + 0.65 * near) }
 	)
 	return 0.4 + 0.6 * near
 end

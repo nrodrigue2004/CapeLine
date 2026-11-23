@@ -797,6 +797,29 @@ def build_world():
             (whoosh(1.2, 2500, 200, 0.05) * 0.5, 0.01),
         ]), -7, max_len=2.6)
     add("World", "dash", place([(src(sw(14), 0, 1.1), 0), (whoosh(0.3, 800, 4000, 0.4) * 0.4, 0)]), -13)
+    # thunder (EL 858, 2026-11-23: lightning now lights the city; was the collapse rumble pitched down): a far roll
+    # (no crack, dark, long, lumpy) and a near clap (a sharp tearing crack, a boom, then the roll), 2 of each
+    tg = np.random.default_rng(858)
+
+    def roll(dur, cut, bumps):
+        n = int(dur * SR)
+        x = lp(dsp.noise(dur, "brown"), cut, 4)
+        env = np.zeros(n)
+        tt = np.arange(n) / SR
+        for _ in range(bumps):
+            c, w, a = tg.uniform(0.1, dur * 0.7), tg.uniform(0.25, 0.9), tg.uniform(0.4, 1.0)
+            env += a * np.exp(-((tt - c) / w) ** 2)
+        env = env / max(env.max(), 1e-6) * np.minimum(1, tt / 0.08) * np.exp(-tt / (dur * 0.45))
+        return x * env
+
+    for i in range(2):
+        add("World", "thunderFar_%d" % (i + 1), reverb(place([(roll(5.5, 220 + 60 * i, 6), 0), (thump(45, 22, 1.4, 0.6, 0.8, 2.4) * 0.5, 0.1)]),
+                                                         2.2, 0.35, lowcut=1200), -14, max_len=6.5)
+        crack = dsp.hp(dsp.noise(0.25), 1800) * dsp.env_exp(int(0.25 * SR), 0.05)
+        tear = lp(dsp.noise(0.6, "pink"), 4000) * dsp.env_exp(int(0.6 * SR), 0.15)
+        add("World", "thunderNear_%d" % (i + 1), reverb(place([(crack, 0), (tear * 0.6, 0.01), (thump(55, 24, 1.2, 0.4, 1.0, 3.0), 0.02),
+                                                              (src(KS + "low_frequency_explosion_00%d.ogg" % i, -4, 0.6), 0.03),
+                                                              (roll(5.0, 300, 7) * 0.9, 0.25)]), 2.0, 0.3, lowcut=2500), -8, max_len=6.0)
     # cinematic movement (EL 842 and 849-852, 2026-11-23, the missions lane's asks): a close pass by a building at
     # speed (a short doppler whoosh-by, 3 variants), the superhero landing from a big fall (a heavy ground thump,
     # rumble and grit, longer than land_) and a skill's wind-up (a rising suck-in of air before the cast)

@@ -300,8 +300,7 @@ local function step(dt: number)
 		end
 		if at and t >= thunder and t < thunder + 1 and not rolled[w] then
 			rolled[w] = true
-			-- PLACEHOLDER SOUND: the collapse rumble pitched down until a recorded thunder clip (Tasks)
-			AudioController.play("collapse", nil, { pitch = L.pitch, volume = L.volume })
+			AudioController.play("thunderFar", nil, { volume = L.volume }) -- its own roll (EL 858)
 		end
 		shown[w - 4], rolled[w - 4] = nil, nil
 	end
