@@ -302,6 +302,10 @@ end
 
 local function squad(run: Run, track: Track, kind: string, n: number, at: Vector3, ring: number?): number
 	local got = 0
+	-- (stability pass 2026-11-23: every robot on the point's own floor, MissionRules.ringSpot)
+	local function floorAt(x: number, z: number): number
+		return EnemyService.heightAt(x, z, at.Y + 3)
+	end
 	for i = 1, n do
 		local a = i / n * math.pi * 2 + rng:range(0, 0.5)
 		local r = (ring or 18) + (i % 3) * 4
@@ -309,7 +313,8 @@ local function squad(run: Run, track: Track, kind: string, n: number, at: Vector
 		local up = if cfg and cfg.flies then 6 else 0 -- (flyers start low: in reach, 2026-11-21; was 14)
 		-- a step's `dmg` scales its robots' hits (the Safehouse, nate 2026-11-21: "ive died like 6 times")
 		local opts = if track.st.dmg then { dmg = track.st.dmg } else nil
-		if spawn(run, track, kind, at + Vector3.new(math.cos(a) * r, up, math.sin(a) * r), opts) then
+		local x, z = MissionRules.ringSpot(floorAt, at.X, at.Z, a, r)
+		if spawn(run, track, kind, Vector3.new(x, at.Y + up, z), opts) then
 			got += 1
 		end
 	end
@@ -767,6 +772,11 @@ local function startStep(run: Run, track: Track)
 				table.insert(track.things, SiteKit.ring(v3(p), st.radius))
 			end
 		end
+		-- (stability pass 2026-11-23: the goal is the rings that stand, as find and carry count their spots)
+		track.need = math.max(1, #track.points) * st.seconds
+		if #track.points == 0 then
+			track.have = track.need -- no ring in this layout: the story moves on
+		end
 		track.waveAt = os.clock() + 2
 	elseif k == "break" then
 		if st.train then
@@ -799,9 +809,11 @@ local function startStep(run: Run, track: Track)
 			}
 		else
 			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "crates"]
+			local n = 0
 			for i = 1, st.points or 1 do
 				local p = list and list[i]
 				if p then
+					n += 1
 					local h = SiteKit.object(
 						"StoryCrate",
 						v3(p),
@@ -825,6 +837,11 @@ local function startStep(run: Run, track: Track)
 						squad(run, track, st.guards[1], st.guards[2], v3(p), 14)
 					end
 				end
+			end
+			-- (stability pass 2026-11-23: the goal is the targets that stand, never more than can break)
+			track.need = math.max(1, n)
+			if n == 0 then
+				track.have = 1 -- nothing to break in this layout: the story moves on
 			end
 		end
 	elseif k == "chase" or k == "boss" or k == "defeat" then
@@ -1705,6 +1722,20 @@ local function releaseMember(run: Run, player: Player)
 		hero.scene = nil
 		MissionService.setRaise(hero, nil) -- H4: the raise never leaves the pocket
 		PhaseService.leave(hero) -- (Phasing: back to the open world)
+	end
+	-- (stability pass 2026-11-23: a member who goes mid-twin takes their twin with them: it hunted only them, had
+	-- no marker for anyone else and still sat in the count, so the rest of the party could be left one short)
+	for _, tr in run.tracks do
+		local id = tr.twinOf[player]
+		tr.twinOf[player] = nil
+		if id and tr.st and tr.st.kind == "twin" and not tr.done and tr.enemies[id] then
+			tr.enemies[id] = nil
+			EnemyService.remove(id)
+			tr.need = math.max(1, tr.need - 1)
+			if next(tr.enemies) == nil then
+				tr.have = math.max(tr.have, tr.need) -- no twin left standing: the step is won
+			end
+		end
 	end
 	local side = run.sides[player]
 	run.sides[player] = nil
