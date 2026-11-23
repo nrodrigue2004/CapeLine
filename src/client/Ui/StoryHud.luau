@@ -726,7 +726,17 @@ local function showTalk(t: { [string]: any })
 		end
 		if step.scene then
 			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
-			CinemaClient.playScene(step.scene, { quiet = step.lines ~= nil and #step.lines > 0 })
+			-- (scene actors: a finale's scene goes round its villain's spot, `at`)
+			local at = t.at
+			CinemaClient.playScene(step.scene, {
+				quiet = step.lines ~= nil and #step.lines > 0,
+				at = if type(at) == "table"
+						and type(at[1]) == "number"
+						and type(at[2]) == "number"
+						and type(at[3]) == "number"
+					then at
+					else nil,
+			})
 		end
 		return
 	end

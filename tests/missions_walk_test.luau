@@ -226,8 +226,19 @@ return function(T: any)
 			table.insert(W.statuses, kind)
 			return 1
 		end
-		Enemy.untouchable = function()
-			return false
+		Enemy.untouchable = function(id)
+			local e = W.enemies[id]
+			return e ~= nil and e.untouchable == true
+		end
+		-- (scene actors, 2026-11-23: a camera beat's robot held still, harmless and untouchable until its step)
+		function Enemy.hold(id, on, face)
+			local e = W.enemies[id]
+			if e and e.alive then
+				e.held, e.untouchable, e.scripted = on or nil, on or nil, on or nil
+				if on then
+					e.face = face
+				end
+			end
 		end
 		-- (stability pass 2026-11-23: the floor a robot stands on, so squads land on their step's floor,
 		-- MissionRules.ringSpot: the pocket's own heights, or the map site's ground, roofs and pieces)
@@ -797,6 +808,9 @@ return function(T: any)
 			run = W.Mission.runOf(player)
 			if not run then
 				break
+			end
+			if opts.onTick then
+				opts.onTick(run, W, story, player) -- (tests/scene_actors_test.luau looks at every tick)
 			end
 			out.layouts[run.layout] = true
 			if hero.pos and hero.scene then

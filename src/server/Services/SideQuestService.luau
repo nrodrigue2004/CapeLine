@@ -1074,16 +1074,40 @@ local function join(g: Group, player: Player, side: string)
 	local key, fresh = SideQuestPlan.join(g.plan, g.step, player, side)
 	g.members[player] = side
 	memberOf[player] = g
+	-- (scene actors, missions lane 2026-11-23: nate's "doesnt show up on the cutscenes but they show up after it
+	-- ends") a finale step's scene is about its villain, who spawns at the finale's spot, 80 to 180 studs off: the
+	-- scene's shots go round that spot (`at`) instead of the hero, and the villain stands held for the scene
+	-- (EnemyService.hold: no AI, no hits, untouchable) facing the hero, then fights
+	local def = g.step.scene and Config.Cinema.scenes[g.step.scene]
+	local shot = def ~= nil and def.shots ~= nil and #def.shots > 0
 	if fresh then
 		local st = SideQuestPlan.goal(g.step, side)
-		g.goals[key] = build(g, key, st)
+		local goal = build(g, key, st)
+		g.goals[key] = goal
 		if st.kind == "finale" then
-			spawnBoss(g, g.goals[key])
+			spawnBoss(g, goal)
+			local id = goal.boss
+			if shot and id then
+				local hero = HeroService.get(player)
+				EnemyService.hold(id, true, hero and HeroService.position(hero) or g.home)
+				task.delay(def.seconds + Config.Story.sceneActors.sideQuestWait, function()
+					if goal.boss == id then
+						EnemyService.hold(id, false)
+					end
+				end)
+			end
 		end
 	end
 	-- the step's lines and scene play on the device (fixed text from Config.SideQuests)
 	if not g.test then
-		Net.fire("SideQuestTalk", player, { bit = g.chain.bit, kind = "step", step = g.idx })
+		local goal = g.goals[key]
+		local at = shot and goal and goal.st.kind == "finale" and goal.bossAt or nil
+		Net.fire("SideQuestTalk", player, {
+			bit = g.chain.bit,
+			kind = "step",
+			step = g.idx,
+			at = if at then { at.X, at.Y, at.Z } else nil,
+		})
 	end
 	pushState(player, stateFor(g, player))
 end
