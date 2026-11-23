@@ -378,7 +378,8 @@ return function(T: any)
 		check(last < 420, "the Moves atlas is under Roblox's 7 minutes")
 		local n = 0
 		for id, a in Config.Abilities.list do
-			if a.set ~= "Weapon" and a.slot ~= "super" and Config.Audio.paths[a.set] then
+			-- held sweeps (Searing Gaze, Rime Breath, EL 886) play their own beam and breath loops instead
+			if a.set ~= "Weapon" and a.slot ~= "super" and not a.sweep and Config.Audio.paths[a.set] then
 				local rows = Config.Audio.moves[id]
 				check(rows ~= nil and rows.cast ~= nil, id .. ": its own cast row")
 				if rows and rows.cast then
