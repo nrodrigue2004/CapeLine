@@ -797,6 +797,45 @@ def build_world():
             (whoosh(1.2, 2500, 200, 0.05) * 0.5, 0.01),
         ]), -7, max_len=2.6)
     add("World", "dash", place([(src(sw(14), 0, 1.1), 0), (whoosh(0.3, 800, 4000, 0.4) * 0.4, 0)]), -13)
+    # Gale (2026-11-23, the missions lane's season 2 wind path, the Elemental's tenth; were PLACEHOLDER SOUND rows at
+    # new pitches): all air, no recordings: band-passed wind swept and swirled, low pressure thumps. One clip per
+    # move's moment, Gale<Move>_<moment> (Config.Audio rows point at them by `clip`)
+    wg = np.random.default_rng(1123)
+
+    def swirl(dur, f0, f1, rate, depth=0.7, kind="pink"):
+        x = whoosh(dur, f0, f1, 0.5, kind=kind)
+        tt = np.arange(len(x)) / SR
+        return x * (1 - depth + depth * (0.5 + 0.5 * np.sin(2 * np.pi * rate * tt + wg.uniform(0, 6))))
+
+    def airslap(g=1.0):
+        burst = dsp.bp(dsp.noise(0.18, "pink"), 300, 5000) * dsp.env_exp(int(0.18 * SR), 0.03)
+        return place([(burst * g, 0), (thump(95, 45, 0.3, 0.1, 0.3) * 0.6 * g, 0)])
+
+    GALE = {
+        "GustDart": dict(cast=place([(whoosh(0.35, 600, 6000, 0.7) * 0.9, 0), (whoosh(0.2, 2000, 8000, 0.8) * 0.3, 0.1)]),
+                         hit=airslap()),
+        "JetStream": dict(cast=place([(swirl(1.4, 300, 2200, 3.0, 0.35), 0), (rumble(1.4, 160, 0.1, 1.0) * 0.4, 0)]),
+                          hit=airslap(0.8)),
+        "Cyclone": dict(cast=place([(swirl(2.2, 400, 1800, 6.0, 0.8), 0), (swirl(2.2, 1200, 3500, 4.5, 0.6) * 0.4, 0.1),
+                                    (rumble(2.2, 120, 0.2, 1.4) * 0.5, 0)]),
+                        hit=place([(airslap(0.9), 0), (whoosh(0.4, 3000, 800, 0.2) * 0.4, 0.03)])),
+        "Updraft": dict(cast=place([(thump(80, 40, 0.4, 0.12, 0.4) * 0.6, 0), (whoosh(0.9, 200, 3200, 0.75) * 0.9, 0)]),
+                        hit=airslap(0.8)),
+        "PressureWall": dict(cast=place([(thump(60, 28, 0.8, 0.3, 0.6, 2.6) * 0.9, 0), (whoosh(1.0, 900, 700, 0.15, q=0.8) * 0.6, 0.02)]),
+                             hit=place([(thump(70, 32, 0.5, 0.15, 0.3), 0), (airslap(0.6), 0)])),
+        "Vacuum": dict(cast=place([(fade(whoosh(0.8, 4500, 250, 0.9), 0.3, 0.02) * 0.9, 0), (thump(110, 50, 0.25, 0.06, 0.2) * 0.7, 0.78)]),
+                       hit=place([(thump(90, 40, 0.3, 0.08, 0.2), 0), (whoosh(0.3, 3000, 300, 0.3) * 0.5, 0)])),
+        "Tailwind": dict(cast=place([(whoosh(0.9, 500, 4000, 0.6) * 0.6, 0), (bell(1568, 0.8, 0.5, bright=0.8) * 0.25, 0.25),
+                                     (bell(2093, 0.7, 0.4, bright=0.8) * 0.2, 0.4)])),
+        "Tornado": dict(super=place([(swirl(3.2, 200, 1500, 2.5, 0.6), 0), (swirl(3.2, 800, 3000, 7.0, 0.7) * 0.5, 0.3),
+                                     (rumble(3.4, 110, 0.4, 2.0) * 0.8, 0), (thump(50, 22, 1.2, 0.5, 0.8, 3.0) * 0.8, 0.2)]),
+                        hit=place([(airslap(1.0), 0), (rumble(0.8, 140, 0.02, 0.4) * 0.5, 0)])),
+    }
+    gt = dict(cast=-13, super=-9, hit=-14)
+    gl = dict(cast=2.4, super=3.6, hit=0.8)
+    for move, row in GALE.items():
+        for moment, x in row.items():
+            add("World", "Gale%s_%s" % (move, moment), x, gt[moment], max_len=gl[moment])
     # thunder (EL 858, 2026-11-23: lightning now lights the city; was the collapse rumble pitched down): a far roll
     # (no crack, dark, long, lumpy) and a near clap (a sharp tearing crack, a boom, then the roll), 2 of each
     tg = np.random.default_rng(858)

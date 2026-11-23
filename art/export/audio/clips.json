@@ -1662,249 +1662,324 @@
    0.368,
    false
   ],
-  "thunderFar_1": [
+  "GaleGustDart_cast": [
    12.179,
-   4.8094,
+   0.3251,
+   false
+  ],
+  "GaleGustDart_hit": [
+   12.754,
+   0.3,
+   false
+  ],
+  "GaleJetStream_cast": [
+   13.304,
+   1.3826,
+   false
+  ],
+  "GaleJetStream_hit": [
+   14.9366,
+   0.3,
+   false
+  ],
+  "GaleCyclone_cast": [
+   15.4866,
+   2.2553,
+   false
+  ],
+  "GaleCyclone_hit": [
+   17.9919,
+   0.43,
+   false
+  ],
+  "GaleUpdraft_cast": [
+   18.6719,
+   0.9,
+   false
+  ],
+  "GaleUpdraft_hit": [
+   19.8219,
+   0.3,
+   false
+  ],
+  "GalePressureWall_cast": [
+   20.3719,
+   1.01,
+   false
+  ],
+  "GalePressureWall_hit": [
+   21.6319,
+   0.5,
+   false
+  ],
+  "GaleVacuum_cast": [
+   22.3819,
+   0.912,
+   false
+  ],
+  "GaleVacuum_hit": [
+   23.5439,
+   0.3,
+   false
+  ],
+  "GaleTailwind_cast": [
+   24.0939,
+   1.0488,
+   false
+  ],
+  "GaleTornado_super": [
+   25.3927,
+   3.4538,
+   false
+  ],
+  "GaleTornado_hit": [
+   29.0964,
+   0.8,
+   false
+  ],
+  "thunderFar_1": [
+   30.1464,
+   4.9342,
    false
   ],
   "thunderNear_1": [
-   17.2384,
-   4.4224,
+   35.3306,
+   4.524,
    false
   ],
   "thunderFar_2": [
-   21.9108,
-   5.2661,
+   40.1046,
+   5.1599,
    false
   ],
   "thunderNear_2": [
-   27.4269,
-   4.5512,
+   45.5145,
+   4.6269,
    false
   ],
   "passWhoosh_1": [
-   32.2281,
-   0.3717,
+   50.3914,
+   0.3743,
    false
   ],
   "passWhoosh_2": [
-   32.8499,
-   0.3711,
+   51.0157,
+   0.3712,
    false
   ],
   "passWhoosh_3": [
-   33.471,
-   0.3798,
+   51.6368,
+   0.3765,
    false
   ],
   "superLand": [
-   34.1008,
+   52.2633,
    1.7791,
    false
   ],
   "castCharge": [
-   36.1299,
-   0.4431,
+   54.2924,
+   0.443,
    false
   ],
   "pound_1": [
-   36.823,
+   54.9854,
    2.4601,
    false
   ],
   "pound_2": [
-   39.5332,
+   57.6956,
    1.941,
    false
   ],
   "bounce": [
-   41.7242,
+   59.8866,
    0.4592,
    false
   ],
   "splash": [
-   42.4334,
+   60.5958,
    1.3373,
    false
   ],
   "swingShoot_1": [
-   44.0207,
+   62.1831,
    0.18,
    false
   ],
   "swingShoot_2": [
-   44.4507,
+   62.6131,
    0.1864,
    false
   ],
   "swingRelease_1": [
-   44.887,
-   0.6957,
+   63.0494,
+   0.7,
    false
   ],
   "swingRelease_2": [
-   45.8327,
-   0.6989,
+   63.9994,
+   0.7,
    false
   ],
   "swingMiss": [
-   46.7816,
+   64.9494,
    0.2527,
    false
   ],
   "styleBurst_1": [
-   47.2843,
+   65.4521,
    0.5426,
    false
   ],
   "styleBurst_2": [
-   48.0768,
+   66.2446,
    0.4962,
    false
   ],
   "fastTravel": [
-   48.823,
+   66.9909,
    1.5687,
    false
   ],
   "respawn": [
-   50.6417,
+   68.8095,
    1.3152,
    false
   ],
   "revive": [
-   52.2069,
+   70.3748,
    1.5,
    false
   ],
   "moveTrain": [
-   53.9569,
-   1.5491,
+   72.1247,
+   1.5354,
    false
   ],
   "collapse_1": [
-   55.756,
-   4.5925,
+   73.9101,
+   4.5889,
    false
   ],
   "collapse_2": [
-   60.5985,
-   4.622,
+   78.749,
+   4.6127,
    false
   ],
   "crater_1": [
-   65.4705,
+   83.6117,
    0.8504,
    false
   ],
   "crater_2": [
-   66.5709,
+   84.7121,
    0.9598,
    false
   ],
   "wallSmash_1": [
-   67.7807,
+   85.922,
    1.0083,
    false
   ],
   "wallSmash_2": [
-   69.0391,
+   87.1803,
    0.8158,
    false
   ],
   "wallSmash_3": [
-   70.1049,
+   88.2461,
    0.8148,
    false
   ],
   "vehicleFlip_1": [
-   71.1697,
+   89.3109,
    0.6,
    false
   ],
   "vehicleFlip_2": [
-   72.0197,
+   90.1609,
    0.6883,
    false
   ],
   "honk_1": [
-   72.9579,
+   91.0992,
    0.74,
    false
   ],
   "honk_2": [
-   73.9479,
+   92.0892,
    0.32,
    false
   ],
   "flutter": [
-   74.5179,
+   92.6592,
    0.653,
    false
   ],
   "spray": [
-   75.4209,
+   93.5622,
    1.5,
    false
   ],
   "cans_1": [
-   77.1709,
+   95.3122,
    0.3419,
    false
   ],
   "cans_2": [
-   77.7628,
+   95.904,
    0.3748,
    false
   ],
   "pop": [
-   78.3876,
+   96.5288,
    0.5152,
    false
   ],
   "drone": [
-   79.1528,
+   97.294,
    1.1964,
    false
   ],
   "collectNear": [
-   80.5992,
+   98.7405,
    0.6,
    false
   ],
   "loreNear": [
-   81.4492,
+   99.5905,
    0.82,
    false
   ],
   "robotSwing_1": [
-   82.5192,
+   100.6604,
    0.4113,
    false
   ],
   "robotSwing_2": [
-   83.1805,
+   101.3217,
    0.3731,
    false
   ],
   "takedown": [
-   83.8036,
+   101.9448,
    0.575,
    false
   ],
   "cloak": [
-   84.6286,
-   1.0786,
+   102.7698,
+   1.1144,
    false
   ],
   "ghostRun": [
-   85.9572,
-   2.4932,
+   104.1342,
+   2.3593,
    false
   ],
   "rageFull": [
-   88.7004,
-   2.0172,
+   106.7435,
+   2.0173,
    false
   ]
  },
