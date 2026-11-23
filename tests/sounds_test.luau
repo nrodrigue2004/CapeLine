@@ -141,8 +141,8 @@ return function(T: any)
 			check(hit ~= nil and #hit.regions >= 2, path .. " hits vary")
 		end
 		check(
-			paths == 27,
-			"27 paths (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy since 2026-11-21)"
+			paths == 28,
+			"28 paths (Beast, Nature, Time, Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy since 2026-11-21, Gale 2026-11-23)"
 		)
 		-- no two paths share a sound: each element sounds like itself. A recording is a clip at its pitch
 		local seen = {}

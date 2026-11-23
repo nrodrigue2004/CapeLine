@@ -53,6 +53,7 @@ local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Morph path'
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- the Reality path (Mystic, 2026-11-21)
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism path (Elemental, 2026-11-21)
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- the Energy path (Elemental, 2026-11-21)
+local GaleRules = require(Shared:WaitForChild("GaleRules")) -- the Gale path (Elemental, 2026-11-23)
 local MimicRules = require(Shared:WaitForChild("MimicRules")) -- the Mimic path (Shapeshifter, 2026-11-21)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -1908,16 +1909,32 @@ local function resolve(
 	if plan.field then
 		local f = plan.field
 		local pos = Vector3.new(f.x, f.y, f.z)
-		addField(hero, eff, num, pos, f.follow, eff.duration)
+		local made = addField(hero, eff, num, pos, f.follow, eff.duration)
 		r.c, r.r, r.dur, r.f = pos, eff.radius, eff.duration, if f.follow then 1 else 0
+		local fieldEnd = pos
+		if eff.drift then
+			-- Howling Funnel (Gale, 2026-11-23): the tornado travels down the flat aim (stepFields moves the centre by
+			-- GaleRules.driftAt; devices draw it from r.c and r.d the same way); what it carries comes down at its end
+			local dx, dz = GaleRules.flat(dir.X, dir.Z)
+			made.drift = { sx = pos.X, sz = pos.Z, dx = dx, dz = dz, born = os.clock() }
+			local ex, ez =
+				GaleRules.driftEnd(pos.X, pos.Z, dx, dz, eff.drift, eff.driftMax or 0, eff.duration)
+			fieldEnd = Vector3.new(ex, world.groundY(ex, pos.Y + 2, ez) + 1, ez)
+		end
 		if eff.vortex and CombatService.magnetVortex then
 			-- Iron Maelstrom (Magnetism): the cars and props in the block ride up into the ball of scrap and come down
-			-- on the centre as the field ends (ThrowService.vortex); r.x = how many it took
-			local n = math.min(eff.vortex, C.magnet.vortexMax)
-			local took = CombatService.magnetVortex(hero, pos, eff.radius or 30, n, eff.duration)
+			-- on the centre as the field ends (ThrowService.vortex); r.x = how many it took. Howling Funnel (Gale)
+			-- tears them up where it lands and drops them where it dies (fieldEnd)
+			local n = GaleRules.carryCount(eff.vortex, C.magnet.vortexMax)
+			local landAt = if eff.drift then fieldEnd else nil
+			local took = CombatService.magnetVortex(hero, pos, eff.radius or 30, n, eff.duration, landAt)
 			r.x = took
 			if took > 0 and hero.player and Config.Analytics.castSample > math.random() then
-				Analytics.event(hero.player, "magnet_metal", took, { "vortex" })
+				if eff.drift then
+					Analytics.event(hero.player, "gale_carry", took, { "funnel" })
+				else
+					Analytics.event(hero.player, "magnet_metal", took, { "vortex" })
+				end
 			end
 		end
 		if eff.mimicGiant then
@@ -2723,6 +2740,13 @@ local function stepFields(now: number)
 				f.pos = p
 			end
 		end
+		if f.drift then
+			-- Howling Funnel (Gale): the funnel travels down its aim, at most driftMax (Shared.GaleRules)
+			local d = f.drift
+			local x, z =
+				GaleRules.driftAt(d.sx, d.sz, d.dx, d.dz, f.eff.drift, f.eff.driftMax or 0, now - d.born)
+			f.pos = Vector3.new(x, f.pos.Y, z)
+		end
 		if f.followId then
 			local c = candOf(f.followId)
 			if c then
@@ -2766,7 +2790,13 @@ local function stepFields(now: number)
 				inside = { best }
 			end
 			for _, c in inside do
-				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, nil)
+				-- Calm Eye (Gale): robots are thrown round the eye and out (GaleRules.swirlDir), not straight away
+				local knockDir = nil
+				if eff.swirl then
+					local kx, kz = GaleRules.swirlDir(f.pos.X, f.pos.Z, c.x, c.z, eff.swirl)
+					knockDir = Vector3.new(kx, 0, kz)
+				end
+				applyHit(hero, fieldEff, r, c, f.coeff, true, f.pos, knockDir)
 				if eff.strip and c.id < PVP_BASE then
 					-- Plate Ripper (Magnetism): the robot's plates are torn off; its endoskeleton takes more for a while
 					MagnetRules.strip(stripped, c.id, eff.strip, now + (eff.stripDur or 6))
@@ -3143,7 +3173,7 @@ CombatService.yankHook = nil :: ((any, Vector3, number) -> boolean)?
 -- the ball over `hold` s and drops them on the centre (how many it took)
 CombatService.magnetPull = nil :: ((any, Vector3, Vector3, number, number) -> boolean)?
 CombatService.magnetFling = nil :: ((any, Vector3, Vector3, number, number, number) -> number)?
-CombatService.magnetVortex = nil :: ((any, Vector3, number, number, number) -> number)?
+CombatService.magnetVortex = nil :: ((any, Vector3, number, number, number, Vector3?) -> number)?
 -- ThrowService sets this: is a car (a vehicle throwable) within `reach` of the point? (Material Skin, Mimic 2026-11-21)
 CombatService.carNearHook = nil :: ((Vector3, number) -> boolean)?
 -- StealthService sets these (Robot Guise, Mimic 2026-11-21): start a guise (the row, the copied robot's kind, its

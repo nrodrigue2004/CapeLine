@@ -67,7 +67,7 @@ return function(T: any)
 		"ApexRampage",
 	}
 
-	test("Shapeshifter: a 5th archetype with its own numbers and passive; 27 paths, 216 powers", function()
+	test("Shapeshifter: a 5th archetype with its own numbers and passive; 28 paths, 224 powers", function()
 		check(
 			#CL.order == 5 and CL.order[5] == "Shapeshifter",
 			"the Shapeshifter is fifth (old numbers keep theirs)"
@@ -101,13 +101,13 @@ return function(T: any)
 				n += 1
 			end
 		end
-		check(n == 27 and #A.sets == 27, "27 paths")
+		check(n == 28 and #A.sets == 28, "28 paths")
 		for _, set in A.sets do
 			check(owner[set] ~= nil, set .. " has an archetype")
 			check(AbilityRules.pathReady(Config, set), set .. " is playable")
 			check(#rowsOf(set) == 8, set .. " has 8 abilities")
 		end
-		check(#A.order == 216, "216 powers")
+		check(#A.order == 224, "224 powers")
 		check(A.setName.Colossus == "Size" and A.setName.Beast == "Beast", "shown as Size and Beast")
 		check(AbilityRules.archetypeOf(Config, "Colossus") == "Shapeshifter", "Size is the Shapeshifter's")
 		check(AbilityRules.archetypeOf(Config, "Beast") == "Powerhouse", "Beast is the Powerhouse's")
@@ -116,7 +116,7 @@ return function(T: any)
 			#ProfileSchema.ARCHETYPES == 5 and ProfileSchema.ARCHETYPES[5] == "Shapeshifter",
 			"save archetypes"
 		)
-		check(#ProfileSchema.PATHS == 27, "save paths")
+		check(#ProfileSchema.PATHS == 28, "save paths")
 		for i, set in A.sets do
 			check(ProfileSchema.PATHS[i] == set, "save path " .. i .. " is " .. set)
 			check(ProfileSchema.PATH_ARCH[set] == owner[set], set .. "'s archetype in the save")

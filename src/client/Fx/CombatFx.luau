@@ -1617,6 +1617,29 @@ function CombatFx.ride(set: string, at: () -> Vector3?, duration: number, style:
 			},
 			{ Vector3.new(3, 0.1, 7), feet * CFrame.new(0, -0.9, 0), color, nil, 0.6 },
 		}
+	elseif set == "Gale" then
+		-- Jet Stream (Gale, 2026-11-23): no board, a roaring jet of wind under and behind the hero: a pale funnel of air
+		-- under the feet and two long streaks trailing back (PLACEHOLDER ART until a Blender look)
+		local sky = rgb(F.gale.sky)
+		pieces = {
+			{
+				Vector3.new(0.4, 3.2, 3.2),
+				feet * CFrame.Angles(0, 0, math.rad(90)),
+				color,
+				Enum.PartType.Cylinder,
+				0.45,
+				Enum.Material.ForceField,
+			},
+			{
+				Vector3.new(0.4, 1.8, 1.8),
+				feet * CFrame.new(0, -0.9, 0.6) * CFrame.Angles(0, 0, math.rad(90)),
+				sky,
+				Enum.PartType.Cylinder,
+				0.4,
+			},
+			{ Vector3.new(0.15, 0.15, 7), feet * CFrame.new(-0.9, 0.4, 4), sky, nil, 0.3 },
+			{ Vector3.new(0.15, 0.15, 7), feet * CFrame.new(0.9, 0.4, 4), color, nil, 0.3 },
+		}
 	else -- Light Rail and anything else: a bright rail under the feet
 		pieces = { { Vector3.new(1, 0.4, 14), feet * CFrame.new(0, 0, -3), color, nil, 0.1 } }
 	end
@@ -6357,6 +6380,241 @@ SUPER.supernova = function(x) -- Energy Go Nova: the hero goes white-hot, rings 
 			FxLib.burst(x.c, x.r, "Energy", x.color, true)
 			FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(150, 140, 150))
 		end)
+	end)
+end
+---------------------------------------------------------------------------
+-- Gale (Elemental, 2026-11-23; Hero Pass season 2's free path): wind and air. Mint-white air with sky-white
+-- streaks, curls of wind and puff rings; every look is a ribbon or a swirl (Frost stays snow and ice, Tide water,
+-- Space stars and night). PLACEHOLDER ART: part-built until the VFX pass. Calm Eye's cyclone round the hero, Howling
+-- Funnel's whirling debris and Low Pressure's inrush are Fx.GaleFx's. One table keeps CombatFx's locals few.
+---------------------------------------------------------------------------
+local GALE = {
+	cfg = F.gale,
+	rules = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("GaleRules")),
+}
+GALE.sky = rgb(GALE.cfg.sky)
+-- a curved ribbon of wind: n thin slabs along an arc of radius r round `cf`'s Y axis, from angle a0 over `sweep`
+GALE.ribbon = function(
+	cf: CFrame,
+	r: number,
+	a0: number,
+	sweep: number,
+	n: number,
+	color: Color3,
+	life: number
+)
+	for k = 0, n - 1 do
+		local a = a0 + sweep * k / math.max(1, n - 1)
+		local seg = part(
+			Vector3.new(0.12, 0.12, r * math.abs(sweep) / math.max(1, n) * 1.2 + 0.2),
+			cf * CFrame.new(math.cos(a) * r, k * 0.15, math.sin(a) * r) * CFrame.Angles(0, -a, 0),
+			color
+		)
+		fade(seg, life * 0.6, nil, life * 0.4 + k * 0.02)
+	end
+end
+
+PIECE.gustcurl = function(s: number, c: Color3): BasePart
+	-- Gale: a pale curl of wind: a hooked ribbon (three slabs bent round) with a bright edge
+	local main = part(Vector3.new(s * 0.9, s * 0.12, s * 0.22), CFrame.new(), c)
+	local subs: { BasePart } = {}
+	for k = 1, 2 do
+		local p = part(
+			Vector3.new(s * (0.7 - k * 0.15), s * 0.1, s * 0.2),
+			CFrame.new(s * 0.4, 0, s * 0.18 * k) * CFrame.Angles(0, math.rad(55 * k), 0),
+			if k == 2 then GALE.sky else c
+		)
+		table.insert(subs, p)
+	end
+	for _, p in subs do
+		p.Anchored = false
+		p.Massless = true
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = main, p
+		w.Parent = p
+		p.Parent = main
+	end
+	main:GetPropertyChangedSignal("Transparency"):Connect(function()
+		for _, p in subs do
+			p.Transparency = main.Transparency
+		end
+	end)
+	local base = main.Size.X
+	local sizes = {}
+	for i, p in subs do
+		sizes[i] = p.Size
+	end
+	main:GetPropertyChangedSignal("Size"):Connect(function()
+		local k = main.Size.X / base
+		for i, p in subs do
+			p.Size = sizes[i] * k
+		end
+	end)
+	return main
+end
+
+HEAD.airdart = function(from, to, style, color, accent, s) -- Gale: a spinning dart of packed air, streaks round it
+	local t = flightTime(from, to, 190)
+	local dart =
+		part(Vector3.new(0.35, 0.35, 1.6) * s, CFrame.new(from), if anime(style) then WHITE else accent)
+	dart.Transparency = 0.2
+	fly(dart, from, to, t, 6)
+	for k = 1, FxLib.pieces(2) do
+		local curl = PIECE.gustcurl(1.1 * s, color)
+		curl.Transparency = 0.3
+		fly(curl, from, to, t, 10 * k, 0.015 * k)
+	end
+	if anime(style) then
+		beam(from, to, 0.04, WHITE, t + 0.05)
+	end
+end
+
+MARK.gustburst = function(pos, style, color, accent, s) -- Gale: a puff ring of air, swirl lines curling off it
+	local cf = facing(pos)
+	disc(pos, cf.LookVector, 2.2 * s, if anime(style) then WHITE else color, 0.2, 0.08)
+	GALE.ribbon(CFrame.new(pos) * CFrame.Angles(0.4, 0, 0.3), 1.2 * s, 0, 2.2, 3, accent, 0.25)
+	FxLib.emit("windstreak", color, pos, 3)
+	FxLib.emit("swirlmote", accent, pos, 1)
+end
+
+CAST.windgather = function(o, _feet, d, style, color, accent) -- Gale: air spirals in to both palms
+	local at = o + d * 1.3
+	for k = 1, FxLib.pieces(4) do
+		local a = k / 4 * math.pi * 2
+		local from = at + Vector3.new(math.cos(a) * 3, math.sin(a * 2) * 1, math.sin(a) * 3)
+		local streak =
+			part(Vector3.new(0.1, 0.1, 1.6), CFrame.lookAt(from, at), if k % 2 == 0 then accent else color)
+		fade(
+			streak,
+			0.2,
+			{ CFrame = CFrame.lookAt(at, at + (at - from)), Size = Vector3.new(0.04, 0.04, 0.4) }
+		)
+	end
+	local puff =
+		part(Vector3.one * 0.6, CFrame.new(at), if anime(style) then WHITE else accent, Enum.PartType.Ball)
+	puff.Transparency = 0.4
+	fade(puff, 0.2, { Size = Vector3.one * 1.8 }, 0.1)
+end
+CAST.eyeform = function(_o, feet, _d, style, color, accent) -- Calm Eye: a ring of wind closes round the hero
+	for k = 1, FxLib.pieces(3) do
+		GALE.ribbon(
+			CFrame.new(feet + Vector3.new(0, 0.6 + k * 1.1, 0)),
+			6 - k * 0.8,
+			k * 1.4,
+			3.4,
+			5,
+			if k % 2 == 0 then accent else color,
+			0.4
+		)
+	end
+	disc(feet + Vector3.new(0, 0.2, 0), UP, 6, if anime(style) then WHITE else color, 0.35, 0.08)
+	FxLib.emit("swirlmote", color, feet + UP, 3)
+end
+CAST.pressurebuild = function(o, _feet, d, style, color, accent) -- Pressure Front: the air ahead packs into a pane
+	local at = o + d * 3
+	local pane =
+		part(Vector3.new(6, 5, 0.15), CFrame.lookAt(at, at + d), if anime(style) then WHITE else color)
+	pane.Material = Enum.Material.ForceField
+	pane.Transparency = 0.35
+	TweenService:Create(pane, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Size = Vector3.new(9, 7, 0.3) })
+		:Play()
+	fade(pane, 0.15, nil, 0.2)
+	for k = 1, FxLib.pieces(3) do
+		disc(at - d * (k * 0.6), d, 2 + k, accent, 0.18, 0.05)
+	end
+end
+CAST.vacuumdraw = function(o, _feet, d, style, color, accent) -- Low Pressure: streaks are torn out of the air ahead
+	local at = o + d * 6
+	for k = 1, FxLib.pieces(5) do
+		local a = k / 5 * math.pi * 2
+		local from = at + Vector3.new(math.cos(a) * 4, math.sin(a) * 2.5, math.sin(a) * 4)
+		local streak =
+			part(Vector3.new(0.12, 0.12, 2.2), CFrame.lookAt(from, at), if k % 2 == 0 then accent else color)
+		fade(
+			streak,
+			0.25,
+			{ CFrame = CFrame.lookAt(at, at + (at - from)), Size = Vector3.new(0.04, 0.04, 0.3) }
+		)
+	end
+	local hole =
+		part(Vector3.one * 2.5, CFrame.new(at), if anime(style) then WHITE else color, Enum.PartType.Ball)
+	hole.Material = Enum.Material.ForceField
+	fade(hole, 0.3, { Size = Vector3.one * 0.4 })
+end
+
+DASH.windwake = function(from, to, style, color, accent) -- Gale: long streaks of wind along the way, curling off
+	local d = to - from
+	if d.Magnitude < 0.5 then
+		return
+	end
+	for k = 1, FxLib.pieces(3) do
+		local off = Vector3.new(math.cos(k * 2.1), math.sin(k * 2.1) * 0.6, 0) * 1.2
+		local a, b = from + off, to + off
+		local mid = (a + b) / 2
+		local s = part(
+			Vector3.new(0.12, 0.12, d.Magnitude * 0.8),
+			CFrame.lookAt(mid, b),
+			if anime(style) and k == 1 then WHITE elseif k % 2 == 0 then accent else color
+		)
+		s.Transparency = 0.2
+		fade(s, 0.3, { Size = Vector3.new(0.04, 0.04, d.Magnitude * 0.3) }, 0.03 * k)
+	end
+	GALE.ribbon(CFrame.new(to), 1.4, 0, 3, 4, accent, 0.3)
+	FxLib.emit("windstreak", color, to, 2)
+end
+
+SUPER.galefunnel = function(x) -- Gale Howling Funnel: a tornado spins down at the aim and howls down the street
+	local row = A.list.HowlingFunnel
+	local dur = (row and row.duration) or 4
+	local speed = (row and row.drift) or 9
+	local maxD = (row and row.driftMax) or 36
+	local an = anime(x.style)
+	local floor = x.c - Vector3.new(0, 1, 0)
+	local ex, ez = GALE.rules.driftEnd(floor.X, floor.Z, x.d.X, x.d.Z, speed, maxD, dur)
+	local move = Vector3.new(ex - floor.X, 0, ez - floor.Z)
+	local travel = math.min(dur, if speed > 0 then maxD / speed else dur)
+	local height = GALE.cfg.funnelHeight
+	local rings = GALE.cfg.funnelRings[QualityController.name] or GALE.cfg.funnelRings.medium
+	-- the funnel: rings from a tight foot to a wide top, each spinning a ribbon, all riding down the street together
+	for k = 1, rings do
+		local share = (k - 1) / math.max(1, rings - 1)
+		local y = 1 + share * height
+		local r = 2 + share * x.r * 0.6
+		local p = part(
+			Vector3.new(0.6, r * 2, r * 2),
+			CFrame.new(floor + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			if an and k % 2 == 0 then WHITE elseif k % 2 == 0 then x.accent else x.color,
+			Enum.PartType.Cylinder
+		)
+		p.Material = Enum.Material.ForceField
+		p.Transparency = 0.25 + share * 0.3
+		TweenService:Create(p, TweenInfo.new(travel, Enum.EasingStyle.Linear), {
+			CFrame = CFrame.new(floor + move + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		}):Play()
+		fade(p, 0.4, nil, dur)
+	end
+	-- the storm cloud it hangs from, greying the sky over the street
+	local cloud = part(
+		Vector3.new(3, x.r * 2.4, x.r * 2.4),
+		CFrame.new(floor + Vector3.new(0, height + 4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(120, 130, 140),
+		Enum.PartType.Cylinder
+	)
+	cloud.Transparency = 0.4
+	TweenService:Create(cloud, TweenInfo.new(travel, Enum.EasingStyle.Linear), {
+		CFrame = CFrame.new(floor + move + Vector3.new(0, height + 4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+	}):Play()
+	fade(cloud, 0.8, nil, dur)
+	disc(floor + Vector3.new(0, 0.3, 0), UP, x.r * 0.9, x.color, 0.5, 0.3)
+	FxLib.dust(floor, x.r * 0.5, Color3.fromRGB(165, 160, 150))
+	-- it dies: the funnel throws everything up where it ends
+	task.delay(dur, function()
+		local at = floor + move
+		ring(at + Vector3.new(0, 0.4, 0), x.r * 1.1, if an then WHITE else x.color, 0.5, 0.8)
+		column(at, 9, x.color, x.style, 0.6)
+		bits(at + Vector3.new(0, 3, 0), "gustcurl", 8, 1.8, 30, x.accent, x.style, 0.9, nil, 0.9)
+		FxLib.burst(at + Vector3.new(0, 2, 0), x.r, "Gale", x.color, true)
+		FxLib.dust(at, x.r * 0.7, Color3.fromRGB(165, 160, 150))
 	end)
 end
 ---------------------------------------------------------------------------

@@ -5816,4 +5816,124 @@ C.frostChannel = { -- Freeze Beam: both palms held out, the beam between them (a
 	},
 }
 
+-- Gale (Elemental, 2026-11-23): loose and flowing, a hero who moves like the wind. Gust Dart flicks two fingers
+-- forward from the cheek, the wrist snapping; Jet Stream leans far forward with both arms swept back like wings; Calm
+-- Eye turns on the spot with both arms held out low, palms down, gathering the cyclone; Updraft crouches and sweeps
+-- both palms up from the knees to over the head; Pressure Front plants a long step and shoves both palms out at chest
+-- height; Low Pressure reaches out with a clawed hand and yanks it back to the hip; Fair Wind flings both arms back and
+-- open, chest up, letting the wind in; Howling Funnel whirls one arm overhead in a circle, the other low and wide.
+C.gustFlick = S({
+	dur = 0.34,
+	a = 0.26,
+	c = 0.44,
+	R = { w = { 90, 0, -30 }, h = { 80, 0, 25 }, f = { 25, 0, 15 }, e = { 50, 0, 0 }, wr = { -30, 0, 20 } },
+	L = { w = { 25, 0, 15 }, h = { 25, 0, -15 }, f = { 45, 0, -25 }, e = { 60, 0, 15 } },
+	waist = { { 4, 20, 0 }, { -4, -18, 0 }, { -2, -6, 0 } },
+	neck = { { 2, -8, 0 }, { -2, 8, 0 } },
+	legs = "set",
+	dip = -0.2,
+})
+C.gustFlickL = HeroMoves.mirror(C.gustFlick)
+C.jetLean = S({
+	dur = 0.6,
+	a = 0.4,
+	c = 0.55,
+	f = 0.86,
+	R = { w = { -40, 0, 30 }, h = { -50, 0, 40 }, f = { -30, 0, 20 }, e = { 20, 0, 0 }, wr = { 0, 0, 10 } },
+	L = {
+		w = { -40, 0, -30 },
+		h = { -50, 0, -40 },
+		f = { -30, 0, -20 },
+		e = { 20, 0, 0 },
+		wr = { 0, 0, -10 },
+	},
+	waist = { { 40, 0, 0 }, { 30, 0, 0 }, { 20, 0, 0 } },
+	neck = { { -20, 0, 0 }, { -10, 0, 0 } },
+	legs = "back",
+	lift = 0.6,
+	dip = -0.3,
+})
+C.eyeSpin = S({
+	dur = 0.78,
+	a = 0.4,
+	c = 0.62,
+	f = 0.9,
+	R = { w = { 20, 0, 60 }, h = { 30, 0, 75 }, f = { 20, 0, 60 }, e = { 15, 0, 0 }, wr = { 0, 0, 20 } },
+	L = { w = { 20, 0, -60 }, h = { 30, 0, -75 }, f = { 20, 0, -60 }, e = { 15, 0, 0 }, wr = { 0, 0, -20 } },
+	waist = { { 6, -40, 0 }, { 4, 50, 0 }, { 0, 20, 0 } },
+	neck = { { 0, 20, 0 }, { 0, -20, 0 } },
+	legs = "wide",
+	lift = 0.3,
+	dip = -0.5,
+})
+C.liftSweep = S({
+	dur = 0.7,
+	a = 0.46,
+	c = 0.58,
+	f = 0.88,
+	R = { w = { 20, 0, 20 }, h = { 170, 0, 30 }, f = { 160, 0, 20 }, e = { 20, 0, 0 }, wr = { -30, 0, 0 } },
+	L = { w = { 20, 0, -20 }, h = { 170, 0, -30 }, f = { 160, 0, -20 }, e = { 20, 0, 0 }, wr = { -30, 0, 0 } },
+	waist = { { 36, 0, 0 }, { -20, 0, 0 }, { -6, 0, 0 } },
+	neck = { { 20, 0, 0 }, { -30, 0, 0 } },
+	legs = "squat",
+	lift = 0.8,
+	dip = -1,
+})
+C.frontShove = S({
+	dur = 0.64,
+	a = 0.44,
+	c = 0.54,
+	f = 0.86,
+	R = { w = { 95, 0, -10 }, h = { 90, 0, 10 }, f = { 90, 0, 10 }, e = { 10, 0, 0 }, wr = { -80, 0, 0 } },
+	L = { w = { 95, 0, 10 }, h = { 90, 0, -10 }, f = { 90, 0, -10 }, e = { 10, 0, 0 }, wr = { -80, 0, 0 } },
+	waist = { { -10, 0, 0 }, { 24, 0, 0 }, { 14, 0, 0 } },
+	neck = { { -6, 0, 0 }, { 8, 0, 0 } },
+	legs = "step",
+	dip = -0.5,
+})
+C.vacuumClaw = S({
+	dur = 0.66,
+	a = 0.42,
+	c = 0.56,
+	f = 0.88,
+	R = { w = { 100, 0, -20 }, h = { 30, 0, 30 }, f = { -10, 0, 50 }, e = { 120, 0, 0 }, wr = { 40, 0, 0 } },
+	L = { w = { 40, 0, 20 }, h = { 40, 0, -40 }, f = { 30, 0, -30 }, e = { 60, 0, 10 } },
+	waist = { { 14, 30, 0 }, { -10, -30, 0 }, { -4, -14, 0 } },
+	neck = { { 4, -20, 0 }, { -4, 16, 0 } },
+	legs = "stepL",
+	dip = -0.4,
+})
+C.windBack = S({
+	dur = 0.72,
+	a = 0.4,
+	c = 0.6,
+	f = 0.9,
+	R = { w = { -30, 0, 50 }, h = { -20, 0, 110 }, f = { -10, 0, 100 }, e = { 10, 0, 0 }, wr = { 0, 0, 30 } },
+	L = {
+		w = { -30, 0, -50 },
+		h = { -20, 0, -110 },
+		f = { -10, 0, -100 },
+		e = { 10, 0, 0 },
+		wr = { 0, 0, -30 },
+	},
+	waist = { { -18, 0, 0 }, { 10, 0, 0 }, { 4, 0, 0 } },
+	neck = { { -24, 0, 0 }, { 10, 0, 0 } },
+	legs = "set",
+	lift = 0.3,
+	dip = -0.3,
+})
+C.funnelCall = S({
+	dur = 1.25,
+	a = 0.5,
+	c = 0.66,
+	f = 0.92,
+	R = { w = { 160, 0, 40 }, h = { 170, 0, -20 }, f = { 150, 0, 40 }, e = { 30, 0, 0 }, wr = { 0, 0, 60 } },
+	L = { w = { -10, 0, -50 }, h = { 20, 0, -80 }, f = { 30, 0, -70 }, e = { 30, 0, 0 }, wr = { 0, 0, -20 } },
+	waist = { { 10, 50, 0 }, { -10, -60, 0 }, { -6, -20, 0 } },
+	neck = { { 30, 20, 0 }, { -30, -20, 0 }, { -10, 0, 0 } },
+	legs = "kneel",
+	lift = 0.9,
+	dip = -1.3,
+})
+
 return HeroMoves

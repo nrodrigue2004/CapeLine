@@ -141,6 +141,7 @@ local REASONS = {
 	finish = "Pick a finish",
 	glow = "Pick a glow strength",
 	trail = "Pick a swing trail",
+	["pass path"] = "This path opens free on the Hero Pass (Season Two)", -- Gale, 2026-11-23
 }
 
 local gui: ScreenGui
@@ -770,13 +771,18 @@ local function drawPowers()
 	if classId then
 		header("PATH")
 		for i, set in AbilityRules.paths(Config, classId) do
+			-- a Hero Pass path (Gale, 2026-11-23) shows locked until claimed, unless the hero is already on it
+			local passLocked = set ~= State.hero.startSet
+				and not AbilityRules.pathOwned(Config, set, State.hero.paths)
 			row(
-				Config.Abilities.setName[set] or set,
+				(Config.Abilities.setName[set] or set) .. (if passLocked then " (HERO PASS)" else ""),
 				nil,
 				setIdx == i,
-				not pathOpen and setIdx ~= i,
+				(not pathOpen or passLocked) and setIdx ~= i,
 				function()
-					if pathOpen then
+					if passLocked then
+						status.Text = REASONS["pass path"]
+					elseif pathOpen then
 						setIdx = i
 						refresh()
 					else
@@ -1403,7 +1409,11 @@ local function randomize()
 	elseif id == "powers" then
 		if pathOpen then
 			classIdx = rng:int(1, #Config.Classes.order)
-			setIdx = rng:int(1, math.max(1, #AbilityRules.paths(Config, Config.Classes.order[classIdx])))
+			local paths = AbilityRules.paths(Config, Config.Classes.order[classIdx])
+			setIdx = rng:int(1, math.max(1, #paths))
+			if paths[setIdx] and not AbilityRules.pathOwned(Config, paths[setIdx], State.hero.paths) then
+				setIdx = 1 -- never roll a Hero Pass path not claimed yet (Gale, 2026-11-23)
+			end
 		end
 		look.anime = l.anime
 	elseif id == "weapon" then

@@ -3436,6 +3436,25 @@ Needs a published place with two live servers (Studio cannot teleport, and Messa
 1376. NEW WEEK: at Monday 00:00 UTC a running server switches to the next plot (never the same one twice in a row), the Journal card and the tilt change with it, and points start from zero.
 1377. DRAFT TEXT (nate and the lore thread): the six plots' names, masterminds (Voltface, Madame Ledger, Captain Corrode, Air Marshal Gale, the Mirror Maker, Warden Rex), headlines and both sides' goals and lines (Config.Plots), the join and alert lines (Config.Servers.text) and "ELSEWHERE IN BRIGHTHARBOR" (Config.Cinema.news.farPrefix) are Claude's drafts; the stage sizes need a look after a week of live numbers.
 
+## Studio list: the Gale path (lane-gale, 2026-11-23; Hero Pass season 2's free path)
+Use DevService `passpaths 1` (or the DevPanel's "Pass paths" toggle) to own it, `passpaths 0` to reset. 1381 needs an account in season 2 with tier 11 reached (play for Pass XP; there is no Dev XP command).
+1380. PASS GATE: a fresh account sees GALE in the creator's Elemental list as "GALE (HERO PASS)" and cannot pick it; in POWERS a Volt hero at level 25+ sees a "GALE PASS" tab that will not borrow; the server refuses a forced Hero.Create or Hero.Loadout ("pass path").
+1381. THE CLAIM: in season 2 Riptide, claim free tier 11 "Power path: Gale": the Powers tab opens at once (no rejoin), the creator lets a new hero pick Gale, and after a rejoin it is still owned; the paid track never shows a path.
+1382. GUST DART: quick mint-white air darts with a little curl, a puff on the hit; left and right flicks alternate.
+1383. JET STREAM: the hero rides a jet of wind (the ride look, the lean); robots in its wake are knocked aside; it breaks nothing big; on a phone it steers with the stick.
+1384. CALM EYE: a cyclone of streaks turns round the hero for 5 s and moves with them; robots inside are thrown round and out (not straight back); the end bursts (a small shake). Ten heroes using it on Low stay above 30 fps (only the nearest few draw streaks).
+1385. UPDRAFT: a ring at the aim, a column of wind throws the robots up, they crash down after about a second with a slam (shake, hit-stop) and the street cracks.
+1386. PRESSURE FRONT: hold to charge (the charge-up ring builds), let go: a wide wall of air shoves robots back along the aim and breaks the walls it meets; a full charge hits harder.
+1387. LOW PRESSURE: a dark pocket pulls robots in for 2 s with streaks rushing in, then the air rushes back (a thump, robots stunned, walls broken).
+1388. FAIR WIND: you and allies within 20 studs run faster and attack a little faster for 6 s.
+1389. HOWLING FUNNEL: hold the super: the aim shows a strip ahead of the ring (where it will travel). Cast: the sky darkens at the edges, a tall funnel lands and travels about 36 studs down the aim over 4 s, pulling robots and tearing up up to 5 cars and props that whirl round it, then collapses (big shake, hit-stop, robots thrown up) and drops the cars and props where it died. Other players see the funnel in the same place.
+1390. FUNNEL ON A PHONE: on Low the funnel, its rings and debris hold 30 fps with three Gale heroes casting; nothing is left behind after the collapse.
+1391. PVP: Calm Eye, Updraft, Pressure Front, Low Pressure and Howling Funnel hold or throw a flagged player only a short way (pvpCC).
+1392. TABS: on an iPhone SE-sized screen the Elemental's ten tabs fit in two rows, each one tappable, GALE PASS readable.
+1393. ICONS: the eight Gale icons (sheet icons_22, not uploaded: id 0) show blank until nate uploads art/export/icons/icons_22.png and sets its id in Config.Icons.sheets; then each move shows its own icon on the bar and in POWERS.
+1394. SOUNDS (PLACEHOLDER SOUND): every Gale move plays its own pitched existing clip; Lane B's real wind rows replace them (Decisions 2026-11-23 lane-gale).
+1395. EVIL TWIN: a Gale hero's evil twin fights as a blaster with the Gale looks.
+
 ## Studio list: missions lane sweep (2026-11-22, Everything Left)
 1450. EVIL TWIN PARITY (EL 695): with Dev's twin command, make one as a Flight hero with a blaster path (Storm): it flies; as a Super-speed, Leaping, Acrobat or Swing hero with the same path it fights on foot with aimed bolts and side dashes, never flying.
 1451. TWIN CLOSERS: a Brawler twin of each pick closes the gap its hero's way: Flight swoops in an arc, Super-speed rushes down a lane (stops at a wall), Leaping springs up and pounds, Acrobat flips in beside you, Swing shoots a line up and swings in. Each crouches first with a ring (or lane) on the ground for the whole wind-up and flight, and the twin is seen travelling the whole way (no blink).

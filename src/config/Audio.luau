@@ -623,6 +623,30 @@ local Audio = {
 			hit = s("clickfast.wav", 0.56, 1.37, { range = 85, vary = 0.1 }),
 			charge = s("electronicpingshort.wav", 0.4, 0.77, { range = 60 }),
 		},
+		-- Gale (2026-11-23). PLACEHOLDER SOUND: no recording of its own yet (Lane B owns the sounds; the rows wanted are in
+		-- Decisions.md): it plays existing clips at its own pitch, every clip@pitch its own: a lunge's wind for casts, the
+		-- Space rift's hollow roar slowed for the funnel, Space's glassy hits pitched down to a buffet of air, a rising hum
+		Gale = {
+			cast = s(
+				"swoosh.wav",
+				0.72,
+				1.4,
+				{ range = 100, vary = 0.06, clip = "lungeWind", clipPitch = 0.92 }
+			),
+			super = s(
+				"action_falling.mp3",
+				1.28,
+				0.5,
+				{ range = 300, clip = "Space_super", clipPitch = 0.62 }
+			),
+			hit = s(
+				"swoosh.wav",
+				0.56,
+				1.6,
+				{ range = 85, vary = 0.1, clip = "Space_hit", clipPitch = 0.72 }
+			),
+			charge = s("swoosh.wav", 0.4, 1.1, { range = 60, clip = "Space_charge", clipPitch = 1.3 }),
+		},
 		Magnet = {
 			cast = s("swoosh.wav", 0.72, 0.83, { range = 100, vary = 0.06 }),
 			super = s("action_jump_land.mp3", 1.28, 0.37, { range = 300 }),
@@ -864,6 +888,103 @@ local Audio = {
 			super = s("action_jump_land.mp3", 1.2, 0.41, { range = 300, boom = true }),
 			hit = s("clickfast.wav", 0.72, 0.83, { range = 120, vary = 0.06 }),
 			done = s("action_jump_land.mp3", 1.2, 0.43, { range = 300, boom = true }),
+		},
+		-- Gale (2026-11-23). PLACEHOLDER SOUND: existing recordings at Gale's own pitches until Lane B mixes its own
+		-- (Decisions.md lists the rows wanted): a flicked dart of air, a jet's roar, a cyclone's whirl, a rising rush, a
+		-- wall of air, the vacuum's suck and its thump, a breeze, the funnel's howl and its collapse
+		GustDart = {
+			cast = s(
+				"swoosh.wav",
+				0.56,
+				1.6,
+				{ range = 90, vary = 0.1, clip = "lungeWind", clipPitch = 1.31 }
+			),
+			hit = s(
+				"swoosh.wav",
+				0.48,
+				1.5,
+				{ range = 80, vary = 0.1, clip = "Space_hit", clipPitch = 1.12 }
+			),
+		},
+		JetStream = {
+			cast = s("swoosh.wav", 0.88, 0.9, { range = 140, clip = "Supersonic_cast", clipPitch = 0.86 }),
+			hit = s(
+				"swoosh.wav",
+				0.64,
+				1.1,
+				{ range = 100, vary = 0.08, clip = "lungeWind", clipPitch = 0.74 }
+			),
+		},
+		CalmEye = {
+			cast = s("swoosh.wav", 0.8, 0.8, { range = 140, clip = "Space_cast", clipPitch = 1.07 }),
+			hit = s(
+				"swoosh.wav",
+				0.56,
+				1.3,
+				{ range = 90, vary = 0.08, clip = "Mimic_hit", clipPitch = 1.21 }
+			),
+		},
+		Updraft = {
+			cast = s("swoosh.wav", 0.8, 1.2, { range = 140, clip = "Supersonic_cast", clipPitch = 1.12 }),
+			hit = s(
+				"swoosh.wav",
+				0.64,
+				1,
+				{ range = 100, vary = 0.08, clip = "Space_hit", clipPitch = 0.91 }
+			),
+		},
+		PressureFront = {
+			cast = s("swoosh.wav", 0.8, 1, { range = 140, clip = "lungeWind", clipPitch = 1.08 }),
+			hit = s(
+				"action_jump_land.mp3",
+				0.72,
+				1.2,
+				{ range = 110, vary = 0.08, clip = "Bassquake_hit", clipPitch = 1.34 }
+			),
+		},
+		LowPressure = {
+			cast = s("swoosh.wav", 0.72, 0.7, { range = 140, clip = "Space_cast", clipPitch = 0.83 }),
+			hit = s(
+				"clickfast.wav",
+				0.56,
+				0.9,
+				{ range = 90, vary = 0.08, clip = "Sound_hit", clipPitch = 0.77 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				1.12,
+				0.8,
+				{ range = 200, boom = true, clip = "Bassquake_done", clipPitch = 1.27 }
+			),
+		},
+		FairWind = {
+			cast = s("swoosh.wav", 0.72, 1.3, { range = 120, clip = "lungeWind", clipPitch = 1.19 }),
+			hit = s(
+				"swoosh.wav",
+				0.48,
+				1.4,
+				{ range = 80, vary = 0.1, clip = "Supersonic_hit", clipPitch = 1.23 }
+			),
+		},
+		HowlingFunnel = {
+			super = s(
+				"action_falling.mp3",
+				1.2,
+				0.45,
+				{ range = 300, boom = true, clip = "Space_super", clipPitch = 0.51 }
+			),
+			hit = s(
+				"swoosh.wav",
+				0.72,
+				0.8,
+				{ range = 120, vary = 0.06, clip = "Bassquake_hit", clipPitch = 0.86 }
+			),
+			done = s(
+				"action_jump_land.mp3",
+				1.2,
+				0.42,
+				{ range = 300, boom = true, clip = "Bassquake_super", clipPitch = 0.58 }
+			),
 		},
 		-- the original eleven paths' supers (the distinctness pass, 2026-11-21): each its own sound, a boom that
 		-- ducks the city for its big beat. PLACEHOLDER SOUND: another recording at its own pitch until mixed.

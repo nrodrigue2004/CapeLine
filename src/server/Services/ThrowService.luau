@@ -1319,18 +1319,20 @@ function ThrowService.init()
 		center: Vector3,
 		radius: number,
 		n: number,
-		hold: number
+		hold: number,
+		landAt: Vector3? -- Howling Funnel (Gale, 2026-11-23): torn up round center, carried and dropped round landAt
 	): number
 		local ids = MagnetRules.nearTargets(spots(), center.X, center.Z, radius, n)
 		local took = 0
+		local drop = landAt or center
 		for k, id in ids do
 			local it = items[id]
 			if it and takeIt(it) then
 				local ox, oz = MagnetRules.vortexSpot(k, #ids, MG.spread)
-				local gy = ground(center.X + ox, center.Y + 20, center.Z + oz, 300) or center.Y
+				local gy = ground(drop.X + ox, drop.Y + 20, drop.Z + oz, 300) or drop.Y
 				local from = Vector3.new(it.x, it.y + 2, it.z)
-				local to = Vector3.new(center.X + ox, gy, center.Z + oz)
-				local peak = MG.lift + math.max(0, center.Y - from.Y)
+				local to = Vector3.new(drop.X + ox, gy, drop.Z + oz)
+				local peak = MG.lift + math.max(0, drop.Y - from.Y)
 				fly(it, from, to, math.max(0.6, hold), peak, hero, function()
 					land(hero, it, from, to, true)
 				end)

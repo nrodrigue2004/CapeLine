@@ -32,7 +32,10 @@ return function(T: any)
 				table.insert(paths, path)
 			end
 		end
-		check(#paths == 27, "27 paths (Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy 2026-11-21)")
+		check(
+			#paths == 28,
+			"28 paths (Dark, Sound, Morph, Reality, Magnetism, Mimic and Energy 2026-11-21, Gale 2026-11-23)"
+		)
 		local perPath: { [string]: { [string]: boolean } } = {}
 		for _, id in Config.Abilities.order do
 			local row = Config.Abilities.list[id]

@@ -4775,6 +4775,215 @@ add(216, "GoNova", {
 	cap = { name = "Hypernova", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
 })
 
+---------------------------------------------------------------------------
+-- Gale (Elemental, 2026-11-23; Update 2: "a new power set each season"; Everything Left 486): wind and air, the
+-- Elemental's tenth path and the 28th set, id Gale. It opens from a FREE tier of the Hero Pass's season 2
+-- (Riptide: Config.Pass, reward kind "path"; Abilities.passPaths), never a paid one, so nothing sold changes stats.
+-- Breezy mint-white air with sky-white streaks: darts of packed air, a cyclone round the hero, an updraft that
+-- throws robots up, a wall of pressure, a pocket of vacuum, a jet of wind to ride and a tornado that drags the
+-- street with it (never Frost's snow, Tide's water or Space's stars). Numbers 217 to 224. New row fields
+-- (CombatService, Shared.GaleRules):
+--   swirl        Calm Eye: robots the cyclone hits are thrown round it and out (GaleRules.swirlDir: `swirl` is how
+--                much of the throw is outward, the rest runs round the eye)
+--   drift        Howling Funnel: the field travels down the aim at `drift` studs/s, at most driftMax studs
+--                (GaleRules.driftAt: the server's centre and every device's funnel agree); its vortex cars and
+--                props ride along and come down where the funnel ends (GaleRules.driftEnd)
+---------------------------------------------------------------------------
+add(217, "GustDart", {
+	set = "Gale",
+	slot = "basic",
+	name = "Gust Dart",
+	shape = "bolt",
+	-- a spinning dart of packed air flicked off two fingers; it bursts in a puff of wind
+	coeff = 0.6,
+	cd = 0.5,
+	range = 55,
+	radius = 3,
+	pts = 0,
+})
+add(218, "JetStream", {
+	travel = true,
+	set = "Gale",
+	slot = "skill",
+	name = "Jet Stream",
+	shape = "ride",
+	ride = "air",
+	-- the hero leans into a roaring jet of wind and rides it through the sky; the wake it leaves shoves robots
+	-- aside (trail, knockback)
+	coeff = 0,
+	speed = 115,
+	duration = 4,
+	cd = 10,
+	trail = 0.2,
+	trailRadius = 7,
+	trailStatus = "knockback",
+	knock = 8,
+	pvpCC = 0.3,
+	tick = 0.5,
+	pts = 9,
+	mods = { { name = "Long Jet", add = { duration = 2 } }, { name = "Fast Jet", mul = { speed = 1.2 } } },
+	cap = { name = "Roaring Wake", set = { trail = 0.4, trailRadius = 10 } },
+})
+add(219, "CalmEye", {
+	set = "Gale",
+	slot = "skill",
+	name = "Calm Eye",
+	shape = "field",
+	at = "self",
+	-- a cyclone spins up round the hero, who stands in its still eye (a quarter less damage while it lasts);
+	-- robots that come close are caught, whirled round it and flung out (swirl), the walls by it scoured
+	coeff = 0.22,
+	cd = 15,
+	radius = 11,
+	duration = 5,
+	tick = 0.5,
+	status = "knockback",
+	knock = 7,
+	pvpCC = 0.3,
+	swirl = 0.45,
+	buff = "resist",
+	value = 0.25,
+	tickStruct = 250,
+	pts = 11,
+	mods = {
+		{ name = "Wide Eye", mul = { radius = 1.3 } },
+		{ name = "Long Eye", add = { duration = 2 } },
+	},
+	cap = { name = "Eye Burst", set = { endCoeff = 1.4, endStatus = "knockback", endStatusDur = 0.5 } },
+})
+add(220, "Updraft", {
+	set = "Gale",
+	slot = "skill",
+	name = "Updraft",
+	shape = "field",
+	at = "aim",
+	-- a column of rising air bursts out of the street at the aim and throws every robot on it high into the air
+	-- (knockup); they come crashing down as it dies (endCoeff)
+	coeff = 0.5,
+	cd = 11,
+	range = 45,
+	radius = 10,
+	duration = 1.2,
+	tick = 0.6,
+	status = "knockup",
+	statusDur = 1.2,
+	pvpCC = 0.4,
+	endCoeff = 0.9,
+	structDmg = 900,
+	pts = 11,
+	mods = {
+		{ name = "Wide Column", mul = { radius = 1.3 } },
+		{ name = "High Lift", add = { statusDur = 0.5 } },
+	},
+	cap = { name = "Thermal Slam", set = { endCoeff = 1.5, endStatus = "stun", endStatusDur = 0.6 } },
+})
+add(221, "PressureFront", {
+	charge = CHARGE, -- H2 charge-up power (Gale's one: hold to pack the air tighter; nothing gave its up, the cap is paths + 5)
+	set = "Gale",
+	slot = "skill",
+	name = "Pressure Front",
+	shape = "line",
+	-- both palms shove and a wall of packed air rolls down the street: every robot in its width is hurled back
+	-- and the shop fronts it meets blow in
+	coeff = 1.2,
+	cd = 10,
+	range = 40,
+	width = 14,
+	status = "knockback",
+	knock = 24,
+	pvpCC = 0.5,
+	structDmg = 1500,
+	pts = 12,
+	mods = {
+		{ name = "Long Front", mul = { range = 1.3 } },
+		{ name = "Wide Front", mul = { width = 1.3 } },
+	},
+	cap = { name = "Crushing Front", set = { structDmg = 2400, knock = 30 } },
+})
+add(222, "LowPressure", {
+	set = "Gale",
+	slot = "skill",
+	name = "Low Pressure",
+	shape = "field",
+	at = "aim",
+	-- the hero rips the air out of a spot at the aim: a pocket of vacuum drags every robot round it in (pull) and,
+	-- as the air rushes back, they slam together, dazed (endCoeff, stun)
+	coeff = 0.2,
+	cd = 13,
+	range = 45,
+	radius = 14,
+	duration = 2,
+	tick = 0.5,
+	status = "pull",
+	pvpCC = 0.5,
+	endCoeff = 1.3,
+	endStatus = "stun",
+	endStatusDur = 0.6,
+	structDmg = 1100,
+	pts = 12,
+	mods = {
+		{ name = "Wide Pocket", mul = { radius = 1.3 } },
+		{ name = "Hard Rush", add = { endCoeff = 0.3 } },
+	},
+	cap = { name = "Implosion", set = { endCoeff = 1.9, structAtEnd = true } },
+})
+add(223, "FairWind", {
+	set = "Gale",
+	slot = "skill",
+	name = "Fair Wind",
+	shape = "buff",
+	-- a steady wind gets behind the hero and every ally close by: they move faster, and the hero strikes faster
+	coeff = 0,
+	cd = 18,
+	buff = "speed",
+	value = 0.25,
+	duration = 6,
+	allies = true,
+	radius = 20,
+	extra = { { "attackSpeed", 0.15 } },
+	pts = 10,
+	mods = {
+		{ name = "Long Wind", add = { duration = 3 } },
+		{ name = "Strong Wind", add = { value = 0.1 } },
+	},
+	cap = { name = "Gale Force", set = { extra = { { "attackSpeed", 0.25 } } } },
+})
+add(224, "HowlingFunnel", {
+	set = "Gale",
+	slot = "super",
+	name = "Howling Funnel",
+	shape = "field",
+	at = "aim",
+	-- the Gale super (nate 2026-11-21: supers "crazy damage and destruction"): the hero spins a tornado down out of
+	-- the sky at the aim. It howls down the street (drift), dragging every robot in reach into it (pull) and grinding
+	-- them in the spin (coeff every tick), tearing up to `vortex` cars and street things loose to whirl with it, and
+	-- stripping the walls it passes (tickStruct); as it dies it throws everything up (endCoeff, knockup) and drops
+	-- the debris and the block where it ends (structAtEnd). Players are pulled a short way once (pvpCC). x superMult.
+	coeff = 0.32,
+	cd = 100,
+	range = 50,
+	radius = 22,
+	duration = 4,
+	tick = 0.5,
+	drift = 9,
+	driftMax = 36,
+	status = "pull",
+	pvpCC = 0.6,
+	vortex = 5,
+	tickStruct = 650,
+	structDmg = 4800,
+	structAtEnd = true,
+	endCoeff = 4.6,
+	endStatus = "knockup",
+	endStatusDur = 1,
+	pts = 20,
+	mods = {
+		{ name = "Wide Funnel", mul = { radius = 1.2 } },
+		{ name = "Quick Charge", mul = { cd = 0.85 } },
+	},
+	cap = { name = "Category Five", mul = { endCoeff = 1.5 } }, -- a mul: the super and rank scaling already sit on endCoeff
+})
+
 local byNum = {}
 local order = {}
 for _, row in A do
@@ -4795,8 +5004,8 @@ return {
 	list = A,
 	byNum = byNum,
 	order = order,
-	-- the 27 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
-	-- Reality, Magnetism, Mimic and Energy 2026-11-21), in archetype order
+	-- the 28 paths (nate, 2026-11-16; Beast and the Shapeshifter's Size 2026-11-21; Nature, Time, Dark, Sound, Morph,
+	-- Reality, Magnetism, Mimic and Energy 2026-11-21; Gale 2026-11-23), in archetype order
 	-- (Classes.paths); the 5 launch sets keep their ids
 	sets = {
 		"Volt",
@@ -4826,6 +5035,7 @@ return {
 		"Magnet", -- 25th (Magnetism, the Elemental's eighth, 2026-11-21), last for the same reason
 		"Mimic", -- the Shapeshifter's third (2026-11-21), last for the same reason (the 26th)
 		"Energy", -- 27th (Energy, the Elemental's ninth, 2026-11-21), last for the same reason
+		"Gale", -- 28th (Gale, the Elemental's tenth, 2026-11-23: Hero Pass season 2's free path), last too
 	},
 	setName = {
 		Volt = "Storm",
@@ -4853,6 +5063,7 @@ return {
 		Morph = "Morph",
 		Reality = "Reality",
 		Energy = "Energy",
+		Gale = "Gale",
 		Magnet = "Magnetism",
 		Mimic = "Mimic",
 	},
@@ -4884,7 +5095,13 @@ return {
 		Reality = { 240, 40, 140 }, -- pop-art magenta ink (Mind is a soft pink; its accent is comic yellow)
 		Magnet = { 235, 45, 55 }, -- a horseshoe magnet's red pole (its accent the blue pole; Blade is pinker, Fire orange)
 		Mimic = { 180, 192, 220 }, -- liquid quicksilver (Juggernaut is a darker steel grey, Frost a pale ice blue)
+		Gale = { 170, 240, 200 }, -- breezy mint-white air (Frost is ice blue, Soul aqua, the Engineer a deeper mint)
 	},
+	-- paths that open from a Hero Pass reward (2026-11-23, Update 2: "a new power set each season"): the season whose
+	-- FREE track gives it (Config.Pass, reward kind "path"; never a paid tier, so nothing sold changes stats). Until a
+	-- player claims it the path cannot be picked in the creator or borrowed (AbilityRules.pathOwned); a hero already on
+	-- it keeps it. Claimed paths stay forever (profile.pass.paths), past the season too.
+	passPaths = { Gale = 2 },
 	-- Mostly one path (nate, 2026-11-16): the main path is open from level 1; from level 15 a hero may learn up
 	-- to 5 skills from other paths of the same archetype. The basic and the super are always the main path's.
 	borrowLevel = 15,
@@ -4943,6 +5160,7 @@ return {
 		Reality = { "UnrealStep", "RubberReality" },
 		Magnet = { "ScrapSurf", "Attract" },
 		Mimic = { "LiquidSlide", "MaterialSkin" },
+		Gale = { "JetStream", "Updraft" },
 	},
 	defaultLoadout = {
 		set = "Volt",

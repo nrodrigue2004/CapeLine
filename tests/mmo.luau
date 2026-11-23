@@ -1631,6 +1631,12 @@ return function(T: any)
 								)
 							elseif r.kind == "prop" then
 								check(Config.Hq.props[r.v] ~= nil, "an HQ prop " .. r.v)
+							elseif r.kind == "path" then
+								-- a power path (Gale, 2026-11-23): free track only, never paid (nothing sold changes stats)
+								check(
+									track == "free" and Config.Abilities.passPaths[r.v] == si,
+									"a pass path on the free track of its season " .. r.v
+								)
 							end
 						end
 					end

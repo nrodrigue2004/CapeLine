@@ -9,6 +9,9 @@
 -- * claim(): a reached tier's reward once per track; the paid track needs paid; looks go into their own
 --   stores (emotes, tints, travel styles, pieces, props, pass titles and trims); Credits and Dust come back
 --   for the server to pay. Nothing on either track touches a stat.
+-- * A power path (kind "path", 2026-11-23: Gale, Update 2's "a new power set each season") is only ever on a FREE
+--   tier: claiming it opens the path to pick and borrow (profile.pass.paths, kept forever; ownedPaths gives the set
+--   AbilityRules.pathOwned reads). The paid track never holds one.
 -- * The episode (profile.episode): week, steps (done bits), counts (per step), intro (the week whose panels
 --   were shown). episodeRoll() resets it on a new week; bump() counts a key towards the open steps.
 
@@ -159,8 +162,33 @@ function PassRules.give(Config: any, profile: any, row: any): boolean
 			return false
 		end
 		Bits.set(profile.props, v)
+	elseif k == "path" then
+		local i = table.find(ProfileSchema.PATHS, v)
+		if not i or not (Config.Abilities.passPaths and Config.Abilities.passPaths[v]) then
+			return false
+		end
+		if Bits.get(profile.pass.paths, i - 1) then
+			return false
+		end
+		Bits.set(profile.pass.paths, i - 1)
 	end
 	return true
+end
+
+-- The Hero Pass power paths this profile claimed, as a set for AbilityRules.pathOwned (2026-11-23)
+function PassRules.ownedPaths(Config: any, profile: any): { [string]: boolean }
+	local out = {}
+	local words = profile and profile.pass and profile.pass.paths
+	if type(words) ~= "table" then
+		return out
+	end
+	for set in Config.Abilities.passPaths or {} do
+		local i = table.find(ProfileSchema.PATHS, set)
+		if i and Bits.get(words, i - 1) then
+			out[set] = true
+		end
+	end
+	return out
 end
 
 -- Claim a reached tier on a track: marks it and gives the look. Returns ok, the reward row.
@@ -205,6 +233,8 @@ function PassRules.label(Config: any, row: any): string
 		return tostring(v)
 	elseif k == "prop" then
 		return "HQ: " .. (Config.Hq.props[v] or "prop")
+	elseif k == "path" then
+		return "Power path: " .. (Config.Abilities.setName[v] or tostring(v))
 	end
 	return ""
 end

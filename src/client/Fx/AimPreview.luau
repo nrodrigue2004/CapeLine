@@ -201,6 +201,19 @@ function AimPreview.draw(
 			rg.CFrame = CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		end
 		show(rg, c, alpha + 0.1)
+		if eff.drift and eff.driftMax and kind == "area" then
+			-- Howling Funnel (Gale, 2026-11-23): a strip shows how far the funnel will travel down the aim
+			local flat = Vector3.new(dir.X, 0, dir.Z)
+			if flat.Magnitude > 0.1 then
+				local len = eff.driftMax
+				local st = strip :: Part
+				local w = 1.2
+				local from = at + Vector3.new(0, 0.14, 0)
+				st.Size = Vector3.new(w, 0.15, len)
+				st.CFrame = CFrame.lookAt(from + flat.Unit * len / 2, from + flat.Unit * len) * TURN
+				show(st, c, alpha + 0.15, w)
+			end
+		end
 	elseif kind == "line" then
 		local len = math.min(range, dir.Magnitude)
 		local w = math.max(0.6, (eff.width or 1.5) * 0.5)

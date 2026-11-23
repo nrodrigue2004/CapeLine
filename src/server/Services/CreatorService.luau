@@ -195,6 +195,11 @@ local function onCreate(
 		result(player, false, "pick")
 		return
 	end
+	-- a Hero Pass path (Gale, season 2's free tier, 2026-11-23) is picked only once claimed; a hero already on it keeps it
+	if setId ~= hero.startSet and not AbilityRules.pathOwned(Config, setId :: string, hero.paths) then
+		result(player, false, "pass path")
+		return
+	end
 	-- the weapon (2026-11-16 creator plan): a new hero (or one made before weapons) takes any Rack weapon
 	-- free; otherwise only an owned weapon. Its look must be in range.
 	local weaponLook = if weaponBuf then WeaponRules.decodeLook(weaponBuf) else nil
