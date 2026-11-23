@@ -3940,3 +3940,17 @@ Polish pass 7 (2026-11-23, progression and rewards; notes/Polish Pass.md "Sevent
 1929. LEVEL 40 LINE: reach level 40: the level-up banner names Mythic gear.
 1930. VILLAIN AT A HERO INCIDENT (2 players, one each side): the villain hits a hero incident's robots until it clears: no Hero Pass XP, daily quest count, reputation or mentor count for the villain; the hero gets all of them.
 1931. DRONE HAUL: with HQ drones on, be away an hour and join with the haul waiting: switch hero slots before tapping COLLECT: the haul is banked once (not lost, not doubled), and the new slot's own haul, if any, is offered; leave without tapping: the Credits are in the bank on the next join, once.
+Polish pass 8 (2026-11-23, every story mission at a hero's pace; notes/Polish Pass.md "Eighth pass").
+1950. FIRST MISSION (new hero, phone): accept the Safehouse: the first hit on a scanner drone lands within 30 s of the fade; as a villain, a drone guards each relay and hits softly.
+1951. TRACKER ON A PHONE: play The Copy with Framed's "chase" pick and Hero Hall: every tracker line fits on one line with its count ("Beat Radiant's drones that followed you 0/3").
+1952. ARCHIVE STACKS: play The Archive (hero): the three records stacks are in the west wing, the marker goes one to the next without crossing the reading room; as a villain the drives are in the east wing.
+1953. BECOME ONE CARRY: carry the three captives to the exit pad: each machine stands on the near half of the summit, none inside Crane's fight floor, and the boss fight still has its open floor.
+1954. CORE TAPS: The Core as a villain: the three taps stand along the east conduit and none is in the way of the core fight.
+1955. TAKEN: as a hero the pods stand at the aisles' near ends (glass tubes clear of the racks); as a villain the third crate is on the east side, not in the far west corner.
+1956. OLD GROUNDS: as a villain the lockers are down the west side (clear of the hurdles) and the Spark tech down the east (clear of the bleachers).
+1957. TRUCE BUGS: Uneasy Truce as a villain: the first bug is on the roof nearest the start.
+1958. NEAREST MARKER: Live as a hero, walk to the far camera ring first: the marker turns to the nearest ring left; the same for The Core's conduits and Most Wanted's people.
+1959. TASK FORCE LEGS (2 players): play Meridian's Long Night from leg 1 to 5: after each comic panel the next leg's steps play (the loading bay, the courier bot, the foreman, the battle form), paid once each.
+1960. FOREMAN: the task force's foreman bot takes about a minute and a half for one hero at level 12, less in a squad.
+1961. SHOWDOWN: beat your nemesis in its Showdown solo at about level 15: about 40 s of fighting (its back takes double), a real last fight.
+1962. RENOWN: first clears of Uneasy Truce and Hero Hall: the Truce's card shows no extra Renown, Hero Hall's shows +900.
