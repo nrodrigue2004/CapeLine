@@ -168,8 +168,9 @@ return function(T: any)
 			check(eye[2] > 0, "the eye stands up over the hero")
 		end
 		check(
-			BossCinema.whinePitch(Config, 1) < BossCinema.whinePitch(Config, CB.windup.whine.n),
-			"the whine rises"
+			(CB.windup.whine.n == 1 and CB.windup.whine.row == "bossWindup")
+				or BossCinema.whinePitch(Config, 1) < BossCinema.whinePitch(Config, CB.windup.whine.n),
+			"the whine rises (Lane B's rising bossWindup clip, or rising pitches)"
 		)
 		check(BossCinema.whineAt(Config, CB.windup.whine.n, 1) < 1, "every whine plays before the hit")
 		check(BossCinema.glowAt(Config, 1) < BossCinema.glowAt(Config, 0), "the glow grows to the hit")
@@ -250,6 +251,16 @@ return function(T: any)
 				"a boss's damage numbers read bigger"
 			)
 			check(has(cc, "BossCinema.hitStop("), "a hit stop on big hits on a boss")
+		end
+	)
+	test(
+		"Boss cinema: the world boss push-in waits for the landing (no live Boss.schedule on devices)",
+		function()
+			local C = T.Config
+			check(
+				math.abs(C.Cinema.boss.landShot - (C.Boss.schedule.landing * 0.8 + 0.2)) < 1e-6,
+				"Cinema.boss.landShot follows Boss.schedule.landing"
+			)
 		end
 	)
 end

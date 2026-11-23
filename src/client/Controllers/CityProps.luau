@@ -9,7 +9,6 @@
 -- props in reach loose (BuildingFx flings a copy of each piece as debris); the prop is gone from this device for
 -- Config.Destruction.street.respawn seconds, then stands again. Every device hears the same impacts.
 
-local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -142,7 +141,7 @@ local function makeProp(pr: Prop, parent: Instance): number
 		p.CanTouch = false
 		p.CastShadow = pc.material ~= Enum.Material.Neon and pc.see == 0
 		if POLES[pc.piece] then
-			CollectionService:AddTag(p, POLE.tag) -- an Acrobat can swing round it
+			p:AddTag(POLE.tag) -- an Acrobat can swing round it
 		end
 		p.Parent = model
 		made += 1

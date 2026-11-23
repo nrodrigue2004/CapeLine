@@ -1303,6 +1303,9 @@ return {
 	-- Fx.BossFightFx plays them on the device (this device only: the server is never slowed). Everything is scaled by
 	-- Camera motion (Off: no camera moves) and Reduce flashing (no hit stop, flashes or shakes), and counts by preset.
 	boss = {
+		-- a world boss's landing push-in waits this long after the land event (Boss.schedule.landing x 0.8 + 0.2;
+		-- devices keep the bundled Config and never read the live Boss.schedule: tests/boss_cinema_test checks it)
+		landShot = 4.2,
 		-- 1. the entrance: the name card, the boss's landing slam (a ring, dust, a shake) and a short camera push in
 		-- on it from behind your hero: `delay` s after the fight starts, eased in over `ease`, held, eased back out,
 		-- `seconds` long in all; the eye stands `back` studs behind the hero and `up` above, then moves `share` of
@@ -1325,12 +1328,12 @@ return {
 		},
 		-- 2. the wind-up of every telegraphed attack: the boss glows (a Highlight, `glow` fill at the hit, eased up
 		-- from `glowFrom`), and a rising whine plays `whine.n` times over the warning, its pitch climbing from
-		-- `from` to `to` (Lane B row lungeWind until a bossWindup row comes). `hit.shake`: the strike's shake near it.
+		-- `from` to `to` (Lane B's bossWindup: one rising 1.5 s whine, so it plays once). `hit.shake`: the strike's shake near it.
 		windup = {
 			glowFrom = 0.85,
 			glow = 0.35,
 			color = { 255, 90, 60 },
-			whine = { n = 3, from = 0.55, to = 1.25, volume = 0.55, row = "lungeWind" },
+			whine = { n = 1, from = 1, to = 1, volume = 0.7, row = "bossWindup" },
 			hit = { shake = { 0.45, 1.1 }, near = 90 },
 		},
 		-- 3. the punish window after a big attack (the server's EnemyService.expose / Config.Boss.opening: it stands

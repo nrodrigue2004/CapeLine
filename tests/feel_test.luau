@@ -205,10 +205,7 @@ return function(T: any)
 		local fx, fy = FeelMath.poleFling(M, 1, 0, 30, M.mobility.acrobat.cap)
 		check(fx > 30 and fy == F.pole.up, "flung out faster")
 		check(select(1, FeelMath.poleFling(M, 1, 0, 500, 75)) == 75, "never past the Acrobat's cap")
-		check(
-			has("src/client/Controllers/CityProps.luau", "CollectionService:AddTag(p, POLE.tag)"),
-			"lamp posts are tagged"
-		)
+		check(has("src/client/Controllers/CityProps.luau", "p:AddTag(POLE.tag)"), "lamp posts are tagged")
 		check(has("src/client/Fx/CityLife.luau", "Config.Move.feel.pole.tag"), "flag poles are tagged")
 		for _, piece in F.pole.pieces do
 			local found = false

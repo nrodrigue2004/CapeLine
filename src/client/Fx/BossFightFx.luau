@@ -18,6 +18,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeshFix"))
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
@@ -257,7 +258,7 @@ local function starPart(): BasePart
 	local size = CB.opening.starSize
 	local p: BasePart
 	if src and src:IsA("MeshPart") then
-		p = src:Clone()
+		p = MeshFix.clone(src)
 		p.Size = Vector3.new(size, size, size * 0.4)
 	else
 		local b = Instance.new("Part")
@@ -471,7 +472,7 @@ local function onAttack(ev: { [string]: any })
 		intro(ev)
 	elseif k == "land" and not ev.story then
 		-- a world boss (or the War-Frame) lands: the push in follows its landing slam (WorldFx draws the slam)
-		local delay = Config.Boss.schedule.landing * 0.8 + 0.2
+		local delay = Config.Cinema.boss.landShot
 		queueShot("intro", function()
 			local m, h = WorldFx.bossModel()
 			if m then

@@ -1197,7 +1197,7 @@ local function makeFlag(def: any, nseg: number): Flag?
 		p.CFrame = base * offsetOf("FlagPole", name)
 		if name == "FlagPole" then
 			-- the feel moves' pole swing (Config.Move.feel.pole): an Acrobat can swing round a flag pole too
-			CollectionService:AddTag(p, Config.Move.feel.pole.tag)
+			p:AddTag(Config.Move.feel.pole.tag)
 		end
 		table.insert(pole, p)
 	end
