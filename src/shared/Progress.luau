@@ -189,6 +189,11 @@ function Progress.unlockAt(config: any, level: number): string?
 			table.insert(out, tier .. " gear")
 		end
 	end
+	-- (missions lane 2026-11-23) the level milestones' titles (Config.Story.levelTitles)
+	local lt = config.Story and config.Story.levelTitles
+	if lt and lt[level] then
+		table.insert(out, "Title: " .. lt[level])
+	end
 	if config.Heroic and config.Heroic.minLevel == level then
 		table.insert(out, "Heroic replays")
 	end
@@ -198,6 +203,21 @@ function Progress.unlockAt(config: any, level: number): string?
 		end
 	end
 	return if #out > 0 then table.concat(out, ", ") else nil
+end
+
+-- The milestone titles a hero at `level` has earned (Config.Story.levelTitles), lowest level first
+function Progress.levelTitles(config: any, level: number): { string }
+	local out, levels = {}, {}
+	for L in (config.Story and config.Story.levelTitles) or {} do
+		if L <= level then
+			table.insert(levels, L)
+		end
+	end
+	table.sort(levels)
+	for _, L in levels do
+		table.insert(out, config.Story.levelTitles[L])
+	end
+	return out
 end
 
 function Progress.nextUnlock(config: any, level: number): (number?, string?)

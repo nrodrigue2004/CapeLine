@@ -23813,7 +23813,9 @@ end);
 (require :: any)("./polish_pass5_test")({ test = test, check = check, Config = Config });
 -- the sixth polish pass (2026-11-23, notes/Polish Pass.md "Sixth pass": performance and smoothness): ONLY="Polish pass 6"
 (require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config });
-(require :: any)("./polish_pass7_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass7_test")({ test = test, check = check, Config = Config });
+-- level milestones (2026-11-23, levels 25 to 40): ONLY="Milestones"
+(require :: any)("./milestones_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
