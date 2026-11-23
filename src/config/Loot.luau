@@ -12,6 +12,8 @@ return {
 		"bossContributor",
 		"bossMvp",
 		"deepCache",
+		"storyHeroic",
+		"storyHeroicFinale",
 	},
 	sources = {
 		incident = {
@@ -57,6 +59,17 @@ return {
 			chance = 0.35,
 			pieces = 1,
 			odds = { Common = 45, Uncommon = 42, Rare = 12, Epic = 1 },
+		},
+		-- Heroic story replays (Config.Heroic.story, 2026-11-22): a mission's first Heroic clear; level gated like
+		-- any drop (Epic from 20, Legendary from 30); `upgrade`: the first piece becomes Legendary at `legendary`
+		-- (no pity: a one-off per mission)
+		storyHeroic = { name = "Heroic mission first clear", pieces = 1, fixed = { "Epic" } },
+		storyHeroicFinale = {
+			name = "Heroic finale first clear",
+			pieces = 2,
+			fixed = { "Epic", "Epic" },
+			legendary = 0.25,
+			upgrade = true,
 		},
 	},
 	-- Pity (counters saved per profile): the 5th boss participation in a row with no Epic gives an Epic;

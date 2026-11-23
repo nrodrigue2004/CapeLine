@@ -258,5 +258,19 @@ return {
 				b("ep8", "Finale Crew", "episode:8", 1, "Finish an episode in week 8 of a season"),
 			},
 		},
+		{
+			-- Heroic replays (missions lane 2026-11-22, Config.Heroic.story; nate 2026-11-19: "finisher badge"):
+			-- story missions cleared on Heroic on any hero (Shared.HeroicRules); Heroic Legend is the finisher
+			id = "heroic",
+			at = 232,
+			name = "Heroic",
+			badges = {
+				b("heroic1", "Heroic Debut", "heroic", 1, "Clear a story mission on Heroic"),
+				b("heroicAct1", "Heroic Act 1", "heroicAct:1", 1, "Clear every Act 1 mission on Heroic"),
+				b("heroicAct2", "Heroic Act 2", "heroicAct:2", 1, "Clear every Act 2 mission on Heroic"),
+				b("heroicAct3", "Heroic Act 3", "heroicAct:3", 1, "Clear every Act 3 mission on Heroic"),
+				b("heroicAll", "Heroic Legend", "heroicAll", 1, "Clear all 18 story missions on Heroic"),
+			},
+		},
 	},
 }

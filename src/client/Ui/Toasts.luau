@@ -91,6 +91,7 @@ local MISSION_REASONS: { [string]: string } = {
 	full = "Too many missions running: try again in a minute",
 	loading = "Still loading",
 	mission = "That mission cannot be started here",
+	heroic = "Heroic opens once you finish Act 3", -- Heroic replays (2026-11-22)
 }
 
 local SQ_IDS = {

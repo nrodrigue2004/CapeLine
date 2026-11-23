@@ -114,7 +114,7 @@ local OUTFIT = {
 -- speakers whose clothes, look or face come from another config row (Shared.PeopleLooks.SPEAKERS)
 local PEOPLE = PeopleLooks.SPEAKERS
 -- the same portrait as another key (one render)
-local ALIAS = { PatchRelay = "patch", LodestarGiver = "lodestar" }
+local ALIAS = { PatchRelay = "patch", LodestarGiver = "lodestar", NightOwlRelay = "patch" }
 -- speakers who wear a side quest giver's portrait (Act 3, 2026-11-22: the unmasked Chairman is Duchess Vanta)
 local SPEAKER_ALIAS = { vanta = "Vanta" }
 

@@ -8595,6 +8595,7 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 (require :: any)("./comic_art_test")({ test = test, check = check, Config = Config });
 (require :: any)("./act2_test")({ test = test, check = check, Config = Config });
 (require :: any)("./act3_test")({ test = test, check = check, Config = Config });
+(require :: any)("./heroic_test")({ test = test, check = check, Config = Config });
 (require :: any)("./hairfit_test")({ test = test, check = check, Config = Config }); -- the hair fit pass: explicit catalog picks
 (require :: any)("./fit_test")({ test = test, check = check, Config = Config }); -- pt-fit: pieces and weapons on Roblox's own body
 (require :: any)("./flow_test")({ test = test, check = check, Config = Config, place = process.args[1] }); -- fix-flow

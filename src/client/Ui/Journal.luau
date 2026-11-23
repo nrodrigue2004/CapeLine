@@ -25,6 +25,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local StoryPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryPlan"))
 local SideQuestPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SideQuestPlan"))
 local LongGoals = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LongGoals"))
+local HeroicRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HeroicRules"))
 
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
@@ -46,6 +47,9 @@ local body: ScrollingFrame
 local tab = "story"
 local badgeView = "badges" -- the BADGES tab's view: badges, collect or titles
 local actView: number? = nil -- WP11: the STORY tab's act (nil: the act the hero is on)
+-- Heroic replays (2026-11-22, Config.Heroic.story): the missions whose HEROIC toggle is on (this session only)
+local heroicPick: { [number]: boolean } = {}
+local HEROIC = Config.Heroic.story
 local tabButtons: { [string]: TextButton } = {}
 -- two rows (a phone fits four or five tabs a row; side-content added LORE to the first)
 local TABS = {
@@ -198,6 +202,38 @@ local function actRow(shown: number)
 	end
 end
 
+-- Heroic replays (2026-11-22): the Heroic row on top of an act's page once Act 3 is cleared: how many missions
+-- are cleared on Heroic and what all 18 earn
+local function heroicRow(j: any)
+	local story = { missions = j.missions or 0, heroic = j.heroic or 0 }
+	local n, total = HeroicRules.storyCount(Config, story), 0
+	for _ in S.missions do
+		total += 1
+	end
+	local r = row(-1, 52)
+	r.Name = "HeroicRow"
+	local hc = rgb(Config.Heroic.color)
+	text(
+		r,
+		string.format("%s REPLAYS: %d / %d", HEROIC.tag, n, total),
+		UDim2.fromOffset(10, 2),
+		UDim2.new(1, -20, 0, 24),
+		hc,
+		20
+	)
+	text(
+		r,
+		if HeroicRules.storyAll(Config, story)
+			then "Heroic Legend earned. Every mission cleared on Heroic"
+			else "Tougher robots, better gear. Clear all of them for the Heroic Legend badge",
+		UDim2.fromOffset(10, 26),
+		UDim2.new(1, -20, 0, 22),
+		Kit.color.ink,
+		14,
+		Kit.bodyFont
+	)
+end
+
 local function drawStory(j: any)
 	local side = j.side
 	local shown = actView or j.act or StoryPlan.currentAct(Config, { missions = j.missions or 0 })
@@ -209,10 +245,17 @@ local function drawStory(j: any)
 		soonRow(1, shown)
 		return
 	end
+	local heroicOn = j.heroicOpen == true
+	if heroicOn then
+		heroicRow(j)
+	end
 	for _, num in StoryPlan.actMissions(Config, shown) do
 		local m = S.missions[num]
 		local st = j.states[num] or "locked"
-		local r = row(num, 86)
+		-- (Heroic: a cleared mission gets a second button under REPLAY, so its row is taller)
+		local canHeroic = heroicOn and st == "done"
+		local heroicDone = HeroicRules.storyCleared({ heroic = j.heroic or 0 }, num)
+		local r = row(num, if canHeroic then 2 * (U.touchTarget - 8) + 22 else 86)
 		text(
 			r,
 			string.format("%d. %s", StoryPlan.missionIndex(Config, num), string.upper(m.name)),
@@ -224,8 +267,12 @@ local function drawStory(j: any)
 		-- lore step 5: mission 1 is the Ceremony prologue (its REPLAY plays the exposition, then the prologue)
 		local label = string.format(STATE_TEXT[st] or "", m.minLevel)
 			.. (if m.opening then "  (PROLOGUE)" else "")
-		local col = if st == "done"
-			then rgb(U.colors.health)
+		if heroicDone then
+			label ..= "  +  " .. HEROIC.tag -- (cleared on Heroic too)
+		end
+		local col = if heroicDone
+			then rgb(Config.Heroic.color)
+			elseif st == "done" then rgb(U.colors.health)
 			elseif st == "open" then Kit.color.gold
 			else Kit.color.muted
 		text(r, label, UDim2.fromOffset(10, 34), UDim2.new(0.6, 0, 0, 20), col, 16, Kit.bodyFont)
@@ -241,22 +288,41 @@ local function drawStory(j: any)
 			)
 		end
 		if (st == "open" or st == "done") and (not m.opening or st == "done") then
+			local hero = canHeroic and heroicPick[num] == true
 			local b = Kit.button({
-				Text = if st == "done" then "REPLAY" else "START",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -8, 0.5, 0),
+				Text = if hero then HEROIC.tag elseif st == "done" then "REPLAY" else "START",
+				AnchorPoint = Vector2.new(1, if canHeroic then 0 else 0.5),
+				Position = if canHeroic then UDim2.new(1, -8, 0, 8) else UDim2.new(1, -8, 0.5, 0),
 				Size = UDim2.fromOffset(100, U.touchTarget - 8),
+				BackgroundColor3 = if hero then rgb(Config.Heroic.color) else nil,
 				maxText = 20,
 			}, function()
 				if m.opening then
 					-- fix-flow (2026-11-19): the exposition again, then the prologue (out in the city only)
-					StoryClient.replayPrologue()
+					StoryClient.replayPrologue(hero)
 				else
-					StoryClient.enter(num)
+					StoryClient.enter(num, hero)
 				end
 				Journal.close()
 			end)
+			b.Name = "Play"
 			b.Parent = r
+			if canHeroic then
+				-- the HEROIC toggle (2026-11-22): on, the button above starts the Heroic replay
+				local t = Kit.button({
+					Text = if hero then "HEROIC: ON" else "HEROIC: OFF",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -8, 0, 14 + (U.touchTarget - 8)),
+					Size = UDim2.fromOffset(100, U.touchTarget - 8),
+					BackgroundColor3 = if hero then rgb(Config.Heroic.color) else Kit.color.muted,
+					maxText = 16,
+				}, function()
+					heroicPick[num] = not heroicPick[num] or nil
+					Journal.redraw()
+				end)
+				t.Name = "HeroicToggle"
+				t.Parent = r
+			end
 		end
 	end
 	-- the act's choices picked so far, in mission order (the choice numbers are save slots); each side reads
@@ -340,7 +406,9 @@ local function drawQuests(j: any)
 						18
 					)
 				end
-				local giver = Config.SideQuests.givers[chain.giver]
+				-- (2026-11-22) the chain as this hero plays it: The Last Partner after Lodestar is gone
+				chain = SideQuestPlan.lens(Config, chain, { missions = j.missions or 0 })
+				local giver = Config.SideQuests.givers[r.giver or chain.giver]
 				local f = row(li * 1000 + r.bit, if chain.blurb then 100 else 78)
 				text(
 					f,

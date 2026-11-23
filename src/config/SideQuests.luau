@@ -1383,6 +1383,8 @@ return {
 			name = "LODESTAR",
 			anchor = "site",
 			site = "NightOwl",
+			-- (2026-11-22) only seen by heroes whose Lodestar still lives (before The Core); after, NightOwlRelay
+			story = { who = "lodestar", shown = "alive" },
 			color = { 150, 190, 255 },
 			style = "person",
 			blip = "guideLodestar",
@@ -1419,6 +1421,27 @@ return {
 		-- Finding Lark's giver (Patch's line): Patch is a voice on the radio, so his giver is a relay box he wired
 		-- to a lamp post outside his sister's old flat (`relay`: SideQuestService draws the box, PLACEHOLDER ART).
 		-- His big sister Lark, a flier, raised him alone until a Spark catcher's net van took her a year ago.
+		-- The Last Partner after Lodestar is gone (missions lane 2026-11-22; Act 3's The Core): Patch's relay box on
+		-- Lodestar's booth at the Night Owl, two cold coffees beside it. Patch is radio only, as in Finding Lark, and
+		-- finishes his old friend's last case (the chain's `gone` overlay). Seen only by heroes past The Core.
+		NightOwlRelay = {
+			name = "PATCH'S RELAY",
+			anchor = "site",
+			site = "NightOwl",
+			dx = 4, -- beside the booth's door, where Lodestar used to stand
+			story = { who = "lodestar", shown = "gone" },
+			color = { 150, 190, 255 },
+			style = "radio",
+			relay = true,
+			blip = "radio",
+			portrait = {
+				bg = { 18, 60, 72 },
+				skin = { 241, 194, 160 },
+				hair = { 120, 78, 40 },
+				shape = "messy",
+				extras = { "cap", "headset" },
+			},
+		},
 		PatchRelay = {
 			name = "PATCH'S RELAY",
 			anchor = "site",
@@ -3911,6 +3934,103 @@ return {
 			unlock = { story = 4, level = 8, npc = true }, -- after Act 1's fourth mission; only from Lodestar
 			villain = { name = "VESPER", title = "THE EVENING STAR" },
 			reward = { share = 3, title = "True North", style = "TwinStarCape" },
+			-- After The Core (missions lane 2026-11-22, Act 3: Lodestar gives his own Spark): the chain plays as a
+			-- remembrance. Patch's relay in Lodestar's booth gives it, Patch reads Lodestar's case notes where Lodestar
+			-- spoke, and the finale is for both stars. Same steps, sites and rewards (Shared.SideQuestPlan.lens).
+			-- DRAFT lines for nate.
+			gone = {
+				who = "lodestar",
+				giver = "NightOwlRelay",
+				blurb = {
+					hero = "Lodestar never finished his last case: the fake wearing his partner's face. Patch will.",
+					villain = "Lodestar left a standing deal: unmask the fake Vesper and her penthouse is yours.",
+				},
+				lines = {
+					offer = {
+						hero = "This was his booth. Two coffees, every night. He never got to finish this one. Help me finish it for him.",
+						villain = "He left a note in his case file: whoever unmasks her gets her penthouse. Even a Syndicate crook. His words.",
+					},
+					resume = {
+						hero = "Back at the booth. Let's finish what Old Star started.",
+						villain = "Still in? Her penthouse is still full, and his deal still stands.",
+					},
+					done = {
+						hero = "That thing was never Vesper. Now the whole city knows how she really went. Two stars on the clouds, kid. For both of them.",
+						villain = "Fake's scrap, penthouse is empty. He'd hate that it was you. He'd still say thanks. So... thanks.",
+					},
+				},
+				steps = {
+					[1] = {
+						hero = { text = "Answer Patch's relay in Lodestar's booth" },
+						villain = { text = "Hear Patch's offer in Lodestar's booth" },
+						scene = "nightOwlGone",
+						lines = {
+							{
+								who = "patch",
+								hero = "He told me about the harbour fire once. She went in for the last family. He got them out. Not her.",
+								villain = "Twelve years they flew together. Then she stepped out of a limo and smiled at him like a stranger.",
+							},
+							{
+								who = "patch",
+								hero = "Now Vesper's on every billboard in Uptown, and her escort drones follow her everywhere.",
+								villain = "Vesper's penthouse is full of awards. Gold ones. He'd want her robbed blind. Probably.",
+							},
+						},
+					},
+					[3] = {
+						lines = {
+							{
+								who = "patch",
+								hero = "His case notes say the fire crew's captain was there that night. Nobody ever asked him what he saw.",
+								villain = "His case notes say her courier bot carries the penthouse key card. It runs past here every night.",
+							},
+							{
+								who = "patch",
+								hero = "Found him in the old fire report. He retired near here. Go talk to him!",
+								villain = "That courier bot is quick. Don't let it reach Uptown!",
+							},
+						},
+					},
+					[4] = {
+						lines = {
+							{
+								who = "patch",
+								hero = "Their signal. Two stars on the clouds. The real Vesper always came. Let's see what does.",
+								villain = "Get that card into her tower before she cancels it. Roofs are faster than roads.",
+							},
+						},
+					},
+					[5] = {
+						villain = { text = "Run Vesper's memory chip to Lodestar's booth" },
+						lines = {
+							{
+								who = "vesper",
+								text = "Somebody lit that dusty old signal. How rude. Drones? Make them go away.",
+							},
+							{
+								who = "patch",
+								hero = "She came, and she sent drones in first. His notes say Vesper never once sent anyone in ahead of her.",
+								villain = "Her memory chip. If she's a machine, it's all in there. Bring it to the booth.",
+							},
+						},
+					},
+					[6] = {
+						scene = "twoStarsGone",
+						lines = {
+							{
+								who = "vesper",
+								hero = "Two stars on the clouds? How retro. Nobody's coming for me, darling.",
+								villain = "Robbing my penthouse? I'm a HERO, darling. Heroes always win on camera.",
+							},
+							{
+								who = "patch",
+								hero = "He wrote it down: same light, same moves, but she always led with her left. Watch for the cracks.",
+								villain = "Hit it till it cracks. Whatever's in there isn't her.",
+							},
+						},
+					},
+				},
+			},
 			blurb = {
 				hero = "Lodestar's partner died last winter. Now she's back, famous, and doesn't know his name.",
 				villain = "A famous hero wears a dead woman's face. Lodestar will pay to see her unmasked.",

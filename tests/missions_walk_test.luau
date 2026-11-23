@@ -142,9 +142,11 @@ return function(T: any)
 		}
 		stubs.HeroService = Hero
 		local Enemy: any = { Killed = signal() }
-		function Enemy.spawnAt(kind, pos, _level)
+		function Enemy.spawnAt(kind, pos, level)
 			W.nextId += 1
 			local id = W.nextId
+			W.levels = W.levels or {}
+			table.insert(W.levels, level) -- (Heroic replays: the level each robot spawned at)
 			W.enemies[id] = {
 				id = id,
 				kind = kind,
@@ -158,7 +160,10 @@ return function(T: any)
 			return id
 		end
 		function Enemy.spawnTwin(_, pos, level)
-			return Enemy.spawnAt("Twin", pos, level)
+			local id = Enemy.spawnAt("Twin", pos, level)
+			W.twins = W.twins or {}
+			W.twins[id] = true
+			return id
 		end
 		function Enemy.alive(id)
 			local e = W.enemies[id]
@@ -186,7 +191,12 @@ return function(T: any)
 				Enemy.Killed:Fire(nil, nil, nil, id)
 			end
 		end
-		Enemy.tune = function() end
+		Enemy.tune = function(id, opts)
+			local e = W.enemies[id]
+			if e and opts and opts.hpMult then
+				e.hpMult = (e.hpMult or 1) * opts.hpMult -- (Heroic replays: the health bump)
+			end
+		end
 		-- (Act 2's scripted bosses, 2026-11-22: openings and the sidestep switch)
 		function Enemy.expose(id)
 			W.exposed = (W.exposed or 0) + 1
@@ -332,8 +342,10 @@ return function(T: any)
 			addCredits = function() end,
 		}
 		stubs.GearService = {
-			grant = function()
-				return {}
+			grant = function(_, source, zone)
+				W.grants = W.grants or {}
+				table.insert(W.grants, { source = source, zone = zone })
+				return { {} }
 			end,
 			grantPiece = function() end,
 			refresh = function() end,
@@ -532,17 +544,32 @@ return function(T: any)
 	end
 
 	-- one mission start to finish; returns what happened
-	local function walk(num: number, side: string, own: number, earlier: number, leaveAtChoice: boolean?): any
+	local function walk(
+		num: number,
+		side: string,
+		own: number,
+		earlier: number,
+		leaveAtChoice: boolean?,
+		heroic: boolean?
+	): any
 		local W = boot()
 		local Config, StoryPlan = W.Config, W.StoryPlan
 		local S = Config.Story
 		local m = S.missions[num]
-		local player, story = newPlayer(W, side, math.max(m.minLevel, 10))
+		local player, story = newPlayer(W, side, math.max(m.minLevel, if heroic then 22 else 10))
 		-- the story so far: every earlier mission cleared, every earlier choice on `earlier`
+		-- (a Heroic walk, 2026-11-22: the whole story cleared, so Heroic is open)
 		story.opening = true
-		for k = 1, num - 1 do
+		for k = 1, if heroic then #S.missions else num - 1 do
 			StoryPlan.clear(story, k)
 		end
+		if heroic then
+			for _, ch in S.choices do
+				story.choices[ch.num] =
+					math.min(earlier, #ch[if side == "villain" then "villain" else "hero"])
+			end
+		end
+		local picksBefore = table.clone(story.choices)
 		for _, ch in S.choices do
 			if ch.mission < num or (ch.mission == 1 and num > 1) then
 				story.choices[ch.num] =
@@ -550,12 +577,14 @@ return function(T: any)
 			end
 		end
 		local out = { stuck = nil, steps = {}, texts = {}, errors = W.errors, finished = false }
-		local ok, why = W.Mission.enter(player, num)
+		local ok, why = W.Mission.enter(player, num, heroic)
 		if not ok then
 			out.stuck = "could not enter: " .. tostring(why)
 			return out
 		end
 		local run = W.Mission.runOf(player)
+		out.partyHp = run and run.partyHp
+		out.foeHp = run and run.foeHp
 		-- (missions on the map, Config.MapSites: where the run plays, and the highest the hero stood during it)
 		out.layouts, out.topY = {}, -math.huge
 		local limit = W.clock + m.minutes * 60
@@ -730,6 +759,26 @@ return function(T: any)
 			end
 		end
 		out.time = W.clock
+		out.story = story
+		out.picksBefore = picksBefore
+		out.levels = W.levels or {}
+		out.grants = W.grants or {}
+		out.twinMults = {}
+		for id in W.twins or {} do
+			table.insert(out.twinMults, W.enemies[id].hpMult or 1)
+		end
+		out.missionLevel = math.max(m.minLevel, if heroic then 22 else 10)
+		out.asked = 0
+		for _, e in W.log do
+			if
+				e.name == "ChoicePrompt"
+				and e.player == player
+				and type(e.data) == "table"
+				and e.data.id >= 0
+			then
+				out.asked += 1
+			end
+		end
 		return out
 	end
 
@@ -863,6 +912,88 @@ return function(T: any)
 				end
 			end
 		end
+	end)
+
+	-- Heroic replays (missions lane 2026-11-22, Config.Heroic.story): every mission 2 to 18 on Heroic for both
+	-- sides, on a save with the whole story cleared: robots at the mission level plus the bonus with more health,
+	-- the Heroic clear marked once with its higher tier gear roll, no choice asked again, the picks unchanged
+	test("Missions walk: every mission replays on Heroic for both sides", function()
+		if not placePath then
+			return
+		end
+		local Config = T.Config
+		local H = Config.Heroic.story
+		for num, m in Config.Story.missions do
+			if not m.opening then
+				for _, side in { "hero", "villain" } do
+					local r = walk(num, side, 1, 2, nil, true)
+					local name = string.format("Heroic %s %s", m.id, side)
+					check(r.stuck == nil, name .. ": " .. tostring(r.stuck))
+					check(
+						r.finished and r.result and r.result.heroic == true,
+						name .. ": a Heroic result card"
+					)
+					check(r.home, name .. ": the hero goes home")
+					check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+					check(
+						r.result ~= nil and r.result.heroicFirst == true and r.result.first == false,
+						name .. ": the first Heroic clear (no second first-clear pay)"
+					)
+					check(
+						r.story.heroic ~= nil and (r.story.heroic // 2 ^ (num - 1)) % 2 == 1,
+						name .. ": its Heroic bit is saved"
+					)
+					local want = if m.loot == "storyFinale" then H.finaleLoot else H.loot
+					local g = r.grants[1]
+					check(
+						#r.grants == 1 and g.source == want and g.zone == r.missionLevel + H.gearLevels,
+						name .. ": one Heroic gear roll, " .. want .. " at item level +" .. H.gearLevels
+					)
+					local lowest = math.huge
+					for _, lv in r.levels do
+						lowest = math.min(lowest, lv)
+					end
+					check(
+						#r.levels == 0 or lowest >= r.missionLevel + H.levelBonus,
+						name .. ": robots spawn " .. H.levelBonus .. " levels up (" .. tostring(lowest) .. ")"
+					)
+					check(
+						r.foeHp == H.hpMult and math.abs((r.partyHp or 0) - H.hpMult) < 1e-6,
+						name .. ": robots get the Heroic health (solo: x" .. tostring(r.partyHp) .. ")"
+					)
+					local twins = true
+					for _, e in r.twinMults or {} do
+						twins = twins and e >= H.hpMult - 1e-6
+					end
+					check(twins, name .. ": evil twins get it too")
+					check(r.asked == 0, name .. ": no choice card on Heroic")
+					for i, o in r.picksBefore do
+						check(r.story.choices[i] == o, name .. ": choice " .. i .. " keeps its first pick")
+					end
+				end
+			end
+		end
+	end)
+
+	test("Missions walk: Heroic is refused before Act 3 is done", function()
+		if not placePath then
+			return
+		end
+		local r = walk(3, "hero", 1, 1, nil, false)
+		check(r.finished, "a normal replay still plays")
+		local W = boot()
+		local Config = W.Config
+		local player, story = newPlayer(W, "hero", 20)
+		for k = 1, 10 do
+			W.StoryPlan.clear(story, k)
+		end
+		local ok, why = W.Mission.enter(player, 3, true)
+		check(not ok and why == "heroic", "Heroic needs Act 3 cleared (" .. tostring(why) .. ")")
+		for k = 11, #Config.Story.missions do
+			W.StoryPlan.clear(story, k)
+		end
+		local ok2 = W.Mission.enter(player, 3, true)
+		check(ok2, "and opens once it is")
 	end)
 
 	test("Missions walk: LEAVE with the choice card up sends the hero home", function()

@@ -1,6 +1,7 @@
 {
   "aliases": {
     "LodestarGiver": "lodestar",
+    "NightOwlRelay": "patch",
     "PatchRelay": "patch",
     "vanta": "Vanta"
   },

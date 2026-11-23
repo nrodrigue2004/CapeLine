@@ -20,6 +20,7 @@ local StoryPlan = require(Shared:WaitForChild("StoryPlan"))
 local GearMath = require(Shared:WaitForChild("GearMath"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
+local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 local RunService = game:GetService("RunService")
 
 local DataService = require(script.Parent.DataService)
@@ -256,6 +257,9 @@ function StoryService.send(player: Player)
 		perks = story.perks,
 		rep = c.rep,
 		states = states,
+		-- Heroic replays (2026-11-22): open once Act 3 is cleared; the missions cleared on Heroic (bits)
+		heroicOpen = HeroicRules.storyOpen(Config, story) or nil,
+		heroic = story.heroic or 0,
 		-- lore step 10: every side quest chain this hero can see, with its state and step
 		sq = SideQuestPlan.journal(
 			Config,
