@@ -159,6 +159,8 @@ function SetPieceMeshes.rig(model: Model, meshes: { MeshPart })
 		p:SetAttribute("Offset", base:ToObjectSpace(p.CFrame))
 	end
 	CollectionService:AddTag(model, "DriveRig")
+	-- car surfing (EL 879, 2026-11-23): a Swing hero may ride its roof (RideService, Controllers.RideClient)
+	CollectionService:AddTag(model, Config.Move.feel.surf.tag)
 end
 
 -- The turn of a placement about up

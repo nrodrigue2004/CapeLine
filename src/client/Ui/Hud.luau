@@ -1225,6 +1225,66 @@ function Hud.init()
 				end
 			end
 		end
+		-- the heat meter (Searing Gaze, 2026-11-23; Config.Combat.sweep.heat): a bar up the side of its button that
+		-- fills while the beam is on and cools after; past three quarters it turns red, and an overheat flashes it
+		-- and reads HOT until the lockout ends (touch and keys alike: it sits on the skill's own button)
+		local heat, locked = CombatClient.heatState()
+		for i, action in SLOT_ACTIONS do
+			local entry = buttons[action]
+			local row = entry and skills[i] and A[skills[i]]
+			local bar = entry and entry.button:FindFirstChild("HeatBar") :: Frame?
+			local want = row ~= nil and row.sweep == "heat" and (heat > 0.01 or locked)
+			if entry and want and not bar then
+				local f = Instance.new("Frame")
+				f.Name = "HeatBar"
+				f.BorderSizePixel = 0
+				f.AnchorPoint = Vector2.new(1, 1)
+				f.Position = UDim2.new(0, -4, 1, 0)
+				f.Size = UDim2.new(0, 8, 1, 0)
+				f.BackgroundColor3 = Color3.fromRGB(40, 30, 30)
+				f.BackgroundTransparency = 0.3
+				f.ZIndex = 3
+				Kit.round(f, 4)
+				local fillBar = Instance.new("Frame")
+				fillBar.Name = "Fill"
+				fillBar.BorderSizePixel = 0
+				fillBar.AnchorPoint = Vector2.new(0, 1)
+				fillBar.Position = UDim2.fromScale(0, 1)
+				fillBar.ZIndex = 4
+				Kit.round(fillBar, 4)
+				fillBar.Parent = f
+				local tag = Instance.new("TextLabel")
+				tag.Name = "Hot"
+				tag.BackgroundTransparency = 1
+				tag.AnchorPoint = Vector2.new(0.5, 1)
+				tag.Position = UDim2.new(0.5, 0, 0, -2)
+				tag.Size = UDim2.fromOffset(40, 14)
+				tag.Font = Enum.Font.GothamBlack
+				tag.TextScaled = true
+				tag.Text = "HOT"
+				tag.TextColor3 = Color3.fromRGB(255, 80, 50)
+				tag.ZIndex = 5
+				tag.Parent = f
+				f.Parent = entry.button
+				bar = f
+			end
+			if bar then
+				bar.Visible = want
+				local fillBar = bar:FindFirstChild("Fill") :: Frame?
+				local tag = bar:FindFirstChild("Hot") :: TextLabel?
+				if fillBar then
+					fillBar.Size = UDim2.fromScale(1, math.clamp(heat, 0, 1))
+					local flash = locked and (os.clock() * 6) % 2 < 1
+					fillBar.BackgroundColor3 = if flash
+						then Color3.fromRGB(255, 255, 255)
+						elseif locked or heat > 0.75 then Color3.fromRGB(255, 60, 40)
+						else Color3.fromRGB(255, 160, 50)
+				end
+				if tag then
+					tag.Visible = locked
+				end
+			end
+		end
 		-- lock-on: the LOCK button while the setting is on (PC uses middle mouse and Tab), lit while locked
 		local lockBtn = buttons.Lock
 		if lockBtn then

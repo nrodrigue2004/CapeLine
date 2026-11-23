@@ -222,6 +222,10 @@ local function displayMode(): string
 	if mode == "poleSwing" and MoveController.poleLeft then
 		return "poleSwingL"
 	end
+	-- the hero carry (EL 879, Controllers.RideClient): flying with a squadmate held under the arms
+	if mode == "fly" and MoveController.carrying then
+		return "carrying"
+	end
 	if mode == "ground" then
 		local r = rigs[player]
 		local hum = r and r.hum
@@ -353,14 +357,24 @@ function HeroAnimator.cast(p: Player?, row: any, step: number?)
 		end
 	end
 	local clip = HeroAnim.castClip(row, familyOf(row), s)
-	if EyeBeams.uses(Config, p:GetAttribute("BeamFrom"), row) then
+	if EyeBeams.uses(Config, p:GetAttribute("BeamFrom"), row) and not row.sweep then
 		clip = EyeBeams.clip(row) -- eye beams (2026-11-21): the head-forward stare, not the hand pose
 	end
 	local dur = nil
 	if row.channel and HeroAnim.loops(clip) then
 		dur = (row.channel or 1) * (row.tick or 0.25)
+	elseif row.sweep and HeroAnim.loops(clip) then
+		dur = row.hold or 3 -- a held beam or breath (2026-11-23): held until it stops (HeroAnimator.stopAction)
 	end
 	HeroAnimator.play(p, clip, dur)
+end
+
+-- End the action clip a hero plays now (a held beam or breath stopped early), back to the travel pose
+function HeroAnimator.stopAction(p: Player?)
+	local r = p and rigs[p]
+	if r then
+		r.action = nil
+	end
 end
 
 -- a grabbed robot swung as a weapon (pt-combat): step 1, 2, 3... alternates the swing and the backhand;

@@ -163,7 +163,8 @@ local function groundAt(at: Vector3): (string?, Vector3?, BasePart?)
 		return nil, nil
 	end
 	if hit.Instance == Workspace.Terrain then
-		if hit.Material == Enum.Material.Water then
+		-- (Terrain Ice is only ever Rime Breath's frozen water sheet, 2026-11-23: never dug, it turns back to water)
+		if hit.Material == Enum.Material.Water or hit.Material == Enum.Material.Ice then
 			return "water", hit.Position
 		end
 		return "terrain", hit.Position

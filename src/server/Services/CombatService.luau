@@ -55,6 +55,7 @@ local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- the Magnetism
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- the Energy path (Elemental, 2026-11-21)
 local GaleRules = require(Shared:WaitForChild("GaleRules")) -- the Gale path (Elemental, 2026-11-23)
 local MimicRules = require(Shared:WaitForChild("MimicRules")) -- the Mimic path (Shapeshifter, 2026-11-21)
+local SweepRules = require(Shared:WaitForChild("SweepRules")) -- held beams and breaths (2026-11-23, EL 886)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local HeroService = require(script.Parent.HeroService)
@@ -162,6 +163,19 @@ local partsFolder: Folder
 local PVP_BASE = HeroService.PVP_BASE
 -- Weak Spot (Marksman, the Rogue rework 2026-11-21): robot id -> the hero whose hits on it crit (Shared.RogueRules)
 local weakSpots: { [number]: RogueRules.Mark } = {}
+-- Held beams and breaths (Searing Gaze, Rime Breath; 2026-11-23, Everything Left 886; Shared.SweepRules): robots set
+-- alight by a beam, robots frozen solid by a breath (a hard hit shatters them), the ice patches and frozen water
+-- sheets alive now, and the server's own cap on what beams may break a second
+local SW = Config.Combat.sweep
+local burns: { [number]: { hero: any, eff: any, num: number, untilT: number, nextAt: number } } = {}
+local frozen: { [number]: { untilT: number, shatter: number, hero: any, num: number } } = {}
+local icePatches: { { x: number, y: number, z: number, hero: any, untilT: number, size: number } } = {}
+local waterSheets: { { x: number, z: number, hero: any, untilT: number, region: Region3? } } = {}
+local sweepBucket = SweepRules.newBucket(0, SW.struct.serverPerSecond)
+local SWEEP_END = -5 -- r.x on a held beam's or breath's END record: it stopped (released, done or cut off)
+local OVERHEAT_MARK = -6 -- ... the eyes overheated (the caster's device locks the power and shows the meter)
+local FREEZE_MARK = -7 -- r.x on an END record: robot r.fz froze solid for r.dur s (devices draw the ice shell)
+local SHATTER_MARK = -8 -- r.x on an END record: robot r.fz's ice shattered at r.c (shards, iceShatter)
 
 -- What this hero's abilities can hit: robots and targets, plus flagged heroes when it may fight them
 local function cands(hero: any): { any }
@@ -723,6 +737,15 @@ local function applyHit(
 		dmg *= 1 + rust.value -- Rust of Ages: the aged armour gives
 	end
 	dmg *= SoundRules.exposeMult(exposed, cand.id, os.clock()) -- Echo Pulse: found robots take more
+	local ice = frozen[cand.id]
+	if ice and SweepRules.shatters(ice.untilT, os.clock(), coeff, SW.chill.shatterMin, r.k == K.TICK) then
+		-- Rime Breath (2026-11-23): a hard hit on a robot frozen solid shatters its ice for a bonus share of the hit
+		dmg += SweepRules.shatterBonus(dmg, ice.shatter)
+		frozen[cand.id] = nil
+		local at = Vector3.new(cand.x, cand.y, cand.z)
+		local sr = record(hero, ice.num, 0, K.END, at, Vector3.new(0, 1, 0)) -- the hitter's (its camera punch)
+		sr.c, sr.r, sr.x, sr.fz = at, 4, SHATTER_MARK, cand.id
+	end
 	-- Magnetism: a stripped robot's endoskeleton takes more, and metal moves bite harder on machines (never players:
 	-- pvpHit above takes the plain hit)
 	dmg *= MagnetRules.stripMult(stripped, cand.id, os.clock()) * MagnetRules.metalMult(eff, true)
@@ -2484,6 +2507,14 @@ function CombatService.use(
 	if aim.Magnitude < 0.5 then
 		return false
 	end
+	local sweepKind = SweepRules.kind(row)
+	if sweepKind == "heat" then
+		-- Searing Gaze (2026-11-23): not while the eyes are locked out or too hot (the meter, Config.Combat.sweep.heat)
+		hero.heat = hero.heat or SweepRules.newHeat(now)
+		if not SweepRules.canStart(SW.heat, hero.heat, now) then
+			return false
+		end
+	end
 	local dir = aim.Unit
 	local root = MoveGuard.rewound(hero, latency)
 	if not root then
@@ -2592,6 +2623,9 @@ function CombatService.use(
 		AbilityRules.afterUse(hero.recast, row.id, eff, now, full)
 	)
 	hero.channel = nil -- any new use ends a channel
+	if hero.sweep then
+		CombatService.endSweep(hero, false) -- and a held beam or breath
+	end
 	hero.lastCast = now
 	if row.slot == "skill" and not row.weapon then
 		-- Echo Shot (Mimic): allies near remember this skill as an echo (its kind of hit and this path's colours)
@@ -2612,6 +2646,9 @@ function CombatService.use(
 		if math.random() < Config.Analytics.castSample then
 			Analytics.event(hero.player, "skill_cast", 1, { row.id, slot })
 		end
+	end
+	if sweepKind then
+		return CombatService.startSweep(hero, eff, num, seq, root, dir, sweepKind)
 	end
 	local origin = castOrigin(hero, row, root, dir)
 	if eff.cast and eff.cast > 0 then
@@ -2671,6 +2708,428 @@ end
 ---------------------------------------------------------------------------
 -- Ticking: channels, fields, timers
 ---------------------------------------------------------------------------
+
+---------------------------------------------------------------------------
+-- Held beams and breaths (nate 2026-11-23, Everything Left 886; Abilities `sweep`, Shared.SweepRules,
+-- Config.Combat.sweep). Searing Gaze pours a beam from the eyes, Rime Breath a cone of frost from the mouth. The
+-- key down starts one (CombatService.use), the caster's camera steers it (CombatAim, turned at most turnRate a
+-- second), the key up (CombatCancel), its `hold`, a stun, a block, a new cast or (the beam) an overheat ends it.
+-- Every tick is the server's: hits from the hero's own position now, burns, freezes, shatters (applyHit), wall cuts
+-- and ground marks (BuildingService.hit, capped a second per hero and on the server), ice patches and frozen water
+-- (capped per hero and on the server, timed, put back). Devices draw from the records: CAST (r.sw, r.dur), a TICK
+-- every tick with the beam's direction and end (r.e; sent within the result radius even with no hits), END marks.
+---------------------------------------------------------------------------
+
+-- Where it leaves from: the eyes (the beam) or the mouth just under them (the breath), on the body's scale
+local function sweepOrigin(hero: any, eff: any, root: Vector3, dir: Vector3): Vector3
+	local scale = bodyScale(hero)
+	local x, y, z = EyeBeams.origin(Config, true, root.X, root.Y, root.Z, dir.X, dir.Z, scale)
+	if eff.sweep == "frost" then
+		x, y, z = SweepRules.mouth(x, y, z, SW.mouthDrop, scale, Config.Combat.eyeBeam.maxScale)
+	end
+	return Vector3.new(x, y, z)
+end
+
+local function sweepRecord(hero: any, s: any, kind: number, origin: Vector3, dir: Vector3): any
+	local r = record(hero, s.num, s.seq, kind, origin, dir)
+	r.sw = 1
+	return r
+end
+
+-- End the hero's held beam or breath (overheat: the eyes overheated, the power locks out)
+function CombatService.endSweep(hero: any, overheat: boolean?)
+	local s = hero.sweep
+	if not s then
+		return
+	end
+	hero.sweep = nil
+	local now = os.clock()
+	if s.kind == "heat" and hero.heat then
+		if overheat then
+			SweepRules.overheat(SW.heat, hero.heat, now)
+			-- the power waits out the lockout (the caster's device does the same from the END mark)
+			if Cooldowns.left(hero.cooldowns, s.eff.id, now) < SW.heat.lockout then
+				Cooldowns.start(hero.cooldowns, s.eff.id, now, SW.heat.lockout)
+			end
+		else
+			SweepRules.setOn(SW.heat, hero.heat, false, now)
+		end
+	end
+	local pos = HeroService.position(hero)
+	local r =
+		sweepRecord(hero, s, K.END, if pos then sweepOrigin(hero, s.eff, pos, s.dir) else Vector3.zero, s.dir)
+	r.x = if overheat then OVERHEAT_MARK else SWEEP_END
+end
+
+function CombatService.startSweep(
+	hero: any,
+	eff: any,
+	num: number,
+	seq: number,
+	root: Vector3,
+	dir: Vector3,
+	kind: string
+): boolean
+	local now = os.clock()
+	if hero.sweep then
+		CombatService.endSweep(hero, false)
+	end
+	local hold = eff.hold or 3
+	if kind == "heat" then
+		local h = hero.heat or SweepRules.newHeat(now)
+		hero.heat = h
+		SweepRules.setOn(SW.heat, h, true, now)
+		hold = math.min(hold, SweepRules.timeLeft(SW.heat, h.v) + 0.05)
+	end
+	hero.sweep = {
+		kind = kind,
+		eff = eff,
+		num = num,
+		seq = seq,
+		dir = dir,
+		want = dir,
+		untilT = now + hold,
+		nextAt = now,
+		last = now,
+		ticks = 0,
+		hits = 0,
+		structAt = 0,
+		iceAt = 0,
+		waterAt = 0,
+		chill = {},
+		bucket = SweepRules.newBucket(now, SW.struct.perSecond),
+	}
+	local origin = sweepOrigin(hero, eff, root, dir)
+	local r = sweepRecord(hero, hero.sweep, K.CAST, origin, dir)
+	r.dur = hold
+	return true
+end
+
+-- The caster's camera steers it (CombatAim): where it turns toward; the turn itself is capped in stepSweeps
+function CombatService.steerSweep(hero: any, seq: number, aim: Vector3)
+	local s = hero.sweep
+	if s and s.seq == seq and aim.Magnitude > 0.5 then
+		s.want = aim.Unit
+	end
+end
+
+local function countOf(list: { any }, hero: any): number
+	local n = 0
+	for _, e in list do
+		if e.hero == hero then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function dropEntry(list: { any }, entry: any)
+	local i = table.find(list, entry)
+	if i then
+		table.remove(list, i)
+	end
+end
+
+local WATER_PARTS = { water = true, sea = true }
+
+-- Rime Breath on open water: a walkable frozen sheet at the surface (Terrain water turns to Ice in a small slab and
+-- back; a pool's or the sea's part gets an ice sheet on top), capped and timed
+local function freezeWater(hero: any, hit: RaycastResult)
+	local W = SW.water
+	local p = hit.Position
+	if
+		not SweepRules.room(countOf(waterSheets, hero), #waterSheets, W.perHero, W.max)
+		or not SweepRules.spotFree(waterSheets, p.X, p.Z, W.gap)
+	then
+		return
+	end
+	local entry = { x = p.X, z = p.Z, hero = hero, untilT = os.clock() + W.life, region = nil :: Region3? }
+	if hit.Instance == Workspace.Terrain then
+		local x0, y0, z0, x1, y1, z1 = SweepRules.sheetRegion(p.X, p.Y, p.Z, W.size, W.depth)
+		local region = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x1, y1, z1))
+		local ok = pcall(function()
+			Workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.Water, Enum.Material.Ice)
+		end)
+		if not ok then
+			return
+		end
+		entry.region = region
+	else
+		icePart(Vector3.new(W.size, 0.8, W.size), CFrame.new(p.X, p.Y + 0.3, p.Z), W.life, true, "sheet")
+	end
+	table.insert(waterSheets, entry)
+	after(W.life, function()
+		dropEntry(waterSheets, entry)
+		local region = entry.region
+		if region then
+			pcall(function()
+				Workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.Ice, Enum.Material.Water)
+			end)
+		end
+	end)
+end
+
+-- Rime Breath on the ground: a slippery ice patch where it lands (heroes slide on it, robots on it slow)
+local function icePatch(hero: any, hit: RaycastResult)
+	local I = SW.ice
+	local p = hit.Position
+	if
+		hit.Normal.Y < 0.6
+		or not SweepRules.room(countOf(icePatches, hero), #icePatches, I.perHero, I.max)
+		or not SweepRules.spotFree(icePatches, p.X, p.Z, I.gap)
+	then
+		return
+	end
+	local part =
+		icePart(Vector3.new(I.size, 0.2, I.size), CFrame.new(p.X, p.Y + 0.1, p.Z), I.life, true, "patch")
+	part.CustomPhysicalProperties = PhysicalProperties.new(0.9, 0.02, 0, 100, 1)
+	part.Transparency = 0.35
+	local entry = { x = p.X, y = p.Y, z = p.Z, hero = hero, untilT = os.clock() + I.life, size = I.size }
+	table.insert(icePatches, entry)
+	after(I.life, function()
+		dropEntry(icePatches, entry)
+	end)
+end
+
+-- Freeze one robot solid (a breath kept on it): stopped (a stun), an ice shell on every device; bosses that shrug
+-- off a stun never freeze
+local function freezeRobot(hero: any, s: any, id: number, c: any)
+	local eff = s.eff
+	if id > PVP_BASE or not EnemyService.get(id) then
+		return
+	end
+	local n = 0
+	for _, f in frozen do
+		if f.hero == hero then
+			n += 1
+		end
+	end
+	if n >= SW.chill.frozenMax then
+		return
+	end
+	local dur = EnemyService.applyStatus(id, "stun", (eff.freezeDur or 3) * ccMult(hero), { src = hero.id })
+	if dur <= 0 then
+		return
+	end
+	local now = os.clock()
+	frozen[id] = { untilT = now + dur, shatter = eff.shatter or 1, hero = hero, num = s.num }
+	burns[id] = nil -- the ice puts the fire out
+	local at = Vector3.new(c.x, c.y, c.z)
+	local r = record(hero, s.num, s.seq, K.END, at, Vector3.new(0, 1, 0))
+	r.c, r.r, r.x, r.fz, r.dur = at, 3, FREEZE_MARK, id, dur
+end
+
+local function tickHeat(hero: any, s: any, origin: Vector3, now: number)
+	local eff = s.eff
+	local dir = s.dir
+	-- the beam stops on the first wall, and on the ground or Terrain it reaches
+	local d = world.rayDist(origin.X, origin.Y, origin.Z, dir.X, dir.Y, dir.Z, eff.range)
+	local tip = origin + dir * d
+	local ground = landPoint(origin, tip)
+	if (ground - origin).Magnitude < d - 0.05 then
+		tip = ground -- the ground (or Terrain) comes first
+	end
+	local r = sweepRecord(hero, s, K.TICK, origin, dir)
+	r.e = tip
+	local list = HitQuery.capsule(
+		origin.X,
+		origin.Y,
+		origin.Z,
+		tip.X,
+		tip.Y,
+		tip.Z,
+		(eff.width or 2.5) + 1,
+		cands(hero)
+	)
+	local B = SW.burn
+	local burning = 0
+	for _, b in burns do
+		if b.hero == hero then
+			burning += 1
+		end
+	end
+	for _, c in list do
+		applyHit(hero, eff, r, c, eff.coeff, true, origin, nil, true)
+		s.hits += 1
+		if c.id < PVP_BASE and (eff.burn or 0) > 0 and EnemyService.get(c.id) then
+			local b = burns[c.id]
+			if b then
+				b.untilT = now + eff.burn
+			elseif burning < B.max then
+				burning += 1
+				burns[c.id] =
+					{ hero = hero, eff = eff, num = s.num, untilT = now + eff.burn, nextAt = now + B.every }
+			end
+			frozen[c.id] = nil -- the heat melts any ice
+		end
+	end
+	-- the cut: the beam's end on a wall or the ground, every structEvery s, inside the caps
+	local reached = (tip - origin).Magnitude < eff.range - 0.5
+	if
+		reached
+		and now >= s.structAt
+		and not FlagService.safe(hero)
+		and hero.scene ~= "creator"
+		and SweepRules.budget(s.bucket, now, SW.struct.perSecond)
+		and SweepRules.budget(sweepBucket, now, SW.struct.serverPerSecond)
+	then
+		s.structAt = now + (eff.structEvery or 0.4)
+		local back = tip - dir * 0.3 -- just in front of the face it burns
+		BuildingService.hit(back, SW.struct.radius, math.floor(eff.tickStruct or 0), 2, hero.phase)
+		r.c = back -- devices: the scorch and the melting glow
+	end
+end
+
+local function tickFrost(hero: any, s: any, origin: Vector3, now: number)
+	local eff = s.eff
+	local dir = s.dir
+	local r = sweepRecord(hero, s, K.TICK, origin, dir)
+	r.e = origin + dir * eff.range
+	local list = HitQuery.coneAll(
+		origin.X,
+		origin.Y,
+		origin.Z,
+		dir.X,
+		dir.Y,
+		dir.Z,
+		eff.range + SW.reachSlack,
+		eff.cone or 40,
+		cands(hero),
+		world.los,
+		eff.maxTargets
+	)
+	local seen = {}
+	for _, c in list do
+		applyHit(hero, eff, r, c, eff.coeff, true, origin)
+		s.hits += 1
+		seen[c.id] = true
+		if c.id < PVP_BASE and not frozen[c.id] then
+			local _, solid = SweepRules.chill(s.chill, c.id, eff.tick, eff.freezeAt or 1.25)
+			if solid then
+				freezeRobot(hero, s, c.id, c)
+			end
+		end
+	end
+	SweepRules.fade(s.chill, seen, eff.tick, SW.chill.fade)
+	-- the ground and the water it reaches: along the breath, or tipped down by half the cone when that meets nothing
+	local iceDue = now >= s.iceAt
+	local waterDue = now >= s.waterAt
+	if (iceDue or waterDue) and not FlagService.safe(hero) and hero.scene ~= "creator" then
+		local hit = Workspace:Raycast(origin, dir * eff.range, groundParams)
+		if not hit then
+			local f = flatDir(dir)
+			local tilt = math.rad((eff.cone or 40) / 2)
+			local down = (dir * math.cos(tilt) - Vector3.new(0, math.sin(tilt), 0) + f * 0.001).Unit
+			hit = Workspace:Raycast(origin, down * eff.range, groundParams)
+		end
+		if hit then
+			local water = (hit.Instance == Workspace.Terrain and hit.Material == Enum.Material.Water)
+				or (hit.Instance:IsA("BasePart") and WATER_PARTS[hit.Instance.Name] == true)
+			if water and waterDue then
+				s.waterAt = now + SW.water.every
+				freezeWater(hero, hit)
+				r.c = hit.Position
+			elseif not water and iceDue then
+				s.iceAt = now + SW.ice.every
+				icePatch(hero, hit)
+				r.c = hit.Position
+			end
+		end
+	end
+end
+
+local burnAt = 0
+local patchAt = 0
+local function stepSweeps(now: number)
+	for _, hero in HeroService.all() do
+		local s = hero.sweep
+		if not s then
+			continue
+		end
+		local pos = HeroService.position(hero)
+		if
+			not hero.alive
+			or not pos
+			or now >= s.untilT
+			or HeroService.disabled(hero)
+			or BlockService.blocking(hero)
+			or hero.carry
+		then
+			CombatService.endSweep(hero, false)
+			continue
+		end
+		if
+			s.kind == "heat" and SweepRules.overheated(SW.heat, SweepRules.heatAt(SW.heat, hero.heat, now))
+		then
+			CombatService.endSweep(hero, true)
+			continue
+		end
+		local dt = now - s.last
+		s.last = now
+		local x, y, z =
+			SweepRules.turn(s.dir.X, s.dir.Y, s.dir.Z, s.want.X, s.want.Y, s.want.Z, SW.turnRate * dt)
+		s.dir = Vector3.new(x, y, z)
+		if now < s.nextAt then
+			continue
+		end
+		local tick = s.eff.tick or 0.25
+		s.nextAt = math.max(s.nextAt + tick, now + tick * 0.5)
+		s.ticks += 1
+		local origin = sweepOrigin(hero, s.eff, pos, s.dir)
+		if s.kind == "heat" then
+			tickHeat(hero, s, origin, now)
+		else
+			tickFrost(hero, s, origin, now)
+		end
+		if s.ticks % math.max(1, math.floor(1 / tick + 0.5)) == 0 then
+			gainFor(hero, s.eff, s.hits) -- the meter fills like one skill hit a second per robot it touched
+			s.hits = 0
+		end
+	end
+	if now >= burnAt then
+		-- robots set alight: a burn tick every `every` s while they burn (one record per burning robot)
+		burnAt = now + 0.1
+		for id, b in burns do
+			if now >= b.untilT or not b.hero.alive or not EnemyService.alive(id) then
+				burns[id] = nil
+			elseif now >= b.nextAt then
+				b.nextAt = now + SW.burn.every
+				local c = candOf(id)
+				if c then
+					local at = Vector3.new(c.x, c.y, c.z)
+					local r = record(b.hero, b.num, 0, K.TICK, at, Vector3.new(0, 1, 0))
+					r.bn = 1 -- devices: a lick of flame on it
+					applyHit(
+						b.hero,
+						b.eff,
+						r,
+						c,
+						(b.eff.burnCoeff or 0) * SW.burn.every,
+						false,
+						at,
+						nil,
+						true
+					)
+				end
+			end
+		end
+		for id, f in frozen do
+			if now >= f.untilT then
+				frozen[id] = nil
+			end
+		end
+	end
+	if now >= patchAt and #icePatches > 0 then
+		-- robots on an ice patch slip and slow
+		patchAt = now + 0.5
+		for _, p in icePatches do
+			local at = Vector3.new(p.x, p.y + 2.5, p.z)
+			for _, e in EnemyService.near(at, p.size * 0.6, EnemyService.soloKey(p.hero)) do
+				EnemyService.applyStatus(e.id, "slow", 0.6, { value = SW.ice.slow, src = p.hero.id })
+			end
+		end
+	end
+end
 
 local function stepChannels(now: number)
 	for _, hero in HeroService.all() do
@@ -3046,7 +3505,7 @@ local function flush()
 					continue
 				end
 				-- ticks with no hits are only for the caster's own numbers; skip them for others
-				if r.k == K.TICK and #r.h == 0 then
+				if r.k == K.TICK and #r.h == 0 and not r.sw then
 					continue
 				end
 				local d = r.o - root.Position
@@ -3327,6 +3786,16 @@ function CombatService.init()
 		if hero and hero.channel and hero.channel.seq == seq then
 			hero.channel = nil
 		end
+		if hero and hero.sweep and hero.sweep.seq == seq then
+			CombatService.endSweep(hero, false) -- a held beam or breath: the key came up
+		end
+	end)
+	-- a held beam or breath follows the caster's camera (Config.Combat.sweep.aimRate a second at most)
+	Net.on("CombatAim", function(player, seq: number, aim: Vector3)
+		local hero = HeroService.get(player)
+		if hero then
+			CombatService.steerSweep(hero, seq, aim)
+		end
 	end)
 	HeroService.Parried:Connect(riposte)
 	HeroService.Reflected:Connect(function(hero: any, enemyId: number, amount: number)
@@ -3337,6 +3806,7 @@ function CombatService.init()
 	end)
 	HeroService.Defeated:Connect(function(hero)
 		hero.channel = nil
+		CombatService.endSweep(hero, false)
 	end)
 	-- a hero who leaves takes their fields, links, raft and pound timer along (nothing ticks for a gone hero)
 	HeroService.Removed:Connect(function(hero)
@@ -3352,6 +3822,17 @@ function CombatService.init()
 		end
 		raftUntil[hero.id] = nil
 		poundAt[hero.id] = nil
+		hero.sweep = nil
+		for id, b in burns do
+			if b.hero == hero then
+				burns[id] = nil
+			end
+		end
+		for id, f in frozen do
+			if f.hero == hero then
+				frozen[id] = nil
+			end
+		end
 	end)
 	PerfMonitor.watch("fields", function()
 		return #fields
@@ -3361,6 +3842,7 @@ function CombatService.init()
 		local t0 = os.clock()
 		stepTimers(t0)
 		stepChannels(t0)
+		stepSweeps(t0)
 		stepFields(t0)
 		stepTrails(t0)
 		sweepStale(t0)

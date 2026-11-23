@@ -48,6 +48,11 @@
 --   poleSwing  Acrobat: past a lamp post or pole (tagged Config.Move.feel.pole.tag) with Leap held swings round it
 --              and flings out
 -- Fx.FeelFx draws and sounds them from the Feel signal; HeroAnimator poses them (Shared.FeelAnim).
+-- Car and tram surfing and the hero carry (nate 2026-11-23, Everything Left 879; Controllers.RideClient, Shared.RideMath):
+--   follow(at, mode) hands the body to RideClient: every frame it stands at at()'s pose with its velocity (a roof:
+--   `surf` standing or `surfLow` crouched; under a flying squadmate: `carried`), until at() gives nil or unfollow(v)
+--   drops it into the air at v. rideInput takes Leap, Down and Grab first while it lasts; rideHint names the touch
+--   buttons. carrying: this hero holds a squadmate (HeroAnimator's `carrying` pose over the flight).
 -- Travel powers (CombatClient): `ride` for `duration` at a server-allowed speed (air, surf or rail), and
 -- `launch` arcs. A Weightless (zeroG) buff lets any hero fly while it lasts. Underwater the Humanoid swims at
 -- the mobility's swim speed.
@@ -128,6 +133,12 @@ MoveController.feelPose = ""
 MoveController.feelPoseUntil = 0
 MoveController.poleLeft = false
 MoveController.feelHint = { leap = nil :: string?, down = nil :: string? }
+-- surfing and the carry (Controllers.RideClient): the input it takes first, its button words, holding a squadmate,
+-- and the follow ending (any way: unfollow, a pull-back, a dash, a knock, dying)
+MoveController.rideInput = nil :: ((action: string, down: boolean) -> boolean)?
+MoveController.rideHint = { leap = nil :: string?, down = nil :: string? }
+MoveController.carrying = false
+MoveController.Unfollowed = Signal.new()
 -- the swing's pose state, updated in place every frame (no new tables): state "none", "shoot" (the line flying
 -- out), "swing", "release" (just let go) or "zip"; phase: SwingMath.phase (-1 high behind, 0 bottom, +1 level
 -- ahead); speed: share of the swing's top speed; anchor: where the line hangs (nil: none); shotAt: os.clock() of
@@ -267,6 +278,8 @@ local fs = {
 	poleTan = Vector3.zero,
 	polePart = nil :: BasePart?, -- the nearest pole in reach found by the last search
 	hintAt = 0,
+	-- surfing and the carry (EL 879): the pose the body follows now and its mode
+	follow = nil :: { at: (number) -> (CFrame?, Vector3?), mode: string }?,
 }
 -- the feel moves' functions (below, before the frame step)
 local feel = {}
@@ -583,6 +596,7 @@ function MoveController.dash(dir: Vector3, distance: number, time: number, steer
 	if not root or trip or dir.Magnitude < 0.1 then
 		return
 	end
+	MoveController.unfollow() -- (off a roof or out of a carry first)
 	dashSteer = steer == true -- a travel power's dash steers with the stick (a move's exit or a drop never does)
 	local mode = MoveController.mode
 	zipping = false
@@ -601,6 +615,7 @@ function MoveController.arcTo(target: Vector3, time: number, height: number)
 	if not root or trip then
 		return
 	end
+	MoveController.unfollow() -- (a knock or a launch takes the body off a roof or out of a carry)
 	local mode = MoveController.mode
 	if mode == "ground" or mode == "charge" then
 		enterAir(Vector3.zero)
@@ -610,6 +625,72 @@ function MoveController.arcTo(target: Vector3, time: number, height: number)
 	arc = { from = root.Position, to = target, start = os.clock(), time = time, height = height }
 	dashUntil = os.clock() + time
 	setMode("dash")
+end
+
+-- Car and tram surfing and the carry (EL 879, Controllers.RideClient): the body follows at(dt) (the root's pose and
+-- its velocity) in `mode` until at() gives nil or unfollow; returns whether it took the body
+function MoveController.follow(at: (number) -> (CFrame?, Vector3?), mode: string): boolean
+	if not root or not hum or hum.Health <= 0 or trip or held() or downed() then
+		return false
+	end
+	if MoveController.mode == "swing" then
+		feel.dropLine()
+	end
+	enterAir(vel)
+	arc, ride = nil, nil
+	MoveController.autoTarget = nil
+	setBoost(false)
+	fs.follow = { at = at, mode = mode }
+	setMode(mode)
+	return true
+end
+
+function MoveController.following(): string?
+	return if fs.follow then fs.follow.mode else nil
+end
+
+-- the follow's mode now (standing or crouched on a roof)
+function MoveController.followMode(mode: string)
+	if fs.follow and fs.follow.mode ~= mode then
+		fs.follow.mode = mode
+		setMode(mode)
+	end
+end
+
+-- off what the body followed, into the air at v (nil: the velocity it had)
+function MoveController.unfollow(v: Vector3?)
+	if not fs.follow then
+		return
+	end
+	fs.follow = nil
+	if root and hum and hum.Health > 0 then
+		enterAir(v or vel)
+		setMode("air")
+	end
+	MoveController.Unfollowed:Fire()
+end
+
+-- one frame of following: stand at the pose with its velocity (the physics step carries it on to the next one)
+function feel.followStep(f: { at: (number) -> (CFrame?, Vector3?), mode: string }, dt: number)
+	local cf, v = f.at(dt)
+	if not cf or held() or downed() then
+		MoveController.unfollow(v)
+		return
+	end
+	local r, lvv, o, h = root :: BasePart, lv :: LinearVelocity, ao :: AlignOrientation, hum :: Humanoid
+	h.PlatformStand = true
+	h.AutoRotate = false
+	lvv.Enabled = true
+	o.Enabled = true
+	r.CFrame = cf
+	vel = v or Vector3.zero
+	lvv.VectorVelocity = vel
+	o.CFrame = cf.Rotation
+	lastYaw = select(2, cf:ToOrientation())
+	MoveController.velocity = vel
+	if MoveController.mode ~= f.mode then
+		setMode(f.mode)
+	end
 end
 
 -- Whether the dash now is an arc (a zip, a grapple, a launch power, a guided hop): HeroAnimator poses it as one
@@ -783,6 +864,7 @@ local function dropLine()
 		Net.send("MoveLine", Vector3.zero) -- other devices stop drawing your line
 	end
 end
+feel.dropLine = dropLine -- for MoveController.follow, defined above it
 
 -- Swing: the line's reach at this level
 local function swingRange(): number
@@ -996,6 +1078,7 @@ function MoveController.ride(kind: string, speed: number, duration: number)
 	if not root or trip then
 		return
 	end
+	MoveController.unfollow()
 	local cam = Workspace.CurrentCamera.CFrame
 	local look = cam.LookVector
 	if kind ~= "air" then
@@ -1047,6 +1130,12 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 	local flying = mode == "fly"
 	local air = mode ~= "ground" and mode ~= "charge"
 	local out: { leap: string, fly: string?, boost: string?, down: string? } = { leap = "LEAP" }
+	if fs.follow then
+		-- on a roof or carried (RideClient's words: JUMP OFF, HOLD ON, LET GO)
+		local rh = MoveController.rideHint
+		out.leap, out.down = rh.leap or "LEAP", rh.down
+		return out
+	end
 	if flying then
 		out.leap, out.fly, out.boost, out.down = "UP", "LAND", "BOOST", "DOWN"
 		-- Barrel Roll on a pad or a phone: with the stick sideways, BOOST rolls
@@ -1791,6 +1880,7 @@ function MoveController.travel(at: (number) -> Vector3, time: number, upright: b
 		dropLine()
 	end
 	endPhase(os.clock()) -- (TravelClient puts the body in the same group for the trip)
+	MoveController.unfollow()
 	enterAir(Vector3.zero)
 	arc, ride = nil, nil
 	MoveController.autoTarget = nil
@@ -2443,6 +2533,10 @@ step = function(dt: number)
 	dt = math.min(dt, 1 / 20)
 	if trip then
 		travelStep(trip, dt)
+		return
+	end
+	if fs.follow then
+		feel.followStep(fs.follow, dt) -- surfing a roof or carried (RideClient)
 		return
 	end
 	local mode = MoveController.mode
@@ -3359,6 +3453,9 @@ local function onPressed(action: string)
 	if not hum or hum.Health <= 0 or held() or downed() or trip then
 		return
 	end
+	if MoveController.rideInput and MoveController.rideInput(action, true) then
+		return -- surfing or carrying took it (RideClient)
+	end
 	local mode = MoveController.mode
 	local pick = mobility()
 	local air = mode ~= "ground" and mode ~= "charge"
@@ -3648,6 +3745,9 @@ function MoveController.flyTo(target: Vector3): boolean
 end
 
 local function onReleased(action: string)
+	if MoveController.rideInput and MoveController.rideInput(action, false) then
+		return
+	end
 	if action == "Leap" and MoveController.mode == "charge" then
 		launch(math.clamp((os.clock() - chargeStart) / chargeTime(), 0, 1))
 	elseif action == "Down" and slingAt then
@@ -3690,6 +3790,8 @@ local function bind(character: Model)
 	airJumps, bounces = 0, 0
 	ride = nil
 	trip = nil
+	fs.follow = nil
+	MoveController.carrying = false
 	fs.feelKicks, fs.vaultArc, fs.pole, fs.polePart = 0, nil, nil, nil
 	fs.landAt, fs.rollTapAt, fs.bounceTapAt = -math.huge, -math.huge, -math.huge
 	dropLine()
@@ -3700,6 +3802,10 @@ local function bind(character: Model)
 		setBoost(false)
 		dropLine()
 		ride = nil
+		if fs.follow then
+			fs.follow = nil
+			MoveController.Unfollowed:Fire()
+		end
 		endPhase(os.clock())
 	end)
 end
@@ -3745,6 +3851,10 @@ function MoveController.init()
 	Net.listen("MoveCorrect", function(pos: Vector3)
 		if trip then
 			trip.hold = true -- pulled back off a flight: wait there for the landing
+		end
+		if fs.follow then
+			fs.follow = nil -- a pull-back ends a surf or a carry on this device (RideClient tells the server)
+			MoveController.Unfollowed:Fire()
 		end
 		if root then
 			root.CFrame = CFrame.new(pos) * root.CFrame.Rotation

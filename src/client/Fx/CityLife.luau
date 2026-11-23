@@ -21,6 +21,9 @@
 --   (LifePlan.uturn) and races away.
 -- * Gulls circle over the Docks' cranes (tag LifeGulls) and wheel out and up from a hero or a bang.
 -- * The Foundry's chimneys smoke (tag LifeSmoke), with a black burst after a big hit nearby.
+-- surfing (EL 879, 2026-11-23; Controllers.RideClient): a car a hero lands on is ridden (never dropped while ridden;
+--   carUnder, carPose, ride); other heroes' ridden cars (their Surf attribute "car:<look>:<paint>") are drawn under
+--   them on this device, so a car every device sees the same rider on, whatever its own traffic is doing.
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -39,6 +42,7 @@ local LifePlan = require(Shared:WaitForChild("LifePlan"))
 local SetPieceKit = require(Shared:WaitForChild("SetPieceKit"))
 local VehicleKit = require(Shared:WaitForChild("VehicleKit"))
 local DriveMath = require(Shared:WaitForChild("DriveMath"))
+local RideMath = require(Shared:WaitForChild("RideMath")) -- car surfing (EL 879)
 
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local CityProps = require(script.Parent.Parent.Controllers.CityProps)
@@ -123,7 +127,13 @@ local function heroes(): { { pos: Vector3, vel: Vector3, air: boolean } }
 	for _, p in Players:GetPlayers() do
 		local ch = p.Character
 		local root = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root and PhaseClient.seesPlayer(p) then
+		-- a car surfer rides on the roof (EL 879): no car brakes for it
+		if
+			root
+			and PhaseClient.seesPlayer(p)
+			and p:GetAttribute("Surf") == nil
+			and not (p == Players.LocalPlayer and CityLife.riding)
+		then
 			local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 			local air = hum ~= nil and hum.FloorMaterial == Enum.Material.Air
 			table.insert(out, { pos = root.Position, vel = root.AssemblyLinearVelocity, air = air })
@@ -151,6 +161,16 @@ type Car = {
 	turn: number?,
 	fleeing: number,
 	hazards: { BasePart }?,
+	-- car surfing (EL 879, 2026-11-23; Controllers.RideClient): its look and paint (indexes into Config.Life.traffic
+	-- looks and paints, so other devices draw it under the rider), its root pose this frame, its velocity and
+	-- acceleration (studs/s, studs/s^2: a hard brake or turn throws a standing rider), and whether this device's hero
+	-- rides it (then it is never dropped for distance or the budget)
+	lookIdx: number,
+	paintIdx: number,
+	root: CFrame?,
+	vel: Vector3,
+	accel: number,
+	ridden: boolean?,
 }
 local cars: { Car } = {}
 local carLooks: { string } = {}
@@ -166,6 +186,65 @@ local function laneDims(l: LifePlan.Lane, dir: number, s: number): (Vector3, num
 		return Vector3.new(s, GROUND + 0.2, l.c + off), DriveMath.yaw(dir, 0)
 	end
 	return Vector3.new(l.c - off, GROUND + 0.2, s), DriveMath.yaw(0, dir)
+end
+
+-- One traffic car's meshes in a look and paint (a model, its parts, their offsets on the root, the meshes' import
+-- turns, its wheels); nil when no mesh of the look is in. Not parented.
+local function carModel(
+	look: string,
+	key: string
+): (Model?, { BasePart }, { CFrame }, { CFrame }, { { i: number, r: number } })
+	local paint = VehicleKit.PAINT[key] or Config.City.palette[key]
+	local body = VehicleKit.BODY[look]
+	local place = {
+		look = look,
+		x = 0,
+		y = 0,
+		z = 0,
+		tint = if body and paint then { [body] = paint } else nil,
+	}
+	local m = Instance.new("Model")
+	m.Name = "LifeCar"
+	local parts: { BasePart }, offs: { CFrame }, wheels: { { i: number, r: number } } = {}, {}, {}
+	local fixes: { CFrame } = {} -- each mesh's import turn (Shared.MeshFix), put back after a wheel's roll
+	for _, mm in SetPieceKit.meshes(Config, place :: any) do
+		local src = vehicleArt and vehicleArt:FindFirstChild(mm.name, true)
+		if src and src:IsA("MeshPart") then
+			local p = MeshFix.clone(src)
+			for _, c in p:GetChildren() do
+				if mm.maps and c:IsA("SurfaceAppearance") then
+					pcall(function()
+						c.AlphaMode = Enum.AlphaMode.Overlay
+					end)
+				else
+					c:Destroy()
+				end
+			end
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.Size = Vector3.new(mm.size[1], mm.size[2], mm.size[3])
+			p.Color = Color3.fromRGB(mm.color[1], mm.color[2], mm.color[3])
+			local ok, mat = pcall(function()
+				return (Enum.Material :: any)[mm.mat]
+			end)
+			p.Material = if ok and mat then mat else Enum.Material.SmoothPlastic
+			p.Transparency = mm.alpha
+			p.Parent = m
+			table.insert(parts, p)
+			table.insert(offs, CFrame.new(mm.offset[1], mm.offset[2], mm.offset[3]))
+			table.insert(fixes, MeshFix.of(p))
+			if mm.wheel then
+				table.insert(wheels, { i = #parts, r = mm.wheel.r })
+			end
+		end
+	end
+	if #parts == 0 then
+		m:Destroy()
+		return nil, parts, offs, fixes, wheels
+	end
+	return m, parts, offs, fixes, wheels
 end
 
 local function buildCar(): Car?
@@ -193,54 +272,8 @@ local function buildCar(): Car?
 				local dir = if math.random() < 0.5 then 1 else -1
 				local look = carLooks[math.random(1, #carLooks)]
 				local key = T.paints[math.random(1, #T.paints)]
-				local paint = VehicleKit.PAINT[key] or Config.City.palette[key]
-				local body = VehicleKit.BODY[look]
-				local place = {
-					look = look,
-					x = 0,
-					y = 0,
-					z = 0,
-					tint = if body and paint then { [body] = paint } else nil,
-				}
-				local m = Instance.new("Model")
-				m.Name = "LifeCar"
-				local parts: { BasePart }, offs: { CFrame }, wheels: { { i: number, r: number } } = {}, {}, {}
-				local fixes: { CFrame } = {} -- each mesh's import turn (Shared.MeshFix), put back after a wheel's roll
-				for _, mm in SetPieceKit.meshes(Config, place :: any) do
-					local src = vehicleArt and vehicleArt:FindFirstChild(mm.name, true)
-					if src and src:IsA("MeshPart") then
-						local p = MeshFix.clone(src)
-						for _, c in p:GetChildren() do
-							if mm.maps and c:IsA("SurfaceAppearance") then
-								pcall(function()
-									c.AlphaMode = Enum.AlphaMode.Overlay
-								end)
-							else
-								c:Destroy()
-							end
-						end
-						p.Anchored = true
-						p.CanCollide = false
-						p.CanQuery = false
-						p.CanTouch = false
-						p.Size = Vector3.new(mm.size[1], mm.size[2], mm.size[3])
-						p.Color = Color3.fromRGB(mm.color[1], mm.color[2], mm.color[3])
-						local ok, mat = pcall(function()
-							return (Enum.Material :: any)[mm.mat]
-						end)
-						p.Material = if ok and mat then mat else Enum.Material.SmoothPlastic
-						p.Transparency = mm.alpha
-						p.Parent = m
-						table.insert(parts, p)
-						table.insert(offs, CFrame.new(mm.offset[1], mm.offset[2], mm.offset[3]))
-						table.insert(fixes, MeshFix.of(p))
-						if mm.wheel then
-							table.insert(wheels, { i = #parts, r = mm.wheel.r })
-						end
-					end
-				end
-				if #parts == 0 then
-					m:Destroy()
+				local m, parts, offs, fixes, wheels = carModel(look, key)
+				if not m then
 					return nil
 				end
 				m.Parent = folder
@@ -258,6 +291,10 @@ local function buildCar(): Car?
 					hold = 0,
 					honked = 0,
 					fleeing = 0,
+					lookIdx = table.find(T.looks, look) or 1,
+					paintIdx = table.find(T.paints, key) or 1,
+					vel = Vector3.zero,
+					accel = 0,
 				}
 			end
 		end
@@ -320,6 +357,10 @@ end
 local function dropCar(i: number)
 	local car = cars[i]
 	car.model:Destroy()
+	car.root = nil
+	if CityLife.riding == car then
+		CityLife.riding = nil -- (RideClient sees the car gone and drops off it)
+	end
 	table.remove(cars, i)
 end
 
@@ -524,17 +565,24 @@ local function stepCars(dt: number, now: number, list: { any })
 			car.s += car.dir * car.v * dt
 			pos, yaw = laneDims(l, car.dir, car.s)
 		end
-		if
-			car.s < l.a0 - 6
-			or car.s > l.a1 + 6
-			or (pos - f).Magnitude > B.carRadius * 1.2
-			or i > B.cars
-			or (gapAt and (pos - gapAt).Magnitude < CityLife.clearRadius)
-		then
+		-- a car this device's hero rides goes on to the end of its lane (car surfing, EL 879)
+		local far = not car.ridden
+			and (
+				(pos - f).Magnitude > B.carRadius * 1.2
+				or i > B.cars
+				or (gapAt ~= nil and (pos - gapAt).Magnitude < CityLife.clearRadius)
+			)
+		if car.s < l.a0 - 6 or car.s > l.a1 + 6 or far then
 			dropCar(i)
 			continue
 		end
 		local root = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+		if car.root and dt > 0 then
+			local v = (pos - car.root.Position) / dt
+			car.accel += ((v - car.vel).Magnitude / dt - car.accel) * math.min(1, dt * 12)
+			car.vel = v
+		end
+		car.root = root
 		car.spin += car.v * dt
 		for k, p in car.parts do
 			table.insert(bulkParts, p)
@@ -1823,12 +1871,117 @@ function CityLife.lastBang(): (Vector3, number)
 end
 
 local slowAt = 0
+---------------------------------------------------------------------------- car surfing (EL 879, 2026-11-23)
+-- Controllers.RideClient: this device's hero lands on a traffic car (carUnder), rides it (ride: it is never dropped
+-- for distance, nor brakes for its rider) and follows its pose (carPose). Other riders' cars (their Surf attribute
+-- "car:<look>:<paint>") are drawn here under them, facing their way, for as long as they ride.
+CityLife.riding = nil :: any
+
+-- The traffic car whose roof the feet at `feet` are over (Config.Move.feel.surf catch), falling at `fall`; nil none
+function CityLife.carUnder(feet: Vector3, fall: number): any?
+	local S = Config.Move.feel.surf
+	local hx, hz = S.car.size[1] / 2, S.car.size[2] / 2
+	for _, car in cars do
+		local r = car.root
+		if r and (r.Position - feet).Magnitude < 16 then
+			local l = r:PointToObjectSpace(feet)
+			if RideMath.catches(S, l.X, l.Y, l.Z, hx, hz, S.car.roof, fall) then
+				return car
+			end
+		end
+	end
+	return nil
+end
+
+-- A car's root pose now, its velocity and its acceleration (nil once it is gone)
+function CityLife.carPose(car: any): (CFrame?, Vector3, number)
+	if not car or not car.root or car.model.Parent == nil then
+		return nil, Vector3.zero, 0
+	end
+	return car.root, car.vel, car.accel
+end
+
+-- Ride a car (nil: off it again). Returns its look and paint indexes (for SurfOn).
+function CityLife.ride(car: any?): (number, number)
+	if CityLife.riding and CityLife.riding ~= car then
+		CityLife.riding.ridden = nil
+	end
+	CityLife.riding = car
+	if car then
+		car.ridden = true
+		return car.lookIdx, car.paintIdx
+	end
+	return 0, 0
+end
+
+type RiderCar = {
+	key: string,
+	model: Model,
+	parts: { BasePart },
+	offs: { CFrame },
+	fixes: { CFrame },
+	yaw: number,
+}
+local riderCars: { [Player]: RiderCar } = {}
+
+local function stepRiders()
+	local me = Players.LocalPlayer
+	local S = Config.Move.feel.surf
+	for p, rc in riderCars do
+		if p.Parent == nil or p:GetAttribute("Surf") ~= rc.key then
+			rc.model:Destroy()
+			riderCars[p] = nil
+		end
+	end
+	if not folder or #carLooks == 0 then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		local key = p:GetAttribute("Surf")
+		if p ~= me and type(key) == "string" and string.sub(key, 1, 4) == "car:" then
+			local ch = p.Character
+			local root = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root and (root.Position - focus()).Magnitude < budget().carRadius then
+				local rc = riderCars[p]
+				if not rc then
+					local li, pi = string.match(key, "^car:(%d+):(%d+)$")
+					local look = T.looks[tonumber(li) or 1] or T.looks[1]
+					if not table.find(carLooks, look) then
+						look = carLooks[1]
+					end
+					local m, parts, offs, fixes = carModel(look, T.paints[tonumber(pi) or 1] or T.paints[1])
+					if m then
+						m.Name = "RiderCar"
+						m.Parent = folder
+						rc = { key = key, model = m, parts = parts, offs = offs, fixes = fixes, yaw = 0 }
+						riderCars[p] = rc
+					end
+				end
+				if rc then
+					local v = root.AssemblyLinearVelocity
+					if Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
+						rc.yaw = math.atan2(-v.X, -v.Z)
+					end
+					-- the car's root under the rider's feet (the root stands about 3 studs over them)
+					local at = CFrame.new(root.Position - Vector3.new(0, 3 + S.car.roof, 0))
+						* CFrame.Angles(0, rc.yaw, 0)
+					for k, part in rc.parts do
+						table.insert(bulkParts, part)
+						table.insert(bulkCFrames, at * rc.offs[k] * rc.fixes[k])
+					end
+				end
+			end
+		end
+	end
+end
+
 local function step(dt: number)
 	local now = os.clock()
 	table.clear(bulkParts)
 	table.clear(bulkCFrames)
 	local list = heroes()
 	stepCars(dt, now, list)
+	stepRiders()
 	stepPigeons(dt, now, list)
 	stepGulls(dt, now, list)
 	stepFlags(now)

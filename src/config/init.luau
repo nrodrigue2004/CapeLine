@@ -67,6 +67,7 @@ local NAMES = {
 	"Settings",
 	"Stealth", -- sight cones, sneaking, takedowns, the Rogue's cloak and lures, quiet routes (2026-11-21)
 	"Squad",
+	"Trials", -- the mobility time trials (EL 879, 2026-11-23; Shared.TrialMath, TrialService)
 	"Servers", -- talk between servers and joining a friend's server (Everything Left 356, 357; Shared.CrossTalk)
 	"Plots", -- Update 2's weekly villain plot (Everything Left 487; Shared.PlotRules)
 	"Audio",

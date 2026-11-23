@@ -477,6 +477,28 @@ Everything in gaps47 plus Lane B's next batch: incidents by side, the newer path
 1258. PHONE: every feel move works with the touch buttons alone (DOWN shows as SLIDE when sprinting; LEAP names ROLL, KICK, BOUNCE, LEAP, SWING, JUMP); the slide's sparks stay light on the Low preset.
 1259. FEEL CHECK (nate): the slide, roll, kick, vault, bounce, dolphin and swing feel cinematic and satisfying; the code poses (PLACEHOLDER ANIMATION) and the reused sounds (PLACEHOLDER SOUND, Config.Audio feel* rows) read well enough until real ones come.
 
+### Surfing, carry and time trials (2026-11-23, lane-ride, Everything Left 879; PC, gamepad and a phone)
+1610. CAR SURF: as a Swing hero, swing or zip onto a moving traffic car's roof: the feet catch it, the hero stands in the surf pose and turns with the car; the car keeps driving its lane and never despawns under you; the surfLand thud plays. Another player sees you on the same car (drawn under you on their device).
+1611. HOLD ON: on a car, hold Down (Ctrl / B / the HOLD ON button): the hero crouches (surfLow) and stays on through the car's brake at a light or its U-turn when scared; standing up through a hard brake throws you off forward with a small pop.
+1612. JUMP OFF: on a car, press Leap (the JUMP OFF button on a phone): the hero jumps off carrying the car's speed plus the stick's way, then swings on as normal; no rubber-band pull back in the Output or on screen.
+1613. TRAM AND DRIVEN RIGS: during a Runaway Tram incident, land on the tram's roof and ride it round its loop; ride an escort or other driven rig (DriveRig) the same way; the server never pulls you back while riding or jumping off.
+1614. SURF EDGES: walking the roof with the stick stays on the roof (it never walks you off the edge); only the Swing pick catches roofs (other picks land on cars as before, no surf pose).
+1615. CARRY ASK: with two players in one squad, the Flight hero flies near the other and taps the CARRY prompt (B / the CARRY button): the other gets one card (HANG ON / NO) and no free text; NO says declined to the carrier; a non-squad player never shows the prompt.
+1616. CARRY: on HANG ON the carried hero rises under the carrier into the carried pose, the carrier into the carrying pose; fly fast and boost across Downtown: both stay together on both screens and in a third player's view; neither gets pulled back by MoveGuard.
+1617. LET GO: either presses Leap or Grab (the LET GO button): the carried hero drops with the carrier's speed; the carryDrop sound plays.
+1618. AUTO DROP: the carry ends with its own note on: a hit that stuns either, either Downed, a mission pocket or fast travel (the server moves one), the PvP flag on one only, leaving the squad, 75 s up, the carrier standing on the ground for 1.5 s.
+1619. TRIAL PADS: each of the 5 course pads (Skyline Sprint, Street Dash, Rooftop Bounds, Web Line, Old Town Run) shows its glowing disc and name board from nearby (PLACEHOLDER ART); standing on one shows its card: START for your own pick, else FOR <PICK> HEROES and the medal times.
+1620. TRIAL RUN: tap START: 3, 2, 1 beeps and GO; the next ring glows gold and the few after it blue; each ring passed pops the counter and plays trialGate; the timer runs; the last ring shows the result card with the server's time, medal, NEW BEST and Credits.
+1621. TRIAL CANCELS: stepping off the pad during the countdown cancels it; QUIT ends a run; being Downed ends it; after 180 s it ends with no time; each says why in a small note.
+1622. GHOST: after a best on a course, run it again: a pale ghost flies your best run's line from GO, at its own pace; the next best replaces it (and it is still there after rejoining).
+1623. MEDAL PAY: a medal pays Credits once a UTC day a course (40 / 80 / 150); the same medal again that day pays nothing; a better medal the same day pays the difference.
+1624. TRIAL BOARD: BOARD on the pad or result card shows the week's top 10 with names and times and your own row; a second player's time shows on the first player's board after a short wait (OrderedDataStore Weekly_<week>, scope Trial_<course>).
+1625. TRIAL COURSES PLAYABLE: every course's rings hang in the open (no ring inside a building, sign or bridge in Studio's real city, including streamed props) and each pick can reach gold at its top rank; Street Dash is runnable on the road under the rings.
+1626. TRIAL PLAUSIBLE: a normal fast run is never thrown out as "That run did not count"; a teleport across the course is.
+1627. PHONE: on a phone, CARRY / LET GO, HOLD ON / JUMP OFF and the trial card, timer and board are readable and tappable with thumbs, and nothing covers the joystick or Leap.
+1628. SAVE v22: an old save loads with empty trial times; bests and ghosts survive a rejoin; no DataStore error in the Output.
+1629. FEEL CHECK (nate): surfing, the carry and the trials feel fun; the code poses (PLACEHOLDER ANIMATION) and the sound rows (surfLand, surfJump, carryLift, carryDrop, trialCount, trialGo, trialGate, trialFinish, trialRecord; Lane B's clips merged later) read well.
+
 ### Playtest gaps47: start here (2026-11-22, build playtest-gaps47)
 Everything in gaps46 plus Lane B's side-split content and city art (Everything Left 821, nate: "Just do all of them ... Make sure side quests are interesting though"): project files capeline/Capeline-playtest-gaps47-2026-11-22.rbxl.
 
@@ -3514,6 +3536,19 @@ Use DevService `passpaths 1` (or the DevPanel's "Pass paths" toggle) to own it, 
 1393. ICONS: the eight Gale icons (sheet icons_22, not uploaded: id 0) show blank until nate uploads art/export/icons/icons_22.png and sets its id in Config.Icons.sheets; then each move shows its own icon on the bar and in POWERS.
 1394. SOUNDS (PLACEHOLDER SOUND): every Gale move plays its own pitched existing clip; Lane B's real wind rows replace them (Decisions 2026-11-23 lane-gale).
 1395. EVIL TWIN: a Gale hero's evil twin fights as a blaster with the Gale looks.
+
+## Studio list: Searing Gaze and Rime Breath (missions lane, 2026-11-23, Everything Left 886)
+Fire's and Frost's 9th moves (numbers 225, 226). Learn them in POWERS (Fire or Frost), put them on a skill key, and test on PC and on a phone (hold the touch button).
+1600. SEARING GAZE: hold the key: both eyes blaze, two thin rays meet a few studs out and a white-hot beam with an orange glow pours along the camera's aim; sweep the camera and the beam follows smoothly (not snapping); let go and it stops at once. Your screen shimmers orange at the edges, the view pushes in a touch and shakes lightly; the heatBeam loop plays and stops on release.
+1601. THE CUT: sweep the beam across a building's wall and along the road: the wall loses pieces where it crosses (about 2 to 3 a second, never a whole storey at once), glowing marks are left on the wall and road that cool to dark scorches in about 3 s, sparks and embers spray at the end, heatScorch plays where it burns. In a safe area it cuts nothing.
+1602. BURN: robots crossed by the beam take ticks and keep burning (flame licks) for about 2.5 s after it leaves them; damage numbers read; a frozen robot hit by the beam thaws.
+1603. HEAT METER: a bar up the side of the Searing Gaze button fills while the beam is on (about 4 s from cold to full) and cools after; at the top the beam cuts off, OVERHEATED! shows, steam leaves the eyes, the bar flashes red with HOT and the button is locked about 4 s. Letting go at 90% and pressing again says TOO HOT until it cools under 85%.
+1604. RIME BREATH: hold the key: a roaring stream of frost mist and flakes leaves the mouth in a cone along the aim, the screen frosts at the edges, the frostBreath loop plays; robots in it slow and frost over; one kept in the breath about 1.25 s freezes solid (an ice block with shards at its feet, freezeSolid plays, it stops moving and shooting) for 3 s. Bosses never freeze.
+1605. SHATTER: freeze a robot, then hit it with a heavy skill (not the breath's ticks): the ice shatters (shards, flakes, iceShatter, a little punch and hit-stop) and the hit does about 2.5x its damage. Another player's hit shatters it too.
+1606. ICE ON THE GROUND: sweep the breath over the road: glassy ice patches with a frosted crust appear where it lands (never more than 6 of yours at once), a hero walking onto one slides; robots standing on one slow; they melt away after about 8 s.
+1607. FROZEN WATER: breathe on the sea, a pool and the park's lake (Terrain water): a 12-stud sheet of walkable ice forms at the surface (a snow rim on part water); stand on it; after about 10 s it turns back to water with nothing left behind (check the Terrain water is whole again, no ice voxels left). Never more than 4 of yours at once.
+1608. OTHERS AND PVP: a second player sees your beam or breath start, follow your aim (a little smoothed) and stop with you; their screen does not shimmer. In PvP the beam damages a flagged player and the breath only slows them (never frozen).
+1609. PHONES AND LOAD: on Low preset, three heroes pouring beams and breaths at once hold 30 fps; particle counts drop on Low; the 2 new icons (icons_22 cells 8 and 9, not uploaded: id 0) show once nate uploads icons_22.png.
 
 ## Studio list: missions lane sweep (2026-11-22, Everything Left)
 1450. EVIL TWIN PARITY (EL 695): with Dev's twin command, make one as a Flight hero with a blaster path (Storm): it flies; as a Super-speed, Leaping, Acrobat or Swing hero with the same path it fights on foot with aimed bolts and side dashes, never flying.

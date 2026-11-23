@@ -165,4 +165,12 @@ return function(T: any)
 			)
 		end
 	end)
+
+	test("Jobs: save v23 gives an old save's heroes an empty jobs table", function()
+		local ProfileSchema = require("../src/shared/ProfileSchema")
+		check(ProfileSchema.VERSION >= 23 and ProfileSchema.MIGRATIONS[23] ~= nil, "v23 migration")
+		local old = { characters = { {}, { jobs = "junk" } } }
+		ProfileSchema.MIGRATIONS[23](old)
+		check(type(old.characters[1].jobs) == "table" and type(old.characters[2].jobs) == "table", "filled")
+	end)
 end

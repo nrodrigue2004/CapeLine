@@ -44,7 +44,7 @@ return function(T: any)
 	end
 
 	test("FX unique: every power has its own recipe, every name is drawn, weapon moves have none", function()
-		check(#powers == 224, "224 powers (got " .. #powers .. ")")
+		check(#powers == 226, "226 powers (got " .. #powers .. ")")
 		local n = 0
 		for id in M.moves do
 			n += 1
@@ -328,7 +328,8 @@ return function(T: any)
 				end
 			end
 		end
-		check(scoped == 88, "88 moves in the eleven paths (" .. scoped .. ")")
+		-- (Fire and Frost have a 9th since 2026-11-23: Searing Gaze, Rime Breath)
+		check(scoped == 90, "90 moves in the eleven paths (" .. scoped .. ")")
 		-- every move sound row is its own recording and pitch
 		local keys = {}
 		for id, rows in AU.moves do

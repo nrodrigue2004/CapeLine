@@ -29,7 +29,7 @@ return {
 		{ file = "icons_19.png", id = 100673220042928 },
 		{ file = "icons_20.png", id = 82667111946043 },
 		{ file = "icons_21.png", id = 80838452905668 },
-		{ file = "icons_22.png", id = 0 },
+		{ file = "icons_22.png", id = 126741285320831 },
 	},
 	-- every power (Config.Abilities.list), by ability id
 	ability = {
@@ -257,6 +257,8 @@ return {
 		LowPressure = { 22, 5 },
 		FairWind = { 22, 6 },
 		HowlingFunnel = { 22, 7 },
+		SearingGaze = { 22, 8 },
+		RimeBreath = { 22, 9 },
 	},
 	-- the 40 weapons' silhouettes, by weapon id
 	weapon = {
