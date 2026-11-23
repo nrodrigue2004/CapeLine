@@ -16,7 +16,7 @@
 #   dialogue is cued to a frame (LINES), written to art/export/intro/prologue_cues.json for the game
 #   (Config.Story.opening.video, Fx.PrologueVideo) so the words can never drift from the picture.
 # Run: lune run art/intro/prologue.luau && $HOME/tools/bpyenv/bin/python art/blender/prologue_film.py
-#      [--frames a-b] [--still t,t,...] [--samples N] [--res WxH] [--every N] [--redo]
+#      [--frames a-b] [--still t,t,...] [--samples N] [--res WxH] [--every N] [--redo] [--dry] [--list i,j,...]
 #      -> build/prologue/frames/f_0000.png ... (--still: build/prologue/still_<t>.png)
 import json
 import math
@@ -53,6 +53,8 @@ STILLS = [float(x) for x in arg("--still", "").split(",") if x.strip()] if "--st
 FRAMES = [int(x) for x in arg("--frames", "").split("-")] if "--frames" in ARGV else None
 EVERY = int(arg("--every", "1"))
 REDO = "--redo" in ARGV
+DRY = "--dry" in ARGV  # pose every frame without rendering: writes build/prologue/unblocked.json (frames unblock moved)
+LIST = [int(x) for x in arg("--list", "").split(",") if x.strip()] if "--list" in ARGV else None
 OUT = os.path.join(REPO, "build", "prologue")
 rnd = random.Random(831)
 
@@ -131,7 +133,7 @@ face = R["face"]  # from the Hall toward the crowd (+x here)
 SETC = C.collection("Set")
 deck_top = stage[1]
 deck_h = ST["height"]
-navy = mat("deck", (26, 34, 58), 0.45)
+navy = mat("deck", (58, 70, 108), 0.45)
 gold = mat("trim", (226, 182, 72), 0.3, metal=0.85)
 white = mat("whitepanel", (236, 238, 242), 0.35)
 crane_blue = mat("craneblue", (30, 90, 200), 0.3, 1.2, ecol=(60, 140, 255))
@@ -917,6 +919,25 @@ def follow(actor, t, off, look_up=2.6, lag=0.25):
     return f + np.array(off), f + np.array([0.0, look_up, 0.0])
 
 
+def sight_clear(p, look):
+    """No building box on the line from p to the look (sampled; the effects and people are unblock's job)."""
+    p, L = np.array(p, float), np.array(look, float)
+    for k in range(1, 18):
+        q = p + (L - p) * (k / 18.0) * 0.92
+        if in_building(q):
+            return False
+    return True
+
+
+def pick(cands, look):
+    """The first camera spot outside every building with a clear line to the look (else the first outside one)."""
+    outside = [np.array(c, float) for c in cands if not in_building(c)]
+    for c in outside:
+        if sight_clear(c, look):
+            return c
+    return outside[0] if outside else np.array(cands[0], float)
+
+
 def lead(actor, t, ahead, side, up):
     """A camera a little ahead of a runner and to one side, turned back on them (the way they run)."""
     a, b = feet(actor, t - 0.2), feet(actor, t + 0.2)
@@ -928,11 +949,9 @@ def lead(actor, t, ahead, side, up):
     d = d / n if n > 1e-4 else -FW
     sd = np.array([-d[2], 0.0, d[0]])
     f, look = follow(actor, t, [0.0, 0.0, 0.0], 2.6)
-    for s_ in (side, -side, side * 0.4, -side * 0.4):
-        p = f + d * ahead + sd * s_ + np.array([0, up, 0])
-        if not in_building(p):
-            return p, look
-    return f + d * ahead + np.array([0, up, 0]), look
+    cands = [f + d * ahead + sd * s_ + np.array([0, up, 0]) for s_ in (side, -side, side * 0.4, -side * 0.4, 0.0)]
+    cands += [f - d * ahead * 0.6 + sd * s_ + np.array([0, up + 2.0, 0]) for s_ in (side * 0.6, -side * 0.6)]
+    return pick(cands, look), look
 
 
 def in_building(p):
@@ -960,19 +979,19 @@ def shot_at(t):
         k = t / 4.0
         return look_cam(STG3 + FW * (46 - 10 * k) + np.array([0, 15 - 3 * k, 0]), STG3 + np.array([0, 4, 0]), 52)
     if t < 7.5:  # Crane at the podium, from the crowd's side
-        return look_cam(CR3 + FW * 8.5 + SIDE * 3.0 + np.array([0, 2.4, 0]), head("crane", t), 42)
+        return look_cam(CR3 + FW * 9.0 + SIDE * 5.5 + np.array([0, 5.2, 0]), head("crane", t), 40)
     if t < 12.8:  # along the line of the three, as each is named
         k = ease(ramp(t, 8.4, 12.2))
         tgt = np.array(FK[0]) + (np.array(FK[2]) - np.array(FK[0])) * k + np.array([0, 4.6, 0])
-        return look_cam(STG3 + FW * 15 + np.array([0, 5.5, 0]) + SIDE * (k - 0.5) * 10, tgt, 44)
+        return look_cam(STG3 + FW * 15 + np.array([0, 7.5, 0]) + SIDE * (k - 0.5) * 10, tgt, 44)
     if t < 16.0:  # over Crane's shoulder to the crowd
         return look_cam(CR3 - FW * 3.5 + SIDE * 2.2 + np.array([0, 6.4, 0]), S3 + np.array([0, 2, 0]), 50)
     if t < 19.6:  # the scanner wakes: low in the crowd, looking up at the rig
         return look_cam(S3 + FW * 16 + SIDE * 9.0 + np.array([0, 7.5, 0]), (np.array(SC) + S3) / 2, 60)
     if t < 21.0:  # spotted: on the rogue, close
         return look_cam(head("you", t) - FW * 4.5 + SIDE * 3.0 + np.array([0, 0.8, 0]), head("you", t), 36)
-    if t < 22.6:  # "Officers?"
-        return look_cam(CR3 + FW * 7.5 - SIDE * 2.5 + np.array([0, 2.2, 0]), head("crane", t), 40)
+    if t < 22.6:  # "Officers?" (the other side of the podium from the first Crane shot, above the front row)
+        return look_cam(CR3 + FW * 9.0 - SIDE * 5.5 + np.array([0, 5.2, 0]), head("crane", t), 40)
     if t < SEGS["A"][1]:  # the run: ride along, side on and a little behind
         return look_cam(*lead("you", t, 11.0, 5.0, 4.5), 58)
     b0, b1 = SEGS["BH"]
@@ -984,16 +1003,35 @@ def shot_at(t):
         return look_cam(np.array(dome_c) + np.array([7.0, 2.6, 4.0]), head("you", t, -0.4), 44)
     v0, v1 = SEGS["BV"]
     if t < v1:
-        if t < 35.6:  # over the rogue's shoulder at the man in the way
-            return look_cam(head("you", t) + np.array([-3.0, 0.5, 2.6]), head("shover", t), 46)
-        if t < 38.0:  # the flight across the street
+        if t < 35.6:  # over the rogue's shoulder at the man in the way (whichever shoulder sees him)
+            hs = head("shover", t)
+            hy = head("you", t)
+            return look_cam(pick([hy + np.array(o) for o in ([-3.0, 0.5, 2.6], [3.0, 0.5, 2.6], [-3.0, 0.5, -2.6], [3.0, 0.5, -2.6])], hs), hs, 46)
+        if t < 38.0:  # the flight across the street: from the street's middle, side on to the flight, on whichever
+            # side has room (the first cut sat against a tower's glass)
             f = feet("shover", t)
-            return look_cam(np.array(shove_at) + np.array([14.0, 5.0, 22.0]), (f if f is not None else np.array(fly_to)) + np.array([0, 2, 0]), 58)
+            a0, a1 = np.array(shove_at, float), np.array(fly_to, float)
+            mid = (a0 + a1) / 2
+            d = a1 - a0
+            d[1] = 0
+            d = d / max(np.linalg.norm(d), 1e-4)
+            sd = np.array([-d[2], 0.0, d[0]])
+            cam_at = None
+            for dist in (18.0, -18.0, 12.0, -12.0, 8.0, -8.0):
+                c = mid + sd * dist + np.array([0, 5.0, 0])
+                if not in_building(c):
+                    cam_at = c
+                    break
+            if cam_at is None:
+                cam_at = mid + np.array([0, 14.0, 0])
+            return look_cam(cam_at, (f if f is not None else a1) + np.array([0, 2, 0]), 62)
         return look_cam(head("you", t) + np.array([4.5, -1.6, 4.0]), head("you", t), 46)
     if t < JUMP_T - 2.6:  # Patch calls: ride to the wall
         return look_cam(*lead("you", t, 9.0, 5.0, 2.6), 56)
     if t < JUMP_T:  # the wall, from below, as the rogue looks up at the roof
-        return look_cam(np.array(wall) + np.array([-7.0, 1.4, -10.0]), np.array([ROOFS[0][0], ROOFS[0][1] * 0.55, wall[2] + 2]), 62)
+        lk = np.array([ROOFS[0][0], ROOFS[0][1] * 0.55, wall[2] + 2])
+        w = np.array(wall, float)
+        return look_cam(pick([w + np.array(o) for o in ([-7.0, 1.4, -10.0], [7.0, 1.4, -10.0], [-7.0, 1.4, 10.0], [7.0, 1.4, 10.0], [-12.0, 2.0, 0.0], [12.0, 2.0, 0.0])], lk), lk, 62)
     if t < JUMP_T + 2.6:  # the leap: behind and below, up with them
         return look_cam(*follow("you", t, [-9.0, 1.5, 6.0], 1.5, 0.15), 66)
     if t < CHASE_END:  # the chase: side on from over the street, wide enough for Skylance behind
@@ -1064,6 +1102,53 @@ def clear(t, pos, look):
     return p
 
 
+FX_NAMES = set()
+OWNER = {}
+
+
+def unblock(t, pos, look):
+    """Anything solid right in front of the lens (a tree trunk, a lamp post, a stranger's back): the scene's own
+    ray from the camera to its target; a hit within 8 studs and before 80% of the way moves the camera on past it."""
+    if not OWNER:
+        for key, parts in CAST.items():
+            for ob, _part, _rest in parts:
+                OWNER[ob.name] = key
+        for ob, _fn in FX:
+            FX_NAMES.add(ob.name)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    p = np.array(pos, float)
+    L = np.array(look, float)
+    for _ in range(5):
+        d = L - p
+        D = float(np.linalg.norm(d))
+        if D < 4.0:
+            break
+        u = d / D
+        ok, loc, _n, _i, ob, _m = scene.ray_cast(dg, bl(p), bl(L) - bl(p), distance=D)
+        if not ok:
+            break
+        if ob is not None and ob.name in FX_NAMES:
+            break  # the effects are the shot (the dome, the falling sign, the beam): never step past them
+        who = OWNER.get(ob.name) if ob is not None else None
+        if who is not None:
+            f = feet(who, t)
+            if f is not None and math.hypot(L[0] - f[0], L[2] - f[2]) < 3.0:
+                break  # the one the shot is on (an arm swinging toward the lens)
+        hd = (Vector(loc) - bl(p)).length
+        if hd > 8.0 or hd > D * 0.8:
+            break
+        step = min(hd + 1.2, D - 3.5)
+        if step <= 0:
+            break
+        q = p + u * step
+        if in_building(q):
+            break  # a wall: stepping past it would put the lens inside (the shot's own pick keeps walls out)
+        p = q
+        MOVED.append((round(t, 2), "past %s" % (ob.name if ob else "?")))
+    return p
+
+
 cam = bpy.data.objects.new("FilmCam", bpy.data.cameras.new("FilmCam"))
 cam.data.sensor_fit = "VERTICAL"
 cam.data.clip_start = 0.2
@@ -1103,6 +1188,7 @@ def set_frame(t):
             L.location, L.data.energy = v
     pos, look, fov = shot_at(t)
     pos = clear(t, pos, look)
+    pos = unblock(t, pos, look)
     cam.location = bl(pos)
     cam.rotation_quaternion = (bl(look) - bl(pos)).to_track_quat("-Z", "Y")
     cam.data.angle_y = math.radians(fov)
@@ -1129,7 +1215,21 @@ else:
     n = int(round(END * FPS))
     a, b = FRAMES if FRAMES else (0, n - 1)
     todo = [(i / FPS, os.path.join(OUT, "frames", "f_%04d.png" % i)) for i in range(a, b + 1, EVERY)]
+    if LIST is not None:
+        todo = [(i / FPS, os.path.join(OUT, "frames", "f_%04d.png" % i)) for i in LIST]
 import time  # noqa: E402
+
+if DRY:  # which frames the occluder check moves (the ones an earlier render may show blocked)
+    moved = []
+    for t, path in todo:
+        before = len([m for m in MOVED if m[1].startswith("past")])
+        set_frame(t)
+        if len([m for m in MOVED if m[1].startswith("past")]) > before:
+            moved.append(int(round(t * FPS)))
+    with open(os.path.join(OUT, "unblocked.json"), "w") as fh:
+        json.dump(moved, fh)
+    print("prologue_film: dry run, unblock moved %d frames: %s" % (len(moved), moved[:80]))
+    todo = []
 
 for t, path in todo:
     if os.path.exists(path) and not REDO:
