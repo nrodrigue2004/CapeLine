@@ -85,4 +85,18 @@ return function(ctx: { [string]: any })
 			end
 		end
 	)
+	test(
+		"Polish B: the creator speaks each device's own controls, and catalog hair shows its picture",
+		function()
+			local fs = require("@lune/fs")
+			local cs = fs.readFile("src/client/Ui/CreatorScreen.luau")
+			check(string.find(cs, "Z X C V: skills", 1, true) == nil, "no keyboard keys told to a phone")
+			check(string.find(cs, 'dev == "touch"', 1, true) ~= nil, "touch gets its buttons")
+			check(
+				string.find(cs, 'PadScheme.glyph(Config, "ButtonR2"', 1, true) ~= nil,
+				"a pad gets its own button names"
+			)
+			check(Config.Ui.catalogThumbs ~= nil, "catalog hair tiles show the catalog's picture")
+		end
+	)
 end

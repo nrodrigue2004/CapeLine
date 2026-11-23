@@ -28,11 +28,13 @@ local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
+local PadScheme = require(Shared:WaitForChild("PadScheme"))
 
 local Kit = require(script.Parent.Kit)
 local Thumb = require(script.Parent.Thumb)
 local Preview = require(script.Parent.Preview)
 local State = require(script.Parent.Parent.State)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 
 local CreatorScreen = {}
 
@@ -811,6 +813,28 @@ local function drawPowers()
 end
 
 ----------------------------------------------------------------------------------------------- WEAPON
+-- (Lane B polish 2026-11-23, mobile first) how a weapon's moves are pressed, in this device's own words: keys
+-- (your own binds) on PC, the pad's buttons, the on-screen buttons on touch
+local function weaponHow(): string
+	local dev = InputController.device
+	if dev == "touch" then
+		return "The big button: a 4-hit combo. The 4 buttons round it: skills (3 open with Mastery)."
+	end
+	local keys = {}
+	for i = 1, 4 do
+		table.insert(keys, InputController.glyph("Skill" .. i) or ({ "Z", "X", "C", "V" })[i])
+	end
+	local hit = if dev == "gamepad"
+		then PadScheme.glyph(Config, "ButtonR2", InputController.platform)
+		else "Click"
+	return string.format(
+		"%s: a 4-hit combo. %s: skills (%s open with Mastery).",
+		hit,
+		table.concat(keys, " "),
+		table.concat({ keys[2], keys[3], keys[4] }, ", ")
+	)
+end
+
 local function weaponCard(id: number)
 	local w = WeaponRules.get(Config, id)
 	if not w then
@@ -820,7 +844,7 @@ local function weaponCard(id: number)
 	setCard(
 		w.name,
 		"Complexity: " .. (W.complexity[w.complexity] or ""),
-		w.text .. "\nM1: a 4-hit combo. Z X C V: skills (X, C, V open with Mastery).\n" .. line
+		w.text .. "\n" .. weaponHow() .. "\n" .. line
 	)
 end
 local function hoverWeapon(id: number): () -> ()
