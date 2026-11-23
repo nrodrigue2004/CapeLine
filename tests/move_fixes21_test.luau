@@ -1,5 +1,5 @@
 -- Movement fixes (nate's playtest 2026-11-21 02:36Z, 02:46Z and 03:03Z): carried props swing, the Phase Rush for
--- flight, Weightless floats robots, omnidirectional moves (dashes, launches and rides follow the stick; flying back
+-- flight (replaced by Barrel Roll, 2026-11-23), Weightless floats robots, omnidirectional moves (dashes, launches and rides follow the stick; flying back
 -- leans back), a long Shrink, walls that hold when grabbed or glided into, the Swing's wall crawl, a Yank that
 -- lands, higher Hulk-climb bounds, and two-handed weapon arms that never twist. Called from tests/run.luau:
 --   require("./move_fixes21_test")({ test = test, check = check, Config = Config })
@@ -88,40 +88,11 @@ return function(T: any)
 		check(has(MC, "MoveController.scales.carry ~= nil"), "carrying, Fly never spends a Yank (it swings)")
 	end)
 
-	test("Move fixes 21: the Phase Rush is a steered ghost rush ending in a shockwave (b)", function()
-		local R = MV.phase.rush
-		check(R ~= nil and R.range >= 50 and R.time <= 0.5, "a long, fast rush")
-		check(R.shock.radius >= 14 and R.shock.coeff > 0 and R.shock.knock > 0, "a shockwave where it ends")
-		check(R.cooldown >= 3 and R.stamina > 0 and R.tap > 0, "a cooldown, a stamina cost and a double tap")
-		local cfg = MoveRanks.config(M, "flight", 5)
-		local cap = MoveMath.guardCap(cfg, { flight = true }, true, {})
-		check(R.range / R.time > cap, "faster than the flight cap: a granted distance")
-		check(
-			run(cap, cfg.flight.boost, 2, R.range, R.time, R.range + 10) == 0,
-			"granted, MoveCheck never pulls back"
-		)
-		local ms = "src/server/Services/MoveActService.luau"
-		check(
-			has(ms, "local function phaseRush(")
-				and has(ms, "MoveGuard.grant(hero, dir.Magnitude + 10)")
-				and has(ms, 'HeroService.buff(hero, "resist", 1, time + 0.15)'),
-			"the server grants it, keeps the hero unhurt and hits on the way and at the end"
-		)
-		check(has(ms, "dir.Magnitude > R.range + 1"), "never further than its range")
-		check(
-			has(MC, "phaseRush(now)") and has(MC, 'MoveController.act("phase", pos, dir * range, nil, 0, 2)'),
-			"a double tap of Boost in flight sets it off"
-		)
-		check(has(MC, "MoveController.dash(dir, range, time, true)"), "and it steers (an omni dash)")
-		check(
-			has("src/client/Controllers/MoveActClient.luau", 'id == "phase" and extra == 2'),
-			"others see it"
-		)
-		check(
-			string.find(MoveActs.howTo(M, "phase", "mouse"), "Shift twice", 1, true) ~= nil,
-			"the card says how: " .. MoveActs.howTo(M, "phase", "mouse")
-		)
-		check(MV.phase.time > 0 and MV.phase.exit ~= nil, "the boost-into-a-building flicker stays")
+	test("Move fixes 21: the Phase Rush (b) is gone, Barrel Roll took Flight rank 5 (2026-11-23)", function()
+		check(MV.phase == nil and MV.barrelRoll ~= nil, "Barrel Roll in the Phase move's place")
+		check(not has(MC, "phaseRush"), "no Phase Rush left on the device")
+		check(not has("src/server/Services/MoveActService.luau", "phaseRush"), "nor on the server")
+		check(M.ghost ~= nil and M.ghost.exit ~= nil, "the ghost body's numbers stay for Unreal Step")
 	end)
 
 	test("Move fixes 21: Weightless also floats the robots round the hero (c)", function()

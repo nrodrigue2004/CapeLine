@@ -46,6 +46,8 @@ HeroAnim.MODES = {
 	"crawl",
 	"flip",
 	"climbVault",
+	-- appended 2026-11-23: Flight rank 5's Barrel Roll (MoveController's dash while it rolls; HeroAnimator sends it)
+	"barrelRoll",
 }
 HeroAnim.modeIndex = {} :: { [string]: number }
 for i, m in HeroAnim.MODES do
@@ -252,6 +254,26 @@ C.dash = {
 		LeftKnee = hold(-40),
 	},
 }
+-- Barrel Roll (Flight rank 5, 2026-11-23; Config.Move.moves.barrelRoll.time long): a full turn about the flight
+-- axis (Root's roll, rz), tucked tight as it spins (arms in to the chest, knees up), opening out at the end;
+-- barrelRollL is the roll to the left
+C.barrelRoll = {
+	dur = 0.32,
+	joints = {
+		Root = { K(0, 0, 0, 0), K(0.16, 0, 0, -180), K(0.32, 0, 0, -360) },
+		RightShoulder = { K(0, 20, 0, 30), K(0.06, 40, 0, -20), K(0.26, 40, 0, -20), K(0.32, 20, 0, 30) },
+		LeftShoulder = { K(0, 20, 0, -30), K(0.06, 40, 0, 20), K(0.26, 40, 0, 20), K(0.32, 20, 0, -30) },
+		RightElbow = { K(0, 30), K(0.06, 110), K(0.26, 110), K(0.32, 30) },
+		LeftElbow = { K(0, 30), K(0.06, 110), K(0.26, 110), K(0.32, 30) },
+		Waist = { K(0, -10), K(0.06, -24), K(0.26, -24), K(0.32, -10) },
+		Neck = { K(0, 0), K(0.06, -16), K(0.26, -16), K(0.32, 0) },
+		RightHip = { K(0, 10), K(0.06, 60), K(0.26, 60), K(0.32, 10) },
+		LeftHip = { K(0, 10), K(0.06, 60), K(0.26, 60), K(0.32, 10) },
+		RightKnee = { K(0, -20), K(0.06, -90), K(0.26, -90), K(0.32, -20) },
+		LeftKnee = { K(0, -20), K(0.06, -90), K(0.26, -90), K(0.32, -20) },
+	},
+}
+C.barrelRollL = HeroAnim.mirror(C.barrelRoll)
 C.charge = { -- a shoulder barge
 	dur = 0.5,
 	loop = true,
@@ -1167,6 +1189,10 @@ function HeroAnim.modeClip(
 		end
 		return "fly"
 	end
+	if mode == "barrelRoll" then
+		-- the roll's way from the body's sideways travel (other devices read only the mode)
+		return if (ctx and ctx.side or 0) < 0 then "barrelRollL" else "barrelRoll"
+	end
 	if mode == "charge" then
 		return "leapCrouch" -- the Leap crouch (the old "charge" clip was a shoulder barge)
 	elseif mode == "water" then
@@ -1196,6 +1222,7 @@ local AIRBORNE = {
 	flip = true,
 	climbVault = true,
 	bound = true,
+	barrelRoll = true,
 }
 function HeroAnim.transition(from: string?, to: string?, fall: number, flat: number): string?
 	from, to = from or "ground", to or "ground"
