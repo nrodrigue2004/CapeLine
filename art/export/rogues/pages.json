@@ -5032,7 +5032,7 @@
         "hands": "Tech Gloves",
         "hat": "Top Hat",
         "suit": "Trench Coat",
-        "visage": "Take Over the World"
+        "visage": "Sinister"
       },
       "skin": 2,
       "tints": {}
@@ -5407,6 +5407,126 @@
     ],
     "tints": {},
     "title": "Star Of Fathom's Finds"
+  },
+  {
+    "bit": 97,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        24,
+        24,
+        30
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        255,
+        200,
+        70
+      ]
+    ],
+    "dress": "Crasher",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        70
+      ],
+      "metal": [
+        70,
+        70,
+        80
+      ],
+      "suit": [
+        24,
+        24,
+        30
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Crasher",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        22,
+        4,
+        18
+      ],
+      "gender": 2,
+      "hair": 5,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Platinum Blonde Bundles",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Crasher",
+    "person": "Crasher",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of The Market Crash"
   },
   {
     "bit": 89,

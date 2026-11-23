@@ -2303,6 +2303,58 @@ def salvage_king():
     return s.im, p.im
 
 
+def priya():
+    """Priya the runner (The Market Crash, 2026-11-23): an Exchange runner's green floor jacket with white trading
+    badges and a lanyard pass, a big white runner's card on the back with a rising-chart line, charcoal
+    trousers and white sneakers with green laces."""
+    s, p = T(), T()
+    green, white, char = (40, 150, 80), (245, 245, 240), (55, 58, 66)
+    top(s, green)
+    s.limb_band(white, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 4), (fx + 64, fy + UT_PX)], fill=shade(green, 0.7), width=3)  # the zip
+    s.d.line([(fx + 44, fy + 2), (fx + 64, fy + 46), (fx + 84, fy + 2)], fill=(230, 190, 60), width=3)  # lanyard
+    s.d.rectangle([fx + 54, fy + 46, fx + 74, fy + 72], fill=white, outline=DARK, width=2)  # the pass
+    s.d.rectangle([fx + 58, fy + 50, fx + 70, fy + 58], fill=(120, 75, 45))
+    s.d.rectangle([fx + 16, fy + 20, fx + 44, fy + 36], fill=white, outline=DARK, width=2)  # the floor badge
+    for k in range(3):
+        s.d.rectangle([fx + 20 + k * 8, fy + 24, fx + 24 + k * 8, fy + 32], fill=green)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 28, by + 14, bx + 100, by + 70], fill=white, outline=DARK, width=3)
+    s.d.line([(bx + 38, by + 62), (bx + 54, by + 50), (bx + 66, by + 56), (bx + 90, by + 34)], fill=green, width=4)
+    s.d.polygon([(bx + 90, by + 30), (bx + 94, by + 40), (bx + 84, by + 38)], fill=green)
+    legs(p, char, HAND - 8)
+    shoes(p, white, HAND - 8, green)
+    return s.im, p.im
+
+
+def crasher():
+    """The Crasher (Sloane Mercer, The Market Crash's finale, 2026-11-23): a black power suit with gold pinstripes,
+    sharp gold-edged lapels over a white blouse, a gold coin brooch, a red falling stock chart and a gold coin rain on
+    the back, black trousers with a gold stripe and gold-tipped black boots."""
+    s, p = T(), T()
+    black, gold, white, red = (26, 26, 32), (230, 190, 60), (245, 245, 240), (220, 60, 60)
+    top(s, black)
+    overlay(s, pinstripe_img(gold, 11), 0.55)
+    s.limb_band(gold, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    lapels(s, shade(black, 1.3), 56, 34, white)
+    buttons(s, fx + 64, fy + 66, 3, 16, gold, 4)
+    s.d.ellipse([fx + 92, fy + 20, fx + 108, fy + 36], fill=gold, outline=DARK, width=2)  # the gold coin brooch
+    s.d.ellipse([fx + 97, fy + 25, fx + 103, fy + 31], outline=shade(gold, 0.7), width=2)
+    bx, by, _, _ = back()
+    pts = [(bx + 22, by + 20), (bx + 40, by + 30), (bx + 54, by + 24), (bx + 72, by + 52), (bx + 86, by + 46),
+           (bx + 104, by + 82)]
+    s.d.line(pts, fill=red, width=6)  # the falling chart
+    s.d.polygon([(bx + 98, by + 84), (bx + 110, by + 88), (bx + 108, by + 74)], fill=red)
+    for x, y in ((bx + 30, by + 60), (bx + 46, by + 78), (bx + 62, by + 92), (bx + 88, by + 22)):
+        s.d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=gold, outline=DARK)  # the coins
+    legs(p, black, HAND - 6)
+    p.outer_stripe(gold, 0, HAND - 6, 4)
+    shoes(p, black, HAND - 12, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2334,6 +2386,8 @@ PEOPLE = {
     "Hollis": hollis, "Surveyor": surveyor,
     # Fathom's Finds (Underwater district chain, 2026-11-23): the salvage diver and the Salvage King
     "Juno": juno, "SalvageKing": salvage_king,
+    # The Market Crash (Uptown district chain, 2026-11-23): the Exchange runner and the Crasher
+    "Priya": priya, "Crasher": crasher,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2423,6 +2477,7 @@ PREVIEW = {
     "Rico": (K[6], BLACKH, "Hero"), "Conductor": (K[5], SILVER, "Stern"),
     "Hollis": (K[2], SILVER, "Stern"), "Surveyor": (K[3], (110, 70, 40), "Sharp"),
     "Juno": (K[6], BLACKH, "Hero"), "SalvageKing": (K[2], (120, 80, 45), "Sharp"),
+    "Priya": (K[5], (120, 75, 45), "Hero"), "Crasher": (K[1], (250, 240, 200), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2436,7 +2491,7 @@ DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own prev
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
-DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing"]  # the Old Quarry's second chain (2026-11-23): page 13
+DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher"]  # the Old Quarry's second chain (2026-11-23): page 13
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5]

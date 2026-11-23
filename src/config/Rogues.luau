@@ -414,6 +414,13 @@ return {
 			phase = 1,
 			blurb = "An undersea TV star who sinks cargo boats so he can find their treasure on air.",
 		},
+		{
+			id = "Crasher",
+			bit = 97,
+			chain = "MarketCrash",
+			phase = 1,
+			blurb = "An Uptown fund boss who sends robots to smash the companies she bets against.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -563,6 +570,7 @@ return {
 			Conductor = 99293811889801,
 			Surveyor = 121596640507222,
 			SalvageKing = 87555109229550,
+			Crasher = 89669180580680,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

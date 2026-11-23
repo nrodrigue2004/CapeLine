@@ -1045,6 +1045,34 @@
     45
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Priya",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    120,
+    75,
+    45
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Crasher",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    250,
+    240,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

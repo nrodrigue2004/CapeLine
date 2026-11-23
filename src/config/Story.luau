@@ -6986,6 +6986,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Market Crash: Sloane Mercer, the Crasher (Uptown district chain, 2026-11-23)
+			crasher = {
+				name = "THE CRASHER",
+				color = { 240, 200, 80 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 30, 36 },
+					skin = { 245, 210, 185 },
+					hair = { 250, 240, 200 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8505,6 +8519,7 @@ return {
 			["Mind The Gap"] = 40, -- side quest chain: The Last Train (Downtown, 2026-11-23)
 			["Bedrock"] = 41, -- side quest chain: The Rockfall (Old Quarry, 2026-11-23)
 			["Deep Water"] = 42, -- side quest chain: Fathom's Finds (Underwater, 2026-11-23)
+			["Blue Chip"] = 43, -- side quest chain: The Market Crash (Uptown, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

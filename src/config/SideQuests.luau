@@ -582,6 +582,16 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's second district chain): the Brightharbor Exchange, a
+		-- tall Uptown block with the stock ticker over its doors, where runner Priya works the trading floor. Its
+		-- id sorts after every older site, so no older pick moves.
+		ZoneExchange = {
+			name = "BRIGHTHARBOR EXCHANGE",
+			district = "Uptown",
+			near = { 150, 100 }, -- the one older Uptown block 250 clear of the other Uptown sites
+			height = { 40, 220 },
+			away = { landmark = 120, site = 250 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1204,6 +1214,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Shiny Teeth", -- Roblox catalog face
 					hair = "Brown Charmer Hair", -- Roblox catalog hair: the TV host's swoop
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Market Crash's finale (Lane B, 2026-11-23): Sloane Mercer, the Crasher, the Uptown fund boss who stages
+		-- robot attacks on the companies she bets against: a black power suit with gold pinstripes and a falling
+		-- chart on the back, platinum hair. Over the Interceptor's frame (she flies her own drone rig over the
+		-- trading floor), on the Magnetism path for the coins and steel she flings.
+		Crasher = {
+			name = "The Crasher",
+			title = "Queen Of The Market Crash",
+			creature = false,
+			robot = true,
+			path = "Magnet",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 70, 70, 80 },
+				eye = { 255, 200, 70 },
+				suit = { 24, 24, 30 },
+				trim = { 230, 190, 60 },
+			},
+			look = {
+				gender = 2,
+				build = 1, -- Slim
+				height = 5,
+				skin = 1,
+				hair = 5, -- cream (platinum)
+				colors = { 22, 4, 18 }, -- black, gold, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2581,6 +2627,41 @@ return {
 					feet = "Sneakers",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Priya = {
+			name = "PRIYA THE RUNNER",
+			anchor = "site",
+			site = "ZoneExchange",
+			color = { 120, 220, 140 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The trading floor's no place for a rookie, hero. Come back when the city knows your name.",
+				villain = "Nothing on the floor for you yet. Come back when Uptown's heard of you.",
+			},
+			portrait = {
+				bg = { 20, 60, 40 },
+				skin = { 160, 110, 80 },
+				hair = { 120, 75, 45 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 5,
+				hair = 16, -- brown
+				colors = { 7, 18, 4 }, -- green, white, gold
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Friendly Grin", -- Roblox catalog face
+					hair = "Shimmering Brown French Braids", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -9584,6 +9665,234 @@ return {
 							who = "fathom",
 							hero = "You've ruined my show! No matter. A hero lost at sea makes GREAT television!",
 							villain = "You stole my treasure? This episode ends with YOU on the bottom!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's second district chain): The Market Crash. Robots keep
+		-- smashing Uptown companies' lobbies, and every time the company's shares crash. Priya, a runner on the
+		-- Exchange floor, noticed that somebody always bets against the company minutes before the robots arrive.
+		-- The twist lands at step 4: the robots' control chips carry Mercer Capital's serials. Sloane Mercer, the
+		-- fund boss everyone calls a genius, stages the attacks to win her bets. The Vigil guard the next target,
+		-- catch the chips on camera and hand Mercer's trade slips to the Exchange's watchdog; the Dread Syndicate
+		-- muscle in on her scheme, rob her payout and take her betting book. Both face the Crasher in her drone rig
+		-- over the Exchange.
+		{
+			id = "MarketCrash",
+			bit = 37,
+			name = "The Market Crash",
+			layer = "district",
+			district = "Uptown",
+			giver = "Priya",
+			site = "ZoneExchange",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "THE CRASHER", title = "QUEEN OF THE MARKET CRASH" },
+			reward = { share = 3, title = "Blue Chip" },
+			blurb = {
+				hero = "Robots smash an Uptown company every week, and someone always bets on the crash first.",
+				villain = "Someone in Uptown gets rich every time robots smash a lobby. Time we got a cut.",
+			},
+			lines = {
+				offer = {
+					hero = "Every time robots smash a company, somebody bet against it minutes before. Nobody's that lucky. Help me?",
+					villain = "Somebody on the floor makes a fortune off every robot attack. I can show you whose. For a share.",
+				},
+				resume = {
+					hero = "The board says another company's in trouble. Let's go.",
+					villain = "The market opens soon, and so does her next payday. Let's go.",
+				},
+				done = {
+					hero = "The robots are quiet and the market's calm. Want a job on the floor? You've got the nerve for it.",
+					villain = "Her fortune's yours and her fund's gone bust. Just leave my job alone, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Priya at the Exchange
+				{
+					hero = { kind = "talk", text = "Meet Priya the runner at the Brightharbor Exchange" },
+					villain = {
+						kind = "talk",
+						text = "Get Priya the runner's tip at the Brightharbor Exchange",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "Priya",
+							hero = "Four attacks, four crashes. And every time, someone bet against the company ten minutes before. I checked!",
+							villain = "Somebody makes millions every time robots smash a lobby. They know the attack's coming before anyone else.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are smashing the Halcyon Foods lobby right now, and its staff are still inside. Let's go!",
+							villain = "Robots are hitting a lobby right now. Whoever sent them has cash moving. Let's follow it.",
+						},
+					},
+				},
+				-- 2. The lobby robots / the payout bags
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the robots smashing the company lobby",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three bags of payout cash from the courier vans",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "crasher",
+							text = "What a terrible shame for that company. Sell, sell, sell! Ha!",
+						},
+					},
+				},
+				-- 3. A trader on the ledge / the order runner
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trader down from the smashed lobby's ledge",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the sell orders",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "Priya",
+							hero = "A trader climbed out onto the ledge to get away from the robots, and now she's stuck up there! Get her down!",
+							villain = "That courier bot carries the orders to the floor! Grab them and see who's selling!",
+						},
+					},
+				},
+				-- 4. The twist: Mercer Capital's chips
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the control chips in the scrapped robots",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the stolen sell orders to a broker in town",
+					},
+					at = "ZoneExchange",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every chip has the same serial: MERCER CAPITAL. Sloane Mercer's fund owns these robots!",
+							villain = "The broker read the orders and went white. They're all from Mercer Capital. Sloane Mercer!",
+						},
+						{
+							who = "Priya",
+							hero = "Sloane Mercer? They call her the genius of Uptown! She's not a genius. She's sending the robots herself!",
+							villain = "Mercer! She sends the robots, bets on the crash and cashes out. That's her whole genius!",
+						},
+					},
+				},
+				-- 5. Guard the next target / hold the vault
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the next company's lobby while its staff get out",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the rooftop while your crew empties Mercer's cash vault",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "crasher",
+							hero = "Do you know what I lose every second you stand there? Move! The market waits for no one!",
+							villain = "That's MY money! I earned every coin of it! Fair and square! Well, square, anyway!",
+						},
+					},
+				},
+				-- 6. The witness / the betting book
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the clerk who saw Mercer's trade slips",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the three pages of Mercer's betting book",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "patch",
+							hero = "A clerk filed her trade slips this morning, all stamped before the attacks. Find them!",
+							villain = "Her book lists every bet and every attack to come. Three pages. Grab them all.",
+						},
+					},
+				},
+				-- 7. The watchdog / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and slips to the Exchange's watchdog",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun Mercer's drones to your fence with the book",
+					},
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The watchdog froze her fund. But she's in a drone rig over the Exchange, and she's furious. Stop her.",
+							villain = "Her book's sold and her fund's frozen. She's in a drone rig over the Exchange, out for you. Show her who's boss.",
+						},
+					},
+				},
+				-- 8. The finale: the Crasher over the Exchange
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Crasher",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Bring the Crasher down over the Exchange",
+						villainText = "Topple the Crasher and take her fortune",
+					},
+					villain = "same",
+					at = "ZoneExchange",
+					lines = {
+						{
+							who = "crasher",
+							hero = "I've never lost a bet in my life, and I'm betting everything on you going DOWN!",
+							villain = "Steal from ME? I'll sink you faster than a penny stock!",
 						},
 					},
 				},
