@@ -4830,8 +4830,13 @@ test(
 			)
 			PvpRules.craterStep(Config, g, false, 12, 10 + Config.Pvp.crater.combatHold + 0.1)
 			check(
-				PvpRules.craterStep(Config, g, false, 12, 10 + Config.Pvp.crater.combatHold + 0.2 + Config.Pvp.crater.outGrace)
-					== "out",
+				PvpRules.craterStep(
+					Config,
+					g,
+					false,
+					12,
+					10 + Config.Pvp.crater.combatHold + 0.2 + Config.Pvp.crater.outGrace
+				) == "out",
 				"out once the fight has cooled"
 			)
 		end

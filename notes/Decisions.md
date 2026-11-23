@@ -1443,3 +1443,4 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 polish pass 3: arcs and cones count a robot whose body edge is in the wedge (HitQuery.coneAll, up to 15 degrees of slack).
 - 2026-11-23 polish pass 3: destruction from team-up combos (a super's), echoes (their share), counters, marked bursts, hold drops, field end blasts and channels' last blows.
 - 2026-11-23 polish pass 3: the aim preview follows CastPlan (previewKind, previewReach, leapLand shared by plan, flight and ring); a leap with no time lands at CastPlan.LEAP_TIME 1.0 s on both sides; a lapsed recast window shows its owed cooldown on the HUD.
+- 2026-11-23: a hero who dealt or took PvP damage keeps PvP on for 10 s outside a ring (Config.Pvp.crater.combatHold) so nobody hits and hides (nate 21:01Z "could someone cheese it if they keep running in and out of it?").

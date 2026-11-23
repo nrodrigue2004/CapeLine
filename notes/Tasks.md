@@ -3866,3 +3866,4 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1813. BURSTS BREAK: Flashpoint, Night Mark, Float's Drop and Apex Rampage's end next to walls: cracks and holes each time.
 1814. COUNTER BREAKS: parry a Brute against a wall: the wall behind it cracks.
 1815. YOUR LINES: Pierce Shot through a wall draws through it; Twin Spark draws both lines.
+1782b. HIT AND HIDE: two flagged testers in a control ring; one hits the other and runs out: PvP stays on for 10 s outside (the other can still hit back), then ends.

@@ -2,7 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
-- 2026-11-23 polish lane, third pass (the power fantasy): 29 fixes in powers, weapons, combos, mobility, Awakening and destruction, no new features: channels, beams, wind-ups, rides and forms end on stun or Downed and stop drawing; combo strings survive lag, finishers land heavy; aim rings sit where casts land; five weapon volleys no longer fall on you; rank 2 scales every damage number; combos, echoes, counters, bursts and end blasts break buildings. notes/Polish Pass.md, tests/polish_pass3_test.luau. Studio 1800-1815.
+- 2026-11-23 playtest-gaps81 (missions lane): polish pass 3 (29 power fixes), PvP no hit and hide (10 s combat hold), Lane B phone pass and mentors. Full suite 2,056,663 passed. Next free gaps82.
 - 2026-11-23 playtest-gaps80 (missions lane): polish pass 2 (21 fixes: drops, pity, spawns, respawn, PvP zones, travel), Lane B mocap walks, emotes, voices, crowd, level banner. Full suite 2,056,376 passed. Next free gaps81.
 - 2026-11-23 polish lane, second pass: 21 rough edges in the open world, PvP zones, Downed and travel, no new features: squads never spawn inside heroes, no sites in PvP zones, boss pity waits for its gate, 30% incident drops below level 10, a fall out of the world lands at a safehouse, Downed members stand up for scenes, Drone Sweeps always finish, boss timer refreshes. notes/Polish Pass.md, tests/polish_pass2_test.luau. Studio 1782-1797.
 - 2026-11-23 playtest-gaps78 (missions lane): console support, every mission character in its cutscene, 5 big PvP zones clear of quests, Lane B fewer popups. Suite fails fixed and re-run. Next free gaps79.
