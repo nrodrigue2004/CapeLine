@@ -77,6 +77,7 @@ local function dress(p: Part, kind: string)
 		d.Name = "AimArt"
 		d.Face = Enum.NormalId.Top
 		d.Texture = "rbxassetid://" .. tostring(ART.ring)
+		d.Transparency = 1 -- (made hidden: a frame hides only what it showed before, polish pass 6)
 		d.Parent = p
 	else
 		local t = Instance.new("Texture")
@@ -84,6 +85,7 @@ local function dress(p: Part, kind: string)
 		t.Face = Enum.NormalId.Top
 		t.Texture = "rbxassetid://" .. tostring(ART.chevron)
 		t.StudsPerTileV = ART.tile
+		t.Transparency = 1
 		t.Parent = p
 	end
 end
