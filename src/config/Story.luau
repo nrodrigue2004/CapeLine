@@ -7545,7 +7545,7 @@ return {
 			},
 			-- Act 3 (lore "Lodestar's fate": after The Core he is gone from the HQ): once The Core is cleared (the next
 			-- mission at or past `from`) his figure is not drawn; his star stands where he used to, and Patch talks
-			-- there instead (PLACEHOLDER ART: a plinth and a gold star until the art pass). DRAFT lines.
+			-- there instead (GuideClient's memorial: Art.Story2 StoryMemorial, the plinth with his star). DRAFT lines.
 			gone = {
 				from = 18,
 				prompt = "Remember",

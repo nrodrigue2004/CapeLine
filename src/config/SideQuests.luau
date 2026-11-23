@@ -1854,7 +1854,7 @@ return {
 			},
 		},
 		-- Finding Lark's giver (Patch's line): Patch is a voice on the radio, so his giver is a relay box he wired
-		-- to a lamp post outside his sister's old flat (`relay`: SideQuestService draws the box, PLACEHOLDER ART).
+		-- to a lamp post outside his sister's old flat (`relay`: SideQuestService draws the box in its Blender look, Art.SiteProps RelayPost/RelayBox/RelayAerial).
 		-- His big sister Lark, a flier, raised him alone until a Spark catcher's net van took her a year ago.
 		-- The Last Partner after Lodestar is gone (missions lane 2026-11-22; Act 3's The Core): Patch's relay box on
 		-- Lodestar's booth at the Night Owl, two cold coffees beside it. Patch is radio only, as in Finding Lark, and
@@ -2701,7 +2701,7 @@ return {
 		},
 		-- Gale Warning's giver (the free event, missions lane 2026-11-23, EL 873): Winnie Weatherby, BHN 24's weather
 		-- presenter, on the station's weather desk relay by the studio door (she is up on the roof with her
-		-- instruments, so she is a radio voice: `relay`, the box is PLACEHOLDER ART). Placed only while the event is
+		-- instruments, so she is a radio voice: `relay`, the box in its Blender look, Art.SiteProps). Placed only while the event is
 		-- open (Config.SideQuests.events, SideQuestPlan.eventOpen).
 		WeatherDesk = {
 			name = "WINNIE WEATHERBY",
