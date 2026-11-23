@@ -324,6 +324,8 @@ return {
 		cards = {
 			bossResult = { pri = "result", life = 8, important = "toast" }, -- WorldHud (closes itself after 5 s or a tap)
 			missionResult = { pri = "result", life = 8, important = "toast" }, -- StoryHud: missions and side quest chains (5.5 s)
+			-- choices pass (2026-11-23): StoryHud's consequence card right after a story pick (the answer to a tap: urgent)
+			choiceResult = { pri = "story", life = 8, urgent = true, fightOk = true, important = "card" },
 			pvpResult = { pri = "result", life = 7, fightOk = true, important = "toast" }, -- PvpHud (5 s)
 			stamp = { pri = "juice", life = 2.4, stale = 3, fightOk = true }, -- JuiceFx stamps: medals, NEW, steps
 			levelBadge = { pri = "juice", life = 3, stale = 6, fightOk = true }, -- JuiceFx: the spinning level badge

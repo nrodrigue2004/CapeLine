@@ -8666,7 +8666,8 @@ end); -- Hero MMO features (H1 to H8) live in their own file so this one merges 
 -- WP10: the group-join piece and creator codes (own file, merges easily)
 (require :: any)("./promo_test")({ test = test, check = check, Config = Config, placePath = process.args[1] }); -- WP11: story acts (Act 1 today, Acts 2 and 3 coming soon), own file
 (require :: any)("./acts_test")({ test = test, check = check, Config = Config, placePath = process.args[1] }); -- act1-choices: a choice in every Act 1 mission (own file, merges easily)
-(require :: any)("./act1_choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
+(require :: any)("./act1_choices_test")({ test = test, check = check, Config = Config }); -- choices pass (2026-11-23): every pick has a consequence and a later payoff (own file)
+(require :: any)("./choices_test")({ test = test, check = check, Config = Config }); -- WP8: live tuning from Balance_v<N> (own file, merges easily)
 (require :: any)("./weapon_ranks_test")({ test = test, check = check, Config = Config }); -- weapon ranks (nate 2026-11-21, "Mix")
 (require :: any)("./fair_flyer_test")({ test = test, check = check, Config = Config }); -- the Crane Trooper is fair to melee (2026-11-21)
 (require :: any)("./side_content_test")({ test = test, check = check, Config = Config, world = world }); -- side-content: lore pages, mobility training, each side's own content
@@ -11313,6 +11314,8 @@ do
 				arena = true,
 				reward = true,
 				say = true,
+				result = true, -- choices pass (2026-11-23): the consequence card's words
+				later = true, -- and the payoffs' Journal words (lines and branches in the data)
 			}
 			local flags = {}
 			check(#StoryPlan.actChoices(Config, 1) == 6, "6 choices: one a mission in Act 1")
