@@ -259,7 +259,7 @@ return function(T: any)
 		local EmoteMotion = (require :: any)("../src/shared/EmoteMotion")
 		local EmotePoses = (require :: any)("../src/shared/EmotePoses")
 		local NpcAnim = (require :: any)("../src/shared/NpcAnim")
-		for id = 1, 19 do
+		for id = 1, 25 do
 			local name = EmotePoses.MOTION[id] or EmoteMotion.BY_ID[id]
 			check(name ~= nil and NpcAnim.CLIPS[name] ~= nil, "emote " .. id .. " moves")
 		end

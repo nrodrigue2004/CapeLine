@@ -165,6 +165,69 @@ local RECIPES: {
 				}
 			end,
 		},
+		-- the landing poses (played on a big landing): the slam into the pose, the body still compressing from the
+		-- fall for a beat, then the head lifting
+		[20] = {
+			name = "landSuper",
+			rise = 0.08,
+			extra = function(t)
+				local dip = bump(t, 0.18, 0.22)
+				return {
+					Waist = { -10 * dip, 0, 0 },
+					RightKnee = { -12 * dip, 0, 0 },
+					LeftKnee = { -8 * dip, 0, 0 },
+					Neck = { -15 * dip + 14 * ease((t - 0.8) / 0.5), 0, 0 },
+				}
+			end,
+		},
+		[21] = {
+			name = "landKneel",
+			rise = 0.08,
+			extra = function(t)
+				local dip = bump(t, 0.18, 0.22)
+				return {
+					Waist = { -10 * dip, 0, 0 },
+					LeftKnee = { -10 * dip, 0, 0 },
+					Neck = { -12 * dip + 12 * ease((t - 0.8) / 0.5), 0, 0 },
+				}
+			end,
+		},
+		[22] = {
+			name = "landSpin",
+			rise = 0.08,
+			extra = function(t)
+				local turn = ease(t / 0.5)
+				return { Root = { 0, -180 * (1 - turn), 0 }, Waist = { -8 * bump(t, 0.15, 0.2), 0, 0 } }
+			end,
+		},
+		[23] = {
+			name = "landCrater",
+			rise = 0.06,
+			extra = function(t)
+				local dip = bump(t, 0.15, 0.25)
+				return { Waist = { -14 * dip, 0, 0 }, Neck = { -18 * dip + 16 * ease((t - 0.9) / 0.5), 0, 0 } }
+			end,
+		},
+		[24] = {
+			name = "landFloat",
+			rise = 0.5,
+			extra = function(t)
+				local b = math.sin(TAU * 0.7 * t)
+				return {
+					RightShoulder = { 0, 0, 5 * b },
+					LeftShoulder = { 0, 0, -5 * b },
+					Neck = { 3 * b, 0, 0 },
+				}
+			end,
+		},
+		[25] = {
+			name = "landSpotlight",
+			rise = 0.08,
+			extra = function(t)
+				local dip = bump(t, 0.18, 0.22)
+				return { Waist = { -8 * dip, 0, 0 }, Neck = { -10 * dip + 10 * ease((t - 0.7) / 0.5), 0, 0 } }
+			end,
+		},
 		[19] = { -- Spotlight Spin: the half turn played out, the arms opening as the hero comes round
 			name = "emoteSpotlightSpin",
 			rise = 0.2,

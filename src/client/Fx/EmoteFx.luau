@@ -75,7 +75,9 @@ local function play(char: Model, id: number, hold: number?)
 				conn:Disconnect()
 				return
 			end
-			NpcAnim.sample(clip, t % dur, frame)
+			-- a keyed clip (Shared.EmoteMotion) holds its last frame (Photo Mode holds a pose for longer); a
+			-- captured one loops
+			NpcAnim.sample(clip, if EmoteMotion.CLIPS[clip] then math.min(t, dur) else t % dur, frame)
 			local pose: Pose = {}
 			for name, a in frame do
 				pose[name] = { a[1], a[2], a[3] }
