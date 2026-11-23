@@ -465,7 +465,8 @@ local Remotes: { [string]: RemoteDef } = {
 	PassState = { dir = "S2C" },
 	PassXp = { dir = "S2C" },
 	-- H8: travel power styles. TravelStyleSet: mobility index (Config.Move.mobilityOrder), slot (0 plain)
-	TravelStyleSet = { dir = "C2S", schema = { n(1, 5), n(0, 6) }, rate = 2, burst = 4 },
+	-- (v19, Lane B 2026-11-23: slots 7 and 8 are Hero Pass season 2's styles)
+	TravelStyleSet = { dir = "C2S", schema = { n(1, 5), n(0, 8) }, rate = 2, burst = 4 },
 	-- WP2: the weekly boards. BoardOpen: board (Config.Boards.boards index), filter (0 all, 1 friends); only
 	-- numbers go up, names come back from Roblox display names. BoardData: the screen's rows; BoardPlaza: the
 	-- plaza board's top 10s (sent when they change); BoardReward: a weekly title earned.

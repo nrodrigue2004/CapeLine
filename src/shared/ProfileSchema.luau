@@ -20,7 +20,7 @@ local ProfileSchema = {}
 -- 40 cap is already in range, so raising the cap needs no migration.
 ProfileSchema.LEVEL_CAP = Config.Stats.levelCap
 
-ProfileSchema.VERSION = 18
+ProfileSchema.VERSION = 19
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
@@ -322,7 +322,7 @@ function ProfileSchema.default(): { [string]: any }
 			collect = words(4),
 			scanner = 0,
 			contest = { wins = 0, lastWin = 0 },
-			travel = words(1), -- H8: travel styles owned from the shop and the pass (Config.TravelStyles ids)
+			travel = words(2), -- H8: travel styles owned from the shop and the pass (Config.TravelStyles ids; 2 words since v19)
 		},
 		-- H8: the Hero Pass (Shared.PassRules): season, xp, paid = the season's paid track (from a receipt),
 		-- claimed = tier bits per track, day = the last daily first-win bonus (UTC day), titles and trims =
@@ -636,6 +636,14 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 			end
 		end
 	end,
+	[19] = function(p)
+		-- Hero Pass season 2 (Lane B, 2026-11-23, Everything Left 453): travel styles past id 31 (Sea Spray and Riptide,
+		-- ids 31 to 40, slots 7 and 8 a mobility). The account's owned bits grow to 2 words; repair() pads the new
+		-- word with 0 and lets each hero wear slots up to the longest mobility list. Nothing owned changes.
+		if type(p.mmo) == "table" and type(p.mmo.travel) == "table" and p.mmo.travel[2] == nil then
+			p.mmo.travel[2] = 0
+		end
+	end,
 }
 ProfileSchema.MIGRATIONS = MIGRATIONS
 
@@ -675,6 +683,12 @@ local function fill(target: any, template: any)
 end
 
 -- A list of whole numbers in [lo, hi], at most n long (pad: exactly n, missing ones 0)
+-- the most travel style slots any mobility has (Config.TravelStyles; 8 since v19: season 2's two a mobility)
+local TRAVEL_SLOTS = 6
+for _, list in Config.TravelStyles.byMobility do
+	TRAVEL_SLOTS = math.max(TRAVEL_SLOTS, #list)
+end
+
 local function cleanNumbers(list: any, n: number, lo: number, hi: number, pad: boolean?): { number }
 	local out = {}
 	if type(list) == "table" then
@@ -856,7 +870,7 @@ local function repair(p: any): any
 				c.mmo.title = num(c.mmo.title, 0, 65535, 0)
 				c.mmo.aura = num(c.mmo.aura, 0, 16, 0)
 				c.mmo.trim = num(c.mmo.trim, 0, 131, 0)
-				c.mmo.travel = cleanNumbers(c.mmo.travel, 5, 0, 6, true)
+				c.mmo.travel = cleanNumbers(c.mmo.travel, 5, 0, TRAVEL_SLOTS, true)
 				local looks = {}
 				for _, l in c.looks do
 					if type(l) == "table" and #looks < 4 then
@@ -958,7 +972,7 @@ local function repair(p: any): any
 	p.mmo.contest.wins = num(p.mmo.contest.wins, 0, 2 ^ 31, 0)
 	p.mmo.contest.lastWin = num(p.mmo.contest.lastWin, 0, 2 ^ 40, 0)
 	-- H8: travel styles, the Hero Pass, the episode
-	p.mmo.travel = cleanNumbers(p.mmo.travel, 1, 0, 2 ^ 32 - 1, true)
+	p.mmo.travel = cleanNumbers(p.mmo.travel, 2, 0, 2 ^ 32 - 1, true)
 	p.lore = cleanNumbers(p.lore, 2, 0, 2 ^ 32 - 1, true)
 	local pass = p.pass
 	pass.season = num(pass.season, 0, 65535, 0)
