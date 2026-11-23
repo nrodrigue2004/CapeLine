@@ -82,6 +82,8 @@ type Shown = {
 	ty: number,
 	tz: number,
 	tyaw: number,
+	aimYaw: number?, -- (polish pass 4) the yaw its cone or lanes were warned with, held until aimUntil
+	aimUntil: number?,
 	lift: number, -- landing / rising / leaving offset
 	state: number,
 	art: boolean, -- drawn from Config.BossArt (the remade meshes, or a world boss's part-built look)
@@ -894,7 +896,7 @@ local function lookFx(sh: Shown)
 end
 
 -- A beaten boss plays its collapse before it sinks (BossAnim's defeat clip), off the shown slot
-local dying: { { sh: Shown, cf: CFrame } } = {}
+local dying: { { sh: Shown, cf: CFrame, ground: number?, vy: number? } } = {}
 
 -- bosses-3: lingering zones fade out at their end; the Titan's rocks fly their arcs
 local function zoneStep()
@@ -968,6 +970,17 @@ end
 local function frame(dt: number)
 	zoneStep()
 	for _, d in dying do
+		if d.ground and d.cf.Position.Y > d.ground then
+			-- (polish pass 4) a boss that falls while it hovers (the Storm Colossus, Doctor Drizzle, a leap's top) drops
+			-- to its ground as it collapses: before, it folded in mid-air and sank from there, a corpse in the sky
+			d.vy = (d.vy or 0) + 140 * dt
+			local y = math.max(d.ground, d.cf.Position.Y - d.vy * dt)
+			d.cf = d.cf + Vector3.new(0, y - d.cf.Position.Y, 0)
+			if y <= d.ground then
+				CombatFx.slam(Vector3.new(d.cf.Position.X, d.ground, d.cf.Position.Z), 40)
+				d.ground = nil
+			end
+		end
 		if d.sh.anim then
 			BossAnim.step(d.sh.anim, d.cf, dt, false)
 		end
@@ -1002,7 +1015,8 @@ local function frame(dt: number)
 	sh.y += (sh.ty - sh.y) * k
 	sh.z += (sh.tz - sh.z) * k
 	sh.alt += (sh.talt - sh.alt) * k
-	local d = (sh.tyaw - sh.yaw + math.pi) % (2 * math.pi) - math.pi
+	local wantYaw = if sh.aimYaw and os.clock() < (sh.aimUntil or 0) then sh.aimYaw else sh.tyaw
+	local d = (wantYaw - sh.yaw + math.pi) % (2 * math.pi) - math.pi
 	sh.yaw += d * k
 	if sh.state == 3 then
 		sh.lift += (0 - sh.lift) * math.min(1, dt * 2.5)
@@ -1067,6 +1081,16 @@ local function warn(ev: { [string]: any })
 		pullUntil, pullAt, pullR = os.clock() + t, c, ev.r
 	end
 	local lsh = shown
+	if
+		lsh
+		and ev.src == "boss"
+		and (ev.shape == "cone" or ev.shape == "lines" or ev.shape == "gust")
+		and type(ev.yaw) == "number"
+	then
+		-- (polish pass 4) the body holds the aim its cone or lanes were warned with until they land: before, it kept
+		-- turning after the crowd, so its swing faced away from the marks on the floor
+		lsh.aimYaw, lsh.aimUntil = ev.yaw, os.clock() + t
+	end
 	if ev.leap and lsh then
 		lsh.leap = {
 			start = os.clock(),
@@ -1546,7 +1570,10 @@ local function bigMoment(ev: { [string]: any })
 		CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(255, 200, 60), style)
 		-- it collapses first (BossAnim's defeat clip), then sinks away
 		local hold = 0
-		local row = { sh = s, cf = s.model:GetPivot() }
+		local row: any = { sh = s, cf = s.model:GetPivot() }
+		if s.y and row.cf.Position.Y > s.y + 1 then
+			row.ground = s.y -- (polish pass 4) it comes down to its feet's ground as it falls
+		end
 		if s.anim then
 			BossAnim.play(s.anim, "defeat")
 			table.insert(dying, row)

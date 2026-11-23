@@ -211,6 +211,7 @@ return function(T: any)
 			end
 		end
 		Enemy.holdDash = function() end
+		Enemy.brace = function() end -- (polish pass 4)
 		-- (Act 3, 2026-11-22: the bosses' own looks, Crane's overload slow)
 		function Enemy.dress(id, dressId)
 			local e = W.enemies[id]

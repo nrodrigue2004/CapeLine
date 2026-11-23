@@ -65,6 +65,10 @@ return {
 	hp = { base = 60000, perHero = 4000, atLevel = 20, range = 600 },
 	prep = { weakenEach = 0.03, weakenMax = 0.15 },
 	phases = { 0.66, 0.33 },
+	-- (polish pass 4, 2026-11-23; nate: boss phases "pop") a phase line is a beat: the boss drops what it was winding up
+	-- (the floor's telegraphs clear on every device), staggers and roars (BossAnim's stagger is 1.5 to 1.6 s) and
+	-- neither walks nor attacks for `time` s; it can still be hit
+	phaseBreak = { time = 2.2 },
 	-- fix-hud (nate, gaps7: "Why is the boss bar above my screen if im not even near it?"): the big countdown
 	-- banner and the shared HP bar show only near the fight (inside max(near, the arena's radius) studs, flat,
 	-- leaving at that plus `leave`) or once you are on its contribution list; elsewhere the radar's corner timer

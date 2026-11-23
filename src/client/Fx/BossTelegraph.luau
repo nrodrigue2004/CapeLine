@@ -461,7 +461,21 @@ end
 
 -- A lock-on reticle at `at` (a homing shot's or tether's lock): a dashed ring and four brackets closing to r by the
 -- hit, a faint shadow ring on the ground under it. On the local hero (locked within 8 studs) it follows them.
-local function reticle(at: Vector3, r: number, groundY: number, t: number)
+-- (polish pass 4) where a homing shot locked at `at` lands for a target now at `now`: it follows `track` of the move, at
+-- most `maxTrack` studs (BossSim.homeIn, the server's sum); nil track: it sits on the target (the old look)
+function BossTelegraph.homed(at: Vector3, now: Vector3, track: number?, maxTrack: number?): Vector3
+	if not track then
+		return now
+	end
+	local d = now - at
+	local m = d.Magnitude
+	if m < 1e-3 then
+		return at
+	end
+	return at + d.Unit * math.min(m * track, maxTrack or math.huge)
+end
+
+local function reticle(at: Vector3, r: number, groundY: number, t: number, track: number?, maxTrack: number?)
 	local parts = {}
 	local root = localRoot()
 	local mine = root ~= nil and (root.Position - at).Magnitude <= 8
@@ -484,7 +498,9 @@ local function reticle(at: Vector3, r: number, groundY: number, t: number)
 		local c = at
 		local rt = if mine then localRoot() else nil
 		if rt then
-			c = rt.Position
+			-- (polish pass 4) where the shot will really land: it follows only part of your move (before, the ring sat
+			-- on you wherever you ran, so a shot that missed by 12 studs still looked like a hit coming)
+			c = BossTelegraph.homed(at, rt.Position, track, maxTrack)
 			shadow.CFrame = CFrame.new(Vector3.new(c.X, groundY, c.Z) + UP * 0.12) * FLAT
 		end
 		local rr = r * (2.2 - 1.2 * f)
@@ -637,7 +653,7 @@ function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color
 		pull(c, ev.r, ev.nova, t, color or WARN)
 	elseif shape == "homing" then
 		for _, p in ev.shots or {} do
-			reticle(Vector3.new(p[1], p[2], p[3]), ev.r or 10, groundY, t)
+			reticle(Vector3.new(p[1], p[2], p[3]), ev.r or 10, groundY, t, ev.track, ev.maxTrack)
 		end
 	elseif shape == "column" then
 		column(c, ev.r, ev.lo or 0, ev.hi or 40, t)

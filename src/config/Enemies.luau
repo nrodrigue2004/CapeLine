@@ -1584,6 +1584,8 @@ return {
 	-- shared by the fakes and the twin (Shared.FakeRules)
 	fakes = {
 		crack = 0.5, -- the face cracks (unmasked) once half its health is gone; the shell breaks off after that
+		-- (polish pass 4) before that, this many hairline cracks run across its face as it is hurt (FakeRules.hairlines)
+		hairlines = 3,
 		word = "FAKE", -- the plate once unmasked, in red
 		plateRange = 160, -- studs: its name plate shows this far, like a hero's
 	},
@@ -1761,6 +1763,16 @@ return {
 				max = 1,
 				level = 9,
 				minSquad = 3,
+			},
+			-- (polish pass 4) the Warden (the shielded guard) came only in side quests: the open world never had one, though
+			-- the Iron Curfew plot asks for Wardens (Config.Plots robots). From level 10 a big squad may bring one.
+			{
+				kind = "NullSentinel",
+				from = { "BruteBot", "BurglarBot" },
+				chance = 0.15,
+				max = 1,
+				level = 10,
+				minSquad = 4,
 			},
 		},
 	},

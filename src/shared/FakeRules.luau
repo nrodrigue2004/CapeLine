@@ -137,6 +137,19 @@ function FakeRules.shellHealth(Config: any, health: number, unmasked: boolean): 
 	return math.clamp(health / c, 0, 1)
 end
 
+-- (polish pass 4, 2026-11-23; nate: Skylance "didn't show damage") How many hairline cracks a masked fake's face
+-- shows at this health (0 to Config.Enemies.fakes.hairlines): one more each equal step of the health between full
+-- and the crack, so a hurt fake reads as hurt long before its mask breaks. Unmasked: the full crack shows instead (0).
+function FakeRules.hairlines(Config: any, health: number, unmasked: boolean): number
+	local F = Config.Enemies.fakes
+	local n = F.hairlines or 0
+	if unmasked or n <= 0 then
+		return 0
+	end
+	local lost = (1 - math.clamp(health, 0, 1)) / math.max(1e-6, 1 - F.crack)
+	return math.clamp(math.floor(lost * (n + 1) + 1e-6), 0, n)
+end
+
 -- What a fake's plate shows. ident (an evil twin): the copied hero's name and title. Until unmasked it reads
 -- like a real hero's plate (the name big, the title under it, no robot tag); then FAKE in red over the name.
 function FakeRules.plate(Config: any, kind: string, unmasked: boolean, ident: { [string]: any }?): Plate

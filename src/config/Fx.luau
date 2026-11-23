@@ -298,6 +298,10 @@ return {
 		-- the robot away from you, `out` studs/s flat (a random pick between) and `up` up, tumbling `spin` rad/s,
 		-- under `gravity`, and it bursts where it lands or after `life` s; at most `max` in the air at once
 		fling = { max = 4, out = { 38, 55 }, up = 34, spin = 9, gravity = 90, life = 1.1 },
+		-- (polish pass 4, nate: mission bosses "felt flat") a mini boss's defeat (EnemyRenderer.topple): it sinks `sink`
+		-- of its height to its knees over `kneel` s, topples over away from the blow in `fall` s (`lie` more of its height
+		-- down), lies `hold` s, then bursts into its pieces
+		topple = { kneel = 0.35, fall = 0.45, hold = 0.6, sink = 0.15, lie = 0.22 },
 		-- ally: (list-combat 2026-11-20) a lock on another hero within `near` studs pings from them, quieter and lower
 		aim = {
 			color = { 255, 40, 40 },

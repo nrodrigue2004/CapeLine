@@ -57,6 +57,19 @@ local function nearestFirst(n: number)
 	end
 end
 
+-- (polish pass 4) the health byte: rounding to the nearest step showed a robot scratched by a light hit as full (its bar
+-- stayed hidden: it shows under 0.999) and one at its last sliver as empty while it still stood. Full only when it is
+-- whole, empty only when it is down; in between floor, at least 1.
+function EnemyBuffer.healthByte(health: number, maxHealth: number): number
+	local f = math.clamp(health / math.max(1, maxHealth), 0, 1)
+	if f >= 1 then
+		return 255
+	elseif f <= 0 then
+		return 0
+	end
+	return math.clamp(math.floor(f * 255), 1, 254)
+end
+
 -- enemies: EnemySim list. Only those within `radius` of (px, py, pz), nearest first, at most maxCount (and
 -- never more than MAX). key: the player's hero's solo key (EnemySim.sees; a private mission run's phase,
 -- Shared.PhaseRules): only robots with the same key are sent (nil, the open world, gets only open-world robots).
@@ -102,11 +115,7 @@ function EnemyBuffer.encodeFor(
 		buffer.writei16(b, offset + 2, i16(e.x))
 		buffer.writei16(b, offset + 4, i16(e.y))
 		buffer.writei16(b, offset + 6, i16(e.z))
-		buffer.writeu8(
-			b,
-			offset + 8,
-			math.floor(math.clamp(e.health / math.max(1, e.maxHealth), 0, 1) * 255 + 0.5)
-		)
+		buffer.writeu8(b, offset + 8, EnemyBuffer.healthByte(e.health, e.maxHealth))
 		buffer.writeu8(b, offset + 9, (e.state % 8) + (e.typeId % 32) * 8)
 		buffer.writeu8(b, offset + 10, (e.flags or 0) % 256)
 		buffer.writeu8(b, offset + 11, math.floor(((e.yaw or 0) % (2 * math.pi)) / (2 * math.pi) * 256) % 256)
