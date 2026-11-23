@@ -133,6 +133,12 @@ function ContractPlan.progress(cfg: any, c: Saved, amount: number): boolean
 end
 
 -- Credits and Renown before friend and Legacy bonuses, and the daily multiplier applied; Heroic on top
+-- How many Drone Sweep squads are missing (polish pass 2, 2026-11-23): the goal less the squads beaten and the ones
+-- still out. A squad the server cap stopped, or a spot the search missed, left the sweep one short for good.
+function ContractPlan.sweepShort(goal: number, got: number, out: number): number
+	return math.max(0, goal - got - out)
+end
+
 function ContractPlan.pay(
 	Config: any,
 	kind: string,

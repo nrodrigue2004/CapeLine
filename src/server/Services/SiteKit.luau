@@ -37,6 +37,7 @@ local EnemyVariety = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeshFix"))
 
 local PhaseRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PhaseRules"))
+local MissionRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MissionRules"))
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -174,6 +175,15 @@ function SiteKit.squad(
 	for _, row in rows do
 		total += row.n
 	end
+	-- (polish pass 2) the heroes near the site: no robot comes down inside one of them (MissionRules.clearRing)
+	local avoid = {}
+	local reach = (ring or 16) + 8 + Config.Story.spawnClear * 2
+	for _, h in HeroService.all() do
+		local p = h.alive and HeroService.position(h)
+		if p and (Vector3.new(p.X, pos.Y, p.Z) - pos).Magnitude <= reach then
+			table.insert(avoid, { p.X, p.Z })
+		end
+	end
 	local k = 0
 	for _, row in rows do
 		local cfg = Config.Enemies[row.kind]
@@ -182,15 +192,9 @@ function SiteKit.squad(
 			local a = k / math.max(total, 1) * math.pi * 2
 			local r = (ring or 16) + (k % 3) * 4
 			local y = pos.Y + (if cfg and cfg.flies then (cfg.hover and cfg.hover.min or 14) else 0)
+			local x, z = MissionRules.clearRing(pos.X, pos.Z, a, r, avoid, Config.Story.spawnClear)
 			-- a Swarmer brings its pack and a Captain its escort: every robot counts for the site
-			for _, id in
-				EnemyService.spawnGroup(
-					row.kind,
-					Vector3.new(pos.X + math.cos(a) * r, y, pos.Z + math.sin(a) * r),
-					level,
-					tag
-				)
-			do
+			for _, id in EnemyService.spawnGroup(row.kind, Vector3.new(x, y, z), level, tag) do
 				table.insert(ids, id)
 			end
 		end
@@ -509,9 +513,11 @@ end
 local function carryStep()
 	for heroId, c in carried do
 		local hero = c.carrier
-		local pos = hero and hero.alive and HeroService.position(hero)
+		-- (polish pass 2) a fast travel lets go too, as underwater: a citizen is carried to safety, never flown across
+		-- the map in 3 s to a safehouse beside the beacon
+		local pos = hero and hero.alive and not hero.traveling and HeroService.position(hero)
 		if not pos or HeroService.byId(heroId) ~= hero then
-			-- the carrier fell or left: the citizen is set down safely where they were found
+			-- the carrier fell, left or flew off: the citizen is set down safely where they were found
 			setDown(c, c.home)
 			c.state = "stuck"
 			c.prompt.Enabled = true

@@ -42,6 +42,16 @@ function LootTable.gate(config: any, tier: string, level: number): string
 	return g.tierOrder[idx]
 end
 
+-- A source's chance of a piece at a hero level (polish pass 2, 2026-11-23): a `rookie` row raises it below its level
+-- (incidents: 12% left half of new heroes with no gear at all from their first half hour of incidents)
+function LootTable.chance(src: any, level: number): number
+	local r = src.rookie
+	if r and level < r.below then
+		return math.max(src.chance or 1, r.chance)
+	end
+	return src.chance or 1
+end
+
 function LootTable.roll(config: any, rng: RngLike, source: string, ctx: { [string]: any }): { string }
 	local L = config.Loot
 	local src = L.sources[source]
@@ -49,7 +59,7 @@ function LootTable.roll(config: any, rng: RngLike, source: string, ctx: { [strin
 	local level = ctx.level or 1
 	local pity = ctx.pity or { epic = 0, legendary = 0 }
 	local out: { string } = {}
-	if src.chance and rng:next() >= src.chance then
+	if src.chance and rng:next() >= LootTable.chance(src, level) then
 		return out
 	end
 	if src.fixed then
@@ -61,23 +71,33 @@ function LootTable.roll(config: any, rng: RngLike, source: string, ctx: { [strin
 			table.insert(out, pick(config, rng, src.odds))
 		end
 	end
+	local tl = config.Gear.tierLevel or {}
 	if src.mvp then
-		-- the MVP's piece is Legendary at 8%, and the 15th roll in a row without one is Legendary
+		-- the MVP's piece is Legendary at 8%, and the 15th roll in a row without one is Legendary. (polish pass 2,
+		-- 2026-11-23) Below the Legendary gate the roll cannot give one, so its pity neither counts nor is spent: a
+		-- level 25 MVP's 15th roll used to reset the pity on a piece the gate turned back into an Epic
+		local open = level >= (tl.Legendary or 0)
 		local hit = rng:next() < src.legendary
-		if not hit and not ctx.noPity and pity.legendary + 1 >= L.pity.legendary then
+		if not open then
+			hit = false
+		elseif not hit and not ctx.noPity and pity.legendary + 1 >= L.pity.legendary then
 			hit = true
 		end
 		if hit then
 			out[1] = "Legendary"
 			pity.legendary = 0
-		else
+		elseif open then
 			pity.legendary += 1
 		end
 	end
 	if src.upgrade and rng:next() < src.legendary then
 		out[1] = "Legendary" -- a Heroic finale's roll (Config.Loot storyHeroicFinale): no pity, gated below
 	end
-	if src.boss then
+	if src.boss and level < (tl.Epic or 0) then
+		-- (polish pass 2) below the Epic gate a boss's pieces gate down to Rare: the pity waits for the hero to reach
+		-- the gate instead of being spent on a Rare (the 5th boss of a level 12 hero reset it and gave nothing more)
+		pity.epic = pity.epic or 0
+	elseif src.boss then
 		local hasEpic = false
 		for _, tier in out do
 			if tier == "Epic" or tier == "Legendary" then
@@ -138,6 +158,13 @@ function LootTable.infoRows(config: any): { { string } }
 		local text = table.concat(parts, ", ")
 		if src.chance then
 			text = string.format("%d%% chance of a piece: %s", math.floor(src.chance * 100 + 0.5), text)
+			if src.rookie then
+				text ..= string.format(
+					" (%d%% below level %d)",
+					math.floor(src.rookie.chance * 100 + 0.5),
+					src.rookie.below
+				)
+			end
 		elseif src.pieces > 1 and not src.fixed then
 			text = string.format("%d pieces, each %s", src.pieces, text)
 		end

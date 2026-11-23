@@ -303,6 +303,16 @@ local function onSet(player: Player, on: number)
 	Net.fire("Toast", player, { id = if want then "pvpOn" else "pvpOff" })
 end
 
+-- Is (x, z) in a forced PvP area: the Crater or a control point's ring? (polish pass 2: incidents and contract sites
+-- are never set inside one, so a new hero is never sent into a PvP zone by their own marker)
+function FlagService.pvpZone(x: number, z: number): boolean
+	local c = crater
+	if c and PvpRules.inCrater(c.centre, c.size + 2 * P.crater.leaveOut, x, z) then
+		return true
+	end
+	return FlagService.zoneAt ~= nil and FlagService.zoneAt(x, z) ~= nil
+end
+
 -- The Leave button: only during the warning, the hero is set down just outside the nearest edge
 local function onLeave(player: Player)
 	local hero = HeroService.get(player)
@@ -459,7 +469,9 @@ local function tick()
 		local f = FlagService.flag(hero)
 		local pos = HeroService.position(hero)
 		if pos then
-			local open = hero.alive and not hero.scene and pos.Y < POCKET_Y
+			-- (polish pass 2) a Downed hero is still where they fell: Downed in the Crater by a robot, they no longer
+			-- dropped out of it and got up to a fresh 5 s warning with PvP off
+			local open = (hero.alive or hero.downed == true) and not hero.scene and pos.Y < POCKET_Y
 			local inCrater = open and c ~= nil and PvpRules.inCrater(c.centre, c.size, pos.X, pos.Z)
 			local zone = if open
 					and not inCrater

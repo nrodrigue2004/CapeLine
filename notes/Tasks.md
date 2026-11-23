@@ -3830,3 +3830,19 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1764. DOWNED CAMERA: hard lock a robot and get Downed: the lock lets go and the camera stops turning toward it.
 1765. PARRIED HOOK: parry or dodge a Grappler's hook and an Interceptor's net: no yank and no net when the hit missed.
 1781. RING BORDER: stand on the edge of the Crater or a control ring and step back and forth across it: the warning countdown keeps going (no restart, no LEAVE flashing); walk 2 s out and it ends.
+1782. SQUAD SPAWN: stand on an incident's spot as its fight step starts (and beside an event's site): no robot appears inside you; they come down round the ring.
+1783. FALL CATCH: fall through a healing ground hole or off the map's edge: you are set down at your nearest visited safehouse, alive, not on the plaza.
+1784. RESPAWN PICK: pick a safehouse on the Defeated screen after a fall: you come back there.
+1785. CRATER RENOWN: below level 10 walk into the Crater and clear an incident near it: no +50% Renown; at 10+ once PvP is on it applies.
+1786. CONTROL SAFE: stand in a safehouse's ring inside a control point: the point does not move for you.
+1787. CONTROL REJOIN: take 4 control points in an hour, rejoin, take a 5th: no pay.
+1788. DOWNED IN SCENE: get Downed at the end of a mission fight so a camera beat starts: you stand up as it begins.
+1789. DOWNED IN CRATER: get Downed by a robot in the Crater and be revived: PvP is still on, no fresh warning.
+1790. DOWNED TRAVEL: tap a beacon on the MAP while Downed: "Not while Downed".
+1791. BOSS TIMER: after a world boss's result card, watch the radar's boss timer: it shows the new wait at once (and moves when a new hero joins).
+1792. DRONE SWEEP: take a Drone Sweep with the server near its robot cap: the missing squads appear within seconds and the contract finishes.
+1793. CARRY TRAVEL: carry a rescue run's citizen and fast travel: the citizen is set back down where they were.
+1794. NO PVP SITES: play an hour near the Crater and a control ring: no incident or contract marker sits inside either.
+1795. ROOKIE DROPS: a new hero clearing incidents to level 10: gear drops come about one in three clears; Loot Info says 30% below level 10.
+1796. CACHE REJOIN: open a sunken cache, rejoin, swim to it: it stays shut until its cooldown ends.
+1797. BOARD MIDNIGHT: stay online over midnight UTC and open the Contract Board: the x2 shows again.

@@ -421,6 +421,18 @@ function IncidentPlan.medal(cfg: any, inc: Incident, now: number): string
 end
 
 -- Seconds of hold progress per second for n heroes in the circle
+-- The heroes in a hold ring who count for an incident of `side` (polish pass 2, 2026-11-23): only those who see it
+-- (IncidentPlan.sees), as only they are paid for it
+function IncidentPlan.holders(side: string?, heroes: { any }): { any }
+	local out = {}
+	for _, h in heroes do
+		if IncidentPlan.sees(side, h.side) then
+			table.insert(out, h)
+		end
+	end
+	return out
+end
+
 function IncidentPlan.holdRate(cfg: any, n: number): number
 	if n <= 0 then
 		return 0

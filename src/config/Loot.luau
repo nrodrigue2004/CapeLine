@@ -19,6 +19,9 @@ return {
 		incident = {
 			name = "Incident clear",
 			chance = 0.12,
+			-- (polish pass 2, 2026-11-23) below level 10 a clear gives a piece at 30%: at 12% about half of new heroes
+			-- got no gear from their first six incidents (0.88^6); at 30% about 1 in 9 (Decisions 2026-11-23)
+			rookie = { below = 10, chance = 0.3 },
 			pieces = 1,
 			odds = { Common = 70, Uncommon = 28, Rare = 2 },
 		},

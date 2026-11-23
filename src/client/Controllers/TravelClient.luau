@@ -49,6 +49,7 @@ local REASONS = {
 	cooldown = "Fast travel is cooling down",
 	traveling = "Already flying",
 	scene = "Head back out to the city first",
+	downed = "Not while Downed", -- (polish pass 2)
 }
 
 local gui: ScreenGui

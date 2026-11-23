@@ -170,6 +170,12 @@ function Travel.routeGap(
 	return best
 end
 
+-- Has a hero at height y fallen out of the world? (polish pass 2, 2026-11-23; Config.World.fallCatch)
+function Travel.fellOut(worldCfg: any, y: number): boolean
+	local f = worldCfg.fallCatch
+	return f ~= nil and y < f.below
+end
+
 -- Move every on-hand Credit into the bank; returns the amount moved
 function Travel.deposit(currency: { [string]: any }): number
 	local moved = math.max(0, math.floor(currency.credits or 0))

@@ -36,3 +36,35 @@ wherever the finger lifts); keys on a lost window focus; the prologue's Skylance
 
 PvP zones (FIXED by the missions lane, Config.Pvp.crater.outGrace 1.5 s): the Crater border flicker (a hero on the line restarts the 5 s warning) was found but left to the
 coordinator's control zone rework of FlagService (not changed here).
+
+## Second pass (2026-11-23)
+
+Same why, the missions lane's areas the first pass did not cover: the open-world loop (incidents, contracts, events, the world boss), Downed in missions, PvP zones, travel and respawns, and the first hour's drops. Tests in `tests/polish_pass2_test.luau` (`ONLY="Polish pass 2"`). Studio checks 1782-1799.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A boss's Epic pity (the 5th boss in a row with no Epic) was spent below level 20: the gate turned the pity's Epic back into a Rare and reset the count. | Below the Epic gate a boss roll leaves the pity where it is (`LootTable.roll`). | Polish pass 2 #1 |
+| 2 | The MVP's Legendary pity was spent the same way below level 30. | Below the Legendary gate the MVP roll neither counts nor spends it. | Polish pass 2 #2 |
+| 3 | First-hour drops felt like nothing: an incident gives a piece 12% of the time, so about half of new heroes got no gear from their first six incidents (0.88^6). | `Config.Loot.sources.incident.rookie`: 30% below level 10 (about 1 in 9 see nothing); Loot Info says so. | Polish pass 2 #3 |
+| 4 | Incident, event, contract and side quest squads came down at fixed ring spots, inside a hero standing there ("spawning on top of players"). | `MissionRules.clearRing`: each robot slides round its ring to a spot 10 studs (`Config.Story.spawnClear`) from every hero (`SiteKit.squad`). | Polish pass 2 #4 |
+| 5 | A defeat with no body to read (fell out of the world) ignored the Defeated screen's safehouse pick and came back on the plaza. | The pick is used; without one, the last chosen safehouse (`SafehouseService.onSpawned`). | Polish pass 2 #5 #20 |
+| 6 | Falling out of the world (a healing hole, the map's edge) was a death and a plaza respawn. | Below `Config.World.fallCatch.below` (-280, under the Trench's -240 floor) a 10 Hz check sets the hero down at the nearest visited safehouse. | Polish pass 2 #6 |
+| 7 | A control point's hourly pay cap (4 paid takes) reset on a rejoin. | The ledger is by user id and kept through a rejoin (`ControlService`). | Polish pass 2 #7 |
+| 8 | A hero in a safehouse's radius (nobody can hit them) held a control point. | A safe hero (`FlagService.safe`) never counts for a point. | Polish pass 2 #8 |
+| 9 | The Crater's +50% Renown paid during the 5 s warning and to heroes under level 10, who are never forced into PvP. | Only while the hero is really flagged (`EconomyService.bonus`). | Polish pass 2 #9 |
+| 10 | The Contract Board read yesterday's count after midnight, so the day's x2 did not show. | The board rolls the day when it opens (`ContractService.view`). | Polish pass 2 #10 |
+| 11 | A member Downed when a mission's camera beat, talk or choice began counted down under the letterbox (nobody can kneel by them) and went back to the pocket's start mid-scene. | They stand up at revive health with its grace (`DeathService.standUp`, `MissionRules.standOnScene`). | Polish pass 2 #11 |
+| 12 | The radar's "boss in" timer went stale: idle packets went out only near the banner, so after a fight's result, or when a new hero pulled the landing in, every device kept the old time. | A moved landing time goes out at once (`BossMath.timerMoved`). | Polish pass 2 #12 |
+| 13 | A villain standing in the Vigil's incident hold ring (which their device never shows) sped it up and was never paid. | Only heroes who see the incident hold it (`IncidentPlan.holders`). | Polish pass 2 #13 |
+| 14 | Tapping a beacon on the MAP while Downed did nothing at all. | The server answers "downed" and the map says "Not while Downed". | Polish pass 2 #14 |
+| 15 | A hero Downed in the Crater by a robot dropped out of it after 1.5 s and got up to a fresh 5 s warning with PvP off. | A Downed hero stays where they fell (`FlagService` tick). | Polish pass 2 #15 |
+| 16 | Sunken caches' 15 minute cooldowns were wiped on a rejoin: all ten opened again, each with Credits and a 35% gear roll. | The cooldowns stay with the player (`UnderwaterService`). | Polish pass 2 #16 |
+| 17 | A Drone Sweep contract could never finish: a squad the server cap stopped was kept as an empty set, and a spot the search missed was never tried again. | Empty squads are dropped and missing ones put out again every 3 s (`ContractPlan.sweepShort`, `ContractService.stepRun`). | Polish pass 2 #17 |
+| 18 | A carried citizen rode along on a fast travel (a rescue run's citizen flown across the map in 3 s). | A flight lets go, as underwater (`SiteKit` carryStep). | Polish pass 2 #18 |
+| 19 | Incidents and contract sites could sit inside the Crater or a control ring: a new hero's own marker led them into a PvP zone. | Never inside one (`FlagService.pvpZone`). | Polish pass 2 #19 #21 |
+| 20 | A safehouse picked on the Defeated screen in a mission pocket stayed, and steered a later city respawn far from where the hero fell. | A pocket respawn drops the pick. | Polish pass 2 #5 #20 |
+| 21 | An "anchor" random event could centre on a hero standing in the Crater, putting the whole server's event in a PvP zone. | Heroes in PvP zones are never an event's anchor (`EventService`). | Polish pass 2 #19 #21 |
+
+Checked and fine (no change): hero ids are user ids, so a boss contribution and the PvP anti-farming ledger already survive a rejoin; Downed heroes are already out of boss targeting and hold rings; event and incident pay double-pay guards (complete() removes the run first); every prompt touched here is a ProximityPrompt or a button (touch works).
+
+Found, left to Lane B (HUD toasts): a multi-level jump (a boss reward at level 3) shows only the final level's unlocks on the level-up banner (Toasts and GuideClient read `Progress.unlockAt` of the new level only), so Skill slot 3 and Move training at level 5 can go unannounced.

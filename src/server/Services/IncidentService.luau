@@ -49,6 +49,7 @@ local CitizenService = require(script.Parent.CitizenService)
 local PerfMonitor = require(script.Parent.PerfMonitor)
 local SiteKit = require(script.Parent.SiteKit)
 local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
+local FlagService = require(script.Parent.FlagService)
 
 local IncidentService = {}
 
@@ -60,6 +61,8 @@ IncidentService.Cleared = Signal.new() -- (incident) an incident was cleared (Ra
 IncidentService.Rescued = Signal.new() -- (hero) a citizen reached safety (the boss counts it as support)
 -- WP5: (incident, heroId?) a Suspicious Hero's mask cracked (the news and the Fake Spotter badge count it)
 IncidentService.FakeUnmasked = Signal.new()
+-- (polish pass 2) is (x, z) in the Crater or a control ring? Shared with EventService, which keeps no PvP rule of its own
+IncidentService.pvpZone = FlagService.pvpZone
 IncidentService.prep = false -- a world boss is counting down: Raid prep incidents
 IncidentService.clockStart = 0 -- the world clock's cycle start (ClockService sets it)
 -- M10 squads set this: (helpers, position) adds squadmates near a cleared incident to its helpers
@@ -938,6 +941,9 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 	if tooClose(spot.x, spot.z) then
 		return false
 	end
+	if FlagService.pvpZone(spot.x, spot.z) then
+		return false -- (polish pass 2) never inside the Crater or a control ring: the marker would lead into PvP
+	end
 	local level = ZoneLevel.at(Config, spot.x, spot.z, hero.level, world.tiles)
 	-- the site's own level must still have its robots (a zone edge between two floors)
 	if not IncidentPlan.available(IC, Config, tid, level) then
@@ -1178,7 +1184,9 @@ local function stepIncident(inc: Live, now: number, dt: number)
 			panicWave(inc, step, now) -- WP5
 		end
 		local radius = step.def.radius or 10
-		local inRing = SiteKit.heroesIn(inc.stepPos or inc.pos, radius + 3)
+		-- (polish pass 2) only heroes who see this incident hold it: a villain standing in the Vigil's ring (which
+		-- their device never shows) sped it up and was never paid (IncidentPlan.holders)
+		local inRing = IncidentPlan.holders(inc.side, SiteKit.heroesIn(inc.stepPos or inc.pos, radius + 3))
 		for _, h in inRing do
 			inc.helpers[h.id] = true
 		end

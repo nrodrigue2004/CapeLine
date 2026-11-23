@@ -51,6 +51,7 @@ local IncidentService = require(script.Parent.IncidentService)
 local SiteKit = require(script.Parent.SiteKit)
 local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
 local Analytics = require(script.Parent.Analytics)
+local FlagService = require(script.Parent.FlagService)
 
 local ContractService = {}
 
@@ -142,6 +143,9 @@ end
 local function view(player: Player): { [string]: any }
 	local c = char(player)
 	local profile = DataService.get(player)
+	if profile then
+		ProfileSchema.rollDay(profile, os.time()) -- (polish pass 2) a new day's x2 shows on a board opened after midnight
+	end
 	local active = {}
 	for _, r in runs[player] or {} do
 		local s = r.saved
@@ -240,7 +244,7 @@ local function spots(r: Run, n: number, rng: any, kind: string?): { Vector3 }
 		)
 		if s then
 			local p = Vector3.new(s.x, s.y, s.z)
-			local ok = true
+			local ok = not FlagService.pvpZone(p.X, p.Z) -- (polish pass 2) never a site inside a PvP zone
 			for _, q in out do
 				if (q - p).Magnitude < 80 then
 					ok = false
@@ -433,7 +437,10 @@ local function build(player: Player, r: Run)
 	local level = r.saved.level
 	if t == "DroneSweep" then
 		for _, p in spots(r, left, rng) do
-			table.insert(r.squads, squadAt(player, r, { def.squad }, p, 14))
+			local set = squadAt(player, r, { def.squad }, p, 14)
+			if next(set) ~= nil then
+				table.insert(r.squads, set) -- (polish pass 2) a squad the cap stopped comes later (stepRun)
+			end
 		end
 	elseif t == "RescueRun" then
 		for _, p in spots(r, left, rng) do
@@ -840,7 +847,32 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 	local t = ContractPlan.kind(CC, r.saved.type)
 	local def = CC.types[r.saved.type]
 	local now = os.clock()
-	if t == "Escort" and r.truck and r.path and r.truckPos then
+	if t == "DroneSweep" then
+		-- (polish pass 2) a sweep never sits one squad short: one the server cap stopped, a spot the search missed, or a
+		-- squad whose robots went some other way than a defeat is put out again (at most every capRetry s)
+		for i = #r.squads, 1, -1 do
+			for id in r.squads[i] do
+				if EnemyService.gone(id) and not EnemyService.dying(id) then
+					r.squads[i][id] = nil
+					byEnemy[id] = nil
+				end
+			end
+			if next(r.squads[i]) == nil then
+				table.remove(r.squads, i)
+			end
+		end
+		local short = ContractPlan.sweepShort(def.goal, r.saved.got, #r.squads)
+		local ra = r :: any
+		if short > 0 and now >= (ra.sweepAt or 0) then
+			ra.sweepAt = now + Config.Incidents.capRetry
+			for _, p in spots(r, short, fresh) do
+				local set = squadAt(player, r, { def.squad }, p, 14)
+				if next(set) ~= nil then
+					table.insert(r.squads, set)
+				end
+			end
+		end
+	elseif t == "Escort" and r.truck and r.path and r.truckPos then
 		local near = #SiteKit.heroesIn(r.truckPos, def.near) > 0
 		local v = r.truckV or 0
 		if r.travelled < r.length and (near or v > 0) then

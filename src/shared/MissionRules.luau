@@ -119,6 +119,48 @@ function MissionRules.ringSpot(
 	return cx + math.cos(a) * 1.5, cz + math.sin(a) * 1.5
 end
 
+-- Where an open-world squad's robot k comes down on its ring (polish pass 2, 2026-11-23): SiteKit.squad put each
+-- robot at a fixed angle on a 16 to 24 stud ring round the site, so a hero standing on that ring (in an incident's
+-- hold, beside an event's train, at a contract's ambush) had a robot land inside them. The robot slides round the
+-- ring (30 degree steps either way, never off it: a nest's ring stays on its roof) to the first spot `clear` studs
+-- from every hero in `avoid` ({ { x, z } }); with none clear it takes the roomiest. No heroes: the ring spot as before.
+function MissionRules.clearRing(
+	cx: number,
+	cz: number,
+	a: number,
+	r: number,
+	avoid: { { number } }?,
+	clear: number?
+): (number, number)
+	local need = clear or 0
+	if not avoid or #avoid == 0 or need <= 0 then
+		return cx + math.cos(a) * r, cz + math.sin(a) * r
+	end
+	local bx, bz, bRoom = cx + math.cos(a) * r, cz + math.sin(a) * r, -1
+	for i = 0, 11 do
+		local da = (if i % 2 == 0 then 1 else -1) * math.ceil(i / 2) * (math.pi / 6)
+		local x, z = cx + math.cos(a + da) * r, cz + math.sin(a + da) * r
+		local room = math.huge
+		for _, p in avoid do
+			room = math.min(room, math.sqrt((p[1] - x) ^ 2 + (p[2] - z) ^ 2))
+		end
+		if room >= need then
+			return x, z
+		end
+		if room > bRoom then
+			bx, bz, bRoom = x, z, room
+		end
+	end
+	return bx, bz
+end
+
+-- Does a Downed member stand up as a step starts? (polish pass 2, 2026-11-23) A camera beat ("scene"), a talk or a
+-- choice has no fight in it: a member Downed by the last fight's robots stands at once, never left counting down
+-- under the letterbox.
+function MissionRules.standOnScene(kind: string?, downed: boolean): boolean
+	return downed and (kind == "scene" or kind == "talk" or kind == "choice")
+end
+
 -- The flat way (unit) a failsafe puts a robot back beside its hero (polish pass 2026-11-23): the way it was off
 -- the hero, or, straight over or under them, a way picked from its id (robots of one step spread round)
 function MissionRules.besideSpot(dx: number, dz: number, id: number): (number, number)

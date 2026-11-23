@@ -60,6 +60,11 @@ function BossMath.nextInOrder(Config: any, turn: number): string
 end
 
 -- A player who has never seen a boss joined at `now`: the next boss is no later than 6 minutes away
+-- Has the next landing moved since the city last heard it? (polish pass 2, 2026-11-23) A second or more either way
+function BossMath.timerMoved(sentAt: number, startAt: number): boolean
+	return math.abs(startAt - sentAt) >= 1
+end
+
 function BossMath.clampForNewPlayer(Config: any, startAt: number, now: number): number
 	return math.min(startAt, now + Config.Boss.schedule.firstClamp)
 end

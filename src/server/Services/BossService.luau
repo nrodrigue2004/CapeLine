@@ -91,6 +91,7 @@ type Fight = {
 local phase = "waiting" -- waiting, fight, result
 local startAt = 0 -- os.clock() of the next landing
 local resultUntil = 0
+local sentStart = 0 -- the landing time the city last heard (polish pass 2: a moved timer goes out at once)
 local turn = 0 -- which boss is next (index into B.order)
 local prepCleared = 0
 local fight: Fight? = nil
@@ -924,8 +925,14 @@ function BossService.init()
 		if sendAcc >= 0.5 then
 			sendAcc = 0
 			local left = startAt - now
-			if phase ~= "waiting" or left <= SCHED.banner + 1 or IncidentService.prep then
+			-- (polish pass 2) the radar's "boss in" timer: idle packets went out only near the banner, so after a fight's
+			-- result, or a new hero pulling the landing in (clampForNewPlayer), every device kept a stale time
+			local moved = phase == "waiting" and BossMath.timerMoved(sentStart, startAt)
+			if phase ~= "waiting" or left <= SCHED.banner + 1 or IncidentService.prep or moved then
 				toWorld("BossState", statePacket(now))
+				if phase == "waiting" then
+					sentStart = startAt
+				end
 			end
 		end
 		if contribAcc >= 1 / B.contribution.sendRate then

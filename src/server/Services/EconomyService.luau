@@ -93,7 +93,11 @@ function EconomyService.bonus(player: Player, opts: { [string]: any }?): Progres
 		faction = if char then factionRank(char) else 0, -- own side's reputation rank, +2% each (M9)
 		firstContract = o.firstContract,
 		doublePass = profile ~= nil and profile.purchases.passes.double == true,
-		renownMult = if player:GetAttribute("InCrater") then Config.Pvp.crater.renownMult else nil,
+		-- the Crater's +50% is for the risk: only while PvP is really on there (polish pass 2: the 5 s warning and a
+		-- hero under level 10, never forced, earned it too)
+		renownMult = if player:GetAttribute("InCrater") and player:GetAttribute("Pvp")
+			then Config.Pvp.crater.renownMult
+			else nil,
 	}
 end
 
