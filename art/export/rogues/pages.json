@@ -2770,7 +2770,7 @@
         "beard": "Stubble Beard [Black]",
         "belt": "Tool Belt",
         "feet": "Combat Boots",
-        "hair": "Black Short Wolf Cut",
+        "hair": "Cool Boy Hair",
         "hands": "Work Gloves",
         "hat": "Tracker Lens",
         "suit": "Ranger Harness",
@@ -5028,7 +5028,7 @@
       "mats": {},
       "pieces": {
         "feet": "Loafers",
-        "hair": "Black Short Wolf Cut",
+        "hair": "Cool Boy Hair",
         "hands": "Tech Gloves",
         "hat": "Top Hat",
         "suit": "Trench Coat",
@@ -5767,6 +5767,121 @@
     ],
     "tints": {},
     "title": "Queen Of SweetCo"
+  },
+  {
+    "bit": 100,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        135,
+        135,
+        145
+      ],
+      [
+        25,
+        25,
+        30
+      ],
+      [
+        255,
+        60,
+        70
+      ]
+    ],
+    "dress": "Static",
+    "dressBody": {
+      "eye": [
+        255,
+        60,
+        70
+      ],
+      "metal": [
+        150,
+        150,
+        160
+      ],
+      "suit": [
+        135,
+        135,
+        145
+      ],
+      "trim": [
+        25,
+        25,
+        30
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Static",
+    "kind": "Grappler",
+    "look": {
+      "build": 2,
+      "colors": [
+        20,
+        22,
+        1
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Static",
+    "person": "Static",
+    "rgb": [
+      [
+        110,
+        115,
+        125
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        235,
+        60,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "King Of The Airwaves"
   },
   {
     "bit": 89,

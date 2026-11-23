@@ -2470,6 +2470,73 @@ def confectioner():
     return s.im, p.im
 
 
+def kofi():
+    """Kofi the DJ (Off the Air, 2026-11-23): a purple bomber jacket with orange cuffs and a white zip, a pair of
+    headphones slung round the neck, a lightning-bolt patch, a vinyl record and signal arcs on the back, dark
+    jeans and yellow trainers."""
+    s, p = T(), T()
+    purple, orange, yellow = (110, 60, 170), (245, 140, 40), (250, 210, 60)
+    top(s, purple)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX - 4)], fill=WHITE, width=4)  # the zip
+    s.d.rectangle([fx, fy + UT_PX - 12, fx + 128, fy + UT_PX], fill=orange)  # the hem band
+    s.d.arc([fx + 30, fy - 30, fx + 98, fy + 34], 20, 160, fill=(40, 40, 45), width=6)  # the headphones' band
+    for x in (fx + 34, fx + 94):
+        s.d.ellipse([x - 10, fy + 14, x + 10, fy + 36], fill=(40, 40, 45), outline=DARK, width=2)
+        s.d.ellipse([x - 5, fy + 19, x + 5, fy + 31], fill=orange)
+    bolt = [(fx + 96, fy + 52), (fx + 86, fy + 72), (fx + 94, fy + 72), (fx + 84, fy + 94), (fx + 104, fy + 66),
+            (fx + 96, fy + 66), (fx + 104, fy + 52)]
+    s.d.polygon(bolt, fill=yellow, outline=DARK)  # the patch
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 30, by + 30, bx + 98, by + 98], fill=(25, 25, 30), outline=DARK, width=2)  # the record
+    for r in (28, 22, 16):
+        s.d.ellipse([bx + 64 - r, by + 64 - r, bx + 64 + r, by + 64 + r], outline=(55, 55, 60), width=1)
+    s.d.ellipse([bx + 56, by + 56, bx + 72, by + 72], fill=orange)
+    for r in (10, 17, 24):  # the signal arcs, out from the record's top
+        s.d.arc([bx + 64 - r, by + 26 - r, bx + 64 + r, by + 26 + r], 215, 325, fill=yellow, width=3)
+    legs(p, (45, 60, 95), HAND - 8)
+    shoes(p, yellow, HAND - 10, WHITE)
+    return s.im, p.im
+
+
+def static_king():
+    """The Static (Vaughn Hale, Off the Air's finale, 2026-11-23): a long coat of grey TV static with a black collar
+    and black cuffs, a silver microphone crest, a broken antenna with jagged signal bolts on the back, black
+    trousers with a white zig-zag down each leg and grey boots."""
+    s, p = T(), T()
+    grey, black, red = (140, 140, 145), (25, 25, 30), (230, 40, 50)
+    top(s, grey)
+    rng = random.Random(77)
+
+    def noise(d):
+        for _ in range(2600):
+            x, y = rng.randrange(W), rng.randrange(H)
+            v = rng.choice((40, 90, 200, 245))
+            d.rectangle([x, y, x + 2, y + 1], fill=(v, v, v, 255))
+
+    overlay(s, sheet(noise), 0.6)
+    fx, fy, _, _ = front()
+    lapels(s, black, 46, 32, red)
+    cx, cy = fx + 96, fy + 34  # the microphone crest
+    s.d.rounded_rectangle([cx - 7, cy - 14, cx + 7, cy + 6], 7, fill=(210, 210, 220), outline=DARK, width=2)
+    s.d.arc([cx - 11, cy - 6, cx + 11, cy + 14], 0, 180, fill=(210, 210, 220), width=3)
+    s.d.line([(cx, cy + 14), (cx, cy + 22)], fill=(210, 210, 220), width=3)
+    bx, by, _, _ = back()
+    s.d.line([(bx + 64, by + 100), (bx + 64, by + 30)], fill=(190, 190, 200), width=6)  # the antenna
+    s.d.line([(bx + 64, by + 56), (bx + 40, by + 34)], fill=(190, 190, 200), width=4)
+    s.d.line([(bx + 64, by + 46), (bx + 84, by + 22)], fill=(190, 190, 200), width=4)  # the bent arm
+    for r in (10, 17, 24):  # broken signal rings round the antenna's tip, in red
+        for a0 in (200, 290):
+            s.d.arc([bx + 64 - r, by + 30 - r, bx + 64 + r, by + 30 + r], a0, a0 + 50, fill=red, width=3)
+    legs(p, black, HAND - 6)
+    for slots in (RIGHT, LEFT):  # a white zig-zag down each leg's front
+        x, y, w, h = slots["F"]
+        pts = [(x + w // 2 + (8 if k % 2 else -8), y + 4 + k * 12) for k in range((HAND - 14) // 12)]
+        p.d.line(pts, fill=WHITE, width=3)
+    shoes(p, (110, 110, 118), HAND - 12)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2507,6 +2574,8 @@ PEOPLE = {
     "Ludo": ludo, "Fogmaker": fogmaker,
     # The Sweet Shop War (Old Town district chain, 2026-11-23): the baker and the Confectioner
     "Fenn": fenn, "Confectioner": confectioner,
+    # Off the Air (Radio Hill district chain, 2026-11-23): the DJ and the Static
+    "Kofi": kofi, "Static": static_king,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2599,6 +2668,7 @@ PREVIEW = {
     "Priya": (K[5], (120, 75, 45), "Hero"), "Crasher": (K[1], (250, 240, 200), "Sharp"),
     "Ludo": (K[2], SILVER, "Stern"), "Fogmaker": (K[1], BLACKH, "Sharp"),
     "Fenn": (K[1], (190, 100, 60), "Hero"), "Confectioner": (K[2], (190, 160, 230), "Sharp"),
+    "Kofi": (K[6], BLACKH, "Hero"), "Static": (K[2], BLACKH, "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2613,9 +2683,10 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-_rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
+DISTRICT6 = ["Kofi", "Static"]  # Radio Hill's second chain (2026-11-23): page 14
+_rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
-    DISTRICT3] + [DISTRICT4] + [DISTRICT5]
+    DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]
 
 
 def save(name, shirt, pants):

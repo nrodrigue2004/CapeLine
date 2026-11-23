@@ -1130,5 +1130,35 @@
    ],
    "face": "faces/Face_Sharp"
   }
+ ],
+ [
+  {
+   "name": "Kofi",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Static",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
+  }
  ]
 ]

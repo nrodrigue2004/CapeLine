@@ -375,6 +375,39 @@ return function(ctx: { [string]: any })
 			end
 		end
 	end)
+	test("Polish B: Off the Air's station stands on Radio Hill's far side (EL 54)", function()
+		-- (2026-11-23) a second Radio Hill site: the first terrace like the Radio Mast's, on the other face
+		local WorldMap = require("../src/shared/WorldMap")
+		local SideQuestSites = require("../src/shared/SideQuestSites")
+		local world = WorldMap.build(Config, 202647)
+		local front = SideQuestSites.hill(Config, world, "RadioMast") :: any
+		local back = SideQuestSites.hill(Config, world, "ZoneHillHut") :: any
+		local steps, mid = SideQuestSites.hillSteps(Config)
+		check(front ~= nil and back ~= nil and steps ~= nil and mid ~= nil, "both hill sites stand")
+		if front and back and steps and mid then
+			local s1, s2 = steps[1], steps[2]
+			check(
+				math.abs(back.x - s1.cx) < s1.sx / 2 and math.abs(back.z - s1.cz) < s1.sz / 2,
+				"on the hill"
+			)
+			check(math.abs(back.x - s2.cx) > s2.sx / 2, "on the first terrace, off the second step")
+			check(back.door.fx == -front.door.fx and back.door.fz == -front.door.fz, "facing away from town")
+			check(math.abs(back.x - front.x) > s2.sx, "the far side, nowhere near the Radio Mast's spot")
+			check(back.kind == "back" and front.kind == "terrace", "each keeps its kind")
+			local again = SideQuestSites.place(Config, WorldMap.build(Config, 12345), "ZoneHillHut") :: any
+			check(again ~= nil and again.x == back.x and again.z == back.z, "the same every week")
+		end
+		local chain
+		for _, c in Config.SideQuests.chains do
+			if c.id == "OffAir" then
+				chain = c
+			end
+		end
+		check(
+			chain ~= nil and chain.district == "RadioHill" and chain.layer == "district",
+			"Radio Hill's own chain"
+		)
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")

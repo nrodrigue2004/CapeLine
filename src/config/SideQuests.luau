@@ -613,6 +613,14 @@ return {
 			height = { 16, 60 },
 			away = { pad = 60, door = 120, site = 120 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Radio Hill's second district chain): Hilltop 99 FM, Kofi's
+		-- community station in the old weather hut on Radio Hill's far side, the side facing away from town (`hill`
+		-- "back": the first terrace like the Radio Mast's spot, but on the hill's other face, so the two never meet)
+		ZoneHillHut = {
+			name = "HILLTOP 99 FM",
+			district = "RadioHill",
+			hill = "back",
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -805,7 +813,7 @@ return {
 					belt = "Tool Belt",
 					beard = "Stubble Beard [Black]", -- a Roblox catalog beard (gap-villains, 2026-11-19)
 					visage = "Stare", -- Roblox catalog face (picked for the character, 2026-11-19)
-					hair = "Black Short Wolf Cut", -- Roblox catalog hair
+					hair = "Cool Boy Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = { hands = "Leather" },
@@ -1128,7 +1136,7 @@ return {
 					hands = "Tech Gloves",
 					feet = "Loafers",
 					visage = "Take Over the World", -- Roblox catalog face
-					hair = "Black Short Wolf Cut", -- Roblox catalog hair
+					hair = "Cool Boy Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -1344,6 +1352,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Alright", -- Roblox catalog face
 					hair = "Lavender Updo", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- Off the Air's finale (Lane B, 2026-11-23): Vaughn Hale, the Static, the shock jock every station in the city
+		-- fired, in a long coat of grey TV static with a black collar, a microphone crest and a broken antenna on
+		-- the back. Over the Grappler's frame (he grabs the mic and won't let go), on the Sound path (he jams the city
+		-- with noise and shouts you flat).
+		Static = {
+			name = "The Static",
+			title = "King Of The Airwaves",
+			creature = false,
+			robot = true,
+			path = "Sound",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 150, 160 },
+				eye = { 255, 60, 70 },
+				suit = { 135, 135, 145 },
+				trim = { 25, 25, 30 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 20, 22, 1 }, -- steel, black, red
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					beard = "Short Goatee", -- a Roblox catalog goatee
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2719,7 +2764,7 @@ return {
 				pieces = {
 					suit = "Plain Tee",
 					feet = "Sneakers",
-					visage = "Check It", -- Roblox catalog face
+					visage = "Laughing Fun", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
@@ -2828,6 +2873,41 @@ return {
 					feet = "Sneakers",
 					visage = "Happy Wink", -- Roblox catalog face
 					hair = "Cinnamon Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Kofi = {
+			name = "DJ KOFI",
+			anchor = "site",
+			site = "ZoneHillHut",
+			color = { 190, 140, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Hilltop 99's on air, but I've got no shout-outs for new heroes yet. Make some noise first.",
+				villain = "This is a community station, friend. Come back when the city knows your name.",
+			},
+			portrait = {
+				bg = { 60, 30, 100 },
+				skin = { 120, 80, 60 },
+				hair = { 25, 25, 28 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 7,
+				hair = 22, -- black
+				colors = { 35, 3, 4 }, -- deep purple, orange, yellow
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Cool Boy Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -10508,6 +10588,230 @@ return {
 							who = "confectioner",
 							hero = "I'll freeze you solid and sell you as a lolly! Strawberry flavour!",
 							villain = "Thieves! I'll ice you over and serve you for dessert!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Radio Hill's second district chain): Off the Air. Every night a
+		-- wall of static wipes out every station in Brightharbor, then a fake alert cuts in ("Flood! Run for the
+		-- hills!") and whole streets stampede. Kofi's little Hilltop 99 FM on Radio Hill is the last station still
+		-- on air. The twist lands at step 4: the jamming comes from the old listening dish on Radio Hill itself,
+		-- rewired by Vaughn Hale, the shock jock every station in the city fired, who wants every radio in town to
+		-- play only him. The Vigil keep Kofi on air, calm the stampedes and take the proof to the city; the Dread
+		-- Syndicate rob the streets during the fake alerts, steal the dish's signal key and sell his air time.
+		-- Both face the Static in his transmitter rig on Radio Hill.
+		{
+			id = "OffAir",
+			bit = 40,
+			name = "Off the Air",
+			layer = "district",
+			district = "RadioHill",
+			giver = "Kofi",
+			site = "ZoneHillHut",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
+			villain = { name = "THE STATIC", title = "KING OF THE AIRWAVES" },
+			reward = { share = 3, title = "Clear Signal" },
+			blurb = {
+				hero = "Static wipes out every station at night, then fake alerts send whole streets running.",
+				villain = "Someone jams every radio in town each night. Whoever it is owns the airwaves. Take them.",
+			},
+			lines = {
+				offer = {
+					hero = "Hilltop 99's the last station on air, and they're coming for my signal next. Help me stay on?",
+					villain = "Somebody owns every radio in this city after dark. That's worth a fortune. Want in?",
+				},
+				resume = {
+					hero = "We're live in five. Let's go.",
+					villain = "The jam starts at sundown. Let's go.",
+				},
+				done = {
+					hero = "Every station's back and Hilltop 99 is louder than ever. This next song goes out to you.",
+					villain = "His air time's sold and his dish is yours. Leave my little station alone, deal?",
+				},
+			},
+			steps = {
+				-- 1. Kofi at Hilltop 99 FM
+				{
+					hero = { kind = "talk", text = "Meet DJ Kofi at Hilltop 99 FM on Radio Hill" },
+					villain = { kind = "talk", text = "Get DJ Kofi's tip at Hilltop 99 FM" },
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "Kofi",
+							hero = "Every night, static on every station. Then a fake alert, and whole streets run for it.",
+							villain = "Every night the city's radios go silent, and the streets empty out. Easy pickings.",
+						},
+						{
+							who = "patch",
+							hero = "A fake flood alert just went out! Bots are herding the crowd down the hill road. Go!",
+							villain = "The fake alert's out and the streets are emptying. Shops are wide open. Go!",
+						},
+					},
+				},
+				-- 2. The herding bots / the empty shops
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						text = "Scrap the bots herding the scared crowd",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab the takings from three empty shops",
+					},
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "static",
+							text = "Can you hear me now, Brightharbor? No? Good. Soon you'll only hear ME.",
+						},
+					},
+				},
+				-- 3. A listener in trouble / the jam's courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trampled listener down to the medics",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the jam's schedule",
+					},
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "Kofi",
+							hero = "Old Mr. Abara got knocked down in the rush and can't stand. Get him to the medics!",
+							villain = "That bot knows when the jam starts every night. Catch it and you know too.",
+						},
+					},
+				},
+				-- 4. The twist: the old listening dish on Radio Hill
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						text = "Trace the static to where it starts",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the jam's schedule to a fence in town",
+					},
+					at = "ZoneHillHut",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The static's coming from the old listening dish right here on Radio Hill! Someone rewired it!",
+							villain = "The fence says the jam comes from the old dish on Radio Hill, and it's run by Vaughn Hale!",
+						},
+						{
+							who = "Kofi",
+							hero = "Vaughn Hale! Every station fired him for scaring people. Now he wants the whole city to hear only him!",
+							villain = "Vaughn Hale? The shock jock? He's jamming us all so his show is the only one left!",
+						},
+					},
+				},
+				-- 5. Keep Kofi on air / hold the dish
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Keep Hilltop 99 on air while Kofi warns the city",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew pulls the dish's signal key",
+					},
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "static",
+							hero = "You're cutting into MY broadcast! Nobody talks over Vaughn Hale!",
+							villain = "Put that key back! That's MY dish! That's MY city's ears!",
+						},
+					},
+				},
+				-- 6. The engineer / the master tapes
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the engineer Hale paid to rewire the dish",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the three master tapes of Hale's fake alerts",
+					},
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "patch",
+							hero = "The engineer who rewired the dish is hiding near the hill. Find him before Hale does!",
+							villain = "Hale's fake alerts are on three master tapes. Whoever owns them owns his show.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the engineer's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun Hale's drones to your buyer with the tapes",
+					},
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall's pulling his dish's plug. But Hale's in a transmitter rig on Radio Hill, and he's furious.",
+							villain = "The tapes are sold and his show's finished. He's in a transmitter rig on Radio Hill, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Static on Radio Hill
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Static",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Static before he jams the whole city",
+						villainText = "Topple the Static and take the airwaves",
+					},
+					villain = "same",
+					at = "ZoneHillHut",
+					lines = {
+						{
+							who = "static",
+							hero = "This is Vaughn Hale, LIVE! And tonight's top story is YOU, flattened!",
+							villain = "Thieves on MY air? I'll drown you out with a wall of noise!",
 						},
 					},
 				},

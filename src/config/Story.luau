@@ -7028,6 +7028,20 @@ return {
 					extras = {},
 				},
 			},
+			-- Off the Air: Vaughn Hale, the Static (Radio Hill district chain, 2026-11-23)
+			static = {
+				name = "THE STATIC",
+				color = { 230, 60, 70 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 50, 60 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8550,6 +8564,7 @@ return {
 			["Blue Chip"] = 43, -- side quest chain: The Market Crash (Uptown, 2026-11-23)
 			["Fog Cutter"] = 44, -- side quest chain: The Grey Harbour (Docks, 2026-11-23)
 			["Sweet Tooth"] = 45, -- side quest chain: The Sweet Shop War (Old Town, 2026-11-23)
+			["Clear Signal"] = 46, -- side quest chain: Off the Air (Radio Hill, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
