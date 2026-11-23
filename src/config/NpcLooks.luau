@@ -251,6 +251,8 @@ return {
 		SalvageKing = { clothes = 104631055781262, face = 0 }, -- a navy dive jacket with gold piping, a ship's-wheel crest, a spotlight star and waves on the back
 		Priya = { clothes = 139235674952245, face = 0 }, -- an Exchange runner's green floor jacket, lanyard pass, a runner's card with a rising chart on the back
 		Crasher = { clothes = 130142948462241, face = 0 }, -- a black power suit with gold pinstripes, a gold coin brooch, a red falling chart and coins on the back
+		Ludo = { clothes = 134009691312096, face = 0 }, -- an orange cable-knit jumper with a navy band and anchor badge, a life ring and crossed oars on the back
+		Fogmaker = { clothes = 84685833598290, face = 0 }, -- a grey oilskin coat with gold buttons and a tug badge, two fog tanks and fog on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

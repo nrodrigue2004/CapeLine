@@ -1073,6 +1073,34 @@
     200
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Ludo",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Fogmaker",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

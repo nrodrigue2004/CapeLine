@@ -592,6 +592,16 @@ return {
 			height = { 40, 220 },
 			away = { landmark = 120, site = 250 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' second district chain): Captain Ludo's tug berth, a low
+		-- shed on the east quay where his old tugboat ties up. Its id sorts after every older site, so no older pick
+		-- moves.
+		ZoneTugBerth = {
+			name = "LUDO'S TUG BERTH",
+			district = "Docks",
+			near = { 260, -240 }, -- the east quay, clear of the Spark Pound and the Pier Nine co-op
+			height = { 14, 60 },
+			away = { pad = 60, door = 120, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1250,6 +1260,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Sinister", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Grey Harbour's finale (Lane B, 2026-11-23): Mortimer Haze, the Fogmaker, owner of Haze Towing, in a
+		-- grey oilskin coat with fog tanks on his back, a thin moustache. Over the Captain's frame (it hangs back
+		-- and rallies its drones), on the Dark path for the fog that swallows the light.
+		Fogmaker = {
+			name = "The Fogmaker",
+			title = "Lord Of The Grey Harbour",
+			creature = false,
+			robot = true,
+			path = "Dark",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 110, 115, 125 },
+				eye = { 200, 230, 255 },
+				suit = { 90, 95, 105 },
+				trim = { 220, 180, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 20, 21, 4 }, -- steel, charcoal, gold
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Top Hat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Meanie", -- Roblox catalog face
+					beard = "Villain Moustache", -- a Roblox catalog moustache
+					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2663,6 +2710,43 @@ return {
 					visage = "Friendly Grin", -- Roblox catalog face
 					hair = "Shimmering Brown French Braids", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ludo = {
+			name = "CAPTAIN LUDO",
+			anchor = "site",
+			site = "ZoneTugBerth",
+			color = { 255, 200, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The harbour's no place for a greenhorn, hero. Come back when you've got your sea legs.",
+				villain = "Nothing at my berth for you yet. Come back when the Docks know your name.",
+			},
+			portrait = {
+				bg = { 30, 50, 70 },
+				skin = { 210, 160, 130 },
+				hair = { 235, 235, 235 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 3,
+				skin = 2,
+				hair = 18, -- white
+				colors = { 3, 11, 5 }, -- orange, navy, cream
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Bucket Hat",
+					feet = "Sneakers",
+					visage = "Chill", -- Roblox catalog face
+					beard = "Styled Beard White", -- a Roblox catalog beard
+				},
+				hairless = true, -- no catalog hair comes in his white: bald under his hat
 				tints = {},
 				mats = {},
 			},
@@ -9893,6 +9977,230 @@ return {
 							who = "crasher",
 							hero = "I've never lost a bet in my life, and I'm betting everything on you going DOWN!",
 							villain = "Steal from ME? I'll sink you faster than a penny stock!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' second district chain): The Grey Harbour. A thick fog
+		-- rolls over the Docks every night and ships run aground on the breakwater, and Haze Towing's tugs charge
+		-- a fortune to pull them off. Ludo, an old tug captain, says the fog smells of machine oil, not the sea.
+		-- The twist lands at step 4: the fog comes from machines stencilled HAZE TOWING. Mortimer Haze makes the
+		-- fog himself so ships ground and pay his tow fees. The Vigil pull the crews off, relight the old harbour
+		-- light and hand the proof to the harbour patrol; the Dread Syndicate loot the grounded cargo, take his
+		-- fog formula and sell it on. Both face the Fogmaker in his fog rig on the breakwater.
+		{
+			id = "GreyHarbour",
+			bit = 38,
+			name = "The Grey Harbour",
+			layer = "district",
+			district = "Docks",
+			giver = "Ludo",
+			site = "ZoneTugBerth",
+			unlock = { story = 3, level = 9 }, -- after Act 1's third mission
+			villain = { name = "THE FOGMAKER", title = "LORD OF THE GREY HARBOUR" },
+			reward = { share = 3, title = "Fog Cutter" },
+			blurb = {
+				hero = "Every night a fog rolls in, ships run aground, and one tow company gets rich. Odd.",
+				villain = "Ships run aground in the Docks every night. Grounded ships are full of cargo.",
+			},
+			lines = {
+				offer = {
+					hero = "Fifty years on these waters, and I never smelled fog like this. It's oil, not sea. Help me find who's making it?",
+					villain = "Ships keep running aground off my berth, full to the brim. Somebody's making that fog. Want in?",
+				},
+				resume = {
+					hero = "The fog's rolling in again. Let's go.",
+					villain = "Fog's coming, and so's another ship. Let's go.",
+				},
+				done = {
+					hero = "Clear water, clear skies, and the old light burning. You'd make a fine tug captain.",
+					villain = "His fog's yours and his tugs are sunk. Just leave my old tug be, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Ludo at his tug berth
+				{
+					hero = { kind = "talk", text = "Meet Captain Ludo at his tug berth" },
+					villain = { kind = "talk", text = "Get Captain Ludo's tip at his tug berth" },
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "Ludo",
+							hero = "Five ships aground this month, all on foggy nights, and Haze Towing there first every time. That fog's wrong.",
+							villain = "Every foggy night another ship hits the breakwater. Its cargo just sits there till the tow comes.",
+						},
+						{
+							who = "patch",
+							hero = "There are bots on the pier, and a crew's still on that grounded freighter. Let's go!",
+							villain = "Bots guard every grounded ship before the tugs arrive. Somebody wants that cargo kept safe.",
+						},
+					},
+				},
+				-- 2. The fog bots / the grounded cargo
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the fog drones over the pier",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Grab three crates off the grounded freighter",
+					},
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "fogmaker",
+							text = "Dreadful weather tonight. Haze Towing, at your service. For a small fee, of course.",
+						},
+					},
+				},
+				-- 3. A sailor on the mast / the tow bills
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a sailor down from the grounded freighter's mast",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the tow bills",
+					},
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "Ludo",
+							hero = "A sailor climbed the mast when she hit the rocks, and the fog's too thick for him to see down. Get him!",
+							villain = "That bot carries Haze's bills to the ship owners. See how much he's charging. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: Haze Towing's fog machines
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the fog machines hidden along the quay",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the freighter's cargo to a fence in town",
+					},
+					at = "ZoneTugBerth",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every fog machine has the same stencil: HAZE TOWING. Mortimer Haze is making the fog himself!",
+							villain = "The fence says Haze Towing buys up every grounded cargo cheap. Mortimer Haze makes the fog!",
+						},
+						{
+							who = "Ludo",
+							hero = "Haze! He makes the fog, the ships hit the rocks, and he charges them to pull them off. The crook!",
+							villain = "Mortimer Haze! He grounds the ships, then tows them for a fortune. I always said he had no sea legs!",
+						},
+					},
+				},
+				-- 5. Relight the harbour light / hold his barge
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the old harbour light while Ludo relights it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the barge roof while your crew loads his fog tanks",
+					},
+					at = "HarbourLight",
+					lines = {
+						{
+							who = "fogmaker",
+							hero = "Put that light out! A clear night costs me thousands! THOUSANDS!",
+							villain = "Those tanks are my life's work! Do you know how hard it is to bottle a fog?",
+						},
+					},
+				},
+				-- 6. The witness / the fog formula
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the deckhand who saw Haze's barge set out the machines",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the three pages of Haze's fog formula",
+					},
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "patch",
+							hero = "A deckhand saw his barge drop the machines off every evening. Find them!",
+							villain = "His formula's split over three lockers on the barge. Get all three pages.",
+						},
+					},
+				},
+				-- 7. The harbour patrol / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the harbour patrol",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun Haze's tugs to your buyer with the formula",
+					},
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The harbour patrol has seized his tugs. But he's in a fog rig on the breakwater. Stop him before a ship goes down.",
+							villain = "The formula's sold and his tugs are seized. He's in a fog rig on the breakwater. Show him whose Docks these are.",
+						},
+					},
+				},
+				-- 8. The finale: the Fogmaker on the breakwater
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Fogmaker",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Fogmaker before another ship runs aground",
+						villainText = "Topple the Fogmaker and take the harbour",
+					},
+					villain = "same",
+					at = "ZoneTugBerth",
+					lines = {
+						{
+							who = "fogmaker",
+							hero = "Can't see your hand in front of your face? Neither can you see THIS coming!",
+							villain = "My fog, my harbour, my profits! I'll bury you in grey!",
 						},
 					},
 				},

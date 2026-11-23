@@ -7000,6 +7000,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Grey Harbour: Mortimer Haze, the Fogmaker (Docks district chain, 2026-11-23)
+			fogmaker = {
+				name = "THE FOGMAKER",
+				color = { 190, 200, 215 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 55, 65 },
+					skin = { 245, 215, 190 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8520,6 +8534,7 @@ return {
 			["Bedrock"] = 41, -- side quest chain: The Rockfall (Old Quarry, 2026-11-23)
 			["Deep Water"] = 42, -- side quest chain: Fathom's Finds (Underwater, 2026-11-23)
 			["Blue Chip"] = 43, -- side quest chain: The Market Crash (Uptown, 2026-11-23)
+			["Fog Cutter"] = 44, -- side quest chain: The Grey Harbour (Docks, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
