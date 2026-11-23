@@ -7104,6 +7104,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Glow Reef: Ignatius Gill, the Angler (Underwater district chain, 2026-11-23)
+			angler = {
+				name = "THE ANGLER",
+				color = { 90, 240, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 15, 25, 55 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8645,6 +8659,7 @@ return {
 			["Gull Chaser"] = 52, -- side quest chain: The Gull Raids (Coast, 2026-11-23)
 			["UFO Spotter"] = 53, -- side quest chain: The Crop Circles (Farmland, 2026-11-23)
 			["Fossil Finder"] = 54, -- side quest chain: The Big Dig (Old Quarry, 2026-11-23)
+			["Reef Keeper"] = 55, -- side quest chain: The Glow Reef (Underwater, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

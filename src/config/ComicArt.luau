@@ -124,7 +124,7 @@ return {
 		98137830770267,
 		82564609606503,
 		88270600424831,
-		137874633727431,
+		131576506914666,
 	},
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
@@ -235,6 +235,8 @@ return {
 		Clem = { 7, 3, 1 },
 		fossilqueen = { 7, 0, 2 },
 		Rory = { 7, 1, 2 },
+		angler = { 7, 2, 2 },
+		Marlo = { 7, 3, 2 },
 	},
 	-- the same portrait as another key
 	aliases = {

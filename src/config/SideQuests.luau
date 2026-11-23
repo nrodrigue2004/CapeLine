@@ -663,6 +663,19 @@ return {
 			spot = { -70, 20 }, -- the west floor, clear of the mine lift, the ring and the blasting shed
 			clear = 10,
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Underwater chain): the Glow Reef, Marlo's patch of glowing
+		-- coral on the Coral Shelf west of Juno's buoy (the same rule as the Reef Station: a seabed spot picked from
+		-- Shared.DeepLayout, so it never moves).
+		ZoneGlowReef = {
+			name = "THE GLOW REEF",
+			district = "Underwater",
+			deep = "shelf",
+			near = { -1250, 2600 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1573,6 +1586,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Belle Of Belfast Long Red Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Glow Reef's finale (Lane B, 2026-11-23): Ignatius Gill, the Angler, a lamp tycoon, in a deep-navy
+		-- long coat with a jagged white collar like a grin of teeth, a glowing bulb crest and a rod with a glowing
+		-- lure over the back. Over the Anchor's heavy seabed frame, on the Tide path (he pulls you in like a fish).
+		Angler = {
+			name = "The Angler",
+			title = "Lord Of The Lure",
+			creature = false,
+			robot = true,
+			path = "Tide",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 60, 70, 100 },
+				eye = { 90, 240, 255 },
+				suit = { 20, 30, 60 },
+				trim = { 240, 240, 235 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 11, 8, 18 }, -- navy, teal, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					beard = "Short Goatee", -- a Roblox catalog goatee
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3234,6 +3283,41 @@ return {
 					feet = "Sneakers",
 					visage = "Awkward Grin", -- Roblox catalog face
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Marlo = {
+			name = "MARLO THE REEF KEEPER",
+			anchor = "site",
+			site = "ZoneGlowReef",
+			color = { 110, 240, 200 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The reef needs a hero who can hold their breath a long time. Come back when you're known!",
+				villain = "Nothing down here for you yet. Come back when the shelf's heard of you.",
+			},
+			portrait = {
+				bg = { 20, 80, 90 },
+				skin = { 170, 120, 85 },
+				hair = { 50, 35, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 4,
+				hair = 39, -- chocolate
+				colors = { 8, 14, 4 }, -- teal, pink, gold
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Smile", -- Roblox catalog face
+					hair = "Goddess Box Braids", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -12034,6 +12118,222 @@ return {
 							who = "fossilqueen",
 							hero = "I'll bury you so deep they'll dig you up in a million years!",
 							villain = "Thieves! You'll be the next fossil in my collection!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Underwater chain): The Glow Reef. Every night another patch
+		-- of the shelf's glowing coral goes dark, broken off and carried away, and the fish that live in it are
+		-- left with nowhere to hide. Marlo, who keeps the reef, has seen lights moving down there. The twist lands
+		-- at step 4: the lights are robot lures, and the coral turns up in Uptown shop windows as Gill's
+		-- Glowstone Lamps. Ignatius Gill, the lamp tycoon, is stripping the reef to light the city's richest homes.
+		-- The Vigil save the divers, replant the coral and take the proof to the coast guard; the Dread Syndicate
+		-- grab the coral crates, rob his warehouse and sell his lamp secret. Both face the Angler in his deep-sea
+		-- rig on the shelf.
+		{
+			id = "GlowReef",
+			bit = 45,
+			name = "The Glow Reef",
+			layer = "district",
+			district = "Underwater",
+			giver = "Marlo",
+			site = "ZoneGlowReef",
+			unlock = { story = 3, level = 15 }, -- after Act 1's third mission, past the Coral Shelf's floor
+			villain = { name = "THE ANGLER", title = "LORD OF THE LURE" },
+			reward = { share = 3, title = "Reef Keeper" },
+			blurb = {
+				hero = "The shelf's glowing coral goes dark one patch a night, and strange lights move down there.",
+				villain = "Someone is harvesting the shelf's glowing coral. It sells for a fortune in Uptown.",
+			},
+			lines = {
+				offer = {
+					hero = "Every night another patch of my glow coral goes dark. Lights down there, too. Help me save the reef?",
+					villain = "Glow coral sells for a fortune up top, and someone's harvesting it by the crate. Want in?",
+				},
+				resume = {
+					hero = "The lights are moving on the reef again. Let's go.",
+					villain = "His crates leave the shelf at dawn. Let's go.",
+				},
+				done = {
+					hero = "The reef's glowing again, and the fish are coming home. You'd make a fine reef keeper.",
+					villain = "His lamps are off the shelves and his warehouse is yours. Leave my reef alone, deal?",
+				},
+			},
+			steps = {
+				-- 1. Marlo at the Glow Reef
+				{
+					hero = { kind = "talk", text = "Meet Marlo the reef keeper at the Glow Reef" },
+					villain = { kind = "talk", text = "Get Marlo the reef keeper's tip at the Glow Reef" },
+					lines = {
+						{
+							who = "Marlo",
+							hero = "Glow coral takes a hundred years to grow. Someone's breaking it off by the crate, every night.",
+							villain = "Somebody breaks off the glow coral every night and swims it up in crates. Worth a fortune.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are breaking off coral on the reef right now! Drive them off!",
+							villain = "Crates of glow coral are stacked on the shelf, and the robots are busy. Go!",
+						},
+					},
+				},
+				-- 2. The coral breakers / the crates
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Drive the coral breakers off the reef",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three crates of glow coral",
+					},
+					lines = {
+						{
+							who = "angler",
+							text = "Such a lovely glow. Wasted on fish. It belongs in a penthouse, at five thousand a lamp.",
+						},
+					},
+				},
+				-- 3. A diver in the dark / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a lost reef diver up to the surface",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the courier sub carrying the buyers' orders",
+					},
+					lines = {
+						{
+							who = "Marlo",
+							hero = "Nico went down to film the lights, and now his torch is out and he's lost! Get him up!",
+							villain = "That little sub carries the orders for the coral. Catch it and see who's buying.",
+						},
+					},
+				},
+				-- 4. The twist: Gill's Glowstone Lamps
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						witness = true,
+						text = "Find the deckhand who saw where the crates go",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the coral orders to a fence in town",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The crates go straight to Gill's Glowstone Lamps! The lights down there are his robot lures!",
+							villain = "Every order is signed Ignatius Gill. His Glowstone Lamps are made of stolen reef!",
+						},
+						{
+							who = "Marlo",
+							hero = "Glowstone Lamps? They're in every Uptown window! He's stripping my reef to light rich people's homes!",
+							villain = "Gill! Then his lamp warehouse is full of my reef, and his vault's full of the money.",
+						},
+					},
+				},
+				-- 5. Replant the coral / hold the warehouse dock
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Marlo while she replants the broken coral",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold his loading dock while your crew loots it",
+					},
+					lines = {
+						{
+							who = "angler",
+							hero = "Put that coral DOWN! That's a whole lamp you're planting!",
+							villain = "My stock! Do you know what a glow lamp sells for UPTOWN?",
+						},
+					},
+				},
+				-- 6. The lures / the lamp recipe
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Smash the robot lures circling the reef",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Steal the three pages of his lamp recipe",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "His lures are drawing the fish out to be caught. Smash every one!",
+							villain = "His lamp recipe is split across three lockers. Whoever owns it owns the trade.",
+						},
+					},
+				},
+				-- 7. The coast guard / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the deckhand's word to the coast guard",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to your buyer with the recipe",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The coast guard has shut his lamp shops. But Gill's in a deep-sea rig on the reef, and he's furious.",
+							villain = "The recipe's sold and his shops are shut. He's in a deep-sea rig on the reef, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Angler on the shelf
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Angler",
+						hpMult = 3,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop the Angler before he strips the reef bare",
+						villainText = "Topple the Angler and take his glow",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "angler",
+							hero = "Follow the pretty light, little hero. Closer. CLOSER. Gotcha!",
+							villain = "Thieves in MY water? I'll reel you in and mount you on the wall!",
 						},
 					},
 				},

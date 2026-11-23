@@ -3002,7 +3002,7 @@
       "pieces": {
         "back": "Long Cape",
         "feet": "Loafers",
-        "hair": "Black Short Parted Hair",
+        "hair": "Black Celebrity Gamer Hair",
         "hands": "Gloves",
         "head": "Mono Visor",
         "neck": "High Collar",
@@ -6357,6 +6357,121 @@
     ],
     "tints": {},
     "title": "Queen Of The Dig"
+  },
+  {
+    "bit": 105,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        20,
+        30,
+        60
+      ],
+      [
+        240,
+        240,
+        235
+      ],
+      [
+        90,
+        240,
+        255
+      ]
+    ],
+    "dress": "Angler",
+    "dressBody": {
+      "eye": [
+        90,
+        240,
+        255
+      ],
+      "metal": [
+        60,
+        70,
+        100
+      ],
+      "suit": [
+        20,
+        30,
+        60
+      ],
+      "trim": [
+        240,
+        240,
+        235
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Angler",
+    "kind": "Anchor",
+    "look": {
+      "build": 3,
+      "colors": [
+        11,
+        8,
+        18
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Angler",
+    "person": "Angler",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Lure"
   },
   {
     "bit": 89,

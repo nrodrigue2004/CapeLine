@@ -9376,6 +9376,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 99780978803702.0,
+        "name": "Short Goatee"
+      },
+      "bg": [
+        15,
+        25,
+        55
+      ],
+      "color": [
+        90,
+        240,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "angler",
+      "look": {
+        "build": 3,
+        "colors": [
+          11,
+          8,
+          18
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Short Goatee",
+          "feet": "Armored Boots",
+          "hair": "Black Short Parted Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Sinister"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE ANGLER",
+      "people": "Angler",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        80,
+        90
+      ],
+      "color": [
+        110,
+        240,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 144075659,
+        "image": 144080495,
+        "name": "Smile"
+      },
+      "hair": {
+        "asset": 11708550366.0,
+        "name": "Goddess Box Braids"
+      },
+      "key": "Marlo",
+      "look": {
+        "build": 1,
+        "colors": [
+          8,
+          14,
+          4
+        ],
+        "gender": 2,
+        "hair": 39,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Goddess Box Braids",
+          "suit": "Plain Tee",
+          "visage": "Smile"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "MARLO THE REEF KEEPER",
+      "people": "Marlo",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -9901,6 +10047,16 @@
       "key": "fossilqueen",
       "name": "THE FOSSIL QUEEN",
       "title": "QUEEN OF THE DIG"
+    },
+    {
+      "color": [
+        90,
+        240,
+        255
+      ],
+      "key": "angler",
+      "name": "THE ANGLER",
+      "title": "LORD OF THE LURE"
     }
   ]
 }
