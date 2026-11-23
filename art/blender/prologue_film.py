@@ -271,7 +271,7 @@ CAST = {}
 ROWS = {}
 ROWS["you"] = {"key": "you", "outfit": {"shirt": "Hoodie", "shirtTint": (58, 64, 84), "pants": "Joggers",
                                         "pantsTint": (36, 36, 42)}, "skin": (198, 150, 112),
-               "face": {"image": 31317607 if 31317607 in FACES else FACES[0]}, "extras": [], "shape": "hood"}
+               "face": {"image": 20418518 if 20418518 in FACES else FACES[0]}, "extras": [], "shape": "hood"}
 ROWS["crane"] = PP["crane"]
 ROWS["radiant"] = PP["radiant"]
 ROWS["bulwark"] = PP["bulwark"]
@@ -444,8 +444,20 @@ def _eval(s, t):
     return s.fn(min(max(t, s.t0), s.t1), s.t0)
 
 
+POSES = {}
+
+
 def pose_world(actor, t):
-    """{part: 4x4 Roblox world} at film time t, or None while the actor is off the film."""
+    """{part: 4x4 Roblox world} at film time t, or None while the actor is off the film (kept per frame)."""
+    key = (actor, round(t, 4))
+    if key not in POSES:
+        if len(POSES) > 20000:
+            POSES.clear()
+        POSES[key] = _pose_world(actor, t)
+    return POSES[key]
+
+
+def _pose_world(actor, t):
     segs = TRACKS[actor]
     cur = None
     for i, s in enumerate(segs):
@@ -916,7 +928,18 @@ def lead(actor, t, ahead, side, up):
     d = d / n if n > 1e-4 else -FW
     sd = np.array([-d[2], 0.0, d[0]])
     f, look = follow(actor, t, [0.0, 0.0, 0.0], 2.6)
-    return f + d * ahead + sd * side + np.array([0, up, 0]), look
+    for s_ in (side, -side, side * 0.4, -side * 0.4):
+        p = f + d * ahead + sd * s_ + np.array([0, up, 0])
+        if not in_building(p):
+            return p, look
+    return f + d * ahead + np.array([0, up, 0]), look
+
+
+def in_building(p):
+    for b in DATA["buildings"]:
+        if abs(p[0] - b["x"]) < b["sx"] / 2 + 1.2 and abs(p[2] - b["z"]) < b["sz"] / 2 + 1.2 and b["base"] - 1 < p[1] < b["top"] + 1.2:
+            return True
+    return False
 
 
 def head(actor, t, up=0.0):
@@ -947,11 +970,11 @@ def shot_at(t):
     if t < 19.6:  # the scanner wakes: low in the crowd, looking up at the rig
         return look_cam(S3 + FW * 16 + SIDE * 9.0 + np.array([0, 7.5, 0]), (np.array(SC) + S3) / 2, 60)
     if t < 21.0:  # spotted: on the rogue, close
-        return look_cam(head("you", t) + SIDE * 6.0 - FW * 2.0 + np.array([0, 0.4, 0]), head("you", t), 36)
+        return look_cam(head("you", t) - FW * 4.5 + SIDE * 3.0 + np.array([0, 0.8, 0]), head("you", t), 36)
     if t < 22.6:  # "Officers?"
         return look_cam(CR3 + FW * 7.5 - SIDE * 2.5 + np.array([0, 2.2, 0]), head("crane", t), 40)
     if t < SEGS["A"][1]:  # the run: ride along, side on and a little behind
-        return look_cam(*lead("you", t, 7.0, 4.0, 3.0), 58)
+        return look_cam(*lead("you", t, 11.0, 5.0, 4.5), 58)
     b0, b1 = SEGS["BH"]
     if t < b1:
         if t < 29.2:  # the kid, and the sign coming loose above
@@ -968,7 +991,7 @@ def shot_at(t):
             return look_cam(np.array(shove_at) + np.array([14.0, 5.0, 22.0]), (f if f is not None else np.array(fly_to)) + np.array([0, 2, 0]), 58)
         return look_cam(head("you", t) + np.array([4.5, -1.6, 4.0]), head("you", t), 46)
     if t < JUMP_T - 2.6:  # Patch calls: ride to the wall
-        return look_cam(*lead("you", t, 7.0, -4.0, 3.0), 56)
+        return look_cam(*lead("you", t, 9.0, 5.0, 2.6), 56)
     if t < JUMP_T:  # the wall, from below, as the rogue looks up at the roof
         return look_cam(np.array(wall) + np.array([-7.0, 1.4, -10.0]), np.array([ROOFS[0][0], ROOFS[0][1] * 0.55, wall[2] + 2]), 62)
     if t < JUMP_T + 2.6:  # the leap: behind and below, up with them
@@ -1013,11 +1036,13 @@ def clear(t, pos, look):
                 f = feet(k, t)
                 if f is None:
                     continue
-                h = np.array(f) + np.array([0, 4.6, 0])
-                d = L - p
-                q = max(0.0, min(1.0, np.dot(h - p, d) / max(1e-6, np.dot(d, d))))
-                if q * np.linalg.norm(d) < 8 and np.linalg.norm(p + d * q - h) < 1.5 and np.linalg.norm(h - L) > 2.5:
-                    hit = True
+                for up in (3.0, 4.6):  # the chest and the head
+                    h = np.array(f) + np.array([0, up, 0])
+                    d = L - p
+                    q = max(0.0, min(1.0, np.dot(h - p, d) / max(1e-6, np.dot(d, d))))
+                    if q * np.linalg.norm(d) < 9 and np.linalg.norm(p + d * q - h) < 1.7 and np.linalg.norm(h - L) > 2.5:
+                        hit = True
+                if hit:
                     break
             if not hit:
                 break
@@ -1104,13 +1129,18 @@ else:
     n = int(round(END * FPS))
     a, b = FRAMES if FRAMES else (0, n - 1)
     todo = [(i / FPS, os.path.join(OUT, "frames", "f_%04d.png" % i)) for i in range(a, b + 1, EVERY)]
+import time  # noqa: E402
+
 for t, path in todo:
     if os.path.exists(path) and not REDO:
         continue
+    c0 = time.time()
     set_frame(t)
+    c1 = time.time()
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
-    print("prologue_film: t %.2f -> %s" % (t, os.path.basename(path)), flush=True)
+    print("prologue_film: t %.2f -> %s (pose %.1f s, render %.1f s)" % (t, os.path.basename(path), c1 - c0,
+                                                                         time.time() - c1), flush=True)
 if MOVED:
     print("prologue_film: camera moved clear at %d frames: %s" % (len(MOVED), MOVED[:40]))
 print("prologue_film: done")
