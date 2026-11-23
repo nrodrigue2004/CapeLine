@@ -177,6 +177,11 @@ function StoryClient.skipAhead()
 	Net.send("MissionSkipAhead")
 end
 
+-- missions lane (2026-11-23): SKIP AHEAD on a stuck side quest step (the server checks it is stuck)
+function StoryClient.questSkipAhead()
+	Net.send("SideQuestSkipAhead")
+end
+
 function StoryClient.pin(num: number)
 	Net.send("StoryPin", num)
 end

@@ -12,8 +12,11 @@
 -- NATE TO TUNE. Positions are aims: the server settles each onto the nearest open street.
 return {
 	on = true,
-	radius = 34, -- studs: the ring (forced PvP inside)
-	settle = 70, -- studs a point may move to find open ground
+	-- nate 2026-11-23 "pvp zones are too small ... theres like 3 right next to each other but then nothing near them.
+	-- space them out": rings 34 -> 80 studs, every point at least 450 studs from the next, spread over the hub and a
+	-- fifth region in the outskirts so every part of the map has one within reach
+	radius = 80, -- studs: the ring (forced PvP inside)
+	settle = 110, -- studs a point may move to find open ground
 	capture = 24, -- seconds for one hero to take a neutral point (twice that from the other side)
 	crowd = 0.35, -- each extra hero of the side adds this much speed, up to `crowdMax`
 	crowdMax = 2,
@@ -24,27 +27,27 @@ return {
 			id = "Downtown",
 			name = "DOWNTOWN",
 			points = {
-				{ name = "West Square", x = -820, z = 140 },
-				{ name = "North Square", x = -540, z = -420 },
-				{ name = "Tower Row", x = -260, z = 420 },
+				{ name = "West Square", x = -880, z = 60 },
+				{ name = "North Square", x = -700, z = -480 },
+				{ name = "Tower Row", x = -600, z = 520 },
 			},
 		},
 		{
 			id = "OldTown",
 			name = "OLD TOWN",
 			points = {
-				{ name = "Clock Square", x = 430, z = -340 },
-				{ name = "Lantern Lane", x = 560, z = -560 },
-				{ name = "Old Market", x = 360, z = -720 },
+				{ name = "Clock Square", x = 560, z = -480 },
+				{ name = "Lantern Lane", x = 900, z = -850 },
+				{ name = "Old Market", x = 150, z = -920 },
 			},
 		},
 		{
 			id = "Docks",
 			name = "THE DOCKS",
 			points = {
-				{ name = "Container Yard", x = 200, z = 520 },
-				{ name = "Fish Market", x = 420, z = 600 },
-				{ name = "Pier Gate", x = 720, z = 500 },
+				{ name = "Container Yard", x = 0, z = 600 },
+				{ name = "Fish Market", x = 380, z = 1000 },
+				{ name = "Pier Gate", x = 760, z = 560 },
 			},
 		},
 		{
@@ -52,8 +55,19 @@ return {
 			name = "UPTOWN",
 			points = {
 				{ name = "Plaza Fountain", x = -475, z = -1475 },
-				{ name = "Gallery Steps", x = -700, z = -1250 },
-				{ name = "Skyline Park", x = -250, z = -1700 },
+				{ name = "Gallery Steps", x = -980, z = -1120 },
+				{ name = "Skyline Park", x = 20, z = -1820 },
+			},
+		},
+		{
+			id = "Outskirts",
+			name = "THE OUTSKIRTS",
+			points = {
+				{ name = "East Fields", x = 1450, z = -450 },
+				{ name = "Harvest Road", x = 1350, z = 900 },
+				{ name = "South Lanes", x = 550, z = 1500 },
+				{ name = "West Meadow", x = -1500, z = 650 },
+				{ name = "Old Orchard", x = -1550, z = -700 },
 			},
 		},
 	},

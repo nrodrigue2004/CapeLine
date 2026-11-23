@@ -1329,6 +1329,8 @@ return function(T: any)
 	test("First 30: impact frames: big blows cut to black and white ink frames (ImpactFrames)", function()
 		local ImpactFrames = require("../src/shared/ImpactFrames")
 		local I = Config.Cinema.impactFrames
+		local wasOn = I.on
+		I.on = true -- off in the game since nate's 2026-11-23 playtest; the rules still hold when switched on
 		local last = { kind = nil, at = -math.huge }
 		local p = ImpactFrames.plan(Config, "crit", "Comic", false, 10, last)
 		check(p ~= nil and #p.frames == I.frames.crit, "a crit cuts for its frames")
@@ -1374,12 +1376,15 @@ return function(T: any)
 		check(string.find(fin, 'ImpactFrameFx.cut("finisher", at)', 1, true) ~= nil, "finishers cut")
 		local boot = fs.readFile("src/client/init.client.luau")
 		check(string.find(boot, "ImpactFrameFx.init()", 1, true) ~= nil, "it runs")
+		I.on = wasOn
+		check(Config.Cinema.impactFrames.on == false, "off in the game (nate: no white spiderweb pop-up)")
 	end)
 
 	test("First 30: impact frames draw on screen and clear (UiSim)", function()
 		local sim = newSim()
 		sim.fakeClock = true
 		sim:run("InputController", sim:require("Client.Controllers.InputController").init)
+		sim:require("Config").Cinema.impactFrames.on = true
 		local ImpactFrameFx = sim:require("Client.Fx.ImpactFrameFx")
 		local CameraController = sim:require("Client.Controllers.CameraController")
 		sim:run("init", ImpactFrameFx.init)

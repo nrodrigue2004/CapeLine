@@ -724,6 +724,25 @@ function SideQuestPlan.chainPay(Config: any, chain: any, level: number): (number
 	return contractPay(Config, level, share)
 end
 
+-- What a member is paid for a step (missions lane 2026-11-23, Config.SideQuests.failsafe): the step's Credits and
+-- Renown, then the chain's end share (0, 0 unless `done`: the chain ends here). A finale moved past with SKIP AHEAD
+-- (`skipped`) pays at the normal step rate and leaves the share out; the chain's cosmetic is paid on its own.
+function SideQuestPlan.payFor(
+	Config: any,
+	chain: any,
+	level: number,
+	finale: boolean,
+	done: boolean,
+	skipped: boolean?
+): (number, number, number, number)
+	local credits, renown = SideQuestPlan.stepPay(Config, level, finale and not skipped)
+	if not done or skipped then
+		return credits, renown, 0, 0
+	end
+	local cc, cr = SideQuestPlan.chainPay(Config, chain, level)
+	return credits, renown, cc, cr
+end
+
 -- The reward table StoryService.pay takes for the chain's cosmetic (style, emote, frame, prop, title)
 function SideQuestPlan.cosmetic(chain: any): { [string]: string }
 	local out = {}

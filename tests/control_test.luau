@@ -38,8 +38,45 @@ return function(T: any)
 			for b = a + 1, #pts do
 				local d = math.sqrt((settled[a].x - settled[b].x) ^ 2 + (settled[a].z - settled[b].z) ^ 2)
 				check(d > C.radius * 4, pts[a].name .. " and " .. pts[b].name .. " apart")
+				-- nate 2026-11-23 "space them out": no two points crowd each other
+				check(
+					d >= 420,
+					pts[a].name
+						.. " and "
+						.. pts[b].name
+						.. " at least 420 studs apart ("
+						.. math.floor(d)
+						.. ")"
+				)
 			end
 		end
+		-- and none stands alone: every point has another within 1,000 studs, and the map's four outskirts sides
+		-- (north, east, south, west of the hub) each hold one
+		for a = 1, #pts do
+			local near = math.huge
+			for b = 1, #pts do
+				if a ~= b then
+					near = math.min(
+						near,
+						math.sqrt((settled[a].x - settled[b].x) ^ 2 + (settled[a].z - settled[b].z) ^ 2)
+					)
+				end
+			end
+			check(
+				near <= 1000,
+				pts[a].name .. " has a neighbour within 1,000 studs (" .. math.floor(near) .. ")"
+			)
+		end
+		local sides = { n = false, e = false, s = false, w = false }
+		for a = 1, #pts do
+			local x, z = settled[a].x, settled[a].z
+			sides.n = sides.n or z < -1000
+			sides.s = sides.s or z > 1000
+			sides.e = sides.e or x > 1000
+			sides.w = sides.w or x < -1000
+		end
+		check(sides.n and sides.e and sides.s and sides.w, "points north, east, south and west of the hub")
+		check(C.radius >= 70, "rings big enough to fight in (nate: too small)")
 	end)
 
 	test("Control: one side takes, both sides hold it, nobody lets it settle", function()

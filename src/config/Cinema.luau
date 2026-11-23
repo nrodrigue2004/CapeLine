@@ -1313,7 +1313,9 @@ return {
 	-- (your own clip freezes). Reduce flashing: no frames, a gentle hit stop instead. Your own blows only, or a
 	-- finisher near you (FinisherFx).
 	impactFrames = {
-		on = true,
+		-- OFF (nate 2026-11-23 playtest: "i dont like that white popup on the screen that looks like a spiderweb"):
+		-- the black and white cut with its ink lines; hit stop, camera kick and the hit feel pass stay
+		on = false,
 		frame = 1 / 30, -- seconds a frame holds (two screen frames at 60 fps)
 		frames = { crit = 2, super = 3, finisher = 4 }, -- how many frames each kind cuts to
 		-- seconds since the last impact frames before this kind may cut again (a bigger kind never waits for a

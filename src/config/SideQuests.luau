@@ -71,6 +71,14 @@ return {
 	-- a street race's rings stand this far over the street (missions QA 2026-11-23: every pick reaches them;
 	-- Shared.SideQuestSites.raceRings)
 	raceLift = 5,
+	-- side quest failsafes (missions lane 2026-11-23, on Config.Story.failsafe's numbers and Shared.MissionRules'
+	-- outOfReach and stalled): a step robot, finale villain or chase runner out of reach of a party without Flight
+	-- (under the sea everyone swims: height never counts) for failsafe.after s comes back down beside the nearest
+	-- member (a runner on a street run from there); a step with no progress for failsafe.stall s offers SKIP AHEAD
+	-- (the quest tracker's button, one toast), never on these kinds, and its clock waits while a member is in a
+	-- scene (a pocket run has its own: MissionService). A finale moved past pays at the step rate with no chain
+	-- share (its cosmetic and an event's path still come: the chain is done).
+	failsafe = { noSkip = { choice = true, scene = true } },
 	pocketNum = 160, -- MissionState num for a side quest pocket run (after the Showdown's 150)
 	none = "Nothing for you right now. Come back later.", -- a giver with nothing to offer this hero yet
 	pocketMinutes = { 4, 15 },
