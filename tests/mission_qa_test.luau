@@ -1058,7 +1058,7 @@ return function(T: any)
 						check(#toastsOf(W, p, "missionBack") >= 1, name .. ": and told so")
 						-- the side quest's own clock waits while its member is in the pocket (the run has its own)
 						local goal = goalOf(W, p)
-						for i = 1, FAIL.stall + 3 do
+						for _ = 1, FAIL.stall + 3 do
 							W.run(1)
 						end
 						check(

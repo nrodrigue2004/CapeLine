@@ -18,6 +18,8 @@ return function(T: any)
 	-- the place is read once (a fresh copy per walk ran out of memory); each walk gets fresh modules
 	local placeGame: any = nil
 	local sharedWorld: any = nil
+	local current: any = nil -- the walk running now (side quests' Lune methods read it)
+	local implemented = false
 	-- opts (missions lane 2026-11-23, tests/mission_qa_test.luau's side quest failsafes): { sideQuests = true } loads
 	-- the real SideQuestService beside MissionService too (W.SideQuest), on stand-ins for the city's props
 	local function boot(opts: any?): any
@@ -407,20 +409,26 @@ return function(T: any)
 			W.task.wait = function()
 				error("walker: no waits", 0)
 			end
-			-- (Lune's Models have no pivots: a Model keeps the one it was last put at)
-			local pivots = setmetatable({}, { __mode = "k" })
-			pcall(function()
-				local rb: any = roblox
-				rb.implementMethod("Model", "PivotTo", function(m, cf)
-					pivots[m] = cf
+			-- (Lune's Models have no pivots: a Model keeps the one it was last put at; the methods are put in once,
+			-- for every walk, and read the walk that is running now)
+			current = W
+			if not implemented then
+				implemented = true
+				local pivots = setmetatable({}, { __mode = "k" })
+				pcall(function()
+					local rb: any = roblox
+					rb.implementMethod("Model", "PivotTo", function(m, cf)
+						pivots[m] = cf
+					end)
+					rb.implementMethod("Model", "GetPivot", function(m)
+						return pivots[m] or CF.new()
+					end)
+					rb.implementMethod("Workspace", "Raycast", function()
+						-- (nil: nothing in the way, the walker has no city parts; a test may block sight)
+						return current and current.rayHit
+					end)
 				end)
-				rb.implementMethod("Model", "GetPivot", function(m)
-					return pivots[m] or CF.new()
-				end)
-				rb.implementMethod("Workspace", "Raycast", function()
-					return W.rayHit -- (nil: nothing in the way, the walker has no city parts; a test may block sight)
-				end)
-			end)
+			end
 			-- side quests' props as plain records: where each stands, what a pickup does when taken
 			W.props = {}
 			stubs.SiteKit.squad = function(list, at, level)
