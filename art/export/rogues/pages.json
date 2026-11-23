@@ -4671,7 +4671,7 @@
       },
       "pieces": {
         "feet": "Armored Boots",
-        "hair": "Lavender Updo",
+        "hair": "Black Trendy Messy Buns",
         "hands": "Tech Gloves",
         "hat": "Flight Goggles",
         "suit": "Trench Coat",
@@ -4701,6 +4701,126 @@
     ],
     "tints": {},
     "title": "Ghost Of The Zenith Tower"
+  },
+  {
+    "bit": 91,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        180,
+        150,
+        210
+      ],
+      [
+        90,
+        160,
+        80
+      ],
+      [
+        160,
+        255,
+        140
+      ]
+    ],
+    "dress": "Primrose",
+    "dressBody": {
+      "eye": [
+        160,
+        255,
+        140
+      ],
+      "metal": [
+        200,
+        190,
+        210
+      ],
+      "suit": [
+        180,
+        150,
+        210
+      ],
+      "trim": [
+        90,
+        160,
+        80
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Primrose",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 2,
+      "colors": [
+        13,
+        7,
+        22
+      ],
+      "gender": 2,
+      "hair": 19,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Platinum Blonde Bundles",
+        "hands": "Work Gloves",
+        "hat": "Straw Sun Hat",
+        "suit": "Plain Tee",
+        "visage": "Smile"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The President",
+    "person": "Primrose",
+    "rgb": [
+      [
+        190,
+        110,
+        240
+      ],
+      [
+        40,
+        150,
+        80
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of Maple Close"
   },
   {
     "bit": 1,

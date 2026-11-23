@@ -6842,6 +6842,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Perfect Street (Suburbs, 2026-11-23): Primrose Hale, the President
+			primrose = {
+				name = "THE PRESIDENT",
+				color = { 190, 160, 230 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 70, 40 },
+					skin = { 240, 210, 190 },
+					hair = { 230, 225, 200 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8329,6 +8343,7 @@ return {
 			["Lights On"] = 33, -- side quest chain: The Curfew Bell (Old Town, 2026-11-23)
 			["Pier Pressure"] = 34, -- side quest chain: The Iron Tide (Docks, 2026-11-23)
 			["Fire Code"] = 36, -- side quest chain: The Glass Ghost (Uptown, 2026-11-23; 35 is the missions lane's)
+			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

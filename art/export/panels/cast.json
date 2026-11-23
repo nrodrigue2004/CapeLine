@@ -7271,6 +7271,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        70,
+        40
+      ],
+      "color": [
+        190,
+        160,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 144075659,
+        "image": 144080495,
+        "name": "Smile"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "primrose",
+      "look": {
+        "build": 2,
+        "colors": [
+          13,
+          7,
+          22
+        ],
+        "gender": 2,
+        "hair": 19,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Platinum Blonde Bundles",
+          "hands": "Work Gloves",
+          "hat": "Straw Sun Hat",
+          "suit": "Plain Tee",
+          "visage": "Smile"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE PRESIDENT",
+      "people": "Primrose",
+      "rgb": [
+        [
+          190,
+          110,
+          240
+        ],
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        70,
+        40
+      ],
+      "color": [
+        120,
+        220,
+        120
+      ],
+      "extras": {},
+      "face": {
+        "asset": 391496223,
+        "image": 629933140,
+        "name": "Big Sad Eyes"
+      },
+      "hair": {
+        "asset": 553722174,
+        "name": "Crimson Shaggy 2.0"
+      },
+      "key": "Milo",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          3,
+          11
+        ],
+        "gender": 1,
+        "hair": 27,
+        "height": 1,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Crimson Shaggy 2.0",
+          "suit": "Plain Tee",
+          "visage": "Big Sad Eyes"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "MILO",
+      "people": "Milo",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          30,
+          45,
+          120
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -7646,6 +7788,16 @@
       "key": "architect",
       "name": "THE ARCHITECT",
       "title": "GHOST OF THE ZENITH TOWER"
+    },
+    {
+      "color": [
+        190,
+        160,
+        230
+      ],
+      "key": "primrose",
+      "name": "THE PRESIDENT",
+      "title": "QUEEN OF MAPLE CLOSE"
     }
   ]
 }

@@ -501,6 +501,17 @@ return {
 			height = { 60, 220 },
 			away = { landmark = 120, site = 250 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a second Suburbs chain): Maple Close, a neat outskirts house lot
+		-- (the same rule as Tinker's Garage). Its id sorts after every older site, so no older pick moves.
+		ZoneMaple = {
+			name = "MAPLE CLOSE",
+			district = "Suburbs",
+			lot = "house",
+			near = { -700, -1250 }, -- north-west of the hub, far from the toy shop, the dojo and the garage
+			rings = { 2, 5 },
+			height = { 6, 30 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -909,6 +920,43 @@ return {
 				},
 				tints = {},
 				mats = { hands = "Metal" },
+			},
+		},
+		-- The Perfect Street's finale (Suburbs district chain, 2026-11-23): Primrose Hale, the President of the Maple
+		-- Close Residents' Association, in a powered gardening rig with a rule book shield: a lilac twinset, pearls,
+		-- a sun hat. Over the Warden's frame (a guard android with a front shield), on the Nature path for the
+		-- hedges and lawns she turns on you.
+		Primrose = {
+			name = "The President",
+			title = "Queen Of Maple Close",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 190, 210 },
+				eye = { 160, 255, 140 },
+				suit = { 180, 150, 210 },
+				trim = { 90, 160, 80 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 1,
+				hair = 19, -- silver
+				colors = { 13, 7, 22 }, -- lilac, green, black
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Straw Sun Hat",
+					hands = "Work Gloves",
+					feet = "Loafers",
+					visage = "Smile", -- Roblox catalog face: the smile never moves
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
 			},
 		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
@@ -2060,6 +2108,43 @@ return {
 					feet = "Loafers",
 					visage = "Joyful Smile", -- Roblox catalog face: the friendliest guard in Uptown
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Perfect Street's giver (Suburbs district chain, 2026-11-23): Milo Brandt, eleven, whose treehouse was the
+		-- first thing on Maple Close to get a fine, and who has been keeping a notebook ever since.
+		Milo = {
+			name = "MILO",
+			anchor = "site",
+			site = "ZoneMaple",
+			color = { 120, 220, 120 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My notebook says you need a few more fights first. Come back soon, okay?",
+				villain = "Mum says not to talk to villains I don't know yet. Come back when you're famous.",
+			},
+			portrait = {
+				bg = { 40, 70, 40 },
+				skin = { 230, 190, 160 },
+				hair = { 200, 120, 60 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 1,
+				skin = 2,
+				hair = 27, -- bronze (ginger)
+				colors = { 7, 3, 11 }, -- green, orange, navy
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Big Sad Eyes", -- Roblox catalog face: the kid nobody listens to
+					hair = "Crimson Shaggy 2.0", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -7544,6 +7629,225 @@ return {
 							who = "architect",
 							hero = "They buried me under my own tower! I'll bring it down on every one of them!",
 							villain = "You want in? Then prove it. Nobody gets a key to my tower for free.",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Suburbs' second district chain): The Perfect Street. Maple
+		-- Close wants to win Brightharbor's Best Street contest, and its Residents' Association has bought robot
+		-- gardeners to make sure: hedges clipped to the inch, fines for every toy on a lawn. Milo, eleven, says the
+		-- neighbours who complained have been "moving away" overnight. The twist lands at step 4: nobody moved. The
+		-- President, Primrose Hale, has them shut in the association's show home, smiling for the judges' cameras
+		-- until the contest is won. The Vigil free the neighbours and give Milo's notebook to the judges; the Dread
+		-- Syndicate rob the contest prize fund and the fines jar and take over the association. Both face the
+		-- President in her gardening rig at the end.
+		{
+			id = "PerfectStreet",
+			bit = 31,
+			name = "The Perfect Street",
+			layer = "district",
+			district = "Suburbs",
+			giver = "Milo",
+			site = "ZoneMaple",
+			unlock = { story = 3, level = 7 }, -- after Act 1's third mission
+			villain = { name = "THE PRESIDENT", title = "QUEEN OF MAPLE CLOSE" },
+			reward = { share = 3, title = "Good Neighbour" },
+			blurb = {
+				hero = "Maple Close wants Best Street. Its robot gardeners fine everyone, and neighbours vanish.",
+				villain = "Maple Close's association fines everybody and nobody counts the fines jar. Count it.",
+			},
+			lines = {
+				offer = {
+					hero = "Everyone who complains about the robot gardeners moves away overnight. Nobody believes me. Do you?",
+					villain = "The association fines everybody for everything. There's a jar. A big one. Want to see it?",
+				},
+				resume = {
+					hero = "The gardeners are out again. I've got my notebook. Let's go.",
+					villain = "The fines jar's full again. Let's go.",
+				},
+				done = {
+					hero = "The Ruizes are home, my treehouse is back and the judges saw everything. Thanks, hero!",
+					villain = "You run the association now? Then my treehouse is allowed. That's the deal, okay?",
+				},
+			},
+			steps = {
+				-- 1. Milo and his notebook on Maple Close
+				{
+					hero = { kind = "talk", text = "Meet Milo on Maple Close" },
+					villain = { kind = "talk", text = "Get Milo's tip on Maple Close" },
+					at = "ZoneMaple",
+					lines = {
+						{
+							who = "Milo",
+							hero = "The Ruizes complained about the gardeners. Next morning their house was empty. Same with Mr. Abara.",
+							villain = "Every fine goes in a jar at the association hall. A gold one. Nobody's ever seen it emptied.",
+						},
+						{
+							who = "patch",
+							hero = "Robot gardeners with fine printers built in? Whoever bought those wanted more than nice hedges.",
+							villain = "Fines nobody audits? That's not a residents' association. That's a racket with a lawn.",
+						},
+					},
+				},
+				-- 2. The gardeners / the fines jar
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Stop the robot gardeners tearing down Milo's treehouse",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BurglarBot", 2 },
+						text = "Lift the fines from three association drop boxes",
+					},
+					at = "ZoneMaple",
+					lines = {
+						{
+							who = "primrose",
+							text = "Good morning, Maple Close! A reminder: untidy lawns are fined, and untidy neighbours are... tidied.",
+						},
+					},
+				},
+				-- 3. Mr. Abara's dog / the collector
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly Mr. Abara's old dog-walker to safety",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the fine collector bot",
+					},
+					lines = {
+						{
+							who = "Milo",
+							hero = "Mrs. Dell walks Mr. Abara's dog while he's away. The gardeners are chasing her! Get her out!",
+							villain = "That little bot empties the drop boxes every night. Follow it, and it'll lead you to the jar.",
+						},
+					},
+				},
+				-- 4. The twist: the show home
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the faces in the show home's windows",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the association's contest papers",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Those are the Ruizes in the show home's window! And Mr. Abara! Nobody moved away. They're shut in!",
+							villain = "The contest papers list a show home full of 'happy residents'. They're the neighbours who complained.",
+						},
+						{
+							who = "Milo",
+							hero = "Mrs. Hale gave out lemonade at the street party. She's been locking people up for a trophy?",
+							villain = "Mrs. Hale? She fined my treehouse twice. I knew it. I wrote it all down.",
+						},
+					},
+				},
+				-- 5. The neighbours out / the hall roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the show home while the neighbours climb out",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the hall roof while your crew cracks the prize safe",
+					},
+					lines = {
+						{
+							who = "primrose",
+							hero = "Put them back! The judges come Saturday! One perfect street, that's all I ever wanted!",
+							villain = "Off my roof! That prize money is for the street! For the hedges! For ME!",
+						},
+					},
+				},
+				-- 6. Milo's notebook / the prize fund
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find Milo's notebook where the gardeners dumped it",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the contest prize fund",
+					},
+					lines = {
+						{
+							who = "Milo",
+							hero = "They took my notebook! Every fine, every night, every name. The judges need to see it!",
+							villain = "The prize fund's in three strongboxes. The gardeners guard them better than the hedges.",
+						},
+					},
+				},
+				-- 7. The judges / her gardeners
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take Milo's notebook to the contest judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the gardeners to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges have seen it. Hale's in her gardening rig on Maple Close and every hedge is moving.",
+							villain = "Hale's strapped into her gardening rig. She wants her money back. Take the association for good.",
+						},
+					},
+				},
+				-- 8. The finale: the President on Maple Close
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Primrose",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the President. Maple Close is free!",
+						villainText = "Topple the President and take the association",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "primrose",
+							hero = "You've trampled my petunias! That's a fine. That's a VERY big fine!",
+							villain = "Thieves on MY street? Section nine, paragraph four: thieves get mulched!",
 						},
 					},
 				},

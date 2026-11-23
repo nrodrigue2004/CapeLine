@@ -237,6 +237,8 @@ return {
 		Harbourmaster = { clothes = 126849970654829, face = 0 }, -- a navy double-breasted harbour coat, gold braid, a gull bell badge, the anchor on the back
 		Des = { clothes = 117060842837496, face = 0 }, -- a navy security guard shirt, mustard flashes, a gold shield badge, the tower Z on the back
 		Architect = { clothes = 109437919221730, face = 0 }, -- a charcoal long coat over blueprint panels, sky-blue circuit trim, a drafting compass on the back
+		Milo = { clothes = 136035254540188, face = 0 }, -- a green and orange striped tee, a pencil and notebook patch, a treehouse drawn on the back
+		Primrose = { clothes = 111520420588936, face = 0 }, -- a lilac twinset with pearls, a green gardening apron, a clipped hedge and rule book on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

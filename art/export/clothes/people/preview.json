@@ -873,6 +873,34 @@
     28
    ],
    "face": "faces/Face_Cold"
+  },
+  {
+   "name": "Milo",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    200,
+    120,
+    60
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Primrose",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
   }
  ]
 ]

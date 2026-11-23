@@ -1972,6 +1972,60 @@ def architect():
     return s.im, p.im
 
 
+def milo():
+    """Milo (The Perfect Street, 2026-11-23): an eleven-year-old in a green and orange striped tee with a pencil in
+    the chest pocket and a notebook patch, a treehouse drawn on the back in marker, denim shorts over the knees,
+    scuffed sneakers."""
+    s, p = T(), T()
+    green, orange, denim = (60, 150, 80), (240, 140, 50), (70, 100, 160)
+    top(s, green)
+    fx, fy, _, _ = front()
+    for y in range(fy + 10, fy + UT_PX, 22):
+        s.d.rectangle([fx, y, fx + 128, y + 9], fill=orange)  # the stripes
+    bx, by, _, _ = back()
+    for y in range(by + 10, by + UT_PX, 22):
+        s.d.rectangle([bx, y, bx + 128, y + 9], fill=orange)
+    pocket(s, fx + 80, fy + 26, 24, 22, shade(green, 0.8))
+    s.d.line([(fx + 86, fy + 14), (fx + 86, fy + 34)], fill=(250, 200, 60), width=4)  # the pencil
+    s.d.rectangle([fx + 20, fy + 60, fx + 44, fy + 84], fill=(240, 236, 220), outline=DARK)  # the notebook patch
+    s.d.line([(fx + 24, fy + 68), (fx + 40, fy + 68)], fill=(90, 120, 200), width=2)
+    s.d.line([(fx + 24, fy + 76), (fx + 40, fy + 76)], fill=(90, 120, 200), width=2)
+    s.d.rectangle([bx + 44, by + 50, bx + 84, by + 80], outline=DARK, width=3)  # the treehouse in marker
+    s.d.polygon([(bx + 40, by + 50), (bx + 64, by + 30), (bx + 88, by + 50)], outline=DARK)
+    s.d.line([(bx + 64, by + 80), (bx + 64, by + 110)], fill=(110, 70, 40), width=6)
+    legs(p, denim, HAND - 30)
+    shoes(p, (220, 60, 50), HAND - 14, (240, 240, 240))
+    return s.im, p.im
+
+
+def primrose():
+    """The President (Primrose Hale, The Perfect Street's finale, 2026-11-23): a lilac twinset cardigan with pearl
+    buttons and a string of pearls, a green gardening apron with secateurs in the pocket and a rosette, a clipped
+    hedge and the association's rule book embroidered on the back, cream slacks with green garden-glove patches
+    and loafers."""
+    s, p = T(), T()
+    lilac, green, pearl = (180, 150, 215), (80, 140, 70), (245, 240, 225)
+    top(s, lilac)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 24, fy + 46, fx + 104, fy + UT_PX], fill=green)  # the apron
+    buttons(s, fx + 64, fy + 14, 2, 14, pearl, 4)
+    for i in range(9):
+        x = fx + 40 + i * 6
+        y = fy + 12 + int(18 * (1 - ((i - 4) / 4.0) ** 2))
+        s.d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=pearl, outline=DARK)  # the pearls
+    pocket(s, fx + 40, fy + 70, 48, 22, shade(green, 0.8))
+    s.d.line([(fx + 50, fy + 62), (fx + 58, fy + 78)], fill=(170, 170, 180), width=3)  # the secateurs
+    s.d.line([(fx + 58, fy + 62), (fx + 50, fy + 78)], fill=(170, 170, 180), width=3)
+    badge(s, fx + 96, fy + 30, 8, (200, 60, 70))  # the rosette
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 34, by + 60, bx + 94, by + 96], fill=green, outline=DARK)  # a clipped hedge
+    s.d.rectangle([bx + 48, by + 18, bx + 80, by + 52], fill=(120, 40, 60), outline=DARK)  # the rule book
+    s.d.line([(bx + 64, by + 18), (bx + 64, by + 52)], fill=(230, 200, 90), width=2)
+    legs(p, (235, 225, 200), HAND - 6)
+    shoes(p, (110, 70, 50), HAND - 6, (60, 40, 30))
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -1991,6 +2045,8 @@ PEOPLE = {
     "Marisol": marisol, "Harbourmaster": harbourmaster,
     # The Glass Ghost (Uptown district chain, 2026-11-23): the night guard and the Architect
     "Des": des, "Architect": architect,
+    # The Perfect Street (Suburbs district chain, 2026-11-23): Milo and the President
+    "Milo": milo, "Primrose": primrose,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2074,6 +2130,7 @@ PREVIEW = {
     "Ines": (K[3], (90, 60, 40), "Hero"), "Bellman": (K[2], SILVER, "Stern"),
     "Marisol": (K[4], (40, 30, 25), "Hero"), "Harbourmaster": (K[5], SILVER, "Stern"),
     "Des": (K[6], BLACKH, "Hero"), "Architect": (K[2], BLACKH, "Cold"),
+    "Milo": (K[2], (200, 120, 60), "Hero"), "Primrose": (K[1], SILVER, "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2085,7 +2142,7 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
             "Glitterbomb"]
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
-DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect"]  # the Docks and Uptown chains (2026-11-23)
+DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 _rest = [n for n in _rest if n not in DISTRICT3]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3]
