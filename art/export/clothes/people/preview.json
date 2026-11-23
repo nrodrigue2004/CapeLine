@@ -786,5 +786,35 @@
    ],
    "face": "faces/Face_Sharp"
   }
+ ],
+ [
+  {
+   "name": "Ines",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    90,
+    60,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Bellman",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  }
  ]
 ]

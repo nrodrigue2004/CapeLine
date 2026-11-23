@@ -6800,6 +6800,20 @@ return {
 					extras = { "spectacles" },
 				},
 			},
+			-- The Curfew Bell (Old Town, 2026-11-23): Abner Tolle, the Bellman
+			bellman = {
+				name = "THE BELLMAN",
+				color = { 230, 190, 100 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 34, 30 },
+					skin = { 220, 180, 150 },
+					hair = { 200, 200, 205 },
+					shape = "slick",
+					extras = { "beard" },
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8284,6 +8298,7 @@ return {
 			["Fan Favourite"] = 30, -- side quest chain: Fan Mail (Vigil only, 2026-11-22)
 			Lightkeeper = 31, -- side quest chain: The Ghost Ferry (Vigil only, 2026-11-22)
 			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
+			["Lights On"] = 33, -- side quest chain: The Curfew Bell (Old Town, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

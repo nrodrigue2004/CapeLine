@@ -1804,6 +1804,62 @@ def crane_stolen():
     return s.im, p.im
 
 
+def ines():
+    """Lamplighter Ines (The Curfew Bell, 2026-11-23): a soot-brown canvas work coat with brass buttons and a lamp
+    oil stain, a mustard scarf, a leather tool belt with a lighter pole hook and a little brass flame badge, a
+    lantern stitched on the back, dark work trousers and boots."""
+    s, p = T(), T()
+    canvas, brass, mustard = (110, 82, 58), (215, 175, 85), (210, 160, 60)
+    top(s, canvas)
+    s.limb_band(shade(canvas, 0.7), HAND - 12, HAND - 2)
+    fx, fy, _, _ = front()
+    lapels(s, shade(canvas, 0.8), 50, 30, mustard)
+    buttons(s, fx + 64, fy + 40, 4, 16, brass, 4)
+    s.d.ellipse([fx + 20, fy + 84, fx + 40, fy + 98], fill=shade(canvas, 0.7))  # a lamp oil stain
+    s.d.polygon([(fx + 96, fy + 22), (fx + 102, fy + 34), (fx + 96, fy + 40), (fx + 90, fy + 34)], fill=brass,
+                outline=DARK)  # the brass flame badge
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 50, by + 30, bx + 78, by + 76], outline=brass, width=4)  # a stitched lantern
+    s.d.polygon([(bx + 64, by + 40), (bx + 72, by + 56), (bx + 64, by + 66), (bx + 56, by + 56)], fill=(255, 200, 90))
+    s.d.line([(bx + 46, by + 30), (bx + 82, by + 30)], fill=brass, width=4)
+    s.d.arc([bx + 54, by + 16, bx + 74, by + 36], 180, 360, fill=brass, width=3)
+    legs(p, (52, 46, 44), HAND - 20)
+    belt(p, (80, 50, 28), brass)
+    shoes(p, (50, 34, 22), HAND - 20, (30, 20, 14))
+    return s.im, p.im
+
+
+def bellman():
+    """The Bellman (Abner Tolle, The Curfew Bell's finale, 2026-11-23): Old Town's clock keeper in a long night-black
+    frock coat with bell-brass trim and a double row of brass buttons, a clock face on a chain across the chest, a
+    maroon waistcoat, the tower's great key embroidered on the back over a bell, grey striped trousers and black
+    buckled shoes."""
+    s, p = T(), T()
+    coat, brass, maroon = (34, 30, 38), (205, 165, 80), (110, 30, 40)
+    top(s, coat)
+    s.limb_band(brass, HAND - 10, HAND - 4)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 40, fy, fx + 88, fy + UT_PX], fill=maroon)
+    lapels(s, shade(coat, 1.3), 64, 34, brass)
+    buttons(s, fx + 50, fy + 44, 4, 16, brass, 4)
+    buttons(s, fx + 78, fy + 44, 4, 16, brass, 4)
+    s.d.line([(fx + 50, fy + 60), (fx + 64, fy + 74), (fx + 78, fy + 60)], fill=brass, width=2)  # the watch chain
+    s.d.ellipse([fx + 54, fy + 70, fx + 74, fy + 90], fill=(240, 232, 210), outline=brass, width=3)  # the clock face
+    s.d.line([(fx + 64, fy + 80), (fx + 64, fy + 73)], fill=DARK, width=2)
+    s.d.line([(fx + 64, fy + 80), (fx + 70, fy + 82)], fill=DARK, width=2)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 64, by + 18), (bx + 84, by + 56), (bx + 88, by + 70), (bx + 40, by + 70), (bx + 44, by + 56)],
+                fill=brass, outline=DARK)  # a bell
+    s.d.ellipse([bx + 58, by + 68, bx + 70, by + 80], fill=brass, outline=DARK)
+    s.d.line([(bx + 64, by + 84), (bx + 64, by + 116)], fill=brass, width=5)  # the tower key below it
+    s.d.ellipse([bx + 56, by + 80, bx + 72, by + 94], outline=brass, width=4)
+    s.d.rectangle([bx + 64, by + 104, bx + 76, by + 110], fill=brass)
+    legs(p, (90, 90, 96), HAND - 6)
+    p.outer_stripe((60, 60, 66), 0, HAND - 6, 2)  # the trousers' pinstripe
+    shoes(p, (18, 18, 20), HAND - 6, brass)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -1817,6 +1873,8 @@ PEOPLE = {
     "Rosa": rosa, "Tilly": tilly, "NightDoctor": night_doctor, "MarshalBrass": marshal_brass,
     "Penny": penny, "Juniper": juniper, "Roxy": roxy, "Superfan": superfan, "Wrecker": wrecker,
     "Glitterbomb": glitterbomb,
+    # The Curfew Bell (Old Town district chain, 2026-11-23): the lamplighter and the Bellman
+    "Ines": ines, "Bellman": bellman,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -1897,6 +1955,7 @@ PREVIEW = {
     "Penny": (K[2], (240, 210, 110), "Hero"), "Juniper": (K[3], (190, 60, 40), "Hero"),
     "Roxy": (K[6], BLACKH, "Sharp"), "Superfan": (K[3], (240, 210, 110), "Sharp"),
     "Wrecker": (K[3], BLACKH, "Scarred"), "Glitterbomb": (K[5], (200, 170, 240), "Sharp"),
+    "Ines": (K[3], (90, 60, 40), "Hero"), "Bellman": (K[2], SILVER, "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -1906,8 +1965,9 @@ ACT3 = ["RadiantMk2", "BulwarkMk2", "SkylanceMk2", "CraneStolen"]  # their own p
 # the one-side chains' people (2026-11-22): people 7 and 8
 ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan", "Juniper", "Wrecker", "Roxy",
             "Glitterbomb"]
-_rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3]
-PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3]
+DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
+_rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
+PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2]
 
 
 def save(name, shirt, pants):

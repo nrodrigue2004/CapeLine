@@ -351,6 +351,13 @@ return {
 			phase = 1,
 			blurb = "The city's most glamorous villain. Really a Vigil agent in sequins.",
 		},
+		{
+			id = "Bellman",
+			bit = 87,
+			chain = "CurfewBell",
+			phase = 1,
+			blurb = "Old Town's beloved clock keeper, who sells the night by the hour.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -483,6 +490,7 @@ return {
 			Superfan = 139323260269407,
 			Wrecker = 75331626939383,
 			Glitterbomb = 105170013068864,
+			Bellman = 75705181657053,
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,

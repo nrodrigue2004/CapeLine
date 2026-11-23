@@ -207,6 +207,9 @@ local LATE2 = { "superfan", "wrecker", "glitter" }
 local LATE2_GIVERS = { "Penny", "Juniper", "Roxy" }
 -- Act 2 missions 3 to 6 (2026-11-22): June Crane's recordings
 local LATE3 = { "june" }
+-- the district chains (2026-11-23): The Curfew Bell's Bellman and his lamplighter
+local LATE4 = { "bellman" }
+local LATE4_GIVERS = { "Ines" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -215,6 +218,9 @@ for _, k in LATE2 do
 	late[k] = true
 end
 for _, k in LATE3 do
+	late[k] = true
+end
+for _, k in LATE4 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -231,6 +237,9 @@ for _, k in LATE_GIVERS do
 	late[k] = true
 end
 for _, k in LATE2_GIVERS do
+	late[k] = true
+end
+for _, k in LATE4_GIVERS do
 	late[k] = true
 end
 for k in Config.SideQuests.givers do
@@ -276,6 +285,12 @@ for _, k in LATE2_GIVERS do
 end
 for _, k in LATE3 do
 	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE4 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE4_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
 
 local panels = {}
@@ -329,6 +344,7 @@ local VILLAINS: { [string]: string } = {
 	["THE SUPERFAN"] = "superfan",
 	["THE WRECKER"] = "wrecker",
 	["GLITTERBOMB"] = "glitter",
+	["THE BELLMAN"] = "bellman",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -385,7 +401,7 @@ end
 -- villains added after the first sheets were packed go last, in this order, so every older card keeps its sheet
 -- cell (villains.py cuts a kept card from its old cell): the one-side chains (2026-11-22)
 local LATE_VILLAINS =
-	{ "THE NIGHT DOCTOR", "MARSHAL KANE BRASS", "THE SUPERFAN", "THE WRECKER", "GLITTERBOMB" }
+	{ "THE NIGHT DOCTOR", "MARSHAL KANE BRASS", "THE SUPERFAN", "THE WRECKER", "GLITTERBOMB", "THE BELLMAN" }
 local lateRank = {}
 for i, n in LATE_VILLAINS do
 	lateRank[n] = i

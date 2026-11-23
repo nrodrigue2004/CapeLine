@@ -4346,6 +4346,122 @@
     "title": "She Steals The Show"
   },
   {
+    "bit": 87,
+    "body": {
+      "build": "normal",
+      "eye": [
+        200,
+        120,
+        255
+      ],
+      "gender": 2,
+      "height": 5.8,
+      "metal": [
+        150,
+        120,
+        170
+      ],
+      "suit": [
+        80,
+        30,
+        120
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "colors": [
+      [
+        40,
+        36,
+        44
+      ],
+      [
+        200,
+        160,
+        80
+      ],
+      [
+        255,
+        190,
+        90
+      ]
+    ],
+    "dress": "Bellman",
+    "dressBody": {
+      "eye": [
+        255,
+        190,
+        90
+      ],
+      "metal": [
+        170,
+        140,
+        80
+      ],
+      "suit": [
+        40,
+        36,
+        44
+      ],
+      "trim": [
+        200,
+        160,
+        80
+      ]
+    },
+    "group": "villains",
+    "id": "Bellman",
+    "kind": "MasqueARade",
+    "look": {
+      "build": 1,
+      "colors": [
+        22,
+        4,
+        16
+      ],
+      "gender": 1,
+      "hair": 19,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Gentleman's White Moustache",
+        "feet": "Loafers",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "neck": "Scarf",
+        "suit": "Trench Coat",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Bellman",
+    "person": "Bellman",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "Keeper Of The Curfew"
+  },
+  {
     "bit": 1,
     "boss": "RustjawPrime",
     "bossArt": {
@@ -5936,32 +6052,130 @@
             17.2
           ]
         },
-        "Tail_Glow": {
+        "Tail2_Glow": {
           "offset": [
-            -2.02,
-            39.543,
-            69.864
+            0,
+            30.143,
+            60.005
           ],
           "role": "glow",
-          "seg": "Tail",
+          "seg": "Tail2",
           "size": [
-            5.44,
-            20.915,
-            27.872
+            1.4,
+            2.117,
+            8.14
+          ]
+        },
+        "Tail2_Hull": {
+          "offset": [
+            0,
+            25.423,
+            57.089
+          ],
+          "role": "hull",
+          "seg": "Tail2",
+          "size": [
+            8.976,
+            9.822,
+            15.155
+          ]
+        },
+        "Tail3_Glow": {
+          "offset": [
+            0,
+            32.862,
+            69.479
+          ],
+          "role": "glow",
+          "seg": "Tail3",
+          "size": [
+            1.4,
+            4.789,
+            7.537
+          ]
+        },
+        "Tail3_Hull": {
+          "offset": [
+            0,
+            28.902,
+            67.397
+          ],
+          "role": "hull",
+          "seg": "Tail3",
+          "size": [
+            6.936,
+            10.741,
+            13.731
+          ]
+        },
+        "Tail4_Glow": {
+          "offset": [
+            -0.352,
+            38.311,
+            76.694
+          ],
+          "role": "glow",
+          "seg": "Tail4",
+          "size": [
+            1.886,
+            6.536,
+            6.236
+          ]
+        },
+        "Tail4_Hull": {
+          "offset": [
+            0,
+            34.76,
+            75.357
+          ],
+          "role": "hull",
+          "seg": "Tail4",
+          "size": [
+            5.304,
+            10.823,
+            10.019
+          ]
+        },
+        "Tail5_Glow": {
+          "offset": [
+            -2.4,
+            47.6,
+            81.4
+          ],
+          "role": "glow",
+          "seg": "Tail5",
+          "size": [
+            4.68,
+            4.8,
+            4.8
+          ]
+        },
+        "Tail5_Hull": {
+          "offset": [
+            -0.564,
+            41.765,
+            79.563
+          ],
+          "role": "hull",
+          "seg": "Tail5",
+          "size": [
+            4.8,
+            9.201,
+            4.798
           ]
         },
         "Tail_Hull": {
           "offset": [
             0,
-            33.483,
-            61.537
+            26.493,
+            47.918
           ],
           "role": "hull",
           "seg": "Tail",
           "size": [
             10.8,
-            25.765,
-            40.849
+            11.667,
+            13.611
           ]
         },
         "Weak": {
@@ -6051,6 +6265,42 @@
             32,
             26
           ]
+        },
+        {
+          "name": "Tail2",
+          "parent": "Tail",
+          "pivot": [
+            0,
+            25,
+            54
+          ]
+        },
+        {
+          "name": "Tail3",
+          "parent": "Tail2",
+          "pivot": [
+            0,
+            27,
+            64
+          ]
+        },
+        {
+          "name": "Tail4",
+          "parent": "Tail3",
+          "pivot": [
+            0,
+            32,
+            73
+          ]
+        },
+        {
+          "name": "Tail5",
+          "parent": "Tail4",
+          "pivot": [
+            0,
+            39,
+            79
+          ]
         }
       ],
       "theme": [
@@ -6058,7 +6308,7 @@
         240,
         230
       ],
-      "triangles": 9310,
+      "triangles": 9910,
       "weak": {
         "crystalA": [
           -12,
@@ -6506,7 +6756,7 @@
             0,
             0
           ],
-          "seg": "Neck",
+          "seg": "Neck2",
           "shape": "Block",
           "size": [
             15,
@@ -6532,7 +6782,7 @@
             0,
             0
           ],
-          "seg": "Neck",
+          "seg": "Neck4",
           "shape": "Block",
           "size": [
             14,
@@ -6861,15 +7111,15 @@
         "Hull": {
           "offset": [
             0,
-            -4.711,
-            54.637
+            -9.883,
+            58.565
           ],
           "role": "hull",
           "seg": "Body",
           "size": [
             60,
-            60.951,
-            171.386
+            50.608,
+            163.53
           ]
         },
         "Jaw_Hull": {
@@ -6886,32 +7136,88 @@
             31
           ]
         },
+        "Neck2_Hull": {
+          "offset": [
+            0,
+            15.72,
+            -15.028
+          ],
+          "role": "hull",
+          "seg": "Neck2",
+          "size": [
+            23.424,
+            25.237,
+            23.852
+          ]
+        },
+        "Neck3_Hull": {
+          "offset": [
+            0,
+            25.6,
+            -20.382
+          ],
+          "role": "hull",
+          "seg": "Neck3",
+          "size": [
+            21.299,
+            21.785,
+            21.348
+          ]
+        },
+        "Neck3_Plates3": {
+          "offset": [
+            0,
+            28.878,
+            -21
+          ],
+          "role": "shed3",
+          "seg": "Neck3",
+          "size": [
+            20.287,
+            14.558,
+            20.653
+          ]
+        },
+        "Neck4_Hull": {
+          "offset": [
+            0,
+            34.504,
+            -24.502
+          ],
+          "role": "hull",
+          "seg": "Neck4",
+          "size": [
+            21.443,
+            20.38,
+            20.375
+          ]
+        },
         "Neck_Hull": {
           "offset": [
             0,
-            21.173,
-            -16.204
+            8.288,
+            -9.228
           ],
           "role": "hull",
           "seg": "Neck",
           "size": [
-            23.424,
-            47.042,
-            36.734
+            23.408,
+            21.274,
+            22.78
           ]
         },
         "Neck_Plates3": {
           "offset": [
             0,
-            17.518,
-            -14.96
+            8.5,
+            -9.5
           ],
           "role": "shed3",
           "seg": "Neck",
           "size": [
             23.1,
-            37.278,
-            32.734
+            19.243,
+            21.815
           ]
         },
         "Turbine_Hull": {
@@ -6977,8 +7283,35 @@
           ]
         },
         {
-          "name": "Head",
+          "name": "Neck2",
           "parent": "Neck",
+          "pivot": [
+            0,
+            13,
+            -13
+          ]
+        },
+        {
+          "name": "Neck3",
+          "parent": "Neck2",
+          "pivot": [
+            0,
+            24,
+            -19
+          ]
+        },
+        {
+          "name": "Neck4",
+          "parent": "Neck3",
+          "pivot": [
+            0,
+            33,
+            -23
+          ]
+        },
+        {
+          "name": "Head",
+          "parent": "Neck4",
           "pivot": [
             0,
             40,
@@ -7054,7 +7387,7 @@
         230,
         255
       ],
-      "triangles": 10348,
+      "triangles": 11212,
       "weak": {
         "eyeL": [
           -8.8,

@@ -53,6 +53,7 @@ PeopleLooks.SPEAKERS = {
 	superfan = "Superfan",
 	wrecker = "Wrecker",
 	glitter = "Glitterbomb",
+	bellman = "Bellman",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

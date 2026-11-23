@@ -6828,6 +6828,158 @@
         160
       ],
       "style": "radio"
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        40,
+        34,
+        30
+      ],
+      "color": [
+        230,
+        190,
+        100
+      ],
+      "extras": [
+        "beard"
+      ],
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "bellman",
+      "look": {
+        "build": 1,
+        "colors": [
+          22,
+          4,
+          16
+        ],
+        "gender": 1,
+        "hair": 19,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Loafers",
+          "hair": "Black Short Parted Hair",
+          "hands": "Tech Gloves",
+          "hat": "Top Hat",
+          "neck": "Scarf",
+          "suit": "Trench Coat",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "THE BELLMAN",
+      "people": "Bellman",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        45,
+        25
+      ],
+      "color": [
+        255,
+        200,
+        110
+      ],
+      "extras": {},
+      "face": {
+        "asset": 141728790,
+        "image": 141728515,
+        "name": "Tired Face"
+      },
+      "hair": {
+        "asset": 7372442294.0,
+        "name": "Black Braid"
+      },
+      "key": "Ines",
+      "look": {
+        "build": 2,
+        "colors": [
+          16,
+          4,
+          22
+        ],
+        "gender": 2,
+        "hair": 6,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Braid",
+          "hands": "Work Gloves",
+          "neck": "Scarf",
+          "suit": "Plain Tee",
+          "visage": "Tired Face"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "LAMPLIGHTER INES",
+      "people": "Ines",
+      "rgb": [
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -7173,6 +7325,16 @@
       "key": "glitter",
       "name": "GLITTERBOMB",
       "title": "SHE STEALS THE SHOW"
+    },
+    {
+      "color": [
+        230,
+        190,
+        100
+      ],
+      "key": "bellman",
+      "name": "THE BELLMAN",
+      "title": "KEEPER OF THE CURFEW"
     }
   ]
 }
