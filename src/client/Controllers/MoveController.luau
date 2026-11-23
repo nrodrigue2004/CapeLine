@@ -35,6 +35,19 @@
 -- cruise); MoveController.act tells the server (MoveAct) and Acted tells MoveActClient to draw it. The rest
 -- (Sonic Boom Dive, Tornado Run, Afterimage, Sonic Wake, Impact Landing, Wall Crusher, Shadow Flip, Blazing Ram)
 -- go off in MoveActClient from the signals below.
+-- The feel moves (nate 2026-11-23, Everything Left 879; Config.Move.feel, Shared.FeelMath; not powers, no unlock):
+--   powerSlide sprinting + Down: a low power slide that keeps (and a little boosts) the run, under low gaps; Leap
+--              hops out of it keeping the speed (everyone; the Acrobat's flip stays on Down when not sprinting)
+--   feelRoll   a hard landing on the move (stick held, or Leap tapped near touchdown or just after) rolls on
+--              keeping most of the speed, no landing kneel (everyone)
+--   wall kick  Leap in the air beside a wall kicks off it up and away, 2 in a row (everyone; the Leaping bounce and
+--              the Acrobat's own kicks win where they apply; shown as the wallHop pose)
+--   feelVault  running at a waist-to-chest-high thing or a roof lip in reach vaults it with a hand plant (everyone)
+--   bounce     Leaping: Leap on a pound's (or a big dive's) landing bounces high, higher in a row (poundBounce pose)
+--   dolphin    Super-speed: Leap swimming fast at the surface arcs out of the water; held Leap chains them
+--   poleSwing  Acrobat: past a lamp post or pole (tagged Config.Move.feel.pole.tag) with Leap held swings round it
+--              and flings out
+-- Fx.FeelFx draws and sounds them from the Feel signal; HeroAnimator poses them (Shared.FeelAnim).
 -- Travel powers (CombatClient): `ride` for `duration` at a server-allowed speed (air, surf or rail), and
 -- `launch` arcs. A Weightless (zeroG) buff lets any hero fly while it lasts. Underwater the Humanoid swims at
 -- the mobility's swim speed.
@@ -64,6 +77,7 @@ local MoveRanks = require(Shared:WaitForChild("MoveRanks"))
 local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
 local MoveActs = require(Shared:WaitForChild("MoveActs"))
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
+local FeelMath = require(Shared:WaitForChild("FeelMath")) -- the feel moves (2026-11-23, EL 879)
 
 local InputController = require(script.Parent.InputController)
 local State = require(script.Parent.Parent.State)
@@ -80,7 +94,7 @@ MoveController.boosting = false
 MoveController.lineColor = nil :: Color3? -- H8: the worn travel style colours the swing line (TravelStyleFx)
 MoveController.velocity = Vector3.zero
 MoveController.Leaped = Signal.new() -- (position)
-MoveController.Landed = Signal.new() -- (position, fallSpeed)
+MoveController.Landed = Signal.new() -- (position, fallSpeed, rolled: a feel-move landing roll, no kneel or beat)
 MoveController.ModeChanged = Signal.new() -- (mode, old)
 MoveController.BoostChanged = Signal.new() -- (on)
 MoveController.Pounded = Signal.new() -- (position) a Leaping ground pound landed
@@ -105,6 +119,15 @@ MoveController.Zipped = Signal.new()
 MoveController.Acted = Signal.new()
 MoveController.Kicked = Signal.new()
 MoveController.Phased = Signal.new()
+-- the feel moves (Fx.FeelFx): (kind, where, direction, extra): "slide", "slideJump", "roll", "kick", "vault",
+-- "bounce" (extra { chain, perfect }), "dolphin" (extra: the chain), "poleCatch", "poleFling"
+MoveController.Feel = Signal.new()
+-- the feel moves' pose shown over the air mode until feelPoseUntil (HeroAnimator: wallHop, dolphin, poundBounce),
+-- the pole swing's side (the pole on the hero's left: the mirrored pose), and the button words they offer now
+MoveController.feelPose = ""
+MoveController.feelPoseUntil = 0
+MoveController.poleLeft = false
+MoveController.feelHint = { leap = nil :: string?, down = nil :: string? }
 -- the swing's pose state, updated in place every frame (no new tables): state "none", "shoot" (the line flying
 -- out), "swing", "release" (just let go) or "zip"; phase: SwingMath.phase (-1 high behind, 0 bottom, +1 level
 -- ahead); speed: share of the swing's top speed; anchor: where the line hangs (nil: none); shotAt: os.clock() of
@@ -201,6 +224,52 @@ local meteorUntil = 0
 local waterParams = RaycastParams.new()
 waterParams.FilterType = Enum.RaycastFilterType.Exclude
 waterParams.IgnoreWater = false
+-- the feel moves' state (Config.Move.feel): when the feel mode now began; the slide's speed and way; the roll's
+-- start speed and way; the Leap taps buffered for a roll or a bounce; the last landing (for a late roll tap and the
+-- bounce); the wall kicks since the ground; the vault's arc; the bounce and dolphin chains; the pole swing
+-- (one table: MoveController sits near Luau's 200-local limit)
+type FeelVault = { from: Vector3, to: Vector3, start: number, time: number, height: number, exit: Vector3 }
+type FeelPole = {
+	part: BasePart,
+	q: Vector3,
+	r: number,
+	way: number,
+	start: number,
+	w: number,
+	entry: number,
+	y: number,
+}
+local fs = {
+	feelT = 0,
+	slideSpeed = 0,
+	slideDir = Vector3.zero,
+	slideAt = -math.huge,
+	rollFrom = 0,
+	rollDir = Vector3.zero,
+	rollTapAt = -math.huge,
+	bounceTapAt = -math.huge,
+	landAt = -math.huge,
+	landFall = 0,
+	landFlat = Vector3.zero,
+	landPound = false,
+	feelKicks = 0,
+	feelKickAt = -math.huge,
+	vaultArc = nil :: FeelVault?,
+	vaultAt = -math.huge,
+	bounceChain = 0,
+	bounceAt = -math.huge,
+	dolphinChain = 0,
+	dolphinAt = -math.huge,
+	pole = nil :: FeelPole?,
+	poleTurned = 0,
+	poleAt = -math.huge,
+	poleLookAt = 0,
+	poleTan = Vector3.zero,
+	polePart = nil :: BasePart?, -- the nearest pole in reach found by the last search
+	hintAt = 0,
+}
+-- the feel moves' functions (below, before the frame step)
+local feel = {}
 
 local function mobility(): string
 	return State.hero.mobility or "flight"
@@ -400,9 +469,15 @@ local function enterAir(v: Vector3)
 	airSince = os.clock()
 end
 
-local function toGround(fallSpeed: number, keepRun: boolean?)
+-- quiet: the end of a slide, roll or vault (the landing already fired, or there was none): no Landed
+local function toGround(fallSpeed: number, keepRun: boolean?, quiet: boolean?)
 	if not hum or not lv or not ao or not root then
 		return
+	end
+	if not quiet then
+		-- the last landing (the feel moves: a late Leap tap rolls it, a Leaping one bounces off it)
+		fs.landAt, fs.landFall, fs.landPound = os.clock(), fallSpeed, MoveController.mode == "pound"
+		fs.landFlat = Vector3.new(vel.X, 0, vel.Z)
 	end
 	lv.Enabled = false
 	ao.Enabled = false
@@ -430,9 +505,13 @@ local function toGround(fallSpeed: number, keepRun: boolean?)
 	spentWall = nil
 	ride = nil
 	moonUsed, kickChain, meteorVel = false, 0, nil
+	fs.feelKicks = 0
+	fs.vaultArc, fs.pole = nil, nil
 	setBoost(false)
 	setMode("ground")
-	MoveController.Landed:Fire(root.Position, fallSpeed)
+	if not quiet then
+		MoveController.Landed:Fire(root.Position, fallSpeed, false)
+	end
 end
 
 -- World directions from the stick: flat for running, leaping and gliding, full 3D (camera pitch) for flight
@@ -1027,6 +1106,15 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 	elseif pick == "swing" and mode == "swing" and canUse("doubleZip") then
 		out.leap = "2 LINES"
 	end
+	-- the feel moves offer their words when they would go off (SLIDE, ROLL, KICK, BOUNCE, LEAP, SWING, JUMP), so the
+	-- touch DOWN button shows to slide and the LEAP button names the move (Config.Move.feel)
+	local H = MoveController.feelHint
+	if H.down then
+		out.down = H.down
+	end
+	if H.leap then
+		out.leap = H.leap
+	end
 	return out
 end
 
@@ -1100,6 +1188,17 @@ local function orientation(mode: string, dt: number): CFrame
 		return CFrame.fromOrientation(0, fyaw, 0)
 			* CFrame.Angles(0, 0, math.rad(roll))
 			* CFrame.Angles(math.rad(pitch), 0, 0)
+	end
+	-- the feel moves: the slide leans back low along its way; the pole swing faces round the pole leaning in to it
+	if mode == "powerSlide" then
+		return CFrame.fromOrientation(0, yaw, 0) * CFrame.Angles(math.rad(M.feel.slide.lean), 0, 0)
+	elseif mode == "poleSwing" and fs.poleTan.Magnitude > 1e-3 then
+		local pyaw = math.atan2(-fs.poleTan.X, -fs.poleTan.Z)
+		lastYaw = pyaw
+		local lean = if MoveController.poleLeft then 24 else -24
+		return CFrame.fromOrientation(0, pyaw, 0) * CFrame.Angles(0, 0, math.rad(lean))
+	elseif mode == "feelRoll" or mode == "feelVault" then
+		return CFrame.fromOrientation(0, yaw, 0) -- upright: the clip turns the body
 	end
 	local tilt = 0
 	if mode == "fly" or mode == "dash" then
@@ -1771,6 +1870,553 @@ local function travelStep(
 	MoveController.velocity = vel
 end
 
+---------------------------------------------------------------------------
+-- The feel moves (nate 2026-11-23, Everything Left 879; Config.Move.feel, Shared.FeelMath)
+---------------------------------------------------------------------------
+
+-- the height the root stands at over ground at y (the Humanoid's own stance)
+function feel.standY(groundY: number): number
+	return groundY + (if hum then hum.HipHeight else 2) + (if root then root.Size.Y / 2 else 1)
+end
+
+-- show a feel pose over the air mode for `time` s (HeroAnimator: wallHop, dolphin, poundBounce)
+function feel.feelPose(name: string, time: number)
+	MoveController.feelPose = name
+	MoveController.feelPoseUntil = os.clock() + time
+end
+
+-- is the hero sprinting now (everyone's sprint on Boost, the touch stick at its edge)
+function feel.sprintingNow(): boolean
+	return ClimbMath.sprinting(
+		M,
+		InputController.isDown("Boost"),
+		InputController.device == "touch",
+		InputController.moveVector().Magnitude
+	)
+end
+
+function feel.swimming(): boolean
+	return hum ~= nil and hum:GetState() == Enum.HumanoidStateType.Swimming
+end
+
+function feel.flatRun(): Vector3
+	if not root then
+		return Vector3.zero
+	end
+	local v = root.AssemblyLinearVelocity
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Power slide: sprinting + Down on the ground
+function feel.canSlide(now: number): boolean
+	if MoveController.mode ~= "ground" or not root or held() or downed() or feel.swimming() then
+		return false
+	end
+	local f = feel.flatRun()
+	return FeelMath.slideCan(M, mobility(), f.Magnitude, feel.sprintingNow(), now - fs.slideAt)
+end
+
+function feel.startSlide(now: number): boolean
+	if not root or not feel.canSlide(now) then
+		return false
+	end
+	local f = feel.flatRun()
+	fs.slideDir = f.Unit
+	fs.slideSpeed = FeelMath.slideStart(M, mobility(), f.Magnitude)
+	fs.feelT, fs.slideAt = now, now
+	enterAir(fs.slideDir * fs.slideSpeed)
+	setMode("powerSlide")
+	MoveController.Feel:Fire("slide", root.Position, fs.slideDir, fs.slideSpeed)
+	return true
+end
+
+-- Leap out of a slide: a hop that keeps the speed
+function feel.slideJump(now: number)
+	if not root then
+		return
+	end
+	local fv = fs.slideDir * fs.slideSpeed
+	local vx, vy, vz = FeelMath.slideJump(M, fv.X, fv.Z)
+	vel = Vector3.new(vx, vy, vz)
+	airSince, lastLeap, fs.slideAt = now, now, now
+	setMode("air")
+	MoveController.Feel:Fire("slideJump", root.Position, fs.slideDir, vel.Magnitude)
+	MoveController.Leaped:Fire(root.Position)
+end
+
+-- Landing roll: from a landing (fall speed, the flat velocity before it); again: the landing already fired (a late tap)
+function feel.startRoll(now: number, fall: number, flat: Vector3, again: boolean?)
+	if not root then
+		return
+	end
+	fs.rollFrom = flat.Magnitude
+	fs.rollDir = if flat.Magnitude > 1e-3 then flat.Unit else root.CFrame.LookVector
+	fs.rollDir = Vector3.new(fs.rollDir.X, 0, fs.rollDir.Z).Unit
+	fs.feelT = now
+	fs.rollTapAt = -math.huge
+	fs.landAt, fs.landFall, fs.landPound, fs.landFlat = -math.huge, fall, false, flat -- (no late tap rolls the roll again)
+	airJumps, bounces, fs.feelKicks = 0, 0, 0
+	moonUsed, kickChain, meteorVel = false, 0, nil
+	spentWall = nil
+	vel = fs.rollDir * FeelMath.rollSpeed(M, fs.rollFrom, runSpeed(), 0)
+	setMode("feelRoll")
+	-- the landing still happens (the drop smash, cracks and craters), just with no kneel and no time beat
+	if not again then
+		MoveController.Landed:Fire(root.Position, fall, true)
+	end
+	MoveController.Feel:Fire("roll", root.Position, fs.rollDir, fs.rollFrom)
+end
+
+-- the ground under a landing is water (no roll there: the hero swims)
+function feel.waterUnder(pos: Vector3): boolean
+	local hit = Workspace:Raycast(pos, Vector3.new(0, -6, 0), waterParams)
+	return hit ~= nil and hit.Material == Enum.Material.Water
+end
+
+-- Wall kick-jump: a wall within reach in the air (the stick's way first, then round the body)
+function feel.nearWall(reach: number): RaycastResult?
+	if not root then
+		return nil
+	end
+	local flat = wishDirs()
+	local dirs =
+		{ root.CFrame.LookVector, -root.CFrame.LookVector, root.CFrame.RightVector, -root.CFrame.RightVector }
+	if flat.Magnitude > 0.3 then
+		table.insert(dirs, 1, flat.Unit)
+	end
+	for _, d in dirs do
+		local hit = wallAlong(Vector3.new(d.X, 0, d.Z), reach)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+-- kick off the wall beside the hero (up, out: the pick's own numbers; nil: the basic kick). Returns whether it did.
+function feel.feelKick(now: number, up: number?, out: number?): boolean
+	if not root or not FeelMath.kickCan(M, fs.feelKicks, now - airSince, now - fs.feelKickAt) then
+		return false
+	end
+	local wall = feel.nearWall(M.feel.kick.reach)
+	if not wall then
+		return false
+	end
+	local n = Vector3.new(wall.Normal.X, 0, wall.Normal.Z)
+	if n.Magnitude < 1e-3 then
+		return false
+	end
+	n = n.Unit
+	fs.feelKicks += 1
+	fs.feelKickAt = now
+	local vx, vy, vz = FeelMath.kickLaunch(M, n.X, n.Z, vel.X, vel.Z, up, out)
+	wallNormal = n
+	vel = Vector3.new(vx, vy, vz)
+	airSince, wallLeft = now, now
+	setMode("air")
+	feel.feelPose("wallHop", 0.3)
+	MoveController.Feel:Fire("kick", wall.Position, n, fs.feelKicks)
+	MoveController.Leaped:Fire(root.Position)
+	return true
+end
+
+-- Ledge vault: a waist-to-chest-high thing (or a roof lip in reach) ahead along `dir` at `speed`. Returns whether
+-- it vaulted.
+function feel.tryVault(now: number, dir: Vector3, speed: number, footY: number): boolean
+	local V = M.feel.vault
+	if not root or now - fs.vaultAt < V.cooldown or speed < V.minSpeed or dir.Magnitude < 1e-3 then
+		return false
+	end
+	dir = Vector3.new(dir.X, 0, dir.Z).Unit
+	local pos = root.Position
+	local knee = Vector3.new(pos.X, footY + V.low + 0.2, pos.Z)
+	local face = Workspace:Raycast(knee, dir * (V.reach + speed * 0.05), rayParams)
+	if not face or math.abs(face.Normal.Y) > 0.35 then
+		return false
+	end
+	local inst = face.Instance
+	local model = inst:FindFirstAncestorWhichIsA("Model")
+	if model and model:FindFirstChildOfClass("Humanoid") then
+		return false -- never onto a robot or a hero
+	end
+	-- its top: down from just over the reach, a little past the near face
+	local over = Vector3.new(face.Position.X, footY + V.high + 0.6, face.Position.Z) + dir * 0.7
+	local top = Workspace:Raycast(over, Vector3.new(0, -(V.high + 0.6 - V.low + 0.4), 0), rayParams)
+	if not top or top.Normal.Y < 0.7 then
+		return false -- taller than reach (a wall: the climbs and the run up it stay) or no top
+	end
+	local topY = top.Position.Y
+	-- room over the top for the body, and nothing taller right behind the lip
+	if Workspace:Raycast(top.Position + Vector3.new(0, 0.2, 0), Vector3.new(0, 4.5, 0), rayParams) then
+		return false
+	end
+	local chest = Vector3.new(pos.X, topY + 2.4, pos.Z)
+	local ahead = Workspace:Raycast(chest, dir * (V.reach + V.depth), rayParams)
+	-- the ground past it (a thin thing is vaulted over, a deep one onto)
+	local farX = face.Position + dir * V.depth
+	local beyond = if ahead
+		then nil
+		else Workspace:Raycast(
+			Vector3.new(farX.X, topY + 0.5, farX.Z),
+			Vector3.new(0, -(V.drop + 0.5), 0),
+			rayParams
+		)
+	local kind = FeelMath.vaultKind(M, footY, topY, if beyond then beyond.Position.Y else nil, speed)
+	if not kind then
+		return false
+	end
+	if kind == "onto" and ahead and ahead.Distance < V.reach + 1.5 then
+		return false -- a wall right behind the lip: no room to land
+	end
+	local land = if kind == "over" and beyond
+		then Vector3.new(farX.X, feel.standY(beyond.Position.Y), farX.Z) + dir * 1.5
+		else Vector3.new(face.Position.X, feel.standY(topY), face.Position.Z) + dir * 1.8
+	local height, time, exit = FeelMath.vaultArc(M, footY, topY, speed)
+	local mode = MoveController.mode
+	if mode == "ground" or mode == "charge" then
+		enterAir(Vector3.zero)
+	end
+	fs.vaultArc = {
+		from = pos,
+		to = land,
+		start = now,
+		time = time,
+		-- the root rides about a stud over the top at the arc's middle (the body tucked over the planted hand)
+		height = math.max(0.5, footY + height + 1 - (pos.Y + land.Y) / 2),
+		exit = dir * exit,
+	}
+	fs.vaultAt = now
+	setMode("feelVault")
+	MoveController.Feel:Fire("vault", Vector3.new(face.Position.X, topY, face.Position.Z), dir, kind)
+	MoveController.Vaulted:Fire(pos)
+	return true
+end
+
+-- Ground-pound bounce (Leaping): off the last landing; perfect: inside the perfect window
+function feel.doBounce(now: number, perfect: boolean)
+	if not root then
+		return
+	end
+	local B = M.feel.bounce
+	fs.bounceChain = FeelMath.chainStep(B.chainGap, fs.bounceChain, now - fs.bounceAt, #B.up - 1)
+	fs.bounceAt = now
+	fs.bounceTapAt, fs.landAt = -math.huge, -math.huge
+	local up = FeelMath.bounceUp(M, fs.bounceChain, perfect)
+	enterAir(fs.landFlat * B.keep + Vector3.new(0, up, 0))
+	lastLeap = now
+	setMode("air")
+	feel.feelPose("poundBounce", 0.6)
+	MoveController.Feel:Fire(
+		"bounce",
+		root.Position,
+		Vector3.yAxis,
+		{ chain = fs.bounceChain, perfect = perfect }
+	)
+	MoveController.Leaped:Fire(root.Position)
+end
+
+-- Dolphin leap (Super-speed): the water's top over the hero, or nil
+function feel.waterTop(pos: Vector3): number?
+	local D = M.feel.dolphin
+	local from = pos + Vector3.new(0, D.surface + 2, 0)
+	local hit = Workspace:Raycast(from, Vector3.new(0, -(D.surface + 4), 0), waterParams)
+	if hit and hit.Material == Enum.Material.Water then
+		return hit.Position.Y
+	end
+	return nil
+end
+
+function feel.canDolphin(now: number): boolean
+	if not root or mobility() ~= "speed" or not feel.swimming() or held() or downed() then
+		return false
+	end
+	local top = feel.waterTop(root.Position)
+	if not top then
+		return false
+	end
+	return FeelMath.dolphinCan(
+		M,
+		top - root.Position.Y,
+		feel.flatRun().Magnitude,
+		runSpeed(),
+		now - fs.dolphinAt
+	)
+end
+
+function feel.dolphin(now: number, way: Vector3)
+	if not root then
+		return
+	end
+	local D = M.feel.dolphin
+	fs.dolphinChain = if now - fs.dolphinAt <= D.chainGap
+		then math.min(fs.dolphinChain + 1, D.chainMax)
+		else 0
+	fs.dolphinAt = now
+	local dir = if way.Magnitude > 0.3 then way.Unit else root.CFrame.LookVector
+	local swim = math.max(M.swim.base, mob().swim or M.swim.base)
+	local vx, vy, vz = FeelMath.dolphinLaunch(M, dir.X, dir.Z, swim, fs.dolphinChain)
+	enterAir(Vector3.new(vx, vy, vz))
+	lastLeap = now
+	setMode("air")
+	feel.feelPose("dolphin", 2 * vy / M.airGravity)
+	MoveController.Feel:Fire("dolphin", root.Position, Vector3.new(vx, 0, vz), fs.dolphinChain)
+	MoveController.Leaped:Fire(root.Position)
+end
+
+-- a part's world-space extents (its box turned into the world: imported meshes carry a turn, MeshFix)
+function feel.extents(part: BasePart): Vector3
+	local cf, sz = part.CFrame, part.Size
+	local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+	return Vector3.new(
+		math.abs(r.X) * sz.X + math.abs(u.X) * sz.Y + math.abs(l.X) * sz.Z,
+		math.abs(r.Y) * sz.X + math.abs(u.Y) * sz.Y + math.abs(l.Y) * sz.Z,
+		math.abs(r.Z) * sz.X + math.abs(u.Z) * sz.Y + math.abs(l.Z) * sz.Z
+	)
+end
+
+-- a pole still standing (tall and thin in the world; a knocked or bent one is not)
+function feel.upright(part: BasePart): (boolean, Vector3)
+	local e = feel.extents(part)
+	return e.Y > math.max(e.X, e.Z) * 3, e
+end
+
+-- Lamp-post swing (Acrobat): the nearest upright pole in reach at the hero's height, or nil
+function feel.findPole(pos: Vector3): BasePart?
+	local P = M.feel.pole
+	local best: BasePart?, bestD = nil, P.reach
+	for _, inst in game:GetService("CollectionService"):GetTagged(P.tag) do
+		local up, e = false, Vector3.zero
+		if inst:IsA("BasePart") and inst.Parent then
+			up, e = feel.upright(inst)
+		end
+		if up then
+			local c = (inst :: BasePart).Position
+			local d = Vector3.new(c.X - pos.X, 0, c.Z - pos.Z).Magnitude
+			local half = e.Y / 2
+			if d < bestD and pos.Y > c.Y - half - 1 and pos.Y < c.Y + half + 1 then
+				best, bestD = inst :: BasePart, d
+			end
+		end
+	end
+	return best
+end
+
+function feel.catchPole(part: BasePart): boolean
+	if not root then
+		return false
+	end
+	local pos = root.Position
+	local v = if MoveController.mode == "ground" or MoveController.mode == "charge"
+		then root.AssemblyLinearVelocity
+		else vel
+	local q = part.Position
+	local ok, r, way, start, w = FeelMath.poleCatch(M, pos.X, pos.Z, q.X, q.Z, v.X, v.Z)
+	if not ok then
+		return false
+	end
+	local mode = MoveController.mode
+	if (mode == "ground" or mode == "charge") and hum then
+		hum.WalkSpeed = runSpeed()
+		enterAir(v)
+	end
+	fs.pole = {
+		part = part,
+		q = q,
+		r = r,
+		way = way,
+		start = start,
+		w = w,
+		entry = Vector3.new(v.X, 0, v.Z).Magnitude,
+		y = pos.Y,
+	}
+	fs.poleTurned = 0
+	setMode("poleSwing")
+	MoveController.Feel:Fire("poleCatch", Vector3.new(q.X, pos.Y + 1, q.Z), Vector3.new(v.X, 0, v.Z), r)
+	return true
+end
+
+-- Every few frames: the nearest pole for an Acrobat on the move (the catch and the SWING word)
+function feel.poleScan(now: number, pos: Vector3, speed: number)
+	if
+		not FeelMath.has(M, "pole", mobility())
+		or speed < M.feel.pole.minSpeed
+		or now - fs.poleAt < M.feel.pole.cooldown
+	then
+		fs.polePart = nil
+		return
+	end
+	if now - fs.poleLookAt >= 0.06 then
+		fs.poleLookAt = now
+		fs.polePart = feel.findPole(pos)
+	end
+end
+
+-- the button words the feel moves offer now (labels): worked out at 10 Hz, cheap
+function feel.feelHints(now: number, mode: string, pos: Vector3)
+	local H = MoveController.feelHint
+	if now - fs.hintAt < 0.1 then
+		return
+	end
+	fs.hintAt = now
+	H.leap, H.down = nil, nil
+	local pick = mobility()
+	if mode == "ground" then
+		if feel.canSlide(now) then
+			H.down = "SLIDE"
+		end
+		if
+			FeelMath.has(M, "bounce", pick)
+			and FeelMath.bounceCan(M, now - fs.landAt, fs.landPound, fs.landFall)
+		then
+			H.leap = "BOUNCE"
+		elseif FeelMath.has(M, "dolphin", pick) and feel.canDolphin(now) then
+			H.leap = "LEAP"
+		elseif fs.polePart then
+			H.leap = "SWING"
+		end
+	elseif mode == "powerSlide" then
+		H.leap = "JUMP"
+	elseif mode == "air" or mode == "glide" then
+		local R = M.feel.roll
+		if fs.polePart then
+			H.leap = "SWING"
+		elseif -vel.Y >= R.tapFall and Vector3.new(vel.X, 0, vel.Z).Magnitude >= R.minFlat then
+			local g = Workspace:Raycast(pos, Vector3.new(0, -R.near - 3, 0), rayParams)
+			if g then
+				H.leap = "ROLL"
+			end
+		end
+		if
+			not H.leap
+			and pick ~= "leap"
+			and FeelMath.kickCan(M, fs.feelKicks, now - airSince, now - fs.feelKickAt)
+			and feel.nearWall(M.feel.kick.reach)
+		then
+			H.leap = "KICK"
+		end
+	end
+end
+
+-- one frame of a feel mode (slide, roll, vault, pole swing); returns true when the frame is done (a mode change
+-- that already set the body)
+function feel.feelStep(
+	mode: string,
+	pos: Vector3,
+	onGround: boolean,
+	groundY: number,
+	flat: Vector3,
+	now: number,
+	dt: number
+): boolean
+	if mode == "powerSlide" then
+		local S = M.feel.slide
+		local t = now - fs.feelT
+		if flat.Magnitude > 0.3 then
+			local x, z =
+				MoveMath.turnToward(fs.slideDir.X, fs.slideDir.Z, flat.X, flat.Z, math.rad(S.turn) * dt)
+			fs.slideDir = Vector3.new(x, 0, z).Unit
+		end
+		local covered = Workspace:Raycast(pos, Vector3.new(0, S.headroom, 0), rayParams) ~= nil
+		local done
+		fs.slideSpeed, done = FeelMath.slideStep(M, fs.slideSpeed, t, covered, dt)
+		local bonk = wallAlong(fs.slideDir, 2.2)
+		if held() or downed() or bonk then
+			done = true
+			if bonk then
+				fs.slideSpeed = math.min(fs.slideSpeed, M.run.speed * 0.5)
+			end
+		end
+		if not onGround then
+			vel = fs.slideDir * fs.slideSpeed -- slid off a ledge: on as a fall
+			airSince = now
+			setMode("air")
+		elseif done then
+			vel = fs.slideDir * fs.slideSpeed
+			toGround(0, true, true)
+			return true
+		else
+			local target = feel.standY(groundY) - S.low
+			vel = fs.slideDir * fs.slideSpeed + Vector3.new(0, math.clamp((target - pos.Y) * 12, -40, 40), 0)
+		end
+	elseif mode == "feelRoll" then
+		local R = M.feel.roll
+		local t = now - fs.feelT
+		if flat.Magnitude > 0.3 then
+			local x, z = MoveMath.turnToward(fs.rollDir.X, fs.rollDir.Z, flat.X, flat.Z, math.rad(120) * dt)
+			fs.rollDir = Vector3.new(x, 0, z).Unit
+		end
+		local speed = FeelMath.rollSpeed(M, fs.rollFrom, runSpeed(), t)
+		if not onGround then
+			vel = fs.rollDir * speed
+			airSince = now
+			setMode("air")
+		elseif t >= R.time or held() or downed() or wallAlong(fs.rollDir, 2.2) then
+			vel = fs.rollDir * speed
+			toGround(0, true, true)
+			return true
+		else
+			vel = fs.rollDir * speed
+				+ Vector3.new(0, math.clamp((feel.standY(groundY) - pos.Y) * 12, -40, 40), 0)
+		end
+	elseif mode == "feelVault" then
+		local a = fs.vaultArc
+		if not a then
+			setMode("air")
+			return false
+		end
+		local t = math.clamp((now - a.start) / a.time, 0, 1)
+		local t2 = math.clamp(t + dt / a.time, 0, 1)
+		local function at(u: number): Vector3
+			return a.from:Lerp(a.to, u) + Vector3.new(0, a.height * 4 * u * (1 - u), 0)
+		end
+		vel = (at(t2) - at(t)) / math.max(dt, 1e-3)
+		if t >= 1 or held() then
+			fs.vaultArc = nil
+			vel = a.exit
+			if onGround then
+				toGround(0, true, true)
+				return true
+			end
+			airSince = now
+			setMode("air")
+		end
+	elseif mode == "poleSwing" then
+		local p = fs.pole
+		if not p then
+			setMode("air")
+			return false
+		end
+		fs.poleTurned += p.w * dt
+		local x, z, tx, tz = FeelMath.polePoint(p.q.X, p.q.Z, p.r, p.start, p.way, fs.poleTurned)
+		fs.poleTan = Vector3.new(tx, 0, tz)
+		local right = fs.poleTan:Cross(Vector3.yAxis)
+		MoveController.poleLeft = right:Dot(Vector3.new(p.q.X - pos.X, 0, p.q.Z - pos.Z)) < 0
+		local target = Vector3.new(x, p.y, z)
+		local drive = (target - pos) / math.max(dt, 1e-3)
+		local most = math.max(p.entry, p.w * p.r) * 1.4
+		vel = if drive.Magnitude > most then drive.Unit * most else drive
+		local gone = p.part.Parent == nil or not feel.upright(p.part)
+		if
+			gone
+			or held()
+			or downed()
+			or FeelMath.poleRelease(M, fs.poleTurned, InputController.isDown("Leap"), flat.X, flat.Z, tx, tz)
+		then
+			local vx, vy, vz = FeelMath.poleFling(M, tx, tz, p.entry, M.mobility.acrobat.cap)
+			vel = Vector3.new(vx, vy, vz)
+			fs.pole = nil
+			fs.poleAt, airSince = now, now
+			fs.polePart = nil
+			setMode("air")
+			MoveController.Feel:Fire("poleFling", pos, Vector3.new(vx, 0, vz), math.deg(fs.poleTurned))
+			if root then
+				MoveController.Leaped:Fire(pos)
+			end
+		end
+	end
+	return false
+end
+
 local step: (number) -> ()
 
 -- every frame: the move, then a note of any stamina drain (boost, wall runs, the scurry) for the regen delay
@@ -1804,6 +2450,10 @@ step = function(dt: number)
 	local onGround, groundY = grounded()
 	local now = os.clock()
 	swingPoseStep(mode, now)
+	-- the feel moves: the nearest pole for an Acrobat on the move, and the words the buttons offer
+	local moveV = if mode == "ground" then root.AssemblyLinearVelocity else vel
+	feel.poleScan(now, pos, Vector3.new(moveV.X, 0, moveV.Z).Magnitude)
+	feel.feelHints(now, mode, pos)
 
 	if mode == "ground" then
 		setBoost(false)
@@ -1834,6 +2484,19 @@ step = function(dt: number)
 		elseif ramHold > 0 then
 			ramHold = 0
 			hum.WalkSpeed = runSpeed()
+		end
+		-- the ledge vault (everyone, Config.Move.feel.vault): a waist-to-chest-high thing ahead is vaulted, not bonked
+		if moving and onGround and not feel.swimming() and not held() and not downed() then
+			local run = feel.flatRun()
+			if feel.tryVault(now, if run.Magnitude > 1 then run else flatWish, run.Magnitude, groundY) then
+				MoveController.velocity = vel
+				return
+			end
+		end
+		-- the Acrobat's lamp-post swing: a pole in reach with Leap held
+		if fs.polePart and InputController.isDown("Leap") and not held() and feel.catchPole(fs.polePart) then
+			MoveController.velocity = vel
+			return
 		end
 		if pick == "speed" then
 			-- Super-speed: hold Boost to build up to the sprint; let go and it bleeds off
@@ -1956,6 +2619,14 @@ step = function(dt: number)
 			mode = "air"
 		end
 	end
+	-- the feel moves' own modes (slide, roll, vault, pole swing): a slide or roll that ends stands the hero up
+	if mode == "powerSlide" or mode == "feelRoll" or mode == "feelVault" or mode == "poleSwing" then
+		if feel.feelStep(mode, pos, onGround, groundY, flat, now, dt) then
+			MoveController.velocity = vel
+			return
+		end
+		mode = MoveController.mode
+	end
 	if mode == "air" then
 		vel = Vector3.new(MoveMath.airStep(M, vel.X, vel.Y, vel.Z, dt))
 		if hopping then
@@ -2009,9 +2680,23 @@ step = function(dt: number)
 		end
 		MoveController.stamina =
 			MoveMath.staminaStep(M, MoveController.stamina, false, false, dt, os.clock() - drainAt)
+		-- the feel moves in a jump: the Acrobat catches a pole with Leap held; a roof lip or a low wall at chest
+		-- height ahead is vaulted onto (Config.Move.feel)
+		local fvel = Vector3.new(vel.X, 0, vel.Z)
+		if
+			(fs.polePart and InputController.isDown("Leap") and not held() and feel.catchPole(fs.polePart))
+			or (
+				vel.Y <= 10
+				and fvel.Magnitude >= M.feel.vault.minSpeed
+				and not held()
+				and feel.tryVault(now, fvel, fvel.Magnitude, pos.Y - feel.standY(0))
+			)
+		then
+			mode = MoveController.mode
+		end
 		-- Acrobat and Super-speed: jump at a wall to climb or run up it, or glance off one to run along it;
 		-- Leaping: grab it (the Hulk climb); Acrobat: rise into a ceiling and stick to it
-		if leapGrab(flat, now) or ceilingGrab(now) or airWallGrab(flat, now) then
+		if mode == "air" and (leapGrab(flat, now) or ceilingGrab(now) or airWallGrab(flat, now)) then
 			mode = MoveController.mode
 		end
 	elseif mode == "glide" then
@@ -2022,7 +2707,8 @@ step = function(dt: number)
 		end
 		MoveController.stamina =
 			MoveMath.staminaStep(M, MoveController.stamina, false, false, dt, os.clock() - drainAt)
-		if leapGrab(flat, now) then -- a glide into a wall grabs it (Leaping)
+		-- a glide into a wall grabs it (Leaping); gliding past a pole, Leap held: the Acrobat's swing
+		if leapGrab(flat, now) or (fs.polePart and feel.catchPole(fs.polePart)) then
 			mode = MoveController.mode
 		end
 	elseif mode == "climb" then
@@ -2203,6 +2889,11 @@ step = function(dt: number)
 			end
 			MoveController.Pounded:Fire(pos)
 			toGround(M.mobility.leap.pound.speed)
+			-- a Leap tapped just before the slam: the pound bounce (Config.Move.feel.bounce)
+			local ok, perfect = FeelMath.bounceCan(M, fs.bounceTapAt - now, true, 0)
+			if ok and FeelMath.has(M, "bounce", mobility()) then
+				feel.doBounce(now, perfect)
+			end
 			return
 		end
 	elseif mode == "swing" then
@@ -2357,6 +3048,10 @@ step = function(dt: number)
 		or mode == "pound"
 		or mode == "ride"
 		or (mode == "swing" and vel.Y > 0)
+		or mode == "powerSlide" -- the feel moves land themselves (feelStep)
+		or mode == "feelRoll"
+		or mode == "feelVault"
+		or mode == "poleSwing"
 		or phasing -- a ghost never lands (it would stand in a wall or drop through the street)
 	if onGround and now - airSince > 0.15 and not selfManaged then
 		if mode == "swing" then
@@ -2388,8 +3083,44 @@ step = function(dt: number)
 				airSince = now
 				MoveController.Leaped:Fire(pos)
 			else
-				toGround(fallSpeed, hopping and mode == "air")
-				return
+				-- the feel moves (Config.Move.feel): Super-speed's dolphin leap back into the water (Leap held chains
+				-- it), a hard landing on the move rolls on, a Leaping dive landing with Leap tapped bounces
+				local pick = mobility()
+				local fv = Vector3.new(vel.X, 0, vel.Z)
+				local free = not held() and not downed()
+				local dolphining = FeelMath.has(M, "dolphin", pick)
+					and MoveController.feelPose == "dolphin"
+					and now - fs.dolphinAt < 4
+				local bounceLand = FeelMath.has(M, "bounce", pick) and fallSpeed >= M.feel.bounce.diveFall
+				if dolphining and feel.waterUnder(pos) then
+					if free and InputController.isDown("Leap") then
+						feel.dolphin(now, if flat.Magnitude > 0.3 then flat else fv)
+					else
+						toGround(fallSpeed, true) -- back in the water at speed: the next leap chains
+						return
+					end
+				elseif
+					free
+					and not bounceLand
+					and (mode == "air" or mode == "glide" or mode == "swing")
+					and FeelMath.rollCan(
+						M,
+						fallSpeed,
+						fv.Magnitude,
+						InputController.moveVector().Magnitude,
+						now - fs.rollTapAt <= 0.5
+					)
+					and not feel.waterUnder(pos)
+				then
+					feel.startRoll(now, fallSpeed, fv)
+				else
+					toGround(fallSpeed, hopping and mode == "air")
+					local ok, perfect = FeelMath.bounceCan(M, fs.bounceTapAt - now, false, fallSpeed)
+					if ok and bounceLand and free then
+						feel.doBounce(now, perfect)
+					end
+					return
+				end
 			end
 		end
 	end
@@ -2632,6 +3363,81 @@ local function onPressed(action: string)
 	local pick = mobility()
 	local air = mode ~= "ground" and mode ~= "charge"
 	if action == "Leap" then
+		-- the feel moves first (Config.Move.feel); each returns when it took the press
+		local now = os.clock()
+		if mode == "powerSlide" then
+			feel.slideJump(now) -- out of the slide keeping the speed
+			return
+		elseif mode == "pound" then
+			fs.bounceTapAt = now -- the pound bounce, tapped just before the slam
+			return
+		elseif mode == "feelVault" or mode == "poleSwing" then
+			return -- mid-vault, or the swing (letting go of Leap flings)
+		elseif mode == "feelRoll" then
+			toGround(0, true, true) -- up out of the roll into an ordinary leap
+			mode, air = "ground", false
+		end
+		if mode == "ground" and root then
+			local R = M.feel.roll
+			if FeelMath.has(M, "bounce", pick) then
+				local ok, perfect = FeelMath.bounceCan(M, now - fs.landAt, fs.landPound, fs.landFall)
+				if ok then
+					feel.doBounce(now, perfect)
+					return
+				end
+			end
+			if FeelMath.has(M, "dolphin", pick) and feel.canDolphin(now) then
+				feel.dolphin(now, (wishDirs()))
+				return
+			end
+			if fs.polePart and feel.catchPole(fs.polePart) then
+				return
+			end
+			-- tapped just after a hard landing: roll it after all
+			if
+				now - fs.landAt <= R.late
+				and FeelMath.rollCan(M, fs.landFall, fs.landFlat.Magnitude, 0, true)
+				and not (FeelMath.has(M, "bounce", pick) and fs.landFall >= M.feel.bounce.diveFall)
+				and not feel.waterUnder(root.Position)
+			then
+				enterAir(Vector3.zero)
+				feel.startRoll(now, fs.landFall, fs.landFlat, true)
+				return
+			end
+		elseif (mode == "air" or mode == "glide") and root then
+			-- falling fast close to the ground: the tap is a roll (or, Leaping off a big dive, a bounce) buffered for
+			-- the touchdown (an Acrobat with air jumps left jumps instead)
+			local R = M.feel.roll
+			local acroJumps = pick == "acrobat" and airJumps < MoveMath.airJumps(M, level())
+			if -vel.Y >= R.tapFall and not acroJumps then
+				local g =
+					Workspace:Raycast(root.Position, Vector3.new(0, -(R.near + feel.standY(0)), 0), rayParams)
+				if g then
+					if FeelMath.has(M, "bounce", pick) and -vel.Y >= M.feel.bounce.diveFall then
+						fs.bounceTapAt = now
+					else
+						fs.rollTapAt = now
+					end
+					return
+				end
+			end
+			if fs.polePart and feel.catchPole(fs.polePart) then
+				return
+			end
+			-- the wall kick-jump (everyone's; the Leaping bounce and the Acrobat's kicks below are theirs)
+			if pick ~= "leap" and pick ~= "acrobat" and feel.feelKick(now) then
+				return
+			end
+			if pick == "acrobat" and feel.nearWall(M.feel.kick.reach) then
+				local a = M.mobility.acrobat
+				local k = chainKick(now)
+				if feel.feelKick(now, a.jump * k, a.jumpForward * k) then
+					capTo(a.cap)
+					kicked(wallNormal)
+					return
+				end
+			end
+		end
 		local runFlat = if root
 			then Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
 			else Vector3.zero
@@ -2788,6 +3594,10 @@ local function onPressed(action: string)
 			barrelRoll(rollStick())
 		end
 	elseif action == "Down" then
+		-- the power slide: sprinting on the ground (the Acrobat's flip stays on Down when not sprinting)
+		if mode == "ground" and feel.startSlide(os.clock()) then
+			return
+		end
 		if mode == "climb" or mode == "bound" then
 			jumpOff(0, 6) -- let go of the wall
 			return
@@ -2880,6 +3690,8 @@ local function bind(character: Model)
 	airJumps, bounces = 0, 0
 	ride = nil
 	trip = nil
+	fs.feelKicks, fs.vaultArc, fs.pole, fs.polePart = 0, nil, nil, nil
+	fs.landAt, fs.rollTapAt, fs.bounceTapAt = -math.huge, -math.huge, -math.huge
 	dropLine()
 	setMode("ground");
 	(hum :: Humanoid).Died:Connect(function()
@@ -2945,6 +3757,7 @@ function MoveController.init()
 			if MoveController.mode ~= "ground" and MoveController.mode ~= "fly" then
 				dropLine()
 				ride = nil
+				fs.vaultArc, fs.pole = nil, nil -- a feel move in the way of a pull-back ends
 				setMode("air")
 			end
 		end

@@ -430,12 +430,15 @@ function SpeedFx.init()
 			CameraController.shake(T.shake[1], T.shake[2])
 		end
 	end)
-	MoveController.Landed:Connect(function(pos: Vector3, fallSpeed: number)
+	MoveController.Landed:Connect(function(pos: Vector3, fallSpeed: number, rolled: boolean?)
 		local L = S.superLand
 		if fallSpeed < L.fall then
 			return
 		end
-		FinisherFx.beat("land")
+		-- a feel-move landing roll (Config.Move.feel.roll) keeps running: the ring and thump, never the time beat
+		if not rolled then
+			FinisherFx.beat("land")
+		end
 		AudioController.play("superLand", pos)
 		local foot = pos - Vector3.new(0, 2.5, 0)
 		ring(foot, Vector3.yAxis, L.ring[1], L.ring[2], L.time, Color3.fromRGB(255, 244, 220))

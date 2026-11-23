@@ -242,8 +242,8 @@ return function(T: any)
 		check(mc("fly", 0, true, nil, { giveUp = true }) == "giveUp", "Give Up slump")
 		check(mc("fly", 0, true, nil) == "downed", "Downed")
 		check(
-			#HeroAnim.MODES == 21 and table.find(HeroAnim.MODES, "swim") ~= nil,
-			"21 modes with swim and arc (and move-2's climb, bound, crawl, flip, climbVault; Barrel Roll's roll)"
+			#HeroAnim.MODES == 29 and table.find(HeroAnim.MODES, "swim") ~= nil,
+			"29 modes with swim and arc (move-2's climb, bound, crawl, flip, climbVault; Barrel Roll's roll, the feel moves' 8)"
 		)
 	end)
 

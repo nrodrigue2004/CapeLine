@@ -893,4 +893,122 @@ return {
 	-- climbed up, a more glancing one is run along; `regrab` s after leaving a wall the hero may grab one again
 	-- (a wall run that timed out is not grabbed again before the hero lands or kicks off with Leap)
 	wall = { grabAngle = 40, regrab = 0.25 }, -- everyone swims; surface: studs below the waterline the hero floats at
+	-- Feel moves (nate, 2026-11-23, Everything Left 879: "new movement moves ... cinematic and satisfying"; Shared.FeelMath
+	-- holds the rules, MoveController plays them, Fx.FeelFx draws and sounds them). Not powers: no unlock, no rank, on
+	-- foot. Slide, roll, kick and vault are everyone's; `picks` names the only picks a move is for (nate's scope call:
+	-- the pole swing is the Acrobat's, the pound bounce the Leaping pick's, the dolphin leap Super-speed's). Every speed
+	-- here sits inside the hero's own server cap (MoveMath.speedCap; tests/feel_test.luau walks each move through
+	-- MoveCheck for every pick), so MoveGuard never pulls a hero back for them. Studs and seconds. (tune)
+	feel = {
+		-- power slide: sprinting (Boost held, or the touch stick at its edge; Super-speed at `minSpeed` or more) and
+		-- Down (Ctrl, B, the SLIDE touch button) drops low and slides: `boost` x the entry speed (at most `add` more,
+		-- never past the pick's top run plus `add`), held `hold` s, then friction `drag` until `time` s or `endSpeed`.
+		-- The body sits `low` studs lower and leans back `lean` degrees, so it passes under low gaps; under a roof
+		-- lower than `headroom` the slide carries on (at least `endSpeed`) for up to `maxTime` s. The stick turns it at
+		-- `turn` degrees a second. Leap during it hops out keeping the speed (`jump`). The Acrobat's flip stays on Down
+		-- when not sprinting.
+		slide = {
+			minSpeed = 24,
+			boost = 1.25,
+			add = 12,
+			hold = 0.25,
+			drag = 22,
+			time = 0.9,
+			maxTime = 2.5,
+			endSpeed = 14,
+			low = 1.4,
+			lean = 58,
+			headroom = 4.6,
+			turn = 70,
+			cooldown = 0.45,
+			jump = { up = 46, keep = 1, add = 6 },
+		},
+		-- landing roll: a landing at `minFall` studs/s down or more while moving at least `minFlat` flat rolls on
+		-- instead of stopping: on its own with the stick held, or when Leap is tapped up to `near` studs above the
+		-- ground (`tapFall` down is enough then) or within `late` s after touching down. The roll lasts `time` s,
+		-- starting at `keep` x the landing's flat speed (at most `max`) and easing to the run. No superhero kneel, no
+		-- time beat: the hero is up and running.
+		roll = {
+			minFall = 45,
+			tapFall = 25,
+			minFlat = 12,
+			stick = 0.3,
+			near = 7,
+			late = 0.15,
+			time = 0.5,
+			keep = 0.9,
+			max = 70,
+		},
+		-- wall kick-jump: in the air within `reach` studs of a wall, Leap kicks off it up `up` and out `out`, keeping
+		-- `keep` of the speed along the wall; `max` in a row, then the hero must touch the ground. Not before `minAir` s
+		-- off the ground. The Leaping pick's bounces and the Acrobat's wall kicks win where they apply.
+		kick = { reach = 3.4, up = 48, out = 34, keep = 0.5, max = 2, minAir = 0.12, gap = 0.2 },
+		-- ledge vault: running at `minSpeed`+ at an obstacle whose top is `low` to `high` studs above the feet (a car,
+		-- a low wall, a railing, a roof lip you can just reach) within `reach` studs ahead vaults it with a hand plant
+		-- instead of bonking: over it when there is ground within `drop` below its top `depth` studs past the near face
+		-- (a thin thing), else onto its top. The arc takes `time` s, rises `clear` over the top, and leaves at the
+		-- entry speed (at least `exit`). Under `low` the Humanoid steps it as before.
+		vault = {
+			minSpeed = 10,
+			reach = 3.5,
+			low = 2.4,
+			high = 7,
+			depth = 4,
+			drop = 9,
+			clear = 1.6,
+			time = 0.34,
+			exit = 18,
+			cooldown = 0.5,
+		},
+		-- ground-pound bounce (Leaping): Leap pressed within `window` s after a pound (or a fall of `diveFall`+ studs/s)
+		-- lands, or up to `early` s before, bounces straight up at `up[n]` (each bounce in a row higher, `chainGap` s to
+		-- keep the chain), keeping `keep` of the flat speed. A rhythm reward: a tap inside `perfect` s is a PERFECT one.
+		bounce = {
+			picks = { "leap" },
+			window = 0.3,
+			early = 0.15,
+			perfect = 0.1,
+			diveFall = 90,
+			up = { 110, 125, 140 },
+			perfectAdd = 8,
+			keep = 0.5,
+			chainGap = 1.2,
+			-- the fixed words FeelFx pops over the hero (UI words, no free text): each bounce in a row, a perfect one
+			words = { chain = { "BOUNCE!", "DOUBLE!", "TRIPLE!" }, perfect = "PERFECT!" },
+		},
+		-- dolphin leap (Super-speed): swimming at `minShare` of the swim speed or more within `surface` studs of the
+		-- top, Leap arcs out of the water: flat `flat` x the swim speed, up `up` plus `chainAdd` a leap in a row (up to
+		-- `chainMax` of them, `chainGap` s between) so they chain. Only from the surface: deep water keeps the sea rules
+		-- (Leap rises, Down sinks).
+		dolphin = {
+			picks = { "speed" },
+			minShare = 0.6,
+			surface = 3,
+			flat = 1.3,
+			up = 48,
+			chainAdd = 6,
+			chainMax = 3,
+			chainGap = 1.4,
+			cooldown = 0.35,
+		},
+		-- lamp-post swing (Acrobat): running or leaping past a pole (a street lamp, traffic light, power pole, dock
+		-- light, flag pole: `pieces`, tagged `tag` on the device) within `reach` studs at `minSpeed`+ with Leap held
+		-- catches it and swings round at `radius` studs (angular speed from the entry speed, at least `spinMin`
+		-- degrees a second), `turn[1]` to `turn[2]` degrees: letting go of Leap past turn[1], or the stick lined up with
+		-- the way out, flings out at `fling` x the entry speed plus `add` (inside the Acrobat's cap) and up `up`.
+		pole = {
+			picks = { "acrobat" },
+			reach = 4.5,
+			minSpeed = 18,
+			radius = { 2.2, 3.6 },
+			spinMin = 300,
+			turn = { 180, 270 },
+			fling = 1.2,
+			add = 10,
+			up = 26,
+			cooldown = 0.6,
+			tag = "SwingPole",
+			pieces = { "Pole", "SignalPole", "OldPost", "PowerPole", "DockMast", "FlagPole" },
+		},
+	},
 }

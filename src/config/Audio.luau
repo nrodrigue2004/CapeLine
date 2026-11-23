@@ -195,6 +195,19 @@ local Audio = {
 		bounce = s("action_jump_land.mp3", 0.6, 1.4, { range = 100 }),
 		splash = s("impact_water.mp3", 0.7, 1, { range = 120 }),
 		dash = s("swoosh.wav", 0.6, 1.3, { range = 100, vary = 0.06 }),
+		-- the feel moves (2026-11-23, EL 879; Config.Move.feel, Fx.FeelFx): PLACEHOLDER SOUND, each row reuses a clip
+		-- already shipped (no new audio files) until Lane B makes its own: the slide's scrape, the roll's tumble, the
+		-- wall kick's push-off, the vault's hand plant, the pound bounce's spring (and its PERFECT one), the dolphin
+		-- leap's splash out, the pole catch's clang and the fling's whoosh
+		feelSlide = s("swoosh.wav", 0.55, 0.7, { range = 90, vary = 0.06 }),
+		feelRoll = s("action_get_up.mp3", 0.6, 1.25, { range = 80, vary = 0.08 }),
+		feelKick = s("action_jump_land.mp3", 0.55, 1.5, { range = 90, vary = 0.08 }),
+		feelVault = s("action_get_up.mp3", 0.5, 1.5, { range = 70, vary = 0.08 }),
+		feelBounce = s("action_jump_land.mp3", 0.75, 1.2, { range = 140, vary = 0.05 }),
+		feelBouncePerfect = s("electronicpingshort.wav", 0.7, 1.6, { range = 140 }),
+		feelDolphin = s("impact_water.mp3", 0.6, 1.25, { range = 110, vary = 0.08 }),
+		feelPoleCatch = s("clickfast.wav", 0.6, 0.6, { range = 70, vary = 0.1 }),
+		feelPoleFling = s("swoosh.wav", 0.65, 1.1, { range = 110, vary = 0.06 }),
 		speedRun = s(
 			"action_falling.mp3",
 			0,

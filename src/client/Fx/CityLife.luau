@@ -1195,6 +1195,10 @@ local function makeFlag(def: any, nseg: number): Flag?
 			return nil
 		end
 		p.CFrame = base * offsetOf("FlagPole", name)
+		if name == "FlagPole" then
+			-- the feel moves' pole swing (Config.Move.feel.pole): an Acrobat can swing round a flag pole too
+			CollectionService:AddTag(p, Config.Move.feel.pole.tag)
+		end
 		table.insert(pole, p)
 	end
 	local image = L.flags[def.district] or L.flags.Brightharbor

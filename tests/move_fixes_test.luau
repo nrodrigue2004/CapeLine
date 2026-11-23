@@ -101,7 +101,9 @@ return function(T: any)
 
 	test("Move fixes: Super-speed's slide is gone, the mode slots keep their numbers", function()
 		check(M.mobility.speed.slide == nil, "no slide tuning")
-		check(not has(mc, 'setMode("slide")') and not has(mc, '"SLIDE"'), "no slide mode or button")
+		-- (2026-11-23, EL 879: everyone's power slide is a feel move of its own, mode powerSlide on Down while
+		-- sprinting, Config.Move.feel.slide; the old Super-speed slide stays gone)
+		check(not has(mc, 'setMode("slide")'), "no old slide mode")
 		check(not has(mc, "slideUntil"), "no slide timer")
 		check(HeroAnim.modeIndex.slide == nil and HeroAnim.CLIPS.slide == nil, "no slide pose")
 		check(
