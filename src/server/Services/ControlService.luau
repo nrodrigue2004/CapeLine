@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local ControlRules = require(Shared:WaitForChild("ControlRules"))
+local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
 
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -31,6 +32,7 @@ local C = Config.Control
 local T = C.text
 
 local ControlService = {}
+ControlService.Captured = Signal.new() -- (player) a control point taken that paid you (JobService: the Hunter)
 
 local points: { ControlRules.Point } = {}
 local ys: { [number]: number } = {}
@@ -105,6 +107,7 @@ local function pay(player: Player)
 	EconomyService.addCredits(player, C.pay.credits)
 	EconomyService.addRenown(player, C.pay.renown)
 	FameService.add(player, "control")
+	ControlService.Captured:Fire(player)
 end
 
 local function taken(p: ControlRules.Point, side: string, inside: { any })
@@ -117,7 +120,7 @@ local function taken(p: ControlRules.Point, side: string, inside: { any })
 	end
 	local text = string.format(T.taken, if side == "vigil" then T.vigil else T.syndicate, p.name, region.name)
 	for _, player in Players:GetPlayers() do
-		Net.fire("Toast", player, { id = "note", text = text })
+		Net.fire("Toast", player, { id = "note", calm = true, text = text }) -- (EL 906) news: it waits its turn
 	end
 end
 

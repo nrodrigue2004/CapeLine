@@ -201,6 +201,44 @@ local function draw()
 				end
 			end
 		end
+		-- the Bounty Hunter (Lane B 2026-11-23): rank 2 sees flagged players' bounties within reach; rank 6 always
+		-- sees the biggest one in the server, on the rim when it is far
+		local markB = JobClient.perk("Hunter", "bountyMarks")
+		local trackTop = JobClient.perk("Hunter", "trackTop")
+		if markB or trackTop then
+			local reach = RANGE * JobClient.radarScale()
+			local best: Vector3?, bestB, bestShown = nil, 0, false
+			for _, p in Players:GetPlayers() do
+				local b = p:GetAttribute("Bounty")
+				local char = p ~= me and p.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if type(b) == "number" and b > 0 and root and PhaseClient.seesPlayer(p) then
+					local pos = root.Position
+					local near = (Vector3.new(pos.X - origin.X, 0, pos.Z - origin.Z)).Magnitude <= reach
+					if markB and near then
+						n += 1
+						place(
+							n,
+							pos,
+							origin,
+							-yaw,
+							"star",
+							Color3.fromRGB(235, 90, 70),
+							14,
+							"marker",
+							"bounty"
+						)
+					end
+					if b > bestB then
+						best, bestB, bestShown = pos, b, markB and near
+					end
+				end
+			end
+			if trackTop and best and not bestShown then
+				n += 1
+				place(n, best, origin, -yaw, "star", Color3.fromRGB(255, 120, 90), 16, "marker", "bounty")
+			end
+		end
 		for _, m in SquadClient.state.members or {} do
 			local p = Players:GetPlayerByUserId(m.userId)
 			local char = p and p ~= me and p.Character

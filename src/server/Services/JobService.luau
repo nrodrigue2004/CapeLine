@@ -7,6 +7,9 @@
 -- * HQ Operator: the drones' haul collected (HqService.Collected), and ops sent from the desk (JobDispatch) that pay
 --   Credits, Dust and progress when collected (JobCollect, or on the next JobOpen) once their time has run, online or
 --   not.
+-- * Bounty Hunter (Lane B 2026-11-23): a player bounty collected (DeathService.BountyCollected), a PvP win that paid
+--   (DeathService.PvpWon) and a control point taken (ControlService.Captured); its bountyPay perk raises the Credits a
+--   collected bounty pays (DeathService.bountyBonus), and the device draws the radar perks from the Bounty attribute.
 -- JobState goes to the device on load, on asking and after every change; JobEarned on every earn (the toast and a
 -- rank-up's juice). Nothing here changes combat stats.
 
@@ -28,6 +31,7 @@ local UnderwaterService = require(script.Parent.UnderwaterService)
 local HqService = require(script.Parent.HqService)
 local LoreService = require(script.Parent.LoreService)
 local DeathService = require(script.Parent.DeathService)
+local ControlService = require(script.Parent.ControlService)
 
 local J = Config.Jobs
 
@@ -201,6 +205,23 @@ function JobService.init()
 		JobService.earn(player, "Operator", "haul")
 	end)
 	DeathService.Pinged:Connect(sweep)
+	-- the Bounty Hunter (Lane B 2026-11-23): collected bounties, PvP wins that paid, control points taken
+	DeathService.BountyCollected:Connect(function(winner)
+		if winner.player then
+			JobService.earn(winner.player, "Hunter", "bounty")
+		end
+	end)
+	DeathService.PvpWon:Connect(function(winner)
+		if winner.player then
+			JobService.earn(winner.player, "Hunter", "win")
+		end
+	end)
+	ControlService.Captured:Connect(function(player)
+		JobService.earn(player, "Hunter", "capture")
+	end)
+	DeathService.bountyBonus = function(player: Player): number
+		return JobRules.mine(Config, jobsOf(player), "Hunter", "bountyPay") or 1
+	end
 	EnemyService.Killed:Connect(function(_kind, _by, _pos, id)
 		local m = id and marks[id]
 		if m then

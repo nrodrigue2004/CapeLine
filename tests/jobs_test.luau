@@ -173,4 +173,46 @@ return function(T: any)
 		ProfileSchema.MIGRATIONS[23](old)
 		check(type(old.characters[1].jobs) == "table" and type(old.characters[2].jobs) == "table", "filled")
 	end)
+	test(
+		"Jobs: the Bounty Hunter earns from bounties, wins and control points, and sees bounties on the radar",
+		function()
+			local JobRules = require("../src/shared/JobRules")
+			local fs = require("@lune/fs")
+			local H = Config.Jobs.jobs.Hunter
+			check(H ~= nil and table.find(Config.Jobs.order, "Hunter") ~= nil, "the Hunter is a job")
+			check(H.earn.bounty > H.earn.capture and H.earn.capture > H.earn.win, "a bounty pays most")
+			local jobs = JobRules.default(Config)
+			check(JobRules.pick(Config, jobs, "Hunter"), "it can be picked")
+			check(JobRules.mine(Config, jobs, "Hunter", "bountyMarks") == nil, "rank 1 has no perks")
+			jobs.xp.Hunter = Config.Jobs.ranks[7]
+			check(JobRules.mine(Config, jobs, "Hunter", "bountyPay") == 1.25, "rank 7 pays 25% more")
+			check(JobRules.mine(Config, jobs, "Hunter", "trackTop") == true, "rank 6 tracks the top bounty")
+			jobs.pick = "Scout"
+			check(JobRules.mine(Config, jobs, "Hunter", "bountyPay") == nil, "only while it is your job")
+			local old = { pick = "Scout", xp = { Scout = 50, Operator = 0 }, ops = {}, seed = 3 }
+			local fixed = JobRules.repair(Config, old)
+			check(fixed.xp.Hunter == 0 and fixed.xp.Scout == 50, "an old save gains the Hunter at 0")
+			local svc = fs.readFile("src/server/Services/JobService.luau")
+			for _, s in
+				{
+					"DeathService.BountyCollected",
+					"DeathService.PvpWon",
+					"ControlService.Captured",
+					"DeathService.bountyBonus = ",
+				}
+			do
+				check(string.find(svc, s, 1, true) ~= nil, "JobService: " .. s)
+			end
+			local ds = fs.readFile("src/server/Services/DeathService.luau")
+			check(
+				string.find(ds, "DeathService.bountyBonus(winner.player)", 1, true) ~= nil,
+				"the bounty pay takes the perk"
+			)
+			check(
+				string.find(fs.readFile("src/client/Ui/Radar.luau"), 'perk("Hunter", "trackTop")', 1, true)
+					~= nil,
+				"the radar draws it"
+			)
+		end
+	)
 end

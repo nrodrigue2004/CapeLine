@@ -42,6 +42,9 @@ DeathService.Revived = Signal.new() -- (hero, helper)
 DeathService.PvpDefeat = Signal.new() -- (loser, winner)
 DeathService.Pinged = Signal.new() -- (hero, kind, position) a ping placed (JobService: the Scout's sweep, EL 492)
 DeathService.PvpWon = Signal.new() -- (winner, loser id) a PvP win that paid (past the anti-farming ledger)
+DeathService.BountyCollected = Signal.new() -- (winner, credits) a player bounty paid out (JobService: the Hunter)
+-- (JobService, the Bounty Hunter's perk) the share a collected bounty's Credits pay this player, or nil for 1
+DeathService.bountyBonus = nil :: ((Player) -> number)?
 
 local D = Config.Pvp.downed
 local PING_KIND = { help = 1, here = 2, danger = 3 }
@@ -338,7 +341,13 @@ local function settle(
 	local credits, fame = PvpRules.reward(Config, loserLevel, factor)
 	-- a bounty on the loser (Everything Left 358, 491): paid on top, cut by the same factor; the loser pays nothing more
 	local bountyCredits, bountyFame = PvpRules.bountyPay(Config, loserBounty or 0, factor)
+	if winner.player and bountyCredits > 0 and DeathService.bountyBonus then
+		bountyCredits = math.floor(bountyCredits * DeathService.bountyBonus(winner.player) + 0.5)
+	end
 	if winner.player then
+		if bountyCredits > 0 then
+			DeathService.BountyCollected:Fire(winner, bountyCredits)
+		end
 		EconomyService.addCredits(winner.player, credits + moved + bountyCredits)
 		if bountyFame > 0 then
 			FameService.add(winner.player, "bounty", factor)

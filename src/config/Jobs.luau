@@ -9,10 +9,13 @@
 --  * HQ OPERATOR: the one running the base. Earns from collecting the HQ drones' haul and from OPS: at the ops desk
 --    (the JOBS tab) you send your HQ's contacts and drones out on real-time ops (they run while you play or are
 --    offline) for Credits, Dust and job progress; more slots and shorter ops with rank.
--- (The spec's other Phase 2 job, the Bounty Hunter, and Phase 3's five jobs are later work: Everything Left 492 notes.)
+--  * BOUNTY HUNTER (Lane B 2026-11-23, the spec's other Phase 2 job): the one who goes after wanted heroes and villains.
+--    Earns from collecting a player bounty, from PvP wins that pay and from taking control points; a hunter sees
+--    bounties on the radar, collects more Credits from them, and from rank 6 always knows where the biggest one is.
+-- (Phase 3's five jobs are later work: Everything Left 503.)
 return {
 	on = true,
-	order = { "Scout", "Operator" },
+	order = { "Scout", "Operator", "Hunter" },
 	-- job progress needed for each rank (rank 1 at 0)
 	ranks = { 0, 120, 300, 560, 900, 1350, 1900, 2600, 3500, 4600 },
 	titleBase = 8000, -- a job title's id: titleBase + job index x 10 + 1 (rank 5) or 2 (rank 10); Lore's 7000s below
@@ -35,6 +38,25 @@ return {
 				[10] = { title = 2, text = "Title: Pathfinder" },
 			},
 		},
+		Hunter = {
+			name = "BOUNTY HUNTER",
+			icon = "target",
+			color = { 235, 90, 70 },
+			line = "Go after the wanted: collect bounties on flagged players, win PvP fights and take control points.",
+			earn = { bounty = 80, win = 12, capture = 20 },
+			titles = { "Tracker", "Headhunter" },
+			perks = {
+				[2] = { bountyMarks = true, text = "Bounties within reach show on your radar" },
+				[3] = { bountyPay = 1.1, text = "Bounties pay you 10% more Credits" },
+				[5] = { title = 1, text = "Title: Tracker" },
+				[6] = {
+					trackTop = true,
+					text = "The biggest bounty in the server always shows on your radar",
+				},
+				[7] = { bountyPay = 1.25, text = "Bounties pay you 25% more Credits" },
+				[10] = { title = 2, text = "Title: Headhunter" },
+			},
+		},
 		Operator = {
 			name = "HQ OPERATOR",
 			icon = "hq",
@@ -53,6 +75,9 @@ return {
 			},
 		},
 	},
+	-- (Hunter perks) bountyMarks: flagged players with a bounty within the radar's reach show on it; bountyPay: the
+	-- Credits a collected bounty pays you, as a share (economy only); trackTop: the server's biggest bounty shows
+	-- on the radar's rim from anywhere
 	-- the Scout's sweep (its Danger ping): robots within `radius` of the ping are marked for `seconds`; rank 6 `big`
 	sweep = { radius = 90, seconds = 10, cooldown = 25, max = 12, big = { radius = 140, seconds = 15 } },
 	-- the Operator's ops: the desk shows `offers` (rank perks raise it) drawn from `list` by the hero's own seed and the
