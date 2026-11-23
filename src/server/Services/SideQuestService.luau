@@ -1077,7 +1077,7 @@ local function join(g: Group, player: Player, side: string)
 	-- (scene actors, missions lane 2026-11-23: nate's "doesnt show up on the cutscenes but they show up after it
 	-- ends") a finale step's scene is about its villain, who spawns at the finale's spot, 80 to 180 studs off: the
 	-- scene's shots go round that spot (`at`) instead of the hero, and the villain stands held for the scene
-	-- (EnemyService.hold: no AI, no hits, untouchable) facing the hero, then fights
+	-- (EnemyService.stage: no AI, no hits, untouchable) facing the hero, then fights
 	local def = g.step.scene and Config.Cinema.scenes[g.step.scene]
 	local shot = def ~= nil and def.shots ~= nil and #def.shots > 0
 	if fresh then
@@ -1089,10 +1089,10 @@ local function join(g: Group, player: Player, side: string)
 			local id = goal.boss
 			if shot and id then
 				local hero = HeroService.get(player)
-				EnemyService.hold(id, true, hero and HeroService.position(hero) or g.home)
+				EnemyService.stage(id, true, hero and HeroService.position(hero) or g.home)
 				task.delay(def.seconds + Config.Story.sceneActors.sideQuestWait, function()
 					if goal.boss == id then
-						EnemyService.hold(id, false)
+						EnemyService.stage(id, false)
 					end
 				end)
 			end

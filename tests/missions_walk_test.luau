@@ -231,7 +231,7 @@ return function(T: any)
 			return e ~= nil and e.untouchable == true
 		end
 		-- (scene actors, 2026-11-23: a camera beat's robot held still, harmless and untouchable until its step)
-		function Enemy.hold(id, on, face)
+		function Enemy.stage(id, on, face)
 			local e = W.enemies[id]
 			if e and e.alive then
 				e.held, e.untouchable, e.scripted = on or nil, on or nil, on or nil

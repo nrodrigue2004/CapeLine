@@ -931,7 +931,7 @@ end
 -- Scene actors (missions lane 2026-11-23; nate's playtest: "the copy or radiant doesnt show up on the cutscenes but
 -- they show up after it ends"; Config.Story.sceneActors, StoryPlan.sceneActor and sceneBodies). A camera beat that
 -- looks at the spot a later step's fake, boss or evil twins spawn at builds them as the beat starts, on that spot,
--- in their own look, health and dress, held (EnemyService.hold: no AI, no damage, untouchable) facing the party;
+-- in their own look, health and dress, held (EnemyService.stage: no AI, no damage, untouchable) facing the party;
 -- the step adopts the same robots and lets them go. The people the beat shows in person with nothing else to draw
 -- them stand beside the focus (or at their own `<who>At` point, where a talk step keeps them); Lodestar is drawn
 -- by each device at the spot the state packet names. Every member's device is asked to stream in the focus.
@@ -1018,7 +1018,7 @@ adopt = function(run: Run, track: Track, st: any, player: Player?): number?
 	if not (id and EnemyService.alive(id)) then
 		return nil
 	end
-	EnemyService.hold(id, false)
+	EnemyService.stage(id, false)
 	track.enemies[id] = true
 	return id
 end
@@ -1075,7 +1075,7 @@ local function sceneActors(run: Run, track: Track, face: Vector3?)
 				end
 				for _, id in a.ids do
 					EnemyService.setPhase(id, run.phase)
-					EnemyService.hold(id, true, face)
+					EnemyService.stage(id, true, face)
 				end
 			end
 		end

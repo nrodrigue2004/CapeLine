@@ -730,7 +730,10 @@ return function(T: any)
 		check(string.find(MoveActs.howTo(M, "blink", "gamepad"), "LT", 1, true) ~= nil, "on a pad")
 		check(string.find(MoveActs.howTo(M, "blink", "touch"), "BOOST", 1, true) ~= nil, "on a phone")
 		check(
-			has("src/client/Ui/LoadoutScreen.luau", "MoveActs.howTo(M, id, InputController.device)"),
+			has(
+				"src/client/Ui/LoadoutScreen.luau",
+				"MoveActs.howTo(\n\t\t\tM,\n\t\t\tid,\n\t\t\tInputController.device,"
+			),
 			"on the cards"
 		)
 	end)

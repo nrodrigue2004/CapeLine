@@ -265,7 +265,7 @@ end
 
 -- A scene actor (missions lane 2026-11-23, MissionService): on, it stands still with no AI, deals no damage and
 -- no hero can touch it, facing `face`; off, it gets back what it had (its AI, its damage, touchable)
-function EnemyService.hold(id: number, on: boolean, face: Vector3?)
+function EnemyService.stage(id: number, on: boolean, face: Vector3?)
 	local e = sim.byId[id]
 	if not (e and e.alive) then
 		return
