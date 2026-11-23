@@ -198,6 +198,8 @@ return function(ctx: { [string]: any })
 			Progress.unlocksBetween(Config, 7, 8) == Progress.unlockAt(Config, 8),
 			"one level: just its own"
 		)
+		local short = Progress.unlocksBetween(Config, 1, 30, 2) or ""
+		check(string.find(short, "more", 1, true) ~= nil, "a long jump names two, then +N more: " .. short)
 		local fs = require("@lune/fs")
 		check(
 			string.find(

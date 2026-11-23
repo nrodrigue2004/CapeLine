@@ -399,7 +399,7 @@ local function juice(data: { [string]: any })
 		Juice.fire(
 			"levelUp",
 			nil,
-			{ level = data.level, unlock = Progress.unlocksBetween(Config, from, data.level), perk = perk }
+			{ level = data.level, unlock = Progress.unlocksBetween(Config, from, data.level, 3), perk = perk }
 		)
 	elseif id == "reward" and data.action == "rescue" then
 		local char = Players.LocalPlayer.Character
@@ -557,7 +557,7 @@ function Toasts.show(data: { [string]: any })
 		-- EL 906: one line (was up to four); the badge shows what it opened. With the badge off (Settings
 		-- "Popups: Important only") the opened thing joins this line instead.
 		local from = if type(data.from) == "number" then data.from else data.level - 1
-		local unlock = Progress.unlocksBetween(Config, from, data.level) -- every skipped level's unlocks too
+		local unlock = Progress.unlocksBetween(Config, from, data.level, 2) -- every skipped level's unlocks too (2 named, then "+N MORE")
 		local points = (data.level - from) * (Config.Abilities.pointsPerLevel or 1)
 		local text =
 			string.format("LEVEL %d!  +%d SKILL POINT%s", data.level, points, if points > 1 then "S" else "")
