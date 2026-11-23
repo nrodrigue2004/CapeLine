@@ -4462,6 +4462,125 @@
     "title": "Keeper Of The Curfew"
   },
   {
+    "bit": 88,
+    "body": {
+      "build": "titan",
+      "eye": [
+        120,
+        200,
+        255
+      ],
+      "gender": 1,
+      "height": 9.5,
+      "metal": [
+        90,
+        100,
+        120
+      ],
+      "riot": true,
+      "suit": [
+        40,
+        110,
+        220
+      ],
+      "trim": [
+        175,
+        180,
+        190
+      ]
+    },
+    "colors": [
+      [
+        30,
+        50,
+        80
+      ],
+      [
+        230,
+        120,
+        40
+      ],
+      [
+        255,
+        170,
+        60
+      ]
+    ],
+    "dress": "Harbourmaster",
+    "dressBody": {
+      "eye": [
+        255,
+        170,
+        60
+      ],
+      "metal": [
+        70,
+        90,
+        110
+      ],
+      "suit": [
+        30,
+        50,
+        80
+      ],
+      "trim": [
+        230,
+        120,
+        40
+      ]
+    },
+    "group": "villains",
+    "id": "Harbourmaster",
+    "kind": "Bulwark",
+    "look": {
+      "build": 3,
+      "colors": [
+        11,
+        28,
+        22
+      ],
+      "gender": 2,
+      "hair": 19,
+      "height": 5,
+      "mats": {
+        "hands": "Metal",
+        "shoulders": "Metal"
+      },
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Supermodel Sidepart Hair (Black)",
+        "hands": "Armored Gauntlets",
+        "hat": "Ball Cap",
+        "shoulders": "Gear Pads",
+        "suit": "Exo Frame",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 6,
+      "tints": {}
+    },
+    "name": "The Harbourmaster",
+    "person": "Harbourmaster",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of The Iron Tide"
+  },
+  {
     "bit": 1,
     "boss": "RustjawPrime",
     "bossArt": {

@@ -1860,6 +1860,64 @@ def bellman():
     return s.im, p.im
 
 
+def marisol():
+    """Crane operator Marisol (The Iron Tide, 2026-11-23): hi-vis orange work overalls over a navy tee, silver
+    reflective bands round the chest and the legs, a radio clipped on the bib pocket, the Pier Nine co-op's anchor
+    and the number 9 stencilled on the back, steel-toe boots."""
+    s, p = T(), T()
+    navy, orange, silver = (34, 48, 80), (245, 120, 30), (215, 220, 225)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 28, fy + 40, fx + 100, fy + UT_PX], fill=orange)  # the overall bib
+    s.d.rectangle([fx + 28, fy, fx + 40, fy + 40], fill=orange)  # the straps
+    s.d.rectangle([fx + 88, fy, fx + 100, fy + 40], fill=orange)
+    s.d.rectangle([fx, fy + 92, fx + 128, fy + 102], fill=silver)  # a reflective band
+    pocket(s, fx + 50, fy + 48, 28, 22, shade(orange, 0.8))
+    s.d.rectangle([fx + 56, fy + 36, fx + 66, fy + 54], fill=(30, 30, 34), outline=DARK)  # the radio
+    s.d.line([(fx + 64, fy + 36), (fx + 64, fy + 24)], fill=(30, 30, 34), width=2)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 28, by, bx + 100, by + UT_PX], fill=orange)
+    s.d.rectangle([bx, by + 92, bx + 128, by + 102], fill=silver)
+    s.d.line([(bx + 64, by + 20), (bx + 64, by + 66)], fill=navy, width=6)  # the co-op anchor
+    s.d.line([(bx + 50, by + 30), (bx + 78, by + 30)], fill=navy, width=5)
+    s.d.arc([bx + 42, by + 44, bx + 86, by + 76], 0, 180, fill=navy, width=6)
+    s.d.text((bx + 58, by + 74), "9", fill=navy)
+    legs(p, orange, HAND - 16)
+    p.outer_stripe(silver, 0, HAND - 16, 5)  # reflective bands down the legs
+    shoes(p, (60, 44, 30), HAND - 16, (30, 22, 16))
+    return s.im, p.im
+
+
+def harbourmaster():
+    """The Harbourmaster (Orla Harrow, The Iron Tide's finale, 2026-11-23): the Docks' harbour chief in a navy
+    double-breasted harbour coat with gold braid at the cuffs, gold buttons and a gull bell badge, an orange
+    work sash for the loader suit, a gold anchor and rope on the back, navy trousers with a gold side stripe and
+    black boots."""
+    s, p = T(), T()
+    navy, gold, orange = (26, 38, 66), (220, 180, 70), (230, 120, 40)
+    top(s, navy)
+    s.limb_band(gold, HAND - 12, HAND - 8)
+    s.limb_band(gold, HAND - 6, HAND - 3)
+    fx, fy, _, _ = front()
+    lapels(s, shade(navy, 1.3), 56, 34, gold)
+    buttons(s, fx + 48, fy + 46, 4, 16, gold, 4)
+    buttons(s, fx + 80, fy + 46, 4, 16, gold, 4)
+    s.d.polygon([(fx + 22, fy + 22), (fx + 32, fy + 22), (fx + 34, fy + 36), (fx + 20, fy + 36)], fill=gold,
+                outline=DARK)  # the gull bell badge
+    s.d.ellipse([fx + 24, fy + 34, fx + 30, fy + 40], fill=gold, outline=DARK)
+    sash(s, orange, UT_PX - 14, 10)
+    bx, by, _, _ = back()
+    s.d.line([(bx + 64, by + 18), (bx + 64, by + 74)], fill=gold, width=7)  # the anchor
+    s.d.line([(bx + 46, by + 30), (bx + 82, by + 30)], fill=gold, width=6)
+    s.d.ellipse([bx + 57, by + 8, bx + 71, by + 22], outline=gold, width=4)
+    s.d.arc([bx + 34, by + 46, bx + 94, by + 86], 0, 180, fill=gold, width=7)
+    s.d.arc([bx + 20, by + 10, bx + 108, by + 96], 200, 340, fill=(200, 180, 140), width=3)  # the rope
+    legs(p, navy, HAND - 6)
+    p.outer_stripe(gold, 0, HAND - 6, 4)
+    shoes(p, (18, 18, 22), HAND - 6, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -1875,6 +1933,8 @@ PEOPLE = {
     "Glitterbomb": glitterbomb,
     # The Curfew Bell (Old Town district chain, 2026-11-23): the lamplighter and the Bellman
     "Ines": ines, "Bellman": bellman,
+    # The Iron Tide (Docks district chain, 2026-11-23): the crane operator and the Harbourmaster
+    "Marisol": marisol, "Harbourmaster": harbourmaster,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -1956,6 +2016,7 @@ PREVIEW = {
     "Roxy": (K[6], BLACKH, "Sharp"), "Superfan": (K[3], (240, 210, 110), "Sharp"),
     "Wrecker": (K[3], BLACKH, "Scarred"), "Glitterbomb": (K[5], (200, 170, 240), "Sharp"),
     "Ines": (K[3], (90, 60, 40), "Hero"), "Bellman": (K[2], SILVER, "Stern"),
+    "Marisol": (K[4], (40, 30, 25), "Hero"), "Harbourmaster": (K[5], SILVER, "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -1967,7 +2028,10 @@ ONE_SIDE = ["Rosa", "NightDoctor", "Tilly", "MarshalBrass", "Penny", "Superfan",
             "Glitterbomb"]
 DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own preview page
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
-PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2]
+DISTRICT3 = ["Marisol", "Harbourmaster"]  # the Docks chain (2026-11-23): its own preview page
+_rest = [n for n in _rest if n not in DISTRICT3]
+PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
+    DISTRICT3]
 
 
 def save(name, shirt, pants):

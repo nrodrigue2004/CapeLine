@@ -85,7 +85,7 @@ return function(T: any)
 		end
 	)
 
-	test("SQ juice: every step kind of all 22 chains and every finale maps to a juice action", function()
+	test("SQ juice: every step kind of all 23 chains and every finale maps to a juice action", function()
 		local kinds = Au.sideQuest.kinds
 		for kind in SideQuestPlan.KINDS do
 			local r = kinds[kind]
@@ -150,10 +150,10 @@ return function(T: any)
 			local card = SideQuestPlan.card(chain, #chain.steps, 2)
 			check(card ~= nil and card.name ~= "", chain.id .. ": its finale has a name card")
 		end
-		check(real == 22, "22 chains (got " .. real .. ")")
+		check(real == 23, "23 chains (got " .. real .. ")")
 		check(
-			layers.district == 8 and layers.character == 9 and layers.origin == 5,
-			"8 district, 9 character, 5 origin"
+			layers.district == 9 and layers.character == 9 and layers.origin == 5,
+			"9 district, 9 character, 5 origin"
 		)
 		check(steps > 200, "every step's goals checked (" .. steps .. ")")
 		for _, dk in Config.SideQuests.devKinds do

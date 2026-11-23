@@ -6927,8 +6927,8 @@
         "name": "Tired Face"
       },
       "hair": {
-        "asset": 7372442294.0,
-        "name": "Black Braid"
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
       },
       "key": "Ines",
       "look": {
@@ -6944,7 +6944,7 @@
         "mats": {},
         "pieces": {
           "feet": "Sneakers",
-          "hair": "Black Braid",
+          "hair": "Hair Base In Brown",
           "hands": "Work Gloves",
           "neck": "Scarf",
           "suit": "Plain Tee",
@@ -6977,6 +6977,153 @@
         160,
         105,
         70
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        25,
+        40,
+        60
+      ],
+      "color": [
+        240,
+        140,
+        50
+      ],
+      "extras": {},
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "hair": {
+        "asset": 11700874636.0,
+        "name": "Supermodel Sidepart Hair (Black)"
+      },
+      "key": "harbourmaster",
+      "look": {
+        "build": 3,
+        "colors": [
+          11,
+          28,
+          22
+        ],
+        "gender": 2,
+        "hair": 19,
+        "height": 5,
+        "mats": {
+          "hands": "Metal",
+          "shoulders": "Metal"
+        },
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Supermodel Sidepart Hair (Black)",
+          "hands": "Armored Gauntlets",
+          "hat": "Ball Cap",
+          "shoulders": "Gear Pads",
+          "suit": "Exo Frame",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 6,
+        "tints": {}
+      },
+      "name": "THE HARBOURMASTER",
+      "people": "Harbourmaster",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          230,
+          190,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        120,
+        78,
+        52
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        50,
+        70
+      ],
+      "color": [
+        250,
+        170,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074764,
+        "image": 7074749,
+        "name": "Chill"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Marisol",
+      "look": {
+        "build": 2,
+        "colors": [
+          11,
+          28,
+          22
+        ],
+        "gender": 2,
+        "hair": 39,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Ponytail",
+          "hands": "Work Gloves",
+          "suit": "Plain Tee",
+          "visage": "Chill"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "CRANE OPERATOR MARISOL",
+      "people": "Marisol",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          230,
+          190,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
       ],
       "style": "person",
       "tints": {}
@@ -7335,6 +7482,16 @@
       "key": "bellman",
       "name": "THE BELLMAN",
       "title": "KEEPER OF THE CURFEW"
+    },
+    {
+      "color": [
+        240,
+        140,
+        50
+      ],
+      "key": "harbourmaster",
+      "name": "THE HARBOURMASTER",
+      "title": "QUEEN OF THE IRON TIDE"
     }
   ]
 }

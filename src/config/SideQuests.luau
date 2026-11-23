@@ -481,6 +481,16 @@ return {
 			height = { 16, 60 },
 			away = { pad = 60, door = 120, site = 250 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' own district chain): the Pier Nine co-op's yard office,
+		-- a low dockside block where crane operator Marisol and the night shift clock in. Its id sorts after every
+		-- older site (the origin lines' too), so no older pick moves.
+		YardOffice = {
+			name = "THE PIER NINE CO-OP",
+			district = "Docks",
+			near = { 40, -300 }, -- the south quay, clear of the Spark Pound, Two-Tone Motors and the old light
+			height = { 14, 60 },
+			away = { pad = 60, door = 120, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -815,6 +825,43 @@ return {
 				},
 				tints = {},
 				mats = {},
+			},
+		},
+		-- The Iron Tide's finale (Docks district chain, 2026-11-23): Orla Harrow, the Harbourmaster, the Docks'
+		-- beloved harbour chief, in a powered crane loader suit (an exo frame with gear pads) and her harbour cap.
+		-- Over the Grappler's heavy frame (it grabs and throws like a crane), on the Earth path for its slams.
+		Harbourmaster = {
+			name = "The Harbourmaster",
+			title = "Queen Of The Iron Tide",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 8,
+			dmgMult = 1.1,
+			body = {
+				metal = { 70, 90, 110 },
+				eye = { 255, 170, 60 },
+				suit = { 30, 50, 80 },
+				trim = { 230, 120, 40 },
+			},
+			look = {
+				gender = 2,
+				build = 3, -- Heavy: the Grappler's frame
+				height = 5,
+				skin = 6,
+				hair = 19, -- silver
+				colors = { 11, 28, 22 }, -- navy, mustard, black
+				pieces = {
+					suit = "Exo Frame",
+					hat = "Ball Cap",
+					hands = "Armored Gauntlets",
+					feet = "Armored Boots",
+					shoulders = "Gear Pads",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair (tinted silver)
+				},
+				tints = {},
+				mats = { hands = "Metal", shoulders = "Metal" },
 			},
 		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
@@ -1888,7 +1935,7 @@ return {
 					feet = "Sneakers",
 					neck = "Scarf",
 					visage = "Tired Face", -- Roblox catalog face: up every dusk and every dawn
-					hair = "Black Braid", -- Roblox catalog hair (tinted brown)
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -1896,6 +1943,44 @@ return {
 		},
 		-- Fan Mail's giver (Vigil only, 2026-11-22): Penny, who runs your fan club out of Panel & Page Comics. A
 		-- Syndicate player gets her `none` line.
+		-- The Iron Tide's giver (Docks district chain, 2026-11-23): Marisol Vega, crane operator at the Pier Nine
+		-- co-op, the dockworkers' own yard, who watched the cranes start running on their own at night.
+		Marisol = {
+			name = "CRANE OPERATOR MARISOL",
+			anchor = "site",
+			site = "YardOffice",
+			color = { 250, 170, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The cranes can wait a few more nights, hero. Come back with more fights behind you.",
+				villain = "Nothing moving on Pier Nine for you yet. Come back when the Docks know your name.",
+			},
+			portrait = {
+				bg = { 30, 50, 70 },
+				skin = { 170, 120, 90 },
+				hair = { 40, 30, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 39, -- chocolate
+				colors = { 11, 28, 22 }, -- navy, mustard, black
+				pieces = {
+					suit = "Plain Tee",
+					hands = "Work Gloves",
+					feet = "Armored Boots",
+					visage = "Chill", -- Roblox catalog face: steady hands on the crane levers
+					hair = "Black Ponytail", -- Roblox catalog hair (tinted chocolate)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		Penny = {
 			name = "PENNY",
 			anchor = "site",
@@ -6937,6 +7022,224 @@ return {
 							who = "bellman",
 							hero = "I gave this town its clock! I'll decide when it sleeps! Hear the bell, hero. It tolls for you.",
 							villain = "You want my tower? Then hear it ring. The last stroke is always the loudest.",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks had no district chain): The Iron Tide. At night the
+		-- container cranes run by themselves, stacking steel boxes into walls round the Pier Nine co-op, the
+		-- dockworkers' own yard, until no truck gets in and no ship unloads. Crane operator Marisol wants her yard
+		-- back. The twist lands at step 4: the cranes answer to the harbour office's signal mast. Orla Harrow, the
+		-- Harbourmaster who rings the gull bell for every sailor saved, is walling the co-op in until it goes broke,
+		-- so she can sell Pier Nine to the Gilt Water casino barges. The Vigil free the night shift, cut the signal
+		-- and bring the papers to the dockworkers' hall; the Dread Syndicate crack the walled boxes, fence her sale
+		-- deed and take the crane racket for themselves. Both face the Harbourmaster in her loader suit at the end.
+		{
+			id = "IronTide",
+			bit = 28,
+			name = "The Iron Tide",
+			layer = "district",
+			district = "Docks",
+			giver = "Marisol",
+			site = "YardOffice",
+			unlock = { story = 3, level = 7 }, -- after Act 1's third mission
+			villain = { name = "THE HARBOURMASTER", title = "QUEEN OF THE IRON TIDE" },
+			reward = { share = 3, title = "Pier Pressure" },
+			blurb = {
+				hero = "At night the Docks' cranes run alone, walling the dockworkers' yard in steel boxes.",
+				villain = "The cranes wall Pier Nine in every night. Walled boxes hold cargo nobody guards.",
+			},
+			lines = {
+				offer = {
+					hero = "Every night the cranes wake up on their own and stack boxes round my yard. Help me get Pier Nine back?",
+					villain = "Somebody's walling Pier Nine in with full containers. Full of what, and for who? Want a look?",
+				},
+				resume = {
+					hero = "The cranes are moving again. Let's go.",
+					villain = "More boxes in the wall tonight. More for us.",
+				},
+				done = {
+					hero = "The cranes sleep at night again and the co-op's open. Pier Nine owes you, hero.",
+					villain = "The cranes answer to you now. Just leave my yard its gate, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Night shift at the Pier Nine co-op
+				{
+					hero = { kind = "talk", text = "Meet crane operator Marisol at the Pier Nine co-op" },
+					villain = { kind = "talk", text = "Get crane operator Marisol's tip at Pier Nine" },
+					at = "YardOffice",
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Nobody sits in those cabs at night. The cranes just wake up and stack, box on box, round our yard.",
+							villain = "The wall's made of full containers. Nobody's counting what's in them. Nobody but me, now.",
+						},
+						{
+							who = "patch",
+							hero = "Crane drones on every boom. Somebody's flying them in. Let's knock them out of the sky first.",
+							villain = "Full boxes nobody guards? That's not a glitch. That's a warehouse with no lock. Let's shop.",
+						},
+					},
+				},
+				-- 2. The cranes wake: drones on the booms / pry the walled boxes
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						text = "Smash the crane drones walling in the yard",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BruteBot", 2 },
+						text = "Pry open three walled-in containers",
+					},
+					at = "YardOffice",
+					lines = {
+						{
+							who = "harbourmaster",
+							text = "Steady as she goes, cranes. Box by box. A tide doesn't ask permission. It just comes in.",
+						},
+					},
+				},
+				-- 3. The night shift trapped in the stacks / the signal runner
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a trapped night shift worker out of the stacks",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the signal runner bot",
+					},
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Teo's shift never came out! The cranes walled his whole stack in. Get him out of there!",
+							villain = "That little bot runs the crane orders every night. Follow it, and you'll find the boss.",
+						},
+					},
+				},
+				-- 4. The twist: the signal mast on the harbour office
+				{
+					hero = {
+						kind = "reach",
+						high = 40,
+						range = { 100, 220 },
+						text = "Climb the signal mast the cranes answer to",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the harbour office's sale papers",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The mast's on the harbour office roof. Orla Harrow's. The Harbourmaster rings the gull bell for every sailor saved!",
+							villain = "It's a sale deed: Pier Nine to the Gilt Water casino barges, signed O. Harrow, Harbourmaster. Once the co-op goes broke.",
+						},
+						{
+							who = "Marisol",
+							hero = "Orla? She pinned a medal on my father. She's walling us in till we go broke and sell?",
+							villain = "Orla? Selling my yard to floating casinos? Then I hope you sold her paper for a fortune.",
+						},
+					},
+				},
+				-- 5. Cut the signal / the crane cab
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold Pier Nine while Marisol cuts the crane power",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the crane cab while your crew rewires it",
+					},
+					lines = {
+						{
+							who = "harbourmaster",
+							hero = "You'd keep a yard that can't pay its berth fees? Sentiment sinks, hero. Business floats.",
+							villain = "Thieves in my cranes? Those booms answer to the harbour. Get out of my cab!",
+						},
+					},
+				},
+				-- 6. The Gilt Water stamps / the getaway
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the Gilt Water stamps on the wall's boxes",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the harbour patrol to your buyer",
+					},
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Every box in that wall is stamped for the casino barges. She's been building their pier out of our yard!",
+							villain = "The patrol boats are out. Whatever you rewired, Orla wants it back before morning.",
+						},
+					},
+				},
+				-- 7. The papers to the dockworkers' hall / her loader crew
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the dockworkers' hall",
+					},
+					villain = {
+						kind = "fight",
+						squads = { { "BruteBot", 2 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Beat the Harbourmaster's loader crew",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The whole hall saw it. Harrow's suiting up in a crane loader on Pier Nine. She's not going quietly.",
+							villain = "Harrow's strapped into a crane loader on Pier Nine. She wants her cranes back. Take her racket for good.",
+						},
+					},
+				},
+				-- 8. The finale: the Harbourmaster on Pier Nine
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Harbourmaster",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Harbourmaster. Open the gates, Pier Nine!",
+						villainText = "Topple the Harbourmaster and take her cranes",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "harbourmaster",
+							hero = "Forty years I kept this harbour! Every box, every berth, every tide! It's mine to sell!",
+							villain = "My cranes, my harbour, my sale! You want the tide? Then drown in it!",
 						},
 					},
 				},

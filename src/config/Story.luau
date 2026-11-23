@@ -6814,6 +6814,20 @@ return {
 					extras = { "beard" },
 				},
 			},
+			-- The Iron Tide (Docks, 2026-11-23): Orla Harrow, the Harbourmaster
+			harbourmaster = {
+				name = "THE HARBOURMASTER",
+				color = { 240, 140, 50 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 25, 40, 60 },
+					skin = { 140, 95, 70 },
+					hair = { 200, 200, 205 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8299,6 +8313,7 @@ return {
 			Lightkeeper = 31, -- side quest chain: The Ghost Ferry (Vigil only, 2026-11-22)
 			Showstopper = 32, -- side quest chain: Showstopper (Syndicate only, 2026-11-22)
 			["Lights On"] = 33, -- side quest chain: The Curfew Bell (Old Town, 2026-11-23)
+			["Pier Pressure"] = 34, -- side quest chain: The Iron Tide (Docks, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

@@ -358,6 +358,13 @@ return {
 			phase = 1,
 			blurb = "Old Town's beloved clock keeper, who sells the night by the hour.",
 		},
+		{
+			id = "Harbourmaster",
+			bit = 88,
+			chain = "IronTide",
+			phase = 1,
+			blurb = "The beloved harbour chief who walls her own dockworkers in to sell their pier.",
+		},
 	},
 	-- the world bosses (Config.Boss.order): `bit` is Config.Boss's `rogues`, `gold` the gold page;
 	-- colors = the portrait's suit, trim and eye (PLACEHOLDER ART)
@@ -491,6 +498,7 @@ return {
 			Wrecker = 75331626939383,
 			Glitterbomb = 105170013068864,
 			Bellman = 75705181657053,
+			Harbourmaster = 102285016640168,
 		},
 		bosses = {
 			RustjawPrime = 111466227995542,

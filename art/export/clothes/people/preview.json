@@ -816,5 +816,35 @@
    ],
    "face": "faces/Face_Stern"
   }
+ ],
+ [
+  {
+   "name": "Marisol",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    40,
+    30,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Harbourmaster",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  }
  ]
 ]
