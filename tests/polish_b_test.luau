@@ -292,6 +292,44 @@ return function(ctx: { [string]: any })
 			check(pose.RightShoulder ~= nil, name .. " samples")
 		end
 	end)
+	test("Polish B: the waits and idles fold arms and look round on captured motion", function()
+		local NpcAnim = require("../src/shared/NpcAnim")
+		local Mocap = require("../src/shared/NpcMocap")
+		local wait = Mocap[NpcAnim.crowd.waiting]
+		check(
+			NpcAnim.crowd.waiting == "mocapWaitFold" and wait ~= nil and wait.loop == true,
+			"the stage waits on a captured loop"
+		)
+		for _, keys in wait.joints do
+			local a, b = keys[1], keys[#keys]
+			check(a[2] == b[2] and a[3] == b[3] and a[4] == b[4], "the fold loops with no jump")
+		end
+		for _, kind in { "giver", "helper", "citizen" } do
+			local has = {}
+			for _, row in NpcAnim.PEOPLE[kind].idle do
+				has[row[1]] = true
+				check(NpcAnim.CLIPS[row[1]] ~= nil, kind .. " idle " .. row[1] .. " is a clip")
+			end
+			check(
+				has.mocapLookAround and has.mocapArmsFold,
+				kind .. " idles with the captured fold and look round"
+			)
+		end
+		for _, name in { "mocapArmsFold", "mocapLookAround" } do
+			local c = Mocap[name]
+			for j, keys in c.joints do
+				local a, b = keys[1], keys[#keys]
+				check(
+					math.abs(a[2]) + math.abs(a[3]) + math.abs(a[4]) < 0.5,
+					name .. " " .. j .. " starts at rest"
+				)
+				check(
+					math.abs(b[2]) + math.abs(b[3]) + math.abs(b[4]) < 0.5,
+					name .. " " .. j .. " ends at rest"
+				)
+			end
+		end
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")

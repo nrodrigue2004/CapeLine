@@ -839,7 +839,9 @@ NpcAnim.crowd = {
 	crane = "present",
 	craneTalk = "mocapTalk", -- (Lane B 2026-11-23) his ceremony speech: captured conversation gestures (CMU 18_08)
 	scan = "gasp",
-	waiting = "armsCrossed", -- (first-30 polish round 2) the stage between its moments: arms folded, weight shifting
+	-- (first-30 polish round 2) the stage between its moments: arms folded, weight shifting; (Lane B 2026-11-23)
+	-- now the captured fold with its head turns (CMU 137_28 "Normal Wait"), looped seamlessly
+	waiting = "mocapWaitFold",
 	blend = 0.25, -- seconds a crowd member crossfades from one clip to the next
 }
 
@@ -892,20 +894,36 @@ NpcAnim.GAIT = {
 
 local PEOPLE: any = {
 	giver = {
-		idle = { { "armsCrossed", 3 }, { "lookAround", 2 }, { "checkTime", 1 }, { "mocapShrug", 1 } },
+		-- (Lane B 2026-11-23) the captured fold and look round (CMU 137_28) beside the keyed ones, for variety
+		idle = {
+			{ "armsCrossed", 2 },
+			{ "mocapArmsFold", 2 },
+			{ "lookAround", 1 },
+			{ "mocapLookAround", 2 },
+			{ "checkTime", 1 },
+			{ "mocapShrug", 1 },
+		},
 		near = "mocapWave", -- a hero comes within nearRange: a wave once
 		talk = "mocapTalk", -- and keeps talking while one stands within talkRange
 		far = "beckon", -- a hero in sight but not yet near: a beckon now and then
 	},
 	helper = {
-		idle = { { "lookAround", 3 }, { "point", 2 }, { "mocapShrug2", 1 }, { "armsCrossed", 1 } },
+		idle = {
+			{ "lookAround", 1 },
+			{ "mocapLookAround", 2 },
+			{ "point", 2 },
+			{ "mocapShrug2", 1 },
+			{ "mocapArmsFold", 1 },
+		},
 		near = "mocapWaveBig",
 		talk = "mocapTalk2",
 		far = "point",
 	},
 	citizen = {
 		idle = {
-			{ "lookAround", 3 },
+			{ "lookAround", 1 },
+			{ "mocapLookAround", 2 },
+			{ "mocapArmsFold", 1 },
 			{ "checkTime", 2 },
 			{ "mocapTalk", 1 },
 			{ "mocapTalk2", 1 },

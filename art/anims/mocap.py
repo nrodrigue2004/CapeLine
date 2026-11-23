@@ -55,6 +55,11 @@ CLIPS = {
     # the window whose ends match best (1.9 degrees apart), so it loops with no ease back to rest
     "mocapCrowdHappy": ("80_43", 1.75, 4.8, {"loop": True, "ease": 0}),
     "mocapCrowdHappy2": ("80_43", 1.75, 4.8, {"loop": True, "ease": 0, "mirror": True}),
+    # (Lane B polish, 2026-11-23) "Normal Wait" (137_28): the people's idles and the prologue stage's wait, captured
+    # instead of keyed. The arms fold at 17.3 s, hold, and drop at 23 s; 4-9 s is a weight shift and a look round
+    "mocapArmsFold": ("137_28", 17.0, 23.0, {}),  # arms folded, a look each way, arms dropped (one gesture)
+    "mocapWaitFold": ("137_28", 18.2, 22.2, {"loop": True, "ease": 0}),  # the held fold, head turns, looped
+    "mocapLookAround": ("137_28", 4.0, 9.0, {}),  # weight on one leg, a look round over the shoulder
 }
 
 

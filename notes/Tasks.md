@@ -488,6 +488,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1578. (Lane B, EL 330) MENTOR card: the quest line's four parts carry each mentor's own names (Captain Meridian's drills, Old Beacon's street lessons, the Margrave's deals, the Velvet Paw's heists) instead of Part 1 to Part 4.
 1579. (Lane B) Task force: between legs the panel reads the run's name, MISSION n OF m and a red UP NEXT line with the next leg's first goal ("UP NEXT: HOLD THE THREE RELAYS").
 1580. (Lane B, EL 830) Prologue ceremony: Silas Crane talks with captured hand gestures while his heroes wave; when the scan starts he goes back to presenting the scanner.
+1581. (Lane B, EL 830, 213) Captured waiting: in the prologue the stage heroes and Crane wait with folded arms and turn their heads (a looped capture, no snap at the loop point). Quest givers, helpers and citizens sometimes fold their arms or look around on real captured motion, mixed in with the hand-made idles.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.
