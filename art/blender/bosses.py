@@ -595,6 +595,16 @@ VIOLET = (110, 80, 186)
 BIO = (90, 240, 230)
 
 
+# the joints pass (2026-11-23): the Maw's tail and the Leviathan's neck as joint chains (Blender x, y, z; z up)
+MAW_TAIL = [(0, -42, 27), (0, -54, 25), (0, -64, 27), (0, -73, 32), (0, -79, 39), (-2, -81, 46)]
+LEV_NECK = [(0, 6, 4), (0, 13, 13), (0, 19, 24), (0, 23, 33), (0, 28, 40)]
+
+
+def neck_link(k):
+    """The Leviathan's neck link from span k (1..4): Neck, Neck2, Neck3, Neck4."""
+    return "Neck" if k == 1 else "Neck" + str(k)
+
+
 def maw():
     b = Boss("LumenMaw", {
         "Paint": (NIGHT, 0.35, 0.0),     # sleek indigo hide
@@ -713,9 +723,17 @@ def maw():
             for k in (-1, 0, 1):
                 b.add(H, spike("Metal", (ft[0] + k * 2.8, ft[1] + 4, 1.6), (ft[0] + k * 3.4, ft[1] + 8.4, 0.4), 1.2, 5))
             b.add("Glow", tube("Lamp", [(kn[0] * 1.04, kn[1] + 1, kn[2] + 4), (ft[0] * 1.08, ft[1] + 2, 8)], [0.5, 0.3], 5))
-    tail = [(0, -42, 27), (0, -54, 25), (0, -64, 27), (0, -73, 32), (0, -79, 39), (-2, -81, 46)]
-    b.add(H, tube("Paint", tail, [5.4, 4.4, 3.4, 2.6, 1.8, 1.0], 12))
-    b.add("Glow", tube("Lamp", [(0, -56, 29.6), (0, -66, 31), (0, -74, 35.4), (-1, -79.6, 41.4)], [0.6, 0.7, 0.6, 0.3], 6))
+    # the tail in five links (the joints pass, 2026-11-23: MAW_TAIL; each link its own segment so the game bends it
+    # as a chain, Shared.BossRig), a ball at each joint so a bend never opens a gap; the glow strip split the same way
+    tail = MAW_TAIL
+    radii = [5.4, 4.4, 3.4, 2.6, 1.8, 1.0]
+    for k in range(1, len(tail)):
+        b.add(H, tube("Paint", [tail[k - 1], tail[k]], [radii[k - 1], radii[k]], 12))
+        if k < len(tail) - 1:
+            b.add(H, ball("Paint", radii[k] * 1.02, tail[k], segs=12, rings=6))
+    glow = [(0, -56, 29.6), (0, -64, 30.6), (0, -66, 31), (0, -73, 34.8), (0, -74, 35.4), (-1, -79.6, 41.4)]
+    for a, c, ra, rc in ((0, 1, 0.6, 0.7), (2, 3, 0.7, 0.6), (4, 5, 0.6, 0.3)):
+        b.add("Glow", tube("Lamp", [glow[a], glow[c]], [ra, rc], 6))
     b.add("Glow", ball("Lamp", 2.4, (-2.4, -81.4, 47.6)))
     # the generator (one; the game stands one at each point round the pit; its foot at the origin): a stolen light,
     # a dark standing stone with violet bands and a glowing orb held in pale prongs. Its core sits inside the
@@ -854,9 +872,14 @@ def leviathan():
         b.add(H, blade)
     b.lamp("reactor", (0, -2, 14.6), 3.4, (1, 1, 0.7))
     # the neck: stacked brass gear rings rising in an S to the head, verdigris collars between
-    neck = [(0, 6, 4), (0, 13, 13), (0, 19, 24), (0, 23, 33), (0, 28, 40)]
+    # in four links (the joints pass, 2026-11-23: LEV_NECK; each its own segment so the neck bends as a chain,
+    # Shared.BossRig), a brass ball joint at each bend so it never opens a gap
+    neck = LEV_NECK
     radii = [10.5, 9.8, 9.2, 8.6, 8.2]
-    b.add(H, tube("Paint", neck, radii, 18))
+    for k in range(1, len(neck)):
+        b.add(H, tube("Paint", [neck[k - 1], neck[k]], [radii[k - 1], radii[k]], 18))
+        if k < len(neck) - 1:
+            b.add(H, ball("Paint", radii[k] * 1.01, neck[k], segs=18, rings=8))
     for k in range(1, 5):
         p0, p1 = Vector(neck[k - 1]), Vector(neck[k])
         c = (p0 + p1) / 2
@@ -864,11 +887,13 @@ def leviathan():
         q = Vector((0, 0, 1)).rotation_difference((p1 - p0).normalized())
         collar = ring("Metal", r, 1.0, (0, 0, 0), "Z", 18, 5)
         collar.data.transform(Matrix.Translation(c) @ q.to_matrix().to_4x4())
+        collar["seg"] = neck_link(k)  # each collar rides its own link (its teeth reach past the link's height)
         b.add(H, collar)
         for t in range(8):  # gear teeth round each collar
             tooth = bx("Metal", -0.8, 0.8, r + 0.4, r + 1.8, -0.8, 0.8, 0)
             turn(tooth, t * 45 + k * 22, "Z")
             tooth.data.transform(Matrix.Translation(c) @ q.to_matrix().to_4x4())
+            tooth["seg"] = neck_link(k)
             b.add(H, tooth)
     # the head: a brass diving-bell skull with a stone brow and snout, stone jaws with bronze teeth, a throat glow,
     # porthole eyes (weak points) in heavy bronze rings, a barnacled stone crest and an old brass horn
@@ -907,9 +932,13 @@ def leviathan():
     for k in (1, 3):
         p0, p1 = Vector(neck[k - 1]), Vector(neck[k])
         r = (radii[k - 1] + radii[k]) / 2 + 1.0
-        b.add("Plates3", tube("Paint2", [p0.lerp(p1, 0.18), p0.lerp(p1, 0.5), p0.lerp(p1, 0.82)], [r, r + 0.4, r], 18))
+        sleeve = tube("Paint2", [p0.lerp(p1, 0.18), p0.lerp(p1, 0.5), p0.lerp(p1, 0.82)], [r, r + 0.4, r], 18)
+        sleeve["seg"] = neck_link(k)
+        b.add("Plates3", sleeve)
         c = p0.lerp(p1, 0.5)
-        b.add("Plates3", barnacles([(r * 0.7, c.y + 1, c.z + r * 0.6), (-r * 0.6, c.y - 1, c.z + r * 0.7)], 0.9))
+        for o in barnacles([(r * 0.7, c.y + 1, c.z + r * 0.6), (-r * 0.6, c.y - 1, c.z + r * 0.7)], 0.9):
+            o["seg"] = neck_link(k)
+            b.add("Plates3", o)
     # the vent hatch (one; the game sets one at each objective on the back; anchor at the origin): a stone block, a
     # brass porthole hatch and two bronze vent pipes
     t = []
@@ -1129,8 +1158,11 @@ RUST_RIG = [("Body", "Root", (0, 0, 48)), ("ThighL", "Root", (-13.3, 0, 48)), ("
 def maw_seg(name, c):
     x, y, z = c
     ax = abs(x)
-    if y < -42:
-        return "Tail"
+    if y < -42:  # the tail's five links, by where along it the piece sits (a joint's ball goes with the link after it)
+        for k, (_, ty, _) in enumerate(MAW_TAIL[1:5]):
+            if y > ty:
+                return "Tail" + ("" if k == 0 else str(k + 1))
+        return "Tail5"
     if ax >= 9 and y < 22 and z < 26:
         return ("LegF" if y > -8 else "LegB") + side(x)
     if y >= 14 and z < 29.5 and ax < 17:
@@ -1142,7 +1174,8 @@ def maw_seg(name, c):
 
 MAW_RIG = [("Body", "Root", (0, -4, 30)), ("Head", "Body", (0, 18, 40)), ("Jaw", "Head", (0, 20, 31)),
            ("Tail", "Body", (0, -42, 27)), ("LegFL", "Root", (-13, 12, 32)), ("LegFR", "Root", (13, 12, 32)),
-           ("LegBL", "Root", (-13, -26, 32)), ("LegBR", "Root", (13, -26, 32))]
+           ("LegBL", "Root", (-13, -26, 32)), ("LegBR", "Root", (13, -26, 32))] + [
+           ("Tail" + str(k + 1), "Tail" + ("" if k == 1 else str(k)), MAW_TAIL[k]) for k in range(1, 5)]
 
 LEV_GEARS = (("GearL", -16.4, -16, 3, 9.0), ("GearR", 16.4, -16, 3, 9.0), ("CogL", -14.6, -34, 6.5, 6.0),
              ("CogR", 14.6, -34, 6.5, 6.0))
@@ -1158,14 +1191,19 @@ def lev_seg(name, c):
         return "Wheel"
     if name == "Hull" and ax < 6.5 and abs(y + 2) < 6.5 and 13.75 <= z < 14.5:
         return "Turbine"
-    if 3 < y < 27.5 and 3 < z < 44 and ax < 14:
-        return "Neck"
+    if 3 < y < 27.5 and 3 < z < 44 and ax < 14:  # the neck's four links by height (a joint's ball goes up)
+        for k, (_, _, nz) in enumerate(LEV_NECK[1:4]):
+            if z < nz:
+                return "Neck" + ("" if k == 0 else str(k + 1))
+        return "Neck4"
     if y >= 22 and z >= 30:
         return "Jaw" if z < 36.5 and ax < 12 else "Head"
     return "Body"
 
 
-LEV_RIG = [("Body", "Root", (0, -20, 0)), ("Neck", "Body", (0, 6, 4)), ("Head", "Neck", (0, 26, 40)),
+LEV_RIG = [("Body", "Root", (0, -20, 0)), ("Neck", "Body", (0, 6, 4))] + [
+           ("Neck" + str(k + 1), "Neck" + ("" if k == 1 else str(k)), LEV_NECK[k]) for k in range(1, 4)] + [
+           ("Head", "Neck4", (0, 26, 40)),
            ("Jaw", "Head", (0, 28, 37))] + [(g[0], "Body", (g[1], g[2], g[3])) for g in LEV_GEARS] + [
            ("Turbine", "Body", (0, -2, 13.9)), ("Wheel", "Body", (0, -142, -33.5))]
 

@@ -363,7 +363,7 @@ return {
 		},
 	},
 	LumenMaw = {
-		triangles = 9310,
+		triangles = 9910,
 		glow = { { 90, 240, 230 }, { 186, 110, 255 }, { 255, 70, 150 } }, -- phases 1, 2, 3
 		look = "the Light Eater: a sleek night creature that swallows light",
 		theme = { 90, 240, 230 }, -- the entrance effects and the name card's slash
@@ -472,18 +472,60 @@ return {
 				offset = { 0.000, 40.860, -14.000 },
 				seg = "Body",
 			}, -- 192 tris
-			Tail_Glow = {
+			Tail2_Glow = {
 				role = "glow",
-				size = { 5.440, 20.915, 27.872 },
-				offset = { -2.020, 39.543, 69.864 },
-				seg = "Tail",
-			}, -- 244 tris
+				size = { 1.400, 2.117, 8.140 },
+				offset = { 0.000, 30.143, 60.005 },
+				seg = "Tail2",
+			}, -- 24 tris
+			Tail2_Hull = {
+				role = "hull",
+				size = { 8.976, 9.822, 15.155 },
+				offset = { 0.000, 25.423, 57.089 },
+				seg = "Tail2",
+			}, -- 168 tris
+			Tail3_Glow = {
+				role = "glow",
+				size = { 1.400, 4.789, 7.537 },
+				offset = { 0.000, 32.862, 69.479 },
+				seg = "Tail3",
+			}, -- 24 tris
+			Tail3_Hull = {
+				role = "hull",
+				size = { 6.936, 10.741, 13.731 },
+				offset = { 0.000, 28.902, 67.397 },
+				seg = "Tail3",
+			}, -- 168 tris
+			Tail4_Glow = {
+				role = "glow",
+				size = { 1.886, 6.536, 6.236 },
+				offset = { -0.352, 38.311, 76.694 },
+				seg = "Tail4",
+			}, -- 24 tris
+			Tail4_Hull = {
+				role = "hull",
+				size = { 5.304, 10.823, 10.019 },
+				offset = { 0.000, 34.760, 75.357 },
+				seg = "Tail4",
+			}, -- 168 tris
+			Tail5_Glow = {
+				role = "glow",
+				size = { 4.680, 4.800, 4.800 },
+				offset = { -2.400, 47.600, 81.400 },
+				seg = "Tail5",
+			}, -- 196 tris
+			Tail5_Hull = {
+				role = "hull",
+				size = { 4.800, 9.201, 4.798 },
+				offset = { -0.564, 41.765, 79.563 },
+				seg = "Tail5",
+			}, -- 168 tris
 			Tail_Hull = {
 				role = "hull",
-				size = { 10.800, 25.765, 40.849 },
-				offset = { 0.000, 33.483, 61.537 },
+				size = { 10.800, 11.667, 13.611 },
+				offset = { 0.000, 26.493, 47.918 },
 				seg = "Tail",
-			}, -- 144 tris
+			}, -- 48 tris
 			Weak = {
 				role = "weak",
 				size = { 30.529, 12.500, 14.697 },
@@ -502,6 +544,10 @@ return {
 			{ name = "LegFR", parent = "Root", pivot = { 13, 32, -12 } },
 			{ name = "LegBL", parent = "Root", pivot = { -13, 32, 26 } },
 			{ name = "LegBR", parent = "Root", pivot = { 13, 32, 26 } },
+			{ name = "Tail2", parent = "Tail", pivot = { 0, 25, 54 } },
+			{ name = "Tail3", parent = "Tail2", pivot = { 0, 27, 64 } },
+			{ name = "Tail4", parent = "Tail3", pivot = { 0, 32, 73 } },
+			{ name = "Tail5", parent = "Tail4", pivot = { 0, 39, 79 } },
 		},
 		-- the objective, set at each Config.Boss objective (offsets from its point; the Maw's from the
 		-- generator's foot)
@@ -639,7 +685,7 @@ return {
 		},
 	},
 	LeviathanEngine = {
-		triangles = 10348,
+		triangles = 11212,
 		glow = { { 80, 230, 255 }, { 255, 172, 60 }, { 255, 60, 48 } }, -- phases 1, 2, 3
 		look = "the Deep Machine: an ancient brass-and-stone sea machine",
 		theme = { 80, 230, 255 }, -- the entrance effects and the name card's slash
@@ -706,28 +752,52 @@ return {
 			}, -- 576 tris
 			Hull = {
 				role = "hull",
-				size = { 60.000, 60.951, 171.386 },
-				offset = { 0.000, -4.711, 54.637 },
+				size = { 60.000, 50.608, 163.530 },
+				offset = { 0.000, -9.883, 58.565 },
 				seg = "Body",
-			}, -- 3396 tris
+			}, -- 3324 tris
 			Jaw_Hull = {
 				role = "hull",
 				size = { 20.000, 11.600, 31.000 },
 				offset = { 0.000, 34.200, -41.500 },
 				seg = "Jaw",
-			}, -- 286 tris
+			}, -- 250 tris
+			Neck2_Hull = {
+				role = "hull",
+				size = { 23.424, 25.237, 23.852 },
+				offset = { 0.000, 15.720, -15.028 },
+				seg = "Neck2",
+			}, -- 600 tris
+			Neck3_Hull = {
+				role = "hull",
+				size = { 21.299, 21.785, 21.348 },
+				offset = { -0.000, 25.600, -20.382 },
+				seg = "Neck3",
+			}, -- 600 tris
+			Neck3_Plates3 = {
+				role = "shed3",
+				size = { 20.287, 14.558, 20.653 },
+				offset = { 0.000, 28.878, -21.000 },
+				seg = "Neck3",
+			}, -- 148 tris
+			Neck4_Hull = {
+				role = "hull",
+				size = { 21.443, 20.380, 20.375 },
+				offset = { 0.000, 34.504, -24.502 },
+				seg = "Neck4",
+			}, -- 600 tris
 			Neck_Hull = {
 				role = "hull",
-				size = { 23.424, 47.042, 36.734 },
-				offset = { 0.000, 21.173, -16.204 },
+				size = { 23.408, 21.274, 22.780 },
+				offset = { 0.000, 8.288, -9.228 },
 				seg = "Neck",
-			}, -- 1176 tris
+			}, -- 348 tris
 			Neck_Plates3 = {
 				role = "shed3",
-				size = { 23.100, 37.278, 32.734 },
-				offset = { 0.000, 17.518, -14.960 },
+				size = { 23.100, 19.243, 21.815 },
+				offset = { 0.000, 8.500, -9.500 },
 				seg = "Neck",
-			}, -- 296 tris
+			}, -- 148 tris
 			Turbine_Hull = {
 				role = "hull",
 				size = { 10.000, 1.129, 10.000 },
@@ -752,7 +822,10 @@ return {
 		rig = {
 			{ name = "Body", parent = "Root", pivot = { 0, 0, 20 } },
 			{ name = "Neck", parent = "Body", pivot = { 0, 4, -6 } },
-			{ name = "Head", parent = "Neck", pivot = { 0, 40, -26 } },
+			{ name = "Neck2", parent = "Neck", pivot = { 0, 13, -13 } },
+			{ name = "Neck3", parent = "Neck2", pivot = { 0, 24, -19 } },
+			{ name = "Neck4", parent = "Neck3", pivot = { 0, 33, -23 } },
+			{ name = "Head", parent = "Neck4", pivot = { 0, 40, -26 } },
 			{ name = "Jaw", parent = "Head", pivot = { 0, 37, -28 } },
 			{ name = "GearL", parent = "Body", pivot = { -16.4, 3, 16 } },
 			{ name = "GearR", parent = "Body", pivot = { 16.4, 3, 16 } },
@@ -881,7 +954,7 @@ return {
 				rot = { -35, 0, 0 },
 				color = { 86, 168, 148 },
 				mat = "Metal",
-				seg = "Neck",
+				seg = "Neck2",
 			},
 			{
 				role = "body",
@@ -891,7 +964,7 @@ return {
 				rot = { -35, 0, 0 },
 				color = { 204, 152, 64 },
 				mat = "Metal",
-				seg = "Neck",
+				seg = "Neck4",
 			},
 			{
 				role = "body",
