@@ -2355,6 +2355,61 @@ def crasher():
     return s.im, p.im
 
 
+def ludo():
+    """Captain Ludo (The Grey Harbour, 2026-11-23): an old tug captain's orange cable-knit jumper with a navy chest
+    band and a rope-and-anchor badge, a life ring and crossed oars on the back, navy work trousers and brown deck
+    boots."""
+    s, p = T(), T()
+    orange, navy, cream = (235, 130, 50), (30, 45, 110), (240, 230, 205)
+    top(s, orange)
+    overlay(s, cable_img(shade(orange, 0.7)), 0.8)
+    s.limb_band(navy, HAND - 14, HAND - 8)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy + 30, fx + 127, fy + 46], fill=navy)
+    cx, cy = fx + 92, fy + 70  # the anchor badge
+    s.d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=cream, outline=DARK, width=2)
+    s.d.line([(cx, cy - 9), (cx, cy + 9)], fill=navy, width=3)
+    s.d.line([(cx - 6, cy - 5), (cx + 6, cy - 5)], fill=navy, width=2)
+    s.d.arc([cx - 9, cy - 2, cx + 9, cy + 12], 20, 160, fill=navy, width=3)
+    bx, by, _, _ = back()
+    for a in (-1, 1):  # the crossed oars
+        s.d.line([(bx + 64 - a * 34, by + 12), (bx + 64 + a * 34, by + 88)], fill=(150, 100, 55), width=6)
+    s.d.ellipse([bx + 36, by + 22, bx + 92, by + 78], outline=(235, 60, 50), width=12)  # the life ring
+    for a in range(0, 360, 90):
+        x, y = bx + 64 + 22 * math.cos(math.radians(a + 45)), by + 50 + 22 * math.sin(math.radians(a + 45))
+        s.d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=WHITE)
+    legs(p, navy, HAND - 8)
+    shoes(p, (110, 70, 40), HAND - 14)
+    return s.im, p.im
+
+
+def fogmaker():
+    """The Fogmaker (Mortimer Haze, The Grey Harbour's finale, 2026-11-23): a long grey oilskin coat with gold
+    buttons and a HAZE TOWING-style tug badge (a tug's silhouette, no words), two fog tanks with pipes and swirls of
+    fog on the back, charcoal trousers and black boots."""
+    s, p = T(), T()
+    grey, char, gold, fog = (120, 125, 135), (55, 58, 66), (230, 185, 70), (215, 220, 228)
+    top(s, grey)
+    s.limb_band(char, HAND - 12, HAND - 8)
+    fx, fy, _, _ = front()
+    lapels(s, shade(grey, 0.8), 44, 30, char)
+    buttons(s, fx + 52, fy + 52, 4, 16, gold, 4)
+    buttons(s, fx + 76, fy + 52, 4, 16, gold, 4)
+    s.d.rectangle([fx + 14, fy + 18, fx + 44, fy + 38], fill=char, outline=gold, width=2)  # the tug badge
+    s.d.polygon([(fx + 18, fy + 32), (fx + 40, fy + 32), (fx + 36, fy + 36), (fx + 22, fy + 36)], fill=gold)
+    s.d.rectangle([fx + 26, fy + 24, fx + 32, fy + 32], fill=gold)
+    bx, by, _, _ = back()
+    for x in (bx + 26, bx + 70):  # the fog tanks
+        s.d.rounded_rectangle([x, by + 10, x + 32, by + 90], 12, fill=(150, 155, 165), outline=DARK, width=3)
+        s.d.rectangle([x + 10, by + 4, x + 22, by + 12], fill=gold, outline=DARK)
+    s.d.line([(bx + 42, by + 6), (bx + 64, by - 2), (bx + 86, by + 6)], fill=DARK, width=4)
+    for x, y, r in ((bx + 16, by + 84, 10), (bx + 44, by + 90, 10), (bx + 84, by + 88, 10), (bx + 110, by + 80, 9)):
+        s.d.ellipse([x - r, y - r, x + r, y + r], fill=fog)
+    legs(p, char, HAND - 6)
+    shoes(p, (25, 25, 28), HAND - 12, gold)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2388,6 +2443,8 @@ PEOPLE = {
     "Juno": juno, "SalvageKing": salvage_king,
     # The Market Crash (Uptown district chain, 2026-11-23): the Exchange runner and the Crasher
     "Priya": priya, "Crasher": crasher,
+    # The Grey Harbour (Docks district chain, 2026-11-23): the tug captain and the Fogmaker
+    "Ludo": ludo, "Fogmaker": fogmaker,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2478,6 +2535,7 @@ PREVIEW = {
     "Hollis": (K[2], SILVER, "Stern"), "Surveyor": (K[3], (110, 70, 40), "Sharp"),
     "Juno": (K[6], BLACKH, "Hero"), "SalvageKing": (K[2], (120, 80, 45), "Sharp"),
     "Priya": (K[5], (120, 75, 45), "Hero"), "Crasher": (K[1], (250, 240, 200), "Sharp"),
+    "Ludo": (K[2], SILVER, "Stern"), "Fogmaker": (K[1], BLACKH, "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2491,7 +2549,7 @@ DISTRICT2 = ["Ines", "Bellman"]  # the Old Town chain (2026-11-23): its own prev
 _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in ACT3 and n not in DISTRICT2]
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
-DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher"]  # the Old Quarry's second chain (2026-11-23): page 13
+DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker"]  # the Old Quarry's second chain (2026-11-23): page 13
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5]

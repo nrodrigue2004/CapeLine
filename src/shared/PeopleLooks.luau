@@ -63,6 +63,7 @@ PeopleLooks.SPEAKERS = {
 	surveyor = "Surveyor",
 	fathom = "SalvageKing",
 	crasher = "Crasher",
+	fogmaker = "Fogmaker",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

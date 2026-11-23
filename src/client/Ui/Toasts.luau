@@ -804,6 +804,14 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "missionStall" then
 		-- missions QA (2026-11-23, Config.Story.failsafe): a step with no progress for a while
 		push("Stuck? Tap SKIP AHEAD on the mission tracker to move on", Kit.color.gold, true, 6)
+	elseif id == "missionLead" then
+		-- (Lane B 2026-11-23, for the missions lane's pass 5) the leader left a story mission and the run passed on:
+		-- the new leader is told (no name), the others hear who leads now when the server sends `name`
+		if type(data.name) == "string" and data.name ~= "" then
+			push(string.upper(data.name) .. " LEADS THE MISSION NOW", Kit.color.paper)
+		else
+			push("YOU LEAD THE MISSION NOW", Kit.color.gold, true, 5)
+		end
 	elseif id == "missionSkipped" then
 		push("Skipped ahead to the next step", Kit.color.paper)
 	elseif id == "missionBack" then

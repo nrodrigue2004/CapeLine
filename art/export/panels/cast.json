@@ -8368,6 +8368,155 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13926442827.0,
+        "name": "Villain Moustache"
+      },
+      "bg": [
+        50,
+        55,
+        65
+      ],
+      "color": [
+        190,
+        200,
+        215
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250643,
+        "image": 508490451,
+        "name": "Meanie"
+      },
+      "hair": {
+        "asset": 11700874636.0,
+        "name": "Supermodel Sidepart Hair (Black)"
+      },
+      "key": "fogmaker",
+      "look": {
+        "build": 1,
+        "colors": [
+          20,
+          21,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Villain Moustache",
+          "feet": "Armored Boots",
+          "hair": "Supermodel Sidepart Hair (Black)",
+          "hands": "Tech Gloves",
+          "hat": "Top Hat",
+          "suit": "Trench Coat",
+          "visage": "Meanie"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE FOGMAKER",
+      "people": "Fogmaker",
+      "rgb": [
+        [
+          110,
+          115,
+          125
+        ],
+        [
+          55,
+          58,
+          66
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7177954907.0,
+        "name": "Styled Beard White"
+      },
+      "bg": [
+        30,
+        50,
+        70
+      ],
+      "color": [
+        255,
+        200,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074764,
+        "image": 7074749,
+        "name": "Chill"
+      },
+      "key": "Ludo",
+      "look": {
+        "build": 3,
+        "colors": [
+          3,
+          11,
+          5
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "beard": "Styled Beard White",
+          "feet": "Sneakers",
+          "hat": "Bucket Hat",
+          "suit": "Plain Tee",
+          "visage": "Chill"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "CAPTAIN LUDO",
+      "people": "Ludo",
+      "rgb": [
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8823,6 +8972,16 @@
       "key": "crasher",
       "name": "THE CRASHER",
       "title": "QUEEN OF THE MARKET CRASH"
+    },
+    {
+      "color": [
+        190,
+        200,
+        215
+      ],
+      "key": "fogmaker",
+      "name": "THE FOGMAKER",
+      "title": "LORD OF THE GREY HARBOUR"
     }
   ]
 }

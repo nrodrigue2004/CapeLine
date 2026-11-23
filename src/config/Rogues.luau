@@ -421,6 +421,13 @@ return {
 			phase = 1,
 			blurb = "An Uptown fund boss who sends robots to smash the companies she bets against.",
 		},
+		{
+			id = "Fogmaker",
+			bit = 98,
+			chain = "GreyHarbour",
+			phase = 1,
+			blurb = "A tow boss who fogs the harbour so ships run aground and pay his tow fees.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -571,6 +578,7 @@ return {
 			Surveyor = 121596640507222,
 			SalvageKing = 87555109229550,
 			Crasher = 89669180580680,
+			Fogmaker = 134942532920851,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

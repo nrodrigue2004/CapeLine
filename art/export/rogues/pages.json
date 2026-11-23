@@ -5032,7 +5032,7 @@
         "hands": "Tech Gloves",
         "hat": "Top Hat",
         "suit": "Trench Coat",
-        "visage": "Sinister"
+        "visage": "Take Over the World"
       },
       "skin": 2,
       "tints": {}
@@ -5527,6 +5527,127 @@
     ],
     "tints": {},
     "title": "Queen Of The Market Crash"
+  },
+  {
+    "bit": 98,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        90,
+        95,
+        105
+      ],
+      [
+        220,
+        180,
+        70
+      ],
+      [
+        200,
+        230,
+        255
+      ]
+    ],
+    "dress": "Fogmaker",
+    "dressBody": {
+      "eye": [
+        200,
+        230,
+        255
+      ],
+      "metal": [
+        110,
+        115,
+        125
+      ],
+      "suit": [
+        90,
+        95,
+        105
+      ],
+      "trim": [
+        220,
+        180,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Fogmaker",
+    "kind": "Captain",
+    "look": {
+      "build": 1,
+      "colors": [
+        20,
+        21,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Villain Moustache",
+        "feet": "Armored Boots",
+        "hair": "Supermodel Sidepart Hair (Black)",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "suit": "Trench Coat",
+        "visage": "Meanie"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Fogmaker",
+    "person": "Fogmaker",
+    "rgb": [
+      [
+        110,
+        115,
+        125
+      ],
+      [
+        55,
+        58,
+        66
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Grey Harbour"
   },
   {
     "bit": 89,
