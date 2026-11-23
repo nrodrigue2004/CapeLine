@@ -11,7 +11,10 @@
 --   sees them, since they come from the mode and the hero's velocity.
 -- * stance: while the weapon is held (the Held attribute) and the hero stands, runs or jumps, the arms take
 --   the weapon's ready stance (HeroAnim.holdClip, by the WeaponId on the look's Weapon folder), faded in and
---   out, over the Animator's arm swing; an action plays over it.
+--   out, over the Animator's arm swing; an action plays over it. With an uploaded clip it is a track too
+--   (Everything Left 199, 2026-11-23): arms only, at Action2 over the mode track and the run, under states and
+--   actions, at HeroAnim.holdWeightFor's weight (a one-handed stance gives some arm swing back while running; a
+--   two-handed one is held at 1 so the off hand never leaves the grip).
 -- * state: held poses from attributes every device has (Blocking: the guard; Carrying: the lift over the
 --   head; Charging: the charge-up crouch; Reviving: the kneel over an ally), your own held prompt and emotes.
 --   Their edges play one-shots too: lift and heave when a carry starts and ends, the Awakening burst.
@@ -119,6 +122,11 @@ type Rig = {
 	actTrackFor: Action?,
 	actFading: boolean,
 	stateFading: boolean,
+	-- the weapon stance's track (yours): its clip, whether it fades out, the weight it plays at
+	holdTrack: AnimationTrack?,
+	holdTrackClip: string?,
+	holdFading: boolean,
+	holdTrackW: number,
 	present: { [string]: boolean },
 }
 
@@ -210,6 +218,10 @@ local function rigOf(p: Player): Rig?
 		actTrackFor = nil,
 		actFading = false,
 		stateFading = false,
+		holdTrack = nil,
+		holdTrackClip = nil,
+		holdFading = false,
+		holdTrackW = 1,
 		present = {},
 	}
 	local kinds = {}
@@ -764,8 +776,48 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		r.holdClip = stance
 	end
 	r.holdW = if stance then math.min(1, r.holdW + fade) else math.max(0, r.holdW - fade)
-	local hold = if r.holdW > 0 and r.holdClip then HeroAnim.sample(r.holdClip :: string, clipNow) else nil
-	local wHold = r.holdW * HeroAnim.holdWeight
+	-- its uploaded track (yours, Everything Left 199): arms only at Action2, at the stance's weight; the last stance
+	-- fades out as the new one fades in, and a weight change (starting or stopping a run) eases over 0.2 s
+	local holdWt = HeroAnim.holdWeightFor(r.weaponId, flat)
+	if own then
+		local ht = r.holdTrack
+		if stance and (stance ~= r.holdTrackClip or r.holdFading) then
+			stopTrack(ht, HeroAnim.holdBlend)
+			r.holdTrackClip = stance
+			r.holdTrack = trackFor(r, p, "stance", stance)
+			r.holdFading = false
+			r.holdTrackW = holdWt
+			local nt = r.holdTrack
+			if nt then
+				pcall(function()
+					nt:Play(HeroAnim.holdBlend, holdWt, HeroAnimator.timeScale)
+				end)
+			end
+		elseif not stance and ht and not r.holdFading then
+			stopTrack(ht, HeroAnim.holdBlend)
+			r.holdFading = true
+		elseif stance and ht and math.abs(holdWt - r.holdTrackW) > 1e-3 then
+			r.holdTrackW = holdWt
+			pcall(function()
+				ht:AdjustWeight(holdWt, 0.2)
+			end)
+		end
+		pace(r.holdTrack, false)
+	end
+	local hdLive = r.holdClip ~= nil
+		and r.holdW > 0
+		and (
+			if own
+				then r.holdTrackClip == r.holdClip and driving(r.holdTrack, r.holdFading)
+				else TRACKS_ON and r.present[r.holdClip :: string] == true
+		)
+	local hdJoints = if hdLive and r.holdClip then HeroAnim.CLIPS[r.holdClip :: string].joints else nil
+	local hold = if r.holdW > 0
+			and r.holdClip
+			and not hdLive
+		then HeroAnim.sample(r.holdClip :: string, clipNow)
+		else nil
+	local wHold = r.holdW * holdWt
 	local act, wAct = nil, 0
 	local a = r.action
 	if a then
@@ -845,8 +897,9 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 		-- this joint's action or state comes from its track (the Animator set it: base below)
 		local acT = actJoints ~= nil and UPPER[name] == true and actJoints[name] ~= nil
 		local stT = stJoints ~= nil and r.stateW > 0 and UPPER[name] == true and stJoints[name] ~= nil
+		local hdT = hdJoints ~= nil and UPPER[name] == true and hdJoints[name] ~= nil
 		local last = r.written[motor]
-		if f or tt or ac or hd or st or br or ep or acT or stT then
+		if f or tt or ac or hd or st or br or ep or acT or stT or hdT then
 			-- what the Animator set this frame, or rest if it left our last pose in place
 			local base = motor.Transform
 			if last and base == last then
@@ -859,7 +912,9 @@ local function step(r: Rig, p: Player, now: number, dt: number)
 			if tt then
 				out = out:Lerp(toCFrame(tt), wTo)
 			end
-			if hd then
+			if hdT then
+				out = out:Lerp(base, wHold) -- the stance's track, over a code mode pose under it
+			elseif hd then
 				out = out:Lerp(toCFrame(hd), wHold)
 			end
 			local lw = if LEG[name] then legW else 1

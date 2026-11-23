@@ -1412,6 +1412,18 @@ HeroAnim.LEGS = {
 
 HeroAnim.holdBlend = 0.18 -- the stance fades in and out this long (a swap to or from the weapon)
 HeroAnim.holdWeight = 0.92 -- and shows this much over the Animator's arm swing (a little sway stays)
+-- (Everything Left 199, 2026-11-23: the stances play as tracks) running, a one-handed stance gives a little more of
+-- the arm swing back so the run still reads; a weapon held in both hands never sways (the off hand stays exactly on
+-- the grip the solve put it on, so nothing under it may move the arms)
+HeroAnim.holdWeightRun = 0.8
+HeroAnim.holdWeightTwo = 1
+HeroAnim.holdRunSpeed = 6 -- studs a second on the flat: running
+function HeroAnim.holdWeightFor(weaponId: number?, flat: number): number
+	if weaponId and HeroAnim.TWO_HAND_WEAPON[weaponId] then
+		return HeroAnim.holdWeightTwo
+	end
+	return if flat > HeroAnim.holdRunSpeed then HeroAnim.holdWeightRun else HeroAnim.holdWeight
+end
 
 -- a power's skill or super by its shape
 local SHAPE_CLIPS: { [string]: string } = {

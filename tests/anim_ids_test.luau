@@ -166,7 +166,9 @@ return function(T: any)
 							end
 						end
 						for _, f in b.frames do
-							local code = HeroAnim.sampleKeys(clip.joints[j], f.t, b.dur, clip.loop)
+							-- the weapon pass samples the code clip through its time warp (f.src): every frame is still the
+							-- code pose at some moment, so a two-handed copy's solved arms stay exact
+							local code = HeroAnim.sampleKeys(clip.joints[j], f.src or f.t, b.dur, clip.loop)
 							if locked and j ~= "Waist" and j ~= "Neck" then
 								check(
 									math.abs(code[1] - f.joints[j][1]) < 1e-6
