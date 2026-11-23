@@ -843,6 +843,13 @@ local Mocap = if script then require((script :: any).Parent.NpcMocap) else (requ
 for name, clip in Mocap :: any do
 	C[name] = clip :: Clip
 end
+-- the keyed emotes the capture library has no motion for (Shared.EmoteMotion, EL 214)
+local EmoteMotion = if script
+	then require((script :: any).Parent.EmoteMotion)
+	else (require :: any)("./EmoteMotion")
+for name, clip in EmoteMotion.CLIPS :: any do
+	C[name] = clip :: Clip
+end
 
 local PEOPLE: any = {
 	giver = {

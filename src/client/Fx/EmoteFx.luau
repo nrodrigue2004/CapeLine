@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local EmotePoses = require(Shared:WaitForChild("EmotePoses"))
 local NpcAnim = require(Shared:WaitForChild("NpcAnim"))
+local EmoteMotion = require(Shared:WaitForChild("EmoteMotion"))
 local RigJoints = require(Shared:WaitForChild("RigJoints"))
 
 local Kit = require(script.Parent.Parent.Ui.Kit)
@@ -59,7 +60,7 @@ local function play(char: Model, id: number, hold: number?)
 	local base = if cur then cur.base else {}
 	playing[char] = { seq = seq, base = base }
 	local joints = motors(char)
-	local clip = EmotePoses.MOTION[id]
+	local clip = EmotePoses.MOTION[id] or EmoteMotion.BY_ID[id] -- captured, else keyed motion (EL 214)
 	if clip and NpcAnim.CLIPS[clip] then
 		-- (EL 214) a captured emote: the clip sampled every frame onto the joints, looped for the emote's time
 		local dur = NpcAnim.CLIPS[clip].dur
