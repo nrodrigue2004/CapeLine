@@ -836,6 +836,10 @@ def build_world():
     for move, row in GALE.items():
         for moment, x in row.items():
             add("World", "Gale%s_%s" % (move, moment), x, gt[moment], max_len=gl[moment])
+    for i in range(3):  # the path's own hit (Config.Audio.paths Gale hit, 3 variants): an air punch, each its own
+        add("World", "GaleHit_%d" % (i + 1), place([(airslap((1.0, 0.9, 1.1)[i]), 0),
+                                                    (whoosh(0.25, (2500, 3200, 2000)[i], (600, 900, 500)[i], 0.15) * 0.45, 0.02)]),
+            -14, max_len=0.7)
     # thunder (EL 858, 2026-11-23: lightning now lights the city; was the collapse rumble pitched down): a far roll
     # (no crack, dark, long, lumpy) and a near clap (a sharp tearing crack, a boom, then the roll), 2 of each
     tg = np.random.default_rng(858)
