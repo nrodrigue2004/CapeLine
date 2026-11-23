@@ -3733,4 +3733,12 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1676. ARMORED VANS: in Framed (villain), the armored trucks read as car-sized next to the hero (about 16 studs long, under twice the hero's height), and the cash van too.
 1677. FELL OUT: fall out of a sealed pocket (the Safehouse tunnels) if you find a gap: you are put back at its start with a toast.
 1678. ERRORS ON SCREEN: if a mission or side quest pocket ever fails to start, a toast says "That mission hit a snag. Try again in a moment" (never nothing).
+## Studio list: side quest failsafes (missions lane, 2026-11-23)
+1690. SQ SKIP AHEAD: take any side quest step (try a fight, a hold, a chase and a finale) and do nothing for 2.5 minutes: a toast says "Stuck? Tap SKIP AHEAD under the quest tracker", a gold SKIP AHEAD button shows under the quest tracker, and pressing it moves you to the next step with a toast. Pressing too early never shows (the button is hidden); a choice or scene never offers it.
+1691. SQ SKIP AHEAD ON A PHONE: same on a phone: the button sits just under the quest tracker, clear of the tracker's X and the daily tracker, and one tap works.
+1692. SQ SKIPPED FINALE: skip a chain's finale (wait the 2.5 minutes at the villain without hitting it): the chain finishes (its cosmetic, title or, for Gale Warning, the Gale path still come) and the result card shows the normal step pay, less than a played finale.
+1693. SQ ROBOT OUT OF REACH: with a Leap, Swing, Acrobat or Super-speed hero, get a side quest fight robot or a finale villain stuck where you cannot reach it (high up, or flung far): within about 8 s it comes back down beside you. With a Flight hero in the squad, a robot up high stays where it is.
+1694. SQ RUNNER OUT OF REACH: on a chase, fall far behind the runner (or watch it on a roof you cannot climb): within about 8 s it starts a new run on the street beside you.
+1695. SQ CO-OP: a hero and a villain on the same chain step (separate goals) each get their own SKIP AHEAD; one side skipping waits on the other ("Your part is done"), and a shared goal is skipped for both by one press.
+1696. SQ POCKET FALL: in a side quest pocket (the Hero Academy, the Pit, Iron Hall, the sea cave), fall out through a gap if you find one: you are put back at its start with a toast; the side quest tracker never offers its own SKIP AHEAD while you are inside (the pocket's mission tracker does).
 

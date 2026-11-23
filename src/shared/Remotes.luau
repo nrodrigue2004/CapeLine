@@ -253,6 +253,8 @@ local Remotes: { [string]: RemoteDef } = {
 	SideQuestAct = { dir = "C2S", schema = { n(1, 2), n(1, 127) }, rate = 1, burst = 3 },
 	-- the tracked chain's step, 2 Hz: { bit, step, steps, have, need, wait, left, target, area, scene, card }
 	SideQuestState = { dir = "S2C" },
+	-- missions lane (2026-11-23): SKIP AHEAD on a side quest step with no progress (Config.SideQuests.failsafe)
+	SideQuestSkipAhead = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
 	SideQuestTalk = { dir = "S2C" }, -- { bit, kind, step, why?, n? }: fixed giver and step lines through GuideHud
 	-- (kind "heard": a talk step counted; "refused": the press was turned down, why names the reason; "none": no
 	-- chain to offer, why and n say what it waits on)

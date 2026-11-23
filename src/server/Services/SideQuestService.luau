@@ -62,6 +62,8 @@ local DriveMath = require(Shared:WaitForChild("DriveMath")) -- gap-vehicles: the
 local DRIVE = Config.Destruction.vehicles.drive
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
+local EnemySim = require(Shared:WaitForChild("EnemySim"))
+local MissionRules = require(Shared:WaitForChild("MissionRules"))
 
 local BuildingService = require(script.Parent.BuildingService)
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -86,6 +88,10 @@ local SQ = Config.SideQuests
 local IC = Config.Incidents
 local STAKE = Config.Contracts.types.Stakeout
 local TAG = -9100
+-- the failsafes (missions lane 2026-11-23): the story missions' numbers (Config.Story.failsafe), the side quests'
+-- own no-skip kinds (Config.SideQuests.failsafe)
+local FAIL = table.clone(Config.Story.failsafe)
+FAIL.noSkip = SQ.failsafe.noSkip
 local rng = Rng.new(Rng.hash(os.time(), 71))
 
 type Goal = {
@@ -112,6 +118,14 @@ type Goal = {
 	deep: boolean?, -- built under the sea (lore step 11, the Underwater chain)
 	pins: { number }, -- buildings held whole while this goal stands on their roofs (BuildingService.pin)
 	done: boolean,
+	-- the failsafes (missions lane 2026-11-23, Config.SideQuests.failsafe): when it last made progress, what it had
+	-- then, its robots' health then, how long each robot has been out of reach, SKIP AHEAD offered, and taken
+	movedAt: number?,
+	lastHave: number?,
+	lastHp: { [number]: number }?,
+	away: { [number]: number }?,
+	stalled: boolean?,
+	skipped: boolean?,
 }
 
 type Group = {
@@ -963,6 +977,7 @@ local function stateFor(g: Group?, player: Player): { [string]: any }
 		area = if goal.done then nil else goal.area,
 		card = card,
 		phase = if goal.st.kind == "finale" then goal.phase else nil, -- the name card shows again for an encore
+		skip = if goal.stalled and not goal.done then true else nil, -- SKIP AHEAD on the tracker (failsafe)
 	}
 end
 
@@ -986,6 +1001,7 @@ local function unchanged(a: { [string]: any }, b: { [string]: any }, dt: number)
 		or a.need ~= b.need
 		or a.wait ~= b.wait
 		or a.phase ~= b.phase
+		or a.skip ~= b.skip
 		or not same3(a.target, b.target)
 		or not same3(a.area, b.area)
 	then
@@ -1148,7 +1164,11 @@ complete = function(g: Group)
 		if g.test then
 			Net.fire("Toast", player, { id = "sqTest", n = g.test })
 		elseif c and hero and SideQuestPlan.stepOf(c, chain) == g.idx then
-			local credits, renown = SideQuestPlan.stepPay(Config, hero.level, finale)
+			-- (missions lane 2026-11-23: a side moved past its finale with SKIP AHEAD is paid the step rate, no share)
+			local mine = g.goals[SideQuestPlan.keyFor(g.step, g.members[player])]
+			local skipped = mine ~= nil and mine.skipped == true
+			local credits, renown, cc, cr =
+				SideQuestPlan.payFor(Config, chain, hero.level, finale, finale, skipped)
 			-- (2026-11-23, EL 873) a free event chain this hero finished before, or whose power path the account
 			-- owns already, is a replay: Credits only, no Renown, cosmetic or path (worked out before advance sets done)
 			local profile = DataService.get(player)
@@ -1158,7 +1178,6 @@ complete = function(g: Group)
 			end
 			local res = SideQuestPlan.advance(c, chain)
 			if res == "done" then
-				local cc, cr = SideQuestPlan.chainPay(Config, chain, hero.level)
 				local reward = (if replay then {} else SideQuestPlan.cosmetic(chain)) :: { [string]: any }
 				reward.credits, reward.renown = credits + cc, if replay then 0 else renown + cr
 				StoryService.pay(player, reward, hero.level)
@@ -1483,6 +1502,162 @@ local function tickGoal(g: Group, goal: Goal, dt: number)
 end
 
 ---------------------------------------------------------------------------
+-- Failsafes (missions lane 2026-11-23; nate: missions are "glitchy", "I didn't know what to do"; the story
+-- missions' own in MissionService, on the same rules: Shared.MissionRules.outOfReach and stalled,
+-- Config.Story.failsafe's numbers, Config.SideQuests.failsafe). Once a second for every live goal, each side's
+-- own (a shared goal's both sides at once), any chain, any kind:
+-- * progress: its count moves, or one of its robots, its finale villain or its chase runner takes a hit; the clock
+--   waits while a member is in a scene (a pocket run has its own failsafes in MissionService) or nobody is out
+-- * no progress for `stall` s offers SKIP AHEAD (one toast, the tracker's button), never on a noSkip kind
+-- * a step robot, the finale's villain or the chase's runner out of reach (high over its floor with no flyer in the
+--   party, fallen through, or far from everyone; under the sea everyone swims, so height never counts) for
+--   `after` s comes back down beside the nearest member; a runner starts a street run from there
+---------------------------------------------------------------------------
+
+local function bringBack(_g: Group, goal: Goal, id: number, e: any, best: Vector3, half: number)
+	local c = goal.chase
+	if c and c.id == id then
+		-- the runner: a fresh run that starts beside the nearest member, on the street (or through the water)
+		local st = goal.st
+		local path = if goal.deep
+			then SideQuestSites.deepPath(Config, best.X, best.Z, st.hops or 4, 45, SQ.deep.lift, rnd)
+			else IncidentSpots.streetPath(
+				Config,
+				CityBuilder.world,
+				best.X,
+				best.Z,
+				st.hops or 4,
+				45,
+				rng
+			)
+		if path and #path > 0 then
+			c.path, c.leg, c.at, c.up = path, 1, 0, if goal.deep then 0 else 2
+			EnemyService.place(id, v3(path[1], c.up))
+			goal.target = v3(path[1], c.up)
+		end
+		return
+	end
+	local dx, dz = e.x - best.X, e.z - best.Z
+	local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+	local r = math.min(10, d)
+	EnemyService.place(id, Vector3.new(best.X + dx / d * r, best.Y, best.Z + dz / d * r))
+	local e2 = EnemyService.get(id)
+	if e2 and e2.ai == "flyer" then
+		e2.y = EnemyService.heightAt(e2.x, e2.z, best.Y + 2) + half + 2 -- low, in reach
+	end
+	if goal.boss == id then
+		goal.bossAt = best
+	end
+end
+
+local function failsafeGoal(g: Group, goal: Goal, now: number)
+	if goal.done or g.finished then
+		return
+	end
+	-- the step's own spot: only members within `far` of it count for reach (the open city: a member still on the
+	-- way there never pulls its robots across the map)
+	local c = goal.chase
+	local spot = goal.bossAt or (c and c.path[1] and v3(c.path[1])) or goal.target or g.home
+	local spots, canFly, busy, out = {}, goal.deep == true, false, 0
+	for _, h in heroesOf(g, goal.key) do
+		busy = busy or h.scene ~= nil
+		local p = h.alive and not h.scene and HeroService.position(h)
+		if p and math.sqrt((p.X - spot.X) ^ 2 + (p.Z - spot.Z) ^ 2) <= FAIL.far then
+			table.insert(spots, p)
+			canFly = canFly or h.mobility == "flight"
+		elseif p then
+			out += 1
+		end
+	end
+	-- progress
+	local ids = {}
+	for id in goal.enemies do
+		table.insert(ids, id)
+	end
+	if goal.boss and not goal.enemies[goal.boss] then
+		table.insert(ids, goal.boss)
+	end
+	local lastHp = goal.lastHp or {}
+	goal.lastHp = lastHp
+	local moved = goal.lastHave == nil or goal.have ~= goal.lastHave
+	goal.lastHave = goal.have
+	for _, id in ids do
+		local e = EnemyService.get(id)
+		local hp = e and e.alive and e.health
+		if hp then
+			if lastHp[id] and hp < lastHp[id] - 0.01 then
+				moved = true
+			end
+			lastHp[id] = hp
+		end
+	end
+	if moved or busy or #spots + out == 0 or not goal.movedAt then
+		goal.movedAt = now
+	end
+	if not goal.stalled and MissionRules.stalled(FAIL, goal.st.kind, now - (goal.movedAt :: number)) then
+		goal.stalled = true
+		for _, p in membersOf(g, goal.key) do
+			Net.fire("Toast", p, { id = "sqStall" })
+		end
+	end
+	-- out of reach
+	if #spots == 0 then
+		return
+	end
+	local away = goal.away or {}
+	goal.away = away
+	local runnerId = c and c.id
+	for _, id in ids do
+		local e = EnemyService.get(id)
+		-- (a scripted robot is held on purpose, the chase's runner excepted: it runs its path)
+		if not e or not e.alive or (e.scripted and id ~= runnerId) then
+			away[id] = nil
+			continue
+		end
+		local half = if e.cfg then EnemySim.halfHeight(e.cfg) else 2
+		local above = e.y - half - EnemyService.heightAt(e.x, e.z, e.y)
+		local near, best = math.huge, spots[1]
+		for _, p in spots do
+			local d = math.sqrt((p.X - e.x) ^ 2 + (p.Z - e.z) ^ 2)
+			if d < near then
+				near, best = d, p
+			end
+		end
+		if MissionRules.outOfReach(FAIL, above, near, canFly) then
+			away[id] = (away[id] or 0) + FAIL.every
+			if away[id] >= FAIL.after then
+				away[id] = nil
+				bringBack(g, goal, id, e, best, half)
+			end
+		else
+			away[id] = nil
+		end
+	end
+end
+
+-- SKIP AHEAD (missions lane 2026-11-23): a member of a side whose step made no progress for failsafe.stall s moves
+-- that side past it (a shared goal: both sides); the step completes once every side present is through, as ever.
+-- Refused with words on screen when the step is not stuck.
+function SideQuestService.skipAhead(player: Player): boolean
+	local g = memberOf[player]
+	local side = g and g.members[player]
+	local key = side and SideQuestPlan.keyFor(g.step, side)
+	local goal = key and g.goals[key]
+	if not g or g.finished or not goal or goal.done or not goal.stalled or FAIL.noSkip[goal.st.kind] then
+		Net.fire("Toast", player, { id = "sqLocked", why = "noSkip" })
+		return false
+	end
+	goal.stalled = false
+	goal.skipped = true
+	goal.movedAt = os.clock()
+	for _, p in membersOf(g, goal.key) do
+		Net.fire("Toast", p, { id = "sqSkipped" })
+	end
+	setHave(g, goal, goal.need)
+	return true
+end
+
+---------------------------------------------------------------------------
 -- Talking, the Journal and the Dev panel
 ---------------------------------------------------------------------------
 
@@ -1494,6 +1669,10 @@ local function refuse(player: Player, why: string, giverId: string?, n: any?)
 	Net.fire("SideQuestTalk", player, { bit = 0, kind = "refused", giver = giverId, why = why })
 end
 SideQuestService._refuse = refuse
+-- (tests: the group a player is in, tests/mission_qa_test.luau's side quest failsafes)
+function SideQuestService._groupOf(player: Player): any
+	return memberOf[player]
+end
 
 local function talk(player: Player, giverId: string)
 	local hero = HeroService.get(player)
@@ -1941,6 +2120,7 @@ end
 function SideQuestService.init()
 	placeGivers()
 	Net.on("SideQuestAct", act)
+	Net.on("SideQuestSkipAhead", SideQuestService.skipAhead)
 	StoryService.Changed:Connect(refresh)
 	DataService.Loaded:Connect(function(player)
 		-- a character slot switch loads another character: its own chain, step and side
@@ -2014,11 +2194,12 @@ function SideQuestService.init()
 		waiting[player] = nil
 		sent[player] = nil
 	end)
-	local acc, sendAcc, refreshAcc, eventAcc = 0, 0, 0, 0
+	local acc, sendAcc, refreshAcc, eventAcc, safeAcc = 0, 0, 0, 0, 0
 	RunService.Heartbeat:Connect(FrameProf.wrap("SideQuestService", function(dt)
 		acc += dt
 		sendAcc += dt
 		refreshAcc += dt
+		safeAcc += dt
 		if acc < 0.2 then
 			return
 		end
@@ -2029,6 +2210,18 @@ function SideQuestService.init()
 				for _, goal in g.goals do
 					if not goal.done and not g.finished then
 						tickGoal(g, goal, d)
+					end
+				end
+			end
+		end
+		-- the failsafes, once a second (missions lane 2026-11-23)
+		if safeAcc >= FAIL.every then
+			safeAcc = 0
+			local now = os.clock()
+			for g in groups do
+				for _, goal in g.goals do
+					if not g.finished then
+						failsafeGoal(g, goal, now)
 					end
 				end
 			end

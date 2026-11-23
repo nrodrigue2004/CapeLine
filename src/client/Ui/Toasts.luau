@@ -109,6 +109,8 @@ local SQ_IDS = {
 	sqTest = 1,
 	sqRetired = 1,
 	sqEncore = 1,
+	sqStall = 1, -- missions lane (2026-11-23): the side quest failsafes' notes
+	sqSkipped = 1,
 }
 -- Why a side quest chain could not be taken from the Journal (SideQuestPlan.accept reasons)
 local SQ_LOCKED = {
@@ -125,6 +127,7 @@ local SQ_LOCKED = {
 	gone = "That side quest is not here right now",
 	notActive = "That side quest is not running",
 	season = "That free event has not started yet", -- (2026-11-23) an event chain before its season ends
+	noSkip = "Keep going: SKIP AHEAD shows if this step gets stuck", -- (missions lane 2026-11-23)
 }
 
 local function draw(text: string, color: Color3, big: boolean?, life: number?): TextLabel
@@ -203,6 +206,8 @@ local URGENT = {
 	missionStall = true, -- missions QA (2026-11-23): the failsafes' notes
 	missionSkipped = true,
 	missionBack = true,
+	sqStall = true,
+	sqSkipped = true,
 	slotRefused = true,
 	hqRefused = true,
 	shopRefused = true,
@@ -784,6 +789,11 @@ function Toasts.show(data: { [string]: any })
 		elseif id == "sqEncore" then
 			-- lore step 11, chain 2: the finale's first villain is down and the second lands
 			push("ENCORE! The real villain takes the stage", Kit.color.gold, true)
+		elseif id == "sqStall" then
+			-- missions lane (2026-11-23, Config.SideQuests.failsafe): a step with no progress for a while
+			push("Stuck? Tap SKIP AHEAD under the quest tracker to move on", Kit.color.gold, true, 6)
+		elseif id == "sqSkipped" then
+			push(name .. ": skipped ahead", Kit.color.paper)
 		elseif id == "sqWait" then
 			push("Your part is done. Help the others finish theirs", Kit.color.paper)
 		elseif id == "sqLocked" then

@@ -72,6 +72,7 @@ local questPanel: Frame
 local questTitle: TextLabel
 local questText: TextLabel
 local questFill: Frame
+local questSkip: Frame -- missions lane (2026-11-23): SKIP AHEAD under the quest tracker on a stuck step
 local detected: TextLabel
 local hintLabel: TextLabel -- the prologue's one plain instruction (kid-proof, nate's playtest 2026-11-18)
 local titleCard: Frame
@@ -1090,6 +1091,7 @@ local function frame()
 				.. (if left then string.format("  %ds", math.max(0, math.ceil(left))) else "")
 			questFill.Size = UDim2.fromScale(math.clamp((q.have or 0) / math.max(1, q.need or 1), 0, 1), 1)
 		end
+		questSkip.Visible = questPanel.Visible and q.skip == true and not q.wait
 		-- the finale's name card, once a step, when the hero comes within reach of the mini villain
 		local card, target = q.card, q.target
 		-- (lore step 11, chain 2: a finale with an encore shows the second villain's card too: its phase)
@@ -1114,6 +1116,7 @@ local function frame()
 		end
 	else
 		questPanel.Visible = false
+		questSkip.Visible = false
 	end
 	-- first-30: the next story mission, out in the city with nothing else on (no quest, card or busy screen)
 	local num, open = StoryHud.nextMission()
@@ -1302,6 +1305,26 @@ function StoryHud.init()
 	questPanel, questTitle, questText, questFill = buildTracker("Quest", 136)
 	questTitle.Size = UDim2.new(1, -56, 0, 22) -- fix-hud: clear of the X
 	questText.Size = UDim2.new(1, -56, 0, 18)
+	-- missions lane (2026-11-23, Config.SideQuests.failsafe): a side quest step with no progress for a while offers
+	-- SKIP AHEAD just under the quest tracker (a 40 px tap target: Kit.button answers touch, mouse and gamepad)
+	questSkip = Kit.frame({
+		Name = "QuestSkip",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 136 + 68),
+		Size = UDim2.fromOffset(140, 44),
+		BackgroundColor3 = Kit.color.night,
+		BackgroundTransparency = 0.15,
+		Visible = false,
+	})
+	questSkip.Parent = gui
+	local questSkipButton = Kit.button({
+		Text = "SKIP AHEAD",
+		Position = UDim2.fromOffset(2, 2),
+		Size = UDim2.fromOffset(136, 40),
+		BackgroundColor3 = Kit.color.gold,
+		maxText = 16,
+	}, StoryClient.questSkipAhead)
+	questSkipButton.Parent = questSkip
 	-- first-30: the next mission's card in the quest tracker's slot, START where LEAVE sits on the mission's
 	nextPanel, nextTitle, nextText = buildTracker("NextMission", U.nextMission.y)
 	local nextBar = nextPanel:FindFirstChildWhichIsA("Frame")
