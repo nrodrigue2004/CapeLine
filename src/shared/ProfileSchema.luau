@@ -13,12 +13,12 @@ local Config = if script
 local PromoRules = if script
 	then require(script.Parent:WaitForChild("PromoRules"))
 	else (require :: any)("./PromoRules")
-local JobRules = if script
-	then require(script.Parent:WaitForChild("JobRules"))
-	else (require :: any)("./JobRules")
 local TrialMath = if script -- the mobility time trials' save (v22, 2026-11-23)
 	then require(script.Parent:WaitForChild("TrialMath"))
 	else (require :: any)("./TrialMath")
+local JobRules = if script
+	then require(script.Parent:WaitForChild("JobRules"))
+	else (require :: any)("./JobRules")
 
 local ProfileSchema = {}
 
