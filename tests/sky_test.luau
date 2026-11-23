@@ -254,4 +254,32 @@ return function(T: any)
 		local src = fs.readFile("src/client/Controllers/CitizenRenderer.luau")
 		check(string.find(src, 'NpcAnim.sample("mocapCheer"', 1, true) ~= nil, "the renderer plays it")
 	end)
+	-- Emotes the capture library lacks move too (EL 214): keyed clips from rest into the pose and on
+	test("Emotes: every emote without a capture plays keyed motion into its pose", function()
+		local EmoteMotion = (require :: any)("../src/shared/EmoteMotion")
+		local EmotePoses = (require :: any)("../src/shared/EmotePoses")
+		local NpcAnim = (require :: any)("../src/shared/NpcAnim")
+		for id = 1, 25 do
+			local name = EmotePoses.MOTION[id] or EmoteMotion.BY_ID[id]
+			check(name ~= nil and NpcAnim.CLIPS[name] ~= nil, "emote " .. id .. " moves")
+		end
+		for id, name in EmoteMotion.BY_ID do
+			local start = NpcAnim.sample(name, 0)
+			for _, a in start do
+				check(math.abs(a[1]) + math.abs(a[2]) + math.abs(a[3]) < 0.01, name .. " starts at rest")
+			end
+			local mid = NpcAnim.sample(name, 1.2)
+			for joint, p in EmotePoses.POSES[id] do
+				local a = mid[joint]
+				check(
+					a ~= nil and math.abs(a[3] - p[3]) < 45 and math.abs(a[1] - p[1]) < 45,
+					name .. " reaches its pose"
+				)
+			end
+		end
+		check(
+			string.find(fs.readFile("src/client/Fx/EmoteFx.luau"), "EmoteMotion.BY_ID[id]", 1, true) ~= nil,
+			"EmoteFx plays them"
+		)
+	end)
 end
