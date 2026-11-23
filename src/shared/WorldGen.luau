@@ -853,6 +853,9 @@ local function coastTile(
 					"Piling"
 			end
 			box(list, "building", p.hut[1], gy + 6, p.hut[2], 10, 8, 10, "white")
+			-- EL 263 (2026-11-23): the bait hut gets a blue pitched roof and a window row round it
+			BoxKit.pitchedRoof(list, p.hut[1], gy + 10, p.hut[2], 11, 11, 3.2, "roofBlue")
+			box(list, "band", p.hut[1], gy + 6.6, p.hut[2], 10.4, 2.2, 6, "glass")
 		else
 			box(
 				list,
@@ -867,6 +870,9 @@ local function coastTile(
 			).kit =
 				"Planks"
 			box(list, "building", cx + oz * 20, sand + 5, cz + ox * 20, 10, 10, 8, "containerC")
+			-- EL 263: the beach shack's striped roof and its serving hatch (a window row round it)
+			BoxKit.pitchedRoof(list, cx + oz * 20, sand + 10, cz + ox * 20, 11, 9, 3, "white")
+			box(list, "band", cx + oz * 20, sand + 5.6, cz + ox * 20, 10.4, 2.4, 5, "glass")
 		end
 	elseif t.variant == 2 then
 		-- lighthouse with red bands and a lamp
