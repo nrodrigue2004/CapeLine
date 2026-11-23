@@ -16,9 +16,11 @@ local Players = game:GetService("Players")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CinemaPlan"))
+local BossCinema = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossCinema"))
 
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
+local CamClear = require(script.Parent.CamClear)
 
 local CameraController = {}
 -- (first-30 polish, 2026-11-20) a cutscene owns the field of view: CinemaClient sets this while its camera plays,
@@ -42,6 +44,10 @@ local dipTotal, dipLeft = 0, 0
 -- the super cut-in (2026-11-23, Everything Left 853): a short close shot of the hero from the front as a super
 -- goes off (CameraController.cutIn), skipped by any key or tap, none on Camera motion Off or Reduce flashing
 local cutLeft, cutNext = 0, 0
+-- the boss shots (2026-11-23, EL 884; Config.Cinema.boss): the entrance push in on a boss from behind your hero and the
+-- finisher's orbit round it, blended over the follow camera, skipped by any key or tap, never through a wall
+type BossShot = { kind: string, t: number, at: Vector3, height: number, yaw0: number }
+local bossShot: BossShot? = nil
 -- the Swing's speed feel (2026-11-19, Config.Move.mobility.swing.feel): FOV wider and the camera pulled back with
 -- the swing's speed, both scaled by Camera motion (Off: none)
 local SWING = Config.Move.mobility.swing.feel
@@ -98,6 +104,35 @@ function CameraController.cutIn(): boolean
 	return true
 end
 
+local function shotFree(): boolean
+	local cam = Workspace.CurrentCamera
+	return not (
+		CameraController.reduceMotion
+		or CameraController.motion.push <= 0
+		or not cam
+		or cam.CameraType == Enum.CameraType.Scriptable
+		or CameraController.fovOverride
+	)
+end
+
+-- Is a boss shot (or a cutscene's camera) free to start now? (Fx.BossFightFx waits for a cutscene to end)
+function CameraController.bossShotFree(): boolean
+	return bossShot == nil and cutLeft <= 0 and shotFree()
+end
+
+-- A boss shot (EL 884): kind "intro" (the entrance push in on the boss at `at`, `height` tall) or "orbit" (the
+-- finisher's turn round it); false when it did not start (Camera motion Off, Reduce flashing, a cutscene)
+function CameraController.bossShot(kind: string, at: Vector3, height: number): boolean
+	if not shotFree() then
+		return false
+	end
+	local cam = Workspace.CurrentCamera
+	local off = cam.CFrame.Position - at
+	bossShot = { kind = kind, t = 0, at = at, height = height, yaw0 = math.atan2(off.Z, off.X) }
+	cutLeft = 0
+	return true
+end
+
 -- A quick FOV push (camera push 8% on clash moments; small on supers)
 function CameraController.punch(amount: number)
 	if not CameraController.reduceMotion then
@@ -147,8 +182,9 @@ end
 function CameraController.init()
 	-- any key, click or tap skips the super cut-in
 	game:GetService("UserInputService").InputBegan:Connect(function(input: InputObject)
-		if cutLeft > 0 and input.UserInputType ~= Enum.UserInputType.MouseMovement then
+		if input.UserInputType ~= Enum.UserInputType.MouseMovement then
 			cutLeft = 0
+			bossShot = nil -- and a boss's entrance or finisher shot (EL 884)
 		end
 	end)
 	local player = Players.LocalPlayer
@@ -333,6 +369,53 @@ function CameraController.init()
 					cam.CFrame = CFrame.lookAt(eye, head)
 				else
 					cutLeft = 0
+				end
+			end
+			-- a boss shot (EL 884): blended over the follow camera, pulled in short of any wall
+			local bs = bossShot
+			if bs then
+				bs.t += dt
+				local B = Config.Cinema.boss
+				local k, eye, aim
+				local char = Players.LocalPlayer.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if bs.kind == "intro" then
+					k = BossCinema.introK(Config, bs.t)
+					if root then
+						local hp = root.Position
+						local e, l = BossCinema.introEye(
+							Config,
+							hp.X,
+							hp.Y,
+							hp.Z,
+							bs.at.X,
+							bs.at.Y,
+							bs.at.Z,
+							bs.height
+						)
+						eye, aim = Vector3.new(e[1], e[2], e[3]), Vector3.new(l[1], l[2], l[3])
+					end
+					if bs.t >= B.intro.seconds then
+						bossShot = nil
+					end
+				else
+					local F = B.finish
+					local s0 = math.clamp(bs.t / 0.4, 0, 1)
+					local s1 = math.clamp((F.seconds - bs.t) / 0.5, 0, 1)
+					k = math.min(s0 * s0 * (3 - 2 * s0), s1 * s1 * (3 - 2 * s1))
+					local a, r, up = BossCinema.orbitAt(Config, bs.t)
+					local yaw = bs.yaw0 + a
+					aim = bs.at + Vector3.new(0, bs.height * 0.5, 0)
+					eye = bs.at + Vector3.new(math.cos(yaw) * r, bs.height * 0.5 + up, math.sin(yaw) * r)
+					if bs.t >= F.seconds then
+						bossShot = nil
+					end
+				end
+				if eye and aim and cam.CameraType ~= Enum.CameraType.Scriptable and k > 0 then
+					-- (Client.CamClear: only big still world blocks it; the boss's own drawn model never does)
+					local fx = Workspace:FindFirstChild("WorldFx")
+					eye = CamClear.spot(aim, eye, if fx then { fx } else nil)
+					cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(eye, aim), k)
 				end
 			end
 			if shakeLeft > 0 then

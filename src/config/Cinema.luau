@@ -1283,6 +1283,89 @@ return {
 				color = { 150, 110, 255 },
 			},
 		},
+		-- (2026-11-23, EL 884) the mission bosses' card titles (BossCinema.introCard), by the step's `card`, its boss
+		-- script or its robot; a fake's own `fake.title` and a dress's title come first. Kept apart from `titles`
+		-- (the world bosses' list, where every key needs a news portrait). DRAFT titles until nate OKs them.
+		mission = {
+			NullSentinel = "THE TOWER WARDEN",
+			Captain = "THE HUNTER CAPTAIN",
+			EvilTwin = "A FAKE WEARING YOUR FACE",
+			keeper = "KEEPER OF THE ARCHIVE",
+			drill = "THE REWIRED BRUTE",
+			riot = "CAPTAIN OF THE RIOT LINE",
+			collector = "THE SPARK COLLECTOR",
+		},
+	},
+
+	-- Boss fights (2026-11-23, Everything Left 884; nate: "these boss fights aren't hitting because they aren't
+	-- cinematic at all and aren't fun or satisfying"). Every boss fight (the world bosses, the War-Frame, the
+	-- mission bosses, the famous fakes and the evil twin) gets the same six beats; Shared.BossCinema holds the rules,
+	-- Fx.BossFightFx plays them on the device (this device only: the server is never slowed). Everything is scaled by
+	-- Camera motion (Off: no camera moves) and Reduce flashing (no hit stop, flashes or shakes), and counts by preset.
+	boss = {
+		-- 1. the entrance: the name card, the boss's landing slam (a ring, dust, a shake) and a short camera push in
+		-- on it from behind your hero: `delay` s after the fight starts, eased in over `ease`, held, eased back out,
+		-- `seconds` long in all; the eye stands `back` studs behind the hero and `up` above, then moves `share` of
+		-- the way toward the boss (never nearer than `near` studs to it, never through a wall). Any key, click or tap
+		-- skips it; it waits up to `wait` s for a cutscene to end, and only plays within `reach` studs of the boss.
+		intro = {
+			delay = 0.5,
+			seconds = 2.2,
+			ease = 0.45,
+			back = 14,
+			up = 6,
+			share = 0.55,
+			near = 14,
+			look = 0.6, -- the shot looks at this share of the boss's height
+			wait = 4,
+			reach = 240,
+			slam = { ring = 26, shake = { 0.6, 1.4 }, dust = 18 },
+			pose = "slam", -- the robot's entrance clip (EnemyRenderer.act)
+			roarWord = "!!", -- no free text: a fixed mark over it as it lands
+		},
+		-- 2. the wind-up of every telegraphed attack: the boss glows (a Highlight, `glow` fill at the hit, eased up
+		-- from `glowFrom`), and a rising whine plays `whine.n` times over the warning, its pitch climbing from
+		-- `from` to `to` (Lane B row lungeWind until a bossWindup row comes). `hit.shake`: the strike's shake near it.
+		windup = {
+			glowFrom = 0.85,
+			glow = 0.35,
+			color = { 255, 90, 60 },
+			whine = { n = 3, from = 0.55, to = 1.25, volume = 0.55, row = "lungeWind" },
+			hit = { shake = { 0.45, 1.1 }, near = 90 },
+		},
+		-- 3. the punish window after a big attack (the server's EnemyService.expose / Config.Boss.opening: it stands
+		-- still and takes `mult` x): gold dazed stars circle its head (`stars` by preset), it shows a gold outline,
+		-- OPENING! reads over it and your hits on it read bigger (`numberScale` x) while it lasts
+		opening = {
+			stars = { low = 2, medium = 3, high = 5 },
+			starSize = 1.6,
+			spin = 3, -- turns a second
+			outline = { 255, 210, 60 },
+			numberScale = 1.5,
+			word = "OPENING!",
+		},
+		-- 4. a stagger at every phase line: on top of the finisher's bossPhase beat (hit stop, slow-mo, impact
+		-- frames), a camera punch, shell chunks flung off it (`chunks` by preset, inside the debris budget) and
+		-- Lane B's bossStagger sting. A boss with no phases of its own (the evil twin) staggers on this device at
+		-- `lines` (health shares)
+		stagger = {
+			punch = 0.18,
+			shake = { 0.5, 1.6 },
+			chunks = { low = 3, medium = 6, high = 10 },
+			chunkLife = 2.4,
+			chunkSpeed = 34,
+			lines = { 0.66, 0.33 },
+		},
+		-- 5. hits on a boss: your heavy hits and crits hold a hit stop of `stop` s (at most one every `gap` s), spray
+		-- `sparks` x the sparks, make it flinch like a heavy hit, and read `numberScale` x bigger
+		hit = { stop = 0.1, gap = 0.22, sparks = 2, numberScale = 1.3, near = 30 },
+		-- 6. the finisher: the finisher's bossDead slow-mo (Cinema.finisher), then `delay` s on the camera orbits the
+		-- boss for `seconds` (`radius`, `up`, `turn` radians) while the victory sting (`sting`) plays and the BOSS
+		-- DEFEATED banner reads; the result card follows as before
+		finish = { delay = 0.3, seconds = 2.4, radius = 20, up = 7, turn = 1.4, sting = "bossDefeated" },
+		-- the solo check (tests/boss_cinema_test.luau): a mission boss at its mission's level takes one hero `min` to
+		-- `max` s at `power` x Power a second with `uptime` (Decisions 2026-11-20's model), less the openings' share
+		solo = { power = 1.8, uptime = 0.7, min = 40, max = 100 },
 	},
 
 	news = {

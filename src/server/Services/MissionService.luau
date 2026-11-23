@@ -58,6 +58,7 @@ local BossSim = require(Shared:WaitForChild("BossSim"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
 local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
+local BossCinema = require(Shared:WaitForChild("BossCinema"))
 local SidekickRules = require(Shared:WaitForChild("SidekickRules"))
 local TaskForcePlan = require(Shared:WaitForChild("TaskForcePlan"))
 local MissionRules = require(Shared:WaitForChild("MissionRules"))
@@ -578,6 +579,44 @@ local function warframeArena(run: Run, track: Track)
 	fireAll(run, "BossAttack", { k = "land", num = sim.cfg.num, x = b[1], y = b[2], z = b[3] })
 end
 
+-- (2026-11-23, EL 884) a fight's entrance on its members' devices (Fx.BossFightFx): the name card (BossCinema.introCard),
+-- the boss's landing slam and a short camera push in on it. `to`: one member only (each hero's own evil twin)
+local function bossIntro(run: Run, track: Track, id: number?, to: Player?)
+	local st = track.st
+	local name, title = BossCinema.introCard(Config, st)
+	local e = id and EnemyService.get(id)
+	local p = run.layout.points[st.at or "boss"] or run.layout.points.boss
+	local ev = {
+		k = "intro",
+		id = id,
+		boss = if st.kind == "warframe" then "NullWarFrame" else nil,
+		name = name,
+		title = title,
+		x = if e then e.x else p and p[1],
+		y = if e then e.y else p and p[2],
+		z = if e then e.z else p and p[3],
+		story = true,
+	}
+	if to then
+		Net.fire("BossAttack", to, ev)
+	else
+		fireAll(run, "BossAttack", ev)
+	end
+end
+
+-- (2026-11-23, EL 884) a mission boss is beaten (a fake's face cracked, a boss or a twin down): the finisher's slow-mo
+-- (FinisherFx bossDead), the camera's orbit round it and the victory sting on the members' devices (Fx.BossFightFx)
+local function bossDown(run: Run, id: number?, by: number?, at: Vector3?, to: Player?)
+	local e = id and EnemyService.get(id)
+	local p = at or (e and Vector3.new(e.x, e.y, e.z)) or Vector3.zero
+	local ev = { k = "dead", id = id, by = by, x = p.X, y = p.Y, z = p.Z, story = true }
+	if to then
+		Net.fire("BossAttack", to, ev)
+	else
+		fireAll(run, "BossAttack", ev)
+	end
+end
+
 -- The chase, boss and defeat steps' robots. A full server (Enemies.caps.perServer) builds none: the step
 -- waits (track.retry) and tickTrack tries again each tick, so a boss or a chase never skips; a defeat step
 -- fights the robots that came (need is how many). A switched-off type lets the story move on.
@@ -619,6 +658,7 @@ local function robots(run: Run, track: Track)
 			if st.adds then
 				squad(run, track, st.adds[1], st.adds[2], at, 22)
 			end
+			bossIntro(run, track, track.bossId)
 		end
 		enabled = EnemySim.enabled(Config, st.enemy)
 	elseif k == "defeat" then
@@ -946,6 +986,14 @@ local function startStep(run: Run, track: Track)
 		)
 		if not track.fakeId then
 			track.have = 1 -- the fake is switched off: the story moves on
+		else
+			-- (2026-11-23, EL 884) Act 1's famous fakes fight on a boss script too (telegraphs, openings, phase breaks)
+			local K = st.script and S.bossScripts[st.script]
+			if K then
+				track.fb = FakeBoss.new(Config, os.clock(), K)
+				EnemyService.holdDash(track.fakeId, true)
+			end
+			bossIntro(run, track, track.fakeId)
 		end
 	elseif k == "twin" then
 		local at = v3(l.points[st.at or "boss"], 2)
@@ -965,6 +1013,7 @@ local function startStep(run: Run, track: Track)
 				track.enemies[id] = true
 				track.twinOf[p] = id
 				n += 1
+				bossIntro(run, track, id, p) -- each hero meets its own copy
 			end
 		end
 		track.need = math.max(1, n)
@@ -973,6 +1022,7 @@ local function startStep(run: Run, track: Track)
 		end
 	elseif k == "warframe" then
 		warframeArena(run, track)
+		bossIntro(run, track, nil)
 	elseif k == "talk" then
 		startTalk(run, track, st)
 	elseif k == "find" then
@@ -1180,11 +1230,12 @@ local function trainStep(track: Track, dt: number)
 	SiteKit.moveObject(t.h, t.from + t.dir * t.t, math.atan2(-t.dir.X, -t.dir.Z))
 end
 
-local function fakeStep(track: Track, st: any)
+local function fakeStep(run: Run, track: Track, st: any)
 	local e = track.fakeId and EnemyService.get(track.fakeId)
 	local cracked = not e or not e.alive or FakeRules.cracked(Config, e.health / math.max(1, e.maxHealth))
 	if cracked and track.have < 1 then
 		track.have = 1
+		bossDown(run, track.fakeId, nil, nil) -- its face cracks: the boss finisher
 		if st.news then
 			local def = Config.Enemies[st.enemy]
 			Net.fireAll("Toast", { id = "news", key = st.news, name = def and def.name or st.enemy })
@@ -1318,7 +1369,7 @@ cellStep = function(fb: any, boss: any, floorY: number, now: number)
 end
 
 local function scriptTick(run: Run, track: Track, now: number)
-	local st, fb, id = track.st, track.fb, track.bossId
+	local st, fb, id = track.st, track.fb, track.bossId or track.fakeId
 	local boss = id and EnemyService.get(id)
 	if not fb or not id or not boss or not boss.alive then
 		return
@@ -1381,6 +1432,7 @@ local function scriptTick(run: Run, track: Track, now: number)
 				x = boss.x,
 				y = floorY,
 				z = boss.z,
+				id = id, -- (EL 884) the stagger's chunks fly off this boss
 				story = true,
 			})
 		elseif ev.kind == "form" then
@@ -1419,6 +1471,7 @@ local function scriptTick(run: Run, track: Track, now: number)
 				points = a.points,
 				length = a.length,
 				width = a.width,
+				id = id, -- (EL 884) the device glows this boss through the wind-up
 				story = true,
 			})
 			if ev.kind == "strike" then
@@ -1439,11 +1492,16 @@ local function scriptTick(run: Run, track: Track, now: number)
 					EnemyService.expose(id, a.open, K.exposed or 1)
 					local e2 = EnemyService.get(id)
 					local ox, oz = if e2 then e2.x else a.x, if e2 then e2.z else a.z
-					fireAll(
-						run,
-						"BossAttack",
-						{ k = "open", a = a.id, t = a.open, x = ox, y = floorY, z = oz, story = true }
-					)
+					fireAll(run, "BossAttack", {
+						k = "open",
+						a = a.id,
+						t = a.open,
+						x = ox,
+						y = floorY,
+						z = oz,
+						id = id,
+						story = true,
+					})
 					fireAll(run, "Toast", { id = "beat", beat = "storyOpen", x = ox, y = floorY, z = oz })
 				end
 			end
@@ -1485,7 +1543,10 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 	elseif k == "boss" and track.fb then
 		scriptTick(run, track, now)
 	elseif k == "fake" then
-		fakeStep(track, st)
+		if track.fb and track.have < 1 then
+			scriptTick(run, track, now)
+		end
+		fakeStep(run, track, st)
 	elseif k == "scene" then
 		track.have = now - track.stepAt
 		if track.have >= track.need then
@@ -2449,19 +2510,22 @@ function MissionService.init()
 					t.enemies[enemyId] = nil
 					local st = t.st
 					if st and not t.done then
+						local p = if typeof(at) == "Vector3" then at else nil
 						if st.kind == "defeat" or st.kind == "twin" then
 							t.have += 1
+							if st.kind == "twin" then
+								-- (EL 884) your own copy down: the boss finisher on your device
+								for member, tid in t.twinOf do
+									if tid == enemyId then
+										bossDown(run, enemyId, by, p, member)
+									end
+								end
+							end
 						elseif st.kind == "boss" and enemyId == t.bossId then
 							t.have = 1
-							if st.finisher then
-								-- Act 3: the last hit on Crane plays the slow-mo boss finisher (FinisherFx bossDead)
-								local p = if typeof(at) == "Vector3" then at else Vector3.zero
-								fireAll(
-									run,
-									"BossAttack",
-									{ k = "dead", by = by, x = p.X, y = p.Y, z = p.Z, story = true }
-								)
-							end
+							-- the last hit on every mission boss plays the slow-mo boss finisher (FinisherFx bossDead; was
+							-- Crane's alone, `finisher`, until EL 884)
+							bossDown(run, enemyId, by, p)
 						end
 					end
 				end

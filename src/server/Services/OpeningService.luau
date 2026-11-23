@@ -339,6 +339,7 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 				y = floorY,
 				z = fake.z,
 				by = r.player.UserId,
+				id = fid, -- (EL 884) the stagger's chunks fly off it
 				story = true,
 			})
 		elseif ev.kind == "warn" or ev.kind == "strike" then
@@ -360,6 +361,7 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 				points = a.points,
 				length = a.length,
 				width = a.width,
+				id = fid, -- (EL 884) the device glows it through the wind-up
 				story = true, -- the prologue's own: no world boss drawn for it
 			})
 			if ev.kind == "strike" then
@@ -381,6 +383,7 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 						x = if e2 then e2.x else a.x,
 						y = floorY,
 						z = if e2 then e2.z else a.z,
+						id = fid, -- (EL 884) dazed stars over it
 						story = true,
 					})
 					Net.fire(
@@ -664,10 +667,35 @@ local function enter(r: Run, step: string)
 			r.fakeId = id
 			r.boss = FakeBoss.new(Config, os.clock()) -- (nate's playtest 2026-11-21) a real boss fight
 			EnemyService.holdDash(id, true) -- the script moves it (nate 2026-11-22: no blinking away mid-combo)
+			-- (2026-11-23, EL 884) its entrance on the hero's device (Fx.BossFightFx): the slam, the push in and the
+			-- bossIntro sting; FakeBossHud shows its card, so none here
+			Net.fire("BossAttack", r.player, {
+				k = "intro",
+				id = id,
+				noCard = true,
+				x = at.X,
+				y = at.Y,
+				z = at.Z,
+				story = true,
+			})
 		end
 		r.hero.floor = FLOOR -- the prologue never defeats its hero
 	elseif step == "swarm" then
 		r.boss = nil
+		-- (EL 884) its face cracked: the camera's orbit and the victory sting (Fx.BossFightFx; the unmask finisher is
+		-- CombatClient's)
+		local cracked = r.fakeId and EnemyService.get(r.fakeId)
+		if cracked then
+			Net.fire("BossAttack", r.player, {
+				k = "dead",
+				id = r.fakeId,
+				by = r.player.UserId,
+				x = cracked.x,
+				y = cracked.y,
+				z = cracked.z,
+				story = true,
+			})
+		end
 		track(r, "fake_cracked")
 		local fake = r.fakeId and EnemyService.get(r.fakeId)
 		if fake and fake.alive then

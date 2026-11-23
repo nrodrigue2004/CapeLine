@@ -23424,6 +23424,7 @@ end
 (require :: any)("./fun_fights_test")({ test = test, check = check, Config = Config }); -- nate 2026-11-22: fun fights
 -- boss fights pass (2026-11-20): a new hero's first boss, every telegraph and card, hits on the boss; ONLY="Boss fights"
 (require :: any)("./boss_fights_test")({ test = test, check = check, Config = Config });
+(require :: any)("./boss_cinema_test")({ test = test, check = check, Config = Config }); -- EL 884: boss fights' cinema
 -- missions lane (2026-11-20): every Act 1 mission walked on the real services; ONLY="Missions walk"
 (require :: any)("./missions_walk_test")({
 	test = test,

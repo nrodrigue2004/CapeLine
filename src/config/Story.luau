@@ -223,8 +223,9 @@ local FRAMED_FAKE = {
 	kind = "fake",
 	enemy = "Radiant",
 	at = "boss",
-	hpMult = 0.8,
+	hpMult = 1.8, -- (EL 884: was 0.8; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	dmg = 0.6,
+	script = "radiant", -- (EL 884) telegraphs, openings and phase breaks (Config.Story.bossScripts, Shared.FakeBoss)
 	text = "Crack Radiant's face on camera",
 	villainText = "Knock Radiant down for its data core",
 	radio = {
@@ -377,6 +378,7 @@ local SIGNAL_WARDEN = {
 	-- level 6 (Decisions.md)
 	hpMult = 4.5,
 	adds = { "SparkDrone", 3 },
+	script = "warden", -- (EL 884)
 	text = "Beat the tower's Warden",
 	radio = {
 		{
@@ -481,8 +483,9 @@ local LIVE_FAKE = {
 	kind = "fake",
 	enemy = "Bulwark",
 	at = "boss",
-	hpMult = 1,
+	hpMult = 1.4, -- (EL 884: was 1; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	dmg = 0.7,
+	script = "bulwark", -- (EL 884)
 	news = "unmask", -- the crack goes out on every screen in the server (a news flash for everyone)
 	text = "Crack Bulwark's face live on every screen",
 	villainText = "Crack Bulwark's face for the whole city",
@@ -915,7 +918,8 @@ local WANTED_TIPOFF = {
 local WANTED_HUNTER = {
 	kind = "boss",
 	enemy = "Captain", -- the hunter squad's captain
-	hpMult = 4,
+	hpMult = 6.5, -- (EL 884: was 4; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
+	script = "hunter", -- (EL 884)
 	adds = { "Interceptor", 2 },
 	text = "Beat the hunter captain",
 	villainText = "Smash the hunter captain",
@@ -1085,8 +1089,9 @@ local LINE_SKYLANCE = {
 	kind = "fake",
 	enemy = "Skylance",
 	at = "boss",
-	hpMult = 0.9,
+	hpMult = 2.7, -- (EL 884: was 0.9; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	dmg = 0.7,
+	script = "skylance", -- (EL 884)
 	text = "Stop the half-built Skylance",
 	villainText = "Wreck the half-built Skylance",
 	radio = {
@@ -1450,7 +1455,7 @@ local GROUNDS_REPLAY = {
 local GROUNDS_DRILL = {
 	kind = "boss",
 	enemy = "BruteBot", -- the grounds' old training robot, rewired by Crane
-	hpMult = 4,
+	hpMult = 5.5, -- (EL 884: was 4; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "Interceptor", 2 },
 	script = "drill",
 	text = "Beat the old training robot Crane rewired",
@@ -1729,7 +1734,7 @@ local LIGHT_OPEN = {
 local LIGHT_RIOT = {
 	kind = "boss",
 	enemy = "Captain", -- Crane's riot captain, with the riot script on top
-	hpMult = 4.5,
+	hpMult = 7.5, -- (EL 884: was 4.5; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "ShieldBearer", 2 },
 	script = "riot",
 	text = "Beat Crane's riot captain",
@@ -1911,7 +1916,7 @@ local TAKEN_VAULT = {
 local TAKEN_COLLECTOR = {
 	kind = "boss",
 	enemy = "BruteBot", -- the vault's Collector: a Brute Bot with a tractor claw, the collector script on top
-	hpMult = 5,
+	hpMult = 6, -- (EL 884: was 5; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "SparkDrone", 2 },
 	script = "collector",
 	text = "Beat the Collector",
@@ -2343,7 +2348,7 @@ local HALL_RADIANT = {
 	enemy = "Radiant",
 	at = "gateOne",
 	dress = "RadiantMk2", -- the upgraded look (Config.Story.dress), Radiant's flyer brain under it
-	hpMult = 1.2,
+	hpMult = 1.4, -- (EL 884: was 1.2; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "SparkDrone", 2 },
 	script = "radiant2",
 	text = "Beat Radiant Mk II, the first gatekeeper",
@@ -2365,7 +2370,7 @@ local HALL_BULWARK = {
 	enemy = "Bulwark",
 	at = "gateTwo",
 	dress = "BulwarkMk2",
-	hpMult = 0.8,
+	hpMult = 0.9, -- (EL 884: was 0.8; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "ShieldBearer", 2 },
 	script = "bulwark2",
 	text = "Beat Bulwark Mk II, the second gatekeeper",
@@ -2387,7 +2392,7 @@ local HALL_SKYLANCE = {
 	enemy = "Skylance",
 	at = "gateThree",
 	dress = "SkylanceMk2",
-	hpMult = 1.3,
+	hpMult = 1.6, -- (EL 884: was 1.3; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "Interceptor", 2 },
 	script = "skylance2",
 	text = "Beat Skylance Mk II, the last gatekeeper",
@@ -7371,6 +7376,261 @@ return {
 	-- from the step's boss point a lane may carry it. `hurt` is a fraction of the hero's max health. Its own sidestep is
 	-- off (no blinking away mid-combo). Moves and names are DRAFT (Claude's, nate to approve).
 	bossScripts = {
+		-- Act 1's fights (2026-11-23, Everything Left 884; nate: "these boss fights aren't hitting"): the famous fakes
+		-- and the Act 1 bosses on move lists too (Shared.FakeBoss.build), slower to read than Act 2's for new heroes
+		-- (1.3 s+ warnings, a tenth of health a hit at most), every phase with a move that leaves an opening. A
+		-- fake's fight ends at its face crack (Config.Enemies.fakes.crack, half health), so its phase lines sit
+		-- above it. DRAFT move names.
+		-- Radiant, the golden flyer: a sun dive down a lane that grounds it, light bolts on and round you, then a
+		-- flare off its whole body
+		radiant = {
+			phases = { 0.84, 0.67 },
+			first = 3,
+			gap = { 2.6, 2.3, 2 },
+			breakFor = 1.6,
+			afterBreak = 1,
+			arena = 70,
+			moves = { { "dive", "bolts" }, { "bolts", "dive", "cross" }, { "flare", "dive", "bolts" } },
+			attacks = {
+				dive = {
+					id = "GoldenDive",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 60,
+					min = 20,
+					past = 6,
+					width = 9,
+					warn = 1.5,
+					warnFast = 1.2,
+					hurt = 0.1,
+					open = 3,
+				},
+				bolts = {
+					id = "SunBolts",
+					shape = "circles",
+					count = 4,
+					spread = 12,
+					r = 6,
+					warn = 1.6,
+					hurt = 0.08,
+				},
+				cross = {
+					id = "SunCross",
+					shape = "lines",
+					n = 4,
+					around = true,
+					length = 50,
+					width = 7,
+					warn = 1.5,
+					hurt = 0.09,
+				},
+				flare = { id = "GoldenFlare", shape = "ring", r = 15, warn = 1.5, hurt = 0.1, open = 2.6 },
+			},
+			exposed = 1.6,
+		},
+		-- Bulwark, the giant tank: a shield charge that wedges, shield quakes down three lanes, then a stomp
+		bulwark = {
+			phases = { 0.84, 0.67 },
+			first = 3,
+			gap = { 2.8, 2.4, 2.1 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 70,
+			moves = {
+				{ "charge", "quake" },
+				{ "quake", "charge", "rubble" },
+				{ "stomp", "charge", "rubble" },
+			},
+			attacks = {
+				charge = {
+					id = "TowerCharge",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 56,
+					min = 20,
+					past = 6,
+					width = 10,
+					warn = 1.5,
+					warnFast = 1.2,
+					hurt = 0.11,
+					open = 3.2,
+				},
+				quake = {
+					id = "TowerQuake",
+					shape = "lines",
+					n = 3,
+					fan = 30,
+					length = 55,
+					width = 8,
+					warn = 1.6,
+					hurt = 0.09,
+				},
+				rubble = {
+					id = "TowerRubble",
+					shape = "circles",
+					count = 4,
+					spread = 13,
+					r = 7,
+					warn = 1.7,
+					hurt = 0.08,
+				},
+				stomp = { id = "TowerStomp", shape = "ring", r = 17, warn = 1.5, hurt = 0.11, open = 2.8 },
+			},
+			exposed = 1.6,
+		},
+		-- Skylance, the fast spear thrower (half built): a lance dash that sticks, a spear fan, then a cyclone
+		skylance = {
+			phases = { 0.84, 0.67 },
+			first = 3,
+			gap = { 2.4, 2.1, 1.9 },
+			breakFor = 1.6,
+			afterBreak = 1,
+			arena = 70,
+			moves = { { "lance", "fan" }, { "rain", "lance", "fan" }, { "cyclone", "lance", "rain" } },
+			attacks = {
+				lance = {
+					id = "LanceDash",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 64,
+					min = 20,
+					past = 6,
+					width = 8,
+					warn = 1.4,
+					warnFast = 1.1,
+					hurt = 0.1,
+					open = 2.8,
+				},
+				fan = {
+					id = "LanceFan",
+					shape = "lines",
+					n = 3,
+					fan = 22,
+					reach = true,
+					length = 60,
+					min = 22,
+					past = 6,
+					width = 7,
+					warn = 1.4,
+					hurt = 0.08,
+				},
+				rain = {
+					id = "SpearRain",
+					shape = "circles",
+					count = 5,
+					spread = 12,
+					r = 6,
+					warn = 1.5,
+					hurt = 0.08,
+				},
+				cyclone = { id = "Cyclone", shape = "ring", r = 14, warn = 1.4, hurt = 0.1, open = 2.6 },
+			},
+			exposed = 1.6,
+		},
+		-- The Signal's Warden (big, slow, a front shield): a shield ram, a slam down a lane, then a spin
+		warden = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.8, 2.4, 2.1 },
+			breakFor = 1.8,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "SparkDrone", count = 2 },
+			moves = { { "ram", "slam" }, { "slam", "ram", "sparks" }, { "spin", "ram", "sparks" } },
+			attacks = {
+				ram = {
+					id = "WardenRam",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 56,
+					min = 20,
+					past = 6,
+					width = 10,
+					warn = 1.5,
+					warnFast = 1.2,
+					hurt = 0.11,
+					open = 3,
+				},
+				slam = {
+					id = "WardenSlam",
+					shape = "lines",
+					reach = true,
+					length = 60,
+					min = 24,
+					past = 8,
+					width = 9,
+					warn = 1.6,
+					hurt = 0.1,
+					open = 2,
+				},
+				sparks = {
+					id = "WardenSparks",
+					shape = "circles",
+					count = 4,
+					spread = 12,
+					r = 6,
+					warn = 1.6,
+					hurt = 0.08,
+				},
+				spin = { id = "WardenSpin", shape = "ring", r = 15, warn = 1.5, hurt = 0.1, open = 2.6 },
+			},
+			exposed = 1.6,
+		},
+		-- Wanted's hunter captain: a tackle that skids out, a net volley, then a rally shout ring
+		hunter = {
+			phases = { 0.7, 0.4 },
+			first = 3,
+			gap = { 2.6, 2.3, 2 },
+			breakFor = 1.6,
+			afterBreak = 1,
+			arena = 70,
+			drones = { phase = 2, kind = "Interceptor", count = 2 },
+			moves = { { "tackle", "nets" }, { "nets", "tackle", "fan" }, { "shout", "tackle", "nets" } },
+			attacks = {
+				tackle = {
+					id = "HunterTackle",
+					shape = "lines",
+					reach = true,
+					dash = true,
+					length = 56,
+					min = 20,
+					past = 6,
+					width = 9,
+					warn = 1.4,
+					warnFast = 1.1,
+					hurt = 0.1,
+					open = 2.8,
+				},
+				nets = {
+					id = "NetVolley",
+					shape = "circles",
+					count = 4,
+					spread = 12,
+					r = 6,
+					warn = 1.5,
+					hurt = 0.08,
+				},
+				fan = {
+					id = "HunterFan",
+					shape = "lines",
+					n = 3,
+					fan = 24,
+					reach = true,
+					length = 56,
+					min = 22,
+					past = 6,
+					width = 7,
+					warn = 1.4,
+					hurt = 0.08,
+				},
+				shout = { id = "RallyRoar", shape = "ring", r = 15, warn = 1.4, hurt = 0.1, open = 2.6 },
+			},
+			exposed = 1.6,
+		},
 		-- The Archive's Keeper (a Warden): rushes down the aisle and jams in the shelves, then a storm of burning
 		-- pages (cartoon paper and sparks), then a shredder spin
 		keeper = {
@@ -7787,6 +8047,16 @@ return {
 	-- the word over a boss in its opening, by move id (FinisherFx; the prologue's spear and cyclone too). DRAFT
 	openWords = {
 		LanceDash = "STUCK! HIT IT!",
+		-- Act 1's fights (EL 884)
+		GoldenDive = "GROUNDED! HIT IT!",
+		GoldenFlare = "BURNT OUT! HIT IT!",
+		TowerCharge = "WEDGED! HIT IT!",
+		TowerStomp = "OFF BALANCE! HIT IT!",
+		WardenRam = "WEDGED! HIT IT!",
+		WardenSlam = "SHIELD STUCK! HIT IT!",
+		WardenSpin = "DIZZY! HIT IT!",
+		HunterTackle = "SKIDDED OUT! HIT IT!",
+		RallyRoar = "WINDED! HIT IT!",
 		Cyclone = "DIZZY! HIT IT!",
 		ShelfCharge = "JAMMED! HIT IT!",
 		ShredSpin = "DIZZY! HIT IT!",

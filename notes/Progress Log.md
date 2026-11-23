@@ -2,6 +2,7 @@
 
 The full dated lines that used to live in Current Progress.md (moved 2026-11-21 so that file stays under 20 lines). Newest first.
 
+- 2026-11-22 missions lane (Everything Left 304, 254, 255, 308, 309, 310): Act 3 Become One, missions 13-18 (Taken, Uneasy Truce, Guardian Protocol, Hero Hall, The Core, Become One): Vanta unmasked, Hero Hall's Mk II gatekeepers, Lodestar's sacrifice and HQ memorial, Crane's multi-phase stolen-powers finale, both endings, choices 13-18 (save v18). Studio 1400-1426.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
 - 2026-11-22 lane-drizzle (EL 250): Doctor Drizzle, the seventh world boss (DRAFT): rain-cloud machine over the park's Great Lawn, umbrella plinks, flood wave, puddles, rods; meshes, card, marker, Rogues cards uploaded. Studio 1340-1353.
 - Done (Lane B, moved here 2026-11-23): the creator look-alike pieces, orchestral music, FlatFace and the prologue fixes.

@@ -21,6 +21,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
+local BossCinema = require(Shared:WaitForChild("BossCinema"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local ChargeRules = require(Shared:WaitForChild("ChargeRules"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
@@ -79,6 +80,10 @@ CombatClient.BigHit = Signal.new()
 -- lore step 7: a blow that may be a finisher: ("die", typeId, pos, byUserId, enemyId) or ("unmask", 0, pos,
 -- byUserId, enemyId); FinisherFx decides (elites and fakes only)
 CombatClient.Finish = Signal.new()
+-- (2026-11-23, EL 884) Fx.BossFightFx sets this: (enemyId, where) -> is it a boss, is it in its opening (the boss
+-- fights' hit feel: a longer hit stop, more sparks, a flinch and bigger numbers on a boss)
+CombatClient.bossOf = nil :: ((id: number, at: Vector3) -> (boolean, boolean))?
+local bossStopAt = 0
 -- H1: BlockClient sets this (no casting while Block is held)
 CombatClient.blocked = nil :: (() -> boolean)?
 
@@ -632,10 +637,15 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 	local wordDone = false
 	local tick = r.k == K.TICK
 	local heavyRow = row ~= nil and (row.coeff or 0) >= C.heavyCoeff
+	local bossStop = 0
 	for _, h in hits do
 		local pos = EnemyRenderer.position(h[1]) or Vector3.new(h[5], h[6], h[7])
 		local crit = h[3] == 1
 		anyCrit = anyCrit or crit
+		local bossHit, bossOpen = false, false
+		if CombatClient.bossOf and not tick then
+			bossHit, bossOpen = CombatClient.bossOf(h[1], pos)
+		end
 		EnemyRenderer.flash(h[1])
 		if not tick or crit then
 			CombatFx.impact(pos, crit, style, mine, color, fxSet, row and row.id)
@@ -648,10 +658,31 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 			local freeze = if mine and not CameraController.reduceMotion
 				then (if big then C.critPause else C.hitPause)
 				else 0
-			EnemyRenderer.impact(h[1], dir, big, freeze)
-			CombatFx.hitSparks(pos, if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis, color, big)
+			-- (EL 884) a boss flinches like a heavy hit at your big blows (and every blow in its opening), sprays more
+			EnemyRenderer.impact(h[1], dir, big or (bossHit and mine and bossOpen), freeze)
+			local sd = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
+			for _ = 1, if bossHit and (big or bossOpen) then Config.Cinema.boss.hit.sparks else 1 do
+				CombatFx.hitSparks(pos, sd, color, big or bossHit)
+			end
+			if bossHit and mine then
+				local now = os.clock()
+				local stop =
+					BossCinema.hitStop(Config, big, bossOpen, now, bossStopAt, CameraController.reduceMotion)
+				if stop > 0 then
+					bossStopAt = now
+					bossStop = math.max(bossStop, stop)
+				end
+			end
 		end
-		CombatFx.number(pos + Vector3.new(0, 2, 0), h[2], crit, style, mine, h[8])
+		CombatFx.number(
+			pos + Vector3.new(0, 2, 0),
+			h[2],
+			crit,
+			style,
+			mine,
+			h[8],
+			BossCinema.numberScale(Config, bossHit, bossOpen)
+		)
 		if
 			not wordDone
 			and style ~= "Anime"
@@ -671,7 +702,7 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 	end
 	if mine and #hits > 0 then
 		local heavy = heavyRow
-		hitPause(if anyCrit or heavy then C.critPause else C.hitPause)
+		hitPause(math.max(if anyCrit or heavy then C.critPause else C.hitPause, bossStop))
 		-- first-30 (nate 2026-11-20, cinematic): a super's blow or a crit cuts to black and white impact frames
 		if not tick and (anyCrit or heavy or (row and row.slot == "super")) then
 			-- (2026-11-23) your own big blow slows this device a beat (FinisherFx.beat)

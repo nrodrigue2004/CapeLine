@@ -7815,12 +7815,13 @@ function CombatFx.number(
 	crit: boolean,
 	style: string,
 	mine: boolean,
-	flag: number?
+	flag: number?,
+	scale: number? -- (EL 884) a boss's numbers read bigger, more in its opening (Shared.BossCinema.numberScale)
 )
 	if not CombatFx.showNumbers and not flag then
 		return
 	end
-	local size = (if crit then F.numbers.critScale else 1) * (if mine then 1 else 0.7)
+	local size = (if crit then F.numbers.critScale else 1) * (if mine then 1 else 0.7) * (scale or 1)
 	local text = tostring(amount)
 	local color = if crit then CRIT else WHITE
 	if flag == 1 then
