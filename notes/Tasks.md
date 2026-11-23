@@ -420,6 +420,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1522. (Lane B) Lightning (EL 858): in a lightning storm each flash lights the whole city for a moment (not only a white screen), sunlit walls flash cool white; with Reduce flashing on it is much softer; afterwards the exposure is back to normal.
 1523. (Lane B) Wet streets (EL 857): in rain the roads darken and shine (the sky and lit windows show in them) over about 40 s, puddles lie on the road near you (Medium 14, High 28, none on Low) and stay put as you move; the roads dry over about 2 minutes after; no puddle floats or sits on a roof.
 1524. (Lane B) Street lamps (EL 856): after dusk the nearest street lamps pool warm light on the pavement (Medium 6, High 14, none on Low), fading in, moving with you without popping; a bent lamp stays dark; the frame rate at night on Medium stays close to the day's.
+1525. (Lane B) Robux shop (EL 878): open the shop; every tab fills with cards (Exotic weapons with prices, packs, slots, travel styles), no red error on screen; buy nothing, just check owned items show OWNED.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

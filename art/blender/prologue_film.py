@@ -992,8 +992,8 @@ def shot_at(t):
         return look_cam(head("you", t) - FW * 4.5 + SIDE * 3.0 + np.array([0, 0.8, 0]), head("you", t), 36)
     if t < 22.6:  # "Officers?" (the other side of the podium from the first Crane shot, above the front row)
         return look_cam(CR3 + FW * 9.0 - SIDE * 5.5 + np.array([0, 5.2, 0]), head("crane", t), 40)
-    if t < SEGS["A"][1]:  # the run: ride along, side on and a little behind
-        return look_cam(*lead("you", t, 11.0, 5.0, 4.5), 58)
+    if t < SEGS["A"][1]:  # the run: chasing from behind and above, down the street they just ran (always clear)
+        return look_cam(*lead("you", t, -10.0, 2.5, 6.0), 58)
     b0, b1 = SEGS["BH"]
     if t < b1:
         if t < 29.2:  # the kid, and the sign coming loose above
@@ -1006,7 +1006,14 @@ def shot_at(t):
         if t < 35.6:  # over the rogue's shoulder at the man in the way (whichever shoulder sees him)
             hs = head("shover", t)
             hy = head("you", t)
-            return look_cam(pick([hy + np.array(o) for o in ([-3.0, 0.5, 2.6], [3.0, 0.5, 2.6], [-3.0, 0.5, -2.6], [3.0, 0.5, -2.6])], hs), hs, 46)
+            mid = (hs + hy) / 2
+            d = hs - hy
+            d[1] = 0
+            d = d / max(np.linalg.norm(d), 1e-4)
+            sd = np.array([-d[2], 0.0, d[0]])
+            # side on to the two of them, a little behind the rogue and above: both in frame, nothing between
+            cands = [mid - d * 2.0 + sd * k + np.array([0, 3.5, 0]) for k in (9.0, -9.0, 6.0, -6.0)]
+            return look_cam(pick(cands, mid), mid + np.array([0, -0.5, 0]), 50)
         if t < 38.0:  # the flight across the street: from the street's middle, side on to the flight, on whichever
             # side has room (the first cut sat against a tower's glass)
             f = feet("shover", t)
@@ -1031,7 +1038,7 @@ def shot_at(t):
     if t < JUMP_T:  # the wall, from below, as the rogue looks up at the roof
         lk = np.array([ROOFS[0][0], ROOFS[0][1] * 0.55, wall[2] + 2])
         w = np.array(wall, float)
-        return look_cam(pick([w + np.array(o) for o in ([-7.0, 1.4, -10.0], [7.0, 1.4, -10.0], [-7.0, 1.4, 10.0], [7.0, 1.4, 10.0], [-12.0, 2.0, 0.0], [12.0, 2.0, 0.0])], lk), lk, 62)
+        return look_cam(pick([w + np.array(o) for o in ([-20.0, 3.0, -14.0], [20.0, 3.0, -14.0], [-20.0, 3.0, 14.0], [20.0, 3.0, 14.0], [0.0, 3.0, -22.0], [0.0, 3.0, 22.0], [-24.0, 4.0, 0.0], [24.0, 4.0, 0.0])], lk), lk, 62)
     if t < JUMP_T + 2.6:  # the leap: behind and below, up with them
         return look_cam(*follow("you", t, [-9.0, 1.5, 6.0], 1.5, 0.15), 66)
     if t < CHASE_END:  # the chase: side on from over the street, wide enough for Skylance behind
