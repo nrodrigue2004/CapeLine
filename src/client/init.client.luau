@@ -62,6 +62,7 @@ local LitWindows = require(Fx.LitWindows)
 local LampGlow = require(Fx.LampGlow)
 local MissionShots = require(Fx.MissionShots)
 local ArenaDress = require(Fx.ArenaDress)
+local SiteDress = require(Fx.SiteDress)
 local FarSkyline = require(Fx.FarSkyline) -- 2026-11-21: the buildings past the streaming radius
 local WaterSurface = require(Fx.WaterSurface)
 local ImpactFx = require(Fx.ImpactFx) -- 2026-11-19: rams and throws through walls
@@ -240,6 +241,7 @@ LitWindows.init() -- shapes-2: the kit fronts' windows light up after dusk
 LampGlow.init() -- EL 856: the nearest street lamps pool warm light on the pavement after dusk
 MissionShots.init() -- EL 842: a mission opens on a sweeping shot with its card and ends on an orbit
 ArenaDress.init() -- EL 888: barricades, flashing police lamps and sweeping searchlights round a world boss's arena
+SiteDress.init() -- EL 888: Harbour Bridge's lamps and bulb cables, Crane Tower's boards and flags, the plant's sign and floodlights
 FarSkyline.init() -- 2026-11-21: stand-ins for the hub buildings not streamed in, with window bands
 WaterSurface.init() -- shapes-2: pools, ponds and fountains ripple
 ImpactFx.init()

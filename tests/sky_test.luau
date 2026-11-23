@@ -324,4 +324,45 @@ return function(T: any)
 			"started"
 		)
 	end)
+	-- City detail near mission spots (EL 888)
+	test("SiteDress: lamps, cables, boards and flags round the mission sites' permanent pieces", function()
+		local SiteDress = require("../src/shared/SiteDress")
+		local S = Config.Life.sites
+		check(S.lights.low == 0, "Low: no lights")
+		local plan = SiteDress.plan(Config)
+		local by = {}
+		for _, site in plan do
+			by[site.name] = site
+			for _, it in site.items do
+				check(it.sx > 0 and it.sy > 0 and it.sz > 0, site.name .. ": a real size")
+				local d = math.sqrt((it.cx - site.x) ^ 2 + (it.cz - site.z) ^ 2)
+				check(d < S.near - 100, site.name .. ": drawn while near")
+				check(it.kind ~= "sign" or (it.text ~= nil and it.faces ~= nil), "signs carry fixed text")
+				if it.ground then
+					local inside = false
+					for _, c in Config.MapSites.sites[site.name].clear or {} do
+						inside = inside or math.sqrt((it.cx - c.x) ^ 2 + (it.cz - c.z) ^ 2) <= c.r
+					end
+					check(inside, site.name .. ": ground pieces stand on its cleared ground")
+				end
+			end
+		end
+		check(by.bridge and by.tower and by.factory, "all three pieces dressed")
+		local lamps, bulbs = 0, 0
+		for _, it in by.bridge.items do
+			lamps += if it.color == "lamp" then 1 else 0
+			bulbs += if it.color == "bulb" then 1 else 0
+		end
+		check(lamps >= 12 and bulbs >= 40, "lamps down both edges and bulbs on the cables")
+		local src = fs.readFile("src/client/Fx/SiteDress.luau")
+		check(
+			string.find(src, "CanCollide = false", 1, true) ~= nil
+				and string.find(src, "CanQuery = false", 1, true) ~= nil,
+			"never in the way"
+		)
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "SiteDress.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
 end
