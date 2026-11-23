@@ -603,7 +603,7 @@ return {
 			-- just seems so much worse than everything else"; "should we add wall crawling?"): crawl on any wall or
 			-- ceiling, flips that dodge attacks, the best air control and the fastest climb, on top of the double and
 			-- triple jump, the glide and the wall runs
-			text = "Triple jump (5 from level 5), a quicker sprint, crawl walls, wall-run, flip past hits",
+			text = "Crawl walls, triple jump, sprint, flip hits",
 			jump = 55, -- each air jump's upward speed
 			jumpForward = 35,
 			-- air jumps by hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not"; MoveMath.airJumps):
@@ -685,7 +685,7 @@ return {
 				{
 					name = "Triple Jump",
 					choice = { "shadowFlip", "slingshot" }, -- the rank's move: pick one (Config.Move.moves)
-					text = "One more air jump (6 jumps in a row from level 5), quicker flips",
+					text = "One more air jump, quicker flips",
 					set = {
 						{ "mobility.acrobat.up.rankBonus", 1 },
 						{ "mobility.acrobat.jump", 66 },

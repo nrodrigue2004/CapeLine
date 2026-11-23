@@ -61,9 +61,19 @@ local function near(a: number, b: number, tolerance: number, message: string)
 end
 
 local only = process.env.ONLY
+-- SHARD=k/N runs every Nth test from the k-th (k from 1), so the suite can run as N shorter runs (2026-11-23: Lune
+-- 0.8.9's freeze hits the full suite's long run; tests/shards.sh runs them one at a time through tests/run.sh)
+local shardK, shardN = string.match(process.env.SHARD or "", "^(%d+)/(%d+)$")
+local shardAt = 0
 local function test(name: string, fn: () -> ())
 	if only and not string.find(name, only, 1, true) then
 		return
+	end
+	if shardN then
+		shardAt += 1
+		if (shardAt - 1) % tonumber(shardN) :: number + 1 ~= tonumber(shardK) then
+			return
+		end
 	end
 	current = name
 	if process.env.TRACE then
