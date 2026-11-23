@@ -23815,7 +23815,16 @@ end);
 (require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config });
 (require :: any)("./polish_pass7_test")({ test = test, check = check, Config = Config });
 -- level milestones (2026-11-23, levels 25 to 40): ONLY="Milestones"
-(require :: any)("./milestones_test")({ test = test, check = check, Config = Config })
+(require :: any)("./milestones_test")({ test = test, check = check, Config = Config });
+-- the eighth polish pass (2026-11-23, notes/Polish Pass.md "Eighth pass": every story mission at a hero's pace):
+-- ONLY="Polish pass 8" (PACE_REPORT=1 prints the per-mission table)
+(require :: any)("./polish_pass8_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

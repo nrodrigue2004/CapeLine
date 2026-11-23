@@ -2136,6 +2136,15 @@ local function enemyPos(id: number?): { number }?
 	return if e and e.alive then { e.x, e.y, e.z } else nil
 end
 
+-- (polish pass 8) the spot of `list` nearest this member (the list's first when they have no position): a hold's
+-- rings, a break's targets and a carry's people may be done in any order, and the list's order sent a party back
+-- and forth across the pocket (MissionRules.nearest)
+local function nearestTo(run: Run, player: Player, list: { { number } }): { number }?
+	local hero = run.heroes[player]
+	local from = hero and HeroService.position(hero)
+	return MissionRules.nearest(list, from and { from.X, from.Y, from.Z })
+end
+
 stepTarget = function(run: Run, track: Track, player: Player): { number }?
 	local st = track.st
 	if not st or track.done then
@@ -2166,13 +2175,15 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 		end
 		return point
 	elseif k == "hold" and track.points then
-		-- (polish pass) a hold step's marker: the next point still to hold (it had none)
+		-- (polish pass) a hold step's marker: the point still to hold (it had none); (polish pass 8) the nearest one
+		-- to this member, not the list's next (a hold ring counts whoever stands in it, in any order)
+		local left = {}
 		for i, p in track.points do
 			if (track.held[i] or 0) < (st.seconds or 0) then
-				return p
+				table.insert(left, p)
 			end
 		end
-		return nil
+		return nearestTo(run, player, left)
 	elseif k == "reach" then
 		return l.points[st.at]
 	elseif k == "boss" then
@@ -2182,12 +2193,15 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 	elseif k == "warframe" then
 		return l.points.boss
 	elseif k == "break" and not track.train and not st.at then
-		-- (missions QA: the next target still standing, so a break step's marker always leads somewhere)
+		-- (missions QA: the next target still standing, so a break step's marker always leads somewhere; polish pass
+		-- 8: the nearest one standing, as a hold's rings and a carry's people: any order counts)
+		local left = {}
 		for _, h in track.things do
 			if type(h) == "table" and h.maxHp and (h.hp or 0) > 0 and h.pos then
-				return { h.pos.X, h.pos.Y, h.pos.Z }
+				table.insert(left, { h.pos.X, h.pos.Y, h.pos.Z })
 			end
 		end
+		return nearestTo(run, player, left)
 	elseif k == "fake" then
 		return enemyPos(track.fakeId)
 	elseif k == "twin" then
@@ -2212,11 +2226,13 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 		if hero and SiteKit.carrying(hero) then
 			return l.points[st.to or "spawn"]
 		end
+		local left = {}
 		for _, c in track.people or {} do
 			if c.state == "stuck" then
-				return { c.home.X, c.home.Y, c.home.Z }
+				table.insert(left, { c.home.X, c.home.Y, c.home.Z })
 			end
 		end
+		return nearestTo(run, player, left) -- (polish pass 8: the nearest person still to carry)
 	end
 	return nil
 end
@@ -2819,6 +2835,9 @@ nextLeg = function(run: Run)
 		if not (run.layout :: any).onMap then
 			EnemyService.usePocket(run.pocket, run.layout)
 		end
+		-- (polish pass 8) a leg is a custom run like the first one (enterCustom marks that one): without the mark the
+		-- next legs were read as story missions (num 101+), found no stages and ran out at once, paid with no play
+		leg.custom = true
 		run.m = leg
 		run.stage = 1
 		run.stages = #leg.steps
