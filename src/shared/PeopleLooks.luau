@@ -59,6 +59,7 @@ PeopleLooks.SPEAKERS = {
 	primrose = "Primrose",
 	beachcomber = "Beachcomber",
 	thrapp = "Thrapp",
+	conductor = "Conductor",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

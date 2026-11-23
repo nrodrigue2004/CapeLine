@@ -6903,6 +6903,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Last Train (Downtown, 2026-11-23): Mabel Grint, the Conductor
+			conductor = {
+				name = "THE CONDUCTOR",
+				color = { 220, 90, 100 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 20, 30 },
+					skin = { 160, 105, 70 },
+					hair = { 200, 200, 205 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8409,6 +8423,7 @@ return {
 			["Good Neighbour"] = 37, -- side quest chain: The Perfect Street (Suburbs, 2026-11-23)
 			["High Water"] = 38, -- side quest chain: The Low Tide (Coast, 2026-11-23)
 			["Seed Keeper"] = 39, -- side quest chain: The Blue Ribbon (Farmland, 2026-11-23)
+			["Mind The Gap"] = 40, -- side quest chain: The Last Train (Downtown, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
