@@ -524,6 +524,21 @@ local function overClips(body: Body, react: string?)
 			"Waist",
 			NpcRig.animBase(rig, "Waist") * CFrame.Angles(math.rad(8 + 12 * duck), 0, 0)
 		)
+		local scared = NpcAnim.CLIPS.mocapScared
+		if scared then
+			-- (Lane B 2026-11-23) the arms and head on captured fear (CMU 79_73 "scared": hands up by the face,
+			-- peeking side to side), each citizen at its own beat; the duck above stays
+			for joint, ang in NpcAnim.sample("mocapScared", now % scared.dur, gestureScratch) do
+				if joint ~= "Waist" then
+					NpcRig.over(
+						rig,
+						joint,
+						CFrame.Angles(math.rad(ang[1]), math.rad(ang[2]), math.rad(ang[3]))
+					)
+				end
+			end
+			return
+		end
 		NpcRig.over(rig, "Neck", CFrame.Angles(math.rad(-6 - 10 * duck), math.sin(now * 1.7) * 0.25, 0))
 		for _, side in SIDES do
 			local name, sign = side[1], side[2]
