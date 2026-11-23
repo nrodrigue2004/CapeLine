@@ -491,7 +491,7 @@ local LIVE_FAKE = {
 	dmg = 0.7,
 	script = "bulwark", -- (EL 884)
 	news = "unmask", -- the crack goes out on every screen in the server (a news flash for everyone)
-	text = "Crack Bulwark's face live on every screen",
+	text = "Crack Bulwark's face live on camera",
 	villainText = "Crack Bulwark's face for the whole city",
 	radio = {
 		{
@@ -608,7 +608,7 @@ local SAFEHOUSE_TOUR = {
 	points = 3,
 	verb = "Look",
 	text = "Look around your new safehouse",
-	villainText = "Case the safehouse while nobody's looking",
+	villainText = "Case the safehouse while nobody looks",
 	clues = {
 		{
 			who = "patch",
@@ -896,7 +896,7 @@ local WANTED_FAMILY = {
 	kind = "talk",
 	at = "family",
 	who = "parent",
-	text = "Talk to the Spark family hiding in the alley",
+	text = "Talk to the Spark family in the alley",
 	lines = {
 		{ who = "parent", text = "They took our neighbour this morning. A scanner van, then hunters. Gone." },
 		{ who = "parent", text = "My kids both have the Spark. Please. Get us somewhere safe." },
@@ -1415,8 +1415,8 @@ local GROUNDS_DRONE = {
 	enemy = "SparkDrone",
 	hops = 6,
 	speed = 22,
-	text = "Catch the drone carrying the end of the recording",
-	villainText = "Catch the drone before it beams the footage to Crane",
+	text = "Catch the drone with the recording's end",
+	villainText = "Catch the drone before it beams to Crane",
 	radio = {
 		{
 			who = "patch",
@@ -1463,7 +1463,7 @@ local GROUNDS_DRILL = {
 	hpMult = 5.5, -- (EL 884: was 4; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "Interceptor", 2 },
 	script = "drill",
-	text = "Beat the old training robot Crane rewired",
+	text = "Beat Crane's rewired training robot",
 	villainText = "Scrap the old training robot",
 	radio = {
 		{
@@ -1621,8 +1621,8 @@ local CONFESS_DRONE = {
 	enemy = "Interceptor",
 	hops = 6,
 	speed = 22,
-	text = "Catch the drone that recorded Lodestar's confession",
-	villainText = "Catch the drone before Crane gets your leverage",
+	text = "Catch the drone with the confession",
+	villainText = "Catch the drone before Crane gets it",
 	radio = {
 		{
 			who = "patch",
@@ -1885,7 +1885,7 @@ local TAKEN_DRONE = {
 	enemy = "Interceptor",
 	hops = 6,
 	speed = 22,
-	text = "Follow the abduction drone into the vault",
+	text = "Follow the abduction drone to the vault",
 	villainText = "Tail the abduction drone to the cells",
 	radio = {
 		{
@@ -2088,7 +2088,7 @@ local TRUCE_HUNTERS = {
 	kind = "defeat",
 	squads = { { "Interceptor", 2 }, { "ShieldBearer", 1 }, { "BurglarBot", 2 } },
 	at = "contact",
-	text = "Fight off Crane's hunters with the Syndicate",
+	text = "Fight Crane's hunters with the Syndicate",
 	villainText = "Fight off Crane's hunters with the Vigil",
 	radio = {
 		{
@@ -2104,7 +2104,7 @@ local TRUCE_DRONE = {
 	hops = 6,
 	speed = 24,
 	text = "Catch the drone that recorded the truce",
-	villainText = "Catch the drone before Crane hears our terms",
+	villainText = "Catch the drone before Crane hears",
 	radio = {
 		{
 			who = "patch",
@@ -2220,7 +2220,7 @@ local GUARD_STREET = {
 	kind = "defeat",
 	squads = { { "Interceptor", 2 }, { "BurglarBot", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 } },
 	at = "mast",
-	text = "Take the crossroads back from Crane's fakes",
+	text = "Take the crossroads back from the fakes",
 	villainText = "Smash Crane's fakes off our streets",
 	radio = {
 		{
@@ -2238,8 +2238,8 @@ local GUARD_MAST = {
 	at = "mast",
 	waves = { { "Interceptor", 2 }, { "Grappler", 1 }, { "SparkDrone", 2 }, { "Bomber", 1 } },
 	waveGap = 10,
-	text = "Hold the crossroads while the proof goes out",
-	villainText = "Hold the crossroads while the broadcast goes out",
+	text = "Hold the crossroads while proof uploads",
+	villainText = "Hold the crossroads for the broadcast",
 	radio = {
 		{
 			who = "patch",
@@ -2357,7 +2357,7 @@ local HALL_RADIANT = {
 	adds = { "SparkDrone", 2 },
 	script = "radiant2",
 	text = "Beat Radiant Mk II, the first gatekeeper",
-	villainText = "Scrap Radiant Mk II, the first gatekeeper",
+	villainText = "Scrap Radiant Mk II, gatekeeper one",
 	radio = {
 		{
 			who = "patch",
@@ -2378,8 +2378,8 @@ local HALL_BULWARK = {
 	hpMult = 0.9, -- (EL 884: was 0.8; about 40 s+ solo at the mission level, BossCinema.soloSeconds)
 	adds = { "ShieldBearer", 2 },
 	script = "bulwark2",
-	text = "Beat Bulwark Mk II, the second gatekeeper",
-	villainText = "Scrap Bulwark Mk II, the second gatekeeper",
+	text = "Beat Bulwark Mk II, gatekeeper two",
+	villainText = "Scrap Bulwark Mk II, gatekeeper two",
 	radio = {
 		{
 			who = "patch",
@@ -2401,7 +2401,7 @@ local HALL_SKYLANCE = {
 	adds = { "Interceptor", 2 },
 	script = "skylance2",
 	text = "Beat Skylance Mk II, the last gatekeeper",
-	villainText = "Scrap Skylance Mk II, the last gatekeeper",
+	villainText = "Scrap Skylance Mk II, the last gate",
 	radio = {
 		{
 			who = "patch",
@@ -2536,8 +2536,8 @@ local CORE_HOLD = {
 	at = "core",
 	waves = { { "SparkDrone", 2 }, { "Grappler", 1 }, { "Interceptor", 2 } },
 	waveGap = 10,
-	text = "Hold the core's edge while Patch cracks the shield",
-	villainText = "Guard the core's edge while Patch picks the shield",
+	text = "Hold the core's edge while Patch hacks",
+	villainText = "Guard the core's edge for Patch",
 	radio = {
 		{
 			who = "patch",
@@ -3428,6 +3428,10 @@ return {
 					points = 3,
 					hits = 12,
 					list = "relays",
+					-- (polish pass 8: a scanner drone by each relay at the hero's 0.6x damage; the villain's first story
+					-- mission had no robot to fight but the old turrets, the hero's four)
+					guards = { "SparkDrone", 1 },
+					dmg = 0.6,
 					text = "Smash Crane's scanner relays",
 					radio = {
 						{
@@ -3544,7 +3548,7 @@ return {
 						fake = true,
 						hops = 7,
 						speed = 24,
-						text = "Run Radiant down and rip out its data core",
+						text = "Run Radiant down for its data core",
 						radio = {
 							{
 								who = "patch",
@@ -3605,7 +3609,7 @@ return {
 						kind = "defeat",
 						squads = { { "SparkDrone", 3 } },
 						dmg = 0.6,
-						text = "Radiant's drones followed you from the bridge: beat them",
+						text = "Beat Radiant's drones that followed you",
 						radio = {
 							{
 								who = "patch",
@@ -3620,7 +3624,7 @@ return {
 						kind = "defeat",
 						squads = { { "BurglarBot", 2 }, { "SparkDrone", 1 } },
 						dmg = 0.6,
-						text = "The cash van's tracker led guards here: beat them",
+						text = "Beat the guards the van's tracker led in",
 						radio = {
 							{
 								who = "patch",
@@ -3700,7 +3704,7 @@ return {
 						kind = "defeat",
 						squads = { { "BurglarBot", 4 }, { "SparkDrone", 2 } },
 						at = "top", -- on the tower's deck, where the party stands
-						text = "Testing her tipped off the guards: beat them",
+						text = "Beat the guards her test tipped off",
 						radio = {
 							{
 								who = "patch",
@@ -3785,7 +3789,7 @@ return {
 						kind = "defeat",
 						squads = { { "BurglarBot", 2 }, { "SparkDrone", 2 } },
 						dmg = 0.6,
-						text = "Crane's guards hunt the ransom crew: beat them",
+						text = "Beat Crane's guards hunting the crew",
 						radio = {
 							{
 								who = "patch",
@@ -4007,7 +4011,7 @@ return {
 					at = "relay",
 					waves = { { "SparkDrone", 2 }, { "Grappler", 1 }, { "Bomber", 1 } },
 					waveGap = 11,
-					text = "Protect Patch's relay while it decrypts the file",
+					text = "Guard Patch's relay while it decrypts",
 					radio = {
 						{
 							who = "patch",
@@ -4043,7 +4047,7 @@ return {
 					seconds = 2,
 					verb = "Rifle through",
 					object = "Records stack",
-					text = "Rifle the stacks for anything worth leverage",
+					text = "Rifle the stacks for leverage",
 					clues = {
 						{ who = "chairman", text = "Crane's tax files. Cute, but not why you're there." },
 						{
@@ -4064,7 +4068,7 @@ return {
 					seconds = 3,
 					verb = "Copy",
 					object = "Archive drive",
-					text = "Copy June's file onto the archive's drives",
+					text = "Copy June's file onto the archive drives",
 					waves = { { "SparkDrone", 2 }, { "Bomber", 1 } },
 					waveGap = 15,
 					clues = {
@@ -4103,7 +4107,7 @@ return {
 					seconds = 2,
 					verb = "Play",
 					object = "Hologram projector",
-					text = "Follow the hologram replays through the ruins",
+					text = "Follow the hologram replays in the ruins",
 					waves = { { "SparkDrone", 2 }, { "Swarmer", 4 } },
 					waveGap = 18,
 					clues = {
@@ -4138,7 +4142,7 @@ return {
 					seconds = 2,
 					verb = "Crack",
 					object = "Old Vigil locker",
-					text = "Crack the old Vigil lockers for Spark tech",
+					text = "Crack the Vigil lockers for Spark tech",
 					waves = { { "SparkDrone", 2 }, { "Swarmer", 4 } },
 					waveGap = 18,
 					clues = {
@@ -4170,7 +4174,7 @@ return {
 						at = "ring",
 						waves = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
 						waveGap = 11,
-						text = "Guard the projector while Patch saves June's record",
+						text = "Guard the projector while Patch saves it",
 						radio = {
 							{
 								who = "patch",
@@ -4184,7 +4188,7 @@ return {
 						points = 1,
 						hits = 20,
 						guards = { "BurglarBot", 2 },
-						text = "Smash the projector core to stop its robots",
+						text = "Smash the projector core to stop robots",
 						radio = {
 							{
 								who = "patch",
@@ -4201,7 +4205,7 @@ return {
 						seconds = 2,
 						verb = "Load",
 						object = "Spark tech crate",
-						text = "Load the old Spark tech for the Syndicate",
+						text = "Load the Spark tech for the Syndicate",
 						waves = { { "SparkDrone", 2 } },
 						waveGap = 16,
 						clues = {
@@ -4215,7 +4219,7 @@ return {
 						list = "tech",
 						points = 3,
 						hits = 8,
-						text = "Wreck the old Spark tech so Crane can't have it",
+						text = "Wreck the Spark tech so Crane can't",
 						radio = {
 							{
 								who = "patch",
@@ -4283,7 +4287,7 @@ return {
 					kind = "defeat",
 					squads = { { "Interceptor", 2 }, { "Grappler", 1 }, { "Bomber", 1 } },
 					at = "memorial",
-					text = "Run off the hunters. Nobody takes your leverage",
+					text = "Run off the hunters after your leverage",
 					radio = {
 						{
 							who = "chairman",
@@ -4298,7 +4302,7 @@ return {
 					seconds = 1.5,
 					verb = "Pull",
 					object = "Hunter scanner log",
-					text = "Pull the scanner logs out of the wrecked hunters",
+					text = "Pull scanner logs from wrecked hunters",
 					clues = {
 						{ who = "chairman", text = "A scanner log. Crane's hunting routes. Useful." },
 						{ who = "chairman", text = "Two. Every Spark they're watching, on one list." },
@@ -4408,7 +4412,7 @@ return {
 						seconds = 2,
 						verb = "Search",
 						object = "Crane's office",
-						text = "Raid Crane's empty office during the broadcast",
+						text = "Raid Crane's office during the broadcast",
 						waves = { { "BurglarBot", 2 } },
 						waveGap = 16,
 						clues = {
@@ -4429,7 +4433,7 @@ return {
 						points = 1,
 						hits = 24,
 						guards = { "ShieldBearer", 2 },
-						text = "Break our captured member out of the hunters' cage",
+						text = "Free our member from the hunters' cage",
 						radio = {
 							{
 								who = "chairman",
@@ -4519,7 +4523,7 @@ return {
 						at = "exit",
 						waves = { { "SparkDrone", 2 }, { "Grappler", 1 } },
 						waveGap = 10,
-						text = "Hold the vault door while the freed Sparks run",
+						text = "Hold the vault door for the freed Sparks",
 						radio = {
 							{
 								who = "patch",
@@ -4532,7 +4536,7 @@ return {
 						list = "racks",
 						points = 3,
 						hits = 10,
-						text = "Smash the Spark cell racks so the Sparks fly home",
+						text = "Smash the Spark cell racks to free them",
 						radio = {
 							{
 								who = "patch",
@@ -4549,7 +4553,7 @@ return {
 						seconds = 2,
 						verb = "Load",
 						object = "Spark cell crate",
-						text = "Load the Spark cells into the getaway van",
+						text = "Load the Spark cells into the van",
 						waves = { { "SparkDrone", 2 } },
 						waveGap = 14,
 						clues = {
@@ -4564,7 +4568,7 @@ return {
 						points = 1,
 						hits = 24,
 						guards = { "ShieldBearer", 2 },
-						text = "Break our own people out of the holding pen",
+						text = "Break our people out of the holding pen",
 						radio = {
 							{
 								who = "chairman",
@@ -4584,7 +4588,8 @@ return {
 			layout = "rooftops",
 			minutes = 12,
 			loot = "story",
-			renown = 900,
+			-- (polish pass 8: its first-clear 900 Renown went to Hero Hall: this is Act 3's shortest mission, mostly
+			-- talk and one fight, and the three-gatekeeper mission paid no extra)
 			blurb = "Neither side can beat Crane alone. A truce on the rooftops.",
 			hero = {
 				TRUCE_OPEN,
@@ -4643,7 +4648,7 @@ return {
 					seconds = 1.5,
 					verb = "Sweep",
 					object = "Rooftop vent",
-					text = "Sweep the roofs for Crane's listening bugs",
+					text = "Sweep the roofs for Crane's bugs",
 					clues = {
 						{ who = "chairman", text = "A Crane bug in the vent. Crush it. Quietly." },
 						{
@@ -4659,7 +4664,7 @@ return {
 					kind = "talk",
 					at = "vantaAt",
 					who = "vanta",
-					text = "Take your orders from Duchess Vanta, face to face",
+					text = "Take your orders from Duchess Vanta",
 					lines = {
 						{
 							who = "vanta",
@@ -4685,7 +4690,7 @@ return {
 						kind = "defeat",
 						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
 						dmg = 0.6,
-						text = "Collector drones followed the freed Sparks: beat them",
+						text = "Beat the Collector drones that followed",
 						radio = {
 							{
 								who = "patch",
@@ -4699,7 +4704,7 @@ return {
 						kind = "defeat",
 						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
 						dmg = 0.6,
-						text = "Crane's collectors want their Spark cells back: beat them",
+						text = "Beat the collectors after our cells",
 						radio = {
 							{
 								who = "chairman",
@@ -4733,7 +4738,7 @@ return {
 					seconds = 2,
 					verb = "Plant",
 					object = "Broadcast relay",
-					text = "Plant Patch's proof uploaders on the street relays",
+					text = "Plant proof uploaders on street relays",
 					waves = { { "Interceptor", 2 }, { "BurglarBot", 1 } },
 					waveGap = 15,
 					clues = {
@@ -4763,7 +4768,7 @@ return {
 					seconds = 2,
 					verb = "Splice",
 					object = "Broadcast relay",
-					text = "Splice the Syndicate's mark into the street relays",
+					text = "Splice our mark into the street relays",
 					waves = { { "Interceptor", 2 }, { "BurglarBot", 1 } },
 					waveGap = 15,
 					clues = {
@@ -4861,6 +4866,7 @@ return {
 			layout = "arena",
 			minutes = 14,
 			loot = "story",
+			renown = 900, -- (polish pass 8: was Uneasy Truce's, the longer fight pays it)
 			blurb = "Storm the tower. Radiant, Bulwark and Skylance guard the doors.",
 			hero = {
 				HALL_OPEN,
@@ -4872,7 +4878,7 @@ return {
 					to = "exit",
 					waves = { { "SparkDrone", 2 } },
 					waveGap = 16,
-					text = "Get the Hall's staff out before the next door",
+					text = "Get the Hall's staff out to safety",
 					radio = {
 						{
 							who = "patch",
@@ -4955,7 +4961,7 @@ return {
 						seconds = 4,
 						verb = "Reprogram",
 						object = "Skylance's core",
-						text = "Reprogram Skylance to work for the Syndicate",
+						text = "Reprogram Skylance for the Syndicate",
 						clues = {
 							{
 								who = "patch",
@@ -5054,7 +5060,7 @@ return {
 						seconds = 2,
 						verb = "Take",
 						object = "Lodestar's star emblem",
-						text = "Take Lodestar's star emblem to remember him",
+						text = "Take Lodestar's star emblem",
 						clues = { { who = "patch", text = "It's still warm. Like he's still holding it." } },
 					},
 					{
@@ -5114,7 +5120,7 @@ return {
 					to = "exit",
 					waves = { { "SparkDrone", 2 } },
 					waveGap = 14,
-					text = "Carry the last captured Sparks off the summit",
+					text = "Carry the last Sparks off the summit",
 					radio = {
 						{
 							who = "patch",
@@ -5137,7 +5143,7 @@ return {
 					seconds = 2,
 					verb = "Hack",
 					object = "Tower console",
-					text = "Lock Crane Tower's systems to the Syndicate",
+					text = "Lock Crane Tower's systems to us",
 					waves = { { "SparkDrone", 2 } },
 					waveGap = 14,
 					clues = {

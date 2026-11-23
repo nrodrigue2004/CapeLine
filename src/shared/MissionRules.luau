@@ -279,4 +279,20 @@ function MissionRules.stalled(F: any, kind: string?, quietFor: number): boolean
 	return quietFor >= F.stall
 end
 
+-- (polish pass 8) The spot of `list` ({x, y, z} each) nearest `from` (flat distance): the next marker of a step that may be done in any order (hold rings, break targets,
+-- people to carry). No `from`: the list's first. Empty: nil
+function MissionRules.nearest(list: { { number } }, from: { number }?): { number }?
+	if not from then
+		return list[1]
+	end
+	local best, bestD = nil, math.huge
+	for _, p in list do
+		local d = (p[1] - from[1]) ^ 2 + (p[3] - from[3]) ^ 2
+		if d < bestD then
+			best, bestD = p, d
+		end
+	end
+	return best
+end
+
 return MissionRules

@@ -199,6 +199,10 @@ return {
 		epicChance = 0.2, -- "Rare or better": 1 in 5 is Epic
 		titleWord = "Bane of",
 		adds = 4,
+		-- (polish pass 8) the Showdown's nemesis on top of hpMult: at 2x a Brute Bot it fell in 13 to 17 s solo
+		-- (BossCinema.soloSeconds), a third of every story boss (40 to 100 s); x3 puts it at about 52 s at level 8, 44 at
+		-- 15, 41 at 20 (37 at 30). Encounters in the city keep hpMult alone
+		hpMult = 3,
 	},
 	-- the comic panel taunt before it drops in
 	panelTime = 3.5,

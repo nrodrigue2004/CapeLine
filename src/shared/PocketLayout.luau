@@ -215,7 +215,9 @@ function BUILD.factory(l: Layout)
 		add(l, "film", q[1], 0.5, q[2])
 	end
 	-- the charges' places on the line (the hero's branch)
-	for _, q in { { 6, 20 }, { -6, -60 }, { 6, -120 } } do
+	-- (polish pass 8: from the copier core's end, where the choice is made, back up the line; they started at the
+	-- far end, 300 studs of walking, now 160)
+	for _, q in { { 6, -120 }, { -6, -60 }, { 6, 20 } } do
 		add(l, "charges", q[1], 0.5, q[2])
 	end
 	-- the alarm boxes on the walls
@@ -259,7 +261,8 @@ function BUILD.tower(l: Layout)
 	box(l, "glow", 30, h + 7.5, 0, 3, 1, 3, "foundryGlow")
 	point(l, "relay", 26, h + 2.5, 0)
 	-- missions lane: the scanner beacons round the tower's foot (knocked out or jammed before the climb)
-	for _, b in { { 34, -34 }, { -34, -34 }, { 0, 44 } } do
+	-- (polish pass 8: the one on the spawn's side first; 360 studs of walking round the tower, now 280)
+	for _, b in { { 0, 44 }, { 34, -34 }, { -34, -34 } } do
 		add(l, "beacons", b[1], 0.5, b[2])
 		box(l, "prop", b[1], 3, b[2], 2, 6, 2, "steel")
 		box(l, "glow", b[1], 6.5, b[2], 2.4, 1, 2.4, "beaconGlow")
@@ -296,7 +299,9 @@ function BUILD.rooftops(l: Layout)
 	-- the roofs round it (`bugs`)
 	point(l, "lodestar", c[1] - 12, c[2], c[3] + 8)
 	point(l, "vantaAt", c[1] + 12, c[2], c[3] - 8)
-	for _, i in { 12, 14, 18 } do
+	-- (polish pass 8: in walking order from the spawn, the near roof first; the first bug was on the far side of the
+	-- meeting roof, 490 studs of roof hopping with nothing to fight, now about 310)
+	for _, i in { 14, 18, 12 } do
 		add(l, "bugs", roofs[i][1] + 8, roofs[i][2], roofs[i][3] + 8)
 	end
 	point(l, "spawn", 0, 3, 180)
@@ -703,7 +708,8 @@ function BUILD.archive(l: Layout, _Config: any)
 	box(l, "glow", 0, 30, 108, 26, 1.2, 0.4, "beaconGlow", deco)
 	point(l, "vault", 0, 0.5, 116)
 	point(l, "door", 0, 0.5, 118)
-	for _, q in { { -60, 150 }, { 60, 140 }, { -20, 128 } } do
+	-- (polish pass 8: in walking order from the spawn, the nearest first; 265 studs of walking, now 207)
+	for _, q in { { -20, 128 }, { -60, 150 }, { 60, 140 } } do
 		add(l, "scanners", q[1], 0.5, q[2])
 		box(l, "prop", q[1], 4, q[2] + 3, 2, 8, 2, "steel", deco)
 		box(l, "glow", q[1], 8.6, q[2] + 3, 2.4, 1, 2.4, "relicRed", deco)
@@ -724,10 +730,13 @@ function BUILD.archive(l: Layout, _Config: any)
 			box(l, "building", k * x, 9, 30, 4, 18, 120, "wood")
 		end
 	end
-	for _, q in { { -125, 40 }, { 125, -10 }, { -155, 70 } } do
+	-- (polish pass 8: the stacks in the west wing and the drives in the east, each in walking order from where the
+	-- step before ends; they were spread over both wings, a 680-stud zig-zag through the shelves, the longest quiet
+	-- walk in Act 2)
+	for _, q in { { -125, 70 }, { -155, 40 }, { -125, -10 } } do
 		add(l, "stacks", q[1], 0.5, q[2])
 	end
-	for _, q in { { 155, 60 }, { -125, -10 }, { 125, 80 } } do
+	for _, q in { { 125, 80 }, { 155, 40 }, { 125, -10 } } do
 		add(l, "drives", q[1], 0.5, q[2])
 	end
 	-- the back hall: filing cabinets along its back wall and a sealed records cage
@@ -777,11 +786,13 @@ function BUILD.grounds(l: Layout, _Config: any)
 	box(l, "prop", 50, 1.5, -92, 10, 3, 6, "concrete", deco)
 	box(l, "glow", 50, 6, -92, 6, 4, 1, "beaconGlow", deco)
 	-- the Syndicate's caches and the old Spark tech: crates and battered cases
-	for _, q in { { -120, 60 }, { 130, -40 }, { -150, -120 } } do
+	-- (polish pass 8: the caches down the west side, in walking order from the gate, and the old Spark tech down the
+	-- east side, from the ring; each set was spread over the whole grounds, 640 studs of walking, now about 320)
+	for _, q in { { -120, 60 }, { -135, -30 }, { -150, -120 } } do
 		add(l, "caches", q[1], 0.5, q[2])
 		box(l, "prop", q[1] + 5, 2, q[2], 4, 4, 4, "wood", deco)
 	end
-	for _, q in { { 110, 80 }, { -110, -50 }, { 130, -140 } } do
+	for _, q in { { 110, 80 }, { 125, -40 }, { 130, -140 } } do
 		add(l, "tech", q[1], 0.5, q[2])
 		box(l, "glow", q[1] - 5, 1.5, q[2], 3, 3, 3, "sparkGlow", deco)
 	end
@@ -1810,12 +1821,16 @@ function BUILD.vault(l: Layout, _Config: any)
 	for _, q in { { -55, 60 }, { 55, 0 }, { -115, 10 } } do
 		add(l, "racks", q[1], 0.5, q[2])
 	end
-	for _, q in { { 115, 70 }, { -155, -10 }, { 30, 90 } } do
+	-- (polish pass 8: the crates in walking order from the vault door and the last one on the east side; it stood in
+	-- the far west corner, 280 studs across the racks from the others)
+	for _, q in { { 30, 90 }, { 115, 70 }, { 155, -10 } } do
 		add(l, "loads", q[1], 0.5, q[2])
 		box(l, "prop", q[1] + 5, 2, q[2], 4, 4, 4, "steel", deco)
 	end
 	-- the prisoners' pods: glass tubes in the aisles
-	for _, q in { { -100, 70 }, { 100, 20 }, { -40, -10 } } do
+	-- (polish pass 8: the pods at the aisles' near ends, nearer the exit pad they are carried to; 870 studs of
+	-- carrying there and back, now about 660)
+	for _, q in { { -100, 70 }, { 100, 70 }, { -40, 60 } } do
 		add(l, "pods", q[1], 0.5, q[2])
 		box(
 			l,
@@ -1876,12 +1891,16 @@ function BUILD.core(l: Layout, _Config: any)
 		box(l, "glow", q[1], 40.5, q[2], 9, 1, 9, "sparkGlow", deco)
 		add(l, "conduits", q[1] * 0.72, 0.5, q[2] * 0.72)
 	end
-	for _, q in { { 90, 40 }, { -90, 40 }, { 30, -110 } } do
+	-- (polish pass 8: the taps along the east conduit's side, in walking order from the lifts, all past the fight's
+	-- 85-stud open floor; they were spread over three sides, 530 studs of walking, now about 270)
+	for _, q in { { 90, 60 }, { 110, 0 }, { 90, -60 } } do
 		add(l, "taps", q[1], 0.5, q[2])
 		box(l, "prop", q[1], 2, q[2] - 4, 3, 4, 3, "steel", deco)
 	end
 	-- the machines the last captives are strapped to, the tower's consoles
-	for _, q in { { -120, -40 }, { 120, -40 }, { 0, -140 } } do
+	-- (polish pass 8: the machines on the near half of the summit, past the fight's 85-stud open floor; carried to the
+	-- exit pad from the far side it was 1,480 studs there and back, the longest quiet carry in the story, now 700)
+	for _, q in { { -110, 70 }, { 110, 70 }, { -60, 100 } } do
 		add(l, "captives", q[1], 0.5, q[2])
 		box(l, "prop", q[1], 5, q[2] - 6, 8, 10, 3, "steel", deco)
 		box(l, "glow", q[1], 9, q[2] - 4.4, 6, 1, 0.4, "sparkGlow", deco)

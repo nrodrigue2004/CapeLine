@@ -247,3 +247,62 @@ The sim, median hours to each level (after #20): level 5 and 10 inside the first
 Left for nate (content, not polish): after level 25 the next unlock is 30, then 40 (about 28 hours apart in the sim); weapon mastery, HQ levels, Heroic and side quests fill it, but no level line names them. A new unlock in the 30s would be a feature.
 
 For the HUD and toasts lane (not touched here): LootDrop now carries `better = true` when the drop beats the worn piece (State passes it to the "loot" toast as `data.better`), and a new kind "replaced" (a full stash gave up its weakest piece for this one: `data.dust` is that piece's Dust). Suggested toast lines: "BETTER than your <slot>!" on better drops, and "Stash full: your weakest piece became N Dust" on "replaced" (today it shows as a plain drop).
+
+## Eighth pass (2026-11-23)
+
+Same why (nate: "missions glitchy", "lacks so much polish"; pillars: no boring downtime, every action satisfying, the first 30 minutes fun with no tutorial): every story mission one by one (Acts 1 to 3), both task forces and the Nemesis Showdown, no new features and no story rewrites. The missions walker teleports and kills a robot a tick, so it proves a mission ends but not how it plays: `tests/polish_pass8_test.luau` adds a paced walk on the same real MissionService and StoryService: the party runs (Config.Move.run 20 studs/s, x1.3 for walls; a chase at the sprint), robots close in and fall to a level's Zap Bolt x1.5 for skills (x members) against Formulas.enemyHealth with the step's and party's health, prompts are held their seconds, people carried at 0.8 speed, choice cards read 4 s. Each tick is a fight (a step robot within 40 studs, a target being hit), a scene (camera beat, talk lines, choice card) or downtime. `ONLY="Polish pass 8"` runs the tests; `PACE_REPORT=1` prints the table below. The model's fights are quicker than a real new hero's (no dodging, no misses), so lengths read short (real play about 2x); the walks and the quiet stretches are what it measures. Studio checks 1950-1962.
+
+Per mission (after the fixes; "before" is the same model on the base branch where a fix moved it):
+
+| Mission | Length hero solo / squad of 3 (villain) | Longest downtime before -> after | Step kinds (hero / villain where they differ) | Issues found | Fixes |
+|---|---|---|---|---|---|
+| Safehouse | 110 / 109 s (134 / 122 s) | 13/11 s | scene, defeat / break, reach, talk, reach, scene, choice, scene, find | Villain side: only the old turrets to fight in the first story mission (3 robots to the hero's 7); the door reach is 14 studs from the talk spot (done at once) | #21 a drone at each relay; first hit 18 s (hero), 19 s (villain) |
+| Framed | 160 / 145 s (153 / 129 s) | 12/6 s | talk, scene, hold / break, fake, find, scene, choice, branch, scene | - | #1 |
+| TheCopy | 105 / 105 s (105 / 105 s) | 12/12 s | talk, find, scene, branch, twin, choice, scene | Shortest of the story (105 s) and the only Act 1 mission with no gear: matches | #1 |
+| TheSignal | 139 / 127 s (137 / 127 s) | 21/21 -> 15/15 s | find, reach, scene, choice, branch, hold, boss, find, scene | Beacons walked round the tower the long way (360 studs) | #13 |
+| Live | 187 / 168 s (195 / 165 s) | 16/10 s | talk, branch, hold / break, scene, fake, scene, warframe, choice, scene | Hold rings marked in list order across the plaza | #14 |
+| MostWanted | 138 / 129 s (117 / 101 s) | 14/5 s | scene, talk, carry / break, find, choice, branch, boss, scene | Carry marker in list order | #16 |
+| TheLine | 150 / 142 s (131 / 116 s) | 20/16 -> 17/17 s | scene, find, find / break, fake, find, scene, choice, branch, scene | Charges started at the line's far end (300 studs); find, find back to back (the plot's order) | #12 |
+| TheArchive | 183 / 175 s (181 / 163 s) | 63/50 -> 35/21 s | scene, find, find / break, find, scene, hold / find, boss, scene, choice, scene | The stacks and drives zig-zagged across both wings (680 and 710 studs): the longest quiet walk in Act 2 (63 s); scanners out of order | #2 #3 #4 |
+| OldGrounds | 174 / 165 s (172 / 163 s) | 47/38 -> 18/16 s | scene, defeat, find, chase, scene, boss, choice, branch, scene | Caches and the Spark tech spread over the whole grounds (640 and 650 studs); 47 s quiet (hero) | #8 #9 |
+| Confession | 137 / 136 s (107 / 105 s) | 13/21 s | scene, talk, scene, hold / defeat, carry / find, chase, choice, scene | Carry marker in list order | #16 |
+| StolenLight | 132 / 117 s (153 / 135 s) | 14/14 s | scene, carry / talk, choice, branch, boss, scene, scene | - | #1 #16 |
+| Taken | 170 / 163 s (155 / 146 s) | 28/28 -> 15/17 s | scene, chase, carry / find, scene, choice, branch, boss, scene | Pods carried 870 studs there and back; one cell crate in the far corner | #6 #7 #15 |
+| UneasyTruce | 125 / 123 s (125 / 123 s) | 11/30 -> 11/23 s | scene, branch, talk / find, scene, scene, talk, choice, defeat, chase, scene | Bug sweep started on the far roof (490 studs); 900 first-clear Renown on Act 3's shortest, least-fought mission; first hero fight at 99 s (talk-heavy by design, left) | #11 #20 |
+| GuardianProtocol | 160 / 157 s (153 / 151 s) | 14/15 s | scene, defeat, choice, branch, find, hold, scene | find, find for one villain pick (the branch's own step) | #1 |
+| HeroHall | 164 / 150 s (153 / 133 s) | 16/11 s | scene, boss, carry / find, boss, boss, choice, branch, scene | Three gatekeepers and no first-clear Renown | #20 |
+| TheCore | 189 / 173 s (164 / 160 s) | 9/10 -> 8/9 s | scene, break / find, defeat, hold, scene, scene, scene, choice, branch, scene | Taps spread over three sides (530 studs) | #5 #15 |
+| BecomeOne | 169 / 160 s (175 / 165 s) | 34/16 -> 15/15 s | scene, carry / find, boss, scene, choice, scene, scene | Captives carried 1,480 studs there and back: the longest quiet carry (34 s) | #4 |
+| TF LongNight | 275 / 230 s | 20 s | 5 legs: hold+break, defeat+reach+defeat, reach+chase, reach+boss, warframe | Legs 2 to 5 never played (paid, then ran out at once); the foreman 116 s solo at level 12 | #17 #18 |
+| TF Heist | 199 / 163 s | 17 s | legs: reach+chase, break+hold, reach+boss, ... | The same leg bug; the same foreman | #17 #18 |
+| Showdown | 33 / 26 s | 3 s | defeat, boss | The nemesis fell in 13 to 17 s solo, a third of any story boss | #19 |
+
+Act curve (the model's robots per mission, solo: robots spawned, and their health in seconds of one hero's damage, bosses apart): Act 1 3 to 16 robots (2 to 21 s), its fakes 41 to 47 s to crack; Act 2 5 to 25 (5 to 18 s), bosses 21 s and Skylance's fake 42 s; Act 3 6 to 23 (6 to 23 s), bosses 22 s each (Hero Hall's three 64 s), Crane 37 s. No spike: the Old Grounds' 25 robots are Swarmers (18 s of health, inside its neighbours' 11 to 18); every story boss sits in Boss cinema's 40 to 100 s solo band (BossCinema.soloSeconds, already pinned). The outliers were outside the story: the task forces' foreman (116 s) and the Showdown's nemesis (13 to 17 s).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | 53 tracker lines ran 41 to 62 characters (the phone's tracker cut them): "Radiant's drones followed you from the bridge: beat them". | Each one tightened to 40 or fewer, the meaning and the target kept ("Beat Radiant's drones that followed you"); every step of both sides, branches and task force steps pinned. | #1 |
+| 2 | The Archive's stacks (Search the stacks) zig-zagged across both wings through the shelves: 680 studs with nothing to fight, the longest quiet walk in Act 2 (63 s). | All three in the west wing, in walking order (PocketLayout archive). | #0 #2-#13 |
+| 3 | The Archive's drives (the villain's copy step, 710 studs) the same. | All three in the east wing, in order from the console. | #2-#13 |
+| 4 | Become One: the last captives were carried from the summit's far side, 1,480 studs there and back (34 s quiet). | Their machines on the near half, past Crane's 85-stud floor: 700. | #2-#13 |
+| 5 | The Core: the Syndicate's taps on three sides (530 studs). | Along the east conduit, in walking order: 270. | #2-#13 |
+| 6 | Taken: the pods carried 870 studs there and back. | At the aisles' near ends: 660. | #2-#13 |
+| 7 | Taken: a Spark cell crate in the far west corner, 280 studs from the other two. | On the east side, in walking order (610 -> 230). | #2-#13 |
+| 8 | The Old Grounds' caches spread over the whole grounds (640 studs; 47 s quiet). | Down the west side from the gate: 320. | #2-#13 |
+| 9 | The old Spark tech (the villain's branch, 650 studs). | Down the east side from the ring: 370. | #2-#13 |
+| 10 | Uneasy Truce: the bug sweep (no robots) started on the far side of the meeting roof (490 studs of roof hopping, 30 s quiet). | Near roof first: 310. | #2-#13 |
+| 11 | The Archive's scanners out of walking order (265 studs, best 190). | Nearest first. | #2-#13 |
+| 12 | The Line's charges started at the line's far end (300, best 163). | From the copier core's end, where the choice is made. | #2-#13 |
+| 13 | The Signal's beacons round the tower the long way (360, best 280). | The spawn's side first. | #2-#13 |
+| 14 | A hold step's marker led to its rings in list order, though any ring counts (Live's cameras, Framed's people: back and forth across the plaza). | The nearest ring left (`MissionRules.nearest`, `MissionService` stepTarget). | #14-#16 |
+| 15 | A break step's marker the same (The Core's conduits, Taken's racks). | The nearest target standing. | #14-#16 |
+| 16 | A carry step's marker the same (Most Wanted, Confession, Stolen Light, Taken, Hero Hall). | The nearest person still to carry. | #14-#16 |
+| 17 | Task forces: from leg 2 on every leg was read as a story mission (nextLeg dropped enterCustom's `custom` mark), found no stages and ended at once: a squad got 4 legs of pay and the comic panels with no play (Meridian's Long Night: 118 s, The Margrave's Heist: 27 s). | nextLeg marks each leg custom; all 5 legs play (275 s and 199 s at the pace). | #0 #17 |
+| 18 | The task forces' foreman (NullSentinel x10) took 116 s solo at the floor level, past every story boss's 100 s top. | x8 (93 s). | #18 #19 |
+| 19 | The Showdown's nemesis (2x a Brute Bot) fell in 13 to 17 s solo, a third of a story boss, at the end of a three-encounter hunt. | `Config.Nemesis.showdown.hpMult` 3 on top (about 52 s at level 8, 44 at 15, 41 at 20); city encounters unchanged. | #18 #19 |
+| 20 | Uneasy Truce, Act 3's shortest and least-fought mission (125 s, one fight), paid 900 first-clear Renown; Hero Hall (three gatekeepers, 164 s) paid none. | The 900 moves to Hero Hall; the story's total (4,100) is kept. | #20 |
+| 21 | The villain's first story mission had no robot to fight but the old turrets (3 robots to the hero's 7). | A scanner drone by each relay at the hero's 0.6x damage. | #21 |
+
+Checked and fine (no change): the first story mission lands its first hit 18 s (hero) and 19 s (villain) after the trip in (under 30 s, pinned); no mission has three steps of one kind in a row or only fight steps (back-to-back finds in The Line, the Archive and one Guardian Protocol villain pick, and Hero Hall's boss, boss, are the plot's own order); every hold ring, carry person and pad is made when its step starts and every located step sends a marker (Mission QA); nothing in a mission needs a keyboard (prompts are ProximityPrompts with touch, the choice card, SKIP AHEAD and LEAVE are buttons; Mission QA's mobility walks); robot levels are the mission level for every robot (Heroic the bonus); a squad of 3's lengths are within 20% of solo (party health scaling holds); rewards otherwise follow length (The Copy, the shortest, is the only Act 1 mission without gear; finales pay storyFinale).
+
+Left as found: Uneasy Truce's hero side is talk, two camera beats and a talk before its first fight (99 s): no downtime by the rule, but the passive stretch is the plot's, so for nate; The Core's three camera beats and choice in a row (about 70 s, the sacrifice) the same; the Safehouse's "Reach the safehouse door" is 14 studs from Lodestar's talk and done the moment it starts (removing the stage would move every later camera beat's seen bit); Hero Hall's cores lie at their own gates with each line naming its gatekeeper (not reordered); The Line's film, Stolen Light's office and the crossroads' relays are within 75 studs of their best order.
