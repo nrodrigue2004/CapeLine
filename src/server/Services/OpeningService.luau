@@ -314,7 +314,6 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 		end
 		return x, z
 	end
-	local wasOpen = FakeBoss.open(st, now)
 	for _, ev in FakeBoss.step(Config, st, now, frac, fake.x, fake.z, pos.X, pos.Z, math.random()) do
 		if ev.kind == "break" then
 			EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = true })
@@ -389,7 +388,9 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 			end
 		end
 	end
-	if not wasOpen and FakeBoss.open(st, now) then
+	-- a phase break over: hurtable again (nate 2026-11-23: "im not even damaging skylance"; this used to compare
+	-- with an open check made at the same instant, so after the first break it stayed untouchable for good)
+	if FakeBoss.reopen(st, now, EnemyService.untouchable(fid)) then
 		EnemyService.tune(fid, { dmgMult = O.fight.dmg, untouchable = false })
 	end
 end

@@ -159,9 +159,10 @@ return {
 		heal = 45,
 		perSecond = 5,
 		cell = 40,
-		perCell = 3,
+		perCell = 5, -- (2026-11-23: 3 -> 5, a fight in one spot keeps digging)
 		maxLive = 64,
 		near = 6, -- the hit must be this close above the ground to crater it
+		landReach = 8, -- (2026-11-23) a shot or slash with no target stops where its line meets the ground, up to this past its reach
 		-- destroy-all (2026-11-20): a hit of splashMin+ on the open sea throws a splash (BuildingImpact kind 5) on the
 		-- devices near, at most splashRate a second on the server
 		splashMin = 400,

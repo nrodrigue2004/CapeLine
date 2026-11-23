@@ -363,4 +363,11 @@ function FakeBoss.open(st: State, now: number): boolean
 	return now >= st.breakUntil
 end
 
+-- Should a boss that is untouchable now be made hurtable again? (its phase break is over and no Act 3 cell stands).
+-- 2026-11-23 (nate: "im not even damaging skylance"): the servers compared with an open check made at the same
+-- instant, so after the first phase break the boss stayed untouchable for good; they ask this every tick instead.
+function FakeBoss.reopen(st: State, now: number, untouchable: boolean, cellsLeft: number?): boolean
+	return untouchable and FakeBoss.open(st, now) and (cellsLeft or 0) <= 0
+end
+
 return FakeBoss

@@ -90,4 +90,38 @@ return function(T: any)
 		check(planted, "planted after a throw")
 		local _ = Status
 	end)
+
+	test(
+		"Fun fights: a story boss is hurtable again after every phase break (Skylance and the mission bosses)",
+		function()
+			local FakeBoss = require("../src/shared/FakeBoss")
+			local st = FakeBoss.new(Config, 0)
+			local untouchable = false
+			local frac, now, hurtTicks, afterBreak = 1, 0, 0, 0
+			local broke = 0
+			while now < 90 and frac > 0.5 do
+				now += 0.1
+				for _, ev in FakeBoss.step(Config, st, now, frac, 0, 0, 10, 0, 0.5) do
+					if ev.kind == "break" then
+						untouchable, broke = true, broke + 1
+					end
+				end
+				-- the servers' tick (OpeningService.bossTick, MissionService)
+				if FakeBoss.reopen(st, now, untouchable) then
+					untouchable = false
+				end
+				if not untouchable then
+					frac -= 0.004 -- the hero's hits land
+					hurtTicks += 1
+					if broke > 0 then
+						afterBreak += 1
+					end
+				end
+			end
+			check(broke == 2, "both phase breaks happened: " .. broke)
+			check(frac <= 0.5, "Skylance's face cracks (health " .. frac .. ")")
+			check(afterBreak > 0, "hits land after a break")
+			check(not FakeBoss.reopen(st, now, true, 2), "a standing Act 3 cell keeps the body untouchable")
+		end
+	)
 end

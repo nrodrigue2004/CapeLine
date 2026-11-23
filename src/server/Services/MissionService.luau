@@ -1261,7 +1261,6 @@ local function scriptTick(run: Run, track: Track, now: number)
 		return x, z
 	end
 	local frac = boss.health / math.max(1, boss.maxHealth)
-	local wasOpen = FakeBoss.open(fb, now)
 	for _, ev in FakeBoss.step(Config, fb, now, frac, boss.x, boss.z, tx :: number, tz :: number, rng:next()) do
 		if ev.kind == "break" then
 			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })
@@ -1361,11 +1360,13 @@ local function scriptTick(run: Run, track: Track, now: number)
 			end
 		end
 	end
-	if not wasOpen and FakeBoss.open(fb, now) then
-		EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = false })
-	end
 	-- Act 3's Spark cells: his body can't be hurt while any stands; they ride on him
 	local cells = fb.cells
+	-- a phase break over (and no cell standing): hurtable again (2026-11-23: this compared with an open check made
+	-- at the same instant, so after the first phase break the boss stayed untouchable for good)
+	if FakeBoss.reopen(fb, now, EnemyService.untouchable(id), cells and cells.left) then
+		EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = false })
+	end
 	if cells and cells.left > 0 then
 		if FakeBoss.open(fb, now) and not EnemyService.untouchable(id) then
 			EnemyService.tune(id, { dmgMult = bossDmg(st, fb), untouchable = true })

@@ -130,8 +130,35 @@ end
 
 -- What ground is under `at`: "terrain", "part", or nil (water, a building, nothing near), its surface point and
 -- the part it is (a part's: SlabService cuts it)
+-- (2026-11-23, nate: "having difficulty destroying terrain. Abilities and powers dont really seem to do it"): the ray
+-- starts higher and reaches further down, and a street lamp, bench, car or loose piece in the way no longer stops it
+-- (it looks again past up to 3 of them), so a hit beside a prop still digs the ground under it
 local function groundAt(at: Vector3): (string?, Vector3?, BasePart?)
-	local hit = Workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -(G.near + 8), 0), rayParams())
+	local params = rayParams()
+	local from = at + Vector3.new(0, 6, 0)
+	local down = Vector3.new(0, -(G.near + 16), 0)
+	local hit = Workspace:Raycast(from, down, params)
+	for _ = 1, 3 do
+		local inst = hit and hit.Instance
+		if not inst or inst == Workspace.Terrain or not inst:IsA("BasePart") or GROUND[inst.Name] then
+			break
+		end
+		local flat = inst.Name == "prop" and inst.Size.Y <= 2.5 and math.min(inst.Size.X, inst.Size.Z) >= 6
+		local m = inst.Parent
+		local building = false
+		while m and m ~= Workspace do
+			if m:GetAttribute("BuildingId") ~= nil then
+				building = true
+				break
+			end
+			m = m.Parent
+		end
+		if flat or building then
+			break
+		end
+		params:AddToFilter(inst)
+		hit = Workspace:Raycast(from, down, params)
+	end
 	if not hit then
 		return nil, nil
 	end
@@ -342,6 +369,12 @@ function CraterService.blast(
 ): CraterRules.Crater?
 	if light and dmg >= G.minDmg then
 		dmg = G.minDmg - 1 -- a basic hit scorches or dents, never digs
+	end
+	if phase ~= nil and dmg >= G.minDmg then
+		-- (2026-11-23, nate: "abilities and powers dont really seem to do it") a mission run's skills and supers dig
+		-- the real, shared ground like the city's own (buildings already broke for everyone; holes heal in life s).
+		-- Only its light marks stay private to its party.
+		phase = nil
 	end
 	local markOk = M ~= nil and M.on and dmg >= M.minDmg
 	if not G.on or (dmg < G.minDmg and dmg < (G.splashMin or math.huge) and not markOk) then
