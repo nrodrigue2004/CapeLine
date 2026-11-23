@@ -88,6 +88,11 @@ local function send(squadId: number?, withPositions: boolean?)
 			slot = slot,
 			x = pos and math.floor(pos.X),
 			z = pos and math.floor(pos.Z),
+			-- squads polish (EL 483, 2026-11-23): each mate's health and Downed state for the squad list
+			hp = if hero and hero.maxHealth > 0
+				then math.clamp(math.floor(hero.health / hero.maxHealth * 100 + 0.5), 0, 100)
+				else nil,
+			down = if hero and hero.downed then true else nil,
 		})
 	end
 	local leader = Players:GetPlayerByUserId(squad.members[1])
@@ -102,6 +107,9 @@ local function send(squadId: number?, withPositions: boolean?)
 		if not withPositions then
 			p:SetAttribute("Squad", squad.id)
 			p:SetAttribute("SquadSlot", slot)
+			if #squad.members > 1 then
+				p:SetAttribute("LookingForSquad", nil) -- found one
+			end
 		end
 		-- "Hide you fully" (nate, 2026-11-20): a mate in a private mission run the receiver is not in (or the other
 		-- way round) has no position on its map
@@ -245,6 +253,18 @@ function SquadService.init()
 			else
 				solo(player)
 			end
+		end
+	end)
+	-- EL 483: LOOKING FOR A SQUAD (a tag everyone's squad list shows first; cleared on joining one)
+	Net.on("SquadLooking", function(player, on: number)
+		local squadId = st.of[player.UserId]
+		local inSquad = squadId ~= nil and #st.squads[squadId].members > 1
+		player:SetAttribute("LookingForSquad", if on == 1 and not inSquad then true else nil)
+	end)
+	-- EL 483: a mate going Downed shows on the squad list at once, not at the next 2 s update
+	DeathService.Downed:Connect(function(hero)
+		if hero.player then
+			send(st.of[hero.player.UserId], true)
 		end
 	end)
 	Players.PlayerRemoving:Connect(leave)

@@ -15,6 +15,7 @@ SquadClient.Moved = Signal.new() -- () new map positions
 SquadClient.Invited = Signal.new() -- (invite) { from, name, size, life }
 SquadClient.state = { members = {} } :: { [string]: any }
 SquadClient.positions = {} :: { [number]: Vector2 } -- user id -> map x, z
+SquadClient.health = {} :: { [number]: { hp: number?, down: boolean? } } -- EL 483: user id -> health 0-100, Downed
 
 local me = Players.LocalPlayer
 
@@ -53,6 +54,15 @@ function SquadClient.kick(userId: number)
 	Net.send("SquadKick", userId)
 end
 
+-- EL 483: LOOKING FOR A SQUAD (the server clears it when you join one)
+function SquadClient.looking(): boolean
+	return me:GetAttribute("LookingForSquad") == true
+end
+
+function SquadClient.setLooking(on: boolean)
+	Net.send("SquadLooking", if on then 1 else 0)
+end
+
 function SquadClient.init()
 	Net.listen("SquadState", function(data)
 		if data.positions then
@@ -60,12 +70,14 @@ function SquadClient.init()
 				if m.x and m.z then
 					SquadClient.positions[m.userId] = Vector2.new(m.x, m.z)
 				end
+				SquadClient.health[m.userId] = { hp = m.hp, down = m.down }
 			end
 			SquadClient.Moved:Fire()
 			return
 		end
 		SquadClient.state = data
 		SquadClient.positions = {}
+		SquadClient.health = {}
 		SquadClient.Changed:Fire()
 	end)
 	Net.listen("SquadInvited", function(data)

@@ -105,24 +105,50 @@ local function drawList()
 		mark.Size = UDim2.fromOffset(20, 20)
 		mark.Parent = head
 	end
+	-- squads polish (EL 483, 2026-11-23): each mate's health bar, how far off they are, and DOWNED in red so you
+	-- know to fly over and revive them
+	local mine = SquadClient.positions[me.UserId]
 	for _, m in st.members do
 		if m.userId ~= me.UserId then
+			local hl = SquadClient.health[m.userId] or {}
+			local at = SquadClient.positions[m.userId]
+			local far = if mine and at then math.floor((at - mine).Magnitude / 3.57 + 0.5) else nil -- metres
+			local slot = SquadHud.slotColor(m.slot)
+			local cell = Instance.new("Frame")
+			cell.Name = "Mate" .. m.slot
+			cell.BackgroundTransparency = 1
+			cell.Size = UDim2.new(1, 0, 0, 24)
+			cell.LayoutOrder = m.slot
+			cell.Parent = list
 			local l = Kit.label({
 				Text = string.format(
-					"%s%s  Lv %d",
+					"%s%s  Lv %d%s",
 					if m.userId == st.leader then "★ " else "",
 					m.name,
-					m.level
+					m.level,
+					if hl.down then "  " .. Q.text.downed elseif far then string.format("  %dm", far) else ""
 				),
 				Size = UDim2.new(1, 0, 0, 18),
-				LayoutOrder = m.slot,
 				TextXAlignment = Enum.TextXAlignment.Left,
-				TextColor3 = SquadHud.slotColor(m.slot),
+				TextColor3 = if hl.down then Kit.color.red else slot,
 				TextStrokeTransparency = 0.3,
 				Font = Kit.bodyFont,
 				maxText = 13,
 			})
-			l.Parent = list
+			l.Parent = cell
+			local track = Instance.new("Frame")
+			track.Name = "Health"
+			track.BorderSizePixel = 0
+			track.BackgroundColor3 = Color3.new(0, 0, 0)
+			track.BackgroundTransparency = 0.45
+			track.Position = UDim2.fromOffset(0, 19)
+			track.Size = UDim2.new(0.8, 0, 0, 4)
+			track.Parent = cell
+			local fill = Instance.new("Frame")
+			fill.BorderSizePixel = 0
+			fill.BackgroundColor3 = if hl.down then Kit.color.red else slot
+			fill.Size = UDim2.fromScale(if hl.down then 0 else (hl.hp or 100) / 100, 1)
+			fill.Parent = track
 		end
 	end
 end
@@ -239,6 +265,16 @@ local function drawPanel()
 		)
 	else
 		note("You are not in a squad. Invite up to 3 players.")
+		-- EL 483: LOOKING FOR A SQUAD puts a tag by your name on everyone's list (and you first in it)
+		local on = SquadClient.looking()
+		row(
+			if on then Q.text.lookingOn else Q.text.lookingOff,
+			if on then Q.text.stop else Q.text.look,
+			function()
+				SquadClient.setLooking(not on)
+			end,
+			if on then Kit.color.gold else nil
+		)
 	end
 	if #HqClient.visitors > 0 then
 		order += 1
@@ -267,12 +303,22 @@ local function drawPanel()
 	h.Parent = body
 	local any = false
 	local full = #(st.members or {}) >= Q.max
-	for _, p in Players:GetPlayers() do
+	-- EL 483: players looking for a squad come first, tagged
+	local others = Players:GetPlayers()
+	table.sort(others, function(a, b)
+		local la, lb = a:GetAttribute("LookingForSquad") == true, b:GetAttribute("LookingForSquad") == true
+		if la ~= lb then
+			return la
+		end
+		return a.UserId < b.UserId
+	end)
+	for _, p in others do
 		-- WP12: everyone not in your squad is listed (VISIT works across squads); INVITE needs them free
 		if p ~= me and not SquadClient.isMate(p) then
 			any = true
 			local name = p:GetAttribute("HeroName")
-			local text = (if typeof(name) == "string" and name ~= "" then name .. "  @" else "@")
+			local text = (if p:GetAttribute("LookingForSquad") == true then Q.text.tag .. "  " else "")
+				.. (if typeof(name) == "string" and name ~= "" then name .. "  @" else "@")
 				.. p.DisplayName
 			if full or p:GetAttribute("Squad") ~= nil then
 				row(text, VT.visit, visit(p.UserId))
@@ -549,6 +595,17 @@ function SquadHud.init()
 		drawList()
 		drawPanel()
 	end)
+	SquadClient.Moved:Connect(drawList) -- EL 483: health, Downed and distance every update
+	me:GetAttributeChangedSignal("LookingForSquad"):Connect(drawPanel)
+	local function watchLooking(p: Player)
+		p:GetAttributeChangedSignal("LookingForSquad"):Connect(drawPanel)
+	end
+	for _, p in Players:GetPlayers() do
+		if p ~= me then
+			watchLooking(p)
+		end
+	end
+	Players.PlayerAdded:Connect(watchLooking)
 	-- pt-ui: both asks wait their turn in Ui.Popups (behind a card already up; they may come in a fight, as they
 	-- run out); the countdown still runs from when the ask came
 	SquadClient.Invited:Connect(function(inv)

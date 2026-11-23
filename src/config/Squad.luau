@@ -8,4 +8,13 @@ return {
 	missionRange = 120, -- squadmates this close to the leader join a mission with them
 	pingSquad = true, -- squad pings reach the whole squad at any range
 	colors = { { 255, 200, 60 }, { 120, 210, 255 }, { 120, 240, 160 }, { 255, 130, 200 } }, -- member slots
+	-- squads polish (EL 483, 2026-11-23): the squad list's Downed mark and LOOKING FOR A SQUAD (fixed text only)
+	text = {
+		downed = "DOWNED: REVIVE",
+		lookingOff = "Want a squad? Let everyone know.",
+		lookingOn = "You are LOOKING FOR A SQUAD.",
+		look = "LOOKING",
+		stop = "STOP",
+		tag = "[LOOKING]",
+	},
 }

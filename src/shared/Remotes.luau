@@ -376,6 +376,7 @@ local Remotes: { [string]: RemoteDef } = {
 	SquadAnswer = { dir = "C2S", schema = { n(0, 1) }, rate = 1, burst = 2 }, -- 1 accept, 0 decline
 	SquadLeave = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
 	SquadKick = { dir = "C2S", schema = { n(1, 2 ^ 52) }, rate = 1, burst = 2 }, -- leader only
+	SquadLooking = { dir = "C2S", schema = { n(0, 1) }, rate = 1, burst = 3 }, -- EL 483: 1 looking for a squad, 0 not
 	SquadState = { dir = "S2C" }, -- { members = { { userId, name, level, classId, side, slot } }, leader }
 	SquadInvited = { dir = "S2C" }, -- { from, name, size, life }: an invite card
 	-- car and tram surfing (EL 879, 2026-11-23; RideService, Shared.RideMath): on a roof. kind 1 a traffic car (this
