@@ -212,7 +212,7 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 	local breath = gone ~= nil and now - gone < (P.between or 0)
 	for _, pass in { "card", "toast" } do
 		local overCard = if ctx.phone then 0 else (P.overCard or full)
-		local toastCap = if breath then 0 elseif cards > 0 then math.min(full, overCard) else full
+		local toastCap = if cards > 0 then math.min(full, overCard) else full
 		local i = 1
 		while i <= #q.waiting do
 			local w = q.waiting[i]
@@ -227,7 +227,7 @@ function PopupQueue.step(q: Queue, now: number, ctx: Ctx): Step
 					go = true
 					cards += 1
 				end
-			elseif toasts < toastCap or (w.critical and toasts == 0) then
+			elseif (toasts < toastCap and (w.urgent or not breath)) or (w.critical and toasts == 0) then
 				go = true
 				toasts += 1
 			elseif w.urgent and (toastCap > 0 or w.critical) then
