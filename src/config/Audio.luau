@@ -225,6 +225,7 @@ local Audio = {
 		frostBreathStart = s("swoosh.wav", 0.8, 1, { range = 140, vary = 0.06 }),
 		freezeSolid = s("electronicpingshort.wav", 0.8, 1, { range = 120, vary = 0.08 }),
 		iceShatter = s("clickfast.wav", 1, 1, { range = 160, vary = 0.08 }),
+		bossWindup = s("swoosh.wav", 0.9, 1, { range = 400, vary = 0.05 }), -- a boss's telegraph: a rising whine (~1.5 s)
 		bossStagger = s("action_jump_land.mp3", 0.9, 1, { range = 500 }),
 		combo = s("electronicpingshort.wav", 0.8, 1.05, { range = 200 }),
 		purchase = s("electronicpingshort.wav", 0.7, 1.3),
