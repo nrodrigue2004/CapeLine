@@ -89,6 +89,9 @@ function HeroBody.build(meshes: { [string]: MeshPart }): Model
 	local hum = Instance.new("Humanoid")
 	hum.RigType = Enum.HumanoidRigType.R15
 	hum.HipHeight = RIG.hipHeight
+	if not Config.Creator.avatar.on then
+		hum.AutomaticScalingEnabled = false -- (the check above ran before this Humanoid existed)
+	end
 	hum.Parent = model
 	hum:BuildRigFromAttachments() -- the Motor6Ds (Root, Waist, Neck, shoulders, elbows, ...) from the attachments
 	return model
