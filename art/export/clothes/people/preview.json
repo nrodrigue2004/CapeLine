@@ -1159,6 +1159,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Bea",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    200,
+    120,
+    60
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "KennelKing",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Stern"
   }
  ]
 ]

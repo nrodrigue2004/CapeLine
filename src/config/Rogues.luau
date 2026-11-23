@@ -442,6 +442,13 @@ return {
 			phase = 1,
 			blurb = "A fired shock jock who jams every radio so the city hears only him.",
 		},
+		{
+			id = "KennelKing",
+			bit = 101,
+			chain = "LostPets",
+			phase = 1,
+			blurb = "A show champion who swaps the Suburbs' pets for clockwork copies.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -595,6 +602,7 @@ return {
 			Fogmaker = 134942532920851,
 			Confectioner = 90048837451394,
 			Static = 114909792471408,
+			KennelKing = 71151262612714,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

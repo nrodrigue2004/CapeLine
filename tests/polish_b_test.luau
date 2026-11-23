@@ -362,6 +362,15 @@ return function(ctx: { [string]: any })
 		check(string.find(t, "YOU LEAD THE MISSION NOW", 1, true) ~= nil, "the new leader's line")
 		check(string.find(t, "LEADS THE MISSION NOW", 1, true) ~= nil, "the others' line")
 	end)
+	test("Polish B: a better drop and a stash swap say so (polish pass 7 ask)", function()
+		local fs = require("@lune/fs")
+		local t = fs.readFile("src/client/Ui/Toasts.luau")
+		check(string.find(t, 'if data.better then "BETTER!  "', 1, true) ~= nil, "BETTER on a better drop")
+		check(
+			string.find(t, 'data.kind == "replaced"', 1, true) ~= nil,
+			"a replaced drop says the stash swap"
+		)
+	end)
 	test("Polish B: every side quest site resolves to a place and a door on several seeds", function()
 		-- (2026-11-23) the Docks have six warehouses about 115 studs apart and the Foundry's door by two: three
 		-- Docks sites at 200 apart resolved to nothing (Two-Tone Motors and the Pier Nine co-op never stood)

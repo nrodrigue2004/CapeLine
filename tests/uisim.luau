@@ -1843,7 +1843,9 @@ function UiSim:issues(opts: { [string]: any }): { string }
 			local s = shownPart(b)
 			local sw, sh = if s then s.w else 0, if s then s.h else 0
 			-- (a scrolling row of buttons, marked ButtonGrid, needs room for one button row, not a list's)
-			local need = if b.inst:GetAttribute("ButtonGrid") then math.min(opts.minList, 44) else opts.minList
+			local need = if b.inst:GetAttribute("ButtonGrid")
+				then math.min(opts.minList, 44)
+				else opts.minList
 			if sh < need or sw < need then
 				say(string.format("list too small: %s %dx%d", name(b), sw, sh))
 			end
