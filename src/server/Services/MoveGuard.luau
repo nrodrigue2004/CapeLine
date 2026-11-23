@@ -38,6 +38,8 @@ type Track = {
 	corrections: number,
 	freeUntil: number?,
 	drainAt: number, -- when the boost last drained (regen waits Config.Move.stamina.regenDelay after it)
+	allowCap: number?, -- a ride's speed (surfing a vehicle, carried by a squadmate: RideService.allow) until allowUntil
+	allowUntil: number?,
 }
 
 local tracks: { [number]: Track } = {}
@@ -69,7 +71,11 @@ MoveGuard.strikeHook = nil :: ((Player, string) -> ())?
 
 -- The check also expects the hero at the new spot for Safety.teleportKeep seconds, so a device whose lag
 -- outlasts the 1 s grace is not pulled back to where it came from when the move finally lands there.
+MoveGuard.onReset = nil :: ((hero: any) -> ())? -- RideService: a server move ends a carry or a surf
 function MoveGuard.reset(hero: any)
+	if MoveGuard.onReset then
+		(MoveGuard.onReset :: (any) -> ())(hero)
+	end
 	if HeroService.byId(hero.id) ~= hero then
 		return -- left (or respawned as a new hero) while being moved: no track for a gone hero
 	end
@@ -89,6 +95,35 @@ function MoveGuard.grant(hero: any, distance: number)
 	if t then
 		MoveCheck.grant(t.check, distance, os.clock())
 	end
+end
+
+-- Car and tram surfing and the hero carry (EL 879, RideService): the hero may move as fast as `cap` (the
+-- vehicle it rides, the squadmate carrying it) until `untilT` (os.clock); never slower than its own cap
+function MoveGuard.allow(hero: any, cap: number, untilT: number)
+	local t = tracks[hero.id]
+	if t then
+		t.allowCap = math.max(if t.allowUntil and os.clock() < t.allowUntil then t.allowCap or 0 else 0, cap)
+		t.allowUntil = math.max(t.allowUntil or 0, untilT)
+	end
+end
+
+-- Where the hero was over the last `window` seconds, every `step` s (newest first): { { x, y, z } }
+function MoveGuard.trail(hero: any, window: number, step: number): { { number } }
+	local t = tracks[hero.id]
+	local out = {}
+	if not t then
+		return out
+	end
+	local now = os.clock()
+	local k = 0
+	while k * step <= window do
+		local x, y, z = PosHistory.at(t.history, now - k * step)
+		if x then
+			table.insert(out, { x, y :: number, z :: number })
+		end
+		k += 1
+	end
+	return out
 end
 
 -- Rewound position for hit checks (attacker lag, at most 150 ms)
@@ -355,6 +390,10 @@ function MoveGuard.init()
 								swim,
 								DeepLayout.underwater(Config, pos.X, pos.Y, pos.Z)
 							)
+						end
+						-- a ride (EL 879): surfing a vehicle or carried by a squadmate moves at its speed
+						if t.allowUntil and now < t.allowUntil then
+							cap = math.max(cap, t.allowCap or 0)
 						end
 						local ok, strike, wait =
 							MoveCheck.sample(t.check, pos.X, pos.Y, pos.Z, now, cap, moveCfg, Config.Safety)

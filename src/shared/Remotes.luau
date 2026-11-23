@@ -69,7 +69,7 @@ local Remotes: { [string]: RemoteDef } = {
 	-- pt-city (2026-11-19): an awning sprang the hero up (the server checks one is there and grants the climb)
 	CityBounce = { dir = "C2S", schema = {}, rate = 2, burst = 3 },
 	-- your movement mode (Shared.HeroAnim.MODES index) so other devices pose you; the server sets the Move attribute
-	MoveMode = { dir = "C2S", schema = { n(1, 29) }, rate = 10, burst = 10 },
+	MoveMode = { dir = "C2S", schema = { n(1, 33) }, rate = 10, burst = 10 },
 	-- move-2 (2026-11-19): a Leaping hero's hands bit into a wall (the Hulk climb; ImpactService chips the building
 	-- there, a small hit, checked and rate-held); an Acrobat flipped (MoveGuard sets its dodge window on the
 	-- server's own clock, HeroService.damage misses it); MoveDodged tells the device an attack missed it
@@ -375,6 +375,24 @@ local Remotes: { [string]: RemoteDef } = {
 	SquadKick = { dir = "C2S", schema = { n(1, 2 ^ 52) }, rate = 1, burst = 2 }, -- leader only
 	SquadState = { dir = "S2C" }, -- { members = { { userId, name, level, classId, side, slot } }, leader }
 	SquadInvited = { dir = "S2C" }, -- { from, name, size, life }: an invite card
+	-- car and tram surfing (EL 879, 2026-11-23; RideService, Shared.RideMath): on a roof. kind 1 a traffic car (this
+	-- device's own: id 0, its look and paint indexes so other devices draw it under you), 2 a vehicle tagged Surfable
+	-- (its SurfId attribute); SurfOff: off it again
+	SurfOn = { dir = "C2S", schema = { n(1, 2), n(0, 65535), n(0, 32), n(0, 32) }, rate = 4, burst = 4 },
+	SurfOff = { dir = "C2S", schema = {}, rate = 4, burst = 4 },
+	-- the hero carry (EL 879): ask a squadmate (user id), the asked one's answer (1 yes, 0 no), let go (either of you)
+	CarryAsk = { dir = "C2S", schema = { n(1, 2 ^ 52) }, rate = 1, burst = 3 },
+	CarryAnswer = { dir = "C2S", schema = { n(0, 1) }, rate = 2, burst = 3 },
+	CarryDrop = { dir = "C2S", schema = {}, rate = 4, burst = 4 },
+	CarryAsked = { dir = "S2C" }, -- { from = user id, name, life }: the card
+	RideNote = { dir = "S2C" }, -- { key = a Config line key, name? }: why a ride or carry could not start or ended
+	-- the mobility time trials (EL 879; TrialService, Shared.TrialMath): START on a course's pad (its board order),
+	-- QUIT, and a course's weekly board (TrialBoardData answers)
+	TrialStart = { dir = "C2S", schema = { n(1, 16) }, rate = 1, burst = 2 },
+	TrialQuit = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
+	TrialBoard = { dir = "C2S", schema = { n(1, 16) }, rate = 1, burst = 3 },
+	TrialState = { dir = "S2C" }, -- { phase = count | go | ring | done | over, ... } (TrialService)
+	TrialBoardData = { dir = "S2C" }, -- { course, rows = { { rank, name, ms, me } }, mine = { rank?, ms? }, error? }
 
 	-- Hero MMO features (spec: Hero MMO features > Data, remotes and services)
 	-- H1: hold Block (spec: Combat.Block {on} 10/s); GuardState to your own hero: { guard, on, broken (s

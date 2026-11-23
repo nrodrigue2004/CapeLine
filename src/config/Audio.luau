@@ -208,6 +208,19 @@ local Audio = {
 		feelDolphin = s("impact_water.mp3", 0.6, 1.25, { range = 110, vary = 0.08 }),
 		feelPoleCatch = s("clickfast.wav", 0.6, 0.6, { range = 70, vary = 0.1 }),
 		feelPoleFling = s("swoosh.wav", 0.65, 1.1, { range = 110, vary = 0.06 }),
+		-- car and tram surfing, the hero carry and the time trials (2026-11-23, EL 879; Controllers.RideClient,
+		-- Controllers.TrialClient): PLACEHOLDER SOUND, each row on a clip already shipped until Lane B's recordings
+		-- merge under these names: the feet landing on a roof, the jump (or a hard brake's throw) off it, the lift into
+		-- a carry and the let go; the trial's countdown beep, GO, a ring passed, the finish and a new best
+		surfLand = s("action_jump_land.mp3", 0.6, 1.6, { range = 90, vary = 0.06 }), -- Lane B row (merged later)
+		surfJump = s("swoosh.wav", 0.6, 1.25, { range = 100, vary = 0.06 }), -- Lane B row (merged later)
+		carryLift = s("swoosh.wav", 0.6, 0.8, { range = 100, vary = 0.05 }), -- Lane B row (merged later)
+		carryDrop = s("swoosh.wav", 0.5, 1.4, { range = 90, vary = 0.06 }), -- Lane B row (merged later)
+		trialCount = s("clickfast.wav", 0.7, 1.3), -- Lane B row (merged later)
+		trialGo = s("electronicpingshort.wav", 0.8, 1), -- Lane B row (merged later)
+		trialGate = s("electronicpingshort.wav", 0.6, 1.5, { vary = 0.03 }), -- Lane B row (merged later)
+		trialFinish = s("electronicpingshort.wav", 0.9, 0.8), -- Lane B row (merged later)
+		trialRecord = s("electronicpingshort.wav", 0.9, 1.8), -- Lane B row (merged later)
 		speedRun = s(
 			"action_falling.mp3",
 			0,

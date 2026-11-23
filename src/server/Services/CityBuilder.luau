@@ -47,6 +47,7 @@ CityBuilder.Ready = Signal.new()
 CityBuilder.builtParts = 0
 CityBuilder.buildingModels = {} :: { [number]: Model } -- wreckable building id -> its model
 CityBuilder.collapsed = {} :: { [number]: any } -- collapsed building id -> its record (heights drop to rubble)
+CityBuilder.lanes = {} :: { any } -- the traffic lanes (LifePlan.lanes: ax, c, a0, a1, y; RideService checks surfers on them)
 CityBuilder.deep = nil :: any -- DeepLayout.build: the underwater areas, caches, rescues and the Trench arena
 CityBuilder.tops = {} :: { [number]: { box: any, top: number } } -- building id -> what still stands after storeys fell
 
@@ -911,8 +912,10 @@ function CityBuilder.publishInfo(world: any)
 		end
 	end
 	info.lanes = {}
+	CityBuilder.lanes = {} -- (RideService: a traffic surfer must be over one of these)
 	for _, l in LifePlan.lanes(world.hubBoxes, skips) do
 		table.insert(info.lanes, { l.ax, l.c, l.a0, l.a1, l.y })
+		table.insert(CityBuilder.lanes, { ax = l.ax, c = l.c, a0 = l.a0, a1 = l.a1, y = l.y })
 	end
 	-- the Vigil's HQ is its stairwell at the plaza's edge (HqRules.heroDoor; the map shows it to the Vigil only)
 	local hd = HqRules.heroDoor(Config, world) or { x = world.downtown.beacon.x, z = world.downtown.beacon.z }
