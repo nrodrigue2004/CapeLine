@@ -106,6 +106,8 @@ def world(kind, clouds=True):
     g = math_node("POWER", h, 0.55)
     if kind == "day":
         horizon, zenith, below = (0.80, 0.88, 0.95), (0.16, 0.38, 0.85), (0.70, 0.76, 0.82)
+    elif kind == "cloudy":  # rain, storms, snow, fog: a low grey lid of cloud (Config.Sky.cloudyFor)
+        horizon, zenith, below = (0.62, 0.65, 0.70), (0.36, 0.40, 0.47), (0.50, 0.52, 0.56)
     else:
         horizon, zenith, below = (0.10, 0.10, 0.20), (0.008, 0.012, 0.04), (0.02, 0.02, 0.035)
     sky = mix(g, horizon, zenith)
@@ -140,8 +142,8 @@ def world(kind, clouds=True):
     # comic clouds: a soft but firm edge (a narrow smoothstep), thinning toward the zenith and gone below the deck
     ramp = N.new("ShaderNodeMapRange")
     ramp.interpolation_type = "SMOOTHSTEP"
-    ramp.inputs["From Min"].default_value = 0.5
-    ramp.inputs["From Max"].default_value = 0.57
+    ramp.inputs["From Min"].default_value = 0.42 if kind == "cloudy" else 0.5
+    ramp.inputs["From Max"].default_value = 0.52 if kind == "cloudy" else 0.57
     Lk.new(n, ramp.inputs["Value"])
     band = N.new("ShaderNodeMapRange")
     band.interpolation_type = "SMOOTHSTEP"
@@ -163,6 +165,9 @@ def world(kind, clouds=True):
     if kind == "day":
         lit, shade = (1.0, 0.99, 0.96), (0.70, 0.76, 0.88)
         amount = 0.92
+    elif kind == "cloudy":
+        lit, shade = (0.70, 0.72, 0.76), (0.40, 0.42, 0.48)
+        amount = 0.95
     else:
         lit, shade = (0.16, 0.16, 0.24), (0.06, 0.06, 0.11)
         amount = 0.75
@@ -175,7 +180,7 @@ def world(kind, clouds=True):
 
 RAW = os.path.join(OUT, "raw")
 os.makedirs(RAW, exist_ok=True)
-for kind in ("day", "night"):
+for kind in ("day", "night", "cloudy"):
     for clouds in (False, True):
         s.world = world(kind, clouds)
         for face, rot in FACES.items():

@@ -19,6 +19,24 @@ return {
 		Rt = 79020391315656,
 		Up = 81528543486475,
 	},
+	cloudy = {
+		Bk = 105625943774231,
+		Dn = 118179226838963,
+		Ft = 115254401955253,
+		Lf = 137680935402787,
+		Rt = 90721586604025,
+		Up = 98817266031482,
+	},
 	starCount = 3000, -- Roblox's own stars over the night set
 	celestial = true, -- Roblox's sun and moon
+	-- the weathers that draw the grey cloudy set by day (Config.Weather kinds; the rest keep the blue day)
+	cloudyFor = {
+		overcast = true,
+		rain = true,
+		storm = true,
+		fog = true,
+		snow = true,
+		blizzard = true,
+		electric = true,
+	},
 }

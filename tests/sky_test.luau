@@ -9,7 +9,7 @@ return function(T: any)
 	local serde = require("@lune/serde")
 
 	test("Skybox: day and night faces, the place starts on the day set", function()
-		for _, kind in { "day", "night" } do
+		for _, kind in { "day", "night", "cloudy" } do
 			for _, f in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
 				local id = Config.Sky[kind][f]
 				check(type(id) == "number" and id > 0, kind .. " " .. f .. " uploaded")
@@ -42,6 +42,19 @@ return function(T: any)
 		check(
 			string.find(src, "clockTime >= 6.2 and clockTime < 18.2", 1, true) ~= nil,
 			"day from dawn to dusk"
+		)
+		check(
+			string.find(src, "Config.Sky :: any).cloudyFor[weather]", 1, true) ~= nil,
+			"grey in bad weather"
+		)
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(string.find(fx, "WorldClient.weatherKind = ", 1, true) ~= nil, "the weather tells the sky")
+		for kind in Config.Sky.cloudyFor do
+			check(Config.Weather.kinds[kind] ~= nil, "a real weather: " .. kind)
+		end
+		check(
+			not Config.Sky.cloudyFor.clear and not Config.Sky.cloudyFor.heatwave,
+			"sunny weathers keep the blue sky"
 		)
 	end)
 end

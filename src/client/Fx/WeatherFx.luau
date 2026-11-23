@@ -228,6 +228,7 @@ local function step(dt: number)
 	end
 	WeatherFx.look = look
 	WeatherFx.kind = if k < 0.5 then from else to
+	WorldClient.weatherKind = WeatherFx.kind -- the skybox's set (EL 842)
 
 	-- rain: a box above the camera, led by the camera's speed so a flying hero flies into it, not out of it
 	local vel = if lastCam then (cam - lastCam) / math.max(dt, 1 / 240) else Vector3.zero

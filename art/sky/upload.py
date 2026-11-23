@@ -23,7 +23,7 @@ def main():
     if not user.isdigit():
         sys.exit("ROBLOX_USER_ID is not set")
     rec = json.load(open(REC)) if os.path.exists(REC) else {}
-    for kind in ("Day", "Night"):
+    for kind in ("Day", "Night", "Cloudy"):
         for f in FACES:
             name = "%s_%s.png" % (kind, f)
             path = os.path.join(SRC, name)
@@ -41,13 +41,15 @@ def main():
              "-- Image ids of each face, day and night; 0: not uploaded (the place keeps Roblox's sky). WorldClient swaps the",
              "-- two sets as the day turns (Config.World's night hours); a Sky costs nothing per frame.",
              "return {"]
-    for kind in ("Day", "Night"):
+    for kind in ("Day", "Night", "Cloudy"):
         lines.append("\t%s = {" % kind.lower())
         for f in FACES:
             lines.append("\t\t%s = %d," % (f, rec.get("%s_%s.png" % (kind, f), {}).get("id", 0)))
         lines.append("\t},")
     lines += ["\tstarCount = 3000, -- Roblox's own stars over the night set", "\tcelestial = true, -- Roblox's sun and moon",
-              "}", ""]
+              "\t-- the weathers that draw the grey cloudy set by day (Config.Weather kinds; the rest keep the blue day)",
+              "\tcloudyFor = { overcast = true, rain = true, storm = true, fog = true, snow = true, blizzard = true, "
+              "electric = true },", "}", ""]
     open(CFG, "w").write("\n".join(lines))
     print("sky: %d faces uploaded -> %s" % (sum(1 for v in rec.values() if v.get("id")), CFG))
 

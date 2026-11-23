@@ -175,16 +175,23 @@ local function lightStep()
 	WorldClient.skyFor(Lighting.ClockTime)
 end
 
--- The skybox (EL 842, 2026-11-23: Config.Sky, art/blender/skybox.py): the day faces from dawn to dusk, the night
+-- The skybox (EL 842, 2026-11-23: Config.Sky, art/blender/skybox.py): the day faces (or the grey cloudy set in rain,
+-- storms, snow and fog) from dawn to dusk, the night
 -- faces (navy, a warm city glow, dim clouds under Roblox's stars) the rest, by the sky's own clock so a story's held
 -- dusk gets the right one too. Swapped only when the set changes (a Sky costs nothing per frame).
 local skySet: string? = nil
-function WorldClient.skyKind(clockTime: number): string
-	return if clockTime >= 6.2 and clockTime < 18.2 then "day" else "night"
+-- the weather drawn now (Fx.WeatherFx sets it each frame; "clear" before it runs): rain, storms, snow and fog take
+-- the grey cloudy set by day (Config.Sky.cloudyFor)
+WorldClient.weatherKind = "clear"
+function WorldClient.skyKind(clockTime: number, weather: string?): string
+	if not (clockTime >= 6.2 and clockTime < 18.2) then
+		return "night"
+	end
+	return if weather and (Config.Sky :: any).cloudyFor[weather] then "cloudy" else "day"
 end
 
 function WorldClient.skyFor(clockTime: number)
-	local kind = WorldClient.skyKind(clockTime)
+	local kind = WorldClient.skyKind(clockTime, WorldClient.weatherKind)
 	if kind == skySet then
 		return
 	end

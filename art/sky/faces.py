@@ -26,7 +26,7 @@ def smooth(e0, e1, x):
 
 os.makedirs(OUT, exist_ok=True)
 strip = []
-for kind in ("day", "night"):
+for kind in ("day", "night", "cloudy"):
     row = []
     for rb, face in SIDES.items():
         plain, cloudy = load("%s_plain_%s.png" % (kind, face)), load("%s_clouds_%s.png" % (kind, face))
