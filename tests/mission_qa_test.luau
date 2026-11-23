@@ -629,6 +629,450 @@ return function(T: any)
 		end
 	)
 
+	-------------------------------------------------------------------------------------------------------------
+	-- Side quest failsafes (missions lane 2026-11-23): the same protection as the story missions for every chain in
+	-- Config.SideQuests (Gale Warning, Lane B's district chains, every other), on the real SideQuestService and
+	-- MissionService (the walker with { sideQuests = true }). ONLY="Mission QA: side quest" runs just these.
+	-------------------------------------------------------------------------------------------------------------
+	local SQ = Config.SideQuests
+	local SQPlan = require("../src/shared/SideQuestPlan")
+	local FAIL = table.clone(F)
+	FAIL.noSkip = SQ.failsafe.noSkip
+
+	-- the sides a chain is played by (a line for one side only: that side)
+	local function sidesOf(chain: any): { string }
+		local only = chain.unlock and chain.unlock.side
+		return if only then { only } else { "hero", "villain" }
+	end
+
+	-- a squad on side quests: one hero per side, squadmates, standing together
+	local function sqSquad(sides: { string }, pick: string): (any, { any })
+		local W = W0.boot({ sideQuests = true })
+		local players = {}
+		for i, side in sides do
+			local p, story = W0.newPlayer(W, side, 40)
+			p.Name, p.UserId = "SQ" .. i, i
+			W.heroes[p].id = i
+			W.heroes[p].mobility = pick
+			story.opening = true
+			table.insert(players, p)
+		end
+		W.squad = players
+		return W, players
+	end
+
+	local function toastsOf(W: any, player: any, id: string): { any }
+		local out = {}
+		for _, e in W.log do
+			if e.name == "Toast" and e.player == player and type(e.data) == "table" and e.data.id == id then
+				table.insert(out, e.data)
+			end
+		end
+		return out
+	end
+
+	-- every member on (chain, idx), the group built, everyone at `at` (or the group's home)
+	local function onStep(W: any, players: { any }, chain: any, idx: number, at: any?): any
+		for _, p in players do
+			W.SideQuestPlan.jump(W.Story.char(p), chain, idx)
+		end
+		for _ = 1, 2 do
+			for _, p in players do
+				W.Story.changed(p)
+				W.run(0.2)
+			end
+		end
+		local g = nil
+		for _, p in players do
+			g = g or W.SideQuest._groupOf(p)
+		end
+		if g and at then
+			for _, p in players do
+				W.heroes[p].pos = at(g)
+			end
+		end
+		return g
+	end
+
+	local function goalOf(W: any, p: any): any
+		local g = W.SideQuest._groupOf(p)
+		local side = g and g.members[p]
+		return g and side and g.goals[W.SideQuestPlan.keyFor(g.step, side)], g
+	end
+
+	test(
+		"Mission QA: side quest rules: every chain's steps may be skipped, a skipped finale pays the step rate",
+		function()
+			local n, chains, named = 0, 0, {}
+			for _, chain in SQ.chains do
+				chains += 1
+				named[chain.id] = true
+				for idx, step in chain.steps do
+					for _, side in sidesOf(chain) do
+						local st = SQPlan.goal(step, side)
+						if st then
+							n += 1
+							check(
+								MissionRules.stalled(FAIL, st.kind, FAIL.stall) == not FAIL.noSkip[st.kind],
+								string.format(
+									"%s step %d %s (%s): SKIP AHEAD once stuck",
+									chain.id,
+									idx,
+									side,
+									st.kind
+								)
+							)
+							check(
+								not MissionRules.stalled(FAIL, st.kind, FAIL.stall - 1),
+								chain.id .. ": not before failsafe.stall"
+							)
+						end
+					end
+				end
+				local level = 30
+				local full = { SQPlan.payFor(Config, chain, level, true, true, false) }
+				local skip = { SQPlan.payFor(Config, chain, level, true, true, true) }
+				local sc, sr = SQPlan.stepPay(Config, level, false)
+				local fc = SQPlan.stepPay(Config, level, true)
+				local cc = SQPlan.chainPay(Config, chain, level)
+				check(
+					full[1] == fc and full[3] == cc,
+					chain.id .. ": a finale played pays the finale rate and the share"
+				)
+				check(
+					skip[1] == sc and skip[2] == sr and skip[3] == 0 and skip[4] == 0,
+					chain.id .. ": a skipped finale pays the step rate, no share"
+				)
+				check(skip[1] <= full[1], chain.id .. ": never more than playing it")
+			end
+			for _, id in { "GaleWarning", "CurfewBell", "IronTide" } do
+				check(named[id] == true, id .. " is among the chains covered")
+			end
+			check(FAIL.noSkip.choice and FAIL.noSkip.scene, "never on a choice or a scene")
+			check(n > chains * 5, string.format("%d chains, %d side goals checked", chains, n))
+			-- every pick: only Flight makes height alone in reach; under the sea (canFly) height never counts
+			for _, pick in PICKS do
+				local fly = pick == "flight"
+				check(
+					MissionRules.outOfReach(FAIL, FAIL.high + 1, 0, fly) == not fly,
+					pick
+						.. ": a robot high over its floor is "
+						.. (if fly then "in" else "out of")
+						.. " reach"
+				)
+			end
+			-- the wiring: remote, handler, tracker flag, button (a Kit.button: touch, mouse and pad), words
+			local R = require("../src/shared/Remotes")
+			check(R.SideQuestSkipAhead and R.SideQuestSkipAhead.dir == "C2S", "the SideQuestSkipAhead remote")
+			local hud = fs.readFile("src/client/Ui/StoryHud.luau")
+			check(
+				string.find(hud, "StoryClient.questSkipAhead", 1, true) ~= nil,
+				"the quest tracker's SKIP AHEAD button"
+			)
+			check(string.find(hud, "q.skip == true", 1, true) ~= nil, "shown only while the step is stuck")
+			local toasts = fs.readFile("src/client/Ui/Toasts.luau")
+			for _, id in { "sqStall", "sqSkipped" } do
+				check(
+					string.find(toasts, 'id == "' .. id .. '"', 1, true) ~= nil,
+					"the toast " .. id .. " has words"
+				)
+			end
+			check(string.find(toasts, '\tnoSkip = "', 1, true) ~= nil, "a refused SKIP AHEAD says why")
+		end
+	)
+
+	test(
+		"Mission QA: side quest SKIP AHEAD: every chain walked step by step when stuck, both sides together",
+		function()
+			if not T.place or not W0 then
+				return
+			end
+			for ci, chain in SQ.chains do
+				local pick = PICKS[(ci - 1) % #PICKS + 1]
+				local sides = sidesOf(chain)
+				local W, players = sqSquad(sides, pick)
+				local away = function(g)
+					return g.home + roblox.Vector3.new(0, 0, 1500) -- off the step's spots: nothing moves on its own
+				end
+				local finished = false
+				for idx = 1, #chain.steps do
+					local g = onStep(W, players, chain, idx, away)
+					check(
+						g ~= nil and g.idx == idx,
+						string.format("%s step %d: the group is up", chain.id, idx)
+					)
+					if not g then
+						break
+					end
+					local members = {}
+					for _, p in players do
+						if g.members[p] then
+							table.insert(members, p)
+						end
+						-- (a giverless chain's home is where the hero stood: a pocket's ring there took them in; out again)
+						if W.Mission.runOf(p) then
+							W.Mission.leave(p)
+							W.run(1)
+							W.heroes[p].pos = away(g)
+						end
+					end
+					W.run(1)
+					-- too soon: refused, with words
+					local refusedBefore = #toastsOf(W, members[1], "sqLocked")
+					W.handlers.SideQuestSkipAhead(members[1])
+					check(
+						#toastsOf(W, members[1], "sqLocked") == refusedBefore + 1,
+						chain.id .. ": too soon is refused"
+					)
+					for _ = 1, FAIL.stall + 3 do
+						W.run(1)
+					end
+					for _, p in members do
+						local goal = goalOf(W, p)
+						check(
+							goal ~= nil and (goal.stalled == true or goal.done),
+							string.format(
+								"%s step %d %s (%s): stuck",
+								chain.id,
+								idx,
+								p.Name,
+								goal and goal.st.kind or "?"
+							)
+						)
+						local flagged = false
+						for _, e in W.log do
+							if e.name == "SideQuestState" and e.player == p and type(e.data) == "table" then
+								flagged = flagged or (e.data.skip == true and e.data.step == idx)
+							end
+						end
+						check(
+							flagged,
+							string.format("%s step %d: the tracker shows SKIP AHEAD", chain.id, idx)
+						)
+					end
+					local stalls = {}
+					for _, p in members do
+						stalls[p] = #toastsOf(W, p, "sqStall")
+					end
+					-- each side presses (a shared goal: the first press moves both)
+					for _, p in members do
+						local goal = goalOf(W, p)
+						if goal and not goal.done then
+							W.handlers.SideQuestSkipAhead(p)
+						end
+					end
+					W.run(0.5)
+					for _, p in members do
+						check(#toastsOf(W, p, "sqSkipped") >= idx, chain.id .. ": SKIP AHEAD says so")
+						local c = W.Story.char(p)
+						local at = W.SideQuestPlan.stepOf(c, chain)
+						if idx < #chain.steps then
+							check(
+								at == idx + 1,
+								string.format(
+									"%s step %d: %s moves on (%s)",
+									chain.id,
+									idx,
+									p.Name,
+									tostring(at)
+								)
+							)
+						else
+							local done = toastsOf(W, p, "sqDone")
+							local got = done[#done]
+							local level = W.heroes[p].level
+							local sc = SQPlan.stepPay(Config, level, false)
+							check(
+								got ~= nil,
+								chain.id .. ": the skipped finale finishes the chain for " .. p.Name
+							)
+							check(
+								got ~= nil and got.credits == sc,
+								string.format(
+									"%s: a skipped finale pays the step rate (%s, want %d)",
+									chain.id,
+									tostring(got and got.credits),
+									sc
+								)
+							)
+							finished = got ~= nil
+						end
+					end
+					W.run(SQ.gap + 0.5)
+				end
+				check(finished, chain.id .. ": walked to its end with SKIP AHEAD")
+				check(#W.errors == 0, chain.id .. ": no script errors: " .. (W.errors[1] or ""))
+			end
+		end
+	)
+
+	test(
+		"Mission QA: side quest robots and runners out of reach come back down, every chain and pick",
+		function()
+			if not T.place or not W0 then
+				return
+			end
+			local ROBOTS = { fight = true, finale = true, chase = true, photo = true }
+			for _, pick in PICKS do
+				local fly = pick == "flight"
+				local W, n = nil, 0
+				for _, chain in SQ.chains do
+					local side = sidesOf(chain)[1]
+					for idx, step in chain.steps do
+						local st = SQPlan.goal(step, side)
+						if not st or not ROBOTS[st.kind] then
+							continue
+						end
+						if not W or n >= 25 then
+							W, n = sqSquad({ side }, pick), 0 -- a fresh server now and then (the walker's memory)
+						end
+						n += 1
+						local p = W.squad[1]
+						W.rayHit = { Instance = true } -- (no photos taken: the photo bots stay put)
+						W.heroes[p].side = side
+						local g = onStep(W, { p }, chain, idx)
+						local goal = goalOf(W, p)
+						local name = string.format("%s %s step %d %s", pick, chain.id, idx, st.kind)
+						if not g or not goal then
+							check(false, name .. ": the group is up")
+							continue
+						end
+						W.run(0.5) -- the finale's villain steps out
+						local c = goal.chase
+						local id = if c then c.id elseif goal.boss then goal.boss else next(goal.enemies)
+						local e = id and W.Enemy.get(id)
+						check(e ~= nil, name .. ": a robot to reach")
+						if not e then
+							continue
+						end
+						local spot = goal.bossAt
+							or (c and roblox.Vector3.new(c.path[1][1], c.path[1][2], c.path[1][3]))
+							or goal.target
+							or g.home
+						W.heroes[p].pos = spot
+						local floor = spot.Y - 3
+						local heightAt = W.Enemy.heightAt
+						local oldPath = c and c.path
+						if c then
+							-- the runner up on a ledge nobody without Flight climbs (its path keeps it there)
+							W.Enemy.heightAt = function()
+								return floor - 60
+							end
+						else
+							W.Enemy.heightAt = function()
+								return floor
+							end
+							e.x, e.z = spot.X + 30, spot.Z
+							e.y = floor + 2 + 40
+						end
+						for _ = 1, FAIL.after + 3 do
+							W.run(1)
+						end
+						W.Enemy.heightAt = heightAt
+						local d = math.sqrt((e.x - spot.X) ^ 2 + (e.z - spot.Z) ^ 2)
+						-- (under the sea everyone swims: height alone never takes a robot out of reach)
+						local high = fly or goal.deep == true
+						if c then
+							if high then
+								check(
+									c.path == oldPath,
+									name .. ": a party that flies: the runner keeps its run"
+								)
+							else
+								check(c.path ~= oldPath, name .. ": a fresh run for the runner")
+								check(
+									d <= 80,
+									string.format("%s: the runner beside the hero (%.0f studs)", name, d)
+								)
+							end
+						elseif high then
+							check(e.y - floor > 30, name .. ": a party that flies or swims: left where it is")
+						else
+							check(
+								e.y - floor <= 6,
+								string.format("%s: it came down (%.1f over)", name, e.y - floor)
+							)
+							check(d <= 12, string.format("%s: beside the hero (%.1f studs)", name, d))
+						end
+						check(#W.errors == 0, name .. ": no script errors: " .. (W.errors[1] or ""))
+					end
+				end
+			end
+		end
+	)
+
+	test(
+		"Mission QA: side quest pockets: a hero who falls out is put back, every pocket, both sides",
+		function()
+			if not T.place or not W0 then
+				return
+			end
+			local n = 0
+			for _, chain in SQ.chains do
+				for idx, step in chain.steps do
+					local sides = {}
+					for _, side in sidesOf(chain) do
+						local st = SQPlan.goal(step, side)
+						-- (a pocket on the map, like the arena, is open city: a hero may roam it; sealed pockets only)
+						if st and st.kind == "pocket" and not Config.MapSites.on[st.layout] then
+							table.insert(sides, side)
+						end
+					end
+					if #sides == 0 then
+						continue
+					end
+					local W, players = sqSquad(sides, PICKS[(idx - 1) % #PICKS + 1])
+					onStep(W, players, chain, idx)
+					for _, p in players do
+						local goal = goalOf(W, p)
+						if goal and goal.target then
+							W.heroes[p].pos = goal.target
+						end
+					end
+					for _ = 1, 30 do
+						W.run(0.2)
+					end
+					for _, p in players do
+						n += 1
+						local name = string.format("%s step %d %s", chain.id, idx, W.heroes[p].side)
+						local run = W.Mission.runOf(p)
+						check(run ~= nil, name .. ": into the pocket")
+						if not run then
+							continue
+						end
+						local l = run.layout
+						for _ = 1, 50 do
+							W.run(0.2)
+						end
+						local hero = W.heroes[p]
+						local before = hero.placed or 0
+						hero.pos = roblox.Vector3.new(hero.pos.X, l.floorY - F.lost - 50, hero.pos.Z)
+						for _ = 1, 15 do
+							W.run(0.2)
+						end
+						check((hero.placed or 0) > before, name .. ": put back")
+						check(
+							hero.pos.Y > l.floorY - 10,
+							string.format("%s: on its floor (%.0f)", name, hero.pos.Y - l.floorY)
+						)
+						check(#toastsOf(W, p, "missionBack") >= 1, name .. ": and told so")
+						-- the side quest's own clock waits while its member is in the pocket (the run has its own)
+						local goal = goalOf(W, p)
+						for _ = 1, FAIL.stall + 3 do
+							W.run(1)
+						end
+						check(
+							goal == nil or not goal.stalled,
+							name .. ": no side quest SKIP AHEAD over a pocket run"
+						)
+					end
+					check(#W.errors == 0, chain.id .. ": no script errors: " .. (W.errors[1] or ""))
+				end
+			end
+			check(n > 0, "pockets walked (" .. n .. ")")
+		end
+	)
+
 	test("Mission QA: set pieces next to the hero are sized like what they are", function()
 		local function size(look: string): { number }
 			local lo, hi = { math.huge, math.huge, math.huge }, { -math.huge, -math.huge, -math.huge }

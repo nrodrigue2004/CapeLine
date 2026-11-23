@@ -18,7 +18,12 @@ return function(T: any)
 	-- the place is read once (a fresh copy per walk ran out of memory); each walk gets fresh modules
 	local placeGame: any = nil
 	local sharedWorld: any = nil
-	local function boot(): any
+	local current: any = nil -- the walk running now (side quests' Lune methods read it)
+	local implemented = false
+	-- opts (missions lane 2026-11-23, tests/mission_qa_test.luau's side quest failsafes): { sideQuests = true } loads
+	-- the real SideQuestService beside MissionService too (W.SideQuest), on stand-ins for the city's props
+	local function boot(opts: any?): any
+		opts = opts or {}
 		if not placeGame then
 			placeGame = roblox.deserializePlace(fs.readFile(placePath))
 		end
@@ -395,22 +400,143 @@ return function(T: any)
 		stubs.Analytics = { event = function() end, step = function() end }
 		stubs.IncidentService = { Rescued = signal() }
 
+		if opts.sideQuests then
+			-- (a spawned loop that waits, like a relay giver's blinking light, ends at its first wait: the walker
+			-- runs spawns at once and has no threads to park)
+			W.task.spawn = function(f, ...)
+				pcall(f, ...)
+			end
+			W.task.wait = function()
+				error("walker: no waits", 0)
+			end
+			-- (Lune's Models have no pivots: a Model keeps the one it was last put at; the methods are put in once,
+			-- for every walk, and read the walk that is running now)
+			current = W
+			if not implemented then
+				implemented = true
+				local pivots = setmetatable({}, { __mode = "k" })
+				pcall(function()
+					local rb: any = roblox
+					rb.implementMethod("Model", "PivotTo", function(m, cf)
+						pivots[m] = cf
+					end)
+					rb.implementMethod("Model", "GetPivot", function(m)
+						return pivots[m] or CF.new()
+					end)
+					rb.implementMethod("Workspace", "Raycast", function()
+						-- (nil: nothing in the way, the walker has no city parts; a test may block sight)
+						return current and current.rayHit
+					end)
+				end)
+			end
+			-- side quests' props as plain records: where each stands, what a pickup does when taken
+			W.props = {}
+			stubs.SiteKit.squad = function(list, at, level)
+				local out = {}
+				for _, row in list do
+					for i = 1, row.n or 1 do
+						local a = i * 1.3
+						local id = Enemy.spawnAt(
+							row.kind,
+							roblox.Vector3.new(at.X + math.cos(a) * 8, at.Y, at.Z + math.sin(a) * 8),
+							level
+						)
+						table.insert(out, id)
+					end
+				end
+				return out
+			end
+			stubs.SiteKit.pickup = function(at, _r, _c, onGet)
+				local h = { pos = at, onGet = onGet, pickup = true }
+				W.pickups = W.pickups or {}
+				table.insert(W.pickups, h)
+				return h
+			end
+			stubs.SiteKit.prop = function(name, build)
+				local m = roblox.Instance.new("Model")
+				m.Name = name
+				pcall(build, m)
+				return m
+			end
+			stubs.SiteKit.place = function(m, pos)
+				W.props[m] = pos
+				pcall(function()
+					m:PivotTo(CF.new(pos))
+				end)
+			end
+			stubs.SiteKit.skin = function() end
+			stubs.SetPieceMeshes.ready = function()
+				return false
+			end
+			stubs.SetPieceMeshes.rig = function() end
+			stubs.BuildingService = {
+				pin = function() end,
+				state = function()
+					return 0
+				end,
+			}
+			stubs.IncidentService.force = function() end
+			stubs.IncidentService.Cleared = signal()
+			stubs.SquadService = {
+				mates = function(p)
+					local out = {}
+					for _, q in W.squad or {} do
+						if q ~= p then
+							table.insert(out, q)
+						end
+					end
+					return out
+				end,
+			}
+			Enemy.dying = function()
+				return false
+			end
+		end
 		local PlayersStub = {
 			PlayerRemoving = signal(),
 			GetPlayers = function()
 				return {}
 			end,
 		}
+		-- (every service's Heartbeat runs, in the order they connected)
+		local beats = {}
 		local RunStub = {
 			Heartbeat = {
 				Connect = function(_, f)
-					W.beat = f
+					table.insert(beats, f)
+					W.beat = function(dt)
+						for _, b in beats do
+							b(dt)
+						end
+					end
 					return { Disconnect = function() end }
 				end,
 			},
 			IsStudio = function()
 				return false
 			end,
+		}
+		-- (side quests: the givers' tags, the map's JSON attributes and Debris, which Lune's services lack)
+		local svcStubs = {
+			CollectionService = {
+				AddTag = function() end,
+				HasTag = function()
+					return false
+				end,
+				GetTagged = function()
+					return {}
+				end,
+			},
+			HttpService = {
+				JSONEncode = function()
+					return "{}"
+				end,
+				GenerateGUID = function()
+					W.nextGuid = (W.nextGuid or 0) + 1
+					return "guid" .. W.nextGuid
+				end,
+			},
+			Debris = { AddItem = function() end },
 		}
 		local gameProxy = setmetatable({}, {
 			__index = function(_, k)
@@ -420,6 +546,8 @@ return function(T: any)
 							return PlayersStub
 						elseif name == "RunService" then
 							return RunStub
+						elseif opts.sideQuests and svcStubs[name] then
+							return svcStubs[name]
 						end
 						return game:GetService(name)
 					end
@@ -460,12 +588,21 @@ return function(T: any)
 						return {
 							Triggered = { Connect = function() end },
 							Enabled = true,
+							SetAttribute = function() end,
+							GetAttribute = function() end,
 						}
 					end
 					return roblox.Instance.new(cls)
 				end,
 			}
 			env.game = gameProxy
+			-- (SideQuestService's photo line of sight: Lune has no RaycastParams; the walker never raycasts)
+			env.RaycastParams = (roblox :: any).RaycastParams
+				or {
+					new = function()
+						return {}
+					end,
+				}
 			env.workspace = game:GetService("Workspace")
 			env.script = mod
 			env.task = W.task
@@ -501,6 +638,11 @@ return function(T: any)
 		W.profiles = {}
 		W.Story.init()
 		W.Mission.init()
+		if opts.sideQuests then
+			W.SideQuestPlan = load(shared:FindFirstChild("SideQuestPlan"))
+			W.SideQuest = load(services:FindFirstChild("SideQuestService"))
+			W.SideQuest.init()
+		end
 		return W
 	end
 
