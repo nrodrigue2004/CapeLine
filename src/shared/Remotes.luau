@@ -194,7 +194,7 @@ local Remotes: { [string]: RemoteDef } = {
 	BossState = { dir = "S2C" }, -- { state, num, x, y, z, yaw, hp, max, phase, at, objectives }, 2 Hz
 	BossAttack = { dir = "S2C" }, -- { kind, shape, x, z, yaw, r, warn }: telegraphs and strikes
 	BossContribution = { dir = "S2C" }, -- { score, tier, rank, heroes }, 1 Hz to each fighter
-	BossResult = { dir = "S2C" }, -- { defeated, tier, rank, credits, renown, drops, style, mvp }
+	BossResult = { dir = "S2C" }, -- { defeated, tier, rank, credits, renown, drops, style, mvp, mythic (a Mythic piece dropped) }
 	WorldClock = { dir = "S2C" }, -- { start, cycle }: the client works out the time of day
 	WeatherStrike = { dir = "S2C" }, -- x, y, z, seed: a lightning storm's bolt on a roof (WeatherService)
 	-- planet travel (2026-11-21, Config.Space): fly into a ring and ask for the trip (0 the orbit, else a world);

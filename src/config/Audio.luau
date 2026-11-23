@@ -1035,8 +1035,8 @@ local Audio = {
 		},
 	},
 
-	-- per-tier gear chimes (pitch rises with the tier; Legendary plays a second chime 0.25 s later)
-	tierPitch = { 1.2, 1.4, 1.6, 1.85, 2.1 },
+	-- per-tier gear chimes (pitch rises with the tier; Legendary and Mythic play a second chime 0.25 s later)
+	tierPitch = { 1.2, 1.4, 1.6, 1.85, 2.1, 2.35 },
 
 	-- the three loops (spec: city patrol day and night, boss theme, victory sting): our own music (art/audio/music.py,
 	-- the CC0 Meta piano and synth), loops a whole number of bars long

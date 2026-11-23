@@ -4,7 +4,7 @@
 -- the result.
 --   roll(config, rng, source, ctx) -> { tier names }, pity changed
 -- ctx = { level = hero level, pity = { epic, legendary } (changed in place), noPity = true for odds tests }
--- Level gates: a tier above the hero's level gate (Epic 20, Legendary 30) drops one tier lower. Fixed
+-- Level gates: a tier above the hero's level gate (Epic 20, Legendary 30, Mythic 40) drops one tier lower. Fixed
 -- story rewards skip the gate (the spec names them outright).
 
 local LootTable = {}
@@ -98,6 +98,26 @@ function LootTable.roll(config: any, rng: RngLike, source: string, ctx: { [strin
 	return out
 end
 
+-- Mythic (Phase 2, 2026-11-23; Config.Loot.mythic): one roll per hero per defeated world boss, by the hero's
+-- contribution tier ("participant", "contributor", "mvp"; "floor" and anything else roll nothing). Below the level
+-- gate nothing rolls and the pity stays put. ctx = { level, pity (pity.mythic changed in place), noPity }.
+-- Returns true when the hero gets a Mythic piece. Mythic is in no loot table: this is its only way in.
+function LootTable.mythic(config: any, rng: RngLike, bossTier: string, ctx: { [string]: any }): boolean
+	local M = config.Loot.mythic
+	local chance = M and M.chance[bossTier]
+	if not chance or (ctx.level or 1) < M.level then
+		return false
+	end
+	local pity = ctx.pity or {}
+	local miss = pity.mythic or 0
+	local hit = rng:next() < chance
+	if not hit and not ctx.noPity and miss + 1 >= M.pity then
+		hit = true
+	end
+	pity.mythic = if hit then 0 else miss + 1
+	return hit
+end
+
 -- The odds as shown in the Loot Info screen: { { source name, "Common 70%, Uncommon 28%, ..." } }
 function LootTable.infoRows(config: any): { { string } }
 	local L = config.Loot
@@ -126,15 +146,34 @@ function LootTable.infoRows(config: any): { { string } }
 		end
 		table.insert(rows, { src.name, text })
 	end
+	local pityText = string.format(
+		"The %dth boss in a row with no Epic gives an Epic; the %dth MVP roll in a row with no Legendary gives a Legendary",
+		L.pity.epic,
+		L.pity.legendary
+	)
+	local M = L.mythic
+	if M then
+		-- the Mythic roll shares this row (the screen lists one row per source, then pity, then the gates)
+		pityText ..= string.format(
+			". %s (level %d+, a defeated boss): participant %s%%, top 50%% %s%%, MVP %s%%; the %dth such boss in a row with no Mythic gives one",
+			M.name,
+			M.level,
+			tostring(M.chance.participant * 100),
+			tostring(M.chance.contributor * 100),
+			tostring(M.chance.mvp * 100),
+			M.pity
+		)
+	end
+	table.insert(rows, { "Pity", pityText })
 	table.insert(rows, {
-		"Pity",
+		"Level gates",
 		string.format(
-			"The %dth boss in a row with no Epic gives an Epic; the %dth MVP roll in a row with no Legendary gives a Legendary",
-			L.pity.epic,
-			L.pity.legendary
+			"Epic from level %d, Legendary from level %d, Mythic from level %d",
+			config.Gear.tierLevel.Epic,
+			config.Gear.tierLevel.Legendary,
+			config.Gear.tierLevel.Mythic
 		),
 	})
-	table.insert(rows, { "Level gates", "Epic from level 20, Legendary from level 30" })
 	return rows
 end
 
