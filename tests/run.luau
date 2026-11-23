@@ -23691,7 +23691,9 @@ end);
 -- the feel moves (EL 879, 2026-11-23): ONLY="Feel moves"
 (require :: any)("./feel_test")({ test = test, check = check, Config = Config });
 -- surfing, carry, trials (EL 879, 2026-11-23): ONLY="Ride trials"
-(require :: any)("./ride_trials_test")({ test = test, check = check, Config = Config })
+(require :: any)("./ride_trials_test")({ test = test, check = check, Config = Config });
+-- real animations: baked clips, uploaded ids, the code-pose fallback (EL 204-206, 2026-11-23): ONLY="Anim ids"
+(require :: any)("./anim_ids_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
