@@ -1166,7 +1166,11 @@ return {
 			heavy = { slow = 0.55, seconds = 0.12 },
 			crit = { slow = 0.6, seconds = 0.1 },
 			super = { slow = 0.3, seconds = 0.32 },
-			kill = { slow = 0.45, seconds = 0.16 }, -- your killing blow: the flung robot hangs a beat (EnemyRenderer.fling)
+			-- kill: your killing blow, the flung robot hangs a beat (EnemyRenderer.fling); land: a super landing
+			-- (Fx.SpeedFx, a fall past move.superLand.fall); apex: the top of a big leap or swing fling (Fx.SpeedFx)
+			kill = { slow = 0.45, seconds = 0.16 },
+			land = { slow = 0.35, seconds = 0.26 },
+			apex = { slow = 0.6, seconds = 0.22 },
 			gap = 0.6,
 		},
 		-- (first-30 polish 2026-11-20) a cutscene's field of view, held for the whole scene (the gameplay FOV's
@@ -2467,5 +2471,51 @@ return {
 		},
 		ink = { 20, 18, 26 }, -- the ink borders
 		paper = { 250, 244, 228 },
+	},
+	-- cinematic movement (Fx.SpeedFx, 2026-11-23, nate: "the movement needs to feel more cinematic", "making
+	-- MOVEMENT cinematic is very important"; Everything Left 848-851)
+	-- * streaks: wind lines past the camera from `from` studs/s (full at `full`), `count` per preset, `len` long,
+	--   `radius` studs round the travel, from `ahead` to `behind` the eye, moving `rel` of your speed past it, at most
+	--   `alpha` opaque; a flash (the boom, a close pass) fades at `flashFade` a second
+	-- * ring: the sonic boom's ring, `from` to `to` studs across in `time` s, `alpha` at the start; the view
+	--   punches `punch` wide
+	-- * pass: every `every` s at `speed`+ in `modes`, a wall or robot within `side` studs at your side whooshes
+	--   (the passWhoosh row), shakes, flashes the streaks; at most once every `gap` s
+	-- * superLand: a landing from a fall faster than `fall` studs/s slows for a beat (camera.beat.land), thumps
+	--   (superLand row) and blows a ground ring `ring` studs across in `time` s
+	move = {
+		streaks = {
+			from = 75,
+			full = 160,
+			count = { low = 4, medium = 8, high = 12 },
+			len = 7,
+			width = 0.06,
+			radius = { 5, 12 },
+			ahead = 45,
+			behind = 6,
+			rel = 0.6,
+			alpha = 0.55,
+			flashFade = 2.5,
+		},
+		ring = { from = 4, to = 34, time = 0.4, alpha = 0.35, punch = 0.07 },
+		pass = {
+			every = 0.1,
+			speed = 70,
+			side = 9,
+			gap = 0.7,
+			shake = { 0.12, 0.12 },
+			flash = 0.8,
+			modes = { fly = true, dash = true, ride = true, water = true, ground = true },
+		},
+		superLand = { fall = 90, ring = { 3, 30 }, time = 0.45 },
+		-- 861-866 (nate 03:34Z, "any other movement ideas"): takeoff from the ground into flight; a dive at `vy`
+		-- studs/s or steeper rumbles every `every` s; an air brake from `from` to under `to` within `within` s;
+		-- skimming water under `height` studs at `speed`+; afterimages past `speed`, every `every` s, `max` at once
+		takeoff = { ring = { 3, 22 }, time = 0.4, punch = 0.05, shake = { 0.12, 0.15 } },
+		dive = { vy = -85, every = 0.2, shake = { 0.2, 0.08 } },
+		brake = { from = 80, to = 25, within = 0.5, gap = 1, push = 0.04 },
+		skim = { speed = 70, height = 9, every = 0.12, ring = 14 },
+		apex = { rise = 55 },
+		ghosts = { speed = 120, every = 0.07, max = 5, life = 0.28, alpha = 0.55, color = { 190, 225, 255 } },
 	},
 }

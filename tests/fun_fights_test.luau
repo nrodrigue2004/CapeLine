@@ -281,4 +281,53 @@ return function(T: any)
 			check(string.find(ha, "side = side", 1, true) ~= nil, "the animator passes the side share")
 		end
 	)
+
+	test(
+		"Fun fights: cinematic movement streaks, boom ring, close passes, super landings (Fx.SpeedFx)",
+		function()
+			local S = Config.Cinema.move
+			check(
+				S.streaks.count.low <= 4 and S.streaks.count.high <= 16,
+				"streaks stay cheap, fewest on phones"
+			)
+			check(
+				S.streaks.from >= Config.Move.flight.cruise,
+				"plain cruising draws no streaks; faster than cruise does"
+			)
+			check(S.streaks.full > S.streaks.from, "the streaks build with speed")
+			check(S.ring.to > S.ring.from and S.ring.time <= 0.6, "the boom ring blows out fast")
+			check(S.pass.gap >= 0.5 and S.pass.every >= 0.05, "close passes are rate-limited")
+			check(S.superLand.fall >= 70, "only a big fall is a super landing")
+			check(
+				Config.Cinema.camera.beat.land and Config.Cinema.camera.beat.kill,
+				"the land and kill beats exist"
+			)
+			local fs = require("@lune/fs")
+			local src = fs.readFile("src/client/Fx/SpeedFx.luau")
+			check(string.find(src, "BulkMoveTo", 1, true) ~= nil, "streaks move in one BulkMoveTo")
+			check(string.find(src, "reduceMotion", 1, true) ~= nil, "Reduce flashing turns them off")
+			check(
+				string.find(src, '"passWhoosh"', 1, true) ~= nil
+					and string.find(src, '"superLand"', 1, true) ~= nil,
+				"Lane B's rows play"
+			)
+			check(
+				string.find(fs.readFile("src/client/Fx/MoveAudio.luau"), "SpeedFx.boom(", 1, true) ~= nil,
+				"the boom draws its ring"
+			)
+			check(
+				string.find(fs.readFile("src/client/init.client.luau"), "SpeedFx.init()", 1, true) ~= nil,
+				"SpeedFx starts"
+			)
+			check(
+				string.find(
+					fs.readFile("src/client/Controllers/CombatClient.luau"),
+					"EnemyRenderer.fling(",
+					1,
+					true
+				) ~= nil,
+				"your kills fling"
+			)
+		end
+	)
 end
