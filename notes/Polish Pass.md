@@ -34,5 +34,5 @@ a second on a 425-health hero; the superhero pass already halved it); world boss
 new-hero boss hit cap; camera shakes and kicks (the strongest wins, they never stack); held touch buttons (let go
 wherever the finger lifts); keys on a lost window focus; the prologue's Skylance (another lane's).
 
-PvP zones: the Crater border flicker (a hero on the line restarts the 5 s warning) was found but left to the
+PvP zones (FIXED by the missions lane, Config.Pvp.crater.outGrace 1.5 s): the Crater border flicker (a hero on the line restarts the 5 s warning) was found but left to the
 coordinator's control zone rework of FlagService (not changed here).

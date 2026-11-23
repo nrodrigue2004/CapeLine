@@ -3820,3 +3820,4 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1763. FAST TRAVEL ARRIVAL: arrive from a beacon trip: the camera eases from the chase shot to behind you, no snap.
 1764. DOWNED CAMERA: hard lock a robot and get Downed: the lock lets go and the camera stops turning toward it.
 1765. PARRIED HOOK: parry or dodge a Grappler's hook and an Interceptor's net: no yank and no net when the hit missed.
+1781. RING BORDER: stand on the edge of the Crater or a control ring and step back and forth across it: the warning countdown keeps going (no restart, no LEAVE flashing); walk 2 s out and it ends.
