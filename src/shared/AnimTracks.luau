@@ -8,8 +8,9 @@
 -- The masks follow HeroAnimator's layers:
 -- * "full": a mode pose (fly, hover, glide, dash, wall run, swing, swim, rides, the Downed kneel...): every joint,
 --   played at Action priority under everything else;
--- * "upper": an action or a held state (casts, every weapon's combo and skills, transitions, flinches, revive,
---   guard, carry): the torso, head and arms only. The legs and the Root stay HeroAnimator's code layer, because
+-- * "upper": an action, a held state or a weapon stance (casts, every weapon's combo and skills, transitions,
+--   flinches, revive, guard, carry, the 36 weapons' ready stances and their two-handed copies): the torso, head and
+--   arms only (a stance keys only the arms). The legs and the Root stay HeroAnimator's code layer, because
 --   it shows only part of an action's legs while running and only the Root's turn while flying
 --   (HeroAnim.layer), which one Animation track cannot do per joint.
 -- Your own hero's tracks replicate to everyone (Roblox replicates the local character's Animator), so other
@@ -54,8 +55,17 @@ AnimTracks.UPPER = {
 	LeftWrist = true,
 } :: { [string]: boolean }
 
--- each layer's Animator priority name (Enum.AnimationPriority): actions over states over modes, all over Animate's
-AnimTracks.PRIORITY = { mode = "Action", state = "Action2", action = "Action3" } :: { [string]: string }
+-- each layer's Animator priority name (Enum.AnimationPriority): actions over states over weapon stances over modes,
+-- all over Animate's walk and run (Core and Movement). The stance (Everything Left 199, 2026-11-23) keys the arms
+-- only and plays at HeroAnim.holdWeightFor's weight, so the rest of that weight shows the run's arm swing and the
+-- legs and chest under it are the run's. Set on each track as it loads (the uploaded sequences' own priority is
+-- not used), so no clip needs a re-upload for it.
+AnimTracks.PRIORITY = {
+	mode = "Action",
+	stance = "Action2",
+	state = "Action3",
+	action = "Action4",
+} :: { [string]: string }
 
 -- the clip name -> "full" | "upper" for every clip of HeroAnim (built once from its tables)
 function AnimTracks.masks(HeroAnim: any): { [string]: string }
@@ -94,8 +104,8 @@ function AnimTracks.id(ids: { [string]: number }?, name: string?): number
 	return if type(n) == "number" and n > 0 and n == math.floor(n) then n else 0
 end
 
--- true when a layer ("mode", "state", "action") may play this clip as a track: it has an id and its mask fits
--- the layer (a mode pose needs every joint; an action or state only the upper body)
+-- true when a layer ("mode", "stance", "state", "action") may play this clip as a track: it has an id and its mask
+-- fits the layer (a mode pose needs every joint; a stance, an action or a state only the upper body)
 function AnimTracks.fits(layer: string, mask: string?): boolean
 	if layer == "mode" then
 		return mask == "full"

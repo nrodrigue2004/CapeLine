@@ -23700,7 +23700,9 @@ end);
 -- map control (EL 490, 2026-11-23): ONLY="Control"
 (require :: any)("./control_test")({ test = test, check = check, Config = Config });
 -- real animations: baked clips, uploaded ids, the code-pose fallback (EL 204-206, 2026-11-23): ONLY="Anim ids"
-(require :: any)("./anim_ids_test")({ test = test, check = check, Config = Config })
+(require :: any)("./anim_ids_test")({ test = test, check = check, Config = Config });
+-- weapon stances as tracks and the weapon pass (EL 199, 2026-11-23): ONLY="Stance tracks"
+(require :: any)("./stance_tracks_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
