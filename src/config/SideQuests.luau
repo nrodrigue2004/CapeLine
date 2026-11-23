@@ -68,6 +68,9 @@ return {
 	-- played again, and a hero who already owns the path (or finished it) plays for Credits only. `early`: open
 	-- every event chain now (testing; DevService "eventchains 1/0" flips it in Studio).
 	events = { early = false },
+	-- a street race's rings stand this far over the street (missions QA 2026-11-23: every pick reaches them;
+	-- Shared.SideQuestSites.raceRings)
+	raceLift = 5,
 	pocketNum = 160, -- MissionState num for a side quest pocket run (after the Showdown's 150)
 	none = "Nothing for you right now. Come back later.", -- a giver with nothing to offer this hero yet
 	pocketMinutes = { 4, 15 },

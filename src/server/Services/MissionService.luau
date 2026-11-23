@@ -117,6 +117,7 @@ type Track = {
 	wf: { sim: any, targets: { [string]: number }, over: boolean, lastBy: number? }?,
 	asked: boolean,
 	done: boolean,
+	stalled: boolean?, -- (missions QA: no progress for Config.Story.failsafe.stall s: SKIP AHEAD is offered)
 	endAt: number,
 	retry: boolean, -- the server was full when its robots came: startStep tries again each tick
 	-- missions lane (2026-11-20): the non-combat kinds. talk: when a member talked (the lines then play for
@@ -374,10 +375,21 @@ local function squad(
 	-- the robot cap (EL 881, Config.Story.waveCap): a repeating wave or a boss's summons (capped) only fills the room
 	-- left under the run's cap; a step's own fixed squad (a defeat goal's count, a fight's opening adds) comes whole
 	if capped then
+		-- (missions QA 2026-11-23: the whole run's robots, every side's track; a mixed squad's two tracks each
+		-- filled their own cap, twice the robots on one floor)
 		local alive = 0
-		for id in track.enemies do
-			if EnemyService.alive(id) then
-				alive += 1
+		for _, tr in run.tracks do
+			for id in tr.enemies do
+				if EnemyService.alive(id) then
+					alive += 1
+				end
+			end
+		end
+		if run.tracks[track.key] ~= track then
+			for id in track.enemies do
+				if EnemyService.alive(id) then
+					alive += 1
+				end
 			end
 		end
 		n = MissionRules.waveRoom(Config.Story.waveCap, alive, #run.members, n)
@@ -517,6 +529,7 @@ local function newTrack(key: string, lead: Player, st: any?): Track
 		people = nil,
 		fb = nil,
 		done = st == nil,
+		stalled = false,
 		endAt = 0,
 		retry = false,
 	}
@@ -535,6 +548,12 @@ local function cleanTrack(run: Run, track: Track, keepFake: boolean?)
 		local e = EnemyService.get(fake)
 		e.scripted = true -- the cracked fake stands and stares
 		e.dmgMult = 0
+		-- (missions QA 2026-11-23, nate's Radiant soft-lock: a flyer cracked in the air stayed there, scripted and
+		-- still, and the Film / Rip out prompt went up at it, out of reach of a hero without Flight): it drops to
+		-- the floor under it
+		local half = if e.cfg then EnemySim.halfHeight(e.cfg) else 2
+		e.y = EnemyService.heightAt(e.x, e.z, e.y) + half
+		e.liftBase = nil
 		run.kept[fake] = true
 		track.enemies[fake] = nil
 	end
@@ -1605,6 +1624,136 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Failsafes (missions lane QA, 2026-11-23; nate: missions are "glitchy", "I didn't know what to do";
+-- Config.Story.failsafe, Shared.MissionRules.outOfReach and stalled). Once a second per track:
+-- * a step robot out of the party's reach (high over its floor with no flyer in the party, fallen through it, or
+--   far from everyone) for `after` s comes back down beside the nearest member (the chase's runner hops its path
+--   on purpose and the cracked fake is held still: both left alone)
+-- * a step with no progress (its count moves, or one of its robots or the battle form takes a hit) for `stall` s
+--   offers SKIP AHEAD (the tracker's button, one toast); camera beats end on their clock and never offer it
+-- * a member who is out of a sealed pocket (a failed trip, a fall under its floor) is put back at its spawn
+---------------------------------------------------------------------------
+
+local function failsafeTrack(run: Run, track: Track, now: number)
+	local F = S.failsafe
+	local st = track.st
+	if not st or track.done then
+		return
+	end
+	local x: any = track
+	-- progress: the count, or a hit on any of the step's robots or the battle form
+	x.lastHp = x.lastHp or {}
+	local moved = x.lastHave == nil or track.have ~= x.lastHave
+	x.lastHave = track.have
+	for id in track.enemies do
+		local e = EnemyService.get(id)
+		local hp = e and e.alive and e.health
+		if hp then
+			if x.lastHp[id] and hp < x.lastHp[id] - 0.01 then
+				moved = true
+			end
+			x.lastHp[id] = hp
+		end
+	end
+	local wf = track.wf
+	if wf then
+		local s = wf.sim
+		local score = (s.hp or 0) + (s.shield or 0)
+		for _, ob in s.objectives or {} do
+			score += ob.hp or 0
+		end
+		if x.lastWf and score < x.lastWf - 0.01 then
+			moved = true
+		end
+		x.lastWf = score
+	end
+	if moved or not x.movedAt then
+		x.movedAt = now
+	end
+	if not track.stalled and MissionRules.stalled(F, st.kind, now - x.movedAt) then
+		track.stalled = true
+		for _, p in membersOf(run, track.key) do
+			if p.Parent then
+				Net.fire("Toast", p, { id = "missionStall" })
+			end
+		end
+	end
+	-- robots out of reach
+	if st.kind == "chase" then
+		return
+	end
+	local spots, canFly = {}, false
+	for _, h in heroesOf(run, track.key) do
+		local p = h.alive and HeroService.position(h)
+		if p then
+			table.insert(spots, p)
+			canFly = canFly or h.mobility == "flight"
+		end
+	end
+	if #spots == 0 then
+		return
+	end
+	x.away = x.away or {}
+	for id in track.enemies do
+		local e = EnemyService.get(id)
+		if e and e.alive and not e.scripted then
+			local half = if e.cfg then EnemySim.halfHeight(e.cfg) else 2
+			local above = e.y - half - EnemyService.heightAt(e.x, e.z, e.y)
+			local near, best = math.huge, spots[1]
+			for _, p in spots do
+				local d = math.sqrt((p.X - e.x) ^ 2 + (p.Z - e.z) ^ 2)
+				if d < near then
+					near, best = d, p
+				end
+			end
+			if MissionRules.outOfReach(F, above, near, canFly) then
+				x.away[id] = (x.away[id] or 0) + F.every
+				if x.away[id] >= F.after then
+					x.away[id] = nil
+					local dx, dz = e.x - best.X, e.z - best.Z
+					local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+					local r = math.min(10, d)
+					EnemyService.place(id, Vector3.new(best.X + dx / d * r, best.Y, best.Z + dz / d * r))
+					local e2 = EnemyService.get(id)
+					if e2 and e2.ai == "flyer" then
+						e2.y = EnemyService.heightAt(e2.x, e2.z, best.Y + 2) + half + 2 -- low, in reach
+					end
+				end
+			else
+				x.away[id] = nil
+			end
+		end
+	end
+end
+
+local function failsafe(run: Run, now: number)
+	local F = S.failsafe
+	if now < (run.safeAt or 0) then
+		return
+	end
+	run.safeAt = now + F.every
+	for _, t in run.tracks do
+		failsafeTrack(run, t, now)
+	end
+	-- a member out of a sealed pocket goes back to its spawn (a map site is open city: they may roam)
+	local l = run.layout :: any
+	if not l.onMap and not run.panel then
+		for i, p in run.members do
+			local h = run.heroes[p]
+			local trip = (run :: any).arrive and (run :: any).arrive[p]
+			local pos = h and h.alive and not h.traveling and HeroService.position(h)
+			if pos and pos.Y < l.floorY - F.lost and p.Parent and now >= (trip or 0) then
+				SafehouseService.place(
+					h,
+					CFrame.new(v3(l.points.spawn, 3) + Vector3.new((i - 1) * 4 - 6, 0, 0))
+				)
+				Net.fire("Toast", p, { id = "missionBack" })
+			end
+		end
+	end
+end
+
 local function tick(run: Run, dt: number, now: number)
 	if run.done then
 		return
@@ -1613,6 +1762,10 @@ local function tick(run: Run, dt: number, now: number)
 		tickTrack(run, t, dt, now)
 		phaseTrack(run, t)
 	end
+	if run.done then
+		return
+	end
+	failsafe(run, now)
 	if run.done then
 		return
 	end
@@ -1669,8 +1822,21 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 	local k = st.kind
 	if k == "reach" then
 		return l.points[st.at]
-	elseif k == "boss" or k == "warframe" then
+	elseif k == "boss" then
+		-- (missions QA 2026-11-23: Hero Hall's second and third gatekeepers stand at their own gates, st.at; the
+		-- marker pointed at the first boss point) the boss itself while it stands, else its point
+		return enemyPos(track.bossId) or l.points[st.at or "boss"] or l.points.boss
+	elseif k == "warframe" then
 		return l.points.boss
+	elseif k == "defeat" and st.at and not st.room then
+		return l.points[st.at]
+	elseif k == "break" and not track.train and not st.at then
+		-- (missions QA: the next target still standing, so a break step's marker always leads somewhere)
+		for _, h in track.things do
+			if type(h) == "table" and h.maxHp and (h.hp or 0) > 0 and h.pos then
+				return { h.pos.X, h.pos.Y, h.pos.Z }
+			end
+		end
 	elseif k == "fake" then
 		return enemyPos(track.fakeId)
 	elseif k == "twin" then
@@ -1769,6 +1935,7 @@ local function statePacket(run: Run, player: Player): { [string]: any }
 		out.people = st.people or nil -- people pinned at the rings (StoryFx draws them; gap-story)
 	end
 	out.t = now - track.stepAt
+	out.skip = track.stalled or nil -- (missions QA: SKIP AHEAD on the tracker, Config.Story.failsafe)
 	if st.kind == "talk" and st.npc == "lodestar" then
 		out.lodestar = run.layout.points[st.at or "spawn"]
 	end
@@ -1829,6 +1996,10 @@ end
 
 local function travel(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 	Net.fire("MissionState", player, { fade = true })
+	-- (missions QA: the lost-member failsafe leaves a member alone while a trip is on)
+	local r: any = run
+	r.arrive = r.arrive or {}
+	r.arrive[player] = os.clock() + FADE + 3
 	task.delay(FADE, function()
 		local hero = run.heroes[player]
 		if player.Parent and hero then
@@ -2434,6 +2605,37 @@ function MissionService.skipScene(player: Player)
 	end
 end
 
+-- SKIP AHEAD (missions QA 2026-11-23, Config.Story.failsafe): a member of a step that has made no progress for
+-- `stall` s moves their side past it. An open choice is asked again (its card may have been lost); anything else
+-- counts as done, so the story always goes on. Refused with a toast when the step is not stalled.
+function MissionService.skipAhead(player: Player): boolean
+	local run = runs[player]
+	local track = run and not run.done and trackFor(run, player)
+	local st = track and track.st
+	if not run or not track or not st or track.done or not track.stalled then
+		Net.fire("Toast", player, { id = "missionRefused", reason = "noSkip" })
+		return false
+	end
+	track.stalled = false;
+	(track :: any).movedAt = os.clock()
+	if st.kind == "choice" then
+		StoryService.cancelAsk(track.lead)
+		track.asked = false
+	elseif st.kind == "warframe" and track.wf then
+		track.wf.over = true
+		track.have = track.need
+	else
+		track.have = track.need
+	end
+	for _, p in membersOf(run, track.key) do
+		if p.Parent then
+			Net.fire("Toast", p, { id = "missionSkipped" })
+		end
+	end
+	sendState(run)
+	return true
+end
+
 -- Dev: finish the current stage for every side (an open choice takes its first option)
 function MissionService.skipStep(player: Player)
 	local run = runs[player]
@@ -2485,7 +2687,12 @@ end
 function MissionService.init()
 	EnemyService.setPocketHeight(pocketHeight)
 	Net.on("MissionEnter", function(player, num, _, mode)
-		local ok, why = MissionService.enter(player, num, mode == 1)
+		-- (missions QA 2026-11-23: a script error on the way in says so on screen, never a silent nothing)
+		local good, ok, why = pcall(MissionService.enter, player, num, mode == 1)
+		if not good then
+			warn("[MissionService] enter failed: " .. tostring(ok))
+			ok, why = false, "error"
+		end
 		local run = runs[player]
 		if ok and run then
 			Analytics.event(
@@ -2502,6 +2709,7 @@ function MissionService.init()
 	end)
 	Net.on("MissionLeave", MissionService.leave)
 	Net.on("SceneSkip", MissionService.skipScene)
+	Net.on("MissionSkipAhead", MissionService.skipAhead)
 	EnemyService.Killed:Connect(function(_, by, at, enemyId)
 		for _, run in busy do
 			run.kept[enemyId] = nil

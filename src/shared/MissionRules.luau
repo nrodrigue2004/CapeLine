@@ -108,4 +108,19 @@ function MissionRules.waveRoom(cap: any, alive: number, heroes: number, want: nu
 	return math.max(0, math.min(want, room))
 end
 
+-- The mission failsafes (missions lane QA 2026-11-23, Config.Story.failsafe). Is a step's robot out of the party's
+-- reach? above: studs its feet stand over the floor under it (negative: under the floor, it fell through); far: flat
+-- studs to the nearest member; canFly: a member has Flight (then height alone never counts)
+function MissionRules.outOfReach(F: any, above: number, far: number, canFly: boolean): boolean
+	return (not canFly and above > F.high) or above < -F.below or far > F.far
+end
+
+-- Does a step offer SKIP AHEAD? kind: its step kind; quietFor: seconds since its last progress
+function MissionRules.stalled(F: any, kind: string?, quietFor: number): boolean
+	if kind == nil or F.noSkip[kind] then
+		return false
+	end
+	return quietFor >= F.stall
+end
+
 return MissionRules
