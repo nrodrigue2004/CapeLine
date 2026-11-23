@@ -2,7 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
-- 2026-11-23 playtest-gaps78 (missions lane): console support, every mission character in its cutscene, 5 big PvP zones clear of quests, Lane B fewer popups. Suite fails fixed and re-run. Next free gaps79.
+- 2026-11-23 playtest-gaps79 (missions lane): polish pass (20 fixes, notes/Polish Pass.md), PvP ring border grace, Lane B Bounty Hunter job and creator polish. Full suite 2,051,759 passed. Next free gaps80.
 - 2026-11-23 polish lane (nate: "it just lacks so much polish"): 20 rough edges fixed in robots, bosses, missions, movement, and lock-on, no new features: robots flinch and wait their turn, biters stay at your edge, no lap spawns, 1 s+ boss telegraphs cleared at phase breaks, stamina in every mode, a steady soft lock, revive grace, step markers. notes/Polish Pass.md, tests/polish_pass_test.luau. Studio 1750-1765.
 - 2026-11-23 playtest-gaps77 (missions lane): gaps76 + Lane B popup queue (one popup at a time, mission box higher, daily box off the HUD, calm citizen flee). Full suite 2,033,416 passed. Next free gaps78.
 - 2026-11-23 missions lane (EL 890, console): Xbox and PlayStation play end to end on a pad: Config.Input holds the scheme (play layer, LS/RS tap and hold, hold VIEW for the quick layer: map, journal, emotes, photo, powers, gear, squad, settings, shop, task force, ping, cloak), Shared.PadScheme the glyphs (PS swapped live), conflicts, 10-foot sizes, light aim assist (no edge on heroes) and camera speed (Settings padAssist, padSens); every screen keeps the pad's selection inside it, B closes, LB/RB change tabs, no casting from a menu. tests/console_test.luau. Studio 1720-1731.
