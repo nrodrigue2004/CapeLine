@@ -1,6 +1,10 @@
 -- Hit resolution (spec: Movement and combat rules > Hit resolution). (tune)
 return {
 	useRate = 12, -- Combat.Use per second
+	-- the superhero pass (nate 2026-11-23: "my powers do barely any damage", "I want to FEEL like a superhero"): a
+	-- power's hits on robots (not weapons, not PvP) x this by slot. Power skills averaged coeff 0.66 against the
+	-- weapons' 1.39; x2.4 puts them near 1.6, above the weapons; basics 0.59 -> about 0.83; supers 1.42 -> about 2.3
+	powerDamage = { basic = 1.4, skill = 2.4, super = 1.6 },
 	cooldownLeeway = 0.1,
 	rewindMax = 0.15, -- seconds the attacker's position is rewound for lag
 	historyRate = 30, -- position samples per second, 1 s kept

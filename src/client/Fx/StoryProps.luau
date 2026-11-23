@@ -90,7 +90,15 @@ function StoryProps.weld(
 		return nil
 	end
 	local out = {}
-	for _, mesh in StoryArtKit.meshes(Config, look) do
+	local k = StoryArtKit.scale(look) -- (the armored trucks: drawn truck-sized, 2026-11-23)
+	lift *= k
+	for _, raw in StoryArtKit.meshes(Config, look) do
+		local mesh = raw
+		if k ~= 1 then
+			mesh = table.clone(raw)
+			mesh.size = { raw.size[1] * k, raw.size[2] * k, raw.size[3] * k }
+			mesh.offset = { raw.offset[1] * k, raw.offset[2] * k, raw.offset[3] * k }
+		end
 		local p = StoryProps.clone(mesh)
 		if p then
 			local off = CFrame.new(mesh.offset[1], mesh.offset[2] + lift, mesh.offset[3])

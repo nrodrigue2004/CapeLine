@@ -186,11 +186,12 @@ end
 -- colliding, the hits are the combat target's), tagged with the look each device draws over them (Fx.StoryProps,
 -- gap-story 2026-11-19; until Art.Story is imported, or out of the preset's budget, these parts show)
 local function storyParts(m: Model, boxes: string, st: any)
+	local k = StoryArtKit.scale(StoryArtKit.lookFor(st)) -- (the armored trucks are truck-sized, 2026-11-23)
 	for _, b in StoryArtKit.BOXES[boxes] do
 		SiteKit.part(
 			m,
-			Vector3.new(b.size[1], b.size[2], b.size[3]),
-			CFrame.new(b.at[1], b.at[2], b.at[3]),
+			Vector3.new(b.size[1] * k, b.size[2] * k, b.size[3] * k),
+			CFrame.new(b.at[1] * k, b.at[2] * k, b.at[3] * k),
 			Color3.fromRGB(b.color[1], b.color[2], b.color[3]),
 			if b.neon then Enum.Material.Neon else nil
 		)
@@ -799,14 +800,15 @@ local function startStep(run: Run, track: Track)
 			}
 		else
 			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "crates"]
+			local k = StoryArtKit.scale(StoryArtKit.lookFor(st))
 			for i = 1, st.points or 1 do
 				local p = list and list[i]
 				if p then
 					local h = SiteKit.object(
 						"StoryCrate",
 						v3(p),
-						2,
-						5,
+						2 * k,
+						5 * k,
 						st.hits,
 						function(m)
 							storyParts(m, "crate", st)

@@ -252,6 +252,12 @@ local function rollDamage(
 	crit = crit or tiny
 	local dmg = Formulas.damage(Config, HeroService.power(hero), coeff, hero.classId, crit, 0) * tinyMult
 	dmg *= weak or 1
+	-- powers hit hardest (nate 2026-11-23: "The weapon damage isn't horrible but my powers do barely any damage",
+	-- "I want to FEEL like a superhero"): a power's hits on robots x Combat.powerDamage by slot (weapons and PvP
+	-- keep their own numbers)
+	if eff and not pvp and eff.set ~= "Weapon" then
+		dmg *= C.powerDamage and C.powerDamage[eff.slot or "skill"] or 1
+	end
 	local passive = Config.Classes[hero.classId].passive
 	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then

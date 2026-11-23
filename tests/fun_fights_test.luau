@@ -124,4 +124,82 @@ return function(T: any)
 			check(not FakeBoss.reopen(st, now, true, 2), "a standing Act 3 cell keeps the body untouchable")
 		end
 	)
+
+	test(
+		'Fun fights: the Ctrl flip turns the whole body once (nate 2026-11-23: "the ctrl flip isnt even a flip")',
+		function()
+			local HeroAnim = require("../src/shared/HeroAnim")
+			local F = Config.Move.mobility.acrobat.flip
+			check(math.abs(HeroAnim.CLIPS.flip.dur - F.time) < 1e-6, "the clip lasts as long as the flip")
+			check(F.time >= 0.4, "long enough to read")
+			-- a one-shot mode clip plays from its own start, whatever the clock says
+			local clock = 1234.5
+			local mid = HeroAnim.sample("flip", HeroAnim.modeTime("flip", clock, F.time / 2))
+			check(
+				math.abs(mid.Root[1] + 180) < 1,
+				"half way through the body is upside down: " .. mid.Root[1]
+			)
+			local q = HeroAnim.sample("flip", HeroAnim.modeTime("flip", clock, F.time / 4))
+			check(q.Root[1] < -45 and q.Root[1] > -135, "a quarter turn a quarter of the way")
+			check(
+				HeroAnim.modeTime("fly", clock, 0.1) == clock,
+				"a looping mode clip still runs on the clock"
+			)
+			local src = require("@lune/fs").readFile("src/client/Controllers/HeroAnimator.luau")
+			check(
+				string.find(src, "HeroAnim.modeTime(r.modeTo", 1, true) ~= nil,
+				"the animator samples the mode clip from its start"
+			)
+		end
+	)
+
+	test('Fun fights: a superhero melts regular robots (nate 2026-11-23: "one bot can kill me")', function()
+		local Formulas = require("../src/shared/Formulas")
+		local L = 5
+		local hp = Formulas.health(Config, L, 0, Config.Classes.default)
+		-- the hero's power basic (Zap Bolt 0.6 every 0.5 s) with the superhero power bonus
+		local basic = Config.Abilities.list.ZapBolt
+		local heroDps = Formulas.power(Config, L, 0) * basic.coeff * Config.Combat.powerDamage.basic / 0.5
+		local skillHit = Formulas.power(Config, L, 0) * 1.0 * Config.Combat.powerDamage.skill
+		check(skillHit >= 2 * Formulas.power(Config, L, 0), "a 1.0 power skill hits for twice the power")
+		local worst, worstKind = 0, ""
+		for kind, c in Config.Enemies do
+			if
+				type(c) == "table"
+				and c.hp
+				and c.ai
+				and c.on ~= false
+				and not c.elite
+				and not c.miniBoss
+				and not c.twin
+				and not c.boss
+			then
+				local sim = EnemySim.new(Config, {})
+				local ok, e = pcall(EnemySim.spawn, sim, kind, 0, 3, 0, L)
+				if ok and e then
+					local hero = { id = 1, x = 0, y = 3, z = -14, alive = true }
+					local dmg, t = 0, 0
+					while t < 12 do
+						t += 0.1
+						EnemySim.step(sim, t, { hero })
+						for _, ev in EnemySim.drainEvents(sim) do
+							if ev.k == "hit" and ev.hero == 1 then
+								dmg += ev.damage
+							end
+						end
+					end
+					local ttk = (e :: any).maxHealth / heroDps
+					local share = dmg / 12 * ttk / hp
+					if share > worst then
+						worst, worstKind = share, kind
+					end
+				end
+			end
+		end
+		print(string.format("    worst trade: %s takes %.0f%% of the hero's health", worstKind, worst * 100))
+		check(
+			worst < 0.2,
+			"standing and trading basics, no regular robot takes 20% of a hero's health: " .. worstKind
+		)
+	end)
 end

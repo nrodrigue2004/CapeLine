@@ -616,7 +616,7 @@ return {
 			-- flips that dodge (Down: Ctrl, B, the FLIP button): a quick flip along the stick (back when it is
 			-- still) on the ground or in the air; for `iframes` s attacks miss (the server's own clock, MoveFlip:
 			-- HeroService.damage). Every `cooldown` s.
-			flip = { speed = 58, up = 20, time = 0.32, iframes = 0.3, cooldown = 1.1, word = "DODGE!" },
+			flip = { speed = 46, up = 24, time = 0.45, iframes = 0.4, cooldown = 1.1, word = "DODGE!" }, -- (2026-11-23: 0.32 s was too quick to read as a flip)
 			-- wall runs (nate's playtest 2026-11-19: "jump onto building and keep wall running"): jump at a wall
 			-- glancingly and the hero runs along it at the speed it came in with (wallRun to cap); the run lasts while
 			-- the stick is held, up to wallRunTime, sinking `sink` studs/s; Leap kicks off keeping the speed along
@@ -646,7 +646,7 @@ return {
 					choice = { "kickChain", "ceilingDrop" }, -- the rank's move: pick one (Config.Move.moves)
 					text = "Flips dodge longer, every 0.8 s",
 					set = {
-						{ "mobility.acrobat.flip.iframes", 0.4 },
+						{ "mobility.acrobat.flip.iframes", 0.45 }, -- (2026-11-23: the base flip is 0.4 now)
 						{ "mobility.acrobat.flip.cooldown", 0.8 },
 					},
 				},
