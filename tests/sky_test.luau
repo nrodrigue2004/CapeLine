@@ -404,4 +404,38 @@ return function(T: any)
 			end
 		end
 	end)
+
+	test(
+		"Skybox: outskirts houses have windows, a porch and a chimney that break with them (EL 263)",
+		function()
+			local WorldMap = require("../src/shared/WorldMap")
+			local world = WorldMap.build(Config, 1)
+			local houses, dressed, loose = 0, 0, 0
+			for _, plan in world.tilePlans do
+				local byBid: { [number]: { band: number, ledge: number } } = {}
+				for _, b in plan.boxes do
+					if b.bid and (b.kind == "band" or b.kind == "ledge") then
+						local e = byBid[b.bid] or { band = 0, ledge = 0 }
+						byBid[b.bid] = e
+						e[b.kind] += 1
+					elseif not b.bid and b.kind == "band" then
+						loose += 1
+					end
+				end
+				for _, b in plan.boxes do
+					if b.look == "HouseDoor" then
+						houses += 1
+						local e = byBid[b.bid or -1]
+						if e and e.band >= 4 and e.ledge >= 2 then
+							dressed += 1
+						end
+					end
+				end
+			end
+			check(houses > 500, "outskirts houses: " .. houses)
+			-- barns (their doors are HouseDoor too) keep plain walls
+			check(dressed >= houses * 0.75, string.format("%d of %d doors' houses dressed", dressed, houses))
+			check(loose == 0, "no window row is left floating when a house breaks: " .. loose)
+		end
+	)
 end

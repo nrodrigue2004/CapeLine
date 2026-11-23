@@ -274,6 +274,7 @@ LOTS.house = function(list, rng, x0, z0, x1, z1, gy)
 		HOUSE_BODY[rng:int(1, #HOUSE_BODY)],
 		HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
 	)
+	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h)
 	if rng:chance(0.5) then
 		BoxKit.tree(list, x0 + 4, gy, z1 - 4, rng:range(8, 12))
 	end
@@ -295,6 +296,7 @@ LOTS.bighouse = function(list, rng, x0, z0, x1, z1, gy)
 		HOUSE_BODY[rng:int(1, #HOUSE_BODY)],
 		HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]
 	)
+	BoxKit.houseDress(list, cx, gy, cz, sx, sz, h)
 	BoxKit.fence(list, x0 + 1, z1 - 1, x1 - 1, z1 - 1, gy)
 end
 

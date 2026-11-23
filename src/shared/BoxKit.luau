@@ -188,6 +188,48 @@ function BoxKit.house(
 	return gy + h + rise
 end
 
+-- A lived-in house's dressing (Everything Left 263, 2026-11-23: "outskirts houses are simple parts"): window rows
+-- down both side walls and across the back, two front windows either side of the door, a porch roof over the door
+-- and a brick chimney through the roof; a house of 16 studs or more gets an upstairs row all round. 6 or 7 parts
+-- (BoxKit.house's body, roof and door are 4). Window rows are bands (glass, no collision), the chimney and porch
+-- ledges, so WorldMap.outskirtsBuildings hides them with the house when it breaks. Picks come from the house's
+-- spot, not the tile's rng, so the rest of the tile lays out as before.
+function BoxKit.houseDress(
+	list: { Box },
+	cx: number,
+	gy: number,
+	cz: number,
+	sx: number,
+	sz: number,
+	h: number,
+	trim: string?
+)
+	local wy = gy + math.min(4.6, h * 0.42)
+	-- the side walls' rows (poke out only on the x faces) and the back's
+	BoxKit.box(list, "band", cx, wy, cz - sz * 0.05, sx + 0.4, 2.6, sz * 0.62, "window")
+	BoxKit.box(list, "band", cx, wy, cz - sz / 2 - 0.2, sx * 0.7, 2.6, 0.4, "window")
+	-- two front windows clear of the 4-stud door
+	local fw = math.max(2.5, sx / 2 - 6)
+	for _, k in { -1, 1 } do
+		BoxKit.box(list, "band", cx + k * (2 + 1.5 + fw / 2), wy, cz + sz / 2 + 0.2, fw, 2.6, 0.4, "window")
+	end
+	if h >= 16 then
+		BoxKit.box(list, "band", cx, gy + h * 0.74, cz, sx + 0.4, 2.6, sz + 0.4, "window")
+	end
+	-- the porch roof over the door, on two thin posts' worth of overhang (one slab)
+	BoxKit.box(list, "ledge", cx, gy + 7.6, cz + sz / 2 + 1.6, 7, 0.6, 3.2, trim or "white")
+	-- the chimney on the slope away from the street, side by the house's spot
+	local rise = math.min(sx, sz) * 0.35
+	local side = if (math.floor(cx) + math.floor(cz)) % 2 == 0 then 1 else -1
+	local chx, chz
+	if sx < sz then
+		chx, chz = cx + side * sx * 0.22, cz - sz * 0.25
+	else
+		chx, chz = cx + side * sx * 0.3, cz - sz * 0.22
+	end
+	BoxKit.box(list, "ledge", chx, gy + h + rise / 2 + 1.5, chz, 2.6, rise + 3, 2.6, "brick")
+end
+
 -- A tree: trunk and a ball of leaves (2 parts; Art.Life's trunk and a crown over them, Shared.LifeKit). Returns
 -- its top.
 function BoxKit.tree(list: { Box }, cx: number, gy: number, cz: number, size: number): number
