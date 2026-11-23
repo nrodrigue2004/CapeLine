@@ -118,6 +118,9 @@ do
 	end
 end
 
+-- console lane (EL 890): on a TV (Kit.tenFoot) the buttons' hint and caption lines and the status card read bigger
+local TV = if Kit.tenFoot then Config.Input.tenFoot.text else 1
+
 -- A hold button feeding an input action. Touch and mouse both press it.
 local function actionButton(
 	parent: Instance,
@@ -182,8 +185,9 @@ local function actionButton(
 	local hint = Kit.label({
 		Name = "Hint",
 		Text = InputController.hints[action] or "",
-		Size = UDim2.new(1, 0, 0, 14),
-		Position = UDim2.new(0, 0, 1, 12),
+		-- (console lane: a TV's taller and wider line, so a small button's "RS" reads from the couch)
+		Size = if Kit.tenFoot then UDim2.new(1, 24, 0, Config.Input.tenFoot.line) else UDim2.new(1, 0, 0, 14),
+		Position = UDim2.new(0, if Kit.tenFoot then -12 else 0, 1, 12),
 		TextColor3 = Kit.color.paper,
 		TextStrokeTransparency = 0.3,
 		Font = Kit.bodyFont,
@@ -195,7 +199,7 @@ local function actionButton(
 		Name = "Caption",
 		Text = "",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Size = UDim2.new(1, 16, 0, 13),
+		Size = UDim2.new(1, 16, 0, if Kit.tenFoot then Config.Input.tenFoot.line else 13),
 		Position = UDim2.new(0.5, 0, 1, 12),
 		TextColor3 = Kit.color.paper,
 		TextStrokeTransparency = 0,
@@ -382,6 +386,12 @@ local function buildTopLeft()
 	renownText.Parent = renown
 	card.Parent = gui
 	statusCard = card
+	if Kit.tenFoot then
+		local tv = Instance.new("UIScale")
+		tv.Name = "TV"
+		tv.Scale = TV
+		tv.Parent = card
+	end
 	buffRow = Instance.new("Frame")
 	buffRow.Name = "Buffs"
 	buffRow.BackgroundTransparency = 1
@@ -786,6 +796,9 @@ applyDevice = function(device: string)
 	for action, entry in buttons do
 		-- key names for keyboards, button names for controllers (none for touch)
 		local hint = if pad then InputController.padHints[action] else InputController.hints[action]
+		if pad and DOCK_ORDER[action] then
+			hint = nil -- the top row is reached with VIEW; its VIEW+ hints are on SETTINGS > CONTROLLER (console lane)
+		end
 		entry.hint.Text = hint or ""
 		entry.hint.Visible = not touch and hint ~= nil and entry.button:GetAttribute("InDrawer") ~= true
 		entry.button.BackgroundTransparency = if touch then 0 else 0.15 -- comic: solid ink-lined buttons
@@ -922,7 +935,7 @@ layout = function()
 			setSweep(entry, 0)
 			-- the key or pad hint sits in the top padding (below the button it would land on the next one)
 			entry.hint.Position = UDim2.fromOffset(0, -py + 1)
-			entry.hint.Size = UDim2.new(1, 0, 0, py + 3)
+			entry.hint.Size = UDim2.new(1, 0, 0, math.floor((py + 3) * TV)) -- (a TV: taller, console lane)
 			entry.hint.ZIndex = b.ZIndex + 1
 		end
 	end
@@ -1014,6 +1027,14 @@ function Hud.init()
 	applyDevice(InputController.device)
 	layout()
 	Kit.LayoutChanged:Connect(layout)
+	-- console (EL 890): the pad's B goes back and LB / RB change tabs in a screen, the selection stays inside the
+	-- screen it is in, and the hints swap to PlayStation glyphs when that pad is in use
+	InputController.menuBack = Kit.back
+	InputController.menuTab = Kit.tab
+	Kit.padTrap()
+	InputController.PadChanged:Connect(function()
+		applyDevice(InputController.device)
+	end)
 	InputController.Pressed:Connect(function(action)
 		if AIMS[action] then
 			holdStart[action] = os.clock()

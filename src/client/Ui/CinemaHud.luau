@@ -1607,7 +1607,11 @@ local function frame()
 	hideHud(CinemaClient.letterboxed())
 	skip.Visible = s ~= nil and CinemaClient.skippable()
 	-- a controller cannot reach the button: B skips, and the button says so (onboarding check)
-	skip.Text = if InputController.device == "gamepad" then "SKIP (B)" else "SKIP"
+	skip.Text = if InputController.device == "gamepad"
+		then (if InputController.platform == "ps"
+			then "SKIP (" .. InputController.padHints.Down .. ")"
+			else "SKIP (B)")
+		else "SKIP"
 	-- a device-started scene's lines go to the guide line box
 	if s and s.lines then
 		GuideHud.timeline(s, s.lines, CinemaClient.time())

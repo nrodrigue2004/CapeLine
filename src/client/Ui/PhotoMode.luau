@@ -223,6 +223,7 @@ function PhotoMode.open()
 	openButton.Visible = false
 	overlay.Visible = true
 	bar.Visible = true
+	Kit.padFocus(bar, true, close) -- a pad starts on its first button; B leaves (console lane)
 	local cam = Workspace.CurrentCamera
 	local look = cam.CFrame.LookVector
 	-- start in front of the hero, looking back at them
@@ -324,6 +325,16 @@ function PhotoMode.init()
 	}, PhotoMode.open)
 	openButton.Parent = gui
 	Kit.dock(openButton, "Photo", 10) -- phone pass: in the top row (or its MORE drawer)
+	-- the pad's VIEW + Y (Config.Input.pad.quick) opens it, and again closes it
+	InputController.Pressed:Connect(function(action: string)
+		if action == "Photo" then
+			if open then
+				close()
+			else
+				PhotoMode.open()
+			end
+		end
+	end)
 	overlay = Instance.new("Frame")
 	overlay.Name = "Backdrop"
 	overlay.BackgroundTransparency = 1

@@ -184,6 +184,10 @@ local function showErrors()
 	end)
 	box.Parent = eg
 	eg.Parent = player.PlayerGui
+	-- a pad selects it so A closes it (console lane)
+	if game:GetService("UserInputService").GamepadEnabled then
+		game:GetService("GuiService").SelectedObject = box
+	end
 end
 if errors then
 	(errors :: StringValue).Changed:Connect(showErrors)

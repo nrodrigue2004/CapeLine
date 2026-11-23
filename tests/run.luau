@@ -23725,6 +23725,13 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
+});
+-- console support (EL 890, 2026-11-23): ONLY="Console"
+(require :: any)("./console_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = process.args[1],
 })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then

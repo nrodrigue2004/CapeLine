@@ -27,13 +27,23 @@ end
 Kit.font = Enum.Font.Bangers -- comic-book display face
 Kit.bodyFont = Enum.Font.GothamBold
 Kit.textScale = 1 -- Settings: text size 100 to 160 percent (spec: Accessibility)
+-- Console (EL 890): a TV (GuiService:IsTenFootInterface()) reads from the couch: every kit text limit grows by
+-- Config.Input.tenFoot.text and fitted panels draw bigger (Kit.fit, Shared.PadScheme.tenFootFit) inside the TV-safe
+-- margin
+Kit.tenFoot = false
+pcall(function()
+	Kit.tenFoot = GuiService:IsTenFootInterface() == true
+end)
+local function textMult(): number
+	return Kit.textScale * (if Kit.tenFoot then Config.Input.tenFoot.text else 1)
+end
 
 -- Every text size limit made by the kit, so a Settings change resizes all text at once
 local limits: { [UITextSizeConstraint]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local function limitFor(parent: Instance, base: number)
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = math.max(1, math.floor(base * Kit.textScale))
+	limit.MaxTextSize = math.max(1, math.floor(base * textMult()))
 	limit.Parent = parent
 	limits[limit] = base
 end
@@ -41,7 +51,7 @@ end
 function Kit.setTextScale(scale: number)
 	Kit.textScale = math.clamp(scale, Config.Ui.textScale.min, Config.Ui.textScale.max)
 	for limit, base in limits do
-		limit.MaxTextSize = math.max(1, math.floor(base * Kit.textScale))
+		limit.MaxTextSize = math.max(1, math.floor(base * textMult()))
 	end
 end
 
@@ -57,6 +67,7 @@ Kit.flashLevel = 1
 ---------------------------------------------------------------------------
 local Workspace = game:GetService("Workspace")
 local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
+local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 
 Kit.LayoutChanged = Signal.new() -- the screen's size or the Button size setting changed: lay out again
 Kit.buttonScale = 1 -- Settings: Button size (touch action buttons), 0.8 to 1.3
@@ -125,7 +136,7 @@ function Kit.setHudOpts(o: { [string]: any })
 end
 function Kit.hudOptions(): { [string]: any }
 	local o = table.clone(Kit.hudOpts)
-	o.user = Kit.buttonScale
+	o.user = Kit.buttonScale * (if Kit.tenFoot then Config.Input.tenFoot.hud else 1) -- a TV: bigger buttons
 	return o
 end
 function Kit.hudBoxes(): TouchLayout.HudBoxes
@@ -163,10 +174,17 @@ function Kit.fit(
 		local k = TouchLayout.panelScale(Config, a.X, a.Y, minW, minH)
 		panel.AnchorPoint = Vector2.new(0.5, 0.5)
 		panel.Position = UDim2.fromScale(0.5, 0.5)
-		panel.Size = UDim2.fromOffset(
-			math.floor(math.clamp(w / k, minW, maxW)),
-			math.floor(math.clamp(h / k, minH, maxH))
-		);
+		if Kit.tenFoot then
+			-- a TV: the panel at its design size times up to tenFoot.panel, inside the TV-safe margin
+			local pw, ph, tk = PadScheme.tenFootFit(Config, a.X, a.Y, minW, minH, maxW, maxH)
+			panel.Size = UDim2.fromOffset(pw, ph)
+			k = tk
+		else
+			panel.Size = UDim2.fromOffset(
+				math.floor(math.clamp(w / k, minW, maxW)),
+				math.floor(math.clamp(h / k, minH, maxH))
+			)
+		end
 		(scale :: UIScale).Scale = k
 		panel:SetAttribute("FitScale", k)
 		if place then
@@ -175,6 +193,15 @@ function Kit.fit(
 	end
 	apply()
 	Kit.LayoutChanged:Connect(apply)
+end
+
+-- A panel's size limit on a TV (console lane): its MaxSize times Config.Input.tenFoot.panel, so a panel sized by
+-- the screen and capped for a PC draws bigger from the couch (its TextScaled text grows with it)
+function Kit.tvLimit(limit: UISizeConstraint)
+	if Kit.tenFoot then
+		local k = Config.Input.tenFoot.panel
+		limit.MaxSize = Vector2.new(math.floor(limit.MaxSize.X * k), math.floor(limit.MaxSize.Y * k))
+	end
 end
 
 -- A small in-play card (the carry ask, a trial's pad card and run bar; the missions lane's phone pass, 2026-11-23):
@@ -423,7 +450,7 @@ function Kit.dock(button: GuiButton, id: string, order: number)
 		local limit = button:FindFirstChildOfClass("UITextSizeConstraint")
 		if limit and limits[limit] then
 			limits[limit] = Config.Ui.dock.text
-			limit.MaxTextSize = math.max(1, math.floor(Config.Ui.dock.text * Kit.textScale))
+			limit.MaxTextSize = math.max(1, math.floor(Config.Ui.dock.text * textMult()))
 		end
 	end
 	slot.Parent = dockGui
@@ -503,8 +530,23 @@ end
 -- (Kit.closePanels). On a gamepad an opened panel's first button is selected, so the D-pad reaches its
 -- buttons.
 ---------------------------------------------------------------------------
-type PanelEntry = { root: Instance, close: () -> (), main: boolean }
+type PanelEntry = { root: Instance, close: () -> (), main: boolean, at: number }
 local panels: { [string]: PanelEntry } = {}
+local openSeq = 0 -- the order panels and modals opened in (the top one is B's)
+
+-- Console (EL 890): a pad's selection stays inside the screen it is in. A GuiObject root is a SelectionGroup that
+-- stops at its edges (the D-pad never walks out onto the HUD); a ScreenGui root's selection is held by the trap
+-- below (Kit.padTrap).
+local function padGroup(root: Instance)
+	if root:IsA("GuiObject") then
+		local g = root :: GuiObject
+		g.SelectionGroup = true
+		g.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+		g.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+		g.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+		g.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	end
+end
 Kit.padUi = false -- a gamepad is the input (the Hud sets it from InputController's device)
 
 local function panelOpen(p: PanelEntry): boolean
@@ -547,7 +589,7 @@ end
 -- Call as a panel opens, before it shows. root is what shows it (a GuiObject's Visible, or a ScreenGui's
 -- Enabled) and close the panel's own close. A main panel closes the other main panels.
 function Kit.opening(id: string, root: Instance, close: () -> (), main: boolean?)
-	local me: PanelEntry = { root = root, close = close, main = main == true }
+	local me: PanelEntry = { root = root, close = close, main = main == true, at = 0 }
 	if not panels[id] or panels[id].root ~= root then
 		-- closing it lets go of a gamepad selection inside it (the D-pad goes back to the game)
 		root:GetPropertyChangedSignal(if root:IsA("LayerCollector") then "Enabled" else "Visible")
@@ -558,10 +600,15 @@ function Kit.opening(id: string, root: Instance, close: () -> (), main: boolean?
 				end
 			end)
 	end
+	local was = panels[id]
 	panels[id] = me
 	if panelOpen(me) then
+		me.at = if was then was.at else openSeq
 		return -- already open (an open that redraws it): nothing to close, the selection stays
 	end
+	openSeq += 1
+	me.at = openSeq
+	padGroup(root)
 	Kit.dockDrawer(false) -- a screen opening puts the MENU drawer away
 	if me.main then
 		for other, p in panels do
@@ -587,10 +634,29 @@ end
 -- the top row while it shows, and unless select is false its first button is selected as it shows (a card
 -- that pops mid-play passes false, so the stick keeps moving the hero) (onboarding check)
 local modals: { Instance } = {}
-function Kit.padFocus(root: Instance, select: boolean?)
+local modalBack: { [Instance]: () -> () } = {}
+local modalAt: { [Instance]: number } = {}
+local modalHold: { [Instance]: boolean } = {}
+-- back: what B does in it (its own close or BACK; nil: a pick that must be answered, B keeps the selection in it)
+function Kit.padFocus(root: Instance, select: boolean?, back: (() -> ())?)
+	-- (cards that were destroyed leave the list)
+	for i = #modals, 1, -1 do
+		local m = modals[i]
+		if m.Parent == nil and m ~= root then
+			table.remove(modals, i)
+			modalBack[m], modalAt[m], modalHold[m] = nil, nil, nil
+		end
+	end
 	if not table.find(modals, root) then
 		table.insert(modals, root)
 	end
+	if back then
+		modalBack[root] = back
+	end
+	openSeq += 1
+	modalAt[root] = openSeq
+	modalHold[root] = select ~= false
+	padGroup(root)
 	if Kit.padUi and select ~= false then
 		task.defer(function()
 			local b = if shown(root) then Kit.firstButton(root) else nil
@@ -613,6 +679,150 @@ function Kit.modalButton(): GuiButton?
 		end
 	end
 	return nil
+end
+
+-- The topmost shown screen a pad is in: an open registered panel or a shown modal pick (by the order they opened).
+-- Its root, its back (nil: B does nothing there) and whether it holds the selection.
+local function topScreen(): (Instance?, (() -> ())?, boolean)
+	local best, back, hold, at = nil :: Instance?, nil :: (() -> ())?, false, -math.huge
+	for _, p in panels do
+		if panelOpen(p) and p.at > at then
+			best, back, hold, at = p.root, p.close, true, p.at
+		end
+	end
+	for _, root in modals do
+		local a = modalAt[root] or 0
+		if shown(root) and a > at then
+			local sel = GuiService.SelectedObject
+			-- a card that popped mid-play is only B's while the selection is in it
+			if modalHold[root] or (sel and sel:IsDescendantOf(root)) then
+				best, back, hold, at = root, modalBack[root], modalHold[root] == true, a
+			end
+		end
+	end
+	return best, back, hold
+end
+Kit.topScreen = topScreen
+
+-- The pad's B in a screen (InputController.menuBack): the MENU drawer or top row first, else the top screen's
+-- back. True when something was closed or let go.
+function Kit.back(): boolean
+	local sel = GuiService.SelectedObject
+	if
+		sel
+		and dockGui
+		and (sel:IsDescendantOf(dockGui) or (dockMenuGui and sel:IsDescendantOf(dockMenuGui)))
+	then
+		GuiService.SelectedObject = nil
+		Kit.dockDrawer(false)
+		return true
+	end
+	local root, back = topScreen()
+	if root and back then
+		local ok, err = pcall(back)
+		if not ok then
+			warn("[Kit] back: " .. tostring(err))
+		end
+		return true
+	elseif root then
+		-- a pick that must be answered: keep the selection in it (no dead end)
+		if not (sel and sel:IsDescendantOf(root)) then
+			GuiService.SelectedObject = Kit.firstButton(root)
+		end
+		return true
+	end
+	if sel then
+		GuiService.SelectedObject = nil -- a stray selection on the HUD: back to the game
+		return true
+	end
+	return false
+end
+
+-- LB / RB in a screen with tabs (Kit.padTabs): the tab before or after. True when the top screen has tabs.
+local tabsOf: { [Instance]: (dir: number) -> () } = {}
+function Kit.padTabs(root: Instance, step: (dir: number) -> ())
+	tabsOf[root] = step
+end
+function Kit.tab(dir: number): boolean
+	local root = topScreen()
+	local step = root and tabsOf[root]
+	if step then
+		step(dir)
+		task.defer(function()
+			-- the tab redrew the screen: the selection goes back onto its first button
+			local sel = GuiService.SelectedObject
+			if Kit.padUi and root and (not sel or not shown(sel)) then
+				GuiService.SelectedObject = Kit.firstButton(root)
+			end
+		end)
+		return true
+	end
+	return false
+end
+
+-- Link buttons in a row or column for the D-pad (NextSelection), wrapping at the ends: a tab strip or a short
+-- list whose automatic neighbours would skip (axis "x" or "y")
+function Kit.padChain(buttons: { GuiObject }, axis: string, wrap: boolean?)
+	local n = #buttons
+	for i, b in buttons do
+		local prev = buttons[i - 1] or (if wrap then buttons[n] else nil)
+		local nxt = buttons[i + 1] or (if wrap then buttons[1] else nil)
+		if axis == "x" then
+			b.NextSelectionLeft = prev
+			b.NextSelectionRight = nxt
+		else
+			b.NextSelectionUp = prev
+			b.NextSelectionDown = nxt
+		end
+	end
+end
+
+-- The trap: while a pad is in a screen, a selection that wanders out of it (onto the HUD or another screen) comes
+-- back to its first button, and a selection lost to a redraw (the selected button hidden or gone) finds it again.
+-- The top row and its drawer stay free (VIEW goes there on purpose).
+local trapLast: GuiObject? = nil
+local trapOn = false
+function Kit.padTrap()
+	if trapOn then
+		return
+	end
+	trapOn = true
+	GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(function()
+		local sel = GuiService.SelectedObject
+		local last = trapLast
+		trapLast = sel
+		if not Kit.padUi then
+			return
+		end
+		task.defer(function()
+			if GuiService.SelectedObject ~= sel then
+				return -- it moved again since
+			end
+			local root, _, hold = topScreen()
+			if not root or not hold then
+				return
+			end
+			if sel then
+				if sel:IsDescendantOf(root) then
+					return
+				end
+				if
+					dockGui
+					and (sel:IsDescendantOf(dockGui) or (dockMenuGui and sel:IsDescendantOf(dockMenuGui)))
+				then
+					return
+				end
+				for _, m in modals do
+					if shown(m) and sel:IsDescendantOf(m) then
+						return -- a card over the screen
+					end
+				end
+				GuiService.SelectedObject = Kit.firstButton(root)
+			elseif last and last:IsDescendantOf(root) and not shown(last) then
+				GuiService.SelectedObject = Kit.firstButton(root)
+			end
+		end)
+	end)
 end
 
 -- Close every open registered panel (going Downed: nothing may cover the Downed screen)

@@ -269,11 +269,13 @@ function QteHud.init()
 			QteHud.Held:Fire(false)
 		end
 	end)
-	InputController.DeviceChanged:Connect(function()
+	local function rekey()
 		if open then
 			key.Text = QteHud.keyText(action, kindNow)
 		end
-	end)
+	end
+	InputController.DeviceChanged:Connect(rekey)
+	InputController.PadChanged:Connect(rekey) -- Xbox or PlayStation glyphs, live (console lane)
 end
 
 return QteHud

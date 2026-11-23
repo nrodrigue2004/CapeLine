@@ -9,6 +9,7 @@
 -- Opens with the POWERS button, L on a keyboard, or D-pad down.
 -- PLACEHOLDER look until the UI pass (M10).
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -549,7 +550,12 @@ local function moveCard(pick: string, rank: number, k: number, order: number): F
 	-- how to set it off, in words for this device's buttons (PC keys, the pad's buttons or the touch buttons)
 	local how = Kit.label({
 		Name = "MoveHow",
-		Text = MoveActs.howTo(M, id, InputController.device),
+		Text = MoveActs.howTo(
+			M,
+			id,
+			InputController.device,
+			InputController.moveKeys(InputController.device)
+		),
 		Size = UDim2.new(1, -12, 0, 28),
 		Position = UDim2.fromOffset(6, 76),
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -743,6 +749,20 @@ buildTabs = function()
 	end)
 	cb.Parent = panel
 	tabButtons[CROSS] = cb
+	-- a pad's LB / RB steps through the path tabs, then MOBILITY, WEAPON and CLASSES (console lane; Kit.padTabs)
+	local order: { string } = table.clone(paths)
+	for _, extra in { MOBILITY, WEAPON, CROSS } do
+		table.insert(order, extra)
+	end
+	Kit.padTabs(panel, function(dir: number)
+		local i = table.find(order, viewSet) or 1
+		viewSet = order[(i - 1 + dir) % #order + 1]
+		refresh()
+		local b = tabButtons[viewSet]
+		if b then
+			GuiService.SelectedObject = b
+		end
+	end)
 end
 
 -- the carried weapon's ranked skills (Z X C V) in key order

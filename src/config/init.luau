@@ -65,6 +65,7 @@ local NAMES = {
 	"Hall", -- Crane's Hero Hall: the Beacon Tower's enterable base and the hub plaza (Shared.HallLayout)
 	"Hangouts", -- EL 737: the diner, the Syndicate bar, the Vigil rec room, Crane Tower's lobby (Shared.HangoutLayout)
 	"Settings",
+	"Input", -- the controller scheme, glyphs, 10-foot sizes, aim assist (console lane, EL 890; Shared.PadScheme)
 	"Stealth", -- sight cones, sneaking, takedowns, the Rogue's cloak and lures, quiet routes (2026-11-21)
 	"Squad",
 	"Trials", -- the mobility time trials (EL 879, 2026-11-23; Shared.TrialMath, TrialService)

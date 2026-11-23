@@ -162,7 +162,17 @@ local function skylineLayer(root: Instance, heights: { number }, color: Color3, 
 	return layer
 end
 
+-- A TV (console lane, EL 890): the status and tip read from the couch (bigger limits, a wider tip panel)
+local function tenFoot(): boolean
+	local ok, on = pcall(function()
+		return game:GetService("GuiService"):IsTenFootInterface()
+	end)
+	return ok and on == true
+end
+LoadingCard.TV = { status = 32, tip = 28, tipW = 960, tipH = 104 }
+
 function LoadingCard.build(parent: Instance): Card
+	local tv = tenFoot()
 	local root = Instance.new("CanvasGroup")
 	root.Name = "Card"
 	root.Size = UDim2.fromScale(1, 1)
@@ -333,8 +343,8 @@ function LoadingCard.build(parent: Instance): Card
 	})
 	stroke(status, 2)
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 24
-	limit.MinTextSize = 10
+	limit.MaxTextSize = if tv then LoadingCard.TV.status else 24
+	limit.MinTextSize = if tv then 16 else 10
 	limit.Parent = status
 
 	-- the cream TIP panel at the foot
@@ -343,7 +353,9 @@ function LoadingCard.build(parent: Instance): Card
 	tipBox.Name = "Tip"
 	for _, f in { tipBox, tipShadow } do
 		local size = Instance.new("UISizeConstraint")
-		size.MaxSize = Vector2.new(720, 74)
+		size.MaxSize = if tv
+			then Vector2.new(LoadingCard.TV.tipW, LoadingCard.TV.tipH)
+			else Vector2.new(720, 74)
 		size.Parent = f
 	end
 	local tipDots = dots:Clone()
@@ -376,8 +388,8 @@ function LoadingCard.build(parent: Instance): Card
 		ZIndex = 8,
 	})
 	local tipLimit = Instance.new("UITextSizeConstraint")
-	tipLimit.MaxTextSize = 20
-	tipLimit.MinTextSize = 9
+	tipLimit.MaxTextSize = if tv then LoadingCard.TV.tip else 20
+	tipLimit.MinTextSize = if tv then 14 else 9
 	tipLimit.Parent = tip
 
 	local card: Card = {

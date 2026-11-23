@@ -424,6 +424,7 @@ function StealthHud.init()
 	layout()
 	Kit.LayoutChanged:Connect(layout)
 	InputController.DeviceChanged:Connect(layout)
+	InputController.PadChanged:Connect(layout) -- PlayStation glyphs (console lane)
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then
 			hint.Visible = false

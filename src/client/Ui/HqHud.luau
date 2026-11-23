@@ -425,6 +425,7 @@ local function build()
 	local limit = Instance.new("UISizeConstraint")
 	limit.MinSize = Vector2.new(300, 260)
 	limit.MaxSize = Vector2.new(520, 640)
+	Kit.tvLimit(limit) -- a TV: bigger (console lane)
 	limit.Parent = panel
 	panel.Parent = gui
 	title = Kit.label({
