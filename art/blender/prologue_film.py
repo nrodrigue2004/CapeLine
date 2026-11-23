@@ -1036,15 +1036,23 @@ def shot_at(t):
     if t < JUMP_T - 2.6:  # Patch calls: ride to the wall
         return look_cam(*lead("you", t, 9.0, 5.0, 2.6), 56)
     if t < JUMP_T:  # the wall, from below, as the rogue looks up at the roof
-        lk = np.array([ROOFS[0][0], ROOFS[0][1] * 0.55, wall[2] + 2])
+        # (final check 2026-11-23: looking at the roof left the rogue out of frame) the rogue low in frame, the
+        # wall rising above them: aim a little over their head, close enough to read them
         w = np.array(wall, float)
-        return look_cam(pick([w + np.array(o) for o in ([-20.0, 3.0, -14.0], [20.0, 3.0, -14.0], [-20.0, 3.0, 14.0], [20.0, 3.0, 14.0], [0.0, 3.0, -22.0], [0.0, 3.0, 22.0], [-24.0, 4.0, 0.0], [24.0, 4.0, 0.0])], lk), lk, 62)
+        lk = w + np.array([0.0, 7.0, 0.0])
+        return look_cam(pick([w + np.array(o) for o in ([-11.0, 2.2, -8.0], [11.0, 2.2, -8.0], [-11.0, 2.2, 8.0], [11.0, 2.2, 8.0], [0.0, 2.2, -13.0], [0.0, 2.2, 13.0], [-13.0, 2.5, 0.0], [13.0, 2.5, 0.0])], w + np.array([0.0, 2.5, 0.0])), lk, 64)
     if t < JUMP_T + 2.6:  # the leap: behind and below, up with them
         return look_cam(*follow("you", t, [-9.0, 1.5, 6.0], 1.5, 0.15), 66)
     if t < CHASE_END:  # the chase: side on from over the street, wide enough for Skylance behind
-        if int((t - JUMP_T) / 4.0) % 2 == 0:
-            return look_cam(*follow("you", t, [-4.0, 5.0, -22.0], 3.0), 52)
-        return look_cam(*follow("you", t, [-11.0, 4.0, -7.0], 3.5), 60)
+        # (final check 2026-11-23: the follow cameras met walls and lost the runner) the first offset outside the
+        # buildings with a clear line to the runner, the authored one first
+        offs = [[-4.0, 5.0, -22.0], [-11.0, 4.0, -7.0], [4.0, 5.0, -18.0], [-8.0, 6.0, 8.0], [0.0, 9.0, -12.0]]
+        up, fov = 3.0, 52
+        if int((t - JUMP_T) / 4.0) % 2 == 1:
+            offs, up, fov = offs[1:2] + offs[:1] + offs[2:], 3.5, 60
+        _, lk = follow("you", t, [0.0, 0.0, 0.0], up)
+        f = lk - np.array([0.0, up, 0.0])
+        return look_cam(pick([f + np.array(o) for o in offs], lk), lk, fov)
     if t < 64.0:  # cornered: low on the roof, the runner, and Skylance landing behind the camera's line
         return look_cam(np.array(corner) + np.array([5.0, 1.2, -6.0]), np.array(sky_land) + np.array([0, 3.0, 0]), 56)
     k = ease(ramp(t, 64.0, 67.5))  # the suit: an orbit in close
