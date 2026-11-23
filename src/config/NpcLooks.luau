@@ -230,6 +230,11 @@ return {
 		Superfan = { clothes = 99064329705063, face = 0 }, -- a home-made blue and gold hero suit, a lopsided felt star, stitches showing
 		Wrecker = { clothes = 128004179105911, face = 0 }, -- an olive oilskin salvage coat over a diver's rig, rope coil, rubber waders
 		Glitterbomb = { clothes = 116499084160760, face = 0 }, -- a hot pink sequinned stage suit, gold sparkle bursts, white gloves
+		-- The Curfew Bell (Old Town district chain, 2026-11-23)
+		Ines = { clothes = 98678625758206, face = 0 }, -- a soot-brown lamplighter's work coat, brass buttons, a stitched lantern
+		Bellman = { clothes = 107977980896762, face = 0 }, -- a night-black frock coat in bell brass, a maroon waistcoat, the clock on its chain
+		Marisol = { clothes = 110624349240113, face = 0 }, -- hi-vis orange overalls over a navy tee, reflective bands, the co-op anchor and 9 on the back
+		Harbourmaster = { clothes = 126849970654829, face = 0 }, -- a navy double-breasted harbour coat, gold braid, a gull bell badge, the anchor on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
 		-- field), a famous face of its own and that face cracked to the metal for the unmask. Preview

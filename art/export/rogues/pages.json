@@ -4346,6 +4346,241 @@
     "title": "She Steals The Show"
   },
   {
+    "bit": 87,
+    "body": {
+      "build": "normal",
+      "eye": [
+        200,
+        120,
+        255
+      ],
+      "gender": 2,
+      "height": 5.8,
+      "metal": [
+        150,
+        120,
+        170
+      ],
+      "suit": [
+        80,
+        30,
+        120
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "colors": [
+      [
+        40,
+        36,
+        44
+      ],
+      [
+        200,
+        160,
+        80
+      ],
+      [
+        255,
+        190,
+        90
+      ]
+    ],
+    "dress": "Bellman",
+    "dressBody": {
+      "eye": [
+        255,
+        190,
+        90
+      ],
+      "metal": [
+        170,
+        140,
+        80
+      ],
+      "suit": [
+        40,
+        36,
+        44
+      ],
+      "trim": [
+        200,
+        160,
+        80
+      ]
+    },
+    "group": "villains",
+    "id": "Bellman",
+    "kind": "MasqueARade",
+    "look": {
+      "build": 1,
+      "colors": [
+        22,
+        4,
+        16
+      ],
+      "gender": 1,
+      "hair": 19,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Gentleman's White Moustache",
+        "feet": "Loafers",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "neck": "Scarf",
+        "suit": "Trench Coat",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Bellman",
+    "person": "Bellman",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "Keeper Of The Curfew"
+  },
+  {
+    "bit": 88,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        30,
+        50,
+        80
+      ],
+      [
+        230,
+        120,
+        40
+      ],
+      [
+        255,
+        170,
+        60
+      ]
+    ],
+    "dress": "Harbourmaster",
+    "dressBody": {
+      "eye": [
+        255,
+        170,
+        60
+      ],
+      "metal": [
+        70,
+        90,
+        110
+      ],
+      "suit": [
+        30,
+        50,
+        80
+      ],
+      "trim": [
+        230,
+        120,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 8,
+    "id": "Harbourmaster",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        11,
+        28,
+        22
+      ],
+      "gender": 2,
+      "hair": 19,
+      "height": 5,
+      "mats": {
+        "hands": "Metal",
+        "shoulders": "Metal"
+      },
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Supermodel Sidepart Hair (Black)",
+        "hands": "Armored Gauntlets",
+        "hat": "Ball Cap",
+        "shoulders": "Gear Pads",
+        "suit": "Exo Frame",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 6,
+      "tints": {}
+    },
+    "name": "The Harbourmaster",
+    "person": "Harbourmaster",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of The Iron Tide"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

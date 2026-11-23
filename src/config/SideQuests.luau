@@ -479,6 +479,25 @@ return {
 			height = { 20, 60 },
 			away = { pad = 60, door = 120, site = 200 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Old Town's own district chain): the Old Market Hall, a low Old
+		-- Town block off the cobbled squares where Lamplighter Ines keeps her ladder and her oil.
+		OldMarket = {
+			name = "THE OLD MARKET HALL",
+			district = "OldTown",
+			near = { -200, 220 }, -- the north-west corner, clear of Panel & Page and Moth & Moon (no older pick moves)
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 250 },
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks' own district chain): the Pier Nine co-op's yard office,
+		-- a low dockside block where crane operator Marisol and the night shift clock in. Its id sorts after every
+		-- older site (the origin lines' too), so no older pick moves.
+		YardOffice = {
+			name = "THE PIER NINE CO-OP",
+			district = "Docks",
+			near = { 40, -300 }, -- the south quay, clear of the Spark Pound, Two-Tone Motors and the old light
+			height = { 14, 60 },
+			away = { pad = 60, door = 120, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -776,6 +795,77 @@ return {
 					beard = "Captain's Beard Black", -- a Roblox catalog beard (2026-11-22)
 					visage = "Mildly Irritated Face", -- Roblox catalog face
 					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = { hands = "Metal", shoulders = "Metal" },
+			},
+		},
+		-- The Curfew Bell's finale (Old Town district chain, 2026-11-23): Abner Tolle, the Bellman, Old Town's
+		-- beloved clock keeper, in a powered keeper's coat with a bell-brass collar, a top hat and the tower's key on a
+		-- chain. The suit and brain are Masque-a-Rade's (a slim, quick duellist), as a machine that sparks apart.
+		Bellman = {
+			name = "The Bellman",
+			title = "Keeper Of The Curfew",
+			creature = false,
+			body = {
+				metal = { 170, 140, 80 },
+				eye = { 255, 190, 90 },
+				suit = { 40, 36, 44 },
+				trim = { 200, 160, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 1, -- Slim: the suit's build (Masque-a-Rade's frame)
+				height = 5,
+				skin = 3,
+				hair = 19, -- silver
+				colors = { 22, 4, 16 }, -- black, bell brass, brown
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Top Hat",
+					neck = "Scarf",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair (tinted silver)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Iron Tide's finale (Docks district chain, 2026-11-23): Orla Harrow, the Harbourmaster, the Docks'
+		-- beloved harbour chief, in a powered crane loader suit (an exo frame with gear pads) and her harbour cap.
+		-- Over the Grappler's heavy frame (it grabs and throws like a crane), on the Earth path for its slams.
+		Harbourmaster = {
+			name = "The Harbourmaster",
+			title = "Queen Of The Iron Tide",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 8,
+			dmgMult = 1.1,
+			body = {
+				metal = { 70, 90, 110 },
+				eye = { 255, 170, 60 },
+				suit = { 30, 50, 80 },
+				trim = { 230, 120, 40 },
+			},
+			look = {
+				gender = 2,
+				build = 3, -- Heavy: the Grappler's frame
+				height = 5,
+				skin = 6,
+				hair = 19, -- silver
+				colors = { 11, 28, 22 }, -- navy, mustard, black
+				pieces = {
+					suit = "Exo Frame",
+					hat = "Ball Cap",
+					hands = "Armored Gauntlets",
+					feet = "Armored Boots",
+					shoulders = "Gear Pads",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair (tinted silver)
 				},
 				tints = {},
 				mats = { hands = "Metal", shoulders = "Metal" },
@@ -1819,8 +1909,85 @@ return {
 				mats = {},
 			},
 		},
+		-- The Curfew Bell's giver (Old Town district chain, 2026-11-23): Ines Varga, Old Town's last lamplighter,
+		-- who lights the gas lamps by hand every dusk and has watched them go dark at the first stroke of curfew.
+		Ines = {
+			name = "LAMPLIGHTER INES",
+			anchor = "site",
+			site = "OldMarket",
+			color = { 255, 200, 110 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The lamps can wait a little longer, hero. Come back with a few more fights behind you.",
+				villain = "Old Town's quiet tonight. Come back when you've got a name worth whispering.",
+			},
+			portrait = {
+				bg = { 60, 45, 25 },
+				skin = { 200, 150, 115 },
+				hair = { 90, 60, 40 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 5,
+				hair = 6, -- brown
+				colors = { 16, 4, 22 }, -- brown, brass, black
+				pieces = {
+					suit = "Plain Tee",
+					hands = "Work Gloves",
+					feet = "Sneakers",
+					neck = "Scarf",
+					visage = "Tired Face", -- Roblox catalog face: up every dusk and every dawn
+					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		-- Fan Mail's giver (Vigil only, 2026-11-22): Penny, who runs your fan club out of Panel & Page Comics. A
 		-- Syndicate player gets her `none` line.
+		-- The Iron Tide's giver (Docks district chain, 2026-11-23): Marisol Vega, crane operator at the Pier Nine
+		-- co-op, the dockworkers' own yard, who watched the cranes start running on their own at night.
+		Marisol = {
+			name = "CRANE OPERATOR MARISOL",
+			anchor = "site",
+			site = "YardOffice",
+			color = { 250, 170, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The cranes can wait a few more nights, hero. Come back with more fights behind you.",
+				villain = "Nothing moving on Pier Nine for you yet. Come back when the Docks know your name.",
+			},
+			portrait = {
+				bg = { 30, 50, 70 },
+				skin = { 170, 120, 90 },
+				hair = { 40, 30, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 39, -- chocolate
+				colors = { 11, 28, 22 }, -- navy, mustard, black
+				pieces = {
+					suit = "Plain Tee",
+					hands = "Work Gloves",
+					feet = "Armored Boots",
+					visage = "Chill", -- Roblox catalog face: steady hands on the crane levers
+					hair = "Black Ponytail", -- Roblox catalog hair (tinted chocolate)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		Penny = {
 			name = "PENNY",
 			anchor = "site",
@@ -6671,6 +6838,441 @@ return {
 						{
 							who = "Roxy",
 							text = "Lights, camera, darling! This is the headline we've been waiting for!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: "WAY more content, many real side quests"; Old Town had no district
+		-- chain): The Curfew Bell. Every night the old clock tower's bell rings a curfew nobody voted for. At the first
+		-- stroke Old Town's gas lamps die and clockwork watchmen march the cobbles, "collecting tolls" from the shops
+		-- that stayed open. Lamplighter Ines wants her lamps back. The twist lands at step 4: the bell wires run to
+		-- the keeper's own workshop. Abner Tolle, the beloved old clock keeper who restored the tower, sells the dark:
+		-- quiet streets for whoever pays. The Vigil keep the lamps lit, find his runaway apprentice Pim and stop the
+		-- bell; the Dread Syndicate rob the toll boxes, steal the keeper's ledger and take his racket for themselves.
+		-- Both face the Bellman in his powered keeper's coat at the end.
+		{
+			id = "CurfewBell",
+			bit = 27,
+			name = "The Curfew Bell",
+			layer = "district",
+			district = "OldTown",
+			giver = "Ines",
+			site = "OldMarket",
+			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			villain = { name = "THE BELLMAN", title = "KEEPER OF THE CURFEW" },
+			reward = { share = 3, title = "Lights On" },
+			blurb = {
+				hero = "Each night Old Town's bell rings a curfew. Lamps die and clockwork watchmen march.",
+				villain = "Old Town's curfew empties the streets and the watchmen collect tolls. Collect first.",
+			},
+			lines = {
+				offer = {
+					hero = "At the first stroke of the bell my lamps go out and the watchmen march. Help me keep Old Town lit?",
+					villain = "Somebody sells Old Town's dark by the hour, and the tolls pile up in tin boxes. Want a cut?",
+				},
+				resume = {
+					hero = "Dusk again. The bell will ring soon. Let's get to work.",
+					villain = "The tolls didn't stop coming in. Neither should you.",
+				},
+				done = {
+					hero = "The bell rings the hours again, nothing more. My lamps are lit. Old Town owes you, hero.",
+					villain = "The Bellman's racket is yours now. Just leave my lamps alone, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Dusk at the Old Market Hall: Ines and her ladder
+				{
+					hero = { kind = "talk", text = "Meet Lamplighter Ines at the Old Market Hall" },
+					villain = { kind = "talk", text = "Get Lamplighter Ines's tip at the Old Market" },
+					at = "OldMarket",
+					lines = {
+						{
+							who = "Ines",
+							hero = "Thirty years I've lit these lamps. Now a bell rings, they all die at once, and the watchmen come out.",
+							villain = "The watchmen take a toll from every shop open after the bell. Tin boxes, never counted.",
+						},
+						{
+							who = "patch",
+							hero = "Old Town has no curfew law. I checked. Somebody just decided the night is theirs.",
+							villain = "Tolls nobody counts? That's not a curfew. That's a business. Let's see whose.",
+						},
+					},
+				},
+				-- 2. The first stroke: the watchmen march on the market
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "WindupToy", 4 }, { "ShieldBearer", 1 } },
+						text = "Stop the clockwork watchmen at the market",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "WindupToy", 3 },
+						text = "Lift the watchmen's toll boxes",
+					},
+					at = "OldMarket",
+					lines = {
+						{
+							who = "bellman",
+							text = "Curfew, Old Town. Lamps out, doors shut, purses open. The night is spoken for.",
+						},
+					},
+				},
+				-- 3. Relight the lamps / catch the collector
+				{
+					hero = {
+						kind = "escort",
+						goal = 160,
+						speed = 9,
+						near = 40,
+						text = "Guard Ines's lamp oil truck down Lantern Row",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the toll collector bot",
+					},
+					lines = {
+						{
+							who = "Ines",
+							hero = "One lamp at a time. Keep the watchmen off my oil truck and I'll light the whole row.",
+							villain = "That collector runs the night's tolls to somebody. Follow the money.",
+						},
+					},
+				},
+				-- 4. The twist: the bell wires run to the keeper's workshop
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph where the bell wires run",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the toll ledger before it's missed",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every wire from the bell runs to one place: the clock keeper's workshop. Abner Tolle. Everybody loves him.",
+							villain = "The ledger's signed in brass ink: A. Tolle, Keeper. The sweet old clock man runs the whole racket.",
+						},
+						{
+							who = "Ines",
+							hero = "Abner? He fixed that tower with his own hands. He gave me my first ladder.",
+							villain = "Abner? He gave me my first ladder. I suppose he's been charging me for it ever since.",
+						},
+					},
+				},
+				-- 5. The runaway apprentice / the keeper's belfry
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find Pim, the keeper's runaway apprentice",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the belfry roof while the crew works",
+					},
+					lines = {
+						{
+							who = "patch",
+							hero = "Tolle had an apprentice, a kid called Pim. Nobody's seen him since the bell went quiet one night.",
+							villain = "Your crew's cracking the keeper's strongroom under the belfry. Keep his watchmen busy up top.",
+						},
+					},
+				},
+				-- 6. The lamps against the watchmen / the toll vault
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold Clock Square's lamps while Ines lights them",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 160 },
+						guards = { "ShieldBearer", 1 },
+						text = "Loot the keeper's toll vault",
+					},
+					lines = {
+						{
+							who = "bellman",
+							hero = "You light my square? Every lamp you light, I'll put out twice. The dark is paid for, child.",
+							villain = "Thieves, in MY vault? I sold that silence fair and square. You'll pay for every minute of it.",
+						},
+					},
+				},
+				-- 7. Pim home / the getaway
+				{
+					hero = { kind = "carry", range = { 80, 160 }, text = "Fly Pim to Ines at the market" },
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the watchmen to your fence",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The kid says Tolle rings the bell from the tower itself. He'll be up there tonight.",
+							villain = "Tolle's ringing every bell in the tower. Whatever you took, he wants it back.",
+						},
+					},
+				},
+				-- 8. The finale: the Bellman under the tower
+				{
+					hero = {
+						kind = "finale",
+						enemy = "MasqueARade",
+						dress = "Bellman",
+						hpMult = 3,
+						adds = { { "WindupToy", 3 }, { "ShieldBearer", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Bellman. Lights on, Old Town!",
+						villainText = "Topple the Bellman and take his tower",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "bellman",
+							hero = "I gave this town its clock! I'll decide when it sleeps! Hear the bell, hero. It tolls for you.",
+							villain = "You want my tower? Then hear it ring. The last stroke is always the loudest.",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Docks had no district chain): The Iron Tide. At night the
+		-- container cranes run by themselves, stacking steel boxes into walls round the Pier Nine co-op, the
+		-- dockworkers' own yard, until no truck gets in and no ship unloads. Crane operator Marisol wants her yard
+		-- back. The twist lands at step 4: the cranes answer to the harbour office's signal mast. Orla Harrow, the
+		-- Harbourmaster who rings the gull bell for every sailor saved, is walling the co-op in until it goes broke,
+		-- so she can sell Pier Nine to the Gilt Water casino barges. The Vigil free the night shift, cut the signal
+		-- and bring the papers to the dockworkers' hall; the Dread Syndicate crack the walled boxes, fence her sale
+		-- deed and take the crane racket for themselves. Both face the Harbourmaster in her loader suit at the end.
+		{
+			id = "IronTide",
+			bit = 28,
+			name = "The Iron Tide",
+			layer = "district",
+			district = "Docks",
+			giver = "Marisol",
+			site = "YardOffice",
+			unlock = { story = 3, level = 7 }, -- after Act 1's third mission
+			villain = { name = "THE HARBOURMASTER", title = "QUEEN OF THE IRON TIDE" },
+			reward = { share = 3, title = "Pier Pressure" },
+			blurb = {
+				hero = "At night the Docks' cranes run alone, walling the dockworkers' yard in steel boxes.",
+				villain = "The cranes wall Pier Nine in every night. Walled boxes hold cargo nobody guards.",
+			},
+			lines = {
+				offer = {
+					hero = "Every night the cranes wake up on their own and stack boxes round my yard. Help me get Pier Nine back?",
+					villain = "Somebody's walling Pier Nine in with full containers. Full of what, and for who? Want a look?",
+				},
+				resume = {
+					hero = "The cranes are moving again. Let's go.",
+					villain = "More boxes in the wall tonight. More for us.",
+				},
+				done = {
+					hero = "The cranes sleep at night again and the co-op's open. Pier Nine owes you, hero.",
+					villain = "The cranes answer to you now. Just leave my yard its gate, and we'll get along.",
+				},
+			},
+			steps = {
+				-- 1. Night shift at the Pier Nine co-op
+				{
+					hero = { kind = "talk", text = "Meet crane operator Marisol at the Pier Nine co-op" },
+					villain = { kind = "talk", text = "Get crane operator Marisol's tip at Pier Nine" },
+					at = "YardOffice",
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Nobody sits in those cabs at night. The cranes just wake up and stack, box on box, round our yard.",
+							villain = "The wall's made of full containers. Nobody's counting what's in them. Nobody but me, now.",
+						},
+						{
+							who = "patch",
+							hero = "Crane drones on every boom. Somebody's flying them in. Let's knock them out of the sky first.",
+							villain = "Full boxes nobody guards? That's not a glitch. That's a warehouse with no lock. Let's shop.",
+						},
+					},
+				},
+				-- 2. The cranes wake: drones on the booms / pry the walled boxes
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						text = "Smash the crane drones walling in the yard",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 120 },
+						guards = { "BruteBot", 2 },
+						text = "Pry open three walled-in containers",
+					},
+					at = "YardOffice",
+					lines = {
+						{
+							who = "harbourmaster",
+							text = "Steady as she goes, cranes. Box by box. A tide doesn't ask permission. It just comes in.",
+						},
+					},
+				},
+				-- 3. The night shift trapped in the stacks / the signal runner
+				{
+					hero = {
+						kind = "carry",
+						range = { 80, 160 },
+						text = "Fly a trapped night shift worker out of the stacks",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the signal runner bot",
+					},
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Teo's shift never came out! The cranes walled his whole stack in. Get him out of there!",
+							villain = "That little bot runs the crane orders every night. Follow it, and you'll find the boss.",
+						},
+					},
+				},
+				-- 4. The twist: the signal mast on the harbour office
+				{
+					hero = {
+						kind = "reach",
+						high = 40,
+						range = { 100, 220 },
+						text = "Climb the signal mast the cranes answer to",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the harbour office's sale papers",
+					},
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The mast's on the harbour office roof. Orla Harrow's. The Harbourmaster rings the gull bell for every sailor saved!",
+							villain = "It's a sale deed: Pier Nine to the Gilt Water casino barges, signed O. Harrow, Harbourmaster. Once the co-op goes broke.",
+						},
+						{
+							who = "Marisol",
+							hero = "Orla? She pinned a medal on my father. She's walling us in till we go broke and sell?",
+							villain = "Orla? Selling my yard to floating casinos? Then I hope you sold her paper for a fortune.",
+						},
+					},
+				},
+				-- 5. Cut the signal / the crane cab
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold Pier Nine while Marisol cuts the crane power",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the crane cab while your crew rewires it",
+					},
+					lines = {
+						{
+							who = "harbourmaster",
+							hero = "You'd keep a yard that can't pay its berth fees? Sentiment sinks, hero. Business floats.",
+							villain = "Thieves in my cranes? Those booms answer to the harbour. Get out of my cab!",
+						},
+					},
+				},
+				-- 6. The Gilt Water stamps / the getaway
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 40, 140 },
+						text = "Photograph the Gilt Water stamps on the wall's boxes",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun the harbour patrol to your buyer",
+					},
+					lines = {
+						{
+							who = "Marisol",
+							hero = "Every box in that wall is stamped for the casino barges. She's been building their pier out of our yard!",
+							villain = "The patrol boats are out. Whatever you rewired, Orla wants it back before morning.",
+						},
+					},
+				},
+				-- 7. The papers to the dockworkers' hall / her loader crew
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the dockworkers' hall",
+					},
+					villain = {
+						kind = "fight",
+						squads = { { "BruteBot", 2 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Beat the Harbourmaster's loader crew",
+					},
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The whole hall saw it. Harrow's suiting up in a crane loader on Pier Nine. She's not going quietly.",
+							villain = "Harrow's strapped into a crane loader on Pier Nine. She wants her cranes back. Take her racket for good.",
+						},
+					},
+				},
+				-- 8. The finale: the Harbourmaster on Pier Nine
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Harbourmaster",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
+						range = { 60, 140 },
+						text = "Stop the Harbourmaster. Open the gates, Pier Nine!",
+						villainText = "Topple the Harbourmaster and take her cranes",
+					},
+					villain = "same",
+					lines = {
+						{
+							who = "harbourmaster",
+							hero = "Forty years I kept this harbour! Every box, every berth, every tide! It's mine to sell!",
+							villain = "My cranes, my harbour, my sale! You want the tide? Then drown in it!",
 						},
 					},
 				},

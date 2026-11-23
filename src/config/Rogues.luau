@@ -351,6 +351,20 @@ return {
 			phase = 1,
 			blurb = "The city's most glamorous villain. Really a Vigil agent in sequins.",
 		},
+		{
+			id = "Bellman",
+			bit = 87,
+			chain = "CurfewBell",
+			phase = 1,
+			blurb = "Old Town's beloved clock keeper, who sells the night by the hour.",
+		},
+		{
+			id = "Harbourmaster",
+			bit = 88,
+			chain = "IronTide",
+			phase = 1,
+			blurb = "The beloved harbour chief who walls her own dockworkers in to sell their pier.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -491,6 +505,8 @@ return {
 			Superfan = 139323260269407,
 			Wrecker = 75331626939383,
 			Glitterbomb = 105170013068864,
+			Bellman = 75705181657053,
+			Harbourmaster = 102285016640168,
 			CaptainSquall = 0, -- not uploaded yet (art/export/rogues/Rogue_CaptainSquall.png, Tasks 1661-1669)
 		},
 		bosses = {

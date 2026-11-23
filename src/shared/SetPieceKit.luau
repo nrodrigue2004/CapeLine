@@ -58,6 +58,7 @@ SetPieceKit.TRUCKS = {
 	LastOwner = "ShowVan", -- Ambrose the Astonishing's old show van out of Old Town
 	SuitRecall = "PartsTruck", -- Tinker Tess's parts truck
 	FanMail = "FieldTripBus", -- the fan club's bus (a hired school bus, 2026-11-22)
+	CurfewBell = "PartsTruck", -- Lamplighter Ines's lamp oil truck down Lantern Row (2026-11-23)
 } :: { [string]: string }
 
 -- gap-vehicles (2026-11-19): the Dev panel's "try a kind alone" escort (its test chain is KindTest) drives a real

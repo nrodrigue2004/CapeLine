@@ -414,10 +414,14 @@ return function(T: any)
 			for _, plan in world.tilePlans do
 				local byBid: { [number]: { band: number, ledge: number } } = {}
 				for _, b in plan.boxes do
-					if b.bid and (b.kind == "band" or b.kind == "ledge") then
+					local part = if b.kind == "band"
+						then "band"
+						elseif b.look == "Chimney" or b.look == "PorchRoof" then "ledge"
+						else nil
+					if b.bid and part then
 						local e = byBid[b.bid] or { band = 0, ledge = 0 }
 						byBid[b.bid] = e
-						e[b.kind] += 1
+						e[part] += 1
 					elseif not b.bid and b.kind == "band" then
 						loose += 1
 					end
