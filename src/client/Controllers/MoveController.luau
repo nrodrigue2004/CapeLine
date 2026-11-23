@@ -340,7 +340,7 @@ local function runSpeed(): number
 	if pick == "speed" then
 		base = sprint -- Super-speed: the sprint (20 walking, up to 100 holding Boost)
 	elseif pick == "acrobat" then
-		base = M.mobility.acrobat.run + (baseRun - M.run.speed)
+		base = M.mobility.acrobat.run + (baseRun - M.run.speed) * (M.mobility.acrobat.sprintGain or 1)
 	end
 	local speed = base * (1 + bonus) * (1 + State.buff("speed")) * slowMult * scaleNow()
 	if hum and hum:GetState() == Enum.HumanoidStateType.Swimming then

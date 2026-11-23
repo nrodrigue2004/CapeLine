@@ -603,7 +603,7 @@ return {
 			-- just seems so much worse than everything else"; "should we add wall crawling?"): crawl on any wall or
 			-- ceiling, flips that dodge attacks, the best air control and the fastest climb, on top of the double and
 			-- triple jump, the glide and the wall runs
-			text = "Triple jump (5 jumps from level 5), crawl walls and ceilings, wall-run, flip past hits",
+			text = "Triple jump (5 from level 5), a quicker sprint, crawl walls, wall-run, flip past hits",
 			jump = 55, -- each air jump's upward speed
 			jumpForward = 35,
 			-- air jumps by hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not"; MoveMath.airJumps):
@@ -636,6 +636,10 @@ return {
 			sink = 2,
 			glideForward = 70, -- a faster glide than everyone's
 			run = 24,
+			-- the sprint on Boost (nate 2026-11-23: "maybe make acrobat have faster sprint too but obviously not too
+			-- fast"): everyone's sprint gain (sprint.speed - run.speed) x sprintGain on the Acrobat's run: 24 + 8 x 1.75
+			-- = 38 (everyone 28, Super-speed 100+)
+			sprintGain = 1.75,
 			cap = 75,
 			swim = 45,
 			up = {

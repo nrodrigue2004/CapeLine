@@ -253,6 +253,15 @@ return function(T: any)
 			"the level-up to 5 announces the Acrobat's jumps"
 		)
 		check(MoveMath.perkUnlocked(Config.Move, "acrobat", 5, 6) == nil, "and only once")
+		-- nate: "maybe make acrobat have faster sprint too but obviously not too fast"
+		local A = Config.Move.mobility.acrobat
+		local acroSprint = A.run + (Config.Move.sprint.speed - Config.Move.run.speed) * A.sprintGain
+		check(
+			acroSprint > Config.Move.sprint.speed and acroSprint <= 40,
+			"the Acrobat sprints a little faster than everyone"
+		)
+		check(acroSprint < Config.Move.mobility.speed.sprint * 0.5, "far below Super-speed")
+		check(acroSprint < A.cap, "inside the Acrobat's speed cap")
 	end)
 
 	test(
