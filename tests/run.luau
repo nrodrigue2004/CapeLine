@@ -23708,7 +23708,14 @@ end);
 -- weapon stances as tracks and the weapon pass (EL 199, 2026-11-23): ONLY="Stance tracks"
 (require :: any)("./stance_tracks_test")({ test = test, check = check, Config = Config });
 -- the free event chain Gale Warning (EL 873, 2026-11-23): ONLY="Gale event"
-(require :: any)("./gale_event_test")({ test = test, check = check, Config = Config })
+(require :: any)("./gale_event_test")({ test = test, check = check, Config = Config });
+-- the missions lane's phone pass (2026-11-23): ONLY="Phone pass"
+(require :: any)("./phone_pass_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = process.args[1],
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

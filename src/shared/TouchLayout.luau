@@ -358,6 +358,55 @@ function TouchLayout.cardBelowRow(
 	return k, row + math.max(0, (avail - cardH * k) / 2)
 end
 
+-- A small card that comes up while playing on a touch screen (the missions lane's phone pass, 2026-11-23: the carry
+-- ask, a trial's pad card and run bar; Config.Ui.phone.card): over the display-only corner group (the radar and the
+-- status card: nothing there takes a tap), under Roblox's top bar, between the screen's edge and the top row, and
+-- above the move stick's zone, so it never sits over an action button, the top row or under the thumb that moves.
+-- Mirrored with the corner group for left-handed play. Its height is the room above the stick (minH to maxH).
+function TouchLayout.cornerCard(Config: any, w: number, h: number, opts: ClusterOpts?): Box
+	local o: ClusterOpts = opts or {}
+	local P = Config.Ui.phone
+	local C = P.card
+	local m, gap = Config.Ui.safe, P.gap
+	local hb = TouchLayout.hud(Config, w, h, o)
+	local zone = TouchLayout.stickZone(w, h, if o.leftHanded then "left" else "default")
+	local x0, x1
+	if hb.dockFromLo then
+		-- the left-handed phone: the corner group is on the right, the top row fills from the left
+		x0, x1 = hb.dockHi + gap, w - m
+	else
+		x0, x1 = m, hb.dockLo - gap
+	end
+	-- above the stick; narrowed to keep clear of the action cluster when its top comes up beside the card. The
+	-- left-handed stick is InputController's own, which reads the whole screen (its lower 60%), so its top in the safe
+	-- area is taken with the tallest top bar
+	local top = zone.y
+	if o.leftHanded then
+		local bar = P.topBar or 0
+		top = math.min(top, 0.4 * (h + bar) - bar)
+	end
+	local ch = math.clamp(top - gap - m, C.minH, C.maxH)
+	local cb = TouchLayout.clusterBox(Config, w, h, o)
+	if cb.y < m + ch + gap then
+		if cb.x >= (x0 + x1) / 2 then
+			x1 = math.min(x1, cb.x - gap)
+		else
+			x0 = math.max(x0, cb.x + cb.w + gap)
+		end
+	end
+	return { x = x0, y = m, w = math.max(0, x1 - x0), h = ch }
+end
+
+-- The pixel size of a world prompt (a BillboardGui button over a thing or a hero: GRAB, CARRY, LET GO); held: the
+-- two-line hands-full prompt
+function TouchLayout.prompt(Config: any, touch: boolean, held: boolean?): (number, number)
+	local p = Config.Ui.phone.prompt
+	if touch then
+		return p.w, if held then p.heldH else p.h
+	end
+	return p.desktopW, p.desktopH
+end
+
 function TouchLayout.panelScale(Config: any, w: number, h: number, designW: number, designH: number): number
 	local P = Config.Ui.phone
 	local fit = math.min((w - 2 * P.panelMargin) / designW, (h - 2 * P.panelMargin) / designH)

@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local RideMath = require(Shared:WaitForChild("RideMath"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -37,6 +38,7 @@ local CityLife = require(script.Parent.Parent.Fx.CityLife)
 local VehicleRig = require(script.Parent.Parent.Fx.VehicleRig)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Popups = require(script.Parent.Parent.Ui.Popups)
+local CarryCard = require(script.Parent.Parent.Ui.CarryCard)
 local Toasts = require(script.Parent.Parent.Ui.Toasts)
 
 local RideClient = {}
@@ -392,7 +394,6 @@ local gui: BillboardGui
 local button: TextButton
 local anchor: Part
 local card: Frame
-local cardText: TextLabel
 local cardUntil = 0
 
 local function buildUi()
@@ -423,47 +424,11 @@ local function buildUi()
 	}, ask)
 	button.Parent = gui
 
-	local screen = Kit.screen("CarryCard", 9)
-	card = Kit.frame({
-		Name = "CarryCard",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 150),
-		Size = UDim2.fromOffset(360, 124),
-		BackgroundColor3 = Kit.color.night,
-		Visible = false,
-	})
-	Kit.stroke(card, Kit.color.volt, 3)
-	card.Parent = screen
-	cardText = Kit.label({
-		Text = "",
-		Size = UDim2.new(1, -20, 0, 48),
-		Position = UDim2.fromOffset(10, 6),
-		TextColor3 = Kit.color.paper,
-		Font = Kit.bodyFont,
-		TextWrapped = true,
-		maxText = 18,
-	})
-	cardText.Parent = card
-	local T = Config.Ui.touchTarget
-	local yes = Kit.button({
-		Text = "HANG ON",
-		Size = UDim2.new(0.5, -15, 0, T - 6),
-		Position = UDim2.new(0, 10, 1, -T - 4),
-	}, function()
-		card.Visible = false
-		Net.send("CarryAnswer", 1)
+	-- the ask card (Ui.CarryCard: in the touch corner on phones, the missions lane's phone pass)
+	CarryCard.init(function(answer: number)
+		Net.send("CarryAnswer", answer)
 	end)
-	yes.Parent = card
-	local no = Kit.button({
-		Text = "NO",
-		Size = UDim2.new(0.5, -15, 0, T - 6),
-		Position = UDim2.new(0.5, 5, 1, -T - 4),
-		BackgroundColor3 = Kit.color.paper,
-	}, function()
-		card.Visible = false
-		Net.send("CarryAnswer", 0)
-	end)
-	no.Parent = card
+	card = CarryCard.card :: Frame
 end
 
 local function showCard(data: { [string]: any })
@@ -473,10 +438,8 @@ local function showCard(data: { [string]: any })
 		return card
 	end)
 	Popups.show("carryAsk", function()
-		cardText.Text = string.format("%s wants to carry you. Hang on?", tostring(data.name or "A squadmate"))
 		cardUntil = at + life
-		card.Visible = true
-		Kit.bounce(card)
+		CarryCard.show(if data.name ~= nil then tostring(data.name) else nil)
 	end, function()
 		return card.Visible
 	end, function()
@@ -553,6 +516,11 @@ local function step()
 	if tr then
 		anchor.CFrame = CFrame.new(tr.Position)
 		button.Text = if holding then C.words.catch else C.words.ask
+		-- a thumb-sized tap target on touch (Config.Ui.phone.prompt; the missions lane's phone pass)
+		local pw, ph = TouchLayout.prompt(Config, InputController.device == "touch")
+		if gui.Size.X.Offset ~= pw or gui.Size.Y.Offset ~= ph then
+			gui.Size = UDim2.fromOffset(pw, ph)
+		end
 		gui.Enabled = true
 	else
 		gui.Enabled = false
