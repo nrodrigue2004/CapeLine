@@ -483,6 +483,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1573. (Lane B, EL 369) After nate turns on automatic translation: set Studio's test language to Spanish (Test > Player Emulator > Locale es-es), play a minute: menus and buttons read in Spanish, while hero name plates, the player menu title, the photo caption and the news name stay as written.
 1574. (Lane B, EL 106/374) Voice packs speak: pick each of Plucky, Gravel, Showboat and Night Patrol in the creator's Voice tab, then fire a super, finish an incident, level up, get Downed and emote: each plays its spoken line ("Power up!", "Mission completed!", "Level up!", "Medic!"...) once, in that pack's voice; another hero's lines are heard only close by.
 1575. (Lane B, first 30) The Ceremony crowd: some people now cheer with real captured motion (fists bouncing by the head, either hand), mixed in with the claps and pumps; watch a few cycles: no snap when the cheer repeats.
+1576. (Lane B, from the missions lane's polish pass 2) Jump several levels at once (a big reward at a low level): the one LEVEL banner names everything the skipped levels opened (for example Skill slot 3, Move training) and the right number of skill points.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.
