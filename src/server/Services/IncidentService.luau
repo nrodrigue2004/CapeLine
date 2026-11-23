@@ -25,6 +25,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local SendGate = require(Shared:WaitForChild("SendGate"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
@@ -1403,8 +1404,13 @@ local function tick(dt: number)
 end
 
 local sendClock = 0
+-- (polish pass 6, network) each incident's row is built once a send (it was built again for every player who knew it)
+-- and a player gets a row only when it changed (the time left aside: the device counts it down) or every
+-- Config.Net.stateKeep s; the end, fail and gone rows always change it. One gate an incident, by player.
+local rowOf: { [any]: { number } } = {}
 local function send()
 	local now = os.clock()
+	table.clear(rowOf)
 	for _, player in Players:GetPlayers() do
 		local hero = HeroService.get(player)
 		local pos = hero and HeroService.position(hero)
@@ -1426,7 +1432,27 @@ local function send()
 					inc.known[player] = nil
 					state = STATE.gone
 				end
-				table.insert(batch, wire(inc, now, state))
+				local row
+				if state == STATE.gone then
+					row = wire(inc, now, state)
+				else
+					row = rowOf[inc]
+					if not row then
+						row = wire(inc, now, state)
+						rowOf[inc] = row
+					end
+				end
+				local gate = (inc :: any).gate
+				if not gate then
+					gate = SendGate.new(Config.Net.stateKeep or 5);
+					(inc :: any).gate = gate
+				end
+				if SendGate.due(gate, player, SendGate.rowKey(row, 6), now) then
+					table.insert(batch, row)
+				end
+				if state == STATE.gone then
+					SendGate.forget(gate, player) -- a later spawn packet starts it over
+				end
 			end
 		end
 		if #batch > 0 then
@@ -1445,6 +1471,9 @@ function IncidentService.init()
 	Players.PlayerRemoving:Connect(function(player)
 		for _, inc in live do
 			inc.known[player] = nil
+			if (inc :: any).gate then
+				SendGate.forget((inc :: any).gate, player)
+			end
 		end
 	end)
 	PerfMonitor.watch("incidents", count)

@@ -82,6 +82,16 @@ local ATTACK = 3
 local snapshots: { { t: number, rows: { [number]: any } } } = {}
 local lastSeq = 0
 local frame = 0
+-- (polish pass 6, perf) one table a frame, shared by every caller (the lock, stealth, the combat aim, the HUD and
+-- the city each asked for their own copy, up to a dozen 60-robot tables a frame): rebuilt once the renderer has drawn
+-- a new frame or a robot was taken away. Read only: callers never write to it.
+local eachList: { [number]: Vector3 } = {}
+local eachFrame = -1
+local function eachDirty()
+	-- a robot taken away mid-frame: a new table, so a caller still looping over this frame's one is never cut short
+	eachFrame = -1
+	eachList = {}
+end
 
 local byType: { [number]: any } = {}
 local kindByType: { [number]: string } = {}
@@ -2378,6 +2388,7 @@ function EnemyRenderer.kill(id: number, dir: Vector3?): (Vector3?, Color3?, bool
 		return nil, nil, false
 	end
 	live[id] = nil
+	eachDirty()
 	if dir and body.model.Parent then
 		pieces(body, dir) -- (EL 839) its own pieces fly off along the blow
 	end
@@ -2409,6 +2420,7 @@ function EnemyRenderer.fling(id: number, dir: Vector3, onDone: (Vector3, Color3?
 		return false
 	end
 	live[id] = nil
+	eachDirty()
 	deadAt[id] = os.clock() -- (polish pass 4) a late packet never brings it back
 	body.goneAt = nil
 	for _, snap in snapshots do
@@ -2517,6 +2529,7 @@ function EnemyRenderer.topple(id: number, dir: Vector3, onDone: (Vector3, Color3
 		return false
 	end
 	live[id] = nil
+	eachDirty()
 	body.goneAt = nil
 	for _, snap in snapshots do
 		snap.rows[id] = nil
@@ -2641,6 +2654,7 @@ function EnemyRenderer.setStyle(s: string): string
 	for id, body in live do
 		body.model:Destroy()
 		live[id] = nil
+		eachDirty()
 	end
 	for _, list in pool do
 		for _, body in list do
@@ -2698,13 +2712,17 @@ end
 EnemyRenderer.only = nil :: ((id: number) -> boolean)?
 
 function EnemyRenderer.each(): { [number]: Vector3 }
-	local out = {}
+	if eachFrame == frame then
+		return eachList
+	end
+	eachFrame = frame
+	table.clear(eachList) -- (a new frame: nobody is looping over the last one)
 	for id, body in live do
 		if bit32.band(body.flags, BITS.cloak) == 0 and not disguised(body) then
-			out[id] = body.pos
+			eachList[id] = body.pos
 		end
 	end
-	return out
+	return eachList
 end
 
 -- A drawn robot's position for the lock-on (nil: not drawn, cloaked or still disguised), no table made
@@ -2746,19 +2764,31 @@ function EnemyRenderer.headOf(id: number): BasePart?
 	return body and (body.byName.Head or body.model.PrimaryPart)
 end
 
+-- (polish pass 6, perf) a dropped snapshot's table, map and rows are used again for the next packet (each packet made
+-- a snapshot, a map and up to 65 row tables: 660 tables a second for the collector on a phone)
+local spareRows: { any } = {}
+local spareSnap: { t: number, rows: { [number]: any } }? = nil
 local function onDelta(b: buffer)
-	local seq, t, rows = EnemyBuffer.decode(b)
-	if seq <= lastSeq and lastSeq - seq < 1000 then
+	if buffer.len(b) < 4 then
+		return
+	end
+	local head = buffer.readu32(b, 0)
+	if head <= lastSeq and lastSeq - head < 1000 then
 		return -- old or duplicate packet
 	end
+	local snap = spareSnap or { t = 0, rows = {} }
+	spareSnap = nil
+	local seq, t = EnemyBuffer.decodeInto(b, snap.rows, spareRows)
 	lastSeq = seq
-	local map = {}
-	for _, r in rows do
-		map[r.id] = r
-	end
-	table.insert(snapshots, { t = t, rows = map })
+	snap.t = t
+	table.insert(snapshots, snap)
 	while #snapshots > 4 do
-		table.remove(snapshots, 1)
+		local old = table.remove(snapshots, 1) :: any
+		for _, r in old.rows do
+			table.insert(spareRows, r)
+		end
+		table.clear(old.rows)
+		spareSnap = old
 	end
 end
 

@@ -27,6 +27,8 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local SendGate = require(Shared:WaitForChild("SendGate"))
+local contractGate = SendGate.new(Config.Net.stateKeep or 5)
 local Rng = require(Shared:WaitForChild("Rng"))
 local ContractPlan = require(Shared:WaitForChild("ContractPlan"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
@@ -336,6 +338,7 @@ local function complete(player: Player, r: Run)
 	end
 	save(player)
 	Net.fire("ContractUpdate", player, { list = {}, done = CC.types[r.saved.type].num })
+	SendGate.forget(contractGate, player) -- (polish pass 6) the device was sent an empty list: the next one goes
 end
 
 local function progress(player: Player, r: Run, amount: number)
@@ -744,6 +747,7 @@ local function abandon(player: Player, index: number)
 	teardown(r)
 	save(player)
 	Net.fire("ContractUpdate", player, { list = {}, abandoned = CC.types[r.saved.type].num })
+	SendGate.forget(contractGate, player) -- (polish pass 6) the device was sent an empty list: the next one goes
 	Net.fire("ContractBoard", player, view(player))
 end
 
@@ -1191,6 +1195,7 @@ function ContractService.init()
 		end
 		runs[player] = nil
 		boardAt[player] = nil
+		SendGate.forget(contractGate, player)
 	end)
 	local acc, sendAcc = 0, 0
 	RunService.Heartbeat:Connect(FrameProf.wrap("ContractService", function(dt)
@@ -1231,7 +1236,11 @@ function ContractService.init()
 							clock(r),
 						})
 					end
-					Net.fire("ContractUpdate", player, { list = out })
+					-- (polish pass 6, network) only when a number on it moved (a step, the radar, a clock second) or every
+					-- Config.Net.stateKeep s: a hero standing still with contracts got the same list twice a second
+					if SendGate.due(contractGate, player, SendGate.listKey(out), os.clock()) then
+						Net.fire("ContractUpdate", player, { list = out })
+					end
 				end
 			end
 		end

@@ -172,4 +172,45 @@ function EnemyBuffer.decode(b: buffer): (number, number, { Row })
 	return seq, time, rows
 end
 
+-- (polish pass 6, perf) decode into `map` (id -> row, cleared first), taking row tables from `spare` before making new
+-- ones: the robot renderer hands back the rows of the snapshot it drops, so a 10 Hz stream of up to 65 rows makes no
+-- tables once warm. The same rows as decode (tested).
+function EnemyBuffer.decodeInto(b: buffer, map: { [number]: Row }, spare: { Row }): (number, number, number)
+	table.clear(map)
+	local len = buffer.len(b)
+	if len < HEADER then
+		return 0, 0, 0
+	end
+	local seq = buffer.readu32(b, 0)
+	local time = buffer.readf32(b, 4)
+	local count = buffer.readu16(b, 8)
+	count = math.min(count, (len - HEADER) // PER)
+	local offset = HEADER
+	for _ = 1, count do
+		local packed = buffer.readu8(b, offset + 9)
+		local r: any = table.remove(spare)
+		if not r then
+			r = {}
+		end
+		local id = buffer.readu16(b, offset)
+		r.id = id
+		r.x = buffer.readi16(b, offset + 2) / 10
+		r.y = buffer.readi16(b, offset + 4) / 10
+		r.z = buffer.readi16(b, offset + 6) / 10
+		r.health = buffer.readu8(b, offset + 8) / 255
+		r.state = packed % 8
+		r.typeId = (packed // 8) % 32
+		r.flags = buffer.readu8(b, offset + 10)
+		r.yaw = buffer.readu8(b, offset + 11) / 256 * 2 * math.pi
+		r.extra = buffer.readu8(b, offset + 12)
+		local old = map[id]
+		if old then
+			table.insert(spare, old) -- (an id twice in one packet: the last row wins, as decode's map did)
+		end
+		map[id] = r
+		offset += PER
+	end
+	return seq, time, count
+end
+
 return EnemyBuffer

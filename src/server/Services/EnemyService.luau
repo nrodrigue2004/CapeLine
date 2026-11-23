@@ -578,16 +578,25 @@ function EnemyService.clear()
 	end
 end
 
+-- (polish pass 6, perf) one table a tick, filled once and shared by the events and the deltas (each made its own,
+-- looking up every player's root again); stamped by the tick so a second call in the same tick reuses it
+local posList: { [Player]: Vector3 } = {}
+local posTick = -1
+local tickNo = 0
 local function playerPositions(): { [Player]: Vector3 }
-	local out = {}
+	if posTick == tickNo then
+		return posList
+	end
+	posTick = tickNo
+	table.clear(posList)
 	for _, player in Players:GetPlayers() do
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
-			out[player] = root.Position
+			posList[player] = root.Position
 		end
 	end
-	return out
+	return posList
 end
 
 -- A blocked shot's row has no robot id: its key rides here (from the shot) until the batch is sent
@@ -1033,6 +1042,7 @@ function EnemyService.init(heightAt: (number, number) -> number)
 		PerfMonitor.add("enemies", (os.clock() - t0) * 1000)
 		if events then
 			local t1 = os.clock()
+			tickNo += 1
 			broadcast(events)
 			sendDeltas()
 			PerfMonitor.add("replication", (os.clock() - t1) * 1000)

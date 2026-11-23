@@ -23807,7 +23807,9 @@ end);
 -- the fourth polish pass (2026-11-23, notes/Polish Pass.md "Fourth pass": enemies and bosses): ONLY="Polish pass 4"
 (require :: any)("./polish_pass4_test")({ test = test, check = check, Config = Config });
 -- the fifth polish pass (2026-11-23, notes/Polish Pass.md "Fifth pass": playing together): ONLY="Polish pass 5"
-(require :: any)("./polish_pass5_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass5_test")({ test = test, check = check, Config = Config });
+-- the sixth polish pass (2026-11-23, notes/Polish Pass.md "Sixth pass": performance and smoothness): ONLY="Polish pass 6"
+(require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

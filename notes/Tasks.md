@@ -3905,3 +3905,21 @@ Polish pass 5 (2026-11-23, playing together; notes/Polish Pass.md "Fifth pass").
 1872. QUARRY TITAN TERRACES: fight the Quarry Titan and pull it onto the quarry's terraces: its feet stay on each terrace (it climbs, never sunk to the waist); a leap lands on the ground there.
 1873. MVP NAMES: finish a world boss: the MVP spotlight and result card show hero names as on the plates.
 1874. SQUAD SHARE PHASE (2 players): one squadmate in a map-site mission near an incident the other clears: the one in the mission gets no incident pay.
+Polish pass 6 (2026-11-23, performance and smoothness; notes/Polish Pass.md "Sixth pass"). Use the MicroProfiler (Ctrl+F6 on PC; on a phone Settings > MicroProfiler, or Studio's Device Emulator with View > MicroProfiler) and the Developer Console's Network and Memory tabs:
+1890. PHONE MICROPROFILER (low-end phone, Low preset): fight an incident squad in Downtown with a world boss up: the MicroProfiler shows no frame over 33 ms from EnemyRenderer, CombatFx, FxLib or LockClient while you cast; record the 5th percentile fps in the Build Log.
+1891. SERVER TICK (Test > Clients and Servers, 8 players + LoadBots 30): with a world boss and two events live, the server's Heartbeat stays under 16 ms in the MicroProfiler and PerfMonitor's "enemies" stays near its old figure; a wave of 90 robots spawning causes no server hitch.
+1892. EVENT PACKETS: with an event live and nothing changing, the Developer Console's Network tab shows EventState about every 5 s (it was every second); the event's timer still counts down smoothly and its count updates at once.
+1893. INCIDENT ROWS: stand by an incident and do nothing: IncidentUpdate arrives about every 5 s; hit its robots: the tracker's step and bar move at once; its timer counts down without jumps.
+1894. INCIDENT END: finish and fail an incident: the medal and the failed card still show once each; walk 600 studs away: it leaves the tracker.
+1895. BOSS STANDING: fight a world boss without hitting it for 10 s: BossContribution slows to every 5 s; hit it: your score and rank update within a second.
+1896. CONTRACT RADAR: take a Shard Recovery contract, stand still: ContractUpdate slows to every 5 s; walk: the radar arrow and distance follow; finish it, take another: the new one shows at once.
+1897. WAR-FRAME BAR (2 players): in the War-Frame mission, the boss bar and its shield keep updating while it moves and fights, on both screens.
+1898. LOCK AND AIM: hard-lock a robot behind a building and around corners for a minute: the lock still drops when it is hidden; the soft lock and the aim pick the same robots as before.
+1899. CAMERA PULLS: swing and fly fast between towers, and cast a super (cut-in): the camera is never pulled into a wall; respawn and do it again (the new character is skipped too).
+1900. GROUND MARKS: in a crowd of 10+ players, robots' shots and your hits leave their marks on the street, never on a player's body.
+1901. EFFECTS LOOK: cast every path's basic and a super on each preset: the particles (colours, rings, trails) look the same as before the pass.
+1902. AIM PREVIEW: hold a skill key with a ring, a line and a cone power in turn: each shape shows alone, switching cleanly; let go: it all hides.
+1903. ROBOT LIST: in a big fight, cloak (Rogue) and use stealth takedowns: the "?" and "!" marks, the lock and the takedown prompt follow the right robots; a robot defeated mid-frame never leaves a stuck marker.
+1904. ROBOT STREAM: watch robots for 5 minutes on a phone: they move as smoothly as before (no jumps or wrong bodies); the Memory tab's Lua heap does not climb.
+1905. MISSION TRIP: start a mission and come back, on a phone: the pocket is there when the fade lifts (no standing in grey for seconds).
+1906. LONG SERVER: run a server 2 hours with players joining and leaving (LoadBots on and off): the server's Lua memory settles instead of climbing.
