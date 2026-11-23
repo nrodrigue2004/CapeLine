@@ -1854,7 +1854,10 @@ return function(T: any)
 		local p = P.default()
 		check(p.pass.season == 0 and p.pass.xp == 0 and p.pass.paid == false, "a fresh pass")
 		check(#p.pass.claimed.free == 2 and #p.pass.claimed.paid == 2, "40 tier bits per track")
-		check(p.episode.week == 0 and #p.episode.counts == 4 and #p.mmo.travel == 1, "episode and styles")
+		check(
+			p.episode.week == 0 and #p.episode.counts == 4 and #p.mmo.travel == 2,
+			"episode and styles (2 words of styles since v19)"
+		)
 		check(#P.newCharacter().mmo.travel == 5, "a style per mobility")
 		local bad = P.load({
 			version = P.VERSION,
