@@ -2488,6 +2488,9 @@ function CombatService.use(
 	charge: number?
 ): boolean
 	local row = A.byNum[num]
+	if hero.creatorSafe and hero.scene ~= "creator" then
+		hero.creatorSafe = nil -- (EL 893) a cast ends the creator's god mode: nobody fights with it on
+	end
 	if
 		not row
 		or not hero.alive

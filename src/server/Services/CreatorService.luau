@@ -331,6 +331,13 @@ function CreatorService.open(player: Player, mode: string)
 	if not c then
 		return
 	end
+	-- (EL 893, nate 2026-11-23: "im getting attacked in the character creator", "maybe jsut give player god mode
+	-- during character creation") god mode while it is open: no damage (HeroService.damage) and every robot loses
+	-- the hero (HeroService.simHeroes) until the device closes it (CreatorShut), a cast, or Config.Creator.safe.maxSeconds
+	local hero = HeroService.get(player)
+	if hero then
+		hero.creatorSafe = os.clock() + Config.Creator.safe.maxSeconds
+	end
 	Net.fire("CreatorOpen", player, {
 		mode = mode,
 		side = c.side,
@@ -485,6 +492,12 @@ end
 
 function CreatorService.init()
 	Net.on("HeroCreate", onCreate)
+	Net.on("CreatorShut", function(player: Player)
+		local hero = HeroService.get(player)
+		if hero and hero.scene ~= "creator" then
+			hero.creatorSafe = nil -- (a new hero stays safe in the creator scene until PLAY)
+		end
+	end)
 	Net.on("HeroSelect", onSelect)
 	DataService.Loaded:Connect(function(player)
 		CreatorService.showName(player)

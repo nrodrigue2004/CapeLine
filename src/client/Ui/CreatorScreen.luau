@@ -1800,6 +1800,9 @@ function CreatorScreen.open(opts: { [string]: any })
 end
 
 function CreatorScreen.close()
+	if gui.Enabled then
+		Net.send("CreatorShut") -- (EL 893) the creator's god mode ends
+	end
 	gui.Enabled = false
 	pending = false
 end
