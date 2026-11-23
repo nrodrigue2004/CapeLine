@@ -552,6 +552,16 @@ return {
 			height = { 14, 140 },
 			away = { plaza = 200, row = 150, door = 180, open = 80, site = 150 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Old Quarry's second district chain): the old blasting shed on
+		-- the quarry floor's north-east side, where retired blaster Hollis keeps his charts and his kettle. A quarry
+		-- spot is read from the hand-placed landmark, so it never moves with the weekly seed.
+		ZoneBlastShed = {
+			name = "THE BLASTING SHED",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { 60, -60 }, -- the north-east floor, clear of the mine lift and the ring
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1105,6 +1115,41 @@ return {
 					feet = "Loafers",
 					visage = "Aghast", -- Roblox catalog face
 					hair = "Black Braid", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Rockfall's finale (Lane B, 2026-11-23): Vera Marlow, the Surveyor, the city's quarry surveyor in a
+		-- khaki field coat, theodolite goggles and a drill rig, on the Grappler's frame with Earth powers.
+		Surveyor = {
+			name = "The Surveyor",
+			title = "Claim Jumper Of The Deep Vein",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 90, 80, 60 },
+				eye = { 120, 230, 200 },
+				suit = { 170, 150, 100 },
+				trim = { 60, 120, 110 },
+			},
+			look = {
+				gender = 2,
+				build = 1, -- Slim
+				height = 5,
+				skin = 3,
+				hair = 16, -- brown
+				colors = { 16, 8, 21 }, -- brown, teal, charcoal
+				pieces = {
+					suit = "Trench Coat",
+					hat = "Flight Goggles",
+					hands = "Tech Gloves",
+					feet = "Loafers",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2411,6 +2456,43 @@ return {
 					visage = "Chill", -- Roblox catalog face: three chords and a smile
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hollis = {
+			name = "HOLLIS THE BLASTER",
+			anchor = "site",
+			site = "ZoneBlastShed",
+			color = { 255, 160, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The quarry's no place for a rookie, hero. Come back with some grit on your boots.",
+				villain = "Nothing down here for you yet. Come back when the quarry knows your name.",
+			},
+			portrait = {
+				bg = { 70, 50, 30 },
+				skin = { 200, 150, 120 },
+				hair = { 200, 200, 200 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 3,
+				hair = 19, -- silver
+				colors = { 3, 9, 16 }, -- orange, sky, brown
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Beanie",
+					feet = "Sneakers",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
+				},
+				hairless = true, -- no catalog hair comes in his silver: bald under his beanie
 				tints = {},
 				mats = {},
 			},
@@ -8971,6 +9053,232 @@ return {
 							who = "conductor",
 							hero = "Next stop: nowhere! This train doesn't stop for heroes!",
 							villain = "Tickets, please! Oh, you haven't got one? Then you're thrown off!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: the Old Quarry's second district chain): The Rockfall. The old
+		-- quarry has started falling in: rockfalls every night, the walls cracking, hikers trapped on the terraces,
+		-- and the city wants it fenced off for good. Hollis, the blaster who worked the quarry for forty years,
+		-- knows rock doesn't fall like that on its own. The twist lands at step 4: the survey stakes carry the
+		-- city surveyor's own mark. Vera Marlow found a Spark crystal vein under the floor and is setting off the
+		-- rockfalls so the quarry is closed and sold to her shell company cheap. The Vigil get the hikers out,
+		-- shore up the wall, and take her charge map to the land office; the Dread Syndicate rob her crystal
+		-- crates, steal her claim map, and jump her claim. Both face the Surveyor in her drill rig on the floor.
+		{
+			id = "Rockfall",
+			bit = 35,
+			name = "The Rockfall",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Hollis",
+			site = "ZoneBlastShed",
+			unlock = { story = 3, level = 22 }, -- after Act 1's third mission, past the Old Quarry's floor
+			villain = { name = "THE SURVEYOR", title = "CLAIM JUMPER OF THE DEEP VEIN" },
+			reward = { share = 3, title = "Bedrock" },
+			blurb = {
+				hero = "The Old Quarry falls in every night. Its old blaster says rock never falls like that.",
+				villain = "Someone keeps bringing the Old Quarry down. Whatever's under it must be worth a lot.",
+			},
+			lines = {
+				offer = {
+					hero = "Forty years I blasted this quarry. Rock doesn't fall like this unless somebody tells it to. Help me find who.",
+					villain = "Somebody's caving in my old quarry on purpose. Nobody does that for nothing. Want to find out what for?",
+				},
+				resume = {
+					hero = "The walls are groaning again. Let's go.",
+					villain = "Something's buried down there, and it's ours to dig. Let's go.",
+				},
+				done = {
+					hero = "The walls are holding and the quarry stays open. You've got the makings of a blaster, kid.",
+					villain = "The vein's yours. Just leave me my shed and my kettle, and don't blow up my quarry.",
+				},
+			},
+			steps = {
+				-- 1. Hollis at his blasting shed
+				{
+					hero = { kind = "talk", text = "Meet Hollis the blaster at his shed in the Old Quarry" },
+					villain = { kind = "talk", text = "Get Hollis the blaster's tip at his shed" },
+					at = "ZoneBlastShed",
+					scene = "quarryNight",
+					lines = {
+						{
+							who = "Hollis",
+							hero = "Three rockfalls this week, every one at night, every one right where nobody's looking. That's no accident.",
+							villain = "The city wants this quarry fenced off for good. Funny. Somebody's been digging here every night.",
+						},
+						{
+							who = "patch",
+							hero = "There are drill bots on the terraces, and the hikers up there are stuck. Let's clear them out.",
+							villain = "Crates are going up the mine lift at night. Let's see what's in them before somebody else does.",
+						},
+					},
+				},
+				-- 2. The drill bots / the crystal crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the drill bots cracking the quarry walls",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "BurglarBot", 2 },
+						text = "Crack three crates going up the mine lift",
+					},
+					at = "MineLift",
+					lines = {
+						{
+							who = "surveyor",
+							text = "Unsafe ground, I'm afraid. Unstable walls. This whole quarry is condemned. Off you go.",
+						},
+					},
+				},
+				-- 3. A hiker on the terrace / the courier drone
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped hiker down from the cracking terrace",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying crystal samples",
+					},
+					at = "QuarryRing",
+					lines = {
+						{
+							who = "Hollis",
+							hero = "There's a hiker on the top terrace, and that ledge is going to go! Get them down before it does!",
+							villain = "Those crates glow. That's Spark crystal! Follow the bot taking the samples and find the buyer.",
+						},
+					},
+				},
+				-- 4. The twist: the surveyor's stakes
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the charges hidden behind the survey stakes",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Fence the crystal samples in town",
+					},
+					at = "QuarryGate",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every charge sits behind a survey stake, and every stake is stamped V. MARLOW. The city's own surveyor!",
+							villain = "The buyer paid in Marlow Holdings cash. Vera Marlow, the city surveyor who said this place was unsafe.",
+						},
+						{
+							who = "Hollis",
+							hero = "Vera Marlow? She's the one who wrote the report saying the quarry has to close. She's blowing it up herself!",
+							villain = "Marlow! She found a crystal vein and wants the quarry closed so she can buy it for pennies.",
+						},
+					},
+				},
+				-- 5. Shore up the wall / jump the claim
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Hold the cracked wall while Hollis braces it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the quarry rim while your crew stakes the claim",
+					},
+					at = "ZoneBlastShed",
+					lines = {
+						{
+							who = "surveyor",
+							hero = "That vein is MINE! I found it, I measured it, and nobody else is getting a single crystal!",
+							villain = "Claim jumpers? On my vein? I've filed every paper in the city. You've got nothing!",
+						},
+					},
+				},
+				-- 6. The last charge / her plans
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the quarry worker who saw where the last charge went",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal Marlow's claim maps from her survey tents",
+					},
+					at = "QuarryGate",
+					lines = {
+						{
+							who = "patch",
+							hero = "A worker saw her drill rig head for the floor with one big charge left. Find them!",
+							villain = "Three tents, three maps. Whoever holds the maps holds the vein. Grab them all.",
+						},
+					},
+				},
+				-- 7. The land office / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the city land office",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun Marlow's drill bots to the claims office",
+					},
+					at = "QuarryGate",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The land office has frozen her sale. But she's in a drill rig on the quarry floor. Stop her before she brings it down.",
+							villain = "Your claim's filed. Marlow's in her drill rig on the floor, and she wants her vein back. Show her it's yours.",
+						},
+					},
+				},
+				-- 8. The finale: the Surveyor on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Surveyor",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Surveyor before she brings the quarry down",
+						villainText = "Topple the Surveyor and take her vein",
+					},
+					villain = "same",
+					at = "QuarryRing",
+					lines = {
+						{
+							who = "surveyor",
+							hero = "I measured every inch of this rock! I know exactly where to make it fall on you!",
+							villain = "You think you can dig in MY vein? I'll bury you under a ton of gravel!",
 						},
 					},
 				},

@@ -123,7 +123,7 @@ return {
 		110798494525982,
 		98137830770267,
 		82564609606503,
-		73059428618996,
+		140148424651362,
 	},
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
@@ -214,6 +214,8 @@ return {
 		Odessa = { 6, 3, 0 },
 		conductor = { 6, 0, 1 },
 		Rico = { 6, 1, 1 },
+		surveyor = { 6, 2, 1 },
+		Hollis = { 6, 3, 1 },
 	},
 	-- the same portrait as another key
 	aliases = {

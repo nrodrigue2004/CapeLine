@@ -6915,6 +6915,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Rockfall: Vera Marlow, the Surveyor (Old Quarry district chain, 2026-11-23)
+			surveyor = {
+				name = "THE SURVEYOR",
+				color = { 120, 220, 190 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 45, 30 },
+					skin = { 225, 180, 150 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8422,6 +8436,7 @@ return {
 			["High Water"] = 38, -- side quest chain: The Low Tide (Coast, 2026-11-23)
 			["Seed Keeper"] = 39, -- side quest chain: The Blue Ribbon (Farmland, 2026-11-23)
 			["Mind The Gap"] = 40, -- side quest chain: The Last Train (Downtown, 2026-11-23)
+			["Bedrock"] = 41, -- side quest chain: The Rockfall (Old Quarry, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

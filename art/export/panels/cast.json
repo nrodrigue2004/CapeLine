@@ -7942,6 +7942,150 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        45,
+        30
+      ],
+      "color": [
+        120,
+        220,
+        190
+      ],
+      "extras": {},
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "hair": {
+        "asset": 9263386889.0,
+        "name": "Messy Samurai Ponytail in Brown"
+      },
+      "key": "surveyor",
+      "look": {
+        "build": 1,
+        "colors": [
+          16,
+          8,
+          21
+        ],
+        "gender": 2,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Loafers",
+          "hair": "Messy Samurai Ponytail in Brown",
+          "hands": "Tech Gloves",
+          "hat": "Flight Goggles",
+          "suit": "Trench Coat",
+          "visage": "Know-It-All Grin"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "THE SURVEYOR",
+      "people": "Surveyor",
+      "rgb": [
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          55,
+          58,
+          66
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        70,
+        50,
+        30
+      ],
+      "color": [
+        255,
+        160,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "key": "Hollis",
+      "look": {
+        "build": 3,
+        "colors": [
+          3,
+          9,
+          16
+        ],
+        "gender": 1,
+        "hair": 19,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Sneakers",
+          "hat": "Beanie",
+          "suit": "Plain Tee",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "HOLLIS THE BLASTER",
+      "people": "Hollis",
+      "rgb": [
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -8367,6 +8511,16 @@
       "key": "conductor",
       "name": "THE CONDUCTOR",
       "title": "DRIVER OF THE LAST TRAIN"
+    },
+    {
+      "color": [
+        120,
+        220,
+        190
+      ],
+      "key": "surveyor",
+      "name": "THE SURVEYOR",
+      "title": "CLAIM JUMPER OF THE DEEP VEIN"
     }
   ]
 }

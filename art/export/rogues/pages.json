@@ -5180,6 +5180,121 @@
     "title": "Driver Of The Last Train"
   },
   {
+    "bit": 95,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        170,
+        150,
+        100
+      ],
+      [
+        60,
+        120,
+        110
+      ],
+      [
+        120,
+        230,
+        200
+      ]
+    ],
+    "dress": "Surveyor",
+    "dressBody": {
+      "eye": [
+        120,
+        230,
+        200
+      ],
+      "metal": [
+        90,
+        80,
+        60
+      ],
+      "suit": [
+        170,
+        150,
+        100
+      ],
+      "trim": [
+        60,
+        120,
+        110
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Surveyor",
+    "kind": "Grappler",
+    "look": {
+      "build": 1,
+      "colors": [
+        16,
+        8,
+        21
+      ],
+      "gender": 2,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Loafers",
+        "hair": "Messy Samurai Ponytail in Brown",
+        "hands": "Tech Gloves",
+        "hat": "Flight Goggles",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "The Surveyor",
+    "person": "Surveyor",
+    "rgb": [
+      [
+        120,
+        75,
+        45
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        55,
+        58,
+        66
+      ]
+    ],
+    "tints": {},
+    "title": "Claim Jumper Of The Deep Vein"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

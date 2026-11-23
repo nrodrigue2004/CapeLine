@@ -988,5 +988,35 @@
    ],
    "face": "faces/Face_Stern"
   }
+ ],
+ [
+  {
+   "name": "Hollis",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Surveyor",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
+  }
  ]
 ]
