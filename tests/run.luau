@@ -1689,7 +1689,7 @@ test("New robot types: squads gain them by level, at most `max` each, story squa
 		end
 	end
 	check(#EnemyVariety.unlocked(Config, 1) == 0, "nothing new unlocked at level 1")
-	check(#EnemyVariety.unlocked(Config, 40) == 9, "all 9 by the level cap")
+	check(#EnemyVariety.unlocked(Config, 40) == 10, "all 10 by the level cap (polish pass 4 added the Warden)")
 	local seen: { [string]: number } = {}
 	for _ = 1, 400 do
 		local out = EnemyVariety.squad(Config, squad, 30, rand)
