@@ -35,6 +35,7 @@ local footer: TextLabel
 local card: Frame
 local cardTitle: TextLabel
 local cardSub: TextLabel
+local cardNext: TextLabel
 local board: { [string]: any } = {}
 local asked = 0 -- each TaskForceList ask; the board's answer clears it (0: none waiting)
 
@@ -268,6 +269,12 @@ local function showPanel(m: { [string]: any })
 		local t = TF.list[m.tf or 0]
 		cardTitle.Text = string.upper(t and t.name or "TASK FORCE")
 		cardSub.Text = string.format("MISSION %d OF %d", m.leg or 1, m.legs or 1)
+		-- (Lane B 2026-11-23) what the next leg asks first, so the panel tells the squad where it is going
+		local leg = t and t.legs and t.legs[m.leg or 1]
+		local first = leg and leg.steps and leg.steps[1]
+		cardNext.Text = if first and type(first.text) == "string"
+			then "UP NEXT: " .. string.upper(first.text)
+			else ""
 		card.Visible = true
 		panelSeq += 1
 		local seq = panelSeq
@@ -357,7 +364,7 @@ function TaskForceHud.init()
 	card = Kit.frame({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.4),
-		Size = UDim2.fromOffset(420, 150),
+		Size = UDim2.fromOffset(420, 166),
 		BackgroundColor3 = Kit.color.paper,
 		Visible = false,
 	})
@@ -379,6 +386,15 @@ function TaskForceHud.init()
 		maxText = 26,
 	})
 	cardSub.Parent = card
+	cardNext = Kit.label({
+		Text = "",
+		Size = UDim2.new(1, -20, 0, 26),
+		Position = UDim2.fromOffset(10, 128),
+		TextColor3 = Kit.color.red,
+		Font = Kit.bodyFont,
+		maxText = 18,
+	})
+	cardNext.Parent = card
 
 	Net.listen("TaskForceBoard", function(data: any)
 		if type(data) ~= "table" then

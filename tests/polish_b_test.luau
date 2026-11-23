@@ -222,6 +222,22 @@ return function(ctx: { [string]: any })
 			end
 		end
 	end)
+	test("Polish B: the task force panel between legs says what the next leg asks first", function()
+		for _, t in Config.TaskForce.list do
+			for i, leg in t.legs do
+				local first = leg.steps and leg.steps[1]
+				check(
+					first ~= nil and type(first.text) == "string" and #first.text > 0,
+					t.id .. " leg " .. i .. " has a first step line"
+				)
+			end
+		end
+		local fs = require("@lune/fs")
+		check(
+			string.find(fs.readFile("src/client/Ui/TaskForceHud.luau"), '"UP NEXT: "', 1, true) ~= nil,
+			"the panel shows it"
+		)
+	end)
 	test("Polish B: a jump of several levels names every skipped unlock", function()
 		local Progress = require("../src/shared/Progress")
 		local all = {}
