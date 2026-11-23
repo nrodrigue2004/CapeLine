@@ -39,6 +39,9 @@ local orbitTotal, orbitLeft = 0, 0
 local bank = 0
 local lastYaw: number? = nil
 local dipTotal, dipLeft = 0, 0
+-- the super cut-in (2026-11-23, Everything Left 853): a short close shot of the hero from the front as a super
+-- goes off (CameraController.cutIn), skipped by any key or tap, none on Camera motion Off or Reduce flashing
+local cutLeft, cutNext = 0, 0
 -- the Swing's speed feel (2026-11-19, Config.Move.mobility.swing.feel): FOV wider and the camera pulled back with
 -- the swing's speed, both scaled by Camera motion (Off: none)
 local SWING = Config.Move.mobility.swing.feel
@@ -74,6 +77,25 @@ function CameraController.shake(time: number, amount: number)
 	if amount >= shakeAmount * (shakeLeft / math.max(shakeTime, 1e-3)) then
 		shakeTime, shakeLeft, shakeAmount = time, time, amount
 	end
+end
+
+-- The super cut-in: the camera cuts to a close shot of your hero's front for CC.cutIn.time s, at most once every
+-- CC.cutIn.gap s; false when it did not (motion off, a cutscene, too soon)
+function CameraController.cutIn(): boolean
+	local cam = Workspace.CurrentCamera
+	local now = os.clock()
+	if
+		CameraController.reduceMotion
+		or CameraController.motion.push <= 0
+		or now < cutNext
+		or not cam
+		or cam.CameraType == Enum.CameraType.Scriptable
+		or CameraController.fovOverride
+	then
+		return false
+	end
+	cutLeft, cutNext = CC.cutIn.time, now + CC.cutIn.gap
+	return true
 end
 
 -- A quick FOV push (camera push 8% on clash moments; small on supers)
@@ -123,6 +145,12 @@ function CameraController.blendFrom(cf: CFrame, seconds: number)
 end
 
 function CameraController.init()
+	-- any key, click or tap skips the super cut-in
+	game:GetService("UserInputService").InputBegan:Connect(function(input: InputObject)
+		if cutLeft > 0 and input.UserInputType ~= Enum.UserInputType.MouseMovement then
+			cutLeft = 0
+		end
+	end)
 	local player = Players.LocalPlayer
 	player.CameraMaxZoomDistance = 60
 	player.CameraMinZoomDistance = 6
@@ -270,13 +298,42 @@ function CameraController.init()
 				cam.CFrame *= CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0)
 			end
 			-- the swing's pull-back: eased, and never through a wall behind the camera
-			swingPull += (SWING.pull * swingK - swingPull) * math.min(1, dt * 3)
+			-- (2026-11-23, cinematic movement) flying faster than cruise pulls the camera back too (CC.flyPull studs)
+			local flyK = if mode == "fly"
+				then math.clamp(
+					(MoveController.velocity.Magnitude - Config.Move.flight.cruise)
+						/ Config.Move.flight.cruise,
+					0,
+					1
+				) * CameraController.motion.push
+				else 0
+			swingPull += (math.max(SWING.pull * swingK, CC.flyPull * flyK) - swingPull) * math.min(1, dt * 3)
 			if swingPull > 0.05 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local back = -cam.CFrame.LookVector * swingPull
 				pullParams.FilterDescendantsInstances = { player.Character :: Instance }
 				local hit = Workspace:Raycast(cam.CFrame.Position, back * 1.2, pullParams)
 				local k = if hit then math.max(0, (hit.Distance / 1.2 - 0.5) / swingPull) else 1
 				cam.CFrame += back * math.min(1, k)
+			end
+			-- the super cut-in's close shot (never through a wall: pulled in to what is in the way)
+			if cutLeft > 0 then
+				cutLeft -= dt
+				local char = Players.LocalPlayer.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if root and cam.CameraType ~= Enum.CameraType.Scriptable then
+					local C = CC.cutIn
+					local rc = root.CFrame
+					local head = rc.Position + Vector3.new(0, C.height, 0)
+					local want = (rc * CFrame.new(C.side, C.height - 0.3, -C.dist)).Position
+					pullParams.FilterDescendantsInstances = { char :: Instance }
+					local hit = Workspace:Raycast(head, want - head, pullParams)
+					local eye = if hit
+						then head + (want - head).Unit * math.max(1.5, hit.Distance - 0.5)
+						else want
+					cam.CFrame = CFrame.lookAt(eye, head)
+				else
+					cutLeft = 0
+				end
 			end
 			if shakeLeft > 0 then
 				shakeLeft -= dt

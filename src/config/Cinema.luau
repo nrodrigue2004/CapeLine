@@ -1162,6 +1162,11 @@ return {
 		rumble = { amount = 0.05 },
 		landDip = { studs = 0.9, max = 2.2, minFall = 40, time = 0.4 },
 		cast = { skill = 0.035, super = 0.09 },
+		-- the super cut-in (CameraController.cutIn, 853): a close front shot `dist` studs out, `side` across,
+		-- `height` up at the head, for `time` s, at most once every `gap` s; flyPull: studs the camera pulls back
+		-- flying at twice cruise (Fx.SpeedFx's streaks show the speed too)
+		cutIn = { dist = 6.5, side = 1.6, height = 1.6, time = 0.42, gap = 6 },
+		flyPull = 5,
 		beat = {
 			heavy = { slow = 0.55, seconds = 0.12 },
 			crit = { slow = 0.6, seconds = 0.1 },

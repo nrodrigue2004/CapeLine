@@ -407,6 +407,9 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	local castPush = Config.Cinema.camera.cast[slot]
 	if castPush then
 		CameraController.push(castPush)
+		if slot == "super" then
+			CameraController.cutIn() -- the close shot as it goes off (853)
+		end
 	end
 	local shape = eff.shape
 	local step = 1

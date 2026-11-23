@@ -330,4 +330,18 @@ return function(T: any)
 			)
 		end
 	)
+
+	test("Fun fights: the super cut-in and the flight pull-back (853, 846)", function()
+		local CC = Config.Cinema.camera
+		check(CC.cutIn and CC.cutIn.time > 0 and CC.cutIn.time <= 0.6, "the cut-in is a short close shot")
+		check(CC.cutIn.gap >= 4, "and never back to back")
+		check(CC.flyPull > 0 and CC.flyPull <= 8, "fast flight pulls the camera back a little")
+		local fs = require("@lune/fs")
+		local cam = fs.readFile("src/client/Controllers/CameraController.luau")
+		check(string.find(cam, "function CameraController.cutIn()", 1, true) ~= nil, "CameraController.cutIn")
+		check(string.find(cam, "cutLeft = 0", 1, true) ~= nil, "any input skips it")
+		check(string.find(cam, "CameraController.reduceMotion", 1, true) ~= nil, "motion settings turn it off")
+		local cc = fs.readFile("src/client/Controllers/CombatClient.luau")
+		check(string.find(cc, "CameraController.cutIn()", 1, true) ~= nil, "a super cuts in")
+	end)
 end
