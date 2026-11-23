@@ -217,6 +217,7 @@ local Audio = {
 		bossIntro = s("action_falling.mp3", 1, 1, { duck = true }),
 		-- heat vision and frost breath (EL 884, recorded ahead for the missions lane's powers): the held beam and
 		-- breath loop at the caster while channelling (stop them on release); starts, scorches, freezes and shatters
+		barrelRoll = s("swoosh.wav", 0.9, 1, { range = 140, vary = 0.08 }), -- Flight's Barrel Roll (EL 874)
 		heatBeam = s("action_falling.mp3", 0.7, 1, { loop = true, range = 150 }),
 		heatBeamStart = s("swoosh.wav", 0.9, 1, { range = 160, vary = 0.06 }),
 		heatScorch = s("action_jump_land.mp3", 0.6, 1, { range = 120, vary = 0.1 }),

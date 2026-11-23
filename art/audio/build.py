@@ -1006,6 +1006,12 @@ def build_world():
                                                        (thump(120, 50, 0.3, 0.1, 0.8, 2.4) * 0.6, 0),
                                                        (src(KI + "impact_glass_heavy_00%d.ogg" % i, -4, 1.2), 0.01),
                                                        (bell(3136, 0.5, 0.15) * 0.2, 0.03)]), -9)
+    for i in range(2):  # barrelRoll (EL 874, Flight's roll that replaced Phase): a spinning whoosh, the air fluttering
+        n = int(0.6 * SR)
+        t = np.arange(n) / SR
+        flutter = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * (5 + i) * t))
+        add("World", "barrelRoll_%d" % (i + 1), place([(whoosh(0.6, 500, 3200, 0.45) * flutter, 0), (src(sw((8, 17)[i]), -2, 1.0), 0.02),
+                                                       (thump(130, 55, 0.25, 0.08, 0.4, 2.2) * 0.4, 0)]), -11)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),
