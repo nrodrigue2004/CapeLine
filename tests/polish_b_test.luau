@@ -180,4 +180,16 @@ return function(ctx: { [string]: any })
 		end
 		check(true, "every captured key is linear")
 	end)
+	test("Polish B: Power Up and Comic Pose play the superhero capture", function()
+		local EmotePoses = require("../src/shared/EmotePoses")
+		local Mocap = require("../src/shared/NpcMocap")
+		for id, name in { [8] = "mocapPowerUp", [18] = "mocapComicPose" } do
+			check(EmotePoses.MOTION[id] == name and Mocap[name] ~= nil, "emote " .. id .. " plays " .. name)
+			local top = 0
+			for _, k in Mocap[name].joints.RightShoulder do
+				top = math.max(top, math.abs(k[2]), math.abs(k[4]))
+			end
+			check(top > 45, name .. " moves the arm (peak " .. math.floor(top) .. ")")
+		end
+	end)
 end

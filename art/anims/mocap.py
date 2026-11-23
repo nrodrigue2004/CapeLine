@@ -48,6 +48,9 @@ CLIPS = {
     # (EL 214, 2026-11-23) the "superhero" capture for two more emotes
     "mocapHeroPose": ("54_16", 5.5, 9.3, {}),  # "superhero": fists to the hips, chin up
     "mocapPointUp": ("54_16", 0.9, 3.4, {}),  # "superhero": the right arm thrown up to the sky
+    # (EL 214, 2026-11-23) the second "superhero" capture (55_22) for Power Up and Comic Pose
+    "mocapPowerUp": ("55_22", 7.0, 9.4, {}),  # fists gathered in, then both arms flung out wide
+    "mocapComicPose": ("55_22", 15.0, 17.4, {}),  # fists gathered, then one fist to the sky, the other arm out
 }
 
 
