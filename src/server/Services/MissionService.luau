@@ -2647,6 +2647,17 @@ local function passLead(run: Run, leaving: Player): boolean
 	run.player = nextOne
 	run.hero = run.heroes[nextOne]
 	run.entry = run.entries[nextOne] or run.entry
+	-- (Lane B's missionLead toast) the new leader is told, and the rest hear who leads now
+	Net.fire("Toast", nextOne, { id = "missionLead" })
+	for _, p in run.members do
+		if p ~= nextOne and p ~= leaving and p.Parent then
+			Net.fire(
+				"Toast",
+				p,
+				{ id = "missionLead", name = nextOne:GetAttribute("HeroName") or nextOne.DisplayName }
+			)
+		end
+	end
 	return true
 end
 

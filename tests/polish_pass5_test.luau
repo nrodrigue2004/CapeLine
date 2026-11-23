@@ -410,4 +410,17 @@ return function(T: any)
 			)
 		end
 	)
+
+	test(
+		"Polish pass 5: the members are told who leads a mission now (Lane B's missionLead toast)",
+		function()
+			local ms = "src/server/Services/MissionService.luau"
+			check(has(ms, 'Net.fire("Toast", nextOne, { id = "missionLead" })'), "the new leader is told")
+			check(
+				has(ms, '{ id = "missionLead", name = nextOne:GetAttribute("HeroName")'),
+				"the rest hear who"
+			)
+			check(has("src/client/Ui/Toasts.luau", 'id == "missionLead"'), "the toast exists")
+		end
+	)
 end
