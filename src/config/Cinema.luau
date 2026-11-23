@@ -1286,6 +1286,10 @@ return {
 	},
 
 	news = {
+		-- your picks on this device's ticker (StoryPlan.newsLines, EL 840): the latest `remember` of them, after this
+		-- prefix (DRAFT words)
+		remember = 3,
+		rememberPrefix = "BRIGHTHARBOR REMEMBERS: ",
 		feed = 8, -- facts kept for the ticker
 		repeatGap = 90, -- the same kind for the same hero is news once in this many seconds
 		breaking = 12, -- seconds a fresh flash stays on BREAKING NEWS

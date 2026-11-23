@@ -297,4 +297,23 @@ return function(T: any)
 		check(StoryPlan.actSkillPoints(Config) == 8, "Act 1 still grants 8 Skill Points")
 		check(S.saveRoom.choices == 24, "no new save room")
 	end)
+	test("Choices: the news ticker remembers your latest picks (StoryPlan.newsLines)", function()
+		local StoryPlan = require("../src/shared/StoryPlan")
+		local story = { choices = {}, missions = 0 }
+		local n1 = StoryPlan.actChoices(Config, 1)
+		check(#n1 >= 2, "act 1 has choices")
+		check(#StoryPlan.newsLines(Config, story, "hero", 3, "X: ") == 0, "no picks, no lines")
+		story.choices[n1[1]] = 1
+		story.choices[n1[2]] = 2
+		local lines = StoryPlan.newsLines(Config, story, "hero", 3, "X: ")
+		check(#lines == 2, "a line a pick")
+		check(string.sub(lines[1], 1, 3) == "X: ", "after the prefix")
+		local o2 = StoryPlan.option(Config, n1[2], "hero", 2)
+		check(o2 and lines[1] == "X: " .. string.upper(o2.result), "newest first, the pick's result")
+		local fs = require("@lune/fs")
+		check(
+			string.find(fs.readFile("src/client/Ui/NewsHud.luau"), "StoryPlan.newsLines(", 1, true) ~= nil,
+			"the screens use it"
+		)
+	end)
 end

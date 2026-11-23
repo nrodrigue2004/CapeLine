@@ -890,4 +890,28 @@ function StoryPlan.pinnedText(Config: any, story: any, _side: string): string?
 	return string.format("Act %d, Mission %d: %s", act, StoryPlan.missionIndex(Config, num), name)
 end
 
+-- The city's news screens remember your picks (2026-11-23, EL 840: "the choices dont even matter"): this device's
+-- ticker adds a line for each of your `most` latest picks, newest first, from every act (the pick's result line)
+function StoryPlan.newsLines(Config: any, story: any, side: string, most: number, prefix: string): { string }
+	local out = {}
+	if type(story) ~= "table" or type(story.choices) ~= "table" then
+		return out
+	end
+	local all = {}
+	for act = 1, 9 do
+		if #StoryPlan.actChoices(Config, act) == 0 then
+			break
+		end
+		for _, e in StoryPlan.choiceLog(Config, story, side, act) do
+			if e.result and (story.choices[e.choice] or 0) > 0 then
+				table.insert(all, e.result)
+			end
+		end
+	end
+	for k = #all, math.max(1, #all - most + 1), -1 do
+		table.insert(out, prefix .. string.upper(all[k]))
+	end
+	return out
+end
+
 return StoryPlan

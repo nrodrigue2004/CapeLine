@@ -36,6 +36,7 @@ local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local Dismiss = require(script.Parent.Dismiss) -- fix-hud
 local State = require(script.Parent.Parent.State)
+local StoryPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryPlan"))
 local Toasts = require(script.Parent.Toasts)
 local GuideHud = require(script.Parent.GuideHud)
 local CinemaHud = require(script.Parent.CinemaHud)
@@ -405,6 +406,19 @@ end
 -- Facts and the boss's entrance
 ---------------------------------------------------------------------------
 
+-- your own picks ride the ticker too (StoryPlan.newsLines, EL 840), after the city's facts
+local function withPicks(text: string): string
+	local j = StoryClient.journal
+	if not j or not j.side then
+		return text
+	end
+	local lines = StoryPlan.newsLines(Config, j, j.side, N.remember or 3, N.rememberPrefix or "")
+	if #lines == 0 then
+		return text
+	end
+	return text .. "   \u{2022}   " .. table.concat(lines, "   \u{2022}   ")
+end
+
 local function onFacts(data: any)
 	if type(data) ~= "table" or type(data.list) ~= "table" then
 		return
@@ -437,7 +451,7 @@ local function onFacts(data: any)
 			end
 		end
 	end
-	tickerText = NewsPlan.ticker(Config, feed, nameOf)
+	tickerText = withPicks(NewsPlan.ticker(Config, feed, nameOf))
 	lastReel = ""
 end
 
@@ -539,6 +553,13 @@ function NewsHud.card(group: string, id: string)
 end
 
 function NewsHud.init()
+	-- a new pick reaches the ticker at once
+	StoryClient.Changed:Connect(function(what: string)
+		if what == "journal" then
+			tickerText = withPicks(NewsPlan.ticker(Config, feed, nameOf))
+			lastReel = ""
+		end
+	end)
 	buildTv()
 	Net.listen("NewsFact", onFacts)
 	-- lore step 9: Your double's card on the copied hero's device (its start toast carries mine)
