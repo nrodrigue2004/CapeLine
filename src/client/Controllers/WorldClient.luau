@@ -172,6 +172,32 @@ local function lightStep()
 	local night = WorldClock.isNight(cfg, WorldClient.clockT())
 	local goal = if night then nightAmbient else dayAmbient
 	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(goal, 0.02)
+	WorldClient.skyFor(Lighting.ClockTime)
+end
+
+-- The skybox (EL 842, 2026-11-23: Config.Sky, art/blender/skybox.py): the day faces from dawn to dusk, the night
+-- faces (navy, a warm city glow, dim clouds under Roblox's stars) the rest, by the sky's own clock so a story's held
+-- dusk gets the right one too. Swapped only when the set changes (a Sky costs nothing per frame).
+local skySet: string? = nil
+function WorldClient.skyKind(clockTime: number): string
+	return if clockTime >= 6.2 and clockTime < 18.2 then "day" else "night"
+end
+
+function WorldClient.skyFor(clockTime: number)
+	local kind = WorldClient.skyKind(clockTime)
+	if kind == skySet then
+		return
+	end
+	local faces = (Config.Sky :: any)[kind]
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if not sky or not faces or (faces.Bk or 0) == 0 then
+		return
+	end
+	skySet = kind
+	local s = sky :: any
+	for _, f in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+		s["Skybox" .. f] = "rbxassetid://" .. tostring(faces[f])
+	end
 end
 
 function WorldClient.init()

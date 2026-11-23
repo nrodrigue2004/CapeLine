@@ -23650,7 +23650,9 @@ end);
 -- Hero Pass season 2 and the v19 save (Everything Left 453, 2026-11-23): ONLY="Season 2"
 (require :: any)("./season2_test")({ test = test, check = check, Config = Config });
 -- the prologue as a pre-rendered film (EL 831, 2026-11-23): ONLY="Prologue film"
-(require :: any)("./prologue_film_test")({ test = test, check = check, Config = Config })
+(require :: any)("./prologue_film_test")({ test = test, check = check, Config = Config });
+-- the skybox (EL 842, 2026-11-23): ONLY="Skybox"
+(require :: any)("./sky_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
