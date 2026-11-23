@@ -20,6 +20,7 @@ local ShopRules = require(Shared:WaitForChild("ShopRules"))
 local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 local TravelStyleRules = require(Shared:WaitForChild("TravelStyleRules"))
 local LookCodec = require(Shared:WaitForChild("LookCodec"))
+local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 
 local Kit = require(script.Parent.Kit)
 local Thumb = require(script.Parent.Thumb)
@@ -72,11 +73,15 @@ end
 local function profileView(): any
 	local p = State.profile
 	return {
-		pieces = bitset(p.pieces, 8),
-		emotes = bitset(p.emotes, 2),
+		-- (2026-11-23, nate: "attempt to index nil with number error for shop, its empty") the save's own word counts:
+		-- the Exotic weapons' cards read weaponsOwned (missing here, so every card build failed), and pieces, emotes
+		-- and travel styles past the old fixed sizes read as never owned
+		pieces = bitset(p.pieces, ProfileSchema.PIECE_WORDS),
+		emotes = bitset(p.emotes, ProfileSchema.SMALL_WORDS),
+		weaponsOwned = bitset(p.weaponsOwned, ProfileSchema.WEAPON_WORDS),
 		purchases = { passes = p.passes or {}, slots = p.slots or 0, tints = p.tints or 0, receipts = {} },
 		-- H8: travel styles bought and the Hero Pass's paid track
-		mmo = { travel = bitset(p.travelOwned, 1) },
+		mmo = { travel = bitset(p.travelOwned, 2) }, -- 2 words since save v19 (travel styles 31-40)
 		pass = { season = p.passSeason or 0, paid = p.passPaid == true },
 	}
 end

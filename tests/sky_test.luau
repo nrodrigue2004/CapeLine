@@ -170,4 +170,33 @@ return function(T: any)
 		local sky = proj.tree.Lighting.Sky["$properties"]
 		check(sky.SkyboxUp == "rbxassetid://" .. tostring(Config.Sky.day.Up), "the place's top face")
 	end)
+
+	-- (2026-11-23, nate: "attempt to index nil with number error for shop, its empty") every product card's owned
+	-- check works on the device's profile view (ShopHud.profileView), the Exotic weapons' cards included
+	test("Shop: every product card reads the device's profile view", function()
+		local ShopRules = (require :: any)("../src/shared/ShopRules")
+		local PS = (require :: any)("../src/shared/ProfileSchema")
+		local function w(n)
+			return table.create(n, 0)
+		end
+		local view = {
+			pieces = w(PS.PIECE_WORDS),
+			emotes = w(PS.SMALL_WORDS),
+			weaponsOwned = w(PS.WEAPON_WORDS),
+			purchases = { passes = {}, slots = 0, tints = 0, receipts = {} },
+			mmo = { travel = w(2) },
+			pass = { season = 0, paid = false },
+		}
+		for key in Config.Shop.products do
+			local ok, err = pcall(ShopRules.owned, Config, view, key)
+			check(ok, key .. ": " .. tostring(err))
+			local ok2, err2 = pcall(ShopRules.available, Config, view, key)
+			check(ok2, key .. " available: " .. tostring(err2))
+		end
+		local hud = fs.readFile("src/client/Ui/ShopHud.luau")
+		check(
+			string.find(hud, "weaponsOwned = bitset(p.weaponsOwned", 1, true) ~= nil,
+			"the view carries weaponsOwned"
+		)
+	end)
 end
