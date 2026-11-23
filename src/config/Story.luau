@@ -2925,6 +2925,11 @@ return {
 		-- The rooftop chase as a cinematic with quick-time prompts (fix-flow, nate's playtest 2026-11-19: "I can
 		-- literally just kill skylance while im doing rooftop stuff. It should be a cutscene with QTE's"; Shared.QtePlan,
 		-- Fx.PrologueQte, Ui.QteHud). On the `beats` the hero's own controls rest and the camera is the chase camera;
+		-- (EL 892, nate 2026-11-23: "the character just walks through walls") the directed run off the plaza
+		-- (Shared.OpeningPlan.streetPath): a street route on a `step`-stud grid that keeps `pad` studs from every
+		-- building (so the DODGE roll's sideways step stays in the street too), searched inside the box round its
+		-- ends grown by `margin` studs, giving up after `budget` cells
+		runRoute = { pad = 6, step = 4, margin = 160, budget = 12000 },
 		-- every hop is a prompt: JUMP (the Leap key, A, or a tap on the prompt) and, on the `dodge` hops of the chase,
 		-- a DODGE first (the Block key, LB, or a tap) as Skylance's spear comes in. The prompt shows `lead` s after
 		-- the hero lands and is open for `window` s (`ease` times longer after a miss); a press before it shows is
@@ -3018,6 +3023,10 @@ return {
 			-- a body more than `flat` studs to the side of its spot or `high` above or below the real surface there
 			-- (looked for from `above` over the spot down to `below` under it) is set on that surface as it lands
 			land = { flat = 4, high = 3, above = 14, below = 20 },
+			-- (EL 892, nate 2026-11-23: "the character just walks through walls") a directed run or arc never passes through
+			-- a car, a barrier or a prop: the body rides up over anything solid under it, up to `lift` studs, rising at
+			-- `rise` and settling at `fall` studs a second
+			over = { lift = 9, rise = 60, fall = 30, look = 10 },
 			slowMo = 0.35, -- the hero's clips run this slow on the device while a prompt waits (and on the big leap)
 			fightWord = "FIGHT!", -- the handoff banner as the subway fight starts (control and the HUD come back)
 		},

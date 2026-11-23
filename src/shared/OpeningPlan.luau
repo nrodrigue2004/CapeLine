@@ -322,9 +322,210 @@ function OpeningPlan.clearLine(Config: any, world: any, a: Point, b: Point): boo
 	return true
 end
 
--- The street path from a to b for the directed run: straight when the street is open, else round the corner
--- (along x then z, or z then x: Downtown's streets run on the grid), else straight (the stuck timer still holds)
+-- Is the street open along a -> b with `pad` studs of street on both sides (every 2 studs)?
+local function clearWide(Config: any, world: any, a: Point, b: Point, pad: number): boolean
+	if not OpeningPlan.clearLine(Config, world, a, b) then
+		return false
+	end
+	local dx, dz = b[1] - a[1], b[3] - a[3]
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d < 0.01 or pad <= 0 then
+		return true
+	end
+	local nx, nz = -dz / d * pad, dx / d * pad
+	return OpeningPlan.clearLine(
+		Config,
+		world,
+		{ a[1] + nx, a[2], a[3] + nz },
+		{ b[1] + nx, b[2], b[3] + nz }
+	) and OpeningPlan.clearLine(
+		Config,
+		world,
+		{ a[1] - nx, a[2], a[3] - nz },
+		{ b[1] - nx, b[2], b[3] - nz }
+	)
+end
+OpeningPlan.clearWide = clearWide
+
+-- A spot with `pad` studs of street all round it
+local function openPad(Config: any, world: any, x: number, z: number, pad: number): boolean
+	if not onGround(Config, world, x, z) then
+		return false
+	end
+	local q = pad * 0.7071
+	return onGround(Config, world, x + pad, z)
+		and onGround(Config, world, x - pad, z)
+		and onGround(Config, world, x, z + pad)
+		and onGround(Config, world, x, z - pad)
+		and onGround(Config, world, x + q, z + q)
+		and onGround(Config, world, x - q, z + q)
+		and onGround(Config, world, x + q, z - q)
+		and onGround(Config, world, x - q, z - q)
+end
+
+-- (EL 892, nate 2026-11-23: "the character just walks through walls") the shortest street route from a to b on a
+-- grid of `step` studs that keeps `pad` studs from every building, inside the box round a and b grown by `margin`,
+-- pulled tight into straight legs that keep the same clearance; nil when there is none
+local function streetRoute(Config: any, world: any, a: Point, b: Point): { Point }?
+	local R = Config.Story.opening.runRoute
+	local step, pad = R.step, R.pad
+	local x0 = math.min(a[1], b[1]) - R.margin
+	local z0 = math.min(a[3], b[3]) - R.margin
+	local nx = math.floor((math.max(a[1], b[1]) + R.margin - x0) / step) + 1
+	local nz = math.floor((math.max(a[3], b[3]) + R.margin - z0) / step) + 1
+	local function cell(x: number, z: number): number
+		local ix = math.clamp(math.floor((x - x0) / step + 0.5), 0, nx - 1)
+		local iz = math.clamp(math.floor((z - z0) / step + 0.5), 0, nz - 1)
+		return iz * nx + ix
+	end
+	local function cx(c: number): number
+		return x0 + (c % nx) * step
+	end
+	local function cz(c: number): number
+		return z0 + (c // nx) * step
+	end
+	local s, g = cell(a[1], a[3]), cell(b[1], b[3])
+	local open: { [number]: boolean } = {}
+	local function passable(c: number): boolean
+		if c == s or c == g then
+			return true
+		end
+		local v = open[c]
+		if v == nil then
+			v = openPad(Config, world, cx(c), cz(c), pad)
+			open[c] = v
+		end
+		return v
+	end
+	local function h(c: number): number
+		return dist(cx(c), cz(c), cx(g), cz(g))
+	end
+	-- a binary heap of { f, cell }
+	local heap: { { number } } = {}
+	local function push(f: number, c: number)
+		table.insert(heap, { f, c })
+		local i = #heap
+		while i > 1 do
+			local p = i // 2
+			if heap[p][1] <= heap[i][1] then
+				break
+			end
+			heap[p], heap[i] = heap[i], heap[p]
+			i = p
+		end
+	end
+	local function pop(): { number }?
+		local top = heap[1]
+		if not top then
+			return nil
+		end
+		local last = table.remove(heap) :: { number }
+		if #heap > 0 then
+			heap[1] = last
+			local i = 1
+			while true do
+				local l, r, m = i * 2, i * 2 + 1, i
+				if heap[l] and heap[l][1] < heap[m][1] then
+					m = l
+				end
+				if heap[r] and heap[r][1] < heap[m][1] then
+					m = r
+				end
+				if m == i then
+					break
+				end
+				heap[m], heap[i] = heap[i], heap[m]
+				i = m
+			end
+		end
+		return top
+	end
+	local gs: { [number]: number } = { [s] = 0 }
+	local from: { [number]: number } = {}
+	local DIRS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+	push(h(s), s)
+	local seen = 0
+	local found = false
+	while true do
+		local top = pop()
+		if not top then
+			break
+		end
+		local c = top[2]
+		if c == g then
+			found = true
+			break
+		end
+		seen += 1
+		if seen > R.budget then
+			break
+		end
+		local ix, iz = c % nx, c // nx
+		for _, d in DIRS do
+			local jx, jz = ix + d[1], iz + d[2]
+			if jx >= 0 and jz >= 0 and jx < nx and jz < nz then
+				local n = jz * nx + jx
+				-- a diagonal step needs both of its sides open too, so the path never cuts a building's corner
+				if
+					passable(n)
+					and (d[1] == 0 or d[2] == 0 or (passable(iz * nx + jx) and passable(jz * nx + ix)))
+				then
+					local cost = gs[c] + (if d[1] ~= 0 and d[2] ~= 0 then 1.4142 else 1) * step
+					if gs[n] == nil or cost < gs[n] then
+						gs[n] = cost
+						from[n] = c
+						push(cost + h(n), n)
+					end
+				end
+			end
+		end
+	end
+	if not found then
+		return nil
+	end
+	local cells = { g }
+	while cells[#cells] ~= s do
+		table.insert(cells, from[cells[#cells]])
+	end
+	local pts: { Point } = {}
+	for i = #cells, 1, -1 do
+		local c = cells[i]
+		table.insert(pts, { cx(c), a[2], cz(c) })
+	end
+	pts[1] = a
+	pts[#pts] = b
+	-- pull tight: from each kept point, straight to the furthest point the street still lets it reach
+	local out: { Point } = { a }
+	local i = 1
+	while i < #pts do
+		local j = #pts
+		while j > i + 1 and not clearWide(Config, world, pts[i], pts[j], pad) do
+			j -= 1
+		end
+		table.insert(out, pts[j])
+		i = j
+	end
+	return out
+end
+OpeningPlan.streetRoute = streetRoute
+
+-- The street path from a to b for the directed run: straight when the street is open with `pad` studs to spare,
+-- else round one corner (Downtown's streets run on the grid), else the shortest street route (streetRoute), and
+-- only when the city leaves no street way at all the old plain-street legs or straight (the stuck timer holds)
 function OpeningPlan.streetPath(Config: any, world: any, a: Point, b: Point): { Point }
+	local pad = Config.Story.opening.runRoute.pad
+	if clearWide(Config, world, a, b, pad) then
+		return { a, b }
+	end
+	for _, c in { { b[1], a[2], a[3] }, { a[1], a[2], b[3] } } do
+		if clearWide(Config, world, a, c, pad) and clearWide(Config, world, c, b, pad) then
+			return { a, c, b }
+		end
+	end
+	local r = streetRoute(Config, world, a, b)
+	if r then
+		return r
+	end
 	if OpeningPlan.clearLine(Config, world, a, b) then
 		return { a, b }
 	end

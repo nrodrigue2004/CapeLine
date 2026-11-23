@@ -1256,6 +1256,42 @@ def build_ui():
     add("Ui", "levelUp", stack((keys([C4 + n for n in (0, 4, 7, 12, 16, 19, 24)], 0.06, 4, 1.8), 0), (chord([2093, 2637, 3136], 1.4, 0.7, 0.04) * 0.3, 0.4),
                                (src(KD + "power_up_12.ogg", -10), 0)), -9)
     add("Ui", "skillRank", stack((src(KF + "select_004.wav", 0), 0), (bell(1319, 0.6, 0.25) * 0.5, 0.04)), -15)
+    # the hit feel pass's own sounds (2026-11-23, Lane B, for the missions lane's gaps75 rows, Everything Left 839:
+    # until now the combo stamp borrowed crit, the wall splat robotCrash, the bounce and knockdown a low clank, and
+    # the strike tell had none). In this small atlas so only one cheap upload changes.
+    # comboStamp: the combo counter's tier word slams on (a punchy stamp, a bright rising two-note ping)
+    for i in range(3):
+        add("Ui", "comboStamp_%d" % (i + 1), place([(thump(180, 70, 0.18, 0.06, 0.8, 2.4) * 0.7, 0),
+                                                    (src(KI + "impact_punch_heavy_00%d.ogg" % i, -4, 1.2), 0),
+                                                    (bell(1047 * (1 + 0.12 * i), 0.35, 0.15) * 0.35, 0.03),
+                                                    (bell(1568 * (1 + 0.12 * i), 0.5, 0.2) * 0.35, 0.09)]), -12)
+    # robotSplat: a robot slammed flat into a wall (a plate crunch, a body thud, the panel rattling after)
+    for i in range(3):
+        add("Ui", "robotSplat_%d" % (i + 1), place([(thump(90, 35, 0.5, 0.18, 0.9, 2.8), 0),
+                                                    (src(KI + "impact_plate_heavy_00%d.ogg" % i, 0, 0.85), 0),
+                                                    (src(KI + "impact_punch_heavy_00%d.ogg" % (2 + i), -6, 0.8), 0.01),
+                                                    (src(KI + "impact_plate_light_00%d.ogg" % (1 + i), -12, 1.1), 0.14),
+                                                    (src(KI + "impact_plate_light_00%d.ogg" % (2 + i), -16, 1.2), 0.24)]), -9)
+    # robotBounce: a thrown robot off the ground (a springy metal boing over a light thud)
+    for i in range(3):
+        n = int(0.4 * SR)
+        t = np.arange(n) / SR
+        boing = np.sin(2 * np.pi * np.cumsum(320 + 260 * np.exp(-t * 9)) / SR) * np.exp(-t * 9)
+        add("Ui", "robotBounce_%d" % (i + 1), place([(thump(130, 55, 0.22, 0.08, 0.6, 2.2) * 0.8, 0),
+                                                     (src(KI + "impact_metal_medium_00%d.ogg" % i, -2, 1.0 + 0.06 * i), 0),
+                                                     (boing * 0.25, 0.01)]), -12)
+    # robotDown: knocked flat (a heavier slam and a scrape as it skids)
+    for i in range(2):
+        add("Ui", "robotDown_%d" % (i + 1), place([(thump(75, 30, 0.6, 0.2, 0.7, 2.8), 0),
+                                                   (src(KI + "impact_metal_heavy_00%d.ogg" % (1 + i), -2, 0.75), 0),
+                                                   (dsp.bp(dsp.noise(0.45), 900, 4000) * dsp.adsr(int(0.45 * SR), 0.02, 0.1, 0.6, 0.25) * 0.25, 0.08)]), -10)
+    # strikeTell: a robot winding up a blow aimed at you (a short rising servo whine ending in a bright glint)
+    for i in range(2):
+        n = int(0.42 * SR)
+        t = np.arange(n) / SR
+        f = 500 + 1400 * (t / t[-1]) ** 1.5 * (1 + 0.1 * i)
+        whine = dsp.bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4, 400, 5000) * np.minimum(1, t * 6)
+        add("Ui", "strikeTell_%d" % (i + 1), place([(whine * 0.5, 0), (bell(2637 + 200 * i, 0.4, 0.12) * 0.5, 0.36)]), -14)
     add("Ui", "gearDrop", stack((bell(1047, 1.0, 0.45) * 0.7, 0), (bell(1568, 0.9, 0.4) * 0.5, 0.06), (src(KF + "glass_002.wav", -6), 0)), -13)
     add("Ui", "bossDefeated", stack((keys([C4 - 5, C4, C4 + 4, C4 + 7, C4 + 12], 0.1, 4, 2.4), 0), (keys([C4 - 12, C4 - 5, C4 + 12, C4 + 16], 0.0, 4, 2.4), 0.55),
                                     (src(RD + "Bang/fw_0%d.opus" % 1, -6), 0.6), (src(RD + "Bang/fw_0%d.opus" % 3, -8), 1.1)), -9, max_len=3.4)

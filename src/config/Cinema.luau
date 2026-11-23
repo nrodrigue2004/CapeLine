@@ -20,6 +20,9 @@
 -- * comic: comic-panel flashback pages (PLACEHOLDER ART: panels drawn from frames until the art pass).
 return {
 	length = { min = 5, max = 20 }, -- seconds a scene may run
+	-- (EL 891, nate 2026-11-23: "cutscenes dont show characters a good bit of the time") a scene asks the world to
+	-- stream in round each shot further than `near` studs from the hero (at most `max` spots, `timeout` s each)
+	stream = { near = 160, max = 4, timeout = 2 },
 	-- (first-30 polish 2026-11-20) the side HUD screens a letterboxed scene hides while its bars are up (each comes
 	-- back as it was); never the subtitles (GuideHud, StoryHud), the prompts (Qte), the finisher or news screens
 	hideScreens = {
