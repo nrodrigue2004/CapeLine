@@ -119,6 +119,21 @@ return {
 	-- lit windows after dusk (shapes-2; Fx.LitWindows, Shared.LitPlan): each kit front's lit picture
 	-- (art/city/litwindows.py, uploaded; people at some windows since EL 274) over the building faces near the
 	-- camera in an unlit SurfaceGui; images 0 are not drawn. Budgets per preset: how far and how many faces.
+	-- street lamps light the pavement after dusk (EL 856, nate 2026-11-23 "more cinematic... the graphics/world"): the
+	-- nearest built lamps (Controllers.CityProps) get a warm downward SpotLight on the bulb, no shadows, faded in over
+	-- `fade` seconds; `count` by preset (Low none: the bulbs still glow with the bloom)
+	lamps = {
+		count = { low = 0, medium = 6, high = 14 },
+		range = 170, -- studs from the camera
+		brightness = 2.2,
+		reach = 26, -- the light's Range
+		angle = 110,
+		color = { 255, 214, 160 },
+		fade = 1.5,
+		every = 1, -- seconds between picks
+		from = 17.6, -- clock hours: on in the dusk ...
+		to = 6.4, -- ... off after dawn
+	},
 	lit = {
 		images = {
 			Brick = 110481951433629,

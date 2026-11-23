@@ -45,6 +45,9 @@ CLIPS = {
     "mocapHighFive": ("141_22", 0.3, 1.5, {}),  # "High Five": the right hand up and slapped
     "mocapHappyDance": ("142_09", 2.0, 4.4, {}),  # "Happy Dance"
     "mocapChicken": ("143_34", 0.3, 2.7, {}),  # "Chicken Dance": elbows flapping
+    # (EL 214, 2026-11-23) the "superhero" capture for two more emotes
+    "mocapHeroPose": ("54_16", 5.5, 9.3, {}),  # "superhero": fists to the hips, chin up
+    "mocapPointUp": ("54_16", 0.9, 3.4, {}),  # "superhero": the right arm thrown up to the sky
 }
 
 

@@ -328,6 +328,33 @@ local function refresh()
 	end
 end
 
+-- The built props named `name` within `radius` of pos, nearest first, up to `max` (Fx.LampGlow's night lamps)
+function CityProps.nearBuilt(name: string, pos: Vector3, radius: number, max: number): { Model }
+	local found: { { m: Model, d: number } } = {}
+	local reach = radius + CELL * 0.71
+	for _, c in cells do
+		if c.model and (c.x - pos.X) ^ 2 + (c.z - pos.Z) ^ 2 <= reach * reach then
+			for _, pr in c.props do
+				local m = pr.model
+				if pr.name == name and m and m.Parent and not pr.bent then
+					local d = (pr.x - pos.X) ^ 2 + (pr.z - pos.Z) ^ 2
+					if d <= radius * radius then
+						table.insert(found, { m = m, d = d })
+					end
+				end
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.d < b.d
+	end)
+	local out = {}
+	for i = 1, math.min(max, #found) do
+		out[i] = found[i].m
+	end
+	return out
+end
+
 -- Knock up to `max` built props within `radius` of center loose: fling(part, center) makes each piece's debris,
 -- then the prop goes until its respawn time. Returns how many props it knocked loose.
 -- destroy-all (2026-11-20): a street lamp or traffic light at the edge of a knock bends instead of flying: it leans

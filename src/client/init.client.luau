@@ -58,6 +58,7 @@ local BuildingFx = require(Fx.BuildingFx)
 local CityLife = require(Fx.CityLife)
 local ParkLife = require(Fx.ParkLife)
 local LitWindows = require(Fx.LitWindows)
+local LampGlow = require(Fx.LampGlow)
 local FarSkyline = require(Fx.FarSkyline) -- 2026-11-21: the buildings past the streaming radius
 local WaterSurface = require(Fx.WaterSurface)
 local ImpactFx = require(Fx.ImpactFx) -- 2026-11-19: rams and throws through walls
@@ -70,6 +71,7 @@ local ActivityFx = require(Fx.ActivityFx)
 local StoryFx = require(Fx.StoryFx)
 local PrologueFx = require(Fx.PrologueFx)
 local IntroFilmFx = require(Fx.IntroFilm) -- the intro film (list-combat 2026-11-20)
+local PrologueVideo = require(Fx.PrologueVideo) -- the prologue as a pre-rendered film (EL 831)
 local PrologueQte = require(Fx.PrologueQte) -- fix-flow: the rooftop chase as quick-time prompts
 local QteHud = require(Ui.QteHud)
 local FakeBossHud = require(Ui.FakeBossHud) -- the prologue's Skylance boss bar (2026-11-21)
@@ -230,6 +232,7 @@ BuildingFx.init()
 CityLife.init() -- the living world: traffic, pigeons, steam, flags, news drones, shop lights, prop bursts
 ParkLife.init() -- the city park: joggers, dogs, picnics, buskers, ducks, rowboats, the carousel, fountains, splashes
 LitWindows.init() -- shapes-2: the kit fronts' windows light up after dusk
+LampGlow.init() -- EL 856: the nearest street lamps pool warm light on the pavement after dusk
 FarSkyline.init() -- 2026-11-21: stand-ins for the hub buildings not streamed in, with window bands
 WaterSurface.init() -- shapes-2: pools, ponds and fountains ripple
 ImpactFx.init()
@@ -242,6 +245,7 @@ ActivityFx.init()
 StoryFx.init()
 PrologueFx.init()
 IntroFilmFx.init()
+PrologueVideo.init()
 QteHud.init()
 FakeBossHud.init()
 PrologueQte.init()

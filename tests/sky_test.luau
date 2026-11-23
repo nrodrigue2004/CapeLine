@@ -1,0 +1,160 @@
+-- Capeline's own skybox (EL 842, nate 2026-11-23: "Maybe a better skybox could help with better bloom" and "make
+-- sure the game is still optimized"; art/blender/skybox.py, art/sky/faces.py, art/sky/upload.py, Config.Sky,
+-- WorldClient.skyFor). Headless: both sets have all six faces uploaded, the place starts on the day set, the swap
+-- follows the sky's clock, and the heavier look (Bloom, SunRays) stays off on the Low preset. ONLY="Skybox" runs these.
+
+return function(T: any)
+	local test, check, Config = T.test, T.check, T.Config
+	local fs = require("@lune/fs")
+	local serde = require("@lune/serde")
+
+	test("Skybox: day and night faces, the place starts on the day set", function()
+		for _, kind in { "day", "night", "cloudy" } do
+			for _, f in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+				local id = Config.Sky[kind][f]
+				check(type(id) == "number" and id > 0, kind .. " " .. f .. " uploaded")
+			end
+		end
+		local proj = serde.decode("json", fs.readFile("default.project.json"))
+		local sky = proj.tree.Lighting.Sky
+		check(sky ~= nil and sky["$className"] == "Sky", "a Sky in Lighting")
+		for _, f in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+			check(
+				sky["$properties"]["Skybox" .. f] == "rbxassetid://" .. tostring(Config.Sky.day[f]),
+				"the place's " .. f .. " is the day face"
+			)
+		end
+		local bloom = proj.tree.Lighting.Bloom["$properties"]
+		check(
+			bloom.Threshold >= 0.9 and bloom.Intensity <= 0.8,
+			"bloom on the bright things, not the whole frame"
+		)
+		check(
+			Config.Presets.low.bloom == false and Config.Presets.low.sunRays == false,
+			"Low keeps the post effects off"
+		)
+	end)
+
+	test("Skybox: the swap follows the sky's clock", function()
+		local src = fs.readFile("src/client/Controllers/WorldClient.luau")
+		check(string.find(src, "WorldClient.skyFor(Lighting.ClockTime)", 1, true) ~= nil, "every light step")
+		check(string.find(src, "if kind == skySet then", 1, true) ~= nil, "only when the set changes")
+		check(
+			string.find(src, "clockTime >= 6.2 and clockTime < 18.2", 1, true) ~= nil,
+			"day from dawn to dusk"
+		)
+		check(
+			string.find(src, "Config.Sky :: any).cloudyFor[weather]", 1, true) ~= nil,
+			"grey in bad weather"
+		)
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(string.find(fx, "WorldClient.weatherKind = ", 1, true) ~= nil, "the weather tells the sky")
+		for kind in Config.Sky.cloudyFor do
+			check(Config.Weather.kinds[kind] ~= nil, "a real weather: " .. kind)
+		end
+		check(
+			not Config.Sky.cloudyFor.clear and not Config.Sky.cloudyFor.heatwave,
+			"sunny weathers keep the blue sky"
+		)
+	end)
+
+	-- Time-of-day light (EL 854): golden hour, sunset, blue hour and pink dawn from Config.World.light
+	test("Skybox: time-of-day light keys give golden hour, blue hour and a plain midday", function()
+		local WorldClock = (require :: any)("../src/shared/WorldClock")
+		local keys = Config.World.light.keys
+		for i = 2, #keys do
+			check(keys[i].at > keys[i - 1].at, "keys sorted by hour")
+		end
+		local noon = WorldClock.lightKey(keys, 12)
+		check(noon.shift[1] == 0 and noon.shift[3] == 0, "midday has no colour shift")
+		local gold = WorldClock.lightKey(keys, 17.2)
+		check(gold.shift[1] > gold.shift[3] + 60, "golden hour is warm")
+		check(gold.tint[1] > gold.tint[3], "golden hour grade is warm")
+		local blue = WorldClock.lightKey(keys, 19.4)
+		check(blue.shift[3] > blue.shift[1] and blue.tint[3] > blue.tint[1], "blue hour is cool")
+		local dawn = WorldClock.lightKey(keys, 5.7)
+		check(dawn.shift[1] > dawn.shift[2], "dawn is pink")
+		local mid = WorldClock.lightKey(keys, 0.5)
+		check(mid.ambient[3] > mid.ambient[1], "night ambient stays cool past midnight")
+		-- smooth: no jump anywhere across the day
+		local prev = WorldClock.lightKey(keys, 0)
+		for h = 0.05, 24, 0.05 do
+			local k = WorldClock.lightKey(keys, h)
+			for _, f in { "ambient", "shift", "tint" } do
+				for c = 1, 3 do
+					check(math.abs(k[f][c] - prev[f][c]) < 12, "smooth at " .. h)
+					check(k[f][c] >= 0 and k[f][c] <= 255, "in range")
+				end
+			end
+			prev = k
+		end
+		local src = fs.readFile("src/client/Controllers/WorldClient.luau")
+		check(
+			string.find(src, "WorldClock.lightKey(L.keys, Lighting.ClockTime)", 1, true) ~= nil,
+			"applied each light step"
+		)
+		check(string.find(src, "ColorShift_Top", 1, true) ~= nil, "the sunlit tint")
+	end)
+
+	test("Skybox: lightning lights the city and Reduce flashing tones it down", function()
+		local L = Config.Weather.lightning
+		check(L.exposure > 0 and L.exposure <= 1.5, "an exposure kick, not a white-out")
+		check(L.reduced > 0 and L.reduced < 1, "Reduce flashing scales it down")
+		check(#L.color == 3, "a flash colour")
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(
+			string.find(fx, "Lighting.ExposureCompensation = flash * L.exposure", 1, true) ~= nil,
+			"the exposure"
+		)
+		check(string.find(fx, "CombatFx.reduceFlashing", 1, true) ~= nil, "Reduce flashing honoured")
+		local wc = fs.readFile("src/client/Controllers/WorldClient.luau")
+		check(string.find(wc, "WorldClient.flashLight", 1, true) ~= nil, "the sunlit faces flash")
+	end)
+
+	test("Skybox: rain soaks the streets and they dry; puddles are seeded and only off Low", function()
+		local WeatherPlan = (require :: any)("../src/shared/WeatherPlan")
+		local W = Config.Weather
+		local wet = 0
+		for _ = 1, 20 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 1, 1 / 60)
+		end
+		check(wet > 0.4 and wet < 0.6, "about half soaked after 20 s of rain")
+		for _ = 1, 30 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 1.6, 1 / 60)
+		end
+		check(wet == 1, "a storm soaks fully, never past 1")
+		for _ = 1, 60 * 60 do
+			wet = WeatherPlan.wetness(W, wet, 0, 1 / 60)
+		end
+		check(wet > 0.4 and wet < 0.6, "drying is slower than soaking")
+		local have = 0
+		for cx = -20, 19 do
+			for cz = -20, 19 do
+				local ox, oz, d, turn = WeatherPlan.puddle(W, cx, cz)
+				local ox2 = WeatherPlan.puddle(W, cx, cz)
+				check(ox == ox2, "the same puddle every time")
+				if ox then
+					have += 1
+					check(ox > 0 and ox < 1 and oz > 0 and oz < 1, "inside its cell")
+					check(d >= W.wet.size[1] and d <= W.wet.size[2] and turn >= 0, "a sensible size")
+				end
+			end
+		end
+		local share = have / 1600
+		check(math.abs(share - W.wet.chance) < 0.08, "about `chance` of cells have one: " .. share)
+		check(W.wet.puddles.low == 0, "no puddles on Low")
+		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
+		check(string.find(fx, "WetStreets.step(", 1, true) ~= nil, "WeatherFx runs it")
+	end)
+
+	test("Skybox: street lamps light the pavement at night, none on Low", function()
+		local L = Config.Life.lamps
+		check(L.count.low == 0 and L.count.medium > 0 and L.count.high >= L.count.medium, "counts by preset")
+		check(L.from > 17 and L.to < 7, "dusk to dawn")
+		local src = fs.readFile("src/client/Fx/LampGlow.luau")
+		check(string.find(src, "s.Shadows = false", 1, true) ~= nil, "no shadow cost")
+		check(string.find(src, 'CityProps.nearBuilt("StreetLamp"', 1, true) ~= nil, "the nearest built lamps")
+		local init = fs.readFile("src/client/init.client.luau")
+		check(string.find(init, "LampGlow.init()", 1, true) ~= nil, "started")
+	end)
+end

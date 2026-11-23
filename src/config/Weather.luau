@@ -284,11 +284,36 @@ return {
 		volume = 1,
 		pitch = 0.55,
 	},
+	-- wet streets (EL 857, nate 2026-11-23 "more cinematic... the graphics/world"): rain soaks the roads over `soak`
+	-- seconds and they dry over `dry`; the road parts (workspace.City.Base, Asphalt) darken by `darken` and take
+	-- `sheen` Reflectance (Future lighting mirrors the sky and the lit windows in them), and shiny puddles lie on the
+	-- road near the camera (`puddles` by preset, Low none; within `range`, a fixed seeded spot per `cell` studs so they
+	-- stay put as you move). Local looks only.
+	wet = {
+		soak = 40,
+		dry = 120,
+		darken = 0.35,
+		sheen = 0.22,
+		puddles = { low = 0, medium = 14, high = 28 },
+		range = 150,
+		cell = 22,
+		chance = 0.35, -- share of cells with a puddle
+		size = { 5, 14 },
+		color = { 52, 58, 70 },
+		reflect = 0.55,
+		every = 0.8, -- seconds between placing passes
+	},
 	lightning = {
 		gap = 11, -- one window this long, at most one flash in it
 		chance = 0.7,
 		flash = 0.35, -- seconds a flash lasts (two quick pulses)
-		bright = 0.55, -- the grade's brightness kick at a flash's peak
+		bright = 0.3, -- the grade's brightness kick at a flash's peak
+		-- (EL 858, nate 2026-11-23 "more cinematic": the flash lights the whole city, not only the screen) stops of
+		-- Lighting.ExposureCompensation at a flash's peak, and the cool white the sunlit faces take; `reduced` of both
+		-- with Reduce flashing on. Two property writes a frame while a flash lasts: nothing on Low costs more.
+		exposure = 1.1,
+		color = { 190, 210, 255 },
+		reduced = 0.3,
 		thunder = { 1.2, 3.5 }, -- seconds from flash to thunder (seeded, the same for everyone)
 		pitch = 0.42,
 		volume = 0.7,

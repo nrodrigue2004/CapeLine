@@ -36,6 +36,14 @@ return function(T: any)
 	local BIG =
 		{ Bandshell = true, Carousel = true, Boathouse = true, BowBridge = true, Rink = true, Terrace = true }
 
+	-- (2026-11-23, nate: an error every time the park's Terrain was hit) ReadVoxels' arrays carry a Size key: the dig
+	-- walks them with counted loops, never `for i, plane in` the read
+	test("Destroy all: terrain digs walk ReadVoxels' arrays by count (their Size key)", function()
+		local src = "src/server/Services/CraterService.luau"
+		check(has(src, "for i = 1, #keep.mats do"), "counted loop over the read")
+		check(not has(src, "for i, plane in keep.mats"), "no plain loop over the read")
+	end)
+
 	test("Destroy all: every park structure breaks as one look with its collision boxes", function()
 		local park = world.park
 		check(park ~= nil and #park.solid > 0, "the park is in the world")

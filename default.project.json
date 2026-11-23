@@ -241,15 +241,19 @@
       },
       "Bloom": {
         "$className": "BloomEffect",
-        "$properties": { "Intensity": 0.5, "Size": 24, "Threshold": 1.3 }
+        "$properties": { "Intensity": 0.6, "Size": 28, "Threshold": 1.0 }
       },
       "Grade": {
         "$className": "ColorCorrectionEffect",
-        "$properties": { "Saturation": 0.18, "Contrast": 0.08, "Brightness": 0.02 }
+        "$properties": { "Saturation": 0.15, "Contrast": 0.12, "Brightness": 0.02, "TintColor": [1.0, 0.985, 0.955] }
       },
       "SunRays": {
         "$className": "SunRaysEffect",
-        "$properties": { "Intensity": 0.06, "Spread": 0.6 }
+        "$properties": { "Intensity": 0.1, "Spread": 0.6 }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": { "StarCount": 3000, "CelestialBodiesShown": true, "SkyboxBk": "rbxassetid://99502518498630", "SkyboxDn": "rbxassetid://70739134699585", "SkyboxFt": "rbxassetid://101695704794137", "SkyboxLf": "rbxassetid://134109741067948", "SkyboxRt": "rbxassetid://97680456516389", "SkyboxUp": "rbxassetid://139624841224386" }
       }
     }
   }

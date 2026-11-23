@@ -135,6 +135,9 @@ type Run = {
 	qteUp: boolean?,
 	qteWaited: number?,
 	qteStep: number?, -- the seconds held in this beat (the suit's least time counts real time)
+	-- (EL 831, nate 2026-11-23: "Pre-rendered video") when the device started the prologue film (Fx.PrologueVideo,
+	-- Config.PrologueFilm): the ceremony to the suit play as the video; the beats' clocks wait for it (nil: no film)
+	film: number?,
 }
 
 local runs: { [Player]: Run } = {}
@@ -260,6 +263,7 @@ local function send(r: Run)
 		fired = if r.fired > 0 then now - r.fired else nil,
 		-- act1-choices: the Ceremony's choice card is up (the device holds the moment as a camera beat)
 		choosing = if r.askAt ~= nil and r.pickDone == nil then true else nil,
+		film = if r.film then true else nil, -- the prologue film is playing (EL 831)
 		fake = r.fakeId,
 		-- the subway fight's phase (Shared.FakeBoss): the device's boss bar, name card and phase-break moment
 		bossPhase = if r.boss then r.boss.phase else nil,
@@ -556,6 +560,62 @@ local function askPick(r: Run, now: number)
 		send(r)
 	end)
 	send(r)
+end
+
+-- The prologue film (EL 831): the device says the video is playing (OpeningAct 11), its choice frame is up (12) or
+-- it is over (13). Only a ceremony that has not started moving on takes it, and only with a video in Config.
+local function filmOn(r: Run): boolean
+	return r.film ~= nil
+end
+
+local function filmAsk(r: Run)
+	if r.askAt then
+		return
+	end
+	local n = O.pick.choice
+	local story = StoryService.story(r.player)
+	local now = os.clock()
+	r.askAt = now
+	if story and (story.choices[n] or 0) ~= 0 then
+		r.pickDone = now -- picked on an earlier run: no card
+		send(r)
+		return
+	end
+	StoryService.ask(r.player, n, StoryPlan.labels(Config, n, r.side), function(option)
+		if runs[r.player] ~= r or not filmOn(r) or r.pickDone then
+			return
+		end
+		StoryService.choose(r.player, n, option)
+		r.pickDone = os.clock()
+		send(r)
+	end)
+	send(r)
+end
+
+local function filmDone(r: Run)
+	if not filmOn(r) then
+		return
+	end
+	r.film = nil
+	if r.askAt and not r.pickDone then
+		StoryService.cancelAsk(r.player) -- left open: a REPLAY asks again
+		r.pickDone = os.clock()
+	end
+	track(r, "spark_detected")
+	if r.fired == 0 then
+		r.fired = os.clock()
+		Analytics.event(
+			r.player,
+			"choice_made",
+			Analytics.since(r.player),
+			{ "prologue", OpeningPlan.sparkBeat(r.side) }
+		)
+		track(r, "first_spark")
+	end
+	-- the film ends on the suit's flash: the designed look is on, on the last roof, and the descent is the player's
+	GearService.setStreet(r.player, false)
+	placeFor(r, "descend", true)
+	setStep(r, "descend")
 end
 
 local function enter(r: Run, step: string)
@@ -916,6 +976,13 @@ local function step(r: Run, now: number, dt: number)
 		end
 		return
 	end
+	if r.film then
+		-- the prologue film plays on the device: every beat's clock waits for it, up to the film's cap
+		if now - r.film > O.video.maxSeconds then
+			filmDone(r)
+		end
+		return
+	end
 	-- first-30: a prompt waiting for its press holds every clock of the prologue still (QtePlan.holdClocks)
 	QtePlan.holdClocks(Config, r, dt)
 	if now - r.startedAt > O.timeout and CODE[s] < CODE.title then
@@ -1119,6 +1186,16 @@ local function onAct(player: Player, act: number)
 		else
 			OpeningService.finish(player)
 		end
+	elseif act == 11 then
+		-- the prologue film started on the device (EL 831): only from a ceremony that is under way and not held
+		if r.step == "ceremony" and not r.hold and not r.film and (tonumber(O.video.id) or 0) > 0 then
+			r.film = os.clock()
+			send(r)
+		end
+	elseif act == 12 and r.film then
+		filmAsk(r)
+	elseif act == 13 and r.film then
+		filmDone(r)
 	elseif act == 8 or act == 9 then
 		-- first-30: a prompt went up on the device (8) or was answered (9); only on the prompt beats
 		r.qteUp = act == 8 and PrologueCine.directed(Config, r.step) and not r.hold

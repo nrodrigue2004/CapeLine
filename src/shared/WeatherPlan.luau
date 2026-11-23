@@ -212,6 +212,34 @@ function WeatherPlan.settle(cfg: any, cover: number, want: number, dt: number): 
 	return math.max(want, cover - dt / S.melt)
 end
 
+-- How wet the streets are (0..1, EL 857): soaks toward the rain over cfg.wet.soak seconds, dries over cfg.wet.dry
+function WeatherPlan.wetness(cfg: any, wet: number, rain: number, dt: number): number
+	local Wc = cfg.wet
+	local want = math.clamp(rain, 0, 1)
+	if want > wet then
+		return math.min(want, wet + dt / Wc.soak)
+	end
+	return math.max(want, wet - dt / Wc.dry)
+end
+
+-- The puddle in a street cell (cell x, z), seeded so every device sees the same: nil when the cell has none, else
+-- its offset in the cell (0..1 each), diameter and turn
+function WeatherPlan.puddle(cfg: any, cx: number, cz: number): (number?, number?, number?, number?)
+	local Wc = cfg.wet
+	local h = (cx * 73856093 + cz * 19349663 + 83492791) % 1000003
+	local function nxt(): number
+		h = (h * 48271) % 2147483647
+		return h / 2147483647
+	end
+	nxt()
+	if nxt() > Wc.chance then
+		return nil
+	end
+	local ox, oz = 0.15 + nxt() * 0.7, 0.15 + nxt() * 0.7
+	local d = Wc.size[1] + (Wc.size[2] - Wc.size[1]) * nxt()
+	return ox, oz, d, nxt() * math.pi
+end
+
 -- The strike's bolt from the cloud base down to a roof point (studs, world): `n` jagged points, seeded by `seed`
 function WeatherPlan.strikeBolt(x: number, y: number, z: number, top: number, seed: number): { { number } }
 	local pts = {}

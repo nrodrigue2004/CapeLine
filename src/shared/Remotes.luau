@@ -220,7 +220,7 @@ local Remotes: { [string]: RemoteDef } = {
 	OpeningState = { dir = "S2C" }, -- { step, t, target, side, left, the scene's points }: the Ceremony prologue
 	-- 1 the Spark fires, 2 skip a camera beat (replays only), 3 Create First, 4 play the prologue (main menu),
 	-- 5 the exposition is over (watched or skipped; fix-flow 2026-11-19), 6 replay the prologue (the Journal)
-	OpeningAct = { dir = "C2S", schema = { n(1, 10) }, rate = 4, burst = 6 }, -- 7: the suit snapped (prologue-cine); 8 a prompt is up, 9 down (first-30); 10 the Heroic replay (2026-11-22)
+	OpeningAct = { dir = "C2S", schema = { n(1, 13) }, rate = 4, burst = 6 }, -- 7: the suit snapped (prologue-cine); 8 a prompt is up, 9 down (first-30); 10 the Heroic replay (2026-11-22); 11 the prologue film plays, 12 its choice frame, 13 it ended (EL 831)
 	OpeningIntro = { dir = "S2C" }, -- { replay, stage }: play the intro film on the stage (else the comic page), then send OpeningAct 5
 	-- (2026-11-22: every act's missions, up to the save's 24 mission bits; it was 2 to 6, so the Journal could not
 	-- start an Act 2 mission)

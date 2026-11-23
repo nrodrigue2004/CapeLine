@@ -32,6 +32,8 @@ local StoryClient = require(Controllers.StoryClient)
 local WorldClient = require(Controllers.WorldClient)
 local Net = require(Shared:WaitForChild("Net"))
 local WeatherLook = require(script.Parent.WeatherLook)
+local CombatFx = require(script.Parent.CombatFx) -- Reduce flashing
+local WetStreets = require(script.Parent.WetStreets)
 
 local WeatherFx = {}
 
@@ -61,6 +63,7 @@ local lastCam: Vector3? = nil
 local shown: { [number]: boolean } = {} -- lightning windows whose bolt has shown
 local rolled: { [number]: boolean } = {} -- and whose thunder has rolled
 local strikeFlash = 0 -- a roof strike's flash, fading (WeatherLook.strike)
+local lit = false -- a flash is lighting the city now (ExposureCompensation is ours while it is)
 WeatherFx.look = nil :: WeatherPlan.Look?
 WeatherFx.kind = "clear"
 
@@ -223,11 +226,13 @@ local function step(dt: number)
 	local look = WeatherPlan.mix(W, from, to, k, b)
 	local under = DeepClient.underwater
 	local inside = WeatherFx.sheltered(cam)
+	local outRain = look.rain -- the streets stay wet while you shelter
 	if inside then
 		look = WeatherPlan.mix(W, "clear", "clear", 1, b)
 	end
 	WeatherFx.look = look
 	WeatherFx.kind = if k < 0.5 then from else to
+	WorldClient.weatherKind = WeatherFx.kind -- the skybox's set (EL 842)
 
 	-- rain: a box above the camera, led by the camera's speed so a flying hero flies into it, not out of it
 	local vel = if lastCam then (cam - lastCam) / math.max(dt, 1 / 240) else Vector3.zero
@@ -271,6 +276,7 @@ local function step(dt: number)
 
 	-- the new weathers' pieces (snow, caps, debris, shimmer, aurora)
 	WeatherLook.step(look, cam, lead, groundY, dt, preset)
+	WetStreets.step(if under then 0 else outRain, cam, preset, dt) -- wet roads and puddles (EL 857)
 	local name = if WeatherFx.kind == "clear" or inside then "" else (W.names[WeatherFx.kind] or "")
 	if Players.LocalPlayer:GetAttribute("Weather") ~= name then
 		Players.LocalPlayer:SetAttribute("Weather", name)
@@ -294,10 +300,19 @@ local function step(dt: number)
 		end
 		if at and t >= thunder and t < thunder + 1 and not rolled[w] then
 			rolled[w] = true
-			-- PLACEHOLDER SOUND: the collapse rumble pitched down until a recorded thunder clip (Tasks)
-			AudioController.play("collapse", nil, { pitch = L.pitch, volume = L.volume })
+			AudioController.play("thunderFar", nil, { volume = L.volume }) -- its own roll (EL 858)
 		end
 		shown[w - 4], rolled[w - 4] = nil, nil
+	end
+
+	-- the flash lights the city (EL 858): exposure up and a cool white on sunlit faces for its length
+	if CombatFx.reduceFlashing then
+		flash *= L.reduced
+	end
+	if flash > 0.01 or lit then
+		lit = flash > 0.01
+		Lighting.ExposureCompensation = flash * L.exposure
+		WorldClient.flashLight = if lit then flash else 0
 	end
 
 	-- the sky and the grade, eased a few times a second (underwater the Atmosphere is DeepClient's)
@@ -317,7 +332,11 @@ local function step(dt: number)
 	end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	if air then
+		local tod = WorldClient.lightNow
 		for key, v in look.air do
+			if key == "Haze" and tod then
+				v += tod.haze -- the soft dawn and dusk haze (Config.World.light, EL 855)
+			end
 			local cur = (air :: any)[key]
 			if typeof(cur) == "Color3" then
 				(air :: any)[key] = cur:Lerp(rgb(v), 0.15)

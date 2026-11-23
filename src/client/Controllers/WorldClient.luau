@@ -154,11 +154,19 @@ local function onEvents(data: { [string]: any })
 	WorldClient.Changed:Fire("events")
 end
 
--- Lighting: ClockTime from the cycle, a cool ambient at night so the city stays readable
-local nightAmbient = Color3.fromRGB(70, 80, 120)
-local dayAmbient = Lighting.OutdoorAmbient
+-- Lighting: ClockTime from the cycle and the time-of-day light (a cool ambient at night so the city stays readable)
+local function rgb3(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
 -- A story scene can hold the sky at one time (the opening's dusk); nil follows the world clock
 WorldClient.clockOverride = nil :: number?
+-- the time-of-day light now (WorldClock.lightKey): Fx.WeatherLook adds its `rays` to the SunRays, Fx.WeatherFx its
+-- `haze` to the Atmosphere
+WorldClient.lightNow = nil :: { [string]: any }?
+-- a lightning flash now (0..1, Fx.WeatherFx): the sunlit faces flash a cool white over the time-of-day tint
+WorldClient.flashLight = 0
+local shiftBase: Color3? = nil
+local flashing = false
 local function lightStep()
 	if WorldClient.clockStart == 0 and not WorldClient.clockOverride then
 		return
@@ -169,9 +177,52 @@ local function lightStep()
 	local d = (want - cur + 12) % 24 - 12
 	-- ease toward the target (a Dev clock jump glides over a couple of seconds)
 	Lighting.ClockTime = (cur + d * (if math.abs(d) > 0.5 then 0.08 else 1)) % 24
-	local night = WorldClock.isNight(cfg, WorldClient.clockT())
-	local goal = if night then nightAmbient else dayAmbient
-	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(goal, 0.02)
+	-- the time-of-day light (Config.World.light, EL 854): pink dawn, golden hour, sunset, blue hour, by the sky's
+	-- own clock so a story's held dusk gets its colours too
+	local L = Config.World.light
+	local key = WorldClock.lightKey(L.keys, Lighting.ClockTime)
+	WorldClient.lightNow = key
+	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(rgb3(key.ambient), L.ease)
+	local shift = (shiftBase or Lighting.ColorShift_Top):Lerp(rgb3(key.shift), L.ease)
+	shiftBase = shift
+	Lighting.ColorShift_Top = shift
+	local grade = Lighting:FindFirstChild("Grade")
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		grade.TintColor = grade.TintColor:Lerp(rgb3(key.tint), L.ease)
+	end
+	WorldClient.skyFor(Lighting.ClockTime)
+end
+
+-- The skybox (EL 842, 2026-11-23: Config.Sky, art/blender/skybox.py): the day faces (or the grey cloudy set in rain,
+-- storms, snow and fog) from dawn to dusk, the night
+-- faces (navy, a warm city glow, dim clouds under Roblox's stars) the rest, by the sky's own clock so a story's held
+-- dusk gets the right one too. Swapped only when the set changes (a Sky costs nothing per frame).
+local skySet: string? = nil
+-- the weather drawn now (Fx.WeatherFx sets it each frame; "clear" before it runs): rain, storms, snow and fog take
+-- the grey cloudy set by day (Config.Sky.cloudyFor)
+WorldClient.weatherKind = "clear"
+function WorldClient.skyKind(clockTime: number, weather: string?): string
+	if not (clockTime >= 6.2 and clockTime < 18.2) then
+		return "night"
+	end
+	return if weather and (Config.Sky :: any).cloudyFor[weather] then "cloudy" else "day"
+end
+
+function WorldClient.skyFor(clockTime: number)
+	local kind = WorldClient.skyKind(clockTime, WorldClient.weatherKind)
+	if kind == skySet then
+		return
+	end
+	local faces = (Config.Sky :: any)[kind]
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if not sky or not faces or (faces.Bk or 0) == 0 then
+		return
+	end
+	skySet = kind
+	local s = sky :: any
+	for _, f in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+		s["Skybox" .. f] = "rbxassetid://" .. tostring(faces[f])
+	end
 end
 
 function WorldClient.init()
@@ -219,6 +270,12 @@ function WorldClient.init()
 		if acc >= 0.1 then
 			acc = 0
 			lightStep()
+		end
+		-- a lightning flash: the sunlit faces flash a cool white, every frame while it lasts (EL 858)
+		local fl = WorldClient.flashLight
+		if (fl > 0 or flashing) and shiftBase then
+			flashing = fl > 0
+			Lighting.ColorShift_Top = shiftBase:Lerp(rgb3(Config.Weather.lightning.color), math.min(1, fl))
 		end
 	end))
 end

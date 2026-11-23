@@ -178,6 +178,15 @@ local Audio = {
 		-- the Acrobat's dash, the sonic boom when a hero passes `Config.Audio.move.boomSpeed`, and the held rush of
 		-- a Super Speed run (a loop, volume and pitch from the run's speed)
 		sonicBoom = s("action_jump_land.mp3", 1, 0.4, { range = 400 }),
+		-- cinematic movement (EL 842, 2026-11-23, the missions lane calls them): a close pass by a building at speed
+		-- (3 variants), the superhero landing from a big fall, and a skill's rising wind-up before the cast
+		passWhoosh = s("swoosh.wav", 0.6, 1.2, { range = 80, vary = 0.06 }),
+		superLand = s("action_jump_land.mp3", 1, 0.45, { range = 300 }),
+		-- thunder (EL 858, 2026-11-23; was the collapse rumble pitched down): a storm's far roll after each flash
+		-- (2 variants) and the near clap of a roof strike close by (2 variants)
+		thunderFar = s("action_jump_land.mp3", 0.8, 0.42, { vary = 0.05 }),
+		thunderNear = s("action_jump_land.mp3", 1, 0.55, { vary = 0.05 }),
+		castCharge = s("swoosh.wav", 0.5, 0.7, { range = 60 }),
 		pound = s("action_jump_land.mp3", 1, 0.5, { range = 260 }),
 		bounce = s("action_jump_land.mp3", 0.6, 1.4, { range = 100 }),
 		splash = s("impact_water.mp3", 0.7, 1, { range = 120 }),

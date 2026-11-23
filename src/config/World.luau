@@ -193,6 +193,90 @@ return {
 		sendEvery = 60,
 		nightVillain = 1.3,
 	},
+	-- Time-of-day light (EL 842 and 854, nate 2026-11-23: "the game still needs to be more cinematic... maybe the
+	-- graphics/world"): keys by Lighting.ClockTime (hours), eased between, so the city gets a pink dawn, a warm
+	-- golden hour before dusk, a red sunset and a cool blue hour after it. `ambient` is Lighting.OutdoorAmbient,
+	-- `shift` Lighting.ColorShift_Top (the tint on sunlit faces; black is none) and `tint` the Lighting Grade's
+	-- TintColor, all 0-255; `rays` adds to the SunRays intensity (light shafts down the street canyons when the sun
+	-- is low; SunRays stay off on Low) and `haze` to the Atmosphere's Haze over the weather's own (a soft golden haze
+	-- at dawn and dusk). No new effect: the same cost on every preset (phones included).
+	light = {
+		ease = 0.02, -- share of the way to the key each light step (the steps run a few times a second)
+		keys = {
+			{
+				at = 4.5,
+				ambient = { 70, 80, 120 },
+				shift = { 0, 0, 0 },
+				tint = { 238, 243, 255 },
+				rays = 0,
+				haze = 0,
+			},
+			{
+				at = 5.7,
+				ambient = { 120, 104, 124 },
+				shift = { 150, 90, 100 },
+				tint = { 255, 240, 240 },
+				rays = 0.12,
+				haze = 0.6,
+			},
+			{
+				at = 7.2,
+				ambient = { 133, 128, 143 },
+				shift = { 90, 70, 50 },
+				tint = { 255, 250, 242 },
+				rays = 0.06,
+				haze = 0.3,
+			},
+			{
+				at = 9.5,
+				ambient = { 133, 128, 143 },
+				shift = { 0, 0, 0 },
+				tint = { 255, 251, 244 },
+				rays = 0,
+				haze = 0,
+			},
+			{
+				at = 15.3,
+				ambient = { 133, 128, 143 },
+				shift = { 0, 0, 0 },
+				tint = { 255, 251, 244 },
+				rays = 0,
+				haze = 0,
+			},
+			{
+				at = 16.8,
+				ambient = { 145, 126, 112 },
+				shift = { 150, 100, 45 },
+				tint = { 255, 242, 222 },
+				rays = 0.14,
+				haze = 0.5,
+			},
+			{
+				at = 18.4,
+				ambient = { 128, 98, 110 },
+				shift = { 170, 70, 40 },
+				tint = { 255, 230, 220 },
+				rays = 0.1,
+				haze = 0.8,
+			},
+			{
+				at = 19.4,
+				ambient = { 84, 92, 140 },
+				shift = { 30, 45, 110 },
+				tint = { 225, 232, 255 },
+				rays = 0,
+				haze = 0.4,
+			},
+			{
+				at = 20.6,
+				ambient = { 70, 80, 120 },
+				shift = { 0, 0, 0 },
+				tint = { 238, 243, 255 },
+				rays = 0,
+				haze = 0,
+			},
+		},
+	},
 	-- Zone level (M6, see Decisions): what an incident, contract or event pays and how strong its robots are.
 	-- It is the level of the hero it spawned for, raised to the area's floor, so the outskirts and the
 	-- landmarks are tougher and a level 50 helping a level 5 earns level 5 rewards. Capped at Stats.levelCap.
