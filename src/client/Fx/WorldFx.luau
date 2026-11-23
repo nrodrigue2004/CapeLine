@@ -1626,6 +1626,10 @@ local function bigMoment(ev: { [string]: any })
 end
 
 local function onAttack(ev: { [string]: any })
+	if ev.k == "phase" or ev.k == "dead" then
+		-- (polish pass) the server dropped the boss's pending attack at the break (or it fell): so does the floor
+		BossTelegraph.clear(BossTelegraph.keyOf(ev))
+	end
 	if ev.k == "warn" then
 		warn(ev)
 	elseif ev.k == "strike" then

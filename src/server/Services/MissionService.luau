@@ -401,6 +401,14 @@ local function squad(
 	local function floorAt(x: number, z: number): number
 		return EnemyService.heightAt(x, z, at.Y + 3)
 	end
+	-- (polish pass 2026-11-23) and never in a member's lap: the run's heroes' spots to keep clear of
+	local avoid = {}
+	for _, h in run.heroes do
+		local p = h.alive and HeroService.position(h)
+		if p then
+			table.insert(avoid, { p.X, p.Z })
+		end
+	end
 	for i = 1, n do
 		local a = i / n * math.pi * 2 + rng:range(0, 0.5)
 		local r = (ring or 18) + (i % 3) * 4
@@ -408,7 +416,7 @@ local function squad(
 		local up = if cfg and cfg.flies then 6 else 0 -- (flyers start low: in reach, 2026-11-21; was 14)
 		-- a step's `dmg` scales its robots' hits (the Safehouse, nate 2026-11-21: "ive died like 6 times")
 		local opts = { dmg = track.st.dmg or Config.Story.waveCap.dmg }
-		local x, z = MissionRules.ringSpot(floorAt, at.X, at.Z, a, r)
+		local x, z = MissionRules.ringSpot(floorAt, at.X, at.Z, a, r, nil, avoid, Config.Story.spawnClear)
 		if spawn(run, track, kind, Vector3.new(x, at.Y + up, z), opts) then
 			got += 1
 		end
@@ -1500,7 +1508,12 @@ local function scriptTick(run: Run, track: Track, now: number)
 				end
 				for _, h in heroes do
 					local p = HeroService.position(h)
-					if p and FakeBoss.hits(a, p.X, p.Z) then
+					-- (polish pass) a ground telegraph never reaches a hero flying high over it
+					if
+						p
+						and FakeBoss.hits(a, p.X, p.Z)
+						and MissionRules.strikeReaches(floorY, p.Y, S.bossHitHeight)
+					then
 						HeroService.damage(h, (h.maxHealth or 0) * a.hurt, { boss = true, story = true })
 						if a.steal then
 							stealSkill(h, a.steal)
@@ -1711,10 +1724,11 @@ local function failsafeTrack(run: Run, track: Track, now: number)
 				x.away[id] = (x.away[id] or 0) + F.every
 				if x.away[id] >= F.after then
 					x.away[id] = nil
-					local dx, dz = e.x - best.X, e.z - best.Z
-					local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
-					local r = math.min(10, d)
-					EnemyService.place(id, Vector3.new(best.X + dx / d * r, best.Y, best.Z + dz / d * r))
+					-- (polish pass 2026-11-23) `spawnClear` studs off the member, never on them: a robot stuck right over
+					-- its hero (a roof above, under the floor) used to come down at its flat distance, inside the hero
+					local dx, dz = MissionRules.besideSpot(e.x - best.X, e.z - best.Z, id)
+					local r = Config.Story.spawnClear
+					EnemyService.place(id, Vector3.new(best.X + dx * r, best.Y, best.Z + dz * r))
 					local e2 = EnemyService.get(id)
 					if e2 and e2.ai == "flyer" then
 						e2.y = EnemyService.heightAt(e2.x, e2.z, best.Y + 2) + half + 2 -- low, in reach
@@ -1820,7 +1834,37 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 	end
 	local l = run.layout
 	local k = st.kind
-	if k == "reach" then
+	if k == "defeat" then
+		-- (polish pass 2026-11-23; nate: missions "glitchy", "I didn't know what to do") the last few robots of a
+		-- defeat step: the marker leads to the nearest one left (a straggler behind a prop no longer stalls the
+		-- step); before that the step's point, or that nearest robot when the step has no point
+		local hero = run.heroes[player]
+		local from = hero and HeroService.position(hero)
+		local alive, best, bestD = 0, nil, math.huge
+		for id in track.enemies do
+			local e = EnemyService.get(id)
+			if e and e.alive then
+				alive += 1
+				local d = if from then (e.x - from.X) ^ 2 + (e.z - from.Z) ^ 2 else 0
+				if d < bestD then
+					best, bestD = { e.x, e.y, e.z }, d
+				end
+			end
+		end
+		local point = if st.room then l.lists.rooms[st.room] elseif st.at then l.points[st.at] else nil
+		if MissionRules.markRobot(alive, point ~= nil, S.markLast) then
+			return best
+		end
+		return point
+	elseif k == "hold" and track.points then
+		-- (polish pass) a hold step's marker: the next point still to hold (it had none)
+		for i, p in track.points do
+			if (track.held[i] or 0) < (st.seconds or 0) then
+				return p
+			end
+		end
+		return nil
+	elseif k == "reach" then
 		return l.points[st.at]
 	elseif k == "boss" then
 		-- (missions QA 2026-11-23: Hero Hall's second and third gatekeepers stand at their own gates, st.at; the
@@ -1828,8 +1872,6 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 		return enemyPos(track.bossId) or l.points[st.at or "boss"] or l.points.boss
 	elseif k == "warframe" then
 		return l.points.boss
-	elseif k == "defeat" and st.at and not st.room then
-		return l.points[st.at]
 	elseif k == "break" and not track.train and not st.at then
 		-- (missions QA: the next target still standing, so a break step's marker always leads somewhere)
 		for _, h in track.things do
@@ -1843,8 +1885,6 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 		return enemyPos(track.twinOf[player])
 	elseif k == "chase" and track.chase then
 		return enemyPos(track.chase.id)
-	elseif k == "defeat" and st.room then
-		return l.lists.rooms[st.room]
 	elseif k == "break" and track.train then
 		local p = track.train.h.pos
 		return { p.X, p.Y, p.Z }

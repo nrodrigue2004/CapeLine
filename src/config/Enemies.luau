@@ -1667,6 +1667,7 @@ return {
 	caps = {
 		perServer = 90,
 		attackingOneHero = 6,
+		waitRing = 16, -- (polish pass 2026-11-23) a robot past the cap circles the fight this far out (EnemySim waitTurn)
 		aiTicksPerFrame = 40,
 	},
 	tickRate = 10, -- World.Tick (spec: Server lifecycle)
@@ -1767,4 +1768,9 @@ return {
 	-- (a Sneak Bot's stab, a Swarmer's bite, a Mimic's or a Grappler's punch) shows its wind-up `tell` s before it
 	-- lands (the robot's arm comes back, its eyes glint) and lands only on a hero still within its reach + `slack`
 	melee = { reach = 2, tell = 0.3, slack = 2.5 },
+	-- the flinch (polish pass 2026-11-23; nate's playtest: "robots not reacting to damage"): a hit dealing at least
+	-- `minShare` of a plain robot's health makes it reel for `time` s (no step, no new attack, a strike on its way is
+	-- cut), at most once each `every` s so a robot still fights back between your combos. Bosses, mini bosses, the
+	-- famous fakes, twins and planted sentries never flinch (EnemySim.flinches).
+	flinch = { time = 0.25, every = 0.8, minShare = 0.04 },
 }

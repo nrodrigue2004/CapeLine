@@ -300,8 +300,13 @@ end
 local function update()
 	local now = os.clock()
 	local root = rootPart()
-	if not root then
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	-- (polish pass 2026-11-23) Downed or defeated: the lock lets go and the camera is yours (it used to keep
+	-- turning the camera after a robot while you lay there)
+	if not root or not hum or hum.Health <= 0 or PvpClient.downed() then
 		setHard(nil)
+		softId, softPos = nil, nil
 		hideMarker()
 		return
 	end
@@ -356,7 +361,15 @@ local function update()
 			end
 		end
 		if not softId then
-			local i = LockRules.pick(cands, camState(), heroState(root), S.range, S.angle * touchWide())
+			local i = LockRules.pick(
+				cands,
+				camState(),
+				heroState(root),
+				S.range,
+				S.angle * touchWide(),
+				if lastSoft ~= releasedId then lastSoft else nil,
+				S.stick
+			)
 			if i and not (cands[i].id == releasedId and now < releasedUntil) then
 				local c = cands[i]
 				softId = c.id

@@ -75,24 +75,75 @@ end
 -- contact, The Signal's tower top) or near a wall (Most Wanted's station, the Old Grounds' props) put robots on
 -- the street, the next roof or inside a wall: the tracker counted them but nobody could reach them.
 MissionRules.RING_TRIES = { 1, 0.66, 0.4, 0.2 }
+-- avoid (polish pass 2026-11-23; nate: missions "glitchy", robots spawning on top of the player): the heroes' flat
+-- spots { { x, z } }; a spot closer than `clear` studs to any of them is skipped like a wrong floor (a defeat step's
+-- squad round the arrival point came down in the arriving party's laps), and when every try is either off the floor
+-- or too close, the floor spot farthest from them is used
 function MissionRules.ringSpot(
 	floorAt: (number, number) -> number,
 	cx: number,
 	cz: number,
 	a: number,
 	r: number,
-	tol: number?
+	tol: number?,
+	avoid: { { number } }?,
+	clear: number?
 ): (number, number)
 	local base = floorAt(cx, cz)
 	local t = tol or 3
+	local function room(x: number, z: number): number
+		local best = math.huge
+		for _, p in avoid or {} do
+			best = math.min(best, math.sqrt((p[1] - x) ^ 2 + (p[2] - z) ^ 2))
+		end
+		return best
+	end
+	local need = if avoid and #avoid > 0 then clear or 0 else 0
+	local fx, fz, fRoom = nil, nil, -1
 	for _, k in MissionRules.RING_TRIES do
 		local x, z = cx + math.cos(a) * r * k, cz + math.sin(a) * r * k
 		if math.abs(floorAt(x, z) - base) <= t then
-			return x, z
+			local d = room(x, z)
+			if d >= need then
+				return x, z
+			end
+			if d > fRoom then
+				fx, fz, fRoom = x, z, d
+			end
 		end
+	end
+	if fx and fz then
+		return fx, fz
 	end
 	-- (a hair apart, so the robots spread out from the point itself)
 	return cx + math.cos(a) * 1.5, cz + math.sin(a) * 1.5
+end
+
+-- The flat way (unit) a failsafe puts a robot back beside its hero (polish pass 2026-11-23): the way it was off
+-- the hero, or, straight over or under them, a way picked from its id (robots of one step spread round)
+function MissionRules.besideSpot(dx: number, dz: number, id: number): (number, number)
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d >= 1 then
+		return dx / d, dz / d
+	end
+	local a = (id or 0) * 2.39996
+	return math.cos(a), math.sin(a)
+end
+
+-- Does a defeat step's marker lead to its nearest robot? (polish pass 2026-11-23) alive: its robots left; hasPoint:
+-- the step has a point of its own; last: from this many robots left the marker goes to them
+function MissionRules.markRobot(alive: number, hasPoint: boolean, last: number?): boolean
+	if alive <= 0 then
+		return false
+	end
+	return not hasPoint or alive <= (last or 0)
+end
+
+-- Does a mission boss's ground strike (a lane, circles or a ring drawn on the floor) reach a hero at height y over
+-- the fight's floor? (polish pass 2026-11-23) Only up to `limit` studs: a hero flying high over a telegraph is no
+-- longer hit by the floor's slam (world bosses' stomps already worked so); nil limit: always
+function MissionRules.strikeReaches(floorY: number, y: number, limit: number?): boolean
+	return limit == nil or y - floorY <= limit
 end
 
 -- How many of a wave's `want` robots may come now (nate 2026-11-23, Everything Left 881: "keep dying on the 3d

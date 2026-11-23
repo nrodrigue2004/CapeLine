@@ -361,6 +361,11 @@ function EnemyService.identity(id: number): { [string]: any }?
 	return idents[id]
 end
 
+-- Does a robot's hit carry its extras (the throw, a net, a hook's pull, a bash)? Only one that hurt
+function EnemyService.hitLands(taken: number): boolean
+	return taken > 0
+end
+
 function EnemyService.alive(id: number): boolean
 	local e = sim.byId[id]
 	return e ~= nil and e.alive
@@ -654,7 +659,10 @@ local function handleEvents()
 					end
 					table.insert(out, row)
 				end
-				if hero.alive and not hero.downed then
+				-- (polish pass 2026-11-23) a hit the hero fully avoided (a dodge, a parry, a block or shield that took it
+				-- all, the revive grace) carries no throw, net, hook or bash either: a parried Grappler hook used to
+				-- still yank the hero in
+				if hero.alive and not hero.downed and EnemyService.hitLands(taken) then
 					-- a heavy punch throws the hero back, through a wall if one is in the way (ImpactService, 2026-11-19)
 					local by = sim.byId[ev.e]
 					if EnemyService.heroHitHook and by and ev.melee then

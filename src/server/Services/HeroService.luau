@@ -51,6 +51,7 @@ export type Hero = {
 	mobRanks: { number }, -- side-content: each pick's trained rank (Config.Move.mobilityOrder; Shared.MoveRanks)
 	mobMoves: { number }, -- the move picked at each pick's choice ranks (Shared.MoveRanks.slotOf; nate 2026-11-20)
 	graceUntil: number?, -- hit feel (EL 839): after a heavy robot or boss hit, more of them do less until then
+	reviveSafeUntil: number?, -- (polish pass) robot and boss hits miss until then (a just-revived hero: DeathService)
 	evadeAt: number?, -- hit feel (EL 839): the last slide or roll dodge window (MoveEvade, MoveGuard)
 	dodgeUntil: number?, -- move-2: an Acrobat's flip makes attacks miss until then (MoveGuard's MoveFlip)
 	flipAt: number?, -- when its last flip was taken (the cooldown on the server's clock)
@@ -709,6 +710,15 @@ function HeroService.creatorSafe(hero: Hero, now: number?): boolean
 end
 
 -- All damage to heroes goes through here (enemy shots and slams now, PvP from M8)
+-- Is a just-revived hero safe from this hit? (robot and boss hits only, inside the revive grace)
+function HeroService.reviveSafe(hero: any, now: number, source: any?): boolean
+	return hero.reviveSafeUntil ~= nil
+		and now < hero.reviveSafeUntil
+		and source ~= nil
+		and (source.enemy ~= nil or source.boss ~= nil)
+		and not source.pvp
+end
+
 function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if not hero.alive or amount <= 0 or hero.traveling then
 		return 0
@@ -726,6 +736,10 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 		and (source.enemy or source.pvp or source.boss)
 	then
 		HeroService.Dodged:Fire(hero, source)
+		return 0
+	end
+	-- (polish pass 2026-11-23) just revived: robot and boss hits miss for Config.Pvp.downed.reviveGrace s
+	if HeroService.reviveSafe(hero, now, source) then
 		return 0
 	end
 	-- Shrink (2026-11-21): a tiny hero is hard to hit; that share of robot, boss and PvP attacks miss outright

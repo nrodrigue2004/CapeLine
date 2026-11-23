@@ -186,6 +186,7 @@ local function revive(hero: any, helper: any)
 	hero.alive = true
 	hero.health = math.max(1, math.floor(hero.maxHealth * D.reviveHealth + 0.5))
 	hero.lastDamaged = os.clock()
+	hero.reviveSafeUntil = os.clock() + (D.reviveGrace or 0) -- (polish pass) a moment to stand up (HeroService.damage)
 	local hum = HeroService.humanoid(hero)
 	if hum then
 		hum.Health = hero.health
