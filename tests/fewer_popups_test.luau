@@ -34,6 +34,39 @@ return function(ctx: { [string]: any })
 			string.find(jf, '"UNLOCKED: " .. unlock', 1, true) ~= nil,
 			"the level badge says what it opened"
 		)
+		-- the cutscene lens: never seen from inside your own hero or a scene's stand-in (they fade only then)
+		local cc2 = fs.readFile("src/client/Controllers/CamClear.luau")
+		check(
+			string.find(cc2, 'FindFirstChild("StoryFx")', 1, true) ~= nil,
+			"a scene's stand-ins fade with the lens in them"
+		)
+		check(
+			string.find(cc2, "C().inside", 1, true) ~= nil,
+			"and your own hero, only when the lens is inside it"
+		)
+		check(
+			Config.Cinema.camera.clear.inside < Config.Cinema.camera.clear.fade,
+			"the subject's fade is tighter"
+		)
+	end)
+	test("Cutscene lens: no shot of any scene puts the camera inside the hero it films", function()
+		local CinemaPlan = require("../src/shared/CinemaPlan")
+		local n, bad = 0, {}
+		for name, scene in Config.Cinema.scenes do
+			for i, s in scene.shots or {} do
+				for step = 0, 20 do
+					local b = CinemaPlan.sample(s, step / 20, {})
+					n += 1
+					-- the hero stands at the scene's origin: a 2.5 stud column from the feet to above the head
+					if math.sqrt(b[1] * b[1] + b[3] * b[3]) < 2.5 and b[2] > -1 and b[2] < 7 then
+						table.insert(bad, name .. " shot " .. i)
+						break
+					end
+				end
+			end
+		end
+		check(n > 1000, "every scene's shots sampled (" .. n .. ")")
+		check(#bad == 0, "no lens inside the hero: " .. table.concat(bad, ", "))
 	end)
 	test(
 		"Fewer popups: a mission's end shows its card and one level up line, not a stack of toasts",

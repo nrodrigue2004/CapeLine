@@ -1290,7 +1290,17 @@ return {
 		-- `near` to the subject, and eases back out at `outRate` per second. While a scene runs no city car is
 		-- driven within `gap` studs of the camera, no citizen drawn within `people`, and other heroes, robots and
 		-- hub vehicles within `fade` studs are faded on this device.
-		clear = { minSize = 8, tries = 6, pad = 1.5, near = 4, outRate = 3, gap = 22, people = 9, fade = 7 },
+		clear = {
+			minSize = 8,
+			tries = 6,
+			pad = 1.5,
+			near = 4,
+			outRate = 3,
+			gap = 22,
+			people = 9,
+			fade = 7,
+			inside = 1.2,
+		},
 	},
 
 	finisher = {
