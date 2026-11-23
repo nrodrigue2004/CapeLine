@@ -449,6 +449,13 @@ return {
 			phase = 1,
 			blurb = "A show champion who swaps the Suburbs' pets for clockwork copies.",
 		},
+		{
+			id = "GullKing",
+			bit = 102,
+			chain = "GullRaids",
+			phase = 1,
+			blurb = "A shut-down bird showman whose robot gulls raid the whole coast.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -603,6 +610,7 @@ return {
 			Confectioner = 90048837451394,
 			Static = 114909792471408,
 			KennelKing = 71151262612714,
+			GullKing = 135034267308477,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -6004,6 +6004,126 @@
     "title": "Lord Of The Show Ring"
   },
   {
+    "bit": 102,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        240,
+        240,
+        240
+      ],
+      [
+        150,
+        155,
+        165
+      ],
+      [
+        255,
+        190,
+        40
+      ]
+    ],
+    "dress": "GullKing",
+    "dressBody": {
+      "eye": [
+        255,
+        190,
+        40
+      ],
+      "metal": [
+        220,
+        222,
+        228
+      ],
+      "suit": [
+        240,
+        240,
+        240
+      ],
+      "trim": [
+        150,
+        155,
+        165
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "GullKing",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        18,
+        19,
+        4
+      ],
+      "gender": 1,
+      "hair": 7,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Blonde Spiked Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Gull King",
+    "person": "GullKing",
+    "rgb": [
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        175,
+        180,
+        190
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Flock"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

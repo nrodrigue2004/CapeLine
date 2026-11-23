@@ -2599,6 +2599,75 @@ def kennel_king():
     return s.im, p.im
 
 
+def mags():
+    """Mags the fishmonger (The Gull King, 2026-11-23): a navy and white striped fisher's top, a yellow oilskin
+    apron with a blue fish on its bib, a red neckerchief, a big fish and two crossed hooks on the back, navy
+    trousers and yellow rubber boots."""
+    s, p = T(), T()
+    navy, white, yellow, red = (35, 50, 95), (245, 245, 240), (245, 200, 50), (210, 50, 45)
+    top(s, white)
+    s.hstripes(navy, 0, UT_PX, 14, 6, limbs_to=HAND - 4)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 28, fy + 22, fx + 100, fy + UT_PX], fill=yellow, outline=shade(yellow, 0.7))  # the apron
+    s.d.line([(fx + 28, fy + 22), (fx + 18, fy)], fill=shade(yellow, 0.8), width=4)
+    s.d.line([(fx + 100, fy + 22), (fx + 110, fy)], fill=shade(yellow, 0.8), width=4)
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 16), (fx + 88, fy)], fill=red)  # the neckerchief
+
+    def fish(d, cx, cy, k, c):
+        d.ellipse([cx - 16 * k, cy - 8 * k, cx + 12 * k, cy + 8 * k], fill=c, outline=DARK, width=2)
+        d.polygon([(cx + 10 * k, cy), (cx + 22 * k, cy - 9 * k), (cx + 22 * k, cy + 9 * k)], fill=c, outline=DARK)
+        d.ellipse([cx - 11 * k, cy - 3 * k, cx - 6 * k, cy + 2 * k], fill=WHITE, outline=DARK)
+
+    fish(s.d, fx + 62, fy + 50, 1.0, (60, 130, 210))
+    bx, by, _, _ = back()
+    for sx in (-1, 1):  # two crossed hooks
+        s.d.line([(bx + 64 - sx * 30, by + 14), (bx + 64 + sx * 26, by + 50)], fill=(170, 170, 180), width=4)
+    fish(s.d, bx + 62, by + 74, 2.0, (60, 130, 210))
+    legs(p, navy, HAND - 30)
+    shoes(p, yellow, HAND - 30)
+    return s.im, p.im
+
+
+def gull_king():
+    """The Gull King (Lionel Crump, The Gull King's finale, 2026-11-23): a long white feathered coat with grey
+    feather tips, a yellow beak-shaped collar, a gold crown crest with a chip fork, a pair of grey gull wings on
+    the back, grey trousers with white feather marks and orange webbed boots."""
+    s, p = T(), T()
+    white, grey, yellow, orange = (245, 245, 245), (150, 155, 165), (250, 200, 50), (245, 140, 40)
+    top(s, white)
+    fx, fy, _, _ = front()
+    for k in range(5):  # rows of feather tips
+        y = fy + 30 + k * 18
+        for x in range(fx + 6, fx + 124, 16):
+            s.d.arc([x - 8, y - 8, x + 8, y + 8], 0, 180, fill=grey, width=2)
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 26), (fx + 88, fy)], fill=yellow, outline=DARK)  # the beak collar
+    s.d.line([(fx + 44, fy + 6), (fx + 84, fy + 6)], fill=orange, width=2)
+    cx, cy = fx + 98, fy + 40  # the crown crest with a chip fork
+    s.d.polygon([(cx - 10, cy + 6), (cx - 10, cy - 6), (cx - 5, cy), (cx, cy - 9), (cx + 5, cy), (cx + 10, cy - 6),
+                 (cx + 10, cy + 6)], fill=(235, 190, 60), outline=DARK)
+    s.d.line([(cx, cy + 8), (cx, cy + 24)], fill=(235, 190, 60), width=3)
+    for ox in (-3, 0, 3):
+        s.d.line([(cx + ox, cy + 8), (cx + ox, cy + 13)], fill=(235, 190, 60), width=1)
+    bx, by, _, _ = back()
+    for sx in (-1, 1):  # the gull wings, folded down the back with black tips
+        pts = [(bx + 64 + sx * 4, by + 16), (bx + 64 + sx * 54, by + 10), (bx + 64 + sx * 58, by + 40),
+               (bx + 64 + sx * 46, by + 76), (bx + 64 + sx * 30, by + 100), (bx + 64 + sx * 8, by + 84)]
+        s.d.polygon(pts, fill=grey, outline=DARK)
+        for k in range(3):  # feather lines
+            y = by + 30 + k * 18
+            s.d.line([(bx + 64 + sx * 12, y + 8), (bx + 64 + sx * 48, y)], fill=shade(grey, 0.75), width=2)
+        s.d.polygon([(bx + 64 + sx * 46, by + 76), (bx + 64 + sx * 30, by + 100), (bx + 64 + sx * 24, by + 84)],
+                    fill=(40, 40, 45))
+    s.limb_band(grey, HAND - 20, HAND - 6)  # grey feather cuffs
+    legs(p, grey, HAND - 14)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["F"]
+        for k in range(4):
+            p.d.arc([x + 10, y + 10 + k * 22, x + w - 10, y + 26 + k * 22], 0, 180, fill=white, width=2)
+    shoes(p, orange, HAND - 14)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2640,6 +2709,8 @@ PEOPLE = {
     "Kofi": kofi, "Static": static_king,
     # The Lost Pets (Suburbs district chain, 2026-11-23): the vet and the Kennel King
     "Bea": bea, "KennelKing": kennel_king,
+    # The Gull King (Coast district chain, 2026-11-23): the fishmonger and the Gull King
+    "Mags": mags, "GullKing": gull_king,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2734,6 +2805,7 @@ PREVIEW = {
     "Fenn": (K[1], (190, 100, 60), "Hero"), "Confectioner": (K[2], (190, 160, 230), "Sharp"),
     "Kofi": (K[6], BLACKH, "Hero"), "Static": (K[2], BLACKH, "Sharp"),
     "Bea": (K[3], (200, 120, 60), "Hero"), "KennelKing": (K[1], BLACKH, "Stern"),
+    "Mags": (K[2], SILVER, "Hero"), "GullKing": (K[1], (250, 240, 200), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -2748,7 +2820,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

@@ -258,6 +258,8 @@ return {
 		Kofi = { clothes = 79932254333329, face = 0 }, -- a purple bomber jacket, headphones round the neck, a bolt patch, a record and signal arcs on the back
 		Bea = { clothes = 111671632166189, face = 0 }, -- mint vet's scrubs, a stethoscope, a paw print pocket, a big paw print and a bone on the back
 		KennelKing = { clothes = 124609797795410, face = 0 }, -- a royal-purple judge's coat, gold braid, a red sash, a rosette, a crown and a bone on the back
+		Mags = { clothes = 136187320825733, face = 0 }, -- a navy and white striped top, a yellow oilskin apron with a fish, a big fish and crossed hooks on the back
+		GullKing = { clothes = 73348350139659, face = 0 }, -- a white feathered coat, a yellow beak collar, a crown crest with a chip fork, grey gull wings on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

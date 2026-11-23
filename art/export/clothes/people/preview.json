@@ -1187,6 +1187,34 @@
     28
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Mags",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    190,
+    192,
+    200
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "GullKing",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    250,
+    240,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

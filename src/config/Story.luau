@@ -7056,6 +7056,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Gull Raids: Lionel Crump, the Gull King (Coast district chain, 2026-11-23)
+			gullking = {
+				name = "THE GULL KING",
+				color = { 255, 200, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 80, 120 },
+					skin = { 240, 205, 180 },
+					hair = { 250, 225, 140 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8580,6 +8594,7 @@ return {
 			["Sweet Tooth"] = 45, -- side quest chain: The Sweet Shop War (Old Town, 2026-11-23)
 			["Clear Signal"] = 46, -- side quest chain: Off the Air (Radio Hill, 2026-11-23)
 			["Pack Leader"] = 51, -- side quest chain: The Lost Pets (Suburbs, 2026-11-23)
+			["Gull Chaser"] = 52, -- side quest chain: The Gull Raids (Coast, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

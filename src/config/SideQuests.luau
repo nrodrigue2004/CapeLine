@@ -633,6 +633,16 @@ return {
 			height = { 10, 20 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Coast chain): Gannet Pier, Mags' fish stall, a pier on the
+		-- north shore (the same rule as Gull Point Pier). Its id sorts after every older site, so no older pick moves.
+		ZoneGannet = {
+			name = "GANNET PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { -450, -2350 }, -- the north shore, far from Gull Point and Sandpiper
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1437,6 +1447,41 @@ return {
 					visage = "Know-It-All Grin", -- Roblox catalog face
 					beard = "Fancy Moustache", -- a Roblox catalog moustache
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Gull Raids' finale (Lane B, 2026-11-23): Lionel Crump, the Gull King, the bird-show man the city shut
+		-- down, in a long white feathered coat with a yellow beak collar, a crown crest and grey gull wings on the
+		-- back. Over the Interceptor's frame (it flies like his flock), on the Gale path (he whips up the wind).
+		GullKing = {
+			name = "The Gull King",
+			title = "Lord Of The Flock",
+			creature = false,
+			robot = true,
+			path = "Gale",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 220, 222, 228 },
+				eye = { 255, 190, 40 },
+				suit = { 240, 240, 240 },
+				trim = { 150, 155, 165 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 7, -- blonde
+				colors = { 18, 19, 4 }, -- white, silver, yellow
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Blonde Spiked Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -2991,6 +3036,41 @@ return {
 					feet = "Sneakers",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Mags = {
+			name = "MAGS THE FISHMONGER",
+			anchor = "site",
+			site = "ZoneGannet",
+			color = { 120, 180, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Fresh fish, love, but no jobs for new heroes. Come back when the city knows your name.",
+				villain = "I sell fish, not trouble. Come back when the coast has heard of you.",
+			},
+			portrait = {
+				bg = { 25, 45, 90 },
+				skin = { 240, 200, 175 },
+				hair = { 235, 235, 240 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 3,
+				height = 3,
+				skin = 2,
+				hair = 18, -- white
+				colors = { 11, 18, 4 }, -- navy, white, yellow
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Freckled Grin", -- Roblox catalog face
+					hair = "Loose White Anime Side Buns", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -11119,6 +11199,230 @@ return {
 							who = "kennelking",
 							hero = "SIT! STAY! Lose! You'll be the best-groomed hero I ever flattened!",
 							villain = "Thieves in MY show ring? Disqualified! The judge's decision is FINAL!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Coast chain): The Gull Raids. Robot gulls raid the coast:
+		-- fish off the stalls, chips out of hands, wallets off the piers, and every evening the whole flock flies off
+		-- the same way. Mags at Gannet Pier is fed up. The twist lands at step 4: the gulls carry the badge of the
+		-- old Crump's Cliff Aviary, and Lionel Crump, the bird-show man the city shut down, is building a robot
+		-- flock to take the whole coast for his "Gull Kingdom". The Vigil save the coast's stalls and the
+		-- stranded, guard Mags' boats and take the proof to the city; the Dread Syndicate grab the dropped loot,
+		-- rob the aviary and sell his golden eggs. Both face the Gull King in his flying rig on the coast.
+		{
+			id = "GullRaids",
+			bit = 42,
+			name = "The Gull Raids",
+			layer = "district",
+			district = "Coast",
+			giver = "Mags",
+			site = "ZoneGannet",
+			unlock = { story = 3, level = 21 }, -- after Act 1's third mission, past the coast's level floor
+			villain = { name = "THE GULL KING", title = "LORD OF THE FLOCK" },
+			reward = { share = 3, title = "Gull Chaser" },
+			blurb = {
+				hero = "Robot gulls raid the coast's stalls and piers, then fly off the same way every evening.",
+				villain = "Robot gulls snatch wallets all along the coast. Their loot pile must be huge. Take it.",
+			},
+			lines = {
+				offer = {
+					hero = "Robot gulls took every fish off my stall, love, and three phones off the pier. Help me?",
+					villain = "Those robot gulls drop half of what they steal. Somebody's sitting on the other half. Want it?",
+				},
+				resume = {
+					hero = "The boats are coming in and the gulls are circling. Let's go.",
+					villain = "The flock flies home at sunset. Let's go.",
+				},
+				done = {
+					hero = "Not a gull in the sky but the real ones, and my stall's full again. Fish supper's on me, love.",
+					villain = "His eggs are sold and his flock's scrap. Now leave my stall be, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Mags at Gannet Pier
+				{
+					hero = { kind = "talk", text = "Meet Mags the fishmonger on Gannet Pier" },
+					villain = { kind = "talk", text = "Get Mags the fishmonger's tip on Gannet Pier" },
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "Mags",
+							hero = "Metal gulls, love! They don't squawk, they BEEP. And every evening they fly off the same way.",
+							villain = "The gulls drop wallets all over the sand when they're full. Pickings for anyone quick.",
+						},
+						{
+							who = "patch",
+							hero = "The flock's raiding the pier right now! Scrap them before they clean the place out!",
+							villain = "The flock's raiding the pier, and they're dropping loot all over the beach. Go!",
+						},
+					},
+				},
+				-- 2. The raiding flock / the dropped loot
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 4 }, { "BurglarBot", 1 } },
+						text = "Scrap the robot gulls raiding the pier",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three wallets the gulls dropped",
+					},
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "gullking",
+							text = "Fly, my beauties! Every chip, every fish, every shiny thing! The coast belongs to the FLOCK!",
+						},
+					},
+				},
+				-- 3. The ice-cream man on the roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the ice-cream man the gulls chased off the roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the flock's loot list",
+					},
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "Mags",
+							hero = "The gulls chased Dino the ice-cream man up onto a roof, and now he's stuck! Get him down!",
+							villain = "That bot keeps the flock's loot list. Catch it and you know where it all goes.",
+						},
+					},
+				},
+				-- 4. The twist: Crump's Cliff Aviary
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the badges under the gulls' wings",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the loot list to a fence in town",
+					},
+					at = "ZoneGannet",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every gull wears the badge of Crump's Cliff Aviary! The bird show the city shut down years ago!",
+							villain = "The loot list says it all goes to Crump's Cliff Aviary. Lionel Crump's old bird show!",
+						},
+						{
+							who = "Mags",
+							hero = "Lionel Crump! He swore the coast would be his Gull Kingdom one day. He's building his own flock!",
+							villain = "Lionel Crump? The bird man? Then the loot pile's up at his old aviary. Every last coin of it!",
+						},
+					},
+				},
+				-- 5. Guard the boats / hold the cliff
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Mags' stall while the fishing boats unload",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties the aviary's loot pile",
+					},
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "gullking",
+							hero = "Shoo! SHOO! That's my flock's supper, you overgrown pigeon!",
+							villain = "My pile! My lovely shiny pile! The flock worked HARD for that!",
+						},
+					},
+				},
+				-- 6. The keeper / the golden eggs
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the keeper who quit Crump's aviary",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Gull King's three golden eggs",
+					},
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "patch",
+							hero = "A keeper ran from the aviary this morning. She knows how the flock works. Find her!",
+							villain = "He keeps three solid gold eggs from his old show. Collectors would pay a fortune.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the keeper's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his flock to your buyer with the golden eggs",
+					},
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has shut the aviary for good. But Crump's in a flying rig over the coast, and he's coming.",
+							villain = "The eggs are sold and his aviary's shut. He's in a flying rig over the coast, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Gull King on the coast
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "GullKing",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Gull King before his flock takes the coast",
+						villainText = "Topple the Gull King and take his crown",
+					},
+					villain = "same",
+					at = "ZoneGannet",
+					lines = {
+						{
+							who = "gullking",
+							hero = "All hail the Gull King! My flock will peck you to pieces, hero! Metaphorically!",
+							villain = "Egg thieves! The flock never forgets! Neither do I!",
 						},
 					},
 				},
