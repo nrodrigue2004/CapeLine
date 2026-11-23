@@ -49,7 +49,7 @@ export type Profile = {
 	foldGap: number, -- seconds between links folding in the defeat
 	still: { [string]: boolean }?, -- segments that never take an offset (spinning machinery)
 }
-export type Budget = { links: number, springs: number, step: number }
+export type Budget = { links: number, springs: number, step: number, subs: number? }
 -- s: the spring's turn chasing d (its parents' turn), v its speed; primed once it started at its target
 export type Spring = {
 	s: V3,
@@ -327,11 +327,13 @@ BossRig.PROFILES = {
 ---------------------------------------------------------------------------
 
 local function budgetOk(b: Budget?): Budget
-	local x = b or { links = 8, springs = 40, step = 1 / 60 }
+	local x: Budget = b or { links = 8, springs = 40, step = 1 / 60, subs = 6 }
 	return {
 		links = math.max(1, math.floor(x.links)),
 		springs = math.max(1, math.floor(x.springs)),
 		step = math.clamp(x.step, 1 / 120, 1 / 15),
+		-- at most this many spring sub-steps a pose (a slow frame or a far boss's 8 Hz pose never runs dozens)
+		subs = math.max(1, math.floor(x.subs or 6)),
 	}
 end
 
@@ -726,8 +728,10 @@ function BossRig.apply(st: State, pose: Pose, dt: number, ctx: Ctx): number
 	local drop = if st.lastRoot and dt > 0 then math.clamp((rootY - st.lastRoot) / dt, -30, 30) else 0
 	st.lastRoot = rootY
 	local h = st.budget.step
-	local n = math.max(1, math.ceil(dt / h - 1e-6))
-	local sub = dt / n
+	-- capped (the missions lane's phone pass, 2026-11-23): past `subs` steps the springs run only that much time, so a
+	-- hitch costs no more than a normal frame and the springs never take one long, unstable step
+	local n = math.clamp(math.ceil(dt / h - 1e-6), 1, st.budget.subs or 6)
+	local sub = math.min(dt, n * h) / n
 	local slack = if dead then 0.45 else 1
 	local ran = 0
 	for _, seg in st.order do

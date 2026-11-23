@@ -921,6 +921,9 @@ return {
 			headroom = 4.6,
 			turn = 70,
 			cooldown = 0.45,
+			-- touch: BOOST still counts as held this long after it lets go, so one thumb sprints on BOOST and slides
+			-- across to DOWN (the missions lane's phone pass, 2026-11-23)
+			grace = 0.3,
 			jump = { up = 46, keep = 1, add = 6 },
 		},
 		-- landing roll: a landing at `minFall` studs/s down or more while moving at least `minFlat` flat rolls on

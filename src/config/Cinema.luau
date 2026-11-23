@@ -1494,9 +1494,11 @@ return {
 		-- sub-stepped every `step` s. A hit bends the segment it lands on with `hit` of its full push (heavy hits
 		-- and crits `heavy`), at most once every `hitGap` s a segment
 		rig = {
-			low = { links = 2, springs = 10, step = 1 / 30 },
-			medium = { links = 4, springs = 20, step = 1 / 45 },
-			high = { links = 8, springs = 40, step = 1 / 60 },
+			-- subs: the most spring sub-steps a pose (the missions lane's phone pass, 2026-11-23: a slow phone frame
+			-- or a far boss's 8 Hz pose no longer runs a sub-step for every `step` it skipped)
+			low = { links = 2, springs = 10, step = 1 / 30, subs = 2 },
+			medium = { links = 4, springs = 20, step = 1 / 45, subs = 4 },
+			high = { links = 8, springs = 40, step = 1 / 60, subs = 6 },
 			hit = 0.5,
 			heavy = 1,
 			hitGap = 0.12,

@@ -425,9 +425,21 @@ function SweepFx.start(
 	dirFn: (() -> Vector3?)?
 )
 	SweepFx.stop(userId)
+	local mine = userId == player.UserId
+	if not mine then
+		-- at most SW.drawn others at once on this preset (a phone in a crowd of beams); the rest are not drawn
+		local others = 0
+		for _, e in live do
+			if not e.mine then
+				others += 1
+			end
+		end
+		if others >= cap(SW.drawn) then
+			return
+		end
+	end
 	refreshRay()
 	local kind = SweepRules.kind(row) or "heat"
-	local mine = userId == player.UserId
 	local f = Instance.new("Folder")
 	f.Name = "Sweep" .. userId
 	f.Parent = folderOf()

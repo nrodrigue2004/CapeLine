@@ -1,5 +1,11 @@
 -- Juice numbers for the M1 actions (spec: Audio, VFX, juice and accessibility). Client only. (tune)
 return {
+	-- the uploaded animation tracks on a device (HeroAnimator, Shared.AnimTracks; the missions lane's phone pass,
+	-- 2026-11-23): another hero's playing tracks are looked up every `scanGap` s (not every frame); your own loaded
+	-- tracks stay under `maxLoaded` (the least recently used idle ones are let go: Roblox warns past 256 an Animator,
+	-- and every one costs memory on a phone); the background preload fetches every clip on medium and high but only
+	-- the travel poses (the "full" mode clips) on low, the rest loading the first time they play
+	animTracks = { scanGap = 0.1, maxLoaded = 96, preloadAll = { low = false, medium = true, high = true } },
 	-- item 179: a giant's look (FormFx, the Form attribute "giant" from Grow and "titan" from Titan Form): a lit
 	-- outline in the hero's path colour, a burst as the form starts, and footfalls every `stride` studs (times the
 	-- form's scale) walked on the ground: dust, a low thud, and a shake for cameras within `shakeRange`

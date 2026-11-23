@@ -140,6 +140,9 @@ return {
 		screen = { push = 0.06, fovIn = 6, shimmer = 0.35, frost = 0.45 },
 		sparks = { low = 2, medium = 4, high = 7 },
 		mist = { low = 3, medium = 6, high = 10 },
+		-- other heroes' beams and breaths drawn at once (each a ray a frame and its parts; yours always draws), per
+		-- preset: the missions lane's phone pass (2026-11-23) caps a crowd of them on a low-end phone
+		drawn = { low = 3, medium = 6, high = 12 },
 	},
 	-- Collision freeze (spec: Clash moments): two heroes' heavy hits land this close within `window`
 	-- seconds: both freeze, a shockwave rings out, the camera pushes. One per pair per 5 s.

@@ -25,6 +25,7 @@ local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local ThrowMath = require(Shared:WaitForChild("ThrowMath"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local InputController = require(script.Parent.InputController)
 local MoveController = require(script.Parent.MoveController)
@@ -182,14 +183,20 @@ local function step()
 		robotTarget = nearestRobot(root.Position)
 	end
 	local m = best and found[best] and found[best].m
+	-- the prompt is a thumb-sized tap target on touch, and the hands-full one two short lines (the missions lane's
+	-- phone pass, 2026-11-23: a 40 px prompt and one long line read too small on a phone)
+	local touch = InputController.device == "touch"
+	local pw, ph = TouchLayout.prompt(Config, touch, held ~= nil)
+	if gui.Size.X.Offset ~= pw or gui.Size.Y.Offset ~= ph then
+		gui.Size = UDim2.fromOffset(pw, ph)
+	end
 	if held then
 		gui.Adornee = root
-		local touch = InputController.device == "touch"
 		label.Text = if swingable()
 			then (if touch
-				then "SWING: attack  /  hold: THROW"
+				then "ATTACK: SWING / HOLD: THROW\nTAP HERE: SET DOWN"
 				else "SWING: click  /  hold: THROW  /  B: drop")
-			elseif touch then "THROW: attack  /  tap: set down"
+			elseif touch then "ATTACK: THROW\nTAP HERE: SET DOWN"
 			else "THROW: attack  /  B: set down"
 		gui.StudsOffset = Vector3.new(0, 9, 0)
 		gui.Enabled = root ~= nil

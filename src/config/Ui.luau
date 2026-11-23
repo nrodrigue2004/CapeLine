@@ -201,6 +201,18 @@ return {
 		drawerW = 150, -- a MENU drawer column's width
 		-- hold a skill button and drag to aim (the camera turns with the finger)
 		aimDrag = { yaw = 0.011, pitch = 0.008, maxPitch = 70 }, -- radians per pixel; degrees
+		-- the missions lane's phone pass (2026-11-23, Shared.TouchLayout.cornerCard): on touch, the small cards that
+		-- come up while playing (the carry ask, a trial's pad card and its run bar) sit over the display-only corner
+		-- (radar and status card), under Roblox's top bar, beside the top row and above the move stick, never over
+		-- the action buttons or the stick. Height between minH and maxH (the room above the stick), `pad` inside;
+		-- `side` is a side-by-side button's width (a card under `stackBelow` tall puts its buttons beside the words)
+		card = { minH = 60, maxH = 132, pad = 5, side = 70, stackBelow = 120 },
+		-- Roblox's top bar at its tallest (GUI px): the left-handed stick (InputController's own) reads the whole
+		-- screen, so the corner card keeps above that zone as the whole screen sees it
+		topBar = 58,
+		-- the world prompts over a thing or a hero (GRAB, CARRY, LET GO: BillboardGuis): their pixel size on touch
+		-- (at least Config.Ui.touchTarget tall) and with a mouse or pad
+		prompt = { w = 200, h = 56, desktopW = 190, desktopH = 40, heldH = 64 },
 	},
 	-- first-30 (2026-11-20): teaching the mobility moves (Ui.MoveTutor): a NEW MOVE card when a move is picked, its
 	-- name stamped the first `named` uses a session, and once a session `remind` s in, a move not used yet gets
