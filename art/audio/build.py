@@ -965,6 +965,47 @@ def build_world():
                                                        (src(RD + "WoodMetal/metal_sheet_0%d.opus" % (1 + i), -4, 0.9), 0.02),
                                                        (src(KI + "impact_plate_heavy_00%d.ogg" % (i + 1), -6, 0.8), 0.04)]
                                                       + [(src(KI + "impact_metal_light_00%d.ogg" % ((k + i) % 5), -10 - 2 * k, 1.1 + 0.08 * k), 0.12 + 0.07 * k + 0.02 * i) for k in range(5)]), -8)
+    # heat vision and frost breath (2026-11-23, Everything Left 884, nate: "add a heat ray vision ... and a frost breath"):
+    # recorded ahead of the powers (the missions lane wires the rows): the beam's held hum and sizzle, its start, the
+    # scorch where it lands; the breath's held icy rush, its start, a robot freezing solid and the ice shattering
+    n = int(2.0 * SR)
+    t = np.arange(n) / SR
+    trem = 1 + 0.18 * np.sin(2 * np.pi * 8 * t)  # 2 s: 16 whole wobbles, so the loop is seamless
+    hum = sum(np.sin(2 * np.pi * f * t) / (k + 1) for k, f in enumerate((110, 220, 330, 440, 660, 880))) * trem
+    pops = dsp.hp(dsp.noise(2.0), 2500) * (np.random.default_rng(7).random(n) < 0.004) * 6
+    sizzle = dsp.bp(dsp.noise(2.0), 3000, 9000) * 0.35 + dsp.lp(pops, 9000)
+    loop_clip("World", "heatBeam", place([(sat(hum * 0.5, 2.5), 0), (sizzle, 0),
+                                          (src(KS + "laser_large_002.ogg", -8, 0.5, d=2.0, fo=0.4), 0)]), -14)
+    for i in range(2):
+        add("World", "heatBeamStart_%d" % (i + 1), place([(src(KS + "laser_large_00%d.ogg" % (3 + i), 0, 0.7), 0),
+                                                          (thump(160, 60, 0.3, 0.1, 0.6, 2.4) * 0.6, 0),
+                                                          (whoosh(0.4, 3000, 600, 0.1) * 0.4, 0)]), -10)
+    for i in range(2):
+        add("World", "heatScorch_%d" % (i + 1), place([(src(KS + "explosion_crunch_00%d.ogg" % (1 + i), -4, 1.2), 0),
+                                                       (dsp.bp(dsp.noise(0.8), 2500, 8000) * dsp.env_exp(int(0.8 * SR), 0.25) * 0.5, 0.02)]), -12)
+    n = int(2.0 * SR)
+    t = np.arange(n) / SR
+    rush = dsp.bp(dsp.noise(2.0, "pink"), 700, 6000) * (0.85 + 0.15 * np.sin(2 * np.pi * 1.5 * t))
+    rng = np.random.default_rng(11)
+    glints = np.zeros(n)
+    for k in range(14):
+        b = bell(2600 + 1600 * rng.random(), 0.25, 0.08) * 0.12
+        at = int(rng.random() * (n - len(b)))
+        glints[at:at + len(b)] += b
+    loop_clip("World", "frostBreath", place([(rush, 0), (glints, 0)]), -15)
+    for i in range(2):
+        add("World", "frostBreathStart_%d" % (i + 1), place([(whoosh(0.7, 600, 5000, 0.25), 0),
+                                                             (src(KS + "force_field_00%d.ogg" % (2 + i), -6, 1.3, d=0.7, fo=0.3), 0.05),
+                                                             (bell(2349 + 200 * i, 0.6, 0.2) * 0.25, 0.1)]), -12)
+    for i in range(2):
+        cracks = place([(dsp.hp(dsp.noise(0.01), 3000) * 0.8, 0.03 * k ** 1.3 + 0.01 * i) for k in range(12)])
+        add("World", "freezeSolid_%d" % (i + 1), place([(cracks, 0), (src(KI + "impact_glass_light_00%d.ogg" % (1 + i), -6, 1.4), 0.3),
+                                                        (bell(1760 + 300 * i, 0.9, 0.3) * 0.35, 0.3)]), -12)
+    for i in range(3):
+        add("World", "iceShatter_%d" % (i + 1), place([(src(RD + "BreakingFalling/bfh1_glass_breaking_0%d.opus" % (1 + i), 0, 1.15), 0),
+                                                       (thump(120, 50, 0.3, 0.1, 0.8, 2.4) * 0.6, 0),
+                                                       (src(KI + "impact_glass_heavy_00%d.ogg" % i, -4, 1.2), 0.01),
+                                                       (bell(3136, 0.5, 0.15) * 0.2, 0.03)]), -9)
     add("World", "takedown", place([(thump(95, 38, 0.5, 0.15, 0.7, 2.6), 0), (src(KI + "impact_punch_heavy_000.ogg", 0, 0.9), 0),
                                     (src(KI + "impact_metal_heavy_002.ogg", -6, 0.8), 0.04), (src(sw(3), -6, 1.2), 0)]), -10)
     add("World", "cloak", place([(whoosh(0.8, 4000, 600, 0.3, kind="pink") * 0.5, 0), (src(KS + "force_field_001.ogg", -6, 1.4, d=0.8, fo=0.4), 0),

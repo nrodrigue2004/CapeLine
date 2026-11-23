@@ -2002,23 +2002,88 @@
    0.9,
    false
   ],
-  "takedown": [
+  "heatBeam": [
    108.6551,
+   1.6,
+   true
+  ],
+  "heatBeamStart_1": [
+   110.5051,
+   0.7022,
+   false
+  ],
+  "heatBeamStart_2": [
+   111.4573,
+   0.7331,
+   false
+  ],
+  "heatScorch_1": [
+   112.4403,
+   1.1307,
+   false
+  ],
+  "heatScorch_2": [
+   113.821,
+   1.0465,
+   false
+  ],
+  "frostBreath": [
+   115.1175,
+   1.6,
+   true
+  ],
+  "frostBreathStart_1": [
+   116.9675,
+   0.6773,
+   false
+  ],
+  "frostBreathStart_2": [
+   117.8948,
+   0.6793,
+   false
+  ],
+  "freezeSolid_1": [
+   118.824,
+   1.2,
+   false
+  ],
+  "freezeSolid_2": [
+   120.274,
+   1.192,
+   false
+  ],
+  "iceShatter_1": [
+   121.716,
+   0.55,
+   false
+  ],
+  "iceShatter_2": [
+   122.516,
+   0.53,
+   false
+  ],
+  "iceShatter_3": [
+   123.296,
+   0.5615,
+   false
+  ],
+  "takedown": [
+   124.1075,
    0.575,
    false
   ],
   "cloak": [
-   109.4801,
-   1.0837,
+   124.9325,
+   1.1172,
    false
   ],
   "ghostRun": [
-   110.8139,
-   2.5975,
+   126.2997,
+   2.6586,
    false
   ],
   "rageFull": [
-   113.6614,
+   129.2083,
    2.0173,
    false
   ]
