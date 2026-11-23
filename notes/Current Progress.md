@@ -2,7 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
-- 2026-11-23 playtest-gaps79 (missions lane): polish pass (20 fixes, notes/Polish Pass.md), PvP ring border grace, Lane B Bounty Hunter job and creator polish. Full suite 2,051,759 passed. Next free gaps80.
+- 2026-11-23 playtest-gaps80 (missions lane): polish pass 2 (21 fixes: drops, pity, spawns, respawn, PvP zones, travel), Lane B mocap walks, emotes, voices, crowd, level banner. Full suite 2,056,376 passed. Next free gaps81.
 - 2026-11-23 polish lane, second pass: 21 rough edges in the open world, PvP zones, Downed and travel, no new features: squads never spawn inside heroes, no sites in PvP zones, boss pity waits for its gate, 30% incident drops below level 10, a fall out of the world lands at a safehouse, Downed members stand up for scenes, Drone Sweeps always finish, boss timer refreshes. notes/Polish Pass.md, tests/polish_pass2_test.luau. Studio 1782-1797.
 - 2026-11-23 playtest-gaps78 (missions lane): console support, every mission character in its cutscene, 5 big PvP zones clear of quests, Lane B fewer popups. Suite fails fixed and re-run. Next free gaps79.
 - 2026-11-23 polish lane (nate: "it just lacks so much polish"): 20 rough edges fixed in robots, bosses, missions, movement, and lock-on, no new features: robots flinch and wait their turn, biters stay at your edge, no lap spawns, 1 s+ boss telegraphs cleared at phase breaks, stamina in every mode, a steady soft lock, revive grace, step markers. notes/Polish Pass.md, tests/polish_pass_test.luau. Studio 1750-1765.

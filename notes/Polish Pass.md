@@ -67,4 +67,4 @@ Same why, the missions lane's areas the first pass did not cover: the open-world
 
 Checked and fine (no change): hero ids are user ids, so a boss contribution and the PvP anti-farming ledger already survive a rejoin; Downed heroes are already out of boss targeting and hold rings; event and incident pay double-pay guards (complete() removes the run first); every prompt touched here is a ProximityPrompt or a button (touch works).
 
-Found, left to Lane B (HUD toasts): a multi-level jump (a boss reward at level 3) shows only the final level's unlocks on the level-up banner (Toasts and GuideClient read `Progress.unlockAt` of the new level only), so Skill slot 3 and Move training at level 5 can go unannounced.
+Found, FIXED by Lane B (lane-b-levels d35b824e: one banner lists every unlock since `from`): a multi-level jump (a boss reward at level 3) shows only the final level's unlocks on the level-up banner (Toasts and GuideClient read `Progress.unlockAt` of the new level only), so Skill slot 3 and Move training at level 5 can go unannounced.
