@@ -987,94 +987,49 @@ local Audio = {
 			),
 		},
 		-- the original eleven paths' supers (the distinctness pass, 2026-11-21): each its own sound, a boom that
-		-- ducks the city for its big beat. PLACEHOLDER SOUND: another recording at its own pitch until mixed.
+		-- ducks the city for its big beat; each its own recording since 2026-11-23 ("S_<super>", EL 888).
 		ThunderDrop = { -- the thunderclap
 			super = s(
 				"action_jump_land.mp3",
 				0.75,
 				0.38,
-				{ range = 260, clip = "grenadeBoom", clipPitch = 0.38, boom = true }
+				{ range = 260, clip = "S_ThunderDrop", boom = true }
 			),
 		},
 		BlizzardDome = { -- the ice cracking shut
-			super = s(
-				"clickfast.wav",
-				0.75,
-				0.42,
-				{ range = 260, clip = "shatter", clipPitch = 0.42, boom = true }
-			),
+			super = s("clickfast.wav", 0.75, 0.42, { range = 260, clip = "S_BlizzardDome", boom = true }),
 		},
 		Sunfall = { -- the sun's roar
-			super = s(
-				"action_jump_land.mp3",
-				0.75,
-				0.78,
-				{ range = 260, clip = "Fire_super", clipPitch = 0.78, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.75, 0.78, { range = 260, clip = "S_Sunfall", boom = true }),
 		},
 		Overgrowth = { -- the ground splitting
 			super = s(
 				"action_jump_land.mp3",
 				0.75,
 				0.62,
-				{ range = 260, clip = "Earth_super", clipPitch = 0.62, boom = true }
+				{ range = 260, clip = "S_Overgrowth", boom = true }
 			),
 		},
 		Tsunami = { -- the wave breaking
-			super = s(
-				"impact_water.mp3",
-				0.75,
-				0.62,
-				{ range = 260, clip = "Tide_super", clipPitch = 0.62, boom = true }
-			),
+			super = s("impact_water.mp3", 0.75, 0.62, { range = 260, clip = "S_Tsunami", boom = true }),
 		},
 		MeteorLeap = { -- the meteor landing
-			super = s(
-				"action_jump_land.mp3",
-				0.75,
-				0.4,
-				{ range = 260, clip = "heavy", clipPitch = 0.4, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.75, 0.4, { range = 260, clip = "S_MeteorLeap", boom = true }),
 		},
 		HeavenfallBeam = { -- the beam from the sky
-			super = s(
-				"swoosh.wav",
-				0.75,
-				0.84,
-				{ range = 260, clip = "Martial_super", clipPitch = 0.84, boom = true }
-			),
+			super = s("swoosh.wav", 0.75, 0.84, { range = 260, clip = "S_HeavenfallBeam", boom = true }),
 		},
 		SiegeMode = { -- the plates locking down
-			super = s(
-				"action_jump_land.mp3",
-				0.75,
-				0.36,
-				{ range = 260, clip = "clank", clipPitch = 0.36, boom = true }
-			),
+			super = s("action_jump_land.mp3", 0.75, 0.36, { range = 260, clip = "S_SiegeMode", boom = true }),
 		},
 		PsychicStorm = { -- the storm's hum
-			super = s(
-				"swoosh.wav",
-				0.75,
-				0.7,
-				{ range = 260, clip = "Mind_super", clipPitch = 0.7, boom = true }
-			),
+			super = s("swoosh.wav", 0.75, 0.7, { range = 260, clip = "S_PsychicStorm", boom = true }),
 		},
 		Dawnburst = { -- the dawn's swell
-			super = s(
-				"swoosh.wav",
-				0.75,
-				0.8,
-				{ range = 260, clip = "Light_super", clipPitch = 0.8, boom = true }
-			),
+			super = s("swoosh.wav", 0.75, 0.8, { range = 260, clip = "S_Dawnburst", boom = true }),
 		},
 		HeavenSplitter = { -- the cut through the sky
-			super = s(
-				"swoosh.wav",
-				0.75,
-				0.74,
-				{ range = 260, clip = "Blade_super", clipPitch = 0.74, boom = true }
-			),
+			super = s("swoosh.wav", 0.75, 0.74, { range = 260, clip = "S_HeavenSplitter", boom = true }),
 		},
 	},
 

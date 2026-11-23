@@ -863,6 +863,58 @@ def build_world():
         add("World", "thunderNear_%d" % (i + 1), reverb(place([(crack, 0), (tear * 0.6, 0.01), (thump(55, 24, 1.2, 0.4, 1.0, 3.0), 0.02),
                                                               (src(KS + "low_frequency_explosion_00%d.ogg" % i, -4, 0.6), 0.03),
                                                               (roll(5.0, 300, 7) * 0.9, 0.25)]), 2.0, 0.3, lowcut=2500), -8, max_len=6.0)
+    # the original eleven paths' supers, each its own recording (2026-11-23, EL 888, handed over by the missions lane;
+    # were other clips pitched down, PLACEHOLDER SOUND): Config.Audio.moves[<super>].super plays "S_<super>"
+    B = RD + "Bang/"
+
+    def swell(dur, lo, hi, kind="pink"):
+        n = int(dur * SR)
+        return dsp.bp(dsp.noise(dur, kind), lo, hi) * (np.arange(n) / n) ** 2
+
+    def boom(g=0.0):
+        return place([(thump(55, 22, 1.3, 0.45, 1.0, 3.0), 0), (src(KS + "low_frequency_explosion_001.ogg", -2 + g, 0.8), 0)])
+
+    sup = {}
+    crack = dsp.hp(dsp.noise(0.25), 1800) * dsp.env_exp(int(0.25 * SR), 0.05)
+    sup["ThunderDrop"] = reverb(place([(swell(0.8, 200, 2000) * 0.5, 0), (crack, 0.8), (boom(), 0.8),
+                                       (src(KS + "laser_large_001.ogg", -6, 0.5), 0.78), (roll(3.5, 260, 5) * 0.9, 1.0)]), 1.8, 0.3)
+    sup["BlizzardDome"] = reverb(place([(swell(0.9, 2000, 9000, "white") * 0.4, 0)]
+                                       + [(src(KI + "impact_glass_light_00%d.ogg" % (k % 5), -10, 0.8 + 0.1 * k), 0.08 * k) for k in range(10)]
+                                       + [(src(RD + "BreakingFalling/bfh1_glass_breaking_04.opus", 0, 0.8), 0.9), (boom(-2), 0.9),
+                                          (bell(1568, 1.6, 0.6) * 0.3, 0.92), (bell(2349, 1.6, 0.6) * 0.25, 0.95)]), 1.6, 0.35)
+    sup["Sunfall"] = reverb(place([(swell(1.0, 150, 1500, "brown") * 0.8, 0), (src(KS + "thruster_fire_001.ogg", 0, 0.6, d=1.6, fo=0.5), 0.2),
+                                   (boom(1), 1.0), (src(B + "cannon_02.opus", -2, 0.7), 1.0),
+                                   (dsp.bp(dsp.noise(1.5), 800, 5000) * dsp.env_exp(int(1.5 * SR), 0.5) * 0.4, 1.05)]), 1.4, 0.3)
+    sup["Overgrowth"] = place([(rumble(2.4, 120, 0.3, 1.2), 0), (src(RD + "WoodMetal/wood_cracking_01.opus", -2, 0.7), 0.1),
+                               (src(RD + "BreakingFalling/bfh1_rock_breaking_02.opus", 0, 0.7), 0.5), (boom(), 0.55),
+                               (src(RD + "BreakingFalling/bfh1_rock_falling_03.opus", -4, 0.8), 0.8),
+                               (src(RD + "WoodMetal/wood_cracking_02.opus", -6, 0.9), 1.0)])
+    sup["Tsunami"] = reverb(place([(swell(1.4, 200, 3000) * 0.7, 0), (src(RD + "WaterSplashSlime/loop_water_03.opus", -4, 0.7, d=1.5, fo=0.4), 0),
+                                   (src(RD + "WaterSplashSlime/splash_09.opus", 0, 0.6), 1.3), (src(RD + "WaterSplashSlime/splash_12.opus", -2, 0.55), 1.35),
+                                   (boom(-3), 1.3), (lp(dsp.noise(1.8, "pink"), 2500) * dsp.env_exp(int(1.8 * SR), 0.6) * 0.5, 1.4)]), 1.2, 0.25)
+    n = int(1.1 * SR)
+    tt = np.arange(n) / SR
+    whistle = np.sin(2 * np.pi * np.cumsum(2400 - 1700 * (tt / 1.1)) / SR) * (tt / 1.1) * 0.25
+    sup["MeteorLeap"] = place([(whistle, 0), (swell(1.1, 300, 3000) * 0.5, 0), (boom(2), 1.1), (src(B + "cannon_04.opus", 0, 0.6), 1.1),
+                               (src(RD + "BreakingFalling/bfh1_rock_falling_02.opus", -4, 0.8), 1.3), (rumble(2.0, 110, 0.05, 1.0) * 0.8, 1.1)])
+    sup["HeavenfallBeam"] = reverb(place([(chord([523, 659, 784, 1047], 1.6, 0.9, 0.08) * 0.35, 0), (swell(1.1, 1500, 8000, "white") * 0.3, 0),
+                                          (src(KS + "laser_large_004.ogg", 0, 0.55, d=1.4, fo=0.5), 1.0), (boom(), 1.05),
+                                          (bell(2093, 1.8, 0.7) * 0.3, 1.05)]), 2.0, 0.35)
+    sup["SiegeMode"] = place([(src(KI + "impact_metal_heavy_00%d.ogg" % k, -2, 0.6), 0.28 * k) for k in range(3)]
+                             + [(src(KS + "force_field_000.ogg", -8, 0.6, d=0.8, fo=0.3), 0.2), (dsp.bp(dsp.noise(0.5), 3000, 9000) * dsp.env_exp(int(0.5 * SR), 0.2) * 0.4, 0.84),
+                                (boom(), 0.86), (src(RD + "WoodMetal/metal_sheet_06.opus", -4, 0.6), 0.9)])
+    m = int(1.2 * SR)
+    tm = np.arange(m) / SR
+    warble = np.sin(2 * np.pi * (220 + 60 * np.sin(2 * np.pi * 6 * tm)) * tm) * (tm / 1.2) ** 1.5 * 0.4
+    sup["PsychicStorm"] = reverb(place([(warble, 0), (swell(1.2, 400, 4000) * 0.4, 0), (boom(-2), 1.2),
+                                        (bell(1245, 1.4, 0.5) * 0.3, 1.2), (bell(1661, 1.4, 0.5) * 0.25, 1.25), (roll(2.5, 400, 4) * 0.5, 1.3)]), 2.2, 0.4)
+    sup["Dawnburst"] = reverb(place([(chord([392, 494, 587, 784], 1.6, 0.9, 0.1) * 0.35, 0), (swell(1.0, 2000, 9000, "white") * 0.25, 0.2),
+                                     (boom(-2), 1.1), (bell(1568, 1.8, 0.7) * 0.35, 1.1), (bell(2349, 1.8, 0.7) * 0.3, 1.18), (bell(3136, 1.8, 0.7) * 0.25, 1.26)]), 2.0, 0.4)
+    sup["HeavenSplitter"] = reverb(place([(swell(0.7, 1000, 6000) * 0.4, 0), (whoosh(0.6, 400, 6000, 0.7), 0.4),
+                                          (src(RD + "WoodMetal/metal_hit_05.opus", 0, 0.8), 0.8), (bell(3520, 2.0, 0.8) * 0.3, 0.8),
+                                          (crack * 0.8, 0.8), (boom(-1), 0.82), (lp(dsp.noise(1.2, "pink"), 3000) * dsp.env_exp(int(1.2 * SR), 0.4) * 0.4, 0.85)]), 1.8, 0.3)
+    for name, y in sup.items():
+        add("World", "S_" + name, y, -7, max_len=4.5)
     # cinematic movement (EL 842 and 849-852, 2026-11-23, the missions lane's asks): a close pass by a building at
     # speed (a short doppler whoosh-by, 3 variants), the superhero landing from a big fall (a heavy ground thump,
     # rumble and grit, longer than land_) and a skill's wind-up (a rising suck-in of air before the cast)
