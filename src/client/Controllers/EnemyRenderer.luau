@@ -2256,7 +2256,7 @@ local function pieces(body: Body, dir: Vector3)
 		local src = body.rig.parts[name]
 		if src and src:IsA("BasePart") and src.Transparency < 1 then
 			made += 1
-			local p = src:Clone()
+			local p = MeshFix.clone(src)
 			for _, c in p:GetChildren() do
 				if not KEEP_CHILD[c.ClassName] then
 					c:Destroy()

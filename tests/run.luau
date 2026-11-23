@@ -12028,9 +12028,11 @@ test("Weighty hits: flash, sound, sparks, knockback, shake and freeze on every h
 	check(string.find(cc, "EnemyRenderer.impact(", 1, true) ~= nil, "the robot freezes and recoils")
 	check(string.find(cc, "CombatFx.hitSparks(", 1, true) ~= nil, "sparks spray out")
 	check(string.find(cc, "IMPACT.heavy else IMPACT.hit", 1, true) ~= nil, "the thud plays")
-	check(string.find(cc, "W.shakeHeavy else W.shake", 1, true) ~= nil, "the camera shakes")
+	-- (EL 839) the shake comes from Shared.HitFeel by the hit's class
+	check(string.find(cc, "HitFeel.shake(FEEL, feel)", 1, true) ~= nil, "the camera shakes")
 	check(
-		string.find(cc, "not CameraController.reduceMotion", 1, true) ~= nil,
+		string.find(cc, "HitFeel.stop(FEEL, blow, stopBucket, now0, CameraController.reduceMotion)", 1, true)
+			~= nil,
 		"reduce flashing turns off the freeze"
 	)
 end)
@@ -12760,7 +12762,12 @@ do
 		check(string.find(cb, "CameraController.push()", 1, true) ~= nil, "heavy hits push")
 		check(string.find(cb, "CameraController.orbit(", 1, true) ~= nil, "supers orbit")
 		check(
-			string.find(cb, "not CameraController.reduceMotion", 1, true) ~= nil,
+			string.find(
+				cb,
+				"HitFeel.stop(FEEL, blow, stopBucket, now0, CameraController.reduceMotion)",
+				1,
+				true
+			) ~= nil,
 			"the hit freeze still obeys RF"
 		)
 		local fin = src["src/client/Fx/FinisherFx.luau"]
