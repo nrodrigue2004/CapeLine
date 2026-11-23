@@ -679,6 +679,20 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 				if row and row.slot == "super" then "super" elseif anyCrit then "crit" else "heavy",
 				h1p
 			)
+			-- chips fly off the robots it hit, away from you (EnemyRenderer.metalOf: robots only)
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			for i = 1, math.min(3, #hits) do
+				local id = hits[i][1]
+				local metal = EnemyRenderer.metalOf(id)
+				local at = EnemyRenderer.position(id)
+				if metal and at then
+					CombatFx.chips(
+						at + Vector3.new(0, 1, 0),
+						if hrp then at - hrp.Position else Vector3.yAxis,
+						metal
+					)
+				end
+			end
 		end
 		if not tick and (anyCrit or (row and row.slot == "super")) then
 			local h1 = hits[1]

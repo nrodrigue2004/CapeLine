@@ -86,6 +86,8 @@ return {
 	hitFlash = 0.1, -- the robot turns white this long on a hit (was 0.08; weighty hits)
 	numbers = { rise = 3, life = 0.8, critScale = 1.5 },
 	enemyDeath = { parts = 6, life = 2 },
+	-- a big blow's chips off each robot it hits (CombatFx.chips; up to 3 robots a blow)
+	enemyChips = { parts = 4, life = 1.2, speed = 45 },
 	-- a robot shot's streak (list-combat 2026-11-20): a camera-facing Trail in the energy strip texture behind the
 	-- pellet, `trail` wide and `life` seconds long, so a shot reads as a streak you can see coming
 	shot = {

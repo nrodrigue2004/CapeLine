@@ -2329,6 +2329,12 @@ function EnemyRenderer.position(id: number): Vector3?
 	return body and body.pos
 end
 
+-- A live robot's metal tint (its chips on a big hit), nil for creatures or a gone body
+function EnemyRenderer.metalOf(id: number): Color3?
+	local body = live[id]
+	return if body and not body.creature then body.metal else nil
+end
+
 -- A famous fake's or an evil twin's power path (its attacks take that path's look), else nil; and, for a twin,
 -- the player it copies (their effect tint)
 function EnemyRenderer.pathOf(id: number): (string?, number?)
