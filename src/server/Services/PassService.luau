@@ -33,6 +33,7 @@ local EnemyService = require(script.Parent.EnemyService)
 local HeroService = require(script.Parent.HeroService)
 local IncidentService = require(script.Parent.IncidentService)
 local MissionService = require(script.Parent.MissionService)
+local PlotService = require(script.Parent.PlotService) -- EL 487: the weekly villain plot counts the same keys
 local TaskForceService = require(script.Parent.TaskForceService)
 
 local PassService = {}
@@ -136,6 +137,7 @@ end
 
 -- Count towards this week's episode steps
 function PassService.count(player: Player, key: string, n: number?)
+	PlotService.count(player, key, n)
 	local profile = DataService.get(player)
 	if not profile then
 		return

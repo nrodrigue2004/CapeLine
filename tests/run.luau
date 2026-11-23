@@ -23589,7 +23589,9 @@ end);
 -- the Energy path (the Elemental's ninth, 2026-11-21): ONLY="Energy path"
 (require :: any)("./energy_test")({ test = test, check = check, Config = Config });
 -- the city's hangouts (Everything Left 737, 2026-11-22): ONLY="Hangouts"
-(require :: any)("./hangout_test")({ test = test, check = check, Config = Config })
+(require :: any)("./hangout_test")({ test = test, check = check, Config = Config });
+-- the weekly villain plot (Everything Left 487, 2026-11-23): ONLY="Villain plot"
+(require :: any)("./plot_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

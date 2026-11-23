@@ -268,6 +268,45 @@ local function drawEpisode(d: { [string]: any })
 	if ep.done then
 		line("EPISODE DONE! See you next week.", 24, 16, Kit.color.gold, Kit.font)
 	end
+	-- the weekly villain plot on this server (Everything Left 487, Server.PlotService's Workspace attributes)
+	local plotId = workspace:GetAttribute("Plot")
+	local plot
+	for _, row in Config.Plots.plots do
+		if row.id == plotId then
+			plot = row
+		end
+	end
+	if plot then
+		local villain = State.hero.side == "villain"
+		local P = Config.Plots
+		local meter = tonumber(workspace:GetAttribute("PlotMeter")) or 0
+		local rest = tonumber(workspace:GetAttribute("PlotRest")) or 0
+		line("THE SYNDICATE'S PLOT: " .. plot.name, 26, 18, Color3.fromRGB(255, 110, 90), Kit.font)
+		line(if villain then plot.villainText else plot.heroText, 20, 13, Kit.color.paper)
+		local pct = math.floor(math.abs(meter) / P.goal * 100 + 0.5)
+		line(
+			if rest > os.time()
+				then string.format("Next try in %d s", rest - os.time())
+				elseif meter >= 0 then string.format("%d%% of the way to pulled off", pct)
+				else string.format("%d%% of the way to foiled", pct),
+			20,
+			14,
+			if meter >= 0 then Color3.fromRGB(255, 150, 120) else Color3.fromRGB(140, 200, 255)
+		)
+		line(
+			string.format(
+				"Rounds this week: Syndicate %s, heroes %s. %s",
+				string.match(tostring(workspace:GetAttribute("PlotRounds") or "0-0"), "^(%d+)") or "0",
+				string.match(tostring(workspace:GetAttribute("PlotRounds") or "0-0"), "%-(%d+)$") or "0",
+				if villain
+					then "Villain incidents and contracts push it on; its own jobs count triple."
+					else "Hero incidents, contracts and rescues push it back; its own jobs count triple."
+			),
+			34,
+			12,
+			Kit.color.muted
+		)
+	end
 	button("REPLAY THE INTRO", Kit.color.paper, function()
 		PassHud.intro(true)
 	end)

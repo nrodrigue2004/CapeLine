@@ -481,6 +481,63 @@ function Toasts.show(data: { [string]: any })
 		end
 		return
 	end
+	if id == "plot" then
+		-- the weekly villain plot (Everything Left 487, Server.PlotService): a mark crossed, a round's end, a new round
+		local plot
+		for _, row in Config.Plots.plots do
+			if row.id == data.plot then
+				plot = row
+			end
+		end
+		if not plot then
+			return
+		end
+		local villain = State.hero and State.hero.side == "villain"
+		local k = data.kind
+		if k == "mark" then
+			local pct = math.floor((tonumber(data.share) or 0) * 100 + 0.5)
+			if data.side == "villain" then
+				push(
+					string.format(
+						"SYNDICATE PLOT %s: %d%% DONE%s",
+						plot.name,
+						pct,
+						if villain then "" else "! Push it back"
+					),
+					Color3.fromRGB(255, 110, 90)
+				)
+			else
+				push(
+					string.format(
+						"PLOT %s: %d%% FOILED%s",
+						plot.name,
+						pct,
+						if villain then "! The heroes are winning" else ""
+					),
+					Color3.fromRGB(110, 190, 255)
+				)
+			end
+		elseif k == "end" then
+			local mine = (data.winner == "villain") == (villain == true)
+			push(
+				if data.winner == "villain"
+					then string.format("THE SYNDICATE PULLED OFF %s!", plot.name)
+					else string.format("%s FOILED!", plot.name),
+				if mine then Kit.color.gold else Color3.fromRGB(255, 170, 60),
+				true,
+				4
+			)
+			if mine then
+				push(
+					string.format("+%s Renown for everyone who pushed", Kit.comma(tonumber(data.renown) or 0)),
+					Kit.color.gold
+				)
+			end
+		elseif k == "start" then
+			push(string.format("The Syndicate tries %s again", plot.name), Kit.color.paper)
+		end
+		return
+	end
 	if id == "friendHere" then
 		-- the friend boost (spec: Social table "+10% Renown per friend in the server, max +30%")
 		if data.name then
