@@ -146,4 +146,15 @@ return function(T: any)
 		local fx = fs.readFile("src/client/Fx/WeatherFx.luau")
 		check(string.find(fx, "WetStreets.step(", 1, true) ~= nil, "WeatherFx runs it")
 	end)
+
+	test("Skybox: street lamps light the pavement at night, none on Low", function()
+		local L = Config.Life.lamps
+		check(L.count.low == 0 and L.count.medium > 0 and L.count.high >= L.count.medium, "counts by preset")
+		check(L.from > 17 and L.to < 7, "dusk to dawn")
+		local src = fs.readFile("src/client/Fx/LampGlow.luau")
+		check(string.find(src, "s.Shadows = false", 1, true) ~= nil, "no shadow cost")
+		check(string.find(src, 'CityProps.nearBuilt("StreetLamp"', 1, true) ~= nil, "the nearest built lamps")
+		local init = fs.readFile("src/client/init.client.luau")
+		check(string.find(init, "LampGlow.init()", 1, true) ~= nil, "started")
+	end)
 end
