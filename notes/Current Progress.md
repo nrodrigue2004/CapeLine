@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-11-22 missions lane (Everything Left 356, 357, 487, 501's helper): talk between servers (MessagingService rosters and far news, the boss alert), JOIN a friend in another server from the squad panel (TeleportToPlaceInstance, confirm card, the comic teleport card, retries; private and reserved servers respected), the party teleport helper with place ids in Config.Places, and Update 2's weekly villain plot (6 DRAFT schemes seeded by week, the tilt on incidents and events, a city-wide Vigil vs Syndicate bar shared through MemoryStore, stage rewards, Journal REP card, tracker row, news). Studio 1360-1377.
 - 2026-11-22 missions lane sweep (Everything Left): evil twin parity (695: its hero's pick, weapon and height, telegraphed gap closers), player bounties (358, 491), each episode's own op as step 4 (341), the side quest creatures' clips and dressed villains drawn by their dress (217), richer boss counter poses (211); the rest of the lane's entries checked stale (Decisions). Studio 1450-1464.
 - 2026-11-22 missions lane (Everything Left 303, 307): Act 2 missions 3-6 (The Archive, The Old Grounds, Confession, Stolen Light): June's comic pages, the hologram replay, 3 scripted boss-lite fights, choices 9-12, the act2 ending. Studio 1310-1333.
 - 2026-11-22 playtest-gaps50: gaps48 (Lane B) and gaps49 (missions lane) merged, nothing new; check both lists (1241-1247, 1220, 1260-1305).

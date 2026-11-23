@@ -255,6 +255,8 @@ local IMPORTANT = {
 	eventDone = true,
 	sqDone = true,
 	episodeDone = true,
+	plotPaid = true,
+	linkFailed = true,
 	collectSet = true,
 	accolade = true,
 	fameRank = true,
@@ -971,6 +973,42 @@ function Toasts.show(data: { [string]: any })
 			Kit.color.gold,
 			true
 		)
+	elseif id == "plotPaid" then
+		-- Everything Left 487: the weekly villain plot paid (this week's claim, or last week's leftovers)
+		local PT = Config.Plots.text
+		push(
+			string.format(
+				if data.last then PT.lastWeek else PT.paid,
+				Kit.comma(data.credits or 0),
+				Kit.comma(data.renown or 0)
+			),
+			Kit.color.gold,
+			true
+		)
+	elseif id == "plotOwed" then
+		push("Weekly plot reward ready: CLAIM it in the Journal (REP)", Kit.color.gold)
+	elseif id == "plotStage" then
+		local plot
+		for _, p in Config.Plots.plots do
+			if p.num == data.num then
+				plot = p
+			end
+		end
+		if plot then
+			push(
+				string.format("%s: VIGIL STAGE %d, SYNDICATE STAGE %d", plot.name, data.v or 0, data.s or 0),
+				Kit.color.gold
+			)
+		end
+	elseif id == "linkArrived" or id == "linkFriendArrived" then
+		-- Everything Left 357: a join from another server (Roblox display names only)
+		local ST = Config.Servers.text
+		push(
+			string.format(if id == "linkArrived" then ST.arrived else ST.friendArrived, data.name or "?"),
+			Kit.color.gold
+		)
+	elseif id == "linkFailed" then
+		push(data.text or Config.Servers.text.why.failed, Kit.color.paper)
 	elseif id == "contestWait" then
 		push("Watch every contestant before you vote", Kit.color.muted)
 	elseif id == "saveDown" then

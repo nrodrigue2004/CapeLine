@@ -490,6 +490,20 @@ local Remotes: { [string]: RemoteDef } = {
 	PromoGroup = { dir = "C2S", schema = {}, rate = 0.2, burst = 2 },
 	PromoState = { dir = "S2C" },
 	PromoResult = { dir = "S2C" },
+	-- Everything Left 356, 357: other servers (ServerLink, TeleportHub). LinkOpen: ask for the friends in other
+	-- servers (the squad panel); LinkJoin: kind (1 a friend: their user id; 2 a boss alert: its ticket) after the
+	-- confirm card. LinkFriends ({ on, list = { u, name, state, count, max } }), LinkAlert ({ boss, ticket, life })
+	-- and LinkTeleport ({ state = "going" | "retry" | "failed" | "arrived", ... }): S2C. Only numbers go up.
+	LinkOpen = { dir = "C2S", schema = {}, rate = 0.5, burst = 3 },
+	LinkJoin = { dir = "C2S", schema = { n(1, 2), n(1, 2 ^ 52) }, rate = 0.5, burst = 2 },
+	LinkFriends = { dir = "S2C" },
+	LinkAlert = { dir = "S2C" },
+	LinkTeleport = { dir = "S2C" },
+	-- Everything Left 487: the weekly villain plot (PlotService). PlotOpen: ask for the bar; PlotClaim: take what
+	-- is owed (the server decides). PlotState: the bar, your points and what is owed (S2C).
+	PlotOpen = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
+	PlotClaim = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
+	PlotState = { dir = "S2C" },
 }
 
 return Remotes

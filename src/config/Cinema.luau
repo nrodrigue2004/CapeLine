@@ -1211,7 +1211,15 @@ return {
 			-- WP5: a Suspicious Hero's mask cracked in the street (no flash: it is everyday news; drafts)
 			fakeVigil = "%s UNMASKS A FAKE HERO: IT WAS A ROBOT ALL ALONG",
 			fakeSyndicate = "PANIC IN THE STREETS: %s CRACKS A HERO'S FACE AND FINDS METAL",
+			-- Everything Left 487, the weekly villain plot (%t: the plot's headline, its name and a stage, or the bar)
+			plotStart = "THIS WEEK: %t",
+			plotVigil = "THE VIGIL PUSHES BACK %t",
+			plotSyndicate = "THE SYNDICATE CASHES IN ON %t",
+			plotNow = "WEEKLY PLOT: %t",
 		},
+		-- Everything Left 356: a fact from another server starts with this (DRAFT)
+		farPrefix = "ELSEWHERE IN BRIGHTHARBOR: ",
+		farTemplates = { boss = "ELSEWHERE IN BRIGHTHARBOR: %t LANDS. HEROES AND VILLAINS ON THE WAY" },
 		-- these also flash on every HUD (toast + corner TV)
 		flash = { boss = true, unmask = true, double = true, sideStart = true },
 		-- the corner TV: a flash plays this long; any other new fact shows on its ticker for `fact` s; with nothing

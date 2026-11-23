@@ -29,6 +29,7 @@ return {
 			"Data",
 			"Net",
 			"Places",
+			"Servers",
 			"Safety",
 			"Shop",
 			"Pass",

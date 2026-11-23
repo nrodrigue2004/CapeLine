@@ -342,6 +342,10 @@ function ProfileSchema.default(): { [string]: any }
 		-- WP10: the group-join piece (group = 1 once paid) and the creator codes claimed ([CODE] = UTC day),
 		-- account-wide (Shared.PromoRules); added 2026-11-18 without a version bump (repair fills and cleans it)
 		promo = { group = 0, codes = {} },
+		-- Everything Left 487 (2026-11-22, no version bump: repair fills and cleans it): the weekly villain plot
+		-- (Shared.PlotRules): week, your points on each side (v Vigil, s Syndicate), got = effort paid bits, the
+		-- stages each side reached while you played (vSeen, sSeen) and the stages paid (vPaid, sPaid)
+		plot = { week = 0, v = 0, s = 0, got = 0, vSeen = 0, sSeen = 0, vPaid = 0, sPaid = 0 },
 		-- side-content (save v14, 2026-11-19): the lore pages read on this account (Config.Lore bits - 1, Shared.LorePlan)
 		lore = words(2),
 	}
@@ -1060,6 +1064,14 @@ local function repair(p: any): any
 		played = num(fu.played, 0, 2 ^ 40, 0),
 	}
 	p.promo = PromoRules.clean(p.promo) -- WP10 (server only, never in the client view)
+	local pl = p.plot
+	pl.week = num(pl.week, 0, 2 ^ 31, 0)
+	pl.v = num(pl.v, 0, 2 ^ 31, 0)
+	pl.s = num(pl.s, 0, 2 ^ 31, 0)
+	pl.got = num(pl.got, 0, 3, 0)
+	for _, k in { "vSeen", "sSeen", "vPaid", "sPaid" } do
+		pl[k] = num(pl[k], 0, 9, 0)
+	end
 	p.version = ProfileSchema.VERSION
 	return p
 end

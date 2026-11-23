@@ -7,7 +7,8 @@
 --   its locked "Act 2: coming soon" row: no missions, names or story text.
 -- * QUESTS: the side quest chains (lore step 10) by layer: who gives them and where, the step, ACCEPT, RESUME,
 --   HOLD (abandon: the chain waits at its step) and the lock reason (level, a mission, another chain).
--- * REP: Vigil Trust, Syndicate Fear and City Reputation with their rank (ranks at 100, 300, 600, 1,000, 1,500).
+-- * REP: Vigil Trust, Syndicate Fear and City Reputation with their rank (ranks at 100, 300, 600, 1,000, 1,500),
+--   under the week's villain plot (Everything Left 487, Ui.PlotHud): the city-wide bar, your points, CLAIM.
 -- * PERKS: the story perks unlocked by choices (the Echo Drone).
 -- * LORE: the lore pages (side-content, LoreClient's drawInto): each district's pages read, tap one to read it again.
 -- * ROGUES: the Rogues File (Ui.RoguesPage): every robot, famous fake, side quest villain and world boss,
@@ -35,6 +36,7 @@ local BadgeHud = require(script.Parent.BadgeHud)
 local MentorHud = require(script.Parent.MentorHud)
 local NemesisHud = require(script.Parent.NemesisHud)
 local LoreClient = require(script.Parent.Parent.Controllers.LoreClient)
+local PlotHud = require(script.Parent.PlotHud) -- Everything Left 487: the weekly villain plot on the REP tab
 
 local Journal = {}
 
@@ -71,6 +73,7 @@ local FEEDS = {
 	badges = BadgeHud,
 	mentor = MentorHud,
 	showdown = NemesisHud,
+	rep = PlotHud, -- Everything Left 487: the weekly plot's card on top of REP (its bar comes from PlotService)
 }
 
 local WHERE = {
@@ -613,6 +616,7 @@ local function draw()
 	elseif tab == "quests" then
 		drawQuests(j)
 	elseif tab == "rep" then
+		PlotHud.drawInto(body)
 		drawRep(j)
 	else
 		drawPerks(j)

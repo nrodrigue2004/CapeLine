@@ -12773,7 +12773,7 @@ do
 		-- no free text: the server sends ids only and the device builds every line
 		local ns = readFile("src/server/Services/NewsService.luau")
 		check(
-			string.find(ns, "return { k = f.k, t = f.t, n = f.n, a = f.a, g =", 1, true) ~= nil,
+			string.find(ns, "return { k = f.k, t = f.t, n = f.n, a = f.a, x = f.x, g =", 1, true) ~= nil,
 			"facts are ids"
 		)
 		check(
@@ -14180,7 +14180,7 @@ test(
 				'NewsService.post("double", player)',
 				'NewsService.post("doubleDown", ev.target)',
 				"EventPlan.rarePay(EC, credits, renown)",
-				"PassRules.eventWeights(Config, os.time()),\n\t\t\t\trareAllowed,", -- lore step 12 adds sideAllowed
+				"EventService.weights(PassRules.eventWeights(Config, os.time())),\n\t\t\t\trareAllowed,", -- lore step 12 adds sideAllowed; EL 487 the plot's tilt
 				"player.Idled:Connect",
 				"OpeningService.running(player)",
 				"MissionService.runOf(player) ~= nil",
@@ -23356,6 +23356,11 @@ end
 (require :: any)("./bounty_test")({ test = test, check = check, Config = Config });
 -- the week's own op (missions lane sweep 2026-11-22, Everything Left 341); ONLY="Episode op" runs just these
 (require :: any)("./episode_op_test")({ test = test, check = check, Config = Config });
+-- talk between servers and joining a friend (missions lane 2026-11-22, Everything Left 356, 357, 501's helper);
+-- ONLY="Servers" runs just these
+(require :: any)("./servers_test")({ test = test, check = check, Config = Config });
+-- the weekly villain plot (missions lane 2026-11-22, Everything Left 487); ONLY="Plot" runs just these
+(require :: any)("./plot_test")({ test = test, check = check, Config = Config });
 -- the side quest creatures' own clips (missions lane sweep 2026-11-22, Everything Left 217); ONLY="Creature anim"
 (require :: any)("./creature_anim_test")({ test = test, check = check, Config = Config });
 -- pt-anims (nate's playtest 2026-11-19, own file): the upper-body layer, two-handed holds, robot and people clips;
