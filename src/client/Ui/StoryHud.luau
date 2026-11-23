@@ -1018,7 +1018,9 @@ local function frame()
 		if scene and not step then
 			sceneText(scene, StoryClient.mission.side or "hero", sceneT)
 		else
-			prologueText(if o.hold then nil else step, t)
+			if not StoryClient.filmOn then -- the prologue film speaks its own lines (Fx.PrologueVideo)
+				prologueText(if o.hold then nil else step, t)
+			end
 		end
 	end
 	broadcastFrame(now)

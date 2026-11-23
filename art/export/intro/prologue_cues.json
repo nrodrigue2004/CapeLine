@@ -1,0 +1,154 @@
+{
+ "fps": 24,
+ "length": 67.5,
+ "segs": {
+  "A": [
+   0.0,
+   27.5
+  ],
+  "BH": [
+   27.5,
+   34.0
+  ],
+  "BV": [
+   34.0,
+   40.5
+  ],
+  "C": [
+   40.5,
+   67.5
+  ]
+ },
+ "taps": [
+  {
+   "t": 29.2,
+   "seg": "BH",
+   "kind": "shield",
+   "word": "SHIELD!"
+  },
+  {
+   "t": 35.6,
+   "seg": "BV",
+   "kind": "smash",
+   "word": "SMASH!"
+  },
+  {
+   "t": 47.0,
+   "seg": "C",
+   "kind": "jump",
+   "word": "JUMP!"
+  },
+  {
+   "t": 64.0,
+   "seg": "C",
+   "kind": "suit",
+   "word": "SUIT UP!",
+   "hold": true
+  }
+ ],
+ "choice": {
+  "BH": 33.9,
+  "BV": 40.4
+ },
+ "lines": [
+  {
+   "t": 0.5,
+   "who": "crane",
+   "text": "Brightharbor! Thank you all for coming out today."
+  },
+  {
+   "t": 4.0,
+   "who": "crane",
+   "text": "Ten years ago, the Spark nearly tore this city apart."
+  },
+  {
+   "t": 7.5,
+   "who": "crane",
+   "text": "Today we honour the heroes who keep you safe. Radiant!"
+  },
+  {
+   "t": 10.5,
+   "who": "crane",
+   "text": "Bulwark! And Skylance! Guardians of Brightharbor!"
+  },
+  {
+   "t": 13.4,
+   "who": "crane",
+   "text": "And with our new scanners, no rogue Spark will hurt you again."
+  },
+  {
+   "t": 16.0,
+   "who": "crane",
+   "text": "Scanners on, everyone. Big smiles!"
+  },
+  {
+   "t": 20.6,
+   "who": "crane",
+   "text": "Well, well. It seems we have a guest. Officers?"
+  },
+  {
+   "t": 23.5,
+   "who": "crane",
+   "text": "Please remain calm! Crane Industries has this under control!"
+  },
+  {
+   "t": 30.0,
+   "who": "crane",
+   "seg": "BH",
+   "text": "Officers! Get that rogue away from the child!"
+  },
+  {
+   "t": 37.2,
+   "who": "crane",
+   "seg": "BV",
+   "text": "You see? A rogue Spark, attacking citizens! This is why we scan!"
+  },
+  {
+   "t": 41.0,
+   "who": "patch",
+   "text": "Hey! You, the one glowing like a firework! Can you hear me?"
+  },
+  {
+   "t": 44.4,
+   "who": "patch",
+   "text": "I'm Patch. I hacked your phone. Jump to that roof, now!"
+  },
+  {
+   "t": 50.0,
+   "who": "patch",
+   "hero": "You shielded that kid. Cool. Now Skylance is on your tail!",
+   "villain": "You sent that guy flying. Noted. Now Skylance is on your tail!"
+  },
+  {
+   "t": 54.4,
+   "who": "patch",
+   "text": "Keep jumping! His spears never miss twice!"
+  },
+  {
+   "t": 57.8,
+   "who": "patch",
+   "hero": "Roof to roof, over the street! Don't look down!",
+   "villain": "Roof to roof! Don't let the Silver Streak catch you!"
+  },
+  {
+   "t": 61.2,
+   "who": "patch",
+   "hero": "Almost clear! I'm finding you a way off these roofs!",
+   "villain": "Almost clear! I'm finding you somewhere to vanish!"
+  },
+  {
+   "t": 64.6,
+   "who": "patch",
+   "text": "Whoa. Is your Spark making you a suit? That is SO cool."
+  }
+ ],
+ "flash": [
+  66.0,
+  67.0
+ ],
+ "chaseEnd": 57.97,
+ "res": [
+  640,
+  360
+ ]
+}

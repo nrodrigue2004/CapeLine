@@ -2579,6 +2579,12 @@ return {
 		-- on with the slot left open (a REPLAY asks again); `after` s after the pick the leap begins. A slot already
 		-- picked (a replay) is not asked again.
 		pick = { choice = 4, delay = 1.2, wait = 20, after = 3.5 },
+		-- The prologue as a pre-rendered film (EL 831, nate 2026-11-23: "Pre-rendered video"; art/blender/prologue_film.py,
+		-- Config.PrologueFilm's cues, Fx.PrologueVideo): `id` the uploaded video (0 until nate's Roblox account is ID
+		-- verified and the upload is approved; the in-engine prologue plays until then). The device waits `load` s for
+		-- it to load, else plays the in-engine prologue; a pick card waits `pickWait` s; the server caps the whole film
+		-- at `maxSeconds` (taps and the card included), then moves on to the descent.
+		video = { id = 0, volume = 1, load = 6, pickWait = 20, maxSeconds = 300 },
 		suit = { pieceGap = 0.16 }, -- the suit snaps on piece by piece this fast
 		entrance = { minD = 20, maxD = 80 }, -- the subway steps: open ground below the last roof
 		-- the subway pocket: Config.Story.pockets index count + 1 (missions never take it), one lane per prologue

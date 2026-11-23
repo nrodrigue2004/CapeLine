@@ -32,6 +32,8 @@ StoryClient.missionAt = 0 -- os.clock() when the mission's current step began on
 
 StoryClient.journal = nil :: { [string]: any }?
 StoryClient.opening = { step = 0 } :: { [string]: any }
+-- the prologue film plays (Fx.PrologueVideo, EL 831): its lines run on the video's clock, not the beat's
+StoryClient.filmOn = false
 StoryClient.openingAt = 0 -- os.clock() when the current beat began on the server (from its `t`)
 StoryClient.choice = nil :: { id: number, labels: { string } }?
 StoryClient.mission = { num = 0 } :: { [string]: any }
