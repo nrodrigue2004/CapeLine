@@ -797,6 +797,18 @@ def build_world():
             (whoosh(1.2, 2500, 200, 0.05) * 0.5, 0.01),
         ]), -7, max_len=2.6)
     add("World", "dash", place([(src(sw(14), 0, 1.1), 0), (whoosh(0.3, 800, 4000, 0.4) * 0.4, 0)]), -13)
+    # cinematic movement (EL 842 and 849-852, 2026-11-23, the missions lane's asks): a close pass by a building at
+    # speed (a short doppler whoosh-by, 3 variants), the superhero landing from a big fall (a heavy ground thump,
+    # rumble and grit, longer than land_) and a skill's wind-up (a rising suck-in of air before the cast)
+    for i in range(3):
+        add("World", "passWhoosh_%d" % (i + 1), place([(whoosh(0.4, (700, 900, 600)[i], (3200, 4200, 2600)[i], 0.55) * 0.8, 0),
+                                                       (src(sw((12, 17, 21)[i]), -4, (1.3, 1.45, 1.2)[i], d=0.4, fo=0.12), 0.03)]), -12)
+    add("World", "superLand", place([(thump(60, 24, 1.2, 0.4, 1.0, 3.4), 0), (thump(95, 40, 0.5, 0.15, 0.4, 2.6) * 0.7, 0),
+                                     (src(KS + "explosion_crunch_002.ogg", -4, 0.7), 0), (src(KI + "impact_mining_002.ogg", -2, 0.6), 0.01),
+                                     (rumble(1.6, 90, 0.05, 1.2) * 0.5, 0.05),
+                                     (reverb(src(RD + "BreakingFalling/bfh1_rock_falling_06.opus", -10), 1.2, 0.35), 0.12)]), -6, max_len=2.6)
+    add("World", "castCharge", place([(fade(whoosh(0.45, 200, 2600, 0.95), 0.08, 0.02) * 0.8, 0),
+                                      (fade(dsp.sweep_sine(0.45, 180, 520, 1.0), 0.15, 0.03) * 0.25, 0)]), -13)
     for i in range(2):  # pound: the ground pound slam (dive whoosh into a crater boom)
         add("World", "pound_%d" % (i + 1), place([(thump(70, 26, 1.0, 0.32, 1.0, 3.2), 0), (src(KS + "explosion_crunch_00%d.ogg" % (4 - i), -2, 0.8), 0),
                                                   (src(KI + "impact_mining_00%d.ogg" % i, -2, 0.7), 0),
