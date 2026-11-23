@@ -1193,8 +1193,8 @@ function LoadoutScreen.init()
 		if compact then
 			tabs.Size = UDim2.new(1, -330, 0, 40)
 			grid.Size = UDim2.new(1, -330, 1, -100)
-			bottom.Position = UDim2.new(1, -310, 0, 48)
-			bottom.Size = UDim2.new(0, 300, 1, -54)
+			bottom.Position = UDim2.new(1, -310, 0, 56) -- (phone pass 2026-11-23) clear of the top row's buttons
+			bottom.Size = UDim2.new(0, 300, 1, -62)
 			budget.Size = UDim2.new(1, 0, 0, 34)
 			row.Position = UDim2.fromOffset(0, 82)
 			row.Size = UDim2.new(1, 0, 0, 48)

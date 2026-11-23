@@ -1174,8 +1174,17 @@ local function drawAppearance()
 			then "Sets the whole hero; any slot can then have its own" -- facial hair is Roblox catalog items only (gap-villains, 2026-11-19), free, in their own colours
 
 			elseif slot == "beard" then count .. " Roblox catalog items, free. Each keeps its own colours."
-			else count .. " styles. Tap a colour square for this slot's own colours."
-		setCard(slotName(slot), sub, nil)
+			else count .. " styles"
+		-- (Lane B phone pass 2026-11-23) the how-to goes in the card's body, which wraps: as part of the one-line
+		-- sub it shrank to an unreadable size on a phone
+		local how = if slot == "skin"
+				or slot == "colors"
+				or slot == "beard"
+				or slot == "hair"
+				or slot == "visage"
+			then nil
+			else "Tap a colour square for this slot's own colours."
+		setCard(slotName(slot), sub, how)
 	end
 	cardFor()
 	if slot == "skin" then
