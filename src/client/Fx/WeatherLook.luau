@@ -84,6 +84,7 @@ local lawnBase: { [Enum.Material]: Color3 } = {}
 local lastLawn = -1
 local sunBase: number? = nil
 local bloomBase: number? = nil
+local threshBase: number? = nil -- the place's Bloom Threshold (the night glow lowers it)
 local starBase: number? = nil
 local auroraShown = 0
 
@@ -223,6 +224,7 @@ local function build()
 	sunBase = rays and rays.Intensity
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	bloomBase = bloom and bloom.Intensity
+	threshBase = bloom and bloom.Threshold
 	local sky = Lighting:FindFirstChildOfClass("Sky")
 	starBase = sky and sky.StarCount
 end
@@ -372,7 +374,10 @@ function WeatherLook.step(look: any, cam: Vector3, lead: Vector3, ground: number
 		end
 		local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 		if bloom and bloomBase then
-			bloom.Intensity = bloomBase + H.bloom * look.heat
+			-- plus the night glow: windows, neon and lamps bloom after dusk (Config.World.light, EL 856)
+			local tod = WorldClient.lightNow
+			bloom.Intensity = bloomBase + H.bloom * look.heat + (if tod then tod.bloom or 0 else 0)
+			bloom.Threshold = (threshBase or bloom.Threshold) - (if tod then tod.glow or 0 else 0)
 		end
 	end
 

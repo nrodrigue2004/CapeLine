@@ -96,6 +96,23 @@ return function(T: any)
 		check(string.find(src, "ColorShift_Top", 1, true) ~= nil, "the sunlit tint")
 	end)
 
+	-- Night glow (EL 856): windows, neon and lamps bloom after dusk, never at midday
+	test("Skybox: the night glow raises bloom after dusk and leaves midday alone", function()
+		local WorldClock = (require :: any)("../src/shared/WorldClock")
+		local keys = Config.World.light.keys
+		local noon, night = WorldClock.lightKey(keys, 12), WorldClock.lightKey(keys, 23)
+		check(noon.bloom == 0 and noon.glow == 0, "midday unchanged")
+		check(
+			night.bloom > 0.3 and night.glow > 0.05 and night.glow < 0.25,
+			"night glows, threshold stays high"
+		)
+		local src = fs.readFile("src/client/Fx/WeatherLook.luau")
+		check(
+			string.find(src, "tod.glow", 1, true) ~= nil and string.find(src, "tod.bloom", 1, true) ~= nil,
+			"applied"
+		)
+	end)
+
 	test("Skybox: lightning lights the city and Reduce flashing tones it down", function()
 		local L = Config.Weather.lightning
 		check(L.exposure > 0 and L.exposure <= 1.5, "an exposure kick, not a white-out")

@@ -422,6 +422,7 @@ Everything in gaps50 plus Lane B's motion comic pages (Everything Left 826) and 
 1524. (Lane B) Street lamps (EL 856): after dusk the nearest street lamps pool warm light on the pavement (Medium 6, High 14, none on Low), fading in, moving with you without popping; a bent lamp stays dark; the frame rate at night on Medium stays close to the day's.
 1525. (Lane B) Robux shop (EL 878): open the shop; every tab fills with cards (Exotic weapons with prices, packs, slots, travel styles), no red error on screen; buy nothing, just check owned items show OWNED.
 1526. (Lane B) Killing-blow sounds (EL 839): finish a robot so it flings; a metal whomp as it leaves and a heavy slam with scrap clattering where it lands, heard at both spots; a robot killed by someone else has neither.
+1527. (Lane B) Night glow (EL 856): at night (DevPanel clock 23) on Medium or High, lit windows, neon signs and lamp bulbs have a soft bloom halo; at noon the bloom looks as before; the sky and stars are not blown out.
 
 ### Playtest gaps48: start here (2026-11-22, build playtest-gaps48)
 Everything in gaps47 plus Lane B's next batch: incidents by side, the newer paths' own sounds, the prologue as movie plus taps (Everything Left 825) and the cold open as a pre-rendered video (Everything Left 824): project files capeline/Capeline-playtest-gaps48-2026-11-22.rbxl.

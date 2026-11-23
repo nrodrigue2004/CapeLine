@@ -201,6 +201,8 @@ return {
 	-- is low; SunRays stay off on Low) and `haze` to the Atmosphere's Haze over the weather's own (a soft golden haze
 	-- at dawn and dusk). No new effect: the same cost on every preset (phones included).
 	light = {
+		-- `bloom` adds to the Bloom's Intensity and `glow` lowers its Threshold (EL 856, nate 2026-11-23 "more cinematic"):
+		-- at dusk and night the lit windows, neon signs and lamps glow; missing = 0 (day). Low has no Bloom.
 		ease = 0.02, -- share of the way to the key each light step (the steps run a few times a second)
 		keys = {
 			{
@@ -210,6 +212,8 @@ return {
 				tint = { 238, 243, 255 },
 				rays = 0,
 				haze = 0,
+				bloom = 0.5,
+				glow = 0.12,
 			},
 			{
 				at = 5.7,
@@ -218,6 +222,8 @@ return {
 				tint = { 255, 240, 240 },
 				rays = 0.12,
 				haze = 0.6,
+				bloom = 0.2,
+				glow = 0.04,
 			},
 			{
 				at = 7.2,
@@ -258,6 +264,8 @@ return {
 				tint = { 255, 230, 220 },
 				rays = 0.1,
 				haze = 0.8,
+				bloom = 0.15,
+				glow = 0,
 			},
 			{
 				at = 19.4,
@@ -266,6 +274,8 @@ return {
 				tint = { 225, 232, 255 },
 				rays = 0,
 				haze = 0.4,
+				bloom = 0.35,
+				glow = 0.08,
 			},
 			{
 				at = 20.6,
@@ -274,6 +284,8 @@ return {
 				tint = { 238, 243, 255 },
 				rays = 0,
 				haze = 0,
+				bloom = 0.5,
+				glow = 0.12,
 			},
 		},
 	},
