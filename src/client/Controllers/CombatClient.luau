@@ -85,6 +85,8 @@ CombatClient.Finish = Signal.new()
 -- (2026-11-23, EL 884) Fx.BossFightFx sets this: (enemyId, where) -> is it a boss, is it in its opening (the boss
 -- fights' hit feel: a longer hit stop, more sparks, a flinch and bigger numbers on a boss)
 CombatClient.bossOf = nil :: ((id: number, at: Vector3) -> (boolean, boolean))?
+-- (EL 210) a hit on a boss bends the part it lands on (Fx.BossFightFx sets it: the drawn world boss's joints)
+CombatClient.bossImpact = nil :: ((id: number, at: Vector3, dir: Vector3, heavy: boolean) -> ())?
 local bossStopAt = 0
 -- H1: BlockClient sets this (no casting while Block is held)
 CombatClient.blocked = nil :: (() -> boolean)?
@@ -711,6 +713,9 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 				else 0
 			-- (EL 884) a boss flinches like a heavy hit at your big blows (and every blow in its opening), sprays more
 			EnemyRenderer.impact(h[1], dir, big or (bossHit and mine and bossOpen), freeze)
+			if bossHit and CombatClient.bossImpact then
+				CombatClient.bossImpact(h[1], pos, dir, big or bossOpen)
+			end
 			local sd = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
 			for _ = 1, if bossHit and (big or bossOpen) then Config.Cinema.boss.hit.sparks else 1 do
 				CombatFx.hitSparks(pos, sd, color, big or bossHit)

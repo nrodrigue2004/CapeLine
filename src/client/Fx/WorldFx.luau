@@ -1679,6 +1679,15 @@ function WorldFx.bossModel(): (Model?, number)
 	return sh.model, if def then def.height else 20
 end
 
+-- A hit landed on the drawn world boss (or the War-Frame) at `at`, pushed along `dir` (CombatClient, through
+-- BossFightFx): the segment it lands on bends away and springs back (Fx.BossAnim, Shared.BossRig). Draw only.
+function WorldFx.bossHit(at: Vector3, dir: Vector3, heavy: boolean)
+	local sh = shown
+	if sh and sh.anim and sh.model.Parent and (sh.state == 2 or sh.state == 3) then
+		BossAnim.hit(sh.anim, at, dir, heavy)
+	end
+end
+
 function WorldFx.init()
 	folder = Instance.new("Folder")
 	folder.Name = "WorldFx"

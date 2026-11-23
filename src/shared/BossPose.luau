@@ -444,7 +444,23 @@ local rust: Set = {
 ---------------------------------------------------------------------------
 
 local maw: Set = {
-	segments = { "Root", "Body", "Head", "Jaw", "Tail", "LegFL", "LegFR", "LegBL", "LegBR" },
+	-- the tail is five links since the joints pass (2026-11-23): clips turn "Tail" and Shared.BossRig bends that turn
+	-- down Tail2 to Tail5 as a curve, with lag and the idle swish
+	segments = {
+		"Root",
+		"Body",
+		"Head",
+		"Jaw",
+		"Tail",
+		"Tail2",
+		"Tail3",
+		"Tail4",
+		"Tail5",
+		"LegFL",
+		"LegFR",
+		"LegBL",
+		"LegBR",
+	},
 	clips = {
 		idle = clip(3.2, {
 			K(0, { Tail = V(0, 10, 4) }),
@@ -677,7 +693,24 @@ local maw: Set = {
 ---------------------------------------------------------------------------
 
 local lev: Set = {
-	segments = { "Root", "Body", "Neck", "Head", "Jaw", "GearL", "GearR", "CogL", "CogR", "Turbine", "Wheel" },
+	-- the neck is four links since the joints pass (2026-11-23): clips turn "Neck" and Shared.BossRig bends that turn
+	-- up Neck2 to Neck4 as an S curve
+	segments = {
+		"Root",
+		"Body",
+		"Neck",
+		"Neck2",
+		"Neck3",
+		"Neck4",
+		"Head",
+		"Jaw",
+		"GearL",
+		"GearR",
+		"CogL",
+		"CogR",
+		"Turbine",
+		"Wheel",
+	},
 	spin = {
 		GearL = { axis = "x", rate = 40 },
 		GearR = { axis = "x", rate = -40 },

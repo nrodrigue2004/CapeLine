@@ -23468,6 +23468,8 @@ end
 (require :: any)("./anim_pass_test")({ test = test, check = check, Config = Config });
 -- the boss pass (2026-11-19, own file): boss animation, telegraphs, the surge wave and the Blackout; ONLY="Boss anim"
 (require :: any)("./boss_anim_test")({ test = test, check = check, Config = Config });
+-- the joints pass (2026-11-23, EL 210, own file): the bosses' living joint chains (Shared.BossRig); ONLY="Boss rig"
+(require :: any)("./boss_rig_test")({ test = test, check = check, Config = Config });
 (require :: any)("./bosses3_test")({ test = test, check = check, Config = Config, world = world });
 (require :: any)("./drizzle_test")({ test = test, check = check, Config = Config, world = world });
 -- evil twin parity (missions lane sweep 2026-11-22, Everything Left 695); ONLY="Twin parity" runs just these
