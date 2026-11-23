@@ -282,4 +282,125 @@ return function(T: any)
 			"EmoteFx plays them"
 		)
 	end)
+	-- Mission start and end shots (EL 842)
+	test("Cinema: missions open on a sweeping shot with their card and end on an orbit", function()
+		local M = Config.Cinema.missionShots
+		check(M.start.seconds >= 2 and M.start.seconds <= 5 and M.finish.seconds <= 5, "short shots")
+		check(
+			M.start.back > M.start.endBack and M.start.up > M.start.endUp,
+			"from high and far to the shoulder"
+		)
+		check(Config.Audio.sounds[M.sting] ~= nil, "the sting is a sound row")
+		local src = fs.readFile("src/client/Fx/MissionShots.luau")
+		check(
+			string.find(src, 'owner = "client"', 1, true) ~= nil,
+			"a device scene: quiet moments only, a hit stops it"
+		)
+		check(string.find(src, "def.opening", 1, true) ~= nil, "never the prologue")
+		check(string.find(src, '"cameraMotion"', 1, true) ~= nil, "off with Camera motion Off")
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "MissionShots.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
+	-- Boss arena dressing (EL 888)
+	test("ArenaDress: barricades, police lamps and searchlights ring a live boss's arena", function()
+		local A = Config.Cinema.arena
+		check(A.lamps.low == 0 and A.lights.low == 0, "Low: no lamps or beams")
+		for _, p in { "low", "medium", "high" } do
+			check(A.barricades[p] >= A.lamps[p], p .. ": lamps sit on barricades")
+		end
+		check(A.ring >= 1 and A.near > A.ring, "on the arena's edge, drawn only near it")
+		check(A.beam.night < A.beam.day, "brighter at night")
+		local src = fs.readFile("src/client/Fx/ArenaDress.luau")
+		check(string.find(src, "Enum.Material.Water", 1, true) ~= nil, "never on the water")
+		check(string.find(src, "CanQuery = false", 1, true) ~= nil, "no collision or queries")
+		check(
+			string.find(src, "BossCinema", 1, true) == nil and string.find(src, "BossRig", 1, true) == nil,
+			"boss motion untouched"
+		)
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "ArenaDress.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
+	-- City detail near mission spots (EL 888)
+	test("SiteDress: lamps, cables, boards and flags round the mission sites' permanent pieces", function()
+		local SiteDress = require("../src/shared/SiteDress")
+		local S = Config.Life.sites
+		check(S.lights.low == 0, "Low: no lights")
+		local plan = SiteDress.plan(Config)
+		local by = {}
+		for _, site in plan do
+			by[site.name] = site
+			for _, it in site.items do
+				check(it.sx > 0 and it.sy > 0 and it.sz > 0, site.name .. ": a real size")
+				local d = math.sqrt((it.cx - site.x) ^ 2 + (it.cz - site.z) ^ 2)
+				check(d < S.near - 100, site.name .. ": drawn while near")
+				check(it.kind ~= "sign" or (it.text ~= nil and it.faces ~= nil), "signs carry fixed text")
+				if it.ground then
+					local inside = false
+					for _, c in Config.MapSites.sites[site.name].clear or {} do
+						inside = inside or math.sqrt((it.cx - c.x) ^ 2 + (it.cz - c.z) ^ 2) <= c.r
+					end
+					check(inside, site.name .. ": ground pieces stand on its cleared ground")
+				end
+			end
+		end
+		check(by.bridge and by.tower and by.factory, "all three pieces dressed")
+		local lamps, bulbs = 0, 0
+		for _, it in by.bridge.items do
+			lamps += if it.color == "lamp" then 1 else 0
+			bulbs += if it.color == "bulb" then 1 else 0
+		end
+		check(lamps >= 12 and bulbs >= 40, "lamps down both edges and bulbs on the cables")
+		local src = fs.readFile("src/client/Fx/SiteDress.luau")
+		check(
+			string.find(src, "CanCollide = false", 1, true) ~= nil
+				and string.find(src, "CanQuery = false", 1, true) ~= nil,
+			"never in the way"
+		)
+		check(
+			string.find(fs.readFile("src/client/init.client.luau"), "SiteDress.init()", 1, true) ~= nil,
+			"started"
+		)
+	end)
+	-- Every path move's own cast and hit (EL 888)
+	test("Sounds: every path move casts and hits with its own recording", function()
+		local Clips = Config.AudioClips
+		check((Clips.atlases.Moves or 0) > 0, "the Moves atlas is uploaded")
+		local last = 0
+		for _, c in Clips.clips do
+			if c[1] == "Moves" then
+				last = math.max(last, c[2] + c[3])
+			end
+		end
+		check(last < 420, "the Moves atlas is under Roblox's 7 minutes")
+		local n = 0
+		for id, a in Config.Abilities.list do
+			if a.set ~= "Weapon" and a.slot ~= "super" and Config.Audio.paths[a.set] then
+				local rows = Config.Audio.moves[id]
+				check(rows ~= nil and rows.cast ~= nil, id .. ": its own cast row")
+				if rows and rows.cast then
+					local clip = rows.cast.clip
+					check(
+						Clips.clips[clip] ~= nil or Clips.clips[clip .. "_1"] ~= nil,
+						id .. ": its cast is recorded"
+					)
+				end
+				n += 1
+			end
+		end
+		check(n >= 150, "every path's moves")
+		local seen = {}
+		for id in Config.MoveSounds.moves do
+			local c = Clips.clips[id .. "_cast"]
+			check(c ~= nil and c[1] == "Moves", id .. ": in the Moves atlas")
+			local key = c and (tostring(c[2]))
+			check(key == nil or not seen[key], id .. ": a recording of its own")
+			if key then
+				seen[key] = true
+			end
+		end
+	end)
 end

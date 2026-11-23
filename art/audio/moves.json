@@ -1,0 +1,926 @@
+[
+  {
+    "id": "ArcFlash",
+    "set": "Volt",
+    "shape": "cone",
+    "slot": "skill"
+  },
+  {
+    "id": "BladeSlash",
+    "set": "Blade",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "BladeStorm",
+    "set": "Blade",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "BoulderFist",
+    "set": "Colossus",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "Brace",
+    "set": "Titan",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "BrambleLash",
+    "set": "Nature",
+    "shape": "chain",
+    "slot": "skill"
+  },
+  {
+    "id": "BubblePrison",
+    "set": "Tide",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "Bulldoze",
+    "set": "Juggernaut",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "BulletTime",
+    "set": "Gunslinger",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "CarToss",
+    "set": "Colossus",
+    "shape": "throw",
+    "slot": "skill"
+  },
+  {
+    "id": "ChainLightning",
+    "set": "Volt",
+    "shape": "chain",
+    "slot": "skill"
+  },
+  {
+    "id": "ChainSickle",
+    "set": "Shadow",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "Challenge",
+    "set": "Juggernaut",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "CounterPalm",
+    "set": "Martial",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "CrescentWave",
+    "set": "Blade",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "Crush",
+    "set": "Pulse",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "DashStrike",
+    "set": "Volt",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "DeadeyeMark",
+    "set": "Gunslinger",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "DilationDome",
+    "set": "Time",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "DragonRise",
+    "set": "Martial",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "DreadPulse",
+    "set": "Dark",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "EmberRing",
+    "set": "Fire",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "FeralClaws",
+    "set": "Beast",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "FireWhip",
+    "set": "Fire",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "FixItDrone",
+    "set": "Gadgeteer",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "FlameJets",
+    "set": "Fire",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "FlareShot",
+    "set": "Fire",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "Flash",
+    "set": "Light",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "FlashStep",
+    "set": "Blade",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "Flashpoint",
+    "set": "Fire",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "Float",
+    "set": "Pulse",
+    "shape": "place",
+    "slot": "skill"
+  },
+  {
+    "id": "Foresight",
+    "set": "Mind",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "FreezeBeam",
+    "set": "Frost",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "FrostNova",
+    "set": "Frost",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "FrozenMoment",
+    "set": "Time",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "GauntletSmash",
+    "set": "Juggernaut",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "Geyser",
+    "set": "Tide",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "GiantStride",
+    "set": "Colossus",
+    "shape": "launch",
+    "slot": "skill"
+  },
+  {
+    "id": "GiantSwipe",
+    "set": "Colossus",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "GirderSwing",
+    "set": "Juggernaut",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "GlacierArmor",
+    "set": "Frost",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "GloomSpike",
+    "set": "Dark",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "GrappleYank",
+    "set": "Gadgeteer",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "GravityWell",
+    "set": "Pulse",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "GrenadeRoll",
+    "set": "Gunslinger",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "GroundSlam",
+    "set": "Titan",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "GroundSpark",
+    "set": "Volt",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "Grow",
+    "set": "Colossus",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "GuardianJab",
+    "set": "Spirit",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "GuardianRush",
+    "set": "Spirit",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "GuardianShield",
+    "set": "Spirit",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "HaloBlades",
+    "set": "Light",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "Haymaker",
+    "set": "Titan",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "HealingRain",
+    "set": "Tide",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "HeartwoodBloom",
+    "set": "Nature",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "HeatHaze",
+    "set": "Fire",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "HoloDecoy",
+    "set": "Gadgeteer",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "Hoverboard",
+    "set": "Gadgeteer",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "HundredFists",
+    "set": "Martial",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "IceShard",
+    "set": "Frost",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "IceSlide",
+    "set": "Frost",
+    "shape": "ramp",
+    "slot": "skill"
+  },
+  {
+    "id": "InkGrasp",
+    "set": "Dark",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "IronHide",
+    "set": "Juggernaut",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "KiBlast",
+    "set": "Martial",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "KiStrike",
+    "set": "Martial",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "KunaiThrow",
+    "set": "Shadow",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "LiftAndThrow",
+    "set": "Titan",
+    "shape": "throw",
+    "slot": "skill"
+  },
+  {
+    "id": "LightLance",
+    "set": "Light",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "LightRail",
+    "set": "Light",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "ManyArms",
+    "set": "Morph",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "Maul",
+    "set": "Beast",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "MindShield",
+    "set": "Mind",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "MudWave",
+    "set": "Earth",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "NightMark",
+    "set": "Shadow",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "NightSiphon",
+    "set": "Dark",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "Overcharge",
+    "set": "Volt",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "Override",
+    "set": "Mind",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "ParryStance",
+    "set": "Blade",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "PebbleBarrage",
+    "set": "Earth",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "PetalGlide",
+    "set": "Nature",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "PhoenixDive",
+    "set": "Fire",
+    "shape": "leap",
+    "slot": "skill"
+  },
+  {
+    "id": "PitchVeil",
+    "set": "Dark",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "PollenBurst",
+    "set": "Nature",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "Pounce",
+    "set": "Beast",
+    "shape": "leap",
+    "slot": "skill"
+  },
+  {
+    "id": "PrimalRoar",
+    "set": "Beast",
+    "shape": "cone",
+    "slot": "skill"
+  },
+  {
+    "id": "PrismBeam",
+    "set": "Light",
+    "shape": "chain",
+    "slot": "skill"
+  },
+  {
+    "id": "ProwlerShift",
+    "set": "Morph",
+    "shape": "leap",
+    "slot": "skill"
+  },
+  {
+    "id": "PsiBolt",
+    "set": "Mind",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "PsiPlatform",
+    "set": "Mind",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "PsychicLink",
+    "set": "Mind",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "Pull",
+    "set": "Pulse",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "PunchCombo",
+    "set": "Titan",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "PushWave",
+    "set": "Pulse",
+    "shape": "cone",
+    "slot": "basic"
+  },
+  {
+    "id": "Quickening",
+    "set": "Time",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "Quicksand",
+    "set": "Earth",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "RadiantHeal",
+    "set": "Light",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "RallyRoar",
+    "set": "Titan",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "RamhornCharge",
+    "set": "Morph",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "RecoilJump",
+    "set": "Gunslinger",
+    "shape": "launch",
+    "slot": "skill"
+  },
+  {
+    "id": "Repulse",
+    "set": "Pulse",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "Rewind",
+    "set": "Time",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "Ricochet",
+    "set": "Gunslinger",
+    "shape": "chain",
+    "slot": "skill"
+  },
+  {
+    "id": "Riptide",
+    "set": "Tide",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "RisingBlade",
+    "set": "Blade",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "RockRide",
+    "set": "Earth",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "RootEruption",
+    "set": "Nature",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "RustOfAges",
+    "set": "Time",
+    "shape": "cone",
+    "slot": "skill"
+  },
+  {
+    "id": "Sanctuary",
+    "set": "Light",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "Sandstorm",
+    "set": "Earth",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "SavageFrenzy",
+    "set": "Beast",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "SecondHand",
+    "set": "Time",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "ShadowClones",
+    "set": "Shadow",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "ShadowStep",
+    "set": "Shadow",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "Shatter",
+    "set": "Frost",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "ShockMines",
+    "set": "Gadgeteer",
+    "shape": "cone",
+    "slot": "skill"
+  },
+  {
+    "id": "ShockwaveStomp",
+    "set": "Juggernaut",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "ShoulderCharge",
+    "set": "Titan",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "ShrinkDodge",
+    "set": "Colossus",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "SkipAhead",
+    "set": "Time",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "SkyStep",
+    "set": "Martial",
+    "shape": "launch",
+    "slot": "skill"
+  },
+  {
+    "id": "SmokeBomb",
+    "set": "Shadow",
+    "shape": "nova",
+    "slot": "skill"
+  },
+  {
+    "id": "SnowWall",
+    "set": "Frost",
+    "shape": "wall",
+    "slot": "skill"
+  },
+  {
+    "id": "SoulChains",
+    "set": "Spirit",
+    "shape": "chain",
+    "slot": "skill"
+  },
+  {
+    "id": "SpiritFocus",
+    "set": "Martial",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "SpiritRide",
+    "set": "Spirit",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "SpiritSwap",
+    "set": "Spirit",
+    "shape": "throw",
+    "slot": "skill"
+  },
+  {
+    "id": "SproutBrood",
+    "set": "Nature",
+    "shape": "place",
+    "slot": "skill"
+  },
+  {
+    "id": "StaticField",
+    "set": "Volt",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "StonePillar",
+    "set": "Earth",
+    "shape": "launch",
+    "slot": "skill"
+  },
+  {
+    "id": "Telekinesis",
+    "set": "Mind",
+    "shape": "throw",
+    "slot": "skill"
+  },
+  {
+    "id": "TendrilGrab",
+    "set": "Morph",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "TendrilLash",
+    "set": "Morph",
+    "shape": "arc",
+    "slot": "basic"
+  },
+  {
+    "id": "TendrilSnare",
+    "set": "Morph",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "ThornVolley",
+    "set": "Nature",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "ThousandCuts",
+    "set": "Blade",
+    "shape": "arc",
+    "slot": "skill"
+  },
+  {
+    "id": "ThunderClap",
+    "set": "Colossus",
+    "shape": "cone",
+    "slot": "skill"
+  },
+  {
+    "id": "TideMirror",
+    "set": "Tide",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "TrickShot",
+    "set": "Gunslinger",
+    "shape": "line",
+    "slot": "skill"
+  },
+  {
+    "id": "TurretDrop",
+    "set": "Gadgeteer",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "TwinPistols",
+    "set": "Gunslinger",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "UmbraWalk",
+    "set": "Dark",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "UmbralLegion",
+    "set": "Dark",
+    "shape": "place",
+    "slot": "skill"
+  },
+  {
+    "id": "Unstoppable",
+    "set": "Juggernaut",
+    "shape": "dash",
+    "slot": "skill"
+  },
+  {
+    "id": "VineSnare",
+    "set": "Earth",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "WallRunStrike",
+    "set": "Shadow",
+    "shape": "field",
+    "slot": "skill"
+  },
+  {
+    "id": "WardTotem",
+    "set": "Spirit",
+    "shape": "bolt",
+    "slot": "skill"
+  },
+  {
+    "id": "WaterJet",
+    "set": "Tide",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "WaveSurf",
+    "set": "Tide",
+    "shape": "ride",
+    "slot": "skill"
+  },
+  {
+    "id": "Weightless",
+    "set": "Pulse",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "WildBound",
+    "set": "Beast",
+    "shape": "launch",
+    "slot": "skill"
+  },
+  {
+    "id": "WildMend",
+    "set": "Beast",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "WildWings",
+    "set": "Morph",
+    "shape": "buff",
+    "slot": "skill"
+  },
+  {
+    "id": "WristBlaster",
+    "set": "Gadgeteer",
+    "shape": "bolt",
+    "slot": "basic"
+  },
+  {
+    "id": "ZapBolt",
+    "set": "Volt",
+    "shape": "bolt",
+    "slot": "basic"
+  }
+]

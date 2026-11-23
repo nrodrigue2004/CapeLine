@@ -165,8 +165,18 @@ def boss():
     # the world boss lands in Downtown: a cleared block around it, the skyline behind, the squad all over it
     bx, bz = -470.0, 300.0  # Roblox x, z of its feet
 
+    cx, cz = bx + 30, bz + 230  # the camera (below)
+
+    def corridor(x, z):  # how far a point is from the camera's line to the boss (2026-11-23: the grown Downtown put
+        # a tower in front of the lens)
+        dx, dz = bx - cx, bz - cz
+        k = max(0.0, min(1.0, ((x - cx) * dx + (z - cz) * dz) / (dx * dx + dz * dz)))
+        return math.hypot(x - (cx + k * dx), z - (cz + k * dz))
+
     def keep(b):
-        return math.hypot(b["cx"] - bx, b["cz"] - bz) > 95 or b["kind"] in ("road", "sidewalk")
+        if b["kind"] in ("road", "sidewalk"):
+            return True
+        return math.hypot(b["cx"] - bx, b["cz"] - bz) > 95 and corridor(b["cx"], b["cz"]) > 70
 
     C.layout("DowntownWide", keep=keep)
     feet = C.rb(bx, 0, bz)

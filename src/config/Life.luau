@@ -430,4 +430,32 @@ return {
 			Park = { asset = 0, volume = 0.34, clip = "bedPark" },
 		},
 	},
+	-- city detail round the mission sites' permanent pieces (2026-11-23, Lane B, EL 888 "city detail near mission spots";
+	-- Shared.SiteDress plans it from Shared.MapSites.permanent, Fx.SiteDress draws it on the device near each piece):
+	-- Harbour Bridge: lamp posts down both deck edges, the suspension cables strung with bulbs from tower top to tower
+	-- top and down to the deck ends, red warning lights on the towers and a name gantry over each end; Crane Tower:
+	-- CRANE boards near the top, red warning lights on the deck corners, uplights at its feet and a row of flags out
+	-- front (towards the hub); Crane's plant: CRANE INDUSTRIES over the open front and floodlights on the wall tops
+	-- shining in. All non-colliding with no queries; lights only after dusk; Low shows the parts with no lights.
+	-- PLACEHOLDER ART (part-built in the city palette).
+	sites = {
+		near = 700, -- drawn while the camera is within this of a piece's middle
+		lampEvery = 38, -- studs between the bridge's lamp posts
+		bulbEvery = 9, -- studs between the cable bulbs
+		sag = 0.16, -- the main cable's dip at mid span, as a share of the span
+		blink = 0.9, -- warning light flashes a second
+		lights = { low = 0, medium = 10, high = 24 }, -- PointLights and SpotLights at night (nearest first)
+		colors = {
+			pole = { 58, 62, 70 },
+			lamp = { 255, 214, 150 },
+			bulb = { 255, 238, 200 },
+			cable = { 70, 74, 82 },
+			warn = { 255, 40, 40 },
+			board = { 22, 26, 38 },
+			ink = { 255, 214, 60 },
+			flag = { { 220, 60, 50 }, { 250, 250, 245 }, { 40, 90, 200 } },
+			flood = { 255, 246, 225 },
+		},
+		names = { bridge = "HARBOUR BRIDGE", tower = "CRANE", factory = "CRANE INDUSTRIES" },
+	},
 }

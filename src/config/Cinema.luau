@@ -1302,6 +1302,35 @@ return {
 	-- mission bosses, the famous fakes and the evil twin) gets the same six beats; Shared.BossCinema holds the rules,
 	-- Fx.BossFightFx plays them on the device (this device only: the server is never slowed). Everything is scaled by
 	-- Camera motion (Off: no camera moves) and Reduce flashing (no hit stop, flashes or shakes), and counts by preset.
+	-- the world boss's arena dressed for the fight (2026-11-23, Lane B, EL 888 "boss arena dressing"; Fx.ArenaDress):
+	-- while a boss is live and the camera is within `near` arena radii, police barricades with flashing red and blue
+	-- lamps ring the arena's edge and searchlight beams sweep the sky from it (strong at night, faint by day). Drawn
+	-- on the device only, never on the water, counts by preset (Low: barricades only, no lamps or beams).
+	arena = {
+		near = 2.5, -- arena radii from the boss's first spot
+		ring = 1.05, -- the barricades' ring, in arena radii
+		barricades = { low = 6, medium = 12, high = 20 },
+		lamps = { low = 0, medium = 6, high = 10 }, -- barricades with a flashing lamp
+		lights = { low = 0, medium = 4, high = 6 }, -- searchlights
+		beam = { height = 320, lean = 120, width = { 3, 40 }, speed = 0.25, day = 0.9, night = 0.55 },
+		blink = 2.2, -- lamp flashes a second
+		colors = {
+			barricade = { 235, 120, 40 },
+			stripe = { 245, 245, 240 },
+			red = { 255, 50, 50 },
+			blue = { 60, 110, 255 },
+			beam = { 255, 244, 220 },
+		},
+	},
+	-- mission start and end shots (2026-11-23, Lane B, EL 842 "game still needs to be more cinematic"; Fx.MissionShots):
+	-- as a story mission starts, a high wide shot behind the hero sweeps down to over the shoulder while the
+	-- MISSION card slams in; as it ends, the camera orbits the hero in close before the result card. Device-started
+	-- (CinemaClient, owner "client": only in a quiet moment, a hit stops it), letterboxed, off with Camera motion Off.
+	missionShots = {
+		start = { seconds = 3.0, back = 34, up = 18, endBack = 11, endUp = 4.5, side = 3.5, ahead = 14 },
+		finish = { seconds = 3.2, radius = 11, height = 3.2, turn = 150, look = 2.6 },
+		sting = "questVillain", -- the start card's orchestral sting (Config.Audio.sounds)
+	},
 	boss = {
 		-- a world boss's landing push-in waits this long after the land event (Boss.schedule.landing x 0.8 + 0.2;
 		-- devices keep the bundled Config and never read the live Boss.schedule: tests/boss_cinema_test checks it)

@@ -1772,489 +1772,544 @@
    4.7459,
    false
   ],
-  "passWhoosh_1": [
+  "S_ThunderDrop": [
    51.9469,
-   0.3756,
+   3.9351,
+   false
+  ],
+  "S_BlizzardDome": [
+   56.132,
+   3.3431,
+   false
+  ],
+  "S_Sunfall": [
+   59.7251,
+   3.1883,
+   false
+  ],
+  "S_Overgrowth": [
+   63.1635,
+   2.3695,
+   false
+  ],
+  "S_Tsunami": [
+   65.7829,
+   3.4028,
+   false
+  ],
+  "S_MeteorLeap": [
+   69.4357,
+   2.98,
+   false
+  ],
+  "S_HeavenfallBeam": [
+   72.6658,
+   3.741,
+   false
+  ],
+  "S_SiegeMode": [
+   76.6568,
+   2.16,
+   false
+  ],
+  "S_PsychicStorm": [
+   79.0668,
+   4.0318,
+   false
+  ],
+  "S_Dawnburst": [
+   83.3486,
+   3.8167,
+   false
+  ],
+  "S_HeavenSplitter": [
+   87.4153,
+   2.8728,
+   false
+  ],
+  "passWhoosh_1": [
+   90.5381,
+   0.3719,
    false
   ],
   "passWhoosh_2": [
-   52.5725,
-   0.3728,
+   91.16,
+   0.3753,
    false
   ],
   "passWhoosh_3": [
-   53.1953,
-   0.3705,
+   91.7853,
+   0.3697,
    false
   ],
   "superLand": [
-   53.8158,
+   92.405,
    1.7791,
    false
   ],
   "castCharge": [
-   55.8449,
-   0.4431,
+   94.4341,
+   0.4432,
    false
   ],
   "pound_1": [
-   56.538,
+   95.1273,
    2.4601,
    false
   ],
   "pound_2": [
-   59.2481,
+   97.8374,
    1.941,
    false
   ],
   "bounce": [
-   61.4391,
+   100.0284,
    0.4592,
    false
   ],
   "splash": [
-   62.1483,
+   100.7376,
    1.3373,
    false
   ],
   "swingShoot_1": [
-   63.7356,
+   102.3249,
    0.18,
    false
   ],
   "swingShoot_2": [
-   64.1656,
+   102.7549,
    0.1864,
    false
   ],
   "swingRelease_1": [
-   64.602,
-   0.6993,
+   103.1912,
+   0.6951,
    false
   ],
   "swingRelease_2": [
-   65.5513,
+   104.1364,
    0.7,
    false
   ],
   "swingMiss": [
-   66.5013,
+   105.0864,
    0.2527,
    false
   ],
   "styleBurst_1": [
-   67.004,
+   105.5891,
    0.5426,
    false
   ],
   "styleBurst_2": [
-   67.7965,
+   106.3816,
    0.4962,
    false
   ],
   "fastTravel": [
-   68.5427,
-   1.5685,
+   107.1278,
+   1.5687,
    false
   ],
   "respawn": [
-   70.3612,
+   108.9465,
    1.3152,
    false
   ],
   "revive": [
-   71.9265,
+   110.5117,
    1.5,
    false
   ],
   "moveTrain": [
-   73.6764,
-   1.5391,
+   112.2617,
+   1.5495,
    false
   ],
   "collapse_1": [
-   75.4656,
-   4.6019,
+   114.0612,
+   4.5916,
    false
   ],
   "collapse_2": [
-   80.3174,
-   4.6036,
+   118.9028,
+   4.6243,
    false
   ],
   "crater_1": [
-   85.171,
+   123.7771,
    0.8504,
    false
   ],
   "crater_2": [
-   86.2714,
+   124.8775,
    0.9598,
    false
   ],
   "wallSmash_1": [
-   87.4813,
+   126.0873,
    1.0083,
    false
   ],
   "wallSmash_2": [
-   88.7396,
+   127.3456,
    0.8158,
    false
   ],
   "wallSmash_3": [
-   89.8054,
+   128.4115,
    0.8148,
    false
   ],
   "vehicleFlip_1": [
-   90.8702,
+   129.4762,
    0.6,
    false
   ],
   "vehicleFlip_2": [
-   91.7202,
+   130.3262,
    0.6883,
    false
   ],
   "honk_1": [
-   92.6585,
+   131.2645,
    0.74,
    false
   ],
   "honk_2": [
-   93.6485,
+   132.2545,
    0.32,
    false
   ],
   "flutter": [
-   94.2185,
+   132.8245,
    0.653,
    false
   ],
   "spray": [
-   95.1215,
-   1.4997,
+   133.7275,
+   1.5,
    false
   ],
   "cans_1": [
-   96.8711,
+   135.4775,
    0.3419,
    false
   ],
   "cans_2": [
-   97.463,
+   136.0693,
    0.3748,
    false
   ],
   "pop": [
-   98.0877,
+   136.6941,
    0.5152,
    false
   ],
   "drone": [
-   98.853,
+   137.4593,
    1.1964,
    false
   ],
   "collectNear": [
-   100.2994,
+   138.9058,
    0.6,
    false
   ],
   "loreNear": [
-   101.1494,
+   139.7558,
    0.82,
    false
   ],
   "robotSwing_1": [
-   102.2194,
+   140.8257,
    0.4113,
    false
   ],
   "robotSwing_2": [
-   102.8807,
+   141.4871,
    0.3731,
    false
   ],
   "robotLaunch_1": [
-   103.5037,
+   142.1101,
    0.53,
    false
   ],
   "robotLaunch_2": [
-   104.2837,
-   0.6714,
+   142.8901,
+   0.672,
    false
   ],
   "robotCrash_1": [
-   105.2051,
+   143.8121,
    0.9,
    false
   ],
   "robotCrash_2": [
-   106.3551,
+   144.9621,
    0.9,
    false
   ],
   "robotCrash_3": [
-   107.5051,
+   146.1121,
    0.9,
    false
   ],
   "heatBeam": [
-   108.6551,
+   147.2621,
    1.6,
    true
   ],
   "heatBeamStart_1": [
-   110.5051,
+   149.1121,
    0.7022,
    false
   ],
   "heatBeamStart_2": [
-   111.4573,
+   150.0643,
    0.7331,
    false
   ],
   "heatScorch_1": [
-   112.4403,
+   151.0474,
    1.1307,
    false
   ],
   "heatScorch_2": [
-   113.821,
+   152.428,
    1.0465,
    false
   ],
   "frostBreath": [
-   115.1175,
+   153.7245,
    1.6,
    true
   ],
   "frostBreathStart_1": [
-   116.9675,
-   0.6773,
+   155.5745,
+   0.6798,
    false
   ],
   "frostBreathStart_2": [
-   117.8948,
-   0.6793,
+   156.5043,
+   0.674,
    false
   ],
   "freezeSolid_1": [
-   118.824,
+   157.4283,
    1.2,
    false
   ],
   "freezeSolid_2": [
-   120.274,
+   158.8783,
    1.192,
    false
   ],
   "iceShatter_1": [
-   121.716,
+   160.3203,
    0.55,
    false
   ],
   "iceShatter_2": [
-   122.516,
+   161.1202,
    0.53,
    false
   ],
   "iceShatter_3": [
-   123.296,
+   161.9002,
    0.5615,
    false
   ],
   "barrelRoll_1": [
-   124.1075,
+   162.7117,
    0.6,
    false
   ],
   "barrelRoll_2": [
-   124.9575,
+   163.5617,
    0.6,
    false
   ],
   "feelSlide_1": [
-   125.8075,
+   164.4117,
    0.7,
    false
   ],
   "feelSlide_2": [
-   126.7575,
+   165.3617,
    0.7,
    false
   ],
   "feelRoll_1": [
-   127.7074,
+   166.3117,
    0.45,
    false
   ],
   "feelRoll_2": [
-   128.4074,
+   167.0117,
    0.45,
    false
   ],
   "feelKick_1": [
-   129.1074,
+   167.7117,
    0.3434,
    false
   ],
   "feelKick_2": [
-   129.7008,
+   168.3051,
    0.4448,
    false
   ],
   "feelVault_1": [
-   130.3956,
+   168.9999,
    0.4978,
    false
   ],
   "feelVault_2": [
-   131.1434,
-   0.4151,
+   169.7477,
+   0.4149,
    false
   ],
   "feelBounce_1": [
-   131.8086,
+   170.4126,
    0.6112,
    false
   ],
   "feelBounce_2": [
-   132.6698,
+   171.2738,
    0.5533,
    false
   ],
   "feelBouncePerfect": [
-   133.473,
+   172.0771,
    0.76,
    false
   ],
   "feelDolphin_1": [
-   134.483,
-   0.8376,
+   173.0871,
+   0.8385,
    false
   ],
   "feelDolphin_2": [
-   135.5706,
-   0.8337,
+   174.1755,
+   0.8321,
    false
   ],
   "feelPoleCatch_1": [
-   136.6543,
+   175.2577,
    0.8,
    false
   ],
   "feelPoleCatch_2": [
-   137.7043,
+   176.3077,
    0.8,
    false
   ],
   "feelPoleFling_1": [
-   138.7543,
-   0.8156,
+   177.3577,
+   0.8148,
    false
   ],
   "feelPoleFling_2": [
-   139.8198,
+   178.4224,
    1.1633,
    false
   ],
   "bossWindup_1": [
-   141.2332,
-   1.4365,
+   179.8357,
+   1.4366,
    false
   ],
   "bossWindup_2": [
-   142.9197,
-   1.4268,
+   181.5222,
+   1.4365,
    false
   ],
   "surfLand_1": [
-   144.5964,
+   183.2087,
    0.4037,
    false
   ],
   "surfLand_2": [
-   145.2502,
+   183.8624,
    0.4,
    false
   ],
   "surfJump_1": [
-   145.9002,
+   184.5124,
    0.47,
    false
   ],
   "surfJump_2": [
-   146.6202,
+   185.2324,
    0.4832,
    false
   ],
   "carryLift_1": [
-   147.3533,
-   0.5122,
+   185.9657,
+   0.5024,
    false
   ],
   "carryLift_2": [
-   148.1155,
-   0.5029,
+   186.718,
+   0.5089,
    false
   ],
   "carryDrop": [
-   148.8684,
+   187.4769,
    0.45,
    false
   ],
   "trialCount": [
-   149.5684,
+   188.177,
    0.35,
    false
   ],
   "trialGo": [
-   150.1684,
+   188.777,
    0.7,
    false
   ],
   "trialGate_1": [
-   151.1184,
+   189.7269,
    0.67,
    false
   ],
   "trialGate_2": [
-   152.0384,
+   190.6469,
    0.67,
    false
   ],
   "trialFinish": [
-   152.9584,
-   2.341,
+   191.5669,
+   2.4204,
    false
   ],
   "trialRecord": [
-   155.5494,
-   2.6354,
+   194.2373,
+   2.6094,
    false
   ],
   "takedown": [
-   158.4347,
+   197.0968,
    0.575,
    false
   ],
   "cloak": [
-   159.2598,
-   1.1446,
+   197.9218,
+   1.1191,
    false
   ],
   "ghostRun": [
-   160.6544,
-   2.5105,
+   199.2909,
+   2.5672,
    false
   ],
   "rageFull": [
-   163.4149,
-   2.0172,
+   202.1081,
+   2.0173,
    false
   ]
  },
@@ -3363,6 +3418,1548 @@
   "W_rang_hit_2": [
    103.3905,
    0.3,
+   false
+  ]
+ },
+ "Moves": {
+  "ArcFlash_cast": [
+   0.05,
+   0.6,
+   false
+  ],
+  "ArcFlash_hit": [
+   0.9,
+   0.2874,
+   false
+  ],
+  "BladeSlash_cast": [
+   1.4374,
+   0.2488,
+   false
+  ],
+  "BladeSlash_hit": [
+   1.9362,
+   0.5339,
+   false
+  ],
+  "BladeStorm_cast": [
+   2.7201,
+   0.95,
+   false
+  ],
+  "BladeStorm_hit": [
+   3.9201,
+   0.4426,
+   false
+  ],
+  "BoulderFist_cast": [
+   4.6127,
+   1.0,
+   false
+  ],
+  "BoulderFist_hit": [
+   5.8627,
+   0.5915,
+   false
+  ],
+  "Brace_cast": [
+   6.7042,
+   0.8396,
+   false
+  ],
+  "Brace_hit": [
+   7.7938,
+   0.451,
+   false
+  ],
+  "BrambleLash_cast": [
+   8.4949,
+   0.7947,
+   false
+  ],
+  "BrambleLash_hit": [
+   9.5396,
+   0.458,
+   false
+  ],
+  "BubblePrison_cast": [
+   10.2476,
+   0.5699,
+   false
+  ],
+  "BubblePrison_hit": [
+   11.0675,
+   0.2118,
+   false
+  ],
+  "Bulldoze_cast": [
+   11.5293,
+   0.8494,
+   false
+  ],
+  "Bulldoze_hit": [
+   12.6287,
+   0.4363,
+   false
+  ],
+  "BulletTime_cast": [
+   13.3149,
+   0.95,
+   false
+  ],
+  "BulletTime_hit": [
+   14.5149,
+   0.2883,
+   false
+  ],
+  "CarToss_cast": [
+   15.0533,
+   0.7594,
+   false
+  ],
+  "CarToss_hit": [
+   16.0627,
+   0.6,
+   false
+  ],
+  "ChainLightning_cast": [
+   16.9127,
+   0.8,
+   false
+  ],
+  "ChainLightning_hit": [
+   17.9627,
+   0.3108,
+   false
+  ],
+  "ChainSickle_cast": [
+   18.5235,
+   0.7818,
+   false
+  ],
+  "ChainSickle_hit": [
+   19.5553,
+   0.3751,
+   false
+  ],
+  "Challenge_cast": [
+   20.1803,
+   0.8545,
+   false
+  ],
+  "Challenge_hit": [
+   21.2848,
+   0.4363,
+   false
+  ],
+  "CounterPalm_cast": [
+   21.9711,
+   0.84,
+   false
+  ],
+  "CounterPalm_hit": [
+   23.061,
+   0.3684,
+   false
+  ],
+  "CrescentWave_cast": [
+   23.6794,
+   0.55,
+   false
+  ],
+  "CrescentWave_hit": [
+   24.4794,
+   0.4426,
+   false
+  ],
+  "Crush_cast": [
+   25.172,
+   0.5939,
+   false
+  ],
+  "Crush_hit": [
+   26.0159,
+   0.53,
+   false
+  ],
+  "DashStrike_cast": [
+   26.7959,
+   0.42,
+   false
+  ],
+  "DashStrike_hit": [
+   27.4659,
+   0.2724,
+   false
+  ],
+  "DeadeyeMark_cast": [
+   27.9883,
+   0.6785,
+   false
+  ],
+  "DeadeyeMark_hit": [
+   28.9169,
+   0.2883,
+   false
+  ],
+  "DilationDome_cast": [
+   29.4552,
+   0.9313,
+   false
+  ],
+  "DilationDome_hit": [
+   30.6365,
+   0.3273,
+   false
+  ],
+  "DragonRise_cast": [
+   31.2138,
+   0.4237,
+   false
+  ],
+  "DragonRise_hit": [
+   31.8874,
+   0.368,
+   false
+  ],
+  "DreadPulse_cast": [
+   32.5054,
+   1.0,
+   false
+  ],
+  "DreadPulse_hit": [
+   33.7554,
+   0.41,
+   false
+  ],
+  "EmberRing_cast": [
+   34.4154,
+   0.95,
+   false
+  ],
+  "EmberRing_hit": [
+   35.6154,
+   0.2833,
+   false
+  ],
+  "FeralClaws_cast": [
+   36.1487,
+   0.6,
+   false
+  ],
+  "FeralClaws_hit": [
+   36.9987,
+   0.4792,
+   false
+  ],
+  "FireWhip_cast": [
+   37.7278,
+   0.7556,
+   false
+  ],
+  "FireWhip_hit": [
+   38.7335,
+   0.2598,
+   false
+  ],
+  "FixItDrone_cast": [
+   39.2433,
+   0.9182,
+   false
+  ],
+  "FixItDrone_hit": [
+   40.4115,
+   0.1428,
+   false
+  ],
+  "FlameJets_cast": [
+   40.8043,
+   0.5864,
+   false
+  ],
+  "FlameJets_hit": [
+   41.6408,
+   0.3002,
+   false
+  ],
+  "FlareShot_cast": [
+   42.191,
+   0.5709,
+   false
+  ],
+  "FlareShot_hit": [
+   43.012,
+   0.3002,
+   false
+  ],
+  "Flash_cast": [
+   43.5622,
+   0.5401,
+   false
+  ],
+  "Flash_hit": [
+   44.3523,
+   0.4235,
+   false
+  ],
+  "FlashStep_cast": [
+   45.0258,
+   0.42,
+   false
+  ],
+  "FlashStep_hit": [
+   45.6958,
+   0.5105,
+   false
+  ],
+  "Flashpoint_cast": [
+   46.4564,
+   0.5556,
+   false
+  ],
+  "Flashpoint_hit": [
+   47.262,
+   0.3274,
+   false
+  ],
+  "Float_cast": [
+   47.8394,
+   0.95,
+   false
+  ],
+  "Float_hit": [
+   49.0394,
+   0.4454,
+   false
+  ],
+  "Foresight_cast": [
+   49.7348,
+   0.84,
+   false
+  ],
+  "Foresight_hit": [
+   50.8248,
+   0.334,
+   false
+  ],
+  "FreezeBeam_cast": [
+   51.4088,
+   0.5849,
+   false
+  ],
+  "FreezeBeam_hit": [
+   52.2437,
+   0.4324,
+   false
+  ],
+  "FrostNova_cast": [
+   52.9261,
+   0.6572,
+   false
+  ],
+  "FrostNova_hit": [
+   53.8333,
+   0.4625,
+   false
+  ],
+  "FrozenMoment_cast": [
+   54.5458,
+   0.5896,
+   false
+  ],
+  "FrozenMoment_hit": [
+   55.3854,
+   0.3367,
+   false
+  ],
+  "GauntletSmash_cast": [
+   55.9721,
+   0.5357,
+   false
+  ],
+  "GauntletSmash_hit": [
+   56.7578,
+   0.505,
+   false
+  ],
+  "Geyser_cast": [
+   57.5128,
+   1.0,
+   false
+  ],
+  "Geyser_hit": [
+   58.7628,
+   0.6,
+   false
+  ],
+  "GiantStride_cast": [
+   59.6128,
+   0.7594,
+   false
+  ],
+  "GiantStride_hit": [
+   60.6222,
+   0.6,
+   false
+  ],
+  "GiantSwipe_cast": [
+   61.4722,
+   0.6,
+   false
+  ],
+  "GiantSwipe_hit": [
+   62.3222,
+   0.5079,
+   false
+  ],
+  "GirderSwing_cast": [
+   63.0801,
+   0.7571,
+   false
+  ],
+  "GirderSwing_hit": [
+   64.0872,
+   0.4611,
+   false
+  ],
+  "GlacierArmor_cast": [
+   64.7983,
+   0.84,
+   false
+  ],
+  "GlacierArmor_hit": [
+   65.8883,
+   0.4307,
+   false
+  ],
+  "GloomSpike_cast": [
+   66.569,
+   0.6,
+   false
+  ],
+  "GloomSpike_hit": [
+   67.419,
+   0.2914,
+   false
+  ],
+  "GrappleYank_cast": [
+   67.9604,
+   0.437,
+   false
+  ],
+  "GrappleYank_hit": [
+   68.6475,
+   0.1652,
+   false
+  ],
+  "GravityWell_cast": [
+   69.0626,
+   0.95,
+   false
+  ],
+  "GravityWell_hit": [
+   70.2626,
+   0.53,
+   false
+  ],
+  "GrenadeRoll_cast": [
+   71.0426,
+   0.8987,
+   false
+  ],
+  "GrenadeRoll_hit": [
+   72.1913,
+   0.3138,
+   false
+  ],
+  "GroundSlam_cast": [
+   72.7551,
+   0.808,
+   false
+  ],
+  "GroundSlam_hit": [
+   73.8131,
+   0.4742,
+   false
+  ],
+  "GroundSpark_cast": [
+   74.5373,
+   0.55,
+   false
+  ],
+  "GroundSpark_hit": [
+   75.3373,
+   0.2609,
+   false
+  ],
+  "Grow_cast": [
+   75.8482,
+   0.9056,
+   false
+  ],
+  "Grow_hit": [
+   77.0038,
+   0.5824,
+   false
+  ],
+  "GuardianJab_cast": [
+   77.8361,
+   0.6,
+   false
+  ],
+  "GuardianJab_hit": [
+   78.6861,
+   0.4583,
+   false
+  ],
+  "GuardianRush_cast": [
+   79.3945,
+   1.0,
+   false
+  ],
+  "GuardianRush_hit": [
+   80.6445,
+   0.4857,
+   false
+  ],
+  "GuardianShield_cast": [
+   81.3802,
+   0.9445,
+   false
+  ],
+  "GuardianShield_hit": [
+   82.5747,
+   0.5147,
+   false
+  ],
+  "HaloBlades_cast": [
+   83.3394,
+   0.95,
+   false
+  ],
+  "HaloBlades_hit": [
+   84.5394,
+   0.371,
+   false
+  ],
+  "Haymaker_cast": [
+   85.1604,
+   0.4841,
+   false
+  ],
+  "Haymaker_hit": [
+   85.8945,
+   0.5475,
+   false
+  ],
+  "HealingRain_cast": [
+   86.692,
+   1.0,
+   false
+  ],
+  "HealingRain_hit": [
+   87.942,
+   0.6,
+   false
+  ],
+  "HeartwoodBloom_cast": [
+   88.792,
+   0.8401,
+   false
+  ],
+  "HeartwoodBloom_hit": [
+   89.8821,
+   0.2597,
+   false
+  ],
+  "HeatHaze_cast": [
+   90.3917,
+   0.95,
+   false
+  ],
+  "HeatHaze_hit": [
+   91.5917,
+   0.3002,
+   false
+  ],
+  "HoloDecoy_cast": [
+   92.142,
+   0.5,
+   false
+  ],
+  "HoloDecoy_hit": [
+   92.892,
+   0.41,
+   false
+  ],
+  "Hoverboard_cast": [
+   93.552,
+   0.5563,
+   false
+  ],
+  "Hoverboard_hit": [
+   94.3583,
+   0.1428,
+   false
+  ],
+  "HundredFists_cast": [
+   94.7511,
+   0.35,
+   false
+  ],
+  "HundredFists_hit": [
+   95.3511,
+   0.3969,
+   false
+  ],
+  "IceShard_cast": [
+   95.9979,
+   0.6,
+   false
+  ],
+  "IceShard_hit": [
+   96.8479,
+   0.3837,
+   false
+  ],
+  "IceSlide_cast": [
+   97.4817,
+   0.95,
+   false
+  ],
+  "IceSlide_hit": [
+   98.6817,
+   0.3979,
+   false
+  ],
+  "InkGrasp_cast": [
+   99.3296,
+   0.7321,
+   false
+  ],
+  "InkGrasp_hit": [
+   100.3117,
+   0.3614,
+   false
+  ],
+  "IronHide_cast": [
+   100.9231,
+   0.8399,
+   false
+  ],
+  "IronHide_hit": [
+   102.013,
+   0.4778,
+   false
+  ],
+  "KiBlast_cast": [
+   102.7408,
+   0.55,
+   false
+  ],
+  "KiBlast_hit": [
+   103.5408,
+   0.422,
+   false
+  ],
+  "KiStrike_cast": [
+   104.2129,
+   0.431,
+   false
+  ],
+  "KiStrike_hit": [
+   104.8939,
+   0.3599,
+   false
+  ],
+  "KunaiThrow_cast": [
+   105.5038,
+   0.4335,
+   false
+  ],
+  "KunaiThrow_hit": [
+   106.1873,
+   0.265,
+   false
+  ],
+  "LiftAndThrow_cast": [
+   106.7023,
+   0.5434,
+   false
+  ],
+  "LiftAndThrow_hit": [
+   107.4957,
+   0.5184,
+   false
+  ],
+  "LightLance_cast": [
+   108.2641,
+   0.4265,
+   false
+  ],
+  "LightLance_hit": [
+   108.9406,
+   0.4754,
+   false
+  ],
+  "LightRail_cast": [
+   109.6661,
+   0.4767,
+   false
+  ],
+  "LightRail_hit": [
+   110.3928,
+   0.4488,
+   false
+  ],
+  "ManyArms_cast": [
+   111.0916,
+   0.84,
+   false
+  ],
+  "ManyArms_hit": [
+   112.1816,
+   0.5481,
+   false
+  ],
+  "Maul_cast": [
+   112.9797,
+   0.5318,
+   false
+  ],
+  "Maul_hit": [
+   113.7615,
+   0.462,
+   false
+  ],
+  "MindShield_cast": [
+   114.4735,
+   0.84,
+   false
+  ],
+  "MindShield_hit": [
+   115.5635,
+   0.3124,
+   false
+  ],
+  "MudWave_cast": [
+   116.1259,
+   0.9977,
+   false
+  ],
+  "MudWave_hit": [
+   117.3735,
+   0.5583,
+   false
+  ],
+  "NightMark_cast": [
+   118.1818,
+   0.3917,
+   false
+  ],
+  "NightMark_hit": [
+   118.8235,
+   0.2806,
+   false
+  ],
+  "NightSiphon_cast": [
+   119.3541,
+   0.7254,
+   false
+  ],
+  "NightSiphon_hit": [
+   120.3296,
+   0.3614,
+   false
+  ],
+  "Overcharge_cast": [
+   120.941,
+   0.84,
+   false
+  ],
+  "Overcharge_hit": [
+   122.0309,
+   0.2609,
+   false
+  ],
+  "Override_cast": [
+   122.5418,
+   1.0,
+   false
+  ],
+  "Override_hit": [
+   123.7918,
+   0.2555,
+   false
+  ],
+  "ParryStance_cast": [
+   124.2973,
+   0.84,
+   false
+  ],
+  "ParryStance_hit": [
+   125.3872,
+   0.5367,
+   false
+  ],
+  "PebbleBarrage_cast": [
+   126.174,
+   0.6,
+   false
+  ],
+  "PebbleBarrage_hit": [
+   127.024,
+   0.6,
+   false
+  ],
+  "PetalGlide_cast": [
+   127.874,
+   0.4042,
+   false
+  ],
+  "PetalGlide_hit": [
+   128.5281,
+   0.2597,
+   false
+  ],
+  "PhoenixDive_cast": [
+   129.0378,
+   0.4703,
+   false
+  ],
+  "PhoenixDive_hit": [
+   129.7581,
+   0.41,
+   false
+  ],
+  "PitchVeil_cast": [
+   130.4181,
+   1.0,
+   false
+  ],
+  "PitchVeil_hit": [
+   131.6681,
+   0.275,
+   false
+  ],
+  "PollenBurst_cast": [
+   132.1931,
+   0.5,
+   false
+  ],
+  "PollenBurst_hit": [
+   132.9431,
+   0.4627,
+   false
+  ],
+  "Pounce_cast": [
+   133.6558,
+   0.42,
+   false
+  ],
+  "Pounce_hit": [
+   134.3258,
+   0.5569,
+   false
+  ],
+  "PrimalRoar_cast": [
+   135.1327,
+   0.6,
+   false
+  ],
+  "PrimalRoar_hit": [
+   135.9827,
+   0.4861,
+   false
+  ],
+  "PrismBeam_cast": [
+   136.7188,
+   0.69,
+   false
+  ],
+  "PrismBeam_hit": [
+   137.6588,
+   0.371,
+   false
+  ],
+  "ProwlerShift_cast": [
+   138.2798,
+   0.7318,
+   false
+  ],
+  "ProwlerShift_hit": [
+   139.2616,
+   0.4633,
+   false
+  ],
+  "PsiBolt_cast": [
+   139.9749,
+   0.6,
+   false
+  ],
+  "PsiBolt_hit": [
+   140.8249,
+   0.2555,
+   false
+  ],
+  "PsiPlatform_cast": [
+   141.3304,
+   0.6349,
+   false
+  ],
+  "PsiPlatform_hit": [
+   142.2153,
+   0.3536,
+   false
+  ],
+  "PsychicLink_cast": [
+   142.8189,
+   0.84,
+   false
+  ],
+  "PsychicLink_hit": [
+   143.9088,
+   0.2949,
+   false
+  ],
+  "Pull_cast": [
+   144.4537,
+   0.5939,
+   false
+  ],
+  "Pull_hit": [
+   145.2977,
+   0.53,
+   false
+  ],
+  "PunchCombo_cast": [
+   146.0776,
+   0.6,
+   false
+  ],
+  "PunchCombo_hit": [
+   146.9276,
+   0.4504,
+   false
+  ],
+  "PushWave_cast": [
+   147.628,
+   0.6,
+   false
+  ],
+  "PushWave_hit": [
+   148.478,
+   0.4717,
+   false
+  ],
+  "Quickening_cast": [
+   149.1997,
+   0.8399,
+   false
+  ],
+  "Quickening_hit": [
+   150.2897,
+   0.3088,
+   false
+  ],
+  "Quicksand_cast": [
+   150.8485,
+   0.9978,
+   false
+  ],
+  "Quicksand_hit": [
+   152.0963,
+   0.5583,
+   false
+  ],
+  "RadiantHeal_cast": [
+   152.9046,
+   0.84,
+   false
+  ],
+  "RadiantHeal_hit": [
+   153.9946,
+   0.34,
+   false
+  ],
+  "RallyRoar_cast": [
+   154.5846,
+   0.8399,
+   false
+  ],
+  "RallyRoar_hit": [
+   155.6744,
+   0.4396,
+   false
+  ],
+  "RamhornCharge_cast": [
+   156.3641,
+   0.7319,
+   false
+  ],
+  "RamhornCharge_hit": [
+   157.346,
+   0.4512,
+   false
+  ],
+  "RecoilJump_cast": [
+   158.0472,
+   0.5437,
+   false
+  ],
+  "RecoilJump_hit": [
+   158.8409,
+   0.41,
+   false
+  ],
+  "Repulse_cast": [
+   159.5009,
+   0.7928,
+   false
+  ],
+  "Repulse_hit": [
+   160.5437,
+   0.4583,
+   false
+  ],
+  "Rewind_cast": [
+   161.252,
+   0.8618,
+   false
+  ],
+  "Rewind_hit": [
+   162.3638,
+   0.283,
+   false
+  ],
+  "Ricochet_cast": [
+   162.8968,
+   0.8,
+   false
+  ],
+  "Ricochet_hit": [
+   163.9468,
+   0.2379,
+   false
+  ],
+  "Riptide_cast": [
+   164.4347,
+   1.0,
+   false
+  ],
+  "Riptide_hit": [
+   165.6847,
+   0.6,
+   false
+  ],
+  "RisingBlade_cast": [
+   166.5347,
+   0.3749,
+   false
+  ],
+  "RisingBlade_hit": [
+   167.1596,
+   0.5105,
+   false
+  ],
+  "RockRide_cast": [
+   167.9201,
+   0.9977,
+   false
+  ],
+  "RockRide_hit": [
+   169.1678,
+   0.5583,
+   false
+  ],
+  "RootEruption_cast": [
+   169.9761,
+   0.55,
+   false
+  ],
+  "RootEruption_hit": [
+   170.7761,
+   0.2738,
+   false
+  ],
+  "RustOfAges_cast": [
+   171.2999,
+   0.6841,
+   false
+  ],
+  "RustOfAges_hit": [
+   172.234,
+   0.3088,
+   false
+  ],
+  "Sanctuary_cast": [
+   172.7929,
+   0.95,
+   false
+  ],
+  "Sanctuary_hit": [
+   173.9929,
+   0.4754,
+   false
+  ],
+  "Sandstorm_cast": [
+   174.7183,
+   0.95,
+   false
+  ],
+  "Sandstorm_hit": [
+   175.9183,
+   0.6,
+   false
+  ],
+  "SavageFrenzy_cast": [
+   176.7683,
+   0.8399,
+   false
+  ],
+  "SavageFrenzy_hit": [
+   177.8582,
+   0.4567,
+   false
+  ],
+  "SecondHand_cast": [
+   178.5649,
+   0.6,
+   false
+  ],
+  "SecondHand_hit": [
+   179.4149,
+   0.318,
+   false
+  ],
+  "ShadowClones_cast": [
+   179.9829,
+   0.9463,
+   false
+  ],
+  "ShadowClones_hit": [
+   181.1793,
+   0.2806,
+   false
+  ],
+  "ShadowStep_cast": [
+   181.7099,
+   0.5911,
+   false
+  ],
+  "ShadowStep_hit": [
+   182.551,
+   0.4337,
+   false
+  ],
+  "Shatter_cast": [
+   183.2347,
+   0.7812,
+   false
+  ],
+  "Shatter_hit": [
+   184.2659,
+   0.3769,
+   false
+  ],
+  "ShockMines_cast": [
+   184.8928,
+   0.5837,
+   false
+  ],
+  "ShockMines_hit": [
+   185.7265,
+   0.1166,
+   false
+  ],
+  "ShockwaveStomp_cast": [
+   186.0932,
+   0.6007,
+   false
+  ],
+  "ShockwaveStomp_hit": [
+   186.9438,
+   0.4778,
+   false
+  ],
+  "ShoulderCharge_cast": [
+   187.6717,
+   0.7246,
+   false
+  ],
+  "ShoulderCharge_hit": [
+   188.6463,
+   0.4644,
+   false
+  ],
+  "ShrinkDodge_cast": [
+   189.3607,
+   0.8399,
+   false
+  ],
+  "ShrinkDodge_hit": [
+   190.4505,
+   0.6,
+   false
+  ],
+  "SkipAhead_cast": [
+   191.3005,
+   0.6841,
+   false
+  ],
+  "SkipAhead_hit": [
+   192.2346,
+   0.3288,
+   false
+  ],
+  "SkyStep_cast": [
+   192.8134,
+   0.42,
+   false
+  ],
+  "SkyStep_hit": [
+   193.4834,
+   0.4556,
+   false
+  ],
+  "SmokeBomb_cast": [
+   194.189,
+   0.5911,
+   false
+  ],
+  "SmokeBomb_hit": [
+   195.0301,
+   0.4337,
+   false
+  ],
+  "SnowWall_cast": [
+   195.7138,
+   0.95,
+   false
+  ],
+  "SnowWall_hit": [
+   196.9138,
+   0.4307,
+   false
+  ],
+  "SoulChains_cast": [
+   197.5945,
+   1.0,
+   false
+  ],
+  "SoulChains_hit": [
+   198.8445,
+   0.4857,
+   false
+  ],
+  "SpiritFocus_cast": [
+   199.5802,
+   0.8399,
+   false
+  ],
+  "SpiritFocus_hit": [
+   200.6701,
+   0.3888,
+   false
+  ],
+  "SpiritRide_cast": [
+   201.3089,
+   0.8441,
+   false
+  ],
+  "SpiritRide_hit": [
+   202.4029,
+   0.5455,
+   false
+  ],
+  "SpiritSwap_cast": [
+   203.1984,
+   0.8441,
+   false
+  ],
+  "SpiritSwap_hit": [
+   204.2924,
+   0.5455,
+   false
+  ],
+  "SproutBrood_cast": [
+   205.0879,
+   0.9245,
+   false
+  ],
+  "SproutBrood_hit": [
+   206.2624,
+   0.2158,
+   false
+  ],
+  "StaticField_cast": [
+   206.7283,
+   0.95,
+   false
+  ],
+  "StaticField_hit": [
+   207.9282,
+   0.24,
+   false
+  ],
+  "StonePillar_cast": [
+   208.4182,
+   0.9977,
+   false
+  ],
+  "StonePillar_hit": [
+   209.6659,
+   0.516,
+   false
+  ],
+  "Telekinesis_cast": [
+   210.4319,
+   0.898,
+   false
+  ],
+  "Telekinesis_hit": [
+   211.5799,
+   0.2704,
+   false
+  ],
+  "TendrilGrab_cast": [
+   212.1003,
+   0.752,
+   false
+  ],
+  "TendrilGrab_hit": [
+   213.1023,
+   0.4586,
+   false
+  ],
+  "TendrilLash_cast": [
+   213.8109,
+   0.6,
+   false
+  ],
+  "TendrilLash_hit": [
+   214.6609,
+   0.4424,
+   false
+  ],
+  "TendrilSnare_cast": [
+   215.3533,
+   0.923,
+   false
+  ],
+  "TendrilSnare_hit": [
+   216.5264,
+   0.5463,
+   false
+  ],
+  "ThornVolley_cast": [
+   217.3227,
+   0.5879,
+   false
+  ],
+  "ThornVolley_hit": [
+   218.1606,
+   0.3777,
+   false
+  ],
+  "ThousandCuts_cast": [
+   218.7883,
+   0.2738,
+   false
+  ],
+  "ThousandCuts_hit": [
+   219.3121,
+   0.5087,
+   false
+  ],
+  "ThunderClap_cast": [
+   220.0707,
+   1.0,
+   false
+  ],
+  "ThunderClap_hit": [
+   221.3207,
+   0.5082,
+   false
+  ],
+  "TideMirror_cast": [
+   222.0789,
+   1.0,
+   false
+  ],
+  "TideMirror_hit": [
+   223.3289,
+   0.6,
+   false
+  ],
+  "TrickShot_cast": [
+   224.1789,
+   0.5573,
+   false
+  ],
+  "TrickShot_hit": [
+   224.9862,
+   0.3237,
+   false
+  ],
+  "TurretDrop_cast": [
+   225.5599,
+   0.9117,
+   false
+  ],
+  "TurretDrop_hit": [
+   226.7215,
+   0.1428,
+   false
+  ],
+  "TwinPistols_cast": [
+   227.1144,
+   0.5385,
+   false
+  ],
+  "TwinPistols_hit": [
+   227.9029,
+   0.2217,
+   false
+  ],
+  "UmbraWalk_cast": [
+   228.3746,
+   1.0,
+   false
+  ],
+  "UmbraWalk_hit": [
+   229.6246,
+   0.3237,
+   false
+  ],
+  "UmbralLegion_cast": [
+   230.1983,
+   0.9285,
+   false
+  ],
+  "UmbralLegion_hit": [
+   231.3768,
+   0.3614,
+   false
+  ],
+  "Unstoppable_cast": [
+   231.9882,
+   0.6739,
+   false
+  ],
+  "Unstoppable_hit": [
+   232.912,
+   0.452,
+   false
+  ],
+  "VineSnare_cast": [
+   233.6141,
+   0.9978,
+   false
+  ],
+  "VineSnare_hit": [
+   234.8619,
+   0.5583,
+   false
+  ],
+  "WallRunStrike_cast": [
+   235.6702,
+   0.95,
+   false
+  ],
+  "WallRunStrike_hit": [
+   236.8702,
+   0.3542,
+   false
+  ],
+  "WardTotem_cast": [
+   237.4744,
+   0.9445,
+   false
+  ],
+  "WardTotem_hit": [
+   238.6689,
+   0.5147,
+   false
+  ],
+  "WaterJet_cast": [
+   239.4336,
+   0.5686,
+   false
+  ],
+  "WaterJet_hit": [
+   240.2522,
+   0.2116,
+   false
+  ],
+  "WaveSurf_cast": [
+   240.7138,
+   1.0,
+   false
+  ],
+  "WaveSurf_hit": [
+   241.9638,
+   0.6,
+   false
+  ],
+  "Weightless_cast": [
+   242.8138,
+   0.8398,
+   false
+  ],
+  "Weightless_hit": [
+   243.9036,
+   0.5147,
+   false
+  ],
+  "WildBound_cast": [
+   244.6683,
+   0.4356,
+   false
+  ],
+  "WildBound_hit": [
+   245.3539,
+   0.5336,
+   false
+  ],
+  "WildMend_cast": [
+   246.1375,
+   0.9668,
+   false
+  ],
+  "WildMend_hit": [
+   247.3543,
+   0.3986,
+   false
+  ],
+  "WildWings_cast": [
+   248.0029,
+   0.84,
+   false
+  ],
+  "WildWings_hit": [
+   249.0929,
+   0.5171,
+   false
+  ],
+  "WristBlaster_cast": [
+   249.86,
+   0.4366,
+   false
+  ],
+  "WristBlaster_hit": [
+   250.5466,
+   0.1652,
+   false
+  ],
+  "ZapBolt_cast": [
+   250.9618,
+   0.3608,
+   false
+  ],
+  "ZapBolt_hit": [
+   251.5725,
+   0.3108,
    false
   ]
  }
