@@ -86,10 +86,10 @@ function ControlRules.step(
 	elseif p.progress <= -1 and p.owner ~= "syndicate" then
 		p.owner = "syndicate"
 		return "taken", "syndicate", false
-	elseif p.owner == "vigil" and before > 0 and p.progress <= 0 then
-		p.owner = nil
-		return "lost", nil, false
-	elseif p.owner == "syndicate" and before < 0 and p.progress >= 0 then
+	elseif
+		(p.owner == "vigil" and before > 0 and p.progress <= 0)
+		or (p.owner == "syndicate" and before < 0 and p.progress >= 0)
+	then
 		p.owner = nil
 		return "lost", nil, false
 	end

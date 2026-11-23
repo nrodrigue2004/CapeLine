@@ -309,6 +309,10 @@ LOTS.shop = function(list, rng, x0, z0, x1, z1, gy)
 	box(list, "prop", cx, gy + 9, cz + sz / 2 + 2, sx * 0.9, 0.6, 4, HOUSE_ROOF[rng:int(1, #HOUSE_ROOF)]).look =
 		"ShopAwning"
 	box(list, "band", cx, gy + 4, cz + sz / 2 + 0.2, sx * 0.8, 5, 0.4, "window")
+	-- EL 263 (2026-11-23): a roof edge all round (LifeKit.roofs draws it as the RoofEdge moulding) and a window row
+	-- down both side walls, so a corner shop is not a blank box from the street
+	box(list, "ledge", cx, gy + h + 0.6, cz, sx + 0.6, 1.2, sz + 0.6, "roof")
+	box(list, "band", cx, gy + h * 0.55, cz - sz * 0.1, sx + 0.4, 3, sz * 0.55, "glass") -- not "window": that one is the shop front
 end
 
 LOTS.park = function(list, rng, x0, z0, x1, z1, gy)
