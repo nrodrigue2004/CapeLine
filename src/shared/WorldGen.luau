@@ -382,17 +382,16 @@ end
 
 LOTS.barn = function(list, rng, x0, z0, x1, z1, gy)
 	local cx, cz, w, d = centre(x0, z0, x1, z1)
-	BoxKit.house(
-		list,
-		cx,
-		gy,
-		cz,
-		math.min(w - 6, rng:range(24, 32)),
-		math.min(d - 6, rng:range(18, 24)),
-		rng:range(14, 18),
-		"roofRed",
-		"roof"
-	)
+	local sx = math.min(w - 6, rng:range(24, 32))
+	local sz = math.min(d - 6, rng:range(18, 24))
+	local h = rng:range(14, 18)
+	local top = BoxKit.house(list, cx, gy, cz, sx, sz, h, "roofRed", "roof")
+	-- EL 263 (2026-11-23): a barn reads as a barn: tall white-framed double doors, a hay loft door above them and a
+	-- vent cupola on the ridge (3 parts; ghost props and a ledge, so they go with the barn when it breaks)
+	local front = cz + sz / 2 + 0.25
+	BoxKit.box(list, "prop", cx, gy + 5.5, front, 11, 11, 0.5, "white", { ghost = true })
+	BoxKit.box(list, "prop", cx, gy + h - 3, front, 4.5, 4, 0.5, "white", { ghost = true })
+	BoxKit.box(list, "ledge", cx, top + 1.2, cz, 3.4, 3, 3.4, "white")
 end
 
 LOTS.silo = function(list, rng, x0, z0, x1, z1, gy)
