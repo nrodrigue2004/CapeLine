@@ -23,6 +23,22 @@ local HeroService = require(script.Parent.HeroService)
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local EconomyService = {}
+
+-- (missions lane 2026-11-23) the level milestones' titles, account-wide like every title: earned at the level (the
+-- level-up banner names them) and given on join to a hero already past it
+local function grantLevelTitles(profile: any, level: number): boolean
+	local bits = Config.Story.unlocks.titles
+	local got = false
+	for _, name in Progress.levelTitles(Config, level) do
+		local n = bits[name]
+		if n and profile.titles and not ProfileSchema.Bits.get(profile.titles, n) then
+			ProfileSchema.Bits.set(profile.titles, n)
+			got = true
+		end
+	end
+	return got
+end
+EconomyService.grantLevelTitles = grantLevelTitles
 -- (player, action) an earn action paid: incident, rescue, contract, mission, boss tiers (FameService, M8)
 EconomyService.Earned = Signal.new()
 -- (EL 484, Update 1's friend cosmetic, 2026-11-22: nate's call went to "play with a friend", never tied to sending
@@ -116,6 +132,9 @@ function EconomyService.addRenown(player: Player, amount: number, exact: boolean
 	HeroService.setProgress(hero, level, xp)
 	if gained > 0 then
 		Net.fire("Toast", player, { id = "levelUp", level = level, from = level - gained }) -- from: a multi-level jump lists every skipped unlock
+		if grantLevelTitles(profile, level) then
+			DataService.changed(player)
+		end
 		DataService.saveSoon(player)
 	end
 	return gained
@@ -253,6 +272,15 @@ function EconomyService.init()
 		end
 	end)
 	DataService.Loaded:Connect(syncCredits)
+	DataService.Loaded:Connect(function(player, profile)
+		local top = 0
+		for _, c in profile.characters or {} do
+			top = math.max(top, c.level or 0)
+		end
+		if grantLevelTitles(profile, top) then
+			DataService.changed(player)
+		end
+	end)
 end
 
 return EconomyService

@@ -1483,3 +1483,4 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-23 polish pass 7 (HQ): the offline drones' droneAt clears when the haul is banked, not on join.
 - 2026-11-23 polish pass 7 (pacing sim): EconomySim.run applies the rookie boost; no tuning number changed.
 - 2026-11-23 polish pass 7 (unlock lines): Progress.unlockAt names "Powers from any class" at Abilities.crossLevel (25) and "Heroic replays" at Heroic.minLevel (40), so the level 20 to 30 band (about 10 hours in the sim) has a named unlock.
+- 2026-11-23: levels 25 to 40 get earned milestone titles at 28 Street Seasoned, 32 City Fixture, 35 Skyline Regular, 38 Old Hand (title bits 47-50; Config.Story.levelTitles; given at the level up and on join; the level-up line names them). nate's card "Fill the quiet stretch" option 1, taken by the coordinator's go-ahead.

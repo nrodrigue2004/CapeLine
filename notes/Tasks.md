@@ -3940,3 +3940,4 @@ Polish pass 7 (2026-11-23, progression and rewards; notes/Polish Pass.md "Sevent
 1929. LEVEL 40 LINE: reach level 40: the level-up banner names Mythic gear.
 1930. VILLAIN AT A HERO INCIDENT (2 players, one each side): the villain hits a hero incident's robots until it clears: no Hero Pass XP, daily quest count, reputation or mentor count for the villain; the hero gets all of them.
 1931. DRONE HAUL: with HQ drones on, be away an hour and join with the haul waiting: switch hero slots before tapping COLLECT: the haul is banked once (not lost, not doubled), and the new slot's own haul, if any, is offered; leave without tapping: the Credits are in the bank on the next join, once.
+1980. MILESTONE TITLES: level a hero from 27 to 28 (Dev panel): the level-up banner names Title: Street Seasoned and the title shows in the title picker; rejoin with a level 40 hero who never had them: all four titles are there.

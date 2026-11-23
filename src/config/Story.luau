@@ -8498,6 +8498,14 @@ return {
 	-- profile.props, profile.titles; side quest chains name them in Config.SideQuests)
 	-- Bit numbers for unlocks that rewards name (story here, Fame ranks in Config.Pvp). Titles and poses are
 	-- M9's wheels; the bits are reserved now so saves never move.
+	-- (missions lane 2026-11-23) the quiet stretch from level 25 to 40 (about 35 hours, days 2 to 7: the pacing sim
+	-- named nothing between 30 and 40) gets an earned title every few levels; the level-up banner names it
+	levelTitles = {
+		[28] = "Street Seasoned",
+		[32] = "City Fixture",
+		[35] = "Skyline Regular",
+		[38] = "Old Hand",
+	},
 	unlocks = {
 		emotes = { Salute = 1, Bow = 2, SuperLanding = 20 }, -- landing poses share the emote bits from 20
 		frames = { PhotoFrame = 1, FameFrame = 2 },
@@ -8550,6 +8558,12 @@ return {
 			["Blue Chip"] = 43, -- side quest chain: The Market Crash (Uptown, 2026-11-23)
 			["Fog Cutter"] = 44, -- side quest chain: The Grey Harbour (Docks, 2026-11-23)
 			["Sweet Tooth"] = 45, -- side quest chain: The Sweet Shop War (Old Town, 2026-11-23)
+			-- level milestones (missions lane 2026-11-23, nate's card "Fill the quiet stretch between level 25 and 40":
+			-- earned rewards from items that exist; Config.Story.levelTitles names the levels). Bit 46 is Lane B's
+			["Street Seasoned"] = 47, -- level 28
+			["City Fixture"] = 48, -- level 32
+			["Skyline Regular"] = 49, -- level 35
+			["Old Hand"] = 50, -- level 38
 			GoldTrim = 100,
 		},
 	},
