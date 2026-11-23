@@ -23742,6 +23742,8 @@ end);
 	Config = Config,
 	placePath = process.args[1],
 });
+-- Lane B's polish walk-throughs (2026-11-23): ONLY="Polish B"
+(require :: any)("./polish_b_test")({ test = test, check = check, Config = Config });
 -- fewer popups (EL 906, 2026-11-23): ONLY="Fewer popups"
 (require :: any)("./fewer_popups_test")({
 	test = test,

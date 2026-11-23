@@ -1,0 +1,88 @@
+-- Lane B's polish pass (2026-11-23, nate: "it just lacks so much polish"): plain-data walk-throughs of Lane B's
+-- places. Hangouts: from where you arrive, a hero can walk to the door, the host, the jukebox and every terminal
+-- (a 0.5 stud grid flood fill at standing height round the furniture, props and walls). ONLY="Polish B" runs these.
+
+local SKIP = {
+	floor = true,
+	ceiling = true,
+	tile = true,
+	rug = true,
+	sign = true,
+	lamp = true,
+	screen = true,
+	screenGlow = true,
+	jukeboxGlow = true,
+	menu = true,
+	logo = true,
+	plaque = true,
+	frame = true,
+	door = true,
+}
+
+return function(ctx: { [string]: any })
+	local test, check, Config = ctx.test, ctx.check, ctx.Config
+	test(
+		"Polish B: every hangout's door, host, jukebox and terminals are a walk from where you arrive",
+		function()
+			local HL = require("../src/shared/HangoutLayout")
+			for _, id in Config.Hangouts.order do
+				local r = HL.room(Config, id)
+				local floor = r.cy
+				local solid = {}
+				local minx, maxx, minz, maxz = math.huge, -math.huge, math.huge, -math.huge
+				for _, b in r.boxes do
+					if b.kind == "floor" then
+						minx, maxx = b.cx - b.sx / 2, b.cx + b.sx / 2
+						minz, maxz = b.cz - b.sz / 2, b.cz + b.sz / 2
+					end
+					if not SKIP[b.kind] and b.cy - b.sy / 2 < floor + 5 and b.cy + b.sy / 2 > floor + 0.8 then
+						table.insert(solid, b)
+					end
+				end
+				for _, p in r.props do
+					table.insert(solid, { cx = p.x, cz = p.z, sx = 2, sz = 2 })
+				end
+				local R = 1.2 -- half a hero's width
+				local function free(x: number, z: number): boolean
+					if x < minx + R or x > maxx - R or z < minz + R or z > maxz - R then
+						return false
+					end
+					for _, b in solid do
+						if math.abs(x - b.cx) < b.sx / 2 + R and math.abs(z - b.cz) < b.sz / 2 + R then
+							return false
+						end
+					end
+					return true
+				end
+				local sx, sz = r.spots.entry[1], r.spots.entry[3]
+				check(free(sx, sz), id .. ": you arrive on open floor")
+				local seen = { [0] = true }
+				local q = { { 0, 0 } }
+				local h = 1
+				while h <= #q do
+					local c = q[h]
+					h += 1
+					for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+						local i, j = c[1] + d[1], c[2] + d[2]
+						local k = i * 10000 + j
+						if not seen[k] and free(sx + i * 0.5, sz + j * 0.5) then
+							seen[k] = true
+							table.insert(q, { i, j })
+						end
+					end
+				end
+				check(#q > 1000, id .. " has room to walk (" .. #q .. " cells)")
+				for name, sp in r.spots do
+					local best = math.huge
+					for _, c in q do
+						best = math.min(
+							best,
+							math.sqrt((sx + c[1] * 0.5 - sp[1]) ^ 2 + (sz + c[2] * 0.5 - sp[3]) ^ 2)
+						)
+					end
+					check(best <= 3, string.format("%s: the %s is a walk away (%.1f)", id, name, best))
+				end
+			end
+		end
+	)
+end
