@@ -310,6 +310,7 @@ return {
 		phoneToasts = 1,
 		overCard = 0, -- EL 895: toasts over a big card on a PC or tablet (a phone always 0): none, they wait
 		between = 0.5, -- EL 895: seconds of clear screen after a card before the next card or toast
+		toastFloor = 0.55, -- EL 899: the lowest a toast may start, as a share of the screen's height (else it waits)
 		calm = 4,
 		offerCalm = 8,
 		combatHold = 30,

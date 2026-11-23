@@ -236,14 +236,15 @@ end
 
 -- EL 894-899 (nate 2026-11-23: "right now i have the hidden pop up, the daily popup, and the mission popup all
 -- overlapping"): the y (safe-area px) where a top-centre frame `w` px wide may start at or below `base` without
--- sitting on a clear box (the trackers, the guide line box, the stealth meter); `self` (the asker) is skipped
-function Kit.belowTop(base: number, w: number, self: GuiObject?, gap: number?): number
+-- sitting on a clear box (the trackers, the guide line box, the stealth meter); `self` (the asker) and the
+-- frames in `skip` (ones that keep clear of the asker themselves) are left out
+function Kit.belowTop(base: number, w: number, self: GuiObject?, gap: number?, skip: { GuiObject }?): number
 	local a = Kit.area()
 	local x0 = (a.X - w) / 2
 	local y = base
 	local boxes = {}
 	for _, f in clearOf do
-		if f ~= self then
+		if f ~= self and not (skip and table.find(skip, f)) then
 			local g = f:FindFirstAncestorWhichIsA("LayerCollector")
 			if f.Visible and g and (not g:IsA("ScreenGui") or g.Enabled) then
 				local o = if g:IsA("ScreenGui") then g.AbsolutePosition else Vector2.zero

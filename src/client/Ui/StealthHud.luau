@@ -23,6 +23,7 @@ local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 
 local Kit = require(script.Parent.Kit)
+local GuideHud = require(script.Parent.GuideHud)
 local Controllers = script.Parent.Parent.Controllers
 local StealthClient = require(Controllers.StealthClient)
 local InputController = require(Controllers.InputController)
@@ -266,7 +267,8 @@ local function layout()
 	-- EL 899 (nate 2026-11-23: "the hidden pop up, the daily popup, and the mission popup all overlapping"): the
 	-- meter starts under the mission, quest and guide boxes when they hold the top centre
 	local top = U.safe + row + (if compact then 8 else 40)
-	local y = Kit.belowTop(top, 220, meter)
+	-- (the guide line box keeps clear of the meter instead, so it is skipped here)
+	local y = Kit.belowTop(top, 220, meter, nil, { GuideHud.frame() })
 	meter.Position = UDim2.new(0.5, 0, 0, y)
 	hint.Position = UDim2.new(0.5, 0, 0, y + (if compact then 104 else 106))
 	if compact then
@@ -429,6 +431,7 @@ function StealthHud.init()
 	Kit.LayoutChanged:Connect(layout)
 	Kit.ClearChanged:Connect(layout) -- EL 899: a tracker or the guide line box came or went at the top centre
 	Kit.keepClearOf(meter) -- and the toasts step under the meter
+	GuideHud.keepClear(meter) -- the guide line box finds a spot clear of it
 	InputController.DeviceChanged:Connect(layout)
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then

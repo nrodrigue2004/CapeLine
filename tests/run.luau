@@ -23734,6 +23734,13 @@ end);
 	check = check,
 	Config = Config,
 	placePath = process.args[1],
+});
+-- Lane B's polish pass (2026-11-23): the top centre at PC, phone and tablet sizes: ONLY="Top centre"
+(require :: any)("./top_centre_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = process.args[1],
 })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then

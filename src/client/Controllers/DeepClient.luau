@@ -449,7 +449,7 @@ local function step()
 			else nil
 		if area and area ~= lastArea then
 			-- (pcall: the toast layer starts after this controller)
-			pcall(Toasts.show, { id = "note", text = DeepLayout.NAMES[area] or area })
+			pcall(Toasts.show, { id = "note", calm = true, text = DeepLayout.NAMES[area] or area })
 		end
 		lastArea = area
 		if area then

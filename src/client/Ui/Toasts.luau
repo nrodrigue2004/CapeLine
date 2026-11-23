@@ -295,6 +295,10 @@ local function specFor(data: { [string]: any }): { [string]: any }
 	if id == "beat" and (data.beat == "storyOpen" or data.beat == "bossOpen") then
 		return { pri = PRI.story + 5, urgent = true, critical = true, important = true }
 	end
+	-- EL 899: a note that is news, not the answer to a tap (a weapon's mastery level): it waits its turn
+	if id == "note" and data.calm then
+		return { pri = PRI.result, important = true }
+	end
 	if URGENT[id] then
 		return { pri = PRI.story, urgent = true }
 	elseif ALERT[id] then
@@ -339,6 +343,9 @@ local function push(text: string, color: Color3, big: boolean?, life: number?, a
 		local l = draw(t, d.color, d.big, d.life)
 		if d.after then
 			d.after(l)
+		end
+		if spec.urgent or spec.critical then
+			stack.Visible = true -- (EL 899) the answer to a tap shows even when the top half is crowded
 		end
 		return l
 	end)
@@ -1137,7 +1144,15 @@ function Toasts.init()
 	-- holds the top centre (the mission and quest trackers, the next-mission card, the guide line box), never
 	-- under it
 	local function restack()
-		local y = Kit.belowTop(TOP, math.min(Kit.area().X * 0.9, 420))
+		local a = Kit.area()
+		local y = Kit.belowTop(TOP, math.min(a.X * 0.9, 420))
+		-- EL 899: a phone's top half can fill up (the mission box, the stealth meter, a guide line): then no new
+		-- toast starts until there is room (Ui.Popups' crowded rule; a boss's opening cue still shows, at the floor)
+		local floor = math.floor(a.Y * Config.Ui.popups.toastFloor)
+		Popups.crowded = y > floor
+		y = math.min(y, floor)
+		-- (a note already up when it got crowded steps away; an urgent one, the answer to a tap, still shows)
+		stack.Visible = not Popups.crowded or Popups.urgentUp()
 		if stack.Position.Y.Offset ~= y then
 			stack.Position = UDim2.new(0.5, 0, 0, y)
 		end
