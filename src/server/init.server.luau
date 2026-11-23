@@ -102,6 +102,8 @@ local SquadService = require(Services.SquadService)
 local TeleportHub = require(Services.TeleportHub) -- Everything Left 357, 501: joins and party hops
 local ServerLink = require(Services.ServerLink) -- Everything Left 356: talk between servers
 local PlotService = require(Services.PlotService) -- Everything Left 487: the weekly villain plot
+local JobService = require(Services.JobService) -- Everything Left 492: the Scout and HQ Operator jobs
+local ControlService = require(Services.ControlService) -- Everything Left 490: map control
 local WeaponService = require(Services.WeaponService)
 local DailyService = require(Services.DailyService) -- WP1: the daily login streak and daily quests
 local PromoService = require(Services.PromoService) -- WP10: the group-join piece and creator codes
@@ -193,6 +195,7 @@ boot("PassService", PassService.init) -- H8: the Hero Pass and the weekly episod
 boot("TravelStyleService", TravelStyleService.init) -- H8: travel power styles
 boot("SideQuestService", SideQuestService.init)
 boot("FlagService", FlagService.init)
+boot("ControlService", ControlService.init) -- EL 490: after FlagService and CityBuilder (its rings go into the flag's zones)
 boot("StealthService", StealthService.init) -- 2026-11-21: after Mission, Flag and Combat
 boot("DarkService", DarkService.init) -- after Combat and Stealth: it sets their shade and dark hooks
 boot("ImpactService", ImpactService.init) -- 2026-11-19: rams and throws break walls (after Building and Flag)
@@ -212,6 +215,7 @@ boot("SquadService", SquadService.init)
 boot("TeleportHub", TeleportHub.init) -- after SquadService (the party helper reads squads)
 boot("ServerLink", ServerLink.init) -- after NewsService and TeleportHub
 boot("PlotService", PlotService.init) -- after PassService and EventService; before DataService (the roll on load)
+boot("JobService", JobService.init) -- EL 492: before DataService (a loaded hero gets its ops seed and JobState)
 boot("WeaponService", WeaponService.init)
 boot("DailyService", DailyService.init) -- WP1: before DataService (a loaded profile counts the day)
 boot("PromoService", PromoService.init) -- WP10: before DataService (a loaded profile checks the group)

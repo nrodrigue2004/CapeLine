@@ -494,6 +494,18 @@ local function step()
 	end
 end
 
+-- The unopened sunken caches' spots (the Scout's rank 8 radar marks, Everything Left 492)
+function DeepClient.cacheSpots(): { Vector3 }
+	local out = {}
+	local opened = DeepClient.state and DeepClient.state.opened or {}
+	for _, c in (layout and layout.caches) or {} do
+		if not opened[tostring(c.id)] then
+			table.insert(out, Vector3.new(c.x, c.y, c.z))
+		end
+	end
+	return out
+end
+
 function DeepClient.init()
 	layout = DeepLayout.build(Config)
 	folder = Instance.new("Folder")

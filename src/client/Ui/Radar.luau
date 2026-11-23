@@ -31,6 +31,9 @@ local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hi
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 local CinemaClient = require(script.Parent.Parent.Controllers.CinemaClient)
+local JobClient = require(script.Parent.Parent.Controllers.JobClient) -- EL 492: the Scout's radar reach and cache marks
+local DeepClient = require(script.Parent.Parent.Controllers.DeepClient)
+local ControlClient = require(script.Parent.Parent.Controllers.ControlClient) -- EL 490: the control points
 
 local Radar = {}
 
@@ -93,10 +96,11 @@ local function place(
 	local c, s = math.cos(yaw), math.sin(yaw)
 	local r = Vector2.new(off.X * c - off.Y * s, off.X * s + off.Y * c)
 	local dist = r.Magnitude
-	if dist > RANGE then
-		r = r.Unit * RANGE
+	local range = RANGE * JobClient.radarScale() -- (a Scout sees further, Everything Left 492)
+	if dist > range then
+		r = r.Unit * range
 	end
-	local k = (SIZE / 2 - 8) / RANGE
+	local k = (SIZE / 2 - 8) / range
 	d.Position = UDim2.new(0.5, r.X * k, 0.5, r.Y * k)
 	local px = size or 12
 	d.Size = UDim2.fromOffset(px, px)
@@ -161,6 +165,41 @@ local function draw()
 		for _, dz in dangers do
 			n += 1
 			place(n, dz.pos, origin, -yaw, "triangle", Color3.fromRGB(255, 90, 80), 20, "marker", "danger")
+		end
+		-- Everything Left 490: the control points in their holder's colour (PvP zones: seen before walking in)
+		for _, cp in ControlClient.points() do
+			n += 1
+			place(
+				n,
+				Vector3.new(cp.x, 0, cp.z),
+				origin,
+				-yaw,
+				"diamond",
+				ControlClient.color(cp.o),
+				14,
+				"marker",
+				"control"
+			)
+		end
+		-- Everything Left 492: a rank 8 Scout sees the unopened sunken caches within the radar's reach
+		if JobClient.perk("Scout", "cacheMarks") then
+			local reach = RANGE * JobClient.radarScale()
+			for _, spot in DeepClient.cacheSpots() do
+				if (Vector3.new(spot.X - origin.X, 0, spot.Z - origin.Z)).Magnitude <= reach then
+					n += 1
+					place(
+						n,
+						spot,
+						origin,
+						-yaw,
+						"circle",
+						Color3.fromRGB(255, 220, 90),
+						12,
+						"marker",
+						"cache"
+					)
+				end
+			end
 		end
 		for _, m in SquadClient.state.members or {} do
 			local p = Players:GetPlayerByUserId(m.userId)

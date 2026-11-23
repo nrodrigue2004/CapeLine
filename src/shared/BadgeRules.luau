@@ -18,6 +18,7 @@ local Bits = if script
 	else (require :: any)("./ProfileSchema").Bits
 local NemesisMath = if script then require(script.Parent.NemesisMath) else (require :: any)("./NemesisMath")
 local RepTiers = if script then require(script.Parent.RepTiers) else (require :: any)("./RepTiers")
+local JobRules = if script then require(script.Parent.JobRules) else (require :: any)("./JobRules")
 
 local BadgeRules = {}
 
@@ -249,6 +250,12 @@ function BadgeRules.titles(Config: any, profile: any, char: any): { { id: number
 	-- lore step 12: the reputation tier titles (Vigil Trust and Syndicate Fear), held while the points are there
 	if Config.Remembers then
 		for _, t in RepTiers.titles(Config, char) do
+			table.insert(out, t)
+		end
+	end
+	-- Everything Left 492: the jobs' rank 5 and 10 titles, kept with each job's progress
+	if Config.Jobs and type(char.jobs) == "table" then
+		for _, t in JobRules.titles(Config, char.jobs) do
 			table.insert(out, t)
 		end
 	end

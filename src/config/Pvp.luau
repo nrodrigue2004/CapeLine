@@ -101,6 +101,7 @@ return {
 		bossMvp = 50,
 		pvp = 15,
 		bounty = 10, -- on top of the win, for collecting a bounty (bounty.fame)
+		control = 8, -- taking a control point for your side (Everything Left 490, Config.Control)
 		-- Rank thresholds and rewards. Reward kinds match the unlock tables (titles are M9's title wheel).
 		ranks = {
 			{ at = 0, reward = { title = "Rookie" } },

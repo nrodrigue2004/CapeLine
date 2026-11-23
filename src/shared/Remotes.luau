@@ -535,6 +535,20 @@ local Remotes: { [string]: RemoteDef } = {
 	PlotOpen = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
 	PlotClaim = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
 	PlotState = { dir = "S2C" },
+	-- Everything Left 492: the Scout and HQ Operator jobs (JobService, Config.Jobs). JobOpen: ask for the jobs; JobPick:
+	-- the job's place in Config.Jobs.order (0 for none); JobDispatch: an op's index in Config.Jobs.ops.list (from the
+	-- desk the server keeps); JobCollect: take the finished ops' pay. JobState: { pick, xp, ops, slots, offers, next,
+	-- now }; JobEarned: { job, amount, rank, up }; JobMarks: { ids, seconds } the robots a squad Scout's sweep marked.
+	JobOpen = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
+	JobPick = { dir = "C2S", schema = { n(0, 8) }, rate = 0.5, burst = 2 },
+	JobDispatch = { dir = "C2S", schema = { n(1, 64) }, rate = 1, burst = 3 },
+	JobCollect = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
+	JobState = { dir = "S2C" },
+	JobEarned = { dir = "S2C" },
+	JobMarks = { dir = "S2C" },
+	-- Everything Left 490: map control (ControlService). ControlState: { points = { x, y, z, o (0 nobody, 1 Vigil,
+	-- 2 Syndicate), p (progress -100..100), c (contested) }, holders = { per region 0/1/2 }, week, next } (S2C).
+	ControlState = { dir = "S2C" },
 }
 
 return Remotes

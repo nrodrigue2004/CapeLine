@@ -149,6 +149,11 @@ local TrialClient = require(Controllers.TrialClient) -- EL 879: the mobility tim
 local LinkClient = require(Controllers.LinkClient) -- Everything Left 356, 357: other servers and joins
 local JoinHud = require(Ui.JoinHud) -- Everything Left 357: the confirm card, boss alert and teleport cover
 local PlotClient = require(Controllers.PlotClient) -- Everything Left 487: the weekly villain plot
+local JobClient = require(Controllers.JobClient) -- Everything Left 492: the Scout and HQ Operator jobs
+local JobHud = require(Ui.JobHud)
+local JobFx = require(Fx.JobFx)
+local ControlClient = require(Controllers.ControlClient) -- Everything Left 490: map control
+local ControlFx = require(Fx.ControlFx)
 local Radar = require(Ui.Radar)
 local MainMenu = require(Ui.MainMenu)
 local PhotoMode = require(Ui.PhotoMode)
@@ -321,6 +326,11 @@ do
 end
 MapScreen.init()
 PlotClient.init() -- before WorldHud and the Journal (they read it)
+JobClient.init() -- EL 492: before the Journal and the Radar (they read it)
+JobHud.init()
+JobFx.init() -- the Scout sweep's markers, a job rank up's juice
+ControlClient.init() -- EL 490: before the Radar
+ControlFx.init() -- the control points' rings, columns and signs
 WorldHud.init()
 CreatorScreen.init()
 WeaponRack.init()
