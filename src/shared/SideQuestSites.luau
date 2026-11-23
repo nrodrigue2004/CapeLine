@@ -53,8 +53,39 @@ local HqRules = if script then require(script.Parent.HqRules) else (require :: a
 local DeepLayout = if script then require(script.Parent.DeepLayout) else (require :: any)("./DeepLayout")
 local WorldGen = if script then require(script.Parent.WorldGen) else (require :: any)("./WorldGen")
 local WorldMap = if script then require(script.Parent.WorldMap) else (require :: any)("./WorldMap")
+local IncidentSpots = if script
+	then require(script.Parent.IncidentSpots)
+	else (require :: any)("./IncidentSpots")
 
 local SideQuestSites = {}
+
+-- A street race's rings (missions lane QA, 2026-11-23: a hero without Flight must finish every step). They were
+-- 30 to 66 studs up in the open air, over whatever stood there, so a Super-speed or Swing hero could not reach them:
+-- now they follow open street from `x, z` (IncidentSpots.streetPath, `gap` apart, never over a roof) at `lift` over
+-- the street, so any pick runs, leaps or swings through each one. At least one ring, at the start, if the street is
+-- boxed in. { x, y, z } each.
+function SideQuestSites.raceRings(
+	Config: any,
+	world: any,
+	x: number,
+	z: number,
+	n: number,
+	gap: number,
+	lift: number,
+	rng: any
+): { { number } }
+	local path = IncidentSpots.streetPath(Config, world, x, z, n + 1, gap, rng)
+	local out = {}
+	for i = 2, #path do
+		local p = path[i]
+		table.insert(out, { p[1], p[2] + lift, p[3] })
+	end
+	if #out == 0 then
+		local p = path[1]
+		table.insert(out, { p[1], p[2] + lift, p[3] })
+	end
+	return out
+end
 
 -- y: a deep site's seabed (lore step 11, the Underwater chain); a site on land stands on the ground
 export type Door = { x: number, z: number, fx: number, fz: number, y: number? }

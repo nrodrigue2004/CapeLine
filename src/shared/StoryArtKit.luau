@@ -79,7 +79,8 @@ StoryArtKit.LOOKS = {
 	StoryRelay = { boxes = "crate", reach = { 0.2, 1.6, 0.2 } },
 	StoryScreen = { boxes = "crate", reach = { 1.3, 0.6, 0.2 } },
 	-- (2026-11-23, nate: "these armored cars in mission 3 are tiny"): drawn and hit at `scale` x its frame, truck-sized
-	StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 }, scale = 2.4 },
+	-- (missions QA 2026-11-23: 2.4 made them 21 long and 13 tall, over twice the hero; 1.8 is ~16 long, ~10 tall)
+	StoryVan = { boxes = "crate", reach = { 0.6, 0.2, 2.0 }, scale = 1.8 },
 	StoryTrap = { reach = { 0.3, 0.3, 0.3 }, moves = "StoryTrapGirder", sink = 0.55 },
 	StoryBeacon = { reach = { 0.1, 0.2, 0.1 }, moves = "StoryBeaconRings" },
 	EchoDrone = { reach = { 0.1, 0.1, 0.1 }, moves = "EchoDroneEye" },

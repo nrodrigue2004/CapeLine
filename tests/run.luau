@@ -23429,13 +23429,21 @@ end
 (require :: any)("./fun_fights_test")({ test = test, check = check, Config = Config }); -- nate 2026-11-22: fun fights
 -- boss fights pass (2026-11-20): a new hero's first boss, every telegraph and card, hits on the boss; ONLY="Boss fights"
 (require :: any)("./boss_fights_test")({ test = test, check = check, Config = Config });
-(require :: any)("./boss_cinema_test")({ test = test, check = check, Config = Config }); -- EL 884: boss fights' cinema
+(require :: any)("./boss_cinema_test")({ test = test, check = check, Config = Config }) -- EL 884: boss fights' cinema
 -- missions lane (2026-11-20): every Act 1 mission walked on the real services; ONLY="Missions walk"
-(require :: any)("./missions_walk_test")({
+local missionWalker = (require :: any)("./missions_walk_test")({
 	test = test,
 	check = check,
 	Config = Config,
 	place = process.args[1],
+}); -- missions lane QA (2026-11-23): every mission and side quest step for every mobility pick, solo and in a squad of -- 3, on Heroic too: completable, in reach, capped, with failsafes; ONLY="Mission QA"
+(require :: any)("./mission_qa_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	world = world,
+	walker = missionWalker,
 });
 -- list-combat (2026-11-20: quieter defaults, powers and weapons break walls); ONLY="List combat" runs these
 (require :: any)("./intro_film_test")({ test = test, check = check, Config = Config, world = world });

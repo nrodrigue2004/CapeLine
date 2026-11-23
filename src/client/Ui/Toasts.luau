@@ -93,6 +93,10 @@ local MISSION_REASONS: { [string]: string } = {
 	loading = "Still loading",
 	mission = "That mission cannot be started here",
 	heroic = "Heroic opens once you finish Act 3", -- Heroic replays (2026-11-22)
+	-- missions QA (2026-11-23): every refusal says why
+	none = "That mission is not ready yet",
+	error = "That mission hit a snag. Try again in a moment",
+	noSkip = "Keep going: SKIP AHEAD shows if this step gets stuck",
 }
 
 local SQ_IDS = {
@@ -196,6 +200,9 @@ local URGENT = {
 	note = true,
 	contractRefused = true,
 	missionRefused = true,
+	missionStall = true, -- missions QA (2026-11-23): the failsafes' notes
+	missionSkipped = true,
+	missionBack = true,
 	slotRefused = true,
 	hqRefused = true,
 	shopRefused = true,
@@ -755,6 +762,13 @@ function Toasts.show(data: { [string]: any })
 		push("Your first choice stands on a replay", Kit.color.paper)
 	elseif id == "missionRefused" then
 		push(MISSION_REASONS[data.reason or ""] or "You cannot start that mission now", Kit.color.paper)
+	elseif id == "missionStall" then
+		-- missions QA (2026-11-23, Config.Story.failsafe): a step with no progress for a while
+		push("Stuck? Tap SKIP AHEAD on the mission tracker to move on", Kit.color.gold, true, 6)
+	elseif id == "missionSkipped" then
+		push("Skipped ahead to the next step", Kit.color.paper)
+	elseif id == "missionBack" then
+		push("You fell out of the mission: back at its start", Kit.color.paper)
 	elseif SQ_IDS[id] then
 		-- lore step 10: side quest chains (names from Config.SideQuests; nothing free-typed)
 		local chain = SideQuestPlan.byBit(Config, data.bit or 0)

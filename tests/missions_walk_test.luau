@@ -567,13 +567,42 @@ return function(T: any)
 		own: number,
 		earlier: number,
 		leaveAtChoice: boolean?,
-		heroic: boolean?
+		heroic: boolean?,
+		opts: any?
 	): any
 		local W = boot()
 		local Config, StoryPlan = W.Config, W.StoryPlan
 		local S = Config.Story
 		local m = S.missions[num]
 		local player, story = newPlayer(W, side, math.max(m.minLevel, if heroic then 22 else 10))
+		-- (missions QA 2026-11-23, tests/mission_qa_test.luau) opts: { mobility, mates (squadmates' sides), airFake
+		-- (a cracked fake is up in the air, as a flyer can be) }; the walker records how high each spot it stands at
+		-- is over its floor (out.gaps) and keeps the run's log (out.log)
+		opts = opts or {}
+		W.heroes[player].mobility = opts.mobility
+		local mates = {}
+		for i, mside in opts.mates or {} do
+			local mp, mstory = newPlayer(W, mside, math.max(m.minLevel, if heroic then 22 else 10))
+			mp.Name, mp.UserId = "Mate" .. i, 1 + i
+			W.heroes[mp].id = 1 + i
+			W.heroes[mp].mobility = opts.mobility
+			mstory.opening = true
+			for k = 1, if heroic then #S.missions else num - 1 do
+				StoryPlan.clear(mstory, k)
+			end
+			for _, ch in S.choices do
+				if heroic or ch.mission < num or (ch.mission == 1 and num > 1) then
+					mstory.choices[ch.num] =
+						math.min(earlier, #ch[if mside == "villain" then "villain" else "hero"])
+				end
+			end
+			table.insert(mates, mp)
+		end
+		if #mates > 0 then
+			W.Mission.partyOf = function()
+				return mates
+			end
+		end
 		-- the story so far: every earlier mission cleared, every earlier choice on `earlier`
 		-- (a Heroic walk, 2026-11-22: the whole story cleared, so Heroic is open)
 		story.opening = true
@@ -593,7 +622,16 @@ return function(T: any)
 					math.min(earlier, #ch[if side == "villain" then "villain" else "hero"])
 			end
 		end
-		local out = { stuck = nil, steps = {}, texts = {}, errors = W.errors, finished = false }
+		local out = {
+			stuck = nil,
+			steps = {},
+			texts = {},
+			errors = W.errors,
+			finished = false,
+			gaps = {},
+			log = W.log,
+		}
+		out.W, out.player, out.mates = W, player, mates
 		-- (stability pass 2026-11-23, nate: "the scanner count in safehouse mission is incorrect"): every counted
 		-- step's goal as the tracker shows it (need), what the step really made (robots, targets, spots, people,
 		-- ring seconds), the kills the walker made, the robots' floors and the progress it ended on
@@ -634,6 +672,17 @@ return function(T: any)
 			end
 			for key, t in run.tracks do
 				local st = t.st
+				-- (missions QA: in a mixed squad each side's track is played by a member of that side, and the rest
+				-- of the party stands with them)
+				local player, hero = player, hero
+				if key ~= "both" and run.sides[player] ~= key then
+					for _, mp in mates do
+						if run.sides[mp] == key and W.Mission.runOf(mp) then
+							player, hero = mp, W.heroes[mp]
+							break
+						end
+					end
+				end
 				if st and not t.done then
 					local k = st.kind
 					local tag = string.format("%d:%s:%s", run.stage, key, k)
@@ -686,10 +735,23 @@ return function(T: any)
 					local function v3(p, up)
 						return roblox.Vector3.new(p[1], p[2] + (up or 0), p[3])
 					end
+					-- (missions QA) how high a spot the hero must stand at is over the floor under it
+					local function gap(p)
+						local f = nil
+						if W.pocketL then
+							f = W.PocketLayout.heightAt(W.pocketL, p[1], p[3])
+						elseif W.siteL then
+							f = W.MapSites.standing(W.Config, W.world, W.siteL, p[1], p[2] + 3, p[3])
+						end
+						if f then
+							table.insert(out.gaps, { tag = tag, gap = p[2] - f })
+						end
+					end
 					if k == "hold" then
 						-- stand in the first ring not yet held
 						for i, p in t.points do
 							if t.held[i] < st.seconds then
+								gap(p)
 								hero.pos = v3(p, 2)
 								break
 							end
@@ -731,9 +793,14 @@ return function(T: any)
 							break
 						end
 					elseif k == "reach" then
+						gap(l.points[st.at])
 						hero.pos = v3(l.points[st.at], 2)
 					elseif k == "fake" then
 						local e = t.fakeId and W.Enemy.get(t.fakeId)
+						if e and opts.airFake and not e.lifted then
+							e.lifted = true
+							e.y += 30 -- a flyer up in the air when its face cracks (nate's Radiant soft-lock)
+						end
 						if e then
 							e.health = math.max(1, e.health - 10)
 						end
@@ -744,6 +811,7 @@ return function(T: any)
 								break
 							end
 							if k == "talk" or (t.found and not t.found[i]) then
+								gap(e.at)
 								hero.pos = v3(e.at, 2)
 								e.fn(player)
 								break
@@ -1340,4 +1408,6 @@ return function(T: any)
 			check(#r.errors == 0, side .. ": no script errors: " .. (r.errors[1] or ""))
 		end
 	end)
+	-- (missions QA 2026-11-23) the walker for tests/mission_qa_test.luau
+	return { boot = boot, walk = walk, newPlayer = newPlayer, answer = answer }
 end

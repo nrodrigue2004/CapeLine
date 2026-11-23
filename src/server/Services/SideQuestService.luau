@@ -767,15 +767,25 @@ local function build(g: Group, key: string, st: any): Goal
 			end
 			setNeed(g, goal, #rings)
 		else
-			local p = home + Vector3.new(0, 30, 0)
-			local a = rng:range(0, math.pi * 2)
-			for i = 1, st.checkpoints do
-				a += rng:range(-0.6, 0.6)
-				local gap = st.gap or 60
-				p = Vector3.new(p.X + math.cos(a) * gap, gy() + 30 + (i % 3) * 18, p.Z + math.sin(a) * gap)
+			-- (missions QA 2026-11-23: the rings were 30 to 66 studs up in the open air, out of reach of every pick
+			-- but Flight) down the open street at SQ.raceLift over it (SideQuestSites.raceRings)
+			for _, q in
+				SideQuestSites.raceRings(
+					Config,
+					CityBuilder.world,
+					home.X,
+					home.Z,
+					st.checkpoints,
+					st.gap or 60,
+					SQ.raceLift,
+					rng
+				)
+			do
+				local p = Vector3.new(q[1], q[2], q[3])
 				table.insert(rings, p)
 				table.insert(goal.things, SiteKit.ring(p, 10, Color3.fromRGB(90, 200, 255)))
 			end
+			setNeed(g, goal, #rings)
 		end
 		goal.rings = rings
 		goal.target = rings[1]
@@ -1276,7 +1286,12 @@ local function startPocket(g: Group, goal: Goal, first: Player): boolean
 			return out
 		end,
 	}
-	local ok, why = MissionService.enterCustom(players, m)
+	-- (missions QA 2026-11-23: a pocket that fails to build says why on screen, never a silent ring)
+	local good, ok, why = pcall(MissionService.enterCustom, players, m)
+	if not good then
+		warn("[SideQuestService] pocket failed: " .. tostring(ok))
+		ok, why = false, "error"
+	end
 	if not ok then
 		Net.fire("Toast", first, { id = "missionRefused", reason = why })
 	end

@@ -1,0 +1,661 @@
+-- Mission QA (missions lane, 2026-11-23; nate: missions are "glitchy": a Radiant soft-lock after hitting a boss in
+-- the air with no flight, ~50 robots in mission 3, tiny armored cars, side quests that "can't load", "I didn't know
+-- what to do"). A hard audit of every story mission (Acts 1 to 3) and every side quest chain, as data checks plus
+-- headless walks on the real MissionService (tests/missions_walk_test.luau's walker), for every mobility pick:
+--   * every spot a step makes the hero stand at, press, carry from or hit stands on a floor, within what the pick
+--     with the least free height (no wall, no line) reaches: Flight, Leap, Swing, Acrobat and Super-speed alike
+--   * every mission finishes solo for each pick and in a squad of 3 (both sides), on Heroic too
+--   * a cracked fake left in the air comes down (the Radiant soft-lock); a robot out of reach comes back down
+--     beside the hero after Config.Story.failsafe.after s (not when a member flies); a step with no progress for
+--     failsafe.stall s offers SKIP AHEAD (toast, tracker flag) and SKIP AHEAD moves the side on
+--   * a run's wave robots stay under Config.Story.waveCap across both sides' tracks (a mixed squad got twice the cap)
+--   * every located step sends a marker, Hero Hall's gatekeepers' at their own gates
+--   * side quests: street race rings stand on the street (they were 30 to 66 studs up in the air), every pocket
+--     layout is known, every step kind is run, every refusal has words on screen
+--   * set pieces next to the hero are sized like the things they are (the armored van ~16 studs long)
+-- Called from tests/run.luau. ONLY="Mission QA" runs just these.
+
+return function(T: any)
+	local test, check, Config = T.test, T.check, T.Config
+	local W0 = T.walker
+	local fs = require("@lune/fs")
+	local roblox = require("@lune/roblox")
+	local PocketLayout = require("../src/shared/PocketLayout")
+	local MapSites = require("../src/shared/MapSites")
+	local MissionRules = require("../src/shared/MissionRules")
+	local SideQuestSites = require("../src/shared/SideQuestSites")
+	local StoryArtKit = require("../src/shared/StoryArtKit")
+	local Rng = require("../src/shared/Rng")
+	local S = Config.Story
+	local F = S.failsafe
+	local HERO = 5.5 -- the hero's height in studs (the blocky R15 body)
+	local STAND = 4.6 -- a spot may sit this far over its floor (Map sites' own rule; prompts reach 12)
+
+	-- How high each pick gets off flat open ground with nothing to climb (studs); walls, roofs and lines take
+	-- every pick higher, so a spot ON a floor is reachable by all of them, a spot in the air only by this much
+	local M = Config.Move
+	local g = M.airGravity
+	local mob = M.mobility
+	local REACH = {
+		flight = math.huge,
+		leap = mob.leap.apex * mob.leap.minCharge,
+		swing = mob.swing.sky.up,
+		acrobat = (mob.acrobat.jumps + 1) * mob.acrobat.jump ^ 2 / (2 * g),
+		speed = mob.speed.hop.up ^ 2 / (2 * g),
+	}
+	local PICKS = M.mobilityOrder
+	local least = math.huge
+	for _, pick in PICKS do
+		least = math.min(least, REACH[pick])
+	end
+
+	local function stepsOf(m: any, side: string): { any }
+		local out = table.clone(m[side] or {})
+		for _, st in (m.branches and m.branches[side]) or {} do
+			table.insert(out, st)
+		end
+		return out
+	end
+
+	-- the spots a step makes the hero go to (static layout points)
+	local function spotsOf(l: any, st: any): { { any } }
+		local out = {}
+		local function add(tag, p)
+			table.insert(out, { tag, p })
+		end
+		local k = st.kind
+		if k == "reach" then
+			add("reach " .. tostring(st.at), l.points[st.at])
+		elseif k == "hold" then
+			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "stations"]
+			for i = 1, st.points or 1 do
+				add("ring " .. i, list and list[i])
+			end
+		elseif k == "break" and st.train then
+			add("train", l.points.trainStart)
+		elseif k == "break" then
+			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "crates"]
+			for i = 1, st.points or 1 do
+				add("target " .. i, list and list[i])
+			end
+		elseif k == "find" and not st.keepFake then
+			local list = if st.at then { l.points[st.at] } else l.lists[st.list or "clues"]
+			for i = 1, st.points or 1 do
+				add("spot " .. i, list and list[i])
+			end
+		elseif k == "carry" then
+			local list = l.lists[st.list or "people"]
+			for i = 1, st.points or 1 do
+				add("person " .. i, list and list[i])
+			end
+			add("drop pad", l.points[st.to or "spawn"])
+		elseif k == "talk" then
+			add("talk", l.points[st.at or "spawn"])
+		elseif k == "boss" or k == "fake" or k == "twin" then
+			add(k, l.points[st.at or "boss"])
+		elseif k == "chase" then
+			for i, p in l.lists.path or {} do
+				add("path " .. i, p)
+			end
+		elseif k == "defeat" then
+			add(
+				"squad",
+				if st.room then l.lists.rooms[st.room] elseif st.at then l.points[st.at] else l.points.spawn
+			)
+		end
+		return out
+	end
+
+	test("Mission QA: every step's spots stand on a floor every mobility pick reaches", function()
+		check(least >= STAND + 3, string.format("the least free height (%.1f) clears a standing spot", least))
+		for _, pick in PICKS do
+			check(REACH[pick] ~= nil, pick .. ": a reach for the pick")
+		end
+		local world = T.world
+		local n, bad = 0, {}
+		for num, m in S.missions do
+			if m.opening then
+				continue
+			end
+			local onMap = Config.MapSites.on[m.layout]
+			local l = if onMap
+				then MapSites.layout(Config, world, m.layout)
+				else PocketLayout.build(Config, 1, m.layout)
+			check(l ~= nil, m.id .. ": its layout builds (" .. tostring(m.layout) .. ")")
+			if not l then
+				continue
+			end
+			for _, side in { "hero", "villain" } do
+				for i, st in stepsOf(m, side) do
+					for _, e in spotsOf(l, st) do
+						n += 1
+						local tag, p = e[1], e[2]
+						local name = string.format("%d %s %s step %d %s %s", num, m.id, side, i, st.kind, tag)
+						if not p then
+							table.insert(bad, name .. ": missing from the layout")
+							continue
+						end
+						local f = if onMap
+							then MapSites.standing(Config, world, l, p[1], p[2] + 3, p[3])
+							else PocketLayout.heightAt(l, p[1], p[3])
+						local gap = if f then p[2] - f else math.huge
+						if gap < -0.5 then
+							table.insert(bad, string.format("%s: %.1f inside a solid", name, -gap))
+						elseif gap > STAND or gap > least then
+							table.insert(bad, string.format("%s: %.1f over its floor", name, gap))
+						end
+					end
+				end
+			end
+		end
+		check(n > 300, "every step's spots checked (" .. n .. ")")
+		check(#bad == 0, #bad .. " spots out of reach: " .. (bad[1] or ""))
+	end)
+
+	test("Mission QA: the fixed squads and the waves stay under the cap, solo and in a squad of 3", function()
+		local cap = S.waveCap
+		for _, heroes in { 1, 3 } do
+			local most = cap.alive + cap.perHero * (heroes - 1)
+			-- waves every tick, nobody beaten: the run never goes past its cap
+			local alive = 0
+			for _ = 1, 60 do
+				alive += MissionRules.waveRoom(cap, alive, heroes, 5)
+			end
+			check(
+				alive <= most,
+				string.format("%d heroes: %d waves' robots up (cap %d)", heroes, alive, most)
+			)
+		end
+		local most3 = cap.alive + cap.perHero * 2
+		for _, m in S.missions do
+			if m.opening then
+				continue -- (the prologue's own robots: OpeningService)
+			end
+			for _, side in { "hero", "villain" } do
+				for i, st in stepsOf(m, side) do
+					local fixed = 0
+					if st.kind == "defeat" then
+						for _, r in st.squads do
+							fixed += r[2]
+						end
+					elseif st.kind == "boss" and st.adds then
+						fixed = st.adds[2] + 1
+					elseif st.kind == "break" and st.guards then
+						fixed = st.guards[2] * (st.points or 1)
+					end
+					check(
+						fixed <= most3,
+						string.format("%s %s step %d: %d fixed robots (cap %d)", m.id, side, i, fixed, most3)
+					)
+				end
+			end
+		end
+	end)
+
+	-- the walks (on the built place)
+	local function floorOf(W: any, p: any): number?
+		if W.pocketL then
+			return W.PocketLayout.heightAt(W.pocketL, p.X, p.Z)
+		elseif W.siteL then
+			return W.MapSites.standing(W.Config, W.world, W.siteL, p.X, p.Y + 3, p.Z)
+		end
+		return nil
+	end
+
+	local function walkCheck(name: string, r: any, pick: string)
+		check(r.stuck == nil, name .. ": " .. tostring(r.stuck))
+		check(r.finished, name .. ": the result card comes")
+		check(r.home, name .. ": the party goes home")
+		check(#r.errors == 0, name .. ": no script errors: " .. (r.errors[1] or ""))
+		local worst, at = -math.huge, ""
+		for _, e in r.gaps do
+			if e.gap > worst then
+				worst, at = e.gap, e.tag
+			end
+		end
+		check(
+			worst <= math.min(STAND, REACH[pick]),
+			string.format("%s: every spot in reach for %s (worst %.1f at %s)", name, pick, worst, at)
+		)
+	end
+
+	test("Mission QA: every mission ends for every mobility pick, solo and in a squad of 3", function()
+		if not T.place or not W0 then
+			return
+		end
+		local n = 0
+		for num, m in S.missions do
+			if m.opening then
+				continue
+			end
+			for p, pick in PICKS do
+				local side = if p % 2 == 0 then "villain" else "hero"
+				local r = W0.walk(num, side, 1, 1, nil, nil, { mobility = pick })
+				walkCheck(string.format("%s %s solo (%s)", m.id, side, pick), r, pick)
+				n += 1
+			end
+			-- a squad of 3, both sides in one run (each side its own track)
+			local pick = PICKS[num % #PICKS + 1]
+			local r = W0.walk(num, "hero", 2, 2, nil, nil, { mobility = pick, mates = { "villain", "hero" } })
+			walkCheck(string.format("%s squad of 3 (%s)", m.id, pick), r, pick)
+			local run0 = nil
+			for _, e in r.log do
+				if e.name == "MissionResult" then
+					run0 = (run0 or 0) + 1
+				end
+			end
+			check(
+				(run0 or 0) >= 3,
+				m.id .. " squad: all three get the result card (" .. tostring(run0) .. ")"
+			)
+			n += 1
+		end
+		check(n >= 100, "every mission walked for every pick (" .. n .. ")")
+	end)
+
+	test("Mission QA: every mission ends on Heroic in a squad of 3", function()
+		if not T.place or not W0 then
+			return
+		end
+		for num, m in S.missions do
+			if not m.opening then
+				local pick = PICKS[(num + 2) % #PICKS + 1]
+				local r = W0.walk(
+					num,
+					"villain",
+					1,
+					2,
+					nil,
+					true,
+					{ mobility = pick, mates = { "hero", "villain" } }
+				)
+				walkCheck(string.format("Heroic %s squad of 3 (%s)", m.id, pick), r, pick)
+				check(r.result ~= nil and r.result.heroic == true, m.id .. ": a Heroic result card")
+			end
+		end
+	end)
+
+	test("Mission QA: a fake cracked in the air comes down so a hero without Flight can film it", function()
+		if not T.place or not W0 then
+			return
+		end
+		for num, m in S.missions do
+			local keeps = false
+			for _, side in { "hero", "villain" } do
+				for _, st in stepsOf(m, side) do
+					keeps = keeps or st.keepFake == true
+				end
+			end
+			if keeps then
+				for _, side in { "hero", "villain" } do
+					for _, pick in { "speed", "acrobat" } do
+						local r = W0.walk(num, side, 1, 1, nil, nil, { mobility = pick, airFake = true })
+						walkCheck(
+							string.format("%s %s with the fake in the air (%s)", m.id, side, pick),
+							r,
+							pick
+						)
+					end
+				end
+			end
+		end
+	end)
+
+	-- a run entered by hand (the walker's world), for the failsafe checks
+	local function enterRun(num: number, sides: { string }, pick: string): (any, any, any)
+		local W = W0.boot()
+		local m = S.missions[num]
+		local players = {}
+		for i, side in sides do
+			local p, story = W0.newPlayer(W, side, m.minLevel + 2)
+			p.Name, p.UserId = "QA" .. i, i
+			W.heroes[p].id = i
+			W.heroes[p].mobility = pick
+			story.opening = true
+			for k = 1, num - 1 do
+				W.StoryPlan.clear(story, k)
+			end
+			table.insert(players, p)
+		end
+		local lead = players[1]
+		W.Mission.partyOf = function()
+			return { table.unpack(players, 2) }
+		end
+		local ok, why = W.Mission.enter(lead, num)
+		check(ok, m.id .. ": entered (" .. tostring(why) .. ")")
+		for _ = 1, 20 do
+			W.run(0.1)
+		end
+		return W, lead, players
+	end
+
+	local function stageOf(num: number, side: string, kind: string): number
+		for i, st in S.missions[num][side] do
+			if st.kind == kind then
+				return i
+			end
+		end
+		return 0
+	end
+
+	test(
+		"Mission QA: a robot out of reach comes back down beside the hero (not when the hero flies)",
+		function()
+			if not T.place or not W0 then
+				return
+			end
+			local num = 2 -- the Safehouse's scanner drones (a pocket)
+			for _, pick in { "speed", "flight" } do
+				local W, lead = enterRun(num, { "hero" }, pick)
+				W.Mission.jumpStage(lead, stageOf(num, "hero", "defeat"))
+				W.run(0.1)
+				local run = W.Mission.runOf(lead)
+				local track = run and run.tracks.hero
+				local id = track and next(track.enemies)
+				check(id ~= nil, pick .. ": the squad is up")
+				if not id then
+					continue
+				end
+				local e = W.Enemy.get(id)
+				local hero = W.heroes[lead]
+				e.x, e.z = hero.pos.X + 30, hero.pos.Z
+				local base = PocketLayout.heightAt(W.pocketL, e.x, e.z)
+				e.y = base + 40
+				for _ = 1, (F.after + 3) * 10 do
+					W.run(0.1)
+				end
+				local f = floorOf(W, roblox.Vector3.new(e.x, e.y, e.z)) or base
+				if pick == "flight" then
+					check(
+						e.y - f > 30,
+						"a party that flies: the robot is left where it is (" .. (e.y - f) .. ")"
+					)
+				else
+					check(
+						e.y - f <= 6,
+						string.format("%s: it came down (%.1f over its floor)", pick, e.y - f)
+					)
+					local d = math.sqrt((e.x - hero.pos.X) ^ 2 + (e.z - hero.pos.Z) ^ 2)
+					check(d <= 12, string.format("%s: beside the hero (%.1f studs)", pick, d))
+				end
+				check(#W.errors == 0, pick .. ": no script errors: " .. (W.errors[1] or ""))
+			end
+			-- the rule itself
+			check(MissionRules.outOfReach(F, F.high + 1, 0, false), "high with no flyer: out of reach")
+			check(not MissionRules.outOfReach(F, F.high + 1, 0, true), "high with a flyer: in reach")
+			check(MissionRules.outOfReach(F, -F.below - 1, 0, true), "under the floor: out of reach")
+			check(MissionRules.outOfReach(F, 0, F.far + 1, true), "far from everyone: out of reach")
+			check(not MissionRules.outOfReach(F, 3, 30, false), "on the floor nearby: in reach")
+		end
+	)
+
+	test("Mission QA: a step stuck with no progress offers SKIP AHEAD, and SKIP AHEAD moves on", function()
+		if not T.place or not W0 then
+			return
+		end
+		local num = 2
+		local W, lead = enterRun(num, { "hero" }, "speed")
+		local stage = stageOf(num, "hero", "reach")
+		W.Mission.jumpStage(lead, stage)
+		W.run(0.1)
+		local run = W.Mission.runOf(lead)
+		local function toasts(id: string): number
+			local c = 0
+			for _, e in W.log do
+				if e.name == "Toast" and e.player == lead and type(e.data) == "table" and e.data.id == id then
+					c += 1
+				end
+			end
+			return c
+		end
+		-- too soon: refused, with words on screen
+		W.handlers.MissionSkipAhead(lead)
+		W.run(0.1)
+		check(run.stage == stage, "too soon: no skip")
+		check(toasts("missionRefused") >= 1, "too soon: a toast says why")
+		for _ = 1, (F.stall + 5) * 10 do
+			W.run(0.1)
+		end
+		check(run.stage == stage, "the hero never went: still on the step")
+		check(
+			toasts("missionStall") == 1,
+			"one toast points at SKIP AHEAD (" .. toasts("missionStall") .. ")"
+		)
+		local flagged = false
+		for _, e in W.log do
+			if e.name == "MissionState" and e.player == lead and type(e.data) == "table" and e.data.skip then
+				flagged = flagged or e.data.step == stage
+			end
+		end
+		check(flagged, "the tracker shows SKIP AHEAD")
+		W.handlers.MissionSkipAhead(lead)
+		for _ = 1, 5 do
+			W.run(0.1)
+		end
+		check(run.stage > stage, "SKIP AHEAD moves on (" .. run.stage .. ")")
+		check(toasts("missionSkipped") == 1, "and says so")
+		check(#W.errors == 0, "no script errors: " .. (W.errors[1] or ""))
+		-- the rule: a camera beat never offers it
+		check(not MissionRules.stalled(F, "scene", F.stall * 10), "a camera beat ends on its clock")
+		check(MissionRules.stalled(F, "boss", F.stall), "a boss nobody can hurt does")
+		check(not MissionRules.stalled(F, "boss", F.stall - 1), "not before its time")
+	end)
+
+	test("Mission QA: a mixed squad's waves stay under one run-wide cap", function()
+		if not T.place or not W0 then
+			return
+		end
+		-- Framed's bridge: the Vigil holds rings under waves while the Syndicate loots trucks under guards
+		local num = 3
+		local stage = stageOf(num, "hero", "hold")
+		check(S.missions[num].villain[stage].kind == "break", "a two-track stage")
+		local W, lead, players = enterRun(num, { "hero", "villain" }, "leap")
+		W.Mission.jumpStage(lead, stage)
+		local cap = S.waveCap
+		local most = cap.alive + cap.perHero * (#players - 1)
+		local fixed = 0
+		local vst = S.missions[num].villain[stage]
+		if vst.guards then
+			fixed = vst.guards[2] * (vst.points or 1)
+		end
+		local top = 0
+		for _ = 1, 1500 do
+			W.run(0.1)
+			local n = 0
+			for _, e in W.enemies do
+				if e.alive then
+					n += 1
+				end
+			end
+			top = math.max(top, n)
+		end
+		check(
+			top <= math.max(most, fixed),
+			string.format("at most %d robots up (got %d; %d fixed guards)", math.max(most, fixed), top, fixed)
+		)
+		check(#W.errors == 0, "no script errors: " .. (W.errors[1] or ""))
+	end)
+
+	test("Mission QA: every located step sends a marker; Hero Hall's gatekeepers' at their gates", function()
+		if not T.place or not W0 then
+			return
+		end
+		local LOCATED = {
+			reach = 1,
+			boss = 1,
+			warframe = 1,
+			fake = 1,
+			twin = 1,
+			chase = 1,
+			talk = 1,
+			find = 1,
+			carry = 1,
+		}
+		for num, m in S.missions do
+			if m.opening then
+				continue
+			end
+			for _, side in { "hero", "villain" } do
+				local r = W0.walk(num, side, 1, 1, nil, nil, { mobility = "swing" })
+				local seen, sent = {}, {}
+				local lay = nil
+				for l in r.layouts or {} do
+					lay = l
+				end
+				for _, e in r.log do
+					local d = e.data
+					if
+						e.name == "MissionState"
+						and e.player == r.player
+						and type(d) == "table"
+						and d.kind
+					then
+						local key = d.step .. ":" .. d.kind
+						seen[key] = true
+						if d.target then
+							sent[key] = d.target
+						end
+					end
+				end
+				for key in seen do
+					local kind = string.match(key, ":(%a+)$")
+					if LOCATED[kind] then
+						check(sent[key] ~= nil, string.format("%s %s step %s: a marker", m.id, side, key))
+					end
+				end
+				if m.id == "HeroHall" and lay then
+					for i, st in m[side] do
+						local t = sent[i .. ":boss"]
+						local p = st.kind == "boss" and lay.points[st.at or "boss"]
+						if p and t then
+							local d = math.sqrt((t[1] - p[1]) ^ 2 + (t[3] - p[3]) ^ 2)
+							check(
+								d <= 30,
+								string.format("%s step %d: the marker at its gate (%.0f off)", side, i, d)
+							)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	test(
+		"Mission QA: side quests: street race rings, known pockets, every kind run, every refusal has words",
+		function()
+			local SQ = Config.SideQuests
+			local svc = fs.readFile("src/server/Services/SideQuestService.luau")
+			local toasts = fs.readFile("src/client/Ui/Toasts.luau")
+			local kinds, races, pockets = {}, 0, 0
+			for _, chain in SQ.chains do
+				for _, step in chain.steps do
+					for _, side in { "hero", "villain", "both" } do
+						local st = step[side] or (side == "both" and step.kind and step) or nil
+						if type(st) == "table" and st.kind then
+							kinds[st.kind] = true
+							if st.kind == "pocket" then
+								pockets += 1
+								check(
+									PocketLayout.known(st.layout),
+									chain.id .. ": its pocket layout is built (" .. tostring(st.layout) .. ")"
+								)
+							elseif st.kind == "race" and not st.course then
+								races += 1
+							end
+						end
+					end
+				end
+			end
+			check(
+				pockets > 0 and races > 0,
+				string.format("pockets (%d) and street races (%d) found", pockets, races)
+			)
+			for k in kinds do
+				check(
+					string.find(svc, 'k == "' .. k .. '"', 1, true) ~= nil,
+					"SideQuestService runs the step kind " .. k
+				)
+			end
+			-- street race rings: on the street at raceLift, reachable by every pick, from many starts on the real city
+			local world = T.world
+			local rng = Rng.new(7)
+			local n, worst = 0, -math.huge
+			for i = 1, 40 do
+				local x, z = math.cos(i) * 40 * i, math.sin(i * 1.7) * 30 * i
+				local rings = SideQuestSites.raceRings(Config, world, x, z, 4, 60, SQ.raceLift, rng)
+				check(#rings >= 1, "a race always has a ring")
+				for _, q in rings do
+					n += 1
+					local f = MapSites.standing(Config, world, { boxes = {} }, q[1], q[2], q[3]) or q[2]
+					worst = math.max(worst, q[2] - f)
+				end
+			end
+			check(n > 40, "rings checked (" .. n .. ")")
+			check(
+				worst <= least and worst <= 8,
+				string.format("every ring within %.1f of the street (worst %.1f)", least, worst)
+			)
+			check(not string.find(svc, "gy() + 30 + (i % 3) * 18", 1, true), "no ring in the open air")
+			-- every refusal a mission or side quest sends has its words on screen
+			local reasons = {}
+			for _, path in
+				{
+					"src/server/Services/MissionService.luau",
+					"src/server/Services/SideQuestService.luau",
+					"src/server/Services/TaskForceService.luau",
+				}
+			do
+				local src = fs.readFile(path)
+				for r in string.gmatch(src, 'return false, "(%w+)"') do
+					reasons[r] = true
+				end
+				for r in string.gmatch(src, 'reason = "(%w+)"') do
+					reasons[r] = true
+				end
+			end
+			reasons.error = true
+			for r in reasons do
+				check(
+					string.find(toasts, "\t" .. r .. ' = "', 1, true) ~= nil,
+					"the refusal " .. r .. " has words on screen"
+				)
+			end
+			for _, id in { "missionStall", "missionSkipped", "missionBack" } do
+				check(
+					string.find(toasts, 'id == "' .. id .. '"', 1, true) ~= nil,
+					"the toast " .. id .. " has words"
+				)
+			end
+		end
+	)
+
+	test("Mission QA: set pieces next to the hero are sized like what they are", function()
+		local function size(look: string): { number }
+			local lo, hi = { math.huge, math.huge, math.huge }, { -math.huge, -math.huge, -math.huge }
+			for _, mm in StoryArtKit.meshes(Config, look) do
+				for k = 1, 3 do
+					lo[k] = math.min(lo[k], mm.offset[k] - mm.size[k] / 2)
+					hi[k] = math.max(hi[k], mm.offset[k] + mm.size[k] / 2)
+				end
+			end
+			local s = StoryArtKit.scale(look)
+			return { (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s, (hi[3] - lo[3]) * s }
+		end
+		local van = size("StoryVan")
+		local long = math.max(van[1], van[3])
+		check(long >= 14 and long <= 19, string.format("the armored van is car-sized: %.1f long (~16)", long))
+		check(
+			van[2] >= HERO and van[2] <= HERO * 2,
+			string.format("the van stands over the hero, under twice his height (%.1f)", van[2])
+		)
+		local train = size("StoryTrain")
+		check(math.max(train[1], train[3]) >= 20, "the runaway train is longer than a van")
+		for _, look in { "StoryCrate", "StoryRelay", "StoryScreen" } do
+			local s = size(look)
+			check(
+				s[2] >= HERO * 0.5 and s[2] <= HERO * 2,
+				string.format("%s is hero-scaled (%.1f tall)", look, s[2])
+			)
+		end
+	end)
+end

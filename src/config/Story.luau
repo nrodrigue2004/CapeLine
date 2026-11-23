@@ -3320,6 +3320,23 @@ return {
 	-- the first), a wave waits until `minRoom` fit, and every wave robot hits at `dmg` x (a superhero shrugs off
 	-- small fry; a step's own dmg wins)
 	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.7 },
+	-- the mission failsafes (missions lane QA, 2026-11-23; nate: missions are "glitchy", a hero without flight
+	-- stuck under a boss, "I didn't know what to do"; Shared.MissionRules.outOfReach and stalled): every `every` s a
+	-- step's robot that stands more than `high` studs over its floor (and no member flies), sinks `below` under it
+	-- (fell through) or is more than `far` studs from every member, for `after` s running, comes back down beside
+	-- the nearest member. A step with no progress (its count, a ring held, a hit on one of its robots) for `stall` s
+	-- offers SKIP AHEAD to its members, once with a toast; a camera beat never (it ends on its clock). A member out
+	-- of a sealed pocket (`lost` studs under its floor: a failed trip, a fall) is put back at its spawn.
+	failsafe = {
+		every = 1,
+		high = 16,
+		below = 12,
+		far = 260,
+		after = 8,
+		stall = 150,
+		noSkip = { scene = true },
+		lost = 150,
+	},
 	missions = {
 		{
 			num = 1,
