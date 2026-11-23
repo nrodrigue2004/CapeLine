@@ -58,7 +58,7 @@ return {
 		"Wave Rider",
 		"Pier Regular",
 		"Night Swimmer",
-		"Harbor Hero",
+		"Harbour Hero",
 		"Season Two Veteran",
 		"Tidecaller",
 		"Storm Chaser",

@@ -96,8 +96,8 @@ return {
 		{
 			id = "airRaid",
 			name = "AIR RAID",
-			villainText = "Hire the robot fliers and own the skyline",
-			heroText = "Knock the Syndicate's fliers out of the sky",
+			villainText = "Hire the flying robots and own the skyline",
+			heroText = "Knock the Syndicate's flying robots out of the sky",
 			villain = { "RaidPrep", "CommSabotage" },
 			hero = { "DroneSwarm", "BomberBarrage", "SkyAmbush" },
 			event = "AirshipDrop",
