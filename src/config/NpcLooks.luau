@@ -237,6 +237,14 @@ return {
 		Radiant = { clothes = 98068500967035, face = 106699728660409, cracked = 137005297509723 }, -- gold, a white dawn yoke, sunrise rays; a rising sun on the back
 		Bulwark = { clothes = 116363104603810, face = 129527751609547, cracked = 140144429385939 }, -- royal blue armour, a yellow-edged silver chest plate, a hex back
 		Skylance = { clothes = 88797281558131, face = 75221313254249, cracked = 130978478789779 }, -- azure, three white streaks edged in cyan; chevrons on the back
+		-- Act 3 (missions lane, 2026-11-23; Config.Story.dress): the Hero Hall gatekeepers' Mk II suits (each famous
+		-- fake's suit in the upgrade's colours with glowing circuit traces and a II chevron badge; the same famous
+		-- face cracks on the unmask) and Crane's body of stolen powers (black plate lit by cyan Spark veins and stars,
+		-- a burst of light in a gold ring, the gold C on the back). Preview art/preview/people_9.png.
+		RadiantMk2 = { clothes = 105656063861906, face = 0, cracked = 137005297509723 }, -- black and gold, electric yellow rays, orange traces
+		BulwarkMk2 = { clothes = 119648207410240, face = 0, cracked = 140144429385939 }, -- charcoal and gold armour, red edges and traces
+		SkylanceMk2 = { clothes = 133793889595699, face = 0, cracked = 130978478789779 }, -- midnight, ultraviolet streaks, cyan traces
+		CraneStolen = { clothes = 97002612082474, face = 0 }, -- black plate lit by cyan Spark veins, the burst of light, gold trim
 	},
 	-- The named cast with no creator look (2026-11-19, the hair fit pass): each one's Roblox catalog face and hair,
 	-- by name from Config.CatalogLooks, picked for who they are (hair = false: none, a hood or bald). Keys are

@@ -301,6 +301,13 @@
   "turned": 27,
   "verdict": "rotY180"
  },
+ "PocketProps3": {
+  "asDrawn": 22,
+  "either": 22,
+  "meshes": 56,
+  "turned": 56,
+  "verdict": "rotY180"
+ },
  "Powers": {
   "asDrawn": 31,
   "either": 31,
@@ -390,6 +397,13 @@
   "either": 6,
   "meshes": 20,
   "turned": 20,
+  "verdict": "rotY180"
+ },
+ "Story2": {
+  "asDrawn": 5,
+  "either": 5,
+  "meshes": 16,
+  "turned": 16,
   "verdict": "rotY180"
  },
  "Street": {

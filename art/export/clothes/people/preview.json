@@ -728,5 +728,63 @@
    ],
    "face": "faces/Face_Sharp"
   }
+ ],
+ [
+  {
+   "name": "RadiantMk2",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    235,
+    195,
+    80
+   ],
+   "face": "people/Face_Radiant"
+  },
+  {
+   "name": "BulwarkMk2",
+   "skin": [
+    120,
+    78,
+    52
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "people/Face_Bulwark"
+  },
+  {
+   "name": "SkylanceMk2",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    60,
+    90,
+    220
+   ],
+   "face": "people/Face_Skylance"
+  },
+  {
+   "name": "CraneStolen",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
+  }
  ]
 ]

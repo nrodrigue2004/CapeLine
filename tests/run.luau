@@ -22458,10 +22458,17 @@ do
 		for id, p in NL.people do
 			check(fs.isFile("art/export/clothes/people/" .. id .. ".png"), id .. "'s outfit is drawn")
 			if p.cracked ~= nil then
-				check(
-					fs.isFile("art/export/clothes/people/Face_" .. id .. "_Cracked.png"),
-					id .. "'s cracked face"
-				)
+				-- the Mk II suits keep their famous fake's uploaded cracked face (the same id): drawn once
+				local drawn = false
+				for other, q in NL.people do
+					if
+						q.cracked == p.cracked
+						and fs.isFile("art/export/clothes/people/Face_" .. other .. "_Cracked.png")
+					then
+						drawn = true
+					end
+				end
+				check(drawn, id .. "'s cracked face")
 			end
 		end
 		local R15 = {}
@@ -23427,6 +23434,8 @@ end
 (require :: any)("./story_art_test")({ test = test, check = check, Config = Config, placePath = placePath });
 -- the pocket props and the plaza board's art pass (gap-props2, 2026-11-19, own file); ONLY="Pocket props" or ONLY="Board art"
 (require :: any)("./pocket_props_test")({ test = test, check = check, Config = Config, placePath = placePath });
+-- Acts 2 and 3's art pass (missions lane, 2026-11-23, own file); ONLY="Act art" runs just these
+(require :: any)("./act_art_test")({ test = test, check = check, Config = Config, placePath = placePath });
 -- the villain name cards and catalog beards (gap-villains, 2026-11-19, own file); ONLY="Villain cards" or ONLY="Catalog beards"
 (require :: any)("./villains_test")({ test = test, check = check, Config = Config });
 -- nate's playtest 2026-11-19 (pt-ui, own file): the popup line, every card closes, the contest's skipped card,

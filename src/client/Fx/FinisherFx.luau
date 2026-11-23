@@ -28,6 +28,7 @@ local FxLib = require(script.Parent.FxLib)
 local CombatFx = require(script.Parent.CombatFx)
 local CinemaHud = require(script.Parent.Parent.Ui.CinemaHud)
 local ImpactFrameFx = require(script.Parent.ImpactFrameFx)
+local StoryProps = require(script.Parent.StoryProps)
 
 local FinisherFx = {}
 
@@ -102,8 +103,37 @@ function FinisherFx.enemyDown(typeId: number, at: Vector3, by: number?, id: numb
 	end
 end
 
--- Act 3: a freed Spark's light streaks up from a broken cell and away over the city (PLACEHOLDER ART: a neon ball)
+-- Act 3: a freed Spark's light streaks up from a broken cell and away over the city: its Blender look (a glowing
+-- core with a twinkle and a halo, Art.Story2 StoryFreedSpark; missions lane 2026-11-23) with a trail, else a ball
 local function sparkHome(from: Vector3)
+	local ang = math.random() * math.pi * 2
+	local delta = Vector3.new(math.cos(ang) * 120, 160, math.sin(ang) * 120)
+	local look = StoryProps.place("StoryFreedSpark", CFrame.new(from - Vector3.new(0, 1, 0)), Workspace)
+	if look then
+		for _, mp in look:GetChildren() do
+			if mp:IsA("BasePart") then
+				mp.CastShadow = false
+				if mp.Name == "StoryFreedSparkCore" then
+					local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+					a0.Position, a1.Position = Vector3.new(0, 0.6, 0), Vector3.new(0, -0.6, 0)
+					a0.Parent, a1.Parent = mp, mp
+					local trail = Instance.new("Trail")
+					trail.Attachment0, trail.Attachment1 = a0, a1
+					trail.Lifetime = 0.6
+					trail.Color = ColorSequence.new(Color3.fromRGB(220, 250, 255))
+					trail.LightEmission = 1
+					trail.Parent = mp
+				end
+				TweenService:Create(
+					mp,
+					TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = mp.CFrame * CFrame.Angles(0, math.pi * 3, 0) + delta }
+				):Play()
+			end
+		end
+		Debris:AddItem(look, 1.8)
+		return
+	end
 	local p = Instance.new("Part")
 	p.Name = "FreedSpark"
 	p.Shape = Enum.PartType.Ball
@@ -126,8 +156,7 @@ local function sparkHome(from: Vector3)
 	trail.Color = ColorSequence.new(p.Color)
 	trail.LightEmission = 1
 	trail.Parent = p
-	local ang = math.random() * math.pi * 2
-	local to = from + Vector3.new(math.cos(ang) * 120, 160, math.sin(ang) * 120)
+	local to = from + delta
 	TweenService
 		:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = to })
 		:Play()

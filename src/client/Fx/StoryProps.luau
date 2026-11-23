@@ -25,17 +25,20 @@ local StoryProps = {}
 
 local found: { [string]: MeshPart } = {}
 
+-- (the second set, story2.py, is Art.Story2: missions lane 2026-11-23)
 local function source(name: string): MeshPart?
 	local hit = found[name]
 	if hit and hit.Parent then
 		return hit
 	end
 	local art = ReplicatedStorage:FindFirstChild("Art")
-	local root = art and art:FindFirstChild("Story")
-	local src = root and root:FindFirstChild(name, true)
-	if src and src:IsA("MeshPart") then
-		found[name] = src
-		return src
+	for _, s in StoryArtKit.SETS do
+		local root = art and art:FindFirstChild(s.set)
+		local src = root and root:FindFirstChild(name, true)
+		if src and src:IsA("MeshPart") then
+			found[name] = src
+			return src
+		end
 	end
 	return nil
 end
@@ -109,6 +112,58 @@ function StoryProps.weld(
 		end
 	end
 	return out
+end
+
+-- Every mesh of a look placed (anchored) with its foot at `foot`, each scaled by `scale` (1 when nil); returns them by
+-- name in a model under `parent`, or nil when the look is not ready (the caller keeps its parts then). For the
+-- story's one-off pieces (the hologram rig, the shield dome, the star, the memorial; missions lane 2026-11-23).
+function StoryProps.place(
+	look: string,
+	foot: CFrame,
+	parent: Instance,
+	scale: number?
+): (Model?, { [string]: MeshPart }?)
+	if not StoryProps.ready(look) then
+		return nil, nil
+	end
+	local m = Instance.new("Model")
+	m.Name = look
+	local out = {}
+	for _, mesh in StoryArtKit.meshes(Config, look) do
+		local p = StoryProps.clone(mesh)
+		if p then
+			p.Anchored = true
+			p.Parent = m
+			out[mesh.name] = p
+		end
+	end
+	StoryProps.pose(m, look, foot, scale or 1)
+	m.Parent = parent
+	return m, out
+end
+
+-- Move a placed look's meshes so its foot is at `foot`, every mesh scaled by `scale` about that foot
+function StoryProps.pose(m: Model, look: string, foot: CFrame, scale: number)
+	local mid = StoryArtKit.middle(Config, look)
+	for _, mesh in StoryArtKit.meshes(Config, look) do
+		local p = m:FindFirstChild(mesh.name)
+		if p and p:IsA("BasePart") then
+			p.Size = Vector3.new(mesh.size[1], mesh.size[2], mesh.size[3]) * scale
+			p.CFrame = foot
+				* CFrame.new(Vector3.new(mesh.offset[1], mesh.offset[2] + mid, mesh.offset[3]) * scale)
+				* MeshFix.of(p)
+		end
+	end
+end
+
+-- A placed look's see-through share (each mesh never clearer than its own alpha)
+function StoryProps.fade(m: Model, look: string, alpha: number)
+	for _, mesh in StoryArtKit.meshes(Config, look) do
+		local p = m:FindFirstChild(mesh.name)
+		if p and p:IsA("BasePart") then
+			p.Transparency = math.max(alpha, mesh.alpha)
+		end
+	end
 end
 
 type Dressed = {

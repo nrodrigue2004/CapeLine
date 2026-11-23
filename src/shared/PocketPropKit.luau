@@ -20,6 +20,9 @@
 -- * ry = "box": the placement turns with its core box's own turn (the chains run diagonally)
 -- * a `with` entry's third field "keep": those boxes frame the look (its meshes may reach round them) but stay
 --   drawn and are never hidden (Live's giant screen behind its stage)
+-- The third set (missions lane, 2026-11-23): Acts 2 and 3's pockets (the Archive, the Old Grounds, Confession's
+-- park, the Spark Vault, the Core) in art/blender/actprops.py's meshes (Art.PocketProps3, Config.PocketPropArt3),
+-- drawn the same way, so the second set's upload stays as it is.
 
 local DeepArtKit = if script then require(script.Parent.DeepArtKit) else (require :: any)("./DeepArtKit")
 
@@ -43,8 +46,11 @@ export type Place = {
 }
 
 -- The art sets, in the order their meshes are looked up (ReplicatedStorage.Art.<set>) and their fit tables
-PocketPropKit.SETS =
-	{ { set = "PocketProps", fit = "PocketPropArt" }, { set = "PocketProps2", fit = "PocketPropArt2" } }
+PocketPropKit.SETS = {
+	{ set = "PocketProps", fit = "PocketPropArt" },
+	{ set = "PocketProps2", fit = "PocketPropArt2" },
+	{ set = "PocketProps3", fit = "PocketPropArt3" },
+}
 
 local views: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
 local function view(Config: any): any
