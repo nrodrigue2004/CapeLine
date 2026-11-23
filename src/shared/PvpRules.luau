@@ -118,7 +118,10 @@ function PvpRules.craterStep(config: any, f: Flag, inside: boolean, level: numbe
 	-- LEAVE; out now counts only after `outGrace` seconds outside, and stepping back in keeps the countdown)
 	local fa = f :: any
 	if not inside then
-		if f.crater ~= "out" then
+		-- (nate 2026-11-23 "could someone cheese it if they keep running in and out of it?": a hero in a PvP fight,
+		-- dealt or taken within `combatHold` s, keeps PvP on outside the ring, so nobody hits and hides)
+		local held = f.crater == "in" and now - f.pvpAt < (P(config).crater.combatHold or 0)
+		if f.crater ~= "out" and not held then
 			fa.outSince = fa.outSince or now
 			if now - fa.outSince >= (P(config).crater.outGrace or 0) then
 				f.crater = "out"

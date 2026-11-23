@@ -4818,6 +4818,23 @@ test(
 			"a step over the border is not leaving yet (no flicker)"
 		)
 		check(PvpRules.craterStep(Config, f, true, 12, 301.5) == nil, "back in: still in")
+		do -- nate 2026-11-23: no hit and hide; a hero in a PvP fight stays on outside the ring for combatHold s
+			local g = PvpRules.newFlag()
+			PvpRules.craterStep(Config, g, true, 12, 0)
+			PvpRules.craterStep(Config, g, true, 12, 6)
+			PvpRules.notePvp(g, 10)
+			PvpRules.craterStep(Config, g, false, 12, 11)
+			check(
+				PvpRules.craterStep(Config, g, false, 12, 15) == nil and PvpRules.flagged(Config, g, 12),
+				"hit then ran out: PvP stays on"
+			)
+			PvpRules.craterStep(Config, g, false, 12, 10 + Config.Pvp.crater.combatHold + 0.1)
+			check(
+				PvpRules.craterStep(Config, g, false, 12, 10 + Config.Pvp.crater.combatHold + 0.2 + Config.Pvp.crater.outGrace)
+					== "out",
+				"out once the fight has cooled"
+			)
+		end
 		PvpRules.craterStep(Config, f, false, 12, 302)
 		check(
 			PvpRules.craterStep(Config, f, false, 12, 302 + Config.Pvp.crater.outGrace) == "out"

@@ -17,6 +17,7 @@ return {
 		id = "CometCrater", -- the landmark (Config.World.landmarks)
 		warn = 5, -- seconds of warning ring at the border before PvP is forced
 		leaveOut = 24, -- Leave places the hero this far outside the border
+		combatHold = 10, -- seconds PvP stays on outside the ring after PvP damage dealt or taken (no hit and hide)
 		outGrace = 1.5, -- seconds outside before a hero counts as out (no flicker on the border; polish pass)
 		renownMult = 1.5, -- +50% Renown while inside
 	},
