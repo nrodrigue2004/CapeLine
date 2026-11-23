@@ -318,7 +318,11 @@ local function step(dt: number)
 	end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	if air then
+		local tod = WorldClient.lightNow
 		for key, v in look.air do
+			if key == "Haze" and tod then
+				v += tod.haze -- the soft dawn and dusk haze (Config.World.light, EL 855)
+			end
 			local cur = (air :: any)[key]
 			if typeof(cur) == "Color3" then
 				(air :: any)[key] = cur:Lerp(rgb(v), 0.15)

@@ -57,4 +57,42 @@ return function(T: any)
 			"sunny weathers keep the blue sky"
 		)
 	end)
+
+	-- Time-of-day light (EL 854): golden hour, sunset, blue hour and pink dawn from Config.World.light
+	test("Skybox: time-of-day light keys give golden hour, blue hour and a plain midday", function()
+		local WorldClock = (require :: any)("../src/shared/WorldClock")
+		local keys = Config.World.light.keys
+		for i = 2, #keys do
+			check(keys[i].at > keys[i - 1].at, "keys sorted by hour")
+		end
+		local noon = WorldClock.lightKey(keys, 12)
+		check(noon.shift[1] == 0 and noon.shift[3] == 0, "midday has no colour shift")
+		local gold = WorldClock.lightKey(keys, 17.2)
+		check(gold.shift[1] > gold.shift[3] + 60, "golden hour is warm")
+		check(gold.tint[1] > gold.tint[3], "golden hour grade is warm")
+		local blue = WorldClock.lightKey(keys, 19.4)
+		check(blue.shift[3] > blue.shift[1] and blue.tint[3] > blue.tint[1], "blue hour is cool")
+		local dawn = WorldClock.lightKey(keys, 5.7)
+		check(dawn.shift[1] > dawn.shift[2], "dawn is pink")
+		local mid = WorldClock.lightKey(keys, 0.5)
+		check(mid.ambient[3] > mid.ambient[1], "night ambient stays cool past midnight")
+		-- smooth: no jump anywhere across the day
+		local prev = WorldClock.lightKey(keys, 0)
+		for h = 0.05, 24, 0.05 do
+			local k = WorldClock.lightKey(keys, h)
+			for _, f in { "ambient", "shift", "tint" } do
+				for c = 1, 3 do
+					check(math.abs(k[f][c] - prev[f][c]) < 12, "smooth at " .. h)
+					check(k[f][c] >= 0 and k[f][c] <= 255, "in range")
+				end
+			end
+			prev = k
+		end
+		local src = fs.readFile("src/client/Controllers/WorldClient.luau")
+		check(
+			string.find(src, "WorldClock.lightKey(L.keys, Lighting.ClockTime)", 1, true) ~= nil,
+			"applied each light step"
+		)
+		check(string.find(src, "ColorShift_Top", 1, true) ~= nil, "the sunlit tint")
+	end)
 end

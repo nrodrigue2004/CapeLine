@@ -154,11 +154,15 @@ local function onEvents(data: { [string]: any })
 	WorldClient.Changed:Fire("events")
 end
 
--- Lighting: ClockTime from the cycle, a cool ambient at night so the city stays readable
-local nightAmbient = Color3.fromRGB(70, 80, 120)
-local dayAmbient = Lighting.OutdoorAmbient
+-- Lighting: ClockTime from the cycle and the time-of-day light (a cool ambient at night so the city stays readable)
+local function rgb3(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
 -- A story scene can hold the sky at one time (the opening's dusk); nil follows the world clock
 WorldClient.clockOverride = nil :: number?
+-- the time-of-day light now (WorldClock.lightKey): Fx.WeatherLook adds its `rays` to the SunRays, Fx.WeatherFx its
+-- `haze` to the Atmosphere
+WorldClient.lightNow = nil :: { [string]: any }?
 local function lightStep()
 	if WorldClient.clockStart == 0 and not WorldClient.clockOverride then
 		return
@@ -169,9 +173,17 @@ local function lightStep()
 	local d = (want - cur + 12) % 24 - 12
 	-- ease toward the target (a Dev clock jump glides over a couple of seconds)
 	Lighting.ClockTime = (cur + d * (if math.abs(d) > 0.5 then 0.08 else 1)) % 24
-	local night = WorldClock.isNight(cfg, WorldClient.clockT())
-	local goal = if night then nightAmbient else dayAmbient
-	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(goal, 0.02)
+	-- the time-of-day light (Config.World.light, EL 854): pink dawn, golden hour, sunset, blue hour, by the sky's
+	-- own clock so a story's held dusk gets its colours too
+	local L = Config.World.light
+	local key = WorldClock.lightKey(L.keys, Lighting.ClockTime)
+	WorldClient.lightNow = key
+	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(rgb3(key.ambient), L.ease)
+	Lighting.ColorShift_Top = Lighting.ColorShift_Top:Lerp(rgb3(key.shift), L.ease)
+	local grade = Lighting:FindFirstChild("Grade")
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		grade.TintColor = grade.TintColor:Lerp(rgb3(key.tint), L.ease)
+	end
 	WorldClient.skyFor(Lighting.ClockTime)
 end
 

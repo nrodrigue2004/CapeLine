@@ -366,7 +366,9 @@ function WeatherLook.step(look: any, cam: Vector3, lead: Vector3, ground: number
 		-- the sun's rays and bloom by the heat
 		local rays = Lighting:FindFirstChildOfClass("SunRaysEffect")
 		if rays and sunBase then
-			rays.Intensity = sunBase + H.sunRays * look.heat
+			-- plus the low sun's shafts at dawn and dusk (Config.World.light, EL 855)
+			local tod = WorldClient.lightNow
+			rays.Intensity = sunBase + H.sunRays * look.heat + (if tod then tod.rays else 0)
 		end
 		local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 		if bloom and bloomBase then
