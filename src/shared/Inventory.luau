@@ -59,6 +59,37 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 		Bits.set(profile.styles, piece.style)
 	end
 	profile.stats.drops += 1
+	if
+		#profile.stash >= config.Gear.stashCap
+		and GearMath.isMythic(config, piece)
+		and config.Gear.mythic.keep
+	then
+		-- a full stash never eats a Mythic (2026-11-23): its weakest piece nobody wears (lowest tier, then lowest
+		-- budget, never another Mythic) is salvaged for its Dust to make room
+		local at, worst = nil, nil
+		for i, other in profile.stash do
+			if GearMath.isMythic(config, other) or Inventory.wornBy(profile, other.id) then
+				continue
+			end
+			if
+				not worst
+				or other.tier < worst.tier
+				or (
+					other.tier == worst.tier
+					and GearMath.budget(config, other) < GearMath.budget(config, worst)
+				)
+			then
+				at, worst = i, other
+			end
+		end
+		if at and worst then
+			table.remove(profile.stash, at)
+			local dust = GearMath.salvageValue(config, worst)
+			profile.currency.dust += dust
+			table.insert(profile.stash, piece)
+			return "stashed", piece, dust
+		end
+	end
 	if #profile.stash >= config.Gear.stashCap then
 		local dust = GearMath.salvageValue(config, piece)
 		profile.currency.dust += dust

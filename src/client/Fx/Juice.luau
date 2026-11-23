@@ -56,7 +56,7 @@ function Juice.fire(id: string, at: Vector3?, data: { [string]: any }?)
 		AudioController.play(id, at, { pitch = A.tierPitch[math.min(idx, #A.tierPitch)] })
 		if idx >= 5 then
 			task.delay(0.25, function()
-				AudioController.play(id, at, { pitch = A.tierPitch[#A.tierPitch] * 1.2 })
+				AudioController.play(id, at, { pitch = A.tierPitch[math.min(idx, #A.tierPitch)] * 1.2 })
 			end)
 		end
 	else

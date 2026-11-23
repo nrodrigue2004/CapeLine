@@ -385,6 +385,11 @@ local function rewardHero(
 	for _, src in r.drops do
 		drops += #GearService.grant(player, src, f.level)
 	end
+	-- Mythic (Phase 2, 2026-11-23): a defeated boss's one Mythic roll by tier, level 40+, with its own pity
+	local mythic = defeated and GearService.grantMythic(player, tier, f.level) ~= nil
+	if mythic then
+		drops += 1
+	end
 	local styleId, shiny = 0, false
 	if r.style then
 		local got, isShiny = BossMath.styleRoll(Config, tier, rng)
@@ -427,6 +432,7 @@ local function rewardHero(
 		shiny = shiny,
 		mvps = mvps,
 		bounty = bounty or nil,
+		mythic = mythic or nil,
 	})
 	local l = f.ledger[heroId]
 	local score = if l then math.floor(l.damage + l.support + l.objectives) else 0

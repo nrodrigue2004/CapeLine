@@ -5,7 +5,9 @@ return {
 	-- the five stats, in wire and save order (bonus stats are saved as an index into this list)
 	stats = { "Might", "Vitality", "Focus", "Precision", "Resolve" },
 
-	-- Tiers in save order. Mythic is Phase 2 (season world bosses only) and never drops at launch.
+	-- Tiers in save order. Mythic (Phase 2, Everything Left 495, 2026-11-23): red, a main stat + 3 bonuses + a perk
+	-- + a red aura while worn; it drops only from world boss wins at level 40+ (Config.Loot.mythic, LootTable.mythic),
+	-- never from a loot table, a shop, Robux or salvage. bossOnly marks it for the tests.
 	tierOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" },
 	tiers = {
 		Common = { color = { 170, 170, 175 }, mult = 1.00, bonus = 0, dust = 6 },
@@ -13,10 +15,26 @@ return {
 		Rare = { color = { 70, 140, 255 }, mult = 1.30, bonus = 2, dust = 18 },
 		Epic = { color = { 170, 90, 240 }, mult = 1.50, bonus = 2, dust = 36, set = true },
 		Legendary = { color = { 255, 190, 40 }, mult = 1.75, bonus = 2, dust = 80, perk = true },
-		Mythic = { color = { 240, 60, 60 }, mult = 2.00, bonus = 3, dust = 160, perk = true, phase2 = true },
+		Mythic = { color = { 240, 60, 60 }, mult = 2.00, bonus = 3, dust = 160, perk = true, bossOnly = true },
 	},
-	-- the lowest hero level each tier can drop for (spec: Levels: Epic at 20, Legendary at 30)
-	tierLevel = { Epic = 20, Legendary = 30, Mythic = 99 },
+	-- the lowest hero level each tier can drop for (spec: Levels: Epic at 20, Legendary at 30; Mythic at 40, the
+	-- last fifth before the level cap of 50, 2026-11-23)
+	tierLevel = { Epic = 20, Legendary = 30, Mythic = 40 },
+	-- Mythic pieces (2026-11-23). perk: a Mythic rolls from the Legendary perk list (the same perks, PerkService and
+	-- CombatService read them; a Legendary and a Mythic with one perk do not stack). keep: a full stash makes room
+	-- for a new Mythic by salvaging its weakest piece nobody wears, so a Mythic is never auto-salvaged.
+	-- aura: what every client draws on a hero wearing one (the Mythic attribute GearService sets; Fx.AuraFx): red
+	-- motes off the hero and a red edge, capped per preset: `heroes` the nearest that many inside `range` studs draw it,
+	-- `rate` motes a second each. PLACEHOLDER ART: basic particles until a Mythic aura look is made.
+	mythic = {
+		keep = true,
+		aura = {
+			color = { 240, 60, 60 },
+			range = 140,
+			heroes = { low = 4, medium = 8, high = 16 },
+			rate = { low = 4, medium = 8, high = 12 },
+		},
+	},
 
 	-- The 8 slots in save order and their main stat. The gadget has no stats; it holds one active gadget.
 	slotOrder = { "head", "chest", "hands", "legs", "feet", "back", "belt", "gadget" },

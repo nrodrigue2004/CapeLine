@@ -75,6 +75,16 @@ return {
 	-- Pity (counters saved per profile): the 5th boss participation in a row with no Epic gives an Epic;
 	-- the 15th MVP Legendary roll in a row without one gives a Legendary.
 	pity = { epic = 5, legendary = 15 },
+	-- Mythic (Phase 2, 2026-11-23, Everything Left 495): only a defeated world boss rolls it, once a hero a fight, at
+	-- `chance` by contribution tier (the floor tier and a retreat roll nothing). Level `level`+ only (below it nothing
+	-- rolls and the pity does not move). Pity: the `pity`th rolled fight in a row with no Mythic gives one (saved as
+	-- profile.pity.mythic, save v21). Never in a loot table, a shop, a Robux product or salvage.
+	mythic = {
+		name = "World boss Mythic",
+		level = 40,
+		chance = { participant = 0.01, contributor = 0.02, mvp = 0.04 },
+		pity = 40,
+	},
 	-- when a tier is above the hero's level gate (Epic 20, Legendary 30) it drops one tier lower
 	-- set and perk chances for the tiers that carry them
 	setChance = 1.0, -- every Epic head, chest, hands or feet piece belongs to a set

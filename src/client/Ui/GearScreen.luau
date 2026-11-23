@@ -217,6 +217,13 @@ local function refreshCard()
 	if piece.retunes > 0 then
 		table.insert(lines, string.format("Retuned %d / %d", piece.retunes, G.retune.max))
 	end
+	if GearMath.isMythic(Config, piece) then
+		-- DRAFT text (2026-11-23): what a Mythic adds over a Legendary
+		table.insert(
+			lines,
+			"MYTHIC: worn, it gives you a red aura everyone sees. World bosses only, level 40+."
+		)
+	end
 	cardBody.Text = table.concat(lines, "\n")
 	local worn = isWorn(piece.id)
 	if worn then
@@ -419,7 +426,7 @@ local function refreshLoot()
 	for i, row in LootTable.infoRows(Config) do
 		local l = Kit.label({
 			Text = row[1] .. ": " .. row[2],
-			Size = UDim2.new(1, -8, 0, 40),
+			Size = UDim2.new(1, -8, 0, if row[1] == "Pity" then 76 else 40), -- the pity row also holds Mythic's odds
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = Kit.color.paper,
 			Font = Kit.bodyFont,
@@ -447,6 +454,25 @@ local function refreshLoot()
 		maxText = 14,
 	})
 	mine.Parent = lootList
+	-- Mythic's own pity (2026-11-23), in the tier's red (DRAFT text)
+	local M = Config.Loot.mythic
+	local mc = G.tiers.Mythic.color
+	local myth = Kit.label({
+		Text = string.format(
+			"Mythic (level %d+): %d of %d defeated bosses without a Mythic",
+			M.level,
+			p.mythic or 0,
+			M.pity
+		),
+		Size = UDim2.new(1, -8, 0, 40),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = rgb(mc),
+		Font = Kit.bodyFont,
+		TextWrapped = true,
+		LayoutOrder = 101,
+		maxText = 14,
+	})
+	myth.Parent = lootList
 end
 
 local function refresh()

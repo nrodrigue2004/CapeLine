@@ -1,6 +1,6 @@
 --!strict
 -- GearMath: every gear number as pure maths (spec: Tiers, slots and piece budget; Style collection,
--- salvage and upgrade; Epic sets; Legendary perks). Lune tests run it; the server rolls with it and the
+-- salvage and upgrade; Epic sets; Legendary and Mythic perks; the Mythic aura cap). Lune tests run it; the server rolls with it and the
 -- client shows the same numbers. A piece is a plain table (the spec's Piece record):
 --   id, slot (1-8), tier (1-6), ilvl, up (0-10), main (base value of the slot's main stat),
 --   bonus = { { stat index, base value } }, set (0 or set index), perk (0 or perk index),
@@ -33,6 +33,7 @@ export type Totals = {
 	gadget: string?,
 	setDamage: { [string]: number }, -- power set -> damage bonus (2-piece)
 	abilityMods: { [string]: { any } }, -- ability id -> mods (4-piece), applied after ranks
+	mythic: number, -- Mythic pieces worn (the red aura shows while it is above 0; GearService sets the attribute)
 }
 
 type RngLike = { next: (any) -> number, int: (any, number, number) -> number }
@@ -242,14 +243,17 @@ function GearMath.roll(config: any, rng: RngLike, tier: string, ilvl: number, op
 	local g = G(config)
 	local o = opts or {}
 	local slot: string = o.slot
+	local tierRow = g.tiers[tier]
+	if tierRow.bossOnly and slot == "gadget" then
+		slot = nil :: any -- a Mythic is always a stat piece: main stat, 3 bonuses and a perk (2026-11-23)
+	end
 	if not slot then
-		if o.gadget then
+		if o.gadget and not tierRow.bossOnly then
 			slot = "gadget"
 		else
 			slot = g.slotOrder[rng:int(1, 7)] -- the 7 stat slots
 		end
 	end
-	local tierRow = g.tiers[tier]
 	local set, perk, gadget = 0, 0, 0
 	if tierRow.set and table.find(g.setSlots, slot) then
 		set = rng:int(1, #g.setOrder)
@@ -368,7 +372,11 @@ function GearMath.totals(config: any, worn: { Piece }): Totals
 	local sets: { [string]: number } = {}
 	local perks: { [string]: boolean } = {}
 	local gadget = nil
+	local mythic = 0
 	for _, piece in worn do
+		if G(config).tiers[GearMath.tierName(config, piece)].bossOnly then
+			mythic += 1
+		end
 		for name, v in GearMath.stats(config, piece) do
 			stats[name] += v
 		end
@@ -405,7 +413,37 @@ function GearMath.totals(config: any, worn: { Piece }): Totals
 		gadget = gadget,
 		setDamage = setDamage,
 		abilityMods = abilityMods,
+		mythic = mythic,
 	}
+end
+
+-- Is this a Mythic piece (a boss-only tier)?
+function GearMath.isMythic(config: any, piece: Piece): boolean
+	local row = G(config).tiers[GearMath.tierName(config, piece)]
+	return row ~= nil and row.bossOnly == true
+end
+
+-- The Mythic aura's cap (Config.Gear.mythic.aura): which heroes a client draws it on. heroes = { { id, dist } }
+-- (the camera distance of each hero wearing a Mythic; the local hero passes 0 so it always draws first). Returns
+-- the ids to draw, nearest first, at most the preset's `heroes` and only inside `range`, plus the motes a second.
+function GearMath.auraPick(config: any, preset: string, heroes: { { number } }): ({ number }, number)
+	local A = G(config).mythic.aura
+	local cap = A.heroes[preset] or A.heroes.medium
+	local list = table.clone(heroes)
+	table.sort(list, function(a, b)
+		if a[2] ~= b[2] then
+			return a[2] < b[2]
+		end
+		return a[1] < b[1]
+	end)
+	local out = {}
+	for _, h in list do
+		if #out >= cap or h[2] > A.range then
+			break
+		end
+		table.insert(out, h[1])
+	end
+	return out, A.rate[preset] or A.rate.medium
 end
 
 -- A short description for the piece card
