@@ -550,7 +550,7 @@ local function startShowdown(player: Player)
 			{
 				kind = "boss",
 				enemy = N.body,
-				hpMult = NemesisMath.hpMult(N, false, st.rank),
+				hpMult = NemesisMath.hpMult(N, false, st.rank) * (SD.hpMult or 1), -- (polish pass 8)
 				text = "Showdown: " .. who.name,
 			},
 		},

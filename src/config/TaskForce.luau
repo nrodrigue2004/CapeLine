@@ -95,7 +95,7 @@ return {
 						{
 							kind = "boss",
 							enemy = "NullSentinel",
-							hpMult = 10,
+							hpMult = 8, -- (polish pass 8: was 10, 116 s solo at the floor level, past the story bosses' 100 s top)
 							adds = { "SparkDrone", 4 },
 							text = "Beat the foreman bot",
 						},
@@ -171,7 +171,7 @@ return {
 						{
 							kind = "boss",
 							enemy = "NullSentinel",
-							hpMult = 10,
+							hpMult = 8, -- (polish pass 8: was 10, 116 s solo at the floor level, past the story bosses' 100 s top)
 							adds = { "Turret", 2 },
 							room = 3,
 							text = "Beat the vault keeper",
