@@ -108,3 +108,36 @@ Same why, the power fantasy: every power path's abilities, the 40 weapons' moves
 Checked and fine (no change): every ability and weapon move hits at 85% of its stated reach and never twice in one cast; every damaging move has structure damage where it lands; mods and capstones only touch numbers their rows have (plus their own new keys); M1 strings all fit inside the combo gap (cd 0.30 to 0.80 s against 1.0 s); damage per cooldown by slot has no clear outlier left once single-target summons are read as single-target (Sentry, Wisp Orbit, Lightforge Mech); held touch buttons release wherever the finger lifts (the phone pass); every move key has a touch button.
 
 Left as found (not changed here): Unstoppable's device dash still stops at the first wall while the server breaks along its full path (it needs a Studio look at the ram before it is changed); others' follow fields draw their full time after the caster is Downed (looks only; their hits stop).
+
+## Fourth pass (2026-11-23)
+
+Same why, enemies and bosses as the player sees them (nate earlier: robots that did not show damage, Skylance, flat mission bosses), plus pass 3's two leftovers and the robot mix. Found by the boss sims (BossSim, FakeBoss, the boss fights test), a variety sweep of every level band, and reading each path from the server's event to the screen. Tests in `tests/polish_pass4_test.luau` (`ONLY="Polish pass 4"`; #0 is the variety sweep). Studio checks 1830-1846.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A world boss's phase line cleared its telegraphs on every device, but BossSim kept the pending attack: it still hit, from a floor that showed nothing (pass 1's test only checked that `sim.pending = {}` appeared somewhere: it was the death's). | The phase drops its pending attacks. | Polish pass 4 #1 #2 #3 |
+| 2 | The phase "popped": the device played a 1.6 s stagger and roar while the boss walked and attacked on through it. | `Config.Boss.phaseBreak` 2.2 s: no step, turn or attack; still hittable; the phase event carries the time. | Polish pass 4 #1 #2 #3 |
+| 3 | The cannons kept shelling through the break. | Their next shot waits for its end. | Polish pass 4 #1 #2 #3 |
+| 4 | A boss winding up a cone or lanes kept turning after the crowd, so its swing faced away from the floor marks. | The drawn body holds the warned aim until the strike (WorldFx; the server's aim was already fixed at the warn). | Polish pass 4 #4 |
+| 5 | A homing shot's reticle sat on you wherever you ran, though the shot follows only 60% of a move (at most 40 studs): it missed by 12 studs while looking like a hit. | The warn carries track and maxTrack; the reticle shows where it will land (`BossTelegraph.homed`). | Polish pass 4 #5 |
+| 6 | Unstoppable on the device stopped 3 studs short of the first wall while the server broke buildings along all 55 studs (pass 3's leftover). | The device dashes the full range; each wall is a ram (opens at once, BuildingFx.predict), a pinned wall stops it like any ram. | Polish pass 4 #6 |
+| 7 | Another hero's follow field (Blade Storm, the auras) kept drawing its full time round a Downed hero (pass 3's leftover). | It ends once they are Downed or defeated (`CombatFx.followCut`). | Polish pass 4 #7 #8 |
+| 8 | Summons that ride on a hero kept going the same way. | The same stop check. | Polish pass 4 #7 #8 |
+| 9 | A flung robot flew through walls and sank 6 studs into the street before it burst. | The arc is raycast; it bursts on the wall or ground it meets. | Polish pass 4 #9 |
+| 10 | Robots sometimes just vanished on your kill: the unreliable packet without them could beat the reliable defeat event, so the body was gone when the event came (no throw, no pieces). | A robot missing from the packets holds still 0.35 s for its event. | Polish pass 4 #10 #11 |
+| 11 | The other order: a packet from before the defeat could bring a dead robot back for a frame. | Defeated ids are ignored for 1.5 s. | Polish pass 4 #10 #11 |
+| 12 | A pooled body kept its last robot's clip, strip, tell, freeze and speed (a new robot could arrive stripped or mid-swing). | `release` resets them. | Polish pass 4 #12 |
+| 13 | A splatted, skidding or knocked-down robot ran Roblox's walk under its pose (its skid speed). | No walk while it lies in a landing pose. | Polish pass 4 #13 #14 |
+| 14 | The code pose swung its legs the same way. | Legs still in a landing pose. | Polish pass 4 #13 #14 |
+| 15 | A masked famous fake (Skylance, Radiant, Bulwark) showed no damage at all until its face cracked at half health. | Up to 3 hairline cracks across its face as it is hurt, each with a chip (`FakeRules.hairlines`). | Polish pass 4 #15 |
+| 16 | A mini boss's defeat was a grunt's: thrown 50 studs and burst, or gone. | It sinks to its knees, topples away from the blow, lies a beat, then bursts (`EnemyRenderer.topple`, `Config.Fx.robots.topple`). | Polish pass 4 #16 |
+| 17 | The health byte rounded: a Bulwark scratched by a light hit read full (its bar stayed hidden), a robot on its last sliver read empty. | Full only when whole, empty only when down (`EnemyBuffer.healthByte`). | Polish pass 4 #17 |
+| 18 | Robot health bars were sized in studs only: a pixel or two tall on a phone at 60+ studs. | A few pixels on top. | Polish pass 4 #18 #19 |
+| 19 | A far Captain's rally mark the same. | The same. | Polish pass 4 #18 #19 |
+| 20 | The Warden never appeared in the open world (side quests only), though the Iron Curfew plot asks for Wardens. | A variety swap from level 10 (squads of 4+). | Polish pass 4 #20 |
+| 21 | A scripted mission boss walked on through its dash lane's warning, then dashed to the lane's end from wherever it was, off the lane every device drew. | It braces at the lane's start for the warning (`EnemyService.brace`). | Polish pass 4 #21 |
+| 22 | A boss beaten while it floated folded up in mid-air and sank from there. | It drops to its ground with a slam, then collapses. | Polish pass 4 #22 |
+
+Checked and fine (no change): every robot kind's size against the hero (Swarmer 3 to Wind-Up Giant 10; the vans were made truck-sized by the missions lane); every AI has its hit, heavy hit, stagger and wind-up clips (NpcAnim.robotClip); boss telegraph shapes against BossSim.hitTest and FakeBoss.hits (rings, cones, lines, circles, columns, pulls); the boss bar's numbers (BossState every 0.5 s); the War-Frame's summons ring 40 studs round it on the floor; every level band brings each type it unlocks (#0).
+
+Left as found: a walking world boss keeps its landing ground's height (BossSim has no ground under its feet, only building boxes); the arenas checked are flat, a sloped arena would need a ground query.

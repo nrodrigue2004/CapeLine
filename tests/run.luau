@@ -1689,7 +1689,10 @@ test("New robot types: squads gain them by level, at most `max` each, story squa
 		end
 	end
 	check(#EnemyVariety.unlocked(Config, 1) == 0, "nothing new unlocked at level 1")
-	check(#EnemyVariety.unlocked(Config, 40) == 9, "all 9 by the level cap")
+	check(
+		#EnemyVariety.unlocked(Config, 40) == 10,
+		"all 10 by the level cap (polish pass 4 added the Warden)"
+	)
 	local seen: { [string]: number } = {}
 	for _ = 1, 400 do
 		local out = EnemyVariety.squad(Config, squad, 30, rand)
@@ -23800,7 +23803,9 @@ end);
 -- the second polish pass (2026-11-23, notes/Polish Pass.md "Second pass"): ONLY="Polish pass 2"
 (require :: any)("./polish_pass2_test")({ test = test, check = check, Config = Config });
 -- the third polish pass (2026-11-23, notes/Polish Pass.md "Third pass": the power fantasy): ONLY="Polish pass 3"
-(require :: any)("./polish_pass3_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass3_test")({ test = test, check = check, Config = Config });
+-- the fourth polish pass (2026-11-23, notes/Polish Pass.md "Fourth pass": enemies and bosses): ONLY="Polish pass 4"
+(require :: any)("./polish_pass4_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

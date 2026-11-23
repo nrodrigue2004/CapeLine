@@ -215,6 +215,10 @@ type Body = {
 	unmasked: boolean,
 	path: string?,
 	userId: number?,
+	-- (polish pass 4) when it dropped out of the robot packets: drawn still for a moment, so the killing blow's
+	-- event (a reliable remote, which can arrive after the unreliable packet) still finds the body to throw
+	goneAt: number?,
+	hairlines: number?, -- a masked fake's hairline cracks shown (FakeRules.hairlines)
 }
 
 -- The citizens' uploaded street clothes and faces (as CitizenRenderer picks them), so a disguised Mimic wears
@@ -253,6 +257,10 @@ local function outfitsOf(recipe: any): { string }
 end
 
 local live: { [number]: Body } = {}
+-- (polish pass 4) robots killed or thrown here: a late packet from before their defeat never draws them again
+local deadAt: { [number]: number } = {}
+local LINGER = 0.35 -- s a robot missing from the packets stays drawn, still, waiting for its defeat event
+local DEAD_HOLD = 1.5 -- s a defeated robot's id is ignored in the packets
 local pool: { [number]: { Body } } = {}
 local folder: Folder
 local flashGlow: (model: Model, seconds: number) -> ()
@@ -1385,7 +1393,9 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 
 	local head = rig.parts.Head
 	local bar = Instance.new("BillboardGui")
-	bar.Size = UDim2.fromScale(math.max(3, UT.X * 1.6), 0.35)
+	-- (polish pass 4, phones) studs wide and tall plus a few pixels: a robot 60+ studs off on a phone kept a bar a
+	-- pixel or two tall (unreadable); the pixels keep it a readable sliver at any range, near it is as before
+	bar.Size = UDim2.new(math.max(3, UT.X * 1.6), 26, 0.35, 4)
 	bar.StudsOffset = Vector3.new(0, HD.Y + 0.6, 0)
 	bar.AlwaysOnTop = true
 	bar.Enabled = false
@@ -1440,7 +1450,8 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	-- the rally chevron over the head (a billboard, so it reads from every side)
 	local rally = Instance.new("BillboardGui")
 	rally.Name = "Rally"
-	rally.Size = UDim2.fromScale(math.max(1, HD.X * 0.9), math.max(0.6, HD.X * 0.55))
+	-- (polish pass 4, phones) plus a few pixels, like the health bar: a far Captain's rally stayed readable
+	rally.Size = UDim2.new(math.max(1, HD.X * 0.9), 14, math.max(0.6, HD.X * 0.55), 9)
 	rally.StudsOffset = Vector3.new(0, HD.Y + 1.2, 0)
 	rally.AlwaysOnTop = true
 	rally.LightInfluence = 0
@@ -1709,6 +1720,16 @@ local function release(body: Body)
 	body.sparks.Enabled = false
 	body.reactKind = nil
 	body.squash = nil
+	-- (polish pass 4) a pooled body comes back fresh: no clip, strip, tell, freeze or old speed from its last robot
+	body.goneAt = nil
+	body.actClip = nil
+	body.stripUntil = nil
+	body.tellUntil = nil
+	body.freezeUntil = 0
+	body.swingUntil = 0
+	body.flinchAt = -1
+	body.speed = 0
+	body.hairlines = nil
 	if body.smoke then
 		body.smoke.Enabled = false
 	end
@@ -1922,10 +1943,12 @@ local function applyFlags(body: Body)
 		for name in CRACK do
 			local i = body.index[name]
 			if i then
-				body.parts[i].Transparency = if unmasked
+				-- (polish pass 4) before the crack, its hairlines (CrackLine1..n) show as it is hurt
+				local line = tonumber(string.match(name, "^CrackLine(%d)$"))
+				local hairline = line ~= nil and not unmasked and line <= (body.hairlines or 0)
+				body.parts[i].Transparency = if (hairline or (unmasked and not body.crackFace))
 						and not headGone
 						and not cloak
-						and not body.crackFace
 					then 0
 					else 1
 			end
@@ -2047,6 +2070,18 @@ local function updateShell(body: Body, near: boolean)
 		shellHealth = MagnetRules.stripHealth(shellHealth, on, LOOK.stripBy)
 		if not on then
 			body.stripUntil = nil
+		end
+	end
+	if body.fake and not body.costumed and not body.creature then
+		-- (polish pass 4; nate: Skylance "didn't show damage") a masked fake is no longer spotless until its face
+		-- cracks at half health: hairline cracks run across its face one by one as it is hurt, each with a chip
+		local hl = FakeRules.hairlines(Config, body.health, bit32.band(body.extra, EXTRA.unmasked) ~= 0)
+		if hl ~= body.hairlines then
+			if body.hairlines and hl > body.hairlines and near then
+				chip(body, "Head")
+			end
+			body.hairlines = hl
+			body.lastFlags = -1
 		end
 	end
 	local n = RobotDamage.count(shellHealth, #body.order, LOOK.stripBy)
@@ -2337,6 +2372,7 @@ end
 -- Remove at once (death); returns the last drawn position, the body colour for the burst and whether it was
 -- a cartoon creature (lore step 11, chain 4: it bursts into light, never into metal parts)
 function EnemyRenderer.kill(id: number, dir: Vector3?): (Vector3?, Color3?, boolean)
+	deadAt[id] = os.clock() -- (polish pass 4) a late packet from before the defeat never brings it back
 	local body = live[id]
 	if not body then
 		return nil, nil, false
@@ -2373,6 +2409,8 @@ function EnemyRenderer.fling(id: number, dir: Vector3, onDone: (Vector3, Color3?
 		return false
 	end
 	live[id] = nil
+	deadAt[id] = os.clock() -- (polish pass 4) a late packet never brings it back
+	body.goneAt = nil
 	for _, snap in snapshots do
 		snap.rows[id] = nil
 	end
@@ -2395,26 +2433,139 @@ function EnemyRenderer.fling(id: number, dir: Vector3, onDone: (Vector3, Color3?
 	return true
 end
 
+-- (polish pass 4) the arc stops on what it meets: before, a flung robot flew on through walls and sank 6 studs into
+-- the street before it burst (a body half under the floor); now it bursts on the wall or the ground it hits
+local flingRay = RaycastParams.new()
+flingRay.FilterType = Enum.RaycastFilterType.Exclude
+flingRay.IgnoreWater = true
+local function flingSkip(): { Instance }
+	local skip: { Instance } = { folder }
+	for _, name in { "Fx", "MoveFx", "AbilityParts", "WorldFx" } do
+		local inst = Workspace:FindFirstChild(name)
+		if inst then
+			table.insert(skip, inst)
+		end
+	end
+	for _, pl in game:GetService("Players"):GetPlayers() do
+		if pl.Character then
+			table.insert(skip, pl.Character)
+		end
+	end
+	return skip
+end
 local function stepFlung(dt: number)
 	if #flung == 0 then
 		return
 	end
 	local FL = Config.Fx.robots.fling
+	flingRay.FilterDescendantsInstances = flingSkip()
 	for i = #flung, 1, -1 do
 		local f = flung[i]
+		local t0 = f.t
 		f.t += dt * EnemyRenderer.timeScale
 		local t = f.t
 		local root = f.body.rig.root
-		local p = f.from.Position + f.vel * t + Vector3.new(0, -0.5 * FL.gravity * t * t, 0)
+		local function at(u: number): Vector3
+			return f.from.Position + f.vel * u + Vector3.new(0, -0.5 * FL.gravity * u * u, 0)
+		end
+		local p = at(t)
+		local stop = false
+		local prev = at(t0)
+		local step = p - prev
+		if t0 > 0.05 and step.Magnitude > 1e-3 then
+			-- the body's middle reaches a surface half its height early (its feet or back touch first)
+			local lead = step.Unit * (f.body.layout.height * 0.35)
+			local hit = Workspace:Raycast(prev, step + lead, flingRay)
+			if hit then
+				p = hit.Position + hit.Normal * (f.body.layout.height * 0.3)
+				stop = true
+			end
+		end
 		root.CFrame = CFrame.new(p)
 			* f.from.Rotation
 			* CFrame.Angles(f.spin.X * t, f.spin.Y * t, f.spin.Z * t)
-		if t >= FL.life or (t > 0.25 and p.Y < f.from.Position.Y - 6) then
+		if stop or t >= FL.life or (t > 0.25 and p.Y < f.from.Position.Y - 6) then
 			table.remove(flung, i)
 			local metal = f.body.metal
 			pieces(f.body, f.vel) -- (EL 839) it bursts into its own pieces where it comes down
 			release(f.body)
 			f.onDone(p, metal)
+		end
+	end
+end
+
+-- (polish pass 4, 2026-11-23; nate: mission bosses "felt flat") a mini boss's or famous fake's defeat is a moment, not
+-- a grunt's: it is never thrown across the street. It sinks to its knees where it stands, topples over away from the
+-- blow and lies a beat (Config.Fx.robots.topple), then bursts into its pieces (light for a creature). Not for fliers
+-- (they keep the throw or the burst); false: nothing was done (the caller bursts it at once, as before).
+local toppling: {
+	{
+		body: Body,
+		t: number,
+		from: CFrame,
+		axis: Vector3,
+		dir: Vector3,
+		onDone: (Vector3, Color3?, boolean) -> (),
+	}
+} =
+	{}
+function EnemyRenderer.topple(id: number, dir: Vector3, onDone: (Vector3, Color3?, boolean) -> ()): boolean
+	local TP = Config.Fx.robots.topple
+	local body = live[id]
+	deadAt[id] = os.clock()
+	if not TP or not body or body.cfg.ai == "flyer" or not (body.rig and body.rig.root) then
+		return false
+	end
+	live[id] = nil
+	body.goneAt = nil
+	for _, snap in snapshots do
+		snap.rows[id] = nil
+	end
+	if body.loco then
+		NpcLoco.stop(body.loco)
+		NpcRig.overDone(body.rig)
+	end
+	body.bar.Enabled = false
+	if body.plate then
+		body.plate.Enabled = false
+	end
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(math.sin(body.yaw), 0, math.cos(body.yaw)) -- backward when nobody's blow says which way
+	table.insert(toppling, {
+		body = body,
+		t = 0,
+		from = body.rig.root.CFrame,
+		axis = Vector3.yAxis:Cross(flat).Unit,
+		dir = flat,
+		onDone = onDone,
+	})
+	return true
+end
+
+local function stepTopple(dt: number)
+	if #toppling == 0 then
+		return
+	end
+	local TP = Config.Fx.robots.topple
+	for i = #toppling, 1, -1 do
+		local f = toppling[i]
+		f.t += dt * EnemyRenderer.timeScale
+		local h = f.body.layout.height
+		local k = math.clamp(f.t / TP.kneel, 0, 1)
+		k = k * k * (3 - 2 * k)
+		local g = math.clamp((f.t - TP.kneel) / TP.fall, 0, 1)
+		g = g * g -- it goes over slowly, then slams down
+		local sink = h * (TP.sink * k + TP.lie * g)
+		local cf = CFrame.new(f.from.Position - Vector3.new(0, sink, 0))
+			* CFrame.fromAxisAngle(f.axis, math.rad(88) * g)
+			* f.from.Rotation
+		f.body.rig.root.CFrame = cf
+		if f.t >= TP.kneel + TP.fall + TP.hold then
+			table.remove(toppling, i)
+			local metal, creature = f.body.metal, f.body.creature
+			pieces(f.body, f.dir + Vector3.new(0, 0.5, 0))
+			release(f.body)
+			f.onDone(cf.Position, metal, creature)
 		end
 	end
 end
@@ -2627,6 +2778,9 @@ local function onFoot(body: Body): boolean
 	if bit32.band(flags, BITS.lifted) ~= 0 then
 		return false
 	end
+	if body.reactKind then
+		return false -- (polish pass 4) splatted, skidding on its back or knocked flat: no walk cycle under it
+	end
 	local sneak = ai == "sneak"
 	if (sneak or body.cfg.body.small == true) and bit32.band(body.extra, EXTRA.lunge) ~= 0 then
 		return false
@@ -2809,7 +2963,9 @@ local function pose(
 	if not joints then
 		return
 	end
-	local swingA = if flyer or lifted then 0 else swingMax
+	-- (polish pass 4) a thrown robot's landing pose (splat, slide, knocked down) keeps its legs still: before, the
+	-- skid's speed ran its legs as if it walked on its back
+	local swingA = if flyer or lifted or react then 0 else swingMax
 	local s = math.sin(body.phase)
 	-- over Roblox's walk every changed joint is written each frame (the Animator rewrites the ones it plays)
 	local put = if animated then NpcRig.over else NpcRig.turn
@@ -2991,8 +3147,13 @@ local function render()
 	table.clear(dists)
 	table.clear(keep)
 	local only = EnemyRenderer.only
+	for id, d in deadAt do
+		if now - d > DEAD_HOLD then
+			deadAt[id] = nil
+		end
+	end
 	for id, r in newest do
-		if not only or only(id) then
+		if (not only or only(id)) and not deadAt[id] then
 			dists[id] = (Vector3.new(r.x, r.y, r.z) - cam).Magnitude
 			table.insert(ids, id)
 		end
@@ -3005,8 +3166,21 @@ local function render()
 	end
 	for id, body in live do
 		if not keep[id] then
-			release(body)
-			live[id] = nil
+			-- (polish pass 4) gone from the packets (not just out of the drawn count): it holds still a moment, so a
+			-- defeat event arriving after the packet (another remote) still throws it or bursts its pieces, never a
+			-- robot that just vanishes
+			local missing = newest[id] == nil and not deadAt[id]
+			if missing and not body.goneAt then
+				body.goneAt = now
+				if body.loco and body.loco.on then
+					NpcLoco.drive(body.loco, 0, true, LOCO)
+				end
+			elseif not missing or now - (body.goneAt or now) >= LINGER then
+				release(body)
+				live[id] = nil
+			end
+		elseif body.goneAt then
+			body.goneAt = nil
 		end
 	end
 
@@ -3101,6 +3275,7 @@ local function render()
 		)
 	end
 	stepFlung(math.min(dt, 0.1)) -- killing blows' tumbling arcs (EnemyRenderer.fling)
+	stepTopple(math.min(dt, 0.1)) -- (polish pass 4) mini bosses falling where they stand (EnemyRenderer.topple)
 	if #roots > 0 then
 		Workspace:BulkMoveTo(roots, cframes, Enum.BulkMoveMode.FireCFrameChanged)
 	end

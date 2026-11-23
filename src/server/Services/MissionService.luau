@@ -1763,6 +1763,11 @@ local function scriptTick(run: Run, track: Track, now: number)
 					q[1], q[2] = inside(q[1], q[2])
 				end
 			end
+			if ev.kind == "warn" and a.dash then
+				-- (polish pass 4) it holds at the lane's start through the warning: before, it kept walking (its own AI),
+				-- then dashed to the lane's end from wherever it had got to, off the lane every device drew
+				EnemyService.brace(id, a.warn)
+			end
 			fireAll(run, "BossAttack", {
 				k = ev.kind,
 				a = a.id,

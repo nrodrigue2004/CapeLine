@@ -138,6 +138,7 @@ export type Sim = {
 	events: { any },
 	lastStep: number,
 	openUntil: number?, -- spent after its signature move until then (Config.Boss.opening)
+	breakUntil: number?, -- (polish pass 4) its phase break: it staggers and roars, no step or attack, until then
 	shield: number, -- hits left on a phase shield (War-Frame), 0 = none
 	cover: { { number } }, -- pillars that block covered lines: { x, z, r }
 	blocks: ((number, number, number) -> { any })?, -- standing building boxes near a point (nil: open ground)
@@ -401,7 +402,20 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 	local phase = BossMath.phase(sim.Config, sim.hp / sim.maxHp)
 	if phase > sim.phase then -- phases only go forward, even if the generators heal it back
 		sim.phase = phase
-		table.insert(sim.events, { k = "phase", phase = phase })
+		-- (polish pass 4) the break is a beat, not a pop: its pending attacks (and the cannons' shells) are dropped,
+		-- as every device clears their telegraphs at a phase (before, the floor went clean but the hits still landed),
+		-- and it stands its stagger and roar out (Config.Boss.phaseBreak) before it walks or attacks again
+		local PB = sim.Config.Boss.phaseBreak
+		local beat = if PB and sim.hp > 0 then PB.time else 0
+		if beat > 0 then
+			sim.pending = {}
+			sim.breakUntil = sim.lastStep + beat
+			sim.nextAttack = math.max(sim.nextAttack, sim.lastStep + beat)
+			for _, ob in sim.objectives do
+				ob.nextFire = math.max(ob.nextFire, sim.lastStep + beat)
+			end
+		end
+		table.insert(sim.events, { k = "phase", phase = phase, t = if beat > 0 then beat else nil })
 		local sh, su = sim.cfg.shield, sim.cfg.summon
 		if sh and sh.phase == phase and sim.hp > 0 then
 			sim.shield = sh.hits
@@ -472,6 +486,9 @@ local function addPending(sim: Sim, p: Pending, warn: number)
 		dur = if p.dur > 0 then p.dur else nil,
 		alt = if p.alt ~= 0 then p.alt else nil,
 		shots = if #p.shots > 0 then p.shots else nil,
+		-- (polish pass 4) how far a homing shot follows its target, so the reticle shows where it lands
+		track = if p.shape == "homing" and p.track > 0 then p.track else nil,
+		maxTrack = if p.shape == "homing" and p.track > 0 then p.maxTrack else nil,
 		leap = if p.leap then true else nil,
 		speed = if p.shape == "wave" then p.speed else nil,
 		from = if p.shape == "wave" then p.from else nil,
@@ -1087,14 +1104,18 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		end
 		cx /= #crowd
 		cz /= #crowd
-		turnToward(sim, cx, cz, dt)
 		-- it walks unless it is winding up its own attack (the cannons' shells never hold it up); a crowd far away
 		-- makes it charge (chase.mult x speed past chase.beyond studs)
 		local winding = false
 		for _, p in sim.pending do
 			winding = winding or p.src == "boss"
 		end
-		local spent = sim.openUntil ~= nil and now < sim.openUntil
+		local broken = sim.breakUntil ~= nil and now < sim.breakUntil
+		-- (polish pass 4) it stands its phase break out (no turn, no step)
+		if not broken then
+			turnToward(sim, cx, cz, dt)
+		end
+		local spent = (sim.openUntil ~= nil and now < sim.openUntil) or broken
 		if sim.cfg.speed > 0 and not winding and not spent then
 			local dx, dz = cx - sim.x, cz - sim.z
 			local d = math.sqrt(dx * dx + dz * dz)
@@ -1152,7 +1173,7 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 			if o.heal then
 				sim.hp = math.min(sim.maxHp, sim.hp + sim.maxHp * o.heal * dt)
 			end
-			if o.fire and now >= ob.nextFire then
+			if o.fire and now >= ob.nextFire and not (sim.breakUntil and now < sim.breakUntil) then
 				ob.nextFire = now + o.fire.every
 				local targets = near(sim, heroes, 300)
 				if #targets > 0 then

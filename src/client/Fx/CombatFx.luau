@@ -39,6 +39,11 @@ local PowerMeshes = require(script.Parent.PowerMeshes)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
 
 local CombatFx = {}
+
+-- (polish pass 4) a follow function's stop check: CombatClient registers one for another hero's follow field or
+-- summon (Blade Storm, the auras, Lightforge Mech's minis), true once that hero is Downed or defeated, so the
+-- look ends with its hits (the server's follow field already stops ticking then; polish pass 3 #5)
+CombatFx.followCut = setmetatable({}, { __mode = "k" }) :: { [any]: () -> boolean }
 CombatFx.reduceFlashing = false
 CombatFx.showNumbers = true -- Settings: damage numbers (crit and BLOCK/BREAK words still show)
 
@@ -1128,11 +1133,12 @@ function CombatFx.field(
 	local rimYaw, nextJump, rimAlpha = 0, 0, if rim then rim.Transparency else 0
 	local start = os.clock()
 	local nextPulse = start
+	local cut = follow and CombatFx.followCut[follow]
 	local conn
 	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
 		local now = os.clock()
 		local t = now - start
-		if t >= duration then
+		if t >= duration or (cut and cut()) then
 			conn:Disconnect()
 			fade(disc, 0.3)
 			fade(edge, 0.3)
@@ -1214,10 +1220,11 @@ local function rig(
 	end
 	local start = os.clock()
 	local last = at() or Vector3.zero
+	local cut = CombatFx.followCut[at]
 	local conn
 	conn = RunService.RenderStepped:Connect(FrameProf.wrap("CombatFx", function()
 		local t = os.clock() - start
-		if t >= duration then
+		if t >= duration or (cut and cut()) then
 			conn:Disconnect()
 			for _, p in parts do
 				fade(p, 0.3)

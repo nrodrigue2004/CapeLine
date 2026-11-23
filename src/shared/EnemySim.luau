@@ -152,6 +152,9 @@ export type Enemy = {
 	-- scripted fight): no damage, status, knock, launch or grab, and never a hit candidate
 	untouchable: boolean?,
 	noDash: boolean?, -- a story boss script moves it: its own sidestep is off
+	-- (polish pass 4) a story boss script's lane warning: it stands where its lane starts until then (still fights),
+	-- so the dash at the strike runs down the lane every device drew
+	braceUntil: number?,
 	throws: number?, -- throws made (a thrower sidesteps every `dash.every`)
 	plantUntil: number?, -- planted after a throw until then (it does not back away)
 	exposedUntil: number?, -- an opening: hits deal exposedMult until then
@@ -3411,7 +3414,7 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 		return
 	end
 
-	local canMove = Status.canMove(st, now)
+	local canMove = Status.canMove(st, now) and not (e.braceUntil ~= nil and now < e.braceUntil)
 	local _, rallySpeed = rallied(sim, e)
 	local speed = (e.cfg.speed or 0) * Status.speedMult(st, now) * rallySpeed
 	if not e.target then
