@@ -245,6 +245,8 @@ local Remotes: { [string]: RemoteDef } = {
 	-- mission's camera beat (only when every hero on that stage has seen it); the news (facts and flashes)
 	SceneSeen = { dir = "C2S", schema = { n(0, 255) }, rate = 0.5, burst = 3 },
 	SceneSkip = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
+	-- missions QA (2026-11-23): SKIP AHEAD on a mission step that made no progress for Config.Story.failsafe.stall s
+	MissionSkipAhead = { dir = "C2S", schema = {}, rate = 0.5, burst = 2 },
 	NewsFact = { dir = "S2C" }, -- { list = { { k, t, n, a } } }: NewsPlan facts (fixed templates, safe names)
 	-- lore step 10 (side quest chains; givers use ProximityPrompts, the server's own range check):
 	-- SideQuestAct { act, chain bit }: 1 accept or resume (the Journal), 2 abandon (on hold at its step)

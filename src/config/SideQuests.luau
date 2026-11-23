@@ -61,6 +61,9 @@ return {
 		"RadioHill", -- the hand-placed hill west of the city (the origin lines, Starblood Calling)
 	},
 	sides = { "hero", "villain" },
+	-- a street race's rings stand this far over the street (missions QA 2026-11-23: every pick reaches them;
+	-- Shared.SideQuestSites.raceRings)
+	raceLift = 5,
 	pocketNum = 160, -- MissionState num for a side quest pocket run (after the Showdown's 150)
 	none = "Nothing for you right now. Come back later.", -- a giver with nothing to offer this hero yet
 	pocketMinutes = { 4, 15 },

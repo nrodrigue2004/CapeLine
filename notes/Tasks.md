@@ -3707,3 +3707,15 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1648. MODERATION: the re-uploaded weapon clips (art/anims/ids.json) show as approved on nate's Creator Dashboard.
 1649. FEEL CHECK (nate): the swings read heavy enough and cartoon superhero, not slow; Bake.WEAPON in art/anims/bake.luau holds every number (coil, whip, impact frame, carry) for a retune and re-upload.
 - PLACEHOLDER ANIMATION (weapon pass, 2026-11-23): the stances and the weapon swings are still the code clips' keys, retimed and weighted by maths in art/anims/bake.luau (Bake.WEAPON), not keyed by an animator.
+
+## Studio list: mission QA (missions lane, 2026-11-23; nate: missions are "glitchy")
+1670. RADIANT, NO FLIGHT: play Framed with a Leap or Super-speed hero; crack Radiant's face while it is in the air: it drops to the bridge deck, and Film (or Rip out) works standing beside it.
+1671. HERO HALL MARKERS: in Hero Hall, the goal marker points at Bulwark Mk II's and Skylance Mk II's own gates, not back at the first one.
+1672. ROBOT OUT OF REACH: with a non-flying hero, knock a mission robot onto something you cannot climb (or watch one stuck high): within about 8 s it comes back down beside you. With a Flight hero it stays where it is.
+1673. SKIP AHEAD: stand still on any mission step for 2.5 minutes: a toast says "Stuck? Tap SKIP AHEAD", a gold SKIP AHEAD button shows under the tracker (a comfortable tap on a phone, clear of LEAVE), and tapping it moves your side to the next step. Pressing it early is never possible (it only shows when stuck).
+1674. MIXED SQUAD WAVES: a hero and a villain play Framed together: on the bridge stage there are never more than about 8 robots up at once across both jobs.
+1675. STREET RACES: take a side quest street race (not the rooftop courses) with a Super-speed or Swing hero: every ring sits just over the street and you can run through all of them.
+1676. ARMORED VANS: in Framed (villain), the armored trucks read as car-sized next to the hero (about 16 studs long, under twice the hero's height), and the cash van too.
+1677. FELL OUT: fall out of a sealed pocket (the Safehouse tunnels) if you find a gap: you are put back at its start with a toast.
+1678. ERRORS ON SCREEN: if a mission or side quest pocket ever fails to start, a toast says "That mission hit a snag. Try again in a moment" (never nothing).
+

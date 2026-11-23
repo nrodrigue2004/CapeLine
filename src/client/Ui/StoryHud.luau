@@ -65,6 +65,7 @@ local trackTitle: TextLabel
 local trackText: TextLabel
 local trackFill: Frame
 local leaveButton: TextButton
+local skipPanel: Frame -- missions QA (2026-11-23): SKIP AHEAD under the tracker on a stuck step
 local foldChip: Frame -- missions lane: the folded tracker keeps LEAVE (and a tap to unfold) on screen
 local resultCard: Frame
 local questPanel: Frame
@@ -1064,9 +1065,11 @@ local function frame()
 		trackText.Text = StoryPlan.trackerText(m.text, m.kind, m.have, m.need)
 		trackFill.Size = UDim2.fromScale(math.clamp((m.have or 0) / math.max(1, m.need or 1), 0, 1), 1)
 		leaveButton.Visible = not m.done
+		skipPanel.Visible = m.skip == true and not m.done
 		foldChip.Visible = false
 	else
 		tracker.Visible = false
+		skipPanel.Visible = false
 		-- (missions lane 2026-11-20, nate stuck in the Safehouse: folding the tracker used to hide LEAVE too)
 		foldChip.Visible = (m.num or 0) > 0 and not scene and not m.done and hiddenMission == mKey
 	end
@@ -1238,6 +1241,26 @@ function StoryHud.init()
 		maxText = 16,
 	}, StoryClient.leave)
 	leaveButton.Parent = tracker
+	-- missions QA (2026-11-23, Config.Story.failsafe): a step with no progress for a while offers SKIP AHEAD just
+	-- under the tracker (a 40 px tap target, clear of LEAVE)
+	skipPanel = Kit.frame({
+		Name = "MissionSkip",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 134),
+		Size = UDim2.fromOffset(140, 44),
+		BackgroundColor3 = Kit.color.night,
+		BackgroundTransparency = 0.15,
+		Visible = false,
+	})
+	skipPanel.Parent = gui
+	local skipButton = Kit.button({
+		Text = "SKIP AHEAD",
+		Position = UDim2.fromOffset(2, 2),
+		Size = UDim2.fromOffset(136, 40),
+		BackgroundColor3 = Kit.color.gold,
+		maxText = 16,
+	}, StoryClient.skipAhead)
+	skipButton.Parent = skipPanel
 	-- the folded tracker: MISSION (unfold) and LEAVE, always reachable
 	foldChip = Kit.frame({
 		Name = "MissionFolded",

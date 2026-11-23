@@ -172,6 +172,11 @@ function StoryClient.leave()
 	Net.send("MissionLeave")
 end
 
+-- missions QA (2026-11-23): SKIP AHEAD on a stuck step (the server checks it is stalled)
+function StoryClient.skipAhead()
+	Net.send("MissionSkipAhead")
+end
+
 function StoryClient.pin(num: number)
 	Net.send("StoryPin", num)
 end
