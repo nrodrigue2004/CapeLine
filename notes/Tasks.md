@@ -4034,3 +4034,26 @@ Polish pass 11 (2026-11-24, destruction and impact; notes/Polish Pass.md "Eleven
 2073. PINS: a beacon's host building and a side quest roof still never fall under fields, beams and line supers.
 2074. COLLAPSE CAP: three line supers at once never bring down more than 3 buildings in 6 s; the 4th comes down when there is room.
 2075. PERF: Dev panel during a 30-hero wreck shows buildings under 1 ms a frame and groundHoles under the part cap.
+## Polish pass 12
+
+Polish pass 12 (2026-11-24, combat and movement on a phone and a pad; notes/Polish Pass.md "Twelfth pass"). Studio's Device Emulator (an iPhone SE and an iPhone 14 with its notch) and a gamepad (or the controller emulator).
+2200. PHONE AIM: with auto-aim off, a bolt cast at a wall corner lands on the crosshair's centre, not above it; the same on a pad.
+2201. SOFT LOCK: turn the camera slowly with one finger (or the right stick at a light push) away from a robot: the camera never pulls back toward it while you turn; let go, and after about 0.6 s it eases as before.
+2202. FOCUS: hold R3 (or L3), alt-tab away and back: the next tap of R3 locks, of L3 swaps; the left-handed stick does not keep pushing.
+2203. CUT-IN: cast a super while moving on a phone and on a pad: the close shot plays; any button or a tap off the stick skips it. A world boss's entrance plays while you keep moving.
+2204. CHARGE RING: hold a skill that is cooling down: no aim, no charge ring, no slow; keep holding past ready: the aim and charge start then and it casts on the release.
+2205. CHARGE-UP POWER: hold one: the gold ring turns white when the power is full, the same moment as the full-charge ping.
+2206. NOTCH: left-handed layout on an iPhone 14 emulator: the stick's ring sits under the thumb.
+2207. GADGET: Grappling Hook on a phone and a pad goes where the crosshair is; on PC where the mouse is.
+2208. SET DOWN: carry a bench while flying on a pad: X sets it down; the prompt says X; B on the ground still does.
+2209. REVIVE: next to a Downed squadmate, X (pad) and B (PC) start the revive; X casts no skill then; the button reads REVIVE [X] / REVIVE [B], plain REVIVE on touch.
+2210. DOWNED ON A PAD: go Downed: the stick still crawls; a tap of VIEW selects GIVE UP / HELP, A presses, B lets go back to crawling.
+2211. CRATER ON A PAD: walk into the Crater's warning: a tap of VIEW selects LEAVE; the rematch card: VIEW selects ACCEPT, B says no.
+2212. PHONE BUTTONS: Android 640 x 360 and Button size 80%: LOCK, SWAP, AWAKEN, GADGET and DOWN are all thumb-sized and nothing overlaps (LOCK sits a little lower, clear of FLY).
+2213. STICK PAD: left-handed and one-hand play: pushing the right-side stick moves (and one-hand turns by its sideways push) without the camera also swinging with the finger; a tap on a cluster button over the zone still presses the button.
+2214. REVIVE ON A PHONE: next to a Downed hero REVIVE shows in the top-left corner over the radar and status card, not over GADGET or BLOCK; REMATCH after respawn shows there too.
+2215. CRATER ON A PHONE: the warning bar and LEAVE sit in the top-left corner; BLOCK stays pressable.
+2216. GIVE UP ON A PHONE: Downed, GIVE UP is on the right half (left half when left-handed); a thumb landing on the stick never hits it.
+2217. SECOND PAD SLOT: unplug and replug the controller mid-play: B in a screen still closes it, VIEW held still opens the quick layer, the HUD shows pad hints.
+2218. TOUCH ROUTES: every action on the PC key list is pressable on a phone (cluster, top row and MENU drawer, the stealth column, LOCK held for the next target, SWAP).
+2219. PERF: a Low phone in a fight with the left-handed stick: no frame drop from the stick pad's tap test (it runs once a touch start).
