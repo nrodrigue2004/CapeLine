@@ -749,6 +749,16 @@ return {
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Old Quarry chain): Ozzie's rock-hound camp on the quarry
+		-- floor's south-east side, under the wall where the glowing crystal vein showed after a rockfall (a floor
+		-- spot, read from the hand-placed landmark, so it never moves).
+		ZoneCrystalVein = {
+			name = "THE CRYSTAL VEIN",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { 70, 40 }, -- the south-east floor, clear of the ring, the mine lift, the shed and the dig camp
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1943,6 +1953,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Stare", -- Roblox catalog face
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Crystal Vein's finale (Lane B, 2026-11-24): Lady Facet, the jeweler whose "Brightharbor Star" pendants
+		-- are cut glass while her robots strip the quarry's real crystals for private buyers, in a glittering
+		-- teal gown cut like a gem, a prism tiara's shine and a jeweler's loupe. Over the Interceptor's frame, on the
+		-- Light path.
+		Facet = {
+			name = "Lady Facet",
+			title = "The Jeweler",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 230, 230 },
+				eye = { 200, 255, 255 },
+				suit = { 40, 160, 170 },
+				trim = { 230, 240, 250 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 2,
+				hair = 21, -- charcoal
+				colors = { 12, 18, 19 }, -- teal, white, silver
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Winky", -- Roblox catalog face
+					hair = "Black Y2K Aesthetic Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3884,6 +3930,41 @@ return {
 					feet = "Sneakers",
 					visage = "Err...", -- Roblox catalog face
 					hair = "Blonde Spiked Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ozzie = {
+			name = "OZZIE THE ROCK HOUND",
+			anchor = "site",
+			site = "ZoneCrystalVein",
+			color = { 120, 230, 220 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "This vein needs a real hero. Come back when the quarry knows your name!",
+				villain = "Nothing here for you yet. Come back when the Old Quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 60, 50, 40 },
+				skin = { 180, 125, 90 },
+				hair = { 110, 70, 40 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 4, -- brown
+				colors = { 5, 3, 22 }, -- olive, orange, black
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -14468,6 +14549,230 @@ return {
 							who = "hollowghost",
 							hero = "One more night and that treasure was mine! Why did you have to poke your nose in?",
 							villain = "That treasure's MINE! I'll haunt you till the end of time!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Old Quarry chain): The Crystal Vein. A rockfall opened a
+		-- vein of glowing crystal in the quarry wall, and Ozzie the rock hound wants it in the city museum. Every
+		-- night cutter robots carve more of it out. The twist lands at step 4: the robots belong to Lady Facet,
+		-- the famous jeweler, whose "Brightharbor Star" pendants are cut glass while she sells the real crystal to
+		-- private buyers, and her cutting is cracking the wall over the dig camp. The Vigil stop the cutting, pull
+		-- out a trapped crew and show the fakes to the papers; the Dread Syndicate rob her vault and sell her
+		-- stock to her rival. Both face Lady Facet on the quarry floor.
+		{
+			id = "CrystalVein",
+			bit = 53,
+			name = "The Crystal Vein",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Ozzie",
+			site = "ZoneCrystalVein",
+			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
+			villain = { name = "LADY FACET", title = "THE JEWELER" },
+			reward = { share = 3, title = "Rock Steady" },
+			blurb = {
+				hero = "A glowing crystal vein in the Old Quarry is being cut away, a little more every night.",
+				villain = "Someone cuts glowing crystal out of the Old Quarry at night. Find out who pays for it.",
+			},
+			lines = {
+				offer = {
+					hero = "The rockfall opened a crystal vein, and robots carve it up every night. Help me save it?",
+					villain = "Robots cut crystal out of my wall every night, and someone pays a fortune for it. Curious?",
+				},
+				resume = {
+					hero = "The cutters are back at the wall. Let's go.",
+					villain = "The cutters are loading up again. Let's go.",
+				},
+				done = {
+					hero = "The vein's going to the museum, glowing for everybody. Best rock hound partner ever!",
+					villain = "Her vault's empty and the vein's still mine. Pleasure doing business, I suppose.",
+				},
+			},
+			steps = {
+				-- 1. Ozzie at the vein
+				{
+					hero = { kind = "talk", text = "Meet Ozzie at the crystal vein" },
+					villain = { kind = "talk", text = "Get Ozzie's tip at the crystal vein" },
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "Ozzie",
+							hero = "Look at it glow! Every night more of it is gone, cut clean like a jeweler's work.",
+							villain = "Cut clean, every night. Whoever does it sells it, and sells it high.",
+						},
+						{
+							who = "patch",
+							hero = "Cutter robots are carving the wall right now! Scrap them before they take more!",
+							villain = "Their haul is crated up on the floor. Grab the crates before they fly out!",
+						},
+					},
+				},
+				-- 2. The cutters / the crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Scrap the cutter robots at the wall",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three crates of cut crystal",
+					},
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "facet",
+							text = "Careful with those! Every shard is worth more than your whole city block.",
+						},
+					},
+				},
+				-- 3. The trapped crew / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the trapped dig crew out of the cracked ledge",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SparkDrone",
+						hops = 5,
+						speed = 24,
+						text = "Catch the drone flying out the buyers' list",
+					},
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "Ozzie",
+							hero = "The cutting cracked the ledge over the dig camp! Rory's crew is stuck up there!",
+							villain = "That drone carries the list of who buys the crystal. Catch it and we know the boss.",
+						},
+					},
+				},
+				-- 4. The twist: Lady Facet
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the jeweler's marks on three crates",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyers' list to a fence in town",
+					},
+					at = "ZoneCrystalVein",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Those marks are Lady Facet's! Her Brightharbor Star pendants are glass. The real ones go to rich buyers!",
+							villain = "Every buyer pays Lady Facet! Her shop sells glass and her vault holds the real crystal!",
+						},
+						{
+							who = "Ozzie",
+							hero = "She's cracking the whole wall for jewelry? People camp under there!",
+							villain = "Lady Facet? Then her vault is full of my crystal. Go get it before she does.",
+						},
+					},
+				},
+				-- 5. Shore up the wall / hold the ledge
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the dig camp while the wall is braced",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the ledge while your crew cracks her vault",
+					},
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "facet",
+							hero = "Braces? Ha! Cutters, take the whole vein tonight, every last shard!",
+							villain = "My vault? Thieves! Cutters, drop everything and find them!",
+						},
+					},
+				},
+				-- 6. The fakes / the stock
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the cutter who saw the glass swap",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three trays of real pendants",
+					},
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "patch",
+							hero = "One of her gem cutters quit tonight and saw the whole swap. He's hiding nearby. Find him!",
+							villain = "Her best trays are hidden round the quarry for the morning pickup. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and his word to the papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to her rival's shop",
+					},
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will run it. But Lady Facet just landed on the quarry floor, and she's furious.",
+							villain = "Her rival paid in full. Lady Facet just landed on the quarry floor, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Lady Facet on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Facet",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Lady Facet and save the vein",
+						villainText = "Topple Lady Facet and keep the crystal",
+					},
+					villain = "same",
+					at = "ZoneCrystalVein",
+					lines = {
+						{
+							who = "facet",
+							hero = "Do you know what one shard sells for? More than you'll ever earn being good!",
+							villain = "That stock was MINE! I'll cut you down to size, you little thief!",
 						},
 					},
 				},

@@ -7300,6 +7300,126 @@
     "title": "Haunter Of Hollow Lane"
   },
   {
+    "bit": 113,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        40,
+        160,
+        170
+      ],
+      [
+        230,
+        240,
+        250
+      ],
+      [
+        200,
+        255,
+        255
+      ]
+    ],
+    "dress": "Facet",
+    "dressBody": {
+      "eye": [
+        200,
+        255,
+        255
+      ],
+      "metal": [
+        170,
+        230,
+        230
+      ],
+      "suit": [
+        40,
+        160,
+        170
+      ],
+      "trim": [
+        230,
+        240,
+        250
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Facet",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        12,
+        18,
+        19
+      ],
+      "gender": 2,
+      "hair": 21,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Y2K Aesthetic Ponytail",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Winky"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Lady Facet",
+    "person": "Facet",
+    "rgb": [
+      [
+        120,
+        80,
+        220
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        175,
+        180,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The Jeweler"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

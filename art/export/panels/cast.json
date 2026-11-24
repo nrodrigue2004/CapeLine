@@ -10514,6 +10514,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        70
+      ],
+      "color": [
+        120,
+        230,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074864,
+        "image": 7074856,
+        "name": "Winky"
+      },
+      "hair": {
+        "asset": 11451696773.0,
+        "name": "Black Y2K Aesthetic Ponytail"
+      },
+      "key": "facet",
+      "look": {
+        "build": 1,
+        "colors": [
+          12,
+          18,
+          19
+        ],
+        "gender": 2,
+        "hair": 21,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Y2K Aesthetic Ponytail",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Winky"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "LADY FACET",
+      "people": "Facet",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        50,
+        40
+      ],
+      "color": [
+        120,
+        230,
+        220
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "Ozzie",
+      "look": {
+        "build": 2,
+        "colors": [
+          5,
+          3,
+          22
+        ],
+        "gender": 1,
+        "hair": 4,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "suit": "Plain Tee",
+          "visage": "Check It"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "OZZIE THE ROCK HOUND",
+      "people": "Ozzie",
+      "rgb": [
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -11119,6 +11260,16 @@
       "key": "hollowghost",
       "name": "THE HOLLOW GHOST",
       "title": "HAUNTER OF HOLLOW LANE"
+    },
+    {
+      "color": [
+        120,
+        230,
+        230
+      ],
+      "key": "facet",
+      "name": "LADY FACET",
+      "title": "THE JEWELER"
     }
   ]
 }

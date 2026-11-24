@@ -526,6 +526,13 @@ return {
 			phase = 1,
 			blurb = "A nephew who haunts his late aunt's house to hunt for her hidden treasure.",
 		},
+		{
+			id = "Facet",
+			bit = 113,
+			chain = "CrystalVein",
+			phase = 1,
+			blurb = "A jeweler who sells glass stars while her robots strip the quarry's crystal.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -691,6 +698,7 @@ return {
 			Goldtooth = 137852945558967,
 			Oriel = 84332371702726,
 			HollowGhost = 72571575296146,
+			Facet = 124650232094383,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

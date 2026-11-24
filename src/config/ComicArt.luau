@@ -125,7 +125,7 @@ return {
 		82564609606503,
 		88270600424831,
 		126416440864677,
-		114610351175191,
+		124177870435041,
 	},
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
@@ -252,6 +252,8 @@ return {
 		Hank = { 8, 3, 1 },
 		hollowghost = { 8, 0, 2 },
 		Wes = { 8, 1, 2 },
+		facet = { 8, 2, 2 },
+		Ozzie = { 8, 3, 2 },
 	},
 	-- the same portrait as another key
 	aliases = {

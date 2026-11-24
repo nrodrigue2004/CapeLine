@@ -280,6 +280,8 @@ return {
 		Oriel = { clothes = 79021975629006, face = 0 }, -- a violet starry fortune teller's robe, a gold sash, a crystal ball crest, an eye in a crescent moon on the back
 		Wes = { clothes = 94791554688950, face = 0 }, -- a sky-blue tee with a torch beam, a question mark on the back, denim shorts, red sneakers
 		HollowGhost = { clothes = 88720077042412, face = 0 }, -- a ragged grey ghost sheet over a black suit, green eye holes, a chain of old keys on the back
+		Ozzie = { clothes = 102171700701099, face = 0 }, -- an olive work shirt under an orange hi-vis vest, a rock hammer, a glowing crystal on the back
+		Facet = { clothes = 84705530377438, face = 0 }, -- a teal gown cut like a gem, a collar of stones, a jeweler's loupe, a cut gem on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

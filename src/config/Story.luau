@@ -7742,6 +7742,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Crystal Vein: Lady Facet (Old Quarry district chain, 2026-11-24)
+			facet = {
+				name = "LADY FACET",
+				color = { 120, 230, 230 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 60, 70 },
+					skin = { 225, 185, 160 },
+					hair = { 30, 30, 35 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9484,6 +9498,7 @@ return {
 			["Turtle Guard"] = 60, -- side quest chain: The Bottle Maps (Coast, 2026-11-24)
 			["Fair Play"] = 61, -- side quest chain: The County Fair (Farmland, 2026-11-24)
 			["Ghost Hunter"] = 62, -- side quest chain: The Hollow Ghost (Suburbs, 2026-11-24)
+			["Rock Steady"] = 63, -- side quest chain: The Crystal Vein (Old Quarry, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

@@ -3283,6 +3283,62 @@ def hollow_ghost():
     return s.im, p.im
 
 
+def ozzie():
+    """Ozzie the rock hound (The Crystal Vein, 2026-11-24): an olive work shirt under an orange hi-vis vest, a
+    rock hammer and a hand lens on the vest, a glowing teal crystal on the back, khaki trousers with knee pads
+    and brown work boots."""
+    s, p = T(), T()
+    olive, orange = (110, 120, 70), (245, 140, 40)
+    top(s, olive)
+    fx, fy, _, _ = front()
+    for x0 in (fx, fx + 84):  # the vest's two halves with their silver stripes
+        s.d.rectangle([x0, fy, x0 + 44, fy + 110], fill=orange, outline=DARK)
+        s.d.rectangle([x0, fy + 70, x0 + 44, fy + 78], fill=(220, 225, 230))
+    s.d.rectangle([fx + 16, fy + 20, fx + 20, fy + 52], fill=(120, 80, 45), outline=DARK)  # the rock hammer
+    s.d.rectangle([fx + 8, fy + 16, fx + 30, fy + 24], fill=(150, 155, 165), outline=DARK)
+    s.d.ellipse([fx + 92, fy + 18, fx + 108, fy + 34], fill=(200, 230, 255), outline=DARK, width=3)  # the lens
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 52  # the glowing crystal
+    s.d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=(70, 150, 140))
+    s.d.polygon([(cx, cy - 34), (cx + 16, cy - 8), (cx + 10, cy + 30), (cx - 10, cy + 30), (cx - 16, cy - 8)], fill=(120, 240, 225), outline=DARK)
+    s.d.line([(cx, cy - 34), (cx, cy + 30)], fill=(200, 255, 250), width=2)
+    legs(p, (180, 160, 110), HAND - 8)
+    p.limbs((60, 60, 65), HAND - 70, HAND - 50)  # the knee pads
+    shoes(p, (110, 70, 40), HAND - 8)
+    return s.im, p.im
+
+
+def facet():
+    """Lady Facet (The Crystal Vein's finale, 2026-11-24): a teal gown cut like a gem, white facet lines over it,
+    a silver collar of small stones, a jeweler's loupe on a chain, a big cut gem on the back, silver skirts
+    and white heels."""
+    s, p = T(), T()
+    teal, silver = (40, 160, 170), (215, 220, 230)
+    top(s, teal)
+
+    def facets(d):
+        for k in range(-H, W, 22):
+            d.line([(k, 0), (k + H, H)], fill=(170, 240, 240, 255), width=1)
+            d.line([(k + H, 0), (k, H)], fill=(170, 240, 240, 255), width=1)
+
+    overlay(s, sheet(facets), 0.5)
+    fx, fy, _, _ = front()
+    for k in range(9):  # the collar of stones
+        x = fx + 16 + k * 12
+        s.d.polygon([(x, fy + 4), (x + 5, fy + 10), (x, fy + 16), (x - 5, fy + 10)], fill=silver, outline=DARK)
+    s.d.line([(fx + 96, fy + 16), (fx + 100, fy + 50)], fill=silver, width=2)  # the loupe on its chain
+    s.d.ellipse([fx + 92, fy + 48, fx + 110, fy + 66], fill=(30, 30, 35), outline=silver, width=3)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50  # the big cut gem
+    s.d.polygon([(cx - 36, cy - 14), (cx - 20, cy - 34), (cx + 20, cy - 34), (cx + 36, cy - 14), (cx, cy + 40)], fill=(120, 240, 240), outline=DARK)
+    s.d.line([(cx - 36, cy - 14), (cx + 36, cy - 14)], fill=DARK, width=2)
+    for a, b in (((cx - 20, cy - 34), (cx - 10, cy - 14)), ((cx + 20, cy - 34), (cx + 10, cy - 14)), ((cx - 10, cy - 14), (cx, cy + 40)), ((cx + 10, cy - 14), (cx, cy + 40))):
+        s.d.line([a, b], fill=DARK, width=2)
+    legs(p, (190, 200, 210), HAND - 8)
+    shoes(p, (245, 245, 245), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3346,6 +3402,8 @@ PEOPLE = {
     "Hank": hank, "Oriel": oriel,
     # The Hollow Ghost (Suburbs district chain, 2026-11-24): the new kid and the Hollow Ghost
     "Wes": wes, "HollowGhost": hollow_ghost,
+    # The Crystal Vein (Old Quarry district chain, 2026-11-24): the rock hound and Lady Facet
+    "Ozzie": ozzie, "Facet": facet,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3451,6 +3509,7 @@ PREVIEW = {
     "Tali": (K[4], (25, 25, 28), "Hero"), "Goldtooth": (K[1], (25, 25, 28), "Sharp"),
     "Hank": (K[2], (120, 80, 50), "Hero"), "Oriel": (K[1], (25, 25, 28), "Sharp"),
     "Wes": (K[2], (230, 200, 120), "Hero"), "HollowGhost": (K[1], (40, 40, 45), "Sharp"),
+    "Ozzie": (K[3], (110, 70, 40), "Hero"), "Facet": (K[2], (30, 30, 35), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3465,7 +3524,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]
