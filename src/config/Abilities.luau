@@ -197,7 +197,7 @@ add(10, "FreezeBeam", {
 	shape = "bolt",
 	channel = 12, -- ticks (3 s)
 	tick = 0.25,
-	coeff = 0.45,
+	coeff = 0.5,
 	cd = 10,
 	range = 40,
 	radius = 3.5,
@@ -231,7 +231,7 @@ add(12, "FrostNova", {
 	slot = "skill",
 	name = "Frost Nova",
 	shape = "nova",
-	coeff = 1.4,
+	coeff = 1.5,
 	cd = 12,
 	radius = 18,
 	status = "root",
@@ -281,7 +281,7 @@ add(15, "Shatter", {
 	slot = "skill",
 	name = "Shatter",
 	shape = "bolt",
-	coeff = 2.6,
+	coeff = 2.8,
 	cd = 8,
 	range = 40,
 	radius = 3,
@@ -289,7 +289,7 @@ add(15, "Shatter", {
 	bonus = 0.5,
 	pts = 14,
 	mods = { { name = "Brittle", add = { bonus = 0.3 } }, { name = "Quick Shatter", mul = { cd = 0.8 } } },
-	cap = { name = "Splinters", set = { splash = 0.5, radius = 8 } },
+	cap = { name = "Splinters", set = { splash = 0.75, radius = 8 } },
 })
 add(16, "BlizzardDome", {
 	set = "Frost",
@@ -387,7 +387,7 @@ add(21, "Brace", {
 	coeff = 0,
 	cd = 14,
 	buff = "mitigation",
-	value = 0.40,
+	value = 0.5,
 	duration = 4.5,
 	taunt = 25,
 	pts = 10,
@@ -894,7 +894,7 @@ add(46, "HeatHaze", {
 	coeff = 0.15,
 	cd = 16,
 	radius = 10,
-	duration = 5,
+	duration = 6,
 	tick = 0.5,
 	buff = "resist",
 	value = 0.4,
@@ -1141,11 +1141,11 @@ add(60, "Riptide", {
 	name = "Riptide",
 	shape = "field",
 	at = "aim",
-	coeff = 0.55,
+	coeff = 0.65,
 	cd = 14,
 	range = 45,
 	radius = 16,
-	duration = 3,
+	duration = 4,
 	tick = 0.5,
 	status = "pull",
 	pts = 12,
@@ -2158,7 +2158,7 @@ add(141, "WildMend", {
 	-- 30%), the hero only (CombatService.applyBuff: regen ticks)
 	cd = 20,
 	buff = "regen",
-	value = 0.028,
+	value = 0.025,
 	duration = 5,
 	extra = { { "mitigation", 0.1 } },
 	pts = 11,
@@ -2215,13 +2215,13 @@ add(144, "ApexRampage", {
 	-- the feral super (nate 2026-11-21: "crazy damage and destruction"): 10 s as a bigger, faster beast that
 	-- savages everything round it twice a second and wrecks the block (tickStruct x superStructMult), then a last
 	-- ground-splitting slam (endCoeff); x superMult at every rank
-	coeff = 0.25,
+	coeff = 0.2,
 	cd = 100,
 	radius = 24,
 	duration = 10,
 	tick = 0.5,
 	tickStruct = 1500,
-	endCoeff = 3.0,
+	endCoeff = 2.4,
 	buff = "power",
 	value = 0.15,
 	form = "feral",
@@ -2428,7 +2428,7 @@ add(105, "GiantSwipe", {
 	hits = { 0.6, 0.6, 0.9 },
 	cd = 0.5,
 	range = 12,
-	cone = 140,
+	cone = 120,
 	pts = 0,
 })
 add(106, "GiantStride", {
@@ -2467,11 +2467,11 @@ add(107, "Grow", {
 	form = "giant",
 	scale = 2.4,
 	extra = { { "power", 0.25 } },
-	heal = 0.15,
+	heal = 0.1,
 	giantStruct = 1.5,
 	pts = 13,
 	mods = { { name = "Long Growth", add = { duration = 5 } }, { name = "Bigger", set = { scale = 2.8 } } },
-	cap = { name = "Growth Spurt", set = { heal = 0.3 } },
+	cap = { name = "Growth Spurt", set = { heal = 0.2 } },
 })
 add(108, "CarToss", {
 	set = "Colossus",
@@ -2512,7 +2512,7 @@ add(110, "BoulderFist", {
 	name = "Boulder Fist",
 	shape = "bolt",
 	cast = 0.5,
-	coeff = 1.9,
+	coeff = 1.7,
 	cd = 9,
 	range = 40,
 	radius = 5,
@@ -2544,11 +2544,11 @@ add(111, "ShrinkDodge", {
 	-- hit (tinyCrit, CombatService.rollDamage), tinyBonus more on top
 	extra = { { "speed", 0.3 }, { "evade", 0.2 } },
 	tinyCrit = true,
-	tinyBonus = 0.1,
+	tinyBonus = 0,
 	cd = 30,
 	pts = 11,
 	mods = {
-		{ name = "Long Shrink", add = { formDur = 10, duration = 0.4 } },
+		{ name = "Long Shrink", add = { formDur = 5, duration = 0.4 } },
 		{ name = "Quick Shrink", mul = { cd = 0.8 } },
 	},
 	cap = { name = "Pinpoint Strike", set = { tinyBonus = 0.25 } },
@@ -3035,7 +3035,7 @@ add(135, "HaloBlades", {
 	name = "Halo Blades",
 	shape = "field",
 	at = "self",
-	coeff = 0.38,
+	coeff = 0.45,
 	cd = 14,
 	radius = 10,
 	duration = 6,
@@ -3698,7 +3698,7 @@ add(177, "TendrilLash", {
 	hits = { 0.6, 0.6, 1.0 },
 	cd = 0.5,
 	range = 13,
-	cone = 130,
+	cone = 110,
 	pts = 0,
 })
 add(178, "WildWings", {
@@ -3745,7 +3745,7 @@ add(179, "ProwlerShift", {
 	form = "prowler",
 	scale = 1,
 	formDur = 12,
-	extra = { { "speed", 0.25 }, { "attackSpeed", 0.3 } },
+	extra = { { "speed", 0.25 }, { "attackSpeed", 0.2 } },
 	pts = 12,
 	mods = {
 		{ name = "Long Prowl", add = { formDur = 5 } },
@@ -3885,7 +3885,7 @@ add(184, "ChimeraStampede", {
 	extra = { { "power", 0.15 }, { "speed", 0.2 } },
 	giantStruct = 1.5,
 	roar = 2,
-	endCoeff = 4.0,
+	endCoeff = 3.5,
 	endStatus = "stun",
 	endStatusDur = 1.2,
 	pvpCC = 1,
@@ -4143,7 +4143,7 @@ add(201, "QuicksilverJab", {
 	shape = "bolt",
 	-- the forearm turns to liquid metal and the fist stretches out to the robot like a spring, then snaps back; in a
 	-- Material Skin it is a fist of that skin (brick breaks walls, steel knocks back, water splashes: MimicRules.apply)
-	coeff = 0.6,
+	coeff = 0.7,
 	cd = 0.5,
 	range = 28,
 	radius = 2.5,
@@ -4231,7 +4231,7 @@ add(205, "BladeArms", {
 	-- both arms run into long liquid-metal blades and the hero spins through a scything cut in front; held to a full
 	-- charge the blades swell into two huge hammers instead and it smashes down (a stun, the street and walls in
 	-- front cave in: MimicRules.armsPick)
-	coeff = 1.7,
+	coeff = 1.9,
 	cd = 9,
 	range = 14,
 	cone = 120,
@@ -5032,7 +5032,7 @@ add(226, "RimeBreath", {
 	sweep = "frost",
 	-- the hero draws a breath and blows a roaring cone of frost: robots in it slow, frost over and, kept in it,
 	-- freeze solid in a shell of ice; the street it sweeps ices over and the water it touches freezes to walk on
-	coeff = 0.15, -- a tick (4 a second)
+	coeff = 0.18, -- a tick (4 a second)
 	tick = 0.25,
 	cd = 8,
 	range = 26,
