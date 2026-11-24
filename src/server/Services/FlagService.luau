@@ -473,10 +473,8 @@ local function tick()
 			-- dropped out of it and got up to a fresh 5 s warning with PvP off
 			-- (polish pass 15) and never on a fast travel's flight: a route over the Crater or a control ring started its
 			-- 5 s warning (and the "entering the Crater" toast) for a hero only passing over it
-			local open = (hero.alive or hero.downed == true)
-				and not hero.scene
-				and not hero.traveling
-				and pos.Y < POCKET_Y
+			local open = (hero.alive or hero.downed == true) and not hero.scene and pos.Y < POCKET_Y
+			open = open and not hero.traveling
 			local inCrater = open and c ~= nil and PvpRules.inCrater(c.centre, c.size, pos.X, pos.Z)
 			local zone = if open
 					and not inCrater

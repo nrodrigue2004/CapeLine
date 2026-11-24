@@ -295,10 +295,7 @@ return function(T: any)
 	test(
 		"Polish pass 15 #10 #13: a fast travel's flight is never in the Crater or an event's ring",
 		function()
-			check(
-				has(SV .. "FlagService.luau", "and not hero.traveling\n\t\t\t\tand pos.Y < POCKET_Y"),
-				"the Crater"
-			)
+			check(has(SV .. "FlagService.luau", "open = open and not hero.traveling"), "the Crater")
 			check(
 				has(SV .. "SiteKit.luau", "h.alive and not h.traveling and PhaseRules.sees"),
 				"rings and pickups"
