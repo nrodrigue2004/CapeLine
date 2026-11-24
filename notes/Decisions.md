@@ -1546,20 +1546,20 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 12: on touch REVIVE, REMATCH after respawn and the Crater warning take the corner card's box (TouchLayout.cornerCard), and Downed's GIVE UP sits on the side away from the move stick (HELP on the stick's side).
 - 2026-11-24 polish pass 12: the left-handed and one-hand stick has an Active see-through StickPad over its zone (Hud, under the buttons) so Roblox's camera does not pan with its touches; InputController starts the stick on a sunk touch only when the pad is the first Active object under the finger (GetGuiObjectsAtPosition).
 - 2026-11-24 polish pass 12: every Gamepad1-8 input is the pad in InputController (InputController.isPad, by name); Config.Input.touch lists every action's touch route (cluster, dock, stealth, hold:X, via:X, prompt), checked by tests/polish_pass12_test.
-- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.coeff 0.35 -> 0.2 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.endCoeff 3 -> 2.4 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage extra attackSpeed 0.5 -> 0.15 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.value 0.5 -> 0.15 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.coeff 0.35 -> 0.25 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.endCoeff 3 -> 2.8 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage extra attackSpeed 0.5 -> 0.1 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ApexRampage.value 0.5 -> 0.1 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #12): Config.Abilities BladeArms.coeff 1.4 -> 1.9 (Mimic low before it has moves to copy; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities BlizzardDome.coeff 0.5 -> 0.75 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities BoulderFist.coeff 2.2 -> 1.7 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities BoulderFist.coeff 2.2 -> 1.55 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities Brace.duration 3 -> 4.5 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities Brace.value 0.4 -> 0.5 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #5): Config.Abilities BubblePrison.coeff 0.4 -> 0.8 (Tide half the Elemental median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities Bulldoze.coeff 0.8 -> 1 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #17): Config.Abilities BurnBright capstone value 0.75 -> 0.55 (Energy over the band at 40; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #17): Config.Abilities BurnBright.value 0.45 -> 0.35 (Energy over the band at 40; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities CarToss.coeff 2.4 -> 1.95 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities CarToss.coeff 2.4 -> 1.95 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities ChainLightning.coeff 1.2 -> 1.35 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities Challenge.value 0.2 -> 0.3 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities ChimeraStampede.coeff 0.35 -> 0.25 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
@@ -1574,19 +1574,18 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #6): Config.Abilities FreezeBeam.coeff 0.35 -> 0.5 (Frost low at 40; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #6): Config.Abilities FrostNova.coeff 1 -> 1.5 (Frost low at 40; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #5): Config.Abilities Geyser.coeff 1.4 -> 2 (Tide half the Elemental median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe.coeff 0.7 -> 0.6 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe.cone 140 -> 120 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[1] 0.7 -> 0.6 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[2] 0.7 -> 0.6 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[3] 1 -> 0.9 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe.coeff 0.7 -> 0.6 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe.cone 140 -> 120 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[1] 0.7 -> 0.6 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[2] 0.7 -> 0.6 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities GiantSwipe hits[3] 1 -> 0.9 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities GirderSwing.coeff 1.8 -> 2 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #7): Config.Abilities GlitchSlice.coeff 0.9 -> 1 (low Mystic damage (Pulse and Reality were traps); tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #13): Config.Abilities GrappleYank.coeff 0.8 -> 1.1 (Gadgeteer's damage all in the turret; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #7): Config.Abilities GravityWell.coeff 0.2 -> 0.3 (low Mystic damage (Pulse and Reality were traps); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow capstone heal 0.3 -> 0.2 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow extra power 0.45 -> 0.25 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow.heal 0.15 -> 0.1 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow.value 0.3 -> 0.2 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow capstone heal 0.3 -> 0.1 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow.cd 26 -> 34 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities Grow.heal 0.15 -> 0.05 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #7): Config.Abilities HaloBlades.coeff 0.3 -> 0.35 (low Mystic damage (Pulse and Reality were traps); tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #10): Config.Abilities Haymaker.coeff 3 -> 3.6 (tanks low in damage, guards weak; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #18): Config.Abilities HeatHaze.duration 5 -> 6 (Fire a trap at 40; tests/polish_pass13_test.luau).
@@ -1605,7 +1604,7 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #15): Config.Abilities Overcharge.duration 6 -> 10 (a dead pick (in no best build); tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #15): Config.Abilities Overcharge.value 0.25 -> 0.4 (a dead pick (in no best build); tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities PressureFront.coeff 1.2 -> 1.5 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities PrimalRoar.coeff 0.9 -> 1.2 (Beast health over the Powerhouse band; Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities PrimalRoar.coeff 0.9 -> 1.2 (Beast health over the Powerhouse band (nate's 6% x 5 heal kept, cast less often); Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities PrimedPitch.coeff 1.3 -> 1.5 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #7): Config.Abilities PrismBeam.coeff 1 -> 1.5 (low Mystic damage (Pulse and Reality were traps); tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #11): Config.Abilities ProwlerShift extra attackSpeed 0.3 -> 0.2 (Morph's form basics and forms; tests/polish_pass13_test.luau).
@@ -1623,10 +1622,11 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #6): Config.Abilities Shatter capstone splash 0.5 -> 0.75 (Frost low at 40; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #6): Config.Abilities Shatter.coeff 2.2 -> 2.8 (Frost low at 40; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #13): Config.Abilities ShockMines.coeff 1.6 -> 1.8 (Gadgeteer's damage all in the turret; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge capstone tinyBonus 0.4 -> 0.25 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge extra evade 0.4 -> 0.2 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge mod 1 add formDur 10 -> 5 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge.tinyBonus 0.1 -> 0 (Size was best at everything (Grow then Shrink stack, the giant's swipe); tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge capstone tinyBonus 0.4 -> 0.25 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge.cd 30 -> 34 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge extra evade 0.4 -> 0.3 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge mod 1 add formDur 10 -> 5 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #2): Config.Abilities ShrinkDodge.tinyBonus 0.1 -> 0.05 (Size was best at everything (the Grow then Shrink stack, the giant's swipe); nate's Grow +45% power and 30% guard, Shrink's 25 s kept; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities SiegeMode extra power 0.4 -> 0.25 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities Singularity.endCoeff 4 -> 4.6 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #7): Config.Abilities SketchDrop.coeff 1.5 -> 1.7 (low Mystic damage (Pulse and Reality were traps); tests/polish_pass13_test.luau).
@@ -1638,8 +1638,8 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #11): Config.Abilities TendrilLash.cone 130 -> 110 (Morph's form basics and forms; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities ThousandCuts.coeff 0.35 -> 0.45 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities ThunderDrop.coeff 4 -> 4.8 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities TitanForm extra power 0.5 -> 0.2 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities TrickShot.coeff 1.8 -> 2.0 (2.0 is the Rogue rework skill ceiling) (strictly worse than a path-mate; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities TitanForm extra power 0.5 -> 0.15 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities TrickShot.coeff 1.8 -> 2 (2.0 is the Rogue rework skill ceiling) (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities Tsunami.coeff 4 -> 4.8 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #13): Config.Abilities TurretDrop.coeff 0.4 -> 0.3 (Gadgeteer's damage all in the turret; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #1): Config.Abilities UmbralLegion capstone minionCoeff 0.6 -> 0.2 (summons made Nature and Dark best at everything and the top borrow; tests/polish_pass13_test.luau).
@@ -1648,7 +1648,6 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #8): Config.Abilities VineSnare.coeff 0.3 -> 0.4 (Earth low; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #14): Config.Abilities WallRunStrike.endCoeff 1.4 -> 1.2 (Shadow carried by its clones; Wall Run Strike over Night Mark; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #5): Config.Abilities WaveSurf.trail 0.2 -> 0.35 (Tide half the Elemental median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities WildMend mod 2 add value 0.02 -> 0.015 (Beast health over the Powerhouse band; Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities WildMend.value 0.06 -> 0.025 (Beast health over the Powerhouse band; Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities WildMend.cd 20 -> 28 (Beast health over the Powerhouse band (nate's 6% x 5 heal kept, cast less often); Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #11): Config.Morph forms.ramhorn.basic.hits[1] 1.4 -> 1.25 (the Ramhorn's gore out-hit Morph's own skills; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13: the power path balance band (tests/balance_sim.luau + tests/polish_pass13_test.luau) pins every path at levels 5, 15, 25 and 40 inside its role's band (notes/Polish Pass.md "Thirteenth pass"); weapons, Robux items, gear sets and borrow caps unchanged (left for nate).

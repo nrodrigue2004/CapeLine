@@ -535,30 +535,30 @@ Before and after (each archetype's lowest and highest path, damage to its archet
 | Level | Elemental | Rogue | Powerhouse | Mystic | Shapeshifter |
 |-------|-----------|-------|------------|--------|--------------|
 | 5 before | 0.49 Tide - 1.50 Nature | 0.81 - 1.10 | 0.92 - 1.11 | 0.84 Light - 1.39 Dark | 0.52 Mimic - 1.26 Colossus |
-| 5 after | 0.85 - 1.21 | 0.83 - 1.17 | 0.94 - 1.10 | 0.89 - 1.20 | 0.75 - 1.09 |
+| 5 after | 0.85 - 1.21 | 0.83 - 1.17 | 0.94 - 1.10 | 0.89 - 1.20 | 0.75 - 1.10 |
 | 15 before | 0.42 Tide - 1.39 Nature | 0.76 - 1.07 | 0.87 - 1.12 | 0.73 Light - 1.36 Dark | 0.56 Mimic - 1.30 Colossus |
 | 15 after | 0.76 - 1.20 | 0.75 - 1.08 | 0.89 - 1.11 | 0.87 - 1.12 | 0.81 - 1.13 |
 | 25 before | 0.48 Tide - 1.66 Nature | 0.89 - 1.19 | 0.81 - 1.09 | 0.84 Mind - 1.59 Dark | 0.60 Mimic - 1.30 Colossus |
-| 25 after | 0.83 - 1.20 | 0.76 - 1.09 | 0.83 - 1.04 | 0.86 - 1.11 | 0.85 - 1.02 |
+| 25 after | 0.83 - 1.20 | 0.76 - 1.09 | 0.83 - 1.03 | 0.86 - 1.11 | 0.86 - 1.03 |
 | 40 before | 0.62 Frost - 1.71 Nature | 0.98 - 1.22 | 0.79 - 1.13 | 0.61 Light - 1.76 Dark | 0.54 Mimic - 1.02 |
-| 40 after | 0.86 - 1.24 | 0.85 - 1.10 | 0.82 - 1.08 | 0.76 - 1.15 | 0.84 - 1.04 |
+| 40 after | 0.86 - 1.24 | 0.85 - 1.10 | 0.84 - 1.11 | 0.76 - 1.15 | 0.82 - 1.02 |
 
 Band flags 77 -> 0: damage outside the archetype band 29 -> 0, Powerhouse and Shapeshifter health 9 -> 0 (Colossus
 1.95-2.91, Beast), traps 5 -> 0 (Reality at 5 and 25, Pulse at 15 and 25, Fire at 40), best at everything 5 -> 0
-(Colossus at 5, 15, 25 and 40, Dark at 40), supers 29 -> 0 (one cast's worth 0.44-4.37 of the median -> 0.66-1.59).
+(Colossus at 5, 15, 25 and 40, Dark at 40), supers 29 -> 0 (one cast's worth 0.44-4.37 of the median -> 0.66-1.53).
 Skills in no best build at any level: 3 (Overcharge, Quickening, Weightless) -> 1 (Weightless, pure travel).
 
 | # | Found | Fix | Test |
 |---|-------|-----|------|
 | 1 | Summons out-hit every path: Sprout Brood and Umbral Legion's 5 minions at 0.45 each made Nature and Dark best at everything (Nature 1.50-1.71, Dark 1.36-1.76 of the Elemental and Mystic medians) and the top borrow for every archetype. | Sprout Brood minionCoeff 0.45 -> 0.12 (Thornback Brood 0.75 -> 0.18), Umbral Legion 0.45 -> 0.12 (Bone Legion 0.6 -> 0.2), Nightfall 0.5 -> 0.22, Elderwood Rising 0.9 -> 0.6. | #1 |
-| 2 | Size (Colossus) was best at everything at 5 to 40 (health 1.95-2.91 of the Shapeshifter median): Grow's power stays after Shrink, and the tiny form crits every hit. | Grow power 0.45 -> 0.25, value 0.3 -> 0.2, heal 0.15 -> 0.1 (Growth Spurt 0.3 -> 0.2); Shrink evade 0.4 -> 0.2, tinyBonus 0.1 -> 0 (Pinpoint Strike 0.4 -> 0.25), Long Shrink +10 -> +5 s (formDur 25 kept: nate's "Shrink doesnt last long enough"); Car Toss 2.4 -> 1.95, Boulder Fist 2.2 -> 1.7; the giant's swipe 0.7/0.7/1.0 -> 0.6/0.6/0.9, cone 140 -> 120. | #2, #2b |
-| 3 | Form supers' power buffs over 20-30 s were worth 2 to 4 times a super's median (Titan Form 3.43 at 40). | Titan Form power 0.5 -> 0.2; Chimera Stampede power 0.4 -> 0.15, coeff 0.35 -> 0.25, end 4.5 -> 3.5; Apex Rampage value and attack speed 0.5 -> 0.15, coeff 0.35 -> 0.2, end 3.0 -> 2.4; Siege Mode power 0.4 -> 0.25; Mech Suit coeff 0.6 -> 0.25, power 0.25 -> 0.15. | #3, #3b |
+| 2 | Size (Colossus) was best at everything at 5 to 40 (health 1.95-2.91 of the Shapeshifter median): Grow's power stays after Shrink, and the tiny form crits every hit. | nate's Grow numbers kept (+45% power, 30% less damage taken, 15 s) and Shrink's 25 s kept (nate's "Shrink doesnt last long enough"): Grow cd 26 -> 34, heal 0.15 -> 0.05 (Growth Spurt 0.3 -> 0.1); Shrink cd 30 -> 34, evade 0.4 -> 0.3 (shapeshifter_test's floor), tinyBonus 0.1 -> 0.05 (Pinpoint Strike 0.4 -> 0.25), Long Shrink +10 -> +5 s; Car Toss 2.4 -> 1.95, Boulder Fist 2.2 -> 1.55; the giant's swipe 0.7/0.7/1.0 -> 0.6/0.6/0.9, cone 140 -> 120. | #2, #2b |
+| 3 | Form supers' power buffs over 20-30 s were worth 2 to 4 times a super's median (Titan Form 3.43 at 40). | Titan Form power 0.5 -> 0.15; Chimera Stampede power 0.4 -> 0.15, coeff 0.35 -> 0.25, end 4.5 -> 3.5; Apex Rampage value and attack speed 0.5 -> 0.1, coeff 0.35 -> 0.25, end 3.0 -> 2.8 (still 3x any Beast skill, shapeshifter_test); Siege Mode power 0.4 -> 0.25; Mech Suit coeff 0.6 -> 0.25, power 0.25 -> 0.15. | #3, #3b |
 | 4 | Plain damage supers were worth under 0.65 of the median. | Dawnburst 3.5 -> 5.5, Blizzard Dome 0.5 -> 0.75, Meteor Leap 4.5 -> 5.2, Heavenfall Beam 4.8 -> 5.4, Thunder Drop 4.0 -> 4.8, Tsunami 4.0 -> 4.8, Singularity end 4.0 -> 4.6, Psychic Storm end 4.0 -> 4.6, Heaven Splitter 4.2 -> 4.8. | #4 |
 | 5 | Tide was half the Elemental median at every level (0.42-0.49). | Riptide 0.2 -> 0.55 and 3 -> 4 s, Bubble Prison 0.4 -> 0.8, Geyser 1.4 -> 2.0, Wave Surf trail 0.2 -> 0.35. | #5 |
 | 6 | Frost fell to 0.62 at 40. | Frost Nova 1.0 -> 1.5, Shatter 2.2 -> 2.8 (Splinters splash 0.5 -> 0.75), Freeze Beam 0.35 -> 0.5, Rime Breath 0.12 -> 0.18. | #6 |
 | 7 | Light (0.61-0.84), Mind, Pulse and Reality low; Pulse and Reality were traps. | Prism Beam 1.0 -> 1.5, Flash 0.3 -> 0.5, Halo Blades 0.3 -> 0.35, Gravity Well 0.2 -> 0.3, Repulse 1.2 -> 1.4, Telekinesis 2.0 -> 2.3, Rubber Reality 0.45 -> 0.6, Flip Panel 0.2 -> 0.28, Sketch Drop 1.5 -> 1.7, Glitch Slice 0.9 -> 1.0. | #7 |
 | 8 | Earth low once Nature came down. | Stone Pillar 1.2 -> 1.4, Mud Wave 1.1 -> 1.3, Vine Snare 0.3 -> 0.4. | #8 |
-| 9 | Beast's health over the Powerhouse band (Wild Mend healing 6% a second). | Wild Mend 0.06 -> 0.025 (Deep Mend +0.02 -> +0.015); Primal Roar 0.9 -> 1.2 (was under every Beast pick). | #9, #9b |
+| 9 | Beast's health over the Powerhouse band (Wild Mend's 30% every 20 s). | Wild Mend cd 20 -> 28 (nate's 6% x 5 = 30% kept); Primal Roar 0.9 -> 1.2 (was under every Beast pick). | #9 |
 | 10 | The tanks Juggernaut (0.79-0.92) and Titan low in damage, with guards under their hits. | Brace 3 -> 4.5 s and 0.4 -> 0.5, Iron Hide 0.35 -> 0.45, Challenge 0.2 -> 0.3, Unstoppable 1.2 -> 1.4, Girder Swing 1.8 -> 2.0, Bulldoze 0.8 -> 1.0, Haymaker 3.0 -> 3.6. | #10 |
 | 11 | Morph's forms: the Ramhorn's gore and the tendril basic out-hit the forms' own skills, the Ramhorn was no tougher, Many Arms was a dead pick. | Ramhorn basic 1.4 -> 1.25 (Config.Morph), Ramhorn mitigation 0.2 -> 0.3, Tendril Lash cone 130 -> 110, Prowler attack speed 0.3 -> 0.2, Many Arms 0.2 -> 0.3. | #11 |
 | 12 | Mimic 0.52-0.60 of the Shapeshifter median before it has moves to copy. | Liquid Slide 0.55 -> 0.8, Material Skin 0.6 -> 0.9, Blade Arms 1.4 -> 1.9, Echo Shot 1.2 -> 1.4, Quicksilver Jab 0.6 -> 0.7. | #12 |

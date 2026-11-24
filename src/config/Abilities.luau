@@ -2156,15 +2156,15 @@ add(141, "WildMend", {
 	coeff = 0,
 	-- nate 2026-11-21 (self-healing approved): heals `value` of max health every second for `duration` s (6% x 5 =
 	-- 30%), the hero only (CombatService.applyBuff: regen ticks)
-	cd = 20,
+	cd = 28,
 	buff = "regen",
-	value = 0.025,
+	value = 0.06,
 	duration = 5,
 	extra = { { "mitigation", 0.1 } },
 	pts = 11,
 	mods = {
 		{ name = "Long Mend", add = { duration = 2 } },
-		{ name = "Deep Mend", add = { value = 0.015 } },
+		{ name = "Deep Mend", add = { value = 0.02 } },
 	},
 	cap = { name = "Thick Hide", set = { extra = { { "mitigation", 0.25 } } } },
 })
@@ -2215,18 +2215,18 @@ add(144, "ApexRampage", {
 	-- the feral super (nate 2026-11-21: "crazy damage and destruction"): 10 s as a bigger, faster beast that
 	-- savages everything round it twice a second and wrecks the block (tickStruct x superStructMult), then a last
 	-- ground-splitting slam (endCoeff); x superMult at every rank
-	coeff = 0.2,
+	coeff = 0.25,
 	cd = 100,
 	radius = 24,
 	duration = 10,
 	tick = 0.5,
 	tickStruct = 1500,
-	endCoeff = 2.4,
+	endCoeff = 2.8,
 	buff = "power",
-	value = 0.15,
+	value = 0.1,
 	form = "feral",
 	scale = 1.5,
-	extra = { { "attackSpeed", 0.15 }, { "speed", 0.3 }, { "mitigation", 0.3 } },
+	extra = { { "attackSpeed", 0.1 }, { "speed", 0.3 }, { "mitigation", 0.3 } },
 	pts = 20,
 	mods = {
 		{ name = "Long Rampage", add = { duration = 3 } },
@@ -2460,18 +2460,18 @@ add(107, "Grow", {
 	-- the Shapeshifter rework (nate 2026-11-21: Size path): longer and stronger than the Powerhouse's 8 s Grow
 	-- (8 -> 15 s, scale 2 -> 2.4, +30% -> +45% power, 25% -> 30% less damage taken); a giant's hits break more
 	-- (giantStruct: x structure damage while the giant form lasts, CombatService.structOf)
-	cd = 26,
+	cd = 34,
 	buff = "mitigation",
-	value = 0.2,
+	value = 0.3,
 	duration = 15,
 	form = "giant",
 	scale = 2.4,
-	extra = { { "power", 0.25 } },
-	heal = 0.1,
+	extra = { { "power", 0.45 } },
+	heal = 0.05,
 	giantStruct = 1.5,
 	pts = 13,
 	mods = { { name = "Long Growth", add = { duration = 5 } }, { name = "Bigger", set = { scale = 2.8 } } },
-	cap = { name = "Growth Spurt", set = { heal = 0.2 } },
+	cap = { name = "Growth Spurt", set = { heal = 0.1 } },
 })
 add(108, "CarToss", {
 	set = "Colossus",
@@ -2512,7 +2512,7 @@ add(110, "BoulderFist", {
 	name = "Boulder Fist",
 	shape = "bolt",
 	cast = 0.5,
-	coeff = 1.7,
+	coeff = 1.55,
 	cd = 9,
 	range = 40,
 	radius = 5,
@@ -2542,10 +2542,10 @@ add(111, "ShrinkDodge", {
 	-- the Shapeshifter rework (2026-11-21): a real tiny form. Hard to hit (evade: that share of robot and boss
 	-- attacks miss, HeroService.damage), slips through gaps (the 0.4 body), and every hit it lands is a critical
 	-- hit (tinyCrit, CombatService.rollDamage), tinyBonus more on top
-	extra = { { "speed", 0.3 }, { "evade", 0.2 } },
+	extra = { { "speed", 0.3 }, { "evade", 0.3 } },
 	tinyCrit = true,
-	tinyBonus = 0,
-	cd = 30,
+	tinyBonus = 0.05,
+	cd = 34,
 	pts = 11,
 	mods = {
 		{ name = "Long Shrink", add = { formDur = 5, duration = 0.4 } },
@@ -2569,7 +2569,7 @@ add(112, "TitanForm", {
 	value = 0.4,
 	form = "titan",
 	scale = 4,
-	extra = { { "power", 0.2 } },
+	extra = { { "power", 0.15 } },
 	heal = 0.25,
 	pts = 20,
 	mods = { { name = "Long Form", add = { duration = 3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },

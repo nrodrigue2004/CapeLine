@@ -4063,7 +4063,7 @@ Polish pass 12 (2026-11-24, combat and movement on a phone and a pad; notes/Poli
 
 Polish pass 13 (2026-11-24, balance across every power path; notes/Polish Pass.md "Thirteenth pass"). Play each path at level 25 with its default loadout against the training dummies and one robot squad; `BALANCE_REPORT=1 ONLY="Polish pass 13" lune run tests/run.luau build/Capeline.rbxl` prints the sim's table to compare.
 2220. SUMMONS: Nature's Sprout Brood and Dark's Umbral Legion: the minions still swarm a squad and draw robots, but a squad dies about as fast as with Volt or Mind; Elderwood Rising and Nightfall still read as supers.
-2221. SIZE: Grow then Shrink: the tiny form still crits every hit and lasts its 25 s (Long Shrink 30 s); Grow feels big; the giant's swipe still hits the robots in front.
+2221. SIZE: Grow then Shrink: the tiny form still crits every hit and lasts its 25 s (Long Shrink 30 s); Grow (now every 34 s, Shrink every 34 s) still feels big and worth waiting for; the giant's swipe still hits the robots in front.
 2222. SHRINK CRITS: tiny, every hit shows a crit pop; Pinpoint Strike's extra is visible on the numbers.
 2223. FORM SUPERS: Titan Form, Chimera Stampede, Apex Rampage, Siege Mode and Mech Suit still feel like a power-up for their whole time, and their end blasts land.
 2224. FORM SUPER FEEL: after the power cuts no form super feels weaker than casting nothing (compare the damage numbers before and after a cast).
@@ -4072,7 +4072,7 @@ Polish pass 13 (2026-11-24, balance across every power path; notes/Polish Pass.m
 2227. MYSTICS: Light (Prism Beam, Flash, Halo Blades), Pulse (Gravity Well, Repulse), Mind (Telekinesis) and Reality (Rubber Reality, Flip Panel, Sketch Drop, Glitch Slice): none feels like the weak pick.
 2228. TANKS: Juggernaut's Iron Hide, Challenge and Brace (4.5 s): a squad's fire barely dents the hero; Haymaker, Girder Swing, Unstoppable and Bulldoze hit like a Powerhouse.
 2229. MINION UPTIME: how long Sprout Brood's sprouts and Umbral Legion's shades stay out and hitting in a real fight (the sim assumes 75% of their time); note it if far off.
-2230. BEAST: Wild Mend still tops the hero up between fights but does not out-heal a squad on its own; Primal Roar hits.
+2230. BEAST: Wild Mend (30% over 5 s, now every 28 s) still tops the hero up between fights but does not out-heal a squad on its own; Primal Roar hits.
 2231. MORPH: the Ramhorn takes noticeably less damage; its gore still throws robots; Tendril Lash's narrower cone still hits the robot you aim at; Many Arms is worth a slot.
 2232. MIMIC AT LEVEL 5: Liquid Slide, Material Skin, Blade Arms, Echo Shot and the Quicksilver Jab basic kill a squad before any copy.
 2233. GADGETEER: the turret still helps; Grapple Yank and Shock Mines carry the damage.

@@ -256,21 +256,26 @@ return function(T: any)
 	pins(
 		"2 the Size path's Grow then Shrink stack and the giant's swipe trimmed (Colossus was best at everything)",
 		{
-			{ "Grow", { "value" }, 0.2 }, -- 0.3
-			{ "Grow", { "heal" }, 0.1 }, -- 0.15
-			{ "Grow", { "cap", "set", "heal" }, 0.2 }, -- 0.3
-			{ "ShrinkDodge", { "tinyBonus" }, 0 }, -- 0.1
+			{ "Grow", { "value" }, 0.3 }, -- kept (nate's Size rework: 30% less damage taken)
+			{ "Grow", { "cd" }, 34 }, -- 26
+			{ "Grow", { "heal" }, 0.05 }, -- 0.15
+			{ "Grow", { "cap", "set", "heal" }, 0.1 }, -- 0.3
+			{ "ShrinkDodge", { "cd" }, 34 }, -- 30
+			{ "ShrinkDodge", { "tinyBonus" }, 0.05 }, -- 0.1 (shapeshifter_test: tiny hits a little harder)
 			{ "ShrinkDodge", { "cap", "set", "tinyBonus" }, 0.25 }, -- 0.4
 			{ "ShrinkDodge", { "formDur" }, 25 }, -- kept (nate's playtest ask: Shrink lasts)
 			{ "CarToss", { "coeff" }, 1.95 }, -- 2.4
-			{ "BoulderFist", { "coeff" }, 1.7 }, -- 2.2
+			{ "BoulderFist", { "coeff" }, 1.55 }, -- 2.2
 			{ "GiantSwipe", { "coeff" }, 0.6 }, -- 0.7
 			{ "GiantSwipe", { "cone" }, 120 }, -- 140
 		}
 	)
 	test("Polish pass 13: 2b Grow's power, Shrink's dodge and Long Shrink", function()
-		check(extra("Grow", "power") == 0.25, "Grow power 0.25 (was 0.45)")
-		check(extra("ShrinkDodge", "evade") == 0.2, "Shrink evade 0.2 (was 0.4)")
+		check(extra("Grow", "power") == 0.45, "Grow power kept at 0.45 (nate's Size rework)")
+		check(
+			extra("ShrinkDodge", "evade") == 0.3,
+			"Shrink evade 0.3 (was 0.4; shapeshifter_test keeps 0.3 to 0.5)"
+		)
 		local add = A.ShrinkDodge.mods[1].add
 		check(add and add.formDur == 5, "Long Shrink +5 s (was +10)")
 		local h = A.GiantSwipe.hits
@@ -279,17 +284,17 @@ return function(T: any)
 	test(
 		"Polish pass 13: 3 form supers' power buffs cut (one cast was worth 2 to 4 times the median)",
 		function()
-			check(extra("TitanForm", "power") == 0.2, "Titan Form power 0.2 (was 0.5)")
+			check(extra("TitanForm", "power") == 0.15, "Titan Form power 0.15 (was 0.5)")
 			check(extra("ChimeraStampede", "power") == 0.15, "Chimera Stampede power 0.15 (was 0.4)")
 			check(extra("SiegeMode", "power") == 0.25, "Siege Mode power 0.25 (was 0.4)")
 			check(extra("MechSuit", "power") == 0.15, "Mech Suit power 0.15 (was 0.25)")
-			check(extra("ApexRampage", "attackSpeed") == 0.15, "Apex Rampage attack speed 0.15 (was 0.5)")
+			check(extra("ApexRampage", "attackSpeed") == 0.1, "Apex Rampage attack speed 0.1 (was 0.5)")
 		end
 	)
 	pins("3b form supers' hits", {
-		{ "ApexRampage", { "value" }, 0.15 }, -- 0.5
-		{ "ApexRampage", { "coeff" }, 0.2 }, -- 0.35
-		{ "ApexRampage", { "endCoeff" }, 2.4 }, -- 3.0
+		{ "ApexRampage", { "value" }, 0.1 }, -- 0.5
+		{ "ApexRampage", { "coeff" }, 0.25 }, -- 0.35 (shapeshifter_test: the super out-damages 3 skills)
+		{ "ApexRampage", { "endCoeff" }, 2.8 }, -- 3.0
 		{ "ChimeraStampede", { "coeff" }, 0.25 }, -- 0.35
 		{ "ChimeraStampede", { "endCoeff" }, 3.5 }, -- 4.5
 		{ "MechSuit", { "coeff" }, 0.25 }, -- 0.6
@@ -336,13 +341,11 @@ return function(T: any)
 		{ "MudWave", { "coeff" }, 1.3 }, -- 1.1
 		{ "VineSnare", { "coeff" }, 0.4 }, -- 0.3
 	})
-	pins("9 Beast's heal trimmed (its health was over the Powerhouse band)", {
-		{ "WildMend", { "value" }, 0.025 }, -- 0.06
+	pins("9 Beast's heal less often (its health was over the Powerhouse band)", {
+		{ "WildMend", { "value" }, 0.06 }, -- kept (nate: 6% x 5 = 30%)
+		{ "WildMend", { "cd" }, 28 }, -- 20
 		{ "PrimalRoar", { "coeff" }, 1.2 }, -- 0.9
 	})
-	test("Polish pass 13: 9b Deep Mend's heal step", function()
-		check(A.WildMend.mods[2].add.value == 0.015, "Deep Mend +0.015 (was +0.02)")
-	end)
 	pins("10 the tanks Titan and Juggernaut: tougher guards, harder hits", {
 		{ "Brace", { "duration" }, 4.5 }, -- 3
 		{ "Brace", { "value" }, 0.5 }, -- 0.4
