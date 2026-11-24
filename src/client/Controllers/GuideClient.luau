@@ -22,6 +22,7 @@ local FrameProf =
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GuidePlan = require(Shared:WaitForChild("GuidePlan"))
+local StoryPlan = require(Shared:WaitForChild("StoryPlan")) -- (polish pass 10) the `when` lines by your own picks
 local NpcRig = require(Shared:WaitForChild("NpcRig"))
 local Net = require(Shared:WaitForChild("Net"))
 local NewsPlan = require(Shared:WaitForChild("NewsPlan"))
@@ -193,7 +194,8 @@ local function onMission()
 		return -- joined late: the stage's lines already played
 	end
 	local st = GuidePlan.stageFor(Config, m)
-	for _, l in GuidePlan.stageLines(st, m.side or "hero") do
+	local j = StoryClient.journal -- (polish pass 10) this hero's own picks read the stage's `when` radio lines
+	for _, l in GuidePlan.stageLines(st, m.side or "hero", j and j.choices or {}) do
 		GuideHud.say(l.who, l.text, { tag = "stage" })
 	end
 end
@@ -217,8 +219,11 @@ local function onMissionTalk(t: any)
 		elseif t.kind == "shout" then { st.shouts and st.shouts[t.i] }
 		else { st.clues and st.clues[t.i] }
 	local first = t.kind == "talk" or t.kind == "shout" -- cuts in over the radio once, then its lines queue in order
+	local j = StoryClient.journal
+	local picks = j and j.choices or {}
 	for _, line in list or {} do
-		local text = (line.side == nil or line.side == key) and GuidePlan.lineText(line, s)
+		-- (polish pass 10) a talk line with `when` plays only for a hero whose own pick matches
+		local text = StoryPlan.lineFor(line, key, picks) and GuidePlan.lineText(line, s)
 		if text then
 			local l = { who = line.who, text = text } -- fixed lines only (Config.Story)
 			GuideHud.say(l.who, l.text, { tag = "stage", cut = first })

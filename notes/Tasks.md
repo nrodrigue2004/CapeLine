@@ -3983,3 +3983,35 @@ Polish pass 9 (2026-11-23, a new hero's first 30 minutes on a phone; notes/Polis
 2012. CHASES ON FOOT (phone, no sprint): The Copy's or Truce's drone chase and the city's Rooftop chase: running after the runner it never pulls more than about 35 studs away; with the sprint you catch it.
 2013. HOLD RINGS: stand just inside a mission hold ring's drawn edge (Framed's bridge, Live's cameras): the ring fills.
 2014. LEVEL JUMP RADIO: clear the Safehouse at level 3 so the level up jumps two levels: Patch names Framed on the radio (and the third power slot when a jump passes level 5).
+
+Polish pass 10 (2026-11-24, every story choice pays off later; notes/Polish Pass.md "Tenth pass"). Play a hero with known picks; lines are by your own picks.
+2030. MOST WANTED (Vigil): picked Pull the Kid Clear at the Ceremony: while carrying the family Patch says the kid wanted to help; Catch the News Crew: the crew films from the corner.
+2031. MOST WANTED (Syndicate): at the prison van Patch names Crane's stolen medal, or the copied Ceremony keycard.
+2032. LIVE: Vigil at the camera rings: the producer on your bridge rescue or chase; Syndicate at the screens: Radiant's core codes or the van's cash.
+2033. THE LINE: at the half-built Skylance, Patch on your twin's core (Vigil) or the Echo Drone / the twin's buyer (Syndicate).
+2034. THE ARCHIVE (Vigil): the relay hold's radio names the insider's codes (Trust Her) or her silence (Test Her).
+2035. THE ARCHIVE (Syndicate): the vault lock's radio names the shared feed or the unpaid ransom.
+2036. THE ARCHIVE BRANCH (Vigil): Blow Up the Line in The Line: after the opening beat a short scrap bot fight (3 Burglar Bots, soft hits) with Patch's line; Leave It Running: no fight, straight to the scanners.
+2037. THE ARCHIVE BRANCH (Syndicate): Sell It Yourself: guards at the start with the Chairman's line about his lookout; Hand It to the Chairman: none.
+2038. THE ARCHIVE BEATS: SKIP on a replay still skips each camera beat you saw (the branch moved no beat).
+2039. OLD GROUNDS GATE: Patch (Vigil) names the tunnel family's way in or your roof run; the Chairman (Syndicate) your recruits or the Spark who owes you.
+2040. STOLEN LIGHT: Vigil carrying people out: Patch on whether Lodestar read June's file first; Syndicate riot fight: the Chairman on the file or your copy.
+2041. CONFESSION (Vigil): at the hunters' hold Lodestar names the real name you told or kept.
+2042. TAKEN: at the drone chase Lodestar on the radio (Stand by Him) or Patch (Step Away); the Syndicate hears Crane flinch at the threat or hunt the footage seller. At the pods (Vigil) your face or mask from Live.
+2043. UNEASY TRUCE (Syndicate): the hunters' radio names the kept secret or the leak; Vanta's terms add one line on the deal or the bigger cut, and the talk waits for it.
+2044. GUARDIAN PROTOCOL: the crossroads fight names June's record (Vigil) or Vanta's copier core (Syndicate); the mast hold (Vigil) the line you blew up or your tracker.
+2045. HERO HALL: carrying the staff (Vigil): your chase or the crowd you shielded; Syndicate at Radiant: the Spark tech; at Bulwark: the lab plans or the freed member.
+2046. THE CORE: the conduits (Vigil): the prisoners you freed or the cells you smashed; the core hold: the intel you shared or held back (Vigil), the stolen cells or your freed people (Syndicate); the Wardens: your hideout's crews or the looted toys (Syndicate).
+2047. BECOME ONE: the summit carry (Vigil): the hospital's nurses or the school's kids; the Crane fight: the gatekeeper cores (both), Vanta on the truce (Syndicate).
+2048. SQUAD (2 players, different picks): each member hears the radio line for their own pick, never the other's; neither hears the other side's.
+2049. LATE JOIN: join a mission mid-stage: no old radio lines replay (the stage's lines are for its start).
+2050. LODESTAR TALK (Vigil, Safehouse): talk to him twice: the second line names one of your picks; after the next mission a newer pick comes first.
+2051. LODESTAR TALK (no picks yet, a fresh hero): his usual rotation only.
+2052. MEMORIAL (after The Core): talk at his star twice: Patch remembers the star you took or left; after Become One June's message.
+2053. JOURNAL: YOUR CHOICES shows the new payoffs once their mission is cleared ("more to come" counts them before), with no clipped text on a phone.
+2054. RESULT CARD: clearing Guardian Protocol names an earlier pick that paid off there.
+2055. RADIO QUEUE: at a stage start with a plain line and a pick line, both play in order, each readable, none cut by the next stage.
+2056. LINE LENGTH (phone): the longest new radio lines (about 95 characters) fit the guide box at the smallest phone size.
+2057. NO NEW POPUPS: none of the payoffs opens a card or a toast.
+2058. OLD SAVE: a hero mid-way through Act 2 from before this pass hears the payoffs for picks already made (no save change).
+2059. VILLAIN TALK WAIT: Uneasy Truce as the Syndicate: Vanta's terms finish their lines before the choice comes up.
