@@ -730,13 +730,14 @@ function StoryPlan.payoff(Config: any, choiceNum: number, side: string, option: 
 	if not m then
 		return nil
 	end
+	-- (polish pass 10) a stage's radio `when` line counts too: Patch on the radio mid-fight (GuidePlan.stageLines)
 	for _, st in m[key] or {} do
-		if hasWhen(st.lines, choiceNum, key, option) then
+		if hasWhen(st.lines, choiceNum, key, option) or hasWhen(st.radio, choiceNum, key, option) then
 			return "line"
 		end
 	end
 	for _, st in (m.branches and m.branches[key]) or {} do
-		if hasWhen(st.lines, choiceNum, key, option) then
+		if hasWhen(st.lines, choiceNum, key, option) or hasWhen(st.radio, choiceNum, key, option) then
 			return "line"
 		end
 	end

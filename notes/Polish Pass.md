@@ -348,3 +348,81 @@ at a zone floor above the hero keep their full hits (the zone is meant to be dan
 world boss's full hits up to 7 levels above it (the 8-level gap is nate's call, 2026-11-20).
 
 For Lane B (not changed here): nothing new found in the prologue film, the creator, cosmetics, sounds or popups layout.
+
+## Tenth pass (2026-11-24)
+
+Why: nate, "choices don't matter". The choices pass (2026-11-23, notes/Choices Audit.md) gave every pick a result card
+and one payoff, nearly always a `when` line in the very next mission's opening camera beat: a beat a returning hero
+SKIPs, and nothing after it. Nobody named a pick again two missions on. This pass audits where each choice is read
+(tests/polish_pass10_test.luau #1 scans every step's lines, radio and talks, every branch, the endings and the
+Safehouse) and gives choices 1 to 16 a second payoff, two or more missions later, where it cannot be skipped: on the
+radio mid-fight (Patch, Lodestar, the Chairman or Vanta naming the pick), in Lodestar's Safehouse talks, in Vanta's
+terms, or as a different step. No new save version, title bits, cards or popups: the payoffs read the saved picks
+(story.choices); the story's events and endings are as nate wrote them. All new lines are DRAFT (Claude's, nate to
+approve). Every fix has a test in `tests/polish_pass10_test.luau` (`ONLY="Polish pass 10"`). Studio checks 2030-2059.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A stage's radio lines ignored `when` and `side`: any pick-dependent radio line would play for everyone, so payoffs could only live in camera beats. | `GuidePlan.stageLines(step, side, picks)` reads both by StoryPlan.lineFor; GuideClient passes this hero's own picks (the Journal's). | #3 |
+| 2 | A talk's lines ignored `when` (the person you walk up to could never remember a pick). | GuideClient's MissionTalk lines read `when` by your own pick. | #3 #9 |
+| 3 | A talk waited for every line in its list, the other side's too. | `linesSeconds` skips the other side's lines and waits for one `when` line per choice (the longest). | #9 |
+| 4 | The Journal and the validator only counted camera-beat and talk lines as payoffs. | `StoryPlan.payoff` counts radio `when` lines: the YOUR CHOICES list, the result card and validate see them. | #4 #10 |
+| 5 | Lodestar's Safehouse talk was the same rotation whatever you chose. | Every second talk remembers one of your picks by name, newest first (Config.Story.guides.lodestar.remember: 32 lines, choices 1 to 16, both options). | #6 |
+| 6 | After The Core, Patch at the memorial never mentioned the star you took or left, or June's message. | Patch's memorial talk remembers choices 17 and 18 and the face you showed on Live (gone.remember). | #6 |
+| 7 | The Archive played the same whatever The Line's pick (a line in the opening beat only). | A branch the Trust/Test way: the line blown leaves Crane's old scrap bots on guard (a fight) / tracked: none; the Syndicate's core sold means no lookout (a fight) / handed over: none. Beats and seen bits kept. | #7 #8 |
+| 8 | The Ceremony's pick (4) was named once, in the Safehouse's first beat. | Most Wanted: the kid you pulled clear wanted to help / the news crew films your rescue (carry); Crane's medal / the keycard copy opens the prison van (break). | #2 #3 |
+| 9 | The Safehouse's pick (5) was named once, in Framed. | Confession: Lodestar on the name you told or kept (the hunters' hold); Uneasy Truce: Vanta's terms remember the deal or the bigger cut (talk). | #2 #9 |
+| 10 | Framed's pick (1) ended at The Copy. | Live: the producer on your bridge rescue or chase; the stage screens' codes from Radiant's core / the van's cash paid the stagehand. | #2 |
+| 11 | The Copy's pick (3) ended at The Signal. | The Line's Skylance fight: your twin's core taught Patch how fakes move / no copies left; the Echo Drone buzzes at Skylance / the twin's buyer wants Skylance. | #2 #3 |
+| 12 | The Signal's pick (2) ended at Live. | The Archive: the insider's codes or her silence (relay hold); the shared feed's fame / the unpaid ransom (vault lock). | #2 |
+| 13 | Live's pick (6) ended at Most Wanted and the act 1 news. | Taken: the taken Sparks know your face / your mask (carry); Crane still flinches at your threat / hunts the footage seller (drone chase). | #2 |
+| 14 | Most Wanted's pick (7) ended at The Line; the Syndicate's never changed a step. | The Old Grounds' gate fight: the tunnel family's way in / the extra bots your roof run earned; your recruits hold the road / the Spark who owes you. | #2 |
+| 15 | The Line's pick (8) ended at The Archive's opening. | Besides #7, Guardian Protocol: the footage of the line you blew up / your tracker still pinging; Vanta's fakes off her core / earning back the core you sold. | #2 #7 |
+| 16 | The Archive's pick (9) ended at The Old Grounds. | Stolen Light: Lodestar read June's file before Crane told it / heard it on the news; the file on the Chairman's desk / your copy worth twice as much. | #2 |
+| 17 | The Old Grounds' pick (10) ended at Confession. | Guardian Protocol: June's record goes out / only her file; Hero Hall: the Spark tech hums in the van / you fight bare. | #2 |
+| 18 | Confession's pick (11) ended at Stolen Light. | Taken: Lodestar on the radio with you / out on his own; Uneasy Truce's hunters: the kept secret put the Vigil beside you / your leak made them need you. | #2 |
+| 19 | Stolen Light's pick (12) ended at Taken and the act 2 news. | Hero Hall: the staff know your chase / were in the crowd you shielded; the lab plans show Bulwark's back / the member you freed runs the lifts. | #2 |
+| 20 | Taken's pick (13) ended at Uneasy Truce. | The Core: the freed prisoners know the conduits / the smashed cells rebuilt as conduits; the stolen cells power the van / your freed people hold the stairs. | #2 |
+| 21 | Uneasy Truce's pick (14) ended at Guardian Protocol. | The Core: Syndicate crews hold the stairs / the held-back maps' vent; Become One: Vanta on the kept truce / the betrayal on hold. | #2 |
+| 22 | Guardian Protocol's pick (15) ended at Hero Hall. | Become One: the hospital's nurses / the school's kids at the summit; The Core: your hideout's crews / the looted toys in the lifts. | #2 |
+| 23 | Hero Hall's pick (16) ended at The Core. | Become One's Crane fight: the cores you spared / no gatekeeper left; the reprogrammed gatekeeper circles the summit / nothing left to send. | #2 |
+| 24 | The Journal's YOUR CHOICES rows held one payoff each. | Each new payoff is a `later` row (64): the Journal shows it once its mission is cleared and the result card names it. | #10 |
+
+Every choice and where it is read now (Vigil / Syndicate; "next" is the next mission's opening beat, kept):
+
+| # | Mission | Vigil options | Syndicate options | Read before | Now also |
+|---|---|---|---|---|---|
+| 4 | 1 The Ceremony | Pull the Kid Clear / Catch the News Crew | Grab the Medal / Grab the Keycard | Safehouse beat | Most Wanted radio (both); Lodestar's talk |
+| 5 | 2 Safehouse | Tell Your Real Name / Keep It Secret | Take the Deal / Demand a Bigger Cut | Its reply, Framed beat | Confession radio (Lodestar); Uneasy Truce: Vanta's terms; Lodestar's talk |
+| 1 | 3 Framed | Save the Bridge / Chase the Fake | Grab the Data Core / Grab the Cash | Its branch; The Copy's fight or none | Live radio (both); Lodestar's talk |
+| 3 | 4 The Copy | Spare the Core / Destroy It | Reprogram It / Sell It | The Signal beat; the Echo Drone, Live's arena | The Line's Skylance radio (both); Lodestar's talk |
+| 2 | 5 The Signal | Trust Her / Test Her | Share the Feed / Hold It for Ransom | Its branch; Live's fight or none, Live beat | The Archive radio (both); Lodestar's talk |
+| 6 | 6 Live | Show Your Face / Keep the Mask On | Threaten Crane / Sell the Footage | Its beat, act 1 news, Most Wanted beat | Taken radio (both); Lodestar's talk; the memorial |
+| 7 | 7 Most Wanted | Through the Tunnels / Across the Roofs | Recruit Them / Let Them Go, Owing You | Its branch (Vigil), The Line beat | The Old Grounds' gate radio (both); Lodestar's talk |
+| 8 | 8 The Line | Blow Up the Line / Leave It Running | Hand It to the Chairman / Sell It Yourself | Its branch (Vigil), The Archive beat | The Archive's branch (both); Guardian Protocol radio (both); Lodestar's talk |
+| 9 | 9 The Archive | Tell Lodestar / Wait Until You're Sure | Give It to the Chairman / Keep a Copy | The Old Grounds beat | Stolen Light radio (both); Lodestar's talk |
+| 10 | 10 The Old Grounds | Save June's Record / Shut It Down | Take the Spark Tech / Wreck It | Its branch, Confession beat | Guardian Protocol radio (Vigil); Hero Hall radio (Syndicate); Lodestar's talk |
+| 11 | 11 Confession | Stand by Him / Step Away for a While | Keep the Secret / Leak It to the News | Stolen Light beat | Taken radio (Vigil); Uneasy Truce radio (Syndicate); Lodestar's talk |
+| 12 | 12 Stolen Light | Chase Crane / Shield the Crowd | Raid His Office / Free Our Member | Its branch, act 2 news, Taken beat | Hero Hall radio (both); Lodestar's talk |
+| 13 | 13 Taken | Free the Prisoners First / Destroy the Cells First | Steal the Spark Cells / Free Your Own People | Its branch; Uneasy Truce's fight or none | The Core radio (both); Lodestar's talk |
+| 14 | 14 Uneasy Truce | Share Patch's Intel / Hold Some Back | Honour the Truce / Plan a Betrayal | Guardian Protocol beat | The Core radio (Vigil); Become One radio (Syndicate); Lodestar's talk |
+| 15 | 15 Guardian Protocol | Defend the Hospital / Defend the School | Defend Your Hideout / Loot While They're Busy | Its branch, Hero Hall beat | Become One radio (Vigil); The Core radio (Syndicate); Lodestar's talk |
+| 16 | 16 Hero Hall | Spare Their Cores / Destroy Their Cores | Reprogram One / Melt Them for Parts | Its branch, The Core beat | Become One's Crane fight radio (both); Lodestar's talk |
+| 17 | 17 The Core | Take His Star Emblem / Leave It With Him | Snatch a Stolen Spark / Let It Go | Its branch, Become One beat | The memorial (Patch, Vigil) |
+| 18 | 18 Become One | Show Him June's Message / Just Finish the Fight | Keep the Crane Name / Put Your Own Name Up | Its ending scene, act 3 / act3s news | The memorial (Patch, Vigil) |
+
+Reputation and rewards are as before (each option's rep, the Act 1 titles and Credits); nothing paid changes stats.
+
+Checked and fine (no change): the result card (its lines are the pick's `result`), the news ticker's BRIGHTHARBOR
+REMEMBERS lines, the camera beats' `when` lines, the Echo Drone and Live's arena; the story flags (`flag` on every
+option) are names only, read by nothing in code: every payoff reads the saved option (story.choices) directly, which
+keeps old saves' meaning.
+
+Left as found: choices 17 and 18 (the finale) pay off in Become One, the endings and the memorial only, as the story
+ends there; the Syndicate has no Safehouse guide (Lodestar keeps away from the Foundry), so its picks come back on the
+radio and in Vanta's terms only; Most Wanted's Syndicate pick still changes no step (its lists would need a step
+added on the Vigil side too); a lasting city change for a pick (a repaired bridge, a crowd that waves) needs art.
+
+For Lane B (not changed here): citizens that react to a specific pick (the bridge crews, the shielded crowd, the
+school's kids) would sell the callbacks in the open city; the prologue film, creator, cosmetics, sounds and the
+popup layout were not touched.

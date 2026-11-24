@@ -179,8 +179,14 @@ return function(T: any)
 			)
 			local _, light = byId("StolenLight")
 			local v2 = light.villain[2]
+			local plain = 0 -- (polish pass 10: the radio also has pick lines, `when`, for one pick each)
+			for _, l in v2.radio do
+				if l.when == nil then
+					plain += 1
+				end
+			end
 			check(
-				v2.kind == "defeat" and #v2.radio == 3,
+				v2.kind == "defeat" and plain == 3,
 				"Stolen Light: the runner's news on the radio in a fight"
 			)
 			check(v2.dmg ~= nil and v2.dmg <= S.waveCap.dmg, "at the story's soft hits")

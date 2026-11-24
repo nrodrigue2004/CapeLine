@@ -36,6 +36,16 @@ return function(T: any)
 				for _, l in StoryPlan.sceneLines(st, side, choices) do
 					table.insert(out, l.who .. "=" .. l.text)
 				end
+			else -- (polish pass 10) a stage's radio and a talk's lines, by the picks too
+				for _, l in GuidePlan.stageLines(st, side, choices) do
+					table.insert(out, l.who .. "~" .. l.text)
+				end
+				for _, l in st.lines or {} do
+					local t = StoryPlan.lineFor(l, side, choices) and GuidePlan.lineText(l, side)
+					if t then
+						table.insert(out, l.who .. ":" .. t)
+					end
+				end
 			end
 		end
 		return table.concat(out, "\n")
@@ -190,7 +200,7 @@ return function(T: any)
 			end
 		end
 		check(
-			row and #row.later == 2 and row.more == 0,
+			row and #row.later == 2 and row.more == 1, -- (polish pass 10: Live's payoff, still to come)
 			"both payoffs shown once Framed and The Copy are cleared"
 		)
 		-- the mission's result card names what came back
