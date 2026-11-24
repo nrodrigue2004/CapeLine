@@ -63,11 +63,13 @@ function GuidePlan.duration(Config: any, text: string): number
 	return math.clamp(q.base + #text * q.perChar, q.min, q.max)
 end
 
--- A stage's radio lines for a side (lore step 6), in order
-function GuidePlan.stageLines(step: any, side: string): { Line }
+-- A stage's radio lines for a side (lore step 6), in order. (polish pass 10, nate: "choices don't matter") a line
+-- with `side` is that side's only, and one with `when = { choice, option }` plays only for a hero whose own pick
+-- matches (StoryPlan.lineFor, as a camera beat's): picks left out read no `when` line at all.
+function GuidePlan.stageLines(step: any, side: string, choices: { number }?): { Line }
 	local out = {}
 	for _, l in (step and step.radio) or {} do
-		local t = GuidePlan.lineText(l, side)
+		local t = StoryPlan.lineFor(l, side, choices) and GuidePlan.lineText(l, side)
 		if t then
 			table.insert(out, { who = l.who, text = t })
 		end
@@ -604,12 +606,28 @@ function GuidePlan.talk(Config: any, story: any, side: string, n: number): Line?
 		return nil
 	end
 	local L = Config.Story.guides.lodestar
+	local nxt = StoryPlan.nextMission(Config, story) or (#Config.Story.missions + 1)
+	-- (polish pass 10, nate: "choices don't matter") every second talk is one that remembers a pick of yours by name
+	-- (`remember` rows: { when = { choice, option }, from, text }, the newest pick first), when you have one
+	if n % 2 == 0 then
+		local gone = GuidePlan.lodestarGone(Config, story)
+		local rows = if gone then L.gone.remember else L.remember
+		local mine = {}
+		for _, r in rows or {} do
+			if nxt >= (r.from or 1) and StoryPlan.lineFor(r, "hero", story.choices) then
+				table.insert(mine, 1, r)
+			end
+		end
+		if #mine > 0 then
+			local r = mine[(n // 2 - 1) % #mine + 1]
+			return { who = if gone then "patch" else "lodestar", text = r.text }
+		end
+	end
 	if GuidePlan.lodestarGone(Config, story) then
 		-- his star stands where he did; Patch remembers him there
 		local g = L.gone.lines
 		return { who = "patch", text = g[(math.max(1, n) - 1) % #g + 1] }
 	end
-	local nxt = StoryPlan.nextMission(Config, story) or (#Config.Story.missions + 1)
 	local tier = L.talk[1]
 	for _, t in L.talk do
 		if t.from <= nxt then

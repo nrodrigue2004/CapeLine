@@ -761,13 +761,25 @@ local function isMember(run: Run, track: Track, player: Player): boolean
 end
 
 -- Each line's length on screen (the guide queue's own timing) plus a beat between lines
+-- (polish pass 10) a line for the other side only is not waited for, and a choice's `when` lines (one plays per
+-- member, by their own pick) are waited for once, the longest of them
 local function linesSeconds(lines: { any }?, side: string): number
 	local t = 0
+	local picks: { [number]: number } = {}
 	for _, l in lines or {} do
 		local text = GuidePlan.lineText(l, side)
-		if text then
-			t += GuidePlan.duration(Config, text) + 0.4
+		if text and (l.side == nil or l.side == side) then
+			local d = GuidePlan.duration(Config, text) + 0.4
+			if type(l.when) == "table" then
+				local c = l.when[1]
+				picks[c] = math.max(picks[c] or 0, d)
+			else
+				t += d
+			end
 		end
+	end
+	for _, d in picks do
+		t += d
 	end
 	return t
 end
