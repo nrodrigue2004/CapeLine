@@ -539,6 +539,28 @@ local function structural(eff: any, center: Vector3, radius: number, kind: numbe
 	end
 end
 
+-- (polish pass 11, 2026-11-24, nate: "abilities and powers don't really seem to do it") a damaging field's or
+-- channel's ticks broke nothing between its cast and its end (only Siege Mode's and the Orb Scepter's had their own):
+-- a Blade Storm whirled against a wall for 4 s or a held beam on a robot by a wall left both standing. Every
+-- `every`th tick now breaks a `share` of the move's structure damage (BuildingState.tickStruct) at the tick's spot
+-- within `radius` x its reach: small hits that add up per building (chips) and scorch the ground.
+local TS = DS.tickStruct
+local function tickBreak(hero: any, eff: any, holder: any, at: Vector3, radius: number)
+	if not TS then
+		return
+	end
+	holder.breakTicks = (holder.breakTicks or 0) + 1
+	if holder.breakTicks % TS.every ~= 0 then
+		return
+	end
+	local dmg = BuildingState.tickStruct(DS, eff)
+	if dmg > 0 then
+		-- (a super's ticks break as a skill's: its cast and end blasts carry its x3)
+		local slot = if eff.slot == "super" then "skill" else eff.slot
+		structural({ structDmg = dmg, slot = slot }, at, math.max(4, radius * TS.radius), 2, hero)
+	end
+end
+
 -- One hit on a flagged hero: both flags are read again now, then compressed damage and PvP crowd control
 -- Night Siphon (Dark, 2026-11-21): a share of what the hit dealt heals the caster (Shared.DarkRules.drainHeal: capped
 -- a hit, smaller off a player)
@@ -1914,7 +1936,25 @@ local function resolve(
 			if not plan.cx then
 				at = landPoint(origin, wallPoint(origin, at))
 			end
-			structural(eff, at, plan.radius or eff.radius or 12, if plan.shape == "nova" then 1 else 2, hero)
+			structural(
+				eff,
+				at,
+				BuildingState.blastRadius(DS, eff, plan.radius),
+				if plan.shape == "nova" then 1 else 2,
+				hero
+			)
+			local LB = DS.lineBreak
+			if plan.shape == "line" and LB and eff.slot ~= "basic" then
+				-- (polish pass 11) a line breaks along its way too (the street and walls beside it), not only its end
+				local share = { structDmg = math.floor(structOf(eff) * LB.share), slot = "skill" }
+				if eff.slot == "super" then
+					share.slot = "super"
+					share.structDmg = math.floor((eff.structDmg or DS.superStruct) * LB.share)
+				end
+				for _, p in BuildingState.lineSpots(DS, origin.X, origin.Y, origin.Z, at.X, at.Y, at.Z) do
+					structural(share, Vector3.new(p[1], p[2], p[3]), LB.radius, 2, hero)
+				end
+			end
 		end
 	end
 	-- Epic set 4-piece changes on novas: Rimeguard ally shields, Ironclad shockwave field
@@ -3250,6 +3290,12 @@ local function stepChannels(now: number)
 			if ch.ticksLeft % 4 == 0 then
 				gainFor(hero, eff, #live) -- a channel fills the meter like one skill hit per second
 			end
+			local held = live[1] and candOf(live[1])
+			if held then
+				-- (polish pass 11) a held beam or flurry cuts the wall or street at its target as it goes
+				local at = Vector3.new(held.x, held.y, held.z)
+				tickBreak(hero, eff, ch, landPoint(origin, wallPoint(origin, at)), 6)
+			end
 			ch.ids = live
 			ch.ticksLeft -= 1
 			ch.nextAt = now + ch.tick
@@ -3376,6 +3422,13 @@ local function stepFields(now: number)
 					f.banked = f.banked or {}
 					f.banked[c.id] = true
 				end
+			end
+			if f.coeff > 0 and not (eff.tickStruct or eff.ringStruct or eff.zapStruct or eff.structAtEnd) then
+				-- (polish pass 11) the ticks break things too: a summon at the robot it strikes, else the field's spot
+				local at = if eff.single and inside[1]
+					then Vector3.new(inside[1].x, inside[1].y, inside[1].z)
+					else f.pos
+				tickBreak(hero, eff, f, at, if eff.single then 5 else reach)
 			end
 			if eff.zapStruct and eff.single and inside[1] then
 				-- the Orb Scepter's wisp (2026-11-21): each zap cracks the street and walls at the robot it hits

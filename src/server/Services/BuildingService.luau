@@ -62,7 +62,7 @@ local flags: { [number]: { { part: BasePart, collide: boolean, query: boolean } 
 local droneJobs: { { number } } = {} -- drone id, building id, seconds left: sent with the next diff
 local clashes: { [number]: { number } } = {} -- hero id -> clash times
 local clashSweep = 0
-local impactTimes: { number } = {}
+local impactTimes = { all = {}, cells = {} } -- (polish pass 11) per area and server: BuildingState.notice
 
 -- wrecked: no collision or queries (Collapsed); open: queries off only (Damaged: shots pass its holes)
 local function setWrecked(id: number, wrecked: boolean, open: boolean?)
@@ -89,20 +89,28 @@ local function setWrecked(id: number, wrecked: boolean, open: boolean?)
 	end
 end
 
+local flush: () -> ()
+-- (polish pass 11, 2026-11-24) a power's hit that knocks pieces out sends them within D.hitFlush s (they waited for the
+-- next 2 Hz batch, so the hole opened up to half a second after the hit's flash and sound); one send per window
+local flushing = false
+local function flushSoon()
+	if flushing then
+		return
+	end
+	flushing = true
+	task.delay(D.hitFlush or 0.1, function()
+		flushing = false
+		flush()
+	end)
+end
+
 local ParkBuilder = require(script.Parent.ParkBuilder)
 local function impact(center: Vector3, radius: number, kind: number, heavy: boolean?, dir: Vector3?)
 	-- the park's looks in reach go down on the server too (destroy-all: robots and rays stop meeting their boxes)
 	ParkBuilder.breakAt(center, radius, heavy == true)
-	local now = os.clock()
-	for i = #impactTimes, 1, -1 do
-		if now - impactTimes[i] > 1 then
-			table.remove(impactTimes, i)
-		end
-	end
-	if #impactTimes >= D.impactRate then
+	if not BuildingState.notice(D, impactTimes, center.X, center.Z, os.clock()) then
 		return
 	end
-	table.insert(impactTimes, now)
 	local r2 = D.impactRadius * D.impactRadius
 	for _, player in Players:GetPlayers() do
 		local hero = HeroService.get(player)
@@ -181,13 +189,19 @@ function BuildingService.hit(
 	local t0 = os.clock()
 	local now = os.clock()
 	local n = 0
+	local broke = false
 	for _, id in BuildingState.near(book, center.X, center.Z, radius) do
 		local b = records[id]
 		if b and BuildingState.touches(b, center.X, center.Y, center.Z, radius) then
 			n += 1
 			local y = BuildingState.blastY(b, center.Y)
-			settle(id, BuildingState.blast(D, book, id, center.X, y, center.Z, radius, dmg, now))
+			local r = BuildingState.blast(D, book, id, center.X, y, center.Z, radius, dmg, now)
+			settle(id, r)
+			broke = broke or #r.hit > 0 or r.changed
 		end
+	end
+	if broke then
+		flushSoon() -- (polish pass 11) the hole opens with the hit, not up to half a second after it
 	end
 	if dmg >= D.structure.chunkCost then -- basic hits chip quietly (no crater, cracks or running citizens)
 		impact(center, radius, kind or 2)
@@ -340,8 +354,6 @@ end
 function BuildingService.breakable(id: number): boolean
 	return breakable(id)
 end
-
-local flush: () -> ()
 
 -- Knock pieces out of building id round `at` (a ram, a throw, a robot into a wall): `dmg` structure damage
 -- within `radius`. The pieces go out now, and nearby devices get an impact (cracks, the street knocked loose).

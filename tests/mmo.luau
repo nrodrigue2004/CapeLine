@@ -442,8 +442,8 @@ return function(T: any)
 		near(ym, 5 + 8, 1e-6, "the peak rides on the middle of the line")
 		local light, heavy = ThrowMath.hit(TW, "light"), ThrowMath.hit(TW, "heavy")
 		check(
-			light.coeff == 0.8 and light.structDmg == nil and not light.breaker,
-			"light: 0.8, small knock, no blast"
+			light.coeff == 0.8 and (light.structDmg or 0) <= 200 and not light.breaker,
+			"light: 0.8, small knock, only a scorch (polish pass 11: struct 200)"
 		)
 		check(
 			heavy.coeff == 3.0 and heavy.breaker and heavy.structDmg >= Config.Destruction.structure.chunkCost,

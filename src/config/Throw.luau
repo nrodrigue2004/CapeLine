@@ -58,7 +58,7 @@ return {
 			coeff = 0.8,
 			knock = 6,
 			radius = 6,
-			struct = 0,
+			struct = 200, -- (polish pass 11, 2026-11-24: 0 -> 200) a thrown bench or mailbox scorches the street and chips walls
 			range = 70,
 			speed = 90,
 			arc = 0.22,
@@ -70,7 +70,7 @@ return {
 			coeff = 1.6,
 			knock = 10,
 			radius = 8,
-			struct = 300,
+			struct = 650, -- (polish pass 11: 300 -> 650) a thrown dumpster, wreck or robot knocks a piece out and digs a small hole
 			structKind = 2,
 			range = 55,
 			speed = 75,

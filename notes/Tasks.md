@@ -4016,3 +4016,22 @@ Polish pass 10 (2026-11-24, every story choice pays off later; notes/Polish Pass
 2057. NO NEW POPUPS: none of the payoffs opens a card or a toast.
 2058. OLD SAVE: a hero mid-way through Act 2 from before this pass hears the payoffs for picks already made (no save change).
 2059. VILLAIN TALK WAIT: Uneasy Truce as the Syndicate: Vanta's terms finish their lines before the choice comes up.
+
+
+Polish pass 11 (2026-11-24, destruction and impact; notes/Polish Pass.md "Eleventh pass"). Play in the open world, not a mission run.
+2060. THE PARK: a skill (any path) at the lawn digs a real Terrain bowl (about 10 studs across), lined with earth; it fills back in steps and is gone after 180 s.
+2061. THE PARK: basic hits and light landings on the lawn dig small dents (not only flat scorches); they heal in 45 s.
+2062. SEABED: a skill on the sand under water digs and the hole fills with water, never opens the sea.
+2063. FIELDS: Blade Storm (or any damaging field) held against a wall knocks panels out over its life, not only at the cast; Zero Hour still breaks only when time starts.
+2064. CHANNELS: Freeze Beam / Hundred Fists on a robot beside a wall chips and then breaks that wall while it holds.
+2065. BOLTS: Shatter or Fire Whip on a robot by a wall takes two or three panels, not one.
+2066. LOW PHONE: a 10-hero brawl in one block keeps cracks and knocked-loose street showing for every hero, with no hitch (18 impact notices a second at most).
+2067. LINES: Heaven Splitter / High Noon / Tsunami down a street breaks walls, cars and road along its length, not only at its end.
+2068. HOLES: fighting on one road keeps opening holes (up to 5 in a cell); a skill just beside a hole digs that hole deeper.
+2069. TIMING: a skill's hole in a wall opens with its flash and sound (no half-second wait).
+2070. WRECKS: hitting what is left of a Damaged building shows cracks and dust on its pieces; when those pieces fall or are knocked out the cracks go with them (none left in the air).
+2071. THROWS: a thrown bench or mailbox scorches the street; a thrown dumpster or robot knocks a piece out and digs a small hole.
+2072. KI BLAST and SHOCKWAVE STOMP break as much as other skills of their damage.
+2073. PINS: a beacon's host building and a side quest roof still never fall under fields, beams and line supers.
+2074. COLLAPSE CAP: three line supers at once never bring down more than 3 buildings in 6 s; the 4th comes down when there is room.
+2075. PERF: Dev panel during a 30-hero wreck shows buildings under 1 ms a frame and groundHoles under the part cap.

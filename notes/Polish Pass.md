@@ -426,3 +426,38 @@ added on the Vigil side too); a lasting city change for a pick (a repaired bridg
 For Lane B (not changed here): citizens that react to a specific pick (the bridge crews, the shielded crowd, the
 school's kids) would sell the callbacks in the open city; the prologue film, creator, cosmetics, sounds and the
 popup layout were not touched.
+
+## Eleventh pass (2026-11-24)
+
+Why: nate, Everything Left 829: "having difficulty destroying terrain. Abilities and powers don't really seem to do it."
+The destruction and impact pillar, audited path by path: every ability, super, weapon move, field, channel, slam, throw
+and landing from the key press to BuildingService, CraterService, SlabService and the devices' BuildingFx and GroundFx.
+No new features, no save change; pins (beacon hosts, side quest roofs) stay shells; the collapse cap (3 in 6 s), the
+falling and debris budgets per preset and the hole part cap are unchanged. Tests in `tests/polish_pass11_test.luau`
+(`ONLY="Polish pass 11"`; #9 is the table test over every damaging row of all 29 sets). Studio checks 2060-2075.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | The park's lawns and the seabed never dug for a skill: Terrain is written on a 4-stud voxel grid, and a 700-damage crater (3.2 studs, under 2 deep) carved 0 voxels, so it fell back to a drawn mark. | A Terrain bowl is at least `ground.terrainMin` (radius 5, 3.5 deep): every Terrain crater opens at least a 2 x 2 voxel hole (`CraterRules.terrainR`, `bowlDepth`). Part ground keeps its sizes. | #1 |
+| 2 | Terrain dents never dug at all: a dent dug only from 3.5 studs (about 900 damage), but dents are hits under 600, and even then under 2 studs deep. | `marks.dig` 3.5 -> 2.2 and `marks.terrainMin` (4.5, 3 deep): every dent on the lawn digs. | #2 |
+| 3 | The voxels read for a bowl's heal covered only the radius-scaled depth. | `CraterRules.region` reads down to the floor depth too, so the heal writes back everything dug. | #2 |
+| 4 | A damaging field ticked robots for its whole life but broke things only at its cast (Blade Storm, Ember Ring, every summon and storm without its own tickStruct). | Every 2nd tick breaks 30% of the move's structure damage (at least 200) within 0.6 of its reach; a summon at the robot it strikes (`Destruction.tickStruct`, `BuildingState.tickStruct`, CombatService `tickBreak`). Not Zero Hour (its break lands at the end). | #7 |
+| 5 | A held channel (Freeze Beam, Night Siphon, Hundred Fists, Maul) broke nothing until its last blow. | Its ticks cut the wall or street at its target the same way. | #7 |
+| 6 | A super field's ticks would have carried the super's x3 and x1.5. | Ticks break as a skill's; the cast and end blasts keep the super's numbers (phones: no tick floods). | #7 |
+| 7 | Ki Blast (coeff 2.0), Shockwave Stomp and five weapon moves had their own structDmg below what any skill of their damage breaks (600 against 1,300). | A row's own number is a floor-raiser only: never less than its slot and coefficient give (`BuildingState.abilityStruct`). | #4 |
+| 8 | A skill bolt blasted within its aim's width (3 to 5 studs), so Shatter's 1,430 took one wall panel and the rest was lost. | Casts blast within at least `blastMin` (skill 7, super 10) (`BuildingState.blastRadius`): Shatter now takes 3+ pieces. | #5 |
+| 9 | Lines (Heaven Splitter, High Noon, Heavenfall Beam, Tsunami, Mud Wave, Energy Lance, Root Eruption) broke only where they ended. | A spot every 16 studs on the way (at most 4), each 40% of its structure damage within 6 studs (a super's x3 and x1.5) (`BuildingState.lineSpots`). | #6 |
+| 10 | Craters were 5 a second for the whole server; one line super now uses up to 5. | `ground.perSecond` 5 -> 8 (maxLive, the hole caps and the part cap unchanged). | #3 |
+| 11 | Real holes stopped at 3 in a 32-stud cell though the craters' own cap went to 5 on 2026-11-23, so one fight on a road stopped digging. | `ground.slab.perCell` 3 -> 5. | #3 |
+| 12 | A heavy hit 0.8 to about 2 hole radii from a live hole (where holes may not overlap) only scorched. | `deepen.near` 0.8 -> 1.5: it digs the hole there deeper and starts its life again. | #3 |
+| 13 | Impact notices (cracks, the street knocked loose) were 6 a second for the whole server: in a busy server most heroes' hits showed nothing on the devices. | 6 a second in each 64-stud area, 18 a second on the server (`BuildingState.notice`). | #11 |
+| 14 | A power's hit that knocked pieces out reached the devices with the next 2 Hz batch: the hole opened up to 0.5 s after the hit's flash and sound. | The pieces go out within 0.1 s (`Destruction.hitFlush`, BuildingService `flushSoon`), once a window. | #12 |
+| 15 | The devices' crack and chip rays saw only the City folder: a Damaged building's drawn pieces (in CityFx) never cracked or chipped, so hitting what was left of a wreck showed nothing. | The rays see the Wreck_ pieces too (every other CityFx part is made unqueryable). | #13 |
+| 16 | A crack on a wreck piece would hang in the air once that piece went. | A crack on a piece is parented to it and goes with it. | #13 |
+| 17 | (same) knocked-out, falling and collapsing pieces. | `uncrack` on every piece that is knocked out, falls with a storey or comes down in a collapse. | #13 |
+| 18 | A thrown bench, mailbox or cone (light) broke nothing and marked nothing where it landed. | `Throw.weights.light.struct` 0 -> 200: it scorches the street and chips walls. | #8 |
+| 19 | A thrown dumpster, wreck or robot (medium) only scorched (300). | 300 -> 650: it knocks a piece out and digs a small hole. | #8 |
+
+Checked and fine (no change): every damaging row of every set breaks at least one piece at a wall (basics in two hits) and marks the ground, skills and supers dig (#9); pinned buildings stay shells under tick breaks and line spots (#10); leaps, throws, echoes, counters, marked bursts and end blasts (pass 3) land where they should; rams, drops and pounds (ImpactService) pass their phase and caps; vehicles flip from any hit of a piece or more; the collapse hold (stepHeld) brings every held building down.
+
+Left for Studio (not provable headless): how a 2 x 2 voxel Terrain bowl reads on the park lawn; whether 18 impact notices a second stay smooth on a Low phone in a crowd (Studio 2066).
