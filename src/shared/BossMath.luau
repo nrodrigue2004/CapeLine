@@ -69,7 +69,9 @@ function BossMath.clampForNewPlayer(Config: any, startAt: number, now: number): 
 	return math.min(startAt, now + Config.Boss.schedule.firstClamp)
 end
 
-export type Ledger = { [number]: { damage: number, support: number, objectives: number } }
+export type Ledger = {
+	[number]: { damage: number, support: number, objectives: number, since: number?, away: number? },
+}
 
 -- The ledger without heroes who left the server (here(id) false): they no longer take an MVP or Contributor
 -- slot, nor move the median, at the fight's end or in the live standings (2026-11-18 fix)
@@ -153,6 +155,19 @@ function BossMath.tiers(Config: any, scores: { [number]: number }): ({ [number]:
 		end
 	end
 	return out, ranked
+end
+
+-- (polish pass 16) the tier of a hero who is away (a mission pocket, the HQ) when the fight ends: what they earned
+-- before leaving is kept, but one who fought for under contribution.awayMin seconds (from their first point to
+-- leaving) is paid as the floor. A hero who is here keeps their tier; no tier stays none.
+function BossMath.awayTier(Config: any, tier: string?, away: boolean, foughtFor: number): string?
+	if not tier or not away then
+		return tier
+	end
+	if foughtFor < (Config.Boss.contribution.awayMin or 0) then
+		return "floor"
+	end
+	return tier
 end
 
 local EARN = {

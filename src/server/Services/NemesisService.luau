@@ -662,20 +662,22 @@ function NemesisService.init()
 		end
 		session[p], lastEnc[p] = nil, nil
 	end)
-	DeathService.Downed:Connect(function(hero: any)
-		for _, e in encs do
-			if not e.done and not e.showdown and e.id then
-				for _, p in helpers(e) do
-					if p == hero.player then
-						if EnemyService.alive(e.id) then
-							EnemyService.remove(e.id)
-						end
-						finish(e, "gloat") -- it Downs you: a trait and a gloat, and it leaves
-						break
-					end
-				end
+	-- (polish pass 16) only its owner Downed ends it with a gloat; an ally Downed beside them ended the owner's whole
+	-- fight (NemesisMath.downEnds). The owner defeated outright (a PvP loss, a reset) ends it quietly: it did not win.
+	local function ownerDown(hero: any, how: string)
+		local e = hero.player and encs[hero.player]
+		if e and not e.done and e.id and NemesisMath.downEnds(e.showdown == true, e.owner == hero.player) then
+			if EnemyService.alive(e.id) then
+				EnemyService.remove(e.id)
 			end
+			finish(e, how) -- it Downs you: a trait and a gloat, and it leaves
 		end
+	end
+	DeathService.Downed:Connect(function(hero: any)
+		ownerDown(hero, "gloat")
+	end)
+	HeroService.Defeated:Connect(function(hero: any)
+		ownerDown(hero, "leave")
 	end)
 	Net.on("NemesisPoster", sendPoster)
 	Net.on("NemesisShowdown", startShowdown)

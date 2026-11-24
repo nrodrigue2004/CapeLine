@@ -3870,6 +3870,22 @@ function CombatService.heroDown(hero: any)
 	HeroService.endForm(hero)
 end
 
+-- (polish pass 16) a server move (a mission pocket, a task force leg, the HQ, a fall's set-down): what the hero was
+-- holding stops where it was. A channel, a held beam or breath or a wind-up kept hitting from the new spot (a Freeze
+-- Beam carried into the pocket). A ride and a form are kept: they go with the body.
+function CombatService.serverMoved(hero: any)
+	if hero.channel then
+		endChannel(hero)
+	end
+	if hero.sweep then
+		CombatService.endSweep(hero, false)
+	end
+	if hero.windup then
+		hero.windup.cancelled = true
+		hero.windup = nil
+	end
+end
+
 function CombatService.init()
 	CombatService.Killed:Connect(harvestKill)
 	-- Echo Shot (Mimic, 2026-11-21): every hit a hero takes is remembered as its family (a robot's by its brain and

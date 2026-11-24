@@ -106,6 +106,9 @@ return {
 		contributorTop = 0.5,
 		mvp = 3,
 		floor = 0.25, -- late joiners and anyone below Participant who still took part
+		-- (polish pass 16) a hero away in a mission pocket or the HQ when the boss ends keeps what they earned, but one
+		-- who fought it for less than this many seconds before leaving is paid as the floor (it paid them in full)
+		awayMin = 45,
 		rescueSupport = 400, -- a rescue during the fight counts as this much healing
 		reviveSupport = 800, -- a revive (M8)
 		objectiveBreak = 1000, -- breaking a cannon or generator; damage to them counts too
