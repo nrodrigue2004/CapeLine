@@ -738,13 +738,13 @@ return {
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
 		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Suburbs chain): the old house on Hollow Lane, an outskirts
-		-- house lot west of the hub where Wes's family just moved in (the same rule as Maple Close). Its id
+		-- house lot north-west of the hub where Wes's family just moved in (the same rule as Maple Close). Its id
 		-- sorts after every older site.
 		ZoneHollowHouse = {
 			name = "THE HOUSE ON HOLLOW LANE",
 			district = "Suburbs",
 			lot = "house",
-			near = { -1500, -300 }, -- west of the hub, well clear of the dojo, the garage, the vets and Maple Close
+			near = { -1200, -900 }, -- north-west of the hub, clear of the dojo, Maple Close and the Old Orchard point
 			rings = { 2, 5 },
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
