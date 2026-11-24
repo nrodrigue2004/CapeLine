@@ -578,6 +578,24 @@ function BuildingState.abilityStruct(cfg: any, eff: any): number
 	return 0
 end
 
+-- (polish pass 11, 2026-11-24) the structure damage one breaking tick of a field or channel does: share of the move's
+-- own (abilityStruct), at least cfg.tickStruct.min, never a super's multiplied number (its cast and end blasts have it)
+function BuildingState.tickStruct(cfg: any, eff: any): number
+	local T = cfg.tickStruct
+	if not T then
+		return 0
+	end
+	local base = BuildingState.abilityStruct(cfg, {
+		slot = if eff.slot == "super" then "skill" else eff.slot,
+		coeff = eff.coeff,
+		structDmg = eff.structDmg,
+	})
+	if base <= 0 then
+		return 0
+	end
+	return math.max(T.min, math.floor(base * T.share))
+end
+
 -- Where a move from (ox, oy, oz) toward its reach point (ax, ay, az) meets a wall (list-combat 2026-11-20): the first
 -- hit along the line within the reach plus cfg.wallReach, 0.3 studs in front of the face; else the reach point.
 -- rayDist(ox, oy, oz, dx, dy, dz, max) is the distance to the first wall (the server's: the Workspace and the
@@ -606,6 +624,48 @@ function BuildingState.wallPoint(
 		return ox + dx * d, oy + dy * d, oz + dz * d
 	end
 	return ax, ay, az
+end
+
+-- May an impact notice (cracks, the street knocked loose on the devices near) go out at (x, z) now? (polish pass 11,
+-- 2026-11-24) cfg.impactRate a second in each cfg.impactCell-stud area, cfg.impactServer a second on the server; before,
+-- impactRate was the whole server's, so in a busy server most heroes' hits showed no cracks at all. times: the
+-- caller's book { all = { t }, cells = { [key] = { t } } }.
+function BuildingState.notice(cfg: any, times: any, x: number, z: number, now: number): boolean
+	local function trim(list: { number })
+		for i = #list, 1, -1 do
+			if now - list[i] > 1 then
+				table.remove(list, i)
+			end
+		end
+	end
+	trim(times.all)
+	if #times.all >= (cfg.impactServer or cfg.impactRate) then
+		return false
+	end
+	local size = cfg.impactCell or 1e9
+	local key = math.floor(x / size) .. ":" .. math.floor(z / size)
+	local cell = times.cells[key]
+	if cell then
+		trim(cell)
+	else
+		cell = {}
+		times.cells[key] = cell
+	end
+	if #cell >= cfg.impactRate then
+		return false
+	end
+	table.insert(cell, now)
+	table.insert(times.all, now)
+	-- empty areas go (at most every few seconds' worth of calls, so the book never grows)
+	if #times.all == 1 then
+		for k, l in times.cells do
+			if #l == 0 or now - l[#l] > 1 then
+				times.cells[k] = nil
+			end
+		end
+		times.cells[key] = cell
+	end
+	return true
 end
 
 -- Shapes whose cast hits buildings where it lands (leaps and throws hit when they land, CombatService). The

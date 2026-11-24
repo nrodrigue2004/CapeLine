@@ -111,6 +111,9 @@ function CraterRules.add(
 	now: number
 ): Crater?
 	local r = CraterRules.radiusFor(cfg, dmg)
+	if r > 0 and ground == "terrain" then
+		r = CraterRules.terrainR(cfg, r)
+	end
 	if r <= 0 or CraterRules.refuse(cfg, book, x, z, r, ground, now) then
 		return nil
 	end
@@ -146,6 +149,25 @@ function CraterRules.deepen(cfg: any, book: Book, x: number, z: number, now: num
 		end
 	end
 	return nil
+end
+
+-- (polish pass 11, 2026-11-24, nate: "having difficulty destroying terrain"): Terrain is written on a 4-stud voxel
+-- grid, so a skill's 3-stud crater (a bowl under 2 studs deep) or a dent carved nothing at all: carve gave back 0
+-- and the hit fell back to a drawn mark on the lawn. A Terrain bowl is now at least cfg.terrainMin.r across (radius)
+-- and cfg.terrainMin.depth deep, so every Terrain dig opens at least a 2 x 2 voxel hole.
+function CraterRules.terrainR(cfg: any, r: number): number
+	local m = cfg.terrainMin
+	return if m then math.max(r, m.r) else r
+end
+
+-- A Terrain bowl's depth in studs (scale 0..1 fills it back), never under cfg.terrainMin.depth while whole
+function CraterRules.bowlDepth(cfg: any, c: Crater, scale: number?): number
+	local m = cfg.terrainMin
+	local d = c.r * CraterRules.depthOf(cfg, c)
+	if m then
+		d = math.max(d, m.depth)
+	end
+	return d * (scale or 1)
 end
 
 -- A crater's bowl depth in radii: deeper by deepen.add for each level past the first; scale (0..1) fills it back
@@ -184,7 +206,8 @@ end
 function CraterRules.region(cfg: any, c: Crater): ({ number }, { number })
 	local v = cfg.voxel
 	-- the deepest it can be dug (deepen.max), so the voxels read once cover every later dig and the heal
-	local d = c.r * CraterRules.depthOf(cfg, { deep = if cfg.deepen then cfg.deepen.max else 1 } :: any)
+	local deepest = { r = c.r, deep = if cfg.deepen then cfg.deepen.max else 1 } :: any
+	local d = CraterRules.bowlDepth(cfg, deepest)
 	local lo = {
 		math.floor((c.x - c.r - v) / v) * v,
 		math.floor((c.y - d - v) / v) * v,
@@ -212,7 +235,7 @@ function CraterRules.carve(
 	scale: number?
 ): number
 	local v = cfg.voxel
-	local depth = c.r * CraterRules.depthOf(cfg, c, scale)
+	local depth = CraterRules.bowlDepth(cfg, c, scale)
 	if depth < v * 0.5 then
 		return 0 -- filled back
 	end
@@ -359,6 +382,9 @@ function CraterRules.addMark(
 	end
 	if ground == "terrain" and (phase ~= nil or tier ~= CraterRules.TIER.dent or r < M.dig) then
 		ground = "part"
+	end
+	if ground == "terrain" then
+		r = CraterRules.terrainR(M, r) -- (polish pass 11) big enough to show on the voxel grid
 	end
 	if CraterRules.refuse(M, book, x, z, r, ground, now) then
 		return nil
