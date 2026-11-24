@@ -4087,3 +4087,26 @@ Polish pass 13 (2026-11-24, balance across every power path; notes/Polish Pass.m
 2237. ENERGY AND FIRE: Burn Bright's basic detonations still pop; Heat Haze (6 s) makes robots miss more.
 2238. BOSSES: one story boss of each kind (a flyer, a tank, a duelist, a brute) at level 25 with three different paths: the fight takes about the same time.
 2239. PVP: the Crater with a summoner, a Size hero and a tank at level 40: no path wins every duel (PvP compresses stats, but this pass moved PvE numbers).
+
+## Polish pass 14
+
+Polish pass 14 (2026-11-24, balance and feel of the weapons and gear; notes/Polish Pass.md "Fourteenth pass"). Use the Test Lab with each weapon fully mastered at level 25 against the training dummies and one robot squad; `BALANCE_REPORT=1 ONLY="Polish pass 14" lune run tests/run.luau build/Capeline.rbxl` prints the sim's weapon table to compare.
+2240. TRICK CARDS (Robux): still flashy and fun; a squad dies at about a Sword's pace, not faster; Card Storm's slow and end burst still read as the big move.
+2241. WAR FAN, ROPE DART, CHAIN WHIP (Robux): their M1s still reach as far; a squad dies at about the Sword's pace, never faster than the best Rack weapon.
+2242. ROPE DART AND CHAIN WHIP STARTERS: with only M1 and Z open (no Mastery), Wrap and Pull and Pull Lash hit hard enough to be worth pressing.
+2243. YO-YO AND BOOMERANG (Robux): unchanged except Twin Rang (1.8); still middle of the pack.
+2244. TRIDENT: Riptide Return's throw and recall and Geyser Spike's burst still land as two clear hits; the trident no longer clears squads fastest.
+2245. CROSSBOW: Blast Bolt now blasts (robots near the one hit take 75%): its look shows a blast where it lands; Net Bolt and Heavy Bolt feel worth a press.
+2246. BLASTER RIFLE: Concussion Round hits the robots round the one it strikes (50%); Scatter Round clears more.
+2247. TOWER SHIELD: Shield Shove, Ram and Fortress Slam hit like a weapon; Wall Up and Cover Allies still guard.
+2248. SHIELDS: Round Shield and Sword and Shield (unchanged) next to the Tower Shield: none feels like a trap pick.
+2249. CHANNELS: Whirlwind, Shred, Whirl Chain, Dragon Flurry, Spinning Strikes, Hundred Fists, Spin Cleave, Spinning Cleave, Windmill and Long Spin each do more than mashing M1 while they spin.
+2250. DRAGON FLURRY AND HUNDRED FISTS: the V moves feel like the weapon's showpiece.
+2251. GREATSWORD: Spin Cleave and Charged Overhead both worth a press.
+2252. POWER GAUNTLETS: Shockwave (1.9) worth the longer cooldown next to Shock Punch.
+2253. VOLT: Bolt Ride (1.2) still streaks and hits; Static Field (every 15 s) still sits under a squad; Volt with two Stormcaller pieces is not the best Elemental by far.
+2254. GEAR SETS: Frost, Titan, Pulse and Blade with a 2-piece set: a little stronger, never far past their archetype-mates.
+2255. HELD MOVES: a light hit still interrupts the wind-ups and channels (Config.Guard.interrupt), so the higher numbers are not free.
+2256. RANKS: rank a changed weapon move 2 to 5 in POWERS: the damage on the card matches the hit numbers.
+2257. PVP: the Crater with Trick Cards, Trident and a Tower Shield at level 40: no weapon wins every duel (PvP compresses stats; this pass moved PvE numbers).
+2258. EXOTIC OWNERS: an account that bought an Exotic before this pass keeps it, its look and its Mastery.
