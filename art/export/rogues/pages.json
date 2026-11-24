@@ -6713,6 +6713,120 @@
     "title": "King Of Lost Letters"
   },
   {
+    "bit": 108,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        235,
+        120,
+        30
+      ],
+      [
+        250,
+        210,
+        40
+      ],
+      [
+        255,
+        140,
+        30
+      ]
+    ],
+    "dress": "Firebug",
+    "dressBody": {
+      "eye": [
+        255,
+        140,
+        30
+      ],
+      "metal": [
+        150,
+        90,
+        50
+      ],
+      "suit": [
+        235,
+        120,
+        30
+      ],
+      "trim": [
+        250,
+        210,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Firebug",
+    "kind": "Grappler",
+    "look": {
+      "build": 2,
+      "colors": [
+        3,
+        22,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Take Over the World"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Firebug",
+    "person": "Firebug",
+    "rgb": [
+      [
+        255,
+        140,
+        40
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Salesman Of Sparks"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

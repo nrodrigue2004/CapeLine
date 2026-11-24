@@ -7150,6 +7150,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Firebug: Cyrus Pyle, the Firebug (Downtown district chain, 2026-11-24)
+			firebug = {
+				name = "THE FIREBUG",
+				color = { 255, 140, 30 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 90, 30, 10 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8694,6 +8708,7 @@ return {
 			["Reef Keeper"] = 55, -- side quest chain: The Glow Reef (Underwater, 2026-11-23)
 			["Art Detective"] = 56, -- side quest chain: The Forgeries (Uptown, 2026-11-23)
 			["Special Delivery"] = 57, -- side quest chain: The Lost Letters (Old Town, 2026-11-24)
+			["Smoke Eater"] = 58, -- side quest chain: The Firebug (Downtown, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

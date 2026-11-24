@@ -697,6 +697,16 @@ return {
 			height = { 16, 60 },
 			away = { pad = 60, door = 120, site = 120 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Downtown's fourth district chain): Engine 9, the Downtown
+		-- firehouse where Dex works, a tall block south of the Beacon Tower (the same block in the old and grown
+		-- Downtown). Its id sorts after every older site, so no older pick moves.
+		ZoneFirehouse = {
+			name = "ENGINE 9 FIREHOUSE",
+			district = "Downtown",
+			near = { 26, -253 },
+			height = { 14, 140 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1715,6 +1725,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Meanie", -- Roblox catalog face
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Firebug's finale (Lane B, 2026-11-24): Cyrus Pyle, the Firebug, who sells FlameStop sprinklers and
+		-- sends robots to start the fires that sell them, in a slick orange suit with a flame tie and a sprinkler
+		-- on the back. Over the Grappler's frame (he grabs and won't let go), on the Fire path.
+		Firebug = {
+			name = "The Firebug",
+			title = "Salesman Of Sparks",
+			creature = false,
+			robot = true,
+			path = "Fire",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 90, 50 },
+				eye = { 255, 140, 30 },
+				suit = { 235, 120, 30 },
+				trim = { 250, 210, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 3, 22, 4 }, -- orange, black, gold
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Take Over the World", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3481,6 +3526,41 @@ return {
 					feet = "Sneakers",
 					visage = "Glee", -- Roblox catalog face
 					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Dex = {
+			name = "DEX THE FIREFIGHTER",
+			anchor = "site",
+			site = "ZoneFirehouse",
+			color = { 230, 60, 40 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "This job needs a hero the city trusts. Come back when they know your name!",
+				villain = "Nothing burning for you yet. Come back when Downtown has heard of you.",
+			},
+			portrait = {
+				bg = { 140, 30, 30 },
+				skin = { 120, 80, 55 },
+				hair = { 30, 25, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 6,
+				hair = 22, -- black
+				colors = { 16, 4, 1 }, -- brown, gold, red
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Friendly Grin", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -12945,6 +13025,230 @@ return {
 							who = "postmaster",
 							hero = "I'll stamp you, seal you and post you to the far side of the world!",
 							villain = "Thieves! I'll lick you, stamp you and mark you RETURN TO SENDER!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Downtown's fourth district chain): The Firebug. Small fires keep
+		-- breaking out across Downtown, always at night and always in a shop that said no to something. Dex, a
+		-- firefighter at Engine 9, notices a salesman always turns up the morning after. The twist lands at step
+		-- 4: every fire starts in a shop that turned down FlameStop sprinklers. Cyrus Pyle, who sells them, sends
+		-- his robots to start the fires so everyone else signs up. The Vigil put the fires out, save the shop
+		-- owners and take the proof to City Hall; the Dread Syndicate grab his order books, rob his warehouse and
+		-- sell his customer list. Both face the Firebug in his blazing rig on the firehouse's street.
+		{
+			id = "Firebug",
+			bit = 48,
+			name = "The Firebug",
+			layer = "district",
+			district = "Downtown",
+			giver = "Dex",
+			site = "ZoneFirehouse",
+			unlock = { story = 3, level = 9 }, -- after Act 1's third mission
+			villain = { name = "THE FIREBUG", title = "SALESMAN OF SPARKS" },
+			reward = { share = 3, title = "Smoke Eater" },
+			blurb = {
+				hero = "Small fires break out across Downtown every night, always in a shop that said no.",
+				villain = "Someone sells a lot of sprinklers in Downtown, and the fires keep his sales up.",
+			},
+			lines = {
+				offer = {
+					hero = "Another fire last night, the fifth this month. Same salesman showed up this morning. Help me?",
+					villain = "A salesman's getting rich off every fire in Downtown. Funny that. Want a piece?",
+				},
+				resume = {
+					hero = "Downtown's still smoking. Let's go.",
+					villain = "His order books move at dawn. Let's go.",
+				},
+				done = {
+					hero = "No more fires, and every shop's safe. Engine 9 wants you on the team photo!",
+					villain = "His warehouse is yours and his list is sold. Leave my firehouse alone now, deal?",
+				},
+			},
+			steps = {
+				-- 1. Dex at the firehouse
+				{
+					hero = { kind = "talk", text = "Meet Dex the firefighter at Engine 9" },
+					villain = { kind = "talk", text = "Get Dex the firefighter's tip at Engine 9" },
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "Dex",
+							hero = "Five fires this month, all at night, all in shops. And the same salesman turns up the next day.",
+							villain = "Every fire this month, the same salesman shows up the next morning with a contract.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are setting fire to a shop down the street right now! Go!",
+							villain = "Crates of order books are stacked behind the firehouse, and nobody's watching. Go!",
+						},
+					},
+				},
+				-- 2. The fire robots / the order books
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "SparkDrone", 1 } },
+						text = "Scrap the robots setting fires on the street",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three crates of his order books",
+					},
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "firebug",
+							text = "Such a shame about the fire. Now, have you heard about FlameStop sprinklers?",
+						},
+					},
+				},
+				-- 3. A shop owner on the roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a shop owner down from a smoky roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying his contracts",
+					},
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "Dex",
+							hero = "Mrs. Tran ran up to the roof to get away from the smoke, and now she's stuck!",
+							villain = "That bot carries the contracts he signs after every fire. Catch it.",
+						},
+					},
+				},
+				-- 4. The twist: FlameStop
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the scorch marks on three shops",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the contracts to a fence in town",
+					},
+					at = "ZoneFirehouse",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every shop that burned had said no to FlameStop sprinklers! Cyrus Pyle sells them!",
+							villain = "Every contract is a FlameStop deal, signed by Cyrus Pyle the morning after a fire!",
+						},
+						{
+							who = "Dex",
+							hero = "Pyle? He starts the fires so people buy his sprinklers! That's the worst sales trick ever!",
+							villain = "Pyle! Then his warehouse is full of the money from every fire.",
+						},
+					},
+				},
+				-- 5. Guard the street / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the street while Engine 9 hoses it down",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his warehouse",
+					},
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "firebug",
+							hero = "Put it out? But it's such a lovely little fire!",
+							villain = "My warehouse! That's every sale I ever made!",
+						},
+					},
+				},
+				-- 6. The witness / the gold sprinklers
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the night cleaner who saw his robots",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Firebug's three gold sprinklers",
+					},
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "patch",
+							hero = "A night cleaner saw his robots light the fires. She's hiding near the firehouse. Find her!",
+							villain = "He keeps three solid gold sprinklers round here, his sales prizes. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the cleaner's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer with the gold",
+					},
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has shut FlameStop down. But Pyle's in a blazing rig outside Engine 9, and he's coming.",
+							villain = "The gold's sold and his warehouse is bare. He's in a blazing rig outside Engine 9.",
+						},
+					},
+				},
+				-- 8. The finale: the Firebug outside Engine 9
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Firebug",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Firebug before Downtown goes up in smoke",
+						villainText = "Topple the Firebug and take his gold",
+					},
+					villain = "same",
+					at = "ZoneFirehouse",
+					lines = {
+						{
+							who = "firebug",
+							hero = "Last chance, hero! Buy a sprinkler, or get toasted!",
+							villain = "Thieves! I'll burn your name off every contract in town!",
 						},
 					},
 				},
