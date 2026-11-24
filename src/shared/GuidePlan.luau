@@ -427,9 +427,17 @@ function GuidePlan.worldLine(Config: any, key: string, side: string, n: number?)
 end
 
 -- The mission a level-up to `level` opens (its minLevel, and open now), or nil
-function GuidePlan.unlockAt(Config: any, story: any, level: number): number?
+-- (polish pass 9) from: the level before the level up (the rookie boost often jumps two or three levels; a mission
+-- opened at a skipped level was never named): the first mission opened in (from, level]
+function GuidePlan.unlockAt(Config: any, story: any, level: number, from: number?): number?
+	local lo = math.min(from or level - 1, level - 1)
 	for num, m in Config.Story.missions do
-		if not m.opening and m.minLevel == level and StoryPlan.state(Config, story, level, num) == "open" then
+		if
+			not m.opening
+			and m.minLevel > lo
+			and m.minLevel <= level
+			and StoryPlan.state(Config, story, level, num) == "open"
+		then
 			return num
 		end
 	end
@@ -472,14 +480,18 @@ end
 
 -- first-30 (2026-11-20): the POWERS line a level-up earns: "powerBoth" when the level opens a skill slot and a
 -- mobility training rank (level 5: the third slot and rank 1), "powerSlot" or "powerRank" for one of them, else nil
-function GuidePlan.powerAt(Config: any, level: number): string?
-	local slot = false
-	for i, L in Config.Abilities.slotLevels do
-		if L == level and i > 1 and Config.Abilities.slotLevels[i - 1] < level then
-			slot = true
+-- (polish pass 9) from: the level before the level up; a slot or rank opened at a skipped level counts too
+function GuidePlan.powerAt(Config: any, level: number, from: number?): string?
+	local lo = math.min(from or level - 1, level - 1)
+	local slot, rank = false, false
+	for at = lo + 1, level do
+		for i, L in Config.Abilities.slotLevels do
+			if L == at and i > 1 and Config.Abilities.slotLevels[i - 1] < at then
+				slot = true
+			end
 		end
+		rank = rank or table.find(Config.Move.ranks.levels, at) ~= nil
 	end
-	local rank = table.find(Config.Move.ranks.levels, level) ~= nil
 	if slot and rank then
 		return "powerBoth"
 	end
@@ -488,8 +500,9 @@ end
 
 -- first-30: the level the Contract Board opens at (Config.Contracts.board.minLevel) gets Patch's "boardOpen" line:
 -- nothing told a new hero where the board is (a terminal at every safehouse, the S on the MAP)
-function GuidePlan.boardAt(Config: any, level: number): string?
-	return if level == Config.Contracts.board.minLevel then "boardOpen" else nil
+function GuidePlan.boardAt(Config: any, level: number, from: number?): string?
+	local at = Config.Contracts.board.minLevel
+	return if at <= level and at > math.min(from or level - 1, level - 1) then "boardOpen" else nil
 end
 
 -- The story mission the Journal pins (no side quest pinned) when it is open to play, or nil

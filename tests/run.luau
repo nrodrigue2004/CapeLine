@@ -11328,7 +11328,7 @@ do
 				"Safehouse"
 			)
 			check(has(2, "scene", "lodestar", "door"), "Lodestar stands in the safehouse")
-			local offer = S.missions[2].hero[6]
+			local offer = S.missions[2].hero[5]
 			check(
 				offer.kind == "scene" and offer.lines[2].hero ~= offer.lines[2].villain,
 				"recruited, or a deal"
@@ -11878,7 +11878,7 @@ do
 				table.find(Gd.appears.lodestar, 1) and table.find(Gd.appears.lodestar, 2),
 				"the prologue and Safehouse"
 			)
-			local offer = S.missions[2].villain[6]
+			local offer = S.missions[2].villain[5]
 			check(offer.kind == "scene" and offer.lodestar ~= nil, "he stands where the deal is offered")
 		end
 	)
@@ -23815,15 +23815,24 @@ end);
 (require :: any)("./polish_pass6_test")({ test = test, check = check, Config = Config });
 (require :: any)("./polish_pass7_test")({ test = test, check = check, Config = Config });
 -- level milestones (2026-11-23, levels 25 to 40): ONLY="Milestones"
-(require :: any)("./milestones_test")({ test = test, check = check, Config = Config });
+(require :: any)("./milestones_test")({ test = test, check = check, Config = Config })
 -- the eighth polish pass (2026-11-23, notes/Polish Pass.md "Eighth pass": every story mission at a hero's pace):
 -- ONLY="Polish pass 8" (PACE_REPORT=1 prints the per-mission table)
-(require :: any)("./polish_pass8_test")({
+local pass8 = (require :: any)("./polish_pass8_test")({
 	test = test,
 	check = check,
 	Config = Config,
 	place = process.args[1],
 	walker = missionWalker,
+});
+-- the ninth polish pass (2026-11-23, notes/Polish Pass.md "Ninth pass": a new hero's first 30 minutes on a phone):
+-- ONLY="Polish pass 9" (it reads pass 8's paced walks)
+(require :: any)("./polish_pass9_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	pass8 = pass8,
 })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then

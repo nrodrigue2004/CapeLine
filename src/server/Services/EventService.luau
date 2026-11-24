@@ -208,6 +208,7 @@ local function addRobots(ev: Live, row: { any }, at: Vector3, ring: number?): { 
 		set[id] = true
 		ev.robots[id] = true
 		byRobot[id] = ev.id
+		EnemyService.capGap(id) -- (polish pass 9) a hero far below the median takes its hits at its own level
 		table.insert(ev.things, id)
 		got += 1
 	end

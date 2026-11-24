@@ -75,18 +75,6 @@ local SAFEHOUSE_GAUNTLET = {
 		{ who = "lodestar", text = "Old turrets. They track heat, not faces. Keep moving and stay low." },
 	},
 }
-local SAFEHOUSE_DOOR = {
-	kind = "reach",
-	at = "door",
-	text = "Reach the safehouse door",
-	radio = {
-		{
-			who = "patch",
-			hero = "Door's just ahead! I left the lights on for you.",
-			villain = "Door's just ahead. Wipe your feet. And your record.",
-		},
-	},
-}
 local SAFEHOUSE_OFFER = {
 	kind = "scene",
 	seconds = 20,
@@ -577,9 +565,11 @@ local LIVE_BATTLE = {
 -- non-combat goals: `talk` (walk up to someone, press the prompt: their lines play; `npc = "lodestar"` is
 -- Lodestar in person, else a person from their speaker card), `find` (spots to search, film, hack or plant: a
 -- prompt each, held for `seconds`, each with its own `clues` line) and `carry` (people to carry to a drop pad).
+-- (polish pass 9: after the tunnel fight, by the door to the old security line; it came after the line, so the
+-- lesson, the offer, the choice and the reply ran 62 s with nothing to do)
 local SAFEHOUSE_LESSON = {
 	kind = "talk",
-	at = "gauntletEnd",
+	at = "lesson",
 	who = "lodestar",
 	npc = "lodestar",
 	text = "Talk to Lodestar",
@@ -595,8 +585,8 @@ local SAFEHOUSE_LESSON = {
 		},
 		{
 			who = "patch",
-			hero = "And that's why we hide, and why we fight. Door's this way!",
-			villain = "So even crooks need a roof. Door's this way. Don't steal the doorknob.",
+			hero = "And that's why we hide, and why we fight. The safehouse is past the old turrets!",
+			villain = "So even crooks need a roof. It's past the old turrets. Don't steal the doorknob.",
 		},
 	},
 }
@@ -2518,13 +2508,14 @@ local CORE_GUARDS = {
 	kind = "defeat",
 	squads = { { "NullSentinel", 1 }, { "ShieldBearer", 2 }, { "Interceptor", 2 } },
 	at = "core",
-	text = "Break through the core's guards",
-	villainText = "Smash the core's guards",
+	-- (polish pass 9: now after the shield fails, so the guards stand between Lodestar and the core)
+	text = "Clear Lodestar's way to the core",
+	villainText = "Smash the guards in Lodestar's way",
 	radio = {
 		{
 			who = "patch",
-			hero = "Wardens round the core! Flank them, their shields only face forward.",
-			villain = "Guards round the core. Go round the shields, smash them from behind.",
+			hero = "Wardens are closing on Old Star! Flank them, their shields only face forward.",
+			villain = "Guards between Old Star and the core. Go round the shields, smash them from behind.",
 		},
 	},
 }
@@ -2743,7 +2734,8 @@ local ONE_CRANE = {
 }
 local ONE_FALL = {
 	kind = "scene",
-	seconds = 15,
+	-- (polish pass 9: was 15; its two lines are read by 11.3 s, then 4 s of nothing before the finale's choice)
+	seconds = 11.5,
 	focus = "boss",
 	lines = {
 		{
@@ -2834,7 +2826,7 @@ local ONE_SYNDICATE = {
 -- both endings close on one stolen Spark still glowing somewhere (the lore's hook for a later story update)
 local ONE_LAST = {
 	kind = "scene",
-	seconds = 14,
+	seconds = 12.5, -- (polish pass 9: was 14; its lines are read by 12.4 s)
 	focus = "boss",
 	comic = "lastSpark",
 	lines = {
@@ -3338,6 +3330,10 @@ return {
 	waveCap = { alive = 6, perHero = 2, minRoom = 2, dmg = 0.5 },
 	-- (polish pass 2026-11-23) a squad's robot never comes down closer than this to a member (MissionRules.ringSpot)
 	spawnClear = 10,
+	-- (polish pass 9) a chase runner eases off once every member is `far` studs behind, to `slow` of its speed at
+	-- twice that (MissionRules.chaseSpeed): a phone hero on foot runs 20 a second, most runners 24, so one who only
+	-- runs now stays about 33 studs behind (in reach of a ranged power) and a sprint or a leap closes in
+	chaseLead = { far = 25, slow = 0.5 },
 	-- (polish pass) a defeat step's marker goes to its nearest robot once this few are left (MissionRules.markRobot)
 	markLast = 3,
 	-- (polish pass) a mission boss's floor strikes reach this high over the floor (a leap still gets hit)
@@ -3401,9 +3397,9 @@ return {
 				SAFEHOUSE_TUNNELS,
 				{
 					kind = "defeat",
-					-- 2026-11-21 (nate died 6 times here): 2 Crane Troopers (was 3) and 2 Burglar Bots at 0.6x damage
+					-- 2026-11-21 (nate died 6 times here): 2 Crane Troopers (was 3) and 2 Burglar Bots at 0.6x damage (0.4 from polish pass 9)
 					squads = { { "SparkDrone", 2 }, { "BurglarBot", 2 } },
-					dmg = 0.6,
+					dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 					room = 1,
 					text = "Clear the scanner drones from the tunnel",
 					radio = {
@@ -3413,9 +3409,8 @@ return {
 						},
 					},
 				},
-				SAFEHOUSE_GAUNTLET,
 				SAFEHOUSE_LESSON,
-				SAFEHOUSE_DOOR,
+				SAFEHOUSE_GAUNTLET, -- (polish pass 9: the door 14 studs past its end was a step of its own, done as it began)
 				SAFEHOUSE_OFFER,
 				{ kind = "choice", choice = 5, text = "Tell Lodestar your real name?" },
 				SAFEHOUSE_AFTER,
@@ -3428,10 +3423,10 @@ return {
 					points = 3,
 					hits = 12,
 					list = "relays",
-					-- (polish pass 8: a scanner drone by each relay at the hero's 0.6x damage; the villain's first story
+					-- (polish pass 8: a scanner drone by each relay at the hero's damage share; the villain's first story
 					-- mission had no robot to fight but the old turrets, the hero's four)
 					guards = { "SparkDrone", 1 },
-					dmg = 0.6,
+					dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 					text = "Smash Crane's scanner relays",
 					radio = {
 						{
@@ -3440,9 +3435,8 @@ return {
 						},
 					},
 				},
-				SAFEHOUSE_GAUNTLET,
 				SAFEHOUSE_LESSON,
-				SAFEHOUSE_DOOR,
+				SAFEHOUSE_GAUNTLET, -- (polish pass 9: the door 14 studs past its end was a step of its own, done as it began)
 				SAFEHOUSE_OFFER,
 				{ kind = "choice", choice = 5, text = "The Chairman's offer" },
 				SAFEHOUSE_AFTER,
@@ -3608,7 +3602,7 @@ return {
 					{
 						kind = "defeat",
 						squads = { { "SparkDrone", 3 } },
-						dmg = 0.6,
+						dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 						text = "Beat Radiant's drones that followed you",
 						radio = {
 							{
@@ -3623,7 +3617,7 @@ return {
 					{
 						kind = "defeat",
 						squads = { { "BurglarBot", 2 }, { "SparkDrone", 1 } },
-						dmg = 0.6,
+						dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 						text = "Beat the guards the van's tracker led in",
 						radio = {
 							{
@@ -3788,7 +3782,7 @@ return {
 					{
 						kind = "defeat",
 						squads = { { "BurglarBot", 2 }, { "SparkDrone", 2 } },
-						dmg = 0.6,
+						dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 						text = "Beat Crane's guards hunting the crew",
 						radio = {
 							{
@@ -4240,10 +4234,11 @@ return {
 			minutes = 11,
 			loot = "story",
 			blurb = "Lodestar asks to meet in the park. He has something to admit.",
+			-- (polish pass 9) Crane's hunters cut in halfway through the confession, before the truth itself: the first
+			-- fight came 58 s in, after two camera beats and the talk
 			hero = {
 				CONFESS_OPEN,
 				CONFESS_TALK,
-				CONFESS_TRUTH,
 				{
 					kind = "hold",
 					points = 1,
@@ -4260,6 +4255,7 @@ return {
 						},
 					},
 				},
+				CONFESS_TRUTH,
 				{
 					kind = "carry",
 					list = "visitors",
@@ -4282,7 +4278,6 @@ return {
 			villain = {
 				CONFESS_OPEN,
 				CONFESS_TALK,
-				CONFESS_TRUTH,
 				{
 					kind = "defeat",
 					squads = { { "Interceptor", 2 }, { "Grappler", 1 }, { "Bomber", 1 } },
@@ -4295,6 +4290,7 @@ return {
 						},
 					},
 				},
+				CONFESS_TRUTH,
 				{
 					kind = "find",
 					list = "logs",
@@ -4352,11 +4348,15 @@ return {
 			villain = {
 				LIGHT_OPEN,
 				{
-					kind = "talk",
+					-- (polish pass 9) the riot reaches the Chairman's runner by the stage: the villain side had the 29 s
+					-- broadcast, a walk and the runner's talk before its first fight (58 s); the runner's news is now on
+					-- the radio while you fight
+					kind = "defeat",
+					squads = { { "BurglarBot", 2 }, { "ShieldBearer", 1 } },
 					at = "stagehand",
-					who = "lookout",
-					text = "Meet the Chairman's runner by the stage",
-					lines = {
+					dmg = 0.4,
+					text = "Get the riot bots off the runner",
+					radio = {
 						{
 							who = "lookout",
 							text = "Crane's on every screen and his office is empty. Everyone's out here watching.",
@@ -4591,12 +4591,16 @@ return {
 			-- (polish pass 8: its first-clear 900 Renown went to Hero Hall: this is Act 3's shortest mission, mostly
 			-- talk and one fight, and the three-gatekeeper mission paid no extra)
 			blurb = "Neither side can beat Crane alone. A truce on the rooftops.",
+			-- (polish pass 9; nate: no more than about 45 s of scenes without a fight) Lodestar meets the hero by the
+			-- spawn, Crane's hunters hit the meeting before the table and the drone that recorded the reveal flies off
+			-- before Vanta's terms: 99 s to the hero's first fight was 42, the longest story stretch 50 -> 42. The
+			-- camera beats keep their order (and their seen bits); both sides move together.
 			hero = {
 				TRUCE_OPEN,
 				{ kind = "branch", choice = 13 }, -- choices pass (2026-11-23): an earlier pick changes this mission (DRAFT lines): Taken's pick
 				{
 					kind = "talk",
-					at = "lodestar",
+					at = "lodestarIn", -- (polish pass 9: by the spawn, on the way up; was on the meeting roof)
 					who = "lodestar",
 					npc = "lodestar",
 					text = "Talk to Lodestar before the meeting",
@@ -4615,8 +4619,10 @@ return {
 						},
 					},
 				},
+				TRUCE_HUNTERS,
 				TRUCE_TABLE,
 				TRUCE_MASK,
+				TRUCE_DRONE,
 				{
 					kind = "talk",
 					at = "vantaAt",
@@ -4634,8 +4640,6 @@ return {
 					},
 				},
 				{ kind = "choice", choice = 14, text = "Patch's intel" },
-				TRUCE_HUNTERS,
-				TRUCE_DRONE,
 				TRUCE_AFTER,
 			},
 			villain = {
@@ -4658,8 +4662,10 @@ return {
 						{ who = "patch", text = "Last one! Nobody hears this meeting but us." },
 					},
 				},
+				TRUCE_HUNTERS,
 				TRUCE_TABLE,
 				TRUCE_MASK,
+				TRUCE_DRONE,
 				{
 					kind = "talk",
 					at = "vantaAt",
@@ -4677,8 +4683,6 @@ return {
 					},
 				},
 				{ kind = "choice", choice = 14, text = "The truce" },
-				TRUCE_HUNTERS,
-				TRUCE_DRONE,
 				TRUCE_AFTER,
 			},
 			-- choices pass (2026-11-23): Taken's pick (choice 13) comes back on the roofs: the people you freed
@@ -4689,7 +4693,7 @@ return {
 					{
 						kind = "defeat",
 						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
-						dmg = 0.6,
+						dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 						text = "Beat the Collector drones that followed",
 						radio = {
 							{
@@ -4703,7 +4707,7 @@ return {
 					{
 						kind = "defeat",
 						squads = { { "SparkDrone", 2 }, { "Interceptor", 1 } },
-						dmg = 0.6,
+						dmg = 0.4, -- (polish pass 9: was 0.6, over the 0.5 default)
 						text = "Beat the collectors after our cells",
 						radio = {
 							{
@@ -5012,9 +5016,9 @@ return {
 						},
 					},
 				},
-				CORE_GUARDS,
 				CORE_HOLD,
 				CORE_SHIELD,
+				CORE_GUARDS, -- (polish pass 9: after the shield fails, so Lodestar's last call is not 70 s of camera beats)
 				CORE_SACRIFICE,
 				CORE_PAGE,
 				{ kind = "choice", choice = 17, text = "Lodestar's star" },
@@ -5042,9 +5046,9 @@ return {
 						},
 					},
 				},
-				CORE_GUARDS,
 				CORE_HOLD,
 				CORE_SHIELD,
+				CORE_GUARDS, -- (polish pass 9: after the shield fails, so Lodestar's last call is not 70 s of camera beats)
 				CORE_SACRIFICE,
 				CORE_PAGE,
 				{ kind = "choice", choice = 17, text = "The loose Spark" },

@@ -305,6 +305,8 @@ function BUILD.rooftops(l: Layout)
 		add(l, "bugs", roofs[i][1] + 8, roofs[i][2], roofs[i][3] + 8)
 	end
 	point(l, "spawn", 0, 3, 180)
+	-- (polish pass 9) Uneasy Truce: Lodestar meets the hero by the spawn before the climb to the meeting roof
+	point(l, "lodestarIn", 10, 3, 170)
 end
 
 -- Safehouse (mission 2): the old tunnels under the plaza, three rooms in a row, the old security line in the
@@ -389,6 +391,8 @@ function BUILD.dungeon(l: Layout, Config: any)
 	-- Lodestar waits at the gauntlet's end, before the safehouse door in the dividing wall (2026-11-21: the
 	-- door was at the far end with the third room as more bare tunnel; now that room IS the Vigil's HQ)
 	point(l, "gauntletEnd", 40, 3, 0)
+	-- (polish pass 9) Lodestar's lesson after the tunnel fight, by the door into the old security line
+	point(l, "lesson", -72, 3, 0)
 	point(l, "boss", 150, 3, 0)
 	box(l, "glow", 58, 13, 0, 1, 2, 36, "beaconGlow") -- the safehouse door's lit lintel
 	for _, z in { -18.5, 18.5 } do
