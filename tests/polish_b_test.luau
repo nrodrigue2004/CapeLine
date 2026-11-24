@@ -552,4 +552,27 @@ return function(ctx: { [string]: any })
 			check(top > 45, name .. " moves the arm (peak " .. math.floor(top) .. ")")
 		end
 	end)
+	test(
+		"Polish B: a side switch drops the other side's incidents; Photo Mode's drag ends on close",
+		function()
+			local fs = require("@lune/fs")
+			local IncidentPlan = require("../src/shared/IncidentPlan")
+			check(
+				not IncidentPlan.sees("villain", "hero") and IncidentPlan.sees("hero", "hero"),
+				"sides see their own"
+			)
+			local inc = fs.readFile("src/server/Services/IncidentService.luau")
+			check(
+				string.find(inc, "wrongSide or", 1, true) ~= nil,
+				"a known incident on the wrong side is sent gone"
+			)
+			local pm = fs.readFile("src/client/Ui/PhotoMode.luau")
+			check(string.find(pm, "WindowFocusReleased", 1, true) ~= nil, "a lost window focus ends the drag")
+			local close = string.match(pm, "local function close%(%)(.-)\nend")
+			check(
+				close ~= nil and string.find(close, "dragging, lastPinch = nil, nil", 1, true) ~= nil,
+				"close ends the drag"
+			)
+		end
+	)
 end

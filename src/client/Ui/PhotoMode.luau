@@ -176,6 +176,7 @@ local function close()
 		return
 	end
 	open = false
+	dragging, lastPinch = nil, nil -- (pass 15 note) a drag held through closing never carries into the next open
 	RunService:UnbindFromRenderStep("CapelinePhoto")
 	ContextActionService:UnbindAction("CapelinePhotoZoom")
 	InputController.freeze(false)
@@ -427,6 +428,11 @@ function PhotoMode.init()
 		if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = nil
 		end
+	end)
+	-- a button held while the window lost focus never sends its InputEnded: the drag (and a pinch) stops there,
+	-- so the camera does not keep turning with every mouse move (the missions lane's pass 15 note)
+	UserInputService.WindowFocusReleased:Connect(function()
+		dragging, lastPinch = nil, nil
 	end)
 	UserInputService.TouchPinch:Connect(function(_, scale, _, state)
 		if not open then

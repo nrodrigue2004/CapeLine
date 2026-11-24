@@ -1449,7 +1449,13 @@ local function send()
 				local state = if inc.ended
 					then (if inc.plan.done then STATE.done else STATE.failed)
 					else STATE.active
-				if not near and not inc.ended and pos and (pos - inc.pos).Magnitude > S.sendRadius + 150 then
+				-- (Lane B, the missions lane's pass 15 note) a slot or side switch drops the other side's incident
+				-- from the device at once: it is not theirs to see any more, however near
+				local wrongSide = hero ~= nil and not IncidentPlan.sees(inc.side, hero.side)
+				if
+					not inc.ended
+					and (wrongSide or (not near and pos and (pos - inc.pos).Magnitude > S.sendRadius + 150))
+				then
 					inc.known[player] = nil
 					state = STATE.gone
 				end
