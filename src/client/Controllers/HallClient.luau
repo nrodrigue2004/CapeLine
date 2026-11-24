@@ -104,6 +104,21 @@ local SCREENS = {
 	hallSquads = { "SQUADS", "Press {key} to team up" },
 }
 
+-- the terminals' key lines drawn so far, redrawn when the device changes (a pad plugged in, a phone's touch):
+-- the missions lane's pass 12 note, 2026-11-24
+local keyLines: { { label: TextLabel, text: string } } = {}
+local function drawKeys()
+	local key = InputController.promptKey()
+	for i = #keyLines, 1, -1 do
+		local k = keyLines[i]
+		if k.label.Parent then
+			k.label.Text = (string.gsub(k.text, "{key}", key))
+		else
+			table.remove(keyLines, i)
+		end
+	end
+end
+
 local function drawScore()
 	local l = scoreRows
 	if not l then
@@ -144,7 +159,14 @@ local function dress(part: BasePart)
 		local g = surface(part, 0, faceZ)
 		words(g, s[1], GOLD, UDim2.fromScale(0.9, 0.42), UDim2.fromScale(0.05, 0.1))
 		local line = string.gsub(s[2], "{key}", InputController.promptKey())
-		words(g, line, Color3.fromRGB(230, 234, 246), UDim2.fromScale(0.9, 0.22), UDim2.fromScale(0.05, 0.62))
+		local l = words(
+			g,
+			line,
+			Color3.fromRGB(230, 234, 246),
+			UDim2.fromScale(0.9, 0.22),
+			UDim2.fromScale(0.05, 0.62)
+		)
+		table.insert(keyLines, { label = l, text = s[2] })
 	elseif tag == "hallScore" then
 		local g = surface(part, 0, 1)
 		words(
@@ -420,6 +442,12 @@ function HallClient.init()
 	if not H.on then
 		return
 	end
+	local function redraw()
+		drawKeys()
+		drawScore()
+	end
+	InputController.DeviceChanged:Connect(redraw)
+	InputController.PadChanged:Connect(redraw)
 	local f = Instance.new("Folder")
 	f.Name = "HeroHall"
 	f.Parent = Workspace
