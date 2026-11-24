@@ -253,7 +253,10 @@ function Sim.outcome(Config: any, eff: any, crowd: boolean, step: number?): any
 	local o = { busy = 0.4, events = {}, buffs = {}, debuffs = {}, cc = 0, travel = 0, form = false }
 	local function ev(t: number, coeff: number, hits: number, kind: string?)
 		if coeff > 0 and hits > 0 then
-			table.insert(o.events, { t = t, coeff = coeff, hits = hits, kind = kind or "direct", slot = eff.slot })
+			table.insert(
+				o.events,
+				{ t = t, coeff = coeff, hits = hits, kind = kind or "direct", slot = eff.slot }
+			)
 		end
 	end
 	local delay = (eff.cast or 0)
@@ -397,7 +400,12 @@ function Sim.outcome(Config: any, eff: any, crowd: boolean, step: number?): any
 	end
 	if eff.rust and eff.rustCoeff then
 		for k = 1, (eff.rustTicks or 4) do
-			ev(delay + k * ((eff.rustDur or 5) / (eff.rustTicks or 4)), eff.rustCoeff * math.max(1, n), math.max(1, n), "tick")
+			ev(
+				delay + k * ((eff.rustDur or 5) / (eff.rustTicks or 4)),
+				eff.rustCoeff * math.max(1, n),
+				math.max(1, n),
+				"tick"
+			)
 		end
 		table.insert(o.debuffs, { kind = "amp", value = eff.rust, dur = eff.rustDur or 5 })
 	end
@@ -463,7 +471,12 @@ function Sim.outcome(Config: any, eff: any, crowd: boolean, step: number?): any
 		if b == "kinetic" then
 			-- the release: half full on average
 			local rn = areaAt((eff.radius or 12) * 1.12, crowd)
-			ev(delay + (eff.duration or 4), (eff.burst or 1) * (1 + (eff.absorbMax or 0) * 0.5) * rn, rn, "end")
+			ev(
+				delay + (eff.duration or 4),
+				(eff.burst or 1) * (1 + (eff.absorbMax or 0) * 0.5) * rn,
+				rn,
+				"end"
+			)
 		end
 		if b == "guise" and eff.ambush then
 			ev(delay + 2, eff.ambush * 1.0, 1)
@@ -477,7 +490,10 @@ function Sim.outcome(Config: any, eff: any, crowd: boolean, step: number?): any
 		end
 	end
 	if eff.tinyCrit then
-		table.insert(o.buffs, { kind = "tiny", value = eff.tinyBonus or 0, dur = eff.formDur or eff.duration or 0 })
+		table.insert(
+			o.buffs,
+			{ kind = "tiny", value = eff.tinyBonus or 0, dur = eff.formDur or eff.duration or 0 }
+		)
 	end
 	if eff.selfBuff == "hidden" then
 		table.insert(o.buffs, { kind = "hidden", value = 1, dur = eff.selfDur or 1 })
@@ -543,7 +559,10 @@ end
 ---------------------------------------------------------------------------
 
 local function effOf(Config: any, hero: any, row: any, modPick: number?): any
-	local rank = if row.slot == "super" then hero.superRank elseif row.slot == "basic" then 1 else hero.skillRank
+	local rank = if row.slot == "super"
+		then hero.superRank
+		elseif row.slot == "basic" then 1
+		else hero.skillRank
 	return AbilityRules.effective(Config, row.id, rank, modPick)
 end
 
@@ -574,11 +593,20 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 	local classCd = class.cooldowns or 0
 	local skills = {}
 	for _, s in loadout do
-		table.insert(skills, { row = s.row, eff = s.eff, out = Sim.outcome(Config, s.eff, crowd), readyAt = 0, uses = 0 })
+		table.insert(
+			skills,
+			{ row = s.row, eff = s.eff, out = Sim.outcome(Config, s.eff, crowd), readyAt = 0, uses = 0 }
+		)
 	end
 	local sup = nil
 	if super then
-		sup = { row = super.row, eff = super.eff, out = Sim.outcome(Config, super.eff, crowd), readyAt = 0, uses = 0 }
+		sup = {
+			row = super.row,
+			eff = super.eff,
+			out = Sim.outcome(Config, super.eff, crowd),
+			readyAt = 0,
+			uses = 0,
+		}
 	end
 	local basicEff = AbilityRules.effective(Config, basicRow.id, 1)
 	local function basicNow(forms: { [string]: any }, arms: number): any
@@ -669,7 +697,10 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 		if t < awakeUntil then
 			return
 		end
-		local g = if slot == "super" then AW.gain.superHit elseif slot == "basic" then AW.gain.basicHit else AW.gain.skillHit
+		local g = if slot == "super"
+			then AW.gain.superHit
+			elseif slot == "basic" then AW.gain.basicHit
+			else AW.gain.skillHit
 		meter += g * hits
 		if meter >= AW.max then
 			meter = 0
@@ -843,7 +874,10 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 				end
 				local as = buffSum("attackSpeed", t)
 				local period = (be.cd or 0.5) / (1 + as)
-				table.insert(pending, { at = t + 0.05, coeff = c, hits = nh, slot = "basic", kind = "direct" })
+				table.insert(
+					pending,
+					{ at = t + 0.05, coeff = c, hits = nh, slot = "basic", kind = "direct" }
+				)
 				local over = buffGet("overcharge", t)
 				if over then
 					local on = math.min(over.max, nh)
@@ -1067,9 +1101,18 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 	cut += math.min(Sim.EVADE, evade)
 	-- stuns, roots and freezes on what attacks the hero (half: bosses resist and robots far away still shoot)
 	local stop = 0
-	for _, pair in { { eff.status, eff.statusDur }, { eff.status2, eff.status2Dur }, { eff.endStatus, eff.endStatusDur } } do
+	for _, pair in
+		{
+			{ eff.status, eff.statusDur },
+			{ eff.status2, eff.status2Dur },
+			{ eff.endStatus, eff.endStatusDur },
+		}
+	do
 		local s, d = pair[1], pair[2]
-		if (s == "stun" or s == "freeze" or s == "float" or s == "toy" or s == "fear" or s == "knockup") and d then
+		if
+			(s == "stun" or s == "freeze" or s == "float" or s == "toy" or s == "fear" or s == "knockup")
+			and d
+		then
 			stop += d
 		end
 	end
@@ -1215,7 +1258,11 @@ function Sim.superValue(Config: any, hero: any, crowd: boolean, dps: number): nu
 		for _, e in o.events do
 			coeff += e.coeff
 		end
-		local v = hero.power * coeff * hero.class.damageMult * hero.critMult * (Config.Combat.powerDamage.super or 1)
+		local v = hero.power
+			* coeff
+			* hero.class.damageMult
+			* hero.critMult
+			* (Config.Combat.powerDamage.super or 1)
 		for _, b in o.buffs do
 			local k = if b.kind == "power" then 1 elseif b.kind == "attackSpeed" then 0.5 else 0
 			v += b.value * k * math.min(b.dur, 30) * dps

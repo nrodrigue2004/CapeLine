@@ -23847,7 +23847,9 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	check = check,
 	Config = Config,
 	place = process.args[1],
-})
+});
+-- the thirteenth polish pass (2026-11-24): every power path inside its role's balance band (tests/balance_sim.luau)
+(require :: any)("./polish_pass13_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
