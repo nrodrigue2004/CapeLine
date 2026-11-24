@@ -58,7 +58,7 @@ return function(T: any)
 		)
 		-- who has a body: Vanta in person at the truce, never Patch, the Chairman or the hooded insider
 		local m14 = S.missions[14]
-		local b = StoryPlan.sceneBodies(Config, 14, 5, m14.hero[5], "hero", {})
+		local b = StoryPlan.sceneBodies(Config, 14, 6, m14.hero[6], "hero", {})
 		check(table.find(b, "vanta") ~= nil and table.find(b, "patch") == nil, "the truce beat shows Vanta")
 		check(table.find(b, "chairman") == nil, "the Chairman is a voice on the radio")
 		local b5 = StoryPlan.sceneBodies(Config, 5, 3, S.missions[5].hero[3], "hero", {})

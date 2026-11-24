@@ -35,6 +35,11 @@ return {
 		side = { chance = 0.2, gap = 2700, firstAfter = 600, minEach = 1 },
 	},
 	reward = { credits = { 60, 4 }, renown = { 80, 6 } }, -- per participant (M6, see Decisions)
+	-- (polish pass 9; nate: "the player takes too much damage") an event's robots stand at the server's median
+	-- level, so a level 3 hero beside level 20s met robots hitting three times as hard as its own level's. A hero
+	-- more than `gap` levels below an event robot takes its hit as from a robot `gap` levels above the hero
+	-- (Formulas.gapDamage). The robots' health and everyone closer are as they were; like Config.Boss.newHero.
+	newHero = { gap = 4 },
 	helpRadius = 150, -- heroes this close when it ends who took part count
 	-- the districts "downtown" events may use (any listed name that exists in Config.City.districts, plus any
 	-- district with "Downtown" in its name or downtown = true): Uptown is the second downtown (PLACEHOLDER NAME)

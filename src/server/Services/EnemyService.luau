@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
 local EnemyBuffer = require(Shared:WaitForChild("EnemyBuffer"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local PocketLayout = require(Shared:WaitForChild("PocketLayout"))
@@ -242,6 +243,15 @@ function EnemyService.tune(
 		e.dmgMult = opts.dmgMult
 		e.hitLife = opts.hits
 		e.untouchable = opts.untouchable or nil
+	end
+end
+
+-- (polish pass 9) an event robot at the server's median level: its hits on a hero far below it land as from a robot
+-- Config.Events.newHero.gap levels above that hero (Formulas.gapDamage)
+function EnemyService.capGap(id: number)
+	local e = sim.byId[id]
+	if e then
+		e.gapCap = true
 	end
 end
 
@@ -683,11 +693,19 @@ local function handleEvents()
 				EnemyService.decoyHitHook(ev.hero, ev.damage, ev.e)
 			end
 			if hero then
-				local taken = HeroService.damage(
-					hero,
-					ev.damage,
-					{ enemy = ev.e, melee = ev.melee, breaker = ev.breaker }
-				)
+				local by = sim.byId[ev.e]
+				local amount = ev.damage
+				if by and by.gapCap then
+					amount = Formulas.gapDamage(
+						Config,
+						amount,
+						by.level,
+						HeroService.statLevel(hero),
+						Config.Events.newHero
+					)
+				end
+				local taken =
+					HeroService.damage(hero, amount, { enemy = ev.e, melee = ev.melee, breaker = ev.breaker })
 				local pos = HeroService.position(hero)
 				local dmg = math.floor(taken + 0.5)
 				if pos then
@@ -709,7 +727,6 @@ local function handleEvents()
 				-- still yank the hero in
 				if hero.alive and not hero.downed and EnemyService.hitLands(taken) then
 					-- a heavy punch throws the hero back, through a wall if one is in the way (ImpactService, 2026-11-19)
-					local by = sim.byId[ev.e]
 					if EnemyService.heroHitHook and by and ev.melee then
 						EnemyService.heroHitHook(hero, taken, Vector3.new(by.x, by.y, by.z), true)
 					end

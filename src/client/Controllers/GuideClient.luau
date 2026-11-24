@@ -444,19 +444,21 @@ function GuideClient.init()
 			)
 		end
 		if data.id == "levelUp" and s and type(data.level) == "number" then
-			local n = GuidePlan.unlockAt(Config, s, data.level)
+			-- (polish pass 9) every level the jump passed (a level up from the rookie boost often skips one)
+			local from = if type(data.from) == "number" then data.from else nil
+			local n = GuidePlan.unlockAt(Config, s, data.level, from)
 			if n then
 				say("unlock" .. n, "unlock", n)
 			end
 			-- first-30: the new power slot or move training, once the radio is free (after the unlock line)
-			local power = GuidePlan.powerAt(Config, data.level)
+			local power = GuidePlan.powerAt(Config, data.level, from)
 			if power then
 				table.insert(
 					pending,
 					{ key = "power" .. data.level, line = power, till = os.clock() + G.radio.powerWait }
 				)
 			end
-			local board = GuidePlan.boardAt(Config, data.level)
+			local board = GuidePlan.boardAt(Config, data.level, from)
 			if board then
 				table.insert(
 					pending,

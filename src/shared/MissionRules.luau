@@ -295,4 +295,15 @@ function MissionRules.nearest(list: { { number } }, from: { number }?): { number
 	return best
 end
 
+-- (polish pass 9) A chase runner's speed this tick: its own while the nearest member is within C.far studs, then
+-- slowing to C.slow of it at C.far * 2 and beyond, so a hero on foot who fell behind (the run is 20 a second, most
+-- runners 24) catches up instead of watching it lap the roofs. C: Config.Story.chaseLead
+function MissionRules.chaseSpeed(C: any, speed: number, nearest: number): number
+	if not C or nearest <= C.far then
+		return speed
+	end
+	local k = math.min(1, (nearest - C.far) / C.far)
+	return speed * (1 - (1 - C.slow) * k)
+end
+
 return MissionRules

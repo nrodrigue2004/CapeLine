@@ -127,6 +127,8 @@ return function(T: any)
 		local stage, stageAt, leg, nStage = 0, start, nil, 0
 		local quiet, quietAt, quietKind = 0, start, "start"
 		out.longest, out.longestAt = 0, "none"
+		local passive, passiveKind = 0, "start"
+		out.passive, out.passiveAt = 0, "none"
 		local askedAt: { [any]: number } = {}
 		local held: { [any]: number } = {}
 		local carrying: { [any]: any } = {}
@@ -362,6 +364,27 @@ return function(T: any)
 			if foe and fd <= PACE.near then
 				fighting = true
 			end
+			-- (polish pass 9) the story stretch: camera beats, talks (the walk to them too) and choice cards with no
+			-- fight and no other goal in between
+			local story = not fighting
+			for _, t in run.tracks do
+				local k = t.st and not t.done and t.st.kind
+				if k and k ~= "scene" and k ~= "talk" and k ~= "choice" then
+					story = false
+				end
+			end
+			if story then
+				if passive == 0 then
+					local s = out.stages[nStage]
+					passiveKind = string.format("%d:%s", stage, s and s.kind or "?")
+				end
+				passive += dt
+				if passive > out.passive then
+					out.passive, out.passiveAt = passive, passiveKind
+				end
+			else
+				passive = 0
+			end
 			if scene or fighting then
 				quiet = 0
 				quietAt = W.clock
@@ -513,7 +536,7 @@ return function(T: any)
 			table.insert(kinds, string.format("%s %.0f/%.0f", st.kind, (st.t1 or 0) - st.t0, st.quiet or 0))
 		end
 		return string.format(
-			"%-17s %-7s %dp %.0fs quiet %.0fs @%s t%.0f hit %.1f robots %d peak %d foes %.0fs boss %.0fs%s%s\n      %s",
+			"%-17s %-7s %dp %.0fs quiet %.0fs @%s t%.0f story %.0fs @%s hit %.1f robots %d peak %d foes %.0fs boss %.0fs%s%s\n      %s",
 			row.id,
 			row.side,
 			row.n,
@@ -521,6 +544,8 @@ return function(T: any)
 			r.longest,
 			r.longestAt,
 			r.longestT or 0,
+			r.passive or 0,
+			r.passiveAt or "",
 			r.firstHit or -1,
 			r.robots,
 			r.peak or 0,
