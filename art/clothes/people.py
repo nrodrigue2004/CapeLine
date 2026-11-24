@@ -2973,6 +2973,70 @@ def postmaster():
     return s.im, p.im
 
 
+def dex():
+    """Dex the firefighter (The Firebug, 2026-11-24): a tan turnout coat with yellow and silver reflective
+    stripes round the chest and cuffs, red braces, an ENGINE 9 badge, a big 9 in a shield on the back, tan
+    trousers with the same stripes and heavy black boots."""
+    s, p = T(), T()
+    tan, yellow, silver = (190, 160, 100), (250, 220, 40), (215, 220, 225)
+    top(s, tan)
+    fx, fy, _, _ = front()
+    for slots in (TORSO,):
+        for k in ("F", "B", "L", "R"):
+            if k in slots:
+                x, y, w, h = slots[k]
+                s.d.rectangle([x, y + 70, x + w, y + 86], fill=yellow)
+                s.d.rectangle([x, y + 75, x + w, y + 81], fill=silver)
+    s.d.rectangle([fx + 30, fy, fx + 38, fy + 70], fill=(200, 40, 40))  # the braces
+    s.d.rectangle([fx + 90, fy, fx + 98, fy + 70], fill=(200, 40, 40))
+    s.d.ellipse([fx + 52, fy + 22, fx + 76, fy + 46], fill=(215, 175, 70), outline=DARK)  # the badge
+    s.d.text((fx + 61, fy + 28), "9", fill=DARK)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 44, by + 12), (bx + 84, by + 12), (bx + 84, by + 44), (bx + 64, by + 62), (bx + 44, by + 44)], fill=(200, 40, 40), outline=DARK)
+    s.d.text((bx + 60, by + 26), "9", fill=WHITE)
+    legs(p, tan, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        for k in ("F", "B", "L", "R"):
+            if k in slots:
+                x, y, w, h = slots[k]
+                p.d.rectangle([x, y + 50, x + w, y + 62], fill=yellow)
+                p.d.rectangle([x, y + 54, x + w, y + 58], fill=silver)
+    shoes(p, (20, 20, 22), HAND - 8)
+    return s.im, p.im
+
+
+def firebug():
+    """The Firebug (Cyrus Pyle, The Firebug's finale, 2026-11-24): a slick orange salesman's suit over a black
+    shirt, a flame-patterned tie, a FlameStop sprinkler badge, a sprinkler head spraying over little flames on
+    the back, orange trousers and shiny black shoes."""
+    s, p = T(), T()
+    orange, black = (235, 120, 30), (25, 25, 30)
+    top(s, orange)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 64, fy + 64), (fx + 84, fy)], fill=black)  # the shirt
+    s.d.polygon([(fx + 60, fy + 4), (fx + 68, fy + 4), (fx + 70, fy + 50), (fx + 64, fy + 58), (fx + 58, fy + 50)], fill=(250, 210, 40), outline=DARK)
+    for k in range(3):  # flames on the tie
+        y = fy + 14 + k * 12
+        s.d.polygon([(fx + 60, y + 8), (fx + 64, y), (fx + 68, y + 8)], fill=(220, 50, 30))
+    lapels(s, shade(orange, 0.8), 60, 22)
+    cx, cy = fx + 98, fy + 36  # the sprinkler badge
+    s.d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(60, 140, 230), outline=DARK)
+    s.d.rectangle([cx - 2, cy - 6, cx + 2, cy + 4], fill=WHITE)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 58, by + 14, bx + 70, by + 30], fill=(170, 175, 185), outline=DARK)  # the sprinkler head
+    s.d.ellipse([bx + 50, by + 28, bx + 78, by + 38], fill=(170, 175, 185), outline=DARK)
+    for k in range(7):  # the spray
+        ex = bx + 34 + k * 10
+        s.d.line([(bx + 64, by + 38), (ex, by + 62)], fill=(110, 180, 255), width=2)
+    for k in range(4):  # the little flames it puts out
+        x = bx + 30 + k * 20
+        s.d.polygon([(x, by + 84), (x + 6, by + 64), (x + 12, by + 84)], fill=(240, 90, 30), outline=DARK)
+        s.d.polygon([(x + 3, by + 84), (x + 6, by + 72), (x + 9, by + 84)], fill=(250, 210, 40))
+    legs(p, orange, HAND - 8)
+    shoes(p, (15, 15, 18), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3026,6 +3090,8 @@ PEOPLE = {
     "Odile": odile, "Forger": forger,
     # The Lost Letters (Old Town district chain, 2026-11-24): the postie and the Postmaster
     "Hattie": hattie, "Postmaster": postmaster,
+    # The Firebug (Downtown district chain, 2026-11-24): the firefighter and the Firebug
+    "Dex": dex, "Firebug": firebug,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3126,6 +3192,7 @@ PREVIEW = {
     "Coralie": (K[4], (50, 35, 25), "Hero"), "Angler": (K[2], BLACKH, "Sharp"),
     "Odile": (K[2], (60, 40, 30), "Hero"), "Forger": (K[1], BLACKH, "Sharp"),
     "Hattie": (K[3], (200, 90, 40), "Hero"), "Postmaster": (K[1], (110, 70, 40), "Sharp"),
+    "Dex": (K[4], (30, 25, 25), "Hero"), "Firebug": (K[1], (30, 25, 25), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3140,7 +3207,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]
