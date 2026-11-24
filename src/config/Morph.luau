@@ -122,7 +122,7 @@ return {
 			name = "Ramhorn",
 			move = "RamhornCharge",
 			basic = {
-				hits = { 1.4 },
+				hits = { 1.25 },
 				range = 11,
 				cone = 90,
 				cd = 0.75,
