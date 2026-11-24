@@ -114,6 +114,10 @@ local Input = {
 		situational = {
 			{ context = "on the ground near a throwable", button = "ButtonB", action = "Grab" },
 			{ context = "hands full", button = "ButtonR2", action = "Throw" },
+			-- (polish pass 12) X casts nothing with the hands full, so it sets down anywhere (B only on the ground)
+			{ context = "hands full", button = "ButtonX", action = "SetDown" },
+			-- (polish pass 12) beside a Downed hero: X revives (B on PC, the REVIVE button on touch)
+			{ context = "beside a Downed hero", button = "ButtonX", action = "Revive" },
 			-- (a Rogue sneaking: L3 held cloaks when ready; the hint the stealth HUD shows)
 			{
 				context = "sneaking as a Rogue",
@@ -206,6 +210,10 @@ local Input = {
 	-- the right stick's camera speed on top of Roblox's own (Settings "padSens", 50 to 200%): the extra turn is
 	-- (speed x friction - 1) x these radians a second at full push; under `dead` the stick does nothing
 	camera = { yaw = 4.2, pitch = 2.6, dead = 0.15, maxPitch = 80 },
+	-- (polish pass 12) the player counts as turning the camera for `recent` s after a finger drags the open screen, a
+	-- held skill's aim drag moves, the right stick moves past `camera.dead` or the right mouse button drags
+	-- (InputController.looking): the soft lock's camera ease waits for it (Config.Combat.lock.soft.camIdle after)
+	look = { recent = 0.15 },
 }
 
 return Input

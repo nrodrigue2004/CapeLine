@@ -1898,6 +1898,7 @@ end
 type Hold = { action: string, id: string, t0: number, charge: boolean, posed: boolean, full: boolean }
 local HOLD_BREAKS = { "stun", "knockup", "float" } -- what drops a hold (CombatClient.fire refuses these too)
 local holding: Hold? = nil
+local waiting: { action: string, id: string }? = nil -- (polish pass 12) a skill key held while it cools down
 
 releaseHold = function()
 	local h = holding
@@ -1934,6 +1935,14 @@ startHold = function(action: string, id: string)
 		CombatClient.fire(id)
 		return
 	end
+	-- (polish pass 12) a skill still cooling down shows no aim and starts no charge, pose or slow: it went off on
+	-- nothing at the release (a phone player saw the aim and slowed down for a skill the button showed was not ready).
+	-- Pressed within charge.early s of ready, it holds as before; still held when it gets there, the hold starts then.
+	if Cooldowns.left(book, id, os.clock()) > (C.charge.early or 0) then
+		waiting = { action = action, id = id }
+		return
+	end
+	waiting = nil
 	if holding then
 		releaseHold() -- a second key: the first one goes off
 	end
@@ -1948,6 +1957,15 @@ startHold = function(action: string, id: string)
 end
 
 updateHold = function()
+	local w = waiting
+	if w and not holding then
+		if not InputController.isDown(w.action) or not slotOf(w.id) then
+			waiting = nil
+		elseif Cooldowns.left(book, w.id, os.clock()) <= (C.charge.early or 0) then
+			waiting = nil
+			startHold(w.action, w.id)
+		end
+	end
 	local h = holding
 	if not h then
 		return
@@ -2028,6 +2046,7 @@ end
 function CombatClient.dropHold()
 	local h = holding
 	holding = nil
+	waiting = nil
 	AimPreview.hide()
 	MoveController.setScale("charge", nil)
 	if h and h.posed then
@@ -2151,6 +2170,7 @@ function CombatClient.init()
 	player.CharacterAdded:Connect(function()
 		stopSweep(false)
 		holding = nil
+		waiting = nil
 		AimPreview.hide()
 		MoveController.setScale("charge", nil)
 		Cooldowns.clear(book)

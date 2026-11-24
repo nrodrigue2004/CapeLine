@@ -33,6 +33,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("Signal"))
 local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
+local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
 
 local InputController = {}
 
@@ -82,6 +83,23 @@ function InputController.inMenu(): boolean
 	end
 	GuiService.SelectedObject = nil -- not under any screen (destroyed)
 	return false
+end
+
+-- (polish pass 12) Is the player turning the camera themselves right now: a finger dragging the screen (not a HUD
+-- button or the move stick), a held skill's aim drag, the right stick past its dead zone, or the right mouse button
+-- dragging? The soft lock's camera ease waits for this to stop (it read only how far the camera turned in a frame, so a
+-- slow thumb or stick turn under 0.3 degrees a frame counted as no turn and the ease pulled against it)
+local lookAt = -math.huge
+local camTouches: { [InputObject]: boolean } = {}
+local function looked()
+	lookAt = os.clock()
+end
+function InputController.looking(): boolean
+	if os.clock() - lookAt < Config.Input.look.recent then
+		return true
+	end
+	return InputController.device == "gamepad"
+		and InputController.padLook.Magnitude >= Config.Input.camera.dead
 end
 
 -- Is VIEW held for the quick layer?
@@ -494,15 +512,25 @@ local function applyAimDrag()
 	cam.CFrame = cf
 end
 
--- Where the player is aiming: the mouse on PC, the screen centre on touch and gamepad
+-- Where the player is aiming: the mouse on PC, the crosshair on touch and gamepad. (polish pass 12) The crosshair
+-- is drawn in the HUD's safe area (under Roblox's top bar), so the ray goes through its real centre (Hud sets
+-- InputController.crosshair; GUI space is ScreenPointToRay's), else through TouchLayout.aimPoint's same spot.
+InputController.crosshair = nil :: GuiObject?
 function InputController.aimRay(): Ray
 	local cam = Workspace.CurrentCamera
 	if InputController.device == "mouse" then
 		local m = UserInputService:GetMouseLocation()
 		return cam:ViewportPointToRay(m.X, m.Y)
 	end
+	local c = InputController.crosshair
+	if c and c.Parent and c.AbsoluteSize.X > 0 then
+		local p = c.AbsolutePosition + c.AbsoluteSize / 2
+		return cam:ScreenPointToRay(p.X, p.Y)
+	end
 	local v = cam.ViewportSize
-	return cam:ViewportPointToRay(v.X / 2, v.Y * 0.45)
+	local inset = GuiService:GetGuiInset()
+	local x, y = TouchLayout.aimPoint(Config, v.X, v.Y, inset.Y)
+	return cam:ViewportPointToRay(x, y)
 end
 
 -- A pad button going down, before the play layer reads it: the quick layer (VIEW held) and the menu layer (a
@@ -581,6 +609,13 @@ function InputController.init()
 				and inStickZone(p)
 			then
 				stick.id, stick.origin, stick.vec = input, p, Vector2.zero
+			elseif not processed and InputController.stickMode == "default" then
+				-- a finger on the open screen outside Roblox's move stick turns the camera (InputController.looking)
+				local v = Workspace.CurrentCamera.ViewportSize
+				local zone = TouchLayout.stickZone(v.X, v.Y, "default")
+				if not (p.X < zone.x + zone.w and p.Y >= zone.y) then
+					camTouches[input] = true
+				end
 			end
 			return -- touch actions come from the Hud buttons
 		elseif t == Enum.UserInputType.Gamepad1 then
@@ -639,6 +674,9 @@ function InputController.init()
 	UserInputService.InputChanged:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Thumbstick2 then
 			InputController.padLook = Vector2.new(input.Position.X, input.Position.Y)
+			if InputController.padLook.Magnitude >= Config.Input.camera.dead then
+				looked()
+			end
 			-- a sideways flick of the right stick (LockClient cycles the lock with it)
 			local x = input.Position.X
 			local L = Config.Combat.lock.hard
@@ -653,6 +691,15 @@ function InputController.init()
 			end
 			return
 		end
+		if
+			camTouches[input]
+			or (
+				input.UserInputType == Enum.UserInputType.MouseMovement
+				and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+			)
+		then
+			looked()
+		end
 		local hold = touchHolds[input]
 		if hold then
 			local p = Vector2.new(input.Position.X, input.Position.Y)
@@ -661,6 +708,9 @@ function InputController.init()
 				local A = Config.Ui.phone.aimDrag
 				aimYaw += d.X * A.yaw
 				aimPitch += d.Y * A.pitch
+				if d.Magnitude > 0 then
+					looked()
+				end
 			end
 			hold.last = p
 		end
@@ -676,6 +726,7 @@ function InputController.init()
 		if input.UserInputType == Enum.UserInputType.Gamepad1 and InputController.padEnded(input.KeyCode) then
 			return
 		end
+		camTouches[input] = nil
 		local hold = touchHolds[input]
 		if hold then
 			touchHolds[input] = nil
@@ -744,6 +795,15 @@ function InputController.init()
 		table.clear(quickDown)
 		table.clear(touchHolds)
 		table.clear(mouseHolds)
+		-- (polish pass 12) and the stick clicks' tap-or-hold, the right-side touch stick and the right stick: a pad or
+		-- finger held as the app lost focus left L3 or R3 counting as held (the next tap did nothing, or swapped and
+		-- sneaked at once) and the one-hand stick pushing the hero on
+		r3Down, r3Gadget, l3Down, l3Sneak = false, false, false, false
+		r3At, l3At = 0, 0
+		stick.id, stick.vec = nil, Vector2.zero
+		InputController.padLook = Vector2.zero
+		flickOut = false
+		table.clear(camTouches)
 		for action in down do
 			InputController.set(action, false)
 		end

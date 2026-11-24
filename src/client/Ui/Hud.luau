@@ -66,7 +66,6 @@ local buttons: { [string]: Entry } = {}
 local statusCard: Frame
 -- the buttons a held touch aims with (drag to turn the camera)
 local AIMS = { Basic = true, Skill1 = true, Skill2 = true, Skill3 = true, Skill4 = true, Super = true }
-local holdStart: { [string]: number } = {} -- when each held skill went down (the charge ring)
 local shieldFill: Frame
 local meterFill: Frame
 local meterText: TextLabel
@@ -409,7 +408,7 @@ local function buildCrosshair()
 	crosshair = Instance.new("Frame")
 	crosshair.Name = "Crosshair"
 	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
-	crosshair.Position = UDim2.fromScale(0.5, 0.45)
+	crosshair.Position = UDim2.fromScale(0.5, U.aimY or 0.45)
 	crosshair.Size = UDim2.fromOffset(14, 14)
 	crosshair.BackgroundTransparency = 1
 	local ring = Instance.new("UIStroke")
@@ -421,6 +420,7 @@ local function buildCrosshair()
 	local scale = Instance.new("UIScale")
 	scale.Parent = crosshair
 	crosshair.Parent = gui
+	InputController.crosshair = crosshair -- (polish pass 12) touch and pad casts go through its real centre
 end
 
 -- Stamina ring: 24 dots around the Boost button
@@ -980,7 +980,10 @@ local function drawStick()
 	local origin, vec = InputController.stickState()
 	stickRing.Visible = origin ~= nil
 	if origin then
-		stickRing.Position = UDim2.fromOffset(origin.X, origin.Y)
+		-- (polish pass 12) the touch is in screen space; the HUD sits inside the notch insets (CoreUISafeInsets), so
+		-- the ring is drawn at the touch less the HUD's own offset (it sat a notch's width, 47 px, off the thumb)
+		local at = origin - gui.AbsolutePosition
+		stickRing.Position = UDim2.fromOffset(at.X, at.Y)
 		stickKnob.Position = UDim2.new(0.5 + vec.X * 0.5, 0, 0.5 + vec.Y * 0.5, 0)
 	end
 end
@@ -1036,9 +1039,7 @@ function Hud.init()
 		applyDevice(InputController.device)
 	end)
 	InputController.Pressed:Connect(function(action)
-		if AIMS[action] then
-			holdStart[action] = os.clock()
-		elseif action == "Menu" then
+		if action == "Menu" then
 			-- gamepad Select: into the top row (and its drawer) for the D-pad, or back out
 			local modal = Kit.modalButton() -- the main menu or the creator is up: Select goes into it
 			if GuiService.SelectedObject and not modal then
@@ -1052,9 +1053,6 @@ function Hud.init()
 				GuiService.SelectedObject = Kit.dockSelect()
 			end
 		end
-	end)
-	InputController.Released:Connect(function(action)
-		holdStart[action] = nil
 	end)
 	State.Changed:Connect(refreshInfo)
 	State.StatusChanged:Connect(refreshBuffs)
@@ -1150,14 +1148,12 @@ function Hud.init()
 				-- whole seconds left, shown from 1 s up (a basic's short cooldown stays a sweep)
 				local left = if f > 0 then CombatClient.cooldownLeft(id) else 0
 				entry.cooldown.Text = if left >= 1 then tostring(math.ceil(left)) else ""
-				-- the charge ring while held (chargeable damaging skills only)
-				local held = holdStart[action]
+				-- the charge ring while held (chargeable damaging skills only). (polish pass 12) It is the real hold's
+				-- level (CombatClient.holdState): a charge-up power fills over its own charge.max (the ring went white at
+				-- the plain 1.2 s while the power still charged), and a key held on a cooldown charges nothing
 				local row = A[id]
-				local level = if held
-						and row
-						and ChargeRules.chargeable(row)
-					then ChargeRules.level(Config.Combat, os.clock() - held)
-					else 0
+				local heldNow, heldLevel = CombatClient.holdState()
+				local level = if heldNow == id and row and ChargeRules.chargeable(row) then heldLevel else 0
 				entry.charge.Enabled = level > 0
 				entry.charge.Thickness = 2 + 4 * level
 				entry.charge.Color = if level >= 1 then Color3.new(1, 1, 1) else Kit.color.gold

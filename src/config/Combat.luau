@@ -135,6 +135,7 @@ return {
 		size = 0.15,
 		maxHold = 4,
 		leeway = 0.15,
+		early = 0.35, -- (polish pass 12) a skill held this close to ready still aims and charges; more, the press waits
 		powerSlow = 0.6,
 		-- the charge look (Fx.ChargeFx, 2026-11-20): the path's motes every `slow` s at the start down to every
 		-- `fast` s when full (the first after `first` s), and the full charge's shock ring radius
