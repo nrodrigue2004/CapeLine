@@ -4110,3 +4110,27 @@ Polish pass 14 (2026-11-24, balance and feel of the weapons and gear; notes/Poli
 2256. RANKS: rank a changed weapon move 2 to 5 in POWERS: the damage on the card matches the hit numbers.
 2257. PVP: the Crater with Trick Cards, Trident and a Tower Shield at level 40: no weapon wins every duel (PvP compresses stats; this pass moved PvE numbers).
 2258. EXOTIC OWNERS: an account that bought an Exotic before this pass keeps it, its look and its Mastery.
+
+## Polish pass 15
+
+Polish pass 15 (2026-11-24, missions glitches: leaving, Downed, travel and carry mid-step; notes/Polish Pass.md "Fifteenth pass"). Use two clients in a squad unless a check says solo.
+2270. CARRY INTO A MISSION: hold a car (or a prop, or a grabbed robot) and start a mission: it is set down where you stood, not carried into the pocket.
+2271. CARRY INTO THE HQ: hold a citizen and go to the HQ: the citizen is set down and can be picked up again.
+2272. CARRY ON LEAVE: carry a mission citizen and press LEAVE: you arrive home empty-handed.
+2273. CHOICE AND LEAVE: at a choice card, the asked player leaves the game: the card goes to the other member and the mission goes on.
+2274. LEADER DROPS IN THE FADE: the leader quits during the mission's fade-in: the other member arrives in the pocket and the first step starts.
+2275. DOWNED ON LEAVE: get Downed in a mission, then the run ends (or press LEAVE): you arrive home standing.
+2276. DEFEATED IN THE POCKET: be defeated (GIVE UP) in a mission, then the run ends: you respawn near where the mission started, not somewhere odd on the map.
+2277. BOSS TIMER AFTER A MISSION: finish a mission: the radar's boss timer shows straight away.
+2278. NEMESIS AND TRAVEL: with a nemesis due, fast travel: no ambush starts mid-flight.
+2279. NEMESIS AND A MISSION: let an ambush start, then enter a mission: the robots are gone when you come back.
+2280. NEMESIS SPOT: near the Crater or a safehouse, an ambush starts outside them.
+2281. FLY OVER THE CRATER: fast travel over the Crater and a control ring: no PvP flag prompt, no ring progress.
+2282. UNDERWATER COMMUTER: carry a commuter and start a mission or go to the HQ: the commuter is let go.
+2283. SLOT SWITCH: take a contract, switch hero slot: the old contract's sites are gone.
+2284. EVENT RING IN FLIGHT: fast travel over an event's hold ring: it does not fill.
+2285. DEFEATED IN FLIGHT: get defeated mid fast travel (a test command): the travel screen closes and you respawn normally.
+2286. TASK FORCE FULL: with more lobby members than the run takes, those left out get a "busy" toast.
+2287. YOUR DOUBLE: start Your Double and leave the game before hitting the twin: the event ends for the others.
+2288. CAMERA BEAT: press skill keys during a mission camera beat: nothing casts.
+2289. HANDS FULL: carry a citizen and try to grab a block; hold a block and try to rescue: both say your hands are full; radio lines stop when a mission ends.
