@@ -605,12 +605,17 @@ local function breakUp(rec: Rec, part: BasePart): { BasePart }
 end
 
 -- A piece knocked out: it flies off as loose physics debris (within the debris budget, else it just goes)
-local function knockOut(rec: Rec, part: BasePart, from: Vector3?)
+-- (polish pass 11) a piece's crack marks go with it when it is knocked out or falls (never left in the air)
+local function uncrack(part: BasePart)
 	for _, ch in part:GetChildren() do
 		if ch.Name == "Crack" then
-			ch:Destroy() -- (polish pass 11) its crack goes with it
+			ch:Destroy()
 		end
 	end
+end
+
+local function knockOut(rec: Rec, part: BasePart, from: Vector3?)
+	uncrack(part)
 	if DebrisBudget.lease(1, D.structure.debrisLife) == 0 then
 		part:Destroy()
 		return
@@ -942,6 +947,7 @@ local function apply(id: number, live: boolean, fresh: { [number]: number }?)
 						(own :: Model).Parent = folder
 					end
 					part.Parent = own
+					uncrack(part)
 					table.insert(dropping, { part = part, piece = grid.pieces[i] })
 				end
 			end
@@ -995,6 +1001,7 @@ local function apply(id: number, live: boolean, fresh: { [number]: number }?)
 	local grid = gridOf(rec)
 	local list = {}
 	for i, p in parts do
+		uncrack(p)
 		table.insert(list, { part = p, piece = grid.pieces[i] })
 	end
 	pancake(rec, list, nil)

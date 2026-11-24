@@ -568,14 +568,29 @@ function BuildingState.abilityStruct(cfg: any, eff: any): number
 	if eff.slot == "super" then
 		-- supers do crazy destruction (nate 2026-11-21): their own number or superStruct, x superStructMult
 		return math.floor((eff.structDmg or cfg.superStruct) * charge * (cfg.superStructMult or 1))
-	elseif eff.structDmg then
-		return math.floor(eff.structDmg * charge)
-	elseif (eff.coeff or 0) > 0 and not eff.allyHeal then
+	end
+	local floor = 0
+	if (eff.coeff or 0) > 0 and not eff.allyHeal then
 		local base = cfg.slotStruct[eff.slot] or 0
 		local per = cfg.structPerCoeff and cfg.structPerCoeff[eff.slot]
-		return if per then math.max(base, math.floor(per * eff.coeff)) else base
+		floor = if per then math.max(base, math.floor(per * eff.coeff)) else base
 	end
-	return 0
+	if eff.structDmg then
+		-- (polish pass 11, 2026-11-24) a row's own number never breaks less than its slot and damage would (Ki Blast at
+		-- coeff 2.0 had 600 where a plain 2.0 skill breaks 1,300; Shockwave Stomp 600, the war hammer's slam 600)
+		return math.max(math.floor(eff.structDmg * charge), floor)
+	end
+	return floor
+end
+
+-- (polish pass 11, 2026-11-24) the blast radius where a cast lands: the plan's or the row's radius, else 12; never under
+-- cfg.blastMin[slot] for a skill or super, since a bolt's `radius` is how fat its aim is (3 to 5 studs), so its blast
+-- reached only the one wall panel it touched and the rest of its structure damage was lost (Structure.blast takes the
+-- nearest pieces inside the radius)
+function BuildingState.blastRadius(cfg: any, eff: any, planRadius: number?): number
+	local r = planRadius or eff.radius or 12
+	local m = cfg.blastMin and cfg.blastMin[eff.slot]
+	return if m then math.max(r, m) else r
 end
 
 -- (polish pass 11, 2026-11-24) the structure damage one breaking tick of a field or channel does: share of the move's
@@ -666,6 +681,34 @@ function BuildingState.notice(cfg: any, times: any, x: number, z: number, now: n
 		times.cells[key] = cell
 	end
 	return true
+end
+
+-- (polish pass 11, 2026-11-24) a line's cast broke only where it ended (Heaven Splitter, High Noon, Tsunami, Mud Wave
+-- cut a 60-stud street and left all of it whole but its last wall): spots along the line from (ox, oy, oz) to where it
+-- lands (ax, ay, az), every cfg.lineBreak.step studs from step on, short of the end by step / 2, at most .max
+function BuildingState.lineSpots(
+	cfg: any,
+	ox: number,
+	oy: number,
+	oz: number,
+	ax: number,
+	ay: number,
+	az: number
+): { { number } }
+	local L = cfg.lineBreak
+	local out = {}
+	if not L then
+		return out
+	end
+	local dx, dy, dz = ax - ox, ay - oy, az - oz
+	local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local d = L.step
+	while d <= len - L.step / 2 and #out < L.max do
+		local t = d / len
+		table.insert(out, { ox + dx * t, oy + dy * t, oz + dz * t })
+		d += L.step
+	end
+	return out
 end
 
 -- Shapes whose cast hits buildings where it lands (leaps and throws hit when they land, CombatService). The

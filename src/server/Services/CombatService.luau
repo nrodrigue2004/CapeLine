@@ -555,7 +555,9 @@ local function tickBreak(hero: any, eff: any, holder: any, at: Vector3, radius: 
 	end
 	local dmg = BuildingState.tickStruct(DS, eff)
 	if dmg > 0 then
-		structural({ structDmg = dmg, slot = eff.slot }, at, math.max(4, radius * TS.radius), 2, hero)
+		-- (a super's ticks break as a skill's: its cast and end blasts carry its x3)
+		local slot = if eff.slot == "super" then "skill" else eff.slot
+		structural({ structDmg = dmg, slot = slot }, at, math.max(4, radius * TS.radius), 2, hero)
 	end
 end
 
@@ -1934,7 +1936,25 @@ local function resolve(
 			if not plan.cx then
 				at = landPoint(origin, wallPoint(origin, at))
 			end
-			structural(eff, at, plan.radius or eff.radius or 12, if plan.shape == "nova" then 1 else 2, hero)
+			structural(
+				eff,
+				at,
+				BuildingState.blastRadius(DS, eff, plan.radius),
+				if plan.shape == "nova" then 1 else 2,
+				hero
+			)
+			local LB = DS.lineBreak
+			if plan.shape == "line" and LB and eff.slot ~= "basic" then
+				-- (polish pass 11) a line breaks along its way too (the street and walls beside it), not only its end
+				local share = { structDmg = math.floor(structOf(eff) * LB.share), slot = "skill" }
+				if eff.slot == "super" then
+					share.slot = "super"
+					share.structDmg = math.floor((eff.structDmg or DS.superStruct) * LB.share)
+				end
+				for _, p in BuildingState.lineSpots(DS, origin.X, origin.Y, origin.Z, at.X, at.Y, at.Z) do
+					structural(share, Vector3.new(p[1], p[2], p[3]), LB.radius, 2, hero)
+				end
+			end
 		end
 	end
 	-- Epic set 4-piece changes on novas: Rimeguard ally shields, Ironclad shockwave field

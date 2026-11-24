@@ -68,6 +68,12 @@ return {
 	-- hit adds up (2 knock a piece out since fix-destroy), a skill knocks out at least one piece. Basics only reach 5 studs.
 	slotStruct = { basic = 200, skill = 700 },
 	basicStructRadius = 5,
+	-- (polish pass 11, 2026-11-24) the smallest blast a skill's or super's cast breaks within where it lands, studs (a
+	-- bolt's own radius is its aim's width; BuildingState.blastRadius)
+	blastMin = { skill = 7, super = 10 },
+	-- (polish pass 11) a skill's or super's line also breaks along its way: a spot every `step` studs (at most `max`),
+	-- each `share` of its structure damage within `radius` studs (BuildingState.lineSpots)
+	lineBreak = { step = 16, max = 4, share = 0.4, radius = 6 },
 	-- list-combat (2026-11-20): the slot default above is a floor; a move breaks structPerCoeff x its damage
 	-- coefficient (a 1.0 combo finisher knocks a piece out, a 1.6 skill two to three, a charged one more), a charge
 	-- adds chargeStruct x its level to a row's own structDmg and supers, and a slash or missed shot blasts the first
@@ -171,7 +177,7 @@ return {
 		expose = { Grass = "Ground", LeafyGrass = "Mud", Pavement = "Ground", Concrete = "Ground" },
 		life = 180,
 		heal = 45,
-		perSecond = 5,
+		perSecond = 8, -- (polish pass 11, 2026-11-24: 5 -> 8: a line super digs along its way; maxLive, slab and part caps unchanged)
 		cell = 40,
 		perCell = 5, -- (2026-11-23: 3 -> 5, a fight in one spot keeps digging)
 		maxLive = 64,
@@ -245,7 +251,7 @@ return {
 			dent = 450,
 			-- (polish pass 11) a dent digs Terrain from dig studs (was 3.5: no dent under 600 ever got there), as a bowl of
 			-- at least terrainMin (on the voxel grid a 2-stud dent carved nothing)
-			dig = 2.5,
+			dig = 2.2,
 			terrainMin = { r = 4.5, depth = 3 },
 			depth = 0.45,
 			soft = 0.35,
