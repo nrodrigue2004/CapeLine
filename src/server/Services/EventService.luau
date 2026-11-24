@@ -1162,9 +1162,12 @@ local function stepEvent(ev: Live, now: number, dt: number)
 		-- the marker and the help radius follow the twin; a twin removed some other way ends it. A beaten
 		-- twin whose Killed has not fired yet is dying, not gone: that one is a win (2026-11-18 fix)
 		local e = EnemyService.get(ev.twin)
-		if e and e.alive then
+		-- (polish pass 15) its hero left the server before anyone touched it: a copy wearing a gone player's face
+		-- roamed the street for the rest of its 180 s (it slips away now; a fight already on it plays out)
+		local orphan = ev.target ~= nil and not ev.target.Parent and e ~= nil and e.health >= e.maxHealth
+		if e and e.alive and not orphan then
 			ev.pos = Vector3.new(e.x, e.y, e.z)
-		elseif EnemyService.gone(ev.twin) then
+		elseif orphan or EnemyService.gone(ev.twin) then
 			finish(ev, false)
 			return
 		end

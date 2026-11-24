@@ -174,12 +174,20 @@ end
 ---------------------------------------------------------------------------
 
 local stageKey: string? = nil
+local inRun = false
 local function onMission()
 	local m = StoryClient.mission
-	if (m.num or 0) == 0 or m.done or m.kind == "wait" then
-		if (m.num or 0) == 0 and stageKey then
+	if (m.num or 0) == 0 then
+		-- (polish pass 15) home from a run: its stage lines still queued go, whatever the last packet was (after the
+		-- result's `done` or a side's `wait` the key was already cleared, so the lines played on in the city)
+		if inRun then
 			GuideHud.cancel("stage")
 		end
+		inRun, stageKey = false, nil
+		return
+	end
+	inRun = true
+	if m.done or m.kind == "wait" then
 		stageKey = nil
 		return
 	end

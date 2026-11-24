@@ -41,6 +41,7 @@ local MissionRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
+local SafehouseService = require(script.Parent.SafehouseService)
 
 local SiteKit = {}
 
@@ -146,7 +147,9 @@ end
 function SiteKit.heroesIn(pos: Vector3, r: number, phase: number?): { any }
 	local out = {}
 	for _, h in HeroService.all() do
-		local p = h.alive and PhaseRules.sees(phase, h.phase) and HeroService.position(h)
+		-- (polish pass 15) never a hero on a fast travel's flight: one flying over an event's ring or generators held it
+		-- for the 3 s and was paid as a helper at its end
+		local p = h.alive and not h.traveling and PhaseRules.sees(phase, h.phase) and HeroService.position(h)
 		if p and (p - pos).Magnitude <= r then
 			table.insert(out, h)
 		end
@@ -388,7 +391,8 @@ function SiteKit.citizen(
 	prompt.Triggered:Connect(function(player)
 		local hero = HeroService.get(player)
 		local hrp = hero and HeroService.rootPart(hero)
-		if not hero or not hrp or not hero.alive or c.state ~= "stuck" or carried[hero.id] then
+		-- (polish pass 15) not with a car, a prop or a robot in their hands (ThrowService's hero.carry)
+		if not hero or not hrp or not hero.alive or c.state ~= "stuck" or carried[hero.id] or hero.carry then
 			return
 		end
 		if opts.who and not opts.who(hero) then
@@ -790,6 +794,17 @@ function SiteKit.init()
 	Players.PlayerRemoving:Connect(function(player)
 		local hero = HeroService.get(player)
 		local c = hero and carried[hero.id]
+		if c then
+			setDown(c, c.home)
+			c.state = "stuck"
+			c.prompt.Enabled = true
+		end
+	end)
+	-- (polish pass 15) a server move (into a mission pocket or back, the HQ) sets a carried citizen down where they were
+	-- found: one went into the pocket on a hero's back, or a mission's own citizen home with a member who pressed
+	-- LEAVE (the carry step was left one short)
+	SafehouseService.Moving:Connect(function(hero: any)
+		local c = carried[hero.id]
 		if c then
 			setDown(c, c.home)
 			c.state = "stuck"

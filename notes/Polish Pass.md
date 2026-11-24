@@ -673,3 +673,41 @@ mostly Telekinesis, Savage Frenzy and Burn Bright replacing a utility skill; the
 pick almost everywhere. A cap per borrow (e.g. borrowed skills at x0.8) would be a design change. The sold weapons
 come down (Trick Cards about 20%, War Fan, Rope Dart and Chain Whip 5-12%): players who bought them may notice;
 nate may want a patch note.
+
+## Fifteenth pass (2026-11-24)
+
+Why: nate, "missions glitchy". A hunt for crashes, soft-locks and edge cases in the missions lane: a hero leaving,
+dying, Downed, respawning, rejoining, switching slots, fast travelling or disconnecting in the middle of a step.
+nate cannot read logs, so every case must end in a clear state (home, standing, a toast), never in silence. Each
+problem was reproduced first on the real MissionService through the missions walker (`tests/missions_walk_test.luau`,
+new stub fields only) or as a pure rule; the pass 15 tests fail 8 checks on the base code. No new feature, save
+version or title bit. Tests in `tests/polish_pass15_test.luau` (`ONLY="Polish pass 15"`). Studio checks 2270-2289.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | A carried car, prop or held robot rode along into a mission pocket or the HQ on a server move | `SafehouseService.Moving` fires before every server move; ThrowService sets the carry down |
+| 2 | A carried citizen went into the pocket too (or a mission citizen was sent home in the arms on LEAVE) | SiteKit sets a carried citizen down on Moving, prompt back on |
+| 3 | A choice card stayed asked of a member who left the run (the vote waited on them) | releaseMember cancels the leaver's ask (`StoryService.cancelAsk`) |
+| 4 | The leader dropping during the fade-in left the party in a pocket with no step | the travel callback starts the stage when the run is still the pocket's, not only the leader's |
+| 5 | A member Downed when the run sent them home arrived still Downed | releaseMember stands them up (`DeathService.standUp`) |
+| 6 | A member defeated in the pocket respawned at the pocket's map spot | `SafehouseService.backHome` moves the respawn to the run's entry |
+| 7 | A member going home had a blank boss timer on the radar | releaseMember sends the real BossState (`BossService.packet`) |
+| 8 | A nemesis ambush could start mid fast travel | `NemesisMath.When.traveling`, refused as "place" |
+| 9 | The ambush robots stood 150 s when their owner entered a mission or the HQ | `NemesisMath.ownerAway` ends the encounter ("leave") |
+| 10 | A fast-travel flight over the Crater or a control ring counted as being there | FlagService skips travelling heroes |
+| 11 | An underwater commuter stayed carried into a scene | UnderwaterService lets go when `hero.scene` is set |
+| 12 | A slot switch or retire left the old hero's contract sites in the world | the Loaded handler tears down the old list first |
+| 13 | An event ring was held (and paid) by a hero flying over it | `SiteKit.heroesIn` skips travelling heroes |
+| 14 | Defeated mid-flight left the travel screen up and the trip's after() never ran | BeaconService sends FastTravelDone and after(false) |
+| 15 | Task force lobby members left out of a full run heard nothing | a missionRefused toast (busy) |
+| 16 | Your Double's twin stayed when its hero left (the event never ended) | an orphaned, untouched twin ends the event |
+| 17 | Skills could be cast during a mission camera beat | CombatClient refuses while a mission beat holds the camera |
+| 18 | A hero could grab a block while carrying a citizen, or rescue while holding something | both refused ("hands") |
+| 19 | The ambush could drop robots into a PvP zone or a safehouse | `NemesisMath.ambushSpot` tries 8 directions, skipping blocked spots |
+| 20 | Stage radio lines kept playing after the run ended at home | GuideClient cancels on num 0 whatever the last packet was |
+
+For Lane B (not changed): `SiteKit.heroesIn` now skips travelling heroes for side quest rings too (benign: a ring
+cannot be held from the air). Seen and left: a stale other-side incident marker after a slot or side switch;
+PhotoMode can freeze a held key (Lane B). For nate (design): an ally Downed ends the owner's nemesis encounter; world
+boss rewards still go to a hero who left for a pocket mid-fight; a task force custom entry does not check inCombat,
+so a channel carries into the pocket; a Downed hero who falls out of the world is not caught.

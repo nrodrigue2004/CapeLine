@@ -2484,6 +2484,16 @@ local function releaseMember(run: Run, player: Player)
 			end
 		end
 	end
+	-- (polish pass 15) a choice card this member was asked goes with them: the side's next member is asked
+	-- (tickChoice), and the card no longer sits on the leaver's screen back in the city
+	for _, tr in run.tracks do
+		if tr.lead == player and tr.st and tr.st.kind == "choice" and not tr.done then
+			tr.asked = false
+			if player.Parent then
+				StoryService.cancelAsk(player)
+			end
+		end
+	end
 	local side = run.sides[player]
 	run.sides[player] = nil
 	local t = side and run.tracks[side]
@@ -2494,9 +2504,21 @@ local function releaseMember(run: Run, player: Player)
 	player:SetAttribute("Mission", nil)
 	rescale(run)
 	lastSent[player] = nil -- (polish pass 5) the next run's first state always goes
+	if hero and player.Parent then
+		-- (polish pass 15) the fight that Downed them stays in the pocket: a member Downed as the run ended (a win, the
+		-- leader leaving) went home kneeling and was Defeated in the street 10 s later; one defeated in the pocket and
+		-- sent home before the respawn came back at the safehouse nearest the pocket's map spot, not where they came in
+		if hero.downed then
+			DeathService.standUp(hero)
+		elseif not hero.alive then
+			SafehouseService.backHome(hero, (run.entries[player] or run.entry).Position)
+		end
+	end
 	if player.Parent then
 		Net.fire("MissionState", player, { num = 0 })
-		Net.fire("BossState", player, { state = BossService.STATE.idle, at = 0 })
+		-- (polish pass 15) the city's real boss state: the pocket's idle packet (at 0) blanked the radar's "boss in"
+		-- timer, or a live world boss fight's bar, until the next landing's banner
+		Net.fire("BossState", player, BossService.packet())
 	end
 end
 
@@ -2815,7 +2837,9 @@ local function begin(
 			spot,
 			if p == player
 				then function()
-					if runs[player] == run then
+					-- (polish pass 15) whoever leads by then: a leader who dropped during the fade-in (passLead, a task
+					-- force's next leader) left the party in a pocket with no step at all until the abandon timer
+					if not run.done and busy[run.pocket] == run and next(run.tracks) == nil then
 						startStage(run)
 						sendState(run)
 					end

@@ -1179,6 +1179,11 @@ function ContractService.init()
 			local r = newRun(saved)
 			table.insert(list, r)
 		end
+		-- (polish pass 15) a slot switch or a retire loads the profile again: the old character's live contract sites
+		-- (their tagged robots, which never despawn, props and markers) were left standing in the street for good
+		for _, r in runs[player] or {} do
+			teardown(r)
+		end
 		runs[player] = list
 		-- build once the hero is in the world
 		task.delay(3, function()
