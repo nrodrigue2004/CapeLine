@@ -1656,3 +1656,46 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #9): Config.Abilities WildMend.cd 20 -> 28 (Beast health over the Powerhouse band (nate's 6% x 5 heal kept, cast less often); Primal Roar under every Beast pick; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #11): Config.Morph forms.ramhorn.basic.hits[1] 1.4 -> 1.25 (the Ramhorn's gore out-hit Morph's own skills; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13: the power path balance band (tests/balance_sim.luau + tests/polish_pass13_test.luau) pins every path at levels 5, 15, 25 and 40 inside its role's band (notes/Polish Pass.md "Thirteenth pass"); weapons, Robux items, gear sets and borrow caps unchanged (left for nate).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Card Flick.coeff 0.42 -> 0.34 (Trick Cards (Robux) the strongest weapon: single 1.24-1.31 of the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Fanned Deal.coeff 1.3 -> 1.2 (Trick Cards (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Sticky Aces.delayCoeff 1.6 -> 1.2 (Trick Cards (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Card Wall.coeff 1.6 -> 1.5 (Trick Cards (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Card Storm.coeff 0.5 -> 0.3 (Card Storm out-hit every other weapon's V; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #1): Config.Weapons Trick Cards Card Storm.endCoeff 1.4 -> 1.0 (Card Storm out-hit every other weapon's V; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #2): Config.Weapons War Fan Fan Strikes.coeff and hits 0.55 (0.55, 0.55, 0.65, 1) -> 0.48 (0.48, 0.48, 0.57, 0.88) (War Fan (Robux) over the earned median, 1.04 with M1 and Z only; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #2): Config.Weapons War Fan Wind Slash.coeff 1.6 -> 1.3 (War Fan (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #2): Config.Weapons War Fan Gust.coeff 1.4 -> 1.3 (War Fan (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #2): Config.Weapons War Fan Typhoon.coeff 0.55 -> 0.45 (War Fan (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #3): Config.Weapons Rope Dart Dart Spin.coeff and hits 0.55 (0.55, 0.55, 0.65, 1) -> 0.42 (0.42, 0.42, 0.49, 0.77) (Rope Dart (Robux) over the median, 1.39 crowd with M1 and Z only; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #3): Config.Weapons Rope Dart Wrap and Pull.coeff 1.3 -> 1.5 (its first kit was all M1; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #3): Config.Weapons Rope Dart Long Spin.coeff 0.35 -> 0.4 (under its own M1 a second held; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #3): Config.Weapons Rope Dart Viper Snap.coeff 1.7 -> 1.6 (Rope Dart (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #3): Config.Weapons Rope Dart Serpent Strike.coeff 2.6 -> 2.4 (Rope Dart (Robux) over the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #4): Config.Weapons Chain Whip Lash Combo.coeff and hits 0.6 (0.6, 0.6, 0.7, 1.1) -> 0.48 (0.48, 0.48, 0.57, 0.88) (Chain Whip (Robux) crowd 1.26 at level 5, 1.31 with M1 and Z only; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #4): Config.Weapons Chain Whip Pull Lash.coeff 1.3 -> 1.5 (its first kit was all M1 crowd; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #5): Config.Weapons Trident Riptide Return.coeff 1.3 -> 1.1 (Trident over the band, 1.26-1.29; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #5): Config.Weapons Trident Geyser Spike.endCoeff 1.2 -> 0.9 (Trident over the band; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #6): Config.Weapons Crossbow Bolt Shot.coeff 0.75 -> 0.8 (Crossbow a dead pick at 0.71; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #6): Config.Weapons Crossbow Heavy Bolt.coeff 1.8 -> 2.0 (Crossbow a dead pick; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #6): Config.Weapons Crossbow Net Bolt.coeff 1.0 -> 1.3 (the lowest move rate of any weapon; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #6): Config.Weapons Crossbow Blast Bolt.coeff 1.6 -> 1.8 (strictly worse than Heavy Bolt; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #6): Config.Weapons Crossbow Blast Bolt.splash none -> 0.75 (a Blast Bolt that hit one robot; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #7): Config.Weapons Blaster Rifle Scatter Round.coeff 1.4 -> 1.6 (the lowest ranged pick at 0.78; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #7): Config.Weapons Blaster Rifle Concussion Round.splash none -> 0.5 (the lowest ranged pick; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #8): Config.Weapons Tower Shield Shield Shove.coeff and hits 0.65 (0.65, 0.65, 0.75, 1.05) -> 0.75 (0.75, 0.75, 0.85, 1.2) (Tower Shield at the band floor even with its guards credited; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #8): Config.Weapons Tower Shield Ram.coeff 1.5 -> 1.8 (Tower Shield at the band floor; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #8): Config.Weapons Tower Shield Fortress Slam.coeff 2.5 -> 2.8 (Tower Shield at the band floor; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #9): Config.Weapons Twin Blades Whirlwind.coeff 0.3 -> 0.38 (less a second held than its M1; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #10): Config.Weapons Claws Shred.coeff 0.3 -> 0.36 (barely over its M1 a second held; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #11): Config.Weapons Nunchucks Dragon Flurry.coeff 0.45 -> 0.6 (the V under its M1 in a crowd; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #12): Config.Weapons Nunchucks Whirl Chain.coeff 0.3 -> 0.36 (about its M1 a second held; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #13): Config.Weapons Tonfa Spinning Strikes.coeff 0.35 -> 0.42 (1.17x its M1 a second held; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #14): Config.Weapons Martial Arts Hundred Fists.coeff 0.35 -> 0.42 (the V 1.21x its M1, under Sweep Kick a cooldown; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #15): Config.Weapons Greatsword Spin Cleave.coeff 0.45 -> 0.55 (strictly worse than Charged Overhead; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #16): Config.Weapons Great Axe Spinning Cleave.coeff 0.45 -> 0.55 (about its M1 in a crowd; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #17): Config.Weapons Bo Staff Windmill.coeff 0.35 -> 0.42 (equal to its M1 in a crowd; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #18): Config.Weapons Power Gauntlets Shockwave.coeff 1.6 -> 1.9 (Shock Punch's hit at a longer cooldown; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #19): Config.Weapons Boomerang Twin Rang.coeff 1.5 -> 1.8 (strictly worse than Return Strike; Boomerang stays under the earned median; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #20): Config.Abilities DashStrike (Bolt Ride).coeff 1.5 -> 1.2 (Volt with the Stormcaller 2-piece over the Elemental band, 1.30-1.34; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14 (spec numbers, fix #20): Config.Abilities StaticField.cd 12 -> 15 (Volt with the Stormcaller 2-piece over the Elemental band; tests/polish_pass14_test.luau).
+- 2026-11-24 polish pass 14: the weapon balance band (tests/balance_sim.luau Sim.weaponMeasure + tests/polish_pass14_test.luau): every earned weapon 0.75-1.25 of the earned median at 5, 15, 25 and 40, every sold (Exotic, Robux-only) weapon at or under the earned median and under the band's top, also with M1 and Z only (CLAUDE.md rule 4); looks, moves, prices, the sold list, the +8% set bonus and crossMax unchanged (sets for the other 23 paths and the borrow cap left for nate).

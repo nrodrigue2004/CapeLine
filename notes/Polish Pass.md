@@ -586,3 +586,90 @@ and Blade (a set for every path is content, not a number). Shields read low on d
 Round Shield 0.63, Sai 0.75, Sword and Shield 0.77 of the median at 25) by design (they block); the Robux weapons
 (Chain Whip, War Fan, Yo-yo, Rope Dart, Boomerang, Trick Cards) were not touched and Trick Cards sits at 1.24/1.50,
 but they are sold, so nothing changed. Snow Wall and Fair Wind block shots and help allies, which the sim does not count.
+
+## Fourteenth pass (2026-11-24)
+
+Why: the weapons and gear, the follow-up to pass 13 (which measured only the power paths). A weapon pairs with any
+power, so `tests/balance_sim.luau` now has `Sim.weaponMeasure`: every weapon's whole kit (its M1 and Z X C V,
+ranked like skills at 1/2/3/5) on one neutral hero (a Powerhouse, no damage passive) with typical gear at levels 5,
+15, 25 and 40; weapon moves keep their own numbers (no Combat.powerDamage) and no super is cast. It measures single
+and crowd damage a second, effective health from the kit's own guards (mitigation, resist, stuns on the attacker:
+the shields' blocking credited, all four keys being on the bar), the cover a kit gives allies, control, and each
+move per cooldown and per second it holds the hero. Every fix is a number in an existing row (and two `splash`
+values on bolts named for a blast, an existing field); no new feature, save change, title bit, price, Robux item or
+shop change; every weapon keeps its look, moves and identity. Tests in `tests/polish_pass14_test.luau`
+(`ONLY="Polish pass 14"`; `BALANCE_REPORT=1` prints the weapon table, the gear sets and the borrow report). Studio
+checks 2240-2269.
+
+The band (each ratio to the median of the earned weapons, Rack and free, at that level): every earned weapon's
+damage (geometric mean of single and crowd) 0.75-1.25; every sold weapon (the six Exotics, Robux only: "nothing sold
+changes stats") at or under the earned median in damage and under the earned band's top in single and crowd, at
+every level and with only M1 and Z open; shields guard (effective health 1.1+) and damage x health 0.9+; no dead
+pick (damage x health 0.85+); no move strictly worse than another on its weapon; every held move (a channel or a
+0.4 s+ wind-up) beats its own weapon's M1 by 1.15x for the time it holds the hero; the Epic 2-piece sets keep their
+paths inside pass 13's archetype band.
+
+Before and after (earned weapons' lowest and highest damage; the strongest sold weapon; Trick Cards single /
+damage; Tower Shield damage / effective health; Crossbow damage; band flags):
+
+| Level | Earned range | Top sold | Trick Cards | Tower Shield | Crossbow | Flags |
+|-------|--------------|----------|-------------|--------------|----------|-------|
+| 5 before | 0.71 Crossbow - 1.26 Trident | 1.12 Trick Cards | 1.24 / 1.12 | 0.80 / 1.27 | 0.71 | 6 |
+| 5 after | 0.78 Arm Cannon - 1.21 Greatsword | 0.94 Yo-yo | 0.98 / 0.88 | 0.91 / 1.27 | 0.79 | 0 |
+| 15 before | 0.71 Crossbow - 1.27 Trident | 1.19 Trick Cards | 1.30 / 1.19 | 0.78 / 1.29 | 0.71 | 6 |
+| 15 after | 0.79 Arm Cannon - 1.21 Greatsword | 0.95 Yo-yo | 1.01 / 0.93 | 0.88 / 1.29 | 0.82 | 0 |
+| 25 before | 0.71 Crossbow - 1.29 Trident | 1.22 Trick Cards | 1.29 / 1.22 | 0.75 / 1.31 | 0.71 | 6 |
+| 25 after | 0.81 Blaster Pistol - 1.22 Greatsword | 0.96 Yo-yo | 1.00 / 0.94 | 0.85 / 1.31 | 0.84 | 0 |
+| 40 before | 0.75 Tower Shield - 1.29 Trident | 1.25 Trick Cards | 1.31 / 1.25 | 0.75 / 1.41 | 0.75 | 4 |
+| 40 after | 0.86 Tower Shield - 1.22 Greatsword | 0.99 Trick Cards | 1.03 / 0.99 | 0.86 / 1.41 | 0.87 | 0 |
+
+Pass 13's shield numbers (Tower Shield 0.42, Round Shield 0.63, Sai 0.75, Sword and Shield 0.77) were one move's
+rate against the power skills; with the whole kit and the guards credited, Round Shield (0.89-0.93 damage, 1.12-1.18
+health), Sword and Shield (1.00-1.04, 1.14-1.22) and Sai (0.98-1.02, 1.11-1.16) were already fine. Only Tower Shield
+sat on the floor. Held moves under 1.15x their M1 before: 8 -> 0 (Whirlwind 0.98x single, Long Spin 0.90x and Dragon
+Flurry 0.94x crowd, Windmill 1.01x). Strictly worse moves: 3 -> 0. Sold weapons over the earned median: 4 (Trick
+Cards, War Fan, Rope Dart, Chain Whip) -> 0; with M1 and Z only, 3 -> 0.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Trick Cards (Robux) the strongest weapon in the game: single 1.24-1.31, damage 1.12-1.25; Card Storm's field (6.2 single a cast) beat every other weapon's V. | Card Storm 0.5 -> 0.3 a tick, end 1.4 -> 1.0; Sticky Aces' pop 1.6 -> 1.2; Card Flick 0.42 -> 0.34; Fanned Deal 1.3 -> 1.2; Card Wall 1.6 -> 1.5. Look and moves kept. | #1, sold band |
+| 2 | War Fan (Robux) over the earned median (1.09-1.10). | Wind Slash 1.6 -> 1.3, Gust 1.4 -> 1.3, Typhoon 0.55 -> 0.45, Fan Strikes 0.55 -> 0.48 (hits 0.48/0.48/0.57/0.88). | #2 |
+| 3 | Rope Dart (Robux) over the median (1.11 at 5); 1.39 crowd with M1 and Z only; Long Spin under its own M1 in crowd. | Dart Spin 0.55 -> 0.42 (hits 0.42/0.42/0.49/0.77), Serpent Strike 2.6 -> 2.4, Viper Snap 1.7 -> 1.6; Long Spin 0.35 -> 0.4, Wrap and Pull 1.3 -> 1.5. | #3 |
+| 4 | Chain Whip (Robux) crowd 1.26 at 5 (1.31 with M1 and Z), all from the lash's reach. | Lash Combo 0.6 -> 0.48 (hits 0.48/0.48/0.57/0.88), Pull Lash 1.3 -> 1.5. | #4 |
+| 5 | Trident over the band (1.26-1.29): Riptide Return's echo and Geyser Spike out-hit every X and C. | Riptide Return 1.3 -> 1.1, Geyser Spike end 1.2 -> 0.9. | #5 |
+| 6 | Crossbow a dead pick (0.71, no niche); Blast Bolt hit one robot and was strictly worse than Heavy Bolt. | Blast Bolt 1.6 -> 1.8 with splash 0.75 (it blasts now), Net Bolt 1.0 -> 1.3, Heavy Bolt 1.8 -> 2.0, Bolt Shot 0.75 -> 0.8. | #6, no dead picks |
+| 7 | Blaster Rifle the lowest ranged pick (0.78). | Scatter Round 1.4 -> 1.6, Concussion Round splash 0.5. | #7 |
+| 8 | Tower Shield at the band floor (0.75) even with its guards credited. | Shield Shove 0.65 -> 0.75 (hits 0.75/0.75/0.85/1.2), Ram 1.5 -> 1.8, Fortress Slam 2.5 -> 2.8. | #8, shields |
+| 9 | Twin Blades' Whirlwind did less a second held than mashing M1 (0.98x single). | 0.3 -> 0.38. | held moves |
+| 10 | Claws' Shred barely over the M1 (1.04x). | 0.3 -> 0.36. | held moves |
+| 11 | Nunchucks' V, Dragon Flurry, under the M1 in a crowd (0.94x). | 0.45 -> 0.6. | held moves |
+| 12 | Nunchucks' Whirl Chain about the M1 (1.1x). | 0.3 -> 0.36. | held moves |
+| 13 | Tonfa's Spinning Strikes 1.17x single. | 0.35 -> 0.42. | held moves |
+| 14 | Martial Arts' V, Hundred Fists, 1.21x the M1 and under Sweep Kick a cooldown. | 0.35 -> 0.42. | held moves |
+| 15 | Greatsword's Spin Cleave strictly worse than Charged Overhead (longer cooldown, less in every way). | 0.45 -> 0.55. | strictly worse |
+| 16 | Great Axe's Spinning Cleave about the M1 in a crowd. | 0.45 -> 0.55. | held moves |
+| 17 | Bo Staff's Windmill equal to the M1 in a crowd. | 0.35 -> 0.42. | held moves |
+| 18 | Power Gauntlets' Shockwave: Shock Punch's hit at a longer cooldown. | 1.6 -> 1.9. | #18 |
+| 19 | Boomerang (Robux, under the median) Twin Rang strictly worse than Return Strike. | 1.5 -> 1.8 (Boomerang stays under the median). | strictly worse |
+| 20 | The Epic 2-piece +8% put Volt over the Elemental band (1.30 at 25, 1.34 at 40). | Bolt Ride (DashStrike) 1.5 -> 1.2, Static Field cd 12 -> 15 (pass 13's Chain Lightning and Static Field pins kept); now 1.21 and 1.24 with the set. | #20, sets |
+| 21 | Nothing measured the weapons. | `Sim.weaponMeasure` / `Sim.weaponTable` in tests/balance_sim.luau and the band tests. | the band tests |
+
+Checked and fine (no change): Round Shield, Sword and Shield and Sai (above); every wind-up move (Charged Shot,
+Power Shot, Railshot, Mega Beam, Charged Overhead, Executioner, Mountain Cleave, Valor Strike) is 1.9-3.4x its M1 a
+second held; ranged weapons trade crowd (0.65-0.95) for reach and single target (0.9-1.2), which the sim does not
+credit; buff keys (Brace Up, Wall Up, Block Stance, Guard Stance, Frenzy, Glide Step) are never cast in a damage
+fight by design (their worth is in the health column or travel); Yo-yo and Boomerang were already under the median.
+
+Gear sets: the Epic 2-piece (+8% to that set's powers) exists for Volt, Frost, Titan, Pulse and Blade only. With it
+Frost 0.93, Titan 1.07-1.20, Pulse 1.10-1.24 and Blade 1.07-1.11 stay inside the band; Volt went over and was trimmed
+(#20). The other 23 paths are not traps without one (pass 13's band holds bare), so they lose at most 8% against a
+set path with two matching pieces, and only at Epic (Legendary pieces carry perks, which every path uses). A set
+for every path is content (23 new set rows, 4-piece ability changes, set styles in GearArt and drops), not a number:
+left for nate. The +8% itself is the spec's number and is kept.
+
+Left for nate: borrowing one cross-archetype skill (crossMax 2, nate's call, unchanged) adds 0-42% single target at
+25 (Mind x1.42, Spirit x1.36, Gadgeteer x1.32) and 2-80% at 40 (Sound x1.80, Magnet x1.59, Tide and Nature x1.57),
+mostly Telekinesis, Savage Frenzy and Burn Bright replacing a utility skill; the borrowed skill is the path's best
+pick almost everywhere. A cap per borrow (e.g. borrowed skills at x0.8) would be a design change. The sold weapons
+come down (Trick Cards about 20%, War Fan, Rope Dart and Chain Whip 5-12%): players who bought them may notice;
+nate may want a patch note.
