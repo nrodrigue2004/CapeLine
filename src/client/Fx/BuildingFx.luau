@@ -605,7 +605,17 @@ local function breakUp(rec: Rec, part: BasePart): { BasePart }
 end
 
 -- A piece knocked out: it flies off as loose physics debris (within the debris budget, else it just goes)
+-- (polish pass 11) a piece's crack marks go with it when it is knocked out or falls (never left in the air)
+local function uncrack(part: BasePart)
+	for _, ch in part:GetChildren() do
+		if ch.Name == "Crack" then
+			ch:Destroy()
+		end
+	end
+end
+
 local function knockOut(rec: Rec, part: BasePart, from: Vector3?)
+	uncrack(part)
 	if DebrisBudget.lease(1, D.structure.debrisLife) == 0 then
 		part:Destroy()
 		return
@@ -937,6 +947,7 @@ local function apply(id: number, live: boolean, fresh: { [number]: number }?)
 						(own :: Model).Parent = folder
 					end
 					part.Parent = own
+					uncrack(part)
 					table.insert(dropping, { part = part, piece = grid.pieces[i] })
 				end
 			end
@@ -990,6 +1001,7 @@ local function apply(id: number, live: boolean, fresh: { [number]: number }?)
 	local grid = gridOf(rec)
 	local list = {}
 	for i, p in parts do
+		uncrack(p)
 		table.insert(list, { part = p, piece = grid.pieces[i] })
 	end
 	pancake(rec, list, nil)
@@ -1087,8 +1099,8 @@ local function stepFalls()
 end
 
 -- Craters and cracks share the preset's crater count
-local function addMark(m: BasePart | Model)
-	m.Parent = folder
+local function addMark(m: BasePart | Model, on: Instance?)
+	m.Parent = on or folder
 	table.insert(marks, m)
 	while #marks > QualityController.preset.craters do
 		local old = table.remove(marks, 1)
@@ -1105,12 +1117,32 @@ local function addMark(m: BasePart | Model)
 	end)
 end
 
+-- (polish pass 11, 2026-11-24) the rays also see a Damaged building's drawn pieces (the Wreck_ models in CityFx: the
+-- real body is hidden and unqueryable here), so a hit on what is left of a wrecked building still cracks and chips it
+-- instead of showing nothing. Every other CityFx part is made with CanQuery off (newPart), so only the pieces count.
 local function rayParams(): RaycastParams
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	local city = Workspace:FindFirstChild("City")
-	params.FilterDescendantsInstances = if city then { city } else {}
+	local list: { Instance } = {}
+	if city then
+		table.insert(list, city)
+	end
+	if folder then
+		table.insert(list, folder)
+	end
+	params.FilterDescendantsInstances = list
 	return params
+end
+
+-- A crack on a wreck piece rides with that piece (it goes when the piece is knocked out), never left in the air
+local function markHost(hit: RaycastResult): Instance?
+	local inst = hit.Instance
+	local m = inst.Parent
+	if m and m:IsA("Model") and m:GetAttribute("WreckOf") ~= nil then
+		return inst
+	end
+	return nil
 end
 
 -- A frame at pos whose UpVector is the surface normal
@@ -1196,7 +1228,7 @@ local function crackAt(hit: RaycastResult, size: number)
 		decal.Face = Enum.NormalId.Back
 		decal.Parent = plate
 		plate.Parent = m
-		addMark(m)
+		addMark(m, markHost(hit))
 		return
 	end
 	local function bar(a: Vector2, b: Vector2, w: number)
@@ -1223,7 +1255,7 @@ local function crackAt(hit: RaycastResult, size: number)
 			from = to
 		end
 	end
-	addMark(m)
+	addMark(m, markHost(hit))
 end
 
 -- A chip (BuildingImpact kind 4): a basic hit on a wall that has not knocked a piece out yet still shows: dust and

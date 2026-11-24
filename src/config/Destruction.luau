@@ -68,12 +68,21 @@ return {
 	-- hit adds up (2 knock a piece out since fix-destroy), a skill knocks out at least one piece. Basics only reach 5 studs.
 	slotStruct = { basic = 200, skill = 700 },
 	basicStructRadius = 5,
+	-- (polish pass 11, 2026-11-24) the smallest blast a skill's or super's cast breaks within where it lands, studs (a
+	-- bolt's own radius is its aim's width; BuildingState.blastRadius)
+	blastMin = { skill = 7, super = 10 },
+	-- (polish pass 11) a skill's or super's line also breaks along its way: a spot every `step` studs (at most `max`),
+	-- each `share` of its structure damage within `radius` studs (BuildingState.lineSpots)
+	lineBreak = { step = 16, max = 4, share = 0.4, radius = 6 },
 	-- list-combat (2026-11-20): the slot default above is a floor; a move breaks structPerCoeff x its damage
 	-- coefficient (a 1.0 combo finisher knocks a piece out, a 1.6 skill two to three, a charged one more), a charge
 	-- adds chargeStruct x its level to a row's own structDmg and supers, and a slash or missed shot blasts the first
 	-- wall within its reach plus wallReach studs (CombatService.wallPoint)
 	structPerCoeff = { basic = 480, skill = 650 },
 	chargeStruct = 0.6,
+	-- (polish pass 11, 2026-11-24) a damaging field's or channel's ticks break things as they go: every `every`th tick a
+	-- `share` of the move's structure damage (at least `min`) within `radius` x the field's reach (BuildingState.tickStruct)
+	tickStruct = { share = 0.3, min = 200, every = 2, radius = 0.6 },
 	wallReach = 3,
 	chipRate = 10, -- chip notices (a hit that breaks nothing yet) per second per server: dust and a chip mark
 	bossStruct = 2000, -- boss attacks (M6)
@@ -96,7 +105,12 @@ return {
 		prologueRow = true,
 	},
 	diffRate = 2, -- Building.Diff batches per second
+	hitFlush = 0.1, -- (polish pass 11) a hit that knocked pieces out sends them within this many seconds
 	impactRate = 6, -- impact notices per second per server (cracks and craters on clients)
+	-- (polish pass 11, 2026-11-24) the rate above is now a 64-stud area's (cell): one busy fight no longer takes every
+	-- other hero's cracks and knocked-loose street; the whole server sends at most impactServer a second
+	impactCell = 64,
+	impactServer = 18,
 	impactRadius = 300, -- players this close hear about an impact
 	-- the Chunker: each building splits into 10 to 40 chunks (rows of floors, 1 or 2 across each way)
 	chunks = { min = 10, max = 40, floor = 12, fallMin = 4, fallMax = 8, wideAt = 30 },
@@ -155,12 +169,15 @@ return {
 		depth = 0.6, -- a terrain bowl is this many radii deep
 		soft = 0.35, -- its soft edge band, in radii
 		voxel = 4, -- Terrain's voxel size (ReadVoxels / WriteVoxels resolution)
+		-- (polish pass 11, 2026-11-24) a Terrain bowl is at least this wide (radius) and deep, studs: on the 4-stud voxel
+		-- grid a skill's 3-stud crater carved nothing (CraterRules.terrainR, bowlDepth)
+		terrainMin = { r = 5, depth = 3.5 },
 		-- (2026-11-21) a dug Terrain bowl's lining shows the earth under the lawn: these materials in its soft band
 		-- turn to the named one (CraterRules.carve; written back as read when it heals)
 		expose = { Grass = "Ground", LeafyGrass = "Mud", Pavement = "Ground", Concrete = "Ground" },
 		life = 180,
 		heal = 45,
-		perSecond = 5,
+		perSecond = 8, -- (polish pass 11, 2026-11-24: 5 -> 8: a line super digs along its way; maxLive, slab and part caps unchanged)
 		cell = 40,
 		perCell = 5, -- (2026-11-23: 3 -> 5, a fight in one spot keeps digging)
 		maxLive = 64,
@@ -173,7 +190,9 @@ return {
 		-- destroy-all round 3: a hit within near x a live crater's radius of its middle digs it one level deeper (each
 		-- level add x the depth more, up to max levels) and starts its life again; while it heals the bowl fills back
 		-- in `fills` steps (terrain written that many times)
-		deepen = { near = 0.8, max = 3, add = 0.6, fills = 4 },
+		-- (polish pass 11, 2026-11-24: near 0.8 -> 1.5) a heavy hit just beside a live hole, where a new one may not open
+		-- (holes never overlap), digs that hole deeper instead of leaving only a scorch
+		deepen = { near = 1.5, max = 3, add = 0.6, fills = 4 },
 		-- a crater of minR+ throws up clods of the ground's own look (GroundFx; Presets collapse.clods each, only within
 		-- range studs of the camera), up and out at these speeds, gone after life s
 		-- (2026-11-21: minR 7 -> 3, so every real hole throws chunks)
@@ -204,7 +223,7 @@ return {
 			rubble = { 2, 6 },
 			maxLive = 40,
 			cell = 32,
-			perCell = 3,
+			perCell = 5, -- (polish pass 11: 3 -> 5, as the craters' own perCell since 2026-11-23: one fight keeps digging)
 			perPart = 24,
 			compactAt = 64,
 			gap = 2,
@@ -230,7 +249,10 @@ return {
 			fullDmg = 1500,
 			radius = { 1.6, 5 },
 			dent = 450,
-			dig = 3.5,
+			-- (polish pass 11) a dent digs Terrain from dig studs (was 3.5: no dent under 600 ever got there), as a bowl of
+			-- at least terrainMin (on the voxel grid a 2-stud dent carved nothing)
+			dig = 2.2,
+			terrainMin = { r = 4.5, depth = 3 },
 			depth = 0.45,
 			soft = 0.35,
 			voxel = 4,
