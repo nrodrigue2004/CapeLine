@@ -59,10 +59,10 @@ return function(T: any)
 				n[e.group] = (n[e.group] or 0) + 1
 			end
 			check(
-				n.robots == 20 and n.fakes == 4 and n.villains == 51 and n.bosses == 7,
-				"20 + 4 + 51 + 7 pages (The Whale Song, WhaleSong, 2026-11-24)"
+				n.robots == 20 and n.fakes == 4 and n.villains == 52 and n.bosses == 7,
+				"20 + 4 + 52 + 7 pages (The Lost Reel, LostReel, 2026-11-24)"
 			)
-			check(#RoguesFile.list(Config) == 82, "82 pages")
+			check(#RoguesFile.list(Config) == 83, "83 pages")
 			-- the bosses keep the bits BossService has set since M6
 			for _, id in Config.Boss.order do
 				local e = RoguesFile.forBoss(Config, id)
@@ -124,7 +124,7 @@ return function(T: any)
 			end
 			-- bosses-3 (2026-11-20): 3 more world bosses, each a page and a gold page
 			-- Doctor Drizzle (2026-11-22): one more page and gold page
-			check(slots == 89, "89 portrait slots: 82 pages and 7 gold pages (" .. slots .. ")")
+			check(slots == 90, "90 portrait slots: 83 pages and 7 gold pages (" .. slots .. ")")
 			-- no slot without a page (a renamed page would leave an orphan upload)
 			local n = 0
 			for _, ids in R.portraits do
@@ -219,7 +219,7 @@ return function(T: any)
 		check(log["17"][2] == R.countMax, "the count stops at countMax")
 		check(RoguesFile.countText(1000) == "999+" and RoguesFile.countText(12) == "12", "the count shown")
 		local n, total = RoguesFile.count(Config, words)
-		check(n == 3 and total == 82, "3 of 82 (a gold page is extra)")
+		check(n == 3 and total == 83, "3 of 83 (a gold page is extra)")
 		check(RoguesFile.dateText(20775) == "18 Nov 2026", "a day as a date")
 		check(RoguesFile.dateText(11016) == "29 Feb 2000", "a leap day")
 		check(RoguesFile.dateText(20088) == "31 Dec 2024", "a year's end")
@@ -681,9 +681,9 @@ return function(T: any)
 					end
 				end
 			end
-			check(pages == 82, d.name .. ": 82 pages drawn (" .. pages .. ")")
+			check(pages == 83, d.name .. ": 83 pages drawn (" .. pages .. ")")
 			-- 8 pages beaten (bit 9 is Rustjaw Prime's gold mark, not a page of its own)
-			check(unknown == 82 - 8, d.name .. ": 74 silhouettes (" .. unknown .. ")")
+			check(unknown == 83 - 8, d.name .. ": 75 silhouettes (" .. unknown .. ")")
 			check(gold, d.name .. ": Rustjaw Prime's gold page")
 			-- SHOWDOWN starts the fight and closes the Journal (one main panel)
 			sim:run("open showdown", function()

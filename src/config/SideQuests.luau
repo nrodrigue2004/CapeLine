@@ -772,6 +772,16 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Old Town's fourth district chain): the Starlight Cinema,
+		-- Old Town's last old cinema, where Benji runs the projector. Old Town is full at 200 apart, so 120 like
+		-- the post office (its own building still). Its id sorts after every older site, so no older pick moves.
+		ZoneStarlight = {
+			name = "THE STARLIGHT CINEMA",
+			district = "OldTown",
+			near = { -280, -60 }, -- the west side, 250 clear of Vintage Curios
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 120 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2038,6 +2048,42 @@ return {
 					visage = "Mr. Chuckles", -- Roblox catalog face
 					beard = "Fancy Moustache", -- a Roblox catalog moustache
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Lost Reel's finale (Lane B, 2026-11-24): Sterling Crowe, the Critic, the city's sharpest film critic,
+		-- in a black velvet dinner jacket, a red cravat, a press pass and a film reel crest, with a giant thumbs-down
+		-- on the back. Over the Captain's frame (he directs his robots), on the Shadow path (the dark of the stalls).
+		Critic = {
+			name = "The Critic",
+			title = "Two Thumbs Down",
+			creature = false,
+			robot = true,
+			path = "Shadow",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 70, 60, 80 },
+				eye = { 255, 80, 90 },
+				suit = { 30, 25, 35 },
+				trim = { 200, 40, 50 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 22, 1, 18 }, -- black, red, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Bad News Face", -- Roblox catalog face
+					beard = "Villain Moustache", -- a Roblox catalog moustache
+					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4049,6 +4095,41 @@ return {
 					feet = "Sneakers",
 					visage = "Happy Wink", -- Roblox catalog face
 					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Benji = {
+			name = "BENJI THE PROJECTIONIST",
+			anchor = "site",
+			site = "ZoneStarlight",
+			color = { 255, 200, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The Starlight needs a real hero. Come back when Old Town knows your name!",
+				villain = "Nothing showing for you yet. Come back when Old Town has heard of you.",
+			},
+			portrait = {
+				bg = { 70, 30, 40 },
+				skin = { 160, 110, 80 },
+				hair = { 40, 30, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 2,
+				skin = 4,
+				hair = 4, -- brown
+				colors = { 1, 4, 22 }, -- red, gold, black
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Awkward Grin", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -15080,6 +15161,230 @@ return {
 							who = "barnacle",
 							hero = "That calf would have sold out every show for ten years! You've sunk my season!",
 							villain = "My takings, my plans, my show! I'll have you in a tank by sundown!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Old Town's fourth district chain): The Lost Reel. The Starlight
+		-- Cinema found the only copy of a lost silent classic in its cellar and wants to show it for one
+		-- night. But every screening goes wrong: the lights die, the film snaps and something howls in the stalls.
+		-- The twist lands at step 4: the "curse" is a crew of robots run by Sterling Crowe, the city's top film
+		-- critic, who means to steal the reel and show it as his own great find. The Vigil save the audience, keep
+		-- the reel safe and put on the show; the Dread Syndicate steal the reel first and sell it to a collector.
+		-- Both face the Critic on the cinema's roof.
+		{
+			id = "LostReel",
+			bit = 55,
+			name = "The Lost Reel",
+			layer = "district",
+			district = "OldTown",
+			giver = "Benji",
+			site = "ZoneStarlight",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
+			villain = { name = "THE CRITIC", title = "TWO THUMBS DOWN" },
+			reward = { share = 3, title = "Showstopper" },
+			blurb = {
+				hero = "Old Town's last cinema found a lost classic film, and every screening goes wrong.",
+				villain = "Old Town's last cinema owns the only copy of a lost film. Collectors would pay plenty.",
+			},
+			lines = {
+				offer = {
+					hero = "We found a lost film in our cellar, and every time we show it something goes wrong. Help?",
+					villain = "We found the only copy of a lost film, and someone keeps trying to grab it. Interested?",
+				},
+				resume = {
+					hero = "The show must go on. Let's go.",
+					villain = "The reel's still in play. Let's go.",
+				},
+				done = {
+					hero = "A full house, a happy crowd and the film saved. Free popcorn for life, hero!",
+					villain = "The reel's gone, the critic's gone. Just leave my projector alone, okay?",
+				},
+			},
+			steps = {
+				-- 1. Benji at the Starlight
+				{
+					hero = { kind = "talk", text = "Meet Benji at the Starlight Cinema" },
+					villain = { kind = "talk", text = "Get Benji's tip at the Starlight Cinema" },
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "Benji",
+							hero = "Every screening, the lights die and the film snaps. People say the old place is cursed.",
+							villain = "Somebody wants that reel badly. Every show, a fresh accident right by the booth.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are creeping through the stalls right now! Scrap them before the crowd panics!",
+							villain = "Their robots dropped film tins in the alley. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The creepers / the tins
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots creeping through the stalls",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three film tins from the alley",
+					},
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "critic",
+							text = "Dreadful pacing. Weak plot. And the hero? One star. At best.",
+						},
+					},
+				},
+				-- 3. The balcony / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a moviegoer down from the broken balcony",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the review draft",
+					},
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "Benji",
+							hero = "The balcony rail snapped in the dark! Someone's hanging off the edge up there!",
+							villain = "That bot's carrying a typed review of a film nobody's seen yet. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: the Critic
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the three hidden blackout boxes",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the review to a gossip paper",
+					},
+					at = "ZoneStarlight",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Blackout boxes on a timer! Signed by Sterling Crowe, the critic! He wants the reel for himself!",
+							villain = "The review calls it Sterling Crowe's own great find! The critic means to steal the reel!",
+						},
+						{
+							who = "Benji",
+							hero = "He's wrecking our shows so he can grab the film and take the credit? That's low.",
+							villain = "Crowe! Then his screening room is full of everything his robots have grabbed so far.",
+						},
+					},
+				},
+				-- 5. Guard the booth / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the booth while Benji threads the reel",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his room",
+					},
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "critic",
+							hero = "Threading it already? Cut! CUT! Robots, stop that projector!",
+							villain = "My screening room! My collection! You have no taste at all!",
+						},
+					},
+				},
+				-- 6. The usher / the reel
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the usher who saw Crowe in the booth",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the lost film's three reels",
+					},
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "patch",
+							hero = "An usher saw a man in a velvet jacket by the booth. She's hiding nearby. Find her!",
+							villain = "The film comes in three reels, and Benji hid them round the block. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your collector",
+					},
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will print it. But Crowe's on the cinema roof in a robot rig, and he's furious.",
+							villain = "The collector paid in full. Crowe's on the cinema roof in a robot rig, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Critic on the roof
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Critic",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Critic and save the show",
+						villainText = "Topple the Critic and keep the reel",
+					},
+					villain = "same",
+					at = "ZoneStarlight",
+					lines = {
+						{
+							who = "critic",
+							hero = "That film would have made MY name! Zero stars for you. Zero!",
+							villain = "That reel was MY discovery! Your performance ends here, thief!",
 						},
 					},
 				},

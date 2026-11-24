@@ -7770,6 +7770,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Lost Reel: Sterling Crowe, the Critic (Old Town district chain, 2026-11-24)
+			critic = {
+				name = "THE CRITIC",
+				color = { 230, 70, 80 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 20, 30 },
+					skin = { 240, 205, 180 },
+					hair = { 30, 30, 35 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9514,6 +9528,7 @@ return {
 			["Ghost Hunter"] = 62, -- side quest chain: The Hollow Ghost (Suburbs, 2026-11-24)
 			["Rock Steady"] = 63, -- side quest chain: The Crystal Vein (Old Quarry, 2026-11-24)
 			["Whale Friend"] = 64, -- side quest chain: The Whale Song (Underwater, 2026-11-24)
+			["Showstopper"] = 65, -- side quest chain: The Lost Reel (Old Town, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

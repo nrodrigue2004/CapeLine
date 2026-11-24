@@ -1551,6 +1551,34 @@
     40
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Benji",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    40,
+    30,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Critic",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    30,
+    30,
+    35
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

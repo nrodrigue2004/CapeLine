@@ -10801,6 +10801,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13926442827.0,
+        "name": "Villain Moustache"
+      },
+      "bg": [
+        40,
+        20,
+        30
+      ],
+      "color": [
+        230,
+        70,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 268603331,
+        "image": 629929484,
+        "name": "Bad News Face"
+      },
+      "hair": {
+        "asset": 11700874636.0,
+        "name": "Supermodel Sidepart Hair (Black)"
+      },
+      "key": "critic",
+      "look": {
+        "build": 1,
+        "colors": [
+          22,
+          1,
+          18
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Villain Moustache",
+          "feet": "Armored Boots",
+          "hair": "Supermodel Sidepart Hair (Black)",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Bad News Face"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE CRITIC",
+      "people": "Critic",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        30,
+        40
+      ],
+      "color": [
+        255,
+        200,
+        90
+      ],
+      "extras": {},
+      "face": {
+        "asset": 150182501,
+        "image": 150070305,
+        "name": "Awkward Grin"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "Benji",
+      "look": {
+        "build": 1,
+        "colors": [
+          1,
+          4,
+          22
+        ],
+        "gender": 1,
+        "hair": 4,
+        "height": 2,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Hair Base In Brown",
+          "suit": "Plain Tee",
+          "visage": "Awkward Grin"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "BENJI THE PROJECTIONIST",
+      "people": "Benji",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -11426,6 +11572,16 @@
       "key": "barnacle",
       "name": "THE BARNACLE BARON",
       "title": "KING OF THE SPLASH KINGDOM"
+    },
+    {
+      "color": [
+        230,
+        70,
+        80
+      ],
+      "key": "critic",
+      "name": "THE CRITIC",
+      "title": "TWO THUMBS DOWN"
     }
   ]
 }

@@ -80,6 +80,7 @@ PeopleLooks.SPEAKERS = {
 	hollowghost = "HollowGhost",
 	facet = "Facet",
 	barnacle = "Barnacle",
+	critic = "Critic",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

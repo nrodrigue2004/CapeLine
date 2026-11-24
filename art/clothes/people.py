@@ -3399,6 +3399,63 @@ def barnacle():
     return s.im, p.im
 
 
+def benji():
+    """Benji the projectionist (The Lost Reel, 2026-11-24): a red cinema usher's jacket with gold piping and buttons,
+    a STAFF name badge, a film strip down one side, a gold star and spotlight beams on the back, black trousers
+    and white sneakers."""
+    s, p = T(), T()
+    red, gold = (190, 35, 45), (225, 185, 80)
+    top(s, red)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy), (fx + 64, fy + 102)], fill=gold, width=3)  # the piping
+    for k in range(4):
+        s.d.ellipse([fx + 70, fy + 14 + k * 22, fx + 80, fy + 24 + k * 22], fill=gold, outline=DARK)
+    s.d.rectangle([fx + 84, fy + 16, fx + 116, fy + 28], fill=WHITE, outline=DARK)  # the name badge
+    s.d.rectangle([fx + 6, fy, fx + 26, fy + 100], fill=(30, 30, 35))  # the film strip
+    for k in range(0, 90, 10):
+        s.d.rectangle([fx + 8, fy + k + 2, fx + 11, fy + k + 6], fill=WHITE)
+        s.d.rectangle([fx + 21, fy + k + 2, fx + 24, fy + k + 6], fill=WHITE)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the star and its spotlight beams
+    for a in (-0.5, 0.5):
+        s.d.polygon([(cx, cy + 40), (cx + 70 * math.sin(a) - 10, cy - 40), (cx + 70 * math.sin(a) + 10, cy - 40)], fill=(240, 120, 110))
+    pts = [(cx + (22 if k % 2 == 0 else 9) * math.sin(k * math.pi / 5), cy - (22 if k % 2 == 0 else 9) * math.cos(k * math.pi / 5)) for k in range(10)]
+    s.d.polygon(pts, fill=gold, outline=DARK)
+    legs(p, (25, 25, 30), HAND - 8)
+    shoes(p, (245, 245, 245), HAND - 8)
+    return s.im, p.im
+
+
+def critic():
+    """The Critic (The Lost Reel's finale, 2026-11-24): Sterling Crowe's black velvet dinner jacket with satin
+    lapels, a red cravat, a press pass and a film reel crest, a giant red thumbs-down on the back, black
+    trousers and shiny black shoes."""
+    s, p = T(), T()
+    black, red = (30, 25, 35), (200, 40, 50)
+    top(s, black)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 60), (fx + 88, fy)], fill=(240, 235, 225))  # the shirt front
+    s.d.polygon([(fx + 30, fy), (fx + 58, fy + 66), (fx + 50, fy + 66), (fx + 24, fy)], fill=(70, 60, 80))  # lapels
+    s.d.polygon([(fx + 98, fy), (fx + 70, fy + 66), (fx + 78, fy + 66), (fx + 104, fy)], fill=(70, 60, 80))
+    s.d.polygon([(fx + 54, fy + 4), (fx + 74, fy + 4), (fx + 68, fy + 30), (fx + 60, fy + 30)], fill=red, outline=DARK)  # the cravat
+    s.d.rectangle([fx + 92, fy + 64, fx + 118, fy + 84], fill=WHITE, outline=DARK)  # the press pass
+    s.d.rectangle([fx + 96, fy + 68, fx + 114, fy + 72], fill=red)
+    cx, cy = fx + 22, fy + 80  # the film reel crest
+    s.d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=(170, 175, 185), outline=DARK)
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        s.d.ellipse([cx + 7 * math.cos(a) - 3, cy + 7 * math.sin(a) - 3, cx + 7 * math.cos(a) + 3, cy + 7 * math.sin(a) + 3], fill=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 46  # the thumbs-down
+    s.d.rounded_rectangle([cx - 26, cy - 30, cx + 18, cy + 10], 8, fill=red, outline=DARK, width=2)
+    s.d.rounded_rectangle([cx - 8, cy + 6, cx + 6, cy + 44], 6, fill=red, outline=DARK, width=2)
+    for k in range(3):  # the curled fingers
+        s.d.line([(cx - 14 + k * 11, cy - 30), (cx - 14 + k * 11, cy + 6)], fill=DARK, width=2)
+    legs(p, black, HAND - 8)
+    shoes(p, (10, 10, 12), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3466,6 +3523,8 @@ PEOPLE = {
     "Ozzie": ozzie, "Facet": facet,
     # The Whale Song (Underwater district chain, 2026-11-24): the whale watcher and the Barnacle Baron
     "Ana": ana, "Barnacle": barnacle,
+    # The Lost Reel (Old Town district chain, 2026-11-24): the projectionist and the Critic
+    "Benji": benji, "Critic": critic,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3573,6 +3632,7 @@ PREVIEW = {
     "Wes": (K[2], (230, 200, 120), "Hero"), "HollowGhost": (K[1], (40, 40, 45), "Sharp"),
     "Ozzie": (K[3], (110, 70, 40), "Hero"), "Facet": (K[2], (30, 30, 35), "Sharp"),
     "Ana": (K[3], (180, 150, 220), "Hero"), "Barnacle": (K[2], (110, 70, 40), "Sharp"),
+    "Benji": (K[4], (40, 30, 25), "Hero"), "Critic": (K[1], (30, 30, 35), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3587,7 +3647,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

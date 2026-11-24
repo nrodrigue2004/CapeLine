@@ -540,6 +540,13 @@ return {
 			phase = 1,
 			blurb = "A water park boss whose robot sub fakes sea monsters to net a whale calf.",
 		},
+		{
+			id = "Critic",
+			bit = 115,
+			chain = "LostReel",
+			phase = 1,
+			blurb = "A film critic who wrecks a cinema's shows to steal a lost classic reel.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -707,6 +714,7 @@ return {
 			HollowGhost = 72571575296146,
 			Facet = 124650232094383,
 			Barnacle = 136989832183724,
+			Critic = 85635165302705,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

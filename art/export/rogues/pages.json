@@ -7535,6 +7535,126 @@
     "title": "King Of The Splash Kingdom"
   },
   {
+    "bit": 115,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        30,
+        25,
+        35
+      ],
+      [
+        200,
+        40,
+        50
+      ],
+      [
+        255,
+        80,
+        90
+      ]
+    ],
+    "dress": "Critic",
+    "dressBody": {
+      "eye": [
+        255,
+        80,
+        90
+      ],
+      "metal": [
+        70,
+        60,
+        80
+      ],
+      "suit": [
+        30,
+        25,
+        35
+      ],
+      "trim": [
+        200,
+        40,
+        50
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Critic",
+    "kind": "Captain",
+    "look": {
+      "build": 1,
+      "colors": [
+        22,
+        1,
+        18
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Villain Moustache",
+        "feet": "Armored Boots",
+        "hair": "Supermodel Sidepart Hair (Black)",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Bad News Face"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Critic",
+    "person": "Critic",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        235,
+        60,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Two Thumbs Down"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",
