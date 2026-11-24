@@ -406,6 +406,11 @@ local function step()
 			finish(e, "leave")
 			continue
 		end
+		local owner = HeroService.get(player)
+		if NemesisMath.ownerAway(e.showdown, owner and owner.scene) then
+			finish(e, "leave") -- (polish pass 15) it teleports away, its robots with it
+			continue
+		end
 		local nem = e.id and EnemyService.get(e.id)
 		if e.id and (not nem or not nem.alive) then
 			-- knocked out before it could run (a big burst past 30%): it still gets away, as an escape
@@ -465,6 +470,7 @@ local function check()
 					inSafehouse = SafehouseService.at(pos :: Vector3) ~= nil,
 					inCrater = player:GetAttribute("InCrater") == true,
 					bossFight = BossService.inFight(hero),
+					traveling = hero.traveling == true, -- (polish pass 15)
 				})
 			if ok and rng:next() < N.appearChance then
 				local a = rng:next() * math.pi * 2

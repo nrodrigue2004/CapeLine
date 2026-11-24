@@ -27,6 +27,10 @@ local DataService = require(script.Parent.DataService)
 
 local SafehouseService = {}
 SafehouseService.Board = Signal.new() -- (player, safehouseId) the Contract Board terminal was used
+-- (polish pass 15) (hero) the server is about to move this hero's body (a mission pocket and back, the HQ, a fall's
+-- set-down, a Crater edge): what they carry is set down where they stand first (ThrowService, SiteKit), so a car, a
+-- held robot or a street citizen never rides along into a pocket or home from one
+SafehouseService.Moving = Signal.new()
 
 local W = Config.World
 local S = W.safehouse
@@ -112,6 +116,7 @@ local function placeCharacter(hero: any, cf: CFrame)
 	if not model then
 		return
 	end
+	SafehouseService.Moving:Fire(hero)
 	pcall(player.RequestStreamAroundAsync, player, cf.Position, 5)
 	local root = model:WaitForChild("HumanoidRootPart", 5)
 	if root and model.Parent then
@@ -172,6 +177,14 @@ local function onSpawned(hero: any)
 	local cf = id ~= 0 and respawnCFrame(id)
 	if cf then
 		task.spawn(placeCharacter, hero, cf)
+	end
+end
+
+-- (polish pass 15) a hero defeated in a mission pocket whose run sent them home before the respawn: they come back by
+-- the safehouse nearest where they came in (pos), not the one nearest the pocket's own map spot
+function SafehouseService.backHome(hero: any, pos: Vector3)
+	if deathSpot[hero.id] then
+		deathSpot[hero.id] = pos
 	end
 end
 

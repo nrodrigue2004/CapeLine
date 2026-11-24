@@ -241,12 +241,20 @@ function BeaconService.init()
 		end
 	end)
 	HeroService.Defeated:Connect(function(hero)
-		if hero.player and trips[hero.player] then
-			trips[hero.player].done = true
-			trips[hero.player] = nil
+		local player = hero.player
+		local trip = player and trips[player]
+		if player and trip then
+			trip.done = true
+			trips[player] = nil
 			hero.traveling = false
 			hero.travelRoute = nil
-			hero.player:SetAttribute("Traveling", nil)
+			player:SetAttribute("Traveling", nil)
+			-- (polish pass 15) the device is told the flight is over (a Reset mid-flight kept its chase camera and the
+			-- SKIP button over the Defeated screen until the respawn), and travelTo's caller hears it never landed
+			Net.fire("FastTravelDone", player, trip.beacon)
+			if trip.after then
+				task.defer(trip.after, false)
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

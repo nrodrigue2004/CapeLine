@@ -386,6 +386,10 @@ return function(T: any)
 				hero.pos = cf.Position
 				hero.placed = (hero.placed or 0) + 1
 			end,
+			-- (polish pass 15) a hero defeated in the pocket and sent home comes back by the way they came in
+			backHome = function(hero, pos)
+				hero.backHome = pos
+			end,
 		}
 		stubs.BeaconService = {
 			traveling = function()
@@ -400,6 +404,10 @@ return function(T: any)
 			}),
 			linkTargets = function() end,
 			unlinkTargets = function() end,
+			-- (polish pass 15) the city's boss state, sent to a member going home
+			packet = function()
+				return { state = 0, at = 321 }
+			end,
 			strikeHero = function() end,
 		}
 		stubs.BlockService = { watchBoss = function() end }
@@ -510,6 +518,7 @@ return function(T: any)
 				return {}
 			end,
 		}
+		W.Players = PlayersStub -- (polish pass 15: a test can drop a player, PlayerRemoving)
 		-- (every service's Heartbeat runs, in the order they connected)
 		local beats = {}
 		local RunStub = {

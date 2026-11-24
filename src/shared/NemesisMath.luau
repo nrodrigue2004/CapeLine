@@ -140,6 +140,7 @@ export type When = {
 	inSafehouse: boolean,
 	inCrater: boolean,
 	bossFight: boolean,
+	traveling: boolean?, -- (polish pass 15) on a fast travel's flight
 }
 
 -- May it show up now? (reason when not)
@@ -154,10 +155,18 @@ function NemesisMath.canAppear(N: any, w: When): (boolean, string?)
 		return false, "waiting"
 	elseif w.intel >= N.intelForShowdown then
 		return false, "showdown" -- it waits for the Showdown now
-	elseif w.inPocket or w.inSafehouse or w.inCrater or w.bossFight then
+	elseif w.inPocket or w.inSafehouse or w.inCrater or w.bossFight or w.traveling then
+		-- (polish pass 15: never mid-flight: the ambush stood at the take-off spot while its hero flew away)
 		return false, "place"
 	end
 	return true, nil
+end
+
+-- (polish pass 15) an open-world ambush whose owner went into a story scene (a mission pocket, the HQ, a mission on
+-- the map) ends at once: its robots and the nemesis stood in the street up to `leaveAfter` (150 s) hunting whoever
+-- passed. A Showdown is a mission itself and never ends this way.
+function NemesisMath.ownerAway(showdown: boolean, scene: string?): boolean
+	return not showdown and scene ~= nil
 end
 
 -- Its health multiplier on its Brute Bot body: 12x a Trooper solo, 18x in a squad, more per rank

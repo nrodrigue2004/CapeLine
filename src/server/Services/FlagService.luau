@@ -471,7 +471,12 @@ local function tick()
 		if pos then
 			-- (polish pass 2) a Downed hero is still where they fell: Downed in the Crater by a robot, they no longer
 			-- dropped out of it and got up to a fresh 5 s warning with PvP off
-			local open = (hero.alive or hero.downed == true) and not hero.scene and pos.Y < POCKET_Y
+			-- (polish pass 15) and never on a fast travel's flight: a route over the Crater or a control ring started its
+			-- 5 s warning (and the "entering the Crater" toast) for a hero only passing over it
+			local open = (hero.alive or hero.downed == true)
+				and not hero.scene
+				and not hero.traveling
+				and pos.Y < POCKET_Y
 			local inCrater = open and c ~= nil and PvpRules.inCrater(c.centre, c.size, pos.X, pos.Z)
 			local zone = if open
 					and not inCrater

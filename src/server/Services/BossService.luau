@@ -722,6 +722,12 @@ local function statePacket(now: number): { [string]: any }
 	}
 end
 
+-- (polish pass 15) the city's boss state now, as every device in the city gets it (MissionService sends it to a member
+-- going home: the pocket's own idle packet left the radar's timer blank and a live fight's bar off)
+function BossService.packet(): { [string]: any }
+	return statePacket(os.clock())
+end
+
 -- The lifts on the wire: { x, y, z, 1 for a roof pad }
 function BossService.liftList(s: BossSim.Sim): { { number } }?
 	if #s.lifts == 0 then
