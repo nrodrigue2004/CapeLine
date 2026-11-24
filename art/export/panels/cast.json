@@ -10373,6 +10373,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        40,
+        45
+      ],
+      "color": [
+        120,
+        255,
+        150
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8560971,
+        "image": 8560915,
+        "name": "Stare"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "hollowghost",
+      "look": {
+        "build": 1,
+        "colors": [
+          19,
+          22,
+          7
+        ],
+        "gender": 1,
+        "hair": 21,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Short Parted Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Stare"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE HOLLOW GHOST",
+      "people": "HollowGhost",
+      "rgb": [
+        [
+          175,
+          180,
+          190
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          40,
+          150,
+          80
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        50,
+        90
+      ],
+      "color": [
+        120,
+        200,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20418658,
+        "image": 20418518,
+        "name": "Err..."
+      },
+      "hair": {
+        "asset": 376524487,
+        "name": "Blonde Spiked Hair"
+      },
+      "key": "Wes",
+      "look": {
+        "build": 1,
+        "colors": [
+          9,
+          3,
+          18
+        ],
+        "gender": 1,
+        "hair": 7,
+        "height": 1,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Blonde Spiked Hair",
+          "suit": "Plain Tee",
+          "visage": "Err..."
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "WES THE NEW KID",
+      "people": "Wes",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -10968,6 +11109,16 @@
       "key": "oriel",
       "name": "MADAME ORIEL",
       "title": "TELLER OF BAD FORTUNES"
+    },
+    {
+      "color": [
+        120,
+        255,
+        150
+      ],
+      "key": "hollowghost",
+      "name": "THE HOLLOW GHOST",
+      "title": "HAUNTER OF HOLLOW LANE"
     }
   ]
 }

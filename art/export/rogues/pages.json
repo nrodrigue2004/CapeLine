@@ -7186,6 +7186,120 @@
     "title": "Teller Of Bad Fortunes"
   },
   {
+    "bit": 112,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        200,
+        205,
+        210
+      ],
+      [
+        40,
+        40,
+        45
+      ],
+      [
+        120,
+        255,
+        150
+      ]
+    ],
+    "dress": "HollowGhost",
+    "dressBody": {
+      "eye": [
+        120,
+        255,
+        150
+      ],
+      "metal": [
+        150,
+        160,
+        170
+      ],
+      "suit": [
+        200,
+        205,
+        210
+      ],
+      "trim": [
+        40,
+        40,
+        45
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "HollowGhost",
+    "kind": "Grappler",
+    "look": {
+      "build": 1,
+      "colors": [
+        19,
+        22,
+        7
+      ],
+      "gender": 1,
+      "hair": 21,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Stare"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Hollow Ghost",
+    "person": "HollowGhost",
+    "rgb": [
+      [
+        175,
+        180,
+        190
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        40,
+        150,
+        80
+      ]
+    ],
+    "tints": {},
+    "title": "Haunter Of Hollow Lane"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

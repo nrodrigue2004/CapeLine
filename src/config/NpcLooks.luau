@@ -278,6 +278,8 @@ return {
 		Goldtooth = { clothes = 114606826634001, face = 0 }, -- a red pirate captain's coat with gold braid, a ruffled shirt, a skull-and-coins crest, a treasure map on the back
 		Hank = { clothes = 115487760106721, face = 0 }, -- a red-and-white striped carnival waistcoat, a wrench, ride tickets, a Ferris wheel on the back
 		Oriel = { clothes = 79021975629006, face = 0 }, -- a violet starry fortune teller's robe, a gold sash, a crystal ball crest, an eye in a crescent moon on the back
+		Wes = { clothes = 94791554688950, face = 0 }, -- a sky-blue tee with a torch beam, a question mark on the back, denim shorts, red sneakers
+		HollowGhost = { clothes = 88720077042412, face = 0 }, -- a ragged grey ghost sheet over a black suit, green eye holes, a chain of old keys on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

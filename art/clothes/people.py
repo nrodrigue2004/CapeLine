@@ -3225,6 +3225,64 @@ def oriel():
     return s.im, p.im
 
 
+def wes():
+    """Wes the new kid (The Hollow Ghost, 2026-11-24): a sky-blue tee with a torch beam crest, an orange
+    question mark on the back, a moving-day box sticker, denim shorts over white socks and red sneakers."""
+    s, p = T(), T()
+    sky, orange = (110, 180, 240), (245, 140, 40)
+    top(s, sky)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 40, fy + 40  # the torch and its beam
+    s.d.polygon([(cx + 10, cy - 6), (cx + 80, cy - 26), (cx + 80, cy + 26), (cx + 10, cy + 6)], fill=(255, 240, 150))
+    s.d.rectangle([cx - 22, cy - 7, cx + 10, cy + 7], fill=(60, 60, 70), outline=DARK)
+    s.d.rectangle([fx + 84, fy + 80, fx + 108, fy + 98], fill=(200, 160, 100), outline=DARK)  # the box sticker
+    s.d.line([(fx + 84, fy + 86), (fx + 108, fy + 86)], fill=(150, 110, 60), width=2)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 44  # the question mark
+    s.d.arc([cx - 24, cy - 30, cx + 24, cy + 14], 180, 90, fill=orange, width=10)
+    s.d.rectangle([cx - 5, cy + 12, cx + 5, cy + 30], fill=orange)
+    s.d.ellipse([cx - 7, cy + 38, cx + 7, cy + 52], fill=orange)
+    legs(p, (70, 100, 160), HAND - 30)
+    p.limbs((245, 245, 245), HAND - 30, HAND - 8)  # the white socks
+    shoes(p, (210, 40, 45), HAND - 8)
+    return s.im, p.im
+
+
+def hollow_ghost():
+    """The Hollow Ghost (The Hollow Ghost's finale, 2026-11-24): Basil Grimsby's ragged grey ghost sheet over a
+    black suit, its torn hem in tatters, glowing green eye holes on the chest, a ring of old keys on a chain
+    across the back, black trousers and muddy boots."""
+    s, p = T(), T()
+    sheet_c, black, green = (200, 205, 210), (30, 30, 35), (120, 255, 150)
+    top(s, sheet_c)
+    rng = random.Random(52)
+
+    def tatters(d):
+        for _ in range(30):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.line([(x, y), (x + rng.randrange(-4, 5), y + rng.randrange(6, 14))], fill=(150, 155, 165, 255), width=2)
+
+    overlay(s, sheet(tatters), 0.8)
+    fx, fy, _, _ = front()
+    for k in range(8):  # the torn hem shows the black suit under it
+        x = fx + k * 16
+        s.d.polygon([(x, fy + 128), (x + 8, fy + 96 + (k % 3) * 8), (x + 16, fy + 128)], fill=black)
+    for ex in (fx + 40, fx + 88):  # the eye holes
+        s.d.ellipse([ex - 12, fy + 22, ex + 12, fy + 48], fill=green, outline=DARK, width=2)
+        s.d.ellipse([ex - 5, fy + 30, ex + 5, fy + 40], fill=(230, 255, 235))
+    s.d.ellipse([fx + 54, fy + 60, fx + 74, fy + 84], fill=black)  # the wailing mouth
+    bx, by, _, _ = back()
+    s.d.line([(bx + 8, by + 20), (bx + 120, by + 90)], fill=(110, 110, 120), width=4)  # the chain
+    for k in range(6):  # the old keys hanging off it
+        x, y = bx + 18 + k * 18, by + 26 + k * 12
+        s.d.ellipse([x - 6, y, x + 6, y + 12], outline=(200, 170, 70), width=3)
+        s.d.rectangle([x - 2, y + 12, x + 2, y + 30], fill=(200, 170, 70))
+        s.d.rectangle([x + 2, y + 24, x + 7, y + 28], fill=(200, 170, 70))
+    legs(p, black, HAND - 8)
+    shoes(p, (80, 60, 40), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3286,6 +3344,8 @@ PEOPLE = {
     "Tali": tali, "Goldtooth": goldtooth,
     # The County Fair (Farmland district chain, 2026-11-24): the ride man and Madame Oriel
     "Hank": hank, "Oriel": oriel,
+    # The Hollow Ghost (Suburbs district chain, 2026-11-24): the new kid and the Hollow Ghost
+    "Wes": wes, "HollowGhost": hollow_ghost,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3390,6 +3450,7 @@ PREVIEW = {
     "Suki": (K[2], (25, 25, 28), "Hero"), "SkyBaron": (K[1], (25, 25, 28), "Sharp"),
     "Tali": (K[4], (25, 25, 28), "Hero"), "Goldtooth": (K[1], (25, 25, 28), "Sharp"),
     "Hank": (K[2], (120, 80, 50), "Hero"), "Oriel": (K[1], (25, 25, 28), "Sharp"),
+    "Wes": (K[2], (230, 200, 120), "Hero"), "HollowGhost": (K[1], (40, 40, 45), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3404,7 +3465,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

@@ -7728,6 +7728,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Hollow Ghost: Basil Grimsby (Suburbs district chain, 2026-11-24)
+			hollowghost = {
+				name = "THE HOLLOW GHOST",
+				color = { 120, 255, 150 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 40, 45 },
+					skin = { 240, 205, 180 },
+					hair = { 40, 40, 45 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9469,6 +9483,7 @@ return {
 			["High Flyer"] = 59, -- side quest chain: The Kite Festival (Radio Hill, 2026-11-24)
 			["Turtle Guard"] = 60, -- side quest chain: The Bottle Maps (Coast, 2026-11-24)
 			["Fair Play"] = 61, -- side quest chain: The County Fair (Farmland, 2026-11-24)
+			["Ghost Hunter"] = 62, -- side quest chain: The Hollow Ghost (Suburbs, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

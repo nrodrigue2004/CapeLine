@@ -1467,6 +1467,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Wes",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    230,
+    200,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "HollowGhost",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    40,
+    40,
+    45
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

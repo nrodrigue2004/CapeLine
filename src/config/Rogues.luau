@@ -519,6 +519,13 @@ return {
 			phase = 1,
 			blurb = "A fair's fortune teller whose robots make her bad fortunes come true.",
 		},
+		{
+			id = "HollowGhost",
+			bit = 112,
+			chain = "HollowGhost",
+			phase = 1,
+			blurb = "A nephew who haunts his late aunt's house to hunt for her hidden treasure.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -683,6 +690,7 @@ return {
 			SkyBaron = 137937724030915,
 			Goldtooth = 137852945558967,
 			Oriel = 84332371702726,
+			HollowGhost = 72571575296146,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

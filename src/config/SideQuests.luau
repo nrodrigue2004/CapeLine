@@ -737,6 +737,18 @@ return {
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Suburbs chain): the old house on Hollow Lane, an outskirts
+		-- house lot west of the hub where Wes's family just moved in (the same rule as Maple Close). Its id
+		-- sorts after every older site.
+		ZoneHollowHouse = {
+			name = "THE HOUSE ON HOLLOW LANE",
+			district = "Suburbs",
+			lot = "house",
+			near = { -1500, -300 }, -- west of the hub, well clear of the dojo, the garage, the vets and Maple Close
+			rings = { 2, 5 },
+			height = { 6, 30 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1896,6 +1908,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Woman Face", -- Roblox catalog face
 					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Hollow Ghost's finale (Lane B, 2026-11-24): Basil Grimsby, who plays the ghost of Hollow Lane to scare
+		-- the new family out of his late aunt's house, in a ragged grey ghost sheet over a black suit, glowing
+		-- green eye holes and a chain of old keys on the back. Over the Grappler's frame, on the Spirit path.
+		HollowGhost = {
+			name = "The Hollow Ghost",
+			title = "Haunter Of Hollow Lane",
+			creature = false,
+			robot = true,
+			path = "Spirit",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 160, 170 },
+				eye = { 120, 255, 150 },
+				suit = { 200, 205, 210 },
+				trim = { 40, 40, 45 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 21, -- charcoal
+				colors = { 19, 22, 7 }, -- silver, black, green
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Stare", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3802,6 +3849,41 @@ return {
 					feet = "Sneakers",
 					visage = "Happy D", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Wes = {
+			name = "WES THE NEW KID",
+			anchor = "site",
+			site = "ZoneHollowHouse",
+			color = { 120, 200, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My house needs a real hero. Come back when everyone knows your name!",
+				villain = "Nothing here for you yet. Come back when the Suburbs have heard of you.",
+			},
+			portrait = {
+				bg = { 40, 50, 90 },
+				skin = { 200, 150, 110 },
+				hair = { 230, 200, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 1,
+				skin = 3,
+				hair = 7, -- blonde
+				colors = { 9, 3, 18 }, -- sky, orange, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Err...", -- Roblox catalog face
+					hair = "Blonde Spiked Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -14162,6 +14244,230 @@ return {
 							who = "oriel",
 							hero = "I see your future, hero! It's very, very SHORT on luck!",
 							villain = "Thieves! I foresee a long stay in a very small cell!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Suburbs chain): The Hollow Ghost. Wes's family just moved
+		-- into the old house on Hollow Lane, and every night a ghost wails in the attic, the lights flicker and
+		-- the furniture moves. His parents want to sell. Wes doesn't believe in ghosts. The twist lands at step 4:
+		-- the ghost is a robot in a sheet, and the man behind it is Basil Grimsby, the old owner's nephew, who
+		-- lost the house in her will and wants it back, along with the treasure she hid in its walls. The Vigil
+		-- unmask the ghost, keep the family safe and take the proof to the sheriff; the Dread Syndicate find the
+		-- treasure first, rob his flat and sell her will. Both face the Hollow Ghost in the garden.
+		{
+			id = "HollowGhost",
+			bit = 52,
+			name = "The Hollow Ghost",
+			layer = "district",
+			district = "Suburbs",
+			giver = "Wes",
+			site = "ZoneHollowHouse",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "THE HOLLOW GHOST", title = "HAUNTER OF HOLLOW LANE" },
+			reward = { share = 3, title = "Ghost Hunter" },
+			blurb = {
+				hero = "A new family's house on Hollow Lane is haunted, and the ghost wants them gone.",
+				villain = "Something haunts the old house on Hollow Lane, and it's after more than scares.",
+			},
+			lines = {
+				offer = {
+					hero = "There's a ghost in our attic, and my parents want to move out. Ghosts aren't real, right?",
+					villain = "A ghost keeps scaring us, and it searches the walls every night. Want to know what for?",
+				},
+				resume = {
+					hero = "The ghost is still in the attic. Let's go.",
+					villain = "The ghost searches again tonight. Let's go.",
+				},
+				done = {
+					hero = "No more ghost, and we're staying! You're the best hero ever. Officially.",
+					villain = "The treasure's yours and the ghost is gone. Leave our house alone, deal?",
+				},
+			},
+			steps = {
+				-- 1. Wes at the house
+				{
+					hero = { kind = "talk", text = "Meet Wes at the house on Hollow Lane" },
+					villain = { kind = "talk", text = "Get Wes's tip at the house on Hollow Lane" },
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "Wes",
+							hero = "Every night: wailing, flickering lights, chairs that move. My little sister won't sleep.",
+							villain = "The ghost doesn't just wail. It taps on the walls like it's looking for something.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are creeping round the house right now! Ghosts don't need robots. Go!",
+							villain = "The ghost's robots are carrying boxes out of the cellar. Grab them first!",
+						},
+					},
+				},
+				-- 2. The creepers / the boxes
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots creeping round the house",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three boxes from the cellar",
+					},
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "hollowghost",
+							text = "Wooooo! Leave this house! Leave it, or be haunted FOREVER! Wooooo!",
+						},
+					},
+				},
+				-- 3. A sister on the roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly Wes's sister down from the roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the old will",
+					},
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "Wes",
+							hero = "Molly ran from the ghost and climbed out the attic window! She's stuck on the roof!",
+							villain = "That bot carries a copy of the old lady's will. Catch it and see who wanted the house.",
+						},
+					},
+				},
+				-- 4. The twist: the sheet
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the ghost's three hidden speakers",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the will to a fence in town",
+					},
+					at = "ZoneHollowHouse",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Speakers, a projector and a robot in a sheet! The ghost is Basil Grimsby, the old owner's nephew!",
+							villain = "The will left him nothing, and it says she hid her treasure in the walls! Basil Grimsby wants it!",
+						},
+						{
+							who = "Wes",
+							hero = "He's scaring us away so he can tear the walls apart for her treasure? That's so mean!",
+							villain = "Grimsby! Then his flat's full of everything he's already pulled out of our walls.",
+						},
+					},
+				},
+				-- 5. Guard the house / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the house while the family packs to stay",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his flat",
+					},
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "hollowghost",
+							hero = "Wooo... oh, forget it! That house is MINE! Aunt Edna promised!",
+							villain = "My flat! That's MY inheritance you're stealing!",
+						},
+					},
+				},
+				-- 6. The witness / the treasure
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the neighbor who saw Grimsby sneak in",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Find the old lady's three hidden treasures",
+					},
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "patch",
+							hero = "A neighbor saw a man in a sheet climbing the fence. She's hiding nearby. Find her!",
+							villain = "The will's riddle says three spots: the garden, the shed and the chimney. Grab them all.",
+						},
+					},
+				},
+				-- 7. The sheriff / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the sheriff",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer with the treasure",
+					},
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The sheriff's after Grimsby. But he's in the garden in a ghost rig, and he's furious.",
+							villain = "The treasure's sold and his flat's bare. He's in the garden in a ghost rig, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Hollow Ghost in the garden
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "HollowGhost",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Unmask the Hollow Ghost for good",
+						villainText = "Topple the Hollow Ghost and keep the treasure",
+					},
+					villain = "same",
+					at = "ZoneHollowHouse",
+					lines = {
+						{
+							who = "hollowghost",
+							hero = "One more night and that treasure was mine! Why did you have to poke your nose in?",
+							villain = "That treasure's MINE! I'll haunt you till the end of time!",
 						},
 					},
 				},

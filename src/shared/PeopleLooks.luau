@@ -77,6 +77,7 @@ PeopleLooks.SPEAKERS = {
 	skybaron = "SkyBaron",
 	goldtooth = "Goldtooth",
 	oriel = "Oriel",
+	hollowghost = "HollowGhost",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
