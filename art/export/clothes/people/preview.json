@@ -1579,6 +1579,34 @@
     35
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Kai",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    230,
+    200,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Gritt",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    230,
+    200,
+    120
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

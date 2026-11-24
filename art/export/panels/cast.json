@@ -10475,7 +10475,7 @@
           18
         ],
         "gender": 1,
-        "hair": 7,
+        "hair": 4,
         "height": 1,
         "mats": {},
         "pieces": {
@@ -10540,7 +10540,7 @@
       "look": {
         "build": 1,
         "colors": [
-          12,
+          8,
           18,
           19
         ],
@@ -10562,9 +10562,9 @@
       "people": "Facet",
       "rgb": [
         [
-          120,
-          80,
-          220
+          40,
+          190,
+          170
         ],
         [
           245,
@@ -10611,12 +10611,12 @@
       "look": {
         "build": 2,
         "colors": [
-          5,
+          29,
           3,
           22
         ],
         "gender": 1,
-        "hair": 4,
+        "hair": 16,
         "height": 3,
         "mats": {},
         "pieces": {
@@ -10632,9 +10632,9 @@
       "people": "Ozzie",
       "rgb": [
         [
-          250,
-          240,
-          150
+          90,
+          110,
+          40
         ],
         [
           255,
@@ -10685,12 +10685,12 @@
       "look": {
         "build": 3,
         "colors": [
-          6,
+          7,
           4,
           18
         ],
         "gender": 1,
-        "hair": 4,
+        "hair": 16,
         "height": 4,
         "mats": {},
         "pieces": {
@@ -10708,9 +10708,9 @@
       "people": "Barnacle",
       "rgb": [
         [
-          140,
-          210,
-          70
+          40,
+          150,
+          80
         ],
         [
           255,
@@ -10762,7 +10762,7 @@
           3
         ],
         "gender": 2,
-        "hair": 4,
+        "hair": 16,
         "height": 3,
         "mats": {},
         "pieces": {
@@ -10908,7 +10908,7 @@
           22
         ],
         "gender": 1,
-        "hair": 4,
+        "hair": 16,
         "height": 2,
         "mats": {},
         "pieces": {
@@ -10944,6 +10944,147 @@
         198,
         140,
         100
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        150,
+        200
+      ],
+      "color": [
+        230,
+        200,
+        120
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "hair": {
+        "asset": 376524487,
+        "name": "Blonde Spiked Hair"
+      },
+      "key": "gritt",
+      "look": {
+        "build": 2,
+        "colors": [
+          17,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 4,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Spiked Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Check It"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "SIR SANDFORD GRITT",
+      "people": "Gritt",
+      "rgb": [
+        [
+          200,
+          160,
+          110
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        140,
+        200
+      ],
+      "color": [
+        255,
+        210,
+        120
+      ],
+      "extras": {},
+      "face": {
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
+      },
+      "hair": {
+        "asset": 398673196,
+        "name": "Blonde Action Ponytail"
+      },
+      "key": "Kai",
+      "look": {
+        "build": 1,
+        "colors": [
+          9,
+          3,
+          18
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 1,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Blonde Action Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Laughing Fun"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "KAI THE SAND SCULPTOR",
+      "people": "Kai",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
       ],
       "style": "person",
       "tints": {}
@@ -11582,6 +11723,16 @@
       "key": "critic",
       "name": "THE CRITIC",
       "title": "TWO THUMBS DOWN"
+    },
+    {
+      "color": [
+        230,
+        200,
+        120
+      ],
+      "key": "gritt",
+      "name": "SIR SANDFORD GRITT",
+      "title": "TEN-TIME CHAMPION"
     }
   ]
 }

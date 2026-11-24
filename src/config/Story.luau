@@ -7784,6 +7784,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Sandcastle Contest: Sir Sandford Gritt (Coast district chain, 2026-11-24)
+			gritt = {
+				name = "SIR SANDFORD GRITT",
+				color = { 230, 200, 120 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 150, 200 },
+					skin = { 240, 205, 180 },
+					hair = { 230, 200, 120 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9529,6 +9543,7 @@ return {
 			["Rock Steady"] = 63, -- side quest chain: The Crystal Vein (Old Quarry, 2026-11-24)
 			["Whale Friend"] = 64, -- side quest chain: The Whale Song (Underwater, 2026-11-24)
 			["Showstopper"] = 65, -- side quest chain: The Lost Reel (Old Town, 2026-11-24)
+			["Sand Master"] = 66, -- side quest chain: The Sandcastle Contest (Coast, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

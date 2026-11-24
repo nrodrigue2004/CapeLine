@@ -81,6 +81,7 @@ PeopleLooks.SPEAKERS = {
 	facet = "Facet",
 	barnacle = "Barnacle",
 	critic = "Critic",
+	gritt = "Gritt",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

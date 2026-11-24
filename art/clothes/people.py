@@ -3456,6 +3456,65 @@ def critic():
     return s.im, p.im
 
 
+def kai():
+    """Kai the sand sculptor (The Sandcastle Contest, 2026-11-24): an orange-and-white striped tank over a sky
+    tee, a little spade and a bucket on the front, a sandcastle with a flag on the back, denim shorts and
+    sneakers."""
+    s, p = T(), T()
+    sky, orange = (110, 200, 245), (250, 150, 50)
+    top(s, sky)
+    fx, fy, _, _ = front()
+    for k in range(0, 102, 14):  # the striped tank
+        s.d.rectangle([fx + 16, fy + k, fx + 112, fy + k + 7], fill=orange)
+    s.d.rectangle([fx + 16, fy, fx + 112, fy + 102], outline=DARK)
+    s.d.polygon([(fx + 70, fy + 60), (fx + 96, fy + 60), (fx + 92, fy + 88), (fx + 74, fy + 88)], fill=(230, 60, 60), outline=DARK)  # bucket
+    s.d.rectangle([fx + 36, fy + 40, fx + 40, fy + 70], fill=(120, 80, 45))  # the spade
+    s.d.polygon([(fx + 30, fy + 70), (fx + 46, fy + 70), (fx + 38, fy + 86)], fill=(180, 185, 195), outline=DARK)
+    bx, by, _, _ = back()
+    sand = (230, 200, 130)
+    s.d.rectangle([bx + 24, by + 60, bx + 104, by + 96], fill=sand, outline=DARK)  # the sandcastle
+    for x in (bx + 24, bx + 54, bx + 84):
+        s.d.rectangle([x, by + 40, x + 20, by + 60], fill=sand, outline=DARK)
+        for t in range(3):
+            s.d.rectangle([x + t * 8, by + 34, x + t * 8 + 4, by + 40], fill=sand, outline=DARK)
+    s.d.rectangle([bx + 56, by + 76, bx + 72, by + 96], fill=(150, 110, 60))
+    s.d.line([(bx + 64, by + 40), (bx + 64, by + 16)], fill=DARK, width=2)  # the flag
+    s.d.polygon([(bx + 64, by + 16), (bx + 82, by + 22), (bx + 64, by + 28)], fill=(230, 60, 60))
+    legs(p, (70, 110, 170), HAND - 30)
+    p.limbs((190, 140, 100), HAND - 30, HAND - 8)
+    shoes(p, (250, 150, 50), HAND - 8)
+    return s.im, p.im
+
+
+def gritt():
+    """Sir Sandford Gritt (The Sandcastle Contest's finale, 2026-11-24): a sand-colored blazer with gold trim, a
+    gold trophy crest and a row of blue champion's ribbons, a giant castle tower with a crown on the back,
+    white trousers and tan deck shoes."""
+    s, p = T(), T()
+    sand, gold = (200, 170, 110), (230, 190, 70)
+    top(s, sand)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 64, fy + 50), (fx + 84, fy)], fill=WHITE)  # the shirt front
+    s.d.line([(fx + 44, fy), (fx + 64, fy + 50), (fx + 84, fy)], fill=gold, width=3)
+    cx, cy = fx + 22, fy + 26  # the trophy crest
+    s.d.rectangle([cx - 10, cy - 10, cx + 10, cy + 4], fill=gold, outline=DARK)
+    s.d.rectangle([cx - 3, cy + 4, cx + 3, cy + 12], fill=gold)
+    s.d.rectangle([cx - 8, cy + 12, cx + 8, cy + 16], fill=gold, outline=DARK)
+    for k in range(4):  # the ribbons
+        x = fx + 88 + k * 9
+        s.d.ellipse([x - 4, fy + 20, x + 4, fy + 28], fill=(40, 110, 220), outline=DARK)
+        s.d.polygon([(x - 3, fy + 28), (x + 3, fy + 28), (x + 4, fy + 42), (x, fy + 38), (x - 4, fy + 42)], fill=(40, 110, 220))
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 42, by + 36, bx + 86, by + 98], fill=(230, 205, 140), outline=DARK)  # the tower
+    for t in range(4):
+        s.d.rectangle([bx + 42 + t * 12, by + 28, bx + 50 + t * 12, by + 36], fill=(230, 205, 140), outline=DARK)
+    s.d.polygon([(bx + 48, by + 22), (bx + 52, by + 8), (bx + 58, by + 16), (bx + 64, by + 4), (bx + 70, by + 16), (bx + 76, by + 8), (bx + 80, by + 22)], fill=gold, outline=DARK)
+    s.d.rectangle([bx + 58, by + 74, bx + 70, by + 98], fill=(150, 110, 60))
+    legs(p, (240, 240, 235), HAND - 8)
+    shoes(p, (180, 140, 90), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3525,6 +3584,8 @@ PEOPLE = {
     "Ana": ana, "Barnacle": barnacle,
     # The Lost Reel (Old Town district chain, 2026-11-24): the projectionist and the Critic
     "Benji": benji, "Critic": critic,
+    # The Sandcastle Contest (Coast district chain, 2026-11-24): the sand sculptor and Sir Sandford Gritt
+    "Kai": kai, "Gritt": gritt,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3633,6 +3694,7 @@ PREVIEW = {
     "Ozzie": (K[3], (110, 70, 40), "Hero"), "Facet": (K[2], (30, 30, 35), "Sharp"),
     "Ana": (K[3], (180, 150, 220), "Hero"), "Barnacle": (K[2], (110, 70, 40), "Sharp"),
     "Benji": (K[4], (40, 30, 25), "Hero"), "Critic": (K[1], (30, 30, 35), "Sharp"),
+    "Kai": (K[2], (230, 200, 120), "Hero"), "Gritt": (K[3], (230, 200, 120), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3647,7 +3709,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

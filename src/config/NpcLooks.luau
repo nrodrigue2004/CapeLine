@@ -286,6 +286,8 @@ return {
 		Barnacle = { clothes = 119583554369602, face = 0 }, -- a barnacled sea-green ringmaster's tailcoat, a cream waistcoat, an anchor crest, a rope net on the back
 		Benji = { clothes = 107378953884026, face = 0 }, -- a red usher's jacket with gold buttons, a name badge, a film strip, a gold star on the back
 		Critic = { clothes = 104875548036949, face = 0 }, -- a black velvet dinner jacket, a red cravat, a press pass, a thumbs-down on the back
+		Kai = { clothes = 107164184757838, face = 0 }, -- an orange striped tank over a sky tee, a spade and a bucket, a sandcastle on the back
+		Gritt = { clothes = 124089326764392, face = 0 }, -- a gold-trimmed sand blazer, a trophy crest, champion's ribbons, a crowned tower on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

@@ -782,6 +782,16 @@ return {
 			height = { 16, 60 },
 			away = { pad = 60, door = 120, site = 120 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fifth Coast chain): Castle Beach Pier, on the north-west shore
+		-- where Kai sculpts for the summer sandcastle contest. Far from the other four piers.
+		ZoneCastleBeach = {
+			name = "CASTLE BEACH PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { -2350, -1500 }, -- the north-west shore, far from the other four piers
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2005,7 +2015,7 @@ return {
 				height = 4,
 				skin = 2,
 				hair = 21, -- charcoal
-				colors = { 12, 18, 19 }, -- teal, white, silver
+				colors = { 8, 18, 19 }, -- teal, white, silver
 				pieces = {
 					suit = "Trench Coat",
 					hands = "Tech Gloves",
@@ -2039,8 +2049,8 @@ return {
 				build = 3,
 				height = 4,
 				skin = 2,
-				hair = 4, -- brown
-				colors = { 6, 4, 18 }, -- green, gold, white
+				hair = 16, -- brown
+				colors = { 7, 4, 18 }, -- green, gold, white
 				pieces = {
 					suit = "Trench Coat",
 					hands = "Tech Gloves",
@@ -2084,6 +2094,41 @@ return {
 					visage = "Bad News Face", -- Roblox catalog face
 					beard = "Villain Moustache", -- a Roblox catalog moustache
 					hair = "Supermodel Sidepart Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Sandcastle Contest's finale (Lane B, 2026-11-24): Sir Sandford Gritt, ten summers the sandcastle
+		-- champion, in a gold-trimmed sand-colored blazer with a trophy crest and a row of champion's ribbons, and
+		-- a giant castle tower on the back. Over the Grappler's frame, on the Earth path (sand and stone).
+		Gritt = {
+			name = "Sir Sandford Gritt",
+			title = "Ten-Time Champion",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 210, 190, 140 },
+				eye = { 255, 220, 90 },
+				suit = { 200, 170, 110 },
+				trim = { 230, 190, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 4, -- blonde (gold)
+				colors = { 17, 4, 18 }, -- tan, gold, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face
+					hair = "Blonde Spiked Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4018,7 +4063,7 @@ return {
 				build = 1,
 				height = 1,
 				skin = 3,
-				hair = 7, -- blonde
+				hair = 4, -- blonde (gold)
 				colors = { 9, 3, 18 }, -- sky, orange, white
 				pieces = {
 					suit = "Plain Tee",
@@ -4053,8 +4098,8 @@ return {
 				build = 2,
 				height = 3,
 				skin = 4,
-				hair = 4, -- brown
-				colors = { 5, 3, 22 }, -- olive, orange, black
+				hair = 16, -- brown
+				colors = { 29, 3, 22 }, -- olive, orange, black
 				pieces = {
 					suit = "Plain Tee",
 					feet = "Armored Boots",
@@ -4088,7 +4133,7 @@ return {
 				build = 1,
 				height = 3,
 				skin = 3,
-				hair = 4, -- brown
+				hair = 16, -- brown
 				colors = { 9, 18, 3 }, -- sky, white, orange
 				pieces = {
 					suit = "Plain Tee",
@@ -4123,13 +4168,48 @@ return {
 				build = 1,
 				height = 2,
 				skin = 4,
-				hair = 4, -- brown
+				hair = 16, -- brown
 				colors = { 1, 4, 22 }, -- red, gold, black
 				pieces = {
 					suit = "Plain Tee",
 					feet = "Sneakers",
 					visage = "Awkward Grin", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Kai = {
+			name = "KAI THE SAND SCULPTOR",
+			anchor = "site",
+			site = "ZoneCastleBeach",
+			color = { 255, 210, 120 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My castle needs a real hero. Come back when the beach knows your name!",
+				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
+			},
+			portrait = {
+				bg = { 60, 140, 200 },
+				skin = { 190, 140, 100 },
+				hair = { 230, 200, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 1,
+				skin = 3,
+				hair = 4, -- blonde (gold)
+				colors = { 9, 3, 18 }, -- sky, orange, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Blonde Action Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -15385,6 +15465,229 @@ return {
 							who = "critic",
 							hero = "That film would have made MY name! Zero stars for you. Zero!",
 							villain = "That reel was MY discovery! Your performance ends here, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fifth Coast chain): The Sandcastle Contest. Kai, the best young
+		-- sand sculptor on the coast, wants to win the summer contest and its golden shovel. But every night the
+		-- best castles on the beach are flattened, and the locals blame the tide. The twist lands at step 4: the
+		-- wreckers are robot crabs run by Sir Sandford Gritt, ten summers the champion, who would rather crush
+		-- his rivals than lose. The Vigil guard the castles, show the judges and let the best castle win; the Dread
+		-- Syndicate steal the golden shovel and the prize pot. Both face Gritt on the beach.
+		{
+			id = "Sandcastle",
+			bit = 56,
+			name = "The Sandcastle Contest",
+			layer = "district",
+			district = "Coast",
+			giver = "Kai",
+			site = "ZoneCastleBeach",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the coast's level floor
+			villain = { name = "SIR SANDFORD GRITT", title = "TEN-TIME CHAMPION" },
+			reward = { share = 3, title = "Sand Master" },
+			blurb = {
+				hero = "Every night the beach's best sandcastles are flattened. The tide? Kai doesn't think so.",
+				villain = "The beach's sandcastle contest has a golden shovel and a fat prize pot. Easy pickings.",
+			},
+			lines = {
+				offer = {
+					hero = "Someone flattens the best castles every night before judging. Help me guard mine?",
+					villain = "The contest prize sits in a tent on the beach all week. Want to know where it's kept?",
+				},
+				resume = {
+					hero = "My castle's still standing. Let's keep it that way.",
+					villain = "The prize tent's still full. Let's go.",
+				},
+				done = {
+					hero = "First place! The golden shovel is mine, fair and square. Thanks, partner!",
+					villain = "The prize is gone and so is Gritt. I'll win next year's on my own, thanks.",
+				},
+			},
+			steps = {
+				-- 1. Kai at the beach
+				{
+					hero = { kind = "talk", text = "Meet Kai at Castle Beach Pier" },
+					villain = { kind = "talk", text = "Get Kai's tip at Castle Beach Pier" },
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "Kai",
+							hero = "Look at my castle! Twelve towers! Every night, the best ones get squashed flat.",
+							villain = "The prize tent's guarded by robots at night. Funny thing to guard a shovel with.",
+						},
+						{
+							who = "patch",
+							hero = "Robot crabs are crawling up the beach right now! Scrap them before they reach the castles!",
+							villain = "The crabs dropped a pile of crates by the dunes. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The crabs / the crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Scrap the robot crabs on the beach",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three crates from the dunes",
+					},
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "gritt",
+							text = "Squash them flat! Only ONE castle wins this beach, and it is MINE!",
+						},
+					},
+				},
+				-- 3. The judge / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the stranded judge off the sandbar",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the scorecards",
+					},
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "Kai",
+							hero = "The head judge got cut off by the tide on the sandbar! Get her back before it rises!",
+							villain = "That bot's carrying the judges' scorecards. Catch it and see who's fixing the scores.",
+						},
+					},
+				},
+				-- 4. The twist: Sir Sandford Gritt
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the crab tracks to their nest",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the fixed scorecards to a gossip paper",
+					},
+					at = "ZoneCastleBeach",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The tracks lead to Sir Sandford Gritt's beach hut! The champion is crushing his rivals!",
+							villain = "Every scorecard gives Sir Sandford Gritt top marks! Ten wins in a row, all of them fixed!",
+						},
+						{
+							who = "Kai",
+							hero = "Sir Sandford? He's my hero! Was he ever any good, or did he squash everyone every year?",
+							villain = "Gritt! Then the prize tent's been his piggy bank for ten summers. Go empty it.",
+						},
+					},
+				},
+				-- 5. Guard the castle / hold the tent
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard Kai's castle while the judges arrive",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the pier while your crew empties the tent",
+					},
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "gritt",
+							hero = "Twelve towers? Show-off! Crabs, flatten it before the judges see it!",
+							villain = "The prize tent! That's MY prize! I win it EVERY year!",
+						},
+					},
+				},
+				-- 6. The witness / the shovel
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the lifeguard who saw Gritt's crabs",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the golden shovel's three pieces",
+					},
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "patch",
+							hero = "A lifeguard saw crabs scuttle into Gritt's hut at dawn. She's down the beach. Find her!",
+							villain = "Gritt took the golden shovel apart and hid the pieces in the dunes. Grab them all.",
+						},
+					},
+				},
+				-- 7. The judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer",
+					},
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges threw him out. But Gritt's on the beach in a sand-crab rig, and he's furious.",
+							villain = "The shovel's sold. Gritt's on the beach in a sand-crab rig, and he's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Gritt on the beach
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Gritt",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Sir Sandford Gritt for good",
+						villainText = "Topple Gritt and keep the prize",
+					},
+					villain = "same",
+					at = "ZoneCastleBeach",
+					lines = {
+						{
+							who = "gritt",
+							hero = "Ten summers I've been champion! You won't take number eleven from me!",
+							villain = "My shovel! My prize! I'll bury you up to your nose in sand!",
 						},
 					},
 				},

@@ -547,6 +547,13 @@ return {
 			phase = 1,
 			blurb = "A film critic who wrecks a cinema's shows to steal a lost classic reel.",
 		},
+		{
+			id = "Gritt",
+			bit = 116,
+			chain = "Sandcastle",
+			phase = 1,
+			blurb = "A sandcastle champion whose robot crabs flatten every rival's castle.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -715,6 +722,7 @@ return {
 			Facet = 124650232094383,
 			Barnacle = 136989832183724,
 			Critic = 85635165302705,
+			Gritt = 113214240242239,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
