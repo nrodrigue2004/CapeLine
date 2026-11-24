@@ -580,7 +580,8 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 	local seconds = opts.seconds or 60
 	local targetHp = opts.hp -- stop when it is gone (time to kill)
 	local mitig = opts.mitigation or 0
-	local PD = Config.Combat.powerDamage
+	-- weapon moves keep their own numbers (CombatService: Combat.powerDamage is for powers only)
+	local PD = if opts.weapon then {} else Config.Combat.powerDamage
 	local AW = Config.Abilities.awakening
 	local class = hero.class
 	local passive = class.passive
@@ -1346,6 +1347,118 @@ function Sim.skillRate(Config: any, hero: any, row: any): (number, number)
 		end
 	end
 	return bs, bc
+end
+
+---------------------------------------------------------------------------
+-- weapons (polish pass 14, 2026-11-24): every weapon's kit on the same hero
+---------------------------------------------------------------------------
+
+-- A weapon pairs with any power, so every weapon is measured on one neutral hero: a Powerhouse (no damage passive)
+-- at the level with typical gear. The kit is the weapon's own M1 and its open Z X C V (all four once Mastery opens
+-- them; `keys` limits it, e.g. 1 for a new weapon's Z only), ranked like skills (Sim.hero's skillRank). Weapon
+-- moves keep their own numbers (no Combat.powerDamage) and no super is cast (the super is the path's).
+Sim.WEAPON_SET = "Titan"
+
+-- (the four skill rows Z X C V in key order, the M1 row)
+function Sim.weaponRows(Config: any, id: number): ({ any }, any)
+	local A = Config.Abilities.list
+	local skills = {}
+	for _, key in Config.Weapons.keys do
+		local r = A["W" .. id .. key]
+		if r then
+			table.insert(skills, r)
+		end
+	end
+	return skills, A["W" .. id .. "M1"]
+end
+
+function Sim.weaponHero(Config: any, level: number): any
+	return Sim.hero(Config, Sim.WEAPON_SET, level)
+end
+
+-- One weapon at a level: { single, crowd (damage a second), ehp (effective health in max-health shares, with its
+-- mitigation, resist, shields, heals and stuns on the attacker, all four moves carried), allyCut (the share of
+-- damage its ally cover takes off friends over a minute), control, byKey (each move's own rate: single, crowd) }
+function Sim.weaponMeasure(Config: any, id: number, level: number, keys: number?): any
+	local hero = Sim.weaponHero(Config, level)
+	local skills, basic = Sim.weaponRows(Config, id)
+	local open = {}
+	for i = 1, math.min(keys or 4, #skills) do
+		table.insert(open, skills[i])
+	end
+	local out = { id = id, level = level, byKey = {} }
+	for k, crowd in { false, true } do
+		local lo = withMods(Config, hero, open, crowd)
+		local r = Sim.fight(Config, hero, lo, nil, basic, { crowd = crowd, seconds = 60, weapon = true })
+		if k == 1 then
+			out.single = r.total / 60
+			out.log = r.log
+		else
+			out.crowd = r.total / 60
+			out.crowdLog = r.log
+		end
+	end
+	-- the M1 alone (what the weapon does between its moves)
+	local bs = Sim.fight(Config, hero, {}, nil, basic, { seconds = 30, weapon = true })
+	local bc = Sim.fight(Config, hero, {}, nil, basic, { crowd = true, seconds = 30, weapon = true })
+	out.basicSingle, out.basicCrowd = bs.total / 30, bc.total / 30
+	-- defence: every carried move off cooldown (the weapon's four keys are all on its bar)
+	local hp, keep, allyCut, cc = 1, 1, 0, 0
+	for _, r in open do
+		local best, bestHp, bestCut = nil, 0, 0
+		for _, m in (if hero.skillRank >= 3 and r.mods then { 1, 2 } else { 0 }) do
+			local eff = effOf(Config, hero, r, if m > 0 then m else nil)
+			local h, c = Sim.defence(Config, hero, eff)
+			if not best or h + c * 2 > bestHp + bestCut * 2 then
+				best, bestHp, bestCut = eff, h, c
+			end
+		end
+		if best and best.allies and (best.buff == "resist" or best.buff == "mitigation") then
+			-- cover for friends nearby (Tower Shield's Cover Allies): what it takes off them, the caster's own share
+			-- counted in ehp as usual
+			local cd = Formulas.cooldown(Config, best.cd, hero.focus, hero.classId)
+			local up = math.min(1, (best.duration or 0) * (60 / cd + 1) / 60)
+			allyCut += math.min(1, best.value or 0) * up
+		end
+		hp += bestHp
+		keep *= 1 - math.min(0.9, bestCut)
+		local o = Sim.outcome(Config, best, true)
+		local cd = Formulas.cooldown(Config, best.cd, hero.focus, hero.classId) / o.uses
+		cc += o.cc * 60 / cd
+	end
+	out.ehp = hp / math.max(Sim.KEEP_FLOOR, keep)
+	out.allyCut = allyCut
+	out.control = cc
+	-- each move's own rate (the coefficient a second of its cooldown, single and crowd)
+	for _, r in skills do
+		local s, c = Sim.skillRate(Config, hero, r)
+		out.byKey[r.weaponKey] = { single = s, crowd = c, row = r }
+	end
+	return out
+end
+
+-- every weapon at every level: { [level] = { [id] = metrics } }
+function Sim.weaponTable(Config: any, levels: { number }?, keys: number?): any
+	local out = {}
+	for _, level in levels or Sim.LEVELS do
+		out[level] = {}
+		for _, id in Config.Weapons.playable do
+			if Config.Abilities.list["W" .. id .. "M1"] then
+				out[level][id] = Sim.weaponMeasure(Config, id, level, keys)
+			end
+		end
+	end
+	return out
+end
+
+-- sold for Robux (Config.Weapons.list source "robux:...")
+function Sim.weaponSold(Config: any, id: number): boolean
+	for _, w in Config.Weapons.list do
+		if w[1] == id then
+			return string.sub(w[6], 1, 6) == "robux:"
+		end
+	end
+	return false
 end
 
 ---------------------------------------------------------------------------

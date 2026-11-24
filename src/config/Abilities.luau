@@ -72,7 +72,7 @@ add(3, "DashStrike", {
 	slot = "skill",
 	name = "Bolt Ride", -- was Dash Strike: turn into lightning and streak along the aim
 	shape = "dash",
-	coeff = 1.5,
+	coeff = 1.2,
 	cd = 8,
 	range = 30,
 	width = 6,
@@ -91,7 +91,7 @@ add(4, "StaticField", {
 	shape = "field",
 	at = "here",
 	coeff = 0.22,
-	cd = 12,
+	cd = 15,
 	radius = 15,
 	duration = 4,
 	tick = 0.25,
