@@ -421,13 +421,25 @@ function Sim.outcome(Config: any, eff: any, crowd: boolean, step: number?): any
 		local kind = Config.Minions.kinds[eff.minions]
 		if kind then
 			local count = eff.minionCount or 1
-			local swings = math.floor((eff.minionDur or 10) / kind.every * 0.75)
+			local dur = eff.minionDur or 10
+			-- at most Config.Minions.perHero stand at once: a recast before the last brood ends replaces the oldest
+			local live = count * math.max(1, dur / math.max(1, (eff.cd or 10) * 0.75))
+			if live > Config.Minions.perHero then
+				dur *= Config.Minions.perHero / live
+			end
+			local swings = math.floor(dur / kind.every * 0.75)
 			local per = 1
+			local coeff = eff.minionCoeff or 0.4
+			if kind.copy then
+				-- a mirror copy casts the hero's own moves at Config.Mimic.copy's share of a typical move (coeff 1)
+				local C = Config.Mimic.copy
+				coeff = math.max(C.minCoeff, (if eff.copySwirl then C.swirlShare else C.share))
+			end
 			if kind.slam and crowd then
 				per = areaAt(kind.slam, crowd)
 			end
 			for k = 1, swings do
-				ev(delay + (kind.rise or 0.5) + k * kind.every, (eff.minionCoeff or 0.4) * count * per, count * per, "minion")
+				ev(delay + (kind.rise or 0.5) + k * kind.every, coeff * count * per, count * per, "minion")
 			end
 		end
 	end
@@ -727,7 +739,8 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 				if t + 1e-9 < entry.readyAt then
 					return
 				end
-				local w = worth(entry)
+				-- the most damage for the time it holds the hero (a held beam waits for the quick casts)
+				local w = worth(entry) / math.max(0.4, entry.out.busy)
 				local isBuff = #entry.out.buffs > 0 and #entry.out.events == 0
 				if isBuff then
 					-- a buff before damage, unless the same buff still runs
@@ -753,8 +766,8 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 				consider(sup)
 			end
 			-- a cast is worth its time against the basic it replaces (buffs always are)
-			local busyOf = if pick then pick.out.busy else 0
-			if pick and (best >= 1000 or best > basicPerSec * busyOf * 0.9) then
+			local busyOf = if pick then math.max(0.4, pick.out.busy) else 0
+			if pick and (best >= 1000 or best * busyOf > basicPerSec * busyOf * 0.9) then
 				local o = pick.out
 				local charged = 1
 				local extraBusy = 0
@@ -1212,6 +1225,86 @@ function Sim.superValue(Config: any, hero: any, crowd: boolean, dps: number): nu
 		best = math.max(best, v)
 	end
 	return best
+end
+
+-- Borrowing (crossLevel): the path's best single-target loadout with one of its skills swapped for a skill from
+-- another archetype's path; the `top` strongest foreign skills (by damage a cooldown) are tried in every slot.
+-- Returns (best ratio over the path's own best, that skill's id)
+function Sim.borrow(Config: any, set: string, level: number, top: number?): (number, string?)
+	local hero = Sim.hero(Config, set, level)
+	local base, ids = Sim.bestDamage(Config, hero, false)
+	local _, _, basicRow = Sim.rows(Config, set)
+	local super = superOf(Config, hero, false)
+	local own = {}
+	for _, id in ids do
+		own[id] = true
+	end
+	local foreign = {}
+	for _, other in Config.Abilities.sets do
+		if AbilityRules.archetypeOf(Config, other) ~= hero.classId then
+			for _, r in (Sim.rows(Config, other)) do
+				local eff = effOf(Config, hero, r, if hero.skillRank >= 3 and r.mods then 1 else nil)
+				local o = Sim.outcome(Config, eff, false)
+				local w = 0
+				for _, e in o.events do
+					w += e.coeff
+				end
+				for _, b in o.buffs do
+					w += b.value * b.dur * 2
+				end
+				table.insert(foreign, { row = r, w = w / math.max(1, eff.cd) * o.uses })
+			end
+		end
+	end
+	table.sort(foreign, function(a, b)
+		return a.w > b.w
+	end)
+	local bestRatio, bestId = 1, nil
+	for k = 1, math.min(top or 20, #foreign) do
+		local x = foreign[k].row
+		for i = 1, #ids do
+			local rows = {}
+			local pts = 0
+			for j, id in ids do
+				local r = if j == i then x else Config.Abilities.list[id]
+				table.insert(rows, r)
+				pts += r.pts
+			end
+			if pts <= Config.Abilities.loadoutCap then
+				local lo = withMods(Config, hero, rows, false)
+				local r = Sim.fight(Config, hero, lo, super, basicRow, { seconds = 60 })
+				local ratio = r.total / 60 / base
+				if ratio > bestRatio then
+					bestRatio, bestId = ratio, x.id
+				end
+			end
+		end
+	end
+	return bestRatio, bestId
+end
+
+-- One skill's damage rate at a level's ranks: coefficient a second of its cooldown (its recasts counted), single
+-- target and in the crowd, the better mod; what a borrowed skill brings to any loadout
+function Sim.skillRate(Config: any, hero: any, row: any): (number, number)
+	local bs, bc = 0, 0
+	for _, m in (if hero.skillRank >= 3 and row.mods then { 1, 2 } else { 0 }) do
+		local eff = effOf(Config, hero, row, if m > 0 then m else nil)
+		local cd = Formulas.cooldown(Config, eff.cd, hero.focus, hero.classId)
+		for k, crowd in { false, true } do
+			local o = Sim.outcome(Config, eff, crowd)
+			local w = 0
+			for _, e in o.events do
+				w += e.coeff
+			end
+			local rate = w * o.uses / math.max(cd, o.busy)
+			if k == 1 then
+				bs = math.max(bs, rate)
+			else
+				bc = math.max(bc, rate)
+			end
+		end
+	end
+	return bs, bc
 end
 
 ---------------------------------------------------------------------------

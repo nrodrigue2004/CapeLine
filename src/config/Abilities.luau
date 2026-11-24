@@ -128,8 +128,8 @@ add(6, "Overcharge", {
 	coeff = 0,
 	cd = 20,
 	buff = "attackSpeed",
-	value = 0.25,
-	duration = 6,
+	value = 0.4,
+	duration = 10,
 	pts = 9,
 	mods = {
 		{ name = "Longer Charge", add = { duration = 3 } },
@@ -1141,7 +1141,7 @@ add(60, "Riptide", {
 	name = "Riptide",
 	shape = "field",
 	at = "aim",
-	coeff = 0.65,
+	coeff = 0.5,
 	cd = 14,
 	range = 45,
 	radius = 16,
@@ -1467,7 +1467,7 @@ add(75, "TurretDrop", {
 	single = true,
 	-- a hard-light sentry assembles panel by panel where the hero stands and fires at the nearest robot
 	-- (was Turret Drop)
-	coeff = 0.4,
+	coeff = 0.3,
 	cd = 16,
 	radius = 35,
 	duration = 10,
@@ -1486,7 +1486,7 @@ add(76, "GrappleYank", {
 	name = "Hook-Shot",
 	shape = "bolt",
 	-- a hard-light claw fires out on a cable of light, bites and reels the robot in (was Grapple Yank)
-	coeff = 0.8,
+	coeff = 1.1,
 	cd = 8,
 	range = 50,
 	radius = 4,
@@ -1506,7 +1506,7 @@ add(77, "ShockMines", {
 	-- a giant mech arm of hard light builds round the hero's arm and punches: the piston fires, robots in front fly
 	-- and the wall behind them caves in (was Shock Mines)
 	cast = 0.2,
-	coeff = 1.6,
+	coeff = 1.8,
 	cd = 10,
 	range = 16,
 	cone = 50,
@@ -2014,7 +2014,7 @@ add(102, "Bulldoze", {
 	slot = "skill",
 	name = "Bulldoze",
 	shape = "dash",
-	coeff = 0.8,
+	coeff = 1.0,
 	cd = 11,
 	range = 45,
 	width = 10,
@@ -2290,13 +2290,13 @@ add(147, "SproutBrood", {
 	minions = "sprout",
 	minionCount = 3,
 	minionDur = 14,
-	minionCoeff = 0.18,
+	minionCoeff = 0.12,
 	pts = 12,
 	mods = {
 		{ name = "Bigger Brood", add = { minionCount = 1 } },
 		{ name = "Hardy Sprouts", add = { minionDur = 5 } },
 	},
-	cap = { name = "Thornback Brood", set = { minionCoeff = 0.3 } },
+	cap = { name = "Thornback Brood", set = { minionCoeff = 0.18 } },
 })
 add(148, "BrambleLash", {
 	set = "Nature",
@@ -2478,7 +2478,7 @@ add(108, "CarToss", {
 	slot = "skill",
 	name = "Car Toss",
 	shape = "throw",
-	coeff = 2.1,
+	coeff = 1.95,
 	cd = 9,
 	range = 35,
 	radius = 10,
@@ -3035,7 +3035,7 @@ add(135, "HaloBlades", {
 	name = "Halo Blades",
 	shape = "field",
 	at = "self",
-	coeff = 0.45,
+	coeff = 0.4,
 	cd = 14,
 	radius = 10,
 	duration = 6,
@@ -3194,7 +3194,7 @@ add(158, "Quickening", {
 	-- the party's clocks run fast: quicker skills (attackSpeed shortens their cooldowns) and quicker feet
 	cd = 20,
 	buff = "attackSpeed",
-	value = 0.2,
+	value = 0.3,
 	duration = 6,
 	allies = true,
 	radius = 25,
@@ -3335,13 +3335,13 @@ add(163, "UmbralLegion", {
 	minions = "shade",
 	minionCount = 3,
 	minionDur = 14,
-	minionCoeff = 0.18,
+	minionCoeff = 0.12,
 	pts = 13,
 	mods = {
 		{ name = "Fourth Rank", add = { minionCount = 1 } },
 		{ name = "Long Night", add = { minionDur = 5 } },
 	},
-	cap = { name = "Bone Legion", set = { minions = "inkbone", minionCoeff = 0.32 } },
+	cap = { name = "Bone Legion", set = { minions = "inkbone", minionCoeff = 0.2 } },
 })
 add(164, "InkGrasp", {
 	charge = CHARGE, -- H2 charge-up power (the Dark path's: Storm's Ground Spark gave its charge up, 2026-11-21)
@@ -3846,7 +3846,7 @@ add(183, "ManyArms", {
 	-- and a car or robot held in the hands is swung with the extra arms punching at once (hold and punch: the
 	-- world swing hits harder, Config.Morph.arms); attacks come faster
 	buff = "attackSpeed",
-	value = 0.2,
+	value = 0.3,
 	duration = 10,
 	extra = { { "arms", 2 } },
 	adapt = true,
@@ -3961,7 +3961,7 @@ add(187, "RubberReality", {
 	shape = "place",
 	-- a comic panel frame slams down where it is aimed and every robot inside is redrawn as a squeaky rubber duck for
 	-- a few seconds: it can only wobble and squeak (toy); a flagged hero caught in it is only slowed
-	coeff = 0.45,
+	coeff = 0.6,
 	cd = 14,
 	range = 40,
 	radius = 9,
@@ -3987,7 +3987,7 @@ add(188, "FlipPanel", {
 	-- a box of the street is cut out like a comic panel and turned upside down: robots inside fall up and hang there
 	-- (float) while it lasts, then it flips back and they crash down onto a street that cracks (endCoeff,
 	-- structAtEnd); a flagged hero inside is only slowed
-	coeff = 0.2,
+	coeff = 0.28,
 	cd = 16,
 	range = 40,
 	radius = 12,
