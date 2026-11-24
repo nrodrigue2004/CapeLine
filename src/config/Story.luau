@@ -7700,6 +7700,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Bottle Maps: Fenwick Crabb, Captain Goldtooth (Coast district chain, 2026-11-24)
+			goldtooth = {
+				name = "CAPTAIN GOLDTOOTH",
+				color = { 255, 210, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 90, 20, 25 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9439,6 +9453,7 @@ return {
 			["Special Delivery"] = 57, -- side quest chain: The Lost Letters (Old Town, 2026-11-24)
 			["Smoke Eater"] = 58, -- side quest chain: The Firebug (Downtown, 2026-11-24)
 			["High Flyer"] = 59, -- side quest chain: The Kite Festival (Radio Hill, 2026-11-24)
+			["Turtle Guard"] = 60, -- side quest chain: The Bottle Maps (Coast, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

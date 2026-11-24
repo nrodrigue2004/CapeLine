@@ -505,6 +505,13 @@ return {
 			phase = 1,
 			blurb = "A drone tycoon who cuts down Radio Hill's kites to claim its sky.",
 		},
+		{
+			id = "Goldtooth",
+			bit = 110,
+			chain = "BottleMaps",
+			phase = 1,
+			blurb = "A treasure-tour pirate whose robots dig up the turtles' beach for gold.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -667,6 +674,7 @@ return {
 			Postmaster = 111044989436368,
 			Firebug = 78117631692410,
 			SkyBaron = 137937724030915,
+			Goldtooth = 137852945558967,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

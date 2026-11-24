@@ -3097,6 +3097,72 @@ def sky_baron():
     return s.im, p.im
 
 
+def tali():
+    """Ranger Tali (The Bottle Maps, 2026-11-24): a khaki ranger shirt with a green turtle-shell badge, two button
+    pockets and a green neckerchief, a big sea turtle swimming on the back, khaki shorts-length trousers rolled at
+    the cuff and brown boots."""
+    s, p = T(), T()
+    khaki, green = (190, 175, 120), (60, 140, 90)
+    top(s, khaki)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 64, fy + 22), (fx + 84, fy)], fill=green, outline=DARK)  # the neckerchief
+    for x0 in (fx + 18, fx + 84):  # the pockets
+        s.d.rectangle([x0, fy + 34, x0 + 26, fy + 58], fill=shade(khaki, 0.9), outline=DARK)
+        s.d.ellipse([x0 + 11, fy + 37, x0 + 15, fy + 41], fill=DARK)
+    cx, cy = fx + 31, fy + 74  # the shell badge
+    s.d.ellipse([cx - 10, cy - 8, cx + 10, cy + 8], fill=green, outline=DARK)
+    s.d.line([(cx - 10, cy), (cx + 10, cy)], fill=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the sea turtle
+    for ox, oy in ((-30, -16), (30, -16), (-24, 20), (24, 20)):
+        s.d.ellipse([cx + ox - 9, cy + oy - 6, cx + ox + 9, cy + oy + 6], fill=(120, 190, 140), outline=DARK)
+    s.d.ellipse([cx - 10, cy - 44, cx + 10, cy - 26], fill=(120, 190, 140), outline=DARK)
+    s.d.ellipse([cx - 28, cy - 30, cx + 28, cy + 30], fill=(80, 150, 100), outline=DARK, width=2)
+    for k in range(3):
+        s.d.ellipse([cx - 8 + (k - 1) * 14, cy - 8, cx + 8 + (k - 1) * 14, cy + 8], outline=(50, 110, 70), width=2)
+    legs(p, khaki, HAND - 8)
+    shoes(p, (110, 70, 40), HAND - 8)
+    return s.im, p.im
+
+
+def goldtooth():
+    """Captain Goldtooth (Fenwick Crabb, The Bottle Maps' finale, 2026-11-24): a red pirate captain's coat with
+    gold braid and buttons, a white ruffled shirt, a skull-and-coins crest, a black sash, a treasure map with a red
+    X on the back, black trousers and tall black boots with gold buckles."""
+    s, p = T(), T()
+    red, gold = (170, 30, 35), (215, 175, 70)
+    top(s, red)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 48, fy, fx + 80, fy + 80], fill=(245, 242, 232))  # the shirt
+    for k in range(5):  # the ruffles
+        s.d.arc([fx + 54, fy + 4 + k * 12, fx + 74, fy + 16 + k * 12], 0, 180, fill=DARK)
+    s.d.rectangle([fx, fy + 84, fx + 128, fy + 96], fill=(25, 25, 30))  # the sash
+    for x0 in (fx + 44, fx + 82):  # the gold braid
+        s.d.line([(x0, fy), (x0, fy + 126)], fill=gold, width=4)
+    for k in range(4):
+        s.d.ellipse([fx + 34, fy + 14 + k * 18, fx + 40, fy + 20 + k * 18], fill=gold)
+        s.d.ellipse([fx + 88, fy + 14 + k * 18, fx + 94, fy + 20 + k * 18], fill=gold)
+    cx, cy = fx + 20, fy + 40  # the crest
+    s.d.ellipse([cx - 8, cy - 9, cx + 8, cy + 5], fill=(245, 242, 232), outline=DARK)
+    s.d.ellipse([cx - 5, cy - 4, cx - 1, cy], fill=DARK)
+    s.d.ellipse([cx + 1, cy - 4, cx + 5, cy], fill=DARK)
+    for k in range(3):
+        s.d.ellipse([cx - 9 + k * 6, cy + 7, cx - 3 + k * 6, cy + 13], fill=gold, outline=DARK)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 22, by + 18), (bx + 106, by + 14), (bx + 102, by + 88), (bx + 26, by + 92)], fill=(230, 205, 150), outline=DARK)
+    for k in range(5):  # the dotted route
+        s.d.ellipse([bx + 36 + k * 11, by + 70 - k * 8, bx + 40 + k * 11, by + 74 - k * 8], fill=(120, 80, 40))
+    s.d.line([(bx + 88, by + 30), (bx + 100, by + 42)], fill=(210, 30, 30), width=4)  # the X
+    s.d.line([(bx + 100, by + 30), (bx + 88, by + 42)], fill=(210, 30, 30), width=4)
+    s.d.ellipse([bx + 30, by + 24, bx + 46, by + 40], outline=(90, 70, 50), width=2)  # a compass rose
+    legs(p, (25, 25, 30), HAND - 8)
+    shoes(p, (15, 15, 18), HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["F"]
+        p.d.rectangle([x + w // 2 - 7, y + h - 22, x + w // 2 + 7, y + h - 14], fill=gold, outline=DARK)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3154,6 +3220,8 @@ PEOPLE = {
     "Dex": dex, "Firebug": firebug,
     # The Kite Festival (Radio Hill district chain, 2026-11-24): the kite maker and the Sky Baron
     "Suki": suki, "SkyBaron": sky_baron,
+    # The Bottle Maps (Coast district chain, 2026-11-24): the turtle ranger and Captain Goldtooth
+    "Tali": tali, "Goldtooth": goldtooth,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3256,6 +3324,7 @@ PREVIEW = {
     "Hattie": (K[3], (200, 90, 40), "Hero"), "Postmaster": (K[1], (110, 70, 40), "Sharp"),
     "Dex": (K[4], (30, 25, 25), "Hero"), "Firebug": (K[1], (30, 25, 25), "Sharp"),
     "Suki": (K[2], (25, 25, 28), "Hero"), "SkyBaron": (K[1], (25, 25, 28), "Sharp"),
+    "Tali": (K[4], (25, 25, 28), "Hero"), "Goldtooth": (K[1], (25, 25, 28), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3270,7 +3339,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

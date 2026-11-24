@@ -1411,6 +1411,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Tali",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    25,
+    25,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Goldtooth",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    25,
+    25,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

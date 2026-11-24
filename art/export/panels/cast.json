@@ -10086,6 +10086,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 99780978803702.0,
+        "name": "Short Goatee"
+      },
+      "bg": [
+        90,
+        20,
+        25
+      ],
+      "color": [
+        255,
+        210,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "hair": {
+        "asset": 9263386889.0,
+        "name": "Messy Samurai Ponytail in Brown"
+      },
+      "key": "goldtooth",
+      "look": {
+        "build": 3,
+        "colors": [
+          1,
+          4,
+          22
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Short Goatee",
+          "feet": "Armored Boots",
+          "hair": "Messy Samurai Ponytail in Brown",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "CAPTAIN GOLDTOOTH",
+      "people": "Goldtooth",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        140,
+        120
+      ],
+      "color": [
+        90,
+        200,
+        150
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Tali",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          16,
+          5
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Smiling Girl"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "RANGER TALI",
+      "people": "Tali",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -10661,6 +10807,16 @@
       "key": "skybaron",
       "name": "THE SKY BARON",
       "title": "KING OF THE DRONE LANES"
+    },
+    {
+      "color": [
+        255,
+        210,
+        60
+      ],
+      "key": "goldtooth",
+      "name": "CAPTAIN GOLDTOOTH",
+      "title": "TERROR OF THE TOUR BOATS"
     }
   ]
 }

@@ -6947,6 +6947,126 @@
     "title": "King Of The Drone Lanes"
   },
   {
+    "bit": 110,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        170,
+        30,
+        35
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "dress": "Goldtooth",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        60
+      ],
+      "metal": [
+        140,
+        110,
+        70
+      ],
+      "suit": [
+        170,
+        30,
+        35
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Goldtooth",
+    "kind": "Captain",
+    "look": {
+      "build": 3,
+      "colors": [
+        1,
+        4,
+        22
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Messy Samurai Ponytail in Brown",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Captain Goldtooth",
+    "person": "Goldtooth",
+    "rgb": [
+      [
+        235,
+        60,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ]
+    ],
+    "tints": {},
+    "title": "Terror Of The Tour Boats"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

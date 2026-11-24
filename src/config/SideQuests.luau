@@ -715,6 +715,16 @@ return {
 			district = "RadioHill",
 			hill = "side",
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Coast chain): Turtle Cove Pier, on the south shore where
+		-- Ranger Tali watches the sea turtles' nesting beach. Far from Gull Point, Sandpiper and Gannet.
+		ZoneTurtleCove = {
+			name = "TURTLE COVE PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { 450, 2350 }, -- the south shore, far from the other three piers
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1803,6 +1813,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Know-It-All Grin", -- Roblox catalog face
 					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Bottle Maps' finale (Lane B, 2026-11-24): Fenwick Crabb, Captain Goldtooth, a treasure-tour boss who
+		-- plays a pirate for the tourists, in a red pirate coat with gold braid, a skull-and-coins crest and a
+		-- treasure map on the back. Over the Captain's frame (he gives the orders), on the Blade path (his cutlass).
+		Goldtooth = {
+			name = "Captain Goldtooth",
+			title = "Terror Of The Tour Boats",
+			creature = false,
+			robot = true,
+			path = "Blade",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 140, 110, 70 },
+				eye = { 255, 210, 60 },
+				suit = { 170, 30, 35 },
+				trim = { 215, 175, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 1, 4, 22 }, -- red, gold, black
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Shiny Teeth", -- Roblox catalog face: the gold-tooth grin
+					beard = "Short Goatee", -- a Roblox catalog goatee
+					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3639,6 +3685,41 @@ return {
 					feet = "Sneakers",
 					visage = "Silly Fun", -- Roblox catalog face
 					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Tali = {
+			name = "RANGER TALI",
+			anchor = "site",
+			site = "ZoneTurtleCove",
+			color = { 90, 200, 150 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The turtles need a hero the coast knows. Come back when they know your name!",
+				villain = "Nothing on this beach for you yet. Come back when the coast's heard of you.",
+			},
+			portrait = {
+				bg = { 60, 140, 120 },
+				skin = { 160, 110, 75 },
+				hair = { 30, 25, 25 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 5,
+				hair = 22, -- black
+				colors = { 7, 16, 5 }, -- green, brown, cream
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -13551,6 +13632,230 @@ return {
 							who = "skybaron",
 							hero = "This sky is MINE! Clear the lane, or I'll deliver you to the moon!",
 							villain = "Thieves in my sky? I'll ship you off, no return address!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Coast chain): The Bottle Maps. Bottles wash up on the
+		-- south shore with pieces of an old pirate map, tourists flock to dig, and every night robots dig up the
+		-- beach where the sea turtles nest. Ranger Tali wants it stopped before the eggs hatch. The twist lands at
+		-- step 4: the bottles are dropped by Captain Goldtooth's treasure-tour boats. Fenwick Crabb sells the
+		-- digging tours by day while his robots hunt a real wreck's gold under the nests by night. The Vigil save
+		-- the nests, get the hatchlings to the sea and take the proof to the coast guard; the Dread Syndicate grab
+		-- his gold, rob his tour office and sell the real map. Both face Captain Goldtooth on his pier.
+		{
+			id = "BottleMaps",
+			bit = 50,
+			name = "The Bottle Maps",
+			layer = "district",
+			district = "Coast",
+			giver = "Tali",
+			site = "ZoneTurtleCove",
+			unlock = { story = 3, level = 22 }, -- after Act 1's third mission, past the coast's level floor
+			villain = { name = "CAPTAIN GOLDTOOTH", title = "TERROR OF THE TOUR BOATS" },
+			reward = { share = 3, title = "Turtle Guard" },
+			blurb = {
+				hero = "Pirate maps wash up in bottles, and robots dig up the turtles' beach every night.",
+				villain = "Bottles with treasure maps keep washing up on the south shore. Someone knows more.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots dig up my turtle beach every night, chasing some bottle map. The eggs hatch soon!",
+					villain = "Treasure maps in bottles, and robots digging every night. Want to find the real gold?",
+				},
+				resume = {
+					hero = "The nests still need you. Let's go.",
+					villain = "His boats sail at dawn. Let's go.",
+				},
+				done = {
+					hero = "Every hatchling made it to the sea! You're an honorary turtle ranger now.",
+					villain = "The gold's yours and his tours are done. Leave my turtles alone, deal?",
+				},
+			},
+			steps = {
+				-- 1. Tali at Turtle Cove
+				{
+					hero = { kind = "talk", text = "Meet Ranger Tali at Turtle Cove Pier" },
+					villain = { kind = "talk", text = "Get Ranger Tali's tip at Turtle Cove Pier" },
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "Tali",
+							hero = "Every night robots dig up the beach, right where the turtles nest. The eggs hatch any day!",
+							villain = "Bottles with map pieces wash up every week, and robots dig all night. They know something.",
+						},
+						{
+							who = "patch",
+							hero = "Digging robots on the turtle beach right now! Go!",
+							villain = "The robots just dug up a chest of coins by the pier. Grab it before they do!",
+						},
+					},
+				},
+				-- 2. The diggers / the coins
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
+						text = "Scrap the robots digging up the turtle nests",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three chests of old coins off the beach",
+					},
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "goldtooth",
+							text = "Arr, keep digging, me beauties! The gold's under them nests somewhere!",
+						},
+					},
+				},
+				-- 3. A tourist on the rocks / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a tourist stranded on the rocks to shore",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the real map",
+					},
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "Tali",
+							hero = "A tourist followed a bottle map out onto the rocks, and the tide's coming in!",
+							villain = "That bot carries the whole map, not the scraps in the bottles. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: the tour boats
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the bottles on the tour boats",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell a copy of the map to a fence in town",
+					},
+					at = "ZoneTurtleCove",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "His tour boats drop the bottles! Fenwick Crabb sells the digs and hunts the real gold!",
+							villain = "The map's signed by Captain Goldtooth, that's Fenwick Crabb who runs the treasure tours!",
+						},
+						{
+							who = "Tali",
+							hero = "Captain Goldtooth? He's digging up my turtles for a shipwreck's gold!",
+							villain = "Crabb! Then his tour office is stuffed with everything his robots dug up.",
+						},
+					},
+				},
+				-- 5. Guard the nests / hold the pier
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the nests while the hatchlings run to sea",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the pier roof while your crew loots his office",
+					},
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "goldtooth",
+							hero = "Out of me way, ye turtle-hugger! There's GOLD down there!",
+							villain = "Me office! That's me whole season's takings, ye scallywags!",
+						},
+					},
+				},
+				-- 6. The witness / the doubloons
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the deckhand who saw the bottles dropped",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal Captain Goldtooth's three gold doubloons",
+					},
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "patch",
+							hero = "A deckhand quit when Crabb sent robots into the nests. He's hiding on the shore!",
+							villain = "He keeps three real doubloons from the wreck round here. Grab every one.",
+						},
+					},
+				},
+				-- 7. The coast guard / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the deckhand's word to the coast guard",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer with the gold",
+					},
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The coast guard has sunk his tours. But Crabb's on the pier in a pirate rig, and he's coming.",
+							villain = "The gold's sold and his tours are done. He's on the pier in a pirate rig, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Captain Goldtooth on the pier
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Goldtooth",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Captain Goldtooth before he digs up the cove",
+						villainText = "Topple Captain Goldtooth and take his gold",
+					},
+					villain = "same",
+					at = "ZoneTurtleCove",
+					lines = {
+						{
+							who = "goldtooth",
+							hero = "Ye'll walk the plank for this, hero! Every last one of ye!",
+							villain = "Thieves on me pier? I'll bury ye with the treasure!",
 						},
 					},
 				},
