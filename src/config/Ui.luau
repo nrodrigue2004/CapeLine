@@ -2,6 +2,9 @@
 -- in the bottom 80 px right (the flight pad).
 return {
 	touchTarget = 56, -- at least 48 px
+	-- (polish pass 12) the crosshair's height on touch and gamepad as a share of the HUD's safe area (Hud draws it there,
+	-- InputController.aimRay casts through it: Shared.TouchLayout.aimPoint)
+	aimY = 0.45,
 	-- Photo Mode's backdrop overlays (art/ui/photo_backdrops.py, list-combat 2026-11-20, Everything Left 354): a
 	-- see-through picture over the whole screen per LOOK (0: the drawn frame or lines alone)
 	-- the juice table's screen pictures (art/ui/juice_ui.py, Fx.JuiceFx; list-combat 2026-11-20): the stamp's worn

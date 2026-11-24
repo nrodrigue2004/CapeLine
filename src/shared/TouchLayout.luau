@@ -33,17 +33,19 @@ TouchLayout.SLOTS = {
 	Skill4 = { x = 0, y = -126, d = 60 },
 	Super = { x = -160, y = -160, d = 64 },
 	Catch = { x = -160, y = -160, d = 84 },
-	Swap = { x = 0, y = -200, d = 54 },
-	Awaken = { x = -74, y = -200, d = 54 },
+	-- (polish pass 12) the rarer buttons 54 -> 55 and LOCK 50 -> 55 (moved 4 out and 6 down, clear of FLY): at a phone's
+	-- fit (0.8) or the 80% Button size every cluster button is at least 44 px (LOCK was 40, the rest 43)
+	Swap = { x = 0, y = -200, d = 55 },
+	Awaken = { x = -74, y = -200, d = 55 },
 	Leap = { x = -224, y = 0, d = 66 },
 	Fly = { x = -224, y = -84, d = 58 },
-	Gadget = { x = -304, y = -210, d = 54 }, -- H1 moved it up a column so Block sits above Fly
+	Gadget = { x = -304, y = -210, d = 55 }, -- H1 moved it up a column so Block sits above Fly
 	Boost = { x = -304, y = -42, d = 58 },
-	Down = { x = -304, y = -126, d = 54 },
+	Down = { x = -304, y = -126, d = 55 },
 	Block = { x = -224, y = -168, d = 58, optional = true }, -- H1: the shield above LEAP and FLY (spec)
 	-- lock-on (nate's playtest 2026-11-19): LOCK in the gap between FLY and the skill ring (inside the cluster's
 	-- extent, so nothing else moves or shrinks); shown while Settings hardLock is on
-	Lock = { x = -176, y = -58, d = 50 },
+	Lock = { x = -172, y = -52, d = 55 },
 } :: { [string]: Slot }
 
 -- Pairs that share a spot on purpose
@@ -405,6 +407,45 @@ function TouchLayout.prompt(Config: any, touch: boolean, held: boolean?): (numbe
 		return p.w, if held then p.heldH else p.h
 	end
 	return p.desktopW, p.desktopH
+end
+
+-- (polish pass 12) Where the touch and gamepad crosshair sits in the viewport (pixels from its top-left, the space
+-- Camera:ViewportPointToRay takes): the HUD draws it at Config.Ui.aimY of its safe area, which starts under Roblox's
+-- top bar (`top`) and inside the side insets, so the aim ray must be cast there too (it was cast at aimY of the whole
+-- viewport: 25 to 30 px above the crosshair on a phone, so a touch or pad cast landed over what the crosshair was on)
+function TouchLayout.aimPoint(
+	Config: any,
+	vw: number,
+	vh: number,
+	top: number?,
+	left: number?,
+	right: number?
+): (number, number)
+	local t, l, r = top or 0, left or 0, right or 0
+	return l + (vw - l - r) * 0.5, t + (vh - t) * (Config.Ui.aimY or 0.45)
+end
+
+-- (polish pass 12) Does this input skip a super's cut-in or a boss shot ("any key or tap")? Moving does not: a stick
+-- nudged on a pad (Thumbstick1 or 2), the mouse moving, or a finger landing in the move stick's zone (Roblox's on the
+-- left, or the right-side stick in the left-handed and one-hand modes) kept every phone and pad player from seeing a
+-- boss's 2.2 s entrance while they moved. kind and key are the UserInputType and KeyCode names, (x, y) the touch.
+function TouchLayout.skipsShot(
+	kind: string,
+	key: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	mode: string?
+): boolean
+	if kind == "MouseMovement" or kind == "MouseWheel" or key == "Thumbstick1" or key == "Thumbstick2" then
+		return false
+	end
+	if kind == "Touch" then
+		local z = TouchLayout.stickZone(w, h, mode)
+		return not (x >= z.x and x <= z.x + z.w and y >= z.y and y <= z.y + z.h)
+	end
+	return true
 end
 
 function TouchLayout.panelScale(Config: any, w: number, h: number, designW: number, designH: number): number

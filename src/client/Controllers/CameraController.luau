@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CinemaPlan"))
 local BossCinema = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossCinema"))
 local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
+local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
 
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
@@ -208,9 +209,21 @@ function CameraController.blendFrom(cf: CFrame, seconds: number)
 end
 
 function CameraController.init()
-	-- any key, click or tap skips the super cut-in
+	-- any key, click or tap skips the super cut-in (polish pass 12: moving does not: a stick nudge, or a finger on
+	-- the move stick, Shared.TouchLayout.skipsShot)
 	game:GetService("UserInputService").InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType ~= Enum.UserInputType.MouseMovement then
+		local v = Workspace.CurrentCamera.ViewportSize
+		if
+			TouchLayout.skipsShot(
+				input.UserInputType.Name,
+				input.KeyCode.Name,
+				input.Position.X,
+				input.Position.Y,
+				v.X,
+				v.Y,
+				InputController.stickMode
+			)
+		then
 			cutLeft = 0
 			bossShot = nil -- and a boss's entrance or finisher shot (EL 884)
 		end

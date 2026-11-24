@@ -461,3 +461,52 @@ falling and debris budgets per preset and the hole part cap are unchanged. Tests
 Checked and fine (no change): every damaging row of every set breaks at least one piece at a wall (basics in two hits) and marks the ground, skills and supers dig (#9); pinned buildings stay shells under tick breaks and line spots (#10); leaps, throws, echoes, counters, marked bursts and end blasts (pass 3) land where they should; rams, drops and pounds (ImpactService) pass their phase and caps; vehicles flip from any hit of a piece or more; the collapse hold (stepHeld) brings every held building down.
 
 Left for Studio (not provable headless): how a 2 x 2 voxel Terrain bowl reads on the park lawn; whether 18 impact notices a second stay smooth on a Low phone in a crowd (Studio 2066).
+
+## Twelfth pass (2026-11-24)
+
+Why: nate's standing rule (2026-11-21, "we need to keep mobile players in mind"): every move playable and comfortable on
+a phone and on a pad. Audited every keyboard action through InputController, MoveController, CameraController,
+CombatClient, GadgetClient, LockClient, AimPreview and ChargeRules, the skill buttons' hold-to-aim and charge, grabs
+and throws, and the PvP and Downed flows' controls, on touch (thumb reach, 44 px, the stick, the camera) and on a pad.
+No new features, no save change, no new title bits. Tests in `tests/polish_pass12_test.luau` (`ONLY="Polish pass 12"`;
+#18 is the table test that every keyboard action has a touch route (Config.Input.touch) and a pad route (PadScheme),
+#19 lays out the HUD, REVIVE and the Crater warning headless on three phones). Studio checks 2200-2219.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Touch and pad casts went through 0.45 of the whole screen while the crosshair is drawn at 0.45 of the HUD's safe area (under the top bar): a phone's cast aimed 25 to 30 px above the crosshair. | InputController.aimRay casts through the crosshair's real centre (ScreenPointToRay), else TouchLayout.aimPoint; Config.Ui.aimY holds the 0.45 for both. | #1 |
+| 2 | The soft lock's camera ease told a player turn from its own by the yaw moving 0.3 degrees in a frame, so a slow thumb or right-stick turn (under 18 degrees a second) counted as no turn and the ease pulled against it. | InputController.looking(): a finger dragging the open screen, a held skill's aim drag, the right stick past its dead zone or the right mouse button dragging (Config.Input.look.recent 0.15 s); LockClient waits for it. | #2 |
+| 3 | Losing focus mid-press left L3 or R3 counting as held (the next tap did nothing, or sneaked), the right-side touch stick pushing and the right stick turning. | WindowFocusReleased clears the stick clicks' tap-or-hold, the touch stick, the right stick and the camera touches. | #3 |
+| 4 | "Any key or tap" skipped a super's cut-in and a boss's 2.2 s entrance, and a stick nudge or a thumb on the move stick counts: phone and pad players moving never saw them. | Moving does not skip (TouchLayout.skipsShot: thumbsticks, the mouse, a touch in the move stick's zone); buttons, keys and other taps still do. | #4 |
+| 5 | The skill button's charge ring ran its own clock from the press with the plain charge numbers, so a key held on a cooldown showed a charge, and a charge-up power with its own charge.max would show full early. | The ring is the real hold's (CombatClient.holdState). | #5 |
+| 6 | A skill still cooling down showed its aim, started the charge, the pose and the charge slow when held, then went off on nothing at the release. | No hold more than Config.Combat.charge.early (0.35 s) before ready; still held when it gets there, the hold starts then. | #6 |
+| 7 | The left-handed and one-hand stick's ring was drawn a notch's width (47 px) off the thumb on notched phones. | Drawn at the touch less the HUD's own inset offset. | #7 |
+| 8 | The gadget (Grappling Hook) went along the camera's look: above a phone's or pad's crosshair, and never where the mouse pointed. | GadgetClient.aimDir: from the hero toward what the aim ray hits. | #8 |
+| 9 | Hands full, a pad could set a thing down only with B on the ground (B is Down in the air). | X (which casts nothing with the hands full) sets down anywhere; the prompt names it (Config.Input situational SetDown). | #9 |
+| 10 | REVIVE took only a tap or a click: a pad could not revive a squadmate at all. | The interact key revives (B on PC, X on a pad, situational Revive); X casts nothing and grabs nothing beside a Downed hero; the button names the key. | #10 |
+| 11 | On a pad GIVE UP, HELP, the respawn pick, CHOOSE LOADOUT, the Crater's LEAVE and the rematch card's ACCEPT and NO could not be reached. | Each registers with Kit.padFocus (no auto-select, so the stick still crawls): a tap of VIEW goes into it, B lets go (B says NO on the rematch card). | #11 |
+| 12 | At a phone's fit (0.8) or the 80% Button size LOCK drew 40 px and SWAP, AWAKEN, GADGET and DOWN 43 px. | Slots 54 -> 55, LOCK 50 -> 55 moved 4 out and 6 down (clear of FLY): every cluster button 44 px or more on every phone, apart, off the stick. | #12 |
+| 13 | REVIVE (bottom centre, 180 px up) lay over GADGET and BLOCK on a phone; REMATCH after respawn took the same spot. | On touch both take the corner card's box (Kit.cornerCard / TouchLayout.cornerCard: over the display-only radar and status card, above the stick). | #13, #19 |
+| 14 | The Crater warning bar (420 px across the top centre) lay over BLOCK and AWAKEN on a phone, and its LEAVE took taps meant for BLOCK. | On touch it takes the corner card's box, LEAVE at least 44 px. | #14, #19 |
+| 15 | Downed on a phone, GIVE UP lay in the move stick's zone: a thumb going down to crawl could give up the revive. | On touch GIVE UP sits on the side away from the stick and HELP on the stick's side (mirrored left-handed). | #15 |
+| 16 | Left-handed and one-hand play: every push of InputController's own right-side stick also turned Roblox's camera (only Roblox's own stick's touches are left out of the camera's drag). | An Active see-through StickPad over its zone, under the buttons, takes the stick's touches; the stick starts on it unless a button over it took the tap (GetGuiObjectsAtPosition). | #16 |
+| 17 | Only Gamepad1 was the pad: a controller back from a disconnect (Gamepad2 and up) skipped the quick and menu layers (B in a screen was Down) and never switched the HUD to pad hints. | Every Gamepad slot is the pad (InputController.isPad, by name). | #17 |
+| 18 | Nothing listed how each action is reached on touch. | Config.Input.touch: every action's touch route (cluster, dock, stealth, hold, via, prompt), checked against the place's code with PadScheme's pad routes. | #18 |
+
+Checked and fine (no change): flight up and down on touch (LEAP reads UP, DOWN reads DOWN while flying) and on a pad
+(A, B); Barrel Roll on touch (stick sideways + ROLL) and a pad; the power slide and landing roll (one thumb: BOOST then
+DOWN, or the stick at 95%); sneak, cloak and takedown on touch (StealthHud's column is 44 px or more on every phone);
+LOCK held cycles targets on touch, Tab on PC, the right stick's flick on a pad; HoldPower and HoldWeapon through SWAP
+(touch) and LS (pad); every screen through the top row and its MENU drawer (touch) and the VIEW layer (pad); Block on
+LB and the shield button; hold-to-aim drag on every skill button and the super; beams pour while held on every device;
+the prologue's QTEs answer a tap, a key and a pad button (Lane B's).
+
+Left for Studio (not provable headless): the aim ray through the crosshair (2200), the stick pad keeping the camera still
+in left-handed and one-hand play (2213), the ring under the thumb on a notched phone (2206).
+
+Left for Lane B (not touched here): Hero Hall's terminal screens say "Press the button to ..." on touch
+(InputController.promptKey's touch word) and are drawn once, so they keep a PC or pad key after the device changes; the
+prologue's QTE prompts were not re-audited.
+
+Left for nate: REMATCH after respawn has no pad route (a VIEW focus on it would take VIEW from the top row for 45 s; X is
+Skill 1 then). The Crater warning and REVIVE share the touch corner box and could show together in the Crater's ring.

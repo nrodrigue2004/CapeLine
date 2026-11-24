@@ -22,6 +22,7 @@ local FrameProf =
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
@@ -31,6 +32,10 @@ local Juice = require(script.Parent.Parent.Fx.Juice)
 local LoadoutScreen = require(script.Parent.LoadoutScreen)
 local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
+local CombatClient = require(script.Parent.Parent.Controllers.CombatClient)
+local ThrowClient = require(script.Parent.Parent.Controllers.ThrowClient)
+local UserInputService = game:GetService("UserInputService")
 
 local PvpHud = {}
 
@@ -158,6 +163,30 @@ local function build()
 		PvpClient.leaveCrater()
 	end)
 	craterLeave.Parent = craterBar
+	-- (polish pass 12) a pad: while the warning shows a tap of VIEW goes to LEAVE (only a tap or a click reached it)
+	craterBar:GetPropertyChangedSignal("Visible"):Connect(function()
+		if craterBar.Visible then
+			Kit.padFocus(craterBar, false, function()
+				game:GetService("GuiService").SelectedObject = nil -- B: back to the game
+			end)
+		end
+	end)
+	-- (polish pass 12) on touch the warning takes the corner card's box (Kit.cornerCard): 420 px across the top centre it
+	-- lay over BLOCK and AWAKEN on a phone, and LEAVE took taps meant for BLOCK
+	Kit.cornerCard(craterBar, function(card)
+		card.AnchorPoint = Vector2.new(0.5, 0)
+		card.Position = UDim2.new(0.5, 0, 0, U.safe + 96)
+		card.Size = UDim2.fromOffset(420, 64)
+	end, function(card, corner, w, h)
+		local bh = if corner then math.min(h, 64) else 64
+		if corner then
+			card.Size = UDim2.fromOffset(w, bh)
+		end
+		local lw = if corner then math.clamp(math.floor(w * 0.36), U.phone.minTap, 120) else 120
+		craterLeave.Size =
+			UDim2.fromOffset(lw, math.max(U.phone.minPrimary, math.min(U.touchTarget - 8, bh - 12)))
+		craterText.Size = UDim2.new(1, -(lw + 30), 1, 0)
+	end)
 
 	-- Downed and Defeated: their own screen over every panel (the shop at 18, the creator at 20, settings
 	-- at 22 drew over it), and going Downed closes the open panels (Kit.closePanels)
@@ -249,6 +278,16 @@ local function build()
 		end
 	end)
 	helpButton.Parent = stack
+	-- (polish pass 12) on touch GIVE UP sits on the side away from the move stick (HELP takes the stick's side): on a
+	-- phone it lay in the stick's zone, so a thumb going down to crawl could give up the revive
+	local function placeDownButtons()
+		local o = Kit.hudOptions()
+		local side = if o.touch ~= false then (if o.leftHanded then -1 else 1) else -1
+		giveUpButton.Position = UDim2.new(0.5, side * s * 1.6, 0, 96)
+		helpButton.Position = UDim2.new(0.5, -side * s * 1.6, 0, 96)
+	end
+	placeDownButtons()
+	Kit.LayoutChanged:Connect(placeDownButtons)
 	pickRow = Kit.frame({
 		AnchorPoint = Vector2.new(0.5, 0),
 		Size = UDim2.fromOffset(600, s),
@@ -291,18 +330,7 @@ local function build()
 		Size = UDim2.fromOffset(s * 3, s + 8),
 		Position = UDim2.new(0.5, 0, 1, -U.safe - 180),
 		Visible = false,
-	}, function()
-		local target = nearDowned
-		if target then
-			local now = os.clock()
-			reviving = {
-				userId = target.UserId,
-				startT = now,
-				doneT = now + PvpRules.reviveTime(Config, State.hero.classId),
-			}
-			PvpClient.revive(target.UserId)
-		end
-	end)
+	}, PvpHud.revive)
 	reviveButton.Parent = gui
 	reviveFill = Kit.frame({
 		AnchorPoint = Vector2.new(0, 1),
@@ -312,6 +340,17 @@ local function build()
 		round = false,
 	})
 	reviveFill.Parent = reviveButton
+	-- (polish pass 12) on touch REVIVE takes the corner card's box (over the display-only radar and status card, above
+	-- the move stick: Kit.cornerCard): bottom centre, 180 px up, it lay over the GADGET and BLOCK buttons on a phone
+	Kit.cornerCard(reviveButton, function(card)
+		card.AnchorPoint = Vector2.new(0.5, 1)
+		card.Position = UDim2.new(0.5, 0, 1, -U.safe - 180)
+		card.Size = UDim2.fromOffset(s * 3, s + 8)
+	end, function(card, corner, w, h)
+		if corner then
+			card.Size = UDim2.fromOffset(math.min(w, s * 3), math.min(h, s + 8))
+		end
+	end)
 
 	-- the PvP result card
 	resultCard = Kit.frame({
@@ -416,21 +455,40 @@ local function buildRematch()
 		resultCard.Visible = false
 		askCard.Visible = true
 		Kit.bounce(askCard)
+		-- (polish pass 12) a pad: a tap of VIEW goes to ACCEPT and NO (only a tap or a click reached them), B says no
+		Kit.padFocus(askCard, false, function()
+			answer(false)
+		end)
 		Juice.fire("rally")
 	end)
 end
 
+local rematchDirty = true -- (polish pass 12) the screen or the HUD's options changed: place REMATCH again
 local function frameRematch(now: number)
 	local defeated = downLayer.Visible and not giveUpButton.Visible and not helpButton.Visible
 	local parent: Instance = if defeated then downStack else downGui
-	if rematchButton.Parent ~= parent then
+	if rematchButton.Parent ~= parent or rematchDirty then
+		rematchDirty = false
 		rematchButton.Parent = parent
+		local s = U.touchTarget
+		local o = Kit.hudOptions()
 		if defeated then
 			rematchButton.AnchorPoint = Vector2.new(0.5, 0)
 			rematchButton.Position = UDim2.new(0.5, 0, 0, 96)
+			rematchButton.Size = UDim2.fromOffset(s * 3, s)
+		elseif o.touch ~= false then
+			-- after respawn on touch: where REVIVE goes now, the corner card's box (bottom centre, 180 px up, it lay
+			-- over the GADGET and BLOCK buttons on a phone)
+			local a = Kit.area()
+			local b = TouchLayout.cornerCard(Config, a.X, a.Y, o :: any)
+			rematchButton.AnchorPoint = Vector2.zero
+			rematchButton.Position = UDim2.fromOffset(math.floor(b.x), math.floor(b.y))
+			rematchButton.Size =
+				UDim2.fromOffset(math.floor(math.min(b.w, s * 3)), math.floor(math.min(b.h, s)))
 		else
 			rematchButton.AnchorPoint = Vector2.new(0.5, 1)
 			rematchButton.Position = UDim2.new(0.5, 0, 1, -U.safe - 180)
+			rematchButton.Size = UDim2.fromOffset(s * 3, s)
 		end
 	end
 	rematchButton.Visible = PvpClient.canRematch(now)
@@ -609,6 +667,34 @@ local function findDowned(): Player?
 	return best
 end
 
+-- REVIVE: the button, and (polish pass 12) the interact key: B on PC, X on a pad (Config.Input.pad.situational), so a
+-- pad can revive a squadmate at all (the button took only a tap or a click) and PC need not reach for the mouse
+function PvpHud.revive()
+	local target = nearDowned
+	if target and not (reviving and reviving.userId == target.UserId) then
+		local now = os.clock()
+		reviving = {
+			userId = target.UserId,
+			startT = now,
+			doneT = now + PvpRules.reviveTime(Config, State.hero.classId),
+		}
+		PvpClient.revive(target.UserId)
+	end
+end
+
+-- (polish pass 12) Downed or Defeated on a pad: a tap of VIEW goes into GIVE UP, HELP, the respawn pick and CHOOSE
+-- LOADOUT (Kit.padFocus; the stick still crawls), which only a tap or a click could reach
+local downFocused = false
+local function padDown()
+	local up = downLayer.Visible
+	if up and not downFocused then
+		Kit.padFocus(downStack, false, function()
+			game:GetService("GuiService").SelectedObject = nil -- B: back to crawling
+		end)
+	end
+	downFocused = up
+end
+
 local function frame()
 	local now = os.clock()
 	local f = PvpClient.flag
@@ -662,6 +748,7 @@ local function frame()
 		craterBar.Visible = false
 	end
 	refreshDown()
+	padDown()
 	frameRematch(now)
 	-- revive: the button near a Downed player, and its fill while holding the spot
 	nearDowned = findDowned()
@@ -673,6 +760,12 @@ local function frame()
 		end
 	end
 	reviveButton.Visible = nearDowned ~= nil
+	-- (polish pass 12) the key that revives on this device (the interact key: B, the pad's X or square; none on touch)
+	local rk = InputController.glyph("Catch")
+	local rt = if rk then "REVIVE [" .. rk .. "]" else "REVIVE"
+	if reviveButton.Text ~= rt then
+		reviveButton.Text = rt
+	end
 	local rv = reviving
 	if rv then
 		reviveFill.Size = UDim2.new(math.clamp((now - rv.startT) / (rv.doneT - rv.startT), 0, 1), 0, 0, 6)
@@ -691,6 +784,31 @@ function PvpHud.init()
 		end
 	end)
 	PvpClient.Result:Connect(showResult)
+	Kit.LayoutChanged:Connect(function()
+		rematchDirty = true
+	end)
+	-- (polish pass 12) the interact key revives beside a Downed hero; it takes the key from a grab, and on a pad X casts
+	-- nothing while REVIVE shows (X is also Skill 1)
+	InputController.Pressed:Connect(function(action: string)
+		if action == "Catch" and reviveButton.Visible and nearDowned then
+			PvpHud.revive()
+		end
+	end)
+	local taken = ThrowClient.catchTaken
+	ThrowClient.catchTaken = function(): boolean
+		return nearDowned ~= nil or (taken ~= nil and taken())
+	end
+	local before = CombatClient.blocked
+	CombatClient.blocked = function(): boolean
+		if
+			InputController.device == "gamepad"
+			and nearDowned ~= nil
+			and UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonX)
+		then
+			return true
+		end
+		return before ~= nil and before()
+	end
 	RunService.RenderStepped:Connect(FrameProf.wrap("PvpHud", frame))
 end
 
