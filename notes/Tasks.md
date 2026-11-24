@@ -4058,3 +4058,27 @@ Polish pass 12 (2026-11-24, combat and movement on a phone and a pad; notes/Poli
 2217. SECOND PAD SLOT: unplug and replug the controller mid-play: B in a screen still closes it, VIEW held still opens the quick layer, the HUD shows pad hints.
 2218. TOUCH ROUTES: every action on the PC key list is pressable on a phone (cluster, top row and MENU drawer, the stealth column, LOCK held for the next target, SWAP).
 2219. PERF: a Low phone in a fight with the left-handed stick: no frame drop from the stick pad's tap test (it runs once a touch start).
+
+## Polish pass 13
+
+Polish pass 13 (2026-11-24, balance across every power path; notes/Polish Pass.md "Thirteenth pass"). Play each path at level 25 with its default loadout against the training dummies and one robot squad; `BALANCE_REPORT=1 ONLY="Polish pass 13" lune run tests/run.luau build/Capeline.rbxl` prints the sim's table to compare.
+2220. SUMMONS: Nature's Sprout Brood and Dark's Umbral Legion: the minions still swarm a squad and draw robots, but a squad dies about as fast as with Volt or Mind; Elderwood Rising and Nightfall still read as supers.
+2221. SIZE: Grow then Shrink: the tiny form still crits every hit and lasts its 25 s (Long Shrink 30 s); Grow feels big; the giant's swipe still hits the robots in front.
+2222. SHRINK CRITS: tiny, every hit shows a crit pop; Pinpoint Strike's extra is visible on the numbers.
+2223. FORM SUPERS: Titan Form, Chimera Stampede, Apex Rampage, Siege Mode and Mech Suit still feel like a power-up for their whole time, and their end blasts land.
+2224. FORM SUPER FEEL: after the power cuts no form super feels weaker than casting nothing (compare the damage numbers before and after a cast).
+2225. DAMAGE SUPERS: Dawnburst, Blizzard Dome, Meteor Leap, Heavenfall Beam, Thunder Drop, Tsunami, Singularity, Psychic Storm and Heaven Splitter clear most of a squad in one cast.
+2226. TIDE AND FROST: Riptide (4 s now), Bubble Prison, Geyser and Wave Surf's trail; Frost Nova, Shatter (Splinters), Freeze Beam and Rime Breath: a squad goes down at about Fire's pace.
+2227. MYSTICS: Light (Prism Beam, Flash, Halo Blades), Pulse (Gravity Well, Repulse), Mind (Telekinesis) and Reality (Rubber Reality, Flip Panel, Sketch Drop, Glitch Slice): none feels like the weak pick.
+2228. TANKS: Juggernaut's Iron Hide, Challenge and Brace (4.5 s): a squad's fire barely dents the hero; Haymaker, Girder Swing, Unstoppable and Bulldoze hit like a Powerhouse.
+2229. MINION UPTIME: how long Sprout Brood's sprouts and Umbral Legion's shades stay out and hitting in a real fight (the sim assumes 75% of their time); note it if far off.
+2230. BEAST: Wild Mend still tops the hero up between fights but does not out-heal a squad on its own; Primal Roar hits.
+2231. MORPH: the Ramhorn takes noticeably less damage; its gore still throws robots; Tendril Lash's narrower cone still hits the robot you aim at; Many Arms is worth a slot.
+2232. MIMIC AT LEVEL 5: Liquid Slide, Material Skin, Blade Arms, Echo Shot and the Quicksilver Jab basic kill a squad before any copy.
+2233. GADGETEER: the turret still helps; Grapple Yank and Shock Mines carry the damage.
+2234. SHADOW: clones still distract; Wall Run Strike and Night Mark are both worth a slot.
+2235. DEAD PICKS: Overcharge (10 s now) and Quickening are worth a slot in a Volt and a Time loadout.
+2236. STRICTLY WORSE: Pressure Front, Repel Wave, Primed Pitch, Chain Lightning, Dilation Dome, Thousand Cuts and Trick Shot each feel as good as their path-mates.
+2237. ENERGY AND FIRE: Burn Bright's basic detonations still pop; Heat Haze (6 s) makes robots miss more.
+2238. BOSSES: one story boss of each kind (a flyer, a tank, a duelist, a brute) at level 25 with three different paths: the fight takes about the same time.
+2239. PVP: the Crater with a summoner, a Size hero and a tank at level 40: no path wins every duel (PvP compresses stats, but this pass moved PvE numbers).
