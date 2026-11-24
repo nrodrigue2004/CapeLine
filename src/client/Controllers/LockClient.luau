@@ -413,8 +413,11 @@ local function camPre(dt: number)
 	end
 	local look = cam.CFrame.LookVector
 	local yaw = math.atan2(-look.X, -look.Z)
-	if ourYaw and math.abs(((yaw - ourYaw + math.pi) % (2 * math.pi)) - math.pi) > math.rad(0.3) then
-		idle = 0 -- the player turned the camera
+	if
+		InputController.looking()
+		or (ourYaw and math.abs(((yaw - ourYaw + math.pi) % (2 * math.pi)) - math.pi) > math.rad(0.3))
+	then
+		idle = 0 -- the player turned the camera (polish pass 12: a slow thumb or stick turn counts too)
 	else
 		idle += dt
 	end

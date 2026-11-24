@@ -23839,7 +23839,15 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 (require :: any)("./polish_pass10_test")({ test = test, check = check, Config = Config });
 -- the eleventh polish pass (2026-11-24, notes/Polish Pass.md "Eleventh pass": destruction and impact):
 -- ONLY="Polish pass 11"
-(require :: any)("./polish_pass11_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass11_test")({ test = test, check = check, Config = Config });
+-- the twelfth polish pass (2026-11-24, notes/Polish Pass.md "Twelfth pass": combat and movement on a phone and a pad):
+-- ONLY="Polish pass 12"
+(require :: any)("./polish_pass12_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

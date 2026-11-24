@@ -194,6 +194,8 @@ local function step()
 	-- sets down; its RT or R2 throws)
 	local pad = InputController.device == "gamepad"
 	local grabKey = if pad then InputController.padHints.Down else InputController.hints.Catch
+	-- (polish pass 12) hands full, a pad sets down with X anywhere (B is Down in the air: it only worked on the ground)
+	local dropKey = if pad then InputController.padHints.Catch or "X" else grabKey
 	if held then
 		gui.Adornee = root
 		label.Text = if swingable()
@@ -202,11 +204,11 @@ local function step()
 				elseif pad then "SWING: "
 					.. InputController.padHints.Basic
 					.. "  /  hold: THROW  /  "
-					.. grabKey
+					.. dropKey
 					.. ": drop"
 				else "SWING: click  /  hold: THROW  /  B: drop")
 			elseif touch then "ATTACK: THROW\nTAP HERE: SET DOWN"
-			elseif pad then "THROW: " .. InputController.padHints.Basic .. "  /  " .. grabKey .. ": set down"
+			elseif pad then "THROW: " .. InputController.padHints.Basic .. "  /  " .. dropKey .. ": set down"
 			else "THROW: attack  /  B: set down"
 		gui.StudsOffset = Vector3.new(0, 9, 0)
 		gui.Enabled = root ~= nil
@@ -478,11 +480,12 @@ function ThrowClient.init()
 		return held ~= nil or (before ~= nil and before())
 	end
 	InputController.Pressed:Connect(function(action: string)
-		-- (console lane: a pad's Catch is X, Skill 1's button, so a pad grabs with B on the ground below instead)
+		-- (console lane: a pad's Catch is X, Skill 1's button, so a pad grabs with B on the ground below instead;
+		-- polish pass 12: hands full, X casts nothing, so a pad's X sets down anywhere, in the air too)
 		if
 			action == "Catch"
 			and StoryClient.openingStep() ~= "catch"
-			and InputController.device ~= "gamepad"
+			and (InputController.device ~= "gamepad" or held ~= nil)
 		then
 			-- hands full: B always sets it down (a takedown waits; 2026-11-23)
 			if not held and ThrowClient.catchTaken and ThrowClient.catchTaken() then

@@ -55,12 +55,33 @@ local function draw(kind: string, at: Vector3, owner: Player?)
 	end
 end
 
+-- (polish pass 12) The gadget's aim from the hero: where the crosshair (touch, pad) or the mouse points, as casts aim
+-- (InputController.aimRay); it went along the camera's look, the screen's middle, so a phone's or pad's Grappling Hook
+-- went above the crosshair and a mouse's ignored the mouse
+local aimParams = RaycastParams.new()
+aimParams.FilterType = Enum.RaycastFilterType.Exclude
+function GadgetClient.aimDir(): Vector3
+	local cam = Workspace.CurrentCamera
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local ray = InputController.aimRay()
+	if not root then
+		return ray.Direction.Unit
+	end
+	aimParams.FilterDescendantsInstances = { char :: Instance, cam }
+	local far = Config.Gear.gadgets.GrapplingHook.range or 120
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * (far + 60), aimParams)
+	local point = if hit then hit.Position else ray.Origin + ray.Direction.Unit * (far + 60)
+	local dir = point - root.Position
+	return if dir.Magnitude > 1 then dir.Unit else cam.CFrame.LookVector
+end
+
 function GadgetClient.init()
 	InputController.Pressed:Connect(function(action)
 		if action ~= "Gadget" or not State.hero.gadget or os.clock() < readyAt then
 			return
 		end
-		Net.send("GadgetUse", Workspace.CurrentCamera.CFrame.LookVector)
+		Net.send("GadgetUse", GadgetClient.aimDir())
 	end)
 	Net.listen("GadgetResult", function(data)
 		if not data.ok then
