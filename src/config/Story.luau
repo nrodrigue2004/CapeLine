@@ -7756,6 +7756,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Whale Song: Barnaby Barnacle, the Barnacle Baron (Underwater district chain, 2026-11-24)
+			barnacle = {
+				name = "THE BARNACLE BARON",
+				color = { 110, 200, 160 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 70, 60 },
+					skin = { 225, 185, 160 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9499,6 +9513,7 @@ return {
 			["Fair Play"] = 61, -- side quest chain: The County Fair (Farmland, 2026-11-24)
 			["Ghost Hunter"] = 62, -- side quest chain: The Hollow Ghost (Suburbs, 2026-11-24)
 			["Rock Steady"] = 63, -- side quest chain: The Crystal Vein (Old Quarry, 2026-11-24)
+			["Whale Friend"] = 64, -- side quest chain: The Whale Song (Underwater, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

@@ -1523,6 +1523,34 @@
     35
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Ana",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    180,
+    150,
+    220
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Barnacle",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

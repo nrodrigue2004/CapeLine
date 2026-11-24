@@ -282,6 +282,8 @@ return {
 		HollowGhost = { clothes = 88720077042412, face = 0 }, -- a ragged grey ghost sheet over a black suit, green eye holes, a chain of old keys on the back
 		Ozzie = { clothes = 102171700701099, face = 0 }, -- an olive work shirt under an orange hi-vis vest, a rock hammer, a glowing crystal on the back
 		Facet = { clothes = 84705530377438, face = 0 }, -- a teal gown cut like a gem, a collar of stones, a jeweler's loupe, a cut gem on the back
+		Ana = { clothes = 84616453263736, face = 0 }, -- a sky-blue wetsuit top, headphones, a sonar screen, a whale tail on the back, orange fins
+		Barnacle = { clothes = 119583554369602, face = 0 }, -- a barnacled sea-green ringmaster's tailcoat, a cream waistcoat, an anchor crest, a rope net on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

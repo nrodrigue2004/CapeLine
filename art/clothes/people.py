@@ -3339,6 +3339,66 @@ def facet():
     return s.im, p.im
 
 
+def ana():
+    """Doc Ana the whale watcher (The Whale Song, 2026-11-24): a sky-blue wetsuit top with white side panels, a
+    headphone set and a sonar screen clipped on the chest, a white whale tail on the back, navy wetsuit legs and
+    orange fins for shoes."""
+    s, p = T(), T()
+    sky, navy = (90, 160, 220), (30, 50, 90)
+    top(s, sky)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy, fx + 14, fy + 102], fill=WHITE)  # the side panels
+    s.d.rectangle([fx + 114, fy, fx + 128, fy + 102], fill=WHITE)
+    s.d.arc([fx + 36, fy - 10, fx + 92, fy + 30], 0, 180, fill=DARK, width=5)  # the headphones round the neck
+    s.d.ellipse([fx + 30, fy + 10, fx + 44, fy + 26], fill=DARK)
+    s.d.ellipse([fx + 84, fy + 10, fx + 98, fy + 26], fill=DARK)
+    s.d.rectangle([fx + 44, fy + 48, fx + 84, fy + 78], fill=(20, 40, 30), outline=DARK, width=2)  # the sonar
+    for r in (6, 12, 18):
+        s.d.arc([fx + 64 - r, fy + 74 - r, fx + 64 + r, fy + 74 + r], 200, 340, fill=(90, 255, 140), width=1)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56  # the whale tail
+    s.d.polygon([(cx, cy + 30), (cx - 6, cy), (cx - 40, cy - 20), (cx - 20, cy - 6), (cx, cy - 12), (cx + 20, cy - 6), (cx + 40, cy - 20), (cx + 6, cy)], fill=WHITE, outline=DARK)
+    legs(p, navy, HAND - 8)
+    shoes(p, (245, 140, 40), HAND - 8)
+    return s.im, p.im
+
+
+def barnacle():
+    """The Barnacle Baron (The Whale Song's finale, 2026-11-24): a sea-green ringmaster's tailcoat crusted with
+    barnacles, gold buttons and a gold anchor crest, a cream waistcoat, a big rope net over the back, cream
+    trousers and black boots."""
+    s, p = T(), T()
+    green, gold = (40, 110, 90), (220, 180, 80)
+    top(s, green)
+    rng = random.Random(54)
+
+    def crust(d):
+        for _ in range(34):
+            x, y = rng.randrange(W), rng.randrange(H)
+            r = rng.randrange(3, 6)
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(215, 210, 190, 255), outline=(90, 90, 80, 255))
+            d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(60, 60, 55, 255))
+
+    overlay(s, sheet(crust), 0.9)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 40, fy, fx + 88, fy + 102], fill=(240, 230, 200), outline=DARK)  # the waistcoat
+    for k in range(4):
+        s.d.ellipse([fx + 58, fy + 16 + k * 22, fx + 70, fy + 28 + k * 22], fill=gold, outline=DARK)
+    cx, cy = fx + 20, fy + 30  # the anchor crest
+    s.d.rectangle([cx - 2, cy - 12, cx + 2, cy + 12], fill=gold)
+    s.d.rectangle([cx - 8, cy - 8, cx + 8, cy - 5], fill=gold)
+    s.d.arc([cx - 10, cy, cx + 10, cy + 16], 0, 180, fill=gold, width=3)
+    bx, by, _, _ = back()
+    x0, y0, x1, y1 = bx + 14, by + 12, bx + 114, by + 92  # the rope net, a diamond mesh inside a rope frame
+    for k in range(-80, 101, 16):
+        s.d.line([(max(x0, x0 + k), y0 + max(0, -k)), (min(x1, x0 + k + 80), y0 + min(80, x1 - x0 - k))], fill=(200, 170, 110), width=2)
+        s.d.line([(max(x0, x0 + k), y1 - max(0, -k)), (min(x1, x0 + k + 80), y1 - min(80, x1 - x0 - k))], fill=(200, 170, 110), width=2)
+    s.d.rectangle([x0, y0, x1, y1], outline=(170, 130, 70), width=4)
+    legs(p, (230, 230, 220), HAND - 8)
+    shoes(p, (25, 25, 30), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3404,6 +3464,8 @@ PEOPLE = {
     "Wes": wes, "HollowGhost": hollow_ghost,
     # The Crystal Vein (Old Quarry district chain, 2026-11-24): the rock hound and Lady Facet
     "Ozzie": ozzie, "Facet": facet,
+    # The Whale Song (Underwater district chain, 2026-11-24): the whale watcher and the Barnacle Baron
+    "Ana": ana, "Barnacle": barnacle,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3510,6 +3572,7 @@ PREVIEW = {
     "Hank": (K[2], (120, 80, 50), "Hero"), "Oriel": (K[1], (25, 25, 28), "Sharp"),
     "Wes": (K[2], (230, 200, 120), "Hero"), "HollowGhost": (K[1], (40, 40, 45), "Sharp"),
     "Ozzie": (K[3], (110, 70, 40), "Hero"), "Facet": (K[2], (30, 30, 35), "Sharp"),
+    "Ana": (K[3], (180, 150, 220), "Hero"), "Barnacle": (K[2], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3524,7 +3587,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

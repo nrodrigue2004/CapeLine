@@ -10655,6 +10655,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 14874478651.0,
+        "name": "Fancy Moustache"
+      },
+      "bg": [
+        20,
+        70,
+        60
+      ],
+      "color": [
+        110,
+        200,
+        160
+      ],
+      "extras": {},
+      "face": {
+        "asset": 10907541,
+        "image": 10747810,
+        "name": "Mr. Chuckles"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "barnacle",
+      "look": {
+        "build": 3,
+        "colors": [
+          6,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 4,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Fancy Moustache",
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Mr. Chuckles"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "THE BARNACLE BARON",
+      "people": "Barnacle",
+      "rgb": [
+        [
+          140,
+          210,
+          70
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        60,
+        100
+      ],
+      "color": [
+        120,
+        190,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 236399287,
+        "image": 236455674,
+        "name": "Happy Wink"
+      },
+      "hair": {
+        "asset": 9263386889.0,
+        "name": "Messy Samurai Ponytail in Brown"
+      },
+      "key": "Ana",
+      "look": {
+        "build": 1,
+        "colors": [
+          9,
+          18,
+          3
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Messy Samurai Ponytail in Brown",
+          "suit": "Plain Tee",
+          "visage": "Happy Wink"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "DOC ANA, WHALE WATCHER",
+      "people": "Ana",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          140,
+          40
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -11270,6 +11416,16 @@
       "key": "facet",
       "name": "LADY FACET",
       "title": "THE JEWELER"
+    },
+    {
+      "color": [
+        110,
+        200,
+        160
+      ],
+      "key": "barnacle",
+      "name": "THE BARNACLE BARON",
+      "title": "KING OF THE SPLASH KINGDOM"
     }
   ]
 }

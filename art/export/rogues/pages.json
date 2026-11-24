@@ -7420,6 +7420,121 @@
     "title": "The Jeweler"
   },
   {
+    "bit": 114,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        40,
+        110,
+        90
+      ],
+      [
+        220,
+        180,
+        80
+      ],
+      [
+        255,
+        210,
+        90
+      ]
+    ],
+    "dress": "Barnacle",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        90
+      ],
+      "metal": [
+        90,
+        130,
+        110
+      ],
+      "suit": [
+        40,
+        110,
+        90
+      ],
+      "trim": [
+        220,
+        180,
+        80
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Barnacle",
+    "kind": "Anchor",
+    "look": {
+      "build": 3,
+      "colors": [
+        6,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 4,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "beard": "Fancy Moustache",
+        "feet": "Armored Boots",
+        "hair": "Hair Base In Brown",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Mr. Chuckles"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "The Barnacle Baron",
+    "person": "Barnacle",
+    "rgb": [
+      [
+        140,
+        210,
+        70
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "King Of The Splash Kingdom"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

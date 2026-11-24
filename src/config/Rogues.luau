@@ -533,6 +533,13 @@ return {
 			phase = 1,
 			blurb = "A jeweler who sells glass stars while her robots strip the quarry's crystal.",
 		},
+		{
+			id = "Barnacle",
+			bit = 114,
+			chain = "WhaleSong",
+			phase = 1,
+			blurb = "A water park boss whose robot sub fakes sea monsters to net a whale calf.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -699,6 +706,7 @@ return {
 			Oriel = 84332371702726,
 			HollowGhost = 72571575296146,
 			Facet = 124650232094383,
+			Barnacle = 136989832183724,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

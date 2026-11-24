@@ -759,6 +759,19 @@ return {
 			spot = { 70, 40 }, -- the south-east floor, clear of the ring, the mine lift, the shed and the dig camp
 			clear = 10,
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Underwater chain): Doc Ana's listening post, a sonar
+		-- bell on the Coral Shelf where she follows the bay's whale family (the same rule as the Reef Station: a
+		-- seabed spot picked from Shared.DeepLayout, so it never moves).
+		ZoneWhaleBell = {
+			name = "THE LISTENING BELL",
+			district = "Underwater",
+			deep = "shelf",
+			near = { -1300, 2400 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1989,6 +2002,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Winky", -- Roblox catalog face
 					hair = "Black Y2K Aesthetic Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Whale Song's finale (Lane B, 2026-11-24): Barnaby Barnacle, the Barnacle Baron, owner of the Splash
+		-- Kingdom water park, in a ringmaster's sea-green tailcoat crusted with barnacles, a gold anchor crest and
+		-- a giant net over the back. Over the Anchor's heavy seabed frame, on the Gadgeteer path (his sub's gadgets).
+		Barnacle = {
+			name = "The Barnacle Baron",
+			title = "King Of The Splash Kingdom",
+			creature = false,
+			robot = true,
+			path = "Gadgeteer",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 90, 130, 110 },
+				eye = { 255, 210, 90 },
+				suit = { 40, 110, 90 },
+				trim = { 220, 180, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 2,
+				hair = 4, -- brown
+				colors = { 6, 4, 18 }, -- green, gold, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Mr. Chuckles", -- Roblox catalog face
+					beard = "Fancy Moustache", -- a Roblox catalog moustache
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3965,6 +4014,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ana = {
+			name = "DOC ANA, WHALE WATCHER",
+			anchor = "site",
+			site = "ZoneWhaleBell",
+			color = { 120, 190, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The whales need a hero who can swim with them. Come back when the bay knows your name!",
+				villain = "Nothing down here for you yet. Come back when the shelf's heard of you.",
+			},
+			portrait = {
+				bg = { 20, 60, 100 },
+				skin = { 200, 150, 115 },
+				hair = { 110, 70, 40 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 3,
+				hair = 4, -- brown
+				colors = { 9, 18, 3 }, -- sky, white, orange
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Happy Wink", -- Roblox catalog face
+					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -14773,6 +14857,229 @@ return {
 							who = "facet",
 							hero = "Do you know what one shard sells for? More than you'll ever earn being good!",
 							villain = "That stock was MINE! I'll cut you down to size, you little thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Underwater chain): The Whale Song. Doc Ana follows the
+		-- bay's whale family from her listening bell, and their calf, Pebble, has gone quiet. Divers swear a sea
+		-- monster prowls the shelf and the bay has emptied. The twist lands at step 4: the "monster" is a robot sub
+		-- blaring fake roars to clear the bay, and it belongs to Barnaby Barnacle, the Barnacle Baron, who wants
+		-- Pebble as the star of his water park's new show. The Vigil free the calf and show the papers his sub;
+		-- the Dread Syndicate raid his park's safe and sell his show plans to a rival park. Both face the Barnacle
+		-- Baron on the shelf.
+		{
+			id = "WhaleSong",
+			bit = 54,
+			name = "The Whale Song",
+			layer = "district",
+			district = "Underwater",
+			giver = "Ana",
+			site = "ZoneWhaleBell",
+			unlock = { story = 3, level = 15 }, -- after Act 1's third mission, past the Coral Shelf's floor
+			villain = { name = "THE BARNACLE BARON", title = "KING OF THE SPLASH KINGDOM" },
+			reward = { share = 3, title = "Whale Friend" },
+			blurb = {
+				hero = "The bay's whale calf has gone quiet, and divers say a sea monster prowls the shelf.",
+				villain = "A sea monster scares everyone off the shelf. Someone wants the bay empty. Why?",
+			},
+			lines = {
+				offer = {
+					hero = "Pebble, our whale calf, stopped singing, and something roars down there at night. Help me find her?",
+					villain = "Something roars on the shelf every night and the divers have all fled. Smells like money to me.",
+				},
+				resume = {
+					hero = "Pebble's still out there. Let's go.",
+					villain = "The monster's roaring again. Let's go.",
+				},
+				done = {
+					hero = "Listen! Pebble's singing with her family again. You're a true friend of the whales.",
+					villain = "His safe's empty and the bay's quiet. Just leave my whales alone, all right?",
+				},
+			},
+			steps = {
+				-- 1. Doc Ana at the listening bell
+				{
+					hero = { kind = "talk", text = "Meet Doc Ana at the listening bell" },
+					villain = { kind = "talk", text = "Get Doc Ana's tip at the listening bell" },
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "Ana",
+							hero = "Pebble always sings at dusk. Three nights now, nothing. Only that awful roar.",
+							villain = "The roar comes at the same time every night, like clockwork. Monsters don't keep clocks.",
+						},
+						{
+							who = "patch",
+							hero = "Robot divers are stringing nets across the shelf! Scrap them before they close the bay!",
+							villain = "The divers dropped sealed cases on the seabed. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The net divers / the cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Scrap the robot divers stringing nets",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three sealed cases off the seabed",
+					},
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "barnacle",
+							text = "Steady, my lovelies! Not a scratch on the star of the show!",
+						},
+					},
+				},
+				-- 3. A tangled diver / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a tangled diver up out of a net",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the diver bot carrying the show poster",
+					},
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "Ana",
+							hero = "A diver from the aquarium got caught in their nets! Get him up before his air runs out!",
+							villain = "That bot's carrying some kind of poster. Catch it and we'll know who's behind this.",
+						},
+					},
+				},
+				-- 4. The twist: the robot sub
+				{
+					hero = {
+						kind = "find",
+						range = { 60, 160 },
+						witness = true,
+						text = "Find the diver who saw the monster up close",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the show poster to a rival park",
+					},
+					at = "ZoneWhaleBell",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The monster's a robot sub with speakers! It belongs to the Barnacle Baron, of the Splash Kingdom!",
+							villain = "PEBBLE THE WHALE, LIVE AT SPLASH KINGDOM! The Barnacle Baron wants the calf for his show!",
+						},
+						{
+							who = "Ana",
+							hero = "He's scaring the bay empty to catch Pebble for a water park? She belongs with her family!",
+							villain = "The Barnacle Baron? Then his park's safe is full of ticket money for a show he can't put on.",
+						},
+					},
+				},
+				-- 5. Guard the family / hold the dock
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the whale family while Ana calls Pebble",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the park's dock while your crew opens the safe",
+					},
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "barnacle",
+							hero = "Calling her home? NO! Sub, ROAR! Louder! Scare the whole family off!",
+							villain = "My safe! My season's takings! Divers, back to the park, NOW!",
+						},
+					},
+				},
+				-- 6. The sub's speakers / the show plans
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Wreck the roaring sub's speaker guards",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Grab the three show plans from his sub",
+					},
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "patch",
+							hero = "His sub's speakers sit behind torpedo sentries. Break the guard and the roaring stops!",
+							villain = "His whole show is planned out in his sub. Three folders. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the diver's word to the papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to the rival park",
+					},
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will run it. But the Barnacle Baron is on the shelf in a deep-sea rig, and he's furious.",
+							villain = "The rival park paid well. The Barnacle Baron is on the shelf in a deep-sea rig, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Barnacle Baron on the shelf
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Barnacle",
+						hpMult = 3,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop the Barnacle Baron and free the bay",
+						villainText = "Topple the Barnacle Baron and keep his take",
+					},
+					villain = "same",
+					at = "ZoneWhaleBell",
+					lines = {
+						{
+							who = "barnacle",
+							hero = "That calf would have sold out every show for ten years! You've sunk my season!",
+							villain = "My takings, my plans, my show! I'll have you in a tank by sundown!",
 						},
 					},
 				},
