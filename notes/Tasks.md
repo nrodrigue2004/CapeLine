@@ -3960,3 +3960,20 @@ Polish pass 8 (2026-11-23, every story mission at a hero's pace; notes/Polish Pa
 1960. FOREMAN: the task force's foreman bot takes about a minute and a half for one hero at level 12, less in a squad.
 1961. SHOWDOWN: beat your nemesis in its Showdown solo at about level 15: about 40 s of fighting (its back takes double), a real last fight.
 1962. RENOWN: first clears of Uneasy Truce and Hero Hall: the Truce's card shows no extra Renown, Hero Hall's shows +900.
+
+Polish pass 9 (2026-11-23, a new hero's first 30 minutes on a phone; notes/Polish Pass.md "Ninth pass").
+2000. SAFEHOUSE (new hero, phone): after the tunnel drones Lodestar's lesson plays by the door into the old security line; then the turrets, then the offer at the door. No "Reach the safehouse door" step appears.
+2001. SAFEHOUSE HITS: the tunnel's drones and Burglar Bots hit noticeably softer than a normal mission wave (0.4); the gauntlet turrets as before.
+2002. UNEASY TRUCE (hero): Lodestar waits by the spawn (on the ground, not inside a wall); after his talk, Crane's hunters on the meeting roof, then the table and the mask beats, the drone chase, Vanta's terms, the choice. The hunters' and drone's radio lines still make sense in that order.
+2003. UNEASY TRUCE (villain): the bug sweep, then the hunters, the table, the mask, the drone, Vanta's orders, the choice.
+2004. THE CORE: after the hold and the "it's not working" beat, the guards fight ("Clear Lodestar's way to the core"), then the sacrifice, the comic page, the choice.
+2005. CONFESSION: Lodestar's talk, then the hunters cut in (hero: shield him in the ring; villain: run them off), then the truth beat.
+2006. STOLEN LIGHT (villain): after the broadcast, riot bots by the stage with the runner's three lines on the radio while you fight; then the choice.
+2007. BECOME ONE: Crane's fall beat ends right after Patch's line (no 4 s pause before the choice); the last-Spark page still reads.
+2008. SEEN BITS: replay Uneasy Truce, The Core and the Safehouse: SKIP shows on the camera beats you saw before, and only on those.
+2009. EVENT DAMAGE: a level 3 to 5 hero in a server whose median is 15+: an event's robots hurt about like robots of its own level plus 4 (not 2 to 3 times that); a level-matched hero takes the full hits.
+2010. TURRETS: Most Wanted's roof branch: the scanner turrets hurt like the Safehouse gauntlet's, not double.
+2011. SQUAD RESPAWN (2 players): in a mission one member gives up while the other fights: they come back beside the standing member, not at the pocket spawn. Both down: back at the spawn.
+2012. CHASES ON FOOT (phone, no sprint): The Copy's or Truce's drone chase and the city's Rooftop chase: running after the runner it never pulls more than about 35 studs away; with the sprint you catch it.
+2013. HOLD RINGS: stand just inside a mission hold ring's drawn edge (Framed's bridge, Live's cameras): the ring fills.
+2014. LEVEL JUMP RADIO: clear the Safehouse at level 3 so the level up jumps two levels: Patch names Framed on the radio (and the third power slot when a jump passes level 5).

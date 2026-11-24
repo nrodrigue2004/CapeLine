@@ -306,3 +306,45 @@ Act curve (the model's robots per mission, solo: robots spawned, and their healt
 Checked and fine (no change): the first story mission lands its first hit 18 s (hero) and 19 s (villain) after the trip in (under 30 s, pinned); no mission has three steps of one kind in a row or only fight steps (back-to-back finds in The Line, the Archive and one Guardian Protocol villain pick, and Hero Hall's boss, boss, are the plot's own order); every hold ring, carry person and pad is made when its step starts and every located step sends a marker (Mission QA); nothing in a mission needs a keyboard (prompts are ProximityPrompts with touch, the choice card, SKIP AHEAD and LEAVE are buttons; Mission QA's mobility walks); robot levels are the mission level for every robot (Heroic the bonus); a squad of 3's lengths are within 20% of solo (party health scaling holds); rewards otherwise follow length (The Copy, the shortest, is the only Act 1 mission without gear; finales pay storyFinale).
 
 Left as found: Uneasy Truce's hero side is talk, two camera beats and a talk before its first fight (99 s): no downtime by the rule, but the passive stretch is the plot's, so for nate; The Core's three camera beats and choice in a row (about 70 s, the sacrifice) the same; the Safehouse's "Reach the safehouse door" is 14 studs from Lodestar's talk and done the moment it starts (removing the stage would move every later camera beat's seen bit); Hero Hall's cores lie at their own gates with each line naming its gatekeeper (not reordered); The Line's film, Stolen Light's office and the crossroads' relays are within 75 studs of their best order.
+
+## Ninth pass (2026-11-23)
+
+Why: a brand new hero's first 30 minutes on a phone (nate: missions "glitchy", the player "takes too much damage",
+"too many popups", and the pillars: no boring downtime, every action satisfying, mobile players matter). Pass 8's
+paced walk (tests/polish_pass8_test.luau) now also measures the story stretch: camera beats, talks (and the walk to
+them) and choice cards with no fight and no other goal in between. Every fix has a test in
+`tests/polish_pass9_test.luau` (`ONLY="Polish pass 9"`, numbered as below). Studio checks 2000-2014 in Tasks.md.
+
+The story stretch per mission, before -> after (solo; a squad of 3 the same): Safehouse 62 -> 45 s, Uneasy Truce
+50 -> 39 (its first hero fight 99 -> 47 s, the walk to the roof included), Confession 58 -> 40 (first fight 58 -> 42),
+Stolen Light's villain 58 -> 33, The Core about 70 -> 38, Become One 51 -> 47; every other mission was already
+43 s or less. The camera beats keep their order on both sides, so every seen bit (SKIP) is where it was.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Uneasy Truce (hero): the intro, a walk to Lodestar on the far roof and his talk before the first fight; then the table, the mask, Vanta's terms and the choice ran 50 s. | Lodestar waits by the spawn (PocketLayout rooftops `lodestarIn`); Crane's hunters hit before the table; the drone that recorded the reveal flies off before Vanta's terms. Both sides. | #1-#7 |
+| 2 | The Core: the shield beat, the sacrifice, the comic page, the choice and the after beat: about 70 s in a row. | The guards fight after the shield fails ("Clear Lodestar's way to the core"), before the sacrifice. | #1-#7 |
+| 3 | The Safehouse's "Reach the safehouse door" was 14 studs past the gauntlet's end: a tracker line and radio call done as they began. | Removed (seen bits count beats, not stages). | #3 #4 |
+| 4 | The Safehouse's lesson, offer, choice and reply: 62 s with nothing to do at the end of the first mission. | The lesson plays after the tunnel fight, by the door into the old line (new `lesson` point); Patch now points at the turrets. | #3 #4 |
+| 5 | Confession: two camera beats and the talk before the first fight (58 s). | The hunters cut in between the talk and the truth beat. | #1-#7 |
+| 6 | Stolen Light (villain): the 29 s broadcast, a walk and the runner's talk before any fight (58 s). | Riot bots by the stage, with the runner's three lines on the radio while you fight. | #1-#7 |
+| 7 | Become One: 4 s of nothing after Crane's fall lines, 1.5 s after the last page's. | Each beat its lines' length (15 -> 11.5, 14 -> 12.5). | #1-#7 |
+| 8 | Seven story squads had `dmg = 0.6`, set when the default share was 0.7; since the share is 0.5 they hit 20% harder than a normal step: the Safehouse tunnel fight (where nate died six times), the villain's relay guards, five choice ambushes. | 0.4. | #8 |
+| 9 | Reach-step turrets without their own share (Most Wanted's roof branch) hit at full, twice every other story robot. | The story's share. | #9 |
+| 10 | An event's robots stand at the server's median level: a level 3 hero beside level 20s took 50 a hit where its own level's robots do 16. | Hits on a hero more than 4 levels below land as from a robot 4 above it (Formulas.gapDamage, Config.Events.newHero). | #10 |
+| 11 | A squad member who gave up came back at the pocket spawn: up to 40 s of walking back on the big pockets. | Beside a member still standing; a wipe still restarts at the spawn. | #11 |
+| 12 | A story chase runner (24 a second) outran a phone hero on foot (20) and lapped the roofs. | It eases off once every hero is 25 studs behind (half speed at 50): a running hero stays in ranged reach, a sprint catches it (MissionRules.chaseSpeed). | #12 #13 |
+| 13 | The city's Rooftop chase ran full speed (26) whenever a hero was within 120 studs, and got away from every hero without Flight or Superspeed. | The same easing. | #12 #13 |
+| 14 | A mission hold ring counted its exact radius to the hero's middle: standing inside the drawn edge did not fill it (incident and event rings give 3 studs). | Radius + 3. | #14 |
+| 15 | The rookie boost often jumps two levels (3 -> 5 after the Safehouse), but Patch's unlock line, the power-slot line and the board line named only the new level: Framed (level 4) was never named. | Each names what opened at any level the jump passed. | #15 |
+
+Checked and fine (no change): open-world incidents at levels 3 to 8 against a standing hero (the hit feel sim): 77 to
+100% health left except the Shield Wall (its shields face a hero who never flanks); PvP zones never force a hero under
+level 10; the world boss's new-hero cap; Framed's first fight at 40 s and every other Act 1 mission's under 34 s; the
+Safehouse's first hit at 18 s (pinned); every line under 120 characters.
+
+Left as found: Become One's ending (fall, choice, ending beat, last page) is 47 s, the finale's epilogue; incident robots
+at a zone floor above the hero keep their full hits (the zone is meant to be dangerous); a level 5 hero meets the
+world boss's full hits up to 7 levels above it (the 8-level gap is nate's call, 2026-11-20).
+
+For Lane B (not changed here): nothing new found in the prologue film, the creator, cosmetics, sounds or popups layout.
