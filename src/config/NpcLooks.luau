@@ -276,6 +276,8 @@ return {
 		SkyBaron = { clothes = 120271431853912, face = 0 }, -- a navy pilot's coat, a white silk scarf, gold wings, a parcel badge, a gold propeller on the back
 		Tali = { clothes = 112226385391977, face = 0 }, -- a khaki ranger shirt, a green neckerchief, a shell badge, a sea turtle on the back
 		Goldtooth = { clothes = 114606826634001, face = 0 }, -- a red pirate captain's coat with gold braid, a ruffled shirt, a skull-and-coins crest, a treasure map on the back
+		Hank = { clothes = 115487760106721, face = 0 }, -- a red-and-white striped carnival waistcoat, a wrench, ride tickets, a Ferris wheel on the back
+		Oriel = { clothes = 79021975629006, face = 0 }, -- a violet starry fortune teller's robe, a gold sash, a crystal ball crest, an eye in a crescent moon on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

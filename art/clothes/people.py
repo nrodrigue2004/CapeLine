@@ -3163,6 +3163,68 @@ def goldtooth():
     return s.im, p.im
 
 
+def hank():
+    """Hank the ride man (The County Fair, 2026-11-24): a red-and-white striped carnival waistcoat over a cream
+    shirt, a roll of yellow ride tickets on the belt, a wrench in the breast pocket, a big Ferris wheel on the
+    back, denim trousers and brown work boots."""
+    s, p = T(), T()
+    cream, red = (245, 235, 210), (210, 40, 45)
+    top(s, cream)
+    fx, fy, _, _ = front()
+    for x0 in (fx, fx + 80):  # the waistcoat's two halves, striped
+        for k in range(0, 48, 12):
+            s.d.rectangle([x0 + k, fy, x0 + k + 6, fy + 102], fill=red)
+        s.d.rectangle([x0, fy, x0 + 48, fy + 102], outline=DARK)
+    s.d.rectangle([fx + 92, fy + 24, fx + 104, fy + 30], fill=(170, 175, 185), outline=DARK)  # the wrench
+    s.d.rectangle([fx + 96, fy + 16, fx + 100, fy + 40], fill=(170, 175, 185), outline=DARK)
+    s.d.rectangle([fx + 14, fy + 80, fx + 34, fy + 98], fill=(250, 215, 60), outline=DARK)  # the tickets
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 52  # the Ferris wheel
+    s.d.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], outline=(70, 120, 230), width=4)
+    for k in range(8):
+        a = k * math.pi / 4
+        ex, ey = cx + 34 * math.cos(a), cy + 34 * math.sin(a)
+        s.d.line([(cx, cy), (ex, ey)], fill=(70, 120, 230), width=2)
+        s.d.rectangle([ex - 5, ey - 4, ex + 5, ey + 4], fill=(red, (250, 215, 60))[k % 2], outline=DARK)
+    s.d.polygon([(cx - 20, cy + 64), (cx, cy), (cx + 20, cy + 64)], outline=(90, 90, 100))
+    legs(p, (60, 90, 150), HAND - 8)
+    shoes(p, (110, 70, 40), HAND - 8)
+    return s.im, p.im
+
+
+def oriel():
+    """Madame Oriel (The County Fair's finale, 2026-11-24): a violet fortune teller's robe scattered with gold stars
+    and moons, a gold sash, a crystal ball crest, a big eye in a gold crescent moon on the back, deep purple
+    skirts and gold slippers."""
+    s, p = T(), T()
+    violet, gold = (100, 45, 140), (215, 175, 70)
+    top(s, violet)
+    rng = random.Random(21)
+
+    def stars(d):
+        for _ in range(26):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.polygon([(x, y - 5), (x + 2, y - 1), (x + 6, y), (x + 2, y + 1), (x, y + 5), (x - 2, y + 1), (x - 6, y), (x - 2, y - 1)], fill=gold + (255,))
+
+    overlay(s, sheet(stars), 0.9)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx, fy + 20), (fx + 128, fy + 90), (fx + 128, fy + 104), (fx, fy + 34)], fill=gold)  # the sash
+    cx, cy = fx + 64, fy + 30  # the crystal ball crest
+    s.d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=(180, 220, 255), outline=DARK, width=2)
+    s.d.ellipse([cx - 7, cy - 8, cx - 1, cy - 2], fill=WHITE)
+    s.d.rectangle([cx - 10, cy + 10, cx + 10, cy + 16], fill=gold, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50  # a big eye inside a crescent moon
+    s.d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=gold, outline=DARK)
+    s.d.ellipse([cx - 28, cy - 46, cx + 52, cy + 34], fill=violet)
+    s.d.ellipse([cx - 22, cy - 6, cx + 22, cy + 18], fill=WHITE, outline=DARK, width=2)
+    s.d.ellipse([cx - 9, cy - 3, cx + 9, cy + 15], fill=(140, 60, 200), outline=DARK)
+    s.d.ellipse([cx - 4, cy + 2, cx + 4, cy + 10], fill=DARK)
+    legs(p, (60, 25, 90), HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3222,6 +3284,8 @@ PEOPLE = {
     "Suki": suki, "SkyBaron": sky_baron,
     # The Bottle Maps (Coast district chain, 2026-11-24): the turtle ranger and Captain Goldtooth
     "Tali": tali, "Goldtooth": goldtooth,
+    # The County Fair (Farmland district chain, 2026-11-24): the ride man and Madame Oriel
+    "Hank": hank, "Oriel": oriel,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3325,6 +3389,7 @@ PREVIEW = {
     "Dex": (K[4], (30, 25, 25), "Hero"), "Firebug": (K[1], (30, 25, 25), "Sharp"),
     "Suki": (K[2], (25, 25, 28), "Hero"), "SkyBaron": (K[1], (25, 25, 28), "Sharp"),
     "Tali": (K[4], (25, 25, 28), "Hero"), "Goldtooth": (K[1], (25, 25, 28), "Sharp"),
+    "Hank": (K[2], (120, 80, 50), "Hero"), "Oriel": (K[1], (25, 25, 28), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3339,7 +3404,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

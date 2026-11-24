@@ -512,6 +512,13 @@ return {
 			phase = 1,
 			blurb = "A treasure-tour pirate whose robots dig up the turtles' beach for gold.",
 		},
+		{
+			id = "Oriel",
+			bit = 111,
+			chain = "CountyFair",
+			phase = 1,
+			blurb = "A fair's fortune teller whose robots make her bad fortunes come true.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -675,6 +682,7 @@ return {
 			Firebug = 78117631692410,
 			SkyBaron = 137937724030915,
 			Goldtooth = 137852945558967,
+			Oriel = 84332371702726,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

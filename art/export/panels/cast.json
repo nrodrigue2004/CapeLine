@@ -10232,6 +10232,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        25,
+        90
+      ],
+      "color": [
+        220,
+        120,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 86487766,
+        "image": 83022608,
+        "name": "Woman Face"
+      },
+      "hair": {
+        "asset": 11510446398.0,
+        "name": "Long Straight Hair (Black)"
+      },
+      "key": "oriel",
+      "look": {
+        "build": 2,
+        "colors": [
+          12,
+          4,
+          35
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Long Straight Hair (Black)",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Woman Face"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "MADAME ORIEL",
+      "people": "Oriel",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          70,
+          20,
+          110
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        170,
+        60,
+        40
+      ],
+      "color": [
+        240,
+        170,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 406000730,
+        "image": 406035320,
+        "name": "Happy D"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "Hank",
+      "look": {
+        "build": 3,
+        "colors": [
+          1,
+          4,
+          5
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Hair Base In Brown",
+          "suit": "Plain Tee",
+          "visage": "Happy D"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "HANK THE RIDE MAN",
+      "people": "Hank",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -10817,6 +10958,16 @@
       "key": "goldtooth",
       "name": "CAPTAIN GOLDTOOTH",
       "title": "TERROR OF THE TOUR BOATS"
+    },
+    {
+      "color": [
+        220,
+        120,
+        255
+      ],
+      "key": "oriel",
+      "name": "MADAME ORIEL",
+      "title": "TELLER OF BAD FORTUNES"
     }
   ]
 }

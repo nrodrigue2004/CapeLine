@@ -7067,6 +7067,125 @@
     "title": "Terror Of The Tour Boats"
   },
   {
+    "bit": 111,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        90,
+        40,
+        130
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        220,
+        120,
+        255
+      ]
+    ],
+    "dress": "Oriel",
+    "dressBody": {
+      "eye": [
+        220,
+        120,
+        255
+      ],
+      "metal": [
+        120,
+        100,
+        150
+      ],
+      "suit": [
+        90,
+        40,
+        130
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Oriel",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 2,
+      "colors": [
+        12,
+        4,
+        35
+      ],
+      "gender": 2,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Long Straight Hair (Black)",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Woman Face"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Madame Oriel",
+    "person": "Oriel",
+    "rgb": [
+      [
+        120,
+        80,
+        220
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        70,
+        20,
+        110
+      ]
+    ],
+    "tints": {},
+    "title": "Teller Of Bad Fortunes"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

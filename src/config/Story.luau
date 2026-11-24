@@ -7714,6 +7714,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The County Fair: Madame Oriel, the Fortune Teller (Farmland district chain, 2026-11-24)
+			oriel = {
+				name = "MADAME ORIEL",
+				color = { 220, 120, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 25, 90 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9454,6 +9468,7 @@ return {
 			["Smoke Eater"] = 58, -- side quest chain: The Firebug (Downtown, 2026-11-24)
 			["High Flyer"] = 59, -- side quest chain: The Kite Festival (Radio Hill, 2026-11-24)
 			["Turtle Guard"] = 60, -- side quest chain: The Bottle Maps (Coast, 2026-11-24)
+			["Fair Play"] = 61, -- side quest chain: The County Fair (Farmland, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

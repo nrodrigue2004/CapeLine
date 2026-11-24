@@ -725,6 +725,18 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Farmland chain): the county fairground, a crop field on
+		-- the north Farmland rings where Hank runs the rides each autumn (the same rule as Thistledown Farm). Its id
+		-- sorts after every older site.
+		ZoneFairground = {
+			name = "THE COUNTY FAIR",
+			district = "Farmland",
+			farm = "field",
+			near = { -300, -1800 }, -- north of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1849,6 +1861,41 @@ return {
 					visage = "Shiny Teeth", -- Roblox catalog face: the gold-tooth grin
 					beard = "Short Goatee", -- a Roblox catalog goatee
 					hair = "Messy Samurai Ponytail in Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The County Fair's finale (Lane B, 2026-11-24): Madame Oriel, the Fortune Teller, who foretells accidents at
+		-- the fair and has her robots make them happen, in a violet fortune teller's robe with gold stars, a crystal
+		-- ball crest and an eye in a crescent moon on the back. Over the Warden's heavy frame, on the Mind path.
+		Oriel = {
+			name = "Madame Oriel",
+			title = "Teller Of Bad Fortunes",
+			creature = false,
+			robot = true,
+			path = "Mind",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 100, 150 },
+				eye = { 220, 120, 255 },
+				suit = { 90, 40, 130 },
+				trim = { 215, 175, 70 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 12, 4, 35 }, -- violet, gold, deep purple
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Woman Face", -- Roblox catalog face
+					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3720,6 +3767,41 @@ return {
 					feet = "Sneakers",
 					visage = "Smiling Girl", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hank = {
+			name = "HANK THE RIDE MAN",
+			anchor = "site",
+			site = "ZoneFairground",
+			color = { 240, 170, 40 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The fair needs a hero folks trust. Come back when they know your name!",
+				villain = "No rides for you yet. Come back when the farms have heard of you.",
+			},
+			portrait = {
+				bg = { 170, 60, 40 },
+				skin = { 235, 190, 150 },
+				hair = { 120, 80, 50 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 1, 4, 5 }, -- red, gold, cream
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Happy D", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -13856,6 +13938,230 @@ return {
 							who = "goldtooth",
 							hero = "Ye'll walk the plank for this, hero! Every last one of ye!",
 							villain = "Thieves on me pier? I'll bury ye with the treasure!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Farmland chain): The County Fair. Every night of the
+		-- county fair something goes wrong: the Ferris wheel sticks, the bumper cars go wild, the coconut shy
+		-- catches fire. And every time, Madame Oriel's tent foretold it the day before. Hank, who runs the rides,
+		-- smells a trick. The twist lands at step 4: her robots break the rides to make her fortunes come true,
+		-- and scared fairgoers pay for her lucky charms. The Vigil fix the rides, save the riders and take the
+		-- proof to the sheriff; the Dread Syndicate grab her charm money, rob her caravan and sell her script of
+		-- "fortunes". Both face Madame Oriel at the fair.
+		{
+			id = "CountyFair",
+			bit = 51,
+			name = "The County Fair",
+			layer = "district",
+			district = "Farmland",
+			giver = "Hank",
+			site = "ZoneFairground",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission
+			villain = { name = "MADAME ORIEL", title = "TELLER OF BAD FORTUNES" },
+			reward = { share = 3, title = "Fair Play" },
+			blurb = {
+				hero = "Every night something breaks at the county fair, and the fortune teller saw it coming.",
+				villain = "A fortune teller at the county fair sells a lot of lucky charms. Lucky timing, too.",
+			},
+			lines = {
+				offer = {
+					hero = "Every night a ride breaks, right after the fortune teller says it will. Help me catch her out?",
+					villain = "The fortune teller sells lucky charms, and her fortunes always come true. Want her secret?",
+				},
+				resume = {
+					hero = "The rides are still in danger. Let's go.",
+					villain = "Her caravan leaves at dawn. Let's go.",
+				},
+				done = {
+					hero = "The rides are safe and the fair's packed! Free rides for you, forever!",
+					villain = "Her caravan's yours and her charms are junk. Leave my rides alone, deal?",
+				},
+			},
+			steps = {
+				-- 1. Hank at the fairground
+				{
+					hero = { kind = "talk", text = "Meet Hank the ride man at the county fair" },
+					villain = { kind = "talk", text = "Get Hank the ride man's tip at the county fair" },
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "Hank",
+							hero = "Madame Oriel said the Ferris wheel would stick tonight. It stuck! That's no fortune, that's a plan.",
+							villain = "Every night she foretells a wreck, and every morning she sells twice the lucky charms.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are messing with the rides right now! Go!",
+							villain = "Her charm money's in boxes behind the tent, and she's busy reading palms. Go!",
+						},
+					},
+				},
+				-- 2. The ride wreckers / the charm money
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "SneakBot", 1 } },
+						text = "Scrap the robots wrecking the rides",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three boxes of her charm money",
+					},
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "oriel",
+							text = "I see... a ride... going VERY wrong tonight. Charms, two for five!",
+						},
+					},
+				},
+				-- 3. A stuck rider / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a rider down from the stuck Ferris wheel",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying her fortune book",
+					},
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "Hank",
+							hero = "Little Bo's stuck at the top of the wheel, and the bolts are smoking! Get her down!",
+							villain = "That bot carries her book of fortunes. Catch it and read tomorrow's ahead of time.",
+						},
+					},
+				},
+				-- 4. The twist: the fortune script
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the sawn bolts on three rides",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell her fortune book to a fence in town",
+					},
+					at = "ZoneFairground",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The bolts were sawn the day before each fortune! Her robots make her fortunes come true!",
+							villain = "Her fortune book's a work schedule for robots! Break this ride, scare them, sell charms!",
+						},
+						{
+							who = "Hank",
+							hero = "So the charms are worthless and the danger's real? She's scaring families for money!",
+							villain = "Ha! Then her caravan's stuffed with every coin she scared out of folk.",
+						},
+					},
+				},
+				-- 5. Guard the rides / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the rides while Hank fixes the bolts",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the high ground while your crew loots her caravan",
+					},
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "oriel",
+							hero = "I foresee... you, failing! Very soon!",
+							villain = "My caravan! I didn't foresee THIS!",
+						},
+					},
+				},
+				-- 6. The witness / the crystal balls
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the carny who saw her robots at work",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal Madame Oriel's three crystal balls",
+					},
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "patch",
+							hero = "A carny saw her robots with saws after closing. He's hiding round the fair. Find him!",
+							villain = "Her three crystal balls are real crystal, worth a bundle. Grab every one.",
+						},
+					},
+				},
+				-- 7. The sheriff / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the carny's word to the sheriff",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to your buyer with the crystal",
+					},
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The sheriff has shut her tent. But Oriel's at the fair in a fortune rig, and she's coming.",
+							villain = "The crystal's sold and her caravan's bare. She's at the fair in a fortune rig, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Madame Oriel at the fair
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Oriel",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Madame Oriel before the fair's last night",
+						villainText = "Topple Madame Oriel and take her crystal",
+					},
+					villain = "same",
+					at = "ZoneFairground",
+					lines = {
+						{
+							who = "oriel",
+							hero = "I see your future, hero! It's very, very SHORT on luck!",
+							villain = "Thieves! I foresee a long stay in a very small cell!",
 						},
 					},
 				},
