@@ -109,4 +109,200 @@ return {
 			},
 		},
 	},
+	-- The city remembers your picks (Lane B, 2026-11-24; the missions lane's pass 10 idea, nate: "choices don't
+	-- matter"): on your own device, now and then a calm citizen near you says one line about a story choice you
+	-- already made (never one you haven't reached), newest picks first, each line once a session before any
+	-- repeats. A speech bubble over the citizen's head, never during the prologue or a mission. Fixed text by
+	-- choice number, side and option (Config.Story.choices); Shared.PickVoices picks, Fx.PickVoices shows.
+	-- DRAFT text for nate to approve.
+	picks = {
+		first = 25, -- seconds into a session before the first line
+		every = 50, -- seconds between lines
+		range = 22, -- studs: the citizen is this near you
+		near = 4, -- and at least this far (not one you are standing in)
+		show = 6, -- seconds the bubble stays up
+		maxChars = 72,
+		lines = {
+			[1] = {
+				hero = {
+					"My bus was on that bridge. You held it up. I'll never forget that!",
+					"You let the bridge go to catch that fake? Bold. Hope it was worth it.",
+				},
+				villain = {
+					"Word is you ripped the core right out of that fake hero. Yikes.",
+					"You cracked an armored cash van? Somebody's spending big this week.",
+				},
+			},
+			[2] = {
+				hero = {
+					"Heard you trusted the insider at the mast. Takes guts to trust someone.",
+					"You tested her, and the guards came running? Messy night, I bet.",
+				},
+				villain = {
+					"You put the truth feed on every screen, free. I watched the whole thing!",
+					"You held the city's feed for ransom? My TV was off for a whole night!",
+				},
+			},
+			[3] = {
+				hero = {
+					"You spared your own robot twin? That's kinder than I'd have been.",
+					"I saw sparks crackle round you. Is that what's left of your twin?",
+				},
+				villain = {
+					"Is that little drone following you? It looks just like you. Creepy.",
+					"Someone out there owns a robot with your face. Doesn't that bug you?",
+				},
+			},
+			[4] = {
+				hero = {
+					"Crane said you grabbed that kid. I don't believe a word of it.",
+					"I saw you catch the news crew live on TV! You're the real deal!",
+				},
+				villain = {
+					"You took Crane's own medal, right in front of the whole Hall!",
+					"Weren't you one of the victims at the Hall? Lucky you got away.",
+				},
+			},
+			[5] = {
+				hero = {
+					"They say your mentor knows who you really are. Good to have someone.",
+					"Nobody knows your real name, huh? Your secret's safe with me.",
+				},
+				villain = {
+					"Working for the Chairman now? Keep your head down, friend.",
+					"I heard you asked the Chairman for a bigger cut. Brave. Or silly.",
+				},
+			},
+			[6] = {
+				hero = {
+					"I saw your real face on Live. You're just a person, like me!",
+					"You kept your mask on at Live. Smart. Everyone's guessing who you are.",
+				},
+				villain = {
+					"You threatened Crane on every screen in town. My gran nearly fainted.",
+					"They replay that robot's fall every hour. And you got paid for it?",
+				},
+			},
+			[7] = {
+				hero = {
+					"My cousin's family came out through the tunnels with you. Thank you!",
+					"You took everyone over the roofs? My aunt still won't stop talking!",
+				},
+				villain = {
+					"Those freed Sparks joined the Syndicate? The city's getting crowded.",
+					"You let the freed Sparks go, owing you? That's a lot of favours.",
+				},
+			},
+			[8] = {
+				hero = {
+					"No more fakes from that copier plant. I can sleep at night again.",
+					"You left the copier line running? Bit risky, isn't it?",
+				},
+				villain = {
+					"The Chairman can build faces now? I'm checking everyone twice.",
+					"You sold the copier core yourself? The Chairman won't like that.",
+				},
+			},
+			[9] = {
+				hero = {
+					"You told your mentor about June's file? Honesty's the best way.",
+					"You're sitting on something big. I can see it on your face.",
+				},
+				villain = {
+					"The Chairman's got something on Crane now. Everyone's whispering.",
+					"Keeping your own copy of June's file? You always have a plan B.",
+				},
+			},
+			[10] = {
+				hero = {
+					"You saved June's record! Now everyone can see what really happened.",
+					"The old replay's gone dark for good. Some things are better buried.",
+				},
+				villain = {
+					"The Syndicate's got the old Vigil Spark tech now? That's scary.",
+					"You wrecked the old Spark tech so nobody gets it. Fair enough.",
+				},
+			},
+			[11] = {
+				hero = {
+					"You stood by your mentor through all that. That's real friendship.",
+					"Taking a little time away from your mentor? We all need a break.",
+				},
+				villain = {
+					"You know something about the Vigil's leader, don't you? Spill!",
+					"It's on every channel! You leaked that? The whole city's talking!",
+				},
+			},
+			[12] = {
+				hero = {
+					"You chased Crane's drone and it was a decoy? Rotten luck.",
+					"You shielded us at the rally. I was there. Thank you, really.",
+				},
+				villain = {
+					"Crane's office got raided. Was that you? Don't answer that.",
+					"You broke your friend out of the hunters' cage? Loyal. I like it.",
+				},
+			},
+			[13] = {
+				hero = {
+					"My brother was one of those prisoners. He got out because of you!",
+					"I saw the Sparks fly home when you smashed the cells. Beautiful!",
+				},
+				villain = {
+					"A whole van of Crane's Spark cells, gone? That was you, wasn't it?",
+					"You went back for your own people first. That's real crew loyalty.",
+				},
+			},
+			[14] = {
+				hero = {
+					"Sharing your intel with the Syndicate? Strange times we live in.",
+					"Keeping a few maps back, just in case? Can't say I blame you.",
+				},
+				villain = {
+					"You kept the truce with the Vigil? Never thought I'd see that.",
+					"Something tells me that truce won't last. Am I right?",
+				},
+			},
+			[15] = {
+				hero = {
+					"The nurses at the hospital still talk about you. So do I!",
+					"My kid's school was safe because of you. She drew you a picture!",
+				},
+				villain = {
+					"Your hideout stood through all that? Tough place.",
+					"Every till in my street was empty that night. Funny coincidence.",
+				},
+			},
+			[16] = {
+				hero = {
+					"You pulled those gatekeepers' cores out whole? Gentle hands, hero.",
+					"You smashed the gatekeepers for good. No coming back from that.",
+				},
+				villain = {
+					"Skylance flies for the Syndicate now? I'm staying indoors.",
+					"Melted Crane's heroes down for parts? That's cold.",
+				},
+			},
+			[17] = {
+				hero = {
+					"Is that your mentor's star emblem? Wear it proudly.",
+					"You left his star where he stood. That was a kind thing to do.",
+				},
+				villain = {
+					"Is that a Spark humming in your pocket? Don't point it at me!",
+					"You let the loose Spark fly home? Didn't think you had it in you.",
+				},
+			},
+			[18] = {
+				hero = {
+					"They say Crane heard June's message before the end. Is that true?",
+					"You finished it. I watched the Sparks pour out over the whole city.",
+				},
+				villain = {
+					"The Crane name's still on the tower, but we all know who owns it.",
+					"Your name's up on Crane Tower now? The whole skyline's yours!",
+				},
+			},
+		},
+	},
 }

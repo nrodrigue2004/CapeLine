@@ -838,6 +838,22 @@ local function render()
 	end
 end
 
+-- A calm citizen (walking, standing or sitting, never fleeing) between `near` and `range` studs of pos, nearest
+-- first, and the part its head is on: who says the city's remembered lines (Fx.PickVoices, 2026-11-24)
+function CitizenRenderer.calmNear(pos: Vector3, range: number, near: number): BasePart?
+	local best, bestD = nil, math.huge
+	for _, body in live do
+		local d = (body.pos - pos).Magnitude
+		if body.state ~= FLEE and d >= near and d <= range and d < bestD then
+			local head = body.rig.parts.Head
+			if head and head.Parent then
+				best, bestD = head, d
+			end
+		end
+	end
+	return best
+end
+
 function CitizenRenderer.count(): number
 	local n = 0
 	for _ in live do

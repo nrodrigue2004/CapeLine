@@ -453,6 +453,55 @@ return function(ctx: { [string]: any })
 			end
 		end
 	)
+	test("Polish B: the city remembers your picks: citizens' lines for every choice (2026-11-24)", function()
+		local PickVoices = require("../src/shared/PickVoices")
+		local fs = require("@lune/fs")
+		local P = Config.Remembers.picks
+		check(P ~= nil and P.every > 0 and P.range > P.near and P.show > 0, "the timing reads")
+		for _, c in Config.Story.choices do
+			local row = P.lines[c.num]
+			check(row ~= nil, "choice " .. c.num .. " has lines")
+			if row then
+				for _, side in { "hero", "villain" } do
+					check(
+						#row[side] == #c[side],
+						"choice " .. c.num .. " " .. side .. ": one line per option"
+					)
+					for _, t in row[side] do
+						check(#t <= P.maxChars, "a bubble line fits: " .. t)
+					end
+				end
+			end
+		end
+		local n = #Config.Story.choices
+		local none = table.create(n, 0)
+		check(PickVoices.pick(Config, "hero", none, {}, 0) == nil, "no picks yet, nothing to say")
+		check(PickVoices.pick(Config, "hero", nil, {}, 0) == nil, "no journal yet, nothing to say")
+		local two = table.create(n, 0)
+		two[1], two[4] = 1, 2
+		local said = {}
+		local a = PickVoices.pick(Config, "hero", two, said, 0) :: any
+		check(a ~= nil and a.text == P.lines[Config.Story.choices[4].num].hero[2], "the newest pick first")
+		local b = PickVoices.pick(Config, "hero", two, said, 0) :: any
+		check(b ~= nil and b.text == P.lines[Config.Story.choices[1].num].hero[1], "then the next unsaid one")
+		local c = PickVoices.pick(Config, "hero", two, said, 0) :: any
+		check(c ~= nil and c.num == a.num, "once all are said, it starts over")
+		local v = PickVoices.pick(Config, "villain", two, {}, 0) :: any
+		check(
+			v ~= nil and v.text == P.lines[Config.Story.choices[4].num].villain[2],
+			"a villain hears their side's line"
+		)
+		check(not PickVoices.due(Config, P.first - 1, math.huge), "not in the first seconds of a session")
+		check(
+			PickVoices.due(Config, P.first, P.every) and not PickVoices.due(Config, P.first, P.every - 1),
+			"then every so often"
+		)
+		local src = fs.readFile("src/client/Fx/PickVoices.luau")
+		check(
+			src:find("inMission", 1, true) ~= nil and src:find("inOpening", 1, true) ~= nil,
+			"never in the prologue or a mission"
+		)
+	end)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")

@@ -57,6 +57,7 @@ local TetherFx = require(Fx.TetherFx)
 local SwingTrailFx = require(Fx.SwingTrailFx)
 local BuildingFx = require(Fx.BuildingFx)
 local CityLife = require(Fx.CityLife)
+local PickVoices = require(Fx.PickVoices)
 local ParkLife = require(Fx.ParkLife)
 local LitWindows = require(Fx.LitWindows)
 local LampGlow = require(Fx.LampGlow)
@@ -244,6 +245,7 @@ RageFx.init()
 EyeBeamFx.init()
 BuildingFx.init()
 CityLife.init() -- the living world: traffic, pigeons, steam, flags, news drones, shop lights, prop bursts
+PickVoices.init() -- 2026-11-24: calm citizens near you remember your story picks out loud
 ParkLife.init() -- the city park: joggers, dogs, picnics, buskers, ducks, rowboats, the carousel, fountains, splashes
 LitWindows.init() -- shapes-2: the kit fronts' windows light up after dusk
 LampGlow.init() -- EL 856: the nearest street lamps pool warm light on the pavement after dusk
