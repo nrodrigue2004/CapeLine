@@ -584,7 +584,7 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 	local adaptUntil = -1
 	local forms = {}
 	local lastCast = {}
-	local log = { casts = {}, basic = 0 }
+	local log = { casts = {}, basic = 0, by = {} }
 	local function buffSum(kind: string, now: number): number
 		local v = 0
 		for _, b in buffs do
@@ -711,6 +711,7 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 				table.remove(pending, i)
 				local dmg = hitDamage(p.coeff, p.slot, t, p.kind)
 				total += dmg
+				log.by[p.src or "basic"] = (log.by[p.src or "basic"] or 0) + dmg
 				if p.kind ~= "tick" then
 					gain(p.slot, p.hits)
 				end
@@ -775,6 +776,7 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 						hits = e.hits,
 						slot = e.slot or "skill",
 						kind = e.kind,
+						src = row.id,
 					})
 				end
 				for _, b in o.buffs do
@@ -939,9 +941,15 @@ local function superOf(Config: any, hero: any, crowd: boolean): any?
 end
 
 -- The best loadout's damage for a fight kind: (damage a second, the loadout's ids)
-function Sim.bestDamage(Config: any, hero: any, crowd: boolean, seconds: number?): (number, { string }, any)
+function Sim.bestDamage(
+	Config: any,
+	hero: any,
+	crowd: boolean,
+	seconds: number?,
+	noSuper: boolean?
+): (number, { string }, any)
 	local _, _, basicRow = Sim.rows(Config, hero.set)
-	local super = superOf(Config, hero, crowd)
+	local super = if noSuper then nil else superOf(Config, hero, crowd)
 	local best, bestIds, bestLog = -1, {}, nil
 	for _, rows in Sim.loadouts(Config, hero) do
 		local lo = withMods(Config, hero, rows, crowd)
@@ -970,6 +978,7 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 	local dur = eff.duration or 0
 	local up = math.min(1, dur * uses / 60)
 	local hp, cut = 0, 0
+	local evade = 0
 	local b = eff.buff
 	if b == "shield" then
 		hp += (eff.value or 0) * uses
@@ -1016,6 +1025,15 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 		local ticks = math.floor(dur / (eff.tick or 1) + 0.5)
 		hp += eff.allyHeal * ticks * uses
 	end
+	-- a field that guards the heroes inside, its caster too (Sandstorm hides, Sanctuary, Blizzard Dome's resist)
+	if eff.allyBuff == "resist" then
+		cut += math.min(1, eff.allyBuffValue or 1) * up * 0.8
+	elseif eff.allyBuff == "hidden" then
+		evade += 0.7 * up
+	end
+	if eff.allyResist then
+		cut += eff.allyResist * up
+	end
 	if eff.harvestShield then
 		hp += eff.harvestShield * uses
 	end
@@ -1026,7 +1044,6 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 		hp += (eff.drainCap or 0.04) * (eff.channel or 1) * 0.5 * uses
 	end
 	-- out of sight: stealth and decoys (robots look again soon, and shots in flight still land), at most `EVADE`
-	local evade = 0
 	if eff.selfBuff == "resist" or eff.selfBuff == "hidden" then
 		local sv = if eff.selfBuff == "resist" then math.min(1, eff.selfValue or 1) else 0.7
 		evade += sv * math.min(1, (eff.selfDur or 0.5) * uses / 60)
@@ -1124,6 +1141,79 @@ function Sim.mobility(Config: any, hero: any): number
 	return (studs[1] or 0) + (studs[2] or 0) * 0.5
 end
 
+-- Control: weighted crowd-control seconds a minute on the squad (stun 1, root 0.8, ... slow 0.25: CC_WEIGHT) with
+-- the loadout that holds robots the longest; each skill used off cooldown
+function Sim.control(Config: any, hero: any): (number, { string })
+	local skills = Sim.rows(Config, hero.set)
+	local scored = {}
+	for _, r in skills do
+		local best = 0
+		for _, m in (if hero.skillRank >= 3 and r.mods then { 1, 2 } else { 0 }) do
+			local eff = effOf(Config, hero, r, if m > 0 then m else nil)
+			local o = Sim.outcome(Config, eff, true)
+			local cd = Formulas.cooldown(Config, eff.cd, hero.focus, hero.classId) / o.uses
+			best = math.max(best, o.cc * 60 / cd)
+		end
+		table.insert(scored, { row = r, cc = best })
+	end
+	local slots = AbilityRules.skillSlots(Config, hero.level)
+	local top, ids = 0, {}
+	for _, c in combos(scored, math.min(slots, #scored)) do
+		local sum, pts, list = 0, 0, {}
+		for _, x in c do
+			sum += x.cc
+			pts += x.row.pts
+			table.insert(list, x.row.id)
+		end
+		if pts <= Config.Abilities.loadoutCap and sum > top then
+			top, ids = sum, list
+		end
+	end
+	return top * (1 + (hero.class.ccBonus or 0)), ids
+end
+
+-- A super's one cast: (single-target coefficient total, crowd coefficient total) at the hero's super rank
+function Sim.superHit(Config: any, hero: any): (number, number)
+	local _, super = Sim.rows(Config, hero.set)
+	if not super then
+		return 0, 0
+	end
+	local eff = effOf(Config, hero, super, nil)
+	local a, b = 0, 0
+	for _, e in Sim.outcome(Config, eff, false).events do
+		a += e.coeff
+	end
+	for _, e in Sim.outcome(Config, eff, true).events do
+		b += e.coeff
+	end
+	return a, b
+end
+
+function Sim.superValue(Config: any, hero: any, crowd: boolean, dps: number): number
+	local _, super = Sim.rows(Config, hero.set)
+	if not super then
+		return 0
+	end
+	local best = 0
+	for _, m in (if hero.superRank >= 2 and super.mods then { 1, 2 } else { 0 }) do
+		local eff = effOf(Config, hero, super, if m > 0 then m else nil)
+		local o = Sim.outcome(Config, eff, crowd)
+		local coeff = 0
+		for _, e in o.events do
+			coeff += e.coeff
+		end
+		local v = hero.power * coeff * hero.class.damageMult * hero.critMult * (Config.Combat.powerDamage.super or 1)
+		for _, b in o.buffs do
+			local k = if b.kind == "power" then 1 elseif b.kind == "attackSpeed" then 0.5 else 0
+			v += b.value * k * math.min(b.dur, 30) * dps
+		end
+		-- a cooldown cut counts as more of it (Quick Charge: x0.85)
+		v *= super.cd / eff.cd
+		best = math.max(best, v)
+	end
+	return best
+end
+
 ---------------------------------------------------------------------------
 -- the table
 ---------------------------------------------------------------------------
@@ -1153,7 +1243,19 @@ function Sim.measure(Config: any, set: string, level: number): any
 	local single, singleIds = Sim.bestDamage(Config, hero, false)
 	local crowd, crowdIds = Sim.bestDamage(Config, hero, true)
 	local ehp, ehpIds = Sim.survival(Config, hero)
+	local control, controlIds = Sim.control(Config, hero)
+	-- one super cast's worth in hit points: its hits (x the super's damage multiplier) plus its damage buffs over the
+	-- fight's own damage a second (power at its value, attack speed at half: skills get half of it)
+	local superSingle, superCrowd = 0, 0
+	if AbilityRules.superUnlocked(Config, level) then
+		superSingle = Sim.superValue(Config, hero, false, single)
+		superCrowd = Sim.superValue(Config, hero, true, crowd)
+	end
 	return {
+		control = control,
+		controlIds = controlIds,
+		superSingle = superSingle,
+		superCrowd = superCrowd,
 		set = set,
 		classId = hero.classId,
 		level = level,

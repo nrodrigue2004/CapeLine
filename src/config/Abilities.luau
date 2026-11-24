@@ -90,7 +90,7 @@ add(4, "StaticField", {
 	name = "Static Field",
 	shape = "field",
 	at = "here",
-	coeff = 0.3,
+	coeff = 0.24,
 	cd = 12,
 	radius = 15,
 	duration = 4,
@@ -162,7 +162,7 @@ add(8, "ThunderDrop", {
 	name = "Thunder Drop",
 	shape = "nova",
 	slam = true, -- dives to the ground below first
-	coeff = 4.0,
+	coeff = 4.8,
 	cd = 90,
 	radius = 25,
 	status = "stun",
@@ -197,7 +197,7 @@ add(10, "FreezeBeam", {
 	shape = "bolt",
 	channel = 12, -- ticks (3 s)
 	tick = 0.25,
-	coeff = 0.35,
+	coeff = 0.45,
 	cd = 10,
 	range = 40,
 	radius = 3.5,
@@ -231,7 +231,7 @@ add(12, "FrostNova", {
 	slot = "skill",
 	name = "Frost Nova",
 	shape = "nova",
-	coeff = 1.0,
+	coeff = 1.4,
 	cd = 12,
 	radius = 18,
 	status = "root",
@@ -281,7 +281,7 @@ add(15, "Shatter", {
 	slot = "skill",
 	name = "Shatter",
 	shape = "bolt",
-	coeff = 2.2,
+	coeff = 2.6,
 	cd = 8,
 	range = 40,
 	radius = 3,
@@ -297,7 +297,7 @@ add(16, "BlizzardDome", {
 	name = "Blizzard Dome",
 	shape = "field",
 	at = "here",
-	coeff = 0.5,
+	coeff = 0.75,
 	cd = 100,
 	radius = 30,
 	duration = 8,
@@ -388,7 +388,7 @@ add(21, "Brace", {
 	cd = 14,
 	buff = "mitigation",
 	value = 0.40,
-	duration = 3,
+	duration = 4.5,
 	taunt = 25,
 	pts = 10,
 	mods = {
@@ -441,7 +441,7 @@ add(24, "MeteorLeap", {
 	slot = "super",
 	name = "Meteor Leap",
 	shape = "leap",
-	coeff = 4.5,
+	coeff = 5.2,
 	cd = 90,
 	range = 100,
 	radius = 22,
@@ -537,7 +537,7 @@ add(28, "GravityWell", {
 	at = "aim",
 	-- a wormhole opens at the aim and drags everything round it in (robots, and street things through the throw
 	-- kit's float look on devices)
-	coeff = 0.2, -- per tick (0.4 per second)
+	coeff = 0.3, -- per tick (0.4 per second)
 	cd = 14,
 	range = 50,
 	radius = 16,
@@ -559,7 +559,7 @@ add(29, "Repulse", {
 	name = "Rift Burst",
 	shape = "nova",
 	-- space cracks open round the hero like glass and bursts outward: robots are thrown, the street splits
-	coeff = 1.2,
+	coeff = 1.4,
 	cd = 9,
 	radius = 14,
 	status = "knockback",
@@ -638,7 +638,7 @@ add(32, "Singularity", {
 	duration = 3,
 	tick = 0.5,
 	status = "pull",
-	endCoeff = 4.0,
+	endCoeff = 4.6,
 	tickStruct = 900,
 	structDmg = 4500,
 	structAtEnd = true,
@@ -772,7 +772,7 @@ add(40, "HeavenSplitter", {
 	name = "Heaven Splitter",
 	shape = "line",
 	cast = 0.6,
-	coeff = 4.2,
+	coeff = 4.8,
 	cd = 95,
 	range = 80,
 	width = 14,
@@ -897,7 +897,7 @@ add(46, "HeatHaze", {
 	duration = 5,
 	tick = 0.5,
 	buff = "resist",
-	value = 0.3,
+	value = 0.4,
 	pts = 10,
 	mods = { { name = "Thick Haze", add = { value = 0.1 } }, { name = "Long Haze", add = { duration = 2 } } },
 	cap = { name = "Shared Haze", set = { allies = true } },
@@ -972,7 +972,7 @@ add(51, "StonePillar", {
 	slot = "skill",
 	name = "Stone Pillar",
 	shape = "launch",
-	coeff = 1.2,
+	coeff = 1.4,
 	cd = 9,
 	up = 55,
 	forward = 0,
@@ -1008,7 +1008,7 @@ add(53, "MudWave", {
 	name = "Mud Wave",
 	shape = "line",
 	ground = true,
-	coeff = 1.1,
+	coeff = 1.3,
 	cd = 8,
 	range = 50,
 	width = 12,
@@ -1108,7 +1108,7 @@ add(58, "WaveSurf", {
 	speed = 110,
 	duration = 4,
 	cd = 10,
-	trail = 0.2,
+	trail = 0.35,
 	trailRadius = 8,
 	trailStatus = "slow",
 	slow = 0.7,
@@ -1122,7 +1122,7 @@ add(59, "BubblePrison", {
 	slot = "skill",
 	name = "Bubble Prison",
 	shape = "bolt",
-	coeff = 0.4,
+	coeff = 0.8,
 	cd = 12,
 	range = 40,
 	radius = 4,
@@ -1141,7 +1141,7 @@ add(60, "Riptide", {
 	name = "Riptide",
 	shape = "field",
 	at = "aim",
-	coeff = 0.2,
+	coeff = 0.55,
 	cd = 14,
 	range = 45,
 	radius = 16,
@@ -1161,7 +1161,7 @@ add(61, "Geyser", {
 	slot = "skill",
 	name = "Geyser",
 	shape = "bolt",
-	coeff = 1.4,
+	coeff = 2.0,
 	cd = 9,
 	range = 45,
 	radius = 4,
@@ -1221,7 +1221,7 @@ add(64, "Tsunami", {
 	shape = "line",
 	ground = true,
 	cast = 0.5,
-	coeff = 4.0,
+	coeff = 4.8,
 	cd = 95,
 	range = 90,
 	width = 24,
@@ -1576,7 +1576,7 @@ add(80, "MechSuit", {
 	-- the Engineer super: a walking mech of hard light builds round the hero panel by panel (the mech form, in
 	-- glowing see-through panels, not Gadgeteer's metal). Its arm cannon hits the nearest robot every tick, every
 	-- step cracks the street (tickStruct) and it blows apart at the end (endCoeff, structAtEnd)
-	coeff = 0.6,
+	coeff = 0.25,
 	cd = 100,
 	radius = 30,
 	duration = 12,
@@ -1585,7 +1585,7 @@ add(80, "MechSuit", {
 	value = 0.4,
 	form = "mech",
 	scale = 1.6,
-	extra = { { "power", 0.25 } },
+	extra = { { "power", 0.15 } },
 	endCoeff = 3.0,
 	tickStruct = 500,
 	structDmg = 4500,
@@ -1675,7 +1675,7 @@ add(84, "ShadowClones", {
 	single = true,
 	-- two mirror-glass copies of the hero step out to either side and strike; when their time is up they shatter
 	-- in a burst of glass (endCoeff) (was Shade Clones)
-	coeff = 0.35,
+	coeff = 0.28,
 	cd = 18,
 	radius = 16,
 	duration = 6,
@@ -1911,7 +1911,7 @@ add(96, "HeavenfallBeam", {
 	name = "Heavenfall Beam",
 	shape = "line",
 	cast = 1.0,
-	coeff = 4.8,
+	coeff = 5.4,
 	cd = 100,
 	range = 100,
 	width = 16,
@@ -1944,7 +1944,7 @@ add(98, "Unstoppable", {
 	shape = "dash",
 	travel = true,
 	through = true,
-	coeff = 1.2,
+	coeff = 1.4,
 	cd = 10,
 	range = 55,
 	width = 8,
@@ -1967,7 +1967,7 @@ add(99, "IronHide", {
 	coeff = 0,
 	cd = 16,
 	buff = "ironhide",
-	value = 0.35,
+	value = 0.45,
 	duration = 6,
 	pts = 11,
 	mods = { { name = "Thick Hide", add = { value = 0.15 } }, { name = "Long Hide", add = { duration = 3 } } },
@@ -1979,7 +1979,7 @@ add(100, "GirderSwing", {
 	name = "Girder Swing",
 	shape = "arc",
 	cast = 0.4,
-	coeff = 1.8,
+	coeff = 2.0,
 	cd = 9,
 	range = 16,
 	cone = 180,
@@ -2033,7 +2033,7 @@ add(103, "Challenge", {
 	coeff = 0,
 	cd = 18,
 	buff = "mitigation",
-	value = 0.2,
+	value = 0.3,
 	duration = 4,
 	taunt = 35,
 	pts = 9,
@@ -2059,7 +2059,7 @@ add(104, "SiegeMode", {
 	value = 0.5,
 	form = "siege",
 	scale = 1.3,
-	extra = { { "power", 0.4 } },
+	extra = { { "power", 0.25 } },
 	pts = 20,
 	mods = { { name = "Long Siege", add = { duration = 3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
 	cap = { name = "Bombard", set = { endCoeff = 3.0 } },
@@ -2158,13 +2158,13 @@ add(141, "WildMend", {
 	-- 30%), the hero only (CombatService.applyBuff: regen ticks)
 	cd = 20,
 	buff = "regen",
-	value = 0.06,
+	value = 0.028,
 	duration = 5,
 	extra = { { "mitigation", 0.1 } },
 	pts = 11,
 	mods = {
 		{ name = "Long Mend", add = { duration = 2 } },
-		{ name = "Deep Mend", add = { value = 0.02 } },
+		{ name = "Deep Mend", add = { value = 0.015 } },
 	},
 	cap = { name = "Thick Hide", set = { extra = { { "mitigation", 0.25 } } } },
 })
@@ -2215,7 +2215,7 @@ add(144, "ApexRampage", {
 	-- the feral super (nate 2026-11-21: "crazy damage and destruction"): 10 s as a bigger, faster beast that
 	-- savages everything round it twice a second and wrecks the block (tickStruct x superStructMult), then a last
 	-- ground-splitting slam (endCoeff); x superMult at every rank
-	coeff = 0.35,
+	coeff = 0.25,
 	cd = 100,
 	radius = 24,
 	duration = 10,
@@ -2223,10 +2223,10 @@ add(144, "ApexRampage", {
 	tickStruct = 1500,
 	endCoeff = 3.0,
 	buff = "power",
-	value = 0.5,
+	value = 0.15,
 	form = "feral",
 	scale = 1.5,
-	extra = { { "attackSpeed", 0.5 }, { "speed", 0.3 }, { "mitigation", 0.3 } },
+	extra = { { "attackSpeed", 0.15 }, { "speed", 0.3 }, { "mitigation", 0.3 } },
 	pts = 20,
 	mods = {
 		{ name = "Long Rampage", add = { duration = 3 } },
@@ -2290,13 +2290,13 @@ add(147, "SproutBrood", {
 	minions = "sprout",
 	minionCount = 3,
 	minionDur = 14,
-	minionCoeff = 0.45,
+	minionCoeff = 0.18,
 	pts = 12,
 	mods = {
 		{ name = "Bigger Brood", add = { minionCount = 1 } },
 		{ name = "Hardy Sprouts", add = { minionDur = 5 } },
 	},
-	cap = { name = "Thornback Brood", set = { minionCoeff = 0.75 } },
+	cap = { name = "Thornback Brood", set = { minionCoeff = 0.3 } },
 })
 add(148, "BrambleLash", {
 	set = "Nature",
@@ -2410,7 +2410,7 @@ add(152, "ElderwoodRising", {
 	minions = "elder",
 	minionCount = 1,
 	minionDur = 12,
-	minionCoeff = 0.9,
+	minionCoeff = 0.6,
 	pts = 20,
 	mods = { { name = "Wide Grove", mul = { radius = 1.2 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
 	cap = { name = "World Root", set = { endCoeff = 5.5 } },
@@ -2424,8 +2424,8 @@ add(105, "GiantSwipe", {
 	slot = "basic",
 	name = "Giant Swipe",
 	shape = "arc",
-	coeff = 0.7,
-	hits = { 0.7, 0.7, 1.0 },
+	coeff = 0.6,
+	hits = { 0.6, 0.6, 0.9 },
 	cd = 0.5,
 	range = 12,
 	cone = 140,
@@ -2462,11 +2462,11 @@ add(107, "Grow", {
 	-- (giantStruct: x structure damage while the giant form lasts, CombatService.structOf)
 	cd = 26,
 	buff = "mitigation",
-	value = 0.3,
+	value = 0.2,
 	duration = 15,
 	form = "giant",
 	scale = 2.4,
-	extra = { { "power", 0.45 } },
+	extra = { { "power", 0.25 } },
 	heal = 0.15,
 	giantStruct = 1.5,
 	pts = 13,
@@ -2478,7 +2478,7 @@ add(108, "CarToss", {
 	slot = "skill",
 	name = "Car Toss",
 	shape = "throw",
-	coeff = 2.4,
+	coeff = 2.1,
 	cd = 9,
 	range = 35,
 	radius = 10,
@@ -2512,7 +2512,7 @@ add(110, "BoulderFist", {
 	name = "Boulder Fist",
 	shape = "bolt",
 	cast = 0.5,
-	coeff = 2.2,
+	coeff = 1.9,
 	cd = 9,
 	range = 40,
 	radius = 5,
@@ -2542,7 +2542,7 @@ add(111, "ShrinkDodge", {
 	-- the Shapeshifter rework (2026-11-21): a real tiny form. Hard to hit (evade: that share of robot and boss
 	-- attacks miss, HeroService.damage), slips through gaps (the 0.4 body), and every hit it lands is a critical
 	-- hit (tinyCrit, CombatService.rollDamage), tinyBonus more on top
-	extra = { { "speed", 0.3 }, { "evade", 0.4 } },
+	extra = { { "speed", 0.3 }, { "evade", 0.2 } },
 	tinyCrit = true,
 	tinyBonus = 0.1,
 	cd = 30,
@@ -2551,7 +2551,7 @@ add(111, "ShrinkDodge", {
 		{ name = "Long Shrink", add = { formDur = 10, duration = 0.4 } },
 		{ name = "Quick Shrink", mul = { cd = 0.8 } },
 	},
-	cap = { name = "Pinpoint Strike", set = { tinyBonus = 0.4 } },
+	cap = { name = "Pinpoint Strike", set = { tinyBonus = 0.25 } },
 })
 add(112, "TitanForm", {
 	set = "Colossus",
@@ -2569,7 +2569,7 @@ add(112, "TitanForm", {
 	value = 0.4,
 	form = "titan",
 	scale = 4,
-	extra = { { "power", 0.5 } },
+	extra = { { "power", 0.2 } },
 	heal = 0.25,
 	pts = 20,
 	mods = { { name = "Long Form", add = { duration = 3 } }, { name = "Quick Charge", mul = { cd = 0.85 } } },
@@ -2611,7 +2611,7 @@ add(115, "Telekinesis", {
 	slot = "skill",
 	name = "Telekinesis",
 	shape = "throw",
-	coeff = 2.0,
+	coeff = 2.3,
 	cd = 8,
 	range = 35,
 	radius = 9,
@@ -2713,7 +2713,7 @@ add(120, "PsychicStorm", {
 	duration = 2.5,
 	tick = 0.5,
 	status = "float",
-	endCoeff = 4.0,
+	endCoeff = 4.6,
 	endStatus = "stun",
 	endStatusDur = 1,
 	pts = 20,
@@ -2965,7 +2965,7 @@ add(131, "PrismBeam", {
 	slot = "skill",
 	name = "Prism Beam",
 	shape = "chain",
-	coeff = 1.0,
+	coeff = 1.35,
 	cd = 7,
 	range = 50,
 	cone = 25,
@@ -3000,7 +3000,7 @@ add(133, "Flash", {
 	slot = "skill",
 	name = "Flash",
 	shape = "nova",
-	coeff = 0.3,
+	coeff = 0.5,
 	cd = 12,
 	radius = 18,
 	status = "blind",
@@ -3035,7 +3035,7 @@ add(135, "HaloBlades", {
 	name = "Halo Blades",
 	shape = "field",
 	at = "self",
-	coeff = 0.3,
+	coeff = 0.38,
 	cd = 14,
 	radius = 10,
 	duration = 6,
@@ -3049,7 +3049,7 @@ add(136, "Dawnburst", {
 	slot = "super",
 	name = "Dawnburst",
 	shape = "nova",
-	coeff = 3.5,
+	coeff = 5.5,
 	cd = 100,
 	radius = 30,
 	status = "blind",
@@ -3335,13 +3335,13 @@ add(163, "UmbralLegion", {
 	minions = "shade",
 	minionCount = 3,
 	minionDur = 14,
-	minionCoeff = 0.45,
+	minionCoeff = 0.18,
 	pts = 13,
 	mods = {
 		{ name = "Fourth Rank", add = { minionCount = 1 } },
 		{ name = "Long Night", add = { minionDur = 5 } },
 	},
-	cap = { name = "Bone Legion", set = { minions = "inkbone", minionCoeff = 0.6 } },
+	cap = { name = "Bone Legion", set = { minions = "inkbone", minionCoeff = 0.32 } },
 })
 add(164, "InkGrasp", {
 	charge = CHARGE, -- H2 charge-up power (the Dark path's: Storm's Ground Spark gave its charge up, 2026-11-21)
@@ -3464,7 +3464,7 @@ add(168, "Nightfall", {
 	minions = "shade",
 	minionCount = 5,
 	minionDur = 12,
-	minionCoeff = 0.5,
+	minionCoeff = 0.22,
 	endCoeff = 5.0,
 	endStatus = "stun",
 	endStatusDur = 1.2,
@@ -3773,7 +3773,7 @@ add(180, "RamhornCharge", {
 	form = "ramhorn",
 	scale = 1.15,
 	formDur = 10,
-	extra = { { "mitigation", 0.2 } },
+	extra = { { "mitigation", 0.3 } },
 	pts = 12,
 	mods = {
 		{ name = "Long Charge", mul = { range = 1.3 } },
@@ -3870,7 +3870,7 @@ add(184, "ChimeraStampede", {
 	-- block round it (tickStruct every tick, robots knocked up), and when the form ends it rears up and slams down:
 	-- the end hit, the robots stunned, and the buildings round it toppled (structAtEnd: structDmg x superStructMult).
 	-- Players under it are held pvpCC s at most. x superMult at every rank.
-	coeff = 0.35,
+	coeff = 0.25,
 	cd = 100,
 	radius = 26,
 	duration = 8,
@@ -3882,10 +3882,10 @@ add(184, "ChimeraStampede", {
 	value = 0.4,
 	form = "chimera",
 	scale = 3,
-	extra = { { "power", 0.4 }, { "speed", 0.2 } },
+	extra = { { "power", 0.15 }, { "speed", 0.2 } },
 	giantStruct = 1.5,
 	roar = 2,
-	endCoeff = 4.5,
+	endCoeff = 4.0,
 	endStatus = "stun",
 	endStatusDur = 1.2,
 	pvpCC = 1,
@@ -4020,7 +4020,7 @@ add(189, "SketchDrop", {
 	-- the hero sketches a car in the air (a boulder now and then; held to a full charge, a city bus), it fills in
 	-- with colour and is hurled at the aim; it lands with a crash that wrecks the street and the walls round it, then
 	-- crumples back into paper
-	coeff = 1.5,
+	coeff = 1.7,
 	cd = 10,
 	range = 45,
 	radius = 9,
@@ -4041,7 +4041,7 @@ add(190, "GlitchSlice", {
 	shape = "line",
 	-- the hero chops the air and reality glitches along the line: a crack of shifted colour slices every robot on it,
 	-- and a beat later the glitch snaps back and slices again (followUp); walls along it are cut
-	coeff = 0.9,
+	coeff = 1.0,
 	cd = 9,
 	range = 40,
 	width = 5,
@@ -4157,7 +4157,7 @@ add(202, "LiquidSlide", {
 	shape = "dash",
 	-- the hero melts into a puddle of quicksilver and pours along the street, under the robots in the way (they are
 	-- tipped up into the air), and splashes back up into its shape at the end, the street cracking where it rises
-	coeff = 0.55,
+	coeff = 0.8,
 	cd = 8,
 	range = 38,
 	width = 6,
@@ -4206,7 +4206,7 @@ add(204, "MaterialSkin", {
 	-- to that stuff for a while: brick (tough, its jabs knock bricks out of walls), steel (tough and strong, its jabs
 	-- knock robots back), water (attacks splash through it and its jabs splash), or its own quicksilver with nothing
 	-- to touch (Config.Mimic.skins); robots round the slap are hit
-	coeff = 0.6,
+	coeff = 0.9,
 	radius = 8,
 	structDmg = 900,
 	skin = true,
@@ -4231,7 +4231,7 @@ add(205, "BladeArms", {
 	-- both arms run into long liquid-metal blades and the hero spins through a scything cut in front; held to a full
 	-- charge the blades swell into two huge hammers instead and it smashes down (a stun, the street and walls in
 	-- front cave in: MimicRules.armsPick)
-	coeff = 1.4,
+	coeff = 1.7,
 	cd = 9,
 	range = 14,
 	cone = 120,
@@ -4282,7 +4282,7 @@ add(207, "EchoShot", {
 	-- cast near it): a robot's shot comes back as a stunning bolt, a bomb as a splash, a punch as a launching blow,
 	-- an ally's skill in that ally's colours (Config.Mimic.echo.families: a fixed table, never a copy of what a
 	-- player owns); with nothing to copy it is a plain quicksilver bolt
-	coeff = 1.2,
+	coeff = 1.4,
 	cd = 10,
 	range = 50,
 	radius = 4,
@@ -4724,7 +4724,7 @@ add(215, "BurnBright", {
 	coeff = 0,
 	cd = 18,
 	buff = "bright",
-	value = 0.45,
+	value = 0.35,
 	duration = 8,
 	overcharge = true,
 	overRadius = 7,
@@ -4736,7 +4736,7 @@ add(215, "BurnBright", {
 		{ name = "Long Burn", add = { duration = 3 } },
 		{ name = "Big Pops", mul = { overRadius = 1.3 } },
 	},
-	cap = { name = "Critical Mass", set = { value = 0.75, overMax = 3 } },
+	cap = { name = "Critical Mass", set = { value = 0.55, overMax = 3 } },
 })
 add(216, "GoNova", {
 	set = "Energy",
@@ -5032,7 +5032,7 @@ add(226, "RimeBreath", {
 	sweep = "frost",
 	-- the hero draws a breath and blows a roaring cone of frost: robots in it slow, frost over and, kept in it,
 	-- freeze solid in a shell of ice; the street it sweeps ices over and the water it touches freezes to walk on
-	coeff = 0.12, -- a tick (4 a second)
+	coeff = 0.15, -- a tick (4 a second)
 	tick = 0.25,
 	cd = 8,
 	range = 26,
