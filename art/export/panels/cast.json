@@ -9663,6 +9663,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        50,
+        70
+      ],
+      "color": [
+        255,
+        210,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250643,
+        "image": 508490451,
+        "name": "Meanie"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "postmaster",
+      "look": {
+        "build": 3,
+        "colors": [
+          22,
+          4,
+          1
+        ],
+        "gender": 1,
+        "hair": 19,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Meanie"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE POSTMASTER",
+      "people": "Postmaster",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          235,
+          60,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        70,
+        140
+      ],
+      "color": [
+        70,
+        120,
+        220
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074729,
+        "image": 7074712,
+        "name": "Glee"
+      },
+      "hair": {
+        "asset": 5268665185.0,
+        "name": "Braided Ponytail Redhead"
+      },
+      "key": "Hattie",
+      "look": {
+        "build": 1,
+        "colors": [
+          10,
+          1,
+          18
+        ],
+        "gender": 2,
+        "hair": 3,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Braided Ponytail Redhead",
+          "suit": "Plain Tee",
+          "visage": "Glee"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "HATTIE THE POSTIE",
+      "people": "Hattie",
+      "rgb": [
+        [
+          40,
+          110,
+          220
+        ],
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -10208,6 +10349,16 @@
       "key": "forger",
       "name": "THE FORGER",
       "title": "QUEEN OF COPIES"
+    },
+    {
+      "color": [
+        255,
+        210,
+        80
+      ],
+      "key": "postmaster",
+      "name": "THE POSTMASTER",
+      "title": "KING OF LOST LETTERS"
     }
   ]
 }

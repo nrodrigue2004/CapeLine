@@ -6593,6 +6593,126 @@
     "title": "Queen Of Copies"
   },
   {
+    "bit": 107,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        55,
+        55,
+        65
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        255,
+        210,
+        80
+      ]
+    ],
+    "dress": "Postmaster",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        80
+      ],
+      "metal": [
+        110,
+        110,
+        120
+      ],
+      "suit": [
+        55,
+        55,
+        65
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Postmaster",
+    "kind": "Interceptor",
+    "look": {
+      "build": 3,
+      "colors": [
+        22,
+        4,
+        1
+      ],
+      "gender": 1,
+      "hair": 19,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Meanie"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Postmaster",
+    "person": "Postmaster",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        235,
+        60,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "King Of Lost Letters"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

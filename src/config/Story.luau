@@ -7136,6 +7136,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Lost Letters: Edgar Pell, the Postmaster (Old Town district chain, 2026-11-24)
+			postmaster = {
+				name = "THE POSTMASTER",
+				color = { 255, 210, 80 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 50, 70 },
+					skin = { 240, 205, 180 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8679,6 +8693,7 @@ return {
 			["Fossil Finder"] = 54, -- side quest chain: The Big Dig (Old Quarry, 2026-11-23)
 			["Reef Keeper"] = 55, -- side quest chain: The Glow Reef (Underwater, 2026-11-23)
 			["Art Detective"] = 56, -- side quest chain: The Forgeries (Uptown, 2026-11-23)
+			["Special Delivery"] = 57, -- side quest chain: The Lost Letters (Old Town, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

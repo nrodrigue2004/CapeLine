@@ -484,6 +484,13 @@ return {
 			phase = 1,
 			blurb = "A painter who swaps a gallery's masterpieces for her own copies.",
 		},
+		{
+			id = "Postmaster",
+			bit = 107,
+			chain = "LostLetters",
+			phase = 1,
+			blurb = "A postmaster who reads Old Town's mail to find which homes stand empty.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -643,6 +650,7 @@ return {
 			FossilQueen = 102171341983901,
 			Angler = 71574965218193,
 			Forger = 72220782010833,
+			Postmaster = 111044989436368,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

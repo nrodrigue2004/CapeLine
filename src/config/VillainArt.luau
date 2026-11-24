@@ -17,7 +17,7 @@ return {
 		138172962196582,
 		121990997258895,
 		101266625360403,
-		120962459663922,
+		133980740529330,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -52,6 +52,7 @@ return {
 		["THE KENNEL KING"] = { 10, 1, 0 },
 		["THE NIGHT DOCTOR"] = { 5, 0, 1 },
 		["THE PITBOSS"] = { 4, 1, 0 },
+		["THE POSTMASTER"] = { 11, 1, 1 },
 		["THE PRESIDENT"] = { 7, 0, 1 },
 		["THE SALVAGE KING"] = { 9, 0, 0 },
 		["THE SAUCERMAN"] = { 10, 1, 1 },
