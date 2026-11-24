@@ -228,10 +228,6 @@ local function directHits(eff: any, crowd: boolean, step: number?): (number, num
 	if eff.shape == "field" or eff.shape == "buff" then
 		return 0, bestN, bx, bz
 	end
-	local coeff = eff.coeff or 0
-	if eff.hits then
-		coeff = eff.hits[step or 1] * (eff.coeff / eff.hits[1])
-	end
 	return math.max(0, best - bestN * 0.001), bestN, bx, bz
 end
 
@@ -567,7 +563,7 @@ local function effOf(Config: any, hero: any, row: any, modPick: number?): any
 end
 
 -- damage a second of the basic (combo strings at their mean) as coefficient x slot multiplier a second
-local function basicRate(Config: any, eff: any, crowd: boolean): (number, number)
+local function basicRate(_Config: any, eff: any, crowd: boolean): (number, number)
 	local steps = if eff.hits then #eff.hits else 1
 	local sum, hits = 0, 0
 	for s = 1, steps do
@@ -1051,12 +1047,10 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 		for _, x in eff.extra do
 			local xd = eff.formDur or dur
 			local xup = math.min(1, xd * uses / 60)
-			if x[1] == "mitigation" then
+			if x[1] == "mitigation" or x[1] == "evade" then
 				cut += x[2] * xup
 			elseif x[1] == "resist" then
 				cut += math.min(1, x[2]) * xup
-			elseif x[1] == "evade" then
-				cut += x[2] * xup
 			elseif x[1] == "bark" then
 				cut += math.min(0.6, x[2]) * xup
 			end
@@ -1130,7 +1124,7 @@ function Sim.survival(Config: any, hero: any): (number, { string })
 	if passive.id == "StandFirm" then
 		base *= 1 - passive.mitigation
 	end
-	local skills, super = Sim.rows(Config, hero.set)
+	local skills = Sim.rows(Config, hero.set)
 	local scored = {}
 	for _, r in skills do
 		local eff = effOf(Config, hero, r, if hero.skillRank >= 3 and r.mods then 1 else nil)
