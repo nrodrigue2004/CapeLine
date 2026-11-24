@@ -1327,6 +1327,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Hattie",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    200,
+    90,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Postmaster",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

@@ -2916,6 +2916,63 @@ def forger():
     return s.im, p.im
 
 
+def hattie():
+    """Hattie the postie (The Lost Letters, 2026-11-24): a royal-blue post uniform shirt with red piping, a brown
+    mail bag strap across the chest, a white envelope badge, a big red post horn on the back, navy shorts-style
+    trousers with a red stripe and white trainers."""
+    s, p = T(), T()
+    blue, red, white = (40, 80, 190), (210, 40, 40), (245, 245, 240)
+    top(s, blue)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 56, fy, fx + 72, fy + 10], fill=red)  # the collar piping
+    s.d.line([(fx + 6, fy + 4), (fx + 120, fy + 110)], fill=(120, 80, 40), width=10)  # the bag strap
+    s.d.rectangle([fx + 84, fy + 26, fx + 112, fy + 46], fill=white, outline=DARK)  # the envelope badge
+    s.d.line([(fx + 84, fy + 26), (fx + 98, fy + 38), (fx + 112, fy + 26)], fill=DARK, width=2)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the post horn
+    s.d.arc([cx - 30, cy - 22, cx + 30, cy + 22], 200, 340, fill=(250, 200, 60), width=8)
+    s.d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], outline=(250, 200, 60), width=5)
+    s.d.polygon([(cx + 26, cy - 10), (cx + 44, cy - 22), (cx + 44, cy + 6)], fill=(250, 200, 60), outline=DARK)
+    legs(p, (25, 35, 80), HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["L"]
+        p.d.rectangle([x + w // 2 - 3, y, x + w // 2 + 3, y + h], fill=red)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def postmaster():
+    """The Postmaster (Edgar Pell, The Lost Letters' finale, 2026-11-24): a charcoal postmaster's coat with gold
+    buttons, a gold stamp crest with a crown, a red bow tie, a whirlwind of envelopes on the back, charcoal
+    trousers and polished black shoes."""
+    s, p = T(), T()
+    char, gold, red = (55, 55, 65), (215, 175, 70), (200, 40, 40)
+    top(s, char)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 52, fy + 4), (fx + 64, fy + 10), (fx + 52, fy + 16)], fill=red)  # the bow tie
+    s.d.polygon([(fx + 76, fy + 4), (fx + 64, fy + 10), (fx + 76, fy + 16)], fill=red)
+    for k in range(4):
+        s.d.ellipse([fx + 61, fy + 24 + k * 22, fx + 67, fy + 30 + k * 22], fill=gold)
+    lapels(s, shade(char, 0.75), 60, 22)
+    cx, cy = fx + 96, fy + 40  # the stamp crest
+    s.d.rectangle([cx - 12, cy - 14, cx + 12, cy + 14], fill=gold, outline=DARK)
+    s.d.polygon([(cx - 7, cy + 4), (cx - 7, cy - 6), (cx - 3, cy - 1), (cx, cy - 8), (cx + 3, cy - 1), (cx + 7, cy - 6), (cx + 7, cy + 4)], fill=red)
+    bx, by, _, _ = back()
+    rng = random.Random(14)
+    for k in range(9):  # the envelope whirlwind
+        a = k * 0.75
+        r = 12 + k * 6
+        ex = bx + 64 + int(r * math.cos(a))
+        ey = by + 56 + int(r * math.sin(a))
+        s.d.rectangle([ex - 9, ey - 6, ex + 9, ey + 6], fill=(245, 240, 225), outline=DARK)
+        s.d.line([(ex - 9, ey - 6), (ex, ey + 1), (ex + 9, ey - 6)], fill=DARK)
+        if rng.random() < 0.5:
+            s.d.rectangle([ex + 4, ey - 4, ex + 8, ey], fill=red)
+    legs(p, char, HAND - 8)
+    shoes(p, (15, 15, 18), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2967,6 +3024,8 @@ PEOPLE = {
     "Coralie": marlo, "Angler": angler,
     # The Forgeries (Uptown district chain, 2026-11-23): the gallery guide and the Forger
     "Odile": odile, "Forger": forger,
+    # The Lost Letters (Old Town district chain, 2026-11-24): the postie and the Postmaster
+    "Hattie": hattie, "Postmaster": postmaster,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3066,6 +3125,7 @@ PREVIEW = {
     "Rory": (K[5], (60, 40, 30), "Hero"), "FossilQueen": (K[1], (130, 30, 30), "Sharp"),
     "Coralie": (K[4], (50, 35, 25), "Hero"), "Angler": (K[2], BLACKH, "Sharp"),
     "Odile": (K[2], (60, 40, 30), "Hero"), "Forger": (K[1], BLACKH, "Sharp"),
+    "Hattie": (K[3], (200, 90, 40), "Hero"), "Postmaster": (K[1], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3080,7 +3140,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

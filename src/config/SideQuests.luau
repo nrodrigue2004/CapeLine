@@ -687,6 +687,16 @@ return {
 			height = { 40, 220 },
 			away = { landmark = 120, site = 250 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Old Town's third district chain): the old post office, where
+		-- Hattie sorts Old Town's letters. Old Town is full at 200 apart, so 120 like Fenn's Bakery (its own
+		-- building still). Its id sorts after every older site, so no older pick moves.
+		ZonePostOffice = {
+			name = "THE OLD POST OFFICE",
+			district = "OldTown",
+			near = { 200, -250 },
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 120 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1669,6 +1679,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Sinister", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Lost Letters' finale (Lane B, 2026-11-24): Edgar Pell, the Postmaster, who reads Old Town's letters
+		-- to learn whose house stands empty, in a charcoal postmaster's coat with a gold stamp crest and a storm of
+		-- envelopes on the back. Over the Interceptor's frame (he flies like special delivery), on the Gale path
+		-- (his letters fly in a whirlwind).
+		Postmaster = {
+			name = "The Postmaster",
+			title = "King Of Lost Letters",
+			creature = false,
+			robot = true,
+			path = "Gale",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 110, 110, 120 },
+				eye = { 255, 210, 80 },
+				suit = { 55, 55, 65 },
+				trim = { 215, 175, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 1,
+				hair = 19, -- silver
+				colors = { 22, 4, 1 }, -- black, gold, red
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Meanie", -- Roblox catalog face
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3400,6 +3446,41 @@ return {
 					feet = "Sneakers",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Shimmering Brown French Braids", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hattie = {
+			name = "HATTIE THE POSTIE",
+			anchor = "site",
+			site = "ZonePostOffice",
+			color = { 70, 120, 220 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "This round needs a hero Old Town trusts. Come back when they know your name!",
+				villain = "No mail for you yet. Come back when Old Town has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 70, 140 },
+				skin = { 200, 150, 110 },
+				hair = { 200, 90, 40 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 3,
+				hair = 3, -- orange
+				colors = { 10, 1, 18 }, -- blue, red, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Glee", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -12640,6 +12721,230 @@ return {
 							who = "forger",
 							hero = "Hold still, darling. I'll paint you as a hero, and hang the copy where you stood!",
 							villain = "Thieves! I'll paint you into a corner and frame you forever!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Old Town's third district chain): The Lost Letters. Old Town's
+		-- letters go missing a sack at a time, and every week another empty house gets burgled. Hattie, the
+		-- postie, notices the burgled houses all had one thing in common. The twist lands at step 4: every one of
+		-- them had posted a holiday card saying "back in two weeks". Edgar Pell, the Postmaster, reads the mail to
+		-- learn whose house stands empty and sends his robots in. The Vigil return the letters, guard the homes and
+		-- take the proof to City Hall; the Dread Syndicate grab the mail sacks, rob his sorting vault and sell his
+		-- list. Both face the Postmaster in his flying sorter over Old Town.
+		{
+			id = "LostLetters",
+			bit = 47,
+			name = "The Lost Letters",
+			layer = "district",
+			district = "OldTown",
+			giver = "Hattie",
+			site = "ZonePostOffice",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
+			villain = { name = "THE POSTMASTER", title = "KING OF LOST LETTERS" },
+			reward = { share = 3, title = "Special Delivery" },
+			blurb = {
+				hero = "Old Town's mail goes missing a sack at a time, and empty houses keep getting burgled.",
+				villain = "Someone in Old Town always knows which houses stand empty. Find out how.",
+			},
+			lines = {
+				offer = {
+					hero = "Whole sacks of letters vanish, and the houses on my round keep getting burgled. Help me?",
+					villain = "Someone robs the houses on my round, and they always know who's away. Want the secret?",
+				},
+				resume = {
+					hero = "The letters are still missing. Let's go.",
+					villain = "His sacks move at dawn. Let's go.",
+				},
+				done = {
+					hero = "Every letter's home, and every door's locked tight. Old Town owes you a stamp!",
+					villain = "His vault's yours and his list is sold. Leave my round alone now, deal?",
+				},
+			},
+			steps = {
+				-- 1. Hattie at the post office
+				{
+					hero = { kind = "talk", text = "Meet Hattie the postie at the old post office" },
+					villain = { kind = "talk", text = "Get Hattie the postie's tip at the old post office" },
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "Hattie",
+							hero = "Sacks of letters vanish from my van, and then the houses on my round get burgled. Why?",
+							villain = "Somebody robs the houses on my round, and they always pick the empty ones. Every time.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are hauling mail sacks out of the post office right now! Go!",
+							villain = "Mail sacks are stacked at the post office's back door, and nobody's watching. Go!",
+						},
+					},
+				},
+				-- 2. The mail robots / the sacks
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "SneakBot", 1 } },
+						text = "Scrap the robots hauling off the mail sacks",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three mail sacks from the post office",
+					},
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "postmaster",
+							text = "Gently with the sacks. Every letter tells a story, and I read them ALL.",
+						},
+					},
+				},
+				-- 3. A postie on the roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped postie down from the roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the stolen letters",
+					},
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "Hattie",
+							hero = "Mr. Ferris climbed onto the roof after a robot, and now the ladder's gone!",
+							villain = "That bot carries a bag of opened letters. Catch it and read what he was reading.",
+						},
+					},
+				},
+				-- 4. The twist: the holiday cards
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three burgled houses' front doors",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the opened letters to a fence in town",
+					},
+					at = "ZonePostOffice",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every burgled house posted a holiday card first. Someone reads the mail to find empty homes!",
+							villain = "Every letter's a holiday card, and every one's stamped by Edgar Pell, the Postmaster!",
+						},
+						{
+							who = "Hattie",
+							hero = "Mr. Pell? He runs the post office! He's reading everyone's mail to rob their houses!",
+							villain = "Pell! Then his sorting vault's full of everything his robots took.",
+						},
+					},
+				},
+				-- 5. Guard the street / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the street while Hattie warns every house",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his vault",
+					},
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "postmaster",
+							hero = "Return to sender! Every last one of you!",
+							villain = "My vault! Those were sorted, labelled and FILED!",
+						},
+					},
+				},
+				-- 6. The night sorter / the stolen treasures
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the night sorter who saw Pell open the mail",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Postmaster's three best stolen treasures",
+					},
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "patch",
+							hero = "A night sorter saw Pell steam open the letters. She's hiding near the post office!",
+							villain = "His three best treasures are hidden round the post office. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the sorter's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer with the loot",
+					},
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has shut his post office. But Pell's in a flying sorter over Old Town, and he's coming.",
+							villain = "The loot's sold and his vault's bare. He's in a flying sorter over Old Town, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Postmaster over Old Town
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Postmaster",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Postmaster before he robs Old Town",
+						villainText = "Topple the Postmaster and take his vault",
+					},
+					villain = "same",
+					at = "ZonePostOffice",
+					lines = {
+						{
+							who = "postmaster",
+							hero = "I'll stamp you, seal you and post you to the far side of the world!",
+							villain = "Thieves! I'll lick you, stamp you and mark you RETURN TO SENDER!",
 						},
 					},
 				},

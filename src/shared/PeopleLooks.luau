@@ -72,6 +72,7 @@ PeopleLooks.SPEAKERS = {
 	fossilqueen = "FossilQueen",
 	angler = "Angler",
 	forger = "Forger",
+	postmaster = "Postmaster",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
