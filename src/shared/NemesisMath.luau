@@ -162,6 +162,27 @@ function NemesisMath.canAppear(N: any, w: When): (boolean, string?)
 	return true, nil
 end
 
+-- (polish pass 15) where an ambush lands, `ring` studs from the hero at (x, z): the first of 8 ways round from angle
+-- a0 whose spot blocked(x, z) does not refuse (a PvP zone: the Crater or a control ring; a safehouse's radius), or nil
+-- when every way is (it waits for the next check). It always took a random way, so a hero at a ring's edge or by a
+-- safehouse could get the whole ambush inside the zone.
+function NemesisMath.ambushSpot(
+	x: number,
+	z: number,
+	a0: number,
+	ring: number,
+	blocked: (number, number) -> boolean
+): (number?, number?)
+	for k = 0, 7 do
+		local a = a0 + k * math.pi / 4
+		local px, pz = x + math.cos(a) * ring, z + math.sin(a) * ring
+		if not blocked(px, pz) then
+			return px, pz
+		end
+	end
+	return nil, nil
+end
+
 -- (polish pass 15) an open-world ambush whose owner went into a story scene (a mission pocket, the HQ, a mission on
 -- the map) ends at once: its robots and the nemesis stood in the street up to `leaveAfter` (150 s) hunting whoever
 -- passed. A Showdown is a mission itself and never ends this way.

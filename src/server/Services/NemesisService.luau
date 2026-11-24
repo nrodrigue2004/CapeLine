@@ -30,6 +30,7 @@ local DataService = require(script.Parent.DataService)
 local DeathService = require(script.Parent.DeathService)
 local EconomyService = require(script.Parent.EconomyService)
 local EnemyService = require(script.Parent.EnemyService)
+local FlagService = require(script.Parent.FlagService)
 local GearService = require(script.Parent.GearService)
 local HeroService = require(script.Parent.HeroService)
 local MissionService = require(script.Parent.MissionService)
@@ -473,8 +474,13 @@ local function check()
 					traveling = hero.traveling == true, -- (polish pass 15)
 				})
 			if ok and rng:next() < N.appearChance then
-				local a = rng:next() * math.pi * 2
-				startAmbush(player, st, (pos :: Vector3) + Vector3.new(math.cos(a) * 30, 0, math.sin(a) * 30))
+				local p0 = pos :: Vector3
+				local ax, az = NemesisMath.ambushSpot(p0.X, p0.Z, rng:next() * math.pi * 2, 30, function(x, z)
+					return FlagService.pvpZone(x, z) or SafehouseService.at(Vector3.new(x, p0.Y, z)) ~= nil
+				end)
+				if ax and az then
+					startAmbush(player, st, Vector3.new(ax, p0.Y, az))
+				end
 			end
 		end
 	end

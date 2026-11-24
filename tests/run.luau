@@ -23852,7 +23852,15 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 (require :: any)("./polish_pass13_test")({ test = test, check = check, Config = Config });
 -- the fourteenth polish pass (2026-11-24): the weapons and gear inside the earned band, nothing sold above it
 -- (tests/balance_sim.luau Sim.weaponMeasure); ONLY="Polish pass 14"
-(require :: any)("./polish_pass14_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass14_test")({ test = test, check = check, Config = Config });
+-- the fifteenth polish pass (2026-11-24): crash, soft-lock and edge-case hunt in the missions lane; ONLY="Polish pass 15"
+(require :: any)("./polish_pass15_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

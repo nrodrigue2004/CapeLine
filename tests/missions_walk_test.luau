@@ -656,6 +656,8 @@ return function(T: any)
 		W.Story = load(services:FindFirstChild("StoryService"))
 		W.Mission = load(services:FindFirstChild("MissionService"))
 		W.Enemy = Enemy
+		-- (polish pass 15) the stand-ins and the loader, so a test can load a real service beside the walk's
+		W.Hero, W.stubs, W.load, W.services = Hero, stubs, load, services
 		W.profiles = {}
 		W.Story.init()
 		W.Mission.init()
