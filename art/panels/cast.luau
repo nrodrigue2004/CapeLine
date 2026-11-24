@@ -252,6 +252,12 @@ local LATE19 = { "gullking" }
 local LATE19_GIVERS = { "Mags" }
 local LATE20 = { "saucerman" }
 local LATE20_GIVERS = { "Clem" }
+local LATE21 = { "fossilqueen" }
+local LATE21_GIVERS = { "Rory" }
+local LATE22 = { "angler" }
+local LATE22_GIVERS = { "Coralie" }
+local LATE23 = { "forger" }
+local LATE23_GIVERS = { "Odile" }
 local late = {}
 for _, k in LATE do
 	late[k] = true
@@ -311,6 +317,15 @@ for _, k in LATE19 do
 	late[k] = true
 end
 for _, k in LATE20 do
+	late[k] = true
+end
+for _, k in LATE21 do
+	late[k] = true
+end
+for _, k in LATE22 do
+	late[k] = true
+end
+for _, k in LATE23 do
 	late[k] = true
 end
 for k in Config.Story.guides.speakers do
@@ -378,6 +393,15 @@ for _, k in LATE19_GIVERS do
 	late[k] = true
 end
 for _, k in LATE20_GIVERS do
+	late[k] = true
+end
+for _, k in LATE21_GIVERS do
+	late[k] = true
+end
+for _, k in LATE22_GIVERS do
+	late[k] = true
+end
+for _, k in LATE23_GIVERS do
 	late[k] = true
 end
 for k in Config.SideQuests.givers do
@@ -526,6 +550,24 @@ end
 for _, k in LATE20_GIVERS do
 	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
 end
+for _, k in LATE21 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE21_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
+for _, k in LATE22 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE22_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
+for _, k in LATE23 do
+	table.insert(portraits, person(k, Config.Story.guides.speakers[k]))
+end
+for _, k in LATE23_GIVERS do
+	table.insert(portraits, person(k, Config.SideQuests.givers[k]))
+end
 
 local panels = {}
 local ids = {}
@@ -595,6 +637,9 @@ local VILLAINS: { [string]: string } = {
 	["THE KENNEL KING"] = "kennelking",
 	["THE GULL KING"] = "gullking",
 	["THE SAUCERMAN"] = "saucerman",
+	["THE FOSSIL QUEEN"] = "fossilqueen",
+	["THE ANGLER"] = "angler",
+	["THE FORGER"] = "forger",
 }
 -- a finale's card colour (its look's own glow: the Bramblebeast's leaves, the Voidhound's violet)
 local FINALE_COLOR = { Bramblebeast = { 90, 170, 70 }, Voidhound = { 150, 80, 230 } }
@@ -673,6 +718,9 @@ local LATE_VILLAINS = {
 	"THE KENNEL KING",
 	"THE GULL KING",
 	"THE SAUCERMAN",
+	"THE FOSSIL QUEEN",
+	"THE ANGLER",
+	"THE FORGER",
 }
 local lateRank = {}
 for i, n in LATE_VILLAINS do

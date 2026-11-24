@@ -7094,6 +7094,48 @@ return {
 					extras = {},
 				},
 			},
+			-- The Big Dig: Cordelia Shale, the Fossil Queen (Old Quarry district chain, 2026-11-23)
+			fossilqueen = {
+				name = "THE FOSSIL QUEEN",
+				color = { 240, 150, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 60, 40 },
+					skin = { 240, 205, 180 },
+					hair = { 150, 35, 30 },
+					shape = "messy",
+					extras = {},
+				},
+			},
+			-- The Glow Reef: Ignatius Gill, the Angler (Underwater district chain, 2026-11-23)
+			angler = {
+				name = "THE ANGLER",
+				color = { 90, 240, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 15, 25, 55 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
+			-- The Forgeries: Celeste Moreau, the Forger (Uptown district chain, 2026-11-23)
+			forger = {
+				name = "THE FORGER",
+				color = { 255, 90, 120 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 50 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8634,6 +8676,9 @@ return {
 			["Pack Leader"] = 51, -- side quest chain: The Lost Pets (Suburbs, 2026-11-23)
 			["Gull Chaser"] = 52, -- side quest chain: The Gull Raids (Coast, 2026-11-23)
 			["UFO Spotter"] = 53, -- side quest chain: The Crop Circles (Farmland, 2026-11-23)
+			["Fossil Finder"] = 54, -- side quest chain: The Big Dig (Old Quarry, 2026-11-23)
+			["Reef Keeper"] = 55, -- side quest chain: The Glow Reef (Underwater, 2026-11-23)
+			["Art Detective"] = 56, -- side quest chain: The Forgeries (Uptown, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},

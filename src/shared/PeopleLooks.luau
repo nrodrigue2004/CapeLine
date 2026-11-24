@@ -69,6 +69,9 @@ PeopleLooks.SPEAKERS = {
 	kennelking = "KennelKing",
 	gullking = "GullKing",
 	saucerman = "Saucerman",
+	fossilqueen = "FossilQueen",
+	angler = "Angler",
+	forger = "Forger",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

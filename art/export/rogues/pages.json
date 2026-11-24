@@ -6244,6 +6244,355 @@
     "title": "Star Of They're Here"
   },
   {
+    "bit": 104,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        40,
+        80,
+        55
+      ],
+      [
+        225,
+        185,
+        70
+      ],
+      [
+        255,
+        160,
+        40
+      ]
+    ],
+    "dress": "FossilQueen",
+    "dressBody": {
+      "eye": [
+        255,
+        160,
+        40
+      ],
+      "metal": [
+        170,
+        150,
+        110
+      ],
+      "suit": [
+        40,
+        80,
+        55
+      ],
+      "trim": [
+        225,
+        185,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "FossilQueen",
+    "kind": "Grappler",
+    "look": {
+      "build": 2,
+      "colors": [
+        7,
+        4,
+        3
+      ],
+      "gender": 2,
+      "hair": 24,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Belle Of Belfast Long Red Hair",
+        "hands": "Tech Gloves",
+        "hat": "Wide Brim",
+        "suit": "Trench Coat",
+        "visage": "Check It"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Fossil Queen",
+    "person": "FossilQueen",
+    "rgb": [
+      [
+        40,
+        150,
+        80
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        255,
+        140,
+        40
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of The Dig"
+  },
+  {
+    "bit": 105,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        20,
+        30,
+        60
+      ],
+      [
+        240,
+        240,
+        235
+      ],
+      [
+        90,
+        240,
+        255
+      ]
+    ],
+    "dress": "Angler",
+    "dressBody": {
+      "eye": [
+        90,
+        240,
+        255
+      ],
+      "metal": [
+        60,
+        70,
+        100
+      ],
+      "suit": [
+        20,
+        30,
+        60
+      ],
+      "trim": [
+        240,
+        240,
+        235
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Angler",
+    "kind": "Anchor",
+    "look": {
+      "build": 3,
+      "colors": [
+        11,
+        8,
+        18
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Black Short Parted Hair",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Angler",
+    "person": "Angler",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of The Lure"
+  },
+  {
+    "bit": 106,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        235,
+        232,
+        225
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        255,
+        90,
+        120
+      ]
+    ],
+    "dress": "Forger",
+    "dressBody": {
+      "eye": [
+        255,
+        90,
+        120
+      ],
+      "metal": [
+        200,
+        195,
+        185
+      ],
+      "suit": [
+        235,
+        232,
+        225
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Forger",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        18,
+        22,
+        4
+      ],
+      "gender": 2,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Ponytail",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Forger",
+    "person": "Forger",
+    "rgb": [
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of Copies"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

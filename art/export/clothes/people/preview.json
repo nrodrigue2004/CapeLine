@@ -1243,6 +1243,90 @@
     220
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Rory",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    60,
+    40,
+    30
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "FossilQueen",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    130,
+    30,
+    30
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Coralie",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    50,
+    35,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Angler",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Odile",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    60,
+    40,
+    30
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Forger",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
