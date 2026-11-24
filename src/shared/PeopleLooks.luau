@@ -74,6 +74,7 @@ PeopleLooks.SPEAKERS = {
 	forger = "Forger",
 	postmaster = "Postmaster",
 	firebug = "Firebug",
+	skybaron = "SkyBaron",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

@@ -6827,6 +6827,126 @@
     "title": "Salesman Of Sparks"
   },
   {
+    "bit": 109,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        30,
+        40,
+        80
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        120,
+        220,
+        255
+      ]
+    ],
+    "dress": "SkyBaron",
+    "dressBody": {
+      "eye": [
+        120,
+        220,
+        255
+      ],
+      "metal": [
+        120,
+        130,
+        150
+      ],
+      "suit": [
+        30,
+        40,
+        80
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "SkyBaron",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        11,
+        4,
+        9
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Sky Baron",
+    "person": "SkyBaron",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        110,
+        210,
+        255
+      ]
+    ],
+    "tints": {},
+    "title": "King Of The Drone Lanes"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

@@ -1383,6 +1383,34 @@
     25
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Suki",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    25,
+    25,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "SkyBaron",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    25,
+    25,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

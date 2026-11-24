@@ -9945,6 +9945,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        40,
+        80
+      ],
+      "color": [
+        120,
+        220,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "skybaron",
+      "look": {
+        "build": 2,
+        "colors": [
+          11,
+          4,
+          9
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Know-It-All Grin"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "THE SKY BARON",
+      "people": "SkyBaron",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          110,
+          210,
+          255
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        120,
+        190,
+        240
+      ],
+      "color": [
+        250,
+        120,
+        180
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7699174,
+        "image": 7699086,
+        "name": "Silly Fun"
+      },
+      "hair": {
+        "asset": 5314006793.0,
+        "name": "Black Trendy Messy Buns"
+      },
+      "key": "Suki",
+      "look": {
+        "build": 1,
+        "colors": [
+          9,
+          14,
+          4
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 2,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Black Trendy Messy Buns",
+          "suit": "Plain Tee",
+          "visage": "Silly Fun"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "SUKI THE KITE MAKER",
+      "people": "Suki",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -10510,6 +10651,16 @@
       "key": "firebug",
       "name": "THE FIREBUG",
       "title": "SALESMAN OF SPARKS"
+    },
+    {
+      "color": [
+        120,
+        220,
+        255
+      ],
+      "key": "skybaron",
+      "name": "THE SKY BARON",
+      "title": "KING OF THE DRONE LANES"
     }
   ]
 }

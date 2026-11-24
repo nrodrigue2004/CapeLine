@@ -3037,6 +3037,66 @@ def firebug():
     return s.im, p.im
 
 
+def suki():
+    """Suki the kite maker (The Kite Festival, 2026-11-24): a sky-blue hoodie with a pink diamond kite on the
+    chest trailing a bow tail, a big rainbow kite on the back, a ball of string on the pocket, yellow leggings
+    and pink trainers."""
+    s, p = T(), T()
+    sky, pink, yellow = (120, 190, 240), (250, 120, 180), (250, 215, 60)
+    top(s, sky)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 34  # the chest kite
+    s.d.polygon([(cx, cy - 20), (cx + 16, cy), (cx, cy + 22), (cx - 16, cy)], fill=pink, outline=DARK)
+    s.d.line([(cx, cy - 20), (cx, cy + 22)], fill=DARK)
+    s.d.line([(cx - 16, cy), (cx + 16, cy)], fill=DARK)
+    for k in range(4):  # the bow tail
+        y = cy + 26 + k * 12
+        x = cx + (4 if k % 2 else -4)
+        s.d.polygon([(x - 5, y - 4), (x, y), (x - 5, y + 4)], fill=yellow)
+        s.d.polygon([(x + 5, y - 4), (x, y), (x + 5, y + 4)], fill=yellow)
+    s.d.ellipse([fx + 92, fy + 84, fx + 108, fy + 100], fill=WHITE, outline=DARK)  # the ball of string
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50  # the rainbow kite
+    bands = ((230, 60, 60), (250, 150, 40), yellow, (80, 190, 90), (70, 120, 230), (150, 80, 200))
+    for k, c in enumerate(bands):
+        r = 36 - k * 6
+        s.d.polygon([(cx, cy - r), (cx + r * 0.8, cy), (cx, cy + r), (cx - r * 0.8, cy)], fill=c)
+    s.d.line([(cx, cy + 36), (cx + 10, cy + 60)], fill=DARK, width=2)
+    legs(p, yellow, HAND - 8)
+    shoes(p, pink, HAND - 8)
+    return s.im, p.im
+
+
+def sky_baron():
+    """The Sky Baron (Hugo Drayton, The Kite Festival's finale, 2026-11-24): a navy pilot's coat with gold
+    buttons and gold aviator wings, a white silk scarf, a SkyDrop parcel badge, a big gold propeller on the back,
+    navy trousers with gold stripes and brown flying boots."""
+    s, p = T(), T()
+    navy, gold = (30, 40, 80), (215, 175, 70)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 46, fy), (fx + 64, fy + 26), (fx + 82, fy)], fill=WHITE)  # the scarf
+    s.d.polygon([(fx + 60, fy + 20), (fx + 72, fy + 20), (fx + 70, fy + 52), (fx + 62, fy + 52)], fill=WHITE, outline=DARK)
+    for k in range(4):
+        s.d.ellipse([fx + 40, fy + 40 + k * 20, fx + 46, fy + 46 + k * 20], fill=gold)
+        s.d.ellipse([fx + 82, fy + 40 + k * 20, fx + 88, fy + 46 + k * 20], fill=gold)
+    cx, cy = fx + 100, fy + 30  # the wings
+    s.d.polygon([(cx - 18, cy), (cx - 4, cy - 4), (cx, cy + 2), (cx + 4, cy - 4), (cx + 18, cy), (cx, cy + 8)], fill=gold, outline=DARK)
+    s.d.rectangle([fx + 14, fy + 30, fx + 30, fy + 46], fill=(190, 140, 80), outline=DARK)  # the parcel badge
+    s.d.line([(fx + 22, fy + 30), (fx + 22, fy + 46)], fill=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50  # the propeller
+    s.d.ellipse([cx - 40, cy - 9, cx + 40, cy + 9], fill=gold, outline=DARK)
+    s.d.ellipse([cx - 9, cy - 34, cx + 9, cy + 34], fill=gold, outline=DARK)
+    s.d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=(150, 150, 160), outline=DARK)
+    legs(p, navy, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["L"]
+        p.d.rectangle([x + w // 2 - 3, y, x + w // 2 + 3, y + h], fill=gold)
+    shoes(p, (100, 60, 30), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3092,6 +3152,8 @@ PEOPLE = {
     "Hattie": hattie, "Postmaster": postmaster,
     # The Firebug (Downtown district chain, 2026-11-24): the firefighter and the Firebug
     "Dex": dex, "Firebug": firebug,
+    # The Kite Festival (Radio Hill district chain, 2026-11-24): the kite maker and the Sky Baron
+    "Suki": suki, "SkyBaron": sky_baron,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3193,6 +3255,7 @@ PREVIEW = {
     "Odile": (K[2], (60, 40, 30), "Hero"), "Forger": (K[1], BLACKH, "Sharp"),
     "Hattie": (K[3], (200, 90, 40), "Hero"), "Postmaster": (K[1], (110, 70, 40), "Sharp"),
     "Dex": (K[4], (30, 25, 25), "Hero"), "Firebug": (K[1], (30, 25, 25), "Sharp"),
+    "Suki": (K[2], (25, 25, 28), "Hero"), "SkyBaron": (K[1], (25, 25, 28), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3207,7 +3270,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

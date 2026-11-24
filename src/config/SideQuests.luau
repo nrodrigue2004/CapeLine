@@ -707,6 +707,14 @@ return {
 			height = { 14, 140 },
 			away = { plaza = 200, row = 150, door = 180, open = 80, site = 200 },
 		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Radio Hill's third district chain): the kite field on Radio
+		-- Hill's first terrace, on the side between the town-facing terrace and Hilltop 99 FM (`hill` "side"),
+		-- where Suki runs the kite club.
+		ZoneKiteField = {
+			name = "THE KITE FIELD",
+			district = "RadioHill",
+			hill = "side",
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -1760,6 +1768,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Take Over the World", -- Roblox catalog face
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Kite Festival's finale (Lane B, 2026-11-24): Hugo Drayton, the Sky Baron, whose delivery drones want
+		-- Radio Hill's sky to themselves, in a navy pilot's coat with gold wings and a propeller on the back. Over
+		-- the Interceptor's frame (he flies), on the Volt path (his drones run on lightning).
+		SkyBaron = {
+			name = "The Sky Baron",
+			title = "King Of The Drone Lanes",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 130, 150 },
+				eye = { 120, 220, 255 },
+				suit = { 30, 40, 80 },
+				trim = { 215, 175, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 11, 4, 9 }, -- navy, gold, sky
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3561,6 +3604,41 @@ return {
 					feet = "Sneakers",
 					visage = "Friendly Grin", -- Roblox catalog face
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Suki = {
+			name = "SUKI THE KITE MAKER",
+			anchor = "site",
+			site = "ZoneKiteField",
+			color = { 250, 120, 180 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The kite club needs a hero the city knows. Come back when they know your name!",
+				villain = "No kites for you yet. Come back when the hill's heard of you.",
+			},
+			portrait = {
+				bg = { 120, 190, 240 },
+				skin = { 235, 200, 165 },
+				hair = { 25, 25, 28 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 2,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 9, 14, 4 }, -- sky, pink, gold
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Silly Fun", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -13249,6 +13327,230 @@ return {
 							who = "firebug",
 							hero = "Last chance, hero! Buy a sprinkler, or get toasted!",
 							villain = "Thieves! I'll burn your name off every contract in town!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-24 (Lane B, Everything Left 54: Radio Hill's third district chain): The Kite Festival. The
+		-- kite festival on Radio Hill is a week away, and every kite that goes up comes down cut to ribbons.
+		-- Suki, who makes the kites, has seen drones in the sky. The twist lands at step 4: the drones belong to
+		-- SkyDrop Deliveries, and Hugo Drayton, its boss, wants the hill's sky as his drone lane, so he is
+		-- scaring the kites away for good. The Vigil save the festival, keep the kites flying and take the proof
+		-- to City Hall; the Dread Syndicate grab his parcels, rob his drone depot and sell his flight plans. Both
+		-- face the Sky Baron in his flying rig over the hill.
+		{
+			id = "KiteFestival",
+			bit = 49,
+			name = "The Kite Festival",
+			layer = "district",
+			district = "RadioHill",
+			giver = "Suki",
+			site = "ZoneKiteField",
+			unlock = { story = 3, level = 14 }, -- after Act 1's third mission
+			villain = { name = "THE SKY BARON", title = "KING OF THE DRONE LANES" },
+			reward = { share = 3, title = "High Flyer" },
+			blurb = {
+				hero = "Every kite flown over Radio Hill comes down cut to ribbons, a week before the festival.",
+				villain = "Delivery drones own the sky over Radio Hill now, and their parcels fly right past you.",
+			},
+			lines = {
+				offer = {
+					hero = "The kite festival's in a week, and every kite I fly gets cut down! Help me save it?",
+					villain = "Drones keep cutting my kites down, and they're carrying parcels. Want to see what's in them?",
+				},
+				resume = {
+					hero = "The kites are still coming down. Let's go.",
+					villain = "His drones fly at dawn. Let's go.",
+				},
+				done = {
+					hero = "The sky's full of kites again! The festival's yours, and so is the biggest kite I ever made.",
+					villain = "His depot's yours and his plans are sold. Leave my kites alone now, deal?",
+				},
+			},
+			steps = {
+				-- 1. Suki at the kite field
+				{
+					hero = { kind = "talk", text = "Meet Suki the kite maker on Radio Hill" },
+					villain = { kind = "talk", text = "Get Suki the kite maker's tip on Radio Hill" },
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "Suki",
+							hero = "Every kite that goes up comes down in ribbons. Something up there is cutting the strings!",
+							villain = "Drones cut my kites down every day, and every drone's carrying a parcel. Interesting, right?",
+						},
+						{
+							who = "patch",
+							hero = "Drones are cutting down kites on Radio Hill right now! Go!",
+							villain = "Parcels are stacked by the kite field, waiting for drones. Nobody's watching. Go!",
+						},
+					},
+				},
+				-- 2. The kite cutters / the parcels
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "BurglarBot", 2 } },
+						text = "Scrap the drones cutting down the kites",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three parcels from the kite field",
+					},
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "skybaron",
+							text = "Kites! In MY sky! Clear them out. This hill is a drone lane now.",
+						},
+					},
+				},
+				-- 3. A tangled kid / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a kid tangled in kite string down to safety",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the flight plans",
+					},
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "Suki",
+							hero = "Little Ollie held on to his kite too long, and now he's tangled in a tree! Get him down!",
+							villain = "That bot carries the drones' flight plans. Catch it and you'll know who sends them.",
+						},
+					},
+				},
+				-- 4. The twist: SkyDrop
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the logos on three cutter drones",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the flight plans to a fence in town",
+					},
+					at = "ZoneKiteField",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Every drone says SkyDrop Deliveries! Hugo Drayton wants this sky as his drone lane!",
+							villain = "Every plan is signed by Hugo Drayton of SkyDrop. He wants the whole hill's sky!",
+						},
+						{
+							who = "Suki",
+							hero = "Drayton? He's scaring off the kites so his drones can fly through! Not on festival week!",
+							villain = "Drayton! Then his drone depot's full of parcels nobody's missed yet.",
+						},
+					},
+				},
+				-- 5. Guard the kites / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the kite field while the club flies",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the high ground while your crew loots his depot",
+					},
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "skybaron",
+							hero = "Kites are SO last century! The future flies on propellers!",
+							villain = "My depot! Those parcels are on a SCHEDULE!",
+						},
+					},
+				},
+				-- 6. The witness / the golden propellers
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the drone pilot who quit in protest",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Sky Baron's three gold propellers",
+					},
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "patch",
+							hero = "One of his pilots quit when he ordered the kites cut. She's hiding on the hill. Find her!",
+							villain = "He keeps three gold propellers round the hill, his company trophies. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the pilot's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outfly his drones to your buyer with the gold",
+					},
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has grounded SkyDrop. But Drayton's in a flying rig over the hill, and he's coming.",
+							villain = "The gold's sold and his depot's bare. He's in a flying rig over the hill, out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Sky Baron over Radio Hill
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "SkyBaron",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Sky Baron before the festival",
+						villainText = "Topple the Sky Baron and take his gold",
+					},
+					villain = "same",
+					at = "ZoneKiteField",
+					lines = {
+						{
+							who = "skybaron",
+							hero = "This sky is MINE! Clear the lane, or I'll deliver you to the moon!",
+							villain = "Thieves in my sky? I'll ship you off, no return address!",
 						},
 					},
 				},

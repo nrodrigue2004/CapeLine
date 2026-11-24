@@ -272,6 +272,8 @@ return {
 		Postmaster = { clothes = 113412596153165, face = 0 }, -- a charcoal postmaster's coat, a red bow tie, a gold stamp crest, a whirlwind of envelopes on the back
 		Dex = { clothes = 85855869273186, face = 0 }, -- a tan turnout coat with reflective stripes, red braces, an Engine 9 badge, a red 9 shield on the back
 		Firebug = { clothes = 119030194725771, face = 0 }, -- a slick orange suit, a flame tie, a sprinkler badge, a sprinkler spraying little flames on the back
+		Suki = { clothes = 85139093689558, face = 0 }, -- a sky-blue hoodie, a pink kite with a bow tail, a ball of string, a rainbow kite on the back
+		SkyBaron = { clothes = 120271431853912, face = 0 }, -- a navy pilot's coat, a white silk scarf, gold wings, a parcel badge, a gold propeller on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

@@ -498,6 +498,13 @@ return {
 			phase = 1,
 			blurb = "A sprinkler salesman whose robots start the fires that sell them.",
 		},
+		{
+			id = "SkyBaron",
+			bit = 109,
+			chain = "KiteFestival",
+			phase = 1,
+			blurb = "A drone tycoon who cuts down Radio Hill's kites to claim its sky.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -659,6 +666,7 @@ return {
 			Forger = 72220782010833,
 			Postmaster = 111044989436368,
 			Firebug = 78117631692410,
+			SkyBaron = 137937724030915,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -7164,6 +7164,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Kite Festival: Hugo Drayton, the Sky Baron (Radio Hill district chain, 2026-11-24)
+			skybaron = {
+				name = "THE SKY BARON",
+				color = { 120, 220, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 40, 80 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8709,6 +8723,7 @@ return {
 			["Art Detective"] = 56, -- side quest chain: The Forgeries (Uptown, 2026-11-23)
 			["Special Delivery"] = 57, -- side quest chain: The Lost Letters (Old Town, 2026-11-24)
 			["Smoke Eater"] = 58, -- side quest chain: The Firebug (Downtown, 2026-11-24)
+			["High Flyer"] = 59, -- side quest chain: The Kite Festival (Radio Hill, 2026-11-24)
 			GoldTrim = 100,
 		},
 	},

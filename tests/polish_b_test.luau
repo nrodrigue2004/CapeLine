@@ -417,6 +417,42 @@ return function(ctx: { [string]: any })
 			"Radio Hill's own chain"
 		)
 	end)
+	test(
+		"Polish B: the Kite Festival's field stands on Radio Hill's side, between the other two (EL 54)",
+		function()
+			-- (2026-11-24) a third Radio Hill site: the first terrace a quarter turn round from the town side
+			local WorldMap = require("../src/shared/WorldMap")
+			local SideQuestSites = require("../src/shared/SideQuestSites")
+			local world = WorldMap.build(Config, 202647)
+			local front = SideQuestSites.hill(Config, world, "RadioMast") :: any
+			local back = SideQuestSites.hill(Config, world, "ZoneHillHut") :: any
+			local side = SideQuestSites.hill(Config, world, "ZoneKiteField") :: any
+			local steps = SideQuestSites.hillSteps(Config)
+			check(front ~= nil and back ~= nil and side ~= nil and steps ~= nil, "all three hill sites stand")
+			if front and back and side and steps then
+				local s1, s2 = steps[1], steps[2]
+				check(
+					math.abs(side.x - s1.cx) < s1.sx / 2 and math.abs(side.z - s1.cz) < s1.sz / 2,
+					"on the hill"
+				)
+				check(
+					math.abs(side.x - s2.cx) > s2.sx / 2 or math.abs(side.z - s2.cz) > s2.sz / 2,
+					"on the first terrace, off the second step"
+				)
+				check(
+					side.door.fx * front.door.fx + side.door.fz * front.door.fz == 0,
+					"a quarter turn from the town side"
+				)
+				for _, o in { front, back } do
+					check(
+						math.sqrt((side.x - o.x) ^ 2 + (side.z - o.z) ^ 2) > s2.sx / 2,
+						"clear of the other hill sites"
+					)
+				end
+				check(side.kind == "side", "keeps its kind")
+			end
+		end
+	)
 	test("Polish B: every voice pack line has a clip in the Voice atlas (EL 106, 374)", function()
 		local Clips = require("../src/config/AudioClips")
 		check((Clips.atlases.Voice or 0) > 0, "the Voice atlas is uploaded")
