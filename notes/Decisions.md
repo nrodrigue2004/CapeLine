@@ -1639,7 +1639,7 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities ThousandCuts.coeff 0.35 -> 0.45 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities ThunderDrop.coeff 4 -> 4.8 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #3): Config.Abilities TitanForm extra power 0.5 -> 0.2 (form super power buffs worth 2-4x a super's median; tests/polish_pass13_test.luau).
-- 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities TrickShot.coeff 1.8 -> 2.1 (strictly worse than a path-mate; tests/polish_pass13_test.luau).
+- 2026-11-24 polish pass 13 (spec numbers, fix #16): Config.Abilities TrickShot.coeff 1.8 -> 2.0 (2.0 is the Rogue rework skill ceiling) (strictly worse than a path-mate; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #4): Config.Abilities Tsunami.coeff 4 -> 4.8 (the super's cast worth under 0.65 of the median; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #13): Config.Abilities TurretDrop.coeff 0.4 -> 0.3 (Gadgeteer's damage all in the turret; tests/polish_pass13_test.luau).
 - 2026-11-24 polish pass 13 (spec numbers, fix #1): Config.Abilities UmbralLegion capstone minionCoeff 0.6 -> 0.2 (summons made Nature and Dark best at everything and the top borrow; tests/polish_pass13_test.luau).

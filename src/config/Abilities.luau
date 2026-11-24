@@ -1304,7 +1304,7 @@ add(68, "TrickShot", {
 	-- hold to charge the conjured rifle, then one lance of light goes through every robot in a line and punches
 	-- into the wall at the end (was Trick Shot)
 	cast = 0.3,
-	coeff = 2.1,
+	coeff = 2.0,
 	cd = 9,
 	range = 80,
 	width = 4,

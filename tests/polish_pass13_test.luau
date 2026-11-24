@@ -392,7 +392,7 @@ return function(T: any)
 		{ "ChainLightning", { "coeff" }, 1.35 }, -- 1.2
 		{ "DilationDome", { "coeff" }, 0.22 }, -- 0.15
 		{ "ThousandCuts", { "coeff" }, 0.45 }, -- 0.35
-		{ "TrickShot", { "coeff" }, 2.1 }, -- 1.8
+		{ "TrickShot", { "coeff" }, 2.0 }, -- 1.8 (2.0 is the Rogue skill ceiling, rogue_rework_test)
 	})
 	pins("17 Burn Bright's detonations trimmed (Energy over the band at 40)", {
 		{ "BurnBright", { "value" }, 0.35 }, -- 0.45

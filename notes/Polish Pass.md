@@ -535,13 +535,13 @@ Before and after (each archetype's lowest and highest path, damage to its archet
 | Level | Elemental | Rogue | Powerhouse | Mystic | Shapeshifter |
 |-------|-----------|-------|------------|--------|--------------|
 | 5 before | 0.49 Tide - 1.50 Nature | 0.81 - 1.10 | 0.92 - 1.11 | 0.84 Light - 1.39 Dark | 0.52 Mimic - 1.26 Colossus |
-| 5 after | 0.85 - 1.21 | 0.83 - 1.20 | 0.94 - 1.10 | 0.89 - 1.20 | 0.75 - 1.09 |
+| 5 after | 0.85 - 1.21 | 0.83 - 1.17 | 0.94 - 1.10 | 0.89 - 1.20 | 0.75 - 1.09 |
 | 15 before | 0.42 Tide - 1.39 Nature | 0.76 - 1.07 | 0.87 - 1.12 | 0.73 Light - 1.36 Dark | 0.56 Mimic - 1.30 Colossus |
-| 15 after | 0.76 - 1.20 | 0.75 - 1.10 | 0.89 - 1.11 | 0.87 - 1.12 | 0.81 - 1.13 |
+| 15 after | 0.76 - 1.20 | 0.75 - 1.08 | 0.89 - 1.11 | 0.87 - 1.12 | 0.81 - 1.13 |
 | 25 before | 0.48 Tide - 1.66 Nature | 0.89 - 1.19 | 0.81 - 1.09 | 0.84 Mind - 1.59 Dark | 0.60 Mimic - 1.30 Colossus |
 | 25 after | 0.83 - 1.20 | 0.76 - 1.09 | 0.83 - 1.04 | 0.86 - 1.11 | 0.85 - 1.02 |
 | 40 before | 0.62 Frost - 1.71 Nature | 0.98 - 1.22 | 0.79 - 1.13 | 0.61 Light - 1.76 Dark | 0.54 Mimic - 1.02 |
-| 40 after | 0.86 - 1.24 | 0.84 - 1.09 | 0.82 - 1.08 | 0.76 - 1.15 | 0.84 - 1.04 |
+| 40 after | 0.86 - 1.24 | 0.85 - 1.10 | 0.82 - 1.08 | 0.76 - 1.15 | 0.84 - 1.04 |
 
 Band flags 77 -> 0: damage outside the archetype band 29 -> 0, Powerhouse and Shapeshifter health 9 -> 0 (Colossus
 1.95-2.91, Beast), traps 5 -> 0 (Reality at 5 and 25, Pulse at 15 and 25, Fire at 40), best at everything 5 -> 0
@@ -565,7 +565,7 @@ Skills in no best build at any level: 3 (Overcharge, Quickening, Weightless) -> 
 | 13 | Gadgeteer (Engineer) lowest Rogue, its damage all in the turret. | Turret Drop 0.4 -> 0.3, Grapple Yank 0.8 -> 1.1, Shock Mines 1.6 -> 1.8. | #13 |
 | 14 | Shadow: the clones carried it; Wall Run Strike's end blast beat Night Mark at the same cost. | Shadow Clones 0.35 -> 0.28, Wall Run Strike end 1.4 -> 1.2. | #14 |
 | 15 | Overcharge and Quickening were in no best build at any level. | Overcharge 0.25 -> 0.4 and 6 -> 10 s, Quickening 0.2 -> 0.3. | #15, the no-dead-picks test |
-| 16 | Strictly worse than a path-mate at the same cost and role. | Pressure Front 1.2 -> 1.5, Repel Wave 1.1 -> 1.3, Primed Pitch 1.3 -> 1.5, Chain Lightning 1.2 -> 1.35, Dilation Dome 0.15 -> 0.22, Thousand Cuts 0.35 -> 0.45, Trick Shot 1.8 -> 2.1. | #16 |
+| 16 | Strictly worse than a path-mate at the same cost and role. | Pressure Front 1.2 -> 1.5, Repel Wave 1.1 -> 1.3, Primed Pitch 1.3 -> 1.5, Chain Lightning 1.2 -> 1.35, Dilation Dome 0.15 -> 0.22, Thousand Cuts 0.35 -> 0.45, Trick Shot 1.8 -> 2.0 (the Rogue skill ceiling). | #16 |
 | 17 | Energy over the band at 40 (Burn Bright's detonations on every basic). | Burn Bright 0.45 -> 0.35 (Critical Mass 0.75 -> 0.55). | #17 |
 | 18 | Fire a trap at 40 (overall 0.58: top damage, the lowest health). | Heat Haze 0.3 -> 0.4 and 5 -> 6 s. | #18 |
 | 19 | Volt over the band at 40 once Chain Lightning came up. | Static Field 0.3 -> 0.22. | #19 |
