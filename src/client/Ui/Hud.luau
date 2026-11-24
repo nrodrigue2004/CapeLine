@@ -83,6 +83,7 @@ local walletText: TextLabel
 local cluster: Frame
 local stickRing: Frame
 local stickKnob: Frame
+local stickPad: Frame -- (polish pass 12) the right-side stick's zone: takes its touches so the camera does not pan
 local mirrored = false
 local SLOT_ACTIONS = { "Skill1", "Skill2", "Skill3", "Skill4" }
 local fitCard: () -> ()
@@ -961,6 +962,14 @@ layout = function()
 	walletText.Size = UDim2.fromOffset(hb.wallet.w, hb.wallet.h)
 	walletText.TextXAlignment = if hb.compact then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 	Kit.dockSpan(hb.dockLo, hb.dockHi, hb.dockFromLo)
+	-- (polish pass 12) the left-handed and one-hand stick's zone, under the buttons
+	if stickPad then
+		local mode = InputController.stickMode
+		local z = TouchLayout.stickZone(a.X, a.Y, mode)
+		stickPad.Position = UDim2.fromOffset(math.floor(z.x), math.floor(z.y))
+		stickPad.Size = UDim2.fromOffset(math.ceil(z.w), math.ceil(z.h))
+		stickPad.Visible = InputController.device == "touch" and mode ~= "default"
+	end
 end
 Hud.layout = layout
 
@@ -1025,6 +1034,21 @@ function Hud.init()
 	})
 	Kit.round(stickKnob, 28)
 	stickKnob.Parent = stickRing
+	-- (polish pass 12) the left-handed and one-hand modes' own stick: an Active see-through pad over its zone, under the
+	-- action buttons, so its touches are taken (Roblox's camera turned with every push of the right-side stick, since
+	-- only Roblox's own stick's touches are left out of the camera's drag). InputController.onStickPad reads it.
+	stickPad = Instance.new("Frame")
+	stickPad.Name = "StickPad"
+	stickPad.BackgroundTransparency = 1
+	stickPad.BorderSizePixel = 0
+	stickPad.Active = true
+	stickPad.ZIndex = 0
+	stickPad.Visible = false
+	stickPad.Parent = cluster
+	InputController.stickPad = stickPad
+	InputController.StickChanged:Connect(function()
+		layout()
+	end)
 	RunService.RenderStepped:Connect(FrameProf.wrap("Hud", drawStick))
 	refreshInfo()
 	applyDevice(InputController.device)
@@ -1064,7 +1088,10 @@ function Hud.init()
 	State.ProfileChanged:Connect(refreshWallet)
 	refreshWallet()
 	local lastFull = false
-	InputController.DeviceChanged:Connect(applyDevice)
+	InputController.DeviceChanged:Connect(function(d: string)
+		applyDevice(d)
+		layout()
+	end)
 	CombatClient.HitConfirm:Connect(function(crit)
 		local scale = crosshair:FindFirstChildOfClass("UIScale") :: UIScale
 		scale.Scale = if crit then 1.8 else 1.4

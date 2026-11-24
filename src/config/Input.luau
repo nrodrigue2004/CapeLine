@@ -143,6 +143,46 @@ local Input = {
 			{ context = "the creator", button = "ButtonR1", action = "TurnRight" },
 		} :: { { [string]: any } },
 	},
+	-- (polish pass 12) every action's touch route, so nothing is keyboard-only (nate 2026-11-21: "we need to keep mobile
+	-- players in mind"; tests/polish_pass12_test checks each against the place's code): "cluster" a round HUD button
+	-- (Shared.TouchLayout.SLOTS), "dock" a top-row or MENU drawer button (Kit.dock), "stealth" StealthHud's SNEAK, CLOAK
+	-- and TAKEDOWN buttons, "hold:X" holding button X, "via:X" through action X, "prompt" a world prompt or card's button
+	touch = {
+		Leap = "cluster",
+		Fly = "cluster",
+		Boost = "cluster",
+		Down = "cluster",
+		Basic = "cluster",
+		Skill1 = "cluster",
+		Skill2 = "cluster",
+		Skill3 = "cluster",
+		Skill4 = "cluster",
+		Super = "cluster",
+		Awaken = "cluster",
+		Block = "cluster",
+		Swap = "cluster",
+		Gadget = "cluster",
+		Lock = "cluster",
+		LockCycle = "hold:Lock",
+		HoldPower = "via:Swap",
+		HoldWeapon = "via:Swap",
+		Catch = "prompt",
+		Sneak = "stealth",
+		Cloak = "stealth",
+		Takedown = "stealth",
+		Menu = "dock",
+		Map = "dock",
+		Journal = "dock",
+		Emote = "dock",
+		Photo = "dock",
+		Loadout = "dock",
+		Gear = "dock",
+		Shop = "dock",
+		TaskForce = "dock",
+		Ping = "dock",
+		Squad = "dock",
+		Settings = "dock",
+	},
 	-- what each button shows as (HUD hints, QTE prompts, tutorials, the move cards); `ps` when the pad is a
 	-- PlayStation one (InputController.platform, from UserInputService:GetStringForKeyCode / GetImageForKeyCode)
 	glyphs = {

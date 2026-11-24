@@ -22,6 +22,7 @@ local FrameProf =
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
@@ -162,6 +163,14 @@ local function build()
 		PvpClient.leaveCrater()
 	end)
 	craterLeave.Parent = craterBar
+	-- (polish pass 12) a pad: while the warning shows a tap of VIEW goes to LEAVE (only a tap or a click reached it)
+	craterBar:GetPropertyChangedSignal("Visible"):Connect(function()
+		if craterBar.Visible then
+			Kit.padFocus(craterBar, false, function()
+				game:GetService("GuiService").SelectedObject = nil -- B: back to the game
+			end)
+		end
+	end)
 	-- (polish pass 12) on touch the warning takes the corner card's box (Kit.cornerCard): 420 px across the top centre it
 	-- lay over BLOCK and AWAKEN on a phone, and LEAVE took taps meant for BLOCK
 	Kit.cornerCard(craterBar, function(card)
@@ -446,21 +455,40 @@ local function buildRematch()
 		resultCard.Visible = false
 		askCard.Visible = true
 		Kit.bounce(askCard)
+		-- (polish pass 12) a pad: a tap of VIEW goes to ACCEPT and NO (only a tap or a click reached them), B says no
+		Kit.padFocus(askCard, false, function()
+			answer(false)
+		end)
 		Juice.fire("rally")
 	end)
 end
 
+local rematchDirty = true -- (polish pass 12) the screen or the HUD's options changed: place REMATCH again
 local function frameRematch(now: number)
 	local defeated = downLayer.Visible and not giveUpButton.Visible and not helpButton.Visible
 	local parent: Instance = if defeated then downStack else downGui
-	if rematchButton.Parent ~= parent then
+	if rematchButton.Parent ~= parent or rematchDirty then
+		rematchDirty = false
 		rematchButton.Parent = parent
+		local s = U.touchTarget
+		local o = Kit.hudOptions()
 		if defeated then
 			rematchButton.AnchorPoint = Vector2.new(0.5, 0)
 			rematchButton.Position = UDim2.new(0.5, 0, 0, 96)
+			rematchButton.Size = UDim2.fromOffset(s * 3, s)
+		elseif o.touch ~= false then
+			-- after respawn on touch: where REVIVE goes now, the corner card's box (bottom centre, 180 px up, it lay
+			-- over the GADGET and BLOCK buttons on a phone)
+			local a = Kit.area()
+			local b = TouchLayout.cornerCard(Config, a.X, a.Y, o :: any)
+			rematchButton.AnchorPoint = Vector2.zero
+			rematchButton.Position = UDim2.fromOffset(math.floor(b.x), math.floor(b.y))
+			rematchButton.Size =
+				UDim2.fromOffset(math.floor(math.min(b.w, s * 3)), math.floor(math.min(b.h, s)))
 		else
 			rematchButton.AnchorPoint = Vector2.new(0.5, 1)
 			rematchButton.Position = UDim2.new(0.5, 0, 1, -U.safe - 180)
+			rematchButton.Size = UDim2.fromOffset(s * 3, s)
 		end
 	end
 	rematchButton.Visible = PvpClient.canRematch(now)
@@ -732,6 +760,12 @@ local function frame()
 		end
 	end
 	reviveButton.Visible = nearDowned ~= nil
+	-- (polish pass 12) the key that revives on this device (the interact key: B, the pad's X or square; none on touch)
+	local rk = InputController.glyph("Catch")
+	local rt = if rk then "REVIVE [" .. rk .. "]" else "REVIVE"
+	if reviveButton.Text ~= rt then
+		reviveButton.Text = rt
+	end
 	local rv = reviving
 	if rv then
 		reviveFill.Size = UDim2.new(math.clamp((now - rv.startT) / (rv.doneT - rv.startT), 0, 1), 0, 0, 6)
@@ -750,6 +784,9 @@ function PvpHud.init()
 		end
 	end)
 	PvpClient.Result:Connect(showResult)
+	Kit.LayoutChanged:Connect(function()
+		rematchDirty = true
+	end)
 	-- (polish pass 12) the interact key revives beside a Downed hero; it takes the key from a grab, and on a pad X casts
 	-- nothing while REVIVE shows (X is also Skill 1)
 	InputController.Pressed:Connect(function(action: string)

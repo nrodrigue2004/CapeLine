@@ -420,6 +420,30 @@ local function inStickZone(pos: Vector2): boolean
 	return pos.X >= v.X * 0.55 and pos.Y >= v.Y * 0.4
 end
 
+-- (polish pass 12) Hud's see-through pad over the right-side stick's zone (Active: it takes the stick's touches from
+-- Roblox's camera). A touch starts the stick on it when the pad is the first thing that takes taps under the finger.
+InputController.stickPad = nil :: GuiObject?
+local function onStickPad(p: Vector2): boolean
+	local pad = InputController.stickPad
+	if not (pad and pad.Visible) then
+		return false
+	end
+	local ok, list = pcall(function()
+		return Players.LocalPlayer:WaitForChild("PlayerGui"):GetGuiObjectsAtPosition(p.X, p.Y)
+	end)
+	if not ok then
+		return false
+	end
+	for _, o in list do
+		if o == pad then
+			return true
+		elseif o.Active and o.Visible then
+			return false -- a button over it took the tap
+		end
+	end
+	return false
+end
+
 -- Use the right-side stick ("left" or "oneHand") or Roblox's own ("default")
 function InputController.setStick(mode: string)
 	if InputController.stickMode == mode then
@@ -591,6 +615,14 @@ function InputController.padEnded(key: Enum.KeyCode): boolean
 	return false
 end
 
+-- (polish pass 12) every gamepad slot is the pad: a controller that came back after a disconnect (or a second one)
+-- reports as Gamepad2 and up, and its buttons then skipped the quick and menu layers (B in a screen was Down, VIEW
+-- held did nothing) and never switched the HUD to the pad's hints
+local function isPad(t: Enum.UserInputType): boolean
+	return string.sub(t.Name, 1, 7) == "Gamepad" -- Gamepad1 to Gamepad8 (by name: an enum item is not a table key)
+end
+InputController.isPad = isPad
+
 function InputController.init()
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		InputController.device = "touch"
@@ -603,10 +635,9 @@ function InputController.init()
 			setDevice("touch")
 			local p = Vector2.new(input.Position.X, input.Position.Y)
 			if
-				not processed
-				and InputController.stickMode ~= "default"
+				InputController.stickMode ~= "default"
 				and not stick.id
-				and inStickZone(p)
+				and ((not processed and inStickZone(p)) or (processed and onStickPad(p)))
 			then
 				stick.id, stick.origin, stick.vec = input, p, Vector2.zero
 			elseif not processed and InputController.stickMode == "default" then
@@ -618,7 +649,7 @@ function InputController.init()
 				end
 			end
 			return -- touch actions come from the Hud buttons
-		elseif t == Enum.UserInputType.Gamepad1 then
+		elseif isPad(t) then
 			setDevice("gamepad")
 			if InputController.padBegan(input.KeyCode) then
 				return
@@ -723,7 +754,7 @@ function InputController.init()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Gamepad1 and InputController.padEnded(input.KeyCode) then
+		if isPad(input.UserInputType) and InputController.padEnded(input.KeyCode) then
 			return
 		end
 		camTouches[input] = nil
