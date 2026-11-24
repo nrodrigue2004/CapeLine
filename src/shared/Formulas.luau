@@ -78,6 +78,23 @@ function Formulas.enemyDamage(config: any, kind: string, zoneLevel: number): num
 	return (s.dmgBase + s.dmgPerLevel * zoneLevel) * e.coeff
 end
 
+-- (polish pass 9) a robot's hit on a hero far below it (an event's robots stand at the server's median level): a hero
+-- more than gap.gap levels under the robot takes the hit as from a robot gap.gap levels above the hero
+function Formulas.gapDamage(
+	config: any,
+	amount: number,
+	robotLevel: number,
+	heroLevel: number,
+	gap: any?
+): number
+	if not gap or robotLevel - heroLevel <= gap.gap or amount <= 0 then
+		return amount
+	end
+	local s = config.Enemies.scale
+	local at = heroLevel + gap.gap
+	return amount * (s.dmgBase + s.dmgPerLevel * at) / (s.dmgBase + s.dmgPerLevel * robotLevel)
+end
+
 -- Effective cooldown after Focus and the class modifier
 function Formulas.cooldown(config: any, base: number, focus: number, classId: string?): number
 	if base <= 0.5 then

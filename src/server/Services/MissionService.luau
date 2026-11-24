@@ -90,6 +90,7 @@ local CinemaPlan = require(Shared:WaitForChild("CinemaPlan"))
 local MissionService = {}
 
 local S = Config.Story
+local RING_SLACK = 3 -- (polish pass 9) a hold ring counts its drawn radius plus this (SiteKit's rings do the same)
 local P = S.pockets
 local TAG = -8000 -- pocket robots (never an incident's)
 local FADE = 0.6 -- the client's fade before the hero is moved
@@ -1291,7 +1292,8 @@ local function startStep(run: Run, track: Track)
 		for i = 1, st.turrets or 0 do
 			local p = l.lists.turrets and l.lists.turrets[i]
 			if p then
-				spawn(run, track, "Turret", v3(p), if st.dmg then { dmg = st.dmg } else nil)
+				-- (polish pass 9) at the story's share like every squad's robot (a step without `dmg` hit at full)
+				spawn(run, track, "Turret", v3(p), { dmg = st.dmg or Config.Story.waveCap.dmg })
 			end
 		end
 	elseif k == "fake" then
@@ -1514,7 +1516,9 @@ end
 local function holdStep(run: Run, track: Track, st: any, dt: number, now: number)
 	local have = 0
 	for i, p in track.points do
-		if track.held[i] < st.seconds and #SiteKit.heroesIn(v3(p), st.radius, run.phase) > 0 then
+		-- (polish pass 9) the drawn ring plus 3 studs, as incident and event rings count: the distance is from the
+		-- ring's floor point to the hero's middle, so a hero standing inside the ring near its edge did not count
+		if track.held[i] < st.seconds and #SiteKit.heroesIn(v3(p), st.radius + RING_SLACK, run.phase) > 0 then
 			track.held[i] = math.min(st.seconds, track.held[i] + dt)
 		end
 		have += track.held[i]
@@ -1530,7 +1534,7 @@ local function holdStep(run: Run, track: Track, st: any, dt: number, now: number
 	end
 end
 
-local function chaseStep(track: Track, dt: number)
+local function chaseStep(run: Run, track: Track, dt: number)
 	local c = track.chase
 	if not c then
 		return
@@ -1543,7 +1547,16 @@ local function chaseStep(track: Track, dt: number)
 	local a, b = c.path[c.leg], c.path[c.leg % #c.path + 1]
 	local pa, pb = v3(a, 2), v3(b, 2)
 	local len = math.max(1, (pb - pa).Magnitude)
-	c.at += c.speed * dt / len
+	-- (polish pass 9) it eases off while every member is far behind it (MissionRules.chaseSpeed)
+	local e = EnemyService.get(c.id)
+	local near = math.huge
+	for _, h in heroesOf(run, track.key) do
+		local p = e and h.alive and HeroService.position(h)
+		if p then
+			near = math.min(near, math.sqrt((p.X - e.x) ^ 2 + (p.Z - e.z) ^ 2))
+		end
+	end
+	c.at += MissionRules.chaseSpeed(S.chaseLead, c.speed, near) * dt / len
 	if c.at >= 1 then
 		c.at = 0
 		c.leg = c.leg % #c.path + 1
@@ -1880,7 +1893,7 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 	elseif k == "break" then
 		trainStep(track, dt)
 	elseif k == "chase" then
-		chaseStep(track, dt)
+		chaseStep(run, track, dt)
 	elseif k == "boss" and track.fb then
 		scriptTick(run, track, now)
 	elseif k == "fake" then
@@ -3215,10 +3228,25 @@ function MissionService.init()
 		end
 	end)
 	-- a defeated hero comes back at the pocket spawn (the battle form keeps its HP: a wipe is a retry)
+	-- (polish pass 9) in a squad, beside a member still standing in the pocket: the walk back from the spawn to the
+	-- fight was up to 40 s of nothing on the big pockets (a wipe still starts over at the spawn)
 	local previous = SafehouseService.spawnOverride
 	SafehouseService.spawnOverride = function(hero)
 		local run = hero.player and runs[hero.player]
 		if run and not run.done then
+			local l = run.layout :: any
+			for _, p in run.members do
+				local h = run.heroes[p]
+				local pos = h
+					and h ~= hero
+					and h.alive
+					and not h.downed
+					and not h.traveling
+					and HeroService.position(h)
+				if pos and (l.floorY == nil or pos.Y >= l.floorY - S.failsafe.lost) then
+					return CFrame.new(pos + Vector3.new(4, 3, 0))
+				end
+			end
 			return CFrame.new(v3(run.layout.points.spawn, 3))
 		end
 		return if previous then previous(hero) else nil

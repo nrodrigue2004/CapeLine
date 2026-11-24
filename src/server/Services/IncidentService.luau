@@ -29,6 +29,7 @@ local SendGate = require(Shared:WaitForChild("SendGate"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
+local MissionRules = require(Shared:WaitForChild("MissionRules"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
 local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
 local WorldClock = require(Shared:WaitForChild("WorldClock"))
@@ -1235,8 +1236,18 @@ local function stepIncident(inc: Live, now: number, dt: number)
 		local to = Vector3.new(b[1], b[2], b[3])
 		local seg = (to - from).Magnitude
 		-- it waits for the chasers a little: slow while nobody is close
-		local chasers = SiteKit.heroesIn(Vector3.new(e.x, e.y, e.z), 120)
+		local here = Vector3.new(e.x, e.y, e.z)
+		local chasers = SiteKit.heroesIn(here, 120)
 		local speed = step.def.speed * (if #chasers > 0 then 1 else 0.3)
+		if #chasers > 0 then
+			-- (polish pass 9) and eases off while the nearest chaser trails it (a hero on foot runs 20, the runner 26:
+			-- it used to get away from every hero without Flight or Superspeed)
+			local near = math.huge
+			for _, h in chasers do
+				near = math.min(near, (HeroService.position(h) - here).Magnitude)
+			end
+			speed = MissionRules.chaseSpeed(Config.Story.chaseLead, speed, near)
+		end
 		r.t += speed * dt / math.max(seg, 1)
 		if r.t >= 1 then
 			r.t = 0
