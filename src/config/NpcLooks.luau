@@ -264,8 +264,10 @@ return {
 		Saucerman = { clothes = 111125359778333, face = 0 }, -- a silver sequin showman's jacket, an alien-head badge, a flying saucer with a green beam on the back
 		Rory = { clothes = 140725432550637, face = 0 }, -- a khaki field shirt, a red bandana, a brush and trowel, an ammonite and a dino footprint on the back
 		FossilQueen = { clothes = 133273722697865, face = 0 }, -- a deep-green safari coat, gold buttons, an amber pendant, crossed pickaxes and a gold ammonite on the back
-		Marlo = { clothes = 105140982924681, face = 0 }, -- a sea-green wetsuit top, a coral-pink stripe, a dive torch, a seahorse and coral sprigs on the back
+		Coralie = { clothes = 105140982924681, face = 0 }, -- a sea-green wetsuit top, a coral-pink stripe, a dive torch, a seahorse and coral sprigs on the back
 		Angler = { clothes = 102407052014177, face = 0 }, -- a deep-navy long coat, a jagged white collar, a glowing bulb crest, a rod and glowing lure on the back
+		Odile = { clothes = 106719156235867, face = 0 }, -- a burgundy blazer, a white shirt and black bow, a gallery pass, a palette pin, a framed sunrise on the back
+		Forger = { clothes = 77797690384648, face = 0 }, -- a paint-splattered white smock, a black turtleneck, a gold brush crest, two identical paintings on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

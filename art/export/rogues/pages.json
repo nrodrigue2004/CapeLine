@@ -6474,6 +6474,125 @@
     "title": "Lord Of The Lure"
   },
   {
+    "bit": 106,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        235,
+        232,
+        225
+      ],
+      [
+        215,
+        175,
+        70
+      ],
+      [
+        255,
+        90,
+        120
+      ]
+    ],
+    "dress": "Forger",
+    "dressBody": {
+      "eye": [
+        255,
+        90,
+        120
+      ],
+      "metal": [
+        200,
+        195,
+        185
+      ],
+      "suit": [
+        235,
+        232,
+        225
+      ],
+      "trim": [
+        215,
+        175,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Forger",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        18,
+        22,
+        4
+      ],
+      "gender": 2,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Ponytail",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Sinister"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "The Forger",
+    "person": "Forger",
+    "rgb": [
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of Copies"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

@@ -477,6 +477,13 @@ return {
 			phase = 1,
 			blurb = "A lamp tycoon whose robot lures strip the shelf's glowing coral.",
 		},
+		{
+			id = "Forger",
+			bit = 106,
+			chain = "Forgeries",
+			phase = 1,
+			blurb = "A painter who swaps a gallery's masterpieces for her own copies.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -635,6 +642,7 @@ return {
 			Saucerman = 95017375670779,
 			FossilQueen = 102171341983901,
 			Angler = 71574965218193,
+			Forger = 72220782010833,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

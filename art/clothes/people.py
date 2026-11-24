@@ -2790,7 +2790,7 @@ def fossil_queen():
 
 
 def marlo():
-    """Marlo the reef keeper (The Glow Reef, 2026-11-23): a sea-green wetsuit top with a coral-pink stripe across
+    """Coralie the reef keeper (The Glow Reef, 2026-11-23): a sea-green wetsuit top with a coral-pink stripe across
     the chest, a dive torch clipped on, a seahorse and three coral sprigs on the back, sea-green legs with a pink
     side stripe and yellow fins-style boots."""
     s, p = T(), T()
@@ -2848,6 +2848,74 @@ def angler():
     return s.im, p.im
 
 
+def odile():
+    """Odile the gallery guide (The Forgeries, 2026-11-23): a burgundy blazer over a white shirt with a black bow,
+    a gallery pass on a red lanyard and a paint-palette pin, a gilt picture frame round a little sunrise on the
+    back, black trousers and loafers."""
+    s, p = T(), T()
+    burgundy, white, gold = (130, 30, 50), (245, 245, 240), (215, 175, 70)
+    top(s, burgundy)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 42, fy), (fx + 64, fy + 60), (fx + 86, fy)], fill=white)  # the shirt
+    s.d.polygon([(fx + 54, fy + 6), (fx + 64, fy + 12), (fx + 54, fy + 18)], fill=DARK)  # the bow
+    s.d.polygon([(fx + 74, fy + 6), (fx + 64, fy + 12), (fx + 74, fy + 18)], fill=DARK)
+    lapels(s, shade(burgundy, 0.8), 60, 22)
+    s.d.line([(fx + 40, fy), (fx + 30, fy + 60)], fill=(210, 40, 40), width=3)  # the lanyard
+    s.d.rectangle([fx + 20, fy + 60, fx + 40, fy + 84], fill=white, outline=DARK)  # the pass
+    s.d.rectangle([fx + 24, fy + 64, fx + 36, fy + 72], fill=(120, 160, 210))
+    cx, cy = fx + 98, fy + 40  # the palette pin
+    s.d.ellipse([cx - 10, cy - 7, cx + 10, cy + 7], fill=(230, 200, 150), outline=DARK)
+    for (ox, oy), c in zip(((-5, -2), (0, -4), (5, -2)), ((230, 60, 60), (60, 120, 230), (250, 210, 60))):
+        s.d.ellipse([cx + ox - 2, cy + oy - 2, cx + ox + 2, cy + oy + 2], fill=c)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 30, by + 22, bx + 98, by + 84], fill=gold, outline=DARK, width=2)  # the frame
+    s.d.rectangle([bx + 38, by + 30, bx + 90, by + 76], fill=(150, 200, 240))
+    s.d.rectangle([bx + 38, by + 60, bx + 90, by + 76], fill=(90, 160, 90))
+    s.d.pieslice([bx + 52, by + 46, bx + 76, by + 72], 180, 360, fill=(250, 190, 60))
+    legs(p, (25, 25, 30), HAND - 8)
+    shoes(p, (60, 35, 25), HAND - 8)
+    return s.im, p.im
+
+
+def forger():
+    """The Forger (Celeste Moreau, The Forgeries' finale, 2026-11-23): a paint-splattered white artist's smock over
+    a black turtleneck, a gold brush crest, two identical framed paintings side by side on the back (the real one
+    and her copy), black trousers with paint drips and red shoes."""
+    s, p = T(), T()
+    white, black, gold = (240, 238, 230), (25, 25, 30), (215, 175, 70)
+    top(s, white)
+    rng = random.Random(9)
+    splats = ((230, 60, 60), (60, 120, 230), (250, 210, 60), (60, 170, 90), (180, 80, 200))
+
+    def paint(d):
+        for _ in range(70):
+            x, y, r = rng.randrange(W), rng.randrange(H), rng.randrange(3, 8)
+            c = rng.choice(splats)
+            d.ellipse([x - r, y - r, x + r, y + r], fill=c + (255,))
+
+    overlay(s, sheet(paint), 0.8)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 44, fy, fx + 84, fy + 14], fill=black)  # the turtleneck
+    cx, cy = fx + 98, fy + 34  # the brush crest
+    s.d.line([(cx - 8, cy + 14), (cx + 6, cy - 8)], fill=gold, width=4)
+    s.d.polygon([(cx + 4, cy - 6), (cx + 12, cy - 14), (cx + 8, cy - 4)], fill=(230, 60, 60), outline=DARK)
+    bx, by, _, _ = back()
+    for x0 in (bx + 14, bx + 68):  # two identical paintings
+        s.d.rectangle([x0, by + 30, x0 + 46, by + 84], fill=gold, outline=DARK, width=2)
+        s.d.rectangle([x0 + 6, by + 36, x0 + 40, by + 78], fill=(60, 90, 160))
+        s.d.ellipse([x0 + 14, by + 44, x0 + 32, by + 62], fill=(250, 210, 60))
+        s.d.polygon([(x0 + 6, by + 78), (x0 + 20, by + 62), (x0 + 40, by + 78)], fill=(70, 140, 80))
+    legs(p, black, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, h = slots["F"]
+        for k, c in enumerate(splats[:3]):
+            xx = x + 8 + k * 16
+            p.d.line([(xx, y), (xx, y + 20 + k * 10)], fill=c, width=4)
+            p.d.ellipse([xx - 3, y + 18 + k * 10, xx + 3, y + 24 + k * 10], fill=c)
+    shoes(p, (200, 40, 40), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -2896,7 +2964,9 @@ PEOPLE = {
     # The Big Dig (Old Quarry district chain, 2026-11-23): the fossil student and the Fossil Queen
     "Rory": rory, "FossilQueen": fossil_queen,
     # The Glow Reef (Underwater district chain, 2026-11-23): the reef keeper and the Angler
-    "Marlo": marlo, "Angler": angler,
+    "Coralie": marlo, "Angler": angler,
+    # The Forgeries (Uptown district chain, 2026-11-23): the gallery guide and the Forger
+    "Odile": odile, "Forger": forger,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -2994,7 +3064,8 @@ PREVIEW = {
     "Mags": (K[2], SILVER, "Hero"), "GullKing": (K[1], (250, 240, 200), "Sharp"),
     "Clem": (K[3], SILVER, "Hero"), "Saucerman": (K[1], (120, 90, 220), "Sharp"),
     "Rory": (K[5], (60, 40, 30), "Hero"), "FossilQueen": (K[1], (130, 30, 30), "Sharp"),
-    "Marlo": (K[4], (50, 35, 25), "Hero"), "Angler": (K[2], SILVER, "Sharp"),
+    "Coralie": (K[4], (50, 35, 25), "Hero"), "Angler": (K[2], BLACKH, "Sharp"),
+    "Odile": (K[2], (60, 40, 30), "Hero"), "Forger": (K[1], BLACKH, "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3009,7 +3080,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Marlo", "Angler"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

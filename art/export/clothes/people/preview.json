@@ -1273,7 +1273,7 @@
    "face": "faces/Face_Sharp"
   },
   {
-   "name": "Marlo",
+   "name": "Coralie",
    "skin": [
     198,
     140,
@@ -1294,9 +1294,37 @@
     160
    ],
    "hair": [
-    190,
-    192,
-    200
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Odile",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    60,
+    40,
+    30
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Forger",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    24,
+    24,
+    28
    ],
    "face": "faces/Face_Sharp"
   }

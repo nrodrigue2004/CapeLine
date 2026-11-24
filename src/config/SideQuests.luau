@@ -663,7 +663,7 @@ return {
 			spot = { -70, 20 }, -- the west floor, clear of the mine lift, the ring and the blasting shed
 			clear = 10,
 		},
-		-- 2026-11-23 (Lane B, Everything Left 54: a third Underwater chain): the Glow Reef, Marlo's patch of glowing
+		-- 2026-11-23 (Lane B, Everything Left 54: a third Underwater chain): the Glow Reef, Coralie's patch of glowing
 		-- coral on the Coral Shelf west of Juno's buoy (the same rule as the Reef Station: a seabed spot picked from
 		-- Shared.DeepLayout, so it never moves).
 		ZoneGlowReef = {
@@ -675,6 +675,17 @@ return {
 			grid = 8,
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's third district chain): the Halloway Gallery, an Uptown
+		-- block on the west side where Odile guides the tours. Its id sorts after every older site, so no older
+		-- pick moves; the west blocks are the ones still 250 clear of the bank, the penthouse, St. Brigid's, the
+		-- Zenith Tower and the Exchange.
+		ZoneGallery = {
+			name = "THE HALLOWAY GALLERY",
+			district = "Uptown",
+			near = { -330, 100 },
+			height = { 40, 220 },
+			away = { landmark = 120, site = 250 },
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -1622,6 +1633,42 @@ return {
 					visage = "Sinister", -- Roblox catalog face
 					beard = "Short Goatee", -- a Roblox catalog goatee
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Forgeries' finale (Lane B, 2026-11-23): Celeste Moreau, the Forger, a famous painter who copies the
+		-- masterpieces she is paid to restore, in a paint-splattered white smock over a black turtleneck, with two
+		-- identical paintings on the back. Over the Captain's frame (she gives the orders), on the Reality path
+		-- (her painted copies come to life).
+		Forger = {
+			name = "The Forger",
+			title = "Queen Of Copies",
+			creature = false,
+			robot = true,
+			path = "Reality",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 195, 185 },
+				eye = { 255, 90, 120 },
+				suit = { 235, 232, 225 },
+				trim = { 215, 175, 70 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 22, -- black
+				colors = { 18, 22, 4 }, -- white, black, gold
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -3288,8 +3335,8 @@ return {
 				mats = {},
 			},
 		},
-		Marlo = {
-			name = "MARLO THE REEF KEEPER",
+		Coralie = {
+			name = "CORALIE THE REEF KEEPER",
 			anchor = "site",
 			site = "ZoneGlowReef",
 			color = { 110, 240, 200 },
@@ -3318,6 +3365,41 @@ return {
 					feet = "Sneakers",
 					visage = "Smile", -- Roblox catalog face
 					hair = "Goddess Box Braids", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Odile = {
+			name = "ODILE THE GUIDE",
+			anchor = "site",
+			site = "ZoneGallery",
+			color = { 200, 60, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The gallery needs a hero the city trusts. Come back when they know your name!",
+				villain = "Nothing on these walls for you yet. Come back when Uptown has heard of you.",
+			},
+			portrait = {
+				bg = { 110, 30, 50 },
+				skin = { 230, 190, 160 },
+				hair = { 60, 40, 30 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 2,
+				hair = 39, -- chocolate
+				colors = { 1, 18, 4 }, -- red, white, gold
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Shimmering Brown French Braids", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -12125,7 +12207,7 @@ return {
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: a third Underwater chain): The Glow Reef. Every night another patch
 		-- of the shelf's glowing coral goes dark, broken off and carried away, and the fish that live in it are
-		-- left with nowhere to hide. Marlo, who keeps the reef, has seen lights moving down there. The twist lands
+		-- left with nowhere to hide. Coralie, who keeps the reef, has seen lights moving down there. The twist lands
 		-- at step 4: the lights are robot lures, and the coral turns up in Uptown shop windows as Gill's
 		-- Glowstone Lamps. Ignatius Gill, the lamp tycoon, is stripping the reef to light the city's richest homes.
 		-- The Vigil save the divers, replant the coral and take the proof to the coast guard; the Dread Syndicate
@@ -12137,7 +12219,7 @@ return {
 			name = "The Glow Reef",
 			layer = "district",
 			district = "Underwater",
-			giver = "Marlo",
+			giver = "Coralie",
 			site = "ZoneGlowReef",
 			unlock = { story = 3, level = 15 }, -- after Act 1's third mission, past the Coral Shelf's floor
 			villain = { name = "THE ANGLER", title = "LORD OF THE LURE" },
@@ -12161,13 +12243,13 @@ return {
 				},
 			},
 			steps = {
-				-- 1. Marlo at the Glow Reef
+				-- 1. Coralie at the Glow Reef
 				{
-					hero = { kind = "talk", text = "Meet Marlo the reef keeper at the Glow Reef" },
-					villain = { kind = "talk", text = "Get Marlo the reef keeper's tip at the Glow Reef" },
+					hero = { kind = "talk", text = "Meet Coralie the reef keeper at the Glow Reef" },
+					villain = { kind = "talk", text = "Get Coralie the reef keeper's tip at the Glow Reef" },
 					lines = {
 						{
-							who = "Marlo",
+							who = "Coralie",
 							hero = "Glow coral takes a hundred years to grow. Someone's breaking it off by the crate, every night.",
 							villain = "Somebody breaks off the glow coral every night and swims it up in crates. Worth a fortune.",
 						},
@@ -12216,7 +12298,7 @@ return {
 					},
 					lines = {
 						{
-							who = "Marlo",
+							who = "Coralie",
 							hero = "Nico went down to film the lights, and now his torch is out and he's lost! Get him up!",
 							villain = "That little sub carries the orders for the coral. Catch it and see who's buying.",
 						},
@@ -12243,7 +12325,7 @@ return {
 							villain = "Every order is signed Ignatius Gill. His Glowstone Lamps are made of stolen reef!",
 						},
 						{
-							who = "Marlo",
+							who = "Coralie",
 							hero = "Glowstone Lamps? They're in every Uptown window! He's stripping my reef to light rich people's homes!",
 							villain = "Gill! Then his lamp warehouse is full of my reef, and his vault's full of the money.",
 						},
@@ -12255,7 +12337,7 @@ return {
 						kind = "hold",
 						seconds = 20,
 						radius = 12,
-						text = "Guard Marlo while she replants the broken coral",
+						text = "Guard Coralie while she replants the broken coral",
 					},
 					villain = {
 						kind = "hold",
@@ -12334,6 +12416,230 @@ return {
 							who = "angler",
 							hero = "Follow the pretty light, little hero. Closer. CLOSER. Gotcha!",
 							villain = "Thieves in MY water? I'll reel you in and mount you on the wall!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-23 (Lane B, Everything Left 54: Uptown's third district chain): The Forgeries. Thieves hit the
+		-- Halloway Gallery every week, but nothing is ever missing: every painting is still on the wall. Odile, who
+		-- guides the tours, swears the paint smells wet. The twist lands at step 4: the thieves don't take, they
+		-- swap. Celeste Moreau, the famous painter the gallery pays to restore its masterpieces, hangs her copies
+		-- and sells the real ones abroad. The Vigil save the guards, get the real paintings back and take the proof
+		-- to the city; the Dread Syndicate grab the real canvases, rob her studio and sell her buyers' list. Both
+		-- face the Forger and her painted robots in the gallery.
+		{
+			id = "Forgeries",
+			bit = 46,
+			name = "The Forgeries",
+			layer = "district",
+			district = "Uptown",
+			giver = "Odile",
+			site = "ZoneGallery",
+			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			villain = { name = "THE FORGER", title = "QUEEN OF COPIES" },
+			reward = { share = 3, title = "Art Detective" },
+			blurb = {
+				hero = "Thieves break into the Halloway Gallery every week, and yet nothing is ever missing.",
+				villain = "Robots raid an Uptown gallery every week and leave every painting. Someone knows why.",
+			},
+			lines = {
+				offer = {
+					hero = "We get robbed every week, and every painting is still on the wall. Can you work out why?",
+					villain = "Robots raid my gallery and take nothing. Nobody steals nothing. Want to find the trick?",
+				},
+				resume = {
+					hero = "The paintings are still on the walls. Let's go.",
+					villain = "Her canvases ship at dawn. Let's go.",
+				},
+				done = {
+					hero = "The real paintings are home, and they've hung your picture by the door. Thank you!",
+					villain = "Her studio's yours and her buyers are gone. Leave my walls alone now, deal?",
+				},
+			},
+			steps = {
+				-- 1. Odile at the gallery
+				{
+					hero = { kind = "talk", text = "Meet Odile the guide at the Halloway Gallery" },
+					villain = { kind = "talk", text = "Get Odile the guide's tip at the Halloway Gallery" },
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "Odile",
+							hero = "Every week the alarms go off, and every painting is still there. But the paint smells wet!",
+							villain = "Robots break in every week, and nothing's ever gone. Nobody breaks in for nothing.",
+						},
+						{
+							who = "patch",
+							hero = "The alarms are going off at the gallery right now! Robots inside!",
+							villain = "Crates marked FRAGILE are stacked at the gallery's back door. Go!",
+						},
+					},
+				},
+				-- 2. The gallery robots / the crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "SneakBot", 1 } },
+						text = "Scrap the robots sneaking through the gallery",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three crates from the gallery's back door",
+					},
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "forger",
+							text = "Careful with the frames, darlings. Nobody must ever know anything changed.",
+						},
+					},
+				},
+				-- 3. A guard on the roof / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped night guard down from the roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot carrying the shipping papers",
+					},
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "Odile",
+							hero = "Mr. Abara chased a robot up to the roof, and now the hatch has locked behind him!",
+							villain = "That bot carries the shipping papers. Catch it and see where the crates go.",
+						},
+					},
+				},
+				-- 4. The twist: the swaps
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the wet paint on three paintings",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the shipping papers to a fence in town",
+					},
+					at = "ZoneGallery",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "They're not stealing, they're SWAPPING! Every painting on the wall is a fresh copy!",
+							villain = "The crates hold the REAL paintings! Signed off by Celeste Moreau, the gallery's restorer!",
+						},
+						{
+							who = "Odile",
+							hero = "Celeste Moreau? The gallery pays her to restore the paintings! She's copying them instead!",
+							villain = "Moreau! Then her studio's full of real masterpieces, and she's selling them abroad.",
+						},
+					},
+				},
+				-- 5. Guard the gallery / hold the studio roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the gallery while Odile checks every frame",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties her studio",
+					},
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "forger",
+							hero = "Don't touch those frames! My copies are BETTER than the real thing!",
+							villain = "My studio! Do you know what one of those canvases is worth? EVERYTHING!",
+						},
+					},
+				},
+				-- 6. The night guard / the masterpieces
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the night guard who saw the crates swapped",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Steal the Forger's three real masterpieces",
+					},
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "patch",
+							hero = "A night guard saw the crates swapped and ran. He's hiding near the gallery. Find him!",
+							villain = "Her three best real paintings are hidden round the gallery. Priceless. Grab every one.",
+						},
+					},
+				},
+				-- 7. City Hall / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and the guard's word to City Hall",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to your buyer with the paintings",
+					},
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "City Hall has the real paintings back. But Moreau's in the gallery, and her copies are moving.",
+							villain = "The paintings are sold and her studio's bare. She's in the gallery, and she's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: the Forger in the gallery
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Forger",
+						hpMult = 3,
+						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop the Forger before she paints over the city",
+						villainText = "Topple the Forger and take her studio",
+					},
+					villain = "same",
+					at = "ZoneGallery",
+					lines = {
+						{
+							who = "forger",
+							hero = "Hold still, darling. I'll paint you as a hero, and hang the copy where you stood!",
+							villain = "Thieves! I'll paint you into a corner and frame you forever!",
 						},
 					},
 				},

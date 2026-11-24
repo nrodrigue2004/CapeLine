@@ -7118,6 +7118,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Forgeries: Celeste Moreau, the Forger (Uptown district chain, 2026-11-23)
+			forger = {
+				name = "THE FORGER",
+				color = { 255, 90, 120 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 50 },
+					skin = { 240, 205, 180 },
+					hair = { 25, 25, 28 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8660,6 +8674,7 @@ return {
 			["UFO Spotter"] = 53, -- side quest chain: The Crop Circles (Farmland, 2026-11-23)
 			["Fossil Finder"] = 54, -- side quest chain: The Big Dig (Old Quarry, 2026-11-23)
 			["Reef Keeper"] = 55, -- side quest chain: The Glow Reef (Underwater, 2026-11-23)
+			["Art Detective"] = 56, -- side quest chain: The Forgeries (Uptown, 2026-11-23)
 			GoldTrim = 100,
 		},
 	},
