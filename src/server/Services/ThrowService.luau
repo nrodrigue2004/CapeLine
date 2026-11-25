@@ -60,6 +60,8 @@ local EnemyService = require(script.Parent.EnemyService)
 local HeroService = require(script.Parent.HeroService)
 local VehicleService = require(script.Parent.VehicleService)
 local ImpactService = require(script.Parent.ImpactService)
+local SafehouseService = require(script.Parent.SafehouseService)
+local SiteKit = require(script.Parent.SiteKit)
 
 local ThrowService = {}
 
@@ -491,8 +493,8 @@ end
 local function grabBlock(hero: any): string?
 	if not hero.alive then
 		return "stunned"
-	elseif hero.carry then
-		return "hands"
+	elseif hero.carry or SiteKit.carrying(hero) then
+		return "hands" -- (polish pass 15: a citizen on the back too: a car went up over a rescue in progress)
 	elseif hero.traveling then
 		return "travel"
 	elseif hero.channel then
@@ -1471,6 +1473,13 @@ function ThrowService.init()
 		end
 	end)
 	HeroService.Defeated:Connect(function(hero: any)
+		if hero.carry then
+			setDown(hero)
+		end
+	end)
+	-- (polish pass 15) a server move (a mission pocket, the HQ, a fall's set-down) sets it down where the hero stood:
+	-- a car or a held street robot rode along into the pocket (and the robot, of the open world, stood there unseen)
+	SafehouseService.Moving:Connect(function(hero: any)
 		if hero.carry then
 			setDown(hero)
 		end

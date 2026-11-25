@@ -196,8 +196,15 @@ local function start(player: Player)
 		return
 	end
 	l.running = true
+	local run = MissionService.runOf(player)
 	for _, p in playersOf(l) do
-		Analytics.event(p, "taskforce_start", 1, { l.tf, #l.members })
+		if run and MissionService.runOf(p) ~= run then
+			-- (polish pass 15) a squad member who could not come (in another run or a scene, Downed, mid-flight) was
+			-- dropped with the lobby and told nothing: they wait at the board for a start that already happened
+			Net.fire("Toast", p, { id = "missionRefused", reason = "busy" })
+		else
+			Analytics.event(p, "taskforce_start", 1, { l.tf, #l.members })
+		end
 	end
 	-- the lobby closes once the run is under way (the run keeps its own members and rejoin list)
 	lobbies[l.id] = nil

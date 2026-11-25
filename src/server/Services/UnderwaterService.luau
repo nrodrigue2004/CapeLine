@@ -159,8 +159,10 @@ local function step(now: number)
 				changed = true
 				local level = DeepLayout.zoneLevel(Config, pos.X, wy - 10, pos.Z, hero.level)
 				EconomyService.reward(hero.player, "deepRescue", math.max(level, D.zoneFloor.line))
-			elseif pos.Y > Config.Story.pockets.y - 100 then
-				letGo(hero.id, now) -- went into a mission pocket
+			elseif pos.Y > Config.Story.pockets.y - 100 or hero.scene ~= nil then
+				-- went into a mission pocket (or, polish pass 15, any story scene: a mission on the map, the HQ; the
+				-- commuter rode along and could be delivered from inside the run)
+				letGo(hero.id, now)
 			end
 		end
 	end

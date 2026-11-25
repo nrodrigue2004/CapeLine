@@ -421,6 +421,12 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	if PvpClient.downed() or (CombatClient.blocked and CombatClient.blocked()) then
 		return false -- H1: no casting while blocking
 	end
+	-- (polish pass 15) not through a mission's camera beat: a key or M1 held as the fight ended kept swinging and
+	-- casting under the letterbox (the hero held still, juice and camera pushes over the shot)
+	local scene = CinemaClient.current
+	if scene and scene.owner == "mission" and scene.beat and not scene.free then
+		return false
+	end
 	local slot = slotOf(id)
 	if not slot then
 		return false

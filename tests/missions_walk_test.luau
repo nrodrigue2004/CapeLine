@@ -386,6 +386,10 @@ return function(T: any)
 				hero.pos = cf.Position
 				hero.placed = (hero.placed or 0) + 1
 			end,
+			-- (polish pass 15) a hero defeated in the pocket and sent home comes back by the way they came in
+			backHome = function(hero, pos)
+				hero.backHome = pos
+			end,
 		}
 		stubs.BeaconService = {
 			traveling = function()
@@ -400,6 +404,10 @@ return function(T: any)
 			}),
 			linkTargets = function() end,
 			unlinkTargets = function() end,
+			-- (polish pass 15) the city's boss state, sent to a member going home
+			packet = function()
+				return { state = 0, at = 321 }
+			end,
 			strikeHero = function() end,
 		}
 		stubs.BlockService = { watchBoss = function() end }
@@ -510,6 +518,7 @@ return function(T: any)
 				return {}
 			end,
 		}
+		W.Players = PlayersStub -- (polish pass 15: a test can drop a player, PlayerRemoving)
 		-- (every service's Heartbeat runs, in the order they connected)
 		local beats = {}
 		local RunStub = {
@@ -647,6 +656,8 @@ return function(T: any)
 		W.Story = load(services:FindFirstChild("StoryService"))
 		W.Mission = load(services:FindFirstChild("MissionService"))
 		W.Enemy = Enemy
+		-- (polish pass 15) the stand-ins and the loader, so a test can load a real service beside the walk's
+		W.Hero, W.stubs, W.load, W.services = Hero, stubs, load, services
 		W.profiles = {}
 		W.Story.init()
 		W.Mission.init()
