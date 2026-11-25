@@ -46,7 +46,8 @@ local function step()
 			end
 		else
 			local row = A.byNum[num]
-			if g and g.num ~= num then
+			-- (polish pass 16) or a new body: the glow stayed on the old one (gone), the new body charging unlit
+			if g and (g.num ~= num or g.hl.Adornee ~= char) then
 				stop(p)
 				g = nil
 			end

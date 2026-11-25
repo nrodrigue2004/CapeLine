@@ -67,7 +67,7 @@ end
 local GROUNDED = { ground = true, air = true, charge = true, crawl = false }
 local function canSneak(): boolean
 	local mode = MoveController.mode
-	return GROUNDED[mode] == true and not InputController.frozen
+	return GROUNDED[mode] == true and not InputController.frozen and player:GetAttribute("Downed") ~= true
 end
 
 function StealthClient.setSneak(on: boolean)
@@ -226,6 +226,8 @@ function StealthClient.init()
 		acc = 0
 		scan()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		-- (polish pass 16) Downed too (canSneak): the body stays up (1% health) on the ground, so the client kept sneaking
+		-- while the server stood the hero up; revived, the walk stayed at the sneak's speed and SNEAK lit with no quiet
 		if sneaking and (not hum or hum.Health <= 0 or not canSneak()) then
 			StealthClient.setSneak(false)
 		end

@@ -152,7 +152,11 @@ local function idleStep(now: number)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local s = story()
-	if not root or not s or busy() or HqClient.inside() then
+	-- (polish pass 16) and never while Downed or knocked out: lying still counted as idling, and Patch suggested a
+	-- mission over the Downed count
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local down = player:GetAttribute("Downed") == true or not hum or hum.Health <= 0
+	if not root or not s or busy() or HqClient.inside() or down then
 		still.since = now
 		return
 	end

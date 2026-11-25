@@ -2976,7 +2976,14 @@ end
 function MissionService.rejoin(player: Player): boolean
 	local hero = HeroService.get(player)
 	local root = hero and HeroService.rootPart(hero)
-	if not hero or not root or runs[player] or hero.scene or not hero.alive then
+	-- (polish pass 16) as any other way in (MissionRules.canJoin): never mid fast-travel flight, Downed or loading (a
+	-- rejoin mid-flight went into the pocket with the trip still running, which set them down back in the city and
+	-- took the flight's spot in the air as the way home)
+	if
+		not hero
+		or not root
+		or not MissionRules.canJoin(hero, runs[player] ~= nil, false, BeaconService.traveling(hero))
+	then
 		return false
 	end
 	for _, run in busy do
