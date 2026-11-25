@@ -278,6 +278,11 @@ local function rollDamage(
 	if eff and not pvp and eff.set ~= "Weapon" then
 		dmg *= C.powerDamage and C.powerDamage[eff.slot or "skill"] or 1
 	end
+	-- (nate 2026-11-24) a skill borrowed from another archetype hits at Abilities.crossDamage (robots and PvP alike);
+	-- only one the hero learned (a Mimic copy or a guise's move is not a borrow)
+	if eff and eff.id and (hero.ranks and (hero.ranks[eff.id] or 0) > 0) then
+		dmg *= AbilityRules.crossMult(Config, eff, hero.startSet)
+	end
 	local passive = Config.Classes[hero.classId].passive
 	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then

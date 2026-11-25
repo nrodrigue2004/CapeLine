@@ -264,6 +264,19 @@ function AbilityRules.isCross(config: any, set: string, startSet: string?): bool
 	return arch ~= nil and arch ~= AbilityRules.archetypeOf(config, main)
 end
 
+-- (nate 2026-11-24, "Borrowed skills hit at 80%") the damage multiplier on one ability for a hero: a skill learned
+-- from another archetype's path (the cross-class borrow) hits at Abilities.crossDamage; the main archetype's skills,
+-- same-archetype borrows, weapons, basics and supers at 1
+function AbilityRules.crossMult(config: any, row: any, startSet: string?): number
+	if not row or row.slot ~= "skill" or row.set == "Weapon" or not row.set then
+		return 1
+	end
+	if AbilityRules.isCross(config, row.set, startSet) then
+		return config.Abilities.crossDamage or 1
+	end
+	return 1
+end
+
 -- Skills learned from other paths (the borrow limit counts these)
 function AbilityRules.borrowed(config: any, ranks: { [string]: number }, startSet: string?): number
 	local main = startSet or config.Abilities.defaultLoadout.set

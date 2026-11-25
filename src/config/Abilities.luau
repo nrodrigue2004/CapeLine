@@ -5180,6 +5180,9 @@ return {
 	-- them, counted inside borrowMax; the basic and the super stay the main path's
 	crossLevel = 25,
 	crossMax = 2,
+	-- nate 2026-11-24 (card, option "Borrowed skills hit at 80%"): a skill borrowed from another archetype deals this
+	-- share of its normal damage (same-archetype borrows keep full damage), so a borrow gains at most about 40%
+	crossDamage = 0.8,
 	-- a free archetype or path change, once, before this level
 	pathChangeBefore = 10,
 	loadoutCap = 52, -- the four skills may total at most 52 points; the super is a fixed 20 outside it
