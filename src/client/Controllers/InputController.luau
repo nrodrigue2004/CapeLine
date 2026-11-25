@@ -821,7 +821,10 @@ function InputController.init()
 		end
 	end)
 	RunService:BindToRenderStep("CapelineAimDrag", Enum.RenderPriority.Camera.Value - 2, applyAimDrag)
-	UserInputService.WindowFocusReleased:Connect(function()
+	-- (polish pass 16) letting go of everything held: the app losing focus, and Roblox's own menu opening (Esc, the
+	-- top-left button, a pad's Start): a key or button held as it opened was let go inside the menu, where the release
+	-- may never reach us, so sprint, flight's climb, a held skill's aim or Basic's auto-fire carried on after it closed
+	local function letGo()
 		modHeld, modChord = false, false
 		table.clear(quickDown)
 		table.clear(touchHolds)
@@ -838,7 +841,9 @@ function InputController.init()
 		for action in down do
 			InputController.set(action, false)
 		end
-	end)
+	end
+	UserInputService.WindowFocusReleased:Connect(letGo)
+	GuiService.MenuOpened:Connect(letGo)
 end
 
 return InputController

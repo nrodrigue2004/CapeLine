@@ -208,6 +208,26 @@ function CameraController.blendFrom(cf: CFrame, seconds: number)
 	blendCf, blendTime, blendLeft = cf, seconds, seconds
 end
 
+-- (polish pass 16) the shots a respawn or a server move (a mission pocket, the HQ, a fast travel's landing, a fall's
+-- set-down) must not carry: a boss's entrance push or finisher orbit kept aiming at the arena from inside the pocket,
+-- a cut-in or a cutscene's blend-back framed the old spot, a landing dip or a kick from before the move played after
+-- it. The FOV punches only ease back, so they may stay.
+function CameraController.resetShots()
+	bossShot = nil
+	cutLeft = 0
+	blendLeft, blendCf = 0, nil
+	orbitLeft = 0
+	dipLeft = 0
+	kickLeft = 0
+	shakeLeft = 0
+	leanWant, leanUntil = 0, 0
+	swingPull = 0
+	lastYaw = nil
+end
+-- a root that moved this far in one frame was moved by the server (no flight goes 150 studs in a frame)
+local TELEPORT = 150
+local lastRoot: Vector3? = nil
+
 function CameraController.init()
 	-- any key, click or tap skips the super cut-in (polish pass 12: moving does not: a stick nudge, or a finger on
 	-- the move stick, Shared.TouchLayout.skipsShot)
@@ -229,6 +249,10 @@ function CameraController.init()
 		end
 	end)
 	local player = Players.LocalPlayer
+	player.CharacterAdded:Connect(function()
+		CameraController.resetShots()
+		lastRoot = nil
+	end)
 	player.CameraMaxZoomDistance = 60
 	player.CameraMinZoomDistance = 6
 	local leapGlow = 0
@@ -307,6 +331,12 @@ function CameraController.init()
 		Enum.RenderPriority.Camera.Value + 1,
 		FrameProf.wrap("CameraController", function(dt)
 			local cam = Workspace.CurrentCamera
+			local r0 = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local rp = r0 and r0.Position
+			if rp and lastRoot and (rp - lastRoot).Magnitude > TELEPORT then
+				CameraController.resetShots()
+			end
+			lastRoot = rp
 			local target = F.base
 			local mode = MoveController.mode
 			if MoveController.boosting then
