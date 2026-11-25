@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local WorldClock = require(Shared:WaitForChild("WorldClock"))
+local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
 
 local WorldClient = {}
 
@@ -99,6 +100,7 @@ local function onSpawn(p: { [string]: any })
 		state = WorldClient.ACTIVE,
 		medal = 0,
 		heroic = p.heroic == 1,
+		seenAt = now, -- (polish pass 16) the last row from the server (IncidentPlan.stale)
 	}
 	WorldClient.Changed:Fire("incidents")
 end
@@ -108,6 +110,7 @@ local function onUpdate(rows: { { number } })
 	for _, r in rows do
 		local inc = WorldClient.incidents[r[1]]
 		if inc then
+			inc.seenAt = now
 			inc.frac = r[2] / 1000
 			inc.step = r[3]
 			inc.have = r[4]
@@ -226,6 +229,22 @@ function WorldClient.skyFor(clockTime: number)
 end
 
 function WorldClient.init()
+	-- (polish pass 16) an incident the server stopped sending (its GONE row missed) leaves the screen
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			local now, dropped = os.clock(), false
+			for id, inc in WorldClient.incidents do
+				if IncidentPlan.stale(Config, inc.seenAt or 0, now) then
+					WorldClient.incidents[id] = nil
+					dropped = true
+				end
+			end
+			if dropped then
+				WorldClient.Changed:Fire("incidents")
+			end
+		end
+	end)
 	Net.listen("IncidentSpawn", onSpawn)
 	Net.listen("IncidentUpdate", onUpdate)
 	Net.listen("ContractUpdate", function(data)

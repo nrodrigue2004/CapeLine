@@ -506,4 +506,11 @@ function IncidentPlan.sideGaps(cfg: any): { string }
 	return bad
 end
 
+-- (polish pass 16) has a device's incident gone stale? The server sends each known incident's row at least every
+-- Config.Net.stateKeep s and a GONE row when it forgets it; a row missed (the GONE lost in a slot switch, a teleport
+-- or a burst) left its marker and tracker up for good. Four keep periods with no row: the device drops it.
+function IncidentPlan.stale(Config: any, seenAt: number, now: number): boolean
+	return now - seenAt > (Config.Net.stateKeep or 5) * 4
+end
+
 return IncidentPlan

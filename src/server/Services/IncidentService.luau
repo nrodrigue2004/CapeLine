@@ -1449,7 +1449,12 @@ local function send()
 				local state = if inc.ended
 					then (if inc.plan.done then STATE.done else STATE.failed)
 					else STATE.active
-				if not near and not inc.ended and pos and (pos - inc.pos).Magnitude > S.sendRadius + 150 then
+				-- (polish pass 16) or the hero no longer sees its side (a side or slot switch): its marker stayed up
+				local otherSide = not IncidentPlan.sees(inc.side, hero and hero.side)
+				if
+					not inc.ended
+					and (otherSide or (not near and pos and (pos - inc.pos).Magnitude > S.sendRadius + 150))
+				then
 					inc.known[player] = nil
 					state = STATE.gone
 				end
