@@ -380,6 +380,10 @@ return {
 			height = 60,
 			speed = 0, -- holds over the Trench and turns its head
 			turn = 45,
+			-- (polish pass 19) a hero more than `below` studs under the surface is out of its fight (BossSim.outOfReach): the
+			-- Trench under it is 240 deep and its caches sit on the floor. 60 is past its hull's keel (14 under) and a
+			-- dive's reach, so the fight round the hull is unchanged
+			below = 60,
 			-- counters (nate's playtest 2026-11-19: every boss threatens every mobility and range; BossSim): close = within
 			-- meleeR (flat) and not above its top; airborne = more than `air` up and not close; a hero further than
 			-- kiteRange (or above its top) for kiteAfter seconds draws the gap closer; nobody close for enrage.after

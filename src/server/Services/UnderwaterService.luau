@@ -153,7 +153,9 @@ local function step(now: number)
 		local carry = carriers[hero.id]
 		if carry then
 			local dx, dz = pos.X - q.x, pos.Z - q.z
-			if math.sqrt(dx * dx + dz * dz) <= q.reach and pos.Y >= wy - 2 then
+			-- (polish pass 19) at the surface is within quay.surface of the waterline (a treading swimmer's root bobs 2 to
+			-- 3.5 under it; the old 2 paid only on a bob)
+			if math.sqrt(dx * dx + dz * dz) <= q.reach and pos.Y >= wy - (q.surface or 2) then
 				carriers[hero.id] = nil
 				backAt[carry] = now + D.rescues.respawn
 				changed = true
@@ -185,6 +187,9 @@ function UnderwaterService.init()
 		-- all ten again at once, each with its pay and a 35% gear roll
 	end)
 	HeroService.Spawned:Connect(function(hero)
+		-- (polish pass 19) a new body (a slot switch, a respawn, Give Up) lets go: a hero who switched slots mid-rescue
+		-- came up at a safehouse still holding the commuter and could walk them to the quay
+		letGo(hero.id, os.clock())
 		task.defer(function()
 			if hero.player then
 				Net.fire("DeepState", hero.player, stateFor(hero, os.clock()))

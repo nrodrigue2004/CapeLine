@@ -23878,7 +23878,9 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	check = check,
 	Config = Config,
 	place = process.args[1],
-})
+});
+-- the nineteenth polish pass (2026-11-26): the underwater areas end to end; ONLY="Polish pass 19"
+(require :: any)("./polish_pass19_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

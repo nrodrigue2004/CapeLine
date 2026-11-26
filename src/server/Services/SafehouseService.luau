@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Travel = require(Shared:WaitForChild("Travel"))
+local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
@@ -299,6 +300,18 @@ local function fallPass()
 		local player = hero.player
 		local pos = player and (hero.alive or hero.downed) and HeroService.position(hero)
 		local now = os.clock()
+		-- (polish pass 19) stuck in the seabed's Terrain (Config.Deep.stuck: far under the area's floor, deeper than any
+		-- crater): set back on the floor right above, Downed or not; the fall catch below only worked under y -280
+		local up = pos
+			and not hero.traveling
+			and not hero.scene
+			and now >= (catching[hero.id] or 0)
+			and DeepLayout.stuckUnder(Config, pos.X, pos.Y, pos.Z)
+		if up and pos then
+			catching[hero.id] = now + 2
+			task.spawn(placeCharacter, hero, CFrame.new(pos.X, up, pos.Z))
+			continue
+		end
 		if
 			pos
 			and not hero.traveling
