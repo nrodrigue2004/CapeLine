@@ -46,9 +46,9 @@ return {
 	-- (polish pass 24) every PvP hit x `scale` at the fight's level (the higher hero's; { level, scale }, straight
 	-- between), then at most `hitCap` of the target's health in one hit. After passes 13 and 14 two heroes of a level
 	-- beat each other in 1.6 to 2.7 s of an opener (a super one-shot a level 30 or 40 hero); with these a fight between
-	-- two typical heroes of a level takes about 8 to 12 s (tests/polish_pass24_test.luau #0). NATE TO TUNE
+	-- two typical heroes of a level takes about 12 s (nate's card 2026-11-26: "About 12 seconds"; tests/polish_pass24_test.luau #0). NATE TO TUNE
 	damage = {
-		scale = { { 10, 0.4 }, { 15, 0.33 }, { 30, 0.2 }, { 40, 0.16 }, { 50, 0.15 } },
+		scale = { { 10, 0.285 }, { 15, 0.24 }, { 30, 0.158 }, { 40, 0.125 }, { 50, 0.117 } },
 		hitCap = 0.4,
 	},
 	setMult = 0.5, -- Epic set damage bonuses count half (they follow the Legendary perk table)

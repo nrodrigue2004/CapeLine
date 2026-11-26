@@ -120,7 +120,7 @@ return function(T: any)
 	end
 
 	test(
-		"Polish pass 24 #0: PvP time to kill: no one-shots, about 8 s at every level, level gaps an edge",
+		"Polish pass 24 #0: PvP time to kill: no one-shots, about 12 s at every level, level gaps an edge",
 		function()
 			local m = measure()
 			print(
@@ -185,16 +185,20 @@ return function(T: any)
 			for _, L in LEVELS do
 				local s = m.same[L]
 				check(
-					s.new.med >= 6 and s.new.med <= 12,
-					"level " .. L .. ": a typical fight lasts 6-12 s (" .. s.new.med .. ")"
+					s.new.med >= 10 and s.new.med <= 14,
+					"level "
+						.. L
+						.. ": a typical fight lasts about 12 s, 10-14 (nate's card 2026-11-26) ("
+						.. s.new.med
+						.. ")"
 				)
 				check(
-					s.new.lo >= 3.5,
+					s.new.lo >= 5,
 					"level " .. L .. ": no path wins in a blink (" .. s.new.los .. " " .. s.new.lo .. ")"
 				)
 				check(
-					s.new.hi <= 20,
-					"level " .. L .. ": no path needs 20 s+ (" .. s.new.his .. " " .. s.new.hi .. ")"
+					s.new.hi <= 24,
+					"level " .. L .. ": no path needs 24 s+ (" .. s.new.his .. " " .. s.new.hi .. ")"
 				)
 				check(
 					s.burstNew <= cap + 0.05,
