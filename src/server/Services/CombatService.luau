@@ -429,7 +429,10 @@ local function pvpStatus(
 			time = math.max(0.3, dur)
 		else
 			move = Vector3.new(0, K8.upSpeed * 0.3, 0)
-			HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist)
+			-- (polish pass 24) a knockup the hero's control count turns away (Config.Pvp.dr families) does not lift it
+			if HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist) <= 0 then
+				move = Vector3.zero
+			end
 		end
 		if target.player and move.Magnitude > 0.5 then
 			if kind == "knockback" then
@@ -602,7 +605,7 @@ local function drainFrom(hero: any, eff: any, dealt: number, pvp: boolean)
 	local heal =
 		DarkRules.drainHeal(dealt, eff.drain, eff.pvpDrain, eff.drainCap, hero.health, hero.maxHealth, pvp)
 	if heal > 0 then
-		HeroService.heal(hero, heal)
+		HeroService.heal(hero, heal, true) -- (polish pass 24) off the hit's dealt damage: already in PvP terms
 		HeroService.sendStatus(hero)
 	end
 end
@@ -660,6 +663,12 @@ local function pvpHit(
 		drainFrom(hero, eff, dealt, true) -- Night Siphon off a player: its smaller pvpDrain (Dark)
 	end
 	local killed = not target.alive
+	-- (polish pass 24) a PvP hit the target fully avoided (a flip's dodge, a parry, the tiny form's evade, a block or
+	-- shield that took it all) carries no knockback or crowd control, as robots' hits (EnemyService.hitLands); a pure
+	-- control move (no damage) misses a hero mid-flip. A stun used to land through a perfect dodge.
+	if not killed and ((dmg > 0 and dealt <= 0) or (dmg <= 0 and (target.dodgeUntil or 0) > os.clock())) then
+		noStatus = true
+	end
 	local pos = HeroService.position(target) or Vector3.new(cand.x, cand.y, cand.z)
 	table.insert(r.h, {
 		cand.id,

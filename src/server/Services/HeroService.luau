@@ -307,8 +307,14 @@ function HeroService.cc(hero: Hero, kind: string, duration: number, value: numbe
 		return 0
 	end
 	local now = os.clock()
-	local applied =
-		Status.apply(hero.status, kind, duration, now, { value = value, resist = resist, pvp = true })
+	local applied = Status.apply(
+		hero.status,
+		kind,
+		duration,
+		now,
+		-- (polish pass 24) Config.Pvp.dr: its window, immunity and families (a stun, a float and a knockup share one)
+		{ value = value, resist = resist, pvp = true, dr = Config.Pvp.dr }
+	)
 	if applied > 0 then
 		if kind == "stun" then
 			-- (polish pass 3) CombatService tells every device the beam stopped (its END mark)
@@ -497,7 +503,14 @@ function HeroService.sendStatus(hero: Hero)
 end
 
 -- A buff on the hero. kind: shield (value = points), mitigation, attackSpeed, power, speed, parry, resist.
+-- (polish pass 24) FlagService sets it: the share heals and shields keep on a hero in a PvP fight (the fight's
+-- Pvp.damage scale, so a heal is worth the same share of a PvP fight as its numbers give it against robots), else 1
+HeroService.pvpHealScale = nil :: ((hero: any) -> number)?
+
 function HeroService.buff(hero: Hero, kind: string, value: number, duration: number)
+	if kind == "shield" and HeroService.pvpHealScale then
+		value = math.floor(value * HeroService.pvpHealScale(hero) + 0.5)
+	end
 	Status.apply(hero.status, kind, duration, os.clock(), { value = value })
 	if kind == "speed" then
 		HeroService.applyWalkSpeed(hero)
@@ -514,9 +527,14 @@ function HeroService.buff(hero: Hero, kind: string, value: number, duration: num
 end
 
 -- Returns the health it really gave (polish pass 20: the world boss's support counts that, not the overheal)
-function HeroService.heal(hero: Hero, amount: number): number
+-- raw: (polish pass 24) a heal already in PvP terms (a drain off a PvP hit's dealt damage, Rewind's past health) skips
+-- pvpHealScale
+function HeroService.heal(hero: Hero, amount: number, raw: boolean?): number
 	if not hero.alive then
 		return 0
+	end
+	if not raw and HeroService.pvpHealScale then
+		amount *= HeroService.pvpHealScale(hero)
 	end
 	local before = hero.health
 	hero.health = math.min(hero.maxHealth, hero.health + amount)
