@@ -575,19 +575,34 @@ return function(ctx: { [string]: any })
 			)
 		end
 	)
-	test("Polish B: every side quest title is written once in Story's title bits", function()
-		-- (the missions lane caught "Showstopper" twice, 2026-11-26: a second key silently replaces the first)
+	test("Polish B: every title is written once in Story's title bits", function()
+		-- (the missions lane caught "Showstopper" twice, 2026-11-26: a second key silently replaces the first;
+		-- then "Headliner", an older non-chain title, so every key of the titles table is read, not only chains)
 		local fs = require("@lune/fs")
-		local names, bits = {}, {}
-		for line in string.gmatch(fs.readFile("src/config/Story.luau"), "[^\n]+") do
-			local key, bit = string.match(line, '^%s*%[?"?([^"%]=]-)"?%]? = (%d+), %-%- side quest chain')
+		local src = fs.readFile("src/config/Story.luau")
+		local block = string.match(src, "\n\t\ttitles = {\n(.-)\n\t\t},")
+		check(block ~= nil, "the title bits table is found")
+		local names, bits, count = {}, {}, 0
+		for line in string.gmatch(block or "", "[^\n]+") do
+			local key, bit = string.match(line, '^%s*%[?"?([^"%]=]-)"?%]? = (%d+),')
 			if key then
+				count += 1
 				check(not names[key], "title " .. key .. " written once")
 				check(not bits[bit], "bit " .. bit .. " used once (" .. key .. ")")
 				names[key], bits[bit] = true, true
 			end
 		end
+		check(count == 0 or count >= 60, count .. " title keys read")
+		local n = 0
+		for _ in Config.Story.unlocks.titles do
+			n += 1
+		end
+		check(n == count, "every key written is a key loaded (" .. n .. " loaded, " .. count .. " written)")
 		check(names["Reel Hero"] and names.Showstopper, "The Lost Reel and Showstopper keep their own titles")
+		check(
+			names.Headliner and names["Show Saver"],
+			"the Rock Concert's Show Saver and the old Headliner both stand"
+		)
 	end)
 	test(
 		"Polish B: the Stargazers' lookout stands on Radio Hill's flank, across from the kite field (EL 54)",

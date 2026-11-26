@@ -1747,6 +1747,34 @@
     34
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Remy",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    120,
+    75,
+    45
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Undertow",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    250,
+    240,
+    150
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

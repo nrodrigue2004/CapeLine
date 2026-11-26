@@ -3818,6 +3818,65 @@ def dredge():
     return s.im, p.im
 
 
+def remy():
+    """Remy of the seal rescue (The Seal Rescue, 2026-11-26): a sky-blue rescue tee under an orange life vest with
+    white reflective bands, a seal-head badge, a whistle on a cord, a white seal on the back, khaki shorts-length
+    trousers and orange boots."""
+    s, p = T(), T()
+    sky, orange = (110, 190, 240), (250, 140, 50)
+    top(s, sky, sleeve=HAND - 30)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 6, fy + 4, fx + 50, fy + 96], fill=orange)  # the life vest's two halves
+    s.d.rectangle([fx + 78, fy + 4, fx + 122, fy + 96], fill=orange)
+    for y in (fy + 40, fy + 70):  # the reflective bands
+        s.d.rectangle([fx + 6, y, fx + 50, y + 6], fill=(240, 240, 240))
+        s.d.rectangle([fx + 78, y, fx + 122, y + 6], fill=(240, 240, 240))
+    s.d.ellipse([fx + 88, fy + 12, fx + 112, fy + 34], fill=(150, 155, 165), outline=DARK)  # the seal badge
+    s.d.ellipse([fx + 94, fy + 18, fx + 98, fy + 22], fill=DARK)
+    s.d.ellipse([fx + 102, fy + 18, fx + 106, fy + 22], fill=DARK)
+    s.d.line([(fx + 54, fy), (fx + 64, fy + 44), (fx + 74, fy)], fill=(40, 40, 44), width=2)  # the whistle cord
+    s.d.rectangle([fx + 60, fy + 44, fx + 70, fy + 52], fill=(240, 200, 60), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 30, by + 34, bx + 98, by + 70], fill=(240, 240, 240), outline=DARK, width=2)  # the seal
+    s.d.ellipse([bx + 80, by + 22, bx + 108, by + 50], fill=(240, 240, 240), outline=DARK, width=2)
+    s.d.ellipse([bx + 94, by + 30, bx + 99, by + 35], fill=DARK)
+    s.d.polygon([(bx + 60, by + 66), (bx + 52, by + 80), (bx + 70, by + 74)], fill=(240, 240, 240), outline=DARK)  # a flipper
+    s.d.polygon([(bx + 32, by + 50), (bx + 18, by + 46), (bx + 22, by + 54), (bx + 18, by + 62)], fill=(240, 240, 240), outline=DARK)  # the tail flippers
+    s.d.line([(bx + 102, by + 40), (bx + 116, by + 36)], fill=DARK, width=1)  # whiskers
+    s.d.line([(bx + 102, by + 42), (bx + 116, by + 44)], fill=DARK, width=1)
+    legs(p, (200, 175, 120), HAND - 8)
+    shoes(p, orange, HAND - 8)
+    return s.im, p.im
+
+
+def undertow():
+    """Duke Undertow (The Seal Rescue's finale, 2026-11-26): a white linen blazer open over a loud sky-blue wave
+    shirt, gold sunglasses in the breast pocket, a gold wave crest across the back, white trousers and gold
+    loafers."""
+    s, p = T(), T()
+    white, sky, gold = (238, 236, 226), (90, 180, 240), (235, 195, 80)
+    top(s, white)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 34, fy), (fx + 94, fy), (fx + 74, fy + 100), (fx + 54, fy + 100)], fill=sky)  # the shirt
+    for k in range(5):  # its waves
+        y = fy + 12 + k * 18
+        s.d.arc([fx + 46, y, fx + 66, y + 12], 180, 360, fill=(240, 240, 255), width=2)
+        s.d.arc([fx + 62, y, fx + 82, y + 12], 180, 360, fill=(240, 240, 255), width=2)
+    s.d.line([(fx + 34, fy), (fx + 54, fy + 100)], fill=DARK, width=2)  # the lapel edges
+    s.d.line([(fx + 94, fy), (fx + 74, fy + 100)], fill=DARK, width=2)
+    s.d.rectangle([fx + 92, fy + 22, fx + 114, fy + 30], fill=gold, outline=DARK)  # the sunglasses
+    s.d.ellipse([fx + 92, fy + 22, fx + 102, fy + 32], fill=(40, 40, 44))
+    s.d.ellipse([fx + 104, fy + 22, fx + 114, fy + 32], fill=(40, 40, 44))
+    bx, by, _, _ = back()
+    for k in range(3):  # the gold wave crest
+        y = by + 24 + k * 18
+        s.d.arc([bx + 20, y, bx + 64, y + 30], 180, 360, fill=gold, width=5)
+        s.d.arc([bx + 64, y, bx + 108, y + 30], 180, 360, fill=gold, width=5)
+    legs(p, white, HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3899,6 +3958,8 @@ PEOPLE = {
     "Jojo": jojo, "Volume": volume,
     # The Kelp Forest (Underwater district chain, 2026-11-26): the kelp farmer and Admiral Dredge
     "Isla": isla, "Dredge": dredge,
+    # The Seal Rescue (Coast district chain, 2026-11-26): the seal rescuer and Duke Undertow
+    "Remy": remy, "Undertow": undertow,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4013,6 +4074,7 @@ PREVIEW = {
     "Luna": (K[2], (235, 205, 110), "Hero"), "Meteor": (K[1], (110, 70, 40), "Sharp"),
     "Jojo": (K[3], (190, 40, 50), "Hero"), "Volume": (K[2], (120, 80, 220), "Sharp"),
     "Isla": (K[5], (30, 25, 25), "Hero"), "Dredge": (K[3], (30, 30, 34), "Sharp"),
+    "Remy": (K[2], (120, 75, 45), "Hero"), "Undertow": (K[2], (250, 240, 150), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4027,7 +4089,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

@@ -9617,7 +9617,7 @@ return {
 			["Bee Keeper"] = 67, -- side quest chain: The Honey Heist (Farmland, 2026-11-25)
 			["Fair Scientist"] = 68, -- side quest chain: The Science Fair (Suburbs, 2026-11-26)
 			["Star Watcher"] = 69, -- side quest chain: The Stargazers (Radio Hill, 2026-11-26)
-			["Headliner"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26)
+			["Show Saver"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26; "Headliner" was bit 3's)
 			["Kelp Keeper"] = 71, -- side quest chain: The Kelp Forest (Underwater, 2026-11-26)
 			GoldTrim = 100,
 		},

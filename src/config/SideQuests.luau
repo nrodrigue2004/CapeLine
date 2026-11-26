@@ -16789,7 +16789,7 @@ return {
 			site = "ZoneQuarryStage",
 			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
 			villain = { name = "MAXX VOLUME", title = "THE PROMOTER" },
-			reward = { share = 3, title = "Headliner" },
+			reward = { share = 3, title = "Show Saver" },
 			blurb = {
 				hero = "A free concert in the Old Quarry keeps going wrong: cut cables, falling lights, rockfalls.",
 				villain = "A free quarry concert keeps going wrong, and a stadium across town sells more tickets.",
