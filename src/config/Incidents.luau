@@ -86,7 +86,7 @@ return {
 		unmask = { hp = 2 },
 	},
 	medal = { gold = 0.5, silver = 0.8 }, -- cleared within this share of the time limit
-	objectPowerLevel = true, -- object HP scales with the zone level through Power = 30 + 6 x L
+	objectPowerLevel = true, -- object HP scales with the zone level (since polish pass 22 on the `targets` curve above)
 	rescueRange = 12, -- spec: Rescue.Pick range 12
 	dropRadius = 14, -- carry a citizen into the pad's circle
 	holdRate = { first = 1, each = 0.5, max = 2 }, -- hold speed with 1, 2, 3+ heroes
