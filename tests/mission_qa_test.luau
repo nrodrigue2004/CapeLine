@@ -921,14 +921,18 @@ return function(T: any)
 		)
 	end
 
-	test(
-		"Mission QA: side quest robots and runners out of reach come back down, every chain and pick",
-		function()
-			if not T.place or not W0 then
-				return
-			end
-			local ROBOTS = { fight = true, finale = true, chase = true, photo = true }
-			for _, pick in PICKS do
+	-- (2026-11-26, Lane B: one test per mobility pick, so SHARD=k/N spreads the walk; as one test every chain
+	-- times every pick took about 9 minutes, past a shard's 900 s limit)
+	for _, pick in PICKS do
+		test(
+			"Mission QA: side quest robots and runners out of reach come back down, every chain and pick ("
+				.. pick
+				.. ")",
+			function()
+				if not T.place or not W0 then
+					return
+				end
+				local ROBOTS = { fight = true, finale = true, chase = true, photo = true }
 				local fly = pick == "flight"
 				local W, n = nil, 0
 				for _, chain in SQ.chains do
@@ -1021,8 +1025,8 @@ return function(T: any)
 					end
 				end
 			end
-		end
-	)
+		)
+	end
 
 	test(
 		"Mission QA: side quest pockets: a hero who falls out is put back, every pocket, both sides",

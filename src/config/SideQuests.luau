@@ -18292,14 +18292,14 @@ return {
 						},
 					},
 				},
-				-- 3. The puppet wagon / the lost courier
+				-- 3. The puppet van / the courier
 				{
 					hero = {
 						kind = "escort",
 						goal = 150,
 						speed = 9,
 						near = 40,
-						text = "Walk Otto's puppet wagon to the square",
+						text = "Get Otto's puppet show van to the square",
 					},
 					villain = {
 						kind = "chase",
@@ -18312,7 +18312,7 @@ return {
 					lines = {
 						{
 							who = "Otto",
-							hero = "If the theatre's haunted, we take the show to the kids! Keep the wagon safe on the way.",
+							hero = "If the theatre's haunted, we take the show to the kids! Keep the van safe on the way.",
 							villain = "That bot carries the scans of my puppets. Catch it and we'll see where it's going.",
 						},
 					},
