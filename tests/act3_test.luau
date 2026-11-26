@@ -35,7 +35,9 @@ return function(T: any)
 			local num = 12 + i
 			local m = S.missions[num]
 			check(m ~= nil and m.id == id and m.act == 3, id .. " is mission " .. num .. " in Act 3")
-			check(m ~= nil and m.minLevel == 14 + i, id .. " opens at level " .. (14 + i))
+			-- (polish pass 29) the gates after nate's levels 10 to 15 card: 15, 15, 16, 17, 18, 20 (was 15 to 20)
+			local gate = ({ 15, 15, 16, 17, 18, 20 })[i]
+			check(m ~= nil and m.minLevel == gate, id .. " opens at level " .. gate)
 			check(StoryPlan.actOf(Config, num) == 3, id .. " is in Act 3")
 			check(#m.hero == #m.villain and #m.hero >= 4, id .. ": both sides' lists, 4 steps or more")
 			local split = false
