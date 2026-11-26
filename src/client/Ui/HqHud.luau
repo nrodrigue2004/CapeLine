@@ -265,9 +265,14 @@ local function drawTraining()
 		LoadoutScreen.open()
 	end)
 	if s.bossSim then
-		row(string.format("BOSS SIM: %s HP in %d s", Kit.comma(H.bossSim.hp), H.bossSim.time), function()
-			Net.send("HqBossSim")
-		end, Kit.color.gold, true)
+		row(
+			string.format("BOSS SIM: %s HP in %d s", Kit.comma(s.bossSimHp or H.bossSim.hp), H.bossSim.time),
+			function()
+				Net.send("HqBossSim")
+			end,
+			Kit.color.gold,
+			true
+		)
 		note("Step out of the red rings")
 	else
 		note(string.format("The boss sim opens at HQ level %d", H.levels.bossSim))
