@@ -269,12 +269,8 @@ end
 
 local function tagEnemies(player: Player, r: Run, ids: { number }): { [number]: boolean }
 	local set = {}
-	local tough = IncidentPlan.squadMult(Config, robotLevel(r)) -- (polish pass 22) the level curve
+	-- (polish pass 23) robots follow every robot's one level curve from their spawn (Formulas.robotScale)
 	for _, id in ids do
-		local e = tough ~= 1 and EnemyService.get(id)
-		if e then
-			EnemyService.resize(id, math.floor(e.maxHealth * tough + 0.5))
-		end
 		set[id] = true
 		byEnemy[id] = { player = player, run = r }
 		table.insert(r.things, id)

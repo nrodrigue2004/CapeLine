@@ -68,10 +68,8 @@ return {
 	-- `hits` of Power at the zone level (30 + 6 x L): the tram and relays broke in 2 s at 25, sooner at 40. The band,
 	-- pinned by tests/polish_pass22_test.luau over the balance sim's typical builds: 8-20 s alone at 5, 15, 25, 40.
 	targets = { atLevel = 20, mult = 5 },
-	-- (polish pass 22) robots at incidents and events (and contracts) from level `from` up get the typical hero's
-	-- damage growth over their own health growth (IncidentPlan.squadMult): a robot takes about as long to beat at 40
-	-- as at 15. Was the robots' 6% a level (2.7 times from 5 to 40) against the heroes' 14 times.
-	squads = { from = 15 },
+	-- (polish pass 23) robots here follow every robot's one level curve (Formulas.robotScale, Config.Enemies.scale
+	-- .curve); polish pass 22's own `squads` row (IncidentPlan.squadMult, x1.62 at 25, x2.77 at 40) is folded into it
 	-- (polish pass 22) a lone goal robot's solo health multiplier by step kind (IncidentPlan.singleMult; kinds left
 	-- out x1). A Captain went down in about a second alone before its first rally; with x6 its rally (the raised arm, a
 	-- 0.8 s warning) plays once or twice; the street fake (half a famous fake) cracked and fell in 4 s. runner.lead: once spotted it bolts at full speed this many seconds before it eases

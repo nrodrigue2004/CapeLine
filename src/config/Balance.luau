@@ -71,6 +71,9 @@ return {
 		{ path = "Enemies.scale.hpPerLevel", min = 0.02, max = 0.25 },
 		{ path = "Enemies.scale.dmgBase", min = 5, max = 60 },
 		{ path = "Enemies.scale.dmgPerLevel", min = 1, max = 12 },
+		-- (polish pass 23) the one robot curve: where robots start following the heroes' damage, and how much of it
+		{ path = "Enemies.scale.curve.from", min = 5, max = 40, int = true },
+		{ path = "Enemies.scale.curve.follow", min = 0.5, max = 1.1 },
 		{ path = "Enemies.*.hp", rel = { 0.5, 2 }, int = true },
 		{ path = "Enemies.*.coeff", rel = { 0.5, 2 } },
 		-- the world boss: its HP and how long the city waits between bosses (seconds, shortest then longest)
