@@ -1,0 +1,110 @@
+-- Lane C (the mobile and performance lane, 2026-11-26): phone layout and performance checks for what the other lanes
+-- don't own. Every finding came from drawing the real UI headless at phone sizes (tests/uishot.luau at 667x375,
+-- 844x390 and 800x360) and reading the pictures. The list is notes/Polish Pass.md ("Lane C"); the Studio checks are
+-- notes/Tasks.md 3500+. Called from tests/run.luau:
+--   require("./lane_c_test")({ test = test, check = check, Config = Config })
+-- ONLY="Lane C" runs just these.
+
+local TouchLayout = require("../src/shared/TouchLayout")
+
+-- the safe areas tests/phone_test.luau uses (Roblox's top bar at its tallest, the notch insets)
+local PHONES = {
+	{ name = "iPhone SE", w = 667, h = 375 - 58 },
+	{ name = "iPhone 14", w = 844 - 94, h = 390 - 58 },
+	{ name = "Android 20:9", w = 800 - 64, h = 360 - 58 },
+	-- the same screens with a short top bar (tests/uishot.luau's 36 px)
+	{ name = "iPhone SE (36 px bar)", w = 667, h = 375 - 36 },
+	{ name = "iPhone 14 (36 px bar)", w = 844, h = 390 - 36 },
+}
+
+local function overlaps(a: any, b: any): boolean
+	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+end
+
+local function circleHitsBox(p: any, b: any): boolean
+	local cx = math.clamp(p.x, b.x, b.x + b.w)
+	local cy = math.clamp(p.y, b.y, b.y + b.h)
+	local dx, dy = p.x - cx, p.y - cy
+	return dx * dx + dy * dy < (p.size / 2) ^ 2 - 0.5
+end
+
+return function(T: any)
+	local test, check, Config = T.test, T.check, T.Config
+	local P = Config.Ui.phone
+
+	test(
+		"Lane C 1: a phone's world boss bar heads the tracker column, clear of every HUD part and button",
+		function()
+			for _, d in PHONES do
+				for _, left in { false, true } do
+					for _, user in { 0.8, 1, 1.3 } do
+						local o = { touch = true, leftHanded = left, user = user, boss = true }
+						local tag = string.format(
+							"%s%s at %d%%",
+							d.name,
+							if left then " left-handed" else "",
+							user * 100
+						)
+						local hb = TouchLayout.hud(Config, d.w, d.h, o)
+						check(hb.compact, tag .. ": a phone")
+						local b = hb.boss
+						check(b ~= nil, tag .. ": the boss bar has a phone box")
+						if not b then
+							continue
+						end
+						check(b.h == Config.Ui.bossBar.hCompact, tag .. ": the phone bar's height")
+						check(b.w >= 150, tag .. ": the bar is wide enough to read (" .. b.w .. ")")
+						check(
+							b.x >= 0 and b.x + b.w <= d.w and b.y >= 0 and b.y + b.h <= d.h,
+							tag .. ": on screen"
+						)
+						check(b.y >= Config.Ui.safe + P.rowCompact, tag .. ": under the top row")
+						for _, key in { "status", "wallet", "buffs", "radar", "squad" } do
+							check(not overlaps(b, (hb :: any)[key]), tag .. ": clear of the " .. key)
+						end
+						-- the radar's three text lines (clock, boss timer, boost)
+						local t = hb.radarText
+						check(
+							not overlaps(b, { x = t.x, y = t.y, w = t.w, h = 3 * t.h }),
+							tag .. ": clear of the radar lines"
+						)
+						check(hb.tracker.y >= b.y + b.h, tag .. ": the tracker's rows start under the bar")
+						check(hb.tracker.y + hb.tracker.h <= d.h, tag .. ": the tracker stays on screen")
+						local placed = TouchLayout.cluster(Config, d.w, d.h, o)
+						for id, p in placed do
+							if not TouchLayout.SLOTS[id].optional then
+								check(not circleHitsBox(p, b), tag .. ": clear of the " .. id .. " button")
+							end
+						end
+						-- without a boss the tracker keeps its old place
+						local plain = TouchLayout.hud(
+							Config,
+							d.w,
+							d.h,
+							{ touch = true, leftHanded = left, user = user }
+						)
+						check(plain.boss == nil, tag .. ": no box without a boss")
+						check(plain.tracker.y == b.y, tag .. ": the bar takes the tracker's first slot")
+					end
+				end
+			end
+			-- a tablet and a PC keep the bar in the top's free span (WorldHud.placeBoss)
+			for _, s in { { 1024, 710 }, { 1920, 1022 } } do
+				local hb = TouchLayout.hud(Config, s[1], s[2], { touch = true, boss = true })
+				check(hb.boss == nil, s[1] .. " px: the bar keeps the top span")
+			end
+		end
+	)
+
+	test("Lane C 2: the boss bar's text lines are tall enough for 10 px text", function()
+		local fs = require("@lune/fs")
+		local src = fs.readFile("src/client/Ui/WorldHud.luau")
+		check(Config.Ui.bossBar.h >= 66, "the bar is tall enough for two 15 px lines under the track")
+		local n = 0
+		for _ in string.gmatch(src, "Size = UDim2.new%(1, %-12, 0, 15%)") do
+			n += 1
+		end
+		check(n >= 2, "both lines are 15 px boxes (were 12: their text drew at 8 px)")
+		check(string.find(src, "bossCompact", 1, true) ~= nil, "a phone's bar uses its shorter words")
+	end)
+end

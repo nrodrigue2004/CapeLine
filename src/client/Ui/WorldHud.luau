@@ -50,6 +50,9 @@ local bossName: TextLabel
 local bossFill: Frame
 local bossText: TextLabel
 local bossMine: TextLabel
+local bar: Frame -- the boss's health track
+local limit: UISizeConstraint
+local bossCompact = false -- a phone's bar: shorter words (placeBoss)
 local banner: TextLabel
 local markerFolder: Folder
 local markers: { [string]: BillboardGui } = {}
@@ -527,6 +530,13 @@ local function refreshBoss()
 		local objName = OBJ_NAME[def.objectives.kind] or "generators"
 		if s.state == 2 then
 			bossText.Text = "IT'S LANDING!"
+		elseif bossCompact then
+			bossText.Text = string.format(
+				"%d%%   phase %d   %s",
+				math.ceil(math.clamp(share, 0, 1) * 100),
+				s.phase or 1,
+				Kit.time(left)
+			)
 		else
 			bossText.Text = string.format(
 				"%s / %s   phase %d   %s   %d %s up",
@@ -543,7 +553,10 @@ local function refreshBoss()
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
 		else
-			bossMine.Text = "Hit it, break its " .. objName .. ", heal or rescue to take part"
+			bossMine.Text = if bossCompact and standing > 0
+				then string.format("Break its %d %s to join", standing, objName)
+				elseif bossCompact then "Hit it to join the fight"
+				else "Hit it, break its " .. objName .. ", heal or rescue to take part"
 		end
 	else
 		bossPanel.Visible = false
@@ -796,14 +809,14 @@ function WorldHud.init()
 		Name = "Boss",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.new(0.5, 0, 0, 62),
+		Size = UDim2.new(0.5, 0, 0, U.bossBar.h),
 		BackgroundColor3 = Kit.color.night,
 		BackgroundTransparency = 0.2,
 		Visible = false,
 	})
-	local limit = Instance.new("UISizeConstraint")
-	limit.MinSize = Vector2.new(300, 62)
-	limit.MaxSize = Vector2.new(560, 62)
+	limit = Instance.new("UISizeConstraint")
+	limit.MinSize = Vector2.new(300, U.bossBar.h)
+	limit.MaxSize = Vector2.new(560, U.bossBar.h)
 	limit.Parent = bossPanel
 	bossName = Kit.label({
 		Size = UDim2.new(1, -12, 0, 18),
@@ -819,8 +832,9 @@ function WorldHud.init()
 	sticker.Position = UDim2.fromOffset(-10, -12)
 	sticker.ZIndex = 3
 	sticker.Parent = bossPanel
-	local bar = Kit.frame({
-		Size = UDim2.new(1, -12, 0, 12),
+	-- (Lane C) the two text lines are 15 px boxes (were 12: their text drew at 8 px on phones and tablets)
+	bar = Kit.frame({
+		Size = UDim2.new(1, -12, 0, 10),
 		Position = UDim2.fromOffset(6, 22),
 		BackgroundColor3 = Kit.color.ink,
 	})
@@ -837,16 +851,16 @@ function WorldHud.init()
 		tick.Parent = bar
 	end
 	bossText = Kit.label({
-		Size = UDim2.new(1, -12, 0, 12),
-		Position = UDim2.fromOffset(6, 36),
+		Size = UDim2.new(1, -12, 0, 15),
+		Position = UDim2.fromOffset(6, 35),
 		TextColor3 = Kit.color.paper,
 		Font = Kit.bodyFont,
 		maxText = 11,
 	})
 	bossText.Parent = bossPanel
 	bossMine = Kit.label({
-		Size = UDim2.new(1, -12, 0, 12),
-		Position = UDim2.fromOffset(6, 48),
+		Size = UDim2.new(1, -12, 0, 15),
+		Position = UDim2.fromOffset(6, 51),
 		TextColor3 = Kit.color.gold,
 		Font = Kit.bodyFont,
 		maxText = 11,
@@ -863,6 +877,21 @@ function WorldHud.init()
 		local a = Kit.area()
 		local hb = Kit.hudBoxes()
 		local B = U.bossBar
+		-- (Lane C mobile pass) a phone: the bar heads the tracker's column (TouchLayout.hud's boss box), taller lines
+		-- so its numbers read at 10 px or more, and shorter words (refreshBoss reads bossCompact)
+		local box = hb.boss
+		bossCompact = box ~= nil
+		if box then
+			limit.MinSize = Vector2.new(math.min(B.minW, box.w), box.h)
+			limit.MaxSize = Vector2.new(B.maxW, box.h)
+			bossPanel.AnchorPoint = Vector2.zero
+			bossPanel.Position = UDim2.fromOffset(box.x, box.y)
+			bossPanel.Size = UDim2.fromOffset(box.w, box.h)
+			banner.Position = UDim2.fromOffset(a.X / 2, B.top)
+			return
+		end
+		limit.MinSize = Vector2.new(B.minW, B.h)
+		limit.MaxSize = Vector2.new(B.maxW, B.h)
 		local lo = U.safe
 		for _, b in { hb.radar, hb.status } do
 			if b and b.y < B.top + B.h then
@@ -891,16 +920,20 @@ function WorldHud.init()
 			local cx = math.clamp(a.X / 2, lo + w / 2, hi - w / 2)
 			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
 			bossPanel.Position = UDim2.fromOffset(cx, B.top)
-			bossPanel.Size = UDim2.fromOffset(w, 62)
+			bossPanel.Size = UDim2.fromOffset(w, B.h)
 		else
 			local w = math.min(B.maxW, a.X - 2 * U.safe - 2 * lo)
 			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
 			bossPanel.Position = UDim2.fromOffset(a.X / 2, rowBottom + B.gap)
-			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), 62)
+			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), B.h)
 		end
 		banner.Position = bossPanel.Position
 	end
-	limit.MinSize = Vector2.new(U.bossBar.minW, 62)
+	limit.MinSize = Vector2.new(U.bossBar.minW, U.bossBar.h)
+	-- (Lane C) the HUD plan knows when the bar is up, so on a phone the tracker steps under it
+	bossPanel:GetPropertyChangedSignal("Visible"):Connect(function()
+		Kit.setHudOpts({ boss = bossPanel.Visible })
+	end)
 
 	banner = Kit.label({
 		Name = "BossBanner",
