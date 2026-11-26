@@ -226,6 +226,14 @@ function BossAnim.strike(a: Anim, attackId: string)
 	end
 end
 
+-- (polish pass 20) its max health changed by `k` at the same share (the crowd it follows): the hp it remembers moves
+-- with it, so the change never reads as a big hit
+function BossAnim.rebase(a: Anim, k: number)
+	if a.lastHp then
+		a.lastHp *= k
+	end
+end
+
 -- A Boss.State: a big hp drop flinches it; the phase grows the idle
 function BossAnim.state(a: Anim, hp: number?, max: number?, phase: number?)
 	a.phase = math.clamp(phase or a.phase, 1, 3)

@@ -62,7 +62,29 @@ return {
 	-- The weekly boss bounty (list-combat 2026-11-20): one boss a week (BossMath.bounty from the weekly seed)
 	-- pays its defeat reward `mult` times over plus `dust` Dust, once per hero a week. Earned only.
 	bounty = { mult = 2, dust = 60 },
-	hp = { base = 60000, perHero = 4000, atLevel = 20, range = 600 },
+	-- (polish pass 20) base + perHero x the crowd (pass 19: 60,000 + 4,000 a hero near it at the landing, so a solo
+	-- Leviathan took about 5.5 minutes and the 40-100 s band held only from about 5 heroes; the crowd was counted
+	-- before anyone got there). The band, pinned by tests/polish_pass20_test.luau #0 over BossSim with the balance
+	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
+	hp = {
+		base = 60000,
+		perHero = 4000,
+		atLevel = 20,
+		range = 600,
+		-- its health follows the heroes really fighting it (BossSim.followCrowd): a hero counts while near the fight
+		-- and it hit, healed, shielded, rescued or blocked for it within `active` s; weighted by level (`weightMin`
+		-- to `weightMax`, BossMath.fighterWeight), at most `cap`; the crowd rises `rise` heroes a second and falls
+		-- `fall`; the health moves at its share, never past `growUntil` of it (the last phase adds nothing)
+		crowd = {
+			active = 30,
+			rise = 1,
+			fall = 0.2,
+			weightMin = 0.3,
+			weightMax = 1.5,
+			cap = 30,
+			growUntil = 0.33,
+		},
+	},
 	prep = { weakenEach = 0.03, weakenMax = 0.15 },
 	phases = { 0.66, 0.33 },
 	-- (polish pass 4, 2026-11-23; nate: boss phases "pop") a phase line is a beat: the boss drops what it was winding up
@@ -110,7 +132,10 @@ return {
 		-- who fought it for less than this many seconds before leaving is paid as the floor (it paid them in full)
 		awayMin = 45,
 		rescueSupport = 400, -- a rescue during the fight counts as this much healing
-		reviveSupport = 800, -- a revive (M8)
+		reviveSupport = 800, -- a revive (M8; polish pass 20: DeathService sends it, it sent the 35% stood up with)
+		-- (polish pass 20) tanks: a boss strike a hero inside its melee reach blocks, shields, shrugs off or dodges
+		-- counts this share of what it did not take as support (BossService.absorbed)
+		absorbShare = 0.5,
 		objectiveBreak = 1000, -- breaking a cannon or generator; damage to them counts too
 		sendRate = 1,
 	},

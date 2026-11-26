@@ -142,10 +142,13 @@ local function findArenas()
 	end
 end
 
-local function ledgerOf(f: Fight, heroId: number): { damage: number, support: number, objectives: number }
+local function ledgerOf(
+	f: Fight,
+	heroId: number
+): { damage: number, support: number, objectives: number, last: number? }
 	local l = f.ledger[heroId]
 	if not l then
-		l = { damage = 0, support = 0, objectives = 0, since = os.clock() }
+		l = { damage = 0, support = 0, objectives = 0, since = os.clock(), last = os.clock() }
 		f.ledger[heroId] = l
 		local hero = HeroService.byId(heroId)
 		if hero and hero.player then
@@ -224,6 +227,7 @@ local function syncTargets(f: Fight)
 		if heroId then
 			f.lastBy = heroId
 			local l = ledgerOf(f, heroId)
+			l.last = os.clock() -- (polish pass 20) still fighting: counts toward the boss's health
 			l.damage += bossDealt
 			l.objectives += objDealt + (if broke then B.contribution.objectiveBreak else 0)
 			f.fighters[heroId] = true
@@ -285,21 +289,30 @@ local function begin()
 	local bossId = nextBoss()
 	turn += 1
 	local at = arenaOf(bossId)
-	local near, levels = 0, {}
+	local nearLevels, levels = {}, {}
 	for _, h in HeroService.all() do
 		local p = h.player and HeroService.position(h)
 		if p then
 			table.insert(levels, h.level)
-			if (p - at).Magnitude <= B.hp.range then
-				near += 1
+			if (p - at).Magnitude <= B.hp.range and h.scene == nil then
+				table.insert(nearLevels, HeroService.statLevel(h))
 			end
 		end
 	end
 	local med = if #levels > 0 then ZoneLevel.median(levels) else 1
 	local level = ZoneLevel.at(Config, at.X, at.Z, math.floor(med + 0.5), CityBuilder.world.tiles)
+	-- (polish pass 20) the heroes near it at the start, weighted by level (a new hero far below it adds a little), are
+	-- the crowd it starts from; then its health follows the ones really fighting it (BossSim.followCrowd)
+	local near = 0
+	for _, l in nearLevels do
+		near += BossMath.fighterWeight(Config, l, level)
+	end
+	near = math.clamp(near, 1, B.hp.crowd.cap)
 	local maxHp = BossMath.maxHp(Config, near, level, prepCleared)
 	local now = os.clock()
 	local sim = BossSim.new(Config, bossId, at.X, at.Y, at.Z, maxHp, level, now, rng)
+	sim.crowd = near
+	sim.prep = prepCleared
 	local book = BuildingService.book
 	if book and sim.cfg.speed > 0 then
 		sim.blocks = function(x: number, z: number, r: number)
@@ -549,13 +562,38 @@ local function newHeroHit(f: Fight, hero: any, amount: number): number
 	return BossMath.newHeroHit(Config, amount, HeroService.statLevel(hero), f.level, hero.maxHealth or 0)
 end
 
+-- (polish pass 20) tanks are credited, not just damage: a hero holding the boss's front (inside its melee reach,
+-- BossSim.isClose) who blocks, shields, shrugs off or dodges a boss strike earns contribution.absorbShare of what it
+-- did not take as support (a hit that would have been dealt in full counts nothing)
+local function frontline(f: Fight, hero: any): boolean
+	local p = HeroService.position(hero)
+	return p ~= nil and BossSim.isClose(f.sim, { id = hero.id, x = p.X, y = p.Y, z = p.Z, alive = true })
+end
+
+local function absorbed(f: Fight, hero: any, capped: number, taken: number)
+	local share = B.contribution.absorbShare or 0
+	local kept = math.min(capped, hero.maxHealth or capped) - taken
+	if share <= 0 or kept <= 0 or f.over or f.sim.state ~= "fight" then
+		return
+	end
+	local l = ledgerOf(f, hero.id)
+	l.support += kept * share
+	l.last = os.clock()
+	f.fighters[hero.id] = true
+end
+
 local function handleEvents(f: Fight)
 	for _, ev in BossSim.drain(f.sim) do
 		if ev.k == "strike" then
 			for _, hit in ev.hits do
 				local hero = HeroService.byId(hit[1])
 				if hero then
-					HeroService.damage(hero, newHeroHit(f, hero, hit[2]), { boss = true })
+					local capped = newHeroHit(f, hero, hit[2])
+					local close = hero.alive and frontline(f, hero)
+					local taken = HeroService.damage(hero, capped, { boss = true })
+					if close then
+						absorbed(f, hero, capped, taken or 0)
+					end
 					if BossService.strikeHero(hero, ev, f.sim) then
 						continue
 					end
@@ -677,7 +715,25 @@ local function stomp(f: Fight, now: number)
 	VehicleService.hit(at, r)
 end
 
+-- (polish pass 20) the heroes on the boss's list with their level, last contribution and whether they are still near
+-- the fight (not away in a pocket or the HQ): its health follows them (BossSim.followCrowd)
+local function crowdRows(f: Fight): { { level: number, last: number?, near: boolean } }
+	local rows = {}
+	for id, l in f.ledger do
+		local hero = HeroService.byId(id)
+		if hero then
+			table.insert(rows, {
+				level = HeroService.statLevel(hero),
+				last = l.last,
+				near = hero.scene == nil and inArena(f, hero),
+			})
+		end
+	end
+	return rows
+end
+
 local function stepFight(f: Fight, now: number)
+	BossSim.followCrowd(f.sim, now, crowdRows(f))
 	BossSim.step(f.sim, now, heroList())
 	stomp(f, now)
 	syncTargets(f)
@@ -700,7 +756,17 @@ local function statePacket(now: number): { [string]: any }
 				at = math.max(0, math.ceil(left)),
 			}
 		end
-		return { state = STATE.idle, at = math.max(0, math.ceil(left)), prep = IncidentService.prep }
+		local idle: { [string]: any } =
+			{ state = STATE.idle, at = math.max(0, math.ceil(left)), prep = IncidentService.prep }
+		-- (polish pass 20) from the first "rises in N minutes" alert on, the idle packet names the boss and its site, so
+		-- the alert's "tap the red diamond on the MAP" is true (the MAP drew it only from the 60 s banner) and a hero can
+		-- fast travel there before it lands
+		if left <= BossMath.alertLead(Config) then
+			local at = arenaOf(nextBoss())
+			idle.num = B.bosses[nextBoss()].num
+			idle.x, idle.y, idle.z = at.X, at.Y, at.Z
+		end
+		return idle
 	end
 	if not f then
 		return { state = STATE.idle }
@@ -826,6 +892,8 @@ local function alerts(now: number)
 					)
 				end
 			end
+			-- (polish pass 20) and the city hears where (the idle packet now carries the site: the MAP's diamond)
+			toWorld("BossState", statePacket(now))
 		end
 	end
 end
@@ -927,14 +995,18 @@ function BossService.init()
 	IncidentService.Rescued:Connect(function(hero)
 		local f = fight
 		if f and not f.over and f.sim.state == "fight" and inArena(f, hero) then
-			ledgerOf(f, hero.id).support += B.contribution.rescueSupport
+			local l = ledgerOf(f, hero.id)
+			l.support += B.contribution.rescueSupport
+			l.last = os.clock()
 			f.fighters[hero.id] = true
 		end
 	end)
 	HeroService.Supported:Connect(function(hero, points)
 		local f = fight
 		if f and not f.over and f.sim.state == "fight" and inArena(f, hero) then
-			ledgerOf(f, hero.id).support += points
+			local l = ledgerOf(f, hero.id)
+			l.support += points
+			l.last = os.clock()
 			f.fighters[hero.id] = true
 		end
 	end)

@@ -162,6 +162,9 @@ export type Sim = {
 	exposedUntil: number,
 	waves: { Wave }, -- Doctor Drizzle's flood waves rolling out
 	plinkAt: number, -- the last umbrella plink event
+	crowd: number?, -- (polish pass 20) the smoothed crowd its health follows (BossSim.followCrowd); nil: fixed health
+	prep: number?, -- (polish pass 20) the Raid prep clears its health was weakened by
+	crowdAt: number?, -- the last followCrowd step
 }
 
 local function objectHp(Config: any, hits: number, level: number): number
@@ -270,6 +273,28 @@ function BossSim.new(
 		})
 	end
 	return sim
+end
+
+-- (polish pass 20) the boss's health follows the heroes really fighting it: `rows` are the heroes near the fight with
+-- their level and last contribution (BossMath.crowdTarget); the crowd is smoothed (BossMath.crowdStep) and the health
+-- rescaled at its share (BossMath.rescale: a late joiner adds what is fair, a leaver never refills it). Only in the
+-- fight, and only for a sim given a crowd (BossService's world boss; the War-Frame and tests keep a fixed health).
+function BossSim.followCrowd(sim: Sim, now: number, rows: { { level: number, last: number?, near: boolean } })
+	local cur = sim.crowd
+	if cur == nil or sim.state ~= "fight" then
+		sim.crowdAt = now
+		return
+	end
+	local dt = math.clamp(now - (sim.crowdAt or now), 0, 1)
+	sim.crowdAt = now
+	local target = BossMath.crowdTarget(sim.Config, rows, sim.level, now)
+	local nextCrowd = BossMath.crowdStep(sim.Config, cur, target, dt)
+	if nextCrowd == cur then
+		return
+	end
+	sim.crowd = nextCrowd
+	local want = BossMath.maxHp(sim.Config, nextCrowd, sim.level, sim.prep or 0)
+	sim.hp, sim.maxHp = BossMath.rescale(sim.Config, sim.hp, sim.maxHp, want)
 end
 
 -- Where an objective is now
@@ -1203,7 +1228,9 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 	local o = sim.cfg.objectives
 	for _, ob in sim.objectives do
 		if ob.alive then
-			if o.heal then
+			-- (polish pass 20) only while someone is fighting it: a wiped or Downed crowd came back to a boss its
+			-- generators had healed up to 1.2% a second (most of a phase in a minute)
+			if o.heal and #crowd > 0 then
 				sim.hp = math.min(sim.maxHp, sim.hp + sim.maxHp * o.heal * dt)
 			end
 			if o.fire and now >= ob.nextFire and not (sim.breakUntil and now < sim.breakUntil) then

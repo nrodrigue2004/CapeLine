@@ -101,6 +101,7 @@ type Shown = {
 	lastHp: number?,
 	chunkAt: number?,
 	flashAt: number,
+	lastMax: number?, -- (polish pass 20) the max its last Boss.State had (its health follows the crowd)
 }
 local shown: Shown? = nil
 -- bosses-3: lingering zones (storm clouds, lava pools) and the Titan's rocks in the air
@@ -716,6 +717,20 @@ local function onState()
 		drawLifts(sh, s.lifts)
 	end
 	sh.state = s.state
+	-- (polish pass 20) its health follows the crowd fighting it at the same share (BossSim.followCrowd): a new max is
+	-- not a hit (a crowd leaving shrank hp and flashed it, broke chunks off and flinched it) nor a heal
+	local max = s.max
+	if type(max) == "number" and max > 0 and sh.lastMax and sh.lastMax > 0 and max ~= sh.lastMax then
+		local k = max / sh.lastMax
+		sh.lastHp = if sh.lastHp then sh.lastHp * k else nil
+		sh.chunkAt = if sh.chunkAt then sh.chunkAt * k else nil
+		if sh.anim then
+			BossAnim.rebase(sh.anim, k)
+		end
+	end
+	if type(max) == "number" then
+		sh.lastMax = max
+	end
 	if sh.anim then
 		BossAnim.state(sh.anim, s.hp, s.max, s.phase)
 		if B.bosses[s.id].umbrella then
