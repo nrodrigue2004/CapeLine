@@ -1912,3 +1912,95 @@ Checked and fine (no change):
 For pass 32 (performance, not changed here): EnemyService's height function now calls CraterService.holeFloor, which walks every live crater, on every robot height look (walks, wall and step checks, lineClear's up to 48 looks a blow); a per-tick hole list or a cell lookup would cut it. #3's held incident rows go twice a second per held incident to each player who knows it (8 numbers; about 1-2 per player at most times). FlagService.send formats its key string for every player every 0.25 s. EnemySim.lineClear per hero per area blow.
 
 For Lane B: WorldHud's tracker key for an incident includes `inc.deadline`, which every IncidentUpdate rewrites (`now + left`, a fresh float), so a tracker hidden with its X comes back on the next update of any incident (every keep-alive before, twice a second while a clock is held now); keying on the incident id instead would keep it hidden. GuideClient's cost-held move training line never expires: with the Guide radio off it waits behind the queue for good (harmless while the radio is off; said late when it is turned on).
+
+## Thirty-third pass (2026-11-26)
+
+Why: how the world and story boss fights feel and read, against pass 27's phone rule (0.45 s to react, then out of the
+painted area at a run of 20, a swim of 24), with hits through walls or from out of view, phase changes and enrage,
+anti-cheese counters, bosses after destruction, Downed heroes, targets in a crowd, and damage at levels 15, 30 and 40
+(a typical hero should take 3 to 5 big hits). No new feature, no save change (ProfileSchema untouched). Tests in
+`tests/polish_pass33_test.luau` (`ONLY="Polish pass 33"`; `BALANCE_REPORT=1` prints both tables). Studio checks
+3100-3112.
+
+Telegraph spare (warn minus the 0.45 s reaction minus the run out at 20, swim 24 for the Leviathan; only the rows that
+were short; every other row of the 114 was already at 0 or over and is unchanged):
+
+| Boss | Move | Warn before | Spare before | Warn now | Spare now |
+|---|---|---|---|---|---|
+| Rustjaw | Stomp | 1.6 | -0.10 | 1.75 | +0.05 |
+| Rustjaw | Swipe | 1.2 | -0.02 | 1.3 | +0.08 |
+| Rustjaw | Swat | 1.2 | -0.50 | 1.75 | +0.05 |
+| Rustjaw | Leap | 1.8 | -0.45 | 2.3 | +0.05 |
+| Lumen Maw | GravityPull (drag 14 to 10) | 1.6 | -0.95 | 1.6 | +0.05 |
+| Lumen Maw | SnapUp | 1.2 | -0.32 | 1.6 | +0.08 |
+| Lumen Maw | LureBeam | 1.6 | -0.10 | 1.75 | +0.05 |
+| Leviathan | Surge | 1.6 | -0.93 | 2.6 | +0.07 |
+| Leviathan | Breach | 1.2 | -0.50 | 1.75 | +0.05 |
+| Leviathan | Whirlpool (drag 10) | 1.6 | +0.05 | 1.6 | +0.48 |
+| Storm Colossus | Thunderhead | 1.2 | -0.68 | 1.9 | +0.02 |
+| Storm Colossus | Vortex | 1.6 | -0.10 | 1.75 | +0.05 |
+| Swarm Queen | FistSweep | 1.3 | -0.02 | 1.35 | +0.03 |
+| Swarm Queen | GiantStomp | 1.7 | -0.50 | 2.25 | +0.05 |
+| Swarm Queen | HiveCrush | 1.2 | -0.50 | 1.75 | +0.05 |
+| Swarm Queen | DroneChain | 1.6 | -0.10 | 1.75 | +0.05 |
+| Quarry Titan | GroundSlam | 1.7 | -0.15 | 1.9 | +0.05 |
+| Quarry Titan | Eruption | r 85, 2.0 | -1.70 | r 70, 3.0 | +0.05 |
+| Quarry Titan | MagmaGeyser | 1.2 | -0.50 | 1.75 | +0.05 |
+| Quarry Titan | BoulderLeap | 1.8 | -0.45 | 2.3 | +0.05 |
+| Doctor Drizzle | SpinCycle | 1.2 | -0.39 | 1.65 | +0.06 |
+| Doctor Drizzle | HoseLasso | 1.6 | -0.10 | 1.75 | +0.05 |
+| War-Frame | GroundSweep | 1.3 | -0.13 | 1.45 | +0.02 |
+| War-Frame | FlakBurst | 1.2 | -0.14 | 1.4 | +0.06 |
+| War-Frame | GrappleClaw | 1.6 | -0.10 | 1.75 | +0.05 |
+| HQ boss sim | slam (r 14) | ring 1.2, lands up to 0.1 late | | 1.5, lands on time | +0.35 |
+
+Big hits (an unmarked big move's hit as a share of max health; Formulas.health with Sim.gear Vitality; typical hero
+1,076 / 1,909 / 2,653):
+
+| Level | Before (20 + 4/level) typical | Now (12 + 6.5/level) frail | typical | tough | enraged | worst marked move | hero 7 levels under |
+|---|---|---|---|---|---|---|---|
+| 15 | 14.9% (7 hits) | 21% | 21% (about 5) | 15% | 27% (about 4) | 40% | 39% |
+| 30 | 14.7% | 23% | 23% | 16% | 29% | 43% | 38% |
+| 40 | 13.6% | 22% | 22% | 15% | 27% | 40% | 35% |
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | Rustjaw's Stomp and Swipe gave a phone 0.02-0.10 s too little to get out | warns 1.75 and 1.3 |
+| 2 | The 7 swat columns (Swat, SnapUp, Breach, HiveCrush, MagmaGeyser, SpinCycle, Thunderhead) warned 1.2 s for a ring a phone cannot leave in time | 1.6-1.9 s each |
+| 3 | Rustjaw's Leap and the Titan's BoulderLeap landed 0.45 s before a phone could clear the ring | 2.3 s |
+| 4 | The 5 tethers (LureBeam, Vortex, DroneChain, HoseLasso, GrappleClaw) were 0.10 s short | 1.75 s |
+| 5 | The big ring hazards (Surge for swimmers, GiantStomp, GroundSlam, Eruption at r 85) could not be outrun at all | longer warns; Eruption r 70 and 3.0 s |
+| 6 | FistSweep and the War-Frame's GroundSweep were a hair short | 1.35 and 1.45 s |
+| 7 | GravityPull's drag of 14 beat a run of 20 by too much to escape in the warning | Config.Boss.pull.drag 10 (client and server read it) |
+| 8 | The pull's drag on the device moved heroes faster than MoveGuard allowed, so the server could pull them back mid-fight | BossService grants the drag distance (drag x time + 10) on every pull warning |
+| 9 | The pull dragged Downed heroes and fliers far above the boss | WorldFx skips the Downed and anyone higher than the pull reaches |
+| 10 | A big hit was a seventh of a hero's health, so fights never threatened a hero | Config.Boss.scale 20/4 to 12/6.5 (about 5 hits, about 4 enraged); hp.perHero 82,000 to 78,000 so pass 20's solo band holds |
+| 11 | Rings, cones, lines, pulls and gusts from the boss's body hit heroes standing behind a whole building | BossSim.sheltered: a standing box at least head height on the line from the body blocks it (Config.Boss.cover.head) |
+| 12 | Circles and floor zones measured height from the street, so a hero on a roof or the quarry terrace was missed or always hit | BossSim.floorUnder: from the roof or ground under the hero |
+| 13 | Those circles were drawn on the street under a hero on a roof | warn and strike events carry `floors`; WorldFx and BossTelegraph draw on them |
+| 14 | The Lumen Maw fights in the Old Quarry but had no quarry ground | its sim gets the quarry ground like the Titan |
+| 15 | A passer-by on the edge of the arena could be aimed at over the heroes fighting | BossSim.marks: heroes who hit or helped in the last `active` seconds first, everyone if none |
+| 16 | The kite and air counters (leaps, homing shots) could fire at heroes who were not in the fight | only on fighters |
+| 17 | The boss walked toward everyone in range, passers-by too | it walks toward the fighters |
+| 18 | A burst that skipped a phase skipped its shield and summon | they fire for every phase passed |
+| 19 | PHASE, ENRAGED, IT CALMS DOWN, IT'S COMING DOWN, CORE EXPOSED and THE SWARM RE-FORMS (with sounds) showed across the whole city | only where the boss bar shows (BossRange), story and mission bosses always; the animations still play everywhere |
+| 20 | The HQ boss sim's slam ring showed 1.2 s but the slam could land up to a tick late or early | Config.Hq.bossSim.slamWarn 1.5, and it lands at the time the ring gave |
+
+Checked and kept: story bosses' scripts (every telegraph already has room; their hurt is 8-20% of max health); revives
+and the Downed (a Downed hero is not a mark or hit, as before); contribution for support and healers (BossMath scores 50% damage share, 30% support share
+for heals, shields, rescues and revives, 20% objectives, so a healer alone in support takes its full 30%; a healer is a
+"fighter" for #15 because healing sets the ledger's `last`); the Leviathan's depth limits (pass 21's); stuck bosses after
+collapses (the ground function and the walls book now match the arena; no stuck case was found in the sims).
+
+Older tests updated on purpose: M6's maxHp numbers for perHero 78,000 (83,000 solo, 785,000 for ten, prep clears
+737,900, the 15% cap 667,250), and M6's Rustjaw stomp damage now reads Config.Boss.scale (284 at level 20, was
+(20 + 4L) x 2 = 200).
+
+For pass 32 (performance, not changed here): `pick` and `marks` build new lists every 0.1 s step; `sheltered` calls
+BuildingState.boxesNear for each hit hero on every body strike; `floorUnder` runs for every high hero on circles warns
+and resolves and on floor zone ticks; heroList looks up the ledger for each hero every step; the pull grant loops every
+hero once per pull warning.
+
+For Lane B: the boss bar does not show ENRAGED, so a hero who arrives late never sees it (the bar's text and phase
+readout are Lane B's); "BOSS DEFEATED!" and "IT GOT AWAY!" still show across the whole city (WorldHud's result card,
+not the banners gated here).
