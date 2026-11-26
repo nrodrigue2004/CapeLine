@@ -53,4 +53,11 @@ function ShiftRules.regenTotal(eff: any): number
 	return #ShiftRules.regenTicks(eff) * (eff.value or 0)
 end
 
+-- (polish pass 17) a hero's hit radius for PvP hit checks on the body's form scale (Grow 2.4, Titan Form 4, the
+-- Chimera 3, Shrink 0.4): a 2.5-stud ball at a Titan's hip missed most of the drawn body, a tiny hero's was bigger
+-- than it. Clamped to a sane range.
+function ShiftRules.bodyRadius(base: number, scale: number?): number
+	return base * math.clamp(scale or 1, 0.4, 4)
+end
+
 return ShiftRules

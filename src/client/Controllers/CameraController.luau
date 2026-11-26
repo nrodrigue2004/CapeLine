@@ -101,6 +101,17 @@ function CameraController.shake(time: number, amount: number)
 	end
 end
 
+-- (polish pass 17) the character's body scale (Model:GetScale; a form scales it on the server), 1 without one
+local function bodyScale(char: Model?): number
+	if not char then
+		return 1
+	end
+	local ok, s = pcall(function()
+		return char:GetScale()
+	end)
+	return if ok and type(s) == "number" then s else 1
+end
+
 -- The super cut-in: the camera cuts to a close shot of your hero's front for CC.cutIn.time s, at most once every
 -- CC.cutIn.gap s; false when it did not (motion off, a cutscene, too soon)
 function CameraController.cutIn(): boolean
@@ -255,6 +266,21 @@ function CameraController.init()
 	end)
 	player.CameraMaxZoomDistance = 60
 	player.CameraMinZoomDistance = 6
+	-- (polish pass 17) a scaled form's body (Grow, Titan Form, the Chimera, Siege, the mech) zooms out with it, and
+	-- back to the plain range as it ends (CinemaPlan.formZoom); checked a few times a second
+	local zoomScale = 1
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			local s = bodyScale(player.Character)
+			if math.abs(s - zoomScale) > 0.01 then
+				zoomScale = s
+				local lo, hi = CinemaPlan.formZoom(Config, s)
+				player.CameraMaxZoomDistance = hi
+				player.CameraMinZoomDistance = lo
+			end
+		end
+	end)
 	local leapGlow = 0
 	MoveController.Leaped:Connect(function()
 		leapGlow = 0.6
@@ -451,10 +477,11 @@ function CameraController.init()
 				local char = Players.LocalPlayer.Character
 				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if root and cam.CameraType ~= Enum.CameraType.Scriptable then
-					local C = CC.cutIn
+					-- (polish pass 17) on the body's scale: a giant's close shot was taken from inside it
+					local dist, side, height = CinemaPlan.cutInShot(Config, bodyScale(char))
 					local rc = root.CFrame
-					local head = rc.Position + Vector3.new(0, C.height, 0)
-					local want = (rc * CFrame.new(C.side, C.height - 0.3, -C.dist)).Position
+					local head = rc.Position + Vector3.new(0, height, 0)
+					local want = (rc * CFrame.new(side, height - 0.3, -dist)).Position
 					pullFilter(char :: Instance)
 					local hit = Workspace:Raycast(head, want - head, pullParams)
 					local eye = if hit

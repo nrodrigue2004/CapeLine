@@ -1260,6 +1260,9 @@ return {
 		-- `height` up at the head, for `time` s, at most once every `gap` s; flyPull: studs the camera pulls back
 		-- flying at twice cruise (Fx.SpeedFx's streaks show the speed too)
 		cutIn = { dist = 6.5, side = 1.6, height = 1.6, time = 0.42, gap = 6 },
+		-- (polish pass 17) the follow camera's zoom range (Roblox's 6 to 60) on a scaled form's body: the nearest
+		-- zoom grows with the scale (a Titan at 4: 24) up to `maxMin`, the farthest keeps `room` past it
+		formZoom = { min = 6, max = 60, maxMin = 30, room = 40 },
 		flyPull = 5,
 		beat = {
 			heavy = { slow = 0.55, seconds = 0.12 },

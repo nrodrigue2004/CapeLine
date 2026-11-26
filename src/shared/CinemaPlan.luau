@@ -403,4 +403,21 @@ function CinemaPlan.card(Config: any, group: string, id: string): (string?, stri
 	return c.name, c.title, c.color
 end
 
+-- (polish pass 17) the follow camera's zoom range for a body at `scale` (Model:GetScale(): Grow 2.4, Titan Form 4,
+-- the Chimera 3; 1 and under: Roblox's plain 6 to 60): a giant's camera sat inside its own chest
+function CinemaPlan.formZoom(config: any, scale: number?): (number, number)
+	local Z = config.Cinema.camera.formZoom
+	local s = math.max(1, scale or 1)
+	local lo = math.min(Z.maxMin, Z.min * s)
+	return lo, math.max(Z.max, lo + Z.room)
+end
+
+-- (polish pass 17) the super cut-in's close shot on a body at `scale`: its distance, side and height grow with the
+-- body (a Titan's shot was taken from inside it); a tiny body keeps the plain shot. Returns dist, side, height.
+function CinemaPlan.cutInShot(config: any, scale: number?): (number, number, number)
+	local C = config.Cinema.camera.cutIn
+	local s = math.clamp(scale or 1, 1, 4)
+	return C.dist * s, C.side * s, C.height * s
+end
+
 return CinemaPlan

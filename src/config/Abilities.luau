@@ -5249,6 +5249,7 @@ return {
 		cooldownRate = 1.35, -- skill cooldowns run 35% faster
 		superCharge = 0.5, -- the super's cooldown is halved when used while awakened
 		superCoeff = 0.30, -- a super cast while awakened hits 30% harder
+		superRadius = 1.15, -- and reaches 15% wider (Awakening.boostSuper; the device draws the same size)
 		pvpDamage = 0.10, -- halved in PvP (M8)
 		-- the power-up form (nate 03:06Z, Everything Left 799; the look is Fx.AuraFx.form, Config.Creator.formLooks):
 		-- Awakening powers the hero up through the form's tiers, one every `formStep` s, up to the highest tier whose

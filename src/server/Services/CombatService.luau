@@ -212,7 +212,15 @@ local function candOf(id: number): any?
 	if id > PVP_BASE then
 		local h = HeroService.bySlot(id)
 		local pos = h and h.alive and HeroService.position(h)
-		return pos and { id = id, x = pos.X, y = pos.Y, z = pos.Z, r = 2.5, hero = h }
+		return pos
+			and {
+				id = id,
+				x = pos.X,
+				y = pos.Y,
+				z = pos.Z,
+				r = ShiftRules.bodyRadius(2.5, h.formScale),
+				hero = h,
+			}
 	end
 	local e = EnemyService.get(id)
 	if e and e.alive then
@@ -599,7 +607,7 @@ local function pvpHit(
 	local dmg, crit = 0, false
 	if coeff > 0 then
 		dmg, crit = rollDamage(hero, coeff, eff, true)
-		dmg = FlagService.damage(hero, target, dmg, eff.slot == "super")
+		dmg = FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true)
 	end
 	FlagService.notePvp(hero, target)
 	-- H1: the target's block (on the compressed damage), then any interrupt of its wind-up or charge
@@ -1553,6 +1561,7 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 	local pair, other = Awakening.noteSuper(Config, combos, {
 		hero = hero.id,
 		set = eff.set,
+		key = EnemyService.soloKey(hero), -- (polish pass 17) only heroes in the same phase pair (Awakening.noteSuper)
 		x = pos.X,
 		y = pos.Y,
 		z = pos.Z,
@@ -1576,8 +1585,14 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 	if partner then
 		partner.comboBonusUntil = now + A.combos.bonusTime
 	end
-	local comboEff =
-		{ coeff = pair.coeff, status = pair.status, statusDur = pair.statusDur, slow = pair.slow }
+	-- (polish pass 17) `combo`: two supers meeting count as a super on a flagged player caught in it (PvP's 60%)
+	local comboEff = {
+		coeff = pair.coeff,
+		status = pair.status,
+		statusDur = pair.statusDur,
+		slow = pair.slow,
+		combo = true,
+	}
 	hitArea(hero, comboEff, r, mid, pair.radius, pair.coeff)
 	-- (polish pass 3, 2026-11-23) two supers meeting break the block like a super does (they broke nothing at all)
 	structural({ slot = "super" }, mid, pair.radius, 1, hero)
@@ -2699,18 +2714,10 @@ function CombatService.use(
 	end
 	local awake = HeroService.awakened(hero)
 	if slot == "super" and awake then
-		local aw = A.awakening
 		-- (polish pass 3, 2026-11-23) every damage number of the super, not only `coeff` (Lightforge Mech's end blast,
-		-- the field supers' end slams were left at their plain size)
-		for _, k in AbilityRules.SCALED do
-			if type(eff[k]) == "number" then
-				eff[k] *= 1 + aw.superCoeff
-			end
-		end
-		if eff.radius then
-			eff.radius *= 1.15
-		end
-		eff.awakenedSuper = true
+		-- the field supers' end slams were left at their plain size); (polish pass 17) the same sums the casting device
+		-- draws with (Awakening.boostSuper), so its ring is the size that hits
+		Awakening.boostSuper(Config, eff, AbilityRules.SCALED)
 	end
 	if DeepLayout.underwater(Config, root.X, root.Y, root.Z) then
 		wetReaction(hero, eff)
@@ -2762,19 +2769,24 @@ function CombatService.use(
 		-- windup: others see it coming; the hit lands from where the hero is when it finishes
 		local r = record(hero, num, seq, K.WINDUP, origin, dir)
 		r.dur = eff.cast
-		-- H1: a heavy wind-up can be interrupted (BlockService.interruptHero cancels it)
-		local w = if GuardMath.heavyWindup(Config.Guard, eff)
-			then { num = num, id = row.id, untilT = now + eff.cast, full = full, cancelled = false }
-			else nil
+		-- H1: a heavy wind-up can be interrupted (BlockService.interruptHero cancels it). (polish pass 17) Every wind-up
+		-- is kept on the hero (a light one marked `light`, which a hit never interrupts), so a Downed, a Reset or a
+		-- server move cancels any of them: a light super wind-up landed from the pocket it was carried into
+		local w = {
+			num = num,
+			id = row.id,
+			untilT = now + eff.cast,
+			full = full,
+			cancelled = false,
+			light = not GuardMath.heavyWindup(Config.Guard, eff),
+		}
 		hero.windup = w
 		after(eff.cast, function()
-			if w then
-				if hero.windup == w then
-					hero.windup = nil
-				end
-				if w.cancelled then
-					return
-				end
+			if hero.windup == w then
+				hero.windup = nil
+			end
+			if w.cancelled then
+				return
 			end
 			local pos = HeroService.position(hero)
 			if hero.alive and pos and (HeroService.disabled(hero) or hero.carry or hero.traveling) then
@@ -3859,10 +3871,27 @@ function CombatService.heroDown(hero: any)
 	endChannel(hero)
 	hero.channel = nil
 	CombatService.endSweep(hero, false)
-	if hero.windup then
+	local w = hero.windup
+	if w then
 		hero.windup.cancelled = true
 		hero.windup = nil
+		-- (polish pass 17) a wind-up the Downed cut (a super going off as the hero fell) costs what an interrupt costs
+		-- (GuardMath.refund of its cooldown), not the whole cooldown; the device's sweep is told (CooldownCut)
+		local now = os.clock()
+		if now < w.untilT then
+			local keep = GuardMath.refund(Config.Guard, w.full)
+			local left = Cooldowns.left(hero.cooldowns, w.id, now)
+			if left > keep then
+				Cooldowns.reduce(hero.cooldowns, w.id, left - keep)
+				if hero.player then
+					Net.fire("CooldownCut", hero.player, w.num, left - keep)
+				end
+			end
+		end
 	end
+	-- (polish pass 17) Downed or defeated ends an Awakening (its aura, form and power stayed on the kneeling hero and
+	-- came back with the new body after a respawn)
+	HeroService.endAwakening(hero)
 	if hero.chargeAt and next(hero.chargeAt) then
 		table.clear(hero.chargeAt)
 		CombatService.chargeEnded(hero)
