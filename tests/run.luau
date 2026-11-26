@@ -4723,8 +4723,11 @@ end)
 test(
 	"M7: the War-Frame: cannons, a phase 2 shield broken by 3 back hits, drones, pillars block the laser",
 	function()
-		check(BossMath.warframeHp(Config, 20) == Config.Story.warframe.hp, "the battle form's HP at level 20")
-		check(BossMath.warframeHp(Config, 10) < Config.Story.warframe.hp, "scaled by the party's level")
+		-- (polish pass 23, updated on purpose: its anchor moved from 20 to 15, the same health at 15 and under)
+		local WF = Config.Story.warframe
+		check(BossMath.warframeHp(Config, WF.atLevel) == WF.hp, "the battle form's HP at its level")
+		check(BossMath.warframeHp(Config, 10) < WF.hp, "scaled by the party's level")
+		check(math.abs(BossMath.warframeHp(Config, 20) - 15460) < 40, "past 15 on the robots' level curve")
 		local sim = BossSim.new(Config, "NullWarFrame", 0, 0, 0, 36000, 20, 0, Rng.new(5))
 		BossSim.step(sim, 6, {})
 		check(#sim.objectives == 2, "2 shoulder cannons")

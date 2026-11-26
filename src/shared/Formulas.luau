@@ -65,10 +65,62 @@ function Formulas.damage(
 	return power * coeff * classMult * critMult * (1 - mit)
 end
 
--- Enemy HP x (1 + 0.1 x (zone level - 1))
+-- (polish pass 23) the typical hero's damage a second at a level against level 20's: Config.Boss.hp.curve (fitted by
+-- polish pass 20 to tests/balance_sim.luau Sim.typical: the 28 paths' typical builds and gear), read between its
+-- points and on past the last two. The one curve every robot, world boss and breakable target follows
+-- (BossMath.hpScale, IncidentPlan.targetHp, Formulas.robotScale). nil when the config has no curve.
+function Formulas.heroCurve(config: any, level: number): number?
+	local hp = config.Boss and config.Boss.hp
+	local curve = hp and hp.curve
+	if not curve or #curve < 2 then
+		return nil
+	end
+	local L = math.max(1, level)
+	local n = #curve
+	local i = 1
+	while i < n - 1 and L > curve[i + 1][1] do
+		i += 1
+	end
+	local a, c = curve[i], curve[i + 1]
+	local f = (L - a[1]) / (c[1] - a[1])
+	if L < a[1] then
+		f = 0
+	end
+	return math.max(0.01, a[2] + (c[2] - a[2]) * f)
+end
+
+-- (polish pass 23) a level scale on the one robot curve: 1 + perLevel x (L - 1) up to Enemies.scale.curve.from (15);
+-- past it the typical hero's damage growth (Formulas.heroCurve) raised to curve.follow (0.9). Without a curve row, the
+-- straight line. Robots use perLevel = Enemies.scale.hpPerLevel (Formulas.robotScale); the War-Frame its own 10%.
+function Formulas.curveScale(config: any, level: number, perLevel: number): number
+	local function linear(L: number): number
+		return 1 + perLevel * (L - 1)
+	end
+	local c = config.Enemies.scale.curve
+	if not c or level <= c.from then
+		return linear(level)
+	end
+	local at, from = Formulas.heroCurve(config, level), Formulas.heroCurve(config, c.from)
+	if not at or not from then
+		return linear(level)
+	end
+	return linear(c.from) * math.max(1, at / from) ^ (c.follow or 1)
+end
+
+-- (polish pass 23) every robot's health multiplier at a level: the old 6% a level, 1 + hpPerLevel x (L - 1), up to
+-- scale.curve.from (15); past it the typical hero's damage growth raised to scale.curve.follow (0.9), so a robot of the
+-- hero's level takes about as long to beat at 40 as at 15 (a little less: the heroes keep a tenth of their growth as
+-- felt progress). Was 6% a level everywhere (2.7 times from 5 to 40) while the typical hero's damage grows 14 times:
+-- street, story and side quest robots melted past 20 (a Burglar Bot 0.42 s at 15, 0.15 s at 40). Folds polish pass
+-- 22's incident, event and contract multiplier (IncidentPlan.squadMult) into the one curve.
+function Formulas.robotScale(config: any, level: number): number
+	return Formulas.curveScale(config, level, config.Enemies.scale.hpPerLevel)
+end
+
+-- Enemy HP x the level scale (Formulas.robotScale: 6% a level to 15, then the heroes' damage curve)
 function Formulas.enemyHealth(config: any, kind: string, zoneLevel: number): number
 	local e = config.Enemies[kind]
-	return math.floor(e.hp * (1 + config.Enemies.scale.hpPerLevel * (zoneLevel - 1)) + 0.5)
+	return math.floor(e.hp * Formulas.robotScale(config, zoneLevel) + 0.5)
 end
 
 -- Enemy damage = (20 + 4 x level) x coeff

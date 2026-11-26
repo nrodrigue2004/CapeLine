@@ -3,6 +3,8 @@
 -- HP at the start, the phase from the HP share, the schedule, contribution scores, reward tiers and the
 -- reward list. BossSim runs the fight itself; BossService wires both to the game.
 
+local Formulas = if script then require(script.Parent.Formulas) else (require :: any)("./Formulas")
+
 local BossMath = {}
 
 -- (1 + 0.1 x (L - 1)): the same level scale robots use
@@ -17,23 +19,12 @@ end
 -- scale grew 3.5 times from level 5 to 40 while a typical hero's damage grew 14 times: a solo boss took 190 s at 5
 -- and 39 s at 40.
 function BossMath.hpScale(Config: any, level: number): number
-	local b = Config.Boss
-	local curve = b.hp.curve
-	if not curve or #curve < 2 then
-		return levelScale(Config, level) / levelScale(Config, b.hp.atLevel)
+	-- (polish pass 23) the curve is read in one place, Formulas.heroCurve, which the robots follow too
+	local at = Formulas.heroCurve(Config, level)
+	if not at then
+		return levelScale(Config, level) / levelScale(Config, Config.Boss.hp.atLevel)
 	end
-	local L = math.max(1, level)
-	local n = #curve
-	local i = 1
-	while i < n - 1 and L > curve[i + 1][1] do
-		i += 1
-	end
-	local a, c = curve[i], curve[i + 1]
-	local f = (L - a[1]) / (c[1] - a[1])
-	if L < a[1] then
-		f = 0
-	end
-	return math.max(0.01, a[2] + (c[2] - a[2]) * f)
+	return at
 end
 
 -- Max HP: (base + perHero per hero) at level 20, scaled to the median level (BossMath.hpScale), minus the Raid prep
@@ -121,10 +112,14 @@ function BossMath.objectiveHp(Config: any, baseHp: number, crowd: number): numbe
 	return math.floor(baseHp * (1 + per * (n - 1)) + 0.5)
 end
 
--- The War-Frame (mission 6): Config.Story.warframe.hp at level 20, scaled by the party's median level like any robot
+-- The War-Frame (mission 6): Config.Story.warframe.hp at its atLevel, scaled by the party's median level like any robot:
+-- its own 10% a level (Boss.scale) up to the robots' curve start, then the robots' one curve (Formulas.curveScale,
+-- polish pass 23; was 10% a level at every level: a level 40 replay fell in a third of level 8's time)
 function BossMath.warframeHp(Config: any, partyLevel: number): number
 	local w = Config.Story.warframe
-	return math.floor(w.hp * levelScale(Config, partyLevel) / levelScale(Config, w.atLevel) + 0.5)
+	local per = (Config.Boss.scale or Config.Enemies.scale).hpPerLevel
+	local at = Formulas.curveScale(Config, partyLevel, per) / Formulas.curveScale(Config, w.atLevel, per)
+	return math.floor(w.hp * at + 0.5)
 end
 
 -- Phase 1 above 66%, 2 above 33%, then 3

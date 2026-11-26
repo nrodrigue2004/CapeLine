@@ -465,21 +465,6 @@ function IncidentPlan.targetHp(Config: any, tcfg: any, hits: number, level: numb
 	return math.max(1, math.floor(hits * (t.mult or 1) * power * BossMath.hpScale(Config, level) + 0.5))
 end
 
--- (polish pass 22) a robot's health multiplier at an incident or event (Config.Incidents.squads): from squads.from
--- up, the typical hero's damage growth over the robots' own health growth (1 + hpPerLevel x (L - 1)), so a robot
--- takes about as long to beat at 40 as at `from`; never under 1 (lower levels as they were). Was: the robots'
--- health grew 2.7 times from 5 to 40 while the typical hero's damage grew 14 times, and squads melted.
-function IncidentPlan.squadMult(Config: any, level: number): number
-	local q = Config.Incidents.squads
-	if not q or level <= q.from then
-		return 1
-	end
-	local per = Config.Enemies.scale.hpPerLevel
-	local robots = (1 + per * (level - 1)) / (1 + per * (q.from - 1))
-	local heroes = BossMath.hpScale(Config, level) / BossMath.hpScale(Config, q.from)
-	return math.max(1, math.min(q.max or math.huge, heroes / robots))
-end
-
 -- (polish pass 22) the step goal robots that stand alone (Config.Incidents.single): a leader, the hidden Mimic, the
 -- tow's Grappler, the runner, the convoy's medics, the barrage's Bombers, the costumed fake. Their solo health
 -- multiplier (1 when the kind has none) and whether a crowd at the step grows it (crowd.single a hero past the

@@ -426,15 +426,6 @@ local function robotLevel(inc: Live): number
 	return HeroicRules.robotLevel(Config, inc.plan.level, inc.plan.heroic)
 end
 
--- (polish pass 22) a robot put out for the incident on the level curve (IncidentPlan.squadMult)
-local function tough(inc: Live, id: number)
-	local e = EnemyService.get(id)
-	local mult = IncidentPlan.squadMult(Config, robotLevel(inc))
-	if e and mult ~= 1 then
-		EnemyService.resize(id, math.floor(e.maxHealth * mult + 0.5))
-	end
-end
-
 -- (polish pass 22) a lone goal robot of a step `kind`: its kind's solo health (Config.Incidents.single) and its
 -- one-hero max kept, which a crowd at the step grows (stepCrowd, crowd.single)
 local function lone(inc: Live, id: number, kind: string)
@@ -462,7 +453,6 @@ local function squad(
 ): { number }
 	local ids = SiteKit.squad(rows, at, robotLevel(inc), inc.id, ring)
 	for _, id in ids do
-		tough(inc, id)
 		if target and single then
 			lone(inc, id, single)
 		end
@@ -552,7 +542,6 @@ local function spawnFake(inc: Live, row: any, at: Vector3): boolean
 		return false
 	end
 	EnemyService.tune(id, { hpMult = row.hpMult, dmgMult = row.dmgMult })
-	tough(inc, id)
 	lone(inc, id, "unmask")
 	inc.enemies[id] = true
 	byEnemy[id] = inc.id
@@ -752,7 +741,6 @@ local function startStep(inc: Live)
 			local at = along(path, -(i - 1) * IC.convoyGap)
 			local id = EnemyService.spawnAt(spec.kind, at, robotLevel(inc), inc.id, true)
 			if id then
-				tough(inc, id)
 				lone(inc, id, "convoy")
 				inc.enemies[id] = true
 				inc.targets[id] = true
@@ -954,7 +942,6 @@ local function startStep(inc: Live)
 		local id =
 			EnemyService.spawnAt(row.enemy, Vector3.new(p0[1], p0[2], p0[3]), robotLevel(inc), inc.id, true)
 		if id then
-			tough(inc, id)
 			lone(inc, id, "runner")
 			inc.enemies[id] = true
 			inc.targets[id] = true

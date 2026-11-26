@@ -10,6 +10,8 @@
 -- * orbitAt: the finisher's orbit round the boss
 -- * soloSeconds: how long one hero takes a mission boss at its mission's level (the damage-sponge check)
 
+local Formulas = if script then require(script.Parent.Formulas) else (require :: any)("./Formulas")
+
 local BossCinema = {}
 
 local function C(Config: any): any
@@ -159,7 +161,7 @@ function BossCinema.soloSeconds(
 	fake: boolean
 ): number
 	local def = Config.Enemies[enemy]
-	local hp = def.hp * (1 + Config.Enemies.scale.hpPerLevel * (level - 1)) * hpMult
+	local hp = def.hp * Formulas.robotScale(Config, level) * hpMult -- (polish pass 23) every robot's one level curve
 	if fake then
 		hp *= 1 - Config.Enemies.fakes.crack
 	end

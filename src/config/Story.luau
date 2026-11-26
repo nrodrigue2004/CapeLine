@@ -9548,8 +9548,10 @@ return {
 	warframe = {
 		-- missions lane (nate 2026-11-20: "Bulwark big phase too tanky"): 36,000 -> 13,500, about 7,900 HP for
 		-- a level 8 solo hero (60-90 s of hitting plus the shield and pillar phases; Decisions.md)
-		hp = 13500,
-		atLevel = 20,
+		-- (polish pass 23) 13,500 at level 20 on 10% a level -> 11,172 at 15 (the same health at 15 and under: about
+		-- 7,900 at 8); past 15 it follows the robots' one level curve (BossMath.warframeHp, Formulas.curveScale)
+		hp = 11172,
+		atLevel = 15,
 		summon = { "SparkDrone", 6 }, -- when phase 2 starts
 		shieldHits = 3, -- hits on the back weak point that break the phase 2 shield
 		pillars = { { -70, -40 }, { 70, -40 }, { -70, 50 }, { 70, 50 }, { 0, -100 }, { 0, 110 } }, -- x, z from the centre

@@ -55,7 +55,13 @@ return {
 	-- the superhero pass (nate 2026-11-23: "i still take so much damage from nothing ... Im a superhero", "one bot can
 	-- kill me"): robot damage halved (20 + 4 x L -> 10 + 2 x L) and their health grows slower with the zone (10% -> 6% a
 	-- level), so regular robots melt and a hero trades hits and wins easily
-	scale = { hpPerLevel = 0.06, dmgBase = 10, dmgPerLevel = 2 },
+	-- (polish pass 23) one robot toughness curve for the whole game (Formulas.robotScale): 6% a level up to
+	-- curve.from, then the typical hero's damage growth (Config.Boss.hp.curve, the curve world bosses and breakables
+	-- follow) to the power curve.follow, so a robot of the hero's level takes about as long to beat at 40 as at 15
+	-- (follow < 1: the heroes keep a little of their growth as felt progress). Was 6% a level everywhere while the
+	-- typical hero's damage grows 14 times from 5 to 40; polish pass 22 had put only incident, event and contract
+	-- robots on the curve (IncidentPlan.squadMult, folded in here). Pinned by tests/polish_pass23_test.luau.
+	scale = { hpPerLevel = 0.06, dmgBase = 10, dmgPerLevel = 2, curve = { from = 15, follow = 0.9 } },
 	SparkDrone = {
 		typeId = 1,
 		name = "Crane Trooper", -- a jet-boot android (was "Spark Trooper" before nate's lore; id SparkDrone kept so saves and data stay put)
