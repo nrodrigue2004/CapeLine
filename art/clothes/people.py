@@ -3515,6 +3515,68 @@ def gritt():
     return s.im, p.im
 
 
+def abe():
+    """Old Abe the beekeeper (The Honey Heist, 2026-11-25): a white beekeeper's jacket with olive patch pockets, a
+    smoker can and a honey dipper on the front, a big honeycomb with a bee on the back, olive work trousers and
+    tall boots."""
+    s, p = T(), T()
+    white, olive, honey = (240, 238, 228), (110, 120, 70), (240, 180, 40)
+    top(s, white)
+    fx, fy, _, _ = front()
+    for x0 in (fx + 10, fx + 80):  # the patch pockets
+        s.d.rectangle([x0, fy + 60, x0 + 38, fy + 92], fill=olive, outline=DARK)
+    s.d.line([(fx + 64, fy), (fx + 64, fy + 102)], fill=(180, 178, 170), width=2)  # the zip
+    s.d.rectangle([fx + 16, fy + 18, fx + 36, fy + 46], fill=(170, 175, 185), outline=DARK)  # the smoker
+    s.d.polygon([(fx + 18, fy + 18), (fx + 26, fy + 8), (fx + 34, fy + 18)], fill=(130, 135, 145), outline=DARK)
+    s.d.line([(fx + 98, fy + 14), (fx + 98, fy + 44)], fill=(150, 100, 50), width=3)  # the honey dipper
+    for k in range(3):
+        s.d.ellipse([fx + 92, fy + 40 + k * 5, fx + 104, fy + 46 + k * 5], fill=honey, outline=DARK)
+    bx, by, _, _ = back()
+    for r in range(3):  # the honeycomb
+        for c in range(4 - r % 2):
+            cx = bx + 30 + c * 22 + (11 if r % 2 else 0)
+            cy = by + 30 + r * 19
+            pts = [(cx + 11 * math.cos(a * math.pi / 3 + math.pi / 6), cy + 11 * math.sin(a * math.pi / 3 + math.pi / 6)) for a in range(6)]
+            s.d.polygon(pts, fill=honey, outline=(150, 100, 20))
+    bxx, byy = bx + 64, by + 92  # the bee
+    s.d.ellipse([bxx - 12, byy - 7, bxx + 12, byy + 7], fill=honey, outline=DARK)
+    for k in (-4, 4):
+        s.d.line([(bxx + k, byy - 7), (bxx + k, byy + 7)], fill=DARK, width=3)
+    s.d.ellipse([bxx - 8, byy - 16, bxx + 2, byy - 6], fill=(220, 240, 255), outline=DARK)
+    legs(p, olive, HAND - 8)
+    p.limbs((60, 50, 40), HAND - 40, HAND - 8)  # the tall boots
+    shoes(p, (60, 50, 40), HAND - 8)
+    return s.im, p.im
+
+
+def buzz():
+    """Baroness Buzz (The Honey Heist's finale, 2026-11-25): a yellow-and-black striped ball gown bodice, a white
+    honeycomb collar, a gold crown crest with a BuzzCo B, clear bee wings over the back, black skirts and gold
+    heels."""
+    s, p = T(), T()
+    yellow, black, gold = (245, 200, 50), (30, 30, 30), (215, 175, 70)
+    top(s, yellow)
+    fx, fy, _, _ = front()
+    for k in range(18, 92, 20):  # the stripes
+        s.d.rectangle([fx, fy + k, fx + 128, fy + k + 10], fill=black)
+    for k in range(6):  # the honeycomb collar
+        cx = fx + 24 + k * 16
+        pts = [(cx + 7 * math.cos(a * math.pi / 3), fy + 8 + 7 * math.sin(a * math.pi / 3)) for a in range(6)]
+        s.d.polygon(pts, fill=WHITE, outline=DARK)
+    cx, cy = fx + 64, fy + 44  # the crown crest
+    s.d.polygon([(cx - 14, cy + 8), (cx - 14, cy - 6), (cx - 7, cy + 1), (cx, cy - 10), (cx + 7, cy + 1), (cx + 14, cy - 6), (cx + 14, cy + 8)], fill=gold, outline=DARK)
+    bx, by, _, _ = back()
+    for k in range(18, 92, 20):
+        s.d.rectangle([bx, by + k, bx + 128, by + k + 10], fill=black)
+    for side in (-1, 1):  # the wings
+        x = bx + 64 + side * 30
+        s.d.ellipse([x - 26, by + 10, x + 26, by + 58], fill=(215, 235, 250), outline=DARK, width=2)
+        s.d.ellipse([x - 20, by + 52, x + 20, by + 88], fill=(215, 235, 250), outline=DARK, width=2)
+    legs(p, black, HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3586,6 +3648,8 @@ PEOPLE = {
     "Benji": benji, "Critic": critic,
     # The Sandcastle Contest (Coast district chain, 2026-11-24): the sand sculptor and Sir Sandford Gritt
     "Kai": kai, "Gritt": gritt,
+    # The Honey Heist (Farmland district chain, 2026-11-25): the beekeeper and Baroness Buzz
+    "Abe": abe, "Buzz": buzz,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3695,6 +3759,7 @@ PREVIEW = {
     "Ana": (K[3], (180, 150, 220), "Hero"), "Barnacle": (K[2], (110, 70, 40), "Sharp"),
     "Benji": (K[4], (40, 30, 25), "Hero"), "Critic": (K[1], (30, 30, 35), "Sharp"),
     "Kai": (K[2], (230, 200, 120), "Hero"), "Gritt": (K[3], (230, 200, 120), "Sharp"),
+    "Abe": (K[3], (235, 235, 230), "Hero"), "Buzz": (K[2], (240, 230, 200), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3709,7 +3774,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

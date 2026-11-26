@@ -7769,6 +7769,126 @@
     "title": "Ten-Time Champion"
   },
   {
+    "bit": 117,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        30,
+        30,
+        30
+      ],
+      [
+        250,
+        210,
+        60
+      ],
+      [
+        255,
+        230,
+        120
+      ]
+    ],
+    "dress": "Buzz",
+    "dressBody": {
+      "eye": [
+        255,
+        230,
+        120
+      ],
+      "metal": [
+        230,
+        190,
+        60
+      ],
+      "suit": [
+        30,
+        30,
+        30
+      ],
+      "trim": [
+        250,
+        210,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Buzz",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        4,
+        22,
+        18
+      ],
+      "gender": 2,
+      "hair": 5,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Platinum Blonde Bundles",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Happy D"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Baroness Buzz",
+    "person": "Buzz",
+    "rgb": [
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Queen Of BuzzCo Candy"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

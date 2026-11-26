@@ -554,6 +554,13 @@ return {
 			phase = 1,
 			blurb = "A sandcastle champion whose robot crabs flatten every rival's castle.",
 		},
+		{
+			id = "Buzz",
+			bit = 117,
+			chain = "HoneyHeist",
+			phase = 1,
+			blurb = "A candy baroness whose drones steal a farm's beehives for her fake honey.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -723,6 +730,7 @@ return {
 			Barnacle = 136989832183724,
 			Critic = 85635165302705,
 			Gritt = 113214240242239,
+			Buzz = 81662284358128,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

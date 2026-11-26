@@ -7798,6 +7798,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Honey Heist: Bettina Buzz, Baroness Buzz (Farmland district chain, 2026-11-25)
+			buzz = {
+				name = "BARONESS BUZZ",
+				color = { 250, 210, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 50, 20 },
+					skin = { 240, 205, 180 },
+					hair = { 240, 230, 200 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9542,8 +9556,9 @@ return {
 			["Ghost Hunter"] = 62, -- side quest chain: The Hollow Ghost (Suburbs, 2026-11-24)
 			["Rock Steady"] = 63, -- side quest chain: The Crystal Vein (Old Quarry, 2026-11-24)
 			["Whale Friend"] = 64, -- side quest chain: The Whale Song (Underwater, 2026-11-24)
-			["Showstopper"] = 65, -- side quest chain: The Lost Reel (Old Town, 2026-11-24)
+			["Reel Hero"] = 65, -- side quest chain: The Lost Reel (Old Town, 2026-11-24)
 			["Sand Master"] = 66, -- side quest chain: The Sandcastle Contest (Coast, 2026-11-24)
+			["Bee Keeper"] = 67, -- side quest chain: The Honey Heist (Farmland, 2026-11-25)
 			GoldTrim = 100,
 		},
 	},

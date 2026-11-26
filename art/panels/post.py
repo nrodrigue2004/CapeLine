@@ -180,10 +180,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ids = json.load(open(IDS_PATH)) if os.path.isfile(IDS_PATH) else {}
     sheet_cache = {}
-    for si in range(8):
-        path = os.path.join(OUT, "Portraits_%d.png" % (si + 1))
-        if os.path.isfile(path):
-            sheet_cache[si] = Image.open(path).convert("RGB")
+    si = 0  # every exported sheet (a ninth came with the 130th portrait, 2026-11-24)
+    while os.path.isfile(os.path.join(OUT, "Portraits_%d.png" % (si + 1))):
+        sheet_cache[si] = Image.open(os.path.join(OUT, "Portraits_%d.png" % (si + 1))).convert("RGB")
+        si += 1
     kept = 0
     # portraits
     rows = CAST["portraits"]
