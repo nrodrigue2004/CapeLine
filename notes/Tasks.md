@@ -4261,3 +4261,4 @@ Polish pass 20 (2026-11-26, the world boss loop end to end: its health against t
 - [ ] 2462. Everyone in the prologue, creator, HQ or a mission pocket when the boss is due: it waits until someone is out in the city.
 - [ ] 2463. Phone 1,500+ studs from a boss fight: no frame drops when it attacks (no telegraphs or strike effects built there); near it everything shows.
 - [ ] 2464. Swarm Queen and Doctor Drizzle boss bars read "nodes up" and "rods up" (not generators).
+- [ ] 2465. Swarm Queen alone at your level: each node breaks in 6 hits, the crashed core stays open 22 s, the fight runs about 2 minutes; with a crowd about 1 to 1.5 minutes.

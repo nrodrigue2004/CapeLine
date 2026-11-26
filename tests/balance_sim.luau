@@ -1533,6 +1533,26 @@ function Sim.table(Config: any, levels: { number }?): any
 	return out
 end
 
+-- (polish pass 20) the typical hero at a level: the median single-target damage a second and max health over every
+-- power path, typical gear and build (cached). The world bosses' health curve (Config.Boss.hp.curve) is this damage
+-- against level 20's; the boss fight sims (polish pass 20 #0, the boss counters, bosses-3, the boss fights pass) hit
+-- with it.
+local typicalCache: { [number]: { number } } = {}
+function Sim.typical(Config: any, level: number): (number, number)
+	local c = typicalCache[level]
+	if not c then
+		local dps, hp = {}, {}
+		for _, set in Config.Abilities.sets do
+			local hero = Sim.hero(Config, set, level)
+			table.insert(dps, (Sim.bestDamage(Config, hero, false)))
+			table.insert(hp, hero.maxHealth)
+		end
+		c = { Sim.median(dps), Sim.median(hp) }
+		typicalCache[level] = c
+	end
+	return c[1], c[2]
+end
+
 function Sim.median(list: { number }): number
 	local s = table.clone(list)
 	table.sort(s)

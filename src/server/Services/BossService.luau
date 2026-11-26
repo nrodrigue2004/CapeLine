@@ -148,7 +148,8 @@ local function ledgerOf(
 ): { damage: number, support: number, objectives: number, last: number? }
 	local l = f.ledger[heroId]
 	if not l then
-		l = { damage = 0, support = 0, objectives = 0, since = os.clock(), last = os.clock() }
+		l = { damage = 0, support = 0, objectives = 0, since = os.clock() }
+		l.last = l.since -- (polish pass 20) its last contribution (BossMath.crowdTarget)
 		f.ledger[heroId] = l
 		local hero = HeroService.byId(heroId)
 		if hero and hero.player then

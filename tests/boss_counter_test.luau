@@ -326,6 +326,9 @@ return function(T: any)
 		return c
 	end
 
+	-- (polish pass 20) a world boss's heroes hit 80% of the time at the typical hero's damage, as the boss time band's
+	-- sim (tests/polish_pass20_test.luau) has them
+	local TYPICAL = require("./balance_sim").typical(Config, LEVEL) * 0.8
 	local function fight(id: string, style: string, bare: boolean?): { [string]: any }
 		local def = B.bosses[id]
 		-- (a mission boss's party of 4 gets the mission's own party scaling, as MissionService gives it)
@@ -334,7 +337,7 @@ return function(T: any)
 				Config.Sidekick,
 				4
 			)
-			else BossMath.maxHp(Config, 4, LEVEL, 0)
+			else BossMath.maxHp(Config, 4, LEVEL, 0, id)
 		local rng = Rng.new(Rng.hash(#id, #style))
 		local sim = BossSim.new(Config, id, 0, 0, 0, maxHp, LEVEL, 0, Rng.new(19))
 		if bare then
@@ -343,8 +346,11 @@ return function(T: any)
 		BossSim.step(sim, 6, {})
 		local stopAt = 6 + B.schedule.lifespan -- the War-Frame never retreats: judge it on the same 8 minutes
 		local hpMax = Formulas.health(Config, LEVEL, 0, Config.Classes.default)
-		local power = Config.Stats.power.base + Config.Stats.power.perLevel * LEVEL
-		local dps = power * (if style == "melee" then 1.25 else 1.0)
+		-- (polish pass 20) the typical hero's damage a second at the level (tests/balance_sim.luau), as the world bosses'
+		-- health is now tuned to it (it was Power a second, a seventh of it)
+		local dps = (
+			if def.mission then Config.Stats.power.base + Config.Stats.power.perLevel * LEVEL else TYPICAL
+		) * (if style == "melee" then 1.25 else 1.0)
 		local heroes, state = {}, {}
 		for i = 1, 4 do
 			local a = (i - 1) / 4 * math.pi * 2 + 0.4

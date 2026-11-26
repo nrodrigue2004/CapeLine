@@ -15,7 +15,8 @@
 -- The model (one hero): balance_sim's median single-target damage a second over every path at the level, x UPTIME
 -- (moving, aiming, a fast travel's last steps), melee heroes stop while they run from a warning (half the warnings
 -- dodged 70 studs), ranged and flying heroes keep hitting; a fifth of the hits on weak points, the objectives first
--- for every third hero (all of them while a guard stands), never into an open umbrella; health from typical gear, a
+-- for every third hero (all of them while a guard stands, then most hits on the exposed core), never into an open
+-- umbrella; health from typical gear, a
 -- hero at 0 is Downed 20 s and stands up at full.
 
 return function(T: any)
@@ -47,20 +48,8 @@ return function(T: any)
 	local CROWD = { 60, 120 }
 
 	-- the median single-target damage a second over every power path at a level, typical gear and build
-	local dpsAt: { [number]: number } = {}
-	local healthAt: { [number]: number } = {}
 	local function typical(level: number): (number, number)
-		if not dpsAt[level] then
-			local list, hp = {}, {}
-			for _, set in Config.Abilities.sets do
-				local hero = Sim.hero(Config, set, level)
-				table.insert(list, (Sim.bestDamage(Config, hero, false)))
-				table.insert(hp, hero.maxHealth)
-			end
-			dpsAt[level] = Sim.median(list)
-			healthAt[level] = Sim.median(hp)
-		end
-		return dpsAt[level], healthAt[level]
+		return Sim.typical(Config, level)
 	end
 
 	-- one fight: n heroes at `level` (a hero's own level may differ: opts.levels[i]), joining at opts.join[i] seconds
@@ -184,6 +173,8 @@ return function(T: any)
 					local key
 					if #objs > 0 and (i % 3 == 1 or (def.guard and not sim.exposed)) then
 						key = objs[1]
+					elseif def.guard and sim.exposed and rng:chance(0.8) then
+						key = def.guard.key -- the Swarm Queen's crashed core: everyone piles on it
 					elseif #weak > 0 and rng:chance(0.2) then
 						key = weak[rng:int(1, #weak)]
 					elseif #body > 0 then

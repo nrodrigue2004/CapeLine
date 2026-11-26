@@ -693,9 +693,11 @@ return {
 			speed = 0,
 			turn = 55,
 			hover = { high = 6, low = -12, rate = 26 }, -- it only comes down (crashes, half sunk) when its core is exposed
-			-- (polish pass 20) reform 15 -> 22 and the nodes' hits 24 -> 8: alone, a hero spent nearly half the fight
-			-- breaking the three nodes again (208 s solo, the others 105-134); a crowd breaks them in a moment either way
+			-- (polish pass 20) reform 15 -> 22, the nodes' hits 24 -> 6 and hpMult 1.8: alone, a hero spent nearly half the
+			-- fight breaking the three nodes again (208 s solo, the others 105-134), while a crowd breaks them in a moment
+			-- and piles on the x3 core (37-44 s); now 115 s solo and 67-73 s for a crowd (tests/polish_pass20_test.luau)
 			guard = { key = "core", guarded = 0.45, exposed = 3, reform = 22 },
+			hpMult = 1.8, -- its health against the others' (BossMath.maxHp): the crowd's x3 core window needs it
 			forms = { "fists", "wall", "giant" },
 			-- the swarm each device draws (Fx.SwarmFx, Shared.SwarmShapes): drone meshes by preset, a haze of far specks a
 			-- second (each lives hazeLife s) so it reads as thousands, and how often a second the drones move
@@ -722,7 +724,7 @@ return {
 			-- re-form after the core's exposed window
 			objectives = {
 				kind = "formation",
-				hits = 8,
+				hits = 6,
 				-- the two fists rest their knuckles on the ground; the third node is the hive's root behind it (every
 				-- mobility reaches them from the ground)
 				list = { { at = { -34, 4, -12 } }, { at = { 34, 4, -12 } }, { at = { 0, 2, 34 } } },
