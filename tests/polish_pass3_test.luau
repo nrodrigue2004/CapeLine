@@ -491,7 +491,13 @@ return function(T: any)
 
 	test("Polish pass 3 #20: an awakened super hits harder in every damage number", function()
 		local use = body(CS, "function CombatService.use(")
-		check(string.find(use, "for _, k in AbilityRules.SCALED do", 1, true) ~= nil, "all of SCALED")
+		-- (polish pass 17) the sum moved into Awakening.boostSuper, called with AbilityRules.SCALED (the device too)
+		check(
+			string.find(use, "for _, k in AbilityRules.SCALED do", 1, true) ~= nil
+				or string.find(use, "Awakening.boostSuper(Config, eff, AbilityRules.SCALED)", 1, true)
+					~= nil,
+			"all of SCALED"
+		)
 		check(table.find(AbilityRules.SCALED, "endCoeff") ~= nil, "the end blasts among them")
 	end)
 
