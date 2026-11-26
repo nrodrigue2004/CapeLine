@@ -1716,3 +1716,166 @@ For Lane B: the locked weapon key's note ("Mastery 25 opens X") could show the p
 swap button could show a queued swap during a wind-up (it lands a beat later now).
 For pass 27's files: EnemyService's Target type could declare `fight: boolean?` (BossService sets it; CombatService
 reads it through EnemyService.target).
+
+## Twenty-ninth pass (2026-11-26)
+
+Why: nate's card today, "Slow levels 10 to 15 a bit" (Config.Economy.levels.mid x2.2: level 15 43 to 50 minutes after
+the prologue, was 26 to 35). Pass 25 found the story's level gates never bound; after the card they do. This pass checks
+Acts 1 to 3 against when typical heroes now reach each gate (tests/first30_sim.luau walked on to Act 3's end with
+`stopStory`), and the missions' edges around it: picks and first clears in a party, sidekicks, a lead handed on, the act
+endings, the Nemesis Showdown, task forces, the unlock line. No new feature, save version or title bit (ProfileSchema
+untouched). Tests in `tests/polish_pass29_test.luau` (`ONLY="Polish pass 29"`; `PASS29_REPORT=1` prints the whole gate
+table). Studio checks 2900-2908.
+
+The gate table (#0; `PASS29_REPORT=1`): when each typical hero enters each mission after the prologue, and its level,
+before this pass > after (both with nate's card), and the minutes it stood at the gate with nothing of the story to
+play. Story-first plays the next mission the moment it opens; mixed clears 2 incidents between missions. Missions 2 to 13
+did not move.
+
+| # | Mission | Gate | Hero story-first | Hero mixed | Villain story-first | Villain mixed |
+|---|---|---|---|---|---|---|
+| 2-6 | Act 1 | 3-8 | 0:00-10:28, L3-10 | 0:00-18:43, L3-11 | as the hero | 0:00-18:26, L3-11 |
+| 7 | Most Wanted | 9 | 13:55 L10 | 22:33 L11 | 13:55 L10 | 22:25 L11 |
+| 8 | The Line | 10 | 16:33 L10 | 26:30 L11 | 16:33 L10 | 25:18 L11 |
+| 9 | The Archive | 11 | 19:23 L12 | 30:40 L13 | 19:23 L12 | 28:40 L12 |
+| 10 | The Old Grounds | 12 | 22:48 L12 | 35:33 L13 | 22:48 L12 | 32:32 L13 |
+| 11 | Confession | 13 | 25:59 L13 | 39:22 L14 | 25:59 L13 | 36:34 L14 |
+| 12 | Stolen Light | 14 | 32:11 L14 (waits 3.6) | 42:45 L14 | 32:11 L14 (waits 3.6) | 39:53 L14 |
+| 13 | Taken | 15 | 43:14 L15 (waits 8.7) | 45:49 L15 (waits 0.7) | 44:42 L15 (waits 10.2) | 49:49 L15 (waits 7.6) |
+| 14 | Uneasy Truce | 16 > 15 | 51:52 L16 (waits 5.5) > 46:23 L15 | 53:20 L16 (4.4) > 49:51 L15 | 54:02 L16 (6.2) > 47:51 L15 | 59:21 L16 (6.4) > 53:35 L15 |
+| 15 | Guardian Protocol | 17 > 16 | 61:15 L17 (6.9) > 52:42 L16 (3.9) | 61:15 L17 (5.5) > 54:36 L16 (2.3) | 61:15 L17 (4.8) > 54:15 L16 (3.9) | 69:07 L17 (7.3) > 59:33 L16 (3.5) |
+| 16 | Hero Hall | 18 > 17 | 67:49 L18 (3.6) > 61:15 L17 (5.5) | 69:20 L18 (5.1) > 61:38 L17 (4.0) | 71:57 L18 (7.7) > 61:49 L17 (4.6) | 80:05 L18 (8.0) > 69:28 L17 (6.9) |
+| 17 | The Core | 19 > 18 | 71:15 L19 > 64:41 L18 | 73:05 L19 > 65:41 L18 | 75:23 L19 > 65:15 L18 | 84:01 L19 > 73:30 L18 |
+| 18 | Become One | 20 | 74:46 L20 > 68:12 L20 | 77:11 L20 > 69:51 L20 | 78:54 L20 > 69:06 L20 | 88:33 L21 > 77:44 L20 |
+| | Level 15 | | 43:14 (unchanged) | 45:49 | 44:42 | 49:49 |
+| | Act 3 (Taken to Become One) | | 31.5 > 25.0 min | 31.4 > 24.0 | 34.2 > 24.4 | 38.7 > 27.9 |
+| | Longest Act 3 wait | | 6.9 > 5.5 min | 5.5 > 4.0 | 7.7 > 4.6 | 8.0 > 6.9 |
+
+Before nate's card (for scale, the same model): no gate bound at all; level 15 at 25:53 to 29:13, Act 3 16 min
+story-first. Missions were 84% of Renown 10 to 15 then; after the card 66% (story-first) to 82% (mixed); Act 3 (levels
+15 to 20) 92% before the card, 52% after it, with incidents the rest.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | After the card a story-first hero reached every Act 3 gate exactly at its level, one level a mission from 15: 4 to 8 minutes of incidents at each, Act 3 16 -> 31.5 min, 40% of its Renown from incidents (92% missions before) | Uneasy Truce 16 -> 15, Guardian Protocol 17 -> 16, Hero Hall 18 -> 17, The Core 19 -> 18; Taken 15 and Become One 20 kept (NATE TO TUNE) | #0 #1 |
+| 2 | The sim stopped at level 15 | `stopStory` walks on until every mission is cleared; `missions` and `waits` per mission | #0 |
+| 3 | A chooser who left handed the side to a member who never answered the card: the branch after it read their empty slot and the stage was skipped | the run keeps each side's picks (`run.picked`, `MissionRules.withPicks`) and the branches read them | #2 #3 |
+| 4 | Only a side's chooser is asked; every other member cleared the mission with the card unanswered for good (Act 1's cards pay 2 Skill Points, later lines read it) | the first clear takes the run's pick into their story where it is empty (`MissionRules.picksToTake`) | #3 |
+| 5 | The leader always got the first clear: a lead handed on to a friend behind in the story cleared that mission out of order (the story later skipped it) | every member's own story decides, the leader's too | #5 |
+| 6 | A friend one level under the gate, the mission next in their story, played it all with the party and got nothing in the Journal (a level takes 4 to 9 minutes at 10 to 15 now) | up to `Sidekick.storySlack` (2) under the gate counts as at it (`SidekickRules.storyLevel`; NATE TO TUNE) | #6 |
+| 7 | A chooser acts behind (their side's only member) saved the pick into a story that had not reached the mission: their own first play kept it and never asked them | the pick is saved only when the mission is theirs (cleared or open to them); else it is the run's only | #7 #15 |
+| 8 | An act's ending broadcast ("PUBLIC ENEMY #1" and the name) went to helpers acts behind | only to members whose story has the mission cleared | #8 |
+| 9 | The Showdown plays phased on the map (MapSites arena) but its Summon robots and Drone Swarm drones came down in the open world at the Live plaza: unreachable for the party, free to hunt passers-by | `NemesisService` robotAt puts them in the nemesis's phase | #9 |
+| 10 | Those robots were never cleared when a Showdown ended | cleared with it | #9 |
+| 11 | The Heal Drone's 1.5% a second against the Showdown's x3 health: a rank 2+ nemesis with plates and the drone outhealed a solo hero (never fell in the model) | `Nemesis.showdown.heal` 0.004 in a Showdown (`NemesisMath.healRate`); the city keeps 0.015 (NATE TO TUNE) | #11 |
+| 12 | Each task force leg fired MissionService.Cleared: one run counted as 5 sidekick, mentor and mentor-quest clears | once, on the last leg | #12 |
+| 13 | The weekly double ("the first clear each week pays double Renown") doubled the last leg alone, a fifth of the run | the whole run's Renown (`run.legRenown`) | #12 |
+| 14 | `Progress.unlockAt` named only Act 1's missions: Act 2's last and Act 3's gates, what a hero waits on now, were never NEXT LV or on the banner | with the story, every act's (open ones only); without it as before | #14 |
+| 15 | The poster's Showdown button mid-ambush or in a scene did nothing | the busy toast | #16 |
+
+Checked and kept: mission robots and bosses at the level heroes really arrive: a run is at the party's level, so a gate
+passed by never makes a mission easier; the hero's damage stays 0.80-1.06 of the typical hero's from 8 to 20; story bosses
+37-50 s in Boss cinema's model from their gate to 5 over (Become One 89-107 s; that model overstates past 15, the
+typical hero's own time holds flat); replays pay the mission row only (about an incident's rate); leaving, a wipe (a retry
+at the spawn) and dropping mid-run (passes 5 and 15); the nemesis from level 8, once per 30 minutes, 15 minutes into a
+session, never in a pocket, safehouse, the Crater, a boss fight or a trip.
+
+Left for nate (numbers): Taken's 15 holds a story-first hero 8.7 (hero) to 10.2 (villain) minutes after Stolen Light
+(959 Renown for 14 -> 15 is the card's own step; side quests and task forces are open then, the sim plays incidents);
+the card did not lengthen Act 1 (it ends at level 10, 14 minutes after the prologue, before and after) but Act 2 (17 ->
+29 min story-first); missions are 66-82% of Renown 10 to 15 (84% before); the city nemesis escapes after 3-7 s of hitting
+(typical hero to a starter kit); 7 pockets serve up to 30 players (on-map runs still take one); the Showdown at rank 5
+runs about 100-150 s solo with three traits (rank 2: 72-108 s).
+
+For Lane B: Toasts, Hud (NEXT LV) and JuiceFx's level-up line can pass the Journal to `Progress.unlocksBetween`,
+`nextUnlock` and `unlockAt` so Act 2 and 3 missions read as unlocks; the phone pill reads "MISSION 13 AT LEVEL 15" (Act 3
+counts from 1 elsewhere: "Act 3, Mission 1"); Patch has no line during a level wait (the HUD's "Help out around the city!"
+could name side quests or the Task Force board).
+## Thirtieth pass (2026-11-26)
+
+Why: the endgame and the long-term loops, what brings a player back on day 7 and day 30: levels 30 to 50, Legacy, gear
+at the top end (upgrades, salvage, sets, Mythic, Lumen Dust), the Legendary and Mythic pity and gates, the daily and
+weekly loops, the Hero Pass's pace, the long goals and the 1,000-hero pacing sim. No new feature, save version or title
+bit (ProfileSchema untouched). Tests in `tests/polish_pass30_test.luau` (`ONLY="Polish pass 30"`, `LATE_REPORT=1`
+prints the tables). Studio checks 2950-2961.
+
+The late-game timeline (#0, #13, #14): median hours of play from a new hero (2 hours a day), EconomySim. "Spec" is the
+spec's play model (Config.Economy.sim.per30, unchanged and still what the M9 and level cap tests read); "full" adds what
+the game also pays and the spec model left out: the daily login and quests, the weekly episode and Heroic from 40
+(EconomySim.run opts.full, new). Renown and Credits numbers are unchanged, so the hours are the same before and after;
+what changed is what opens on the way.
+
+| Level | Hours (spec) | Hours (full) | +h (full) | Opens there before | Opens there after |
+|---|---|---|---|---|---|
+| 30 | 17.5 | 14.0 | 1.5 | Move training 4, Legendary gear | same |
+| 32 | 21.5 | 17.0 | 1.5 | Title: City Fixture | same |
+| 35 | 28.5 | 22.5 | 1.5 | Title: Skyline Regular | same |
+| 38 | 38.0 | 31.5 | 3.5 | Title: Old Hand | same |
+| 40 | 46.5 | 38.0 | 3.5 | Level 40 trophy, Mythic gear, Heroic replays, Move training 5 | Level 40 trophy, Mythic gear, Heroic replays |
+| 41-44 | 51-64 | 41-52 | 3-4 each | nothing | nothing |
+| 45 | 68.5 | 55.5 | 3.5 | nothing | Move training 5 (and its choice move) |
+| 46-49 | 73-87.5 | 59-70 | 3.5-4 each | nothing | nothing |
+| 50 | 93.0 | 74.0 | 4.0 | Level cap, Legacy | same |
+
+Before, 41 to 49 named nothing (about 36 hours of the full model with "NEXT LV 50"); now no stretch from 30 longer than
+4 levels. A Legacy run (every mission already cleared, +10%): level 15 at 4.5 h (first run 3.5), 30 at 16, 40 at
+37.5, the cap at 71 (first run 74). lateGrowth (1.03) keeps 3-4 hours a level from 40: about two play days a level,
+level 30 by day 7 and about 46 by day 30 at 2 hours a day. Kept.
+
+The hunt at level 45 (#4, #8; Config.Economy.sim.bossTiers 60% participant, 30% top 50%, 10% MVP, 1.2 bosses an hour):
+
+| | Before | After |
+|---|---|---|
+| Hours a Legendary | 90 (MVP rolls only) | 10 |
+| Hours a Mythic | 26 | 27 |
+| Mythics for a full set of 7 | about 18 (random slots) | 7 |
+
+The Hero Pass free track's last tier (#11; Pass XP from incidents, contracts and bosses, the daily first win, the weekly
+episode's 4,000): 2 hours a day day 12 > 22, an hour a day day 18 > 36, half an hour a day day 25 > 50, of a 56-day
+season.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | The Journal's Legacy goal read "of 10", but every Legacy reward (the bonus, the plate's stars, the creator's legacy pieces) stops at 5: ranks 6 to 10 gave nothing. | The bar ends at `Config.Hq.legacy.maxRanks` with the Hall of Legends note, "every rank earned" when full. | #1 |
+| 2 | A Legacy retire wiped mobility training (mobRanks, mobMoves: up to 28,000 Credits a pick), added after the keep list. | `HqRules.retire` keeps both. | #2 |
+| 3 | It wiped the job too (its ranks, titles and the ops still running, with their haul). | Kept. | #2 |
+| 4 | Only a boss's MVPs (top 3) ever rolled a Legendary: a typical level 45 hero got one about every 90 hours and met the higher Mythic tier first. | `Config.Loot.legendary` (participant 2%, top 50% 4%; `LootTable.legendary`, `GearService.grantLegendary`), level 30+, on the MVP roll's pity. | #4 |
+| 5 | The Loot Info's pity row named the MVP roll only. | It lists every tier's Legendary chance and the shared pity. | #4 |
+| 6 | A boss's level is the server's median: a level 45 hero's Mythic (its pity spent) came at item level 10-20 on a server of new heroes. | A boss's Legendary and Mythic pieces roll at the hero's own level when higher (`Config.Loot.ownLevel`, `GearMath.pieceZone`); every other drop follows the zone. | #9 |
+| 7 | A Mythic took a random slot: a second one in a slot is only Dust, so a full set needed about 18. | `GearMath.mythicSlot`: a slot the account has no Mythic in, then any. | #8 |
+| 8 | Epic sets rolled uniformly over 5: 4 of every 5 set pieces did nothing for a hero whose path has a set. | Its own path's set at `Config.Loot.ownSet` (0.5). | #6 |
+| 9 | Salvage paid the base value only: a +10 Legendary (about 3,000 Dust in it) salvaged for 160, so upgrading before the cap was a trap. | Half the upgrade Dust back (`Config.Gear.salvage.upgradeBack`, `GearMath.upgradeSpent`). | #7 |
+| 10 | A Hero Pass season's roll wiped tiers reached and never claimed (Credits, Dust, titles, travel styles, the season's power path). | `PassRules.settle` claims them first, free and bought paid; PassService pays the Credits and Dust. | #10 |
+| 11 | The free track finished in 12 to 25 days of an 8-week season at 30 minutes to 2 hours a day. | `Config.Pass.xpPerTier` 1000 > 2000 (days 22, 36, 50). | #11 |
+| 12 | A hero with every side quest chain done could draw "Finish a side quest step" (and lose the day's bonus). | `DailyRules.picks`/`roll` take the keys the hero cannot count; DailyService passes "sideQuest" when no chain is in progress, open or replayable. | #12 |
+| 13 | 41 to 49 named nothing (about 36 hours). | Move training 5 at 45 (was 40). | #0 #13 |
+| 14 | The pacing sim left out the daily quests and login, the weekly episode and Heroic: it put level 40 at 46.5 h and the cap at 93 where the game's loops give about 38 and 74. | `EconomySim.run` opts.full (`Config.Economy.sim.full`); the spec model is unchanged without it. | #0 #14 |
+| 15 | Nothing modelled a Legacy run. | opts.legacy (missions cleared, the bonus): the cap in about 71 hours. | #0 #14 |
+
+Older tests changed on purpose: tests/run.luau's "M3: levels" test ("after 40 the next unlock is the cap and Legacy")
+now expects move training 5 at 45, then the cap; tests/polish_pass7_test.luau #1 and #2 count GearService's drop paths
+with grantLegendary (four LootDrop packets; three roll from GearMath.pieceZone's zone).
+
+Checked and fine (no change): lateGrowth; Credits sinks late (mobility 28,000 a pick, HQ 94,000, 40 weapons, styles:
+about 2,100 Credits a 30-minute block at 45 never runs out of things to buy); upgrade Dust (about 240 an hour at 45,
++5 Legendary about 590, +10 about 3,000: a long sink, not a wall); the Mythic gate (40) and pity (40); the Epic pity;
+the daily streak (the UTC day, one missed day forgiven a week, an unclaimed reward paid at the next login); the weekly
+bounty and firstContracts (account-wide, no alt farm); Fame ranks (rank 10 about 95 hours); the respec (free, refunds);
+Heroic's pay; the Legacy bonus (+10% Renown and Credits, capped at 5).
+
+Left for nate:
+- After rank 5 a Legacy gives nothing more, and Renown at the cap is thrown away (no paragon-style track): both would be
+  features.
+- 22 of the 27 power paths have no Epic set (sets exist for Volt, Frost, Titan, Pulse and Blade): their Epic set
+  pieces' bonuses do nothing. New sets would be content.
+- Hero Pass season 3 is not written: from week 2986 (about 2027-03-22) the pass shows closed (PassService is honest about
+  it), the episodes replay season 2's.
+- The daily login track's Credits are flat (300-800): a level 45 earns that in about 5 minutes (2026-11-18's call).
+- Every reset is 00:00 UTC (4 pm on the US west coast); the weekly grace covers a schedule that crosses it.
+
+For pass 29 (story) and the first-30 lane: the weekly episode's step Renown is flat (600, done 1,500) and goes through
+the rookie boost, so a new hero who clears 6 incidents on a Monday gets about 1,800 Renown at levels 1 to 3 and a level
+12 hero about a level of nate's 2.2x band per step (first30_sim has no episode). Config.Story.levelTitles could add
+titles at 42, 44, 46 and 48 (Config.Story is pass 29's).
+For Lane B: the Legacy confirm (HqHud) could say mobility training and the job are kept; a toast when a season's end
+claims tiers ("Hero Pass: N rewards claimed"); Creator lvl pieces between 41 and 49 would fill the band's level line.

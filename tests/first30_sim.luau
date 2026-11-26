@@ -299,6 +299,9 @@ end
 Sim.fmt = fmt
 
 -- opts: side ("hero"), set ("Volt"), seed, stopLevel (15), maxMinutes (240), speed, serverLevel, noBoss
+-- (polish pass 29) stopStory: walk on past stopLevel until every story mission that is out is cleared (Act 3's end);
+-- the result's `missions` ([num] = { t, level } when each was entered) and `waits` ([num] = seconds the hero stood at
+-- that mission's level gate with nothing else of the story to play)
 function Sim.run(Config: any, opts: any?): any
 	local o = opts or {}
 	local side = o.side or "hero"
@@ -588,8 +591,12 @@ function Sim.run(Config: any, opts: any?): any
 	local fails = 0
 	local owed = 0
 	local gated: { [number]: number } = {}
+	local entered: { [number]: { t: number, level: number } } = {}
 	local incidentLog = {}
-	while st.level < stopLevel and t < maxT do
+	while
+		(st.level < stopLevel or (o.stopStory and StoryPlan.nextMission(Config, story) ~= nil))
+		and t < maxT
+	do
 		bossPassed()
 		spend()
 		local nextNum = StoryPlan.nextMission(Config, story)
@@ -627,6 +634,7 @@ function Sim.run(Config: any, opts: any?): any
 			local m = Config.Story.missions[nextNum]
 			local len, q = Sim.MISSIONS[nextNum][1], Sim.MISSIONS[nextNum][2]
 			moment("mission", "Mission " .. nextNum .. ": " .. m.name)
+			entered[nextNum] = { t = t, level = st.level }
 			table.insert(quiet, { num = nextNum, quiet = q })
 			span("mission", Sim.MISSION_TRIP + len, m.name)
 			local c, r = Progress.earn(Config, "mission", math.max(st.level, m.minLevel), {})
@@ -794,9 +802,17 @@ function Sim.run(Config: any, opts: any?): any
 	for _, g in gaps do
 		longest = math.max(longest, g.len)
 	end
+	local waits = {}
+	for num, at in gated do
+		if entered[num] then
+			waits[num] = entered[num].t - at
+		end
+	end
 	return {
 		join = join,
 		levelAt = levelAt,
+		missions = entered,
+		waits = waits,
 		moments = moments,
 		spans = spans,
 		gaps = gaps,

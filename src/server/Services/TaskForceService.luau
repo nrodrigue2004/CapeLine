@@ -214,6 +214,10 @@ end
 -- Renown. Also the leg pay for every other leg (out already holds Credits and Renown at your level).
 local function payTaskForce(run: any, player: Player, out: { [string]: any }, own: number): { [string]: any }
 	out.tf, out.leg, out.legs = run.tf, run.leg, run.m.legs
+	-- (polish pass 29) every leg's Renown for this member, so the weekly double is the run's (TaskForce.weeklyRenownMult:
+	-- "the first clear each week pays double Renown"): it doubled the last leg's alone, a fifth of the run
+	run.legRenown = run.legRenown or {}
+	run.legRenown[player] = (run.legRenown[player] or 0) + (out.renown or 0)
 	if run.leg < run.m.legs then
 		return out
 	end
@@ -222,8 +226,9 @@ local function payTaskForce(run: any, player: Player, out: { [string]: any }, ow
 	if char and char.mmo then
 		local last = char.mmo.tfWeek[run.tf] or 0
 		local mult = TaskForcePlan.weeklyMult(TF, last, week)
-		if mult > 1 and (out.renown or 0) > 0 then
-			local extra = math.floor(out.renown * (mult - 1) + 0.5)
+		local total = run.legRenown[player] or out.renown or 0
+		if mult > 1 and total > 0 then
+			local extra = math.floor(total * (mult - 1) + 0.5)
 			EconomyService.addRenown(player, extra)
 			out.renown += extra
 			out.weekly = true

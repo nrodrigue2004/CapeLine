@@ -8,7 +8,8 @@
 -- * drones(level, awaySeconds): offline Credits, 8 hours at most.
 -- * trophies(profile): the trophies this account has earned (shown on the wall, 3 or 12 picked).
 -- * canRetire / retire: Legacy at the level cap (Config.Stats.levelCap, 50). The hero becomes a statue;
---   the slot restarts at level 1 and keeps every unlock (account-wide already), reputation, Fame, story, beacons and its HQ; gear goes back to the
+--   the slot restarts at level 1 and keeps every unlock (account-wide already), reputation, Fame, story, beacons, its HQ,
+--   mobility training and its job (polish pass 30); gear goes back to the
 --   stash (wearable again at item level minus 5, the existing equip slack).
 
 local ProfileSchema = if script
@@ -499,6 +500,12 @@ function HqRules.retire(Config: any, profile: any, charIndex: number, now: numbe
 			"pathChanged",
 			"sq",
 			"mmo",
+			-- (polish pass 30) mobility training (each pick's ranks and the moves picked at ranks 3 and 5) and the job
+			-- (its pick, ranks, titles and the ops still running) are the hero's, like the carried weapon's Mastery: a
+			-- retire cost up to 28,000 Credits of training a pick, a job's titles and the haul of every op out
+			"mobRanks",
+			"mobMoves",
+			"jobs",
 		}
 	do
 		fresh[key] = c[key]

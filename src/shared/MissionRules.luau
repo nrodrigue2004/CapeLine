@@ -120,6 +120,38 @@ function MissionRules.packetKey(v: any): string
 	return table.concat(out)
 end
 
+-- (polish pass 29) the picks a side's branches read: the chooser's saved picks with the run's own picks on top (`picks`:
+-- choice number -> option answered or kept in this run). A chooser who left handed the side to a member who never
+-- answered that card (0): the branch after it read nothing and its stage was skipped. A copy; nil picks reads as before.
+function MissionRules.withPicks(choices: { number }, picks: { [number]: number }?): { number }
+	if not picks then
+		return choices
+	end
+	local out = table.clone(choices)
+	for c, o in picks do
+		if o and o > 0 then
+			out[c] = o
+		end
+	end
+	return out
+end
+
+-- (polish pass 29) the run's picks a member takes into their own story with a first clear: each of `picks` whose slot
+-- in `choices` (the member's saved picks) is still unanswered, in choice order. A member who was not their side's
+-- chooser cleared the mission with the slot empty for good (Act 1's cards pay 2 Skill Points; later lines read it).
+function MissionRules.picksToTake(choices: { number }, picks: { [number]: number }?): { { number } }
+	local out = {}
+	for c, o in picks or {} do
+		if o and o > 0 and (choices[c] or 0) == 0 then
+			table.insert(out, { c, o })
+		end
+	end
+	table.sort(out, function(a, b)
+		return a[1] < b[1]
+	end)
+	return out
+end
+
 -- (polish pass 5) the level a member is paid at: the one they finish on when it is higher than the one they came in at
 function MissionRules.payLevel(entry: number, now: number?): number
 	return math.max(entry, now or entry)

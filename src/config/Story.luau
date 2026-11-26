@@ -4958,7 +4958,11 @@ return {
 			act = 3,
 			id = "UneasyTruce",
 			name = "Uneasy Truce",
-			minLevel = 16,
+			-- (polish pass 29) Act 3's gates after nate's levels 10 to 15 card: one level a mission from 15 held a
+			-- story-first hero 4 to 8 minutes at every gate (Act 3 16 -> 31 min, 40% of its Renown from incidents);
+			-- 16 -> 15, Guardian Protocol 17 -> 16, Hero Hall 18 -> 17, The Core 19 -> 18, Become One stays 20
+			-- (tests/first30_sim.luau stopStory: Act 3 25 min, the longest wait in it 5.5 min). NATE TO TUNE.
+			minLevel = 15,
 			layout = "rooftops",
 			minutes = 12,
 			loot = "story",
@@ -5111,7 +5115,7 @@ return {
 			act = 3,
 			id = "GuardianProtocol",
 			name = "Guardian Protocol",
-			minLevel = 17,
+			minLevel = 16, -- (polish pass 29: was 17; see Uneasy Truce) NATE TO TUNE
 			layout = "station",
 			minutes = 13,
 			loot = "story",
@@ -5252,7 +5256,7 @@ return {
 			act = 3,
 			id = "HeroHall",
 			name = "Hero Hall",
-			minLevel = 18,
+			minLevel = 17, -- (polish pass 29: was 18; see Uneasy Truce) NATE TO TUNE
 			layout = "arena",
 			minutes = 14,
 			loot = "story",
@@ -5392,7 +5396,7 @@ return {
 			act = 3,
 			id = "TheCore",
 			name = "The Core",
-			minLevel = 19,
+			minLevel = 18, -- (polish pass 29: was 19; see Uneasy Truce) NATE TO TUNE
 			layout = "core",
 			minutes = 14,
 			loot = "story",

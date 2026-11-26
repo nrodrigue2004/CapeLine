@@ -43,6 +43,7 @@ local BadgeService = require(script.Parent.BadgeService)
 local CityBuilder = require(script.Parent.CityBuilder)
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local ReturnPlan = require(Shared:WaitForChild("ReturnPlan"))
+local SideQuestPlan = require(Shared:WaitForChild("SideQuestPlan"))
 
 local DailyService = {}
 
@@ -119,6 +120,25 @@ local function payReward(player: Player, r: DailyRules.Reward, late: boolean)
 	})
 end
 
+-- (polish pass 30) the daily quest keys the active hero has no way to count today: "sideQuest" once no side quest
+-- chain is in progress, open to accept or replayable (every chain done); DailyRules.picks passes over them
+local function cannot(profile: any, lvl: number): { [string]: boolean }
+	local c = ProfileSchema.active(profile)
+	for _, chain in Config.SideQuests.chains do
+		if not chain.dev then
+			local st = SideQuestPlan.state(Config, c, chain, lvl, c.side)
+			if
+				st == "open"
+				or st == "active"
+				or (st == "done" and SideQuestPlan.canReplay(Config, chain))
+			then
+				return {}
+			end
+		end
+	end
+	return { sideQuest = true }
+end
+
 -- Count today (a later UTC day only) and roll today's quests. Returns true when a new day was counted.
 local function roll(player: Player): boolean
 	local profile = saveable(player)
@@ -146,7 +166,8 @@ local function roll(player: Player): boolean
 		end
 		Analytics.event(player, "daily_login", DailyRules.loginEvent(Config, v))
 	end
-	if DailyRules.roll(Config, d, today, lvl) then
+	-- (the keys are worked out only when a new day rolls: roll() runs on every counted robot)
+	if DailyRules.roll(Config, d, today, lvl, if today > d.qday then cannot(profile, lvl) else nil) then
 		counted = true
 	end
 	if counted then

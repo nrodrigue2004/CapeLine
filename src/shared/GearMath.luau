@@ -256,7 +256,21 @@ function GearMath.roll(config: any, rng: RngLike, tier: string, ilvl: number, op
 	end
 	local set, perk, gadget = 0, 0, 0
 	if tierRow.set and table.find(g.setSlots, slot) then
-		set = rng:int(1, #g.setOrder)
+		-- (polish pass 30) opts.path, the hero's main path: an Epic set piece is that path's own set (when it has one)
+		-- at Config.Loot.ownSet, else any set. Uniform over 5 sets, 4 of every 5 set pieces did nothing for a hero
+		-- whose path has one (a set's bonus is its own powers' damage and one of its own skills)
+		local own = 0
+		for i, name in g.setOrder do
+			if o.path ~= nil and g.sets[name].power == o.path then
+				own = i
+			end
+		end
+		local share = (config.Loot and config.Loot.ownSet) or 0
+		if own > 0 and rng:next() < share then
+			set = own
+		else
+			set = rng:int(1, #g.setOrder)
+		end
 	end
 	if tierRow.perk and slot ~= "gadget" then
 		perk = rng:int(1, #g.perkOrder)
@@ -317,10 +331,25 @@ function GearMath.upgradeCost(config: any, piece: Piece): number?
 	return math.floor(u.base * n ^ u.power * G(config).tiers[GearMath.tierName(config, piece)].mult + 0.5)
 end
 
+-- (polish pass 30) the Lumen Dust put into a piece's upgrades so far (every step up to piece.up)
+function GearMath.upgradeSpent(config: any, piece: Piece): number
+	local u = G(config).upgrade
+	local mult = G(config).tiers[GearMath.tierName(config, piece)].mult
+	local sum = 0
+	for n = 1, math.min(piece.up or 0, u.max) do
+		sum += math.floor(u.base * n ^ u.power * mult + 0.5)
+	end
+	return sum
+end
+
+-- (polish pass 30) salvage also gives back Config.Gear.salvage.upgradeBack of the Dust its upgrades cost: a +10
+-- Legendary took about 3,000 Dust and salvaged for 170 when the hero outgrew it, so upgrading anything before the
+-- level cap was a trap
 function GearMath.salvageValue(config: any, piece: Piece): number
 	local g = G(config)
+	local back = (g.salvage.upgradeBack or 0) * GearMath.upgradeSpent(config, piece)
 	return math.floor(
-		g.tiers[GearMath.tierName(config, piece)].dust * (1 + piece.ilvl / g.salvage.perIlvl) + 0.5
+		g.tiers[GearMath.tierName(config, piece)].dust * (1 + piece.ilvl / g.salvage.perIlvl) + back + 0.5
 	)
 end
 
@@ -371,6 +400,22 @@ function GearMath.dropLevel(config: any, zoneLevel: number, heroLevel: number?):
 	end
 	local g = G(config)
 	return math.max(1, math.min(zoneLevel, math.floor(heroLevel) + g.equipSlack - g.ilvlSpread))
+end
+
+-- (polish pass 30; Config.Loot.ownLevel) the zone level a piece's item level rolls from: a world boss's (`boss`) Legendary
+-- and Mythic pieces at the hero's own level when that is higher than the boss's (the server's median), else the zone's
+function GearMath.pieceZone(
+	config: any,
+	tier: string,
+	boss: boolean,
+	zoneLevel: number,
+	heroLevel: number
+): number
+	local own = config.Loot and config.Loot.ownLevel
+	if boss and own and own[tier] then
+		return math.max(zoneLevel, heroLevel)
+	end
+	return zoneLevel
 end
 
 -- (polish pass 7) is `piece` an upgrade over `worn` (the piece in its slot now, nil when the slot is empty) for a hero
@@ -457,6 +502,29 @@ function GearMath.totals(config: any, worn: { Piece }): Totals
 		abilityMods = abilityMods,
 		mythic = mythic,
 	}
+end
+
+-- (polish pass 30) the stat slot a new Mythic drops for: one of the 7 stat slots this account holds no Mythic in yet (in
+-- the stash, worn or not), else any. A Mythic took a random slot, so a full set of 7 needed about 18 Mythics (a second
+-- one in a slot is only Dust): about 450 hours of level 40+ bosses at about 25 hours a Mythic; now 7 (about 175).
+function GearMath.mythicSlot(config: any, rng: RngLike, stash: { Piece }): string
+	local g = G(config)
+	local have: { [number]: boolean } = {}
+	for _, p in stash do
+		if GearMath.isMythic(config, p) then
+			have[p.slot] = true
+		end
+	end
+	local open = {}
+	for i = 1, 7 do
+		if not have[i] then
+			table.insert(open, g.slotOrder[i])
+		end
+	end
+	if #open == 0 then
+		return g.slotOrder[rng:int(1, 7)]
+	end
+	return open[rng:int(1, #open)]
 end
 
 -- Is this a Mythic piece (a boss-only tier)?
