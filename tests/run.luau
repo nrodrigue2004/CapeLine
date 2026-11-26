@@ -23905,7 +23905,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- shared holds, the Crater dance, safehouse cover, protection, farm and loss caps, Fame ranks, the HQ boss sim);
 -- ONLY="Polish pass 24" (prints the PvP time-to-kill table)
 (require :: any)("./polish_pass24_test")({ test = test, check = check, Config = Config });
-(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world });
+-- the twenty-seventh polish pass (2026-11-26): the robots' AI and how fights read (telegraphs and tells, aggro and
+-- threat with several heroes, the leash, holes and rubble, line of sight, knockback weight); ONLY="Polish pass 27"
+-- (BALANCE_REPORT=1 prints the telegraph, robot damage and pack spread tables)
+(require :: any)("./polish_pass27_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
