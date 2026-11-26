@@ -202,6 +202,15 @@ function NemesisMath.hpMult(N: any, squad: boolean, rank: number): number
 	return (if squad then N.hpMult.squad else N.hpMult.solo) * (1 + N.rankHp * (rank - 1))
 end
 
+-- (polish pass 29) the Heal Drone trait's heal a second (a share of its health): the trait's own in the city, the
+-- Showdown's (Config.Nemesis.showdown.heal) in a Showdown, where it has 3x the health and the fight runs 3x as long
+function NemesisMath.healRate(N: any, trait: any, showdown: boolean): number
+	if showdown and N.showdown and N.showdown.heal then
+		return N.showdown.heal
+	end
+	return trait.heal or 0
+end
+
 -- Its signature attacks: its own, plus a second once it has the Second Signature trait
 function NemesisMath.signatures(N: any, who: Who, bits: number): { string }
 	local list = { who.signature }

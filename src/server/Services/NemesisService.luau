@@ -156,6 +156,18 @@ local function pay(e: Enc)
 	end
 end
 
+-- (polish pass 29) one of its robots (the ambush ring, a summon, a signature's drones): in a Showdown it goes into the
+-- run's phase with the nemesis. A Showdown plays phased on the map (Config.MapSites arena): its summons and drones came
+-- down in the open world at the Live plaza, out of reach of the party fighting it and free to hunt whoever passed.
+local function robotAt(e: Enc, kind: string, at: Vector3): number?
+	local id = EnemyService.spawnAt(kind, at, e.level, TAG)
+	local phase = id and e.showdown and e.id and EnemyService.phaseOf(e.id)
+	if id and phase then
+		EnemyService.setPhase(id, phase)
+	end
+	return id
+end
+
 local function clearRobots(e: Enc)
 	for id in e.robots do
 		if EnemyService.alive(id) then
@@ -290,12 +302,7 @@ local function startAmbush(player: Player, st: NemesisMath.Saved, at: Vector3)
 		for i = 1, A.robots do
 			local a = i / A.robots * math.pi * 2
 			local kind = A.kinds[(i - 1) % #A.kinds + 1]
-			local id = EnemyService.spawnAt(
-				kind,
-				at + Vector3.new(math.cos(a) * A.ring, 2, math.sin(a) * A.ring),
-				e.level,
-				TAG
-			)
+			local id = robotAt(e, kind, at + Vector3.new(math.cos(a) * A.ring, 2, math.sin(a) * A.ring))
 			if id then
 				e.robots[id] = true
 			end
@@ -338,8 +345,7 @@ local function signature(e: Enc, sig: string, nem: any)
 		end
 		for k = 1, S.drones do
 			if alive + k <= S.maxDrones + 1 then
-				local id =
-					EnemyService.spawnAt("SparkDrone", Vector3.new(nem.x, nem.y + 10, nem.z), e.level, TAG)
+				local id = robotAt(e, "SparkDrone", Vector3.new(nem.x, nem.y + 10, nem.z))
 				if id then
 					e.robots[id] = true
 				end
@@ -374,7 +380,9 @@ local function stepTraits(e: Enc, nem: any, now: number)
 	for i, t in N.traits do
 		if NemesisMath.hasTrait(e.st.traits, i) then
 			if t.id == "healDrone" and nem.health < nem.maxHealth then
-				nem.health = math.min(nem.maxHealth, nem.health + nem.maxHealth * t.heal * 0.25)
+				-- (polish pass 29) a Showdown's drone heals at Nemesis.showdown.heal (NemesisMath.healRate)
+				local heal = NemesisMath.healRate(N, t, e.showdown)
+				nem.health = math.min(nem.maxHealth, nem.health + nem.maxHealth * heal * 0.25)
 			elseif t.id == "cloak" and now >= (e.traitAt.cloak or now + t.every) - 0.01 then
 				e.traitAt.cloak = now + t.every
 				e.cloakUntil = now + t.time
@@ -383,8 +391,7 @@ local function stepTraits(e: Enc, nem: any, now: number)
 				e.traitAt.summon = now + t.every
 				for k = 1, t.n do
 					local kind = N.ambush.kinds[(k - 1) % #N.ambush.kinds + 1]
-					local id =
-						EnemyService.spawnAt(kind, Vector3.new(nem.x + k * 4, nem.y + 2, nem.z), e.level, TAG)
+					local id = robotAt(e, kind, Vector3.new(nem.x + k * 4, nem.y + 2, nem.z))
 					if id then
 						e.robots[id] = true
 					end
@@ -416,7 +423,8 @@ local function step()
 		if e.id and (not nem or not nem.alive) then
 			-- knocked out before it could run (a big burst past 30%): it still gets away, as an escape
 			if e.showdown then
-				BlockService.robotMults[e.id :: number] = nil
+				-- (polish pass 29) its summons and drones go with it (they were left standing for good)
+				clearRobots(e)
 				encs[player] = nil
 			else
 				finish(e, "escape")
@@ -528,7 +536,12 @@ end
 local function startShowdown(player: Player)
 	local st = saved(player)
 	local hero = HeroService.get(player)
-	if not st or not hero or not NemesisMath.showdownOpen(N, st) or hero.scene or encs[player] then
+	if not st or not hero or not NemesisMath.showdownOpen(N, st) then
+		return
+	end
+	if hero.scene or encs[player] then
+		-- (polish pass 29) its Showdown button pressed mid-ambush or in a scene (a mission, the HQ) did nothing at all
+		Net.fire("Toast", player, { id = "missionRefused", reason = "busy" })
 		return
 	end
 	local players = { player }
