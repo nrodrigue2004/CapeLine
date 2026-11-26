@@ -284,4 +284,234 @@ return function(T: any)
 			end
 		end
 	end)
+	test("Polish pass 20 #1: who counts toward its health, weighted and smoothed", function()
+		local C = B.hp.crowd
+		check(BossMath.fighterWeight(Config, 30, 30) == 1, "a hero at its level counts 1")
+		check(BossMath.fighterWeight(Config, 6, 35) < 0.5, "a level 6 by a level 35 boss counts a little")
+		check(BossMath.fighterWeight(Config, 1, 50) == C.weightMin, "never under weightMin")
+		check(BossMath.fighterWeight(Config, 50, 5) == C.weightMax, "never over weightMax")
+		local rows = {
+			{ level = 25, last = 100, near = true },
+			{ level = 25, last = 100 - C.active - 1, near = true }, -- stopped a while ago
+			{ level = 25, last = 100, near = false }, -- left for a pocket
+			{ level = 25, last = nil, near = true }, -- standing in the plaza, never hit it
+		}
+		check(BossMath.crowdTarget(Config, rows, 25, 100) == 1, "only the one fighting now counts")
+		local many = {}
+		for i = 1, 40 do
+			many[i] = { level = 25, last = 100, near = true }
+		end
+		check(BossMath.crowdTarget(Config, many, 25, 100) == C.cap, "at most the cap")
+		check(BossMath.crowdTarget(Config, {}, 25, 100) == 1, "at least one")
+		check(BossMath.crowdStep(Config, 1, 10, 1) == 1 + C.rise, "it rises at `rise` a second")
+		check(math.abs(BossMath.crowdStep(Config, 10, 1, 1) - (10 - C.fall)) < 1e-9, "and falls at `fall`")
+		check(C.fall < C.rise and C.active >= 20, "slow to fall, after a wait")
+	end)
+
+	test("Polish pass 20 #2 #3 #4: late joiners add a fair share, leavers never refill it", function()
+		local C = B.hp.crowd
+		local m1, m2 = BossMath.maxHp(Config, 1, 25, 0), BossMath.maxHp(Config, 2, 25, 0)
+		local hp, max = BossMath.rescale(Config, m1 * 0.5, m1, m2)
+		check(max == m2 and math.abs(hp / max - 0.5) < 1e-6, "a joiner at half health keeps the share")
+		check(hp - m1 * 0.5 <= (m2 - m1) * 0.5 + 1, "and adds half its health")
+		hp, max = BossMath.rescale(Config, m2 * (C.growUntil - 0.01), m2, BossMath.maxHp(Config, 9, 25, 0))
+		check(max == m2, "the crowd arriving for the last phase adds nothing")
+		hp, max = BossMath.rescale(Config, m2 * 0.7, m2, m1)
+		check(max == m1 and math.abs(hp / max - 0.7) < 1e-6, "a leaver takes their share with them")
+		-- over BossSim: 1 hero starts, 9 join 30 s in, 8 of them leave 30 s later
+		local level = 25
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, m1, level, 0, Rng.new(4))
+		sim.crowd, sim.prep = 1, 0
+		BossSim.step(sim, B.schedule.landing + 0.05, {})
+		local rows = {}
+		for i = 1, 10 do
+			rows[i] = { level = level, last = nil, near = false }
+		end
+		local t = B.schedule.landing + 0.05
+		local lastShare, lastMax, biggest, rose = 1, sim.maxHp, 0, false
+		while t < 120 do
+			t += 0.1
+			for i, r in rows do
+				local here = i == 1 or (t >= 35 and (t < 65 or i == 2))
+				r.near = here
+				if here then
+					r.last = t
+				end
+			end
+			BossSim.followCrowd(sim, t, rows)
+			BossSim.damage(sim, "body", 30)
+			local share = sim.hp / sim.maxHp
+			rose = rose or share > lastShare + 1e-9
+			biggest = math.max(biggest, math.abs(sim.maxHp - lastMax) / lastMax)
+			lastShare, lastMax = share, sim.maxHp
+		end
+		check(not rose, "its share never goes up (no refill)")
+		check(biggest < 0.2, string.format("no jump in its max (biggest step %.0f%%)", biggest * 100))
+		check(sim.crowd ~= nil and sim.crowd < 10, "the crowd fell back after they left")
+	end)
+
+	test("Polish pass 20 #5 #6: a late crowd and a crowd that leaves both finish in time", function()
+		local join, levels = {}, {}
+		for i = 1, 10 do
+			join[i] = if i == 1 then 0 else 40
+			levels[i] = LEVEL
+		end
+		local s = fight("LumenMaw", 10, LEVEL, { join = join, levels = levels })
+		check(
+			s ~= nil and s <= CROWD[2] + 40,
+			string.format("one hero, then nine at 40 s: %s s", tostring(s and math.floor(s)))
+		)
+		local lone = fight("RustjawPrime", 1, LEVEL)
+		check(lone ~= nil and s ~= nil and s < lone, "the crowd that came still makes it faster than alone")
+	end)
+
+	test(
+		"Polish pass 20 #7 #8: a level 6 by a level 35 boss: the 8-level cap holds and it adds a little",
+		function()
+			check(B.newHero.gap == 8 and B.newHero.maxHit == 0.3, "nate's rule kept")
+			local hp = 500
+			check(
+				BossMath.newHeroHit(Config, 999, 6, 35, hp) == hp * 0.3,
+				"one hit at most 30% of its health"
+			)
+			check(BossMath.newHeroHit(Config, 999, 28, 35, hp) == 999, "7 levels below takes it all")
+			local four = BossMath.maxHp(Config, 4, 35, 0)
+			local five = BossMath.maxHp(Config, 4 + BossMath.fighterWeight(Config, 6, 35), 35, 0)
+			check(
+				five - four < (BossMath.maxHp(Config, 5, 35, 0) - four) * 0.5,
+				"the new hero adds under half a hero"
+			)
+			local levels = { 35, 35, 35, 35, 6 }
+			local s = fight("RustjawPrime", 5, 35, { levels = levels })
+			check(
+				s ~= nil and s <= CROWD[2],
+				string.format("four 35s and a 6 still finish in the band (%s)", tostring(s))
+			)
+		end
+	)
+
+	test("Polish pass 20 #9: a wiped crowd comes back to the boss it left", function()
+		local sim = BossSim.new(Config, "LumenMaw", 0, 0, 0, 100000, 25, 0, Rng.new(2))
+		BossSim.step(sim, B.schedule.landing + 0.05, {})
+		sim.hp = 50000
+		local t = B.schedule.landing + 0.05
+		for _ = 1, 200 do
+			t += 0.1
+			BossSim.step(sim, t, {})
+		end
+		check(sim.hp == 50000, "no generator heal with nobody fighting it (" .. math.floor(sim.hp) .. ")")
+		local h = { id = 1, x = 20, y = 0, z = 0, alive = true }
+		for _ = 1, 10 do
+			t += 0.1
+			BossSim.step(sim, t, { h })
+		end
+		check(sim.hp > 50000, "they heal it again once someone is back")
+	end)
+
+	test("Polish pass 20 #10: the escape waits for a crowd finishing it", function()
+		local O = B.schedule.overtime
+		check(O and O.below > 0 and O.below <= 0.15 and O.max > 0 and O.max <= 60, "a short overtime")
+		local function at(share: number, heroes: { any }, extra: number): string
+			local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 100000, 25, 0, Rng.new(3))
+			BossSim.step(sim, B.schedule.landing + 0.05, {})
+			sim.hp = 100000 * share
+			BossSim.step(sim, sim.endsAt + extra, heroes)
+			return sim.state
+		end
+		local h = { { id = 1, x = 30, y = 0, z = 0, alive = true } }
+		check(at(0.05, h, 1) == "fight", "a sliver left and a hero on it: it stays")
+		check(at(0.05, h, O.max + 1) == "retreat", "but not past the overtime")
+		check(at(0.5, h, 1) == "retreat", "half its health left: it leaves on time")
+		check(at(0.05, {}, 1) == "retreat", "nobody on it: it leaves on time")
+		local war = BossSim.new(Config, "NullWarFrame", 0, 0, 0, 1000, 25, 0, Rng.new(3))
+		check(not BossSim.overtime(war, 1e7, 3), "never the mission War-Frame")
+		check(
+			has(BS, "elseif now >= s.endsAt and SCHED.overtime then s.endsAt + SCHED.overtime.max"),
+			"the bar counts it"
+		)
+	end)
+
+	test("Polish pass 20 #11 #12 #13: tanks, revives and real heals credited", function()
+		check(B.contribution.absorbShare > 0 and B.contribution.absorbShare <= 1, "absorbShare tuned")
+		check(
+			has(BS, "local close = hero.alive and frontline(f, hero)"),
+			"a strike checks the frontline first"
+		)
+		check(has(BS, "absorbed(f, hero, capped, taken or 0)"), "and credits what it did not take")
+		check(has(BS, "BossSim.isClose(f.sim,"), "inside the boss's melee reach")
+		check(
+			has(
+				"src/server/Services/DeathService.luau",
+				"math.max(hero.health, Config.Boss.contribution.reviveSupport or 0)"
+			),
+			"a revive counts reviveSupport"
+		)
+		check(
+			has("src/server/Services/HeroService.luau", "return math.max(0, hero.health - before)"),
+			"heal says what it gave"
+		)
+		local CS = "src/server/Services/CombatService.luau"
+		local n = 0
+		for _ in string.gmatch(src(CS), "Supported:Fire%(hero, healed%)") do
+			n += 1
+		end
+		check(n == 3, "regen, ally heal ticks and healing fields credit the real heal (" .. n .. ")")
+		check(has(CS, "Supported:Fire(hero, given)"), "and Soul Harvest")
+		-- a healer and a frontline tank who barely hit it still earn a real tier beside damage dealers
+		local ledger = {
+			[1] = { damage = 9000, support = 0, objectives = 0 },
+			[2] = { damage = 8000, support = 0, objectives = 0 },
+			[3] = { damage = 7000, support = 0, objectives = 0 },
+			[4] = { damage = 6000, support = 0, objectives = 0 },
+			[5] = { damage = 500, support = 4000, objectives = 0 }, -- healer
+			[6] = { damage = 1500, support = 3000 * B.contribution.absorbShare, objectives = 0 }, -- tank
+		}
+		local tiers = BossMath.tiers(Config, BossMath.scores(Config, ledger))
+		check(tiers[5] == "mvp", "the healer is an MVP (" .. tostring(tiers[5]) .. ")")
+		check(
+			tiers[6] == "mvp" or tiers[6] == "contributor",
+			"the tank a Contributor or better (" .. tostring(tiers[6]) .. ")"
+		)
+	end)
+
+	test("Polish pass 20 #14 #15: the warning shows where, and the MAP can take you there", function()
+		check(BossMath.alertLead(Config) == 600, "from the 10-minute alert")
+		check(
+			has(BS, "if left <= BossMath.alertLead(Config) then"),
+			"the idle packet names the boss and its site"
+		)
+		check(has(BS, 'toWorld("BossState", statePacket(now))'), "sent with the alert")
+		check(
+			has("src/client/Ui/MapScreen.luau", 'local coming = b.state == 0 and type(b.x) == "number"'),
+			"the MAP draws the coming boss's diamond"
+		)
+		check(has("src/client/Ui/MapScreen.luau", '"the world boss", true)'), "and its tap fast travels")
+		check(has(BS, "if now >= startAt and anyoneOut() then"), "no landing with every player in a scene")
+		check(has(BS, "hero.loaded and hero.scene == nil"), "out in the city")
+	end)
+
+	test("Polish pass 20 #16 #17 #18 #19: the boss on screen", function()
+		local WF = "src/client/Fx/WorldFx.luau"
+		check(has(WF, "BossAnim.rebase(sh.anim, k)"), "a new max is not a hit (flinch)")
+		check(has(WF, "sh.chunkAt = if sh.chunkAt then sh.chunkAt * k else nil"), "nor chunks")
+		check(has("src/client/Fx/BossAnim.luau", "function BossAnim.rebase("), "BossAnim.rebase")
+		local FB = Config.Fx.boss
+		check(FB.drawRange >= 800 and FB.drawRange <= 1500, "drawn within drawRange")
+		check(has(WF, "if not far then\n\t\tBossTelegraph.warn("), "telegraphs only where they can be seen")
+		check(has(WF, "if farFromFight(ev.x, ev.z) then\n\t\treturn"), "strike effects too")
+		check(has(WF, "not farFromFight(pivot.Position.X, pivot.Position.Z)"), "and its look sparks")
+		for id, def in B.bosses do
+			if def.objectives and not def.mission then
+				check(
+					has("src/client/Ui/WorldHud.luau", def.objectives.kind .. " = "),
+					id .. ": its objectives have their own word on the bar"
+				)
+			end
+		end
+		for _, id in B.order do
+			for _, a in B.bosses[id].attacks do
+				check(a.warn >= 1.2, id .. " " .. a.id .. ": its telegraph runs 1.2 s or more")
+			end
+		end
+	end)
 end
