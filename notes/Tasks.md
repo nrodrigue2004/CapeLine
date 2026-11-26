@@ -4344,3 +4344,22 @@ Polish pass 24 (2026-11-26, PvP fairness and feel after the balance passes: dama
 - [ ] 2661. An existing hero with Fame rejoins: the Rookie title is in the title wheel (and every reached rank's reward).
 - [ ] 2662. HQ boss sim at hero levels 10, 20 and 40: the BOSS SIM row reads 21,600 / 50,000 / 175,300 HP and a typical build beats it with about 10 s left; at level 40 it is no longer a few seconds' work.
 - [ ] 2663. Phone: LEAVE, REVIVE, GIVE UP and REMATCH are all tappable buttons (no key needed).
+
+## Polish pass 25
+
+Polish pass 25 (2026-11-26, the first 30 minutes and early progression: newly opened slots fill anywhere, incident clocks and movers wait for a hero, the first boss promised from the prologue's end, the radio's lines at the right moment, the rookie boost on pay far above the hero, the escort trucks; notes/Polish Pass.md "Twenty-fifth pass"). Use a fresh account (DevPanel reset) in a server with a second player out in the city.
+
+- [ ] 2700. Fresh account: play the intro, creator and prologue (about 7 minutes) while the other player is in the city. No world boss lands and falls during it; one lands within about 6 minutes of the prologue's end and the radio's world boss line plays.
+- [ ] 2701. At the prologue's end the radio says "The Safehouse mission is open!" (or its side's line) once, after the prologue's last line, not during it.
+- [ ] 2702. Clear the Safehouse to level 5: after the result card the radio names Framed (the next mission), then the new power slot. Open LOADOUT away from any safehouse and put the third skill in the new slot: it saves (no "safehouse" refusal). Try swapping a slotted skill there: refused with the safehouse reason, as before.
+- [ ] 2703. Level 5 to 7 inside missions: the HUD's level-up toast may still name later missions (Lane B wiring); the radio never names a mission not yet open.
+- [ ] 2704. Two incidents up round you: clear the first, then fly to the second. Its timer reads its full time when you arrive (it does not count down while you are away; after 150 s it starts anyway).
+- [ ] 2705. A runaway tram, tow or convoy incident: fly to it from far away. The tram or truck is still at its start when you arrive and only moves once you are near; a runner incident's runner waits too.
+- [ ] 2706. A barrage incident seen from far away: no shells fall until you are near; then they fall as before.
+- [ ] 2707. Reach level 12 with under 1,800 Credits: no "New move training is open" line. Earn up to 1,800: the line plays then (once).
+- [ ] 2708. Get Downed in a world boss fight that ends while you kneel with a level up paid: the health bar stays down under the Downed ring; the revive or respawn sets it as usual.
+- [ ] 2709. A level 3 to 5 hero joins a world boss on a level 15+ server: the result card's Renown is the boss's pay without the x3 rookie boost (about one or two levels, not four). A boss on a server near its own level keeps the boost.
+- [ ] 2710. A city event on a server well above a new hero: the same (no rookie boost past 4 levels above).
+- [ ] 2711. Escort and Getaway run contracts: the truck rolls at a brisk walk beside you (600 studs in about 45 s plus the ambushes); its wheels and sway look right at the new speed.
+- [ ] 2712. A new hero who goes straight from one mission into the next: the POWERS and Contract Board lines still play once out of the pocket.
+- [ ] 2713. Phone: the loadout fill in 2702 and the incidents in 2704-2706 work with touch only.

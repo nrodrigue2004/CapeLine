@@ -1378,3 +1378,72 @@ row, PvP pay (about an incident's), Fame rank rewards (every id has its bit), ev
 
 For Lane B: PvpHud's CUT_TEXT has no line for the new "cap" reason (the result card shows 0 Credits with no reason);
 HqHud's BOSS SIM row now reads the state's bossSimHp (a number reference only, its text unchanged).
+
+## Twenty-fifth pass (2026-11-26)
+
+Why: the first 30 minutes and early progression after the balance passes (13's ability numbers, 14's weapons, 22's
+activity lengths, 23's robot curve, 24's PvP). No new feature, save version or title bit (ProfileSchema untouched).
+Tests in `tests/polish_pass25_test.luau` (`ONLY="Polish pass 25"`, prints the table; `FIRST30_REPORT=1` prints the
+whole timelines). The model is `tests/first30_sim.luau`. Studio checks 2700-2713.
+
+The model: a new hero walked from the prologue's end (Onboarding's timeline: 7:16 after joining) to level 15. It
+follows the guide's pointer: the world boss when it is up, an open Act 1 mission (each mission's length and quiet
+stretches measured by pass 8's paced walk on this branch), the Contract Board from its level (the day's first five
+pay double), else the nearer of the two incidents kept round it (clock and spawns by Incidents.spawner). Pay through
+Progress (the rookie boost, the daily quests, the day 1 login), gear through LootTable and GearMath (worn when
+better, salvaged into Dust and upgrades), spending as a player would (the next skill when a slot opens, move
+training, ranks lowest first). Damage from the balance sim (the hero's own skills and gear over the typical hero's).
+"story-first" plays missions back to back; "mixed" clears 2 incidents or contracts between missions.
+
+A new hero from the prologue's end (min:s), before > after:
+
+| Run | L4-L5 | L10 | L15 | 1st gear | 1st new skill | 1st move rank | First boss | Least time left on an incident | Longest gap |
+|---|---|---|---|---|---|---|---|---|---|
+| Hero, story-first | 0:28 > 2:05 | 5:39 > 7:44 | 25:53 > 25:53 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 5:11 | in the prologue > 7:44 | 100% > 100% | 0 > 0 s |
+| Hero, mixed | 0:28 > 2:05 | 8:17 > 11:37 | 30:07 > 29:13 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 2:43 | in the prologue > 7:35 | 56% > 100% | 89 > 67 s |
+| Villain, mixed | 0:28 > 2:05 | 7:28 > 11:15 | 27:27 > 28:02 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 2:43 | in the prologue > 7:35 | 53% > 100% | 89 > 67 s |
+
+Levels 2 and 3 come at the prologue's end (its exact top-up), and the first skill rank at 0:00 (the day 1 login's
+300 Credits). Before, the first world boss was promised from joining: it landed during the prologue and a hero out
+just then caught its last seconds at a level 15 server's pay, boosted x3.3 (levels 3 to 7 in one banner, before the
+Safehouse, then nothing new for a long while: 523 s with nothing bought from 7:50); a hero who missed it waited for
+the re-clamp. Now level 5 comes with the Safehouse's first clear at 2:05 and the first boss about 7:40 in; level 15
+is unchanged at about 26-29 minutes. No level gate ever binds (the story's minLevels are always met first), no
+incident runs out, the longest travel or wait is 9 s and the longest stretch without something new is a contract's
+67 s (was the Escort's 89 s).
+
+| # | Fix |
+|---|---|
+| 1 | Filling a slot that just opened (level 5's third skill, 10's fourth, the super at 20) works anywhere (AbilityRules.fillsOnly); a swap still needs a safehouse, HQ or Quick Swap |
+| 2 | An incident's time limit starts when a hero who sees it comes within 90 studs, or 150 s after its spawn (Incidents.spawner.clock, IncidentPlan.holdClock): the second of a hero's two incidents had 10-25 s of 60-75 left |
+| 3 | Nothing that can get away moves before the clock runs (runaway tram, tow, convoy, runner, barrage shells) |
+| 4 | The first-boss promise (6 minutes) counts from a new account's prologue end, not its join (BossService) |
+| 5 | The move training radio line waits until the hero can pay for the rank (GuidePlan.powerAt's credits; level 12's rank 2 costs 1,800) |
+| 6 | A level-up's unlock line waits for the radio and is said after a mission pocket and its result card (it was refused there and lost) |
+| 7 | The prologue's "The Safehouse mission is open!" plays: the line finds its mission when said, not before the Journal arrived |
+| 8 | The POWERS, Contract Board and side quest lines' waits do not run in a pocket or the prologue |
+| 9 | The world boss line also plays while the boss is still up (its 5 s landing passed in a pocket) |
+| 10 | A level-up does not refill a Downed or defeated hero's health under the Downed ring |
+| 11 | The rookie boost is left out of a reward paid more than 4 levels above the hero (a boss, its bounty, an event: Economy.rookie.gap) |
+| 12 | The Escort truck 9 > 14 studs/s and the Getaway truck 10 > 15 (600 studs took 67 s of walking beside it) |
+| 13 | Progress.unlockAt, unlocksBetween and nextUnlock take the hero's story: a mission is named only when open to play (the HUD's wiring is Lane B's) |
+
+Checked and kept: the prologue's exact top-up to level 3; story minLevels (never the wall); time to a first gear
+drop (the Safehouse's Rare, 2:05) and the first upgrade (2:43-7:50); robots and incidents at levels 1 to 8 (a new
+hero's starter kit does 0.50-0.75 of the typical hero's damage, incidents 20-29 s alone, the slowest WaterMain at
+53-70% of its 100 s); villain bounties and pylons (4-18 s); contracts on new villains; every early prompt a touch
+button; the Daily login (claimed from its card).
+
+Left for nate:
+- Real story pace: missions take 2-3 minutes in the paced walk, but EconomySim's model uses Config.Story minutes of
+  8.5-15, so level 15 comes about 33-37 minutes after joining (the pacing model says about 2 hours; the Pacing test's
+  "short of 12 after 40 minutes" intent does not hold at the real pace), and Act 1 is played through in about an
+  hour (level 21 at 50:46 story-first). A decision for nate, not retuned here.
+- The Reality path's starter kit is the weakest (0.32-0.42 of the typical hero at levels 1-8; Blade the strongest).
+- The first boss's arena rotation can pick a far one (the Leviathan over the Trench) for a new account.
+
+For Lane B: Toasts, Hud and JuiceFx can pass the Journal to Progress.unlocksBetween, nextUnlock and unlockAt (the
+new `story` argument) so the level-up toast and "NEXT LV" never name a mission out of order; LoadoutScreen's
+"safehouse" reason could read as a swap (a newly opened slot now fills anywhere); the move training line can now play
+later than its level-up, and its text starts "Level up!" (a "you can afford move training" line would fit); pass 24's
+PvpHud "cap" line is still open.
