@@ -1719,6 +1719,62 @@
     220
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Isla",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Dredge",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    30,
+    34
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Remy",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    120,
+    75,
+    45
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Undertow",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    250,
+    240,
+    150
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
