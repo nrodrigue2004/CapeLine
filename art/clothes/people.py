@@ -3996,6 +3996,72 @@ def confetti():
     return s.im, p.im
 
 
+def otto():
+    """Otto the puppeteer (The Puppet Show, 2026-11-26): a moss-green knitted cardigan over a cream shirt with a
+    brown bow tie, a carving knife and chisels in a leather apron pocket, wood shavings on the sleeves, a little
+    red curtain stitched on the back, brown corduroy trousers and black shoes."""
+    s, p = T(), T()
+    green, cream, brown = (90, 140, 70), (240, 230, 200), (110, 70, 40)
+    top(s, green)
+    rng = random.Random(165)
+
+    def knit(d):
+        for y in range(0, H, 6):
+            for x in range(0, W, 6):
+                d.line([(x, y), (x + 3, y + 4), (x + 6, y)], fill=(70, 115, 55, 255), width=1)
+
+    overlay(s, sheet(knit), 0.5)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 46, fy), (fx + 82, fy), (fx + 72, fy + 100), (fx + 56, fy + 100)], fill=cream)  # the shirt
+    s.d.polygon([(fx + 52, fy + 4), (fx + 64, fy + 10), (fx + 52, fy + 16)], fill=brown, outline=DARK)  # the bow tie
+    s.d.polygon([(fx + 76, fy + 4), (fx + 64, fy + 10), (fx + 76, fy + 16)], fill=brown, outline=DARK)
+    s.d.ellipse([fx + 60, fy + 6, fx + 68, fy + 14], fill=(90, 55, 30), outline=DARK)
+    s.d.rectangle([fx + 14, fy + 60, fx + 44, fy + 92], fill=(150, 100, 60), outline=DARK)  # the apron pocket
+    for k, x in enumerate((fx + 20, fx + 28, fx + 36)):  # the chisels
+        s.d.rectangle([x, fy + 46 + k * 2, x + 4, fy + 62], fill=(190, 190, 196), outline=DARK)
+    def shavings(d):  # the wood shavings, on the cloth only
+        for _ in range(40):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.arc([x - 4, y - 3, x + 4, y + 3], 0, 220, fill=(220, 180, 120, 255), width=2)
+
+    overlay(s, sheet(shavings), 1.0)
+    bx, by, _, _ = back()
+    red = (190, 40, 50)
+    s.d.rectangle([bx + 30, by + 20, bx + 98, by + 26], fill=(230, 190, 80), outline=DARK)  # the curtain rail
+    s.d.polygon([(bx + 32, by + 26), (bx + 62, by + 26), (bx + 46, by + 84), (bx + 32, by + 84)], fill=red, outline=DARK)
+    s.d.polygon([(bx + 66, by + 26), (bx + 96, by + 26), (bx + 96, by + 84), (bx + 82, by + 84)], fill=red, outline=DARK)
+    legs(p, brown, HAND - 8)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
+def marionette():
+    """Madame Marionette (The Puppet Show's finale, 2026-11-26): a plum velvet gown coat with gold cross-bar
+    epaulettes (a puppet's control bar on each shoulder), silver strings running down the front, a row of gold
+    buttons, a big gold control bar with strings on the back, plum trousers and gold shoes."""
+    s, p = T(), T()
+    plum, gold, silver = (110, 40, 90), (230, 190, 80), (210, 210, 220)
+    top(s, plum)
+    fx, fy, _, _ = front()
+    for x0 in (fx + 2, fx + 104):  # the cross-bar epaulettes
+        s.d.rectangle([x0, fy + 2, x0 + 22, fy + 8], fill=gold, outline=DARK)
+        s.d.rectangle([x0 + 9, fy - 2, x0 + 13, fy + 14], fill=gold, outline=DARK)
+    for x in (fx + 20, fx + 44, fx + 84, fx + 108):  # the strings
+        s.d.line([(x, fy + 8), (x + (4 if x < fx + 64 else -4), fy + 100)], fill=silver, width=1)
+    for row in range(5):  # the buttons
+        cy = fy + 18 + row * 16
+        s.d.ellipse([fx + 60, cy - 4, fx + 68, cy + 4], fill=gold, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 30  # the control bar
+    s.d.rectangle([cx - 40, cy - 4, cx + 40, cy + 4], fill=gold, outline=DARK)
+    s.d.rectangle([cx - 4, cy - 20, cx + 4, cy + 24], fill=gold, outline=DARK)
+    for x in (cx - 36, cx - 12, cx + 12, cx + 36):
+        s.d.line([(x, cy + 4), (x, by + 100)], fill=silver, width=1)
+    legs(p, plum, HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4083,6 +4149,8 @@ PEOPLE = {
     "Peggy": peggy, "Husk": husk,
     # The Big Parade (Downtown district chain, 2026-11-26): the parade marshal and Count Confetti
     "Ramon": ramon, "Confetti": confetti,
+    # The Puppet Show (Old Town district chain, 2026-11-26): the puppeteer and Madame Marionette
+    "Otto": otto, "Marionette": marionette,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4200,6 +4268,7 @@ PREVIEW = {
     "Remy": (K[2], (120, 75, 45), "Hero"), "Undertow": (K[2], (30, 30, 34), "Sharp"),
     "Peggy": (K[2], (240, 210, 120), "Hero"), "Husk": (K[1], (30, 30, 34), "Sharp"),
     "Ramon": (K[4], (30, 25, 25), "Hero"), "Confetti": (K[1], (120, 80, 220), "Sharp"),
+    "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4214,7 +4283,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

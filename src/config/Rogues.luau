@@ -611,6 +611,13 @@ return {
 			phase = 1,
 			blurb = "A party planner who wrecks the city's parade to win back its contract.",
 		},
+		{
+			id = "Marionette",
+			bit = 133,
+			chain = "PuppetShow",
+			phase = 1,
+			blurb = "A toy tycoon who haunts a puppet theatre so she can buy it and copy its puppets.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -788,6 +795,7 @@ return {
 			Undertow = 93317653065169,
 			Husk = 102783185330732,
 			Confetti = 115216650561130,
+			Marionette = 108110537466547,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -7910,6 +7910,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Puppet Show: Madame Marionette (Old Town district chain, 2026-11-26)
+			marionette = {
+				name = "MADAME MARIONETTE",
+				color = { 220, 120, 200 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 20, 50 },
+					skin = { 240, 210, 190 },
+					hair = { 25, 20, 25 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9664,6 +9678,7 @@ return {
 			["Seal Guardian"] = 72, -- side quest chain: The Seal Rescue (Coast, 2026-11-26)
 			["Maze Master"] = 73, -- side quest chain: The Corn Maze (Farmland, 2026-11-26)
 			["Grand Marshal"] = 74, -- side quest chain: The Big Parade (Downtown, 2026-11-26)
+			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

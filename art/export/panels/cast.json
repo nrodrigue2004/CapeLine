@@ -12227,6 +12227,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        20,
+        50
+      ],
+      "color": [
+        220,
+        120,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 5314006793.0,
+        "name": "Black Trendy Messy Buns"
+      },
+      "key": "marionette",
+      "look": {
+        "build": 1,
+        "colors": [
+          15,
+          4,
+          19
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Trendy Messy Buns",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Sinister"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "MADAME MARIONETTE",
+      "people": "Marionette",
+      "rgb": [
+        [
+          150,
+          40,
+          110
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        40,
+        70,
+        40
+      ],
+      "color": [
+        120,
+        170,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 406000730,
+        "image": 406035320,
+        "name": "Happy D"
+      },
+      "key": "Otto",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          16,
+          5
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Armored Boots",
+          "suit": "Plain Tee",
+          "visage": "Happy D"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "OTTO THE PUPPETEER",
+      "people": "Otto",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "ring",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12952,6 +13094,16 @@
       "key": "confetti",
       "name": "COUNT CONFETTI",
       "title": "THE PARTY PLANNER"
+    },
+    {
+      "color": [
+        220,
+        120,
+        200
+      ],
+      "key": "marionette",
+      "name": "MADAME MARIONETTE",
+      "title": "THE STRING PULLER"
     }
   ]
 }

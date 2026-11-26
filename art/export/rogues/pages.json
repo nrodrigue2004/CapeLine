@@ -8719,6 +8719,126 @@
     "title": "The Party Planner"
   },
   {
+    "bit": 133,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        110,
+        40,
+        90
+      ],
+      [
+        230,
+        190,
+        80
+      ],
+      [
+        230,
+        200,
+        255
+      ]
+    ],
+    "dress": "Marionette",
+    "dressBody": {
+      "eye": [
+        230,
+        200,
+        255
+      ],
+      "metal": [
+        170,
+        120,
+        150
+      ],
+      "suit": [
+        110,
+        40,
+        90
+      ],
+      "trim": [
+        230,
+        190,
+        80
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Marionette",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        15,
+        4,
+        19
+      ],
+      "gender": 2,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Black Trendy Messy Buns",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Sinister"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Madame Marionette",
+    "person": "Marionette",
+    "rgb": [
+      [
+        150,
+        40,
+        110
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        175,
+        180,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The String Puller"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

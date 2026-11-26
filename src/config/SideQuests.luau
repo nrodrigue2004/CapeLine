@@ -880,6 +880,16 @@ return {
 			height = { 14, 140 },
 			away = { plaza = 200, row = 150, door = 180, open = 80, site = 200 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Old Town's sixth district chain): the Little Yew Theatre, Otto's
+		-- tiny puppet theatre on a west Old Town block under the old yew tree. Old Town is full at 200 apart, so 120
+		-- like the bakery (its own building still). Its id sorts after every older site, so no older pick moves.
+		ZoneYewTheatre = {
+			name = "THE LITTLE YEW THEATRE",
+			district = "OldTown",
+			near = { -300, 100 }, -- the west side, 250 clear of Vintage Curios, 150 from the cinema and the market
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 120 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2502,6 +2512,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Know-It-All Grin", -- Roblox catalog face
 					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Puppet Show's finale (Lane B, 2026-11-26): Madame Marionette, the toy tycoon, in a plum velvet gown
+		-- coat with gold cross-bar epaulettes, silver strings trailing from her gloves and a jointed wooden mask.
+		-- Over the Interceptor's frame (quick, darting, like a puppet on strings), on the Mind path.
+		Marionette = {
+			name = "Madame Marionette",
+			title = "The String Puller",
+			creature = false,
+			robot = true,
+			path = "Mind",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 120, 150 },
+				eye = { 230, 200, 255 },
+				suit = { 110, 40, 90 },
+				trim = { 230, 190, 80 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 15, 4, 19 }, -- plum, gold, silver
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4865,6 +4910,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Laughing Fun", -- Roblox catalog face
 					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Otto = {
+			name = "OTTO THE PUPPETEER",
+			anchor = "site",
+			site = "ZoneYewTheatre",
+			color = { 120, 170, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The show needs a real hero. Come back when Old Town knows your name!",
+				villain = "Nothing here for you yet. Come back when Old Town has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 70, 40 },
+				skin = { 240, 200, 170 },
+				hair = { 235, 235, 235 },
+				shape = "ring",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hairless = true,
+				hair = 18, -- white (the moustache)
+				colors = { 7, 16, 5 }, -- green, brown, cream
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
+					visage = "Happy D", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -18128,6 +18209,232 @@ return {
 							who = "confetti",
 							hero = "That parade was MINE! If I can't throw it, nobody can! Let's get this party started!",
 							villain = "My deposits, my designs, my contract! This party's over, and so are you!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Old Town's sixth district chain): The Puppet Show. Otto has carved
+		-- every puppet in the Little Yew Theatre by hand for fifty years, and now they walk off the shelves at
+		-- night while robot "puppets" scare the children out of his shows. The twist lands at step 4: it is
+		-- Madame Marionette, the toy tycoon Otto refused to sell his puppets to, copying them as robot toys and
+		-- emptying his seats so the theatre closes and she can buy it. The Vigil bring the puppets home and save
+		-- the show; the Dread Syndicate rob her toy factory and sell her robot toy plans. Both face Madame
+		-- Marionette on the theatre's roof.
+		{
+			id = "PuppetShow",
+			bit = 65,
+			name = "The Puppet Show",
+			layer = "district",
+			district = "OldTown",
+			giver = "Otto",
+			site = "ZoneYewTheatre",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
+			villain = { name = "MADAME MARIONETTE", title = "THE STRING PULLER" },
+			reward = { share = 3, title = "Puppet Master" },
+			blurb = {
+				hero = "Otto's hand-carved puppets walk off at night, and robots scare the kids out of his shows.",
+				villain = "A toy tycoon wants Otto's little theatre so badly she haunts it. Her factory's unguarded.",
+			},
+			lines = {
+				offer = {
+					hero = "Fifty years I've carved these puppets. Now they're walking out the door on their own. Help me?",
+					villain = "Someone is copying my puppets and haunting my theatre. I bet she's rich. Interested?",
+				},
+				resume = {
+					hero = "The curtain's still up. Let's go.",
+					villain = "Her robots are back in my stalls. Let's go.",
+				},
+				done = {
+					hero = "Every puppet home, every seat full! Take a bow, hero. The front row is yours forever.",
+					villain = "Her factory's empty and her plans are sold. Now keep your boots off my stage, please.",
+				},
+			},
+			steps = {
+				-- 1. Otto at the theatre
+				{
+					hero = { kind = "talk", text = "Meet Otto at the Little Yew Theatre" },
+					villain = { kind = "talk", text = "Get Otto's tip at the Little Yew Theatre" },
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "Otto",
+							hero = "Three puppets gone this week, and something with glowing eyes hides behind my curtain.",
+							villain = "My puppets keep turning up in a toy shop window, made of metal. Somebody's copying them.",
+						},
+						{
+							who = "patch",
+							hero = "Robots dressed as puppets are scaring the matinee crowd! Scrap them before the kids run!",
+							villain = "Their robots left scanner cases backstage. Grab them before they come back for them!",
+						},
+					},
+				},
+				-- 2. The fake puppets / the scanners
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots dressed as puppets",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three scanner cases backstage",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							text = "Dance, my little ones! Every child in Old Town should fear the puppet show!",
+						},
+					},
+				},
+				-- 3. The puppet wagon / the lost courier
+				{
+					hero = {
+						kind = "escort",
+						goal = 150,
+						speed = 9,
+						near = 40,
+						text = "Walk Otto's puppet wagon to the square",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the scans",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "Otto",
+							hero = "If the theatre's haunted, we take the show to the kids! Keep the wagon safe on the way.",
+							villain = "That bot carries the scans of my puppets. Catch it and we'll see where it's going.",
+						},
+					},
+				},
+				-- 4. The twist: Madame Marionette
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find Mister Twig, Otto's stolen puppet",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the scans to a rival toy maker",
+					},
+					at = "ZoneYewTheatre",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The puppet was in a crate stamped Marionette Toys! Otto turned her down last spring!",
+							villain = "The rival says the scans came from Marionette Toys! Otto wouldn't sell to her!",
+						},
+						{
+							who = "Otto",
+							hero = "She'd scare children to close my theatre? Then we'll give them the best show of their lives.",
+							villain = "Madame Marionette! Then her toy factory is stacked with robot toys. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the show / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the stage while Otto puts on the show",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits her factory",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							hero = "The children are laughing? Robots, bring the curtain down on all of them!",
+							villain = "My factory! My robot toys! Somebody cut those thieves' strings!",
+						},
+					},
+				},
+				-- 6. The string drones / the plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the drones tangling the crowd in wire",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab her three robot toy plans",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "patch",
+							hero = "Drones are dropping wire nets over the crowd! Scrap them before anyone gets tangled!",
+							villain = "Her plans for a whole robot toy line, three rolls, hidden around the block. Grab them.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the crate stamp to the city papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to the rival toy maker",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will run it. But Marionette's on the theatre roof herself, pulling every string.",
+							villain = "The toy maker paid. Marionette's on the theatre roof herself, and she wants her plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Madame Marionette on the roof
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Marionette",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Madame Marionette and save the show",
+						villainText = "Topple Madame Marionette and keep her plans",
+					},
+					villain = "same",
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							hero = "That theatre should be MINE! Every puppet, every seat! Now dance for me, hero!",
+							villain = "My plans, my factory, my theatre! I'll tie you up in your own strings!",
 						},
 					},
 				},

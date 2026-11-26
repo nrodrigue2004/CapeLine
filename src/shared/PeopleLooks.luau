@@ -90,6 +90,7 @@ PeopleLooks.SPEAKERS = {
 	undertow = "Undertow",
 	husk = "Husk",
 	confetti = "Confetti",
+	marionette = "Marionette",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

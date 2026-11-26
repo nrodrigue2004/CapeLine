@@ -1831,6 +1831,34 @@
     220
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Otto",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    235,
+    235,
+    235
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Marionette",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    25,
+    20,
+    25
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
