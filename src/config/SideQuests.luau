@@ -804,6 +804,18 @@ return {
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Suburbs chain): the Maker Club, a garage workshop on an
+		-- outskirts shop lot east of the hub where Theo's science club builds for the county science fair (the same
+		-- rule as Tick-Tock Toys). Its id sorts after every older site.
+		ZoneMakerClub = {
+			name = "THE MAKER CLUB",
+			district = "Suburbs",
+			lot = "shop",
+			near = { 1300, 300 }, -- east of the hub, clear of the garage, the dojo and every control point
+			rings = { 2, 5 },
+			height = { 10, 20 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2177,6 +2189,42 @@ return {
 					visage = "Happy D", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Science Fair's finale (Lane B, 2026-11-26): Doctor Dazzle, the TV science showman, in a sparkling
+		-- purple lab coat with a bow tie, a gold star badge and goggles, and a giant glowing light bulb on the back.
+		-- Over the Captain's frame (he runs a crew), on the Volt path (every show ends with a big spark).
+		Dazzle = {
+			name = "Doctor Dazzle",
+			title = "Star Of Science TV",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 110, 200 },
+				eye = { 255, 240, 120 },
+				suit = { 100, 60, 160 },
+				trim = { 255, 210, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 2,
+				hair = 18, -- white
+				colors = { 12, 4, 18 }, -- violet, gold, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Shiny Teeth", -- Roblox catalog face
+					beard = "Styled Beard White", -- a Roblox catalog beard
+				},
+				hairless = true,
 				tints = {},
 				mats = {},
 			},
@@ -4295,6 +4343,41 @@ return {
 					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
 				},
 				hairless = true,
+				tints = {},
+				mats = {},
+			},
+		},
+		Theo = {
+			name = "THEO THE INVENTOR",
+			anchor = "site",
+			site = "ZoneMakerClub",
+			color = { 120, 220, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "Our club needs a real hero. Come back when the Suburbs know your name!",
+				villain = "Nothing here for you yet. Come back when the Suburbs have heard of you.",
+			},
+			portrait = {
+				bg = { 40, 80, 120 },
+				skin = { 120, 80, 55 },
+				hair = { 110, 70, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 1,
+				skin = 5,
+				hair = 16, -- brown
+				colors = { 10, 4, 18 }, -- blue, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Anime Surprise", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -15995,6 +16078,229 @@ return {
 							who = "buzz",
 							hero = "Real honey in every BuzzCo bar would have made me queen of candy! You've ruined it!",
 							villain = "My recipe, my vault, my bees! I'll sting you so hard you'll see stars!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Suburbs chain): The Science Fair. Theo's science club has
+		-- built a pocket weather station for the county science fair, but every week the best kids' inventions go
+		-- missing from garages and classrooms. The twist lands at step 4: the thief is Doctor Dazzle, the TV
+		-- science showman, whose "brand new" gadgets on his show are the stolen kids' projects with his name on
+		-- them. The Vigil get the inventions back and show the fair who built them; the Dread Syndicate rob his
+		-- studio and sell his gadget line to a toy company. Both face Doctor Dazzle at the Maker Club.
+		{
+			id = "ScienceFair",
+			bit = 58,
+			name = "The Science Fair",
+			layer = "district",
+			district = "Suburbs",
+			giver = "Theo",
+			site = "ZoneMakerClub",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "DOCTOR DAZZLE", title = "STAR OF SCIENCE TV" },
+			reward = { share = 3, title = "Fair Scientist" },
+			blurb = {
+				hero = "The best kids' science fair projects keep vanishing, and the fair is in a week.",
+				villain = "Someone steals kids' inventions all over the Suburbs. Gadgets that good sell high.",
+			},
+			lines = {
+				offer = {
+					hero = "Somebody steals the best science fair projects, and ours is next. Help us guard it?",
+					villain = "Somebody steals kids' inventions and sells them somewhere. Want to find out where?",
+				},
+				resume = {
+					hero = "Our weather station's still here. Let's keep it that way.",
+					villain = "The thief's still out there. Let's go.",
+				},
+				done = {
+					hero = "First prize, with our own names on it! You're an honorary club member forever.",
+					villain = "His studio's empty and our station's safe. Don't touch the club again, deal?",
+				},
+			},
+			steps = {
+				-- 1. Theo at the Maker Club
+				{
+					hero = { kind = "talk", text = "Meet Theo at the Maker Club" },
+					villain = { kind = "talk", text = "Get Theo's tip at the Maker Club" },
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "Theo",
+							hero = "Five clubs lost their projects this month. Ours makes real rain clouds. It's next, I know it.",
+							villain = "The thief only takes the best ones. Whoever it is knows exactly what to look for.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are creeping up to the garage right now! Scrap them before they grab the station!",
+							villain = "Their robots stashed stolen projects behind the shops. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The creepers / the stash
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots creeping on the garage",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three stolen projects behind the shops",
+					},
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "dazzle",
+							text = "Gently now! These little marvels are next season's big reveals!",
+						},
+					},
+				},
+				-- 3. The runaway project / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a runaway rocket project back down",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the gadget list",
+					},
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "Theo",
+							hero = "The robots knocked Nia's bottle rocket loose and it's stuck on a chimney! Get it down!",
+							villain = "That bot carries a list of gadgets with prices on them. Catch it and we'll know the buyer.",
+						},
+					},
+				},
+				-- 4. The twist: Doctor Dazzle
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the TV studio marks on three robots",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the gadget list to a gossip show",
+					},
+					at = "ZoneMakerClub",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Doctor Dazzle's studio robots! His 'brand new' TV gadgets are the kids' stolen projects!",
+							villain = "Every gadget on the list is on Doctor Dazzle's show next month, with his name on it!",
+						},
+						{
+							who = "Theo",
+							hero = "Doctor Dazzle? I watch him every week! He's been stealing from KIDS this whole time?",
+							villain = "Doctor Dazzle! Then his studio is full of every project he ever took.",
+						},
+					},
+				},
+				-- 5. Guard the station / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the weather station while it's packed",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the garage roof while your crew hits his studio",
+					},
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "dazzle",
+							hero = "Packing it up? Not before my cameras get it! Robots, grab that station!",
+							villain = "My studio! My gadgets! You can't steal what I stole fair and square!",
+						},
+					},
+				},
+				-- 6. The witness / the prototypes
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the camera operator who quit his show",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three best prototypes",
+					},
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "patch",
+							hero = "A camera operator quit when she saw the kids' names scratched off. She's nearby. Find her!",
+							villain = "His three best prototypes are in his trucks round the block. Grab them all.",
+						},
+					},
+				},
+				-- 7. The fair / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the fair judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the toy company",
+					},
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges know the truth. But Dazzle's at the Maker Club in a show rig, and he's furious.",
+							villain = "The toy company paid well. Dazzle's at the Maker Club in a show rig, and he's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Doctor Dazzle at the Maker Club
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Dazzle",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Doctor Dazzle and give the kids credit",
+						villainText = "Topple Doctor Dazzle and keep his gadgets",
+					},
+					villain = "same",
+					at = "ZoneMakerClub",
+					lines = {
+						{
+							who = "dazzle",
+							hero = "Nobody watches a show about children's homework! I made those gadgets famous!",
+							villain = "My gadget line! My ratings! Prepare for a truly SHOCKING finale!",
 						},
 					},
 				},

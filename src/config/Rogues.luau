@@ -561,6 +561,13 @@ return {
 			phase = 1,
 			blurb = "A candy baroness whose drones steal a farm's beehives for her fake honey.",
 		},
+		{
+			id = "Dazzle",
+			bit = 118,
+			chain = "ScienceFair",
+			phase = 1,
+			blurb = "A TV science star who passes off kids' stolen inventions as his own.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -731,6 +738,7 @@ return {
 			Critic = 85635165302705,
 			Gritt = 113214240242239,
 			Buzz = 81662284358128,
+			Dazzle = 139610157695047,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
