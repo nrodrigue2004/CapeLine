@@ -589,4 +589,32 @@ return function(ctx: { [string]: any })
 		end
 		check(names["Reel Hero"] and names.Showstopper, "The Lost Reel and Showstopper keep their own titles")
 	end)
+	test(
+		"Polish B: the Stargazers' lookout stands on Radio Hill's flank, across from the kite field (EL 54)",
+		function()
+			local WorldMap = require("../src/shared/WorldMap")
+			local SideQuestSites = require("../src/shared/SideQuestSites")
+			local world = WorldMap.build(Config, 202647)
+			local side = SideQuestSites.hill(Config, world, "ZoneKiteField") :: any
+			local flank = SideQuestSites.hill(Config, world, "ZoneStarLookout") :: any
+			local steps = SideQuestSites.hillSteps(Config)
+			check(side ~= nil and flank ~= nil and steps ~= nil, "both hill sites stand")
+			if side and flank and steps then
+				local s1, s2 = steps[1], steps[2]
+				check(
+					math.abs(flank.x - s1.cx) < s1.sx / 2 and math.abs(flank.z - s1.cz) < s1.sz / 2,
+					"on the hill"
+				)
+				check(
+					math.abs(flank.x - s2.cx) > s2.sx / 2 or math.abs(flank.z - s2.cz) > s2.sz / 2,
+					"on the first terrace, off the second step"
+				)
+				check(
+					flank.door.fx == -side.door.fx and flank.door.fz == -side.door.fz,
+					"facing away from the kite field"
+				)
+				check(math.abs(flank.top - side.top) < 0.01, "the same terrace height")
+			end
+		end
+	)
 end

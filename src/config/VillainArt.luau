@@ -20,7 +20,7 @@ return {
 		133980740529330,
 		83741984436887,
 		106745346600011,
-		115475732719398,
+		107977967383341,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -39,6 +39,7 @@ return {
 		["MADAME MASQUE-A-RADE"] = { 2, 0, 1 },
 		["MADAME ORIEL"] = { 12, 1, 1 },
 		["MARSHAL KANE BRASS"] = { 5, 1, 1 },
+		["MISTER METEOR"] = { 14, 1, 1 },
 		["MORROW THE MIRAGE"] = { 2, 1, 1 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },

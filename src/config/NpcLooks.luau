@@ -292,6 +292,8 @@ return {
 		Buzz = { clothes = 122151880369950, face = 0 }, -- a yellow-and-black striped gown, a honeycomb collar, a crown crest, bee wings on the back
 		Theo = { clothes = 82934305508973, face = 0 }, -- a blue club hoodie, a gold atom crest, a pencil and a screwdriver, a storm cloud on the back
 		Dazzle = { clothes = 74364551618584, face = 0 }, -- a sparkling purple lab coat, a gold bow tie and star badge, goggles, a light bulb on the back
+		Luna = { clothes = 137086015967008, face = 0 }, -- a starry navy hoodie, a gold crescent moon, a star chart, a ringed planet on the back
+		Meteor = { clothes = 82749524512718, face = 0 }, -- a star-spangled navy showman's jacket, orange lapels, a rock on a chain, a meteor on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

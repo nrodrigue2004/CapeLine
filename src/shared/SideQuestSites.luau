@@ -1530,7 +1530,7 @@ end
 -- Radio Hill sites (lore step 11, the origin lines: the Alien line's radio mast)
 ---------------------------------------------------------------------------
 
-SideQuestSites.HILL_KINDS = { terrace = true, back = true, side = true }
+SideQuestSites.HILL_KINDS = { terrace = true, back = true, side = true, flank = true }
 SideQuestSites.HILL = "RadioHill" -- the Config.World.landmarks id the hill sites stand on
 
 local hillCache: { [any]: { [any]: any } } = setmetatable({}, { __mode = "k" }) :: any
@@ -1560,7 +1560,8 @@ end
 -- A hill site (Config.SideQuests.sites with `hill`), or nil: "terrace" is the middle of the first terrace (the
 -- top of the widest step, between its edge and the next step's) on the side facing the map's middle, where the
 -- town is; the way in faces town. "back" (Off the Air, 2026-11-23) is the same spot on the hill's far side, its
--- way in facing away from town; "side" (The Kite Festival, 2026-11-24) is a quarter turn round between them.
+-- way in facing away from town; "side" (The Kite Festival, 2026-11-24) is a quarter turn round between them, and
+-- "flank" (The Stargazers, 2026-11-26) the other quarter turn, across the hill from "side".
 -- { kind, x, z, sx, sz, top, door } with door.y the terrace's top.
 function SideQuestSites.hill(Config: any, _world: any, id: string): any?
 	local st = Config.SideQuests.sites[id]
@@ -1592,6 +1593,8 @@ function SideQuestSites.hill(Config: any, _world: any, id: string): any?
 		end
 		if st.hill == "side" then -- a quarter turn round from the town side (The Kite Festival, 2026-11-24)
 			fx, fz = -fz, fx
+		elseif st.hill == "flank" then -- the other quarter turn, across from "side" (The Stargazers, 2026-11-26)
+			fx, fz = fz, -fx
 		end
 		local out = (s1.sx / 2 + s2.sx / 2) / 2 -- the terrace's middle, from the hill's middle
 		local top = s1.cy + s1.sy / 2

@@ -568,6 +568,13 @@ return {
 			phase = 1,
 			blurb = "A TV science star who passes off kids' stolen inventions as his own.",
 		},
+		{
+			id = "Meteor",
+			bit = 119,
+			chain = "Stargazers",
+			phase = 1,
+			blurb = "A souvenir king whose drones drop painted rocks he sells as meteorites.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -739,6 +746,7 @@ return {
 			Gritt = 113214240242239,
 			Buzz = 81662284358128,
 			Dazzle = 139610157695047,
+			Meteor = 125309344264455,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

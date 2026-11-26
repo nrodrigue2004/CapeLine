@@ -7826,6 +7826,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Stargazers: Rex Rockwell, Mister Meteor (Radio Hill district chain, 2026-11-26)
+			meteor = {
+				name = "MISTER METEOR",
+				color = { 255, 150, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 25, 60 },
+					skin = { 240, 205, 180 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9574,6 +9588,7 @@ return {
 			["Sand Master"] = 66, -- side quest chain: The Sandcastle Contest (Coast, 2026-11-24)
 			["Bee Keeper"] = 67, -- side quest chain: The Honey Heist (Farmland, 2026-11-25)
 			["Fair Scientist"] = 68, -- side quest chain: The Science Fair (Suburbs, 2026-11-26)
+			["Star Watcher"] = 69, -- side quest chain: The Stargazers (Radio Hill, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},
