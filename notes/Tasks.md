@@ -4325,3 +4325,22 @@ Polish pass 23 (2026-11-26, one robot toughness curve across the game: street, s
 - [ ] 2611. A hero at 40 against level 25 robots (an area floor below them): they still melt quickly (heroes feel stronger than robots below their level).
 - [ ] 2612. Phone check: robot health bars and shell pieces break off by share at level 40 as at 10.
 - [ ] 2613. Become One solo (level 20): while carrying the captives off the summit the Spark Drones keep up with you and a new pair keeps coming; there is no long quiet run with nothing to fight.
+
+## Polish pass 24
+
+Polish pass 24 (2026-11-26, PvP fairness and feel after the balance passes: damage scale and one-hit cap, the level band, shared holds, the Crater dance, safehouse cover, protection, farm and loss caps, Fame ranks, the HQ boss sim; notes/Polish Pass.md "Twenty-fourth pass"). Use two accounts (or a friend) flagged with the DevPanel's level.
+
+- [ ] 2650. Two flagged heroes of one level (15, then 40) duel: a fight lasts several seconds (about 8 to 20 s with misses), no single skill or super takes more than about 40% of a health bar, and the damage numbers read steady, not one burst.
+- [ ] 2651. Level 40 against level 30: the 40 wins most fights but the 30 can win with blocks and dodges. A level 15 in the Crater against a 40 lives long enough to fight back or LEAVE (about 15 to 20 s).
+- [ ] 2652. Three players stun, float and knock up one hero in a row: the second and third holds are short or refused (the hero acts again within a couple of seconds); a refused knockup does not lift the hero. A root still lands on its own.
+- [ ] 2653. Flip-dodge (Acrobat) or parry a PvP hit that stuns or knocks back: no stun and no knockback.
+- [ ] 2654. Crater: walk in for 3 s, walk out, walk back in at once: the warning resumes at 2 s, not 5. After 30 s outside it is a fresh 5 s. LEAVE then walk back in within 30 s: the same. A control point's ring the same.
+- [ ] 2655. Hit a flagged hero from a safehouse's edge, then step back inside: you can still be hit for 10 s; then you are covered again. HQ and mission pockets stay safe at once.
+- [ ] 2656. Lose a PvP fight, respawn at a safehouse, stand inside 20 s, then step out: PROTECTED shows and lasts 5 s from the step out; attacking ends it at once.
+- [ ] 2657. Downed by a robot in the Crater, an ally revives you: a flagged player waiting there cannot hit you for about 2.5 s (attacking ends it).
+- [ ] 2658. A healer heals and shields a flagged ally mid PvP fight: the heal and shield are smaller than out of PvP (the fight's scale); out of a PvP fight they are full size.
+- [ ] 2659. Win 13 PvP fights inside an hour on different heroes: the 13th pays nothing (the result card shows 0; its reason text is Lane B's).
+- [ ] 2660. Carry 2,000+ Credits and lose 4 PvP fights inside an hour: only the first 3 take Credits; the winner is paid each time.
+- [ ] 2661. An existing hero with Fame rejoins: the Rookie title is in the title wheel (and every reached rank's reward).
+- [ ] 2662. HQ boss sim at hero levels 10, 20 and 40: the BOSS SIM row reads 21,600 / 50,000 / 175,300 HP and a typical build beats it with about 10 s left; at level 40 it is no longer a few seconds' work.
+- [ ] 2663. Phone: LEAVE, REVIVE, GIVE UP and REMATCH are all tappable buttons (no key needed).

@@ -79,13 +79,30 @@ function FlagService.safe(hero: any): boolean
 	return pos.Y >= POCKET_Y or SafehouseService.near(hero)
 end
 
+-- (polish pass 24) Safe for PvP hits: as safe(), except that a safehouse's radius does not cover a hero who dealt PvP
+-- damage within Pvp.flag.safeHold s (no stepping out of the ring to hit and back in to hide); HQ, pockets, scenes,
+-- phases and travel stay safe at once
+function FlagService.pvpSafe(hero: any): boolean
+	if not FlagService.safe(hero) then
+		return false
+	end
+	if hero.scene or hero.phase or hero.traveling then
+		return true
+	end
+	local pos = HeroService.position(hero)
+	if not pos or pos.Y >= POCKET_Y then
+		return true
+	end
+	return not PvpRules.safeHeld(Config, FlagService.flag(hero), os.clock())
+end
+
 local function side(hero: any): PvpRules.Side
 	return {
 		id = hero.id,
 		flag = FlagService.flag(hero),
 		level = hero.level,
 		alive = hero.alive and not hero.downed,
-		safe = FlagService.safe(hero),
+		safe = FlagService.pvpSafe(hero),
 	}
 end
 
@@ -114,7 +131,7 @@ end
 -- The flagged heroes this attacker may hit, as combat candidates (empty when the attacker cannot fight)
 local EMPTY = table.freeze({})
 function FlagService.targetsFor(attacker: any): { any }
-	if not attacker.player or not FlagService.flagged(attacker) or FlagService.safe(attacker) then
+	if not attacker.player or not FlagService.flagged(attacker) or FlagService.pvpSafe(attacker) then
 		return EMPTY
 	end
 	local out = {}
@@ -142,6 +159,7 @@ function FlagService.notePvp(a: any, b: any)
 	local now = os.clock()
 	PvpRules.notePvp(FlagService.flag(a), now)
 	PvpRules.notePvp(FlagService.flag(b), now)
+	PvpRules.noteHit(FlagService.flag(a), now) -- (polish pass 24) the attacker's own hit (Pvp.flag.safeHold)
 	lastBy[b.id] = { id = a.id, t = now }
 	if FlagService.pvpHook then
 		FlagService.pvpHook(a, b)
@@ -166,6 +184,14 @@ function FlagService.inPvpCombat(hero: any): boolean
 	return PvpRules.inPvpCombat(Config, FlagService.flag(hero), os.clock())
 end
 
+-- (polish pass 24) A revived hero is covered from PvP hits for Pvp.downed.reviveGrace s (DeathService.revive)
+function FlagService.reviveProtect(hero: any)
+	if hero.player then
+		PvpRules.reviveProtect(Config, FlagService.flag(hero), os.clock())
+		FlagService.send(hero, true)
+	end
+end
+
 -- Attacking ends this hero's spawn protection early
 function FlagService.attacked(hero: any)
 	local f = flags[hero.id]
@@ -176,13 +202,24 @@ function FlagService.attacked(hero: any)
 end
 
 -- A PvE damage roll as a PvP number: compressed Power and Health, supers at 60%
+-- (polish pass 24) each side's baselines at PvpRules.levels: the lower hero's lifted to within Pvp.levelBand of the other
 function FlagService.damage(attacker: any, target: any, raw: number, isSuper: boolean): number
 	return PvpRules.damage(Config, raw, {
 		power = HeroService.power(attacker),
-		pvpPower = PvpRules.power(Config, attacker.level, attacker.stats.Might),
+		pvpPower = PvpRules.power(
+			Config,
+			PvpRules.levels(Config, attacker.level, target.level),
+			attacker.stats.Might
+		),
 		maxHealth = target.maxHealth,
-		pvpHealth = PvpRules.health(Config, target.level, target.stats.Vitality, target.classId),
+		pvpHealth = PvpRules.health(
+			Config,
+			PvpRules.levels(Config, target.level, attacker.level),
+			target.stats.Vitality,
+			target.classId
+		),
 		super = isSuper,
+		level = math.max(attacker.level, target.level), -- (polish pass 24) Pvp.damage at the fight's level
 	})
 end
 
@@ -333,6 +370,7 @@ local function onLeave(player: Player)
 		local dir = if out.Magnitude > 0.1 then out.Unit else Vector3.new(1, 0, 0)
 		local at = Vector3.new(zone.x, 0, zone.z) + dir * (zone.r + P.crater.leaveOut)
 		SafehouseService.place(hero, CFrame.new(at.X, CityBuilder.heightAt(at.X, at.Z) + 4, at.Z))
+		PvpRules.leaveWarn(f, os.clock())
 		f.crater = "out"
 		zoneOf[hero.id] = nil
 		FlagService.send(hero, true)
@@ -351,6 +389,7 @@ local function onLeave(player: Player)
 	end
 	local y = CityBuilder.heightAt(x, z) + 4
 	SafehouseService.place(hero, CFrame.new(x, y, z))
+	PvpRules.leaveWarn(f, os.clock())
 	f.crater = "out"
 	FlagService.send(hero, true)
 end
@@ -484,6 +523,8 @@ local function tick()
 				else nil
 			zoneOf[hero.id] = zone
 			local changed = PvpRules.craterStep(Config, f, inCrater or zone ~= nil, hero.level, now)
+			-- (polish pass 24) spawn protection counts from the first step out of the safe area it respawned in
+			PvpRules.protectStep(Config, f, FlagService.safe(hero), now)
 			if changed == "in" and inCrater then
 				Net.fire("Toast", hero.player, { id = "craterIn" })
 			end
@@ -500,6 +541,14 @@ function FlagService.init()
 	end
 	Net.on("FlagSet", onSet)
 	Net.on("CraterLeave", onLeave)
+	-- (polish pass 24) heals and shields on a hero in a PvP fight keep the fight's damage scale (Pvp.damage): with PvP
+	-- hits at a quarter or less, a heal at its full size kept a flagged pair alive through anything
+	HeroService.pvpHealScale = function(hero: any): number
+		if hero.player and FlagService.flagged(hero) and FlagService.inPvpCombat(hero) then
+			return PvpRules.damageScale(Config, hero.level)
+		end
+		return 1
+	end
 	initRematch()
 	HeroService.Spawned:Connect(function(hero)
 		local f = FlagService.flag(hero)

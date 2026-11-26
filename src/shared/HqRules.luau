@@ -23,6 +23,7 @@ local SideQuestPlan = if script
 local AbilityRules = if script
 	then require(script.Parent.AbilityRules)
 	else (require :: any)("./AbilityRules")
+local Formulas = if script then require(script.Parent.Formulas) else (require :: any)("./Formulas")
 
 local Bits = ProfileSchema.Bits
 
@@ -325,6 +326,23 @@ end
 
 function HqRules.bossSim(Config: any, level: number): boolean
 	return level >= Config.Hq.levels.bossSim
+end
+
+-- (polish pass 24) The boss sim's health for a hero of `heroLevel`: Hq.bossSim.hp at its atLevel, on the typical hero's
+-- damage curve (Formulas.heroCurve, Config.Boss.hp.curve: what world bosses, breakables and robots follow), rounded
+-- to 100, so the 60 s check is as hard at level 8 as at 50 (a flat 60,000 was out of reach until about 25 and a few
+-- seconds' work at 40). Without atLevel or a curve: the flat hp.
+function HqRules.bossSimHp(Config: any, heroLevel: number): number
+	local b = Config.Hq.bossSim
+	if not b.atLevel then
+		return b.hp
+	end
+	local L = math.clamp(heroLevel, 1, Config.Stats.levelCap)
+	local here, there = Formulas.heroCurve(Config, L), Formulas.heroCurve(Config, b.atLevel)
+	if not here or not there or there <= 0 then
+		return b.hp
+	end
+	return math.max(100, math.floor(b.hp * here / there / 100 + 0.5) * 100)
 end
 
 function HqRules.trophySlots(Config: any, level: number): number

@@ -33,6 +33,13 @@ export type Flag = {
 	warnUntil: number,
 	protectUntil: number, -- spawn protection
 	protectUsed: boolean, -- this life's protection was already given
+	-- (polish pass 24, runtime only) the last PvP damage this hero dealt (safeHold), when its last warning ended
+	-- unfinished and how much of it was left (crater.rewarn), and whether its spawn protection is still held in the
+	-- safe area it respawned in (protectHoldMax)
+	hitAt: number?,
+	warnLeft: number?,
+	warnOutAt: number?,
+	protectHold: number?,
 }
 
 function PvpRules.newFlag(): Flag
@@ -99,6 +106,18 @@ function PvpRules.notePvp(f: Flag, now: number)
 	f.pvpAt = now
 end
 
+-- (polish pass 24) PvP damage this hero dealt (the attacker's side of notePvp)
+function PvpRules.noteHit(f: Flag, now: number)
+	f.hitAt = now
+end
+
+-- (polish pass 24) Is a hero's safehouse cover off because it dealt PvP damage within Pvp.flag.safeHold s? (no
+-- stepping out of a safehouse's ring to hit and back in to hide)
+function PvpRules.safeHeld(config: any, f: Flag, now: number): boolean
+	local hold = P(config).flag.safeHold or 0
+	return f.hitAt ~= nil and now - f.hitAt < hold
+end
+
 function PvpRules.inPvpCombat(config: any, f: Flag, now: number): boolean
 	return now - f.pvpAt < P(config).flag.combat
 end
@@ -124,6 +143,13 @@ function PvpRules.craterStep(config: any, f: Flag, inside: boolean, level: numbe
 		if f.crater ~= "out" and not held then
 			fa.outSince = fa.outSince or now
 			if now - fa.outSince >= (P(config).crater.outGrace or 0) then
+				-- (polish pass 24) a warning left unfinished is remembered (crater.rewarn)
+				if f.crater == "warn" then
+					f.warnLeft = math.max(0, f.warnUntil - fa.outSince)
+					f.warnOutAt = now
+				else
+					f.warnLeft, f.warnOutAt = nil, nil
+				end
 				f.crater = "out"
 				fa.outSince = nil
 			end
@@ -133,11 +159,31 @@ function PvpRules.craterStep(config: any, f: Flag, inside: boolean, level: numbe
 	fa.outSince = nil
 	if f.crater == "out" then
 		f.crater = "warn"
-		f.warnUntil = now + P(config).crater.warn
+		f.warnUntil = now + PvpRules.warnFor(config, f, now)
+		f.warnLeft, f.warnOutAt = nil, nil
 	elseif f.crater == "warn" and now >= f.warnUntil and level >= P(config).minLevel then
 		f.crater = "in"
 	end
 	return if f.crater ~= before then f.crater else nil
+end
+
+-- (polish pass 24) The warning a hero walking into the Crater (or a control ring) gets: the full Pvp.crater.warn, or
+-- what was left of its last one when it walked out within crater.rewarn s (nate's "could someone cheese it if they
+-- keep running in and out of it?": stepping in and out kept a hero in the unhittable warning forever)
+function PvpRules.warnFor(config: any, f: Flag, now: number): number
+	local c = P(config).crater
+	if f.warnLeft and f.warnOutAt and now - f.warnOutAt <= (c.rewarn or 0) then
+		return math.min(c.warn, f.warnLeft)
+	end
+	return c.warn
+end
+
+-- (polish pass 24) LEAVE during the warning: what was left of it is remembered like walking out (crater.rewarn)
+function PvpRules.leaveWarn(f: Flag, now: number)
+	if f.crater == "warn" then
+		f.warnLeft = math.max(0, f.warnUntil - now)
+		f.warnOutAt = now
+	end
 end
 
 -- Spawn protection: once per life, from the respawn
@@ -145,7 +191,28 @@ function PvpRules.protect(config: any, f: Flag, now: number)
 	if not f.protectUsed then
 		f.protectUsed = true
 		f.protectUntil = now + P(config).spawnProtect
+		f.protectHold = now
 	end
+end
+
+-- (polish pass 24) While the respawned hero is still in the safe area it came back in, its 5 s stays full: the count
+-- starts when it steps out (at most Pvp.protectHoldMax s held). Attacking ends it as before. Call every tick.
+function PvpRules.protectStep(config: any, f: Flag, safe: boolean, now: number)
+	local held = f.protectHold
+	if not held then
+		return
+	end
+	if not safe or now >= f.protectUntil or now - held > (P(config).protectHoldMax or 0) then
+		f.protectHold = nil
+		return
+	end
+	f.protectUntil = now + P(config).spawnProtect
+end
+
+-- (polish pass 24) A revived hero gets Pvp.downed.reviveGrace s of protection from PvP hits too (robot and boss hits
+-- already missed it): a flagged player waiting by a Downed body finished it the moment it stood. Ended by attacking.
+function PvpRules.reviveProtect(config: any, f: Flag, now: number)
+	f.protectUntil = math.max(f.protectUntil, now + (P(config).downed.reviveGrace or 0))
 end
 
 -- A new life (after a defeat): protection can be given again
@@ -156,6 +223,7 @@ end
 
 function PvpRules.endProtect(f: Flag)
 	f.protectUntil = 0
+	f.protectHold = nil
 end
 
 function PvpRules.protected(f: Flag, now: number): boolean
@@ -225,6 +293,18 @@ function PvpRules.level(config: any, level: number): number
 	return math.min(level, config.Stats.levelCap)
 end
 
+-- (polish pass 24) The level a hero's PvP Power and Health baselines read in a fight with a hero of level `other`: its
+-- own, lifted to within Pvp.levelBand levels of a higher opponent (the higher hero keeps its own and its ranks, so it
+-- still has the edge; a 10-level gap no longer decides every fight: tests/polish_pass24_test.luau #0)
+function PvpRules.levels(config: any, level: number, other: number): number
+	local L = PvpRules.level(config, level)
+	local band = P(config).levelBand
+	if not band then
+		return L
+	end
+	return math.max(L, PvpRules.level(config, other) - band)
+end
+
 -- Power in PvP: the level baseline (30 + 6 x L) against Power with gear Might
 function PvpRules.power(config: any, level: number, might: number): number
 	local s = config.Stats.power
@@ -255,7 +335,32 @@ export type DamageContext = {
 	maxHealth: number, -- the target's real max health
 	pvpHealth: number, -- PvpRules.health for the target
 	super: boolean?,
+	-- (polish pass 24) the fight's level (the higher hero's): with it, Pvp.damage's scale at that level and its
+	-- one-hit cap apply (FlagService.damage always sends it)
+	level: number?,
 }
+
+-- (polish pass 24) PvP's damage scale at the fight's level: Pvp.damage.scale's { level, scale } points, straight
+-- between them and flat past the ends (1 without the row). After passes 13 and 14 raised the ability and weapon
+-- numbers, two flagged heroes of a level beat each other in 1.6 to 2.7 s of an opener and a super one-shot a level
+-- 30 or 40 hero (tests/polish_pass24_test.luau #0)
+function PvpRules.damageScale(config: any, level: number): number
+	local row = P(config).damage
+	local pts = row and row.scale
+	if not pts or #pts == 0 then
+		return 1
+	end
+	if level <= pts[1][1] then
+		return pts[1][2]
+	end
+	for i = 2, #pts do
+		local a, b = pts[i - 1], pts[i]
+		if level <= b[1] then
+			return a[2] + (b[2] - a[2]) * (level - a[1]) / math.max(1e-6, b[1] - a[1])
+		end
+	end
+	return pts[#pts][2]
+end
 
 -- Turn a PvE damage roll into PvP damage: compressed Power, damage scaled so the target dies in as many
 -- hits as its compressed health would take, supers at 60%.
@@ -267,6 +372,14 @@ function PvpRules.damage(config: any, raw: number, ctx: DamageContext): number
 	d *= ctx.maxHealth / math.max(1, ctx.pvpHealth)
 	if ctx.super then
 		d *= P(config).superMult
+	end
+	if ctx.level then
+		d *= PvpRules.damageScale(config, ctx.level)
+		-- (polish pass 24) no single hit takes more than Pvp.damage.hitCap of the target's health (no one-shots)
+		local cap = P(config).damage and P(config).damage.hitCap
+		if cap then
+			d = math.min(d, cap * ctx.maxHealth)
+		end
 	end
 	return d
 end
@@ -290,11 +403,39 @@ function PvpRules.loss(config: any, onHand: number): number
 	return math.min(l.max, math.floor(math.max(0, onHand - l.buffer) * l.share))
 end
 
-export type Win = { w: number, l: number, t: number }
-export type Ledger = { wins: { Win }, review: { { a: number, b: number, t: number } } }
+export type Win = { w: number, l: number, t: number, paid: boolean? }
+-- losses (polish pass 24): when each hero last paid a defeat's Credits (Pvp.loss.perHour)
+export type Ledger = {
+	wins: { Win },
+	review: { { a: number, b: number, t: number } },
+	losses: { [number]: { number } }?,
+}
 
 function PvpRules.newLedger(): Ledger
-	return { wins = {}, review = {} }
+	return { wins = {}, review = {}, losses = {} }
+end
+
+-- (polish pass 24) May this defeat take the loser's Credits? At most Pvp.loss.perHour an hour; records it when so.
+function PvpRules.lossOk(config: any, ledger: Ledger, loser: number, now: number): boolean
+	local cap = P(config).loss.perHour
+	if not cap then
+		return true
+	end
+	local book = ledger.losses or {}
+	ledger.losses = book
+	local list = book[loser] or {}
+	for i = #list, 1, -1 do
+		if now - list[i] > 3600 then
+			table.remove(list, i)
+		end
+	end
+	if #list >= cap then
+		book[loser] = list
+		return false
+	end
+	table.insert(list, now)
+	book[loser] = list
+	return true
 end
 
 local function prune(config: any, ledger: Ledger, now: number)
@@ -339,7 +480,15 @@ function PvpRules.win(
 	local f = P(config).farm
 	prune(config, ledger, now)
 	local before = count(ledger, winner, loser, now - f.sameWindow)
-	table.insert(ledger.wins, { w = winner, l = loser, t = now })
+	-- (polish pass 24) the winner's paid wins this hour over every target (farm.perHour)
+	local paidHour = 0
+	for _, row in ledger.wins do
+		if row.w == winner and row.paid and now - row.t <= 3600 then
+			paidHour += 1
+		end
+	end
+	local row: Win = { w = winner, l = loser, t = now }
+	table.insert(ledger.wins, row)
 	local since = now - f.altWindow
 	local ab = count(ledger, winner, loser, since)
 	local ba = count(ledger, loser, winner, since)
@@ -370,6 +519,10 @@ function PvpRules.win(
 	if ctx.loserLevel <= ctx.winnerLevel - f.levelGap then
 		return 0, "gap"
 	end
+	if f.perHour and paidHour >= f.perHour then
+		return 0, "cap"
+	end
+	row.paid = true
 	local m = 1
 	local why = nil
 	if ctx.sameSide then

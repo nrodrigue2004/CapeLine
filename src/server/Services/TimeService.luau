@@ -65,7 +65,7 @@ function TimeService.rewind(hero: any, eff: any, r: any): boolean
 	local before = hero.health
 	local target = TimeRules.rewindHealth(hero.health, s.health, hero.maxHealth, cap)
 	if target > hero.health then
-		HeroService.heal(hero, target - hero.health)
+		HeroService.heal(hero, target - hero.health, true) -- (polish pass 24) Rewind's past health (its own PvP cap)
 		HeroService.sendStatus(hero)
 	end
 	if hero.bot then

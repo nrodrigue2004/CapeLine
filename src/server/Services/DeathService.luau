@@ -205,6 +205,9 @@ local function revive(hero: any, helper: any)
 		Net.fire("Toast", hero.player, { id = "revivedBy", name = helper.name })
 	end
 	sendDown(hero, { revived = true })
+	-- (polish pass 24) and PvP hits miss it for the same grace: a flagged player waiting by the body finished it as it
+	-- stood (nobody can be finished or camped)
+	FlagService.reviveProtect(hero)
 	if helper.player then
 		EconomyService.addRenown(helper.player, D.reviveRenown)
 		Net.fire("Toast", helper.player, { id = "revived", name = hero.name, renown = D.reviveRenown })
@@ -371,7 +374,10 @@ local function settle(
 	local moved = 0
 	if loserProfile and factor > 0 then
 		local loss = math.floor(PvpRules.loss(Config, loserProfile.currency.credits) * factor)
-		moved = EconomyService.takeOnHand(loserProfile, loserPlayer, loss)
+		-- (polish pass 24) at most Pvp.loss.perHour defeats an hour cost Credits (the winner keeps its reward)
+		if loss > 0 and PvpRules.lossOk(Config, ledger, loserId, now) then
+			moved = EconomyService.takeOnHand(loserProfile, loserPlayer, loss)
+		end
 	end
 	local credits, fame = PvpRules.reward(Config, loserLevel, factor)
 	-- a bounty on the loser (Everything Left 358, 491): paid on top, cut by the same factor; the loser pays nothing more

@@ -74,6 +74,10 @@ return {
 		-- (polish pass 23) the one robot curve: where robots start following the heroes' damage, and how much of it
 		{ path = "Enemies.scale.curve.from", min = 5, max = 40, int = true },
 		{ path = "Enemies.scale.curve.follow", min = 0.5, max = 1.1 },
+		-- (polish pass 24) PvP: the damage scale's value at each level point, the one-hit cap, the level band (server only)
+		{ path = "Pvp.damage.scale.*.2", min = 0.05, max = 1 },
+		{ path = "Pvp.damage.hitCap", min = 0.15, max = 1 },
+		{ path = "Pvp.levelBand", min = 0, max = 50, int = true },
 		{ path = "Enemies.*.hp", rel = { 0.5, 2 }, int = true },
 		{ path = "Enemies.*.coeff", rel = { 0.5, 2 } },
 		-- the world boss: its HP and how long the city waits between bosses (seconds, shortest then longest)

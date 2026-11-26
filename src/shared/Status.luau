@@ -66,7 +66,19 @@ export type ApplyOpts = {
 	resist: number?, -- 0..1 shortens crowd control (enemy ccResist, hero Resolve)
 	pvp: boolean?, -- PvP: stuns and roots halve on each repeat within 8 s, then 3 s immune
 	immune: { string }?,
+	-- (polish pass 24) PvP's diminishing returns (Config.Pvp.dr): the window, the immunity and the families (kinds
+	-- that share one count: a stun, a float and a knockup are all "control"). Without it: stuns and roots, 8 s and 3 s
+	dr: { window: number, immune: number, families: { [string]: string }? }?,
 }
+
+-- The diminishing returns count a kind belongs to in PvP (nil: none)
+function Status.drFamily(kind: string, dr: any?): string?
+	local fam = dr and dr.families
+	if fam then
+		return fam[kind]
+	end
+	return if HARD[kind] then kind else nil
+end
 
 -- Returns the duration actually applied (0 when resisted or immune)
 function Status.apply(book: Book, kind: string, duration: number, now: number, opts: ApplyOpts?): number
@@ -78,21 +90,24 @@ function Status.apply(book: Book, kind: string, duration: number, now: number, o
 	if CC[kind] and o.resist then
 		dur *= 1 - math.clamp(o.resist, 0, 0.9)
 	end
-	if o.pvp and HARD[kind] then
-		local d = book.dr[kind]
+	local family = if o.pvp then Status.drFamily(kind, o.dr) else nil
+	if family then
+		local window = if o.dr then o.dr.window else 8
+		local immune = if o.dr then o.dr.immune else 3
+		local d = book.dr[family]
 		if d and now < d.immuneUntil then
 			return 0
 		end
-		if d and now - d.last <= 8 then
+		if d and now - d.last <= window then
 			d.count += 1
 		else
 			d = { count = 0, last = now, immuneUntil = 0 }
-			book.dr[kind] = d
+			book.dr[family] = d
 		end
 		local dd = d :: any
 		dur *= 0.5 ^ dd.count
 		dd.last = now
-		dd.immuneUntil = now + dur + 3
+		dd.immuneUntil = now + dur + immune
 	end
 	if dur <= 0 then
 		return 0

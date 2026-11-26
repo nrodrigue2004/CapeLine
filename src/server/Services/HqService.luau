@@ -180,6 +180,7 @@ function HqService.view(player: Player, hero: any, centre: Vector3): { [string]:
 		mannequins = HqRules.mannequins(Config, level),
 		trophySlots = HqRules.trophySlots(Config, level),
 		bossSim = HqRules.bossSim(Config, level),
+		bossSimHp = HqRules.bossSimHp(Config, hero.level), -- (polish pass 24) the HUD's BOSS SIM row reads it
 		mvpCards = HqRules.mvpCards(Config, level),
 		drones = HqRules.dronesOn(Config, level),
 		dronesPerMinute = HqRules.dronePerMinute(Config, level),
@@ -441,11 +442,14 @@ local function bossSim(player: Player)
 	end
 	local pos = station(v, "training", 6) + Vector3.new(0, 0, 18)
 	local now = os.clock()
+	-- (polish pass 24) its health follows the hero's level (HqRules.bossSimHp: Hq.bossSim.hp at atLevel on the typical
+	-- hero's damage curve); was a flat 60,000 at every level
+	local hp = HqRules.bossSimHp(Config, v.hero.level)
 	local sim = {
 		id = 0,
 		pos = pos,
-		hp = H.bossSim.hp,
-		max = H.bossSim.hp,
+		hp = hp,
+		max = hp,
 		endsAt = now + H.bossSim.time,
 		nextSlam = now + 3,
 	}
