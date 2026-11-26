@@ -412,10 +412,14 @@ function MoveFx.init()
 				trail.Lifetime = life
 			end
 		end
-		local show = MoveController.boosting
+		-- (polish pass 26) none under Reduce flashing: the lines pulse about 10 times a second (Fx.SpeedFx's streaks
+		-- already go there)
+		local show = (
+			MoveController.boosting
 			or (anime and mode == "fly" and speed > 45)
 			or mode == "dash"
 			or swingFast
+		) and not CameraController.reduceMotion
 		phase += dt * 30
 		if show or not linesHidden then
 			local hidden = true
