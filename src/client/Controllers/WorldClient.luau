@@ -119,6 +119,10 @@ local function onUpdate(rows: { { number } })
 			local was = inc.state
 			inc.state = r[7]
 			inc.medal = r[8]
+			-- (polish pass 34) the marker follows the step's goal (the runner, the convoy, the towed car, the step's spot)
+			if r[9] and r[11] then
+				inc.pos = Vector3.new(r[9], r[10] or inc.pos.Y, r[11])
+			end
 			if r[7] ~= WorldClient.ACTIVE and was == WorldClient.ACTIVE then
 				WorldClient.IncidentEnded:Fire(inc)
 			end

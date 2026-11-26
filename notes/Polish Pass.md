@@ -2058,3 +2058,77 @@ hero once per pull warning.
 For Lane B: the boss bar does not show ENRAGED, so a hero who arrives late never sees it (the bar's text and phase
 readout are Lane B's); "BOSS DEFEATED!" and "IT GOT AWAY!" still show across the whole city (WorldHud's result card,
 not the banners gated here).
+
+## Thirty-fourth pass (2026-11-26)
+
+Why: how the open-world activities feel and vary minute to minute for a hero playing between missions: incidents
+(IncidentPlan, IncidentSpots, IncidentService), the 6 random events and their 6 later ones (EventPlan, EventService),
+the Contract Board (ContractPlan, ContractService), the deep's caches and Sunken Line rescues (UnderwaterService) and
+SiteKit. No new feature, no save change; passes 21, 22 and 25's scaling and clocks kept. New sim
+`tests/openworld_sim.luau` walks a hero and a squad of 3 through 30 minutes at levels 5, 20 and 40 on the real rules
+(the pick and its avoid list, the event scheduler, the board's offers and seeds, pass 22's step times, Progress.earn,
+EventPlan.pay, ContractPlan.pay, the medals), 4 seeds (Downtown and the outskirts in turn) x 3 policies (incidents
+first, contracts first, mixed), events taken whenever one is up. A real clear is read as 1 to 2.2 times the model's
+clean one for the medals only (OW.PLAY). Tests in `tests/polish_pass34_test.luau` (`ONLY="Polish pass 34"`,
+`OPENWORLD_REPORT=1` prints the tables). Studio checks 3150-3165.
+
+Variety, before > after (incident counts are clears over the 12 runs of a row):
+
+| Level, heroes | Incidents: straight back / one of the last 3 | Contracts: straight back, same sites again | Events: same goal twice | Longest wait |
+|---|---|---|---|---|
+| 5, solo | 0 / 66 > 0 / 0 of 330 | 6, 68 > 0, 0 of 202 | 3 > 0 of 64 | 25 > 25 s |
+| 5, squad of 3 | 38 / 106 > 5 / 19 of 468 | 8, 103 > 0, 0 of 258 | 3 > 0 of 65 | 22 > 22 s |
+| 20, solo | 0 / 37 > 0 / 0 of 348 | 7, 72 > 0, 0 of 208 | 3 > 0 of 65 | 27 > 27 s |
+| 20, squad of 3 | 30 / 68 > 4 / 12 of 490 | 8, 109 > 0, 0 of 260 | 3 > 0 of 66 | 22 > 22 s |
+| 40, solo | 0 / 39 > 0 / 0 of 352 | 7, 72 > 0, 0 of 209 | 3 > 0 of 65 | 23 > 22 s |
+| 40, squad of 3 | 26 / 63 > 4 / 9 of 496 | 8, 109 > 0, 0 of 262 | 3 > 0 of 66 | 22 > 22 s |
+
+Credits and Renown a hero a minute by type (time on it, its travel in), before > after:
+
+| Level, heroes | Incident | Event | Contract |
+|---|---|---|---|
+| 5, solo | 132 > 132 Cr, 42 > 43 R | 75 > 110 Cr, 103 > 38 R | 182 > 198 Cr, 61 > 67 R |
+| 5, squad | 163 > 160 Cr, 52 > 51 R | 90 > 131 Cr, 124 > 46 R | 78 > 83 Cr, 26 > 28 R |
+| 20, solo | 235 > 237 Cr, 80 > 81 R | 132 > 195 Cr, 189 > 70 R | 354 > 386 Cr, 117 > 129 R |
+| 20, squad | 284 > 290 Cr, 95 > 97 R | 159 > 230 Cr, 227 > 82 R | 148 > 157 Cr, 49 > 52 R |
+| 40, solo | 379 > 382 Cr, 130 > 132 R | 211 > 307 Cr, 306 > 111 R | 582 > 634 Cr, 191 > 211 R |
+| 40, squad | 466 > 467 Cr, 158 > 158 R | 247 > 367 Cr, 359 > 133 R | 242 > 256 Cr, 80 > 84 R |
+
+Incident medals (gold / silver / bronze), before > after: level 5 solo 270/52/6 > 93/195/42, squad 445/30/0 >
+309/153/6; level 20 solo 297/40/3 > 185/157/6, squad 442/31/0 > 409/81/0; level 40 solo 305/34/4 > 201/145/6, squad
+459/32/0 > 411/85/0. The deep (unchanged): caches 1,182-2,410 Cr and 86-164 R a minute, commuters 272-624 Cr and
+109-287 R, the whole set in 2.1 min then 15 min of cooldown.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A hero's next incident left out only their last spawn: with two kept round them, 11-20% of solo clears repeated one of the last 3. | `Incidents.spawner.recent` 4: none of the last 4 nor one up now (IncidentPlan.remember, avoidFor, pick's list). | #1 |
+| 2 | A squad of 3 got the template just cleared straight back on 5-8% of clears (each hero's list was their own). | The ones up round the hero count whoever owns them (within the spawner's 300 studs), a helper remembers what they helped clear, and with too few templates the oldest are given up first. | #1, #14 |
+| 3 | The event scheduler only stopped the same event twice in a row: two defends or two rescues came back to back. | `Events.scheduler.recent` 3 and never the last one's goal (EventPlan.fresh), while the pool keeps another. | #2 |
+| 4 | Event pay skipped M9's Economy.scale: Renown a minute 2.3-2.5x an incident's, Credits 0.55x. | `Events.reward.scaled` through EventPlan.pay: 0.84-0.9x and 0.8x. | #3 |
+| 5 | The contract radar covered 5 of the 12 kinds: a Vault Job, Drone Sweep, Stakeout, Rescue Run, Escort, Demolition or Generator Hold had no marker for its goal. | A radar goal for every kind (the Rescue Run's pad once a citizen is carried). | #4 |
+| 6 | An incident's bar sat still through a one-goal step (the tram, a relay, the valve, a captain, the Mimic, the tow, the runner) and jumped at the end. | IncidentPlan.within: the goal's health moves the bar, up to 99%. | #5 |
+| 7 | A one-target event read 0 / 1 until it fell. | EventPlan.shown: the target's health as a percentage. | #6 |
+| 8 | The incident marker stayed where it spawned while the runner, the convoy, the tow car or the tram moved off. | IncidentUpdate carries the goal's x, y, z (2-stud steps); WorldClient moves the marker. | #7 |
+| 9 | A lost incident vanished with no cue; an abandoned one was sent as a FAIL. | The `incidentLost` beat (questRetry) on a real fail; a quiet replace or abandon goes as GONE. | #8 |
+| 10 | A lost event just ended. | The `eventLost` beat to every hero at it. | #8 |
+| 11 | Mimic Crowd's find step had nothing to find: a tagged Mimic with no squadmate near showed itself at once. | `disguise.lone` 12: it hides until a hero walks up or it has had a target 12 s; with a squad as before. | #9 |
+| 12 | A finished contract came back on the board with the same seed and the same sites for the rest of the 5-minute window. | ContractPlan.offers re-rolls on the day's count and leaves out the last 2 finished types. | #10 |
+| 13 | A squadmate flying with a contract's owner was paid nothing unless they hit something. | IncidentService.share's squadmates within 250 studs get the capped helper share. | #11 |
+| 14 | A villain slowed a hero's runner, spotted their convoy and blocked their shells (and the shell beat went to both sides). | IncidentPlan.holders on the runner, convoy and barrage; the beat to the incident's side. | #12 |
+| 15 | A hero moved a villain's Escort truck, vault or defusal ring and Generator Hold (and the other way). | The same filter on every contract ring and the truck. | #12 |
+| 16 | Every clear was gold (clean clears take 5-50% of the limit; gold was under half). | `medal.par` { gold 1.25, silver 2 } and a par on every template, capped by the old shares. | #13, run.luau M6 |
+| 17 | WaterMain: a clean solo clear took 50 of its 100 s; a slower hero ran out. | Its time 120. | #13 |
+
+Checked and fine (no change): the wait from one activity's end to the next being reachable is 22-27 s at every level
+and turnout (incidents refill 1.5 s after a spawn slot frees, events every 4-6 min within a beacon hop); every type
+pays Credits and Renown at every level (Renown a minute within 3x by type); no step needs anything a phone lacks (every
+goal is hits, holds, carries or a flight; pass 25's touch checks); leaving and returning keeps a held clock (pass 25)
+and a second hero joining scales the step (pass 21 and 22); IncidentSpots, SiteKit and UnderwaterService read fine.
+
+Not changed, for nate: Incidents.helpRadius 90 is unused (a helper is paid wherever they hit its robots); a held clock
+still starts after 150 s while the hero is at an event; squad contract pay is low (28-84 R a minute a hero, as only the
+owner gets the contract's pay); the deep is a 2-minute burst (caches 6-9x an incident's pay a minute) behind a
+15-minute cooldown. For Lane B: the two beats' lines are drafts; a one-target event's counter reads "43 / 100" and
+could show "43%"; the lone Mimic change also holds for the side quests' find steps and the events' Mimic waves
+(ParadeGoneWrong, HarbourFog); WorldHud's incident tracker key includes the deadline (pass 31's note). For pass 33:
+nothing found.

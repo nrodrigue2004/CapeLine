@@ -57,10 +57,26 @@ function ContractPlan.offers(
 	level: number,
 	night: boolean?,
 	nightBoost: number?,
-	Config: any?
+	Config: any?,
+	-- (polish pass 34) round: the hero's contracts finished today (a new board after each finish; 0 is the window's own
+	-- board, as before); avoid: types the hero just finished, left off while enough others remain
+	opts: { round: number?, avoid: { string }? }?
 ): { Saved }
-	local rng = Rng.new(Rng.hash(heroId, window, 7))
+	local round = (opts and opts.round) or 0
+	local rng = Rng.new(if round > 0 then Rng.hash(heroId, window, 7, round) else Rng.hash(heroId, window, 7))
 	local pool = ContractPlan.allowed(cfg, side)
+	local avoid = opts and opts.avoid
+	if avoid then
+		local kept = {}
+		for _, id in pool do
+			if not table.find(avoid, id) then
+				table.insert(kept, id)
+			end
+		end
+		if #kept >= math.min(cfg.board.offers, #pool) then
+			pool = kept
+		end
+	end
 	local out: { Saved } = {}
 	for _ = 1, math.min(cfg.board.offers, #pool) do
 		local weights, total = {}, 0

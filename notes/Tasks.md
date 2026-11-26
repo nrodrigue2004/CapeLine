@@ -4505,3 +4505,24 @@ Polish pass 33 (2026-11-26, how the world and story boss fights feel and read: e
 - [ ] 3110. The Leviathan's Surge in phase 3 warns 2.6 s and a swim out of its 70-stud ring from the hull gets clear; a diver 30 to 60 under the surface can see the surface telegraphs well enough to react (else they need drawing at the diver's depth: report).
 - [ ] 3111. The War-Frame mission: a burst that takes it from above 66% to under 33% at once still raises its back shield and calls its 6 Spark Drones.
 - [ ] 3112. The Quarry Titan's Eruption in phase 3: the 70-stud ring rumbles for 3 s, enough to run out from its feet; it still reads as its big move (craters, the shake).
+
+## Polish pass 34
+
+Polish pass 34 (2026-11-26, the open-world activities between missions: incidents, the random events, the Contract Board, the deep, SiteKit; notes/Polish Pass.md "Thirty-fourth pass"). These check it in Studio:
+
+- [ ] 3150. Clear 8 incidents in a row as one hero in Downtown: no template comes up again while it is among your last 4, and never one you already have up.
+- [ ] 3151. A squad of 3 flying together: the incidents round you are all different templates, and the one you just cleared together is not handed straight back to a squadmate.
+- [ ] 3152. Watch 4 random events on one server (Dev panel or wait): none of the last 3 repeats and two in a row never have the same goal (two defends, two rescues).
+- [ ] 3153. An event's pay toast: Credits and Renown on the same scale as an incident's at your level (Renown about 2 to 4 times an incident's, not 7).
+- [ ] 3154. Take each Contract Board kind (Vault Job, Drone Sweep, Stakeout, Rescue Run, Escort, Demolition, Generator Hold): the radar shows where to go at every step (a Rescue Run's pad once you carry a citizen).
+- [ ] 3155. An incident with one big target (the runaway tram, a relay, the water main valve, a captain, the Grappler's tow, the runner): the tracker bar fills as you hurt it, not only at the end.
+- [ ] 3156. An event with one target (a breakable or the Evil Twin): the counter reads a percentage that moves as you hit it.
+- [ ] 3157. The incident marker follows the goal: the runner, the convoy's lead truck, the tow car, the tram as it rolls.
+- [ ] 3158. Let an incident's time run out (and let a runner or medic escape): a "Too late" beat with the retry sound, not a silent vanish. A replaced or abandoned incident goes from the tracker at once with no beat.
+- [ ] 3159. Let an event's time run out: everyone at it gets "Time is up" with the retry sound.
+- [ ] 3160. Mimic Crowd alone: the disguised Mimic stays hidden in the crowd while you look (up to about 12 s with you near), and comes out when you walk up to it; with its squad near it acts as before.
+- [ ] 3161. Finish a Contract Board contract and open the board again in the same 5 minutes: new offers, not the same contract with the same sites, and not the type you just did.
+- [ ] 3162. A squadmate flying with a contract's owner (within 250 studs) at the finish is paid the helper share without hitting anything.
+- [ ] 3163. A villain near a hero's incident: the runner does not slow, the convoy is not spotted and the shells are not blocked by the villain; a hero by a villain's Escort truck or Generator does not move it.
+- [ ] 3164. Medals: a tidy solo clear is gold, a slow one silver or bronze (not gold for every clear); a squad of 3 gets gold more easily.
+- [ ] 3165. Phone: every step in 3150-3164 can be done with the touch buttons only (the tracker, marker and counters read at phone size).

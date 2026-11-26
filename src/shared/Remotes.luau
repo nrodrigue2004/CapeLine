@@ -192,7 +192,7 @@ local Remotes: { [string]: RemoteDef } = {
 	-- Contribution/Result, Event.State, World.Clock). Rescues and the board open use ProximityPrompts (the
 	-- server's own check), so Rescue.Pick and Rescue.Drop have no remotes (Decisions.md).
 	IncidentSpawn = { dir = "S2C" }, -- { id, num, x, y, z, side, level, left, own, steps, kind }: one incident
-	IncidentUpdate = { dir = "S2C" }, -- array of { id, frac, step, have, need, left, state, medal }, 2 Hz
+	IncidentUpdate = { dir = "S2C" }, -- array of { id, frac, step, have, need, left, state, medal, x, y, z }, 2 Hz
 	ContractBoard = { dir = "S2C" }, -- { offers, active, done, level }: the board screen
 	ContractAccept = { dir = "C2S", schema = { n(1, 3) }, rate = 2, burst = 3 }, -- offer index
 	ContractAbandon = { dir = "C2S", schema = { n(1, 3) }, rate = 2, burst = 3 }, -- active index

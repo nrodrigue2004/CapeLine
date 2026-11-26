@@ -33,8 +33,14 @@ return {
 		-- `firstAfter` s nor within `gap` s of the last one. They never join the normal mix (order), so its odds
 		-- and the rare tier's stay as they were.
 		side = { chance = 0.2, gap = 2700, firstAfter = 600, minEach = 1 },
+		-- (polish pass 34) the next event is none of the last `recent` to start and not the last one's goal, while any
+		-- other is free (EventPlan.fresh; was only never the same one twice in a row). NATE TO TUNE.
+		recent = 3,
 	},
-	reward = { credits = { 60, 4 }, renown = { 80, 6 } }, -- per participant (M6, see Decisions)
+	-- per participant (M6, see Decisions). (polish pass 34) scaled: through Config.Economy.scale like every other earn
+	-- (EventPlan.pay; the M9 scale's "on every earn", 2026-11-16): it paid this row raw, 200 Renown at level 20 (nine
+	-- incidents) and 2-4 times the Renown a minute of anything else. NATE TO TUNE.
+	reward = { credits = { 60, 4 }, renown = { 80, 6 }, scaled = true },
 	-- (polish pass 9; nate: "the player takes too much damage") an event's robots stand at the server's median
 	-- level, so a level 3 hero beside level 20s met robots hitting three times as hard as its own level's. A hero
 	-- more than `gap` levels below an event robot takes its hit as from a robot `gap` levels above the hero
