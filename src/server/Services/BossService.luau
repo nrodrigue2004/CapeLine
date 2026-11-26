@@ -200,6 +200,7 @@ function BossService.linkTargets(
 				z = t.z,
 				r = t.r,
 				phase = phase,
+				fight = true, -- (polish pass 28) a real fight: weapon hits on it earn Mastery (CombatService.masteryCand)
 				hit = function(amount: number, heroId: number?)
 					local bossDealt, objDealt, broke = BossSim.damage(sim, key, amount)
 					onHit(heroId, bossDealt, objDealt, broke)
