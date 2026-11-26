@@ -33,40 +33,54 @@ local function show(player: Player, fame: number)
 	player:SetAttribute("FameRank", PvpRules.fameRank(Config, fame))
 end
 
-local function bit(profile: any, words: string, name: string)
+-- Set an unlock bit; true when it was not set yet
+local function bit(profile: any, words: string, name: string): boolean
 	local n = U[words] and U[words][name]
-	if n and profile[words] then
+	if n and profile[words] and not Bits.get(profile[words], n) then
 		Bits.set(profile[words], n)
+		return true
 	end
+	return false
+end
+
+-- A rank's rewards onto the profile (only what is missing); true when anything new was set
+local function grant(player: Player, profile: any, rank: number): boolean
+	local row = Config.Pvp.fame.ranks[rank]
+	if not row then
+		return false
+	end
+	local r = row.reward
+	local new = false
+	if r.title then
+		new = bit(profile, "titles", r.title) or new
+	end
+	if r.trim then
+		new = bit(profile, "titles", r.trim) or new
+	end
+	if r.emote then
+		new = bit(profile, "emotes", r.emote) or new
+	end
+	if r.frame then
+		new = bit(profile, "frames", r.frame) or new
+	end
+	if r.style then
+		local id = GearMath.questStyle(Config, r.style)
+		if id and not Bits.get(profile.styles, id) then
+			Bits.set(profile.styles, id)
+			GearService.refresh(player)
+			new = true
+		end
+	end
+	return new
 end
 
 -- Pay a rank's rewards (each rank once: called only when the rank goes up)
 local function payRank(player: Player, rank: number)
 	local profile = DataService.get(player)
-	local row = Config.Pvp.fame.ranks[rank]
-	if not profile or not row then
+	if not profile or not Config.Pvp.fame.ranks[rank] then
 		return
 	end
-	local r = row.reward
-	if r.title then
-		bit(profile, "titles", r.title)
-	end
-	if r.trim then
-		bit(profile, "titles", r.trim)
-	end
-	if r.emote then
-		bit(profile, "emotes", r.emote)
-	end
-	if r.frame then
-		bit(profile, "frames", r.frame)
-	end
-	if r.style then
-		local id = GearMath.questStyle(Config, r.style)
-		if id then
-			Bits.set(profile.styles, id)
-			GearService.refresh(player)
-		end
-	end
+	grant(player, profile, rank)
 	DataService.changed(player)
 	DataService.saveSoon(player)
 end
@@ -102,6 +116,16 @@ function FameService.init()
 		local c = charOf(player)
 		if c then
 			show(player, c.fame)
+			-- (polish pass 24) every rank reached has its rewards: rank 1's Rookie title (reached at 0 Fame) was never
+			-- paid, since rewards were paid only on a rank going up; idempotent (only missing bits are set)
+			local profile = DataService.get(player)
+			local any = false
+			for rank = 1, PvpRules.fameRank(Config, c.fame) do
+				any = (profile ~= nil and grant(player, profile, rank)) or any
+			end
+			if any then
+				DataService.changed(player)
+			end
 		end
 	end)
 end

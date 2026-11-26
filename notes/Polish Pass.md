@@ -1304,3 +1304,77 @@ measuring and older than this pass: about 34 finales with hpMult 3 on a robot un
 typical hero alone at their level (Interceptor finales about 1 s: Blue Ribbon, Market Crash, Gull Raids, Crop Circles,
 Lost Letters, Kite Festival, Crystal Vein, Honey Heist, Stargazers, Seal Rescue; Grappler and Captain finales 3-6 s),
 against 20-40 s for the villain finales: a finale hpMult tune is theirs.
+
+## Twenty-fourth pass (2026-11-26)
+
+Why: PvP fairness and feel after the balance passes (pass 13's 104 ability numbers, pass 14's weapons, pass 16's
+borrowed-skill scaling, pass 23's robot curve). PvP's compression (gear to +10%) was never re-checked against them.
+No new feature, save version or title bit (ProfileSchema untouched). Tests in `tests/polish_pass24_test.luau`
+(`ONLY="Polish pass 24"`, prints the tables); the model is `tests/pvp_sim.luau` over the balance sim. Studio checks
+2650-2663.
+
+The model: two flagged heroes one on one, the balance sim's typical gear and ranks by level, PvP's own rules (Power
+and Health at PvpRules' compressed baselines, Focus and Precision at a quarter, no Combat.powerDamage, supers at 60%,
+Awakening +10%, borrowed skills at 80%, no robot-only marks or stealth crits), the attacker opening with everything
+ready and every hit landing, against the median PvP health of the 28 paths. Real fights (misses, blocks, dodges,
+heals) run longer; what it pins is how levels, gear and paths compare.
+
+Seconds to beat a typical flagged hero, before > after:
+
+| Level | Median | Quickest path | Slowest path | Hardest cast (share of the frailest target) |
+|---|---|---|---|---|
+| 10 | 2.9 > 8.0 | 1.6 > 5.4 (Shadow) | 4.5 > 12.6 (Time) | 1.23 (Trick Shot) > 0.40 |
+| 15 | 2.3 > 8.2 | 1.3 > 5.4 (Shadow) | 3.5 > 13.0 (Time) | 1.51 (Trick Shot) > 0.41 |
+| 30 | 1.7 > 7.8 | 0.1 > 4.8 (Shadow) | 2.9 > 13.0 (Pulse) | 2.29 (High Noon) > 0.40 |
+| 40 | 1.6 > 8.3 | 0.1 > 5.3 (Blade) | 2.2 > 14.0 (Light) | 2.65 (High Noon) > 0.40 |
+
+Level gaps (the higher hero on the lower, the lower on the higher, the edge):
+
+| Gap | Higher on lower | Lower on higher | Edge |
+|---|---|---|---|
+| 15 on 10 | 1.8 > 6.7 | 3.1 > 12.4 | 1.7x > 1.9x |
+| 20 on 10 | 1.5 > 4.9 | 4.0 > 12.8 | 2.7x > 2.6x |
+| 30 on 20 | 1.4 > 6.7 | 2.5 > 11.3 | 1.8x > 1.7x |
+| 40 on 30 | 1.5 > 6.8 | 2.0 > 12.9 | 1.3x > 1.9x |
+| 40 on 15 | 1.0 > 6.6 | 4.6 > 18.3 | 4.7x > 2.8x |
+| 40 on 10 | 0.9 > 6.6 | 7.5 > 19.6 | 8.4x > 2.9x |
+
+(A 10-level edge grows a little: in an opener's fight both sides one-shot each other; in a real one the higher hero's
+ranks, mods and slots show. That is progression; the band stops 15 to 30 levels deciding everything.)
+
+Gear at a level (the weakest kit, Common +0, against the best, Legendary +6): 2.9 / 2.7 > 8.0 / 7.8 s at 10,
+1.8 / 1.6 > 9.7 / 8.3 s at 40: compression holds. Borrowed skills: the best borrow is 1.0-1.64x a path's own best in
+PvP, the same as against robots. Holds: a stun, a float and a knockup chained by three players held a hero 12 of 12 s,
+now 2.9 s. The Crater dance (in 4 s, out 2 s): forced into PvP 0 of 60 s, now 22.5 s.
+
+| # | Fix |
+|---|---|
+| 1 | PvP damage scale at the fight's level (Pvp.damage.scale): a typical fight 1.6-2.9 s > 7.8-8.3 s at every level |
+| 2 | One PvP hit takes at most 40% of the target's health (Pvp.damage.hitCap): no more super one-shots |
+| 3 | Level band: the lower hero's baselines lifted to within 5 levels (Pvp.levelBand): 40 on 10 8.4x > 2.9x |
+| 4 | Heals and shields in a PvP fight keep the fight's scale (HeroService.pvpHealScale); drains and Rewind skip it |
+| 5 | A stun, a float and a knockup share one diminishing count in PvP (Pvp.dr.families) |
+| 6 | Status reads Pvp.dr's window and immunity (were literals) |
+| 7 | A knockup the count turns away no longer lifts the hero |
+| 8 | A PvP hit fully avoided (dodge, parry, evade, full block) carries no hold or knockback, as robots' hits |
+| 9 | Walking back into the Crater or a control ring within 30 s continues the old warning (Pvp.crater.rewarn) |
+| 10 | LEAVE remembers the warning too |
+| 11 | No hit-and-hide at a safehouse: 10 s after dealing PvP damage its ring does not cover you (Pvp.flag.safeHold) |
+| 12 | Spawn protection counts from the first step out of the safehouse (Pvp.protectHoldMax) |
+| 13 | A revived hero is protected from PvP hits for the revive grace (2.5 s) |
+| 14 | A winner's paid wins capped at 12 an hour over every target (Pvp.farm.perHour): alt farming |
+| 15 | A hero pays a defeat's Credits at most 3 times an hour (Pvp.loss.perHour) |
+| 16 | Every Fame rank reached pays its missing rewards on load (rank 1's Rookie title was never paid) |
+| 17 | The HQ boss sim on the level curve (HqRules.bossSimHp): about 50 s for a typical build at every level |
+| 18 | Live tuning ranges for the PvP scale, hit cap and level band (Config.Balance) |
+
+HQ boss sim (health, a typical hero's seconds at 85% uptime, before > after): level 10 60,000 > 21,600 HP, 140 > 50 s;
+20 60,000 > 50,000, 60 > 50 s; 30 60,000 > 90,700, 33 > 50 s; 40 60,000 > 175,300, 17 > 50 s; 50 60,000 > 233,800,
+13 > 50 s.
+
+Checked and kept: Downed heroes take no PvP hits or holds (alive is false), spawn protection blocks holds and knocks
+(applyStatus reads canHit), combat logging and Reset rules, the 3-and-3 trade rule, the 10-level reward gap, the loss
+row, PvP pay (about an incident's), Fame rank rewards (every id has its bit), every PvP prompt a touch button.
+
+For Lane B: PvpHud's CUT_TEXT has no line for the new "cap" reason (the result card shows 0 Credits with no reason);
+HqHud's BOSS SIM row now reads the state's bossSimHp (a number reference only, its text unchanged).
