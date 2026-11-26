@@ -64,6 +64,12 @@ return {
 		reserve = 1.25, -- keeps this much of a price in hand before buying HQ levels or styles
 		stylePrice = 1200, -- a mid Gizmo style
 		missionMinutes = 6, -- a story mission's length in the first-session model (EconomySim.firstSession)
+		-- (polish pass 30) the full model (EconomySim.run's opts.full; the late-game timeline in tests/polish_pass30_test):
+		-- the income the spec's model leaves out. Each play day (one session) the login streak's reward and the three
+		-- daily quests and their bonus at the hero's level (Config.Daily; `dailyShare` of days all three are done);
+		-- each 7 days the weekly episode's four steps (Config.Episodes, `episodeShare` of weeks); from Heroic.minLevel
+		-- the Heroic incidents and contracts (Config.Heroic chance and takeShare, x rewardMult). A model, not a rule.
+		full = { dailyShare = 0.8, episodeShare = 0.6 },
 	},
 	-- Sinks
 	hqLevels = { 2000, 5000, 12000, 25000, 50000 }, -- HQ levels 2 to 6 (M9)

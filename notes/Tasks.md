@@ -4448,3 +4448,19 @@ Polish pass 29 (2026-11-26, the story missions and their gates after nate's leve
 - [ ] 2906. A Nemesis Showdown (Dev panel nemesis 1, then start it) with a nemesis that has Summon or Drone Swarm: its robots appear in the arena, fight you and can be hit; nobody outside the Showdown sees them at the Live plaza, and none stay there after it ends.
 - [ ] 2907. A rank 2 nemesis with Armor Plates and the Heal Drone in a solo Showdown at level 15: it goes down in about 1 to 2 minutes of steady hitting (it healed faster than a hero could hit before).
 - [ ] 2908. A task force cleared as a sidekick in a squad: the Sidekick badge count and a mentor quest's mission count go up by one (not one a leg); on the week's first clear the result card's Renown is about twice the run's legs together.
+## Polish pass 30
+
+Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary rolls for everyone, boss Legendary and Mythic at the hero's level, Mythic in a new slot, own-path sets, salvage Dust back, Legacy keeps mobility and the job, the Hero Pass's season end and pace, daily quests, move training 5 at 45). Dev panel where it helps.
+
+- [ ] 2950. A level 45 hero beats a world boss as a participant and as a top-50% hero a few times (Dev panel: set the pity to 14): a Legendary piece drops with the usual loot toast, and the Loot Info's Pity row names the participant and top-50% chances.
+- [ ] 2951. A level 45 hero on a server whose other heroes are level 10-15 (Dev: bots) beats the boss and gets a Mythic (Dev pity 39): its item level is 43-47, not 10-20; the boss's Epics still follow the boss's level.
+- [ ] 2952. Dev: grant 7 Mythics in a row on a fresh account: each lands in a different stat slot; the 8th in any.
+- [ ] 2953. A Volt hero (Stormcaller) collects Epic head, chest, hands and feet drops: about half are Stormcaller; a Fire hero's spread over all five sets as before.
+- [ ] 2954. Upgrade a Legendary to +10 (Dev Dust), then SALVAGE it (TAP AGAIN): the button and the Dust gained show about half the Dust spent plus its base value.
+- [ ] 2955. A level 50 hero with mobility ranks trained and the Scout job at rank 6 with an op out retires at the Hall of Legends: the level 1 hero keeps every mobility rank and choice move (POWERS > MOBILITY), the job's rank, titles and the running op (it pays when it ends).
+- [ ] 2956. Journal > GOALS at level 50: the Legacy bar reads 0 of 5 with the Hall of Legends note; at Legacy 5 it is full and says every rank is earned.
+- [ ] 2957. Dev: put a save on last season's pass with tiers reached and unclaimed, then join after the season rolls: the Credits and Dust are paid, the titles, travel styles and looks are owned, and the new season starts at tier 0.
+- [ ] 2958. The pass screen shows 2,000 XP a tier; an hour of incidents, contracts and a boss moves it about two thirds of a tier.
+- [ ] 2959. A hero with every side quest chain done joins on a new UTC day: the three daily quests never include "Finish a side quest step"; a hero with a chain open can still draw it.
+- [ ] 2960. Level 40: the level-up line names the trophy, Mythic gear and Heroic replays, and NEXT LV shows 45 (Move training 5); at 45 rank 5 trains for 14,000 Credits, the choice move picks.
+- [ ] 2961. A playtest save already at mobility rank 5 below level 45 keeps rank 5 and its move.

@@ -104,7 +104,10 @@ return {
 	-- (each pick's `ranks` rows), trained in order from the POWERS screen's MOBILITY tab. Rank n opens at hero level
 	-- levels[n] and costs costs[n] Credits (earned in play; never sold for Robux, and no rank is in the shop). Ranks
 	-- are saved per hero and per pick (profile character mobRanks), so swapping picks keeps them. (tune)
-	ranks = { levels = { 5, 12, 20, 30, 40 }, costs = { 150, 1800, 4000, 8000, 14000 } },
+	-- (polish pass 30) rank 5 at 40 -> 45: level 40 opened Mythic gear, Heroic, the level 40 trophy and rank 5 together,
+	-- then nothing at all until the cap at 50 (about 45 hours of play with "NEXT LV 50"); rank 5 and its choice move are
+	-- now the goal halfway through that band. NATE TO TUNE
+	ranks = { levels = { 5, 12, 20, 30, 45 }, costs = { 150, 1800, 4000, 8000, 14000 } },
 	-- The mobility upgrade rework (nate, 2026-11-20): ranks 1, 2 and 4 stay number bumps; ranks 3 and 5 (`choices`)
 	-- also open a CHOICE of two new moves (each such row's `choice`). The hero picks one per rank once trained and
 	-- swaps free at a safehouse or HQ (SafehouseService.canSwap); the picks are saved per hero and pick next to

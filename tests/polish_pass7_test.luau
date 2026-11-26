@@ -62,8 +62,10 @@ return function(T: any)
 			check(GearMath.dropLevel(Config, 20, nil) == 20, "no hero: the zone's level")
 			check(GearMath.dropLevel(Config, 1, 1) == 1, "level 1 stays level 1")
 			check(
-				count(SV .. "GearService.luau", "GearMath.dropLevel(Config, zoneLevel,") == 3,
-				"grant, grantMythic and grantPiece all roll from it"
+				-- (polish pass 30) grant, grantMythic and grantLegendary roll from GearMath.pieceZone's zone
+				count(SV .. "GearService.luau", "GearMath.dropLevel(Config, zoneLevel,") == 1
+					and count(SV .. "GearService.luau", "GearMath.dropLevel(Config, zone,") == 3,
+				"grant, grantMythic, grantLegendary and grantPiece all roll from it"
 			)
 		end
 	)
@@ -100,7 +102,8 @@ return function(T: any)
 				"gadgets by tier"
 			)
 			check(has(SV .. "GearService.luau", "better = better or nil"), "LootDrop carries better")
-			check(count(SV .. "GearService.luau", "dropPacket(profile,") == 3, "every drop sends it")
+			-- (polish pass 30) four: grantLegendary too
+			check(count(SV .. "GearService.luau", "dropPacket(profile,") == 4, "every drop sends it")
 			check(has("src/client/State.luau", "better = data.better"), "the device passes it to the toast")
 			local gs = "src/client/Ui/GearScreen.luau"
 			check(

@@ -17,6 +17,8 @@ local AbilityRules = if script
 	then require(script.Parent.AbilityRules)
 	else (require :: any)("./AbilityRules")
 local Rng = if script then require(script.Parent.Rng) else (require :: any)("./Rng")
+local DailyRules = if script then require(script.Parent.DailyRules) else (require :: any)("./DailyRules")
+local HeroicRules = if script then require(script.Parent.HeroicRules) else (require :: any)("./HeroicRules")
 
 local EconomySim = {}
 
@@ -48,11 +50,46 @@ function EconomySim.buildCost(Config: any): number
 	return 5 * (skill + A.rankCredits[1]) + super
 end
 
--- One 30 minute block at a level. Returns credits, renown.
-local function block(Config: any, rng: any, h: any, dayContracts: number): (number, number, number)
+-- (polish pass 30) one play day's daily loop in the full model: the login streak's reward (day `day` of the streak) and,
+-- on `dailyShare` of days, the three daily quests and the all-done bonus at the hero's level. Returns credits, renown.
+local function dailyLoop(Config: any, rng: any, h: any, day: number): (number, number)
+	local F = Config.Economy.sim.full
+	local d = { titles = 0 }
+	local r = DailyRules.reward(Config, d, day, h.level)
+	local credits, renown = r.credits, r.renown
+	if rng:next() < F.dailyShare then
+		local picks = DailyRules.picks(Config, day, h.level)
+		for _, id in picks do
+			local c, rr = DailyRules.questPay(Config, DailyRules.quest(Config, id), h.level)
+			credits += c
+			renown += rr
+		end
+		local c, rr = DailyRules.allPay(Config, h.level)
+		credits += c
+		renown += rr
+	end
+	return credits, renown
+end
+
+-- (polish pass 30) the weekly episode in the full model (Renown only; `episodeShare` of weeks are played): one step on
+-- each of the week's first four play days, the done bonus with the fourth
+local function episodeLoop(Config: any, weekDay: number): number
+	local E = Config.Episodes
+	return E.stepRenown + (if weekDay == 4 then E.doneRenown else 0)
+end
+
+-- One 30 minute block at a level. Returns credits, renown. `full` (polish pass 30): Heroic incidents and contracts from
+-- Config.Heroic.minLevel, as the game rolls them.
+local function block(
+	Config: any,
+	rng: any,
+	h: any,
+	dayContracts: number,
+	full: boolean?
+): (number, number, number)
 	local S = Config.Economy.sim
 	local L = math.min(h.level, Config.Stats.levelCap)
-	local bonus = { friends = h.friends, legacy = 0, doublePass = h.pass }
+	local bonus = { friends = h.friends, legacy = h.legacy or 0, doublePass = h.pass }
 	local credits, renown = 0, 0
 	local function add(c: number, r: number)
 		credits += c
@@ -66,8 +103,14 @@ local function block(Config: any, rng: any, h: any, dayContracts: number): (numb
 		end
 		return n
 	end
+	local heroic = full and HeroicRules.eligible(Config, L)
+	local H = Config.Heroic
 	for _ = 1, times(S.per30.incident) do
-		add(Progress.earn(Config, "incident", L, bonus))
+		local c, r = Progress.earn(Config, "incident", L, bonus)
+		if heroic and rng:next() < H.chance.incident then
+			c, r = HeroicRules.pay(Config, c, r, true)
+		end
+		add(c, r)
 	end
 	for _ = 1, times(S.per30.rescue) do
 		add(Progress.earn(Config, "rescue", L, bonus))
@@ -75,7 +118,8 @@ local function block(Config: any, rng: any, h: any, dayContracts: number): (numb
 	local m = Progress.multiplier(Config, bonus)
 	for _ = 1, times(S.per30.contract) do
 		local kinds = S.contractKinds
-		local c, r = ContractPlan.pay(Config, kinds[rng:int(1, #kinds)], L, dayContracts)
+		local take = heroic and rng:next() < H.chance.contract * ((H.takeShare and H.takeShare.contract) or 1)
+		local c, r = ContractPlan.pay(Config, kinds[rng:int(1, #kinds)], L, dayContracts, take or nil)
 		dayContracts += 1
 		add(math.floor(c * m + 0.5), math.floor(r * m + 0.5))
 	end
@@ -145,8 +189,18 @@ local function spend(Config: any, h: any, out: any)
 	end
 end
 
-function EconomySim.run(Config: any, heroes: number, hours: number, seed: number): Result
+-- opts.full (polish pass 30): the full model (Config.Economy.sim.full): the daily login and quests each play day, the
+-- weekly episode, Heroic from its level. Without it, the spec's model as before (the M9 and level cap tests).
+-- opts.legacy: the heroes start a Legacy run of that rank (every story mission already cleared, the Legacy bonus).
+function EconomySim.run(
+	Config: any,
+	heroes: number,
+	hours: number,
+	seed: number,
+	opts: { [string]: any }?
+): Result
 	local S = Config.Economy.sim
+	local o: { [string]: any } = opts or {}
 	local rng = Rng.new(seed)
 	local spent = { ranks = 0, hq = 0, styles = 0 }
 	local levels, earned = {}, {}
@@ -166,28 +220,49 @@ function EconomySim.run(Config: any, heroes: number, hours: number, seed: number
 			skill = rng:range(S.skill[1], S.skill[2]),
 			friends = rng:int(S.friends[1], S.friends[2]),
 			pass = rng:next() < S.passShare,
-			missions = 1, -- the opening clears mission 1 (level 3)
+			missions = if o.legacy then #Config.Story.missions else 1, -- the opening clears mission 1 (level 3)
+			legacy = o.legacy or 0,
 			ranks = {},
 			pointsSpent = 0,
 			hq = 1,
 			styles = 0,
 		}
-		h.level, h.xp = Progress.addRenown(Config, 1, 0, Progress.totalTo(Config, 3))
+		if not o.legacy then
+			h.level, h.xp = Progress.addRenown(Config, 1, 0, Progress.totalTo(Config, 3))
+		end
 		for lv = 1, h.level do
 			table.insert(reached[lv], 0)
 		end
 		local total, dayContracts, buildAt = 0, 0, nil
 		for b = 1, hours * 2 do
-			if (b - 1) % (S.sessionHours * 2) == 0 then
+			local extraC, extraR = 0, 0
+			local perDay = S.sessionHours * 2
+			if (b - 1) % perDay == 0 then
 				dayContracts = 0 -- a new day: the first 5 contracts pay double again
+			end
+			if o.full and b % perDay == 0 then
+				-- the day's loops are paid at the session's end (the quests and an episode step are done in play):
+				-- the login and quests every day, one episode step a day on the week's first four (the done bonus
+				-- with the fourth)
+				local day = b // perDay
+				extraC, extraR = dailyLoop(Config, rng, h, day)
+				local wd = (day - 1) % 7 + 1
+				if wd == 1 then
+					h.episode = rng:next() < Config.Economy.sim.full.episodeShare
+				end
+				if h.episode and wd <= 4 then
+					extraR += episodeLoop(Config, wd)
+				end
 			end
 			local at = h.level
 			local c, r
-			c, r, dayContracts = block(Config, rng, h, dayContracts)
+			c, r, dayContracts = block(Config, rng, h, dayContracts, o.full)
 			per30[at] = per30[at] or {}
 			if not h.pass and h.friends == 0 then
 				table.insert(per30[at], c / h.skill)
 			end
+			c += extraC
+			r += extraR
 			total += c
 			h.credits += c
 			local was = h.level

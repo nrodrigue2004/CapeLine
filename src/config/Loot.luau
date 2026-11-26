@@ -78,6 +78,18 @@ return {
 	-- Pity (counters saved per profile): the 5th boss participation in a row with no Epic gives an Epic;
 	-- the 15th MVP Legendary roll in a row without one gives a Legendary.
 	pity = { epic = 5, legendary = 15 },
+	-- (polish pass 30) the Legendary roll for the rest of a defeated world boss's heroes: a participant or top-50% hero
+	-- (not the MVPs: their bossMvp roll is above) rolls one Legendary piece at `chance` by tier, level 30+ (the
+	-- Legendary gate; below it nothing rolls and the pity stands), and the roll counts in the same Legendary pity as
+	-- the MVP's (pity.legendary: the 15th roll in a row with none gives one). Only MVPs (top 3) ever rolled a
+	-- Legendary from a boss, so a typical level 40+ hero (MVP about 1 boss in 10) waited about 74 hours for one and
+	-- found Mythic (1 to 4% on every boss, its own pity of 40) about three times as often: the top tier came before
+	-- the one under it. Now about 10 hours a Legendary and 25 a Mythic (tests/polish_pass30_test.luau). NATE TO TUNE
+	legendary = { chance = { participant = 0.02, contributor = 0.04 } },
+	-- (polish pass 30) the tiers a world boss makes at the hero's own level (the higher of it and the boss's): a boss's
+	-- level is the server's median, so a level 45 hero on a server of new heroes got its Mythic (and its pity spent)
+	-- at item level 10 to 20, worth less than any Epic it wore. Every other drop still follows the zone. NATE TO TUNE
+	ownLevel = { Legendary = true, Mythic = true },
 	-- Mythic (Phase 2, 2026-11-23, Everything Left 495): only a defeated world boss rolls it, once a hero a fight, at
 	-- `chance` by contribution tier (the floor tier and a retreat roll nothing). Level `level`+ only (below it nothing
 	-- rolls and the pity does not move). Pity: the `pity`th rolled fight in a row with no Mythic gives one (saved as
@@ -91,5 +103,9 @@ return {
 	-- when a tier is above the hero's level gate (Epic 20, Legendary 30) it drops one tier lower
 	-- set and perk chances for the tiers that carry them
 	setChance = 1.0, -- every Epic head, chest, hands or feet piece belongs to a set
+	-- (polish pass 30) the share of a hero's Epic set pieces that are its own main path's set, when that path has one
+	-- (GearMath.roll opts.path; the rest stay any of the 5): uniform, a Volt hero waited for 20 set pieces on average to
+	-- wear 4 Stormcaller. NATE TO TUNE
+	ownSet = 0.5,
 	gadgetChance = 0.06, -- share of drops that are gadgets (the 8th slot)
 }

@@ -141,10 +141,17 @@ function GearService.grant(player: Player, source: string, zoneLevel: number): {
 	end
 	local tiers = LootTable.roll(Config, rng, source, { level = hero.level, pity = profile.pity })
 	local out = {}
+	local boss = Config.Loot.sources[source].boss == true
 	for _, tier in tiers do
-		local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zoneLevel, hero.level))
-		local piece =
-			GearMath.roll(Config, rng, tier, ilvl, { gadget = rng:next() < Config.Loot.gadgetChance })
+		local zone = GearMath.pieceZone(Config, tier, boss, zoneLevel, hero.level)
+		local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zone, hero.level))
+		local piece = GearMath.roll(
+			Config,
+			rng,
+			tier,
+			ilvl,
+			{ gadget = rng:next() < Config.Loot.gadgetChance, path = hero.startSet }
+		)
 		local kind, stored, dust = Inventory.add(Config, profile, piece)
 		Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
 		Analytics.event(player, "gear_drop", 1, { tier, source, ilvl })
@@ -173,11 +180,46 @@ function GearService.grantMythic(player: Player, bossTier: string, zoneLevel: nu
 		DataService.changed(player)
 		return nil
 	end
-	local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zoneLevel, hero.level))
-	local piece = GearMath.roll(Config, rng, "Mythic", ilvl) -- always a stat piece (never the gadget slot)
+	local zone = GearMath.pieceZone(Config, "Mythic", true, zoneLevel, hero.level)
+	local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zone, hero.level))
+	-- always a stat piece (never the gadget slot); (polish pass 30) in a slot the account has no Mythic in yet
+	local piece =
+		GearMath.roll(Config, rng, "Mythic", ilvl, { slot = GearMath.mythicSlot(Config, rng, profile.stash) })
 	local kind, stored, dust = Inventory.add(Config, profile, piece)
 	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
 	Analytics.event(player, "gear_drop", 1, { "Mythic", "bossMythic", ilvl })
+	if GearService.onRareDrop then
+		GearService.onRareDrop(player, profile)
+	end
+	DataService.changed(player)
+	DataService.saveSoon(player)
+	return stored
+end
+
+-- (polish pass 30; Config.Loot.legendary, LootTable.legendary) the Legendary roll of a defeated world boss's participant
+-- or top-50% hero, level 30+, sharing the MVP roll's pity. Returns the stored piece, or nil.
+function GearService.grantLegendary(player: Player, bossTier: string, zoneLevel: number): any?
+	local profile = DataService.get(player)
+	local hero = HeroService.get(player)
+	if not profile or not hero then
+		return nil
+	end
+	if not LootTable.legendary(Config, rng, bossTier, { level = hero.level, pity = profile.pity }) then
+		DataService.changed(player)
+		return nil
+	end
+	local zone = GearMath.pieceZone(Config, "Legendary", true, zoneLevel, hero.level)
+	local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zone, hero.level))
+	local piece = GearMath.roll(
+		Config,
+		rng,
+		"Legendary",
+		ilvl,
+		{ gadget = rng:next() < Config.Loot.gadgetChance, path = hero.startSet }
+	)
+	local kind, stored, dust = Inventory.add(Config, profile, piece)
+	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
+	Analytics.event(player, "gear_drop", 1, { "Legendary", "bossLegendary", ilvl })
 	if GearService.onRareDrop then
 		GearService.onRareDrop(player, profile)
 	end
@@ -206,7 +248,10 @@ function GearService.grantPiece(
 	local hero = HeroService.get(player)
 	local level = if hero then hero.level else ProfileSchema.active(profile).level
 	local ilvl = GearMath.itemLevel(Config, rng, GearMath.dropLevel(Config, zoneLevel, level))
-	local piece = GearMath.roll(Config, rng, tier, ilvl, { gadget = o.gadget ~= nil })
+	local piece = GearMath.roll(Config, rng, tier, ilvl, {
+		gadget = o.gadget ~= nil,
+		path = if hero then hero.startSet else ProfileSchema.active(profile).startSet,
+	})
 	if o.gadget then
 		piece.gadget = table.find(G.gadgetOrder, o.gadget) or piece.gadget
 	end

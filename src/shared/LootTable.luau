@@ -138,6 +138,26 @@ function LootTable.mythic(config: any, rng: RngLike, bossTier: string, ctx: { [s
 	return hit
 end
 
+-- (polish pass 30; Config.Loot.legendary) the Legendary roll of a defeated world boss's participant or top-50% hero
+-- (the MVPs roll theirs in roll's bossMvp). Level-gated at the Legendary tier's level (below it nothing rolls and the
+-- pity stays put); it shares pity.legendary with the MVP roll. ctx = { level, pity, noPity }. True: a Legendary piece.
+function LootTable.legendary(config: any, rng: RngLike, bossTier: string, ctx: { [string]: any }): boolean
+	local G = config.Loot.legendary
+	local chance = G and G.chance[bossTier]
+	local gate = (config.Gear.tierLevel or {}).Legendary or 0
+	if not chance or (ctx.level or 1) < gate then
+		return false
+	end
+	local pity = ctx.pity or {}
+	local miss = pity.legendary or 0
+	local hit = rng:next() < chance
+	if not hit and not ctx.noPity and miss + 1 >= config.Loot.pity.legendary then
+		hit = true
+	end
+	pity.legendary = if hit then 0 else miss + 1
+	return hit
+end
+
 -- The odds as shown in the Loot Info screen: { { source name, "Common 70%, Uncommon 28%, ..." } }
 function LootTable.infoRows(config: any): { { string } }
 	local L = config.Loot
@@ -178,6 +198,19 @@ function LootTable.infoRows(config: any): { { string } }
 		L.pity.epic,
 		L.pity.legendary
 	)
+	local LG = L.legendary
+	if LG then
+		-- (polish pass 30) every defeated boss's Legendary roll, not only the MVP's, shares that pity
+		pityText = string.format(
+			"The %dth boss in a row with no Epic gives an Epic. A defeated boss rolls a Legendary (level %d+): participant %s%%, top 50%% %s%%, MVP %d%%; the %dth such roll in a row with none gives one",
+			L.pity.epic,
+			config.Gear.tierLevel.Legendary,
+			tostring(LG.chance.participant * 100),
+			tostring(LG.chance.contributor * 100),
+			math.floor(L.sources.bossMvp.legendary * 100 + 0.5),
+			L.pity.legendary
+		)
+	end
 	local M = L.mythic
 	if M then
 		-- the Mythic roll shares this row (the screen lists one row per source, then pity, then the gates)

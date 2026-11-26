@@ -30,12 +30,22 @@ function LongGoals.rows(
 	if level < cap then
 		add("level", "Level " .. cap, level, cap, "Legacy opens at the level cap")
 	else
+		-- (polish pass 30) the bar ends at the last rank that gives anything (Config.Hq.legacy.maxRanks: the Renown and
+		-- Credits bonus, the plate's stars and the creator's legacy pieces stop at 5); it read "of 10" and ranks 6 to 10
+		-- gave nothing at all
+		local max = (Config.Hq.legacy and Config.Hq.legacy.maxRanks) or 5
+		local ranks = tonumber(view.legacy) or 0
 		add(
 			"legacy",
 			"Legacy",
-			tonumber(view.legacy) or 0,
-			10,
-			"Each Legacy keeps your hero growing past the cap"
+			ranks,
+			max,
+			if ranks < max
+				then string.format(
+					"Retire at the Hall of Legends: +%d%% Renown and Credits a rank",
+					math.floor(Config.Economy.bonus.legacyEach * 100 + 0.5)
+				)
+				else "Every Legacy rank earned"
 		)
 	end
 	local hqMax = #Config.Economy.hqLevels + 1

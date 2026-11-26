@@ -223,14 +223,19 @@ function DailyRules.open(Config: any, q: any, level: number): boolean
 	return level >= (q.minLevel or 1)
 end
 
--- The day's picks for a level: quest ids, at most Config.Daily.picks, no two on the same key
-function DailyRules.picks(Config: any, day: number, level: number): { string }
+-- The day's picks for a level: quest ids, at most Config.Daily.picks, no two on the same key.
+-- (polish pass 30) `cannot`: keys this hero has no way to count today (DailyService: "sideQuest" once every side quest
+-- chain open to it is done and none can be replayed); a quest on one is passed over for the next in the day's order.
+-- A level 50 hero with every chain done drew "Finish a side quest step" and could never finish the day's bonus.
+function DailyRules.picks(Config: any, day: number, level: number, cannot: { [string]: boolean }?): { string }
 	local D = Config.Daily
 	local out, keys = {}, {}
+	local no = cannot or {}
 	for _, i in DailyRules.order(Config, day) do
 		local q = D.quests[i]
 		if
 			#out < D.picks
+			and not no[q.key]
 			and DailyRules.open(Config, q, level)
 			and not keys[q.key]
 			and not (q.alt and keys[q.alt])
@@ -246,11 +251,17 @@ function DailyRules.picks(Config: any, day: number, level: number): { string }
 end
 
 -- A new day's quests, once a day (a later day only). Returns true when it rolled.
-function DailyRules.roll(Config: any, d: any, today: number, level: number): boolean
+function DailyRules.roll(
+	Config: any,
+	d: any,
+	today: number,
+	level: number,
+	cannot: { [string]: boolean }?
+): boolean
 	if today <= d.qday then
 		return false
 	end
-	local picks = DailyRules.picks(Config, today, level)
+	local picks = DailyRules.picks(Config, today, level, cannot)
 	d.qday = today
 	d.quests = { picks[1] or "", picks[2] or "", picks[3] or "" }
 	d.have = { 0, 0, 0 }

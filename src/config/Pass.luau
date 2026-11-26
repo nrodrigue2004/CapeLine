@@ -18,7 +18,11 @@ end
 return {
 	tiers = 40,
 	weeks = 8,
-	xpPerTier = 1000,
+	-- (polish pass 30) 1000 -> 2000: at 1000 the free track's 40 tiers came in 12 days for the play model's 2-hour-a-day
+	-- player, 18 at an hour a day and 25 at half an hour (Pass XP from incidents, contracts and bosses, the daily first
+	-- win and the weekly episode's 4,000), leaving 4 to 6 weeks of an 8-week season with nothing to earn on it. Now 23,
+	-- 36 and 50 days: a daily player of any length finishes inside the season (tests/polish_pass30_test.luau). NATE TO TUNE
+	xpPerTier = 2000,
 	startWeek = 2970, -- the Monday week season 1 starts (Monday 2026-11-30); nate sets it for launch
 	titleBase = 3000, -- a pass title's id in the title list (Config.Badges ids sit below)
 	trimBase = 100, -- a pass trim's value in a hero's mmo.trim (badge accolade groups sit below)
