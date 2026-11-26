@@ -23860,6 +23860,14 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	Config = Config,
 	place = process.args[1],
 	walker = missionWalker,
+});
+-- the sixteenth polish pass (2026-11-24): pass 15's leftovers and the device's stuck states; ONLY="Polish pass 16"
+(require :: any)("./polish_pass16_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
 })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then

@@ -4136,3 +4136,37 @@ Polish pass 15 (2026-11-24, missions glitches: leaving, Downed, travel and carry
 2287. YOUR DOUBLE: start Your Double and leave the game before hitting the twin: the event ends for the others.
 2288. CAMERA BEAT: press skill keys during a mission camera beat: nothing casts.
 2289. HANDS FULL: carry a citizen and try to grab a block; hold a block and try to rescue: both say your hands are full; radio lines stop when a mission ends.
+
+## Polish pass 16
+
+Polish pass 16 (2026-11-24, missions glitches part 2 and the device's stuck states; notes/Polish Pass.md "Sixteenth pass"). Use two clients in a squad unless a check says solo.
+2290. TASK FORCE MID-FIGHT: hold a channel (Freeze Beam) and press START at the task force board: refused with a combat toast; a squadmate mid-fight is left out and told.
+2291. CHANNEL INTO A POCKET: start a channel or a held beam and enter a mission or the HQ: the beam stops at the old spot, nothing hits in the pocket.
+2292. DOWNED FALL (CITY): get Downed beside a hole or the map edge and fall out: set down at a safehouse still Downed, the count and REVIVE still work.
+2293. DOWNED FALL (POCKET): get Downed in a pocket and fall off its floor: back at its start, still Downed, "You fell out of the mission" toast.
+2294. FALL ON A MAP SITE: in a mission on the map, fall below the world: back at the mission's start.
+2295. BOSS LEAVER: hit a world boss for 10 s, then enter a mission; when the boss falls your card says the floor tier (25%). Fight it 60 s first: your tier is kept.
+2296. NEMESIS ALLY DOWNED: in a squad, let the nemesis Down your ally: the encounter goes on. Get Downed yourself: it gloats and leaves.
+2297. NEMESIS OWNER RESET: Reset during an ambush: it leaves quietly, no new trait.
+2298. CAMERA AFTER A RESPAWN: be defeated during a boss entrance shot or a cut-in: the new body has the normal follow camera.
+2299. CAMERA AFTER A POCKET: enter a mission while a boss finisher orbit plays: the camera is behind you in the pocket.
+2300. MENU HELD KEY: hold W and Shift (sprint) or M1, press Esc, let go, close the menu: you stand still, no auto-fire.
+2301. GIVE UP GHOST: phase into a building (ghost), get Downed, GIVE UP: the new body walks into walls normally.
+2302. METEOR INTO A POCKET: fire a Meteor Leap or a grapple and get moved by the server mid-arc (enter a mission): you drop where you arrive, no fling back.
+2303. SWING INTO A POCKET: swing and enter the HQ: no line to the old anchor.
+2304. STALE INCIDENT: switch hero slot or side next to an incident: its marker and tracker go within 20 s (other side: at once).
+2305. DOWNED IDLE: lie Downed for 60 s: Patch says nothing about missions.
+2306. CHOICE CARD AT HOME: leave a run (LEAVE) while a choice card is open: no card in the city.
+2307. TALK SCENE RESPAWN: be defeated during a giver's talk shot: the camera follows your new body.
+2308. SNEAK DOWNED: sneak, get Downed, get revived: you walk at full speed and SNEAK is off.
+2309. CHARGE GLOW: hold a charge, die, hold a charge again: the glow shows on the new body (and on another device).
+2310. HOLD UNDER A BEAT: hold a skill as a mission camera beat starts: the aim and slow go at once.
+2311. RESET HELD BEAM: pour Searing Gaze and Reset: the beam ends on every device.
+2312. REJOIN MID-FLIGHT: leave a task force, fast travel, press REJOIN mid-flight: refused; after landing it works.
+2313. BORROWED SKILL: at 25+ learn a skill from another archetype: its card shows "(borrowed: 80%)" and its hits on a dummy are 80% of the owner path's.
+2314. SAME-ARCHETYPE BORROW: learn a skill from your own archetype's other path: full damage, no borrowed note.
+2315. PHONE MENU: on a phone hold the stick and open the Roblox menu, close it: the hero stands still.
+2316. PAD START: on a pad hold RT (Basic) and press Start, let go, close: no auto-fire.
+2317. LAG FRAME: on a slow device, fly at top speed through a stutter: a Meteor arc is not dropped by a long frame.
+2318. TWO CLIENTS INCIDENT: one hero switches side beside a shared incident: the other still sees it.
+2319. BOSS STAY: fight the whole boss, never leave: your tier as before (no change for those who stay).
