@@ -7,7 +7,8 @@ local Formulas = if script then require(script.Parent.Formulas) else (require ::
 
 local BossMath = {}
 
--- (1 + 0.1 x (L - 1)): the same level scale robots use
+-- (1 + 0.1 x (L - 1)): world bosses' old straight line (Config.Boss.scale; robots follow Formulas.robotScale since
+-- polish pass 23), used only without a curve and by the War-Frame up to the robots' curve start
 local function levelScale(Config: any, level: number): number
 	local s = Config.Boss.scale or Config.Enemies.scale -- (world bosses keep their own scale, 2026-11-23)
 	return 1 + s.hpPerLevel * (level - 1)
