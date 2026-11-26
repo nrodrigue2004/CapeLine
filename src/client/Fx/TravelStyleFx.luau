@@ -20,6 +20,7 @@ local TravelStyleRules = require(Shared:WaitForChild("TravelStyleRules"))
 local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local Juice = require(script.Parent.Juice)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
+local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 
 local TravelStyleFx = {}
 
@@ -188,6 +189,11 @@ local function watch(player: Player)
 end
 
 local function step()
+	local preset = QualityController.name
+	local range = TS.othersRange[preset] or TS.othersRange.medium
+	local motes = TS.motes[preset] ~= false
+	local cam = Workspace.CurrentCamera
+	local camPos = if cam then cam.CFrame.Position else nil
 	for player, r in rigs do
 		if not r.root.Parent then
 			rigs[player] = nil
@@ -195,12 +201,16 @@ local function step()
 		end
 		local v = r.root.AssemblyLinearVelocity
 		local speed = v.Magnitude
-		-- (a hero in another phase draws nothing here: "Hide you fully", nate 2026-11-20)
-		local moving = speed >= TS.showAt and PhaseClient.seesPlayer(player)
+		-- (a hero in another phase draws nothing here: "Hide you fully", nate 2026-11-20; another hero past the
+		-- preset's range draws nothing either, so phones skip far trails, 2026-11-26)
+		local near = player == me or camPos == nil or (r.root.Position - camPos).Magnitude <= range
+		local moving = near and speed >= TS.showAt and PhaseClient.seesPlayer(player)
 		r.trail.Enabled = moving
-		r.motes.Rate = if moving then 12 else 0
+		r.motes.Rate = if moving and motes then 12 else 0
 		-- other heroes' take-offs and landings come from their speed; yours from MoveController below
-		if player ~= me then
+		if player ~= me and not near then
+			r.fast, r.fall = false, 0
+		elseif player ~= me then
 			local fast = speed >= TS.burstAt
 			if fast and not r.fast then
 				burst(r.style, r.root.Position, false)

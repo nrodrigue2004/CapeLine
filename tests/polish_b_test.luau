@@ -632,4 +632,25 @@ return function(ctx: { [string]: any })
 			end
 		end
 	)
+	test(
+		"Polish B: other heroes' flight trails draw only near the camera, no motes on the low preset",
+		function()
+			local fs = require("@lune/fs")
+			local TS = Config.TravelStyles
+			for _, preset in { "low", "medium", "high" } do
+				check(
+					type(TS.othersRange[preset]) == "number" and TS.othersRange[preset] >= 100,
+					preset .. ": a range"
+				)
+			end
+			check(
+				TS.othersRange.low < TS.othersRange.medium and TS.othersRange.medium < TS.othersRange.high,
+				"low < high"
+			)
+			check(TS.motes.low == false and TS.motes.high == true, "motes off on low only")
+			local fx = fs.readFile("src/client/Fx/TravelStyleFx.luau")
+			check(string.find(fx, "TS.othersRange[preset]", 1, true) ~= nil, "TravelStyleFx reads the range")
+			check(string.find(fx, "TS.motes[preset]", 1, true) ~= nil, "and the motes switch")
+		end
+	)
 end
