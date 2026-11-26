@@ -28,7 +28,7 @@ local FormFx = {}
 
 local G = Config.Fx.giant
 local player = Players.LocalPlayer
-type Giant = { form: string, hl: Highlight?, last: Vector3?, walked: number, left: boolean }
+type Giant = { form: string, hl: Highlight?, last: Vector3?, walked: number, left: boolean, char: Model? }
 local giants: { [Player]: Giant } = {}
 
 -- the stride a giant of this form takes (studs between footfalls)
@@ -71,9 +71,9 @@ local function footfall(p: Player, g: Giant, root: BasePart)
 end
 
 local function start(p: Player, form: string, root: BasePart?)
-	local g: Giant = { form = form, walked = 0, left = false }
-	giants[p] = g
 	local char = p.Character
+	local g: Giant = { form = form, walked = 0, left = false, char = char }
+	giants[p] = g
 	if char then
 		local hl = Instance.new("Highlight")
 		hl.Name = "GiantForm"
@@ -243,7 +243,9 @@ local function step()
 		local isGiant = type(form) == "string" and G.forms[form] ~= nil
 		local g = giants[p]
 		local root = rootOf(p)
-		if isGiant and (not g or g.form ~= form) then
+		-- (polish pass 17) or the same form on a new body (a respawn or a slot switch with the form on): the outline was
+		-- left on the old body
+		if isGiant and (not g or g.form ~= form or g.char ~= p.Character) then
 			stop(p)
 			start(p, form :: string, root)
 			g = giants[p]

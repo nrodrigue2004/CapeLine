@@ -176,6 +176,11 @@ local function rigFor(player: Player): Rig?
 	return r
 end
 
+-- (polish pass 17) the power-up form tier each Awakened hero has stepped up to (AuraFx.init's steps), and a token per
+-- Awakening so an earlier one's late steps never land on the next
+local formWant: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local formToken: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 local function update(player: Player, now: number, mythicRate: number?)
 	local aura = player:GetAttribute("Aura") or 0
 	local awake = player:GetAttribute("Awakened") == true
@@ -254,6 +259,12 @@ local function update(player: Player, now: number, mythicRate: number?)
 			FxLib.emit("wisp", MEND, root.Position - Vector3.new(0, 1.5, 0), 3, Vector3.new(0, 1, 0))
 			FxLib.emit("leaf", MEND, root.Position, 1, Vector3.new(0, 1, 0))
 		end
+	end
+	-- (polish pass 17) Awakened with no form on the body: a respawn, a rebuilt look (it drops the FormLook folder) or a
+	-- hero who was Awakened before this device saw them. The form comes back at the tier it had reached, silently.
+	local want = formWant[player]
+	if awake and want and want > 0 and not rig.char:FindFirstChild("FormLook") then
+		AuraFx.form(rig.char, want, CombatFx.colorOf(player:GetAttribute("PowerSet"), player.UserId), false)
 	end
 	if awake and now >= rig.nextSpark then
 		rig.nextSpark = now + 0.5
@@ -423,8 +434,14 @@ function AuraFx.init()
 	end))
 	-- the awakening burst for everyone nearby
 	local function watch(p: Player)
+		if p:GetAttribute("Awakened") == true then
+			-- (polish pass 17) already Awakened when this device first sees them: the form at their cap (update puts it on)
+			formWant[p] = AuraFx.formTier(p:GetAttribute("Level"))
+		end
 		p:GetAttributeChangedSignal("Awakened"):Connect(function()
+			formToken[p] = (formToken[p] or 0) + 1
 			if p:GetAttribute("Awakened") ~= true then
+				formWant[p] = nil
 				local gone = p.Character
 				if gone then
 					AuraFx.form(gone, 0)
@@ -434,10 +451,12 @@ function AuraFx.init()
 			-- the power-up form: tier 1 now, then one tier a formStep up to the hero's level cap (AuraFx.formTier)
 			local cap = AuraFx.formTier(p:GetAttribute("Level"))
 			local tint = CombatFx.colorOf(p:GetAttribute("PowerSet"), p.UserId)
+			local token = formToken[p]
 			for t = 1, cap do
 				task.delay((t - 1) * (Config.Abilities.awakening.formStep or 1.2), function()
 					local c = p.Character
-					if c and p:GetAttribute("Awakened") == true then
+					if c and p:GetAttribute("Awakened") == true and formToken[p] == token then
+						formWant[p] = t
 						AuraFx.form(c, t, tint, p == Players.LocalPlayer)
 					end
 				end)

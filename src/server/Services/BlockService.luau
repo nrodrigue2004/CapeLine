@@ -211,8 +211,8 @@ end
 -- Is the hero winding up a heavy or charging a charge-up power now?
 local function winding(hero: any, now: number): boolean
 	local w = hero.windup
-	if w and not w.cancelled and now < w.untilT then
-		return true
+	if w and not w.light and not w.cancelled and now < w.untilT then
+		return true -- (polish pass 17) a light wind-up is kept on the hero too, but only a heavy one is interrupted
 	end
 	for num, at in hero.chargeAt or {} do
 		if charging(num, at, now) then
@@ -234,7 +234,7 @@ function BlockService.interruptHero(hero: any, info: any): boolean
 	local cutNum: number? = nil
 	local cd = 0
 	local w = hero.windup
-	if w and not w.cancelled and now < w.untilT then
+	if w and not w.light and not w.cancelled and now < w.untilT then
 		w.cancelled = true
 		cutNum = w.num
 		cd = GuardMath.refund(G, w.full)

@@ -24,6 +24,7 @@ local Formulas = require(Shared:WaitForChild("Formulas"))
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
 local BossCinema = require(Shared:WaitForChild("BossCinema"))
 local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
+local Awakening = require(Shared:WaitForChild("Awakening"))
 local ChargeRules = require(Shared:WaitForChild("ChargeRules"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
@@ -468,6 +469,10 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	local chargeLevel = if charge and ChargeRules.chargeable(row) then charge else 0
 	ChargeRules.apply(C, eff, chargeLevel)
 	local awake = State.awakened()
+	if slot == "super" and awake then
+		-- (polish pass 17) the Awakened super's wider reach, as the server sums it: the drawn ring is the one that hits
+		Awakening.boostSuper(Config, eff, AbilityRules.SCALED)
+	end
 	-- eye beams (2026-11-21, Shared.EyeBeams): a beam power aims from the eyes when the hero picked it (the server
 	-- starts its hit query from the same eye point); everything else from the chest
 	local eyes = EyeBeams.uses(Config, State.hero.beamFrom, row)
@@ -2012,6 +2017,9 @@ updateHold = function()
 	end
 	local level = if h.charge then ChargeRules.level(C, held, A.list[h.id]) else 0
 	local eff = ChargeRules.apply(C, State.effective(h.id), level)
+	if State.awakened() and slotOf(h.id) == "super" then
+		Awakening.boostSuper(Config, eff, AbilityRules.SCALED) -- (polish pass 17) the held aim at the Awakened size
+	end
 	local origin = root.Position + CHEST
 	local point = aim(rangeOf(eff), origin)
 	local color = CombatFx.colorOf(CombatFx.setOf(eff), player.UserId)
@@ -2134,7 +2142,13 @@ function CombatClient.init()
 				startHold(action, kit.super)
 			end
 		elseif action == "Awaken" then
-			Net.send("Awaken")
+			-- (polish pass 17) not while Downed (the server refuses: the press did nothing) or under a mission's camera
+			-- beat (the 15 s ran out under the letterbox, where nobody can fight)
+			local sc = CinemaClient.current
+			local beat = sc ~= nil and sc.owner == "mission" and sc.beat == true and not sc.free
+			if not PvpClient.downed() and not beat then
+				Net.send("Awaken")
+			end
 		elseif action == "HoldPower" then
 			CombatClient.hold(1)
 		elseif action == "HoldWeapon" then
