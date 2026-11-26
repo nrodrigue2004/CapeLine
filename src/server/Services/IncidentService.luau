@@ -112,13 +112,25 @@ export type Live = {
 	-- a fight step whose squad the server cap stopped completely: try again every few seconds
 	retry: { rows: { any }, at: Vector3, ring: number, nextAt: number }?,
 	-- WP5 (the Suspicious Hero): its costumed fake, who last hit it, a spawn retry, the next panic wave
-	fake: { id: number?, by: number?, retryAt: number, at: Vector3, awake: boolean, cracked: boolean }?,
+	fake: {
+		id: number?,
+		by: number?,
+		retryAt: number,
+		at: Vector3,
+		awake: boolean,
+		cracked: boolean,
+		base: number?, -- (polish pass 22) its one-hero max health (a crowd grows it)
+	}?,
 	panicAt: number?,
 	-- (polish pass 21) the heroes at it: the most seen at once (reinforcements) and the smoothed count (objects)
 	peak: number?,
 	crowd: number?,
 	stepRing: number?,
 	crowdAt: number?,
+	-- (polish pass 22) the current step's lone goal robots: id -> its one-hero max health (a crowd grows it)
+	single: { [number]: number }?,
+	bolt: number?, -- the runner's bolt: full speed until then once spotted
+	addCitizen: ((i: number) -> ())?, -- the rescue step's next person (a crowd adds some)
 }
 
 local live: { [number]: Live } = {}
@@ -414,10 +426,46 @@ local function robotLevel(inc: Live): number
 	return HeroicRules.robotLevel(Config, inc.plan.level, inc.plan.heroic)
 end
 
--- Spawn a squad for the incident; target: these count for the current step
-local function squad(inc: Live, rows: { any }, at: Vector3, ring: number, target: boolean): { number }
+-- (polish pass 22) a robot put out for the incident on the level curve (IncidentPlan.squadMult)
+local function tough(inc: Live, id: number)
+	local e = EnemyService.get(id)
+	local mult = IncidentPlan.squadMult(Config, robotLevel(inc))
+	if e and mult ~= 1 then
+		EnemyService.resize(id, math.floor(e.maxHealth * mult + 0.5))
+	end
+end
+
+-- (polish pass 22) a lone goal robot of a step `kind`: its kind's solo health (Config.Incidents.single) and its
+-- one-hero max kept, which a crowd at the step grows (stepCrowd, crowd.single)
+local function lone(inc: Live, id: number, kind: string)
+	local e = EnemyService.get(id)
+	if not e then
+		return
+	end
+	local mult = IncidentPlan.singleMult(IC, kind)
+	if mult ~= 1 then
+		EnemyService.resize(id, math.floor(e.maxHealth * mult + 0.5))
+	end
+	inc.single = inc.single or {}
+	local s = inc.single :: { [number]: number }
+	s[id] = e.maxHealth
+end
+
+-- Spawn a squad for the incident; target: these count for the current step (single: a lone goal robot's step kind)
+local function squad(
+	inc: Live,
+	rows: { any },
+	at: Vector3,
+	ring: number,
+	target: boolean,
+	single: string?
+): { number }
 	local ids = SiteKit.squad(rows, at, robotLevel(inc), inc.id, ring)
 	for _, id in ids do
+		tough(inc, id)
+		if target and single then
+			lone(inc, id, single)
+		end
 		inc.enemies[id] = true
 		byEnemy[id] = inc.id
 		if target then
@@ -467,6 +515,9 @@ local function endStep(inc: Live)
 	end
 	SiteKit.clear(inc.stepThings)
 	table.clear(inc.targets)
+	inc.single = nil
+	inc.bolt = nil
+	inc.addCitizen = nil
 	inc.convoy = nil
 	inc.barrage = nil
 	inc.retry = nil
@@ -501,12 +552,15 @@ local function spawnFake(inc: Live, row: any, at: Vector3): boolean
 		return false
 	end
 	EnemyService.tune(id, { hpMult = row.hpMult, dmgMult = row.dmgMult })
+	tough(inc, id)
+	lone(inc, id, "unmask")
 	inc.enemies[id] = true
 	byEnemy[id] = inc.id
 	inc.targets[id] = true
 	table.insert(inc.things, id)
 	local f = inc.fake :: any
 	f.id = id
+	f.base = inc.single and (inc.single :: any)[id]
 	return true
 end
 
@@ -518,6 +572,11 @@ local function startFake(inc: Live, step: IncidentPlan.Step, here: Vector3)
 		if id and not EnemyService.gone(id) then
 			inc.targets[id] = true
 			step.need = 1
+			-- (polish pass 22) still the crowd's lone goal: its one-hero health is what it had in the unmask step
+			local base = (inc.fake :: any).base
+			if base then
+				inc.single = { [id] = base }
+			end
 		else
 			-- it fell with the blow that cracked it: nothing left to scrap
 			IncidentPlan.advance(inc.plan, step.kind, step.need)
@@ -652,6 +711,7 @@ local function startStep(inc: Live)
 		local escort = squad(inc, step.spawn :: any, here, 16, false)
 		if #lead > 0 then
 			inc.leaderId = lead[1]
+			lone(inc, lead[1], "leader") -- (polish pass 22) a fight: its rally (the raised arm) plays once or twice
 			-- a Captain's own company is part of the warband, not the goal
 			for i = 2, #lead do
 				inc.targets[lead[i]] = nil
@@ -679,7 +739,7 @@ local function startStep(inc: Live)
 			local at = Vector3.new(here.X + math.cos(a) * r, here.Y, here.Z + math.sin(a) * r)
 			table.insert(inc.stepThings, SiteKit.bystander(at))
 		end
-		local ids = squad(inc, step.spawn :: any, here, 7, true)
+		local ids = squad(inc, step.spawn :: any, here, 7, true, "find")
 		step.need = math.max(1, #ids)
 		if #ids == 0 then
 			retryLater(inc, step.spawn :: any, here, 7)
@@ -692,6 +752,8 @@ local function startStep(inc: Live)
 			local at = along(path, -(i - 1) * IC.convoyGap)
 			local id = EnemyService.spawnAt(spec.kind, at, robotLevel(inc), inc.id, true)
 			if id then
+				tough(inc, id)
+				lone(inc, id, "convoy")
 				inc.enemies[id] = true
 				inc.targets[id] = true
 				byEnemy[id] = inc.id
@@ -727,7 +789,7 @@ local function startStep(inc: Live)
 				table.insert(inc.stepThings, SiteKit.bystander(at + Vector3.new(k * 2 - 3, 0, 0)))
 			end
 		end
-		squad(inc, step.spawn :: any, here, 42, true)
+		squad(inc, step.spawn :: any, here, 42, true, "barrage")
 		if next(inc.targets) == nil then
 			IncidentPlan.endBarrage(inc.plan) -- no Bombers could come: nothing to shield from
 			return
@@ -748,7 +810,7 @@ local function startStep(inc: Live)
 		)
 		rope.Name = "Cable"
 		local ahead = along(path, 14)
-		local ids = squad(inc, step.spawn :: any, ahead, 3, true)
+		local ids = squad(inc, step.spawn :: any, ahead, 3, true, "tug")
 		step.need = math.max(1, #ids)
 		if #ids == 0 or length < 30 then
 			inc.plan.failed = true
@@ -774,22 +836,29 @@ local function startStep(inc: Live)
 		end
 		local pad = SiteKit.pad(Vector3.new(px, py - 0.5, pz), "Rescue")
 		table.insert(inc.things, pad)
-		for i = 1, step.need do
-			local pt = points[(i - 1) % #points + 1]
-			local at = Vector3.new(pt[1], pt[2], pt[3])
-			if spot.kind == "tower" then
+		local ledges: { [number]: boolean } = {}
+		-- the i-th person: on its point (a crowd's extra ones share a balcony, a little to the side)
+		local function addOne(i: number)
+			local slot = (i - 1) % #points + 1
+			local pt = points[slot]
+			local round = (i - 1) // #points
+			local side = if round > 0 then Vector3.new(((round % 2) * 2 - 1) * 1.6, 0, 0) else Vector3.zero
+			local at = Vector3.new(pt[1], pt[2], pt[3]) + side
+			if spot.kind == "tower" and not ledges[slot] then
+				ledges[slot] = true
+				local base = Vector3.new(pt[1], pt[2], pt[3])
 				if tid == "TowerFire" then
-					fireProps(inc, at + Vector3.new(0, 4, 0))
+					fireProps(inc, base + Vector3.new(0, 4, 0))
 				end
 				-- a ledge to stand on
 				local ledge = SiteKit.model("Balcony")
 				SiteKit.part(
 					ledge,
 					Vector3.new(6, 0.6, 6),
-					CFrame.new(at - Vector3.new(0, 0.3, 0)),
+					CFrame.new(base - Vector3.new(0, 0.3, 0)),
 					Color3.fromRGB(150, 150, 160)
 				)
-				SiteKit.look(ledge, "Balcony", CFrame.new(at))
+				SiteKit.look(ledge, "Balcony", CFrame.new(base))
 				table.insert(inc.things, ledge)
 			end
 			local c = SiteKit.citizen(at, {
@@ -813,6 +882,11 @@ local function startStep(inc: Live)
 			})
 			table.insert(inc.things, c)
 		end
+		for i = 1, step.need do
+			addOne(i)
+		end
+		-- (polish pass 22) more people as heroes gather (stepCrowd, IncidentPlan.crowdCitizens)
+		inc.addCitizen = addOne
 		CitizenService.danger(inc.pos.X, inc.pos.Z, 60, IC.templates[tid].time)
 	elseif step.kind == "hold" then
 		local radius = row.radius or 10
@@ -849,7 +923,7 @@ local function startStep(inc: Live)
 			CitizenService.danger(inc.pos.X, inc.pos.Z, 30, IC.templates[tid].time)
 		end
 	elseif step.kind == "object" then
-		local hp = IncidentPlan.objectHp(Config, row.hits, robotLevel(inc))
+		local hp = IncidentPlan.targetHp(Config, IC, row.hits, robotLevel(inc)) -- (polish pass 22) the level curve
 		local isTram = IncidentPlan.like(IC, tid) == "RunawayTram"
 		local pos = if isTram then Vector3.new(inc.spot.x, inc.spot.y, inc.spot.z) else here
 		local yaw = if isTram then math.rad(90) else 0
@@ -880,6 +954,8 @@ local function startStep(inc: Live)
 		local id =
 			EnemyService.spawnAt(row.enemy, Vector3.new(p0[1], p0[2], p0[3]), robotLevel(inc), inc.id, true)
 		if id then
+			tough(inc, id)
+			lone(inc, id, "runner")
 			inc.enemies[id] = true
 			inc.targets[id] = true
 			byEnemy[id] = inc.id
@@ -1192,6 +1268,28 @@ local function stepCrowd(inc: Live, step: IncidentPlan.Step, now: number)
 			o.hp, o.maxHp = hp, maxHp
 		end
 	end
+	-- (polish pass 22) a lone goal robot (a leader, the Mimic, the Grappler, the runner, the medics, the Bombers, the
+	-- fake) keeps its share of a health that follows the crowd: a crowd downed one in a second
+	if inc.single and C.single and IncidentPlan.singleKind(step) then
+		for id, base in inc.single :: { [number]: number } do
+			local e = inc.targets[id] and EnemyService.get(id)
+			if e and e.alive and e.health > 0 then
+				local _, maxHp =
+					IncidentPlan.crowdHp(C, e.health, e.maxHealth, base, inc.crowd :: number, C.single)
+				if maxHp ~= e.maxHealth then
+					EnemyService.resize(id, maxHp)
+				end
+			end
+		end
+	end
+	-- (polish pass 22) a rescue step adds citizens as heroes gather (the most seen at once), while under half done
+	if step.kind == "rescue" and inc.addCitizen and step.have < step.need * C.upTo then
+		local want = IncidentPlan.crowdCitizens(IC, step.def.count, inc.peak :: number)
+		while step.need < want do
+			step.need += 1
+			inc.addCitizen(step.need)
+		end
+	end
 end
 
 local function stepIncident(inc: Live, now: number, dt: number)
@@ -1284,7 +1382,13 @@ local function stepIncident(inc: Live, now: number, dt: number)
 		local here = Vector3.new(e.x, e.y, e.z)
 		local chasers = SiteKit.heroesIn(here, 120)
 		local speed = step.def.speed * (if #chasers > 0 then 1 else 0.3)
-		if #chasers > 0 then
+		-- (polish pass 22) spotted, it bolts: a lead of single.runner.lead s at full speed before it eases off for a
+		-- trailing chaser (a crowd arriving together caught it at its first hop)
+		local lead = IC.single and IC.single.runner and IC.single.runner.lead
+		if #chasers > 0 and lead and inc.bolt == nil then
+			inc.bolt = now + lead
+		end
+		if #chasers > 0 and not (inc.bolt and now < inc.bolt) then
 			-- (polish pass 9) and eases off while the nearest chaser trails it (a hero on foot runs 20, the runner 26:
 			-- it used to get away from every hero without Flight or Superspeed)
 			local near = math.huge

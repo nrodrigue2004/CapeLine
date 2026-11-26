@@ -124,6 +124,7 @@ type Live = {
 	reported: boolean,
 	target: Player?, -- Your double: the hero it copies
 	twin: number?, -- Your double: the twin's robot id
+	twinBase: number?, -- (polish pass 22) its one-hero max health (a crowd grows it)
 	side: EventPlan.SideState?, -- lore step 12: a side-vs-side event's score
 	result: string?, -- lore step 12: "hero", "villain" or "draw" once it is over
 	top: { [string]: { [number]: number } }?, -- lore step 12: each side's heroes' share (for the news)
@@ -216,7 +217,12 @@ local function addRobots(ev: Live, row: { any }, at: Vector3, ring: number?): { 
 		ev.need += r.n - r0.n
 	end
 	local got = 0
+	local tough = IncidentPlan.squadMult(Config, robotLevel(ev)) -- (polish pass 22) the level curve
 	for _, id in SiteKit.squad({ r }, at, robotLevel(ev), ev.tag, ring) do
+		local e = tough ~= 1 and EnemyService.get(id)
+		if e then
+			EnemyService.resize(id, math.floor(e.maxHealth * tough + 0.5))
+		end
 		set[id] = true
 		ev.robots[id] = true
 		byRobot[id] = ev.id
@@ -489,7 +495,7 @@ local function target(
 	hits: number,
 	count: boolean
 ): any
-	local hp = IncidentPlan.objectHp(Config, hits, robotLevel(ev))
+	local hp = IncidentPlan.targetHp(Config, EC, hits, robotLevel(ev)) -- (polish pass 22) the level curve
 	local h = SiteKit.object(model, at, lift, radius, hp, OBJECT_MODELS[model] or clampModel, function(heroId)
 		if heroId then
 			ev.helpers[heroId] = true
@@ -635,7 +641,7 @@ local function build(ev: Live)
 		ev.start = Vector3.new(spot.x, spot.y, spot.z)
 		ev.pos = ev.start :: Vector3
 		ev.dir = spot.dir
-		local hp = IncidentPlan.objectHp(Config, d.hits, robotLevel(ev))
+		local hp = IncidentPlan.targetHp(Config, EC, d.hits, robotLevel(ev)) -- (polish pass 22) the level curve
 		ev.object = SiteKit.object("Train", ev.pos, 6, 11, hp, trainModel, function(heroId)
 			if heroId then
 				ev.helpers[heroId] = true
@@ -763,6 +769,22 @@ local function stepCrowd(ev: Live, now: number)
 	scale(ev.object)
 	for _, g in ev.generators do
 		scale(g.object)
+	end
+	-- (polish pass 22) the Double Trouble twin keeps its share of a health that follows the heroes near it (x3 health
+	-- melted in a crowd)
+	local te = ev.twin and ev.twinBase and C.twin and EnemyService.get(ev.twin)
+	if te and te.alive and te.health > 0 then
+		local _, maxHp = IncidentPlan.crowdHp(
+			C,
+			te.health,
+			te.maxHealth,
+			ev.twinBase :: number,
+			ev.crowd :: number,
+			C.twin
+		)
+		if maxHp ~= te.maxHealth then
+			EnemyService.resize(ev.twin :: number, maxHp)
+		end
 	end
 end
 
@@ -932,6 +954,12 @@ local function startDouble(h: any): boolean
 		return false
 	end
 	EnemyService.tune(twin, { hpMult = DOUBLE.hpMult })
+	-- (polish pass 22) on the level curve like every event robot; a crowd near it grows it (stepCrowd, crowd.twin)
+	local te = EnemyService.get(twin)
+	local tough = IncidentPlan.squadMult(Config, h.level)
+	if te and tough ~= 1 then
+		EnemyService.resize(twin, math.floor(te.maxHealth * tough + 0.5))
+	end
 	local now = os.clock()
 	local ev: Live = {
 		id = "YourDouble",
@@ -965,6 +993,7 @@ local function startDouble(h: any): boolean
 	}
 	ev.target = player
 	ev.twin = twin
+	ev.twinBase = if te then te.maxHealth else nil
 	byRobot[twin] = ev.id
 	live[ev.id] = ev
 	local profile = DataService.get(player)

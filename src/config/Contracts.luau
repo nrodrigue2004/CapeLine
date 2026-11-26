@@ -21,6 +21,9 @@ return {
 	-- level), at most `perHour` an hour; it is not a contract (no daily count, double, gear roll or trophy).
 	-- Was nothing: a friend who fought beside the owner was paid nothing.
 	helper = { recent = 60, radius = 200, perHour = 6 },
+	-- (polish pass 22) a pylon's health on a level curve (IncidentPlan.targetHp, as Config.Incidents.targets); was
+	-- `hits` of Power at the zone level (3 s at 25). The band (tests/polish_pass22_test.luau): 6-15 s a pylon alone.
+	targets = { atLevel = 20, mult = 2.5 },
 	order = {
 		"DroneSweep",
 		"RescueRun",
@@ -137,7 +140,7 @@ return {
 			side = "villain",
 			text = "Raid a robot outpost: break its 3 pylons",
 			goal = 3,
-			hits = 18, -- each pylon, in hits of Power at the zone level
+			hits = 18, -- each pylon, in hits of Power at level 20 on the level curve (Contracts.targets)
 			spread = 18, -- pylons stand this far round the outpost's mast
 			guards = { { "Turret", 1 }, { "ShieldBearer", 1, "BruteBot" }, { "BurglarBot", 2 } },
 			credits = { 56, 5 },

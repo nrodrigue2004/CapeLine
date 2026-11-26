@@ -1077,3 +1077,104 @@ citizens) do not grow with a crowd. (d) The rare Double Trouble twin (x3 health)
 changed.
 For Lane B (not changed): the event toast still shows its own text (now with no count); no beat or toast was added
 for reinforcements; no sounds were added.
+
+## Twenty-second pass (2026-11-26)
+
+Why: owner nate's pillars (no boring downtime, a power fantasy with weight, every action satisfying) at every level
+and turnout. Pass 21 made activities follow the crowd and left four things for this pass: breakable targets' health
+grew with Power (30 + 6 x L) while a typical hero's damage grows 14 times from level 5 to 40, so the big event
+targets fell in 9 to 13 s at 25 (8 at 40) before their waves played; steps that end on one robot (leader, find, tug,
+runner, the fake) ended in about a second for a crowd; rescue incidents did not grow with a crowd; the rare Double
+Trouble twin melted in a crowd. The robots at incidents and events melted too: their health grows 6% a level (2.7
+times from 5 to 40), so a Burglar Bot took 0.80 s of a typical hero's hits at 5, 0.26 s at 25 and 0.15 s at 40.
+Small and safe: no new feature, save version or title bit. Tests in `tests/polish_pass22_test.luau`
+(`ONLY="Polish pass 22"`; `BALANCE_REPORT=1` prints the tables). Studio checks 2550-2565.
+
+The model is pass 21's (each hero at the median damage a second of the 28 paths' typical builds, tests/balance_sim.luau
+`Sim.typical`, x0.8 uptime: 234 a second at 5, 653 at 15, 1404 at 25, 3284 at 40; 1 s to reach each robot; a rescue
+trip 12 s; finding a hidden robot 8 s over up to 3 heroes, a chase 15 s over up to 2, a fake found in 10 s). "Before"
+is the same model with this pass's rows taken out (pass 21's crowd rows kept).
+
+The curve: a target's health is its `hits` of the Power at level 20 (150) x a `mult`, x the typical hero's damage at
+its level against level 20's: Config.Boss.hp.curve, the curve pass 20 fitted to the same sim (BossMath.hpScale), so a
+lone hero takes the same time at every level. Robots at incidents, events and contracts from level 15 up get the
+heroes' damage growth over their own health growth (x1.62 at 25, x2.77 at 40): a robot takes level 15's time to beat.
+
+Seconds alone, before > after:
+
+| Target | Level 5 | 15 | 25 | 40 |
+|---|---|---|---|---|
+| Runaway tram, Tram grab (14 hits) | 5.6 > 13.2 | 4.6 > 13.2 | 3.8 > 13.2 | 3.2 > 13.2 |
+| Comm sabotage relay, Water main valve (10) | 4.6 > 10.0 | 3.8 > 10.0 | 3.3 > 10.0 | 2.8 > 10.0 |
+| Signal jam relay (8) | 4.1 > 8.4 | 3.5 > 8.4 | 3.0 > 8.4 | 2.7 > 8.4 |
+| Robot airship, Data truck (70) | 21.0 > 47.8 | 15.9 > 47.8 | 12.0 > 47.8 | 8.8 > 47.8 |
+| Train hijack (60) | 18.4 > 41.4 | 14.0 > 41.4 | 10.7 > 41.4 | 7.9 > 41.4 |
+| Parade float (50) | 15.8 > 35.0 | 12.2 > 35.0 | 9.4 > 35.0 | 7.1 > 35.0 |
+| A power plant clamp (16) | 4.1 > 10.2 | 2.9 > 10.2 | 2.1 > 10.2 | 1.3 > 10.2 |
+| A contract pylon (18) | 4.6 > 7.2 | 3.3 > 7.2 | 2.3 > 7.2 | 1.5 > 7.2 |
+| A Burglar Bot at an incident or event | 0.80 > 0.80 | 0.42 > 0.42 | 0.26 > 0.42 | 0.15 > 0.42 |
+
+Lone-robot steps at level 25, seconds before > after (h: heroes at it; incidents count up to 6):
+
+| Step | 1h | 2h | 4h | 6h | 15h |
+|---|---|---|---|---|---|
+| Down the Captain (Warband, Turf war) | 3.8 > 10.8 | 3.4 > 10.0 | 3.2 > 9.6 | 3.1 > 9.5 | 3.1 > 5.6 |
+| Find the Mimic (Mimic in the crowd, Copycat) | 9.5 > 12.4 | 4.8 > 7.5 | 3.0 > 5.8 | 2.9 > 5.7 | 2.8 > 3.9 |
+| Down the Grappler (Grappler tow, Getaway tow) | 5.7 > 10.6 | 4.8 > 9.6 | 4.4 > 9.0 | 4.3 > 8.9 | 4.1 > 5.9 |
+| Catch the runner (Rooftop chase, Courier chase) | 15.2 > 18.5 | 7.6 > 10.8 | 7.6 > 10.7 | 7.5 > 10.7 | 7.5 > 9.7 |
+| Stop the medics (Medic convoy) | 6.7 > 9.2 | 5.3 > 7.9 | 4.7 > 7.2 | 4.4 > 7.0 | 4.2 > 5.2 |
+| Shield from the Bombers (barrage) | 7.0 > 10.7 | 5.5 > 9.3 | 4.7 > 8.5 | 4.5 > 8.3 | 4.2 > 5.7 |
+| Crack the fake (Suspicious hero) | 11.1 > 13.7 | 5.6 > 8.3 | 5.3 > 8.1 | 5.2 > 8.1 | 5.1 > 6.2 |
+| Scrap the fake | 1.1 > 3.7 | 0.6 > 3.3 | 0.3 > 3.1 | 0.2 > 3.1 | 0.1 > 1.2 |
+
+Rescue incidents, people before > after (h: heroes there): Tower fire and Water main 3 > 3 (1h), 3 > 4 (2h), 3 > 5
+(4h), 3 > 7 (6h+); Scaffold collapse 2 > 2, 3, 4, 6; Cat on a crane and the towed driver stay 1. The Double Trouble
+twin, seconds before > after: alone 44.6 > 44.6 at 5, 23.7 > 23.7 at 15, 14.6 > 23.7 at 25, 8.5 > 23.7 at 40; 15
+heroes at 25 1.0 > 19.2.
+
+The median incident (every template open at the level), seconds and Credits a hero a minute, before > after: alone
+14.4 > 14.9 s at 5, 12.0 > 13.3 s at 25, 11.6 > 13.3 s at 40; 6 heroes at 25 8.9 > 9.7 s; pay a minute alone at 25
+188 > 174 (a step lasting longer; a crowd's pay keeps within pass 21's 0.5x-2.2x of a solo hero's).
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | Incident breakables (tram, relays, valve) had 30 + 6 x L a hit: 2 to 6 s alone, shorter the higher the hero | `IncidentPlan.targetHp` on the level curve, `Incidents.targets` (atLevel 20, mult 5): 8-13 s alone at every level; pass 21's crowd share on top |
+| 2 | The airship, train, parade float and data truck fell in 7-21 s alone, before their waves played | `Events.targets` (mult 4): 35-48 s alone at every level; they still stop well inside their routes (the test checks the float's and train's runs) |
+| 3 | A power plant clamp broke in 1-4 s | the same row: about 10 s a clamp |
+| 4 | Outpost raid pylons broke in 1.5-4.6 s | `Contracts.targets` (mult 2.5): about 7 s a pylon |
+| 5 | Incident robots melted from level 15 up (a Burglar Bot 0.15 s at 40) | `IncidentPlan.squadMult` (`Incidents.squads.from` 15): x1.62 at 25, x2.77 at 40; under 15 as before |
+| 6 | Event wave and guard robots the same | the same multiplier in EventService.addRobots |
+| 7 | Contract robots the same | the same multiplier in ContractService.tagEnemies |
+| 8 | Raising a robot's health went through EnemyService.tune, which also resets its damage and hit rules | `EnemyService.resize(id, maxHp)`: the share kept, never a refill, nothing else touched |
+| 9 | Down the Captain: 3.8 s alone, about 3 s for any crowd; its rally (a raised arm, 0.8 s) rarely played | the leader's health x6 (`Incidents.single.leader`): about 11 s alone, its rally plays once or twice |
+| 10 | Lone goal robots did not follow the crowd | `Incidents.crowd.single` (0.8 a hero past the first, cap 6, kept at its share): 6 heroes on a Captain 3.1 > 9.5 s |
+| 11 | The found Mimic fell at once (2.9 s for 6 heroes, mostly finding) | x4: 5.7 s for 6 heroes |
+| 12 | The tow's Grappler went down in 4-6 s for anyone | x5: about 10 s alone, well inside the tow's 44 s |
+| 13 | A crowd caught the runner at its first hop | the runner x6 and, once spotted, a bolt at full speed for 3 s (`single.runner.lead`) before pass 9's ease-off |
+| 14 | The convoy's two medics and the barrage's Bombers fell in one burst to a crowd | x3 each and the crowd share: 7 to 8 s for 6 heroes |
+| 15 | The street fake cracked and fell in 4 s; a crowd scrapped it in 0.2 s | x2 on its row's 0.5 and the crowd share, its one-hero health carried from the crack to the scrap step: 17 s alone over both, the scrap 3.1 s for 6 |
+| 16 | Rescue incidents stayed at 3 people: four heroes, one trip, half of them carried nobody | `Incidents.crowd.citizens` (0.75 a hero past the first, at most 4 more, while under half done; `IncidentPlan.crowdCitizens`); one-person rescues (the cat, the driver) stay one |
+| 17 | (with 16) more people than balconies would stack a second ledge and fire inside the first | extra people share a balcony, a little to the side; one ledge and fire a balcony |
+| 18 | Tower fire's text named 3 citizens | "Carry the citizens off the balconies" (the tracker shows the count) |
+| 19 | The Double Trouble twin's x3 fell in 8.5 s alone at 40 and 1 s to 15 heroes | on the level curve at its hero's level, and `Events.crowd.twin` (0.8 a hero past the first near it, kept at its share): about 24 s alone at 15 to 40, 19 s for 15 heroes |
+| 20 | (table) nothing pinned the time to break a target or beat a lone robot by level and turnout | test #0 pins the bands at 5, 15, 25 and 40 with 1, 2, 4, 6 and 15 heroes; `BALANCE_REPORT=1` prints them |
+
+The bands pinned (#0): incident breakables 8-20 s alone and 5 s or more for a crowd up to the incident cap; the big
+event targets 30-60 s alone (inside 60% of the event) and a crowd three quarters or more of that; a clamp 8-20 s; a
+pylon 6-15 s; a robot 0.8-1.25 of level 15's time to beat at 25 and 40; lone-robot steps 6-30 s alone (the scrap step
+2 s+) and 5 s+ for 2 to 6 heroes; every template alone inside 80% of its time, with a crowd inside 90%; the twin 15-90
+s alone and a crowd three quarters or more of that; a crowd's incident pay a minute within 0.5x-2.2x of a solo hero's.
+
+Checked and fine as they are (no change): the moving tram and float slow as they are hit, so a longer break still
+stops the tram about 160 studs into its 420 and the float about 165 into its 360; Heroic incidents raise the robots'
+level (HeroicRules.robotLevel), so they ride the same curve; incident and event pay are per clear, so longer steps
+only trim pay a minute a little (188 > 174 at 25 alone). Pass 21's own band test still passes (its model has no
+level curve, so its tables read as before).
+
+Left for nate: (a) ambient street robots, story mission robots and side quest robots still follow the 6%-a-level
+health (Formulas.enemyHealth) and melt at high level the same way; changing that is a game-wide balance call (story
+pacing, pass 8's walks and the boss fights read it). (b) An incident counts up to 6 heroes (pass 21's cap): 15 heroes
+on one relay break it in about 4 s. (c) The twin's damage was not touched; it hits as before. (d) The multipliers
+(targets 5 / 4 / 2.5, single 6 / 4 / 5 / 6 / 3 / 3 / 2) are NATE TO TUNE after a playtest.
+For Lane B (not changed): side quest breakables keep IncidentPlan.objectHp; no beat, toast or sound was added for the
+runner's bolt or the extra rescue people.
