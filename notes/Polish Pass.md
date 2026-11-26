@@ -1632,3 +1632,78 @@ Config.Story.spawnClear from heroes; the 6-on-one cap and its wait ring hold wit
 
 For Lane B: none needed (no HUD text, toast or sound change; the hook and net reuse the existing TELL whine).
 For pass 25's files: none touched.
+
+## Twenty-ninth pass (2026-11-26)
+
+Why: nate's card today, "Slow levels 10 to 15 a bit" (Config.Economy.levels.mid x2.2: level 15 43 to 50 minutes after
+the prologue, was 26 to 35). Pass 25 found the story's level gates never bound; after the card they do. This pass checks
+Acts 1 to 3 against when typical heroes now reach each gate (tests/first30_sim.luau walked on to Act 3's end with
+`stopStory`), and the missions' edges around it: picks and first clears in a party, sidekicks, a lead handed on, the act
+endings, the Nemesis Showdown, task forces, the unlock line. No new feature, save version or title bit (ProfileSchema
+untouched). Tests in `tests/polish_pass29_test.luau` (`ONLY="Polish pass 29"`; `PASS29_REPORT=1` prints the whole gate
+table). Studio checks 2900-2908.
+
+The gate table (#0; `PASS29_REPORT=1`): when each typical hero enters each mission after the prologue, and its level,
+before this pass > after (both with nate's card), and the minutes it stood at the gate with nothing of the story to
+play. Story-first plays the next mission the moment it opens; mixed clears 2 incidents between missions. Missions 2 to 13
+did not move.
+
+| # | Mission | Gate | Hero story-first | Hero mixed | Villain story-first | Villain mixed |
+|---|---|---|---|---|---|---|
+| 2-6 | Act 1 | 3-8 | 0:00-10:28, L3-10 | 0:00-18:43, L3-11 | as the hero | 0:00-18:26, L3-11 |
+| 7 | Most Wanted | 9 | 13:55 L10 | 22:33 L11 | 13:55 L10 | 22:25 L11 |
+| 8 | The Line | 10 | 16:33 L10 | 26:30 L11 | 16:33 L10 | 25:18 L11 |
+| 9 | The Archive | 11 | 19:23 L12 | 30:40 L13 | 19:23 L12 | 28:40 L12 |
+| 10 | The Old Grounds | 12 | 22:48 L12 | 35:33 L13 | 22:48 L12 | 32:32 L13 |
+| 11 | Confession | 13 | 25:59 L13 | 39:22 L14 | 25:59 L13 | 36:34 L14 |
+| 12 | Stolen Light | 14 | 32:11 L14 (waits 3.6) | 42:45 L14 | 32:11 L14 (waits 3.6) | 39:53 L14 |
+| 13 | Taken | 15 | 43:14 L15 (waits 8.7) | 45:49 L15 (waits 0.7) | 44:42 L15 (waits 10.2) | 49:49 L15 (waits 7.6) |
+| 14 | Uneasy Truce | 16 > 15 | 51:52 L16 (waits 5.5) > 46:23 L15 | 53:20 L16 (4.4) > 49:51 L15 | 54:02 L16 (6.2) > 47:51 L15 | 59:21 L16 (6.4) > 53:35 L15 |
+| 15 | Guardian Protocol | 17 > 16 | 61:15 L17 (6.9) > 52:42 L16 (3.9) | 61:15 L17 (5.5) > 54:36 L16 (2.3) | 61:15 L17 (4.8) > 54:15 L16 (3.9) | 69:07 L17 (7.3) > 59:33 L16 (3.5) |
+| 16 | Hero Hall | 18 > 17 | 67:49 L18 (3.6) > 61:15 L17 (5.5) | 69:20 L18 (5.1) > 61:38 L17 (4.0) | 71:57 L18 (7.7) > 61:49 L17 (4.6) | 80:05 L18 (8.0) > 69:28 L17 (6.9) |
+| 17 | The Core | 19 > 18 | 71:15 L19 > 64:41 L18 | 73:05 L19 > 65:41 L18 | 75:23 L19 > 65:15 L18 | 84:01 L19 > 73:30 L18 |
+| 18 | Become One | 20 | 74:46 L20 > 68:12 L20 | 77:11 L20 > 69:51 L20 | 78:54 L20 > 69:06 L20 | 88:33 L21 > 77:44 L20 |
+| | Level 15 | | 43:14 (unchanged) | 45:49 | 44:42 | 49:49 |
+| | Act 3 (Taken to Become One) | | 31.5 > 25.0 min | 31.4 > 24.0 | 34.2 > 24.4 | 38.7 > 27.9 |
+| | Longest Act 3 wait | | 6.9 > 5.5 min | 5.5 > 4.0 | 7.7 > 4.6 | 8.0 > 6.9 |
+
+Before nate's card (for scale, the same model): no gate bound at all; level 15 at 25:53 to 29:13, Act 3 16 min
+story-first. Missions were 84% of Renown 10 to 15 then; after the card 66% (story-first) to 82% (mixed); Act 3 (levels
+15 to 20) 92% before the card, 52% after it, with incidents the rest.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | After the card a story-first hero reached every Act 3 gate exactly at its level, one level a mission from 15: 4 to 8 minutes of incidents at each, Act 3 16 -> 31.5 min, 40% of its Renown from incidents (92% missions before) | Uneasy Truce 16 -> 15, Guardian Protocol 17 -> 16, Hero Hall 18 -> 17, The Core 19 -> 18; Taken 15 and Become One 20 kept (NATE TO TUNE) | #0 #1 |
+| 2 | The sim stopped at level 15 | `stopStory` walks on until every mission is cleared; `missions` and `waits` per mission | #0 |
+| 3 | A chooser who left handed the side to a member who never answered the card: the branch after it read their empty slot and the stage was skipped | the run keeps each side's picks (`run.picked`, `MissionRules.withPicks`) and the branches read them | #2 #3 |
+| 4 | Only a side's chooser is asked; every other member cleared the mission with the card unanswered for good (Act 1's cards pay 2 Skill Points, later lines read it) | the first clear takes the run's pick into their story where it is empty (`MissionRules.picksToTake`) | #3 |
+| 5 | The leader always got the first clear: a lead handed on to a friend behind in the story cleared that mission out of order (the story later skipped it) | every member's own story decides, the leader's too | #5 |
+| 6 | A friend one level under the gate, the mission next in their story, played it all with the party and got nothing in the Journal (a level takes 4 to 9 minutes at 10 to 15 now) | up to `Sidekick.storySlack` (2) under the gate counts as at it (`SidekickRules.storyLevel`; NATE TO TUNE) | #6 |
+| 7 | A chooser acts behind (their side's only member) saved the pick into a story that had not reached the mission: their own first play kept it and never asked them | the pick is saved only when the mission is theirs (cleared or open to them); else it is the run's only | #7 #15 |
+| 8 | An act's ending broadcast ("PUBLIC ENEMY #1" and the name) went to helpers acts behind | only to members whose story has the mission cleared | #8 |
+| 9 | The Showdown plays phased on the map (MapSites arena) but its Summon robots and Drone Swarm drones came down in the open world at the Live plaza: unreachable for the party, free to hunt passers-by | `NemesisService` robotAt puts them in the nemesis's phase | #9 |
+| 10 | Those robots were never cleared when a Showdown ended | cleared with it | #9 |
+| 11 | The Heal Drone's 1.5% a second against the Showdown's x3 health: a rank 2+ nemesis with plates and the drone outhealed a solo hero (never fell in the model) | `Nemesis.showdown.heal` 0.004 in a Showdown (`NemesisMath.healRate`); the city keeps 0.015 (NATE TO TUNE) | #11 |
+| 12 | Each task force leg fired MissionService.Cleared: one run counted as 5 sidekick, mentor and mentor-quest clears | once, on the last leg | #12 |
+| 13 | The weekly double ("the first clear each week pays double Renown") doubled the last leg alone, a fifth of the run | the whole run's Renown (`run.legRenown`) | #12 |
+| 14 | `Progress.unlockAt` named only Act 1's missions: Act 2's last and Act 3's gates, what a hero waits on now, were never NEXT LV or on the banner | with the story, every act's (open ones only); without it as before | #14 |
+| 15 | The poster's Showdown button mid-ambush or in a scene did nothing | the busy toast | #16 |
+
+Checked and kept: mission robots and bosses at the level heroes really arrive: a run is at the party's level, so a gate
+passed by never makes a mission easier; the hero's damage stays 0.80-1.06 of the typical hero's from 8 to 20; story bosses
+37-50 s in Boss cinema's model from their gate to 5 over (Become One 89-107 s; that model overstates past 15, the
+typical hero's own time holds flat); replays pay the mission row only (about an incident's rate); leaving, a wipe (a retry
+at the spawn) and dropping mid-run (passes 5 and 15); the nemesis from level 8, once per 30 minutes, 15 minutes into a
+session, never in a pocket, safehouse, the Crater, a boss fight or a trip.
+
+Left for nate (numbers): Taken's 15 holds a story-first hero 8.7 (hero) to 10.2 (villain) minutes after Stolen Light
+(959 Renown for 14 -> 15 is the card's own step; side quests and task forces are open then, the sim plays incidents);
+the card did not lengthen Act 1 (it ends at level 10, 14 minutes after the prologue, before and after) but Act 2 (17 ->
+29 min story-first); missions are 66-82% of Renown 10 to 15 (84% before); the city nemesis escapes after 3-7 s of hitting
+(typical hero to a starter kit); 7 pockets serve up to 30 players (on-map runs still take one); the Showdown at rank 5
+runs about 100-150 s solo with three traits (rank 2: 72-108 s).
+
+For Lane B: Toasts, Hud (NEXT LV) and JuiceFx's level-up line can pass the Journal to `Progress.unlocksBetween`,
+`nextUnlock` and `unlockAt` so Act 2 and 3 missions read as unlocks; the phone pill reads "MISSION 13 AT LEVEL 15" (Act 3
+counts from 1 elsewhere: "Act 3, Mission 1"); Patch has no line during a level wait (the HUD's "Help out around the city!"
+could name side quests or the Task Force board).

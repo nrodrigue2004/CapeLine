@@ -4412,3 +4412,17 @@ Polish pass 27 (2026-11-26, the robots' AI and how fights read: tells for the ho
 - [ ] 2815. An incident by tall buildings and a rooftop incident: its robots on foot come down on the site's own floor (never on a roof the ring crossed, never on the street under a rooftop site).
 - [ ] 2816. Dev panel: three Mimics near two heroes: they spring on both heroes, not all on one.
 - [ ] 2817. 30 players (LoadBots) in a big fight: PerfMonitor's enemies time no higher than before the pass.
+
+## Polish pass 29
+
+Polish pass 29 (2026-11-26, the story missions and their gates after nate's levels 10 to 15 card: Act 3's gates, the party's picks and first clears, the act ending, the Nemesis Showdown's robots and Heal Drone, task forces as one clear; notes/Polish Pass.md "Twenty-ninth pass"). Multiplayer ones need Studio's Test > Clients and Servers with 2-3 players:
+
+- [ ] 2900. The Journal: Act 3 reads Uneasy Truce at level 15, Guardian Protocol 16, Hero Hall 17, The Core 18, Become One 20; a level 15 hero who clears Taken can START Uneasy Truce at once.
+- [ ] 2901. Two Vigil heroes on the same story step play Framed together; only the leader gets the choice card. After the clear the other one's Journal YOUR CHOICES shows the leader's pick and their POWERS has 2 more Skill Points.
+- [ ] 2902. Two heroes, the second three missions behind in their story, play the leader's mission; the leader presses LEAVE mid-run. The second finishes it: paid, and their Journal still points at their own next mission (the played one is not marked cleared).
+- [ ] 2903. A level 14 friend whose next mission is Taken joins a level 15 hero's Taken and finishes it: their Journal moves on to Uneasy Truce. A level 12 friend in the same run is paid but keeps Taken.
+- [ ] 2904. A Syndicate friend behind in the story joins a Vigil hero's Framed: they get the Syndicate card and its branch plays; later, playing Framed in their own story, they are asked the card again.
+- [ ] 2905. Live with a friend behind in the story: back in the city only the leader sees the Act 1 broadcast.
+- [ ] 2906. A Nemesis Showdown (Dev panel nemesis 1, then start it) with a nemesis that has Summon or Drone Swarm: its robots appear in the arena, fight you and can be hit; nobody outside the Showdown sees them at the Live plaza, and none stay there after it ends.
+- [ ] 2907. A rank 2 nemesis with Armor Plates and the Heal Drone in a solo Showdown at level 15: it goes down in about 1 to 2 minutes of steady hitting (it healed faster than a hero could hit before).
+- [ ] 2908. A task force cleared as a sidekick in a squad: the Sidekick badge count and a mentor quest's mission count go up by one (not one a leg); on the week's first clear the result card's Renown is about twice the run's legs together.
