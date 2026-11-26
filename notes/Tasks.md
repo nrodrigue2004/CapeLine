@@ -4218,3 +4218,26 @@ Polish pass 18 (2026-11-26, team-up combos for every path, their pay, the combo 
 - [ ] 2360. Grow, Titan Form or a Morph form: a thin green bar under SUPER empties over the form's time and goes when it ends or on Downed.
 - [ ] 2361. Awaken: the bar under SUPER shows the power-up form's time in gold.
 - [ ] 2362. Pad (Xbox emulator, 10-foot) and mouse and keyboard: the ring, chip and bar sit on SUPER, clear of other buttons, readable.
+
+## Polish pass 19
+
+Polish pass 19 (2026-11-26, the underwater areas end to end: swimming, the look, powers under the sea, the Leviathan Engine, rescues, caches and soft-locks; notes/Polish Pass.md "Nineteenth pass").
+
+- [ ] 2400. Phone: swim down on the Coral Shelf: the DOWN button reads DIVE and sinks while held, LEAP reads UP and rises while held; no SPRINT button in the water; at the surface LEAP reads LEAP and jumps out.
+- [ ] 2401. Pad: A held rises, B held dives, the right stick's pitch steers up and down; tapping A 10 studs down does not crouch or launch a leap.
+- [ ] 2402. Acrobat underwater: DOWN dives, no flip.
+- [ ] 2403. Bob at the surface for 20 s: the area name shows once; the tint and fog do not flicker on and off at the waterline.
+- [ ] 2404. Trench floor on a phone (low and medium presets): caches, their markers and sea robots readable; the tint lighter than before but still deep blue.
+- [ ] 2405. Low preset: fewer bubbles behind a swimming hero, no frame drops while swimming fast.
+- [ ] 2406. Static Field, Sprout Brood, Lift and Throw, a Holo Decoy and a leap cast 20 studs down on the shelf: each lands on or near the seabed by the robots, never up at the surface.
+- [ ] 2407. A leap aimed forward 20 studs down: the hero lands where the hit lands (no landing far past the hero).
+- [ ] 2408. Hover over the sea, aim down at a sea robot with nothing locked: the cast goes under the water to it; Searing Gaze's beam reaches the robot and the seabed, not the water's top.
+- [ ] 2409. Rime Breath over the sea still freezes the water's top.
+- [ ] 2410. Frost skill in the Sunken Line: no ice slab in the Docks' street above; on the shelf the raft still floats at the surface.
+- [ ] 2411. Leviathan Engine fight: a hero on the Trench floor opening a cache takes no tail sweep, volley or harpoon; a hero 40 under the surface still does.
+- [ ] 2412. Leviathan fight with 4 to 6 heroes: phases, whirlpool and surge read from the water, a raft and the air; the fight ends inside its 8 minutes.
+- [ ] 2413. Dev: put the hero 40 studs under the shelf floor: they are set back on the seabed within a second.
+- [ ] 2414. Carry a commuter and tread water at the quay's edge: they are set down and paid once.
+- [ ] 2415. Carry a commuter and switch slots (or Give Up): the commuter goes back to the air pocket; the TRAPPED label hides while carried and shows again.
+- [ ] 2416. Torpedo Sentry on a phone: a slow torpedo can be swum out of sideways; one that reaches the surface pops.
+- [ ] 2417. Downed underwater: an ally can swim to you and revive; fast travel from underwater lifts out cleanly.

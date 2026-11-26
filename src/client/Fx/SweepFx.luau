@@ -84,9 +84,15 @@ local holder: Folder? = nil
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 rayParams.IgnoreWater = false
+-- (polish pass 19) the eye beam goes through the water to what it hits under it, as the server's beam does now
+-- (CombatService landPoint); the frost breath keeps rayParams and its water
+local beamParams = RaycastParams.new()
+beamParams.FilterType = Enum.RaycastFilterType.Include
+beamParams.IgnoreWater = true
 local function refreshRay()
 	local city = Workspace:FindFirstChild("City")
 	rayParams.FilterDescendantsInstances = if city then { city, Workspace.Terrain } else { Workspace.Terrain }
+	beamParams.FilterDescendantsInstances = rayParams.FilterDescendantsInstances
 end
 
 local function folderOf(): Folder
@@ -260,7 +266,7 @@ local function drawHeat(e: Entry, now: number)
 		return
 	end
 	local range = e.row.range or 70
-	local hit = Workspace:Raycast(c, e.dir * range, rayParams)
+	local hit = Workspace:Raycast(c, e.dir * range, beamParams)
 	local tip = if hit then hit.Position else c + e.dir * range
 	local P = e.parts
 	local flick = 1 + 0.12 * math.sin(now * 47 + e.userId)

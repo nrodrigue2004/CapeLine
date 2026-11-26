@@ -852,7 +852,9 @@ return {
 			},
 		},
 	},
-	swim = { base = 24, surface = 2 },
+	-- (polish pass 19) leapOut: Leap pressed while swimming within this many studs of the top leaps out of the water;
+	-- deeper, holding it swims up (it started a Leap crouch at 6 studs a second, then launched a leap from the deep)
+	swim = { base = 24, surface = 2, leapOut = 4 },
 	-- Omnidirectional movement (nate's playtest 2026-11-19: "Add omnidirectional movement. Don't forget about during
 	-- flying too"). The hero moves relative to the camera in any direction: in flight the velocity eases straight to
 	-- the stick's 3D direction at `flightAccel` (strafe, backpedal, up and down along the camera's pitch) instead of

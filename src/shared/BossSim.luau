@@ -441,10 +441,22 @@ local function heroDamage(sim: Sim, coeff: number): number
 	return (s.dmgBase + s.dmgPerLevel * sim.level) * coeff
 end
 
+-- (polish pass 19) a boss with `below` (the Leviathan Engine at the surface over the 240-stud Trench): a hero more than
+-- that far under its base is out of the fight, neither aimed at nor hit (a cache diver on the Trench floor took the
+-- tail sweep, the volley's circles and the harpoon from 200 studs above, drawn where they could not see them)
+function BossSim.outOfReach(sim: Sim, h: Hero): boolean
+	local below = sim.cfg.below
+	return below ~= nil and h.y < sim.y - below
+end
+
 local function near(sim: Sim, heroes: { Hero }, range: number): { Hero }
 	local out = {}
 	for _, h in heroes do
-		if h.alive and (h.x - sim.x) ^ 2 + (h.z - sim.z) ^ 2 <= range * range then
+		if
+			h.alive
+			and (h.x - sim.x) ^ 2 + (h.z - sim.z) ^ 2 <= range * range
+			and not BossSim.outOfReach(sim, h)
+		then
 			table.insert(out, h)
 		end
 	end
@@ -827,6 +839,9 @@ local function covered(sim: Sim, p: Pending, h: Hero): boolean
 end
 
 local function hitTest(sim: Sim, p: Pending, h: Hero): boolean
+	if BossSim.outOfReach(sim, h) then
+		return false
+	end
 	local dx, dz = h.x - p.x, h.z - p.z
 	local up = h.y - p.y
 	if p.shape == "column" then

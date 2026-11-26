@@ -1199,6 +1199,18 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 	elseif pick == "swing" and mode == "swing" and canUse("doubleZip") then
 		out.leap = "2 LINES"
 	end
+	-- (polish pass 19) swimming: DOWN dives (it was hidden for most picks, so a phone could only sink by tilting the
+	-- camera), LEAP reads UP in deep water, and SPRINT, which does nothing in the water, goes
+	if mode == "ground" and feel.swimming() then
+		out.down = "DIVE"
+		if root and not MoveMath.swimLeapsOut(M, feel.swimTop(root.Position)) then
+			out.leap = "UP"
+		end
+		if out.boost == "SPRINT" then
+			out.boost = nil
+		end
+		return out
+	end
 	-- the feel moves offer their words when they would go off (SLIDE, ROLL, KICK, BOUNCE, LEAP, SWING, JUMP), so the
 	-- touch DOWN button shows to slide and the LEAP button names the move (Config.Move.feel)
 	local H = MoveController.feelHint
@@ -2220,6 +2232,12 @@ function feel.waterTop(pos: Vector3): number?
 		return hit.Position.Y
 	end
 	return nil
+end
+
+-- (polish pass 19) how far under the water's top the hero is (nil: no top within the dolphin's reach above them)
+function feel.swimTop(pos: Vector3): number?
+	local top = feel.waterTop(pos)
+	return if top then top - pos.Y else nil
 end
 
 function feel.canDolphin(now: number): boolean
@@ -3629,6 +3647,16 @@ local function onPressed(action: string)
 				end
 			end
 		end
+		-- (polish pass 19) swimming deep: Leap swims up while held (the swim step), it no longer starts a Leap crouch at
+		-- 6 studs a second that then launched a full leap from the seabed; near the top it still leaps out
+		if
+			mode == "ground"
+			and root
+			and feel.swimming()
+			and not MoveMath.swimLeapsOut(M, feel.swimTop(root.Position))
+		then
+			return
+		end
 		local runFlat = if root
 			then Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
 			else Vector3.zero
@@ -3785,6 +3813,11 @@ local function onPressed(action: string)
 			barrelRoll(rollStick())
 		end
 	elseif action == "Down" then
+		-- (polish pass 19) swimming: held Down dives (the swim step); the Acrobat's flip, an air move, no longer fires
+		-- under the DIVE button
+		if mode == "ground" and feel.swimming() then
+			return
+		end
 		-- the power slide: sprinting on the ground (the Acrobat's flip stays on Down when not sprinting)
 		if mode == "ground" and feel.startSlide(os.clock()) then
 			return
