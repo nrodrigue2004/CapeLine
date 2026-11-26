@@ -32,10 +32,11 @@
 return {
 	-- the world bosses' level scale (2026-11-23): the robots' was cut for the superhero pass (Config.Enemies.scale);
 	-- a world boss is a raid and keeps the old one, (20 + 4 x L) x coeff damage and 10% health a level.
-	-- (polish pass 33) its hits are (15 + 8 x L) x coeff: a big hit (coeff 2) took 14-16% of a typical hero's health
-	-- at levels 15, 30 and 40 (6 to 7 to down one: no weight); now 25-27% (about 4, enraged about 3), on pass 23's
-	-- health curve at every level (tests/polish_pass33_test.luau #0b prints the table). NATE TO TUNE
-	scale = { hpPerLevel = 0.1, dmgBase = 15, dmgPerLevel = 8 },
+	-- (polish pass 33) its hits are (12 + 6.5 x L) x coeff: a big hit (coeff 2) took 14-16% of a typical hero's health
+	-- at levels 15, 30 and 40 (6 to 7 to down one: no weight); now 20-22% (about 5, enraged about 4), on pass 23's
+	-- health curve at every level (tests/polish_pass33_test.luau #0b prints the table). 25-27% (15 + 8 x L) kept a lone
+	-- hero Downed 28-38% of a solo fight in pass 20's sim and pushed it past its 150 s. NATE TO TUNE
+	scale = { hpPerLevel = 0.1, dmgBase = 12, dmgPerLevel = 6.5 },
 	-- (polish pass 33) the phone rule for every boss move (Config.Enemies.telegraph: 0.45 s to see and press, then out
 	-- at a run of 20, a swim of 24 at the Leviathan, Config.Move.air.max 28 for a counter only an airborne hero draws):
 	-- `stand` is where a melee hero stands, flat studs from its middle (Rustjaw's legs stand at 14). Every warning is
@@ -88,7 +89,9 @@ return {
 	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
 	hp = {
 		base = 5000, -- was 60,000
-		perHero = 82000, -- was 4,000
+		-- was 4,000; (polish pass 33) 82,000 -> 78,000: its heavier hits keep a lone hero Downed longer (16% of a solo fight
+		-- to 27-30% in the band's sim), so a little less health keeps pass 20's solo band. NATE TO TUNE
+		perHero = 78000,
 		atLevel = 20,
 		range = 600,
 		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and

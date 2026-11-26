@@ -4240,13 +4240,13 @@ test("Activities: 12 contracts: bounty names, Heroic offers and pay, timers, rep
 end)
 
 test("M6: boss HP scales with heroes and the median level, minus Raid prep (at most 15%)", function()
-	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000), on the typical hero's damage curve
+	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000; pass 33: 78,000), on the typical hero's damage curve
 	-- (Boss.hp.curve; was 1 + 0.1 x (L - 1))
-	check(BossMath.maxHp(Config, 1, 20, 0) == 87000, "one hero at level 20")
-	check(BossMath.maxHp(Config, 10, 20, 0) == 825000, "ten heroes")
-	near(BossMath.maxHp(Config, 10, 30, 0), 825000 * 1.813, 1, "level 30 on the damage curve")
-	check(BossMath.maxHp(Config, 10, 20, 2) == 775500, "2 prep clears: -6%")
-	check(BossMath.maxHp(Config, 10, 20, 9) == 701250, "capped at -15%")
+	check(BossMath.maxHp(Config, 1, 20, 0) == 83000, "one hero at level 20") -- (polish pass 33: perHero 78,000)
+	check(BossMath.maxHp(Config, 10, 20, 0) == 785000, "ten heroes")
+	near(BossMath.maxHp(Config, 10, 30, 0), 785000 * 1.813, 1, "level 30 on the damage curve")
+	check(BossMath.maxHp(Config, 10, 20, 2) == 737900, "2 prep clears: -6%")
+	check(BossMath.maxHp(Config, 10, 20, 9) == 667250, "capped at -15%")
 	check(
 		BossMath.phase(Config, 0.9) == 1
 			and BossMath.phase(Config, 0.5) == 2
@@ -4366,7 +4366,14 @@ test(
 					for _, h in ev.hits do
 						if h[1] == 1 then
 							hitGround += 1
-							near(h[2], (20 + 4 * 20) * 2.0, 1e-6, "stomp damage = (20 + 4L) x 2.0")
+							-- (polish pass 33) the scale from Config.Boss.scale (was 20 + 4L, now 12 + 6.5L)
+							local sc = Config.Boss.scale
+							near(
+								h[2],
+								(sc.dmgBase + sc.dmgPerLevel * 20) * 2.0,
+								1e-6,
+								"stomp damage = scale(L) x 2.0"
+							)
 						else
 							hitAir += 1
 						end
@@ -23955,7 +23962,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-first polish pass (2026-11-26): a correctness review of passes 23 to 30 for what only Studio runs (a fill
 -- that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the
 -- protection badge); ONLY="Polish pass 31"
-(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config });
+-- the thirty-third polish pass (2026-11-26): how the world and story boss fights feel and read (every boss move's
+-- warning on the phone rule, a big hit at 3 to 5 for a typical hero, cover behind buildings, rocks on roofs and
+-- terraces, passers-by not its marks, the pull's drag, the calls only near the fight, the HQ slam);
+-- ONLY="Polish pass 33" (BALANCE_REPORT=1 prints the telegraph and hit tables)
+(require :: any)("./polish_pass33_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
