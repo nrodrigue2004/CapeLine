@@ -170,8 +170,19 @@ local function powerStep(now: number)
 			end
 			key = "unlock" .. n
 		end
-		if p.cost and credits() < p.cost then
-			continue
+		if p.cost then
+			-- (Lane B, after polish pass 31) the Credits-gated rank line: with the Guide radio off it is dropped (it
+			-- waited forever, then played late once the radio came back on); once the hero can pay, it gets the usual
+			-- powerWait window for a free radio, then expires like every other line
+			if not SettingsClient.on("guideRadio") then
+				table.remove(pending, i)
+				return
+			end
+			if credits() < p.cost then
+				continue
+			end
+			p.cost = nil
+			p.till = now + G.radio.powerWait
 		end
 		if (not p.cost and now > p.till) or radio.once[key] or say(key, p.line, n) then
 			table.remove(pending, i)

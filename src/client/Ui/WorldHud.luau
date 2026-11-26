@@ -276,7 +276,9 @@ local function refreshTracker()
 		if n < shownRows then
 			n += 1
 			local inc, d = list[i].inc, list[i].d
-			shownKeys["i" .. tostring(inc.tid) .. ":" .. tostring(inc.deadline)] = true
+			-- (Lane B, after polish pass 31) keyed on the incident's id: every IncidentUpdate rewrites its deadline
+			-- (twice a second while its clock is held), so a row hidden with its X came straight back
+			shownKeys["i" .. tostring(inc.id)] = true
 			local name = IncidentPlan.title(IC, inc.tid, inc.side)
 			local sub = string.format("%s   %d studs", Kit.time(inc.deadline - now), math.floor(d))
 			local line = IncidentPlan.stepText(IC, inc.tid, inc.step, inc.side)

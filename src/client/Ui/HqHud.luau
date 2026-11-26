@@ -330,6 +330,8 @@ local function drawLegends()
 	if sub == "confirm" then
 		note("Retire this hero? They become a statue here. You start again at level 1 with the same look,")
 		note("name and side, keep your Fame and reputation, and earn a Legacy rank (+XP and Credits).")
+		-- (Lane B, after polish pass 30) what a retire keeps since then (HqRules.retire)
+		note("You also keep your move training, your job and its titles, and your weapon's Mastery.")
 		row("YES, RETIRE", function()
 			Net.send("HqRetire")
 			sub = nil

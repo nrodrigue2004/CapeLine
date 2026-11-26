@@ -261,7 +261,8 @@ return {
 		pillTitle = "MISSION %d: %s", -- the phone's pill (narrower)
 		pillLevel = "MISSION %d AT LEVEL %d", -- the phone's pill for a mission above the hero's level
 		start = "START",
-		level = "Reach level %d to start. Help out around the city!",
+		-- (Lane B, after polish pass 29) names what to do while you wait: side quests and the Task Force board
+		level = "Reach level %d to start. Try a side quest or the Task Force board!",
 	},
 	-- the Ceremony prologue's screen (onboarding check 2026-11-18; StoryClient and StoryHud read these)
 	prologue = {

@@ -691,4 +691,56 @@ return function(ctx: { [string]: any })
 			check(string.find(hud, "CombatClient.swapQueued()", 1, true) ~= nil, "the swap button pulses")
 		end
 	)
+	test(
+		"Polish B: passes 29-31 follow-ups (act mission numbers, the wait line, trackers, radio, Legacy, pass, late looks)",
+		function()
+			local fs = require("@lune/fs")
+			local sh = fs.readFile("src/client/Ui/StoryHud.luau")
+			local _, n = string.gsub(sh, "StoryPlan%.missionIndex%(Config, m?%.?num%)", "")
+			check(n >= 3, "the pill, the next card and the tracker count the act's missions (" .. n .. ")")
+			check(
+				string.find(Config.Ui.nextMission.level, "side quest", 1, true) ~= nil,
+				"the wait line names side quests"
+			)
+			local wh = fs.readFile("src/client/Ui/WorldHud.luau")
+			check(
+				string.find(wh, 'shownKeys["i" .. tostring(inc.id)]', 1, true) ~= nil,
+				"a hidden incident row stays hidden"
+			)
+			local gc = fs.readFile("src/client/Controllers/GuideClient.luau")
+			check(
+				string.find(gc, 'if not SettingsClient.on("guideRadio") then', 1, true) ~= nil,
+				"radio off drops the rank line"
+			)
+			local hq = fs.readFile("src/client/Ui/HqHud.luau")
+			check(
+				string.find(hq, "move training, your job", 1, true) ~= nil,
+				"the Legacy confirm names what is kept"
+			)
+			check(
+				string.find(fs.readFile("src/server/Services/PassService.luau"), '"passSettled"', 1, true)
+					~= nil,
+				"toast"
+			)
+			check(
+				string.find(fs.readFile("src/client/Ui/Toasts.luau"), '"passSettled"', 1, true) ~= nil,
+				"shown"
+			)
+			-- every late level but move training 5's (45) opens a look
+			local CreatorRules = require("../src/shared/CreatorRules")
+			local at = {}
+			for _, list in CreatorRules.index(Config).byTab do
+				for _, p in list do
+					if p.source.kind == "lvl" then
+						at[tonumber(p.source.n) or 0] = true
+					end
+				end
+			end
+			for L = 41, 49 do
+				if L ~= 45 then
+					check(at[L] == true, "a look opens at level " .. L)
+				end
+			end
+		end
+	)
 end
