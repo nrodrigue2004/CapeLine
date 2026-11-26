@@ -15,7 +15,16 @@ return {
 		range = 80,
 		cooldown = 1.2,
 		minCharge = 0.4, -- a released early leap still gets 40% of its height
+		-- (polish pass 26) a Leap pressed on the ground while the leap is still cooling down is kept this long: held, it
+		-- crouches the moment the leap is ready (it was dropped, so a quick second hop after a tapped one did nothing).
+		-- NATE TO TUNE
+		buffer = 0.3,
 	},
+	-- (polish pass 26) the light air control of a leap or fall with no pick's own steer (Flight off its flight,
+	-- Super-speed off its running jump): the stick pushes `accel` studs/s^2 and never builds the flat speed past `max`
+	-- (or the speed the leap already had: it only turns that). It had no cap: a fall from a 600-stud tower with the
+	-- stick held built 95 studs/s of drift (120 from the sky's ceiling), faster than any pick's run. NATE TO TUNE
+	air = { accel = 30, max = 28 },
 	glide = {
 		fall = 12, -- studs/s down
 		forward = 50,
@@ -49,6 +58,11 @@ return {
 		regenAir = 20, -- gliding or cruising
 		regenDelay = 0.6,
 		boostMin = 10, -- boost needs this much to start
+		-- (polish pass 26) a Boost (or the Acrobat's scurry) held on after the bar ran dry starts again by itself only
+		-- once it has refilled to `restart`; a fresh press still needs boostMin. Held at empty it flickered on and off
+		-- every second (10 stamina of boost, out, 0.5 s of refill, again: the FOV, rumble, trail and whoosh pumping).
+		-- NATE TO TUNE
+		restart = 60,
 	},
 	-- spec: cloud layer at 500, ceiling 600; raised 2026-11-17 for the skyscrapers (nate: "taller buildings"):
 	-- the Uptown landmark's spire tops out at 820, so the clouds sit at 880 and the ceiling at 960
@@ -71,6 +85,10 @@ return {
 		autoAimRange = 60,
 		markerFlySpeed = 75,
 		markerClearance = 30,
+		-- (polish pass 26) held travel buttons that turn the camera when the thumb drags on them (the skill buttons'
+		-- aim drag, InputController.holdTouch): a boost, a glide or UP, a dive and a held swing line go where the
+		-- player steers, not only where the camera already looked. NATE TO TUNE
+		dragTurn = { Boost = true, Leap = true, Down = true, Fly = true },
 	},
 	-- Mobility (nate 2026-11-16): every hero picks one at creation, from level 1, swapped free in the creator
 	-- at any safehouse or HQ. Everyone keeps the run, the leap above and the glide; the pick adds its own way

@@ -41,6 +41,7 @@ type Track = {
 	drainAt: number, -- when the boost last drained (regen waits Config.Move.stamina.regenDelay after it)
 	allowCap: number?, -- a ride's speed (surfing a vehicle, carried by a squadmate: RideService.allow) until allowUntil
 	allowUntil: number?,
+	wantBoost: boolean?, -- (polish pass 26) the device's last MoveBoost: still boosting there
 }
 
 local tracks: { [number]: Track } = {}
@@ -316,6 +317,7 @@ function MoveGuard.init()
 		if hero then
 			local t = tracks[hero.id]
 			if t then
+				t.wantBoost = on
 				t.boosting = on
 					and hero.styles.flight == true
 					and t.stamina >= HeroService.moveConfig(hero).stamina.boostMin
@@ -361,7 +363,12 @@ function MoveGuard.init()
 					-- side-content: the hero's own Config.Move (its trained mobility ranks), as on its device
 					local moveCfg = HeroService.moveConfig(hero)
 					-- server stamina mirror
+					-- (polish pass 26) any Weightless (zeroG) boosts free, as the device's does (MoveController's fly
+					-- step): only the capstone's freeStamina counted here, so a Flight hero boosting through a plain
+					-- Weightless ran the mirror dry, and after it the device's full bar boosted against the cruise cap
+					-- (pulled back every sample until Boost was let go)
 					local free = (t.freeUntil ~= nil and now < (t.freeUntil :: number))
+						or Status.has(hero.status, "zeroG", now)
 						or LabRules.freeStamina(hero.lab) -- Studio's Test Lab: infinite stamina
 					local drain = t.boosting and not free
 					t.stamina = MoveMath.staminaStep(moveCfg, t.stamina, true, drain, step, now - t.drainAt)
@@ -370,6 +377,15 @@ function MoveGuard.init()
 					end
 					if t.stamina <= 0 then
 						t.boosting = false
+					elseif
+						not t.boosting
+						and t.wantBoost
+						and hero.styles.flight == true
+						and t.stamina >= moveCfg.stamina.boostMin
+					then
+						-- (polish pass 26) the device still boosts (its bar was fuller than this mirror's): the
+						-- mirror takes it back up once it has boostMin again, never cruise-capped the whole hold
+						t.boosting = true
 					end
 					-- a fast-travel flight (gap polish 2026-11-19): free while the body stays on the trip's arc;
 					-- off it the normal check runs and pulls the hero back (BeaconService sets travelRoute)

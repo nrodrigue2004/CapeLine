@@ -47,11 +47,19 @@ local function holder(): Folder
 	return folder :: Folder
 end
 
+-- (polish pass 26, phones) one RaycastParams, its filter set only when the character or the folder changes (a new
+-- one every 0.06 s of a slide's heel dust)
+local rays = RaycastParams.new()
+rays.FilterType = Enum.RaycastFilterType.Exclude
+local raysChar: Instance? = nil
+local raysFolder: Instance? = nil
 local function params(): RaycastParams
-	local p = RaycastParams.new()
-	p.FilterType = Enum.RaycastFilterType.Exclude
-	p.FilterDescendantsInstances = { player.Character :: Instance, holder() }
-	return p
+	local char, f = player.Character, holder()
+	if char ~= raysChar or f ~= raysFolder then
+		raysChar, raysFolder = char, f
+		rays.FilterDescendantsInstances = if char then { char, f } else { f }
+	end
+	return rays
 end
 
 -- the ground under a spot and its colour (dust takes the street's own colour)

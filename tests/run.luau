@@ -23904,7 +23904,8 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-fourth polish pass (2026-11-26): PvP fairness and feel (damage scale and one-hit cap, the level band,
 -- shared holds, the Crater dance, safehouse cover, protection, farm and loss caps, Fame ranks, the HQ boss sim);
 -- ONLY="Polish pass 24" (prints the PvP time-to-kill table)
-(require :: any)("./polish_pass24_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass24_test")({ test = test, check = check, Config = Config });
+(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

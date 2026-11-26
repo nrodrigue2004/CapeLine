@@ -282,6 +282,14 @@ local fs = {
 	boostUp = -math.huge, -- when BOOST last let go (the power slide's touch grace)
 	-- surfing and the carry (EL 879): the pose the body follows now and its mode
 	follow = nil :: { at: (number) -> (CFrame?, Vector3?), mode: string }?,
+	-- (polish pass 26) a ground Leap pressed while the leap still cooled down (Config.Move.leap.buffer); a Boost or
+	-- a scurry that ran the bar dry while held (Config.Move.stamina.restart), and whether the scurry is on
+	leapQueued = -math.huge,
+	markerCfg = nil :: any, -- the tap-to-fly copy of the flight numbers (feel.markerCfg) and the copy it was made from
+	markerBase = nil :: any,
+	boostSpent = false,
+	scurrying = false,
+	scurrySpent = false,
 }
 -- the feel moves' functions (below, before the frame step)
 local feel = {}
@@ -442,6 +450,12 @@ local function runSpeed(): number
 end
 MoveController.runSpeed = runSpeed
 
+-- (polish pass 26) Super-speed's running jump keeps a speed buff's run (Weightless, Feather, the Mystic's +25%): its
+-- top is the sprint times the buff (MoveMath.speedHop; the server's cap grows by the same buff)
+function feel.hopTop(): number
+	return M.mobility.speed.sprint * (1 + math.max(0, State.buff("speed")))
+end
+
 local function setMode(mode: string)
 	local old = MoveController.mode
 	if mode ~= "air" then
@@ -570,6 +584,14 @@ end
 MoveController.hopAssist = nil :: (() -> (Vector3?, number, number))?
 
 local function launch(frac: number)
+	if held() or downed() then
+		-- (polish pass 26) stunned, rooted or Downed in the crouch: no leap (it launched a full one through the stun)
+		if hum then
+			hum.WalkSpeed = runSpeed()
+		end
+		setMode("ground")
+		return
+	end
 	local assist = MoveController.hopAssist
 	if assist and root then
 		local to, time, height = assist()
@@ -603,6 +625,9 @@ function MoveController.dash(dir: Vector3, distance: number, time: number, steer
 	MoveController.unfollow() -- (off a roof or out of a carry first)
 	dashSteer = steer == true -- a travel power's dash steers with the stick (a move's exit or a drop never does)
 	local mode = MoveController.mode
+	if mode == "swing" then
+		feel.dropLine() -- (polish pass 26) a dash mid-swing lets go of the line (it stayed drawn to the old anchor)
+	end
 	zipping = false
 	dashReturn = if mode == "fly" then "fly" else "air"
 	if mode == "ground" or mode == "charge" then
@@ -621,6 +646,11 @@ function MoveController.arcTo(target: Vector3, time: number, height: number)
 	end
 	MoveController.unfollow() -- (a knock or a launch takes the body off a roof or out of a carry)
 	local mode = MoveController.mode
+	if mode == "swing" then
+		-- (polish pass 26) a knock, a grapple or a launch power mid-swing lets go of the line: it stayed drawn from the
+		-- hand to the old anchor, on every screen, through the arc and after the landing
+		feel.dropLine()
+	end
 	if mode == "ground" or mode == "charge" then
 		enterAir(Vector3.zero)
 	end
@@ -1223,6 +1253,22 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 	return out
 end
 
+-- (polish pass 26) tap-to-fly (M10, spec: Touch flight) cruises at Config.Move.touch.markerFlySpeed (it flew at the
+-- plain cruise: the number was never read); never slower than the hero's own cruise, inside the server's flight cap
+function feel.markerCfg(cfg: any): any
+	local v = M.touch.markerFlySpeed
+	if not MoveController.autoTarget or not v or cfg.flight.cruise >= v then
+		return cfg
+	end
+	if fs.markerBase ~= cfg then
+		local c = table.clone(cfg)
+		c.flight = table.clone(cfg.flight)
+		c.flight.cruise = v
+		fs.markerCfg, fs.markerBase = c, cfg
+	end
+	return fs.markerCfg
+end
+
 -- Slipstream (Flight rank 3, on a flying ally): in a boosting leader's wake (the "slip" buff the server gives) the
 -- cruise goes up to the buff's multiplier, never past the hero's own boost; MoveGuard's cap reads the same buff
 local slipCache: { cfg: any?, base: any?, value: number } = { cfg = nil, base = nil, value = 0 }
@@ -1823,8 +1869,14 @@ local function crawlStep(dt: number, now: number)
 		cam.RightVector.Y,
 		cam.RightVector.Z
 	)
-	-- Boost scurries on stamina
-	local burst = InputController.isDown("Boost") and MoveController.stamina > 0 and mv.Magnitude > 0.2
+	-- Boost scurries on stamina ((polish pass 26) through MoveMath.boostGate, as the flight's boost: held at empty it
+	-- flickered on for a frame every 0.6 s)
+	local scurryKey = InputController.isDown("Boost") and mv.Magnitude > 0.2
+	if scurryKey and fs.scurrying and MoveController.stamina <= 0 then
+		fs.scurrySpent = true
+	end
+	local burst = scurryKey and MoveMath.boostGate(M, MoveController.stamina, fs.scurrying, fs.scurrySpent)
+	fs.scurrying = burst
 	if burst then
 		MoveController.stamina = math.max(0, MoveController.stamina - a.crawlDrain * dt)
 	else
@@ -2625,6 +2677,21 @@ step = function(dt: number)
 		setBoost(false)
 		MoveController.stamina =
 			MoveMath.staminaStep(M, MoveController.stamina, true, false, dt, os.clock() - drainAt)
+		-- (polish pass 26) a Leap pressed while the leap still cooled down, held on: pressed again once it is ready
+		if
+			MoveController.leapReady() >= 1
+			and MoveMath.leapBuffered(M, now - fs.leapQueued, InputController.isDown("Leap"))
+			and not held()
+			and not downed()
+			and feel.press
+		then
+			fs.leapQueued = -math.huge
+			feel.press("Leap")
+			if MoveController.mode ~= "ground" then
+				MoveController.velocity = root.AssemblyLinearVelocity
+				return
+			end
+		end
 		local pick = mobility()
 		local flatWish = wishDirs()
 		local moving = flatWish.Magnitude > 0.3 and not held() and not downed()
@@ -2665,9 +2732,18 @@ step = function(dt: number)
 			return
 		end
 		if pick == "speed" then
-			-- Super-speed: hold Boost to build up to the sprint; let go and it bleeds off
+			-- Super-speed: hold Boost to build up to the sprint; let go and it bleeds off. (polish pass 26) On touch the
+			-- stick pushed to its edge sprints too, as everyone's sprint does (ClimbMath.sprinting): a phone held SPRINT
+			-- with one thumb and the stick with the other, so it could not turn the camera at 100 studs/s. The smash
+			-- rule still needs a real Boost.
 			local boostHeld = InputController.isDown("Boost")
-			sprint = MoveMath.sprintStep(M, sprint, moving and boostHeld, dt)
+			local sprintHeld = ClimbMath.sprinting(
+				M,
+				boostHeld,
+				InputController.device == "touch",
+				InputController.moveVector().Magnitude
+			)
+			sprint = MoveMath.sprintStep(M, sprint, moving and sprintHeld, dt)
 			if now >= ramHold then
 				hum.WalkSpeed = runSpeed()
 			end
@@ -2759,7 +2835,9 @@ step = function(dt: number)
 	-- M10 tap-to-fly: steer toward a map marker until the stick moves or you arrive
 	local target = MoveController.autoTarget
 	if target then
-		local toward = Vector3.new(target.X, math.max(target.Y + 40, pos.Y), target.Z) - pos
+		-- (polish pass 26) Config.Move.touch's markerClearance over the marker (it was a literal 40)
+		local toward = Vector3.new(target.X, math.max(target.Y + M.touch.markerClearance, pos.Y), target.Z)
+			- pos
 		local flatDist = Vector3.new(toward.X, 0, toward.Z).Magnitude
 		if mode ~= "fly" or InputController.moveVector().Magnitude > 0.2 or flatDist < 40 then
 			MoveController.autoTarget = nil
@@ -2843,8 +2921,11 @@ step = function(dt: number)
 				setMode("glide")
 			end
 		else
-			-- light air control so a leap can be nudged
-			vel += flat * 30 * dt
+			-- light air control so a leap can be nudged (polish pass 26: inside Config.Move.air's max, never building a
+			-- fall's drift past any run: it had no cap, 95 studs/s down a 600-stud tower)
+			local A = M.air
+			local sx, sz = MoveMath.airSteer(vel.X, vel.Z, flat.X, flat.Z, A.accel, A.max, dt)
+			vel = Vector3.new(sx, vel.Y, sz)
 			if InputController.isDown("Leap") and vel.Y <= 0 then
 				setMode("glide")
 			end
@@ -2930,13 +3011,21 @@ step = function(dt: number)
 		local vertical = (if InputController.isDown("Leap") then 1 else 0)
 			- (if InputController.isDown("Down") then 1 else 0)
 		rollWatch(now) -- Barrel Roll: a double tap of a strafe key
-		local wantBoost = InputController.isDown("Boost") and scale >= 1 -- no boost while blocking or carrying
-		if wantBoost and not MoveController.boosting and MoveController.stamina < M.stamina.boostMin then
-			wantBoost = false
+		local boostKey = InputController.isDown("Boost") and scale >= 1 -- no boost while blocking or carrying
+		if boostKey and MoveController.boosting and MoveController.stamina <= 0 then
+			fs.boostSpent = true -- ran dry with Boost held (polish pass 26)
 		end
+		-- a fresh press needs boostMin; one held on after running dry waits for stamina.restart (MoveMath.boostGate:
+		-- a held Boost at empty flickered on and off every second)
+		local wantBoost = boostKey
+			and MoveMath.boostGate(M, MoveController.stamina, MoveController.boosting, fs.boostSpent)
 		local vx, vy, vz, boosting = MoveMath.flightStep(
-			slipCfg(
-				if mobility() == "flight" and level() >= M.mobility.flight.up.boostLevel then FLIGHT_UP else M
+			feel.markerCfg(
+				slipCfg(
+					if mobility() == "flight" and level() >= M.mobility.flight.up.boostLevel
+						then FLIGHT_UP
+						else M
+				)
 			),
 			vel.X,
 			vel.Y,
@@ -3006,6 +3095,11 @@ step = function(dt: number)
 		end
 		if pick == "speed" then
 			MoveController.stamina = math.max(0, MoveController.stamina - wallDrain * dt)
+		else
+			-- (polish pass 26) an Acrobat's run along a wall costs nothing, so it refills like the air (it froze the
+			-- bar for up to 6 s a wall, so a chain of wall runs never refilled the scurry)
+			MoveController.stamina =
+				MoveMath.staminaStep(M, MoveController.stamina, false, false, dt, os.clock() - drainAt)
 		end
 		local keep = MoveMath.wallRunKeep(
 			M,
@@ -3034,7 +3128,17 @@ step = function(dt: number)
 	elseif mode == "water" then
 		-- Super-speed across water: hold the sprint or sink in
 		local m = M.mobility.speed
-		sprint = MoveMath.sprintStep(M, sprint, InputController.isDown("Boost"), dt)
+		sprint = MoveMath.sprintStep(
+			M,
+			sprint,
+			ClimbMath.sprinting(
+				M,
+				InputController.isDown("Boost"),
+				InputController.device == "touch",
+				InputController.moveVector().Magnitude
+			),
+			dt
+		)
 		local surface = waterBelow(10)
 		local fv = Vector3.new(vel.X, 0, vel.Z)
 		local dir = if flat.Magnitude > 0.3
@@ -3249,7 +3353,7 @@ step = function(dt: number)
 				and not downed()
 			then
 				-- holding Leap: straight into the next hop, same speed (no landing stop, no crouch)
-				local hx, hy, hz = MoveMath.speedHop(M, vel.X, vel.Z, flat.X, flat.Z, sprint)
+				local hx, hy, hz = MoveMath.speedHop(M, vel.X, vel.Z, flat.X, flat.Z, sprint, feel.hopTop())
 				vel = Vector3.new(hx, hy, hz)
 				airSince = now
 				MoveController.Leaped:Fire(pos)
@@ -3668,7 +3772,8 @@ local function onPressed(action: string)
 		then
 			-- Super-speed's running jump: no crouch, the run's speed carries into the air
 			local flat = wishDirs()
-			local hx, hy, hz = MoveMath.speedHop(M, runFlat.X, runFlat.Z, flat.X, flat.Z, sprint)
+			local hx, hy, hz =
+				MoveMath.speedHop(M, runFlat.X, runFlat.Z, flat.X, flat.Z, sprint, feel.hopTop())
 			lastLeap = os.clock()
 			enterAir(Vector3.new(hx, hy, hz))
 			hopping = true
@@ -3679,10 +3784,15 @@ local function onPressed(action: string)
 		elseif mode == "ground" and pick == "leap" and groundClimb() then
 			return -- a jump at a wall right in front: grabbed it and bounding up
 		elseif mode == "ground" and MoveController.leapReady() >= 1 then
+			fs.leapQueued = -math.huge
 			chargeStart = os.clock()
 			chargeRun = runFlat -- Leaping keeps some of the run in the leap
 			hum.WalkSpeed = 6 -- the crouch
 			setMode("charge")
+		elseif mode == "ground" then
+			-- (polish pass 26) still cooling down: kept for Config.Move.leap.buffer s, so a held Leap crouches the moment
+			-- it is ready (the frame step presses it again) instead of being dropped
+			fs.leapQueued = os.clock()
 		elseif mode == "swing" then
 			if doubleZip() then
 				return -- Double Zip: two lines, forward between them
@@ -3871,9 +3981,12 @@ function MoveController.flyTo(target: Vector3): boolean
 	return MoveController.mode == "fly"
 end
 
+feel.press = onPressed -- (polish pass 26) the frame step presses a buffered Leap again once the leap is ready
+
 local function onReleased(action: string)
 	if action == "Boost" then
 		fs.boostUp = os.clock() -- the slide's grace for a thumb sliding from BOOST to SLIDE (feel.sprintingNow)
+		fs.boostSpent, fs.scurrySpent = false, false -- a fresh press may boost or scurry from boostMin again
 	end
 	if MoveController.rideInput and MoveController.rideInput(action, false) then
 		return

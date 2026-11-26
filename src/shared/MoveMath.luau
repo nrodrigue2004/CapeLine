@@ -324,6 +324,24 @@ function MoveMath.swimLeapsOut(cfg: any, below: number?): boolean
 	return below ~= nil and below <= (cfg.swim.leapOut or 4)
 end
 
+-- (polish pass 26) a ground Leap pressed `since` s ago while the leap cooled down: still wanted (held, inside
+-- Config.Move.leap.buffer)? The frame step presses it again once the leap is ready.
+function MoveMath.leapBuffered(cfg: any, since: number, held: boolean): boolean
+	return held and since >= 0 and since <= (cfg.leap.buffer or 0)
+end
+
+-- (polish pass 26) may a boost (or the Acrobat's scurry) run this frame? On already: while stamina lasts. Off: a
+-- fresh press from boostMin; one held on after the bar ran dry (`spent`) only from stamina.restart, so a held
+-- Boost at empty no longer flickers on and off every second
+function MoveMath.boostGate(cfg: any, stamina: number, on: boolean, spent: boolean): boolean
+	local s = cfg.stamina
+	if on then
+		return stamina > 0
+	end
+	local need = if spent then math.max(s.boostMin, s.restart or s.boostMin) else s.boostMin
+	return stamina >= need
+end
+
 -- Does the sky's ceiling act at height y? Only up to hard + band: the mission pockets and the prologue's subway
 -- (y 3,000) are far above it, under their own roofs, and a Leap or a flight there must rise freely
 function MoveMath.ceilingOn(cfg: any, y: number): boolean
@@ -637,17 +655,20 @@ end
 -- Super-speed: the sprint speed after dt of holding Boost (accelerates to the top speed)
 -- Super-speed's running jump: the run's own speed (never less than the sprint so far, never over the top
 -- speed) along the stick (or straight on), and the hop's lift
+-- (polish pass 26) top: the run's top with its speed buff (at least the sprint); it was always the plain sprint, so a
+-- buffed run (125 x 1.25) dropped to 125 on every hop
 function MoveMath.speedHop(
 	cfg: any,
 	vx: number,
 	vz: number,
 	wishX: number,
 	wishZ: number,
-	sprint: number
+	sprint: number,
+	top: number?
 ): (number, number, number)
 	local m = cfg.mobility.speed
 	local flat = len2(vx, vz)
-	local speed = math.min(m.sprint, math.max(flat, sprint))
+	local speed = math.min(math.max(m.sprint, top or 0), math.max(flat, sprint))
 	local dx, dz = wishX, wishZ
 	local wl = len2(dx, dz)
 	if wl < 0.3 then
