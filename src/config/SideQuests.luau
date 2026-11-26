@@ -870,6 +870,16 @@ return {
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground", "ZoneApiary" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Downtown chain): the parade barn, a low Downtown block
+		-- south-west of the plaza where Ramon's crew builds the floats and keeps the giant balloons (the same
+		-- block in the old and grown Downtown). Its id (the parade yard) sorts after every older site, so no older pick moves.
+		ZoneYardParade = {
+			name = "THE PARADE BARN",
+			district = "Downtown",
+			near = { -120, -150 },
+			height = { 14, 140 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2457,6 +2467,41 @@ return {
 					hat = "Top Hat",
 					beard = "Villain Moustache", -- a Roblox catalog beard
 					visage = "Slickfang", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Big Parade's finale (Lane B, 2026-11-26): Count Confetti, the party planner, in a sequinned violet tail
+		-- coat spattered with confetti dots, a gold party-popper crest and a giant gift box bow on the back. Over
+		-- the Captain's frame (he runs his crew), on the Light path.
+		Confetti = {
+			name = "Count Confetti",
+			title = "The Party Planner",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 120, 200 },
+				eye = { 255, 230, 90 },
+				suit = { 120, 70, 200 },
+				trim = { 240, 200, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 12, -- violet
+				colors = { 12, 4, 14 }, -- violet, gold, pink
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4785,6 +4830,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Blonde Action Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ramon = {
+			name = "RAMON THE PARADE MARSHAL",
+			anchor = "site",
+			site = "ZoneYardParade",
+			color = { 240, 80, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The parade needs a real hero. Come back when Downtown knows your name!",
+				villain = "Nothing here for you yet. Come back when Downtown has heard of you.",
+			},
+			portrait = {
+				bg = { 100, 30, 40 },
+				skin = { 198, 140, 100 },
+				hair = { 30, 25, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 4,
+				hair = 22, -- black
+				colors = { 1, 4, 18 }, -- red, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -17825,6 +17905,229 @@ return {
 							who = "husk",
 							hero = "You want a scare? I'll give you a scare! Welcome to the real haunted maze!",
 							villain = "My cash, my plans, my season! Nobody robs the Baron and walks out of this maze!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Downtown chain): The Big Parade. Ramon marshals the city's
+		-- yearly parade down Downtown's main street, and this year everything goes wrong: balloons break loose,
+		-- floats roll off on their own and the marching band's drums burst. The twist lands at step 4: it is
+		-- Count Confetti, the party planner who lost the parade contract to Ramon's crew, wrecking it so the city
+		-- hires him next year. The Vigil save the crowd and keep the parade rolling; the Dread Syndicate rob his
+		-- party warehouse and sell his secret float designs. Both face Count Confetti on the parade route.
+		{
+			id = "BigParade",
+			bit = 64,
+			name = "The Big Parade",
+			layer = "district",
+			district = "Downtown",
+			giver = "Ramon",
+			site = "ZoneYardParade",
+			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			villain = { name = "COUNT CONFETTI", title = "THE PARTY PLANNER" },
+			reward = { share = 3, title = "Grand Marshal" },
+			blurb = {
+				hero = "Balloons break loose and floats roll off alone: someone is wrecking the city's big parade.",
+				villain = "The city's parade keeps falling apart, and a party planner wants next year's contract.",
+			},
+			lines = {
+				offer = {
+					hero = "Forty years this parade has rolled down Main Street. This year it's falling apart. Help?",
+					villain = "Somebody wants my parade to flop so badly he's paying robots to do it. Want to see who?",
+				},
+				resume = {
+					hero = "The floats are still rolling. Let's go.",
+					villain = "The wrecking crew's back on the route. Let's go.",
+				},
+				done = {
+					hero = "Hear that crowd? The parade made it all the way! You're riding the lead float next year.",
+					villain = "His warehouse is empty and his designs are sold. Now stay off my parade route, okay?",
+				},
+			},
+			steps = {
+				-- 1. Ramon at the parade barn
+				{
+					hero = { kind = "talk", text = "Meet Ramon at the parade barn" },
+					villain = { kind = "talk", text = "Get Ramon's tip at the parade barn" },
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "Ramon",
+							hero = "Ropes cut clean, brakes loosened, drumskins slashed. Somebody wants this parade to fail.",
+							villain = "Every accident happens right in front of the TV cameras. That's not luck. That's a plan.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are cutting the balloon ropes right now! Scrap them before the balloons fly off!",
+							villain = "Their robots dropped tool cases behind the floats. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The rope cutters / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots cutting the balloon ropes",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three tool cases behind the floats",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							text = "Snip! A parade without balloons is just a very long walk!",
+						},
+					},
+				},
+				-- 3. The runaway float / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a float rider off the runaway float",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the job sheet",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "Ramon",
+							hero = "The dragon float's brakes are gone and Lucia is still on top of it! Get her off!",
+							villain = "That bot carries the wrecking crew's job sheet. Catch it and we'll see who's paying.",
+						},
+					},
+				},
+				-- 4. The twist: Count Confetti
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three rigged balloon anchors",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the job sheet to a rival party firm",
+					},
+					at = "ZoneYardParade",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The anchors are stamped Confetti Parties! Count Confetti lost the contract to Ramon!",
+							villain = "The sheet's signed Count Confetti! He lost the parade contract and wants it back!",
+						},
+						{
+							who = "Ramon",
+							hero = "He'd ruin the whole city's parade over a contract? Then we roll it right past his window.",
+							villain = "Confetti! Then his party warehouse is packed with deposits. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the crowd / hold the float roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the crowd while the band marches by",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits his warehouse",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							hero = "The band's still playing? Robots, burst every drum on Main Street!",
+							villain = "My warehouse! My deposits! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The streamer cannons / the float designs
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the robots aiming streamer cannons",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three secret float designs",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "patch",
+							hero = "Streamer cannons aimed at the crowd! Harmless, but the stampede won't be. Scrap them!",
+							villain = "His float designs for next year, three rolls, hidden along the route. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the city papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival party firm",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will print it. But Confetti's on the parade route himself, and he's furious.",
+							villain = "The firm paid. Confetti's on the parade route himself, and he wants his designs back.",
+						},
+					},
+				},
+				-- 8. The finale: Count Confetti on the route
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Confetti",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Count Confetti and save the parade",
+						villainText = "Topple Count Confetti and keep his deposits",
+					},
+					villain = "same",
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							hero = "That parade was MINE! If I can't throw it, nobody can! Let's get this party started!",
+							villain = "My deposits, my designs, my contract! This party's over, and so are you!",
 						},
 					},
 				},

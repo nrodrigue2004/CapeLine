@@ -12086,6 +12086,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        50,
+        20,
+        70
+      ],
+      "color": [
+        200,
+        120,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 26424808,
+        "image": 26424652,
+        "name": "Know-It-All Grin"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "confetti",
+      "look": {
+        "build": 1,
+        "colors": [
+          12,
+          4,
+          14
+        ],
+        "gender": 1,
+        "hair": 12,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Know-It-All Grin"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "COUNT CONFETTI",
+      "people": "Confetti",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          240,
+          110,
+          190
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        100,
+        30,
+        40
+      ],
+      "color": [
+        240,
+        80,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
+      },
+      "hair": {
+        "asset": 4875445470.0,
+        "name": "Black Short Parted Hair"
+      },
+      "key": "Ramon",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Short Parted Hair",
+          "suit": "Plain Tee",
+          "visage": "Laughing Fun"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "RAMON THE PARADE MARSHAL",
+      "people": "Ramon",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12801,6 +12942,16 @@
       "key": "husk",
       "name": "BARON VON HUSK",
       "title": "LORD OF SPOOKY ACRES"
+    },
+    {
+      "color": [
+        200,
+        120,
+        255
+      ],
+      "key": "confetti",
+      "name": "COUNT CONFETTI",
+      "title": "THE PARTY PLANNER"
     }
   ]
 }

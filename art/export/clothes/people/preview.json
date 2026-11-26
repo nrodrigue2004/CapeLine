@@ -1803,6 +1803,34 @@
     34
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Ramon",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Confetti",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    120,
+    80,
+    220
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

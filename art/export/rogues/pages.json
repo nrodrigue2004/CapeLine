@@ -8600,6 +8600,125 @@
     "title": "Lord Of Spooky Acres"
   },
   {
+    "bit": 132,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        120,
+        70,
+        200
+      ],
+      [
+        240,
+        200,
+        70
+      ],
+      [
+        255,
+        230,
+        90
+      ]
+    ],
+    "dress": "Confetti",
+    "dressBody": {
+      "eye": [
+        255,
+        230,
+        90
+      ],
+      "metal": [
+        150,
+        120,
+        200
+      ],
+      "suit": [
+        120,
+        70,
+        200
+      ],
+      "trim": [
+        240,
+        200,
+        70
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Confetti",
+    "kind": "Captain",
+    "look": {
+      "build": 1,
+      "colors": [
+        12,
+        4,
+        14
+      ],
+      "gender": 1,
+      "hair": 12,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Know-It-All Grin"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Count Confetti",
+    "person": "Confetti",
+    "rgb": [
+      [
+        120,
+        80,
+        220
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        240,
+        110,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The Party Planner"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

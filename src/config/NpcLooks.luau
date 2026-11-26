@@ -302,6 +302,8 @@ return {
 		Undertow = { clothes = 100207764944768, face = 0 }, -- a white linen blazer over a wave shirt, gold sunglasses, a gold wave crest on the back
 		Peggy = { clothes = 71985701622577, face = 0 }, -- a mustard plaid flannel, brown dungarees, an ear of corn in the bib, a pumpkin on the back
 		Husk = { clothes = 111956544714198, face = 0 }, -- a plum showman's coat, orange lapels, a corn-husk fringe, a jack-o'-lantern on the back
+		Ramon = { clothes = 78175908810444, face = 0 }, -- a red marshal's jacket, gold epaulettes, a white sash, a whistle, a gold star on the back
+		Confetti = { clothes = 102653623702047, face = 0 }, -- a confetti-spattered violet tailcoat, gold lapels, a party popper, a pink gift bow on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
