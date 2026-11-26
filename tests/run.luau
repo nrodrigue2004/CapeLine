@@ -23951,7 +23951,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirtieth polish pass (2026-11-26): the endgame and the long-term loops (levels 30 to 50, Legacy, the top-end
 -- gear and Dust, the Legendary and Mythic hunt, the daily and weekly loops, the Hero Pass's pace, the pacing sim's full
 -- model); ONLY="Polish pass 30" (LATE_REPORT=1 prints the late-game timeline, the loot and the pass tables)
-(require :: any)("./polish_pass30_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass30_test")({ test = test, check = check, Config = Config });
+-- the thirty-first polish pass (2026-11-26): a correctness review of passes 23 to 30 for what only Studio runs (a fill
+-- that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the
+-- protection badge); ONLY="Polish pass 31"
+(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
