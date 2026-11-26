@@ -22,7 +22,7 @@ return {
 		106745346600011,
 		107977967383341,
 		78799750135960,
-		120322809661312,
+		121106606886020,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -88,5 +88,6 @@ return {
 		["THE VOIDHOUND"] = { 5, 0, 0 },
 		["THE WRECKER"] = { 6, 1, 0 },
 		["VESPER"] = { 5, 1, 0 },
+		["WIPEOUT WADE"] = { 16, 0, 1 },
 	},
 }

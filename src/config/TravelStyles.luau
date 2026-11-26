@@ -49,6 +49,11 @@ return {
 	showAt = 30,
 	burstAt = 55,
 	landFall = 40, -- a fall this fast ends in the landing effect
+	-- (2026-11-26, Lane B, from the missions lane's pass 25: phones) other heroes' trails, motes and bursts draw
+	-- only this near the camera, by quality preset (like the swing lines' othersRange); the trailing motes are off
+	-- on the low preset (the trail itself still shows)
+	othersRange = { low = 200, medium = 350, high = 500 },
+	motes = { low = false, medium = true, high = true },
 	art = {
 		ring = { mote = "shock", trail = "neon" },
 		sparks = { mote = "spark", trail = "sparkle" },

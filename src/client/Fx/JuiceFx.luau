@@ -414,7 +414,7 @@ local function levelBadge(_at: Vector3?, data: { [string]: any }?): Frame
 	-- the next unlock: a dark silhouette that lights up
 	local nextAt, unlock = nil, nil
 	for L = lvl + 1, math.min(lvl + 20, Config.Stats.levelCap) do
-		local text = Progress.unlockAt(Config, L)
+		local text = Progress.unlockAt(Config, L, data and data.story) -- (polish pass 25 #1) the Journal from Toasts
 		if text then
 			nextAt, unlock = L, text
 			break

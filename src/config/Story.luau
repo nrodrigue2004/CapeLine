@@ -7924,6 +7924,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Surf Contest: Wipeout Wade (Coast district chain, 2026-11-26)
+			wade = {
+				name = "WIPEOUT WADE",
+				color = { 255, 150, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 90, 40, 10 },
+					skin = { 225, 170, 120 },
+					hair = { 240, 200, 80 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -8353,10 +8367,12 @@ return {
 					hero = "Level up! You've got room for another power. Tap POWERS!",
 					villain = "Level up. Room for one more power. Tap POWERS.",
 				},
+				-- (2026-11-26, Lane B: the rank line now waits until the hero can pay for the rank, the missions lane's
+				-- pass 25, so it may play well after the level-up: it says you can afford it, not "Level up!")
 				powerRank = {
 					who = "patch",
-					hero = "Level up! New move training is open in POWERS. Go faster, hero!",
-					villain = "Level up. New move training in POWERS. Faster getaways!",
+					hero = "You can afford new move training now! Open POWERS and go faster, hero!",
+					villain = "You've got the Credits for move training. Open POWERS. Faster getaways!",
 				},
 				-- lore step 9: the rare Your double world event starts on this hero (it skips the gap; GuidePlan.URGENT)
 				double = {
@@ -9681,6 +9697,7 @@ return {
 			["Maze Master"] = 73, -- side quest chain: The Corn Maze (Farmland, 2026-11-26)
 			["Grand Marshal"] = 74, -- side quest chain: The Big Parade (Downtown, 2026-11-26)
 			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
+			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

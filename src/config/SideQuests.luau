@@ -893,6 +893,17 @@ return {
 			height = { 16, 60 },
 			away = { pad = 60, door = 120, site = 120 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a seventh Coast chain): Zephyr Point Pier, the north-east shore's
+		-- pier where the big waves break and Lani runs her surf school and the yearly surf contest. Far from the
+		-- other six piers. Its id sorts after every older site, so no older pick moves.
+		ZoneZephyrPoint = {
+			name = "ZEPHYR POINT PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { 1500, -2350 }, -- the north-east shore, far from the other six piers
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2550,6 +2561,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Sinister", -- Roblox catalog face
 					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Surf Contest's finale (Lane B, 2026-11-26): Wipeout Wade, the sore-loser champion, in a sun-faded
+		-- orange wetsuit jacket covered in old contest patches, a cracked gold trophy crest and a snapped surfboard
+		-- strapped to his back. Over the Grappler's frame (a big bully who barges through), on the Juggernaut path.
+		Wade = {
+			name = "Wipeout Wade",
+			title = "The Sore Loser",
+			creature = false,
+			robot = true,
+			path = "Juggernaut",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 140, 90 },
+				eye = { 255, 200, 80 },
+				suit = { 230, 120, 40 },
+				trim = { 40, 160, 200 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hair = 4, -- gold
+				colors = { 3, 8, 4 }, -- orange, teal, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Meanie", -- Roblox catalog face
+					hair = "Blonde Spiked Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4949,6 +4995,41 @@ return {
 					feet = "Armored Boots",
 					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
 					visage = "Happy D", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Lani = {
+			name = "LANI THE SURF COACH",
+			anchor = "site",
+			site = "ZoneZephyrPoint",
+			color = { 60, 190, 210 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The contest needs a real hero. Come back when the coast knows your name!",
+				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
+			},
+			portrait = {
+				bg = { 20, 80, 100 },
+				skin = { 160, 110, 75 },
+				hair = { 25, 20, 20 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 4,
+				hair = 22, -- black
+				colors = { 8, 4, 18 }, -- teal, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -18438,6 +18519,229 @@ return {
 							who = "marionette",
 							hero = "That theatre should be MINE! Every puppet, every seat! Now dance for me, hero!",
 							villain = "My plans, my factory, my theatre! I'll tie you up in your own strings!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a seventh Coast chain): The Surf Contest. Lani coaches the kids'
+		-- surf school at Zephyr Point and runs the coast's yearly surf contest, and this year boards snap, buoys
+		-- drift and a rip current drags the swimmers out. The twist lands at step 4: it is Wipeout Wade, the
+		-- ten-time champion who lost last year to one of Lani's kids, rigging the water so nobody can beat him.
+		-- The Vigil keep the surfers safe and the contest fair; the Dread Syndicate rob his beach house of the
+		-- sponsors' prize purse and sell his rigging plans. Both face Wipeout Wade at the end of the pier.
+		{
+			id = "SurfContest",
+			bit = 66,
+			name = "The Surf Contest",
+			layer = "district",
+			district = "Coast",
+			giver = "Lani",
+			site = "ZoneZephyrPoint",
+			unlock = { story = 2, level = 18 }, -- after Act 1's Safehouse, near the coast's level floor
+			villain = { name = "WIPEOUT WADE", title = "THE SORE LOSER" },
+			reward = { share = 3, title = "Wave Rider" },
+			blurb = {
+				hero = "Boards snap and a rip current drags swimmers out: someone is rigging the surf contest.",
+				villain = "A sore-loser champion is rigging the surf contest, and his beach house is full of prizes.",
+			},
+			lines = {
+				offer = {
+					hero = "My surf kids trained all year for this contest, and the sea itself is turning on them. Help?",
+					villain = "Somebody's rigging my contest, and I bet he's rich. Want to see who it is?",
+				},
+				resume = {
+					hero = "The waves are still wild. Let's go.",
+					villain = "His robots are back in the water. Let's go.",
+				},
+				done = {
+					hero = "A fair contest, and my kids rode every wave! You've got a free surf lesson for life.",
+					villain = "His prize purse is gone and his plans are sold. Now stay off my beach, okay?",
+				},
+			},
+			steps = {
+				-- 1. Lani at the pier
+				{
+					hero = { kind = "talk", text = "Meet Lani at Zephyr Point Pier" },
+					villain = { kind = "talk", text = "Get Lani's tip at Zephyr Point Pier" },
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "Lani",
+							hero = "Snapped boards, drifting buoys and a rip current that wasn't here yesterday. It's not the sea.",
+							villain = "Every accident hits the surfers who could win. Only one guy gains from that.",
+						},
+						{
+							who = "patch",
+							hero = "Robots under the pier are sawing through the contest boards! Scrap them!",
+							villain = "Their robots stashed tool cases under the pier. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The board saws / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots sawing the surfboards",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three tool cases under the pier",
+					},
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "wade",
+							text = "Ten trophies on my shelf. Nobody takes the eleventh. Nobody!",
+						},
+					},
+				},
+				-- 3. The rip current / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a surfer out of the rip current",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the wave plans",
+					},
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "Lani",
+							hero = "Mika's caught in the rip and it's pulling him past the rocks! Get him out!",
+							villain = "That bot carries plans for the rip current. Catch it and we'll see who drew them.",
+						},
+					},
+				},
+				-- 4. The twist: Wipeout Wade
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three rigged contest buoys",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the wave plans to a rival surf shop",
+					},
+					at = "ZoneZephyrPoint",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The buoys hide wave pumps stamped with Wade's surf brand! He lost last year to Lani's kid!",
+							villain = "The shop owner knows that handwriting. It's Wipeout Wade! He lost last year to a kid!",
+						},
+						{
+							who = "Lani",
+							hero = "He'd put kids in a rip current over a trophy? Then he can watch them win it fair.",
+							villain = "Wade! Then his beach house is stuffed with the sponsors' prize purse. Help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the heat / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the shore while the final heat paddles out",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits his house",
+					},
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "wade",
+							hero = "The final heat's still on? Robots, wreck every board on that beach!",
+							villain = "My beach house! My prize purse! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The jellyfish drones / the rigging plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the drones zapping the surfers",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three wave pump plans",
+					},
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "patch",
+							hero = "Jellyfish drones are buzzing the final heat! Scrap them before a surfer wipes out!",
+							villain = "His wave pump plans, three rolls, stashed along the beach. Grab them all.",
+						},
+					},
+				},
+				-- 7. The judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the contest judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival surf shop",
+					},
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges threw him out. But Wade's at the end of the pier himself, and he's furious.",
+							villain = "The shop paid. Wade's at the end of the pier himself, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Wipeout Wade on the pier
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Wade",
+						hpMult = 20,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Wipeout Wade and save the contest",
+						villainText = "Topple Wipeout Wade and keep the prize",
+					},
+					villain = "same",
+					at = "ZoneZephyrPoint",
+					lines = {
+						{
+							who = "wade",
+							hero = "That trophy is MINE! Every wave, every year! Time you took a wipeout, hero!",
+							villain = "My prize, my plans, my beach! You're about to wipe out, thief!",
 						},
 					},
 				},

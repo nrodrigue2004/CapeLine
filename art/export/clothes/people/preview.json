@@ -1859,6 +1859,34 @@
     25
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Lani",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    25,
+    20,
+    20
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Wade",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    240,
+    200,
+    80
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
