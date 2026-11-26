@@ -7,11 +7,15 @@
 -- * A weapon look travels as a 12-byte buffer: id, style, finish, main, trim, glow, glow strength, flags
 --   (bit 0 the emblem shows), trail, 3 reserved.
 -- * Mastery: points from hits and defeats; X, C and V unlock at 25, 75 and 150 mastery (a level is
---   Config.Weapons.mastery.perLevel points), the Mastered glow at 300.
+--   Config.Weapons.mastery.perLevel points, past V tail.perLevel: polish pass 28), the Mastered glow at 300.
 
 local ProfileSchema = if script
 	then require(script.Parent.ProfileSchema)
 	else (require :: any)("./ProfileSchema")
+
+local AbilityRules = if script
+	then require(script.Parent.AbilityRules)
+	else (require :: any)("./AbilityRules")
 
 local Bits = ProfileSchema.Bits
 local FIELDS = ProfileSchema.WEAPON_FIELDS
@@ -234,9 +238,14 @@ function WeaponRules.decodeLook(b: buffer): WeaponLook?
 end
 
 -- Mastery level from points (0 to max)
+-- (polish pass 28: the levels past V cost Config.Weapons.mastery.tail.perLevel each, AbilityRules.masteryLevel)
 function WeaponRules.masteryLevel(Config: any, points: number): number
-	local M = Config.Weapons.mastery
-	return math.min(M.max, math.floor(points / M.perLevel))
+	return AbilityRules.masteryLevel(Config, points)
+end
+
+-- The points Mastery `level` needs
+function WeaponRules.masteryPoints(Config: any, level: number): number
+	return AbilityRules.masteryPoints(Config, level)
 end
 
 -- Is skill key ("Z", "X", "C", "V") open at this many mastery points?
@@ -258,7 +267,7 @@ end
 function WeaponRules.addMastery(Config: any, profile: any, id: number, points: number): (number, { string })
 	local st = WeaponRules.state(profile, id)
 	local before = WeaponRules.masteryLevel(Config, st.mastery)
-	local cap = Config.Weapons.mastery.max * Config.Weapons.mastery.perLevel
+	local cap = AbilityRules.masteryPoints(Config, Config.Weapons.mastery.max)
 	st.mastery = math.min(cap, st.mastery + math.max(0, points))
 	store(profile, id, st)
 	local after = WeaponRules.masteryLevel(Config, st.mastery)
@@ -297,6 +306,23 @@ function WeaponRules.kit(Config: any, loadout: any, held: string?, weaponId: num
 		end
 	end
 	return { basic = l.basic, skills = l.skills or {}, super = l.super, locked = {}, weapon = false }
+end
+
+-- (polish pass 28) A swap between the power and the weapon: the basic that comes to hand (`to`) is ready no sooner
+-- than the one put away (`from`) would have been, so swapping between every M1 never fires both basics at their own
+-- full rates. book: a Cooldowns book (readyAt, length). Returns the seconds `to` now waits.
+function WeaponRules.swapBasic(book: any, from: string?, to: string?, now: number): number
+	if not from or not to or from == to then
+		return 0
+	end
+	local fromAt = book.readyAt[from]
+	local toAt = book.readyAt[to]
+	if fromAt and fromAt > now and (not toAt or toAt < fromAt) then
+		book.readyAt[to] = fromAt
+		book.length[to] = math.max(book.length[to] or 0, fromAt - now)
+	end
+	local at = book.readyAt[to]
+	return if at and at > now then at - now else 0
 end
 
 -- Which slot an ability is in this kit ("basic", "skill", "super"), or nil (not in it, or still locked)

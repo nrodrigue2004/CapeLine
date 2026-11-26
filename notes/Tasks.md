@@ -4392,3 +4392,45 @@ Polish pass 25 (2026-11-26, the first 30 minutes and early progression: newly op
 - [ ] 2711. Escort and Getaway run contracts: the truck rolls at a brisk walk beside you (600 studs in about 45 s plus the ambushes); its wheels and sway look right at the new speed.
 - [ ] 2712. A new hero who goes straight from one mission into the next: the POWERS and Contract Board lines still play once out of the pocket.
 - [ ] 2713. Phone: the loadout fill in 2702 and the incidents in 2704-2706 work with touch only.
+
+## Polish pass 27
+
+Polish pass 27 (2026-11-26, the robots' AI and how fights read: tells for the hook and net, longer sweep and lunge, markers that end with their wind-up, aggro and threat with several heroes, the leash, holes and rubble, line of sight, knockback weight; notes/Polish Pass.md "Twenty-seventh pass"):
+
+- [ ] 2800. A Grappler 15-40 studs off: its arm comes back, its eyes go red and you hear the whine about half a second before the hook flies; stun it (or hit it hard) in that moment and no hook comes.
+- [ ] 2801. Fly near an Interceptor: a glint and red eyes about half a second before each net; a real hit in that moment cuts the net.
+- [ ] 2802. Phone: stand in front of a Warden and a Shield Bearer; when the red arc shows, step back out of it in time (about a quarter second to spare).
+- [ ] 2803. Phone: a Sneak Bot's lunge lane shows; sidestep out of the lane in time.
+- [ ] 2804. Stun or throw a Brute Bot while its slam ring is filling: the ring fades at once (no ring running out with no slam).
+- [ ] 2805. Phone (low preset) at 40-60 studs: a Brute Bot's slam ring and a Warden's sweep arc read clearly (bright edge) in daylight and at night.
+- [ ] 2806. Two heroes: a Brute Bot on hero A turns to hero B within about 2 s when B hits it hard and A does not; a Bruiser (Stand Firm) hitting it keeps it on the Bruiser.
+- [ ] 2807. One sweep through an idle pack of 10 robots: at most 6 come at you, the rest circle at the edge and step in as places free up.
+- [ ] 2808. Draw an incident's Brute Bot 250+ studs away and stop hitting it: it lets go and walks back to its site at its own speed, still hurt; hit it on the way and it turns to fight.
+- [ ] 2809. A mission robot the failsafe brings back beside the party stays in the fight (it never walks back to where it first came down).
+- [ ] 2810. Dig a deep crater hole and stand in it: robots on foot walk down into the hole and hit you, and walk back out after you leave.
+- [ ] 2811. Collapse a building and stand on its rubble: robots on foot walk up the heap to you (no pacing round its edge).
+- [ ] 2812. A Sniper with a building between you: no laser through the building; it aims once you step into the open.
+- [ ] 2813. Stand behind a wall or a building corner next to a Brute Bot's slam ring: the slam does not hit you through it.
+- [ ] 2814. The same strike on a Swarmer, a Burglar Bot and a Brute Bot: the Brute Bot flies clearly shorter and heavier, the Swarmer farther.
+- [ ] 2815. An incident by tall buildings and a rooftop incident: its robots on foot come down on the site's own floor (never on a roof the ring crossed, never on the street under a rooftop site).
+- [ ] 2816. Dev panel: three Mimics near two heroes: they spring on both heroes, not all on one.
+- [ ] 2817. 30 players (LoadBots) in a big fight: PerfMonitor's enemies time no higher than before the pass.
+## Polish pass 28
+
+Polish pass 28 (2026-11-26, weapons end to end: Mastery only from real fights, weapon counters and fields earn it, swapping between the power and the weapon, ranged aim on phones, five weapons brought inside their family, levels past V cost 160 Mastery points; notes/Polish Pass.md "Twenty-eighth pass"). Note each weapon's Mastery level before and after (WeaponRack or the POWERS screen).
+
+- [ ] 2850. HQ: hold the weapon and M1 the training dummies for a minute, then start and beat the boss sim with weapon moves. The weapon's Mastery does not move. The Hall's dummies the same.
+- [ ] 2851. Weapon held at an incident with a breakable prop (a crate, a relay, the tram): break it with weapon moves; no Mastery from the prop. Beat the incident's robots: Mastery rises as before (hits and kills).
+- [ ] 2852. A world boss with the weapon held: hitting its body, weak points and objectives raises Mastery; breaking a weak point pays no extra kill.
+- [ ] 2853. Flagged PvP with a second player: weapon hits and a PvP win raise no Mastery. A Mirror Double copy popped with the weapon the same.
+- [ ] 2854. Martial Arts Z (Counter Stance), Katana X (Sheathe Counter), Sai Z (Catch): counter a robot's swing; the counter hit raises Mastery.
+- [ ] 2855. Twin Blasters V (Bullet Storm), Trick Cards V (Card Storm), War Fan's Typhoon on a robot squad: Mastery rises while the field ticks (about one point a second per robot inside).
+- [ ] 2856. Hold M1 and tap 1 and 2 between swings as fast as possible for 10 s: the hero's basic rate is no faster than one set's (no double fire), every swap shows on the HUD and the buttons always match what is in hand (no M1 that swings on the device and does nothing).
+- [ ] 2857. Mash 1 and 2 (and on a pad L3, on a phone the swap button) about ten times a second for 5 s, then stop: the hero ends holding what the last press asked for, the server agrees (M1 lands hits), no stuck set.
+- [ ] 2858. Start a wind-up weapon move (Greatsword's Charged Overhead, Blaster Rifle's Charged Shot) and press 1 during it: the strike lands with the weapon in hand, then the power comes to hand. The same the other way with a power wind-up and 2.
+- [ ] 2859. Die (or Give Up) holding the weapon: the new body holds the power, the HUD shows the power's buttons, M1 casts the power's basic at once.
+- [ ] 2860. Phone: with the Blaster Rifle aim near a robot 70-80 studs away (Rifle Shot, 80) and fire; it auto-aims and hits. A robot 30 degrees off the crosshair at that range is not picked; a near robot still is as before.
+- [ ] 2861. Phone: Railshot (120) and Arm Cannon's Mega Beam (100) at a far robot: the aim preview and the hit reach it.
+- [ ] 2862. Mace, Sword, Sword and Shield, Nunchucks and Twin Blasters: their M1 strings feel as before (only the numbers moved: the Mace hits a little harder, the others a little softer); damage numbers on a level 15 Burglar Bot about Mace +17%, Sword -13%, Sword and Shield -7%, Nunchucks -10%, Twin Blasters -16%.
+- [ ] 2863. A new hero's first weapon (Bare Fists) used in the first story missions and incidents: X opens within about 5 minutes of fighting with it, C within about 15.
+- [ ] 2864. A weapon at Mastery 150 (a playtest save, or fought up to it): the next level takes 160 points (about 4x the levels before), the POWERS screen and Weapon Rack show the right level and the bar fills at that pace; at 220 the last swing trail opens; a playtest save with 12,000 points reads level 187, not 300.

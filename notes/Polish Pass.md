@@ -1527,3 +1527,192 @@ new `story` argument) so the level-up toast and "NEXT LV" never name a mission o
 "safehouse" reason could read as a swap (a newly opened slot now fills anywhere); the move training line can now play
 later than its level-up, and its text starts "Level up!" (a "you can afford move training" line would fit); pass 24's
 PvpHud "cap" line is still open.
+
+## Twenty-seventh pass (2026-11-26)
+
+Why: the robots' AI and how fights with them feel and read: the 9 humanoid AIs in Shared.EnemySim, sea robots and
+torpedoes, EnemyService, EnemyRenderer, RobotDamage and Config.Enemies. Telegraphs (long enough, readable on a phone,
+shown for ranged and area attacks), aggro and target picking with several heroes (tanks and taunts), robots stuck on
+rubble, roofs and holes, leashing, spawning, knockback weight, ranged robots through walls, robot damage on pass 23's
+curve, server cost with 30 players. No new feature, save version or title bit (ProfileSchema untouched). Tests in
+`tests/polish_pass27_test.luau` (`ONLY="Polish pass 27"`, prints the tables). Studio checks 2800-2817.
+
+The telegraph table (#0a): every big robot move's wind-up against what a phone player needs to see it and step out
+(Config.Enemies.telegraph: 0.45 s to see and press, then out of the blow's reach at a run of 20, 24 swimming). Spare is
+wind-up minus need; every row is now 0 or more.
+
+| Robot | Move | Wind-up before | Wind-up now | Need | Spare before | Spare now |
+|---|---|---|---|---|---|---|
+| Sneak Bot | lunge | 0.65 | 0.75 | 0.73 | -0.08 | 0.02 |
+| Warden (NullSentinel) | sweep | 0.60 | 0.70 | 0.68 | -0.08 | 0.02 |
+| Interceptor | net | no tell | 0.66 | 0.65 | -0.09 | 0.01 |
+| Grappler | hook | no tell | 0.66 | 0.62 | -0.07 | 0.03 |
+| Brute Bot | slam | 0.80 | 0.80 | 0.73 | 0.07 | 0.07 |
+| Shield Bearer | sweep | 0.70 | 0.70 | 0.65 | 0.05 | 0.05 |
+| Anchor | slam | 0.90 | 0.90 | 0.76 | 0.14 | 0.14 |
+| Sniper | aim | 1.25 | 1.25 | 0.45 | 0.80 | 0.80 |
+| Bomber | grenade | 1.10 | 1.10 | 0.80 | 0.30 | 0.30 |
+| Radiant | dive | 1.10 | 1.10 | 1.00 | 0.10 | 0.10 |
+| Bulwark | slam / charge | 0.80 / 0.90 | same | 0.80 | 0.00 / 0.10 | same |
+| Skylance, Redline | aim | 0.55 | 0.55 | 0.45 | 0.10 | 0.10 |
+| Bramblebeast, Captain Brine | slam / charge | 0.80 / 0.90 | same | 0.80 | 0.00 / 0.10 | same |
+| Headmaster Halo, Masque-a-Rade | dive | 1.20 | 1.20 | 1.00 | 0.20 | 0.20 |
+| Wind-Up Giant | slam / charge | 0.90 / 1.10 | same | 0.80 | 0.10 / 0.30 | same |
+| Harvest King | grenade | 1.00 | 1.00 | 0.85 | 0.15 | 0.15 |
+
+(The net and hook rows count the 0.5 and 0.55 s tell plus the flight time to a hero 10 studs out.)
+
+The damage table (#0b, checked and kept): one robot on a hero at levels 1, 15 and 40, seconds to down the frailest to
+the toughest archetype (Formulas.health with the class healthMult on the typical hero, Sim.gear; packs counted whole).
+Every kind stays within 0.6-1.6 of its level 1 time, so pass 23's toughness curve holds on the damage side too; robot
+damage is unchanged.
+
+| Robot | L1 s | L15 s | L40 s |
+|---|---|---|---|
+| Spark Drone | 61-87 | 46-66 | 51-72 |
+| Burglar Bot | 63-90 | 48-68 | 53-75 |
+| Sneak Bot | 69-98 | 53-75 | 58-82 |
+| Brute Bot | 84-120 | 64-91 | 70-100 |
+| Turret | 51-72 | 39-55 | 42-60 |
+| Warden | 75-106 | 57-81 | 62-88 |
+| Diver | 71-100 | 54-76 | 59-83 |
+| Torpedo Sentry | 92-131 | 70-100 | 77-109 |
+| Shield Bearer | 105-149 | 80-114 | 88-124 |
+| Captain | 54-77 | 41-58 | 45-64 |
+| Sniper | 84-120 | 64-91 | 70-100 |
+| Bomber | 41-58 | 31-44 | 34-48 |
+| Medic Unit | 168-239 | 128-182 | 140-199 |
+| Swarmer (pack) | 30-43 | 23-32 | 25-36 |
+| Mimic | 70-100 | 53-76 | 58-83 |
+| Interceptor | 48-68 | 36-52 | 40-57 |
+| Grappler | 56-80 | 43-61 | 47-66 |
+| Wind-Up Toy (pack) | 181-257 | 138-195 | 151-214 |
+| Salt Dog | 120-171 | 91-130 | 100-142 |
+
+The spread table (#0c): six robots coming at three heroes 30 studs apart, from the middle and from two sides, who they
+are on after 8 s. Every kind spreads over at least two heroes and never more than 4 on one. Before, six Mimics sprang
+on one hero (stalking Mimics were not counted), and one sweep through an idle pack drew every robot hit onto one hero.
+
+| Kind | From the middle | From the left | From the far side |
+|---|---|---|---|
+| Sneak Bot | 2 / 2 / 2 | 3 / 1 / 2 | 1 / 1 / 4 |
+| Brute Bot | 2 / 2 / 2 | 3 / 1 / 2 | 1 / 2 / 3 |
+| Warden | 2 / 2 / 2 | 3 / 1 / 2 | 2 / 1 / 3 |
+| Grappler | 2 / 2 / 2 | 3 / 1 / 2 | 2 / 1 / 3 |
+| Mimic | 2 / 2 / 2 (was 6 / 0 / 0) | 3 / 1 / 2 | 1 / 1 / 4 |
+
+Server cost: 90 robots round 30 heroes run 0.37 ms a 20 Hz step in Lune (#14), with the closure, row and table
+allocations below gone from the hot path.
+
+| # | Fix |
+|---|---|
+| 1 | Every robot keeps the fading threat tally bosses had and turns to a hero hurting it 1.5x more than its target and 6% of its health in the window (Config.Enemies.caps.hitTurn), never mid wind-up, past the 6-on-one cap or off a taunt (EnemySim.hitTurn) |
+| 2 | A hit on a robot with no target draws it only while that hero has under 6 robots on it; past the cap it waits its turn |
+| 3 | A taunt leaves its hero 1.25x the top threat (caps.tauntHold, EnemySim.tauntThreat), so the robot stays on the tank after the taunt ends |
+| 4 | The leash: 220+ studs from home, not hurt for 5 s, it lets go and walks home (no refill), turning to fight on any hit or taunt; twins and bosses never leash (caps.leash, EnemySim.leashes) |
+| 5 | A robot EnemyService.place puts somewhere (mission failsafe, a throw's landing) takes that as home (no walk back to the first spawn) |
+| 6 | The Grappler's hook gets a 0.55 s tell (arm back, red eyes, TELL on its hero) and fires at where its hero is then; a stun, throw or real hit cuts it |
+| 7 | The Interceptor's net gets a 0.5 s tell; a stun or real hit cuts it |
+| 8 | The Warden's sweep 0.6 > 0.7 s |
+| 9 | The Sneak Bot's lunge 0.65 > 0.75 s |
+| 10 | A robot's floor marker fades the moment its wind-up is cut (CombatFx.warn live check on the windup flag; no ring running out with no blow) |
+| 11 | The floor marker reads on a phone: Neon edge, outline 0.3, fill 0.35, arc lines 0.6 (Config.Fx.robots.warn) |
+| 12 | A Sniper starts its laser only along a clear line (EnemySim.lineClear, every stud, at most 48 looks) |
+| 13 | A slam, sweep, shockwave or dive lands only on a hero with a clear line from the robot (or the dive's lock point): no hits round buildings or through walls |
+| 14 | Knockback by build (Config.Enemies.knockWeight, KnockRules.plan opts.weight): Brute Bot and Grappler 0.75, titans 0.6, Swarmers 1.2; mini bosses keep their own rule |
+| 15 | Robots on foot read real ground holes (SlabRules.robotFloor, CraterService.holeFloor, EnemyService.useHoles): they follow a hero down a 2-a-stud slope and back out |
+| 16 | A collapsed building's rubble slopes up 2 studs a stud from its edge in the robots' heights (Destruction.rubble.slope): walking robots climb the heap |
+| 17 | A site squad's walking robots come down within 2.5 studs of the site's floor (SiteKit floorSpot, Config.Enemies.spawnStep): never on a roof the ring crossed or the street under a rooftop site |
+| 18 | A stalking (disguised) Mimic counts in the attacker tally, so Mimic packs spread |
+| 19 | Perf: the Interceptor's airborne closure (made every think of every robot), a new threat row every hit, a table every dash and dodge, and BlockService's candidate rows (now EnemyService.robots with a kept seen set) are gone |
+
+Checked and kept: robot damage at levels 1, 15 and 40 (table above); torpedoes already turn at a capped rate and end
+on the ground, a wall or the surface; sea robots stay in the water; site and mission spawns already keep
+Config.Story.spawnClear from heroes; the 6-on-one cap and its wait ring hold with the new turns; the flinch weights.
+
+For Lane B: none needed (no HUD text, toast or sound change; the hook and net reuse the existing TELL whine).
+For pass 25's files: none touched.
+## Twenty-eighth pass (2026-11-26)
+
+Why: weapons end to end, how they play and progress: the 40 weapons (M1 strings, Z X C V, holds, families, the
+exotics), Mastery (perHit 1, perKill 20, 40 points a level, X at 25, C at 75, V at 150, max 300), weapon ranks in
+POWERS, switching between the power (key 1) and the weapon (key 2), WeaponKit's holds, swing trails, and every weapon
+move's feel and its touch and pad path. No new feature, save version or title bit (ProfileSchema untouched). Tests in
+`tests/polish_pass28_test.luau` (`ONLY="Polish pass 28"`, `PACE_REPORT=1` prints the tables). Studio checks 2850-2864.
+
+The Mastery pace (#0): minutes of play to open X, C and V and to reach max, for the free Bare Fists, the 800-Credit
+Sword and Blaster Pistol, from the kit's real hits (tests/balance_sim.luau Sim.fight: M1 swings and the open moves on a
+Burglar Bot of the hero's level, 80% landed, 1 s to the next robot), each robot paying its hits and the kill, the
+hero fighting half of each minute with the weapon held (a player mixing power and weapon takes about twice as long).
+X, C and V are unchanged; past V the levels cost more (#16), so "before" differs only at max and at the dummies (#1).
+
+| Level | Weapon | Robot (time, hits) | Points a minute | X | C | V | Max before | Max after |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Bare Fists | 3.5 s, 8 | 187 | 5.4 | 14.1 | 26.1 | 42.6 | 92.2 |
+| 1 | Sword | 3.7 s, 8 | 179 | 5.6 | 14.8 | 26.8 | 43.3 | 92.9 |
+| 1 | Blaster Pistol | 3.8 s, 9 | 181 | 5.5 | 15.4 | 29.2 | 51.8 | 119.7 |
+| 15 | Bare Fists | 0.5 s, 2 | 440 | 2.3 | 5.8 | 11.0 | 21.5 | 52.9 |
+| 15 | Sword | 0.7 s, 2 | 388 | 2.6 | 7.4 | 14.2 | 24.7 | 56.1 |
+| 15 | Blaster Pistol | 0.5 s, 1 | 420 | 2.4 | 8.1 | 15.0 | 28.6 | 69.5 |
+| 40 | Bare Fists | 1.0 s, 3 | 345 | 2.9 | 7.4 | 14.3 | 27.9 | 68.8 |
+| 40 | Sword | 1.2 s, 3 | 314 | 3.2 | 8.0 | 14.9 | 25.3 | 56.8 |
+| 40 | Blaster Pistol | 1.0 s, 2 | 330 | 3.0 | 8.8 | 18.8 | 41.4 | 109.2 |
+
+Max was 21-29 minutes of fighting at levels 15 and 40 (about 45-60 minutes for a player mixing power and weapon): the
+Mastered glow and the last trail inside one evening. #16 makes the levels past V cost 160 points (4x): max is now
+53-120 minutes held, two to four sessions for a mixed player, and X, C and V open exactly as before.
+
+Before: the same pace in a fight, plus the HQ and Hall dummies, the HQ boss sim and incidents' breakable props paying
+every hit (the Sword's M1 on one dummy: 120 points a minute, X in 8.3 minutes, max in 100, faster along the row);
+after: those pay nothing. The pace reads well: the first new move inside the first session at every level, V inside
+half an hour of fighting with it, max a multi-session goal (#16). The swing trails (Mastery 5, 40, 90, 150,
+220) come on the way. Kills carry most of the points (20 of 22-26 a robot), so the pace follows robots' health, which
+pass 23 put on one curve: about the same minutes at levels 15 and 40.
+
+Inside the families (#10; each weapon's damage, the geometric mean of single and crowd, over its family's median;
+pass 14's whole-game band still holds):
+
+| Weapon | Family | Before (5 / 15 / 25 / 40) | After (5 / 40) |
+|---|---|---|---|
+| Mace | one-handed | 0.81 / 0.82 / 0.81 / 0.81 | 0.91 / 0.90 |
+| Sword | one-handed | 1.15 / 1.16 / 1.16 / 1.15 (1.20-1.22 of every earned weapon) | 1.08 / 1.09 |
+| Sword and Shield | shield | 1.12 / 1.13 / 1.13 / 1.13 (as tough as Round Shield) | 1.08 / 1.09 |
+| Nunchucks | dual | 1.15 / 1.16 / 1.14 / 1.07 | 1.10 / 1.04 |
+| Twin Blasters | ranged | 1.16 / 1.18 / 1.18 / 1.18 | 1.07 / 1.11 |
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Weapon Mastery came from every hit on anything: HQ and Hall training dummies, the HQ boss sim, incidents' breakable props, Studio dummies, flagged players and Mirror Double copies. Mashing M1 at the HQ opened every move and the Mastered glow with nothing fought. | `CombatService.masteryCand`: EnemySim robots and the boss fights' targets (BossService marks them `fight`) only; hitArea returns the Mastery count beside the hit count and gainFor takes it (casts, areas, channels). | #1 |
+| 2 | Breaking a prop or beating the HQ boss sim paid a kill's 20 Mastery. | WeaponService pays perKill for robots only (not `e.target`). | #2 |
+| 3 | Swapping between every M1 fired the power's basic and the weapon's M1 each at its own full rate (about 1.9x one basic). | The basic that comes to hand waits out what is left of the one put away (`WeaponRules.swapBasic`, server and device). | #3 |
+| 4 | Mashing 1 and 2 (or L3, or the swap button) past WeaponHold's rate (6 a second) dropped a swap on the server while the device had flipped: the device kept the other set's buttons (M1 swung on the device, the server refused it) until the next swap. | `Config.Weapons.swap.gap` (0.25 s): the device swaps at most once a gap and queues a press inside it. | #4 |
+| 5 | A swap during a wind-up (Charged Overhead, Charged Shot, Valor Strike, a power's) let the strike land with the other set in hand, the weapon hidden, its pose held. | A swap pressed through a wind-up waits for it to land, on the server (CombatService.after) and the device. | #5 |
+| 6 | A new body: HeroState went out just before Spawned set the power held, so a hero who died holding the weapon came back with the weapon's buttons on a hero holding the power. | WeaponService re-sends HeroState when the held set changed; the device holds the power on CharacterAdded. | #6 |
+| 7 | On a phone a cast auto-aimed only 60 studs out: the ranged weapons' shots and beams (65-120: Rifle Shot 80, Railshot 120, Mega Beam 100) found no robot past 60 where a mouse's 6 degrees reached it. | Touch auto-aim follows the cast's range up to `Config.Move.touch.autoAimFar` (120), past 60 inside `autoAimFarAngle` (12 degrees). | #7 |
+| 8 | A weapon's counter (Martial Arts' Counter Stance, Katana's Sheathe Counter, Sai's Catch) landed its riposte with no Mastery. | The riposte of a weapon row earns a Mastery hit. | #8 |
+| 9 | A weapon's field (Bullet Storm, Card Storm, Typhoon, Cat's Cradle, the Orb Scepter's wisp) ticked with no Mastery for its whole time. | One hit a second per robot inside, like a channel. | #9 |
+| 10 | Mace the weakest one-handed weapon by far (0.81 of the family, its health no better than the Baton's). | Mace Combo 0.7 -> 0.82 (hits 0.82/0.82/0.95/1.45), Spin Smash 0.45 -> 0.55. | #10 |
+| 11 | The 800-Credit Sword 1.15-1.16 of the one-handed median and 1.20-1.22 of every earned weapon. | Sword Combo 0.6 -> 0.52 (0.52/0.52/0.62/0.95). | #10 |
+| 12 | Sword and Shield 1.12-1.13 of the shields while as tough as Round Shield (Round Shield had no edge). | Slash and Bash 0.6 -> 0.56 (0.56/0.56/0.65/0.98). | #10 |
+| 13 | Nunchucks 1.14-1.16 of the dual weapons. | Chuck Chain 0.42 -> 0.38 (0.38/0.38/0.46/0.76). | #10 |
+| 14 | Twin Blasters 1.16-1.18 of the ranged weapons. | Twin Shots 0.45 -> 0.38, Bullet Storm 0.55 -> 0.5 a tick. | #10 |
+| 15 | Nothing pinned each weapon move's feel and inputs. | A table test: every one of the 200 moves has a cooldown, its own look (weaponSigs), its weapon's cast and hit sounds, a knock kind on every damaging hit, a time on every lasting status, a Mastery gate on Z X C V, and every action a touch route. | #15 |
+| 16 | Max Mastery (300) came 21-29 minutes of fighting after V at levels 15 and 40 (40 points a level all the way): the Mastered glow and the last swing trail were a one-evening goal. | `Config.Weapons.mastery.tail` {from 150, perLevel 160}: levels past V cost 160 points (max 30,000 points, was 12,000); X, C, V and the trails at 5, 40, 90 and 150 unchanged, the 220 trail later. One rule (`AbilityRules.masteryLevel` / `masteryPoints`) for WeaponRules, LabRules and LongGoals. | #0 #16 |
+
+Older test changed on purpose: tests/run.luau's weapon test "points cap at max" expects
+`WeaponRules.masteryPoints(Config, 300)` (30,000 points, #16) instead of 300 x 40.
+
+Checked and fine (no change): Mastery's perHit, perKill and the X, C and V levels (above); weapon ranks (rank 1 free when Mastery opens a key, ranks 2 to
+5 at a power's cost, kept through a respec, the PvP rank lift); the combo window (1.0 s, over every M1's cooldown);
+every weapon move's cooldown runs on the server with the same leeway and recast rules as powers; charging (the modest
+charge on aimed skills, no weapon is a charge-up power) and block rules (no casting while blocking) are the powers';
+a held aim, charge, channel or beam drops with a swap (pass 3); the weapon shows only while held and the swing trail
+lights only then; the exotic (Robux) weapons stay at or under the earned median (pass 14's band, rerun); hit stop,
+knockback, sparks and the hit thud come from the shared hit path for every weapon move; citizens are never combat
+targets. Pads' aim assist stays capped at 90 studs (Config.Input.assist, EL 890's light assist): Railshot and Mega
+Beam past it need the crosshair on a pad.
+
+For Lane B: the locked weapon key's note ("Mastery 25 opens X") could show the progress ("Mastery 12/25"); the HUD's
+swap button could show a queued swap during a wind-up (it lands a beat later now).
+For pass 27's files: EnemyService's Target type could declare `fight: boolean?` (BossService sets it; CombatService
+reads it through EnemyService.target).

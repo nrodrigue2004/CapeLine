@@ -38,6 +38,7 @@ local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local Awakening = require(Shared:WaitForChild("Awakening"))
 local ClashRules = require(Shared:WaitForChild("ClashRules"))
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
+local EnemySim = require(Shared:WaitForChild("EnemySim")) -- (polish pass 27) knockWeight
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
@@ -921,6 +922,7 @@ local function applyHit(
 			crit = crit,
 			miniBoss = e.cfg ~= nil and e.cfg.miniBoss == true,
 			knock = own,
+			weight = EnemySim.knockWeight(Config, e.cfg), -- (polish pass 27) heavy robots fly short
 		})
 		local airborne = EnemyService.launching(cand.id)
 		if airborne and not C.feel.launchKinds[plan.kind] then
@@ -988,6 +990,30 @@ mirrorLater = function(hero: any, eff: any, r: any, id: number, coeff: number, f
 	end)
 end
 
+-- (polish pass 28) a hit that earns weapon Mastery: a machine in a real fight (an EnemySim robot, or a world or
+-- mission boss's body, weak point or objective: BossService marks those targets `fight`), never a player, a Mirror
+-- Double copy, a training dummy (HQ, Hall, Studio), the HQ boss sim or an incident's breakable prop. Standing at the
+-- HQ dummies mashing M1 opened every weapon move and the Mastered glow with nothing fought.
+local function masteryCand(c: any): boolean
+	if c.hero or c.copy or c.id <= 0 or c.id > PVP_BASE then
+		return false
+	end
+	local t = EnemyService.target(c.id) :: any
+	return t == nil or t.fight == true
+end
+CombatService.masteryCand = masteryCand
+
+local function masteryCount(list: { any }): number
+	local n = 0
+	for _, c in list do
+		if masteryCand(c) then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- Returns how many it hit, and how many of those earn weapon Mastery (gainFor takes both)
 local function hitArea(
 	hero: any,
 	eff: any,
@@ -996,12 +1022,12 @@ local function hitArea(
 	radius: number,
 	coeff: number,
 	noStatus: boolean?
-): number
+): (number, number)
 	local list = CastPlan.area(center.X, center.Y, center.Z, radius, cands(hero), los)
 	for _, c in list do
 		applyHit(hero, eff, r, c, coeff, true, center, nil, noStatus)
 	end
-	return #list
+	return #list, masteryCount(list)
 end
 
 -- Time (2026-11-21): a frozen moment breaks. Everything the robot stored lands at once (its bank's share, drawn as a
@@ -1571,12 +1597,14 @@ end
 -- Resolve one use
 ---------------------------------------------------------------------------
 
-local function gainFor(hero: any, eff: any, count: number)
+-- real: how many of the hits earn weapon Mastery (masteryCand; hitArea's second return), all of them when not given
+local function gainFor(hero: any, eff: any, count: number, real: number?)
 	if count <= 0 then
 		return
 	end
-	if eff.weapon then
-		CombatService.WeaponHits:Fire(hero, eff.weapon, count) -- Mastery (WeaponService)
+	local mastery = math.min(count, real or count)
+	if eff.weapon and mastery > 0 then
+		CombatService.WeaponHits:Fire(hero, eff.weapon, mastery) -- Mastery (WeaponService)
 	end
 	local kind = if eff.slot == "basic"
 		then "basicHit"
@@ -1904,7 +1932,13 @@ local function resolve(
 	for _, h in plan.hits do
 		applyHit(hero, eff, r, h.c, h.coeff, h.primary, from, knockDir)
 	end
-	gainFor(hero, eff, #plan.hits)
+	local planReal = 0
+	for _, h in plan.hits do
+		if masteryCand(h.c) then
+			planReal += 1
+		end
+	end
+	gainFor(hero, eff, #plan.hits, planReal)
 	if
 		eff.slot == "basic"
 		and not eff.weapon
@@ -2874,6 +2908,11 @@ local function riposte(hero: any, source: any)
 	r.e = target
 	if (target - pos).Magnitude <= 45 then
 		applyHit(hero, eff, r, c, eff.coeff, true, pos)
+		if eff.weapon and masteryCand(c) then
+			-- (polish pass 28) a weapon's counter (Counter Stance, Sheathe Counter, Catch) is a landed hit of it: the
+			-- counter weapons' signature move earned no Mastery
+			CombatService.WeaponHits:Fire(hero, eff.weapon, 1)
+		end
 		-- (polish pass 3, 2026-11-23) the counter cracks the wall or street behind the robot it sends back
 		local back = (target - pos) * Vector3.new(1, 0, 1)
 		local hitAt = if back.Magnitude > 0.1 then target + back.Unit * 3 else target
@@ -3350,15 +3389,19 @@ local function stepChannels(now: number)
 			local reach = (eff.range or 10) * 1.5 + C.reachSlack
 			local r = record(hero, ch.num, ch.seq, K.TICK, origin, Vector3.new(0, 0, -1))
 			local live = {}
+			local real = 0
 			for _, id in ch.ids do
 				local c = candOf(id)
 				if c and (Vector3.new(c.x, c.y, c.z) - origin).Magnitude <= reach then
 					table.insert(live, id)
 					applyHit(hero, eff, r, c, eff.coeff, true, origin)
+					if masteryCand(c) then
+						real += 1
+					end
 				end
 			end
 			if ch.ticksLeft % 4 == 0 then
-				gainFor(hero, eff, #live) -- a channel fills the meter like one skill hit per second
+				gainFor(hero, eff, #live, real) -- a channel fills the meter like one skill hit per second
 			end
 			local held = live[1] and candOf(live[1])
 			if held then
@@ -3491,6 +3534,18 @@ local function stepFields(now: number)
 					freezeBank(hero, eff, f.num, c.id, f.untilT, false)
 					f.banked = f.banked or {}
 					f.banked[c.id] = true
+				end
+			end
+			if eff.weapon and f.coeff > 0 then
+				-- (polish pass 28) a weapon's field (Bullet Storm, Card Storm, Typhoon, Cat's Cradle, the wisp) earns Mastery
+				-- like a channel, one hit a second for each robot inside: its ticks earned none
+				f.masteryT = (f.masteryT or 0) + f.tick
+				if f.masteryT >= 1 then
+					f.masteryT -= 1
+					local n = masteryCount(inside)
+					if n > 0 then
+						CombatService.WeaponHits:Fire(hero, eff.weapon, n)
+					end
 				end
 			end
 			if f.coeff > 0 and not (eff.tickStruct or eff.ringStruct or eff.zapStruct or eff.structAtEnd) then

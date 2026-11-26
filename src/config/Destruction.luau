@@ -114,7 +114,9 @@ return {
 	impactRadius = 300, -- players this close hear about an impact
 	-- the Chunker: each building splits into 10 to 40 chunks (rows of floors, 1 or 2 across each way)
 	chunks = { min = 10, max = 40, floor = 12, fallMin = 4, fallMax = 8, wideAt = 30 },
-	rubble = { min = 6, max = 10, height = 12 },
+	-- (polish pass 27) slope: the heap rises this many studs a stud from the footprint's edge in the robots' heights
+	-- (CityBuilder.heightAt), under the robots' 2.5-stud step, so walking robots climb onto it. NATE TO TUNE
+	rubble = { min = 6, max = 10, height = 12, slope = 2 },
 	-- Red Faction-style structure (nate 2026-11-16, Shared.Structure): storeys of corner pillars, wall panels
 	-- and floor slabs. Hits knock pieces out; a storey whose pillars and walls carry under `support` of
 	-- their weight gives way and everything above comes down; a ground-floor failure is a full collapse.
@@ -233,6 +235,9 @@ return {
 			pins = { spawn = 14, beacon = 14, point = 10 },
 			propMax = 12, -- a street prop (part named prop) this wide or less over a hole is lifted out with it
 			parts = 2400, -- the most hole parts (cut pieces and pits) alive on the server (PerfMonitor)
+			-- (polish pass 27) a walking robot's floor in a hole slopes down this many studs a stud from its edge
+			-- (SlabRules.robotFloor), under the robots' 2.5-stud step: robots walk down into a hole and back out. NATE TO TUNE
+			robotSlope = 2,
 		},
 		-- ground marks (2026-11-21, nate: "I'm still not noticing any terrain damage or craters"): the hits too light
 		-- for a crater (and a crater the caps refuse) leave a mark where they meet the ground: a scorch (below dent) or

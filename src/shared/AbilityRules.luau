@@ -352,11 +352,35 @@ function AbilityRules.isWeapon(row: any): boolean
 	return row ~= nil and row.set == "Weapon"
 end
 
+-- A weapon's Mastery level from its points (0 to max): perLevel points a level, then (polish pass 28) the levels past
+-- `tail.from` (V's) cost tail.perLevel each, so max Mastery stays a long goal. WeaponRules.masteryLevel is this.
+function AbilityRules.masteryLevel(config: any, points: number?): number
+	local M = config.Weapons.mastery
+	local p = math.max(0, points or 0)
+	local T = M.tail
+	local base = if T then T.from * M.perLevel else math.huge
+	if p < base then
+		return math.min(M.max, math.floor(p / M.perLevel))
+	end
+	return math.min(M.max, T.from + math.floor((p - base) / T.perLevel))
+end
+
+-- The points a weapon needs to reach Mastery `level`
+function AbilityRules.masteryPoints(config: any, level: number): number
+	local M = config.Weapons.mastery
+	local T = M.tail
+	local L = math.clamp(level, 0, M.max)
+	if not T or L <= T.from then
+		return L * M.perLevel
+	end
+	return T.from * M.perLevel + (L - T.from) * T.perLevel
+end
+
 -- Is this weapon skill open by Mastery (key Z is open at once)?
 function AbilityRules.weaponOpen(config: any, row: any, masteryPoints: number?): boolean
 	local M = config.Weapons.mastery
 	local need = M.skills[row.weaponKey or ""] or math.huge
-	return math.min(M.max, math.floor((masteryPoints or 0) / M.perLevel)) >= need
+	return AbilityRules.masteryLevel(config, masteryPoints) >= need
 end
 
 -- The rank a weapon skill counts as (1 once open; ranks bought on top)

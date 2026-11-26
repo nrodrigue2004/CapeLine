@@ -113,12 +113,20 @@ return {
 	mastery = {
 		max = 300,
 		skills = { Z = 0, X = 25, C = 75, V = 150 },
-		-- whole points (saves keep whole numbers): a level is 40 points, so max 300 is 12,000 points
+		-- whole points (saves keep whole numbers): a level is 40 points up to V (150, 6,000 points)
 		perHit = 1, -- a landed hit (an M1 combo is 4 hits)
 		perKill = 20, -- a robot defeated while holding the weapon
 		perLevel = 40,
+		-- (polish pass 28) the levels past V cost `perLevel` points each (AbilityRules.masteryLevel), so max 300 is
+		-- 30,000 points: at 40 a level a hero fighting with the weapon reached max in 21-28 minutes of play at levels 15
+		-- and 40 (X, C and V keep their times; tests/polish_pass28_test.luau #0). NATE TO TUNE.
+		tail = { from = 150, perLevel = 160 },
 		masteredGlow = 300,
 	},
+	-- (polish pass 28) swapping between the power (key 1) and the weapon (key 2): at most one swap every `gap` s on the
+	-- device (under Remotes.WeaponHold's rate, so a mashed key is never dropped), a swap pressed through a wind-up
+	-- waits for it, and the basic that comes to hand waits out the one put away (WeaponRules.swapBasic). NATE TO TUNE.
+	swap = { gap = 0.25 },
 
 	-- The weapon look (plan: Weapon look). 4 model styles per weapon, named per family.
 	styles = {
@@ -280,8 +288,9 @@ return {
 				sig = "swordCombo",
 				shape = "arc",
 				sword = true,
-				coeff = 0.6,
-				hits = { 0.6, 0.6, 0.7, 1.1 },
+				-- (polish pass 28) 0.6 (0.6, 0.6, 0.7, 1.1) -> 0.52: the 800-Credit Sword 1.15-1.16 of the one-handed median, 1.21 of all
+				coeff = 0.52,
+				hits = { 0.52, 0.52, 0.62, 0.95 },
 				cd = 0.5,
 				range = 9,
 				cone = 100,
@@ -912,8 +921,9 @@ return {
 				name = "Mace Combo",
 				sig = "maceCombo",
 				shape = "arc",
-				coeff = 0.7,
-				hits = { 0.7, 0.7, 0.8, 1.25 },
+				-- (polish pass 28) 0.7 (0.7, 0.7, 0.8, 1.25) -> 0.82: Mace 0.81 of the one-handed median at every level
+				coeff = 0.82,
+				hits = { 0.82, 0.82, 0.95, 1.45 },
 				cd = 0.65,
 				range = 8,
 				cone = 90,
@@ -946,7 +956,8 @@ return {
 				name = "Spin Smash",
 				sig = "spinSmash",
 				shape = "arc",
-				coeff = 0.45,
+				-- (polish pass 28) 0.45 -> 0.55 a tick: Mace 0.81 of the one-handed median
+				coeff = 0.55,
 				channel = 6,
 				tick = 0.2,
 				cd = 12,
@@ -1564,8 +1575,9 @@ return {
 				name = "Chuck Chain",
 				sig = "chuckChain",
 				shape = "arc",
-				coeff = 0.42,
-				hits = { 0.42, 0.42, 0.5, 0.85 },
+				-- (polish pass 28) 0.42 (0.42, 0.42, 0.5, 0.85) -> 0.38: Nunchucks 1.14-1.16 of the dual median
+				coeff = 0.38,
+				hits = { 0.38, 0.38, 0.46, 0.76 },
 				cd = 0.3,
 				range = 9,
 				cone = 110,
@@ -1684,8 +1696,9 @@ return {
 				sig = "slashBash",
 				shape = "arc",
 				sword = true,
-				coeff = 0.6,
-				hits = { 0.6, 0.6, 0.7, 1.05 },
+				-- (polish pass 28) 0.6 (0.6, 0.6, 0.7, 1.05) -> 0.56: 1.12-1.13 of the shields and as tough as Round Shield
+				coeff = 0.56,
+				hits = { 0.56, 0.56, 0.65, 0.98 },
 				cd = 0.5,
 				range = 9,
 				cone = 100,
@@ -1744,7 +1757,8 @@ return {
 				name = "Twin Shots",
 				sig = "twinShots",
 				shape = "bolt",
-				coeff = 0.45,
+				-- (polish pass 28) 0.45 -> 0.38: Twin Blasters 1.16-1.18 of the ranged median
+				coeff = 0.38,
 				cd = 0.3,
 				range = 55,
 				radius = 3,
@@ -1775,7 +1789,8 @@ return {
 				shape = "field",
 				at = "aim",
 				range = 40, -- (polish pass 3) it had none and came down on the hero
-				coeff = 0.55,
+				-- (polish pass 28) 0.55 -> 0.5 a tick: Twin Blasters 1.16-1.18 of the ranged median
+				coeff = 0.5,
 				tick = 0.5,
 				cd = 17,
 				radius = 12,
