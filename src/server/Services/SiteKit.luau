@@ -161,6 +161,47 @@ end
 -- Robots
 ---------------------------------------------------------------------------
 
+-- (polish pass 27) A walking robot's ring spot on the site's own floor: a spot the city answers with a roof (the ring
+-- crossed a building) stood the robot on that roof, where it paced the edge or fought from up there, and a rooftop
+-- site's ring past the roof's edge put it on the street below. The spot turns round the ring (then in toward the
+-- middle) to the first within Config.Enemies.spawnStep of the site's floor; with none, a spot over the floor comes down
+-- by the site point and a lower one stays as it was.
+local function floorSpot(
+	pos: Vector3,
+	x: number,
+	z: number,
+	a: number,
+	r: number,
+	avoid: { { number } }
+): (number, number)
+	local floor = EnemyService.heightAt(pos.X, pos.Z, pos.Y + 2)
+	local step = Config.Enemies.spawnStep
+	local h0 = EnemyService.heightAt(x, z, pos.Y + 2)
+	if math.abs(h0 - floor) <= step then
+		return x, z
+	end
+	for _, k in { 1, 0.6, 0.3 } do
+		for i = 1, 11 do
+			local da = (if i % 2 == 0 then 1 else -1) * math.ceil(i / 2) * (math.pi / 6)
+			local nx, nz = pos.X + math.cos(a + da) * r * k, pos.Z + math.sin(a + da) * r * k
+			local room = math.huge
+			for _, p in avoid do
+				room = math.min(room, math.sqrt((p[1] - nx) ^ 2 + (p[2] - nz) ^ 2))
+			end
+			if
+				room >= Config.Story.spawnClear
+				and math.abs(EnemyService.heightAt(nx, nz, pos.Y + 2) - floor) <= step
+			then
+				return nx, nz
+			end
+		end
+	end
+	if h0 > floor then
+		return pos.X + math.cos(a) * 1.5, pos.Z + math.sin(a) * 1.5
+	end
+	return x, z
+end
+
 -- Spawn robots in a ring around pos; returns their ids
 function SiteKit.squad(
 	list: { { kind: string, n: number } },
@@ -196,6 +237,9 @@ function SiteKit.squad(
 			local r = (ring or 16) + (k % 3) * 4
 			local y = pos.Y + (if cfg and cfg.flies then (cfg.hover and cfg.hover.min or 14) else 0)
 			local x, z = MissionRules.clearRing(pos.X, pos.Z, a, r, avoid, Config.Story.spawnClear)
+			if cfg and not cfg.flies and (cfg.speed or 0) > 0 then
+				x, z = floorSpot(pos, x, z, a, r, avoid)
+			end
 			-- a Swarmer brings its pack and a Captain its escort: every robot counts for the site
 			for _, id in EnemyService.spawnGroup(row.kind, Vector3.new(x, y, z), level, tag) do
 				table.insert(ids, id)

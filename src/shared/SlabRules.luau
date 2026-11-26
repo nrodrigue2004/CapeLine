@@ -53,6 +53,20 @@ function SlabRules.depth(S: any, G: any, c: any, scale: number?): number
 	return math.min(d, S.maxDepth) * (scale or 1)
 end
 
+-- (polish pass 27) The floor a walking robot reads inside real hole c (the robots' heights, EnemyService): from the
+-- rim (c.y, the ground's top) it falls S.robotSlope studs a stud in from the square's edge, down to the pit's depth
+-- now (scale: its fill), so a robot walks down into a hole after a hero in it and back out (it floated over the hole at
+-- street height, where nothing on foot could reach a hero standing in the pit). nil outside the square.
+function SlabRules.robotFloor(S: any, G: any, c: any, x: number, z: number, scale: number?): number?
+	local h = SlabRules.half(S, c.r)
+	local ex, ez = h - math.abs(x - c.x), h - math.abs(z - c.z)
+	if ex < 0 or ez < 0 then
+		return nil
+	end
+	local depth = SlabRules.depth(S, G, c, scale)
+	return c.y - math.min(depth, math.min(ex, ez) * (S.robotSlope or 2))
+end
+
 -- How much of its pit a healing hole still has (1 .. 0), in S.fills steps over the craters' heal
 function SlabRules.fillScale(S: any, G: any, c: any, now: number): number
 	local age = now - c.born

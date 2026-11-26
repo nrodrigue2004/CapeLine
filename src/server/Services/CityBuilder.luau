@@ -945,8 +945,14 @@ function CityBuilder.heightAt(x: number, z: number): number
 		return park
 	end
 	for _, b in CityBuilder.collapsed do
-		if math.abs(x - b.x) <= b.sx / 2 and math.abs(z - b.z) <= b.sz / 2 then
-			return b.base + math.min(Config.Destruction.rubble.height, (b.top - b.base) * 0.3) * 0.6
+		local ex, ez = b.sx / 2 - math.abs(x - b.x), b.sz / 2 - math.abs(z - b.z)
+		if ex >= 0 and ez >= 0 then
+			local R = Config.Destruction.rubble
+			local heap = math.min(R.height, (b.top - b.base) * 0.3) * 0.6
+			-- (polish pass 27) the heap slopes up from the footprint's edge at R.slope studs a stud, so a walking robot
+			-- climbs onto a fallen building's rubble (a flat 7-stud step was a wall to it: a hero on the heap was safe
+			-- from every robot on foot)
+			return b.base + math.min(heap, math.min(ex, ez) * (R.slope or math.huge))
 		end
 	end
 	for _, t in CityBuilder.tops do
