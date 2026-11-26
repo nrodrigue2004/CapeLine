@@ -2557,8 +2557,17 @@ test(
 			select(1, Progress.nextUnlock(Config, 1)) == 3,
 			"next unlock after 1 is at 3 (Safehouse; first-30: no longer Flight)"
 		)
+		-- (polish pass 30) move training's last rank at 45 splits the 40 to 50 band (it was nothing until the cap)
 		local at, what = Progress.nextUnlock(Config, 40)
-		check(at == CAP and what == Progress.CAP_UNLOCK, "after 40 the next unlock is the cap and Legacy")
+		check(
+			at == Config.Move.ranks.levels[#Config.Move.ranks.levels] and at < CAP,
+			"after 40 the next unlock is the last move training rank: "
+				.. tostring(at)
+				.. " "
+				.. tostring(what)
+		)
+		local at2, what2 = Progress.nextUnlock(Config, at)
+		check(at2 == CAP and what2 == Progress.CAP_UNLOCK, "then the cap and Legacy")
 		check(Progress.nextUnlock(Config, CAP) == nil, "nothing after the cap")
 	end
 )
@@ -23928,7 +23937,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-eighth polish pass (2026-11-26): weapons end to end (Mastery only from real fights, its pace, switching
 -- between the power and the weapon, ranged aim on phones, each weapon inside its family, every move's feel and inputs);
 -- ONLY="Polish pass 28" (PACE_REPORT=1 prints the Mastery pace and family tables)
-(require :: any)("./polish_pass28_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass28_test")({ test = test, check = check, Config = Config });
+-- the thirtieth polish pass (2026-11-26): the endgame and the long-term loops (levels 30 to 50, Legacy, the top-end
+-- gear and Dust, the Legendary and Mythic hunt, the daily and weekly loops, the Hero Pass's pace, the pacing sim's full
+-- model); ONLY="Polish pass 30" (LATE_REPORT=1 prints the late-game timeline, the loot and the pass tables)
+(require :: any)("./polish_pass30_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
