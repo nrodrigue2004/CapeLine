@@ -56,6 +56,7 @@ export type Opts = {
 	boss: boolean?,
 	immune: boolean?,
 	knock: number?, -- the row's own knockback status distance (kept if bigger)
+	weight: number?, -- (polish pass 27) the robot's build (EnemySim.knockWeight): distance and arc x this
 }
 
 function KnockRules.plan(K: any, kind: string, o: Opts?): Plan
@@ -83,6 +84,10 @@ function KnockRules.plan(K: any, kind: string, o: Opts?): Plan
 	end
 	if opts.crit then
 		dist *= K.crit
+	end
+	if opts.weight and not opts.miniBoss then
+		dist *= opts.weight
+		lift *= opts.weight
 	end
 	if opts.boss or opts.immune then
 		dist, lift, speed = 0, 0, 0

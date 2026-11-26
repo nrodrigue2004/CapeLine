@@ -778,6 +778,17 @@ function EnemySim.flinches(config: any, e: Enemy, dealt: number, flag: number): 
 	return dealt >= e.maxHealth * FL.minShare
 end
 
+-- (polish pass 27, weight) How far a hero's throw carries robot cfg, by its build (Config.Enemies.knockWeight): a
+-- Swarmer flies far, a Brute Bot or a Grappler short and heavy. 1 for anything unlisted
+function EnemySim.knockWeight(config: any, cfg: any): number
+	local W = config.Enemies.knockWeight
+	local b = cfg and cfg.body
+	if not W or not b then
+		return 1
+	end
+	return (if b.small then W.small else W[b.build]) or 1
+end
+
 -- Is robot `e` flinching now? (it loses its beat)
 function EnemySim.flinching(e: any, now: number): boolean
 	return e.flinchUntil ~= nil and now < e.flinchUntil
@@ -862,13 +873,28 @@ function EnemySim.damage(
 			-- the aim flag): hitting a Sniper is the answer to its round
 			e.aimUntil = 0
 			e.burstLeft = 0
+			-- (polish pass 27) and a Grappler's hook or an Interceptor's net in its wind-up (their tells)
+			if e.move == "hook" or e.move == "net" then
+				e.windupUntil = 0
+			end
 		end
 	end
 	if attacker and not e.target then
-		e.target = attacker -- getting hit draws aggro
+		-- getting hit draws aggro; (polish pass 27) unless that hero already has caps.attackingOneHero robots on it (one
+		-- sweep through an idle pack put all of it on the hero, past the cap): this one waits its turn round the fight
+		local caps = sim.config.Enemies.caps
+		if cfg.travel or (EnemySim.attackTally(sim, e)[attacker] or 0) < caps.attackingOneHero then
+			e.target = attacker
+		end
 	end
-	-- (polish pass 5) a boss keeps a fading tally of who hurts it (EnemySim.bossThreat; upkeepTarget turns to the top)
-	if attacker and dealt > 0 and dealt ~= math.huge and EnemySim.threatKeeper(e) then
+	-- (polish pass 5) a boss keeps a fading tally of who hurts it (EnemySim.bossThreat; upkeepTarget turns to the top);
+	-- (polish pass 27) every robot does (caps.hitTurn: a plain robot turns to the hero hurting it)
+	if
+		attacker
+		and dealt > 0
+		and dealt ~= math.huge
+		and (EnemySim.threatKeeper(e) or sim.config.Enemies.caps.hitTurn ~= nil)
+	then
 		EnemySim.addThreat(sim.config, e, attacker, dealt, sim.now)
 	end
 	if
@@ -934,6 +960,9 @@ function EnemySim.applyStatus(
 	local wasLifted = Status.lifted(e.status, sim.now)
 	local dur = Status.apply(e.status, kind, duration, sim.now, o)
 	if dur > 0 then
+		if kind == "taunt" and o.src then
+			EnemySim.tauntThreat(sim.config, e, o.src :: number, sim.now) -- (polish pass 27) it stays on the tank
+		end
 		if (kind == "knockup" or kind == "float") and not wasLifted then
 			e.liftBase = e.y
 		end
@@ -1576,7 +1605,7 @@ local function attackersOf(sim: Sim, heroId: number, except: Enemy): number
 			o ~= except
 			and o.alive
 			and o.target == heroId
-			and (o.state == EnemySim.ATTACK or o.state == EnemySim.CHASE)
+			and (o.state == EnemySim.ATTACK or o.state == EnemySim.CHASE or o.disguised)
 		then
 			n += o.cfg.attackWeight or 1 -- three Swarmers count as one robot
 		end
@@ -1597,7 +1626,14 @@ local function attackTally(sim: Sim, except: Enemy): { [number]: number }
 	table.clear(tally)
 	for _, r in sim.enemies do
 		local t = r.target
-		if t and r ~= except and r.alive and (r.state == EnemySim.ATTACK or r.state == EnemySim.CHASE) then
+		-- (polish pass 27) a disguised Mimic stalking its hero counts too (it walks as a citizen, state Patrol): a group
+		-- of Mimics all stalked and sprang on one hero
+		if
+			t
+			and r ~= except
+			and r.alive
+			and (r.state == EnemySim.ATTACK or r.state == EnemySim.CHASE or r.disguised)
+		then
 			tally[t] = (tally[t] or 0) + (r.cfg.attackWeight or 1)
 		end
 	end
@@ -1624,8 +1660,40 @@ function EnemySim.threatOf(config: any, e: any, heroId: number, now: number): nu
 end
 
 function EnemySim.addThreat(config: any, e: any, heroId: number, dealt: number, now: number)
-	e.threat = e.threat or {}
-	e.threat[heroId] = { EnemySim.threatOf(config, e, heroId, now) + dealt, now }
+	local t = e.threat
+	if not t then
+		t = {}
+		e.threat = t
+	end
+	local was = EnemySim.threatOf(config, e, heroId, now)
+	local row = t[heroId]
+	if row then
+		row[1], row[2] = was + dealt, now -- (polish pass 27, perf) the row is kept: no new table a hit
+	else
+		t[heroId] = { dealt, now }
+	end
+end
+
+-- (polish pass 27) A taunt from hero `src` leaves it Config.Enemies.caps.tauntHold times the top threat on robot e (at
+-- least bossAggro.share of its health), so once the taunt runs out the robot stays on the tank until someone
+-- out-damages that by the turn ratio
+function EnemySim.tauntThreat(config: any, e: any, src: number, now: number)
+	local caps = config.Enemies.caps
+	local hold = caps.tauntHold
+	if not hold then
+		return
+	end
+	local top = 0
+	if e.threat then
+		for id in e.threat do
+			top = math.max(top, EnemySim.threatOf(config, e, id, now))
+		end
+	end
+	local want = math.max(top * hold, e.maxHealth * caps.bossAggro.share)
+	local mine = EnemySim.threatOf(config, e, src, now)
+	if want > mine then
+		EnemySim.addThreat(config, e, src, want - mine, now)
+	end
 end
 
 -- The hero a boss should turn to (or nil to keep its target): the top threat in reach once it beats the target's by
@@ -1636,9 +1704,10 @@ function EnemySim.bossTurn(
 	targetId: number?,
 	heroes: { any },
 	now: number,
-	reach: number
+	reach: number,
+	rule: any? -- (polish pass 27) a plain robot's caps.hitTurn in place of caps.bossAggro
 ): any?
-	local A = config.Enemies.caps.bossAggro
+	local A = rule or config.Enemies.caps.bossAggro
 	if not A or not e.threat then
 		return nil
 	end
@@ -1654,6 +1723,46 @@ function EnemySim.bossTurn(
 		end
 	end
 	return best
+end
+
+-- Is robot e in the middle of an attack (a wind-up, an aim, a hook or net out, a lunge)? A turn to another hero then
+-- waits (polish pass 27): a slam already shown on the floor lands where it was shown
+function EnemySim.striking(e: any, now: number): boolean
+	return (e.windupUntil or 0) > now
+		or (e.aimUntil or 0) > now
+		or (e.hookUntil or 0) > now
+		or (e.lungeUntil or 0) > now
+end
+
+-- A ground robot's or a flier's line from (ax, ay, az) to (bx, by, bz) is clear of buildings (polish pass 27): the
+-- roofs and walls the city's heights know, looked at every stud (at most 48 looks: a long sight line every few). A Sniper only aims along one
+-- and a slam, sweep, shockwave or dive only lands on a hero it has one to: none reached a hero round a corner.
+function EnemySim.lineClear(
+	sim: Sim,
+	ax: number,
+	ay: number,
+	az: number,
+	bx: number,
+	by: number,
+	bz: number
+): boolean
+	local dx, dy, dz = bx - ax, by - ay, bz - az
+	local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local n = math.min(math.ceil(len), 48)
+	for k = 1, n - 1 do
+		local t = k / n
+		local y = ay + dy * t
+		if y < sim.heightAt(ax + dx * t, az + dz * t, y) then
+			return false
+		end
+	end
+	return true
+end
+local lineClear = EnemySim.lineClear
+
+-- An area blow from robot e reaches hero h: nothing stands between their bodies (polish pass 27)
+local function blowReaches(sim: Sim, e: Enemy, h: Hero): boolean
+	return lineClear(sim, e.x, e.y, e.z, h.x, h.y, h.z)
 end
 
 local function nearestHeroDist(e: Enemy, heroes: { Hero }): number
@@ -1687,6 +1796,26 @@ local function airborne(sim: Sim, h: Hero, over: number): boolean
 	return h.y - g[4] >= over
 end
 
+-- (polish pass 27) A plain robot turns to the hero hurting it (Config.Enemies.caps.hitTurn): the top of its fading
+-- threat tally within its reach, once that beats its target's by `ratio` and is `share` of its health, and only onto a
+-- hero with a free place in the attackingOneHero ring. Looked at every `every` s. True when it turned (e.target set).
+-- It used to keep its first hero for good: a robot on a hero who walked off stood there while another hero hit it.
+function EnemySim.hitTurn(sim: Sim, e: Enemy, target: Hero, heroes: { Hero }): boolean
+	local caps = sim.config.Enemies.caps
+	local H = caps.hitTurn
+	local now = sim.now
+	e.aggroAt = now + H.every
+	local turn = EnemySim.bossTurn(sim.config, e, target.id, heroes, now, e.cfg.aggro * 1.6, H)
+	if not turn or (e.cfg.hunter and not airborne(sim, turn, e.cfg.airborne)) then
+		return false
+	end
+	if (attackTally(sim, e)[turn.id] or 0) >= caps.attackingOneHero then
+		return false -- that hero has robots enough on it: this one stays where it is
+	end
+	e.target = turn.id
+	return true
+end
+
 -- Keep, drop or pick a target. Taunts force one; blind stops new picks.
 local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 	local cfg = e.cfg
@@ -1700,12 +1829,10 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		end
 	end
 	local target = findHero(heroes, e.target)
-	-- an Interceptor hunts only heroes in the air (it lets one go once it has been down a moment)
-	local function inAir(h: Hero): boolean
-		return airborne(sim, h, cfg.airborne)
-	end
+	-- an Interceptor hunts only heroes in the air (it lets one go once it has been down a moment); (polish pass 27,
+	-- perf) airborne() is called straight: the closure it was wrapped in was made again every think of every robot
 	if target and cfg.hunter then
-		if inAir(target) then
+		if airborne(sim, target, cfg.airborne) then
 			e.airSeen = now
 		elseif now - e.airSeen > 2 then
 			target = nil
@@ -1737,11 +1864,20 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 			if now >= (e.aggroAt or 0) then
 				e.aggroAt = now + caps.bossAggro.every
 				local turn = EnemySim.bossTurn(sim.config, e, target.id, heroes, now, cfg.aggro * 1.6)
-				if turn and (not cfg.hunter or inAir(turn)) then
+				if turn and (not cfg.hunter or airborne(sim, turn, cfg.airborne)) then
 					target = turn
 					e.target = turn.id
 				end
 			end
+		elseif
+			caps.hitTurn
+			and e.threat
+			and not cfg.travel
+			and now >= (e.aggroAt or 0)
+			and not EnemySim.striking(e, now)
+			and EnemySim.hitTurn(sim, e, target, heroes)
+		then
+			target = findHero(heroes, e.target) :: Hero
 		elseif
 			caps.rebalance
 			and not cfg.travel
@@ -1756,7 +1892,12 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 				local dT = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
 				local best, bestN = nil, mine - R.gap + 1
 				for _, h in heroes do
-					if h.alive and h ~= target and not h.quiet and (not cfg.hunter or inAir(h)) then
+					if
+						h.alive
+						and h ~= target
+						and not h.quiet
+						and (not cfg.hunter or airborne(sim, h, cfg.airborne))
+					then
 						local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
 						if d < cfg.aggro and d <= dT + R.slack then
 							local n = tally[h.id] or 0
@@ -1778,7 +1919,7 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		local waitD = math.huge
 		local tally: { [number]: number }? = nil -- (polish pass 6) counted once, on the first hero in reach
 		for _, h in heroes do
-			if h.alive and (not cfg.hunter or inAir(h)) then
+			if h.alive and (not cfg.hunter or airborne(sim, h, cfg.airborne)) then
 				local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
 				-- a quiet hero only once this robot is alerted to it (it saw or heard it); a lure from its radius
 				local reach = if h.quiet
@@ -1907,7 +2048,11 @@ local function thinkFlyer(
 			)
 			e.x, e.y, e.z = lx, ly + 1, lz
 			for _, h in heroes do
-				if h.alive and dist3(lx, ly, lz, h.x, h.y, h.z) <= dive.radius then
+				if
+					h.alive
+					and dist3(lx, ly, lz, h.x, h.y, h.z) <= dive.radius
+					and lineClear(sim, lx, ly + 1, lz, h.x, h.y, h.z)
+				then
 					melee(sim, e, h, dive.coeff)
 				end
 			end
@@ -1935,6 +2080,9 @@ local function thinkFlyer(
 		return
 	end
 	if not target then
+		if e.move == "net" then
+			e.move, e.windupUntil = nil, 0 -- (polish pass 27) its hero is gone: the net's wind-up drops
+		end
 		e.state = EnemySim.PATROL
 		if canMove then
 			wander(sim, e, speed * 0.4, dt, 30)
@@ -2039,8 +2187,34 @@ local function thinkFlyer(
 		end
 	end
 	local net = cfg.net
+	-- (polish pass 27) the net's tell (net.windup): a glint and red eyes, then the net; a stun or a real hit cuts it
+	local netNow = false
+	if net and e.move == "net" then
+		if e.windupUntil == 0 then
+			e.move = nil -- cut off
+		elseif now >= e.windupUntil then
+			local late = now - e.windupUntil
+			e.windupUntil = 0
+			e.move = nil
+			netNow = late <= 0.3 and (not cfg.hunter or airborne(sim, target, cfg.airborne))
+		end
+	elseif
+		net
+		and now >= e.nextSpecial
+		and e.dmgMult ~= 0
+		and (not cfg.hunter or airborne(sim, target, cfg.airborne))
+	then
+		e.nextSpecial = now + net.every
+		if (net.windup or 0) > 0 then
+			e.move = "net"
+			e.windupUntil = now + net.windup
+			table.insert(sim.events, { k = "tell", e = e.id, t = net.windup, hero = target.id })
+		else
+			netNow = true
+		end
+	end
 	-- (only at a hero still in the air: in the moment it keeps a landed hero, it shoots but never nets)
-	if net and now >= e.nextSpecial and (not cfg.hunter or airborne(sim, target, cfg.airborne)) then
+	if netNow then
 		-- the Interceptor's net: holds a flier a moment, so it drops out of flight
 		shoot(
 			sim,
@@ -2056,7 +2230,6 @@ local function thinkFlyer(
 			nil,
 			{ style = 2, cc = net.cc, ccTime = net.time }
 		)
-		e.nextSpecial = now + net.every
 	end
 end
 
@@ -2319,6 +2492,7 @@ local function thinkBrute(
 						and dist2(e.x, e.z, h.x, h.z) <= reach
 						and math.abs(h.y - e.y) <= 10
 						and not airborne(sim, h, w.height + 3)
+						and blowReaches(sim, e, h)
 					then
 						melee(sim, e, h, w.coeff)
 					end
@@ -2328,7 +2502,12 @@ local function thinkBrute(
 			else
 				local reach = cfg.slam.radius + sim.config.Enemies.melee.reach
 				for _, h in heroes do
-					if h.alive and dist2(e.x, e.z, h.x, h.z) <= reach and math.abs(h.y - e.y) <= 7 then
+					if
+						h.alive
+						and dist2(e.x, e.z, h.x, h.z) <= reach
+						and math.abs(h.y - e.y) <= 7
+						and blowReaches(sim, e, h)
+					then
 						melee(sim, e, h, cfg.coeff)
 					end
 				end
@@ -2470,6 +2649,7 @@ local function thinkGuard(
 					and l <= reach
 					and math.abs(h.y - e.y) <= 7
 					and (l < 1 or (fx * dx + fz * dz) / l >= half)
+					and blowReaches(sim, e, h)
 				then
 					melee(sim, e, h, cfg.coeff, cfg.bash) -- a Shield Bearer's bash also slows
 				end
@@ -2608,7 +2788,8 @@ local function dashAside(sim: Sim, e: Enemy, target: Hero)
 	local l = math.max(1e-3, math.sqrt(dx * dx + dz * dz))
 	local sx, sz = -dz / l, dx / l
 	e.orbitDir = -e.orbitDir
-	for _, sign in { e.orbitDir, -e.orbitDir } do
+	for k = 1, 2 do
+		local sign = if k == 1 then e.orbitDir else -e.orbitDir -- (polish pass 27, perf) no table a dash
 		local nx, nz = e.x + sx * sign * dist, e.z + sz * sign * dist
 		-- every stud of the dash out to the body's edge (a thin wall between is a wall), and no water there
 		if groundClear(sim, e, sx * sign, sz * sign, dist) and clearStep(sim, e, nx, nz) then
@@ -2690,7 +2871,13 @@ local function thinkSniper(sim: Sim, e: Enemy, target: Hero?, speed: number, can
 		turnToward(e, target.x, target.z, cfg.turnRate, dt)
 	end
 	local full = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
-	if e.state == EnemySim.ATTACK and full <= cfg.attackRange and now >= e.nextSpecial and e.dmgMult ~= 0 then
+	if
+		e.state == EnemySim.ATTACK
+		and full <= cfg.attackRange
+		and now >= e.nextSpecial
+		and e.dmgMult ~= 0
+		and lineClear(sim, e.x, e.y + 1, e.z, target.x, target.y + 1.5, target.z)
+	then
 		e.aimUntil = now + aim.time
 		e.aimHero = target.id
 		e.lockX, e.lockY, e.lockZ = target.x, target.y + 1.5, target.z
@@ -2990,6 +3177,9 @@ local function thinkGrappler(sim: Sim, e: Enemy, target: Hero?, speed: number, c
 	local now = sim.now
 	local hk = cfg.hook
 	if not target then
+		if e.move == "hook" then
+			e.move, e.windupUntil = nil, 0 -- (polish pass 27) its hero is gone: the hook's wind-up drops
+		end
 		e.state = EnemySim.PATROL
 		if canMove then
 			wander(sim, e, speed * 0.4, dt, 20)
@@ -3002,7 +3192,33 @@ local function thinkGrappler(sim: Sim, e: Enemy, target: Hero?, speed: number, c
 		return
 	end
 	local d = dist3(e.x, e.y, e.z, target.x, target.y, target.z)
-	if d >= hk.min and d <= hk.range and now >= e.nextSpecial then
+	-- (polish pass 27) the hook's tell (hook.windup): the arm comes back for the wind-up, then it fires at where its hero
+	-- is then; a stun, a throw or a real hit in the wind-up cuts it (windupUntil cleared)
+	local fire = false
+	if e.move == "hook" then
+		if e.windupUntil == 0 then
+			e.move = nil -- cut off
+		elseif now < e.windupUntil then
+			e.state = EnemySim.ATTACK
+			return
+		else
+			local late = now - e.windupUntil
+			e.windupUntil = 0
+			e.move = nil
+			fire = late <= 0.3 and d >= hk.min * 0.5 and d <= hk.range * 1.1
+		end
+	elseif d >= hk.min and d <= hk.range and now >= e.nextSpecial and e.dmgMult ~= 0 then
+		e.nextSpecial = now + hk.every
+		if (hk.windup or 0) > 0 then
+			e.move = "hook"
+			e.windupUntil = now + hk.windup
+			e.state = EnemySim.ATTACK
+			table.insert(sim.events, { k = "tell", e = e.id, t = hk.windup, hero = target.id })
+			return
+		end
+		fire = true
+	end
+	if fire then
 		local shot = shoot(
 			sim,
 			e,
@@ -3025,7 +3241,6 @@ local function thinkGrappler(sim: Sim, e: Enemy, target: Hero?, speed: number, c
 		if shot then
 			e.hookUntil = now + shot.life
 		end
-		e.nextSpecial = now + hk.every
 		e.state = EnemySim.ATTACK
 		return
 	end
@@ -3345,7 +3560,8 @@ local function twinTravel(sim: Sim, e: Enemy, target: Hero?, canMove: boolean): 
 		local l = math.max(1e-3, math.sqrt(dx * dx + dz * dz))
 		local sx, sz = -dz / l, dx / l
 		e.orbitDir = -e.orbitDir
-		for _, sign in { e.orbitDir, -e.orbitDir } do
+		for k = 1, 2 do
+			local sign = if k == 1 then e.orbitDir else -e.orbitDir -- (polish pass 27, perf) no table a dodge
 			local nx, nz = e.x + sx * sign * dodge.dist, e.z + sz * sign * dodge.dist
 			if groundClear(sim, e, sx * sign, sz * sign, dodge.dist) and clearStep(sim, e, nx, nz) then
 				local fx, fy, fz = e.x, e.y, e.z
@@ -3459,6 +3675,78 @@ local function waitTurn(sim: Sim, e: Enemy, h: Hero, speed: number, canMove: boo
 	return true
 end
 
+-- Does this robot leash (Config.Enemies.caps.leash)? Not a twin (it hunts its own hero), a boss, a mini boss's script
+-- (e.boss) or a robot planted in a room
+function EnemySim.leashes(e: any): boolean
+	local cfg = e.cfg
+	return not (
+		cfg.travel
+		or cfg.twin
+		or e.kind == "EvilTwin"
+		or cfg.boss
+		or e.boss
+		or e.bounds
+		or e.scripted
+		or (cfg.speed or 0) <= 0
+	)
+end
+
+-- (polish pass 27) The leash: a robot chasing a hero more than leash.range studs from home and not hurt for leash.hurt
+-- s lets its hero go and walks home (nothing refills: a hurt robot comes back hurt); a hit on the way back turns it
+-- round to fight. True while it is walking home (its brain rests). Robots chased a hero who walked away across the
+-- whole city, and any hero could pull an incident's squad off its site.
+local function leash(sim: Sim, e: Enemy, speed: number, canMove: boolean, dt: number): boolean
+	local LS = sim.config.Enemies.caps.leash
+	if not LS or not EnemySim.leashes(e) then
+		return false
+	end
+	local now = sim.now
+	local x = e :: any
+	local since = x.homing
+	if since then
+		if
+			(e.hurtAt or -math.huge) > since
+			or now - since > LS.give
+			or Status.get(e.status, "taunt", now) ~= nil
+		then
+			x.homing = nil
+			if now - since > LS.give then
+				e.homeX, e.homeY, e.homeZ = e.x, e.y, e.z -- it could not get back: it lives here now
+			end
+			return false
+		end
+		if dist2(e.x, e.z, e.homeX, e.homeZ) <= LS.back then
+			x.homing = nil
+			return false
+		end
+		e.state = EnemySim.PATROL
+		if canMove then
+			if e.ai == "flyer" then
+				moveToward(sim, e, e.homeX, e.homeY, e.homeZ, speed, dt)
+			else
+				walk(sim, e, e.homeX, e.homeZ, speed, dt)
+			end
+		else
+			e.vx, e.vz = 0, 0
+		end
+		return true
+	end
+	if
+		e.target
+		and now - (e.hurtAt or -math.huge) > LS.hurt
+		and not EnemySim.striking(e, now)
+		and Status.get(e.status, "taunt", now) == nil
+		and dist2(e.x, e.z, e.homeX, e.homeZ) > LS.range
+	then
+		e.target = nil
+		x.homing = now
+		e.lookX, e.lookZ = nil, nil -- no searching back where it lost the hero
+		e.aware, e.sus = EnemySim.UNAWARE, 0
+		return true
+	end
+	return false
+end
+
 local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	local now = sim.now
 	local st = e.status
@@ -3569,6 +3857,9 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	local canMove = Status.canMove(st, now) and not (e.braceUntil ~= nil and now < e.braceUntil)
 	local _, rallySpeed = rallied(sim, e)
 	local speed = (e.cfg.speed or 0) * Status.speedMult(st, now) * rallySpeed
+	if leash(sim, e, speed, canMove, dt) then
+		return -- (polish pass 27) let go of a chase too far from home: walking back
+	end
 	if not e.target then
 		sense(sim, e, heroes, dt)
 	end

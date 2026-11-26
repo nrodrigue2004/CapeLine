@@ -38,6 +38,7 @@ local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local Awakening = require(Shared:WaitForChild("Awakening"))
 local ClashRules = require(Shared:WaitForChild("ClashRules"))
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
+local EnemySim = require(Shared:WaitForChild("EnemySim")) -- (polish pass 27) knockWeight
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
@@ -921,6 +922,7 @@ local function applyHit(
 			crit = crit,
 			miniBoss = e.cfg ~= nil and e.cfg.miniBoss == true,
 			knock = own,
+			weight = EnemySim.knockWeight(Config, e.cfg), -- (polish pass 27) heavy robots fly short
 		})
 		local airborne = EnemyService.launching(cand.id)
 		if airborne and not C.feel.launchKinds[plan.kind] then
