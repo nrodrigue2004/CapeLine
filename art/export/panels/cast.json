@@ -11373,6 +11373,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13631062181.0,
+        "name": "Brown Full Trimmed Beard"
+      },
+      "bg": [
+        20,
+        25,
+        60
+      ],
+      "color": [
+        255,
+        150,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 23932048,
+        "image": 23931977,
+        "name": "Awkward"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "meteor",
+      "look": {
+        "build": 2,
+        "colors": [
+          11,
+          3,
+          4
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Brown Full Trimmed Beard",
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Awkward"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "MISTER METEOR",
+      "people": "Meteor",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        25,
+        60
+      ],
+      "color": [
+        150,
+        170,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 28878297,
+        "image": 28878210,
+        "name": "Adoration"
+      },
+      "hair": {
+        "asset": 4935030295.0,
+        "name": "Blonde Royal Braid"
+      },
+      "key": "Luna",
+      "look": {
+        "build": 1,
+        "colors": [
+          11,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 1,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Blonde Royal Braid",
+          "suit": "Plain Tee",
+          "visage": "Adoration"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "LUNA THE STARGAZER",
+      "people": "Luna",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12038,6 +12184,16 @@
       "key": "dazzle",
       "name": "DOCTOR DAZZLE",
       "title": "STAR OF SCIENCE TV"
+    },
+    {
+      "color": [
+        255,
+        150,
+        60
+      ],
+      "key": "meteor",
+      "name": "MISTER METEOR",
+      "title": "KING OF SPACE ROCKS"
     }
   ]
 }

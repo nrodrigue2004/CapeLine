@@ -816,6 +816,14 @@ return {
 			height = { 10, 20 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Radio Hill's fourth chain): the stargazers' lookout on Radio Hill's
+		-- first terrace, across the hill from the kite field (`hill` "flank"), where Luna's astronomy club sets up
+		-- its telescopes.
+		ZoneStarLookout = {
+			name = "THE STAR LOOKOUT",
+			district = "RadioHill",
+			hill = "flank",
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2225,6 +2233,42 @@ return {
 					beard = "Styled Beard White", -- a Roblox catalog beard
 				},
 				hairless = true,
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Stargazers' finale (Lane B, 2026-11-26): Rex Rockwell, Mister Meteor, the souvenir king who sells
+		-- painted rocks as "real meteorites", in a star-spangled showman's jacket, a rock crest on a chain and a
+		-- flaming meteor on the back. Over the Interceptor's flying frame, on the Space path (Pulse, its id).
+		Meteor = {
+			name = "Mister Meteor",
+			title = "King Of Space Rocks",
+			creature = false,
+			robot = true,
+			path = "Pulse",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 90, 80, 120 },
+				eye = { 255, 160, 60 },
+				suit = { 30, 40, 90 },
+				trim = { 255, 140, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 16, -- brown
+				colors = { 11, 3, 4 }, -- navy, orange, gold
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Awkward", -- Roblox catalog face
+					beard = "Brown Full Trimmed Beard", -- a Roblox catalog beard
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
 				tints = {},
 				mats = {},
 			},
@@ -4377,6 +4421,41 @@ return {
 					feet = "Sneakers",
 					visage = "Anime Surprise", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Luna = {
+			name = "LUNA THE STARGAZER",
+			anchor = "site",
+			site = "ZoneStarLookout",
+			color = { 150, 170, 255 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The stars need a real hero. Come back when the hill knows your name!",
+				villain = "Nothing up here for you yet. Come back when Radio Hill has heard of you.",
+			},
+			portrait = {
+				bg = { 20, 25, 60 },
+				skin = { 230, 190, 160 },
+				hair = { 235, 205, 110 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 1,
+				skin = 2,
+				hair = 4, -- gold
+				colors = { 11, 4, 18 }, -- navy, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Sneakers",
+					visage = "Adoration", -- Roblox catalog face
+					hair = "Blonde Royal Braid", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -16301,6 +16380,230 @@ return {
 							who = "dazzle",
 							hero = "Nobody watches a show about children's homework! I made those gadgets famous!",
 							villain = "My gadget line! My ratings! Prepare for a truly SHOCKING finale!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Radio Hill's fourth chain): The Stargazers. Luna's astronomy club
+		-- watches the sky from Radio Hill, and lately "meteor showers" fall every night, while robots chase the
+		-- stargazers off the hill. The twist lands at step 4: the showers are drones dropping painted rocks, and
+		-- the man behind them is Rex Rockwell, Mister Meteor, who sells the rocks as real meteorites by the
+		-- thousand and can't have telescopes watching his drones. The Vigil catch the drones on camera and keep
+		-- the club's night sky; the Dread Syndicate raid his warehouse and sell his customer list. Both face
+		-- Mister Meteor on the hill.
+		{
+			id = "Stargazers",
+			bit = 59,
+			name = "The Stargazers",
+			layer = "district",
+			district = "RadioHill",
+			giver = "Luna",
+			site = "ZoneStarLookout",
+			unlock = { story = 3, level = 14 }, -- after Act 1's third mission, at Radio Hill's level floor
+			villain = { name = "MISTER METEOR", title = "KING OF SPACE ROCKS" },
+			reward = { share = 3, title = "Star Watcher" },
+			blurb = {
+				hero = "Meteor showers fall over Radio Hill every night, and robots chase the stargazers away.",
+				villain = "Someone sells 'real meteorites' by the thousand. Space rocks that cheap smell like money.",
+			},
+			lines = {
+				offer = {
+					hero = "Meteors every night, and robots keep chasing us off the hill. Help us watch the sky?",
+					villain = "Funny meteors fall here every night, and someone sells them by the crate. Curious?",
+				},
+				resume = {
+					hero = "The sky's still falling. Let's go.",
+					villain = "The rocks are still falling. Let's go.",
+				},
+				done = {
+					hero = "Clear skies, real stars, and our telescopes back on the hill. You're a true star!",
+					villain = "His rocks are gone and so is he. Leave our telescopes alone, and we're even.",
+				},
+			},
+			steps = {
+				-- 1. Luna at the lookout
+				{
+					hero = { kind = "talk", text = "Meet Luna at the Star Lookout" },
+					villain = { kind = "talk", text = "Get Luna's tip at the Star Lookout" },
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "Luna",
+							hero = "Real meteors don't fall at nine o'clock sharp every night. And they don't land in piles.",
+							villain = "Every night, rocks fall right where robots wait to scoop them up. That's no shower.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are chasing the club off the terrace right now! Scrap them before they wreck the scopes!",
+							villain = "The robots stacked crates of fallen rocks on the slope. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The chasers / the crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
+						text = "Scrap the robots chasing the club",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three crates of fallen rocks",
+					},
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "meteor",
+							text = "No telescopes, no peeking! Tonight's show is for paying customers only!",
+						},
+					},
+				},
+				-- 3. The telescope / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly the club's big telescope back up the hill",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SparkDrone",
+						hops = 5,
+						speed = 24,
+						text = "Catch the drone carrying the order book",
+					},
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "Luna",
+							hero = "They knocked our big telescope down the slope! We can't watch anything without it!",
+							villain = "That drone carries an order book. Catch it and we'll know who sells the rocks.",
+						},
+					},
+				},
+				-- 4. The twist: Mister Meteor
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three drones dropping the rocks",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the order book to a rival shop",
+					},
+					at = "ZoneStarLookout",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Drones dropping painted rocks! Every one is stamped for Mister Meteor's souvenir shops!",
+							villain = "Ten thousand 'real meteorites' sold! Mister Meteor paints rocks and drops them himself!",
+						},
+						{
+							who = "Luna",
+							hero = "He chases us off so no telescope sees his drones? That's why the sky's been fake!",
+							villain = "Mister Meteor! Then his warehouse is full of rocks AND the money they made.",
+						},
+					},
+				},
+				-- 5. Guard the scopes / hold the summit
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the telescopes while Luna films the sky",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the hill while your crew hits his warehouse",
+					},
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "meteor",
+							hero = "Filming? Oh no you don't! Robots, knock out every lens on that hill!",
+							villain = "My warehouse! My stock! Those are genuine space rocks, I tell you!",
+						},
+					},
+				},
+				-- 6. The witness / the paint
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the shop clerk who painted the rocks",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three tins of his secret 'space' paint",
+					},
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "patch",
+							hero = "A shop clerk spent all summer painting rocks. She quit and she's hiding nearby. Find her!",
+							villain = "His sparkly 'space' paint is the whole trick. Three tins hidden on the hill. Grab them.",
+						},
+					},
+				},
+				-- 7. The planetarium / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the planetarium",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to your buyer",
+					},
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The planetarium will tell the city. But Mister Meteor's on the hill in a rocket rig, furious.",
+							villain = "The list is sold. Mister Meteor's on the hill in a rocket rig, and he's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Mister Meteor on the hill
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Meteor",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Mister Meteor and clear the sky",
+						villainText = "Topple Mister Meteor and keep his take",
+					},
+					villain = "same",
+					at = "ZoneStarLookout",
+					lines = {
+						{
+							who = "meteor",
+							hero = "People WANT a piece of the sky! I just helped the sky along a little!",
+							villain = "My stock, my list, my fortune! Prepare for a direct hit!",
 						},
 					},
 				},

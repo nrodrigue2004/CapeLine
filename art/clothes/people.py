@@ -3641,6 +3641,70 @@ def dazzle():
     return s.im, p.im
 
 
+def luna():
+    """Luna the stargazer (The Stargazers, 2026-11-26): a navy hoodie scattered with little white stars, a gold
+    crescent moon crest, a star chart rolled in the pocket, a ringed planet on the back, grey trousers and
+    sneakers."""
+    s, p = T(), T()
+    navy, gold = (30, 45, 110), (240, 200, 70)
+    top(s, navy)
+    rng = random.Random(59)
+
+    def stars(d):
+        for _ in range(40):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(240, 240, 255, 255))
+
+    overlay(s, sheet(stars), 0.9)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 34  # the crescent moon crest
+    s.d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=gold)
+    s.d.ellipse([cx - 10, cy - 22, cx + 22, cy + 12], fill=navy)
+    s.d.rectangle([fx + 84, fy + 62, fx + 112, fy + 70], fill=(240, 235, 210), outline=DARK)  # the star chart
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50  # the ringed planet
+    s.d.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=(240, 150, 80), outline=DARK, width=2)
+    s.d.arc([cx - 46, cy - 12, cx + 46, cy + 12], 0, 180, fill=gold, width=4)
+    s.d.arc([cx - 46, cy - 12, cx + 46, cy + 12], 200, 340, fill=gold, width=4)
+    legs(p, (120, 125, 135), HAND - 8)
+    shoes(p, (240, 240, 240), HAND - 8)
+    return s.im, p.im
+
+
+def meteor():
+    """Mister Meteor (The Stargazers' finale, 2026-11-26): a navy showman's jacket spangled with gold stars, orange
+    lapels, a rock crest on a gold chain, a flaming meteor across the back, navy trousers and orange boots."""
+    s, p = T(), T()
+    navy, gold, orange = (30, 40, 90), (240, 200, 70), (250, 140, 40)
+    top(s, navy)
+    rng = random.Random(159)
+
+    def spangles(d):
+        for _ in range(22):
+            x, y = rng.randrange(W), rng.randrange(H)
+            pts = [(x + (5 if k % 2 == 0 else 2) * math.sin(k * math.pi / 5), y - (5 if k % 2 == 0 else 2) * math.cos(k * math.pi / 5)) for k in range(10)]
+            d.polygon(pts, fill=gold + (255,))
+
+    overlay(s, sheet(spangles), 0.9)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 30, fy), (fx + 58, fy + 66), (fx + 50, fy + 66), (fx + 24, fy)], fill=orange)  # the lapels
+    s.d.polygon([(fx + 98, fy), (fx + 70, fy + 66), (fx + 78, fy + 66), (fx + 104, fy)], fill=orange)
+    for x, y in ((14, 20), (18, 78), (110, 24), (104, 84), (40, 92), (88, 90)):  # gold spangles on the front
+        pts = [(fx + x + (5 if k % 2 == 0 else 2) * math.sin(k * math.pi / 5), fy + y - (5 if k % 2 == 0 else 2) * math.cos(k * math.pi / 5)) for k in range(10)]
+        s.d.polygon(pts, fill=gold)
+    s.d.arc([fx + 44, fy - 20, fx + 84, fy + 40], 20, 160, fill=gold, width=2)  # the chain
+    s.d.polygon([(fx + 56, fy + 40), (fx + 66, fy + 34), (fx + 74, fy + 42), (fx + 70, fy + 52), (fx + 58, fy + 52)], fill=(120, 110, 100), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 20, by + 14), (bx + 70, by + 48), (bx + 60, by + 62)], fill=(255, 220, 80))  # the tail
+    s.d.polygon([(bx + 30, by + 8), (bx + 76, by + 44), (bx + 70, by + 52)], fill=orange)
+    s.d.ellipse([bx + 62, by + 40, bx + 100, by + 78], fill=(120, 110, 100), outline=DARK, width=2)  # the meteor
+    for ox, oy in ((74, 52), (86, 62), (78, 68)):
+        s.d.ellipse([bx + ox - 4, by + oy - 4, bx + ox + 4, by + oy + 4], fill=(90, 80, 75))
+    legs(p, navy, HAND - 8)
+    shoes(p, orange, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3716,6 +3780,8 @@ PEOPLE = {
     "Abe": abe, "Buzz": buzz,
     # The Science Fair (Suburbs district chain, 2026-11-26): the kid inventor and Doctor Dazzle
     "Theo": theo, "Dazzle": dazzle,
+    # The Stargazers (Radio Hill district chain, 2026-11-26): the stargazer and Mister Meteor
+    "Luna": luna, "Meteor": meteor,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3827,6 +3893,7 @@ PREVIEW = {
     "Kai": (K[2], (230, 200, 120), "Hero"), "Gritt": (K[3], (230, 200, 120), "Sharp"),
     "Abe": (K[3], (235, 235, 230), "Hero"), "Buzz": (K[2], (240, 230, 200), "Sharp"),
     "Theo": (K[4], (30, 30, 35), "Hero"), "Dazzle": (K[2], (235, 235, 240), "Sharp"),
+    "Luna": (K[2], (235, 205, 110), "Hero"), "Meteor": (K[1], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3841,7 +3908,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

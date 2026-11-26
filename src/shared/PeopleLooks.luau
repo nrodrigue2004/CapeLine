@@ -84,6 +84,7 @@ PeopleLooks.SPEAKERS = {
 	gritt = "Gritt",
 	buzz = "Buzz",
 	dazzle = "Dazzle",
+	meteor = "Meteor",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
