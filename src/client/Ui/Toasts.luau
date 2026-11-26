@@ -17,6 +17,8 @@ local VisitRules = require(Shared:WaitForChild("VisitRules")) -- WP12: the visit
 local Kit = require(script.Parent.Kit)
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local State = require(script.Parent.Parent.State)
+-- (polish pass 25 #1) the Journal: a level-up names a story mission only once it is open to play
+local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 local MoveMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MoveMath"))
 local GearScreen = require(script.Parent.GearScreen)
 local ContractBoard = require(script.Parent.ContractBoard)
@@ -396,11 +398,12 @@ local function juice(data: { [string]: any })
 		local pick = State.hero and State.hero.mobility
 		local from = if type(data.from) == "number" then data.from else data.level - 1
 		local perk = pick and MoveMath.perkUnlocked(Config.Move, pick, from, data.level)
-		Juice.fire(
-			"levelUp",
-			nil,
-			{ level = data.level, unlock = Progress.unlocksBetween(Config, from, data.level, 3), perk = perk }
-		)
+		Juice.fire("levelUp", nil, {
+			level = data.level,
+			unlock = Progress.unlocksBetween(Config, from, data.level, 3, StoryClient.journal),
+			perk = perk,
+			story = StoryClient.journal,
+		})
 	elseif id == "reward" and data.action == "rescue" then
 		local char = Players.LocalPlayer.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -557,7 +560,7 @@ function Toasts.show(data: { [string]: any })
 		-- EL 906: one line (was up to four); the badge shows what it opened. With the badge off (Settings
 		-- "Popups: Important only") the opened thing joins this line instead.
 		local from = if type(data.from) == "number" then data.from else data.level - 1
-		local unlock = Progress.unlocksBetween(Config, from, data.level, 2) -- every skipped level's unlocks too (2 named, then "+N MORE")
+		local unlock = Progress.unlocksBetween(Config, from, data.level, 2, StoryClient.journal) -- every skipped level's unlocks too (2 named, then "+N MORE")
 		local points = (data.level - from) * (Config.Abilities.pointsPerLevel or 1)
 		local text =
 			string.format("LEVEL %d!  +%d SKILL POINT%s", data.level, points, if points > 1 then "S" else "")

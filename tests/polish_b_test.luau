@@ -653,4 +653,21 @@ return function(ctx: { [string]: any })
 			check(string.find(fx, "TS.motes[preset]", 1, true) ~= nil, "and the motes switch")
 		end
 	)
+	test("Polish B: the level-up toast, its badge and NEXT LV pass the Journal (pass 25 #1)", function()
+		local fs = require("@lune/fs")
+		local toasts = fs.readFile("src/client/Ui/Toasts.luau")
+		local _, n = string.gsub(toasts, "data.level, %d, StoryClient.journal%)", "")
+		check(n == 2, "both level-up lines in Toasts (" .. n .. ")")
+		check(
+			string.find(toasts, "story = StoryClient.journal", 1, true) ~= nil,
+			"the badge gets the Journal"
+		)
+		local hud = fs.readFile("src/client/Ui/Hud.luau")
+		check(string.find(hud, "nextUnlock(Config, h.level, StoryClient.journal)", 1, true) ~= nil, "NEXT LV")
+		local fx = fs.readFile("src/client/Fx/JuiceFx.luau")
+		check(
+			string.find(fx, "unlockAt(Config, L, data and data.story)", 1, true) ~= nil,
+			"the badge's next unlock"
+		)
+	end)
 end

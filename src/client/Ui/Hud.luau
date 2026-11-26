@@ -39,6 +39,8 @@ local CombatClient = require(script.Parent.Parent.Controllers.CombatClient)
 local GadgetClient = require(script.Parent.Parent.Controllers.GadgetClient)
 local BlockClient = require(script.Parent.Parent.Controllers.BlockClient)
 local LockClient = require(script.Parent.Parent.Controllers.LockClient)
+-- (polish pass 25 #1) the Journal: NEXT LV names a story mission only once it is open to play
+local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 
 local Hud = {}
 
@@ -802,7 +804,7 @@ local function refreshInfo()
 	else
 		local need = Progress.xpToNext(Config, h.level)
 		renownFill.Size = UDim2.fromScale(math.clamp((h.xp or 0) / need, 0, 1), 1)
-		local at, what = Progress.nextUnlock(Config, h.level)
+		local at, what = Progress.nextUnlock(Config, h.level, StoryClient.journal)
 		what = what and string.split(what, ", ")[1] -- (first-30) the first of a level's unlocks fits the bar
 		renownText.Text = string.format("RENOWN %d/%d", h.xp or 0, need) -- (first-30: room for a mission name)
 			.. (if at and what then string.format("  NEXT LV %d: %s", at, what) else "")
