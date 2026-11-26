@@ -4474,3 +4474,16 @@ Polish pass 31 (2026-11-26, a correctness review of passes 23 to 30 for what onl
 - [ ] 3003. A new incident spawns far from you (its tracker row shows 60-75 s): fly about for 30 s without going near it: the time on its row stays where it was (no count down and jump back up every 5 s); within 90 studs of it the clock starts counting from the full limit.
 - [ ] 3004. Two flagged players, one defeated by the other 4 times in an hour: the first 3 defeats take Credits, the 4th not (pass 24 #15 unchanged); a server running for hours keeps no PvP loss rows for heroes whose hour is over (Dev panel or a log of FlagService's ledger).
 - [ ] 3005. Flag PvP on, get defeated and respawn at a safehouse: wait 20 s inside its ring: the PROTECTED badge stays the whole time; step out: it counts down 5 s then goes, and another flagged player can hit you from then (not before); attack someone inside the 5 s: the badge goes at once.
+
+## Polish pass 32
+
+Polish pass 32 (2026-11-26, performance after passes 7 to 30 for a 30-player server and phones: robot heights in holes, PvP rank factors, the robot push pass, boss crowd rows, the underwater client, building impact rays; notes/Polish Pass.md "Thirty-second pass"). Same play, cheaper; these check it in Studio:
+
+- [ ] 3050. Server MicroProfiler (Ctrl+F6) with 30 load bots fighting in one block after digging 30+ holes (Dev panel craters): the EnemyService label and PerfMonitor's "enemies" average stay under 2.5 ms; FrameProf's report has no EnemyService frame over 4 ms.
+- [ ] 3051. Robots still walk down into a real hole after a hero and back out, climb a collapsed building's rubble, and walk where a broken park look stood.
+- [ ] 3052. A low-end phone (low preset) on land across the map from the Sunken Line: FrameProf's DeepClient line is near 0 ms; swimming into the Line, the trapped commuters bob and turn in their air pockets as before.
+- [ ] 3053. Carry a commuter out of the Line, then let go far away (or get Downed): back in the Line it waits in its own air pocket again, not where you dropped it.
+- [ ] 3054. Open a sunken cache: its REFILLS IN countdown ticks down once a second and resets on the server's update.
+- [ ] 3055. PvP: a level 10 hero's rank 1 skill on a level 40 hero hits as hard as before the pass (same damage numbers for the same rolls), and the higher hero's hits are unchanged.
+- [ ] 3056. Wall chips, cracks, ground craters and a robot thrown through a wall still show their marks, on a whole building and on a Damaged one's wreck pieces.
+- [ ] 3057. A phone's frame rate (Shift+F5 or the Dev panel) in a 30-player fight with the world boss is no lower than on the build before this pass.

@@ -23955,7 +23955,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-first polish pass (2026-11-26): a correctness review of passes 23 to 30 for what only Studio runs (a fill
 -- that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the
 -- protection badge); ONLY="Polish pass 31"
-(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config });
+-- the thirty-second polish pass (2026-11-26): performance after passes 7 to 30 for a 30-player server and phones (the
+-- robots' heights in holes, PvP rank factors, the robot tick's push pass, boss crowd rows, the underwater client,
+-- building impact rays): same outputs, cheaper; ONLY="Polish pass 32" (PASS32_REPORT=1 prints the timings)
+(require :: any)("./polish_pass32_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

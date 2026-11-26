@@ -493,16 +493,8 @@ function CraterService.holeFloor(x: number, z: number): number?
 	if not S then
 		return nil
 	end
-	local best: number? = nil
-	for _, c in book.list do
-		if c.ground == "slab" and c.phase == nil then
-			local f = SlabRules.robotFloor(S, G, c, x, z, filled[c.id])
-			if f and (not best or f < best) then
-				best = f
-			end
-		end
-	end
-	return best
+	-- (polish pass 32, perf) each hole's square checked inline before its floor (SlabRules.floorAmong)
+	return SlabRules.floorAmong(S, G, book.list, filled, x, z)
 end
 
 function CraterService.init()

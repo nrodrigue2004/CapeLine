@@ -1120,19 +1120,27 @@ end
 -- (polish pass 11, 2026-11-24) the rays also see a Damaged building's drawn pieces (the Wreck_ models in CityFx: the
 -- real body is hidden and unqueryable here), so a hit on what is left of a wrecked building still cracks and chips it
 -- instead of showing nothing. Every other CityFx part is made with CanQuery off (newPart), so only the pieces count.
+-- (polish pass 32, perf) one RaycastParams, its list set again only when City or the folder changes (a new params and
+-- list on every crack, chip, crater and body-through impact: several a second in a fight)
+local hitParams = RaycastParams.new()
+hitParams.FilterType = Enum.RaycastFilterType.Include
+local hitCity: Instance? = nil
+local hitFolder: Instance? = nil
+local hitSet = false
 local function rayParams(): RaycastParams
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
 	local city = Workspace:FindFirstChild("City")
-	local list: { Instance } = {}
-	if city then
-		table.insert(list, city)
+	if not hitSet or city ~= hitCity or folder ~= hitFolder then
+		hitSet, hitCity, hitFolder = true, city, folder
+		local list: { Instance } = {}
+		if city then
+			table.insert(list, city)
+		end
+		if folder then
+			table.insert(list, folder)
+		end
+		hitParams.FilterDescendantsInstances = list
 	end
-	if folder then
-		table.insert(list, folder)
-	end
-	params.FilterDescendantsInstances = list
-	return params
+	return hitParams
 end
 
 -- A crack on a wreck piece rides with that piece (it goes when the piece is knocked out), never left in the air

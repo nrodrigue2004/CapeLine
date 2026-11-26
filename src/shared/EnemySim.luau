@@ -1412,12 +1412,20 @@ local function separate(sim: Sim, e: Enemy)
 	if e.ai == "sentry" then
 		return
 	end
+	-- (polish pass 32, perf) a robot more than the two radii away along x or z is passed over before the rest of the
+	-- sums (the same pushes in the same order: such a pair's d2 is never under min * min); this pass was the robot
+	-- tick's biggest part, 90 by 90 robots ten times a second
+	local er = e.cfg.radius or 2.5
 	for _, o in sim.enemies do
 		-- (robots of different runs never push each other: neither one is there for the other's players)
 		if o ~= e and o.alive and o.solo == e.solo then
-			local dx, dy, dz = e.x - o.x, if flyer then e.y - o.y else 0, e.z - o.z
+			local min = er + (o.cfg.radius or 2.5)
+			local dx, dz = e.x - o.x, e.z - o.z
+			if dx >= min or dx <= -min or dz >= min or dz <= -min then
+				continue
+			end
+			local dy = if flyer then e.y - o.y else 0
 			local d2 = dx * dx + dy * dy + dz * dz
-			local min = (e.cfg.radius or 2.5) + (o.cfg.radius or 2.5)
 			if d2 < min * min and d2 > 1e-4 then
 				local d = math.sqrt(d2)
 				local push = (min - d) * 0.5

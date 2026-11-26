@@ -723,17 +723,28 @@ end
 
 -- (polish pass 20) the heroes on the boss's list with their level, last contribution and whether they are still near
 -- the fight (not away in a pocket or the HQ): its health follows them (BossSim.followCrowd)
+-- (polish pass 32, perf) the list and its rows are kept and filled in place (a new row per hero on the list, ten
+-- times a second, before); BossSim.followCrowd only reads them
+local crowdList: { { level: number, last: number?, near: boolean } } = {}
 local function crowdRows(f: Fight): { { level: number, last: number?, near: boolean } }
-	local rows = {}
+	local rows = crowdList
+	local n = 0
 	for id, l in f.ledger do
 		local hero = HeroService.byId(id)
 		if hero then
-			table.insert(rows, {
-				level = HeroService.statLevel(hero),
-				last = l.last,
-				near = hero.scene == nil and inArena(f, hero),
-			})
+			n += 1
+			local row = rows[n]
+			if not row then
+				row = { level = 0, last = nil, near = false }
+				rows[n] = row
+			end
+			row.level = HeroService.statLevel(hero)
+			row.last = l.last
+			row.near = hero.scene == nil and inArena(f, hero)
 		end
+	end
+	for i = #rows, n + 1, -1 do
+		rows[i] = nil
 	end
 	return rows
 end

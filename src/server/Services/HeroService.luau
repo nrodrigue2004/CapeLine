@@ -250,15 +250,20 @@ end
 -- Might from Shared Spark: 10% of the Might of each ally within 20 studs who wears it
 local function sharedMight(hero: Hero): number
 	local perk = Config.Gear.perks.SharedSpark
-	local pos = HeroService.position(hero)
-	if not pos then
-		return 0
-	end
+	-- (polish pass 32, perf) this hero's own position is read only once another hero with the perk is found: Power is
+	-- worked out on every hit and almost nobody wears Shared Spark (the same sum: no body, no share)
+	local pos: Vector3? = nil
 	local extra = 0
 	for _, other in heroes do
 		if other ~= hero and other.perks.SharedSpark and other.alive then
+			if not pos then
+				pos = HeroService.position(hero)
+				if not pos then
+					return 0
+				end
+			end
 			local p = HeroService.position(other)
-			if p and (p - pos).Magnitude <= perk.radius then
+			if p and (p - (pos :: Vector3)).Magnitude <= perk.radius then
 				extra += other.stats.Might * perk.share
 			end
 		end
