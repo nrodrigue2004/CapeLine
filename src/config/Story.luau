@@ -8353,10 +8353,12 @@ return {
 					hero = "Level up! You've got room for another power. Tap POWERS!",
 					villain = "Level up. Room for one more power. Tap POWERS.",
 				},
+				-- (2026-11-26, Lane B: the rank line now waits until the hero can pay for the rank, the missions lane's
+				-- pass 25, so it may play well after the level-up: it says you can afford it, not "Level up!")
 				powerRank = {
 					who = "patch",
-					hero = "Level up! New move training is open in POWERS. Go faster, hero!",
-					villain = "Level up. New move training in POWERS. Faster getaways!",
+					hero = "You can afford new move training now! Open POWERS and go faster, hero!",
+					villain = "You've got the Credits for move training. Open POWERS. Faster getaways!",
 				},
 				-- lore step 9: the rare Your double world event starts on this hero (it skips the gap; GuidePlan.URGENT)
 				double = {

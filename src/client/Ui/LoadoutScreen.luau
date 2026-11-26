@@ -76,7 +76,9 @@ local REASONS = {
 	level = "Reach the level shown first",
 	max = "Fully trained",
 	pick = "Pick a mobility in the creator first",
-	safehouse = "Change loadouts and respec at your HQ or a safehouse",
+	-- (2026-11-26: a newly opened slot or super fills anywhere, AbilityRules.fillsOnly; only a swap, a reorder or a
+	-- respec needs a safehouse)
+	safehouse = "Swap or reorder skills and respec at your HQ or a safehouse",
 }
 
 local function rgb(t: { number }?): Color3
