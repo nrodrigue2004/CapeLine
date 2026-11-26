@@ -54,6 +54,9 @@ return {
 		prepWindow = 300,
 		landing = 5, -- seconds of the landing or rising before it can be hit
 		lifespan = 480,
+		-- (polish pass 20) at its time it stays on while heroes near it have it down to `below` of its health, for at
+		-- most `max` s more (BossSim.overtime; the bar's timer shows the overtime)
+		overtime = { below = 0.1, max = 30 },
 		resultTime = 12, -- the result card, then the scheduler waits again
 		-- list-combat 2026-11-20 (nate: a recurring player base): "rises in N minutes" alerts to everyone out in
 		-- the city (BossService, Toasts "bossSoon"), and a friend fighting the boss asks you to join
@@ -62,7 +65,44 @@ return {
 	-- The weekly boss bounty (list-combat 2026-11-20): one boss a week (BossMath.bounty from the weekly seed)
 	-- pays its defeat reward `mult` times over plus `dust` Dust, once per hero a week. Earned only.
 	bounty = { mult = 2, dust = 60 },
-	hp = { base = 60000, perHero = 4000, atLevel = 20, range = 600 },
+	-- (polish pass 20) base + perHero x the crowd (pass 19: 60,000 + 4,000 a hero near it at the landing, so a solo
+	-- Leviathan took about 5.5 minutes and the 40-100 s band held only from about 5 heroes; the crowd was counted
+	-- before anyone got there). The band, pinned by tests/polish_pass20_test.luau #0 over BossSim with the balance
+	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
+	hp = {
+		base = 5000, -- was 60,000
+		perHero = 82000, -- was 4,000
+		atLevel = 20,
+		range = 600,
+		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and
+		-- gear, BossMath.hpScale; was the robots' old 10% a level, 1 + 0.1 x (L - 1))
+		curve = {
+			{ 1, 0.112 },
+			{ 5, 0.249 },
+			{ 10, 0.431 },
+			{ 15, 0.697 },
+			{ 20, 1 },
+			{ 25, 1.499 },
+			{ 30, 1.813 },
+			{ 35, 2.156 },
+			{ 40, 3.506 },
+			{ 45, 4.046 },
+			{ 50, 4.675 },
+		},
+		-- its health follows the heroes really fighting it (BossSim.followCrowd): a hero counts while near the fight
+		-- and it hit, healed, shielded, rescued or blocked for it within `active` s; weighted by level (`weightMin`
+		-- to `weightMax`, BossMath.fighterWeight), at most `cap`; the crowd rises `rise` heroes a second and falls
+		-- `fall`; the health moves at its share, never past `growUntil` of it (the last phase adds nothing)
+		crowd = {
+			active = 30,
+			rise = 1,
+			fall = 0.2,
+			weightMin = 0.15,
+			weightMax = 1.5,
+			cap = 30,
+			growUntil = 0.33,
+		},
+	},
 	prep = { weakenEach = 0.03, weakenMax = 0.15 },
 	phases = { 0.66, 0.33 },
 	-- (polish pass 4, 2026-11-23; nate: boss phases "pop") a phase line is a beat: the boss drops what it was winding up
@@ -110,7 +150,10 @@ return {
 		-- who fought it for less than this many seconds before leaving is paid as the floor (it paid them in full)
 		awayMin = 45,
 		rescueSupport = 400, -- a rescue during the fight counts as this much healing
-		reviveSupport = 800, -- a revive (M8)
+		reviveSupport = 800, -- a revive (M8; polish pass 20: DeathService sends it, it sent the 35% stood up with)
+		-- (polish pass 20) tanks: a boss strike a hero inside its melee reach blocks, shields, shrugs off or dodges
+		-- counts this share of what it did not take as support (BossService.absorbed)
+		absorbShare = 0.5,
 		objectiveBreak = 1000, -- breaking a cannon or generator; damage to them counts too
 		sendRate = 1,
 	},
@@ -650,7 +693,11 @@ return {
 			speed = 0,
 			turn = 55,
 			hover = { high = 6, low = -12, rate = 26 }, -- it only comes down (crashes, half sunk) when its core is exposed
-			guard = { key = "core", guarded = 0.45, exposed = 3, reform = 15 },
+			-- (polish pass 20) reform 15 -> 22, the nodes' hits 24 -> 6 and hpMult 1.8: alone, a hero spent nearly half the
+			-- fight breaking the three nodes again (208 s solo, the others 105-134), while a crowd breaks them in a moment
+			-- and piles on the x3 core (37-44 s); now 115 s solo and 67-73 s for a crowd (tests/polish_pass20_test.luau)
+			guard = { key = "core", guarded = 0.45, exposed = 3, reform = 22 },
+			hpMult = 1.8, -- its health against the others' (BossMath.maxHp): the crowd's x3 core window needs it
 			forms = { "fists", "wall", "giant" },
 			-- the swarm each device draws (Fx.SwarmFx, Shared.SwarmShapes): drone meshes by preset, a haze of far specks a
 			-- second (each lives hazeLife s) so it reads as thousands, and how often a second the drones move
@@ -677,7 +724,7 @@ return {
 			-- re-form after the core's exposed window
 			objectives = {
 				kind = "formation",
-				hits = 24,
+				hits = 6,
 				-- the two fists rest their knuckles on the ground; the third node is the hive's root behind it (every
 				-- mobility reaches them from the ground)
 				list = { { at = { -34, 4, -12 } }, { at = { 34, 4, -12 } }, { at = { 0, 2, 34 } } },

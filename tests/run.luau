@@ -4228,11 +4228,13 @@ test("Activities: 12 contracts: bounty names, Heroic offers and pay, timers, rep
 end)
 
 test("M6: boss HP scales with heroes and the median level, minus Raid prep (at most 15%)", function()
-	check(BossMath.maxHp(Config, 1, 20, 0) == 64000, "one hero at level 20")
-	check(BossMath.maxHp(Config, 10, 20, 0) == 100000, "ten heroes")
-	near(BossMath.maxHp(Config, 10, 30, 0), 100000 * 3.9 / 2.9, 1, "level 30 scales like robots")
-	check(BossMath.maxHp(Config, 10, 20, 2) == 94000, "2 prep clears: -6%")
-	check(BossMath.maxHp(Config, 10, 20, 9) == 85000, "capped at -15%")
+	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000), on the typical hero's damage curve
+	-- (Boss.hp.curve; was 1 + 0.1 x (L - 1))
+	check(BossMath.maxHp(Config, 1, 20, 0) == 87000, "one hero at level 20")
+	check(BossMath.maxHp(Config, 10, 20, 0) == 825000, "ten heroes")
+	near(BossMath.maxHp(Config, 10, 30, 0), 825000 * 1.813, 1, "level 30 on the damage curve")
+	check(BossMath.maxHp(Config, 10, 20, 2) == 775500, "2 prep clears: -6%")
+	check(BossMath.maxHp(Config, 10, 20, 9) == 701250, "capped at -15%")
 	check(
 		BossMath.phase(Config, 0.9) == 1
 			and BossMath.phase(Config, 0.5) == 2
@@ -23880,7 +23882,10 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	place = process.args[1],
 });
 -- the nineteenth polish pass (2026-11-26): the underwater areas end to end; ONLY="Polish pass 19"
-(require :: any)("./polish_pass19_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass19_test")({ test = test, check = check, Config = Config });
+-- the twentieth polish pass (2026-11-26): the world boss loop end to end, its health against the heroes fighting it;
+-- ONLY="Polish pass 20" (BALANCE_REPORT=1 prints the boss time table)
+(require :: any)("./polish_pass20_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

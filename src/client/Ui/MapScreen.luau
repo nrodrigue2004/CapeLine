@@ -747,7 +747,10 @@ local function drawWorld()
 		table.insert(worldMarks, d)
 	end
 	local b = WorldClient.boss
-	if b.state == 1 or b.state == 2 or b.state == 3 then
+	-- (polish pass 20) and the coming boss from its first alert (the idle packet carries its site then): the alert
+	-- says to tap the red diamond on the MAP, which was not there until the 60 s banner
+	local coming = b.state == 0 and type(b.x) == "number" and type(b.z) == "number"
+	if b.state == 1 or b.state == 2 or b.state == 3 or coming then
 		-- a diamond: the world boss
 		local d = dot("Boss", b.x, b.z, 26, Color3.fromRGB(235, 60, 50))
 		d.Rotation = 45

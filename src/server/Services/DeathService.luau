@@ -209,7 +209,9 @@ local function revive(hero: any, helper: any)
 		EconomyService.addRenown(helper.player, D.reviveRenown)
 		Net.fire("Toast", helper.player, { id = "revived", name = hero.name, renown = D.reviveRenown })
 	end
-	HeroService.Supported:Fire(helper, hero.health)
+	-- (polish pass 20) a revive counts as Config.Boss.contribution.reviveSupport on the boss's ledger, as the M8 row
+	-- says (it counted the 35% of health the hero stood up with: about 150 at level 5, under one heal tick)
+	HeroService.Supported:Fire(helper, math.max(hero.health, Config.Boss.contribution.reviveSupport or 0))
 	DeathService.Revived:Fire(hero, helper)
 end
 

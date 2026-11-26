@@ -74,8 +74,9 @@ return {
 		{ path = "Enemies.*.hp", rel = { 0.5, 2 }, int = true },
 		{ path = "Enemies.*.coeff", rel = { 0.5, 2 } },
 		-- the world boss: its HP and how long the city waits between bosses (seconds, shortest then longest)
-		{ path = "Boss.hp.base", min = 20000, max = 300000, int = true },
-		{ path = "Boss.hp.perHero", min = 0, max = 20000, int = true },
+		-- (polish pass 20) the health is now mostly per hero fighting it: base 5,000 and perHero 82,000 at level 20
+		{ path = "Boss.hp.base", min = 0, max = 300000, int = true },
+		{ path = "Boss.hp.perHero", min = 20000, max = 300000, int = true },
 		{ path = "Boss.schedule.every.1", min = 600, max = 3600, int = true },
 		{ path = "Boss.schedule.every.2", min = 600, max = 3600, int = true },
 	},

@@ -428,11 +428,13 @@ return function(T: any)
 		party: { { mob: string, ranged: boolean? } },
 		seed: number
 	): { [string]: any }
-		local maxHp = BossMath.maxHp(Config, #party, LEVEL, 0)
+		local maxHp = BossMath.maxHp(Config, #party, LEVEL, 0, id)
 		local sim = BossSim.new(Config, id, 0, 0, 0, maxHp, LEVEL, 0, Rng.new(seed))
 		local rng = Rng.new(seed + 1)
 		local hpMax = Formulas.health(Config, LEVEL, 0, Config.Classes.default)
-		local power = Config.Stats.power.base + Config.Stats.power.perLevel * LEVEL
+		-- (polish pass 20) the typical hero's damage a second at the level (tests/balance_sim.luau) at 80% of it, as the
+		-- boss time band's sim has it: the world bosses' health is now tuned to it (this was Power a second, a seventh)
+		local power = require("./balance_sim").typical(Config, LEVEL) * 0.8
 		local heroes, st = {}, {}
 		for i, p in party do
 			local a = (i - 1) / #party * math.pi * 2 + 0.3
@@ -740,7 +742,8 @@ return function(T: any)
 				)
 			)
 			check(r.won, id .. ": the squad wins")
-			check(r.secs >= 90, string.format("%s: not a pushover (%.0f s)", id, r.secs))
+			-- (polish pass 20) 90 -> 60 s: the world bosses now run 60-120 s for a crowd (tests/polish_pass20_test.luau)
+			check(r.secs >= 60, string.format("%s: not a pushover (%.0f s)", id, r.secs))
 		end
 	end)
 
