@@ -78,7 +78,10 @@ return {
 			text = "Walk the truck 600 studs",
 			goal = 600,
 			credits = { 44, 4 },
-			speed = 9, -- truck studs/s while a hero is near it
+			-- truck studs/s while a hero is near it (polish pass 25: 9 -> 14; at 9 the 600 studs took 67 s of walking beside
+			-- it, half a hero's run, the longest stretch with nothing new in a new hero's first contracts,
+			-- tests/first30_sim.luau). NATE TO TUNE.
+			speed = 14,
 			near = 40,
 			ambushAt = { 0.3, 0.65 }, -- robots jump the truck at these shares of the route
 			ambush = { "BurglarBot", 3 },
@@ -245,7 +248,7 @@ return {
 			text = "Walk the stolen truck 600 studs to the hideout",
 			goal = 600,
 			credits = { 48, 4 },
-			speed = 10, -- a getaway truck is a little quicker
+			speed = 15, -- a getaway truck is a little quicker (polish pass 25: 10 -> 15, with the Escort's). NATE TO TUNE.
 			near = 40,
 			ambushAt = { 0.25, 0.5, 0.75 }, -- and jumped more often
 			ambush = { "BurglarBot", 3 },

@@ -37,7 +37,9 @@ return {
 	-- The rookie boost (list-combat 2026-11-20): Renown x renown[level] at hero levels 1 to 6, then 1, so
 	-- a new hero reaches level 5 and a new power in about 15 minutes (Progress.rookie, EconomyService.addRenown;
 	-- EconomySim.firstSession checks it with the onboarding timeline)
-	rookie = { renown = { 3, 3, 3.3, 1.5, 1.2, 1.1 } },
+	-- (polish pass 25) gap: a reward paid more than this many levels above the hero (a world boss, a city event: the
+	-- server's median level) is not boosted (Progress.rookie's payLevel). NATE TO TUNE.
+	rookie = { renown = { 3, 3, 3.3, 1.5, 1.2, 1.1 }, gap = 4 },
 	-- The 1,000-hero sim's play model (EconomySim): what a typical hero does in 30 minutes (a model to
 	-- check the numbers against, not a rule), a 2 hour session per day, skill factor, friends, 2x pass share
 	sim = {

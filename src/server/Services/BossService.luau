@@ -389,7 +389,7 @@ local function rewardHero(
 		credits = math.floor(credits * r.share + 0.5)
 		renown = if defeated then math.floor(renown * r.share + 0.5) else 0
 		EconomyService.addCredits(player, credits)
-		EconomyService.addRenown(player, renown)
+		EconomyService.addRenown(player, renown, false, f.level) -- (polish pass 25) paid at the boss's level
 		if r.fame then
 			EconomyService.Earned:Fire(player, r.earn) -- Fame or Infamy for the tier (M8); a retreat pays none
 		end
@@ -407,7 +407,7 @@ local function rewardHero(
 		local extra = B.bounty.mult - 1
 		local bc, br = math.floor(credits * extra + 0.5), math.floor(renown * extra + 0.5)
 		EconomyService.addCredits(player, bc)
-		EconomyService.addRenown(player, br)
+		EconomyService.addRenown(player, br, false, f.level)
 		EconomyService.addDust(player, B.bounty.dust)
 		credits += bc
 		renown += br
@@ -996,13 +996,48 @@ function BossService.inFight(hero: any): boolean
 	return f ~= nil and not f.over and inArena(f, hero)
 end
 
+-- (polish pass 25) the 6-minute promise starts when a new account's prologue ends: it was made on joining, so in a
+-- server with anyone out in the city the first boss landed and fell while the new hero was still in the intro film,
+-- the creator or the prologue (onboarding_sim: the prologue ends about 6 to 9 minutes in), and a hero out just then
+-- caught its last seconds and a level 15 server's pay boosted (levels 3 to 7 in one banner, tests/first30_sim.luau).
+-- Polled in the waiting phase: a hero whose opening is done and who has never fought one pulls the landing in once.
+local promised: { [Player]: boolean } = {}
+local promiseAcc = 0
+
+local function openingDone(profile: any): boolean
+	local c = ProfileSchema.active(profile)
+	local st = c and c.story
+	return type(st) ~= "table" or (st.opening or 0) ~= 0
+end
+
+local function promiseNewHeroes(now: number)
+	if now - promiseAcc < 2 then
+		return
+	end
+	promiseAcc = now
+	for _, player in Players:GetPlayers() do
+		if not promised[player] then
+			local profile = DataService.get(player)
+			if profile and profile.stats.bossesJoined == 0 and openingDone(profile) then
+				promised[player] = true
+				startAt = BossMath.clampForNewPlayer(Config, startAt, now)
+			end
+		end
+	end
+end
+
 function BossService.init()
 	findArenas()
 	startAt = os.clock() + SCHED.firstAfterBoot
-	-- a player who has never fought a boss: one within 6 minutes
+	-- a player who has never fought a boss: one within 6 minutes (polish pass 25: of being out in the city, so of the
+	-- prologue's end for a new account; promiseNewHeroes below)
+	Players.PlayerRemoving:Connect(function(player)
+		promised[player] = nil
+	end)
 	DataService.Loaded:Connect(function(player, profile)
-		if profile.stats.bossesJoined == 0 and phase == "waiting" then
+		if profile.stats.bossesJoined == 0 and phase == "waiting" and openingDone(profile) then
 			startAt = BossMath.clampForNewPlayer(Config, startAt, os.clock())
+			promised[player] = true
 		end
 		task.delay(3, function()
 			if player.Parent then
@@ -1049,6 +1084,7 @@ function BossService.init()
 		local now = os.clock()
 		local t0 = now
 		if phase == "waiting" then
+			promiseNewHeroes(now)
 			alerts(now)
 			IncidentService.prep = startAt - now <= SCHED.prepWindow
 			if now >= startAt and anyoneOut() then
@@ -1072,11 +1108,13 @@ function BossService.init()
 			phase = "waiting"
 			fight = nil
 			startAt = now + BossMath.nextDelay(Config, rng)
-			-- anyone here who has still never fought one keeps the 6-minute promise
+			-- anyone here who has still never fought one keeps the 6-minute promise (polish pass 25: once out of the
+			-- prologue; a hero still in it is promised when it ends)
 			for _, player in Players:GetPlayers() do
 				local profile = DataService.get(player)
-				if profile and profile.stats.bossesJoined == 0 then
+				if profile and profile.stats.bossesJoined == 0 and openingDone(profile) then
 					startAt = BossMath.clampForNewPlayer(Config, startAt, now)
+					promised[player] = true
 				end
 			end
 		end

@@ -93,6 +93,7 @@ export type Live = {
 	known: { [Player]: boolean },
 	lastNear: number,
 	stepStarted: number,
+	born: number, -- (polish pass 25) when it spawned (the held clock's wait)
 	ring: Model?,
 	object: any?,
 	runner: { id: number, idx: number, t: number }?,
@@ -988,6 +989,7 @@ local function newLive(hero: any, tid: string, spot: IncidentSpots.Spot, level: 
 		known = {},
 		lastNear = os.clock(),
 		stepStarted = os.clock(),
+		born = os.clock(), -- (polish pass 25) for the held clock's wait
 		builtStep = 0,
 		targets = {},
 		stepThings = {},
@@ -1333,6 +1335,10 @@ local function stepIncident(inc: Live, now: number, dt: number)
 			inc.helpers[h.id] = true
 		end
 		IncidentPlan.advance(plan, "hold", IncidentPlan.holdRate(IC, #inRing) * dt)
+	elseif not plan.clocked then
+		-- (polish pass 25) nothing that can get away moves before a hero gets there (the held clock: a runaway tram, a
+		-- tow, a convoy, a runner and a barrage's shells waited on nobody, so a second incident failed on its own)
+		return
 	elseif step.kind == "object" and step.def.moving and inc.object then
 		local dir = inc.spot.dir :: any
 		local o = inc.object
@@ -1536,6 +1542,19 @@ local function tick(dt: number)
 				live[id] = nil
 			end
 		else
+			-- (polish pass 25) the time limit starts when a hero who sees it gets there (IncidentPlan.holdClock)
+			if not inc.plan.clocked then
+				local near = false
+				local nr = S.clock and S.clock.near or 0
+				for player, pos in positions do
+					local h = HeroService.get(player)
+					if h and IncidentPlan.sees(inc.side, h.side) and (pos - inc.pos).Magnitude <= nr then
+						near = true
+						break
+					end
+				end
+				IncidentPlan.holdClock(IC, inc.plan, now, near, now - inc.born)
+			end
 			stepIncident(inc, now, dt)
 			-- nobody near, or its hero flew far away: replace it quietly
 			local ownerHero = HeroService.byId(inc.owner)

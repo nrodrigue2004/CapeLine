@@ -1122,7 +1122,11 @@ function HeroService.setProgress(hero: Hero, level: number, xp: number): number
 		hero.level = level
 		HeroService.refresh(hero)
 		if gained > 0 then
-			hero.health = hero.maxHealth -- a level up refills health
+			-- a level up refills health (polish pass 25: not a Downed or defeated hero's: a boss or incident paid to a
+			-- hero kneeling at the end set its bar full under the Downed ring; a revive sets its own share)
+			if hero.alive and not hero.downed then
+				hero.health = hero.maxHealth
+			end
 			HeroService.Leveled:Fire(hero, gained)
 		end
 	else

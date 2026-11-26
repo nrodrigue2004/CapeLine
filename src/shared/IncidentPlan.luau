@@ -84,6 +84,7 @@ export type Incident = {
 	deadline: number,
 	done: boolean,
 	failed: boolean,
+	clocked: boolean?, -- (polish pass 25) the time limit is running (holdClock)
 }
 
 -- The level a robot type unlocks at in open-world fights (Config.Enemies.variety.swaps); 1 for the first
@@ -393,6 +394,24 @@ function IncidentPlan.endBarrage(inc: Incident): string?
 		return nil
 	end
 	return IncidentPlan.advance(inc, "barrage", s.need - s.have)
+end
+
+-- (polish pass 25) Hold an incident's clock until a hero gets there (Config.Incidents.spawner.clock): while not
+-- `clocked` its start and deadline move with `now`, so the tracker, the medal and the expiry all see the full limit.
+-- `near`: a hero who sees it is within clock.near; `age`: seconds since it spawned. Returns true once it runs.
+function IncidentPlan.holdClock(cfg: any, inc: Incident, now: number, near: boolean, age: number): boolean
+	if inc.clocked then
+		return true
+	end
+	local c = cfg.spawner and cfg.spawner.clock
+	if not c or near or age >= c.wait then
+		inc.clocked = true
+		return true
+	end
+	local limit = inc.deadline - inc.started
+	inc.started = now
+	inc.deadline = now + limit
+	return false
 end
 
 -- Out of time?

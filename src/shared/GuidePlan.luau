@@ -483,21 +483,34 @@ end
 -- first-30 (2026-11-20): the POWERS line a level-up earns: "powerBoth" when the level opens a skill slot and a
 -- mobility training rank (level 5: the third slot and rank 1), "powerSlot" or "powerRank" for one of them, else nil
 -- (polish pass 9) from: the level before the level up; a slot or rank opened at a skipped level counts too
-function GuidePlan.powerAt(Config: any, level: number, from: number?): string?
+-- (polish pass 25) `credits`: the hero's Credits (on hand and banked). A move training rank the hero cannot pay for
+-- yet is left out and returned as the second value (its cost): level 12's rank 2 costs 1,800 and a new hero has a few
+-- hundred there (tests/first30_sim.luau), so "New move training is open. Go faster, hero!" pointed at a buy refused.
+-- GuideClient says that line once the Credits are there. Without `credits` every rank counts, as before.
+function GuidePlan.powerAt(Config: any, level: number, from: number?, credits: number?): (string?, number?)
 	local lo = math.min(from or level - 1, level - 1)
 	local slot, rank = false, false
+	local cost: number? = nil
 	for at = lo + 1, level do
 		for i, L in Config.Abilities.slotLevels do
 			if L == at and i > 1 and Config.Abilities.slotLevels[i - 1] < at then
 				slot = true
 			end
 		end
-		rank = rank or table.find(Config.Move.ranks.levels, at) ~= nil
+		local r = table.find(Config.Move.ranks.levels, at)
+		if r then
+			rank = true
+			cost = Config.Move.ranks.costs[r]
+		end
+	end
+	local later: number? = nil
+	if rank and credits and cost and credits < cost then
+		rank, later = false, cost
 	end
 	if slot and rank then
-		return "powerBoth"
+		return "powerBoth", nil
 	end
-	return if slot then "powerSlot" elseif rank then "powerRank" else nil
+	return if slot then "powerSlot" elseif rank then "powerRank" else nil, later
 end
 
 -- first-30: the level the Contract Board opens at (Config.Contracts.board.minLevel) gets Patch's "boardOpen" line:
