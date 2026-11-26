@@ -12,6 +12,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -1211,6 +1212,9 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 	end
 	if player then
 		player:SetAttribute("Form", form)
+		-- (polish pass 18) the device's form timer: when it ends (server time) and its whole length
+		player:SetAttribute("FormEnds", Workspace:GetServerTimeNow() + duration)
+		player:SetAttribute("FormDur", duration)
 	end
 	task.delay(duration, function()
 		if hero.formToken ~= token then
@@ -1222,6 +1226,8 @@ function HeroService.setForm(hero: Hero, form: string, scale: number, duration: 
 		end
 		if hero.player then
 			hero.player:SetAttribute("Form", nil)
+			hero.player:SetAttribute("FormEnds", nil)
+			hero.player:SetAttribute("FormDur", nil)
 		end
 		hero.form = nil
 		hero.formStruct = nil
@@ -1251,6 +1257,8 @@ function HeroService.endForm(hero: Hero)
 	end
 	if hero.player then
 		hero.player:SetAttribute("Form", nil)
+		hero.player:SetAttribute("FormEnds", nil)
+		hero.player:SetAttribute("FormDur", nil)
 	end
 	hero.form = nil
 	hero.formUntil = nil

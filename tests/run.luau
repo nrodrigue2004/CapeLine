@@ -23870,7 +23870,15 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	walker = missionWalker,
 });
 -- the seventeenth polish pass (2026-11-26): Awakening, forms, team-up combos and supers; ONLY="Polish pass 17"
-(require :: any)("./polish_pass17_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass17_test")({ test = test, check = check, Config = Config });
+-- the eighteenth polish pass (2026-11-26): team-up combos for every path, their pay, the hint, the form timer;
+-- ONLY="Polish pass 18"
+(require :: any)("./polish_pass18_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

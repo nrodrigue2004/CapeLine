@@ -806,3 +806,60 @@ hint that a partner's super is open; on a phone it is luck. (e) Awakening's mete
 at 0 (unchanged).
 
 For Lane B (not changed): none found in their areas this pass.
+
+## Eighteenth pass (2026-11-26)
+
+Why: team-up combos as a real part of playing together (nate's pillars: social reasons to meet, every action
+satisfying, the power fantasy, phones). Pass 17's four leftovers, extending the existing combo system
+(`Shared.Awakening`, `CombatService.comboCheck`, `CombatFx.combo`) rather than adding a new one. No save version, no
+title bit. Tests in `tests/polish_pass18_test.luau` (`ONLY="Polish pass 18"`). Studio checks 2350-2399.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | Combos existed for 5 of 28 paths (10 named pairs); most squads never saw one | every path is in one of 6 families (`Abilities.combos.familyOf`); any two supers make a combo: the named pair first, then two of the same path (Twin Surge), else the two families' row (`Awakening.comboFor`) |
+| 2 | The record carried an index into the 10 pairs only | one numbered list (`Awakening.comboRows`: pairs 1-10 kept, then Twin Surge, then the 21 family rows); the device reads any row |
+| 3 | Combos all drew in the caster's colour with no path look | family rows and Twin Surge draw in their `look` path's FxLib burst and colour (`CombatFx.combo(..., look)`); named pairs as before |
+| 4 | "+25% Renown from kills" (`comboBonusUntil`) was never read, and robot kills pay no Credits or Renown | the 10 s window raises what fighting pays: incident, rescue, contract and sunken cache and rescue rewards x1.25 for both heroes (`EconomyService.comboPay`, `Awakening.comboPay`) |
+| 5 | A combo paid nothing of its own | a one-time Renown bonus (20 + 1.5 x level, x the Renown scale; at or under an incident's), at most 6 an hour per user id (`Awakening.comboRenownOk`), bots nothing |
+| 6 | On a phone a combo was luck: nothing said a partner's super was open | SUPER's pulsing gold ring and a one-line "COMBO!" chip while a nearby hero's super landed within 30 studs in the last 3 s and yours is ready (`CombatClient.comboHint`, `Awakening.comboHint`); never for a PvP opponent; never a popup or toast |
+| 7 | Nothing showed the combo's pay window | the chip reads "COMBO +25%" while it runs (ComboBonus attribute) |
+| 8 | A form's time left showed nowhere | a thin bar under SUPER for every timed form: a skill's (FormEnds and FormDur attributes from `HeroService.setForm`) or the Awakening's power-up form |
+
+The combo table (coeff, radius, status; look):
+
+| Families | Combo | Effect | Look |
+|---|---|---|---|
+| (named pairs) | Storm, Landslide, Ion Well, Glacier Throw, Whiteout, Thunder Fist, Storm Edge, Ice Bloom, Sky Breaker, Void Cut | unchanged (1.2-3.0) | caster's colour |
+| same path | Twin Surge | 1.8, r16 | the caster's path |
+| Sky + Sky | Tempest Crown | 1.8, r18, stun 1 s | Storm |
+| Ground + Ground | Wildfront | 1.8, r18, slow 40% 3 s | Tide |
+| Edge + Edge | Crossfire | 2.2, r14, stun 0.8 s | Marksman |
+| Might + Might | Double Impact | 2.2, r16, knockup | Juggernaut |
+| Arcane + Arcane | Eclipse Circle | 1.6, r18, stun 1.2 s | Dark |
+| Shift + Shift | Stampede | 2.0, r16, knockback 12 | Morph |
+| Sky + Ground | Thunderhead | 1.8, r18, slow 50% 3 s | Gale |
+| Sky + Edge | Lightning Draw | 2.2, r14, stun 1 s | Energy |
+| Sky + Might | Shockwave Slam | 2.0, r16, knockup | Sound |
+| Sky + Arcane | Ion Halo | 1.6, r18, pull | Magnet |
+| Sky + Shift | Cyclone Rider | 1.8, r16, knockback 12 | Storm |
+| Ground + Edge | Thorn Volley | 2.0, r14, root 1.5 s | Nature |
+| Ground + Might | Fault Line | 2.2, r16, knockup | Earth |
+| Ground + Arcane | Spirit Tide | 1.6, r18, slow 40% 3 s | Soul |
+| Ground + Shift | Ember Stampede | 1.8, r16, knockback 12 | Fire |
+| Edge + Might | Breaker Rush | 2.4, r14, stun 1 s | Martial |
+| Edge + Arcane | Phantom Cut | 2.0, r16, blind 2 s | Trickster |
+| Edge + Shift | Copycat Ambush | 2.2, r14, stun 1 s | Mimic |
+| Might + Arcane | Hammer of Hours | 2.0, r16, stun 1.2 s | Time |
+| Might + Shift | Giant Stomp | 2.2, r18, knockup | Size |
+| Arcane + Shift | Mirror Maze | 1.6, r16, blind 2 s | Reality |
+
+Families: Sky (Storm, Gale, Sound, Energy, Magnetism), Ground (Frost, Fire, Earth, Tide, Nature), Edge (Swordsman,
+Marksman, Engineer, Trickster), Might (Brawler, Martial Artist, Juggernaut, Beast), Arcane (Space, Mind, Soul, Light,
+Time, Dark, Reality), Shift (Size, Morph, Mimic). Family rows sit at 1.6-2.4 (mean 1.95, under the named pairs' 2.18);
+the combo blast on a flagged player still counts as a super (PvP 60%). The path balance band (pass 13) does not
+count combos; they are a one-off on top of two supers.
+
+Left for nate: (a) the family split and names are Claude's, NATE TO TUNE; (b) the combo bonus and the window's pay
+have no on-screen number beyond the chip (no toast by design); (c) the hourly cap's ledger is per server, so a hop to
+a new server starts a fresh hour (6 more, about 100 Renown at level 30 at most). For Lane B: nothing changed in their
+areas (no toast, popup, sound or layout change; the combo reuses the "combo" juice row).

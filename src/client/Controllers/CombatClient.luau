@@ -1092,6 +1092,52 @@ local function awakenedSuperCd(row: any)
 	end
 end
 
+-- (polish pass 18) the team-up combo hint: another hero's super that just landed near you (its time and where), kept
+-- while it can still pair. Not a PvP opponent's (both flagged and not squadmates: the server never pairs those).
+local comboOpen: { t: number, x: number, y: number, z: number }? = nil
+local function noteOpenSuper(userId: number, at: Vector3)
+	local other = Players:GetPlayerByUserId(userId)
+	if
+		other
+		and player:GetAttribute("Pvp") == true
+		and other:GetAttribute("Pvp") == true
+		and not (
+			player:GetAttribute("Squad") ~= nil
+			and other:GetAttribute("Squad") == player:GetAttribute("Squad")
+		)
+	then
+		return
+	end
+	comboOpen = { t = os.clock(), x = at.X, y = at.Y, z = at.Z }
+end
+
+-- (polish pass 18) true while the hint shows: a nearby hero's super is open and yours is ready (Hud's SUPER ring and
+-- "COMBO!" chip read it every frame)
+function CombatClient.comboHint(): boolean
+	if not comboOpen then
+		return false
+	end
+	local now = os.clock()
+	if now - comboOpen.t > A.combos.window then
+		comboOpen = nil
+		return false
+	end
+	local sup = State.kit().super
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not sup or not root or player:GetAttribute("Downed") == true then
+		return false
+	end
+	local p = root.Position
+	return Awakening.comboHint(
+		Config,
+		comboOpen,
+		now,
+		{ x = p.X, y = p.Y, z = p.Z },
+		CombatClient.cooldownFraction(sup) <= 0
+	)
+end
+
 local function onResult(list: { any })
 	local hideCaster = CombatClient.hideCaster
 	for _, r in list do
@@ -1219,6 +1265,9 @@ local function onResult(list: { any })
 				-- a pocket's crash, the colossus's slam, a core torn loose: a beat of hit-stop and a punch
 				hitPause(if row.feed then 0.12 else 0.07)
 				CameraController.punch(if row.feed then 0.1 else 0.06)
+			end
+			if kind == K.CAST and not mine and row.slot == "super" and r.o then
+				noteOpenSuper(r.a, r.o)
 			end
 			if kind == K.CAST and not mine then
 				Juice.fire(castSound(row.slot), r.o, { mine = false, userId = r.a })
@@ -1379,16 +1428,23 @@ local function onResult(list: { any })
 					end
 				end
 			elseif kind == K.COMBO then
-				local pair = A.combos.pairs[r.x or 0]
+				-- (polish pass 18) any combo row (the named pairs, Twin Surge, the families: Awakening.comboRows),
+				-- drawn in its look's path effects and colour; the named pairs keep the caster's colour
+				local pair = Awakening.comboRow(Config, r.x)
+				if r.p == player.UserId or mine then
+					comboOpen = nil -- the hint's super paired: the ring and chip go
+				end
 				if pair and r.c then
 					Juice.fire("combo", r.c, { mine = mine or r.p == player.UserId })
+					local look = Awakening.comboLook(pair, row.set)
 					CombatFx.combo(
 						r.c,
 						r.r or pair.radius,
 						pair.name,
 						style,
-						color,
-						mine or r.p == player.UserId
+						if look then CombatFx.colorOf(look, r.a) else color,
+						mine or r.p == player.UserId,
+						look
 					)
 				end
 			elseif kind == K.RIPOSTE then

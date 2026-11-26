@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Progress = require(Shared:WaitForChild("Progress"))
+local Awakening = require(Shared:WaitForChild("Awakening"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local StoryPlan = require(Shared:WaitForChild("StoryPlan"))
 
@@ -201,6 +202,23 @@ function EconomyService.refund(hero: any, amount: number)
 	end
 end
 
+-- (polish pass 18) a team-up combo's 10 s window: the street work (Abilities.combos.reward.actions) finished in it pays
+-- x combos.reward.mult (Awakening.comboPay). Every street-work payer calls this: reward() below, an incident's clear, a
+-- contract's turn-in.
+function EconomyService.comboPay(
+	player: Player,
+	action: string,
+	credits: number,
+	renown: number
+): (number, number)
+	local hero = HeroService.get(player)
+	local pay = Awakening.comboPay(Config, action, hero and hero.comboBonusUntil, os.clock())
+	if pay == 1 then
+		return credits, renown
+	end
+	return math.floor(credits * pay + 0.5), math.floor(renown * pay + 0.5)
+end
+
 -- An earned reward (incident, rescue, contract, mission, boss tier). Returns credits, renown.
 function EconomyService.reward(
 	player: Player,
@@ -209,6 +227,7 @@ function EconomyService.reward(
 	opts: { [string]: any }?
 ): (number, number)
 	local credits, renown = Progress.earn(Config, action, zoneLevel, EconomyService.bonus(player, opts))
+	credits, renown = EconomyService.comboPay(player, action, credits, renown)
 	EconomyService.addCredits(player, credits)
 	EconomyService.addRenown(player, renown)
 	Net.fire("Toast", player, { id = "reward", credits = credits, renown = renown, action = action })

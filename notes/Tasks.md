@@ -4199,3 +4199,21 @@ Polish pass 17 (2026-11-26, Awakening, forms, team-up combos and supers; notes/P
 2338. Two clients, one in a private run at a map site and one in the open world next to it: Frost + Storm supers make no combo; in the same run they do.
 2339. Three or four clients: Frost and Storm supers make Storm once; a third super inside 3 s pairs only with a new partner.
 2340. PvP: a combo blast catching a flagged third player deals 60% of its PvE number.
+
+## Polish pass 18
+
+Polish pass 18 (2026-11-26, team-up combos for every path, their pay, the combo hint, the form timer; notes/Polish Pass.md "Eighteenth pass").
+
+- [ ] 2350. Two heroes of different families (Fire and Mind) cast supers within 3 s and 30 studs: Spirit Tide's banner, the Soul look's burst, robots slowed.
+- [ ] 2351. Two heroes of the same path (Light and Light): Twin Surge in Light's colour.
+- [ ] 2352. A named pair (Frost and Storm) still makes Storm, in the caster's colour.
+- [ ] 2353. A knockback family combo (Morph and Mimic: Stampede) throws robots about 12 studs.
+- [ ] 2354. On a phone: a squadmate's super lands near you while yours is ready: SUPER's gold ring pulses calmly and "COMBO!" sits above it; no popup or toast.
+- [ ] 2355. The ring and chip go when your super is cooling, when you are more than 30 studs away, after 3 s, and once the combo fires.
+- [ ] 2356. A flagged PvP opponent's super near you (not a squadmate) shows no hint.
+- [ ] 2357. After a combo the chip reads "COMBO +25%" for 10 s on both heroes' screens.
+- [ ] 2358. Finish an incident inside the 10 s: its Credits and Renown are 25% more than the same incident outside it.
+- [ ] 2359. Each combo raises the Renown bar a little; after 6 in an hour no more bonus (the combo still fires).
+- [ ] 2360. Grow, Titan Form or a Morph form: a thin green bar under SUPER empties over the form's time and goes when it ends or on Downed.
+- [ ] 2361. Awaken: the bar under SUPER shows the power-up form's time in gold.
+- [ ] 2362. Pad (Xbox emulator, 10-foot) and mouse and keyboard: the ring, chip and bar sit on SUPER, clear of other buttons, readable.
