@@ -8839,6 +8839,120 @@
     "title": "The String Puller"
   },
   {
+    "bit": 134,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        230,
+        120,
+        40
+      ],
+      [
+        40,
+        160,
+        200
+      ],
+      [
+        255,
+        200,
+        80
+      ]
+    ],
+    "dress": "Wade",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        80
+      ],
+      "metal": [
+        200,
+        140,
+        90
+      ],
+      "suit": [
+        230,
+        120,
+        40
+      ],
+      "trim": [
+        40,
+        160,
+        200
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Wade",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        3,
+        8,
+        4
+      ],
+      "gender": 1,
+      "hair": 4,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Blonde Spiked Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Meanie"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "Wipeout Wade",
+    "person": "Wade",
+    "rgb": [
+      [
+        255,
+        140,
+        40
+      ],
+      [
+        40,
+        190,
+        170
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Sore Loser"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

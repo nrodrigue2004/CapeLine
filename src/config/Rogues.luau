@@ -618,6 +618,13 @@ return {
 			phase = 1,
 			blurb = "A toy tycoon who haunts a puppet theatre so she can buy it and copy its puppets.",
 		},
+		{
+			id = "Wade",
+			bit = 134,
+			chain = "SurfContest",
+			phase = 1,
+			blurb = "A sore-loser surf champion who rigs the waves so nobody can beat him.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -796,6 +803,7 @@ return {
 			Husk = 102783185330732,
 			Confetti = 115216650561130,
 			Marionette = 108110537466547,
+			Wade = 107506374464927,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

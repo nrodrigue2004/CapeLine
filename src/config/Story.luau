@@ -7924,6 +7924,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Surf Contest: Wipeout Wade (Coast district chain, 2026-11-26)
+			wade = {
+				name = "WIPEOUT WADE",
+				color = { 255, 150, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 90, 40, 10 },
+					skin = { 225, 170, 120 },
+					hair = { 240, 200, 80 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9683,6 +9697,7 @@ return {
 			["Maze Master"] = 73, -- side quest chain: The Corn Maze (Farmland, 2026-11-26)
 			["Grand Marshal"] = 74, -- side quest chain: The Big Parade (Downtown, 2026-11-26)
 			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
+			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

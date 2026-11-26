@@ -12369,6 +12369,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        40,
+        10
+      ],
+      "color": [
+        255,
+        150,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250643,
+        "image": 508490451,
+        "name": "Meanie"
+      },
+      "hair": {
+        "asset": 376524487,
+        "name": "Blonde Spiked Hair"
+      },
+      "key": "wade",
+      "look": {
+        "build": 3,
+        "colors": [
+          3,
+          8,
+          4
+        ],
+        "gender": 1,
+        "hair": 4,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Spiked Hair",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Meanie"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "WIPEOUT WADE",
+      "people": "Wade",
+      "rgb": [
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        80,
+        100
+      ],
+      "color": [
+        60,
+        190,
+        210
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Lani",
+      "look": {
+        "build": 1,
+        "colors": [
+          8,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "LANI THE SURF COACH",
+      "people": "Lani",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13104,6 +13245,16 @@
       "key": "marionette",
       "name": "MADAME MARIONETTE",
       "title": "THE STRING PULLER"
+    },
+    {
+      "color": [
+        255,
+        150,
+        60
+      ],
+      "key": "wade",
+      "name": "WIPEOUT WADE",
+      "title": "THE SORE LOSER"
     }
   ]
 }

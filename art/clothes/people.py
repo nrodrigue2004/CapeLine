@@ -4062,6 +4062,84 @@ def marionette():
     return s.im, p.im
 
 
+def lani():
+    """Lani the surf coach (The Surf Contest, 2026-11-26): a teal rash guard with white wave stripes down the sides,
+    a gold whistle on a cord, the surf school's sun badge on the chest, a big white wave on the back, board shorts
+    with a hibiscus print and bare-look tan sandals."""
+    s, p = T(), T()
+    teal, white, gold = (40, 170, 180), (240, 245, 245), (240, 200, 70)
+    top(s, teal)
+
+    def waves(d):  # white wave stripes over the whole rash guard
+        for y in range(10, H, 26):
+            for x in range(0, W, 16):
+                d.arc([x, y, x + 16, y + 10], 180, 360, fill=white + (255,), width=2)
+
+    overlay(s, sheet(waves), 0.35)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 92, fy + 30  # the sun badge
+    s.d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=gold, outline=DARK)
+    for k in range(8):
+        a = k * math.pi / 4
+        s.d.line([(cx + 14 * math.cos(a), cy + 14 * math.sin(a)), (cx + 20 * math.cos(a), cy + 20 * math.sin(a))], fill=gold, width=3)
+    s.d.line([(fx + 40, fy), (fx + 52, fy + 46)], fill=(40, 40, 44), width=2)  # the whistle cord
+    s.d.rectangle([fx + 48, fy + 46, fx + 62, fy + 54], fill=gold, outline=DARK)
+    bx, by, _, _ = back()
+    s.d.chord([bx + 14, by + 20, bx + 114, by + 100], 180, 360, fill=white, outline=DARK)  # the big wave
+    s.d.ellipse([bx + 60, by + 46, bx + 100, by + 76], fill=teal, outline=DARK)
+    legs(p, (230, 110, 70), HAND - 8)
+    rng = random.Random(166)
+
+    def flowers(d):  # the hibiscus print
+        for _ in range(120):
+            x, y = rng.randrange(W), rng.randrange(H)
+            for k in range(5):
+                a = k * 2 * math.pi / 5
+                d.ellipse([x + 4 * math.cos(a) - 3, y + 4 * math.sin(a) - 3, x + 4 * math.cos(a) + 3, y + 4 * math.sin(a) + 3], fill=(255, 220, 230, 255))
+            d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(240, 200, 70, 255))
+
+    overlay(p, sheet(flowers), 1.0)
+    shoes(p, (200, 160, 110), HAND - 8)
+    return s.im, p.im
+
+
+def wade():
+    """Wipeout Wade (The Surf Contest's finale, 2026-11-26): a sun-faded orange wetsuit jacket covered in old contest
+    patches, a cracked gold trophy crest on the chest, a snapped surfboard strapped across the back, teal wetsuit
+    legs and black boots."""
+    s, p = T(), T()
+    orange, teal, gold = (230, 120, 40), (40, 160, 200), (240, 200, 70)
+    top(s, orange)
+    rng = random.Random(167)
+    patches = [(240, 240, 240), (60, 120, 220), (220, 60, 60), (120, 200, 90), (250, 220, 80)]
+
+    def badges(d):  # the old contest patches
+        for _ in range(110):
+            x, y = rng.randrange(W), rng.randrange(H)
+            c = rng.choice(patches) + (255,)
+            if rng.random() < 0.5:
+                d.rectangle([x - 6, y - 4, x + 6, y + 4], fill=c, outline=(40, 40, 44, 255))
+            else:
+                d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=c, outline=(40, 40, 44, 255))
+
+    overlay(s, sheet(badges), 1.0)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 44  # the cracked trophy crest
+    s.d.polygon([(cx - 18, cy - 20), (cx + 18, cy - 20), (cx + 12, cy + 4), (cx - 12, cy + 4)], fill=gold, outline=DARK)
+    s.d.rectangle([cx - 4, cy + 4, cx + 4, cy + 14], fill=gold, outline=DARK)
+    s.d.rectangle([cx - 12, cy + 14, cx + 12, cy + 20], fill=gold, outline=DARK)
+    s.d.line([(cx - 2, cy - 20), (cx + 4, cy - 10), (cx - 3, cy - 2), (cx + 2, cy + 4)], fill=DARK, width=2)
+    bx, by, _, _ = back()
+    board = (250, 240, 220)  # the snapped surfboard
+    s.d.polygon([(bx + 16, by + 90), (bx + 56, by + 50), (bx + 66, by + 60), (bx + 26, by + 100)], fill=board, outline=DARK)
+    s.d.polygon([(bx + 70, by + 46), (bx + 108, by + 10), (bx + 116, by + 20), (bx + 80, by + 56)], fill=board, outline=DARK)
+    s.d.line([(bx + 30, by + 88), (bx + 100, by + 20)], fill=teal, width=3)
+    s.d.rectangle([bx + 4, by + 40, bx + 124, by + 46], fill=(40, 40, 44))  # the strap
+    legs(p, teal, HAND - 8)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4151,6 +4229,8 @@ PEOPLE = {
     "Ramon": ramon, "Confetti": confetti,
     # The Puppet Show (Old Town district chain, 2026-11-26): the puppeteer and Madame Marionette
     "Otto": otto, "Marionette": marionette,
+    # The Surf Contest (Coast district chain, 2026-11-26): the surf coach and Wipeout Wade
+    "Lani": lani, "Wade": wade,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4269,6 +4349,7 @@ PREVIEW = {
     "Peggy": (K[2], (240, 210, 120), "Hero"), "Husk": (K[1], (30, 30, 34), "Sharp"),
     "Ramon": (K[4], (30, 25, 25), "Hero"), "Confetti": (K[1], (120, 80, 220), "Sharp"),
     "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
+    "Lani": (K[4], (25, 20, 20), "Hero"), "Wade": (K[3], (240, 200, 80), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4283,7 +4364,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

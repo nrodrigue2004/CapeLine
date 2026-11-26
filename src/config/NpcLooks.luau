@@ -306,6 +306,8 @@ return {
 		Confetti = { clothes = 102653623702047, face = 0 }, -- a confetti-spattered violet tailcoat, gold lapels, a party popper, a pink gift bow on the back
 		Otto = { clothes = 97557549821310, face = 0 }, -- a moss-green cardigan, a cream shirt and bow tie, chisels in an apron pocket, a red curtain on the back
 		Marionette = { clothes = 73881888962022, face = 0 }, -- a plum velvet coat, gold control-bar epaulettes, silver strings, a control bar on the back
+		Lani = { clothes = 76259906864384, face = 0 }, -- a teal wave-striped rash guard, a sun badge, a whistle, a white wave on the back, hibiscus board shorts
+		Wade = { clothes = 97271963268795, face = 0 }, -- a patch-covered orange wetsuit jacket, a cracked gold trophy crest, a snapped surfboard on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
