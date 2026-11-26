@@ -278,6 +278,11 @@ local function rollDamage(
 	if eff and not pvp and eff.set ~= "Weapon" then
 		dmg *= C.powerDamage and C.powerDamage[eff.slot or "skill"] or 1
 	end
+	-- (nate 2026-11-24) a skill borrowed from another archetype hits at Abilities.crossDamage (robots and PvP alike);
+	-- only one the hero learned (a Mimic copy or a guise's move is not a borrow)
+	if eff and eff.id and (hero.ranks and (hero.ranks[eff.id] or 0) > 0) then
+		dmg *= AbilityRules.crossMult(Config, eff, hero.startSet)
+	end
 	local passive = Config.Classes[hero.classId].passive
 	dmg *= (ShiftRules.adapt(passive, os.clock(), hero.adaptUntil)) -- the Shapeshifter just changed form
 	if passive.id == "Attunement" then
@@ -3868,6 +3873,22 @@ function CombatService.heroDown(hero: any)
 		hero.player:SetAttribute("Ride", nil)
 	end
 	HeroService.endForm(hero)
+end
+
+-- (polish pass 16) a server move (a mission pocket, a task force leg, the HQ, a fall's set-down): what the hero was
+-- holding stops where it was. A channel, a held beam or breath or a wind-up kept hitting from the new spot (a Freeze
+-- Beam carried into the pocket). A ride and a form are kept: they go with the body.
+function CombatService.serverMoved(hero: any)
+	if hero.channel then
+		endChannel(hero)
+	end
+	if hero.sweep then
+		CombatService.endSweep(hero, false)
+	end
+	if hero.windup then
+		hero.windup.cancelled = true
+		hero.windup = nil
+	end
 end
 
 function CombatService.init()

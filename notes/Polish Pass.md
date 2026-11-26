@@ -711,3 +711,56 @@ cannot be held from the air). Seen and left: a stale other-side incident marker 
 PhotoMode can freeze a held key (Lane B). For nate (design): an ally Downed ends the owner's nemesis encounter; world
 boss rewards still go to a hero who left for a pocket mid-fight; a task force custom entry does not check inCombat,
 so a channel carries into the pocket; a Downed hero who falls out of the world is not caught.
+
+## Sixteenth pass (2026-11-24)
+
+Why: nate, "missions glitchy", the second half of the glitch hunt. First pass 15's four leftovers (bugs, fixed),
+then the device: a camera shot, a held key, a movement, a marker, a card or a glow that outlived the respawn, server
+move, Downed or menu that should have ended it. nate cannot read logs, so each now ends in a clear state. Small and
+safe: no new feature, save version or title bit. Plus nate's card of 2026-11-24 ("Borrowed skills hit at 80%").
+Tests in `tests/polish_pass16_test.luau` (`ONLY="Polish pass 16"`): walks on the real MissionService (the walker),
+pure rules, and source checks where only Studio can run it. Studio checks 2290-2319.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | A task force started from the board mid-fight: a channel or held beam carried on into the pocket | enterCustom for a task force refuses the leader mid-fight ("combat") and leaves a member mid-fight out (pass 15's busy toast); members go through `MissionRules.canJoin` (Downed, mid-flight) |
+| 2 | Any server move (pocket, leg, HQ, fall set-down) kept a channel, held beam or wind-up hitting from the new spot | `CombatService.serverMoved` on `SafehouseService.Moving` ends them (rides and forms go with the body) |
+| 3 | A Downed hero who fell out of the world was never caught (the fall catch needed alive) | the city's fall catch takes Downed heroes, set down still Downed |
+| 4 | The same in a pocket; and a private run on the map caught nobody (the city skips scenes, the run skipped onMap) | the run's fall catch takes Downed members, and on a map site uses the world's fall line |
+| 5 | World boss pay went in full to a hero who left for a pocket seconds in | `BossMath.awayTier`: away at the end and fought under `contribution.awayMin` (45 s): the floor (25%); otherwise the earned tier is kept |
+| 6 | An ally Downed ended the owner's nemesis ambush (with a gloat and a new trait) | `NemesisMath.downEnds`: only the owner's own Downed (gloat); the owner defeated outright ends it quietly |
+| 7 | A boss entrance or finisher shot, cut-in, blend-back, dip or kick carried across a respawn or a teleport | `CameraController.resetShots` on CharacterAdded and when the root jumps 150+ studs in a frame |
+| 8 | A key held as Roblox's menu opened stayed held after it closed (sprint, climb, held aim, M1 auto-fire) | the focus-loss let-go also runs on `GuiService.MenuOpened` |
+| 9 | A new body without a death (Give Up loads one) kept the old ghost phase, arc, Meteor aim and sling | MoveController's bind ends the phase and clears them |
+| 10 | After a server move a Meteor arc or launch steered back to its old landing spot; a swing kept its anchor | MoveController sees the jump (allowing for a long frame) and drops arc, swing, dash and pound into the air |
+| 11 | An incident whose GONE row was missed kept its marker and tracker for good | `IncidentPlan.stale`: no row for 4 keep periods (20 s): the device drops it |
+| 12 | A side or slot switch left the other side's incidents up (seen in pass 15) | IncidentService sends GONE to a hero who no longer sees its side |
+| 13 | Lying Downed counted as idling: Patch suggested a mission over the Downed count | no idle radio while Downed or knocked out |
+| 14 | A choice card whose take-down was missed stayed on screen at home | home from a run, an open card goes |
+| 15 | A device-started scene (a talk, a giver's shot) kept the camera on the old spot after a respawn | CinemaClient ends non-beat scenes on a new body |
+| 16 | Downed while sneaking: the client kept sneaking (the body stays up at 1%), revived slow with no quiet | canSneak is false while Downed |
+| 17 | The charge glow stayed on the old body after a respawn | ChargeFx rebuilds it on a new body |
+| 18 | A held skill's aim, charge pose and slow stayed on under a mission camera beat, then cast nothing | the hold drops when a mission beat holds the camera |
+| 19 | A plain Reset left a held beam, wind-up, form or ride running on the server | onReset's plain defeat cuts them like a Downed |
+| 20 | A task force rejoin mid fast-travel flight went into the pocket with the trip still running | rejoin goes through `MissionRules.canJoin` |
+
+nate's card (2026-11-24, "Borrowed skills hit at 80%"): `Config.Abilities.crossDamage = 0.8`. A skill learned from
+another archetype's path (crossLevel, crossMax) deals 80% damage on every hit (robots and PvP); same-archetype borrows,
+weapons, basics and supers are full (`AbilityRules.crossMult`; CombatService.rollDamage, only skills the hero learned,
+so a Mimic copy is not a borrow). The skill card's damage number shows it ("0.94x (borrowed: 80%)"); the sim applies it.
+Borrow report (tests/balance_sim.luau Sim.borrow, best one-skill swap, single target, BALANCE_REPORT=1 with pass 14):
+
+| Level | Before | After |
+|---|---|---|
+| 25 | x1.00-1.42 (Mind 1.42, Spirit 1.36, Gadgeteer 1.32) | x1.00-1.42 (Mind 1.42, Spirit 1.36, Tide 1.31, Gadgeteer 1.30) |
+| 40 | x1.02-1.80 (Sound 1.80, Magnet 1.59, Tide and Nature 1.57) | x1.00-1.57 (Sound 1.57, Light 1.55, Magnet and Dark 1.53) |
+
+Left for nate: the 80% only touches damage, and the top borrows are mostly buffs (Savage Frenzy, Burn Bright raise all
+your hits), which it does not change, so 17 paths at 40 and 4 at 25 still gain over 30% and the top is 1.57 (not under
+40%). Scaling a borrowed buff's power and attack speed too (tried in the sim, not shipped) brings 40 to x1.00-1.57 still
+(Sound's Telekinesis is damage) and 25 to 1.00-1.42; under 40% everywhere would need a lower number (about 0.6) or
+caps on the buff borrows. That is nate's call.
+
+For Lane B (not changed): `src/config/Story.luau` has the title key `Showstopper` twice (32 for the Showstopper chain,
+then 65 for The Lost Reel, 2026-11-24): the second wins, so the Showstopper chain's title reads bit 65 (selene's one
+error). Seen and left: a respawn while Awakened shows no form on the new body until the next Awakening (AuraFx).

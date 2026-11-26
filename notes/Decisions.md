@@ -1710,3 +1710,12 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 15: a nemesis ambush ends ("leave") when its owner enters a scene, and picks the first of 8 spots outside PvP zones and safehouses (NemesisMath.ambushSpot, ownerAway).
 - 2026-11-24 polish pass 15: a slot switch tears down the old hero's contract sites; an underwater commuter is let go in any scene; Your Double ends when its hero leaves and the twin is untouched; task force members left out get a busy toast.
 - 2026-11-24 polish pass 15: no casting during a mission camera beat; no grab while carrying a citizen and no rescue while holding something; stage radio lines are cancelled when the run ends.
+- 2026-11-24 polish pass 16: a task force start refuses a leader mid-fight ("combat", a channel, held beam or wind-up counts) and leaves members mid-fight out; Showdowns and side quest rings still start mid-fight.
+- 2026-11-24 polish pass 16: every server move ends a channel, held beam or wind-up (CombatService.serverMoved on SafehouseService.Moving); rides and forms stay with the body.
+- 2026-11-24 polish pass 16: a Downed hero who falls out of the world is set down still Downed (city: nearest safehouse; pocket: its start; a map-site run uses the world fall line).
+- 2026-11-24 polish pass 16: world boss: a hero away in a pocket or the HQ at the end who fought under Boss.contribution.awayMin (45 s, new number) before leaving is paid as the floor; otherwise the earned tier is kept.
+- 2026-11-24 polish pass 16: a nemesis ambush ends only on its owner's own Downed (gloat) or defeat (quiet leave), never an ally's.
+- 2026-11-24 polish pass 16: the device resets camera shots, movement arcs and swings on a respawn and on a 150+ stud server jump; held input lets go when Roblox's menu opens.
+- 2026-11-24 polish pass 16: an incident with no server row for 4 keep periods (20 s) leaves the device; a hero who no longer sees an incident's side is sent GONE.
+- 2026-11-24 polish pass 16: no idle radio while Downed; an open choice card goes when a run ends; device-started scenes end on a new body; no sneak while Downed; a plain Reset cuts held moves; task force rejoin uses MissionRules.canJoin.
+- 2026-11-24 nate's card ("Borrowed skills hit at 80%"): Config.Abilities.crossDamage = 0.8 for skills from another archetype (damage only; same-archetype borrows full); the best borrow at 40 drops from x1.80 to x1.57, buff borrows unchanged (nate to decide on more).

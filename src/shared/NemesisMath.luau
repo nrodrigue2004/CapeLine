@@ -190,6 +190,13 @@ function NemesisMath.ownerAway(showdown: boolean, scene: string?): boolean
 	return not showdown and scene ~= nil
 end
 
+-- (polish pass 16) does a hero going Downed (or defeated) end an open-world ambush with its gloat? Only its owner:
+-- an ally Downed beside them ended the owner's whole encounter (the nemesis left mid-fight with a new trait).
+-- A Showdown never ends this way (its pocket run handles a party Downed).
+function NemesisMath.downEnds(showdown: boolean, isOwner: boolean): boolean
+	return isOwner and not showdown
+end
+
 -- Its health multiplier on its Brute Bot body: 12x a Trooper solo, 18x in a squad, more per rank
 function NemesisMath.hpMult(N: any, squad: boolean, rank: number): number
 	return (if squad then N.hpMult.squad else N.hpMult.solo) * (1 + N.rankHp * (rank - 1))

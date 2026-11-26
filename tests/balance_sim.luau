@@ -810,10 +810,14 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 						charged, extraBusy = row.charge.mult, row.charge.max
 					end
 				end
+				-- (nate 2026-11-24) a skill borrowed from another archetype hits at Abilities.crossDamage (CombatService)
+				local cross = AbilityRules.crossMult(Config, row, hero.set)
 				for _, e in o.events do
 					table.insert(pending, {
 						at = t + extraBusy + e.t,
-						coeff = e.coeff * (if e.kind == "direct" or e.kind == "end" then charged else 1),
+						coeff = e.coeff * cross * (if e.kind == "direct" or e.kind == "end"
+							then charged
+							else 1),
 						hits = e.hits,
 						slot = e.slot or "skill",
 						kind = e.kind,

@@ -1483,6 +1483,7 @@ function ThrowService.init()
 		if hero.carry then
 			setDown(hero)
 		end
+		CombatService.serverMoved(hero) -- (polish pass 16) a channel or held beam stops at the old spot
 	end)
 	task.spawn(function()
 		while true do

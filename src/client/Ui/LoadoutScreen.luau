@@ -160,7 +160,14 @@ local function describe(eff: any): string
 		table.insert(parts, string.format("Ice ramp %.0f s", eff.duration))
 	end
 	if eff.coeff and eff.coeff > 0 then
-		table.insert(parts, string.format("%.2fx", eff.coeff))
+		-- (nate 2026-11-24) another archetype's skill hits at Abilities.crossDamage: its card shows the real number
+		local cm = AbilityRules.crossMult(Config, eff, State.hero.startSet)
+		table.insert(
+			parts,
+			if cm < 1
+				then string.format("%.2fx (borrowed: %d%%)", eff.coeff * cm, math.floor(cm * 100 + 0.5))
+				else string.format("%.2fx", eff.coeff)
+		)
 	end
 	if eff.burn then
 		table.insert(parts, string.format("burns %d s, spreads", eff.burn)) -- Soul Fire (Soul)

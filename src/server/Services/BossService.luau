@@ -145,7 +145,7 @@ end
 local function ledgerOf(f: Fight, heroId: number): { damage: number, support: number, objectives: number }
 	local l = f.ledger[heroId]
 	if not l then
-		l = { damage = 0, support = 0, objectives = 0 }
+		l = { damage = 0, support = 0, objectives = 0, since = os.clock() }
 		f.ledger[heroId] = l
 		local hero = HeroService.byId(heroId)
 		if hero and hero.player then
@@ -465,6 +465,18 @@ local function finish(f: Fight, defeated: boolean)
 	clearTargets(f)
 	local scores = BossMath.scores(Config, BossMath.present(f.ledger, stillHere))
 	local tiers, ranked = BossMath.tiers(Config, scores)
+	-- (polish pass 16) a hero away in a pocket or the HQ at the end keeps what they earned, unless they left within
+	-- the first contribution.awayMin seconds (BossMath.awayTier): they were paid in full for a few hits
+	local now = os.clock()
+	for _, heroId in ranked do
+		local hero = HeroService.byId(heroId)
+		local l = f.ledger[heroId]
+		if hero and l then
+			local away = hero.scene ~= nil
+			tiers[heroId] =
+				BossMath.awayTier(Config, tiers[heroId], away, (l.away or now) - (l.since or now)) :: string
+		end
+	end
 	local mvps = {}
 	for i = 1, math.min(B.contribution.mvp, #ranked) do
 		table.insert(mvps, nameOf(ranked[i]))
@@ -744,6 +756,16 @@ function BossService.liftList(s: BossSim.Sim): { { number } }?
 end
 
 local function sendContribution(f: Fight)
+	-- (polish pass 16) when each fighter left for a pocket or the HQ (cleared if they come back): BossMath.awayTier
+	local at = os.clock()
+	for id, l in f.ledger do
+		local h = HeroService.byId(id)
+		if h and h.scene ~= nil then
+			l.away = l.away or at
+		elseif h then
+			l.away = nil
+		end
+	end
 	local scores = BossMath.scores(Config, BossMath.present(f.ledger, stillHere))
 	local tiers, ranked = BossMath.tiers(Config, scores)
 	local rankOf = {}
