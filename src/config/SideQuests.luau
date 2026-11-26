@@ -858,6 +858,18 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Farmland chain): Peggy's corn maze, a field on the west
+		-- Farmland rings where her family cuts a new maze every autumn (the same rule as the County Fair). Its id
+		-- sorts after every older site.
+		ZoneCornMaze = {
+			name = "PEGGY'S CORN MAZE",
+			district = "Farmland",
+			farm = "field",
+			near = { -1800, 700 }, -- west of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground", "ZoneApiary" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2408,6 +2420,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Good Intentioned", -- Roblox catalog face
 					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Corn Maze's finale (Lane B, 2026-11-26): Baron Von Husk, owner of Spooky Acres, in a long plum
+		-- showman's coat with corn-husk fringe, a pumpkin crest and a jack-o'-lantern on the back. Over the
+		-- Grappler's frame (he likes to grab and throw), on the Dark path.
+		Husk = {
+			name = "Baron Von Husk",
+			title = "Lord Of Spooky Acres",
+			creature = false,
+			robot = true,
+			path = "Dark",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 90, 70, 60 },
+				eye = { 255, 150, 40 },
+				suit = { 110, 40, 90 },
+				trim = { 230, 200, 110 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 1,
+				hairless = true, -- under the top hat
+				hair = 22, -- black (the moustache)
+				colors = { 15, 3, 5 }, -- plum, orange, cream
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					hat = "Top Hat",
+					beard = "Villain Moustache", -- a Roblox catalog beard
+					visage = "Slickfang", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -4701,6 +4750,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Friendly Grin", -- Roblox catalog face
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Peggy = {
+			name = "PEGGY OF THE CORN MAZE",
+			anchor = "site",
+			site = "ZoneCornMaze",
+			color = { 240, 190, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The maze needs a real hero. Come back when the farms know your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 90, 70, 30 },
+				skin = { 241, 194, 160 },
+				hair = { 240, 210, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 2,
+				skin = 2,
+				hair = 4, -- gold
+				colors = { 4, 3, 16 }, -- gold, orange, brown
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Blonde Action Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -17518,6 +17602,229 @@ return {
 							who = "undertow",
 							hero = "A beach for SEALS? Do you know what that sand is worth? Time you learned!",
 							villain = "My deposits, my plans, my resort! You'll be swimming home in pieces!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Farmland chain): The Corn Maze. Peggy's family cuts a corn
+		-- maze every autumn, and this year the scarecrows seem to come alive at dusk: families flee, and the farm
+		-- may not make its rent. The twist lands at step 4: the "living scarecrows" are robots in straw suits, sent
+		-- by Baron Von Husk so the families drive on to Spooky Acres, his pricey fright farm down the road. The
+		-- Vigil keep the families safe and the maze open; the Dread Syndicate rob his ticket booth and sell his
+		-- scare plans. Both face Baron Von Husk in the maze.
+		{
+			id = "CornMaze",
+			bit = 63,
+			name = "The Corn Maze",
+			layer = "district",
+			district = "Farmland",
+			giver = "Peggy",
+			site = "ZoneCornMaze",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "BARON VON HUSK", title = "LORD OF SPOOKY ACRES" },
+			reward = { share = 3, title = "Maze Master" },
+			blurb = {
+				hero = "Scarecrows come alive at dusk in Peggy's corn maze, and the families are running scared.",
+				villain = "Living scarecrows empty a corn maze, and a fright farm sells out. Smells like a deal.",
+			},
+			lines = {
+				offer = {
+					hero = "Scarecrows don't walk. Ours do, every night, and the families won't come back. Help me?",
+					villain = "Every family that runs from my maze ends up at Spooky Acres. Funny, huh? Want to find out why?",
+				},
+				resume = {
+					hero = "The scarecrows are walking again. Let's go.",
+					villain = "The straw crew's back in the corn. Let's go.",
+				},
+				done = {
+					hero = "Hear that? Kids laughing in the maze again! The farm's safe, and you get in free forever.",
+					villain = "His booth's empty and his scares are sold. Now keep your crew out of my corn, okay?",
+				},
+			},
+			steps = {
+				-- 1. Peggy at the maze
+				{
+					hero = { kind = "talk", text = "Meet Peggy at the corn maze" },
+					villain = { kind = "talk", text = "Get Peggy's tip at the corn maze" },
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "Peggy",
+							hero = "They come out of the corn at dusk, groaning and waving straw arms. The kids scream all the way home.",
+							villain = "The scarecrows only walk on the busy nights. Real ghosts don't read the ticket sales.",
+						},
+						{
+							who = "patch",
+							hero = "Straw-covered robots are chasing a family through the maze right now! Scrap them!",
+							villain = "Their robots dropped bags of costume straw by the barn. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The straw robots / the bags
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the scarecrow robots in the maze",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three bags of costume straw",
+					},
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "husk",
+							text = "BOO! Run along now, little families. Real frights cost money!",
+						},
+					},
+				},
+				-- 3. The lost kid / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a lost kid out of the maze",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the scare list",
+					},
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "Peggy",
+							hero = "A little boy ran deep into the corn and can't find his way out! Bring him back to his mom!",
+							villain = "That bot carries the night's scare list. Catch it and we'll see who writes it.",
+						},
+					},
+				},
+				-- 4. The twist: Baron Von Husk
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robot scarecrow stands",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the scare list to a rival fright farm",
+					},
+					at = "ZoneCornMaze",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The scarecrow stands are stamped Spooky Acres! Baron Von Husk is scaring families to his farm!",
+							villain = "The list is signed Baron Von Husk! Every family he scares off pays at Spooky Acres instead!",
+						},
+						{
+							who = "Peggy",
+							hero = "He'd scare little kids half to death to sell a few more tickets? That's just mean.",
+							villain = "Von Husk! Then his ticket booth is stuffed with tonight's cash. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the families / hold the hay loft
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the families on the hayride",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the hay loft while your crew hits his booth",
+					},
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "husk",
+							hero = "A hayride? How sweet. Scarecrows, give them the fright of their lives!",
+							villain = "My booth! My takings! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The fog machines / the scare plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the robots running the fog machines",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three secret scare plans",
+					},
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "patch",
+							hero = "Fog machines hidden in the corn, and robots guarding them! Shut them down!",
+							villain = "His scare plans for the whole season, three of them, hidden in the corn. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the county paper",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival fright farm",
+					},
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The paper will print it. But Von Husk is in the maze himself now, and he's furious.",
+							villain = "The fright farm paid. Von Husk is in the maze himself now, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Baron Von Husk in the maze
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Husk",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Baron Von Husk and save the maze",
+						villainText = "Topple Baron Von Husk and keep his takings",
+					},
+					villain = "same",
+					at = "ZoneCornMaze",
+					lines = {
+						{
+							who = "husk",
+							hero = "You want a scare? I'll give you a scare! Welcome to the real haunted maze!",
+							villain = "My cash, my plans, my season! Nobody robs the Baron and walks out of this maze!",
 						},
 					},
 				},

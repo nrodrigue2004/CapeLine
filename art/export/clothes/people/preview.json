@@ -1775,6 +1775,34 @@
     34
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Peggy",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    240,
+    210,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Husk",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    30,
+    30,
+    34
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

@@ -3877,6 +3877,66 @@ def undertow():
     return s.im, p.im
 
 
+def peggy():
+    """Peggy of the corn maze (The Corn Maze, 2026-11-26): a mustard plaid flannel shirt over a cream tee, brown
+    dungaree straps with brass buttons, an ear of corn in the bib pocket, a pumpkin on the back, brown
+    dungarees and orange boots."""
+    s, p = T(), T()
+    mustard, brown = (220, 170, 50), (120, 80, 45)
+    top(s, mustard)
+
+    def plaid(d):
+        for x in range(0, W, 24):
+            d.rectangle([x, 0, x + 5, H], fill=(170, 110, 30, 255))
+        for y in range(0, H, 24):
+            d.rectangle([0, y, W, y + 5], fill=(170, 110, 30, 255))
+
+    overlay(s, sheet(plaid), 0.6)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 26, fy, fx + 38, fy + 100], fill=brown)  # the straps
+    s.d.rectangle([fx + 90, fy, fx + 102, fy + 100], fill=brown)
+    s.d.rectangle([fx + 26, fy + 56, fx + 102, fy + 100], fill=brown)  # the bib
+    for cx in (fx + 32, fx + 96):
+        s.d.ellipse([cx - 4, fy + 58, cx + 4, fy + 66], fill=(230, 190, 80), outline=DARK)
+    s.d.ellipse([fx + 56, fy + 50, fx + 70, fy + 78], fill=(250, 210, 70), outline=DARK)  # the corn ear
+    s.d.polygon([(fx + 54, fy + 72), (fx + 63, fy + 60), (fx + 72, fy + 72), (fx + 63, fy + 84)], fill=(110, 170, 60))
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 34, by + 28, bx + 94, by + 80], fill=(245, 140, 40), outline=DARK, width=2)  # the pumpkin
+    for ox in (50, 64, 78):
+        s.d.arc([bx + ox - 10, by + 28, bx + ox + 10, by + 80], 100, 260, fill=(200, 100, 30), width=2)
+    s.d.rectangle([bx + 61, by + 16, bx + 67, by + 30], fill=(90, 130, 50))
+    legs(p, brown, HAND - 8)
+    shoes(p, (240, 130, 50), HAND - 8)
+    return s.im, p.im
+
+
+def husk():
+    """Baron Von Husk (The Corn Maze's finale, 2026-11-26): a long plum showman's coat with a fringe of corn husks
+    at the hem, orange lapels, a pumpkin crest on a gold chain, a grinning jack-o'-lantern on the back, plum
+    trousers and black boots."""
+    s, p = T(), T()
+    plum, orange, husky = (110, 40, 90), (245, 140, 40), (230, 200, 110)
+    top(s, plum)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 30, fy), (fx + 58, fy + 66), (fx + 50, fy + 66), (fx + 24, fy)], fill=orange)  # the lapels
+    s.d.polygon([(fx + 98, fy), (fx + 70, fy + 66), (fx + 78, fy + 66), (fx + 104, fy)], fill=orange)
+    s.d.arc([fx + 44, fy - 20, fx + 84, fy + 40], 20, 160, fill=(235, 195, 80), width=2)  # the chain
+    s.d.ellipse([fx + 56, fy + 36, fx + 72, fy + 50], fill=orange, outline=DARK)  # the pumpkin crest
+    for x in range(fx + 4, fx + 124, 10):  # the husk fringe
+        s.d.polygon([(x, fy + 84), (x + 8, fy + 84), (x + 4, fy + 100)], fill=husky)
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 30, by + 18, bx + 98, by + 78], fill=orange, outline=DARK, width=2)  # the jack-o'-lantern
+    s.d.polygon([(bx + 44, by + 38), (bx + 54, by + 30), (bx + 58, by + 42)], fill=(30, 20, 20))
+    s.d.polygon([(bx + 84, by + 38), (bx + 74, by + 30), (bx + 70, by + 42)], fill=(30, 20, 20))
+    s.d.polygon([(bx + 44, by + 56), (bx + 84, by + 56), (bx + 76, by + 66), (bx + 64, by + 60), (bx + 52, by + 66)], fill=(30, 20, 20))
+    s.d.rectangle([bx + 61, by + 10, bx + 67, by + 20], fill=(90, 130, 50))
+    for x in range(bx + 4, bx + 124, 10):
+        s.d.polygon([(x, by + 84), (x + 8, by + 84), (x + 4, by + 100)], fill=husky)
+    legs(p, plum, HAND - 8)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3960,6 +4020,8 @@ PEOPLE = {
     "Isla": isla, "Dredge": dredge,
     # The Seal Rescue (Coast district chain, 2026-11-26): the seal rescuer and Duke Undertow
     "Remy": remy, "Undertow": undertow,
+    # The Corn Maze (Farmland district chain, 2026-11-26): the maze keeper and Baron Von Husk
+    "Peggy": peggy, "Husk": husk,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4075,6 +4137,7 @@ PREVIEW = {
     "Jojo": (K[3], (190, 40, 50), "Hero"), "Volume": (K[2], (120, 80, 220), "Sharp"),
     "Isla": (K[5], (30, 25, 25), "Hero"), "Dredge": (K[3], (30, 30, 34), "Sharp"),
     "Remy": (K[2], (120, 75, 45), "Hero"), "Undertow": (K[2], (30, 30, 34), "Sharp"),
+    "Peggy": (K[2], (240, 210, 120), "Hero"), "Husk": (K[1], (30, 30, 34), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4089,7 +4152,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

@@ -88,6 +88,7 @@ PeopleLooks.SPEAKERS = {
 	volume = "Volume",
 	dredge = "Dredge",
 	undertow = "Undertow",
+	husk = "Husk",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
