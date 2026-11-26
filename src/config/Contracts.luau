@@ -16,6 +16,11 @@ return {
 		refresh = 300, -- a hero's offers change every 5 minutes (and after accepting)
 		updateRate = 2,
 	},
+	-- (polish pass 21) a helper's share: a hero of the owner's side who hit the contract's robots in the last `recent` s
+	-- and is within `radius` of its owner at the finish gets an incident's pay (Economy.earn.incident at the contract's
+	-- level), at most `perHour` an hour; it is not a contract (no daily count, double, gear roll or trophy).
+	-- Was nothing: a friend who fought beside the owner was paid nothing.
+	helper = { recent = 60, radius = 200, perHour = 6 },
 	order = {
 		"DroneSweep",
 		"RescueRun",

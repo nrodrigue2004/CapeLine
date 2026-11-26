@@ -181,6 +181,14 @@ function DeepLayout.area(Config: any, x: number, z: number, y: number?): string?
 	return nil
 end
 
+-- (polish pass 21) seconds until a rescued commuter waits in its air pocket again, with `n` heroes down in the
+-- Sunken Line (or carrying one out): rescues.respawn split between them, at most rescues.crowd of them (four
+-- commuters and a 240 s wait: the fifth hero to dive found nobody for four minutes). Solo unchanged.
+function DeepLayout.rescueBack(Config: any, n: number): number
+	local R = Config.Deep.rescues
+	return R.respawn / math.clamp(n, 1, R.crowd or 1)
+end
+
 -- The floor under a spot in the water, or nil when it is not over underwater play space
 function DeepLayout.floorAt(Config: any, x: number, z: number, y: number?): number?
 	local area = DeepLayout.area(Config, x, z, y)

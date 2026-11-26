@@ -33,7 +33,7 @@ UnderwaterService.CacheOpened = Signal.new() -- (player) a sunken cache opened (
 local D = Config.Deep
 local opened: { [number]: { [number]: number } } = {} -- hero id -> cache id -> when it opens again
 local waiting: { [number]: boolean } = {} -- rescue id -> waiting to be picked up
-local backAt: { [number]: number } = {} -- rescue id -> when it waits again
+local backAt: { [number]: number } = {} -- rescue id -> when it was rescued (it waits again DeepLayout.rescueBack later)
 local carriers: { [number]: number } = {} -- hero id -> rescue id
 
 local function dist(a: Vector3, x: number, y: number, z: number): number
@@ -103,8 +103,17 @@ local function step(now: number)
 		return
 	end
 	local changed = false
+	-- (polish pass 21) the heroes down in the Sunken Line (and carrying one out) split the commuters' wait
+	local inLine = 0
+	for _, hero in HeroService.all() do
+		local p = hero.player and hero.alive and HeroService.position(hero)
+		if p and (carriers[hero.id] or DeepLayout.area(Config, p.X, p.Z, p.Y) == "line") then
+			inLine += 1
+		end
+	end
+	local wait = DeepLayout.rescueBack(Config, inLine)
 	for id, t in backAt do
-		if now >= t then
+		if now - t >= wait then
 			backAt[id] = nil
 			waiting[id] = true
 			changed = true
@@ -157,7 +166,7 @@ local function step(now: number)
 			-- 3.5 under it; the old 2 paid only on a bob)
 			if math.sqrt(dx * dx + dz * dz) <= q.reach and pos.Y >= wy - (q.surface or 2) then
 				carriers[hero.id] = nil
-				backAt[carry] = now + D.rescues.respawn
+				backAt[carry] = now
 				changed = true
 				local level = DeepLayout.zoneLevel(Config, pos.X, wy - 10, pos.Z, hero.level)
 				EconomyService.reward(hero.player, "deepRescue", math.max(level, D.zoneFloor.line))

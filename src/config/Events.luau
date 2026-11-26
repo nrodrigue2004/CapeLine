@@ -41,6 +41,21 @@ return {
 	-- (Formulas.gapDamage). The robots' health and everyone closer are as they were; like Config.Boss.newHero.
 	newHero = { gap = 4 },
 	helpRadius = 150, -- heroes this close when it ends who took part count
+	-- (polish pass 21) an event follows the heroes at it (EventPlan.crowdN, crowdCount, crowdHp): heroes within
+	-- helpRadius of it or a site count, at most `cap`; each past the first adds `robots` of every wave and guard row
+	-- still to come (the most seen at once), `objects` of a target's health (kept at its share, the count falling
+	-- `fall` a second); a rescue starts at `citizens.solo` of its citizens and adds `citizens.each` a hero; a
+	-- meteor shower adds `shards.each` a hero up to `shards.max`; a beaten wave calls the next no sooner than
+	-- `earlyGap` s after it came. Solo: rescues lighter, the rest unchanged. Was fixed: a crowd finished in seconds.
+	crowd = {
+		cap = 10,
+		robots = 0.35,
+		objects = 0.6,
+		fall = 0.2,
+		citizens = { solo = 0.5, each = 1.5 },
+		shards = { each = 0.5, max = 12 },
+		earlyGap = 10,
+	},
 	-- the districts "downtown" events may use (any listed name that exists in Config.City.districts, plus any
 	-- district with "Downtown" in its name or downtown = true): Uptown is the second downtown (PLACEHOLDER NAME)
 	downtowns = { "Downtown", "Uptown" },
@@ -96,8 +111,8 @@ return {
 			goal = "rescue",
 			where = { "Docks" },
 			length = 120,
-			text = "The sea is rising: carry 12 citizens to the rescue boats",
-			villainText = "The sea is rising: get 12 of your crew to the boats",
+			text = "The sea is rising: carry the citizens to the rescue boats",
+			villainText = "The sea is rising: get your crew to the boats",
 			citizens = 12,
 			rise = 6, -- studs the water climbs on the client
 			pads = 2,
@@ -246,8 +261,8 @@ return {
 			goal = "rescue",
 			where = { "Docks" },
 			length = 150,
-			text = "Fog rolls in and robots ambush the quay: carry 8 citizens to the boats",
-			villainText = "Fog rolls in: get 8 of your crew to the boats",
+			text = "Fog rolls in and robots ambush the quay: carry the citizens to the boats",
+			villainText = "Fog rolls in: get your crew to the boats",
 			citizens = 8,
 			pads = 2,
 			fog = true, -- WorldClient fogs the Docks for heroes inside them

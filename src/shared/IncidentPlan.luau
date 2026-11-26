@@ -68,6 +68,8 @@ export type Step = {
 	leader: string?, -- leader: the robot type that must fall
 	missed: number?, -- barrage: shells that landed
 	def: any, -- the template's step row
+	spawned: number?, -- (polish pass 21) robots put out for the step so far (its squad and reinforcements)
+	addAt: number?, -- (polish pass 21) no reinforcements before this
 }
 
 export type Incident = {
@@ -504,6 +506,89 @@ function IncidentPlan.sideGaps(cfg: any): { string }
 	end
 	table.sort(bad)
 	return bad
+end
+
+-- (polish pass 21) a crowd's size for a site: `n` heroes (a smoothed or peak count, may be fractional), between 1
+-- and cap, as a multiplier of its one-hero amount: 1 + per x (n - 1). Incidents and events share it (their own
+-- `crowd` rows); solo (1 or fewer) is always x1.
+function IncidentPlan.crowdMult(crowd: any, n: number, per: number): number
+	return 1 + per * (math.clamp(n, 1, crowd.cap) - 1)
+end
+
+-- (polish pass 21) the robots a defeat or nest step should have put out for `n` heroes at it (Config.Incidents.crowd):
+-- its rolled squad x crowdMult(robots), rounded. A crowd broke a 4 to 8 robot squad in two seconds and a latecomer
+-- found nothing to hit (and no pay).
+function IncidentPlan.crowdNeed(cfg: any, base: number, n: number): number
+	local c = cfg.crowd
+	return math.floor(base * IncidentPlan.crowdMult(c, n, c.robots) + 0.5)
+end
+
+-- (polish pass 21) how many reinforcements to send now for a step with `n` heroes at it: the gap up to crowdNeed,
+-- only for defeat and nest steps, only while under crowd.upTo of the step is done (the finish never grows), at most
+-- every crowd.gap s. Robots already out are never taken back (a leaver leaves them for whoever stays).
+function IncidentPlan.reinforce(cfg: any, step: Step, n: number, now: number): number
+	local c = cfg.crowd
+	if not c or (step.kind ~= "defeat" and step.kind ~= "nest") or not step.spawned then
+		return 0
+	end
+	if now < (step.addAt or 0) or step.have >= step.need * c.upTo then
+		return 0
+	end
+	local base = 0
+	for _, r in step.spawn or {} do
+		base += r.n
+	end
+	local want = IncidentPlan.crowdNeed(cfg, base, n)
+	return math.max(0, want - (step.spawned :: number))
+end
+
+-- (polish pass 21) `k` reinforcements as spawn rows, shared over a squad's rows by their sizes (largest first)
+function IncidentPlan.crowdRows(
+	spawn: { { kind: string, n: number } },
+	k: number
+): { { kind: string, n: number } }
+	local out = {}
+	if k <= 0 or #spawn == 0 then
+		return out
+	end
+	local total = 0
+	for _, r in spawn do
+		total += r.n
+	end
+	local left = k
+	for i, r in spawn do
+		local n = if i == #spawn then left else math.min(left, math.floor(k * r.n / math.max(total, 1) + 0.5))
+		if n > 0 then
+			table.insert(out, { kind = r.kind, n = n })
+			left -= n
+		end
+	end
+	return out
+end
+
+-- (polish pass 21) an object's health for `n` heroes at it, keeping its share (a leaver never refills it):
+-- returns the new hp and max for a one-hero max `base`
+function IncidentPlan.crowdHp(
+	crowd: any,
+	hp: number,
+	maxHp: number,
+	base: number,
+	n: number
+): (number, number)
+	local want = math.floor(base * IncidentPlan.crowdMult(crowd, n, crowd.objects) + 0.5)
+	if want == maxHp or maxHp <= 0 or hp <= 0 then
+		return hp, maxHp
+	end
+	return math.max(1, hp / maxHp * want), want
+end
+
+-- (polish pass 21) the crowd a site follows, smoothed: up at once to the heroes there now, down crowd.fall a
+-- second (a hero Downed or chasing a runner for a moment does not shrink it)
+function IncidentPlan.crowdStep(crowd: any, cur: number, here: number, dt: number): number
+	if here >= cur then
+		return here
+	end
+	return math.max(here, cur - crowd.fall * dt)
 end
 
 -- (polish pass 16) has a device's incident gone stale? The server sends each known incident's row at least every

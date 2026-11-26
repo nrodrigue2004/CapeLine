@@ -714,12 +714,22 @@ local function pickupStep()
 		local h = pickups[i]
 		if not h.taken and now >= h.readyAt then
 			local list = SiteKit.heroesIn(h.pos + Vector3.new(0, 2, 0), h.range, h.phase)
-			for _, hero in list do
+			for k, hero in list do
 				if not h.who or h.who(hero) then
 					table.remove(pickups, i)
 					h.taken = true
 					h.model:Destroy()
 					h.onGrab(hero)
+					-- (polish pass 21) a pickup with `tie`: every other hero who reached it on the same step shares it
+					-- (the first in the server's list took it and the rest lost the race on a tick)
+					if h.tie then
+						for j = k + 1, #list do
+							local other = list[j]
+							if not h.who or h.who(other) then
+								h.tie(other)
+							end
+						end
+					end
 					break
 				end
 			end
