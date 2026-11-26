@@ -476,6 +476,8 @@ end
 
 local bossNear = false -- fix-hud: the bar showed last time (BossRange.hudNear's margin to leave)
 
+local OBJ_NAME = { cannon = "cannons", generator = "generators", formation = "nodes", rod = "rods" }
+
 local function refreshBoss()
 	local s = WorldClient.boss
 	local def = s.id and Config.Boss.bosses[s.id]
@@ -520,7 +522,9 @@ local function refreshBoss()
 				standing += 1
 			end
 		end
-		local objName = if def.objectives.kind == "cannon" then "cannons" else "generators"
+		-- (polish pass 20) each boss's own objectives: the Swarm Queen's relay nodes and Doctor Drizzle's lightning rods
+		-- read "generators" (anything not a cannon did)
+		local objName = OBJ_NAME[def.objectives.kind] or "generators"
 		if s.state == 2 then
 			bossText.Text = "IT'S LANDING!"
 		else

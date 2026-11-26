@@ -787,7 +787,18 @@ local function statePacket(now: number): { [string]: any }
 		hp = math.ceil(s.hp),
 		max = s.maxHp,
 		phase = s.phase,
-		at = math.max(0, math.ceil((if s.state == "landing" then s.fightAt else s.endsAt) - now)),
+		-- (polish pass 20) in its overtime (BossSim.overtime) the timer counts that down instead of sitting at 0:00
+		at = math.max(
+			0,
+			math.ceil(
+				(
+					if s.state == "landing"
+						then s.fightAt
+						elseif now >= s.endsAt and SCHED.overtime then s.endsAt + SCHED.overtime.max
+						else s.endsAt
+				) - now
+			)
+		),
 		objectives = objectives,
 		level = f.level,
 		-- bosses-3: how high it floats, whether it is down low or its core exposed, and the lifts that ride heroes up
@@ -922,6 +933,17 @@ local function invites(f: Fight)
 	end
 end
 
+-- (polish pass 20) is any loaded player's hero out in the city (not in a story scene, a pocket or the HQ)?
+local function anyoneOut(): boolean
+	for _, player in Players:GetPlayers() do
+		local hero = HeroService.get(player)
+		if hero and hero.loaded and hero.scene == nil and not player:GetAttribute("Mission") then
+			return true
+		end
+	end
+	return false
+end
+
 ---------------------------------------------------------------------------
 -- Public
 ---------------------------------------------------------------------------
@@ -1028,10 +1050,13 @@ function BossService.init()
 		if phase == "waiting" then
 			alerts(now)
 			IncidentService.prep = startAt - now <= SCHED.prepWindow
-			if now >= startAt and #Players:GetPlayers() > 0 then
+			if now >= startAt and anyoneOut() then
 				begin()
 			elseif now >= startAt then
-				startAt = now + 30 -- nobody here: try again soon
+				-- nobody here, or (polish pass 20) nobody out in the city: every player in the prologue, the creator, a
+				-- mission pocket or the HQ (it landed and stood its 8 minutes for nobody, a new account's first boss
+				-- among them): try again soon
+				startAt = now + 30
 			end
 		elseif phase == "fight" then
 			local f = fight

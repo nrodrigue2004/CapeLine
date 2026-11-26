@@ -276,6 +276,9 @@ return {
 		up = 34,
 		life = 5,
 		range = 600,
+		-- (polish pass 20, phone performance) its telegraphs, strike effects and look sparks are drawn only on devices
+		-- whose camera is within this many studs (flat) of them; further away only the body moves and swings
+		drawRange = 1000,
 		-- the MVP spotlight once it falls (boss fights pass 2): `delay` s after the kill (its collapse plays first), for
 		-- `time` s, seen within `range` studs; a gold light column `column` tall and `width` across over each MVP
 		mvp = { delay = 3, time = 8, range = 700, column = 70, width = 5 },

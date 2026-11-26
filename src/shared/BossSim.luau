@@ -297,6 +297,17 @@ function BossSim.followCrowd(sim: Sim, now: number, rows: { { level: number, las
 	sim.hp, sim.maxHp = BossMath.rescale(sim.Config, sim.hp, sim.maxHp, want)
 end
 
+-- (polish pass 20) the escape is fair: at its time it stays on while heroes are on it and it is down to its last
+-- Config.Boss.schedule.overtime.below of health, for at most overtime.max s more (it left with a sliver of its bar
+-- while a crowd was finishing it)
+function BossSim.overtime(sim: Sim, now: number, fighting: number): boolean
+	local O = sim.Config.Boss.schedule.overtime
+	if not O or fighting <= 0 or sim.maxHp <= 0 or sim.cfg.mission then
+		return false
+	end
+	return sim.hp / sim.maxHp <= O.below and now < sim.endsAt + O.max
+end
+
 -- Where an objective is now
 function BossSim.objectivePos(sim: Sim, ob: Objective): (number, number, number)
 	local row = sim.cfg.objectives.list[ob.idx]
@@ -1146,14 +1157,14 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 	if sim.state ~= "fight" then
 		return
 	end
-	if now >= sim.endsAt then
+	-- move toward the crowd and face it (through buildings: walk() smashes them, pinned ones push it round)
+	local crowd = near(sim, heroes, sim.cfg.arenaRadius + 250)
+	if now >= sim.endsAt and not BossSim.overtime(sim, now, #crowd) then
 		sim.state = "retreat"
 		sim.pending = {}
 		table.insert(sim.events, { k = "retreat" })
 		return
 	end
-	-- move toward the crowd and face it (through buildings: walk() smashes them, pinned ones push it round)
-	local crowd = near(sim, heroes, sim.cfg.arenaRadius + 250)
 	if #crowd > 0 then
 		local cx, cz = 0, 0
 		for _, h in crowd do

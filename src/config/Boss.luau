@@ -54,6 +54,9 @@ return {
 		prepWindow = 300,
 		landing = 5, -- seconds of the landing or rising before it can be hit
 		lifespan = 480,
+		-- (polish pass 20) at its time it stays on while heroes near it have it down to `below` of its health, for at
+		-- most `max` s more (BossSim.overtime; the bar's timer shows the overtime)
+		overtime = { below = 0.1, max = 30 },
 		resultTime = 12, -- the result card, then the scheduler waits again
 		-- list-combat 2026-11-20 (nate: a recurring player base): "rises in N minutes" alerts to everyone out in
 		-- the city (BossService, Toasts "bossSoon"), and a friend fighting the boss asks you to join
