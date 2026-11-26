@@ -4464,3 +4464,16 @@ Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary roll
 - [ ] 2959. A hero with every side quest chain done joins on a new UTC day: the three daily quests never include "Finish a side quest step"; a hero with a chain open can still draw it.
 - [ ] 2960. Level 40: the level-up line names the trophy, Mythic gear and Heroic replays, and NEXT LV shows 45 (Move training 5); at 45 rank 5 trains for 14,000 Credits, the choice move picks.
 - [ ] 2961. A playtest save already at mobility rank 5 below level 45 keeps rank 5 and its move.
+
+## Polish pass 32
+
+Polish pass 32 (2026-11-26, performance after passes 7 to 30 for a 30-player server and phones: robot heights in holes, PvP rank factors, the robot push pass, boss crowd rows, the underwater client, building impact rays; notes/Polish Pass.md "Thirty-second pass"). Same play, cheaper; these check it in Studio:
+
+- [ ] 3050. Server MicroProfiler (Ctrl+F6) with 30 load bots fighting in one block after digging 30+ holes (Dev panel craters): the EnemyService label and PerfMonitor's "enemies" average stay under 2.5 ms; FrameProf's report has no EnemyService frame over 4 ms.
+- [ ] 3051. Robots still walk down into a real hole after a hero and back out, climb a collapsed building's rubble, and walk where a broken park look stood.
+- [ ] 3052. A low-end phone (low preset) on land across the map from the Sunken Line: FrameProf's DeepClient line is near 0 ms; swimming into the Line, the trapped commuters bob and turn in their air pockets as before.
+- [ ] 3053. Carry a commuter out of the Line, then let go far away (or get Downed): back in the Line it waits in its own air pocket again, not where you dropped it.
+- [ ] 3054. Open a sunken cache: its REFILLS IN countdown ticks down once a second and resets on the server's update.
+- [ ] 3055. PvP: a level 10 hero's rank 1 skill on a level 40 hero hits as hard as before the pass (same damage numbers for the same rolls), and the higher hero's hits are unchanged.
+- [ ] 3056. Wall chips, cracks, ground craters and a robot thrown through a wall still show their marks, on a whole building and on a Damaged one's wreck pieces.
+- [ ] 3057. A phone's frame rate (Shift+F5 or the Dev panel) in a 30-player fight with the world boss is no lower than on the build before this pass.

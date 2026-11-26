@@ -1879,3 +1879,59 @@ the rookie boost, so a new hero who clears 6 incidents on a Monday gets about 1,
 titles at 42, 44, 46 and 48 (Config.Story is pass 29's).
 For Lane B: the Legacy confirm (HqHud) could say mobility training and the job are kept; a toast when a season's end
 claims tiers ("Hero Pass: N rewards claimed"); Creator lvl pieces between 41 and 49 would fill the band's level line.
+
+## Thirty-second pass (2026-11-26)
+
+Why: performance after passes 7 to 30, for a 30-player server and for phones. Many of those passes added work per hit,
+per tick or per frame (crowd scaling, robot threat turns and sight lines, holes and rubble in the robots' heights, PvP
+rank factors, Mastery checks, the movement camera and effects, the underwater checks). Same outputs, cheaper: no new
+feature, no save change, no tuning number changed (one new perf range, Config.Deep.look.bobRange). Measured in Lune
+against the code before the pass (destroy-all 12403a72) and pass 6's budgets, the best of several runs (the CPU was
+shared); read the server's tick paths and the device's per-frame loops. Tests in `tests/polish_pass32_test.luau`
+(`ONLY="Polish pass 32"`, `PASS32_REPORT=1` prints the timings). Studio checks 3050-3057.
+
+| Path (Lune) | Before | After |
+|---|---|---|
+| A robot's height in the real holes, 64 craters live (CraterService.holeFloor), 20,000 reads | 52.7 ms (2.6 us a read) | 18.9 ms (0.94 us) |
+| The same at the crowd's 106 height reads a 60 Hz step | about 0.28 ms a frame | about 0.10 ms a frame |
+| A lower hero's PvP hit's rank factor (PvpRules.rankFactor), 7,160 hits | 16.1 ms (2 ability rows built a hit) | 2.6 ms (none after the first) |
+| The robots' push pass (EnemySim separate), the crowd scene | 0.074 ms a step | 0.070 ms a step |
+| The robot tick, pass 6's crowd (90 robots, 30 heroes, 60 Hz) | 0.157-0.18 ms a step | 0.156-0.178 ms a step (budget 1.5; pass 6 measured 0.15) |
+| A world boss fight with 30 heroes (BossSim, 10 Hz) | 0.015 ms a step | 0.015 ms (fine) |
+
+| Path (Roblox only) | Before | After |
+|---|---|---|
+| CityBuilder.heightAt (every robot height read) | 2 Instance lookups and a require a read | none (kept) |
+| The boss's crowd rows (BossService, 10 Hz) | a row per hero on its list a tick (300+ tables a second) | 0 (kept rows) |
+| Power on every hit (HeroService sharedMight) | the hero's position read every hit | only when a Shared Spark wearer is there |
+| Underwater client (DeepClient, every frame, every device) | every waiting R15 commuter moved, a carriers table, a string a refilling cache | only commuters within 400 studs, 0 tables, a string a second |
+| Building impacts (BuildingFx: cracks, chips, craters, body-through) | a new RaycastParams and list each | one, set again when City or the folder changes |
+
+The checksums of every robot's place, health and target after 10 s of the crowd (two seeds) are the same before and
+after (#8), and the hole floors and rank factors are compared value by value with the old code (#1, #3).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Every robot height read walked every live crater calling SlabRules.robotFloor (three calls a hole) for every open slab hole: about 0.28 ms a frame at 64 craters, more than the whole robot tick. | `SlabRules.floorAmong`: each hole's square checked inline first, the same floors. | #1 |
+| 2 | CityBuilder.heightAt looked up and required ParkBuilder on every read. | Found once. | #2 |
+| 3 | PvpRules.rankFactor built two whole ability rows (clone and mods) on every PvP hit of a lower hero. | The ratio kept per config, effective, ability, ranks and pick. | #3 |
+| 4 | Power on every hit read the hero's own position for Shared Spark even with nobody wearing it. | Read once another hero wearing it is found. | #4 |
+| 5 | BossService made a crowd row per hero on the list ten times a second. | Rows kept and filled in place. | #5 |
+| 6 | DeepClient moved every waiting commuter (an R15 rig each) every frame on every device, anywhere on the map, and made a carriers table and a countdown string a frame. | Only within `Config.Deep.look.bobRange` (400) of the camera (a far one stands where it last stood; a dropped one goes back to its pocket), one kept table, keys made once, the string once a second. | #6 |
+| 7 | BuildingFx made a RaycastParams and its list on every impact. | One, set again on a change. | #7 |
+| 8 | The robots' push pass did the full sums for every pair. | Pairs more than the two radii apart on x or z are passed over (the same pushes in the same order). | #8 |
+
+Checked and fine (no change): EnemySim's whole tick (0.16-0.18 ms a 60 Hz step, budget 1.5); BossSim.followCrowd and
+the boss tick; lineClear (called only for heroes already in a blow's reach, and the hole floor under it is now cheap);
+hitTurn and bossTurn (every 1.5 s a robot); attackTally (once a pick); IncidentPlan's crowd steps (twice a second an
+incident); EnemyService.resize; masteryCand; MoveGuard (cached move configs); FlagService's 4 Hz tick; CinemaPlan.speedView
+and MoveFx (pass 26 already writes on change); the low preset's effect budgets (every new effect reads its preset count).
+
+Left as found: CombatService's `cands` still builds a fresh candidate row per robot each cast and field tick (pass 6's
+note: pooling them changes hit order); FlagService.send's key string (120 small strings a second; pass 31 edits that
+function); SiteKit.heroesIn reads every hero's position for each incident's crowd step (twice a second); CityBuilder.heightAt
+still walks every collapsed and part-fallen building on each read (a grid would help a server after a destroy-all spree).
+
+For Lane B: Hud's and PvpHud's RenderStepped write every bar, text and colour every frame and build tables (State.kit()
+twice, the action table literal, MoveController.labels(), the key line's parts, string.format for health): writing only
+on a change would save a phone the most of anything found on the device.
