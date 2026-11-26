@@ -1018,14 +1018,13 @@ local function pay(ev: Live)
 	for _, g in ev.generators do
 		markNear(ev, g.pos, EC.helpRadius)
 	end
-	local r = EC.reward
 	for heroId in ev.helpers do
 		local hero = HeroService.byId(heroId)
 		local player = hero and hero.player
 		if player then
 			local m = Progress.multiplier(Config, EconomyService.bonus(player))
-			local credits = math.floor((r.credits[1] + r.credits[2] * ev.level) * m + 0.5)
-			local renown = math.floor((r.renown[1] + r.renown[2] * ev.level) * m + 0.5)
+			-- (polish pass 34) through Economy.scale like every other earn (EventPlan.pay)
+			local credits, renown = EventPlan.pay(Config, ev.level, m)
 			credits, renown = HeroicRules.pay(Config, credits, renown, ev.heroic)
 			if table.find(EC.rare, ev.id) then
 				credits, renown = EventPlan.rarePay(EC, credits, renown)
@@ -1087,6 +1086,20 @@ end
 
 local function finish(ev: Live, ok: boolean)
 	ev.state = if ok then STATE.done else STATE.failed
+	if not ok then
+		-- (polish pass 34) a lost event's cue to the heroes who took part or stand near it (it only left the tracker)
+		markNear(ev, ev.pos, EC.helpRadius)
+		for heroId in ev.helpers do
+			local h = HeroService.byId(heroId)
+			if h and h.player then
+				Net.fire(
+					"Toast",
+					h.player,
+					{ id = "beat", beat = "eventLost", x = ev.pos.X, y = ev.pos.Y, z = ev.pos.Z }
+				)
+			end
+		end
+	end
 	if ok then
 		pay(ev)
 		if ev.goal == "twin" and ev.target and ev.target.Parent then
@@ -1319,17 +1332,37 @@ local function onHit(enemyId: number, heroId: number?)
 	end
 end
 
+-- (polish pass 34) the share of a one-target event's goal done (the airship's, the train's, the float's or the twin's
+-- health): its 0 / 1 counter sat still for the whole 35-48 s fight
+local function partOf(ev: Live): number?
+	if ev.side or ev.need ~= 1 or ev.have >= 1 then
+		return nil
+	end
+	local o = ev.object
+	if o and o.maxHp and o.maxHp > 0 then
+		return 1 - math.max(0, o.hp) / o.maxHp
+	end
+	if ev.goal == "twin" and ev.twin then
+		local e = EnemyService.get(ev.twin)
+		if e and e.maxHealth > 0 then
+			return 1 - math.max(0, e.health) / e.maxHealth
+		end
+	end
+	return nil
+end
+
 local function packet(): { any }
 	local now = os.clock()
 	local list = {}
 	for _, ev in live do
+		local have, need = EventPlan.shown(ev.have, ev.need, partOf(ev))
 		table.insert(list, {
 			ev.def.num,
 			math.floor(ev.pos.X),
 			math.floor(ev.pos.Z),
 			math.max(0, math.floor(ev.ends - now)),
-			ev.have,
-			ev.need,
+			have,
+			need,
 			ev.state,
 			if ev.heroic then 1 else 0,
 			-- lore step 12: a side event's defending side (1 the Vigil, 2 the Syndicate) and each side's score
