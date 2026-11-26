@@ -131,12 +131,13 @@ export type Live = {
 	-- (polish pass 22) the current step's lone goal robots: id -> its one-hero max health (a crowd grows it)
 	single: { [number]: number }?,
 	bolt: number?, -- the runner's bolt: full speed until then once spotted
+	quiet: boolean?, -- (polish pass 34) replaced with nobody near: no lost cue, GONE on the wire
 	addCitizen: ((i: number) -> ())?, -- the rescue step's next person (a crowd adds some)
 }
 
 local live: { [number]: Live } = {}
 local byEnemy: { [number]: number } = {} -- robot id -> incident id
-local meta: { [number]: { next: number, last: string? } } = {}
+local meta: { [number]: { next: number, last: string?, recent: { string }? } } = {}
 local nextId = 0
 local rng = Rng.new(Rng.hash(os.time(), 31))
 
@@ -996,9 +997,22 @@ local function newLive(hero: any, tid: string, spot: IncidentSpots.Spot, level: 
 	}
 end
 
+-- (polish pass 34) the templates up now round a hero (IncidentPlan.avoidFor): their own, and any other hero's within
+-- the spawner radius, so a squad flying together is not handed the same template twice
+local function activeOf(heroId: number, pos: Vector3): { string }
+	local out = {}
+	for _, inc in live do
+		if not inc.ended and (inc.owner == heroId or (inc.pos - pos).Magnitude <= S.radius) then
+			table.insert(out, inc.plan.tid)
+		end
+	end
+	return out
+end
+
 local function spawnFor(hero: any, pos: Vector3): boolean
 	local hm = meta[hero.id] or { next = 0, last = nil }
 	meta[hero.id] = hm
+	hm.recent = hm.recent or {}
 	local world = CityBuilder.world
 	local valid = IncidentSpots.kinds(Config, world, pos.X, pos.Z, S.radius)
 	local here = ZoneLevel.at(Config, pos.X, pos.Z, hero.level, world.tiles)
@@ -1007,7 +1021,8 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 		rng,
 		hero.side,
 		valid,
-		hm.last,
+		-- (polish pass 34) none of the hero's last Incidents.spawner.recent templates nor one they have up now
+		IncidentPlan.avoidFor(IC, hm.recent, activeOf(hero.id, pos)),
 		night(),
 		IncidentService.prep,
 		Config.World.clock.nightVillain,
@@ -1038,6 +1053,7 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 	local inc = newLive(hero, tid, spot, level, heroic)
 	live[inc.id] = inc
 	hm.last = tid
+	IncidentPlan.remember(IC, hm.recent, tid)
 	startStep(inc)
 	if heroic then
 		beat("heroic", inc.pos, inc.side)
@@ -1045,17 +1061,75 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 	return true
 end
 
+-- (polish pass 34) the share done inside the current step when its count only moves at the end: a breakable's health
+-- (the tram, a relay, the valve) or the lone goal robots' (a leader, the Mimic, the tow's Grappler, the runner, the fake)
+local function stepPart(inc: Live, step: IncidentPlan.Step?): number?
+	if not step or step.have >= step.need then
+		return nil
+	end
+	local o = inc.object
+	if step.kind == "object" and o and o.maxHp > 0 then
+		return IncidentPlan.within(step, math.max(0, o.hp) / o.maxHp)
+	end
+	if step.need == 1 and inc.single and IncidentPlan.singleKind(step) then
+		local hp, max = 0, 0
+		for id in inc.single :: { [number]: number } do
+			local e = inc.targets[id] and EnemyService.get(id)
+			if e and e.maxHealth > 0 then
+				hp += math.max(0, e.health)
+				max += e.maxHealth
+			end
+		end
+		if max > 0 then
+			return IncidentPlan.within(step, hp / max, Config.Enemies.fakes and Config.Enemies.fakes.crack)
+		end
+	end
+	return nil
+end
+
+-- (polish pass 34) where the current step's goal is now: the runner, the convoy's lead, the towed car, the moving
+-- tram, the driver by the car, else the step's spot. The marker sat on the spawn point while a convoy drove 240 studs
+-- off, the car was towed 110 and the runner crossed the roofs.
+local function goalPos(inc: Live, step: IncidentPlan.Step?): Vector3
+	local k = step and step.kind
+	if k == "runner" and inc.runner then
+		local e = EnemyService.get(inc.runner.id)
+		if e and e.alive then
+			return Vector3.new(e.x, e.y, e.z)
+		end
+	elseif k == "convoy" and inc.convoy then
+		for _, id in inc.convoy.ids do
+			local e = EnemyService.get(id)
+			if e and e.alive then
+				return Vector3.new(e.x, e.y, e.z)
+			end
+		end
+	elseif k == "tug" and inc.tug then
+		return inc.tug.car:GetPivot().Position
+	elseif k == "object" and inc.object then
+		return inc.object.pos
+	elseif k == "rescue" and inc.focus then
+		return inc.focus
+	end
+	return inc.stepPos or inc.pos
+end
+
 local function wire(inc: Live, now: number, state: number): { number }
 	local step = IncidentPlan.current(inc.plan)
+	local at = if state == STATE.active then goalPos(inc, step) else inc.pos
 	return {
 		inc.id,
-		math.floor(IncidentPlan.fraction(inc.plan) * 1000),
+		math.floor(IncidentPlan.fraction(inc.plan, stepPart(inc, step)) * 1000),
 		inc.plan.step,
 		if step then math.floor(step.have * 10) / 10 else 0,
 		if step then step.need else 0,
 		math.max(0, math.floor(inc.plan.deadline - now)),
 		state,
 		MEDAL[inc.medal or ""] or 0,
+		-- (polish pass 34) the marker's spot (2 studs; IncidentUpdate's 9th to 11th)
+		math.floor(at.X / 2) * 2,
+		math.floor(at.Y / 2) * 2,
+		math.floor(at.Z / 2) * 2,
 	}
 end
 
@@ -1088,8 +1162,15 @@ local function payClear(player: Player, inc: Live)
 	EconomyService.Earned:Fire(player, "incident")
 end
 
-local function finish(inc: Live, ok: boolean, now: number)
+-- quiet (polish pass 34): replaced with nobody near (no cue; the devices drop it at once)
+local function finish(inc: Live, ok: boolean, now: number, quiet: boolean?)
 	inc.ended = now
+	inc.quiet = quiet == true and not ok
+	if not ok and not quiet then
+		-- (polish pass 34) a lost incident's cue (the time ran out, the runner or a medic got away, the tram rolled off,
+		-- the car was towed, the shells landed): it just vanished from the tracker before
+		beat("incidentLost", inc.stepPos or inc.pos, inc.side)
+	end
 	if ok then
 		inc.medal = IncidentPlan.medal(IC, inc.plan, now)
 		if IncidentService.share then
@@ -1099,6 +1180,12 @@ local function finish(inc: Live, ok: boolean, now: number)
 			local hero = HeroService.byId(heroId)
 			-- side-content: the other side's heroes who hit its robots are not paid (they never saw it)
 			if hero and hero.player and IncidentPlan.sees(inc.side, hero.side) then
+				-- (polish pass 34) a squadmate who helped is not handed this template straight after
+				local hm = meta[heroId]
+				if hm and heroId ~= inc.owner then
+					hm.recent = hm.recent or {}
+					IncidentPlan.remember(IC, hm.recent, inc.plan.tid)
+				end
 				payClear(hero.player, inc)
 				GearService.grant(
 					hero.player,
@@ -1151,7 +1238,8 @@ local function stepConvoy(inc: Live, dt: number)
 	local c = inc.convoy :: any
 	local lead = c.ids[1] and EnemyService.get(c.ids[1])
 	local at = if lead then Vector3.new(lead.x, lead.y, lead.z) else c.path[1]
-	local spotted = #SiteKit.heroesIn(at, 120) > 0
+	-- (polish pass 34) only heroes who see it (the other side's never do) make the convoy floor it
+	local spotted = #IncidentPlan.holders(inc.side, SiteKit.heroesIn(at, 120)) > 0
 	local step = IncidentPlan.current(inc.plan) :: any
 	c.travelled += step.def.speed * (if spotted then 1 else IC.convoyWait) * dt
 	for i, id in c.ids do
@@ -1205,14 +1293,15 @@ local function stepBarrage(inc: Live, now: number)
 			local at = b.shell.at
 			b.shell.ring:Destroy()
 			b.shell = nil
-			local guards = SiteKit.heroesIn(at, row.cover + 3)
+			-- (polish pass 34) only heroes who see it block a shell (the other side's were never shown the ring)
+			local guards = IncidentPlan.holders(inc.side, SiteKit.heroesIn(at, row.cover + 3))
 			for _, h in guards do
 				inc.helpers[h.id] = true
 			end
 			local blocked = #guards > 0
 			local r = IncidentPlan.shell(inc.plan, blocked)
 			if blocked then
-				beat(if r == "done" or r == "step" then "barrageOver" else "shellBlocked", at)
+				beat(if r == "done" or r == "step" then "barrageOver" else "shellBlocked", at, inc.side)
 			else
 				beat("shellMissed", at, inc.side)
 				CitizenService.danger(at.X, at.Z, 30, 6)
@@ -1373,7 +1462,8 @@ local function stepIncident(inc: Live, now: number, dt: number)
 		local seg = (to - from).Magnitude
 		-- it waits for the chasers a little: slow while nobody is close
 		local here = Vector3.new(e.x, e.y, e.z)
-		local chasers = SiteKit.heroesIn(here, 120)
+		-- (polish pass 34) chased only by heroes who see it: a villain passing by made the Vigil's runner bolt
+		local chasers = IncidentPlan.holders(inc.side, SiteKit.heroesIn(here, 120))
 		local speed = step.def.speed * (if #chasers > 0 then 1 else 0.3)
 		-- (polish pass 22) spotted, it bolts: a lead of single.runner.lead s at full speed before it eases off for a
 		-- trailing chaser (a crowd arriving together caught it at its first hop)
@@ -1572,7 +1662,7 @@ local function tick(dt: number)
 			local ownerGone = not ownerPos or (ownerPos - inc.pos).Magnitude > S.ownerFar
 			if not inc.ended and (now - inc.lastNear > S.abandonAfter or (ownerGone and not someone)) then
 				inc.plan.failed = true
-				finish(inc, false, now)
+				finish(inc, false, now, true)
 			end
 		end
 	end
@@ -1602,7 +1692,7 @@ local function send()
 			end
 			if inc.known[player] then
 				local state = if inc.ended
-					then (if inc.plan.done then STATE.done else STATE.failed)
+					then (if inc.plan.done then STATE.done elseif inc.quiet then STATE.gone else STATE.failed)
 					else STATE.active
 				-- (Lane B, the missions lane's pass 15 note) a slot or side switch drops the other side's incident
 				-- from the device at once: it is not theirs to see any more, however near

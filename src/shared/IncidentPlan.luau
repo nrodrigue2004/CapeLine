@@ -186,13 +186,55 @@ function IncidentPlan.choices(
 	return out
 end
 
+-- (polish pass 34) a hero's recent spawns, oldest first: `tid` added, kept to spawner.recent (1 without it: the last
+-- spawn only, as before). Returns the list.
+function IncidentPlan.remember(cfg: any, recent: { string }, tid: string): { string }
+	table.insert(recent, tid)
+	local keep = math.max(1, (cfg.spawner and cfg.spawner.recent) or 1)
+	while #recent > keep do
+		table.remove(recent, 1)
+	end
+	return recent
+end
+
+-- (polish pass 34) what a hero's next pick leaves out: their recent templates (IncidentPlan.remember: spawned for them
+-- or helped with) and the ones up round them now, the latest last. Without spawner.recent only the last spawn (as
+-- before).
+function IncidentPlan.avoidFor(cfg: any, recent: { string }, active: { string }?): { string }
+	-- the older recent ones first (the first given up when nothing else is left), then the ones up now, the latest last
+	local out = {}
+	for i = 1, #recent - 1 do
+		table.insert(out, recent[i])
+	end
+	if cfg.spawner and cfg.spawner.recent then
+		for _, tid in active or {} do
+			local i = table.find(out, tid)
+			if i then
+				table.remove(out, i)
+			end
+			table.insert(out, tid)
+		end
+	end
+	local latest = recent[#recent]
+	if latest then
+		local i = table.find(out, latest)
+		if i then
+			table.remove(out, i)
+		end
+		table.insert(out, latest)
+	end
+	return out
+end
+
 -- rng: anything with :range(lo, hi) (Rng). boost: { [template] = weight multiplier } (the weekly plot's)
+-- last: the hero's last template, or (polish pass 34) a list of them (IncidentPlan.avoidFor, the latest last): every
+-- one is left out while another choice stays, else the oldest are given up one at a time (with one, as before)
 function IncidentPlan.pick(
 	cfg: any,
 	rng: any,
 	side: string,
 	valid: { [string]: boolean },
-	last: string?,
+	last: (string | { string })?,
 	night: boolean,
 	prep: boolean,
 	nightBoost: number?,
@@ -201,17 +243,40 @@ function IncidentPlan.pick(
 	boost: { [string]: number }? -- Everything Left 487: the weekly plot's templates weigh this much more
 ): string?
 	local list = IncidentPlan.choices(cfg, side, valid, prep, Config, level)
+	local avoid: { string } = if type(last) == "table" then last elseif last then { last :: string } else {}
+	local latest = avoid[#avoid]
 	if prep then
 		for _, tid in list do
-			if cfg.templates[tid].prep and tid ~= last then
+			if cfg.templates[tid].prep and tid ~= latest then
 				return tid
 			end
 		end
 	end
-	if #list > 1 and last then
-		local i = table.find(list, last)
-		if i then
-			table.remove(list, i)
+	if #list > 1 and #avoid > 0 then
+		local kept = {}
+		for _, tid in list do
+			if not table.find(avoid, tid) then
+				table.insert(kept, tid)
+			end
+		end
+		-- (polish pass 34) too few templates for the whole list (a squad at level 5 in the outskirts): the oldest are
+		-- given up first, one at a time, so the latest (and the ones up) stay out longest
+		local from = 1
+		while #kept == 0 and from < #avoid do
+			from += 1
+			for _, tid in list do
+				if not table.find(avoid, tid, from) then
+					table.insert(kept, tid)
+				end
+			end
+		end
+		if #kept > 0 then
+			list = kept
+		else
+			local i = table.find(list, latest)
+			if i then
+				table.remove(list, i)
+			end
 		end
 	end
 	if #list == 0 then
@@ -419,21 +484,59 @@ function IncidentPlan.expired(inc: Incident, now: number): boolean
 	return not inc.done and now >= inc.deadline
 end
 
--- The share done, over all steps (0 to 1), for the tracker bar
-function IncidentPlan.fraction(inc: Incident): number
+-- The share done, over all steps (0 to 1), for the tracker bar. part (polish pass 34): the share done inside a step
+-- whose own count does not move until its end (a breakable's health, a lone goal robot's: IncidentPlan.within);
+-- never shown as the whole step before it is.
+function IncidentPlan.fraction(inc: Incident, part: number?): number
 	if inc.done then
 		return 1
 	end
 	local n = #inc.steps
 	local s = inc.steps[inc.step]
 	local within = if s and s.need > 0 then s.have / s.need else 0
+	if part and within < 1 then
+		within = math.max(within, math.clamp(part, 0, 0.99))
+	end
 	return math.clamp(((inc.step - 1) + within) / n, 0, 1)
 end
 
--- "gold" within half the time limit, "silver" within 80%, else "bronze"
+-- (polish pass 34) the share of a step done from its goal's health share (1 full, 0 gone): an unmask step ends at the
+-- crack (`crack`, the fakes' Config.Enemies.fakes.crack), the scrap step after it runs from the crack to 0, every other
+-- breakable or lone robot from full to 0. The tracker's bar sat still for a whole Captain fight (11 s alone), a
+-- relay, a tram or the tow (Config.Incidents.single: x2 to x6 health).
+function IncidentPlan.within(step: any, share: number, crack: number?): number
+	local c = math.clamp(crack or 0.5, 0.01, 0.99)
+	local k = step.kind
+	local v
+	if k == "unmask" then
+		v = (1 - share) / (1 - c)
+	elseif k == "defeat" and step.def and step.def.keep then
+		v = 1 - share / c
+	else
+		v = 1 - share
+	end
+	return math.clamp(v, 0, 1)
+end
+
+-- "gold" within half the time limit, "silver" within 80%, else "bronze". (polish pass 34) A template with a `par`
+-- (seconds: a typical hero's clear alone, Config.Incidents) reads it instead with medal.par's shares: gold within
+-- par x medal.par.gold, silver within par x medal.par.silver (both inside the limit; Heroic's longer limit stretches
+-- the par alike). Cleared in 10-25% of its limit, every incident was gold.
 function IncidentPlan.medal(cfg: any, inc: Incident, now: number): string
 	local limit = inc.deadline - inc.started
-	local used = (now - inc.started) / math.max(limit, 1e-6)
+	local spent = now - inc.started
+	local t = inc.tid and cfg.templates[inc.tid]
+	local P = cfg.medal.par
+	if P and t and t.par and t.time then
+		local par = t.par * limit / t.time
+		if spent <= math.min(par * P.gold, limit * cfg.medal.gold) then
+			return "gold"
+		elseif spent <= math.min(par * P.silver, limit * cfg.medal.silver) then
+			return "silver"
+		end
+		return "bronze"
+	end
+	local used = spent / math.max(limit, 1e-6)
 	if used <= cfg.medal.gold then
 		return "gold"
 	elseif used <= cfg.medal.silver then
