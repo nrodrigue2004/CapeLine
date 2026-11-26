@@ -1188,7 +1188,7 @@ street robots, story mission robots and side quest robots still gained 6% health
 a typical hero's damage grows about 14 times from level 5 to 40, so they melted at high level and fights stopped
 meaning anything past 20. This pass gives the whole game one robot toughness curve. Small and safe: no new feature,
 save version or title bit. Tests in `tests/polish_pass23_test.luau` (`ONLY="Polish pass 23"`; `BALANCE_REPORT=1`
-prints the time-to-kill table per robot kind and level, and the side quest finale table). Studio checks 2600-2649.
+prints the time-to-kill table per robot kind and level, and the side quest finale table). Studio checks 2600-2613.
 
 The curve (Formulas.robotScale, Config.Enemies.scale.curve): every robot's health is its base x 1 + 0.06 x (L - 1)
 up to level 15, as before; past 15 it grows with the typical hero's damage (Config.Boss.hp.curve, the curve pass 20
@@ -1236,3 +1236,71 @@ The bands pinned (#0): grunts (base health up to 300) 0.15-1.7 s alone at 5 and 
 15 time (before: 0.47 at 25, 0.36 at 40); under 15 exactly as before; each robot's time to down a typical hero
 0.75-1.25 of its level 5 time.
 
+| # | Problem | Fix |
+|---|---|---|
+| 1 | Street robots gained 6% health a level while a typical hero's damage grows 14 times from 5 to 40: a Burglar Bot 0.42 s at 15, 0.26 s at 25, 0.15 s at 40 | `Formulas.robotScale` (Config.Enemies.scale.curve, from 15, follow 0.9): 0.39 s at 25, 0.36 s at 40; under 15 exactly as before |
+| 2 | Story mission squads and bosses at the party's level (replays, a high member) melted the same way past 20 | the same curve: MissionService's robots spawn through EnemySim.spawn -> Formulas.enemyHealth |
+| 3 | Side quest robots and finale villains (Lane B's chains, run at the hero's level) the same | the same curve, no side quest config touched; see "For Lane B" below |
+| 4 | The nemesis in the city (2x a Brute Bot) fell in 1.5 s at 40 (4.2 s at 15) | the same curve: 3.6 s at 40 |
+| 5 | Heroic robots (5 levels over the hero from 40) were only 9% tougher than a plain run on the 6% line | the same curve: about x1.15 at 45 (its 15% more time still fits) |
+| 6 | Two sources: incident, event and contract robots had pass 22's own multiplier (IncidentPlan.squadMult, Incidents.squads) on top of the 6% line, every other robot none | folded into the one curve and removed |
+| 7 | IncidentService resized squads, fakes, convoys and runners after spawning them (four call sites) | no second resize: they spawn at the curve's health |
+| 8 | EventService resized wave and guard robots after spawning | the same |
+| 9 | ...and the Double Trouble twin | the same (pass 22's crowd share on top unchanged) |
+| 10 | ContractService resized its robots, and the bounty elite (spawned 3 levels up) took the multiplier of the contract's level | the same; the bounty rides the curve at its own level |
+| 11 | The hero damage curve was read only inside BossMath.hpScale | `Formulas.heroCurve` reads Config.Boss.hp.curve in one place; BossMath.hpScale calls it (world bosses and breakables unchanged) |
+| 12 | The War-Frame grew 10% a level at every level: a level 40 replay took a third of level 8's time | `Story.warframe` 13,500 at 20 -> 11,172 at 15 (the same health at 15 and under), past 15 the robots' curve (`Formulas.curveScale`): 15,828 -> 22,255 at 25, 22,810 -> 47,805 at 40 |
+| 13 | BossCinema.soloSeconds (the story boss 40-100 s check) wrote the 6% line out | it reads Formulas.robotScale |
+| 14 | With robots on the curve a level 5 hero beside a level 30 event's robots (the server median) took 2.8 s a Burglar Bot (0.8 s at its own level); Events.newHero only capped their hits | `Formulas.gapHit`: a hero more than 4 levels under an event robot hits it as a robot 4 levels above the hero: 0.95 s; its hits on the hero (gapDamage) unchanged; nobody above or within the gap changes |
+| 15 | The curve could not be tuned live | Config.Balance ranges for `Enemies.scale.curve.from` (5-40) and `curve.follow` (0.5-1.1) |
+| 16 | Comments still named the old formula (Formulas.enemyHealth's "1 + 0.1 x (L - 1)", BossMath's "the same scale robots use", Config.Heroic's "HP x (1 + 0.1 ...), damage 20 + 4 x L") | corrected |
+| 17 | (table) nothing pinned a robot's time to beat by kind and level, or its time to down a hero | test #0 pins both; `BALANCE_REPORT=1` prints them, with the side quest finale table |
+
+Pass 8's paced walk, before > after (missions at their minLevel; only past 15 can anything move; length solo / squad of
+3, longest quiet solo, the pace model's boss seconds solo). Every other mission moved by 2 s or less.
+
+| Mission (level) | Length hero | Length villain | Longest quiet (hero solo) | Boss (solo) |
+|---|---|---|---|---|
+| Guardian Protocol (16) | 160 / 157 > 160 / 157 s | 153 / 150 > 153 / 150 s | 13 > 14 s | (fights 23 > 25 s) |
+| Hero Hall (17) | 161 / 150 > 185 / 153 s | 154 / 135 > 163 / 140 s | 17 > 16 s | 64 > 72 s |
+| The Core (19) | 189 / 174 > 191 / 175 s | 165 / 161 > 168 / 163 s | 8 > 8 s | (fights 20 > 24 s) |
+| Become One (20) | 165 / 154 > 172 / 159 s | 172 / 161 > 180 / 166 s | 15 > 35 s | 37 > 44 s |
+
+Become One's longest quiet (the carry off the summit) grows in the model only: its Spark Drones live longer at 20, so
+solo the wave cap holds the next wave while the carrying hero outruns the model's 12-studs-a-second robots (a real
+drone flies 22). It stays under pass 8's 45 s cap; Studio check 2613 looks at it. Hero Hall's three gatekeepers at 17
+add 24 s solo (each still inside the boss cinema band).
+
+Re-runs (all pass): pass 8's paced walk (every mission, both sides, solo and a squad of 3, the task forces and the
+Showdown: no quiet stretch over the cap, the Safehouse's first hit at 18 s), pass 9's story stretch, the boss cinema
+band (every story boss 40-100 s in its model), pass 20's world boss band (unchanged: bosses keep their own curve),
+pass 21's and pass 22's activity bands (pass 21's model now reads the curve; its bands still hold), Mission QA, the
+missions walker, the hit feel sim, fun fights, M2 to M11, Heroic, H5, boss counters, Stealth, Act 3, story and side
+quest fixes, the Lore and Alive suites.
+
+Older tests updated on purpose: tests/polish_pass22_test.luau (its "before" takes the curve row out instead of
+`Incidents.squads`; #2 checks the folded curve and that no service multiplies; #3 the twin), tests/run.luau M7 (the
+War-Frame's health at its new anchor, 15, and past it on the curve), tests/hit_feel_test.luau (the wave model's
+gearless hero grows with the typical hero's damage past 15, as the robots now do; its health stays gearless; worst
+wave 57% left).
+
+Checked and fine as they are (no change): robot damage (above); the HQ dummies (1e9 health) and the 60 s boss sim
+(60,000, fixed) do not read robot health; the world boss 8-level gap and fighter weights (the boss curve did not
+change); the flinch, takedown and Medic numbers are shares of a robot's health; Credits and Renown pay per clear,
+never per kill, so the economy sim is unchanged; sidekicks are raised to the mission level; incident and event
+timers (pass 22's bands still hold with follow 0.9).
+
+Left for nate: (a) `curve.follow` (0.9) and `curve.from` (15) are NATE TO TUNE after a playtest (live in
+Config.Balance). (b) Between 5 and 15 a robot still falls in about half the time (Uncommon to Rare gear, ranks 1 to
+2); that early stretch was kept on purpose (nate's early "too much damage"). (c) The HQ boss sim is 60,000 at every
+level (a typical hero beats it in 18 s at 40 and cannot at 10); putting it on the curve also needs the HQ panel's
+"60,000 HP" text, which is HUD, so it was left. (d) A world boss and robots differ on purpose: bosses follow the hero
+curve at 1.0, robots at 0.9.
+For Lane B (not changed: their side quest config): every chain's robots and finale now ride the curve. Chains that
+unlock past 15 got tougher at their own level: Salt Dogs (Captain Brine x3: 17.7 -> 21.1 s alone at 20), The Pit
+(Bramblebeast 19.4 -> 23.0), Low Tide, Rockfall, Gull Raids, Big Dig, Bottle Maps, County Fair, Crystal Vein,
+Sandcastle, Honey Heist, Rock Concert, Seal Rescue and Corn Maze (each about x1.2-1.4: worth a look). Found while
+measuring and older than this pass: about 34 finales with hpMult 3 on a robot under 1,000 health fall in 1-7 s for a
+typical hero alone at their level (Interceptor finales about 1 s: Blue Ribbon, Market Crash, Gull Raids, Crop Circles,
+Lost Letters, Kite Festival, Crystal Vein, Honey Heist, Stargazers, Seal Rescue; Grappler and Captain finales 3-6 s),
+against 20-40 s for the villain finales: a finale hpMult tune is theirs.

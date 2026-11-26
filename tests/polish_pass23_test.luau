@@ -374,7 +374,14 @@ return function(T: any)
 		end
 	)
 
-	test("Polish pass 23 #3: the War-Frame on the same curve", function()
+	test("Polish pass 23 #3: the War-Frame and the story boss check on the same curve", function()
+		-- BossCinema.soloSeconds (the story boss 40-100 s check) follows the robots' curve
+		local r = BossCinema.soloSeconds(Config, "Radiant", 30, 1, false)
+			/ BossCinema.soloSeconds(OLD, "Radiant", 30, 1, false)
+		check(
+			math.abs(r - Formulas.robotScale(Config, 30) / Formulas.robotScale(OLD, 30)) < 1e-9,
+			"the boss solo check reads the curve"
+		)
 		local W = Config.Story.warframe
 		for _, L in { 1, 8, 12, 15 } do
 			check(
@@ -524,10 +531,8 @@ return function(T: any)
 			check(Formulas.gapHit(Config, 100, 30, 10, nil) == 100, "no gap row: as it is")
 			check(Formulas.gapHit(Config, 100, 20, 40, gap) == 100, "a hero above: as it is")
 			check(
-				has(
-					SV .. "EnemyService.luau",
-					"Formulas.gapHit(Config, amount, gapped.level, HeroService.statLevel(hero)"
-				),
+				has(SV .. "EnemyService.luau", "Formulas.gapHit(")
+					and has(SV .. "EnemyService.luau", "if gapped and gapped.gapCap and attackerId then"),
 				"the server applies it to capGap robots (event robots)"
 			)
 		end

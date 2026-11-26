@@ -4324,3 +4324,4 @@ Polish pass 23 (2026-11-26, one robot toughness curve across the game: street, s
 - [ ] 2610. Heroic incident at 45: its robots a little tougher than a plain one (about x1.15), the HEROIC timer still fits.
 - [ ] 2611. A hero at 40 against level 25 robots (an area floor below them): they still melt quickly (heroes feel stronger than robots below their level).
 - [ ] 2612. Phone check: robot health bars and shell pieces break off by share at level 40 as at 10.
+- [ ] 2613. Become One solo (level 20): while carrying the captives off the summit the Spark Drones keep up with you and a new pair keeps coming; there is no long quiet run with nothing to fight.
