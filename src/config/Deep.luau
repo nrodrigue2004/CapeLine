@@ -98,6 +98,9 @@ return {
 		-- rising at once
 		bubbleEvery = { low = 0.3, medium = 0.14, high = 0.08 },
 		bubbleCap = 14,
+		-- (polish pass 32, perf) a waiting commuter bobs in its air pocket only this close to the camera (every device
+		-- moved every R15 commuter every frame, from anywhere on the map); far off it stands still where it is
+		bobRange = 400,
 	},
 	-- the deep art pass (2026-11-19; art/blender/deep.py, Config.DeepArt, Shared.DeepArtKit): the looks are drawn
 	-- by CityBuilder once imported (Art.Deep); these are the device's own touches (DeepClient), by preset

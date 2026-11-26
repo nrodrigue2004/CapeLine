@@ -296,10 +296,18 @@ function FlagService.send(hero: any, force: boolean?, reason: string?)
 	player:SetAttribute("InControl", (f.crater ~= "out" and zone ~= nil) or nil) -- Everything Left 490
 	local protect = math.max(0, f.protectUntil - now)
 	player:SetAttribute("Protected", protect > 0 or nil)
+	-- (polish pass 31) while pass 24's hold keeps spawn protection full in the safe area (PvpRules.protectStep moves
+	-- protectUntil every tick, with no packet) the device's badge reads the most it can last; the hold's end changes
+	-- the key, so the real 5 s goes out the moment the hero steps out (the badge went after 5 s inside)
+	local shownProtect = protect
+	if f.protectHold and protect > 0 then
+		shownProtect = math.max(protect, f.protectHold + (P.protectHoldMax or 0) - now + P.spawnProtect)
+	end
 	postBounty(hero)
 	local key = string.format(
-		"%s%s%s%s%d%d",
+		"%s%s%s%s%s%d%d",
 		if zone then "z" else "",
+		if f.protectHold then "h" else "",
 		tostring(f.on),
 		tostring(flagged),
 		f.crater,
@@ -317,7 +325,7 @@ function FlagService.send(hero: any, force: boolean?, reason: string?)
 		zone = if zone then "control" else nil, -- Everything Left 490: a control point's ring, not the Crater
 		warnLeft = if f.crater == "warn" then math.max(0, f.warnUntil - now) else 0,
 		offIn = PvpRules.offIn(Config, f, now),
-		protectLeft = protect,
+		protectLeft = shownProtect,
 		reason = reason,
 		minLevel = P.minLevel,
 	})

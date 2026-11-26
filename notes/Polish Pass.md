@@ -1879,3 +1879,256 @@ the rookie boost, so a new hero who clears 6 incidents on a Monday gets about 1,
 titles at 42, 44, 46 and 48 (Config.Story is pass 29's).
 For Lane B: the Legacy confirm (HqHud) could say mobility training and the job are kept; a toast when a season's end
 claims tiers ("Hero Pass: N rewards claimed"); Creator lvl pieces between 41 and 49 would fill the band's level line.
+
+## Thirty-first pass (2026-11-26)
+
+Why: Lune runs the pure rules but never a Roblox service, remote or device, so a correctness review of passes 23 to 30
+and nate's three cards (Pvp.damage.scale; Pvp.rankLift with PvpRules.rankFactor and FlagService.damage's `eff`;
+Economy.levels.mid) for what only Studio would hit: 42 non-merge commits on src since 249f6ca6, Lane B's (side quest
+chains, Toasts, Hud and HUD text, the creator, cosmetics and flight trails) left out. Read by hand, plus the luau-lsp
+type check on every changed file, a require-cycle scan and every new config key's path against where it is read. No
+new feature, tuning number or save change (ProfileSchema untouched). Tests in `tests/polish_pass31_test.luau`
+(`ONLY="Polish pass 31"`). Studio checks 3000-3005.
+
+| # | Problem (what Studio would do) | Fix |
+|---|---|---|
+| 1 | Pass 25's `AbilityRules.fillsOnly` let a loadout save through away from a safehouse when it only filled empty slots, but `setLoadout` also puts the saved loadout in hand: "filling" loadout 2's empty slot (level 20's super, a 4th skill) in the street swapped from loadout 1 to 2 there | the fill counts only for the loadout in hand (`index == hero.loadoutIndex`); every other save still needs canSwap's place |
+| 2 | Pass 27's live check on a robot's floor marker (CombatFx.warn, CombatClient.windingUp) reads the windup flag, but an evil twin's travel warning lasts wind + air and its launch zeroes windupUntil: the landing ring (and the rush's lane) faded at take-off, the moment it mattered | windingUp also holds while the twin's travel runs: TRAVEL stage 1 to the planned launch (+0.35 s for the launch packet), stage 2 through the flight, stage 3 (landing) ends it; a stun in the crouch still fades it at about the launch |
+| 3 | Pass 25's held incident clock moved `deadline` with `now` on the server only: the device counts the time left itself and the row's other fields never change while held, so SendGate sent it once a keep-alive: the tracker counted down and jumped back up every 5 s for up to 150 s | a held row (clock not running) goes every send (Incidents.spawner.updateRate, 2 a second) until the clock runs |
+| 4 | Pass 24's `ledger.losses` (Pvp.loss.perHour) kept a list for every hero who ever lost a PvP fight on the server, pruned only when that hero lost again | PvpRules' prune (every win) drops a loser's list once its last entry is over an hour old |
+| 5 | Pass 24's protectStep keeps spawn protection full in the safe area by moving protectUntil every tick with no packet: the device's PROTECTED badge (FlagState protectLeft) went after 5 s inside the safehouse while the server still protected, and the step out sent nothing | while held FlagState carries the most the hold can last; the hold's end is in the packet key, so the real 5 s goes out the moment the hero steps out |
+
+Checked and fine (no change):
+- nate's cards: every `FlagService.damage` call site passes `eff` (pvpHit with the super or combo flag, the Mirror copy path); `rankFactor` reads `AbilityRules.effective` (passed in, so PvpRules stays free of it), returns 1 for a basic, an unknown or combo id, the higher hero and inside the band; `liftRank` reads the other hero's capped level; Pvp.damage.scale, hitCap and levelBand are read only on the server (Config.Balance's "server only" holds: no client reads); `Progress.xpToNext` is the only place the level curve is computed, so Economy.levels.mid reaches the HUD bar, EconomySim and the server alike.
+- Pass 24: DeathService.settle's ledger, loser id and `now` in scope; lossOk records only when it pays; the farm cap's hour fits the prune window (altWindow 3600); revive protection (FlagService.reviveProtect) required and called after sendDown; HeroService.cc returns the seconds applied, so a turned-away knockup lifts nothing; Status' families read Config.Pvp.dr; heals marked raw (drains, Rewind) skip pvpHealScale; Fame's catch-up is idempotent; HqRules.bossSimHp clamps the level and Formulas has no requires (no cycle).
+- Pass 25: Progress requires StoryPlan, which requires nothing (no cycle; a scan of every top-level require in src found none); BossService's openingDone reads a new account's character 1 (story.opening 0) and `promised` is cleared on leave; EconomyService.addRenown's new payLevel reaches the boss, its bounty and events; IncidentService's `positions` and `S.clock` in scope; GuideClient's helpers are all defined before powerStep, State.profile has a default wallet, and its steps run at 1 Hz (sqStep's `till += 1` is a second).
+- Pass 26: MoveController's `feel` functions are all defined before the frame step runs (feel.press after onPressed); M (MoveRanks.config) carries touch, air, leap.buffer and stamina.restart; one RaycastParams each in MoveFx and FeelFx, its filter reset when the character changes (MoveFx's folder is made before any ray); CameraController reads MoveController.config(); MoveGuard requires Status and re-arms boosting only for Flight.
+- Pass 27: EnemySim.damage reads `EnemySim.attackTally`, set at load before any call; every robot has homeX and hurtAt; BlockService's direct sim list keeps the old filters (alive, disguised, untouchable) and EnemyService.get was the same sim table; EnemySim.knockWeight takes a nil cfg; CraterService.holeFloor's locals (S, G, book, filled) exist and only unphased slab holes count; SiteKit's floorSpot reads Config.Enemies.spawnStep at its real path; every other warn (slam, shockwave, sweep, dive, charge) lasts exactly its wind-up.
+- Pass 28: masteryCand is defined before every caller; hitArea's second return reaches gainFor where it is passed straight through, and the three `local n = hitArea(...)` callers (perk bursts, throws, roof drops) carry no weapon; WeaponService's deferred swap fires after the wind-up's own timer clears hero.windup (scheduled 0.02 s later), and is dropped for a Downed or defeated hero; Killed's `e.target` is EnemyService.damage's target marker.
+- Pass 29: MissionRules.withPicks and picksToTake, SidekickRules.storyLevel and the Run fields (`picked`, `sides`, `heroes`) exist where used; NemesisService's robotAt reads EnemyService.phaseOf/setPhase, clearRobots also clears the nemesis's own robotMults row (its id is in e.robots); TaskForce's legRenown lives on the run.
+- Pass 30: Config.Loot.legendary's tiers match BossMath's (participant, contributor; the MVP rolls its own), GearService.grant still asserts an unknown loot source as LootTable.roll did, mythicSlot compares numeric slots, PassService's settle pays through EconomyService at load (the profile is loaded) and BadgeService.book exists; DailyService's SideQuestPlan calls match their signatures; HqRules.retire keeps keys the character really has.
+- Config paths: every key added in these passes (Incidents.spawner.clock, Cinema.camera.runFov, Fx.robots.warn, Destruction.rubble.slope and ground.slab.robotSlope, Enemies.caps.hitTurn/tauntHold/leash, Enemies.knockWeight and spawnStep, Pvp.flag.safeHold, crater.rewarn, protectHoldMax, downed.reviveGrace, loss.perHour, farm.perHour, Move.touch.autoAimFar/autoAimFarAngle/dragTurn/markerFlySpeed/markerClearance, Weapons.swap.gap, Hq.bossSim.atLevel, Sidekick.storySlack, Nemesis.showdown.heal) is read at the path it is defined at.
+
+For pass 32 (performance, not changed here): EnemyService's height function now calls CraterService.holeFloor, which walks every live crater, on every robot height look (walks, wall and step checks, lineClear's up to 48 looks a blow); a per-tick hole list or a cell lookup would cut it. #3's held incident rows go twice a second per held incident to each player who knows it (8 numbers; about 1-2 per player at most times). FlagService.send formats its key string for every player every 0.25 s. EnemySim.lineClear per hero per area blow.
+
+For Lane B: WorldHud's tracker key for an incident includes `inc.deadline`, which every IncidentUpdate rewrites (`now + left`, a fresh float), so a tracker hidden with its X comes back on the next update of any incident (every keep-alive before, twice a second while a clock is held now); keying on the incident id instead would keep it hidden. GuideClient's cost-held move training line never expires: with the Guide radio off it waits behind the queue for good (harmless while the radio is off; said late when it is turned on).
+## Thirty-second pass (2026-11-26)
+
+Why: performance after passes 7 to 30, for a 30-player server and for phones. Many of those passes added work per hit,
+per tick or per frame (crowd scaling, robot threat turns and sight lines, holes and rubble in the robots' heights, PvP
+rank factors, Mastery checks, the movement camera and effects, the underwater checks). Same outputs, cheaper: no new
+feature, no save change, no tuning number changed (one new perf range, Config.Deep.look.bobRange). Measured in Lune
+against the code before the pass (destroy-all 12403a72) and pass 6's budgets, the best of several runs (the CPU was
+shared); read the server's tick paths and the device's per-frame loops. Tests in `tests/polish_pass32_test.luau`
+(`ONLY="Polish pass 32"`, `PASS32_REPORT=1` prints the timings). Studio checks 3050-3057.
+
+| Path (Lune) | Before | After |
+|---|---|---|
+| A robot's height in the real holes, 64 craters live (CraterService.holeFloor), 20,000 reads | 52.7 ms (2.6 us a read) | 18.9 ms (0.94 us) |
+| The same at the crowd's 106 height reads a 60 Hz step | about 0.28 ms a frame | about 0.10 ms a frame |
+| A lower hero's PvP hit's rank factor (PvpRules.rankFactor), 7,160 hits | 16.1 ms (2 ability rows built a hit) | 2.6 ms (none after the first) |
+| The robots' push pass (EnemySim separate), the crowd scene | 0.074 ms a step | 0.070 ms a step |
+| The robot tick, pass 6's crowd (90 robots, 30 heroes, 60 Hz) | 0.157-0.18 ms a step | 0.156-0.178 ms a step (budget 1.5; pass 6 measured 0.15) |
+| A world boss fight with 30 heroes (BossSim, 10 Hz) | 0.015 ms a step | 0.015 ms (fine) |
+
+| Path (Roblox only) | Before | After |
+|---|---|---|
+| CityBuilder.heightAt (every robot height read) | 2 Instance lookups and a require a read | none (kept) |
+| The boss's crowd rows (BossService, 10 Hz) | a row per hero on its list a tick (300+ tables a second) | 0 (kept rows) |
+| Power on every hit (HeroService sharedMight) | the hero's position read every hit | only when a Shared Spark wearer is there |
+| Underwater client (DeepClient, every frame, every device) | every waiting R15 commuter moved, a carriers table, a string a refilling cache | only commuters within 400 studs, 0 tables, a string a second |
+| Building impacts (BuildingFx: cracks, chips, craters, body-through) | a new RaycastParams and list each | one, set again when City or the folder changes |
+
+The checksums of every robot's place, health and target after 10 s of the crowd (two seeds) are the same before and
+after (#8), and the hole floors and rank factors are compared value by value with the old code (#1, #3).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Every robot height read walked every live crater calling SlabRules.robotFloor (three calls a hole) for every open slab hole: about 0.28 ms a frame at 64 craters, more than the whole robot tick. | `SlabRules.floorAmong`: each hole's square checked inline first, the same floors. | #1 |
+| 2 | CityBuilder.heightAt looked up and required ParkBuilder on every read. | Found once. | #2 |
+| 3 | PvpRules.rankFactor built two whole ability rows (clone and mods) on every PvP hit of a lower hero. | The ratio kept per config, effective, ability, ranks and pick. | #3 |
+| 4 | Power on every hit read the hero's own position for Shared Spark even with nobody wearing it. | Read once another hero wearing it is found. | #4 |
+| 5 | BossService made a crowd row per hero on the list ten times a second. | Rows kept and filled in place. | #5 |
+| 6 | DeepClient moved every waiting commuter (an R15 rig each) every frame on every device, anywhere on the map, and made a carriers table and a countdown string a frame. | Only within `Config.Deep.look.bobRange` (400) of the camera (a far one stands where it last stood; a dropped one goes back to its pocket), one kept table, keys made once, the string once a second. | #6 |
+| 7 | BuildingFx made a RaycastParams and its list on every impact. | One, set again on a change. | #7 |
+| 8 | The robots' push pass did the full sums for every pair. | Pairs more than the two radii apart on x or z are passed over (the same pushes in the same order). | #8 |
+
+Checked and fine (no change): EnemySim's whole tick (0.16-0.18 ms a 60 Hz step, budget 1.5); BossSim.followCrowd and
+the boss tick; lineClear (called only for heroes already in a blow's reach, and the hole floor under it is now cheap);
+hitTurn and bossTurn (every 1.5 s a robot); attackTally (once a pick); IncidentPlan's crowd steps (twice a second an
+incident); EnemyService.resize; masteryCand; MoveGuard (cached move configs); FlagService's 4 Hz tick; CinemaPlan.speedView
+and MoveFx (pass 26 already writes on change); the low preset's effect budgets (every new effect reads its preset count).
+
+Left as found: CombatService's `cands` still builds a fresh candidate row per robot each cast and field tick (pass 6's
+note: pooling them changes hit order); FlagService.send's key string (120 small strings a second; pass 31 edits that
+function); SiteKit.heroesIn reads every hero's position for each incident's crowd step (twice a second); CityBuilder.heightAt
+still walks every collapsed and part-fallen building on each read (a grid would help a server after a destroy-all spree).
+
+For Lane B: Hud's and PvpHud's RenderStepped write every bar, text and colour every frame and build tables (State.kit()
+twice, the action table literal, MoveController.labels(), the key line's parts, string.format for health): writing only
+on a change would save a phone the most of anything found on the device.
+
+## Thirty-third pass (2026-11-26)
+
+Why: how the world and story boss fights feel and read, against pass 27's phone rule (0.45 s to react, then out of the
+painted area at a run of 20, a swim of 24), with hits through walls or from out of view, phase changes and enrage,
+anti-cheese counters, bosses after destruction, Downed heroes, targets in a crowd, and damage at levels 15, 30 and 40
+(a typical hero should take 3 to 5 big hits). No new feature, no save change (ProfileSchema untouched). Tests in
+`tests/polish_pass33_test.luau` (`ONLY="Polish pass 33"`; `BALANCE_REPORT=1` prints both tables). Studio checks
+3100-3112.
+
+Telegraph spare (warn minus the 0.45 s reaction minus the run out at 20, swim 24 for the Leviathan; only the rows that
+were short; every other row of the 114 was already at 0 or over and is unchanged):
+
+| Boss | Move | Warn before | Spare before | Warn now | Spare now |
+|---|---|---|---|---|---|
+| Rustjaw | Stomp | 1.6 | -0.10 | 1.75 | +0.05 |
+| Rustjaw | Swipe | 1.2 | -0.02 | 1.3 | +0.08 |
+| Rustjaw | Swat | 1.2 | -0.50 | 1.75 | +0.05 |
+| Rustjaw | Leap | 1.8 | -0.45 | 2.3 | +0.05 |
+| Lumen Maw | GravityPull (drag 14 to 10) | 1.6 | -0.95 | 1.6 | +0.05 |
+| Lumen Maw | SnapUp | 1.2 | -0.32 | 1.6 | +0.08 |
+| Lumen Maw | LureBeam | 1.6 | -0.10 | 1.75 | +0.05 |
+| Leviathan | Surge | 1.6 | -0.93 | 2.6 | +0.07 |
+| Leviathan | Breach | 1.2 | -0.50 | 1.75 | +0.05 |
+| Leviathan | Whirlpool (drag 10) | 1.6 | +0.05 | 1.6 | +0.48 |
+| Storm Colossus | Thunderhead | 1.2 | -0.68 | 1.9 | +0.02 |
+| Storm Colossus | Vortex | 1.6 | -0.10 | 1.75 | +0.05 |
+| Swarm Queen | FistSweep | 1.3 | -0.02 | 1.35 | +0.03 |
+| Swarm Queen | GiantStomp | 1.7 | -0.50 | 2.25 | +0.05 |
+| Swarm Queen | HiveCrush | 1.2 | -0.50 | 1.75 | +0.05 |
+| Swarm Queen | DroneChain | 1.6 | -0.10 | 1.75 | +0.05 |
+| Quarry Titan | GroundSlam | 1.7 | -0.15 | 1.9 | +0.05 |
+| Quarry Titan | Eruption | r 85, 2.0 | -1.70 | r 70, 3.0 | +0.05 |
+| Quarry Titan | MagmaGeyser | 1.2 | -0.50 | 1.75 | +0.05 |
+| Quarry Titan | BoulderLeap | 1.8 | -0.45 | 2.3 | +0.05 |
+| Doctor Drizzle | SpinCycle | 1.2 | -0.39 | 1.65 | +0.06 |
+| Doctor Drizzle | HoseLasso | 1.6 | -0.10 | 1.75 | +0.05 |
+| War-Frame | GroundSweep | 1.3 | -0.13 | 1.45 | +0.02 |
+| War-Frame | FlakBurst | 1.2 | -0.14 | 1.4 | +0.06 |
+| War-Frame | GrappleClaw | 1.6 | -0.10 | 1.75 | +0.05 |
+| HQ boss sim | slam (r 14) | ring 1.2, lands up to 0.1 late | | 1.5, lands on time | +0.35 |
+
+Big hits (an unmarked big move's hit as a share of max health; Formulas.health with Sim.gear Vitality; typical hero
+1,076 / 1,909 / 2,653):
+
+| Level | Before (20 + 4/level) typical | Now (12 + 6.5/level) frail | typical | tough | enraged | worst marked move | hero 7 levels under |
+|---|---|---|---|---|---|---|---|
+| 15 | 14.9% (7 hits) | 21% | 21% (about 5) | 15% | 27% (about 4) | 40% | 39% |
+| 30 | 14.7% | 23% | 23% | 16% | 29% | 43% | 38% |
+| 40 | 13.6% | 22% | 22% | 15% | 27% | 40% | 35% |
+
+| # | Problem | Fix |
+| 1 | Rustjaw's Stomp and Swipe gave a phone 0.02-0.10 s too little to get out | warns 1.75 and 1.3 |
+| 2 | The 7 swat columns (Swat, SnapUp, Breach, HiveCrush, MagmaGeyser, SpinCycle, Thunderhead) warned 1.2 s for a ring a phone cannot leave in time | 1.6-1.9 s each |
+| 3 | Rustjaw's Leap and the Titan's BoulderLeap landed 0.45 s before a phone could clear the ring | 2.3 s |
+| 4 | The 5 tethers (LureBeam, Vortex, DroneChain, HoseLasso, GrappleClaw) were 0.10 s short | 1.75 s |
+| 5 | The big ring hazards (Surge for swimmers, GiantStomp, GroundSlam, Eruption at r 85) could not be outrun at all | longer warns; Eruption r 70 and 3.0 s |
+| 6 | FistSweep and the War-Frame's GroundSweep were a hair short | 1.35 and 1.45 s |
+| 7 | GravityPull's drag of 14 beat a run of 20 by too much to escape in the warning | Config.Boss.pull.drag 10 (client and server read it) |
+| 8 | The pull's drag on the device moved heroes faster than MoveGuard allowed, so the server could pull them back mid-fight | BossService grants the drag distance (drag x time + 10) on every pull warning |
+| 9 | The pull dragged Downed heroes and fliers far above the boss | WorldFx skips the Downed and anyone higher than the pull reaches |
+| 10 | A big hit was a seventh of a hero's health, so fights never threatened a hero | Config.Boss.scale 20/4 to 12/6.5 (about 5 hits, about 4 enraged); hp.perHero 82,000 to 78,000 so pass 20's solo band holds |
+| 11 | Rings, cones, lines, pulls and gusts from the boss's body hit heroes standing behind a whole building | BossSim.sheltered: a standing box at least head height on the line from the body blocks it (Config.Boss.cover.head) |
+| 12 | Circles and floor zones measured height from the street, so a hero on a roof or the quarry terrace was missed or always hit | BossSim.floorUnder: from the roof or ground under the hero |
+| 13 | Those circles were drawn on the street under a hero on a roof | warn and strike events carry `floors`; WorldFx and BossTelegraph draw on them |
+| 14 | The Lumen Maw fights in the Old Quarry but had no quarry ground | its sim gets the quarry ground like the Titan |
+| 15 | A passer-by on the edge of the arena could be aimed at over the heroes fighting | BossSim.marks: heroes who hit or helped in the last `active` seconds first, everyone if none |
+| 16 | The kite and air counters (leaps, homing shots) could fire at heroes who were not in the fight | only on fighters |
+| 17 | The boss walked toward everyone in range, passers-by too | it walks toward the fighters |
+| 18 | A burst that skipped a phase skipped its shield and summon | they fire for every phase passed |
+| 19 | PHASE, ENRAGED, IT CALMS DOWN, IT'S COMING DOWN, CORE EXPOSED and THE SWARM RE-FORMS (with sounds) showed across the whole city | only where the boss bar shows (BossRange), story and mission bosses always; the animations still play everywhere |
+| 20 | The HQ boss sim's slam ring showed 1.2 s but the slam could land up to a tick late or early | Config.Hq.bossSim.slamWarn 1.5, and it lands at the time the ring gave |
+
+Checked and kept: story bosses' scripts (every telegraph already has room; their hurt is 8-20% of max health); revives
+and the Downed (a Downed hero is not a mark or hit, as before); contribution for support and healers (BossMath scores 50% damage share, 30% support share
+for heals, shields, rescues and revives, 20% objectives, so a healer alone in support takes its full 30%; a healer is a
+"fighter" for #15 because healing sets the ledger's `last`); the Leviathan's depth limits (pass 21's); stuck bosses after
+collapses (the ground function and the walls book now match the arena; no stuck case was found in the sims).
+
+Older tests updated on purpose: M6's maxHp numbers for perHero 78,000 (83,000 solo, 785,000 for ten, prep clears
+737,900, the 15% cap 667,250), and M6's Rustjaw stomp damage now reads Config.Boss.scale (284 at level 20, was
+(20 + 4L) x 2 = 200).
+
+For pass 32 (performance, not changed here): `pick` and `marks` build new lists every 0.1 s step; `sheltered` calls
+BuildingState.boxesNear for each hit hero on every body strike; `floorUnder` runs for every high hero on circles warns
+and resolves and on floor zone ticks; heroList looks up the ledger for each hero every step; the pull grant loops every
+hero once per pull warning.
+
+For Lane B: the boss bar does not show ENRAGED, so a hero who arrives late never sees it (the bar's text and phase
+readout are Lane B's); "BOSS DEFEATED!" and "IT GOT AWAY!" still show across the whole city (WorldHud's result card,
+not the banners gated here).
+
+## Thirty-fourth pass (2026-11-26)
+
+Why: how the open-world activities feel and vary minute to minute for a hero playing between missions: incidents
+(IncidentPlan, IncidentSpots, IncidentService), the 6 random events and their 6 later ones (EventPlan, EventService),
+the Contract Board (ContractPlan, ContractService), the deep's caches and Sunken Line rescues (UnderwaterService) and
+SiteKit. No new feature, no save change; passes 21, 22 and 25's scaling and clocks kept. New sim
+`tests/openworld_sim.luau` walks a hero and a squad of 3 through 30 minutes at levels 5, 20 and 40 on the real rules
+(the pick and its avoid list, the event scheduler, the board's offers and seeds, pass 22's step times, Progress.earn,
+EventPlan.pay, ContractPlan.pay, the medals), 4 seeds (Downtown and the outskirts in turn) x 3 policies (incidents
+first, contracts first, mixed), events taken whenever one is up. A real clear is read as 1 to 2.2 times the model's
+clean one for the medals only (OW.PLAY). Tests in `tests/polish_pass34_test.luau` (`ONLY="Polish pass 34"`,
+`OPENWORLD_REPORT=1` prints the tables). Studio checks 3150-3165.
+
+Variety, before > after (incident counts are clears over the 12 runs of a row):
+
+| Level, heroes | Incidents: straight back / one of the last 3 | Contracts: straight back, same sites again | Events: same goal twice | Longest wait |
+|---|---|---|---|---|
+| 5, solo | 0 / 66 > 0 / 0 of 330 | 6, 68 > 0, 0 of 202 | 3 > 0 of 64 | 25 > 25 s |
+| 5, squad of 3 | 38 / 106 > 5 / 19 of 468 | 8, 103 > 0, 0 of 258 | 3 > 0 of 65 | 22 > 22 s |
+| 20, solo | 0 / 37 > 0 / 0 of 348 | 7, 72 > 0, 0 of 208 | 3 > 0 of 65 | 27 > 27 s |
+| 20, squad of 3 | 30 / 68 > 4 / 12 of 490 | 8, 109 > 0, 0 of 260 | 3 > 0 of 66 | 22 > 22 s |
+| 40, solo | 0 / 39 > 0 / 0 of 352 | 7, 72 > 0, 0 of 209 | 3 > 0 of 65 | 23 > 22 s |
+| 40, squad of 3 | 26 / 63 > 4 / 9 of 496 | 8, 109 > 0, 0 of 262 | 3 > 0 of 66 | 22 > 22 s |
+
+Credits and Renown a hero a minute by type (time on it, its travel in), before > after:
+
+| Level, heroes | Incident | Event | Contract |
+|---|---|---|---|
+| 5, solo | 132 > 132 Cr, 42 > 43 R | 75 > 110 Cr, 103 > 38 R | 182 > 198 Cr, 61 > 67 R |
+| 5, squad | 163 > 160 Cr, 52 > 51 R | 90 > 131 Cr, 124 > 46 R | 78 > 83 Cr, 26 > 28 R |
+| 20, solo | 235 > 237 Cr, 80 > 81 R | 132 > 195 Cr, 189 > 70 R | 354 > 386 Cr, 117 > 129 R |
+| 20, squad | 284 > 290 Cr, 95 > 97 R | 159 > 230 Cr, 227 > 82 R | 148 > 157 Cr, 49 > 52 R |
+| 40, solo | 379 > 382 Cr, 130 > 132 R | 211 > 307 Cr, 306 > 111 R | 582 > 634 Cr, 191 > 211 R |
+| 40, squad | 466 > 467 Cr, 158 > 158 R | 247 > 367 Cr, 359 > 133 R | 242 > 256 Cr, 80 > 84 R |
+
+Incident medals (gold / silver / bronze), before > after: level 5 solo 270/52/6 > 93/195/42, squad 445/30/0 >
+309/153/6; level 20 solo 297/40/3 > 185/157/6, squad 442/31/0 > 409/81/0; level 40 solo 305/34/4 > 201/145/6, squad
+459/32/0 > 411/85/0. The deep (unchanged): caches 1,182-2,410 Cr and 86-164 R a minute, commuters 272-624 Cr and
+109-287 R, the whole set in 2.1 min then 15 min of cooldown.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A hero's next incident left out only their last spawn: with two kept round them, 11-20% of solo clears repeated one of the last 3. | `Incidents.spawner.recent` 4: none of the last 4 nor one up now (IncidentPlan.remember, avoidFor, pick's list). | #1 |
+| 2 | A squad of 3 got the template just cleared straight back on 5-8% of clears (each hero's list was their own). | The ones up round the hero count whoever owns them (within the spawner's 300 studs), a helper remembers what they helped clear, and with too few templates the oldest are given up first. | #1, #14 |
+| 3 | The event scheduler only stopped the same event twice in a row: two defends or two rescues came back to back. | `Events.scheduler.recent` 3 and never the last one's goal (EventPlan.fresh), while the pool keeps another. | #2 |
+| 4 | Event pay skipped M9's Economy.scale: Renown a minute 2.3-2.5x an incident's, Credits 0.55x. | `Events.reward.scaled` through EventPlan.pay: 0.84-0.9x and 0.8x. | #3 |
+| 5 | The contract radar covered 5 of the 12 kinds: a Vault Job, Drone Sweep, Stakeout, Rescue Run, Escort, Demolition or Generator Hold had no marker for its goal. | A radar goal for every kind (the Rescue Run's pad once a citizen is carried). | #4 |
+| 6 | An incident's bar sat still through a one-goal step (the tram, a relay, the valve, a captain, the Mimic, the tow, the runner) and jumped at the end. | IncidentPlan.within: the goal's health moves the bar, up to 99%. | #5 |
+| 7 | A one-target event read 0 / 1 until it fell. | EventPlan.shown: the target's health as a percentage. | #6 |
+| 8 | The incident marker stayed where it spawned while the runner, the convoy, the tow car or the tram moved off. | IncidentUpdate carries the goal's x, y, z (2-stud steps); WorldClient moves the marker. | #7 |
+| 9 | A lost incident vanished with no cue; an abandoned one was sent as a FAIL. | The `incidentLost` beat (questRetry) on a real fail; a quiet replace or abandon goes as GONE. | #8 |
+| 10 | A lost event just ended. | The `eventLost` beat to every hero at it. | #8 |
+| 11 | Mimic Crowd's find step had nothing to find: a tagged Mimic with no squadmate near showed itself at once. | `disguise.lone` 12: it hides until a hero walks up or it has had a target 12 s; with a squad as before. | #9 |
+| 12 | A finished contract came back on the board with the same seed and the same sites for the rest of the 5-minute window. | ContractPlan.offers re-rolls on the day's count and leaves out the last 2 finished types. | #10 |
+| 13 | A squadmate flying with a contract's owner was paid nothing unless they hit something. | IncidentService.share's squadmates within 250 studs get the capped helper share. | #11 |
+| 14 | A villain slowed a hero's runner, spotted their convoy and blocked their shells (and the shell beat went to both sides). | IncidentPlan.holders on the runner, convoy and barrage; the beat to the incident's side. | #12 |
+| 15 | A hero moved a villain's Escort truck, vault or defusal ring and Generator Hold (and the other way). | The same filter on every contract ring and the truck. | #12 |
+| 16 | Every clear was gold (clean clears take 5-50% of the limit; gold was under half). | `medal.par` { gold 1.25, silver 2 } and a par on every template, capped by the old shares. | #13, run.luau M6 |
+| 17 | WaterMain: a clean solo clear took 50 of its 100 s; a slower hero ran out. | Its time 120. | #13 |
+
+Checked and fine (no change): the wait from one activity's end to the next being reachable is 22-27 s at every level
+and turnout (incidents refill 1.5 s after a spawn slot frees, events every 4-6 min within a beacon hop); every type
+pays Credits and Renown at every level (Renown a minute within 3x by type); no step needs anything a phone lacks (every
+goal is hits, holds, carries or a flight; pass 25's touch checks); leaving and returning keeps a held clock (pass 25)
+and a second hero joining scales the step (pass 21 and 22); IncidentSpots, SiteKit and UnderwaterService read fine.
+
+Not changed, for nate: Incidents.helpRadius 90 is unused (a helper is paid wherever they hit its robots); a held clock
+still starts after 150 s while the hero is at an event; squad contract pay is low (28-84 R a minute a hero, as only the
+owner gets the contract's pay); the deep is a 2-minute burst (caches 6-9x an incident's pay a minute) behind a
+15-minute cooldown. For Lane B: the two beats' lines are drafts; a one-target event's counter reads "43 / 100" and
+could show "43%"; the lone Mimic change also holds for the side quests' find steps and the events' Mimic waves
+(ParadeGoneWrong, HarbourFog); WorldHud's incident tracker key includes the deadline (pass 31's note). For pass 33:
+nothing found.

@@ -187,6 +187,8 @@ export type Enemy = {
 	lockZ: number?,
 	disguised: boolean, -- a Mimic still dressed as a citizen
 	stalkSince: number, -- when a disguised Mimic first saw a hero
+	mates: boolean?, -- (polish pass 34) a site Mimic that has had a squad of its own fight near it
+	loneT: number?, -- (polish pass 34) seconds a lone site Mimic has had a hero in sight
 	ambush: boolean, -- the Mimic's first strike is still to come
 	lungeUntil: number, -- a Swarmer's or a Sneak Bot's lunge
 	lungeX: number,
@@ -1412,12 +1414,20 @@ local function separate(sim: Sim, e: Enemy)
 	if e.ai == "sentry" then
 		return
 	end
+	-- (polish pass 32, perf) a robot more than the two radii away along x or z is passed over before the rest of the
+	-- sums (the same pushes in the same order: such a pair's d2 is never under min * min); this pass was the robot
+	-- tick's biggest part, 90 by 90 robots ten times a second
+	local er = e.cfg.radius or 2.5
 	for _, o in sim.enemies do
 		-- (robots of different runs never push each other: neither one is there for the other's players)
 		if o ~= e and o.alive and o.solo == e.solo then
-			local dx, dy, dz = e.x - o.x, if flyer then e.y - o.y else 0, e.z - o.z
+			local min = er + (o.cfg.radius or 2.5)
+			local dx, dz = e.x - o.x, e.z - o.z
+			if dx >= min or dx <= -min or dz >= min or dz <= -min then
+				continue
+			end
+			local dy = if flyer then e.y - o.y else 0
 			local d2 = dx * dx + dy * dy + dz * dz
-			local min = (e.cfg.radius or 2.5) + (o.cfg.radius or 2.5)
 			if d2 < min * min and d2 > 1e-4 then
 				local d = math.sqrt(d2)
 				local push = (min - d) * 0.5
@@ -3115,10 +3125,19 @@ local function thinkMimic(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 	local cfg = e.cfg
 	local now = sim.now
 	local dg = cfg.disguise
-	if e.disguised and e.tag ~= nil and not squadNear(sim, e, dg.alone) then
-		-- the last of its site's squad shows itself, so the site can always be finished (a hero hanging back
-		-- or hovering over it would never give it away, and it is no hit target while disguised)
-		reveal(sim, e)
+	if e.disguised and e.tag ~= nil then
+		if squadNear(sim, e, dg.alone) then
+			e.mates = true
+		elseif e.mates or not dg.lone or (target ~= nil and (e.loneT or 0) >= dg.lone) then
+			-- the last of its site's squad shows itself, so the site can always be finished (a hero hanging back
+			-- or hovering over it would never give it away, and it is no hit target while disguised)
+			reveal(sim, e)
+		elseif target ~= nil then
+			-- (polish pass 34) a site Mimic alone from the start (the Mimic in the crowd, the Copycat, an event's Mimic
+			-- wave) hides until a hero walks up to it or has been near it `lone` s: it showed itself on its first tick,
+			-- so "find it" had nothing to find
+			e.loneT = (e.loneT or 0) + dt
+		end
 	end
 	if e.disguised then
 		e.state = EnemySim.PATROL

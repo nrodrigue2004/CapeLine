@@ -47,6 +47,9 @@ local caches: { [number]: { part: BasePart, label: TextLabel, burst: ImageLabel?
 local A = D.art
 local commuters: { [number]: Model } = {}
 local commuterLabels: { [number]: TextLabel } = {} -- (polish pass 19) hidden while someone carries them
+local carriedScratch: { [number]: number } = {} -- (polish pass 32) the frame's carriers, kept and cleared
+local rescueKeys: { [number]: string } = {} -- (polish pass 32) each rescue's key in the state's rescues
+local atPocket: { [number]: boolean } = {} -- (polish pass 32) last placed at its air pocket (not a carrier's arms)
 local lastNamed: string? = nil -- (polish pass 19) the area last named, and when the hero was last in the water
 local wetAt = -math.huge
 DeepClient.state = { opened = {}, rescues = {}, carriers = {} } :: any
@@ -241,7 +244,8 @@ local function onState(s: any)
 			then string.format("REFILLS IN %d:%02d", left // 60, left % 60)
 			elseif c.burst then ""
 			else "SUNKEN CACHE"
-		c.part:SetAttribute("Until", if left then now + left else nil)
+		c.part:SetAttribute("Until", if left then now + left else nil);
+		(c :: any).left = nil -- (polish pass 32) the frame's countdown writes its next second again
 		if c.burst then
 			-- an opened cache's burst greys out until it refills
 			c.burst.ImageColor3 = if left then Color3.fromRGB(120, 120, 130) else Color3.new(1, 1, 1)
@@ -479,36 +483,65 @@ local function step()
 		local untilT = c.part:GetAttribute("Until")
 		if untilT then
 			local left = math.max(0, math.ceil(untilT - now))
-			local text = string.format("REFILLS IN %d:%02d", left // 60, left % 60)
-			if c.label.Text ~= text then -- (polish pass 19) a write only when the second changes, not ten a frame
-				c.label.Text = text
+			-- (polish pass 32, perf) the text is made only when the second changes (a new string every frame for each
+			-- refilling cache before); pass 19's check still keeps the write to a change
+			if (c :: any).left ~= left then
+				(c :: any).left = left
+				local text = string.format("REFILLS IN %d:%02d", left // 60, left % 60)
+				if c.label.Text ~= text then -- (polish pass 19) a write only when the second changes, not ten a frame
+					c.label.Text = text
+				end
 			end
 		end
 	end
 	-- commuters: waiting at their pocket, held by a carrier, or gone until they wait again
-	local carriedBy: { [number]: number } = {}
+	-- (polish pass 32, perf) one carrier table kept and cleared, each rescue's state key made once, and a waiting
+	-- commuter bobs only within look.bobRange of the camera: every device moved every R15 commuter every frame,
+	-- on land across the map too
+	local carriedBy = carriedScratch
+	table.clear(carriedBy)
 	for heroId, id in DeepClient.state.carriers or {} do
 		carriedBy[id] = tonumber(heroId) :: number
 	end
+	local camPos = if cam then cam.CFrame.Position else nil
+	local bobRange = L.bobRange or math.huge
 	for _, r in layout.rescues do
 		local m = commuters[r.id]
 		local carrier = carriedBy[r.id]
-		local waiting = DeepClient.state.rescues and DeepClient.state.rescues[tostring(r.id)]
+		local key = rescueKeys[r.id]
+		if not key then
+			key = tostring(r.id)
+			rescueKeys[r.id] = key
+		end
+		local waiting = DeepClient.state.rescues and DeepClient.state.rescues[key]
 		local cf: CFrame? = nil
+		local keep = false -- waiting out of range: stays where it last stood
 		if carrier then
 			local hr = heroRoot(carrier)
 			if hr then
 				cf = hr.CFrame * CFrame.new(0, 0.5, 1.6)
 			end
 		elseif waiting then
-			cf = CFrame.new(r.x, r.y + 0.3 * math.sin(now * 1.3 + r.id), r.z)
-				* CFrame.Angles(0, now * 0.4 + r.id, 0)
+			local far = camPos ~= nil
+				and atPocket[r.id] == true
+				and m.Parent == folder
+				and (camPos - Vector3.new(r.x, r.y, r.z)).Magnitude > bobRange
+			if far then
+				keep = true
+			else
+				cf = CFrame.new(r.x, r.y + 0.3 * math.sin(now * 1.3 + r.id), r.z)
+					* CFrame.Angles(0, now * 0.4 + r.id, 0)
+			end
 		end
 		local tag = commuterLabels[r.id]
 		if tag then
 			-- (polish pass 19) "TRAPPED! SWIM CLOSE" stayed over a commuter already being carried to the quay
 			tag.Visible = carrier == nil
 		end
+		if keep then
+			continue
+		end
+		atPocket[r.id] = cf ~= nil and not carrier
 		if cf then
 			m:PivotTo(cf)
 			if m.Parent ~= folder then

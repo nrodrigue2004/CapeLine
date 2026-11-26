@@ -44,6 +44,12 @@ return {
 		-- hero's two incidents ran its clock while the hero cleared the first: a 60-75 s one had 10-25 s left by the
 		-- time a new hero got there (tests/first30_sim.luau). NATE TO TUNE.
 		clock = { near = 90, wait = 150 },
+		-- (polish pass 34) a hero's next incident is none of their last `recent` templates (spawned for them or helped
+		-- with) nor one up round them now (theirs or a squadmate's within `radius`), while any other is open to them
+		-- (IncidentPlan.avoidFor and pick: the oldest are given up first). Was the last spawn only: alone, 11-20% of
+		-- clears repeated one of the last 3; a squad of 3 got the same template straight back on 5-8% of clears
+		-- (tests/openworld_sim.luau; now 0% alone and 0-3% within the last 3 for a squad, under 1% straight back). NATE TO TUNE.
+		recent = 4,
 	},
 	-- (polish pass 21) an incident follows the heroes at it (IncidentPlan.crowdMult): heroes within `radius` of the
 	-- step (who see it, not on a fast travel) count, at most `cap`; a defeat or nest step gets reinforcements
@@ -88,7 +94,13 @@ return {
 		barrage = { hp = 3 },
 		unmask = { hp = 2 },
 	},
-	medal = { gold = 0.5, silver = 0.8 }, -- cleared within this share of the time limit
+	-- Medals. Before polish pass 34 an incident was gold within half its limit and silver within 0.8, but a clean clear
+	-- takes 5 to 50% of the limit, so nearly every clear was gold. Since pass 34 each template has a `par` (seconds for
+	-- a tidy solo clear: 1.15x the open-world sim's clean solo time at level 20, at least enough that a clean solo
+	-- clear at levels 5 and 40 is gold too, at most 0.4x its limit): gold within par x par.gold, silver within
+	-- par x par.silver, each still capped by the old limit shares; a template with no par keeps the old shares.
+	-- NATE TO TUNE: par.gold 1.25, par.silver 2 and the template pars.
+	medal = { gold = 0.5, silver = 0.8, par = { gold = 1.25, silver = 2 } },
 	objectPowerLevel = true, -- object HP scales with the zone level (since polish pass 22 on the `targets` curve above)
 	rescueRange = 12, -- spec: Rescue.Pick range 12
 	dropRadius = 14, -- carry a citizen into the pad's circle
@@ -136,6 +148,10 @@ return {
 		fakeCracked = { text = "THE MASK CRACKS: IT'S A ROBOT!", juice = "unmask" },
 		fakeScrapped = { text = "FAKE SCRAPPED! THE CROWD CHEERS!", juice = "revive" },
 		panicSpread = { text = "PANIC IN THE STREETS!", juice = "grenadeBoom" },
+		-- (polish pass 34) a lost incident or event (out of time, the runner or a medic got away, the tram, the train or
+		-- the float reached the end): it only dropped off the tracker before. Drafts for Lane B and nate.
+		incidentLost = { text = "Too late: that one got away", juice = "questRetry" },
+		eventLost = { text = "Time is up: the event is over", juice = "questRetry" },
 	},
 	order = {
 		"RobotHeist",
@@ -179,6 +195,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 90,
+			par = 10, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Stop the {BurglarBot}s",
 			steps = { { kind = "defeat", enemies = { { "BurglarBot", 4, 8 } } } },
 		},
@@ -188,6 +205,7 @@ return {
 			side = "hero",
 			where = "tower",
 			time = 120,
+			par = 42, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Carry the citizens off the balconies", -- (polish pass 22) no count: a crowd adds people
 			steps = { { kind = "rescue", count = 3, at = "balcony" } },
 		},
@@ -197,6 +215,7 @@ return {
 			side = "hero",
 			where = "tram",
 			time = 60,
+			par = 16, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Brake the tram before the gap",
 			steps = { { kind = "object", hits = 14, label = "Tram", moving = 7 } }, -- moving: studs/s to the gap
 		},
@@ -206,6 +225,7 @@ return {
 			side = "hero",
 			where = "sign",
 			time = 40,
+			par = 6, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Hold the billboard up",
 			steps = { { kind = "hold", seconds = 5, radius = 12 } },
 		},
@@ -215,6 +235,7 @@ return {
 			side = "hero",
 			where = "roof",
 			time = 60,
+			par = 22, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Catch the Velvet Paw bot",
 			steps = { { kind = "runner", enemy = "SneakBot", hops = 6, speed = 26 } },
 		},
@@ -224,6 +245,7 @@ return {
 			side = "hero",
 			where = "crane",
 			time = 75,
+			par = 14, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Bring the cat down safely",
 			steps = { { kind = "rescue", count = 1, at = "crane", cat = true } },
 		},
@@ -234,6 +256,7 @@ return {
 			side = "both",
 			where = "any",
 			time = 90,
+			par = 6, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			prep = true, -- only while a world boss is counting down; each clear weakens the boss
 			text = "Destroy the drones powering the boss",
 			villainText = "Wreck the drones: no boss takes your city", -- side-content: the villain side's own line (draft for nate)
@@ -245,6 +268,7 @@ return {
 			side = "villain",
 			where = "street",
 			time = 110,
+			par = 22, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Beat the vault guards, then crack it",
 			steps = {
 				{ kind = "defeat", enemies = { { "Turret", 1, 2 }, { "BurglarBot", 2, 3 } } },
@@ -257,6 +281,7 @@ return {
 			side = "villain",
 			where = "any",
 			time = 90,
+			par = 16, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Beat the 3 turrets and open the crate",
 			steps = {
 				{ kind = "defeat", enemies = { { "Turret", 3, 3 } } },
@@ -269,6 +294,7 @@ return {
 			side = "villain",
 			where = "any",
 			time = 75,
+			par = 21, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Wreck the Vigil relay before the timer",
 			steps = {
 				{ kind = "defeat", enemies = { { "SparkDrone", 2, 3 } } },
@@ -282,6 +308,7 @@ return {
 			side = "hero",
 			where = "nest",
 			time = 100,
+			par = 14, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Sniper" },
 			text = "Climb to the roof and clear the sniper nest",
 			steps = {
@@ -298,6 +325,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 110,
+			par = 23, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "MedicUnit" },
 			text = "Stop the {MedicUnit}s before they reach the squad",
 			steps = {
@@ -322,6 +350,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 110,
+			par = 18, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Captain" },
 			text = "Break the warband: down its {Captain}",
 			steps = {
@@ -339,6 +368,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 90,
+			par = 15, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Mimic" },
 			text = "A {Mimic} hides in the crowd: find it",
 			steps = {
@@ -356,6 +386,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 100,
+			par = 13, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Bomber" },
 			text = "Shield the citizens from the {Bomber} barrage",
 			steps = {
@@ -378,6 +409,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 80,
+			par = 31, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Grappler" },
 			text = "A {Grappler} is hauling a car away: stop it",
 			steps = {
@@ -401,6 +433,7 @@ return {
 			side = "hero",
 			where = "tower",
 			time = 110,
+			par = 40, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Brace the scaffold and get the workers down",
 			steps = {
 				{
@@ -425,6 +458,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 90,
+			par = 16, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Robots cut a crane cable: catch the load",
 			steps = {
 				{
@@ -446,7 +480,8 @@ return {
 			name = "Water main burst",
 			side = "hero",
 			where = "street",
-			time = 100,
+			time = 120, -- polish pass 34: was 100 (a clean solo clear took half of it; a slower hero ran out). NATE TO TUNE
+			par = 48, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Shut the burst water main, then get people out",
 			steps = {
 				{
@@ -468,6 +503,7 @@ return {
 			side = "hero",
 			where = "nest",
 			time = 90,
+			par = 12, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Clear the drone swarm off the roof",
 			steps = {
 				{
@@ -486,6 +522,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 100,
+			par = 11, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Break the shield wall: hit the bearers from the side",
 			steps = {
 				{
@@ -504,6 +541,7 @@ return {
 			side = "hero",
 			where = "any",
 			time = 80,
+			par = 7, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "{Interceptor}s are hunting flyers: beat them",
 			steps = {
 				{
@@ -522,6 +560,7 @@ return {
 			side = "villain",
 			where = "street",
 			time = 110,
+			par = 18, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Beat the depot guards, then load the crates",
 			steps = {
 				{
@@ -541,6 +580,7 @@ return {
 			side = "villain",
 			where = "nest",
 			time = 100,
+			par = 26, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Take the Vigil rooftop relay",
 			steps = {
 				{
@@ -564,6 +604,7 @@ return {
 			side = "both",
 			where = "street",
 			time = 110,
+			par = 25, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			minLevel = 6, -- after the opening's own fake, so players know what a crack means
 			text = "A hero in that crowd is too perfect: unmask the fake",
 			villainText = "A fake hero is working the crowd: crack its mask and let them panic",
@@ -605,6 +646,7 @@ return {
 			like = "RunawayTram", -- the moving tram and its symbol
 			where = "tram",
 			time = 75,
+			par = 26, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Stop the cargo tram, then strip it before the Vigil comes",
 			steps = {
 				{ kind = "object", hits = 14, label = "Tram", moving = 7, text = "Stop the tram" },
@@ -618,6 +660,7 @@ return {
 			like = "RooftopChase",
 			where = "roof",
 			time = 60,
+			par = 22, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "A Vigil courier bot has the patrol routes: catch it",
 			steps = {
 				{ kind = "runner", enemy = "SneakBot", hops = 6, speed = 26, text = "Catch the courier" },
@@ -630,6 +673,7 @@ return {
 			like = "CaptainWarband",
 			where = "street",
 			time = 110,
+			par = 18, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Captain" },
 			text = "A rival {Captain} is taking your block: down it",
 			steps = {
@@ -648,6 +692,7 @@ return {
 			like = "MimicCrowd",
 			where = "street",
 			time = 90,
+			par = 15, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Mimic" },
 			text = "A {Mimic} is wearing your crew's face: find it",
 			steps = {
@@ -661,6 +706,7 @@ return {
 			like = "GrapplerTow",
 			where = "street",
 			time = 90,
+			par = 22, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			requires = { "Grappler" },
 			text = "A {Grappler} is towing your getaway car: take it back",
 			steps = {
@@ -681,6 +727,7 @@ return {
 			like = "CraneLoad",
 			where = "street",
 			time = 90,
+			par = 16, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "A crane is lifting a shipment: beat the guards and grab it",
 			steps = {
 				{ kind = "defeat", enemies = { { "BurglarBot", 2, 3 } }, text = "Beat the dock guards" },
@@ -694,6 +741,7 @@ return {
 			like = "SkyAmbush",
 			where = "any",
 			time = 80,
+			par = 7, -- seconds for a tidy solo clear (polish pass 34; medal.par)
 			text = "Bounty {Interceptor}s are after your price: shoot them down",
 			steps = {
 				{

@@ -124,8 +124,12 @@ function AbilityService.setLoadout(
 	end
 	local here, why = SafehouseService.canSwap(hero)
 	local loadout = { set = set, basic = AbilityRules.basicOf(Config, set), skills = skills, super = super }
-	-- (polish pass 25) filling a slot that just opened (level 5, 10, the super at 20) is fine anywhere
-	if not here and not AbilityRules.fillsOnly(hero.loadouts[index] or hero.loadout, loadout) then
+	-- (polish pass 25) filling a slot that just opened (level 5, 10, the super at 20) is fine anywhere; (polish pass
+	-- 31) only in the loadout in use: saving the other one also puts it in hand (loadoutIndex below), so "filling" an
+	-- empty slot of loadout 2 swapped to it in the street
+	local fills = index == hero.loadoutIndex
+		and AbilityRules.fillsOnly(hero.loadouts[index] or hero.loadout, loadout)
+	if not here and not fills then
 		return false, why
 	end
 	-- the main path's basic and two starter skills are always learned (borrowed skills are bought)

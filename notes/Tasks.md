@@ -4467,3 +4467,65 @@ Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary roll
 - [ ] 2959. A hero with every side quest chain done joins on a new UTC day: the three daily quests never include "Finish a side quest step"; a hero with a chain open can still draw it.
 - [ ] 2960. Level 40: the level-up line names the trophy, Mythic gear and Heroic replays, and NEXT LV shows 45 (Move training 5); at 45 rank 5 trains for 14,000 Credits, the choice move picks.
 - [ ] 2961. A playtest save already at mobility rank 5 below level 45 keeps rank 5 and its move.
+## Polish pass 31
+
+Polish pass 31 (2026-11-26, a correctness review of passes 23 to 30 for what only Studio runs: a slot fill that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the spawn protection badge). Tests in tests/polish_pass31_test.luau (`ONLY="Polish pass 31"`).
+
+- [ ] 3000. Level 20 with both loadouts (loadout 1 in hand), away from a safehouse: POWERS > loadout 2 > put the new super in its empty slot > SAVE: refused with the safehouse line, loadout 1 stays in hand; the same fill in loadout 1 saves anywhere (pass 25 #1 still holds), and at a safehouse loadout 2 saves and comes to hand.
+- [ ] 3001. An Evil Twin of a Flight, Leaping and Super-speed hero (Dev: spawn the twin) closes the gap: its red landing ring (or the rush's lane) stays on the floor through the whole flight until it lands, then goes; stun it in its crouch: the ring goes at about the time it would have launched.
+- [ ] 3002. A pass 27 marker still fades when cut: stun a Brute Bot in its slam wind-up, the ring goes at once.
+- [ ] 3003. A new incident spawns far from you (its tracker row shows 60-75 s): fly about for 30 s without going near it: the time on its row stays where it was (no count down and jump back up every 5 s); within 90 studs of it the clock starts counting from the full limit.
+- [ ] 3004. Two flagged players, one defeated by the other 4 times in an hour: the first 3 defeats take Credits, the 4th not (pass 24 #15 unchanged); a server running for hours keeps no PvP loss rows for heroes whose hour is over (Dev panel or a log of FlagService's ledger).
+- [ ] 3005. Flag PvP on, get defeated and respawn at a safehouse: wait 20 s inside its ring: the PROTECTED badge stays the whole time; step out: it counts down 5 s then goes, and another flagged player can hit you from then (not before); attack someone inside the 5 s: the badge goes at once.
+
+## Polish pass 32
+
+Polish pass 32 (2026-11-26, performance after passes 7 to 30 for a 30-player server and phones: robot heights in holes, PvP rank factors, the robot push pass, boss crowd rows, the underwater client, building impact rays; notes/Polish Pass.md "Thirty-second pass"). Same play, cheaper; these check it in Studio:
+
+- [ ] 3050. Server MicroProfiler (Ctrl+F6) with 30 load bots fighting in one block after digging 30+ holes (Dev panel craters): the EnemyService label and PerfMonitor's "enemies" average stay under 2.5 ms; FrameProf's report has no EnemyService frame over 4 ms.
+- [ ] 3051. Robots still walk down into a real hole after a hero and back out, climb a collapsed building's rubble, and walk where a broken park look stood.
+- [ ] 3052. A low-end phone (low preset) on land across the map from the Sunken Line: FrameProf's DeepClient line is near 0 ms; swimming into the Line, the trapped commuters bob and turn in their air pockets as before.
+- [ ] 3053. Carry a commuter out of the Line, then let go far away (or get Downed): back in the Line it waits in its own air pocket again, not where you dropped it.
+- [ ] 3054. Open a sunken cache: its REFILLS IN countdown ticks down once a second and resets on the server's update.
+- [ ] 3055. PvP: a level 10 hero's rank 1 skill on a level 40 hero hits as hard as before the pass (same damage numbers for the same rolls), and the higher hero's hits are unchanged.
+- [ ] 3056. Wall chips, cracks, ground craters and a robot thrown through a wall still show their marks, on a whole building and on a Damaged one's wreck pieces.
+- [ ] 3057. A phone's frame rate (Shift+F5 or the Dev panel) in a 30-player fight with the world boss is no lower than on the build before this pass.
+
+## Polish pass 33
+
+Polish pass 33 (2026-11-26, how the world and story boss fights feel and read: every boss move's warning on the phone rule, big hits at 3 to 5 for a typical hero, cover behind buildings, rocks on roofs and terraces, passers-by not its marks, the pull's drag, the fight's calls only near it, the HQ slam). Tests in `tests/polish_pass33_test.luau` (`ONLY="Polish pass 33"`, `BALANCE_REPORT=1` prints the tables).
+
+- [ ] 3100. On a phone, stand at Rustjaw Prime's legs: its Stomp ring shows 1.75 s and a plain run (no sprint) gets you out before it lands; its Swipe cone (1.3 s) is stepped out of sideways.
+- [ ] 3101. Fly and hover by Rustjaw's head: the swat column warns 1.75 s and flying straight out clears it; the same on the Maw (1.6 s), the Leviathan (1.75 s), the Storm Colossus (1.9 s), the Swarm Queen, the Quarry Titan, Doctor Drizzle and the War-Frame.
+- [ ] 3102. Fight Rustjaw from 150+ studs for 10 s: its Leap warns 2.3 s on your spot; run out of the ring on foot before it lands. The tethers (Lure Beam, Vortex, Drone Chain, Hose Lasso, Grapple Claw) warn 1.75 s and a run sideways shakes them.
+- [ ] 3103. The Lumen Maw's Gravity Pull from its feet: the drag is gentler and a plain run gets out of the nova (35 studs) before it lands; running in with the pull never snaps you back; Downed in it, you do not slide; flying 100+ up over it, you are not dragged.
+- [ ] 3104. Hide behind a standing building from Rustjaw's Stomp and Eye Laser: no damage and no knock; step into the open: hit. On the building's roof: hit by the shells. The building it walks through gives no cover.
+- [ ] 3105. Stand on a roof by Rustjaw: its shoulder cannons' shell rings are drawn on the roof and hit you there; on the quarry's terraces the Maw's shard spikes and the Titan's rocks and lava pools are drawn on the terrace and hit you.
+- [ ] 3106. One hero fights Rustjaw while another does an incident 300-450 studs away: the second is never aimed at (no rings, shells or homing shots on them) and Rustjaw never leaps to them or walks the fight over.
+- [ ] 3107. Far across the city during a boss fight: no PHASE, ENRAGED, IT CALMS DOWN, IT'S COMING DOWN, CORE EXPOSED or RE-FORMS banner; near the fight (where its bar shows) they all show; in the War-Frame mission they show.
+- [ ] 3108. HQ boss sim: the slam ring fills in 1.5 s and the hit lands as it fills (never before), 14 studs out is clear.
+- [ ] 3109. A level 30 hero against a level 30 world boss: about 5 big hits (Stomp, Bite, Tail Sweep) Downs you, 4 once it is ENRAGED; no single hit takes more than half your health; a level 6 hero by a level 35 boss still loses at most 30% a hit.
+- [ ] 3110. The Leviathan's Surge in phase 3 warns 2.6 s and a swim out of its 70-stud ring from the hull gets clear; a diver 30 to 60 under the surface can see the surface telegraphs well enough to react (else they need drawing at the diver's depth: report).
+- [ ] 3111. The War-Frame mission: a burst that takes it from above 66% to under 33% at once still raises its back shield and calls its 6 Spark Drones.
+- [ ] 3112. The Quarry Titan's Eruption in phase 3: the 70-stud ring rumbles for 3 s, enough to run out from its feet; it still reads as its big move (craters, the shake).
+
+## Polish pass 34
+
+Polish pass 34 (2026-11-26, the open-world activities between missions: incidents, the random events, the Contract Board, the deep, SiteKit; notes/Polish Pass.md "Thirty-fourth pass"). These check it in Studio:
+
+- [ ] 3150. Clear 8 incidents in a row as one hero in Downtown: no template comes up again while it is among your last 4, and never one you already have up.
+- [ ] 3151. A squad of 3 flying together: the incidents round you are all different templates, and the one you just cleared together is not handed straight back to a squadmate.
+- [ ] 3152. Watch 4 random events on one server (Dev panel or wait): none of the last 3 repeats and two in a row never have the same goal (two defends, two rescues).
+- [ ] 3153. An event's pay toast: Credits and Renown on the same scale as an incident's at your level (Renown about 2 to 4 times an incident's, not 7).
+- [ ] 3154. Take each Contract Board kind (Vault Job, Drone Sweep, Stakeout, Rescue Run, Escort, Demolition, Generator Hold): the radar shows where to go at every step (a Rescue Run's pad once you carry a citizen).
+- [ ] 3155. An incident with one big target (the runaway tram, a relay, the water main valve, a captain, the Grappler's tow, the runner): the tracker bar fills as you hurt it, not only at the end.
+- [ ] 3156. An event with one target (a breakable or the Evil Twin): the counter reads a percentage that moves as you hit it.
+- [ ] 3157. The incident marker follows the goal: the runner, the convoy's lead truck, the tow car, the tram as it rolls.
+- [ ] 3158. Let an incident's time run out (and let a runner or medic escape): a "Too late" beat with the retry sound, not a silent vanish. A replaced or abandoned incident goes from the tracker at once with no beat.
+- [ ] 3159. Let an event's time run out: everyone at it gets "Time is up" with the retry sound.
+- [ ] 3160. Mimic Crowd alone: the disguised Mimic stays hidden in the crowd while you look (up to about 12 s with you near), and comes out when you walk up to it; with its squad near it acts as before.
+- [ ] 3161. Finish a Contract Board contract and open the board again in the same 5 minutes: new offers, not the same contract with the same sites, and not the type you just did.
+- [ ] 3162. A squadmate flying with a contract's owner (within 250 studs) at the finish is paid the helper share without hitting anything.
+- [ ] 3163. A villain near a hero's incident: the runner does not slow, the convoy is not spotted and the shells are not blocked by the villain; a hero by a villain's Escort truck or Generator does not move it.
+- [ ] 3164. Medals: a tidy solo clear is gold, a slow one silver or bronze (not gold for every clear); a squad of 3 gets gold more easily.
+- [ ] 3165. Phone: every step in 3150-3164 can be done with the touch buttons only (the tracker, marker and counters read at phone size).

@@ -85,7 +85,9 @@ return {
 	-- a 60 s DPS check with telegraphs. (polish pass 24) hp is its health for a level `atLevel` hero, on the typical
 	-- hero's damage curve at others (HqRules.bossSimHp, Config.Boss.hp.curve): a typical build beats it in about 50 s
 	-- at every level (a flat 60,000 took a typical level 10 hero 140 s and a level 40 one 17 s). NATE TO TUNE
-	bossSim = { hp = 50000, atLevel = 20, time = 60, slamEvery = 6, slamRadius = 14 },
+	-- (polish pass 33) slamWarn: the slam's ring shows this long before it lands (it said 1.2 s and landed 1.0 or 1.5 s
+	-- later on the server's 2 Hz tick): a whole number of ticks, 0.35 s spare on the phone rule. NATE TO TUNE
+	bossSim = { hp = 50000, atLevel = 20, time = 60, slamEvery = 6, slamRadius = 14, slamWarn = 1.5 },
 
 	-- Trophy wall: earned once per account, picked to show (3 slots, 12 at level 4)
 	trophies = {

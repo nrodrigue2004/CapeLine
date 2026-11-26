@@ -321,6 +321,9 @@ function PvpRules.liftRank(config: any, slot: string?, level: number): number
 	return r
 end
 
+-- (polish pass 32) rankFactor's ratios by config, then by the `effective` passed in, then by ability id and ranks
+local rankCache: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+
 -- The damage factor (1 or more) for a lower hero's hit in a fight with a hero of level `other`: its ability's coeff at
 -- the rank Pvp.rankLift gives the OTHER hero's level over its coeff at its own rank (both without gear mods, its own mod pick or pick 1). `effective` is
 -- AbilityRules.effective (passed in so this module stays free of AbilityRules)
@@ -339,13 +342,34 @@ function PvpRules.rankFactor(config: any, eff: any, level: number, other: number
 		return 1
 	end
 	local pick = eff.modPick or 1
+	-- (polish pass 32, perf) the ratio for (ability, own rank, lifted rank, pick) is worked out once per config and
+	-- `effective`: every PvP hit of a lower hero built two whole ability rows (a clone, its mods) to compare two coeffs
+	local key = own * 10000 + lifted * 100 + pick
+	local byFn = rankCache[config]
+	if not byFn then
+		byFn = setmetatable({}, { __mode = "k" }) :: any
+		rankCache[config] = byFn
+	end
+	local byId = byFn[effective]
+	if not byId then
+		byId = {}
+		byFn[effective] = byId
+	end
+	local rows = byId[eff.id]
+	if not rows then
+		rows = {}
+		byId[eff.id] = rows
+	end
+	local kept = rows[key]
+	if kept then
+		return kept
+	end
 	local a = effective(config, eff.id, own, pick)
 	local b = effective(config, eff.id, lifted, pick)
 	local ca, cb = tonumber(a.coeff) or 0, tonumber(b.coeff) or 0
-	if ca <= 0 or cb <= 0 then
-		return 1
-	end
-	return math.max(1, cb / ca)
+	local f = if ca <= 0 or cb <= 0 then 1 else math.max(1, cb / ca)
+	rows[key] = f
+	return f
 end
 
 -- Power in PvP: the level baseline (30 + 6 x L) against Power with gear Might
@@ -489,6 +513,15 @@ local function prune(config: any, ledger: Ledger, now: number)
 			table.remove(ledger.wins, i)
 		else
 			i += 1
+		end
+	end
+	-- (polish pass 31) and a loser's hour of paid defeats (lossOk) once it is over: those lists were kept for every
+	-- hero who ever lost a PvP fight on the server
+	if ledger.losses then
+		for id, list in ledger.losses do
+			if #list == 0 or now - list[#list] > 3600 then
+				ledger.losses[id] = nil
+			end
 		end
 	end
 end

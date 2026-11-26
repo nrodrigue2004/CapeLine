@@ -15,6 +15,7 @@ export type State = {
 	active: { [string]: number },
 	rareAt: number,
 	sideAt: number,
+	recent: { string }?, -- (polish pass 34) the last scheduler.recent events started, oldest first
 }
 
 function EventPlan.new(cfg: any, now: number): State
@@ -89,6 +90,42 @@ function EventPlan.activeCount(state: State): number
 	return n
 end
 
+-- (polish pass 34) the normal pool without the last scheduler.recent events and any with the last one's goal (two
+-- rescues at the Docks, two holds, two generator runs back to back), while something is left (else the pool as it was).
+-- Was the last one only: 12 events, so a same-goal pair came in about one of four 30-minute sessions.
+function EventPlan.fresh(cfg: any, state: State, pool: { string }): { string }
+	local n = cfg.scheduler.recent
+	if not n or #pool <= 1 then
+		return pool
+	end
+	local recent = state.recent or {}
+	local lastDef = state.last and cfg.events[state.last]
+	local goal = lastDef and lastDef.goal
+	local out = {}
+	for _, id in pool do
+		local def = cfg.events[id]
+		if table.find(recent, id) == nil and not (goal and def and def.goal == goal) then
+			table.insert(out, id)
+		end
+	end
+	return if #out > 0 then out else pool
+end
+
+-- (polish pass 34) note an event that started (EventPlan.due) for EventPlan.fresh
+local function noteRecent(cfg: any, state: State, id: string)
+	local n = cfg.scheduler.recent
+	if not n then
+		return
+	end
+	state.recent = state.recent or {}
+	local list = state.recent :: { string }
+	table.insert(list, id)
+	while #list > n do
+		table.remove(list, 1)
+	end
+end
+EventPlan.noteRecent = noteRecent
+
 -- Which event starts now, or nil (not due, two running, or nothing allowed). rng: :range and :int.
 -- weights (H8, the weekly episode's theme): an event id's weight in the pick; missing ids weigh 1.
 -- rare (lore step 9): may a rare event start now (someone eligible)? Without it the rare tier never rolls.
@@ -114,6 +151,7 @@ function EventPlan.due(
 	local rid = rarePick(cfg, state, now, rng, rare)
 	if rid then
 		state.last = rid
+		noteRecent(cfg, state, rid)
 		state.active[rid] = now + cfg.events[rid].length
 		state.rareAt = now + cfg.scheduler.rare.gap
 		state.nextAt = now + rng:range(cfg.scheduler.every[1], cfg.scheduler.every[2])
@@ -122,6 +160,7 @@ function EventPlan.due(
 	local sid = sidePick(cfg, state, now, rng, side)
 	if sid then
 		state.last = sid
+		noteRecent(cfg, state, sid)
 		state.active[sid] = now + cfg.events[sid].length
 		state.sideAt = now + cfg.scheduler.side.gap
 		state.nextAt = now + rng:range(cfg.scheduler.every[1], cfg.scheduler.every[2])
@@ -133,6 +172,7 @@ function EventPlan.due(
 			table.insert(pool, id)
 		end
 	end
+	pool = EventPlan.fresh(cfg, state, pool)
 	if #pool == 0 then
 		return nil
 	end
@@ -152,6 +192,7 @@ function EventPlan.due(
 		end
 	end
 	state.last = id
+	noteRecent(cfg, state, id)
 	state.active[id] = now + cfg.events[id].length
 	state.nextAt = now + rng:range(cfg.scheduler.every[1], cfg.scheduler.every[2])
 	return id
@@ -500,6 +541,29 @@ end
 function EventPlan.sideRep(earn: any, result: string?, side: string?): number
 	local mine = if side == "villain" then "villain" else "hero"
 	return earn.sideEvent + (if result == mine then earn.sideWin else 0)
+end
+
+-- (polish pass 34) an event's Credits and Renown for a participant at `level` (Config.Events.reward: base + perLevel x
+-- L), times `m` (Progress.multiplier's bonuses), then Config.Economy.scale (credits x1.4, renown x0.35) as every other
+-- earn (Progress.earn) while reward.scaled. The M9 scale (2026-11-16) was "on every earn" but events paid their own row
+-- raw: 200 Renown at 20, nine incidents' worth, the most Renown a minute of anything in the city
+-- (tests/openworld_sim.luau). NATE TO TUNE.
+function EventPlan.pay(Config: any, level: number, m: number?): (number, number)
+	local r = Config.Events.reward
+	local mult = m or 1
+	local sc = if r.scaled then Config.Economy.scale else { credits = 1, renown = 1 }
+	local credits = (r.credits[1] + r.credits[2] * level) * mult * sc.credits
+	local renown = (r.renown[1] + r.renown[2] * level) * mult * sc.renown
+	return math.floor(credits + 0.5), math.floor(renown + 0.5)
+end
+
+-- (polish pass 34) an event's counter for the devices: a one-target goal's 0 / 1 sat still for the whole fight, so
+-- with `part` (the share of the target's health gone) it goes as a percentage (have of 100); else as it is
+function EventPlan.shown(have: number, need: number, part: number?): (number, number)
+	if part and need == 1 and have < 1 then
+		return math.floor(math.clamp(part, 0, 0.99) * 100), 100
+	end
+	return have, need
 end
 
 -- The rare tier's pay on top of an event's (Credits, Renown)

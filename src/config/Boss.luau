@@ -31,8 +31,26 @@
 -- (from its phases it shrugs off hits on its `keys` targets, except while its signature move's opening lasts).
 return {
 	-- the world bosses' level scale (2026-11-23): the robots' was cut for the superhero pass (Config.Enemies.scale);
-	-- a world boss is a raid and keeps the old one, (20 + 4 x L) x coeff damage and 10% health a level
-	scale = { hpPerLevel = 0.1, dmgBase = 20, dmgPerLevel = 4 },
+	-- a world boss is a raid and keeps the old one, (20 + 4 x L) x coeff damage and 10% health a level.
+	-- (polish pass 33) its hits are (12 + 6.5 x L) x coeff: a big hit (coeff 2) took 14-16% of a typical hero's health
+	-- at levels 15, 30 and 40 (6 to 7 to down one: no weight); now 20-22% (about 5, enraged about 4), on pass 23's
+	-- health curve at every level (tests/polish_pass33_test.luau #0b prints the table). 25-27% (15 + 8 x L) kept a lone
+	-- hero Downed 28-38% of a solo fight in pass 20's sim and pushed it past its 150 s. NATE TO TUNE
+	scale = { hpPerLevel = 0.1, dmgBase = 12, dmgPerLevel = 6.5 },
+	-- (polish pass 33) the phone rule for every boss move (Config.Enemies.telegraph: 0.45 s to see and press, then out
+	-- at a run of 20, a swim of 24 at the Leviathan, Config.Move.air.max 28 for a counter only an airborne hero draws):
+	-- `stand` is where a melee hero stands, flat studs from its middle (Rustjaw's legs stand at 14). Every warning is
+	-- at least that long (tests/polish_pass33_test.luau #0a prints the table). NATE TO TUNE
+	telegraph = { stand = 20 },
+	-- (polish pass 33) the Lumen Maw's and the Leviathan's pull drags a hero inside it toward the boss at `drag` studs a
+	-- second through its warning (WorldFx; 14 was written there, leaving 6 a second to run out of the nova on foot);
+	-- the server grants the drag (MoveGuard), so a hero running in with it is never pulled back. NATE TO TUNE
+	pull = { drag = 10 },
+	-- (polish pass 33) a strike from the boss's body (ring, cone, lines, the pull's nova, a gust) stops at a standing
+	-- building between it and a hero whose head is under that roof by `head` studs; rocks, bolts and shells from the
+	-- sky (circles, zones), the homing shots, tethers and the swat by its body still reach. Circles and floor zones
+	-- (lava, puddles) measure their reach from the ground under the hero (a roof, a quarry terrace), not the boss's feet
+	cover = { head = 4 },
 	-- bosses-3 (nate 2026-11-20, "more bosses", Mix picked): six world bosses take turns, still one every 20 to 30
 	-- minutes (the schedule below is unchanged). The last three are DRAFTS (names and looks) until nate OKs them.
 	-- Doctor Drizzle (Everything Left 250, the spec's Update 1 boss; 2026-11-22) joins as the seventh, still one boss
@@ -71,7 +89,9 @@ return {
 	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
 	hp = {
 		base = 5000, -- was 60,000
-		perHero = 82000, -- was 4,000
+		-- was 4,000; (polish pass 33) 82,000 -> 78,000: its heavier hits keep a lone hero Downed longer (16% of a solo fight
+		-- to 27-30% in the band's sim), so a little less health keeps pass 20's solo band. NATE TO TUNE
+		perHero = 78000,
 		atLevel = 20,
 		range = 600,
 		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and
@@ -218,7 +238,7 @@ return {
 					id = "Stomp",
 					shape = "ring",
 					r = 45,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6: 25 studs out from its legs
 					coeff = 2.0,
 					struct = true,
 					phases = { 1, 2, 3 },
@@ -228,7 +248,7 @@ return {
 					shape = "cone",
 					r = 60,
 					arc = 100,
-					warn = 1.2,
+					warn = 1.3, -- (polish pass 33) was 1.2
 					coeff = 1.6,
 					phases = { 1, 2, 3 },
 				},
@@ -277,7 +297,7 @@ return {
 					lo = 24,
 					hi = 150,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.75, -- (polish pass 33) was 1.2: 35 studs out of the column in the air
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -289,7 +309,7 @@ return {
 					leap = true,
 					r = 36,
 					up = 40, -- the landing's shockwave reaches low fliers
-					warn = 1.8,
+					warn = 2.3, -- (polish pass 33) was 1.8: 36 studs out from under the landing
 					coeff = 1.8,
 					struct = true,
 					cooldown = 12,
@@ -397,7 +417,7 @@ return {
 					lo = 20,
 					hi = 110,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.6, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -410,7 +430,7 @@ return {
 					track = 0.6,
 					maxTrack = 40,
 					yank = 30,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6
 					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },
@@ -492,7 +512,7 @@ return {
 					id = "Surge",
 					shape = "ring",
 					r = 70,
-					warn = 1.6,
+					warn = 2.6, -- (polish pass 33) was 1.6: 50 studs out swimming
 					coeff = 2.0,
 					phases = { 3 },
 					hazard = true,
@@ -521,7 +541,7 @@ return {
 					lo = 18,
 					hi = 100,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.75, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -661,7 +681,7 @@ return {
 					lo = 20,
 					hi = 260,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.9, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -674,7 +694,7 @@ return {
 					track = 0.6,
 					maxTrack = 40,
 					yank = 40,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6
 					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },
@@ -748,7 +768,7 @@ return {
 					shape = "cone",
 					r = 70,
 					arc = 120,
-					warn = 1.3,
+					warn = 1.35, -- (polish pass 33) was 1.3
 					coeff = 1.5,
 					phases = { 1, 2, 3 },
 				},
@@ -776,7 +796,7 @@ return {
 					id = "GiantStomp",
 					shape = "ring",
 					r = 55,
-					warn = 1.7,
+					warn = 2.25, -- (polish pass 33) was 1.7: 35 studs out from its feet
 					coeff = 2.0,
 					struct = true,
 					phases = { 3 },
@@ -805,7 +825,7 @@ return {
 					lo = 14,
 					hi = 160,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.75, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -818,7 +838,7 @@ return {
 					track = 0.6,
 					maxTrack = 40,
 					yank = 30,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6
 					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },
@@ -874,7 +894,7 @@ return {
 					id = "GroundSlam",
 					shape = "ring",
 					r = 48,
-					warn = 1.7,
+					warn = 1.9, -- (polish pass 33) was 1.7
 					coeff = 2.0,
 					struct = true,
 					crater = 18,
@@ -916,9 +936,9 @@ return {
 				{
 					id = "Eruption",
 					shape = "ring",
-					r = 85,
+					r = 70, -- (polish pass 33) was 85: its 85 took 3.7 s to run out of
 					up = 20,
-					warn = 2.0,
+					warn = 3.0, -- (polish pass 33) was 2.0: the ground rumbles: 50 studs out
 					coeff = 1.9,
 					struct = true,
 					crater = 26,
@@ -948,7 +968,7 @@ return {
 					lo = 22,
 					hi = 140,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.75, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -960,7 +980,7 @@ return {
 					leap = true,
 					r = 36,
 					up = 40,
-					warn = 1.8,
+					warn = 2.3, -- (polish pass 33) was 1.8
 					coeff = 1.8,
 					struct = true,
 					crater = 20,
@@ -1122,7 +1142,7 @@ return {
 					lo = 16,
 					hi = 130,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.65, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -1135,7 +1155,7 @@ return {
 					track = 0.6,
 					maxTrack = 40,
 					yank = 30,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6
 					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },
@@ -1197,7 +1217,7 @@ return {
 					shape = "cone",
 					r = 70,
 					arc = 160,
-					warn = 1.3,
+					warn = 1.45, -- (polish pass 33) was 1.3
 					coeff = 1.5,
 					phases = { 1, 2 },
 				},
@@ -1247,7 +1267,7 @@ return {
 					lo = 18,
 					hi = 100,
 					drop = 30,
-					warn = 1.2,
+					warn = 1.4, -- (polish pass 33) was 1.2
 					coeff = 1.8,
 					cooldown = 7,
 					phases = { 1, 2, 3 },
@@ -1260,7 +1280,7 @@ return {
 					track = 0.6,
 					maxTrack = 40,
 					yank = 30,
-					warn = 1.6,
+					warn = 1.75, -- (polish pass 33) was 1.6
 					coeff = 1.2,
 					cooldown = 12,
 					phases = { 1, 2, 3 },

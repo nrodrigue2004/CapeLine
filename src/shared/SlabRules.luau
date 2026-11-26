@@ -67,6 +67,35 @@ function SlabRules.robotFloor(S: any, G: any, c: any, x: number, z: number, scal
 	return c.y - math.min(depth, math.min(ex, ez) * (S.robotSlope or 2))
 end
 
+-- (polish pass 32, perf) The lowest robotFloor at (x, z) among the open-world real holes in `list` (a crater book's
+-- list: slab ground, no phase), each hole's fill from `filled` by id; nil outside them all. CraterService.holeFloor
+-- answers every robot height read with it (hundreds a frame, up to 48 along one sight line): each hole's square is
+-- checked inline first, so a read far from a hole costs no calls (it made three calls a hole, every hole on the map).
+-- The same floors as calling robotFloor on each hole.
+function SlabRules.floorAmong(
+	S: any,
+	G: any,
+	list: { any },
+	filled: { [number]: number },
+	x: number,
+	z: number
+): number?
+	local sq = S.square
+	local best: number? = nil
+	for _, c in list do
+		if c.ground == "slab" and c.phase == nil then
+			local h = c.r * sq
+			if math.abs(x - c.x) <= h and math.abs(z - c.z) <= h then
+				local f = SlabRules.robotFloor(S, G, c, x, z, filled[c.id])
+				if f and (not best or f < best) then
+					best = f
+				end
+			end
+		end
+	end
+	return best
+end
+
 -- How much of its pit a healing hole still has (1 .. 0), in S.fills steps over the craters' heal
 function SlabRules.fillScale(S: any, G: any, c: any, now: number): number
 	local age = now - c.born

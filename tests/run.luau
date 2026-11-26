@@ -3661,8 +3661,11 @@ test("M6: an incident rolls its robots, advances step by step, and earns a medal
 		"6 s of holding"
 	)
 	check(inc.done and IncidentPlan.fraction(inc) == 1, "done")
-	check(IncidentPlan.medal(IC, inc, 100 + 50) == "gold", "under half the limit: gold")
-	check(IncidentPlan.medal(IC, inc, 100 + 80) == "silver", "under 80%: silver")
+	-- (polish pass 34) medals on the template's par: within par x 1.25 gold, par x 2 silver (was half and 80% of the
+	-- limit, which every clear made gold)
+	local par = IC.templates.VaultBreach.par
+	check(IncidentPlan.medal(IC, inc, 100 + par) == "gold", "a clear on par: gold")
+	check(IncidentPlan.medal(IC, inc, 100 + par * 1.6) == "silver", "a slower one: silver")
 	check(IncidentPlan.medal(IC, inc, 100 + 105) == "bronze", "late: bronze")
 	local late = IncidentPlan.new(IC, rng, "FallingSign", 1, 0)
 	check(IncidentPlan.expired(late, 40) and not IncidentPlan.expired(late, 39), "the sign falls at 40 s")
@@ -4240,13 +4243,13 @@ test("Activities: 12 contracts: bounty names, Heroic offers and pay, timers, rep
 end)
 
 test("M6: boss HP scales with heroes and the median level, minus Raid prep (at most 15%)", function()
-	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000), on the typical hero's damage curve
+	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000; pass 33: 78,000), on the typical hero's damage curve
 	-- (Boss.hp.curve; was 1 + 0.1 x (L - 1))
-	check(BossMath.maxHp(Config, 1, 20, 0) == 87000, "one hero at level 20")
-	check(BossMath.maxHp(Config, 10, 20, 0) == 825000, "ten heroes")
-	near(BossMath.maxHp(Config, 10, 30, 0), 825000 * 1.813, 1, "level 30 on the damage curve")
-	check(BossMath.maxHp(Config, 10, 20, 2) == 775500, "2 prep clears: -6%")
-	check(BossMath.maxHp(Config, 10, 20, 9) == 701250, "capped at -15%")
+	check(BossMath.maxHp(Config, 1, 20, 0) == 83000, "one hero at level 20") -- (polish pass 33: perHero 78,000)
+	check(BossMath.maxHp(Config, 10, 20, 0) == 785000, "ten heroes")
+	near(BossMath.maxHp(Config, 10, 30, 0), 785000 * 1.813, 1, "level 30 on the damage curve")
+	check(BossMath.maxHp(Config, 10, 20, 2) == 737900, "2 prep clears: -6%")
+	check(BossMath.maxHp(Config, 10, 20, 9) == 667250, "capped at -15%")
 	check(
 		BossMath.phase(Config, 0.9) == 1
 			and BossMath.phase(Config, 0.5) == 2
@@ -4366,7 +4369,14 @@ test(
 					for _, h in ev.hits do
 						if h[1] == 1 then
 							hitGround += 1
-							near(h[2], (20 + 4 * 20) * 2.0, 1e-6, "stomp damage = (20 + 4L) x 2.0")
+							-- (polish pass 33) the scale from Config.Boss.scale (was 20 + 4L, now 12 + 6.5L)
+							local sc = Config.Boss.scale
+							near(
+								h[2],
+								(sc.dmgBase + sc.dmgPerLevel * 20) * 2.0,
+								1e-6,
+								"stomp damage = scale(L) x 2.0"
+							)
 						else
 							hitAir += 1
 						end
@@ -23951,7 +23961,24 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirtieth polish pass (2026-11-26): the endgame and the long-term loops (levels 30 to 50, Legacy, the top-end
 -- gear and Dust, the Legendary and Mythic hunt, the daily and weekly loops, the Hero Pass's pace, the pacing sim's full
 -- model); ONLY="Polish pass 30" (LATE_REPORT=1 prints the late-game timeline, the loot and the pass tables)
-(require :: any)("./polish_pass30_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass30_test")({ test = test, check = check, Config = Config });
+-- the thirty-first polish pass (2026-11-26): a correctness review of passes 23 to 30 for what only Studio runs (a fill
+-- that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the
+-- protection badge); ONLY="Polish pass 31"
+(require :: any)("./polish_pass31_test")({ test = test, check = check, Config = Config });
+-- the thirty-second polish pass (2026-11-26): performance after passes 7 to 30 for a 30-player server and phones (the
+-- robots' heights in holes, PvP rank factors, the robot tick's push pass, boss crowd rows, the underwater client,
+-- building impact rays): same outputs, cheaper; ONLY="Polish pass 32" (PASS32_REPORT=1 prints the timings)
+(require :: any)("./polish_pass32_test")({ test = test, check = check, Config = Config });
+-- the thirty-third polish pass (2026-11-26): how the world and story boss fights feel and read (every boss move's
+-- warning on the phone rule, a big hit at 3 to 5 for a typical hero, cover behind buildings, rocks on roofs and
+-- terraces, passers-by not its marks, the pull's drag, the calls only near the fight, the HQ slam);
+-- ONLY="Polish pass 33" (BALANCE_REPORT=1 prints the telegraph and hit tables)
+(require :: any)("./polish_pass33_test")({ test = test, check = check, Config = Config });
+-- the thirty-fourth polish pass (2026-11-26): the open-world activities minute to minute (incident and event variety,
+-- the Contract Board's re-roll and radar, moving bars and markers, lost cues, the hidden Mimic, squads on contracts,
+-- medals on a par, event pay through the scale); ONLY="Polish pass 34" (OPENWORLD_REPORT=1 prints the 30-minute table)
+(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

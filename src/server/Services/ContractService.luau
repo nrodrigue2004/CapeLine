@@ -98,6 +98,8 @@ type Run = {
 	nextWave: number,
 	alive: { [number]: boolean }, -- generator: robots of its waves still up
 	helpers: { [number]: number }, -- (polish pass 21) other heroes who hit its robots -> when they last did
+	citizens: { any }, -- (polish pass 34) a Rescue run's stranded citizens (the radar's goal)
+	outpost: Vector3?, -- (polish pass 34) an Outpost raid's mast (the radar's goal)
 }
 
 local runs: { [Player]: { Run } } = {}
@@ -124,6 +126,9 @@ local function enemyName(kind: string): string
 	return e and e.name or kind
 end
 
+-- (polish pass 34) player -> the types they finished last (at most 2): the next board leaves them off
+local finished: { [Player]: { string } } = {}
+
 local function offersFor(player: Player): { ContractPlan.Saved }
 	local hero = HeroService.get(player)
 	if not hero then
@@ -131,6 +136,7 @@ local function offersFor(player: Player): { ContractPlan.Saved }
 	end
 	local at = boardAt[player] or HeroService.position(hero) or Vector3.zero
 	local level = ZoneLevel.at(Config, at.X, at.Z, hero.level, CityBuilder.world.tiles)
+	local profile = DataService.get(player)
 	return ContractPlan.offers(
 		CC,
 		player.UserId,
@@ -139,7 +145,10 @@ local function offersFor(player: Player): { ContractPlan.Saved }
 		level,
 		night(),
 		Config.World.clock.nightVillain,
-		Config
+		Config,
+		-- (polish pass 34) a new board after each finish: the 5-minute window's board offered the contract just done
+		-- again with the same seed, so the same squads stood at the same spots
+		{ round = if profile then profile.daily.contractsDone else 0, avoid = finished[player] }
 	)
 end
 
@@ -311,7 +320,20 @@ local function payHelpers(player: Player, r: Run)
 		return
 	end
 	local now, clock = os.time(), os.clock()
-	for id, t in r.helpers do
+	-- (polish pass 34) squadmates near the owner at the finish help too (IncidentService.share, as at an incident): a
+	-- Core recovery, a Rescue run, a Stakeout or a Smuggle run has no robots to hit, so a squad beside its owner got
+	-- nothing for the whole contract
+	local squad: { [number]: boolean } = { [owner.id] = true }
+	if IncidentService.share then
+		IncidentService.share(squad, at)
+	end
+	local helpers: { [number]: number } = table.clone(r.helpers)
+	for id in squad do
+		if id ~= owner.id and not helpers[id] then
+			helpers[id] = clock
+		end
+	end
+	for id, t in helpers do
 		local hero = HeroService.byId(id)
 		local pos = hero and HeroService.position(hero)
 		local hp = hero and hero.player
@@ -374,6 +396,12 @@ local function complete(player: Player, r: Run)
 		credits, renown = math.floor(credits * m + 0.5), math.floor(renown * m + 0.5)
 		credits, renown = EconomyService.comboPay(player, "contract", credits, renown) -- (polish pass 18)
 		profile.daily.contractsDone = done + 1
+		local f = finished[player] or {}
+		finished[player] = f
+		table.insert(f, r.saved.type)
+		if #f > 2 then
+			table.remove(f, 1)
+		end
 		Analytics.event(player, "contract_done", 1, {
 			r.saved.type,
 			if done < Config.Economy.bonus.firstContracts then "1" else "0",
@@ -522,6 +550,7 @@ local function build(player: Player, r: Run)
 				end,
 			})
 			table.insert(r.things, c)
+			table.insert(r.citizens, c) -- (polish pass 34) the radar's goal
 		end
 	elseif t == "ShardRecovery" then
 		for _, p in spots(r, left, rng) do
@@ -654,6 +683,7 @@ local function build(player: Player, r: Run)
 		end)
 		SiteKit.place(mast, p)
 		table.insert(r.things, mast)
+		r.outpost = p -- (polish pass 34) the radar's goal
 		for i = 1, left do
 			local a = i / 3 * math.pi * 2
 			local at = p + Vector3.new(math.cos(a) * def.spread, 0, math.sin(a) * def.spread)
@@ -760,6 +790,7 @@ local function newRun(saved: ContractPlan.Saved): Run
 		nextWave = 0,
 		alive = {},
 		helpers = {},
+		citizens = {},
 	}
 end
 
@@ -908,6 +939,11 @@ local function untag(r: Run, ids: { [number]: boolean })
 end
 
 local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
+	-- (polish pass 34) only heroes of the owner's side (who see its truck and rings) drive the escort or hold a ring
+	local owner = HeroService.get(player)
+	local function mine(at: Vector3, radius: number): { any }
+		return IncidentPlan.holders(owner and owner.side, SiteKit.heroesIn(at, radius))
+	end
 	local t = ContractPlan.kind(CC, r.saved.type)
 	local def = CC.types[r.saved.type]
 	local now = os.clock()
@@ -937,7 +973,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 			end
 		end
 	elseif t == "Escort" and r.truck and r.path and r.truckPos then
-		local near = #SiteKit.heroesIn(r.truckPos, def.near) > 0
+		local near = #mine(r.truckPos, def.near) > 0
 		local v = r.truckV or 0
 		if r.travelled < r.length and (near or v > 0) then
 			-- gap-vehicles (2026-11-19): it drives (Shared.DriveMath): pulls away, slows into corners, turns through
@@ -962,7 +998,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 	elseif t == "VaultJob" then
 		for _, v in r.vaults do
 			if not v.done and next(v.guards) == nil then
-				local inRing = SiteKit.heroesIn(v.pos, 10)
+				local inRing = mine(v.pos, 10)
 				v.held += IncidentPlan.holdRate(Config.Incidents, #inRing) * dt
 				if v.held >= def.crack then
 					v.done = true
@@ -978,7 +1014,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 					Net.fire("Toast", player, { id = "fuse", left = def.fuse })
 				end
 				if next(v.guards) == nil then
-					local inRing = SiteKit.heroesIn(v.pos, def.radius + 3)
+					local inRing = mine(v.pos, def.radius + 3)
 					v.held += IncidentPlan.holdRate(Config.Incidents, #inRing) * dt
 					if v.held >= def.defuse then
 						v.done = true
@@ -1054,7 +1090,7 @@ local function stepRun(player: Player, r: Run, dt: number, pos: Vector3)
 			courierNext(player, r)
 		end
 	elseif t == "GeneratorHold" and r.gen then
-		local holding = #SiteKit.heroesIn(r.gen, def.radius + 3) > 0
+		local holding = #mine(r.gen, def.radius + 3) > 0
 		local near = (r.gen - pos).Magnitude <= 150
 		if near or r.held > 0 then
 			r.held = ContractPlan.holdTick(CC, r.held, holding, dt, r.saved.type)
@@ -1101,7 +1137,7 @@ end
 
 -- The radar's goal for a contract: the nearest shard, the next courier stop, the bounty, a charge or a
 -- lookout still to do. Returns distance and direction x 100 (0, 0, 0 for none).
-local function radar(r: Run, pos: Vector3): (number, number, number)
+local function radar(r: Run, pos: Vector3, owner: any?): (number, number, number)
 	local t = ContractPlan.kind(CC, r.saved.type)
 	local targets: { Vector3 } = {}
 	if t == "ShardRecovery" then
@@ -1115,12 +1151,55 @@ local function radar(r: Run, pos: Vector3): (number, number, number)
 		if e and e.alive then
 			table.insert(targets, Vector3.new(e.x, e.y, e.z))
 		end
-	elseif t == "Defusal" or t == "PhotoRecon" then
+	elseif t == "Defusal" or t == "PhotoRecon" or t == "VaultJob" then
 		for _, v in r.vaults do
 			if not v.done then
 				table.insert(targets, v.pos)
 			end
 		end
+	-- (polish pass 34) every other kind points somewhere too: the tracker's line was "0 / 3" with no way to find a
+	-- Drone sweep's squads, a Rescue run's citizens (or, carrying one, the nearest safehouse), the Stakeout's Sneak
+	-- Bots, the escort truck, the outpost or the generator, 150 to 450 studs from the board
+	elseif t == "DroneSweep" then
+		for _, squad in r.squads do
+			for id in squad do
+				local e = EnemyService.get(id)
+				if e and e.alive then
+					table.insert(targets, Vector3.new(e.x, e.y, e.z))
+				end
+			end
+		end
+	elseif t == "Stakeout" then
+		for id in r.sneaks do
+			local e = EnemyService.get(id)
+			if e and e.alive then
+				table.insert(targets, Vector3.new(e.x, e.y, e.z))
+			end
+		end
+	elseif t == "RescueRun" then
+		local carrying = false
+		for _, c in r.citizens or {} do
+			if c.state == "carried" and owner and c.carrier == owner then
+				carrying = true
+			end
+		end
+		if carrying then
+			for _, sh in SiteKit.safehouses do
+				table.insert(targets, Vector3.new(sh.x, pos.Y, sh.z))
+			end
+		else
+			for _, c in r.citizens or {} do
+				if c.state == "stuck" then
+					table.insert(targets, c.home)
+				end
+			end
+		end
+	elseif t == "Escort" and r.truckPos then
+		table.insert(targets, r.truckPos)
+	elseif t == "Demolition" and r.outpost then
+		table.insert(targets, r.outpost)
+	elseif t == "GeneratorHold" and r.gen then
+		table.insert(targets, r.gen)
 	end
 	local best, bestD = nil, math.huge
 	for _, p in targets do
@@ -1261,6 +1340,7 @@ function ContractService.init()
 		end
 		runs[player] = nil
 		boardAt[player] = nil
+		finished[player] = nil
 		SendGate.forget(contractGate, player)
 	end)
 	local acc, sendAcc = 0, 0
@@ -1289,7 +1369,7 @@ function ContractService.init()
 					local pos = hero and HeroService.position(hero) or Vector3.zero
 					local out = {}
 					for _, r in list do
-						local d, dx, dz = radar(r, pos)
+						local d, dx, dz = radar(r, pos, hero)
 						table.insert(out, {
 							CC.types[r.saved.type].num,
 							r.saved.got,
