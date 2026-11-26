@@ -16,6 +16,7 @@ local HeroicRules = if script then require(script.Parent.HeroicRules) else (requ
 local EnemyVariety = if script
 	then require(script.Parent.EnemyVariety)
 	else (require :: any)("./EnemyVariety")
+local BossMath = if script then require(script.Parent.BossMath) else (require :: any)("./BossMath")
 
 local IncidentPlan = {}
 
@@ -448,6 +449,59 @@ function IncidentPlan.objectHp(Config: any, hits: number, level: number): number
 	return math.floor(hits * (Config.Stats.power.base + Config.Stats.power.perLevel * level) + 0.5)
 end
 
+-- (polish pass 22) a breakable target's HP at an incident, event or contract on a level curve: `hits` hits of the
+-- Power at targets.atLevel, x targets.mult (`tcfg`: Config.Incidents, Config.Events or Config.Contracts), x the
+-- typical hero's damage a second at the level against level 20's (Config.Boss.hp.curve, BossMath.hpScale, the
+-- curve pass 20 fitted to tests/balance_sim.luau's builds and gear). With no `targets` row, the old objectHp.
+-- Was 30 + 6 x L a hit while the typical hero's damage grows 14 times from level 5 to 40: the airship fell in
+-- 9 to 13 s at 25 and faster at 40, the tram and relays in 2 s.
+function IncidentPlan.targetHp(Config: any, tcfg: any, hits: number, level: number): number
+	local t = tcfg and tcfg.targets
+	if not t then
+		return IncidentPlan.objectHp(Config, hits, level)
+	end
+	local p = Config.Stats.power
+	local power = p.base + p.perLevel * t.atLevel
+	return math.max(1, math.floor(hits * (t.mult or 1) * power * BossMath.hpScale(Config, level) + 0.5))
+end
+
+-- (polish pass 22) a robot's health multiplier at an incident or event (Config.Incidents.squads): from squads.from
+-- up, the typical hero's damage growth over the robots' own health growth (1 + hpPerLevel x (L - 1)), so a robot
+-- takes about as long to beat at 40 as at `from`; never under 1 (lower levels as they were). Was: the robots'
+-- health grew 2.7 times from 5 to 40 while the typical hero's damage grew 14 times, and squads melted.
+function IncidentPlan.squadMult(Config: any, level: number): number
+	local q = Config.Incidents.squads
+	if not q or level <= q.from then
+		return 1
+	end
+	local per = Config.Enemies.scale.hpPerLevel
+	local robots = (1 + per * (level - 1)) / (1 + per * (q.from - 1))
+	local heroes = BossMath.hpScale(Config, level) / BossMath.hpScale(Config, q.from)
+	return math.max(1, math.min(q.max or math.huge, heroes / robots))
+end
+
+-- (polish pass 22) the step goal robots that stand alone (Config.Incidents.single): a leader, the hidden Mimic, the
+-- tow's Grappler, the runner, the convoy's medics, the barrage's Bombers, the costumed fake. Their solo health
+-- multiplier (1 when the kind has none) and whether a crowd at the step grows it (crowd.single a hero past the
+-- first: one robot went down in a second to a crowd).
+function IncidentPlan.singleKind(step: any): boolean
+	local k = step.kind
+	return k == "leader"
+		or k == "find"
+		or k == "tug"
+		or k == "runner"
+		or k == "convoy"
+		or k == "barrage"
+		or k == "unmask"
+		or (k == "defeat" and step.def ~= nil and step.def.keep == true)
+end
+
+function IncidentPlan.singleMult(cfg: any, kind: string): number
+	local s = cfg.single
+	local row = s and s[kind]
+	return if row and row.hp then row.hp else 1
+end
+
 -- The template whose special handling an incident gets (2026-11-22, Everything Left 17: a villain twin like
 -- the Syndicate's Tram grab names its hero original with `like`, so the server's tram code runs for it too)
 function IncidentPlan.like(cfg: any, tid: string): string
@@ -576,13 +630,27 @@ function IncidentPlan.crowdHp(
 	hp: number,
 	maxHp: number,
 	base: number,
-	n: number
+	n: number,
+	per: number? -- (polish pass 22) the share a hero adds (default crowd.objects; crowd.single for a lone robot)
 ): (number, number)
-	local want = math.floor(base * IncidentPlan.crowdMult(crowd, n, crowd.objects) + 0.5)
+	local want = math.floor(base * IncidentPlan.crowdMult(crowd, n, per or crowd.objects) + 0.5)
 	if want == maxHp or maxHp <= 0 or hp <= 0 then
 		return hp, maxHp
 	end
 	return math.max(1, hp / maxHp * want), want
+end
+
+-- (polish pass 22) a rescue step's citizens for `n` heroes at it (the most seen at once): its count, plus
+-- crowd.citizens.each a hero past the first, at most crowd.citizens.maxAdd more; a one-person rescue (the cat, the
+-- driver) stays one. Was fixed: a crowd of six carried Tower fire's 3 citizens in one trip and half got nothing.
+function IncidentPlan.crowdCitizens(cfg: any, count: number, n: number): number
+	local c = cfg.crowd
+	local k = c and c.citizens
+	if not k or count < 2 then
+		return count
+	end
+	local add = math.floor(k.each * (math.clamp(n, 1, c.cap) - 1) + 0.5)
+	return count + math.min(k.maxAdd, add)
 end
 
 -- (polish pass 21) the crowd a site follows, smoothed: up at once to the heroes there now, down crowd.fall a

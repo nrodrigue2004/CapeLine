@@ -269,7 +269,12 @@ end
 
 local function tagEnemies(player: Player, r: Run, ids: { number }): { [number]: boolean }
 	local set = {}
+	local tough = IncidentPlan.squadMult(Config, robotLevel(r)) -- (polish pass 22) the level curve
 	for _, id in ids do
+		local e = tough ~= 1 and EnemyService.get(id)
+		if e then
+			EnemyService.resize(id, math.floor(e.maxHealth * tough + 0.5))
+		end
 		set[id] = true
 		byEnemy[id] = { player = player, run = r }
 		table.insert(r.things, id)
@@ -656,7 +661,7 @@ local function build(player: Player, r: Run)
 		for i = 1, left do
 			local a = i / 3 * math.pi * 2
 			local at = p + Vector3.new(math.cos(a) * def.spread, 0, math.sin(a) * def.spread)
-			local hp = IncidentPlan.objectHp(Config, def.hits, robotLevel(r))
+			local hp = IncidentPlan.targetHp(Config, Config.Contracts, def.hits, robotLevel(r)) -- (polish pass 22)
 			local h = SiteKit.object("Pylon", at, 6, 4, hp, pylonModel, nil, function()
 				progress(player, r, 1)
 			end)

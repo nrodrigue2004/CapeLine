@@ -4286,3 +4286,24 @@ Polish pass 21 (2026-11-26, open-world activities scale with who is doing them: 
 - [ ] 2510. Control ring: a hero Downed 3 s before the take is still paid; a hero who walked in 2 s before the flip is not; the 4-an-hour cap still holds.
 - [ ] 2511. Contract: a friend fighting the owner's Drone sweep robots gets a small reward toast at the finish (no contract count or gear); after 6 in an hour, nothing more.
 - [ ] 2512. Sunken Line with 4 divers: rescued commuters are back in about a minute (alone: four minutes).
+
+## Polish pass 22
+
+Polish pass 22 (2026-11-26, activities last long enough at every level and turnout: breakables and incident, event and contract robots on a level curve, lone goal robots, rescue incidents and the twin follow the crowd; notes/Polish Pass.md "Twenty-second pass").
+
+- [ ] 2550. Runaway tram alone at level 5 and at level 40 (DevPanel level): about 10-15 s of steady hits to brake it at both, and it stops before the gap.
+- [ ] 2551. Comm sabotage, Water main and Signal jam alone: the relay or valve takes about 8-10 s of hits at any level (was 2-4 s).
+- [ ] 2552. Robot airship alone at 25: about 45 s to bring down, so two or three of its waves land; with 5 heroes about as long; its bar never jumps up.
+- [ ] 2553. Train hijack and Parade gone wrong alone: the train takes about 40 s and the float about 35 s, and both stop well before the end of their route.
+- [ ] 2554. Power plant overload alone: each clamp about 10 s; the whole event fits in its 3 minutes.
+- [ ] 2555. Outpost raid contract: each pylon about 7 s alone.
+- [ ] 2556. A robot heist at level 40: a Burglar Bot takes a moment of hits like at 15 (not one tap); at level 10 robots feel as before.
+- [ ] 2557. Warband alone: the Captain takes about 10 s, raises its arm (the rally) at least once, and its warband fights on; with 4 heroes it still takes several seconds.
+- [ ] 2558. Mimic in the crowd and Copycat: once found the Mimic takes a few seconds of hits, also for 4+ heroes.
+- [ ] 2559. Grappler tow: the Grappler takes about 10 s alone and the car is not gone first.
+- [ ] 2560. Rooftop chase: once you get near, the runner bolts ahead for a few seconds, then eases off if you trail; it takes a few hits to stop.
+- [ ] 2561. Medic convoy and Bomber barrage with 4 heroes: the medics and Bombers last a few seconds each, not one burst.
+- [ ] 2562. Suspicious hero with 4 heroes: the fake takes a few seconds to crack and a few more to scrap; its bar keeps its share when someone leaves.
+- [ ] 2563. Tower fire with 4 heroes arriving: more citizens appear on the balconies (up to 7, two to a balcony, never inside each other), the tracker's need grows, each is paid; alone it is still 3. Cat on a crane stays one cat.
+- [ ] 2564. Double Trouble with helpers: the twin's bar keeps its share as helpers arrive; with 5 helpers the fight still lasts about 20 s.
+- [ ] 2565. Phone check: health bars of resized robots (leader, twin) read right on the plate and the shell breaks off by share.

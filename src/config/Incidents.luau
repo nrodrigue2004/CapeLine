@@ -55,9 +55,38 @@ return {
 		gap = 1,
 		objects = 0.7,
 		fall = 0.2,
+		-- (polish pass 22) a lone goal robot (IncidentPlan.singleKind: a leader, the Mimic, the Grappler, the runner,
+		-- the convoy's medics, the barrage's Bombers, the costumed fake) gains this share of its health a hero past the
+		-- first (kept at its share; was none: a crowd downed it in a second)
+		single = 0.8,
+		-- (polish pass 22) a rescue step of 2 or more people adds `each` a hero past the first, at most `maxAdd`
+		-- (IncidentPlan.crowdCitizens; was fixed: six heroes carried Tower fire's 3 in one trip)
+		citizens = { each = 0.75, maxAdd = 4 },
+	},
+	-- (polish pass 22) a breakable's health on a level curve (IncidentPlan.targetHp): its `hits` of the Power at
+	-- `atLevel` (150) x `mult`, x the typical hero's damage a second against level 20's (Config.Boss.hp.curve). Was
+	-- `hits` of Power at the zone level (30 + 6 x L): the tram and relays broke in 2 s at 25, sooner at 40. The band,
+	-- pinned by tests/polish_pass22_test.luau over the balance sim's typical builds: 8-20 s alone at 5, 15, 25, 40.
+	targets = { atLevel = 20, mult = 5 },
+	-- (polish pass 22) robots at incidents and events (and contracts) from level `from` up get the typical hero's
+	-- damage growth over their own health growth (IncidentPlan.squadMult): a robot takes about as long to beat at 40
+	-- as at 15. Was the robots' 6% a level (2.7 times from 5 to 40) against the heroes' 14 times.
+	squads = { from = 15 },
+	-- (polish pass 22) a lone goal robot's solo health multiplier by step kind (IncidentPlan.singleMult; kinds left
+	-- out x1). A Captain went down in about a second alone before its first rally; with x6 its rally (the raised arm, a
+	-- 0.8 s warning) plays once or twice; the street fake (half a famous fake) cracked and fell in 4 s. runner.lead: once spotted it bolts at full speed this many seconds before it eases
+	-- off for a trailing chaser. The band: alone 6-25 s, 2 to 6 heroes never under 5 s (was about 1 s).
+	single = {
+		leader = { hp = 6 },
+		find = { hp = 4 },
+		tug = { hp = 5 },
+		runner = { hp = 6, lead = 3 },
+		convoy = { hp = 3 },
+		barrage = { hp = 3 },
+		unmask = { hp = 2 },
 	},
 	medal = { gold = 0.5, silver = 0.8 }, -- cleared within this share of the time limit
-	objectPowerLevel = true, -- object HP scales with the zone level through Power = 30 + 6 x L
+	objectPowerLevel = true, -- object HP scales with the zone level (since polish pass 22 on the `targets` curve above)
 	rescueRange = 12, -- spec: Rescue.Pick range 12
 	dropRadius = 14, -- carry a citizen into the pad's circle
 	holdRate = { first = 1, each = 0.5, max = 2 }, -- hold speed with 1, 2, 3+ heroes
@@ -156,7 +185,7 @@ return {
 			side = "hero",
 			where = "tower",
 			time = 120,
-			text = "Carry the 3 citizens off the balconies",
+			text = "Carry the citizens off the balconies", -- (polish pass 22) no count: a crowd adds people
 			steps = { { kind = "rescue", count = 3, at = "balcony" } },
 		},
 		RunawayTram = {

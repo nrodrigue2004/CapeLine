@@ -246,6 +246,18 @@ function EnemyService.tune(
 	end
 end
 
+-- (polish pass 22) a robot's max health set to `maxHp`, keeping its share (a hurt robot never refills, a dying
+-- one stays dying): incident and event robots on the level curve, a lone goal robot and the twin following a crowd.
+-- Unlike tune, its damage and hit rules stay as they are.
+function EnemyService.resize(id: number, maxHp: number)
+	local e = sim.byId[id]
+	if not e or not e.alive or e.maxHealth <= 0 or maxHp <= 0 or e.health <= 0 then
+		return
+	end
+	e.health = math.max(1, e.health / e.maxHealth * maxHp)
+	e.maxHealth = maxHp
+end
+
 -- (polish pass 9) an event robot at the server's median level: its hits on a hero far below it land as from a robot
 -- Config.Events.newHero.gap levels above that hero (Formulas.gapDamage)
 function EnemyService.capGap(id: number)
