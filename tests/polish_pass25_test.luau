@@ -145,7 +145,12 @@ return function(T: any)
 					(r.levelAt[5] or math.huge) <= 4 * 60,
 					key .. ": level 5 within 4 minutes of the prologue's end"
 				)
-				check((r.levelAt[15] or math.huge) <= 35 * 60, key .. ": level 15 within 35 minutes")
+				local at15 = r.levelAt[15] or math.huge
+				-- (nate's card 2026-11-26, "Slow levels 10 to 15 a bit": level 15 near 50 minutes, was 26 to 35)
+				check(
+					at15 >= 38 * 60 and at15 <= 55 * 60,
+					key .. ": level 15 at 38 to 55 minutes (" .. at15 .. " s)"
+				)
 				check((r.firsts.gear or math.huge) <= 5 * 60, key .. ": a first gear drop within 5 minutes")
 				check((r.firsts.learn or math.huge) <= 5 * 60, key .. ": a first new skill within 5 minutes")
 				check(r.fails == 0, key .. ": no incident runs out on a new hero")
