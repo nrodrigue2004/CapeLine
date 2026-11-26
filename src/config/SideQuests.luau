@@ -904,6 +904,17 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: the Docks' third district chain): the Zinc Wharf night market, the
+		-- Docks' north-east warehouse where Rocco and the stall cooks hang their lanterns after the cranes stop.
+		-- Each Docks site keeps its own warehouse (see ZoneTugBerth). Its id sorts after every older site, so no
+		-- older pick moves.
+		ZoneZincWharf = {
+			name = "ZINC WHARF NIGHT MARKET",
+			district = "Docks",
+			near = { -18, -57 }, -- the north-east warehouse
+			height = { 14, 60 },
+			away = { pad = 60, door = 110, site = 100 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2596,6 +2607,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Meanie", -- Roblox catalog face
 					hair = "Blonde Spiked Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Night Market's finale (Lane B, 2026-11-26): Franchise Frank, the fast-food tycoon, in a mustard-yellow
+		-- suit jacket with a red ketchup-drip trim, a giant gold burger crest and a flashing OPEN sign on his back.
+		-- Over the Anchor's frame (a heavy who plants and won't budge), on the Earth path.
+		Frank = {
+			name = "Franchise Frank",
+			title = "The Franchise King",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 170, 90 },
+				eye = { 255, 90, 60 },
+				suit = { 230, 190, 50 },
+				trim = { 200, 40, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 2,
+				hair = 9, -- brown
+				colors = { 4, 2, 19 }, -- gold, red, silver
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Shiny Teeth", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5030,6 +5076,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Rocco = {
+			name = "ROCCO THE STALL COOK",
+			anchor = "site",
+			site = "ZoneZincWharf",
+			color = { 240, 140, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The market needs a real hero. Come back when the Docks know your name!",
+				villain = "Nothing here for you yet. Come back when the Docks have heard of you.",
+			},
+			portrait = {
+				bg = { 80, 40, 20 },
+				skin = { 200, 150, 110 },
+				hair = { 30, 25, 20 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 3,
+				hairless = true, -- a shaved head under the market's lanterns
+				hair = 1, -- black (the beard)
+				colors = { 17, 2, 18 }, -- orange, red, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					beard = "Full Black Trimmed Beard", -- a Roblox catalog beard
+					visage = "Friendly Grin", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -18742,6 +18824,230 @@ return {
 							who = "wade",
 							hero = "That trophy is MINE! Every wave, every year! Time you took a wipeout, hero!",
 							villain = "My prize, my plans, my beach! You're about to wipe out, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: the Docks' third district chain): The Night Market. Rocco and the
+		-- stall cooks run a lantern-lit food market in the Zinc Wharf warehouse every night after the cranes stop,
+		-- and this week the generators die, the stalls get trashed and robots scare the crowds off. The twist lands
+		-- at step 4: it is Franchise Frank, the burger chain king, emptying the market so the port leases him the
+		-- wharf for a megastore. The Vigil keep the lanterns lit and the market open; the Dread Syndicate rob his
+		-- flagship's safe and sell his lease papers. Both face Franchise Frank on the wharf.
+		{
+			id = "NightMarket",
+			bit = 67,
+			name = "The Night Market",
+			layer = "district",
+			district = "Docks",
+			giver = "Rocco",
+			site = "ZoneZincWharf",
+			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			villain = { name = "FRANCHISE FRANK", title = "THE FRANCHISE KING" },
+			reward = { share = 3, title = "Market Keeper" },
+			blurb = {
+				hero = "Generators die and stalls get trashed: someone wants the Docks' night market shut.",
+				villain = "A burger king wants the wharf so badly he's wrecking a food market. His safe is fat.",
+			},
+			lines = {
+				offer = {
+					hero = "Forty stalls, forty families, and every night something breaks. Help me keep the lanterns lit?",
+					villain = "Somebody's wrecking my market, and I bet he's loaded. Want to find out who?",
+				},
+				resume = {
+					hero = "The lanterns are flickering again. Let's go.",
+					villain = "His robots are back in the aisles. Let's go.",
+				},
+				done = {
+					hero = "Lanterns lit and every stall packed! You eat free at my grill, hero. Every night.",
+					villain = "His safe's empty and his papers are sold. Now pay for your noodles like everyone else.",
+				},
+			},
+			steps = {
+				-- 1. Rocco at the market
+				{
+					hero = { kind = "talk", text = "Meet Rocco at the Zinc Wharf night market" },
+					villain = { kind = "talk", text = "Get Rocco's tip at the Zinc Wharf night market" },
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "Rocco",
+							hero = "Three nights running the generators die at the dinner rush. Then robots kick the stalls over.",
+							villain = "Whoever's wrecking my market pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are tipping over the food stalls! Scrap them before the crowd runs!",
+							villain = "Their robots left wrench cases by the generators. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The stall wreckers / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots wrecking the stalls",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three wrench cases by the generators",
+					},
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "frank",
+							text = "Forty little stalls, or one big beautiful megastore? Easy choice!",
+						},
+					},
+				},
+				-- 3. The generator part / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find the stolen generator fuse",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the lease papers",
+					},
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "Rocco",
+							hero = "Somebody pulled the big fuse out of the generator. No fuse, no lights, no market tonight!",
+							villain = "That bot's carrying papers with the port's stamp on them. Catch it and we'll read them.",
+						},
+					},
+				},
+				-- 4. The twist: Franchise Frank
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in burger paper hats",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the lease papers to the port office",
+					},
+					at = "ZoneZincWharf",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Those hats say Frank's Burgers! He's asked the port for this wharf three times!",
+							villain = "The port clerk knows that name: Franchise Frank! He wants this wharf for a megastore!",
+						},
+						{
+							who = "Rocco",
+							hero = "He'd scare off forty families for one more burger joint? Not on my wharf.",
+							villain = "Frank! Then his flagship's safe is stuffed with the lease money. Help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the rush / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the stalls through the dinner rush",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits his flagship",
+					},
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "frank",
+							hero = "The market's still open? Robots, knock out every lantern on that wharf!",
+							villain = "My flagship! My safe! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The lantern drones / the plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the drones popping the lanterns",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three megastore plans",
+					},
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "patch",
+							hero = "Drones are popping the lanterns one by one! Scrap them before the market goes dark!",
+							villain = "His megastore plans, three rolls, stashed round the wharf. Grab them all.",
+						},
+					},
+				},
+				-- 7. The port office / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the port office",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the port office",
+					},
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The port tore up his lease. But Frank's on the wharf himself, and he's furious.",
+							villain = "The port paid. Frank's on the wharf himself, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Franchise Frank on the wharf
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Frank",
+						hpMult = 7, -- about 24 s alone at level 11 (the finale table, 2026-11-26)
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Franchise Frank and save the market",
+						villainText = "Topple Franchise Frank and keep his plans",
+					},
+					villain = "same",
+					at = "ZoneZincWharf",
+					lines = {
+						{
+							who = "frank",
+							hero = "This wharf is MINE! Every stall, every customer! You're off the menu, hero!",
+							villain = "My safe, my plans, my wharf! You're about to get supersized, thief!",
 						},
 					},
 				},

@@ -1887,6 +1887,34 @@
     80
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Rocco",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    25,
+    20
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Frank",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

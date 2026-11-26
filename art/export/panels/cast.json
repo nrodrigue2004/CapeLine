@@ -12510,6 +12510,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        100,
+        20,
+        20
+      ],
+      "color": [
+        240,
+        200,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "frank",
+      "look": {
+        "build": 3,
+        "colors": [
+          4,
+          2,
+          19
+        ],
+        "gender": 1,
+        "hair": 9,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "FRANCHISE FRANK",
+      "people": "Frank",
+      "rgb": [
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 6351051364.0,
+        "name": "Full Black Trimmed Beard"
+      },
+      "bg": [
+        80,
+        40,
+        20
+      ],
+      "color": [
+        240,
+        140,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 25321961,
+        "image": 25321744,
+        "name": "Friendly Grin"
+      },
+      "key": "Rocco",
+      "look": {
+        "build": 3,
+        "colors": [
+          17,
+          2,
+          18
+        ],
+        "gender": 1,
+        "hair": 1,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Full Black Trimmed Beard",
+          "feet": "Armored Boots",
+          "suit": "Plain Tee",
+          "visage": "Friendly Grin"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "ROCCO THE STALL COOK",
+      "people": "Rocco",
+      "rgb": [
+        [
+          200,
+          160,
+          110
+        ],
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13255,6 +13397,16 @@
       "key": "wade",
       "name": "WIPEOUT WADE",
       "title": "THE SORE LOSER"
+    },
+    {
+      "color": [
+        240,
+        200,
+        60
+      ],
+      "key": "frank",
+      "name": "FRANCHISE FRANK",
+      "title": "THE FRANCHISE KING"
     }
   ]
 }

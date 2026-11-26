@@ -7938,6 +7938,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Night Market: Franchise Frank (Docks district chain, 2026-11-26)
+			frank = {
+				name = "FRANCHISE FRANK",
+				color = { 240, 200, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 100, 20, 20 },
+					skin = { 240, 200, 170 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9698,6 +9712,7 @@ return {
 			["Grand Marshal"] = 74, -- side quest chain: The Big Parade (Downtown, 2026-11-26)
 			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
 			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
+			["Market Keeper"] = 77, -- side quest chain: The Night Market (Docks, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},
