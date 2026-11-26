@@ -1428,6 +1428,8 @@ incident runs out, the longest travel or wait is 9 s and the longest stretch wit
 | 12 | The Escort truck 9 > 14 studs/s and the Getaway truck 10 > 15 (600 studs took 67 s of walking beside it) |
 | 13 | Progress.unlockAt, unlocksBetween and nextUnlock take the hero's story: a mission is named only when open to play (the HUD's wiring is Lane B's) |
 
+Older tests changed on purpose: `tests/pacing_test.luau` (the boost's call now takes the pay's level), `tests/polish_pass9_test.luau` #15 (the unlock line is queued and resolved when said) and `tests/first30_test.luau`'s POWERS line test (the unlock line is said on the radio's next tick; the hero holds rank 1's 150 Credits so the line is "powerBoth").
+
 Checked and kept: the prologue's exact top-up to level 3; story minLevels (never the wall); time to a first gear
 drop (the Safehouse's Rare, 2:05) and the first upgrade (2:43-7:50); robots and incidents at levels 1 to 8 (a new
 hero's starter kit does 0.50-0.75 of the typical hero's damage, incidents 20-29 s alone, the slowest WaterMain at
