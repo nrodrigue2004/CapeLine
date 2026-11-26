@@ -7938,7 +7938,7 @@ return {
 					extras = {},
 				},
 			},
-			-- The Night Market: Franchise Frank (Docks district chain, 2026-11-26)
+			-- The Night Market: Franchise Frank (Coast district chain, 2026-11-26)
 			frank = {
 				name = "FRANCHISE FRANK",
 				color = { 240, 200, 60 },
@@ -9712,7 +9712,7 @@ return {
 			["Grand Marshal"] = 74, -- side quest chain: The Big Parade (Downtown, 2026-11-26)
 			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
 			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
-			["Market Keeper"] = 77, -- side quest chain: The Night Market (Docks, 2026-11-26)
+			["Market Keeper"] = 77, -- side quest chain: The Night Market (Coast, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

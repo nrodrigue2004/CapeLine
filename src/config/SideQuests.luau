@@ -904,16 +904,17 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
-		-- 2026-11-26 (Lane B, Everything Left 54: the Docks' third district chain): the Zinc Wharf night market, the
-		-- Docks' north-east warehouse where Rocco and the stall cooks hang their lanterns after the cranes stop.
-		-- Each Docks site keeps its own warehouse (see ZoneTugBerth). Its id sorts after every older site, so no
-		-- older pick moves.
+		-- 2026-11-26 (Lane B, Everything Left 54: the Coast's eighth chain): the Zinc Wharf, an old fishing wharf on
+		-- the south-west shore where Rocco and the stall cooks hang their lanterns after the boats come in. Far from
+		-- the other seven piers (the Docks' six warehouses all hold a site or a hangout). Its id sorts after every
+		-- older site, so no older pick moves.
 		ZoneZincWharf = {
 			name = "ZINC WHARF NIGHT MARKET",
-			district = "Docks",
-			near = { -18, -57 }, -- the north-east warehouse
-			height = { 14, 60 },
-			away = { pad = 60, door = 110, site = 100 },
+			district = "Coast",
+			shore = "pier",
+			near = { -1500, 2350 }, -- the south-west shore, far from the other seven piers
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -5089,8 +5090,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The market needs a real hero. Come back when the Docks know your name!",
-				villain = "Nothing here for you yet. Come back when the Docks have heard of you.",
+				hero = "The market needs a real hero. Come back when the coast knows your name!",
+				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
 			},
 			portrait = {
 				bg = { 80, 40, 20 },
@@ -18829,8 +18830,8 @@ return {
 				},
 			},
 		},
-		-- 2026-11-26 (Lane B, Everything Left 54: the Docks' third district chain): The Night Market. Rocco and the
-		-- stall cooks run a lantern-lit food market in the Zinc Wharf warehouse every night after the cranes stop,
+		-- 2026-11-26 (Lane B, Everything Left 54: the Coast's eighth chain): The Night Market. Rocco and the stall
+		-- cooks run a lantern-lit food market on the Zinc Wharf every night after the fishing boats come in,
 		-- and this week the generators die, the stalls get trashed and robots scare the crowds off. The twist lands
 		-- at step 4: it is Franchise Frank, the burger chain king, emptying the market so the port leases him the
 		-- wharf for a megastore. The Vigil keep the lanterns lit and the market open; the Dread Syndicate rob his
@@ -18840,14 +18841,14 @@ return {
 			bit = 67,
 			name = "The Night Market",
 			layer = "district",
-			district = "Docks",
+			district = "Coast",
 			giver = "Rocco",
 			site = "ZoneZincWharf",
-			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the coast's level floor
 			villain = { name = "FRANCHISE FRANK", title = "THE FRANCHISE KING" },
 			reward = { share = 3, title = "Market Keeper" },
 			blurb = {
-				hero = "Generators die and stalls get trashed: someone wants the Docks' night market shut.",
+				hero = "Generators die and stalls get trashed: someone wants the wharf's night market shut.",
 				villain = "A burger king wants the wharf so badly he's wrecking a food market. His safe is fat.",
 			},
 			lines = {
@@ -19035,7 +19036,7 @@ return {
 						kind = "finale",
 						enemy = "Anchor",
 						dress = "Frank",
-						hpMult = 7, -- about 24 s alone at level 11 (the finale table, 2026-11-26)
+						hpMult = 10, -- about 25 s alone at level 20 (the finale table, 2026-11-26)
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Franchise Frank and save the market",
