@@ -73,16 +73,17 @@ return {
 	-- as at 15. Was the robots' 6% a level (2.7 times from 5 to 40) against the heroes' 14 times.
 	squads = { from = 15 },
 	-- (polish pass 22) a lone goal robot's solo health multiplier by step kind (IncidentPlan.singleMult; kinds left
-	-- out x1). A Captain went down in 1.6 s alone before its first rally; with x6 its rally (the raised arm, a 0.8 s
-	-- warning) plays once or twice. runner.lead: once spotted it bolts at full speed this many seconds before it eases
+	-- out x1). A Captain went down in about a second alone before its first rally; with x6 its rally (the raised arm, a
+	-- 0.8 s warning) plays once or twice; the street fake (half a famous fake) cracked and fell in 4 s. runner.lead: once spotted it bolts at full speed this many seconds before it eases
 	-- off for a trailing chaser. The band: alone 6-25 s, 2 to 6 heroes never under 5 s (was about 1 s).
 	single = {
 		leader = { hp = 6 },
-		find = { hp = 3 },
+		find = { hp = 4 },
 		tug = { hp = 5 },
 		runner = { hp = 6, lead = 3 },
 		convoy = { hp = 3 },
 		barrage = { hp = 3 },
+		unmask = { hp = 2 },
 	},
 	medal = { gold = 0.5, silver = 0.8 }, -- cleared within this share of the time limit
 	objectPowerLevel = true, -- object HP scales with the zone level through Power = 30 + 6 x L

@@ -65,7 +65,7 @@ return {
 	-- `hits` of the Power at `atLevel` x `mult`, x the typical hero's damage against level 20's. Was `hits` of Power at
 	-- the zone level: the airship, train and float fell in 9-13 s at 25 and faster at 40, before their waves played.
 	-- The band (tests/polish_pass22_test.luau): the airship, train, float and truck 30-60 s alone, a clamp 8-20 s.
-	targets = { atLevel = 20, mult = 3 },
+	targets = { atLevel = 20, mult = 4 },
 	-- the districts "downtown" events may use (any listed name that exists in Config.City.districts, plus any
 	-- district with "Downtown" in its name or downtown = true): Uptown is the second downtown (PLACEHOLDER NAME)
 	downtowns = { "Downtown", "Uptown" },
