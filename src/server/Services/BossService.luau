@@ -423,6 +423,10 @@ local function rewardHero(
 	if mythic then
 		drops += 1
 	end
+	-- (polish pass 30) the Legendary roll for the participants and the top 50% (the MVPs roll theirs in bossMvp)
+	if defeated and tier ~= "mvp" and GearService.grantLegendary(player, tier, f.level) then
+		drops += 1
+	end
 	local styleId, shiny = 0, false
 	if r.style then
 		local got, isShiny = BossMath.styleRoll(Config, tier, rng)

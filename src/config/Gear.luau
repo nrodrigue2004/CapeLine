@@ -60,7 +60,9 @@ return {
 	-- No failure chance and no downgrade.
 	upgrade = { max = 10, perStep = 0.04, base = 12, power = 1.5 },
 	-- Salvage: tier dust x (1 + ilvl / 40). Styles stay unlocked.
-	salvage = { perIlvl = 40, maxPerRequest = 20 },
+	-- (polish pass 30) upgradeBack: plus this share of the Dust its upgrades cost (GearMath.upgradeSpent), so a piece
+	-- upgraded at level 40 is not 3,000 Dust thrown away at 50. NATE TO TUNE
+	salvage = { perIlvl = 40, maxPerRequest = 20, upgradeBack = 0.5 },
 	-- Retune: 800 Credits x tier mult rerolls one bonus stat (not the main stat); locked after 3.
 	retune = { credits = 800, max = 3 },
 
