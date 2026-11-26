@@ -318,6 +318,12 @@ function MoveMath.swimVertical(cfg: any, wishY: number, vertical: number, speed:
 	return math.clamp((wishY + vertical) * speed * k, -speed * k, speed * k)
 end
 
+-- (polish pass 19) Leap pressed while swimming: true when the hero is close enough under the top (`below` studs, nil
+-- when no top was found over them) to leap out of the water; deeper, Leap only swims up (Config.Move.swim.leapOut)
+function MoveMath.swimLeapsOut(cfg: any, below: number?): boolean
+	return below ~= nil and below <= (cfg.swim.leapOut or 4)
+end
+
 -- Does the sky's ceiling act at height y? Only up to hard + band: the mission pockets and the prologue's subway
 -- (y 3,000) are far above it, under their own roofs, and a Leap or a flight there must rise freely
 function MoveMath.ceilingOn(cfg: any, y: number): boolean

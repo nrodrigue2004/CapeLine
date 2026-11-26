@@ -144,7 +144,13 @@ local world: CastPlan.World = {
 		local hit = Workspace:Raycast(from, Vector3.new(0, -600, 0), losParams)
 		local d = if hit then from.Y - hit.Position.Y else 600
 		local piece = BuildingService.ray(from, Vector3.new(0, -1, 0), d)
-		return if piece < d or hit then from.Y - piece else 0
+		if piece < d or hit then
+			return from.Y - piece
+		end
+		-- (polish pass 19) under the water the ground is the seabed (Terrain, which these rays do not see): fields,
+		-- leaps, throws, placed things, walls and minions cast under the sea came down at street height, above the
+		-- surface and far from every sea robot
+		return DeepLayout.seabed(Config, x, y, z) or 0
 	end,
 }
 
@@ -522,13 +528,19 @@ CombatService.wallPoint = wallPoint
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Include
 groundParams.IgnoreWater = false
+-- (polish pass 19) the same, through the water: a line (Searing Gaze's beam, a shot or slash's blast point) cast from
+-- over the sea at a robot or the seabed under it stopped on the water's top and hit or dug nothing there (the frost
+-- breath keeps groundParams: it freezes the water it meets)
+local landParams = RaycastParams.new()
+landParams.FilterType = Enum.RaycastFilterType.Include
+landParams.IgnoreWater = true
 local function landPoint(origin: Vector3, at: Vector3): Vector3
 	local d = at - origin
 	local len = d.Magnitude
 	if len < 0.5 then
 		return at
 	end
-	local hit = Workspace:Raycast(origin, d / len * (len + (DS.ground.landReach or 8)), groundParams)
+	local hit = Workspace:Raycast(origin, d / len * (len + (DS.ground.landReach or 8)), landParams)
 	return if hit then hit.Position else at
 end
 
@@ -1185,6 +1197,11 @@ local function iceRaft(hero: any, at: Vector3)
 	local now = os.clock()
 	local f = Config.Deep.reactions.frostPlatform
 	if (raftUntil[hero.id] or 0) > now then
+		return
+	end
+	-- (polish pass 19) only over open sea: from the Sunken Line the raft came up through the Docks' street (a slab
+	-- that collides, in the road), and near the shore on the land
+	if not DeepLayout.openWater(Config, at.X, at.Z) then
 		return
 	end
 	raftUntil[hero.id] = now + f.life
@@ -3968,6 +3985,7 @@ function CombatService.init()
 	local city = Workspace:WaitForChild("City")
 	losParams.FilterDescendantsInstances = { city }
 	groundParams.FilterDescendantsInstances = { city, Workspace.Terrain }
+	landParams.FilterDescendantsInstances = { city, Workspace.Terrain }
 	Net.on(
 		"CombatUse",
 		function(player, num: number, aim: Vector3, hint: number, seq: number, charge: number?, step: number?)

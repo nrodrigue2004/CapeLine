@@ -46,6 +46,9 @@ local lastArea: string? = nil
 local caches: { [number]: { part: BasePart, label: TextLabel, burst: ImageLabel? } } = {}
 local A = D.art
 local commuters: { [number]: Model } = {}
+local commuterLabels: { [number]: TextLabel } = {} -- (polish pass 19) hidden while someone carries them
+local lastNamed: string? = nil -- (polish pass 19) the area last named, and when the hero was last in the water
+local wetAt = -math.huge
 DeepClient.state = { opened = {}, rescues = {}, carriers = {} } :: any
 DeepClient.underwater = false
 DeepClient.quayLabel = nil :: TextLabel?
@@ -205,7 +208,8 @@ local function buildMarkers()
 	end
 	for _, r in layout.rescues do
 		local m = commuter(Vector3.new(r.x, r.y, r.z), r.id)
-		marker(m.PrimaryPart :: BasePart, "TRAPPED! SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
+		commuterLabels[r.id] =
+			marker(m.PrimaryPart :: BasePart, "TRAPPED! SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
 		commuters[r.id] = m
 	end
 	-- the quay: where a carried commuter is set down
@@ -272,13 +276,15 @@ local function setLook(under: boolean, depth: number)
 		tint = c
 	end
 	if under and tint then
-		local k = math.clamp(depth / math.abs(D.trench.floor), 0, 1)
+		-- (polish pass 19) DeepLayout.lookAt: lighter at depth than before (Config.Deep.look dim and haze), so the trench
+		-- floor's caches and robots still read on a phone
+		local k, bright, density = DeepLayout.lookAt(Config, depth)
 		local col = rgb(L.tint):Lerp(rgb(L.deepTint), k)
 		tint.TintColor = Color3.new(1, 1, 1):Lerp(col, 0.55)
-		tint.Brightness = -0.05 - 0.25 * k
+		tint.Brightness = bright
 		tint.Saturation = -0.1
 		if air then
-			air.Density = L.haze[1] + (L.haze[2] - L.haze[1]) * k
+			air.Density = density
 			air.Offset = 0
 			air.Color = col
 			air.Decay = col:Lerp(Color3.new(0, 0, 0), 0.5)
@@ -299,11 +305,14 @@ local function setLook(under: boolean, depth: number)
 end
 
 local bubbleAt = 0
+local bubblesUp = 0 -- (polish pass 19) bubbles rising now (at most look.bubbleCap)
 local function bubbles(root: BasePart, now: number)
-	if now < bubbleAt or root.AssemblyLinearVelocity.Magnitude < 4 then
+	if now < bubbleAt or root.AssemblyLinearVelocity.Magnitude < 4 or bubblesUp >= (L.bubbleCap or 14) then
 		return
 	end
-	bubbleAt = now + L.bubbles
+	-- (polish pass 19) by preset: a part and a tween each, 12 a second on every phone before
+	bubbleAt = now + ((L.bubbleEvery and L.bubbleEvery[QualityController.name]) or L.bubbles)
+	bubblesUp += 1
 	local at = root.Position + Vector3.new(math.random() - 0.5, 1.5, math.random() - 0.5)
 	local b = part(
 		Vector3.one * (0.3 + math.random() * 0.4),
@@ -316,7 +325,10 @@ local function bubbles(root: BasePart, now: number)
 	b.Parent = folder
 	TweenService:Create(b, TweenInfo.new(1.4), { Position = at + Vector3.new(0, 6, 0), Transparency = 1 })
 		:Play()
-	task.delay(1.4, b.Destroy, b)
+	task.delay(1.4, function()
+		bubblesUp -= 1
+		b:Destroy()
+	end)
 end
 
 -- Kelp near the camera sways about its foot (CityBuilder tags each strand's mesh DeepKelp with its Foot); the
@@ -447,12 +459,16 @@ local function step()
 		local area = if DeepLayout.underwater(Config, pos.X, pos.Y, pos.Z)
 			then DeepLayout.area(Config, pos.X, pos.Z, pos.Y)
 			else nil
-		if area and area ~= lastArea then
+		-- (polish pass 19) named once per visit: a hero bobbing at the surface left and re-entered the area on every
+		-- dip and got the name toast each time; the same area is named again only after look.renameAfter s dry
+		if area and area ~= lastArea and DeepLayout.nameAgain(Config, area, lastNamed, now - wetAt) then
 			-- (pcall: the toast layer starts after this controller)
 			pcall(Toasts.show, { id = "note", calm = true, text = DeepLayout.NAMES[area] or area })
+			lastNamed = area
 		end
 		lastArea = area
 		if area then
+			wetAt = now
 			bubbles(root, now)
 		end
 	end
@@ -461,7 +477,10 @@ local function step()
 		local untilT = c.part:GetAttribute("Until")
 		if untilT then
 			local left = math.max(0, math.ceil(untilT - now))
-			c.label.Text = string.format("REFILLS IN %d:%02d", left // 60, left % 60)
+			local text = string.format("REFILLS IN %d:%02d", left // 60, left % 60)
+			if c.label.Text ~= text then -- (polish pass 19) a write only when the second changes, not ten a frame
+				c.label.Text = text
+			end
 		end
 	end
 	-- commuters: waiting at their pocket, held by a carrier, or gone until they wait again
@@ -482,6 +501,11 @@ local function step()
 		elseif waiting then
 			cf = CFrame.new(r.x, r.y + 0.3 * math.sin(now * 1.3 + r.id), r.z)
 				* CFrame.Angles(0, now * 0.4 + r.id, 0)
+		end
+		local tag = commuterLabels[r.id]
+		if tag then
+			-- (polish pass 19) "TRAPPED! SWIM CLOSE" stayed over a commuter already being carried to the quay
+			tag.Visible = carrier == nil
 		end
 		if cf then
 			m:PivotTo(cf)

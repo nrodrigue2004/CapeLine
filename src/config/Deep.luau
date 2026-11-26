@@ -55,8 +55,14 @@ return {
 	rescues = {
 		reach = 8,
 		respawn = 240,
-		quay = { x = 470, z = 545, reach = 18 }, -- swim the commuter here (pay: Economy.earn.deepRescue)
+		-- swim the commuter here (pay: Economy.earn.deepRescue). (polish pass 19) `surface`: a hero this many studs under
+		-- the waterline counts as at the surface (a swimmer's root bobs 2 to 3.5 under it; it was 2, so treading water
+		-- at the quay's edge paid only on a bob)
+		quay = { x = 470, z = 545, reach = 18, surface = 4 },
 	},
+	-- (polish pass 19) a hero `below` studs under their area's floor (deeper than any crater digs: 16 at most) is stuck
+	-- in the seabed's Terrain and is set back on the floor, `up` studs over it (SafehouseService's fall pass)
+	stuck = { below = 30, up = 6 },
 	-- zone level floors underwater (ZoneLevel: rewards follow the area, not the hero)
 	-- (trenchDeep: the Trench below trench.deepBelow, added with the level cap at 50 on 2026-11-17)
 	zoneFloor = { basin = 3, line = 6, shelf = 12, sea = 10, trench = 25, trenchDeep = 35 },
@@ -76,10 +82,20 @@ return {
 	look = {
 		tint = { 70, 150, 200 },
 		deepTint = { 20, 60, 110 }, -- at the trench floor
-		haze = { 0.62, 0.85 }, -- Atmosphere density just under the surface and at the trench floor (the sky has one)
+		-- Atmosphere density just under the surface and at the trench floor (the sky has one). (polish pass 19) was 0.62
+		-- to 0.85: at the trench floor the caches and sea robots were lost in the murk on a phone's small screen
+		haze = { 0.55, 0.72 },
+		-- (polish pass 19) the ColorCorrection's darkening just under the surface and at the trench floor (was 0.05 to
+		-- 0.30, on top of the haze: the Trench read near black)
+		dim = { 0.04, 0.18 },
+		renameAfter = 30, -- (polish pass 19) seconds out of the water before the same area's name shows again
 		fogStart = 10, -- Lighting fog, only for a place with no Atmosphere
 		fogEnd = 160,
-		bubbles = 0.08, -- seconds between bubbles from a moving hero
+		bubbles = 0.08, -- seconds between bubbles from a moving hero (high)
+		-- (polish pass 19) by preset (a part and a tween each: 12 a second on every phone before), and at most `bubbleCap`
+		-- rising at once
+		bubbleEvery = { low = 0.3, medium = 0.14, high = 0.08 },
+		bubbleCap = 14,
 	},
 	-- the deep art pass (2026-11-19; art/blender/deep.py, Config.DeepArt, Shared.DeepArtKit): the looks are drawn
 	-- by CityBuilder once imported (Art.Deep); these are the device's own touches (DeepClient), by preset
