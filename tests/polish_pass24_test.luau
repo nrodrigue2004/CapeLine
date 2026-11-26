@@ -120,7 +120,7 @@ return function(T: any)
 	end
 
 	test(
-		"Polish pass 24 #0: PvP time to kill: no one-shots, about 8 s at every level, level gaps an edge",
+		"Polish pass 24 #0: PvP time to kill: no one-shots, about 12 s at every level, level gaps an edge",
 		function()
 			local m = measure()
 			print(
@@ -185,16 +185,20 @@ return function(T: any)
 			for _, L in LEVELS do
 				local s = m.same[L]
 				check(
-					s.new.med >= 6 and s.new.med <= 12,
-					"level " .. L .. ": a typical fight lasts 6-12 s (" .. s.new.med .. ")"
+					s.new.med >= 10 and s.new.med <= 14,
+					"level "
+						.. L
+						.. ": a typical fight lasts about 12 s, 10-14 (nate's card 2026-11-26) ("
+						.. s.new.med
+						.. ")"
 				)
 				check(
-					s.new.lo >= 3.5,
+					s.new.lo >= 5,
 					"level " .. L .. ": no path wins in a blink (" .. s.new.los .. " " .. s.new.lo .. ")"
 				)
 				check(
-					s.new.hi <= 20,
-					"level " .. L .. ": no path needs 20 s+ (" .. s.new.his .. " " .. s.new.hi .. ")"
+					s.new.hi <= 24,
+					"level " .. L .. ": no path needs 24 s+ (" .. s.new.his .. " " .. s.new.hi .. ")"
 				)
 				check(
 					s.burstNew <= cap + 0.05,
@@ -321,6 +325,77 @@ return function(T: any)
 			),
 			"a knockup the count turns away does not lift the hero"
 		)
+	end)
+
+	-- nate's card 2026-11-26 ("Close the PvP gap further": "Tighter: ranks count less"): a lower hero's ranks lift to
+	-- the higher hero's level's typical ranks (Pvp.rankLift), levelBand 5 > 3
+	test("Polish pass 24 #0c: a lower hero's ranks lift in PvP (nate's card)", function()
+		local AbilityRules = require("../src/shared/AbilityRules")
+		local id: string? = nil
+		for _, k in Config.Abilities.order do
+			local r = Config.Abilities.list[k]
+			if r.slot == "skill" and not r.weapon and (r.coeff or 0) > 0 then
+				id = k
+				break
+			end
+		end
+		check(id ~= nil, "a ranked damage skill to test with")
+		if not id then
+			return
+		end
+		check(PvpRules.liftRank(Config, "skill", 10) == 1, "rank 1 under 15")
+		check(PvpRules.liftRank(Config, "skill", 40) == 5, "rank 5 at 40")
+		check(PvpRules.liftRank(Config, "super", 40) == 2, "super rank 2 at 40")
+		check(PvpRules.liftRank(Config, "basic", 40) == 1, "a basic has no ranks")
+		local eff1 = AbilityRules.effective(Config, id, 1, nil)
+		local up = PvpRules.rankFactor(Config, eff1, 10, 40, AbilityRules.effective)
+		local want = AbilityRules.effective(Config, id, 5, 1).coeff
+			/ AbilityRules.effective(Config, id, 1, 1).coeff
+		check(
+			math.abs(up - math.max(1, want)) < 1e-9,
+			"a rank 1 skill at 10 hits a 40 at rank 5's coeff (" .. up .. ")"
+		)
+		check(up >= 1 + Config.Abilities.rankCoeff - 1e-9, "at least rank 2's +10%")
+		check(
+			PvpRules.rankFactor(Config, eff1, 40, 10, AbilityRules.effective) == 1,
+			"the higher hero: its own ranks"
+		)
+		check(
+			PvpRules.rankFactor(Config, eff1, 30, 31, AbilityRules.effective) == 1,
+			"inside the band: its own ranks"
+		)
+		local eff5 = AbilityRules.effective(Config, id, 5, 1)
+		check(
+			PvpRules.rankFactor(Config, eff5, 10, 40, AbilityRules.effective) == 1,
+			"already ranked: nothing more"
+		)
+		check(
+			PvpRules.rankFactor(Config, { id = "nope" }, 10, 40, AbilityRules.effective) == 1,
+			"unknown ids: 1"
+		)
+		check(Config.Pvp.levelBand == 3, "levelBand 3 (nate's card)")
+		check(
+			has(
+				SV .. "FlagService.luau",
+				"PvpRules.rankFactor(Config, eff, attacker.level, target.level, AbilityRules.effective)"
+			)
+				and has(SV .. "CombatService.luau", 'eff.slot == "super" or eff.combo == true, eff)')
+				and has(
+					SV .. "CombatService.luau",
+					'raw = FlagService.damage(hero, cand.owner, raw, eff.slot == "super", eff)'
+				),
+			"both PvP hit paths send the hit's numbers"
+		)
+		-- the gap table with the lift: about 1.5x where both heroes have a super, under 2x where the lower has none yet
+		local m = measure()
+		for _, g in m.gaps do
+			local edge = g.d1 / g.u1
+			local cap = if g.b >= Config.Abilities.superLevel then 1.5 else 2
+			check(
+				edge <= cap,
+				g.a .. " on " .. g.b .. ": edge " .. string.format("%.2f", edge) .. " <= " .. cap
+			)
+		end
 	end)
 
 	test("Polish pass 24 #2: a PvP hit the target fully avoided carries no hold or knockback", function()

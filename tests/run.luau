@@ -2542,23 +2542,26 @@ test("M3: level gates: Epic from 20, Legendary from 30; fixed story rewards skip
 	)
 end)
 
-test("M3: levels: xpToNext, cumulative 68,400 to 40, level ups and the cap (Stats.levelCap)", function()
-	check(Progress.xpToNext(Config, 1) == 100 and Progress.xpToNext(Config, 2) == 112, "100, 112")
-	local total = Progress.totalTo(Config, 40)
-	near(total, 68400, 68400 * 0.01, string.format("level 40 takes %d Renown", total))
-	local lv, xp, gained = Progress.addRenown(Config, 1, 0, 250)
-	check(lv == 3 and xp == 38 and gained == 2, "250 Renown: level 3 with 38 over")
-	local CAP = Config.Stats.levelCap
-	local cap, capXp = Progress.addRenown(Config, CAP - 1, 0, 1e7)
-	check(cap == CAP and capXp == 0, "stops at the cap")
-	check(
-		select(1, Progress.nextUnlock(Config, 1)) == 3,
-		"next unlock after 1 is at 3 (Safehouse; first-30: no longer Flight)"
-	)
-	local at, what = Progress.nextUnlock(Config, 40)
-	check(at == CAP and what == Progress.CAP_UNLOCK, "after 40 the next unlock is the cap and Legacy")
-	check(Progress.nextUnlock(Config, CAP) == nil, "nothing after the cap")
-end)
+test(
+	"M3: levels: xpToNext, cumulative 70,500 to 40 (levels 10 to 15 x2.2, nate 2026-11-26), level ups and the cap (Stats.levelCap)",
+	function()
+		check(Progress.xpToNext(Config, 1) == 100 and Progress.xpToNext(Config, 2) == 112, "100, 112")
+		local total = Progress.totalTo(Config, 40)
+		near(total, 70500, 70500 * 0.01, string.format("level 40 takes %d Renown", total))
+		local lv, xp, gained = Progress.addRenown(Config, 1, 0, 250)
+		check(lv == 3 and xp == 38 and gained == 2, "250 Renown: level 3 with 38 over")
+		local CAP = Config.Stats.levelCap
+		local cap, capXp = Progress.addRenown(Config, CAP - 1, 0, 1e7)
+		check(cap == CAP and capXp == 0, "stops at the cap")
+		check(
+			select(1, Progress.nextUnlock(Config, 1)) == 3,
+			"next unlock after 1 is at 3 (Safehouse; first-30: no longer Flight)"
+		)
+		local at, what = Progress.nextUnlock(Config, 40)
+		check(at == CAP and what == Progress.CAP_UNLOCK, "after 40 the next unlock is the cap and Legacy")
+		check(Progress.nextUnlock(Config, CAP) == nil, "nothing after the cap")
+	end
+)
 
 test("M3: earnings: zone level formulas, bonuses multiply, the stack caps at x4", function()
 	local sc = Config.Economy.scale -- the M9 balance knobs over the spec formulas
@@ -5746,13 +5749,20 @@ test("Level cap 50: Renown, stats, zones, gear, bosses, PvP, Legacy and saves al
 	local prev = 0
 	for L = 1, CAP - 1 do
 		local need = Progress.xpToNext(Config, L)
+		-- (nate's card 2026-11-26) the step out of the slow 10-to-15 band (Economy.levels.mid) may drop back
+		local mid = Config.Economy.levels.mid
 		check(
-			need > 0 and need > prev,
+			need > 0 and (need > prev or (mid ~= nil and L == mid.to + 1)),
 			string.format("level %d to %d takes more than the step before", L, L + 1)
 		)
 		prev = need
 	end
-	near(Progress.totalTo(Config, 40), 68400, 684, "levels 1 to 40 keep the old curve")
+	near(
+		Progress.totalTo(Config, 40),
+		70500,
+		705,
+		"levels 1 to 40 keep the curve (plus the x2.2 for 10 to 15)"
+	)
 	local band = Progress.totalTo(Config, CAP) - Progress.totalTo(Config, 40)
 	check(band > 0, string.format("40 to the cap takes %d more Renown", band))
 	local lv, xp, gained = Progress.addRenown(Config, 1, 0, Progress.totalTo(Config, CAP) + 5000)
@@ -23904,7 +23914,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-fourth polish pass (2026-11-26): PvP fairness and feel (damage scale and one-hit cap, the level band,
 -- shared holds, the Crater dance, safehouse cover, protection, farm and loss caps, Fame ranks, the HQ boss sim);
 -- ONLY="Polish pass 24" (prints the PvP time-to-kill table)
-(require :: any)("./polish_pass24_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass24_test")({ test = test, check = check, Config = Config });
+-- the twenty-fifth polish pass (2026-11-26): the first 30 minutes (new slots fill anywhere, incident clocks and movers
+-- wait for a hero, the first boss promised from the prologue's end, the radio's lines at the right moment, the rookie
+-- boost on pay far above the hero, the escort trucks); ONLY="Polish pass 25" (FIRST30_REPORT=1 prints the timelines)
+(require :: any)("./polish_pass25_test")({ test = test, check = check, Config = Config });
+(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

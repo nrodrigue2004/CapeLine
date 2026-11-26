@@ -1378,3 +1378,152 @@ row, PvP pay (about an incident's), Fame rank rewards (every id has its bit), ev
 
 For Lane B: PvpHud's CUT_TEXT has no line for the new "cap" reason (the result card shows 0 Credits with no reason);
 HqHud's BOSS SIM row now reads the state's bossSimHp (a number reference only, its text unchanged).
+
+## Twenty-sixth pass (2026-11-26)
+
+Why: movement end to end, its feel and its edge cases: the 5 mobility picks and their travel, stamina and boost,
+landings, walls and roofs, the server's speed budget (a legit fast hero is never pulled back; a fail only pulls back),
+crossing districts and climbing towers, the camera at speed, touch and pad paths, the phone cost of movement effects.
+No new feature, save version or title bit (ProfileSchema untouched). Tests in `tests/polish_pass26_test.luau`
+(`ONLY="Polish pass 26"`, prints the tables). Studio checks 2750-2768.
+
+The travel table (#0): per pick at levels 1, 15 and 40 (ranks 0, 2 and 5; Flight's level-10 boost perk), seconds and
+the most stamina spent to cross Downtown (980), climb the landmark (820) and go the map edge to edge (4800), and the
+largest legit speed against MoveGuard's budget (guardCap x tolerance 1.15). Flight holds BOOST the whole way (the boost
+gate), Super-speed sprints and runs up the wall, Leaping chains full leaps and bounds up the face, the Acrobat sprints
+and scurries up, the Swing is the swing bot down a Downtown street plus zips up.
+
+| Pick | Lvl | Downtown s (stam) | Roof s (stam) | Edge s | Top legit / budget |
+|---|---|---|---|---|---|
+| Flight | 1 | 9.1 (127) | 13.9 (194) | 51.9 | 120 / 144 |
+| Flight | 15 | 7.9 (110) | 13.9 (194) | 44.6 | 128 / 155 |
+| Flight | 40 | 6.9 (62) | 13.8 (124) | 36.0 | 148 / 182 |
+| Super-speed | 1 | 10.3 (0) | 13.7 (164) | 48.5 | 110 / 126 |
+| Super-speed | 15 | 9.5 (0) | 13.7 (164) | 44.8 | 117 / 135 |
+| Super-speed | 40 | 8.3 (0) | 11.4 (68) | 38.9 | 135 / 156 |
+| Leaping | 1 | 11.5 (0) | 21.5 (0) | 56.5 | 177 / 203 |
+| Leaping | 15 | 10.6 (0) | 21.1 (0) | 51.8 | 187 / 215 |
+| Leaping | 40 | 9.1 (0) | 19.7 (0) | 44.7 | 213 / 245 |
+| Acrobat | 1 | 25.8 (0) | 12.4 (124) | 126.3 | 78 / 126 |
+| Acrobat | 15 | 25.8 (0) | 12.4 (124) | 126.3 | 78 / 126 |
+| Acrobat | 40 | 25.8 (0) | 11.1 (111) | 126.3 | 86 / 126 |
+| Swing | 1 | 15.9 (0) | 10.9 (0) | 77.9 | 120 / 138 |
+| Swing | 15 | 13.8 (0) | 9.8 (0) | 67.4 | 120 / 138 |
+| Swing | 40 | 13.6 (0) | 8.5 (0) | 66.8 | 135 / 167 |
+
+Every pick's fastest legit move sits inside its budget at every rank, and every pick tops the tallest roof on one bar.
+The Acrobat is the slowest across (its sprint is 38 at every rank: a wall and roof pick by design), so it is a Studio
+check, not a change. Forms and buffs reach guardCap through the "speed" buff and class speed it already multiplies.
+
+Before > after:
+
+- Weightless (Zero Point, 6 s) then BOOST at Flight rank 5 on 40 stamina: 54 failed speed samples (pull-backs and
+  strikes) > 0 (the server's stamina mirror drained through a zero-G the device flew free).
+- 40 s of BOOST held flying: 28 on-off flips > 8, boosting 24.3 > 27.3 s.
+- A fall with the stick held: 600 studs 95 > 28 studs/s of drift, the sky's ceiling (960) 121 > 28.
+- Camera at Super-speed: 100 studs/s FOV 70 > 80.7 and pull-back 0 > 3.1 studs; 125: 70 > 84.0, 0 > 4.0. A trained
+  cruise (Jet Stream, 74) read as "fast" against the base 60: pull-back 1.17 > 0.
+- A +25% buffed Super-speed run of 156 hopped at 125 > 156 (inside the buffed cap).
+- A Leap pressed in the last 0.07 s of the cooldown after a tapped leap: dropped > crouches when ready.
+
+| # | Fix |
+|---|---|
+| 1 | Super-speed sprints on touch with the stick at its edge, on the street and the water run (ClimbMath.sprinting); the smash still needs BOOST |
+| 2 | The camera's speed feel for every fast move off flight: runs, wall runs, rides, dashes, swings widen up to +20% and pull back up to 4 studs (Cinema.camera.runFov, CinemaPlan.speedView) |
+| 3 | The camera reads the hero's trained cruise (FOV, pull-back, bank, rumble), not the base 60 |
+| 4 | Everyone's light air control is capped: a fall's drift never builds past 28 (Move.air); a leap's own speed is kept, only turned |
+| 5 | A Leap pressed while the leap cools down is kept 0.3 s and crouches when ready (Move.leap.buffer) |
+| 6 | A stun or Downed in the crouch stops the leap |
+| 7 | BOOST held at an empty bar no longer flickers: it restarts by itself at 60 (Move.stamina.restart, MoveMath.boostGate); a fresh press still needs boostMin |
+| 8 | The same gate for the Acrobat's scurry |
+| 9 | Super-speed's running jump keeps a buffed run's speed (MoveMath.speedHop top) |
+| 10 | The Acrobat's wall run refills stamina like the air |
+| 11 | MoveGuard's stamina mirror boosts free in any zero-G (Weightless), as the device |
+| 12 | The mirror follows the device's held boost back on once it has stamina (no pull-back after a quick off-on) |
+| 13 | Held travel buttons (BOOST, LEAP, DOWN, SWING) turn the camera by their drag on touch (Move.touch.dragTurn) |
+| 14 | Tap-to-fly cruises at the spec's marker speed (75) and clearance (30, was a literal 40) |
+| 15 | A dash, knock, grapple or launch mid-swing lets go of the line |
+| 16 | A landing on water shows a pale water ring and no crack |
+| 17 | Movement effects on phones: one shared RaycastParams (MoveFx, FeelFx), trail and speed-line properties written only on a change |
+| 18 | The speed lines stay off under Reduce flashing (the boost FOV and trail stay) |
+
+Checked and kept: every rank's speeds inside speedCap (MoveRanks.check); everyone's 109.5 leap floor covers a cruise
+with UP held; letting go of a boost is covered by the bank; a boost cut out at the 960 ceiling falls inside the bank
+(88 of 98.9 studs); forms through the speed buff; the 2000-stud ocean ring and the soft and hard ceiling.
+
+Design note (no change): MoveCheck strikes still count toward GuardService's 3-in-10-minutes kick after a 2.5 s+
+network stall at top speed (avail x 3 + 32). That sits uneasily with "speed fails only pull the hero back"; the kick
+rule is nate's earlier call, so it is flagged, not changed.
+
+For Lane B: TravelStyleFx (the cosmetic flight trails) draws every player's trail, motes and bursts at any distance and
+on every preset; on phones it wants a camera range (like othersRange) and motes off on the low preset.
+## Twenty-fifth pass (2026-11-26)
+
+Why: the first 30 minutes and early progression after the balance passes (13's ability numbers, 14's weapons, 22's
+activity lengths, 23's robot curve, 24's PvP). No new feature, save version or title bit (ProfileSchema untouched).
+Tests in `tests/polish_pass25_test.luau` (`ONLY="Polish pass 25"`, prints the table; `FIRST30_REPORT=1` prints the
+whole timelines). The model is `tests/first30_sim.luau`. Studio checks 2700-2713.
+
+The model: a new hero walked from the prologue's end (Onboarding's timeline: 7:16 after joining) to level 15. It
+follows the guide's pointer: the world boss when it is up, an open Act 1 mission (each mission's length and quiet
+stretches measured by pass 8's paced walk on this branch), the Contract Board from its level (the day's first five
+pay double), else the nearer of the two incidents kept round it (clock and spawns by Incidents.spawner). Pay through
+Progress (the rookie boost, the daily quests, the day 1 login), gear through LootTable and GearMath (worn when
+better, salvaged into Dust and upgrades), spending as a player would (the next skill when a slot opens, move
+training, ranks lowest first). Damage from the balance sim (the hero's own skills and gear over the typical hero's).
+"story-first" plays missions back to back; "mixed" clears 2 incidents or contracts between missions.
+
+A new hero from the prologue's end (min:s), before > after:
+
+| Run | L4-L5 | L10 | L15 | 1st gear | 1st new skill | 1st move rank | First boss | Least time left on an incident | Longest gap |
+|---|---|---|---|---|---|---|---|---|---|
+| Hero, story-first | 0:28 > 2:05 | 5:39 > 7:44 | 25:53 > 25:53 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 5:11 | in the prologue > 7:44 | 100% > 100% | 0 > 0 s |
+| Hero, mixed | 0:28 > 2:05 | 8:17 > 11:37 | 30:07 > 29:13 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 2:43 | in the prologue > 7:35 | 56% > 100% | 89 > 67 s |
+| Villain, mixed | 0:28 > 2:05 | 7:28 > 11:15 | 27:27 > 28:02 | 0:28 > 2:05 | 0:34 > 2:11 | 0:34 > 2:43 | in the prologue > 7:35 | 53% > 100% | 89 > 67 s |
+
+Levels 2 and 3 come at the prologue's end (its exact top-up), and the first skill rank at 0:00 (the day 1 login's
+300 Credits). Before, the first world boss was promised from joining: it landed during the prologue and a hero out
+just then caught its last seconds at a level 15 server's pay, boosted x3.3 (levels 3 to 7 in one banner, before the
+Safehouse, then nothing new for a long while: 523 s with nothing bought from 7:50); a hero who missed it waited for
+the re-clamp. Now level 5 comes with the Safehouse's first clear at 2:05 and the first boss about 7:40 in; level 15
+is unchanged at about 26-29 minutes. No level gate ever binds (the story's minLevels are always met first), no
+incident runs out, the longest travel or wait is 9 s and the longest stretch without something new is a contract's
+67 s (was the Escort's 89 s).
+
+| # | Fix |
+|---|---|
+| 1 | Filling a slot that just opened (level 5's third skill, 10's fourth, the super at 20) works anywhere (AbilityRules.fillsOnly); a swap still needs a safehouse, HQ or Quick Swap |
+| 2 | An incident's time limit starts when a hero who sees it comes within 90 studs, or 150 s after its spawn (Incidents.spawner.clock, IncidentPlan.holdClock): the second of a hero's two incidents had 10-25 s of 60-75 left |
+| 3 | Nothing that can get away moves before the clock runs (runaway tram, tow, convoy, runner, barrage shells) |
+| 4 | The first-boss promise (6 minutes) counts from a new account's prologue end, not its join (BossService) |
+| 5 | The move training radio line waits until the hero can pay for the rank (GuidePlan.powerAt's credits; level 12's rank 2 costs 1,800) |
+| 6 | A level-up's unlock line waits for the radio and is said after a mission pocket and its result card (it was refused there and lost) |
+| 7 | The prologue's "The Safehouse mission is open!" plays: the line finds its mission when said, not before the Journal arrived |
+| 8 | The POWERS, Contract Board and side quest lines' waits do not run in a pocket or the prologue |
+| 9 | The world boss line also plays while the boss is still up (its 5 s landing passed in a pocket) |
+| 10 | A level-up does not refill a Downed or defeated hero's health under the Downed ring |
+| 11 | The rookie boost is left out of a reward paid more than 4 levels above the hero (a boss, its bounty, an event: Economy.rookie.gap) |
+| 12 | The Escort truck 9 > 14 studs/s and the Getaway truck 10 > 15 (600 studs took 67 s of walking beside it) |
+| 13 | Progress.unlockAt, unlocksBetween and nextUnlock take the hero's story: a mission is named only when open to play (the HUD's wiring is Lane B's) |
+
+Older tests changed on purpose: `tests/pacing_test.luau` (the boost's call now takes the pay's level), `tests/polish_pass9_test.luau` #15 (the unlock line is queued and resolved when said) and `tests/first30_test.luau`'s POWERS line test (the unlock line is said on the radio's next tick; the hero holds rank 1's 150 Credits so the line is "powerBoth").
+
+Checked and kept: the prologue's exact top-up to level 3; story minLevels (never the wall); time to a first gear
+drop (the Safehouse's Rare, 2:05) and the first upgrade (2:43-7:50); robots and incidents at levels 1 to 8 (a new
+hero's starter kit does 0.50-0.75 of the typical hero's damage, incidents 20-29 s alone, the slowest WaterMain at
+53-70% of its 100 s); villain bounties and pylons (4-18 s); contracts on new villains; every early prompt a touch
+button; the Daily login (claimed from its card).
+
+Left for nate:
+- Real story pace: missions take 2-3 minutes in the paced walk, but EconomySim's model uses Config.Story minutes of
+  8.5-15, so level 15 comes about 33-37 minutes after joining (the pacing model says about 2 hours; the Pacing test's
+  "short of 12 after 40 minutes" intent does not hold at the real pace), and Act 1 is played through in about an
+  hour (level 21 at 50:46 story-first). A decision for nate, not retuned here.
+- The Reality path's starter kit is the weakest (0.32-0.42 of the typical hero at levels 1-8; Blade the strongest).
+- The first boss's arena rotation can pick a far one (the Leviathan over the Trench) for a new account.
+
+For Lane B: Toasts, Hud and JuiceFx can pass the Journal to Progress.unlocksBetween, nextUnlock and unlockAt (the
+new `story` argument) so the level-up toast and "NEXT LV" never name a mission out of order; LoadoutScreen's
+"safehouse" reason could read as a swap (a newly opened slot now fills anywhere); the move training line can now play
+later than its level-up, and its text starts "Level up!" (a "you can afford move training" line would fit); pass 24's
+PvpHud "cap" line is still open.

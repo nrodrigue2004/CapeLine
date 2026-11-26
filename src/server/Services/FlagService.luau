@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
+local AbilityRules = require(Shared:WaitForChild("AbilityRules"))
 local RematchRules = require(Shared:WaitForChild("RematchRules"))
 local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
 
@@ -203,7 +204,11 @@ end
 
 -- A PvE damage roll as a PvP number: compressed Power and Health, supers at 60%
 -- (polish pass 24) each side's baselines at PvpRules.levels: the lower hero's lifted to within Pvp.levelBand of the other
-function FlagService.damage(attacker: any, target: any, raw: number, isSuper: boolean): number
+-- (nate's card 2026-11-26) `eff`: the hit's ability numbers; a lower hero's skill or super hits at Pvp.rankLift's rank
+function FlagService.damage(attacker: any, target: any, raw: number, isSuper: boolean, eff: any?): number
+	if eff then
+		raw *= PvpRules.rankFactor(Config, eff, attacker.level, target.level, AbilityRules.effective)
+	end
 	return PvpRules.damage(Config, raw, {
 		power = HeroService.power(attacker),
 		pvpPower = PvpRules.power(

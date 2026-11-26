@@ -48,7 +48,8 @@ return function(T: any)
 				"the prologue tops up exactly"
 			)
 			check(
-				string.find(es, "Progress.rookie(Config, hero.level)", 1, true) ~= nil,
+				-- (polish pass 25) the boost also takes the pay's level
+				string.find(es, "Progress.rookie(Config, hero.level", 1, true) ~= nil,
 				"Renown goes through the boost"
 			)
 			check(

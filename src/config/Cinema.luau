@@ -1253,6 +1253,10 @@ return {
 		--   `seconds` (FinisherFx.beat; a finisher's own slow wins); at most one every `gap` s
 		bank = { max = 0.1, rise = 4, fall = 3 },
 		speedFov = 0.12,
+		-- (polish pass 26) the same speed feel off flight (CinemaPlan.speedView): running, wall runs, rides, dashes, leaps
+		-- and swings at a flat speed past `from` widen the view up to `fov` more and pull the camera back up to `pull`
+		-- studs at `full` (Super-speed's 100-125 studs/s run had the plain view of a walk). NATE TO TUNE
+		runFov = { from = 34, full = 120, fov = 0.2, pull = 4 },
 		rumble = { amount = 0.05 },
 		landDip = { studs = 0.9, max = 2.2, minFall = 40, time = 0.4 },
 		cast = { skill = 0.035, super = 0.09 },

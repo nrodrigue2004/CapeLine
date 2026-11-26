@@ -119,15 +119,16 @@ function EconomyService.bonus(player: Player, opts: { [string]: any }?): Progres
 end
 
 -- Add Renown to the active character; returns levels gained. `exact`: a set amount that tops the hero up to a
--- level (the prologue's reward), so the rookie boost leaves it alone
-function EconomyService.addRenown(player: Player, amount: number, exact: boolean?): number
+-- level (the prologue's reward), so the rookie boost leaves it alone. `payLevel` (polish pass 25): the level the
+-- reward was paid at (Progress.rookie leaves out the boost far above the hero)
+function EconomyService.addRenown(player: Player, amount: number, exact: boolean?, payLevel: number?): number
 	local hero = HeroService.get(player)
 	local profile = DataService.get(player)
 	if not hero or not profile or not hero.loaded or amount <= 0 then
 		return 0
 	end
 	if not exact then
-		amount *= Progress.rookie(Config, hero.level) -- the rookie boost: the first levels come fast
+		amount *= Progress.rookie(Config, hero.level, payLevel) -- the rookie boost: the first levels come fast
 	end
 	local level, xp, gained = Progress.addRenown(Config, hero.level, hero.xp, amount)
 	HeroService.setProgress(hero, level, xp)

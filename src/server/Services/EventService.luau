@@ -1031,7 +1031,7 @@ local function pay(ev: Live)
 				credits, renown = EventPlan.rarePay(EC, credits, renown)
 			end
 			EconomyService.addCredits(player, credits)
-			EconomyService.addRenown(player, renown)
+			EconomyService.addRenown(player, renown, false, ev.level) -- (polish pass 25) paid at the event's level
 			-- the meteor shower's roll is the shard itself (a side event's crystals are not: it rolls here); (polish pass
 			-- 21) a helper who got no shard (a crowd of 15 raced for 6) gets the event's one roll like any other event
 			if ev.goal ~= "shards" or ev.side or not ev.grabbed[heroId] then

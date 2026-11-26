@@ -7,6 +7,9 @@
 
 local Progress = {}
 
+-- (polish pass 25) the story's order, for unlockAt's optional story (StoryPlan has no requires of its own)
+local StoryPlan = if script then require(script.Parent.StoryPlan) :: any else (require :: any)("./StoryPlan")
+
 function Progress.xpToNext(config: any, level: number): number
 	local lv = config.Economy.levels
 	if lv.lateFrom and level >= lv.lateFrom then
@@ -15,7 +18,12 @@ function Progress.xpToNext(config: any, level: number): number
 			lv.base * lv.growth ^ (lv.lateFrom - 2) * lv.lateGrowth ^ (level - lv.lateFrom + 1) + 0.5
 		)
 	end
-	return math.floor(lv.base * lv.growth ^ (level - 1) + 0.5)
+	local step = math.floor(lv.base * lv.growth ^ (level - 1) + 0.5)
+	local mid = lv.mid
+	if mid and level >= mid.from and level <= mid.to then
+		step = math.floor(step * mid.mult + 0.5) -- (nate's card 2026-11-26) levels 10 to 15 a bit slower
+	end
+	return step
 end
 
 function Progress.totalTo(config: any, level: number): number
@@ -29,8 +37,14 @@ end
 -- The rookie boost (list-combat 2026-11-20, nate: the first 30 minutes matter most: level 5 and a new power by
 -- about 15 minutes, the first mobility rank by about 20): Renown counts this many times over while the hero is
 -- below the levels in Config.Economy.rookie.renown (1 from there on). Earned only, the same for everyone.
-function Progress.rookie(config: any, level: number): number
+-- (polish pass 25) `payLevel`: the level the reward is paid at. A world boss and a city event pay at the server's median
+-- level, already far above a new hero's own: past Economy.rookie.gap levels above the hero the boost is left out (a
+-- level 3 hero's first boss at a level 15 server paid 656 Renown, levels 3 to 7 in one banner, before the Safehouse).
+function Progress.rookie(config: any, level: number, payLevel: number?): number
 	local R = config.Economy.rookie
+	if R and R.gap and payLevel and payLevel - level > R.gap then
+		return 1
+	end
 	return (R and R.renown[level]) or 1
 end
 
@@ -128,10 +142,10 @@ Progress.CAP_UNLOCK = "Level cap, Legacy" -- at Config.Stats.levelCap (50 since 
 -- borrowing, the second loadout, the PvP flag, gear tiers, story missions; the cap's line), or nil
 -- Everything opened from just past `from` up to `to` (a jump of several levels at once: every skipped level's
 -- unlocks, oldest first, joined), else nil. `max`: name at most that many, then "+N MORE" (a phone line)
-function Progress.unlocksBetween(config: any, from: number?, to: number, max: number?): string?
+function Progress.unlocksBetween(config: any, from: number?, to: number, max: number?, story: any?): string?
 	local out = {}
 	for L = math.max((from or to - 1) + 1, 1), to do
-		local u = Progress.unlockAt(config, L)
+		local u = Progress.unlockAt(config, L, story)
 		if u then
 			table.insert(out, u)
 		end
@@ -144,7 +158,11 @@ function Progress.unlocksBetween(config: any, from: number?, to: number, max: nu
 	return if #out > 0 then table.concat(out, ", ") else nil
 end
 
-function Progress.unlockAt(config: any, level: number): string?
+-- (polish pass 25) `story` (a hero's story, the Journal): a story mission is named only when it is open to play at
+-- that level, its mission before it cleared. Without it a mission is named at its minLevel whatever the order: the
+-- Safehouse's level 5 said "Unlocked: ... The Copy" with Framed still to play, and the HUD read "NEXT LV 6: The Signal"
+-- two missions early.
+function Progress.unlockAt(config: any, level: number, story: any?): string?
 	if level == config.Stats.levelCap then
 		return Progress.CAP_UNLOCK
 	end
@@ -197,8 +215,13 @@ function Progress.unlockAt(config: any, level: number): string?
 	if config.Heroic and config.Heroic.minLevel == level then
 		table.insert(out, "Heroic replays")
 	end
-	for _, m in (config.Story and config.Story.missions) or {} do
-		if not m.opening and m.minLevel == level and (m.act or 1) == 1 then
+	for num, m in (config.Story and config.Story.missions) or {} do
+		if
+			not m.opening
+			and m.minLevel == level
+			and (m.act or 1) == 1
+			and (story == nil or StoryPlan.state(config, story, level, num) == "open")
+		then
 			table.insert(out, m.name)
 		end
 	end
@@ -220,9 +243,9 @@ function Progress.levelTitles(config: any, level: number): { string }
 	return out
 end
 
-function Progress.nextUnlock(config: any, level: number): (number?, string?)
+function Progress.nextUnlock(config: any, level: number, story: any?): (number?, string?)
 	for l = level + 1, config.Stats.levelCap do
-		local text = Progress.unlockAt(config, l)
+		local text = Progress.unlockAt(config, l, story)
 		if text then
 			return l, text
 		end

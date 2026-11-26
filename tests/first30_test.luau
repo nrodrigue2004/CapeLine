@@ -391,6 +391,8 @@ return function(T: any)
 		require("../src/shared/StoryPlan").clear(story, 3)
 		StoryClient.journal = { missions = story.missions, choices = story.choices, pinned = 0 }
 		State.hero.level = 5
+		-- (polish pass 25) move training's line waits until its rank can be paid for: the hero has the Credits
+		State.profile.currency.credits = Config.Move.ranks.costs[1]
 		local function texts(): string
 			local out = {}
 			for _, c in sim.playerGui:GetDescendants() do
@@ -411,6 +413,11 @@ return function(T: any)
 				end)
 			end
 		end
+		frames(3)
+		-- (polish pass 25) the unlock line is queued with the level-up and said on the radio's next tick
+		sim:run("tick", function()
+			sim.service("RunService").Heartbeat:Fire(1.1)
+		end)
 		frames(3)
 		local copy = GuidePlan.worldLine(Config, "unlock", "hero", 4)
 		check(

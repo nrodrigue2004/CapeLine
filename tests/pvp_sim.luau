@@ -74,6 +74,13 @@ function P.hero(Config: any, set: string, level: number, kit: string?, vs: numbe
 		L = (PvpRules :: any).levels(Config, level, vs)
 	end
 	h.pvpLevel = L
+	-- (nate's card 2026-11-26) a lower hero's ranks lifted to Pvp.rankLift's at its banded level. The server lifts
+	-- only the hit's damage (coeff, mod, capstone); the model lifts the whole rank (rank 4's cooldown too), so it reads a
+	-- little kinder to the lower hero than play
+	if L > level and Config.Pvp.rankLift and (PvpRules :: any).liftRank then
+		h.skillRank = math.max(h.skillRank, (PvpRules :: any).liftRank(Config, "skill", vs :: number))
+		h.superRank = math.max(h.superRank, (PvpRules :: any).liftRank(Config, "super", vs :: number))
+	end
 	-- the fight's PvP damage scale (Pvp.damage, the higher hero's level) folded into Power: every hit carries it
 	h.power = PvpRules.power(Config, L, g.Might) * PvpRules.damageScale(Config, math.max(level, vs or level))
 	h.crit = Formulas.critChance(Config, PvpRules.minor(Config, g.Precision))
