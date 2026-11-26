@@ -173,4 +173,21 @@ return function(T: any)
 			"stars stay tappable"
 		)
 	end)
+	-- the incident tracker on a phone (Lane C, 2026-11-26): ~170 px wide, its row texts shrank to 9 px
+	test("Lane C 5: a phone's tracker rows keep 10 px text", function()
+		local fs = require("@lune/fs")
+		local src = fs.readFile("src/client/Ui/WorldHud.luau")
+		check(
+			string.find(src, "tracker.Size.X.Offset < U.phone.trackerNarrow", 1, true) ~= nil,
+			"narrow rows shorten"
+		)
+		-- every phone's tracker is narrow; tablets and PCs keep the full words
+		for _, size in { { 667, 317 }, { 750, 332 }, { 736, 302 }, { 844, 390 } } do
+			local b = TouchLayout.hud(Config, size[1], size[2], { touch = true })
+			check(
+				b.tracker.w < Config.Ui.phone.trackerNarrow,
+				string.format("%dx%d tracker %d", size[1], size[2], b.tracker.w)
+			)
+		end
+	end)
 end

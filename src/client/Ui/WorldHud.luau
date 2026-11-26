@@ -147,6 +147,13 @@ end
 -- mark: { shape, group, key } of the row's symbol (Kit.showMark), or nil
 local function setRow(f: Frame, title: string, sub: string, frac: number, color: Color3, mark: { any }?)
 	f.Visible = true
+	-- (Lane C mobile pass, 2026-11-26) a phone's tracker is ~170 px wide, and the texts shrank to 9 px to fit:
+	-- there the row drops its "EVENT:" / "CONTRACT:" word (the row's star or hex says it), the wide gaps, and
+	-- "studs" becomes "st"
+	if tracker.Size.X.Offset < U.phone.trackerNarrow then
+		title = (string.gsub(string.gsub(title, "EVENT: ", "", 1), "CONTRACT: ", "", 1))
+		sub = (string.gsub(string.gsub(sub, "   ", "  "), "(%d) studs", "%1 st"))
+	end
 	local holder = f:FindFirstChild("Mark") :: Frame
 	local on = mark ~= nil and Kit.showMark(holder, mark[1], color, mark[2], mark[3])
 	if not on then

@@ -211,6 +211,7 @@ return {
 		minText = 10, -- the smallest text on a phone (pixels, at 100% text size)
 		radarCompact = 88, -- the radar on a phone (132 elsewhere)
 		statusCompactW = 210, -- the status card's width on a phone (250 elsewhere)
+		trackerNarrow = 220, -- (Lane C) a tracker narrower than this drops the rows' EVENT: / CONTRACT: words
 		trackerRow = 52, -- an incident tracker row with its gap
 		panelMargin = 8, -- a fitted panel keeps this far from the screen's edge
 		minPanelScale = 0.8, -- a fitted panel never shrinks more than this (it scrolls instead)
