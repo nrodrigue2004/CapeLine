@@ -18,7 +18,7 @@ local Bits = if script
 
 local RoguesFile = {}
 
-RoguesFile.WORDS = 4 -- profile.rogues: ProfileSchema.SMALL_WORDS 32-bit words
+RoguesFile.WORDS = 8 -- profile.rogues: ProfileSchema.ROGUE_WORDS 32-bit words (4 until 2026-11-26)
 RoguesFile.BITS = RoguesFile.WORDS * 32
 
 export type Entry = {
@@ -387,7 +387,11 @@ function RoguesFile.validate(Config: any): { string }
 		if bit < 0 or bit >= RoguesFile.BITS then
 			table.insert(errs, what .. ": bit " .. bit .. " outside the save's " .. RoguesFile.BITS)
 		end
-		if bit < R.firstBit[group] or bit > R.lastBit[group] then
+		-- a group's main range, or its second one past the milestones once the main one is full (moreBits)
+		local more = R.moreBits and R.moreBits[group]
+		local inMain = bit >= R.firstBit[group] and bit <= R.lastBit[group]
+		local inMore = more ~= nil and bit >= more[1] and bit <= more[2]
+		if not inMain and not inMore then
 			table.insert(errs, what .. ": bit " .. bit .. " outside the " .. group .. " range")
 		end
 		if used[bit] then

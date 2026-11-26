@@ -8130,6 +8130,125 @@
     "title": "King Of Space Rocks"
   },
   {
+    "bit": 128,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        25,
+        25,
+        30
+      ],
+      [
+        220,
+        220,
+        230
+      ],
+      [
+        255,
+        60,
+        200
+      ]
+    ],
+    "dress": "Volume",
+    "dressBody": {
+      "eye": [
+        255,
+        60,
+        200
+      ],
+      "metal": [
+        60,
+        60,
+        70
+      ],
+      "suit": [
+        25,
+        25,
+        30
+      ],
+      "trim": [
+        220,
+        220,
+        230
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Volume",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        22,
+        14,
+        19
+      ],
+      "gender": 1,
+      "hair": 12,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Beast Mode"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Maxx Volume",
+    "person": "Volume",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        240,
+        110,
+        190
+      ],
+      [
+        175,
+        180,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The Promoter"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

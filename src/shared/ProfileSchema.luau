@@ -30,7 +30,11 @@ ProfileSchema.VERSION = 23
 ProfileSchema.BOSSES = 7 -- #Config.Boss.order (a test checks they match; 6 since bosses-3, 2026-11-20; 7 with Doctor Drizzle, 2026-11-22)
 ProfileSchema.SLOTS = 8
 ProfileSchema.STYLE_WORDS = 16 -- 512 bits
-ProfileSchema.SMALL_WORDS = 4 -- 128 bits for emotes, titles, Rogues File pages
+ProfileSchema.SMALL_WORDS = 4 -- 128 bits for emotes, titles
+-- 2026-11-26 (Lane B): the Rogues File gets 8 words (256 bits) of its own: its 128 were full (the villains' 64 to
+-- 119 and the milestones' 120 to 127). fill() pads an older save's 4 words to 8 and keeps every bit, so no
+-- migration step is needed
+ProfileSchema.ROGUE_WORDS = 8
 -- the seen scenes (Config.Cinema bits): their own 8 words, 256 bits, since save v12 (2026-11-18: 0 to 127 were
 -- full); a v11 save's 4 words keep every bit and pad with 0
 ProfileSchema.SEEN_WORDS = 8
@@ -246,7 +250,7 @@ function ProfileSchema.default(): { [string]: any }
 		styles = words(ProfileSchema.STYLE_WORDS),
 		emotes = words(ProfileSchema.SMALL_WORDS),
 		titles = words(ProfileSchema.SMALL_WORDS),
-		rogues = words(ProfileSchema.SMALL_WORDS),
+		rogues = words(ProfileSchema.ROGUE_WORDS),
 		-- the Rogues File's pages (Shared.RoguesFile): [bit as text] = { first UTC day, times beaten, level
 		-- first beaten at }; added 2026-11-18 without a version bump (repair fills and cleans it)
 		roguesLog = {},
@@ -1019,7 +1023,7 @@ local function repair(p: any): any
 			and b
 			and b % 1 == 0
 			and b >= 0
-			and b < ProfileSchema.SMALL_WORDS * 32
+			and b < ProfileSchema.ROGUE_WORDS * 32
 			and type(row) == "table"
 		then
 			roguesLog[tostring(b)] = {

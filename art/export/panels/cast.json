@@ -11519,6 +11519,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        20,
+        50
+      ],
+      "color": [
+        255,
+        80,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 128992838,
+        "image": 127959433,
+        "name": "Beast Mode"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "volume",
+      "look": {
+        "build": 2,
+        "colors": [
+          22,
+          14,
+          19
+        ],
+        "gender": 1,
+        "hair": 12,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Beast Mode"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "MAXX VOLUME",
+      "people": "Volume",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        40,
+        40
+      ],
+      "color": [
+        255,
+        120,
+        80
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7506135,
+        "image": 7506008,
+        "name": "Blinky"
+      },
+      "hair": {
+        "asset": 5268665185.0,
+        "name": "Braided Ponytail Redhead"
+      },
+      "key": "Jojo",
+      "look": {
+        "build": 1,
+        "colors": [
+          22,
+          3,
+          18
+        ],
+        "gender": 2,
+        "hair": 2,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Braided Ponytail Redhead",
+          "suit": "Plain Tee",
+          "visage": "Blinky"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "JOJO THE ROADIE",
+      "people": "Jojo",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12194,6 +12335,16 @@
       "key": "meteor",
       "name": "MISTER METEOR",
       "title": "KING OF SPACE ROCKS"
+    },
+    {
+      "color": [
+        255,
+        80,
+        200
+      ],
+      "key": "volume",
+      "name": "MAXX VOLUME",
+      "title": "THE PROMOTER"
     }
   ]
 }

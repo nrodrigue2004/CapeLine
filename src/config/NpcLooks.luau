@@ -294,6 +294,8 @@ return {
 		Dazzle = { clothes = 74364551618584, face = 0 }, -- a sparkling purple lab coat, a gold bow tie and star badge, goggles, a light bulb on the back
 		Luna = { clothes = 137086015967008, face = 0 }, -- a starry navy hoodie, a gold crescent moon, a star chart, a ringed planet on the back
 		Meteor = { clothes = 82749524512718, face = 0 }, -- a star-spangled navy showman's jacket, orange lapels, a rock on a chain, a meteor on the back
+		Jojo = { clothes = 89215195561359, face = 0 }, -- a black crew tee, an orange CREW band, a pass on a lanyard, an amp on the back
+		Volume = { clothes = 70835840691757, face = 0 }, -- a studded black leather tour jacket, a pink bolt, a gold VIP pass, a speaker stack on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

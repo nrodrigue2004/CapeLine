@@ -7840,6 +7840,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Rock Concert: Maxx Volume (Old Quarry district chain, 2026-11-26)
+			volume = {
+				name = "MAXX VOLUME",
+				color = { 255, 80, 200 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 20, 50 },
+					skin = { 225, 185, 160 },
+					hair = { 120, 80, 220 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9589,6 +9603,7 @@ return {
 			["Bee Keeper"] = 67, -- side quest chain: The Honey Heist (Farmland, 2026-11-25)
 			["Fair Scientist"] = 68, -- side quest chain: The Science Fair (Suburbs, 2026-11-26)
 			["Star Watcher"] = 69, -- side quest chain: The Stargazers (Radio Hill, 2026-11-26)
+			["Headliner"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

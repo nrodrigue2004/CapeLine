@@ -824,6 +824,16 @@ return {
 			district = "RadioHill",
 			hill = "flank",
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Old Quarry chain): the Quarry Stage, a band stage on the
+		-- quarry floor's west side, under the terraces the fans sit on (a floor spot, read from the hand-placed
+		-- landmark, so it never moves).
+		ZoneQuarryStage = {
+			name = "THE QUARRY STAGE",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { -90, -40 }, -- the west floor, clear of the ring, the shed, the dig camp and the crystal vein
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2268,6 +2278,41 @@ return {
 					visage = "Awkward", -- Roblox catalog face
 					beard = "Brown Full Trimmed Beard", -- a Roblox catalog beard
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Rock Concert's finale (Lane B, 2026-11-26): Maxx Volume, the stadium promoter, in a black leather
+		-- tour jacket with lightning-bolt studs, a VIP pass and dark glasses, and a giant speaker stack on the back.
+		-- Over the Captain's frame (he runs his crew), on the Sound path.
+		Volume = {
+			name = "Maxx Volume",
+			title = "The Promoter",
+			creature = false,
+			robot = true,
+			path = "Sound",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 60, 60, 70 },
+				eye = { 255, 60, 200 },
+				suit = { 25, 25, 30 },
+				trim = { 220, 220, 230 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 12, -- violet
+				colors = { 22, 14, 19 }, -- black, pink, silver
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Beast Mode", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4456,6 +4501,41 @@ return {
 					feet = "Sneakers",
 					visage = "Adoration", -- Roblox catalog face
 					hair = "Blonde Royal Braid", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Jojo = {
+			name = "JOJO THE ROADIE",
+			anchor = "site",
+			site = "ZoneQuarryStage",
+			color = { 255, 120, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The show needs a real hero. Come back when the quarry knows your name!",
+				villain = "Nothing here for you yet. Come back when the Old Quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 70, 40, 40 },
+				skin = { 200, 150, 115 },
+				hair = { 230, 130, 50 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 3,
+				hair = 2, -- crimson
+				colors = { 22, 3, 18 }, -- black, orange, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Blinky", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair (eyes clear of bangs)
 				},
 				tints = {},
 				mats = {},
@@ -16604,6 +16684,229 @@ return {
 							who = "meteor",
 							hero = "People WANT a piece of the sky! I just helped the sky along a little!",
 							villain = "My stock, my list, my fortune! Prepare for a direct hit!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Old Quarry chain): The Rock Concert. Jojo's crew is
+		-- putting on a free concert in the Old Quarry, the terraces for seats. But cables get cut, lights fall and
+		-- "rockfalls" scare the fans away. The twist lands at step 4: the accidents are robots run by Maxx Volume,
+		-- the stadium promoter, whose own show the same night is half empty while the free one is full. The Vigil
+		-- keep the fans safe and the show on; the Dread Syndicate rob his box office and sell his star's set list.
+		-- Both face Maxx Volume on the quarry floor.
+		{
+			id = "RockConcert",
+			bit = 60,
+			name = "The Rock Concert",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Jojo",
+			site = "ZoneQuarryStage",
+			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
+			villain = { name = "MAXX VOLUME", title = "THE PROMOTER" },
+			reward = { share = 3, title = "Headliner" },
+			blurb = {
+				hero = "A free concert in the Old Quarry keeps going wrong: cut cables, falling lights, rockfalls.",
+				villain = "A free quarry concert keeps going wrong, and a stadium across town sells more tickets.",
+			},
+			lines = {
+				offer = {
+					hero = "Our free show keeps falling apart, and it's no accident. Help us keep it running?",
+					villain = "Every time our show goes wrong, somebody's stadium sells more seats. Want to find out who?",
+				},
+				resume = {
+					hero = "The band's still tuning up. Let's go.",
+					villain = "The sabotage crew's still out there. Let's go.",
+				},
+				done = {
+					hero = "Listen to that crowd! Best show this quarry ever had, and you're on the guest list forever.",
+					villain = "His box office is empty and our show's still free. Stay away from my stage, okay?",
+				},
+			},
+			steps = {
+				-- 1. Jojo at the stage
+				{
+					hero = { kind = "talk", text = "Meet Jojo at the Quarry Stage" },
+					villain = { kind = "talk", text = "Get Jojo's tip at the Quarry Stage" },
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "Jojo",
+							hero = "Three shows, three disasters. Cables cut clean, a light rig dropped, and now 'rockfalls'.",
+							villain = "Every disaster hits right before the band plays. Somebody wants this crowd gone.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are cutting the stage cables right now! Scrap them before the show goes dark!",
+							villain = "Their robots dropped cases of gear behind the stage. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The cable cutters / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots cutting the stage cables",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three gear cases behind the stage",
+					},
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "volume",
+							text = "Cut it all! Nobody plays a free show on MY night!",
+						},
+					},
+				},
+				-- 3. The light rig / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a stagehand off the swaying light rig",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the ticket stubs",
+					},
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "Jojo",
+							hero = "The light rig's swaying with a stagehand on top of it! Get him down before it drops!",
+							villain = "That bot carries a bag of stadium ticket stubs. Catch it and we'll see who sold them.",
+						},
+					},
+				},
+				-- 4. The twist: Maxx Volume
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three fake rockfall charges",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the ticket stubs to a music paper",
+					},
+					at = "ZoneQuarryStage",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Fake rockfall charges stamped for Maxx Volume's crew! His stadium show is the same night!",
+							villain = "Maxx Volume's stadium show is half empty! Every ticket he sells is one we didn't take!",
+						},
+						{
+							who = "Jojo",
+							hero = "He'd scare a whole crowd half to death to fill his seats? That's not rock and roll!",
+							villain = "Maxx Volume! Then his box office is stuffed with tonight's cash. Go and get it.",
+						},
+					},
+				},
+				-- 5. Guard the crowd / hold the terrace
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the crowd while the band plays",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the terrace while your crew hits his box office",
+					},
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "volume",
+							hero = "They're PLAYING? Turn it off! Robots, pull every plug in that quarry!",
+							villain = "My box office! My take! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The witness / the set list
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the sound tech who quit his crew",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his star's three secret songs",
+					},
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "patch",
+							hero = "A sound tech quit Volume's crew tonight. She saw the charges planted. She's nearby. Find her!",
+							villain = "His star's new songs are on three tapes hidden round the quarry. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival label",
+					},
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will print it. But Volume's in the quarry in a speaker rig, and he's furious.",
+							villain = "The label paid. Volume's in the quarry in a speaker rig, and he's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Maxx Volume on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Volume",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Maxx Volume and save the show",
+						villainText = "Topple Maxx Volume and keep the take",
+					},
+					villain = "same",
+					at = "ZoneQuarryStage",
+					lines = {
+						{
+							who = "volume",
+							hero = "Free music? FREE? That's the worst idea I've ever heard! Time to turn it UP!",
+							villain = "My cash, my songs, my star! Let's see you dance to THIS!",
 						},
 					},
 				},
