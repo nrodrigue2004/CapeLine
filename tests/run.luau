@@ -3661,8 +3661,11 @@ test("M6: an incident rolls its robots, advances step by step, and earns a medal
 		"6 s of holding"
 	)
 	check(inc.done and IncidentPlan.fraction(inc) == 1, "done")
-	check(IncidentPlan.medal(IC, inc, 100 + 50) == "gold", "under half the limit: gold")
-	check(IncidentPlan.medal(IC, inc, 100 + 80) == "silver", "under 80%: silver")
+	-- (polish pass 34) medals on the template's par: within par x 1.25 gold, par x 2 silver (was half and 80% of the
+	-- limit, which every clear made gold)
+	local par = IC.templates.VaultBreach.par
+	check(IncidentPlan.medal(IC, inc, 100 + par) == "gold", "a clear on par: gold")
+	check(IncidentPlan.medal(IC, inc, 100 + par * 1.6) == "silver", "a slower one: silver")
 	check(IncidentPlan.medal(IC, inc, 100 + 105) == "bronze", "late: bronze")
 	local late = IncidentPlan.new(IC, rng, "FallingSign", 1, 0)
 	check(IncidentPlan.expired(late, 40) and not IncidentPlan.expired(late, 39), "the sign falls at 40 s")
@@ -23959,7 +23962,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-second polish pass (2026-11-26): performance after passes 7 to 30 for a 30-player server and phones (the
 -- robots' heights in holes, PvP rank factors, the robot tick's push pass, boss crowd rows, the underwater client,
 -- building impact rays): same outputs, cheaper; ONLY="Polish pass 32" (PASS32_REPORT=1 prints the timings)
-(require :: any)("./polish_pass32_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass32_test")({ test = test, check = check, Config = Config });
+-- the thirty-fourth polish pass (2026-11-26): the open-world activities minute to minute (incident and event variety,
+-- the Contract Board's re-roll and radar, moving bars and markers, lost cues, the hidden Mimic, squads on contracts,
+-- medals on a par, event pay through the scale); ONLY="Polish pass 34" (OPENWORLD_REPORT=1 prints the 30-minute table)
+(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
