@@ -187,6 +187,8 @@ export type Enemy = {
 	lockZ: number?,
 	disguised: boolean, -- a Mimic still dressed as a citizen
 	stalkSince: number, -- when a disguised Mimic first saw a hero
+	mates: boolean?, -- (polish pass 34) a site Mimic that has had a squad of its own fight near it
+	loneT: number?, -- (polish pass 34) seconds a lone site Mimic has had a hero in sight
 	ambush: boolean, -- the Mimic's first strike is still to come
 	lungeUntil: number, -- a Swarmer's or a Sneak Bot's lunge
 	lungeX: number,
@@ -3123,10 +3125,19 @@ local function thinkMimic(sim: Sim, e: Enemy, target: Hero?, speed: number, canM
 	local cfg = e.cfg
 	local now = sim.now
 	local dg = cfg.disguise
-	if e.disguised and e.tag ~= nil and not squadNear(sim, e, dg.alone) then
-		-- the last of its site's squad shows itself, so the site can always be finished (a hero hanging back
-		-- or hovering over it would never give it away, and it is no hit target while disguised)
-		reveal(sim, e)
+	if e.disguised and e.tag ~= nil then
+		if squadNear(sim, e, dg.alone) then
+			e.mates = true
+		elseif e.mates or not dg.lone or (target ~= nil and (e.loneT or 0) >= dg.lone) then
+			-- the last of its site's squad shows itself, so the site can always be finished (a hero hanging back
+			-- or hovering over it would never give it away, and it is no hit target while disguised)
+			reveal(sim, e)
+		elseif target ~= nil then
+			-- (polish pass 34) a site Mimic alone from the start (the Mimic in the crowd, the Copycat, an event's Mimic
+			-- wave) hides until a hero walks up to it or has been near it `lone` s: it showed itself on its first tick,
+			-- so "find it" had nothing to find
+			e.loneT = (e.loneT or 0) + dt
+		end
 	end
 	if e.disguised then
 		e.state = EnemySim.PATROL
