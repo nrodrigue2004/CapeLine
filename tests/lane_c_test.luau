@@ -107,4 +107,36 @@ return function(T: any)
 		check(n >= 2, "both lines are 15 px boxes (were 12: their text drew at 8 px)")
 		check(string.find(src, "bossCompact", 1, true) ~= nil, "a phone's bar uses its shorter words")
 	end)
+
+	test(
+		"Lane C 3: the art sets that never collide carry no collision hulls (art/upload/hull_sets.txt)",
+		function()
+			-- Open Cloud's import keeps every MeshPart's convex hulls (PhysicalConfigData): 10.3 MB of the place, sent to
+			-- every device. These sets are only ever cloned with CanCollide, CanQuery and CanTouch off, so
+			-- art/upload/strip_hulls.py drops them; a re-pulled set (pull_models.py runs it) must stay stripped. Without hulls
+			-- a set's file averages a few hundred bytes a MeshPart; with them about 3,700.
+			local fs = require("@lune/fs")
+			local roblox = require("@lune/roblox")
+			local n = 0
+			for set in string.gmatch(fs.readFile("art/upload/hull_sets.txt"), "[%w_]+") do
+				n += 1
+				local path = "art/models/" .. set .. ".rbxm"
+				local bytes = fs.readFile(path)
+				local parts = 0
+				for _, root in roblox.deserializeModel(bytes) do
+					for _, d in root:GetDescendants() do
+						if d:IsA("MeshPart") then
+							parts += 1
+						end
+					end
+				end
+				check(parts > 0, set .. ": has meshes")
+				check(
+					#bytes / math.max(parts, 1) < 1000,
+					string.format("%s: %d bytes a mesh (hulls kept?)", set, #bytes // math.max(parts, 1))
+				)
+			end
+			check(n >= 54, "every never-colliding set is listed (" .. n .. ")")
+		end
+	)
 end
