@@ -39,6 +39,11 @@ return {
 		helpRadius = 90, -- heroes this close at the clear who took part share the reward
 		abandonAfter = 45, -- an incident nobody has come near for this long is replaced
 		ownerFar = 600, -- or its hero has flown this far away
+		-- (polish pass 25) an incident's time limit starts when a hero who sees it first comes within `near` studs, or
+		-- `wait` s after it spawned at the latest (IncidentPlan.holdClock). It started at the spawn, so the second of a
+		-- hero's two incidents ran its clock while the hero cleared the first: a 60-75 s one had 10-25 s left by the
+		-- time a new hero got there (tests/first30_sim.luau). NATE TO TUNE.
+		clock = { near = 90, wait = 150 },
 	},
 	-- (polish pass 21) an incident follows the heroes at it (IncidentPlan.crowdMult): heroes within `radius` of the
 	-- step (who see it, not on a fast travel) count, at most `cap`; a defeat or nest step gets reinforcements
