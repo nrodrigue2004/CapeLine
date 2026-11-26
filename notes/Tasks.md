@@ -4487,3 +4487,21 @@ Polish pass 32 (2026-11-26, performance after passes 7 to 30 for a 30-player ser
 - [ ] 3055. PvP: a level 10 hero's rank 1 skill on a level 40 hero hits as hard as before the pass (same damage numbers for the same rolls), and the higher hero's hits are unchanged.
 - [ ] 3056. Wall chips, cracks, ground craters and a robot thrown through a wall still show their marks, on a whole building and on a Damaged one's wreck pieces.
 - [ ] 3057. A phone's frame rate (Shift+F5 or the Dev panel) in a 30-player fight with the world boss is no lower than on the build before this pass.
+
+## Polish pass 33
+
+Polish pass 33 (2026-11-26, how the world and story boss fights feel and read: every boss move's warning on the phone rule, big hits at 3 to 5 for a typical hero, cover behind buildings, rocks on roofs and terraces, passers-by not its marks, the pull's drag, the fight's calls only near it, the HQ slam). Tests in `tests/polish_pass33_test.luau` (`ONLY="Polish pass 33"`, `BALANCE_REPORT=1` prints the tables).
+
+- [ ] 3100. On a phone, stand at Rustjaw Prime's legs: its Stomp ring shows 1.75 s and a plain run (no sprint) gets you out before it lands; its Swipe cone (1.3 s) is stepped out of sideways.
+- [ ] 3101. Fly and hover by Rustjaw's head: the swat column warns 1.75 s and flying straight out clears it; the same on the Maw (1.6 s), the Leviathan (1.75 s), the Storm Colossus (1.9 s), the Swarm Queen, the Quarry Titan, Doctor Drizzle and the War-Frame.
+- [ ] 3102. Fight Rustjaw from 150+ studs for 10 s: its Leap warns 2.3 s on your spot; run out of the ring on foot before it lands. The tethers (Lure Beam, Vortex, Drone Chain, Hose Lasso, Grapple Claw) warn 1.75 s and a run sideways shakes them.
+- [ ] 3103. The Lumen Maw's Gravity Pull from its feet: the drag is gentler and a plain run gets out of the nova (35 studs) before it lands; running in with the pull never snaps you back; Downed in it, you do not slide; flying 100+ up over it, you are not dragged.
+- [ ] 3104. Hide behind a standing building from Rustjaw's Stomp and Eye Laser: no damage and no knock; step into the open: hit. On the building's roof: hit by the shells. The building it walks through gives no cover.
+- [ ] 3105. Stand on a roof by Rustjaw: its shoulder cannons' shell rings are drawn on the roof and hit you there; on the quarry's terraces the Maw's shard spikes and the Titan's rocks and lava pools are drawn on the terrace and hit you.
+- [ ] 3106. One hero fights Rustjaw while another does an incident 300-450 studs away: the second is never aimed at (no rings, shells or homing shots on them) and Rustjaw never leaps to them or walks the fight over.
+- [ ] 3107. Far across the city during a boss fight: no PHASE, ENRAGED, IT CALMS DOWN, IT'S COMING DOWN, CORE EXPOSED or RE-FORMS banner; near the fight (where its bar shows) they all show; in the War-Frame mission they show.
+- [ ] 3108. HQ boss sim: the slam ring fills in 1.5 s and the hit lands as it fills (never before), 14 studs out is clear.
+- [ ] 3109. A level 30 hero against a level 30 world boss: about 5 big hits (Stomp, Bite, Tail Sweep) Downs you, 4 once it is ENRAGED; no single hit takes more than half your health; a level 6 hero by a level 35 boss still loses at most 30% a hit.
+- [ ] 3110. The Leviathan's Surge in phase 3 warns 2.6 s and a swim out of its 70-stud ring from the hull gets clear; a diver 30 to 60 under the surface can see the surface telegraphs well enough to react (else they need drawing at the diver's depth: report).
+- [ ] 3111. The War-Frame mission: a burst that takes it from above 66% to under 33% at once still raises its back shield and calls its 6 Spark Drones.
+- [ ] 3112. The Quarry Titan's Eruption in phase 3: the 70-stud ring rumbles for 3 s, enough to run out from its feet; it still reads as its big move (craters, the shake).

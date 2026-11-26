@@ -639,8 +639,9 @@ function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color
 		cone(c, ev.r, ev.arc or 360, ev.yaw or 0, t)
 	elseif shape == "circles" or shape == "zone" then
 		-- bosses-3: a zone (storm clouds, lava pools) warns like circles: where it will stay for its time
-		for _, p in ev.points or {} do
-			ring(Vector3.new(p[1], groundY, p[2]), ev.r, t, false, 8)
+		-- (polish pass 33) each on the floor it lands on (a roof, a terrace: ev.floors), else the boss's ground
+		for i, p in ev.points or {} do
+			ring(Vector3.new(p[1], (ev.floors and ev.floors[i]) or groundY, p[2]), ev.r, t, false, 8)
 		end
 	elseif shape == "gust" then
 		-- bosses-3: the Storm Colossus's gust warns like a cone on the ground under it (it reaches every height)
@@ -700,8 +701,8 @@ function BossTelegraph.strike(ev: { [string]: any }, groundY: number, color: Col
 	if ev.shape == "ring" then
 		slam(c, ev.r or 40, true)
 	elseif ev.shape == "circles" then
-		for _, p in ev.points or {} do
-			slam(Vector3.new(p[1], groundY, p[2]), ev.r or 10, false)
+		for i, p in ev.points or {} do
+			slam(Vector3.new(p[1], (ev.floors and ev.floors[i]) or groundY, p[2]), ev.r or 10, false)
 		end
 	elseif ev.shape == "pull" then
 		slam(c, ev.r or 35, true)

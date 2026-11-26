@@ -73,6 +73,7 @@ type Visit = {
 		endsAt: number,
 		nextSlam: number,
 		slamAt: Vector3?,
+		slamLand: number?, -- (polish pass 33) when the drawn slam lands
 	}?,
 	sent: number,
 }
@@ -515,7 +516,10 @@ local function tick(v: Visit, now: number)
 	local sim = v.sim
 	if sim then
 		local root = HeroService.rootPart(v.hero)
-		if sim.slamAt and now >= sim.nextSlam - 0.01 then
+		-- (polish pass 33) it lands its own warning after the ring is drawn (Hq.bossSim.slamWarn): on these 2 Hz ticks the
+		-- ring said 1.2 s while the hit came 1.0 or 1.5 s after it (0.45 s to react and 14 studs out need 1.15)
+		local warnT = H.bossSim.slamWarn or 1.2
+		if sim.slamAt and now >= (sim.slamLand or sim.nextSlam) - 0.02 then
 			-- the slam lands: stand outside the ring
 			if root and (root.Position - sim.slamAt).Magnitude <= H.bossSim.slamRadius then
 				local hit = math.floor(v.hero.maxHealth * 0.1)
@@ -525,9 +529,10 @@ local function tick(v: Visit, now: number)
 			end
 			sim.slamAt = nil
 			sim.nextSlam = now + H.bossSim.slamEvery
-		elseif not sim.slamAt and now >= sim.nextSlam - 1.2 and root then
+		elseif not sim.slamAt and now >= sim.nextSlam - warnT and root then
 			sim.slamAt = root.Position
-			packet.slam = { sim.slamAt.X, sim.slamAt.Y, sim.slamAt.Z, H.bossSim.slamRadius, 1.2 }
+			sim.slamLand = now + warnT
+			packet.slam = { sim.slamAt.X, sim.slamAt.Y, sim.slamAt.Z, H.bossSim.slamRadius, warnT }
 		end
 		local left = math.max(0, sim.endsAt - now)
 		packet.sim = { left = math.ceil(left), hp = sim.hp, max = sim.max }

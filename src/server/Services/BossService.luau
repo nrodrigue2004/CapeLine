@@ -321,10 +321,19 @@ local function begin()
 			return BuildingState.boxesNear(book, x, z, r)
 		end
 	end
+	if book then
+		-- (polish pass 33) every boss: a standing building shelters a hero from its body's strikes, and a hero on a roof
+		-- is in reach of its rocks (BossSim.sheltered, BossSim.floorUnder)
+		sim.walls = function(x: number, z: number, r: number)
+			return BuildingState.boxesNear(book, x, z, r)
+		end
+	end
 	-- (polish pass 5) a boss on uneven ground (the Quarry Titan's terraces) keeps its feet on it (BossSim.settle);
 	-- never below the landing spot, never up onto anything taller than the quarry's walls
 	local FG = sim.cfg.followGround
-	if FG then
+	-- (polish pass 33) the Lumen Maw shares the quarry: its rocks and the floor zones reach heroes on the terraces from
+	-- the ground under them (BossSim.floorUnder; it never walks, so settle leaves it in its pit)
+	if FG or sim.cfg.arena == "OldQuarry" then
 		local world = CityBuilder.world
 		local top = at.Y + Config.World.quarry.wallHeight;
 		(sim :: any).ground = function(x: number, z: number): number
@@ -540,13 +549,21 @@ end
 -- The fight, frame by frame
 ---------------------------------------------------------------------------
 
-local function heroList(): { BossSim.Hero }
+local function heroList(f: Fight, now: number): { BossSim.Hero }
 	local out = {}
+	local active = B.hp.crowd.active
 	for _, h in HeroService.all() do
 		-- (never a hero in a story scene of its own: the prologue, a private mission run on the map; PhaseService)
 		local p = EnemyService.soloKey(h) == nil and HeroService.position(h)
 		if p then
-			table.insert(out, { id = h.id, x = p.X, y = p.Y, z = p.Z, alive = h.alive and not h.traveling })
+			-- (polish pass 33) fighting: a hit, heal, shield, rescue or block on its list within crowd.active s (BossSim's
+			-- marks: passers-by are never aimed at or leapt onto while others fight it)
+			local l = f.ledger[h.id]
+			local fights = l ~= nil and l.last ~= nil and now - l.last <= active
+			table.insert(
+				out,
+				{ id = h.id, x = p.X, y = p.Y, z = p.Z, alive = h.alive and not h.traveling, fights = fights }
+			)
 		end
 	end
 	return out
@@ -678,6 +695,19 @@ local function handleEvents(f: Fight)
 				)
 			end
 		end
+		if ev.k == "pull" then
+			-- (polish pass 33) the pull drags every hero inside it toward the boss through its warning (WorldFx, Boss.pull
+			-- .drag): the server grants that move, so one running in with the drag is never pulled back
+			local drag = (B.pull and B.pull.drag or 0) * (ev.t or 0)
+			if drag > 0 then
+				for _, h in HeroService.all() do
+					local hp = h.player and h.alive and HeroService.position(h)
+					if hp and (hp.X - ev.x) ^ 2 + (hp.Z - ev.z) ^ 2 <= ev.r * ev.r then
+						MoveGuard.grant(h, drag + 10)
+					end
+				end
+			end
+		end
 		if ev.k == "smash" then
 			-- it walked into a building: knock its pieces out where the body meets it (the diffs show the hole)
 			BuildingService.smash(ev.id, Vector3.new(ev.x, ev.y, ev.z), ev.dmg, ev.r)
@@ -751,7 +781,7 @@ end
 
 local function stepFight(f: Fight, now: number)
 	BossSim.followCrowd(f.sim, now, crowdRows(f))
-	BossSim.step(f.sim, now, heroList())
+	BossSim.step(f.sim, now, heroList(f, now))
 	stomp(f, now)
 	syncTargets(f)
 	handleEvents(f)

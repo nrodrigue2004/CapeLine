@@ -45,6 +45,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeshFix"))
+local BossRange = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossRange"))
 
 local WorldClient = require(script.Parent.Parent.Controllers.WorldClient)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
@@ -1094,6 +1095,7 @@ local function ground(x: number, y: number, z: number): Vector3
 end
 
 local pullUntil, pullAt, pullR = 0, Vector3.zero, 0
+local pullUp = math.huge -- (polish pass 33) the nova's reach above its feet (the boss's height): no drag over it
 
 -- The boss's look colour (the pull's motes, the strike's shockwave), the attack's red otherwise
 local function lookColor(num: number?): Color3
@@ -1111,6 +1113,8 @@ local function warn(ev: { [string]: any })
 	end
 	if ev.shape == "pull" then
 		pullUntil, pullAt, pullR = os.clock() + t, c, ev.r
+		local def = shown and B.bosses[shown.id]
+		pullUp = if def then def.height + (ev.alt or 0) else math.huge
 	end
 	local lsh = shown
 	if
@@ -1138,7 +1142,7 @@ local function warn(ev: { [string]: any })
 	local bs = shown
 	if bs and ev.a == "RockThrow" and ev.points and not far then
 		local hand = bs.model:GetPivot() * Vector3.new(35, 60, -6)
-		for _, p in ev.points do
+		for i, p in ev.points do
 			local rock = part(
 				folder,
 				Vector3.one * 7,
@@ -1151,7 +1155,7 @@ local function warn(ev: { [string]: any })
 			table.insert(rocks, {
 				part = rock,
 				from = hand,
-				to = Vector3.new(p[1], ev.y + 2, p[2]),
+				to = Vector3.new(p[1], ((ev.floors and ev.floors[i]) or ev.y) + 2, p[2]),
 				start = os.clock(),
 				dur = t,
 			})
@@ -1232,8 +1236,8 @@ local function strike(ev: { [string]: any })
 		)
 		FxLib.dust(c, ev.r * 0.5)
 	elseif ev.shape == "circles" then
-		for _, p in ev.points or {} do
-			local at = ground(p[1], ev.y, p[2])
+		for i, p in ev.points or {} do
+			local at = ground(p[1], (ev.floors and ev.floors[i]) or ev.y, p[2]) -- (polish pass 33) on its floor
 			CombatFx.slam(at, ev.r)
 			if ev.tall then
 				-- bosses-3: a lightning bolt from the storm clouds onto the spot
@@ -1265,12 +1269,14 @@ local function strike(ev: { [string]: any })
 		local lava = (ev.lo or 0) <= 0
 		local wet = ev.a == "PuddleSlick" -- Doctor Drizzle's puddle slicks: blue water on the grass, splashing
 		local parts: { BasePart } = {}
-		for _, p in ev.points or {} do
+		for i, p in ev.points or {} do
+			-- (polish pass 33) a pool on the roof or terrace the hero stood on (ev.floors), else on its ground
+			local fy = (ev.floors and ev.floors[i]) or ev.y
 			if wet then
 				local pool = part(
 					folder,
 					Vector3.new(0.4, ev.r * 2, ev.r * 2),
-					CFrame.new(p[1], ev.y + 0.3, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
+					CFrame.new(p[1], fy + 0.3, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
 					Color3.fromRGB(90, 170, 240),
 					Enum.Material.Glass,
 					Enum.PartType.Cylinder
@@ -1280,7 +1286,7 @@ local function strike(ev: { [string]: any })
 				local rim = part(
 					folder,
 					Vector3.new(0.5, ev.r * 2.15, ev.r * 2.15),
-					CFrame.new(p[1], ev.y + 0.2, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
+					CFrame.new(p[1], fy + 0.2, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
 					Color3.fromRGB(220, 244, 255),
 					Enum.Material.SmoothPlastic,
 					Enum.PartType.Cylinder
@@ -1290,7 +1296,7 @@ local function strike(ev: { [string]: any })
 				FxLib.emit(
 					"spatter",
 					Color3.fromRGB(170, 220, 255),
-					Vector3.new(p[1], ev.y + 1, p[2]),
+					Vector3.new(p[1], fy + 1, p[2]),
 					10,
 					Vector3.new(0, 1, 0)
 				)
@@ -1298,7 +1304,7 @@ local function strike(ev: { [string]: any })
 				local pool = part(
 					folder,
 					Vector3.new(0.6, ev.r * 2, ev.r * 2),
-					CFrame.new(p[1], ev.y + 0.35, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
+					CFrame.new(p[1], fy + 0.35, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
 					Color3.fromRGB(255, 120, 40),
 					Enum.Material.Neon,
 					Enum.PartType.Cylinder
@@ -1308,7 +1314,7 @@ local function strike(ev: { [string]: any })
 				FxLib.emit(
 					"spark",
 					Color3.fromRGB(255, 160, 60),
-					Vector3.new(p[1], ev.y + 1, p[2]),
+					Vector3.new(p[1], fy + 1, p[2]),
 					8,
 					Vector3.new(0, 1, 0)
 				)
@@ -1527,9 +1533,30 @@ local function mvpSpotlight(ev: { [string]: any })
 	end
 end
 
+-- (polish pass 33) the fight's calls (PHASE N, ENRAGED, IT CALMS DOWN, IT'S COMING DOWN, CORE EXPOSED, THE SWARM
+-- RE-FORMS) only where its bar shows (BossRange.hudNear: near the fight or on its list; a mission's boss always): they
+-- went to every device in the city, telling a hero on an incident across the map to get in close
+local function hearsFight(ev: { [string]: any }): boolean
+	local s = WorldClient.boss
+	if ev.story or (s and s.mission) then
+		return true
+	end
+	if not s then
+		return false
+	end
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local p = root and root.Position
+	local listed = (WorldClient.mine and WorldClient.mine.tier or "") ~= ""
+	return BossRange.hudNear(Config, s, p and p.X, p and p.Z, listed, true) == "bar"
+end
+
 local function bigMoment(ev: { [string]: any })
 	local s = shown
 	local style = State.hero.fxStyle
+	-- the calls below only where the fight's bar shows; the body's stagger, roar and the arena's shockwave still play
+	local hears = (ev.k ~= "phase" and ev.k ~= "enrage" and ev.k ~= "lower" and ev.k ~= "exposed")
+		or hearsFight(ev)
 	if ev.k == "land" then
 		task.delay(B.schedule.landing * 0.8, function()
 			local at = Vector3.new(ev.x, ev.y, ev.z)
@@ -1552,8 +1579,10 @@ local function bigMoment(ev: { [string]: any })
 		local fit = ART[s.id]
 		local glow = if fit and fit.look then rgb(fit.glow[math.clamp(ev.phase or 2, 1, #fit.glow)]) else WARN
 		CombatFx.nova(top, 40, style, glow, true)
-		CombatFx.banner(string.format("PHASE %d!", ev.phase), WARN, style)
-		Juice.fire("bossPhase", top, { mine = near(top, 500) })
+		if hears then
+			CombatFx.banner(string.format("PHASE %d!", ev.phase), WARN, style)
+			Juice.fire("bossPhase", top, { mine = near(top, 500) })
+		end
 		-- (boss fights pass, 2026-11-20) a phase hits the whole arena: a shockwave runs out over the ground from its feet
 		-- in the phase's colour, with a roar-sized shake for everyone near (the slow-mo is FinisherFx's)
 		local feet = s.model:GetPivot().Position
@@ -1578,11 +1607,13 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "enrage" then
 		-- nobody has come close for a while (2026-11-19): it attacks faster and harder until someone does
 		if ev.on then
-			CombatFx.banner("ENRAGED! GET IN CLOSE!", WARN, style)
+			if hears then
+				CombatFx.banner("ENRAGED! GET IN CLOSE!", WARN, style)
+			end
 			if s and s.anim then
 				BossAnim.play(s.anim, "enrage")
 			end
-		else
+		elseif hears then
 			CombatFx.banner("IT CALMS DOWN!", Color3.fromRGB(255, 200, 60), style)
 		end
 	elseif ev.k == "shield" and s and s.anim and (ev.left or 0) <= 0 then
@@ -1641,7 +1672,9 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "lower" and s then
 		-- bosses-3: the Storm Colossus comes down to rooftop height (its fan sputters): everyone can reach it
 		if ev.on then
-			CombatFx.banner("IT'S COMING DOWN! HIT IT!", Color3.fromRGB(150, 230, 255), style)
+			if hears then
+				CombatFx.banner("IT'S COMING DOWN! HIT IT!", Color3.fromRGB(150, 230, 255), style)
+			end
 			if s.anim then
 				BossAnim.play(s.anim, "weak")
 			end
@@ -1649,12 +1682,14 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "exposed" and s then
 		-- bosses-3: every formation broken: the Swarm Queen's core crashes down, its shells open
 		if ev.on then
-			CombatFx.banner("CORE EXPOSED! SMASH IT!", Color3.fromRGB(255, 200, 60), style)
-			Juice.fire("bossPhase", s.model:GetPivot().Position, { mine = false })
+			if hears then
+				CombatFx.banner("CORE EXPOSED! SMASH IT!", Color3.fromRGB(255, 200, 60), style)
+				Juice.fire("bossPhase", s.model:GetPivot().Position, { mine = false })
+			end
 			if s.anim then
 				BossAnim.play(s.anim, "weak")
 			end
-		else
+		elseif hears then
 			CombatFx.banner("THE SWARM RE-FORMS!", WARN, style)
 		end
 	elseif ev.k == "plink" and s then
@@ -1715,8 +1750,14 @@ local function pullStep(dt: number)
 	if d.Magnitude > pullR or d.Magnitude < 6 then
 		return
 	end
-	-- a steady 14 studs a second drag on top of whatever the hero is doing (running out still escapes it)
-	root.CFrame += d.Unit * 14 * dt
+	-- (polish pass 33) never a Downed hero (it slid across the floor into the nova while waiting for a revive), nor a
+	-- flier above the nova's reach (BossSim's pull hits up to the boss's height: it was dragged across the sky for nothing)
+	if Players.LocalPlayer:GetAttribute("Downed") == true or root.Position.Y - pullAt.Y > pullUp then
+		return
+	end
+	-- a steady drag (Config.Boss.pull.drag, 10 a second; it was 14 written here) on top of whatever the hero is doing:
+	-- running out still escapes it, and the server grants it (BossService)
+	root.CFrame += d.Unit * ((B.pull and B.pull.drag) or 10) * dt
 end
 
 -- The world boss on screen for the lock-on (LockClient): its middle and its height, or nil when none is drawn
