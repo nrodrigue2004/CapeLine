@@ -1378,3 +1378,82 @@ row, PvP pay (about an incident's), Fame rank rewards (every id has its bit), ev
 
 For Lane B: PvpHud's CUT_TEXT has no line for the new "cap" reason (the result card shows 0 Credits with no reason);
 HqHud's BOSS SIM row now reads the state's bossSimHp (a number reference only, its text unchanged).
+
+## Twenty-sixth pass (2026-11-26)
+
+Why: movement end to end, its feel and its edge cases: the 5 mobility picks and their travel, stamina and boost,
+landings, walls and roofs, the server's speed budget (a legit fast hero is never pulled back; a fail only pulls back),
+crossing districts and climbing towers, the camera at speed, touch and pad paths, the phone cost of movement effects.
+No new feature, save version or title bit (ProfileSchema untouched). Tests in `tests/polish_pass26_test.luau`
+(`ONLY="Polish pass 26"`, prints the tables). Studio checks 2750-2768.
+
+The travel table (#0): per pick at levels 1, 15 and 40 (ranks 0, 2 and 5; Flight's level-10 boost perk), seconds and
+the most stamina spent to cross Downtown (980), climb the landmark (820) and go the map edge to edge (4800), and the
+largest legit speed against MoveGuard's budget (guardCap x tolerance 1.15). Flight holds BOOST the whole way (the boost
+gate), Super-speed sprints and runs up the wall, Leaping chains full leaps and bounds up the face, the Acrobat sprints
+and scurries up, the Swing is the swing bot down a Downtown street plus zips up.
+
+| Pick | Lvl | Downtown s (stam) | Roof s (stam) | Edge s | Top legit / budget |
+|---|---|---|---|---|---|
+| Flight | 1 | 9.1 (127) | 13.9 (194) | 51.9 | 120 / 144 |
+| Flight | 15 | 7.9 (110) | 13.9 (194) | 44.6 | 128 / 155 |
+| Flight | 40 | 6.9 (62) | 13.8 (124) | 36.0 | 148 / 182 |
+| Super-speed | 1 | 10.3 (0) | 13.7 (164) | 48.5 | 110 / 126 |
+| Super-speed | 15 | 9.5 (0) | 13.7 (164) | 44.8 | 117 / 135 |
+| Super-speed | 40 | 8.3 (0) | 11.4 (68) | 38.9 | 135 / 156 |
+| Leaping | 1 | 11.5 (0) | 21.5 (0) | 56.5 | 177 / 203 |
+| Leaping | 15 | 10.6 (0) | 21.1 (0) | 51.8 | 187 / 215 |
+| Leaping | 40 | 9.1 (0) | 19.7 (0) | 44.7 | 213 / 245 |
+| Acrobat | 1 | 25.8 (0) | 12.4 (124) | 126.3 | 78 / 126 |
+| Acrobat | 15 | 25.8 (0) | 12.4 (124) | 126.3 | 78 / 126 |
+| Acrobat | 40 | 25.8 (0) | 11.1 (111) | 126.3 | 86 / 126 |
+| Swing | 1 | 15.9 (0) | 10.9 (0) | 77.9 | 120 / 138 |
+| Swing | 15 | 13.8 (0) | 9.8 (0) | 67.4 | 120 / 138 |
+| Swing | 40 | 13.6 (0) | 8.5 (0) | 66.8 | 135 / 167 |
+
+Every pick's fastest legit move sits inside its budget at every rank, and every pick tops the tallest roof on one bar.
+The Acrobat is the slowest across (its sprint is 38 at every rank: a wall and roof pick by design), so it is a Studio
+check, not a change. Forms and buffs reach guardCap through the "speed" buff and class speed it already multiplies.
+
+Before > after:
+
+- Weightless (Zero Point, 6 s) then BOOST at Flight rank 5 on 40 stamina: 54 failed speed samples (pull-backs and
+  strikes) > 0 (the server's stamina mirror drained through a zero-G the device flew free).
+- 40 s of BOOST held flying: 28 on-off flips > 8, boosting 24.3 > 27.3 s.
+- A fall with the stick held: 600 studs 95 > 28 studs/s of drift, the sky's ceiling (960) 121 > 28.
+- Camera at Super-speed: 100 studs/s FOV 70 > 80.7 and pull-back 0 > 3.1 studs; 125: 70 > 84.0, 0 > 4.0. A trained
+  cruise (Jet Stream, 74) read as "fast" against the base 60: pull-back 1.17 > 0.
+- A +25% buffed Super-speed run of 156 hopped at 125 > 156 (inside the buffed cap).
+- A Leap pressed in the last 0.07 s of the cooldown after a tapped leap: dropped > crouches when ready.
+
+| # | Fix |
+|---|---|
+| 1 | Super-speed sprints on touch with the stick at its edge, on the street and the water run (ClimbMath.sprinting); the smash still needs BOOST |
+| 2 | The camera's speed feel for every fast move off flight: runs, wall runs, rides, dashes, swings widen up to +20% and pull back up to 4 studs (Cinema.camera.runFov, CinemaPlan.speedView) |
+| 3 | The camera reads the hero's trained cruise (FOV, pull-back, bank, rumble), not the base 60 |
+| 4 | Everyone's light air control is capped: a fall's drift never builds past 28 (Move.air); a leap's own speed is kept, only turned |
+| 5 | A Leap pressed while the leap cools down is kept 0.3 s and crouches when ready (Move.leap.buffer) |
+| 6 | A stun or Downed in the crouch stops the leap |
+| 7 | BOOST held at an empty bar no longer flickers: it restarts by itself at 60 (Move.stamina.restart, MoveMath.boostGate); a fresh press still needs boostMin |
+| 8 | The same gate for the Acrobat's scurry |
+| 9 | Super-speed's running jump keeps a buffed run's speed (MoveMath.speedHop top) |
+| 10 | The Acrobat's wall run refills stamina like the air |
+| 11 | MoveGuard's stamina mirror boosts free in any zero-G (Weightless), as the device |
+| 12 | The mirror follows the device's held boost back on once it has stamina (no pull-back after a quick off-on) |
+| 13 | Held travel buttons (BOOST, LEAP, DOWN, SWING) turn the camera by their drag on touch (Move.touch.dragTurn) |
+| 14 | Tap-to-fly cruises at the spec's marker speed (75) and clearance (30, was a literal 40) |
+| 15 | A dash, knock, grapple or launch mid-swing lets go of the line |
+| 16 | A landing on water shows a pale water ring and no crack |
+| 17 | Movement effects on phones: one shared RaycastParams (MoveFx, FeelFx), trail and speed-line properties written only on a change |
+| 18 | The speed lines stay off under Reduce flashing (the boost FOV and trail stay) |
+
+Checked and kept: every rank's speeds inside speedCap (MoveRanks.check); everyone's 109.5 leap floor covers a cruise
+with UP held; letting go of a boost is covered by the bank; a boost cut out at the 960 ceiling falls inside the bank
+(88 of 98.9 studs); forms through the speed buff; the 2000-stud ocean ring and the soft and hard ceiling.
+
+Design note (no change): MoveCheck strikes still count toward GuardService's 3-in-10-minutes kick after a 2.5 s+
+network stall at top speed (avail x 3 + 32). That sits uneasily with "speed fails only pull the hero back"; the kick
+rule is nate's earlier call, so it is flagged, not changed.
+
+For Lane B: TravelStyleFx (the cosmetic flight trails) draws every player's trail, motes and bursts at any distance and
+on every preset; on phones it wants a camera range (like othersRange) and motes off on the low preset.
