@@ -36,8 +36,16 @@ local SkylinePlan = require(Shared:WaitForChild("SkylinePlan"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local CityBuilder = {}
+-- (polish pass 32, perf) ParkBuilder found once (required late: it requires this module): every height read (the
+-- robots' hundreds a frame) looked up script.Parent.ParkBuilder and required it again
+local parkModule: any = nil
 local function parkHeight(x: number, z: number): number?
-	return require(script.Parent.ParkBuilder).heightAt(x, z)
+	local park = parkModule
+	if not park then
+		park = require(script.Parent.ParkBuilder) :: any
+		parkModule = park
+	end
+	return park.heightAt(x, z)
 end
 CityBuilder.world = nil :: any
 CityBuilder.layout = nil :: any -- the Downtown layout (M1 callers)
