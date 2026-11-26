@@ -399,6 +399,11 @@ local swapAt = -math.huge
 local windupUntil = 0
 local queuedSwap: number? = nil
 
+-- (Lane B, after polish pass 28) is a swap waiting on a wind-up or the swap gap? The HUD's swap button pulses
+function CombatClient.swapQueued(): boolean
+	return queuedSwap ~= nil
+end
+
 -- Hold the power (1) or the weapon (2). The swap shows at once here; the server flips its own copy too.
 function CombatClient.hold(which: number)
 	local held = if which == 2 then "weapon" else "power"
@@ -2283,7 +2288,13 @@ function CombatClient.init()
 					local key = Config.Weapons.keys[i]
 					State.Toast:Fire({
 						id = "note",
-						text = string.format("Mastery %d opens %s", Config.Weapons.mastery.skills[key], key),
+						-- (Lane B, after polish pass 28) with the weapon's progress: "Mastery 12/25 opens X"
+						text = string.format(
+							"Mastery %d/%d opens %s",
+							WeaponRules.masteryLevel(Config, State.hero.weaponMastery),
+							Config.Weapons.mastery.skills[key],
+							key
+						),
 					})
 				else
 					startHold(action, id)

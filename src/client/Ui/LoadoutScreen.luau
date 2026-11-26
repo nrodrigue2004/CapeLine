@@ -313,7 +313,12 @@ local function card(id: string, order: number): Frame
 	desc.Parent = f
 	if isWeapon and not unlocked then
 		local lock = Kit.label({
-			Text = string.format("MASTERY %d OPENS IT", Config.Weapons.mastery.skills[row.weaponKey] or 0),
+			-- (Lane B, after polish pass 28) the weapon's progress too: "MASTERY 12/25 OPENS IT"
+			Text = string.format(
+				"MASTERY %d/%d OPENS IT",
+				AbilityRules.masteryLevel(Config, h.weaponMastery),
+				Config.Weapons.mastery.skills[row.weaponKey] or 0
+			),
 			Size = UDim2.new(1, -12, 0, 22),
 			Position = UDim2.new(0, 6, 1, -28),
 			maxText = 16,

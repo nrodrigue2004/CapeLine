@@ -670,4 +670,25 @@ return function(ctx: { [string]: any })
 			"the badge's next unlock"
 		)
 	end)
+	test(
+		"Polish B: a locked weapon key shows Mastery progress and a queued swap pulses the swap button",
+		function()
+			local fs = require("@lune/fs")
+			local AR = require("../src/shared/AbilityRules")
+			-- progress is the shared rule's level (polish pass 28's tail), never worked out from points in the UI
+			check(AR.masteryLevel(Config, 0) == 0, "no points, level 0")
+			check(AR.masteryLevel(Config, AR.masteryPoints(Config, 25)) == 25, "X's points read 25")
+			local cc = fs.readFile("src/client/Controllers/CombatClient.luau")
+			check(string.find(cc, '"Mastery %d/%d opens %s"', 1, true) ~= nil, "the locked key's note")
+			check(
+				string.find(cc, "WeaponRules.masteryLevel(Config, State.hero.weaponMastery)", 1, true) ~= nil,
+				"its level"
+			)
+			check(string.find(cc, "function CombatClient.swapQueued", 1, true) ~= nil, "the queued swap")
+			local ls = fs.readFile("src/client/Ui/LoadoutScreen.luau")
+			check(string.find(ls, '"MASTERY %d/%d OPENS IT"', 1, true) ~= nil, "the loadout card")
+			local hud = fs.readFile("src/client/Ui/Hud.luau")
+			check(string.find(hud, "CombatClient.swapQueued()", 1, true) ~= nil, "the swap button pulses")
+		end
+	)
 end
