@@ -173,6 +173,9 @@ type Run = {
 	heroic: boolean?,
 	foeLevel: number,
 	foeHp: number, -- (Heroic: the health bump; 1 otherwise)
+	-- (polish pass 29) each side's picks answered or kept in this run: side key -> choice number -> option
+	-- (MissionRules.withPicks, picksToTake)
+	picked: { [string]: { [number]: number } }?,
 }
 
 local busy: { [number]: Run } = {} -- pocket index -> its run
@@ -1395,7 +1398,9 @@ startStage = function(run: Run)
 		local lead = leadFor(run, key)
 		if lead then
 			local story = StoryService.story(lead)
-			present[key] = if story then story.choices else {}
+			-- (polish pass 29) the run's own picks on top: a chooser who left handed the side on with the card answered
+			present[key] =
+				MissionRules.withPicks(if story then story.choices else {}, run.picked and run.picked[key])
 			leads[key] = lead
 		end
 	end
@@ -1432,6 +1437,17 @@ startStage = function(run: Run)
 	end
 end
 
+-- (polish pass 29) a pick this run's side answered or kept, for the branches after it and the members who clear with it
+local function notePick(run: Run, key: string, choice: number, option: number?)
+	if not option or option <= 0 then
+		return
+	end
+	run.picked = run.picked or {}
+	local side = (run.picked :: any)[key] or {}
+	side[choice] = option;
+	(run.picked :: any)[key] = side
+end
+
 local function tickChoice(run: Run, track: Track, st: any)
 	if not table.find(run.members, track.lead) then
 		-- the side's chooser left: the next member of that side answers
@@ -1464,6 +1480,7 @@ local function tickChoice(run: Run, track: Track, st: any)
 	end
 	if story.choices[st.choice] ~= 0 then
 		-- a replay keeps the first pick
+		notePick(run, track.key, st.choice, story.choices[st.choice])
 		Net.fire("Toast", lead, { id = "choiceKept", choice = st.choice, option = story.choices[st.choice] })
 		task.delay(1.5, function()
 			if track.st == st and not track.done then
@@ -1472,14 +1489,26 @@ local function tickChoice(run: Run, track: Track, st: any)
 		end)
 		return
 	end
+	-- (polish pass 29) a chooser not on this mission in their own story (a friend acts behind, answering for their side)
+	-- picks for this run only: it was saved into their story for a mission they had not reached, so their own first
+	-- play of it later kept a pick made out of the plot's order and never asked them
+	local lh = run.heroes[lead]
+	local ownLevel =
+		SidekickRules.storyLevel(Config.Sidekick, lh and lh.level or 1, run.level, run.m.minLevel or 1)
+	local saves = StoryPlan.cleared(story, run.num) or StoryPlan.canEnter(Config, story, ownLevel, run.num)
 	StoryService.ask(lead, st.choice, StoryPlan.labels(Config, st.choice, track.key), function(option)
 		if runs[lead] ~= run or track.st ~= st or track.done then
 			return
 		end
-		StoryService.choose(lead, st.choice, option)
+		if saves then
+			StoryService.choose(lead, st.choice, option)
+		end
 		local r: any = run
 		r.chose = r.chose or {}
 		r.chose[track.key] = lead
+		-- (polish pass 29) the pick as saved (a card answered twice keeps the first)
+		local saved = StoryService.story(lead)
+		notePick(run, track.key, st.choice, saved and saved.choices[st.choice] or option)
 		track.have = 1
 	end)
 end
@@ -2597,14 +2626,19 @@ local function pay(run: Run, player: Player): { [string]: any }
 		out.renown += extra
 	end
 	out.sidekick, out.mentor = sidekick or nil, mentor or nil
-	MissionService.Cleared:Fire(player, run.num, {
-		mentor = mentor,
-		sidekick = sidekick,
-		taskForce = run.tf,
-		party = #run.members,
-		op = run.m.op,
-		heroic = run.heroic,
-	})
+	-- (polish pass 29) a task force is one clear, on its last leg: each leg's pay fired it, so one run counted as 5
+	-- sidekick, mentor and mentor-quest clears
+	local lastLeg = not run.tf or (run.leg or 1) >= (run.m.legs or 1)
+	if lastLeg then
+		MissionService.Cleared:Fire(player, run.num, {
+			mentor = mentor,
+			sidekick = sidekick,
+			taskForce = run.tf,
+			party = #run.members,
+			op = run.m.op,
+			heroic = run.heroic,
+		})
+	end
 	if run.tf then
 		return MissionService.payTaskForce and MissionService.payTaskForce(run, player, out, own) or out
 	elseif run.m.custom then
@@ -2613,10 +2647,22 @@ local function pay(run: Run, player: Player): { [string]: any }
 	end
 	-- first-clear rewards only for a member on this mission in their own story (a helper replaying it, or
 	-- ahead of it, gets the clear pay above)
-	local canClear = player == run.player or StoryPlan.canEnter(Config, story, own, run.num)
+	-- (polish pass 29) the leader too reads their own story: a lead passed on (passLead) to a member far behind in the
+	-- story cleared this mission out of order (its bit set with the missions before it still to play, so the story
+	-- later skipped it); a member up to Sidekick.storySlack levels under the gate counts as at it (SidekickRules.
+	-- storyLevel)
+	local storyLevel = SidekickRules.storyLevel(Config.Sidekick, own, run.level, run.m.minLevel or 1)
+	local canClear = StoryPlan.canEnter(Config, story, storyLevel, run.num)
 	if canClear and StoryPlan.clear(story, run.num) then
 		out.first = true
 		local m = run.m
+		-- (polish pass 29) the side's picks from this run go into a member's own story where they had none (only the
+		-- side's chooser was asked: everyone else cleared with the card unanswered, its Skill Points and lines lost)
+		local side = if run.sides[player] == "villain" then "villain" else "hero"
+		local picks = run.picked and (run.picked[side] or run.picked.both)
+		for _, row in MissionRules.picksToTake(story.choices, picks) do
+			StoryService.choose(player, row[1], row[2])
+		end
 		if m.renown then
 			EconomyService.addRenown(player, m.renown)
 			out.renown += m.renown
@@ -2650,6 +2696,7 @@ function finishRun(run: Run, ok: boolean)
 	cleanStage(run)
 	local members = table.clone(run.members)
 	local hasEnding = ok and StoryPlan.ending(Config, run.num) ~= nil
+	local storyDone: { [Player]: boolean } = {}
 	if ok then
 		for _, player in members do
 			if player.Parent then
@@ -2665,6 +2712,10 @@ function finishRun(run: Run, ok: boolean)
 				end
 				Net.fire("MissionResult", player, pay(run, player))
 				Net.fire("MissionState", player, statePacket(run, player))
+				-- (polish pass 29) the act's ending broadcast is this member's only when the mission is cleared in their own
+				-- story: a helper behind in it got the act's end (PUBLIC ENEMY #1 and their name) acts early
+				local s = StoryService.story(player)
+				storyDone[player] = s ~= nil and StoryPlan.cleared(s, run.num)
 			end
 		end
 	end
@@ -2685,7 +2736,7 @@ function finishRun(run: Run, ok: boolean)
 				travel(run, player, run.entries[player] or run.entry, function()
 					one()
 					-- (Act 3: each side its own ending)
-					local ending = if hasEnding
+					local ending = if hasEnding and storyDone[player]
 						then StoryPlan.ending(Config, run.num, run.sides[player])
 						else nil
 					if ending then

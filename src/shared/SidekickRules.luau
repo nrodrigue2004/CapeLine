@@ -85,6 +85,17 @@ function SidekickRules.renown(S: any, level: number, levels: { number }): (numbe
 	return 1, false, false
 end
 
+-- (polish pass 29) the level a member's story reads for a first clear (StoryPlan.canEnter): a member up to
+-- `storySlack` levels under the mission's gate, in a run at or over it (they were raised to play it), counts as at the
+-- gate, so a friend one level short who played the whole mission with the party is not sent back to play it again.
+-- The mission order still holds (it must be their story's next), and the raise itself never leaves the pocket.
+function SidekickRules.storyLevel(S: any, level: number, missionLevel: number, minLevel: number): number
+	if level < minLevel and missionLevel >= minLevel and level + (S.storySlack or 0) >= minLevel then
+		return minLevel
+	end
+	return level
+end
+
 -- Robots' and bosses' health in a pocket for this many players
 function SidekickRules.partyHp(S: any, n: number): number
 	return S.partyHp[math.clamp(n, 1, #S.partyHp)]

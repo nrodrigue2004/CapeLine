@@ -215,11 +215,14 @@ function Progress.unlockAt(config: any, level: number, story: any?): string?
 	if config.Heroic and config.Heroic.minLevel == level then
 		table.insert(out, "Heroic replays")
 	end
+	-- (polish pass 29) with the story, every act's missions: since nate's levels 10 to 15 card Act 2's last and Act 3's
+	-- gates are what a hero waits on (levels 14 to 18), and the level-up banner and NEXT LV named none of them. Without
+	-- it only Act 1's, as before (a later act's mission named at its level would be acts out of order).
 	for num, m in (config.Story and config.Story.missions) or {} do
 		if
 			not m.opening
 			and m.minLevel == level
-			and (m.act or 1) == 1
+			and ((m.act or 1) == 1 or story ~= nil)
 			and (story == nil or StoryPlan.state(config, story, level, num) == "open")
 		then
 			table.insert(out, m.name)
