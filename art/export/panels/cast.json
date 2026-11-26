@@ -11231,6 +11231,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7177954907.0,
+        "name": "Styled Beard White"
+      },
+      "bg": [
+        50,
+        30,
+        80
+      ],
+      "color": [
+        190,
+        130,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 20722130,
+        "image": 20722053,
+        "name": "Shiny Teeth"
+      },
+      "key": "dazzle",
+      "look": {
+        "build": 1,
+        "colors": [
+          12,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Styled Beard White",
+          "feet": "Armored Boots",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Shiny Teeth"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "DOCTOR DAZZLE",
+      "people": "Dazzle",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        80,
+        120
+      ],
+      "color": [
+        120,
+        220,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 416846300,
+        "image": 416829065,
+        "name": "Anime Surprise"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "Theo",
+      "look": {
+        "build": 1,
+        "colors": [
+          10,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 1,
+        "mats": {},
+        "pieces": {
+          "feet": "Sneakers",
+          "hair": "Hair Base In Brown",
+          "suit": "Plain Tee",
+          "visage": "Anime Surprise"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "THEO THE INVENTOR",
+      "people": "Theo",
+      "rgb": [
+        [
+          40,
+          110,
+          220
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -11886,6 +12028,16 @@
       "key": "buzz",
       "name": "BARONESS BUZZ",
       "title": "QUEEN OF BUZZCO CANDY"
+    },
+    {
+      "color": [
+        190,
+        130,
+        255
+      ],
+      "key": "dazzle",
+      "name": "DOCTOR DAZZLE",
+      "title": "STAR OF SCIENCE TV"
     }
   ]
 }

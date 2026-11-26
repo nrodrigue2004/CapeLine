@@ -1720,6 +1720,7 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 16: an incident with no server row for 4 keep periods (20 s) leaves the device; a hero who no longer sees an incident's side is sent GONE.
 - 2026-11-24 polish pass 16: no idle radio while Downed; an open choice card goes when a run ends; device-started scenes end on a new body; no sneak while Downed; a plain Reset cuts held moves; task force rejoin uses MissionRules.canJoin.
 - 2026-11-24 nate's card ("Borrowed skills hit at 80%"): Config.Abilities.crossDamage = 0.8 for skills from another archetype (damage only; same-archetype borrows full); the best borrow at 40 drops from x1.80 to x1.57, buff borrows unchanged (nate to decide on more).
+- 2026-11-26 Lane B: The Science Fair (chain 58, the Suburbs' fifth; title bit 68 Fair Scientist; Rogues bit 118): ZoneMakerClub a shop lot near {1300,300}
 - 2026-11-26 polish pass 17: Downed, a PvP defeat, a Reset or a bot's defeat ends an Awakening (Awakening.stop via CombatService.heroDown); the meter stays spent.
 - 2026-11-26 polish pass 17: a slot switch or Legacy retire (applyProfile on a loaded hero) ends the Awakening, empties the meter and ends the form.
 - 2026-11-26 polish pass 17: the Awakening meter's hurt gain counts only the health a hit took (Awakening.hurtShare), never an overkill.

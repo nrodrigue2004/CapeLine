@@ -126,7 +126,7 @@ return {
 		88270600424831,
 		126416440864677,
 		129512112304697,
-		95958901806086,
+		129550329167246,
 	},
 	-- each portrait's { sheet, column, row } (0-based column and row), keyed like
 	-- Config.Story.guides.speakers, Config.SideQuests.givers and Config.Mentors.list ids
@@ -263,6 +263,8 @@ return {
 		Kai = { 9, 1, 0 },
 		buzz = { 9, 2, 0 },
 		Abe = { 9, 3, 0 },
+		dazzle = { 9, 0, 1 },
+		Theo = { 9, 1, 1 },
 	},
 	-- the same portrait as another key
 	aliases = {

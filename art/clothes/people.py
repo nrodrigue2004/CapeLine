@@ -3577,6 +3577,70 @@ def buzz():
     return s.im, p.im
 
 
+def theo():
+    """Theo the inventor (The Science Fair, 2026-11-26): a blue club hoodie with a gold atom crest, a pencil and a
+    screwdriver in the pocket, a rain cloud with a lightning bolt on the back, khaki trousers and sneakers."""
+    s, p = T(), T()
+    blue, gold = (50, 110, 210), (240, 190, 60)
+    top(s, blue)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 34, fy + 66, fx + 94, fy + 96], fill=(40, 90, 180), outline=DARK)  # the pocket
+    s.d.rectangle([fx + 44, fy + 56, fx + 48, fy + 74], fill=(250, 210, 60), outline=DARK)  # the pencil
+    s.d.rectangle([fx + 78, fy + 58, fx + 82, fy + 74], fill=(230, 60, 60), outline=DARK)  # the screwdriver
+    cx, cy = fx + 64, fy + 30  # the atom crest
+    for a in (0, 60, 120):
+        e = Image.new("RGBA", (40, 40), (0, 0, 0, 0))
+        ImageDraw.Draw(e).ellipse([2, 13, 38, 27], outline=gold + (255,), width=2)
+        e = e.rotate(a, resample=Image.BICUBIC)
+        s.im.paste(e, (cx - 20, cy - 20), e)
+    s.d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=gold)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 36  # the rain cloud and its bolt
+    for ox, oy, r in ((-20, 4, 16), (0, -6, 20), (20, 4, 16)):
+        s.d.ellipse([cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r], fill=(235, 240, 250))
+    s.d.polygon([(cx + 2, cy + 18), (cx - 10, cy + 42), (cx, cy + 40), (cx - 6, cy + 62), (cx + 12, cy + 34), (cx + 2, cy + 36)], fill=gold, outline=DARK)
+    legs(p, (190, 170, 120), HAND - 8)
+    shoes(p, (240, 240, 240), HAND - 8)
+    return s.im, p.im
+
+
+def dazzle():
+    """Doctor Dazzle (The Science Fair's finale, 2026-11-26): a sparkling purple lab coat over a white shirt, a
+    gold bow tie and star badge, goggles on a strap, a giant glowing light bulb on the back, purple trousers and
+    gold shoes."""
+    s, p = T(), T()
+    purple, gold = (110, 60, 170), (240, 200, 70)
+    top(s, purple)
+    rng = random.Random(58)
+
+    def sparkle(d):
+        for _ in range(40):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.line([(x - 3, y), (x + 3, y)], fill=(240, 220, 255, 255))
+            d.line([(x, y - 3), (x, y + 3)], fill=(240, 220, 255, 255))
+
+    overlay(s, sheet(sparkle), 0.9)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 64, fy + 60), (fx + 84, fy)], fill=WHITE)  # the shirt
+    s.d.polygon([(fx + 52, fy + 4), (fx + 64, fy + 10), (fx + 76, fy + 4), (fx + 76, fy + 18), (fx + 64, fy + 12), (fx + 52, fy + 18)], fill=gold, outline=DARK)  # bow tie
+    cx, cy = fx + 102, fy + 30  # the star badge
+    pts = [(cx + (11 if k % 2 == 0 else 5) * math.sin(k * math.pi / 5), cy - (11 if k % 2 == 0 else 5) * math.cos(k * math.pi / 5)) for k in range(10)]
+    s.d.polygon(pts, fill=gold, outline=DARK)
+    for gx in (fx + 18, fx + 34):  # the goggles hanging at the hip
+        s.d.ellipse([gx - 7, fy + 72, gx + 7, fy + 86], fill=(140, 220, 255), outline=DARK, width=2)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 42  # the light bulb
+    s.d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=(255, 240, 170))
+    s.d.ellipse([cx - 24, cy - 28, cx + 24, cy + 20], fill=(255, 230, 90), outline=DARK, width=2)
+    s.d.rectangle([cx - 12, cy + 18, cx + 12, cy + 38], fill=(170, 175, 185), outline=DARK)
+    for k in range(3):
+        s.d.line([(cx - 12, cy + 23 + k * 6), (cx + 12, cy + 23 + k * 6)], fill=DARK)
+    s.d.line([(cx - 8, cy + 6), (cx, cy - 8), (cx + 8, cy + 6)], fill=(200, 120, 30), width=2)
+    legs(p, (80, 40, 130), HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3650,6 +3714,8 @@ PEOPLE = {
     "Kai": kai, "Gritt": gritt,
     # The Honey Heist (Farmland district chain, 2026-11-25): the beekeeper and Baroness Buzz
     "Abe": abe, "Buzz": buzz,
+    # The Science Fair (Suburbs district chain, 2026-11-26): the kid inventor and Doctor Dazzle
+    "Theo": theo, "Dazzle": dazzle,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3760,6 +3826,7 @@ PREVIEW = {
     "Benji": (K[4], (40, 30, 25), "Hero"), "Critic": (K[1], (30, 30, 35), "Sharp"),
     "Kai": (K[2], (230, 200, 120), "Hero"), "Gritt": (K[3], (230, 200, 120), "Sharp"),
     "Abe": (K[3], (235, 235, 230), "Hero"), "Buzz": (K[2], (240, 230, 200), "Sharp"),
+    "Theo": (K[4], (30, 30, 35), "Hero"), "Dazzle": (K[2], (235, 235, 240), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3774,7 +3841,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

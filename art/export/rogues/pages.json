@@ -7889,6 +7889,126 @@
     "title": "Queen Of BuzzCo Candy"
   },
   {
+    "bit": 118,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        100,
+        60,
+        160
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        255,
+        240,
+        120
+      ]
+    ],
+    "dress": "Dazzle",
+    "dressBody": {
+      "eye": [
+        255,
+        240,
+        120
+      ],
+      "metal": [
+        150,
+        110,
+        200
+      ],
+      "suit": [
+        100,
+        60,
+        160
+      ],
+      "trim": [
+        255,
+        210,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Dazzle",
+    "kind": "Captain",
+    "look": {
+      "build": 1,
+      "colors": [
+        12,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 18,
+      "hairless": true,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Styled Beard White",
+        "feet": "Armored Boots",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Doctor Dazzle",
+    "person": "Dazzle",
+    "rgb": [
+      [
+        120,
+        80,
+        220
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "Star Of Science TV"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

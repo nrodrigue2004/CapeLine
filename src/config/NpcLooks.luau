@@ -290,6 +290,8 @@ return {
 		Gritt = { clothes = 124089326764392, face = 0 }, -- a gold-trimmed sand blazer, a trophy crest, champion's ribbons, a crowned tower on the back
 		Abe = { clothes = 115103444056348, face = 0 }, -- a white beekeeper's jacket, olive pockets, a smoker and a honey dipper, a honeycomb on the back
 		Buzz = { clothes = 122151880369950, face = 0 }, -- a yellow-and-black striped gown, a honeycomb collar, a crown crest, bee wings on the back
+		Theo = { clothes = 82934305508973, face = 0 }, -- a blue club hoodie, a gold atom crest, a pencil and a screwdriver, a storm cloud on the back
+		Dazzle = { clothes = 74364551618584, face = 0 }, -- a sparkling purple lab coat, a gold bow tie and star badge, goggles, a light bulb on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

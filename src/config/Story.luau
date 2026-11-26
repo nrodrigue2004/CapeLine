@@ -7812,6 +7812,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Science Fair: Doctor Dazzle (Suburbs district chain, 2026-11-26)
+			dazzle = {
+				name = "DOCTOR DAZZLE",
+				color = { 190, 130, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 50, 30, 80 },
+					skin = { 225, 185, 160 },
+					hair = { 235, 235, 240 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9559,6 +9573,7 @@ return {
 			["Reel Hero"] = 65, -- side quest chain: The Lost Reel (Old Town, 2026-11-24; was a second "Showstopper" key, which took bit 32's place)
 			["Sand Master"] = 66, -- side quest chain: The Sandcastle Contest (Coast, 2026-11-24)
 			["Bee Keeper"] = 67, -- side quest chain: The Honey Heist (Farmland, 2026-11-25)
+			["Fair Scientist"] = 68, -- side quest chain: The Science Fair (Suburbs, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},
