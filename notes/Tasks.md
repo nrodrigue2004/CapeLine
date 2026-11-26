@@ -4526,3 +4526,13 @@ Polish pass 34 (2026-11-26, the open-world activities between missions: incident
 - [ ] 3163. A villain near a hero's incident: the runner does not slow, the convoy is not spotted and the shells are not blocked by the villain; a hero by a villain's Escort truck or Generator does not move it.
 - [ ] 3164. Medals: a tidy solo clear is gold, a slow one silver or bronze (not gold for every clear); a squad of 3 gets gold more easily.
 - [ ] 3165. Phone: every step in 3150-3164 can be done with the touch buttons only (the tracker, marker and counters read at phone size).
+
+## Studio list: Lane C mobile and performance pass (2026-11-26, Studio 3500+)
+- [ ] 3500. Phone (or Studio's phone emulator, 667 x 375): a world boss fight. The boss bar sits at the top left under the radar row, over the tracker, and covers none of the action buttons, the stick, the radar or the wallet; its two lines read "84%   phase 2   1:12" and "Break its 2 cannons to join" (or "Hit it to join the fight"). Left-handed mode mirrors it.
+- [ ] 3501. PC and tablet: the boss bar is the same top-centre bar as before, 6 px taller, both text lines easy to read.
+- [ ] 3502. Gear screen on a phone: long piece names (stash and slots) wrap onto two lines instead of shrinking to tiny text.
+- [ ] 3503. Stripped art (54 sets lost their unused collision hulls): wear every hat, cape, mask, glove, boot, coat, belt, shoulder, back, hair, eyes and trinket in the creator; swap weapons; morph; cast a few paths' powers; meet each world boss; visit both HQs, a mission pocket, the underwater shelf and a side quest set piece. Every mesh draws as before, nothing falls through or blocks you where it did not, and the Output shows no mesh, physics or "PhysicalConfigData" errors.
+- [ ] 3504. Join time and memory on a phone before and after the hull strip (the place went from 16.4 MB to 8.1 MB): note Join time and the Developer Console's Memory > PlaceMemory and Physics numbers in Build Log.md.
+- [ ] 3505. Costume contest on a phone, as a non-contestant: the stars card opens in the top-left corner (one contestant a row, the name beside 5 stars, the list scrolls), its head counts down ("RATE THE LOOKS  14 s"), the VOTE NOW banner hides while it is up, and every action button stays free. PC: the card is on the right as before.
+- [ ] 3506. Phone tracker rows: an event, a contract and an incident at once. Their titles drop "EVENT:" and "CONTRACT:" (the star and hex marks remain), "233 st" instead of "233 studs", and every row reads at 10 px or more.
+- [ ] 3507. The loading card on a short phone (iPhone landscape with the bar): the red "HEROES. VILLAINS. ONE CITY." caption reads clearly.
