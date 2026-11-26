@@ -80,6 +80,7 @@ local CUT_TEXT = {
 	trade = "Trading wins pays nothing",
 	side = "Same side: half pay",
 	boss = "During a boss fight: half pay",
+	cap = "Hourly PvP pay limit reached: no pay until it resets", -- Config.Pvp.farm.perHour (2026-11-26)
 }
 
 local function sideColor(): Color3
