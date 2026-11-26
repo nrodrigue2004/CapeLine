@@ -3705,6 +3705,63 @@ def meteor():
     return s.im, p.im
 
 
+def jojo():
+    """Jojo the roadie (The Rock Concert, 2026-11-26): a black crew tee with an orange CREW band across the chest,
+    a laminated pass on a lanyard, a roll of gaffer tape on the belt, a lightning-bolt amp on the back, grey
+    cargo trousers and black boots."""
+    s, p = T(), T()
+    black, orange = (28, 28, 32), (250, 130, 50)
+    top(s, black, sleeve=HAND - 30)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 14, fy + 26, fx + 114, fy + 40], fill=orange)  # the crew band
+    for k in range(4):  # four bars where the word sits, read as print from afar
+        s.d.rectangle([fx + 34 + k * 16, fy + 29, fx + 44 + k * 16, fy + 37], fill=black)
+    s.d.line([(fx + 40, fy), (fx + 64, fy + 58), (fx + 88, fy)], fill=(240, 240, 240), width=2)  # the lanyard
+    s.d.rectangle([fx + 54, fy + 58, fx + 74, fy + 80], fill=(240, 240, 240), outline=DARK)  # the pass
+    s.d.rectangle([fx + 57, fy + 62, fx + 71, fy + 68], fill=orange)
+    s.d.ellipse([fx + 92, fy + 74, fx + 110, fy + 92], fill=(170, 170, 175), outline=DARK, width=2)  # gaffer tape
+    bx, by, _, _ = back()
+    s.d.rectangle([bx + 34, by + 20, bx + 94, by + 84], fill=(60, 60, 66), outline=DARK, width=2)  # the amp
+    s.d.ellipse([bx + 46, by + 36, bx + 82, by + 72], fill=(40, 40, 44), outline=(120, 120, 130), width=2)
+    s.d.polygon([(bx + 68, by + 28), (bx + 54, by + 56), (bx + 64, by + 56), (bx + 58, by + 80), (bx + 76, by + 48), (bx + 66, by + 48)], fill=orange)
+    legs(p, (110, 112, 115), HAND - 8)
+    shoes(p, (30, 30, 34), HAND - 8)
+    return s.im, p.im
+
+
+def volume():
+    """Maxx Volume (The Rock Concert's finale, 2026-11-26): a black leather tour jacket studded in silver with pink
+    lightning bolts down the sleeves, a gold VIP pass, a stack of speakers across the back, black trousers and
+    silver-toed boots."""
+    s, p = T(), T()
+    black, pink, silver = (24, 24, 28), (240, 90, 190), (200, 205, 215)
+    top(s, black)
+    rng = random.Random(160)
+
+    def studs(d):
+        for _ in range(90):
+            x, y = rng.randrange(W), rng.randrange(H)
+            d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=silver + (255,))
+
+    overlay(s, sheet(studs), 0.9)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 30, fy), (fx + 58, fy + 66), (fx + 50, fy + 66), (fx + 24, fy)], fill=(60, 60, 66))  # the lapels
+    s.d.polygon([(fx + 98, fy), (fx + 70, fy + 66), (fx + 78, fy + 66), (fx + 104, fy)], fill=(60, 60, 66))
+    s.d.polygon([(fx + 24, fy + 50), (fx + 12, fy + 72), (fx + 20, fy + 72), (fx + 14, fy + 94), (fx + 32, fy + 66), (fx + 24, fy + 66)], fill=pink)  # a bolt
+    s.d.rectangle([fx + 84, fy + 62, fx + 106, fy + 86], fill=(240, 200, 70), outline=DARK)  # the VIP pass
+    s.d.rectangle([fx + 88, fy + 68, fx + 102, fy + 74], fill=black)
+    bx, by, _, _ = back()
+    for row in range(2):  # the speaker stack
+        for col in range(2):
+            x0, y0 = bx + 22 + col * 44, by + 8 + row * 44
+            s.d.rectangle([x0, y0, x0 + 40, y0 + 40], fill=(50, 50, 56), outline=DARK, width=2)
+            s.d.ellipse([x0 + 6, y0 + 6, x0 + 34, y0 + 34], fill=(30, 30, 34), outline=pink, width=2)
+            s.d.ellipse([x0 + 16, y0 + 16, x0 + 24, y0 + 24], fill=silver)
+    legs(p, black, HAND - 8)
+    shoes(p, silver, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3782,6 +3839,8 @@ PEOPLE = {
     "Theo": theo, "Dazzle": dazzle,
     # The Stargazers (Radio Hill district chain, 2026-11-26): the stargazer and Mister Meteor
     "Luna": luna, "Meteor": meteor,
+    # The Rock Concert (Old Quarry district chain, 2026-11-26): the roadie and Maxx Volume
+    "Jojo": jojo, "Volume": volume,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3894,6 +3953,7 @@ PREVIEW = {
     "Abe": (K[3], (235, 235, 230), "Hero"), "Buzz": (K[2], (240, 230, 200), "Sharp"),
     "Theo": (K[4], (30, 30, 35), "Hero"), "Dazzle": (K[2], (235, 235, 240), "Sharp"),
     "Luna": (K[2], (235, 205, 110), "Hero"), "Meteor": (K[1], (110, 70, 40), "Sharp"),
+    "Jojo": (K[3], (190, 40, 50), "Hero"), "Volume": (K[2], (120, 80, 220), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3908,7 +3968,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

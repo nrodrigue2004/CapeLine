@@ -1,11 +1,12 @@
 -- Rogues (spec: Collections and records > Rogues File, in the Journal: "Every enemy and villain with an
 -- outline for unbeaten ones; a gold page for beating a boss at high difficulty"). Pure data; Shared.RoguesFile
 -- holds the rules, RoguesService fills the pages and Ui.RoguesPage draws them as the Journal's ROGUES tab.
--- * Every page has a fixed bit in the account's 128-bit profile.rogues (ProfileSchema.SMALL_WORDS words), so
+-- * Every page has a fixed bit in the account's 256-bit profile.rogues (ProfileSchema.ROGUE_WORDS words), so
 --   NEVER move or reuse a bit: add new rows in the free bits of their group's range. The world bosses keep
 --   their Config.Boss `rogues` bits (1 to 3, set by BossService since M6; a test checks they match).
 --   Ranges: 0 unused; 1-7 world bosses; 9-15 their gold pages; 16-47 robots; 48-63 famous fakes and the
 --   evil twin; 64-119 side quest finale villains; 120-127 the collection milestones already paid.
+--   128-223 more side quest finale villains (2026-11-26, once 64-119 were full); 224-255 spare.
 -- * Names come from the game's own data: a robot's Config.Enemies name, a fake's name and fake.title, a
 --   villain's finale name card (its dress or the chain's villain card), a boss's Config.Boss name and its
 --   Config.Cinema.nameCard title. `blurb` is the page's one fixed line and `where` the outline's hint (a
@@ -575,6 +576,13 @@ return {
 			phase = 1,
 			blurb = "A souvenir king whose drones drop painted rocks he sells as meteorites.",
 		},
+		{
+			id = "Volume",
+			bit = 128, -- the first villain in the save's second 128 bits (moreBits)
+			chain = "RockConcert",
+			phase = 1,
+			blurb = "A stadium promoter who sabotages free shows so his own seats sell out.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -747,6 +755,7 @@ return {
 			Buzz = 81662284358128,
 			Dazzle = 139610157695047,
 			Meteor = 125309344264455,
+			Volume = 135026833155816,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
@@ -770,4 +779,7 @@ return {
 	},
 	firstBit = { robots = 16, fakes = 48, villains = 64, bosses = 1, gold = 9, milestones = 120 },
 	lastBit = { robots = 47, fakes = 63, villains = 119, bosses = 7, gold = 15, milestones = 127 },
+	-- 2026-11-26 (Lane B): the villains filled 64 to 119, so new finale villains go on from bit 128 in the
+	-- save's second 128 bits (ProfileSchema.ROGUE_WORDS = 8)
+	moreBits = { villains = { 128, 223 } },
 }

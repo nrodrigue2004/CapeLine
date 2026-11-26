@@ -1672,9 +1672,9 @@
     160
    ],
    "hair": [
-    70,
-    130,
-    230
+    235,
+    205,
+    110
    ],
    "face": "faces/Face_Hero"
   },
@@ -1689,6 +1689,34 @@
     110,
     70,
     40
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Jojo",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    190,
+    40,
+    50
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Volume",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    120,
+    80,
+    220
    ],
    "face": "faces/Face_Sharp"
   }

@@ -20,7 +20,7 @@ return function(T: any)
 				check(false, e)
 			end
 			check(#errs == 0, "the book validates")
-			check(RoguesFile.WORDS == ProfileSchema.SMALL_WORDS, "the pages live in profile.rogues' words")
+			check(RoguesFile.WORDS == ProfileSchema.ROGUE_WORDS, "the pages live in profile.rogues' words")
 			check(#ProfileSchema.default().rogues == RoguesFile.WORDS, "the default save has them")
 			local seen = {}
 			local all = {}
@@ -36,7 +36,7 @@ return function(T: any)
 			for _, b in all do
 				check(not seen[b], "bit " .. b .. " used once")
 				seen[b] = true
-				check(b >= 1 and b < ProfileSchema.SMALL_WORDS * 32, "bit " .. b .. " inside 1..127")
+				check(b >= 1 and b < ProfileSchema.ROGUE_WORDS * 32, "bit " .. b .. " inside 1..255")
 			end
 			-- every robot kind in the game has a page (its own, or its finale villain's)
 			local kinds = {}
@@ -59,10 +59,10 @@ return function(T: any)
 				n[e.group] = (n[e.group] or 0) + 1
 			end
 			check(
-				n.robots == 20 and n.fakes == 4 and n.villains == 56 and n.bosses == 7,
-				"20 + 4 + 56 + 7 pages (The Stargazers, Stargazers, 2026-11-26)"
+				n.robots == 20 and n.fakes == 4 and n.villains == 57 and n.bosses == 7,
+				"20 + 4 + 57 + 7 pages (The Rock Concert, Volume, 2026-11-26)"
 			)
-			check(#RoguesFile.list(Config) == 87, "87 pages")
+			check(#RoguesFile.list(Config) == 88, "88 pages")
 			-- the bosses keep the bits BossService has set since M6
 			for _, id in Config.Boss.order do
 				local e = RoguesFile.forBoss(Config, id)
@@ -124,7 +124,7 @@ return function(T: any)
 			end
 			-- bosses-3 (2026-11-20): 3 more world bosses, each a page and a gold page
 			-- Doctor Drizzle (2026-11-22): one more page and gold page
-			check(slots == 94, "94 portrait slots: 87 pages and 7 gold pages (" .. slots .. ")")
+			check(slots == 95, "95 portrait slots: 88 pages and 7 gold pages (" .. slots .. ")")
 			-- no slot without a page (a renamed page would leave an orphan upload)
 			local n = 0
 			for _, ids in R.portraits do
@@ -207,7 +207,7 @@ return function(T: any)
 			log["16"][1] == 20775 and log["16"][2] == 2 and log["16"][3] == 3,
 			"the first day and level stay"
 		)
-		check(not RoguesFile.beat(Config, words, log, 128, 1, 1), "outside the save: nothing")
+		check(not RoguesFile.beat(Config, words, log, RoguesFile.BITS, 1, 1), "outside the save: nothing")
 		check(not RoguesFile.beat(Config, words, log, -1, 1, 1), "below it too")
 		-- a boss: BossService sets its bit before Rewarded, so a page without a log row is still new
 		Bits.set(words, 1)
@@ -219,7 +219,7 @@ return function(T: any)
 		check(log["17"][2] == R.countMax, "the count stops at countMax")
 		check(RoguesFile.countText(1000) == "999+" and RoguesFile.countText(12) == "12", "the count shown")
 		local n, total = RoguesFile.count(Config, words)
-		check(n == 3 and total == 87, "3 of 87 (a gold page is extra)")
+		check(n == 3 and total == 88, "3 of 88 (a gold page is extra)")
 		check(RoguesFile.dateText(20775) == "18 Nov 2026", "a day as a date")
 		check(RoguesFile.dateText(11016) == "29 Feb 2000", "a leap day")
 		check(RoguesFile.dateText(20088) == "31 Dec 2024", "a year's end")
@@ -285,6 +285,7 @@ return function(T: any)
 		raw.roguesLog = {
 			["16"] = { 20775, 4, 3 },
 			["1"] = { 20775.7, -5, 999 },
+			["300"] = { 1, 1, 1 },
 			["200"] = { 1, 1, 1 },
 			["x"] = { 1, 1, 1 },
 			["17"] = "junk",
@@ -294,7 +295,21 @@ return function(T: any)
 		local log = back.roguesLog
 		check(log["16"][1] == 20775 and log["16"][2] == 4 and log["16"][3] == 3, "a good row stays")
 		check(log["1"][1] == 20775 and log["1"][2] == 0 and log["1"][3] == ProfileSchema.LEVEL_CAP, "clamped")
-		check(log["200"] == nil and log["x"] == nil and log["17"] == nil, "bad rows go")
+		check(log["300"] == nil and log["x"] == nil and log["17"] == nil, "bad rows go")
+		check(log["200"] ~= nil, "a row in the save's second 128 bits stays (8 words since 2026-11-26)")
+		-- an older save's 4 words grow to 8 and keep every page bit
+		local four = ProfileSchema.default()
+		four.rogues = { 0xFFFF0000, 5, 0, 0x80000000 }
+		local grown = ProfileSchema.load(serde.decode("json", serde.encode("json", four))).rogues
+		check(#grown == RoguesFile.WORDS, "a 4-word save grows to " .. RoguesFile.WORDS .. " words")
+		check(
+			grown[1] == 0xFFFF0000
+				and grown[2] == 5
+				and grown[4] == 0x80000000
+				and grown[5] == 0
+				and grown[8] == 0,
+			"the old bits stay, the new words start at 0"
+		)
 		check(log["18"] ~= nil and log["18"][1] == 0 and log["18"][3] == 2, "a broken row is repaired")
 		local old = ProfileSchema.default()
 		old.roguesLog = nil
@@ -681,9 +696,9 @@ return function(T: any)
 					end
 				end
 			end
-			check(pages == 87, d.name .. ": 87 pages drawn (" .. pages .. ")")
+			check(pages == 88, d.name .. ": 88 pages drawn (" .. pages .. ")")
 			-- 8 pages beaten (bit 9 is Rustjaw Prime's gold mark, not a page of its own)
-			check(unknown == 87 - 8, d.name .. ": 79 silhouettes (" .. unknown .. ")")
+			check(unknown == 88 - 8, d.name .. ": 80 silhouettes (" .. unknown .. ")")
 			check(gold, d.name .. ": Rustjaw Prime's gold page")
 			-- SHOWDOWN starts the fight and closes the Journal (one main panel)
 			sim:run("open showdown", function()
