@@ -131,12 +131,46 @@ return function(T: any)
 					end
 				end
 				check(parts > 0, set .. ": has meshes")
-				check(
-					#bytes / math.max(parts, 1) < 1000,
-					string.format("%s: %d bytes a mesh (hulls kept?)", set, #bytes // math.max(parts, 1))
-				)
+				-- the hulls live in the shared strings (SSTR chunk): walk the chunk headers and read its raw size
+				local buf = buffer.fromstring(bytes)
+				local at, sstr = 32, 0
+				while at + 16 <= buffer.len(buf) do
+					local name = buffer.readstring(buf, at, 4)
+					local packed, raw = buffer.readu32(buf, at + 4), buffer.readu32(buf, at + 8)
+					if name == "SSTR" then
+						sstr = raw
+					end
+					if name == "END\0" then
+						break
+					end
+					at += 16 + (if packed == 0 then raw else packed)
+				end
+				check(sstr < 256, string.format("%s: %d bytes of shared strings (hulls kept?)", set, sstr))
 			end
 			check(n >= 54, "every never-colliding set is listed (" .. n .. ")")
 		end
 	)
+	-- the contest's stars card on a phone (Lane C, 2026-11-26): it went out to every hero at once and lay over
+	-- SUPER, the skills and BASIC on the right middle; the VOTE NOW banner lay over SPRINT
+	test("Lane C 4: the contest's stars card is a corner card on touch", function()
+		local fs = require("@lune/fs")
+		local src = fs.readFile("src/client/Ui/ContestHud.luau")
+		check(
+			string.find(src, "Kit.cornerCard(card,", 1, true) ~= nil,
+			"the stars card goes through Kit.cornerCard"
+		)
+		check(
+			string.find(src, "and not otherCard and not cornerUp", 1, true) ~= nil,
+			"the banner steps aside while the corner card is up"
+		)
+		check(
+			string.find(src, 'GetPropertyChangedSignal("Visible"):Connect(render)', 1, true) ~= nil,
+			"follows the card"
+		)
+		local row = Config.Ui.phone.card
+		check(
+			row.minH - 38 - 8 >= 0 and math.clamp(row.minH - 46, 32, Config.Ui.touchTarget) >= 30,
+			"stars stay tappable"
+		)
+	end)
 end
