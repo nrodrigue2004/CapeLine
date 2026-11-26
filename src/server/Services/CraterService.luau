@@ -486,6 +486,25 @@ function CraterService.blast(
 	return done(c)
 end
 
+-- (polish pass 27) The floor a walking robot reads in a real hole at (x, z) (SlabRules.robotFloor), or nil outside
+-- every hole: EnemyService's heights read it, so robots step down into a pit after a hero and climb back out. Only
+-- open-world holes (a private run's are drawn only, never cut). At most Destruction.ground.slab.maxLive to look at.
+function CraterService.holeFloor(x: number, z: number): number?
+	if not S then
+		return nil
+	end
+	local best: number? = nil
+	for _, c in book.list do
+		if c.ground == "slab" and c.phase == nil then
+			local f = SlabRules.robotFloor(S, G, c, x, z, filled[c.id])
+			if f and (not best or f < best) then
+				best = f
+			end
+		end
+	end
+	return best
+end
+
 function CraterService.init()
 	Net.on("CraterSync", function(player)
 		local list = {}

@@ -23919,7 +23919,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- wait for a hero, the first boss promised from the prologue's end, the radio's lines at the right moment, the rookie
 -- boost on pay far above the hero, the escort trucks); ONLY="Polish pass 25" (FIRST30_REPORT=1 prints the timelines)
 (require :: any)("./polish_pass25_test")({ test = test, check = check, Config = Config });
-(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass26_test")({ test = test, check = check, Config = Config, world = world });
+-- the twenty-seventh polish pass (2026-11-26): the robots' AI and how fights read (telegraphs and tells, aggro and
+-- threat with several heroes, the leash, holes and rubble, line of sight, knockback weight); ONLY="Polish pass 27"
+-- (BALANCE_REPORT=1 prints the telegraph, robot damage and pack spread tables)
+(require :: any)("./polish_pass27_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

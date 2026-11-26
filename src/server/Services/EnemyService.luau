@@ -573,6 +573,10 @@ function EnemyService.place(id: number, pos: Vector3)
 			then pos.Y + 3
 			else sim.heightAt(pos.X, pos.Z, pos.Y) + EnemySim.halfHeight(e.cfg)
 		e.liftBase = nil
+		-- (polish pass 27) a robot a service puts somewhere (a mission's failsafe beside its party, a throw's landing)
+		-- lives there now: its leash (Config.Enemies.caps.leash) never walks it back to where it first came down
+		e.homeX, e.homeY, e.homeZ = e.x, e.y, e.z;
+		(e :: any).homing = nil
 	end
 end
 
@@ -588,6 +592,12 @@ end
 
 function EnemyService.push(id: number, offset: Vector3)
 	EnemySim.push(sim, id, offset.X, offset.Y, offset.Z)
+end
+
+-- (polish pass 27) the sim's own list of robots (alive ones, read only: never kept or changed by the caller), for a
+-- service that steps over every robot without the hit candidates' rows
+function EnemyService.robots(): { any }
+	return sim.enemies
 end
 
 function EnemyService.count(): number
@@ -918,6 +928,12 @@ function EnemyService.near(pos: Vector3, radius: number, key: number?): { any }
 	return out
 end
 
+-- (polish pass 27) the floor in a real hole in the ground (CraterService.holeFloor; set by the server's boot)
+local groundHole: ((number, number) -> number?)? = nil
+function EnemyService.useHoles(fn: (number, number) -> number?)
+	groundHole = fn
+end
+
 function EnemyService.setPocketHeight(fn: (number, number, number) -> number?)
 	pocketHeight = fn
 end
@@ -1011,7 +1027,13 @@ function EnemyService.init(heightAt: (number, number) -> number)
 			end
 			local h = heightAt(x, z)
 			local t = siteHeight(x, z, y)
-			return if t and t > h then t else h
+			if t and t > h then
+				return t
+			end
+			-- (polish pass 27) a real hole in the ground (CraterService): its sloped floor, so robots on foot follow a
+			-- hero down into it and back out
+			local hole = groundHole and groundHole(x, z)
+			return if hole and hole < h then hole else h
 		end,
 		water = function(x, y, z)
 			return DeepLayout.underwater(Config, x, y, z)

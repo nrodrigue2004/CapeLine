@@ -504,12 +504,15 @@ function BlockService.robotHit(hero: any, id: number, info: any): (number, numbe
 	return mult, nil, false -- not blocking, or around the shield
 end
 
+-- (polish pass 27, perf) the robots straight from the sim and one kept seen set: this built every hit candidate's row
+-- (up to 90 tables, plus the boss's targets) and a new set four times a second only to read robot ids
+local seen: { [number]: boolean } = {}
 local function stepRobots(now: number)
-	local seen = {}
-	for _, c in EnemyService.candidates() do
-		local e = EnemyService.get(c.id)
-		local rb = e and G.robotBlocks[e.kind]
-		if e and rb and e.alive then
+	table.clear(seen)
+	for _, e in EnemyService.robots() do
+		local rb = G.robotBlocks[e.kind]
+		if rb and e.alive and not e.disguised and not e.untouchable then
+			local c = e
 			seen[c.id] = true
 			local rs = robots[c.id]
 			if not rs then

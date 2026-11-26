@@ -1707,7 +1707,8 @@ local function onEvents(list: { any })
 				)
 			end
 		elseif kind == WARN then
-			CombatFx.warn(Vector3.new(ev[3], ev[4], ev[5]), ev[6], ev[7], ev[8], ev[9])
+			-- (polish pass 27) the marker goes the moment the wind-up is cut (the robot's windup flag drops)
+			CombatFx.warn(Vector3.new(ev[3], ev[4], ev[5]), ev[6], ev[7], ev[8], ev[9], windingUp(ev[2]))
 		elseif kind == SLAM then
 			EnemyRenderer.act(ev[2], "slam")
 			CombatFx.slam(Vector3.new(ev[3], ev[4], ev[5]), ev[6])

@@ -141,7 +141,9 @@ return {
 			min = 8,
 			range = 18,
 			over = 3,
-			windup = 0.65,
+			-- (polish pass 27) 0.65 -> 0.75: stepping out of the lane (its width plus the reach, 5.5 studs at a run of 20)
+			-- takes 0.28 s after a phone player's 0.45 s to see and press (Enemies.telegraph). NATE TO TUNE
+			windup = 0.75,
 			time = 0.45,
 			speed = 60,
 			width = 3.5,
@@ -217,7 +219,9 @@ return {
 		speed = 14,
 		aggro = 90,
 		attackRange = 7,
-		sweep = { radius = 6, windup = 0.6, every = 2.5, arc = 140 },
+		-- (polish pass 27) windup 0.6 -> 0.7: out of the 8-stud sweep from where it stands to swing takes 0.23 s after a
+		-- phone player's 0.45 s (Enemies.telegraph). NATE TO TUNE
+		sweep = { radius = 6, windup = 0.7, every = 2.5, arc = 140 },
 		turnRate = 120,
 		guard = { front = 120, block = 0.8, breakTime = 4, breakStun = 1 }, -- front hits lose 80%; a flank hit breaks it
 		coeff = 1.5,
@@ -542,7 +546,9 @@ return {
 		shotSpeed = 120,
 		shotRadius = 3,
 		-- every 7 s a net shot: it holds a flier for 0.7 s, so the hero drops out of flight
-		net = { every = 7, shotSpeed = 85, shotRadius = 4, cc = "root", time = 0.7 },
+		-- (polish pass 27) windup: the net's tell (the glint, red eyes and the whine on its hero) shows this long before it
+		-- flies; it came with no warning at 14-24 studs (0.2-0.3 s in the air). A stun or a real hit cuts it. NATE TO TUNE
+		net = { every = 7, shotSpeed = 85, shotRadius = 4, cc = "root", time = 0.7, windup = 0.5 },
 		fleeBelow = 0.25,
 		fleeTime = 1.2,
 		radius = 2.5,
@@ -578,6 +584,10 @@ return {
 			time = 0.5,
 			hold = 0.9,
 			coeff = 0.5,
+			-- (polish pass 27) the hook's tell: the arm comes back, the eyes go red and its hero hears the whine this long
+			-- before it fires (it flew with no warning: 0.1-0.5 s to a hero 10-50 studs off, then a 0.9 s hold). A stun or
+			-- a real hit in the wind-up cuts it. NATE TO TUNE
+			windup = 0.55,
 		},
 		punch = { every = 1.4 },
 		coeff = 0.9,
@@ -1687,7 +1697,31 @@ return {
 		-- a boss or mini boss turns to the hero hurting it most once their damage (fading over `fade` s) is `ratio`
 		-- times its target's and at least `share` of its health, at most every `every` s
 		bossAggro = { every = 4, fade = 8, ratio = 1.5, share = 0.03 },
+		-- (polish pass 27) every other robot keeps the same fading tally of who hurts it and turns to a hero hurting it
+		-- `ratio` times more than its target does (and at least `share` of its health), looked at every `every` s, never
+		-- mid wind-up, never past a hero's attackingOneHero cap and never off a taunt: a robot no longer stands on one
+		-- hero while another takes it apart. NATE TO TUNE
+		hitTurn = { every = 1.5, ratio = 1.5, share = 0.06 },
+		-- (polish pass 27) a taunt leaves its hero `tauntHold` times the top threat on the robot (or a boss), so it stays
+		-- on the tank once the taunt ends until someone out-damages that by bossAggro.ratio. NATE TO TUNE
+		tauntHold = 1.25,
+		-- (polish pass 27) the leash: a robot chasing a hero more than `range` studs from where it came down, and not
+		-- hurt for `hurt` s, lets go and walks home at its own speed (no refill: it keeps its damage), fighting again
+		-- the moment it is hit; home is reached within `back` studs, and a robot that cannot get there in `give` s makes
+		-- wherever it is its home. Twins (they hunt their own hero) and bosses never leash. NATE TO TUNE
+		leash = { range = 220, hurt = 5, back = 25, give = 20 },
 	},
+	-- (polish pass 27) the floor every robot wind-up and tell is checked against (tests/polish_pass27_test.luau): a phone
+	-- player's `react` s to see it and press, then moving out at the `run` speed (Config.Move.run.speed; `swim` under the
+	-- sea) from where the robot stands to strike. Only the test reads it. NATE TO TUNE
+	telegraph = { react = 0.45, run = 20, swim = 24 },
+	-- (polish pass 27) a walking robot of a site's squad comes down within this many studs of the site's floor (SiteKit:
+	-- never on a roof the ring crossed, never on the street under a rooftop site); the robots' own kerb step
+	spawnStep = 2.5,
+	-- (polish pass 27, weight) a robot's knockback by its build (EnemySim.knockWeight; Config.Combat.knock): the distance
+	-- and arc of a hero's throw x this, so a Brute Bot or a Grappler flies short and heavy and a Swarmer far. Mini bosses
+	-- keep Combat.knock.miniBoss; nothing a hero owns changes. NATE TO TUNE
+	knockWeight = { small = 1.2, slim = 1, normal = 1, heavy = 0.75, titan = 0.6 },
 	tickRate = 10, -- World.Tick (spec: Server lifecycle)
 	-- M1/M2 stand-in for the incident spawner (M6): keep a few robots near every hero. The mix is weights.
 	nearHero = { count = 4, radius = 150, minDistance = 60, respawn = 8 },
