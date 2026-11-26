@@ -41,7 +41,8 @@ return function(T: any)
 		)
 		local src = fs.readFile("src/server/Services/BossService.luau")
 		local n = 0
-		for _ in string.gmatch(src, "HeroService%.damage%(hero, newHeroHit%(f, hero, hit%[2%]%)") do
+		-- (polish pass 20: a strike's capped hit is kept for the tank credit, so count the cap itself)
+		for _ in string.gmatch(src, "newHeroHit%(f, hero, hit%[2%]%)") do
 			n += 1
 		end
 		check(n == 2, "strikes and lingering zones both go through it (" .. n .. ")")
@@ -51,7 +52,7 @@ return function(T: any)
 	-- level 6 hero on the ground; half the warnings dodged 70 studs, a hero at 0 HP down for 20 s
 	local function fight(id: string, bossLevel: number, newLevel: number): { [string]: any }
 		local def = B.bosses[id]
-		local maxHp = BossMath.maxHp(Config, 5, bossLevel, 0)
+		local maxHp = BossMath.maxHp(Config, 5, bossLevel, 0, id)
 		local sim = BossSim.new(Config, id, 0, 0, 0, maxHp, bossLevel, 0, Rng.new(19))
 		local rng = Rng.new(7)
 		BossSim.step(sim, 6, {})
@@ -72,7 +73,9 @@ return function(T: any)
 				downUntil = 0,
 				downT = 0,
 				lvl = lvl,
-				dps = Config.Stats.power.base + Config.Stats.power.perLevel * lvl,
+				-- (polish pass 20) the typical hero's damage a second at its level (tests/balance_sim.luau): the world
+				-- bosses' health is now tuned to it (this was Power a second, a seventh to a twelfth of it)
+				dps = (require("./balance_sim").typical(Config, lvl)),
 				dealt = 0,
 				worst = 0,
 			}

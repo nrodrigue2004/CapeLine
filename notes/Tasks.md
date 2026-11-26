@@ -4245,3 +4245,24 @@ Polish pass 19 (2026-11-26, the underwater areas end to end: swimming, the look,
 - [ ] 2415. Carry a commuter and switch slots (or Give Up): the commuter goes back to the air pocket; the TRAPPED label hides while carried and shows again.
 - [ ] 2416. Torpedo Sentry on a phone: a slow torpedo can be swum out of sideways; one that reaches the surface pops.
 - [ ] 2417. Downed underwater: an ally can swim to you and revive; fast travel from underwater lifts out cleanly.
+
+## Polish pass 20
+
+Polish pass 20 (2026-11-26, the world boss loop end to end: its health against the heroes fighting it, the warning, getting there, the escape, credit for healers and tanks, phone draws; notes/Polish Pass.md "Twentieth pass").
+
+- [ ] 2450. Solo world boss at your level (Test Lab, any of the 7): it falls in about 1.5 to 2.5 minutes; the bar's max grows only as heroes start hitting it.
+- [ ] 2451. Two to five heroes: each new hero who starts hitting it raises the max smoothly (no jump of the bar's fill), and the fight ends in about 1 to 2 minutes.
+- [ ] 2452. 10+ heroes (bots: DevPanel load bots near the arena): the fight lasts about 1 to 2 minutes, not seconds.
+- [ ] 2453. Join a fight at half health: the max rises by about half a hero's share; join under a third: it does not rise at all.
+- [ ] 2454. A crowd leaves mid-fight: the max falls slowly over a minute, the fill's share never goes back up, and the boss never flashes, flinches or drops chunks from it.
+- [ ] 2455. Standing in the plaza without hitting Rustjaw Prime: you do not add to its health after the first half minute.
+- [ ] 2456. A level 6 hero with four at the boss's level: hits on the new hero take at most 30% of its health; it adds little health.
+- [ ] 2457. Lumen Maw: everyone Downed or gone for a minute: its health has not crept back up when you return.
+- [ ] 2458. Let the timer run out with the boss under 10% and heroes on it: it stays up to 30 s more, the bar's timer counts that down, then it falls or leaves.
+- [ ] 2459. A Powerhouse holding the front (blocking, shields) and a healer healing hurt allies both earn Contributor or MVP beside the damage dealers; heals on full-health allies earn nothing extra.
+- [ ] 2460. Revive an ally during a boss fight: your standing jumps (a revive counts 800).
+- [ ] 2461. At the 10-minute "rises in" alert: the MAP shows the red diamond at the site; tapping it fast travels (or flies) there.
+- [ ] 2462. Everyone in the prologue, creator, HQ or a mission pocket when the boss is due: it waits until someone is out in the city.
+- [ ] 2463. Phone 1,500+ studs from a boss fight: no frame drops when it attacks (no telegraphs or strike effects built there); near it everything shows.
+- [ ] 2464. Swarm Queen and Doctor Drizzle boss bars read "nodes up" and "rods up" (not generators).
+- [ ] 2465. Swarm Queen alone at your level: each node breaks in 6 hits, the crashed core stays open 22 s, the fight runs about 2 minutes; with a crowd about 1 to 1.5 minutes.

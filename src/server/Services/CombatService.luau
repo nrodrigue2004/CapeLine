@@ -1317,12 +1317,14 @@ local function applyBuff(hero: any, eff: any, r: any)
 			value = math.floor(h.maxHealth * value + 0.5)
 		end
 		HeroService.buff(h, eff.buff, value, eff.duration)
+		local healed = 0
 		if eff.heal then
-			HeroService.heal(h, h.maxHealth * eff.heal)
+			healed = HeroService.heal(h, h.maxHealth * eff.heal)
 		end
 		if h ~= hero then
-			-- support for the world boss ledger: shield points and healing given to allies
-			local given = (if eff.buff == "shield" then value else 0) + h.maxHealth * (eff.heal or 0)
+			-- support for the world boss ledger: shield points and healing given to allies (polish pass 20: the health
+			-- really restored, not a full ally's overheal)
+			local given = (if eff.buff == "shield" then value else 0) + healed
 			HeroService.Supported:Fire(hero, if given > 0 then given else h.maxHealth * 0.05)
 		end
 		if eff.staminaFree then
@@ -1466,10 +1468,10 @@ local function applyBuff(hero: any, eff: any, r: any)
 				for _, h in targets do
 					if h.alive and Status.has(h.status, "regen", os.clock()) then
 						local amount = h.maxHealth * (eff.value or 0)
-						HeroService.heal(h, amount)
+						local healed = HeroService.heal(h, amount)
 						HeroService.sendStatus(h)
-						if h ~= hero then
-							HeroService.Supported:Fire(hero, amount)
+						if h ~= hero and healed > 0 then
+							HeroService.Supported:Fire(hero, healed)
 						end
 					end
 				end
@@ -2052,9 +2054,9 @@ local function resolve(
 		for t = 1, ticks do
 			after(t, function()
 				for _, h in heroesNear(at, eff.allyRadius or 12, hero) do
-					HeroService.heal(h, h.maxHealth * eff.allyHeal)
-					if h ~= hero then
-						HeroService.Supported:Fire(hero, h.maxHealth * eff.allyHeal)
+					local healed = HeroService.heal(h, h.maxHealth * eff.allyHeal)
+					if h ~= hero and healed > 0 then
+						HeroService.Supported:Fire(hero, healed)
 					end
 				end
 			end)
@@ -3498,9 +3500,9 @@ local function stepFields(now: number)
 				-- Healing Rain, Fix-It Drone: heroes inside heal a part of their health each tick
 				for _, h in heroesNear(f.pos, f.radius, hero) do
 					local amount = h.maxHealth * eff.allyHeal * (if h ~= hero then supportMult(hero) else 1)
-					HeroService.heal(h, amount)
-					if h ~= hero then
-						HeroService.Supported:Fire(hero, amount)
+					local healed = HeroService.heal(h, amount)
+					if h ~= hero and healed > 0 then
+						HeroService.Supported:Fire(hero, healed)
 					end
 				end
 			end
@@ -3895,13 +3897,15 @@ local function harvestKill(hero: any, e: any)
 	for _, h in heroesNear(pos, HARVEST_ROW.radius or 20, hero) do
 		local amount = SoulRules.harvestHeal(h.maxHealth, value, 1)
 			* (if h ~= hero then supportMult(hero) else 1)
-		HeroService.heal(h, amount)
+		local given = HeroService.heal(h, amount)
 		if hv.shield then
-			HeroService.buff(h, "shield", math.floor(h.maxHealth * hv.shield + 0.5), 4)
+			local pts = math.floor(h.maxHealth * hv.shield + 0.5)
+			HeroService.buff(h, "shield", pts, 4)
+			given += pts
 		end
 		HeroService.sendStatus(h)
-		if h ~= hero then
-			HeroService.Supported:Fire(hero, amount)
+		if h ~= hero and given > 0 then
+			HeroService.Supported:Fire(hero, given)
 		end
 	end
 end

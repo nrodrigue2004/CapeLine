@@ -135,7 +135,10 @@ return function(T: any)
 		check(has(hs, 'Status.value(hero.status, "bark", now, 0)'), "bark cuts damage taken")
 		check(has(hs, "math.min(0.6,"), "never more than 60%")
 		check(has(cs, "for _, h in targets do"), "every ally reached heals")
-		check(has(cs, "HeroService.Supported:Fire(hero, amount)"), "healing allies counts as support")
+		check(
+			has(cs, "HeroService.Supported:Fire(hero, healed)"),
+			"healing allies counts as support (polish pass 20: only health really restored)"
+		)
 		check(
 			has("src/client/Fx/AuraFx.luau", "bark = 32768")
 				and has("src/client/Fx/AuraFx.luau", 'FxLib.emit("petal"'),

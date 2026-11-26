@@ -11,14 +11,103 @@ local function levelScale(Config: any, level: number): number
 	return 1 + s.hpPerLevel * (level - 1)
 end
 
--- Max HP: (60,000 + 4,000 per hero near at the start) at level 20, scaled to the median level, minus the
--- Raid prep weakening (3% a clear, at most 15%)
-function BossMath.maxHp(Config: any, heroesNear: number, medianLevel: number, prepCleared: number): number
+-- (polish pass 20) a world boss's health at a level against its health at hp.atLevel: Config.Boss.hp.curve, the
+-- typical hero's damage a second at each level against level 20's (tests/balance_sim.luau's builds and gear), read
+-- between its points and on past the last two; without a curve, the old 10% a level (scale.hpPerLevel). The old
+-- scale grew 3.5 times from level 5 to 40 while a typical hero's damage grew 14 times: a solo boss took 190 s at 5
+-- and 39 s at 40.
+function BossMath.hpScale(Config: any, level: number): number
 	local b = Config.Boss
-	local base = b.hp.base + b.hp.perHero * math.max(1, heroesNear)
-	local scaled = base * levelScale(Config, medianLevel) / levelScale(Config, b.hp.atLevel)
+	local curve = b.hp.curve
+	if not curve or #curve < 2 then
+		return levelScale(Config, level) / levelScale(Config, b.hp.atLevel)
+	end
+	local L = math.max(1, level)
+	local n = #curve
+	local i = 1
+	while i < n - 1 and L > curve[i + 1][1] do
+		i += 1
+	end
+	local a, c = curve[i], curve[i + 1]
+	local f = (L - a[1]) / (c[1] - a[1])
+	if L < a[1] then
+		f = 0
+	end
+	return math.max(0.01, a[2] + (c[2] - a[2]) * f)
+end
+
+-- Max HP: (base + perHero per hero) at level 20, scaled to the median level (BossMath.hpScale), minus the Raid prep
+-- weakening (3% a clear, at most 15%), times the boss's own hpMult (bossId; 1 by default). (polish pass 20) heroesNear may be a smoothed, level-weighted crowd
+-- (BossSim.followCrowd): the fight starts from the heroes near it and follows the ones fighting it
+function BossMath.maxHp(
+	Config: any,
+	heroesNear: number,
+	medianLevel: number,
+	prepCleared: number,
+	bossId: string?
+): number
+	local b = Config.Boss
+	local row = bossId and b.bosses[bossId]
+	local base = b.hp.base + b.hp.perHero * math.max(b.hp.crowd and b.hp.crowd.weightMin or 1, heroesNear)
+	local scaled = base * BossMath.hpScale(Config, medianLevel) * (row and row.hpMult or 1) -- a boss's own share (its fight runs slower or faster)
 	local weaken = math.min(b.prep.weakenMax, b.prep.weakenEach * math.max(0, prepCleared))
 	return math.floor(scaled * (1 - weaken) + 0.5)
+end
+
+-- (polish pass 20) how much one fighter counts toward the boss's health: 1 at the boss's level; a hero below it counts
+-- by the health curve's ratio (a typical hero's damage there against the boss's level's) (a level 6 beside a level 35 boss adds a little), never under crowd.weightMin, and a
+-- hero above it never more than crowd.weightMax
+function BossMath.fighterWeight(Config: any, heroLevel: number, bossLevel: number): number
+	local C = Config.Boss.hp.crowd
+	local w = BossMath.hpScale(Config, heroLevel) / BossMath.hpScale(Config, bossLevel)
+	return math.clamp(w, C.weightMin, C.weightMax)
+end
+
+-- (polish pass 20) who counts as fighting the boss now: a hero (bot or player) still near the fight (`near`) whose
+-- last hit, heal, shield, rescue or block on it was under crowd.active seconds ago, weighted by level
+-- (BossMath.fighterWeight), at least crowd.weightMin (a lone new hero far below it fights a boss their size) and at
+-- most crowd.cap. rows: { level, last (os.clock of the last contribution, nil = none), near }
+function BossMath.crowdTarget(
+	Config: any,
+	rows: { { level: number, last: number?, near: boolean } },
+	bossLevel: number,
+	now: number
+): number
+	local C = Config.Boss.hp.crowd
+	local n = 0
+	for _, r in rows do
+		if r.near and r.last and now - r.last <= C.active then
+			n += BossMath.fighterWeight(Config, r.level, bossLevel)
+		end
+	end
+	return math.clamp(n, C.weightMin, C.cap)
+end
+
+-- (polish pass 20) the crowd the boss's health follows, smoothed: it rises at crowd.rise heroes a second toward the
+-- fighters now, and falls at crowd.fall a second once someone stops (crowd.active already waited for them), so a
+-- wave of arrivals or a Downed pile never makes the bar jump
+function BossMath.crowdStep(Config: any, cur: number, target: number, dt: number): number
+	local C = Config.Boss.hp.crowd
+	if target > cur then
+		return math.min(target, cur + C.rise * dt)
+	end
+	return math.max(target, cur - C.fall * dt)
+end
+
+-- (polish pass 20) the boss's new health for a crowd, keeping its share of health: a hero joining at half health
+-- adds half its health (fair to everyone already fighting), nothing from the last phase on (crowd.growUntil: the
+-- crowd arriving for the finish adds no health), and a crowd that leaves takes its share with it (never a refill:
+-- the share never goes up). Returns the new hp and max.
+function BossMath.rescale(Config: any, hp: number, maxHp: number, wantMax: number): (number, number)
+	if maxHp <= 0 or hp <= 0 then
+		return hp, maxHp
+	end
+	local share = hp / maxHp
+	if wantMax > maxHp and share <= Config.Boss.hp.crowd.growUntil then
+		return hp, maxHp
+	end
+	local newMax = math.max(1, math.floor(wantMax + 0.5))
+	return math.max(1, share * newMax), newMax
 end
 
 -- The War-Frame (mission 6): Config.Story.warframe.hp at level 20, scaled by the party's median level like any robot
@@ -65,12 +154,29 @@ function BossMath.timerMoved(sentAt: number, startAt: number): boolean
 	return math.abs(startAt - sentAt) >= 1
 end
 
+-- (polish pass 20) seconds before a landing that the city is first told of it (the earliest "rises in N minutes"
+-- alert, Config.Boss.schedule.alerts): from then the idle Boss.State names the boss and its site
+function BossMath.alertLead(Config: any): number
+	local most = 0
+	for _, m in Config.Boss.schedule.alerts or {} do
+		most = math.max(most, m)
+	end
+	return most * 60
+end
+
 function BossMath.clampForNewPlayer(Config: any, startAt: number, now: number): number
 	return math.min(startAt, now + Config.Boss.schedule.firstClamp)
 end
 
 export type Ledger = {
-	[number]: { damage: number, support: number, objectives: number, since: number?, away: number? },
+	[number]: {
+		damage: number,
+		support: number,
+		objectives: number,
+		since: number?,
+		away: number?,
+		last: number?, -- (polish pass 20) the last contribution (BossMath.crowdTarget)
+	},
 }
 
 -- The ledger without heroes who left the server (here(id) false): they no longer take an MVP or Contributor

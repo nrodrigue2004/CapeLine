@@ -513,15 +513,18 @@ function HeroService.buff(hero: Hero, kind: string, value: number, duration: num
 	end)
 end
 
-function HeroService.heal(hero: Hero, amount: number)
+-- Returns the health it really gave (polish pass 20: the world boss's support counts that, not the overheal)
+function HeroService.heal(hero: Hero, amount: number): number
 	if not hero.alive then
-		return
+		return 0
 	end
+	local before = hero.health
 	hero.health = math.min(hero.maxHealth, hero.health + amount)
 	local hum = humanoidOf(hero)
 	if hum then
 		hum.Health = hero.health
 	end
+	return math.max(0, hero.health - before)
 end
 
 function HeroService.applyWalkSpeed(hero: Hero)

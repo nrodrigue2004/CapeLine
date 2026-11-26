@@ -913,3 +913,81 @@ hero) puts a solo Leviathan at about 5.5 minutes and 5 heroes at about 85 s: the
 heroes, the same for every world boss (unchanged). For Lane B (not changed): the underwater sounds and music are
 theirs; the "Sunken cache opened!" and area-name toasts use the existing toast rows (no layout change); Fathom's Finds,
 The Glow Reef and The Whale Song sites were not touched.
+
+## Twentieth pass (2026-11-26)
+
+Why: the world boss loop end to end (Config.Boss, BossMath, BossSim, BossService, BossRange, WorldClient's boss bar,
+WorldFx's boss models, Radar's boss timer): its health against the heroes really fighting it, the warning, getting
+there, the phases and the escape, credit for healers and tanks, low-level heroes beside a high-level boss, and the
+phone's draws. Found by headless fights (BossSim against tests/balance_sim.luau's typical builds) and by reading the
+loop from the schedule to the payout. Small and safe: no new feature, save version or title bit. Tests in
+`tests/polish_pass20_test.luau` (`ONLY="Polish pass 20"`; `BALANCE_REPORT=1` prints the time table). Studio checks
+2450-2465.
+
+The band (test #0): one hero at the boss's level beats it in 90-150 s (median 105-135), 2 to 30 heroes in 60-120 s
+(median 75-110); solo also at levels 5, 15 and 40. The model: each hero at the median damage a second of the 28 paths'
+typical builds at that level (balance_sim `Sim.typical`), hitting 80% of the time, a fifth of the hits on weak points,
+objectives first for every third hero (and most hits on an exposed core), half the warnings dodged, Downed 20 s at 0 HP.
+It is a model with good rotations: real fights will run longer, so `Boss.hp.perHero` is NATE TO TUNE live.
+
+Seconds to beat each world boss at level 25 (1h to 30h: heroes fighting; solo L5/L15/L40: one hero at that level):
+
+| Boss | 1h | 2h | 5h | 10h | 20h | 30h | solo L5 | L15 | L40 |
+|---|---|---|---|---|---|---|---|---|---|
+| Rustjaw Prime, before | 67 | 31 | 14 | 8 | 6 | 5 | 192 | 115 | 39 |
+| Rustjaw Prime, after | 127 | 84 | 85 | 80 | 80 | 80 | 139 | 135 | 114 |
+| Lumen Maw, before | 66 | 34 | 16 | 9 | 6 | 5 | 180 | 108 | 37 |
+| Lumen Maw, after | 116 | 94 | 84 | 82 | 81 | 79 | 134 | 129 | 105 |
+| Leviathan Engine, before | 87 | 35 | 14 | 8 | 6 | 5 | 199 | 116 | 38 |
+| Leviathan Engine, after | 124 | 87 | 84 | 81 | 80 | 77 | 137 | 142 | 119 |
+| Storm Colossus, before | 72 | 34 | 16 | 9 | 6 | 5 | 168 | 104 | 43 |
+| Storm Colossus, after | 105 | 88 | 86 | 79 | 82 | 79 | 127 | 115 | 96 |
+| Swarm Queen, before | 133 | 33 | 12 | 7 | 5 | 4 | 480 | 214 | 59 |
+| Swarm Queen, after | 115 | 70 | 73 | 68 | 69 | 67 | 121 | 120 | 109 |
+| Quarry Titan, before | 87 | 36 | 14 | 9 | 6 | 5 | 207 | 118 | 46 |
+| Quarry Titan, after | 114 | 99 | 84 | 76 | 76 | 75 | 141 | 122 | 121 |
+| Doctor Drizzle, before | 70 | 32 | 15 | 8 | 6 | 5 | 203 | 125 | 43 |
+| Doctor Drizzle, after | 134 | 87 | 86 | 83 | 81 | 80 | 145 | 134 | 115 |
+
+(The Swarm Queen's "before" row was measured before the sim piled on its exposed core, which only makes it shorter.)
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | The boss's health was set once at the landing from every hero within 600 studs (60,000 + 4,000 a hero): a crowd beat it in 4-16 s, a hero alone took 67-133 s at 25 and over 3 minutes at 5 | its health follows the heroes really fighting it (`BossSim.followCrowd`, `BossMath.crowdTarget`): a hero counts while near the fight and it hit, healed, shielded, rescued or blocked for it in the last 30 s (`hp.crowd.active`); the count rises 1 a second and falls 0.2 (`crowd.rise`, `crowd.fall`), at most 30 |
+| 2 | Joining or leaving moved the max but not the health, so the fill jumped (a leaver refilled the bar's share) | the health moves at its share (`BossMath.rescale`): a late joiner adds health at the share left, nothing from a third on (`crowd.growUntil`); leavers shrink it at its share, never a refill |
+| 3 | Health grew 1 + 0.1 a level (3.5x from 5 to 40) while a typical hero's damage grows 14x: fast at 40, slow at 5 | `hp.curve` (the typical damage at each level against level 20's, 0.112 at 1 to 4.675 at 50, `BossMath.hpScale`); `hp.base` 60,000 -> 5,000, `perHero` 4,000 -> 82,000; the live ranges in Config.Balance follow |
+| 4 | A level 6 by a level 35 boss counted as a whole hero of health | a fighter counts by the curve's ratio of their level to the boss's (`BossMath.fighterWeight`, 0.15 to 1.5); the 8-level hit cap (`Boss.newHero`) unchanged and checked |
+| 5 | The landing count took heroes in a scene (prologue, creator, a pocket) inside the range | only heroes out in the world count |
+| 6 | The Swarm Queen alone: nearly half the fight re-breaking 24-hit nodes (208 s); a crowd: always exposed, the x3 core melted (37-44 s) | nodes 24 -> 6 hits, `guard.reform` 15 -> 22 s, its own `hpMult` 1.8 (`BossMath.maxHp` takes the boss) |
+| 7 | Lumen Maw's and the Quarry Titan's generators healed the boss while everyone was Downed or gone | they heal only while a hero is fighting it |
+| 8 | A boss at 3% walked off at its 8 minutes with a crowd on it | under 10% with a hero near, up to 30 s of overtime (`schedule.overtime`; never the War-Frame); the bar's timer counts it |
+| 9 | A tank holding the front earned nothing for the hits it took | a strike a hero in melee reach blocks, shields, shrugs or dodges counts `contribution.absorbShare` (0.5) of what it did not take as support |
+| 10 | A revive counted only the 35% stood up with (the M8 800 was never sent) | a revive counts at least `reviveSupport` (800) |
+| 11 | Heals counted what was cast, not what landed: topping up full allies earned support | `HeroService.heal` returns the health given; buff casts, regen and ally heal ticks, healing fields and Soul Harvest count only that |
+| 12 | The "rises in N minutes, tap the MAP" alert came 10 minutes early but the MAP drew no diamond until 60 s before | the idle Boss.State carries the coming boss's number and site from the first alert, sent with it; the MAP draws the diamond and its tap travels |
+| 13 | A due boss landed and stood 8 minutes while every hero was in the prologue, creator, HQ or a pocket | it waits 30 s at a time until someone is out in the city |
+| 14 | Every device built every boss telegraph, wherever it was | warnings and the Rock Throw's rocks only within `Fx.boss.drawRange` (1,000) flat studs of the camera |
+| 15 | Strike effects (shakes, dust, flashes) built across the map | the same range; the body still swings |
+| 16 | The boss's look sparks emitted across the map | the same range |
+| 17 | A new max on the device read as damage: a flash, chunks and a flinch when a crowd left | WorldFx and `BossAnim.rebase` rescale the remembered health on a max change |
+| 18 | The Swarm Queen's and Doctor Drizzle's bars said "generators up" | each boss's own objectives: cannons, generators, nodes, rods |
+| 19 | The bar's timer read 0:00 through the overtime | it counts to the overtime's end |
+| 20 | (table) the band at 1, 2, 5, 10, 20 and 30 heroes and solo at 5, 15, 25 and 40, for all 7 world bosses | test #0 pins it; `BALANCE_REPORT=1` prints the table |
+
+Checked and fine as they are (no change): the arrival beat (2.2 s, no hit from a cleared mark); every warning 1.2 s or
+more; the 45 s leaver rule from pass 16 (a hero who left for a pocket in the first seconds is paid as the floor);
+loot and Renown paid once a fight per hero (the ledger and its payout); the 8-level gap (hits on a new hero capped,
+the gap rule unchanged); fast travel to the boss site from the MAP and the banner; everyone Downed (the boss keeps its
+health and retreats at its time; generators no longer heal it); the 30 s activity window keeps a healer who only heals
+counted; Radar's boss timer.
+
+Older tests updated on purpose: tests/run.luau M6 (the HP numbers: 87,000 solo, 825,000 for ten at 20, the level 30
+curve), tests/balance_test.luau (`hp.base` 5,000), tests/boss_counter_test.luau, tests/bosses3_test.luau and
+tests/boss_fights_test.luau (their heroes now hit at the typical hero's damage at 80% uptime with each boss's hpMult,
+not Power a second, a seventh of it; bosses-3's squad floor 90 -> 60 s, the band's crowd floor; fliers still take
+0.27-0.50 of their HP a minute), tests/boss_fights_test.luau's `newHeroHit` count pattern.
+
+Left for nate: (a) the band is a sim with good rotations, so `Boss.hp.perHero` (82,000) is NATE TO TUNE live; (b) the
+bar's numbers now run in the hundreds of thousands to millions; (c) in a crowd the objectives still break in a moment.
+For Lane B (not changed): the "RISES IN N MINUTES" toast text and its rows (not sent in the last minute, as before) and
+the boss result card are theirs; no sounds were added.

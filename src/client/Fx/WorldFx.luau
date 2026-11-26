@@ -101,6 +101,7 @@ type Shown = {
 	lastHp: number?,
 	chunkAt: number?,
 	flashAt: number,
+	lastMax: number?, -- (polish pass 20) the max its last Boss.State had (its health follows the crowd)
 }
 local shown: Shown? = nil
 -- bosses-3: lingering zones (storm clouds, lava pools) and the Titan's rocks in the air
@@ -608,6 +609,19 @@ end
 -- own debris colour, flung off a random piece of its body with a burst and a clank, bouncing to the ground and
 -- fading (the preset's chunks, inside the debris budget). Draw only: its hit boxes never change.
 local FB = Config.Fx.boss
+-- (polish pass 20, phone performance) is the camera further than Config.Fx.boss.drawRange (flat) from this spot? Every
+-- device in the city got the boss's attacks and built each telegraph's tape, fills and cracks and each strike's slams,
+-- bolts and pools (and the boss's look sparks and streaks) for a fight thousands of studs away, eating the particle
+-- budget for what could not be seen; the body still moves and swings there
+local function farFromFight(x: any, z: any): boolean
+	local cam = Workspace.CurrentCamera
+	local r = FB and FB.drawRange
+	if not cam or not r or type(x) ~= "number" or type(z) ~= "number" then
+		return false
+	end
+	local p = cam.CFrame.Position
+	return (p.X - x) ^ 2 + (p.Z - z) ^ 2 > r * r
+end
 local CHUNK_PHYS = PhysicalProperties.new(2.4, 0.8, 0.3, 1, 1)
 local function hitFeedback(sh: Shown, hp: number?, max: number?)
 	if not FB or not hp or not max or max <= 0 then
@@ -716,6 +730,20 @@ local function onState()
 		drawLifts(sh, s.lifts)
 	end
 	sh.state = s.state
+	-- (polish pass 20) its health follows the crowd fighting it at the same share (BossSim.followCrowd): a new max is
+	-- not a hit (a crowd leaving shrank hp and flashed it, broke chunks off and flinched it) nor a heal
+	local max = s.max
+	if type(max) == "number" and max > 0 and sh.lastMax and sh.lastMax > 0 and max ~= sh.lastMax then
+		local k = max / sh.lastMax
+		sh.lastHp = if sh.lastHp then sh.lastHp * k else nil
+		sh.chunkAt = if sh.chunkAt then sh.chunkAt * k else nil
+		if sh.anim then
+			BossAnim.rebase(sh.anim, k)
+		end
+	end
+	if type(max) == "number" then
+		sh.lastMax = max
+	end
 	if sh.anim then
 		BossAnim.state(sh.anim, s.hp, s.max, s.phase)
 		if B.bosses[s.id].umbrella then
@@ -811,7 +839,8 @@ local function lookFx(sh: Shown)
 	if fx and (sh.state == 2 or sh.state == 3) then
 		local pivot = sh.model:GetPivot()
 		local now = os.clock()
-		if now >= sh.nextFx then
+		-- (polish pass 20) its sparks, streaks and bolts only where they can be seen
+		if now >= sh.nextFx and not farFromFight(pivot.Position.X, pivot.Position.Z) then
 			sh.nextFx = now + fx.every
 			local glow = rgb(fit.glow[math.clamp(sh.phase, 1, #fit.glow)])
 			local at = fx.at[math.random(1, #fx.at)]
@@ -1076,7 +1105,10 @@ end
 local function warn(ev: { [string]: any })
 	local t = ev.t or 1
 	local c = ground(ev.x, ev.y, ev.z)
-	BossTelegraph.warn(ev, ev.y, lookColor(ev.num))
+	local far = farFromFight(ev.x, ev.z)
+	if not far then
+		BossTelegraph.warn(ev, ev.y, lookColor(ev.num))
+	end
 	if ev.shape == "pull" then
 		pullUntil, pullAt, pullR = os.clock() + t, c, ev.r
 	end
@@ -1104,7 +1136,7 @@ local function warn(ev: { [string]: any })
 	end
 	-- bosses-3: the Titan's rocks arc over during the warning; the swarm's formation flies out to where it lands
 	local bs = shown
-	if bs and ev.a == "RockThrow" and ev.points then
+	if bs and ev.a == "RockThrow" and ev.points and not far then
 		local hand = bs.model:GetPivot() * Vector3.new(35, 60, -6)
 		for _, p in ev.points do
 			local rock = part(
@@ -1181,6 +1213,9 @@ local function strike(ev: { [string]: any })
 		elseif ev.src == "cannon" then
 			BossAnim.play(sh.anim, "shot")
 		end
+	end
+	if farFromFight(ev.x, ev.z) then
+		return -- (polish pass 20) nothing of it can be seen from here
 	end
 	if ev.shape == "ring" then
 		CombatFx.slam(c, ev.r)
