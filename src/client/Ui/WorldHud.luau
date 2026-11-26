@@ -196,7 +196,10 @@ local function refreshTracker()
 			local villain = State.hero.side == "villain"
 			local name = if villain and def.villainName then def.villainName else def.name
 			local dist = if pos then math.floor((Vector3.new(ev.x, pos.Y, ev.z) - pos).Magnitude) else 0
-			local score = string.format("%s / %s", tostring(ev.have), tostring(ev.need))
+			-- (Lane B, after polish pass 34) a one-target event's health reads "43%", not "43 / 100"
+			local score = if ev.pct
+				then string.format("%d%%", ev.have)
+				else string.format("%s / %s", tostring(ev.have), tostring(ev.need))
 			if ev.defend then
 				-- lore step 12: a side event shows both sides' scores (crystals, or % of the route, crack or clock)
 				local unit = if def.goal == "shards" then "" else "%"
@@ -531,10 +534,12 @@ local function refreshBoss()
 			bossText.Text = "IT'S LANDING!"
 		else
 			bossText.Text = string.format(
-				"%s / %s   phase %d   %s   %d %s up",
+				"%s / %s   phase %d%s   %s   %d %s up",
 				Kit.comma(s.hp or 0),
 				Kit.comma(s.max or 0),
 				s.phase or 1,
+				-- (Lane B, after polish pass 33) a late arrival learns it is enraged (it hits harder until heroes close in)
+				if s.enraged then "  ENRAGED: GET CLOSE" else "",
 				Kit.time(left),
 				standing,
 				objName

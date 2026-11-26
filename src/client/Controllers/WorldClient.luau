@@ -152,6 +152,7 @@ local function onEvents(data: { [string]: any })
 		-- lore step 12: a side event's defending side (1 the Vigil, 2 the Syndicate) and each side's score
 		ev.defend = if r[9] == 2 then "villain" elseif r[9] == 1 then "hero" else nil
 		ev.vigil, ev.syndicate = r[10] or 0, r[11] or 0
+		ev.pct = r[12] == 1 -- (Lane B, after polish pass 34) have/need is a one-target event's health percent
 	end
 	for num in WorldClient.events do
 		if not seen[num] then
