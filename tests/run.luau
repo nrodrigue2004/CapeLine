@@ -13375,7 +13375,7 @@ do
 			c.steps[5].hero.enemy = "BurglarBot"
 		end, "an elite or a famous fake", "a finale on a basic robot")
 		try(function(c)
-			c.steps[5].hero.hpMult = 40
+			c.steps[5].hero.hpMult = 99 -- (over the cap of 70 since 2026-11-26)
 		end, "finale health", "a finale out of the boss-lite range")
 		try(function(c)
 			table.remove(c.steps, 2)
