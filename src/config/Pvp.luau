@@ -39,8 +39,20 @@ return {
 	compressBonus = 0.10,
 	-- (polish pass 24) levels: in a PvP hit the lower hero's Power and Health baselines read a level lifted to within
 	-- `levelBand` of the higher (PvpRules.levels); the higher keeps its own level, ranks and mods. Before it a 10-level
-	-- gap was a 2.5x to 3x time-to-kill edge, 30 levels about 9x (tests/polish_pass24_test.luau #0). NATE TO TUNE
-	levelBand = 5,
+	-- gap was a 2.5x to 3x time-to-kill edge, 30 levels about 9x (tests/polish_pass24_test.luau #0). 5 > 3 on nate's card
+	-- 2026-11-26 ("Tighter"). NATE TO TUNE
+	levelBand = 3,
+	-- (nate's card 2026-11-26, "Close the PvP gap further": "Tighter: ranks count less", with levelBand 5 > 3) in a
+	-- PvP hit the lower hero's skill and super ranks read at least the rank a hero of the HIGHER hero's level typically
+	-- has: { level, rank } steps, the balance sim's typical build. Edge after: about 1.3x to 1.4x at any gap while both
+	-- have a super, 1.7x to 1.9x when the lower hero is under the super's level 20. Only the hit's damage is lifted
+	-- (rank 2's coeff, the mod and the capstone, mod pick 1 when it has none); cooldowns, slots, the super's unlock and
+	-- weapon Mastery stay its own (weapon skills' ranks lift like a power's).
+	-- tests/polish_pass24_test.luau #0c. NATE TO TUNE
+	rankLift = {
+		skill = { { 15, 2 }, { 25, 3 }, { 40, 5 } },
+		super = { { 40, 2 } },
+	},
 	minorScale = 0.25,
 	superMult = 0.6, -- supers deal 60% to players
 	-- (polish pass 24) every PvP hit x `scale` at the fight's level (the higher hero's; { level, scale }, straight

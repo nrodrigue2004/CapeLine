@@ -305,6 +305,49 @@ function PvpRules.levels(config: any, level: number, other: number): number
 	return math.max(L, PvpRules.level(config, other) - band)
 end
 
+-- (nate's card 2026-11-26, "Tighter: ranks count less") The rank Pvp.rankLift gives a skill or super at a
+-- level: the highest step at or under it (1 without the row or under every step)
+function PvpRules.liftRank(config: any, slot: string?, level: number): number
+	local row = P(config).rankLift
+	local steps = row and (if slot == "super" then row.super elseif slot == "skill" then row.skill else nil)
+	local r = 1
+	if steps then
+		for _, st in steps do
+			if level >= st[1] then
+				r = math.max(r, st[2])
+			end
+		end
+	end
+	return r
+end
+
+-- The damage factor (1 or more) for a lower hero's hit in a fight with a hero of level `other`: its ability's coeff at
+-- the rank Pvp.rankLift gives the OTHER hero's level over its coeff at its own rank (both without gear mods, its own mod pick or pick 1). `effective` is
+-- AbilityRules.effective (passed in so this module stays free of AbilityRules)
+function PvpRules.rankFactor(config: any, eff: any, level: number, other: number, effective: any): number
+	local row = eff and eff.id and config.Abilities.list[eff.id]
+	if not row or (row.slot ~= "skill" and row.slot ~= "super") then
+		return 1
+	end
+	local L = PvpRules.levels(config, level, other)
+	if L <= PvpRules.level(config, level) then
+		return 1 -- the higher hero (or an even fight): its own ranks
+	end
+	local own = eff.rank or 1
+	local lifted = PvpRules.liftRank(config, row.slot, PvpRules.level(config, other))
+	if lifted <= own then
+		return 1
+	end
+	local pick = eff.modPick or 1
+	local a = effective(config, eff.id, own, pick)
+	local b = effective(config, eff.id, lifted, pick)
+	local ca, cb = tonumber(a.coeff) or 0, tonumber(b.coeff) or 0
+	if ca <= 0 or cb <= 0 then
+		return 1
+	end
+	return math.max(1, cb / ca)
+end
+
 -- Power in PvP: the level baseline (30 + 6 x L) against Power with gear Might
 function PvpRules.power(config: any, level: number, might: number): number
 	local s = config.Stats.power

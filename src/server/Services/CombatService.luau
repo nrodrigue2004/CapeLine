@@ -628,7 +628,7 @@ local function pvpHit(
 	local dmg, crit = 0, false
 	if coeff > 0 then
 		dmg, crit = rollDamage(hero, coeff, eff, true)
-		dmg = FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true)
+		dmg = FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true, eff)
 	end
 	FlagService.notePvp(hero, target)
 	-- H1: the target's block (on the compressed damage), then any interrupt of its wind-up or charge
@@ -785,7 +785,7 @@ local function applyHit(
 			return false
 		end
 		local raw, hit = rollDamage(hero, coeff, eff, true)
-		raw = FlagService.damage(hero, cand.owner, raw, eff.slot == "super")
+		raw = FlagService.damage(hero, cand.owner, raw, eff.slot == "super", eff)
 		local dealt, popped = CombatService.copyHitHook(cand.id, raw)
 		table.insert(r.h, {
 			cand.id,
