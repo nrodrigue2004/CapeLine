@@ -506,6 +506,26 @@ function AbilityRules.validate(config: any, hero: HeroView, loadout: Loadout): (
 	return true, nil
 end
 
+-- (polish pass 25) Does `new` only fill what `old` left empty? The same path, every skill of `old` in its own slot,
+-- the super kept (or set in an empty super slot). Level 5's third slot, 10's fourth and 20's super opened with Patch's
+-- "Tap POWERS!", but a loadout change was refused away from a safehouse or HQ, so a new hero in the street learned the
+-- skill and could not slot it. Filling an empty slot is allowed anywhere (like a mobility rank's first move pick);
+-- swapping or taking out a pick still needs a safehouse, the HQ or the Quick Swap pass.
+function AbilityRules.fillsOnly(old: Loadout?, new: Loadout): boolean
+	if not old or old.set ~= new.set or #new.skills < #old.skills then
+		return false
+	end
+	for i, id in old.skills do
+		if new.skills[i] ~= id then
+			return false
+		end
+	end
+	if old.super and new.super ~= old.super then
+		return false
+	end
+	return #new.skills > #old.skills or (old.super == nil and new.super ~= nil)
+end
+
 -- (polish pass 7, 2026-11-23) A saved loadout with its bad picks taken out (a skill no longer learned, a path no
 -- longer open, past the slots or the points budget, a super not learned), the rest kept in their order. On join a
 -- loadout with one borrowed skill trimmed used to be refused whole, so the hero met the starter kit with every other
