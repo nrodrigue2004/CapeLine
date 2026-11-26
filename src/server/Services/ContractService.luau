@@ -315,6 +315,7 @@ local function complete(player: Player, r: Run)
 			EconomyService.bonus(player, { firstContract = done < Config.Economy.bonus.firstContracts })
 		)
 		credits, renown = math.floor(credits * m + 0.5), math.floor(renown * m + 0.5)
+		credits, renown = EconomyService.comboPay(player, "contract", credits, renown) -- (polish pass 18)
 		profile.daily.contractsDone = done + 1
 		Analytics.event(player, "contract_done", 1, {
 			r.saved.type,

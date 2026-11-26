@@ -65,6 +65,7 @@ local PerfMonitor = require(script.Parent.PerfMonitor)
 local BuildingService = require(script.Parent.BuildingService)
 local VehicleService = require(script.Parent.VehicleService)
 local FlagService = require(script.Parent.FlagService)
+local EconomyService = require(script.Parent.EconomyService)
 local Analytics = require(script.Parent.Analytics)
 local BlockService = require(script.Parent.BlockService) -- H1: block, breaker, interrupt
 local ImpactService = require(script.Parent.ImpactService) -- 2026-11-19: throws and rams break walls
@@ -1557,6 +1558,22 @@ local function comboPair(a: number, b: number): boolean
 	return not (ha and hb and FlagService.canHit(ha, hb))
 end
 
+-- (polish pass 18) a combo's pay for one hero: the window shown on the device (ComboBonus, server time) and the
+-- one-time Renown bonus while this hour's cap allows (a ledger per user id, so a rejoin keeps it)
+local comboLedger: { [number]: { number } } = {}
+local function comboReward(h: any, now: number)
+	local player = h and h.player
+	if not player then
+		return -- bots are paid nothing
+	end
+	player:SetAttribute("ComboBonus", Workspace:GetServerTimeNow() + A.combos.bonusTime)
+	local ledger = comboLedger[player.UserId] or {}
+	comboLedger[player.UserId] = ledger
+	if Awakening.comboRenownOk(Config, ledger, now) then
+		EconomyService.addRenown(player, Awakening.comboRenown(Config, h.level or 1))
+	end
+end
+
 local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: number)
 	local pair, other = Awakening.noteSuper(Config, combos, {
 		hero = hero.id,
@@ -1574,16 +1591,18 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 	local mid = (pos + Vector3.new(other.x, other.y, other.z)) / 2
 	local r = record(hero, num, seq, K.COMBO, mid, Vector3.new(0, 1, 0))
 	r.c, r.r = mid, pair.radius
-	for i, p in A.combos.pairs do
-		if p == pair then
-			r.x = i
-		end
-	end
+	-- (polish pass 18) every combo row has one number (Awakening.comboRows: the named pairs keep 1-10)
+	r.x = Awakening.comboIndex(Config, pair)
 	r.p = other.hero
 	local now = os.clock()
-	hero.comboBonusUntil = now + A.combos.bonusTime -- +25% Renown from kills (M3 pays it)
+	-- (polish pass 18) the window pays: street-work rewards x reward.mult for both (EconomyService.reward reads it),
+	-- and each gets the one-time Renown bonus, at most reward.perHour an hour
+	hero.comboBonusUntil = now + A.combos.bonusTime
 	if partner then
 		partner.comboBonusUntil = now + A.combos.bonusTime
+	end
+	for _, h in { hero, partner } do
+		comboReward(h, now)
 	end
 	-- (polish pass 17) `combo`: two supers meeting count as a super on a flagged player caught in it (PvP's 60%)
 	local comboEff = {
@@ -1592,6 +1611,7 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 		statusDur = pair.statusDur,
 		slow = pair.slow,
 		combo = true,
+		knock = pair.knock, -- (polish pass 18) a knockback family combo's throw
 	}
 	hitArea(hero, comboEff, r, mid, pair.radius, pair.coeff)
 	-- (polish pass 3, 2026-11-23) two supers meeting break the block like a super does (they broke nothing at all)

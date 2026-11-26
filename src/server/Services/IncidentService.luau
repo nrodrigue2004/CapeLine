@@ -1008,6 +1008,7 @@ end
 local function payClear(player: Player, inc: Live)
 	local credits, renown = Progress.earn(Config, "incident", inc.plan.level, EconomyService.bonus(player))
 	credits, renown = HeroicRules.pay(Config, credits, renown, inc.plan.heroic)
+	credits, renown = EconomyService.comboPay(player, "incident", credits, renown) -- (polish pass 18) a combo's window
 	EconomyService.addCredits(player, credits)
 	EconomyService.addRenown(player, renown)
 	Net.fire("Toast", player, { id = "reward", credits = credits, renown = renown, action = "incident" })
