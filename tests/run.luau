@@ -23896,7 +23896,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-second polish pass (2026-11-26): activities last long enough at every level and turnout (breakables and
 -- incident and event robots on a level curve, lone goal robots, rescue incidents and the twin follow the crowd);
 -- ONLY="Polish pass 22" (BALANCE_REPORT=1 prints the time tables)
-(require :: any)("./polish_pass22_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass22_test")({ test = test, check = check, Config = Config });
+-- the twenty-third polish pass (2026-11-26): one robot toughness curve across the game (street, story, side quest,
+-- incident, event and contract robots and the War-Frame on Formulas.robotScale); ONLY="Polish pass 23"
+-- (BALANCE_REPORT=1 prints the time-to-kill table per robot kind and level)
+(require :: any)("./polish_pass23_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

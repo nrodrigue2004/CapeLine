@@ -217,7 +217,7 @@ local function addRobots(ev: Live, row: { any }, at: Vector3, ring: number?): { 
 		ev.need += r.n - r0.n
 	end
 	local got = 0
-	-- (polish pass 23) on every robot's one level curve (Formulas.robotScale; pass 22's squadMult folded in)
+	-- (polish pass 23) on every robot's one level curve from its spawn (Formulas.robotScale; pass 22's own multiplier folded in)
 	for _, id in SiteKit.squad({ r }, at, robotLevel(ev), ev.tag, ring) do
 		set[id] = true
 		ev.robots[id] = true
