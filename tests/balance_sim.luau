@@ -580,6 +580,10 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 	local seconds = opts.seconds or 60
 	local targetHp = opts.hp -- stop when it is gone (time to kill)
 	local mitig = opts.mitigation or 0
+	local hitCap = opts.hitCap -- (polish pass 24, the PvP sim) the most one hit deals before mitigation
+	-- (polish pass 24) a hit on a player: robot-only marks (Weak Spot, Echo Pulse, rust, stripped plates) and the
+	-- Rogue's Opening crits from stealth do not apply (CombatService.rollDamage, pvp)
+	local pvp = opts.pvp == true
 	-- weapon moves keep their own numbers (CombatService: Combat.powerDamage is for powers only)
 	local PD = if opts.weapon then {} else Config.Combat.powerDamage
 	local AW = Config.Abilities.awakening
@@ -640,6 +644,9 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 		return nil
 	end
 	local function amp(now: number): (number, boolean)
+		if pvp then
+			return 1, false
+		end
 		local v, weak = 0, false
 		for _, d in debuffs do
 			if now < d.untilT then
@@ -657,7 +664,7 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 		local critMult = hero.critMult
 		local a, weak = amp(now)
 		local tiny = buffGet("tiny", now)
-		local hidden = class.passive.id == "Opening" and buffSum("hidden", now) > 0
+		local hidden = not pvp and class.passive.id == "Opening" and buffSum("hidden", now) > 0
 		if weak or tiny or hidden then
 			critMult = 1 + Config.Stats.precision.critBonus
 		end
@@ -687,6 +694,9 @@ function Sim.fight(Config: any, hero: any, loadout: { any }, super: any?, basicR
 			if m > 0 then
 				d *= 1 + math.min(0.75, m)
 			end
+		end
+		if hitCap then
+			d = math.min(d, hitCap)
 		end
 		return d * (1 - mitig)
 	end
@@ -987,6 +997,10 @@ local function superOf(Config: any, hero: any, crowd: boolean): any?
 	end
 	return { row = super, eff = best }
 end
+
+-- (polish pass 24) for the PvP sim (tests/pvp_sim.luau): a loadout's rows with their better mods, the super
+Sim.withMods = withMods
+Sim.superOf = superOf
 
 -- The best loadout's damage for a fight kind: (damage a second, the loadout's ids)
 function Sim.bestDamage(
