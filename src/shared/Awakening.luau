@@ -172,11 +172,11 @@ end
 local rowsCache: { [any]: { any } } = {}
 function Awakening.comboRows(config: any): { any }
 	local cfg = config.Abilities.combos
-	local rows = rowsCache[cfg]
-	if rows then
-		return rows
+	local cached = rowsCache[cfg]
+	if cached then
+		return cached
 	end
-	rows = {}
+	local rows: { any } = {}
 	for _, p in cfg.pairs do
 		table.insert(rows, p)
 	end
