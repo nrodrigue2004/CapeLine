@@ -65,7 +65,7 @@ function LongGoals.rows(
 	add(
 		"mastery",
 		string.format("%s Mastery", if w and w.name then w.name else "Weapon"),
-		math.floor(pts / M.perLevel),
+		WeaponRules.masteryLevel(Config, pts),
 		M.max,
 		"Land hits and defeats with it: trails and skills open as it grows"
 	)

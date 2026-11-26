@@ -107,7 +107,7 @@ function LabRules.masteryPoints(Config: any): number
 	for _, key in Config.Weapons.keys do
 		need = math.max(need, M.skills[key] or 0)
 	end
-	return need * M.perLevel
+	return AbilityRules.masteryPoints(Config, need)
 end
 
 -- The weapon in play: the lab's pick, else the carried one

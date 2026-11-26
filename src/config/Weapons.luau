@@ -113,10 +113,14 @@ return {
 	mastery = {
 		max = 300,
 		skills = { Z = 0, X = 25, C = 75, V = 150 },
-		-- whole points (saves keep whole numbers): a level is 40 points, so max 300 is 12,000 points
+		-- whole points (saves keep whole numbers): a level is 40 points up to V (150, 6,000 points)
 		perHit = 1, -- a landed hit (an M1 combo is 4 hits)
 		perKill = 20, -- a robot defeated while holding the weapon
 		perLevel = 40,
+		-- (polish pass 28) the levels past V cost `perLevel` points each (AbilityRules.masteryLevel), so max 300 is
+		-- 30,000 points: at 40 a level a hero fighting with the weapon reached max in 21-28 minutes of play at levels 15
+		-- and 40 (X, C and V keep their times; tests/polish_pass28_test.luau #0). NATE TO TUNE.
+		tail = { from = 150, perLevel = 160 },
 		masteredGlow = 300,
 	},
 	-- (polish pass 28) swapping between the power (key 1) and the weapon (key 2): at most one swap every `gap` s on the
