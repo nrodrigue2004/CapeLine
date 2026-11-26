@@ -293,7 +293,7 @@ function BossSim.followCrowd(sim: Sim, now: number, rows: { { level: number, las
 		return
 	end
 	sim.crowd = nextCrowd
-	local want = BossMath.maxHp(sim.Config, nextCrowd, sim.level, sim.prep or 0)
+	local want = BossMath.maxHp(sim.Config, nextCrowd, sim.level, sim.prep or 0, sim.id)
 	sim.hp, sim.maxHp = BossMath.rescale(sim.Config, sim.hp, sim.maxHp, want)
 end
 

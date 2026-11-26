@@ -308,7 +308,7 @@ local function begin()
 		near += BossMath.fighterWeight(Config, l, level)
 	end
 	near = math.clamp(near, 1, B.hp.crowd.cap)
-	local maxHp = BossMath.maxHp(Config, near, level, prepCleared)
+	local maxHp = BossMath.maxHp(Config, near, level, prepCleared, bossId)
 	local now = os.clock()
 	local sim = BossSim.new(Config, bossId, at.X, at.Y, at.Z, maxHp, level, now, rng)
 	sim.crowd = near

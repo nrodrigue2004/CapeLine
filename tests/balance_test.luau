@@ -213,7 +213,7 @@ return function(T: any)
 		)
 		-- the bundled Config is untouched, and only the tables on the paths are copies
 		check(Config.Economy.scale.credits == before, "Config unchanged")
-		check(Config.Enemies.BruteBot.hp == 600 and Config.Boss.hp.base == 60000, "Config unchanged (2)")
+		check(Config.Enemies.BruteBot.hp == 600 and Config.Boss.hp.base == 5000, "Config unchanged (2)")
 		check(r.view ~= Config and r.view.Economy ~= Config.Economy, "the touched tables are copies")
 		check(
 			r.view.Move == Config.Move and r.view.Economy.levels == Config.Economy.levels,

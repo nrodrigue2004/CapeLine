@@ -11,29 +11,62 @@ local function levelScale(Config: any, level: number): number
 	return 1 + s.hpPerLevel * (level - 1)
 end
 
--- Max HP: (base + perHero per hero) at level 20, scaled to the median level, minus the Raid prep weakening (3% a
--- clear, at most 15%). (polish pass 20) heroesNear may be a smoothed, level-weighted crowd (BossSim.followCrowd): the
--- fight starts from the heroes near it and follows the ones fighting it
-function BossMath.maxHp(Config: any, heroesNear: number, medianLevel: number, prepCleared: number): number
+-- (polish pass 20) a world boss's health at a level against its health at hp.atLevel: Config.Boss.hp.curve, the
+-- typical hero's damage a second at each level against level 20's (tests/balance_sim.luau's builds and gear), read
+-- between its points and on past the last two; without a curve, the old 10% a level (scale.hpPerLevel). The old
+-- scale grew 3.5 times from level 5 to 40 while a typical hero's damage grew 14 times: a solo boss took 190 s at 5
+-- and 39 s at 40.
+function BossMath.hpScale(Config: any, level: number): number
 	local b = Config.Boss
-	local base = b.hp.base + b.hp.perHero * math.max(1, heroesNear)
-	local scaled = base * levelScale(Config, medianLevel) / levelScale(Config, b.hp.atLevel)
+	local curve = b.hp.curve
+	if not curve or #curve < 2 then
+		return levelScale(Config, level) / levelScale(Config, b.hp.atLevel)
+	end
+	local L = math.max(1, level)
+	local n = #curve
+	local i = 1
+	while i < n - 1 and L > curve[i + 1][1] do
+		i += 1
+	end
+	local a, c = curve[i], curve[i + 1]
+	local f = (L - a[1]) / (c[1] - a[1])
+	if L < a[1] then
+		f = 0
+	end
+	return math.max(0.01, a[2] + (c[2] - a[2]) * f)
+end
+
+-- Max HP: (base + perHero per hero) at level 20, scaled to the median level (BossMath.hpScale), minus the Raid prep
+-- weakening (3% a clear, at most 15%), times the boss's own hpMult (bossId; 1 by default). (polish pass 20) heroesNear may be a smoothed, level-weighted crowd
+-- (BossSim.followCrowd): the fight starts from the heroes near it and follows the ones fighting it
+function BossMath.maxHp(
+	Config: any,
+	heroesNear: number,
+	medianLevel: number,
+	prepCleared: number,
+	bossId: string?
+): number
+	local b = Config.Boss
+	local row = bossId and b.bosses[bossId]
+	local base = b.hp.base + b.hp.perHero * math.max(b.hp.crowd and b.hp.crowd.weightMin or 1, heroesNear)
+	local scaled = base * BossMath.hpScale(Config, medianLevel) * (row and row.hpMult or 1) -- a boss's own share (its fight runs slower or faster)
 	local weaken = math.min(b.prep.weakenMax, b.prep.weakenEach * math.max(0, prepCleared))
 	return math.floor(scaled * (1 - weaken) + 0.5)
 end
 
 -- (polish pass 20) how much one fighter counts toward the boss's health: 1 at the boss's level; a hero below it counts
--- by the level scale's ratio (a level 6 beside a level 35 boss adds a little), never under crowd.weightMin, and a
+-- by the health curve's ratio (a typical hero's damage there against the boss's level's) (a level 6 beside a level 35 boss adds a little), never under crowd.weightMin, and a
 -- hero above it never more than crowd.weightMax
 function BossMath.fighterWeight(Config: any, heroLevel: number, bossLevel: number): number
 	local C = Config.Boss.hp.crowd
-	local w = levelScale(Config, math.max(1, heroLevel)) / levelScale(Config, math.max(1, bossLevel))
+	local w = BossMath.hpScale(Config, heroLevel) / BossMath.hpScale(Config, bossLevel)
 	return math.clamp(w, C.weightMin, C.weightMax)
 end
 
 -- (polish pass 20) who counts as fighting the boss now: a hero (bot or player) still near the fight (`near`) whose
 -- last hit, heal, shield, rescue or block on it was under crowd.active seconds ago, weighted by level
--- (BossMath.fighterWeight). rows: { level, last (os.clock of the last contribution, nil = none), near }
+-- (BossMath.fighterWeight), at least crowd.weightMin (a lone new hero far below it fights a boss their size) and at
+-- most crowd.cap. rows: { level, last (os.clock of the last contribution, nil = none), near }
 function BossMath.crowdTarget(
 	Config: any,
 	rows: { { level: number, last: number?, near: boolean } },
@@ -47,7 +80,7 @@ function BossMath.crowdTarget(
 			n += BossMath.fighterWeight(Config, r.level, bossLevel)
 		end
 	end
-	return math.clamp(n, 1, C.cap)
+	return math.clamp(n, C.weightMin, C.cap)
 end
 
 -- (polish pass 20) the crowd the boss's health follows, smoothed: it rises at crowd.rise heroes a second toward the

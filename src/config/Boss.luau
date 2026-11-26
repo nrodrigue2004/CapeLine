@@ -70,10 +70,25 @@ return {
 	-- before anyone got there). The band, pinned by tests/polish_pass20_test.luau #0 over BossSim with the balance
 	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
 	hp = {
-		base = 60000,
-		perHero = 4000,
+		base = 5000, -- was 60,000
+		perHero = 82000, -- was 4,000
 		atLevel = 20,
 		range = 600,
+		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and
+		-- gear, BossMath.hpScale; was the robots' old 10% a level, 1 + 0.1 x (L - 1))
+		curve = {
+			{ 1, 0.112 },
+			{ 5, 0.249 },
+			{ 10, 0.431 },
+			{ 15, 0.697 },
+			{ 20, 1 },
+			{ 25, 1.499 },
+			{ 30, 1.813 },
+			{ 35, 2.156 },
+			{ 40, 3.506 },
+			{ 45, 4.046 },
+			{ 50, 4.675 },
+		},
 		-- its health follows the heroes really fighting it (BossSim.followCrowd): a hero counts while near the fight
 		-- and it hit, healed, shielded, rescued or blocked for it within `active` s; weighted by level (`weightMin`
 		-- to `weightMax`, BossMath.fighterWeight), at most `cap`; the crowd rises `rise` heroes a second and falls
@@ -82,7 +97,7 @@ return {
 			active = 30,
 			rise = 1,
 			fall = 0.2,
-			weightMin = 0.3,
+			weightMin = 0.15,
 			weightMax = 1.5,
 			cap = 30,
 			growUntil = 0.33,
@@ -678,7 +693,9 @@ return {
 			speed = 0,
 			turn = 55,
 			hover = { high = 6, low = -12, rate = 26 }, -- it only comes down (crashes, half sunk) when its core is exposed
-			guard = { key = "core", guarded = 0.45, exposed = 3, reform = 15 },
+			-- (polish pass 20) reform 15 -> 22 and the nodes' hits 24 -> 8: alone, a hero spent nearly half the fight
+			-- breaking the three nodes again (208 s solo, the others 105-134); a crowd breaks them in a moment either way
+			guard = { key = "core", guarded = 0.45, exposed = 3, reform = 22 },
 			forms = { "fists", "wall", "giant" },
 			-- the swarm each device draws (Fx.SwarmFx, Shared.SwarmShapes): drone meshes by preset, a haze of far specks a
 			-- second (each lives hazeLife s) so it reads as thousands, and how often a second the drones move
@@ -705,7 +722,7 @@ return {
 			-- re-form after the core's exposed window
 			objectives = {
 				kind = "formation",
-				hits = 24,
+				hits = 8,
 				-- the two fists rest their knuckles on the ground; the third node is the hive's root behind it (every
 				-- mobility reaches them from the ground)
 				list = { { at = { -34, 4, -12 } }, { at = { 34, 4, -12 } }, { at = { 0, 2, 34 } } },

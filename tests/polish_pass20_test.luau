@@ -76,8 +76,17 @@ return function(T: any)
 			end
 		end
 		start = math.clamp(start, 1, B.hp.crowd.cap)
-		local sim =
-			BossSim.new(Config, id, 0, 0, 0, BossMath.maxHp(Config, start, level, 0), level, 0, Rng.new(19))
+		local sim = BossSim.new(
+			Config,
+			id,
+			0,
+			0,
+			0,
+			BossMath.maxHp(Config, start, level, 0, id),
+			level,
+			0,
+			Rng.new(19)
+		)
 		sim.crowd = start
 		sim.prep = 0
 		local t, dt = 0, 0.1
@@ -114,6 +123,9 @@ return function(T: any)
 				local s = st[i]
 				local here = t >= s.joinAt
 				h.alive = here and t >= s.downUntil
+				if here and not h.alive then
+					s.downT = (s.downT or 0) + dt
+				end
 				rows[i].near = here
 				if h.alive and s.hp <= 0 then
 					s.hp = s.hpMax
@@ -184,6 +196,11 @@ return function(T: any)
 				end
 			end
 		end
+		local down = 0
+		for _, s in st do
+			down += s.downT or 0
+		end
+		sim.downShare = down / math.max(1, n * (t - fightAt))
 		if sim.state == "dead" then
 			return t - fightAt, sim
 		end
@@ -229,15 +246,27 @@ return function(T: any)
 				line ..= string.format("   %4.0f %4.0f %4.0f", tab[id].solo5, tab[id].solo15, tab[id].solo40)
 				print(line)
 			end
-			for _, L in { 5, 15, 25, 40 } do
+			for _, L in { 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 } do
 				local d, hp = typical(L)
 				print(
 					string.format(
-						"  [Boss times] level %d: typical %.0f damage a second, %.0f health; solo boss hp %d",
+						"  [Boss times] level %d: typical %.0f damage a second (x%.3f of level 20), %.0f health; solo boss hp %d",
 						L,
 						d,
+						d / typical(20),
 						hp,
 						BossMath.maxHp(Config, 1, L, 0)
+					)
+				)
+			end
+			for _, id in B.order do
+				local _, sim = fight(id, 1, LEVEL)
+				print(
+					string.format(
+						"  [Boss times] %-16s solo at %d: Downed %.0f%% of it",
+						id,
+						LEVEL,
+						(sim.downShare or 0) * 100
 					)
 				)
 			end
@@ -302,7 +331,7 @@ return function(T: any)
 			many[i] = { level = 25, last = 100, near = true }
 		end
 		check(BossMath.crowdTarget(Config, many, 25, 100) == C.cap, "at most the cap")
-		check(BossMath.crowdTarget(Config, {}, 25, 100) == 1, "at least one")
+		check(BossMath.crowdTarget(Config, {}, 25, 100) == C.weightMin, "at least weightMin")
 		check(BossMath.crowdStep(Config, 1, 10, 1) == 1 + C.rise, "it rises at `rise` a second")
 		check(math.abs(BossMath.crowdStep(Config, 10, 1, 1) - (10 - C.fall)) < 1e-9, "and falls at `fall`")
 		check(C.fall < C.rise and C.active >= 20, "slow to fall, after a wait")
@@ -457,20 +486,27 @@ return function(T: any)
 		end
 		check(n == 3, "regen, ally heal ticks and healing fields credit the real heal (" .. n .. ")")
 		check(has(CS, "Supported:Fire(hero, given)"), "and Soul Harvest")
-		-- a healer and a frontline tank who barely hit it still earn a real tier beside damage dealers
-		local ledger = {
-			[1] = { damage = 9000, support = 0, objectives = 0 },
-			[2] = { damage = 8000, support = 0, objectives = 0 },
-			[3] = { damage = 7000, support = 0, objectives = 0 },
-			[4] = { damage = 6000, support = 0, objectives = 0 },
-			[5] = { damage = 500, support = 4000, objectives = 0 }, -- healer
-			[6] = { damage = 1500, support = 3000 * B.contribution.absorbShare, objectives = 0 }, -- tank
-		}
-		local tiers = BossMath.tiers(Config, BossMath.scores(Config, ledger))
-		check(tiers[5] == "mvp", "the healer is an MVP (" .. tostring(tiers[5]) .. ")")
+		-- a healer and a frontline tank who hit it less than the damage dealers still earn a real tier beside them
+		local function ledger(absorb: number): any
+			return {
+				[1] = { damage = 9000, support = 0, objectives = 0 },
+				[2] = { damage = 8000, support = 0, objectives = 0 },
+				[3] = { damage = 7000, support = 0, objectives = 0 },
+				[4] = { damage = 6000, support = 0, objectives = 0 },
+				[5] = { damage = 5000, support = 0, objectives = 0 },
+				[6] = { damage = 4000, support = 0, objectives = 0 },
+				[7] = { damage = 500, support = 4000, objectives = 0 }, -- healer
+				[8] = { damage = 3000, support = absorb, objectives = 0 }, -- tank: blocked 3,000 of boss hits
+			}
+		end
+		local without = BossMath.tiers(Config, BossMath.scores(Config, ledger(0)))
+		local with =
+			BossMath.tiers(Config, BossMath.scores(Config, ledger(3000 * B.contribution.absorbShare)))
+		check(with[7] == "mvp", "the healer is an MVP (" .. tostring(with[7]) .. ")")
+		check(without[8] == "participant", "a tank's damage alone is a Participant")
 		check(
-			tiers[6] == "mvp" or tiers[6] == "contributor",
-			"the tank a Contributor or better (" .. tostring(tiers[6]) .. ")"
+			with[8] == "mvp" or with[8] == "contributor",
+			"holding the front makes it a Contributor or better (" .. tostring(with[8]) .. ")"
 		)
 	end)
 
