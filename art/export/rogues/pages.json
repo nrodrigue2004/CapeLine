@@ -8364,6 +8364,126 @@
     "title": "The Trawler King"
   },
   {
+    "bit": 130,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        235,
+        235,
+        225
+      ],
+      [
+        230,
+        190,
+        80
+      ],
+      [
+        60,
+        200,
+        255
+      ]
+    ],
+    "dress": "Undertow",
+    "dressBody": {
+      "eye": [
+        60,
+        200,
+        255
+      ],
+      "metal": [
+        200,
+        200,
+        210
+      ],
+      "suit": [
+        235,
+        235,
+        225
+      ],
+      "trim": [
+        230,
+        190,
+        80
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Undertow",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        18,
+        9,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Trench Coat",
+        "visage": "Good Intentioned"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Duke Undertow",
+    "person": "Undertow",
+    "rgb": [
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        110,
+        210,
+        255
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Resort Tycoon"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

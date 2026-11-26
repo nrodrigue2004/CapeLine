@@ -21,7 +21,7 @@ return {
 		83741984436887,
 		106745346600011,
 		107977967383341,
-		77126879320403,
+		121475281570710,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -34,6 +34,7 @@ return {
 		["CLAWBACK"] = { 1, 0, 1 },
 		["DOCTOR DAZZLE"] = { 14, 0, 1 },
 		["DOCTOR HOLLOWAY"] = { 1, 1, 1 },
+		["DUKE UNDERTOW"] = { 15, 0, 1 },
 		["GALE"] = { 2, 0, 0 },
 		["GLITTERBOMB"] = { 6, 0, 1 },
 		["HEADMASTER HALO"] = { 2, 1, 0 },

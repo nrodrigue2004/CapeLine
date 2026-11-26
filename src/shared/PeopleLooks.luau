@@ -87,6 +87,7 @@ PeopleLooks.SPEAKERS = {
 	meteor = "Meteor",
 	volume = "Volume",
 	dredge = "Dredge",
+	undertow = "Undertow",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

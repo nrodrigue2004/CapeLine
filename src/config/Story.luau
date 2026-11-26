@@ -7868,6 +7868,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Seal Rescue: Duke Undertow (Coast district chain, 2026-11-26)
+			undertow = {
+				name = "DUKE UNDERTOW",
+				color = { 60, 200, 255 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 60, 90 },
+					skin = { 225, 185, 160 },
+					hair = { 30, 30, 34 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9619,6 +9633,7 @@ return {
 			["Star Watcher"] = 69, -- side quest chain: The Stargazers (Radio Hill, 2026-11-26)
 			["Show Saver"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26; "Headliner" was bit 3's)
 			["Kelp Keeper"] = 71, -- side quest chain: The Kelp Forest (Underwater, 2026-11-26)
+			["Seal Guardian"] = 72, -- side quest chain: The Seal Rescue (Coast, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},
