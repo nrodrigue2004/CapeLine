@@ -165,10 +165,18 @@ end
 
 -- The same for a robot's windup flag (WP6: an interrupt cuts a Sneak Bot's lunge wind-up, and its lane goes)
 local WINDUP = EnemySim.WINDUP_BIT
+-- (polish pass 31) an evil twin's travel (TRAVEL events): until when its warn ring or lane still stands. Its warning
+-- lasts the wind-up and the flight (wind + air), but the windup flag drops at the launch, so pass 27's live check
+-- faded the landing ring just as the twin took off at it. Stage 1 holds it to the planned launch (and a moment for the
+-- launch packet), stage 2 through the flight, stage 3 (the landing) ends it.
+local travelUntil: { [number]: number } = {}
 local function windingUp(e: number): () -> boolean
 	local t0 = os.clock()
 	return function()
-		return os.clock() - t0 < 0.3 or bit32.band(EnemyRenderer.flags(e), WINDUP) ~= 0
+		local now = os.clock()
+		return now - t0 < 0.3
+			or bit32.band(EnemyRenderer.flags(e), WINDUP) ~= 0
+			or (travelUntil[e] or 0) > now
 	end
 end
 
@@ -1855,6 +1863,11 @@ local function onEvents(list: { any })
 			local name = TRAVEL_NAMES[ev[10]] or "leap"
 			local from, to = Vector3.new(ev[3], ev[4], ev[5]), Vector3.new(ev[6], ev[7], ev[8])
 			local set, style, color = fakeLook(ev[2])
+			-- (polish pass 31) its warn ring stays through the wind-up and the flight (windingUp)
+			travelUntil[ev[2]] = if ev[9] == 1
+				then os.clock() + (ev[11] or 0.6) + 0.35
+				elseif ev[9] == 2 then os.clock() + (ev[11] or 1) + 0.15
+				else nil
 			if ev[9] == 1 then
 				EnemyRenderer.act(ev[2], "travelWind")
 			elseif ev[9] == 2 then

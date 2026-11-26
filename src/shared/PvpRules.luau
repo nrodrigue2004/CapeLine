@@ -491,6 +491,15 @@ local function prune(config: any, ledger: Ledger, now: number)
 			i += 1
 		end
 	end
+	-- (polish pass 31) and a loser's hour of paid defeats (lossOk) once it is over: those lists were kept for every
+	-- hero who ever lost a PvP fight on the server
+	if ledger.losses then
+		for id, list in ledger.losses do
+			if #list == 0 or now - list[#list] > 3600 then
+				ledger.losses[id] = nil
+			end
+		end
+	end
 end
 
 local function count(ledger: Ledger, w: number, l: number, since: number): number

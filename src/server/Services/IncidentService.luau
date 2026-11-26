@@ -1629,7 +1629,11 @@ local function send()
 					gate = SendGate.new(Config.Net.stateKeep or 5);
 					(inc :: any).gate = gate
 				end
-				if SendGate.due(gate, player, SendGate.rowKey(row, 6), now) then
+				-- (polish pass 31) while pass 25's held clock waits (not clocked) the row goes every send: the device
+				-- counts the time left down itself, so between keep-alives it ran a clock the server was holding and
+				-- snapped back up every Config.Net.stateKeep s
+				local held = not inc.ended and not inc.plan.clocked
+				if held or SendGate.due(gate, player, SendGate.rowKey(row, 6), now) then
 					table.insert(batch, row)
 				end
 				if state == STATE.gone then
