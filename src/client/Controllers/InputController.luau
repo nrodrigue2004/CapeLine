@@ -494,8 +494,16 @@ end
 -- held skill aims by dragging its own button (the aim preview follows the screen centre).
 local touchHolds: { [InputObject]: { action: string, last: Vector2, aim: boolean } } = {}
 local aimYaw, aimPitch = 0, 0
+-- (polish pass 26) the held travel buttons (Config.Move.touch.dragTurn: BOOST, LEAP, DOWN, a held SWING) turn the
+-- camera by their drag too, so a boost, a glide, a dive or a swing goes where the thumb steers (a phone held BOOST
+-- with the only thumb that could turn the camera)
 function InputController.holdTouch(input: InputObject, action: string, aim: boolean)
-	touchHolds[input] = { action = action, last = Vector2.new(input.Position.X, input.Position.Y), aim = aim }
+	local turns = Config.Move.touch.dragTurn
+	touchHolds[input] = {
+		action = action,
+		last = Vector2.new(input.Position.X, input.Position.Y),
+		aim = aim or (turns ~= nil and turns[action] == true),
+	}
 end
 
 -- A mouse click that pressed a HUD button: let go when the mouse button comes up anywhere (nate's playtest
