@@ -55,6 +55,7 @@ return {
 	rescues = {
 		reach = 8,
 		respawn = 240,
+		crowd = 4, -- (polish pass 21) the wait splits between up to this many heroes in the Line (DeepLayout.rescueBack)
 		-- swim the commuter here (pay: Economy.earn.deepRescue). (polish pass 19) `surface`: a hero this many studs under
 		-- the waterline counts as at the surface (a swimmer's root bobs 2 to 3.5 under it; it was 2, so treading water
 		-- at the quay's edge paid only on a bob)

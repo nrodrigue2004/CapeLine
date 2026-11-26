@@ -43,6 +43,7 @@ export type Objective = {
 	alive: boolean,
 	hp: number,
 	maxHp: number,
+	baseHp: number?, -- (polish pass 21) its health for one hero; maxHp follows the crowd (BossSim.scaleObjectives)
 	x: number,
 	y: number,
 	z: number,
@@ -266,6 +267,7 @@ function BossSim.new(
 			alive = true,
 			hp = hp,
 			maxHp = hp,
+			baseHp = hp,
 			x = ox,
 			y = oy,
 			z = oz,
@@ -283,6 +285,9 @@ function BossSim.followCrowd(sim: Sim, now: number, rows: { { level: number, las
 	local cur = sim.crowd
 	if cur == nil or sim.state ~= "fight" then
 		sim.crowdAt = now
+		if cur ~= nil then
+			BossSim.scaleObjectives(sim) -- (polish pass 21) the crowd it landed for
+		end
 		return
 	end
 	local dt = math.clamp(now - (sim.crowdAt or now), 0, 1)
@@ -290,11 +295,36 @@ function BossSim.followCrowd(sim: Sim, now: number, rows: { { level: number, las
 	local target = BossMath.crowdTarget(sim.Config, rows, sim.level, now)
 	local nextCrowd = BossMath.crowdStep(sim.Config, cur, target, dt)
 	if nextCrowd == cur then
+		BossSim.scaleObjectives(sim)
 		return
 	end
 	sim.crowd = nextCrowd
 	local want = BossMath.maxHp(sim.Config, nextCrowd, sim.level, sim.prep or 0, sim.id)
 	sim.hp, sim.maxHp = BossMath.rescale(sim.Config, sim.hp, sim.maxHp, want)
+	BossSim.scaleObjectives(sim)
+end
+
+-- (polish pass 21) the objectives (cannons, generators, nodes, rods) follow the same smoothed crowd as the boss
+-- (BossMath.objectiveHp: solo unchanged): pass 20 found a crowd broke them in a moment. Each keeps its share of
+-- health (a leaver never refills one, a joiner adds at the share left); a broken one stays broken and comes back
+-- (the Swarm Queen's reform) at the crowd's health.
+function BossSim.scaleObjectives(sim: Sim)
+	local crowd = sim.crowd
+	if crowd == nil then
+		return
+	end
+	for _, ob in sim.objectives do
+		local base = ob.baseHp
+		if base then
+			local want = BossMath.objectiveHp(sim.Config, base, crowd)
+			if want ~= ob.maxHp then
+				if ob.alive and ob.maxHp > 0 then
+					ob.hp = math.max(1, ob.hp / ob.maxHp * want)
+				end
+				ob.maxHp = want
+			end
+		end
+	end
 end
 
 -- (polish pass 20) the escape is fair: at its time it stays on while heroes are on it and it is down to its last

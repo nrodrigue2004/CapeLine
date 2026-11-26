@@ -110,6 +110,17 @@ function BossMath.rescale(Config: any, hp: number, maxHp: number, wantMax: numbe
 	return math.max(1, share * newMax), newMax
 end
 
+-- (polish pass 21) an objective's health (a cannon, generator, node or rod) for the smoothed crowd: its one-hero
+-- health x (1 + crowd.objectives x (crowd - 1)), the crowd between 1 and crowd.cap. A third of a crowd or so
+-- breaks them while the rest fight the boss, so a little under a third a hero keeps one about as long to break at
+-- every turnout (it took a crowd a moment; tests/polish_pass21_test.luau). Solo (a crowd of 1 or less) unchanged.
+function BossMath.objectiveHp(Config: any, baseHp: number, crowd: number): number
+	local C = Config.Boss.hp.crowd
+	local per = C.objectives or 0
+	local n = math.clamp(crowd, 1, C.cap)
+	return math.floor(baseHp * (1 + per * (n - 1)) + 0.5)
+end
+
 -- The War-Frame (mission 6): Config.Story.warframe.hp at level 20, scaled by the party's median level like any robot
 function BossMath.warframeHp(Config: any, partyLevel: number): number
 	local w = Config.Story.warframe

@@ -4268,3 +4268,21 @@ Polish pass 20 (2026-11-26, the world boss loop end to end: its health against t
 - [ ] 2463. Phone 1,500+ studs from a boss fight: no frame drops when it attacks (no telegraphs or strike effects built there); near it everything shows.
 - [ ] 2464. Swarm Queen and Doctor Drizzle boss bars read "nodes up" and "rods up" (not generators).
 - [ ] 2465. Swarm Queen alone at your level: each node breaks in 6 hits, the crashed core stays open 22 s, the fight runs about 2 minutes; with a crowd about 1 to 1.5 minutes.
+
+## Polish pass 21
+
+Polish pass 21 (2026-11-26, open-world activities scale with who is doing them: boss objectives, incidents, events, contracts, the Sunken Line, Control rings; notes/Polish Pass.md "Twenty-first pass").
+
+- [ ] 2500. World boss with 10+ heroes (DevPanel load bots): each cannon, generator, node or rod takes several seconds of the objective crowd's hits (not one burst); solo it breaks as before.
+- [ ] 2501. A crowd leaves mid-fight: an objective's bar keeps its share (never refills); the Swarm Queen's nodes reform at the crowd's health.
+- [ ] 2502. Robot heist with 4+ heroes arriving: reinforcements come down round the site (not inside a hero) while under half the squad is beaten; the tracker's count grows; solo it is as before.
+- [ ] 2503. Runaway tram with 4 heroes: it takes a few seconds of everyone's hits to brake, and it still slows as it is hit.
+- [ ] 2504. A healer who only heals allies at an incident gets its clear toast and pay.
+- [ ] 2505. Robot rampage with a crowd: each wave has more robots; a beaten wave's next comes about 10 s after it, not at once.
+- [ ] 2506. Robot airship with a crowd: it takes a fair while to bring down; its bar never jumps up when someone arrives or leaves.
+- [ ] 2507. Tidal surge alone: 6 citizens, finishable in time; with 5+ heroes it grows to 12 as they arrive (new citizens appear, the tracker's need grows).
+- [ ] 2508. Harbour fog alone: 4 citizens; 3+ heroes: 8.
+- [ ] 2509. Meteor shower with a crowd: more shards fall as heroes gather (up to 12); two heroes waiting at a shard's ring both get a gear drop; a helper who got no shard gets one roll at the end.
+- [ ] 2510. Control ring: a hero Downed 3 s before the take is still paid; a hero who walked in 2 s before the flip is not; the 4-an-hour cap still holds.
+- [ ] 2511. Contract: a friend fighting the owner's Drone sweep robots gets a small reward toast at the finish (no contract count or gear); after 6 in an hour, nothing more.
+- [ ] 2512. Sunken Line with 4 divers: rescued commuters are back in about a minute (alone: four minutes).

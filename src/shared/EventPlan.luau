@@ -273,6 +273,74 @@ function EventPlan.shortNeed(need: number, planned: number, got: number): number
 	return math.max(1, need - math.max(0, planned - got))
 end
 
+-- (polish pass 21) an event follows the heroes at it (Config.Events.crowd; heroes within helpRadius of it or one
+-- of its sites, at most crowd.cap): x(1 + per x (n - 1)), solo x1
+local function mult(c: any, n: number, per: number): number
+	return 1 + per * (math.clamp(n, 1, c.cap) - 1)
+end
+
+-- (polish pass 21) a wave or guard row's robots for `n` heroes there (the most seen at once): its own count x
+-- crowd.robots a hero past the first. A crowd beat every wave of a rampage in 20 s, before most of the server got
+-- there.
+function EventPlan.crowdN(cfg: any, rowN: number, n: number): number
+	local c = cfg.crowd
+	if not c then
+		return rowN
+	end
+	return math.min(rowN + (c.maxAdd or math.huge), math.floor(rowN * mult(c, n, c.robots) + 0.5))
+end
+
+-- (polish pass 21) a rescue event's citizens for `n` heroes there: crowd.citizens.solo of its count for one hero
+-- (a solo hero could not carry 12 to boats 150 to 220 studs off in 120 s), crowd.citizens.each more a hero past
+-- the first, never past its own count; a meteor shower's shards: crowd.shards.each more a hero past the first,
+-- never past crowd.shards.max (a crowd of 15 raced for 6). Side events keep their own counts (an odd crystal
+-- count always has a winner).
+function EventPlan.crowdCount(cfg: any, def: any, n: number): number
+	local c = cfg.crowd
+	local m = math.clamp(n, 1, if c then c.cap else 1) - 1
+	if not c or def.side then
+		return def.citizens or def.shards or 1
+	end
+	if def.goal == "rescue" then
+		local k = c.citizens
+		return math.clamp(math.floor(def.citizens * k.solo + k.each * m + 0.5), 1, def.citizens)
+	elseif def.goal == "shards" then
+		local k = c.shards
+		return math.max(def.shards, math.min(k.max, math.floor(def.shards + k.each * m + 0.5)))
+	end
+	return 1
+end
+
+-- (polish pass 21) a breakable target's health for the smoothed crowd, keeping its share (never a refill):
+-- returns the new hp and max for a one-hero max `base`
+function EventPlan.crowdHp(cfg: any, hp: number, maxHp: number, base: number, n: number): (number, number)
+	local c = cfg.crowd
+	if not c then
+		return hp, maxHp
+	end
+	local want = math.floor(base * mult(c, n, c.objects) + 0.5)
+	if want == maxHp or maxHp <= 0 or hp <= 0 then
+		return hp, maxHp
+	end
+	return math.max(1, hp / maxHp * want), want
+end
+
+-- (polish pass 21) may the next wave come now? On its time, or once the last is beaten but never sooner than
+-- crowd.earlyGap s after the last one came (a crowd called every wave in a few seconds)
+function EventPlan.waveDue(
+	cfg: any,
+	now: number,
+	nextWave: number,
+	cleared: boolean,
+	lastWave: number
+): boolean
+	if now >= nextWave then
+		return true
+	end
+	local gap = if cfg.crowd then cfg.crowd.earlyGap else 0
+	return cleared and now >= lastWave + gap
+end
+
 -- An event's guard rows as a list (old events give one row { kind, n })
 function EventPlan.guardRows(def: any): { { any } }
 	local g = def.guards

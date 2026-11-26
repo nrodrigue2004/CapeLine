@@ -23885,7 +23885,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 (require :: any)("./polish_pass19_test")({ test = test, check = check, Config = Config });
 -- the twentieth polish pass (2026-11-26): the world boss loop end to end, its health against the heroes fighting it;
 -- ONLY="Polish pass 20" (BALANCE_REPORT=1 prints the boss time table)
-(require :: any)("./polish_pass20_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass20_test")({ test = test, check = check, Config = Config });
+-- the twenty-first polish pass (2026-11-26): open-world activities scale with who is doing them (boss objectives,
+-- incidents, events, contracts, the Sunken Line, Control rings); ONLY="Polish pass 21" (BALANCE_REPORT=1 prints
+-- the activity time and pay table)
+(require :: any)("./polish_pass21_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

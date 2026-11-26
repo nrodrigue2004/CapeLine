@@ -114,6 +114,11 @@ export type Live = {
 	-- WP5 (the Suspicious Hero): its costumed fake, who last hit it, a spawn retry, the next panic wave
 	fake: { id: number?, by: number?, retryAt: number, at: Vector3, awake: boolean, cracked: boolean }?,
 	panicAt: number?,
+	-- (polish pass 21) the heroes at it: the most seen at once (reinforcements) and the smoothed count (objects)
+	peak: number?,
+	crowd: number?,
+	stepRing: number?,
+	crowdAt: number?,
 }
 
 local live: { [number]: Live } = {}
@@ -631,6 +636,9 @@ local function startStep(inc: Live)
 		local ids = squad(inc, step.spawn :: any, here, ring, true)
 		-- the server cap may spawn fewer, a Swarmer brings its pack: every robot there counts
 		step.need = math.max(1, #ids)
+		-- (polish pass 21) reinforcements come as heroes gather (IncidentPlan.reinforce)
+		step.spawned = if #ids > 0 then #ids else nil
+		inc.stepRing = ring
 		if #ids == 0 then
 			retryLater(inc, step.spawn :: any, here, ring)
 		end
@@ -1154,6 +1162,38 @@ local function stepBarrage(inc: Live, now: number)
 	end
 end
 
+-- (polish pass 21) the incident follows the heroes at it (Config.Incidents.crowd): a defeat or nest step gets
+-- reinforcements as heroes gather (the most seen at once: robots out are never taken back), an object keeps its
+-- share of a health that follows the smoothed count. Solo unchanged.
+local function stepCrowd(inc: Live, step: IncidentPlan.Step, now: number)
+	local C = IC.crowd
+	if not C or now < (inc.crowdAt or 0) then
+		return
+	end
+	local dt = if inc.crowdAt then math.clamp(0.5 + now - inc.crowdAt, 0, 1) else 0
+	inc.crowdAt = now + 0.5 -- twice a second is plenty (90 incidents by 30 heroes)
+	local at = inc.stepPos or inc.pos
+	local n = #IncidentPlan.holders(inc.side, SiteKit.heroesIn(at, C.radius))
+	inc.peak = math.max(inc.peak or 1, n)
+	inc.crowd = IncidentPlan.crowdStep(C, inc.crowd or 1, math.max(1, n), dt)
+	local k = IncidentPlan.reinforce(IC, step, inc.peak :: number, now)
+	if k > 0 then
+		local rows = IncidentPlan.crowdRows(step.spawn :: any, k)
+		local ids = squad(inc, rows, at, inc.stepRing or 16, true)
+		step.spawned = (step.spawned :: number) + k -- planned, so a capped server does not ask every second
+		step.need += #ids
+		step.addAt = now + C.gap
+	end
+	local o = inc.object
+	if step.kind == "object" and o and o.hp > 0 then
+		o.base = o.base or o.maxHp
+		local hp, maxHp = IncidentPlan.crowdHp(C, o.hp, o.maxHp, o.base, inc.crowd :: number)
+		if maxHp ~= o.maxHp then
+			o.hp, o.maxHp = hp, maxHp
+		end
+	end
+end
+
 local function stepIncident(inc: Live, now: number, dt: number)
 	local plan = inc.plan
 	if inc.ended then
@@ -1186,10 +1226,14 @@ local function stepIncident(inc: Live, now: number, dt: number)
 		if #ids > 0 then
 			inc.retry = nil
 			step.need = #ids
+			if step.kind == "defeat" or step.kind == "nest" then
+				step.spawned = #ids -- (polish pass 21)
+			end
 		else
 			rt.nextAt = now + IC.capRetry
 		end
 	end
+	stepCrowd(inc, step, now)
 	if step.kind == "unmask" then
 		stepFake(inc, now) -- WP5
 	elseif step.kind == "hold" then
@@ -1493,6 +1537,24 @@ function IncidentService.init()
 	SiteKit.safehouses = CityBuilder.world.safehouses
 	EnemyService.Killed:Connect(onKilled)
 	EnemyService.Hit:Connect(onHit)
+	-- (polish pass 21) a healer, shielder or reviver at an incident someone is working takes part: only a hero who hit
+	-- its robots, carried, held or broke something was paid, so the one keeping them up got nothing
+	HeroService.Supported:Connect(function(hero, points)
+		local pos = (points or 0) > 0 and HeroService.position(hero)
+		if not pos then
+			return
+		end
+		for _, inc in live do
+			if
+				not inc.ended
+				and next(inc.helpers) ~= nil
+				and IncidentPlan.sees(inc.side, hero.side)
+				and (pos - (inc.stepPos or inc.pos)).Magnitude <= IC.crowd.radius
+			then
+				inc.helpers[hero.id] = true
+			end
+		end
+	end)
 	HeroService.Removed:Connect(function(hero)
 		meta[hero.id] = nil
 	end)
