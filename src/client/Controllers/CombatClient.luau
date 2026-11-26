@@ -1073,6 +1073,25 @@ local function eyeCast(r: any, row: any, data: any, style: string, color: Color3
 	end
 end
 
+-- (polish pass 17) your super went off Awakened on the server (r.aw) while this device still thought you were not
+-- (Awaken then the super inside the HeroStatus trip): the sweep ran the plain cooldown, twice the server's, and the
+-- button stayed locked; it now runs the Awakened one (AbilityRules.cooldown, as the server sums it)
+local function awakenedSuperCd(row: any)
+	local eff = State.effective(row.id)
+	local full = AbilityRules.cooldown(Config, Formulas, eff, {
+		classId = State.hero.classId,
+		focus = (State.hero.stats and State.hero.stats.Focus or 0)
+			* (if PvpClient.flagged() then Config.Pvp.minorScale else 1),
+		attackSpeed = State.buff("attackSpeed"),
+		awakened = true,
+	})
+	full = LabRules.cooldown(Config, State.hero.lab, "super", full)
+	local now = os.clock()
+	if Cooldowns.left(book, row.id, now) > full + 0.25 then
+		Cooldowns.start(book, row.id, now, full)
+	end
+end
+
 local function onResult(list: { any })
 	local hideCaster = CombatClient.hideCaster
 	for _, r in list do
@@ -1092,6 +1111,9 @@ local function onResult(list: { any })
 			local fxSet = CombatFx.setOf(row)
 			local color = CombatFx.colorOf(fxSet, r.a)
 			local kind = r.k
+			if mine and kind == K.CAST and r.aw == 1 and row.slot == "super" then
+				awakenedSuperCd(row)
+			end
 			if kind == K.END and r.x == CHANNEL_END then
 				-- (polish pass 3) the server stopped this channel early: its beam or flurry stops now
 				local now = os.clock()

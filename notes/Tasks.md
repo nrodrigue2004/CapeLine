@@ -4172,3 +4172,29 @@ Polish pass 16 (2026-11-24, missions glitches part 2 and the device's stuck stat
 2317. LAG FRAME: on a slow device, fly at top speed through a stutter: a Meteor arc is not dropped by a long frame.
 2318. TWO CLIENTS INCIDENT: one hero switches side beside a shared incident: the other still sees it.
 2319. BOSS STAY: fight the whole boss, never leave: your tier as before (no change for those who stay).
+
+## Polish pass 17
+
+Polish pass 17 (2026-11-26, Awakening, forms, team-up combos and supers; notes/Polish Pass.md "Seventeenth pass").
+
+2320. Awaken, wait for tier 2 or 3, Reset (or Give Up): the new body shows no Awakening (it ended on the defeat); with a Dev forced respawn while Awakened the form comes back on the new body at the tier reached, with no second voice line.
+2321. Two clients: client B joins while A is Awakened: B sees A's form at A's level cap.
+2322. Awaken, let it end, Awaken again within 3 s (Dev meter fill): the tiers step up in order, none from the first Awakening lands late.
+2323. Get Downed while Awakened: the aura, motes and form come off at once; the HUD shows the meter empty, no AWAKENED timer.
+2324. Awaken with Grow or Titan Form on, then switch character slot at a safehouse once out of combat: the new hero is plain size, not Awakened, meter empty.
+2325. At 5% health take a big boss slam: the Awakening meter rises by about 2.5, not to full.
+2326. Start a fast travel flight with a full meter and press Y: nothing happens; the same in the creator.
+2327. Cast a skill with a 20 s cooldown, then Awaken: its sweep jumps shorter (about 5 s off).
+2328. Awaken and cast a radius super: the drawn ring matches where robots are hit, also the held aim ring.
+2329. Cast a light wind-up super (under heavy coeff) and get carried into a mission pocket mid wind-up: it does not land in the pocket.
+2330. Get Downed mid super wind-up: after the revive the super's cooldown is the interrupt's share, not full; the sweep agrees.
+2331. On a 250 ms lag profile press Y then the super at once: the super's sweep shows the halved cooldown and the button unlocks when the server allows.
+2332. Under a mission camera beat press Y: nothing is spent.
+2333. While Downed with a full meter: no AWAKEN button.
+2334. PvP: two flagged clients, one in Titan Form: shots at the Titan's chest and head hit; a tiny (Shrink) hero needs a closer aim.
+2335. Titan Form and Grow: the camera pulls out with the body and returns when the form ends; mouse-wheel zoom still works.
+2336. Cast a super in Titan Form: the cut-in close shot frames the giant's head from outside it.
+2337. Grow, then respawn with the form on (Dev): the giant outline is on the new body only.
+2338. Two clients, one in a private run at a map site and one in the open world next to it: Frost + Storm supers make no combo; in the same run they do.
+2339. Three or four clients: Frost and Storm supers make Storm once; a third super inside 3 s pairs only with a new partner.
+2340. PvP: a combo blast catching a flagged third player deals 60% of its PvE number.

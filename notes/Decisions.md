@@ -1719,3 +1719,12 @@ Drafts for nate only (WP11, 2026-11-18). None of these is in code or config; the
 - 2026-11-24 polish pass 16: an incident with no server row for 4 keep periods (20 s) leaves the device; a hero who no longer sees an incident's side is sent GONE.
 - 2026-11-24 polish pass 16: no idle radio while Downed; an open choice card goes when a run ends; device-started scenes end on a new body; no sneak while Downed; a plain Reset cuts held moves; task force rejoin uses MissionRules.canJoin.
 - 2026-11-24 nate's card ("Borrowed skills hit at 80%"): Config.Abilities.crossDamage = 0.8 for skills from another archetype (damage only; same-archetype borrows full); the best borrow at 40 drops from x1.80 to x1.57, buff borrows unchanged (nate to decide on more).
+- 2026-11-26 polish pass 17: Downed, a PvP defeat, a Reset or a bot's defeat ends an Awakening (Awakening.stop via CombatService.heroDown); the meter stays spent.
+- 2026-11-26 polish pass 17: a slot switch or Legacy retire (applyProfile on a loaded hero) ends the Awakening, empties the meter and ends the form.
+- 2026-11-26 polish pass 17: the Awakening meter's hurt gain counts only the health a hit took (Awakening.hurtShare), never an overkill.
+- 2026-11-26 polish pass 17: Awaken is refused while Downed, on a fast-travel flight or in the creator; the device does not send it while Downed or under a mission camera beat, and hides the button while Downed.
+- 2026-11-26 polish pass 17: starting an Awakening cuts each running skill cooldown by what cooldownRate saves over its duration (Awakening.cooldownCut); supers keep superCharge, basics unchanged.
+- 2026-11-26 polish pass 17: the Awakened super's 15% wider radius is Config.Abilities.awakening.superRadius (Awakening.boostSuper), applied by the server and the casting device alike; the device's super sweep resets to the Awakened cooldown on your CAST with aw.
+- 2026-11-26 polish pass 17: every cast wind-up is kept on hero.windup (light ones flagged and never interrupted by hits); a Downed cut of a wind-up refunds like an interrupt (GuardMath.refund).
+- 2026-11-26 polish pass 17: PvP hit radius is 2.5 x the form scale (ShiftRules.bodyRadius, clamped 0.4-4); the follow camera's zoom range (Cinema.camera.formZoom) and the super cut-in shot grow with the body scale.
+- 2026-11-26 polish pass 17: team-up combos pair only heroes in the same phase (SuperUse.key = EnemyService.soloKey); a combo blast on a flagged player counts as a super (PvP 60%).
