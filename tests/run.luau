@@ -5749,17 +5749,19 @@ test("Level cap 50: Renown, stats, zones, gear, bosses, PvP, Legacy and saves al
 	local prev = 0
 	for L = 1, CAP - 1 do
 		local need = Progress.xpToNext(Config, L)
+		-- (nate's card 2026-11-26) the step out of the slow 10-to-15 band (Economy.levels.mid) may drop back
+		local mid = Config.Economy.levels.mid
 		check(
-			need > 0 and need > prev,
+			need > 0 and (need > prev or (mid ~= nil and L == mid.to + 1)),
 			string.format("level %d to %d takes more than the step before", L, L + 1)
 		)
 		prev = need
 	end
 	near(
 		Progress.totalTo(Config, 40),
-		69300,
-		693,
-		"levels 1 to 40 keep the curve (plus the x1.5 for 10 to 15)"
+		70500,
+		705,
+		"levels 1 to 40 keep the curve (plus the x2.2 for 10 to 15)"
 	)
 	local band = Progress.totalTo(Config, CAP) - Progress.totalTo(Config, 40)
 	check(band > 0, string.format("40 to the cap takes %d more Renown", band))
