@@ -285,7 +285,12 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 	local ray = InputController.aimRay()
 	local touchAim = InputController.device == "touch" and InputController.autoAim
 	local slack = if touchAim then Config.Move.touch.autoAimAngle else 6
-	local maxDist = if touchAim then math.min(math.max(range, 12), Config.Move.touch.autoAimRange) else range
+	local TA = Config.Move.touch
+	local maxDist = if touchAim
+		then math.min(math.max(range, 12), math.max(TA.autoAimRange, TA.autoAimFar))
+		else range
+	-- (polish pass 28) past autoAimRange a phone's pick narrows to autoAimFarAngle (a long shot reaches its range)
+	local farFrom = if touchAim then TA.autoAimRange else math.huge
 	-- console lane (EL 890): a pad's aim assist is light and capped (Config.Input.assist): robots inside its angle and
 	-- range (Settings "padAssist"), heroes only inside a mouse's slack, so a pad gets no edge in PvP
 	local pad = InputController.device == "gamepad"
@@ -302,7 +307,11 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 		local fromHero = (pos - origin).Magnitude
 		if fromHero <= maxDist + 3 and toEnemy.Magnitude > 1 then
 			local ang = math.deg(math.acos(math.clamp(toEnemy.Unit:Dot(ray.Direction.Unit), -1, 1)))
-			if ang < bestAng and (not hero or ang < playerSlack) then
+			if
+				ang < bestAng
+				and (not hero or ang < playerSlack)
+				and (fromHero <= farFrom + 3 or ang < TA.autoAimFarAngle)
+			then
 				bestId, bestAng, bestPos = id, ang, pos
 			end
 		end
@@ -385,13 +394,35 @@ local function slotOf(id: string): string?
 	return WeaponRules.slotIn(State.kit(), id)
 end
 
+-- (polish pass 28) the last swap's time, a wind-up of yours on its way (until), a swap pressed through it
+local swapAt = -math.huge
+local windupUntil = 0
+local queuedSwap: number? = nil
+
 -- Hold the power (1) or the weapon (2). The swap shows at once here; the server flips its own copy too.
 function CombatClient.hold(which: number)
 	local held = if which == 2 then "weapon" else "power"
 	if State.hero.held == held then
+		queuedSwap = nil
 		return
 	end
+	local now = os.clock()
+	-- (polish pass 28) a swap pressed through your own wind-up waits for it to land (the server waits too), and swaps
+	-- come at most every Weapons.swap.gap s: mashing 1 and 2 ran past WeaponHold's rate limit, the server dropped
+	-- the swap and this device kept the other set's buttons until the next swap
+	if now < windupUntil then
+		queuedSwap = which
+		return
+	end
+	if now - swapAt < Config.Weapons.swap.gap then
+		queuedSwap = which
+		return
+	end
+	queuedSwap = nil
+	swapAt = now
+	local kitBefore = State.kit()
 	State.hero.held = held
+	WeaponRules.swapBasic(book, kitBefore.basic, State.kit().basic, now) -- as the server: no double basics
 	combo.at, combo.step = 0, 0
 	channel = nil
 	-- (polish pass 3, 2026-11-23) a held aim, charge or beam belongs to the set that was in hand: it drops with the
@@ -556,6 +587,7 @@ function CombatClient.fire(id: string, charge: number?): boolean
 
 	-- the hero's own pose at once (others see it when the server's result reaches them)
 	if eff.cast and eff.cast > 0 then
+		windupUntil = now + eff.cast
 		HeroAnimator.windup(player, eff.cast, eff)
 	else
 		HeroAnimator.cast(player, row, step)
@@ -2176,6 +2208,7 @@ function CombatClient.cancelHold(num: number, cd: number)
 	end
 	HeroAnimator.play(player, "interrupted") -- the wind-up fizzles: a stumble replaces the held pose
 	Cooldowns.start(book, row.id, os.clock(), cd)
+	windupUntil = 0 -- (polish pass 28) a swap waiting on it goes now
 end
 
 -- What is held now (Hud's charge ring, H2): the ability id and its charge level (0 to 1), or nil
@@ -2269,6 +2302,9 @@ function CombatClient.init()
 		end
 	end)
 	RunService.Heartbeat:Connect(FrameProf.wrap("CombatClient", function()
+		if queuedSwap then
+			CombatClient.hold(queuedSwap) -- (polish pass 28) after the wind-up or the swap gap
+		end
 		updateHold()
 		updateSweep()
 		if InputController.isDown("Basic") then
@@ -2282,6 +2318,9 @@ function CombatClient.init()
 		stopSweep(false)
 		holding = nil
 		waiting = nil
+		-- (polish pass 28) a new body comes with the power held (WeaponService), and no wind-up or swap is waiting
+		State.hero.held = "power"
+		windupUntil, queuedSwap = 0, nil
 		AimPreview.hide()
 		MoveController.setScale("charge", nil)
 		Cooldowns.clear(book)

@@ -83,6 +83,11 @@ return {
 	touch = {
 		autoAimAngle = 25,
 		autoAimRange = 60,
+		-- (polish pass 28) a long cast (the ranged weapons' shots and beams, 60 to 120 studs) auto-aims on touch out to
+		-- its own range up to `autoAimFar`, past autoAimRange inside the narrower `autoAimFarAngle` (the Blaster Rifle's
+		-- 80-stud shot found nothing past 60 on a phone, the mouse's 6 degrees reached it). NATE TO TUNE
+		autoAimFar = 120,
+		autoAimFarAngle = 12,
 		markerFlySpeed = 75,
 		markerClearance = 30,
 		-- (polish pass 26) held travel buttons that turn the camera when the thumb drags on them (the skill buttons'

@@ -7422,7 +7422,8 @@ test("Creator plan: weapon ownership, free pick, the Rack, mastery skills and th
 	check(lvl == 25 and #opened == 1 and opened[1] == "X", "X opens at 25")
 	lvl, opened = WeaponRules.addMastery(Config, p, 5, 10 ^ 9)
 	check(lvl == M.max and #opened == 2, "C and V open together on a big jump; capped at max")
-	check(WeaponRules.state(p, 5).mastery == M.max * M.perLevel, "points cap at max")
+	-- polish pass 28: past V the levels cost Config.Weapons.mastery.tail.perLevel, so the cap is masteryPoints(max)
+	check(WeaponRules.state(p, 5).mastery == WeaponRules.masteryPoints(Config, M.max), "points cap at max")
 	-- the weapon look: 12 bytes, range checks, saved per weapon
 	local look = {
 		id = 5,
@@ -23923,7 +23924,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-seventh polish pass (2026-11-26): the robots' AI and how fights read (telegraphs and tells, aggro and
 -- threat with several heroes, the leash, holes and rubble, line of sight, knockback weight); ONLY="Polish pass 27"
 -- (BALANCE_REPORT=1 prints the telegraph, robot damage and pack spread tables)
-(require :: any)("./polish_pass27_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass27_test")({ test = test, check = check, Config = Config });
+-- the twenty-eighth polish pass (2026-11-26): weapons end to end (Mastery only from real fights, its pace, switching
+-- between the power and the weapon, ranged aim on phones, each weapon inside its family, every move's feel and inputs);
+-- ONLY="Polish pass 28" (PACE_REPORT=1 prints the Mastery pace and family tables)
+(require :: any)("./polish_pass28_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

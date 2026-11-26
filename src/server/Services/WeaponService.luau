@@ -46,7 +46,23 @@ local function hold(hero: any, which: number)
 	if hero.held == held then
 		return
 	end
+	local w = hero.windup
+	if w and not w.cancelled and w.untilT > os.clock() then
+		-- (polish pass 28) a swap waits for a wind-up on its way (the device queues it the same way): the strike landed
+		-- after the swap with the other set in hand, its pose held while the weapon vanished
+		CombatService.after(w.untilT - os.clock() + 0.02, function()
+			if hero.alive and hero.windup ~= w then
+				hold(hero, which)
+			end
+		end)
+		return
+	end
+	-- (polish pass 28) the basic that comes to hand waits out what is left of the one put away (WeaponRules.swapBasic):
+	-- swapping between every M1 fired the power's basic and the weapon's M1 each at its own full rate
+	local kitBefore = WeaponRules.kit(Config, hero.loadout, hero.held, hero.weapon, hero.weaponMastery)
 	hero.held = held
+	local kitAfter = WeaponRules.kit(Config, hero.loadout, hero.held, hero.weapon, hero.weaponMastery)
+	WeaponRules.swapBasic(hero.cooldowns, kitBefore.basic, kitAfter.basic, os.clock())
 	hero.combo.at, hero.combo.step = 0, 0 -- a fresh string after a swap
 	CombatService.endChannel(hero)
 	-- (polish pass 3, 2026-11-23) a held beam or breath stops with the swap, and a charge's glow and slow go
@@ -157,15 +173,23 @@ function WeaponService.init()
 	CombatService.WeaponHits:Connect(function(hero, weaponId: number, hits: number)
 		addMastery(hero, weaponId, hits * W.mastery.perHit)
 	end)
-	CombatService.Killed:Connect(function(hero)
-		if hero.held == "weapon" then
+	CombatService.Killed:Connect(function(hero, e)
+		-- (polish pass 28) a robot, not a breakable prop, the HQ boss sim or a boss's weak point (e.target): breaking an
+		-- incident crate paid a kill's Mastery
+		if hero.held == "weapon" and not (e and e.target) then
 			addMastery(hero, hero.weapon, W.mastery.perKill)
 		end
 	end)
 	-- a new body comes with the power held
 	HeroService.Spawned:Connect(function(hero)
+		local was = hero.held
 		hero.held = "power"
 		task.defer(WeaponService.showHeld, hero)
+		if was == "weapon" then
+			-- (polish pass 28) HeroState went out just before Spawned with the weapon still held: the device kept the
+			-- weapon's buttons on a hero holding the power (M1 swung on the device, the server refused it)
+			HeroService.sendState(hero)
+		end
 	end)
 end
 
