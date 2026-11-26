@@ -1149,7 +1149,8 @@ function Hud.init()
 			rageShown = rageOn
 			fitCard()
 		end
-		local full = st.meter >= maxM and not awake
+		-- (polish pass 17) hidden while Downed: the server refuses an Awakening then, so the button pulsed for nothing
+		local full = st.meter >= maxM and not awake and player:GetAttribute("Downed") ~= true
 		buttons.Awaken.button.Visible = full
 		if full and not lastFull then
 			Kit.pulse(buttons.Awaken.button, 0.3)

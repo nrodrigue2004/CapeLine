@@ -61,6 +61,53 @@ function Awakening.start(config: any, m: Meter, now: number): boolean
 	return true
 end
 
+-- (polish pass 17) end an Awakening now (Downed, defeated, a slot switch): the rest of its time is gone. Returns true
+-- when one was running. The meter's value is untouched (it was spent when it started).
+function Awakening.stop(m: Meter, now: number): boolean
+	local was = Awakening.active(m, now)
+	m.untilT = 0
+	return was
+end
+
+-- (polish pass 17) the seconds an Awakening starting now takes off a skill cooldown with `left` s to run: skill
+-- cooldowns run cooldownRate times as fast while it lasts, so one due inside it comes `left - left / rate` sooner,
+-- a longer one `duration x (rate - 1)` sooner. Supers are not sped (a super cast while awake has superCharge).
+function Awakening.cooldownCut(config: any, left: number): number
+	local aw = config.Abilities.awakening
+	local rate = aw.cooldownRate or 1
+	if left <= 0 or rate <= 1 then
+		return 0
+	end
+	local span = aw.duration * rate
+	if left <= span then
+		return left - left / rate
+	end
+	return aw.duration * (rate - 1)
+end
+
+-- (polish pass 17) a super cast while Awakened: every damage number in `keys` (AbilityRules.SCALED) superCoeff
+-- harder and the radius superRadius wider. The server and the casting device both call it, so the ring the device
+-- draws (and the held aim) is the size that hits. `eff` is the cast's own copy; returns it.
+function Awakening.boostSuper(config: any, eff: any, keys: { string }): any
+	local aw = config.Abilities.awakening
+	for _, k in keys do
+		if type(eff[k]) == "number" then
+			eff[k] *= 1 + aw.superCoeff
+		end
+	end
+	if type(eff.radius) == "number" then
+		eff.radius *= aw.superRadius or 1
+	end
+	eff.awakenedSuper = true
+	return eff
+end
+
+-- (polish pass 17) the health a hit really took, for the meter: an overkill blow counts only what was left (a boss
+-- slam on a low hero filled the whole meter)
+function Awakening.hurtShare(amount: number, health: number, maxHealth: number): number
+	return math.clamp(math.min(amount, math.max(0, health)) / math.max(1, maxHealth), 0, 1)
+end
+
 function Awakening.damageMult(config: any, m: Meter, now: number, pvp: boolean?): number
 	if not Awakening.active(m, now) then
 		return 1
@@ -73,7 +120,8 @@ end
 -- Team-up combos
 ---------------------------------------------------------------------------
 
-export type SuperUse = { hero: number, set: string, x: number, y: number, z: number, t: number }
+-- key: the caster's phase (EnemyService.soloKey: a private run's key, nil in the open world)
+export type SuperUse = { hero: number, set: string, x: number, y: number, z: number, t: number, key: number? }
 export type ComboBook = { recent: { SuperUse } }
 
 function Awakening.comboBook(): ComboBook
@@ -108,7 +156,9 @@ function Awakening.noteSuper(
 		end
 	end
 	for k, other in book.recent do
-		if other.hero ~= use.hero then
+		-- (polish pass 17) never across phases: a private run's hero and an open-world hero at the same map site never
+		-- see each other's robots or casts, so their supers never meet either
+		if other.hero ~= use.hero and other.key == use.key then
 			local dx, dy, dz = other.x - use.x, other.y - use.y, other.z - use.z
 			if dx * dx + dy * dy + dz * dz <= cfg.distance * cfg.distance then
 				local p = pairOf(config, use.set, other.set)

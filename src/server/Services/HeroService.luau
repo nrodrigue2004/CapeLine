@@ -546,8 +546,31 @@ function HeroService.gainMeter(hero: Hero, kind: string, count: number)
 end
 
 function HeroService.awaken(hero: Hero): boolean
-	if not hero.alive or not Awakening.start(Config, hero.meter, os.clock()) then
+	-- (polish pass 17) never spent where it cannot fight: Downed (not alive), on a fast-travel flight or in the
+	-- character creator (the 15 s ran out on the flight or behind the creator's screen)
+	if
+		not hero.alive
+		or hero.downed
+		or hero.traveling
+		or hero.scene == "creator"
+		or not Awakening.start(Config, hero.meter, os.clock())
+	then
 		return false
+	end
+	-- (polish pass 17) "skill cooldowns 35% faster" holds for the ones already running too (only casts made while
+	-- awake were sped): each running skill cooldown is cut by what the faster clock saves (Awakening.cooldownCut)
+	local now = os.clock()
+	for id, at in hero.cooldowns.readyAt do
+		local row = Config.Abilities.list[id]
+		if row and row.slot ~= "super" and row.slot ~= "basic" and at > now then
+			local cut = Awakening.cooldownCut(Config, at - now)
+			if cut > 0 then
+				Cooldowns.reduce(hero.cooldowns, id, cut)
+				if hero.player then
+					Net.fire("CooldownCut", hero.player, row.num, cut)
+				end
+			end
+		end
 	end
 	HeroService.Awakened:Fire(hero)
 	HeroService.sendStatus(hero)
@@ -557,6 +580,14 @@ function HeroService.awaken(hero: Hero): boolean
 		end
 	end)
 	return true
+end
+
+-- (polish pass 17) end the hero's Awakening now (Downed, defeated, a slot switch): every device sees it end (the
+-- Awakened attribute: the aura and the power-up form come off)
+function HeroService.endAwakening(hero: Hero)
+	if Awakening.stop(hero.meter, os.clock()) then
+		HeroService.sendStatus(hero)
+	end
 end
 
 -- Recompute health and styles after a level, class or gear change
@@ -794,7 +825,8 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if reflect > 0 and source and source.enemy then
 		HeroService.Reflected:Fire(hero, source.enemy, amount * reflect)
 	end
-	Awakening.hurt(Config, hero.meter, amount / math.max(1, hero.maxHealth), now)
+	-- (polish pass 17) only the health the hit really took (an overkill blow filled the whole meter)
+	Awakening.hurt(Config, hero.meter, Awakening.hurtShare(amount, hero.health, hero.maxHealth), now)
 	hero.meterDirty = true
 	-- Kinetic Sink (Energy, 2026-11-21): an open sink stores the hit as it is taken (after mitigation, and for a PvP
 	-- hit after compression), capped at its full store; every device shows how full (the EnergyStore attribute)
@@ -835,6 +867,7 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if hero.health <= 0 then
 		-- bots, and players when DeathService is not running: straight to Defeated and the Roblox respawn
 		hero.alive = false
+		HeroService.endAwakening(hero) -- (polish pass 17) a defeat ends an Awakening
 		HeroService.Defeated:Fire(hero, source)
 		if hero.bot then
 			task.delay(Config.Stats.respawnTime, function()
@@ -888,6 +921,14 @@ end
 -- Copy a saved character onto the live hero (on join). Anything invalid falls back to the starter kit.
 local function applyProfileInner(hero: Hero, char: any, currency: any)
 	hero.lab = nil -- a wipe or a character switch ends the Studio Test Lab
+	if hero.loaded then
+		-- (polish pass 17) a slot switch or a Legacy retire loads another character into this hero: the old one's
+		-- Awakening (its time and its meter) and its form (a giant, a mech, a Morph creature) are not the new one's
+		HeroService.endAwakening(hero)
+		hero.meter.value = 0
+		hero.meterDirty = true
+		HeroService.endForm(hero)
+	end
 	hero.level = char.level
 	hero.xp = char.xp
 	hero.side = if char.side == "villain" then "villain" else "hero"

@@ -24,6 +24,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
 local RematchRules = require(Shared:WaitForChild("RematchRules"))
+local ShiftRules = require(Shared:WaitForChild("ShiftRules"))
 
 local CityBuilder = require(script.Parent.CityBuilder)
 local HeroService = require(script.Parent.HeroService)
@@ -126,7 +127,7 @@ function FlagService.targetsFor(attacker: any): { any }
 					x = pos.X,
 					y = pos.Y,
 					z = pos.Z,
-					r = 2.5,
+					r = ShiftRules.bodyRadius(2.5, h.formScale), -- (polish pass 17) the form's drawn size
 					flags = 0,
 					hero = h,
 				})

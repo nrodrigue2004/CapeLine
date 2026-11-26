@@ -764,3 +764,45 @@ caps on the buff borrows. That is nate's call.
 For Lane B (not changed): `src/config/Story.luau` has the title key `Showstopper` twice (32 for the Showstopper chain,
 then 65 for The Lost Reel, 2026-11-24): the second wins, so the Showstopper chain's title reads bit 65 (selene's one
 error). Seen and left: a respawn while Awakened shows no form on the new body until the next Awakening (AuraFx).
+
+## Seventeenth pass (2026-11-26)
+
+Why: Awakening, forms, team-up combos and supers, end to end as one state machine (correctness, feel, readability).
+Pass 16's leftover first (a respawn while Awakened showed no form on the new body), then each edge: the meter's gains
+and losses, a form's size against the camera and the hit checks, the combos with 2 to 4 heroes, the supers' wind-ups
+and cooldowns. Small and safe: no new feature, save version or title bit. Tests in `tests/polish_pass17_test.luau`
+(`ONLY="Polish pass 17"`): pure rules (Awakening, ShiftRules, CinemaPlan) and source checks where only Studio can run
+it. Studio checks 2320-2349.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | A respawn (or a rebuilt look) while Awakened: no power-up form on the new body until the next Awakening (pass 16's leftover) | AuraFx keeps the tier each Awakened hero reached; an Awakened body with no FormLook gets it back, silently |
+| 2 | A hero already Awakened when a device first saw them (a joiner) showed no form | the watch starts them at their level's cap |
+| 3 | An earlier Awakening's late tier steps could land on the next one | a token per Awakened change |
+| 4 | Downed, a PvP defeat or a Reset kept the Awakening running (aura on the kneeling hero, power back after the respawn) | `CombatService.heroDown` ends it (`Awakening.stop`, `HeroService.endAwakening`); bots' defeat too |
+| 5 | A slot switch or a Legacy retire carried the old character's Awakening, meter and form to the new one | a reload in `applyProfile` ends the Awakening, empties the meter and ends the form |
+| 6 | An overkill blow filled the whole meter (the hurt gain counted the hit, not the health lost) | `Awakening.hurtShare`: only the health the hit took |
+| 7 | Awaken worked on a fast-travel flight and in the creator (the 15 s ran out where nobody can fight) | `HeroService.awaken` refuses there and while Downed |
+| 8 | "Skill cooldowns 35% faster" only held for casts made while awake; running cooldowns ran at the old speed | Awakening cuts each running skill cooldown by what the faster clock saves (`Awakening.cooldownCut`), the device told |
+| 9 | The Awakened super hits 15% wider but the device drew (and aimed) the plain ring | `Awakening.boostSuper` (Abilities.awakening.superRadius 1.15) on the server, the device's cast and its held aim |
+| 10 | A light wind-up was not kept on the hero, so a Downed, Reset or server move never cancelled it (a super's wind-up landed in the pocket) | every wind-up is kept (`light` ones are never interrupted by hits) |
+| 11 | A super cut by a Downed mid wind-up cost its whole cooldown | the interrupt's share (`GuardMath.refund`), the device's sweep told |
+| 12 | Awaken then the super at once: the device swept the plain cooldown (twice the server's) and locked the button | your CAST record's `aw` resets the sweep to the Awakened cooldown |
+| 13 | Awaken pressed while Downed (refused) or under a mission camera beat (spent under the letterbox) | the device does not send it then |
+| 14 | The AWAKEN button pulsed while Downed | hidden while Downed |
+| 15 | PvP hit checks used a 2.5-stud ball for every body: a Titan (x4) was hard to hit, a tiny hero easy | `ShiftRules.bodyRadius` on the form's scale |
+| 16 | A giant's camera sat inside its own chest (zoom 6 to 60 for every size) | `CinemaPlan.formZoom`: the zoom range grows with the body and comes back |
+| 17 | The super cut-in's close shot was taken from inside a giant | `CinemaPlan.cutInShot` on the body's scale |
+| 18 | A giant's outline stayed on the old body after a respawn or slot switch with the form on | FormFx restarts on a new body |
+| 19 | Two heroes in different phases (a private run and the open world at one map site) made a team-up combo | `Awakening.noteSuper` pairs only the same phase key |
+| 20 | (checked) 2 to 4 heroes: each super pairs once, the window and reach hold | tested as is |
+| 21 | A combo's blast hit a flagged third player at full skill damage | it counts as a super in PvP (60%) |
+
+Left for nate: (a) team-up combos exist for only 5 of the 28 paths (Storm, Frost, Brawler, Space, Blade: 10 pairs), so
+most squads never see one; new pairs would be a feature. (b) The combo's "+25% Renown from kills for 10 s"
+(`comboBonusUntil`) is never paid: robot kills pay no Renown at all, so there is nothing to raise; it needs a reward
+call. (c) No form timer on the HUD (a form's time left shows nowhere). (d) The combo's 3 s window has no on-screen
+hint that a partner's super is open; on a phone it is luck. (e) Awakening's meter is session-only, so a rejoin starts
+at 0 (unchanged).
+
+For Lane B (not changed): none found in their areas this pass.
