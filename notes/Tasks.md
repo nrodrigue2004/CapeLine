@@ -4464,3 +4464,13 @@ Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary roll
 - [ ] 2959. A hero with every side quest chain done joins on a new UTC day: the three daily quests never include "Finish a side quest step"; a hero with a chain open can still draw it.
 - [ ] 2960. Level 40: the level-up line names the trophy, Mythic gear and Heroic replays, and NEXT LV shows 45 (Move training 5); at 45 rank 5 trains for 14,000 Credits, the choice move picks.
 - [ ] 2961. A playtest save already at mobility rank 5 below level 45 keeps rank 5 and its move.
+## Polish pass 31
+
+Polish pass 31 (2026-11-26, a correctness review of passes 23 to 30 for what only Studio runs: a slot fill that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the spawn protection badge). Tests in tests/polish_pass31_test.luau (`ONLY="Polish pass 31"`).
+
+- [ ] 3000. Level 20 with both loadouts (loadout 1 in hand), away from a safehouse: POWERS > loadout 2 > put the new super in its empty slot > SAVE: refused with the safehouse line, loadout 1 stays in hand; the same fill in loadout 1 saves anywhere (pass 25 #1 still holds), and at a safehouse loadout 2 saves and comes to hand.
+- [ ] 3001. An Evil Twin of a Flight, Leaping and Super-speed hero (Dev: spawn the twin) closes the gap: its red landing ring (or the rush's lane) stays on the floor through the whole flight until it lands, then goes; stun it in its crouch: the ring goes at about the time it would have launched.
+- [ ] 3002. A pass 27 marker still fades when cut: stun a Brute Bot in its slam wind-up, the ring goes at once.
+- [ ] 3003. A new incident spawns far from you (its tracker row shows 60-75 s): fly about for 30 s without going near it: the time on its row stays where it was (no count down and jump back up every 5 s); within 90 studs of it the clock starts counting from the full limit.
+- [ ] 3004. Two flagged players, one defeated by the other 4 times in an hour: the first 3 defeats take Credits, the 4th not (pass 24 #15 unchanged); a server running for hours keeps no PvP loss rows for heroes whose hour is over (Dev panel or a log of FlagService's ledger).
+- [ ] 3005. Flag PvP on, get defeated and respawn at a safehouse: wait 20 s inside its ring: the PROTECTED badge stays the whole time; step out: it counts down 5 s then goes, and another flagged player can hit you from then (not before); attack someone inside the 5 s: the badge goes at once.
