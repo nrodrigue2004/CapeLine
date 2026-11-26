@@ -1778,8 +1778,9 @@ season.
 | 14 | The pacing sim left out the daily quests and login, the weekly episode and Heroic: it put level 40 at 46.5 h and the cap at 93 where the game's loops give about 38 and 74. | `EconomySim.run` opts.full (`Config.Economy.sim.full`); the spec model is unchanged without it. | #0 #14 |
 | 15 | Nothing modelled a Legacy run. | opts.legacy (missions cleared, the bonus): the cap in about 71 hours. | #0 #14 |
 
-Older test changed on purpose: tests/run.luau's "M3: levels" test ("after 40 the next unlock is the cap and Legacy")
-now expects move training 5 at 45, then the cap.
+Older tests changed on purpose: tests/run.luau's "M3: levels" test ("after 40 the next unlock is the cap and Legacy")
+now expects move training 5 at 45, then the cap; tests/polish_pass7_test.luau #1 and #2 count GearService's drop paths
+with grantLegendary (four LootDrop packets; three roll from GearMath.pieceZone's zone).
 
 Checked and fine (no change): lateGrowth; Credits sinks late (mobility 28,000 a pick, HQ 94,000, 40 weapons, styles:
 about 2,100 Credits a 30-minute block at 45 never runs out of things to buy); upgrade Dust (about 240 an hour at 45,
