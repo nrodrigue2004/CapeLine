@@ -101,6 +101,9 @@ return {
 			weightMax = 1.5,
 			cap = 30,
 			growUntil = 0.33,
+			-- (polish pass 21) each hero past the first adds this share of an objective's one-hero health
+			-- (BossMath.objectiveHp; was none: a crowd broke the cannons, generators, nodes and rods in a moment)
+			objectives = 0.3,
 		},
 	},
 	prep = { weakenEach = 0.03, weakenMax = 0.15 },

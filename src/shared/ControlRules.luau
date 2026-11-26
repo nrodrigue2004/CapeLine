@@ -135,6 +135,15 @@ function ControlRules.payable(Config: any, ledger: { number }, now: number): boo
 	return #ledger < Config.Control.pay.perHour
 end
 
+-- (polish pass 21) is a hero's stay in a point's ring paid at its take? At least pay.minIn s inside it on this take
+-- (a hero passing through at the last second rode the crowd's 15 s take) and inside within pay.recent s (a hero
+-- Downed or knocked out of the ring in the last moments was left out of a take they spent the half minute on).
+-- stay: { t = seconds inside since the point was last taken, last = os.clock of the last tick inside }
+function ControlRules.credited(Config: any, stay: { t: number, last: number }, now: number): boolean
+	local P = Config.Control.pay
+	return stay.t >= (P.minIn or 0) and now - stay.last <= (P.recent or 0)
+end
+
 -- (polish pass 5, network) has a point's progress moved by what the devices show (ControlService's whole percent)?
 function ControlRules.shownMoved(before: number, after: number): boolean
 	return math.floor(before * 100 + 0.5) ~= math.floor(after * 100 + 0.5)

@@ -159,6 +159,31 @@ function ContractPlan.pay(
 	return c, r, mult
 end
 
+-- (polish pass 21) may a helper's share be paid now? `ledger` is the helper's paid shares' os.time()s; at most
+-- Contracts.helper.perHour an hour (old ones drop off). A friend who fought a contract's robots beside its owner got
+-- nothing, and an hourly cap keeps a pair from trading contracts for double pay.
+function ContractPlan.helperOk(Config: any, ledger: { number }, now: number): boolean
+	for i = #ledger, 1, -1 do
+		if now - ledger[i] >= 3600 then
+			table.remove(ledger, i)
+		end
+	end
+	return #ledger < Config.Contracts.helper.perHour
+end
+
+-- (polish pass 21) did a hero help a contract? Hit its robots within helper.recent s of the finish, on the owner's
+-- side, within helper.radius of the owner (not the owner: their pay is the contract's)
+function ContractPlan.helped(
+	Config: any,
+	lastHit: number?,
+	now: number,
+	sameSide: boolean,
+	dist: number
+): boolean
+	local H = Config.Contracts.helper
+	return lastHit ~= nil and now - lastHit <= H.recent and sameSide and dist <= H.radius
+end
+
 -- A bounty's target: its name and robot type (the pick-th name; the type counted round from the pick
 -- among the targets switched on and unlocked at the level; BruteBot when none are). ready(kind, level).
 function ContractPlan.bounty(

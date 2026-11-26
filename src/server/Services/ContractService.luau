@@ -97,6 +97,7 @@ type Run = {
 	waveIdx: number,
 	nextWave: number,
 	alive: { [number]: boolean }, -- generator: robots of its waves still up
+	helpers: { [number]: number }, -- (polish pass 21) other heroes who hit its robots -> when they last did
 }
 
 local runs: { [Player]: { Run } } = {}
@@ -297,6 +298,61 @@ local function teardown(r: Run)
 	SiteKit.clear(r.things)
 end
 
+-- (polish pass 21) user id -> the helper shares paid this hour (ContractPlan.helperOk)
+local helperPaid: { [number]: { number } } = {}
+
+-- A finished contract's helpers: heroes of the owner's side who fought its robots near the owner get an incident's
+-- pay (Contracts.helper; not a contract: no daily count, gear roll or trophy)
+local function payHelpers(player: Player, r: Run)
+	local owner = HeroService.get(player)
+	local at = owner and HeroService.position(owner)
+	if not owner or not at then
+		return
+	end
+	local now, clock = os.time(), os.clock()
+	for id, t in r.helpers do
+		local hero = HeroService.byId(id)
+		local pos = hero and HeroService.position(hero)
+		local hp = hero and hero.player
+		if
+			hero
+			and hp
+			and pos
+			and hp ~= player
+			and ContractPlan.helped(Config, t, clock, hero.side == owner.side, (pos - at).Magnitude)
+		then
+			local ledger = helperPaid[hp.UserId]
+			if not ledger then
+				ledger = {}
+				helperPaid[hp.UserId] = ledger
+			end
+			if ContractPlan.helperOk(Config, ledger, now) then
+				table.insert(ledger, now)
+				local credits, renown =
+					Progress.earn(Config, "incident", r.saved.level, EconomyService.bonus(hp))
+				EconomyService.addCredits(hp, credits)
+				EconomyService.addRenown(hp, renown)
+				Net.fire(
+					"Toast",
+					hp,
+					{ id = "reward", credits = credits, renown = renown, action = "contract" }
+				)
+			end
+		end
+	end
+end
+
+-- Robots of a run hit by another hero: they helped (ContractPlan.helped)
+local function onHit(enemyId: number, heroId: number?)
+	local link = byEnemy[enemyId]
+	if link and heroId then
+		local owner = HeroService.get(link.player)
+		if not owner or owner.id ~= heroId then
+			link.run.helpers[heroId] = os.clock()
+		end
+	end
+end
+
 local function complete(player: Player, r: Run)
 	local list = runs[player]
 	local i = list and table.find(list, r)
@@ -326,6 +382,7 @@ local function complete(player: Player, r: Run)
 		EconomyService.addRenown(player, renown)
 		GearService.grant(player, "contract", HeroicRules.gearLevel(Config, r.saved.level, r.saved.heroic))
 		EconomyService.Earned:Fire(player, "contract")
+		payHelpers(player, r)
 		local hero = HeroService.get(player)
 		local name = ContractPlan.title(CC, r.saved, if hero then hero.side else "hero", enemyName, ready)
 		Net.fire("Toast", player, {
@@ -701,6 +758,7 @@ local function newRun(saved: ContractPlan.Saved): Run
 		waveIdx = 0,
 		nextWave = 0,
 		alive = {},
+		helpers = {},
 	}
 end
 
@@ -1171,6 +1229,7 @@ function ContractService.init()
 	Net.on("ContractAccept", accept)
 	Net.on("ContractAbandon", abandon)
 	EnemyService.Killed:Connect(onKilled)
+	EnemyService.Hit:Connect(onHit)
 	Analytics.Photo:Connect(onPhoto)
 	DataService.Loaded:Connect(function(player, profile)
 		local c = ProfileSchema.active(profile)

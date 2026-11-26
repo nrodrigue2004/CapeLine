@@ -44,6 +44,8 @@ local stored: { [string]: any } = {} -- the store's total at the last flush
 local paid: { [number]: { number } } = {}
 local dirty = true
 local lastSend = 0
+-- (polish pass 21) point id -> hero id -> the hero's stay in its ring since its last take (ControlRules.credited)
+local stays: { [number]: { [number]: { t: number, last: number, side: string } } } = {}
 
 local mapOk, map = pcall(function()
 	return MemoryStoreService:GetHashMap(C.store.map)
@@ -111,14 +113,18 @@ local function pay(player: Player)
 	ControlService.Captured:Fire(player)
 end
 
-local function taken(p: ControlRules.Point, side: string, inside: { any })
+local function taken(p: ControlRules.Point, side: string)
 	local region = C.regions[p.region]
 	ControlRules.addTake(pending, region.id, side)
-	for _, hero in inside do
-		if hero.player and ControlRules.sideOf(hero.side) == side then
+	-- (polish pass 21) everyone of the side who really took part, inside now or a moment ago (Downed at the flip)
+	local now = os.clock()
+	for id, st in stays[p.id] or {} do
+		local hero = HeroService.byId(id)
+		if hero and hero.player and st.side == side and ControlRules.credited(Config, st, now) then
 			pay(hero.player)
 		end
 	end
+	stays[p.id] = nil
 	local text = string.format(T.taken, if side == "vigil" then T.vigil else T.syndicate, p.name, region.name)
 	for _, player in Players:GetPlayers() do
 		Net.fire("Toast", player, { id = "note", calm = true, text = text }) -- (EL 906) news: it waits its turn
@@ -149,6 +155,7 @@ end
 local function newWeek(w: number)
 	week = w
 	pending, stored = {}, {}
+	table.clear(stays)
 	for _, p in points do
 		p.owner = nil
 		p.progress = 0
@@ -184,6 +191,33 @@ local function tick(dt: number)
 				end
 			end
 		end
+		local mine = stays[p.id]
+		if #inside > 0 and not mine then
+			mine = {}
+			stays[p.id] = mine
+		end
+		local now = os.clock()
+		for _, hero in inside do
+			local st = (mine :: any)[hero.id]
+			local side = ControlRules.sideOf(hero.side)
+			if not st or st.side ~= side then
+				st = { t = 0, last = now, side = side };
+				(mine :: any)[hero.id] = st
+			end
+			st.t += dt
+			st.last = now
+		end
+		if mine and #inside == 0 then
+			-- a ring left empty a while forgets its stays (a hero's half minute an hour ago is not this take's)
+			for id, st in mine do
+				if now - st.last > C.pay.recent * 4 then
+					mine[id] = nil
+				end
+			end
+			if next(mine) == nil then
+				stays[p.id] = nil
+			end
+		end
 		local before = p.progress
 		local what, side, both = ControlRules.step(Config, p, v, s, dt)
 		if both ~= (contested[p.id] == true) then
@@ -191,7 +225,7 @@ local function tick(dt: number)
 			dirty = true
 		end
 		if what == "taken" and side then
-			taken(p, side, inside)
+			taken(p, side)
 			dirty = true
 		elseif what == "lost" or ControlRules.shownMoved(before, p.progress) then
 			-- (polish pass 5, network) only when the percent the devices show moves: any change at all used to send

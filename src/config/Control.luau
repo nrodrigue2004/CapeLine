@@ -23,7 +23,9 @@ return {
 	capture = 30, -- seconds for one hero to take a neutral point (twice that from the other side); a bigger ring
 	crowd = 0.35, -- each extra hero of the side adds this much speed, up to `crowdMax`
 	crowdMax = 2,
-	pay = { credits = 110, renown = 40, perHour = 4 }, -- per take, and paid takes a hero an hour
+	-- per take, and paid takes a hero an hour; (polish pass 21) paid to the side's heroes `minIn`+ s inside it on this
+	-- take who were inside in the last `recent` s (ControlRules.credited; was only those standing in it at the flip)
+	pay = { credits = 110, renown = 40, perHour = 4, minIn = 5, recent = 15 },
 	store = { map = "CapelineControl1", ttl = 9 * 86400, flushEvery = 45 },
 	regions = {
 		{ id = "Downtown", name = "DOWNTOWN", points = { { name = "Tower Row", x = -700, z = 560 } } },

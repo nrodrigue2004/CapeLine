@@ -127,6 +127,13 @@ type Live = {
 	side: EventPlan.SideState?, -- lore step 12: a side-vs-side event's score
 	result: string?, -- lore step 12: "hero", "villain" or "draw" once it is over
 	top: { [string]: { [number]: number } }?, -- lore step 12: each side's heroes' share (for the news)
+	-- (polish pass 21) the heroes at it (Config.Events.crowd): the most seen at once and the smoothed count
+	peak: number?,
+	crowd: number?,
+	crowdAt: number?,
+	waveAt: number?, -- when the last wave came
+	pads: { any }?, -- a rescue's boats (more citizens come as heroes gather)
+	grabbed: { [number]: boolean }, -- (polish pass 21) heroes who got a shard's roll
 }
 
 local plan: EventPlan.State
@@ -199,9 +206,14 @@ end
 -- Robots of one { kind, n, fallback } row (a type that is off or not unlocked yet uses its fallback)
 local function addRobots(ev: Live, row: { any }, at: Vector3, ring: number?): { [number]: boolean }
 	local set = {}
-	local r = EventPlan.row(Config, row, ev.level, ev.heroic, ready)
-	if not r then
+	local r0 = EventPlan.row(Config, row, ev.level, ev.heroic, ready)
+	if not r0 then
 		return set
+	end
+	-- (polish pass 21) more robots for a crowd (the goal of a robots event grows with them)
+	local r = { kind = r0.kind, n = EventPlan.crowdN(EC, r0.n, ev.peak or 1) }
+	if ev.goal == "robots" then
+		ev.need += r.n - r0.n
 	end
 	local got = 0
 	for _, id in SiteKit.squad({ r }, at, robotLevel(ev), ev.tag, ring) do
@@ -509,46 +521,81 @@ local function waveTotal(ev: Live): number
 	return n
 end
 
+-- A falling shard (the meteor shower, a side event's crystals): the first hero to touch it after its fall counts it
+local function addShard(ev: Live, i: number)
+	local d = ev.def
+	local at = groundSpot(ev.pos, if i == 1 then 0 else 60, d.spread / 2)
+	local warn = SiteKit.ring(at, d.grab, Color3.fromRGB(255, 120, 60))
+	table.insert(ev.things, warn)
+	local h = SiteKit.pickup(at, d.grab, Color3.fromRGB(150, 120, 255), function(hero)
+		ev.helpers[hero.id] = true
+		ev.have += 1
+		ev.grabbed[hero.id] = true
+		local s = ev.side
+		if s then
+			-- lore step 12: a crystal counts for the grabber's side (the pay's gear roll comes at the end)
+			local k = if hero.side == "villain" then "villain" else "hero"
+			s[k] += 1
+			local top = ev.top :: any
+			top[k][hero.id] = (top[k][hero.id] or 0) + 1
+		elseif hero.player then
+			GearService.grant(hero.player, "event", HeroicRules.gearLevel(Config, ev.level, ev.heroic))
+		end
+	end, os.clock() + d.fallTime)
+	if not ev.side then
+		-- (polish pass 21) two heroes reaching a shard together both get its roll (the first in the server's list did)
+		h.tie = function(hero)
+			ev.helpers[hero.id] = true
+			ev.grabbed[hero.id] = true
+			if hero.player then
+				GearService.grant(hero.player, "event", HeroicRules.gearLevel(Config, ev.level, ev.heroic))
+			end
+		end
+	end
+	table.insert(ev.things, h)
+	task.delay(d.fallTime, function()
+		if warn.Parent then
+			warn:Destroy()
+		end
+	end)
+end
+
+-- A stranded citizen for a rescue event, carried to one of its boats
+local function addCitizen(ev: Live)
+	local at = groundSpot(ev.pos, 0, 110)
+	local c = SiteKit.citizen(at, {
+		pads = ev.pads,
+		onPick = function(hero)
+			ev.helpers[hero.id] = true
+		end,
+		onSafe = function(hero)
+			ev.helpers[hero.id] = true
+			ev.have += 1
+			if hero.player then
+				EconomyService.reward(hero.player, "rescue", ev.level)
+				local profile = DataService.get(hero.player)
+				if profile then
+					profile.stats.rescues += 1
+				end
+			end
+			IncidentService.Rescued:Fire(hero)
+		end,
+	})
+	table.insert(ev.things, c)
+end
+
 local function build(ev: Live)
 	local d = ev.def
 	local goal = ev.goal
 	if goal == "shards" then
 		ev.need = d.shards
-		local centre = ev.pos
 		for i = 1, d.shards do
-			local at = groundSpot(centre, if i == 1 then 0 else 60, d.spread / 2)
-			local warn = SiteKit.ring(at, d.grab, Color3.fromRGB(255, 120, 60))
-			table.insert(ev.things, warn)
-			local h = SiteKit.pickup(at, d.grab, Color3.fromRGB(150, 120, 255), function(hero)
-				ev.helpers[hero.id] = true
-				ev.have += 1
-				local s = ev.side
-				if s then
-					-- lore step 12: a crystal counts for the grabber's side (the pay's gear roll comes at the end)
-					local k = if hero.side == "villain" then "villain" else "hero"
-					s[k] += 1
-					local top = ev.top :: any
-					top[k][hero.id] = (top[k][hero.id] or 0) + 1
-				elseif hero.player then
-					GearService.grant(
-						hero.player,
-						"event",
-						HeroicRules.gearLevel(Config, ev.level, ev.heroic)
-					)
-				end
-			end, os.clock() + d.fallTime)
-			table.insert(ev.things, h)
-			task.delay(d.fallTime, function()
-				if warn.Parent then
-					warn:Destroy()
-				end
-			end)
+			addShard(ev, i)
 		end
 	elseif goal == "robots" then
 		ev.need = math.max(1, waveTotal(ev))
 		CitizenService.danger(ev.pos.X, ev.pos.Z, 90, d.length)
 	elseif goal == "rescue" then
-		ev.need = d.citizens
 		local pads = {}
 		for i = 1, d.pads do
 			local at = groundSpot(ev.pos, 120 + i * 30, 220)
@@ -556,27 +603,11 @@ local function build(ev: Live)
 			table.insert(pads, pad)
 			table.insert(ev.things, pad)
 		end
-		for _ = 1, d.citizens do
-			local at = groundSpot(ev.pos, 0, 110)
-			local c = SiteKit.citizen(at, {
-				pads = pads,
-				onPick = function(hero)
-					ev.helpers[hero.id] = true
-				end,
-				onSafe = function(hero)
-					ev.helpers[hero.id] = true
-					ev.have += 1
-					if hero.player then
-						EconomyService.reward(hero.player, "rescue", ev.level)
-						local profile = DataService.get(hero.player)
-						if profile then
-							profile.stats.rescues += 1
-						end
-					end
-					IncidentService.Rescued:Fire(hero)
-				end,
-			})
-			table.insert(ev.things, c)
+		ev.pads = pads
+		-- (polish pass 21) the citizens for the heroes there; more come as heroes gather (stepCrowd)
+		ev.need = EventPlan.crowdCount(EC, d, 1)
+		for _ = 1, ev.need do
+			addCitizen(ev)
 		end
 		CitizenService.danger(ev.pos.X, ev.pos.Z, 160, d.length)
 	elseif goal == "hold" then
@@ -679,6 +710,59 @@ local function build(ev: Live)
 		ev.wave = 1
 		addRobots(ev, d.waves[1], ev.pos, if goal == "hold" then (d.ring or 14) + 12 else 18)
 		ev.nextWave = os.clock() + d.waveGap
+		ev.waveAt = os.clock()
+	end
+end
+
+-- (polish pass 21) the event follows the heroes at it (Config.Events.crowd), twice a second: the most seen at once
+-- (more robots in the waves and guards still to come, more citizens or shards) and the smoothed count (targets
+-- keep their share of a health that follows it). A side event keeps its counts and targets (both sides are there).
+local function stepCrowd(ev: Live, now: number)
+	local C = EC.crowd
+	if not C or now < (ev.crowdAt or 0) then
+		return
+	end
+	local dt = if ev.crowdAt then math.clamp(0.5 + now - ev.crowdAt, 0, 1) else 0
+	ev.crowdAt = now + 0.5
+	local seen, n = {}, 0
+	local function count(at: Vector3)
+		for _, h in SiteKit.heroesIn(at, EC.helpRadius) do
+			if not seen[h.id] then
+				seen[h.id] = true
+				n += 1
+			end
+		end
+	end
+	count(ev.pos)
+	for _, g in ev.generators do
+		count(g.pos)
+	end
+	ev.peak = math.max(ev.peak or 1, n)
+	ev.crowd = IncidentPlan.crowdStep(C, ev.crowd or 1, math.max(1, n), dt)
+	if ev.side then
+		return
+	end
+	local d = ev.def
+	if ev.goal == "rescue" or ev.goal == "shards" then
+		local want = EventPlan.crowdCount(EC, d, ev.peak :: number)
+		while ev.need < want do
+			ev.need += 1
+			if ev.goal == "rescue" then
+				addCitizen(ev)
+			else
+				addShard(ev, ev.need)
+			end
+		end
+	end
+	local function scale(o: any)
+		if o and o.hp > 0 then
+			o.base = o.base or o.maxHp
+			o.hp, o.maxHp = EventPlan.crowdHp(EC, o.hp, o.maxHp, o.base, ev.crowd :: number)
+		end
+	end
+	scale(ev.object)
+	for _, g in ev.generators do
+		scale(g.object)
 	end
 end
 
@@ -731,6 +815,7 @@ local function start(id: string)
 		travelled = 0,
 		generators = {},
 		reported = false,
+		grabbed = {},
 	}
 	if def.side then
 		-- lore step 12: a side-vs-side event keeps each side's score
@@ -876,6 +961,7 @@ local function startDouble(h: any): boolean
 		travelled = 0,
 		generators = {},
 		reported = false,
+		grabbed = {},
 	}
 	ev.target = player
 	ev.twin = twin
@@ -924,8 +1010,9 @@ local function pay(ev: Live)
 			end
 			EconomyService.addCredits(player, credits)
 			EconomyService.addRenown(player, renown)
-			-- the meteor shower's roll is the shard itself (a side event's crystals are not: it rolls here)
-			if ev.goal ~= "shards" or ev.side then
+			-- the meteor shower's roll is the shard itself (a side event's crystals are not: it rolls here); (polish pass
+			-- 21) a helper who got no shard (a crowd of 15 raced for 6) gets the event's one roll like any other event
+			if ev.goal ~= "shards" or ev.side or not ev.grabbed[heroId] then
 				GearService.grant(player, "event", HeroicRules.gearLevel(Config, ev.level, ev.heroic))
 			end
 			local villain = hero.side == "villain"
@@ -1084,11 +1171,14 @@ local function stepEvent(ev: Live, now: number, dt: number)
 		return
 	end
 	-- waves: the next one comes on time, or early once the last is beaten
+	stepCrowd(ev, now)
+	-- (polish pass 21) early only once the last is beaten and crowd.earlyGap s after it came (EventPlan.waveDue)
 	if d.waves and ev.wave > 0 and ev.wave < #d.waves then
-		if now >= ev.nextWave or next(ev.robots) == nil then
+		if EventPlan.waveDue(EC, now, ev.nextWave, next(ev.robots) == nil, ev.waveAt or 0) then
 			ev.wave += 1
 			addRobots(ev, d.waves[ev.wave], ev.pos, if goal == "hold" then (d.ring or 14) + 12 else 18)
 			ev.nextWave = now + d.waveGap
+			ev.waveAt = now
 		end
 	end
 	if ev.side then
