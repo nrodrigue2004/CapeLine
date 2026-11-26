@@ -536,10 +536,7 @@ local function step()
 		local tag = commuterLabels[r.id]
 		if tag then
 			-- (polish pass 19) "TRAPPED! SWIM CLOSE" stayed over a commuter already being carried to the quay
-			local show = carrier == nil
-			if tag.Visible ~= show then
-				tag.Visible = show
-			end
+			tag.Visible = carrier == nil
 		end
 		if keep then
 			continue
