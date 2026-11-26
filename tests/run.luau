@@ -4723,8 +4723,11 @@ end)
 test(
 	"M7: the War-Frame: cannons, a phase 2 shield broken by 3 back hits, drones, pillars block the laser",
 	function()
-		check(BossMath.warframeHp(Config, 20) == Config.Story.warframe.hp, "the battle form's HP at level 20")
-		check(BossMath.warframeHp(Config, 10) < Config.Story.warframe.hp, "scaled by the party's level")
+		-- (polish pass 23, updated on purpose: its anchor moved from 20 to 15, the same health at 15 and under)
+		local WF = Config.Story.warframe
+		check(BossMath.warframeHp(Config, WF.atLevel) == WF.hp, "the battle form's HP at its level")
+		check(BossMath.warframeHp(Config, 10) < WF.hp, "scaled by the party's level")
+		check(math.abs(BossMath.warframeHp(Config, 20) - 15460) < 40, "past 15 on the robots' level curve")
 		local sim = BossSim.new(Config, "NullWarFrame", 0, 0, 0, 36000, 20, 0, Rng.new(5))
 		BossSim.step(sim, 6, {})
 		check(#sim.objectives == 2, "2 shoulder cannons")
@@ -23893,7 +23896,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-second polish pass (2026-11-26): activities last long enough at every level and turnout (breakables and
 -- incident and event robots on a level curve, lone goal robots, rescue incidents and the twin follow the crowd);
 -- ONLY="Polish pass 22" (BALANCE_REPORT=1 prints the time tables)
-(require :: any)("./polish_pass22_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass22_test")({ test = test, check = check, Config = Config });
+-- the twenty-third polish pass (2026-11-26): one robot toughness curve across the game (street, story, side quest,
+-- incident, event and contract robots and the War-Frame on Formulas.robotScale); ONLY="Polish pass 23"
+-- (BALANCE_REPORT=1 prints the time-to-kill table per robot kind and level)
+(require :: any)("./polish_pass23_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

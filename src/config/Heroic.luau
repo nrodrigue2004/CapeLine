@@ -1,6 +1,6 @@
 -- Heroic tier (2026-11-17, nate: "way more content to keep players playing" with the level cap at 50). From
 -- level 40 an incident, an event or a contract offer can roll Heroic: its robots spawn `levelBonus` levels
--- higher through the usual robot scaling (HP x (1 + 0.1 x (L - 1)), damage 20 + 4 x L), every squad gets
+-- higher through the usual robot scaling (health on Formulas.robotScale, damage 10 + 2 x L), every squad gets
 -- `extraUnits` more robot, and the clear pays `rewardMult` x the usual Credits and Renown (the same earn
 -- maths, then this multiplier) plus a gear roll `gearLevels` item levels higher. The tracker, the markers and
 -- the board show HEROIC. Rules: Shared.HeroicRules. Economy check (Decisions, 2026-11-17): at level 45 the

@@ -38,7 +38,9 @@ return {
 	-- (polish pass 9; nate: "the player takes too much damage") an event's robots stand at the server's median
 	-- level, so a level 3 hero beside level 20s met robots hitting three times as hard as its own level's. A hero
 	-- more than `gap` levels below an event robot takes its hit as from a robot `gap` levels above the hero
-	-- (Formulas.gapDamage). The robots' health and everyone closer are as they were; like Config.Boss.newHero.
+	-- (Formulas.gapDamage); like Config.Boss.newHero. (polish pass 23) and its hits on that robot land as on a robot
+	-- `gap` levels above the hero (Formulas.gapHit), now that robots' health follows the heroes' damage curve.
+	-- Everyone closer is as before.
 	newHero = { gap = 4 },
 	helpRadius = 150, -- heroes this close when it ends who took part count
 	-- (polish pass 21) an event follows the heroes at it (EventPlan.crowdN, crowdCount, crowdHp): heroes within

@@ -57,7 +57,11 @@ return function(T: any)
 		local C = table.clone(Config)
 		C.Incidents = table.clone(Config.Incidents)
 		C.Incidents.targets = nil
-		C.Incidents.squads = nil
+		-- (polish pass 23) pass 22's robot multiplier (Incidents.squads, IncidentPlan.squadMult) is now every robot's
+		-- one level curve (Formulas.robotScale, Config.Enemies.scale.curve): "before" takes the curve out
+		C.Enemies = table.clone(Config.Enemies)
+		C.Enemies.scale = table.clone(Config.Enemies.scale)
+		C.Enemies.scale.curve = nil
 		C.Incidents.single = nil
 		C.Incidents.crowd = table.clone(Config.Incidents.crowd)
 		C.Incidents.crowd.single = nil
@@ -77,7 +81,7 @@ return function(T: any)
 	end
 	-- a robot's health at an incident, event or contract (C: with or without the level curve)
 	local function robotHp(C: any, kind: string, level: number): number
-		return Formulas.enemyHealth(Config, kind, level) * IncidentPlan.squadMult(C, level)
+		return Formulas.enemyHealth(C, kind, level) -- (polish pass 23: the curve is in Formulas.robotScale)
 	end
 	local function squadTime(C: any, rows: { any }, level: number, n: number, each: number?): number
 		local total, count = 0, 0
@@ -282,7 +286,7 @@ return function(T: any)
 					"  [Activity22]   level %2d: %5.0f a second, robots x%.2f (Burglar Bot %.2f s > %.2f s)",
 					L,
 					dps(L),
-					IncidentPlan.squadMult(Config, L),
+					Formulas.robotScale(Config, L) / Formulas.robotScale(OLD, L),
 					robotHp(OLD, "BurglarBot", L) / dps(L),
 					robotHp(Config, "BurglarBot", L) / dps(L)
 				)
@@ -563,20 +567,19 @@ return function(T: any)
 	end)
 
 	test("Polish pass 22 #2: incident, event and contract robots on the level curve", function()
-		check(IncidentPlan.squadMult(Config, 5) == 1, "level 5: as it was")
-		check(IncidentPlan.squadMult(Config, Config.Incidents.squads.from) == 1, "from: as it was")
-		check(IncidentPlan.squadMult(OLD, 40) == 1, "no squads row: x1")
-		local m40 = IncidentPlan.squadMult(Config, 40)
-		check(m40 > 2 and m40 < 3.5, string.format("level 40: x%.2f", m40))
+		-- (polish pass 23, updated on purpose) the multiplier is folded into every robot's one level curve
+		-- (Formulas.robotScale): the same robots, x1 under the curve's start, tougher past it, and no service
+		-- multiplies on top any more
+		local function m(L: number): number
+			return Formulas.robotScale(Config, L) / Formulas.robotScale(OLD, L)
+		end
+		check(m(5) == 1, "level 5: as it was")
+		check(m(Config.Enemies.scale.curve.from) == 1, "from: as it was")
+		check(m(40) > 2 and m(40) < 3.5, string.format("level 40: x%.2f", m(40)))
 		check(
-			has(IS, "tough(inc, id)") and has(IS, "local function tough(inc: Live, id: number)"),
-			"incidents"
+			not has(IS, "squadMult") and not has(ES, "squadMult") and not has(CS, "squadMult"),
+			"one source"
 		)
-		check(
-			has(ES, "local tough = IncidentPlan.squadMult(Config, robotLevel(ev))"),
-			"event waves and guards"
-		)
-		check(has(CS, "local tough = IncidentPlan.squadMult(Config, robotLevel(r))"), "contracts")
 		check(has(NS, "function EnemyService.resize(id: number, maxHp: number)"), "resize keeps the share")
 		check(has(NS, "e.health = math.max(1, e.health / e.maxHealth * maxHp)"), "never a refill")
 	end)
@@ -635,7 +638,7 @@ return function(T: any)
 			has(ES, "C.twin") and has(ES, "ev.twinBase = if te then te.maxHealth else nil"),
 			"the twin grows"
 		)
-		check(has(ES, "local tough = IncidentPlan.squadMult(Config, h.level)"), "the twin on the level curve")
+		check(not has(ES, "squadMult"), "the twin on the level curve (polish pass 23: from its spawn)")
 		-- BossMath.hpScale is the curve both read
 		check(BossMath.hpScale(Config, 20) == 1, "the curve is level 20's")
 		check(EventPlan.crowdN(Config.Events, 4, 1) == 4, "pass 21's crowd rows unchanged")

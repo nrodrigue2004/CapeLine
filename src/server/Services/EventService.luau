@@ -217,12 +217,8 @@ local function addRobots(ev: Live, row: { any }, at: Vector3, ring: number?): { 
 		ev.need += r.n - r0.n
 	end
 	local got = 0
-	local tough = IncidentPlan.squadMult(Config, robotLevel(ev)) -- (polish pass 22) the level curve
+	-- (polish pass 23) on every robot's one level curve from its spawn (Formulas.robotScale; pass 22's own multiplier folded in)
 	for _, id in SiteKit.squad({ r }, at, robotLevel(ev), ev.tag, ring) do
-		local e = tough ~= 1 and EnemyService.get(id)
-		if e then
-			EnemyService.resize(id, math.floor(e.maxHealth * tough + 0.5))
-		end
 		set[id] = true
 		ev.robots[id] = true
 		byRobot[id] = ev.id
@@ -954,12 +950,9 @@ local function startDouble(h: any): boolean
 		return false
 	end
 	EnemyService.tune(twin, { hpMult = DOUBLE.hpMult })
-	-- (polish pass 22) on the level curve like every event robot; a crowd near it grows it (stepCrowd, crowd.twin)
+	-- (polish pass 22) on the level curve like every robot (since pass 23 Formulas.robotScale at its spawn); a crowd
+	-- near it grows it (stepCrowd, crowd.twin)
 	local te = EnemyService.get(twin)
-	local tough = IncidentPlan.squadMult(Config, h.level)
-	if te and tough ~= 1 then
-		EnemyService.resize(twin, math.floor(te.maxHealth * tough + 0.5))
-	end
 	local now = os.clock()
 	local ev: Live = {
 		id = "YourDouble",
