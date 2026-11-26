@@ -138,6 +138,132 @@ local function pairOf(config: any, a: string, b: string): any
 	return nil
 end
 
+-- (polish pass 18) the families' key for two paths: the two family ids in familyOrder order, joined by "+"
+function Awakening.familyKey(config: any, a: string, b: string): string?
+	local cfg = config.Abilities.combos
+	local fa, fb = cfg.familyOf[a], cfg.familyOf[b]
+	if not fa or not fb then
+		return nil
+	end
+	local ia, ib = table.find(cfg.familyOrder, fa) or 0, table.find(cfg.familyOrder, fb) or 0
+	if ia > ib then
+		fa, fb = fb, fa
+	end
+	return fa .. "+" .. fb
+end
+
+-- (polish pass 18) the combo two supers' paths make: the named pair (the specials) first, then two of the same path
+-- (`same`), else their families' row. Order of the two never matters. nil only for a path in no family.
+function Awakening.comboFor(config: any, a: string, b: string): any
+	local p = pairOf(config, a, b)
+	if p then
+		return p
+	end
+	local cfg = config.Abilities.combos
+	if a == b and cfg.familyOf[a] then
+		return cfg.same
+	end
+	local key = Awakening.familyKey(config, a, b)
+	return key and cfg.families[key] or nil
+end
+
+-- (polish pass 18) every combo row in one numbered list (the record's r.x): the named pairs as they were (1-10, so
+-- old indices hold), then `same`, then the families in familyOrder order. Built once per Config table.
+local rowsCache: { [any]: { any } } = {}
+function Awakening.comboRows(config: any): { any }
+	local cfg = config.Abilities.combos
+	local rows = rowsCache[cfg]
+	if rows then
+		return rows
+	end
+	rows = {}
+	for _, p in cfg.pairs do
+		table.insert(rows, p)
+	end
+	table.insert(rows, cfg.same)
+	local order = cfg.familyOrder
+	for i = 1, #order do
+		for j = i, #order do
+			local row = cfg.families[order[i] .. "+" .. order[j]]
+			if row then
+				table.insert(rows, row)
+			end
+		end
+	end
+	rowsCache[cfg] = rows
+	return rows
+end
+
+function Awakening.comboIndex(config: any, row: any): number?
+	return table.find(Awakening.comboRows(config), row)
+end
+
+function Awakening.comboRow(config: any, index: number?): any
+	return if index then Awakening.comboRows(config)[index] else nil
+end
+
+-- (polish pass 18) the path whose look draws a combo ("self": the caster's own)
+function Awakening.comboLook(row: any, set: string?): string?
+	if row.look == "self" then
+		return set
+	end
+	return row.look
+end
+
+-- (polish pass 18) the combo window's pay: x reward.mult on a street-work reward finished before `untilT`, else 1
+function Awakening.comboPay(config: any, action: string, untilT: number?, now: number): number
+	local rw = config.Abilities.combos.reward
+	if untilT and now < untilT and rw.actions[action] then
+		return rw.mult
+	end
+	return 1
+end
+
+-- (polish pass 18) the one-time Renown bonus for a combo at this hero level (before the rookie boost)
+function Awakening.comboRenown(config: any, level: number): number
+	local r = config.Abilities.combos.reward.renown
+	return math.floor((r[1] + r[2] * math.max(1, level)) * config.Economy.scale.renown + 0.5)
+end
+
+-- (polish pass 18) may this player take one more combo Renown bonus now? `ledger`: their bonus times; at most
+-- reward.perHour in any reward.hour. A yes is written into the ledger.
+function Awakening.comboRenownOk(config: any, ledger: { number }, now: number): boolean
+	local rw = config.Abilities.combos.reward
+	local i = 1
+	while i <= #ledger do
+		if now - ledger[i] >= rw.hour then
+			table.remove(ledger, i)
+		else
+			i += 1
+		end
+	end
+	if #ledger >= rw.perHour then
+		return false
+	end
+	table.insert(ledger, now)
+	return true
+end
+
+-- (polish pass 18) the device's hint: another hero's super at `open` (its time and where it landed) is still in the
+-- window and within reach of `me`, and your own super is ready. Pure: the Hud's ring and chip read it.
+function Awakening.comboHint(
+	config: any,
+	open: { t: number, x: number, y: number, z: number }?,
+	now: number,
+	me: { x: number, y: number, z: number }?,
+	superReady: boolean
+): boolean
+	if not open or not me or not superReady then
+		return false
+	end
+	local cfg = config.Abilities.combos
+	if now - open.t > cfg.window or now < open.t - 0.5 then
+		return false
+	end
+	local dx, dy, dz = open.x - me.x, open.y - me.y, open.z - me.z
+	return dx * dx + dy * dy + dz * dz <= cfg.distance * cfg.distance
+end
+
 -- Note a super. Returns the combo row and the partner's use when it completes a pair.
 -- canPair(a, b): false between flagged PvP opponents (M8).
 function Awakening.noteSuper(
@@ -161,7 +287,7 @@ function Awakening.noteSuper(
 		if other.hero ~= use.hero and other.key == use.key then
 			local dx, dy, dz = other.x - use.x, other.y - use.y, other.z - use.z
 			if dx * dx + dy * dy + dz * dz <= cfg.distance * cfg.distance then
-				local p = pairOf(config, use.set, other.set)
+				local p = Awakening.comboFor(config, use.set, other.set)
 				if p and (not canPair or canPair(use.hero, other.hero)) then
 					table.remove(book.recent, k) -- each super pairs once
 					return p, other

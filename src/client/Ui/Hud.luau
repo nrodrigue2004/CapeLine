@@ -21,6 +21,7 @@ local FrameProf =
 local TweenService = game:GetService("TweenService")
 
 local GuiService = game:GetService("GuiService")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Progress = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Progress"))
@@ -460,6 +461,111 @@ local function buildGuardRing(around: GuiObject)
 	end
 end
 
+-- (polish pass 18) the team-up combo hint and the form timer ride on the SUPER button, so they follow it on every
+-- layout (touch, pad, mouse and keyboard; TouchLayout moves and sizes the button):
+-- * ComboRing: a thin gold ring just outside the button, pulsing calmly while a nearby hero's super is open and yours
+--   is ready (CombatClient.comboHint); ComboChip: a one-line "COMBO!" chip above it (after a combo, "COMBO +25%"
+--   while the pay window runs). Never a popup or a toast.
+-- * FormTimer: a thin bar under the button for a timed form (a skill's form: the FormEnds and FormDur attributes;
+--   the Awakening's power-up form: its time left), emptying as it runs.
+local comboRing: Frame
+local comboStroke: UIStroke
+local comboChip: TextLabel
+local formTimer: Frame
+local formFill: Frame
+local function buildSuperExtras(around: GuiObject)
+	comboRing = Instance.new("Frame")
+	comboRing.Name = "ComboRing"
+	comboRing.AnchorPoint = Vector2.new(0.5, 0.5)
+	comboRing.Position = UDim2.fromScale(0.5, 0.5)
+	comboRing.Size = UDim2.new(1, 12, 1, 12)
+	comboRing.BackgroundTransparency = 1
+	comboRing.Active = false
+	comboRing.Visible = false
+	comboRing.ZIndex = 4
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = comboRing
+	comboStroke = Instance.new("UIStroke")
+	comboStroke.Color = Kit.color.gold
+	comboStroke.Thickness = 3
+	comboStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	comboStroke.Parent = comboRing
+	comboRing.Parent = around
+	comboChip = Kit.label({
+		Name = "ComboChip",
+		Text = "COMBO!",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Size = UDim2.fromOffset(if Kit.tenFoot then 104 else 78, if Kit.tenFoot then 26 else 20),
+		Position = UDim2.new(0.5, 0, 0, -10),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Kit.color.gold,
+		TextColor3 = Kit.color.ink,
+		Visible = false,
+		ZIndex = 6,
+		maxText = 16,
+	})
+	Kit.round(comboChip, 10)
+	comboChip.Parent = around
+	formTimer = Kit.frame({
+		Name = "FormTimer",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.new(1, 0, 0, 5),
+		Position = UDim2.new(0.5, 0, 1, 4),
+		BackgroundColor3 = Color3.fromRGB(43, 43, 43),
+		Visible = false,
+		ZIndex = 6,
+		ink = false,
+	})
+	formFill = Kit.frame({
+		Name = "Fill",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(255, 220, 90),
+		ZIndex = 7,
+		ink = false,
+	})
+	formFill.Parent = formTimer
+	formTimer.Parent = around
+end
+
+-- (polish pass 18) each frame: the hint's ring and chip, the form timer
+local function updateSuperExtras()
+	if not comboRing then
+		return
+	end
+	local now = os.clock()
+	local hint = CombatClient.comboHint()
+	comboRing.Visible = hint
+	if hint then
+		local k = (math.sin(now * math.pi * 2 * Config.Abilities.combos.hint.pulse) + 1) * 0.5
+		comboStroke.Transparency = 0.15 + 0.45 * k
+		comboStroke.Thickness = 2 + 2 * (1 - k)
+	end
+	local serverNow = Workspace:GetServerTimeNow()
+	local bonus = player:GetAttribute("ComboBonus")
+	local paying = typeof(bonus) == "number" and bonus > serverNow
+	comboChip.Visible = hint or paying
+	if hint then
+		comboChip.Text = "COMBO!"
+	elseif paying then
+		comboChip.Text =
+			string.format("COMBO +%d%%", math.floor((Config.Abilities.combos.reward.mult - 1) * 100 + 0.5))
+	end
+	local share: number? = nil
+	local ends, dur = player:GetAttribute("FormEnds"), player:GetAttribute("FormDur")
+	if typeof(ends) == "number" and typeof(dur) == "number" and dur > 0 and ends > serverNow then
+		share = (ends - serverNow) / dur
+		formFill.BackgroundColor3 = Color3.fromRGB(150, 230, 140)
+	elseif State.awakened() then
+		share = (State.status.awakeUntil - now) / Config.Abilities.awakening.duration
+		formFill.BackgroundColor3 = Color3.fromRGB(255, 220, 90)
+	end
+	formTimer.Visible = share ~= nil and buttons.Super.button.Visible
+	if share then
+		formFill.Size = UDim2.fromScale(math.clamp(share, 0, 1), 1)
+	end
+end
+
 -- The top row's order (lower stays in the row longest; Radar docks PING 5 and SQUAD 8, PvpHud PVP 6,
 -- PhotoMode PHOTO 10)
 local DOCK_ORDER = { Loadout = 1, Gear = 2, Map = 3, Shop = 4, Journal = 7, Emote = 9 }
@@ -483,7 +589,7 @@ local function buildCluster()
 	actionButton(cluster, "Skill2", "", s, UDim2.new(1, -big / 2 - 4, 1, -big - s / 2 - 22), volt)
 	actionButton(cluster, "Skill3", "", s, UDim2.new(1, -big - s / 2 - 14, 1, -big - s / 2 - 12), volt)
 	actionButton(cluster, "Skill4", "", s, UDim2.new(1, -big / 2 - 4, 1, -big - s * 1.5 - 40), volt)
-	actionButton(
+	local super = actionButton(
 		cluster,
 		"Super",
 		"SUPER",
@@ -491,6 +597,7 @@ local function buildCluster()
 		UDim2.new(1, -big - s / 2 - 14, 1, -big - s * 1.5 - 34),
 		gold
 	)
+	buildSuperExtras(super) -- (polish pass 18) the combo hint and the form timer
 	actionButton(
 		cluster,
 		"Awaken",
@@ -1156,6 +1263,7 @@ function Hud.init()
 			Kit.pulse(buttons.Awaken.button, 0.3)
 		end
 		lastFull = full
+		updateSuperExtras()
 		-- cooldown sweeps
 		local kit = State.kit()
 		local skills = kit.skills

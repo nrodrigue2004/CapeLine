@@ -1995,10 +1995,11 @@ function CombatFx.combo(
 	name: string,
 	style: string,
 	color: Color3,
-	mine: boolean
+	mine: boolean,
+	look: string? -- (polish pass 18) the path whose effects draw it (FxLib's burst for its element); nil: plain
 )
-	CombatFx.nova(center, radius, style, color, true)
-	CombatFx.nova(center + Vector3.new(0, 3, 0), radius * 0.6, style, WHITE, false)
+	CombatFx.nova(center, radius, style, color, true, look)
+	CombatFx.nova(center + Vector3.new(0, 3, 0), radius * 0.6, style, WHITE, false, look)
 	if mine then
 		CombatFx.banner(string.upper(name) .. "!", color, style)
 	end
