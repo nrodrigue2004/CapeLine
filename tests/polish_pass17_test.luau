@@ -359,7 +359,7 @@ return function(T: any)
 		function()
 			check(has(CS, "slow = pair.slow,\n\t\tcombo = true,"), "the combo is marked")
 			check(
-				has(CS, 'FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true)'),
+				has(CS, 'FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true, eff)'),
 				"60%"
 			)
 		end

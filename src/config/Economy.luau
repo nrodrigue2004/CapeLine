@@ -5,7 +5,16 @@ return {
 	-- xpToNext(L) = round(100 x 1.12^(L - 1)) up to level 40 (cumulative about 68,400, unchanged); from 40 to
 	-- the cap (Stats.levelCap) each step is lateGrowth x the one before, so the endgame band keeps about the same
 	-- hours a level as the late 30s instead of 12% more each (40 to 50 is about 87,600 more Renown; EconomySim)
-	levels = { base = 100, growth = 1.12, lateFrom = 40, lateGrowth = 1.03 },
+	-- mid: (nate's card 2026-11-26, "Slow levels 10 to 15 a bit") the steps from level `from` up to `to` + 1 take
+	-- `mult` x the curve's Renown, so the first 30 minutes keep their pace and levels 10 to 15 last about 1.5x longer
+	-- (levels 1 to 40 now about 69,300 Renown). NATE TO TUNE
+	levels = {
+		base = 100,
+		growth = 1.12,
+		lateFrom = 40,
+		lateGrowth = 1.03,
+		mid = { from = 10, to = 14, mult = 1.5 },
+	},
 	-- Earn formulas (L = zone level): value = base + perLevel x L
 	earn = {
 		incident = { credits = { 20, 1.5 }, renown = { 25, 2 } },

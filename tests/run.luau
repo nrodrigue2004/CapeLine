@@ -2542,10 +2542,10 @@ test("M3: level gates: Epic from 20, Legendary from 30; fixed story rewards skip
 	)
 end)
 
-test("M3: levels: xpToNext, cumulative 68,400 to 40, level ups and the cap (Stats.levelCap)", function()
+test("M3: levels: xpToNext, cumulative 69,300 to 40 (levels 10 to 15 x1.5, nate 2026-11-26), level ups and the cap (Stats.levelCap)", function()
 	check(Progress.xpToNext(Config, 1) == 100 and Progress.xpToNext(Config, 2) == 112, "100, 112")
 	local total = Progress.totalTo(Config, 40)
-	near(total, 68400, 68400 * 0.01, string.format("level 40 takes %d Renown", total))
+	near(total, 69300, 69300 * 0.01, string.format("level 40 takes %d Renown", total))
 	local lv, xp, gained = Progress.addRenown(Config, 1, 0, 250)
 	check(lv == 3 and xp == 38 and gained == 2, "250 Renown: level 3 with 38 over")
 	local CAP = Config.Stats.levelCap
@@ -5752,7 +5752,7 @@ test("Level cap 50: Renown, stats, zones, gear, bosses, PvP, Legacy and saves al
 		)
 		prev = need
 	end
-	near(Progress.totalTo(Config, 40), 68400, 684, "levels 1 to 40 keep the old curve")
+	near(Progress.totalTo(Config, 40), 69300, 693, "levels 1 to 40 keep the curve (plus the x1.5 for 10 to 15)")
 	local band = Progress.totalTo(Config, CAP) - Progress.totalTo(Config, 40)
 	check(band > 0, string.format("40 to the cap takes %d more Renown", band))
 	local lv, xp, gained = Progress.addRenown(Config, 1, 0, Progress.totalTo(Config, CAP) + 5000)

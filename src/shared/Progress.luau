@@ -18,7 +18,12 @@ function Progress.xpToNext(config: any, level: number): number
 			lv.base * lv.growth ^ (lv.lateFrom - 2) * lv.lateGrowth ^ (level - lv.lateFrom + 1) + 0.5
 		)
 	end
-	return math.floor(lv.base * lv.growth ^ (level - 1) + 0.5)
+	local step = math.floor(lv.base * lv.growth ^ (level - 1) + 0.5)
+	local mid = lv.mid
+	if mid and level >= mid.from and level <= mid.to then
+		step = math.floor(step * mid.mult + 0.5) -- (nate's card 2026-11-26) levels 10 to 15 a bit slower
+	end
+	return step
 end
 
 function Progress.totalTo(config: any, level: number): number
