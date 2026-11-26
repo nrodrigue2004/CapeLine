@@ -11,4 +11,9 @@ return {
 	-- robots and bosses in a pocket get this much more health per party size (1 to 4 players)
 	partyHp = { 1, 1.6, 2.2, 2.8 },
 	badge = "SIDEKICK", -- the star badge over a sidekick's name plate
+	-- (polish pass 29) a member this many levels or fewer under a story mission's gate, with it next in their own story,
+	-- gets its first clear from a party's run at or over the gate (SidekickRules.storyLevel): after nate's levels 10 to
+	-- 15 card a level takes 4 to 9 minutes there, and a friend one level short played the whole mission for nothing in
+	-- their Journal. NATE TO TUNE.
+	storySlack = 2,
 }

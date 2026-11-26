@@ -23928,7 +23928,17 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the twenty-eighth polish pass (2026-11-26): weapons end to end (Mastery only from real fights, its pace, switching
 -- between the power and the weapon, ranged aim on phones, each weapon inside its family, every move's feel and inputs);
 -- ONLY="Polish pass 28" (PACE_REPORT=1 prints the Mastery pace and family tables)
-(require :: any)("./polish_pass28_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass28_test")({ test = test, check = check, Config = Config });
+-- the twenty-ninth polish pass (2026-11-26): the story missions and their gates after nate's levels 10 to 15 card
+-- (Act 3's gates, the party's picks and first clears, the act ending, the Nemesis Showdown's robots and Heal Drone,
+-- task forces as one clear); ONLY="Polish pass 29" (PASS29_REPORT=1 prints the gate table)
+(require :: any)("./polish_pass29_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -203,6 +203,11 @@ return {
 		-- (BossCinema.soloSeconds), a third of every story boss (40 to 100 s); x3 puts it at about 52 s at level 8, 44 at
 		-- 15, 41 at 20 (37 at 30). Encounters in the city keep hpMult alone
 		hpMult = 3,
+		-- (polish pass 29) its Heal Drone trait's rate in a Showdown (share of its health a second; the city's is the
+		-- trait's own heal, 0.015): at x3 health a 1.5% heal outheals a solo hero, so a rank 2+ nemesis with plates and
+		-- the drone never fell (tests/polish_pass29_test.luau's model: rank 1 with plates, drone and cloak 60-89 s at
+		-- levels 8 to 30, rank 3 85-130 s). NATE TO TUNE.
+		heal = 0.004,
 	},
 	-- the comic panel taunt before it drops in
 	panelTime = 3.5,
