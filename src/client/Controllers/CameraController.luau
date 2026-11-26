@@ -363,19 +363,23 @@ function CameraController.init()
 				CameraController.resetShots()
 			end
 			lastRoot = rp
-			local target = F.base
 			local mode = MoveController.mode
-			if MoveController.boosting then
-				target = F.base * F.boost
-			elseif mode == "air" or mode == "glide" or leapGlow > 0 then
-				target = F.base * F.leap
-			elseif mode == "fly" then
-				local s = MoveController.velocity.Magnitude
-				local cruise = Config.Move.flight.cruise
-				target = F.base * (1 + (F.leap - 1) * math.clamp(s / cruise, 0, 1))
-				-- (2026-11-23) faster than cruise widens it more, so speed reads
-				target *= 1 + CC.speedFov * math.clamp((s - cruise) / cruise, 0, 1) * CameraController.motion.push
-			end
+			-- (polish pass 26) the speed feel for every move (CinemaPlan.speedView): a boost, a leap and a flight as
+			-- before, read against the hero's own trained cruise (a trained flier cruising read as "fast"), and any
+			-- fast move off a flight (Super-speed's run, wall runs, rides, dashes, swings) widens and pulls back too
+			local mv = MoveController.velocity
+			local cruise = MoveController.config().flight.cruise
+			local viewK, viewPull = CinemaPlan.speedView(
+				Config,
+				mode,
+				mv.Magnitude,
+				Vector3.new(mv.X, 0, mv.Z).Magnitude,
+				cruise,
+				MoveController.boosting,
+				leapGlow > 0,
+				CameraController.motion.push
+			)
+			local target = F.base * viewK
 			local sp = MoveController.swingPose
 			local swingK = if sp.state ~= "none"
 				then math.clamp(sp.speed, 0, 1) * CameraController.motion.push
@@ -421,8 +425,7 @@ function CameraController.init()
 			local wantBank = 0
 			if mode == "fly" and lastYaw and dt > 0 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local d = (yawNow - lastYaw + math.pi) % (2 * math.pi) - math.pi
-				local speedK =
-					math.clamp(MoveController.velocity.Magnitude / Config.Move.flight.cruise, 0, 1.5)
+				local speedK = math.clamp(MoveController.velocity.Magnitude / cruise, 0, 1.5)
 				wantBank = math.clamp(d / dt / 3, -1, 1) * CC.bank.max * speedK * CameraController.motion.lean
 			end
 			lastYaw = yawNow
@@ -450,20 +453,13 @@ function CameraController.init()
 			then
 				local k = CC.rumble.amount
 					* CameraController.motion.shake
-					* math.clamp(MoveController.velocity.Magnitude / Config.Move.flight.cruise, 0, 2)
+					* math.clamp(MoveController.velocity.Magnitude / cruise, 0, 2)
 				cam.CFrame *= CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0)
 			end
 			-- the swing's pull-back: eased, and never through a wall behind the camera
-			-- (2026-11-23, cinematic movement) flying faster than cruise pulls the camera back too (CC.flyPull studs)
-			local flyK = if mode == "fly"
-				then math.clamp(
-					(MoveController.velocity.Magnitude - Config.Move.flight.cruise)
-						/ Config.Move.flight.cruise,
-					0,
-					1
-				) * CameraController.motion.push
-				else 0
-			swingPull += (math.max(SWING.pull * swingK, CC.flyPull * flyK) - swingPull) * math.min(1, dt * 3)
+			-- (2026-11-23, cinematic movement) flying faster than cruise pulls the camera back too (CC.flyPull studs);
+			-- (polish pass 26) and any fast move off a flight (CinemaPlan.speedView's pull)
+			swingPull += (math.max(SWING.pull * swingK, viewPull) - swingPull) * math.min(1, dt * 3)
 			if swingPull > 0.05 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local back = -cam.CFrame.LookVector * swingPull
 				pullFilter(player.Character :: Instance)

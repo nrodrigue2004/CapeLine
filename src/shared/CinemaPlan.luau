@@ -420,4 +420,45 @@ function CinemaPlan.cutInShot(config: any, scale: number?): (number, number, num
 	return C.dist * s, C.side * s, C.height * s
 end
 
+-- (polish pass 26) the follow camera's speed feel for a move: the FOV multiplier (on Fx.fov.base) and the studs it
+-- pulls back. A boost, a leap or a fall and a flight widen as before (a flight past `cruise`, the hero's own trained
+-- cruise, widens more and pulls back: Cinema.camera speedFov and flyPull); off a flight any flat speed past runFov.from
+-- widens and pulls back too (Super-speed's run, wall runs, rides, dashes, swings, big leaps), up to runFov.full. push:
+-- Camera motion's scale (Off: none of the speed feel, as before)
+function CinemaPlan.speedView(
+	config: any,
+	mode: string,
+	speed: number,
+	flat: number,
+	cruise: number,
+	boosting: boolean,
+	leaping: boolean,
+	push: number
+): (number, number)
+	local F = config.Fx.fov
+	local CC = config.Cinema.camera
+	local c = math.max(cruise, 1)
+	local mult, pull = 1, 0
+	if boosting then
+		mult = F.boost
+	elseif mode == "air" or mode == "glide" or leaping then
+		mult = F.leap
+	elseif mode == "fly" then
+		mult = (1 + (F.leap - 1) * math.clamp(speed / c, 0, 1))
+			* (1 + CC.speedFov * math.clamp((speed - c) / c, 0, 1) * push)
+	end
+	if mode == "fly" then
+		pull = CC.flyPull * math.clamp((speed - c) / c, 0, 1) * push
+	end
+	local R = CC.runFov
+	if R and mode ~= "fly" then
+		local k = math.clamp((flat - R.from) / math.max(R.full - R.from, 1), 0, 1) * push
+		if k > 0 then
+			mult = math.max(mult, 1 + R.fov * k)
+			pull = math.max(pull, R.pull * k)
+		end
+	end
+	return mult, pull
+end
+
 return CinemaPlan
