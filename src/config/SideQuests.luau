@@ -15263,7 +15263,7 @@ return {
 			site = "ZoneStarlight",
 			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
 			villain = { name = "THE CRITIC", title = "TWO THUMBS DOWN" },
-			reward = { share = 3, title = "Showstopper" },
+			reward = { share = 3, title = "Reel Hero" },
 			blurb = {
 				hero = "Old Town's last cinema found a lost classic film, and every screening goes wrong.",
 				villain = "Old Town's last cinema owns the only copy of a lost film. Collectors would pay plenty.",
