@@ -200,7 +200,7 @@ function EconomySim.run(
 	opts: { [string]: any }?
 ): Result
 	local S = Config.Economy.sim
-	local o = opts or {}
+	local o: { [string]: any } = opts or {}
 	local rng = Rng.new(seed)
 	local spent = { ranks = 0, hq = 0, styles = 0 }
 	local levels, earned = {}, {}
