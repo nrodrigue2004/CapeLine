@@ -84,7 +84,10 @@ return {
 	pocketMinutes = { 4, 15 },
 	finale = {
 		reach = 150, -- studs from the finale that show the name card
-		hpMult = { 2, 14 }, -- the boss-lite's health multiplier (a mission boss is 8)
+		-- the boss-lite's health multiplier (a mission boss is 8). 2026-11-26 (Lane B, after the missions lane's pass 23):
+		-- up to 70, so every finale lasts about 25 s for a typical hero alone at its chain's level; the light
+		-- Interceptor (140 HP) needs about 50 to 68 for that, the Captain and Grappler 10 to 21
+		hpMult = { 2, 70 },
 		enemies = {
 			"NullSentinel",
 			"Captain",
@@ -869,6 +872,26 @@ return {
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground", "ZoneApiary" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Downtown chain): the parade barn, a low Downtown block
+		-- south-west of the plaza where Ramon's crew builds the floats and keeps the giant balloons (the same
+		-- block in the old and grown Downtown). Its id (the parade yard) sorts after every older site, so no older pick moves.
+		ZoneYardParade = {
+			name = "THE PARADE BARN",
+			district = "Downtown",
+			near = { -120, -150 },
+			height = { 14, 140 },
+			away = { plaza = 200, row = 150, door = 180, open = 80, site = 200 },
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Old Town's sixth district chain): the Little Yew Theatre, Otto's
+		-- tiny puppet theatre on a west Old Town block under the old yew tree. Old Town is full at 200 apart, so 120
+		-- like the bakery (its own building still). Its id sorts after every older site, so no older pick moves.
+		ZoneYewTheatre = {
+			name = "THE LITTLE YEW THEATRE",
+			district = "OldTown",
+			near = { -300, 100 }, -- the west side, 250 clear of Vintage Curios, 150 from the cinema and the market
+			height = { 16, 60 },
+			away = { pad = 60, door = 120, site = 120 },
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -2457,6 +2480,76 @@ return {
 					hat = "Top Hat",
 					beard = "Villain Moustache", -- a Roblox catalog beard
 					visage = "Slickfang", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Big Parade's finale (Lane B, 2026-11-26): Count Confetti, the party planner, in a sequinned violet tail
+		-- coat spattered with confetti dots, a gold party-popper crest and a giant gift box bow on the back. Over
+		-- the Captain's frame (he runs his crew), on the Light path.
+		Confetti = {
+			name = "Count Confetti",
+			title = "The Party Planner",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 120, 200 },
+				eye = { 255, 230, 90 },
+				suit = { 120, 70, 200 },
+				trim = { 240, 200, 70 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 12, -- violet
+				colors = { 12, 4, 14 }, -- violet, gold, pink
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Know-It-All Grin", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Puppet Show's finale (Lane B, 2026-11-26): Madame Marionette, the toy tycoon, in a plum velvet gown
+		-- coat with gold cross-bar epaulettes, silver strings trailing from her gloves and a jointed wooden mask.
+		-- Over the Interceptor's frame (quick, darting, like a puppet on strings), on the Mind path.
+		Marionette = {
+			name = "Madame Marionette",
+			title = "The String Puller",
+			creature = false,
+			robot = true,
+			path = "Mind",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 120, 150 },
+				eye = { 230, 200, 255 },
+				suit = { 110, 40, 90 },
+				trim = { 230, 190, 80 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 15, 4, 19 }, -- plum, gold, silver
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4785,6 +4878,77 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Blonde Action Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ramon = {
+			name = "RAMON THE PARADE MARSHAL",
+			anchor = "site",
+			site = "ZoneYardParade",
+			color = { 240, 80, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The parade needs a real hero. Come back when Downtown knows your name!",
+				villain = "Nothing here for you yet. Come back when Downtown has heard of you.",
+			},
+			portrait = {
+				bg = { 100, 30, 40 },
+				skin = { 198, 140, 100 },
+				hair = { 30, 25, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 4,
+				hair = 22, -- black
+				colors = { 1, 4, 18 }, -- red, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Black Short Parted Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Otto = {
+			name = "OTTO THE PUPPETEER",
+			anchor = "site",
+			site = "ZoneYewTheatre",
+			color = { 120, 170, 80 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The show needs a real hero. Come back when Old Town knows your name!",
+				villain = "Nothing here for you yet. Come back when Old Town has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 70, 40 },
+				skin = { 240, 200, 170 },
+				hair = { 235, 235, 235 },
+				shape = "ring",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hairless = true,
+				hair = 18, -- white (the moustache)
+				colors = { 7, 16, 5 }, -- green, brown, cream
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					beard = "Gentleman's White Moustache", -- a Roblox catalog beard
+					visage = "Happy D", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -10062,7 +10226,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Harbourmaster",
-						hpMult = 3,
+						hpMult = 12,
 						adds = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
 						range = { 60, 140 },
 						text = "Stop the Harbourmaster. Open the gates, Pier Nine!",
@@ -10233,7 +10397,7 @@ return {
 					hero = {
 						kind = "finale",
 						enemy = "Captain",
-						hpMult = 5,
+						hpMult = 10,
 						adds = { { "SparkDrone", 2 } },
 						range = { 40, 120 },
 						text = "Beat Captain Squall and free the wind",
@@ -10459,7 +10623,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Architect",
-						hpMult = 3,
+						hpMult = 12,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
 						text = "Stop the Architect. The truth, not the tower!",
@@ -10678,7 +10842,7 @@ return {
 						kind = "finale",
 						enemy = "NullSentinel",
 						dress = "Primrose",
-						hpMult = 3,
+						hpMult = 6,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
 						text = "Stop the President. Maple Close is free!",
@@ -10897,7 +11061,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Beachcomber",
-						hpMult = 3,
+						hpMult = 21,
 						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
 						range = { 60, 140 },
 						text = "Stop the Beachcomber. Let the sea come home!",
@@ -11115,7 +11279,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Thrapp",
-						hpMult = 3,
+						hpMult = 50,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
 						text = "Stop the Seed Baron. The seed comes home!",
@@ -11334,7 +11498,7 @@ return {
 						kind = "finale",
 						enemy = "NullSentinel",
 						dress = "Conductor",
-						hpMult = 3,
+						hpMult = 6,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
 						text = "Stop the Conductor. End of the line!",
@@ -11559,7 +11723,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Surveyor",
-						hpMult = 3,
+						hpMult = 19,
 						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Surveyor before she brings the quarry down",
@@ -11776,7 +11940,7 @@ return {
 						kind = "finale",
 						enemy = "Anchor",
 						dress = "SalvageKing",
-						hpMult = 3,
+						hpMult = 8,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
 						text = "Stop the Salvage King. That's a wrap!",
@@ -12003,7 +12167,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Crasher",
-						hpMult = 3,
+						hpMult = 47,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Bring the Crasher down over the Exchange",
@@ -12227,7 +12391,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Fogmaker",
-						hpMult = 3,
+						hpMult = 13,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Fogmaker before another ship runs aground",
@@ -12452,7 +12616,7 @@ return {
 						kind = "finale",
 						enemy = "NullSentinel",
 						dress = "Confectioner",
-						hpMult = 3,
+						hpMult = 8,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Confectioner before she freezes Old Town solid",
@@ -12676,7 +12840,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Static",
-						hpMult = 3,
+						hpMult = 16,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Static before he jams the whole city",
@@ -12900,7 +13064,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "KennelKing",
-						hpMult = 3,
+						hpMult = 14,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Kennel King before he steals every pet in town",
@@ -13124,7 +13288,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "GullKing",
-						hpMult = 3,
+						hpMult = 62,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Gull King before his flock takes the coast",
@@ -13348,7 +13512,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Saucerman",
-						hpMult = 3,
+						hpMult = 50,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Saucerman before he scares off the valley",
@@ -13572,7 +13736,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "FossilQueen",
-						hpMult = 3,
+						hpMult = 19,
 						adds = { { "BruteBot", 2 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Fossil Queen before she digs up the T-rex",
@@ -13789,7 +13953,7 @@ return {
 						kind = "finale",
 						enemy = "Anchor",
 						dress = "Angler",
-						hpMult = 3,
+						hpMult = 9,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
 						text = "Stop the Angler before he strips the reef bare",
@@ -14012,7 +14176,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Forger",
-						hpMult = 3,
+						hpMult = 15,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Forger before she paints over the city",
@@ -14236,7 +14400,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Postmaster",
-						hpMult = 3,
+						hpMult = 50,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Postmaster before he robs Old Town",
@@ -14460,7 +14624,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Firebug",
-						hpMult = 3,
+						hpMult = 13,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Firebug before Downtown goes up in smoke",
@@ -14684,7 +14848,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "SkyBaron",
-						hpMult = 3,
+						hpMult = 54,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Sky Baron before the festival",
@@ -14908,7 +15072,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Goldtooth",
-						hpMult = 3,
+						hpMult = 19,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Captain Goldtooth before he digs up the cove",
@@ -15132,7 +15296,7 @@ return {
 						kind = "finale",
 						enemy = "NullSentinel",
 						dress = "Oriel",
-						hpMult = 3,
+						hpMult = 10,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Madame Oriel before the fair's last night",
@@ -15356,7 +15520,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "HollowGhost",
-						hpMult = 3,
+						hpMult = 15,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Unmask the Hollow Ghost for good",
@@ -15580,7 +15744,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Facet",
-						hpMult = 3,
+						hpMult = 58,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Lady Facet and save the vein",
@@ -15803,7 +15967,7 @@ return {
 						kind = "finale",
 						enemy = "Anchor",
 						dress = "Barnacle",
-						hpMult = 3,
+						hpMult = 9,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
 						text = "Stop the Barnacle Baron and free the bay",
@@ -16027,7 +16191,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Critic",
-						hpMult = 3,
+						hpMult = 15,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop the Critic and save the show",
@@ -16250,7 +16414,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Gritt",
-						hpMult = 3,
+						hpMult = 21,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Sir Sandford Gritt for good",
@@ -16473,7 +16637,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Buzz",
-						hpMult = 3,
+						hpMult = 62,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Baroness Buzz and free the bees",
@@ -16696,7 +16860,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Dazzle",
-						hpMult = 3,
+						hpMult = 14,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Doctor Dazzle and give the kids credit",
@@ -16920,7 +17084,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Meteor",
-						hpMult = 3,
+						hpMult = 54,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Mister Meteor and clear the sky",
@@ -17143,7 +17307,7 @@ return {
 						kind = "finale",
 						enemy = "Captain",
 						dress = "Volume",
-						hpMult = 3,
+						hpMult = 18,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Maxx Volume and save the show",
@@ -17366,7 +17530,7 @@ return {
 						kind = "finale",
 						enemy = "Anchor",
 						dress = "Dredge",
-						hpMult = 3,
+						hpMult = 9,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
 						text = "Stop Admiral Dredge and save the kelp",
@@ -17589,7 +17753,7 @@ return {
 						kind = "finale",
 						enemy = "Interceptor",
 						dress = "Undertow",
-						hpMult = 3,
+						hpMult = 68,
 						adds = { { "SneakBot", 3 }, { "SparkDrone", 1 } },
 						range = { 40, 120 },
 						text = "Stop Duke Undertow and save the colony",
@@ -17812,7 +17976,7 @@ return {
 						kind = "finale",
 						enemy = "Grappler",
 						dress = "Husk",
-						hpMult = 3,
+						hpMult = 20,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
 						text = "Stop Baron Von Husk and save the maze",
@@ -17825,6 +17989,455 @@ return {
 							who = "husk",
 							hero = "You want a scare? I'll give you a scare! Welcome to the real haunted maze!",
 							villain = "My cash, my plans, my season! Nobody robs the Baron and walks out of this maze!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Downtown chain): The Big Parade. Ramon marshals the city's
+		-- yearly parade down Downtown's main street, and this year everything goes wrong: balloons break loose,
+		-- floats roll off on their own and the marching band's drums burst. The twist lands at step 4: it is
+		-- Count Confetti, the party planner who lost the parade contract to Ramon's crew, wrecking it so the city
+		-- hires him next year. The Vigil save the crowd and keep the parade rolling; the Dread Syndicate rob his
+		-- party warehouse and sell his secret float designs. Both face Count Confetti on the parade route.
+		{
+			id = "BigParade",
+			bit = 64,
+			name = "The Big Parade",
+			layer = "district",
+			district = "Downtown",
+			giver = "Ramon",
+			site = "ZoneYardParade",
+			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			villain = { name = "COUNT CONFETTI", title = "THE PARTY PLANNER" },
+			reward = { share = 3, title = "Grand Marshal" },
+			blurb = {
+				hero = "Balloons break loose and floats roll off alone: someone is wrecking the city's big parade.",
+				villain = "The city's parade keeps falling apart, and a party planner wants next year's contract.",
+			},
+			lines = {
+				offer = {
+					hero = "Forty years this parade has rolled down Main Street. This year it's falling apart. Help?",
+					villain = "Somebody wants my parade to flop so badly he's paying robots to do it. Want to see who?",
+				},
+				resume = {
+					hero = "The floats are still rolling. Let's go.",
+					villain = "The wrecking crew's back on the route. Let's go.",
+				},
+				done = {
+					hero = "Hear that crowd? The parade made it all the way! You're riding the lead float next year.",
+					villain = "His warehouse is empty and his designs are sold. Now stay off my parade route, okay?",
+				},
+			},
+			steps = {
+				-- 1. Ramon at the parade barn
+				{
+					hero = { kind = "talk", text = "Meet Ramon at the parade barn" },
+					villain = { kind = "talk", text = "Get Ramon's tip at the parade barn" },
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "Ramon",
+							hero = "Ropes cut clean, brakes loosened, drumskins slashed. Somebody wants this parade to fail.",
+							villain = "Every accident happens right in front of the TV cameras. That's not luck. That's a plan.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are cutting the balloon ropes right now! Scrap them before the balloons fly off!",
+							villain = "Their robots dropped tool cases behind the floats. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The rope cutters / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots cutting the balloon ropes",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three tool cases behind the floats",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							text = "Snip! A parade without balloons is just a very long walk!",
+						},
+					},
+				},
+				-- 3. The runaway float / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a float rider off the runaway float",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the job sheet",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "Ramon",
+							hero = "The dragon float's brakes are gone and Lucia is still on top of it! Get her off!",
+							villain = "That bot carries the wrecking crew's job sheet. Catch it and we'll see who's paying.",
+						},
+					},
+				},
+				-- 4. The twist: Count Confetti
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three rigged balloon anchors",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the job sheet to a rival party firm",
+					},
+					at = "ZoneYardParade",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The anchors are stamped Confetti Parties! Count Confetti lost the contract to Ramon!",
+							villain = "The sheet's signed Count Confetti! He lost the parade contract and wants it back!",
+						},
+						{
+							who = "Ramon",
+							hero = "He'd ruin the whole city's parade over a contract? Then we roll it right past his window.",
+							villain = "Confetti! Then his party warehouse is packed with deposits. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the crowd / hold the float roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the crowd while the band marches by",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits his warehouse",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							hero = "The band's still playing? Robots, burst every drum on Main Street!",
+							villain = "My warehouse! My deposits! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The streamer cannons / the float designs
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the robots aiming streamer cannons",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three secret float designs",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "patch",
+							hero = "Streamer cannons aimed at the crowd! Harmless, but the stampede won't be. Scrap them!",
+							villain = "His float designs for next year, three rolls, hidden along the route. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the city papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival party firm",
+					},
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will print it. But Confetti's on the parade route himself, and he's furious.",
+							villain = "The firm paid. Confetti's on the parade route himself, and he wants his designs back.",
+						},
+					},
+				},
+				-- 8. The finale: Count Confetti on the route
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Confetti",
+						hpMult = 11,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Count Confetti and save the parade",
+						villainText = "Topple Count Confetti and keep his deposits",
+					},
+					villain = "same",
+					at = "ZoneYardParade",
+					lines = {
+						{
+							who = "confetti",
+							hero = "That parade was MINE! If I can't throw it, nobody can! Let's get this party started!",
+							villain = "My deposits, my designs, my contract! This party's over, and so are you!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: Old Town's sixth district chain): The Puppet Show. Otto has carved
+		-- every puppet in the Little Yew Theatre by hand for fifty years, and now they walk off the shelves at
+		-- night while robot "puppets" scare the children out of his shows. The twist lands at step 4: it is
+		-- Madame Marionette, the toy tycoon Otto refused to sell his puppets to, copying them as robot toys and
+		-- emptying his seats so the theatre closes and she can buy it. The Vigil bring the puppets home and save
+		-- the show; the Dread Syndicate rob her toy factory and sell her robot toy plans. Both face Madame
+		-- Marionette on the theatre's roof.
+		{
+			id = "PuppetShow",
+			bit = 65,
+			name = "The Puppet Show",
+			layer = "district",
+			district = "OldTown",
+			giver = "Otto",
+			site = "ZoneYewTheatre",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission
+			villain = { name = "MADAME MARIONETTE", title = "THE STRING PULLER" },
+			reward = { share = 3, title = "Puppet Master" },
+			blurb = {
+				hero = "Otto's hand-carved puppets walk off at night, and robots scare the kids out of his shows.",
+				villain = "A toy tycoon wants Otto's little theatre so badly she haunts it. Her factory's unguarded.",
+			},
+			lines = {
+				offer = {
+					hero = "Fifty years I've carved these puppets. Now they're walking out the door on their own. Help me?",
+					villain = "Someone is copying my puppets and haunting my theatre. I bet she's rich. Interested?",
+				},
+				resume = {
+					hero = "The curtain's still up. Let's go.",
+					villain = "Her robots are back in my stalls. Let's go.",
+				},
+				done = {
+					hero = "Every puppet home, every seat full! Take a bow, hero. The front row is yours forever.",
+					villain = "Her factory's empty and her plans are sold. Now keep your boots off my stage, please.",
+				},
+			},
+			steps = {
+				-- 1. Otto at the theatre
+				{
+					hero = { kind = "talk", text = "Meet Otto at the Little Yew Theatre" },
+					villain = { kind = "talk", text = "Get Otto's tip at the Little Yew Theatre" },
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "Otto",
+							hero = "Three puppets gone this week, and something with glowing eyes hides behind my curtain.",
+							villain = "My puppets keep turning up in a toy shop window, made of metal. Somebody's copying them.",
+						},
+						{
+							who = "patch",
+							hero = "Robots dressed as puppets are scaring the matinee crowd! Scrap them before the kids run!",
+							villain = "Their robots left scanner cases backstage. Grab them before they come back for them!",
+						},
+					},
+				},
+				-- 2. The fake puppets / the scanners
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						text = "Scrap the robots dressed as puppets",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three scanner cases backstage",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							text = "Dance, my little ones! Every child in Old Town should fear the puppet show!",
+						},
+					},
+				},
+				-- 3. The puppet van / the courier
+				{
+					hero = {
+						kind = "escort",
+						goal = 150,
+						speed = 9,
+						near = 40,
+						text = "Get Otto's puppet show van to the square",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the scans",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "Otto",
+							hero = "If the theatre's haunted, we take the show to the kids! Keep the van safe on the way.",
+							villain = "That bot carries the scans of my puppets. Catch it and we'll see where it's going.",
+						},
+					},
+				},
+				-- 4. The twist: Madame Marionette
+				{
+					hero = {
+						kind = "find",
+						range = { 100, 250 },
+						witness = true,
+						text = "Find Mister Twig, Otto's stolen puppet",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the scans to a rival toy maker",
+					},
+					at = "ZoneYewTheatre",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The puppet was in a crate stamped Marionette Toys! Otto turned her down last spring!",
+							villain = "The rival says the scans came from Marionette Toys! Otto wouldn't sell to her!",
+						},
+						{
+							who = "Otto",
+							hero = "She'd scare children to close my theatre? Then we'll give them the best show of their lives.",
+							villain = "Madame Marionette! Then her toy factory is stacked with robot toys. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the show / hold the roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the stage while Otto puts on the show",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew hits her factory",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							hero = "The children are laughing? Robots, bring the curtain down on all of them!",
+							villain = "My factory! My robot toys! Somebody cut those thieves' strings!",
+						},
+					},
+				},
+				-- 6. The string drones / the plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the drones tangling the crowd in wire",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab her three robot toy plans",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "patch",
+							hero = "Drones are dropping wire nets over the crowd! Scrap them before anyone gets tangled!",
+							villain = "Her plans for a whole robot toy line, three rolls, hidden around the block. Grab them.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the crate stamp to the city papers",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to the rival toy maker",
+					},
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The papers will run it. But Marionette's on the theatre roof herself, pulling every string.",
+							villain = "The toy maker paid. Marionette's on the theatre roof herself, and she wants her plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Madame Marionette on the roof
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Marionette",
+						hpMult = 50,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Madame Marionette and save the show",
+						villainText = "Topple Madame Marionette and keep her plans",
+					},
+					villain = "same",
+					at = "ZoneYewTheatre",
+					lines = {
+						{
+							who = "marionette",
+							hero = "That theatre should be MINE! Every puppet, every seat! Now dance for me, hero!",
+							villain = "My plans, my factory, my theatre! I'll tie you up in your own strings!",
 						},
 					},
 				},

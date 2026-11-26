@@ -514,6 +514,21 @@ return function(T: any)
 		check(n >= 20, "the finales checked (" .. n .. ")")
 	end)
 
+	-- (2026-11-26, Lane B: pass 23 found about 34 district finales falling in 1 to 7 s; each hpMult is now set for
+	-- about 25 s, so a finale is a fight, never a one-hit pop)
+	test("Polish pass 23 #5b: no side quest finale falls in under 15 s at its chain's level", function()
+		local n = 0
+		for _, f in finales() do
+			n += 1
+			local t = finaleTime(Config, f, f.level)
+			check(
+				t >= 15,
+				string.format("%s's %s at level %d: %.1f s (x%g)", f.chain, f.enemy, f.level, t, f.hpMult)
+			)
+		end
+		check(n >= 60, "the finales checked (" .. n .. ")")
+	end)
+
 	test(
 		"Polish pass 23 #6: a new hero beside an event's robots beats them as robots a few levels up",
 		function()

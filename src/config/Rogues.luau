@@ -604,6 +604,20 @@ return {
 			phase = 1,
 			blurb = "A fright farm owner whose robot scarecrows chase families out of a corn maze.",
 		},
+		{
+			id = "Confetti",
+			bit = 132,
+			chain = "BigParade",
+			phase = 1,
+			blurb = "A party planner who wrecks the city's parade to win back its contract.",
+		},
+		{
+			id = "Marionette",
+			bit = 133,
+			chain = "PuppetShow",
+			phase = 1,
+			blurb = "A toy tycoon who haunts a puppet theatre so she can buy it and copy its puppets.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -780,6 +794,8 @@ return {
 			Dredge = 130024453130190,
 			Undertow = 93317653065169,
 			Husk = 102783185330732,
+			Confetti = 115216650561130,
+			Marionette = 108110537466547,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
