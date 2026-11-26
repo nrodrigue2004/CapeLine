@@ -669,7 +669,10 @@ def render_page(page, people):
                 face, outfit = person["face"], "people/" + person["name"]
             pc = (page.get("look") or {}).get("pieces") or {}
             hatted = pc.get("hat") in ("Top Hat", "Wide Brim", "Ball Cap") or pc.get("hair") == "Buzz Cut"
-            clothed.figure((0, 0, 0), 0, skin, hair, face=face, outfit=outfit, layered=True, hair_on=not hatted)
+            # a bald villain (look.hairless, 2026-11-26) shows a bare head, not the default hair cap
+            bald = bool((page.get("look") or {}).get("hairless"))
+            clothed.figure((0, 0, 0), 0, skin, hair, face=face, outfit=outfit, layered=True,
+                           hair_on=not (hatted or bald))
             pieces(page, skin, hair)
             if page.get("body", {}).get("riot") and pid == "Bulwark":
                 robot_gear({"riot": True}, tuple(page["rgb"][0]), tuple(page["rgb"][1]), (255, 240, 80))

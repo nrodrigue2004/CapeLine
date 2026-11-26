@@ -4074,7 +4074,7 @@ PREVIEW = {
     "Luna": (K[2], (235, 205, 110), "Hero"), "Meteor": (K[1], (110, 70, 40), "Sharp"),
     "Jojo": (K[3], (190, 40, 50), "Hero"), "Volume": (K[2], (120, 80, 220), "Sharp"),
     "Isla": (K[5], (30, 25, 25), "Hero"), "Dredge": (K[3], (30, 30, 34), "Sharp"),
-    "Remy": (K[2], (120, 75, 45), "Hero"), "Undertow": (K[2], (250, 240, 150), "Sharp"),
+    "Remy": (K[2], (120, 75, 45), "Hero"), "Undertow": (K[2], (30, 30, 34), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]

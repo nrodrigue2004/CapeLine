@@ -11802,6 +11802,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        60,
+        90
+      ],
+      "color": [
+        60,
+        200,
+        255
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317793,
+        "image": 7317606,
+        "name": "Good Intentioned"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "undertow",
+      "look": {
+        "build": 2,
+        "colors": [
+          18,
+          9,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Good Intentioned"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "DUKE UNDERTOW",
+      "people": "Undertow",
+      "rgb": [
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        70,
+        100
+      ],
+      "color": [
+        90,
+        170,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 25321961,
+        "image": 25321744,
+        "name": "Friendly Grin"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "Remy",
+      "look": {
+        "build": 1,
+        "colors": [
+          9,
+          18,
+          3
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "suit": "Plain Tee",
+          "visage": "Friendly Grin"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "REMY OF THE SEAL RESCUE",
+      "people": "Remy",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          140,
+          40
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12497,6 +12638,16 @@
       "key": "dredge",
       "name": "ADMIRAL DREDGE",
       "title": "THE TRAWLER KING"
+    },
+    {
+      "color": [
+        60,
+        200,
+        255
+      ],
+      "key": "undertow",
+      "name": "DUKE UNDERTOW",
+      "title": "THE RESORT TYCOON"
     }
   ]
 }

@@ -847,6 +847,17 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Coast chain): Seal Rock Pier, the south-east shore's pier
+		-- by the rocks where the seal colony hauls out, with Remy's little seal rescue at its root. Far from the
+		-- other five piers.
+		ZoneSealRock = {
+			name = "SEAL ROCK PIER",
+			district = "Coast",
+			shore = "pier",
+			near = { 2350, 1500 }, -- the south-east shore, far from the other five piers
+			rings = { 16, 16 },
+			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2362,6 +2373,41 @@ return {
 					feet = "Armored Boots",
 					beard = "Captain's Beard Black", -- a Roblox catalog beard
 					visage = "Take Over the World", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Seal Rescue's finale (Lane B, 2026-11-26): Duke Undertow, the resort tycoon, in a white linen blazer over
+		-- a loud wave-print shirt, gold sunglasses and a gold wave crest on the back. Over the Interceptor's frame
+		-- (he likes to strike fast and be gone), on the Tide path.
+		Undertow = {
+			name = "Duke Undertow",
+			title = "The Resort Tycoon",
+			creature = false,
+			robot = true,
+			path = "Tide",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 200, 210 },
+				eye = { 60, 200, 255 },
+				suit = { 235, 235, 225 },
+				trim = { 230, 190, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 22, -- black
+				colors = { 18, 9, 4 }, -- white, sky, gold
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Good Intentioned", -- Roblox catalog face
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4620,6 +4666,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Happy Wink", -- Roblox catalog face
 					hair = "Goddess Box Braids", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Remy = {
+			name = "REMY OF THE SEAL RESCUE",
+			anchor = "site",
+			site = "ZoneSealRock",
+			color = { 90, 170, 230 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The seals need a real hero. Come back when the coast knows your name!",
+				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
+			},
+			portrait = {
+				bg = { 30, 70, 100 },
+				skin = { 225, 185, 160 },
+				hair = { 120, 75, 45 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 3,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 9, 18, 3 }, -- sky, white, orange
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Friendly Grin", -- Roblox catalog face
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -17214,6 +17295,229 @@ return {
 							who = "dredge",
 							hero = "Weeds and otters! You'd sink a whole fleet for weeds and otters? Then sink with it!",
 							villain = "My charts, my catch, my fleet! Nobody robs the Admiral and swims home!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Coast chain): The Seal Rescue. Remy runs a little seal
+		-- rescue at Seal Rock Pier. Every week more pups wash up lost and scared, and the colony is leaving its
+		-- beach. The twist lands at step 4: noise buoys and robot "sharks" are scaring the seals off on purpose,
+		-- planted by Duke Undertow, the resort tycoon, because a protected seal beach is the one thing blocking his
+		-- new wave-pool resort. The Vigil save the pups and bring the colony home; the Dread Syndicate rob his
+		-- sales office and sell his resort plans. Both face Duke Undertow on the pier.
+		{
+			id = "SealRescue",
+			bit = 62,
+			name = "The Seal Rescue",
+			layer = "district",
+			district = "Coast",
+			giver = "Remy",
+			site = "ZoneSealRock",
+			unlock = { story = 2, level = 20 }, -- after Act 1's Safehouse, at the coast's level floor
+			villain = { name = "DUKE UNDERTOW", title = "THE RESORT TYCOON" },
+			reward = { share = 3, title = "Seal Guardian" },
+			blurb = {
+				hero = "Lost seal pups keep washing up at Seal Rock, and the whole colony is leaving its beach.",
+				villain = "The seals are leaving Seal Rock, and a resort tycoon is buying the beach. Lucky him.",
+			},
+			lines = {
+				offer = {
+					hero = "Six pups this week, all lost and scared, and the colony's leaving. Help me find out why?",
+					villain = "Seals don't just leave a beach they've had for a hundred years. Somebody's paying. Want in?",
+				},
+				resume = {
+					hero = "The pups still need us. Let's go.",
+					villain = "The noise is back on the rocks. Let's go.",
+				},
+				done = {
+					hero = "Look at them, all back on the rocks! Every pup on this coast owes you one, and so do I.",
+					villain = "His plans are sold and his resort is sunk. Now stay away from my seals, deal?",
+				},
+			},
+			steps = {
+				-- 1. Remy at the pier
+				{
+					hero = { kind = "talk", text = "Meet Remy at Seal Rock Pier" },
+					villain = { kind = "talk", text = "Get Remy's tip at Seal Rock Pier" },
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "Remy",
+							hero = "Something hums out in the water every night, and by morning the rocks are empty.",
+							villain = "The humming starts at dusk and stops at dawn, right on the hour. Nature doesn't keep office hours.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are chasing the seals off the rocks right now! Scrap them before the pups scatter!",
+							villain = "Their robots left tool cases on the rocks. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The seal chasers / the cases
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 3 }, { "SparkDrone", 2 } },
+						text = "Scrap the robots chasing the seals",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three tool cases off the rocks",
+					},
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "undertow",
+							text = "Off the beach, all of you! This sand is worth a fortune, and it's mine!",
+						},
+					},
+				},
+				-- 3. The stranded volunteer / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a volunteer off the rocks before the tide",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the work orders",
+					},
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "Remy",
+							hero = "Dina went out after a pup and the tide's cut her off on the far rocks! Get her back!",
+							villain = "That bot carries the work orders for the whole job. Catch it and we'll see who's paying.",
+						},
+					},
+				},
+				-- 4. The twist: Duke Undertow
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three noise buoys off the rocks",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the work orders to a rival builder",
+					},
+					at = "ZoneSealRock",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The noise buoys are stamped Undertow Resorts! He's scaring the seals off so he can build!",
+							villain = "The orders are signed Duke Undertow! A protected seal beach blocks his wave-pool resort!",
+						},
+						{
+							who = "Remy",
+							hero = "He'd drive a whole colony out of its home for a wave pool? Not while I'm on this pier.",
+							villain = "Undertow! Then his sales office is full of down payments. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the pups / hold the office roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the pups while Remy calls the colony",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the roof while your crew empties his office",
+					},
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "undertow",
+							hero = "Calling them back? Not on my beach! Robots, turn every buoy up full!",
+							villain = "My office! My deposits! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The robot sharks / the plans
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						text = "Scrap the robot sharks circling the rocks",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the three resort plans from his trailers",
+					},
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "patch",
+							hero = "Robot sharks with painted fins, circling the rocks to keep the seals off! Scrap them!",
+							villain = "His resort plans are rolled up in three site trailers along the shore. Grab them all.",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the coast warden",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival builder",
+					},
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The warden's stopped the resort. But Undertow's on Seal Rock Pier himself, and he's furious.",
+							villain = "The builder paid. Undertow's on Seal Rock Pier himself, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Duke Undertow on the pier
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Undertow",
+						hpMult = 3,
+						adds = { { "SneakBot", 3 }, { "SparkDrone", 1 } },
+						range = { 40, 120 },
+						text = "Stop Duke Undertow and save the colony",
+						villainText = "Topple Duke Undertow and keep his deposits",
+					},
+					villain = "same",
+					at = "ZoneSealRock",
+					lines = {
+						{
+							who = "undertow",
+							hero = "A beach for SEALS? Do you know what that sand is worth? Time you learned!",
+							villain = "My deposits, my plans, my resort! You'll be swimming home in pieces!",
 						},
 					},
 				},

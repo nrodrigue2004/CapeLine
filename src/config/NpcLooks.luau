@@ -298,6 +298,8 @@ return {
 		Volume = { clothes = 70835840691757, face = 0 }, -- a studded black leather tour jacket, a pink bolt, a gold VIP pass, a speaker stack on the back
 		Isla = { clothes = 73589026133447, face = 0 }, -- a green wetsuit top, a cream chest panel, a kelp frond, an otter badge, a rope coil and a kelp leaf on the back
 		Dredge = { clothes = 118679695143720, face = 0 }, -- a navy admiral's coat, gold braid and buttons, a net across the chest, a gold anchor on the back
+		Remy = { clothes = 99860516678404, face = 0 }, -- a sky-blue rescue tee, an orange life vest, a seal badge and whistle, a white seal on the back
+		Undertow = { clothes = 100207764944768, face = 0 }, -- a white linen blazer over a wave shirt, gold sunglasses, a gold wave crest on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a
