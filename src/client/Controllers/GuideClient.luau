@@ -135,14 +135,48 @@ end
 
 -- first-30: a level-up's lines waiting for the radio (GuidePlan.powerAt's POWERS line, GuidePlan.boardAt's Contract
 -- Board line), first come first said, each tried every tick until its `till`
-local pending: { { key: string, line: string, till: number } } = {}
+-- (polish pass 25) a line with `cost` waits (past its till) until the hero has that many Credits: move training
+-- that opened before the hero could pay for it (GuidePlan.powerAt's second value)
+-- (polish pass 25) the level-up's mission unlock line waits here too (`lvl`, `from`: the level-up; the mission is
+-- found when the line is said, from the Journal as it is then), and a line's till does not run while the radio is
+-- busy (a mission pocket, its result card, the prologue): nearly every early level-up is paid at a mission's end
+-- inside its pocket, so "Framed is in your Journal" was refused there and lost; the prologue's level 3 came before
+-- its Journal, so "The Safehouse mission is open!" never played; a hero who went straight into the next mission lost
+-- the POWERS line too
+local pending: { { key: string, line: string, till: number, cost: number?, lvl: number?, from: number? } } =
+	{}
+local function credits(): number
+	local c = State.profile.currency
+	return (c.credits or 0) + (c.banked or 0)
+end
+local lastStep = os.clock()
 local function powerStep(now: number)
-	local p = pending[1]
-	if not p then
+	local dt = now - lastStep
+	lastStep = now
+	if busy() then
+		for _, p in pending do
+			p.till += dt
+		end
 		return
 	end
-	if now > p.till or say(p.key, p.line) then
-		table.remove(pending, 1)
+	for i, p in pending do
+		local key, n = p.key, nil
+		if p.line == "unlock" then
+			local st = story()
+			n = st and p.lvl and GuidePlan.unlockAt(Config, st, p.lvl, p.from)
+			if not n then
+				table.remove(pending, i) -- nothing open (or already played): no line
+				return
+			end
+			key = "unlock" .. n
+		end
+		if p.cost and credits() < p.cost then
+			continue
+		end
+		if (not p.cost and now > p.till) or radio.once[key] or say(key, p.line, n) then
+			table.remove(pending, i)
+		end
+		return
 	end
 end
 
@@ -425,6 +459,11 @@ local function sqStep(now: number)
 	if not l then
 		return
 	end
+	-- (polish pass 25) its wait does not run in a mission or the prologue (chains open with the Safehouse's pay)
+	if busy() then
+		l.till += 1
+		return
+	end
 	if now > l.till or radio.once[l.key] or sayText(l.key, l.text) then
 		sqLine = nil
 	end
@@ -442,7 +481,9 @@ function GuideClient.init()
 	WorldClient.Changed:Connect(function(what)
 		if what == "incidents" and next(WorldClient.incidents) ~= nil then
 			say("firstIncident", "firstIncident")
-		elseif what == "boss" and WorldClient.boss.state == 2 then -- a world boss arriving
+		elseif what == "boss" and (WorldClient.boss.state == 2 or WorldClient.boss.state == 3) then
+			-- a world boss arriving, or (polish pass 25) still up: its 5 s landing passed while a new hero was in a
+			-- mission pocket or the radio's gap, and the once-a-session line was never said that session
 			say("firstBoss", "firstBoss")
 		end
 	end)
@@ -463,16 +504,26 @@ function GuideClient.init()
 		if data.id == "levelUp" and s and type(data.level) == "number" then
 			-- (polish pass 9) every level the jump passed (a level up from the rookie boost often skips one)
 			local from = if type(data.from) == "number" then data.from else nil
-			local n = GuidePlan.unlockAt(Config, s, data.level, from)
-			if n then
-				say("unlock" .. n, "unlock", n)
-			end
+			-- (polish pass 25) queued first in line and said once the radio is free (see `pending`)
+			table.insert(pending, 1, {
+				key = "unlock",
+				line = "unlock",
+				lvl = data.level,
+				from = from,
+				till = os.clock() + G.radio.powerWait,
+			})
 			-- first-30: the new power slot or move training, once the radio is free (after the unlock line)
-			local power = GuidePlan.powerAt(Config, data.level, from)
+			local power, later = GuidePlan.powerAt(Config, data.level, from, credits())
 			if power then
 				table.insert(
 					pending,
 					{ key = "power" .. data.level, line = power, till = os.clock() + G.radio.powerWait }
+				)
+			end
+			if later then
+				table.insert(
+					pending,
+					{ key = "powerRank" .. data.level, line = "powerRank", till = 0, cost = later }
 				)
 			end
 			local board = GuidePlan.boardAt(Config, data.level, from)
