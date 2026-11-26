@@ -296,6 +296,8 @@ return {
 		Meteor = { clothes = 82749524512718, face = 0 }, -- a star-spangled navy showman's jacket, orange lapels, a rock on a chain, a meteor on the back
 		Jojo = { clothes = 89215195561359, face = 0 }, -- a black crew tee, an orange CREW band, a pass on a lanyard, an amp on the back
 		Volume = { clothes = 70835840691757, face = 0 }, -- a studded black leather tour jacket, a pink bolt, a gold VIP pass, a speaker stack on the back
+		Isla = { clothes = 73589026133447, face = 0 }, -- a green wetsuit top, a cream chest panel, a kelp frond, an otter badge, a rope coil and a kelp leaf on the back
+		Dredge = { clothes = 118679695143720, face = 0 }, -- a navy admiral's coat, gold braid and buttons, a net across the chest, a gold anchor on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

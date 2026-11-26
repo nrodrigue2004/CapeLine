@@ -1719,6 +1719,34 @@
     220
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Isla",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Dredge",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    30,
+    34
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

@@ -7854,6 +7854,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Kelp Forest: Admiral Dredge (Underwater district chain, 2026-11-26)
+			dredge = {
+				name = "ADMIRAL DREDGE",
+				color = { 90, 130, 230 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 30, 70 },
+					skin = { 200, 150, 115 },
+					hair = { 30, 30, 34 },
+					shape = "short",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9604,6 +9618,7 @@ return {
 			["Fair Scientist"] = 68, -- side quest chain: The Science Fair (Suburbs, 2026-11-26)
 			["Star Watcher"] = 69, -- side quest chain: The Stargazers (Radio Hill, 2026-11-26)
 			["Headliner"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26)
+			["Kelp Keeper"] = 71, -- side quest chain: The Kelp Forest (Underwater, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

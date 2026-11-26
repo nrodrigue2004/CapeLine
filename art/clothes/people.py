@@ -3762,6 +3762,62 @@ def volume():
     return s.im, p.im
 
 
+def isla():
+    """Isla the kelp farmer (The Kelp Forest, 2026-11-26): a green wetsuit top with a cream chest panel, a kelp
+    frond up one side, a sea otter badge, a diving knife sheath on the belt, a coil of rope and a kelp leaf on
+    the back, teal wetsuit trousers and black fins-ready boots."""
+    s, p = T(), T()
+    green, teal, cream = (40, 130, 80), (40, 170, 150), (240, 230, 190)
+    top(s, green)
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx + 40, fy + 10, fx + 88, fy + 60], fill=cream)  # the chest panel
+    s.d.line([(fx + 64, fy), (fx + 64, fy + 60)], fill=DARK, width=2)  # the zip
+    for k in range(5):  # a kelp frond up the left side
+        y = fy + 80 - k * 16
+        s.d.line([(fx + 18, y + 18), (fx + 20, y)], fill=(90, 160, 60), width=3)
+        s.d.ellipse([fx + 20, y, fx + 34, y + 10], fill=(110, 180, 70))
+    s.d.ellipse([fx + 70, fy + 20, fx + 84, fy + 34], fill=(150, 110, 70), outline=DARK)  # the otter badge
+    s.d.ellipse([fx + 73, fy + 22, fx + 77, fy + 26], fill=DARK)
+    s.d.ellipse([fx + 78, fy + 22, fx + 82, fy + 26], fill=DARK)
+    s.d.rectangle([fx + 94, fy + 70, fx + 102, fy + 96], fill=(30, 30, 34))  # the knife sheath
+    bx, by, _, _ = back()
+    s.d.ellipse([bx + 28, by + 14, bx + 62, by + 48], outline=(200, 170, 110), width=5)  # the rope coil
+    s.d.ellipse([bx + 36, by + 22, bx + 54, by + 40], outline=(200, 170, 110), width=3)
+    s.d.polygon([(bx + 84, by + 12), (bx + 104, by + 50), (bx + 86, by + 88), (bx + 70, by + 50)], fill=(110, 180, 70), outline=DARK)  # the kelp leaf
+    s.d.line([(bx + 85, by + 16), (bx + 86, by + 86)], fill=(70, 130, 50), width=2)
+    legs(p, teal, HAND - 8)
+    shoes(p, (30, 30, 34), HAND - 8)
+    return s.im, p.im
+
+
+def dredge():
+    """Admiral Dredge (The Kelp Forest's finale, 2026-11-26): a navy admiral's coat with gold braid on the cuffs
+    and a double row of gold buttons, a fishing net slung across the chest, a gold anchor on the back, navy
+    trousers with a gold stripe and black boots."""
+    s, p = T(), T()
+    navy, gold = (30, 40, 90), (235, 195, 80)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    for row in range(4):  # the double row of buttons
+        for cx in (fx + 48, fx + 80):
+            cy = fy + 20 + row * 20
+            s.d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=gold, outline=DARK)
+    for k in range(8):  # the net across the chest, a diagonal mesh
+        s.d.line([(fx + 4 + k * 12, fy + 4), (fx + 40 + k * 12, fy + 96)], fill=(200, 200, 180), width=1)
+        s.d.line([(fx + 40 + k * 12, fy + 4), (fx + 4 + k * 12, fy + 96)], fill=(200, 200, 180), width=1)
+    s.d.polygon([(fx + 20, fy), (fx + 30, fy), (fx + 44, fy + 30), (fx + 36, fy + 30)], fill=gold)  # the braid
+    s.d.polygon([(fx + 108, fy), (fx + 98, fy), (fx + 84, fy + 30), (fx + 92, fy + 30)], fill=gold)
+    bx, by, _, _ = back()
+    cx = bx + 64  # the gold anchor
+    s.d.ellipse([cx - 8, by + 10, cx + 8, by + 26], outline=gold, width=4)
+    s.d.rectangle([cx - 3, by + 24, cx + 3, by + 80], fill=gold)
+    s.d.rectangle([cx - 20, by + 34, cx + 20, by + 40], fill=gold)
+    s.d.arc([cx - 30, by + 50, cx + 30, by + 90], 20, 160, fill=gold, width=5)
+    legs(p, navy, HAND - 8)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -3841,6 +3897,8 @@ PEOPLE = {
     "Luna": luna, "Meteor": meteor,
     # The Rock Concert (Old Quarry district chain, 2026-11-26): the roadie and Maxx Volume
     "Jojo": jojo, "Volume": volume,
+    # The Kelp Forest (Underwater district chain, 2026-11-26): the kelp farmer and Admiral Dredge
+    "Isla": isla, "Dredge": dredge,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -3954,6 +4012,7 @@ PREVIEW = {
     "Theo": (K[4], (30, 30, 35), "Hero"), "Dazzle": (K[2], (235, 235, 240), "Sharp"),
     "Luna": (K[2], (235, 205, 110), "Hero"), "Meteor": (K[1], (110, 70, 40), "Sharp"),
     "Jojo": (K[3], (190, 40, 50), "Hero"), "Volume": (K[2], (120, 80, 220), "Sharp"),
+    "Isla": (K[5], (30, 25, 25), "Hero"), "Dredge": (K[3], (30, 30, 34), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -3968,7 +4027,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

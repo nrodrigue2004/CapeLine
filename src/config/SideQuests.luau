@@ -834,6 +834,19 @@ return {
 			spot = { -90, -40 }, -- the west floor, clear of the ring, the shed, the dig camp and the crystal vein
 			clear = 10,
 		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Underwater chain): Isla's kelp farm, rows of kelp lines
+		-- on the Coral Shelf's east side, the first site east of the Trench (the same rule as the Reef Station: a
+		-- seabed spot picked from Shared.DeepLayout, so it never moves).
+		ZoneKelpFarm = {
+			name = "ISLA'S KELP FARM",
+			district = "Underwater",
+			deep = "shelf",
+			near = { 800, 2550 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2313,6 +2326,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Beast Mode", -- Roblox catalog face
 					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Kelp Forest's finale (Lane B, 2026-11-26): Admiral Dredge, the trawler king, in a navy admiral's
+		-- coat with gold braid, a net slung over one shoulder and an anchor on the back, a black captain's beard.
+		-- Over the Anchor's frame (he walks the seabed in his diving rig), on the Tide path.
+		Dredge = {
+			name = "Admiral Dredge",
+			title = "The Trawler King",
+			creature = false,
+			robot = true,
+			path = "Tide",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 70, 80, 100 },
+				eye = { 255, 200, 60 },
+				suit = { 30, 40, 90 },
+				trim = { 230, 190, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hairless = true,
+				hair = 22, -- black (the beard)
+				colors = { 11, 4, 18 }, -- navy, gold, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					beard = "Captain's Beard Black", -- a Roblox catalog beard
+					visage = "Take Over the World", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -4536,6 +4585,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Blinky", -- Roblox catalog face
 					hair = "Braided Ponytail Redhead", -- Roblox catalog hair (eyes clear of bangs)
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Isla = {
+			name = "ISLA THE KELP FARMER",
+			anchor = "site",
+			site = "ZoneKelpFarm",
+			color = { 80, 200, 120 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The farm needs a real hero. Come back when the shelf knows your name!",
+				villain = "Nothing here for you yet. Come back when the deep has heard of you.",
+			},
+			portrait = {
+				bg = { 20, 70, 60 },
+				skin = { 150, 100, 70 },
+				hair = { 30, 25, 25 },
+				shape = "lines",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 5,
+				hair = 22, -- black
+				colors = { 7, 5, 8 }, -- green, cream, teal
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Happy Wink", -- Roblox catalog face
+					hair = "Goddess Box Braids", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -16907,6 +16991,229 @@ return {
 							who = "volume",
 							hero = "Free music? FREE? That's the worst idea I've ever heard! Time to turn it UP!",
 							villain = "My cash, my songs, my star! Let's see you dance to THIS!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-26 (Lane B, Everything Left 54: a fifth Underwater chain): The Kelp Forest. Isla farms kelp on
+		-- the Coral Shelf, and the sea otters that keep it healthy raise their pups in it. Whole rows are dying,
+		-- and the harbour board blames a "blight" and wants to sell the shelf's fishing rights. The twist lands at
+		-- step 4: there is no blight; Admiral Dredge's trawler bots drag nets through the kelp at night to clear it
+		-- for his fleet. The Vigil save the pups, replant and expose him; the Dread Syndicate steal his catch logs
+		-- and sell his fishing charts. Both face Admiral Dredge on the shelf.
+		{
+			id = "KelpForest",
+			bit = 61,
+			name = "The Kelp Forest",
+			layer = "district",
+			district = "Underwater",
+			giver = "Isla",
+			site = "ZoneKelpFarm",
+			unlock = { story = 3, level = 15 }, -- after Act 1's third mission, past the Coral Shelf's floor
+			villain = { name = "ADMIRAL DREDGE", title = "THE TRAWLER KING" },
+			reward = { share = 3, title = "Kelp Keeper" },
+			blurb = {
+				hero = "Whole rows of Isla's kelp farm are dying, and the sea otters' pups are losing their home.",
+				villain = "The shelf's kelp is dying, and somebody wants its fishing rights cheap. Who?",
+			},
+			lines = {
+				offer = {
+					hero = "My kelp is dying row by row, and the otter pups live in it. Help me find out why?",
+					villain = "They say it's a blight. Blights don't come with boat schedules. Want to look closer?",
+				},
+				resume = {
+					hero = "The pups are still out there. Let's go.",
+					villain = "The trawler bots are back. Let's go.",
+				},
+				done = {
+					hero = "The kelp's growing back and the pups are home. The otters will remember you, I promise.",
+					villain = "His charts are sold and his fleet's stuck in port. Now leave my kelp alone, okay?",
+				},
+			},
+			steps = {
+				-- 1. Isla at the kelp farm
+				{
+					hero = { kind = "talk", text = "Meet Isla at her kelp farm" },
+					villain = { kind = "talk", text = "Get Isla's tip at the kelp farm" },
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "Isla",
+							hero = "Every morning another row is flattened, roots and all. That's no blight I've ever seen.",
+							villain = "The rows die only on nights the harbour's quiet. Blights don't wait for quiet.",
+						},
+						{
+							who = "patch",
+							hero = "Robot divers are hacking at the kelp lines right now! Scrap them before the row falls!",
+							villain = "Their divers dropped sealed crates in the kelp. Grab them before they swim back!",
+						},
+					},
+				},
+				-- 2. The kelp cutters / the crates
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Scrap the robot divers cutting the kelp",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three sealed crates out of the kelp",
+					},
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "dredge",
+							text = "Clear it all! Every stalk of that weed is in my fleet's way!",
+						},
+					},
+				},
+				-- 3. The otter pup / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a tangled kelp diver up to the boat",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the diver bot with the catch log",
+					},
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "Isla",
+							hero = "Tomas went in after a pup and he's caught in a cut line! The pup's free, now get Tomas!",
+							villain = "That bot carries the fleet's catch log. Catch it and we'll see whose boats are out here.",
+						},
+					},
+				},
+				-- 4. The twist: Admiral Dredge
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 1 },
+						text = "Pull three torn drag nets out of the kelp",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the catch log to a rival fleet",
+					},
+					at = "ZoneKelpFarm",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Those nets are stamped with Admiral Dredge's fleet mark! There's no blight at all!",
+							villain = "The log's full of Admiral Dredge's boats, out here every night the kelp died!",
+						},
+						{
+							who = "Isla",
+							hero = "He's tearing out the otters' home so his boats can trawl the shelf? Not on my watch.",
+							villain = "Dredge! Then his flagship's hold is full of tonight's catch. Go and help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the otters / hold the flagship
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the otters while Isla replants",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the seabed while your crew empties his hold",
+					},
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "dredge",
+							hero = "Replanting? You'll be pulling weeds out of my nets for a year! Divers, flatten it!",
+							villain = "My hold! My catch! Somebody stop those pirates!",
+						},
+					},
+				},
+				-- 6. The trawler sentries / the charts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Wreck the trawler's net-dragging sentries",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Grab his three secret fishing charts",
+					},
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "patch",
+							hero = "His sentries are hooking new nets onto the drag lines. Wreck them before the next pass!",
+							villain = "His charts mark every fishing spot on the shelf. Three of them, hidden in the kelp. Grab them!",
+						},
+					},
+				},
+				-- 7. The papers / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the torn nets to the harbour board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to the rival fleet",
+					},
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board's cancelled his rights. But Dredge has come down to the shelf himself, and he's furious.",
+							villain = "The fleet paid. Dredge has come down to the shelf himself, and he wants his charts back.",
+						},
+					},
+				},
+				-- 8. The finale: Admiral Dredge on the shelf
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Dredge",
+						hpMult = 3,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop Admiral Dredge and save the kelp",
+						villainText = "Topple Admiral Dredge and keep his charts",
+					},
+					villain = "same",
+					at = "ZoneKelpFarm",
+					lines = {
+						{
+							who = "dredge",
+							hero = "Weeds and otters! You'd sink a whole fleet for weeds and otters? Then sink with it!",
+							villain = "My charts, my catch, my fleet! Nobody robs the Admiral and swims home!",
 						},
 					},
 				},

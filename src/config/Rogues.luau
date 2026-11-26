@@ -583,6 +583,13 @@ return {
 			phase = 1,
 			blurb = "A stadium promoter who sabotages free shows so his own seats sell out.",
 		},
+		{
+			id = "Dredge",
+			bit = 129,
+			chain = "KelpForest",
+			phase = 1,
+			blurb = "A trawler king who drags nets through kelp to clear the shelf for his fleet.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -756,6 +763,7 @@ return {
 			Dazzle = 139610157695047,
 			Meteor = 125309344264455,
 			Volume = 135026833155816,
+			Dredge = 86882558686677,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
