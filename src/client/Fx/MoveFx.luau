@@ -58,12 +58,26 @@ local function ring(pos: Vector3, color: Color3, size: number)
 	Debris:AddItem(p, 0.5)
 end
 
-local function groundBelow(pos: Vector3): Vector3?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character, folder }
-	local hit = Workspace:Raycast(pos, Vector3.new(0, -8, 0), params)
-	return hit and hit.Position
+-- (polish pass 26, phones) one RaycastParams, its filter set only when the character changes (a new one and a new
+-- list on every call: every frame of a Leap's crouch, every landing, grab and crawl)
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.IgnoreWater = false
+local paramsFor: Instance? = nil
+local function rayParams(): RaycastParams
+	local char = player.Character
+	if char ~= paramsFor then
+		paramsFor = char
+		params.FilterDescendantsInstances = if char then { char, folder } else { folder }
+	end
+	return params
+end
+
+-- the ground under a spot and whether it is the water's surface (polish pass 26: a landing in the sea drew a
+-- cracked-street decal floating on the water)
+local function groundBelow(pos: Vector3): (Vector3?, boolean)
+	local hit = Workspace:Raycast(pos, Vector3.new(0, -8, 0), rayParams())
+	return hit and hit.Position, hit ~= nil and hit.Material == Enum.Material.Water
 end
 
 local function crackPart(pos: Vector3, size: number): BasePart
@@ -172,10 +186,7 @@ end
 
 -- the colour of the face at `at` (chips and dust in the wall's own colour)
 local function faceColor(at: Vector3, normal: Vector3): Color3
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character, folder }
-	local hit = Workspace:Raycast(at + normal * 1.5, -normal * 3, params)
+	local hit = Workspace:Raycast(at + normal * 1.5, -normal * 3, rayParams())
 	return if hit and hit.Instance:IsA("BasePart") then hit.Instance.Color else Color3.fromRGB(170, 162, 150)
 end
 
@@ -282,15 +293,20 @@ function MoveFx.init()
 		end
 	end)
 	MoveController.Landed:Connect(function(pos, fallSpeed)
-		local g = groundBelow(pos + Vector3.new(0, 1, 0))
+		local g, wet = groundBelow(pos + Vector3.new(0, 1, 0))
 		if fallSpeed >= 30 then
 			Juice.fire("land", pos, { mine = true })
 		end
 		if not g then
 			return
 		end
-		ring(g + Vector3.new(0, 0.2, 0), Color3.fromRGB(200, 196, 186), math.clamp(fallSpeed / 3, 8, 26))
-		if fallSpeed >= F.crack.minFall then
+		-- on the water: a pale water ring, never the dust colour or a crack (polish pass 26)
+		ring(
+			g + Vector3.new(0, 0.2, 0),
+			if wet then Color3.fromRGB(210, 236, 250) else Color3.fromRGB(200, 196, 186),
+			math.clamp(fallSpeed / 3, 8, 26)
+		)
+		if fallSpeed >= F.crack.minFall and not wet then
 			crack(g, math.clamp(fallSpeed / 6, 5, 14))
 		end
 	end)
@@ -342,6 +358,7 @@ function MoveFx.init()
 	end)
 
 	local phase = 0
+	local linesHidden = true -- every speed line fully clear (nothing to write until they show again)
 	local lastMode, wasBoosting = "", false
 	local nextCharge, chargeFull = 0, false
 	RunService.RenderStepped:Connect(FrameProf.wrap("MoveFx", function(dt)
@@ -383,18 +400,36 @@ function MoveFx.init()
 			mode == "fly" or mode == "glide" or swinging,
 			math.clamp(speed / 220, 0.05, 0.5)
 		)
+		-- (polish pass 26, phones) the trail's and the 14 speed lines' properties are written only when they change:
+		-- every one of them was set every frame, the lines all the time they were hidden too
 		if trail then
-			trail.Enabled = MoveController.boosting or mode == "glide" or mode == "dash"
-			trail.Lifetime = if mode == "glide" then 0.2 else F.trail.boostLife
+			local on = MoveController.boosting or mode == "glide" or mode == "dash"
+			local life = if mode == "glide" then 0.2 else F.trail.boostLife
+			if trail.Enabled ~= on then
+				trail.Enabled = on
+			end
+			if trail.Lifetime ~= life then
+				trail.Lifetime = life
+			end
 		end
 		local show = MoveController.boosting
 			or (anime and mode == "fly" and speed > 45)
 			or mode == "dash"
 			or swingFast
 		phase += dt * 30
-		for i, f in lines do
-			local target = if show then 0.55 + 0.35 * math.abs(math.sin(phase + i * 1.7)) else 1
-			f.BackgroundTransparency += (target - f.BackgroundTransparency) * math.min(1, dt * 10)
+		if show or not linesHidden then
+			local hidden = true
+			for i, f in lines do
+				local target = if show then 0.55 + 0.35 * math.abs(math.sin(phase + i * 1.7)) else 1
+				local a = f.BackgroundTransparency
+				a += (target - a) * math.min(1, dt * 10)
+				if not show and a > 0.99 then
+					a = 1
+				end
+				f.BackgroundTransparency = a
+				hidden = hidden and a >= 1
+			end
+			linesHidden = hidden
 		end
 	end))
 end
