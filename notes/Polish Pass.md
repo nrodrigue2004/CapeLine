@@ -1716,3 +1716,91 @@ For Lane B: the locked weapon key's note ("Mastery 25 opens X") could show the p
 swap button could show a queued swap during a wind-up (it lands a beat later now).
 For pass 27's files: EnemyService's Target type could declare `fight: boolean?` (BossService sets it; CombatService
 reads it through EnemyService.target).
+
+## Thirtieth pass (2026-11-26)
+
+Why: the endgame and the long-term loops, what brings a player back on day 7 and day 30: levels 30 to 50, Legacy, gear
+at the top end (upgrades, salvage, sets, Mythic, Lumen Dust), the Legendary and Mythic pity and gates, the daily and
+weekly loops, the Hero Pass's pace, the long goals and the 1,000-hero pacing sim. No new feature, save version or title
+bit (ProfileSchema untouched). Tests in `tests/polish_pass30_test.luau` (`ONLY="Polish pass 30"`, `LATE_REPORT=1`
+prints the tables). Studio checks 2950-2961.
+
+The late-game timeline (#0, #13, #14): median hours of play from a new hero (2 hours a day), EconomySim. "Spec" is the
+spec's play model (Config.Economy.sim.per30, unchanged and still what the M9 and level cap tests read); "full" adds what
+the game also pays and the spec model left out: the daily login and quests, the weekly episode and Heroic from 40
+(EconomySim.run opts.full, new). Renown and Credits numbers are unchanged, so the hours are the same before and after;
+what changed is what opens on the way.
+
+| Level | Hours (spec) | Hours (full) | +h (full) | Opens there before | Opens there after |
+|---|---|---|---|---|---|
+| 30 | 17.5 | 14.0 | 1.5 | Move training 4, Legendary gear | same |
+| 32 | 21.5 | 17.0 | 1.5 | Title: City Fixture | same |
+| 35 | 28.5 | 22.5 | 1.5 | Title: Skyline Regular | same |
+| 38 | 38.0 | 31.5 | 3.5 | Title: Old Hand | same |
+| 40 | 46.5 | 38.0 | 3.5 | Level 40 trophy, Mythic gear, Heroic replays, Move training 5 | Level 40 trophy, Mythic gear, Heroic replays |
+| 41-44 | 51-64 | 41-52 | 3-4 each | nothing | nothing |
+| 45 | 68.5 | 55.5 | 3.5 | nothing | Move training 5 (and its choice move) |
+| 46-49 | 73-87.5 | 59-70 | 3.5-4 each | nothing | nothing |
+| 50 | 93.0 | 74.0 | 4.0 | Level cap, Legacy | same |
+
+Before, 41 to 49 named nothing (about 36 hours of the full model with "NEXT LV 50"); now no stretch from 30 longer than
+4 levels. A Legacy run (every mission already cleared, +10%): level 15 at 4.5 h (first run 3.5), 30 at 16, 40 at
+37.5, the cap at 71 (first run 74). lateGrowth (1.03) keeps 3-4 hours a level from 40: about two play days a level,
+level 30 by day 7 and about 46 by day 30 at 2 hours a day. Kept.
+
+The hunt at level 45 (#4, #8; Config.Economy.sim.bossTiers 60% participant, 30% top 50%, 10% MVP, 1.2 bosses an hour):
+
+| | Before | After |
+|---|---|---|
+| Hours a Legendary | 90 (MVP rolls only) | 10 |
+| Hours a Mythic | 26 | 27 |
+| Mythics for a full set of 7 | about 18 (random slots) | 7 |
+
+The Hero Pass free track's last tier (#11; Pass XP from incidents, contracts and bosses, the daily first win, the weekly
+episode's 4,000): 2 hours a day day 12 > 22, an hour a day day 18 > 36, half an hour a day day 25 > 50, of a 56-day
+season.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | The Journal's Legacy goal read "of 10", but every Legacy reward (the bonus, the plate's stars, the creator's legacy pieces) stops at 5: ranks 6 to 10 gave nothing. | The bar ends at `Config.Hq.legacy.maxRanks` with the Hall of Legends note, "every rank earned" when full. | #1 |
+| 2 | A Legacy retire wiped mobility training (mobRanks, mobMoves: up to 28,000 Credits a pick), added after the keep list. | `HqRules.retire` keeps both. | #2 |
+| 3 | It wiped the job too (its ranks, titles and the ops still running, with their haul). | Kept. | #2 |
+| 4 | Only a boss's MVPs (top 3) ever rolled a Legendary: a typical level 45 hero got one about every 90 hours and met the higher Mythic tier first. | `Config.Loot.legendary` (participant 2%, top 50% 4%; `LootTable.legendary`, `GearService.grantLegendary`), level 30+, on the MVP roll's pity. | #4 |
+| 5 | The Loot Info's pity row named the MVP roll only. | It lists every tier's Legendary chance and the shared pity. | #4 |
+| 6 | A boss's level is the server's median: a level 45 hero's Mythic (its pity spent) came at item level 10-20 on a server of new heroes. | A boss's Legendary and Mythic pieces roll at the hero's own level when higher (`Config.Loot.ownLevel`, `GearMath.pieceZone`); every other drop follows the zone. | #9 |
+| 7 | A Mythic took a random slot: a second one in a slot is only Dust, so a full set needed about 18. | `GearMath.mythicSlot`: a slot the account has no Mythic in, then any. | #8 |
+| 8 | Epic sets rolled uniformly over 5: 4 of every 5 set pieces did nothing for a hero whose path has a set. | Its own path's set at `Config.Loot.ownSet` (0.5). | #6 |
+| 9 | Salvage paid the base value only: a +10 Legendary (about 3,000 Dust in it) salvaged for 160, so upgrading before the cap was a trap. | Half the upgrade Dust back (`Config.Gear.salvage.upgradeBack`, `GearMath.upgradeSpent`). | #7 |
+| 10 | A Hero Pass season's roll wiped tiers reached and never claimed (Credits, Dust, titles, travel styles, the season's power path). | `PassRules.settle` claims them first, free and bought paid; PassService pays the Credits and Dust. | #10 |
+| 11 | The free track finished in 12 to 25 days of an 8-week season at 30 minutes to 2 hours a day. | `Config.Pass.xpPerTier` 1000 > 2000 (days 22, 36, 50). | #11 |
+| 12 | A hero with every side quest chain done could draw "Finish a side quest step" (and lose the day's bonus). | `DailyRules.picks`/`roll` take the keys the hero cannot count; DailyService passes "sideQuest" when no chain is in progress, open or replayable. | #12 |
+| 13 | 41 to 49 named nothing (about 36 hours). | Move training 5 at 45 (was 40). | #0 #13 |
+| 14 | The pacing sim left out the daily quests and login, the weekly episode and Heroic: it put level 40 at 46.5 h and the cap at 93 where the game's loops give about 38 and 74. | `EconomySim.run` opts.full (`Config.Economy.sim.full`); the spec model is unchanged without it. | #0 #14 |
+| 15 | Nothing modelled a Legacy run. | opts.legacy (missions cleared, the bonus): the cap in about 71 hours. | #0 #14 |
+
+Older test changed on purpose: tests/run.luau's "M3: levels" test ("after 40 the next unlock is the cap and Legacy")
+now expects move training 5 at 45, then the cap.
+
+Checked and fine (no change): lateGrowth; Credits sinks late (mobility 28,000 a pick, HQ 94,000, 40 weapons, styles:
+about 2,100 Credits a 30-minute block at 45 never runs out of things to buy); upgrade Dust (about 240 an hour at 45,
++5 Legendary about 590, +10 about 3,000: a long sink, not a wall); the Mythic gate (40) and pity (40); the Epic pity;
+the daily streak (the UTC day, one missed day forgiven a week, an unclaimed reward paid at the next login); the weekly
+bounty and firstContracts (account-wide, no alt farm); Fame ranks (rank 10 about 95 hours); the respec (free, refunds);
+Heroic's pay; the Legacy bonus (+10% Renown and Credits, capped at 5).
+
+Left for nate:
+- After rank 5 a Legacy gives nothing more, and Renown at the cap is thrown away (no paragon-style track): both would be
+  features.
+- 22 of the 27 power paths have no Epic set (sets exist for Volt, Frost, Titan, Pulse and Blade): their Epic set
+  pieces' bonuses do nothing. New sets would be content.
+- Hero Pass season 3 is not written: from week 2986 (about 2027-03-22) the pass shows closed (PassService is honest about
+  it), the episodes replay season 2's.
+- The daily login track's Credits are flat (300-800): a level 45 earns that in about 5 minutes (2026-11-18's call).
+- Every reset is 00:00 UTC (4 pm on the US west coast); the weekly grace covers a schedule that crosses it.
+
+For pass 29 (story) and the first-30 lane: the weekly episode's step Renown is flat (600, done 1,500) and goes through
+the rookie boost, so a new hero who clears 6 incidents on a Monday gets about 1,800 Renown at levels 1 to 3 and a level
+12 hero about a level of nate's 2.2x band per step (first30_sim has no episode). Config.Story.levelTitles could add
+titles at 42, 44, 46 and 48 (Config.Story is pass 29's).
+For Lane B: the Legacy confirm (HqHud) could say mobility training and the job are kept; a toast when a season's end
+claims tiers ("Hero Pass: N rewards claimed"); Creator lvl pieces between 41 and 49 would fill the band's level line.
