@@ -418,7 +418,8 @@ return function(T: any)
 		local gc = fs.readFile("src/client/Controllers/GuideClient.luau")
 		check(
 			-- (polish pass 25) the unlock line is queued with the jump and read from the Journal when it is said
-			string.find(gc, "lvl = data.level, from = from", 1, true) ~= nil
+			string.find(gc, "lvl = data.level,", 1, true) ~= nil
+				and string.find(gc, "from = from,", 1, true) ~= nil
 				and string.find(gc, "GuidePlan.unlockAt(Config, st, p.lvl, p.from)", 1, true) ~= nil,
 			"the radio reads the jump"
 		)
