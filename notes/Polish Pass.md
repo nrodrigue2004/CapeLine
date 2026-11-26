@@ -991,3 +991,89 @@ Left for nate: (a) the band is a sim with good rotations, so `Boss.hp.perHero` (
 bar's numbers now run in the hundreds of thousands to millions; (c) in a crowd the objectives still break in a moment.
 For Lane B (not changed): the "RISES IN N MINUTES" toast text and its rows (not sent in the last minute, as before) and
 the boss result card are theirs; no sounds were added.
+
+## Twenty-first pass (2026-11-26)
+
+Why: owner nate wants up to 30 heroes in one city, social reasons to play together and no dead time. Pass 20 made a
+world boss's health follow the heroes fighting it, but its objectives still broke in a moment in a crowd. This pass
+audits every open-world activity (world boss objectives, incidents with SiteKit's squads, rings, breakables and
+pickups, the random events, contracts, the Sunken Line's rescues and Control rings) with 1, 2, 4, 8 and 15 heroes on
+one activity. For each it models how long the activity takes and what each hero earns, using tests/balance_sim.luau
+`Sim.typical` as in passes 13 and 20. Small and safe: no new feature, save version or title bit. Tests in
+`tests/polish_pass21_test.luau` (`ONLY="Polish pass 21"`; `BALANCE_REPORT=1` prints the table). Studio checks
+2500-2512.
+
+The model: every hero is at the median damage a second of the 28 paths' typical builds at level 25 (x0.8 uptime).
+Reaching each robot costs 1 s, a rescue trip takes 12 s (14 s to an event's boats), a meteor shard takes 8 s, and
+holds run at Incidents.holdRate. A third of the crowd hits a boss objective (all of it while the Swarm Queen's guard
+stands). "Before" is the same model with this pass's crowd rows taken out.
+
+Seconds at level 25, before > after (h: heroes there):
+
+| Activity | 1h | 2h | 4h | 8h | 15h |
+|---|---|---|---|---|---|
+| Incidents, median template | 11.8 > 11.8 | 8.4 > 9.5 | 7.2 > 8.6 | 6.7 > 7.9 | 6.5 > 7.3 |
+| Robot heist | 10 > 10 | 5 > 8 | 3 > 7 | 1 > 5 | 1 > 3 |
+| Shield wall | 8 > 8 | 4 > 6 | 2 > 5 | 1 > 4 | 1 > 2 |
+| Robot rampage (event) | 22 > 35 | 11 > 33 | 5 > 32 | 3 > 32 | 1 > 31 |
+| Robot airship (event) | 12 > 12 | 7 > 12 | 5 > 12 | 4 > 12 | 4 > 12 |
+| Train hijack (event) | 13 > 13 | 8 > 12 | 6 > 11 | 4 > 11 | 4 > 11 |
+| Parade gone wrong (event) | 9 > 9 | 6 > 9 | 5 > 9 | 4 > 9 | 3 > 9 |
+| Tidal surge (event, 120 s), citizens | 168 > 84 (12 > 6) | 84 > 56 (12 > 8) | 42 > 42 (12 > 11) | 28 > 28 | 14 > 14 |
+| Harbour fog (event, 150 s), citizens | 140 > 70 (8 > 4) | 70 > 52 (8 > 6) | 35 > 35 | 18 > 18 | 18 > 18 |
+| Meteor shower shards (event) | 6 > 6 | 6 > 7 | 6 > 8 | 6 > 11 | 6 > 12 |
+| Sunken Line commuters a hero a minute | 1.00 > 1.00 | 0.50 > 1.00 | 0.25 > 1.00 | 0.12 > 0.50 | 0.07 > 0.27 |
+
+One boss objective's break time, seconds (1h to 30h as in pass 20):
+
+| Boss | 1h | 2h | 5h | 10h | 20h | 30h |
+|---|---|---|---|---|---|---|
+| Rustjaw Prime, before > after | 5.1 > 5.1 | 5.1 > 6.7 | 2.6 > 5.6 | 1.3 > 4.7 | 0.7 > 4.9 | 0.5 > 5.0 |
+| Lumen Maw | 3.8 > 3.8 | 3.8 > 5.0 | 1.9 > 4.2 | 1.0 > 3.6 | 0.5 > 3.7 | 0.4 > 3.7 |
+| Leviathan Engine | 4.6 > 4.6 | 4.6 > 6.0 | 2.3 > 5.1 | 1.2 > 4.3 | 0.7 > 4.4 | 0.5 > 4.5 |
+| Swarm Queen (nodes, guard) | 0.8 > 0.8 | 0.4 > 0.5 | 0.2 > 0.3 | 0.1 > 0.3 | 0.0 > 0.3 | 0.0 > 0.2 |
+| Doctor Drizzle | 3.3 > 3.3 | 3.3 > 4.3 | 1.7 > 3.7 | 0.8 > 3.1 | 0.5 > 3.2 | 0.3 > 3.2 |
+
+Pay: an incident pays each helper in full, so each hero's Credits a minute barely move with the crowd: 188 alone,
+226 before > 218 after for 15. Incidents spawn per hero and the flight between them dominates, so a crowd cannot
+farm them. An event pays every participant the same and runs every 4 to 6 minutes. A Control take pays 110 Credits
+to each hero, capped at 4 takes an hour. A Drone sweep contract at 25 pays its owner 196; a helper got 0 and now
+gets 81, at most 6 an hour.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | World boss objectives had a fixed health: 10 heroes broke Rustjaw's cannons in 1.3 s, 30 heroes in 0.5 s | they follow the boss's smoothed crowd: one-hero health x (1 + `hp.crowd.objectives` (0.3) x (crowd - 1)) (`BossMath.objectiveHp`, `BossSim.scaleObjectives`); solo unchanged |
+| 2 | A crowd leaving or joining would jump an objective's bar | each keeps its share (never a refill); a broken one stays broken and the Swarm Queen's nodes come back at the crowd's health; set at the landing's crowd |
+| 3 | Incident squads were fixed: 8 heroes beat a heist's 4 to 8 robots in about 1 s and latecomers had nothing to hit or be paid for | reinforcements come down as heroes gather (`IncidentPlan.reinforce`, `crowdNeed`, `crowdRows`; `Incidents.crowd`): +0.6 of the squad a hero past the first, the most seen at once, up to 6 heroes and 12 more robots, while under half done, a batch a second, never taken back |
+| 4 | An incident's breakable (the runaway tram, relays) broke in 2 s for a crowd | its health follows the heroes at it (+0.7 a hero past the first) at its share (`IncidentPlan.crowdHp`, `crowdStep`) |
+| 5 | A healer, shielder or reviver at an incident was never paid (only robot hitters, carriers, holders and breakers) | `HeroService.Supported` near an incident someone is working counts them (IncidentService) |
+| 6 | Event waves were fixed: a crowd beat a rampage's four waves in seconds | each wave and guard row still to come grows +0.35 a hero past the first, at most 8 more a row (`EventPlan.crowdN`; a robots event's goal grows with it) |
+| 7 | A beaten wave called the next at once | never sooner than `crowd.earlyGap` (10 s) after it came (`EventPlan.waveDue`): a rampage lasts 31-35 s at every turnout |
+| 8 | The airship, train, float and clamps broke in 4 s for a crowd | their health follows the crowd (x1 a hero, `EventPlan.crowdHp`) at its share: a crowd takes about as long as one hero |
+| 9 | Tidal surge could not be finished alone (12 carries to boats 150 to 220 studs off: 168 s in a 120 s event); Harbour fog barely (140 s of 150) | rescue events start at half their citizens alone and add 1.5 a hero (`EventPlan.crowdCount`): 84 s and 70 s alone, full from 5 and 3 heroes |
+| 10 | The rescue events' text named 12 and 8 citizens | "carry the citizens to the rescue boats" (the tracker shows the count) |
+| 11 | A meteor shower always dropped 6 shards: a crowd of 15 raced for them and 9 got no roll | +0.7 shards a hero past the first, at most 12 |
+| 12 | Heroes waiting at a shard's warning ring: the first in the server's list took it when it landed | a pickup's `tie` shares it with everyone who reached it on the same step (SiteKit), both roll |
+| 13 | A meteor helper who got no shard got no gear roll (every other event gives one) | they get the event's one roll at the end |
+| 14 | A Control take paid only heroes alive in the ring at the flip: one Downed a second before got nothing | heroes of the side inside in the last `pay.recent` (15 s) are paid (`ControlRules.credited`) |
+| 15 | A hero who walked into the ring as it flipped was paid for the crowd's half minute | `pay.minIn` (5 s) inside on this take first; stays are forgotten when a ring is empty a while and on the weekly reset |
+| 16 | A friend fighting a contract's robots beside its owner got nothing | a helper's share: an incident's pay at the contract's level (`ContractPlan.helped`, `helperOk`; `Contracts.helper`), at most 6 an hour, not a contract (no daily count, double, gear roll or trophy) |
+| 17 | Four Sunken Line commuters and a 240 s wait: the fifth diver found nobody for four minutes | the wait splits between the heroes in the Line, at most 4 (`DeepLayout.rescueBack`): 60 s for 4+ |
+| 18 | (table) times and pay at 1 to 15 heroes for every incident template, event, boss objective, the Sunken Line, Control and contracts | test #0 pins the bands; `BALANCE_REPORT=1` prints them |
+
+Checked and fine as they are (no change): an event pays everyone within 150 studs at its end, so its healers and
+tanks are already paid; incident and event robots credit every hero who hits them (EnemyService.Hit), not only the
+killer, so two heroes on one robot both get the credit. Squadmates share incident pay (SquadService), and sunken
+caches are per hero (no race). Control's capture runs 30 s alone and 15 s from 4 heroes (crowdMax 2). Holds stay at
+`holdRate` (x2 at most). Contracts are personal and their robots count for the owner whoever beats them, which is
+now paid as above.
+
+Left for nate: (a) incident and event targets' health grows with Power (30 + 6 x L), but a typical hero's damage grows
+14x from level 5 to 40. The big event targets (airship 70 hits, parade float 50, train 60) now take about 9 to 13 s
+for anyone at 25, and less at 40, so their waves barely play. A pass-20-style curve (Boss.hp.curve) for
+`IncidentPlan.objectHp` is the fix, and the hits are NATE TO TUNE. (b) Single-robot incident steps (leader, find,
+tug, runner, unmask) still end on one robot, and a crowd ends them in a second. (c) Rescue incidents (Tower fire's 3
+citizens) do not grow with a crowd. (d) The rare Double Trouble twin (x3 health) melts in a crowd. None of these was
+changed.
+For Lane B (not changed): the event toast still shows its own text (now with no count); no beat or toast was added
+for reinforcements; no sounds were added.
