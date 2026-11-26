@@ -488,6 +488,9 @@ local function onReset(hero: any): boolean
 		pvpDefeat(hero, winner)
 		return true
 	end
+	-- (polish pass 16) the plain defeat (a Reset or a fall with nobody to blame) stops what the hero held too: a held
+	-- beam, a wind-up, a form or a ride ran on (and a beam hit from the new body) until it ran out
+	DeathService.combatCut(hero)
 	return false
 end
 

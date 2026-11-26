@@ -2539,10 +2539,33 @@ function feel.feelStep(
 end
 
 local step: (number) -> ()
+-- (polish pass 16) a server move (a mission pocket, the HQ, a fall's set-down, a respawn spot): the root jumps further
+-- in one frame than any move goes. A Meteor arc or a launch kept steering to its old landing spot (flung back across
+-- the map from the pocket, then pulled back by the speed check), a swing kept its old anchor and a dash its old way.
+local TELEPORT = 150
+local lastPos: Vector3? = nil
+local function serverMoved()
+	arc, meteorVel, slingAt = nil, nil, nil
+	MoveController.autoTarget = nil
+	local mode = MoveController.mode
+	if mode == "dash" or mode == "swing" or mode == "pound" then
+		dropLine()
+		vel = Vector3.zero
+		enterAir(Vector3.zero)
+		setMode("air")
+	end
+end
 
 -- every frame: the move, then a note of any stamina drain (boost, wall runs, the scurry) for the regen delay
 local function stepAll(dt: number)
+	local p0 = root and root.Position
+	-- (a long frame at speed is no teleport: the way the body could have gone this frame is added)
+	local far = TELEPORT + (root and root.AssemblyLinearVelocity.Magnitude or 0) * dt * 2
+	if p0 and lastPos and not trip and not fs.follow and (p0 - lastPos).Magnitude > far then
+		serverMoved()
+	end
 	step(dt)
+	lastPos = root and root.Position
 	if LabRules.freeStamina(State.hero.lab) then
 		MoveController.stamina = M.stamina.max -- Studio's Test Lab: infinite stamina
 	end
@@ -3869,6 +3892,14 @@ local function bind(character: Model)
 	fs.feelKicks, fs.vaultArc, fs.pole, fs.polePart = 0, nil, nil, nil
 	fs.landAt, fs.rollTapAt, fs.bounceTapAt = -math.huge, -math.huge, -math.huge
 	dropLine()
+	-- (polish pass 16) a new body without a death first (Give Up while Downed loads a fresh character; the old one never
+	-- Died): a ghost phase, an arc, a Meteor aim or a sling from the old body carried on into the new one, and the
+	-- phase table held the old body's parts
+	endPhase(os.clock())
+	table.clear(phaseGroups)
+	lastPos = nil
+	arc, meteorVel, slingAt = nil, nil, nil
+	moonUsed, kickChain = false, 0
 	setMode("ground");
 	(hum :: Humanoid).Died:Connect(function()
 		v.Enabled = false

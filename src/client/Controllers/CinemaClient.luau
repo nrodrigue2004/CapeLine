@@ -473,6 +473,16 @@ function CinemaClient.init()
 	end)
 	player.CharacterAdded:Connect(function()
 		anchored = nil
+		-- (polish pass 16) a device-started scene (a talk, a giver's shot) ends with the body it framed: it kept the
+		-- camera Scriptable on the old spot after a respawn, the new hero walking off screen. A story beat's owner
+		-- (the server's step) ends its own.
+		local s = CinemaClient.current
+		if s and not s.beat then
+			finish(false)
+		end
+		if waiting and not waiting.scene.beat then
+			waiting = nil
+		end
 	end)
 end
 

@@ -234,6 +234,12 @@ function StoryClient.init()
 				StoryClient.missionAt = at
 			end
 		end
+		-- (polish pass 16) home from a run: a choice card still open from it goes (its run's vote is over; a card
+		-- whose take-down packet was missed in the trip home stayed on screen in the city, its taps going nowhere)
+		if (was.num or 0) ~= 0 and (m.num or 0) == 0 and StoryClient.choice then
+			StoryClient.choice = nil
+			StoryClient.Changed:Fire("choice")
+		end
 		StoryClient.Changed:Fire("mission")
 	end)
 	Net.listen("MissionResult", function(r)

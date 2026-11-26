@@ -290,11 +290,14 @@ local function addPrompt(part: BasePart, kind: string, id: number)
 	prompt.Parent = part
 end
 
--- (polish pass 2) a hero who fell out of the world is set down at the nearest visited safehouse (10 Hz: a fall is fast)
+-- (polish pass 2) a hero who fell out of the world is set down at the nearest visited safehouse (10 Hz: a fall is fast).
+-- (polish pass 16) a Downed hero too (alive is false while Downed): one knocked into a hole or off the map fell
+-- for good, out of every ally's reach, and Roblox's fallen-parts floor could take the body with the count still on.
+-- They are set down still Downed (the count, a revive or Give Up go on as before).
 local function fallPass()
 	for _, hero in HeroService.all() do
 		local player = hero.player
-		local pos = player and hero.alive and HeroService.position(hero)
+		local pos = player and (hero.alive or hero.downed) and HeroService.position(hero)
 		local now = os.clock()
 		if
 			pos

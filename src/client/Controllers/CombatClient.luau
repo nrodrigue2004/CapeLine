@@ -1983,6 +1983,11 @@ updateHold = function()
 	local cc = State.status.cc
 	local now0 = os.clock()
 	local stopped = not hum0 or hum0.Health <= 0 or PvpClient.downed()
+	-- (polish pass 16) and a mission's camera beat starting over the hold (pass 15 refuses the cast at the release):
+	-- the aim, the charge pose and the slow stayed on under the letterbox, then cast nothing
+	local scene0 = CinemaClient.current
+	stopped = stopped
+		or (scene0 ~= nil and scene0.owner == "mission" and scene0.beat == true and not scene0.free)
 	for _, kind in HOLD_BREAKS do
 		stopped = stopped or (cc[kind] ~= nil and now0 < cc[kind].untilT)
 	end

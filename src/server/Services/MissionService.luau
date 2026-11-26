@@ -65,6 +65,7 @@ local MissionRules = require(Shared:WaitForChild("MissionRules"))
 local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 local EnemySim = require(Shared:WaitForChild("EnemySim"))
 local Cooldowns = require(Shared:WaitForChild("Cooldowns"))
+local Travel = require(Shared:WaitForChild("Travel"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -2084,14 +2085,19 @@ local function failsafe(run: Run, now: number)
 	for _, t in run.tracks do
 		failsafeTrack(run, t, now)
 	end
-	-- a member out of a sealed pocket goes back to its spawn (a map site is open city: they may roam)
+	-- a member out of a sealed pocket goes back to its spawn (a map site is open city: they may roam, but one who
+	-- falls out of the world there goes back too: (polish pass 16) the city's fall catch skips a hero in a scene, so a
+	-- private run on the map caught nobody)
 	local l = run.layout :: any
-	if not l.onMap and not run.panel then
+	if not run.panel then
 		for i, p in run.members do
 			local h = run.heroes[p]
 			local trip = (run :: any).arrive and (run :: any).arrive[p]
-			local pos = h and h.alive and not h.traveling and HeroService.position(h)
-			if pos and pos.Y < l.floorY - F.lost and p.Parent and now >= (trip or 0) then
+			-- (polish pass 16) a Downed member too: knocked off the pocket's floor they fell with the count running
+			local pos = h and (h.alive or h.downed) and not h.traveling and HeroService.position(h)
+			local lost = pos
+				and (if l.onMap then Travel.fellOut(Config.World, pos.Y) else pos.Y < l.floorY - F.lost)
+			if pos and lost and p.Parent and now >= (trip or 0) then
 				SafehouseService.place(
 					h,
 					CFrame.new(v3(l.points.spawn, 3) + Vector3.new((i - 1) * 4 - 6, 0, 0))
@@ -2917,6 +2923,13 @@ function MissionService.enterCustom(players: { Player }, leg: any, tf: number?):
 	if not leader then
 		return false, "none"
 	end
+	-- (polish pass 16) a task force starts from the board like a story mission: never mid-fight (a channel or a held
+	-- beam still running carried on into the pocket), never Downed; the leader is told, a member is left out (pass 15's
+	-- busy toast). Other custom runs (a Showdown, a side quest's ring) start mid-fight on purpose.
+	local lh = tf and HeroService.get(leader)
+	if lh and (HeroService.inCombat(lh) or lh.channel or lh.sweep or lh.windup) then
+		return false, "combat"
+	end
 	local pocket = freePocket()
 	if not pocket then
 		return false, "full"
@@ -2925,7 +2938,15 @@ function MissionService.enterCustom(players: { Player }, leg: any, tf: number?):
 	for _, p in players do
 		local h = HeroService.get(p)
 		local r = h and HeroService.rootPart(h)
-		if h and r and h.loaded and not runs[p] and not h.scene and h.alive and not h.traveling then
+		local fighting = tf ~= nil
+			and h ~= nil
+			and (HeroService.inCombat(h) or h.channel or h.sweep or h.windup)
+		if
+			h
+			and r
+			and not fighting
+			and MissionRules.canJoin(h, runs[p] ~= nil, false, BeaconService.traveling(h))
+		then
 			if #members < Config.TaskForce.maxPlayers then
 				table.insert(members, p)
 				heroes[p] = h
@@ -2955,7 +2976,14 @@ end
 function MissionService.rejoin(player: Player): boolean
 	local hero = HeroService.get(player)
 	local root = hero and HeroService.rootPart(hero)
-	if not hero or not root or runs[player] or hero.scene or not hero.alive then
+	-- (polish pass 16) as any other way in (MissionRules.canJoin): never mid fast-travel flight, Downed or loading (a
+	-- rejoin mid-flight went into the pocket with the trip still running, which set them down back in the city and
+	-- took the flight's spot in the air as the way home)
+	if
+		not hero
+		or not root
+		or not MissionRules.canJoin(hero, runs[player] ~= nil, false, BeaconService.traveling(hero))
+	then
 		return false
 	end
 	for _, run in busy do

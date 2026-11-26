@@ -821,7 +821,9 @@ function InputController.init()
 		end
 	end)
 	RunService:BindToRenderStep("CapelineAimDrag", Enum.RenderPriority.Camera.Value - 2, applyAimDrag)
-	UserInputService.WindowFocusReleased:Connect(function()
+	-- WindowFocusReleased and (polish pass 16) Roblox's menu opening (Esc, a pad's Start) let go of all that is
+	-- held: a key held as the menu opened was let go inside it, where the release may never reach us
+	local function letGo()
 		modHeld, modChord = false, false
 		table.clear(quickDown)
 		table.clear(touchHolds)
@@ -838,7 +840,9 @@ function InputController.init()
 		for action in down do
 			InputController.set(action, false)
 		end
-	end)
+	end
+	UserInputService.WindowFocusReleased:Connect(letGo)
+	GuiService.MenuOpened:Connect(letGo)
 end
 
 return InputController
