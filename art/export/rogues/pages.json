@@ -8484,6 +8484,122 @@
     "title": "The Resort Tycoon"
   },
   {
+    "bit": 131,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        110,
+        40,
+        90
+      ],
+      [
+        230,
+        200,
+        110
+      ],
+      [
+        255,
+        150,
+        40
+      ]
+    ],
+    "dress": "Husk",
+    "dressBody": {
+      "eye": [
+        255,
+        150,
+        40
+      ],
+      "metal": [
+        90,
+        70,
+        60
+      ],
+      "suit": [
+        110,
+        40,
+        90
+      ],
+      "trim": [
+        230,
+        200,
+        110
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Husk",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        15,
+        3,
+        5
+      ],
+      "gender": 1,
+      "hair": 22,
+      "hairless": true,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Villain Moustache",
+        "feet": "Armored Boots",
+        "hands": "Tech Gloves",
+        "hat": "Top Hat",
+        "suit": "Trench Coat",
+        "visage": "Slickfang"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Baron Von Husk",
+    "person": "Husk",
+    "rgb": [
+      [
+        150,
+        40,
+        110
+      ],
+      [
+        255,
+        140,
+        40
+      ],
+      [
+        250,
+        240,
+        150
+      ]
+    ],
+    "tints": {},
+    "title": "Lord Of Spooky Acres"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

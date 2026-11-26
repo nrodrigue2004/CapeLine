@@ -11943,6 +11943,149 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13926442827.0,
+        "name": "Villain Moustache"
+      },
+      "bg": [
+        60,
+        20,
+        50
+      ],
+      "color": [
+        255,
+        150,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "key": "husk",
+      "look": {
+        "build": 3,
+        "colors": [
+          15,
+          3,
+          5
+        ],
+        "gender": 1,
+        "hair": 22,
+        "hairless": true,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Villain Moustache",
+          "feet": "Armored Boots",
+          "hands": "Tech Gloves",
+          "hat": "Top Hat",
+          "suit": "Trench Coat",
+          "visage": "Slickfang"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "BARON VON HUSK",
+      "people": "Husk",
+      "rgb": [
+        [
+          150,
+          40,
+          110
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          250,
+          240,
+          150
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        70,
+        30
+      ],
+      "color": [
+        240,
+        190,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 398673196,
+        "name": "Blonde Action Ponytail"
+      },
+      "key": "Peggy",
+      "look": {
+        "build": 1,
+        "colors": [
+          4,
+          3,
+          16
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 2,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Action Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "PEGGY OF THE CORN MAZE",
+      "people": "Peggy",
+      "rgb": [
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          255,
+          140,
+          40
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -12648,6 +12791,16 @@
       "key": "undertow",
       "name": "DUKE UNDERTOW",
       "title": "THE RESORT TYCOON"
+    },
+    {
+      "color": [
+        255,
+        150,
+        40
+      ],
+      "key": "husk",
+      "name": "BARON VON HUSK",
+      "title": "LORD OF SPOOKY ACRES"
     }
   ]
 }

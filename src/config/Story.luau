@@ -7882,6 +7882,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Corn Maze: Baron Von Husk (Farmland district chain, 2026-11-26)
+			husk = {
+				name = "BARON VON HUSK",
+				color = { 255, 150, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 20, 50 },
+					skin = { 255, 224, 196 },
+					hair = { 30, 30, 34 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9634,6 +9648,7 @@ return {
 			["Show Saver"] = 70, -- side quest chain: The Rock Concert (Old Quarry, 2026-11-26; "Headliner" was bit 3's)
 			["Kelp Keeper"] = 71, -- side quest chain: The Kelp Forest (Underwater, 2026-11-26)
 			["Seal Guardian"] = 72, -- side quest chain: The Seal Rescue (Coast, 2026-11-26)
+			["Maze Master"] = 73, -- side quest chain: The Corn Maze (Farmland, 2026-11-26)
 			GoldTrim = 100,
 		},
 	},

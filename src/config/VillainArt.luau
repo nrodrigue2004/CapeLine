@@ -21,11 +21,12 @@ return {
 		83741984436887,
 		106745346600011,
 		107977967383341,
-		121475281570710,
+		78799750135960,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
 		["ADMIRAL DREDGE"] = { 15, 1, 0 },
+		["BARON VON HUSK"] = { 15, 1, 1 },
 		["BARONESS BUZZ"] = { 14, 1, 0 },
 		["CAPTAIN BRINE"] = { 1, 0, 0 },
 		["CAPTAIN GOLDTOOTH"] = { 12, 0, 1 },
