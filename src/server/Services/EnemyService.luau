@@ -470,6 +470,21 @@ function EnemyService.damage(
 			return false, nil, 0, EnemySim.HIT
 		end
 	end
+	-- (polish pass 23) an event robot far above its attacker takes the hit as from a hero gap levels under it
+	-- (Formulas.gapHit, Config.Events.newHero; the twin of capGap's hits on that hero)
+	local gapped = sim.byId[id]
+	if gapped and gapped.gapCap and attackerId then
+		local hero = HeroService.byId(attackerId)
+		if hero then
+			amount = Formulas.gapHit(
+				Config,
+				amount,
+				gapped.level,
+				HeroService.statLevel(hero),
+				Config.Events.newHero
+			)
+		end
+	end
 	local killed, e, dealt, flag =
 		EnemySim.damage(sim, id, amount, attackerId, from and from.X, from and from.Z)
 	if e and dealt > 0 and attackerId then

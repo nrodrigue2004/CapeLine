@@ -147,6 +147,23 @@ function Formulas.gapDamage(
 	return amount * (s.dmgBase + s.dmgPerLevel * at) / (s.dmgBase + s.dmgPerLevel * robotLevel)
 end
 
+-- (polish pass 23) the other half of the same rule: a hero more than gap.gap levels under an event's robot hits it as if
+-- it stood gap.gap levels above the hero (its health on the one robot curve, Formulas.robotScale), so a new hero
+-- beside a level 30 event's robots beats one in about the time a robot 4 levels up takes. Was: the curve grew a level
+-- 30 robot 1.6 times past the old 6% a level, and a level 5 hero took 2.8 s a Burglar Bot (0.8 s at its own level).
+function Formulas.gapHit(
+	config: any,
+	amount: number,
+	robotLevel: number,
+	heroLevel: number,
+	gap: any?
+): number
+	if not gap or robotLevel - heroLevel <= gap.gap or amount <= 0 then
+		return amount
+	end
+	return amount * Formulas.robotScale(config, robotLevel) / Formulas.robotScale(config, heroLevel + gap.gap)
+end
+
 -- Effective cooldown after Focus and the class modifier
 function Formulas.cooldown(config: any, base: number, focus: number, classId: string?): number
 	if base <= 0.5 then

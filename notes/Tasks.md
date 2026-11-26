@@ -4306,3 +4306,21 @@ Polish pass 22 (2026-11-26, activities last long enough at every level and turno
 - [ ] 2563. Tower fire with 4 heroes arriving: more citizens appear on the balconies (up to 7, two to a balcony, never inside each other), the tracker's need grows, each is paid; alone it is still 3. Cat on a crane stays one cat.
 - [ ] 2564. Double Trouble with helpers: the twin's bar keeps its share as helpers arrive; with 5 helpers the fight still lasts about 20 s.
 - [ ] 2565. Phone check: health bars of resized robots (leader, twin) read right on the plate and the shell breaks off by share.
+
+## Polish pass 23
+
+Polish pass 23 (2026-11-26, one robot toughness curve across the game: street, story mission, side quest, incident, event and contract robots, the nemesis and the War-Frame on Formulas.robotScale; notes/Polish Pass.md "Twenty-third pass").
+
+- [ ] 2600. Street robots at level 10 (DevPanel level): they fall as before (a Burglar Bot about a second of steady hits); nothing early is tougher or hits harder.
+- [ ] 2601. Street robots at level 25 and at level 40: a Burglar Bot takes a moment of hits like at 15 (not one tap), a Brute Bot about two seconds; at 40 robots still go down a little faster than at 15.
+- [ ] 2602. Replay an Act 1 mission at level 35+ (party level): its squads and boss take about as long as at the story's own levels, not seconds.
+- [ ] 2603. Live (the War-Frame) at level 8: about as long as before (same health); at level 30+ replay it lasts a real fight, its shield and pillar phases still play.
+- [ ] 2604. A Long Night task force at level 25: the War-Frame leg and the foreman take a real fight (not a melt).
+- [ ] 2605. A side quest finale at level 20+ (Salt Dogs, The Pit): the villain takes a little longer than before; at level 40 a level 10 chain's finale replay takes about as long as at 15.
+- [ ] 2606. A level 5 hero at a level 30 event (server median, DevPanel): its robots go down in about a second of steady hits (not three), and still hit as before (the newHero cap).
+- [ ] 2607. A level 40 hero at the same event: its robots take their full time (no gap boost for high heroes).
+- [ ] 2608. Incident, event and contract robots at 40: about as tough as after pass 22 (a little less: 0.85 of level 15's time), never resized twice (their bars start full and read right).
+- [ ] 2609. The nemesis in the city at level 30: it takes about as long to drive off as at 15, and its escape at 30% still plays.
+- [ ] 2610. Heroic incident at 45: its robots a little tougher than a plain one (about x1.15), the HEROIC timer still fits.
+- [ ] 2611. A hero at 40 against level 25 robots (an area floor below them): they still melt quickly (heroes feel stronger than robots below their level).
+- [ ] 2612. Phone check: robot health bars and shell pieces break off by share at level 40 as at 10.

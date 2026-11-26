@@ -1178,3 +1178,61 @@ on one relay break it in about 4 s. (c) The twin's damage was not touched; it hi
 (targets 5 / 4 / 2.5, single 6 / 4 / 5 / 6 / 3 / 3 / 2) are NATE TO TUNE after a playtest.
 For Lane B (not changed): side quest breakables keep IncidentPlan.objectHp; no beat, toast or sound was added for the
 runner's bolt or the extra rescue people.
+
+## Twenty-third pass (2026-11-26)
+
+Why: owner nate's pillars (a power fantasy with weight and impact, every action satisfying, rewarding progression;
+early on he found "the player takes too much damage", so nothing early got harder). Pass 22 put only the robots at
+incidents, events and contracts on the heroes' damage curve (IncidentPlan.squadMult) and left the rest: ambient
+street robots, story mission robots and side quest robots still gained 6% health a level (Formulas.enemyHealth) while
+a typical hero's damage grows about 14 times from level 5 to 40, so they melted at high level and fights stopped
+meaning anything past 20. This pass gives the whole game one robot toughness curve. Small and safe: no new feature,
+save version or title bit. Tests in `tests/polish_pass23_test.luau` (`ONLY="Polish pass 23"`; `BALANCE_REPORT=1`
+prints the time-to-kill table per robot kind and level, and the side quest finale table). Studio checks 2600-2649.
+
+The curve (Formulas.robotScale, Config.Enemies.scale.curve): every robot's health is its base x 1 + 0.06 x (L - 1)
+up to level 15, as before; past 15 it grows with the typical hero's damage (Config.Boss.hp.curve, the curve pass 20
+fitted to tests/balance_sim.luau `Sim.typical` and that world bosses and breakables already follow; read in one
+place, Formulas.heroCurve) to the power 0.9, so a robot of the hero's level takes about as long to beat at 40 as at
+15 (0.85 of it: the heroes keep a tenth of their growth as felt progress). Every robot spawns through
+EnemySim.spawn -> Formulas.enemyHealth, so street robots, story squads and bosses, side quest robots and finales, the
+nemesis, Heroic robots and the incident, event and contract robots all ride it; pass 22's squadMult is folded in.
+
+The model (passes 20 to 22): one hero at the median single-target damage a second of the 28 paths' typical builds and
+gear x 0.8 uptime, less the robot's mitigation (234 a second at 5, 653 at 15, 1,404 at 25, 3,284 at 40). A robot's
+damage a second is measured in EnemySim on a hero standing in its reach at level 20 and scales with its hit
+(10 + 2 x L); a typical hero's health is 596 at 5, 1,050 at 15, 1,609 at 25 and 2,587 at 40.
+
+Seconds for a typical hero alone to beat one robot of its own level (x1 health), before > after (under 15 unchanged):
+
+| Robot (tier) | Level 5 | 15 | 25 | 40 |
+|---|---|---|---|---|
+| Swarmer (grunt) | 0.18 | 0.10 | 0.06 > 0.09 | 0.04 > 0.08 |
+| Spark Drone (grunt) | 0.53 | 0.28 | 0.17 > 0.26 | 0.10 > 0.24 |
+| Burglar Bot (grunt) | 0.80 | 0.42 | 0.26 > 0.39 | 0.15 > 0.36 |
+| Sniper (grunt) | 0.85 | 0.45 | 0.28 > 0.42 | 0.16 > 0.38 |
+| Bomber (grunt) | 1.49 | 0.79 | 0.49 > 0.73 | 0.28 > 0.67 |
+| Mimic (grunt) | 1.59 | 0.85 | 0.52 > 0.78 | 0.31 > 0.72 |
+| Grappler (veteran) | 2.36 | 1.25 | 0.77 > 1.16 | 0.45 > 1.07 |
+| Captain (veteran) | 2.44 | 1.30 | 0.80 > 1.20 | 0.47 > 1.10 |
+| Brute Bot (veteran) | 3.98 | 2.11 | 1.30 > 1.96 | 0.76 > 1.80 |
+| Null Sentinel (veteran) | 4.78 | 2.54 | 1.56 > 2.35 | 0.92 > 2.16 |
+| Redline (elite) | 10.1 | 5.3 | 3.3 > 5.0 | 1.9 > 4.5 |
+| Radiant (elite) | 15.3 | 8.1 | 5.0 > 7.5 | 2.9 > 6.9 |
+| Evil Twin (elite) | 15.7 | 8.3 | 5.1 > 7.7 | 3.0 > 7.1 |
+| Bulwark (elite) | 26.2 | 13.9 | 8.6 > 12.9 | 5.0 > 11.9 |
+
+(Elites are fought with a mission's or chain's hpMult on top. Incident, event and contract robots read pass 22's
+column before: x1.62 at 25 and x2.77 at 40 there, now x1.50 and x2.36 over the old line, the same curve as everyone.)
+
+Robot damage, checked and kept: one robot's hits take a typical hero down in 0.88 to 0.96 of its level 5 time at 15,
+25 and 40 (a Burglar Bot 56 / 49 / 50 / 54 s, a Bomber 36 / 32 / 32 / 35 s), because the hit (10 + 2 x L) grows like
+the hero's health. Against the best defensive loadout's effective health (Sim.survival: 2.1x health at 5, 2.6x at 25,
+4.1x at 40) a robot is about half as dangerous at 40 as at 5: that is rank 5 defences and Legendary gear doing their
+job, so robot damage is not raised (nate's early "too much damage" stands).
+
+The bands pinned (#0): grunts (base health up to 300) 0.15-1.7 s alone at 5 and 0.06-0.9 s from 15; veterans
+(301-999) 1.5-5.5 s and 0.8-3 s; elites (1,000+, x1) 8-30 s and 4-15 s; past 15 each kind keeps 0.8-1.0 of its level
+15 time (before: 0.47 at 25, 0.36 at 40); under 15 exactly as before; each robot's time to down a typical hero
+0.75-1.25 of its level 5 time.
+

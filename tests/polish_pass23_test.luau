@@ -506,4 +506,30 @@ return function(T: any)
 		end
 		check(n >= 20, "the finales checked (" .. n .. ")")
 	end)
+
+	test(
+		"Polish pass 23 #6: a new hero beside an event's robots beats them as robots a few levels up",
+		function()
+			local gap = Config.Events.newHero
+			-- a level 5 hero by a level 30 event's Burglar Bot: as one 4 levels above it (was 2.8 s, 0.8 s at its level)
+			local base = Formulas.enemyHealth(Config, "BurglarBot", 30) / dps(5)
+			local k = Formulas.gapHit(Config, 1, 30, 5, gap)
+			local t = base / k
+			local want = Formulas.enemyHealth(Config, "BurglarBot", 5 + gap.gap) / dps(5)
+			check(
+				math.abs(t - want) < 0.02,
+				string.format("level 5 by a level 30 robot: %.2f s (was %.2f)", t, base)
+			)
+			check(Formulas.gapHit(Config, 100, 12, 10, gap) == 100, "inside the gap: the hit as it is")
+			check(Formulas.gapHit(Config, 100, 30, 10, nil) == 100, "no gap row: as it is")
+			check(Formulas.gapHit(Config, 100, 20, 40, gap) == 100, "a hero above: as it is")
+			check(
+				has(
+					SV .. "EnemyService.luau",
+					"Formulas.gapHit(Config, amount, gapped.level, HeroService.statLevel(hero)"
+				),
+				"the server applies it to capGap robots (event robots)"
+			)
+		end
+	)
 end
