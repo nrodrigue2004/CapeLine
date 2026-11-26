@@ -4505,3 +4505,22 @@ Polish pass 33 (2026-11-26, how the world and story boss fights feel and read: e
 - [ ] 3110. The Leviathan's Surge in phase 3 warns 2.6 s and a swim out of its 70-stud ring from the hull gets clear; a diver 30 to 60 under the surface can see the surface telegraphs well enough to react (else they need drawing at the diver's depth: report).
 - [ ] 3111. The War-Frame mission: a burst that takes it from above 66% to under 33% at once still raises its back shield and calls its 6 Spark Drones.
 - [ ] 3112. The Quarry Titan's Eruption in phase 3: the 70-stud ring rumbles for 3 s, enough to run out from its feet; it still reads as its big move (craters, the shake).
+
+## Polish pass 35
+
+Polish pass 35 (2026-11-26, stealth and gadgets end to end: the "?" before the "!", a sneak up behind, the cloak after a cast and in PvP, takedowns that land in full, the server's sneak pace, the gadgets' gate, reach and the hook's line; notes/Polish Pass.md "Thirty-fifth pass"). Tests in `tests/polish_pass35_test.luau` (`ONLY="Polish pass 35"`, `PASS35_REPORT=1` prints the tables).
+
+- [ ] 3200. On a phone, sneak into a robot's view 10-20 studs in front in daylight: the "?" shows and you have about 0.75 s to step behind cover or back out before the "!"; stay in view and it still finds you within about a second.
+- [ ] 3201. Sneak straight up behind a patrolling robot: the TAKEDOWN prompt shows at about 7 studs and stays while you stand there; step to its side at 7 studs and it slowly turns "?"; walk into its back (under 4.5) and it notices you.
+- [ ] 3202. Take a robot down beside two others: the thud turns them "?" and no prompt shows on them until they calm down (about 4 s); a press within 1.2 s of the last takedown shows no prompt first.
+- [ ] 3203. As a Rogue, fight three robots, then cloak at once: they stop shooting and walk to where you stood ("?"), no "!" pops flicker over them; walk into one (under 5 studs) and it finds you.
+- [ ] 3204. As a cloaked Rogue, ground pound or dash-strike a robot: the cloak breaks at the hit (CLOAK goes, robots fight you); the same with a Quakeheel or Echo Trail perk's hit.
+- [ ] 3205. Take down from above (drop from a ledge on its front side) a Shield Bearer and a Null Sentinel: the Bearer goes down, the Sentinel loses its big chunk and reels; a robot standing right behind a Bearer's shield goes down from behind.
+- [ ] 3206. A level 5 hero takes down a level 25+ event robot (an event's squad): it goes down in one blow; the opening's two-hit and four-hit drones (where a takedown is offered) go down in one.
+- [ ] 3207. Get Downed in the takedown's beat (a second robot's hit): the robot only reels, no blow lands after.
+- [ ] 3208. Sneak at the normal sneak walk, with a speed buff and down a slope: the meter stays HIDDEN; sneak on a moving tram or get knocked back while sneaking and note whether the meter flickers (report).
+- [ ] 3209. PvP: cloak, then walk into the Comet Crater and wait out the warning: once flagged the cloak ends 3 s after it started; flagged from the start it lasts 3 s.
+- [ ] 3210. PvP on a phone and a pad: a flagged cloaked enemy 60 studs off is not auto-aimed or lock-on-able (skills go where the crosshair points); inside 40 studs it is; a hard lock on an enemy who cloaks 50 studs off lets go. A mouse player's hand-aimed hit on it lands both ways.
+- [ ] 3211. Downed, stunned (a robot's stun), on a fast-travel flight and carrying a citizen: the GADGET button does nothing (no hook, smoke, drone or decoy, no cooldown spent).
+- [ ] 3212. Two players 400 studs apart: one throws a Smoke Bomb, the other sees nothing; at 100 studs it is seen. A hero in a private mission run's phase: an outsider standing at the same spot never sees that run's smoke, drone or decoy.
+- [ ] 3213. Grappling Hook: a line shoots from your right hand to the hooked point and holds through the pull (others see it too); aim at the open sky: the line shoots out to its reach and winds back, no cooldown spent.
