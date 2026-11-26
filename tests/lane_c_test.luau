@@ -190,4 +190,47 @@ return function(T: any)
 			)
 		end
 	end)
+	-- the status card on a 640 to 700 px phone (Lane C, 2026-11-26): GADGET, the cluster's top-left button, reached
+	-- into it; the card narrows (never under statusMinW) and its renown line drops the RENOWN and NEXT words
+	test("Lane C 6: a phone's status card, wallet and buffs stay clear of the cluster", function()
+		for _, size in
+			{
+				{ 640, 360 },
+				{ 640, 375 },
+				{ 667, 339 },
+				{ 667, 353 },
+				{ 667, 375 },
+				{ 700, 375 },
+				{ 720, 375 },
+				{ 750, 332 },
+				{ 844, 390 },
+			}
+		do
+			for _, left in { false, true } do
+				for _, user in { 0.8, 1, 1.3 } do
+					local o = { touch = true, leftHanded = left, user = user }
+					local hb = TouchLayout.hud(Config, size[1], size[2], o)
+					local placed = TouchLayout.cluster(Config, size[1], size[2], o)
+					local tag =
+						string.format("%dx%d%s x%.1f", size[1], size[2], if left then " left" else "", user)
+					check(hb.status.w >= Config.Ui.phone.statusMinW, tag .. ": status width " .. hb.status.w)
+					for id, p in placed do
+						if not TouchLayout.SLOTS[id].optional then
+							for _, key in { "status", "wallet", "buffs" } do
+								check(
+									not circleHitsBox(p, (hb :: any)[key]),
+									tag .. ": " .. id .. " clear of " .. key
+								)
+							end
+						end
+					end
+				end
+			end
+		end
+		local src = require("@lune/fs").readFile("src/client/Ui/Hud.luau")
+		check(
+			string.find(src, "statusCard.Size.X.Offset < U.phone.statusCompactW", 1, true) ~= nil,
+			"renown line shortens"
+		)
+	end)
 end

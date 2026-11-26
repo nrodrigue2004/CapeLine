@@ -270,8 +270,22 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 	local out: HudBoxes
 	if compact then
 		local r = P.radarCompact
-		local sw = P.statusCompactW
 		local sx = m + r + gap
+		-- (Lane C mobile pass, 2026-11-26) on a 640 to 700 px wide phone the cluster's top-left button (GADGET)
+		-- reached into the status card: the card (and the wallet and buffs under it) narrows to stay clear of
+		-- every button beside its rows, never under statusMinW
+		local sideOf = m + 104 + 44
+		local reach = w
+		for id, p in placed do
+			local slot = TouchLayout.SLOTS[id]
+			if not slot.optional or (o.present and o.present[id]) then
+				local rad = p.size / 2 + (if id == "Boost" then TouchLayout.RING * s else 0)
+				if p.y - rad < sideOf then
+					reach = math.min(reach, if o.leftHanded then w - (p.x + rad) else p.x - rad)
+				end
+			end
+		end
+		local sw = math.clamp(math.floor(reach - gap - sx), P.statusMinW, P.statusCompactW)
 		local ty = m + 104 + 46
 		local rows = math.clamp(math.floor((h - m - ty + 6) / rowH), 0, 2)
 		out = {

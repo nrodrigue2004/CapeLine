@@ -806,8 +806,14 @@ local function refreshInfo()
 		renownFill.Size = UDim2.fromScale(math.clamp((h.xp or 0) / need, 0, 1), 1)
 		local at, what = Progress.nextUnlock(Config, h.level, StoryClient.journal)
 		what = what and string.split(what, ", ")[1] -- (first-30) the first of a level's unlocks fits the bar
-		renownText.Text = string.format("RENOWN %d/%d", h.xp or 0, need) -- (first-30: room for a mission name)
-			.. (if at and what then string.format("  NEXT LV %d: %s", at, what) else "")
+		-- (Lane C) a status card narrowed beside the cluster (a 640 px phone) drops the RENOWN and NEXT words
+		local narrow = statusCard.Size.X.Offset < U.phone.statusCompactW
+		renownText.Text = string.format(if narrow then "%d/%d" else "RENOWN %d/%d", h.xp or 0, need) -- (first-30: room for a mission name)
+			.. (
+				if at and what
+					then string.format(if narrow then "  LV %d: %s" else "  NEXT LV %d: %s", at, what)
+					else ""
+			)
 	end
 	local gadget = buttons.Gadget
 	if gadget then
@@ -1062,8 +1068,12 @@ layout = function()
 	-- the display parts and the top row's span
 	local hb = Kit.hudBoxes()
 	statusCard.Position = UDim2.fromOffset(hb.status.x, hb.status.y)
+	local wasW = cardFull.X
 	cardFull = Vector2.new(hb.status.w, hb.status.h)
 	fitCard()
+	if cardFull.X ~= wasW then
+		refreshInfo() -- (Lane C) the renown line's words follow the card's width
+	end
 	buffRow.Position = UDim2.fromOffset(hb.buffs.x, hb.buffs.y)
 	buffRow.Size = UDim2.fromOffset(hb.buffs.w, hb.buffs.h)
 	walletText.AnchorPoint = Vector2.zero
