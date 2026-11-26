@@ -23978,7 +23978,18 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-fourth polish pass (2026-11-26): the open-world activities minute to minute (incident and event variety,
 -- the Contract Board's re-roll and radar, moving bars and markers, lost cues, the hidden Mimic, squads on contracts,
 -- medals on a par, event pay through the scale); ONLY="Polish pass 34" (OPENWORLD_REPORT=1 prints the 30-minute table)
-(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config });
+-- the thirty-sixth polish pass (2026-11-26): the story missions moment to moment (a sim of every mission's steps: time,
+-- dead time, wipe walk-backs, hold waves; beats timed for the members watching, hold waves at the party's ring, the
+-- choice's SKIP AHEAD, checkpoints, held actors and twins as the party changes, squadmates told, the kept fake, find
+-- markers, the climb's regroup); ONLY="Polish pass 36" (MISSION_REPORT=1 prints the per-mission table)
+(require :: any)("./polish_pass36_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	place = process.args[1],
+	walker = missionWalker,
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -302,7 +302,8 @@ function SquadService.init()
 	DeathService.squadOf = function(hero)
 		return if hero.player and Q.pingSquad then SquadService.mates(hero.player) else {}
 	end
-	-- squadmates near the leader come into the mission
+	-- squadmates near the leader come into the mission (polish pass 36: in a fight too; MissionService leaves a mate
+	-- who is not free out and tells them why, where one in a fight was dropped here with no word)
 	MissionService.partyOf = function(leader)
 		local lh = HeroService.get(leader)
 		local lp = lh and HeroService.position(lh)
@@ -313,7 +314,7 @@ function SquadService.init()
 		for _, mate in SquadService.mates(leader) do
 			local mh = HeroService.get(mate)
 			local mp = mh and HeroService.position(mh)
-			if mh and mp and (mp - lp).Magnitude <= Q.missionRange and not HeroService.inCombat(mh) then
+			if mh and mp and (mp - lp).Magnitude <= Q.missionRange then
 				table.insert(out, mate)
 			end
 		end
