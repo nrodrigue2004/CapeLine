@@ -80,6 +80,17 @@ function StealthRules.blocked(
 	return false
 end
 
+-- (polish pass 35) Is the flat offset (dx, dz) from a robot facing `yaw` inside its back arc: within
+-- takedown.behind degrees of straight behind it (the same arc a takedown is made from)?
+function StealthRules.inBackArc(S: any, yaw: number, dx: number, dz: number, flat: number?): boolean
+	local l = flat or math.sqrt(dx * dx + dz * dz)
+	if l < 1e-3 then
+		return false
+	end
+	local fx, fz = yawDir(yaw)
+	return -(fx * dx + fz * dz) / l >= math.cos(math.rad(S.takedown.behind))
+end
+
 -- Suspicion a second a robot gets from seeing a quiet hero (0: it does not see it). dark: 0 day to 1 night.
 -- In the cone (halfAngle either side, not too far above the eye) out to the range shortened by the hero's
 -- visibility and the dark; very close beside or behind it is sensed slowly (peripheral); touch range always;
@@ -122,6 +133,11 @@ function StealthRules.sightRate(
 	end
 	if not inCone then
 		if d > range * G.peripheral then
+			return 0
+		end
+		-- (polish pass 35) its back arc (the takedown's, Config.Stealth.takedown.behind) senses nothing short of touch:
+		-- a sneak up behind a robot got 0.1 s at takedown reach before the "?" took the prompt away
+		if flat > 0.5 and StealthRules.inBackArc(S, e.yaw, dx, dz, flat) then
 			return 0
 		end
 		rate *= G.peripheralRate
@@ -216,7 +232,9 @@ function StealthRules.canTakedown(
 	if e.boss or cfg.miniBoss or cfg.boss or cfg.fake or cfg.twin then
 		return false, "boss"
 	end
-	if (e.aware or 0) >= 2 or e.target ~= nil then
+	-- (polish pass 35) an unaware robot only, as the device's prompt shows it (no "?"): the server took a "?" robot
+	-- too, so a changed client could chain takedowns through the robots a takedown's thud had just turned to look
+	if (e.aware or 0) >= 1 or e.target ~= nil then
 		return false, "aware"
 	end
 	local dx, dz = x - e.x, z - e.z
@@ -250,6 +268,40 @@ function StealthRules.takedownShare(S: any, cfg: any, rogue: boolean?): number?
 		return if rogue then S.takedown.rogueEliteShare else S.takedown.eliteShare
 	end
 	return 1
+end
+
+-- (polish pass 35) The hit a takedown deals (EnemyService.damage with no `from`, so a guard or a Shield Bearer's
+-- cover never takes it: the blow lands on its back panel), for a share from takedownShare: a kill is enough for its
+-- whole health through its mitigation; an elite's share of its max health the same way
+function StealthRules.takedownAmount(cfg: any, health: number, maxHealth: number, share: number): number
+	local through = math.max(0.05, 1 - ((cfg and cfg.mitigation) or 0))
+	if share >= 1 then
+		return health / through + 1
+	end
+	return maxHealth * share / through
+end
+
+-- (polish pass 35) Is a sneaking hero moving at a sneak's pace (the server's check; Config.Stealth.sneak.pace)?
+-- flat: its flat speed over sneak.paceWindow s; walk: its own walk speed now (the sneak's scale and its buffs in)
+function StealthRules.sneakPace(S: any, flat: number, walk: number): boolean
+	local N = S.sneak
+	return flat <= walk * (N.pace or math.huge) + (N.paceFlat or 0)
+end
+
+-- (polish pass 35) When a cloak started at cloakAt ends for a hero now flagged or not: flagged mid-cloak (the
+-- Crater's warning ran out, the PVP button), it ends at most cloak.pvpTime after it started
+function StealthRules.cloakEnd(S: any, cloakAt: number, cloakUntil: number, flagged: boolean?): number
+	if flagged then
+		return math.min(cloakUntil, cloakAt + S.rogue.cloak.pvpTime)
+	end
+	return cloakUntil
+end
+
+-- (polish pass 35) May a flagged enemy's auto-aim or lock-on take this hero? Not while cloaked past the shimmer's
+-- range (where every device draws it near see-through): a phone's or pad's auto-aim found a cloaked hero anywhere
+-- while a mouse had to find it by eye
+function StealthRules.aimable(S: any, cloaked: boolean?, dist: number): boolean
+	return not cloaked or dist <= S.rogue.cloak.shimmer
 end
 
 -- How long the Rogue's cloak lasts (shorter for a hero flagged for PvP)

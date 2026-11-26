@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
+local StealthRules = require(Shared:WaitForChild("StealthRules")) -- (polish pass 35) a cloaked enemy's aim rule
 
 local State = require(script.Parent.Parent.State)
 local PhaseClient = require(script.Parent.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
@@ -145,6 +146,26 @@ function PvpClient.targets(): { { player: Player, id: number, pos: Vector3 } }
 		end
 	end
 	return out
+end
+
+-- (polish pass 35) The targets auto-aim and the lock-on may take from `from` (this hero's root when nil): a cloaked
+-- enemy only inside the cloak's shimmer range (StealthRules.aimable), the same on a phone, a pad and a mouse
+function PvpClient.aimTargets(from: Vector3?): { { player: Player, id: number, pos: Vector3 } }
+	local list = PvpClient.targets()
+	local at = from
+	if not at then
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		at = root and root.Position
+	end
+	for i = #list, 1, -1 do
+		local t = list[i]
+		local d = if at then (t.pos - at).Magnitude else math.huge
+		if not StealthRules.aimable(Config.Stealth, t.player:GetAttribute("Cloaked") == true, d) then
+			table.remove(list, i)
+		end
+	end
+	return list
 end
 
 -- A flagged player's position by combat id (beams that follow a PvP target)

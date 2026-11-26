@@ -46,6 +46,9 @@ StealthClient.candidate = nil :: number? -- the robot a takedown would hit now
 StealthClient.candidateHow = nil :: string? -- "behind" or "above"
 
 local sneaking = false
+-- (polish pass 35) no prompt until the server's takedown cooldown (Config.Stealth.takedown.cooldown) is over: a press
+-- inside it showed the prompt and the server refused it with nothing on screen. A refusal clears it (press again)
+local takedownReady = 0
 
 function StealthClient.sneaking(): boolean
 	return sneaking
@@ -100,6 +103,7 @@ function StealthClient.takedown(): boolean
 	end
 	Net.send("StealthTakedown", id)
 	StealthClient.candidate = nil
+	takedownReady = os.clock() + S.takedown.cooldown
 	return true
 end
 
@@ -120,6 +124,7 @@ local function scan()
 		and hum.Health > 0
 		and not InputController.frozen
 		and StoryClient.openingStep() ~= "catch"
+		and os.clock() >= takedownReady
 	then
 		local reach = S.takedown.aboveRange * 2.2
 		for id, at in EnemyRenderer.each() do
@@ -213,6 +218,9 @@ function StealthClient.init()
 		StealthClient.Changed:Fire(d)
 	end)
 	Net.listen("StealthEvent", function(data: any)
+		if type(data) == "table" and data.k == "refused" and data.why ~= "cooldown" then
+			takedownReady = 0
+		end
 		if type(data) == "table" then
 			StealthClient.Event:Fire(data)
 		end

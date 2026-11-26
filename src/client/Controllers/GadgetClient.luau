@@ -30,7 +30,9 @@ function GadgetClient.fraction(): number
 end
 
 local function draw(kind: string, at: Vector3, owner: Player?)
-	if kind == "SmokeBomb" then
+	if kind == "GrapplingHook" then
+		GadgetFx.hook(owner, at, G.GrapplingHook.time) -- (polish pass 35) the line it pulls along (there was none)
+	elseif kind == "SmokeBomb" then
 		GadgetFx.smoke(at)
 	elseif kind == "Decoy" then
 		if not GadgetFx.decoy(owner, at, G.Decoy.duration) then
@@ -76,15 +78,29 @@ function GadgetClient.aimDir(): Vector3
 	return if dir.Magnitude > 1 then dir.Unit else cam.CFrame.LookVector
 end
 
+local lastAim: Vector3? = nil
 function GadgetClient.init()
 	InputController.Pressed:Connect(function(action)
 		if action ~= "Gadget" or not State.hero.gadget or os.clock() < readyAt then
 			return
 		end
-		Net.send("GadgetUse", GadgetClient.aimDir())
+		lastAim = GadgetClient.aimDir()
+		Net.send("GadgetUse", lastAim)
 	end)
 	Net.listen("GadgetResult", function(data)
 		if not data.ok then
+			-- (polish pass 35) a hook that found nothing in reach shot out and wound back with no sign at all
+			local char = Players.LocalPlayer.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if data.miss and data.kind == "GrapplingHook" and root and lastAim then
+				HeroAnimator.gadget(Players.LocalPlayer, data.kind)
+				GadgetFx.hook(
+					Players.LocalPlayer,
+					root.Position + lastAim * G.GrapplingHook.range,
+					0.35,
+					true
+				)
+			end
 			return
 		end
 		if data.by then
@@ -101,6 +117,7 @@ function GadgetClient.init()
 		local row = G[data.kind]
 		if data.kind == "GrapplingHook" and data.target then
 			MoveController.arcTo(data.target, row.time, row.height)
+			draw(data.kind, data.target, Players.LocalPlayer)
 		elseif data.target then
 			draw(data.kind, data.target, Players.LocalPlayer)
 		end
