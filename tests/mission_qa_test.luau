@@ -783,7 +783,7 @@ return function(T: any)
 
 	-- (2026-11-26, Lane B: one test per run of 12 chains, so SHARD=k/N spreads the walk, about 12 s a chain;
 	-- as one test the 60 chains outran the shard's time limit)
-	local WALK_GROUP = 12
+	local WALK_GROUP = 6 -- (2026-11-26) 6 chains a test, so no shard runs past the 900 s watchdog under load
 	for from = 1, #SQ.chains, WALK_GROUP do
 		local to = math.min(from + WALK_GROUP - 1, #SQ.chains)
 		test(
@@ -923,109 +923,120 @@ return function(T: any)
 
 	-- (2026-11-26, Lane B: one test per mobility pick, so SHARD=k/N spreads the walk; as one test every chain
 	-- times every pick took about 9 minutes, past a shard's 900 s limit)
-	for _, pick in PICKS do
-		test(
-			"Mission QA: side quest robots and runners out of reach come back down, every chain and pick ("
-				.. pick
-				.. ")",
-			function()
-				if not T.place or not W0 then
-					return
-				end
-				local ROBOTS = { fight = true, finale = true, chase = true, photo = true }
-				local fly = pick == "flight"
-				local W, n = nil, 0
-				for _, chain in SQ.chains do
-					local side = sidesOf(chain)[1]
-					for idx, step in chain.steps do
-						local st = SQPlan.goal(step, side)
-						if not st or not ROBOTS[st.kind] then
-							continue
-						end
-						if not W or n >= 25 then
-							W, n = sqSquad({ side }, pick), 0 -- a fresh server now and then (the walker's memory)
-						end
-						n += 1
-						local p = W.squad[1]
-						W.rayHit = { Instance = true } -- (no photos taken: the photo bots stay put)
-						W.heroes[p].side = side
-						local g = onStep(W, { p }, chain, idx)
-						local goal = goalOf(W, p)
-						local name = string.format("%s %s step %d %s", pick, chain.id, idx, st.kind)
-						if not g or not goal then
-							check(false, name .. ": the group is up")
-							continue
-						end
-						W.run(0.5) -- the finale's villain steps out
-						local c = goal.chase
-						local id = if c then c.id elseif goal.boss then goal.boss else next(goal.enemies)
-						local e = id and W.Enemy.get(id)
-						check(e ~= nil, name .. ": a robot to reach")
-						if not e then
-							continue
-						end
-						-- (scene actors, 2026-11-23: a finale's villain stands held for its scene first, then fights)
-						for _ = 1, 60 do
-							if not e.held then
-								break
+	-- (2026-11-26) each pick in halves of the chains, so no shard runs past the 900 s watchdog under load
+	local HALF = math.ceil(#SQ.chains / 2)
+	for _, half in { { 1, HALF }, { HALF + 1, #SQ.chains } } do
+		for _, pick in PICKS do
+			test(
+				string.format(
+					"Mission QA: side quest robots and runners out of reach come back down, every chain and pick (%s, chains %d-%d)",
+					pick,
+					half[1],
+					half[2]
+				),
+				function()
+					if not T.place or not W0 then
+						return
+					end
+					local ROBOTS = { fight = true, finale = true, chase = true, photo = true }
+					local fly = pick == "flight"
+					local W, n = nil, 0
+					for ci = half[1], half[2] do
+						local chain = SQ.chains[ci]
+						local side = sidesOf(chain)[1]
+						for idx, step in chain.steps do
+							local st = SQPlan.goal(step, side)
+							if not st or not ROBOTS[st.kind] then
+								continue
 							end
-							W.run(1)
-						end
-						check(not e.held, name .. ": the villain's scene hold ends")
-						local spot = goal.bossAt
-							or (c and roblox.Vector3.new(c.path[1][1], c.path[1][2], c.path[1][3]))
-							or goal.target
-							or g.home
-						W.heroes[p].pos = spot
-						local floor = spot.Y - 3
-						local heightAt = W.Enemy.heightAt
-						local oldPath = c and c.path
-						if c then
-							-- the runner up on a ledge nobody without Flight climbs (its path keeps it there)
-							W.Enemy.heightAt = function()
-								return floor - 60
+							if not W or n >= 25 then
+								W, n = sqSquad({ side }, pick), 0 -- a fresh server now and then (the walker's memory)
 							end
-						else
-							W.Enemy.heightAt = function()
-								return floor
+							n += 1
+							local p = W.squad[1]
+							W.rayHit = { Instance = true } -- (no photos taken: the photo bots stay put)
+							W.heroes[p].side = side
+							local g = onStep(W, { p }, chain, idx)
+							local goal = goalOf(W, p)
+							local name = string.format("%s %s step %d %s", pick, chain.id, idx, st.kind)
+							if not g or not goal then
+								check(false, name .. ": the group is up")
+								continue
 							end
-							e.x, e.z = spot.X + 30, spot.Z
-							e.y = floor + 2 + 40
-						end
-						for _ = 1, FAIL.after + 3 do
-							W.run(1)
-						end
-						W.Enemy.heightAt = heightAt
-						local d = math.sqrt((e.x - spot.X) ^ 2 + (e.z - spot.Z) ^ 2)
-						-- (under the sea everyone swims: height alone never takes a robot out of reach)
-						local high = fly or goal.deep == true
-						if c then
-							if high then
+							W.run(0.5) -- the finale's villain steps out
+							local c = goal.chase
+							local id = if c then c.id elseif goal.boss then goal.boss else next(goal.enemies)
+							local e = id and W.Enemy.get(id)
+							check(e ~= nil, name .. ": a robot to reach")
+							if not e then
+								continue
+							end
+							-- (scene actors, 2026-11-23: a finale's villain stands held for its scene first, then fights)
+							for _ = 1, 60 do
+								if not e.held then
+									break
+								end
+								W.run(1)
+							end
+							check(not e.held, name .. ": the villain's scene hold ends")
+							local spot = goal.bossAt
+								or (c and roblox.Vector3.new(c.path[1][1], c.path[1][2], c.path[1][3]))
+								or goal.target
+								or g.home
+							W.heroes[p].pos = spot
+							local floor = spot.Y - 3
+							local heightAt = W.Enemy.heightAt
+							local oldPath = c and c.path
+							if c then
+								-- the runner up on a ledge nobody without Flight climbs (its path keeps it there)
+								W.Enemy.heightAt = function()
+									return floor - 60
+								end
+							else
+								W.Enemy.heightAt = function()
+									return floor
+								end
+								e.x, e.z = spot.X + 30, spot.Z
+								e.y = floor + 2 + 40
+							end
+							for _ = 1, FAIL.after + 3 do
+								W.run(1)
+							end
+							W.Enemy.heightAt = heightAt
+							local d = math.sqrt((e.x - spot.X) ^ 2 + (e.z - spot.Z) ^ 2)
+							-- (under the sea everyone swims: height alone never takes a robot out of reach)
+							local high = fly or goal.deep == true
+							if c then
+								if high then
+									check(
+										c.path == oldPath,
+										name .. ": a party that flies: the runner keeps its run"
+									)
+								else
+									check(c.path ~= oldPath, name .. ": a fresh run for the runner")
+									check(
+										d <= 80,
+										string.format("%s: the runner beside the hero (%.0f studs)", name, d)
+									)
+								end
+							elseif high then
 								check(
-									c.path == oldPath,
-									name .. ": a party that flies: the runner keeps its run"
+									e.y - floor > 30,
+									name .. ": a party that flies or swims: left where it is"
 								)
 							else
-								check(c.path ~= oldPath, name .. ": a fresh run for the runner")
 								check(
-									d <= 80,
-									string.format("%s: the runner beside the hero (%.0f studs)", name, d)
+									e.y - floor <= 6,
+									string.format("%s: it came down (%.1f over)", name, e.y - floor)
 								)
+								check(d <= 12, string.format("%s: beside the hero (%.1f studs)", name, d))
 							end
-						elseif high then
-							check(e.y - floor > 30, name .. ": a party that flies or swims: left where it is")
-						else
-							check(
-								e.y - floor <= 6,
-								string.format("%s: it came down (%.1f over)", name, e.y - floor)
-							)
-							check(d <= 12, string.format("%s: beside the hero (%.1f studs)", name, d))
+							check(#W.errors == 0, name .. ": no script errors: " .. (W.errors[1] or ""))
 						end
-						check(#W.errors == 0, name .. ": no script errors: " .. (W.errors[1] or ""))
 					end
 				end
-			end
-		)
+			)
+		end
 	end
 
 	test(
