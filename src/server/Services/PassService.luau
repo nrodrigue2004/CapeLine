@@ -46,9 +46,31 @@ local E = Config.Episodes
 local Bits = ProfileSchema.Bits
 
 -- Roll a profile to the live season and week. Returns this week's episode and its number.
-local function roll(profile: any): (any?, number)
+-- (polish pass 30) a season's end first claims every tier the save reached and left unclaimed (PassRules.settle); its
+-- Credits and Dust are paid to the player (or straight into the save's wallet when no player is given)
+local function roll(profile: any, player: Player?): (any?, number)
 	local now = os.time()
 	local season = PassRules.season(P, now)
+	local settled = PassRules.settle(Config, profile, season)
+	if #settled > 0 then
+		local credits, dust = 0, 0
+		for _, row in settled do
+			if row.kind == "credits" then
+				credits += row.v
+			elseif row.kind == "dust" then
+				dust += row.v
+			end
+		end
+		if player then
+			EconomyService.addCredits(player, credits)
+			EconomyService.addDust(player, dust)
+			BadgeService.book(player) -- a pass title or trim claimed now shows in the title list
+			Analytics.event(player, "pass_claim", #settled, { "settle", "season" })
+		else
+			profile.currency.credits += credits
+			profile.currency.dust += dust
+		end
+	end
 	PassRules.roll(profile.pass, season)
 	local ep, e, week = PassRules.episode(Config, now)
 	PassRules.episodeRoll(profile.episode, week)
@@ -66,7 +88,7 @@ local function sendState(player: Player, claimed: { number }?)
 	if not profile then
 		return
 	end
-	local ep, e = roll(profile)
+	local ep, e = roll(profile, player)
 	local pass = profile.pass
 	local d = PassRules.data(P, pass.season)
 	local steps = {}
@@ -118,7 +140,7 @@ function PassService.xp(player: Player, n: number, kind: string?, reason: string
 	if not profile then
 		return
 	end
-	roll(profile)
+	roll(profile, player)
 	if not PassRules.data(P, profile.pass.season) then
 		return -- no season running (no rewards written for it)
 	end
@@ -147,7 +169,7 @@ function PassService.count(player: Player, key: string, n: number?)
 	if not profile then
 		return
 	end
-	local ep, e = roll(profile)
+	local ep, e = roll(profile, player)
 	if not ep then
 		return
 	end
@@ -176,7 +198,7 @@ local function claim(player: Player, tier: number, track: number)
 	if not profile then
 		return
 	end
-	roll(profile)
+	roll(profile, player)
 	local paid = track == 1
 	local ok, row = PassRules.claim(Config, profile, tier, paid)
 	if not ok or not row then
@@ -209,7 +231,7 @@ end
 local function seen(player: Player)
 	local profile = DataService.get(player)
 	if profile then
-		roll(profile)
+		roll(profile, player)
 		profile.episode.intro = profile.episode.week
 		DataService.saveSoon(player)
 	end
@@ -222,7 +244,7 @@ local function playOp(player: Player)
 	if not profile or not hero then
 		return
 	end
-	local ep, e = roll(profile)
+	local ep, e = roll(profile, player)
 	if hero.level < E.opFloor then
 		Net.fire("Toast", player, { id = "missionRefused", reason = "level" })
 		return
@@ -259,7 +281,7 @@ function PassService.init()
 	Net.on("EpisodeSeen", seen)
 	Net.on("EpisodeOp", playOp)
 	DataService.Loaded:Connect(function(player: Player, profile: any)
-		roll(profile)
+		roll(profile, player)
 		task.delay(6, function()
 			if player.Parent then
 				sendState(player) -- the device shows this week's intro panels once

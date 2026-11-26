@@ -4,7 +4,8 @@
 --   from 1970. Season s runs Config.Pass.weeks weeks from Config.Pass.startWeek (before it: season 1 week 1).
 -- * The save (profile.pass): season, xp, paid (the season's paid track, from a receipt), claimed (free and
 --   paid tier bits), day (the last daily first-win bonus), titles and trims (pass looks kept forever).
---   roll() starts a new season: xp, paid and claims reset; the looks stay.
+--   roll() starts a new season: xp, paid and claims reset; the looks stay. settle() first claims every tier the old
+--   season reached and left unclaimed (polish pass 30).
 -- * Pass XP: addXp() caps at the last tier; the first win of a UTC day adds the daily bonus. Never doubled.
 -- * claim(): a reached tier's reward once per track; the paid track needs paid; looks go into their own
 --   stores (emotes, tints, travel styles, pieces, props, pass titles and trims); Credits and Dust come back
@@ -203,6 +204,28 @@ function PassRules.claim(Config: any, profile: any, tier: number, paid: boolean)
 	Bits.set(if paid then pass.claimed.paid else pass.claimed.free, tier - 1)
 	PassRules.give(Config, profile, row)
 	return true, row
+end
+
+-- (polish pass 30) the season is ending for this save (`season` is the live one, the save still holds an older one):
+-- every tier it reached and never claimed is claimed now, on the free track and (bought) the paid track, so roll()
+-- does not wipe them: a hero who reached tier 30 and never opened the pass lost its Credits, Dust, titles, travel
+-- styles and the season's power path at the next Monday. Returns the claimed rows (the server pays Credits and Dust).
+function PassRules.settle(Config: any, profile: any, season: number): { any }
+	local P = Config.Pass
+	local pass = profile.pass
+	local out = {}
+	if pass.season == season or not PassRules.data(P, pass.season) then
+		return out
+	end
+	for tier = 1, PassRules.tier(P, pass.xp) do
+		for _, paid in { false, true } do
+			local ok, row = PassRules.claim(Config, profile, tier, paid)
+			if ok and row then
+				table.insert(out, row)
+			end
+		end
+	end
+	return out
 end
 
 -- A reward's short text for the cards
