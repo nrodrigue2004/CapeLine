@@ -1506,9 +1506,10 @@ local function tickChoice(run: Run, track: Track, st: any)
 		local r: any = run
 		r.chose = r.chose or {}
 		r.chose[track.key] = lead
-		-- (polish pass 29) the pick as saved (a card answered twice keeps the first)
+		-- (polish pass 29) the pick as saved (a card answered twice keeps the first); the answer itself when not saved
 		local saved = StoryService.story(lead)
-		notePick(run, track.key, st.choice, saved and saved.choices[st.choice] or option)
+		local kept = saved and saved.choices[st.choice] or 0
+		notePick(run, track.key, st.choice, if saves and kept > 0 then kept else option)
 		track.have = 1
 	end)
 end
