@@ -310,7 +310,16 @@ return function(T: any)
 		local hp = max
 		local graceUntil = 0
 		local hero = { id = 1, x = 0, y = 3, z = 0, alive = true, lx = 0, lz = 1 }
-		local dps = 1.8 * Formulas.power(Config, level) * 0.7 * Config.Combat.powerDamage.basic
+		-- (polish pass 23, updated on purpose) past the robots' curve start (Config.Enemies.scale.curve) robots grow
+		-- with the typical hero's damage (Formulas.robotScale), so the model's hero grows with it too: level 15's
+		-- gearless damage x the typical hero's growth from 15 (Formulas.heroCurve; ranks and gear every level 40
+		-- has). Its health stays the gearless Formulas.health, the hard case.
+		local curve = Config.Enemies.scale.curve
+		local at = if curve and level > curve.from then curve.from else level
+		local dps = 1.8 * Formulas.power(Config, at) * 0.7 * Config.Combat.powerDamage.basic
+		if at ~= level then
+			dps *= (Formulas.heroCurve(Config, level) :: number) / (Formulas.heroCurve(Config, at) :: number)
+		end
 		local t = 0
 		while t < 120 do
 			t += 1 / 30
