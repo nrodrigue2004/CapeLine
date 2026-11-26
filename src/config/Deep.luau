@@ -88,6 +88,7 @@ return {
 		-- (polish pass 19) the ColorCorrection's darkening just under the surface and at the trench floor (was 0.05 to
 		-- 0.30, on top of the haze: the Trench read near black)
 		dim = { 0.04, 0.18 },
+		surfaceGive = 0.6, -- (polish pass 19) the camera leaves the underwater look only this far over the surface
 		renameAfter = 30, -- (polish pass 19) seconds out of the water before the same area's name shows again
 		fogStart = 10, -- Lighting fog, only for a place with no Atmosphere
 		fogEnd = 160,

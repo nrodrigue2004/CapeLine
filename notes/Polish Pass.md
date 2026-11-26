@@ -863,3 +863,53 @@ Left for nate: (a) the family split and names are Claude's, NATE TO TUNE; (b) th
 have no on-screen number beyond the chip (no toast by design); (c) the hourly cap's ledger is per server, so a hop to
 a new server starts a fresh hour (6 more, about 100 Renown at level 30 at most). For Lane B: nothing changed in their
 areas (no toast, popup, sound or layout change; the combo reuses the "combo" juice row).
+
+## Nineteenth pass (2026-11-26)
+
+Why: the underwater areas end to end, played as a hero would (nate's pillars: physics, impact, power fantasy,
+variety, an alive world, phone players): in and out of the water, swimming on touch and pad, the camera and the look
+under the surface, every power path's skills under the sea, the sea robots, the Leviathan Engine over the Trench, the
+Sunken Line rescues and sunken caches, and the soft-locks. Found by reading each path from the press to the server and
+back, and by headless sims (CastPlan under the sea for every damaging skill, BossSim with a diver under the Leviathan,
+the torpedo's steer). Small and safe: no new feature, save version or title bit. Tests in
+`tests/polish_pass19_test.luau` (`ONLY="Polish pass 19"`; #20 is the table test). Studio checks 2400-2449.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | Leap pressed while swimming deep started a Leap crouch (6 studs a second) and then launched a full leap from the seabed, so "Leap rises" fought itself | deeper than `Move.swim.leapOut` (4) under the top Leap only swims up while held; near the top it still leaps out (`MoveMath.swimLeapsOut`) |
+| 2 | On a phone the DOWN button was hidden in the water for most picks (only tilting the camera sank); SPRINT showed and did nothing | labels while swimming: DOWN "DIVE" for every pick, LEAP "UP" in deep water, no SPRINT |
+| 3 | Down while swimming fired the Acrobat's flip, an air move, under the water | Down only dives while swimming |
+| 4 | A hero bobbing at the surface got the area's name toast on every dip | named once a visit; the same area again only after 30 s dry (`DeepLayout.nameAgain`) |
+| 5 | The Trench floor read near black on a phone (darkening -0.30 on top of an 0.85 haze): caches and robots lost | lighter at depth: haze 0.55-0.72, darkening 0.04-0.18 (`DeepLayout.lookAt`) |
+| 6 | "TRAPPED! SWIM CLOSE" stayed over a commuter already being carried | hidden while carried |
+| 7 | Bubbles: a new part and tween every 0.08 s on every preset | by preset (low 0.3 s, medium 0.14, high 0.08), at most 14 rising |
+| 8 | Ten cache countdowns rewrote their text every frame | written only when the second changes |
+| 9 | A camera bobbing on the waterline flipped the tint, fog and the sky's Atmosphere on and off every few frames | it leaves the underwater look only 0.6 over the surface (`DeepLayout.cameraUnder`) |
+| 10 | Under the sea the server's ground was street height (its rays know only city parts, not the Terrain seabed): fields, leaps, throws, placed decoys and turrets, walls and minions cast under the water came down above the surface, far from every sea robot | the ground under the surface is the area's floor (`DeepLayout.seabed`, CombatService's groundY); a flier over the sea keeps the surface |
+| 11 | The server's rays ran through the seabed: a leap under the water landed its hit at full range while the caster's device flew the hero to where its own ray met the seabed; aimed fields and missed shots went the whole range | world.rayDist stops on the seabed (`DeepLayout.rayFloor`) |
+| 12 | Aiming from over the sea at something under it (a raft, the Leviathan's surface, a hover) with nothing locked: the crosshair's point stopped on the water's top | the crosshair's ray ignores the water (CombatClient aimParams) |
+| 13 | Searing Gaze from over the sea stopped on the water's top (and a line's blast point dug nothing under the water) | the server's land point ignores the water (landParams); the frost breath keeps it to freeze the top |
+| 14 | The device drew the eye beam stopping at the water's top | SweepFx's beam ray ignores the water too |
+| 15 | Frost in the Sunken Line put its raft up in the Docks' street (a colliding slab in the road) | a raft only over open sea (`DeepLayout.openWater`) |
+| 16 | The Leviathan hit and hunted heroes anywhere under it: a cache diver on the Trench floor took the tail sweep, the volley's circles and the harpoon from 200 studs above, drawn where they could not see them | heroes more than `below` (60) under it are out of its fight (`BossSim.outOfReach`); the fight round the hull is unchanged |
+| 17 | A hero stuck under the seabed's Terrain had no way out (the fall catch is only under y -280) | 30+ studs under the area's floor (deeper than any crater): set back on the floor (`DeepLayout.stuckUnder`, SafehouseService) |
+| 18 | Treading water at the quay's edge paid only on a bob (root 2 under the waterline at most) | 4 under counts as at the surface (`Deep.rescues.quay.surface`) |
+| 19 | A slot switch or Give Up mid-rescue came up at a safehouse still holding the commuter (and could walk them to the quay) | a new body lets go |
+| 20 | (table) every damaging skill of every path under the sea | each one hits, lands by the robots on the seabed or moves the hero; nothing lands over the surface |
+
+Checked and fine as they are (no change): caches pay once per hero per 15 minutes (kept through a rejoin) and a
+commuter once per delivery; Downed underwater lets go (alive is false while Downed), the Downed crawl speed holds in
+the water and allies revive within 8 studs in 3D; fast travel from the water lets go of a commuter and its flight
+passes through the Docks' street from the Sunken Line; torpedoes (40 studs a second, 60 degrees a second, 3.2 s) are
+swum clear across their way at every mobility's swim speed and pop at the surface; the Leviathan's telegraphs (1.2 s
+and more), the whirlpool's 14 studs a second drag against swim speeds of 36 and more, and its 3.6 to 2.5 s gaps; the
+Coilfin's swim and the server's swim cap; sea robots stay wet and land robots out of the water; Tide, Fire, Earth,
+Storm and Frost water reactions.
+
+Left for nate: (a) a hero 60+ studs under the Leviathan with a long bolt can still reach its hull while out of its
+reach (`below` is NATE TO TUNE); (b) ambient sea robots (Torpedo Sentries' torpedoes) still spawn round heroes
+swimming in a world boss's arena, as land robots do round every boss; (c) the world bosses' health (60,000 + 4,000 a
+hero) puts a solo Leviathan at about 5.5 minutes and 5 heroes at about 85 s: the 40-100 s band holds from about 5
+heroes, the same for every world boss (unchanged). For Lane B (not changed): the underwater sounds and music are
+theirs; the "Sunken cache opened!" and area-name toasts use the existing toast rows (no layout change); Fathom's Finds,
+The Glow Reef and The Whale Song sites were not touched.

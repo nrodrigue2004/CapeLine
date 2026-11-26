@@ -240,6 +240,45 @@ function DeepLayout.seabed(Config: any, x: number, y: number, z: number): number
 	return f
 end
 
+-- (polish pass 19) How far along a unit ray from (ox, oy, oz) it meets the seabed of the water it is over (at most
+-- `max`). The server's rays only know the city's parts, so under the sea a leap, an aimed field or a missed shot ran
+-- its whole range through the Terrain floor (the caster's device, whose rays see it, landed the leap short of the
+-- server's hit). Two steps across the depth bands are close enough for a landing spot
+function DeepLayout.rayFloor(
+	Config: any,
+	ox: number,
+	oy: number,
+	oz: number,
+	dx: number,
+	dy: number,
+	dz: number,
+	max: number
+): number
+	if dy > -1e-3 then
+		return max
+	end
+	local f = DeepLayout.floorAt(Config, ox, oz, oy)
+	if f == nil or oy < f then
+		return max
+	end
+	local t = (oy - f) / -dy
+	for _ = 1, 2 do
+		if t >= max then
+			return max
+		end
+		local f2 = DeepLayout.floorAt(Config, ox + dx * t, oz + dz * t, oy + dy * t)
+		if f2 == nil then
+			return max -- out of the water's area (the shore's parts stop it)
+		end
+		if f2 == f then
+			break
+		end
+		f = f2
+		t = math.max(0, (oy - f) / -dy)
+	end
+	return math.min(t, max)
+end
+
 -- (polish pass 19) A hero this far under their area's floor (Config.Deep.stuck.below, deeper than any crater digs) is
 -- stuck in the seabed's Terrain: returns where to set them down (the floor plus `up`), else nil
 function DeepLayout.stuckUnder(Config: any, x: number, y: number, z: number): number?
@@ -269,6 +308,20 @@ function DeepLayout.lookAt(Config: any, depth: number): (number, number, number)
 	local k = math.clamp(depth / math.abs(Config.Deep.trench.floor), 0, 1)
 	local dim = L.dim or { 0.05, 0.3 }
 	return k, -(dim[1] + (dim[2] - dim[1]) * k), L.haze[1] + (L.haze[2] - L.haze[1]) * k
+end
+
+-- (polish pass 19) Is the camera under the water, with a little give at the top: it goes under below the surface and
+-- comes back up only `up` (Config.Deep.look.surfaceGive) over it, so a camera bobbing on the waterline with a
+-- swimmer no longer flips the tint, fog and Atmosphere every frame
+function DeepLayout.cameraUnder(Config: any, x: number, y: number, z: number, was: boolean): boolean
+	if DeepLayout.underwater(Config, x, y, z) then
+		return true
+	end
+	if not was then
+		return false
+	end
+	local give = Config.Deep.look.surfaceGive or 0
+	return y < waterY(Config) + give and DeepLayout.underwater(Config, x, waterY(Config) - 1, z)
 end
 
 -- (polish pass 19) Name the area again? A new area, or the same one after `dry` seconds out of the water (a hero

@@ -137,6 +137,11 @@ local world: CastPlan.World = {
 		local from, dir = Vector3.new(ox, oy, oz), Vector3.new(dx, dy, dz)
 		local hit = Workspace:Raycast(from, dir * max, losParams)
 		local d = if hit then (hit.Position - from).Magnitude else max
+		if dir.Magnitude > 0.5 then
+			-- (polish pass 19) and on the seabed under the sea (Terrain, which losParams does not see)
+			local u = dir.Unit
+			d = math.min(d, DeepLayout.rayFloor(Config, ox, oy, oz, u.X, u.Y, u.Z, d))
+		end
 		return if dir.Magnitude > 0.5 then BuildingService.ray(from, dir.Unit, d) else d
 	end,
 	groundY = function(x, y, z)

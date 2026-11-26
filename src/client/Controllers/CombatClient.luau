@@ -177,10 +177,12 @@ local PREDICTED =
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
--- (polish pass 19) the aim sees through the water: from over the sea (a raft, the Leviathan's surface, a hover) the
--- crosshair's point stopped on the water's top in front of a robot under it, and a leap's or field's ground under the
--- water is the seabed, as the server now sums it (CombatService's groundY, DeepLayout.seabed)
-rayParams.IgnoreWater = true
+-- (polish pass 19) the crosshair sees through the water: from over the sea (a raft, the Leviathan's surface, a hover)
+-- its point stopped on the water's top in front of what was under it. The leap's ground keeps rayParams (the surface
+-- from above, the seabed from under it: as the server sums it, CombatService's groundY and DeepLayout.seabed)
+local aimParams = RaycastParams.new()
+aimParams.FilterType = Enum.RaycastFilterType.Exclude
+aimParams.IgnoreWater = true
 
 -- (polish pass 6, perf) kept SKIP_KEEP s, and the aim's params take it only when it is a new list (the aim and the
 -- leap's land check rebuilt it and copied it into the params every ray, every frame a key was held)
@@ -217,6 +219,7 @@ local function skipRays()
 	if skipSetOn ~= list then
 		skipSetOn = list
 		rayParams.FilterDescendantsInstances = list
+		aimParams.FilterDescendantsInstances = list
 	end
 end
 
@@ -319,7 +322,7 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 		return bestPos, bestId, bestPos
 	end
 	skipRays()
-	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * 400, rayParams)
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * 400, aimParams)
 	local point = if hit then hit.Position else ray.Origin + ray.Direction.Unit * 400
 	return point, 0, nil
 end

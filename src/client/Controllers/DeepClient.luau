@@ -446,7 +446,9 @@ local function step()
 	local cam = Workspace.CurrentCamera
 	if cam then
 		local p = cam.CFrame.Position
-		local under = DeepLayout.underwater(Config, p.X, p.Y, p.Z)
+		-- (polish pass 19) with a little give at the waterline (DeepLayout.cameraUnder): a bobbing camera made and
+		-- destroyed the tint and swapped the sky's Atmosphere every few frames
+		local under = DeepLayout.cameraUnder(Config, p.X, p.Y, p.Z, DeepClient.underwater)
 		DeepClient.underwater = under
 		setLook(under, Config.World.coast.waterY - p.Y)
 		swayKelp(now, p)
