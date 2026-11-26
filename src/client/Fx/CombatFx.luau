@@ -7917,8 +7917,18 @@ function CombatFx.torpedo(pos: Vector3, vel: Vector3, home: number, turn: number
 	end))
 end
 
--- An enemy attack is coming: a red ground marker that fills over `time` (Brute slam, Sentinel sweep)
-function CombatFx.warn(center: Vector3, radius: number, time: number, arc: number?, yaw: number?)
+-- An enemy attack is coming: a red ground marker that fills over `time` (Brute slam, Sentinel sweep). (polish pass 27)
+-- live() (optional) says the wind-up still holds: a stun, a throw or a hit that cuts it fades the marker at once (it ran
+-- out on the floor with no blow); the edge is Neon at Config.Fx.robots.warn's alphas, readable on a phone
+function CombatFx.warn(
+	center: Vector3,
+	radius: number,
+	time: number,
+	arc: number?,
+	yaw: number?,
+	live: (() -> boolean)?
+)
+	local W = F.robots.warn
 	local floor = center + Vector3.new(0, 0.15, 0)
 	local outline = part(
 		Vector3.new(0.12, radius * 2, radius * 2),
@@ -7926,10 +7936,10 @@ function CombatFx.warn(center: Vector3, radius: number, time: number, arc: numbe
 		WARN,
 		Enum.PartType.Cylinder
 	)
-	outline.Transparency = 0.5
-	outline.Material = Enum.Material.SmoothPlastic
+	outline.Transparency = if W then W.outline else 0.5
+	outline.Material = if W and W.neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	local fill = part(Vector3.new(0.14, 0.5, 0.5), outline.CFrame, WARN, Enum.PartType.Cylinder)
-	fill.Transparency = 0.35
+	fill.Transparency = if W then W.fill else 0.35
 	TweenService:Create(
 		fill,
 		TweenInfo.new(time, Enum.EasingStyle.Linear),
@@ -7937,6 +7947,7 @@ function CombatFx.warn(center: Vector3, radius: number, time: number, arc: numbe
 	):Play()
 	Debris:AddItem(outline, time + 0.05)
 	Debris:AddItem(fill, time + 0.05)
+	local pieces = { outline, fill }
 	if arc and arc < 360 and yaw then
 		-- a front arc: two edge lines show the safe side
 		local half = math.rad(arc / 2)
@@ -7944,12 +7955,30 @@ function CombatFx.warn(center: Vector3, radius: number, time: number, arc: numbe
 			local a = yaw + s * half
 			local d = Vector3.new(-math.sin(a), 0, -math.cos(a))
 			local edge = part(
-				Vector3.new(0.4, 0.2, radius),
+				Vector3.new(if W then W.edge else 0.4, 0.2, radius),
 				CFrame.lookAt(floor + d * radius / 2, floor + d * radius),
 				WARN
 			)
 			Debris:AddItem(edge, time + 0.05)
+			table.insert(pieces, edge)
 		end
+	end
+	if live then
+		local t = 0
+		local conn: RBXScriptConnection
+		conn = RunService.Heartbeat:Connect(FrameProf.wrap("CombatFx", function(dt)
+			t += dt
+			if t >= time then
+				conn:Disconnect()
+			elseif not live() then
+				conn:Disconnect()
+				for _, p in pieces do
+					if p.Parent then
+						fade(p, 0.15)
+					end
+				end
+			end
+		end))
 	end
 end
 

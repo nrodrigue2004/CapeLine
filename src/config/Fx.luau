@@ -342,6 +342,10 @@ return {
 			color = { 255, 205, 70 },
 			words = { "KO!", "SCRAPPED!", "WRECKED!", "BUSTED!" },
 		},
+		-- (polish pass 27) a robot's wind-up marker on the floor (CombatFx.warn): its Neon outline's and fill's alphas and the
+		-- arc's edge lines' width, so a slam or sweep reads on a phone (was a 0.5-alpha plain disc and 0.4-stud lines).
+		-- NATE TO TUNE
+		warn = { outline = 0.3, fill = 0.35, edge = 0.6, neon = true },
 		lob = { gravity = 80, size = 0.7, blink = { 4, 16 }, mesh = 1.5 }, -- mesh: the Blender grenade's scale on size
 		zone = { color = { 255, 110, 30 }, core = { 255, 200, 70 }, every = 0.2 },
 		mend = { color = { 80, 240, 140 }, width = 0.25, packet = 0.3 },
