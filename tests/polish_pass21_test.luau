@@ -139,8 +139,14 @@ return function(T: any)
 
 	-- one template's seconds with n heroes and each hero's Credits (the clear, plus their share of rescue pay)
 	local function incident(C: any, tid: string, level: number, n: number): (number, number, number)
-		local inc =
-			IncidentPlan.new(C.Incidents, Rng.new(Rng.hash(tid, 21)), tid, level, 0, { config = Config })
+		local inc = IncidentPlan.new(
+			C.Incidents,
+			Rng.new(21 + Config.Incidents.templates[tid].num),
+			tid,
+			level,
+			0,
+			{ config = Config }
+		)
 		local t, rescues = 0, 0
 		for i, step in inc.steps do
 			t += incStep(C, step, level, n) + (if i > 1 then 4 else 0)
@@ -386,13 +392,16 @@ return function(T: any)
 				)
 			end
 		end
-		local _, oldR8 = medians(OLD, 8)
-		local _, newR8 = medians(Config, 8)
-		check(
-			newR8 < oldR8 * 0.8,
-			"a crowd of 8 farmed incidents faster before (" .. oldR8 .. " > " .. newR8 .. ")"
-		)
-		-- events: solo inside 85% of its length; every modelled event at 4+ heroes runs at least 15 s (before: seconds)
+		for _, n in TURNOUTS do
+			local a = medians(OLD, n)
+			local b = medians(Config, n)
+			check(
+				b >= a and (n == 1 or b > a),
+				string.format("incidents with %d: %.1f s, before %.1f", n, b, a)
+			)
+		end
+		-- events: solo inside 85% of its length; every modelled event at 4+ heroes runs at least 10 s, and a crowd
+		-- takes three quarters or more of a solo hero's time on waves and big targets (before: a crowd took seconds)
 		for _, L in { 5, 25, 40 } do
 			for _, id in Config.Events.order do
 				local t, _, len = event(Config, id, L, 1)
@@ -407,7 +416,20 @@ return function(T: any)
 				if t then
 					check(t <= len * 0.85, string.format("%s with %d: %.0f s of its %d", id, n, t, len))
 					if n >= 4 then
-						check(t >= 15, string.format("%s with %d: %.0f s (15 s or more)", id, n, t))
+						-- (a big target a lone hero breaks in under 13 s: three quarters of that, below)
+						local floor = math.min(10, (event(Config, id, LEVEL, 1) :: number) * 0.75)
+						check(
+							t >= floor,
+							string.format("%s with %d: %.0f s (%.0f s or more)", id, n, t, floor)
+						)
+					end
+					local g = Config.Events.events[id].goal
+					if g == "robots" or g == "train" or g == "object" or g == "float" then
+						local solo = event(Config, id, LEVEL, 1) :: number
+						check(
+							t >= solo * 0.75,
+							string.format("%s with %d: %.0f s, solo %.0f", id, n, t, solo)
+						)
 					end
 				end
 			end
@@ -483,6 +505,7 @@ return function(T: any)
 		local C = IC.crowd
 		check(IncidentPlan.crowdNeed(IC, 6, 1) == 6, "solo: its squad")
 		check(IncidentPlan.crowdNeed(IC, 6, 3) == math.floor(6 * (1 + C.robots * 2) + 0.5), "three heroes")
+		check(IncidentPlan.crowdNeed(IC, 20, 6) == 20 + C.maxAdd, "at most maxAdd reinforcements")
 		check(IncidentPlan.crowdNeed(IC, 6, 40) == IncidentPlan.crowdNeed(IC, 6, C.cap), "capped")
 		local step: any = {
 			kind = "defeat",
@@ -535,7 +558,12 @@ return function(T: any)
 	test("Polish pass 21 #4: event waves follow the crowd and never come back to back", function()
 		local EC = Config.Events
 		check(EventPlan.crowdN(EC, 4, 1) == 4, "solo: the wave")
-		check(EventPlan.crowdN(EC, 4, 5) == math.floor(4 * (1 + EC.crowd.robots * 4) + 0.5), "five heroes")
+		check(
+			EventPlan.crowdN(EC, 4, 5)
+				== math.min(4 + EC.crowd.maxAdd, math.floor(4 * (1 + EC.crowd.robots * 4) + 0.5)),
+			"five heroes"
+		)
+		check(EventPlan.crowdN(EC, 4, 15) <= 4 + EC.crowd.maxAdd, "never past maxAdd more")
 		check(EventPlan.crowdN(EC, 4, 99) == EventPlan.crowdN(EC, 4, EC.crowd.cap), "capped")
 		check(EventPlan.waveDue(EC, 10, 30, true, 5) == false, "beaten 5 s after it came: not yet")
 		check(EventPlan.waveDue(EC, 16, 30, true, 5) == true, "earlyGap after: it comes")

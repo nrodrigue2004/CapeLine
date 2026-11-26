@@ -287,7 +287,7 @@ function EventPlan.crowdN(cfg: any, rowN: number, n: number): number
 	if not c then
 		return rowN
 	end
-	return math.floor(rowN * mult(c, n, c.robots) + 0.5)
+	return math.min(rowN + (c.maxAdd or math.huge), math.floor(rowN * mult(c, n, c.robots) + 0.5))
 end
 
 -- (polish pass 21) a rescue event's citizens for `n` heroes there: crowd.citizens.solo of its count for one hero

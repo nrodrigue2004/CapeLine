@@ -43,17 +43,19 @@ return {
 	helpRadius = 150, -- heroes this close when it ends who took part count
 	-- (polish pass 21) an event follows the heroes at it (EventPlan.crowdN, crowdCount, crowdHp): heroes within
 	-- helpRadius of it or a site count, at most `cap`; each past the first adds `robots` of every wave and guard row
-	-- still to come (the most seen at once), `objects` of a target's health (kept at its share, the count falling
+	-- still to come (the most seen at once; at most `maxAdd` more a row: the server keeps 90 robots), `objects` of a
+	-- target's health (kept at its share, the count falling
 	-- `fall` a second); a rescue starts at `citizens.solo` of its citizens and adds `citizens.each` a hero; a
 	-- meteor shower adds `shards.each` a hero up to `shards.max`; a beaten wave calls the next no sooner than
 	-- `earlyGap` s after it came. Solo: rescues lighter, the rest unchanged. Was fixed: a crowd finished in seconds.
 	crowd = {
-		cap = 10,
+		cap = 15,
 		robots = 0.35,
-		objects = 0.6,
+		maxAdd = 8,
+		objects = 1,
 		fall = 0.2,
 		citizens = { solo = 0.5, each = 1.5 },
-		shards = { each = 0.5, max = 12 },
+		shards = { each = 0.7, max = 12 },
 		earlyGap = 10,
 	},
 	-- the districts "downtown" events may use (any listed name that exists in Config.City.districts, plus any

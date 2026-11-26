@@ -44,8 +44,18 @@ return {
 	-- step (who see it, not on a fast travel) count, at most `cap`; a defeat or nest step gets reinforcements
 	-- (`robots` of its squad a hero past the first, while under `upTo` of it is done, a batch at most every `gap` s)
 	-- and an object `objects` of its health a hero past the first (kept at its share; the count falls `fall` a
-	-- second). Solo unchanged. Was fixed: 8 heroes broke a squad or the tram in 2 s, latecomers got nothing.
-	crowd = { radius = 90, cap = 6, robots = 0.6, upTo = 0.5, gap = 1, objects = 0.7, fall = 0.2 },
+	-- second); at most `maxAdd` reinforcements a step (the server keeps 90 robots). Solo unchanged. Was fixed: 8 heroes
+	-- broke a squad or the tram in 2 s, latecomers got nothing.
+	crowd = {
+		radius = 90,
+		cap = 6,
+		robots = 0.6,
+		maxAdd = 12,
+		upTo = 0.5,
+		gap = 1,
+		objects = 0.7,
+		fall = 0.2,
+	},
 	medal = { gold = 0.5, silver = 0.8 }, -- cleared within this share of the time limit
 	objectPowerLevel = true, -- object HP scales with the zone level through Power = 30 + 6 x L
 	rescueRange = 12, -- spec: Rescue.Pick range 12

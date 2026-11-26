@@ -520,7 +520,10 @@ end
 -- found nothing to hit (and no pay).
 function IncidentPlan.crowdNeed(cfg: any, base: number, n: number): number
 	local c = cfg.crowd
-	return math.floor(base * IncidentPlan.crowdMult(c, n, c.robots) + 0.5)
+	return math.min(
+		base + (c.maxAdd or math.huge),
+		math.floor(base * IncidentPlan.crowdMult(c, n, c.robots) + 0.5)
+	)
 end
 
 -- (polish pass 21) how many reinforcements to send now for a step with `n` heroes at it: the gap up to crowdNeed,
