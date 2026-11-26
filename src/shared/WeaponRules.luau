@@ -299,6 +299,23 @@ function WeaponRules.kit(Config: any, loadout: any, held: string?, weaponId: num
 	return { basic = l.basic, skills = l.skills or {}, super = l.super, locked = {}, weapon = false }
 end
 
+-- (polish pass 28) A swap between the power and the weapon: the basic that comes to hand (`to`) is ready no sooner
+-- than the one put away (`from`) would have been, so swapping between every M1 never fires both basics at their own
+-- full rates. book: a Cooldowns book (readyAt, length). Returns the seconds `to` now waits.
+function WeaponRules.swapBasic(book: any, from: string?, to: string?, now: number): number
+	if not from or not to or from == to then
+		return 0
+	end
+	local fromAt = book.readyAt[from]
+	local toAt = book.readyAt[to]
+	if fromAt and fromAt > now and (not toAt or toAt < fromAt) then
+		book.readyAt[to] = fromAt
+		book.length[to] = math.max(book.length[to] or 0, fromAt - now)
+	end
+	local at = book.readyAt[to]
+	return if at and at > now then at - now else 0
+end
+
 -- Which slot an ability is in this kit ("basic", "skill", "super"), or nil (not in it, or still locked)
 function WeaponRules.slotIn(kit: Kit, id: string): string?
 	if kit.basic == id then
