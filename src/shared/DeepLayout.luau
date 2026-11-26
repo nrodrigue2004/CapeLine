@@ -233,17 +233,23 @@ function DeepLayout.seabed(Config: any, x: number, y: number, z: number): number
 	if y >= waterY(Config) + 1 then
 		return nil
 	end
-	local f = DeepLayout.floorAt(Config, x, z, y)
-	if f == nil or y < f - 2 then
-		return nil
-	end
-	return f
+	-- (a spot a little inside a band's step or under the floor stands on the floor over it)
+	return DeepLayout.floorAt(Config, x, z, y)
 end
 
--- (polish pass 19) How far along a unit ray from (ox, oy, oz) it meets the seabed of the water it is over (at most
--- `max`). The server's rays only know the city's parts, so under the sea a leap, an aimed field or a missed shot ran
--- its whole range through the Terrain floor (the caster's device, whose rays see it, landed the leap short of the
--- server's hit). Two steps across the depth bands are close enough for a landing spot
+-- (polish pass 19) How far along a unit ray from (ox, oy, oz) it meets the seabed (or the step up to a shallower
+-- band, or the rock under the land's edge), at most `max`. The server's rays only know the city's parts, so under the
+-- sea a leap, an aimed field or a missed shot ran its whole range through the Terrain floor (the caster's device,
+-- whose rays see it, landed the leap short of the server's hit). Marched in RAY_STEP stud steps (to about 2 studs);
+-- a ray that does not start over the water is left to the parts (max)
+local RAY_STEP = 4
+local function solid(Config: any, x: number, y: number, z: number): boolean
+	local f = DeepLayout.floorAt(Config, x, z, y)
+	if f then
+		return y < f
+	end
+	return y < waterY(Config) - 0.5 -- under the land's edge: rock
+end
 function DeepLayout.rayFloor(
 	Config: any,
 	ox: number,
@@ -254,29 +260,23 @@ function DeepLayout.rayFloor(
 	dz: number,
 	max: number
 ): number
-	if dy > -1e-3 then
-		return max
-	end
 	local f = DeepLayout.floorAt(Config, ox, oz, oy)
 	if f == nil or oy < f then
 		return max
 	end
-	local t = (oy - f) / -dy
-	for _ = 1, 2 do
-		if t >= max then
-			return max
+	local t = 0
+	while t < max do
+		local nt = math.min(t + RAY_STEP, max)
+		if solid(Config, ox + dx * nt, oy + dy * nt, oz + dz * nt) then
+			local mid = (t + nt) / 2 -- one halving: the last open spot, within two studs of the face
+			if solid(Config, ox + dx * mid, oy + dy * mid, oz + dz * mid) then
+				return t
+			end
+			return mid
 		end
-		local f2 = DeepLayout.floorAt(Config, ox + dx * t, oz + dz * t, oy + dy * t)
-		if f2 == nil then
-			return max -- out of the water's area (the shore's parts stop it)
-		end
-		if f2 == f then
-			break
-		end
-		f = f2
-		t = math.max(0, (oy - f) / -dy)
+		t = nt
 	end
-	return math.min(t, max)
+	return max
 end
 
 -- (polish pass 19) A hero this far under their area's floor (Config.Deep.stuck.below, deeper than any crater digs) is

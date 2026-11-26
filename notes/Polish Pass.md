@@ -886,7 +886,7 @@ the torpedo's steer). Small and safe: no new feature, save version or title bit.
 | 8 | Ten cache countdowns rewrote their text every frame | written only when the second changes |
 | 9 | A camera bobbing on the waterline flipped the tint, fog and the sky's Atmosphere on and off every few frames | it leaves the underwater look only 0.6 over the surface (`DeepLayout.cameraUnder`) |
 | 10 | Under the sea the server's ground was street height (its rays know only city parts, not the Terrain seabed): fields, leaps, throws, placed decoys and turrets, walls and minions cast under the water came down above the surface, far from every sea robot | the ground under the surface is the area's floor (`DeepLayout.seabed`, CombatService's groundY); a flier over the sea keeps the surface |
-| 11 | The server's rays ran through the seabed: a leap under the water landed its hit at full range while the caster's device flew the hero to where its own ray met the seabed; aimed fields and missed shots went the whole range | world.rayDist stops on the seabed (`DeepLayout.rayFloor`) |
+| 11 | The server's rays ran through the seabed: a leap under the water landed its hit at full range while the caster's device flew the hero to where its own ray met the seabed; aimed fields and missed shots went the whole range | world.rayDist stops on the seabed, the band steps toward the shore and the rock under the land (`DeepLayout.rayFloor`, 4-stud march, only for rays that start over the water) |
 | 12 | Aiming from over the sea at something under it (a raft, the Leviathan's surface, a hover) with nothing locked: the crosshair's point stopped on the water's top | the crosshair's ray ignores the water (CombatClient aimParams) |
 | 13 | Searing Gaze from over the sea stopped on the water's top (and a line's blast point dug nothing under the water) | the server's land point ignores the water (landParams); the frost breath keeps it to freeze the top |
 | 14 | The device drew the eye beam stopping at the water's top | SweepFx's beam ray ignores the water too |
@@ -895,7 +895,7 @@ the torpedo's steer). Small and safe: no new feature, save version or title bit.
 | 17 | A hero stuck under the seabed's Terrain had no way out (the fall catch is only under y -280) | 30+ studs under the area's floor (deeper than any crater): set back on the floor (`DeepLayout.stuckUnder`, SafehouseService) |
 | 18 | Treading water at the quay's edge paid only on a bob (root 2 under the waterline at most) | 4 under counts as at the surface (`Deep.rescues.quay.surface`) |
 | 19 | A slot switch or Give Up mid-rescue came up at a safehouse still holding the commuter (and could walk them to the quay) | a new body lets go |
-| 20 | (table) every damaging skill of every path under the sea | each one hits, lands by the robots on the seabed or moves the hero; nothing lands over the surface |
+| 20 | (table) every damaging skill of every path under the sea (the old ground lifted every ground field over the surface) | each one hits, moves the hero, or lands in the water on or over the floor; nothing lands over the surface |
 
 Checked and fine as they are (no change): caches pay once per hero per 15 minutes (kept through a rejoin) and a
 commuter once per delivery; Downed underwater lets go (alive is false while Downed), the Downed crawl speed holds in

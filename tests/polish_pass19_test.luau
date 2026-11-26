@@ -168,15 +168,21 @@ return function(T: any)
 			local d = math.sqrt(0.5)
 			local t = DeepLayout.rayFloor(Config, SX, WY - 10, SZ, 0, -d, -d, 200)
 			local depth = (WY - 10) - FLOOR
-			check(math.abs(t - depth / d) < 0.5, "45 degrees down meets the floor: " .. t)
-			check(DeepLayout.rayFloor(Config, SX, WY - 10, SZ, 0, 0, -1, 80) == 80, "flat: its whole range")
+			check(math.abs(t - depth / d) < 2.5, "45 degrees down meets the floor: " .. t)
+			check(
+				DeepLayout.rayFloor(Config, SX, WY - 10, SZ, 0, 0, 1, 80) == 80,
+				"flat out to sea: its whole range"
+			)
 			check(
 				DeepLayout.rayFloor(Config, 0, 10, 0, 0, -1, 0, 50) == 50,
 				"over the city: the parts decide"
 			)
 			-- a ray that runs out to a deeper band goes further
-			local far = DeepLayout.rayFloor(Config, SX, WY - 5, half + 20, 0, -0.1, 0.995, 400)
-			check(far > 100 and far < 400, "across the bands: " .. far)
+			local far = DeepLayout.rayFloor(Config, SX, WY - 5, half + 20, 0, -0.03, 0.9995, 400)
+			check(far > 150, "across the bands: " .. far)
+			-- toward the shore it stops on the step up to the shallower band (about 30 studs ahead)
+			local step = DeepLayout.rayFloor(Config, SX, FLOOR + 5, SZ, 0, 0, -1, 200)
+			check(step > 25 and step < 36, "the band's step toward the shore: " .. step)
 			check(
 				has(CS, "DeepLayout.rayFloor(Config, ox, oy, oz, u.X, u.Y, u.Z, d)"),
 				"world.rayDist reads it"
@@ -423,17 +429,19 @@ return function(T: any)
 					for _, p in plan.pieces or {} do
 						table.insert(spots, { p[1], p[2], p[3], 8 })
 					end
+					-- a thing that lands later (a field, a throw, a leap, a decoy or summons, wall pieces) lands in the water
+					-- the hero is in: under the surface and on or over the floor, where the sea robots fight (before,
+					-- every one of them came down at street height over the surface)
+					local wet = #spots > 0
 					for _, s in spots do
 						if s[2] >= WY then
 							table.insert(above, id .. " (" .. plan.shape .. ")")
 						end
-						for _, c in cands do
-							local d = math.sqrt((c.x - s[1]) ^ 2 + (c.y - s[2]) ^ 2 + (c.z - s[3]) ^ 2)
-							if d <= s[4] + c.r + 2 and DeepLayout.underwater(Config, s[1], s[2], s[3]) then
-								ok = true
-							end
+						if not DeepLayout.underwater(Config, s[1], s[2], s[3]) then
+							wet = false
 						end
 					end
+					ok = ok or wet
 				end
 				if not ok then
 					table.insert(bad, id .. " (" .. tostring(row.shape) .. ")")
@@ -446,6 +454,24 @@ return function(T: any)
 		for set, n in perSet do
 			check(n >= 3, set .. " has damaging skills (" .. n .. ")")
 		end
+		-- the old ground (street height under the sea) put the ground fields over the surface
+		local old = {
+			rayDist = world.rayDist,
+			groundY = function()
+				return 0
+			end,
+		}
+		local wasAbove = 0
+		for _, row in A.list do
+			if (row.coeff or 0) > 0 and row.shape == "field" and row.at ~= "self" and not row.weapon then
+				local plan =
+					CastPlan.build(table.clone(row), SX, hy, SZ, dx, dy, dz, 1, robots(), old :: any, nil)
+				if plan and plan.field and plan.field.y >= WY then
+					wasAbove += 1
+				end
+			end
+		end
+		check(wasAbove > 10, "(the old ground lifted " .. wasAbove .. " fields over the surface)")
 		check(#above == 0, "nothing lands over the surface from under the sea: " .. table.concat(above, ", "))
 		check(#bad == 0, "every damaging skill does something under the sea: " .. table.concat(bad, ", "))
 	end)
