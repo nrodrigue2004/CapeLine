@@ -1607,6 +1607,34 @@
     120
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Abe",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    235,
+    235,
+    230
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Buzz",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    240,
+    230,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

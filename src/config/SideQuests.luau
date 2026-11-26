@@ -792,6 +792,18 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-25 (Lane B, Everything Left 54: a fifth Farmland chain): Clover Hill Apiary, Abe's bee farm on the
+		-- east Farmland rings, a barn among the clover where his hives stand (the same rule as Thistledown Farm). Its
+		-- id sorts after every older site.
+		ZoneApiary = {
+			name = "CLOVER HILL APIARY",
+			district = "Farmland",
+			farm = "barn",
+			near = { 1800, -600 }, -- east of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground" },
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2129,6 +2141,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Blonde Spiked Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Honey Heist's finale (Lane B, 2026-11-25): Bettina Buzz, the Baroness of BuzzCo Candy, in a striped
+		-- yellow-and-black ball gown, a honeycomb collar and a gold crown crest, with clear wings on the back. Over
+		-- the Interceptor's flying frame, on the Nature path (her drone swarm).
+		Buzz = {
+			name = "Baroness Buzz",
+			title = "Queen Of BuzzCo Candy",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 230, 190, 60 },
+				eye = { 255, 230, 120 },
+				suit = { 30, 30, 30 },
+				trim = { 250, 210, 60 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 1,
+				hair = 5, -- cream
+				colors = { 4, 22, 18 }, -- gold, black, white
+				pieces = {
+					suit = "Trench Coat",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Happy D", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -4211,6 +4258,43 @@ return {
 					visage = "Laughing Fun", -- Roblox catalog face
 					hair = "Blonde Action Ponytail", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Abe = {
+			name = "OLD ABE THE BEEKEEPER",
+			anchor = "site",
+			site = "ZoneApiary",
+			color = { 250, 200, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My bees need a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when Farmland has heard of you.",
+			},
+			portrait = {
+				bg = { 120, 160, 70 },
+				skin = { 200, 150, 115 },
+				hair = { 235, 235, 230 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 18, -- white
+				colors = { 18, 4, 29 }, -- white, gold, olive
+				pieces = {
+					suit = "Plain Tee",
+					hat = "Bucket Hat",
+					feet = "Armored Boots",
+					visage = "Alright", -- Roblox catalog face
+					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
+				},
+				hairless = true,
 				tints = {},
 				mats = {},
 			},
@@ -15688,6 +15772,229 @@ return {
 							who = "gritt",
 							hero = "Ten summers I've been champion! You won't take number eleven from me!",
 							villain = "My shovel! My prize! I'll bury you up to your nose in sand!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-25 (Lane B, Everything Left 54: a fifth Farmland chain): The Honey Heist. Old Abe's clover honey wins
+		-- the county blue ribbon every year, and every night now his hives go missing, carried off over the fields
+		-- by something that hums. The twist lands at step 4: the hive thieves are drones run by Baroness Buzz of
+		-- BuzzCo Candy, whose "pure honey" bars are syrup, and who wants Abe's bees to make the real thing in her
+		-- factory. The Vigil bring the hives home and show the county her labels lie; the Dread Syndicate raid her
+		-- factory vault and sell her secret recipe. Both face Baroness Buzz over the clover.
+		{
+			id = "HoneyHeist",
+			bit = 57,
+			name = "The Honey Heist",
+			layer = "district",
+			district = "Farmland",
+			giver = "Abe",
+			site = "ZoneApiary",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at Farmland's level floor
+			villain = { name = "BARONESS BUZZ", title = "QUEEN OF BUZZCO CANDY" },
+			reward = { share = 3, title = "Bee Keeper" },
+			blurb = {
+				hero = "Old Abe's prize beehives vanish every night, carried off by something that hums.",
+				villain = "Someone steals beehives off Clover Hill every night. Bees must pay better than you think.",
+			},
+			lines = {
+				offer = {
+					hero = "Every night another hive is gone, and something hums over the clover. Help an old man?",
+					villain = "Something steals my hives every night. Whoever it is, they're making money. Interested?",
+				},
+				resume = {
+					hero = "The hives are still out there. Let's go.",
+					villain = "The hive thieves are humming again. Let's go.",
+				},
+				done = {
+					hero = "Every hive home and humming. The first jar of the season is yours, hero.",
+					villain = "Her vault's empty and my bees are home. Leave the hives be, and we're square.",
+				},
+			},
+			steps = {
+				-- 1. Abe at the apiary
+				{
+					hero = { kind = "talk", text = "Meet Old Abe at Clover Hill Apiary" },
+					villain = { kind = "talk", text = "Get Old Abe's tip at Clover Hill Apiary" },
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "Abe",
+							hero = "Forty years I've kept bees. Never lost a hive. Now three a night, gone without a trace.",
+							villain = "Whoever takes my hives knows bees. They take the best ones and leave the rest.",
+						},
+						{
+							who = "patch",
+							hero = "Drones are lifting a hive off the field right now! Scrap them before they fly off!",
+							villain = "The drones dropped honey crates in the clover. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The drones / the crates
+				{
+					hero = {
+						kind = "fight",
+						home = true,
+						squads = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						text = "Scrap the drones lifting the hives",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three honey crates from the clover",
+					},
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "buzz",
+							text = "Gently with the bees, my darlings! Every one of them is worth its weight in gold.",
+						},
+					},
+				},
+				-- 3. The swarm / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a hive back from the windmill roof",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SparkDrone",
+						hops = 5,
+						speed = 24,
+						text = "Catch the drone carrying the delivery list",
+					},
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "Abe",
+							hero = "A drone dropped a hive on the windmill roof! Bring it down before it falls!",
+							villain = "That drone carries a delivery list. Catch it and we'll know where my hives go.",
+						},
+					},
+				},
+				-- 4. The twist: Baroness Buzz
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph the logos on three stolen hives",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the delivery list to a rival candy maker",
+					},
+					at = "ZoneApiary",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "BuzzCo Candy! Baroness Buzz sells 'pure honey' bars that are all syrup, and she wants real bees!",
+							villain = "Every hive goes to BuzzCo Candy! Baroness Buzz's bars are fake, and her vault is full!",
+						},
+						{
+							who = "Abe",
+							hero = "She's stealing my bees to make her fake bars honest? Ask first, you crook!",
+							villain = "Baroness Buzz! Then her factory vault holds everything my bees ever made her.",
+						},
+					},
+				},
+				-- 5. Guard the hives / hold the factory roof
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the hives while Abe calms the bees",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						high = true,
+						text = "Hold the barn roof while your crew hits her vault",
+					},
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "buzz",
+							hero = "Calming them? Drones, take every hive on that hill, NOW!",
+							villain = "My vault! My recipe! Drones, home to the factory this instant!",
+						},
+					},
+				},
+				-- 6. The witness / the recipe
+				{
+					hero = {
+						kind = "find",
+						range = { 40, 140 },
+						witness = true,
+						text = "Find the farmhand who saw the drones load up",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the three pages of her recipe",
+					},
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "patch",
+							hero = "A farmhand saw a BuzzCo truck meet the drones at dawn. She's hiding nearby. Find her!",
+							villain = "Her secret recipe is split in three and hidden round the farms. Grab them all.",
+						},
+					},
+				},
+				-- 7. The county / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos and her word to the county fair board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to your buyer",
+					},
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The fair board banned BuzzCo. But the Baroness is over the clover in a drone rig, furious.",
+							villain = "The recipe's sold. The Baroness is over the clover in a drone rig, and she's out for you.",
+						},
+					},
+				},
+				-- 8. The finale: Baroness Buzz over the clover
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Buzz",
+						hpMult = 3,
+						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Baroness Buzz and free the bees",
+						villainText = "Topple Baroness Buzz and keep the gold",
+					},
+					villain = "same",
+					at = "ZoneApiary",
+					lines = {
+						{
+							who = "buzz",
+							hero = "Real honey in every BuzzCo bar would have made me queen of candy! You've ruined it!",
+							villain = "My recipe, my vault, my bees! I'll sting you so hard you'll see stars!",
 						},
 					},
 				},

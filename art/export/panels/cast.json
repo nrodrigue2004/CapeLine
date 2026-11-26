@@ -11088,6 +11088,149 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        50,
+        20
+      ],
+      "color": [
+        250,
+        210,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 406000730,
+        "image": 406035320,
+        "name": "Happy D"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "buzz",
+      "look": {
+        "build": 1,
+        "colors": [
+          4,
+          22,
+          18
+        ],
+        "gender": 2,
+        "hair": 5,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Platinum Blonde Bundles",
+          "hands": "Tech Gloves",
+          "suit": "Trench Coat",
+          "visage": "Happy D"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "BARONESS BUZZ",
+      "people": "Buzz",
+      "rgb": [
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        120,
+        160,
+        70
+      ],
+      "color": [
+        250,
+        200,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7131541,
+        "image": 7131482,
+        "name": "Alright"
+      },
+      "key": "Abe",
+      "look": {
+        "build": 2,
+        "colors": [
+          18,
+          4,
+          29
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Armored Boots",
+          "hat": "Bucket Hat",
+          "suit": "Plain Tee",
+          "visage": "Alright"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "OLD ABE THE BEEKEEPER",
+      "people": "Abe",
+      "rgb": [
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          90,
+          110,
+          40
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -11733,6 +11876,16 @@
       "key": "gritt",
       "name": "SIR SANDFORD GRITT",
       "title": "TEN-TIME CHAMPION"
+    },
+    {
+      "color": [
+        250,
+        210,
+        60
+      ],
+      "key": "buzz",
+      "name": "BARONESS BUZZ",
+      "title": "QUEEN OF BUZZCO CANDY"
     }
   ]
 }

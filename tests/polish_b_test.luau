@@ -575,4 +575,18 @@ return function(ctx: { [string]: any })
 			)
 		end
 	)
+	test("Polish B: every side quest title is written once in Story's title bits", function()
+		-- (the missions lane caught "Showstopper" twice, 2026-11-26: a second key silently replaces the first)
+		local fs = require("@lune/fs")
+		local names, bits = {}, {}
+		for line in string.gmatch(fs.readFile("src/config/Story.luau"), "[^\n]+") do
+			local key, bit = string.match(line, '^%s*%[?"?([^"%]=]-)"?%]? = (%d+), %-%- side quest chain')
+			if key then
+				check(not names[key], "title " .. key .. " written once")
+				check(not bits[bit], "bit " .. bit .. " used once (" .. key .. ")")
+				names[key], bits[bit] = true, true
+			end
+		end
+		check(names["Reel Hero"] and names.Showstopper, "The Lost Reel and Showstopper keep their own titles")
+	end)
 end
