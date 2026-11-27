@@ -4742,3 +4742,24 @@ Polish pass 40 (2026-11-27, the HQ and the safehouses as places a player comes b
 - [ ] 3461. Boss sim at level 15 and 40: a slam you stand in takes about a fifth of a typical hero's health (more than before); at low health it leaves you at 1, never Downed; a flip or a Shrink dodge makes it miss; blocking it does nothing special; standing in slams fills no Awakening meter (a robot's hit still does).
 - [ ] 3462. A fresh account that has earned trophies (first boss, level 20) enters its HQ with nothing picked: the wall shows them; pick one on the panel: only that one shows; a second hero slot's HQ shows the account's trophies too.
 - [ ] 3463. Phone: every check above works by touch: the door and station prompts, POWERS, the Journal's REPLAY, the boss sim, the trophy picks and LEAVE HQ.
+
+## Polish pass 44
+
+Polish pass 44 (2026-11-27, the underwater areas as a player lives them after the balance passes; notes/Polish Pass.md "Forty-fourth pass"). These check it in Studio:
+
+- [ ] 4150. Swim off the south beach onto the Coral Shelf at level 5: within about 10 s sea robots (Divers, an Anchor or a Torpedo Sentry) come at you, at level 12 (the shelf's floor); climb out onto land and wait 30 s: they are gone.
+- [ ] 4151. Dive to the Trench floor at level 40: the sea robots there are level 40; at level 20 they are 35 below y -160 and 25 above.
+- [ ] 4152. Swim to an underwater side quest giver on the shelf (Juno, Coralie) and talk: note whether a Diver swims up mid-talk (Lane B's call); mid-fight at a chain's site no extra robots join.
+- [ ] 4153. While the Leviathan Engine is up, swim round its arena: no ambient sea robots spawn there or within 60 studs of it; after the fight they come again in the Trench.
+- [ ] 4154. Stand still in the water by a Diver: after each burst it swims in beside you (within reach of a punch) and reloads; hit it: it stalls where it is in the water (it never sinks to the seabed) and never flees at low health.
+- [ ] 4155. A Mystic's +25% speed on you (or Weightless, Feather, Glide Step), then swim: you swim faster than without it; a Speedster's class bonus too; swim flat out and straight up with it: never pulled back.
+- [ ] 4156. The Coilfin with a speed buff, flat out across the shelf: never pulled back.
+- [ ] 4157. Dive 61+ studs under the Leviathan Engine's surface and hit its hull with a long bolt: no damage lands and the boss bar does not move; come up within 60: hits land again.
+- [ ] 4158. Wear Quakeheel: dive from the surface to the seabed (and jump off a 30-stud pier into the sea): no shockwave; a 30-stud fall onto the street still sends one.
+- [ ] 4159. Wear Echo Trail and swim fast past robots: the trail hurts them lightly, as in flight.
+- [ ] 4160. An Earth hero under the water casting every skill on cooldown: robots lose you for 2 s at most once every 8 s, and fight you between.
+- [ ] 4161. Climb out over the Trench's side wall (x 450 to 462) from the water: note where you end up (the fall catch sets you back; nate's layout call).
+- [ ] 4162. A level 1 hero opens a Trench cache: the reward toast reads level 7's pay (about 124 Credits and 9 Renown before boosts), not level 35's (280 and 19); a level 30 hero gets level 35's.
+- [ ] 4163. Wear Magnet Palm: a Sunken Line commuter is picked up from about 16 studs (8 without it).
+- [ ] 4164. A squad of 4 in the Deep: each keeps its own 3 robots near (they share when close); revive a Downed mate under the water within 8 studs.
+- [ ] 4165. Phone: 4150, 4154 and 4164 on a phone (the robots draw at the preset's cap, the frame rate holds in the Deep).

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local RageRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RageRules"))
+local DeepLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeepLayout"))
 
 local HeroService = require(script.Parent.HeroService)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -62,7 +63,23 @@ local function step(now: number)
 			tracks[hero] = t
 		end
 		local inAir = hum.FloorMaterial == Enum.Material.Air
-		if inAir then
+		-- (polish pass 44) the water breaks a fall: a swim is never a fall for Quakeheel (a dive from the surface to the
+		-- seabed, 10 to 240 studs, sent its shockwave at the bottom: one every 2 s diving up and down by the Anchors),
+		-- and a fast swim leaves Echo Trail's trail as a fast flight does (it read the floor, which the water does not set)
+		local wet = DeepLayout.underwater(Config, pos.X, pos.Y, pos.Z)
+		if wet then
+			t.airborne, t.peak = false, pos.Y
+			if hero.perks.EchoTrail and now >= t.trailAt and MoveGuard.speed(hero) >= TRAIL_SPEED then
+				t.trailAt = now + TRAIL_EVERY
+				CombatService.burst(
+					hero,
+					pos,
+					P.EchoTrail.radius,
+					P.EchoTrail.coeffPerSecond * TRAIL_EVERY,
+					true
+				)
+			end
+		elseif inAir then
 			if not t.airborne then
 				t.airborne = true
 				t.peak = pos.Y

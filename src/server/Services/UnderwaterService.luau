@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local PvpRules = require(Shared:WaitForChild("PvpRules"))
+local GearMath = require(Shared:WaitForChild("GearMath"))
 
 local HeroService = require(script.Parent.HeroService)
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -91,7 +92,9 @@ local function openCache(hero: any, cache: any, now: number)
 	mine[cache.id] = now + D.caches.cooldown
 	local level = DeepLayout.zoneLevel(Config, cache.x, cache.y, cache.z, hero.level)
 	local player = hero.player :: Player
-	EconomyService.reward(player, "deepCache", level)
+	-- (polish pass 44) at most Deep.caches.over levels over the hero (no fight guards a cache); the gear roll keeps the
+	-- zone's level, which GearMath.dropLevel already holds to what the hero can wear
+	EconomyService.reward(player, "deepCache", DeepLayout.cacheLevel(Config, level, hero.level))
 	GearService.grant(player, "deepCache", level)
 	Net.fire("Toast", player, { id = "note", text = "Sunken cache opened!" })
 	UnderwaterService.CacheOpened:Fire(player)
@@ -148,8 +151,11 @@ local function step(now: number)
 				end
 			end
 			if not carriers[hero.id] then
+				-- (polish pass 44) Magnet Palm's doubled rescue reach holds for a trapped commuter too (pass 39 wired it for
+				-- the street's citizens only: under the water the perk did nothing)
+				local reach = GearMath.rescueReach(Config, hero.perks, D.rescues.reach, 0)
 				for _, r in deep.rescues do
-					if waiting[r.id] and dist(pos, r.x, r.y, r.z) <= D.rescues.reach then
+					if waiting[r.id] and dist(pos, r.x, r.y, r.z) <= reach then
 						waiting[r.id] = false
 						carriers[hero.id] = r.id
 						changed = true

@@ -2713,7 +2713,13 @@ local function wetReaction(hero: any, eff: any)
 	elseif set == "Frost" then
 		eff.iceRaft = eff.slot ~= "basic"
 	elseif set == "Earth" and eff.slot ~= "basic" then
-		HeroService.buff(hero, "hidden", 1, rx.earthHide)
+		-- (polish pass 44) at most once every rx.earthEvery s (DeepLayout.siltReady): every skill stirred one, so robots
+		-- lost an Earth hero under the water 61-70% of a fight
+		local now = os.clock()
+		if DeepLayout.siltReady(Config, hero.siltAt, now) then
+			hero.siltAt = now
+			HeroService.buff(hero, "hidden", 1, rx.earthHide)
+		end
 	elseif set == "Tide" then
 		eff.coeff *= rx.tideDamage
 		eff.cd *= rx.tideCooldown

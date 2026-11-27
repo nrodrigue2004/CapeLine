@@ -202,6 +202,20 @@ function BossService.linkTargets(
 				phase = phase,
 				fight = true, -- (polish pass 28) a real fight: weapon hits on it earn Mastery (CombatService.masteryCand)
 				hit = function(amount: number, heroId: number?)
+					-- (polish pass 44) a hero it cannot reach cannot hurt it: past its `below` (the Leviathan Engine's 60
+					-- under the surface) it neither aims at nor hits them (pass 19), and 21 skills of 16 paths reached its
+					-- hull from there, a fight with no danger at all
+					local by = if heroId and sim.cfg.below then HeroService.byId(heroId) else nil
+					local at = by and HeroService.position(by)
+					if
+						at
+						and BossSim.outOfReach(
+							sim,
+							{ id = by.id, x = at.X, y = at.Y, z = at.Z, alive = true }
+						)
+					then
+						return 0, false
+					end
 					local bossDealt, objDealt, broke = BossSim.damage(sim, key, amount)
 					onHit(heroId, bossDealt, objDealt, broke)
 					return bossDealt + objDealt, broke ~= nil
@@ -1076,6 +1090,19 @@ end
 
 function BossService.init()
 	findArenas()
+	-- (polish pass 44) the open Deep's sea robots (Config.Deep.ambient) stay out of a live world boss's arena: the
+	-- Leviathan Engine's fight over the Trench is its own
+	local arenaRow = { { x = 0, z = 0, r = 0 } }
+	local none = {}
+	EnemyService.bossArenas = function()
+		local f = fight
+		if not f then
+			return none
+		end
+		local a = arenaRow[1]
+		a.x, a.z, a.r = f.sim.x, f.sim.z, f.sim.cfg.arenaRadius
+		return arenaRow
+	end
 	startAt = os.clock() + SCHED.firstAfterBoot
 	-- a player who has never fought a boss: one within 6 minutes (polish pass 25: of being out in the city, so of the
 	-- prologue's end for a new account; promiseNewHeroes below)

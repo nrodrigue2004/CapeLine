@@ -318,6 +318,30 @@ function MoveMath.swimVertical(cfg: any, wishY: number, vertical: number, speed:
 	return math.clamp((wishY + vertical) * speed * k, -speed * k, speed * k)
 end
 
+-- (polish pass 44) The swim speed (MoveController.runSpeed under the water): the pick's swim (Config.Move.swim.base at
+-- least) times the run's own multipliers, the class's moveSpeed and the "speed" buff (Weightless, Feather, the Mystic's
+-- +25%, Tide Mirror, Glide Step), as on land, and the Coilfin's swim buff, then slows and a shrink's scale. The water
+-- left the class bonus and every speed buff out (they did nothing there) while MoveGuard's cap (guardCap) counts both.
+function MoveMath.swimSpeed(
+	cfg: any,
+	pickSwim: number?,
+	o: {
+		classSpeed: number?,
+		speedBuff: number?,
+		swimBuff: number?,
+		slow: number?,
+		scale: number?,
+	}
+): number
+	local base = math.max(cfg.swim.base, pickSwim or cfg.swim.base)
+	return base
+		* (1 + math.max(0, o.classSpeed or 0))
+		* (1 + math.max(0, o.speedBuff or 0))
+		* (1 + math.max(0, o.swimBuff or 0))
+		* (o.slow or 1)
+		* (o.scale or 1)
+end
+
 -- (polish pass 19) Leap pressed while swimming: true when the hero is close enough under the top (`below` studs, nil
 -- when no top was found over them) to leap out of the water; deeper, Leap only swims up (Config.Move.swim.leapOut)
 function MoveMath.swimLeapsOut(cfg: any, below: number?): boolean
