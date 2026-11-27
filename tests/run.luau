@@ -2752,7 +2752,8 @@ test(
 			Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 5))
 		end
 		local before = p.currency.dust
-		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 30, { slot = "feet" }))
+		-- (polish pass 39) a piece worth no more than the weakest kept (a full stash keeps the one worth more)
+		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 1, { slot = "feet" }))
 		check(kind2 == "salvaged" and p.currency.dust > before and #p.stash == 150, "stash full: salvaged")
 		-- (polish pass 7) a higher tier than the stash's weakest piece takes that piece's place instead
 		local kind3 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Epic", 30, { slot = "feet" }))
@@ -24011,7 +24012,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-eighth polish pass (2026-11-27): the Downed, revive and respawn loop end to end (the solo count, a revive
 -- holding the count, a pocket's respawn at once, the revive Renown cap, the grace ended by a cast, a respawn's grace,
 -- Downed mid-carry, leaving while Downed); ONLY="Polish pass 38" (DEATH_REPORT=1 prints the time-out tables)
-(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world });
+-- the thirty-ninth polish pass (2026-11-27): gear and loot minute to minute (a loot timeline at 30 minutes, 3 hours and
+-- 10 hours; Magnet Palm and Steady Beam work, contracts no gear farm, contract helpers' gear roll, no Epic or Legendary
+-- gadgets, a gadget never BETTER, a full stash keeps the piece worth more); ONLY="Polish pass 39" (LOOT_REPORT=1 prints
+-- the tables)
+(require :: any)("./polish_pass39_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -2437,3 +2437,95 @@ better than the jump alone).
 
 For Lane C: the GIVE UP button sits beside HELP in the Downed stack; with the solo count at 4 s a phone player has less
 time to find it, so check it stays in the thumb's reach on small phones (Studio 3364).
+
+## Thirty-ninth pass (2026-11-27)
+
+Why: gear and loot minute to minute, as a player lives it from level 1 to 50 (GearMath, LootTable, Inventory,
+GearService, Config.Gear and Config.Loot, the boss, incident, contract, event and story drops): how often a drop comes
+and whether it is worth wearing, the numbers a player compares, pity and level gates, the first of each rarity, the
+stash when full, salvage and Dust, upgrades and retunes against income, sets and perks, the best gear in PvP, drops in
+squads, after a Downed or a leave, and server trust. Passes 2, 7 and 30 set the pity, the full stash and the endgame
+hunt. No new feature, no save change (ProfileSchema untouched). New: a small pure sim of a hero's loot timeline in
+`tests/polish_pass39_test.luau` (#0; `LOOT_REPORT=1` prints the tables): the spec's play model (Config.Economy.sim.per30:
+6 incidents, 1.5 contracts, 0.6 world bosses a half hour, plus 1.2 random events, a model) at the level the pacing
+sim's full model puts the hero at that hour, the story missions' first clears as they open, every drop on the live
+rules (LootTable.roll, the boss tiers through BossMath.reward, the Legendary and Mythic rolls, GearMath.roll at
+GearMath.dropLevel's item level); the hero wears what GearMath.better says beats its slot, salvages the rest and puts
+its Dust into the cheapest next upgrade of what it wears; 120 heroes, medians. Beside it (#3) the drops a minute of
+each activity on the real rules (tests/openworld_sim.luau's walk: the minutes an incident, a contract and an event
+take). Studio checks 3400-3414.
+
+The loot timeline, before > after (drops a minute in the window up to that time; the share of them worth wearing):
+
+| At | Level | Drops a minute | Worth wearing | Upgrades taken | Dust earned | Dust on hand | Gear score |
+|---|---|---|---|---|---|---|---|
+| 30 min | 10 | 0.20 > 0.20 | 86% > 86% | 1 > 1 | 19 > 19 | 6 > 6 | 25 > 22 |
+| 3 h | 14 | 0.17 > 0.13 | 57% > 65% | 21 > 17 | 484 > 364 | 23 > 23 | 181 > 175 |
+| 10 h | 27 | 0.18 > 0.14 | 33% > 39% | 77 > 67 | 2,852 > 2,297 | 50 > 42 | 401 > 396 |
+
+First of each rarity (median, unchanged): Rare 15 minutes (a random event's roll, else the Safehouse mission's fixed
+Rare at level 3), Epic 2.3 hours (the Act 1 finale Live's fixed Epic at level 8; the Epic gate is 20 for random drops),
+Legendary 24.5 hours (level 30 at 14.0 h, then about 10 hours of boss rolls with the shared pity), Mythic past 60 hours
+(level 40 at 37 h; pass 30's hunt: about 25 hours a Mythic). The 150 stash never fills in 10 hours (84 to 108 drops in
+all). Early almost every drop is an upgrade (86%); by 10 hours 1 in 3 or so, the rest Dust into upgrades of the 7 worn
+pieces. The best gear's PvP edge at the cap (7 Mythic +10 against a fresh Rare set, compression, minorScale on crits
+and cooldowns): 1.17x, inside pass 24's level-gap band.
+
+Drops a minute of an activity's own play on the real rules (#3), before > after:
+
+| Level | Incident | Contract | Event |
+|---|---|---|---|
+| 5 | 0.88 | 1.73 > 0.87 | 0.85 |
+| 20 | 0.37 | 1.81 > 0.45 | 0.83 |
+| 40 | 0.37 | 1.82 > 0.46 | 0.84 |
+
+Events stay the richest minute but come only every 4 to 6 minutes (the scheduler), so they cannot be farmed.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Magnet Palm ("Citizen rescue range doubled; rescue speed +25%"), one of the 9 Legendary and Mythic perks, did nothing: no code read it | The rescue prompt's reach x2 (the server's check, SiteKit) and its hold 25% quicker, each device setting its own prompts from the tagged base (GadgetClient; GearMath.rescueReach) | #1 |
+| 2 | Steady Beam ("Channeled powers cannot be interrupted") did nothing either: 2 perks in 9 were dead | A stun, knockup or float never ends a channel or a held beam against robots and bosses; in PvP (the perk's "half") it cuts half of what was left (GearMath.steadyKeep, HeroService.cc and steady, CombatService's channel and sweep steps); Downed, blocking, carrying and travel still end it | #2 |
+| 3 | Every Radiant contract dropped a piece: 1.8 pieces a minute of contracts, about 5 times an incident run (0.37) and twice an event's; the one gear farm, the stash full in under 1.5 hours of contracts | `Config.Loot.sources.contract.chance` 0.25, rookie 0.5 below level 10 (NATE TO TUNE): 0.45 a minute (0.87 below 10); the Loot Info row shows it | #0 #3 |
+| 4 | A contract's helpers were paid an incident clear's Credits and Renown but no gear roll for the whole contract (an incident's helpers each roll their own) | The incident's gear roll with that pay, inside the same hourly helper ledger (6 an hour) | #4 |
+| 5 | 6% of drops come out as the gadget slot at any tier, but a gadget is the same tool at every tier (no stats, set or perk): an Epic or Legendary gadget was a Common's worth, so about 1 boss Legendary in 17 (some 10 hours of bosses each) was lost | `Config.Loot.gadgetTop` "Rare" (GearMath.gadgetOk) in GearService.grant and grantLegendary; story gadgets are given by name as before | #5 |
+| 6 | A higher-tier gadget of another kind was marked BETTER (loot toast and stash list) over the worn one, though its tier changes nothing (the piece card already left gadgets out) | GearMath.better: a gadget is BETTER only into an empty slot | #6 |
+| 7 | A full stash compared tiers only: a level 45 Rare drop became Dust while a level 10 Rare sat in it; a new Mythic could take an upgraded Legendary before an untouched piece | Inventory.weakest by GearMath.keepWorth (budget, then tier), a drop takes the place when worth more (Inventory.earnsPlace) or is a gadget of a new kind; the last gadget of a kind is never taken; a Mythic takes an un-worked piece first | #7 |
+
+Older tests changed on purpose: tests/run.luau's M3 inventory test fills the full stash's "salvaged" case with an item
+level 1 Common (a level 30 Common is now worth a place, #7); tests/polish_pass7_test.luau #3 expects no gadget BETTER
+over a worn gadget (#6); tests/polish_pass24_test.luau's knockup line passes `true` for PvP (#2).
+
+Checked and kept: pity (the Epic's 5 bosses waits below 20, the Legendary's 15 rolls shared by every tier from 30,
+the Mythic's 40 from 40), the level gates (a tier above the gate drops one lower; story, Heroic and task force rewards
+named outright skip it), item levels (GearMath.dropLevel keeps every drop wearable: hero level + 3 at most), boss
+Legendaries and Mythics at the hero's own level; GearMath.better and the piece card on the budget with upgrades;
+salvage (tier Dust x (1 + ilvl / 40) plus half the upgrade Dust back), upgrade costs (a +10 Common about 1,700 Dust, a
+Legendary about 3,000: a long sink, the sim spends all it earns on cheap steps); the Epic sets' 2- and 4-piece bonuses
+(all five read: Chain Lightning's targets, Frost Nova's ally shield, Ground Slam's shockwave, Portal Gate's heal,
+Parry Stance's riposte heal) and the other 7 perks (each read once, a Legendary and a Mythic with one perk do not
+stack); the best gear in PvP (1.17x above); squads (incidents, events, bosses and missions roll each hero's own drop:
+nothing to steal; a Downed hero is paid like a standing one; a player who leaves before the finish gets nothing, as
+with pay); duplicates (piece ids from the save's counter, one Inventory.add per roll, every gear request under the
+profile's lock); server trust (every Gear remote's schema checks integers and ranges, the salvage list is an array of
+at most 20; Inventory checks ownership, the slot, the level, another hero's worn piece, worn and invested pieces for
+salvage; a gear swap keeps the health share, no heal).
+
+NATE TO TUNE: the contract's 25% (and 50% below 10); a retune is a flat 800 Credits x tier at every level, about 85
+minutes of the play model's incident-rate pay at level 10, 59 at 20, 37 at 40 (a level 10 piece is usually replaced
+inside an hour, so an early retune rarely pays back); Config.Gear.gadgetChance 6% now lands on Common to Rare drops
+only (gadgets a little rarer at 20+, where most drops are Rare or better); 22 of the 28 paths still have no Epic set
+(pass 30's note).
+
+Left for nate: a meteor shower's shards are each a roll for whoever touches it first (pass 21's call), so the fastest
+hero in a squad takes most of that event's gear; Rage is the strongest damage perk (+25% at full, half in PvP) and
+Magnet Palm the weakest (rescues only), a content call; the BETTER mark and the piece card compare the budget only, so
+a first Legendary with a perk under a worn upgraded Epic's budget reads as worse.
+
+For Lane B: the piece card's comparison is "BETTER: +N budget": the stats a player knows (+Might, +Vitality and the
+rest, each worn piece against the new one) would read better than a budget number; the loot toast could say why a
+drop became Dust on a full stash ("Stash full: salvaged for N Dust") and name the piece a "replaced" drop gave up; the
+Loot Info's contract row now has a chance, so its layout should fit a longer line; a Steady Beam channel now runs on
+through a stun on every screen: check the stunned pose and the beam drawing together (3403).
+
+For Lane C: a doubled Rescue prompt reach (24 studs) on a phone may overlap the robots' tap targets in a tight
+incident; check the prompt's hold on touch (3414).

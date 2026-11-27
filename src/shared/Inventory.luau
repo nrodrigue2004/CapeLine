@@ -51,22 +51,44 @@ function Inventory.hasStyle(profile: any, styleId: number): boolean
 end
 
 -- (polish pass 7) The stash's weakest piece a full stash may give up: nobody wears it and nobody put work into it
--- (GearMath.valued). Lowest tier, then lowest budget, then oldest. Returns its index and the piece, or nil.
+-- (GearMath.valued). (polish pass 39) The lowest GearMath.keepWorth (budget, then tier; was lowest tier first, so a
+-- level 5 Rare outranked a level 45 Uncommon), then oldest; never the stash's last gadget of its kind (a gadget's worth
+-- is its kind). Returns its index and the piece, or nil.
 function Inventory.weakest(config: any, profile: any): (number?, any?)
-	local at, worst = nil, nil
+	local kinds: { [number]: number } = {}
+	for _, other in profile.stash do
+		if other.gadget > 0 then
+			kinds[other.gadget] = (kinds[other.gadget] or 0) + 1
+		end
+	end
+	local at, worst, worth = nil, nil, math.huge
 	for i, other in profile.stash do
 		if GearMath.valued(config, other) or Inventory.wornBy(profile, other.id) then
 			continue
 		end
-		if
-			not worst
-			or other.tier < worst.tier
-			or (other.tier == worst.tier and GearMath.budget(config, other) < GearMath.budget(config, worst))
-		then
-			at, worst = i, other
+		if other.gadget > 0 and (kinds[other.gadget] or 0) <= 1 then
+			continue
+		end
+		local w = GearMath.keepWorth(config, other)
+		if w < worth then
+			at, worst, worth = i, other, w
 		end
 	end
 	return at, worst
+end
+
+-- (polish pass 39) does a new drop earn a full stash's place over its weakest piece? Worth more (GearMath.keepWorth), or
+-- a gadget of a kind the stash has none of. A full stash compared tiers only: a same-tier piece of any level was Dust.
+function Inventory.earnsPlace(config: any, profile: any, piece: any, worst: any): boolean
+	if piece.gadget > 0 then
+		for _, other in profile.stash do
+			if other.gadget == piece.gadget then
+				return false
+			end
+		end
+		return true
+	end
+	return GearMath.keepWorth(config, piece) > GearMath.keepWorth(config, worst)
 end
 
 -- A new piece from a drop. Its style unlocks forever. A full stash turns it into Lumen Dust instead.
@@ -84,21 +106,24 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 		and config.Gear.mythic.keep
 	then
 		-- a full stash never eats a Mythic (2026-11-23): its weakest piece nobody wears (lowest tier, then lowest
-		-- budget, never another Mythic) is salvaged for its Dust to make room
-		local at, worst = nil, nil
-		for i, other in profile.stash do
-			if GearMath.isMythic(config, other) or Inventory.wornBy(profile, other.id) then
-				continue
-			end
-			if
-				not worst
-				or other.tier < worst.tier
-				or (
-					other.tier == worst.tier
-					and GearMath.budget(config, other) < GearMath.budget(config, worst)
-				)
-			then
-				at, worst = i, other
+		-- budget, never another Mythic) is salvaged for its Dust to make room; (polish pass 39) a piece nobody put work
+		-- into first (Inventory.weakest), so an upgraded Legendary goes only when nothing else can
+		local at, worst = Inventory.weakest(config, profile)
+		if not at then
+			for i, other in profile.stash do
+				if GearMath.isMythic(config, other) or Inventory.wornBy(profile, other.id) then
+					continue
+				end
+				if
+					not worst
+					or other.tier < worst.tier
+					or (
+						other.tier == worst.tier
+						and GearMath.budget(config, other) < GearMath.budget(config, worst)
+					)
+				then
+					at, worst = i, other
+				end
 			end
 		end
 		if at and worst then
@@ -111,10 +136,11 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 	end
 	if #profile.stash >= config.Gear.stashCap then
 		-- (polish pass 7, 2026-11-23) a full stash used to turn every new drop to Dust, a better piece too: now a drop
-		-- of a higher tier than the stash's weakest piece takes that piece's place (the weakest is salvaged for its
-		-- Dust). Only pieces nobody wears and nobody has put work into (GearMath.valued) are ever taken.
+		-- worth more than the stash's weakest piece takes that piece's place (the weakest is salvaged for its Dust;
+		-- polish pass 39: by worth, Inventory.earnsPlace, not tier alone). Only pieces nobody wears and nobody has put
+		-- work into (GearMath.valued) are ever taken.
 		local at, worst = Inventory.weakest(config, profile)
-		if at and worst and piece.tier > worst.tier then
+		if at and worst and Inventory.earnsPlace(config, profile, piece, worst) then
 			table.remove(profile.stash, at)
 			local dust = GearMath.salvageValue(config, worst)
 			profile.currency.dust += dust

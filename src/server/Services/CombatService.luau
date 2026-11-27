@@ -431,7 +431,7 @@ local function pvpStatus(
 		else
 			move = Vector3.new(0, K8.upSpeed * 0.3, 0)
 			-- (polish pass 24) a knockup the hero's control count turns away (Config.Pvp.dr families) does not lift it
-			if HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist) <= 0 then
+			if HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist, true) <= 0 then
 				move = Vector3.zero
 			end
 		end
@@ -446,9 +446,9 @@ local function pvpStatus(
 		end
 	elseif kind == "slow" or kind == "fear" then
 		-- fear (Dread Pulse, Dark 2026-11-21) only slows a player: nobody's hero runs off on its own
-		HeroService.cc(target, "slow", dur * ccMult(hero), eff.pvpSlow or eff.slow or 0.6, resist)
+		HeroService.cc(target, "slow", dur * ccMult(hero), eff.pvpSlow or eff.slow or 0.6, resist, true)
 	elseif kind == "stun" or kind == "root" or kind == "float" then
-		HeroService.cc(target, kind, dur * ccMult(hero), nil, resist)
+		HeroService.cc(target, kind, dur * ccMult(hero), nil, resist, true)
 	end
 	-- taunt and blind have no meaning on a player
 end
@@ -3277,7 +3277,7 @@ local function stepSweeps(now: number)
 			not hero.alive
 			or not pos
 			or now >= s.untilT
-			or HeroService.disabled(hero)
+			or (HeroService.disabled(hero) and not HeroService.steady(hero)) -- (polish pass 39) Steady Beam
 			or BlockService.blocking(hero)
 			or hero.carry
 		then
@@ -3369,7 +3369,7 @@ local function stepChannels(now: number)
 			ch
 			and (
 				not hero.alive
-				or HeroService.disabled(hero)
+				or (HeroService.disabled(hero) and not HeroService.steady(hero)) -- (polish pass 39) Steady Beam
 				or BlockService.blocking(hero)
 				or hero.carry
 				or hero.traveling

@@ -35,6 +35,7 @@ local RageRules = require(Shared:WaitForChild("RageRules"))
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- Kinetic Sink's store (Energy, 2026-11-21)
 local PassRules = require(Shared:WaitForChild("PassRules")) -- the Hero Pass paths a player claimed (Gale, 2026-11-23)
 local PvpRules = require(Shared:WaitForChild("PvpRules")) -- (polish pass 38) the revive and respawn grace (graceOn)
+local GearMath = require(Shared:WaitForChild("GearMath")) -- (polish pass 39) the Steady Beam perk (steadyKeep)
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -308,9 +309,40 @@ function HeroService.speedMult(hero: Hero): number
 		* extra
 end
 
+-- (polish pass 39) the Steady Beam perk: this hero's channel or held beam runs on through a stun, knockup or float (not
+-- Downed). CombatService's channel and sweep steps ask this before ending one on HeroService.disabled.
+function HeroService.steady(hero: Hero): boolean
+	return hero.alive and not hero.downed and GearMath.steadyKeep(Config, hero.perks, false) > 0
+end
+
+-- (polish pass 39) a stun, knockup or float landed on a Steady Beam hero: keep `keep` of the channel's ticks and the held
+-- beam's time left (1 against robots; PvP's half cuts half of what is left)
+local function steadyCut(hero: Hero, keep: number)
+	if keep >= 1 then
+		return
+	end
+	local ch = (hero :: any).channel
+	if ch and ch.ticksLeft then
+		ch.ticksLeft = math.max(1, math.floor(ch.ticksLeft * keep + 0.5))
+	end
+	local sw = (hero :: any).sweep
+	if sw and sw.untilT then
+		local now = os.clock()
+		sw.untilT = now + math.max(0, sw.untilT - now) * keep
+	end
+end
+
 -- Crowd control on a hero (PvP): Resolve shortens it (at its PvP quarter), stuns and roots have
--- diminishing returns. Returns the seconds applied.
-function HeroService.cc(hero: Hero, kind: string, duration: number, value: number?, resist: number?): number
+-- diminishing returns. Returns the seconds applied. pvp (polish pass 39): another hero's hit (the Steady Beam perk
+-- counts half there).
+function HeroService.cc(
+	hero: Hero,
+	kind: string,
+	duration: number,
+	value: number?,
+	resist: number?,
+	pvp: boolean?
+): number
 	if not hero.alive then
 		return 0
 	end
@@ -324,7 +356,11 @@ function HeroService.cc(hero: Hero, kind: string, duration: number, value: numbe
 		{ value = value, resist = resist, pvp = true, dr = Config.Pvp.dr }
 	)
 	if applied > 0 then
-		if kind == "stun" then
+		local holds = kind == "stun" or kind == "knockup" or kind == "float"
+		local keep = if holds then GearMath.steadyKeep(Config, hero.perks, pvp) else 0
+		if keep > 0 then
+			steadyCut(hero, keep) -- (polish pass 39) Steady Beam: the channel runs on (CombatService asks steady)
+		elseif kind == "stun" then
 			-- (polish pass 3) CombatService tells every device the beam stopped (its END mark)
 			if HeroService.cutChannel then
 				HeroService.cutChannel(hero)
