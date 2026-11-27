@@ -960,6 +960,28 @@ return {
 			spot = { 110, -135 }, -- the north-east floor, clear of the gate, the shed and the walls
 			clear = 10,
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's eighth chain): the frozen pond rink, a field on the
+		-- north-east Farmland rings where Ingrid floods the meadow pond every winter for the skating carnival (the
+		-- same rule as the County Fair; Old Town has no building left 300 clear of its origin shops, and the
+		-- Suburbs' shop lots move round the origin lots week to week). Its id sorts after every older site.
+		ZoneZwRink = {
+			name = "THE FROZEN POND RINK",
+			district = "Farmland",
+			farm = "field",
+			near = { 1300, -1300 }, -- north-east of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+				"ZoneZwoolFold",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2800,6 +2822,42 @@ return {
 				mats = {},
 			},
 		},
+		-- The Ice Rink's finale (Lane B, 2026-11-27): Slush Sullivan, the heater salesman, in a flame-orange sales
+		-- suit with a sweat-stained collar, a row of thermometers clipped to his chest pocket, a big red SUNDOME
+		-- sun badge on the back with heat waves round it and tan trousers. Over the Grappler's frame (he grabs and
+		-- squeezes), on the Fire path.
+		Slush = {
+			name = "Slush Sullivan",
+			title = "The Heatwave Man",
+			creature = false,
+			robot = true,
+			path = "Fire",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 120, 60 },
+				eye = { 255, 120, 40 },
+				suit = { 240, 120, 40 },
+				trim = { 210, 60, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 17, 2, 16 }, -- orange, red, brown
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Good Intentioned", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
 		-- knock-off of a hero's suit with a cape too long for him and a grin for the cameras. The suit and brain are
 		-- Redline's (a fast Fire racer: he does everything for the show), as a machine that sparks apart.
@@ -4540,7 +4598,7 @@ return {
 			blip = "guideLodestar",
 			none = {
 				hero = "This round needs a hero Old Town trusts. Come back when they know your name!",
-				villain = "No mail for you yet. Come back when Old Town has heard of you.",
+				villain = "No mail for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 40, 70, 140 },
@@ -4819,8 +4877,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The Starlight needs a real hero. Come back when Old Town knows your name!",
-				villain = "Nothing showing for you yet. Come back when Old Town has heard of you.",
+				hero = "The Starlight needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing showing for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 70, 30, 40 },
@@ -5171,8 +5229,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The show needs a real hero. Come back when Old Town knows your name!",
-				villain = "Nothing here for you yet. Come back when Old Town has heard of you.",
+				hero = "The show needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 40, 70, 40 },
@@ -5370,6 +5428,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Laughing Fun", -- Roblox catalog face
 					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ingrid = {
+			name = "INGRID THE SKATE COACH",
+			anchor = "site",
+			site = "ZoneZwRink",
+			color = { 140, 200, 250 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My rink needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 30, 60, 100 },
+				skin = { 240, 210, 190 },
+				hair = { 240, 220, 170 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 1,
+				hair = 4, -- gold
+				colors = { 5, 18, 3 }, -- blue, white, light blue
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Straight Blonde Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -19976,6 +20069,228 @@ return {
 							who = "lugnut",
 							hero = "This floor's for SMASHING, not jumping! Time you got crushed, hero!",
 							villain = "My purse, my keys, my cars! I'll flatten you like a tin can, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's eighth chain): The Ice Rink. Ingrid coaches the
+		-- county kids on the frozen meadow pond, and the winter carnival is a week away, but the ice keeps
+		-- melting overnight, the ice machine breaks and robots chase the skaters off. The twist lands at step 4: it is
+		-- Slush Sullivan, the heater salesman, melting the rink so the town pays for his indoor SunDome instead. The
+		-- Vigil keep the ice frozen for the carnival; the Dread Syndicate rob his showroom's till and sell his
+		-- heater plans. Both face Slush Sullivan on the ice.
+		{
+			id = "IceRink",
+			bit = 71,
+			name = "The Ice Rink",
+			layer = "district",
+			district = "Farmland",
+			giver = "Ingrid",
+			site = "ZoneZwRink",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "SLUSH SULLIVAN", title = "THE HEATWAVE MAN" },
+			reward = { share = 3, title = "Ice Dancer" },
+			blurb = {
+				hero = "The county's pond rink melts every night a week before the kids' winter carnival.",
+				villain = "A heater salesman is melting an ice rink to sell the town a dome. His till is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Fifty kids skate in the carnival next week, and every night my ice turns to soup. Help?",
+					villain = "Somebody's melting my rink, and that takes money. Want to find out whose?",
+				},
+				resume = {
+					hero = "The ice is going soft again. Let's go.",
+					villain = "His robots are back at the rink. Let's go.",
+				},
+				done = {
+					hero = "Hard ice and fifty kids spinning! You skate free here forever, hero. Bring your own skates.",
+					villain = "His till's empty and his plans are sold. Now keep your hot hands off my ice.",
+				},
+			},
+			steps = {
+				-- 1. Ingrid at the rink
+				{
+					hero = { kind = "talk", text = "Meet Ingrid at the frozen pond rink" },
+					villain = { kind = "talk", text = "Get Ingrid's tip at the frozen pond rink" },
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "Ingrid",
+							hero = "Every morning the ice is a puddle, the ice machine's smashed and robots scare my skaters.",
+							villain = "Whoever's melting my rink pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robots with heat lamps are at the rink right now! Scrap them before the ice goes!",
+							villain = "Their robots dropped three heater cases by the rink. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The heat lamps / the cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots with the heat lamps",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped heater cases",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							text = "Melt it, melt it all! Who wants cold toes when they can have my dome?",
+						},
+					},
+				},
+				-- 3. The skater / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a skater off the cracking ice",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the heater order",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "Ingrid",
+							hero = "Little Oona's out in the middle and the ice is cracking round her! Get her off!",
+							villain = "That bot's carrying an order for fifty heaters. Catch it and see who's paying!",
+						},
+					},
+				},
+				-- 4. The twist: Slush Sullivan
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with SunDome stickers",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the heater order to a rival dealer",
+					},
+					at = "ZoneZwRink",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "SunDome stickers on every robot! Slush Sullivan's heaters are melting the rink!",
+							villain = "The dealer knows that order: Slush Sullivan's! He's selling the town a heated dome!",
+						},
+						{
+							who = "Ingrid",
+							hero = "Sullivan! He wants the council to pay for his dome, so he's melting our rink. Not a chance.",
+							villain = "Sullivan! Then his showroom till is full of dome deposits. Help yourself.",
+						},
+					},
+				},
+				-- 5. The practice / hold the rink
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the rink while the kids practise",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the rink while your crew hits his showroom",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							hero = "Practising? On MY puddle? Robots, crank those lamps to full!",
+							villain = "My till! My showroom! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The boilers / the plans
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding his boilers",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three dome plans",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's hidden boilers under the pond! Scrap the robots on them and the ice comes back!",
+							villain = "Three dome plans, the whole SunDome. A rival builder would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The council / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the town council",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival builder",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The council binned his dome. But Slush Sullivan has come to the rink himself, and he's boiling.",
+							villain = "The builder paid. Slush Sullivan has come to the rink himself, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Slush Sullivan on the ice
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Slush",
+						hpMult = 16,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Slush Sullivan and save the rink",
+						villainText = "Topple Slush Sullivan and keep his plans",
+					},
+					villain = "same",
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							hero = "Nobody needs ice when they've got my dome! Time you melted, hero!",
+							villain = "My till, my plans, my dome! I'll turn you into a puddle, thief!",
 						},
 					},
 				},

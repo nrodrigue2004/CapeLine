@@ -316,6 +316,8 @@ return {
 		Mohair = { clothes = 131508034344604, face = 0 }, -- a hot-pink cable-knit gown, a fur collar, a yarn ball brooch, crossed knitting needles on the back, striped tights
 		Roxie = { clothes = 83404596991192, face = 0 }, -- a red racing jacket with black flames, a checkered patch, a grinning monster truck wheel on the back, striped racing trousers
 		Lugnut = { clothes = 134092132723223, face = 0 }, -- a black racing suit with hazard stripes, patches of his own face, a lug nut medallion, a dented LOU helmet on the back, checkered trousers
+		Ingrid = { clothes = 110501660492760, face = 0 }, -- an ice-blue fleece with snowflakes, a whistle on a red lanyard, a COACH patch, crossed skates on the back, navy leggings
+		Slush = { clothes = 78785352768256, face = 0 }, -- a flame-orange sales suit, a red tie, thermometers in the pocket, a SunDome sun badge on the back, tan trousers
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

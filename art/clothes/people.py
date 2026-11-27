@@ -4478,6 +4478,85 @@ def lugnut():
     return s.im, p.im
 
 
+def ingrid():
+    """Ingrid the skate coach (The Ice Rink, 2026-11-27): an ice-blue zip fleece with white snowflakes, a
+    whistle on a red lanyard, a COACH patch, a pair of crossed white skates on the back, white knitted cuffs,
+    navy leggings with a white side stripe and white skate boots."""
+    s, p = T(), T()
+    ice, white, navy = (130, 190, 240), (248, 250, 252), (30, 40, 80)
+    top(s, ice)
+    s.limb_band(white, HAND - 10, HAND)  # the knitted cuffs
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 4), (fx + 64, fy + UT_PX)], fill=white, width=3)  # the zip
+
+    def flake(d, cx, cy, r, c):
+        for a in range(0, 180, 60):
+            dx, dy = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+            d.line([(cx - dx, cy - dy), (cx + dx, cy + dy)], fill=c, width=2)
+
+    rng = random.Random(171)
+    for _ in range(9):
+        flake(s.d, fx + 8 + rng.randrange(112), fy + 50 + rng.randrange(46), 6 + rng.randrange(3), white)
+    s.d.line([(fx + 40, fy), (fx + 52, fy + 40), (fx + 64, fy + 10)], fill=(210, 50, 50), width=3)  # the lanyard
+    s.d.rounded_rectangle([fx + 46, fy + 38, fx + 60, fy + 46], 3, fill=(200, 200, 206), outline=DARK)  # the whistle
+    s.d.rectangle([fx + 80, fy + 18, fx + 114, fy + 30], fill=navy, outline=white)  # the COACH patch
+    s.d.line([(fx + 84, fy + 24), (fx + 110, fy + 24)], fill=white, width=2)
+    bx, by, _, _ = back()
+    for flip in (1, -1):  # the crossed skates
+        cx = bx + 64
+        pts = [(cx - 30 * flip, by + 20), (cx + 22 * flip, by + 76)]
+        s.d.line(pts, fill=white, width=10)
+        s.d.line([(cx - 36 * flip, by + 30), (cx + 16 * flip, by + 86)], fill=(170, 180, 190), width=3)  # the blade
+        bx0 = cx - 30 * flip
+        s.d.rounded_rectangle([bx0 - 10, by + 8, bx0 + 10, by + 34], 5, fill=white, outline=DARK)  # the boot
+        for k in range(3):  # its laces
+            s.d.line([(bx0 - 5, by + 14 + k * 6), (bx0 + 5, by + 14 + k * 6)], fill=(210, 50, 50), width=2)
+    for _ in range(5):
+        flake(s.d, bx + 10 + rng.randrange(108), by + 80 + rng.randrange(18), 4, white)
+    legs(p, navy, HAND - 8)
+    p.outer_stripe(white, 0, HAND - 8)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def slush():
+    """Slush Sullivan (The Ice Rink's finale, 2026-11-27): a flame-orange salesman's suit with a red tie, a
+    sweat-stained collar, a row of thermometers clipped in the chest pocket, a big red SunDome sun badge with heat
+    waves on the back, tan trousers and red shoes."""
+    s, p = T(), T()
+    orange, red, tan = (240, 120, 40), (200, 40, 40), (200, 170, 120)
+    top(s, orange)
+    fx, fy, _, _ = front()
+    lapels(s, shade(orange, 0.8), 22, 30, (250, 240, 220))
+    s.d.polygon([(fx + 58, fy + 4), (fx + 70, fy + 4), (fx + 68, fy + 40), (fx + 64, fy + 46), (fx + 60, fy + 40)], fill=red, outline=DARK)  # the tie
+    for x in (fx + 50, fx + 78):  # the sweat stains at the collar
+        s.d.ellipse([x - 8, fy + 2, x + 8, fy + 14], fill=shade(orange, 0.85))
+    pocket(s, fx + 86, fy + 36, 26, 18, orange)
+    for k in range(3):  # the thermometers
+        x = fx + 90 + k * 8
+        s.d.rectangle([x, fy + 22, x + 3, fy + 40], fill=WHITE, outline=DARK)
+        s.d.ellipse([x - 2, fy + 38, x + 5, fy + 45], fill=red, outline=DARK)
+        s.d.rectangle([x + 1, fy + 30 - k * 4, x + 2, fy + 40], fill=red)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50
+    for a in range(0, 360, 30):  # the sun's rays
+        x0, y0 = cx + 26 * math.cos(math.radians(a)), cy + 26 * math.sin(math.radians(a))
+        x1, y1 = cx + 40 * math.cos(math.radians(a)), cy + 40 * math.sin(math.radians(a))
+        s.d.line([(x0, y0), (x1, y1)], fill=(250, 200, 60), width=4)
+    s.d.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=red, outline=DARK, width=2)
+    s.d.chord([cx - 16, cy - 16, cx + 16, cy + 16], 180, 360, fill=(250, 200, 60))  # the dome
+    s.d.line([(cx - 18, cy), (cx + 18, cy)], fill=(250, 200, 60), width=3)
+    for k in range(3):  # the heat waves under it
+        y = by + 92 + k * 0
+        x = bx + 30 + k * 26
+        s.d.arc([x, y - 6, x + 12, y + 6], 180, 360, fill=(250, 200, 60), width=2)
+        s.d.arc([x + 12, y - 6, x + 24, y + 6], 0, 180, fill=(250, 200, 60), width=2)
+    legs(p, tan, HAND - 12)
+    belt(p, (90, 60, 40), GOLD)
+    shoes(p, red, HAND - 12)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4577,6 +4656,8 @@ PEOPLE = {
     "Hazel": hazel, "Mohair": mohair,
     # The Monster Truck Rally (Old Quarry district chain, 2026-11-27): the truck driver and Lugnut Lou
     "Roxie": roxie, "Lugnut": lugnut,
+    # The Ice Rink (Farmland district chain, 2026-11-27): the skate coach and Slush Sullivan
+    "Ingrid": ingrid, "Slush": slush,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4700,6 +4781,7 @@ PREVIEW = {
     "Delphine": (K[3], (230, 225, 215), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
     "Hazel": (K[4], (30, 25, 20), "Hero"), "Mohair": (K[2], (240, 220, 170), "Sharp"),
     "Roxie": (K[2], (200, 60, 40), "Hero"), "Lugnut": (K[3], (30, 25, 20), "Stern"),
+    "Ingrid": (K[1], (240, 220, 170), "Hero"), "Slush": (K[2], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4714,7 +4796,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

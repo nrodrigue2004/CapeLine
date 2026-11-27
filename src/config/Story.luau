@@ -8005,6 +8005,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Ice Rink: Slush Sullivan (Farmland district chain, 2026-11-27)
+			slush = {
+				name = "SLUSH SULLIVAN",
+				color = { 240, 120, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 80, 30, 20 },
+					skin = { 240, 200, 170 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9769,6 +9783,7 @@ return {
 			["Sub Captain"] = 78, -- side quest chain: The Glass Sub (Underwater, 2026-11-27)
 			["Top Shepherd"] = 79, -- side quest chain: The Sheep Show (Farmland, 2026-11-27)
 			["Ramp Jumper"] = 80, -- side quest chain: The Monster Truck Rally (Old Quarry, 2026-11-27)
+			["Ice Dancer"] = 81, -- side quest chain: The Ice Rink (Farmland, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

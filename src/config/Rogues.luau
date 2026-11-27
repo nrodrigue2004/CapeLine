@@ -653,6 +653,13 @@ return {
 			phase = 1,
 			blurb = "A derby boss who wrecks a monster truck rally to take the quarry.",
 		},
+		{
+			id = "Slush",
+			bit = 139,
+			chain = "IceRink",
+			phase = 1,
+			blurb = "A heater salesman who melts a kids' ice rink to sell a dome.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -836,6 +843,7 @@ return {
 			Bram = 105494940731158,
 			Mohair = 125976015791049,
 			Lugnut = 106137331479868,
+			Slush = 106565720435257,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

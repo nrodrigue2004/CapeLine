@@ -13076,6 +13076,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        80,
+        30,
+        20
+      ],
+      "color": [
+        240,
+        120,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317793,
+        "image": 7317606,
+        "name": "Good Intentioned"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "slush",
+      "look": {
+        "build": 3,
+        "colors": [
+          17,
+          2,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Good Intentioned"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "SLUSH SULLIVAN",
+      "people": "Slush",
+      "rgb": [
+        [
+          200,
+          160,
+          110
+        ],
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        100
+      ],
+      "color": [
+        140,
+        200,
+        250
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 376526888,
+        "name": "Straight Blonde Hair"
+      },
+      "key": "Ingrid",
+      "look": {
+        "build": 1,
+        "colors": [
+          5,
+          18,
+          3
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Straight Blonde Hair",
+          "suit": "Plain Tee",
+          "visage": "Smiling Girl"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "INGRID THE SKATE COACH",
+      "people": "Ingrid",
+      "rgb": [
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          140,
+          40
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13861,6 +14002,16 @@
       "key": "lugnut",
       "name": "LUGNUT LOU",
       "title": "THE DERBY BOSS"
+    },
+    {
+      "color": [
+        240,
+        120,
+        40
+      ],
+      "key": "slush",
+      "name": "SLUSH SULLIVAN",
+      "title": "THE HEATWAVE MAN"
     }
   ]
 }

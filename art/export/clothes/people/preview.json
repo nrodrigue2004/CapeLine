@@ -1999,6 +1999,34 @@
     20
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Ingrid",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    220,
+    170
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Slush",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

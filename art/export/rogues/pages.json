@@ -9421,6 +9421,120 @@
     "title": "The Derby Boss"
   },
   {
+    "bit": 139,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        240,
+        120,
+        40
+      ],
+      [
+        210,
+        60,
+        40
+      ],
+      [
+        255,
+        120,
+        40
+      ]
+    ],
+    "dress": "Slush",
+    "dressBody": {
+      "eye": [
+        255,
+        120,
+        40
+      ],
+      "metal": [
+        200,
+        120,
+        60
+      ],
+      "suit": [
+        240,
+        120,
+        40
+      ],
+      "trim": [
+        210,
+        60,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Slush",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        17,
+        2,
+        16
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Hair Base In Brown",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Good Intentioned"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Slush Sullivan",
+    "person": "Slush",
+    "rgb": [
+      [
+        200,
+        160,
+        110
+      ],
+      [
+        160,
+        30,
+        45
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "The Heatwave Man"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",
