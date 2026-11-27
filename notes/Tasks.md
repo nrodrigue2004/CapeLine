@@ -4621,6 +4621,7 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3513. The journal on a small phone (568 x 320, or Studio's emulator at that size) and a 640 x 360 one: every tab's name is readable; a tab too narrow for its comic icon shows just the name at full size (STORY, QUESTS, PERKS, SHOWDOWN on the smallest), wider tabs keep their icons. Turning the phone re-checks it.
 - [ ] 3514. A new hero on a 667 x 375 phone: the intro comic page (BRIGHTHARBOR) and a side quest's story page show captions you can read at arm's length (the yellow box spans most of the panel's width and about a third of its height); on PC the boxes are as before. The art still shows under the box.
 - [ ] 3515. MENU > HOW TO PLAY on a 20:9 Android phone (800 x 360) and an iPhone SE: the whole card is on screen; its six tabs are thumb-sized and scroll if they don't all fit; a page with more lines than fit scrolls; switching tabs starts the page at its top. On PC the card looks as before. While there, the WELCOME BACK card (join after a day away) and WHAT'S NEW fit too.
+- [ ] 3516. (with the missions lane's pass 40) A phone in the HQ at level 3+: open the training station and start the boss sim: the station panel steps aside so the training room and the dummy boss are in view; the bar at the top reads "BOSS SIM  <hp> HP  <s> s  DPS <n>"; when the sim ends the panel comes back with the result toast. On PC the panel stays open during the sim as before.
 
 ## Polish pass 37
 

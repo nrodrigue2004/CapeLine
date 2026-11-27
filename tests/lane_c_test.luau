@@ -430,4 +430,16 @@ return function(T: any)
 			check(string.find(phone, m, 1, true) ~= nil, "the phone check opens " .. m)
 		end
 	end)
+	-- the HQ's boss sim on a phone (Lane C, 2026-11-27, the missions lane's pass 40 finding): the station panel
+	-- (0.42 of the screen, at least 300 wide) covered the training room while the sim ran
+	test("Lane C 14: a phone's HQ station panel steps aside while the boss sim runs", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/HqHud.luau")
+		check(string.find(src, "panel.Visible = not simHides()", 1, true) ~= nil, "a redraw keeps it aside")
+		check(string.find(src, "return simOn and Kit.compact()", 1, true) ~= nil, "phones only")
+		check(
+			string.find(src, "panel.Visible = true -- the station's panel comes back", 1, true) ~= nil,
+			"back after"
+		)
+		check(string.find(src, 'simText.Text ..= "  DPS "', 1, true) ~= nil, "the DPS on the sim's bar")
+	end)
 end
