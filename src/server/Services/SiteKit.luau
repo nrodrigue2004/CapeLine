@@ -417,7 +417,10 @@ function SiteKit.citizen(
 	prompt.ActionText = if opts.cat then "Rescue the cat" else "Rescue"
 	prompt.ObjectText = if opts.cat then "Cat" else "Citizen"
 	prompt.HoldDuration = 0.4
-	prompt.MaxActivationDistance = IC.rescueRange
+	-- the server's copy reaches as far as any perk lets a hero (Roblox checks a trigger against the server's distance, so a
+	-- base 12 here would drop Magnet Palm's 24 on every device); each device lowers its own copy to its hero's reach
+	-- (GadgetClient) and the Triggered check below holds each hero to their own (Lane C, 2026-11-27)
+	prompt.MaxActivationDistance = (GearMath.rescueReach(Config, { MagnetPalm = true }, IC.rescueRange, 0))
 	-- (polish pass 39) the Magnet Palm perk's reach and hold: each device sets its own prompt from these (GadgetClient)
 	prompt:SetAttribute("RescueReach", IC.rescueRange)
 	prompt:SetAttribute("RescueHold", prompt.HoldDuration)

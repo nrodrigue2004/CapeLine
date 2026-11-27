@@ -4684,6 +4684,7 @@ Polish pass 39 (2026-11-27, gear and loot minute to minute, level 1 to 50; notes
 - [ ] 3412. With a full stash holding your only Decoy gadget, loot drops for a while: the Decoy is never the piece given up; a gadget of a kind you have none of takes a place.
 - [ ] 3413. With a full stash and an upgraded Legendary in it, a Mythic drops: it is kept and the upgraded Legendary stays (an un-worked piece went instead).
 - [ ] 3414. Phone: the Rescue prompt at the longer reach can be tapped and held, and the loot toasts read right with fewer contract drops (3400-3413 on a phone).
+- [ ] 3415. With Magnet Palm on, stand 18 to 22 studs from a citizen and hold Rescue: it rescues (the server's prompt now reaches 24). Without the perk, at 18 studs nothing is offered.
 
 ## Polish pass 41
 
