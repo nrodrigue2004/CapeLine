@@ -646,6 +646,13 @@ return {
 			phase = 1,
 			blurb = "A knitwear queen who steals a county's best wool for her runway.",
 		},
+		{
+			id = "Lugnut",
+			bit = 138,
+			chain = "TruckRally",
+			phase = 1,
+			blurb = "A derby boss who wrecks a monster truck rally to take the quarry.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -828,6 +835,7 @@ return {
 			Frank = 88810685960454,
 			Bram = 105494940731158,
 			Mohair = 125976015791049,
+			Lugnut = 106137331479868,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -7991,6 +7991,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Monster Truck Rally: Lugnut Lou (Old Quarry district chain, 2026-11-27)
+			lugnut = {
+				name = "LUGNUT LOU",
+				color = { 250, 210, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 44 },
+					skin = { 200, 150, 110 },
+					hair = { 30, 25, 20 },
+					shape = "short",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9754,6 +9768,7 @@ return {
 			["Market Keeper"] = 77, -- side quest chain: The Night Market (Coast, 2026-11-26)
 			["Sub Captain"] = 78, -- side quest chain: The Glass Sub (Underwater, 2026-11-27)
 			["Top Shepherd"] = 79, -- side quest chain: The Sheep Show (Farmland, 2026-11-27)
+			["Ramp Jumper"] = 80, -- side quest chain: The Monster Truck Rally (Old Quarry, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

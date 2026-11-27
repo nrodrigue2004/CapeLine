@@ -12935,6 +12935,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        40,
+        44
+      ],
+      "color": [
+        250,
+        210,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250643,
+        "image": 508490451,
+        "name": "Meanie"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "lugnut",
+      "look": {
+        "build": 3,
+        "colors": [
+          1,
+          4,
+          19
+        ],
+        "gender": 1,
+        "hair": 1,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Meanie"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "LUGNUT LOU",
+      "people": "Lugnut",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        40,
+        30
+      ],
+      "color": [
+        240,
+        90,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
+      },
+      "hair": {
+        "asset": 5268665185.0,
+        "name": "Braided Ponytail Redhead"
+      },
+      "key": "Roxie",
+      "look": {
+        "build": 2,
+        "colors": [
+          2,
+          1,
+          18
+        ],
+        "gender": 2,
+        "hair": 2,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Braided Ponytail Redhead",
+          "suit": "Plain Tee",
+          "visage": "Laughing Fun"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "ROXIE THE TRUCK DRIVER",
+      "people": "Roxie",
+      "rgb": [
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13710,6 +13851,16 @@
       "key": "mohair",
       "name": "MADAME MOHAIR",
       "title": "THE KNITWEAR QUEEN"
+    },
+    {
+      "color": [
+        250,
+        210,
+        40
+      ],
+      "key": "lugnut",
+      "name": "LUGNUT LOU",
+      "title": "THE DERBY BOSS"
     }
   ]
 }

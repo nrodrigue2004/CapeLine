@@ -950,6 +950,16 @@ return {
 			},
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's sixth chain): the rally pits, the north-east
+		-- corner of the quarry floor where Roxie's crew parks the monster trucks between shows, clear of the gate, the
+		-- blasting shed and the walls (the same rule as the Blasting Shed). Its id sorts after every older site.
+		ZoneZwRallyPits = {
+			name = "THE RALLY PITS",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { 110, -135 }, -- the north-east floor, clear of the gate, the shed and the walls
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2749,6 +2759,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Sinister", -- Roblox catalog face
 					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Monster Truck Rally's finale (Lane B, 2026-11-27): Lugnut Lou, the demolition derby boss, in a
+		-- black and yellow hazard-striped racing suit covered in sponsor patches of his own face, a giant lug nut
+		-- medallion, a dented crash helmet painted on the back and checkered racing trousers. Over the Captain's frame
+		-- (a brawler who shouts orders), on the Fire path.
+		Lugnut = {
+			name = "Lugnut Lou",
+			title = "The Derby Boss",
+			creature = false,
+			robot = true,
+			path = "Fire",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 120, 128 },
+				eye = { 255, 200, 40 },
+				suit = { 30, 30, 34 },
+				trim = { 250, 210, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hair = 1, -- black
+				colors = { 1, 4, 19 }, -- black, gold, silver
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Meanie", -- Roblox catalog face
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5289,6 +5335,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Freckled Grin", -- Roblox catalog face
 					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Roxie = {
+			name = "ROXIE THE TRUCK DRIVER",
+			anchor = "site",
+			site = "ZoneZwRallyPits",
+			color = { 240, 90, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The rally needs a real hero. Come back when the quarry knows your name!",
+				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 90, 40, 30 },
+				skin = { 240, 200, 170 },
+				hair = { 200, 60, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hair = 2, -- red
+				colors = { 2, 1, 18 }, -- red, black, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -19673,6 +19754,228 @@ return {
 							who = "mohair",
 							hero = "Every fleece in this county is MINE to knit! Time I wrapped you up, hero!",
 							villain = "My wool, my books, my collection! I'll knit you into a scarf, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's sixth chain): The Monster Truck Rally. Roxie
+		-- drives Big Momma, the monster truck that jumps the quarry's dirt ramps every weekend in front of the whole
+		-- county, and this week her ramps collapse, her wheels go missing and robots wreck the pits. The twist lands
+		-- at step 4: it is Lugnut Lou, the demolition derby boss, wrecking the rally so the quarry's owners rent him
+		-- the floor for his derby. The Vigil keep the rally safe and get Big Momma jumping; the Dread Syndicate rob
+		-- his derby's prize purse and sell his rigged car list. Both face Lugnut Lou on the quarry floor.
+		{
+			id = "TruckRally",
+			bit = 70,
+			name = "The Monster Truck Rally",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Roxie",
+			site = "ZoneZwRallyPits",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the Old Quarry's level floor
+			villain = { name = "LUGNUT LOU", title = "THE DERBY BOSS" },
+			reward = { share = 3, title = "Ramp Jumper" },
+			blurb = {
+				hero = "The monster truck rally's ramps collapse and robots wreck the pits before every show.",
+				villain = "A derby boss is wrecking a truck rally to take the quarry. His prize purse is fat.",
+			},
+			lines = {
+				offer = {
+					hero = "Big Momma jumps those ramps for two thousand fans a week. Someone wants her off. Help me?",
+					villain = "Somebody's wrecking my rally, and wrecking costs money. Want to find out whose?",
+				},
+				resume = {
+					hero = "The robots are back in the pits. Let's go.",
+					villain = "His robots are back in the pits. Let's go.",
+				},
+				done = {
+					hero = "Big Momma flew forty feet and the crowd went wild! Your name's on her hood now, hero.",
+					villain = "His purse is empty and his list is sold. Now keep your hands off Big Momma.",
+				},
+			},
+			steps = {
+				-- 1. Roxie in the pits
+				{
+					hero = { kind = "talk", text = "Meet Roxie at the rally pits" },
+					villain = { kind = "talk", text = "Get Roxie's tip at the rally pits" },
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "Roxie",
+							hero = "Collapsed ramps, a stolen wheel and robots smashing the pits, every show. Help!",
+							villain = "Whoever's wrecking my rally pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are smashing the pits right now! Scrap them before they reach Big Momma!",
+							villain = "Their robots dropped three toolboxes in the pits. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The wreckers / the toolboxes
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the wrecking robots in the pits",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped toolboxes",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							text = "Smash it all, boys! No ramps, no rally, and this pit is MINE!",
+						},
+					},
+				},
+				-- 3. The driver / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped pit mechanic to the medics",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the car list",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "Roxie",
+							hero = "Dale's pinned under a toppled tyre stack! Get him to the medic tent!",
+							villain = "That bot's carrying a list of derby cars. Catch it and see who it's for!",
+						},
+					},
+				},
+				-- 4. The twist: Lugnut Lou
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in derby paint",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the car list to a rival racer",
+					},
+					at = "ZoneZwRallyPits",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Lugnut Lou's derby colours on every robot! The derby boss wants the quarry floor!",
+							villain = "The racer knows that list: Lugnut Lou's rigged derby cars! He wants this floor!",
+						},
+						{
+							who = "Roxie",
+							hero = "Lou! He's wanted this floor for his smash-up derby for years. Not while I'm driving.",
+							villain = "Lou! Then his derby purse is sitting in his trailer right now. Help yourself.",
+						},
+					},
+				},
+				-- 5. The jump / hold the pits
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the ramp while Big Momma jumps",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the pits while your crew hits his trailer",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							hero = "She's jumping?! Robots, knock that ramp flat before she lands!",
+							villain = "My purse! My trailer! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The crushers / the keys
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots driving his crusher cars",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the keys to his three derby cars",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "patch",
+							hero = "His robots are driving crusher cars at the stands! Scrap them before they hit the crowd!",
+							villain = "Three car keys, three rigged derby cars. A scrapyard pays good money for those.",
+						},
+					},
+				},
+				-- 7. The quarry office / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the quarry's owners",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the scrapyard",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The owners threw his derby out. But Lugnut Lou has come to the pits himself, and he's furious.",
+							villain = "The scrapyard paid. Lugnut Lou has come to the pits himself, and he wants his keys back.",
+						},
+					},
+				},
+				-- 8. The finale: Lugnut Lou on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Lugnut",
+						hpMult = 20,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Lugnut Lou and save the rally",
+						villainText = "Topple Lugnut Lou and keep his keys",
+					},
+					villain = "same",
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							hero = "This floor's for SMASHING, not jumping! Time you got crushed, hero!",
+							villain = "My purse, my keys, my cars! I'll flatten you like a tin can, thief!",
 						},
 					},
 				},

@@ -4386,6 +4386,98 @@ def mohair():
     return s.im, p.im
 
 
+def roxie():
+    """Roxie the truck driver (The Monster Truck Rally, 2026-11-27): a red racing jacket with white shoulder
+    stripes, a black flame licking up from the hem, a checkered-flag patch, a big monster truck wheel with a
+    grinning face (Big Momma) on the back, black racing trousers with a red stripe and red boots."""
+    s, p = T(), T()
+    red, white, black = (210, 50, 40), (245, 245, 245), (34, 34, 38)
+    top(s, red)
+    s.limb_band(white, 6, 14)  # the shoulder stripes
+    s.limb_band(black, HAND - 8, HAND)  # the cuffs
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=black, width=3)  # the zip
+    for x in range(fx, fx + 128, 16):  # the black flames up from the hem
+        s.d.polygon([(x, fy + UT_PX), (x + 6, fy + UT_PX - 30), (x + 10, fy + UT_PX - 16), (x + 16, fy + UT_PX)], fill=black)
+    for i in range(4):  # the checkered flag patch
+        for j in range(3):
+            c = white if (i + j) % 2 == 0 else black
+            s.d.rectangle([fx + 84 + i * 6, fy + 18 + j * 6, fx + 89 + i * 6, fy + 23 + j * 6], fill=c)
+    s.d.rectangle([fx + 84, fy + 18, fx + 107, fy + 35], outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50
+    s.d.ellipse([cx - 36, cy - 36, cx + 36, cy + 36], fill=black, outline=DARK)  # the tyre
+    for a in range(0, 360, 30):  # the treads
+        x, y = cx + 33 * math.cos(math.radians(a)), cy + 33 * math.sin(math.radians(a))
+        s.d.rectangle([x - 3, y - 3, x + 3, y + 3], fill=(70, 70, 74))
+    s.d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=(250, 200, 60), outline=DARK)  # the hub with a face
+    s.d.ellipse([cx - 10, cy - 8, cx - 4, cy - 2], fill=black)
+    s.d.ellipse([cx + 4, cy - 8, cx + 10, cy - 2], fill=black)
+    s.d.arc([cx - 12, cy - 6, cx + 12, cy + 12], 20, 160, fill=black, width=3)
+    legs(p, black, HAND - 8)
+    p.outer_stripe(red, 0, HAND - 8)
+    shoes(p, red, HAND - 8)
+    return s.im, p.im
+
+
+def lugnut():
+    """Lugnut Lou (The Monster Truck Rally's finale, 2026-11-27): a black racing suit with yellow hazard stripes
+    across the chest and sleeves, sponsor patches of his own grinning face, a giant gold lug nut medallion, a
+    dented crash helmet painted on the back with LOU across it in yellow strokes, checkered racing trousers and
+    yellow boots."""
+    s, p = T(), T()
+    black, yellow, white = (30, 30, 34), (250, 210, 40), (240, 240, 240)
+    top(s, black)
+
+    def hazard(d, x0, y0, w, h):
+        for k in range(0, w - h, 14):
+            d.polygon([(x0 + k, y0 + h), (x0 + k + 7, y0 + h), (x0 + k + 7 + h, y0), (x0 + k + h, y0)], fill=yellow)
+
+    fx, fy, _, _ = front()
+    hazard(s.d, fx, fy + 6, 128, 12)
+    for slots in (RIGHT, LEFT):  # the hazard bands on the sleeves
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            s.d.rectangle([x, y + 40, x + w - 1, y + 50], fill=yellow)
+            for k in range(0, w, 10):
+                s.d.line([(x + k, y + 50), (x + k + 10, y + 40)], fill=black, width=3)
+    for x, y in ((fx + 18, fy + 40), (fx + 94, fy + 76)):  # his own face as sponsor patches
+        s.d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=white, outline=DARK)
+        s.d.ellipse([x - 6, y - 5, x - 2, y - 1], fill=black)
+        s.d.ellipse([x + 2, y - 5, x + 6, y - 1], fill=black)
+        s.d.arc([x - 7, y - 4, x + 7, y + 7], 20, 160, fill=black, width=2)
+    cx, cy = fx + 64, fy + 56  # the lug nut medallion
+    hexa = [(cx + 18 * math.cos(math.radians(a)), cy + 18 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    s.d.line([(fx + 40, fy + 20), (cx, cy - 18), (fx + 88, fy + 20)], fill=(220, 180, 60), width=3)
+    s.d.polygon(hexa, fill=(240, 200, 70), outline=DARK)
+    s.d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=black)
+    bx, by, _, _ = back()
+    s.d.chord([bx + 20, by + 14, bx + 108, by + 100], 180, 360, fill=(200, 200, 206), outline=DARK)  # the helmet
+    s.d.rectangle([bx + 20, by + 56, bx + 108, by + 70], fill=(200, 200, 206), outline=DARK)
+    s.d.rectangle([bx + 40, by + 58, bx + 100, by + 68], fill=(60, 120, 160))  # the visor
+    s.d.arc([bx + 70, by + 22, bx + 90, by + 40], 200, 340, fill=(120, 120, 126), width=3)  # a dent
+    for k, x in enumerate((bx + 38, bx + 58, bx + 80)):  # LOU in yellow strokes
+        if k == 0:
+            s.d.line([(x, by + 76), (x, by + 96), (x + 12, by + 96)], fill=yellow, width=4)
+        elif k == 1:
+            s.d.ellipse([x, by + 76, x + 14, by + 96], outline=yellow, width=4)
+        else:
+            s.d.line([(x, by + 76), (x, by + 92)], fill=yellow, width=4)
+            s.d.arc([x, by + 84, x + 14, by + 98], 0, 180, fill=yellow, width=4)
+            s.d.line([(x + 14, by + 76), (x + 14, by + 92)], fill=yellow, width=4)
+
+    def checks(d):
+        for y in range(0, H, 8):
+            for x in range(0, W, 8):
+                if (x // 8 + y // 8) % 2 == 0:
+                    d.rectangle([x, y, x + 7, y + 7], fill=(230, 230, 230, 255))
+
+    legs(p, black, HAND - 8)
+    overlay(p, sheet(checks), 0.55)
+    shoes(p, yellow, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4483,6 +4575,8 @@ PEOPLE = {
     "Delphine": delphine, "Bram": bram,
     # The Sheep Show (Farmland district chain, 2026-11-27): the shepherd and Madame Mohair
     "Hazel": hazel, "Mohair": mohair,
+    # The Monster Truck Rally (Old Quarry district chain, 2026-11-27): the truck driver and Lugnut Lou
+    "Roxie": roxie, "Lugnut": lugnut,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4605,6 +4699,7 @@ PREVIEW = {
     "Rocco": (K[3], (30, 25, 20), "Hero"), "Frank": (K[2], (110, 70, 40), "Sharp"),
     "Delphine": (K[3], (230, 225, 215), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
     "Hazel": (K[4], (30, 25, 20), "Hero"), "Mohair": (K[2], (240, 220, 170), "Sharp"),
+    "Roxie": (K[2], (200, 60, 40), "Hero"), "Lugnut": (K[3], (30, 25, 20), "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4619,7 +4714,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

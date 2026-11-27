@@ -1971,6 +1971,34 @@
     170
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Roxie",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    200,
+    60,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Lugnut",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    25,
+    20
+   ],
+   "face": "faces/Face_Stern"
   }
  ]
 ]
