@@ -471,6 +471,15 @@ return function(T: any)
 			),
 			"each device sets its own prompts"
 		)
+		-- (Lane C, 2026-11-27) the server checks a trigger against its own copy's distance, so the server's copy
+		-- reaches as far as the perk does; a base 12 there would drop every 13 to 24 stud rescue
+		check(
+			has(
+				SV .. "SiteKit.luau",
+				"prompt.MaxActivationDistance = (GearMath.rescueReach(Config, { MagnetPalm = true }, IC.rescueRange, 0))"
+			),
+			"the server's prompt reaches as far as Magnet Palm"
+		)
 	end)
 
 	test("Polish pass 39 #2: Steady Beam keeps a channel through a stun (half in PvP)", function()

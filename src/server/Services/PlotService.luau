@@ -71,7 +71,7 @@ local function rollFor(player: Player): any?
 	local owed = PlotRules.roll(Config, profile.plot, week)
 	if owed then
 		EconomyService.addCredits(player, owed.credits)
-		EconomyService.addRenown(player, owed.renown)
+		EconomyService.addRenown(player, owed.renown, true) -- (polish pass 43) a flat lump: no rookie boost
 		PassService.xp(player, owed.xp, nil, "plot")
 		Net.fire(
 			"Toast",
@@ -156,7 +156,7 @@ local function claim(player: Player)
 	local got = PlotRules.claim(Config, profile.plot)
 	if got.credits > 0 or got.renown > 0 or got.xp > 0 then
 		EconomyService.addCredits(player, got.credits)
-		EconomyService.addRenown(player, got.renown)
+		EconomyService.addRenown(player, got.renown, true) -- (polish pass 43) a flat lump: no rookie boost
 		PassService.xp(player, got.xp, nil, "plot")
 		Net.fire("Toast", player, { id = "plotPaid", credits = got.credits, renown = got.renown })
 		Analytics.event(

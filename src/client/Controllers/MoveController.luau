@@ -441,10 +441,15 @@ local function runSpeed(): number
 	if hum and hum:GetState() == Enum.HumanoidStateType.Swimming then
 		-- underwater: everyone swims, each mobility at its own speed
 		-- (the Coilfin, Morph 2026-11-21: its swim buff; the server's swim cap grows by the same share)
-		speed = math.max(M.swim.base, mob().swim or M.swim.base)
-			* slowMult
-			* scaleNow()
-			* (1 + State.buff("swim"))
+		-- (polish pass 44) with the class's run bonus and the speed buffs, as on land (MoveMath.swimSpeed; MoveGuard's
+		-- cap already counts both): they did nothing in the water
+		speed = MoveMath.swimSpeed(M, mob().swim, {
+			classSpeed = bonus,
+			speedBuff = State.buff("speed"),
+			swimBuff = State.buff("swim"),
+			slow = slowMult,
+			scale = scaleNow(),
+		})
 	end
 	return speed
 end

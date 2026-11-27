@@ -1,7 +1,8 @@
 --!strict
 -- Progress: levels, Renown and earnings (spec: Levels; Earn formulas; Currencies). Pure.
---   xpToNext(L) = round(100 x 1.12^(L - 1)), so level 40 takes about 68,400 Renown in all; from 40 to the
---   cap (Config.Stats.levelCap, 50) each step grows by Economy.levels.lateGrowth (3%), about 156,000 in all.
+--   xpToNext(L) = round(100 x 1.12^(L - 1)) (x Economy.levels.mid's 2.2 for 10 to 15), so level 40 takes about 70,500
+--   Renown in all; from 40 to the cap (Config.Stats.levelCap, 50) each step grows by Economy.levels.lateGrowth (3%),
+--   about 158,100 in all (polish pass 43: was "68,400" and "156,000", from before nate's levels 10 to 15 card).
 --   earn(config, action, zoneLevel, bonus) -> credits, renown (bonuses multiply, capped at x4)
 --   spend(currency, cost) takes Credits on hand first, then banked; false when short.
 

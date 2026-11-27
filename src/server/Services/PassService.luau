@@ -177,13 +177,16 @@ function PassService.count(player: Player, key: string, n: number?)
 	end
 	local steps, finished = PassRules.bump(ep, profile.episode, key, n)
 	for _, i in steps do
-		EconomyService.addRenown(player, E.stepRenown)
+		-- (polish pass 43) the episode's flat Renown is paid as is (exact): the rookie boost (x3 to x3.3 at levels 1 to 3)
+		-- is for the level-scaled pay of the first session; a level 3's "Clear 6 incidents" paid 1,980 (levels 3 to 11)
+		-- while its toast said 600
+		EconomyService.addRenown(player, E.stepRenown, true)
 		PassService.xp(player, E.stepXp, nil, "episode")
 		Net.fire("Toast", player, { id = "episodeStep", text = ep.steps[i].text, renown = E.stepRenown })
 		Analytics.event(player, "episode_step", i, { ep.name })
 	end
 	if finished then
-		EconomyService.addRenown(player, E.doneRenown)
+		EconomyService.addRenown(player, E.doneRenown, true)
 		PassService.xp(player, E.doneXp, nil, "episode")
 		BadgeService.bump(player, "episode:" .. e)
 		Net.fire("Toast", player, { id = "episodeDone", name = ep.name, renown = E.doneRenown })

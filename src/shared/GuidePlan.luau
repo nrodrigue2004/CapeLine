@@ -480,8 +480,9 @@ function GuidePlan.newSideQuest(rows: { any }, seen: { [number]: boolean }?): (n
 	return pick, seen
 end
 
--- first-30 (2026-11-20): the POWERS line a level-up earns: "powerBoth" when the level opens a skill slot and a
--- mobility training rank (level 5: the third slot and rank 1), "powerSlot" or "powerRank" for one of them, else nil
+-- first-30 (2026-11-20): the POWERS line a level-up earns: "powerBoth" when the level opens a skill slot (polish pass
+-- 43: or the super's) and a mobility training rank (level 5: the third slot and rank 1), "powerSlot" or "powerRank"
+-- for one of them, else nil
 -- (polish pass 9) from: the level before the level up; a slot or rank opened at a skipped level counts too
 -- (polish pass 25) `credits`: the hero's Credits (on hand and banked). A move training rank the hero cannot pay for
 -- yet is left out and returned as the second value (its cost): level 12's rank 2 costs 1,800 and a new hero has a few
@@ -496,6 +497,12 @@ function GuidePlan.powerAt(Config: any, level: number, from: number?, credits: n
 			if L == at and i > 1 and Config.Abilities.slotLevels[i - 1] < at then
 				slot = true
 			end
+		end
+		-- (polish pass 43) the super's slot too: level 20 opened the biggest power of all and its only line was move
+		-- training 3's (held until 4,000 Credits, about half an hour on), so no POWERS line named the super; a hero
+		-- who ranks as it goes has its 2 points there (Act 1's choices; tests/polish_pass43_test.luau #0b)
+		if Config.Abilities.superLevel == at then
+			slot = true
 		end
 		local r = table.find(Config.Move.ranks.levels, at)
 		if r then
