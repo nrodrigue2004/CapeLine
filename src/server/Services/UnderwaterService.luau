@@ -5,8 +5,8 @@
 --   each cache once per Deep.caches.cooldown.
 -- * Commuters trapped in air pockets in the Sunken Line: swim close to pick one up (they hold on), then swim
 --   them up to the quay. Pays Economy.earn.deepRescue. The commuter waits again after Deep.rescues.respawn.
---   A hero who is downed, leaves, fast travels or falls into a mission pocket lets go and the commuter goes
---   back.
+--   A hero who is defeated, leaves, fast travels or falls into a mission pocket lets go and the commuter goes
+--   back (a Downed one holds on for a revive, polish pass 38).
 -- Everything is checked from the server's own hero positions at 4 Hz: no client remote can claim a cache.
 
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
+local PvpRules = require(Shared:WaitForChild("PvpRules"))
 
 local HeroService = require(script.Parent.HeroService)
 local CityBuilder = require(script.Parent.CityBuilder)
@@ -129,7 +130,10 @@ local function step(now: number)
 			then HeroService.position(hero)
 			else nil
 		if not pos then
-			if carriers[hero.id] then
+			-- (polish pass 38) a Downed carrier keeps hold (a revive swims on from there); delivered only standing
+			local holds = hero.player ~= nil
+				and PvpRules.holdsCarry(hero.alive == true, hero.downed == true, hero.traveling == true)
+			if carriers[hero.id] and not holds then
 				letGo(hero.id, now)
 			end
 			continue

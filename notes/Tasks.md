@@ -4633,3 +4633,23 @@ Polish pass 37 (2026-11-27, destruction as a player lives it: the whole loop aft
 - [ ] 3311. A Rooftop Courier contract and a side quest roof chase next to a wrecked block: no drop or hop is on a wrecked roof.
 - [ ] 3312. Level 5 hero with skills and basics: a mid-rise comes down in about 10 s of steady hits at its ground floor; at level 20+ one super brings a tower down; it reads heavy (shake, dust, rubble) both ways.
 - [ ] 3313. A squad of 4 wrecking one block together for 2 minutes: every collapse they earn comes down within a few seconds of its ground floor going; no building stands on nothing for long.
+
+## Polish pass 38
+
+Polish pass 38 (2026-11-27, the Downed, revive and respawn loop end to end; notes/Polish Pass.md "Thirty-eighth pass"). These check it in Studio:
+
+- [ ] 3350. Solo in the open city with nobody within 150 studs: get Downed by a robot pack; DOWNED counts from 4, then the Defeated screen and the 5 s respawn at the nearest visited safehouse.
+- [ ] 3351. A second player stands 50 studs away when you go Down: DOWNED counts from 10; they walk off past 150 studs at 3 s: the count drops to about 4 left; they come back: it goes back up to the full count.
+- [ ] 3352. A squadmate starts REVIVE with 1 s left on DOWNED: the count holds at 0 until the 3 s revive finishes and you stand up (it is not lost to the clock).
+- [ ] 3353. A story mission solo: get Downed by the boss; after 4 s you are back at the stage's checkpoint at once (no 5 s Defeated wait), and no safehouse names show on the Downed or Defeated screen.
+- [ ] 3354. In a mission pocket, tap a safehouse on the picker (if Lane B still shows it): no "respawn set" toast, and you still come back at the checkpoint.
+- [ ] 3355. A squad of 2 in a pocket: one Downed while the other stands near: the full 10 s count, and a defeat brings them back beside the standing member at once.
+- [ ] 3356. Two friends by a robot pack: revive the same friend 3 times inside 10 minutes: the first 2 pay +40 Renown, the third pays none (the revive still happens); revive a third player: it pays again.
+- [ ] 3357. After a revive, stand still under a robot pack: their shots miss for 2.5 s; revive again and cast a skill at once: the next robot hit lands.
+- [ ] 3358. Get defeated near an incident beside a safehouse: the new body stands on the pad for 3 s while the robots' shots miss; cast or throw and they land.
+- [ ] 3359. Carry an incident's citizen and get Downed: they stay on your back while you kneel and crawl; a squadmate revives you and you carry them on to the drop pad; let the count run out instead: they go back where they were found.
+- [ ] 3360. Swim a Sunken Line commuter up and get Downed by a sea robot: you keep hold; revived, swim on to the quay and get paid; defeated, the commuter goes back to the air pocket.
+- [ ] 3361. Flagged, take a hit from another player, then get Downed by robots and leave the game within 15 s: the other player gets no PvP win card and you lose no Credits; leave while standing after a PvP hit: it is still their win.
+- [ ] 3362. Give Up while Downed in the city: back in 2 s at the nearest visited safehouse, the 3 s robot grace on the pad; in the Crater a PvP defeat still respawns in 5 s with its 5 s protection.
+- [ ] 3363. Under a world boss: revive a squadmate (3 s kneel) while the boss strikes; the revived hero's grace holds through one big hit and ends when they swing back.
+- [ ] 3364. Phone: REVIVE and Give Up are taps that work in every check above (3350-3363), and the Downed count reads right after it drops to the solo time.

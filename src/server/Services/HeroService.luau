@@ -34,6 +34,7 @@ local EyeBeams = require(Shared:WaitForChild("EyeBeams"))
 local RageRules = require(Shared:WaitForChild("RageRules"))
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- Kinetic Sink's store (Energy, 2026-11-21)
 local PassRules = require(Shared:WaitForChild("PassRules")) -- the Hero Pass paths a player claimed (Gale, 2026-11-23)
+local PvpRules = require(Shared:WaitForChild("PvpRules")) -- (polish pass 38) the revive and respawn grace (graceOn)
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -53,6 +54,7 @@ export type Hero = {
 	mobMoves: { number }, -- the move picked at each pick's choice ranks (Shared.MoveRanks.slotOf; nate 2026-11-20)
 	graceUntil: number?, -- hit feel (EL 839): after a heavy robot or boss hit, more of them do less until then
 	reviveSafeUntil: number?, -- (polish pass) robot and boss hits miss until then (a just-revived hero: DeathService)
+	reviveSafeFrom: number?, -- (polish pass 38) when that grace began: a cast or throw after it ends it
 	evadeAt: number?, -- hit feel (EL 839): the last slide or roll dodge window (MoveEvade, MoveGuard)
 	dodgeUntil: number?, -- move-2: an Acrobat's flip makes attacks miss until then (MoveGuard's MoveFlip)
 	flipAt: number?, -- when its last flip was taken (the cooldown on the server's clock)
@@ -776,9 +778,10 @@ end
 
 -- All damage to heroes goes through here (enemy shots and slams now, PvP from M8)
 -- Is a just-revived hero safe from this hit? (robot and boss hits only, inside the revive grace)
+-- (polish pass 38) a respawn's grace too (SafehouseService), and either ends at the hero's first cast or throw since it
+-- began (PvpRules.graceOn): a revived hero swung at a boss for 2.5 s that nothing could touch
 function HeroService.reviveSafe(hero: any, now: number, source: any?): boolean
-	return hero.reviveSafeUntil ~= nil
-		and now < hero.reviveSafeUntil
+	return PvpRules.graceOn(hero.reviveSafeUntil, hero.reviveSafeFrom, hero.lastCast, now)
 		and source ~= nil
 		and (source.enemy ~= nil or source.boss ~= nil)
 		and not source.pvp

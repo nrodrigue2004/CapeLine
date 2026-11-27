@@ -97,7 +97,26 @@ return {
 		crawlSpeed = 4, -- studs a second while Downed
 		pingLife = 8, -- a Help marker shows this long on allies' screens
 		pingRange = 600, -- allies this close see the Help marker
+		-- (polish pass 38) with nobody who could revive within `helpRange` studs (a player hero standing, not travelling,
+		-- who may support this one: same phase, PvP's support rule), the count runs out `soloTime` s after the last
+		-- such helper was near (from the Down when there never was one): a solo hero waited the whole 10 s for help that
+		-- could not come (pass 36: in a pocket too). A helper coming back in range gives the full count back; a revive in
+		-- progress always holds it (PvpRules.downEnds). NATE TO TUNE
+		soloTime = 4,
+		helpRange = 150,
+		-- (polish pass 38) robot and boss hits miss a hero this long after a respawn lands them (a robot pack by the
+		-- safehouse pad shot a new body as it stood); like the revive grace, ended by the hero's first cast or throw
+		-- (PvpRules.graceOn). NATE TO TUNE
+		respawnGrace = 3,
+		-- (polish pass 38) the revive's Renown pop is paid for at most `pair` revives of the same hero every `pairWindow`
+		-- s and `hour` revives an hour per helper (PvpRules.reviveRenown): two friends by a robot pack traded a Down and
+		-- a revive every 8-9 s for 270-300 Renown a minute, about ten times normal play. The revive itself, its boss
+		-- support and its badge count are never capped. NATE TO TUNE
+		renownCap = { pair = 2, pairWindow = 600, hour = 10 },
 	},
+	-- (polish pass 38) a hero whose respawn is its scene's own (a mission pocket's checkpoint or a squadmate, the opening's
+	-- beat: SafehouseService.ownRespawn) comes back at once after the count (PvpRules.respawnWait): the 5 s are for the
+	-- Defeated screen's safehouse pick, which does nothing there
 	respawn = { pve = 5, pvp = 5 },
 
 	-- What a PvP defeat costs: 5% of on-hand Credits above 500, at most 300, to the winner (reward rules apply)
