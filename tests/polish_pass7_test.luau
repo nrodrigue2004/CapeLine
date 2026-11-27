@@ -97,9 +97,12 @@ return function(T: any)
 			local g1 = GearMath.roll(Config, rng, "Common", 20, { slot = "gadget" })
 			local g2 = GearMath.roll(Config, rng, "Rare", 20, { slot = "gadget" })
 			g1.id, g2.id = 6, 7
+			-- (polish pass 39) a gadget's tier changes nothing: another gadget is never BETTER, only into an empty slot
 			check(
-				GearMath.better(Config, g2, g1, 20) and not GearMath.better(Config, g1, g2, 20),
-				"gadgets by tier"
+				not GearMath.better(Config, g2, g1, 20)
+					and not GearMath.better(Config, g1, g2, 20)
+					and GearMath.better(Config, g2, nil, 20),
+				"gadgets: never BETTER over a worn one"
 			)
 			check(has(SV .. "GearService.luau", "better = better or nil"), "LootDrop carries better")
 			-- (polish pass 30) four: grantLegendary too

@@ -51,6 +51,13 @@ return {
 		-- (tests/openworld_sim.luau; now 0% alone and 0-3% within the last 3 for a squad, under 1% straight back). NATE TO TUNE.
 		recent = 4,
 	},
+	-- (polish pass 42) a hero more than `gap` levels under an incident's or a contract's robots (a level 8 at a level 35
+	-- squadmate's) takes their hits and hits them as a robot `gap` levels over the hero, never under the zone floor
+	-- where it stands (a hero who walks into a harder area still meets it) and keeping a Heroic or elite robot's own
+	-- levels (Formulas.gapLevel; Events.newHero's rule; EnemyService.capGap). Was the owner's level in full: one Brute
+	-- Bot downed a level 8 in 22 s (its own level's 69 s) and took it 7.6 s to beat (2.1). Contracts use it too. NATE TO
+	-- TUNE.
+	newHero = { gap = 4 },
 	-- (polish pass 21) an incident follows the heroes at it (IncidentPlan.crowdMult): heroes within `radius` of the
 	-- step (who see it, not on a fast travel) count, at most `cap`; a defeat or nest step gets reinforcements
 	-- (`robots` of its squad a hero past the first, while under `upTo` of it is done, a batch at most every `gap` s)

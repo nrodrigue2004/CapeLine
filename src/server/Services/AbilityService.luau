@@ -79,7 +79,8 @@ function AbilityService.respec(hero: any): (boolean, string?)
 	if now < hero.respecAt then
 		return false, "cooldown"
 	end
-	if HeroService.inCombat(hero) then
+	-- (polish pass 40) SafehouseService.fighting: the HQ's dummies are practice, never a fight
+	if SafehouseService.fighting(hero) then
 		return false, "combat"
 	end
 	if hero.player and not SafehouseService.near(hero) then
@@ -119,7 +120,7 @@ function AbilityService.setLoadout(
 	if index == 2 and hero.level < A.secondLoadoutLevel then
 		return false, "second loadout locked"
 	end
-	if HeroService.inCombat(hero) then
+	if SafehouseService.fighting(hero) then -- (polish pass 40) the HQ's dummies are practice, never a fight
 		return false, "combat"
 	end
 	local here, why = SafehouseService.canSwap(hero)
@@ -208,8 +209,14 @@ function AbilityService.init()
 		if not hero or not hero.loaded then
 			return
 		end
-		local canSwap = SafehouseService.canSwap(hero)
+		-- (polish pass 40) a swap waits out a fight, as a skill swap or a respec does (it went through mid-fight at a
+		-- safehouse or with Quick Swap); the first pick of a rank is still free anywhere, any time
+		local fighting = SafehouseService.fighting(hero)
+		local canSwap = SafehouseService.canSwap(hero) and not fighting
 		local ok, reason = HeroService.chooseMove(hero, math.floor(rank), math.floor(option), canSwap)
+		if not ok and reason == "safehouse" and fighting then
+			reason = "combat"
+		end
 		Net.fire("MoveChosen", player, { ok = ok, reason = reason })
 		if ok then
 			Analytics.event(player, "mobility_move", rank, { hero.mobility, tostring(option) })

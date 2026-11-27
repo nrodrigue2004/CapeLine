@@ -6,6 +6,8 @@
 -- * accept(to, now): joins the inviter's squad (made when the first invite is accepted). Full squads refuse.
 -- * leave(userId): out of the squad; the next member leads; a squad of one is gone.
 -- * kick(leader, target), allies(a, b), members(userId).
+-- * (polish pass 42) leave and kick note when each pair split (now): splitAllies keeps them allies for
+--   Config.Squad.splitGrace s, so a member kicked or leaving mid-fight is not hit at once by the mates beside them.
 
 local SquadRules = {}
 
@@ -16,10 +18,15 @@ export type State = {
 	of: { [number]: number }, -- user id -> squad id
 	invites: { [number]: Invite }, -- target user id -> invite
 	nextId: number,
+	split: { [string]: number }?, -- (polish pass 42) "low:high" user ids -> when that pair stopped being squadmates
 }
 
 function SquadRules.new(): State
-	return { squads = {}, of = {}, invites = {}, nextId = 1 }
+	return { squads = {}, of = {}, invites = {}, nextId = 1, split = {} }
+end
+
+local function pairKey(a: number, b: number): string
+	return if a < b then a .. ":" .. b else b .. ":" .. a
 end
 
 function SquadRules.squadOf(st: State, userId: number): Squad?
@@ -101,9 +108,30 @@ function SquadRules.accept(Config: any, st: State, to: number, now: number): (bo
 	return true, nil, squad.id
 end
 
--- Leave (or drop on disconnect). Returns the squad id that changed (nil if not in one).
-function SquadRules.leave(st: State, userId: number): number?
+-- (polish pass 42) were a and b squadmates until under Config.Squad.splitGrace s ago (a leave or a kick)?
+function SquadRules.splitAllies(Config: any, st: State, a: number, b: number, now: number): boolean
+	local at = st.split and st.split[pairKey(a, b)]
+	return at ~= nil and now - at < (Config.Squad.splitGrace or 0)
+end
+
+-- Leave (or drop on disconnect). Returns the squad id that changed (nil if not in one). now (polish pass 42): when, for
+-- splitAllies (left out: no grace)
+function SquadRules.leave(st: State, userId: number, now: number?): number?
 	local s = SquadRules.squadOf(st, userId)
+	if s and now then
+		local book: { [string]: number } = st.split or {}
+		st.split = book
+		for key, t in book do
+			if now - t > 60 then
+				book[key] = nil
+			end
+		end
+		for _, m in s.members do
+			if m ~= userId then
+				book[pairKey(userId, m)] = now
+			end
+		end
+	end
 	st.invites[userId] = nil
 	for to, inv in st.invites do
 		if inv.from == userId then
@@ -127,12 +155,12 @@ function SquadRules.leave(st: State, userId: number): number?
 	return s.id
 end
 
-function SquadRules.kick(st: State, leader: number, target: number): boolean
+function SquadRules.kick(st: State, leader: number, target: number, now: number?): boolean
 	local s = SquadRules.squadOf(st, leader)
 	if not s or s.members[1] ~= leader or leader == target or st.of[target] ~= s.id then
 		return false
 	end
-	SquadRules.leave(st, target)
+	SquadRules.leave(st, target, now)
 	return true
 end
 

@@ -4,6 +4,7 @@
 -- decoy draw their looks for everyone through GadgetFx (gap polish 2026-11-19: a smoke cloud, a shield drone
 -- with its bubble, and the decoy as a flickering hologram of the owner's own body).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local GearMath = require(Shared:WaitForChild("GearMath"))
 
 local InputController = require(script.Parent.InputController)
 local MoveController = require(script.Parent.MoveController)
@@ -79,7 +81,31 @@ function GadgetClient.aimDir(): Vector3
 end
 
 local lastAim: Vector3? = nil
+-- (polish pass 39) the Magnet Palm perk on this device: every rescue prompt (SiteKit tags them RescuePrompt with their
+-- base reach and hold) reaches and fills as GearMath.rescueReach says for this hero's perks; the server checks the reach
+local function rescuePrompt(prompt: Instance)
+	if not prompt:IsA("ProximityPrompt") or prompt.MaxActivationDistance <= 0 then
+		return -- (PhaseClient hides another phase's prompt at reach 0: left hidden)
+	end
+	local reach, hold = prompt:GetAttribute("RescueReach"), prompt:GetAttribute("RescueHold")
+	if type(reach) == "number" and type(hold) == "number" then
+		prompt.MaxActivationDistance, prompt.HoldDuration =
+			GearMath.rescueReach(Config, State.hero.perks, reach, hold)
+	end
+end
+
 function GadgetClient.init()
+	CollectionService:GetInstanceAddedSignal("RescuePrompt"):Connect(rescuePrompt)
+	local hadPalm = false
+	State.Changed:Connect(function()
+		local palm = State.hero.perks ~= nil and State.hero.perks.MagnetPalm == true
+		if palm ~= hadPalm then
+			hadPalm = palm
+			for _, prompt in CollectionService:GetTagged("RescuePrompt") do
+				rescuePrompt(prompt)
+			end
+		end
+	end)
 	InputController.Pressed:Connect(function(action)
 		if action ~= "Gadget" or not State.hero.gadget or os.clock() < readyAt then
 			return

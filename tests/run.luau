@@ -2752,7 +2752,8 @@ test(
 			Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 5))
 		end
 		local before = p.currency.dust
-		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 30, { slot = "feet" }))
+		-- (polish pass 39) a piece worth no more than the weakest kept (a full stash keeps the one worth more)
+		local kind2 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Common", 1, { slot = "feet" }))
 		check(kind2 == "salvaged" and p.currency.dust > before and #p.stash == 150, "stash full: salvaged")
 		-- (polish pass 7) a higher tier than the stash's weakest piece takes that piece's place instead
 		local kind3 = Inventory.add(Config, p, GearMath.roll(Config, rng, "Epic", 30, { slot = "feet" }))
@@ -24097,7 +24098,27 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-eighth polish pass (2026-11-27): the Downed, revive and respawn loop end to end (the solo count, a revive
 -- holding the count, a pocket's respawn at once, the revive Renown cap, the grace ended by a cast, a respawn's grace,
 -- Downed mid-carry, leaving while Downed); ONLY="Polish pass 38" (DEATH_REPORT=1 prints the time-out tables)
-(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world });
+-- the thirty-ninth polish pass (2026-11-27): gear and loot minute to minute (a loot timeline at 30 minutes, 3 hours and
+-- 10 hours; Magnet Palm and Steady Beam work, contracts no gear farm, contract helpers' gear roll, no Epic or Legendary
+-- gadgets, a gadget never BETTER, a full stash keeps the piece worth more); ONLY="Polish pass 39" (LOOT_REPORT=1 prints
+-- the tables)
+(require :: any)("./polish_pass39_test")({ test = test, check = check, Config = Config });
+-- the forty-first polish pass (2026-11-27): Awakening, forms, team-up combos and supers re-checked after the balance and
+-- feel passes (a sim of the meter, supers and forms at levels 5, 15, 30 and 40 in a robot fight, the incident loop, a
+-- world boss and PvP; the meter farms); ONLY="Polish pass 41" (AWAKEN_REPORT=1 prints the tables)
+(require :: any)("./polish_pass41_test")({ test = test, check = check, Config = Config });
+-- the forty-second polish pass (2026-11-27): playing as a squad with mixed levels (a low friend at a high one's
+-- incident or contract meets its robots 4 levels up, no rookie boost on a high squadmate's pay, squad contract shares'
+-- own cap, the share beside a moving incident's clear, a grace after a kick or a leave); ONLY="Polish pass 42"
+-- (SQUAD_REPORT=1 prints the tables)
+(require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config });
+-- the fortieth polish pass (2026-11-27): the HQ and the safehouses as places a player comes back to (the door and a
+-- visit wait out a fight, the HQ's practice is no fight for swaps, moves and weapons wait out a fight, the HQs' safe
+-- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the
+-- boss sim's slam as a boss's big hit, the Trophy Wall shows what was earned); ONLY="Polish pass 40" (HQ_REPORT=1
+-- prints the tables)
+(require :: any)("./polish_pass40_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

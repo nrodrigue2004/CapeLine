@@ -20,7 +20,11 @@ return {
 	-- and is within `radius` of its owner at the finish gets an incident's pay (Economy.earn.incident at the contract's
 	-- level), at most `perHour` an hour; it is not a contract (no daily count, double, gear roll or trophy).
 	-- Was nothing: a friend who fought beside the owner was paid nothing.
-	helper = { recent = 60, radius = 200, perHour = 6 },
+	-- (polish pass 42) `squadPerHour`: shares from a squadmate's contracts are their own ledger at this cap (a squad taking
+	-- contracts in turn hit the 6 in about 10 minutes, then helped the rest of the hour for nothing; the model's quickest
+	-- pair helps about 40 an hour, and even uncapped a member earns less than doing their own contracts alone). NATE TO
+	-- TUNE.
+	helper = { recent = 60, radius = 200, perHour = 6, squadPerHour = 40 },
 	-- (polish pass 22) a pylon's health on a level curve (IncidentPlan.targetHp, as Config.Incidents.targets); was
 	-- `hits` of Power at the zone level (3 s at 25). The band (tests/polish_pass22_test.luau): 6-15 s a pylon alone.
 	targets = { atLevel = 20, mult = 2.5 },

@@ -87,7 +87,25 @@ return {
 	-- at every level (a flat 60,000 took a typical level 10 hero 140 s and a level 40 one 17 s). NATE TO TUNE
 	-- (polish pass 33) slamWarn: the slam's ring shows this long before it lands (it said 1.2 s and landed 1.0 or 1.5 s
 	-- later on the server's 2 Hz tick): a whole number of ticks, 0.35 s spare on the phone rule. NATE TO TUNE
-	bossSim = { hp = 50000, atLevel = 20, time = 60, slamEvery = 6, slamRadius = 14, slamWarn = 1.5 },
+	-- (polish pass 40) slamCoeff: the slam is a world boss's big hit at the hero's own level (Config.Boss.scale x this, the
+	-- coeff of an unmarked big move; HqRules.bossSimSlam), through the hit rules a boss's goes through (a flip or a Shrink
+	-- dodges it, the hit grace holds; still no block, so it is never a perfect-block farm), and still never Downs (it
+	-- stops at 1 health). It was a flat 10% of max health while pass 33 made a real boss's big hit about 21%. NATE TO TUNE
+	bossSim = {
+		hp = 50000,
+		atLevel = 20,
+		time = 60,
+		slamEvery = 6,
+		slamRadius = 14,
+		slamWarn = 1.5,
+		slamCoeff = 2,
+	},
+	-- (polish pass 40) the HQs' own safe areas outside their cells (HqRules.safeAt; SafehouseService.near: PvP-free, loadout
+	-- swaps, no wrecking): `radius` studs round Crane's Hero Hall (the Beacon Tower's plaza hub, everyone's, up to `above`
+	-- studs over the tower's top: it reached any height, so a flier over the plaza was out of PvP) and round the Foundry
+	-- door (the Syndicate's own only, within `doorRise` studs of the door's height: a Vigil hero on the villains'
+	-- doorstep was out of PvP and could swap there). NATE TO TUNE
+	safeArea = { radius = 80, above = 30, doorRise = 30 },
 
 	-- Trophy wall: earned once per account, picked to show (3 slots, 12 at level 4)
 	trophies = {

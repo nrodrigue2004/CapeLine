@@ -35,6 +35,7 @@ local RageRules = require(Shared:WaitForChild("RageRules"))
 local EnergyRules = require(Shared:WaitForChild("EnergyRules")) -- Kinetic Sink's store (Energy, 2026-11-21)
 local PassRules = require(Shared:WaitForChild("PassRules")) -- the Hero Pass paths a player claimed (Gale, 2026-11-23)
 local PvpRules = require(Shared:WaitForChild("PvpRules")) -- (polish pass 38) the revive and respawn grace (graceOn)
+local GearMath = require(Shared:WaitForChild("GearMath")) -- (polish pass 39) the Steady Beam perk (steadyKeep)
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
@@ -86,6 +87,7 @@ export type Hero = {
 	recast: AbilityRules.RecastState,
 	status: Status.Book, -- buffs on the hero
 	meter: Awakening.Meter,
+	meterAt: number?, -- (polish pass 41) the last hit on a real foe: the meter fills only near it (CombatService.fightMeter)
 	combo: { at: number, step: number }, -- Punch Combo and Blade Slash strings
 	held: string, -- "power" or "weapon"
 	weapon: number, -- the carried weapon (Config.Weapons)
@@ -308,9 +310,40 @@ function HeroService.speedMult(hero: Hero): number
 		* extra
 end
 
+-- (polish pass 39) the Steady Beam perk: this hero's channel or held beam runs on through a stun, knockup or float (not
+-- Downed). CombatService's channel and sweep steps ask this before ending one on HeroService.disabled.
+function HeroService.steady(hero: Hero): boolean
+	return hero.alive and not hero.downed and GearMath.steadyKeep(Config, hero.perks, false) > 0
+end
+
+-- (polish pass 39) a stun, knockup or float landed on a Steady Beam hero: keep `keep` of the channel's ticks and the held
+-- beam's time left (1 against robots; PvP's half cuts half of what is left)
+local function steadyCut(hero: Hero, keep: number)
+	if keep >= 1 then
+		return
+	end
+	local ch = (hero :: any).channel
+	if ch and ch.ticksLeft then
+		ch.ticksLeft = math.max(1, math.floor(ch.ticksLeft * keep + 0.5))
+	end
+	local sw = (hero :: any).sweep
+	if sw and sw.untilT then
+		local now = os.clock()
+		sw.untilT = now + math.max(0, sw.untilT - now) * keep
+	end
+end
+
 -- Crowd control on a hero (PvP): Resolve shortens it (at its PvP quarter), stuns and roots have
--- diminishing returns. Returns the seconds applied.
-function HeroService.cc(hero: Hero, kind: string, duration: number, value: number?, resist: number?): number
+-- diminishing returns. Returns the seconds applied. pvp (polish pass 39): another hero's hit (the Steady Beam perk
+-- counts half there).
+function HeroService.cc(
+	hero: Hero,
+	kind: string,
+	duration: number,
+	value: number?,
+	resist: number?,
+	pvp: boolean?
+): number
 	if not hero.alive then
 		return 0
 	end
@@ -324,7 +357,11 @@ function HeroService.cc(hero: Hero, kind: string, duration: number, value: numbe
 		{ value = value, resist = resist, pvp = true, dr = Config.Pvp.dr }
 	)
 	if applied > 0 then
-		if kind == "stun" then
+		local holds = kind == "stun" or kind == "knockup" or kind == "float"
+		local keep = if holds then GearMath.steadyKeep(Config, hero.perks, pvp) else 0
+		if keep > 0 then
+			steadyCut(hero, keep) -- (polish pass 39) Steady Beam: the channel runs on (CombatService asks steady)
+		elseif kind == "stun" then
 			-- (polish pass 3) CombatService tells every device the beam stopped (its END mark)
 			if HeroService.cutChannel then
 				HeroService.cutChannel(hero)
@@ -856,9 +893,12 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if reflect > 0 and source and source.enemy then
 		HeroService.Reflected:Fire(hero, source.enemy, amount * reflect)
 	end
-	-- (polish pass 17) only the health the hit really took (an overkill blow filled the whole meter)
-	Awakening.hurt(Config, hero.meter, Awakening.hurtShare(amount, hero.health, hero.maxHealth), now)
-	hero.meterDirty = true
+	-- (polish pass 17) only the health the hit really took (an overkill blow filled the whole meter); (polish pass 40)
+	-- practice hits (the HQ boss sim's slam, which stops at 1 health) fill nothing: standing in it was an AFK fill
+	if not (source and source.practice) then
+		Awakening.hurt(Config, hero.meter, Awakening.hurtShare(amount, hero.health, hero.maxHealth), now)
+		hero.meterDirty = true
+	end
 	-- Kinetic Sink (Energy, 2026-11-21): an open sink stores the hit as it is taken (after mitigation, and for a PvP
 	-- hit after compression), capped at its full store; every device shows how full (the EnergyStore attribute)
 	if EnergyRules.store(hero.kinetic, amount, now) and hero.player then

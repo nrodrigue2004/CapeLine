@@ -16,6 +16,7 @@ local PvpRules = require("../src/shared/PvpRules")
 local Formulas = require("../src/shared/Formulas")
 local GearMath = require("../src/shared/GearMath")
 local AbilityRules = require("../src/shared/AbilityRules")
+local Awakening = require("../src/shared/Awakening")
 
 local P = {}
 
@@ -37,6 +38,10 @@ function P.config(Config: any): any
 	C.Abilities = table.clone(Config.Abilities)
 	C.Abilities.awakening = table.clone(Config.Abilities.awakening)
 	C.Abilities.awakening.damage = Config.Abilities.awakening.pvpDamage
+	-- (polish pass 41) an Awakened super's own boost at PvP's share too (Awakening.pvpSuper, CombatService.pvpHit)
+	C.Abilities.awakening.superCoeff = (1 + Config.Abilities.awakening.superCoeff)
+			* Awakening.pvpSuper(Config)
+		- 1
 	return C
 end
 

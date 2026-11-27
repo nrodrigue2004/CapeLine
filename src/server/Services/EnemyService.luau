@@ -54,6 +54,10 @@ export type Target = {
 	-- a private mission run's target (PhaseService; missions lane 2026-11-20): only that phase's heroes aim at it
 	-- or hurt it (nil: the open world's, as before)
 	phase: number?,
+	-- (polish pass 28) a world or mission boss's body, weak point or objective: a real fight (weapon Mastery)
+	fight: boolean?,
+	-- (polish pass 41) a site's object (SiteKit): real work, so its hits fill the Awakening meter
+	objective: boolean?,
 }
 local TARGET_BASE = 50000
 EnemyService.TARGET_BASE = TARGET_BASE
@@ -260,10 +264,19 @@ end
 
 -- (polish pass 9) an event robot at the server's median level: its hits on a hero far below it land as from a robot
 -- Config.Events.newHero.gap levels above that hero (Formulas.gapDamage)
-function EnemyService.capGap(id: number)
+-- (polish pass 42) rule: { gap, floor, base } for an incident's or contract's robots: never under the zone floor, and
+-- a robot above its activity's level `base` (Heroic, an elite) keeps those levels (Formulas.gapLevel's extra)
+function EnemyService.capGap(id: number, rule: { gap: number, floor: number?, base: number? }?)
 	local e = sim.byId[id]
 	if e then
 		e.gapCap = true
+		if rule then
+			e.gapRule = {
+				gap = rule.gap,
+				floor = rule.floor,
+				extra = if rule.base then math.max(0, e.level - rule.base) else nil,
+			}
+		end
 	end
 end
 
@@ -481,7 +494,7 @@ function EnemyService.damage(
 				amount,
 				gapped.level,
 				HeroService.statLevel(hero),
-				Config.Events.newHero
+				gapped.gapRule or Config.Events.newHero
 			)
 		end
 	end
@@ -738,7 +751,7 @@ local function handleEvents()
 						amount,
 						by.level,
 						HeroService.statLevel(hero),
-						Config.Events.newHero
+						by.gapRule or Config.Events.newHero
 					)
 				end
 				local taken =

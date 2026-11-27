@@ -4624,6 +4624,10 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3508. A 640 x 360 Android phone (or Studio's emulator at that size) with a gadget equipped: the GADGET button sits beside the status card, not on it; the card is a little narrower and its bar reads "0/100  LV 3: Safehouse". On 720 px and wider phones the card is as before.
 - [ ] 3509. A 1024 x 768 iPad during a world boss fight: the boss bar sits between the radar (beside the status card) and the tracker, not over the radar, and reads "60%   phase 2   4:59" / "Break its 2 cannons to join" at a readable size. On PC (1920 x 1080) the bar is the wide top-centre one with the long words. Incident rows in the tracker (PC and tablet) read clearly: "1/2 Carry them to the pad  1:19" (the distance drops only when the line would not fit).
 - [ ] 3510. Open the Hero Pass, badge book, jobs, journal, mentor, nemesis poster, Rogues File and lore archive with the server slow or stopped (Studio: pause the server's script, or open them during a long hitch): after about 6 s each shows a red "No answer from the server yet. Close this and open it again." (the Hero Pass: "The Hero Pass did not load." with RETRY) instead of loading for ever. With a normal server they open as before.
+- [ ] 3511. (with the missions lane's 3364) Downed on a phone with nobody near: the button reads "HOLD: GIVE UP"; a tap on it (or on SUPER or FLY under it) does nothing, holding it about half a second fills it and gives up. Lifting early empties the fill. With a mouse or pad GIVE UP is a plain tap as before.
+- [ ] 3512. The hero creator on a 640 x 360 phone (LOOKS > Top, Head, Hair; WEAPON > swing trail): every picture tile's name is readable (long names take two or three lines under the picture, nothing shrinks to a speck); a locked tile's gold how-to-earn line ("Finish 3 side quest chains") reads in two or three lines over the picture's top; the swing trail's "None  (next: Mastery 5)" wraps to two lines. On PC the hair tiles' long catalog names read too (the tiles are a little taller).
+- [ ] 3513. The journal on a small phone (568 x 320, or Studio's emulator at that size) and a 640 x 360 one: every tab's name is readable; a tab too narrow for its comic icon shows just the name at full size (STORY, QUESTS, PERKS, SHOWDOWN on the smallest), wider tabs keep their icons. Turning the phone re-checks it.
+- [ ] 3514. A new hero on a 667 x 375 phone: the intro comic page (BRIGHTHARBOR) and a side quest's story page show captions you can read at arm's length (the yellow box spans most of the panel's width and about a third of its height); on PC the boxes are as before. The art still shows under the box.
 
 ## Polish pass 37
 
@@ -4663,3 +4667,80 @@ Polish pass 38 (2026-11-27, the Downed, revive and respawn loop end to end; note
 - [ ] 3362. Give Up while Downed in the city: back in 2 s at the nearest visited safehouse, the 3 s robot grace on the pad; in the Crater a PvP defeat still respawns in 5 s with its 5 s protection.
 - [ ] 3363. Under a world boss: revive a squadmate (3 s kneel) while the boss strikes; the revived hero's grace holds through one big hit and ends when they swing back.
 - [ ] 3364. Phone: REVIVE and Give Up are taps that work in every check above (3350-3363), and the Downed count reads right after it drops to the solo time.
+
+## Polish pass 39
+
+Polish pass 39 (2026-11-27, gear and loot minute to minute, level 1 to 50; notes/Polish Pass.md "Thirty-ninth pass"). These check it in Studio:
+
+- [ ] 3400. Wear a Magnet Palm piece (Dev panel: a Legendary until one rolls it) at a rescue incident: the Rescue prompt shows from about 24 studs (12 without it) and fills a little quicker; picking up from 20 studs works.
+- [ ] 3401. Take the Magnet Palm piece off by a rescue: the prompt's reach goes back to 12 at once; put it back on: 24 again. A private mission run's citizens stay hidden to outsiders either way.
+- [ ] 3402. With Magnet Palm on, a squadmate without it stands beside you at the same citizen: their prompt shows only from 12 studs.
+- [ ] 3403. Wear a Steady Beam piece and hold a channel (Freeze Beam, Night Siphon or Hundred Fists) on a robot pack while a Shield Bash or net robot stuns you: the beam and its ticks keep going on every screen until their time is up.
+- [ ] 3404. Steady Beam with a held beam (Searing Gaze or Rime Breath) and a robot knockup: the beam keeps drawing and hitting; without the perk the same stun ends it as before.
+- [ ] 3405. Flagged, Steady Beam on, another player stuns you mid-channel: the channel runs on for about half of what was left, then ends; Downed always ends it.
+- [ ] 3406. Do 8 Radiant contracts in a row at level 15: about 2 of them drop a piece (not every one); the Loot Info tab reads "25% chance of a piece ... (50% below level 10)".
+- [ ] 3407. A level 6 hero does 4 contracts: about half drop a piece.
+- [ ] 3408. Help a squadmate's contract (hit its robots or stand by them at the finish): the helper's reward toast comes and now and then a gear drop with it; more than 6 helps in an hour pay neither.
+- [ ] 3409. Run world bosses at level 30+ with the Dev panel until a boss Legendary drops (participant or top 50%): it is never the gadget slot; Epic drops never are either.
+- [ ] 3410. Wear a Common Grappling Hook and loot a Rare Smoke Bomb: the loot toast has no BETTER! and the stash list no BETTER mark on it; with the gadget slot empty a gadget drop still says BETTER.
+- [ ] 3411. Fill the stash to 150 with low level pieces (Dev panel), then get a drop of the same tier at your level: it takes the weakest piece's place ("replaced", Dust for the old one) instead of turning to Dust.
+- [ ] 3412. With a full stash holding your only Decoy gadget, loot drops for a while: the Decoy is never the piece given up; a gadget of a kind you have none of takes a place.
+- [ ] 3413. With a full stash and an upgraded Legendary in it, a Mythic drops: it is kept and the upgraded Legendary stays (an un-worked piece went instead).
+- [ ] 3414. Phone: the Rescue prompt at the longer reach can be tapped and held, and the loot toasts read right with fewer contract drops (3400-3413 on a phone).
+
+## Polish pass 41
+
+Polish pass 41 (2026-11-27, Awakening, forms, team-up combos and supers after the balance and feel passes; notes/Polish Pass.md "Forty-first pass"). These check it in Studio:
+
+- [ ] 4000. At the HQ dummies, hit them with basics and skills for a minute: the Awakening meter does not fill; step out, beat a street robot squad: it fills as before.
+- [ ] 4001. In the Hero Hall and with the Studio Test Lab's dummy, the same: no meter from the dummies (Dev panel "meter" and the lab's "labready" still fill it).
+- [ ] 4002. Run the HQ boss sim: hits on it fill no meter; a meter filled in the city is still there and Awaken works in the sim.
+- [ ] 4003. At an incident, break the tram, a relay or a valve alone (no robots near): the meter fills from the hits as before.
+- [ ] 4004. Two friends fire supers within 3 s in a safehouse ring: the combo blast plays, no "COMBO +25%" chip, no Renown bonus; the same next to a robot squad: the chip and the bonus come.
+- [ ] 4005. Two friends combo at a world boss from either side of it (their supers cast 20-30 studs apart): it pays as before.
+- [ ] 4006. Flagged, Awaken and hit a flagged friend with your super, then do it again not Awakened: the Awakened one takes a little more (about x1.27 of the plain one's damage, not x1.43); no single hit takes over 40% of their health.
+- [ ] 4007. Flagged, Awakened, drop a field super (Blizzard Dome, Nightfall) on a flagged player: its ticks hit at the same PvP share as the first hit.
+- [ ] 4008. Morph: cast Chimera Stampede, then Prowler Shift and Ramhorn Charge inside its 8 s: the Chimera's body stays on to its end (the leap and charge still hit); after it ends, Prowler Shift shifts as before.
+- [ ] 4009. Colossus: Titan Form, then Grow and Shrink inside it: the titan body stays to the end; Grow then Titan Form still goes titan (nate's 2026-11-22 case).
+- [ ] 4010. Shapeshifter Adapt: a Prowler Shift cast inside the Chimera still opens Adapt's damage window.
+- [ ] 4011. A Mirror Double copy of a flagged player: popping it fills no meter; the Awakened super on it hits at the PvP share.
+- [ ] 4012. Get Downed while Awakened, then revived: the Awakening is over and the meter keeps its spent state; hits on robots after fill it again at once.
+- [ ] 4013. Fight a street squad of 6 at level 15 and at 40 with a typical build: note how many squads a meter takes (the sim says about one) for nate's meter call.
+- [ ] 4014. Phone: the COMBO ring on SUPER and its chip read and tap in time in 4004 and 4005; AWAKEN shows and works after 4000 to 4003.
+
+## Polish pass 42
+
+Polish pass 42 (2026-11-27, playing as a squad with mixed levels; notes/Polish Pass.md "Forty-second pass"). These check it in Studio:
+
+- [ ] 4050. Squad a level 8 with a level 35 (Dev panel levels) in Downtown; the level 8 fights at the level 35's incident: robots take about a tenth of its health a hit (not a fifth) and fall in under a second or so of its skills.
+- [ ] 4051. The level 35 at its own incident in the same fight: its robots hit it and take its hits as before (compare a solo level 35).
+- [ ] 4052. The level 35 rolls a Heroic incident (level 40+ hero): the level 8 still finds it harder than a plain one; the owner as before.
+- [ ] 4053. A level 8 alone at a coast incident (zone floor 20): its robots are as hard as before (no softening under a floor).
+- [ ] 4054. The level 8 helps the level 35's contract (a Bounty: the elite too): its robots fight the level 8 as a level 12's would.
+- [ ] 4055. A level 3 with a level 35 squadmate: one clear of the level 35's incident pays about 33 Renown (not about 110); its own incident still pays with the rookie boost.
+- [ ] 4056. A squad of 3 takes contracts in turn for 20 minutes: every helper keeps getting the helper reward toast past the 6th; a stranger helping still stops after 6 an hour.
+- [ ] 4057. A squad on a Runaway Tram: one mate stays by the tram's spawn, one rides along to where it is stopped 300+ studs off without hitting anything: both are paid the clear.
+- [ ] 4058. The same on a Medic Convoy that drove its whole route: the mate beside the stopped convoy is paid.
+- [ ] 4059. In the Crater, a squad of 3 flagged; the leader kicks one: for about 5 s none of them can hit each other (both ways), then they can.
+- [ ] 4060. A member leaves the squad mid PvP fight beside its mates: the same 5 s; heals between them still land during it.
+- [ ] 4061. Outside the grace, ex-mates hit each other as any flagged pair; a re-invite makes them allies again at once.
+- [ ] 4062. Phone: 4050, 4055 and 4059 on a phone (the tracker, the reward toasts and the kicked card read right).
+
+## Polish pass 40
+
+Polish pass 40 (2026-11-27, the HQ and the safehouses as places a player comes back to; notes/Polish Pass.md "Fortieth pass"). These check it in Studio:
+
+- [ ] 3450. Fight a robot pack by the Vigil's stairwell (or the Foundry door), take a hit and press the door's prompt at once: "Not during a fight"; 5 s after the last hit or cast it opens.
+- [ ] 3451. Mid-fight with robots, have a friend accept your VISIT: you stay where you are (refused); out of the fight the visit works, and it still works from inside your own HQ.
+- [ ] 3452. In the HQ training room hit a dummy, then open POWERS and swap a skill, respec and swap a mobility move at once: all go through (no 5 s wait).
+- [ ] 3453. At a safehouse mid-fight (and with Quick Swap in the street mid-fight): a mobility move swap and carrying another weapon at a rack are refused; 5 s out of the fight both work; a rank's first move pick works mid-fight.
+- [ ] 3454. A flagged hero and a flagged villain stand at the Foundry door: the villain is PvP-safe there and can swap loadouts; the hero is not safe there (flagged villains a few studs off can hit them) and gets no swap.
+- [ ] 3455. Fly high over the plaza above the Beacon Tower's top (Crane's Hero Hall roof +30 studs and up), flagged: another flagged player can hit you; on the plaza, the Hall's floors and its roof deck you are still safe and can swap.
+- [ ] 3456. HQ command table, JOURNAL, REPLAY a cleared mission: you leave the HQ by its door and the mission starts; when it ends you are back outside the door. With a squadmate standing by the door, they come too.
+- [ ] 3457. HQ command table, JOURNAL, REPLAY the prologue: you leave the HQ and the exposition then the prologue play.
+- [ ] 3458. Reset in your own HQ ten times: every time you come back by the cell's exit inside the HQ (never at a city safehouse), and the Defeated screen shows no safehouse names.
+- [ ] 3459. Reset while visiting a friend's HQ: back at the visit's entry inside their copy; LEAVE still takes you back where you were.
+- [ ] 3460. Hit a dummy with a slow heavy move every 2 s: the DPS meter settles on the move's damage divided by 2; stop: the meter falls to 0 within 10 s (the Hall's training floor within 5 s).
+- [ ] 3461. Boss sim at level 15 and 40: a slam you stand in takes about a fifth of a typical hero's health (more than before); at low health it leaves you at 1, never Downed; a flip or a Shrink dodge makes it miss; blocking it does nothing special; standing in slams fills no Awakening meter (a robot's hit still does).
+- [ ] 3462. A fresh account that has earned trophies (first boss, level 20) enters its HQ with nothing picked: the wall shows them; pick one on the panel: only that one shows; a second hero slot's HQ shows the account's trophies too.
+- [ ] 3463. Phone: every check above works by touch: the door and station prompts, POWERS, the Journal's REPLAY, the boss sim, the trophy picks and LEAVE HQ.

@@ -230,7 +230,9 @@ function EconomyService.reward(
 	local credits, renown = Progress.earn(Config, action, zoneLevel, EconomyService.bonus(player, opts))
 	credits, renown = EconomyService.comboPay(player, action, credits, renown)
 	EconomyService.addCredits(player, credits)
-	EconomyService.addRenown(player, renown)
+	-- (polish pass 42) paid at its zone level (pass 25's rule: no rookie boost far above the hero; a rescue at a high
+	-- squadmate's incident, a sunken commuter)
+	EconomyService.addRenown(player, renown, false, zoneLevel)
 	Net.fire("Toast", player, { id = "reward", credits = credits, renown = renown, action = action })
 	EconomyService.Earned:Fire(player, action)
 	return credits, renown

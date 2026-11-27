@@ -130,8 +130,24 @@ function Formulas.enemyDamage(config: any, kind: string, zoneLevel: number): num
 	return (s.dmgBase + s.dmgPerLevel * zoneLevel) * e.coeff
 end
 
+-- (polish pass 42) the level a gap-ruled robot fights a hero at: gap.gap levels above the hero, never under gap.floor
+-- (the zone floor where it stands: a hero who walks into a harder area still meets it) plus gap.extra (a Heroic or
+-- elite robot's own levels over its activity, kept for everyone); nil when the robot is not above that (as it is).
+-- With only gap.gap: pass 9's rule (hero + gap).
+function Formulas.gapLevel(robotLevel: number, heroLevel: number, gap: any?): number?
+	if not gap then
+		return nil
+	end
+	local at = math.max(heroLevel + gap.gap, gap.floor or -math.huge) + (gap.extra or 0)
+	if robotLevel <= at then
+		return nil
+	end
+	return at
+end
+
 -- (polish pass 9) a robot's hit on a hero far below it (an event's robots stand at the server's median level): a hero
 -- more than gap.gap levels under the robot takes the hit as from a robot gap.gap levels above the hero
+-- (polish pass 42: gap.floor and gap.extra, Formulas.gapLevel; incident and contract robots, a low squadmate)
 function Formulas.gapDamage(
 	config: any,
 	amount: number,
@@ -139,11 +155,11 @@ function Formulas.gapDamage(
 	heroLevel: number,
 	gap: any?
 ): number
-	if not gap or robotLevel - heroLevel <= gap.gap or amount <= 0 then
+	local at = Formulas.gapLevel(robotLevel, heroLevel, gap)
+	if not at or amount <= 0 then
 		return amount
 	end
 	local s = config.Enemies.scale
-	local at = heroLevel + gap.gap
 	return amount * (s.dmgBase + s.dmgPerLevel * at) / (s.dmgBase + s.dmgPerLevel * robotLevel)
 end
 
@@ -158,10 +174,11 @@ function Formulas.gapHit(
 	heroLevel: number,
 	gap: any?
 ): number
-	if not gap or robotLevel - heroLevel <= gap.gap or amount <= 0 then
+	local at = Formulas.gapLevel(robotLevel, heroLevel, gap)
+	if not at or amount <= 0 then
 		return amount
 	end
-	return amount * Formulas.robotScale(config, robotLevel) / Formulas.robotScale(config, heroLevel + gap.gap)
+	return amount * Formulas.robotScale(config, robotLevel) / Formulas.robotScale(config, at)
 end
 
 -- Effective cooldown after Focus and the class modifier

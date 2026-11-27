@@ -24,6 +24,7 @@
 -- wave is the joints' C0, so the idle plays on top); it stops while they are carried. The cat is no person.
 
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local FrameProf =
@@ -39,6 +40,7 @@ local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("M
 local PhaseRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PhaseRules"))
 local MissionRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MissionRules"))
 local PvpRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PvpRules"))
+local GearMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GearMath")) -- (polish pass 39) Magnet Palm
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -416,6 +418,10 @@ function SiteKit.citizen(
 	prompt.ObjectText = if opts.cat then "Cat" else "Citizen"
 	prompt.HoldDuration = 0.4
 	prompt.MaxActivationDistance = IC.rescueRange
+	-- (polish pass 39) the Magnet Palm perk's reach and hold: each device sets its own prompt from these (GadgetClient)
+	prompt:SetAttribute("RescueReach", IC.rescueRange)
+	prompt:SetAttribute("RescueHold", prompt.HoldDuration)
+	CollectionService:AddTag(prompt, "RescuePrompt")
 	prompt.RequiresLineOfSight = false
 	prompt.KeyboardKeyCode = Enum.KeyCode.B -- E is Skill 2 (as at the safehouse terminals)
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
@@ -447,7 +453,11 @@ function SiteKit.citizen(
 		if not PhaseRules.sees(c.phase, hero.phase) then
 			return
 		end
-		if (hrp.Position - body.Position).Magnitude > IC.rescueRange + 4 then
+		-- (polish pass 39) the Magnet Palm perk doubles the reach (GearMath.rescueReach; nothing read the perk before)
+		if
+			(hrp.Position - body.Position).Magnitude
+			> GearMath.rescueReach(Config, hero.perks, IC.rescueRange, 0) + 4
+		then
 			return
 		end
 		c.state = "carried"
@@ -657,6 +667,9 @@ function SiteKit.object(
 		y = pos.Y + lift,
 		z = pos.Z,
 		r = radius,
+		-- (polish pass 41) a site's object is real work (the tram, a relay, a side quest piece): its hits fill the
+		-- Awakening meter (CombatService's fight gate); training dummies and the HQ boss sim do not
+		objective = true,
 		hit = function(amount: number, heroId: number?)
 			if h.hp <= 0 then
 				return 0, true

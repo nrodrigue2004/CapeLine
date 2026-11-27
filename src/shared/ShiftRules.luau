@@ -60,4 +60,12 @@ function ShiftRules.bodyRadius(base: number, scale: number?): number
 	return base * math.clamp(scale or 1, 0.4, 4)
 end
 
+-- (polish pass 41) does the running form stay? A super's form (Titan Form, the Chimera, Mech Suit, Siege Mode, Apex
+-- Rampage) is never cut short by a skill's form: Grow or Shrink in a Titan Form, or Prowler Shift, Ramhorn Charge or
+-- Wild Wings in the Chimera, used to end the super's body (Morph's 10 to 13 s form skills cut the 8 s Chimera to about
+-- 3 s). The skill still does everything else. `cur`: the running form's ability (hero.formEff), `untilT` its end.
+function ShiftRules.keepsForm(cur: any?, untilT: number?, now: number, new: any): boolean
+	return cur ~= nil and cur.slot == "super" and new.slot ~= "super" and untilT ~= nil and now < untilT
+end
+
 return ShiftRules

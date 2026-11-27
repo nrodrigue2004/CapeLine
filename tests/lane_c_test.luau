@@ -281,4 +281,127 @@ return function(T: any)
 		)
 		check(string.find(pass, "asked = 0", 1, true) ~= nil, "the pass's answer clears the wait")
 	end)
+	-- GIVE UP while Downed (Lane C, 2026-11-27, from the missions lane's pass 38: a 4 s solo Downed window): on a
+	-- phone it lies over FLY, SUPER and DOWN, so on touch it must be a hold, not a tap
+	test("Lane C 9: GIVE UP over the cluster is a hold on touch", function()
+		local s = Config.Ui.touchTarget
+		local over = 0
+		for _, size in { { 640, 360 }, { 667, 317 }, { 667, 375 }, { 736, 302 }, { 750, 332 }, { 844, 390 } } do
+			local W, H = size[1], size[2]
+			local stackH = 116 + 2 * s + (s - 8)
+			local margin = Config.Ui.phone.panelMargin
+			local top = if H * 0.22 + stackH > H - margin then H - margin - stackH else H * 0.22
+			local box = { x = W / 2 + s * 1.6 - s * 1.5, y = top + 96, w = s * 3, h = s }
+			for id, p in TouchLayout.cluster(Config, W, H, { touch = true }) do
+				if not TouchLayout.SLOTS[id].optional and circleHitsBox(p, box) then
+					over += 1
+				end
+			end
+		end
+		local src = require("@lune/fs").readFile("src/client/Ui/PvpHud.luau")
+		local hold = string.find(src, "U.phone.giveUpHold", 1, true) ~= nil
+			and string.find(src, "if not holdToGiveUp() then", 1, true) ~= nil
+		check(
+			over == 0 or hold,
+			"GIVE UP overlaps " .. over .. " cluster buttons on phones, so it must be a hold"
+		)
+		local h = Config.Ui.phone.giveUpHold
+		check(type(h) == "number" and h >= 0.3 and h <= 1, "hold length (short next to a 4 s Downed window)")
+		check(
+			string.find(src, "stack.Size = UDim2.fromOffset(600, stackH)", 1, true) ~= nil,
+			"the stack this test mirrors"
+		)
+	end)
+	-- the creator's picture tiles on a phone (Lane C, 2026-11-27): an 84 px tile's one-line name shrank long names
+	-- ("High Collar Jacket") to 6 px and a locked tile's how-to-earn line ("Finish 3 side quest chains") to 4 px
+	test("Lane C 10: the creator's picture tiles keep readable names on a phone", function()
+		local fs = require("@lune/fs")
+		local CreatorRules = require("../src/shared/CreatorRules")
+		local thumb = fs.readFile("src/client/Ui/Thumb.luau")
+		check(select(2, string.gsub(thumb, "TextWrapped = true", "")) >= 2, "name and lock line wrap")
+		check(string.find(thumb, "Config.Ui.phone.lockLineH", 1, true) ~= nil, "the lock line's height")
+		local cs = fs.readFile("src/client/Ui/CreatorScreen.luau")
+		check(string.find(cs, "w + picCaption() - 4", 1, true) ~= nil, "the cell grows with the caption")
+		check(
+			string.find(cs, "Thumb.fill(b, pic, text, sub, locked, picCaption())", 1, true) ~= nil,
+			"tiles use it"
+		)
+		check(P.lockLineH >= 30 and Config.Ui.picCaption >= 30, "three lines' room")
+		-- tests/uisim.luau's wrapped TextScaled estimate (GothamBold 0.62 a character) on an 84 px phone tile
+		local w, h, gw = 84 - 6, Config.Ui.picCaption, 0.62
+		local worst, at = 99, ""
+		for _, list in CreatorRules.index(Config).byTab do
+			for _, piece in list do
+				if CreatorRules.offered(Config, piece) then
+					local n = utf8.len(piece.name) or #piece.name
+					local s = 12
+					while s > 1 do
+						local per = math.max(1, math.floor(w / (gw * s)))
+						if math.ceil(n / per) * s * 1.1 <= h + 0.5 then
+							break
+						end
+						s -= 0.5
+					end
+					if s < worst then
+						worst, at = s, piece.name
+					end
+				end
+			end
+		end
+		check(worst >= 9, string.format("the smallest tile name is %.1f px (%s)", worst, at))
+	end)
+	-- the journal's tabs on a small phone (Lane C, 2026-11-27): at 568 x 320 a 70 px tab with its icon left 24 px for
+	-- "QUESTS" (7 px); a tab drops its icon when the name would shrink, and takes it back when wide enough
+	test("Lane C 11: a journal tab too narrow for its icon shows just its name", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/Journal.luau")
+		check(
+			string.find(src, "if text >= U.phone.tabLeadText then", 1, true) ~= nil,
+			"the icon only with room"
+		)
+		check(
+			string.find(src, 'b:GetPropertyChangedSignal("AbsoluteSize"):Connect(lead)', 1, true) ~= nil,
+			"follows the screen turning"
+		)
+		check(
+			string.find(src, "pad.PaddingLeft = UDim.new(0, base)", 1, true) ~= nil,
+			"gives the icon's room back"
+		)
+		local t = Config.Ui.phone.tabLeadText
+		check(type(t) == "number" and t >= 12 and t <= 20, "tabLeadText")
+	end)
+	-- the comic pages on a phone (Lane C, 2026-11-27): the very first thing a new hero reads (the intro page) had
+	-- 7 to 9 px captions in a 0.7 x 0.2 box; on a phone the box is wider and taller
+	test("Lane C 12: a comic page's captions get a bigger box on a phone", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/CinemaHud.luau")
+		check(
+			string.find(src, "U.phone.comicCaption[1], U.phone.comicCaption[2]", 1, true) ~= nil,
+			"phone box"
+		)
+		local c = Config.Ui.phone.comicCaption
+		check(
+			c[1] > 0.7 and c[1] <= 0.95 and c[2] > 0.2 and c[2] <= 0.4,
+			"wider and taller, inside the panel"
+		)
+		-- every caption fits the phone box at 10 px in tests/uisim.luau's estimate (GothamBold 0.62) on a 667 x 375
+		-- screen's smallest panel
+		local worst, at = 99, ""
+		for id, page in Config.Cinema.comic.pages do
+			for i, p in page.panels do
+				local w, h = 667 * p.rect[3] * c[1], (375 - 36) * p.rect[4] * c[2]
+				local n = utf8.len(p.caption or "") or 0
+				local s = 18
+				while s > 1 do
+					local per = math.max(1, math.floor(w / (0.62 * s)))
+					if math.ceil(n / per) * s * 1.1 <= h + 0.5 then
+						break
+					end
+					s -= 0.5
+				end
+				if s < worst then
+					worst, at = s, id .. " " .. i
+				end
+			end
+		end
+		check(worst >= 8.5, string.format("smallest caption %.1f px (%s)", worst, at))
+	end)
 end

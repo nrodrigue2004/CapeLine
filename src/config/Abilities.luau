@@ -5256,6 +5256,10 @@ return {
 		-- `formAt` hero level the hero has reached (level 1: tier 1, 15: tier 2, 35: tier 3). Looks only, no stats.
 		formAt = { 1, 15, 35 },
 		formStep = 1.2,
+		-- (polish pass 41) hits and kills fill the meter only within this many seconds of a hit on a real foe (a
+		-- robot, a boss's body or objective, an incident's object, a flagged player): never from training dummies, the
+		-- HQ boss sim or Mirror Double copies alone (Awakening.fighting, CombatService.gainFor)
+		fightWindow = 1.5,
 	},
 	-- Team-up combos (spec: 6 at launch): two supers within 3 s and 30 studs
 	combos = {
@@ -5268,6 +5272,10 @@ return {
 		-- Renown bonus, renown[1] + renown[2] x hero level (x Economy.scale.renown, the rookie boost too), at most
 		-- `perHour` a player an hour (Awakening.comboRenownOk) so two friends cannot farm it
 		bonusTime = 10,
+		-- (polish pass 41) the combo pays (the window and the Renown bonus) only with a real foe (a robot, a boss's part,
+		-- a site's object, a flagged player) within this many studs of where the supers were cast: High Noon's 120,
+		-- the longest super's reach (Awakening.foeNear). Supers traded in a safehouse or at the HQ pay nothing.
+		foeReach = 120,
 		reward = {
 			mult = 1.25,
 			actions = { incident = true, rescue = true, contract = true, deepCache = true, deepRescue = true },

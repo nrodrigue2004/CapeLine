@@ -70,6 +70,9 @@ local function free(hero: any): boolean
 		and not hero.traveling
 		and (hero.scene == nil or hero.scene == "hq")
 		and not FlagService.inPvpCombat(hero)
+		-- (polish pass 40) not mid-fight with robots or a boss either (as the HQ door): a visit lifted the visitor out of
+		-- any fight from anywhere and put them back at the same spot; the HQ's own dummies are practice
+		and not SafehouseService.fighting(hero)
 end
 
 -- Does this player have an HQ to show? (a made hero, loaded)
@@ -372,15 +375,23 @@ function VisitService.init()
 	StoryService.Changed:Connect(redraw)
 	NemesisService.Met:Connect(redraw)
 	NemesisService.Won:Connect(redraw)
-	-- a respawn inside (a reset) puts the visitor back in the pocket
+	-- a respawn inside (a reset) keeps the visitor in the visit's scene; (polish pass 40) the respawn rule itself puts
+	-- them back in the pocket (SafehouseService.spawnOverride): the respawn also sent them to the safehouse nearest the
+	-- pocket's map spot, and whichever move streamed in last won (the city, still in the visit's scene)
+	local previous = SafehouseService.spawnOverride
+	SafehouseService.spawnOverride = function(hero)
+		local trip = hero.player and trips[hero.player]
+		local pocket = trip and pockets[trip.owner.UserId]
+		if trip and pocket then
+			return entry(pocket)
+		end
+		return if previous then previous(hero) else nil
+	end
 	HeroService.Spawned:Connect(function(hero)
 		local trip = hero.player and trips[hero.player]
 		local pocket = trip and pockets[trip.owner.UserId]
 		if trip and pocket then
 			hero.scene = SCENE
-			task.defer(function()
-				SafehouseService.place(hero, entry(pocket))
-			end)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

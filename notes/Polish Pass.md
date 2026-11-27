@@ -2437,3 +2437,376 @@ better than the jump alone).
 
 For Lane C: the GIVE UP button sits beside HELP in the Downed stack; with the solo count at 4 s a phone player has less
 time to find it, so check it stays in the thumb's reach on small phones (Studio 3364).
+
+## Thirty-ninth pass (2026-11-27)
+
+Why: gear and loot minute to minute, as a player lives it from level 1 to 50 (GearMath, LootTable, Inventory,
+GearService, Config.Gear and Config.Loot, the boss, incident, contract, event and story drops): how often a drop comes
+and whether it is worth wearing, the numbers a player compares, pity and level gates, the first of each rarity, the
+stash when full, salvage and Dust, upgrades and retunes against income, sets and perks, the best gear in PvP, drops in
+squads, after a Downed or a leave, and server trust. Passes 2, 7 and 30 set the pity, the full stash and the endgame
+hunt. No new feature, no save change (ProfileSchema untouched). New: a small pure sim of a hero's loot timeline in
+`tests/polish_pass39_test.luau` (#0; `LOOT_REPORT=1` prints the tables): the spec's play model (Config.Economy.sim.per30:
+6 incidents, 1.5 contracts, 0.6 world bosses a half hour, plus 1.2 random events, a model) at the level the pacing
+sim's full model puts the hero at that hour, the story missions' first clears as they open, every drop on the live
+rules (LootTable.roll, the boss tiers through BossMath.reward, the Legendary and Mythic rolls, GearMath.roll at
+GearMath.dropLevel's item level); the hero wears what GearMath.better says beats its slot, salvages the rest and puts
+its Dust into the cheapest next upgrade of what it wears; 120 heroes, medians. Beside it (#3) the drops a minute of
+each activity on the real rules (tests/openworld_sim.luau's walk: the minutes an incident, a contract and an event
+take). Studio checks 3400-3414.
+
+The loot timeline, before > after (drops a minute in the window up to that time; the share of them worth wearing):
+
+| At | Level | Drops a minute | Worth wearing | Upgrades taken | Dust earned | Dust on hand | Gear score |
+|---|---|---|---|---|---|---|---|
+| 30 min | 10 | 0.20 > 0.20 | 86% > 86% | 1 > 1 | 19 > 19 | 6 > 6 | 25 > 22 |
+| 3 h | 14 | 0.17 > 0.13 | 57% > 65% | 21 > 17 | 484 > 364 | 23 > 23 | 181 > 175 |
+| 10 h | 27 | 0.18 > 0.14 | 33% > 39% | 77 > 67 | 2,852 > 2,297 | 50 > 42 | 401 > 396 |
+
+First of each rarity (median, unchanged): Rare 15 minutes (a random event's roll, else the Safehouse mission's fixed
+Rare at level 3), Epic 2.3 hours (the Act 1 finale Live's fixed Epic at level 8; the Epic gate is 20 for random drops),
+Legendary 24.5 hours (level 30 at 14.0 h, then about 10 hours of boss rolls with the shared pity), Mythic past 60 hours
+(level 40 at 37 h; pass 30's hunt: about 25 hours a Mythic). The 150 stash never fills in 10 hours (84 to 108 drops in
+all). Early almost every drop is an upgrade (86%); by 10 hours 1 in 3 or so, the rest Dust into upgrades of the 7 worn
+pieces. The best gear's PvP edge at the cap (7 Mythic +10 against a fresh Rare set, compression, minorScale on crits
+and cooldowns): 1.17x, inside pass 24's level-gap band.
+
+Drops a minute of an activity's own play on the real rules (#3), before > after:
+
+| Level | Incident | Contract | Event |
+|---|---|---|---|
+| 5 | 0.88 | 1.73 > 0.87 | 0.85 |
+| 20 | 0.37 | 1.81 > 0.45 | 0.83 |
+| 40 | 0.37 | 1.82 > 0.46 | 0.84 |
+
+Events stay the richest minute but come only every 4 to 6 minutes (the scheduler), so they cannot be farmed.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Magnet Palm ("Citizen rescue range doubled; rescue speed +25%"), one of the 9 Legendary and Mythic perks, did nothing: no code read it | The rescue prompt's reach x2 (the server's check, SiteKit) and its hold 25% quicker, each device setting its own prompts from the tagged base (GadgetClient; GearMath.rescueReach) | #1 |
+| 2 | Steady Beam ("Channeled powers cannot be interrupted") did nothing either: 2 perks in 9 were dead | A stun, knockup or float never ends a channel or a held beam against robots and bosses; in PvP (the perk's "half") it cuts half of what was left (GearMath.steadyKeep, HeroService.cc and steady, CombatService's channel and sweep steps); Downed, blocking, carrying and travel still end it | #2 |
+| 3 | Every Radiant contract dropped a piece: 1.8 pieces a minute of contracts, about 5 times an incident run (0.37) and twice an event's; the one gear farm, the stash full in under 1.5 hours of contracts | `Config.Loot.sources.contract.chance` 0.25, rookie 0.5 below level 10 (NATE TO TUNE): 0.45 a minute (0.87 below 10); the Loot Info row shows it | #0 #3 |
+| 4 | A contract's helpers were paid an incident clear's Credits and Renown but no gear roll for the whole contract (an incident's helpers each roll their own) | The incident's gear roll with that pay, inside the same hourly helper ledger (6 an hour) | #4 |
+| 5 | 6% of drops come out as the gadget slot at any tier, but a gadget is the same tool at every tier (no stats, set or perk): an Epic or Legendary gadget was a Common's worth, so about 1 boss Legendary in 17 (some 10 hours of bosses each) was lost | `Config.Loot.gadgetTop` "Rare" (GearMath.gadgetOk) in GearService.grant and grantLegendary; story gadgets are given by name as before | #5 |
+| 6 | A higher-tier gadget of another kind was marked BETTER (loot toast and stash list) over the worn one, though its tier changes nothing (the piece card already left gadgets out) | GearMath.better: a gadget is BETTER only into an empty slot | #6 |
+| 7 | A full stash compared tiers only: a level 45 Rare drop became Dust while a level 10 Rare sat in it; a new Mythic could take an upgraded Legendary before an untouched piece | Inventory.weakest by GearMath.keepWorth (budget, then tier), a drop takes the place when worth more (Inventory.earnsPlace) or is a gadget of a new kind; the last gadget of a kind is never taken; a Mythic takes an un-worked piece first | #7 |
+
+Older tests changed on purpose: tests/run.luau's M3 inventory test fills the full stash's "salvaged" case with an item
+level 1 Common (a level 30 Common is now worth a place, #7); tests/polish_pass7_test.luau #3 expects no gadget BETTER
+over a worn gadget (#6); tests/polish_pass24_test.luau's knockup line passes `true` for PvP (#2).
+
+Checked and kept: pity (the Epic's 5 bosses waits below 20, the Legendary's 15 rolls shared by every tier from 30,
+the Mythic's 40 from 40), the level gates (a tier above the gate drops one lower; story, Heroic and task force rewards
+named outright skip it), item levels (GearMath.dropLevel keeps every drop wearable: hero level + 3 at most), boss
+Legendaries and Mythics at the hero's own level; GearMath.better and the piece card on the budget with upgrades;
+salvage (tier Dust x (1 + ilvl / 40) plus half the upgrade Dust back), upgrade costs (a +10 Common about 1,700 Dust, a
+Legendary about 3,000: a long sink, the sim spends all it earns on cheap steps); the Epic sets' 2- and 4-piece bonuses
+(all five read: Chain Lightning's targets, Frost Nova's ally shield, Ground Slam's shockwave, Portal Gate's heal,
+Parry Stance's riposte heal) and the other 7 perks (each read once, a Legendary and a Mythic with one perk do not
+stack); the best gear in PvP (1.17x above); squads (incidents, events, bosses and missions roll each hero's own drop:
+nothing to steal; a Downed hero is paid like a standing one; a player who leaves before the finish gets nothing, as
+with pay); duplicates (piece ids from the save's counter, one Inventory.add per roll, every gear request under the
+profile's lock); server trust (every Gear remote's schema checks integers and ranges, the salvage list is an array of
+at most 20; Inventory checks ownership, the slot, the level, another hero's worn piece, worn and invested pieces for
+salvage; a gear swap keeps the health share, no heal).
+
+NATE TO TUNE: the contract's 25% (and 50% below 10); a retune is a flat 800 Credits x tier at every level, about 85
+minutes of the play model's incident-rate pay at level 10, 59 at 20, 37 at 40 (a level 10 piece is usually replaced
+inside an hour, so an early retune rarely pays back); Config.Gear.gadgetChance 6% now lands on Common to Rare drops
+only (gadgets a little rarer at 20+, where most drops are Rare or better); 22 of the 28 paths still have no Epic set
+(pass 30's note).
+
+Left for nate: a meteor shower's shards are each a roll for whoever touches it first (pass 21's call), so the fastest
+hero in a squad takes most of that event's gear; Rage is the strongest damage perk (+25% at full, half in PvP) and
+Magnet Palm the weakest (rescues only), a content call; the BETTER mark and the piece card compare the budget only, so
+a first Legendary with a perk under a worn upgraded Epic's budget reads as worse.
+
+For Lane B: the piece card's comparison is "BETTER: +N budget": the stats a player knows (+Might, +Vitality and the
+rest, each worn piece against the new one) would read better than a budget number; the loot toast could say why a
+drop became Dust on a full stash ("Stash full: salvaged for N Dust") and name the piece a "replaced" drop gave up; the
+Loot Info's contract row now has a chance, so its layout should fit a longer line; a Steady Beam channel now runs on
+through a stun on every screen: check the stunned pose and the beam drawing together (3403).
+
+For Lane C: a doubled Rescue prompt reach (24 studs) on a phone may overlap the robots' tap targets in a tight
+incident; check the prompt's hold on touch (3414).
+
+## Forty-first pass (2026-11-27)
+
+Why: Awakening, forms, team-up combos and supers re-checked as one loop after the balance and feel passes that came
+after pass 17 (22 and 23 the robot curve, 24 PvP compression and the 40% hit cap, 27 robot toughness, 33 boss damage
+and telegraphs, 37 destruction, 38 Downed, 39 gear perks): how often the meter fills and whether an Awakening is still
+a treat, what a super does now, forms against their cost, combos in a squad, the meter on Downed, respawn, pockets and
+travel, the meter farms, supers in safe zones and cutscenes, and phones. No new feature, no save change (ProfileSchema
+untouched). New: a small pure sim in `tests/polish_pass41_test.luau` (#0; `AWAKEN_REPORT=1` prints the tables): every
+path's best loadout from `tests/balance_sim.luau` with no Awakening (its casts a second and the targets each cast
+reaches), the real meter rules (Awakening.gain's first target in full and the rest at half, +6 a kill, +0.5 a 1% of
+health lost), and four kinds of play at levels 5, 15, 30 and 40: a street squad of 6 (Burglar, Spark, Sneak and Brute
+Bots at the level, 80% uptime, a model: half the robots on the hero, one downs a hero in about a minute), the incident
+loop (`tests/openworld_sim.luau`'s 30 minutes: each template's robots, objects and fight seconds), a world boss with 6
+heroes (BossMath's health, a big hit of 22% of health every 15 s, a model) and a PvP duel (`tests/pvp_sim.luau`'s
+opener time x2, a model). Medians of the 28 paths. Studio checks 4000-4014.
+
+The meter (unchanged numbers; the spec's 2026-11-16 gains, "tune"):
+
+| Level | A street squad of 6 | Seconds of fighting a meter takes | Incident play between Awakenings | Boss fight (6 heroes) | Awakenings a boss fight | A 24-30 s duel |
+|---|---|---|---|---|---|---|
+| 5 | 8.3 s, 114 meter | 7 | 1.5 min (1.9 incidents) | 85 s, a meter in 22 s | 2.3 | both end full |
+| 15 | 7.1 s, 113 | 7 | 1.2 min (1.6) | 87 s, 21 s | 2.4 | both full |
+| 30 | 7.1 s, 127 | 6 | 1.2 min (1.5) | 95 s, 17 s | 3.0 | both full |
+| 40 | 6.9 s, 162 | 4 | 0.9 min (1.1) | 96 s, 12 s | 3.5 | both full |
+
+So an Awakening is a regular thing, not a rare treat: one street squad (6 kills are 36 of the 100, an area skill on 6
+robots 14 a cast) more than fills it, an incident or so a meter, 40-55% of a boss fight Awakened, and both duelists
+end every duel with a full meter (the loser's health lost alone is 50). It grows with level (more casts a second from
+Focus, slots and ranks). Supers come every 81 s at 30, 61 s at 40 (unlocked at 20), half that when cast Awakened, so
+about 2 a boss fight. This is the spec's number set; NATE TO TUNE below (a preview of a bigger meter is in the table).
+
+Supers (median of the 28, plain > Awakened):
+
+| Level | Cooldown | A solo world boss | Six heroes' boss | A street robot (the share of its health a super's hit on it takes) | PvP on a typical flagged hero: plain, Awakened before > after (#3) |
+|---|---|---|---|---|---|
+| 30 | 81 s | 4.3% > 6.7% | 0.8% > 1.2% | 562%, the squad of 6 cleared | 19% (most 41%); 27% (most 58%) > 24% (most 52%) |
+| 40 | 61 s | 3.9% > 6.1% | 0.7% > 1.1% | 533%, cleared | 18% (most 38%); 25% (most 54%) > 22% (most 48%) |
+
+No super one-shots a flagged hero, Awakened or not (each hit capped at 40%; the most a whole super takes is 52%). Two
+squadmates' Awakened supers and their combo blast on one flagged player take about half of its health (48-52%). A
+super clears any street squad 5 times over but is 4% of a solo boss (about 3 to 4 s of the hero's own damage).
+
+Forms at level 30 (seconds on / cooldown with typical Focus): the super forms Mech Suit 12/81 (15%), Siege Mode, Titan
+Form and Apex Rampage 10/81 (12%), the Chimera 8/81 (10%), twice that when cast Awakened; the skill forms Grow 15/27
+(55%), Shrink 25/27 (91%), Wild Wings 7/13 (54%), Prowler Shift 12/11 and Ramhorn Charge 10/10 (always on: Morph's
+forms are the path's way to play). The Awakening's power-up form is a look only.
+
+Combos a 10 minutes in a boss fight (each super on its cooldown, fired 0 to 4 s after it is ready / held up to 10 s for
+a partner's): a squad of 2 at 30: 0.0 / 9.3, at 40: 0.0 / 11.3; a squad of 4 at 30: 7.2 / 18.7, at 40: 10.7 / 23.2. Two
+friends who just play never see a combo (their cooldowns keep the same gap); four do, often. A family combo's blast
+(coeff 1.6-2.4 at the skill multiplier on robots) is about two thirds of a super, on top of the two supers; its pay is
+the x1.25 street-work window and the capped Renown bonus (pass 18).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Every hit filled the meter, so the HQ dummies (that never fall), the Hall and Studio dummies, the HQ boss sim and Mirror Double copies did too: 17 s of M1 and skills at an HQ dummy a meter, 111 Awakenings an hour, the Awaken 100 badge ("Always Awake") in 54 minutes of mashing | The meter's hits and kills count only within `Abilities.awakening.fightWindow` (1.5 s) of a hit on a real foe: a robot, a boss's body, weak point or objective (`fight`), a site's object (SiteKit's targets now `objective`: the tram, a relay) or a flagged player (CombatService.fightCand and fightMeter, Awakening.fighting). The hurt gain and the perfect block's +10 are unchanged | #1 |
+| 2 | A combo paid with no foe anywhere: two friends trading supers in a safehouse or at the HQ made the hourly cap's 6 paid combos in 8 minutes (138 Renown an hour at 30, and the x1.25 window) | The combo's window and Renown bonus need a real foe within `combos.foeReach` (120 studs, High Noon's reach) of where the supers were cast (Awakening.foeNear); the blast and its look still play | #2 |
+| 3 | Awakening is halved in PvP (pvpDamage 0.10 against 0.20), but an Awakened super's own +30% (superCoeff) went through in full: x1.43 on a player | On a player (and a Mirror Double copy) an Awakened super's hit is x Awakening.pvpSuper (1.15 / 1.30), so its boost is PvP's half too: x1.27; a field super's ticks keep the mark (CastPlan.tickEff). Median Awakened super 27% > 24% of a flagged hero at 30, the most 58% > 52% | #3 |
+| 4 | A skill's form replaced a running super's form: Grow or Shrink in a Titan Form, Wild Wings, Prowler Shift or Ramhorn Charge in the Chimera ended the super's body at once (the Chimera's 8 s kept 2.8 s on average with Morph's form skills on their cooldowns, the Titan Form's 10 s 6.9 s) | ShiftRules.keepsForm: while a super's form runs, a skill's form leaves it on (the skill's hit, leap, charge and buffs still happen; the shift counts for Adapt) | #4 |
+
+Older tests changed on purpose: none (`tests/pvp_sim.luau`'s PvP view now carries the Awakened super's PvP share,
+pass 24's tables only read it lower).
+
+Checked and kept: the meter on Downed (pass 17: the Awakening ends, the meter stays spent; nothing fills while Downed),
+a respawn (the meter's charge is kept, the form comes back on the new body), a slot switch (empties it), leaving a
+mission pocket or the HQ (kept; a server move ends channels, never the Awakening), a fast-travel flight (no Awaken on
+it; one already running loses up to its 3 s), the creator (no Awaken); allies (no hit on a squadmate or an unflagged
+hero lands, so nothing fills; heals fill nothing, as before); PvP friends (a real duel fills both meters like any
+fight; pass 24's pay caps stop that farm's pay); supers in safe zones (they hit nothing there and cost their
+cooldown; PvP's safehouse hold is pass 24's); supers and Awaken under a mission camera beat (refused on the device,
+passes 15 to 17); the Awakened super's wider ring (pass 17); combos only between allies in one phase (17, 18); a combo
+blast on a flagged player counts as a super and its hit is capped like any; super cooldowns and the Awakened halving.
+
+NATE TO TUNE: (a) how often Awakening comes. The gains are the spec's (2026-11-16, "tune"); against today's robots one
+squad fills it and a boss fight is 40-55% Awakened. A bigger meter with the same gains, from the sim (incident play
+between Awakenings / Awakenings a 6-hero boss fight / street squads a meter, at 15 and 40): max 100 today 1.2 and 0.9
+min / 2.4 and 3.5 / 0.9 and 0.6; max 200: 2.2 and 1.6 min / 1.5 and 2.4 / 1.8 and 1.3; max 250: 2.7 and 2.0 min / 1.3
+and 2.1 / 2.3 and 1.6; max 300: 3.2 and 2.3 min / 1.1 and 1.8 / 2.7 and 1.9. Claude's pick would be 250 (about one an
+incident run of 2 to 3 and one or two a boss fight); it moves the balance sim's Awakening uptime (every boss and robot
+curve was fitted with today's), so it wants a full-suite run and a playtest. (b) A super is 4% of a solo world boss
+and under 1% of a six-hero one, while it clears a street squad five times over (Combat.powerDamage.super 1.6 against
+skills' 2.4). (c) The combo window (3 s): two friends who just play make none; a 5 s window gives a squad of 4 12-15 a
+10 minutes (7-11 now) and a pair still about none, so it is coordination either way. (d) `combos.foeReach` 120.
+
+For Lane B: (a) with the meter as it is, AWAKEN pulses through most of every fight (Hud's pulse while full); (b) a
+combo with no foe near now pays nothing and shows no "COMBO +25%" chip (its blast still draws): check it reads right
+(4004); (c) a Prowler Shift or Ramhorn Charge cast in the Chimera keeps the Chimera's body (the server leaves the Form
+attribute): check MorphFx and CombatFx draw no Prowler or Ramhorn shell over it (4008); (d) the "COMBO!" hint still
+shows where a combo will pay nothing (a safehouse, the HQ).
+
+For Lane C: none in their areas (the super button and the combo ring are as pass 18 left them; the 3 s window on a
+phone is NATE TO TUNE (c) above).
+
+For the HQ lane (polish pass 40's area, not changed here): the HQ boss sim's slam takes 10% of health and never downs
+(HqService), and the hurt gain still counts it: standing in its slams fills a meter in about 2 minutes (a slow
+Awaken badge farm, about 27 an hour AFK).
+
+## Forty-second pass (2026-11-27)
+
+Why: playing as a squad (2 to 4 friends, mixed levels: a level 8 with a level 35) across every system, minute to
+minute: SquadRules and SquadService (invite, join, kick, leave, the ally check, the share, pings and positions), the
+level rules a mixed squad meets (ZoneLevel's floors, Formulas' robot curve and pass 9's gap rule, SidekickRules in
+pockets, the boss's median), pay and loot (IncidentService.share, the contract helper share and its hourly cap,
+Progress.rookie, the friend boost), incidents, contracts, events, world bosses and missions with a squad, revives, the
+PvP flag and allies, pings and markers. No new feature, no save change (ProfileSchema untouched). New: a small pure
+sim in `tests/polish_pass42_test.luau` (#0; `SQUAD_REPORT=1` prints the tables): (a) one street robot (Burglar, Brute,
+Crane Trooper and Sneak Bot, pass 27's 30 s EnemySim walk on Formulas.enemyDamage's line, the median of the four) on a
+typical low friend (balance_sim's health and damage a second) at the high friend's incident, an event, a story pocket
+(SidekickRules' raise with the friend's own slots and ranks) and its own level; the high friend at the low one's
+incident; the Renown a clear pays; (b) Credits and Renown a hero a minute for a squad of 1 to 4 on incidents and on
+contracts taken in turn, from tests/openworld_sim.luau's hour (its pace a model: real play about half as quick);
+(c) how far a moving incident's clear can be from its spawn. Studio checks 4050-4062.
+
+The low friend (seconds, before > after; Renown a clear at the high friend's incident / at its own):
+
+| Pair | A robot downs the low friend at the high one's incident (its own level; an event; a Heroic) | The low friend beats one (own) | Story pocket, raised: downed in, beats one (party x1.6) | The high friend beats one of the low one's (its own) | Renown a clear |
+|---|---|---|---|---|---|
+| 5 with 20 | 23 > 42 s (59; 42; 31) | 1.2 > 0.7 s (0.6) | 48 s, 0.6 s | 0.14 s (0.29) | 23 / 14 |
+| 8 with 35 | 18 > 41 s (54; 41; 32) | 1.7 > 0.6 s (0.5) | 51 s, 0.6 s | 0.08 s (0.27) | 33 / 14 |
+| 15 with 40 | 23 > 43 s (52; 43; 36) | 1.3 > 0.4 s (0.3) | 50 s, 0.7 s | 0.06 s (0.26) | 37 / 19 |
+
+Nobody is one-shot: before, a level 35 Brute Bot's hit was 22% of a level 8's health (9% after). A level 3 with a level
+35 squadmate: 109 > 33 Renown a clear (its own clear 36), a level a clear before.
+
+A squad's pay a hero a minute (incidents / contracts an hour at the model's pace; contracts taken in turn, before >
+after; with no cap at all):
+
+| Level, squad | Incidents / contracts | Incidents | Contracts in turn | No cap |
+|---|---|---|---|---|
+| 8, 1 | 104 / 74 | 78 Cr, 24 R | 135 Cr, 44 R | 44 R |
+| 8, 2 | 129 / 80 | 97 Cr, 30 R | 77 > 102 Cr, 25 > 33 R | 33 R |
+| 8, 4 | 139 / 87 | 104 Cr, 32 R | 44 > 70 Cr, 15 > 22 R | 28 R |
+| 20, 1 | 109 / 76 | 127 Cr, 42 R | 226 Cr, 74 R | 74 R |
+| 20, 2 | 143 / 83 | 167 Cr, 55 R | 130 > 170 Cr, 43 > 56 R | 56 R |
+| 20, 3 | 155 / 86 | 181 Cr, 59 R | 92 > 132 Cr, 30 > 43 R | 50 R |
+| 20, 4 | 155 / 86 | 181 Cr, 59 R | 71 > 111 Cr, 23 > 36 R | 46 R |
+| 40, 2 | 148 / 82 | 276 Cr, 91 R | 212 > 275 Cr, 68 > 89 R | 90 R |
+| 40, 4 | 154 / 87 | 287 Cr, 95 R | 117 > 181 Cr, 38 > 59 R | 75 R |
+
+(8, 3 and 40, 3 sit between their neighbours.) A squad on incidents earns more a hero than solo (every clear pays each
+squadmate); on contracts even uncapped each member earns less than taking their own alone, so the old cap only cut
+honest squads.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Incident and contract robots stand at their owner's level with no gap rule (events and bosses have one): at a level 35 squadmate's incident one robot downed a level 8 in 18 s (its own level's 54) and took it 1.7 s to beat (0.5); a Brute Bot's hit was 22% of its health | Every incident robot (squads, reinforcements, the fake, the convoy, the runner) and every contract robot (squads, Stakeout sneaks, the Bounty's elite) fights a hero more than `Config.Incidents.newHero.gap` 4 levels under it as a robot 4 over that hero, never under the zone floor where it stands (a hero who walks into the coast still meets it) and keeping Heroic's and the elite's own levels (Formulas.gapLevel; EnemyService.capGap's rule; NATE TO TUNE). Its owner and heroes near its level meet it as before | #0a #1 |
+| 2 | An incident clear, a contract's pay and helper share and every EconomyService.reward (rescues, the deep) skipped pass 25's payLevel: a level 3 at a level 35 squadmate's clear had the rookie x3.3 on that pay (109 Renown, a level a clear) | Paid at their level, so Progress.rookie leaves the boost out more than `rookie.gap` levels up, as at a boss or an event; solo heroes in the hub and suburbs keep it | #0a #2 |
+| 3 | A contract helper's share was capped at 6 an hour for everyone: a squad taking contracts in turn hit it in about 10 minutes and helped the rest of the hour for nothing (a member of 4 paid 15-38 R a minute against 24-95 on incidents) | Shares from a squadmate's contract (the ally check) have their own ledger at `Contracts.helper.squadPerHour` 40 (the model's quickest pair helps about 40 an hour, real play about 20); strangers keep 6 (NATE TO TUNE) | #0b #3 |
+| 4 | The incident squad share measured from the spawn spot: a tram rolls up to 400-500 studs and a convoy 240 before the clear, so a squadmate fighting beside the end of it, past 250 studs from the spawn, who had not hit a robot (a healer, a mate guarding the citizens) got nothing | The share also counts mates within 250 studs of where the goal was at the clear (IncidentService keeps `goalAt` each tick) | #0c #4 |
+| 5 | A kick or a leave made ex-squadmates hittable the same moment: a member kicked in the Crater stood among flagged mates (allies cluster, as they cannot hit each other) who could hit it at once, and a leaver could open on them | Two heroes who just stopped being squadmates stay allies for hits and help for `Config.Squad.splitGrace` 5 s (SquadRules.splitAllies; NATE TO TUNE) | #5 |
+
+Older tests changed on purpose: tests/polish_pass34_test.luau #11's and tests/polish_pass39_test.luau #4's source checks read helperOk's new squad argument (#3).
+
+Checked and kept: a story pocket's sidekick raise holds for a mixed squad (the raised level 8 downed in 51 s, beats one
+of the party-scaled robots in 0.6 s); events (pass 9 and 23's gap rule, all near paid) and world bosses (the median
+level, Boss.newHero's 30% hit cap, damage, support and tanking credited) treat a low friend fairly; missions: no invite
+or accept inside a run, a member near the leader in a fight is left out with a reason, the leader leaving passes the
+lead, Downed members and drops (passes 36 and 38); an incident whose owner leaves the server stays while a squadmate is
+near and pays them; loot is each hero's own roll everywhere (nothing to steal); the friend boost (+10% a Roblox friend
+in the server, at most +30%) is on every pay; revives: anyone near revives, a Downed squadmate's HELP ping reaches the
+squad at any range, the 4 s solo count gives a squadmate flying in from about 180 studs time to reach them (pass 38);
+PvP: squadmates never hit each other, flagged or not; an unflagged squadmate cannot heal or revive a flagged one in PvP
+combat (the spec's support rule); pings and squad positions never cross a private run's phase; squads of mixed sides
+are paid only for their own side's content (they never see the other's).
+
+NATE TO TUNE: `Incidents.newHero.gap` 4 (contracts use it); `Contracts.helper.squadPerHour` 40; `Squad.splitGrace` 5 s.
+Not changed, for nate: a low friend at a high friend's incident is paid the high level (23-37 against 14-19 Renown a
+clear, a carry; now it also fights there); the high friend at the low one's incident beats a robot in 0.06-0.14 s and is
+paid the low level (rewards follow the zone), so a mixed squad levels the low friend fastest at the high one's
+incidents; contracts in turn still pay a squad less a hero than incidents or solo contracts (only the owner gets the
+contract's pay); the owner leaving the server ends a contract for the whole squad; there is no fast travel or regroup
+to a squadmate in the open world (a feature); a PvP win pays the last hitter only, no assists (a feature); an AFK
+squadmate within 250 studs is paid every incident clear (no server AFK rule; Roblox kicks after 20 idle minutes); the
+revive Renown cap (2 of one hero in 10 min) and the combo's 6 paid an hour can bite an honest squad in a long boss
+fight (only the bonus is lost).
+
+For Lane B: after a kick or a leave the plates and the squad list drop the ex-mates at once while they stay unhittable
+for 5 s (a "squadKicked" / "squadLeft" line could say so, or the plate keep its squad tint for the grace); a low friend
+at a high squadmate's incident sees its level (35) on the tracker though its robots now fight it as a level 12 (a
+small "scaled to you" mark would read better); the helper's reward toast for a squad contract share is the plain
+"contract" one.
+
+For Lane C: none in their areas.
+
+## Fortieth pass (2026-11-27)
+
+Why: the HQ and the safehouses as places a player comes back to: what a visit is for at each HQ level and whether every
+station does something useful (HqRules, HqService, SafehouseService, Travel, BeaconService, VisitService, Config.Hq: the
+two HQs, the terminals, where loadouts may change, the training dummies, the boss sim after pass 33's retune, drones, the
+Trophy Wall, statues, Legacy, fast travel and beacons); getting in and out from anywhere, mid-fight, flagged, carrying,
+mid-incident or mission, in a squad and on the other side's doorstep; exploits and soft-locks. No new feature, no save
+change (ProfileSchema untouched). New: `tests/polish_pass40_test.luau` (`ONLY="Polish pass 40"`; `HQ_REPORT=1` prints
+the tables): #0 measures each HQ level against a typical hero's income (EconomySim's full model), the training meter
+against the true damage a second, the boss sim against a real world boss, and the trips from each HQ door on the real
+map (WorldMap seed 202647). Studio checks 3450-3463.
+
+Each HQ level (a typical hero's Credits an hour: 2,277 at level 10, 2,759 at 25, 3,914 at 40):
+
+| Level | Cost | Total | Hours of income at 10 / 25 / 40 | Opens |
+| 1 | 0 | 0 | | 1 mannequin, 1 dummy, 3 trophy slots |
+| 2 | 2,000 | 2,000 | 0.9 / 0.7 / 0.5 | 4 mannequins |
+| 3 | 5,000 | 7,000 | 2.2 / 1.8 / 1.3 | 4 dummies and the boss sim |
+| 4 | 12,000 | 19,000 | 5.3 / 4.3 / 3.1 | 12 trophy slots, MVP cards (nothing draws them: below) |
+| 5 | 25,000 | 44,000 | 11.0 / 9.1 / 6.4 | drones, 2 Credits a minute (960 a day away) |
+| 6 | 50,000 | 94,000 | 22.0 / 18.1 / 12.8 | drones, 10 a minute (4,800 a day away) |
+
+The drones pay back in 26 days (level 5) and 13 more (level 6) at one 8-hour absence a day: NATE TO TUNE (the spec's
+"tuning guess"; not changed).
+
+The training meter (a fight at the dummies read at the server's 2 Hz; the mean reading from 20 s on; 12 s after the last
+hit), before > after:
+
+| Fight | True DPS | Reading | 12 s after the last hit |
+| A fast basic, every 0.4 s | 300 | 306 (+2%) > 300 | 302 > 0 |
+| A skill rotation, every 1.2 s | 750 | 826 (+10%) > 750 | 831 > 0 |
+| A heavy hitter, every 2 s | 1,200 | 1,420 (+18%) > 1,200 | 1,420 > 0 |
+| A super opener, then every 1.2 s | 750 | 826 (+10%) > 750 | 831 > 0 |
+
+The boss sim against a real world boss (a typical hero at 85% uptime; the sim's health is unchanged since pass 24):
+
+| Level | Sim | A solo world boss | Slam, share of a typical hero's health | A boss's big hit |
+| 10 | 21,600 HP, 50 s | 35,773 HP, 83 s | 10% > 19% | 19% |
+| 20 | 50,000 HP, 50 s | 83,000 HP, 83 s | 10% > 22% | 22% |
+| 30 | 90,700 HP, 50 s | 150,479 HP, 83 s | 10% > 22% | 22% |
+| 40 | 175,300 HP, 50 s | 290,998 HP, 83 s | 10% > 21% | 21% |
+
+The trips from each HQ door (a run of 20; fast travel is the 3 s flight plus the walk from the beacon nearest the goal):
+
+| Door | Nearest safehouse | Nearest beacon | Boss arenas and the Crater: run, median | Fast travel, median / worst |
+| The Safehouse (Vigil, plaza) | Plaza West, 121 studs (6 s) | Crane's Hero Hall, 74 studs flat, on the tower's top (y 642: the Hall's lift) | 59 s | 12 / 28 s |
+| The Foundry (Docks) | Quay Gate, 250 studs (13 s) | Harbour Gantry, 286 studs flat (y 102) | 52 s | 12 / 28 s |
+
+The HQs' safe areas (PvP-free, loadout swaps, no wrecking), before > after: the plaza, the Hall's floors and roof deck
+and the Vigil's stairwell stay safe for both sides; a flier over the tower's top (+30) or at 2,000 over the plaza: safe >
+not; the Foundry door for a villain: safe > safe; for a Vigil hero: safe > not; 80 studs over the Foundry door: safe > not.
+
+| 1 | The HQ door turned away PvP combat only: mid-fight with robots or a boss (the Storm Colossus fights at the plaza, beside the Vigil's stairwell) a hero stepped into a sealed cell nothing reaches, healed by regen, and came out at the same spot | `HqService.enter` also needs `HeroService.inCombat` over, as fast travel and missions ("Not during a fight") | #1 |
+| 2 | A friend's HQ visit lifted the visitor out of any robot or boss fight from anywhere on the map, and put them back at the same spot | `VisitService.free` needs the hero out of a fight (the HQ's own dummies excepted) | #2 |
+| 3 | Every cast at the HQ dummies counted as a fight: the training room's POWERS row opened a loadout that refused every swap, respec and move swap for 5 s after each test, and a replay right after a test said "combat" | `SafehouseService.fighting`: `HeroService.inCombat` except in the HQ (dummies and the boss sim are practice); AbilityService (respec, skills, moves), WeaponService, MissionService and the prologue replay read it | #3 |
+| 4 | A mobility move swap and carrying another weapon went through mid-fight (at a safehouse, at a rack, or with Quick Swap) while a skill swap and a respec waited it out | Both wait out a fight (reason "combat"); a rank's first move pick stays free anywhere, any time | #4 |
+| 5 | The two HQ safe areas outside the cells were flat 80-stud circles of any height for either side: a flier at any height over the plaza was out of PvP (and could not wreck), and a Vigil hero on the Foundry's doorstep was PvP-safe and could swap loadouts there | `HqRules.safeAt` (`Config.Hq.safeArea`, NATE TO TUNE): the Hall's for everyone up to 30 studs over the tower's top, the Foundry door's for the Syndicate only within 30 studs of its height | #5 |
+| 6 | The command table's JOURNAL (story replays) never started one: MissionService refused the HQ's scene as "busy", and the prologue's REPLAY did nothing at all | Both leave the HQ first (out by its door, `SafehouseService.leaveHq`), once every other rule passed; the run comes back outside the door, and squadmates by it come along | #6 |
+| 7 | A Reset in your HQ or in a friend's moved the new body twice: into the cell, and to the safehouse nearest the cell's map spot (the respawn rule saw a defeat there), and whichever stream finished last won: a hero could land in the city still in the HQ's scene (no exit post in reach, no fast travel or missions, PvP-safe everywhere) | Both join `SafehouseService.spawnOverride` (one move, at the exit or the visit's entry); the Defeated screen lists no safehouses there | #7 |
+| 8 | The training meter divided by the span from the oldest hit still in the window: slow hitters read 10-18% high for good, and it was sent only when the total moved, so it froze at its last reading once you stopped (the Hall's stopped at a small number) | `HqRules.meter`/`meterAdd`: the span from the run's first hit, the falling reading sent down to 0; the Hall's dummies read the same meter | #0 #8 |
+| 9 | The boss sim's slam took a flat 10% of max health while pass 33 made a real boss's big hit about 21%, and as a plain hit a flip or Shrink's evade could not dodge it; standing in it (it never Downs) filled the Awakening meter in about 2 minutes, an AFK fill (pass 41's find) | `HqRules.bossSimSlam`: a world boss's big hit at the hero's level (`Config.Hq.bossSim.slamCoeff` 2, NATE TO TUNE), taken as a boss's hit (`boss`) with no block (`quiet`: no perfect-block badge farm every 6 s), still stopping at 1 health; a `practice` hit fills no Awakening meter (HeroService.damage) | #0 #9 |
+| 10 | The Trophy Wall showed picks only: a new trophy waited for a trip to the panel, and a second hero slot's wall was bare with every trophy earned | `HqRules.shownTrophies`: with nothing picked, the earned trophies in the wall's order up to its slots (a visit's copy too); picks rule once made | #10 |
+
+Checked and kept: the door refuses Downed, scenes and the other side (the Vigil's reads as a locked service door);
+carrying is set down at the door (SafehouseService.Moving); mid-incident and in a squad a visit is solo and comes back
+where it went in; a flagged hero may go in out of PvP combat and the 60 s flag-off rule is the same inside; the cell
+never Downs (the slam stops at 1 health); leaving mid-sim ends it and its bar; stations close on leaving; Legacy at the
+Hall of Legends (pass 30's keep list), statues (the last 20); dummies, the boss sim and Hall dummies give no Mastery
+(pass 28), Renown, quest, contract or Hero Pass progress (their hits fire no robot kill); hitting the dummies fills
+the Awakening meter as robots do, so a hero can leave the HQ with a full meter, which a street fight gives as well
+(hits are pass 41's topic; being hit by the slam no longer fills it, fix 9; the team-up combo's Renown is capped, pass 18); every trophy can be earned (95 styles for
+"50 Styles"); fast travel is free on a 20 s cooldown, refused in a fight, a scene or mid-flight; after leaving the HQ it
+works at once (the HQ's practice is no fight); respawns: a defeat at the nearest visited safehouse, a join at the last
+chosen, the HQ never a respawn point (pass 38's rules); the HQ's contract board, Gizmo and the scanner work only inside.
+
+Left for nate: HQ level 4's MVP cards are sent (HqState mvpCards) but nothing draws them, so level 4 opens only the 12
+trophy slots (a feature); the drones' rates (2 and 10 a minute) pay back in 26 and 13 days (NATE TO TUNE); the Vigil's
+nearest beacon is on the Beacon Tower's top 640 studs up (the Hall's lift comes down), and the Foundry's is 286 studs
+off on the gantry: a beacon at street level by either door would be a layout call; the meter sums every dummy, so an
+area build reads up to 4 times its single-target damage on the row (the boss sim is the single-target read).
+
+For Lane B: the move swap's and the weapon rack's "combat" refusals show the generic lines ("Can't pick that yet", "Try
+again"): LoadoutScreen's MoveChosen table and WeaponRack's REASONS could say "Not while fighting (wait 5 s)"; the HQ's
+UPGRADE row names the price only, never what the next level opens (HqRules.mannequins, dummies, bossSim, trophySlots,
+dronePerMinute have it); the boss sim row could say its slam now hits like a boss; CreatorService's slot switch and the
+creator still read the plain fight check, so HEROES right after a test at the dummies says "Not during a fight" for 5 s
+(SafehouseService.fighting is there for it); a squadmate in the HQ is sent at the cell's map spot (x 9,000, off the map)
+on the squad map (SquadService could hide it, as it hides a mate in another phase).
+
+For Lane C: the HQ's station panel (HqHud, 0.42 of the screen, at least 300 wide) on a small phone in landscape covers
+most of the training room while the boss sim runs (its bar sits under the panel when POWERS or the trophy list is open).
+
+Studio checks (Tasks.md "Polish pass 40", 3450-3463): the door and a friend's visit mid-fight (3450, 3451); swaps right
+after a dummy test (3452) and moves and weapons mid-fight (3453); the Foundry door per side and a flier over the plaza
+(3454, 3455); the Journal's replays from the HQ (3456, 3457); a Reset in your HQ and in a friend's (3458, 3459); the
+meter (3460), the slam (3461) and a Trophy Wall with nothing picked (3462); all of it by touch on a phone (3463).

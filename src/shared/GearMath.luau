@@ -432,9 +432,62 @@ function GearMath.better(config: any, piece: Piece, worn: Piece?, heroLevel: num
 		return false
 	end
 	if piece.gadget > 0 or not GearMath.mainStat(config, piece) then
-		return piece.tier > worn.tier
+		-- (polish pass 39) a gadget has no stats and its tier changes nothing (Config.Gear.gadgets: one row a kind), so
+		-- another gadget is a different tool, never an upgrade: a Rare Decoy was marked BETTER over a worn Common
+		-- Grappling Hook (the piece card already left gadgets out)
+		return false
 	end
 	return GearMath.budget(config, piece) > GearMath.budget(config, worn)
+end
+
+-- (polish pass 39; Config.Loot.gadgetTop) may a drop of this tier be the gadget slot? A gadget is the same tool at every
+-- tier (no stats, no set, no perk), so an Epic or Legendary roll that came out a gadget (Config.Loot.gadgetChance, 6%)
+-- was a Common's worth: about one boss Legendary in 17 (some 10 hours of level 30+ bosses each) was lost that way
+function GearMath.gadgetOk(config: any, tier: string): boolean
+	local top = config.Loot and config.Loot.gadgetTop
+	if not top then
+		return true
+	end
+	local g = G(config)
+	return (table.find(g.tierOrder, tier) or 1) <= (table.find(g.tierOrder, top) or #g.tierOrder)
+end
+
+-- (polish pass 39) the Steady Beam perk (Config.Gear.perks.SteadyBeam, "Channeled powers cannot be interrupted"): the
+-- share of a channel's (or a held beam's) time left that a stun, knockup or float leaves running. 0: it ends, as
+-- without the perk; 1 against robots and bosses; in PvP the perk table's share (half: the hit cuts half of what is left).
+-- Nothing read the perk before: 1 Legendary or Mythic perk in 9 did nothing.
+function GearMath.steadyKeep(config: any, perks: { [string]: boolean }?, pvp: boolean?): number
+	if not (perks and perks.SteadyBeam) then
+		return 0
+	end
+	if not pvp then
+		return 1
+	end
+	local row = G(config).perks.SteadyBeam
+	return if row.pvp == "off" then 0 elseif row.pvp == "half" then 0.5 else 1
+end
+
+-- (polish pass 39) the Magnet Palm perk (Config.Gear.perks.MagnetPalm, "Citizen rescue range doubled; rescue speed +25%"):
+-- the rescue prompt's reach (base x range) and its hold (base / (1 + speed)) for a hero with these perks. Nothing read
+-- the perk before.
+function GearMath.rescueReach(
+	config: any,
+	perks: { [string]: boolean }?,
+	reach: number,
+	hold: number
+): (number, number)
+	if not (perks and perks.MagnetPalm) then
+		return reach, hold
+	end
+	local row = G(config).perks.MagnetPalm
+	return reach * row.range, hold / (1 + row.speed)
+end
+
+-- (polish pass 39) what an unworn, un-worked piece is worth keeping in a full stash: its budget (its stats; its style is
+-- already unlocked forever and its tier only changes its Dust), then its tier. A full stash compared tiers only, so a
+-- level 45 Rare drop was turned to Dust while a level 10 Rare sat in the stash.
+function GearMath.keepWorth(config: any, piece: Piece): number
+	return GearMath.budget(config, piece) * 10 + piece.tier
 end
 
 -- (polish pass 7) a piece the player has put work into: upgraded, retuned, or a Mythic. A salvage of several pieces
