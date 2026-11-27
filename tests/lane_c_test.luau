@@ -258,4 +258,27 @@ return function(T: any)
 			)
 		end
 	)
+	-- (Lane C, 2026-11-26) no panel spins "Loading..." for ever: Kit's loading note turns into an on-screen error
+	-- after Config.Ui.answerWait, and the Hero Pass gets its own error with a retry
+	test("Lane C 8: a loading note that gets no answer says so on screen", function()
+		local fs = require("@lune/fs")
+		local kit = fs.readFile("src/client/Ui/Kit.luau")
+		check(
+			string.find(kit, "task.delay(Config.Ui.answerWait", 1, true) ~= nil,
+			"Kit.stateNote's loading note times out"
+		)
+		check(
+			type(Config.Ui.answerWait) == "number"
+				and Config.Ui.answerWait >= 3
+				and Config.Ui.answerWait <= 15,
+			"answerWait"
+		)
+		check(type(Config.Ui.noAnswer) == "string" and #Config.Ui.noAnswer <= 90, "noAnswer line")
+		local pass = fs.readFile("src/client/Ui/PassHud.luau")
+		check(
+			string.find(pass, '"The Hero Pass did not load."', 1, true) ~= nil,
+			"the pass has an error state"
+		)
+		check(string.find(pass, "asked = 0", 1, true) ~= nil, "the pass's answer clears the wait")
+	end)
 end

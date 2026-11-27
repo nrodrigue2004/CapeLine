@@ -1702,6 +1702,17 @@ function Kit.stateNote(parent: Instance, kind: string, text: string, retry: (() 
 		}, retry)
 		b.Parent = f
 	end
+	if kind == "loading" then
+		-- (Lane C, 2026-11-26) a panel whose server never answered spun "Loading..." for ever (the badge book,
+		-- jobs, journal, mentor, poster, Rogues File, archive): still up after Config.Ui.answerWait s, the note
+		-- says so on screen. A panel's own answer redraws it away.
+		task.delay(Config.Ui.answerWait, function()
+			if f.Parent and l.Parent then
+				l.Text = "⚠ " .. Config.Ui.noAnswer
+				l.TextColor3 = Color3.fromRGB(255, 150, 120)
+			end
+		end)
+	end
 	f.Parent = parent
 	return f
 end
