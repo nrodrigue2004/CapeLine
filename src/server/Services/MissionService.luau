@@ -619,7 +619,7 @@ local function cleanStage(run: Run)
 end
 
 local finishRun: (Run, boolean) -> ()
-local travel: (Run, Player, CFrame, (() -> ())?) -> () -- below (the fade, then the move)
+local travelTo: (Run, Player, CFrame, (() -> ())?) -> () -- travel, below (the fade, then the move)
 local startStage: (Run) -> ()
 local nextLeg: (Run) -> ()
 -- Act 3's scripted boss helpers (below, by scriptTick)
@@ -2050,7 +2050,7 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 					if math.abs(y - t[2]) > 6 then
 						x, z, y = t[1], t[3], t[2]
 					end
-					travel(run, p, CFrame.new(x, y + 3, z))
+					travelTo(run, p, CFrame.new(x, y + 3, z))
 				end
 			end
 		end
@@ -2536,7 +2536,7 @@ end
 -- Entering, the result and the trip back
 ---------------------------------------------------------------------------
 
-travel = function(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
+local function travel(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 	Net.fire("MissionState", player, { fade = true })
 	-- (polish pass 6, streaming) the pocket (or the street back home) starts streaming in now, under the fade: the
 	-- request at the move itself made the hero wait out the stream (up to 5 s) after the fade had already ended
@@ -2555,6 +2555,7 @@ travel = function(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 		end
 	end)
 end
+travelTo = travel -- (polish pass 36: the reach step's regroup, above)
 
 -- (polish pass 5) robots' health follows the party's size: a squad of four that lost two to a disconnect (or a
 -- LEAVE) used to fight the rest of the run, boss included, at four heroes' health (2.8x a solo's), close to a soft
