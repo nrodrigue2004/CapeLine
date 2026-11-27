@@ -4715,7 +4715,6 @@ Polish pass 41 (2026-11-27, Awakening, forms, team-up combos and supers after th
 - [ ] 4012. Get Downed while Awakened, then revived: the Awakening is over and the meter keeps its spent state; hits on robots after fill it again at once.
 - [ ] 4013. Fight a street squad of 6 at level 15 and at 40 with a typical build: note how many squads a meter takes (the sim says about one) for nate's meter call.
 - [ ] 4014. Phone: the COMBO ring on SUPER and its chip read and tap in time in 4004 and 4005; AWAKEN shows and works after 4000 to 4003.
-- [ ] 4015. nate's card: the Awakening meter holds 250. In a street fight at level 15 it fills about every 2.5 to 3 minutes, a boss fight gives about 2 Awakenings, and the AWAKEN bar and pulse read right at the new max.
 
 ## Polish pass 42
 

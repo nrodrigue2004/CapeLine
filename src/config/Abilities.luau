@@ -5245,9 +5245,7 @@ return {
 	},
 	-- Awakening (nate, 2026-11-16): a meter fills from fighting; when full, 15 s of power for every hero
 	awakening = {
-		-- nate's card 2026-11-27 ("Every 2-3 min"): 100 -> 250 with the same gains, an Awakening about every 2.7 min of
-		-- incident play at level 15 (2.0 at 40) and about 2 a boss fight, instead of most of every fight (polish pass 41)
-		max = 250,
+		max = 100,
 		gain = { basicHit = 1.5, skillHit = 4, superHit = 8, kill = 6, hurtPerPct = 0.5 },
 		duration = 15,
 		damage = 0.20, -- +20% damage
