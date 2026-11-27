@@ -310,6 +310,8 @@ return {
 		Wade = { clothes = 97271963268795, face = 0 }, -- a patch-covered orange wetsuit jacket, a cracked gold trophy crest, a snapped surfboard on the back
 		Rocco = { clothes = 111686058286079, face = 0 }, -- a white cook's jacket, red buttons, an orange neckerchief, a striped apron with a ladle, paper lanterns on the back, checked trousers
 		Frank = { clothes = 99144735445769, face = 0 }, -- a mustard suit jacket with ketchup drips, a red tie, a gold burger crest, a neon OPEN sign on the back
+		Delphine = { clothes = 106456046902796, face = 0 }, -- a teal pilot's jumpsuit, a gold zip and wing badge, bubbles, a porthole with a fish on the back, knee pads, white boots
+		Bram = { clothes = 115403092807535, face = 0 }, -- a rust diving coverall with brass rivets, a porthole with a coin, a map tube on the back, a tool belt with wrenches, patched knees
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

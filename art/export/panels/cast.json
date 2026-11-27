@@ -12652,6 +12652,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13631062181.0,
+        "name": "Brown Full Trimmed Beard"
+      },
+      "bg": [
+        30,
+        50,
+        60
+      ],
+      "color": [
+        230,
+        140,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 128992838,
+        "image": 127959433,
+        "name": "Beast Mode"
+      },
+      "key": "bram",
+      "look": {
+        "build": 3,
+        "colors": [
+          17,
+          4,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "hairless": true,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Brown Full Trimmed Beard",
+          "feet": "Armored Boots",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Beast Mode"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "BILGEWATER BRAM",
+      "people": "Bram",
+      "rgb": [
+        [
+          200,
+          160,
+          110
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        10,
+        60,
+        90
+      ],
+      "color": [
+        80,
+        200,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "Delphine",
+      "look": {
+        "build": 1,
+        "colors": [
+          8,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 18,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Platinum Blonde Bundles",
+          "suit": "Plain Tee",
+          "visage": "Check It"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "DELPHINE THE SUB PILOT",
+      "people": "Delphine",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "ring",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13407,6 +13549,16 @@
       "key": "frank",
       "name": "FRANCHISE FRANK",
       "title": "THE FRANCHISE KING"
+    },
+    {
+      "color": [
+        230,
+        140,
+        60
+      ],
+      "key": "bram",
+      "name": "BILGEWATER BRAM",
+      "title": "THE TREASURE TINKERER"
     }
   ]
 }

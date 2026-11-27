@@ -2051,6 +2051,8 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 						x, z, y = t[1], t[3], t[2]
 					end
 					travelTo(run, p, CFrame.new(x, y + 3, z))
+					-- (Lane B, after polish pass 36) the fade says why it moved you
+					Net.fire("Toast", p, { id = "missionRegroup" })
 				end
 			end
 		end
@@ -3299,6 +3301,7 @@ function MissionService.enter(player: Player, num: number, heroic: boolean?): (b
 					HeroService.inCombat(h),
 					BeaconService.traveling(h)
 				),
+				squad = num, -- (Lane B, after polish pass 36) the device names the squad's mission
 			})
 		end
 	end

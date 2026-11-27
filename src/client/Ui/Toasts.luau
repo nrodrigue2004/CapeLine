@@ -812,10 +812,25 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "choiceKept" then
 		push("Your first choice stands on a replay", Kit.color.paper)
 	elseif id == "missionRefused" then
-		push(MISSION_REASONS[data.reason or ""] or "You cannot start that mission now", Kit.color.paper)
+		local why = MISSION_REASONS[data.reason or ""] or "You cannot start that mission now"
+		local squadMission = type(data.squad) == "number" and Config.Story.missions[data.squad]
+		if squadMission then
+			-- (Lane B, after polish pass 36) a squadmate left out of the leader's story trip: which mission, and why
+			push(
+				string.format("Your squad started %s without you. %s", string.upper(squadMission.name), why),
+				Kit.color.paper
+			)
+		else
+			push(why, Kit.color.paper)
+		end
 	elseif id == "missionStall" then
 		-- missions QA (2026-11-23, Config.Story.failsafe): a step with no progress for a while
-		push("Stuck? Tap SKIP AHEAD on the mission tracker to move on", Kit.color.gold, true, 6)
+		-- (Lane B, after polish pass 36) your own choice card is open: the step waits on your pick, not a stuck goal
+		if StoryClient.choice ~= nil then
+			push("Your pick moves the story on: choose on the card", Kit.color.gold, true, 6)
+		else
+			push("Stuck? Tap SKIP AHEAD on the mission tracker to move on", Kit.color.gold, true, 6)
+		end
 	elseif id == "missionLead" then
 		-- (Lane B 2026-11-23, for the missions lane's pass 5) the leader left a story mission and the run passed on:
 		-- the new leader is told (no name), the others hear who leads now when the server sends `name`
@@ -824,6 +839,9 @@ function Toasts.show(data: { [string]: any })
 		else
 			push("YOU LEAD THE MISSION NOW", Kit.color.gold, true, 5)
 		end
+	elseif id == "missionRegroup" then
+		-- (Lane B, after polish pass 36) the reach step's regroup brought you up beside the point
+		push("Your squad made it up: you're with them now", Kit.color.paper)
 	elseif id == "missionSkipped" then
 		push("Skipped ahead to the next step", Kit.color.paper)
 	elseif id == "missionBack" then

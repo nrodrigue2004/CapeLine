@@ -916,6 +916,20 @@ return {
 			rings = { 16, 16 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a sixth Underwater chain): Delphine's sub dock, a glass-bottom tour
+		-- submarine's mooring on the Coral Shelf between Juno's buoy and Isla's kelp farm (the same rule as the Reef
+		-- Station: a seabed spot picked from Shared.DeepLayout, so it never moves). Its id sorts after every older
+		-- site, so no older pick moves.
+		ZoneZodiacDock = {
+			name = "BUBBLE TOURS SUB DOCK",
+			district = "Underwater",
+			deep = "shelf",
+			near = { 150, 2600 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2643,6 +2657,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Shiny Teeth", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Glass Sub's finale (Lane B, 2026-11-27): Bilgewater Bram, the sacked sub engineer, in a rust-orange
+		-- diving coverall with brass rivets, a dented brass porthole on the chest, a wrench belt and a treasure map
+		-- rolled in a tube on his back. Over the Anchor's frame (a heavy diver who plants on the seabed), on the
+		-- Magnetism path (he pulls scrap and treasure alike).
+		Bram = {
+			name = "Bilgewater Bram",
+			title = "The Treasure Tinkerer",
+			creature = false,
+			robot = true,
+			path = "Magnet",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 150, 110, 70 },
+				eye = { 120, 255, 200 },
+				suit = { 200, 100, 40 },
+				trim = { 210, 170, 80 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 2,
+				hairless = true,
+				hair = 16, -- brown (the beard)
+				colors = { 17, 4, 16 }, -- orange, gold, brown
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					beard = "Brown Full Trimmed Beard", -- a Roblox catalog beard
+					visage = "Beast Mode", -- Roblox catalog face
 				},
 				tints = {},
 				mats = {},
@@ -5113,6 +5164,41 @@ return {
 					feet = "Armored Boots",
 					beard = "Full Black Trimmed Beard", -- a Roblox catalog beard
 					visage = "Friendly Grin", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Delphine = {
+			name = "DELPHINE THE SUB PILOT",
+			anchor = "site",
+			site = "ZoneZodiacDock",
+			color = { 80, 200, 230 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My tours need a real hero. Come back when the bay knows your name!",
+				villain = "Nothing here for you yet. Come back when the bay has heard of you.",
+			},
+			portrait = {
+				bg = { 10, 60, 90 },
+				skin = { 200, 150, 110 },
+				hair = { 230, 225, 215 },
+				shape = "ring",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 3,
+				hair = 18, -- white (platinum)
+				colors = { 8, 4, 18 }, -- teal, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -19049,6 +19135,229 @@ return {
 							who = "frank",
 							hero = "This wharf is MINE! Every stall, every customer! You're off the menu, hero!",
 							villain = "My safe, my plans, my wharf! You're about to get supersized, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a sixth Underwater chain): The Glass Sub. Delphine flies a
+		-- glass-bottom tour submarine over the Coral Shelf for school trips, and this week its glass cracks, its
+		-- propeller goes missing and robot divers chase it off the reef. The twist lands at step 4: it is Bilgewater
+		-- Bram, the engineer Delphine sacked for treasure hunting on the kids' tours, scaring the trips away so she
+		-- sells him the sub. The Vigil keep the tours safe and fix the sub; the Dread Syndicate rob his workshop of
+		-- the gold he already found and sell his treasure map. Both face Bilgewater Bram on the seabed.
+		{
+			id = "GlassSub",
+			bit = 68,
+			name = "The Glass Sub",
+			layer = "district",
+			district = "Underwater",
+			giver = "Delphine",
+			site = "ZoneZodiacDock",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the shelf's level band
+			villain = { name = "BILGEWATER BRAM", title = "THE TREASURE TINKERER" },
+			reward = { share = 3, title = "Sub Captain" },
+			blurb = {
+				hero = "The tour sub's glass cracks and robot divers chase the school trips off the reef.",
+				villain = "A sacked sub engineer is hunting sunken gold. His workshop is full of what he found.",
+			},
+			lines = {
+				offer = {
+					hero = "Thirty kids a day see the reef through my sub's glass floor. Now someone's wrecking it. Help?",
+					villain = "Somebody's wrecking my sub to get his hands on it, and I bet he's found gold. Interested?",
+				},
+				resume = {
+					hero = "The divers are back on the reef. Let's go.",
+					villain = "His divers are back at the dock. Let's go.",
+				},
+				done = {
+					hero = "New glass, the propeller back and the kids waving at the fish! You ride free, hero. Always.",
+					villain = "His gold's gone and his map is sold. Now leave my sub out of your business, please.",
+				},
+			},
+			steps = {
+				-- 1. Delphine at the dock
+				{
+					hero = { kind = "talk", text = "Meet Delphine at the Bubble Tours sub dock" },
+					villain = { kind = "talk", text = "Get Delphine's tip at the Bubble Tours sub dock" },
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "Delphine",
+							hero = "A crack in the glass floor, a propeller gone and divers chasing my sub off the reef. Help!",
+							villain = "Whoever's wrecking my sub wants it badly. People only want a sub that badly for gold.",
+						},
+						{
+							who = "patch",
+							hero = "Robot divers are hammering the sub's glass floor right now! Scrap them before it shatters!",
+							villain = "Their divers dropped tool cases by the dock. Grab them before they swim back!",
+						},
+					},
+				},
+				-- 2. The glass hammerers / the cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Scrap the divers hammering the sub's glass",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three tool cases by the dock",
+					},
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "bram",
+							text = "Crack it, sink it, scare them off! She'll sell that tub to me by Friday!",
+						},
+					},
+				},
+				-- 3. The lost swimmer / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a lost school kid up to the boat",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the diver bot with the treasure map",
+					},
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "Delphine",
+							hero = "Little Remi swam out of the escape hatch after a turtle and he's lost! Bring him up!",
+							villain = "That bot's carrying a map with X marks all over my tour route. Catch it!",
+						},
+					},
+				},
+				-- 4. The twist: Bilgewater Bram
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 1 },
+						text = "Find three pieces of the stolen propeller",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the treasure map to a salvage crew",
+					},
+					at = "ZoneZodiacDock",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The propeller pieces are tagged with Bram's workshop mark! He's the engineer she sacked!",
+							villain = "The salvage boss knows that map: Bilgewater Bram's! He hunts gold on her tour route!",
+						},
+						{
+							who = "Delphine",
+							hero = "Bram! I sacked him for diving for gold with kids on board. Now he wants my sub? Never.",
+							villain = "Bram! Then his workshop's stuffed with the gold he's already found. Help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the tour / hold the seabed
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the sub while the last school trip looks",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the seabed while your crew empties his workshop",
+					},
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "bram",
+							hero = "Another tour? Divers, rock that sub till they all want to go home!",
+							villain = "My gold! My workshop! Somebody stop those pirates!",
+						},
+					},
+				},
+				-- 6. The torpedo sentries / the charts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Wreck the sentries guarding his dig",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Grab his three dive charts",
+					},
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's dug a pit under the reef and parked sentries on it. Wreck them and the reef stays put!",
+							villain = "His dive charts, three of them, hidden round the shelf. They mark every wreck he's found.",
+						},
+					},
+				},
+				-- 7. The harbour board / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the propeller tags to the harbour board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to the salvage crew",
+					},
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board's banned his diving. But Bram has come down to the shelf himself, and he's furious.",
+							villain = "The crew paid. Bram has come down to the shelf himself, and he wants his charts back.",
+						},
+					},
+				},
+				-- 8. The finale: Bilgewater Bram on the seabed
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Bram",
+						hpMult = 9,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop Bilgewater Bram and save the tours",
+						villainText = "Topple Bilgewater Bram and keep his charts",
+					},
+					villain = "same",
+					at = "ZoneZodiacDock",
+					lines = {
+						{
+							who = "bram",
+							hero = "That sub's MINE! Every wreck, every coin on this shelf! Time you sank, hero!",
+							villain = "My gold, my charts, my sub! You're going to the bottom, thief!",
 						},
 					},
 				},

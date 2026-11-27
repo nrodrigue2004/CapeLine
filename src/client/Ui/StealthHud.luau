@@ -64,6 +64,21 @@ local tagText: TextLabel
 local hintShown = false
 local spottedUntil = 0
 local lastQr = 0
+-- (Lane B, after polish pass 35) a refused takedown says why on its robot's tag for a moment (StealthEvent
+-- "refused"; the cooldown is not shown, the prompt already waits it out)
+local REFUSED = {
+	aware = "IT SEES YOU!",
+	far = "GET CLOSER",
+	front = "GET BEHIND IT",
+	boss = "TOO BIG!",
+	busy = "NOT NOW",
+	gone = "IT'S GONE",
+}
+local refused: { id: number?, why: string, until_: number }? = nil
+-- (Lane B, after polish pass 35) the grace window: a "?" raised from unaware gives the hero
+-- Config.Stealth.awareness.grace s before it can alert; the meter reads HIDE NOW! for it
+local watchedAt = -math.huge
+local lastA = 0
 
 local function keyOf(action: string): string
 	local dev = InputController.device
@@ -362,7 +377,12 @@ local function step(now: number)
 			lid.Size = UDim2.fromScale(1, 0)
 			eye.BackgroundColor3 = Color3.fromRGB(255, 220, 220)
 		elseif a == 1 then
-			stateText.Text, stateText.TextColor3 = "WATCHED", GOLD
+			if lastA == 0 then
+				watchedAt = now
+			end
+			local grace = (S.awareness and S.awareness.grace) or 0
+			stateText.Text, stateText.TextColor3 =
+				if now - watchedAt < grace then "HIDE NOW!" else "WATCHED", GOLD
 			lid.Size = UDim2.fromScale(1, 0.45)
 			eye.BackgroundColor3 = Kit.color.paper
 		else
@@ -370,6 +390,7 @@ local function step(now: number)
 			lid.Size = UDim2.fromScale(1, if d.q then 1 else 0.7)
 			eye.BackgroundColor3 = Kit.color.paper
 		end
+		lastA = a
 		-- the pupil darts toward whoever is watching (a small wobble while WATCHED)
 		pupil.Position = UDim2.fromScale(0.5 + (if a == 1 then math.sin(now * 6) * 0.12 else 0), 0.5)
 		fill.Size = UDim2.fromScale(if a >= 2 then 1 else m, 1)
@@ -402,7 +423,13 @@ local function step(now: number)
 	-- the takedown prompt
 	local id = StealthClient.candidate
 	local head = id and EnemyRenderer.headOf(id)
-	if head then
+	local r = refused
+	local refusedHead = r and now < r.until_ and r.id and EnemyRenderer.headOf(r.id)
+	if refusedHead then
+		tag.Adornee = refusedHead
+		tag.Enabled = true
+		tagText.Text = REFUSED[(r :: any).why] or "CAN'T"
+	elseif head then
 		tag.Adornee = head
 		tag.Enabled = true
 		tagText.Text = if touch then "TAKEDOWN" else keyOf("Takedown") .. "  TAKEDOWN"
@@ -437,6 +464,8 @@ function StealthHud.init()
 	StealthClient.Event:Connect(function(data: any)
 		if data.k == "takedown" and data.a == player.UserId then
 			hint.Visible = false
+		elseif data.k == "refused" and data.why ~= "cooldown" and type(data.why) == "string" then
+			refused = { id = tonumber(data.e), why = data.why, until_ = os.clock() + 1.5 }
 		end
 	end)
 	local acc = 0

@@ -7963,6 +7963,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Glass Sub: Bilgewater Bram (Underwater district chain, 2026-11-27)
+			bram = {
+				name = "BILGEWATER BRAM",
+				color = { 230, 140, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 30, 50, 60 },
+					skin = { 240, 200, 170 },
+					hair = { 110, 70, 40 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9724,6 +9738,7 @@ return {
 			["Puppet Master"] = 75, -- side quest chain: The Puppet Show (Old Town, 2026-11-26)
 			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
 			["Market Keeper"] = 77, -- side quest chain: The Night Market (Coast, 2026-11-26)
+			["Sub Captain"] = 78, -- side quest chain: The Glass Sub (Underwater, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

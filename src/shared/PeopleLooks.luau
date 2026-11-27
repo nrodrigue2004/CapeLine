@@ -93,6 +93,7 @@ PeopleLooks.SPEAKERS = {
 	marionette = "Marionette",
 	wade = "Wade",
 	frank = "Frank",
+	bram = "Bram",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

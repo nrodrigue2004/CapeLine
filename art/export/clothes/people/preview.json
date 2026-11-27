@@ -1915,6 +1915,34 @@
     40
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Delphine",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    240,
+    210,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Bram",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Stern"
   }
  ]
 ]

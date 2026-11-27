@@ -4226,6 +4226,81 @@ def frank():
     return s.im, p.im
 
 
+def delphine():
+    """Delphine the sub pilot (The Glass Sub, 2026-11-27): a teal pilot's jumpsuit with a white collar, a gold
+    zip, a gold dolphin-wing pilot badge, a row of bubbles up one side, a big round porthole patch with a fish in
+    it on the back, white cuffs, teal legs with white knee pads and white boots."""
+    s, p = T(), T()
+    teal, white, gold = (40, 160, 180), (240, 244, 246), (240, 200, 70)
+    top(s, teal)
+    s.limb_band(white, HAND - 8, HAND)  # the cuffs
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 40, fy), (fx + 64, fy + 16), (fx + 88, fy), (fx + 80, fy), (fx + 64, fy + 8), (fx + 48, fy)], fill=white, outline=DARK)  # the collar
+    s.d.line([(fx + 64, fy + 14), (fx + 64, fy + UT_PX)], fill=gold, width=3)  # the zip
+    s.d.ellipse([fx + 30, fy + 30, fx + 44, fy + 40], fill=gold, outline=DARK)  # the pilot badge
+    s.d.polygon([(fx + 30, fy + 35), (fx + 14, fy + 28), (fx + 18, fy + 36)], fill=gold, outline=DARK)
+    s.d.polygon([(fx + 44, fy + 35), (fx + 58, fy + 28), (fx + 54, fy + 36)], fill=gold, outline=DARK)
+    for k in range(5):  # the bubbles up the right side
+        r = 3 + (k % 3) * 2
+        x, y = fx + 92 + (k % 2) * 10, fy + 90 - k * 16
+        s.d.ellipse([x - r, y - r, x + r, y + r], outline=white, width=2)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50
+    s.d.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=gold, outline=DARK, width=2)  # the porthole rim
+    s.d.ellipse([cx - 26, cy - 26, cx + 26, cy + 26], fill=(120, 210, 230), outline=DARK)
+    s.d.ellipse([cx - 14, cy - 7, cx + 8, cy + 7], fill=(250, 150, 60), outline=DARK)  # the fish
+    s.d.polygon([(cx + 6, cy), (cx + 18, cy - 8), (cx + 18, cy + 8)], fill=(250, 150, 60), outline=DARK)
+    s.d.ellipse([cx - 9, cy - 3, cx - 5, cy + 1], fill=DARK)
+    for a in range(0, 360, 45):  # the rim's bolts
+        x, y = cx + 30 * math.cos(math.radians(a)), cy + 30 * math.sin(math.radians(a))
+        s.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(150, 120, 50))
+    legs(p, teal, HAND - 8)
+    for slots in (RIGHT, LEFT):  # the white knee pads
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 10, y + 46, x + w - 11, y + 66], 4, fill=white, outline=DARK)
+    belt(p, white, gold)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def bram():
+    """Bilgewater Bram (The Glass Sub's finale, 2026-11-27): a rust-orange diving coverall with rows of brass
+    rivets, a dented brass porthole on the chest with a gold coin glinting in it, a brown tool belt hung with
+    wrenches, a rolled treasure map in a brass tube across the back, patched orange legs and heavy brown boots."""
+    s, p = T(), T()
+    rust, brass, brown = (200, 100, 40), (210, 170, 80), (110, 70, 40)
+    top(s, rust)
+    s.limb_band(brass, 2, 6)  # the shoulder seams
+    for side in SIDES4:  # rows of brass rivets along the chest and the hem
+        x0, y0, w, _ = TORSO[side]
+        for y in (y0 + 8, y0 + UT_PX - 6):
+            for x in range(x0 + 6, x0 + w - 2, 12):
+                s.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=brass, outline=DARK)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 46
+    s.d.ellipse([cx - 26, cy - 26, cx + 26, cy + 26], fill=brass, outline=DARK, width=2)  # the porthole
+    s.d.ellipse([cx - 19, cy - 19, cx + 19, cy + 19], fill=(60, 90, 100), outline=DARK)
+    s.d.ellipse([cx - 6, cy - 2, cx + 8, cy + 12], fill=(250, 210, 70), outline=DARK)  # the coin
+    s.d.line([(cx - 22, cy - 10), (cx - 14, cy - 6)], fill=(150, 110, 50), width=3)  # the dent
+    bx, by, _, _ = back()
+    s.d.line([(bx + 14, by + 14), (bx + 114, by + 96)], fill=brown, width=5)  # the tube's strap
+    s.d.polygon([(bx + 26, by + 74), (bx + 92, by + 16), (bx + 104, by + 30), (bx + 38, by + 88)], fill=brass, outline=DARK)  # the tube
+    s.d.polygon([(bx + 92, by + 16), (bx + 104, by + 30), (bx + 112, by + 22), (bx + 100, by + 8)], fill=(240, 225, 180), outline=DARK)  # the map's roll
+    s.d.line([(bx + 104, by + 12), (bx + 108, by + 18)], fill=(200, 40, 40), width=2)  # its red X
+    s.d.line([(bx + 108, by + 12), (bx + 104, by + 18)], fill=(200, 40, 40), width=2)
+    legs(p, rust, HAND - 8)
+    for k, slots in enumerate((RIGHT, LEFT)):  # mismatched knee patches
+        x, y, w, _ = slots["F"]
+        p.d.rectangle([x + 12, y + 44, x + w - 14, y + 68], fill=((150, 70, 30), (90, 110, 120))[k], outline=DARK)
+    belt(p, brown, brass)
+    fx, fy, _, _ = TORSO["F"]
+    for x in (fx + 22, fx + 100):  # the wrenches on the belt
+        p.d.line([(x, fy + UT_PX + 10), (x, fy + 124)], fill=(170, 170, 176), width=4)
+        p.d.ellipse([x - 5, fy + 117, x + 5, fy + 127], outline=(170, 170, 176), width=3)
+    shoes(p, brown, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4319,6 +4394,8 @@ PEOPLE = {
     "Lani": lani, "Wade": wade,
     # The Night Market (Docks district chain, 2026-11-26): the stall cook and Franchise Frank
     "Rocco": rocco, "Frank": frank,
+    # The Glass Sub (Underwater district chain, 2026-11-27): the sub pilot and Bilgewater Bram
+    "Delphine": delphine, "Bram": bram,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4439,6 +4516,7 @@ PREVIEW = {
     "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
     "Lani": (K[4], (25, 20, 20), "Hero"), "Wade": (K[3], (240, 200, 80), "Sharp"),
     "Rocco": (K[3], (30, 25, 20), "Hero"), "Frank": (K[2], (110, 70, 40), "Sharp"),
+    "Delphine": (K[3], (240, 210, 120), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4453,7 +4531,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]
