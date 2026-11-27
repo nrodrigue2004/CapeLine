@@ -330,6 +330,8 @@ return {
 		Mint = { clothes = 100977670813039, face = 0 }, -- a bottle-green velvet frock coat with gold coin buttons, a sash of gold coins, a loupe on a chain, a giant gold coin on the back
 		Olive = { clothes = 135764089116935, face = 0 }, -- a red bandleader's jacket with gold frogging, shoulder boards and cuffs, a gold lyre on the back, white trousers with a red stripe
 		Prim = { clothes = 80659050520055, face = 0 }, -- a lilac skirt suit, a pearl necklace, a silver ear trumpet on a chain, a crossed-out music note on the back
+		Greta = { clothes = 129485167139197, face = 0 }, -- a blue cardigan over a white blouse, a gold chess-knight brooch, a chessboard on the back, brown trousers
+		Gambit = { clothes = 129490715597444, face = 0 }, -- a black-and-white checked waistcoat, a black bow tie, a gold king on a chain, a chess knight on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

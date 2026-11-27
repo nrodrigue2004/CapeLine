@@ -2195,6 +2195,34 @@
     200
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Greta",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    30,
+    35
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Gambit",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    90,
+    60,
+    160
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

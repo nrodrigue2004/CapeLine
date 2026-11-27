@@ -5006,6 +5006,58 @@ def prim():
     return s.im, p.im
 
 
+def greta():
+    """Greta the chess champ (The Chess Tables, the park's fourth chain, 2026-11-27): a blue cardigan over a white
+    blouse, a gold chess-knight brooch, a small chessboard on the back, brown trousers and brown shoes."""
+    s, p = T(), T()
+    blue, white, brown = (60, 110, 170), (245, 242, 236), (110, 76, 50)
+    top(s, blue)
+    fx, fy, _, _ = front()
+    vneck(s, white, depth=46, wd=26)
+    buttons(s, fx + 64, fy + 56, 3, 14, c=white, r=3)
+    cx, cy = fx + 32, fy + 34  # the knight brooch
+    s.d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=GOLD, outline=DARK, width=2)
+    s.d.polygon([(cx - 4, cy + 6), (cx - 4, cy - 2), (cx + 2, cy - 7), (cx + 5, cy - 3), (cx + 1, cy - 1), (cx + 3, cy + 6)],
+                fill=DARK)
+    bx, by, _, _ = back()
+    checker(s, bx + 32, by + 22, 64, 64, (245, 242, 236), (30, 30, 36), sq=8)  # the chessboard
+    s.d.rectangle([bx + 31, by + 21, bx + 96, by + 86], outline=GOLD, width=2)
+    legs(p, brown, HAND - 8)
+    shoes(p, shade(brown, 0.7), HAND - 8)
+    return s.im, p.im
+
+
+def gambit():
+    """Lionel Gambit (The Chess Tables' finale, 2026-11-27): the Grandmaster's black-and-white checked waistcoat over a
+    white shirt with black sleeves, a black bow tie, a gold king on a chain, a giant chess knight on the back, black
+    trousers with a white side stripe and black shoes."""
+    s, p = T(), T()
+    black, white = (30, 30, 36), (245, 242, 236)
+    top(s, black)
+    fx, fy, _, _ = front()
+    checker(s, fx + 22, fy + 16, 84, UT_PX - 16, white, black, sq=10)  # the checked waistcoat
+    s.d.polygon([(fx + 44, fy), (fx + 84, fy), (fx + 64, fy + 30)], fill=white)  # the shirt collar
+    tie(s, black, bow=True)
+    s.d.line([(fx + 80, fy + 34), (fx + 96, fy + 56)], fill=GOLD, width=2)  # the gold king's chain
+    kx, ky = fx + 98, fy + 58
+    s.d.rectangle([kx - 6, ky + 6, kx + 6, ky + 22], fill=GOLD, outline=DARK)
+    s.d.ellipse([kx - 6, ky - 2, kx + 6, ky + 10], fill=GOLD, outline=DARK)
+    s.d.line([(kx, ky - 8), (kx, ky)], fill=GOLD, width=2)
+    s.d.line([(kx - 3, ky - 5), (kx + 3, ky - 5)], fill=GOLD, width=2)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the knight
+    s.d.polygon([(cx - 22, cy + 34), (cx - 22, cy + 6), (cx - 10, cy - 18), (cx + 4, cy - 34), (cx + 10, cy - 24),
+                 (cx + 26, cy - 8), (cx + 22, cy + 2), (cx + 6, cy - 2), (cx + 14, cy + 34)], fill=white, outline=GOLD)
+    s.d.ellipse([cx - 2, cy - 18, cx + 4, cy - 12], fill=black)
+    s.d.rectangle([cx - 30, cy + 34, cx + 22, cy + 42], fill=white, outline=GOLD)
+    legs(p, black, HAND - 8)
+    for slots in (RIGHT, LEFT):  # the side stripe
+        x, y, w, _ = slots["L"] if slots is LEFT else slots["R"]
+        p.d.rectangle([x + w // 2 - 3, y, x + w // 2 + 3, y + HAND - 8], fill=white)
+    shoes(p, (14, 14, 18), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -5117,6 +5169,7 @@ PEOPLE = {
     "Lottie": lottie, "Sterling": sterling,
     "Wendell": wendell, "Mint": mint,
     "Olive": olive, "Prim": prim,
+    "Greta": greta, "Gambit": gambit,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -5247,6 +5300,7 @@ PREVIEW = {
     "Lottie": (K[5], (24, 24, 28), "Hero"), "Sterling": (K[2], (60, 40, 28), "Sharp"),
     "Wendell": (K[2], (110, 70, 40), "Hero"), "Mint": (K[1], (240, 240, 245), "Sharp"),
     "Olive": (K[4], (250, 220, 120), "Hero"), "Prim": (K[1], (240, 230, 200), "Sharp"),
+    "Greta": (K[3], (30, 30, 35), "Hero"), "Gambit": (K[3], (90, 60, 160), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -5261,7 +5315,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling", "Wendell", "Mint", "Olive", "Prim"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling", "Wendell", "Mint", "Olive", "Prim", "Greta", "Gambit"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

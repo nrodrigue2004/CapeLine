@@ -1062,6 +1062,14 @@ return {
 			park = "Bandshell",
 			spot = { 50, 12 }, -- on the lawn seats' paving (the rect at x + 45)
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's fourth chain): the chess tables round the small fountain in
+		-- the park's north-east corner, under Cave Hill, where Greta's club plays free games every afternoon.
+		ZoneZwzzzChess = {
+			name = "THE CHESS TABLES",
+			district = "Park",
+			park = "FountainNE",
+			spot = { 0, 13 }, -- on the small fountain's paved round (r 18), outside its basin
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -3149,6 +3157,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Mildly Irritated Face", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair: a tight bun
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Chess Tables' finale (Lane B, 2026-11-27): Lionel Gambit, the Grandmaster, the park's chess champion who
+		-- cheats to keep his title, in a black-and-white checked waistcoat over a white shirt, a gold king on a chain and
+		-- a giant chessboard knight on the back. Over the Interceptor's frame, on the Mind path (he reads every move).
+		Gambit = {
+			name = "Lionel Gambit",
+			title = "The Grandmaster",
+			creature = false,
+			robot = true,
+			path = "Mind",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 230, 230, 235 },
+				eye = { 255, 220, 100 },
+				suit = { 30, 30, 36 },
+				trim = { 240, 240, 245 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 3,
+				hair = 22, -- black
+				colors = { 22, 18, 4 }, -- black, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5969,6 +6012,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Smiling Girl", -- Roblox catalog face
 					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Greta = {
+			name = "GRETA THE CHESS CHAMP",
+			anchor = "site",
+			site = "ZoneZwzzzChess",
+			color = { 60, 110, 170 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The chess club needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 60, 100 },
+				skin = { 224, 172, 130 },
+				hair = { 30, 30, 35 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 22, -- black
+				colors = { 5, 22, 16 }, -- blue, black, brown
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smile", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -22135,6 +22213,230 @@ return {
 							who = "prim",
 							hero = "This park WILL be silent, hero, and I'll freeze every last note myself!",
 							villain = "My contracts, my buyers, my view! I'll freeze you where you stand, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's fourth chain): The Chess Tables. Greta's club plays
+		-- free chess round the small fountain every afternoon, and the park tournament's prize is a golden king. This
+		-- week robots spy on the players, swap pieces and knock over boards. The twist lands at step 4: it is Lionel
+		-- Gambit, the park's champion for ten years, cheating with spy robots to keep his title and the golden king.
+		-- The Vigil save the tournament; the Dread Syndicate steal the golden king and sell his cheating gear. Both
+		-- face Lionel Gambit at the chess tables.
+		{
+			id = "ChessTables",
+			bit = 78,
+			name = "The Chess Tables",
+			layer = "district",
+			district = "Park",
+			giver = "Greta",
+			site = "ZoneZwzzzChess",
+			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			villain = { name = "LIONEL GAMBIT", title = "THE GRANDMASTER" },
+			reward = { share = 3, title = "Grand Champion" },
+			blurb = {
+				hero = "Robots are spying on the park's chess players and wrecking the tournament.",
+				villain = "The park's chess champ is a cheat. His golden king trophy is up for grabs.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots keep knocking our boards over and swapping pieces! The tournament's this week. Help?",
+					villain = "Robots spying on a chess game? Someone's cheating for a golden trophy. Want it?",
+				},
+				resume = {
+					hero = "The robots are back at the chess tables. Let's go.",
+					villain = "His robots are back at the chess tables. Let's go.",
+				},
+				done = {
+					hero = "A fair tournament at last, and a new champion! Checkmate, hero.",
+					villain = "His golden king's gone and his cheating's for sale. Checkmate, I suppose.",
+				},
+			},
+			steps = {
+				-- 1. Greta at the chess tables
+				{
+					hero = { kind = "talk", text = "Meet Greta at the chess tables" },
+					villain = { kind = "talk", text = "Get Greta's tip at the chess tables" },
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "Greta",
+							hero = "Every game this week, a robot hums by and someone's queen goes missing. It's not chess anymore!",
+							villain = "Robots don't play chess. Somebody's using them to win, and the prize is solid gold.",
+						},
+						{
+							who = "patch",
+							hero = "Robots by the tables tipping over boards right now! Scrap them!",
+							villain = "Their robots dropped three boxes of chess pieces on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The board tippers / the piece boxes
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots wrecking the chess games",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped boxes of chess pieces",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							text = "Every board, every move, every player. Watch them all. Nobody beats me this year.",
+						},
+					},
+				},
+				-- 3. The spy camera / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the spy camera hidden in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the spy recordings",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "Greta",
+							hero = "Somebody's watching our games. There must be a camera in the trees. Find it!",
+							villain = "That bot carries every game on tape. Catch it and see who's been watching!",
+						},
+					},
+				},
+				-- 4. The twist: Lionel Gambit
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with earpiece radios",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the spy recordings to a rival player",
+					},
+					at = "ZoneZwzzzChess",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Their radios all call one earpiece: Lionel Gambit's, the park champion! He's been cheating!",
+							villain = "The rival knows those tapes: they feed one earpiece, Lionel Gambit's, the park champion!",
+						},
+						{
+							who = "Greta",
+							hero = "Lionel? Ten years champion, and every game a fake. Oh, that rotten man.",
+							villain = "Lionel! Then his golden king sits in his study, and his study is empty all week.",
+						},
+					},
+				},
+				-- 5. The tournament / his study
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the tables while the final round plays",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the tables while your crew hits his study",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							hero = "A fair final? Then I'll flip every board in this park myself!",
+							villain = "My study! My golden king! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. His guards / the cheating gear
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots sent to stop the final",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three cases of his cheating gear",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "patch",
+							hero = "He sent his whole squad to break up the final! Scrap them before the clocks run out!",
+							villain = "Earpieces, spy cameras, a hidden screen. Every cheat in chess, packed in three cases.",
+						},
+					},
+				},
+				-- 7. The spy drones / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch his spy drones on the park paths",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his guard drones down the park paths",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The final's done, fair and square. But Lionel Gambit has come to the tables himself, and he's raging.",
+							villain = "You got away clean. Lionel Gambit has come to the tables himself, and he wants his king back.",
+						},
+					},
+				},
+				-- 8. The finale: Lionel Gambit at the chess tables
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Gambit",
+						hpMult = 49, -- about 25 s at level 11 (the Interceptor is squishy)
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Lionel Gambit and save the tournament",
+						villainText = "Topple Lionel Gambit and keep his golden king",
+					},
+					villain = "same",
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							hero = "I've seen every move you'll make, hero. You lost before you began!",
+							villain = "My king, my title, my secrets! Nobody takes from the Grandmaster, thief!",
 						},
 					},
 				},

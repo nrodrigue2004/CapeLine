@@ -8103,6 +8103,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Chess Tables: Lionel Gambit (the park's district chain, 2026-11-27)
+			gambit = {
+				name = "LIONEL GAMBIT",
+				color = { 230, 230, 235 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 50 },
+					skin = { 224, 172, 130 },
+					hair = { 90, 60, 160 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9874,6 +9888,7 @@ return {
 			["Carousel Keeper"] = 85, -- side quest chain: The Carousel (the park, 2026-11-27)
 			["Wish Keeper"] = 86, -- side quest chain: The Wishing Fountain (the park, 2026-11-27)
 			["Park Maestro"] = 87, -- side quest chain: The Summer Concert (the park, 2026-11-27)
+			["Grand Champion"] = 88, -- side quest chain: The Chess Tables (the park, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

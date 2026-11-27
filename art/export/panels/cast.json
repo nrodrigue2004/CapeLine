@@ -14079,6 +14079,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        40,
+        50
+      ],
+      "color": [
+        230,
+        230,
+        235
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "gambit",
+      "look": {
+        "build": 1,
+        "colors": [
+          22,
+          18,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Sinister"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "LIONEL GAMBIT",
+      "people": "Gambit",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        60,
+        100
+      ],
+      "color": [
+        60,
+        110,
+        170
+      ],
+      "extras": {},
+      "face": {
+        "asset": 144075659,
+        "image": 144080495,
+        "name": "Smile"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Greta",
+      "look": {
+        "build": 2,
+        "colors": [
+          5,
+          22,
+          16
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Smile"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "GRETA THE CHESS CHAMP",
+      "people": "Greta",
+      "rgb": [
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14934,6 +15075,16 @@
       "key": "prim",
       "name": "PRUDENCE PRIM",
       "title": "THE NOISE WARDEN"
+    },
+    {
+      "color": [
+        230,
+        230,
+        235
+      ],
+      "key": "gambit",
+      "name": "LIONEL GAMBIT",
+      "title": "THE GRANDMASTER"
     }
   ]
 }
