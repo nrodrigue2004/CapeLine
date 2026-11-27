@@ -4,6 +4,9 @@
 --   on nearby players' screens. An ally holds Revive next to them for 3 s (1.5 s for Warden Controllers) and
 --   they stand with 35% health (the helper gets a Renown pop). Give Up respawns in 2 s. After 10 s the hero
 --   is Defeated and respawns in 5 s at the nearest visited safehouse, or the one picked on the screen.
+--   (polish pass 38) With nobody near who could revive, the count is 4 s (Pvp.downed.soloTime); a revive in progress
+--   holds it; a scene with its own respawn (a mission pocket) brings the hero back at once; the Renown pop is capped
+--   per pair and per hour (Pvp.downed.renownCap); a new body has a moment robots and bosses miss (respawnGrace).
 -- * PvP health at 0: Defeated at once, no Downed state (nobody can be finished or camped). The hero
 --   overloads into sparks and respawns in 5 s with 5 s of protection. The loser drops 5% of on-hand Credits
 --   above 500 (max 300) to the winner, who also earns Credits 40 + 2 x level and 15 Fame, under the
@@ -56,6 +59,8 @@ local PING_KIND = { help = 1, here = 2, danger = 3 }
 
 type Down = {
 	untilT: number,
+	at: number, -- (polish pass 38) when the hero went Down
+	helpAt: number, -- (polish pass 38) the last time someone who could revive them was near (PvpRules.downEnds)
 	source: any?,
 	giveUpAt: number?,
 	reviver: { id: number, startT: number, doneAt: number }?,
@@ -64,10 +69,34 @@ type Down = {
 
 local downs: { [number]: Down } = {}
 local ledger = PvpRules.newLedger()
+local reviveBook: PvpRules.ReviveBook = {} -- (polish pass 38) the revive Renown pops paid (Pvp.downed.renownCap)
 local overload = 0
 
+-- (polish pass 38) the respawn pick's list: none where the hero's scene has its own respawn (a mission pocket, the
+-- opening), where a pick does nothing (pass 36)
 local function visitedList(hero: any): { number }
+	if SafehouseService.ownRespawn(hero) then
+		return {}
+	end
 	return SafehouseService.visited(hero)
+end
+
+-- (polish pass 38) Is anyone near who could revive this Downed hero? A player hero standing, not travelling, within
+-- Pvp.downed.helpRange, who may support them (same phase, PvP's support rule: FlagService.canSupport)
+local function helpNear(hero: any, pos: Vector3?): boolean
+	if not pos then
+		return false
+	end
+	local range = D.helpRange or math.huge
+	for _, other in HeroService.all() do
+		if other ~= hero and other.player and other.alive and not other.downed and not other.traveling then
+			local op = HeroService.position(other)
+			if op and (op - pos).Magnitude <= range and FlagService.canSupport(other, hero) then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 local function sendDown(hero: any, extra: { [string]: any }?)
@@ -145,7 +174,11 @@ local function down(hero: any, source: any?)
 		hum.Health = math.max(1, hum.MaxHealth * 0.01) -- the body stays up (kneeling, crawling)
 	end
 	HeroService.applyWalkSpeed(hero)
-	downs[hero.id] = { untilT = now + D.time, source = source, sentAt = now }
+	downs[hero.id] = { untilT = now + D.time, at = now, helpAt = now, source = source, sentAt = now }
+	-- (polish pass 38) with nobody near to revive, the count is the solo one from the start (PvpRules.downEnds)
+	local d = downs[hero.id]
+	local near = helpNear(hero, HeroService.position(hero))
+	d.untilT = PvpRules.downEnds(Config, now, now, near, nil)
 	if hero.player then
 		hero.player:SetAttribute("Downed", true)
 		hero.player:SetAttribute("GiveUp", nil) -- a fresh Downed has not given up (the slump pose reads it)
@@ -195,6 +228,7 @@ local function revive(hero: any, helper: any)
 	hero.health = math.max(1, math.floor(hero.maxHealth * D.reviveHealth + 0.5))
 	hero.lastDamaged = os.clock()
 	hero.reviveSafeUntil = os.clock() + (D.reviveGrace or 0) -- (polish pass) a moment to stand up (HeroService.damage)
+	hero.reviveSafeFrom = os.clock() -- (polish pass 38) the hero's first cast or throw ends it (PvpRules.graceOn)
 	local hum = HeroService.humanoid(hero)
 	if hum then
 		hum.Health = hero.health
@@ -209,8 +243,12 @@ local function revive(hero: any, helper: any)
 	-- stood (nobody can be finished or camped)
 	FlagService.reviveProtect(hero)
 	if helper.player then
-		EconomyService.addRenown(helper.player, D.reviveRenown)
-		Net.fire("Toast", helper.player, { id = "revived", name = hero.name, renown = D.reviveRenown })
+		-- (polish pass 38) the Renown pop under Pvp.downed.renownCap (two friends by a robot pack farmed it)
+		local renown = PvpRules.reviveRenown(Config, reviveBook, helper.id, hero.id, os.clock())
+		if renown > 0 then
+			EconomyService.addRenown(helper.player, renown)
+		end
+		Net.fire("Toast", helper.player, { id = "revived", name = hero.name, renown = renown })
 	end
 	-- (polish pass 20) a revive counts as Config.Boss.contribution.reviveSupport on the boss's ledger, as the M8 row
 	-- says (it counted the 35% of health the hero stood up with: about 150 at level 5, under one heal tick)
@@ -232,6 +270,7 @@ function DeathService.standUp(hero: any): boolean
 	hero.health = math.max(1, math.floor(hero.maxHealth * D.reviveHealth + 0.5))
 	hero.lastDamaged = os.clock()
 	hero.reviveSafeUntil = os.clock() + (D.reviveGrace or 0)
+	hero.reviveSafeFrom = os.clock()
 	local hum = HeroService.humanoid(hero)
 	if hum then
 		hum.Health = hero.health
@@ -331,10 +370,17 @@ local function step()
 				continue
 			end
 		end
+		-- (polish pass 38) the count: the solo one while nobody near could revive, held for a revive in progress
+		local near = helpNear(hero, HeroService.position(hero))
+		if near then
+			d.helpAt = now
+		end
+		d.untilT = PvpRules.downEnds(Config, d.at, d.helpAt, near, d.reviver and d.reviver.doneAt)
 		if d.giveUpAt and now >= d.giveUpAt then
 			defeat(hero, true)
 		elseif now >= d.untilT then
-			defeat(hero, false)
+			-- (polish pass 38) where the scene has its own respawn (a pocket's checkpoint), back at once as Give Up
+			defeat(hero, PvpRules.respawnWait(Config, false, SafehouseService.ownRespawn(hero)) <= 0)
 		elseif now - d.sentAt >= 0.25 then
 			d.sentAt = now
 			sendDown(hero)
@@ -508,6 +554,12 @@ local function onLeaving(player: Player, profile: any)
 	local attackerId = FlagService.lastAttacker({ id = player.UserId }, W.window)
 	local winner = attackerId and HeroService.byId(attackerId)
 	if not winner or not winner.player then
+		return
+	end
+	-- (polish pass 38) as a Reset (PvpRules.resetOutcome): leaving while Downed by robots (or defeated by them, waiting
+	-- for the respawn) is not that player's PvP win; it paid them and cost the leaver Credits for a fight robots ended
+	local hero = HeroService.get(player)
+	if hero and PvpRules.resetOutcome(downs[hero.id] ~= nil, hero.alive == true, winner.id) ~= "pvp" then
 		return
 	end
 	local c = ProfileSchema.active(profile)

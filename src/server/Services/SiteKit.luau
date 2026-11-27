@@ -38,6 +38,7 @@ local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("M
 
 local PhaseRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PhaseRules"))
 local MissionRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MissionRules"))
+local PvpRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PvpRules"))
 
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -563,6 +564,16 @@ local function carryStep()
 		local hero = c.carrier
 		-- (polish pass 2) a fast travel lets go too, as underwater: a citizen is carried to safety, never flown across
 		-- the map in 3 s to a safehouse beside the beacon
+		-- (polish pass 38) a Downed carrier keeps the citizen on their back (a revive carries on from there); they went
+		-- back to where they were found, the whole carry lost to a 3 s revive. Delivered only standing.
+		if
+			hero
+			and hero.downed
+			and HeroService.byId(heroId) == hero
+			and PvpRules.holdsCarry(hero.alive == true, true, hero.traveling == true)
+		then
+			continue
+		end
 		local pos = hero and hero.alive and not hero.traveling and HeroService.position(hero)
 		if not pos or HeroService.byId(heroId) ~= hero then
 			-- the carrier fell, left or flew off: the citizen is set down safely where they were found

@@ -628,6 +628,93 @@ function PvpRules.reviveTime(config: any, classId: string): number
 	return if classId == "Mystic" then d.reviveWarden else d.reviveTime
 end
 
+-- (polish pass 38) When a Downed count runs out. downAt: when the hero went Down; helpAt: the last time someone who
+-- could revive them was near (Pvp.downed.helpRange; downAt when nobody ever was); near: someone is near now;
+-- reviveDone: when a revive in progress finishes. With help near the full Pvp.downed.time; with none, `soloTime` after
+-- the last help was near (never past the full count); a revive in progress always gets to finish.
+function PvpRules.downEnds(
+	config: any,
+	downAt: number,
+	helpAt: number,
+	near: boolean,
+	reviveDone: number?
+): number
+	local d = P(config).downed
+	local t = downAt + d.time
+	if not near then
+		t = math.min(t, math.max(downAt, helpAt) + (d.soloTime or d.time))
+	end
+	if reviveDone then
+		t = math.max(t, reviveDone + 0.05)
+	end
+	return t
+end
+
+-- (polish pass 38) Seconds from a defeat to the new body: none when the scene the hero is in has its own respawn spot
+-- (ownSpot: a mission pocket's checkpoint or squadmate, the opening's beat), as Give Up, since the Defeated screen's
+-- safehouse pick does nothing there; else Pvp.respawn's
+function PvpRules.respawnWait(config: any, pvp: boolean, ownSpot: boolean): number
+	if ownSpot and not pvp then
+		return 0
+	end
+	local r = P(config).respawn
+	return if pvp then r.pvp else r.pve
+end
+
+-- (polish pass 38) Is a grace (the revive's, a respawn's: robot and boss hits miss) still on? Until `untilT`, and only
+-- while the hero has not cast or thrown since it began at `from` (ended by attacking, as PvP's spawn protection)
+function PvpRules.graceOn(untilT: number?, from: number?, lastCast: number?, now: number): boolean
+	if untilT == nil or now >= untilT then
+		return false
+	end
+	return from == nil or (lastCast or 0) < from
+end
+
+-- (polish pass 38) Does a carrier still hold what they carry (an incident's citizen, a Sunken Line commuter)? Standing
+-- or Downed (a revive picks the carry up where it fell), never travelling or defeated
+function PvpRules.holdsCarry(alive: boolean, downed: boolean, traveling: boolean): boolean
+	return (alive or downed) and not traveling
+end
+
+export type ReviveBook = { [number]: { { t: number, target: number } } }
+
+-- (polish pass 38) The revive's Renown pop for helper on target now, recorded in book: Pvp.downed.reviveRenown, or 0
+-- past Pvp.downed.renownCap (`pair` revives of one hero every `pairWindow` s, `hour` revives an hour per helper)
+function PvpRules.reviveRenown(
+	config: any,
+	book: ReviveBook,
+	helper: number,
+	target: number,
+	now: number
+): number
+	local d = P(config).downed
+	local cap = d.renownCap
+	if not cap then
+		return d.reviveRenown
+	end
+	local list: { { t: number, target: number } } = book[helper] or {}
+	book[helper] = list
+	for i = #list, 1, -1 do
+		if now - list[i].t > math.max(3600, cap.pairWindow) then
+			table.remove(list, i)
+		end
+	end
+	local pair, hour = 0, 0
+	for _, row in list do
+		if now - row.t <= 3600 then
+			hour += 1
+		end
+		if row.target == target and now - row.t <= cap.pairWindow then
+			pair += 1
+		end
+	end
+	if pair >= cap.pair or hour >= cap.hour then
+		return 0
+	end
+	table.insert(list, { t = now, target = target })
+	return d.reviveRenown
+end
+
 -- What a Roblox Reset (the character dies outside the game's own rules) counts as (2026-11-18):
 -- * Downed: Give Up, with Give Up's costs only (none past the defeat itself)
 -- * standing, PvP damage taken within the combat-log window (attacker set): that PvP defeat, the same as
