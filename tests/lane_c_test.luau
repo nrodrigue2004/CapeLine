@@ -281,4 +281,35 @@ return function(T: any)
 		)
 		check(string.find(pass, "asked = 0", 1, true) ~= nil, "the pass's answer clears the wait")
 	end)
+	-- GIVE UP while Downed (Lane C, 2026-11-27, from the missions lane's pass 38: a 4 s solo Downed window): on a
+	-- phone it lies over FLY, SUPER and DOWN, so on touch it must be a hold, not a tap
+	test("Lane C 9: GIVE UP over the cluster is a hold on touch", function()
+		local s = Config.Ui.touchTarget
+		local over = 0
+		for _, size in { { 640, 360 }, { 667, 317 }, { 667, 375 }, { 736, 302 }, { 750, 332 }, { 844, 390 } } do
+			local W, H = size[1], size[2]
+			local stackH = 116 + 2 * s + (s - 8)
+			local margin = Config.Ui.phone.panelMargin
+			local top = if H * 0.22 + stackH > H - margin then H - margin - stackH else H * 0.22
+			local box = { x = W / 2 + s * 1.6 - s * 1.5, y = top + 96, w = s * 3, h = s }
+			for id, p in TouchLayout.cluster(Config, W, H, { touch = true }) do
+				if not TouchLayout.SLOTS[id].optional and circleHitsBox(p, box) then
+					over += 1
+				end
+			end
+		end
+		local src = require("@lune/fs").readFile("src/client/Ui/PvpHud.luau")
+		local hold = string.find(src, "U.phone.giveUpHold", 1, true) ~= nil
+			and string.find(src, "if not holdToGiveUp() then", 1, true) ~= nil
+		check(
+			over == 0 or hold,
+			"GIVE UP overlaps " .. over .. " cluster buttons on phones, so it must be a hold"
+		)
+		local h = Config.Ui.phone.giveUpHold
+		check(type(h) == "number" and h >= 0.3 and h <= 1, "hold length (short next to a 4 s Downed window)")
+		check(
+			string.find(src, "stack.Size = UDim2.fromOffset(600, stackH)", 1, true) ~= nil,
+			"the stack this test mirrors"
+		)
+	end)
 end
