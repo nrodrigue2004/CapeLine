@@ -511,6 +511,8 @@ end
 
 -- (polish pass 37) a hero standing in building id's box under its roof (in its rubble, or in a Damaged building's holes)
 local heroBoxes: { Vector3 }? = nil -- the heroes' positions, read once a drone step
+local heroOwners: { Player } = {} -- (Lane B, after pass 37) whose position each heroBoxes entry is
+local waitToldAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- when each player last heard the drones wait on them
 local function heroInside(id: number): boolean
 	local b = records[id]
 	if not b then
@@ -518,21 +520,31 @@ local function heroInside(id: number): boolean
 	end
 	if not heroBoxes then
 		local list = {}
+		local owners = {}
 		for _, player in Players:GetPlayers() do
 			local hero = HeroService.get(player)
 			local pos = hero and HeroService.position(hero)
 			if pos then
 				table.insert(list, pos)
+				owners[#list] = player
 			end
 		end
 		heroBoxes = list
+		heroOwners = owners
 		task.defer(function()
 			heroBoxes = nil
 		end)
 	end
 	local C = D.repair.clear
-	for _, pos in heroBoxes :: { Vector3 } do
+	for i, pos in heroBoxes :: { Vector3 } do
 		if BuildingState.inBox(b, pos.X, pos.Y, pos.Z, C.pad, C.above) then
+			-- (Lane B, after polish pass 37) say why the wreck round them is not mended, at most once a minute
+			local who = heroOwners[i]
+			local t = os.clock()
+			if who and who.Parent and t - (waitToldAt[who] or -math.huge) >= D.repair.waitNote then
+				waitToldAt[who] = t
+				Net.fire("Toast", who, { id = "droneWait" })
+			end
 			return true
 		end
 	end

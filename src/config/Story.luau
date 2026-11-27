@@ -7977,6 +7977,62 @@ return {
 					extras = {},
 				},
 			},
+			-- The Sheep Show: Madame Mohair (Farmland district chain, 2026-11-27)
+			mohair = {
+				name = "MADAME MOHAIR",
+				color = { 240, 130, 180 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 30, 60 },
+					skin = { 240, 200, 170 },
+					hair = { 240, 220, 170 },
+					shape = "messy",
+					extras = {},
+				},
+			},
+			-- The Monster Truck Rally: Lugnut Lou (Old Quarry district chain, 2026-11-27)
+			lugnut = {
+				name = "LUGNUT LOU",
+				color = { 250, 210, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 44 },
+					skin = { 200, 150, 110 },
+					hair = { 30, 25, 20 },
+					shape = "short",
+					extras = {},
+				},
+			},
+			-- The Ice Rink: Slush Sullivan (Farmland district chain, 2026-11-27)
+			slush = {
+				name = "SLUSH SULLIVAN",
+				color = { 240, 120, 40 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 80, 30, 20 },
+					skin = { 240, 200, 170 },
+					hair = { 110, 70, 40 },
+					shape = "slick",
+					extras = {},
+				},
+			},
+			-- The Pearl Farm: Percival Pearl-Eye (Underwater district chain, 2026-11-27)
+			percival = {
+				name = "PERCIVAL PEARL-EYE",
+				color = { 240, 236, 220 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 20, 20, 60 },
+					skin = { 240, 210, 190 },
+					hair = { 120, 90, 200 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9739,6 +9795,10 @@ return {
 			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
 			["Market Keeper"] = 77, -- side quest chain: The Night Market (Coast, 2026-11-26)
 			["Sub Captain"] = 78, -- side quest chain: The Glass Sub (Underwater, 2026-11-27)
+			["Top Shepherd"] = 79, -- side quest chain: The Sheep Show (Farmland, 2026-11-27)
+			["Ramp Jumper"] = 80, -- side quest chain: The Monster Truck Rally (Old Quarry, 2026-11-27)
+			["Ice Dancer"] = 81, -- side quest chain: The Ice Rink (Farmland, 2026-11-27)
+			["Pearl Keeper"] = 82, -- side quest chain: The Pearl Farm (Underwater, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

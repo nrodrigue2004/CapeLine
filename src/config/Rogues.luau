@@ -639,6 +639,34 @@ return {
 			phase = 1,
 			blurb = "A sacked sub engineer who sabotages kids' tours to hunt sunken gold.",
 		},
+		{
+			id = "Mohair",
+			bit = 137,
+			chain = "SheepShow",
+			phase = 1,
+			blurb = "A knitwear queen who steals a county's best wool for her runway.",
+		},
+		{
+			id = "Lugnut",
+			bit = 138,
+			chain = "TruckRally",
+			phase = 1,
+			blurb = "A derby boss who wrecks a monster truck rally to take the quarry.",
+		},
+		{
+			id = "Slush",
+			bit = 139,
+			chain = "IceRink",
+			phase = 1,
+			blurb = "A heater salesman who melts a kids' ice rink to sell a dome.",
+		},
+		{
+			id = "Percival",
+			bit = 140,
+			chain = "PearlFarm",
+			phase = 1,
+			blurb = "A jewel thief who robs a pearl farm to sell fake sunken treasure.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -820,6 +848,10 @@ return {
 			Wade = 107506374464927,
 			Frank = 88810685960454,
 			Bram = 105494940731158,
+			Mohair = 125976015791049,
+			Lugnut = 106137331479868,
+			Slush = 106565720435257,
+			Percival = 102900733061607,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

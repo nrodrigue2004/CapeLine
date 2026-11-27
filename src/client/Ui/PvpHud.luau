@@ -69,7 +69,8 @@ local askText: TextLabel
 local askBar: Frame
 local ask: { from: number, untilT: number, life: number }? = nil
 
-local reviving: { userId: number, startT: number, doneT: number }? = nil
+local reviving: { userId: number, startT: number, doneT: number, seen: boolean? }? = nil
+local pickCount = 0 -- (Lane B, after pass 38) safehouses the last Downed or Defeated packet offered
 local nearDowned: Player? = nil
 local loadoutButton: TextButton
 local loadoutAfter = false -- CHOOSE LOADOUT tapped: the POWERS screen opens when you are back
@@ -562,6 +563,7 @@ end
 
 -- The respawn picker: the nearest safehouse, or any one visited (names from the world map)
 local function fillPicker(list: { number })
+	pickCount = #list
 	for _, c in pickRow:GetChildren() do
 		if c:IsA("TextButton") then
 			c:Destroy()
@@ -674,6 +676,9 @@ local function refreshDown()
 			downSub.Text = d.by .. " is reviving you"
 		elseif d.giveUp then
 			downSub.Text = "Respawning..."
+		elseif d.alone then
+			-- (Lane B, after polish pass 38) the solo count (Pvp.downed.soloTime): why it runs short
+			downSub.Text = "No one near to help: crawl to safety"
 		else
 			downSub.Text = "Crawl to safety or wait for help"
 		end
@@ -681,7 +686,8 @@ local function refreshDown()
 		helpButton.Visible = true
 		-- (Lane B, after polish pass 36) no safehouse picker inside a mission pocket: the mission puts you back itself,
 		-- so a pick there did nothing
-		pickRow.Visible = not StoryClient.inMission()
+		-- (after pass 38) and none when the server offers no safehouse (a pocket's own respawn sends an empty list)
+		pickRow.Visible = not StoryClient.inMission() and pickCount > 0
 		local edge = downLayer:FindFirstChild("Edge", true) :: UIStroke?
 		if edge then
 			edge.Transparency = 0.35 + math.sin(now * 6) * 0.15 -- the heartbeat
@@ -692,7 +698,7 @@ local function refreshDown()
 		downSub.Text = "Back in " .. math.max(0, math.ceil((d.respawnIn or 5) - since))
 		giveUpButton.Visible = false
 		helpButton.Visible = false
-		pickRow.Visible = (d.respawnIn or 0) > 0 and not StoryClient.inMission() -- (Lane B, after pass 36)
+		pickRow.Visible = (d.respawnIn or 0) > 0 and not StoryClient.inMission() and pickCount > 0 -- (Lane B, after pass 36, 38)
 		loadoutButton.Visible = true
 	else
 		downLayer.Visible = false
@@ -810,7 +816,20 @@ local function frame()
 	local r = reviving
 	if r then
 		local target = Players:GetPlayerByUserId(r.userId)
-		if not target or not target:GetAttribute("Downed") or nearDowned ~= target or now > r.doneT + 1 then
+		-- (Lane B, after polish pass 38) the fill follows the server's hold: it clears once this helper's own Reviving
+		-- attribute goes (the server broke the hold), or when it never came (the server refused the revive)
+		local kneeling = player:GetAttribute("Reviving") == true
+		if kneeling then
+			r.seen = true
+		end
+		if
+			not target
+			or not target:GetAttribute("Downed")
+			or nearDowned ~= target
+			or now > r.doneT + 1
+			or (r.seen and not kneeling)
+			or (not r.seen and now > r.startT + 1)
+		then
 			reviving = nil
 		end
 	end

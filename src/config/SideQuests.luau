@@ -930,6 +930,72 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Farmland chain): Hazel's sheep fold, a field on the
+		-- south-west Farmland rings where she keeps the county's prize flock (the same rule as the County Fair). Its
+		-- id sorts after every older site.
+		ZoneZwoolFold = {
+			name = "HAZEL'S SHEEP FOLD",
+			district = "Farmland",
+			farm = "field",
+			near = { -1300, 1300 }, -- south-west of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's sixth chain): the rally pits, the north-east
+		-- corner of the quarry floor where Roxie's crew parks the monster trucks between shows, clear of the gate, the
+		-- blasting shed and the walls (the same rule as the Blasting Shed). Its id sorts after every older site.
+		ZoneZwRallyPits = {
+			name = "THE RALLY PITS",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { 110, -135 }, -- the north-east floor, clear of the gate, the shed and the walls
+			clear = 10,
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's eighth chain): the frozen pond rink, a field on the
+		-- north-east Farmland rings where Ingrid floods the meadow pond every winter for the skating carnival (the
+		-- same rule as the County Fair; Old Town has no building left 300 clear of its origin shops, and the
+		-- Suburbs' shop lots move round the origin lots week to week). Its id sorts after every older site.
+		ZoneZwRink = {
+			name = "THE FROZEN POND RINK",
+			district = "Farmland",
+			farm = "field",
+			near = { 1300, -1300 }, -- north-east of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+				"ZoneZwoolFold",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Underwater chain): Kailani's pearl farm, rows of oyster
+		-- cages on the Coral Shelf between the Bubble Tours dock and Isla's kelp farm (the same rule as the Reef
+		-- Station: a seabed spot picked from Shared.DeepLayout, so it never moves). Its id sorts after every older
+		-- site, so no older pick moves.
+		ZoneZwPearlFarm = {
+			name = "KAILANI'S PEARL FARM",
+			district = "Underwater",
+			deep = "shelf",
+			near = { 480, 2800 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2699,6 +2765,149 @@ return {
 				mats = {},
 			},
 		},
+		-- The Sheep Show's finale (Lane B, 2026-11-27): Madame Mohair, the knitwear designer, in a towering pink
+		-- knitted gown with cable stitches, a ball-of-yarn brooch, giant knitting needles crossed on her back and
+		-- striped knitted tights. Over the Interceptor's frame (quick, she darts in and out), on the Nature path.
+		Mohair = {
+			name = "Madame Mohair",
+			title = "The Knitwear Queen",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 220, 170, 190 },
+				eye = { 255, 120, 200 },
+				suit = { 240, 130, 180 },
+				trim = { 250, 240, 220 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 4, -- gold
+				colors = { 11, 18, 4 }, -- pink, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Monster Truck Rally's finale (Lane B, 2026-11-27): Lugnut Lou, the demolition derby boss, in a
+		-- black and yellow hazard-striped racing suit covered in sponsor patches of his own face, a giant lug nut
+		-- medallion, a dented crash helmet painted on the back and checkered racing trousers. Over the Captain's frame
+		-- (a brawler who shouts orders), on the Fire path.
+		Lugnut = {
+			name = "Lugnut Lou",
+			title = "The Derby Boss",
+			creature = false,
+			robot = true,
+			path = "Fire",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 120, 120, 128 },
+				eye = { 255, 200, 40 },
+				suit = { 30, 30, 34 },
+				trim = { 250, 210, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hair = 1, -- black
+				colors = { 1, 4, 19 }, -- black, gold, silver
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Meanie", -- Roblox catalog face
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Ice Rink's finale (Lane B, 2026-11-27): Slush Sullivan, the heater salesman, in a flame-orange sales
+		-- suit with a sweat-stained collar, a row of thermometers clipped to his chest pocket, a big red SUNDOME
+		-- sun badge on the back with heat waves round it and tan trousers. Over the Grappler's frame (he grabs and
+		-- squeezes), on the Fire path.
+		Slush = {
+			name = "Slush Sullivan",
+			title = "The Heatwave Man",
+			creature = false,
+			robot = true,
+			path = "Fire",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 120, 60 },
+				eye = { 255, 120, 40 },
+				suit = { 240, 120, 40 },
+				trim = { 210, 60, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 17, 2, 16 }, -- orange, red, brown
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Good Intentioned", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Pearl Farm's finale (Lane B, 2026-11-27): Percival Pearl-Eye, the jewel thief, in a midnight-blue
+		-- velvet diving tailcoat with pearl buttons, a monocle-shaped porthole on the chest, ropes of stolen pearls
+		-- across the back and striped silk trousers. Over the Anchor's frame (a heavy diver who plants on the seabed),
+		-- on the Light path (pearls that flash).
+		Percival = {
+			name = "Percival Pearl-Eye",
+			title = "The Pearl Thief",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 210, 210, 220 },
+				eye = { 240, 240, 255 },
+				suit = { 30, 30, 80 },
+				trim = { 240, 236, 220 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 18, -- white
+				colors = { 9, 18, 4 }, -- navy, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Slickfang", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
 		-- Fan Mail's finale (Vigil only, 2026-11-22): Rex Archer, the Superfan, your fan club's vice president, in a
 		-- knock-off of a hero's suit with a cape too long for him and a grin for the cameras. The suit and brain are
 		-- Redline's (a fast Fire racer: he does everything for the show), as a machine that sparks apart.
@@ -4439,7 +4648,7 @@ return {
 			blip = "guideLodestar",
 			none = {
 				hero = "This round needs a hero Old Town trusts. Come back when they know your name!",
-				villain = "No mail for you yet. Come back when Old Town has heard of you.",
+				villain = "No mail for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 40, 70, 140 },
@@ -4718,8 +4927,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The Starlight needs a real hero. Come back when Old Town knows your name!",
-				villain = "Nothing showing for you yet. Come back when Old Town has heard of you.",
+				hero = "The Starlight needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing showing for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 70, 30, 40 },
@@ -5070,8 +5279,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The show needs a real hero. Come back when Old Town knows your name!",
-				villain = "Nothing here for you yet. Come back when Old Town has heard of you.",
+				hero = "The show needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
 				bg = { 40, 70, 40 },
@@ -5199,6 +5408,146 @@ return {
 					feet = "Armored Boots",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hazel = {
+			name = "HAZEL THE SHEPHERD",
+			anchor = "site",
+			site = "ZoneZwoolFold",
+			color = { 140, 200, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My flock needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 60, 100, 40 },
+				skin = { 160, 110, 80 },
+				hair = { 40, 30, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 4,
+				hair = 1, -- black
+				colors = { 7, 16, 18 }, -- green, brown, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Freckled Grin", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Roxie = {
+			name = "ROXIE THE TRUCK DRIVER",
+			anchor = "site",
+			site = "ZoneZwRallyPits",
+			color = { 240, 90, 60 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The rally needs a real hero. Come back when the quarry knows your name!",
+				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 90, 40, 30 },
+				skin = { 240, 200, 170 },
+				hair = { 200, 60, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hair = 2, -- red
+				colors = { 2, 1, 18 }, -- red, black, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Laughing Fun", -- Roblox catalog face
+					hair = "Braided Ponytail Redhead", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Ingrid = {
+			name = "INGRID THE SKATE COACH",
+			anchor = "site",
+			site = "ZoneZwRink",
+			color = { 140, 200, 250 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My rink needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 30, 60, 100 },
+				skin = { 240, 210, 190 },
+				hair = { 240, 220, 170 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 4,
+				skin = 1,
+				hair = 4, -- gold
+				colors = { 5, 18, 3 }, -- blue, white, light blue
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Straight Blonde Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Kailani = {
+			name = "KAILANI THE PEARL FARMER",
+			anchor = "site",
+			site = "ZoneZwPearlFarm",
+			color = { 240, 220, 230 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My oysters need a real hero. Come back when the bay knows your name!",
+				villain = "Nothing here for you yet. Come back when the bay has heard of you.",
+			},
+			portrait = {
+				bg = { 20, 70, 90 },
+				skin = { 170, 120, 90 },
+				hair = { 30, 25, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 4,
+				hair = 1, -- black
+				colors = { 8, 18, 11 }, -- teal, white, pink
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -19358,6 +19707,898 @@ return {
 							who = "bram",
 							hero = "That sub's MINE! Every wreck, every coin on this shelf! Time you sank, hero!",
 							villain = "My gold, my charts, my sub! You're going to the bottom, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Farmland chain): The Sheep Show. Hazel's flock grows the
+		-- softest wool in the county and her ram Sir Fluffington wins the sheep show every year, and this week robots
+		-- raid the fold, shear the sheep in the night and scatter the flock across the fields. The twist lands at
+		-- step 4: it is Madame Mohair, the knitwear designer, stealing the prize wool for her runway and scaring Hazel
+		-- off the show so her own sheared-and-dyed flock wins. The Vigil round up the flock and get it to the show;
+		-- the Dread Syndicate rob her studio's sample room and sell her new collection early. Both face Madame Mohair
+		-- in the field.
+		{
+			id = "SheepShow",
+			bit = 69,
+			name = "The Sheep Show",
+			layer = "district",
+			district = "Farmland",
+			giver = "Hazel",
+			site = "ZoneZwoolFold",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "MADAME MOHAIR", title = "THE KNITWEAR QUEEN" },
+			reward = { share = 3, title = "Top Shepherd" },
+			blurb = {
+				hero = "Robots shear the county's best flock at night and scatter it before the sheep show.",
+				villain = "A knitwear queen is stealing the county's best wool. Her studio's sample room is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Someone's shearing my sheep in the night and the show's on Saturday. Will you help me?",
+					villain = "Somebody's stealing my wool, and wool that good sells high. Want to find out who?",
+				},
+				resume = {
+					hero = "The robots are back in the fold. Let's go.",
+					villain = "Her robots are back in the fold. Let's go.",
+				},
+				done = {
+					hero = "Sir Fluffington won the blue ribbon! You'll have the first sweater from his fleece, hero.",
+					villain = "Her collection's sold and her studio's bare. Now stop eyeing my sheep, please.",
+				},
+			},
+			steps = {
+				-- 1. Hazel at the fold
+				{
+					hero = { kind = "talk", text = "Meet Hazel at her sheep fold" },
+					villain = { kind = "talk", text = "Get Hazel's tip at her sheep fold" },
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "Hazel",
+							hero = "Three nights now: robots in the fold, the sheep shorn bald and the gate left open!",
+							villain = "Whoever's stealing my wool knows what it's worth. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Shearing robots are in the fold right now! Scrap them before they reach the ram!",
+							villain = "Their robots dropped three sacks of wool in the field. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The shearers / the sacks
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the shearing robots in the fold",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three sacks of prize wool",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							text = "Snip, snip, darlings! Every curl of that fleece belongs on MY runway!",
+						},
+					},
+				},
+				-- 3. The lost lamb / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a lost lamb back to the fold",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the wool order",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "Hazel",
+							hero = "Little Clover bolted when the robots came and she's stuck in a ditch. Bring her home!",
+							villain = "That bot's carrying an order for my wool, dyed pink. Catch it and find out who wants it!",
+						},
+					},
+				},
+				-- 4. The twist: Madame Mohair
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 1 },
+						text = "Find three dropped wool tags in the field",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the wool order to a rival tailor",
+					},
+					at = "ZoneZwoolFold",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The tags say Maison Mohair! The knitwear designer's dyeing Hazel's wool pink for her show!",
+							villain = "The tailor laughed: that's Madame Mohair's order! She's stealing wool for her collection!",
+						},
+						{
+							who = "Hazel",
+							hero = "Mohair! She's got a flock in the show too, and she wants mine too scared to turn up!",
+							villain = "Mohair! Then her studio's sample room is stuffed with my wool. Help yourself.",
+						},
+					},
+				},
+				-- 5. The trailer / hold the fold
+				{
+					hero = {
+						kind = "escort",
+						goal = 160,
+						speed = 9,
+						near = 40,
+						text = "Get the flock's trailer to the show safe",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the fold while your crew hits her studio",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							hero = "That trailer is NOT reaching the show! Robots, tangle its wheels!",
+							villain = "My samples! My collection! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The dye robots / the sketches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots with the pink dye cannons",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab her three secret pattern books",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "patch",
+							hero = "Her robots are spraying pink dye at the show pens! Scrap them before the judges come!",
+							villain = "Three pattern books, the whole new collection. A rival house would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the wool tags to the show judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to the rival fashion house",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges threw her flock out. But Madame Mohair has come to the field herself, and she's furious.",
+							villain = "The rival house paid. Madame Mohair has come to the field herself, and she wants her books back.",
+						},
+					},
+				},
+				-- 8. The finale: Madame Mohair in the field
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Mohair",
+						hpMult = 62,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Madame Mohair and save the show",
+						villainText = "Topple Madame Mohair and keep her books",
+					},
+					villain = "same",
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							hero = "Every fleece in this county is MINE to knit! Time I wrapped you up, hero!",
+							villain = "My wool, my books, my collection! I'll knit you into a scarf, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's sixth chain): The Monster Truck Rally. Roxie
+		-- drives Big Momma, the monster truck that jumps the quarry's dirt ramps every weekend in front of the whole
+		-- county, and this week her ramps collapse, her wheels go missing and robots wreck the pits. The twist lands
+		-- at step 4: it is Lugnut Lou, the demolition derby boss, wrecking the rally so the quarry's owners rent him
+		-- the floor for his derby. The Vigil keep the rally safe and get Big Momma jumping; the Dread Syndicate rob
+		-- his derby's prize purse and sell his rigged car list. Both face Lugnut Lou on the quarry floor.
+		{
+			id = "TruckRally",
+			bit = 70,
+			name = "The Monster Truck Rally",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Roxie",
+			site = "ZoneZwRallyPits",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the Old Quarry's level floor
+			villain = { name = "LUGNUT LOU", title = "THE DERBY BOSS" },
+			reward = { share = 3, title = "Ramp Jumper" },
+			blurb = {
+				hero = "The monster truck rally's ramps collapse and robots wreck the pits before every show.",
+				villain = "A derby boss is wrecking a truck rally to take the quarry. His prize purse is fat.",
+			},
+			lines = {
+				offer = {
+					hero = "Big Momma jumps those ramps for two thousand fans a week. Someone wants her off. Help me?",
+					villain = "Somebody's wrecking my rally, and wrecking costs money. Want to find out whose?",
+				},
+				resume = {
+					hero = "The robots are back in the pits. Let's go.",
+					villain = "His robots are back in the pits. Let's go.",
+				},
+				done = {
+					hero = "Big Momma flew forty feet and the crowd went wild! Your name's on her hood now, hero.",
+					villain = "His purse is empty and his list is sold. Now keep your hands off Big Momma.",
+				},
+			},
+			steps = {
+				-- 1. Roxie in the pits
+				{
+					hero = { kind = "talk", text = "Meet Roxie at the rally pits" },
+					villain = { kind = "talk", text = "Get Roxie's tip at the rally pits" },
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "Roxie",
+							hero = "Collapsed ramps, a stolen wheel and robots smashing the pits, every show. Help!",
+							villain = "Whoever's wrecking my rally pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robots are smashing the pits right now! Scrap them before they reach Big Momma!",
+							villain = "Their robots dropped three toolboxes in the pits. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The wreckers / the toolboxes
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the wrecking robots in the pits",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped toolboxes",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							text = "Smash it all, boys! No ramps, no rally, and this pit is MINE!",
+						},
+					},
+				},
+				-- 3. The driver / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a trapped pit mechanic to the medics",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the car list",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "Roxie",
+							hero = "Dale's pinned under a toppled tyre stack! Get him to the medic tent!",
+							villain = "That bot's carrying a list of derby cars. Catch it and see who it's for!",
+						},
+					},
+				},
+				-- 4. The twist: Lugnut Lou
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in derby paint",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the car list to a rival racer",
+					},
+					at = "ZoneZwRallyPits",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Lugnut Lou's derby colours on every robot! The derby boss wants the quarry floor!",
+							villain = "The racer knows that list: Lugnut Lou's rigged derby cars! He wants this floor!",
+						},
+						{
+							who = "Roxie",
+							hero = "Lou! He's wanted this floor for his smash-up derby for years. Not while I'm driving.",
+							villain = "Lou! Then his derby purse is sitting in his trailer right now. Help yourself.",
+						},
+					},
+				},
+				-- 5. The jump / hold the pits
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the ramp while Big Momma jumps",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the pits while your crew hits his trailer",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							hero = "She's jumping?! Robots, knock that ramp flat before she lands!",
+							villain = "My purse! My trailer! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The crushers / the keys
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots driving his crusher cars",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab the keys to his three derby cars",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "patch",
+							hero = "His robots are driving crusher cars at the stands! Scrap them before they hit the crowd!",
+							villain = "Three car keys, three rigged derby cars. A scrapyard pays good money for those.",
+						},
+					},
+				},
+				-- 7. The quarry office / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the quarry's owners",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the scrapyard",
+					},
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The owners threw his derby out. But Lugnut Lou has come to the pits himself, and he's furious.",
+							villain = "The scrapyard paid. Lugnut Lou has come to the pits himself, and he wants his keys back.",
+						},
+					},
+				},
+				-- 8. The finale: Lugnut Lou on the quarry floor
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Lugnut",
+						hpMult = 20,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Lugnut Lou and save the rally",
+						villainText = "Topple Lugnut Lou and keep his keys",
+					},
+					villain = "same",
+					at = "ZoneZwRallyPits",
+					lines = {
+						{
+							who = "lugnut",
+							hero = "This floor's for SMASHING, not jumping! Time you got crushed, hero!",
+							villain = "My purse, my keys, my cars! I'll flatten you like a tin can, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's eighth chain): The Ice Rink. Ingrid coaches the
+		-- county kids on the frozen meadow pond, and the winter carnival is a week away, but the ice keeps
+		-- melting overnight, the ice machine breaks and robots chase the skaters off. The twist lands at step 4: it is
+		-- Slush Sullivan, the heater salesman, melting the rink so the town pays for his indoor SunDome instead. The
+		-- Vigil keep the ice frozen for the carnival; the Dread Syndicate rob his showroom's till and sell his
+		-- heater plans. Both face Slush Sullivan on the ice.
+		{
+			id = "IceRink",
+			bit = 71,
+			name = "The Ice Rink",
+			layer = "district",
+			district = "Farmland",
+			giver = "Ingrid",
+			site = "ZoneZwRink",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "SLUSH SULLIVAN", title = "THE HEATWAVE MAN" },
+			reward = { share = 3, title = "Ice Dancer" },
+			blurb = {
+				hero = "The county's pond rink melts every night a week before the kids' winter carnival.",
+				villain = "A heater salesman is melting an ice rink to sell the town a dome. His till is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Fifty kids skate in the carnival next week, and every night my ice turns to soup. Help?",
+					villain = "Somebody's melting my rink, and that takes money. Want to find out whose?",
+				},
+				resume = {
+					hero = "The ice is going soft again. Let's go.",
+					villain = "His robots are back at the rink. Let's go.",
+				},
+				done = {
+					hero = "Hard ice and fifty kids spinning! You skate free here forever, hero. Bring your own skates.",
+					villain = "His till's empty and his plans are sold. Now keep your hot hands off my ice.",
+				},
+			},
+			steps = {
+				-- 1. Ingrid at the rink
+				{
+					hero = { kind = "talk", text = "Meet Ingrid at the frozen pond rink" },
+					villain = { kind = "talk", text = "Get Ingrid's tip at the frozen pond rink" },
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "Ingrid",
+							hero = "Every morning the ice is a puddle, the ice machine's smashed and robots scare my skaters.",
+							villain = "Whoever's melting my rink pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robots with heat lamps are at the rink right now! Scrap them before the ice goes!",
+							villain = "Their robots dropped three heater cases by the rink. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The heat lamps / the cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots with the heat lamps",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped heater cases",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							text = "Melt it, melt it all! Who wants cold toes when they can have my dome?",
+						},
+					},
+				},
+				-- 3. The skater / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a skater off the cracking ice",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the heater order",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "Ingrid",
+							hero = "Little Oona's out in the middle and the ice is cracking round her! Get her off!",
+							villain = "That bot's carrying an order for fifty heaters. Catch it and see who's paying!",
+						},
+					},
+				},
+				-- 4. The twist: Slush Sullivan
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with SunDome stickers",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the heater order to a rival dealer",
+					},
+					at = "ZoneZwRink",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "SunDome stickers on every robot! Slush Sullivan's heaters are melting the rink!",
+							villain = "The dealer knows that order: Slush Sullivan's! He's selling the town a heated dome!",
+						},
+						{
+							who = "Ingrid",
+							hero = "Sullivan! He wants the council to pay for his dome, so he's melting our rink. Not a chance.",
+							villain = "Sullivan! Then his showroom till is full of dome deposits. Help yourself.",
+						},
+					},
+				},
+				-- 5. The practice / hold the rink
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the rink while the kids practise",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the rink while your crew hits his showroom",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							hero = "Practising? On MY puddle? Robots, crank those lamps to full!",
+							villain = "My till! My showroom! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The boilers / the plans
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding his boilers",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three dome plans",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's hidden boilers under the pond! Scrap the robots on them and the ice comes back!",
+							villain = "Three dome plans, the whole SunDome. A rival builder would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The council / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the town council",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival builder",
+					},
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The council binned his dome. But Slush Sullivan has come to the rink himself, and he's boiling.",
+							villain = "The builder paid. Slush Sullivan has come to the rink himself, and he wants his plans back.",
+						},
+					},
+				},
+				-- 8. The finale: Slush Sullivan on the ice
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Slush",
+						hpMult = 16,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Slush Sullivan and save the rink",
+						villainText = "Topple Slush Sullivan and keep his plans",
+					},
+					villain = "same",
+					at = "ZoneZwRink",
+					lines = {
+						{
+							who = "slush",
+							hero = "Nobody needs ice when they've got my dome! Time you melted, hero!",
+							villain = "My till, my plans, my dome! I'll turn you into a puddle, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Underwater chain): The Pearl Farm. Kailani grows pearls
+		-- in rows of oyster cages on the Coral Shelf and sells them to pay for the bay's turtle hospital, and this week
+		-- her cages are cut open, her oysters pried and robot divers chase her off her own farm. The twist lands at step
+		-- 4: it is Percival Pearl-Eye, the jewel thief, stealing her pearls for his fake "sunken treasure" sale and
+		-- scaring her off so he can take the whole bed. The Vigil save the oysters and the turtle hospital's money;
+		-- the Dread Syndicate rob his yacht's jewel case and sell his buyer list. Both face Percival on the seabed.
+		{
+			id = "PearlFarm",
+			bit = 72,
+			name = "The Pearl Farm",
+			layer = "district",
+			district = "Underwater",
+			giver = "Kailani",
+			site = "ZoneZwPearlFarm",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the shelf's level band
+			villain = { name = "PERCIVAL PEARL-EYE", title = "THE PEARL THIEF" },
+			reward = { share = 3, title = "Pearl Keeper" },
+			blurb = {
+				hero = "Robot divers cut open a pearl farm's cages that pay for the bay's turtle hospital.",
+				villain = "A jewel thief is stealing pearls off the shelf. His yacht's jewel case is stuffed.",
+			},
+			lines = {
+				offer = {
+					hero = "Every pearl I grow pays for the turtle hospital, and someone's stealing them. Help me?",
+					villain = "Somebody's stealing my pearls, and pearls sell high. Want to find out who?",
+				},
+				resume = {
+					hero = "The divers are back at the cages. Let's go.",
+					villain = "His divers are back at the farm. Let's go.",
+				},
+				done = {
+					hero = "The cages are mended and the turtles are fed! Take a pearl, hero. You earned the shiniest one.",
+					villain = "His jewels are gone and his list is sold. Now keep your hands off my oysters, please.",
+				},
+			},
+			steps = {
+				-- 1. Kailani at the farm
+				{
+					hero = { kind = "talk", text = "Meet Kailani at her pearl farm" },
+					villain = { kind = "talk", text = "Get Kailani's tip at her pearl farm" },
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "Kailani",
+							hero = "Cages cut open, oysters pried and robot divers chasing me off my own farm. Help!",
+							villain = "Whoever's stealing my pearls pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robot divers are prying the oysters right now! Scrap them before they empty the rows!",
+							villain = "Their divers dropped three pearl pouches by the cages. Grab them before they swim back!",
+						},
+					},
+				},
+				-- 2. The pryers / the pouches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Scrap the divers prying the oysters",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three dropped pearl pouches",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							text = "Pry them, pocket them! Every pearl here will be MY sunken treasure!",
+						},
+					},
+				},
+				-- 3. The turtle / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a tangled turtle up to the hospital boat",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the diver bot with the buyer list",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "Kailani",
+							hero = "Shelly the turtle is caught in a cut cage net! Get her up to the hospital boat!",
+							villain = "That bot's carrying a list of pearl buyers. Catch it and see who's selling!",
+						},
+					},
+				},
+				-- 4. The twist: Percival Pearl-Eye
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 1 },
+						text = "Find three of his dropped treasure tags",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyer list to a rival jeweller",
+					},
+					at = "ZoneZwPearlFarm",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The tags say SUNKEN TREASURE: Percival Pearl-Eye's fake sale! He's selling her pearls!",
+							villain = "The jeweller knows that list: Percival Pearl-Eye's! He sells farm pearls as treasure!",
+						},
+						{
+							who = "Kailani",
+							hero = "Percival! He offered to buy my whole bed and I said no. So now he's stealing it.",
+							villain = "Percival! Then his yacht's jewel case is full of my pearls. Help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the reseeding / hold the seabed
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the cages while Kailani reseeds",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the seabed while your crew hits his yacht",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							hero = "Reseeding? How quaint. Divers, cut every cage she mends!",
+							villain = "My jewels! My yacht! Somebody stop those pirates!",
+						},
+					},
+				},
+				-- 6. The torpedo sentries / the charts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Wreck the sentries on his oyster dredge",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Grab his three bed charts",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's parked a dredge to scoop the whole bed! Wreck its sentries and it stops!",
+							villain = "Three charts of every oyster bed in the bay. A rival farm would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The harbour board / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the treasure tags to the harbour board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to the rival farm",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board shut his sale down. But Percival has come down to the shelf himself, and he's furious.",
+							villain = "The rival farm paid. Percival has come down to the shelf himself, and he wants his charts back.",
+						},
+					},
+				},
+				-- 8. The finale: Percival on the seabed
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Percival",
+						hpMult = 9,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop Percival Pearl-Eye and save the farm",
+						villainText = "Topple Percival and keep his charts",
+					},
+					villain = "same",
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							hero = "Every pearl in this bay belongs in MY case! Time you sank, hero!",
+							villain = "My jewels, my charts, my treasure! You're going to the bottom, thief!",
 						},
 					},
 				},

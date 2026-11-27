@@ -12794,6 +12794,570 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        30,
+        60
+      ],
+      "color": [
+        240,
+        130,
+        180
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 5918940548.0,
+        "name": "Blonde Curly Celebrity Hair"
+      },
+      "key": "mohair",
+      "look": {
+        "build": 2,
+        "colors": [
+          11,
+          18,
+          4
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Curly Celebrity Hair",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Sinister"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "MADAME MOHAIR",
+      "people": "Mohair",
+      "rgb": [
+        [
+          30,
+          45,
+          120
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        60,
+        100,
+        40
+      ],
+      "color": [
+        140,
+        200,
+        90
+      ],
+      "extras": {},
+      "face": {
+        "asset": 12145366,
+        "image": 12145059,
+        "name": "Freckled Grin"
+      },
+      "hair": {
+        "asset": 5314006793.0,
+        "name": "Black Trendy Messy Buns"
+      },
+      "key": "Hazel",
+      "look": {
+        "build": 1,
+        "colors": [
+          7,
+          16,
+          18
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Trendy Messy Buns",
+          "suit": "Plain Tee",
+          "visage": "Freckled Grin"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "HAZEL THE SHEPHERD",
+      "people": "Hazel",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        40,
+        44
+      ],
+      "color": [
+        250,
+        210,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 9250643,
+        "image": 508490451,
+        "name": "Meanie"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "lugnut",
+      "look": {
+        "build": 3,
+        "colors": [
+          1,
+          4,
+          19
+        ],
+        "gender": 1,
+        "hair": 1,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Meanie"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "LUGNUT LOU",
+      "people": "Lugnut",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          175,
+          180,
+          190
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        40,
+        30
+      ],
+      "color": [
+        240,
+        90,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 226217449,
+        "image": 226216895,
+        "name": "Laughing Fun"
+      },
+      "hair": {
+        "asset": 5268665185.0,
+        "name": "Braided Ponytail Redhead"
+      },
+      "key": "Roxie",
+      "look": {
+        "build": 2,
+        "colors": [
+          2,
+          1,
+          18
+        ],
+        "gender": 2,
+        "hair": 2,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Braided Ponytail Redhead",
+          "suit": "Plain Tee",
+          "visage": "Laughing Fun"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "ROXIE THE TRUCK DRIVER",
+      "people": "Roxie",
+      "rgb": [
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        80,
+        30,
+        20
+      ],
+      "color": [
+        240,
+        120,
+        40
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317793,
+        "image": 7317606,
+        "name": "Good Intentioned"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "slush",
+      "look": {
+        "build": 3,
+        "colors": [
+          17,
+          2,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Good Intentioned"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "SLUSH SULLIVAN",
+      "people": "Slush",
+      "rgb": [
+        [
+          200,
+          160,
+          110
+        ],
+        [
+          160,
+          30,
+          45
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        30,
+        60,
+        100
+      ],
+      "color": [
+        140,
+        200,
+        250
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 376526888,
+        "name": "Straight Blonde Hair"
+      },
+      "key": "Ingrid",
+      "look": {
+        "build": 1,
+        "colors": [
+          5,
+          18,
+          3
+        ],
+        "gender": 2,
+        "hair": 4,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Straight Blonde Hair",
+          "suit": "Plain Tee",
+          "visage": "Smiling Girl"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "INGRID THE SKATE COACH",
+      "people": "Ingrid",
+      "rgb": [
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          140,
+          40
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        20,
+        60
+      ],
+      "color": [
+        240,
+        236,
+        220
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "percival",
+      "look": {
+        "build": 2,
+        "colors": [
+          9,
+          18,
+          4
+        ],
+        "gender": 1,
+        "hair": 18,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Slickfang"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "PERCIVAL PEARL-EYE",
+      "people": "Percival",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        70,
+        90
+      ],
+      "color": [
+        240,
+        220,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 11510446398.0,
+        "name": "Long Straight Hair (Black)"
+      },
+      "key": "Kailani",
+      "look": {
+        "build": 2,
+        "colors": [
+          8,
+          18,
+          11
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Long Straight Hair (Black)",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "KAILANI THE PEARL FARMER",
+      "people": "Kailani",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          30,
+          45,
+          120
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -13559,6 +14123,46 @@
       "key": "bram",
       "name": "BILGEWATER BRAM",
       "title": "THE TREASURE TINKERER"
+    },
+    {
+      "color": [
+        240,
+        130,
+        180
+      ],
+      "key": "mohair",
+      "name": "MADAME MOHAIR",
+      "title": "THE KNITWEAR QUEEN"
+    },
+    {
+      "color": [
+        250,
+        210,
+        40
+      ],
+      "key": "lugnut",
+      "name": "LUGNUT LOU",
+      "title": "THE DERBY BOSS"
+    },
+    {
+      "color": [
+        240,
+        120,
+        40
+      ],
+      "key": "slush",
+      "name": "SLUSH SULLIVAN",
+      "title": "THE HEATWAVE MAN"
+    },
+    {
+      "color": [
+        240,
+        236,
+        220
+      ],
+      "key": "percival",
+      "name": "PERCIVAL PEARL-EYE",
+      "title": "THE PEARL THIEF"
     }
   ]
 }

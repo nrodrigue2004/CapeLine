@@ -4301,6 +4301,337 @@ def bram():
     return s.im, p.im
 
 
+def hazel():
+    """Hazel the shepherd (The Sheep Show, 2026-11-27): a moss-green knitted jumper with a cream sheep knitted on
+    the front and a row of tiny hearts at the hem, a blue ribbon rosette pinned on, a brown shepherd's crook
+    stitched up the back with a coil of rope, brown cord trousers with green patches and brown wellies."""
+    s, p = T(), T()
+    moss, cream, brown = (100, 150, 70), (245, 240, 225), (110, 75, 45)
+    top(s, moss)
+    s.limb_band(shade(moss, 0.8), HAND - 10, HAND)  # the ribbed cuffs
+
+    def knit(d):  # the jumper's knit rows
+        for y in range(0, H, 6):
+            d.line([(0, y), (W, y)], fill=(255, 255, 255, 40), width=1)
+
+    overlay(s, sheet(knit), 1.0)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 52
+    for dx, dy in ((-14, -6), (0, -10), (14, -6), (-16, 6), (0, 8), (16, 6), (-6, 0), (8, 0)):  # the sheep's fleece
+        s.d.ellipse([cx + dx - 11, cy + dy - 9, cx + dx + 11, cy + dy + 9], fill=cream, outline=DARK)
+    s.d.ellipse([cx + 20, cy - 12, cx + 36, cy + 2], fill=(40, 40, 44))  # the head
+    s.d.ellipse([cx + 28, cy - 8, cx + 31, cy - 5], fill=WHITE)
+    for x in (cx - 14, cx - 4, cx + 6, cx + 16):  # the legs
+        s.d.line([(x, cy + 14), (x, cy + 24)], fill=(40, 40, 44), width=3)
+    for x in range(fx + 10, fx + 120, 14):  # the row of hearts at the hem
+        y = fy + UT_PX - 10
+        s.d.polygon([(x, y), (x + 4, y - 4), (x + 8, y), (x + 4, y + 5)], fill=(220, 80, 90))
+    s.d.ellipse([fx + 10, fy + 14, fx + 30, fy + 34], fill=(50, 90, 200), outline=DARK)  # the rosette
+    s.d.ellipse([fx + 15, fy + 19, fx + 25, fy + 29], fill=(240, 200, 70))
+    s.d.polygon([(fx + 14, fy + 32), (fx + 18, fy + 46), (fx + 21, fy + 34)], fill=(50, 90, 200))
+    s.d.polygon([(fx + 26, fy + 32), (fx + 24, fy + 46), (fx + 20, fy + 34)], fill=(50, 90, 200))
+    bx, by, _, _ = back()
+    s.d.line([(bx + 40, by + 96), (bx + 40, by + 24)], fill=brown, width=6)  # the crook
+    s.d.arc([bx + 40, by + 8, bx + 72, by + 40], 180, 360, fill=brown, width=6)
+    s.d.line([(bx + 72, by + 24), (bx + 72, by + 32)], fill=brown, width=6)
+    for k in range(4):  # the rope coil
+        s.d.ellipse([bx + 70 + k * 2, by + 50 + k * 2, bx + 110 - k * 2, by + 90 - k * 2], outline=(200, 170, 110), width=3)
+    legs(p, brown, HAND - 14)
+    for slots in (RIGHT, LEFT):  # the cords' ribs and green knee patches
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for xx in range(x + 3, x + w, 6):
+                p.d.line([(xx, y), (xx, y + HAND - 14)], fill=shade(brown, 0.85), width=1)
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 14, y + 44, x + w - 15, y + 66], 5, fill=moss, outline=DARK)
+    shoes(p, (60, 110, 60), HAND - 14)
+    return s.im, p.im
+
+
+def mohair():
+    """Madame Mohair (The Sheep Show's finale, 2026-11-27): a towering hot-pink knitted gown with cable stitches,
+    a white fur collar, a ball-of-yarn brooch with a needle through it, two giant knitting needles crossed on her
+    back with a trailing strand of yarn, pink and white striped knitted tights and white boots."""
+    s, p = T(), T()
+    pink, white = (240, 110, 170), (250, 246, 240)
+    top(s, pink)
+
+    def cables(d):  # the cable stitches
+        for x in range(8, W, 24):
+            for y in range(0, H, 12):
+                d.arc([x - 6, y, x + 6, y + 12], 300, 60, fill=(255, 190, 220, 200), width=2)
+                d.arc([x - 6, y + 6, x + 6, y + 18], 120, 240, fill=(190, 70, 130, 200), width=2)
+
+    overlay(s, sheet(cables), 1.0)
+    fx, fy, _, _ = front()
+    for dx in range(0, 128, 10):  # the fur collar
+        s.d.ellipse([fx + dx - 4, fy - 4, fx + dx + 10, fy + 12], fill=white)
+    cx, cy = fx + 92, fy + 40
+    s.d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=(250, 200, 80), outline=DARK)  # the yarn ball brooch
+    for k in range(-2, 3):
+        s.d.arc([cx - 13, cy - 13 + k * 4, cx + 13, cy + 13 + k * 4], 200, 340, fill=(200, 140, 40), width=2)
+    s.d.line([(cx - 20, cy + 16), (cx + 18, cy - 18)], fill=(190, 190, 200), width=3)
+    bx, by, _, _ = back()
+    for a, b in (((bx + 16, by + 96), (bx + 108, by + 8)), ((bx + 16, by + 8), (bx + 108, by + 96))):  # the needles
+        s.d.line([a, b], fill=(200, 200, 210), width=7)
+        s.d.ellipse([b[0] - 7, b[1] - 7, b[0] + 7, b[1] + 7], fill=(250, 200, 80), outline=DARK)
+    s.d.line([(bx + 64, by + 52), (bx + 50, by + 80), (bx + 70, by + 98)], fill=(250, 200, 80), width=3)  # the yarn
+    legs(p, pink, HAND - 8)
+    for slots in (RIGHT, LEFT):  # the striped tights
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for yy in range(y + 4, y + HAND - 8, 12):
+                p.d.rectangle([x, yy, x + w - 1, yy + 5], fill=white)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def roxie():
+    """Roxie the truck driver (The Monster Truck Rally, 2026-11-27): a red racing jacket with white shoulder
+    stripes, a black flame licking up from the hem, a checkered-flag patch, a big monster truck wheel with a
+    grinning face (Big Momma) on the back, black racing trousers with a red stripe and red boots."""
+    s, p = T(), T()
+    red, white, black = (210, 50, 40), (245, 245, 245), (34, 34, 38)
+    top(s, red)
+    s.limb_band(white, 6, 14)  # the shoulder stripes
+    s.limb_band(black, HAND - 8, HAND)  # the cuffs
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=black, width=3)  # the zip
+    for x in range(fx, fx + 128, 16):  # the black flames up from the hem
+        s.d.polygon([(x, fy + UT_PX), (x + 6, fy + UT_PX - 30), (x + 10, fy + UT_PX - 16), (x + 16, fy + UT_PX)], fill=black)
+    for i in range(4):  # the checkered flag patch
+        for j in range(3):
+            c = white if (i + j) % 2 == 0 else black
+            s.d.rectangle([fx + 84 + i * 6, fy + 18 + j * 6, fx + 89 + i * 6, fy + 23 + j * 6], fill=c)
+    s.d.rectangle([fx + 84, fy + 18, fx + 107, fy + 35], outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50
+    s.d.ellipse([cx - 36, cy - 36, cx + 36, cy + 36], fill=black, outline=DARK)  # the tyre
+    for a in range(0, 360, 30):  # the treads
+        x, y = cx + 33 * math.cos(math.radians(a)), cy + 33 * math.sin(math.radians(a))
+        s.d.rectangle([x - 3, y - 3, x + 3, y + 3], fill=(70, 70, 74))
+    s.d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=(250, 200, 60), outline=DARK)  # the hub with a face
+    s.d.ellipse([cx - 10, cy - 8, cx - 4, cy - 2], fill=black)
+    s.d.ellipse([cx + 4, cy - 8, cx + 10, cy - 2], fill=black)
+    s.d.arc([cx - 12, cy - 6, cx + 12, cy + 12], 20, 160, fill=black, width=3)
+    legs(p, black, HAND - 8)
+    p.outer_stripe(red, 0, HAND - 8)
+    shoes(p, red, HAND - 8)
+    return s.im, p.im
+
+
+def lugnut():
+    """Lugnut Lou (The Monster Truck Rally's finale, 2026-11-27): a black racing suit with yellow hazard stripes
+    across the chest and sleeves, sponsor patches of his own grinning face, a giant gold lug nut medallion, a
+    dented crash helmet painted on the back with LOU across it in yellow strokes, checkered racing trousers and
+    yellow boots."""
+    s, p = T(), T()
+    black, yellow, white = (30, 30, 34), (250, 210, 40), (240, 240, 240)
+    top(s, black)
+
+    def hazard(d, x0, y0, w, h):
+        for k in range(0, w - h, 14):
+            d.polygon([(x0 + k, y0 + h), (x0 + k + 7, y0 + h), (x0 + k + 7 + h, y0), (x0 + k + h, y0)], fill=yellow)
+
+    fx, fy, _, _ = front()
+    hazard(s.d, fx, fy + 6, 128, 12)
+    for slots in (RIGHT, LEFT):  # the hazard bands on the sleeves
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            s.d.rectangle([x, y + 40, x + w - 1, y + 50], fill=yellow)
+            for k in range(0, w, 10):
+                s.d.line([(x + k, y + 50), (x + k + 10, y + 40)], fill=black, width=3)
+    for x, y in ((fx + 18, fy + 40), (fx + 94, fy + 76)):  # his own face as sponsor patches
+        s.d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=white, outline=DARK)
+        s.d.ellipse([x - 6, y - 5, x - 2, y - 1], fill=black)
+        s.d.ellipse([x + 2, y - 5, x + 6, y - 1], fill=black)
+        s.d.arc([x - 7, y - 4, x + 7, y + 7], 20, 160, fill=black, width=2)
+    cx, cy = fx + 64, fy + 56  # the lug nut medallion
+    hexa = [(cx + 18 * math.cos(math.radians(a)), cy + 18 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    s.d.line([(fx + 40, fy + 20), (cx, cy - 18), (fx + 88, fy + 20)], fill=(220, 180, 60), width=3)
+    s.d.polygon(hexa, fill=(240, 200, 70), outline=DARK)
+    s.d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=black)
+    bx, by, _, _ = back()
+    s.d.chord([bx + 20, by + 14, bx + 108, by + 100], 180, 360, fill=(200, 200, 206), outline=DARK)  # the helmet
+    s.d.rectangle([bx + 20, by + 56, bx + 108, by + 70], fill=(200, 200, 206), outline=DARK)
+    s.d.rectangle([bx + 40, by + 58, bx + 100, by + 68], fill=(60, 120, 160))  # the visor
+    s.d.arc([bx + 70, by + 22, bx + 90, by + 40], 200, 340, fill=(120, 120, 126), width=3)  # a dent
+    for k, x in enumerate((bx + 38, bx + 58, bx + 80)):  # LOU in yellow strokes
+        if k == 0:
+            s.d.line([(x, by + 76), (x, by + 96), (x + 12, by + 96)], fill=yellow, width=4)
+        elif k == 1:
+            s.d.ellipse([x, by + 76, x + 14, by + 96], outline=yellow, width=4)
+        else:
+            s.d.line([(x, by + 76), (x, by + 92)], fill=yellow, width=4)
+            s.d.arc([x, by + 84, x + 14, by + 98], 0, 180, fill=yellow, width=4)
+            s.d.line([(x + 14, by + 76), (x + 14, by + 92)], fill=yellow, width=4)
+
+    def checks(d):
+        for y in range(0, H, 8):
+            for x in range(0, W, 8):
+                if (x // 8 + y // 8) % 2 == 0:
+                    d.rectangle([x, y, x + 7, y + 7], fill=(230, 230, 230, 255))
+
+    legs(p, black, HAND - 8)
+    overlay(p, sheet(checks), 0.55)
+    shoes(p, yellow, HAND - 8)
+    return s.im, p.im
+
+
+def ingrid():
+    """Ingrid the skate coach (The Ice Rink, 2026-11-27): an ice-blue zip fleece with white snowflakes, a
+    whistle on a red lanyard, a COACH patch, a pair of crossed white skates on the back, white knitted cuffs,
+    navy leggings with a white side stripe and white skate boots."""
+    s, p = T(), T()
+    ice, white, navy = (130, 190, 240), (248, 250, 252), (30, 40, 80)
+    top(s, ice)
+    s.limb_band(white, HAND - 10, HAND)  # the knitted cuffs
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy + 4), (fx + 64, fy + UT_PX)], fill=white, width=3)  # the zip
+
+    def flake(d, cx, cy, r, c):
+        for a in range(0, 180, 60):
+            dx, dy = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+            d.line([(cx - dx, cy - dy), (cx + dx, cy + dy)], fill=c, width=2)
+
+    rng = random.Random(171)
+    for _ in range(9):
+        flake(s.d, fx + 8 + rng.randrange(112), fy + 50 + rng.randrange(46), 6 + rng.randrange(3), white)
+    s.d.line([(fx + 40, fy), (fx + 52, fy + 40), (fx + 64, fy + 10)], fill=(210, 50, 50), width=3)  # the lanyard
+    s.d.rounded_rectangle([fx + 46, fy + 38, fx + 60, fy + 46], 3, fill=(200, 200, 206), outline=DARK)  # the whistle
+    s.d.rectangle([fx + 80, fy + 18, fx + 114, fy + 30], fill=navy, outline=white)  # the COACH patch
+    s.d.line([(fx + 84, fy + 24), (fx + 110, fy + 24)], fill=white, width=2)
+    bx, by, _, _ = back()
+    for flip in (1, -1):  # the crossed skates
+        cx = bx + 64
+        pts = [(cx - 30 * flip, by + 20), (cx + 22 * flip, by + 76)]
+        s.d.line(pts, fill=white, width=10)
+        s.d.line([(cx - 36 * flip, by + 30), (cx + 16 * flip, by + 86)], fill=(170, 180, 190), width=3)  # the blade
+        bx0 = cx - 30 * flip
+        s.d.rounded_rectangle([bx0 - 10, by + 8, bx0 + 10, by + 34], 5, fill=white, outline=DARK)  # the boot
+        for k in range(3):  # its laces
+            s.d.line([(bx0 - 5, by + 14 + k * 6), (bx0 + 5, by + 14 + k * 6)], fill=(210, 50, 50), width=2)
+    for _ in range(5):
+        flake(s.d, bx + 10 + rng.randrange(108), by + 80 + rng.randrange(18), 4, white)
+    legs(p, navy, HAND - 8)
+    p.outer_stripe(white, 0, HAND - 8)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def slush():
+    """Slush Sullivan (The Ice Rink's finale, 2026-11-27): a flame-orange salesman's suit with a red tie, a
+    sweat-stained collar, a row of thermometers clipped in the chest pocket, a big red SunDome sun badge with heat
+    waves on the back, tan trousers and red shoes."""
+    s, p = T(), T()
+    orange, red, tan = (240, 120, 40), (200, 40, 40), (200, 170, 120)
+    top(s, orange)
+    fx, fy, _, _ = front()
+    lapels(s, shade(orange, 0.8), 22, 30, (250, 240, 220))
+    s.d.polygon([(fx + 58, fy + 4), (fx + 70, fy + 4), (fx + 68, fy + 40), (fx + 64, fy + 46), (fx + 60, fy + 40)], fill=red, outline=DARK)  # the tie
+    for x in (fx + 50, fx + 78):  # the sweat stains at the collar
+        s.d.ellipse([x - 8, fy + 2, x + 8, fy + 14], fill=shade(orange, 0.85))
+    pocket(s, fx + 86, fy + 36, 26, 18, orange)
+    for k in range(3):  # the thermometers
+        x = fx + 90 + k * 8
+        s.d.rectangle([x, fy + 22, x + 3, fy + 40], fill=WHITE, outline=DARK)
+        s.d.ellipse([x - 2, fy + 38, x + 5, fy + 45], fill=red, outline=DARK)
+        s.d.rectangle([x + 1, fy + 30 - k * 4, x + 2, fy + 40], fill=red)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 50
+    for a in range(0, 360, 30):  # the sun's rays
+        x0, y0 = cx + 26 * math.cos(math.radians(a)), cy + 26 * math.sin(math.radians(a))
+        x1, y1 = cx + 40 * math.cos(math.radians(a)), cy + 40 * math.sin(math.radians(a))
+        s.d.line([(x0, y0), (x1, y1)], fill=(250, 200, 60), width=4)
+    s.d.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=red, outline=DARK, width=2)
+    s.d.chord([cx - 16, cy - 16, cx + 16, cy + 16], 180, 360, fill=(250, 200, 60))  # the dome
+    s.d.line([(cx - 18, cy), (cx + 18, cy)], fill=(250, 200, 60), width=3)
+    for k in range(3):  # the heat waves under it
+        y = by + 92 + k * 0
+        x = bx + 30 + k * 26
+        s.d.arc([x, y - 6, x + 12, y + 6], 180, 360, fill=(250, 200, 60), width=2)
+        s.d.arc([x + 12, y - 6, x + 24, y + 6], 0, 180, fill=(250, 200, 60), width=2)
+    legs(p, tan, HAND - 12)
+    belt(p, (90, 60, 40), GOLD)
+    shoes(p, red, HAND - 12)
+    return s.im, p.im
+
+
+def kailani():
+    """Kailani the pearl farmer (The Pearl Farm, 2026-11-27): a teal wetsuit top with a pink hibiscus print on
+    one side, a white collar band, a mesh pearl-pouch on the hip, an open oyster with a pearl on the back, teal
+    wetsuit legs with pink knee pads and white dive boots."""
+    s, p = T(), T()
+    teal, pink, white = (30, 150, 160), (240, 110, 150), (245, 245, 245)
+    top(s, teal)
+    s.limb_band(white, 0, 6)  # the collar band at the shoulders
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy, fx + 127, fy + 6], fill=white)
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=shade(teal, 0.7), width=3)  # the zip
+
+    def flower(cx, cy, r):
+        for a in range(0, 360, 72):
+            x, y = cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))
+            s.d.ellipse([x - r * 0.7, y - r * 0.7, x + r * 0.7, y + r * 0.7], fill=pink, outline=DARK)
+        s.d.ellipse([cx - r * 0.4, cy - r * 0.4, cx + r * 0.4, cy + r * 0.4], fill=(250, 220, 80))
+
+    for cx, cy, r in ((fx + 24, fy + 30, 9), (fx + 40, fy + 62, 7), (fx + 18, fy + 84, 6)):
+        flower(cx, cy, r)
+    s.d.rounded_rectangle([fx + 86, fy + 70, fx + 114, fy + 98], 6, fill=(200, 230, 230), outline=DARK)  # the pouch
+    for x in range(fx + 90, fx + 112, 6):
+        s.d.line([(x, fy + 72), (x, fy + 96)], fill=shade(teal, 0.8), width=1)
+    for k in range(3):
+        s.d.ellipse([fx + 92 + k * 7, fy + 82, fx + 98 + k * 7, fy + 88], fill=white, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56
+    s.d.chord([cx - 34, cy - 40, cx + 34, cy + 10], 180, 360, fill=(170, 150, 140), outline=DARK)  # the top shell
+    s.d.chord([cx - 34, cy - 16, cx + 34, cy + 30], 0, 180, fill=(190, 170, 160), outline=DARK)  # the bottom shell
+    s.d.ellipse([cx - 26, cy - 10, cx + 26, cy + 14], fill=(250, 210, 220))
+    s.d.ellipse([cx - 10, cy - 8, cx + 10, cy + 12], fill=white, outline=DARK)  # the pearl
+    s.d.ellipse([cx - 5, cy - 4, cx - 1, cy], fill=(255, 255, 255))
+    legs(p, teal, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 12, y + 46, x + w - 13, y + 66], 5, fill=pink, outline=DARK)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def percival():
+    """Percival Pearl-Eye (The Pearl Farm's finale, 2026-11-27): a midnight-blue velvet diving tailcoat with a
+    row of pearl buttons, a white cravat, a monocle-shaped brass porthole on the chest, three ropes of stolen
+    pearls looped across the back and grey-striped silk trousers with shiny black boots."""
+    s, p = T(), T()
+    navy, white, brass = (30, 30, 80), (245, 242, 230), (210, 170, 80)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    lapels(s, shade(navy, 1.4), 22, 30, white)
+    s.d.polygon([(fx + 56, fy + 4), (fx + 72, fy + 4), (fx + 68, fy + 22), (fx + 60, fy + 22)], fill=white, outline=DARK)  # the cravat
+    for k in range(5):  # the pearl buttons
+        y = fy + 34 + k * 13
+        s.d.ellipse([fx + 60, y, fx + 68, y + 8], fill=white, outline=DARK)
+    cx, cy = fx + 96, fy + 40
+    s.d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=brass, outline=DARK, width=2)  # the monocle porthole
+    s.d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(120, 180, 200), outline=DARK)
+    s.d.line([(cx - 4, cy + 14), (cx - 16, cy + 40)], fill=brass, width=2)  # its chain
+    bx, by, _, _ = back()
+    for k, (y0, sag) in enumerate(((by + 12, 30), (by + 30, 36), (by + 50, 40))):  # the ropes of pearls
+        for i in range(13):
+            t = i / 12
+            x = bx + 10 + t * 108
+            y = y0 + sag * 4 * t * (1 - t)
+            s.d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=white, outline=(150, 150, 160))
+    s.d.polygon([(bx + 40, by + 100), (bx + 64, by + 84), (bx + 88, by + 100)], fill=shade(navy, 0.7))  # the tail split
+    legs(p, (110, 110, 120), HAND - 8)
+    for slots in (RIGHT, LEFT):  # the silk stripes
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for xx in range(x + 4, x + w, 10):
+                p.d.line([(xx, y), (xx, y + HAND - 8)], fill=(150, 150, 160), width=3)
+    shoes(p, (20, 20, 24), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4396,6 +4727,14 @@ PEOPLE = {
     "Rocco": rocco, "Frank": frank,
     # The Glass Sub (Underwater district chain, 2026-11-27): the sub pilot and Bilgewater Bram
     "Delphine": delphine, "Bram": bram,
+    # The Sheep Show (Farmland district chain, 2026-11-27): the shepherd and Madame Mohair
+    "Hazel": hazel, "Mohair": mohair,
+    # The Monster Truck Rally (Old Quarry district chain, 2026-11-27): the truck driver and Lugnut Lou
+    "Roxie": roxie, "Lugnut": lugnut,
+    # The Ice Rink (Farmland district chain, 2026-11-27): the skate coach and Slush Sullivan
+    "Ingrid": ingrid, "Slush": slush,
+    # The Pearl Farm (Underwater district chain, 2026-11-27): the pearl farmer and Percival Pearl-Eye
+    "Kailani": kailani, "Percival": percival,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4516,7 +4855,11 @@ PREVIEW = {
     "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
     "Lani": (K[4], (25, 20, 20), "Hero"), "Wade": (K[3], (240, 200, 80), "Sharp"),
     "Rocco": (K[3], (30, 25, 20), "Hero"), "Frank": (K[2], (110, 70, 40), "Sharp"),
-    "Delphine": (K[3], (240, 210, 120), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
+    "Delphine": (K[3], (230, 225, 215), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
+    "Hazel": (K[4], (30, 25, 20), "Hero"), "Mohair": (K[2], (240, 220, 170), "Sharp"),
+    "Roxie": (K[2], (200, 60, 40), "Hero"), "Lugnut": (K[3], (30, 25, 20), "Stern"),
+    "Ingrid": (K[1], (240, 220, 170), "Hero"), "Slush": (K[2], (110, 70, 40), "Sharp"),
+    "Kailani": (K[4], (30, 25, 25), "Hero"), "Percival": (K[1], (120, 90, 200), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4531,7 +4874,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

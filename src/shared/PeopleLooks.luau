@@ -94,6 +94,10 @@ PeopleLooks.SPEAKERS = {
 	wade = "Wade",
 	frank = "Frank",
 	bram = "Bram",
+	mohair = "Mohair",
+	lugnut = "Lugnut",
+	slush = "Slush",
+	percival = "Percival",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

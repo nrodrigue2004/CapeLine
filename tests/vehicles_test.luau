@@ -108,7 +108,7 @@ return function(T: any)
 				end
 			end
 		end
-		check(n == 10, "the 10 chains with an escort are all dressed (" .. n .. ")")
+		check(n == 11, "the 11 chains with an escort are all dressed (" .. n .. ")")
 		for chain in SetPieceKit.TRUCKS do
 			local found = false
 			for _, ch in Config.SideQuests.chains do

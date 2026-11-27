@@ -9182,6 +9182,473 @@
     "title": "The Treasure Tinkerer"
   },
   {
+    "bit": 137,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        240,
+        130,
+        180
+      ],
+      [
+        250,
+        240,
+        220
+      ],
+      [
+        255,
+        120,
+        200
+      ]
+    ],
+    "dress": "Mohair",
+    "dressBody": {
+      "eye": [
+        255,
+        120,
+        200
+      ],
+      "metal": [
+        220,
+        170,
+        190
+      ],
+      "suit": [
+        240,
+        130,
+        180
+      ],
+      "trim": [
+        250,
+        240,
+        220
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Mohair",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        11,
+        18,
+        4
+      ],
+      "gender": 2,
+      "hair": 4,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Blonde Curly Celebrity Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Sinister"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Madame Mohair",
+    "person": "Mohair",
+    "rgb": [
+      [
+        30,
+        45,
+        120
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Knitwear Queen"
+  },
+  {
+    "bit": 138,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        30,
+        30,
+        34
+      ],
+      [
+        250,
+        210,
+        40
+      ],
+      [
+        255,
+        200,
+        40
+      ]
+    ],
+    "dress": "Lugnut",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        40
+      ],
+      "metal": [
+        120,
+        120,
+        128
+      ],
+      "suit": [
+        30,
+        30,
+        34
+      ],
+      "trim": [
+        250,
+        210,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Lugnut",
+    "kind": "Captain",
+    "look": {
+      "build": 3,
+      "colors": [
+        1,
+        4,
+        19
+      ],
+      "gender": 1,
+      "hair": 1,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Meanie"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "Lugnut Lou",
+    "person": "Lugnut",
+    "rgb": [
+      [
+        235,
+        60,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        175,
+        180,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The Derby Boss"
+  },
+  {
+    "bit": 139,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        240,
+        120,
+        40
+      ],
+      [
+        210,
+        60,
+        40
+      ],
+      [
+        255,
+        120,
+        40
+      ]
+    ],
+    "dress": "Slush",
+    "dressBody": {
+      "eye": [
+        255,
+        120,
+        40
+      ],
+      "metal": [
+        200,
+        120,
+        60
+      ],
+      "suit": [
+        240,
+        120,
+        40
+      ],
+      "trim": [
+        210,
+        60,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Slush",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        17,
+        2,
+        16
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Hair Base In Brown",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Good Intentioned"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Slush Sullivan",
+    "person": "Slush",
+    "rgb": [
+      [
+        200,
+        160,
+        110
+      ],
+      [
+        160,
+        30,
+        45
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "The Heatwave Man"
+  },
+  {
+    "bit": 140,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        30,
+        30,
+        80
+      ],
+      [
+        240,
+        236,
+        220
+      ],
+      [
+        240,
+        240,
+        255
+      ]
+    ],
+    "dress": "Percival",
+    "dressBody": {
+      "eye": [
+        240,
+        240,
+        255
+      ],
+      "metal": [
+        210,
+        210,
+        220
+      ],
+      "suit": [
+        30,
+        30,
+        80
+      ],
+      "trim": [
+        240,
+        236,
+        220
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Percival",
+    "kind": "Anchor",
+    "look": {
+      "build": 2,
+      "colors": [
+        9,
+        18,
+        4
+      ],
+      "gender": 1,
+      "hair": 18,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Slickfang"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Percival Pearl-Eye",
+    "person": "Percival",
+    "rgb": [
+      [
+        110,
+        210,
+        255
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Pearl Thief"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

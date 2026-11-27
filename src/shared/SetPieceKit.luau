@@ -60,6 +60,7 @@ SetPieceKit.TRUCKS = {
 	FanMail = "FieldTripBus", -- the fan club's bus (a hired school bus, 2026-11-22)
 	CurfewBell = "PartsTruck", -- Lamplighter Ines's lamp oil truck down Lantern Row (2026-11-23)
 	PuppetShow = "ShowVan", -- Otto's puppet show van to the square (2026-11-26)
+	SheepShow = "FarmTruck", -- Hazel's flock trailer to the sheep show (2026-11-27)
 } :: { [string]: string }
 
 -- gap-vehicles (2026-11-19): the Dev panel's "try a kind alone" escort (its test chain is KindTest) drives a real

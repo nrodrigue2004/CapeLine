@@ -111,6 +111,7 @@ local function sendDown(hero: any, extra: { [string]: any }?)
 		left = if d then math.max(0, d.untilT - now) else 0,
 		giveUp = if d and d.giveUpAt then math.max(0, d.giveUpAt - now) else nil,
 		revive = 0,
+		alone = if d and d.alone then true else nil,
 	}
 	if d and d.reviver then
 		local r = d.reviver
@@ -179,6 +180,7 @@ local function down(hero: any, source: any?)
 	local d = downs[hero.id]
 	local near = helpNear(hero, HeroService.position(hero))
 	d.untilT = PvpRules.downEnds(Config, now, now, near, nil)
+	d.alone = not near -- (Lane B, after pass 38) the Downed screen says why the count is short
 	if hero.player then
 		hero.player:SetAttribute("Downed", true)
 		hero.player:SetAttribute("GiveUp", nil) -- a fresh Downed has not given up (the slump pose reads it)
@@ -248,7 +250,12 @@ local function revive(hero: any, helper: any)
 		if renown > 0 then
 			EconomyService.addRenown(helper.player, renown)
 		end
-		Net.fire("Toast", helper.player, { id = "revived", name = hero.name, renown = renown })
+		-- (Lane B, after pass 38) past the Renown cap the toast says so instead of "+0 Renown"
+		Net.fire(
+			"Toast",
+			helper.player,
+			{ id = "revived", name = hero.name, renown = renown, capped = renown <= 0 }
+		)
 	end
 	-- (polish pass 20) a revive counts as Config.Boss.contribution.reviveSupport on the boss's ledger, as the M8 row
 	-- says (it counted the 35% of health the hero stood up with: about 150 at level 5, under one heal tick)
@@ -375,6 +382,7 @@ local function step()
 		if near then
 			d.helpAt = now
 		end
+		d.alone = not near
 		d.untilT = PvpRules.downEnds(Config, d.at, d.helpAt, near, d.reviver and d.reviver.doneAt)
 		if d.giveUpAt and now >= d.giveUpAt then
 			defeat(hero, true)

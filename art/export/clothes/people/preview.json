@@ -1924,9 +1924,9 @@
     130
    ],
    "hair": [
-    240,
-    210,
-    120
+    230,
+    225,
+    215
    ],
    "face": "faces/Face_Hero"
   },
@@ -1943,6 +1943,118 @@
     40
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Hazel",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    30,
+    25,
+    20
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Mohair",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    240,
+    220,
+    170
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Roxie",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    200,
+    60,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Lugnut",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    25,
+    20
+   ],
+   "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Ingrid",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    220,
+    170
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Slush",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Kailani",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Percival",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    120,
+    90,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

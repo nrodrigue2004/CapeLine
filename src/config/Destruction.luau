@@ -109,6 +109,9 @@ return {
 		-- its roof plus above) is not mended until they are out: the repair put the solid body back round them
 		-- (BuildingState.stepDrones, inBox)
 		clear = { pad = 1.5, above = 2 },
+		-- (Lane B, after polish pass 37) a hero the drones wait on hears it at most once in this many seconds (Toast
+		-- droneWait: "Repair drones are waiting: step out of the wreck")
+		waitNote = 60,
 		-- (polish pass 37) a badly wrecked district calls in more crews: one more drone for every `per` wrecked buildings
 		-- in it, at most `max` more (BuildingState.stepDrones). The quiet wait (damagedAfter, collapsedAfter) is
 		-- unchanged, so a wreck still stands at least 3 to 4 minutes. NATE TO TUNE
