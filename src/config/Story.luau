@@ -8061,6 +8061,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Carousel: Silas Sterling (the park's district chain, 2026-11-27)
+			sterling = {
+				name = "SILAS STERLING",
+				color = { 196, 150, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 80, 50, 30 },
+					skin = { 241, 194, 160 },
+					hair = { 120, 75, 45 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9829,6 +9843,7 @@ return {
 			["Pearl Keeper"] = 82, -- side quest chain: The Pearl Farm (Underwater, 2026-11-27)
 			["Pony Pal"] = 83, -- side quest chain: The Pony Rescue (Farmland, 2026-11-27)
 			["Cliff Climber"] = 84, -- side quest chain: The Climbing Club (Old Quarry, 2026-11-27)
+			["Carousel Keeper"] = 85, -- side quest chain: The Carousel (the park, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

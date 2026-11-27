@@ -4794,6 +4794,79 @@ def gorman():
     return s.im, p.im
 
 
+def lottie():
+    """Lottie the carousel keeper (The Carousel, the park's first chain, 2026-11-27): a cream blouse under a
+    red-and-white striped waistcoat with gold buttons, a gold carousel-horse badge, a ring of brass keys on the
+    hip, a painted carousel horse on the back, navy trousers and red buckled shoes."""
+    s, p = T(), T()
+    cream, red, white, navy = (248, 238, 216), (210, 40, 50), (248, 244, 236), (40, 50, 100)
+    top(s, cream)
+    fx, fy, _, _ = front()
+    for k in range(0, 128, 16):  # the striped waistcoat (front, sides and back), open at the neck
+        for side in SIDES4:
+            x, y, w, _ = TORSO[side]
+            if k < w:
+                s.d.rectangle([x + k, y + 14, x + min(k + 7, w - 1), y + UT_PX - 1], fill=red)
+                s.d.rectangle([x + k + 8, y + 14, x + min(k + 15, w - 1), y + UT_PX - 1], fill=white)
+    s.d.polygon([(fx + 44, fy + 14), (fx + 84, fy + 14), (fx + 64, fy + 46)], fill=cream)  # the neck's V
+    buttons(s, fx + 64, fy + 56, 4, 14)
+    cx, cy = fx + 96, fy + 34  # the badge: a gold horse on a pole
+    s.d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=GOLD, outline=DARK, width=2)
+    s.d.line([(cx, cy - 12), (cx, cy + 12)], fill=DARK, width=2)
+    s.d.polygon([(cx - 8, cy - 2), (cx + 6, cy - 6), (cx + 9, cy + 2), (cx - 6, cy + 5)], fill=white, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56  # the painted horse on the back, on its striped pole
+    s.d.rectangle([cx - 3, by + 16, cx + 3, by + 104], fill=GOLD, outline=DARK)
+    s.d.ellipse([cx - 30, cy - 12, cx + 22, cy + 14], fill=white, outline=DARK, width=2)  # the body
+    s.d.polygon([(cx + 14, cy - 8), (cx + 34, cy - 30), (cx + 42, cy - 22), (cx + 26, cy + 2)], fill=white, outline=DARK)  # neck
+    s.d.polygon([(cx + 18, cy - 20), (cx + 30, cy - 36), (cx + 36, cy - 30)], fill=red)  # the mane
+    s.d.line([(cx - 20, cy + 10), (cx - 30, cy + 34)], fill=DARK, width=4)  # legs
+    s.d.line([(cx + 10, cy + 10), (cx + 18, cy + 34)], fill=DARK, width=4)
+    s.d.rectangle([cx - 10, cy - 10, cx + 4, cy + 2], fill=red, outline=DARK)  # the saddle
+    legs(p, navy, HAND - 8)
+    belt(p, (90, 60, 40), GOLD, h=8)
+    pfx, pfy, _, _ = TORSO["F"]
+    for k in range(3):  # the key ring on the hip
+        p.d.line([(pfx + 92 + k * 5, pfy + UT_PX + 12), (pfx + 90 + k * 6, pfy + UT_PX + 30)], fill=GOLD, width=3)
+    p.d.ellipse([pfx + 86, pfy + UT_PX + 6, pfx + 104, pfy + UT_PX + 18], outline=GOLD, width=3)
+    shoes(p, red, HAND - 8, sole=(90, 20, 30))
+    return s.im, p.im
+
+
+def sterling():
+    """Silas Sterling (The Carousel's finale, 2026-11-27): the auctioneer's mustard-check three-piece suit, a
+    brown waistcoat with a gold pocket-watch chain, a red bow tie, a LOT tag pinned on the lapel, a big gold gavel
+    on the back, check trousers and spats over brown shoes."""
+    s, p = T(), T()
+    mustard, brown, red = (196, 150, 60), (100, 64, 36), (190, 30, 40)
+    top(s, mustard)
+    overlay(s, plaid_img(mustard, shade(mustard, 0.62), (240, 214, 150)), 0.7)
+    fx, fy, _, _ = front()
+    lapels(s, shade(mustard, 0.8), 40, 34, brown)
+    s.d.polygon([(fx + 52, fy), (fx + 76, fy), (fx + 64, fy + 14)], fill=(245, 240, 228))  # the shirt collar
+    tie(s, red, bow=True)
+    buttons(s, fx + 64, fy + 48, 3, 14, c=GOLD, r=3)
+    s.d.arc([fx + 66, fy + 52, fx + 104, fy + 84], 200, 340, fill=GOLD, width=2)  # the watch chain
+    s.d.ellipse([fx + 98, fy + 66, fx + 112, fy + 80], fill=GOLD, outline=DARK, width=2)  # the watch
+    tx, ty = fx + 30, fy + 22  # the LOT tag on its string
+    s.d.line([(tx + 8, ty - 6), (tx + 10, ty)], fill=DARK, width=1)
+    s.d.polygon([(tx, ty), (tx + 22, ty), (tx + 22, ty + 14), (tx, ty + 14)], fill=(245, 240, 228), outline=DARK)
+    s.d.line([(tx + 4, ty + 7), (tx + 18, ty + 7)], fill=red, width=3)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the gold gavel
+    s.d.polygon([(cx - 6, cy - 4), (cx + 34, cy + 34), (cx + 26, cy + 42), (cx - 14, cy + 4)], fill=GOLD, outline=DARK, width=2)
+    s.d.rounded_rectangle([cx - 34, cy - 30, cx + 6, cy - 2], 6, fill=GOLD, outline=DARK, width=2)
+    s.d.line([(cx - 34, cy - 16), (cx + 6, cy - 16)], fill=shade(GOLD, 0.7), width=2)
+    legs(p, mustard, HAND - 8)
+    overlay(p, plaid_img(mustard, shade(mustard, 0.62), (240, 214, 150)), 0.7)
+    shoes(p, brown, HAND - 8, sole=(50, 30, 20))
+    for slots in (RIGHT, LEFT):  # the spats
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            p.d.rectangle([x, y + HAND - 14, x + w - 1, y + HAND - 7], fill=(236, 232, 222))
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4901,6 +4974,8 @@ PEOPLE = {
     "Daisy": daisy, "Bixby": bixby,
     # The Climbing Club (Old Quarry district chain, 2026-11-27): Petra the climbing coach and Granite Gorman
     "Petra": petra, "Gorman": gorman,
+    # The Carousel (the park's first chain, 2026-11-27): Lottie the carousel keeper and Silas Sterling
+    "Lottie": lottie, "Sterling": sterling,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -5028,6 +5103,7 @@ PREVIEW = {
     "Kailani": (K[4], (30, 25, 25), "Hero"), "Percival": (K[1], (120, 90, 200), "Sharp"),
     "Daisy": (K[2], (160, 60, 40), "Hero"), "Bixby": (K[3], (110, 70, 40), "Sharp"),
     "Petra": (K[3], (30, 25, 25), "Hero"), "Gorman": (K[1], (30, 25, 25), "Sharp"),
+    "Lottie": (K[5], (24, 24, 28), "Hero"), "Sterling": (K[2], (60, 40, 28), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -5042,7 +5118,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

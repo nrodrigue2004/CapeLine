@@ -139,6 +139,7 @@ type Group = {
 	level: number,
 	test: number?, -- Dev: a kind test (Config.SideQuests.devKinds index); nothing is saved
 	deep: boolean, -- its home is under the sea (a deep site): goals go in the open water round it
+	park: boolean, -- its home is in the city park (a park site, 2026-11-27): goals go on the park's paths
 	finished: boolean,
 }
 
@@ -457,9 +458,98 @@ local function deepSpot(at: Vector3, range: { number }): Vector3
 	return if p then Vector3.new(p[1], p[2], p[3]) else at
 end
 
--- A goal's spot: in the open water round a deep group's home, else on a street
+-- The park's paths (2026-11-27, the park chains): every point of its jog and walk routes (ParkBuilder's park,
+-- Shared.ParkLayout), found once the park is built
+local parkPts: { { number } }? = nil
+local function parkPoints(): { { number } }
+	if parkPts then
+		return parkPts
+	end
+	local park = (require(script.Parent.ParkBuilder) :: any).park
+	if not park then
+		return {}
+	end
+	local out = {}
+	for _, r in park.routes do
+		for _, q in r.pts do
+			table.insert(out, { q[1], q[2] })
+		end
+	end
+	parkPts = out
+	return out
+end
+
+-- A goal's spot on the park's paths round a park group's home (else on a street)
+local function parkSpot(at: Vector3, range: { number }): Vector3
+	local pick = {}
+	for _, q in parkPoints() do
+		local d = math.sqrt((q[1] - at.X) ^ 2 + (q[2] - at.Z) ^ 2)
+		if d >= range[1] and d <= range[2] and SideQuestSites.inPark(Config, q[1], q[2], 12) then
+			table.insert(pick, q)
+		end
+	end
+	if #pick == 0 then
+		return streetSpot(at, range)
+	end
+	local q = pick[rng:int(1, #pick)]
+	return Vector3.new(q[1], CityBuilder.heightAt(q[1], q[2]) or gy(), q[2])
+end
+
+-- A run of n points `gap` studs apart along the park's paths from the path point nearest `at` (a park race's rings
+-- or a park chase's legs, `lift` over the ground), or nil when the park has no path near
+local function parkPath(at: Vector3, n: number, gap: number, lift: number): { { number } }?
+	local park = (require(script.Parent.ParkBuilder) :: any).park
+	if not park then
+		return nil
+	end
+	local best, bi, bd = nil, 0, 160
+	for _, r in park.routes do
+		for i, q in r.pts do
+			local d = math.sqrt((q[1] - at.X) ^ 2 + (q[2] - at.Z) ^ 2)
+			if d < bd then
+				best, bi, bd = r, i, d
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	local pts = best.pts
+	local dir = if rng:chance(0.5) then 1 else -1
+	local out = {}
+	local i, run = bi, 0
+	local last = pts[bi]
+	for _ = 1, #pts * 2 do
+		local ni = i + dir
+		if ni < 1 or ni > #pts then
+			if not best.loop then
+				dir = -dir -- the end of an open path: back the other way
+				ni = i + dir
+			else
+				ni = if ni < 1 then #pts else 1
+			end
+		end
+		local q = pts[ni]
+		run += math.sqrt((q[1] - last[1]) ^ 2 + (q[2] - last[2]) ^ 2)
+		last, i = q, ni
+		if run >= gap then
+			run = 0
+			table.insert(out, { q[1], (CityBuilder.heightAt(q[1], q[2]) or gy()) + lift, q[2] })
+			if #out >= n then
+				return out
+			end
+		end
+	end
+	return if #out >= 2 then out else nil
+end
+
+-- A goal's spot: in the open water round a deep group's home, on the park's paths round a park group's, else on a
+-- street
 local function spotFor(g: Group, at: Vector3, range: { number }): Vector3
-	return if g.deep then deepSpot(at, range) else streetSpot(at, range)
+	if g.deep then
+		return deepSpot(at, range)
+	end
+	return if g.park then parkSpot(at, range) else streetSpot(at, range)
 end
 
 -- A goal's building under its roof spot is held whole while the goal stands (2026-11-18: nothing a side quest
@@ -751,6 +841,8 @@ local function build(g: Group, key: string, st: any): Goal
 	elseif k == "race" then
 		local rings = {}
 		local roofs = st.course and courseRoofs(st.course)
+		-- (2026-11-27) a park race runs along the park's paths, low over them
+		local paths = g.park and not roofs and parkPath(home, st.checkpoints, st.gap or 60, SQ.raceLift)
 		local swim = g.deep
 			and SideQuestSites.deepPath(
 				Config,
@@ -777,6 +869,16 @@ local function build(g: Group, key: string, st: any): Goal
 				local p = Vector3.new(b.x, b.top + up, b.z)
 				table.insert(rings, p)
 				local col = if i == #roofs then Color3.fromRGB(255, 215, 80) else Color3.fromRGB(255, 90, 70)
+				table.insert(goal.things, SiteKit.ring(p, 10, col))
+			end
+			setNeed(g, goal, #rings)
+		elseif paths then
+			for i, q in paths do
+				local p = Vector3.new(q[1], q[2], q[3])
+				table.insert(rings, p)
+				local col = if i == #paths
+					then Color3.fromRGB(255, 215, 80)
+					else Color3.fromRGB(120, 220, 110)
 				table.insert(goal.things, SiteKit.ring(p, 10, col))
 			end
 			setNeed(g, goal, #rings)
@@ -856,6 +958,12 @@ local function build(g: Group, key: string, st: any): Goal
 		local path = SideQuestSites.deepPath(Config, home.X, home.Z, st.hops, 45, SQ.deep.lift, rnd)
 			or { { home.X, home.Y + 6, home.Z }, { home.X + 30, home.Y + 6, home.Z } }
 		goal.chase = { id = nil, path = path, up = 0, leg = 1, at = 0, speed = st.speed }
+		runner(g, goal)
+	elseif k == "chase" and g.park then
+		-- (2026-11-27) a park chase runs down the park's paths
+		local path = parkPath(home, st.hops, 45, 0)
+			or IncidentSpots.streetPath(Config, CityBuilder.world, home.X, home.Z, st.hops, 45, rng)
+		goal.chase = { id = nil, path = path, up = 2, leg = 1, at = 0, speed = st.speed }
 		runner(g, goal)
 	elseif k == "chase" then
 		local spot = IncidentSpots.find(
@@ -1147,6 +1255,7 @@ local function newGroup(chain: any, idx: number, hero: any, test: number?): Grou
 		level = hero.level,
 		test = test,
 		deep = DeepLayout.underwater(Config, home.X, home.Y, home.Z),
+		park = SideQuestSites.inPark(Config, home.X, home.Z, 20),
 		finished = false,
 	}
 	groups[g] = true

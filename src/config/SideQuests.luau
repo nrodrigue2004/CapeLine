@@ -59,6 +59,7 @@ return {
 		"OldQuarry",
 		"Underwater",
 		"RadioHill", -- the hand-placed hill west of the city (the origin lines, Starblood Calling)
+		"Park", -- the city park between Downtown and Uptown (Config.Park; the park chains, 2026-11-27)
 	},
 	sides = { "hero", "villain" },
 	-- The free event chains (layer "event", missions lane 2026-11-23, EL 873): a chain with `event = { path }` opens
@@ -1031,6 +1032,15 @@ return {
 			quarry = "floor",
 			spot = { -80, 80 }, -- the south-west floor under the cut face, clear of the walls and the other sites
 			clear = 10,
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's first chain): Lottie's carousel in the city park, on the
+		-- paved round south of the carousel, where the path from the south-west gate comes in. A park spot is read
+		-- from the hand-placed park (Config.Park.places), so it never moves with the weekly seed.
+		ZoneZwzCarousel = {
+			name = "LOTTIE'S CAROUSEL",
+			district = "Park",
+			park = "Carousel",
+			spot = { 0, 22 }, -- on the paved round (r 26), outside the carousel's roof (r 17.5)
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -3012,6 +3022,42 @@ return {
 					visage = "Slickfang", -- Roblox catalog face
 					beard = "Short Goatee", -- a Roblox catalog beard
 					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Carousel's finale (Lane B, 2026-11-27): Silas Sterling, the auctioneer, in a mustard-check three-piece
+		-- suit with a red bow tie, a gold pocket watch, a LOT tag on his lapel and a big gold gavel on his back. Over
+		-- the Captain's frame (he gives the orders), on the Sound path (an auctioneer's voice: "going, going, gone").
+		Sterling = {
+			name = "Silas Sterling",
+			title = "The Auctioneer",
+			creature = false,
+			robot = true,
+			path = "Sound",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 180, 150, 90 },
+				eye = { 255, 200, 90 },
+				suit = { 196, 150, 60 },
+				trim = { 190, 30, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 4, 16, 1 }, -- gold, brown, red
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Take Over the World", -- Roblox catalog face (the dealer's smirk)
+					beard = "Villain Moustache", -- a Roblox catalog moustache
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5727,6 +5773,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Happy Wink", -- Roblox catalog face
 					hair = "Blonde Action Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Lottie = {
+			name = "LOTTIE OF THE CAROUSEL",
+			anchor = "site",
+			site = "ZoneZwzCarousel",
+			color = { 210, 40, 50 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The carousel needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 120, 30, 40 },
+				skin = { 160, 105, 70 },
+				hair = { 24, 24, 28 },
+				shape = "long",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 5,
+				hair = 1, -- black
+				colors = { 1, 18, 11 }, -- red, white, navy
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Angelic", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -21222,6 +21303,230 @@ return {
 							who = "gorman",
 							hero = "This rock is MY gym's competition, hero! Time you took a fall!",
 							villain = "My cash, my list, my gyms! You'll pay for every cent, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's first chain): The Carousel. Lottie keeps the park's old
+		-- carousel turning, and every child in the city has ridden its hand-carved horses. This week robots pry the
+		-- horses off their poles one by one and run off with them. The twist lands at step 4: it is Silas Sterling,
+		-- the city's grand auctioneer, stealing the horses to sell to rich collectors as antiques. The Vigil save the
+		-- horses and the carousel; the Dread Syndicate rob his auction vault and sell his buyers' list. Both face
+		-- Silas Sterling by the carousel.
+		{
+			id = "Carousel",
+			bit = 75,
+			name = "The Carousel",
+			layer = "district",
+			district = "Park",
+			giver = "Lottie",
+			site = "ZoneZwzCarousel",
+			unlock = { story = 3, level = 8 }, -- after Act 1's third mission
+			villain = { name = "SILAS STERLING", title = "THE AUCTIONEER" },
+			reward = { share = 3, title = "Carousel Keeper" },
+			blurb = {
+				hero = "Robots are stealing the park carousel's carved horses, one by one.",
+				villain = "Someone is stealing carousel horses to sell. His vault must be full.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots are prying my horses off their poles! Every kid in the city rode them. Help?",
+					villain = "Someone's paying robots to steal my horses. Paying a lot. Want to know who?",
+				},
+				resume = {
+					hero = "The robots are back at the carousel. Let's go.",
+					villain = "His robots are back at the carousel. Let's go.",
+				},
+				done = {
+					hero = "Every horse home and the music playing again! Ride free anytime, hero.",
+					villain = "His vault is empty and his buyers are scattered. Now leave my horses be.",
+				},
+			},
+			steps = {
+				-- 1. Lottie at the carousel
+				{
+					hero = { kind = "talk", text = "Meet Lottie at the park's carousel" },
+					villain = { kind = "talk", text = "Get Lottie's tip at the park's carousel" },
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "Lottie",
+							hero = "Three horses gone since Monday, and the robots came back for more this morning!",
+							villain = "Somebody pays robots to steal old wooden horses. That's a buyer with deep pockets.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the carousel right now! Scrap them before they pry another horse loose!",
+							villain = "Their robots dropped three brass poles by the paths. Grab them, they're worth a bundle!",
+						},
+					},
+				},
+				-- 2. The robots / the brass poles
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots prying the horses loose",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped brass poles",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							text = "Lot seven, the painted grey! Pry it loose and mind the gold leaf!",
+						},
+					},
+				},
+				-- 3. The horse thief / the courier
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the robot running off with a horse",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the buyers' list",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "Lottie",
+							hero = "That one has Bluebell, the oldest horse of all! It's running for the lake path!",
+							villain = "That bot's carrying a list of buyers. Catch it and see who's selling!",
+						},
+					},
+				},
+				-- 4. The twist: Silas Sterling
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with auction tags",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyers' list to a rival dealer",
+					},
+					at = "ZoneZwzCarousel",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Sterling Auction House tags on every robot! Silas Sterling is stealing the horses!",
+							villain = "The rival knows that list: Silas Sterling's! He's selling the horses as antiques!",
+						},
+						{
+							who = "Lottie",
+							hero = "Sterling! He said horses this old belong in glass cases, not under children. Never!",
+							villain = "Sterling! Then his auction vault is full of stolen treasures. Help yourself.",
+						},
+					},
+				},
+				-- 5. Bolt the horses back / hold the carousel
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the carousel while Lottie bolts the horses back on",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the carousel while your crew hits his vault",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							hero = "Bolting them back on? Going, going... not gone! Robots, pry them off again!",
+							villain = "My vault! My catalogue! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The stolen horses / the cash bags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen horses",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three bags of auction money",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's hidden the stolen horses in crates by the paths! Scrap the guards and bring them home!",
+							villain = "Three bags of auction money, every sale this month. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The ranger / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the park ranger",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones down the park paths",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The ranger closed his auction house. But Silas Sterling has come to the carousel himself.",
+							villain = "You got away clean. Silas Sterling has come to the carousel himself, and he wants his money.",
+						},
+					},
+				},
+				-- 8. The finale: Silas Sterling at the carousel
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Sterling",
+						hpMult = 12,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Silas Sterling and save the carousel",
+						villainText = "Topple Silas Sterling and keep his money",
+					},
+					villain = "same",
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							hero = "Every fine thing has a price, hero, and yours is going under the hammer!",
+							villain = "My money, my list, my buyers! Going, going... you're gone, thief!",
 						},
 					},
 				},

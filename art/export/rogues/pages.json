@@ -9890,6 +9890,126 @@
     "title": "The Gym Tycoon"
   },
   {
+    "bit": 143,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        196,
+        150,
+        60
+      ],
+      [
+        190,
+        30,
+        40
+      ],
+      [
+        255,
+        200,
+        90
+      ]
+    ],
+    "dress": "Sterling",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        90
+      ],
+      "metal": [
+        180,
+        150,
+        90
+      ],
+      "suit": [
+        196,
+        150,
+        60
+      ],
+      "trim": [
+        190,
+        30,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Sterling",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        4,
+        16,
+        1
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Villain Moustache",
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Take Over the World"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Silas Sterling",
+    "person": "Sterling",
+    "rgb": [
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        120,
+        75,
+        45
+      ],
+      [
+        235,
+        60,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Auctioneer"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

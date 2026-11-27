@@ -100,6 +100,7 @@ PeopleLooks.SPEAKERS = {
 	percival = "Percival",
 	bixby = "Bixby",
 	gorman = "Gorman",
+	sterling = "Sterling",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)

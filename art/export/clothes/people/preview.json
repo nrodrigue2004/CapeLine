@@ -2111,6 +2111,34 @@
     25
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Lottie",
+   "skin": [
+    160,
+    105,
+    70
+   ],
+   "hair": [
+    24,
+    24,
+    28
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Sterling",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    60,
+    40,
+    28
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
