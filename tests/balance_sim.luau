@@ -1034,11 +1034,14 @@ end
 
 -- One skill's defence over a minute: { hp (shields and heals in max-health shares), cut (damage-taken share removed,
 -- uptime-weighted) }
-function Sim.defence(Config: any, hero: any, eff: any): (number, number)
+-- (polish pass 46) `window`: the seconds the fight lasts (default a minute; a squad's few seconds count each skill
+-- about once)
+function Sim.defence(Config: any, hero: any, eff: any, window: number?): (number, number)
+	local W = window or 60
 	local cd = Formulas.cooldown(Config, eff.cd, hero.focus, hero.classId)
-	local uses = (60 / cd + 1) * (1 + (if eff.recast then 1 else 0) + (eff.recasts or 0))
+	local uses = (W / cd + 1) * (1 + (if eff.recast then 1 else 0) + (eff.recasts or 0))
 	local dur = eff.duration or 0
-	local up = math.min(1, dur * uses / 60)
+	local up = math.min(1, dur * uses / W)
 	local hp, cut = 0, 0
 	local evade = 0
 	local b = eff.buff
@@ -1053,19 +1056,19 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 	elseif b == "regen" then
 		hp += (eff.value or 0) * dur * uses
 	elseif b == "parry" then
-		cut += math.min(1, (eff.duration or 1) * uses / 60)
+		cut += math.min(1, (eff.duration or 1) * uses / W)
 	elseif b == "harvest" then
 		hp += (eff.value or 0) * math.min(eff.harvestMax or 5, 3) * uses
 	elseif b == "kinetic" then
 		-- (the sink's resist is in its extra)
 		cut += 0
 	elseif b == "guise" then
-		cut += math.min(1, dur * uses / 60) * 0.5 -- robots take the hero for one of theirs
+		cut += math.min(1, dur * uses / W) * 0.5 -- robots take the hero for one of theirs
 	end
 	if eff.extra then
 		for _, x in eff.extra do
 			local xd = eff.formDur or dur
-			local xup = math.min(1, xd * uses / 60)
+			local xup = math.min(1, xd * uses / W)
 			if x[1] == "mitigation" or x[1] == "evade" then
 				cut += x[2] * xup
 			elseif x[1] == "resist" then
@@ -1106,10 +1109,10 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 	-- out of sight: stealth and decoys (robots look again soon, and shots in flight still land), at most `EVADE`
 	if eff.selfBuff == "resist" or eff.selfBuff == "hidden" then
 		local sv = if eff.selfBuff == "resist" then math.min(1, eff.selfValue or 1) else 0.7
-		evade += sv * math.min(1, (eff.selfDur or 0.5) * uses / 60)
+		evade += sv * math.min(1, (eff.selfDur or 0.5) * uses / W)
 	end
 	if eff.decoy then
-		evade += 0.5 * math.min(1, eff.decoy * uses / 60)
+		evade += 0.5 * math.min(1, eff.decoy * uses / W)
 	end
 	cut += math.min(Sim.EVADE, evade)
 	-- stuns, roots and freezes on what attacks the hero (half: bosses resist and robots far away still shoot)
@@ -1130,14 +1133,14 @@ function Sim.defence(Config: any, hero: any, eff: any): (number, number)
 		end
 	end
 	if stop > 0 and (eff.coeff or 0) >= 0 then
-		cut += math.min(0.3, stop * uses / 60 * 0.5)
+		cut += math.min(0.3, stop * uses / W * 0.5)
 	end
 	return hp, cut
 end
 
 -- Effective health (in the hero's max health) over a minute of incoming damage with the loadout that keeps the
 -- hero up longest; (ehp in hit points, the loadout)
-function Sim.survival(Config: any, hero: any): (number, { string })
+function Sim.survival(Config: any, hero: any, window: number?): (number, { string })
 	local passive = hero.class.passive
 	local base = 1
 	if passive.id == "StandFirm" then
@@ -1148,9 +1151,9 @@ function Sim.survival(Config: any, hero: any): (number, { string })
 	for _, r in skills do
 		local eff = effOf(Config, hero, r, if hero.skillRank >= 3 and r.mods then 1 else nil)
 		local eff2 = if hero.skillRank >= 3 and r.mods then effOf(Config, hero, r, 2) else nil
-		local hp, cut = Sim.defence(Config, hero, eff)
+		local hp, cut = Sim.defence(Config, hero, eff, window)
 		if eff2 then
-			local hp2, cut2 = Sim.defence(Config, hero, eff2)
+			local hp2, cut2 = Sim.defence(Config, hero, eff2, window)
 			if hp2 + cut2 * 2 > hp + cut * 2 then
 				hp, cut = hp2, cut2
 			end
@@ -1158,7 +1161,10 @@ function Sim.survival(Config: any, hero: any): (number, { string })
 		-- the Shapeshifter's Adapt after a change of form
 		if passive.id == "Adapt" and (eff.form or eff.adapt or eff.guise or eff.skin) then
 			local cd = Formulas.cooldown(Config, eff.cd, hero.focus, hero.classId)
-			cut += passive.mitigation * math.min(1, passive.duration * (60 / cd + 1) / 60)
+			cut += passive.mitigation * math.min(
+				1,
+				passive.duration * ((window or 60) / cd + 1) / (window or 60)
+			)
 		end
 		table.insert(scored, { row = r, hp = hp, cut = cut })
 	end
@@ -1176,7 +1182,7 @@ function Sim.survival(Config: any, hero: any): (number, { string })
 		if pts <= Config.Abilities.loadoutCap then
 			local sup = superOf(Config, hero, false)
 			if sup then
-				local shp, scut = Sim.defence(Config, hero, sup.eff)
+				local shp, scut = Sim.defence(Config, hero, sup.eff, window)
 				hp += shp
 				keep *= 1 - math.min(0.9, scut)
 			end

@@ -36,6 +36,8 @@ local nameLabel: TextLabel
 local phaseLabel: TextLabel
 local shownPhase = 0
 local carded = false
+local cap: UISizeConstraint
+local wasOn = false
 
 -- The bar's fill for a health fraction: full at full health, empty at the face crack
 function FakeBossHud.fillOf(frac: number): number
@@ -59,7 +61,7 @@ local function build()
 		round = false,
 		ink = true,
 	})
-	local cap = Instance.new("UISizeConstraint")
+	cap = Instance.new("UISizeConstraint")
 	cap.MinSize = Vector2.new(240, 20)
 	cap.MaxSize = Vector2.new(560, 20)
 	cap.Parent = bar
@@ -112,6 +114,33 @@ local function build()
 	phaseLabel.Parent = bar
 end
 
+-- (Lane C, 2026-11-27) on touch the bar takes the world boss bar's spot (TouchLayout.hud's boss box: the top of the
+-- tracker's column; Kit.setHudOpts fakeBoss while it shows); centred at the top it sat over a phone's status card
+local function place()
+	local box = Kit.hudBoxes().boss
+	if box and Kit.hudOptions().touch ~= false then
+		local nameH = 26 -- the name and pips over the bar
+		local h = math.clamp(box.h - nameH - 4, 20, 28)
+		cap.MinSize = Vector2.new(math.min(240, box.w), h)
+		cap.MaxSize = Vector2.new(560, h)
+		bar.AnchorPoint = Vector2.zero
+		bar.Position = UDim2.fromOffset(box.x, box.y + nameH)
+		bar.Size = UDim2.fromOffset(box.w, h)
+		nameLabel.Text = O.fight.fake:upper() -- the title would shrink the name on a ~200 px bar
+		nameLabel.Size = UDim2.new(0.6, 0, 0, 24)
+		phaseLabel.Size = UDim2.new(0.4, 0, 0, 24)
+	else
+		cap.MinSize = Vector2.new(240, 20)
+		cap.MaxSize = Vector2.new(560, 20)
+		bar.AnchorPoint = Vector2.new(0.5, 0)
+		bar.Position = UDim2.new(0.5, 0, 0, 58)
+		bar.Size = UDim2.new(0.46, 0, 0, 20)
+		nameLabel.Text = O.fight.fake:upper() .. "  /  " .. fakeTitle()
+		nameLabel.Size = UDim2.new(0.75, 0, 0, 24)
+		phaseLabel.Size = UDim2.new(0.25, 0, 0, 24)
+	end
+end
+
 local function pips(phase: number): string
 	local n = #K.phases + 1
 	return string.rep("● ", phase) .. string.rep("○ ", math.max(0, n - phase))
@@ -121,6 +150,11 @@ local function frame()
 	local o = StoryClient.opening
 	local on = StoryClient.openingStep() == "fight" and type(o.fake) == "number"
 	gui.Enabled = on
+	if on ~= wasOn then
+		wasOn = on
+		Kit.setHudOpts({ fakeBoss = on }) -- the tracker steps down under the bar on a phone (its LayoutChanged places it)
+		place()
+	end
 	if not on then
 		shownPhase, carded = 0, false
 		return
@@ -158,6 +192,8 @@ end
 
 function FakeBossHud.init()
 	build()
+	place()
+	Kit.LayoutChanged:Connect(place)
 	RunService.RenderStepped:Connect(FrameProf.wrap("FakeBossHud", frame))
 end
 

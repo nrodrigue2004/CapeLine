@@ -67,6 +67,11 @@ return {
 	schedule = {
 		every = { 1200, 1800 },
 		firstClamp = 360, -- spec: a new account's first boss within 6 minutes of them joining
+		-- (polish pass 45) the boss that promise brings fights within this many studs of the Downtown plaza (the beacon):
+		-- the next in `order` when it does, else the first one after it that does, its turn kept (BossMath.firstNear).
+		-- Rustjaw 100, the Storm Colossus 60, Doctor Drizzle 810, the Swarm Queen 1,130; the Old Quarry's two 1,650 and
+		-- the Leviathan 3,280 never come first. Chosen only before the 60 s banner. NATE TO TUNE
+		firstNear = 1200,
 		firstAfterBoot = 600, -- a fresh server's first boss (unless a new player clamps it sooner)
 		banner = 60,
 		prepWindow = 300,

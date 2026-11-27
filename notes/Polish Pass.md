@@ -3050,3 +3050,265 @@ at every level (before, levels 1 to 6 got up to 3.3x their number): check them (
 TUNE (a), PassHud's step and done numbers would read from the level.
 
 For Lane C: none in their areas.
+
+## Forty-fifth pass (2026-11-27)
+
+Why: the first hour of play as a brand-new hero, from the combat and rules side, after all the balance passes (nate's
+pillars: the first 30 seconds fun with no tutorial, the first 30 minutes and retention on top, power fantasy, impact and
+weight): the prologue's fight and the starter kits, the first street robots, the first incident and contract, level
+gates and zone floors, the first unlock, rank and drop, the first Downed, the first world boss, the first Awakening,
+moving at level 1, and griefing of new heroes. No new feature, no save change (ProfileSchema untouched). New: a small
+pure sim in `tests/polish_pass45_test.luau` (#0; `FIRST_HOUR_REPORT=1` prints the tables) on the real rules: first30_sim's
+Sim.dps on each path's two starter skills with no gear, Formulas' robot health and damage with pass 27's 30 s EnemySim
+walk, first30_sim's incident model, BossMath's promise, hits and tiers, IncidentSpots on the real map (seed 202647),
+the nemesis's ambush, MoveRanks and PvpRules. Studio checks 4200-4212.
+
+The starter kits with no gear (damage a second on one robot / a crowd; the prologue's Skylance cracks at half of 2,070;
+seconds to beat one robot; seconds of fighting Skylance alone to a first Awakening; checked and kept):
+
+| Path (archetype) | L1 one / crowd | Skylance | Burglar / Brute / Crane Trooper | L5 Skylance | Awakening |
+|---|---|---|---|---|---|
+| Blade (Rogue, the strongest) | 133 / 817 | 7.8 s | 1.1 / 4.5 / 0.8 s | 5.8 s | 31 s |
+| Volt (Elemental) | 120 / 343 | 8.6 s | 1.2 / 5.0 / 0.8 s | 6.4 s | 30 s |
+| Morph (Shapeshifter) | 105 / 589 | 9.8 s | 1.4 / 5.7 / 1.0 s | 7.3 s | 38 s |
+| Titan (Powerhouse) | 104 / 569 | 9.9 s | 1.4 / 5.8 / 1.0 s | 7.4 s | 33 s |
+| Gunslinger (Rogue) | 80 / 204 | 12.9 s | 1.9 / 7.5 / 1.2 s | 9.6 s | 29 s |
+| Time (Mystic) | 72 / 121 | 14.4 s | 2.1 / 8.3 / 1.4 s | 10.7 s | 34 s |
+| Reality (Mystic, the weakest) | 56 / 113 | 18.6 s | 2.7 / 10.8 / 1.8 s | 13.9 s | 34 s |
+
+By archetype at level 1: Elemental 88-128 a second (median 105), Rogue 80-133 (107), Powerhouse 91-104 (95), Shapeshifter
+84-105 (95), Mystic 56-96 (80). Every one of the 28 kits cracks Skylance inside a quarter of the fight's 100 s stuck timer
+and beats a Burglar Bot in 3 s or less; a crowd is never worse than one robot. The prologue's three script moves (pass
+33's table never read them: they sit under `opening.boss.attacks` with no `shape`) against the phone rule: the dash 0.35
+s to spare (0.10 at phase 3's 0.75 s), the spear rain 0.50, the cyclone 0.15; each takes a tenth of health at most and the
+fight never defeats its hero.
+
+The first street robots (a squad of 2 Burglar Bots, a Crane Trooper and a Brute Bot; the frailest archetype, no gear;
+checked and kept at the hero's own level):
+
+| Level | Health | The squad downs it standing still | The hero clears it (weakest / median kit) | At the farmland's floor 12 / the coast's 20 (median kit) |
+|---|---|---|---|---|
+| 1 | 425 | 18 s | 27 / 17 s, never downed | downed in 6 s / 4 s, before it clears |
+| 3 | 475 | 15 s | 23 / 15 s, never downed | 7 s / 5 s, before it clears |
+| 5 | 525 | 13 s | 21 / 14 s, never downed | 8 s (the median kit clears it) / 5 s |
+
+Incidents alone with the weakest kit (Reality): 23 templates at level 1, the slowest RooftopChase at 55% of its time; 23 at
+3 (TramGrab 57%); 24 at 5 (RunawayTram 62%). The hub (Downtown, the Docks, Old Town, the park, Radio Hill) is floor 1
+everywhere, the suburbs and Uptown 5, the Crater 10, the farmland 12, the coast and the Old Quarry 20; the Deep's basin 3.
+Level gates: the Contract Board 4, The Copy event and fake incidents 6, the nemesis 8, PvP 10, Heroic 40; robot kinds
+arrive one a level from 3 (Swarmer) to 10 (Warden). First unlocks (pass 25's timeline, unchanged): level 5 and the first
+gear at 2:05 after the prologue, the first new skill 2:11, the first move rank 2:43-5:11.
+
+The first world boss (the boss a new account's 6-minute promise brings, by the server's turn; its arena's distance from
+the Downtown plaza and its area's floor), before > after fix 1:
+
+| Turn | Before | After |
+|---|---|---|
+| 0 | Rustjaw Prime, 84 studs, floor 1 | same |
+| 1 | the Lumen Maw, 1,649 studs, the Old Quarry's floor 20 | the Storm Colossus, 60 studs, floor 1 |
+| 2 | the Leviathan Engine, 3,284 studs, the Trench's 25 | the Storm Colossus, 60, floor 1 |
+| 3 | the Storm Colossus, 60, floor 1 | same |
+| 4 | the Swarm Queen, 1,126, floor 1 | same |
+| 5 | the Quarry Titan, 1,649, floor 20 | Doctor Drizzle, 810, floor 1 |
+| 6 | Doctor Drizzle, 810, floor 1 | same |
+
+A big boss hit (coeff 2.0) on a typical new hero by levels under the boss (BossMath.newHeroHit's 30% cap from 8 under,
+checked and kept): a level 15 boss 21% on its own level, 26% 4 under, 31% 7 under, 30% from 8; a level 30 boss 22 / 25 /
+29 / 30% (no cliff at the cap with typical gear). Pay: a level 3 at a level 10 boss and a level 5, 8 or 12 beside five
+level 30s all reach "participant" (paid in full at the boss's level, its gear roll), never the 25% floor.
+
+Incident spawns round heroes standing in a live world boss's arena (IncidentSpots.find as the spawner places them, 60
+draws an arena), inside the arena plus 60 studs, before > after fix 2: Rustjaw 83% > 0, the Storm Colossus 78% > 0, the
+Swarm Queen 75% > 0, Doctor Drizzle 80% > 0, the Quarry Titan 78% > 0, the Lumen Maw 57% > 0 (10 to 26 of 60 spots stay
+clear farther out).
+
+A nemesis ambush (6 ring robots and the nemesis) on a hero walking past, seconds to down it, before > after fix 3: a
+level 3 by a level 40's 2 > 6 s (its own level's ambush 9; the level 40 owner 72, unchanged); a level 5 by a level 25's
+3 > 6 (8); a level 8 by a level 30's 3 > 6 (8).
+
+Moving at level 1 (each pick's top speed at rank 0 > rank 5): Flight 120 > 148 (81%), Super-speed 110 > 135 (81%),
+Leaping 177 > 213 (83%), Acrobat 78 > 86 (91%), Swing 120 > 135 (89%): a new hero keeps up with a trained friend, every
+pick beats a plain sprint by far and reaches a roof (Leaping's 90 apex and bounds, the Acrobat's crawl, Super-speed's wall
+run, Swing's zips, Flight). PvP: no hero under level 10 can flag or is ever forced in the Crater however long it stays.
+The first solo Downed in the city: 4 s (pass 38).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A new account's promised first world boss was whichever came next: 3 of the 7 turns brought one far off (the Lumen Maw or the Quarry Titan 1,650 studs out in the Old Quarry among level 20 incidents, the Leviathan Engine 3,280 out over the Trench), against a level 5 about 7:40 after the prologue; pass 25 left it for nate | The promise brings a boss that fights within `Config.Boss.schedule.firstNear` 1,200 studs of the plaza: the next in turn when it does, else the first one after it that does (BossMath.firstNear, BossService's `firstOverride`), chosen only before the 60 s banner names it; the turn is kept, so the far boss comes right after (NATE TO TUNE) | #0e #1 |
+| 2 | Every hero at a world boss kept its 2 incidents within 300 studs, so 57-83% of their spawns came down inside the boss's arena (its squads in the boss's telegraphs, at the area's floor: level 20 robots at the Old Quarry beside a level 5's first boss), and a random event could centre on a hero at the fight | No incident spawns inside a live boss's arena plus `Config.Incidents.spawner.bossPad` 60 studs (BossMath.inArenas on EnemyService.bossArenas, as pass 44's sea robots), and an event never centres on a hero there (NATE TO TUNE) | #0f #2 |
+| 3 | A nemesis ambush in the open city (from level 8) fought every hero near it at its owner's level: a level 3 walking past a level 40's was downed in about 2 s by its ring and its body, and its signature areas hit in full (pass 42's gap rule covered incidents and contracts only) | Its robots (the ring, summons, drones, the nemesis) and its signatures fight a hero more than `Incidents.newHero.gap` 4 levels under them as robots 4 levels over that hero, never under the zone floor where it came down (Formulas.gapLevel, EnemyService.capGap, NemesisService.gapRule); its owner and anyone near its level meet it as before | #0g #3 |
+
+Checked and kept: every starter kit at levels 1 to 5 (no path whiffs: each has a damaging skill or a basic that lands, the
+weakest a control kit); the prologue's fight length and its telegraphs; the first street robots and every early incident
+alone; gap rules for every robot a new hero meets beside higher heroes (incidents, contracts, events, boss hits); boss
+pay and tiers for new heroes; the 30% new-hero boss cap (no cliff at 8 levels); world bosses summon no robots; no fall,
+collapse or rubble damage on heroes; another hero's skills, throws, knocks and pulls reach a new hero only through PvP's
+flag rules (level 10); the revive and respawn graces; mobility at rank 0; the Awakening is open from the prologue's fight
+(30-38 s of fighting Skylance alone fills it, 7 s in a street squad at 5 per pass 41).
+
+Left for nate (not changed): (a) the zone floors are walls for a new hero who wanders: a level 1 at the farmland's
+floor 12 is downed in about 6 s by its own incident's squad of four (4 s at the coast's 20), before the median kit can
+clear it; the incident gap rule keeps the floor on purpose (pass 9 and 42: "the zone is meant to be dangerous"), nothing
+warns before it, and a Flight or Leaping hero reaches the farmland in under a minute. (b) The Reality starter kit stays
+the weakest at a third of Blade's damage (18.6 s to crack Skylance against 7.8; its toys are its strength: pass 25 left it
+too); the Mystics' starters sit about a fifth under the other archetypes. (c) A new hero's respawn is its home safehouse
+until it walks onto another pad (Config.World.safehouse.homeSafehouse, the spec): a level 3 downed in Old Town comes back
+about 700 studs away (its incidents come round it again there).
+
+NATE TO TUNE: `Boss.schedule.firstNear` 1,200; `Incidents.spawner.bossPad` 60; the nemesis gap rides `Incidents.newHero.gap` 4.
+
+For Lane B (not changed): the incident marker could name its level or warn when it sits far over the hero (the farmland
+and coast walls above); the 10-minute "rises in" alert can name a far boss that a new account's promise then swaps for a
+near one (the 5-minute alert, the banner and the radar name the right one): check the toast reads well (4203); a level 3's
+hits on a level 40's nemesis now show real numbers.
+
+For Lane C: none in their areas (no touch, menu or budget change; the boss arena has fewer incident markers on the radar).
+
+For pass 43 (pacing, not changed here): a new hero's first boss now always fights near the plaza, so first30_sim's
+`BOSS_AWAY` 400 holds for the first boss (the far ones came later anyway); the promised boss pays at the server's level
+without the rookie boost (pass 25's gap rule), unchanged.
+
+## Forty-sixth pass (2026-11-27)
+
+Why: parity between every power path (5 archetypes, 28 paths) at levels 15, 30 and 50 after all the balance passes
+(13 the paths, 14 weapons, 16 borrows, 20 and 23 the robot and boss curve, 24 PvP, 27 robots, 33 bosses, 39 gear, 41
+Awakening, 43 the power curve, 44 the Deep). Pass 13 compared each path only to its own archetype's median at 5, 15,
+25 and 40 and never past 40, so the rank 5 capstones (50) and the archetypes against each other were never checked.
+No new feature, no save change (ProfileSchema untouched). New: a pure sim in `tests/polish_pass46_test.luau` (#0;
+`PARITY_REPORT=1` prints the tables, `PARITY_DEBUG=Set,Set` a path's loadouts and each skill's worth, `PARITY_TRY=
+"Id.field=value"` a changed config) over balance_sim (pass 13's model: the real rows through AbilityRules.effective,
+CastPlan, Formulas, GearMath; Sim.hero's typical build: ranks 2 / 3 / 5, gear Rare +2 / Epic +4 / Legendary +6, the
+super from 20) and pvp_sim (pass 24). Each path at each level, against the median of the 28: single target on a street
+robot (60 s, its best loadout), on a world boss (120 s, melee 80% or ranged 85% uptime, no holds), area damage on a
+squad of 6, seconds a street squad of 6 (Enemies.mix weights, pass 27's 30 s EnemySim walk) takes to down it with the
+loadout that keeps it up longest (Sim.survival now takes the fight's own window, 4 to 60 s, so a squad's few seconds
+count each long cooldown about once; a minute is the default and every older test is unchanged), support in a squad
+of 4 (heals and shields given, damage cut and damage buffs on 3 friends, marks on the foe their hits take, revives;
+in friend-heroes' worth), mobility and control (Sim.mobility, Sim.control), seconds to beat a same-level flagged hero
+(pass 24's band), and the Deep (CombatService's wetReaction on the rows: Storm's jump x1.5, Fire's blind and push,
+Earth's silt once every 8 s, Tide x1.25 and x0.8 cooldowns). "Overall" is the fourth root of damage (single, boss and
+crowd) squared x toughness x the better of support or control (at least 1). Studio checks 4250-4262.
+
+After, each path's ratio to the roster median (pvp: quicker is higher; support: against the paths that give any;
+the medians: single 816 / 2,123 / 5,473 a second, a squad downs the median hero in 16 / 23 / 36 s, PvP 11.8 / 11.9 /
+12.3 s):
+
+| Path | Single 15/30/50 | Crowd | Downed by a squad | Support | Control | PvP | Deep | Overall |
+|---|---|---|---|---|---|---|---|---|
+| Volt | 1.12 / 1.09 / 1.06 | 0.99 / 1.23 / 1.14 | 0.55 / 0.53 / 0.42 | 0 / 0 / 0.38 | 0.36 / 1.29 / 1.37 | 1.01 / 1.00 / 0.99 | 0.76 / 0.78 / 0.68 | 0.90 / 0.94 / 0.87 |
+| Frost | 1.18 / 1.04 / 0.90 | 0.76 / 0.74 / 0.73 | 0.69 / 0.63 / 0.63 | 0 / 0.07 / 0.09 | 3.64 / 2.69 / 2.22 | 1.09 / 0.96 / 0.99 | 0.80 / 0.74 / 0.71 | 1.09 / 0.97 / 0.90 |
+| Fire | 1.19 / 1.19 / 1.01 | 1.26 / 1.25 / 0.91 | 0.77 / 0.66 / 0.51 | 0 / 0 / 0.95 | 0 / 0.06 / 0.72 | 1.08 / 1.33 / 1.03 | 0.97 / 0.90 / 0.70 | 1.04 / 0.99 / 0.84 |
+| Earth | 0.89 / 0.88 / 0.96 | 0.96 / 0.99 / 1.06 | 0.97 / 0.73 / 0.87 | 0.52 / 0.96 / 0.88 | 3.28 / 2.90 / 2.09 | 0.83 / 0.93 / 0.96 | 1.05 / 0.91 / 1.03 | 1.11 / 1.00 / 1.05 |
+| Tide | 1.07 / 1.07 / 1.08 | 0.56 / 0.76 / 0.99 | 1.46 / 2.06 / 2.73 | 1.41 / 2.34 / 2.40 | 1.06 / 1.09 / 1.02 | 1.11 / 1.14 / 1.01 | 1.43 / 2.00 / 2.30 | 1.07 / 1.29 / 1.47 |
+| Nature | 1.16 / 1.22 / 1.13 | 0.85 / 0.99 / 0.77 | 0.90 / 0.79 / 0.92 | 2.04 / 3.10 / 3.90 | 1.77 / 1.45 / 1.48 | 1.12 / 1.44 / 1.24 | 0.94 / 0.93 / 0.93 | 1.09 / 1.16 / 1.16 |
+| Sound | 0.93 / 0.91 / 0.88 | 1.01 / 1.01 / 0.97 | 0.79 / 0.68 / 0.60 | 0.16 / 0.23 / 0.39 | 1.85 / 1.40 / 1.30 | 0.90 / 0.96 / 0.83 | 0.87 / 0.81 / 0.75 | 1.00 / 0.92 / 0.87 |
+| Magnet | 1.12 / 1.06 / 1.17 | 1.07 / 1.05 / 1.21 | 0.79 / 0.67 / 0.59 | 0.22 / 0.36 / 0.47 | 1.41 / 0.91 / 0.95 | 0.99 / 1.12 / 1.09 | 0.93 / 0.84 / 0.83 | 1.04 / 0.93 / 0.96 |
+| Energy | 1.06 / 1.02 / 1.13 | 1.05 / 1.13 / 1.05 | 0.75 / 0.68 / 0.51 | 0 | 0.19 / 0.18 / 0.12 | 1.03 / 1.12 / 1.18 | 0.89 / 0.85 / 0.75 | 0.96 / 0.94 / 0.88 |
+| Gale | 1.02 / 0.98 / 0.94 | 1.07 / 1.12 / 1.01 | 0.74 / 0.63 / 0.48 | 0.07 / 0.11 / 0.19 | 1.85 / 1.36 / 1.04 | 0.98 / 1.00 / 1.02 | 0.88 / 0.81 / 0.69 | 1.02 / 0.94 / 0.83 |
+| Blade | 1.31 / 1.30 / 1.48 | 1.75 / 1.82 / 1.48 | 0.68 / 0.56 / 0.42 | 0 | 0.39 / 0.38 / 0.50 | 1.33 / 1.44 / 1.41 | 1.01 / 0.93 / 0.78 | 1.08 / 1.03 / 0.96 |
+| Gunslinger | 1.43 / 1.56 / 1.59 | 1.33 / 1.31 / 1.55 | 0.57 / 0.43 / 0.33 | 0 | 0.55 / 0.53 / 0.57 | 1.02 / 0.86 / 0.84 | 0.89 / 0.78 / 0.72 | 1.04 / 0.98 / 0.95 |
+| Gadgeteer | 1.00 / 1.07 / 1.31 | 0.42 / 0.47 / 0.54 | 0.92 / 1.54 / 1.61 | 2.83 / 4.03 / 4.14 | 0 / 0.07 / 0.15 | 1.04 / 1.14 / 1.31 | 0.77 / 1.04 / 1.16 | 0.97 / 1.20 / 1.33 |
+| Shadow | 1.35 / 1.56 / 1.55 | 1.31 / 1.45 / 1.40 | 1.25 / 1.08 / 1.01 | 0 | 2.61 / 2.54 / 1.83 | 1.27 / 1.73 / 1.46 | 1.29 / 1.28 / 1.22 | 1.40 / 1.40 / 1.31 |
+| Titan | 0.99 / 0.88 / 0.94 | 1.18 / 1.06 / 1.12 | 1.28 / 1.12 / 1.33 | 0.09 / 0.16 / 1.03 | 0.45 / 0.43 / 0.40 | 0.99 / 0.87 / 0.92 | 1.18 / 1.04 / 1.17 | 1.09 / 0.98 / 1.07 |
+| Martial | 0.91 / 0.98 / 0.93 | 1.09 / 1.17 / 0.93 | 1.23 / 1.02 / 1.51 | 0 | 0.33 / 0.37 / 0.45 | 0.91 / 0.93 / 0.95 | 1.11 / 1.05 / 1.19 | 1.03 / 1.00 / 1.06 |
+| Juggernaut | 0.74 / 0.69 / 0.69 | 1.02 / 0.93 / 0.87 | 1.43 / 1.56 / 1.37 | 0 | 0.50 / 0.49 / 0.59 | 0.80 / 0.87 / 0.95 | 1.11 / 1.12 / 1.03 | 0.99 / 0.97 / 0.93 |
+| Beast | 0.90 / 0.94 / 0.91 | 1.01 / 1.03 / 0.88 | 1.57 / 1.86 / 2.51 | 0 | 1.20 / 1.21 / 1.34 | 1.04 / 1.21 / 1.21 | 1.22 / 1.35 / 1.50 | 1.10 / 1.15 / 1.22 |
+| Pulse | 0.71 / 0.76 / 0.99 | 0.96 / 0.97 / 1.12 | 0.73 / 0.62 / 0.48 | 0 | 1.24 / 1.38 / 1.06 | 0.68 / 0.69 / 0.78 | 0.77 / 0.73 / 0.71 | 0.85 / 0.84 / 0.85 |
+| Mind | 0.68 / 0.72 / 0.92 | 0.67 / 0.76 / 1.09 | 1.21 / 1.34 / 1.38 | 4.89 / 8.20 / 10.06 | 0.21 / 0.18 / 0.12 | 0.66 / 0.69 / 0.98 | 0.90 / 1.00 / 1.17 | 1.06 / 1.19 / 1.42 |
+| Spirit | 0.73 / 0.74 / 0.78 | 0.97 / 0.94 / 0.89 | 1.56 / 1.52 / 1.78 | 2.23 / 3.67 / 4.39 | 0.09 / 0.06 / 0.18 | 0.85 / 0.84 / 0.76 | 1.14 / 1.12 / 1.22 | 1.10 / 1.16 / 1.23 |
+| Light | 0.81 / 0.87 / 0.77 | 0.60 / 0.82 / 0.68 | 1.11 / 1.09 / 1.87 | 3.76 / 6.89 / 11.25 | 0.94 / 0.91 / 2.06 | 0.76 / 0.75 / 0.72 | 0.88 / 0.96 / 1.16 | 1.05 / 1.20 / 1.34 |
+| Time | 0.81 / 0.93 / 1.03 | 0.74 / 0.95 / 1.14 | 1.06 / 1.08 / 0.99 | 0.59 / 1.00 / 1.00 | 1.71 / 1.32 / 0.98 | 0.64 / 0.66 / 0.64 | 0.90 / 1.01 / 1.04 | 0.97 / 1.02 / 1.02 |
+| Dark | 0.82 / 0.96 / 0.96 | 0.60 / 0.67 / 0.92 | 0.98 / 0.98 / 1.64 | 0 | 3.95 / 3.46 / 2.67 | 0.74 / 1.39 / 1.22 | 0.83 / 0.89 / 1.24 | 1.03 / 1.08 / 1.26 |
+| Reality | 0.82 / 0.80 / 0.92 | 0.91 / 0.93 / 0.98 | 1.02 / 0.94 / 0.85 | 0 | 3.94 / 3.40 / 2.79 | 0.79 / 0.87 / 0.84 | 0.94 / 0.90 / 0.90 | 1.11 / 1.05 / 1.06 |
+| Colossus | 1.22 / 1.16 / 1.11 | 1.43 / 1.29 / 1.20 | 1.74 / 2.08 / 2.14 | 0 | 0.57 / 0.55 / 0.88 | 1.33 / 1.28 / 1.18 | 1.52 / 1.60 / 1.57 | 1.29 / 1.31 / 1.30 |
+| Morph | 1.02 / 1.04 / 1.25 | 1.33 / 1.37 / 1.18 | 1.26 / 1.16 / 1.01 | 0 | 1.67 / 1.45 / 1.15 | 1.16 / 1.48 / 1.29 | 1.21 / 1.18 / 1.11 | 1.19 / 1.17 / 1.12 |
+| Mimic | 1.00 / 1.06 / 1.16 | 0.90 / 0.93 / 0.84 | 1.64 / 1.49 / 1.17 | 0 | 0.46 / 0.50 / 0.64 | 1.07 / 1.36 / 1.24 | 1.25 / 1.22 / 1.07 | 1.11 / 1.10 / 1.06 |
+
+(The world boss column follows single target within about 0.1 everywhere, a melee kit's 80% uptime a little under;
+mobility is the travel picks' and every hero also has a mobility pick, so it is shown only in PARITY_REPORT.)
+
+Before > after (only Light and Mind moved; every other path and every median unchanged):
+
+| Level | Light overall | Light downed by a squad | Light support | Mind support |
+| 15 | 1.02 > 1.05 | 1.11 | 3.10 > 3.76 | 4.71 > 4.89 |
+| 30 | 1.17 > 1.20 | 1.09 | 5.75 > 6.89 | 7.98 > 8.20 |
+| 50 | 1.50 > 1.34 | 2.62 > 1.87 | 14.09 > 11.25 | 9.79 > 10.06 |
+
+PvP (seconds to beat a same-level typical flagged hero; pass 24's band 10-14 median, at least 5, at most 24): level 15
+median 11.8, quickest 8.9 (Blade), slowest 18.5 (Time); 30 11.9, 6.9 (Shadow), 18.0 (Time); 50 12.3, 8.4 (Shadow),
+19.3 (Time). Inside the band at every level; unchanged by this pass.
+
+| 1 | Sanctuary's rank 5 capstone, Holy Ground (Light), heals `allyHeal` 0.03 a tick, and Sanctuary ticks every 0.25 s: 12% of max health a second, 36-48% a cast, while everyone inside is untouchable (resist 1). Healing Rain and Drone Buddy, the other heal fields, heal 3-6% a second at 1 s ticks. At 50 Light took a squad 2.62x the median to down and gave a squad 14.1 (Mind, the support path, 9.8); overall 1.50 | Holy Ground allyHeal 0.03 > 0.01 a tick (4% a second, 12-16% a cast); nothing below rank 5 changes. Light at 50: downed by a squad 2.62 > 1.87, support 14.09 > 11.25, overall 1.50 > 1.34 | #1 |
+| 2 | A Mystic's heals and shields on friends are 25% stronger (Classes.Mystic.supportBonus: CombatService.supportMult on field heals, Soul Harvest's heals, shield and buff values), but a buff's `heal` on a friend skipped it: Radiant Heal (Light) and Psychic Link (Mind), the two Mystic heals on friends, healed them at the caster's own share | applyBuff's heal on a friend goes through supportMult; the caster's own heal unchanged. Light's support 3.10 > 3.76 at 15, 5.75 > 6.89 at 30; Mind's 4.71 > 4.89, 7.98 > 8.20, 9.79 > 10.06 | #2 |
+| 3 | Nothing measured the paths against each other past level 40, or on a boss, a squad's few seconds, support, the Deep or PvP side by side | the parity sim and its bands (#0, #0a: overall 0.8-1.55 at 15, 30 and 50, damage 0.6+, no trap, a Mystic brings support or control, a Rogue's single target at the median, a Powerhouse at least median tough, a world boss 0.6+, PvP's band) and the kit checks (#0b, #0b2); Sim.survival and Sim.defence take an optional fight window | #0 #0a #0b #0b2 |
+
+Kit checks (#0b):
+- Rank-ups: rank 2 (+10% to the damage numbers, AbilityRules.RANKED: the spec's "2 +10% coeff") adds nothing to 41 of
+  the 170 path skills, every buff, shield, heal, wall and travel skill with no damage (Overcharge, Ice Slide, Snow
+  Wall, Glacier Armor, Brace, Rally Roar, Portal Gate, Zero Point, Healing Rain, Tide Mirror, Bullet Time, Hoverboard,
+  Drone Buddy, Sky Step, Spirit Focus, Iron Hide, Challenge, Grow, Shrink, Psi Platform, Mind Shield, Psychic Link,
+  Foresight, Guardian Rush, Soul Harvest, Light Rail, Radiant Heal, Sanctuary, Wild Mend, Savage Frenzy, Heartwood
+  Bloom, Rewind, Quickening, Sonic Shield, Wild Wings, Many Arms, Robot Guise, Kinetic Sink, Hex Barrier, Burn Bright,
+  Fair Wind): their rank 2 costs points and Credits for nothing. Ranks 3, 4 and 5 change something on every skill.
+  A spec number: NATE TO TUNE (a).
+- Skills in no best build on any axis at 15, 30 or 50: none (pass 13's one, Weightless, is a travel pick).
+- Mods: 121 at 30 and 145 at 50 are never the better pick in the sim, but almost all are reach mods (Wide, Big,
+  Long Reach, Far) the 6-robot squad at 6 studs cannot tell apart, or durations of looks; no mod is a clear trap the
+  sim can see, so none changed. 28-55 more change nothing the sim measures (a super's Quick Charge against Wide,
+  stuns on a boss). Studio 4258.
+- Marks from different paths on one target multiply: Echo Pulse's expose (Sound) x Rust of Ages (Time) x Plate
+  Ripper's strip (Magnet) x Frozen Moment's bank (Time) are separate books in CombatService, so one squad stacks x1.42
+  at 15, x1.79 at 30 and x2.44 at 50 on a robot or a world boss's targets (expose +25% 100% up, rust +25% 100%, strip
+  +30% 100%, stasis +50% 41% at 50). No cap exists to break: NATE TO TUNE (b).
+- Guards from different paths on one friend: the three best (Light 42%, Fire's Shared Haze 38%, Earth's Sandstorm 36%
+  at 50) leave a friend 23% of a squad's damage (36% at 30, 53% at 15); resists of one kind take the strongest, never
+  stack (Status.apply), and mitigation, bark, resist, Anchor and Stand Firm multiply as before. Kept.
+- A raised weak point (the War-Frame's back, 40 up, the phase 2 shield's 3 hits): every kit but Titan, Juggernaut,
+  Beast and Colossus has a damaging move that reaches it from the ground; those four climb or fly to it with their
+  mobility pick (Studio 4259). Every kit's basic counts a hit, so no kit is shut out of a shield phase; objectives
+  break on damage, which follows single target (above).
+
+Checked and kept (no change): pass 13's archetype bands (every path stays inside them; the after table is pass 13's
+model at new levels and weights); world boss damage against single target (within 0.1, melee a little under: the
+uptime by design); PvP's band at 15, 30 and 50; the Deep's reactions (Tide 1.43-2.30 there, pass 44's home-water edge;
+the other 23 paths as on land); every Mystic brings support or control (Pulse's control 1.06-1.38, Time's 0.98-1.71
+and support 0.59-1.0); Gadgeteer the Rogue with support and toughness (it pays in crowd 0.42-0.54); Mind the support
+path (support 4.9-10.1, it pays in damage and control); the Powerhouse tanks (Juggernaut the lowest single target of the
+roster, 0.69-0.74, pays with 1.37-1.56 toughness; inside pass 13's band).
+
+NATE TO TUNE:
+- (a) Rank 2 adds nothing to 41 skills (list above). Rank 2 could also raise a skill's heal, shield or buff value by
+  10% (AbilityRules.RANKED: `heal`, `allyHeal`, `selfShield`, `allyShield`, a buff's `value`), a spec change.
+- (b) Marks stack across paths to x2.44 at 50 (x1.79 at 30) on robots and world bosses' targets; the boss health
+  curve (pass 20) is fitted to a squad without them. Marks of different kinds could take the strongest one, or the
+  product could be capped (about x1.5).
+- (c) The Rogue out-hits the Elemental at area damage: the Rogue's crowd median is 1.32 / 1.38 / 1.44 of the roster
+  against the Elemental's 1.00 / 1.03 / 1.00 at 15 / 30 / 50 (Blade 1.48-1.82, Gunslinger 1.31-1.55), while the
+  Elemental's role is "ranged and area damage". The frail Elementals sit lowest overall at 50 (Gale 0.83, Fire 0.84,
+  Volt and Sound 0.87, Energy 0.88): damage at the median with the roster's least toughness (0.42-0.63). Archetype
+  numbers (Classes damageMult, the sim's tight squad favours melee arcs), a design call.
+- (d) Shadow (Trickster) is the top path at every level (overall 1.31-1.40: single 1.35-1.56, crowd 1.31-1.45, downed
+  by a squad 1.01-1.25 where Blade and Gunslinger are 0.33-0.68, control 1.83-2.61, PvP quickest at 30 and 50 at
+  6.9-8.4 s). At 15 it is 1.25+ in single, crowd and toughness together (pass 13's "best at everything" line, by this
+  sim's toughness). Its toughness is Switcheroo's three swaps (each 1 s hidden and a 2.5 s decoy, about 94% decoy cover
+  a cooldown) and Vanishing Act's 3 s cloak, the Trickster's identity, spread so no one number moves it: Switcheroo's
+  decoy 2.5 > 1.5 with its cloak 1 > 0.5 s left its toughness as it was and took only damage (overall 1.40 > 1.37 at 15,
+  1.31 > 1.27 at 50). A kit call.
+- (e) Colossus (Size) 1.29-1.31 overall (single 1.11-1.22, crowd 1.20-1.43, toughness 1.74-2.14, the Deep 1.5-1.6),
+  above every Powerhouse in toughness and damage both: Grow's 30% mitigation and +45% power for 15 s and Shrink's 25 s
+  of 30% evade are nate's numbers (pass 13 kept them).
+- (f) Tide is an Elemental with the roster's top toughness at 30 and 50 (2.06 and 2.73, the Elemental median 0.6) from
+  Healing Rain's self-heal (Heavy Rain 30% a cast), Tide Mirror's decoy and Bubble Prison's stun; overall 1.29-1.47. One
+  number does not move it (Tide Mirror decoy 5 > 4: 2.73 > 2.48; Healing Rain 0.04 > 0.03: 2.49), so it is left whole.
+- (g) Pulse (Space) is the lowest overall at 15 and 30 (0.84-0.85: single 0.71-0.99, toughness 0.48-0.73, PvP 0.68-0.78)
+  but its Portal Gate (robot shots sent back out at robots, the sim credits nothing for it) is its guard; Studio 4257
+  before any number moves.
+- (h) Beast's toughness at 50 (2.51, Thick Hide's +25% mitigation on Wild Mend) and Light's at 50 after fix 1 (1.87) are
+  the capstones' jumps from 30 (1.86 and 1.09).
+
+For Lane B (not changed): (a) a skill card that shows rank 2 as "+10% damage" on the 41 skills above upgrades nothing
+the player can see (LoadoutScreen's rank text); (b) Sanctuary's card, if it shows Holy Ground's heal, now reads 1% a
+tick (4% a second); (c) Radiant Heal's and Psychic Link's cards show the heal on friends at the caster's share, now 25%
+more on friends for a Mystic (as their shields already were).
+
+For Lane C: none in their areas.

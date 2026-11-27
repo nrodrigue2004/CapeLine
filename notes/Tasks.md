@@ -4635,6 +4635,9 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3512. The hero creator on a 640 x 360 phone (LOOKS > Top, Head, Hair; WEAPON > swing trail): every picture tile's name is readable (long names take two or three lines under the picture, nothing shrinks to a speck); a locked tile's gold how-to-earn line ("Finish 3 side quest chains") reads in two or three lines over the picture's top; the swing trail's "None  (next: Mastery 5)" wraps to two lines. On PC the hair tiles' long catalog names read too (the tiles are a little taller).
 - [ ] 3513. The journal on a small phone (568 x 320, or Studio's emulator at that size) and a 640 x 360 one: every tab's name is readable; a tab too narrow for its comic icon shows just the name at full size (STORY, QUESTS, PERKS, SHOWDOWN on the smallest), wider tabs keep their icons. Turning the phone re-checks it.
 - [ ] 3514. A new hero on a 667 x 375 phone: the intro comic page (BRIGHTHARBOR) and a side quest's story page show captions you can read at arm's length (the yellow box spans most of the panel's width and about a third of its height); on PC the boxes are as before. The art still shows under the box.
+- [ ] 3515. MENU > HOW TO PLAY on a 20:9 Android phone (800 x 360) and an iPhone SE: the whole card is on screen; its six tabs are thumb-sized and scroll if they don't all fit; a page with more lines than fit scrolls; switching tabs starts the page at its top. On PC the card looks as before. While there, the WELCOME BACK card (join after a day away) and WHAT'S NEW fit too.
+- [ ] 3516. (with the missions lane's pass 40) A phone in the HQ at level 3+: open the training station and start the boss sim: the station panel steps aside so the training room and the dummy boss are in view; the bar sits top left over the radar and status card (not over the status card at the top middle) and reads "BOSS SIM  <hp> HP  <s> s" over "DPS <n>"; when the sim ends the panel comes back with the result toast. On PC the panel stays open during the sim as before.
+- [ ] 3517. A phone (640 x 360 or an iPhone SE): (a) a new hero's prologue subway fight with Skylance: the SKYLANCE bar sits at the top of the tracker's column (under the status card's right, not over it), the name and phase pips over the bar, the tracker's rows under it; on PC the bar is at the top middle with the title as before. (b) Get a squadmate's join ask (they start a mission and invite you): the card sits top left over the radar and status card with the words left and JOIN / NO right, its timer line along the bottom; it no longer covers the tracker. (c) Meet your nemesis (a taunt, an escape or a gloat): the comic panel shows top left over the radar and status card for its few seconds. On PC (b) and (c) are where they were.
 
 ## Polish pass 37
 
@@ -4789,3 +4792,39 @@ Polish pass 43 (2026-11-27, the level 1 to 50 power curve as a player lives it; 
 - [ ] 4108. A jump from 19 to 21: one POWERS line, not two.
 - [ ] 4109. Phone: 4106 and 4107 on a phone (the radio line and the POWERS button).
 - [ ] 4110. For nate's curve call (d): a level 38 then a level 40 hero with Epic gear and rank 5 skills: note how long a street robot and a world boss take at each.
+
+## Polish pass 45
+
+Polish pass 45 (2026-11-27, the first hour as a brand-new hero from the combat and rules side; notes/Polish Pass.md "Forty-fifth pass"). These check it in Studio:
+
+- [ ] 4200. A fresh account on a server whose next boss in turn is the Lumen Maw, the Quarry Titan or the Leviathan Engine (DevService or wait a rotation): end the prologue; the promised boss within 6 minutes is Rustjaw, the Storm Colossus, the Swarm Queen or Doctor Drizzle, and the boss after it is the far one that was next.
+- [ ] 4201. The same with the next boss already near (Rustjaw): it is the one that comes; nothing changes for the boss after.
+- [ ] 4202. A fresh account joining inside the last 60 s banner of a far boss: that boss still lands (no swap after the banner named it).
+- [ ] 4203. The radar's boss timer and the "rises in N minutes" alerts name the boss that really comes after a new account pulled it in.
+- [ ] 4204. Fight Rustjaw at the plaza with 3 heroes for its whole fight: no new incident marker or incident squad appears inside its arena or within 60 studs of it; incidents still come round you farther out; after the fight they come back by the plaza.
+- [ ] 4205. Fight the Lumen Maw at the Old Quarry at level 8: no level 20 incident squads come down by the arena while it is up.
+- [ ] 4206. A random event that starts while every hero is at a world boss: it centres on nobody at the fight (or waits until a hero is elsewhere); with one hero away from the boss it starts by that hero.
+- [ ] 4207. A level 40's nemesis ambush in Downtown with a level 3 standing beside it: the ring's robots and the nemesis hit the level 3 about as hard as level 7 robots (a few percent of health a hit), its signature areas too; the level 40 takes them as before.
+- [ ] 4208. The same level 3 hits the level 40's nemesis: its damage numbers land (it is no longer a wall of 1s); the owner's fight still ends on the owner's hits as before.
+- [ ] 4209. A brand-new hero of each archetype (one Elemental, Powerhouse, Rogue, Mystic and Shapeshifter path) plays the prologue's subway fight: Skylance cracks in about 8 to 20 s of fighting with the two starter skills; the slowest is Reality (note how it feels).
+- [ ] 4210. The prologue fight on a phone: the dash, the spear rain and the cyclone each give time to see the floor marker and run out of it.
+- [ ] 4211. A level 1 to 3 hero's first incident alone, weakest kit (Reality or Time): it finishes with time left, and a squad of four takes about 15 s or more to down you if you stand still.
+- [ ] 4212. Phone: 4204 and 4207 on a phone (the boss arena stays clear of incident markers on the radar; the nemesis's hits on a low hero read small).
+
+## Polish pass 46
+
+Polish pass 46 (2026-11-27, parity between every power path at levels 15, 30 and 50; notes/Polish Pass.md "Forty-sixth pass"). These check it in Studio:
+
+- [ ] 4250. A level 50 Light hero with Sanctuary at rank 5 (Holy Ground): stand in the dome at half health for its 3 s: about 12% back (16% with Long Dome), not a full third or more.
+- [ ] 4251. The same dome still makes everyone inside untouchable for its time and heals friends inside a little more than the caster (the Mystic's 25%).
+- [ ] 4252. A Light hero casts Radiant Heal on a hurt friend: the friend gets 25% more than the caster's own heal (20% of max health on the caster, 25% on a friend at rank 1).
+- [ ] 4253. A Mind hero casts Psychic Link on a hurt friend: the same 25% more on the friend (8% on the caster, 10% on a friend).
+- [ ] 4254. A world boss with a Light and a Mind hero healing the squad: the boss bar's support credit (the MVP card) counts the bigger heals.
+- [ ] 4255. A squad of Sound (Echo Pulse), Time (Rust of Ages) and Magnet (Plate Ripper) on one world boss: note how much faster its bar falls than with three other paths (nate's call (b) on marks stacking).
+- [ ] 4256. A Shadow hero at level 15 in a street squad fight against a Swordsman: note how often robots hit each (nate's call (d)).
+- [ ] 4257. A Space (Pulse) hero's Portal Gate in a robot squad: how much robot fire it sends back, and whether a Space hero feels as tough as a Time or Reality hero (nate's call (g)).
+- [ ] 4258. Rank a buff skill (Rally Roar, Mind Shield) from 1 to 2: note that nothing on its card or in play changes (nate's call (a)).
+- [ ] 4259. Mission 6's War-Frame: a Juggernaut (or Titan) on Super-speed and one on Swing break the phase 2 shield's back weak point (40 up) by climbing a pillar or the frame.
+- [ ] 4260. An Elemental (Gale or Fire) and a Swordsman at level 50 clear the same 6-robot squad: note the time each takes (nate's call (c)).
+- [ ] 4261. A Tide hero at level 30 alone in a street squad fight: note how long Healing Rain keeps it up against a Frost hero (nate's call (f)).
+- [ ] 4262. Phone: 4250 and 4252 on a phone (the heal numbers read and the dome shows).

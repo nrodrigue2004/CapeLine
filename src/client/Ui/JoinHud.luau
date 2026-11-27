@@ -34,6 +34,7 @@ local card: Frame
 local cardText: TextLabel
 local cardBar: Frame
 local cardYes: TextButton
+local cardNo: TextButton
 local cardUntil, cardLife = 0, 20
 local pick: { kind: number, id: number }? = nil
 local coverGui: ScreenGui? = nil
@@ -193,13 +194,13 @@ function JoinHud.init()
 		end
 	end)
 	cardYes.Parent = card
-	local no = Kit.button({
+	cardNo = Kit.button({
 		Text = ST.no,
 		Size = UDim2.new(0.5, -15, 0, T - 6),
 		Position = UDim2.new(0.5, 5, 1, -T - 4),
 		BackgroundColor3 = Kit.color.paper,
 	}, hideCard)
-	no.Parent = card
+	cardNo.Parent = card
 	cardBar = Kit.frame({
 		Size = UDim2.new(1, -20, 0, 4),
 		Position = UDim2.fromOffset(10, 64),
@@ -207,6 +208,37 @@ function JoinHud.init()
 		round = false,
 	})
 	cardBar.Parent = card
+	-- (Lane C, 2026-11-27) on touch the card takes the corner card's spot as the carry ask does (top middle at y 150
+	-- it covered a phone's tracker); a phone's short corner puts the words left and YES and NO side by side right
+	local PC = Config.Ui.phone.card
+	Kit.cornerCard(card, function(c: GuiObject)
+		c.AnchorPoint = Vector2.new(0.5, 0)
+		c.Position = UDim2.new(0.5, 0, 0, 150)
+		c.Size = UDim2.new(0.92, 0, 0, 140)
+	end, function(_c: GuiObject, corner: boolean, w: number, h: number)
+		lim.MaxSize = if corner then Vector2.new(math.huge, math.huge) else Vector2.new(380, 140)
+		local pad = PC.pad
+		if corner and h < PC.stackBelow then
+			local bh = h - 2 * pad - 6
+			local bw = PC.side
+			cardNo.Size = UDim2.fromOffset(bw, bh)
+			cardNo.Position = UDim2.new(1, -pad - bw, 0, pad)
+			cardYes.Size = UDim2.fromOffset(bw + 10, bh)
+			cardYes.Position = UDim2.new(1, -2 * pad - 2 * bw - 10, 0, pad)
+			cardText.Size = UDim2.fromOffset(math.max(40, w - 4 * pad - 2 * bw - 10), bh)
+			cardText.Position = UDim2.fromOffset(pad, pad)
+			cardBar.Position = UDim2.new(0, pad, 1, -pad - 4)
+		else
+			local bh = math.min(T - 6, h - 2 * pad - 30)
+			cardText.Size = UDim2.new(1, -20, 0, math.max(20, h - bh - 3 * pad - 8))
+			cardText.Position = UDim2.fromOffset(10, 6)
+			cardYes.Size = UDim2.new(0.5, -15, 0, bh)
+			cardYes.Position = UDim2.new(0, 10, 1, -bh - 4)
+			cardNo.Size = UDim2.new(0.5, -15, 0, bh)
+			cardNo.Position = UDim2.new(0.5, 5, 1, -bh - 4)
+			cardBar.Position = UDim2.new(0, 10, 1, -bh - 12)
+		end
+	end)
 
 	LinkClient.Ask:Connect(function(a)
 		local tpl = if StoryClient.inMission() then ST.confirmMission else ST.confirm

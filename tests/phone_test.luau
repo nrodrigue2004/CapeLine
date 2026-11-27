@@ -379,6 +379,10 @@ return function(
 				"NewsHud",
 				"BoardHud", -- WP2
 				"DailyHud",
+				-- (Lane C, 2026-11-27) the first-30-minutes and returning-player screens
+				"ReturnHud",
+				"WhatsNewHud",
+				"HelpHud",
 			}
 			-- WP1: the daily card with a full week and 3 quests (a reward ready, day 7's title on the track)
 			local DailyRules = require("../src/shared/DailyRules")
@@ -413,6 +417,37 @@ return function(
 				{ "PassHud", "PassHud" },
 				{ "BoardHud", "BoardHud" }, -- WP2: the weekly boards
 				{ "DailyHud", "Daily", dailyState },
+				-- (Lane C) the WELCOME BACK card with a full to-do list (the server's ReturnPlan.card)
+				{
+					"ReturnHud",
+					"Welcome",
+					require("../src/shared/ReturnPlan").card(Config, {
+						level = 12,
+						side = "hero",
+						away = 3,
+						visit = "next",
+						streak = 4,
+						owed = true,
+						trackDay = 5,
+						dailyDone = 1,
+						dailyTotal = 3,
+						doubleLeft = 2,
+						firsts = 3,
+						bossPhase = "waiting",
+						bossName = "Rustjaw Prime",
+						bossMinutes = 5,
+						passTier = 7,
+						passMax = 50,
+						passClaim = 2,
+						story = "The Bridge",
+						storyOpen = true,
+						sideActive = "Night Shift",
+						friends = 1,
+						friendPct = 10,
+					}),
+				},
+				{ "WhatsNewHud", "WhatsNewHud" },
+				{ "HelpHud", "HelpHud" },
 			}
 			-- the cards and banners the game shows on its own (each shown alone)
 			local CARDS = {

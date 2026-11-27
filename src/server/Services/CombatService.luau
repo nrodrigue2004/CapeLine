@@ -1396,7 +1396,10 @@ local function applyBuff(hero: any, eff: any, r: any)
 		HeroService.buff(h, eff.buff, value, eff.duration)
 		local healed = 0
 		if eff.heal then
-			healed = HeroService.heal(h, h.maxHealth * eff.heal)
+			-- (polish pass 46) a Mystic's heal on a friend takes supportBonus too, as its shields, buffs and field heals
+			-- do (Radiant Heal and Psychic Link healed friends at the caster's own share)
+			healed =
+				HeroService.heal(h, h.maxHealth * eff.heal * (if h ~= hero then supportMult(hero) else 1))
 		end
 		if h ~= hero then
 			-- support for the world boss ledger: shield points and healing given to allies (polish pass 20: the health

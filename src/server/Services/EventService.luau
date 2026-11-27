@@ -48,6 +48,7 @@ local EventPlan = require(Shared:WaitForChild("EventPlan"))
 local PassRules = require(Shared:WaitForChild("PassRules")) -- H8: the weekly episode tilts the mix
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
+local BossMath = require(Shared:WaitForChild("BossMath")) -- (polish pass 45) inArenas
 local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
 local Progress = require(Shared:WaitForChild("Progress"))
 local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
@@ -172,6 +173,13 @@ local function anchor(): Vector3?
 			and not h.traveling
 			and not h.scene
 			and not IncidentService.pvpZone(p.X, p.Z)
+			-- (polish pass 45) nor one fighting a world boss: the event's robots came down in its arena
+			and not BossMath.inArenas(
+				EnemyService.bossArenas and EnemyService.bossArenas() or nil,
+				p.X,
+				p.Z,
+				Config.Incidents.spawner.bossPad or 0
+			)
 		then
 			table.insert(list, p)
 		end

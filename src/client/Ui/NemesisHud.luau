@@ -252,6 +252,26 @@ function NemesisHud.init()
 	panelName = label(panel, "", 6, 36, 30, Color3.fromRGB(180, 30, 30))
 	panelLine = label(panel, "", 44, 56, 22)
 	panelLine.TextWrapped = true
+	-- (Lane C, 2026-11-27) on touch the taunt takes the corner card's spot (over the display-only radar and status
+	-- card) for its few seconds; at the top middle it covered a phone's status card
+	Kit.cornerCard(panel, function(c: GuiObject)
+		c.AnchorPoint = Vector2.new(0.5, 0)
+		c.Position = UDim2.new(0.5, 0, 0, 90)
+		c.Size = UDim2.fromOffset(460, 110)
+	end, function(_c: GuiObject, corner: boolean, _w: number, h: number)
+		if corner then
+			local nameH = math.clamp(math.floor(h * 0.34), 18, 30)
+			panelName.Position = UDim2.fromOffset(8, 4)
+			panelName.Size = UDim2.new(1, -16, 0, nameH)
+			panelLine.Position = UDim2.fromOffset(8, 6 + nameH)
+			panelLine.Size = UDim2.new(1, -16, 0, math.max(16, h - nameH - 10))
+		else
+			panelName.Position = UDim2.fromOffset(12, 6)
+			panelName.Size = UDim2.new(1, -24, 0, 36)
+			panelLine.Position = UDim2.fromOffset(12, 44)
+			panelLine.Size = UDim2.new(1, -24, 0, 56)
+		end
+	end)
 
 	Net.listen("NemesisState", function(d: any)
 		if type(d) ~= "table" then
