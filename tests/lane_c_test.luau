@@ -312,4 +312,42 @@ return function(T: any)
 			"the stack this test mirrors"
 		)
 	end)
+	-- the creator's picture tiles on a phone (Lane C, 2026-11-27): an 84 px tile's one-line name shrank long names
+	-- ("High Collar Jacket") to 6 px and a locked tile's how-to-earn line ("Finish 3 side quest chains") to 4 px
+	test("Lane C 10: the creator's picture tiles keep readable names on a phone", function()
+		local fs = require("@lune/fs")
+		local CreatorRules = require("../src/shared/CreatorRules")
+		local thumb = fs.readFile("src/client/Ui/Thumb.luau")
+		check(select(2, string.gsub(thumb, "TextWrapped = true", "")) >= 2, "name and lock line wrap")
+		check(string.find(thumb, "Config.Ui.phone.lockLineH", 1, true) ~= nil, "the lock line's height")
+		local cs = fs.readFile("src/client/Ui/CreatorScreen.luau")
+		check(string.find(cs, "w + picCaption() - 4", 1, true) ~= nil, "the cell grows with the caption")
+		check(
+			string.find(cs, "Thumb.fill(b, pic, text, sub, locked, picCaption())", 1, true) ~= nil,
+			"tiles use it"
+		)
+		check(P.lockLineH >= 30 and P.picCaption >= 30, "three lines' room")
+		-- tests/uisim.luau's wrapped TextScaled estimate (GothamBold 0.62 a character) on an 84 px phone tile
+		local w, h, gw = 84 - 6, P.picCaption, 0.62
+		local worst, at = 99, ""
+		for _, list in CreatorRules.index(Config).byTab do
+			for _, piece in list do
+				if CreatorRules.offered(Config, piece) then
+					local n = utf8.len(piece.name) or #piece.name
+					local s = 12
+					while s > 1 do
+						local per = math.max(1, math.floor(w / (gw * s)))
+						if math.ceil(n / per) * s * 1.1 <= h + 0.5 then
+							break
+						end
+						s -= 0.5
+					end
+					if s < worst then
+						worst, at = s, piece.name
+					end
+				end
+			end
+		end
+		check(worst >= 9, string.format("the smallest tile name is %.1f px (%s)", worst, at))
+	end)
 end

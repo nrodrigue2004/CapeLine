@@ -433,6 +433,13 @@ end
 -- Tiles and swatches on the right (the grid under the card)
 local tileOrder = 0
 local PIC_CAPTION = 22 -- a picture tile's name line under its picture
+-- (Lane C) on a phone's small tiles the name gets three lines' room, so a long catalog name stays readable
+local function picCaption(): number
+	if Kit.compact() or Kit.area().X < 560 then
+		return Config.Ui.phone.picCaption
+	end
+	return PIC_CAPTION
+end
 local function tile(
 	text: string,
 	sub: string?,
@@ -450,7 +457,7 @@ local function tile(
 	}, pick)
 	if pic then
 		-- a picture tile (2026-11-19): the piece's thumbnail, its name under it, how to get it if locked
-		Thumb.fill(b, pic, text, sub, locked, PIC_CAPTION)
+		Thumb.fill(b, pic, text, sub, locked, picCaption())
 		if hover then
 			b.MouseEnter:Connect(hover)
 			b.MouseLeave:Connect(function()
@@ -526,6 +533,8 @@ local function cycler(label: string, value: string, change: (number) -> ())
 		Font = Kit.bodyFont,
 		maxText = 15,
 	})
+	-- (Lane C) a long pick ("None  (next: Mastery 5)") wraps to two lines instead of shrinking to 5 px on a phone
+	l.TextWrapped = true
 	l.Parent = f
 	for i, dir in { -1, 1 } do
 		local glyph = Kit.label({
@@ -1554,7 +1563,7 @@ layoutPieces = function()
 	local small = narrow or tight
 	if pieceGrid:GetAttribute("Pictures") then
 		local w = if small then 84 else 104
-		g.CellSize = UDim2.fromOffset(w, w + PIC_CAPTION - 4)
+		g.CellSize = UDim2.fromOffset(w, w + picCaption() - 4)
 	else
 		g.CellSize = UDim2.fromOffset(if small then 96 else 118, (if tight then 44 else T) + 12)
 	end
