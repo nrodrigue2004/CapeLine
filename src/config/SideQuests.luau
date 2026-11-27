@@ -1018,6 +1018,16 @@ return {
 			},
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's seventh chain): Petra's climbing wall, on the
+		-- quarry floor's south-west side under the old cut face, where the free climbing club bolts its routes. A
+		-- quarry spot is read from the hand-placed landmark, so it never moves with the weekly seed.
+		ZoneZwCragWall = {
+			name = "PETRA'S CLIMBING WALL",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { -80, 80 }, -- the south-west floor under the cut face, clear of the walls and the other sites
+			clear = 10,
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2962,6 +2972,42 @@ return {
 					visage = "Sinister", -- Roblox catalog face
 					beard = "Fancy Moustache", -- a Roblox catalog moustache
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Climbing Club's finale (Lane B, 2026-11-27): Granite Gorman, the gym tycoon, in a glossy black and gold
+		-- tracksuit with his own mountain logo on the chest and back, a gold whistle, a stopwatch on a lanyard and gold
+		-- stripes down the trousers. Over the Interceptor's frame (quick, a climber himself once), on the Volt path.
+		Gorman = {
+			name = "Granite Gorman",
+			title = "The Gym Tycoon",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 140, 140, 150 },
+				eye = { 255, 210, 60 },
+				suit = { 25, 25, 30 },
+				trim = { 230, 190, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 1, -- black
+				colors = { 1, 4, 18 }, -- black, gold, white
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Slickfang", -- Roblox catalog face
+					beard = "Short Goatee", -- a Roblox catalog beard
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5642,6 +5688,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Freckled Grin", -- Roblox catalog face
 					hair = "Belle Of Belfast Long Red Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Petra = {
+			name = "PETRA THE CLIMBING COACH",
+			anchor = "site",
+			site = "ZoneZwCragWall",
+			color = { 90, 200, 160 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The wall needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 90, 80 },
+				skin = { 200, 150, 110 },
+				hair = { 30, 25, 25 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 1, -- black
+				colors = { 7, 13, 18 }, -- green, orange, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Happy Wink", -- Roblox catalog face
+					hair = "Blonde Action Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -20915,6 +20996,228 @@ return {
 							who = "bixby",
 							hero = "Those ponies are MY show stars now! Time you got roped, hero!",
 							villain = "My tickets, my ledgers, my rodeo! I'll rope you like a calf, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's seventh chain): The Climbing Club. Petra runs the
+		-- free climbing club on the old quarry's cut face, and kids from all over the city learn to climb there for
+		-- nothing. This week the holds come loose, the bolts are cut and robots chase the climbers off the wall. The
+		-- twist lands at step 4: it is Granite Gorman, who owns the city's pricey gym chain, wrecking the free wall
+		-- so every climber has to pay him. The Vigil save the wall and the club; the Dread Syndicate rob his gym's
+		-- cash and sell his member list. Both face Granite Gorman at the foot of the wall.
+		{
+			id = "ClimbingClub",
+			bit = 74,
+			name = "The Climbing Club",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Petra",
+			site = "ZoneZwCragWall",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the Old Quarry's level floor
+			villain = { name = "GRANITE GORMAN", title = "THE GYM TYCOON" },
+			reward = { share = 3, title = "Cliff Climber" },
+			blurb = {
+				hero = "The free climbing wall is falling apart, and robots chase the climbers off it.",
+				villain = "A gym tycoon is wrecking a free climbing wall. His gym's cash box is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Cut bolts, loose holds, robots on my wall. The kids learn to climb here for free. Help?",
+					villain = "Someone's paying robots to wreck my wall. Paying a lot. Want to find out who?",
+				},
+				resume = {
+					hero = "The robots are back on the wall. Let's go.",
+					villain = "His robots are back at the wall. Let's go.",
+				},
+				done = {
+					hero = "New bolts, every route open and the kids back on the rock! Climb with us anytime, hero.",
+					villain = "His cash is gone and his list is sold. Now let my climbers be.",
+				},
+			},
+			steps = {
+				-- 1. Petra at the wall
+				{
+					hero = { kind = "talk", text = "Meet Petra at her climbing wall" },
+					villain = { kind = "talk", text = "Get Petra's tip at her climbing wall" },
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "Petra",
+							hero = "Somebody cut half my bolts last night, and now robots are pulling the holds off!",
+							villain = "Robots wrecking a free wall cost money. Whoever pays them has plenty.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the wall right now! Scrap them before they pull another route down!",
+							villain = "Their robots dropped three bags of cut bolts. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The robots / the bolt bags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots pulling the holds off",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three bags of cut bolts",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							text = "Free climbing? Nothing's free. Tear it all down, boys!",
+						},
+					},
+				},
+				-- 3. The stuck climber / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a stuck climber down from the ledge",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the member list",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "Petra",
+							hero = "One of my kids is stuck on the high ledge with her rope cut. Get her down, please!",
+							villain = "That bot's carrying a gym's member list. Catch it and see whose!",
+						},
+					},
+				},
+				-- 4. The twist: Granite Gorman
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in gym shirts",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the member list to a rival gym",
+					},
+					at = "ZoneZwCragWall",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Gorman Gyms shirts on every robot! Granite Gorman is wrecking the free wall!",
+							villain = "The rival gym knows that list: Granite Gorman's! He's wrecking the free wall!",
+						},
+						{
+							who = "Petra",
+							hero = "Gorman! He offered to buy my club, and I said climbing should be free. Never.",
+							villain = "Gorman! Then his gym's cash box is sitting in his office. Help yourself.",
+						},
+					},
+				},
+				-- 5. The re-bolt / hold the wall
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the wall while Petra re-bolts it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the wall while your crew hits his gym",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							hero = "New bolts? Not on my watch! Robots, rip them out again!",
+							villain = "My cash box! My office! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The rope store / the cash pouches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen ropes",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three cash pouches",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's stashed the club's stolen ropes in the old shed! Scrap the guards and get them back!",
+							villain = "Three cash pouches, every fee he's charged this month. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The ranger / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the quarry ranger",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones out of the quarry",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The ranger fined his gyms. But Granite Gorman has come down to the wall himself, and he's furious.",
+							villain = "You got away clean. Granite Gorman has come down to the wall himself, and he wants his cash back.",
+						},
+					},
+				},
+				-- 8. The finale: Granite Gorman at the wall
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Gorman",
+						hpMult = 66,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Granite Gorman and save the wall",
+						villainText = "Topple Granite Gorman and keep his cash",
+					},
+					villain = "same",
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							hero = "This rock is MY gym's competition, hero! Time you took a fall!",
+							villain = "My cash, my list, my gyms! You'll pay for every cent, thief!",
 						},
 					},
 				},

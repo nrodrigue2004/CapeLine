@@ -8047,6 +8047,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Climbing Club: Granite Gorman (Old Quarry district chain, 2026-11-27)
+			gorman = {
+				name = "GRANITE GORMAN",
+				color = { 230, 190, 60 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 40, 40, 50 },
+					skin = { 230, 190, 160 },
+					hair = { 30, 25, 25 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9814,6 +9828,7 @@ return {
 			["Ice Dancer"] = 81, -- side quest chain: The Ice Rink (Farmland, 2026-11-27)
 			["Pearl Keeper"] = 82, -- side quest chain: The Pearl Farm (Underwater, 2026-11-27)
 			["Pony Pal"] = 83, -- side quest chain: The Pony Rescue (Farmland, 2026-11-27)
+			["Cliff Climber"] = 84, -- side quest chain: The Climbing Club (Old Quarry, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

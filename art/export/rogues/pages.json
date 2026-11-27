@@ -9769,6 +9769,127 @@
     "title": "The Rodeo Crook"
   },
   {
+    "bit": 142,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        25,
+        25,
+        30
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "dress": "Gorman",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        60
+      ],
+      "metal": [
+        140,
+        140,
+        150
+      ],
+      "suit": [
+        25,
+        25,
+        30
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Gorman",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        1,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 1,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Slickfang"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Granite Gorman",
+    "person": "Gorman",
+    "rgb": [
+      [
+        235,
+        60,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "The Gym Tycoon"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

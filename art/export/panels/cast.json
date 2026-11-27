@@ -13504,6 +13504,152 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 99780978803702.0,
+        "name": "Short Goatee"
+      },
+      "bg": [
+        40,
+        40,
+        50
+      ],
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "gorman",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 1,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Short Goatee",
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Slickfang"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "GRANITE GORMAN",
+      "people": "Gorman",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        90,
+        80
+      ],
+      "color": [
+        90,
+        200,
+        160
+      ],
+      "extras": {},
+      "face": {
+        "asset": 236399287,
+        "image": 236455674,
+        "name": "Happy Wink"
+      },
+      "hair": {
+        "asset": 398673196,
+        "name": "Blonde Action Ponytail"
+      },
+      "key": "Petra",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          13,
+          18
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Action Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Happy Wink"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "PETRA THE CLIMBING COACH",
+      "people": "Petra",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          190,
+          110,
+          240
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14319,6 +14465,16 @@
       "key": "bixby",
       "name": "BRONCO BIXBY",
       "title": "THE RODEO CROOK"
+    },
+    {
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "key": "gorman",
+      "name": "GRANITE GORMAN",
+      "title": "THE GYM TYCOON"
     }
   ]
 }
