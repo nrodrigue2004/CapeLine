@@ -930,13 +930,19 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "craterIn" then
 		push("THE CRATER: PVP ZONE, +50% RENOWN", Color3.fromRGB(255, 120, 110), true)
 	elseif id == "revived" then
+		-- (Lane B, after polish pass 38) past the revive Renown cap (Pvp.downed.renownCap) no "+0 Renown"
 		push(
-			string.format("You revived %s  +%d Renown", data.name or "", data.renown or 0),
+			if (data.renown or 0) > 0
+				then string.format("You revived %s  +%d Renown", data.name or "", data.renown)
+				else string.format("You revived %s  (revive Renown capped for now)", data.name or ""),
 			Kit.color.gold,
 			true
 		)
 	elseif id == "revivedBy" then
 		push(string.format("%s got you back up!", data.name or "Someone"), Kit.color.gold)
+	elseif id == "droneWait" then
+		-- (Lane B, after polish pass 37) the drones pass over a wreck with a hero inside (Destruction.repair.clear)
+		push("Repair drones are waiting: step out of the wreck to let them fix it", Kit.color.paper)
 	elseif id == "reviveBlocked" then
 		push("They are in a PvP fight: only a flagged ally can help", Kit.color.paper)
 	elseif id == "respawnPick" then

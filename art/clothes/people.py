@@ -4557,6 +4557,81 @@ def slush():
     return s.im, p.im
 
 
+def kailani():
+    """Kailani the pearl farmer (The Pearl Farm, 2026-11-27): a teal wetsuit top with a pink hibiscus print on
+    one side, a white collar band, a mesh pearl-pouch on the hip, an open oyster with a pearl on the back, teal
+    wetsuit legs with pink knee pads and white dive boots."""
+    s, p = T(), T()
+    teal, pink, white = (30, 150, 160), (240, 110, 150), (245, 245, 245)
+    top(s, teal)
+    s.limb_band(white, 0, 6)  # the collar band at the shoulders
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy, fx + 127, fy + 6], fill=white)
+    s.d.line([(fx + 64, fy + 6), (fx + 64, fy + UT_PX)], fill=shade(teal, 0.7), width=3)  # the zip
+
+    def flower(cx, cy, r):
+        for a in range(0, 360, 72):
+            x, y = cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))
+            s.d.ellipse([x - r * 0.7, y - r * 0.7, x + r * 0.7, y + r * 0.7], fill=pink, outline=DARK)
+        s.d.ellipse([cx - r * 0.4, cy - r * 0.4, cx + r * 0.4, cy + r * 0.4], fill=(250, 220, 80))
+
+    for cx, cy, r in ((fx + 24, fy + 30, 9), (fx + 40, fy + 62, 7), (fx + 18, fy + 84, 6)):
+        flower(cx, cy, r)
+    s.d.rounded_rectangle([fx + 86, fy + 70, fx + 114, fy + 98], 6, fill=(200, 230, 230), outline=DARK)  # the pouch
+    for x in range(fx + 90, fx + 112, 6):
+        s.d.line([(x, fy + 72), (x, fy + 96)], fill=shade(teal, 0.8), width=1)
+    for k in range(3):
+        s.d.ellipse([fx + 92 + k * 7, fy + 82, fx + 98 + k * 7, fy + 88], fill=white, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56
+    s.d.chord([cx - 34, cy - 40, cx + 34, cy + 10], 180, 360, fill=(170, 150, 140), outline=DARK)  # the top shell
+    s.d.chord([cx - 34, cy - 16, cx + 34, cy + 30], 0, 180, fill=(190, 170, 160), outline=DARK)  # the bottom shell
+    s.d.ellipse([cx - 26, cy - 10, cx + 26, cy + 14], fill=(250, 210, 220))
+    s.d.ellipse([cx - 10, cy - 8, cx + 10, cy + 12], fill=white, outline=DARK)  # the pearl
+    s.d.ellipse([cx - 5, cy - 4, cx - 1, cy], fill=(255, 255, 255))
+    legs(p, teal, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 12, y + 46, x + w - 13, y + 66], 5, fill=pink, outline=DARK)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
+def percival():
+    """Percival Pearl-Eye (The Pearl Farm's finale, 2026-11-27): a midnight-blue velvet diving tailcoat with a
+    row of pearl buttons, a white cravat, a monocle-shaped brass porthole on the chest, three ropes of stolen
+    pearls looped across the back and grey-striped silk trousers with shiny black boots."""
+    s, p = T(), T()
+    navy, white, brass = (30, 30, 80), (245, 242, 230), (210, 170, 80)
+    top(s, navy)
+    fx, fy, _, _ = front()
+    lapels(s, shade(navy, 1.4), 22, 30, white)
+    s.d.polygon([(fx + 56, fy + 4), (fx + 72, fy + 4), (fx + 68, fy + 22), (fx + 60, fy + 22)], fill=white, outline=DARK)  # the cravat
+    for k in range(5):  # the pearl buttons
+        y = fy + 34 + k * 13
+        s.d.ellipse([fx + 60, y, fx + 68, y + 8], fill=white, outline=DARK)
+    cx, cy = fx + 96, fy + 40
+    s.d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=brass, outline=DARK, width=2)  # the monocle porthole
+    s.d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(120, 180, 200), outline=DARK)
+    s.d.line([(cx - 4, cy + 14), (cx - 16, cy + 40)], fill=brass, width=2)  # its chain
+    bx, by, _, _ = back()
+    for k, (y0, sag) in enumerate(((by + 12, 30), (by + 30, 36), (by + 50, 40))):  # the ropes of pearls
+        for i in range(13):
+            t = i / 12
+            x = bx + 10 + t * 108
+            y = y0 + sag * 4 * t * (1 - t)
+            s.d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=white, outline=(150, 150, 160))
+    s.d.polygon([(bx + 40, by + 100), (bx + 64, by + 84), (bx + 88, by + 100)], fill=shade(navy, 0.7))  # the tail split
+    legs(p, (110, 110, 120), HAND - 8)
+    for slots in (RIGHT, LEFT):  # the silk stripes
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for xx in range(x + 4, x + w, 10):
+                p.d.line([(xx, y), (xx, y + HAND - 8)], fill=(150, 150, 160), width=3)
+    shoes(p, (20, 20, 24), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4658,6 +4733,8 @@ PEOPLE = {
     "Roxie": roxie, "Lugnut": lugnut,
     # The Ice Rink (Farmland district chain, 2026-11-27): the skate coach and Slush Sullivan
     "Ingrid": ingrid, "Slush": slush,
+    # The Pearl Farm (Underwater district chain, 2026-11-27): the pearl farmer and Percival Pearl-Eye
+    "Kailani": kailani, "Percival": percival,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4782,6 +4859,7 @@ PREVIEW = {
     "Hazel": (K[4], (30, 25, 20), "Hero"), "Mohair": (K[2], (240, 220, 170), "Sharp"),
     "Roxie": (K[2], (200, 60, 40), "Hero"), "Lugnut": (K[3], (30, 25, 20), "Stern"),
     "Ingrid": (K[1], (240, 220, 170), "Hero"), "Slush": (K[2], (110, 70, 40), "Sharp"),
+    "Kailani": (K[4], (30, 25, 25), "Hero"), "Percival": (K[1], (120, 90, 200), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4796,7 +4874,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

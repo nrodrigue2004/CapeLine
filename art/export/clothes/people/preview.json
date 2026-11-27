@@ -2027,6 +2027,34 @@
     40
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Kailani",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Percival",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    120,
+    90,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
