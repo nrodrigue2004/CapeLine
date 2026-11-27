@@ -379,14 +379,18 @@ end
 local out = {}
 for _, scene in scenes do
 	local sim = UiSim.new(trees, DEVICE)
-	if scene == "loading" then
-		-- the loading splash on its own (gap polish 2026-11-19), as LoadingScreen builds it
+	if scene == "loading" or scene == "loading:boot" then
+		-- the loading splash on its own (gap polish 2026-11-19), as LoadingScreen builds it; loading:boot (Lane C) with
+		-- the longest server start step named on the status line (LoadingScreen's "STARTING THE CITY: <step>")
 		sim:run("loading", function()
 			local gui = UiSim.newInstance("ScreenGui")
 			gui.Name = "Loading"
 			gui.IgnoreGuiInset = true
 			gui.DisplayOrder = 100
-			sim:require("First.LoadingCard").build(gui)
+			local card = sim:require("First.LoadingCard").build(gui)
+			if scene == "loading:boot" then
+				card.status.Text = "STARTING THE CITY: TRAVELSTYLESERVICE"
+			end
 			gui.Parent = sim.playerGui
 		end)
 	else
