@@ -45,6 +45,9 @@ return {
 		grace = 3,
 	},
 	tap = { slop = 14, wait = 0.12 },
+	-- (Lane C) seconds a panel waits for its server's answer before it shows the error state and a retry
+	answerWait = 6,
+	noAnswer = "No answer from the server yet. Close this and open it again.",
 	corner = 4, -- the comic look (2026-11-18): small square-ish corners; round buttons stay round
 	-- the comic ink (nate picked the bold comic mockup, 2026-11-18): Kit gives every drawn panel and button a
 	-- thick ink outline and a hard ink drop shadow down-right; paper panels get faint halftone dots

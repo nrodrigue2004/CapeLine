@@ -4618,3 +4618,43 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3507. The loading card on a short phone (iPhone landscape with the bar): the red "HEROES. VILLAINS. ONE CITY." caption reads clearly.
 - [ ] 3508. A 640 x 360 Android phone (or Studio's emulator at that size) with a gadget equipped: the GADGET button sits beside the status card, not on it; the card is a little narrower and its bar reads "0/100  LV 3: Safehouse". On 720 px and wider phones the card is as before.
 - [ ] 3509. A 1024 x 768 iPad during a world boss fight: the boss bar sits between the radar (beside the status card) and the tracker, not over the radar, and reads "60%   phase 2   4:59" / "Break its 2 cannons to join" at a readable size. On PC (1920 x 1080) the bar is the wide top-centre one with the long words. Incident rows in the tracker (PC and tablet) read clearly: "1/2 Carry them to the pad  1:19" (the distance drops only when the line would not fit).
+- [ ] 3510. Open the Hero Pass, badge book, jobs, journal, mentor, nemesis poster, Rogues File and lore archive with the server slow or stopped (Studio: pause the server's script, or open them during a long hitch): after about 6 s each shows a red "No answer from the server yet. Close this and open it again." (the Hero Pass: "The Hero Pass did not load." with RETRY) instead of loading for ever. With a normal server they open as before.
+
+## Polish pass 37
+
+Polish pass 37 (2026-11-27, destruction as a player lives it: the whole loop after the balance passes; notes/Polish Pass.md "Thirty-seventh pass"). These check it in Studio:
+
+- [ ] 3300. Bring a building down, walk into its rubble and stay there past 4 minutes: no drone mends it round you; step out to the street: within about 20 s a drone comes and it pops back whole, with nobody inside it.
+- [ ] 3301. Knock holes in a building, climb inside through one and wait quietly 3 minutes: it is not mended round you; on its roof (a whole roof) it is mended under you as before and you stay standing on top.
+- [ ] 3302. Start a sniper nest incident (its robots on a roof) or Dev-spawn robots on a roof, then bring a nearby building with a robot on its roof down: the robot drops to the rubble, is knocked down a beat, gets up and fights; nothing hangs in the air.
+- [ ] 3303. Knock out a mid storey of a tall building with a robot standing on its roof: the top falls and the robot falls with it to the storey left, never floating over the gap.
+- [ ] 3304. Two heroes 400+ studs apart (Downtown and Old Town) each bring down 3 buildings within 6 s: all 6 come down at once; a 4th right beside one hero's 3 waits until the first of them is down (a few seconds), then falls by itself.
+- [ ] 3305. A building held up by the cap (its ground floor gone) never pops back whole: it always comes down.
+- [ ] 3306. Flatten 30+ buildings in one district (Dev panel or a squad), then stop: after 4 quiet minutes several drones (up to 12) work the district at once and it is mostly whole again within about 5 more minutes; a hero who wrecks 3 or 4 buildings sees the usual 3 drones.
+- [ ] 3307. Phone (Low preset) in a flattened district while the surge crews work: the frame stays smooth; only the drones near the camera are drawn.
+- [ ] 3308. Phone (Low preset): two heroes bring down 3 buildings each a little over 250 studs apart, both in view: the frame holds (the dust and falling pieces stay inside the preset's budgets).
+- [ ] 3309. Wreck the buildings round a tower rescue, billboard, roof chase and sniper nest site, then get offered those incidents: none of them stands on a wrecked building; the people on balconies, the billboard and every roof of a chase are on real standing buildings.
+- [ ] 3310. During a nest, tower, billboard or roof chase incident, blast its building with supers: its walls break (holes) but it never comes down; once the incident ends the same building can be brought down.
+- [ ] 3311. A Rooftop Courier contract and a side quest roof chase next to a wrecked block: no drop or hop is on a wrecked roof.
+- [ ] 3312. Level 5 hero with skills and basics: a mid-rise comes down in about 10 s of steady hits at its ground floor; at level 20+ one super brings a tower down; it reads heavy (shake, dust, rubble) both ways.
+- [ ] 3313. A squad of 4 wrecking one block together for 2 minutes: every collapse they earn comes down within a few seconds of its ground floor going; no building stands on nothing for long.
+
+## Polish pass 38
+
+Polish pass 38 (2026-11-27, the Downed, revive and respawn loop end to end; notes/Polish Pass.md "Thirty-eighth pass"). These check it in Studio:
+
+- [ ] 3350. Solo in the open city with nobody within 150 studs: get Downed by a robot pack; DOWNED counts from 4, then the Defeated screen and the 5 s respawn at the nearest visited safehouse.
+- [ ] 3351. A second player stands 50 studs away when you go Down: DOWNED counts from 10; they walk off past 150 studs at 3 s: the count drops to about 4 left; they come back: it goes back up to the full count.
+- [ ] 3352. A squadmate starts REVIVE with 1 s left on DOWNED: the count holds at 0 until the 3 s revive finishes and you stand up (it is not lost to the clock).
+- [ ] 3353. A story mission solo: get Downed by the boss; after 4 s you are back at the stage's checkpoint at once (no 5 s Defeated wait), and no safehouse names show on the Downed or Defeated screen.
+- [ ] 3354. In a mission pocket, tap a safehouse on the picker (if Lane B still shows it): no "respawn set" toast, and you still come back at the checkpoint.
+- [ ] 3355. A squad of 2 in a pocket: one Downed while the other stands near: the full 10 s count, and a defeat brings them back beside the standing member at once.
+- [ ] 3356. Two friends by a robot pack: revive the same friend 3 times inside 10 minutes: the first 2 pay +40 Renown, the third pays none (the revive still happens); revive a third player: it pays again.
+- [ ] 3357. After a revive, stand still under a robot pack: their shots miss for 2.5 s; revive again and cast a skill at once: the next robot hit lands.
+- [ ] 3358. Get defeated near an incident beside a safehouse: the new body stands on the pad for 3 s while the robots' shots miss; cast or throw and they land.
+- [ ] 3359. Carry an incident's citizen and get Downed: they stay on your back while you kneel and crawl; a squadmate revives you and you carry them on to the drop pad; let the count run out instead: they go back where they were found.
+- [ ] 3360. Swim a Sunken Line commuter up and get Downed by a sea robot: you keep hold; revived, swim on to the quay and get paid; defeated, the commuter goes back to the air pocket.
+- [ ] 3361. Flagged, take a hit from another player, then get Downed by robots and leave the game within 15 s: the other player gets no PvP win card and you lose no Credits; leave while standing after a PvP hit: it is still their win.
+- [ ] 3362. Give Up while Downed in the city: back in 2 s at the nearest visited safehouse, the 3 s robot grace on the pad; in the Crater a PvP defeat still respawns in 5 s with its 5 s protection.
+- [ ] 3363. Under a world boss: revive a squadmate (3 s kneel) while the boss strikes; the revived hero's grace holds through one big hit and ends when they swing back.
+- [ ] 3364. Phone: REVIVE and Give Up are taps that work in every check above (3350-3363), and the Downed count reads right after it drops to the solo time.

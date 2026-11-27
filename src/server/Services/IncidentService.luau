@@ -50,6 +50,7 @@ local DataService = require(script.Parent.DataService)
 local CitizenService = require(script.Parent.CitizenService)
 local PerfMonitor = require(script.Parent.PerfMonitor)
 local SiteKit = require(script.Parent.SiteKit)
+local BuildingService = require(script.Parent.BuildingService)
 local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
 local FlagService = require(script.Parent.FlagService)
 
@@ -87,6 +88,7 @@ export type Live = {
 	plan: IncidentPlan.Incident,
 	pos: Vector3,
 	spot: IncidentSpots.Spot,
+	holds: { number }?, -- (polish pass 37) buildings held whole while it runs (IncidentSpots.holds)
 	things: { any }, -- what SiteKit built (cleared at the end)
 	enemies: { [number]: boolean },
 	helpers: { [number]: boolean },
@@ -970,7 +972,13 @@ end
 local function newLive(hero: any, tid: string, spot: IncidentSpots.Spot, level: number, heroic: boolean): Live
 	nextId += 1
 	local at = Vector3.new(spot.x, spot.y, spot.z)
+	-- (polish pass 37) the roof, tower or billboard it stands on is held whole while it runs (a shell: walls still break)
+	local holds = IncidentSpots.holds(spot)
+	for _, bid in holds do
+		BuildingService.pin(bid, true)
+	end
 	return {
+		holds = holds,
 		id = nextId,
 		owner = hero.id,
 		side = hero.side,
@@ -1165,6 +1173,11 @@ end
 -- quiet (polish pass 34): replaced with nobody near (no cue; the devices drop it at once)
 local function finish(inc: Live, ok: boolean, now: number, quiet: boolean?)
 	inc.ended = now
+	-- (polish pass 37) let go of the buildings it held whole
+	for _, bid in inc.holds or {} do
+		BuildingService.pin(bid, false)
+	end
+	inc.holds = nil
 	inc.quiet = quiet == true and not ok
 	if not ok and not quiet then
 		-- (polish pass 34) a lost incident's cue (the time ran out, the runner or a medic got away, the tram rolled off,

@@ -155,6 +155,7 @@ boot("BeaconService", BeaconService.init)
 boot("BuildingService", BuildingService.init)
 boot("CraterService", CraterService.init) -- fix-destroy: ground craters (terrain dug, part ground drawn)
 EnemyService.useHoles(CraterService.holeFloor) -- (polish pass 27) robots on foot walk into real holes
+BuildingService.Fell:Connect(EnemyService.floorGone) -- (polish pass 37) robots fall with a building's floor
 boot("VehicleService", VehicleService.init)
 boot("ThrowService", ThrowService.init) -- H3: pick up and throw (after the city and its vehicles)
 boot("MoveActService", MoveActService.init) -- the 20 mobility moves (nate 2026-11-20)

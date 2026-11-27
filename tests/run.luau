@@ -3304,7 +3304,13 @@ test(
 	"M5: repair drones fix quiet buildings: Damaged after 180 s, Collapsed after 240 s, 20 s each",
 	function()
 		local book = testBook(4)
-		check(#book.drones == 2 * DS.repair.dronesPerDistrict, "3 drones in each district")
+		-- (polish pass 37) plus each district's surge crews, who work only while it is badly wrecked
+		local own = 0
+		for _, d in book.drones do
+			own += if (d.rank or 1) <= DS.repair.dronesPerDistrict then 1 else 0
+		end
+		check(own == 2 * DS.repair.dronesPerDistrict, "3 drones in each district")
+		check(#book.drones == 2 * (DS.repair.dronesPerDistrict + DS.repair.surge.max), "and its surge crews")
 		BuildingState.hit(DS, book, 1, 5000, 0) -- Damaged
 		BuildingState.hit(DS, book, 3, 99999, 0) -- Collapsed (also district A)
 		local _, started = BuildingState.stepDrones(DS, book, 179)
@@ -23996,7 +24002,16 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	Config = Config,
 	place = process.args[1],
 	walker = missionWalker,
-})
+});
+-- the thirty-seventh polish pass (2026-11-27): destruction as a player lives it (a sim of casts and seconds to break a
+-- wall, a storey and a building by level and power kind, rebuild timing and the collapse cap; repairs never close over
+-- a hero, robots fall with their floor, wrecks are never incident sites); ONLY="Polish pass 37" (PASS37_REPORT=1 prints
+-- the tables)
+(require :: any)("./polish_pass37_test")({ test = test, check = check, Config = Config, world = world });
+-- the thirty-eighth polish pass (2026-11-27): the Downed, revive and respawn loop end to end (the solo count, a revive
+-- holding the count, a pocket's respawn at once, the revive Renown cap, the grace ended by a cast, a respawn's grace,
+-- Downed mid-carry, leaving while Downed); ONLY="Polish pass 38" (DEATH_REPORT=1 prints the time-out tables)
+(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

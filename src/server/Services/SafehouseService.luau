@@ -111,6 +111,22 @@ end
 -- A story scene (the opening, a mission pocket) can say where its hero comes back: return a CFrame or nil
 SafehouseService.spawnOverride = nil :: ((any) -> CFrame?)?
 
+-- (polish pass 38) Does this hero's scene say where it comes back (spawnOverride: a mission pocket's checkpoint or
+-- squadmate, the opening's beat)? There the Defeated screen's safehouse pick does nothing (pass 36)
+function SafehouseService.ownRespawn(hero: any): boolean
+	local override = SafehouseService.spawnOverride
+	return override ~= nil and override(hero) ~= nil
+end
+
+-- (polish pass 38) a new body's moment to stand: robot and boss hits miss it for Pvp.downed.respawnGrace s from where
+-- it lands (HeroService.reviveSafe), until its first cast or throw (a robot pack by the safehouse pad shot it as it
+-- stood). PvP keeps its own spawn protection.
+local function landed(hero: any)
+	local now = os.clock()
+	hero.reviveSafeUntil = now + (Config.Pvp.downed.respawnGrace or 0)
+	hero.reviveSafeFrom = now
+end
+
 local function placeCharacter(hero: any, cf: CFrame)
 	local player = hero.player
 	local model = player and player.Character
@@ -142,7 +158,10 @@ local function onSpawned(hero: any)
 		deathSpot[hero.id] = nil
 		chosen[hero.id] = nil -- (polish pass 2) a pick made in a pocket never steers a later city respawn
 		joined[player] = true
-		task.spawn(placeCharacter, hero, override)
+		task.spawn(function()
+			placeCharacter(hero, override)
+			landed(hero)
+		end)
 		return
 	end
 	local c = char(player)
@@ -177,7 +196,12 @@ local function onSpawned(hero: any)
 	joined[player] = true
 	local cf = id ~= 0 and respawnCFrame(id)
 	if cf then
-		task.spawn(placeCharacter, hero, cf)
+		task.spawn(function()
+			placeCharacter(hero, cf)
+			landed(hero)
+		end)
+	else
+		landed(hero)
 	end
 end
 
@@ -193,6 +217,10 @@ end
 function SafehouseService.chooseRespawn(hero: any, id: number): boolean
 	local c = hero.player and char(hero.player)
 	if not c or (id ~= 0 and not Travel.has(c.safehouses, id)) then
+		return false
+	end
+	-- (polish pass 38) not where the scene has its own respawn: the pick did nothing there but said it was set
+	if SafehouseService.ownRespawn(hero) then
 		return false
 	end
 	if id ~= 0 then

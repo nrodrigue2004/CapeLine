@@ -162,6 +162,10 @@ return function(T: any)
 			W.stubs.SafehouseService.visited = function()
 				return {}
 			end
+			-- (polish pass 38) the respawn pick asks whether the scene has its own respawn
+			W.stubs.SafehouseService.ownRespawn = function()
+				return false
+			end
 			hero.maxHealth, hero.health = 500, 500
 			Death.downNow(hero)
 			check(hero.downed == true and not hero.alive, "Downed in the pocket")

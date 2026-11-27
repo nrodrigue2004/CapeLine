@@ -790,8 +790,11 @@ end
 
 local function refreshInfo()
 	local h = State.hero
+	-- (Lane C) a narrowed status card (a phone beside the cluster) keeps single gaps so the line stays 10 px
 	infoText.Text = string.format(
-		"LV %d  %s  %s  GS %d",
+		if statusCard and statusCard.Size.X.Offset < U.phone.statusCompactW
+			then "LV %d %s %s GS %d"
+			else "LV %d  %s  %s  GS %d",
 		h.level,
 		string.upper(h.classId),
 		string.upper(h.setId),

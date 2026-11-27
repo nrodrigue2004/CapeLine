@@ -1124,6 +1124,62 @@ function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: numb
 	return true
 end
 
+-- (polish pass 37, 2026-11-27) the floor under a building's footprint went down (a storey gave way, the building came
+-- down: BuildingService.Fell): a ground robot standing over it kept its old height until it next walked, so a sentry,
+-- a sniper in its nest or a guard on the roof hung in the air over the rubble for good. Each one there more than a
+-- stud over the new floor falls to it now (a fall launch: it lands, is knocked down a beat, and the landing marks the
+-- ground); one that is held, untouchable or never knocked is set down on it. Returns how many fell.
+function EnemySim.floorGone(sim: Sim, x: number, z: number, sx: number, sz: number): number
+	local n = 0
+	for _, e in sim.enemies do
+		if not e.alive or e.ai == "flyer" or e.launch then
+			continue
+		end
+		local r = bodyRadius(e)
+		if math.abs(e.x - x) > sx / 2 + r or math.abs(e.z - z) > sz / 2 + r then
+			continue
+		end
+		local half = halfHeight(e.cfg)
+		local floor = sim.heightAt(e.x, e.z, e.y) + half
+		if e.y <= floor + 1 then
+			continue
+		end
+		n += 1
+		local still = e.held or e.untouchable or (e.cfg.immune and table.find(e.cfg.immune, "knockback"))
+		if still then
+			if not e.held then
+				e.y = floor
+			end
+			continue
+		end
+		local dx, dz = e.x - x, e.z - z
+		local l = math.sqrt(dx * dx + dz * dz)
+		if l < 1e-4 then
+			dx, dz, l = 1, 0, 1
+		end
+		e.launch = {
+			dx = dx / l,
+			dz = dz / l,
+			total = 0,
+			moved = 0,
+			lift = 0,
+			speed = 0,
+			base = e.y,
+			ghost = 0,
+			y0 = e.y,
+			fall = 0,
+			pops = 0,
+			stage = 0,
+		}
+		e.windupUntil = 0
+		e.aimUntil = 0
+		e.mendUntil = 0
+		cutHook(sim, e)
+		table.insert(sim.launched, e)
+	end
+	return n
+end
+
 function EnemySim.launching(sim: Sim, id: number): boolean
 	local e = sim.byId[id]
 	return e ~= nil and e.launch ~= nil

@@ -590,7 +590,8 @@ return function(T: any)
 			return seed / 2147483648
 		end
 		local maxDamaged, maxStanding, maxRemoved, collapses, maxOpen6 = 0, 0, 0, 0, 0
-		local times = {}
+		local times, places = {}, {}
+		local maxServer6, checked = 0, 0
 		local rams, ramsOk = 0, 0
 		for t = 0, 120, 0.5 do
 			for hero = 1, 10 do
@@ -605,6 +606,7 @@ return function(T: any)
 				if r.changed and r.state == BuildingState.COLLAPSED then
 					collapses += 1
 					table.insert(times, t)
+					table.insert(places, b)
 				end
 				CraterRules.add(G, crBook, x, 0, z - 6, dmg, "part", t)
 				-- flying through walls flat out: 4 rams a second
@@ -616,9 +618,9 @@ return function(T: any)
 				end
 			end
 			for _, h in BuildingState.stepHeld(D, book, t) do
-				local _ = h
 				collapses += 1
 				table.insert(times, t)
+				table.insert(places, world.buildings[h.id])
 			end
 			CraterRules.step(G, crBook, t)
 			local removed = BuildingState.takeRemoved(book)
@@ -637,13 +639,26 @@ return function(T: any)
 			end
 			maxDamaged = math.max(maxDamaged, damaged)
 			maxStanding = math.max(maxStanding, standing)
-			local open6 = 0
-			for _, ct in times do
-				if t - ct < D.collapseTime then
-					open6 += 1
+			-- (polish pass 37) the cap is one place's (collapseNear) with collapseServer on the server: as each collapse
+			-- started, how many had started in the 6 s before it round it (itself included), and on the whole server
+			local open6, server6 = 0, 0
+			for i = checked + 1, #times do
+				local near, all = 0, 0
+				for j = 1, i do
+					local a, b = places[i], places[j]
+					if times[i] - times[j] < D.collapseTime then
+						all += 1
+						if (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < D.collapseNear ^ 2 then
+							near += 1
+						end
+					end
 				end
+				open6 = math.max(open6, near)
+				server6 = math.max(server6, all)
 			end
+			checked = #times
 			maxOpen6 = math.max(maxOpen6, open6)
+			maxServer6 = math.max(maxServer6, server6)
 		end
 		local P = Config.Presets
 		local low = P.low or P[1]
@@ -662,7 +677,8 @@ return function(T: any)
 				#crBook.list
 			)
 		)
-		check(maxOpen6 <= D.maxCollapses, "never more than 3 collapses started in 6 s")
+		check(maxOpen6 <= D.maxCollapses, "never more than 3 collapses started in 6 s in one place")
+		check(maxServer6 <= D.collapseServer, "nor more than collapseServer on the server")
 		check(#crBook.list <= G.maxLive, "live craters capped")
 		check(ramsOk < rams, "the impact caps bite")
 		check(maxRemoved * 6 < 8000, "one diff batch stays a few KB")
