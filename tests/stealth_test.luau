@@ -57,8 +57,10 @@ return function(T: any)
 		local front = StealthRules.sightRate(S, e, { x = 0, y = 3, z = -30 })
 		check(front > 0, "a hero 30 studs in front is seen")
 		check(StealthRules.sightRate(S, e, { x = 0, y = 3, z = 40 }) == 0, "one 40 studs behind is not")
-		local side = StealthRules.sightRate(S, e, { x = 0, y = 3, z = 12 })
-		check(side > 0 and side < front, "very close behind is sensed slowly (peripheral)")
+		-- (polish pass 35) beside it, not in its back arc (StealthRules.inBackArc: a takedown's approach)
+		local side = StealthRules.sightRate(S, e, { x = 12, y = 3, z = 2 })
+		check(side > 0 and side < front, "very close beside is sensed slowly (peripheral)")
+		check(StealthRules.sightRate(S, e, { x = 0, y = 3, z = 12 }) == 0, "and straight behind not at all")
 		check(
 			StealthRules.sightRate(S, e, { x = 0, y = 3, z = -60 }) > 0
 				and StealthRules.sightRate(

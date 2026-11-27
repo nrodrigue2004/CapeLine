@@ -199,6 +199,9 @@ return {
 
 	-- Gadgets (the gadget slot): one active each, used with the GADGET button.
 	gadgetOrder = { "GrapplingHook", "SmokeBomb", "ShieldDrone", "Decoy" },
+	-- (polish pass 35) other players are sent a gadget's use (its throw, cloud, drone or hologram) only within this
+	-- many studs and in the user's own phase (it went to every player on the server, a private run's to outsiders)
+	gadgetSeen = 300,
 	gadgets = {
 		GrapplingHook = { name = "Grappling Hook", cd = 30, range = 90, time = 0.7, height = 6 },
 		SmokeBomb = { name = "Smoke Bomb", cd = 40, radius = 18, blind = 3 },

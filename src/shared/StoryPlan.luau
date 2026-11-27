@@ -542,10 +542,20 @@ function StoryPlan.sceneTimed(
 end
 
 -- The beat's length on the server (every member's lines fit): the longest of both sides with no picks, every first
--- option and every second option
-function StoryPlan.sceneSeconds(Config: any, step: any): number
+-- option and every second option. (polish pass 36) present: the members watching it ({ { side, choices } }, each
+-- member's own side and saved picks, as their device times the lines, StoryHud): the longest of theirs only. The
+-- longest of every side and pick held a solo hero's letterbox up to 2.4 s past their last line (Safehouse's offer)
+-- with nothing on screen. Empty or nil: as before.
+function StoryPlan.sceneSeconds(Config: any, step: any, present: { { any } }?): number
 	local n = (Config.Story.saveRoom and Config.Story.saveRoom.choices) or 24
 	local best = step.seconds or 0
+	if present and #present > 0 then
+		for _, p in present do
+			local _, len = StoryPlan.sceneTimed(Config, step, p[1], p[2] or table.create(n, 0))
+			best = math.max(best, len)
+		end
+		return best
+	end
 	for o = 0, 2 do
 		local picks = table.create(n, o)
 		for _, side in { "hero", "villain" } do

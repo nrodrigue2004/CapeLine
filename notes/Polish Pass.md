@@ -1457,6 +1457,7 @@ rule is nate's earlier call, so it is flagged, not changed.
 
 For Lane B: TravelStyleFx (the cosmetic flight trails) draws every player's trail, motes and bursts at any distance and
 on every preset; on phones it wants a camera range (like othersRange) and motes off on the low preset.
+
 ## Twenty-fifth pass (2026-11-26)
 
 Why: the first 30 minutes and early progression after the balance passes (13's ability numbers, 14's weapons, 22's
@@ -1632,6 +1633,7 @@ Config.Story.spawnClear from heroes; the 6-on-one cap and its wait ring hold wit
 
 For Lane B: none needed (no HUD text, toast or sound change; the hook and net reuse the existing TELL whine).
 For pass 25's files: none touched.
+
 ## Twenty-eighth pass (2026-11-26)
 
 Why: weapons end to end, how they play and progress: the 40 weapons (M1 strings, Z X C V, holds, families, the
@@ -1791,6 +1793,7 @@ For Lane B: Toasts, Hud (NEXT LV) and JuiceFx's level-up line can pass the Journ
 `nextUnlock` and `unlockAt` so Act 2 and 3 missions read as unlocks; the phone pill reads "MISSION 13 AT LEVEL 15" (Act 3
 counts from 1 elsewhere: "Act 3, Mission 1"); Patch has no line during a level wait (the HUD's "Help out around the city!"
 could name side quests or the Task Force board).
+
 ## Thirtieth pass (2026-11-26)
 
 Why: the endgame and the long-term loops, what brings a player back on day 7 and day 30: levels 30 to 50, Legacy, gear
@@ -1912,6 +1915,7 @@ Checked and fine (no change):
 For pass 32 (performance, not changed here): EnemyService's height function now calls CraterService.holeFloor, which walks every live crater, on every robot height look (walks, wall and step checks, lineClear's up to 48 looks a blow); a per-tick hole list or a cell lookup would cut it. #3's held incident rows go twice a second per held incident to each player who knows it (8 numbers; about 1-2 per player at most times). FlagService.send formats its key string for every player every 0.25 s. EnemySim.lineClear per hero per area blow.
 
 For Lane B: WorldHud's tracker key for an incident includes `inc.deadline`, which every IncidentUpdate rewrites (`now + left`, a fresh float), so a tracker hidden with its X comes back on the next update of any incident (every keep-alive before, twice a second while a clock is held now); keying on the incident id instead would keep it hidden. GuideClient's cost-held move training line never expires: with the Guide radio off it waits behind the queue for good (harmless while the radio is off; said late when it is turned on).
+
 ## Thirty-second pass (2026-11-26)
 
 Why: performance after passes 7 to 30, for a 30-player server and for phones. Many of those passes added work per hit,
@@ -2132,3 +2136,142 @@ owner gets the contract's pay); the deep is a 2-minute burst (caches 6-9x an inc
 could show "43%"; the lone Mimic change also holds for the side quests' find steps and the events' Mimic waves
 (ParadeGoneWrong, HarbourFog); WorldHud's incident tracker key includes the deadline (pass 31's note). For pass 33:
 nothing found.
+
+## Thirty-fifth pass (2026-11-26)
+
+Why: stealth and gadgets end to end, how they play and read: the sneak, robot sight cones and hearing, takedowns, the
+Rogue's cloak, the meter, what breaks stealth, how robots search and give up, stealth in missions, incidents and
+contracts, around other players and in PvP, bosses against the cloak; then every gadget's cooldown, use, aim and
+effect on phones, pads and keyboards. Measured with small EnemySim runs (a robot planted at the origin, a sneaking hero
+at the sneak's 11 studs a second, 60 Hz steps) against pass 27's phone rule (0.45 s to see and press) and the meter's
+0.2 s send; read StealthService, StealthClient, the PvP aim, GearService's gadgets, GadgetClient and GadgetFx. No new
+feature, no save change (ProfileSchema untouched). Tests in `tests/polish_pass35_test.luau` (`ONLY="Polish pass 35"`,
+`PASS35_REPORT=1` prints the tables). Studio checks 3200-3213.
+
+A sneaking hero standing in front of a Brute Bot in daylight (its cone 70 x 0.55 = 38.5 studs; EnemySim's 10 Hz think):
+
+| Studs in front | "?" to "!" before | now | "!" after it first sees you, now |
+| 5 | 0.32 s | 0.82 s | 0.95 s |
+| 8 | 0.32 | 0.82 | 0.95 |
+| 12 | 0.20 | 0.82 | 1.07 |
+| 20 | 0.30 | 0.82 | 1.07 |
+| 30 | 0.50 | 0.83 | 1.18 |
+| 36 | 0.73 | 0.85 | 1.30 |
+
+| Case | Before | Now |
+|---|---|---|
+| Sneak up from 20 behind to 6.5 at 11 a second: the takedown open (in reach, unaware) before the "?" | 0.10 s | stays open (6 s run); a hero who walks into its back (under 2 studs flat on a Brute) is noticed at 1.65 s |
+| A robot fighting a hero who cloaks within 2.5 s of a cast: think steps it still targets the hero, "aware" events, in 1 s | targeted all 60 steps, 9 events | lets go on its next think (2 steps), 0 events |
+| A takedown's blow, share of what it should take (a kill, an elite's 40%) | Shield Bearer from above in front 0%, Null Sentinel 20%, any of 18 robot kinds behind a Bearer's raised shield 40% | 100% each |
+| A robot a thud turned "?": takedowns the server takes | every one in the thud's 16 studs (the device offered none) | none |
+
+| 1 | A sneak up behind a robot: its peripheral sense (slow, within 0.3 of its range) covered its back, so the "?" came 0.10 s after the hero reached takedown reach and the prompt went with it: takedowns from behind were near impossible, on a phone always. | The back arc (takedown.behind, 75 degrees either side) senses a quiet hero only at touch range (StealthRules.inBackArc); its sides still sense slowly. | #0 #1 |
+| 2 | Within 20 studs in front a sneaking hero's "?" turned "!" 0.20-0.32 s later: shorter than a phone player's reaction plus the meter's send, so the "?" warned nobody. | Config.Stealth.awareness.grace 0.75 (NATE TO TUNE): a "?" raised from unaware lasts at least that long before sight alerts it (e.susAt). A cast right by it, a search and a lure skip it. | #0 #2 |
+| 3 | Cloaking within 2.5 s of a cast (the cloak's main use, getting out of a fight) left the hero loud: robots let go of the cloaked hero and took it back by distance on the same think, every think (it kept fighting, 10 "aware" events a second to every device near). | The cloak and Vanishing Act forget the fight before them (as Robot Guise already did); robots, a boss's turn and a crowd rebalance never take a cloaked hero past a bump. | #0 #3 #5 |
+| 4 | Mobility move hits and perk bursts (CombatService.moveHit and burst: ground pound, dash strikes, Quakeheel, Echo Trail) never made the hero loud: a cloaked Rogue hit robots with them for the whole cloak, unseen, with Opening's crits. | A hit sets hero.loudAt; StealthService takes it like a cast (loud, a noise if quiet, the cloak breaks). | #4 |
+| 5 | A takedown's blow went through EnemySim.damage with the hero's place as `from`: from above in front of a Shield Bearer it did 0 (its guard), a Null Sentinel took 20% of its share, a robot behind a Bearer's raised shield 40% (the kill failed), and a set-hits robot (the opening's drones) took one hit's share. | StealthRules.takedownAmount through mitigation, no `from` (the blow lands on its back panel, as the code's comment meant), a kill clears hitLife. An event robot's gap rule only raises a new hero's hit, so nothing there. | #0 #6 |
+| 6 | A hero Downed in the 0.52 s beat still landed the blow. | No blow when Downed (the robot only reels). | #7 |
+| 7 | The server took a takedown on a "?" robot though the device never offered one: a changed client could chain takedowns through the robots a thud had just turned. | canTakedown refuses any robot that is not unaware ("aware"). | #7 |
+| 8 | A press inside the server's 1.2 s takedown cooldown showed the prompt and was refused with nothing on screen. | StealthClient shows no prompt until the cooldown is over; a refusal (not the cooldown) lets you press again. | #7 |
+| 9 | The server trusted the device's "sneaking" and its move mode: a hacked walk or flying low with the mode faked was quiet at any speed. | Config.Stealth.sneak.pace 1.4 x the hero's own walk speed + 2 over 0.5 s (NATE TO TUNE, StealthRules.sneakPace): faster is not quiet (noticed by distance); never stood up or pulled back. | #10 |
+| 10 | A cloak started unflagged kept its 6 s once the hero was flagged (the Crater's warning ran out, the PVP button). | StealthRules.cloakEnd: flagged mid-cloak it ends at most pvpTime (3 s) after it started. | #11 |
+| 11 | A cloaked flagged enemy was auto-aimed by phones and pads and lock-on-able at any range, while a mouse had to find a 0.9-alpha shimmer by eye. | StealthRules.aimable and PvpClient.aimTargets: auto-aim and the lock take it only within the shimmer's 40 studs (a lock lets go past it), on every device; hand-aimed hits still land. | #12 |
+| 12 | A gadget had only an alive check: a Downed hero hooked away, dropped a shield drone or a decoy; a stunned one hooked out of the stun; on a fast-travel flight, in the creator or carrying too. | The cast's gate (HeroService.disabled, traveling, the creator, carrying). | #13 |
+| 13 | Every gadget use went to every player on the server: a private run's smoke, drone and decoy reached outsiders standing at the same spot, and the whole city drew far-off clouds. | Only within Config.Gear.gadgetSeen (300, new) in the user's own phase. | #14 |
+| 14 | The Grappling Hook had no line: the hero flew to a point with only the throw clip. | GadgetFx.hook: a line and claw from the right hand to the hooked point through the pull, on every device. | #15 |
+| 15 | A hook that found nothing in reach showed nothing at all. | The server marks the miss; the line shoots out to the hook's reach along the aim and winds back (no cooldown spent, as before). | #15 |
+
+Checked and fine (no change):
+- Allies fighting near a sneaking hero: robots on the loud ally never call the rest to the sneaker (a call goes only for a quiet target); a robot already fighting keeps its sense off, so a sneaker beside the fight stays hidden.
+- Searching and giving up: a robot that loses its hero searches where it last saw it at half speed for awareness.hold (4 s), then goes back to its patrol; the leash's walk home forgets it; a robot called by another gets 1 s to find the hero before it searches.
+- Missions, incidents and contracts: the quiet routes pay once with nobody in the party spotted; private runs' noises, takedowns and cloak events stay in their phase (solo keys); mission bosses refuse takedowns ("boss") and lose a cloaked hero past a bump like any robot (the first hit ends the cloak); the stakeout contract's Sneak Bots are unaffected.
+- Bosses against the cloak: world bosses still see and hit a cloaked hero (Decisions: kept; a 6 s untargetable window every 28 s would be the strongest boss tool), Opening never crits in PvP, a PvP hit breaks the cloak, a flagged enemy sees the 40-stud shimmer and a cloaked hero's plate shows only to its squad.
+- Smoke Bomb (blind 3 s and drop the target in 18 studs, its cloud drawn over that radius), Shield Drone (15% of max health for 8 s, the drone goes when the shield breaks) and Decoy (taunt in 30 studs for 5 s, a Rogue's lure 120) do what they show; cooldowns 30, 40, 45 and 60 s run from the server's book with the 0.1 s leeway; GADGET is a cluster button on touch, held RS on a pad, 3 on a keyboard; aim is the crosshair's (pass 12).
+
+Left as found: Config.Stealth.noise.landing (35) and sneak.hush are never used: no landing makes a noise (a cloaked flier landing by robots, a drop from a roof onto one); wiring it would make the drop takedown noisier, so it is nate's call. A building collapse makes no noise for robots near it either (the cast that broke it already does). The client cannot tell a mission boss (EnemySim `boss`) or a scripted robot from a plain one (both wire bytes are full), so their TAKEDOWN prompt still shows and the server refuses it.
+
+Older tests updated on purpose: Stealth's peripheral check now stands beside the robot (straight behind is the back arc, unseen; #1), and pass 12 #8 reads the gadget's aim kept as `lastAim` before it is sent (#15).
+
+For Lane B: a refused takedown (StealthEvent k "refused", why aware, boss, far, front, busy, gone) shows nothing on any device: a short tag on the prompt ("IT SEES YOU", "TOO FAR") would say why. The stealth meter's text could name the grace ("IT'S LOOKING..." while a robot's "?" is up).
+
+## Thirty-sixth pass (2026-11-26)
+
+Why: nate, "missions glitchy". Pass 29 did the gates between missions; this pass is inside them, played as a hero would
+on a phone: MissionService, the 7 pockets (PocketLayout), StoryPlan's steps, the fights, markers, fail and retry,
+checkpoints, Downed, Give Up, leaving and dropping mid-run, squads (late, leaving, mixed sides, different progress),
+the trips in and out, timers, soft-locks, robots out of reach, rewards once, and pacing. No new feature, no save change
+(ProfileSchema untouched). New: a small pure sim of every story mission's steps in `tests/polish_pass36_test.luau` (#0;
+`MISSION_REPORT=1` prints the table, `=2` every step): missions 2 to 18 on the real data (Config.Story's steps and
+branches, PocketLayout's points, StoryPlan's stages and beat lengths, Formulas' robot health) at pass 8's pace (a run of
+Config.Move.run with a third more for walls, a level's Zap Bolt x1.5, a choice card read in 4 s), for a solo Vigil, a
+solo Syndicate, a squad of 3 and a mixed pair. Each step's time and its dead time: a walk with nothing to fight, a
+letterbox past the member's own last line, a side waiting on the other. On-map sites are measured on the pocket's
+points (MapSites lays them out under a yaw and a 0.95-1 scale). Fights in the model are quicker than a real new hero's
+(pass 8: real play about 2x); the walks and the waits are what it measures. Studio checks 3250-3264.
+
+Per mission, before > after (solo Vigil unless named; seconds; "back" is the walk from where a solo hero respawns to
+the fight they died in, the worst of the mission; "far" the hold waves that came down more than 80 studs from where the
+party was holding, out of every robot's sight):
+
+| # | Mission | Solo total | Solo dead (longest) | Letterbox tails | Back after a wipe | Villain total, dead | Squad of 3 | Mixed pair, its wait | Far waves |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | Safehouse | 117 > 112 | 23 > 17 (12 > 10) | 3.1 > 0 | 14 > 7 | 144 > 142, 17 > 15 | 116 > 111 | 146 > 143, 25 | 0 |
+| 3 | Framed | 170 > 170 | 22 > 22 (14) | 0.2 > 0 | 14 > 7 | 178 > 177, 21 > 20 | 136 | 189, 25 | 2 > 0 of 4 |
+| 4 | The Copy | 117 > 116 | 21 > 20 (14) | 0.9 > 0 | 16 > 6 | 146, 45 | 117 > 116 | 117, 0 | - |
+| 5 | The Signal | 147 > 145 | 24 > 21 (15) | 2.2 > 0 | 24 > 3 | 146 > 145, 20 | 138 > 136 | 140, 1 | 0 of 4 |
+| 6 | Live | 221 > 220 | 31 > 30 (21) | 0.6 > 0 | 13 > 12 | 262, 55 > 54 | 176 > 175 | 234, 25 | 2 > 0 of 4 |
+| 7 | Most Wanted | 169 | 13 (6) | 0 | 20 > 5 | 137, 20 > 19 | 115 | 172, 47 | - |
+| 8 | The Line | 178 > 170 | 19 > 17 (11) | 1.3 > 0 | 18 > 2 | 163 > 161, 9 | 172 > 164 | 176 > 174, 18 > 22 | - |
+| 9 | The Archive | 197 | 30 (19) | 0 | 19 > 10 | 192 > 194, 28 > 31 | 190 | 200, 19 > 20 | 0 of 4 |
+| 10 | The Old Grounds | 184 > 180 | 26 > 23 (11) | 1.8 > 0 | 12 > 11 | 195 > 194, 56 > 55 | 176 > 173 | 183 > 181, 11 > 9 | 0 of 3 |
+| 11 | Confession | 199 > 197 | 21 > 20 (12) | 1.5 > 0 | 12 > 7 | 152 > 135, 64 > 47 | 148 > 147 | 199, 52 > 55 | 0 of 3 |
+| 12 | Stolen Light | 168 > 167 | 16 > 15 (8) | 0.7 > 0 | 12 > 8 | 157 > 156, 30 > 29 | 127 | 194 > 186, 56 > 49 | - |
+| 13 | Taken | 182 > 181 | 24 > 23 (17) | 1.0 > 0 | 19 > 17 | 168 > 156, 15 | 146 > 145 | 177, 21 > 24 | 0 of 3 |
+| 14 | Uneasy Truce | 141 | 24 (13) | 0 | 19 > 13 | 150 > 147, 41 > 38 | 139 | 161, 22 | - |
+| 15 | Guardian Protocol | 183 > 178 | 12 (11) | 0 | 18 > 11 | 183 > 177, 13 > 12 | 181 > 176 | 182 > 177, 4 | 0 of 12 |
+| 16 | Hero Hall | 235 > 223 | 49 > 37 (25 > 13) | 0.3 > 0 | 18 > 12 | 221 > 220, 38 > 37 | 180 > 168 | 219 > 207, 33 > 21 | - |
+| 17 | The Core | 200 > 199 | 4 > 3 (3) | 0.5 > 0 | 11 > 8 | 171, 3 > 2 | 180 | 199 > 198, 31 | 0 of 8 |
+| 18 | Become One | 181 | 10 (10) | 0.1 > 0 | 11 > 10 | 185 > 183, 12 > 11 | 138 | 175 > 173, 3 > 1 | - |
+
+Summed over the 17: letterbox tails 14 > 0 s (solo Vigil), the worst walk back after a solo wipe about 270 > 150 s (each
+after the 15 s of Downed and respawn; The Signal's 24 s was a re-climb of Crane Tower), far hold waves 4 > 0. A few rows
+moved the other way by a second or three: the find marker's near end finishes some searches farther from the next step
+(The Archive's drives, The Line's), and the mixed pair's wait grew where one side's step got shorter than the other's.
+Three times the model's length of every mission is still inside its abandon timer (twice its minutes plus 5; checked).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A camera beat ran for the longest lines of every side and pick (StoryPlan.sceneSeconds): a solo hero's letterbox sat empty up to 2.4 s after their last line (Safehouse's offer), 0.1-3.1 s a mission | The beat runs until the lines of the members watching are read, each by their own side and saved picks as their device times them (`present`; nobody named: as before); never under the camera's own seconds | #0 #1 |
+| 2 | A hold step's waves went round its rings in list order whatever the party did: Framed's and Live's rings stand 75-260 studs apart, so waves landed at a ring already held or not reached, past every robot's sight (70-90), filling the run's robot cap | The ring still to hold nearest the party (MissionRules.holdWave); none held or nobody placed: the list's turn | #0 #2 |
+| 3 | An unanswered choice card held a squad 150 s before SKIP AHEAD let a squadmate take it | `Config.Story.failsafe.stallBy.choice` 45 (MissionRules.stalled reads a kind's own wait; NATE TO TUNE) | #3 |
+| 4 | A solo hero (or a wiped squad) came back at the pocket's spawn: 150-300 studs from every boss and fake, Crane Tower's Warden 180 studs up (a climb with no Flight), 10-24 s of walking after the 15 s of Downed and respawn | Each stage's checkpoint per side, where its first standing member is as the stage begins, on the floor under them (MissionRules.checkOk: not Downed, mid-trip, fallen or 30+ studs up); nobody standing: there (MissionRules.respawnAt); pass 9's beside-a-standing-member first; a task force's next leg forgets the old pocket's | #0 #4 (walker: The Signal's tower top) |
+| 5 | The fake, boss or twins a camera beat holds for a later step were made at the party's size as the beat began; a member leaving during it left the step's robot at the old size (a squad of 3 down to 1 fought Radiant at 2.2x a solo's health) | rescale sizes the held actors too | #5 (walker: Framed) |
+| 6 | rescale scaled the step's evil twins with the party (they are one hero's own copy at their health): a member leaving mid-twin weakened the others' twins | Twins are never party-scaled | #6 |
+| 7 | A member who left during the scan beat left their held copy standing frozen through the whole twin fight | releaseMember drops the leaver's held twin | #7 (walker: The Copy) |
+| 8 | A squadmate near the leader who was in a fight (or Downed, mid-trip) was dropped from the party with no word: the leader vanished on them | SquadService.partyOf keeps them, MissionService.enter leaves them out and tells them why (missionRefused combat or busy, MissionRules.leftOut) | #8 |
+| 9 | The cracked fake held for its Film or Rip out step kept half its health and took every hit: a hero still swinging could kill it, and the camera beat after had nothing to look at | Untouchable while kept | #9 |
+| 10 | A find or carry step's waves aimed at the run leader's goal: in a mixed pair the other side's waves came down at the leader's drop pad while the leader carried someone | That side's own member (its chooser, else its first) | #10 |
+| 11 | A find step's marker always led to the list's first spot left: Hero Hall's party at the last gate was sent to the first core and back down (380 studs, a 25 s quiet walk) | The spots left are walked from the nearer end of the list (MissionRules.findNext), so pass 8's walking order holds from its own start | #0 #11 |
+| 12 | A reach step ends when one member gets there: a squadmate with no Flight was left at the foot of Crane Tower for the camera beat, the hold and the Warden, all sized for the whole party (and behind on the Safehouse gauntlet) | The rest of the side comes up beside the point under the fade when more than 60 studs off or 20 under it (`Config.Story.regroup`, MissionRules.leftBehind; NATE TO TUNE) | #12 (walker: The Signal) |
+
+Checked and fine (no change): every step kind ends (a full server waits, a switched-off robot moves the story on, an
+empty layout list moves on; passes 5, 8, 9, 15, 16); stage to stage has no server gap (the next stage starts the tick
+the last one ends; the kept-choice 1.5 s and the War-Frame's 3 s topple are the only waits); rewards are paid once
+(finishRun is guarded, a task force pays each leg and fires Cleared once, Heroic marks once); leaving, dropping, the
+leader going (passLead) and the fade-in drop (passes 5, 15, 16); a Downed member stands up for a beat, a talk or a
+choice and goes home standing; robots out of reach come back (the failsafe: high, under the floor, 260 away) and the
+leash never pulls a boss; the abandon timer (twice the minutes plus 5) is never near a real run; the War-Frame stands
+still (speed 0), so its marker at the arena's point is right.
+
+Not changed, for nate: a mixed pair waits 0-56 s a mission (sum) for the other side (the carries, finds and talks are
+each side's own; letting a finished side help search or carry would cut most of it); Live opens with a 21 s quiet
+walk from the spawn to backstage (320 studs), and the longest other quiet walks are the Syndicate's (Confession's
+search 31 s, the Old Grounds' break 29, Stolen Light's fight 21, Uneasy Truce's search 23): moving story points is a
+layout call; a solo hero Downed in a pocket waits the whole 10 s with nobody to revive (Give Up is there); a story run
+has no late join (a squadmate who arrives after the trip in cannot follow; task forces can rejoin); `CHECK_DROP` 30 in
+MissionService (how high over the floor a member may be and still set the checkpoint).
+
+For Lane B: the Defeated screen's safehouse picker still shows in a pocket, and the pick does nothing there (the run's
+checkpoint wins); a squadmate left out gets the plain "Not during a fight" or "Finish what you are doing first" (a line
+naming the squad's mission would read better); the stall toast ("Stuck? Tap SKIP AHEAD") reads odd while your own
+choice card is up after 45 s; the regroup fade on a reach step has no line ("Brought up to your squad").

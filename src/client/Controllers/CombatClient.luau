@@ -327,7 +327,7 @@ local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 	for id, pos in EnemyRenderer.each() do
 		consider(id, pos)
 	end
-	for _, t in PvpClient.targets() do
+	for _, t in PvpClient.aimTargets(origin) do -- (polish pass 35) a cloaked enemy only within its shimmer
 		consider(t.id, t.pos, true)
 	end
 	for _, source in targetSources do

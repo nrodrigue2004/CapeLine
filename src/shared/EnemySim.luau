@@ -224,6 +224,7 @@ export type Enemy = {
 	lookZ: number?,
 	lookUntil: number,
 	alertAt: number, -- when it was last alerted (a called robot gets a moment to pick its hero)
+	susAt: number?, -- (polish pass 35) when its "?" came up from unaware (sight then needs awareness.grace s to alert)
 	boss: boolean?, -- a mission's boss robot (MissionService): never a stealth takedown
 }
 
@@ -1724,7 +1725,7 @@ function EnemySim.bossTurn(
 	local mine = if targetId then EnemySim.threatOf(config, e, targetId, now) else 0
 	local best, bestT = nil, math.max(mine * A.ratio, e.maxHealth * A.share)
 	for _, h in heroes do
-		if h.alive and h.id ~= targetId and not h.quiet then
+		if h.alive and h.id ~= targetId and not h.quiet and not h.cloak then -- (polish pass 35) nor a cloak
 			local t = EnemySim.threatOf(config, e, h.id, now)
 			local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
 			if t > bestT and d <= reach then
@@ -1906,6 +1907,7 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 						h.alive
 						and h ~= target
 						and not h.quiet
+						and not h.cloak -- (polish pass 35)
 						and (not cfg.hunter or airborne(sim, h, cfg.airborne))
 					then
 						local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
@@ -1931,9 +1933,15 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 		for _, h in heroes do
 			if h.alive and (not cfg.hunter or airborne(sim, h, cfg.airborne)) then
 				local d = dist3(e.x, e.y, e.z, h.x, h.y, h.z)
-				-- a quiet hero only once this robot is alerted to it (it saw or heard it); a lure from its radius
-				local reach = if h.quiet
-					then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id then cfg.aggro * 1.6 else -1)
+				-- a quiet hero only once this robot is alerted to it (it saw or heard it); a lure from its radius.
+				-- (polish pass 35) a cloaked hero (or a guise) never past a bump, loud or not: cloaked straight after a
+				-- cast, a robot let go of it and took it back by distance on the same think, every think (the cloak did
+				-- nothing for its first 2.5 s and 10 "aware" events a second went out)
+				local reach = if h.cloak and S
+					then (if d <= S.rogue.cloak.bump then cfg.aggro else -1)
+					elseif h.quiet then (if e.aware >= EnemySim.ALERTED and e.susHero == h.id
+						then cfg.aggro * 1.6
+						else -1)
 					else math.max(cfg.aggro, h.lure or 0)
 				-- (polish pass 5) each robot already on a hero puts them `spread` studs farther (a party splits a squad)
 				local n = 0
@@ -1963,6 +1971,7 @@ local function upkeepTarget(sim: Sim, e: Enemy, heroes: { Hero }): Hero?
 			then
 				-- drawn by a Rogue's lure from past its sight: it comes to look ("?")
 				e.aware = EnemySim.SUSPICIOUS
+				e.susAt = now
 				table.insert(
 					sim.events,
 					{ k = "aware", e = e.id, x = e.x, y = e.y, z = e.z, lvl = 1, hero = best.id }
@@ -3430,11 +3439,19 @@ local function sense(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	end
 	if e.aware >= EnemySim.ALERTED then
 		return -- called a moment ago: upkeepTarget picks its hero
-	elseif e.sus >= A.alerted and e.susHero then
-		alertTo(sim, e, e.susHero :: number, true)
 	elseif e.aware == EnemySim.UNAWARE and e.sus >= A.suspicious then
 		e.aware = EnemySim.SUSPICIOUS
+		e.susAt = now
 		awareEvent(sim, e, 1, e.susHero)
+	elseif
+		e.sus >= A.alerted
+		and e.susHero
+		-- (polish pass 35) a "?" from unaware shows at least awareness.grace s before sight alerts it (a phone
+		-- player's 0.45 s to see it and the meter's 0.2 s; it went "!" 0.2-0.3 s after the "?" within 20 studs). A
+		-- robot already searching (it was alerted, or lost a cloaked hero) has no grace
+		and now - (e.susAt or -math.huge) >= (A.grace or 0)
+	then
+		alertTo(sim, e, e.susHero :: number, true)
 	elseif e.aware == EnemySim.SUSPICIOUS and e.sus < A.suspicious * 0.5 and now >= e.lookUntil then
 		e.aware = EnemySim.UNAWARE
 		e.lookX, e.lookZ = nil, nil
@@ -4566,6 +4583,7 @@ function EnemySim.noise(
 					end
 					if e.aware == EnemySim.UNAWARE then
 						e.aware = EnemySim.SUSPICIOUS
+						e.susAt = sim.now
 						awareEvent(sim, e, 1, heroId)
 					end
 				end

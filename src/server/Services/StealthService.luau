@@ -62,6 +62,7 @@ type St = {
 	last: string,
 	spottedAt: number,
 	routeSent: any?,
+	trail: { { number } }, -- (polish pass 35) the last sneak.paceWindow s of flat positions while sneaking
 }
 local states: { [number]: St } = {}
 
@@ -92,6 +93,7 @@ local function stateOf(hero: any): St
 			sendAt = 0,
 			last = "",
 			spottedAt = -math.huge,
+			trail = {},
 		}
 		states[hero.id] = st
 	end
@@ -154,6 +156,7 @@ local function setSneak(hero: any, on: boolean)
 	end
 	st.sneak = on
 	st.sendAt = 0
+	table.clear(st.trail) -- (polish pass 35) the pace counts from the crouch, not the run before it
 	setAttr(hero, "Sneaking", if on then true else nil)
 	HeroService.applyWalkSpeed(hero)
 end
@@ -198,7 +201,10 @@ function StealthService.cloak(hero: any): string?
 	st.cloakAt = now
 	st.cloakUntil = now + StealthRules.cloakTime(S, FlagService.flagged(hero))
 	st.cloakReady = now + C.cooldown
-	st.seenCast = math.max(st.seenCast, hero.lastCast or 0)
+	st.seenCast = math.max(st.seenCast, hero.lastCast or 0, hero.loudAt or 0)
+	-- (polish pass 35) like Robot Guise, the cloak forgets the fight before it: cloaked within loud.time of a cast it
+	-- stayed loud, so robots kept fighting it (the cloak's main use, getting out of a fight, did nothing)
+	st.loudUntil = now
 	st.sendAt = 0
 	setAttr(hero, "Cloaked", true)
 	local pos = HeroService.position(hero)
@@ -230,7 +236,8 @@ function StealthService.vanish(hero: any, dur: number)
 	local was = now < st.cloakUntil
 	st.cloakAt = if was then st.cloakAt else now
 	st.cloakUntil = untilT
-	st.seenCast = math.max(st.seenCast, hero.lastCast or 0, now) -- the vanish itself never breaks it
+	st.seenCast = math.max(st.seenCast, hero.lastCast or 0, hero.loudAt or 0, now) -- the vanish itself never breaks it
+	st.loudUntil = now -- (polish pass 35) as the cloak: what it did before is forgotten
 	st.sendAt = 0
 	setAttr(hero, "Cloaked", true)
 	local pos = HeroService.position(hero)
@@ -320,17 +327,20 @@ function StealthService.takedown(hero: any, id: number): string?
 	})
 	task.delay(T.beat, function()
 		local r = EnemyService.get(id)
-		if not r or not r.alive or not hero.alive then
+		-- (polish pass 35) Downed in the beat: no blow (the robot only reels)
+		if not r or not r.alive or not hero.alive or hero.downed then
 			return
 		end
 		uncloak(hero, "takedown")
-		local mit = (r.cfg and r.cfg.mitigation) or 0
-		local amount = if share >= 1
-			then r.health / math.max(0.05, 1 - mit) + 1
-			else r.maxHealth * share / math.max(0.05, 1 - mit)
+		-- (polish pass 35) the blow lands in full: a kill ends a set-hits robot, and no `from` goes with it, so a guard
+		-- (a takedown from above in front of a Shield Bearer did 0) and a Shield Bearer's cover (60% off) never take it.
+		-- (An event robot's gap rule, Formulas.gapHit, only ever raises a new hero's hit: nothing to undo.)
+		local amount = StealthRules.takedownAmount(r.cfg, r.health, r.maxHealth, share)
+		if share >= 1 then
+			r.hitLife = nil
+		end
 		r.shieldUntil = 0 -- the blow lands on its back panel, past a Sentry's flicker shield
-		local from = HeroService.position(hero) or pos
-		local killed, ee = EnemyService.damage(id, amount, hero.id, from)
+		local killed, ee = EnemyService.damage(id, amount, hero.id, nil)
 		if killed and ee then
 			HeroService.gainMeter(hero, "kill", 1)
 			CombatService.Killed:Fire(hero, ee)
@@ -405,6 +415,24 @@ local function payQuiet(q: Quiet)
 	end
 end
 
+-- (polish pass 35) Is a sneaking hero at a sneak's pace? Its flat speed over the last sneak.paceWindow s (from the
+-- crouch on) against its own walk speed now (Config.Move.run.speed x HeroService.speedMult: the sneak and its buffs)
+local function paceOk(hero: any, st: St, now: number, pos: Vector3): boolean
+	local N = S.sneak
+	local tr = st.trail
+	table.insert(tr, { now, pos.X, pos.Z })
+	while #tr > 2 and now - tr[2][1] >= N.paceWindow do
+		table.remove(tr, 1)
+	end
+	local o = tr[1]
+	local dt = now - o[1]
+	if dt < N.paceWindow * 0.5 then
+		return true
+	end
+	local flat = math.sqrt((pos.X - o[2]) ^ 2 + (pos.Z - o[3]) ^ 2) / dt
+	return StealthRules.sneakPace(S, flat, Config.Move.run.speed * HeroService.speedMult(hero))
+end
+
 local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 	local st = stateOf(hero)
 	if not hero.alive or hero.downed then
@@ -417,9 +445,15 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 	end
 	local pos = HeroService.position(hero)
 	local key = EnemyService.soloKey(hero)
+	if st.cloakUntil > now then
+		-- (polish pass 35) flagged mid-cloak: no longer than a flagged hero's cloak
+		st.cloakUntil = StealthRules.cloakEnd(S, st.cloakAt, st.cloakUntil, FlagService.flagged(hero))
+	end
 	local cloaked = now < st.cloakUntil
-	-- a cast, throw or hit: loud for a while; made while quiet it is a noise, and it breaks the cloak
-	local cast = hero.lastCast or 0
+	-- a cast, throw or hit: loud for a while; made while quiet it is a noise, and it breaks the cloak.
+	-- (polish pass 35) a mobility move's or perk burst's hit too (hero.loudAt, CombatService.moveHit and burst): a
+	-- cloaked hero ground-pounded and dashed through robots for the whole cloak, unseen and uncloaked
+	local cast = math.max(hero.lastCast or 0, hero.loudAt or 0)
 	if cast > st.seenCast then
 		st.seenCast = cast
 		local wasQuiet = hero.quiet == true
@@ -464,7 +498,9 @@ local function tickHero(hero: any, now: number, dark: number, sun: Vector3)
 		))
 	end
 	st.shade = shade
-	local quiet = (st.sneak or cloaked or guised) and now >= st.loudUntil
+	-- (polish pass 35) the server's own sneak check: quiet only at a sneak's pace (StealthRules.sneakPace)
+	local paced = st.sneak and pos ~= nil and paceOk(hero, st, now, pos :: Vector3)
+	local quiet = (paced or cloaked or guised) and now >= st.loudUntil
 	hero.quiet = if quiet then true else nil
 	hero.vis = if quiet then StealthRules.visibility(S, st.sneak, shade, cloaked or guised) else nil
 	hero.cloaked = if cloaked or guised then true else nil

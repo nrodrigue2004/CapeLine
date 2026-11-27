@@ -23,6 +23,13 @@ return {
 		sight = 0.55, -- robots see a sneaking hero this much less far
 		hush = 0.35, -- noises a sneaking hero makes (landings) carry this much as far
 		groundOnly = true, -- no sneaking while flying, gliding or swimming (cloaked fliers are still quiet)
+		-- (polish pass 35) the server's own check (the client tells it "sneaking" and its move mode): a sneaking hero is
+		-- quiet only while its flat speed over the last paceWindow s is at most pace x its own walk speed (the sneak's,
+		-- with its buffs) + paceFlat. Faster (a hacked walk, flying low with the mode faked) it is noticed by distance
+		-- like a loud hero; it is never stood up or pulled back. NATE TO TUNE
+		pace = 1.4,
+		paceFlat = 2,
+		paceWindow = 0.5,
 	},
 
 	loud = {
@@ -63,6 +70,10 @@ return {
 		turn = 220, -- degrees a second it turns to look
 		call = 45, -- an alerted robot calls the robots this close (they are alerted to the same hero)
 		lose = 1.6, -- of the aggro range: a robot chasing a cloaked hero this far loses it
+		-- (polish pass 35) a "?" raised from unaware lasts at least this long before what the robot sees alerts it
+		-- (pass 27's phone rule: 0.45 s to see it, the meter's ui.sendEvery 0.2 s, a step to cover). A noise inside
+		-- noise.alert, a robot already searching and a lure skip it. NATE TO TUNE
+		grace = 0.75,
 	},
 
 	noise = {
