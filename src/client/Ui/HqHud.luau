@@ -491,6 +491,13 @@ local function build()
 		maxText = 20,
 	})
 	simText.Parent = simBar
+	-- (Lane C, 2026-11-27) on touch the bar sat at the top middle over a phone's status card: it takes the corner card's
+	-- spot (over the display-only radar and status card, clear of the buttons) as a trial's run bar does
+	Kit.cornerCard(simBar, function(c: GuiObject)
+		c.AnchorPoint = Vector2.new(0.5, 0)
+		c.Position = UDim2.new(0.5, 0, 0, 90)
+		c.Size = UDim2.new(0.5, 0, 0, 26)
+	end, function() end) -- the words fill the bar either way (two lines on a phone: HP and time, then the DPS)
 end
 
 -- The offline drones' COLLECT card (spec: Wait table "Away ... collected with one tap")
@@ -592,7 +599,7 @@ function HqHud.init()
 				end
 			end
 			if simHides() then
-				simText.Text ..= "  DPS " .. Kit.comma(p.dps or 0)
+				simText.Text ..= "\nDPS " .. Kit.comma(p.dps or 0)
 			end
 		end
 		if p.simDone then

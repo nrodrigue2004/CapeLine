@@ -440,6 +440,8 @@ return function(T: any)
 			string.find(src, "panel.Visible = true -- the station's panel comes back", 1, true) ~= nil,
 			"back after"
 		)
-		check(string.find(src, 'simText.Text ..= "  DPS "', 1, true) ~= nil, "the DPS on the sim's bar")
+		check(string.find(src, 'simText.Text ..= "\\nDPS "', 1, true) ~= nil, "the DPS on the sim's bar")
+		-- the bar itself sat over a phone's status card (top middle, y 90): on touch it takes the corner card's spot
+		check(string.find(src, "Kit.cornerCard(simBar,", 1, true) ~= nil, "the sim's bar in the corner spot")
 	end)
 end
