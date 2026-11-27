@@ -10010,6 +10010,121 @@
     "title": "The Auctioneer"
   },
   {
+    "bit": 144,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        30,
+        80,
+        60
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        255,
+        220,
+        100
+      ]
+    ],
+    "dress": "Mint",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        100
+      ],
+      "metal": [
+        200,
+        170,
+        90
+      ],
+      "suit": [
+        30,
+        80,
+        60
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Mint",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        7,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 18,
+      "hairless": true,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "beard": "Gentleman's White Moustache",
+        "feet": "Armored Boots",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Check It"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Mortimer Mint",
+    "person": "Mint",
+    "rgb": [
+      [
+        40,
+        150,
+        80
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "The Coin Collector"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

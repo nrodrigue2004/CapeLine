@@ -13796,6 +13796,148 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        30,
+        70,
+        50
+      ],
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "key": "mint",
+      "look": {
+        "build": 3,
+        "colors": [
+          7,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Armored Boots",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Check It"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "MORTIMER MINT",
+      "people": "Mint",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        90,
+        50
+      ],
+      "color": [
+        70,
+        130,
+        70
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "Wendell",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          4,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "WENDELL THE GROUNDSMAN",
+      "people": "Wendell",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14631,6 +14773,16 @@
       "key": "sterling",
       "name": "SILAS STERLING",
       "title": "THE AUCTIONEER"
+    },
+    {
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "key": "mint",
+      "name": "MORTIMER MINT",
+      "title": "THE COIN COLLECTOR"
     }
   ]
 }

@@ -688,6 +688,13 @@ return {
 			phase = 1,
 			blurb = "An auctioneer who steals a park carousel's carved horses to sell as antiques.",
 		},
+		{
+			id = "Mint",
+			bit = 144,
+			chain = "WishingFountain",
+			phase = 1,
+			blurb = "A coin collector who drains a wishing fountain hunting one rare penny.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -876,6 +883,7 @@ return {
 			Bixby = 82822647084282,
 			Gorman = 125236745497404,
 			Sterling = 80795407408680,
+			Mint = 131823600585311,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

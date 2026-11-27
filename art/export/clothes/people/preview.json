@@ -2139,6 +2139,34 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Wendell",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Mint",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    240,
+    245
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

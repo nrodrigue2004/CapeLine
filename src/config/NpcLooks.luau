@@ -326,6 +326,8 @@ return {
 		Gorman = { clothes = 138793880493042, face = 0 }, -- a black and gold tracksuit with his own mountain logo, a whistle and stopwatch on lanyards, gold stripes, white trainers
 		Lottie = { clothes = 132557940356601, face = 0 }, -- a red-and-white striped waistcoat over a cream blouse, a carousel-horse badge, a painted horse on the back, a key ring
 		Sterling = { clothes = 79644843467966, face = 0 }, -- an auctioneer's mustard-check three-piece suit, a red bow tie, a gold watch chain, a LOT tag, a gold gavel on the back
+		Wendell = { clothes = 134179026683966, face = 0 }, -- green overalls over a yellow shirt, a leaf park badge, a canvas coin pouch, a skimmer net on the back, green rubber boots
+		Mint = { clothes = 100977670813039, face = 0 }, -- a bottle-green velvet frock coat with gold coin buttons, a sash of gold coins, a loupe on a chain, a giant gold coin on the back
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

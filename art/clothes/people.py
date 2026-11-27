@@ -4867,6 +4867,75 @@ def sterling():
     return s.im, p.im
 
 
+def wendell():
+    """Wendell the park groundsman (The Wishing Fountain, the park's second chain, 2026-11-27): green work
+    overalls over a yellow shirt with rolled sleeves, a round park badge with a leaf, a canvas coin pouch on the
+    bib, a long-handled skimmer net across the back, and green rubber boots."""
+    s, p = T(), T()
+    yellow, green, canvas = (240, 200, 70), (70, 130, 70), (210, 190, 140)
+    top(s, yellow, sleeve=HAND - 30)
+    fx, fy, _, _ = front()
+    for side in SIDES4:  # the overalls' bib and back panel
+        x, y, w, _ = TORSO[side]
+        if side in ("F", "B"):
+            s.d.rectangle([x + 18, y + 26, x + w - 19, y + UT_PX - 1], fill=green)
+    for k in (-1, 1):  # the straps
+        s.d.rectangle([fx + 64 + k * 34 - 5, fy, fx + 64 + k * 34 + 5, fy + 28], fill=green)
+        s.d.ellipse([fx + 64 + k * 34 - 5, fy + 22, fx + 64 + k * 34 + 5, fy + 32], fill=GOLD, outline=DARK)
+    s.d.rounded_rectangle([fx + 46, fy + 48, fx + 82, fy + 76], 5, fill=canvas, outline=DARK, width=2)  # the coin pouch
+    s.d.ellipse([fx + 58, fy + 56, fx + 70, fy + 68], fill=GOLD, outline=DARK)
+    badge(s, fx + 30, fy + 40, 10, (245, 245, 235))
+    s.d.polygon([(fx + 24, fy + 44), (fx + 30, fy + 32), (fx + 36, fy + 44)], fill=green)  # its leaf
+    bx, by, _, _ = back()
+    s.d.line([(bx + 22, by + 96), (bx + 90, by + 30)], fill=(150, 110, 70), width=6)  # the skimmer's handle
+    s.d.ellipse([bx + 82, by + 6, bx + 114, by + 34], fill=(200, 204, 210), outline=(90, 90, 96), width=3)  # its net
+    for k in range(4):
+        s.d.line([(bx + 87 + k * 7, by + 10), (bx + 87 + k * 7, by + 30)], fill=(150, 150, 156), width=1)
+    legs(p, green, HAND - 30)
+    shoes(p, (50, 110, 60), HAND - 30, sole=(30, 60, 36))  # the rubber boots, to the knee
+    return s.im, p.im
+
+
+def mint():
+    """Mortimer Mint (The Wishing Fountain's finale, 2026-11-27): the coin collector's bottle-green velvet frock
+    coat with a row of gold coin buttons, a gold-coin sash, a jeweller's loupe on a chain, a coin-dotted
+    waistcoat, a giant gold coin with a leaf stamped on the back, grey pinstripe trousers and black shoes."""
+    s, p = T(), T()
+    bottle, gold, grey = (30, 80, 60), (230, 190, 60), (110, 112, 120)
+    top(s, bottle)
+    fx, fy, _, _ = front()
+    lapels(s, shade(bottle, 1.3), 30, 30, (120, 30, 40))
+    for k in range(5):  # coin dots on the waistcoat
+        for j in (-1, 1):
+            cx, cy = fx + 64 + j * 6, fy + 8 + k * 6
+            s.d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=gold)
+    for k in range(5):  # the coin buttons
+        y = fy + 40 + k * 14
+        s.d.ellipse([fx + 56, y, fx + 72, y + 12], fill=gold, outline=DARK, width=2)
+        s.d.ellipse([fx + 60, y + 3, fx + 68, y + 9], outline=shade(gold, 0.7), width=1)
+    s.d.line([(fx + 8, fy + 4), (fx + 120, fy + 100)], fill=shade(gold, 0.85), width=10)  # the sash
+    for k in range(6):
+        t = k / 5
+        cx, cy = fx + 8 + t * 112, fy + 4 + t * 96
+        s.d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=gold, outline=DARK)
+    s.d.line([(fx + 96, fy + 20), (fx + 104, fy + 46)], fill=gold, width=2)  # the loupe's chain
+    s.d.ellipse([fx + 96, fy + 44, fx + 112, fy + 60], fill=(180, 220, 230), outline=DARK, width=3)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56  # the giant coin
+    s.d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=gold, outline=DARK, width=3)
+    s.d.ellipse([cx - 32, cy - 32, cx + 32, cy + 32], outline=shade(gold, 0.7), width=3)
+    s.d.polygon([(cx, cy - 20), (cx + 14, cy), (cx, cy + 22), (cx - 14, cy)], fill=shade(gold, 0.72))  # the leaf
+    s.d.line([(cx, cy - 16), (cx, cy + 18)], fill=gold, width=2)
+    legs(p, grey, HAND - 8)
+    for slots in (RIGHT, LEFT):  # the pinstripes
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for xx in range(x + 5, x + w, 9):
+                p.d.line([(xx, y), (xx, y + HAND - 8)], fill=(150, 152, 160), width=1)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4976,6 +5045,7 @@ PEOPLE = {
     "Petra": petra, "Gorman": gorman,
     # The Carousel (the park's first chain, 2026-11-27): Lottie the carousel keeper and Silas Sterling
     "Lottie": lottie, "Sterling": sterling,
+    "Wendell": wendell, "Mint": mint,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -5104,6 +5174,7 @@ PREVIEW = {
     "Daisy": (K[2], (160, 60, 40), "Hero"), "Bixby": (K[3], (110, 70, 40), "Sharp"),
     "Petra": (K[3], (30, 25, 25), "Hero"), "Gorman": (K[1], (30, 25, 25), "Sharp"),
     "Lottie": (K[5], (24, 24, 28), "Hero"), "Sterling": (K[2], (60, 40, 28), "Sharp"),
+    "Wendell": (K[2], (110, 70, 40), "Hero"), "Mint": (K[1], (240, 240, 245), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -5118,7 +5189,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling", "Wendell", "Mint"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

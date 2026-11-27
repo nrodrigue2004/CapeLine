@@ -1042,6 +1042,15 @@ return {
 			park = "Carousel",
 			spot = { 0, 22 }, -- on the paved round (r 26), outside the carousel's roof (r 17.5)
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's second chain): the big fountain on its terrace by the
+		-- lake, where Wendell skims the wish coins out every month for the children's hospital. On the paved round's
+		-- south side, toward the carousel and the Mall.
+		ZoneZwzFountain = {
+			name = "THE WISHING FOUNTAIN",
+			district = "Park",
+			park = "Terrace",
+			spot = { 0, 25 }, -- on the paved round (r 30), outside the basin (r 19.4)
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -3059,6 +3068,42 @@ return {
 					beard = "Villain Moustache", -- a Roblox catalog moustache
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Wishing Fountain's finale (Lane B, 2026-11-27): Mortimer Mint, the coin collector, in a bottle-green
+		-- velvet frock coat with gold coin buttons, a sash of gold coins, a jeweller's loupe on a chain and a giant gold
+		-- coin on his back. Over the Grappler's frame (heavy with coins), on the Magnetism path (he pulls in metal).
+		Mint = {
+			name = "Mortimer Mint",
+			title = "The Coin Collector",
+			creature = false,
+			robot = true,
+			path = "Magnet",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 170, 90 },
+				eye = { 255, 220, 100 },
+				suit = { 30, 80, 60 },
+				trim = { 230, 190, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 1,
+				hair = 18, -- white
+				colors = { 7, 4, 18 }, -- green, gold, white
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face (the smug collector)
+					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
+				},
+				hairless = true, -- bald and shiny as a new coin
 				tints = {},
 				mats = {},
 			},
@@ -5808,6 +5853,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Angelic", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Wendell = {
+			name = "WENDELL THE GROUNDSMAN",
+			anchor = "site",
+			site = "ZoneZwzFountain",
+			color = { 70, 130, 70 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The fountain needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 90, 50 },
+				skin = { 241, 194, 160 },
+				hair = { 110, 70, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 7, 4, 16 }, -- green, gold, brown
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -21527,6 +21607,230 @@ return {
 							who = "sterling",
 							hero = "Every fine thing has a price, hero, and yours is going under the hammer!",
 							villain = "My money, my list, my buyers! Going, going... you're gone, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's second chain): The Wishing Fountain. Every coin
+		-- thrown into the big fountain by the lake goes to the children's hospital, and Wendell the groundsman skims
+		-- them out each month. This week robots drain the fountain at night and haul the wish coins away. The twist lands
+		-- at step 4: it is Mortimer Mint, the city's richest coin collector, hunting one rare misprinted penny someone
+		-- once wished with, and he keeps every other coin too. The Vigil save the fountain and the hospital's coins;
+		-- the Dread Syndicate rob his coin vault and sell his catalogue. Both face Mortimer Mint at the fountain.
+		{
+			id = "WishingFountain",
+			bit = 76,
+			name = "The Wishing Fountain",
+			layer = "district",
+			district = "Park",
+			giver = "Wendell",
+			site = "ZoneZwzFountain",
+			unlock = { story = 3, level = 9 }, -- after Act 1's third mission
+			villain = { name = "MORTIMER MINT", title = "THE COIN COLLECTOR" },
+			reward = { share = 3, title = "Wish Keeper" },
+			blurb = {
+				hero = "Robots are draining the park's wishing fountain and stealing the wish coins.",
+				villain = "A collector is draining a fountain for one rare coin. His vault is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots drained my fountain overnight! Those wish coins go to the children's hospital. Help?",
+					villain = "Someone's paying robots to drain a fountain for coins. Big money for small change. Curious?",
+				},
+				resume = {
+					hero = "The robots are back at the fountain. Let's go.",
+					villain = "His robots are back at the fountain. Let's go.",
+				},
+				done = {
+					hero = "The fountain's full, the coins are safe and the kids get every penny! Make a wish, hero.",
+					villain = "His vault's bare and his catalogue's sold. Now leave my fountain alone.",
+				},
+			},
+			steps = {
+				-- 1. Wendell at the fountain
+				{
+					hero = { kind = "talk", text = "Meet Wendell at the wishing fountain" },
+					villain = { kind = "talk", text = "Get Wendell's tip at the wishing fountain" },
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "Wendell",
+							hero = "Three nights now they've pumped it dry and scooped up every coin. A whole month of wishes!",
+							villain = "Robots don't drain fountains for pocket change. Somebody wants one coin in particular.",
+						},
+						{
+							who = "patch",
+							hero = "Pump robots on the terrace right now! Scrap them before they drain it again!",
+							villain = "Their robots dropped three sacks of coins on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The pump robots / the coin sacks
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots draining the fountain",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped coin sacks",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							text = "Sift every coin! It's a penny with the date struck twice. Bring me that one!",
+						},
+					},
+				},
+				-- 3. The buried sacks / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the wish coins the robots hid in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with his coin catalogue",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "Wendell",
+							hero = "They hid the sacks somewhere in the park to pick up later. Find them before dark!",
+							villain = "That bot's carrying a coin catalogue. Catch it and see whose it is!",
+						},
+					},
+				},
+				-- 4. The twist: Mortimer Mint
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with magnet scoops",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the catalogue to a rival collector",
+					},
+					at = "ZoneZwzFountain",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Mint Rare Coins on every scoop! Mortimer Mint is draining the fountain for one penny!",
+							villain = "The rival knows that catalogue: Mortimer Mint's! He's hunting one rare penny!",
+						},
+						{
+							who = "Wendell",
+							hero = "Mint! He once offered me a fortune for one coin. I said wishes aren't for sale.",
+							villain = "Mint! Then his coin vault is just sitting there, full. Help yourself.",
+						},
+					},
+				},
+				-- 5. Refill the fountain / hold the terrace
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the fountain while Wendell refills it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the terrace while your crew hits his vault",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							hero = "Refilling it? Then I'll drain it again, and again, until I have my penny!",
+							villain = "My vault! My collection! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The coin store / the coin cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen coins",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three cases of rare coins",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's piled the hospital's coins by the paths for his truck! Scrap the guards and take them back!",
+							villain = "Three cases of rare coins, the best of his collection. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The coin truck / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch his coin trolley before it leaves the park",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones down the park paths",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "Every coin's back. But Mortimer Mint has come to the fountain himself, and he's furious.",
+							villain = "You got away clean. Mortimer Mint has come to the fountain himself, and he wants his coins.",
+						},
+					},
+				},
+				-- 8. The finale: Mortimer Mint at the fountain
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Mint",
+						hpMult = 13.5, -- about 25 s at level 9
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Mortimer Mint and save the wish coins",
+						villainText = "Topple Mortimer Mint and keep his coins",
+					},
+					villain = "same",
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							hero = "Every coin in this city will be mine, hero, starting with the ones in your pockets!",
+							villain = "My coins, my catalogue, my collection! I'll melt you down for scrap, thief!",
 						},
 					},
 				},

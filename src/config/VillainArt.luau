@@ -25,6 +25,7 @@ return {
 		110433986798596,
 		103007636055994,
 		88294913012548,
+		107715918096401,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -57,6 +58,7 @@ return {
 		["MAXX VOLUME"] = { 15, 0, 0 },
 		["MISTER METEOR"] = { 14, 1, 1 },
 		["MORROW THE MIRAGE"] = { 2, 1, 1 },
+		["MORTIMER MINT"] = { 19, 0, 0 },
 		["PERCIVAL PEARL-EYE"] = { 18, 0, 0 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },
