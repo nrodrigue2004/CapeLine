@@ -4597,3 +4597,22 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3262. The Signal with 2 heroes, one without Flight: the flier reaches the tower top; the other fades in beside them on the roof for the camera beat, the hold and the Warden.
 - [ ] 3263. The Safehouse gauntlet with 2 heroes: one runs ahead to its end; the other is brought up beside them (and one already within 60 studs is left where they are).
 - [ ] 3264. Phone: every check in 3250-3263 works with the touch buttons only (SKIP AHEAD, the choice card, LEAVE), and the regroup fade never leaves the camera stuck.
+
+## Polish pass 37
+
+Polish pass 37 (2026-11-27, destruction as a player lives it: the whole loop after the balance passes; notes/Polish Pass.md "Thirty-seventh pass"). These check it in Studio:
+
+- [ ] 3300. Bring a building down, walk into its rubble and stay there past 4 minutes: no drone mends it round you; step out to the street: within about 20 s a drone comes and it pops back whole, with nobody inside it.
+- [ ] 3301. Knock holes in a building, climb inside through one and wait quietly 3 minutes: it is not mended round you; on its roof (a whole roof) it is mended under you as before and you stay standing on top.
+- [ ] 3302. Start a sniper nest incident (its robots on a roof) or Dev-spawn robots on a roof, then bring a nearby building with a robot on its roof down: the robot drops to the rubble, is knocked down a beat, gets up and fights; nothing hangs in the air.
+- [ ] 3303. Knock out a mid storey of a tall building with a robot standing on its roof: the top falls and the robot falls with it to the storey left, never floating over the gap.
+- [ ] 3304. Two heroes 400+ studs apart (Downtown and Old Town) each bring down 3 buildings within 6 s: all 6 come down at once; a 4th right beside one hero's 3 waits until the first of them is down (a few seconds), then falls by itself.
+- [ ] 3305. A building held up by the cap (its ground floor gone) never pops back whole: it always comes down.
+- [ ] 3306. Flatten 30+ buildings in one district (Dev panel or a squad), then stop: after 4 quiet minutes several drones (up to 12) work the district at once and it is mostly whole again within about 5 more minutes; a hero who wrecks 3 or 4 buildings sees the usual 3 drones.
+- [ ] 3307. Phone (Low preset) in a flattened district while the surge crews work: the frame stays smooth; only the drones near the camera are drawn.
+- [ ] 3308. Phone (Low preset): two heroes bring down 3 buildings each a little over 250 studs apart, both in view: the frame holds (the dust and falling pieces stay inside the preset's budgets).
+- [ ] 3309. Wreck the buildings round a tower rescue, billboard, roof chase and sniper nest site, then get offered those incidents: none of them stands on a wrecked building; the people on balconies, the billboard and every roof of a chase are on real standing buildings.
+- [ ] 3310. During a nest, tower, billboard or roof chase incident, blast its building with supers: its walls break (holes) but it never comes down; once the incident ends the same building can be brought down.
+- [ ] 3311. A Rooftop Courier contract and a side quest roof chase next to a wrecked block: no drop or hop is on a wrecked roof.
+- [ ] 3312. Level 5 hero with skills and basics: a mid-rise comes down in about 10 s of steady hits at its ground floor; at level 20+ one super brings a tower down; it reads heavy (shake, dust, rubble) both ways.
+- [ ] 3313. A squad of 4 wrecking one block together for 2 minutes: every collapse they earn comes down within a few seconds of its ground floor going; no building stands on nothing for long.

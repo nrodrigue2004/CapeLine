@@ -2275,3 +2275,85 @@ For Lane B: the Defeated screen's safehouse picker still shows in a pocket, and 
 checkpoint wins); a squadmate left out gets the plain "Not during a fight" or "Finish what you are doing first" (a line
 naming the squad's mission would read better); the stall toast ("Stuck? Tap SKIP AHEAD") reads odd while your own
 choice card is up after 45 s; the regroup fade on a reach step has no line ("Brought up to your squad").
+
+## Thirty-seventh pass (2026-11-27)
+
+Why: the destruction pillar ("destroy EVERYTHING, real terrain damage", with weight and impact) as a player lives it,
+after the balance passes (13, 14, 22, 24, 33) moved many damage numbers. Pass 11 audited each ability's hit reaching
+BuildingService; this pass is the whole loop: how long a hero of level 5, 15, 30 and 40 takes to hole a wall, drop a
+storey and bring a building down, the ground, the collapse cap and its queue, falling storeys and what stands on them,
+the repair drones' timing, getting round a wrecked block (holes, rubble, roofs gone, sites and pins), squads and 30
+players, phones. No new feature, no save change (ProfileSchema untouched); pins (beacon hosts, side quest roofs) stay
+shells. New: a small pure sim in `tests/polish_pass37_test.luau` (#0; `PASS37_REPORT=1` prints the tables) on the real
+data: every path's moves through AbilityRules.effective, CastPlan and BuildingState.abilityStruct and blastRadius (pass
+11 #9's reading of a cast), the real world's buildings (the median small, medium and tower box of WorldMap's 2,500+),
+BuildingState.blast and Structure, CraterRules, stepHeld and stepDrones. A hero stands at a building's front and aims at
+the nearest ground-storey pillar or wall still standing (it walks into its own holes), a cast every 0.4 s at most, each
+move on its own cooldown (fields and lines count one blast, so they are under-counted). Studio checks 3300-3313.
+
+The buildings (median by size): small 32 x 21 x 12 (11 pieces), medium 42 x 46 x 44 (80), tower 49 x 49 x 288 (240).
+
+Casts of one kind alone to the collapse (median over the 28 paths, range), unchanged by this pass:
+
+| Kind | Hole a wall (medium) | Small down | Medium down | Tower down | Crater radius |
+|---|---|---|---|---|---|
+| Basic | 2 | 16 | 24 | 28 | none (a scorch or dent) |
+| Skill (the path's median) | 1 | 8 (4-8) | 12 (10-12) | 14 (7-14) | 3.3 |
+| Charged skill (full) | 1 | 4 (3-8) | 10 (6-12) | 11 (4-14) | 4.8 |
+| Super | 1 | 1 (1-2) | 2 (2-4) | 2 (1-5) | 14 |
+
+Seconds with the whole kit (the basic, the skill slots the level opens, the super from 20; ranks 1, 2, 3, 5 and the
+super's 1, 2, 3), median over the paths, unchanged by this pass:
+
+| Level | Hole | Medium's storey | Small down | Medium down | Tower down |
+|---|---|---|---|---|---|
+| 5 | 0 (first cast) | 9 (8-9) | 4 (3-5) | 9 (8-9) | 10 (8-11) |
+| 15 | 0 | 8 (7-9) | 4 (3-5) | 8 (7-9) | 9 (7-11) |
+| 30 | 0 | 2 (1-7) | 0 (the super) | 2 (1-7) | 0 (0-8) |
+| 40 | 0 | 2 (1-7) | 0 | 2 (1-7) | 0 (0-8) |
+
+A spree on the real city (heroes on paths in turn, each bringing down the nearest building still standing, 40 studs a
+second between them, 3 minutes, then the drones), before > after:
+
+| Spree | Collapses | Held by the cap | Held wait, median (longest) | Most held at once | Wrecked at the end | All mended after |
+|---|---|---|---|---|---|---|
+| 1 hero, level 15, Downtown (209 buildings) | 15 | 0 | - | 0 | 16 | 257 > 257 s |
+| 5 heroes, level 15, Downtown | 76 | 42 > 0 | 2.7 (5.2) > 0 s | 2 > 0 | 80 | 611 > 320 s |
+| 10 heroes, level 30, Downtown | 139 | 122 > 3 | 79 (110) > 1.1 (1.8) s | 53 > 1 | 143 | 1,022 > 422 s |
+| 10 heroes, level 30, Old Town (227) | 227 | 201 > 179 | 200 (301) > 30 (63) s | 145 > 50 | 227 | 1,581 > 561 s |
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A repair drone put a building's whole solid body back with a hero standing in it (in its rubble, or exploring a Damaged building's holes): on their device they were shut inside a building (BuildingService.setWrecked restores every part's collision) | A building with a hero in its box under its roof (`Destruction.repair.clear` pad 1.5, above 2; BuildingState.inBox) is passed over, and a job on it ends unmended; the drone takes it once they are out (BuildingState.stepDrones `inside`, BuildingService heroInside) | #1 |
+| 2 | A storey giving way or a collapse left every ground robot over it at its old height until it next walked: a Turret, a nest's Sniper or a guard on the roof hung in the air over the rubble for good (BuildingService.Collapsed fired to nobody) | `BuildingService.Fell` (a collapse or a fallen storey) drops them: each robot over the footprint more than a stud above the new floor falls to it (a fall launch: it lands, is knocked down a beat, the landing marks the ground); one held, untouchable or never knocked is set down (EnemySim.floorGone, EnemyService.floorGone) | #2 |
+| 3 | The collapse cap (3 started in 6 s) was the whole server's: in a spree a building whose ground storey was gone stood on nothing for a median 79 s (Downtown, 10 heroes) to 200 s (Old Town), up to 145 at once, and one fight in the Docks held up every collapse in Old Town | The 3 are within `collapseNear` (250) studs of the building, at most `collapseServer` (8) in 6 s on the server (BuildingState.capFull; a config without collapseNear keeps the old rule). Each device still caps its own falling pieces, dust and debris (Config.Presets). NATE TO TUNE | #3 #0 |
+| 4 | A building the cap held up took no hits while it waited, so after 180 quiet seconds a drone could mend it: the collapse the hero earned never came | Never repairable while held (BuildingState.repairable) | #4 |
+| 5 | 3 drones a district (8 in the outskirts), 20 s a building: a 3-minute spree by 10 heroes left Downtown in rubble for 17 minutes and Old Town for 26 | One more crew for every 8 wrecked buildings in a district, at most 9 more (`Destruction.repair.surge`; the extra drones exist from the start and work only while it is that wrecked). The quiet wait is unchanged, so a wreck stands 3 to 4 minutes; one hero's few wrecks are mended exactly as before (257 s). NATE TO TUNE | #5 #0 |
+| 6 | Incident, contract, event and side quest sites on a building (a tower rescue's balconies, a billboard, a roof chase's hops, a sniper nest, the Rooftop Courier's drops) were picked from the world's boxes whatever state the building was in: people and robots stood in the air over rubble, a roof chase hopped to a roof that was gone | IncidentSpots picks only buildings standing whole (`IncidentSpots.standing`, set by BuildingService.init from its book; nil off the server), the roof chase's hops too | #6 |
+| 7 | (same) a live site's building could be brought down under it mid-run | IncidentService holds the buildings a live incident stands on or at whole while it runs (IncidentSpots.holds: a nest's or a tower's building, the billboard's, every roof of a chase; BuildingService.pin, as the side quests' roofs): a shell, so its walls still break; let go in finish | #6 |
+
+Checked and fine (no change): two basics hole a wall and basics never dig (a scorch or a dent, pass 11's light hits);
+every skill digs a real hole (radius 3.3, charged 4.8) and a super a 14-stud one; a pinned building and a held site stay
+shells under every kind; falling storeys and loose pieces hurt nobody (heroes, citizens and robots alike: no unfair
+deaths, the cartoon rule), and the citizens near run from the 30% warning and the collapse (Danger, as before);
+a collapsed building's rubble and real holes are walkable for robots (pass 27's slopes); the diff and snapshot budgets
+(Destruction.load) and pass 11's caps per area are unchanged; drones' searches still walk only wrecked buildings; a
+device draws a drone only near its camera (preset streamRadius), so the surge's extra crews cost a phone only where
+they work; squads and 30 heroes share the same caps (the impact notices per 64-stud area, the cap now per place).
+
+NATE TO TUNE, not changed: destruction does not grow from level 20 to 40 (structure damage reads a move's slot and
+coefficient: a rank adds 10%, levels and gear add nothing), and from level 5 the kit brings a 288-stud tower down in
+about 10 s and one super does it from level 20: only the ground storey's 20 to 24 weight counts, so a tower falls as
+fast as a 44-stud block (`Destruction.hp`'s tower 14,000 is read only by the old HP path). A sturdier tower (its ground
+storey's pieces costing more for each storey they carry) would give the skyline weight; 10 level-30 heroes still level
+all of Old Town's small houses in 3 minutes, and there the cap still queues (about 30 s).
+
+Left as found: a robot standing in a wreck's footprint when a drone mends it is put on the roof by its height (it
+walks off and drops); the Rooftop Courier's drops are picked on standing roofs but not held whole while the contract
+runs; knocked-out pieces collide with the hero on their own device (they fly in from the hit, and a collapse's spill
+can bump a hero at its foot).
+
+For Lane B: a side quest's roof chase (SideQuestService's "roof" spot) now picks only standing roofs through
+IncidentSpots.standing, with no change to its file; a hero standing in a wreck gets no word that the drones wait for
+them ("Repair crew waiting: step out" would read better); a one-super collapse warns the citizens at its foot in the same
+moment it falls (the 30% warning and the collapse come together), so they run as it comes down.
