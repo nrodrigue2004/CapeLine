@@ -1,5 +1,5 @@
--- Lane B's follow-ups to the missions lane's polish passes 39 to 42 (2026-11-27): the notes each pass left "For Lane
--- B" in notes/Polish Pass.md, answered here. Studio checks: notes/Tasks.md 2137. Called from tests/run.luau:
+-- Lane B's follow-ups to the missions lane's polish passes 39 to 44 (2026-11-27): the notes each pass left "For Lane
+-- B" in notes/Polish Pass.md, answered here. Studio checks: notes/Tasks.md 2137 and 2141. Called from tests/run.luau:
 --   require("./lane_b_passes_test")({ test = test, check = check, Config = Config })
 -- ONLY="Lane B passes" runs just these.
 
@@ -12,6 +12,7 @@ return function(T: any)
 	local ProfileSchema = require("../src/shared/ProfileSchema")
 	local HqRules = require("../src/shared/HqRules")
 	local Awakening = require("../src/shared/Awakening")
+	local GuidePlan = require("../src/shared/GuidePlan")
 	local G = Config.Gear
 
 	local function has(path: string, text: string): boolean
@@ -158,6 +159,56 @@ return function(T: any)
 			check(
 				has(toasts, '"SQUAD SHARE   "') and has(toasts, '"HELPER SHARE   "'),
 				"its toast says whose"
+			)
+		end
+	)
+
+	test(
+		"Lane B passes 43 and 44: the super's POWERS line waits for its points, TOO DEEP, a dazed Diver, calm givers",
+		function()
+			local A = Config.Abilities
+			local at, need = A.superLevel, A.superRankPoints[1]
+			local line, _, pts = GuidePlan.powerAt(Config, at, at - 1, math.huge, need - 1)
+			check(pts == need, "short of points: the super's slot waits for " .. tostring(need))
+			check(line ~= "powerSlot" and line ~= "powerBoth", "and no slot line now: " .. tostring(line))
+			local line2, _, pts2 = GuidePlan.powerAt(Config, at, at - 1, math.huge, need)
+			check(pts2 == nil and (line2 == "powerSlot" or line2 == "powerBoth"), "with the points: said now")
+			local line3, _, pts3 = GuidePlan.powerAt(Config, at, at - 1, math.huge)
+			check(pts3 == nil and line3 == line2, "without points: as before")
+			local gc = "src/client/Controllers/GuideClient.luau"
+			check(
+				has(gc, "GuidePlan.powerAt(Config, data.level, from, credits(), freePoints())")
+					and has(gc, "if freePoints() < p.pts then"),
+				"GuideClient passes the free points and holds the line"
+			)
+			-- 44: the boss bar says why a hit from under the Leviathan does nothing
+			local lev = nil
+			for _, b in Config.Boss.bosses do
+				if b.below then
+					lev = b
+				end
+			end
+			check(lev ~= nil, "a boss with a reach under it")
+			check(
+				has("src/client/Ui/WorldHud.luau", "pos.Y < s.y - def.below"),
+				"TOO DEEP on the bar, BossSim's rule"
+			)
+			check(has("src/client/Ui/WorldHud.luau", '"TOO DEEP: swim up to hit it"'), "the line")
+			-- a stalled Diver reads dazed
+			local diver = Config.Enemies.Diver
+			check(diver and diver.sea and diver.fair and diver.fair.stagger > 0, "the Diver stalls on a hit")
+			local er = "src/client/Controllers/EnemyRenderer.luau"
+			check(
+				has(er, "local flags = drawnFlags(body, now)")
+					and has(er, "body.dazedUntil = now + freeze + fair.stagger"),
+				"the device draws its stall as a stun"
+			)
+			-- the open Deep's sea robots leave a swimmer at an underwater giver be
+			check(Config.SideQuests.deepCalm >= Config.SideQuests.range, "the calm covers the talk range")
+			check(
+				has("src/server/Services/EnemyService.luau", "EnemyService.seaCalm(h.x, h.y, h.z)")
+					and has("src/server/Services/SideQuestService.luau", "table.insert(deepGivers, pos)"),
+				"the ambient sweep asks it"
 			)
 		end
 	)

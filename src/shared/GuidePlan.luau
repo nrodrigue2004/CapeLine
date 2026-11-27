@@ -488,9 +488,20 @@ end
 -- yet is left out and returned as the second value (its cost): level 12's rank 2 costs 1,800 and a new hero has a few
 -- hundred there (tests/first30_sim.luau), so "New move training is open. Go faster, hero!" pointed at a buy refused.
 -- GuideClient says that line once the Credits are there. Without `credits` every rank counts, as before.
-function GuidePlan.powerAt(Config: any, level: number, from: number?, credits: number?): (string?, number?)
+-- (Lane B, after polish pass 43) `points`: the hero's free Skill Points. The super's slot needs its first rank's points
+-- (Config.Abilities.superRankPoints[1], 2) to learn: a hero who spent every point was told "Tap POWERS" with none, so
+-- with fewer the super's slot is left out and its points come back as the third value; GuideClient says the line once
+-- the hero has them. Without `points` the super's slot counts, as before.
+function GuidePlan.powerAt(
+	Config: any,
+	level: number,
+	from: number?,
+	credits: number?,
+	points: number?
+): (string?, number?, number?)
 	local lo = math.min(from or level - 1, level - 1)
 	local slot, rank = false, false
+	local superPts: number? = nil
 	local cost: number? = nil
 	for at = lo + 1, level do
 		for i, L in Config.Abilities.slotLevels do
@@ -502,7 +513,12 @@ function GuidePlan.powerAt(Config: any, level: number, from: number?, credits: n
 		-- training 3's (held until 4,000 Credits, about half an hour on), so no POWERS line named the super; a hero
 		-- who ranks as it goes has its 2 points there (Act 1's choices; tests/polish_pass43_test.luau #0b)
 		if Config.Abilities.superLevel == at then
-			slot = true
+			local need = Config.Abilities.superRankPoints[1] or 0
+			if points and points < need then
+				superPts = need
+			else
+				slot = true
+			end
 		end
 		local r = table.find(Config.Move.ranks.levels, at)
 		if r then
@@ -515,9 +531,9 @@ function GuidePlan.powerAt(Config: any, level: number, from: number?, credits: n
 		rank, later = false, cost
 	end
 	if slot and rank then
-		return "powerBoth", nil
+		return "powerBoth", nil, superPts
 	end
-	return if slot then "powerSlot" elseif rank then "powerRank" else nil, later
+	return if slot then "powerSlot" elseif rank then "powerRank" else nil, later, superPts
 end
 
 -- first-30: the level the Contract Board opens at (Config.Contracts.board.minLevel) gets Patch's "boardOpen" line:

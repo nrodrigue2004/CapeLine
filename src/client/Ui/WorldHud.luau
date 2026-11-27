@@ -579,7 +579,12 @@ local function refreshBoss()
 			)
 		end
 		local m = WorldClient.mine
-		if m.tier ~= "" then
+		-- (Lane B, after polish pass 44) a hero past a boss's `below` (the Leviathan Engine's 60 under the surface) can
+		-- neither hit it nor be hit (BossSim.outOfReach): the hit's number still drew on the device, so the bar says why
+		local tooDeep = def.below ~= nil and pos ~= nil and s.y ~= nil and pos.Y < s.y - def.below
+		if tooDeep and s.state ~= 2 then
+			bossMine.Text = if bossCompact then "TOO DEEP: SWIM UP" else "TOO DEEP: swim up to hit it"
+		elseif m.tier ~= "" then
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
 		else

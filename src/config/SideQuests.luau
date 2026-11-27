@@ -41,6 +41,9 @@
 -- No free text anywhere: every string is fixed, with no format holes.
 return {
 	range = 12, -- talk range to a giver (the Talk prompt)
+	-- (Lane B, after polish pass 44) within this of an underwater giver the open Deep's ambient sea robots
+	-- (Config.Deep.ambient) leave a swimmer be (EnemyService.seaCalm): a Diver swam up while the giver talked
+	deepCalm = 40,
 	gap = 3, -- seconds after a step before the next one is built
 	coop = 220, -- studs: a squadmate on the same chain and step this close to its site shares it
 	minSteps = 5,
