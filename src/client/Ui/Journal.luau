@@ -831,7 +831,35 @@ function Journal.init()
 				feed(def[1])
 			end)
 			b.Parent = tabs
-			Kit.lead(b, "journal", def[1], tabH - 18) -- gap-icons2: the tab's comic icon before its name
+			-- gap-icons2: the tab's comic icon before its name; (Lane C) a tab too narrow for both (a small phone's
+			-- 70 px tabs left 24 px for "QUESTS", 7 px text) shows just the name, so it reads at full size
+			local function lead()
+				local w = b.AbsoluteSize.X
+				if w <= 0 then
+					local area = Kit.area()
+					local panelW = math.min(640, area.X * 0.94)
+					w = (panelW - (U.touchTarget + 8) - 18) / #rowTabs - 5
+				end
+				-- the name's size beside a 30 px icon (Bangers is about 0.46 of its size a letter)
+				local text = (w - (tabH - 18) - 20) / (0.46 * #def[2])
+				if text >= U.phone.tabLeadText then
+					if not b:FindFirstChild("Lead") then
+						Kit.lead(b, "journal", def[1], tabH - 18)
+					end
+				else
+					local icon = b:FindFirstChild("Lead")
+					if icon then
+						icon:Destroy()
+						local pad = b:FindFirstChildOfClass("UIPadding")
+						local base = pad and pad:GetAttribute("LeadBase")
+						if pad and type(base) == "number" then
+							pad.PaddingLeft = UDim.new(0, base)
+						end
+					end
+				end
+			end
+			lead()
+			b:GetPropertyChangedSignal("AbsoluteSize"):Connect(lead)
 			tabButtons[def[1]] = b
 		end
 	end

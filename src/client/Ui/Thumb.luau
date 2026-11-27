@@ -126,19 +126,23 @@ function Thumb.fill(b: GuiButton, pic: Pic, name: string, sub: string?, locked: 
 		ZIndex = b.ZIndex + 2,
 		maxText = 12,
 	})
+	-- a long name takes two lines rather than shrinking to a few pixels on a phone's 84 px tile
+	l.TextWrapped = true
 	l.Parent = b
 	if sub then
 		local s = Kit.label({
 			Text = sub,
-			Size = UDim2.new(1, -8, 0, 18),
+			Size = UDim2.new(1, -8, 0, Config.Ui.phone.lockLineH),
 			Position = UDim2.fromOffset(4, 4),
 			BackgroundTransparency = 0.15,
 			BackgroundColor3 = Kit.color.ink,
 			TextColor3 = Kit.color.gold,
 			Font = Kit.bodyFont,
 			ZIndex = b.ZIndex + 3,
-			maxText = 10,
+			maxText = 11,
 		})
+		-- how to earn it ("Finish 3 side quest chains") wraps over the picture's top instead of shrinking
+		s.TextWrapped = true
 		s.Parent = b
 	end
 end

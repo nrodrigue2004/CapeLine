@@ -1134,7 +1134,10 @@ local function openPage(id: string)
 			Name = "Caption",
 			Text = p.caption,
 			Position = UDim2.fromScale(0.03, 0.04),
-			Size = UDim2.fromScale(0.7, 0.2),
+			-- (Lane C) on a phone the box takes more of the panel so its words stay readable (8 px in 0.7 x 0.2)
+			Size = if Kit.compact()
+				then UDim2.fromScale(U.phone.comicCaption[1], U.phone.comicCaption[2])
+				else UDim2.fromScale(0.7, 0.2),
 			BackgroundTransparency = 0,
 			BackgroundColor3 = Color3.fromRGB(255, 236, 150),
 			Font = Kit.bodyFont,
