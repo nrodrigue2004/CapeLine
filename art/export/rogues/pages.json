@@ -9067,6 +9067,121 @@
     "title": "The Franchise King"
   },
   {
+    "bit": 136,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        200,
+        100,
+        40
+      ],
+      [
+        210,
+        170,
+        80
+      ],
+      [
+        120,
+        255,
+        200
+      ]
+    ],
+    "dress": "Bram",
+    "dressBody": {
+      "eye": [
+        120,
+        255,
+        200
+      ],
+      "metal": [
+        150,
+        110,
+        70
+      ],
+      "suit": [
+        200,
+        100,
+        40
+      ],
+      "trim": [
+        210,
+        170,
+        80
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Bram",
+    "kind": "Anchor",
+    "look": {
+      "build": 3,
+      "colors": [
+        17,
+        4,
+        16
+      ],
+      "gender": 1,
+      "hair": 16,
+      "hairless": true,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Brown Full Trimmed Beard",
+        "feet": "Armored Boots",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Beast Mode"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Bilgewater Bram",
+    "person": "Bram",
+    "rgb": [
+      [
+        200,
+        160,
+        110
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "The Treasure Tinkerer"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

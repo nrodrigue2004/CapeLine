@@ -632,6 +632,13 @@ return {
 			phase = 1,
 			blurb = "A burger chain king who wrecks a night market to take its wharf.",
 		},
+		{
+			id = "Bram",
+			bit = 136,
+			chain = "GlassSub",
+			phase = 1,
+			blurb = "A sacked sub engineer who sabotages kids' tours to hunt sunken gold.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -812,6 +819,7 @@ return {
 			Marionette = 108110537466547,
 			Wade = 107506374464927,
 			Frank = 88810685960454,
+			Bram = 105494940731158,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
