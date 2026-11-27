@@ -256,6 +256,12 @@ local function build()
 		maxText = 18,
 	})
 	downSub.Parent = stack
+	-- (Lane C, 2026-11-27) on touch GIVE UP is a short hold (Config.Ui.phone.giveUpHold, a fill shows it): it lies
+	-- over FLY, SUPER and DOWN on every phone, so a thumb pressing SUPER out of habit in the first moments of being
+	-- Downed (a 4 s solo window since pass 38) gave up at once. Mouse, keys and pad: a tap, as before.
+	local function holdToGiveUp(): boolean
+		return Kit.hudOptions().touch ~= false
+	end
 	giveUpButton = Kit.button({
 		Text = "GIVE UP",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -263,9 +269,54 @@ local function build()
 		Position = UDim2.new(0.5, -s * 1.6, 0, 96),
 		BackgroundColor3 = Kit.color.paper,
 	}, function()
-		PvpClient.giveUp()
+		if not holdToGiveUp() then
+			PvpClient.giveUp()
+		end
 	end)
+	giveUpButton.ClipsDescendants = true
 	giveUpButton.Parent = stack
+	local holdFill = Instance.new("Frame")
+	holdFill.Name = "HoldFill"
+	holdFill.BorderSizePixel = 0
+	holdFill.BackgroundColor3 = Color3.fromRGB(255, 150, 120)
+	holdFill.BackgroundTransparency = 0.35
+	holdFill.Size = UDim2.fromScale(0, 1)
+	holdFill.ZIndex = giveUpButton.ZIndex
+	holdFill.Parent = giveUpButton
+	local holding: InputObject? = nil
+	local holdConn: RBXScriptConnection? = nil
+	local function stopHold()
+		holding = nil
+		holdFill.Size = UDim2.fromScale(0, 1)
+		if holdConn then
+			holdConn:Disconnect()
+			holdConn = nil
+		end
+	end
+	giveUpButton.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.Touch or not holdToGiveUp() or holding then
+			return
+		end
+		holding = input
+		local start = os.clock()
+		holdConn = RunService.Heartbeat:Connect(function()
+			local t = (os.clock() - start) / U.phone.giveUpHold
+			if not giveUpButton.Visible or not downLayer.Visible then
+				stopHold()
+			elseif t >= 1 then
+				stopHold()
+				PvpClient.giveUp()
+			else
+				holdFill.Size = UDim2.fromScale(t, 1)
+			end
+		end)
+	end)
+	giveUpButton.InputEnded:Connect(function(input)
+		if input == holding then
+			stopHold()
+		end
+	end)
+	giveUpButton.MouseLeave:Connect(stopHold)
 	helpButton = Kit.button({
 		Text = "HELP",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -285,6 +336,7 @@ local function build()
 		local o = Kit.hudOptions()
 		local side = if o.touch ~= false then (if o.leftHanded then -1 else 1) else -1
 		giveUpButton.Position = UDim2.new(0.5, side * s * 1.6, 0, 96)
+		giveUpButton.Text = if holdToGiveUp() then "HOLD: GIVE UP" else "GIVE UP"
 		helpButton.Position = UDim2.new(0.5, -side * s * 1.6, 0, 96)
 	end
 	placeDownButtons()
