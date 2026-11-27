@@ -11,12 +11,13 @@ local InputController = require(script.Parent.Parent.Controllers.InputController
 
 local HelpHud = {}
 
-local T = Config.Ui.touchTarget
+local U = Config.Ui
+local T = U.touchTarget
 local PAGES = Config.Ui.help
 local W, H = 520, 340
 local panel: Frame
 local tabs: { TextButton } = {}
-local body: Frame
+local body: ScrollingFrame
 local current = 1
 
 local function show(i: number)
@@ -24,6 +25,7 @@ local function show(i: number)
 	for k, b in tabs do
 		b.BackgroundColor3 = if k == i then Kit.color.gold else Kit.color.paper
 	end
+	body.CanvasPosition = Vector2.zero
 	for _, c in body:GetChildren() do
 		if c:IsA("TextLabel") then
 			c:Destroy()
@@ -80,7 +82,9 @@ function HelpHud.init()
 		Visible = false,
 	})
 	Kit.stroke(panel, Kit.color.gold, 3)
-	Kit.fit(panel, W, H + 50, W, H + 50) -- phone pass: draws smaller on a short screen
+	-- phone pass: draws smaller on a short screen; (Lane C, 2026-11-27) and shorter, down to minH: the tabs and the
+	-- page scroll (at 0.8 a 20:9 phone still had the card off screen and its tabs 39 px tall)
+	Kit.fit(panel, W, U.phone.helpMinH, W, H + 50)
 	panel.Parent = gui
 	local title = Kit.label({
 		Text = "HOW TO PLAY",
@@ -98,25 +102,48 @@ function HelpHud.init()
 		BackgroundColor3 = Kit.color.paper,
 	}, HelpHud.close)
 	close.Parent = panel
-	local tabH = math.floor((H - 10) / #PAGES)
+	-- the page tabs: a column of thumb-sized buttons that scrolls when the card is short (Lane C)
+	local column = Instance.new("ScrollingFrame")
+	column.Name = "Tabs"
+	column.BackgroundTransparency = 1
+	column.BorderSizePixel = 0
+	column.Position = UDim2.fromOffset(10, 50)
+	column.Size = UDim2.new(0, 136, 1, -58)
+	column.CanvasSize = UDim2.new()
+	column.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	column.ScrollBarThickness = 4
+	column.ScrollingDirection = Enum.ScrollingDirection.Y
+	column.Parent = panel
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0, 6)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = column
+	local tabH = math.max(U.phone.minTap, math.floor((H - 10) / #PAGES) - 6)
 	for i, page in PAGES do
 		local b = Kit.button({
 			Text = page.title,
-			Size = UDim2.fromOffset(130, tabH - 6),
-			Position = UDim2.fromOffset(10, 50 + (i - 1) * tabH),
+			Size = UDim2.new(0, 128, 0, tabH),
+			LayoutOrder = i,
 			BackgroundColor3 = Kit.color.paper,
 		}, function()
 			show(i)
 		end)
-		b.Parent = panel
+		b.Parent = column
 		tabs[i] = b
 	end
-	body = Instance.new("Frame")
-	body.Name = "Page"
-	body.BackgroundTransparency = 1
-	body.Position = UDim2.fromOffset(152, 50)
-	body.Size = UDim2.new(1, -164, 1, -60)
-	body.Parent = panel
+	-- the page: its lines scroll when the card is short
+	local page = Instance.new("ScrollingFrame")
+	page.Name = "Page"
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.Position = UDim2.fromOffset(152, 50)
+	page.Size = UDim2.new(1, -164, 1, -58)
+	page.CanvasSize = UDim2.new()
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.ScrollBarThickness = 4
+	page.ScrollingDirection = Enum.ScrollingDirection.Y
+	page.Parent = panel
+	body = page
 	local open = Kit.button({
 		Name = "HelpButton",
 		Text = "HOW TO PLAY",

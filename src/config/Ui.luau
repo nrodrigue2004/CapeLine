@@ -218,6 +218,7 @@ return {
 		giveUpHold = 0.5, -- (Lane C) seconds a touch holds GIVE UP while Downed (it lies over the cluster on a phone)
 		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone
 		trackerNarrow = 220, -- (Lane C) a tracker narrower than this drops the rows' EVENT: / CONTRACT: words
+		helpMinH = 270, -- (Lane C) HOW TO PLAY's card shortens to this on a short screen (its tabs and page scroll)
 		comicCaption = { 0.94, 0.3 }, -- (Lane C) a comic panel's caption box on a phone, as panel scales (PC 0.7 x 0.2)
 		tabLeadText = 15, -- (Lane C) a journal tab whose name (estimated) would be smaller than this beside its icon drops the icon (about 12 px drawn)
 		lockLineH = 34, -- (Lane C) a locked picture tile's how-to-earn line: up to three lines at a readable size (was 18, one line)

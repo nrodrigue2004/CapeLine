@@ -644,7 +644,8 @@ return function(T: any)
 			check(#first == 1 + #Config.Ui.help[1].lines, device.name .. ": the first page's title and lines")
 			-- tap the GEAR tab
 			local gearTab = nil
-			for _, d in panel and panel:GetChildren() or {} do
+			-- (Lane C, 2026-11-27: the tabs sit in a scrolling column, so a short phone screen keeps them tap-sized)
+			for _, d in panel and panel:GetDescendants() or {} do
 				if d:IsA("TextButton") and d.Text == "GEAR" then
 					gearTab = d
 				end

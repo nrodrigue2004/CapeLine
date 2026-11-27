@@ -53,6 +53,13 @@ local meter: TextLabel
 local simBar: Frame
 local simFill: Frame
 local simText: TextLabel
+-- (Lane C, 2026-11-27, from the missions lane's pass 40) a phone's station panel (0.42 of the screen, at least 300
+-- wide) covered the training room while the boss sim ran: there it steps aside until the sim ends, and the sim's bar
+-- carries the DPS
+local simOn = false
+local function simHides(): boolean
+	return simOn and Kit.compact()
+end
 local current: string? = nil
 local sub: string? = nil -- "heroes" under the command table, "confirm" under the hall
 local picks: { number } = {}
@@ -373,7 +380,7 @@ draw = function()
 		panel.Visible = false
 		return
 	end
-	panel.Visible = true
+	panel.Visible = not simHides()
 	title.Text = TITLES[current] or ""
 	meter.Visible = current == "training"
 	if current == "command" then
@@ -484,6 +491,13 @@ local function build()
 		maxText = 20,
 	})
 	simText.Parent = simBar
+	-- (Lane C, 2026-11-27) on touch the bar sat at the top middle over a phone's status card: it takes the corner card's
+	-- spot (over the display-only radar and status card, clear of the buttons) as a trial's run bar does
+	Kit.cornerCard(simBar, function(c: GuiObject)
+		c.AnchorPoint = Vector2.new(0.5, 0)
+		c.Position = UDim2.new(0.5, 0, 0, 90)
+		c.Size = UDim2.new(0.5, 0, 0, 26)
+	end, function() end) -- the words fill the bar either way (two lines on a phone: HP and time, then the DPS)
 end
 
 -- The offline drones' COLLECT card (spec: Wait table "Away ... collected with one tap")
@@ -557,12 +571,14 @@ function HqHud.init()
 		elseif name then
 			HqHud.open(name)
 		else
+			simOn = false
 			HqHud.close()
 			simBar.Visible = false
 		end
 	end)
 	HqClient.Changed:Connect(function(s)
 		if not s.on then
+			simOn = false
 			HqHud.close()
 			simBar.Visible = false
 		elseif current then
@@ -576,9 +592,24 @@ function HqHud.init()
 			simBar.Visible = true
 			simFill.Size = UDim2.fromScale(math.clamp(p.sim.hp / math.max(1, p.sim.max), 0, 1), 1)
 			simText.Text = string.format("BOSS SIM  %s HP  %d s", Kit.comma(p.sim.hp), p.sim.left)
+			if not simOn then
+				simOn = true
+				if current and simHides() then
+					panel.Visible = false
+				end
+			end
+			if simHides() then
+				simText.Text ..= "\nDPS " .. Kit.comma(p.dps or 0)
+			end
 		end
 		if p.simDone then
 			simBar.Visible = false
+			if simOn then
+				simOn = false
+				if current then
+					panel.Visible = true -- the station's panel comes back with the result
+				end
+			end
 			State.Toast:Fire({
 				id = "bossSim",
 				killed = p.simDone.killed,
