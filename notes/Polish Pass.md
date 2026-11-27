@@ -3050,3 +3050,120 @@ at every level (before, levels 1 to 6 got up to 3.3x their number): check them (
 TUNE (a), PassHud's step and done numbers would read from the level.
 
 For Lane C: none in their areas.
+
+## Forty-fifth pass (2026-11-27)
+
+Why: the first hour of play as a brand-new hero, from the combat and rules side, after all the balance passes (nate's
+pillars: the first 30 seconds fun with no tutorial, the first 30 minutes and retention on top, power fantasy, impact and
+weight): the prologue's fight and the starter kits, the first street robots, the first incident and contract, level
+gates and zone floors, the first unlock, rank and drop, the first Downed, the first world boss, the first Awakening,
+moving at level 1, and griefing of new heroes. No new feature, no save change (ProfileSchema untouched). New: a small
+pure sim in `tests/polish_pass45_test.luau` (#0; `FIRST_HOUR_REPORT=1` prints the tables) on the real rules: first30_sim's
+Sim.dps on each path's two starter skills with no gear, Formulas' robot health and damage with pass 27's 30 s EnemySim
+walk, first30_sim's incident model, BossMath's promise, hits and tiers, IncidentSpots on the real map (seed 202647),
+the nemesis's ambush, MoveRanks and PvpRules. Studio checks 4200-4212.
+
+The starter kits with no gear (damage a second on one robot / a crowd; the prologue's Skylance cracks at half of 2,070;
+seconds to beat one robot; seconds of fighting Skylance alone to a first Awakening; checked and kept):
+
+| Path (archetype) | L1 one / crowd | Skylance | Burglar / Brute / Crane Trooper | L5 Skylance | Awakening |
+|---|---|---|---|---|---|
+| Blade (Rogue, the strongest) | 133 / 817 | 7.8 s | 1.1 / 4.5 / 0.8 s | 5.8 s | 31 s |
+| Volt (Elemental) | 120 / 343 | 8.6 s | 1.2 / 5.0 / 0.8 s | 6.4 s | 30 s |
+| Morph (Shapeshifter) | 105 / 589 | 9.8 s | 1.4 / 5.7 / 1.0 s | 7.3 s | 38 s |
+| Titan (Powerhouse) | 104 / 569 | 9.9 s | 1.4 / 5.8 / 1.0 s | 7.4 s | 33 s |
+| Gunslinger (Rogue) | 80 / 204 | 12.9 s | 1.9 / 7.5 / 1.2 s | 9.6 s | 29 s |
+| Time (Mystic) | 72 / 121 | 14.4 s | 2.1 / 8.3 / 1.4 s | 10.7 s | 34 s |
+| Reality (Mystic, the weakest) | 56 / 113 | 18.6 s | 2.7 / 10.8 / 1.8 s | 13.9 s | 34 s |
+
+By archetype at level 1: Elemental 88-128 a second (median 105), Rogue 80-133 (107), Powerhouse 91-104 (95), Shapeshifter
+84-105 (95), Mystic 56-96 (80). Every one of the 28 kits cracks Skylance inside a quarter of the fight's 100 s stuck timer
+and beats a Burglar Bot in 3 s or less; a crowd is never worse than one robot. The prologue's three script moves (pass
+33's table never read them: they sit under `opening.boss.attacks` with no `shape`) against the phone rule: the dash 0.35
+s to spare (0.10 at phase 3's 0.75 s), the spear rain 0.50, the cyclone 0.15; each takes a tenth of health at most and the
+fight never defeats its hero.
+
+The first street robots (a squad of 2 Burglar Bots, a Crane Trooper and a Brute Bot; the frailest archetype, no gear;
+checked and kept at the hero's own level):
+
+| Level | Health | The squad downs it standing still | The hero clears it (weakest / median kit) | At the farmland's floor 12 / the coast's 20 (median kit) |
+|---|---|---|---|---|
+| 1 | 425 | 18 s | 27 / 17 s, never downed | downed in 6 s / 4 s, before it clears |
+| 3 | 475 | 15 s | 23 / 15 s, never downed | 7 s / 5 s, before it clears |
+| 5 | 525 | 13 s | 21 / 14 s, never downed | 8 s (the median kit clears it) / 5 s |
+
+Incidents alone with the weakest kit (Reality): 23 templates at level 1, the slowest RooftopChase at 55% of its time; 23 at
+3 (TramGrab 57%); 24 at 5 (RunawayTram 62%). The hub (Downtown, the Docks, Old Town, the park, Radio Hill) is floor 1
+everywhere, the suburbs and Uptown 5, the Crater 10, the farmland 12, the coast and the Old Quarry 20; the Deep's basin 3.
+Level gates: the Contract Board 4, The Copy event and fake incidents 6, the nemesis 8, PvP 10, Heroic 40; robot kinds
+arrive one a level from 3 (Swarmer) to 10 (Warden). First unlocks (pass 25's timeline, unchanged): level 5 and the first
+gear at 2:05 after the prologue, the first new skill 2:11, the first move rank 2:43-5:11.
+
+The first world boss (the boss a new account's 6-minute promise brings, by the server's turn; its arena's distance from
+the Downtown plaza and its area's floor), before > after fix 1:
+
+| Turn | Before | After |
+|---|---|---|
+| 0 | Rustjaw Prime, 84 studs, floor 1 | same |
+| 1 | the Lumen Maw, 1,649 studs, the Old Quarry's floor 20 | the Storm Colossus, 60 studs, floor 1 |
+| 2 | the Leviathan Engine, 3,284 studs, the Trench's 25 | the Storm Colossus, 60, floor 1 |
+| 3 | the Storm Colossus, 60, floor 1 | same |
+| 4 | the Swarm Queen, 1,126, floor 1 | same |
+| 5 | the Quarry Titan, 1,649, floor 20 | Doctor Drizzle, 810, floor 1 |
+| 6 | Doctor Drizzle, 810, floor 1 | same |
+
+A big boss hit (coeff 2.0) on a typical new hero by levels under the boss (BossMath.newHeroHit's 30% cap from 8 under,
+checked and kept): a level 15 boss 21% on its own level, 26% 4 under, 31% 7 under, 30% from 8; a level 30 boss 22 / 25 /
+29 / 30% (no cliff at the cap with typical gear). Pay: a level 3 at a level 10 boss and a level 5, 8 or 12 beside five
+level 30s all reach "participant" (paid in full at the boss's level, its gear roll), never the 25% floor.
+
+Incident spawns round heroes standing in a live world boss's arena (IncidentSpots.find as the spawner places them, 60
+draws an arena), inside the arena plus 60 studs, before > after fix 2: Rustjaw 83% > 0, the Storm Colossus 78% > 0, the
+Swarm Queen 75% > 0, Doctor Drizzle 80% > 0, the Quarry Titan 78% > 0, the Lumen Maw 57% > 0 (10 to 26 of 60 spots stay
+clear farther out).
+
+A nemesis ambush (6 ring robots and the nemesis) on a hero walking past, seconds to down it, before > after fix 3: a
+level 3 by a level 40's 2 > 6 s (its own level's ambush 9; the level 40 owner 72, unchanged); a level 5 by a level 25's
+3 > 6 (8); a level 8 by a level 30's 3 > 6 (8).
+
+Moving at level 1 (each pick's top speed at rank 0 > rank 5): Flight 120 > 148 (81%), Super-speed 110 > 135 (81%),
+Leaping 177 > 213 (83%), Acrobat 78 > 86 (91%), Swing 120 > 135 (89%): a new hero keeps up with a trained friend, every
+pick beats a plain sprint by far and reaches a roof (Leaping's 90 apex and bounds, the Acrobat's crawl, Super-speed's wall
+run, Swing's zips, Flight). PvP: no hero under level 10 can flag or is ever forced in the Crater however long it stays.
+The first solo Downed in the city: 4 s (pass 38).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A new account's promised first world boss was whichever came next: 3 of the 7 turns brought one far off (the Lumen Maw or the Quarry Titan 1,650 studs out in the Old Quarry among level 20 incidents, the Leviathan Engine 3,280 out over the Trench), against a level 5 about 7:40 after the prologue; pass 25 left it for nate | The promise brings a boss that fights within `Config.Boss.schedule.firstNear` 1,200 studs of the plaza: the next in turn when it does, else the first one after it that does (BossMath.firstNear, BossService's `firstOverride`), chosen only before the 60 s banner names it; the turn is kept, so the far boss comes right after (NATE TO TUNE) | #0e #1 |
+| 2 | Every hero at a world boss kept its 2 incidents within 300 studs, so 57-83% of their spawns came down inside the boss's arena (its squads in the boss's telegraphs, at the area's floor: level 20 robots at the Old Quarry beside a level 5's first boss), and a random event could centre on a hero at the fight | No incident spawns inside a live boss's arena plus `Config.Incidents.spawner.bossPad` 60 studs (BossMath.inArenas on EnemyService.bossArenas, as pass 44's sea robots), and an event never centres on a hero there (NATE TO TUNE) | #0f #2 |
+| 3 | A nemesis ambush in the open city (from level 8) fought every hero near it at its owner's level: a level 3 walking past a level 40's was downed in about 2 s by its ring and its body, and its signature areas hit in full (pass 42's gap rule covered incidents and contracts only) | Its robots (the ring, summons, drones, the nemesis) and its signatures fight a hero more than `Incidents.newHero.gap` 4 levels under them as robots 4 levels over that hero, never under the zone floor where it came down (Formulas.gapLevel, EnemyService.capGap, NemesisService.gapRule); its owner and anyone near its level meet it as before | #0g #3 |
+
+Checked and kept: every starter kit at levels 1 to 5 (no path whiffs: each has a damaging skill or a basic that lands, the
+weakest a control kit); the prologue's fight length and its telegraphs; the first street robots and every early incident
+alone; gap rules for every robot a new hero meets beside higher heroes (incidents, contracts, events, boss hits); boss
+pay and tiers for new heroes; the 30% new-hero boss cap (no cliff at 8 levels); world bosses summon no robots; no fall,
+collapse or rubble damage on heroes; another hero's skills, throws, knocks and pulls reach a new hero only through PvP's
+flag rules (level 10); the revive and respawn graces; mobility at rank 0; the Awakening is open from the prologue's fight
+(30-38 s of fighting Skylance alone fills it, 7 s in a street squad at 5 per pass 41).
+
+Left for nate (not changed): (a) the zone floors are walls for a new hero who wanders: a level 1 at the farmland's
+floor 12 is downed in about 6 s by its own incident's squad of four (4 s at the coast's 20), before the median kit can
+clear it; the incident gap rule keeps the floor on purpose (pass 9 and 42: "the zone is meant to be dangerous"), nothing
+warns before it, and a Flight or Leaping hero reaches the farmland in under a minute. (b) The Reality starter kit stays
+the weakest at a third of Blade's damage (18.6 s to crack Skylance against 7.8; its toys are its strength: pass 25 left it
+too); the Mystics' starters sit about a fifth under the other archetypes. (c) A new hero's respawn is its home safehouse
+until it walks onto another pad (Config.World.safehouse.homeSafehouse, the spec): a level 3 downed in Old Town comes back
+about 700 studs away (its incidents come round it again there).
+
+NATE TO TUNE: `Boss.schedule.firstNear` 1,200; `Incidents.spawner.bossPad` 60; the nemesis gap rides `Incidents.newHero.gap` 4.
+
+For Lane B (not changed): the incident marker could name its level or warn when it sits far over the hero (the farmland
+and coast walls above); the 10-minute "rises in" alert can name a far boss that a new account's promise then swaps for a
+near one (the 5-minute alert, the banner and the radar name the right one): check the toast reads well (4203); a level 3's
+hits on a level 40's nemesis now show real numbers.
+
+For Lane C: none in their areas (no touch, menu or budget change; the boss arena has fewer incident markers on the radar).
+
+For pass 43 (pacing, not changed here): a new hero's first boss now always fights near the plaza, so first30_sim's
+`BOSS_AWAY` 400 holds for the first boss (the far ones came later anyway); the promised boss pays at the server's level
+without the rookie boost (pass 25's gap rule), unchanged.

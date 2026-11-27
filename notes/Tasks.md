@@ -4782,3 +4782,21 @@ Polish pass 43 (2026-11-27, the level 1 to 50 power curve as a player lives it; 
 - [ ] 4108. A jump from 19 to 21: one POWERS line, not two.
 - [ ] 4109. Phone: 4106 and 4107 on a phone (the radio line and the POWERS button).
 - [ ] 4110. For nate's curve call (d): a level 38 then a level 40 hero with Epic gear and rank 5 skills: note how long a street robot and a world boss take at each.
+
+## Polish pass 45
+
+Polish pass 45 (2026-11-27, the first hour as a brand-new hero from the combat and rules side; notes/Polish Pass.md "Forty-fifth pass"). These check it in Studio:
+
+- [ ] 4200. A fresh account on a server whose next boss in turn is the Lumen Maw, the Quarry Titan or the Leviathan Engine (DevService or wait a rotation): end the prologue; the promised boss within 6 minutes is Rustjaw, the Storm Colossus, the Swarm Queen or Doctor Drizzle, and the boss after it is the far one that was next.
+- [ ] 4201. The same with the next boss already near (Rustjaw): it is the one that comes; nothing changes for the boss after.
+- [ ] 4202. A fresh account joining inside the last 60 s banner of a far boss: that boss still lands (no swap after the banner named it).
+- [ ] 4203. The radar's boss timer and the "rises in N minutes" alerts name the boss that really comes after a new account pulled it in.
+- [ ] 4204. Fight Rustjaw at the plaza with 3 heroes for its whole fight: no new incident marker or incident squad appears inside its arena or within 60 studs of it; incidents still come round you farther out; after the fight they come back by the plaza.
+- [ ] 4205. Fight the Lumen Maw at the Old Quarry at level 8: no level 20 incident squads come down by the arena while it is up.
+- [ ] 4206. A random event that starts while every hero is at a world boss: it centres on nobody at the fight (or waits until a hero is elsewhere); with one hero away from the boss it starts by that hero.
+- [ ] 4207. A level 40's nemesis ambush in Downtown with a level 3 standing beside it: the ring's robots and the nemesis hit the level 3 about as hard as level 7 robots (a few percent of health a hit), its signature areas too; the level 40 takes them as before.
+- [ ] 4208. The same level 3 hits the level 40's nemesis: its damage numbers land (it is no longer a wall of 1s); the owner's fight still ends on the owner's hits as before.
+- [ ] 4209. A brand-new hero of each archetype (one Elemental, Powerhouse, Rogue, Mystic and Shapeshifter path) plays the prologue's subway fight: Skylance cracks in about 8 to 20 s of fighting with the two starter skills; the slowest is Reality (note how it feels).
+- [ ] 4210. The prologue fight on a phone: the dash, the spear rain and the cyclone each give time to see the floor marker and run out of it.
+- [ ] 4211. A level 1 to 3 hero's first incident alone, weakest kit (Reality or Time): it finishes with time left, and a squad of four takes about 15 s or more to down you if you stand still.
+- [ ] 4212. Phone: 4204 and 4207 on a phone (the boss arena stays clear of incident markers on the radar; the nemesis's hits on a low hero read small).

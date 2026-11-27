@@ -175,6 +175,42 @@ function BossMath.clampForNewPlayer(Config: any, startAt: number, now: number): 
 	return math.min(startAt, now + Config.Boss.schedule.firstClamp)
 end
 
+-- (polish pass 45) the boss a new account's promised first landing brings: when the next in Config.Boss.order fights
+-- farther than schedule.firstNear studs from the Downtown plaza (dist(id): its arena's flat distance), the first one
+-- after it that fights near; nil when the next is near already (or none is). The turn is not used up, so the far boss
+-- still comes next. Was whichever was next: a level 5's first boss could be the Leviathan over the Trench 3,300 studs
+-- out, or the Old Quarry's 1,650 among its level 20 incidents.
+function BossMath.firstNear(Config: any, turn: number, dist: (string) -> number): string?
+	local most = Config.Boss.schedule.firstNear
+	if not most then
+		return nil
+	end
+	local o = Config.Boss.order
+	for k = 0, #o - 1 do
+		local id = BossMath.nextInOrder(Config, turn + k)
+		if dist(id) <= most then
+			return if k == 0 then nil else id
+		end
+	end
+	return nil
+end
+
+-- (polish pass 45) is (x, z) inside one of these live boss arenas ({ x, z, r } rows), padded by `pad` studs?
+function BossMath.inArenas(
+	arenas: { { x: number, z: number, r: number } }?,
+	x: number,
+	z: number,
+	pad: number
+): boolean
+	for _, a in arenas or {} do
+		local r = a.r + pad
+		if r > 0 and (a.x - x) ^ 2 + (a.z - z) ^ 2 <= r * r then
+			return true
+		end
+	end
+	return false
+end
+
 export type Ledger = {
 	[number]: {
 		damage: number,

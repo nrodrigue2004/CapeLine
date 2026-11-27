@@ -50,6 +50,11 @@ return {
 		-- clears repeated one of the last 3; a squad of 3 got the same template straight back on 5-8% of clears
 		-- (tests/openworld_sim.luau; now 0% alone and 0-3% within the last 3 for a squad, under 1% straight back). NATE TO TUNE.
 		recent = 4,
+		-- (polish pass 45) no incident spawns inside a live world boss's arena plus this many studs, and no event centres
+		-- on a hero there (BossMath.inArenas, EnemyService.bossArenas): every hero at the fight kept 2 incidents within
+		-- 300 studs, so their squads came down in the boss's telegraphs at the area's floor (level 20 at the Old Quarry
+		-- beside a level 5's first boss). Pass 44's sea robots keep the same 60. NATE TO TUNE
+		bossPad = 60,
 	},
 	-- (polish pass 42) a hero more than `gap` levels under an incident's or a contract's robots (a level 8 at a level 35
 	-- squadmate's) takes their hits and hits them as a robot `gap` levels over the hero, never under the zone floor

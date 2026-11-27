@@ -22,10 +22,12 @@ local NemesisMath = require(Shared:WaitForChild("NemesisMath"))
 local Net = require(Shared:WaitForChild("Net"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
+local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
 
 local Analytics = require(script.Parent.Analytics)
 local BlockService = require(script.Parent.BlockService)
 local BossService = require(script.Parent.BossService)
+local CityBuilder = require(script.Parent.CityBuilder)
 local DataService = require(script.Parent.DataService)
 local DeathService = require(script.Parent.DeathService)
 local EconomyService = require(script.Parent.EconomyService)
@@ -61,6 +63,7 @@ type Enc = {
 	cloakUntil: number,
 	showdown: boolean,
 	done: boolean,
+	gap: { gap: number, floor: number }?, -- (polish pass 45) gapRule's, once
 }
 
 local session: { [Player]: number } = {} -- os.clock when the session started
@@ -159,8 +162,30 @@ end
 -- (polish pass 29) one of its robots (the ambush ring, a summon, a signature's drones): in a Showdown it goes into the
 -- run's phase with the nemesis. A Showdown plays phased on the map (Config.MapSites arena): its summons and drones came
 -- down in the open world at the Live plaza, out of reach of the party fighting it and free to hunt whoever passed.
+-- (polish pass 45) the rule a hero far under the encounter meets it by (Formulas.gapLevel, Config.Incidents.newHero:
+-- as a robot `gap` levels over that hero, never under the zone floor where it came down): an ambush is the open city,
+-- and a level 3 walking past a level 40's took its ring's and its signatures' hits in full (as an incident's did
+-- before pass 42). Its owner and anyone near the owner's level meet it as before.
+local function gapRule(e: Enc, at: Vector3): { gap: number, floor: number }
+	local g = e.gap
+	if not g then
+		local tiles = CityBuilder.world and CityBuilder.world.tiles
+		g = { gap = Config.Incidents.newHero.gap, floor = ZoneLevel.floorAt(Config, at.X, at.Z, tiles) }
+		e.gap = g
+	end
+	return g :: { gap: number, floor: number }
+end
+
+local function gapTag(e: Enc, id: number, at: Vector3)
+	local g = gapRule(e, at)
+	EnemyService.capGap(id, { gap = g.gap, floor = g.floor, base = e.level })
+end
+
 local function robotAt(e: Enc, kind: string, at: Vector3): number?
 	local id = EnemyService.spawnAt(kind, at, e.level, TAG)
+	if id then
+		gapTag(e, id, at)
+	end
 	local phase = id and e.showdown and e.id and EnemyService.phaseOf(e.id)
 	if id and phase then
 		EnemyService.setPhase(id, phase)
@@ -245,6 +270,7 @@ local function spawnNemesis(e: Enc, at: Vector3, squad: boolean): number?
 	if not id then
 		return nil
 	end
+	gapTag(e, id, at)
 	EnemyService.tune(id, { hpMult = NemesisMath.hpMult(N, squad, e.st.rank) })
 	e.id = id
 	e.robots[id] = true
@@ -364,7 +390,14 @@ local function signature(e: Enc, sig: string, nem: any)
 			if pos and math.abs(pos.Y - tp.Y) < 12 then
 				for _, a in areas do
 					if NemesisMath.inArea(a, pos.X, pos.Z) then
-						HeroService.damage(h, dmg, { enemy = id })
+						local hit = Formulas.gapDamage(
+							Config,
+							dmg,
+							e.level,
+							HeroService.statLevel(h),
+							gapRule(e, Vector3.new(nem.x, nem.y, nem.z))
+						)
+						HeroService.damage(h, hit, { enemy = id })
 						if S.pull then
 							HeroService.cc(h, "slow", 1.5, 0.5)
 						end

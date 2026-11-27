@@ -24042,7 +24042,13 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- band for a casual, a typical and a grinding player and what carries each band, the hero as lived against the
 -- robots and bosses met there, dead zones, spikes, Credits sinks against income, the cap, the first 30 minutes);
 -- ONLY="Polish pass 43" (CURVE_REPORT=1 prints the tables)
-(require :: any)("./polish_pass43_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass43_test")({ test = test, check = check, Config = Config });
+-- the forty-fifth polish pass (2026-11-27): the first hour as a brand-new hero from the combat and rules side (the
+-- prologue's fight and the starter kits, the first street robots and incidents, the first world boss, nemesis ambushes
+-- on passers-by, moving, PvP and the Downed at level 1; a promised first boss fights near the plaza, no incident or
+-- event in a live boss's arena, a nemesis ambush's gap rule); ONLY="Polish pass 45" (FIRST_HOUR_REPORT=1 prints the
+-- tables)
+(require :: any)("./polish_pass45_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
