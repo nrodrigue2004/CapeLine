@@ -87,9 +87,13 @@ type Live = {
 	turns: { [string]: CFrame }?, -- a drone's meshes' import turns (body, rotor, bubble); nil for the parts
 	at: Vector3,
 	done: boolean,
+	line: BasePart?, -- (polish pass 35) the Grappling Hook's line and its claw
+	claw: BasePart?,
+	miss: boolean?,
 }
 local live: { Live } = {}
 local conn: RBXScriptConnection? = nil
+local HOOK_OUT = 0.12 -- (polish pass 35) seconds the hook's claw takes to reach what it hooked
 
 local function pop(at: Vector3, color: Color3)
 	FxLib.emit("spark", color, at, 14)
@@ -126,6 +130,29 @@ local function update()
 			table.remove(live, i)
 			if not l.done then
 				finish(l)
+			end
+		elseif l.kind == "hook" then
+			-- (polish pass 35) the line from the hand: out to the hooked point in HOOK_OUT s and held through the pull;
+			-- a miss shoots out to the hook's reach and winds back
+			local char = l.owner and l.owner.Character
+			local hand = char
+				and (char:FindFirstChild("RightHand") or char:FindFirstChild("HumanoidRootPart")) :: BasePart?
+			if not hand then
+				table.remove(live, i)
+				finish(l)
+			else
+				local from = hand.Position
+				local f = if l.miss
+					then math.clamp(1 - math.abs(t / l.dur * 2 - 1), 0, 1)
+					else math.clamp(t / HOOK_OUT, 0, 1)
+				local tip = from + (l.at - from) * f
+				local len = (tip - from).Magnitude
+				local line, claw = l.line :: BasePart, l.claw :: BasePart
+				if len > 0.05 then
+					line.Size = Vector3.new(0.12, 0.12, len)
+					line.CFrame = CFrame.lookAt((from + tip) / 2, tip)
+				end
+				claw.CFrame = CFrame.new(tip)
 			end
 		elseif l.kind == "decoy" then
 			local a = PolishPlan.flicker(t, l.dur, P.decoy.flickerFrom)
@@ -386,6 +413,39 @@ function GadgetFx.drone(owner: Player?, dur: number): boolean
 		done = false,
 	})
 	return true
+end
+
+-- (polish pass 35) Grappling Hook: a line from owner's hand to `at` for dur seconds (the pull's time), or, on a miss,
+-- out to `at` (the hook's reach along the aim) and back, so a hook that found nothing still shows it went
+local HOOK_COLOR = Color3.fromRGB(70, 75, 90)
+function GadgetFx.hook(owner: Player?, at: Vector3, dur: number, miss: boolean?)
+	if not rootOf(owner) then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "Hook"
+	local line = bit(Vector3.new(0.12, 0.12, 0.1), HOOK_COLOR, Enum.Material.SmoothPlastic)
+	line.Parent = model
+	local claw = bit(
+		Vector3.new(0.7, 0.7, 0.7),
+		Color3.fromRGB(200, 205, 215),
+		Enum.Material.Metal,
+		Enum.PartType.Ball
+	)
+	claw.Parent = model
+	model.Parent = holder()
+	add({
+		kind = "hook",
+		start = os.clock(),
+		dur = math.max(0.2, dur),
+		model = model,
+		owner = owner,
+		at = at,
+		done = false,
+		line = line,
+		claw = claw,
+		miss = miss,
+	})
 end
 
 -- End a hero's drone early (its shield broke: your own, from State)

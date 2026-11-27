@@ -298,6 +298,13 @@ local function useGadget(player: Player, aim: Vector3)
 	if not hero or not hero.alive or not hero.gadget or aim.Magnitude < 0.5 then
 		return
 	end
+	-- (polish pass 35) the same gate as a cast (CombatService): never Downed (a Downed hero hooked away across the
+	-- street or dropped a shield on itself), stunned, knocked up or held in a float (a hook out of every stun), on
+	-- a fast-travel flight, in the creator or carrying
+	if HeroService.disabled(hero) or hero.traveling or hero.scene == "creator" or hero.carry then
+		Net.fire("GadgetResult", player, { kind = hero.gadget, ok = false })
+		return
+	end
 	local kind = hero.gadget
 	local row = G.gadgets[kind]
 	local book = gadgetBooks[player] or Cooldowns.new()
@@ -316,7 +323,7 @@ local function useGadget(player: Player, aim: Vector3)
 		rayParams.FilterDescendantsInstances = { player.Character :: any }
 		local hit = Workspace:Raycast(pos, aim.Unit * row.range, rayParams)
 		if not hit then
-			Net.fire("GadgetResult", player, { kind = kind, ok = false })
+			Net.fire("GadgetResult", player, { kind = kind, ok = false, miss = true })
 			return
 		end
 		target = hit.Position + hit.Normal * 3
@@ -343,9 +350,13 @@ local function useGadget(player: Player, aim: Vector3)
 	end
 	Cooldowns.startNext(book, kind, now, row.cd) -- from when it was due (the leeway never shortens a cycle)
 	Net.fire("GadgetResult", player, { kind = kind, ok = true, target = target, cd = row.cd })
-	-- others see the smoke, drone and decoy as an ability burst
+	-- others see the smoke, drone and decoy as an ability burst; (polish pass 35) only those near (Config.Gear.
+	-- gadgetSeen) in the user's own phase: a private run's cloud and hologram went to every player on the server
+	local key = EnemyService.soloKey(hero)
 	for _, other in Players:GetPlayers() do
-		if other ~= player then
+		local oh = other ~= player and HeroService.get(other)
+		local at = oh and HeroService.position(oh)
+		if at and EnemyService.soloKey(oh) == key and (at - pos).Magnitude <= G.gadgetSeen then
 			Net.fire("GadgetResult", other, { kind = kind, ok = true, target = target, by = player.UserId })
 		end
 	end

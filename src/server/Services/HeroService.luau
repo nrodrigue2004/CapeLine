@@ -90,6 +90,7 @@ export type Hero = {
 	weaponMastery: number, -- its Mastery points
 	channel: any?, -- Freeze Beam or Thousand Cuts running
 	lastCast: number,
+	loudAt: number?, -- (polish pass 35) a mobility move's or perk burst's hit (StealthService: loud, breaks the cloak)
 	health: number,
 	maxHealth: number,
 	alive: boolean,

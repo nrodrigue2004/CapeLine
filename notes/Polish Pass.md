@@ -1457,6 +1457,7 @@ rule is nate's earlier call, so it is flagged, not changed.
 
 For Lane B: TravelStyleFx (the cosmetic flight trails) draws every player's trail, motes and bursts at any distance and
 on every preset; on phones it wants a camera range (like othersRange) and motes off on the low preset.
+
 ## Twenty-fifth pass (2026-11-26)
 
 Why: the first 30 minutes and early progression after the balance passes (13's ability numbers, 14's weapons, 22's
@@ -1632,6 +1633,7 @@ Config.Story.spawnClear from heroes; the 6-on-one cap and its wait ring hold wit
 
 For Lane B: none needed (no HUD text, toast or sound change; the hook and net reuse the existing TELL whine).
 For pass 25's files: none touched.
+
 ## Twenty-eighth pass (2026-11-26)
 
 Why: weapons end to end, how they play and progress: the 40 weapons (M1 strings, Z X C V, holds, families, the
@@ -1791,6 +1793,7 @@ For Lane B: Toasts, Hud (NEXT LV) and JuiceFx's level-up line can pass the Journ
 `nextUnlock` and `unlockAt` so Act 2 and 3 missions read as unlocks; the phone pill reads "MISSION 13 AT LEVEL 15" (Act 3
 counts from 1 elsewhere: "Act 3, Mission 1"); Patch has no line during a level wait (the HUD's "Help out around the city!"
 could name side quests or the Task Force board).
+
 ## Thirtieth pass (2026-11-26)
 
 Why: the endgame and the long-term loops, what brings a player back on day 7 and day 30: levels 30 to 50, Legacy, gear
@@ -1912,6 +1915,7 @@ Checked and fine (no change):
 For pass 32 (performance, not changed here): EnemyService's height function now calls CraterService.holeFloor, which walks every live crater, on every robot height look (walks, wall and step checks, lineClear's up to 48 looks a blow); a per-tick hole list or a cell lookup would cut it. #3's held incident rows go twice a second per held incident to each player who knows it (8 numbers; about 1-2 per player at most times). FlagService.send formats its key string for every player every 0.25 s. EnemySim.lineClear per hero per area blow.
 
 For Lane B: WorldHud's tracker key for an incident includes `inc.deadline`, which every IncidentUpdate rewrites (`now + left`, a fresh float), so a tracker hidden with its X comes back on the next update of any incident (every keep-alive before, twice a second while a clock is held now); keying on the incident id instead would keep it hidden. GuideClient's cost-held move training line never expires: with the Guide radio off it waits behind the queue for good (harmless while the radio is off; said late when it is turned on).
+
 ## Thirty-second pass (2026-11-26)
 
 Why: performance after passes 7 to 30, for a 30-player server and for phones. Many of those passes added work per hit,
@@ -2132,3 +2136,60 @@ owner gets the contract's pay); the deep is a 2-minute burst (caches 6-9x an inc
 could show "43%"; the lone Mimic change also holds for the side quests' find steps and the events' Mimic waves
 (ParadeGoneWrong, HarbourFog); WorldHud's incident tracker key includes the deadline (pass 31's note). For pass 33:
 nothing found.
+
+## Thirty-fifth pass (2026-11-26)
+
+Why: stealth and gadgets end to end, how they play and read: the sneak, robot sight cones and hearing, takedowns, the
+Rogue's cloak, the meter, what breaks stealth, how robots search and give up, stealth in missions, incidents and
+contracts, around other players and in PvP, bosses against the cloak; then every gadget's cooldown, use, aim and
+effect on phones, pads and keyboards. Measured with small EnemySim runs (a robot planted at the origin, a sneaking hero
+at the sneak's 11 studs a second, 60 Hz steps) against pass 27's phone rule (0.45 s to see and press) and the meter's
+0.2 s send; read StealthService, StealthClient, the PvP aim, GearService's gadgets, GadgetClient and GadgetFx. No new
+feature, no save change (ProfileSchema untouched). Tests in `tests/polish_pass35_test.luau` (`ONLY="Polish pass 35"`,
+`PASS35_REPORT=1` prints the tables). Studio checks 3200-3213.
+
+A sneaking hero standing in front of a Brute Bot in daylight (its cone 70 x 0.55 = 38.5 studs; EnemySim's 10 Hz think):
+
+| Studs in front | "?" to "!" before | now | "!" after it first sees you, now |
+| 5 | 0.32 s | 0.82 s | 0.95 s |
+| 8 | 0.32 | 0.82 | 0.95 |
+| 12 | 0.20 | 0.82 | 1.07 |
+| 20 | 0.30 | 0.82 | 1.07 |
+| 30 | 0.50 | 0.83 | 1.18 |
+| 36 | 0.73 | 0.85 | 1.30 |
+
+| Case | Before | Now |
+|---|---|---|
+| Sneak up from 20 behind to 6.5 at 11 a second: the takedown open (in reach, unaware) before the "?" | 0.10 s | stays open (6 s run); a hero who walks into its back (under 2 studs flat on a Brute) is noticed at 1.65 s |
+| A robot fighting a hero who cloaks within 2.5 s of a cast: think steps it still targets the hero, "aware" events, in 1 s | targeted all 60 steps, 9 events | lets go on its next think (2 steps), 0 events |
+| A takedown's blow, share of what it should take (a kill, an elite's 40%) | Shield Bearer from above in front 0%, Null Sentinel 20%, any of 18 robot kinds behind a Bearer's raised shield 40% | 100% each |
+| A robot a thud turned "?": takedowns the server takes | every one in the thud's 16 studs (the device offered none) | none |
+
+| 1 | A sneak up behind a robot: its peripheral sense (slow, within 0.3 of its range) covered its back, so the "?" came 0.10 s after the hero reached takedown reach and the prompt went with it: takedowns from behind were near impossible, on a phone always. | The back arc (takedown.behind, 75 degrees either side) senses a quiet hero only at touch range (StealthRules.inBackArc); its sides still sense slowly. | #0 #1 |
+| 2 | Within 20 studs in front a sneaking hero's "?" turned "!" 0.20-0.32 s later: shorter than a phone player's reaction plus the meter's send, so the "?" warned nobody. | Config.Stealth.awareness.grace 0.75 (NATE TO TUNE): a "?" raised from unaware lasts at least that long before sight alerts it (e.susAt). A cast right by it, a search and a lure skip it. | #0 #2 |
+| 3 | Cloaking within 2.5 s of a cast (the cloak's main use, getting out of a fight) left the hero loud: robots let go of the cloaked hero and took it back by distance on the same think, every think (it kept fighting, 10 "aware" events a second to every device near). | The cloak and Vanishing Act forget the fight before them (as Robot Guise already did); robots, a boss's turn and a crowd rebalance never take a cloaked hero past a bump. | #0 #3 #5 |
+| 4 | Mobility move hits and perk bursts (CombatService.moveHit and burst: ground pound, dash strikes, Quakeheel, Echo Trail) never made the hero loud: a cloaked Rogue hit robots with them for the whole cloak, unseen, with Opening's crits. | A hit sets hero.loudAt; StealthService takes it like a cast (loud, a noise if quiet, the cloak breaks). | #4 |
+| 5 | A takedown's blow went through EnemySim.damage with the hero's place as `from`: from above in front of a Shield Bearer it did 0 (its guard), a Null Sentinel took 20% of its share, a robot behind a Bearer's raised shield 40% (the kill failed), and a set-hits robot (the opening's drones) took one hit's share. | StealthRules.takedownAmount through mitigation, no `from` (the blow lands on its back panel, as the code's comment meant), a kill clears hitLife. An event robot's gap rule only raises a new hero's hit, so nothing there. | #0 #6 |
+| 6 | A hero Downed in the 0.52 s beat still landed the blow. | No blow when Downed (the robot only reels). | #7 |
+| 7 | The server took a takedown on a "?" robot though the device never offered one: a changed client could chain takedowns through the robots a thud had just turned. | canTakedown refuses any robot that is not unaware ("aware"). | #7 |
+| 8 | A press inside the server's 1.2 s takedown cooldown showed the prompt and was refused with nothing on screen. | StealthClient shows no prompt until the cooldown is over; a refusal (not the cooldown) lets you press again. | #7 |
+| 9 | The server trusted the device's "sneaking" and its move mode: a hacked walk or flying low with the mode faked was quiet at any speed. | Config.Stealth.sneak.pace 1.4 x the hero's own walk speed + 2 over 0.5 s (NATE TO TUNE, StealthRules.sneakPace): faster is not quiet (noticed by distance); never stood up or pulled back. | #10 |
+| 10 | A cloak started unflagged kept its 6 s once the hero was flagged (the Crater's warning ran out, the PVP button). | StealthRules.cloakEnd: flagged mid-cloak it ends at most pvpTime (3 s) after it started. | #11 |
+| 11 | A cloaked flagged enemy was auto-aimed by phones and pads and lock-on-able at any range, while a mouse had to find a 0.9-alpha shimmer by eye. | StealthRules.aimable and PvpClient.aimTargets: auto-aim and the lock take it only within the shimmer's 40 studs (a lock lets go past it), on every device; hand-aimed hits still land. | #12 |
+| 12 | A gadget had only an alive check: a Downed hero hooked away, dropped a shield drone or a decoy; a stunned one hooked out of the stun; on a fast-travel flight, in the creator or carrying too. | The cast's gate (HeroService.disabled, traveling, the creator, carrying). | #13 |
+| 13 | Every gadget use went to every player on the server: a private run's smoke, drone and decoy reached outsiders standing at the same spot, and the whole city drew far-off clouds. | Only within Config.Gear.gadgetSeen (300, new) in the user's own phase. | #14 |
+| 14 | The Grappling Hook had no line: the hero flew to a point with only the throw clip. | GadgetFx.hook: a line and claw from the right hand to the hooked point through the pull, on every device. | #15 |
+| 15 | A hook that found nothing in reach showed nothing at all. | The server marks the miss; the line shoots out to the hook's reach along the aim and winds back (no cooldown spent, as before). | #15 |
+
+Checked and fine (no change):
+- Allies fighting near a sneaking hero: robots on the loud ally never call the rest to the sneaker (a call goes only for a quiet target); a robot already fighting keeps its sense off, so a sneaker beside the fight stays hidden.
+- Searching and giving up: a robot that loses its hero searches where it last saw it at half speed for awareness.hold (4 s), then goes back to its patrol; the leash's walk home forgets it; a robot called by another gets 1 s to find the hero before it searches.
+- Missions, incidents and contracts: the quiet routes pay once with nobody in the party spotted; private runs' noises, takedowns and cloak events stay in their phase (solo keys); mission bosses refuse takedowns ("boss") and lose a cloaked hero past a bump like any robot (the first hit ends the cloak); the stakeout contract's Sneak Bots are unaffected.
+- Bosses against the cloak: world bosses still see and hit a cloaked hero (Decisions: kept; a 6 s untargetable window every 28 s would be the strongest boss tool), Opening never crits in PvP, a PvP hit breaks the cloak, a flagged enemy sees the 40-stud shimmer and a cloaked hero's plate shows only to its squad.
+- Smoke Bomb (blind 3 s and drop the target in 18 studs, its cloud drawn over that radius), Shield Drone (15% of max health for 8 s, the drone goes when the shield breaks) and Decoy (taunt in 30 studs for 5 s, a Rogue's lure 120) do what they show; cooldowns 30, 40, 45 and 60 s run from the server's book with the 0.1 s leeway; GADGET is a cluster button on touch, held RS on a pad, 3 on a keyboard; aim is the crosshair's (pass 12).
+
+Left as found: Config.Stealth.noise.landing (35) and sneak.hush are never used: no landing makes a noise (a cloaked flier landing by robots, a drop from a roof onto one); wiring it would make the drop takedown noisier, so it is nate's call. A building collapse makes no noise for robots near it either (the cast that broke it already does). The client cannot tell a mission boss (EnemySim `boss`) or a scripted robot from a plain one (both wire bytes are full), so their TAKEDOWN prompt still shows and the server refuses it.
+
+Older tests updated on purpose: Stealth's peripheral check now stands beside the robot (straight behind is the back arc, unseen; #1), and pass 12 #8 reads the gadget's aim kept as `lastAim` before it is sent (#15).
+
+For Lane B: a refused takedown (StealthEvent k "refused", why aware, boss, far, front, busy, gone) shows nothing on any device: a short tag on the prompt ("IT SEES YOU", "TOO FAR") would say why. The stealth meter's text could name the grace ("IT'S LOOKING..." while a robot's "?" is up).

@@ -87,7 +87,7 @@ local function scan()
 	if bp then
 		table.insert(cands, { id = BOSS, x = bp.X, y = bp.Y, z = bp.Z, size = bh })
 	end
-	for _, t in PvpClient.targets() do
+	for _, t in PvpClient.aimTargets() do -- (polish pass 35) a cloaked enemy only within its shimmer
 		table.insert(cands, { id = t.id, x = t.pos.X, y = t.pos.Y, z = t.pos.Z, size = 6, pvp = true })
 	end
 end
@@ -101,7 +101,7 @@ local function livePos(id: number): (Vector3?, number)
 	if pos then
 		return pos, 6
 	end
-	for _, t in PvpClient.targets() do
+	for _, t in PvpClient.aimTargets() do -- (polish pass 35) a lock on a hero who cloaks past its shimmer lets go
 		if t.id == id then
 			return t.pos, 6
 		end

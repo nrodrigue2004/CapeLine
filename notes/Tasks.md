@@ -2329,6 +2329,7 @@ The bosses' meshes are now split by rig segment (85 meshes in Art.Bosses, upload
 9. Tidal surge (DEV start the event in the Docks): the water still rises and sinks with rescues; waves roll in from the harbour across the district, curved, with a white foam lip and spray, two on the water at once, lower as citizens are saved.
 10. Blackout (Old Town): the district goes deep blue-black; pairs of glowing slit eyes open round you at a distance, watch you, blink and close; light motes drift off toward them; fewer eyes as generators come back.
 11. Phone (low preset): 30 Hz boss animation (less far away), fewer dashes, wedges and wave segments; FrameProf WorldFx and EventFx stay low with a boss up and a surge running.
+
 ## Studio test list: gap polish (2026-11-19)
 - Fast travel: pick a found beacon on the map. Your hero takes off from where it stands (a shockwave and dust), flies the whole route in the flight pose with a white comet trail, the camera following behind, then dives in and lands with the thud, the ring, the crack and the hard landing pose. SKIP: the hero stops, the server sets it down, it lands the same way.
 - Fast travel, second player: watch a friend fast travel. You see them leave (burst), fly across the sky with the trail, and arrive (dust ring and shockwave). Nobody is pulled back mid-flight (no MoveCorrect in the output); towers on the way are flown through, not rammed or broken.
@@ -2347,6 +2348,7 @@ The bosses' meshes are now split by rig segment (85 meshes in Art.Bosses, upload
 - [ ] Map (M): the city pictures and outskirts patterns load (no grey boxes); roads, highways, sand, landmarks, names, safehouses, beacons, HQ, incidents, events, boss, squad, side quest givers all show; the first open is zoomed on you and the arrow points where you face.
 - [ ] Map on a phone: drag to pan, pinch to zoom, + / - / centre buttons; small names hide when zoomed out and icons shrink; a pan that ends on a beacon does not fast travel; tapping a gold beacon still fast travels, tapping an incident still flies there.
 - [ ] Next week's seed: the outskirts zones and roads change on the map with the world.
+
 ## Studio list: Pocket kit (2026-11-19)
 The mission and side quest pockets in the cartoon kit (Config.PocketKit, Shared.PocketDress, PocketArt on the server, PocketDecor on each device). Previews: art/preview/pocket_<name>_air.png, _in.png, _down.png, _sign.png, the greybox before in pocket_<name>_plain_air.png; textures art/preview/pocket_materials.png.
 - [ ] The 9 new kit textures (KitPlanks, KitTile, KitCaveRock, KitConcrete, KitSteelPlate, KitBlock, KitSand, KitAshlar, KitBrickwork; uploaded 2026-11-19, ids in src/materials) show in MaterialService and on the pockets (not plain colours); none still under moderation.
@@ -2372,6 +2374,7 @@ Today's six packages (gaps1) read for what Studio hits and Lune cannot (luau-lsp
 - [ ] Seen, not changed: the map's zoom 1 on a wide phone frame shows the square map centred with empty sides (MapPlan.view sizes by the frame's short side); a drag that starts on a beacon or marker does not pan (the button takes the press).
 - [ ] Seen, not changed: the Decoy hologram flickers through LocalTransparencyModifier; its Highlight and the copy's face decal do not flicker with it.
 - [ ] Pocket dressing near you only: fly toward another player's mission pocket; its extra dressing appears inside about 250 studs and goes past about 400 with no pop while you are inside; FrameProf PocketDecor stays low with 4 pockets live.
+
 ## Studio list: gear looks as meshes (2026-11-19)
 1. GEAR: equip (or Show Style) one style a slot on a hero with no creator piece there: the gear look is smooth meshes in the style's own colour with soft shading and detail (no blocks). Try Rookie Visor, Fin Helm, Halo Crown, Padded Vest, Coil Gauntlets, Shin Guards, Jet Heels, Long Cape, Jet Pack, Light Wings, Power Sash.
 2. Same shape, two styles (Rookie Visor and Vigil Patrol Visor): same meshes, each in its own colour (the tint shows through the baked texture, not a flat grey).
@@ -2381,6 +2384,7 @@ Today's six packages (gaps1) read for what Studio hits and Lune cannot (luau-lsp
 6. The creator preview, the street outfit (DEV "Street outfit") and the creator's own head, chest, hands, feet and back pieces still win over gear unless a Show Style is picked (looks over gear).
 7. 12+ heroes in full gear on a phone (low preset): no frame drop against the old block looks (Dev perf panel).
 8. Config.Gear.art.meshes = false brings the old part looks back.
+
 ## Studio list: Deep art (2026-11-19)
 - Swim the Sunken Line from the basin: the tunnel is tiled segments with ribs, rails, amber lamps and teal porthole lamps; the station has its tiled shell, porthole windows, pillars and platform; nothing you can see is walk-through, and you still stop at every wall, floor, ceiling and car exactly where you did (the old boxes are hidden, not gone).
 - The flooded cars show windows, doors, the red stripe and bogies; commuters wait above them as Roblox-body people (catalog face and hair, citizens' clothes) treading water in a glass bubble with a shine; carrying one still works.
@@ -2389,6 +2393,7 @@ Today's six packages (gaps1) read for what Studio hits and Lune cannot (luau-lsp
 - The Trench: the factory hall with glowing purple windows and sign, the roof with skylights, chimneys and standing pipes; robots still collide with the same boxes.
 - Divers and Anchors wear the glass dome with its brass frame and the yellow tank; Torpedo Sentry torpedoes are the navy torpedo mesh, nose first.
 - Textures: every textured mesh shows its tiles, rust and barnacles (not flat grey); coral and kelp show their own colour through.
+
 ## Studio list: picture tiles (2026-11-19)
 - Creator, APPEARANCE: every slot but Hair and Voice shows picture tiles (name under each, locked ones dimmed with how to get them on an ink strip); tap and hover still pick and preview; drag-to-turn still turns the hero; DONE and NEXT answer on the first tap. On a phone (667 x 375) the tiles are 84 wide and the list scrolls.
 - Face: each tile shows the catalog face's own image on a skin-coloured card; it matches the face the hero gets.
@@ -2410,6 +2415,7 @@ Today's six packages (gaps1) read for what Studio hits and Lune cannot (luau-lsp
 - PHOTO, POSE: the button shows the pose's picture and its name (Ready, Look Out, Take Off, Thinking, then owned emotes); taps still step through the poses.
 - Sheet 9 (Config.Thumbs, 136959332291287) loads (no grey squares); it was Approved on 2026-11-19.
 - Phone (667 x 375): with 5 or more owned emotes the EMOTE picker runs off the top of the screen (it grows up from 160 px above the bottom; this was so before the pictures). Needs a scroll or a grid if nate wants it fixed.
+
 ## Studio list: Wrecks and the Crater (2026-11-19, gap-wrecks)
 - Beat a few robot kinds (Spark Trooper kinds, Brute Bot, Sniper, Medic Unit, Wind-Up Giant): each leaves its own heap in its suit colours (the chest, an arm and a leg, the metal under-head with its dark visor, the kind's gear), never a face or hair; it sits on the ground, not floating or sunk.
 - Grab, carry and throw a wreck: it rides overhead and lands as before (the hidden Body box is still what collides); nothing in the heap blocks or snags the hero.
@@ -2449,6 +2455,7 @@ Today's six packages (gaps1) read for what Studio hits and Lune cannot (luau-lsp
 3. Pick up a bench: a dust puff at your feet. Throw it: a flat dust ring, puffs and tumbling rubble chips in the ground's colour where it lands; a heavy throw kicks up the most. Watch a prop come home: a small pale shine with stars.
 4. Ram a wall at speed and get thrown through one: chips in the wall's colour and a puff of dust fly out from the wall (no physical chip blocks any more).
 5. Drop to the phone preset: fewer particles, still readable; no frame drop with several throws at once. A collapse's dust cloud uses the drawn smoke sheet.
+
 ## Studio list: Pocket props, the second set (2026-11-19, gap-props3)
 1. Halo Academy on high: Halo's statue (a stone hero on the blocky body, hands on hips, cape, a plain head: no face or hair) stands on its plinth under the gold halo facing the entrance; the blackboards, the training hall's hoops (glowing rings), the bookcase by the hidden door, and under the floor the conveyor with its seven half-built robots (purple visors) draw as meshes, with no box showing through.
 2. Iron Hall: the trophy wall (three shelves, gold, silver and bronze cups), the locker room bench, the two wooden dummies, the iron door, Hoshi's red-posted cage and its four sagging chains; Ashgrove Labs: the sealed door with its red wheel; the Spark Pound: the roll door (daylight under the raised curtain), the scanner arch and the two dock crates.
@@ -2545,6 +2552,7 @@ Studio checks (only Studio can prove these):
 - Journal: the PROLOGUE row's REPLAY plays the comic page, then the prologue with SKIP on its camera beats.
 - Costume contest: during the call, far from the plaza, GO TO THE STAGE flies you there (3 s) and you are on a pad; mid-fight or on cooldown it says why and auto-flies you, ENTER on arrival.
 - Returning account, new hero slot: no comic page (seen), creator, then the CREATE FIRST / PLAY THE PROLOGUE menu over the live city (no ceremony camera behind it).
+
 ## Studio list: attack and power animations (fix-anims, 2026-11-19)
 Root cause: Roblox's Avatar Joint Upgrade gave heroes AnimationConstraints, which HeroAnimator never looked for (notes/Decisions.md). Headless proof: tests/fix_anims_test.luau. Only Studio can show these:
 1. Play Solo. Output shows "[HeroAnimator] your hero: 15 joints (Motor6D)" (with AnimationConstraint listed instead, the code still animates; no "has no R15 Waist joint" warning).
@@ -2562,6 +2570,7 @@ Proven headless (tests "fix-hud", the real client modules in tests/uisim.luau): 
 - [ ] The world tracker's X folds it; a new incident, event or contract brings it back. The side quest tracker's X folds it until the next step; the mission tracker's X is on its left (LEAVE stays on the right).
 - [ ] Far from a world boss (over 400 studs): no bar at the top, the radar says "◆ BOSS FIGHT!  N studs"; fly in and the bar appears; hit it once and fly away, the bar stays.
 - [ ] Stamina: boost lasts about 14 s; the stamina ring empties at half the old rate; no speed-check pullback in a long boost.
+
 ## Studio test list: holding picked-up things (fix-carry, 2026-11-19)
 Previews: art/preview/carry.png (the game's own hold sums on the blocky body). Lune proves the maths (tests/carry_test.luau, ONLY="Carry"); only Studio shows the welds and poses on real characters.
 1. As a Powerhouse (Titan), grab a car: it sits on both raised fists over your head, the arms straight up under it, not floating above. Walk, sprint, jump and fly with it: it never trails, wobbles loose or sinks into the head. A second player sees the same (their screen poses your arms).
@@ -2650,12 +2659,14 @@ Studio list (only ears and Studio can judge):
 - [ ] Music: patrol day by day, night music at night, the boss theme near a live boss, the victory sting after a boss or a side quest chain, then back to patrol. Loops wrap without a click. Settings Music 0 silences it; Effects 0 silences every effect, bed and voice.
 - [ ] UI: button taps vary slightly; level up, gear drop (higher by tier, Legendary twice), purchase, daily claim and quest steps chime in tune.
 - [ ] Mix: a big fight with 5 heroes: loud but not distorted (the Effects compressor), no buzz from many hits at once; FrameProf AudioController and MoveAudio under 0.1 ms on a phone.
+
 ## Studio test list: respawn size, clothes on every body, creator NEXT, giver talk (fix-respawn, 2026-11-20)
 Proved headless (tests/fix_respawn_test.luau, ONLY="Fix respawn"): a shape reset is seen and rebuilt, NPCs are not shaped twice, every creator piece fits all 40 bodies, NEXT on PC, 1280x650 and phone is never covered and fires on every press with 0 hero builds, the giver's reasons. Render: art/preview/fit_bodies_clothes.png, fit_bodies_seta.png, fit_bodies_setb.png (before: fit_bodies_before_clothes.png).
 - [ ] Make a Titan (and a Short Small) hero, die, respawn: the size stays, gear and the weapon sit on the body; others in the server see the same size.
 - [ ] Classic Shirt and Pants on each Female, Small, Large and Titan body: the front design on the chest, the belt line at the waist, nothing scrambled (Art.BodyTorsos re-uploaded with Roblox's torso UVs, Model 138196936019402).
 - [ ] Creator NEXT: one click moves a step every time on PC and a phone. Open the Dev panel: "taps" presses and fired stay equal; if Output shows "[Kit] a press on ... was taken by", send nate's coordinator that name.
 - [ ] Talk to a side quest giver with one tap: "..." at once, then the giver's line; walk away and tap: "too far"; a locked quest names its level.
+
 ## Studio list: the directed prologue (2026-11-20, prologue-cine)
 - [ ] From PLAY in the creator to the subway fight the hero never moves on its own input: WASD, the stick, Space, clicks and the HUD buttons do nothing (the HUD buttons are hidden); no gold marker shows on any beat.
 - [ ] The run: after the scan the hero sprints off on its own (camera ahead, the crowd fleeing), a fleeing man charges: DODGE (Q, LB, or tap the prompt) rolls aside; a knocked-over barrier: JUMP (Space, A, tap) vaults it; the hero stops at the kid. The run never passes through a building (it turns the corner if the street bends).
@@ -2681,6 +2692,7 @@ Proved headless (tests/fix_respawn_test.luau, ONLY="Fix respawn"): a shape reset
 - [ ] The map screen: the hub picture (redrawn and re-uploaded 2026-11-20, Config.MapArt Hub and Uptown) shows the park with its lake, reservoir and pond between Downtown and Uptown, and Uptown's picture sits on its new spot under its beacon and safehouse icons. Both images are approved.
 - [ ] The fountains' pools ripple like the city's (Fx.WaterSurface, tag LifeWater on the Art.Park pool meshes).
 - [ ] Incidents and events round the park put their street spots on dry ground, never in the lake or the reservoir; the North Park safehouse stands in its clearing with its terminal working.
+
 ## Studio list: living world round 2 (shapes-2, 2026-11-19)
 Proved headless (tests/shapes_test.luau, ONLY=Shapes): every Art.Shapes look has its meshes, sizes and uploaded ids, and is mapped, pulled and in MeshFix (meshturns.json: rotY180, 59 of 59). Every look the world tags is a known one, and each is used. Ring runs sit on their four edges and face out. Roofs are dressed once. Lit-window tiles start on the face's centre lines, and every front the city uses has an uploaded lit picture. Road pictures, water ripple and Uptown's muted palette are checked. Renders: art/preview/shapes*.png, shapes_decals.png, litwindows.png, block_street_night.png, block_air_night.png, Uptown_air.png and Uptown_street.png.
 - [ ] Outskirts: rocks (3 shapes, baked stone) by the ponds and in the Old Quarry; benches; tractors with a cab; the parking lots' cars; the hoops; the beach's umbrellas, towels, dunes and driftwood; pier pilings; the small windmills' towers and blades. Each stands in its box: not sunk, not floating, not turned sideways. Hit one: it breaks like the box did.
@@ -2691,6 +2703,7 @@ Proved headless (tests/shapes_test.luau, ONLY=Shapes): every Art.Shapes look has
 - [ ] Pools: tiled coping all round, a ladder and two loungers by each outskirts pool. Water is glassy blue with ripples that slowly drift (Fx.WaterSurface; FrameProf "WaterSurface" under 0.1 ms on a phone). Ponds have a stone rim with reeds and pads; fountains ripple too.
 - [ ] Uptown from the street and from the air: calm stone, slate, champagne and steel fronts, with no loud colours or clashing textures.
 - [ ] Mesh collisions: you can walk on the benches, rocks, tractors and cars and bump into them, and the soft pieces (nets, towels, reeds, ladders, lamps) let you pass through.
+
 ## Studio test list: three new world bosses (bosses-3, 2026-11-20; DRAFT names and looks)
 Proved headless (tests/bosses3_test.luau, ONLY="bosses-3"; plus the Boss counters and Boss anim suites over all seven bosses): six bosses rotate one every 20 to 30 minutes; each new one's arena is in the world (WorldMap.bossArena); the Colossus hovers, comes down every 24 s and at each phase, its 4 rods and up to 4 roof pads ride heroes up; its gust pushes at any height, bolts reach fliers, clouds linger; the Queen's 3 formations guard it (x0.45), all broken expose the core (x3, it crashes) for 15 s, then re-form; the Titan's slams dig craters and its lava burns the floor only; a melee-only party of each mobility (flight, speed, leap, acrobat, swing) beats each boss inside 8 minutes, takes real damage and spends 30 to 66% of its time hitting; a mixed bot squad wins each; 30 heroes keep events at 1.4 a second and a step under 0.01 ms; the swarm is 90 / 180 / 320 drone meshes by preset (reads as 540 / 1,380 / 2,120 with the haze); meshcheck: Bosses2 71 of 71 meshes turned 180 about y (MeshFix list). Only Studio can prove:
 - [ ] Dev panel: spawn each new boss (StormColossus, SwarmQueen, QuarryTitan): the meshes load in the right places (no turned or floating piece; compare art/preview/boss_<Boss>.png and bosses2.png), the name card shows its portrait (sheet 2) and DRAFT title, the radar marker is its own icon.
@@ -3054,6 +3067,7 @@ nate's "Mix": story missions play privately on the real map, special places keep
 790. Open POWERS (the loadout screen): a WEAPON tab sits left of MOBILITY and reads WEAPON n/20 for the carried weapon; the header text still fits beside the tabs on a phone.
 791. WEAPON tab: the carried weapon's Z X C V cards; keys not yet open by Mastery read "MASTERY n OPENS IT"; open ones show pips at rank 1 and RANK UP with its points and Credits.
 792. RANK UP on Z spends the points and Credits, the pips go to 2, and the skill hits harder in the city (and its cooldown drops at rank 4); swapping weapons shows the other weapon's own ranks; respec refunds them.
+
 ## Studio list: far skyline and craters (2026-11-21)
 760. Fly up over the plaza to the ceiling and turn round: every Downtown and Uptown tower stands to the horizon (no gaps where the streaming radius ends), the crowns (setbacks, spires, lanterns, masts) on top, the window bands readable; nothing flickers or doubles where a real chunk streams in (Explorer: Workspace.FarSkyline's Far_<id> models leave as their Building_<id> arrives).
 761. Same at night (Dev clock to 22:00): the far towers' bands glow warm, the near ones show the lit-window pictures out to about 600 studs on medium; at dawn the bands turn back to glass.
@@ -3086,6 +3100,7 @@ UiSim walk of every tab at 5 screen sizes). Needs Studio:
 840. Carry the Round Shield: the HUD buttons read BASH, BRACE, BULL and RICOCHET (no SHIELD twice); swap a few weapons and paths: no two buttons show the same word.
 841. Cast each archetype's super on a robot group and a building: robots drop far faster than from a skill, and a whole corner or several storeys of the building come down (not a few panels); the server's frame time holds with 3 supers at once.
 842. At level 25+, POWERS > CLASSES lists every other class's skills; learn two, a third says "up to 2 skills from other classes"; equip one in a loadout and cast it; rejoin: both are still learned, and weapon skill ranks are still there too.
+
 ## Studio list: real terrain damage (2026-11-21)
 Headless proof: ONLY="Terrain damage" (sizes by damage, depth and deepen, the cut keeping every other stud on turned
 parts too, holes opening and healing in any order back to the whole part, the pit's shape, caps, the oldest freed,
@@ -3101,6 +3116,7 @@ pins at every spawn, safehouse, beacon and mission site, the ground band, privat
 858. Load: 6 heroes spamming skills and supers on one block for 2 minutes: holes cap out (Dev panel groundHoles at most 40 holes, parts under 2,400), old ones close as new ones open, no server frame spikes in PerfMonitor's buildings line, phone preset stays smooth.
 859. Robots and traffic over a hole: say whether robots float over it (they walk on the height map, not the hole) and whether cars or citizens look wrong; note for a follow-up.
 - PLACEHOLDER ART (real terrain damage): the holes' pit walls, floor and rubble are plain Ground and Slate parts in the soil and rock palette (SlabService); a Blender broken-ground kit (torn slab edges, rebar, dirt clods) would replace them.
+
 ## Studio list: movement fixes (2026-11-21)
 820. CARRY AND SWING: pick up a bench, a lamp post and (Powerhouse or Awakened) a car: the prompt reads SWING: click / hold: THROW; taps swing it in a wide arc that hits robots and walls (up to 4), a hold (or the last swing) throws it. With the Swing mobility, carrying, Fly still shoots a line and you swing with it held.
 821. PHASE RUSH (Flight rank 5, Phase picked): flying, tap Shift twice: a ghost streak 70 studs along the stick (camera look with no stick), steerable, through a building without breaking it and through robots (no damage taken), robots on the way dazed, a shockwave and shake where it ends that throws robots and flips cars; it never dives you under the street; no pull-back in the Output; every 5 s, 25 stamina. Holding Shift into a building still flickers through.
@@ -3117,6 +3133,7 @@ pins at every spawn, safehouse, beacon and mission site, the ground band, privat
 844. Safehouse security line: 3 turrets, and walking through takes a fraction of the health it did.
 845. Hold block facing a Trooper and a Burglar Bot: hits barely scratch you (90% off) and the Guard ring lasts about 5 big hits.
 846. Soft lock: attack a robot and turn slowly: the lock stays on it a bit wider; flick the camera away: it lets go and picks what's in front.
+
 ## Studio list: Shapeshifter class (2026-11-21)
 870. CREATOR: the ARCHETYPE list shows five rows on phone, tablet and PC (Shapeshifter last, "Size and form shifting"); pick Shapeshifter: one path, SIZE, its card lists Giant Swipe ... Shrink, Titan Form; make the hero and play: the POWERS screen shows a SIZE tab. Pick Powerhouse: BRAWLER, MARTIAL ARTIST, JUGGERNAUT, BEAST.
 871. OLD SAVE: join with a hero saved on Colossus (or set startSet "Colossus" on a v16 test save): it loads as a Shapeshifter on Size, its own skills and ranks kept; a level 20 one that had borrowed Brawler skills has them gone, the Credits back and a free RESPEC; no error in the Output.
@@ -3160,6 +3177,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 948. BLOCK: holding BLOCK takes most of a big hit away, and the guard ring reads at phone size.
 949. SOFT LOCK: on touch the soft lock grabs a robot a little further off the aim than on PC, so thumb aim lands melee hits on Crane Troopers.
 950. POWER-UP FORM: Awakening powers you up tier by tier (1, then 2 from level 15, then 3 from level 35), with the hair glow, eye motes and voice cue. Other players see it too, and it stays smooth on a phone.
+
 ## Studio list: Nature path (2026-11-21)
 900. CREATOR: pick Elemental: six paths, STORM, ICE, FIRE, EARTH, WATER, NATURE (the list fits on phone, tablet and PC); NATURE's card lists Thorn Volley ... Elderwood Rising; make a Nature hero: the POWERS screen shows a NATURE tab with six path tabs that fit, the starters Petal Glide and Sprout Brood learned.
 901. THORN VOLLEY (basic): alternating left and right thorn flicks; green thorn darts with a leafy trail, each hit a thorn burst (no Earth rocks), words THWIP! / SKRITCH!.
@@ -3184,6 +3202,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Nature): the Sproutling and Elder Treant bodies are part-built (Fx.MinionFx, about 11 parts each) until Blender meshes; the Elderwood tree, the bramble and the root rows are part-built shapes plus the effects library's leaf, petal and pollen sheets until the VFX pass; the Nature cast clips are hand-keyed (HeroMoves) like the rest.
 - DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Nature): Config.Audio.paths.Nature plays other recordings at its own pitch (Spirit cast and charge, Earth super and hit); add P["Nature"] to art/audio/build.py (rustles, wood knocks, creaks from the CC0 packs), rebuild the Hits atlas with the downloads and upload it.
 - UPLOAD (nate): art/export/icons/icons_10.png (the Nature icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+
 ## Studio list: eye beams and Rage (2026-11-21)
 920. EYE BEAMS PICK: open POWERS (L or the POWERS button). Tap BEAMS: HANDS; it turns to BEAMS: EYES (orange) and the notice names your beam powers and says "looks only". Rejoin: the pick is kept. On a phone the button sits full-width above RESPEC/SAVE and is easy to hit.
 921. LIGHT LANCE / PSI BOLT (eyes): both eyes flash, two thin rays leave the eyes and meet a few studs out, the shot carries on to the target; the hero does the head-forward stare, not the hand pose. Hits land where you aim (camera centre and auto-aim on touch), same numbers as hands.
@@ -3248,6 +3267,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Space and Soul): the portals, pocket sphere, rift, star shards, husk, double, cores, ghost flames and colossus are part-built shapes plus the effects library's stardust and soulfire sheets until the VFX pass (Fx.CombatFx, Fx.AbilityFx, Fx.RiftFx, Fx.SoulFx); the 18 new cast clips are hand-keyed (HeroMoves) like the rest.
 - DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Space and Soul): Config.Audio.paths.Pulse and .Spirit play the old Gravity and Spirit clips at new pitches; add their own (portal hum, glassy fold crack, rift roar; ghostly wail, core crackle, colossus slam) to art/audio/build.py, rebuild the Hits atlas and upload it.
 - UPLOAD (nate): art/export/icons/icons_12.png (the 16 Space and Soul icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+
 ## Studio list: the arsenal 4 weapons (2026-11-21, Everything Left 801)
 980. WEAPON RACK: the Rack lists Trident (2,500), Orb Scepter (2,500), Trick Cards (2,500) and Skyrend (3,500) for Credits with their icons (after the icons_13 upload) and pictures (after the Thumbs_11 upload); none is Exotic, none in the Robux shop; the creator's free pick offers them too.
 981. TRIDENT HOLD: hold the Trident standing, running and jumping: both hands on the shaft, no twisted wrists or elbows; the wind-up of Forked Tempest keeps both hands on (the two-handed wind-up is new for every pole and hilt weapon).
@@ -3387,6 +3407,7 @@ Run in Studio's device emulator (iPhone SE, a 640 px Android, an iPad) with touc
 - PLACEHOLDER ART (Reality): the rubber ducks, doodles, the cardboard cut-out, the sketched car, boulder and bus, the page tear and every Reality flair and hit are part-built (Fx.RealityFx, CombatFx Reality block, AbilityFx Reality block); a VFX pass can swap meshes in.
 - DONE 2026-11-22 (Lane B, gaps48: own CC0 clips in the Hits and Weapons atlases, art/audio/build.py) was PLACEHOLDER SOUND (Reality): Config.Audio.paths.Reality and Config.Audio.moves for the 8 moves play other recordings at new pitches; add P["Reality"] to art/audio/build.py (a paper rip, a cartoon pop and boing, a rubber duck squeak, a pencil scribble, a glitchy stutter, a giant page turning), then a Hits upload.
 - UPLOAD (nate): art/export/icons/icons_18.png (the 8 Reality icons) as an Image; its id into art/icons/ids.json and rerun icons.py.
+
 ## Studio list: Magnetism path (2026-11-21)
 1120. NAMES: CREATOR > Elemental lists eight paths with MAGNETISM last; the POWERS screen shows eight Elemental tabs (two rows of four on a phone, each still tap-sized); the Test Lab path list and the DEV panel's Path button include Magnetism; a Magnetism hero saves and loads with its ranks and loadout.
 1121. LODESTONE SHOT: left and right flicks in turn; a red-and-blue iron slug flies with filings spiralling behind; hits burst into filings that snap into field lines between two pole dots; robots take a little more than players would.
@@ -3726,6 +3747,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1479. MK II AND CRANE SUITS: Radiant Mk II (black and gold, orange traces), Bulwark Mk II (charcoal and gold, red edges) and Skylance Mk II (midnight and ultraviolet, cyan traces) wear their own suits with the II chevron badge and still crack to the metal on the unmask; Crane in Become One wears his black suit lit by cyan Spark veins with the burst of light on his chest.
 1480. ACT ART PHONE: on a phone (low preset) every Act 2 and 3 pocket still draws its nearest props within the mesh budget, the frame rate in the Archive's stacks and the Spark Vault holds, and the hidden boxes never show through.
 1481. ACT ART BEFORE IMPORT: with Art.PocketProps3 or Art.Story2 removed from ReplicatedStorage every pocket, cell, hologram, sacrifice and memorial shows today's parts, never half a look.
+
 ## Studio list: story choices that matter (2026-11-23, nate's playtest: "the choices dont even matter either")
 1482. CONSEQUENCE CARD: in Framed, pick Save the Bridge: right after the tap a card high on the screen reads YOU CHOSE, SAVE THE BRIDGE, "The bridge held, and everyone on it got home.", "+2 SKILL POINTS | +100 CITY REPUTATION" and "Brightharbor will remember this." It shows over the camera beat that follows, clears the letterbox bar and the subtitles, closes by itself in about 6.5 s or on a tap/X, and fits a phone (no text cut off). The Syndicate's footer reads "The Syndicate will remember this."
 1483. PROLOGUE PICK: the Ceremony's choice (in the prologue's spark beat) shows the same card with its title or Credits line; the prologue carries on underneath.
@@ -3752,6 +3774,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1447. FULL STASH: with the stash at 150, a Mythic drop is stashed (never "Stash full: became Dust") and the weakest unworn piece turns into Dust; a non-Mythic drop still salvages.
 1448. MYTHIC PERK: a Mythic's perk works exactly like the same Legendary perk (for example Lucky Strike's 8th-hit crit, Rage's meter) and wearing both pieces with one perk does not double it.
 1449. SAVE v21: an old (v20) save loads with the Mythic pity at 0 and every piece kept; the pity survives a rejoin.
+
 ## Studio list: Barrel Roll (Flight rank 5, 2026-11-23, missions lane; EL 874, replaces Phase)
 1493. PICK KEPT: a hero who had Phase picked at Flight rank 5 now shows Barrel Roll picked on the MOBILITY tab (card: the old Phase icon, PLACEHOLDER ART), with "While flying, double-tap A or D to roll that way" (pad: "push the stick sideways and press LT", phone: "push the stick sideways and tap ROLL").
 1494. PC ROLL: flying, tap D twice quickly: a snappy corkscrew roll about 26 studs to the right in about a third of a second, the body turning one full turn about its flight axis, then normal flight again (A rolls left). One tap of A or D, or holding it, only strafes. Shorter by a wall, never through one; no roll with no room.
@@ -3761,6 +3784,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1498. LOOKS: the spiral wind trail wraps round the hero during the roll, a streak along the path, the whoosh plays (Config.Audio juice row "boost"), your camera leans into the roll; another player watching sees the full spin pose and the trail.
 1499. NO PULL-BACK: roll repeatedly at every Flight rank with MoveGuard on: no MoveCorrect pull-backs or strikes; Unreal Step (Reality) still dashes through buildings and out (the ghost body kept from Phase, Config.Move.ghost).
 - PLACEHOLDER ART (Barrel Roll, 2026-11-23): its MOBILITY card keeps the old Phase icon cell (Config.Icons.mobmove.barrelRoll = { 8, 2 }, "haze") until a roll symbol is drawn in art/icons/icons.py and uploaded.
+
 ## Studio list: real hero animations (2026-11-23, missions lane; Everything Left 204, 205, 206)
 1630. TRACKS PLAY: on your hero, fly, hover, boost, dive, glide, leap, dash, wall run, swing, swim, ride a travel power, get Downed, revive an ally, get hit, block and fire every weapon family's 4-hit combo, its Z/X/C/V skills and a few power casts: each plays as an Animation (Studio Output: no "Animation failed to load"; the Animator's playing tracks list Capeline clip ids) and reads like the code pose but with anticipation, overshoot, the wrists and head trailing, and breathing on held poses (guard, carry, hover).
 1631. TWO LAYERS: run on the ground and cast: the legs keep the stride while the arms play the cast track; fly and cast: the flight legs and pitch stay, only the arms and chest cast. A held block or carry over flight looks the same as before.
@@ -3772,6 +3796,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1637. FIRST USE: on a fresh join the first take-off and the first combo already play their tracks (they preload 4 s after the client starts); a slow load shows the code pose until the track arrives, with no pop larger than the polish difference.
 1638. MODERATION: all 673 uploaded Animations show as approved on nate's Creator Dashboard (python3 -I art/anims/upload.py re-uploads only clips whose bake changed).
 1639. EMOTES AND PROLOGUE: emotes, photo poses, the prologue's directed moves (cineMode) and the stealth crouch still show over or instead of the tracks as before.
+
 ## Studio list: weapon stances as tracks and the weapon pass (2026-11-23, missions lane; Everything Left 199)
 1640. STANCE TRACKS: equip each weapon family (fists, sword, greatsword, dual blades, shield, blaster, rifle, bow, spear, whip) and draw it: the ready stance plays as an Animation (the Animator's playing tracks list a Capeline hold clip at Action2), same arms as before, with a gentle breath on one-handed stances.
 1641. RUN STILL READS: run with a one-handed weapon drawn: the legs and chest keep Roblox's run, the arms hold the stance with a little swing (more than standing still: weight 0.8 running, 0.92 standing, eased over 0.2 s); jump: the stance stays over the air pose.
@@ -3795,6 +3820,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1667. PLACEHOLDER ART: Winnie and Squall speak with the drawn guide portraits (drawnPortrait: art/panels cast.luau and post.py render them in the next pass, then upload); Captain Squall is the plain riot Captain robot under his own name card; his name card picture is the empty cell (7, 1, 1) of VillainArt sheet 7 (art/panels/villains.py needs his render added and sheet 7 uploaded again; VillainArt.luau is generated, so keep his card row); his Rogues File card art/export/rogues/Rogue_CaptainSquall.png is drawn (the Captain in its Elite uniform) but not uploaded (Config.Rogues.portraits.villains.CaptainSquall = 0); Winnie's relay box is the plain relay. A dress of his own (look, uploaded outfit) is the art pass's call.
 1668. PLACEHOLDER SOUND (Lane B): the chain reuses existing rows only (the relay's radio blip, guideFake for Squall, the windy weather's own wind bed, the side quest juice rows); a wind gust sting on the canisters opening and Squall's own voice blip are Lane B's to add.
 1669. FEEL CHECK (nate): the chain reads as a story (the still city, the thieves, the rescue, the master can) and is worth playing again for Credits; the event opens for good from season 3 (Config.SideQuests chains GaleWarning event.lastSeason closes it after a season if nate wants a limited run).
+
 ## Studio list: mission QA (missions lane, 2026-11-23; nate: missions are "glitchy")
 1670. RADIANT, NO FLIGHT: play Framed with a Leap or Super-speed hero; crack Radiant's face while it is in the air: it drops to the bridge deck, and Film (or Rip out) works standing beside it.
 1671. HERO HALL MARKERS: in Hero Hall, the goal marker points at Bulwark Mk II's and Skylance Mk II's own gates, not back at the first one.
@@ -3805,6 +3831,7 @@ The bosses' living joints (Shared.BossRig over Shared.BossPose, run by Fx.BossAn
 1676. ARMORED VANS: in Framed (villain), the armored trucks read as car-sized next to the hero (about 16 studs long, under twice the hero's height), and the cash van too.
 1677. FELL OUT: fall out of a sealed pocket (the Safehouse tunnels) if you find a gap: you are put back at its start with a toast.
 1678. ERRORS ON SCREEN: if a mission or side quest pocket ever fails to start, a toast says "That mission hit a snag. Try again in a moment" (never nothing).
+
 ## Studio list: side quest failsafes (missions lane, 2026-11-23)
 1690. SQ SKIP AHEAD: take any side quest step (try a fight, a hold, a chase and a finale) and do nothing for 2.5 minutes: a toast says "Stuck? Tap SKIP AHEAD under the quest tracker", a gold SKIP AHEAD button shows under the quest tracker, and pressing it moves you to the next step with a toast. Pressing too early never shows (the button is hidden); a choice or scene never offers it.
 1691. SQ SKIP AHEAD ON A PHONE: same on a phone: the button sits just under the quest tracker, clear of the tracker's X and the daily tracker, and one tap works.
@@ -4057,6 +4084,7 @@ Polish pass 11 (2026-11-24, destruction and impact; notes/Polish Pass.md "Eleven
 2073. PINS: a beacon's host building and a side quest roof still never fall under fields, beams and line supers.
 2074. COLLAPSE CAP: three line supers at once never bring down more than 3 buildings in 6 s; the 4th comes down when there is room.
 2075. PERF: Dev panel during a 30-hero wreck shows buildings under 1 ms a frame and groundHoles under the part cap.
+
 ## Polish pass 12
 
 Polish pass 12 (2026-11-24, combat and movement on a phone and a pad; notes/Polish Pass.md "Twelfth pass"). Studio's Device Emulator (an iPhone SE and an iPhone 14 with its notch) and a gamepad (or the controller emulator).
@@ -4374,6 +4402,7 @@ Polish pass 26 (2026-11-26, movement end to end: touch sprint and drag-turn, the
 - [ ] 2766. Phone (low preset) flying fast across Downtown for a minute: steady frame time; the speed lines and trail do not flicker.
 - [ ] 2767. Settings Reduce flashing on: no pulsing speed lines at a boost; the boost FOV and the trail stay.
 - [ ] 2768. Phone: fly low and fast from Downtown into Uptown and the Docks (streaming); no falling through unloaded ground and no pull-back at the edge.
+
 ## Polish pass 25
 
 Polish pass 25 (2026-11-26, the first 30 minutes and early progression: newly opened slots fill anywhere, incident clocks and movers wait for a hero, the first boss promised from the prologue's end, the radio's lines at the right moment, the rookie boost on pay far above the hero, the escort trucks; notes/Polish Pass.md "Twenty-fifth pass"). Use a fresh account (DevPanel reset) in a server with a second player out in the city.
@@ -4415,6 +4444,7 @@ Polish pass 27 (2026-11-26, the robots' AI and how fights read: tells for the ho
 - [ ] 2815. An incident by tall buildings and a rooftop incident: its robots on foot come down on the site's own floor (never on a roof the ring crossed, never on the street under a rooftop site).
 - [ ] 2816. Dev panel: three Mimics near two heroes: they spring on both heroes, not all on one.
 - [ ] 2817. 30 players (LoadBots) in a big fight: PerfMonitor's enemies time no higher than before the pass.
+
 ## Polish pass 28
 
 Polish pass 28 (2026-11-26, weapons end to end: Mastery only from real fights, weapon counters and fields earn it, swapping between the power and the weapon, ranged aim on phones, five weapons brought inside their family, levels past V cost 160 Mastery points; notes/Polish Pass.md "Twenty-eighth pass"). Note each weapon's Mastery level before and after (WeaponRack or the POWERS screen).
@@ -4448,6 +4478,7 @@ Polish pass 29 (2026-11-26, the story missions and their gates after nate's leve
 - [ ] 2906. A Nemesis Showdown (Dev panel nemesis 1, then start it) with a nemesis that has Summon or Drone Swarm: its robots appear in the arena, fight you and can be hit; nobody outside the Showdown sees them at the Live plaza, and none stay there after it ends.
 - [ ] 2907. A rank 2 nemesis with Armor Plates and the Heal Drone in a solo Showdown at level 15: it goes down in about 1 to 2 minutes of steady hitting (it healed faster than a hero could hit before).
 - [ ] 2908. A task force cleared as a sidekick in a squad: the Sidekick badge count and a mentor quest's mission count go up by one (not one a leg); on the week's first clear the result card's Renown is about twice the run's legs together.
+
 ## Polish pass 30
 
 Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary rolls for everyone, boss Legendary and Mythic at the hero's level, Mythic in a new slot, own-path sets, salvage Dust back, Legacy keeps mobility and the job, the Hero Pass's season end and pace, daily quests, move training 5 at 45). Dev panel where it helps.
@@ -4464,6 +4495,7 @@ Polish pass 30 (2026-11-26, the endgame and long-term loops: boss Legendary roll
 - [ ] 2959. A hero with every side quest chain done joins on a new UTC day: the three daily quests never include "Finish a side quest step"; a hero with a chain open can still draw it.
 - [ ] 2960. Level 40: the level-up line names the trophy, Mythic gear and Heroic replays, and NEXT LV shows 45 (Move training 5); at 45 rank 5 trains for 14,000 Credits, the choice move picks.
 - [ ] 2961. A playtest save already at mobility rank 5 below level 45 keeps rank 5 and its move.
+
 ## Polish pass 31
 
 Polish pass 31 (2026-11-26, a correctness review of passes 23 to 30 for what only Studio runs: a slot fill that swapped loadouts, the twin's travel ring, the held incident clock on the device, the PvP loss book, the spawn protection badge). Tests in tests/polish_pass31_test.luau (`ONLY="Polish pass 31"`).
@@ -4526,3 +4558,22 @@ Polish pass 34 (2026-11-26, the open-world activities between missions: incident
 - [ ] 3163. A villain near a hero's incident: the runner does not slow, the convoy is not spotted and the shells are not blocked by the villain; a hero by a villain's Escort truck or Generator does not move it.
 - [ ] 3164. Medals: a tidy solo clear is gold, a slow one silver or bronze (not gold for every clear); a squad of 3 gets gold more easily.
 - [ ] 3165. Phone: every step in 3150-3164 can be done with the touch buttons only (the tracker, marker and counters read at phone size).
+
+## Polish pass 35
+
+Polish pass 35 (2026-11-26, stealth and gadgets end to end: the "?" before the "!", a sneak up behind, the cloak after a cast and in PvP, takedowns that land in full, the server's sneak pace, the gadgets' gate, reach and the hook's line; notes/Polish Pass.md "Thirty-fifth pass"). Tests in `tests/polish_pass35_test.luau` (`ONLY="Polish pass 35"`, `PASS35_REPORT=1` prints the tables).
+
+- [ ] 3200. On a phone, sneak into a robot's view 10-20 studs in front in daylight: the "?" shows and you have about 0.75 s to step behind cover or back out before the "!"; stay in view and it still finds you within about a second.
+- [ ] 3201. Sneak straight up behind a patrolling robot: the TAKEDOWN prompt shows at about 7 studs and stays while you stand there; step to its side at 7 studs and it slowly turns "?"; walk into its back (under 4.5) and it notices you.
+- [ ] 3202. Take a robot down beside two others: the thud turns them "?" and no prompt shows on them until they calm down (about 4 s); a press within 1.2 s of the last takedown shows no prompt first.
+- [ ] 3203. As a Rogue, fight three robots, then cloak at once: they stop shooting and walk to where you stood ("?"), no "!" pops flicker over them; walk into one (under 5 studs) and it finds you.
+- [ ] 3204. As a cloaked Rogue, ground pound or dash-strike a robot: the cloak breaks at the hit (CLOAK goes, robots fight you); the same with a Quakeheel or Echo Trail perk's hit.
+- [ ] 3205. Take down from above (drop from a ledge on its front side) a Shield Bearer and a Null Sentinel: the Bearer goes down, the Sentinel loses its big chunk and reels; a robot standing right behind a Bearer's shield goes down from behind.
+- [ ] 3206. A level 5 hero takes down a level 25+ event robot (an event's squad): it goes down in one blow; the opening's two-hit and four-hit drones (where a takedown is offered) go down in one.
+- [ ] 3207. Get Downed in the takedown's beat (a second robot's hit): the robot only reels, no blow lands after.
+- [ ] 3208. Sneak at the normal sneak walk, with a speed buff and down a slope: the meter stays HIDDEN; sneak on a moving tram or get knocked back while sneaking and note whether the meter flickers (report).
+- [ ] 3209. PvP: cloak, then walk into the Comet Crater and wait out the warning: once flagged the cloak ends 3 s after it started; flagged from the start it lasts 3 s.
+- [ ] 3210. PvP on a phone and a pad: a flagged cloaked enemy 60 studs off is not auto-aimed or lock-on-able (skills go where the crosshair points); inside 40 studs it is; a hard lock on an enemy who cloaks 50 studs off lets go. A mouse player's hand-aimed hit on it lands both ways.
+- [ ] 3211. Downed, stunned (a robot's stun), on a fast-travel flight and carrying a citizen: the GADGET button does nothing (no hook, smoke, drone or decoy, no cooldown spent).
+- [ ] 3212. Two players 400 studs apart: one throws a Smoke Bomb, the other sees nothing; at 100 studs it is seen. A hero in a private mission run's phase: an outsider standing at the same spot never sees that run's smoke, drone or decoy.
+- [ ] 3213. Grappling Hook: a line shoots from your right hand to the hooked point and holds through the pull (others see it too); aim at the open sky: the line shoots out to its reach and winds back, no cooldown spent.

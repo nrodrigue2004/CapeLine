@@ -23978,7 +23978,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-fourth polish pass (2026-11-26): the open-world activities minute to minute (incident and event variety,
 -- the Contract Board's re-roll and radar, moving bars and markers, lost cues, the hidden Mimic, squads on contracts,
 -- medals on a par, event pay through the scale); ONLY="Polish pass 34" (OPENWORLD_REPORT=1 prints the 30-minute table)
-(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass34_test")({ test = test, check = check, Config = Config });
+-- the thirty-fifth polish pass (2026-11-26): stealth and gadgets end to end (the "?" before the "!", a sneak up
+-- behind, the cloak after a cast and in PvP, takedowns that land, the server's sneak pace, the gadgets' gate, reach
+-- and the hook's line); ONLY="Polish pass 35" (PASS35_REPORT=1 prints the tables)
+(require :: any)("./polish_pass35_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

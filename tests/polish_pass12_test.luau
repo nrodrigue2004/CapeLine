@@ -179,7 +179,9 @@ return function(T: any)
 	test("Polish pass 12 #8: the gadget goes where the crosshair or the mouse points", function()
 		local g = src(C .. "GadgetClient.luau")
 		check(
-			string.find(g, 'Net.send("GadgetUse", GadgetClient.aimDir())', 1, true) ~= nil,
+			-- (polish pass 35) kept as lastAim for the hook's miss line, then sent
+			string.find(g, "lastAim = GadgetClient.aimDir()", 1, true) ~= nil
+				and string.find(g, 'Net.send("GadgetUse", lastAim)', 1, true) ~= nil,
 			"aimDir is sent"
 		)
 		check(string.find(g, "InputController.aimRay()", 1, true) ~= nil, "through the aim ray")

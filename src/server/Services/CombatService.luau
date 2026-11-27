@@ -1113,7 +1113,9 @@ function CombatService.burst(hero: any, center: Vector3, radius: number, coeff: 
 	local eff = { set = basic.set, perk = true }
 	local r = record(hero, basic.num, 0, K.END, center, Vector3.new(0, -1, 0))
 	r.c, r.r = center, radius
-	hitArea(hero, eff, r, center, radius, coeff, true)
+	if hitArea(hero, eff, r, center, radius, coeff, true) > 0 then
+		hero.loudAt = os.clock() -- (polish pass 35) a hit is loud: it breaks the cloak and sneaking (StealthService)
+	end
 	if quiet and #r.h == 0 then
 		table.remove(pending, table.find(pending, r) :: number)
 	end
@@ -1137,6 +1139,9 @@ function CombatService.moveHit(
 	local r = record(hero, basic.num, 0, K.END, center, Vector3.new(0, -1, 0))
 	r.c, r.r = center, radius
 	local n = hitArea(hero, eff, r, center, radius, coeff)
+	if n > 0 then
+		hero.loudAt = os.clock() -- (polish pass 35) a hit is loud: it breaks the cloak and sneaking (StealthService)
+	end
 	if #r.h == 0 then
 		table.remove(pending, table.find(pending, r) :: number)
 	end
