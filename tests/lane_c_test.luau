@@ -404,4 +404,30 @@ return function(T: any)
 		end
 		check(worst >= 8.5, string.format("smallest caption %.1f px (%s)", worst, at))
 	end)
+	-- HOW TO PLAY on a phone (Lane C, 2026-11-27; tests/phone_test.luau now opens it, with WELCOME BACK and WHAT'S
+	-- NEW): at the 0.8 scale floor its card ran off a 20:9 phone and its six tabs were 39 px tall
+	test("Lane C 13: HOW TO PLAY shortens on a phone, its tabs and page scroll", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/HelpHud.luau")
+		check(string.find(src, "Kit.fit(panel, W, U.phone.helpMinH, W, H + 50)", 1, true) ~= nil, "shortens")
+		check(
+			select(2, string.gsub(src, 'Instance.new%("ScrollingFrame"%)', "")) == 2,
+			"tabs and page scroll"
+		)
+		check(string.find(src, "math.max(U.phone.minTap,", 1, true) ~= nil, "tabs stay tap-sized")
+		local P = Config.Ui.phone
+		check(
+			P.helpMinH >= 200 and P.helpMinH * P.minPanelScale <= 302 - 2 * P.panelMargin,
+			"fits a 20:9 phone"
+		)
+		local phone = require("@lune/fs").readFile("tests/phone_test.luau")
+		for _, m in
+			{
+				'require("../src/shared/ReturnPlan").card(Config',
+				'"WhatsNewHud", "WhatsNewHud"',
+				'"HelpHud", "HelpHud"',
+			}
+		do
+			check(string.find(phone, m, 1, true) ~= nil, "the phone check opens " .. m)
+		end
+	end)
 end

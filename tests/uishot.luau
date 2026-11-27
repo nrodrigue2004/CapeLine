@@ -607,6 +607,70 @@ for _, scene in scenes do
 					end
 				end
 			end
+		elseif scene == "welcome" then
+			-- (Lane C, 2026-11-27) the WELCOME BACK card a returning hero gets on joining (retention), three days away
+			sim:run("welcome", function()
+				local cfg = sim:require("Config")
+				local ReturnPlan = sim:require("Shared.ReturnPlan")
+				-- a busy card's facts (the server's ReturnPlan.facts needs the full save): a streak owed, dailies half
+				-- done, a boss soon, the pass, a story mission, a side quest, a nemesis, a friend online
+				local f = {
+					level = 12,
+					side = "hero",
+					away = 3,
+					visit = "next",
+					streak = 4,
+					owed = true,
+					trackDay = 5,
+					dailyDone = 1,
+					dailyTotal = 3,
+					doubleLeft = 2,
+					firsts = 3,
+					bounty = "Rustjaw Prime",
+					bossPhase = "waiting",
+					bossName = "Rustjaw Prime",
+					bossMinutes = 5,
+					bossIsBounty = true,
+					nemesis = "Iron Warden",
+					nemesisRank = 2,
+					intel = 2,
+					intelNeed = 3,
+					passTier = 7,
+					passMax = 50,
+					passToNext = 400,
+					passClaim = 2,
+					story = "The Bridge",
+					storyOpen = true,
+					sideActive = "Night Shift",
+					sideOpen = "The Ghost Ferry",
+					sideGiver = "Sunny",
+					sideActiveN = 1,
+					sideOpenN = 3,
+					friends = 1,
+					friendPct = 10,
+					goal = "Clear 10 incidents",
+					goalHave = 6,
+					goalNeed = 10,
+				}
+				local R = sim:require("Client.Ui.ReturnHud")
+				R.init()
+				R.open(ReturnPlan.card(cfg, f))
+			end)
+		elseif scene == "whatsnew" or scene == "help" then
+			-- (Lane C) WHAT'S NEW and the help pages
+			sim:run(scene, function()
+				local m =
+					sim:require(if scene == "help" then "Client.Ui.HelpHud" else "Client.Ui.WhatsNewHud")
+				m.init()
+				m.open()
+			end)
+		elseif string.sub(scene, 1, 6) == "tutor:" then
+			-- (Lane C) a new move's card (the first 30 minutes' movement tutor), tutor:<move id>
+			sim:run(scene, function()
+				local MoveTutor = sim:require("Client.Ui.MoveTutor")
+				MoveTutor.init()
+				MoveTutor.show(string.sub(scene, 7))
+			end)
 		elseif PANEL[scene] then
 			local p = PANEL[scene]
 			if scene == "map" then
