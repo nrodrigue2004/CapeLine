@@ -928,6 +928,14 @@ function EnemyService.near(pos: Vector3, radius: number, key: number?): { any }
 	return out
 end
 
+-- (polish pass 37) a building's floor went down under robots standing over it (BuildingService.Fell): they fall to
+-- the rubble or the storey left (EnemySim.floorGone; before, a sentry or a nest's sniper hung in the air for good)
+function EnemyService.floorGone(b: any)
+	if b and b.sx then
+		EnemySim.floorGone(sim, b.x, b.z, b.sx, b.sz)
+	end
+end
+
 -- (polish pass 27) the floor in a real hole in the ground (CraterService.holeFloor; set by the server's boot)
 local groundHole: ((number, number) -> number?)? = nil
 function EnemyService.useHoles(fn: (number, number) -> number?)
