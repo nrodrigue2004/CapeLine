@@ -982,6 +982,20 @@ return {
 			},
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Underwater chain): Kailani's pearl farm, rows of oyster
+		-- cages on the Coral Shelf between the Bubble Tours dock and Isla's kelp farm (the same rule as the Reef
+		-- Station: a seabed spot picked from Shared.DeepLayout, so it never moves). Its id sorts after every older
+		-- site, so no older pick moves.
+		ZoneZwPearlFarm = {
+			name = "KAILANI'S PEARL FARM",
+			district = "Underwater",
+			deep = "shelf",
+			near = { 480, 2800 },
+			reach = 400,
+			grid = 8,
+			depth = { 14, 30 },
+			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2853,6 +2867,42 @@ return {
 					feet = "Armored Boots",
 					visage = "Good Intentioned", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Pearl Farm's finale (Lane B, 2026-11-27): Percival Pearl-Eye, the jewel thief, in a midnight-blue
+		-- velvet diving tailcoat with pearl buttons, a monocle-shaped porthole on the chest, ropes of stolen pearls
+		-- across the back and striped silk trousers. Over the Anchor's frame (a heavy diver who plants on the seabed),
+		-- on the Light path (pearls that flash).
+		Percival = {
+			name = "Percival Pearl-Eye",
+			title = "The Pearl Thief",
+			creature = false,
+			robot = true,
+			path = "Light",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 210, 210, 220 },
+				eye = { 240, 240, 255 },
+				suit = { 30, 30, 80 },
+				trim = { 240, 236, 220 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 1,
+				hair = 18, -- white
+				colors = { 9, 18, 4 }, -- navy, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Slickfang", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5463,6 +5513,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Smiling Girl", -- Roblox catalog face
 					hair = "Straight Blonde Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Kailani = {
+			name = "KAILANI THE PEARL FARMER",
+			anchor = "site",
+			site = "ZoneZwPearlFarm",
+			color = { 240, 220, 230 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My oysters need a real hero. Come back when the bay knows your name!",
+				villain = "Nothing here for you yet. Come back when the bay has heard of you.",
+			},
+			portrait = {
+				bg = { 20, 70, 90 },
+				skin = { 170, 120, 90 },
+				hair = { 30, 25, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 4,
+				skin = 4,
+				hair = 1, -- black
+				colors = { 8, 18, 11 }, -- teal, white, pink
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -20291,6 +20376,229 @@ return {
 							who = "slush",
 							hero = "Nobody needs ice when they've got my dome! Time you melted, hero!",
 							villain = "My till, my plans, my dome! I'll turn you into a puddle, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Underwater chain): The Pearl Farm. Kailani grows pearls
+		-- in rows of oyster cages on the Coral Shelf and sells them to pay for the bay's turtle hospital, and this week
+		-- her cages are cut open, her oysters pried and robot divers chase her off her own farm. The twist lands at step
+		-- 4: it is Percival Pearl-Eye, the jewel thief, stealing her pearls for his fake "sunken treasure" sale and
+		-- scaring her off so he can take the whole bed. The Vigil save the oysters and the turtle hospital's money;
+		-- the Dread Syndicate rob his yacht's jewel case and sell his buyer list. Both face Percival on the seabed.
+		{
+			id = "PearlFarm",
+			bit = 72,
+			name = "The Pearl Farm",
+			layer = "district",
+			district = "Underwater",
+			giver = "Kailani",
+			site = "ZoneZwPearlFarm",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the shelf's level band
+			villain = { name = "PERCIVAL PEARL-EYE", title = "THE PEARL THIEF" },
+			reward = { share = 3, title = "Pearl Keeper" },
+			blurb = {
+				hero = "Robot divers cut open a pearl farm's cages that pay for the bay's turtle hospital.",
+				villain = "A jewel thief is stealing pearls off the shelf. His yacht's jewel case is stuffed.",
+			},
+			lines = {
+				offer = {
+					hero = "Every pearl I grow pays for the turtle hospital, and someone's stealing them. Help me?",
+					villain = "Somebody's stealing my pearls, and pearls sell high. Want to find out who?",
+				},
+				resume = {
+					hero = "The divers are back at the cages. Let's go.",
+					villain = "His divers are back at the farm. Let's go.",
+				},
+				done = {
+					hero = "The cages are mended and the turtles are fed! Take a pearl, hero. You earned the shiniest one.",
+					villain = "His jewels are gone and his list is sold. Now keep your hands off my oysters, please.",
+				},
+			},
+			steps = {
+				-- 1. Kailani at the farm
+				{
+					hero = { kind = "talk", text = "Meet Kailani at her pearl farm" },
+					villain = { kind = "talk", text = "Get Kailani's tip at her pearl farm" },
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "Kailani",
+							hero = "Cages cut open, oysters pried and robot divers chasing me off my own farm. Help!",
+							villain = "Whoever's stealing my pearls pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robot divers are prying the oysters right now! Scrap them before they empty the rows!",
+							villain = "Their divers dropped three pearl pouches by the cages. Grab them before they swim back!",
+						},
+					},
+				},
+				-- 2. The pryers / the pouches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 4 }, { "Anchor", 1 } },
+						range = { 60, 150 },
+						text = "Scrap the divers prying the oysters",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 2 },
+						text = "Grab three dropped pearl pouches",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							text = "Pry them, pocket them! Every pearl here will be MY sunken treasure!",
+						},
+					},
+				},
+				-- 3. The turtle / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Swim a tangled turtle up to the hospital boat",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "Diver",
+						hops = 5,
+						speed = 20,
+						text = "Catch the diver bot with the buyer list",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "Kailani",
+							hero = "Shelly the turtle is caught in a cut cage net! Get her up to the hospital boat!",
+							villain = "That bot's carrying a list of pearl buyers. Catch it and see who's selling!",
+						},
+					},
+				},
+				-- 4. The twist: Percival Pearl-Eye
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Diver", 1 },
+						text = "Find three of his dropped treasure tags",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyer list to a rival jeweller",
+					},
+					at = "ZoneZwPearlFarm",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The tags say SUNKEN TREASURE: Percival Pearl-Eye's fake sale! He's selling her pearls!",
+							villain = "The jeweller knows that list: Percival Pearl-Eye's! He sells farm pearls as treasure!",
+						},
+						{
+							who = "Kailani",
+							hero = "Percival! He offered to buy my whole bed and I said no. So now he's stealing it.",
+							villain = "Percival! Then his yacht's jewel case is full of my pearls. Help yourself.",
+						},
+					},
+				},
+				-- 5. Guard the reseeding / hold the seabed
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the cages while Kailani reseeds",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the seabed while your crew hits his yacht",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							hero = "Reseeding? How quaint. Divers, cut every cage she mends!",
+							villain = "My jewels! My yacht! Somebody stop those pirates!",
+						},
+					},
+				},
+				-- 6. The torpedo sentries / the charts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "Diver", 3 }, { "TorpedoSentry", 2 } },
+						range = { 60, 150 },
+						text = "Wreck the sentries on his oyster dredge",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 60, 180 },
+						guards = { "Anchor", 1 },
+						text = "Grab his three bed charts",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's parked a dredge to scoop the whole bed! Wreck its sentries and it stops!",
+							villain = "Three charts of every oyster bed in the bay. A rival farm would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The harbour board / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the treasure tags to the harbour board",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outswim his sentries to the rival farm",
+					},
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The board shut his sale down. But Percival has come down to the shelf himself, and he's furious.",
+							villain = "The rival farm paid. Percival has come down to the shelf himself, and he wants his charts back.",
+						},
+					},
+				},
+				-- 8. The finale: Percival on the seabed
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Anchor",
+						dress = "Percival",
+						hpMult = 9,
+						adds = { { "Diver", 3 } },
+						range = { 40, 100 },
+						text = "Stop Percival Pearl-Eye and save the farm",
+						villainText = "Topple Percival and keep his charts",
+					},
+					villain = "same",
+					at = "ZoneZwPearlFarm",
+					lines = {
+						{
+							who = "percival",
+							hero = "Every pearl in this bay belongs in MY case! Time you sank, hero!",
+							villain = "My jewels, my charts, my treasure! You're going to the bottom, thief!",
 						},
 					},
 				},

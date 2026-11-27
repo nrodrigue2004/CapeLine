@@ -13217,6 +13217,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        20,
+        60
+      ],
+      "color": [
+        240,
+        236,
+        220
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "percival",
+      "look": {
+        "build": 2,
+        "colors": [
+          9,
+          18,
+          4
+        ],
+        "gender": 1,
+        "hair": 18,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Slickfang"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "PERCIVAL PEARL-EYE",
+      "people": "Percival",
+      "rgb": [
+        [
+          110,
+          210,
+          255
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        20,
+        70,
+        90
+      ],
+      "color": [
+        240,
+        220,
+        230
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 11510446398.0,
+        "name": "Long Straight Hair (Black)"
+      },
+      "key": "Kailani",
+      "look": {
+        "build": 2,
+        "colors": [
+          8,
+          18,
+          11
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Long Straight Hair (Black)",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "KAILANI THE PEARL FARMER",
+      "people": "Kailani",
+      "rgb": [
+        [
+          40,
+          190,
+          170
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          30,
+          45,
+          120
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14012,6 +14153,16 @@
       "key": "slush",
       "name": "SLUSH SULLIVAN",
       "title": "THE HEATWAVE MAN"
+    },
+    {
+      "color": [
+        240,
+        236,
+        220
+      ],
+      "key": "percival",
+      "name": "PERCIVAL PEARL-EYE",
+      "title": "THE PEARL THIEF"
     }
   ]
 }

@@ -660,6 +660,13 @@ return {
 			phase = 1,
 			blurb = "A heater salesman who melts a kids' ice rink to sell a dome.",
 		},
+		{
+			id = "Percival",
+			bit = 140,
+			chain = "PearlFarm",
+			phase = 1,
+			blurb = "A jewel thief who robs a pearl farm to sell fake sunken treasure.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -844,6 +851,7 @@ return {
 			Mohair = 125976015791049,
 			Lugnut = 106137331479868,
 			Slush = 106565720435257,
+			Percival = 102900733061607,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

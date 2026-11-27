@@ -9535,6 +9535,120 @@
     "title": "The Heatwave Man"
   },
   {
+    "bit": 140,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        30,
+        30,
+        80
+      ],
+      [
+        240,
+        236,
+        220
+      ],
+      [
+        240,
+        240,
+        255
+      ]
+    ],
+    "dress": "Percival",
+    "dressBody": {
+      "eye": [
+        240,
+        240,
+        255
+      ],
+      "metal": [
+        210,
+        210,
+        220
+      ],
+      "suit": [
+        30,
+        30,
+        80
+      ],
+      "trim": [
+        240,
+        236,
+        220
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Percival",
+    "kind": "Anchor",
+    "look": {
+      "build": 2,
+      "colors": [
+        9,
+        18,
+        4
+      ],
+      "gender": 1,
+      "hair": 18,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Slickfang"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Percival Pearl-Eye",
+    "person": "Percival",
+    "rgb": [
+      [
+        110,
+        210,
+        255
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Pearl Thief"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",
