@@ -127,8 +127,11 @@ local function step(now: number)
 	local wy = Config.World.coast.waterY
 	for _, hero in HeroService.all() do
 		-- a fast travel lets go too: the commuter is swum to the quay, never flown there (hero.traveling)
+		-- (polish pass 47) never a Downed hero (alive while Downed): it crawled to a cache and opened it, picked up a
+		-- commuter and delivered one at the quay, where pass 38 meant it only to keep hold (SiteKit's citizens wait)
 		local pos = if hero.player
 				and hero.alive
+				and not hero.downed
 				and not hero.traveling
 			then HeroService.position(hero)
 			else nil

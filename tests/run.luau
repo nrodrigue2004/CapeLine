@@ -24048,7 +24048,10 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- on passers-by, moving, PvP and the Downed at level 1; a promised first boss fights near the plaza, no incident or
 -- event in a live boss's arena, a nemesis ambush's gap rule); ONLY="Polish pass 45" (FIRST_HOUR_REPORT=1 prints the
 -- tables)
-(require :: any)("./polish_pass45_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass45_test")({ test = test, check = check, Config = Config, world = world });
+-- the forty-seventh polish pass (2026-11-27): a runtime correctness review of passes 31 to 45 (rescue prompts already on
+-- a device, the promised near boss skipping a far boss's turn once, a Downed swimmer acting); ONLY="Polish pass 47"
+(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

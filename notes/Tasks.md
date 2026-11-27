@@ -4800,3 +4800,15 @@ Polish pass 45 (2026-11-27, the first hour as a brand-new hero from the combat a
 - [ ] 4210. The prologue fight on a phone: the dash, the spear rain and the cyclone each give time to see the floor marker and run out of it.
 - [ ] 4211. A level 1 to 3 hero's first incident alone, weakest kit (Reality or Time): it finishes with time left, and a squad of four takes about 15 s or more to down you if you stand still.
 - [ ] 4212. Phone: 4204 and 4207 on a phone (the boss arena stays clear of incident markers on the radar; the nemesis's hits on a low hero read small).
+
+## Polish pass 47
+
+Polish pass 47 (2026-11-27, a runtime correctness review of passes 31 to 45; notes/Polish Pass.md "Forty-seventh pass"). These check it in Studio:
+
+- [ ] 4300. A hero without Magnet Palm joins (or rejoins) a server where another hero's incident has a citizen waiting near the plaza: walk up; the Rescue prompt shows only within about 12 studs and the hold picks the citizen up.
+- [ ] 4301. The same with Magnet Palm worn: the prompt shows from about 24 studs and the quicker hold picks them up from there.
+- [ ] 4302. With Magnet Palm, take it off at a safehouse beside a waiting citizen, then on again: the prompt's reach follows each time.
+- [ ] 4303. A server with a never-fought account left in the city (it never joins): over three bosses in a row, a far boss (the Lumen Maw, the Leviathan Engine or the Quarry Titan) comes when it is next, at most one fight late.
+- [ ] 4304. A fresh account on a server whose next boss is far: the promised first boss still fights near the plaza (pass 45's 4200).
+- [ ] 4305. Downed under the water by robots while carrying a commuter: the commuter stays with you; crawling by a cache or to the quay opens and delivers nothing; once revived, swim up to the quay and the delivery pays.
+- [ ] 4306. Downed under the water with no commuter beside a waiting one or a cache: nothing is picked up or opened until you stand.

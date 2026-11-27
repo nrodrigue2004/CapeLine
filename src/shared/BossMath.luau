@@ -180,9 +180,12 @@ end
 -- after it that fights near; nil when the next is near already (or none is). The turn is not used up, so the far boss
 -- still comes next. Was whichever was next: a level 5's first boss could be the Leviathan over the Trench 3,300 studs
 -- out, or the Old Quarry's 1,650 among its level 20 incidents.
-function BossMath.firstNear(Config: any, turn: number, dist: (string) -> number): string?
+-- (polish pass 47) skipped: the turn a promised near boss already went before (BossService); that turn is never skipped
+-- again, so its far boss comes next. Every fight's end promised again for any account still at 0 bosses joined (and new
+-- accounts join all the time), so the Lumen Maw, the Leviathan and the Quarry Titan never came while one was on.
+function BossMath.firstNear(Config: any, turn: number, dist: (string) -> number, skipped: number?): string?
 	local most = Config.Boss.schedule.firstNear
-	if not most then
+	if not most or skipped == turn then
 		return nil
 	end
 	local o = Config.Boss.order

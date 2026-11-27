@@ -96,6 +96,12 @@ end
 
 function GadgetClient.init()
 	CollectionService:GetInstanceAddedSignal("RescuePrompt"):Connect(rescuePrompt)
+	-- (polish pass 47) and every prompt already here when the device starts: the added signal fires only for new ones,
+	-- so a hero without the perk joining beside a live rescue saw the server's 24-stud prompt, held it from 20 studs
+	-- and the server's own check (12 + 4) refused it with nothing on screen
+	for _, prompt in CollectionService:GetTagged("RescuePrompt") do
+		rescuePrompt(prompt)
+	end
 	local hadPalm = false
 	State.Changed:Connect(function()
 		local palm = State.hero.perks ~= nil and State.hero.perks.MagnetPalm == true
