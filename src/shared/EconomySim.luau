@@ -91,9 +91,14 @@ local function block(
 	local L = math.min(h.level, Config.Stats.levelCap)
 	local bonus = { friends = h.friends, legacy = h.legacy or 0, doublePass = h.pass }
 	local credits, renown = 0, 0
-	local function add(c: number, r: number)
+	-- (polish pass 43) h.src, when the run is watched: this block's Renown by activity
+	local src = h.src
+	local function add(c: number, r: number, kind: string?)
 		credits += c
 		renown += r
+		if src and kind then
+			src[kind] = (src[kind] or 0) + r
+		end
 	end
 	local function times(rate: number): number
 		local x = rate * h.skill
@@ -110,10 +115,11 @@ local function block(
 		if heroic and rng:next() < H.chance.incident then
 			c, r = HeroicRules.pay(Config, c, r, true)
 		end
-		add(c, r)
+		add(c, r, "incident")
 	end
 	for _ = 1, times(S.per30.rescue) do
-		add(Progress.earn(Config, "rescue", L, bonus))
+		local c, r = Progress.earn(Config, "rescue", L, bonus)
+		add(c, r, "rescue")
 	end
 	local m = Progress.multiplier(Config, bonus)
 	for _ = 1, times(S.per30.contract) do
@@ -121,7 +127,7 @@ local function block(
 		local take = heroic and rng:next() < H.chance.contract * ((H.takeShare and H.takeShare.contract) or 1)
 		local c, r = ContractPlan.pay(Config, kinds[rng:int(1, #kinds)], L, dayContracts, take or nil)
 		dayContracts += 1
-		add(math.floor(c * m + 0.5), math.floor(r * m + 0.5))
+		add(math.floor(c * m + 0.5), math.floor(r * m + 0.5), "contract")
 	end
 	for _ = 1, times(S.per30.boss) do
 		local roll = rng:next()
@@ -129,12 +135,14 @@ local function block(
 			then "bossParticipant"
 			elseif roll < S.bossTiers[1] + S.bossTiers[2] then "bossContributor"
 			else "bossMvp"
-		add(Progress.earn(Config, tier, L, bonus))
+		local c, r = Progress.earn(Config, tier, L, bonus)
+		add(c, r, "boss")
 	end
 	-- story missions: the next first clear, one per block once its level is reached
 	local nextMission = Config.Story.missions[h.missions + 1]
 	if nextMission and h.level >= nextMission.minLevel then
-		add(Progress.earn(Config, "mission", math.max(L, nextMission.minLevel), bonus))
+		local c, r = Progress.earn(Config, "mission", math.max(L, nextMission.minLevel), bonus)
+		add(c, r, "story")
 		h.missions += 1
 	end
 	return credits, renown, dayContracts
@@ -192,6 +200,8 @@ end
 -- opts.full (polish pass 30): the full model (Config.Economy.sim.full): the daily login and quests each play day, the
 -- weekly episode, Heroic from its level. Without it, the spec's model as before (the M9 and level cap tests).
 -- opts.legacy: the heroes start a Legacy run of that rank (every story mission already cleared, the Legacy bonus).
+-- opts.watch (polish pass 43): watch(hero, h, block, credits, renown, bySource, levelAtStart) after every 30 minute block
+-- (tests/polish_pass43_test.luau's power curve reads which activity carries each level band); the run is unchanged.
 function EconomySim.run(
 	Config: any,
 	heroes: number,
@@ -212,7 +222,7 @@ function EconomySim.run(
 	for lv = 1, cap do
 		reached[lv] = {}
 	end
-	for _ = 1, heroes do
+	for hi = 1, heroes do
 		local h = {
 			level = 1,
 			xp = 0,
@@ -251,11 +261,15 @@ function EconomySim.run(
 					h.episode = rng:next() < Config.Economy.sim.full.episodeShare
 				end
 				if h.episode and wd <= 4 then
-					extraR += episodeLoop(Config, wd)
+					-- (polish pass 43) paid as is, past the rookie boost (PassService)
+					h.epR = episodeLoop(Config, wd)
 				end
 			end
 			local at = h.level
 			local c, r
+			if o.watch then
+				h.src = {}
+			end
 			c, r, dayContracts = block(Config, rng, h, dayContracts, o.full)
 			per30[at] = per30[at] or {}
 			if not h.pass and h.friends == 0 then
@@ -267,11 +281,26 @@ function EconomySim.run(
 			h.credits += c
 			local was = h.level
 			-- (polish pass 7) the rookie boost, as EconomyService.addRenown pays it (firstSession had it; run() did not)
-			h.level, h.xp = Progress.addRenown(Config, h.level, h.xp, r * Progress.rookie(Config, h.level))
+			local boosted = r * Progress.rookie(Config, h.level)
+			local boost = if r > 0 then boosted / r else 1
+			local ep = h.epR or 0
+			h.level, h.xp = Progress.addRenown(Config, h.level, h.xp, boosted + ep)
 			for lv = was + 1, h.level do
 				table.insert(reached[lv], b / 2)
 			end
 			spend(Config, h, spent)
+			if o.watch then
+				-- (polish pass 43) a watcher reads each block: the hero after it, the block's Credits and boosted
+				-- Renown, and that Renown by activity (the day's login and quests "daily", the episode "episode")
+				local src = h.src
+				src.daily = (src.daily or 0) + extraR
+				for k, v in src do
+					src[k] = v * boost
+				end
+				src.episode = if ep > 0 then ep else nil
+				o.watch(hi, h, b, c, boosted + ep, src, at)
+			end
+			h.epR = nil
 			if not buildAt and total >= buildCost then
 				buildAt = b / 2
 			end

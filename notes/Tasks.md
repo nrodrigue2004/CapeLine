@@ -4763,3 +4763,19 @@ Polish pass 44 (2026-11-27, the underwater areas as a player lives them after th
 - [ ] 4163. Wear Magnet Palm: a Sunken Line commuter is picked up from about 16 studs (8 without it).
 - [ ] 4164. A squad of 4 in the Deep: each keeps its own 3 robots near (they share when close); revive a Downed mate under the water within 8 studs.
 - [ ] 4165. Phone: 4150, 4154 and 4164 on a phone (the robots draw at the preset's cap, the frame rate holds in the Deep).
+
+## Polish pass 43
+
+Polish pass 43 (2026-11-27, the level 1 to 50 power curve as a player lives it; notes/Polish Pass.md "Forty-third pass"). These check it in Studio:
+
+- [ ] 4100. A new hero at level 3 finishes an episode step (a "Clear 6 incidents" week): it gains 600 Renown (to about level 7, not 11) and the toast says 600.
+- [ ] 4101. A level 3 hero picks up a lore page: 150 Renown (level 4), the LoreFound card's number matches.
+- [ ] 4102. A low-level hero finishes a collection set (Dev panel to fill all but one item): the set's Renown lands as shown, no multiple.
+- [ ] 4103. The weekly plot's pay at a low level (claim and the roll on join): paid as the toast says.
+- [ ] 4104. A level 7+ hero: an episode step, a lore page and a set pay the same as before (no boost there anyway).
+- [ ] 4105. At levels 1 to 3, incident, contract and mission clears still get the rookie boost (level 5 about 15 minutes in, as before).
+- [ ] 4106. Level 19 to 20 (Dev panel): after the level-up Patch says the POWERS line ("room for another power"), then the move training line once 4,000 Credits are there.
+- [ ] 4107. At 20 with 2 free points, open POWERS and learn the super at once, anywhere.
+- [ ] 4108. A jump from 19 to 21: one POWERS line, not two.
+- [ ] 4109. Phone: 4106 and 4107 on a phone (the radio line and the POWERS button).
+- [ ] 4110. For nate's curve call (d): a level 38 then a level 40 hero with Epic gear and rank 5 skills: note how long a street robot and a world boss take at each.

@@ -2,7 +2,7 @@
 -- currency (Credits), one progression track (Renown), one crafting material (Lumen Dust). No trading.
 -- All numbers are tuning guesses (Balance.Economy in the spec).
 return {
-	-- xpToNext(L) = round(100 x 1.12^(L - 1)) up to level 40 (cumulative about 68,400, unchanged); from 40 to
+	-- xpToNext(L) = round(100 x 1.12^(L - 1)) up to level 40 (cumulative about 68,400 before `mid` below); from 40 to
 	-- the cap (Stats.levelCap) each step is lateGrowth x the one before, so the endgame band keeps about the same
 	-- hours a level as the late 30s instead of 12% more each (40 to 50 is about 87,600 more Renown; EconomySim)
 	-- mid: (nate's card 2026-11-26, "Slow levels 10 to 15 a bit": "levels 10 to 15 take about 1.5x longer, so level

@@ -24037,7 +24037,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- open Deep's sea robots back, the Diver fair to melee, swim speed buffs, the Leviathan out of reach both ways, the
 -- water breaks Quakeheel's fall, Earth's silt once every 8 s, the cache level rule); ONLY="Polish pass 44"
 -- (DEEP_REPORT=1 prints the tables)
-(require :: any)("./polish_pass44_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass44_test")({ test = test, check = check, Config = Config });
+-- the forty-third polish pass (2026-11-27): the whole level 1 to 50 power curve as a player lives it (minutes a level
+-- band for a casual, a typical and a grinding player and what carries each band, the hero as lived against the
+-- robots and bosses met there, dead zones, spikes, Credits sinks against income, the cap, the first 30 minutes);
+-- ONLY="Polish pass 43" (CURVE_REPORT=1 prints the tables)
+(require :: any)("./polish_pass43_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

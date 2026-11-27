@@ -91,7 +91,8 @@ function CollectService.give(player: Player, bit: number?)
 	CollectService.Found:Fire(player, bit)
 	if found >= set.count then
 		local r = set.reward
-		EconomyService.addRenown(player, r.renown)
+		-- (polish pass 43) a set's flat Renown as is (no rookie boost: 1,500 was 4,950 at level 3: levels 3 to 14)
+		EconomyService.addRenown(player, r.renown, true)
 		Bits.set(profile.props, r.prop)
 		Net.fire("Toast", player, {
 			id = "collectSet",
