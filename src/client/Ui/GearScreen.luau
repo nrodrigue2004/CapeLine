@@ -384,6 +384,9 @@ local function refreshStash()
 			BackgroundColor3 = tierColor(p),
 			LayoutOrder = i,
 			maxText = 14,
+			-- (Lane C mobile pass) a long name wraps onto a third line instead of shrinking (Rare Grappling Hook drew at
+			-- 7 px in a phone's card)
+			TextWrapped = true,
 		}, function()
 			picked = p.id
 			confirmSalvage = nil
@@ -689,6 +692,7 @@ function GearScreen.init()
 			Size = UDim2.new(1, -8, 0, 48),
 			LayoutOrder = i,
 			maxText = 13,
+			TextWrapped = true, -- (Lane C) the worn piece's name wraps rather than shrinking on a phone
 		}, function()
 			slotFilter = i
 			refresh()

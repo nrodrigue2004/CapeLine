@@ -50,6 +50,9 @@ local bossName: TextLabel
 local bossFill: Frame
 local bossText: TextLabel
 local bossMine: TextLabel
+local bar: Frame -- the boss's health track
+local limit: UISizeConstraint
+local bossCompact = false -- a phone's bar: shorter words (placeBoss)
 local banner: TextLabel
 local markerFolder: Folder
 local markers: { [string]: BillboardGui } = {}
@@ -142,8 +145,18 @@ local function makeRow(i: number): Frame
 end
 
 -- mark: { shape, group, key } of the row's symbol (Kit.showMark), or nil
+-- a body-font character's mean width per pixel of text size (the tracker's sub line; Lane C)
+local SUB_CHAR = 0.56
+
 local function setRow(f: Frame, title: string, sub: string, frac: number, color: Color3, mark: { any }?)
 	f.Visible = true
+	-- (Lane C mobile pass, 2026-11-26) a phone's tracker is ~170 px wide, and the texts shrank to 9 px to fit:
+	-- there the row drops its "EVENT:" / "CONTRACT:" word (the row's star or hex says it), the wide gaps, and
+	-- "studs" becomes "st"
+	if tracker.Size.X.Offset < U.phone.trackerNarrow then
+		title = (string.gsub(string.gsub(title, "EVENT: ", "", 1), "CONTRACT: ", "", 1))
+		sub = (string.gsub(string.gsub(sub, "   ", "  "), "(%d) studs", "%1 st"))
+	end
 	local holder = f:FindFirstChild("Mark") :: Frame
 	local on = mark ~= nil and Kit.showMark(holder, mark[1], color, mark[2], mark[3])
 	if not on then
@@ -157,6 +170,19 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	-- (polish pass 2026-11-23) the top row's title stops short of the tracker's X (it ran under it)
 	t.Size = UDim2.new(1, -(x + 6 + (if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0)), 0, 20)
 	local subLabel = f:FindFirstChild("Sub") :: TextLabel
+	-- (Lane C) a long line (an incident's step, time and distance) shrank to 8 px in a 250 px tracker on PC and
+	-- tablets too: past what fits at 10 px it closes its gaps, then "studs" becomes "st", then the distance goes
+	-- (the radar's marker still shows it)
+	local fits = math.floor((tracker.Size.X.Offset - x - 6) / (U.phone.minText * SUB_CHAR))
+	if #sub > fits then
+		sub = (string.gsub(sub, "   ", "  "))
+	end
+	if #sub > fits then
+		sub = (string.gsub(sub, "(%d) studs", "%1 st"))
+	end
+	if #sub > fits then
+		sub = (string.gsub(sub, "%s+%d+ st$", ""))
+	end
 	subLabel.Text = sub
 	subLabel.Position = UDim2.fromOffset(x, 22)
 	subLabel.Size = UDim2.new(1, -(x + 6), 0, 14)
@@ -532,6 +558,13 @@ local function refreshBoss()
 		local objName = OBJ_NAME[def.objectives.kind] or "generators"
 		if s.state == 2 then
 			bossText.Text = "IT'S LANDING!"
+		elseif bossCompact then
+			bossText.Text = string.format(
+				"%d%%   phase %d   %s",
+				math.ceil(math.clamp(share, 0, 1) * 100),
+				s.phase or 1,
+				Kit.time(left)
+			)
 		else
 			bossText.Text = string.format(
 				"%s / %s   phase %d%s   %s   %d %s up",
@@ -550,7 +583,10 @@ local function refreshBoss()
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
 		else
-			bossMine.Text = "Hit it, break its " .. objName .. ", heal or rescue to take part"
+			bossMine.Text = if bossCompact and standing > 0
+				then string.format("Break its %d %s to join", standing, objName)
+				elseif bossCompact then "Hit it to join the fight"
+				else "Hit it, break its " .. objName .. ", heal or rescue to take part"
 		end
 	else
 		bossPanel.Visible = false
@@ -803,14 +839,14 @@ function WorldHud.init()
 		Name = "Boss",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.new(0.5, 0, 0, 62),
+		Size = UDim2.new(0.5, 0, 0, U.bossBar.h),
 		BackgroundColor3 = Kit.color.night,
 		BackgroundTransparency = 0.2,
 		Visible = false,
 	})
-	local limit = Instance.new("UISizeConstraint")
-	limit.MinSize = Vector2.new(300, 62)
-	limit.MaxSize = Vector2.new(560, 62)
+	limit = Instance.new("UISizeConstraint")
+	limit.MinSize = Vector2.new(300, U.bossBar.h)
+	limit.MaxSize = Vector2.new(560, U.bossBar.h)
 	limit.Parent = bossPanel
 	bossName = Kit.label({
 		Size = UDim2.new(1, -12, 0, 18),
@@ -826,8 +862,9 @@ function WorldHud.init()
 	sticker.Position = UDim2.fromOffset(-10, -12)
 	sticker.ZIndex = 3
 	sticker.Parent = bossPanel
-	local bar = Kit.frame({
-		Size = UDim2.new(1, -12, 0, 12),
+	-- (Lane C) the two text lines are 15 px boxes (were 12: their text drew at 8 px on phones and tablets)
+	bar = Kit.frame({
+		Size = UDim2.new(1, -12, 0, 10),
 		Position = UDim2.fromOffset(6, 22),
 		BackgroundColor3 = Kit.color.ink,
 	})
@@ -844,16 +881,16 @@ function WorldHud.init()
 		tick.Parent = bar
 	end
 	bossText = Kit.label({
-		Size = UDim2.new(1, -12, 0, 12),
-		Position = UDim2.fromOffset(6, 36),
+		Size = UDim2.new(1, -12, 0, 15),
+		Position = UDim2.fromOffset(6, 35),
 		TextColor3 = Kit.color.paper,
 		Font = Kit.bodyFont,
 		maxText = 11,
 	})
 	bossText.Parent = bossPanel
 	bossMine = Kit.label({
-		Size = UDim2.new(1, -12, 0, 12),
-		Position = UDim2.fromOffset(6, 48),
+		Size = UDim2.new(1, -12, 0, 15),
+		Position = UDim2.fromOffset(6, 51),
 		TextColor3 = Kit.color.gold,
 		Font = Kit.bodyFont,
 		maxText = 11,
@@ -870,6 +907,21 @@ function WorldHud.init()
 		local a = Kit.area()
 		local hb = Kit.hudBoxes()
 		local B = U.bossBar
+		-- (Lane C mobile pass) a phone: the bar heads the tracker's column (TouchLayout.hud's boss box), taller lines
+		-- so its numbers read at 10 px or more, and shorter words (refreshBoss reads bossCompact)
+		local box = hb.boss
+		bossCompact = box ~= nil
+		if box then
+			limit.MinSize = Vector2.new(math.min(B.minW, box.w), box.h)
+			limit.MaxSize = Vector2.new(B.maxW, box.h)
+			bossPanel.AnchorPoint = Vector2.zero
+			bossPanel.Position = UDim2.fromOffset(box.x, box.y)
+			bossPanel.Size = UDim2.fromOffset(box.w, box.h)
+			banner.Position = UDim2.fromOffset(a.X / 2, B.top)
+			return
+		end
+		limit.MinSize = Vector2.new(B.minW, B.h)
+		limit.MaxSize = Vector2.new(B.maxW, B.h)
 		local lo = U.safe
 		for _, b in { hb.radar, hb.status } do
 			if b and b.y < B.top + B.h then
@@ -898,16 +950,37 @@ function WorldHud.init()
 			local cx = math.clamp(a.X / 2, lo + w / 2, hi - w / 2)
 			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
 			bossPanel.Position = UDim2.fromOffset(cx, B.top)
-			bossPanel.Size = UDim2.fromOffset(w, 62)
+			bossPanel.Size = UDim2.fromOffset(w, B.h)
 		else
+			-- under the top row. (Lane C, 2026-11-26) Centred, on a 1024 px tablet it lay over the radar beside the
+			-- status card: it now keeps between the radar (or status card) and the tracker's column
+			local right = a.X - U.safe
+			local t = hb.tracker
+			if t and t.h > 0 and t.x > lo then
+				right = math.min(right, t.x - B.gap)
+			end
 			local w = math.min(B.maxW, a.X - 2 * U.safe - 2 * lo)
+			local cx = a.X / 2
+			if right - lo >= B.minW then
+				w = math.min(B.maxW, right - lo)
+				cx = math.clamp(cx, lo + w / 2, right - w / 2)
+			end
 			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
-			bossPanel.Position = UDim2.fromOffset(a.X / 2, rowBottom + B.gap)
-			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), 62)
+			bossPanel.Position = UDim2.fromOffset(cx, rowBottom + B.gap)
+			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), B.h)
 		end
-		banner.Position = bossPanel.Position
+		-- a narrow bar (a tablet's) uses the phone's shorter words so its lines keep 10 px text
+		bossCompact = bossPanel.Size.X.Offset < B.wordsW
+		-- the banner (60% of the width) over the bar, kept on screen when the bar sits off centre
+		local half = a.X * 0.3
+		local bx = math.clamp(bossPanel.Position.X.Offset, U.safe + half, a.X - U.safe - half)
+		banner.Position = UDim2.fromOffset(bx, bossPanel.Position.Y.Offset)
 	end
-	limit.MinSize = Vector2.new(U.bossBar.minW, 62)
+	limit.MinSize = Vector2.new(U.bossBar.minW, U.bossBar.h)
+	-- (Lane C) the HUD plan knows when the bar is up, so on a phone the tracker steps under it
+	bossPanel:GetPropertyChangedSignal("Visible"):Connect(function()
+		Kit.setHudOpts({ boss = bossPanel.Visible })
+	end)
 
 	banner = Kit.label({
 		Name = "BossBanner",

@@ -49,6 +49,10 @@ def main():
         summary = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rbxfix.py"), raw, fixed],
                                  capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run([LUNE, "run", os.path.join(HERE, "name_model.luau"), fixed, s], cwd=ROOT, check=True)
+        # (Lane C, 2026-11-26) a set that never collides drops its collision hulls (strip_hulls.py, hull_sets.txt)
+        if s in open(os.path.join(HERE, "hull_sets.txt")).read().split():
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, "strip_hulls.py"),
+                            os.path.join(ROOT, "art", "models", s + ".rbxm")], check=True)
         print("  ", summary, flush=True)
 
 
