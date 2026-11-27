@@ -627,7 +627,9 @@ local function refreshDown()
 		end
 		giveUpButton.Visible = d.giveUp == nil
 		helpButton.Visible = true
-		pickRow.Visible = true
+		-- (Lane B, after polish pass 36) no safehouse picker inside a mission pocket: the mission puts you back itself,
+		-- so a pick there did nothing
+		pickRow.Visible = not StoryClient.inMission()
 		local edge = downLayer:FindFirstChild("Edge", true) :: UIStroke?
 		if edge then
 			edge.Transparency = 0.35 + math.sin(now * 6) * 0.15 -- the heartbeat
@@ -638,7 +640,7 @@ local function refreshDown()
 		downSub.Text = "Back in " .. math.max(0, math.ceil((d.respawnIn or 5) - since))
 		giveUpButton.Visible = false
 		helpButton.Visible = false
-		pickRow.Visible = (d.respawnIn or 0) > 0
+		pickRow.Visible = (d.respawnIn or 0) > 0 and not StoryClient.inMission() -- (Lane B, after pass 36)
 		loadoutButton.Visible = true
 	else
 		downLayer.Visible = false
