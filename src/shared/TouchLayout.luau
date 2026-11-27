@@ -402,14 +402,37 @@ function TouchLayout.freeTop(Config: any, w: number, h: number, opts: ClusterOpt
 	local hud = TouchLayout.hud(Config, w, h, o)
 	local st = hud.status
 	local y = m + P.rowCompact + gap
-	local placed, s = TouchLayout.cluster(Config, w, h, o)
 	local lo, hi
 	if o.leftHanded then
 		lo, hi = m, st.x - gap
 	else
 		lo, hi = st.x + st.w + gap, w - m
 	end
-	-- the buttons reaching into the strip block their spans; the widest open span wins
+	return TouchLayout.freeBand(Config, w, h, o, y, tall, lo, hi)
+end
+
+-- (Lane C) The widest span of the band y..y+tall between lo and hi (default: the safe area's edges) that no action
+-- button reaches into (each button's circle plus a gap; the Boost ring counted; optional buttons only when present).
+-- On a phone a note that comes up while playing (the toasts) sits in it, so it never takes a tap meant for BLOCK,
+-- GADGET or SUPER. Nil when the screen is not compact.
+function TouchLayout.freeBand(
+	Config: any,
+	w: number,
+	h: number,
+	opts: ClusterOpts?,
+	y: number,
+	tall: number,
+	lo: number?,
+	hi: number?
+): Box?
+	if not TouchLayout.compact(Config, w, h) then
+		return nil
+	end
+	local o: ClusterOpts = opts or {}
+	local m, gap = Config.Ui.safe, Config.Ui.phone.gap
+	local a, b = lo or m, hi or (w - m)
+	local placed, s = TouchLayout.cluster(Config, w, h, o)
+	-- the buttons reaching into the band block their spans; the widest open span wins
 	local cuts = {}
 	for id, p in placed do
 		local slot = TouchLayout.SLOTS[id]
@@ -423,20 +446,19 @@ function TouchLayout.freeTop(Config: any, w: number, h: number, opts: ClusterOpt
 	table.sort(cuts, function(p, q)
 		return p[1] < q[1]
 	end)
-	local bestLo, bestW = lo, -1
-	local at = lo
+	local bestLo, bestW = a, -1
+	local at = a
 	for _, c in cuts do
-		local span = math.min(c[1], hi) - at
+		local span = math.min(c[1], b) - at
 		if span > bestW then
 			bestLo, bestW = at, span
 		end
 		at = math.max(at, c[2])
 	end
-	if hi - at > bestW then
-		bestLo, bestW = at, hi - at
+	if b - at > bestW then
+		bestLo, bestW = at, b - at
 	end
-	lo, hi = bestLo, bestLo + math.max(0, bestW)
-	return { x = lo, y = y, w = math.max(0, hi - lo), h = tall }
+	return { x = bestLo, y = y, w = math.max(0, bestW), h = tall }
 end
 
 -- The UIScale for a panel drawn at designW x designH so it fits a w x h safe area with a margin

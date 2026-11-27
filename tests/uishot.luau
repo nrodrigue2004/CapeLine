@@ -673,6 +673,8 @@ for _, scene in scenes do
 							d.Text = "Nova asks you to join their mission. Go now?"
 						end
 					end
+					-- (Lane C mobile7) a toast while the ask is up: on a phone it keeps off the card and the buttons
+					M.Toasts.show({ id = "levelUp", level = 12 })
 				else
 					sim:require("Client.Ui.NemesisHud").init()
 					for _, f in sim.playerGui:FindFirstChild("NemesisHud"):GetChildren() do

@@ -209,6 +209,8 @@ end
 -- above the move stick, clear of the action buttons); with a mouse or a pad `elsewhere(card)` places it as before.
 -- arrange(card, corner, w, h) then lays out its words and buttons for that box (corner: the touch box, w x h its
 -- size in pixels). Follows rotation, resizes, left-handed and the device changing.
+local corners: { GuiObject } = {}
+Kit.CornerChanged = Signal.new()
 function Kit.cornerCard(
 	card: GuiObject,
 	elsewhere: (card: GuiObject) -> (),
@@ -232,6 +234,25 @@ function Kit.cornerCard(
 	end
 	apply()
 	Kit.LayoutChanged:Connect(apply)
+	table.insert(corners, card)
+	card:GetPropertyChangedSignal("Visible"):Connect(function()
+		Kit.CornerChanged:Fire() -- the toasts step off a corner card that comes up
+	end)
+end
+
+-- (Lane C) the corner cards' boxes while they show on touch (the toasts keep off them: a toast over JOIN or NO
+-- would take the tap)
+function Kit.cornerBoxes(): { { x: number, y: number, w: number, h: number } }
+	local out = {}
+	for _, f in corners do
+		local g = f:FindFirstAncestorWhichIsA("LayerCollector")
+		if f.Visible and f:GetAttribute("Corner") == true and g and (not g:IsA("ScreenGui") or g.Enabled) then
+			local o = if g:IsA("ScreenGui") then g.AbsolutePosition else Vector2.zero
+			local p, z = f.AbsolutePosition - o, f.AbsoluteSize
+			table.insert(out, { x = p.X, y = p.Y, w = z.X, h = z.Y })
+		end
+	end
+	return out
 end
 
 -- Cards near the top centre that other HUD parts keep clear of (Everything Left 701, nate: "the mission

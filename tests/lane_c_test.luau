@@ -532,4 +532,52 @@ return function(T: any)
 			check(TouchLayout.freeTop(Config, 1280, 684, { touch = true }, 74) == nil, "no strip off a phone")
 		end
 	)
+	-- Lane C mobile7: the toasts (level up, loot, unlocks) came up centred over BLOCK, GADGET and SUPER on a phone, and
+	-- their tap-to-dismiss took the tap meant for the button under them
+	test("Lane C 17: on a phone the toasts sit clear of the action buttons", function()
+		local fs = require("@lune/fs")
+		local toasts = fs.readFile("src/client/Ui/Toasts.luau")
+		check(
+			string.find(toasts, "TouchLayout.freeBand(", 1, true) ~= nil,
+			"the stack looks for the free band"
+		)
+		check(string.find(toasts, "Config.Ui.phone.toastMinW", 1, true) ~= nil, "and needs it wide enough")
+		check(string.find(toasts, "Kit.cornerBoxes()", 1, true) ~= nil, "and keeps off the corner cards")
+		local kit = fs.readFile("src/client/Ui/Kit.luau")
+		check(
+			string.find(kit, "table.insert(corners, card)", 1, true) ~= nil,
+			"the kit knows its corner cards"
+		)
+		for _, size in { { 640, 288 }, { 640, 324 }, { 667, 339 }, { 736, 266 }, { 750, 332 }, { 844, 354 } } do
+			local w, h = size[1], size[2]
+			for _, left in { false, true } do
+				for _, y in { 60, 90, 120 } do
+					for _, tall in { 40, 80, 120 } do
+						local o = { touch = true, leftHanded = left }
+						local band = TouchLayout.freeBand(Config, w, h, o, y, tall)
+						local at =
+							string.format("%dx%d y%d h%d%s", w, h, y, tall, if left then " left" else "")
+						check(band ~= nil, at .. ": a band on a phone")
+						if band then
+							check(band.x >= Config.Ui.safe - 0.5, at .. ": inside the left edge")
+							check(
+								band.x + band.w <= w - Config.Ui.safe + 0.5,
+								at .. ": inside the right edge"
+							)
+							local placed = TouchLayout.cluster(Config, w, h, o)
+							for id, p in placed do
+								if not TouchLayout.SLOTS[id].optional then
+									check(not circleHitsBox(p, band), at .. ": clear of " .. id)
+								end
+							end
+							if y <= 90 and tall <= 80 then
+								check(band.w >= P.toastMinW, at .. ": wide enough for a toast")
+							end
+						end
+					end
+				end
+			end
+		end
+		check(TouchLayout.freeBand(Config, 1280, 684, { touch = true }, 70, 80) == nil, "no band off a phone")
+	end)
 end
