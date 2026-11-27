@@ -1957,9 +1957,12 @@ end
 
 -- A square site's set piece (lore step 11, chain 2): its solid boxes in one model, each breakable piece its
 -- own target
-local function buildSet(id: string, square: any)
+local function buildSet(id: string, square: any, field: boolean?)
 	local set = SideQuestSets.build(id)
-	local origin = Vector3.new(square.x, gy() + 0.9, square.z) -- on the square's paving
+	-- on the square's paving, or on a farm field's soil (a field set, 2026-11-27)
+	local origin = if field
+		then Vector3.new(square.x, square.top, square.z)
+		else Vector3.new(square.x, gy() + 0.9, square.z)
 	local m = SiteKit.model("Set_" .. id)
 	local drawn = SetPieceMeshes.drawn(set.art)
 	for _, b in set.boxes do
@@ -1982,6 +1985,13 @@ local function placeSites(): { [string]: { number } }
 			if st.square then
 				if st.set then
 					buildSet(st.set, b)
+				end
+			elseif st.set and st.farm == "field" then
+				-- a Farmland field set (2026-11-27): the set on the bare soil, the site sign at its front edge
+				buildSet(st.set, b, true)
+				if st.sign ~= false then
+					local fz = SideQuestSets.FIELD_SIGN_Z
+					siteSign(st.name, { x = b.x - 12, y = b.top, z = b.z + fz, fx = 0, fz = 1 })
 				end
 			elseif st.sign ~= false then
 				siteSign(st.name, door)

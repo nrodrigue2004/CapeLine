@@ -660,13 +660,15 @@ local function buildOutskirts(world: any, folder: Folder)
 		CityBuilder.builtParts += #lm.boxes
 	end
 	local perFrame = Config.World.buildPerFrame
+	-- the crop fields under a side quest's field set stand bare (SideQuestSites.setFields)
+	local setFields = SideQuestSites.setFields(Config, world)
 	for i, plan in world.tilePlans do
 		local m = Instance.new("Model")
 		m.Name = string.format("Tile_%d_%d", plan.tx, plan.tz)
 		m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 		local made = 0
 		for _, b in plan.boxes do
-			if not skipPlain(b) then
+			if not skipPlain(b) and not (b.kind == "crop" and SideQuestSites.onSetField(setFields, b)) then
 				local parent: Instance = m
 				if b.bid then
 					-- a wreckable outskirts building (2026-11-19): its own model inside the tile, like the hub's

@@ -1761,6 +1761,15 @@ function SideQuestPlan.validate(Config: any): { string }
 			if st.sign ~= nil and type(st.sign) ~= "boolean" then
 				table.insert(bad, w .. ": sign")
 			end
+			if st.set ~= nil then
+				-- a Farmland field set (2026-11-27): only on a crop field, and a known field set
+				local SideQuestSets = if script
+					then require((script :: any).Parent.SideQuestSets)
+					else (require :: any)("./SideQuestSets")
+				if st.farm ~= "field" or not SideQuestSets.FIELDS[st.set] then
+					table.insert(bad, w .. ": field set " .. tostring(st.set))
+				end
+			end
 		elseif st.square ~= nil then
 			-- lore step 11, chain 2: a site in one of Downtown's open squares, with its set piece
 			local found = nil

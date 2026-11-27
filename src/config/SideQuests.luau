@@ -735,6 +735,7 @@ return {
 			name = "THE COUNTY FAIR",
 			district = "Farmland",
 			farm = "field",
+			set = "fair", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { -300, -1800 }, -- north of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle" },
@@ -937,6 +938,7 @@ return {
 			name = "HAZEL'S SHEEP FOLD",
 			district = "Farmland",
 			farm = "field",
+			set = "fold", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { -1300, 1300 }, -- south-west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
@@ -968,6 +970,7 @@ return {
 			name = "THE FROZEN POND RINK",
 			district = "Farmland",
 			farm = "field",
+			set = "rink", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { 1300, -1300 }, -- north-east of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
@@ -1003,6 +1006,7 @@ return {
 			name = "DAISY'S PONY PADDOCK",
 			district = "Farmland",
 			farm = "field",
+			set = "paddock", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { -1300, -1300 }, -- north-west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {

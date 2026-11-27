@@ -495,6 +495,31 @@ function SideQuestSites.warm(Config: any, world: any)
 	end
 end
 
+-- The crop fields that carry a side quest's field set (SideQuestSets.FIELDS, 2026-11-27): { x0, x1, z0, z1 }
+-- each, so CityBuilder leaves their crop rows out and the set stands on bare soil
+function SideQuestSites.setFields(Config: any, world: any): { { number } }
+	local out = {}
+	for id, st in Config.SideQuests.sites do
+		if st.farm == "field" and st.set ~= nil then
+			local b = SideQuestSites.place(Config, world, id)
+			if b then
+				table.insert(out, { b.x - b.sx / 2, b.x + b.sx / 2, b.z - b.sz / 2, b.z + b.sz / 2 })
+			end
+		end
+	end
+	return out
+end
+
+-- Is this box's middle on one of those fields?
+function SideQuestSites.onSetField(rects: { { number } }, b: any): boolean
+	for _, r in rects do
+		if b.cx > r[1] and b.cx < r[2] and b.cz > r[3] and b.cz < r[4] then
+			return true
+		end
+	end
+	return false
+end
+
 -- The search behind SideQuestSites.outskirts (no cache)
 function SideQuestSites.pickOutskirts(Config: any, world: any, id: string, st: any): any?
 	local w = Config.World
