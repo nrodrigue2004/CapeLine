@@ -2193,3 +2193,85 @@ Left as found: Config.Stealth.noise.landing (35) and sneak.hush are never used: 
 Older tests updated on purpose: Stealth's peripheral check now stands beside the robot (straight behind is the back arc, unseen; #1), and pass 12 #8 reads the gadget's aim kept as `lastAim` before it is sent (#15).
 
 For Lane B: a refused takedown (StealthEvent k "refused", why aware, boss, far, front, busy, gone) shows nothing on any device: a short tag on the prompt ("IT SEES YOU", "TOO FAR") would say why. The stealth meter's text could name the grace ("IT'S LOOKING..." while a robot's "?" is up).
+
+## Thirty-sixth pass (2026-11-26)
+
+Why: nate, "missions glitchy". Pass 29 did the gates between missions; this pass is inside them, played as a hero would
+on a phone: MissionService, the 7 pockets (PocketLayout), StoryPlan's steps, the fights, markers, fail and retry,
+checkpoints, Downed, Give Up, leaving and dropping mid-run, squads (late, leaving, mixed sides, different progress),
+the trips in and out, timers, soft-locks, robots out of reach, rewards once, and pacing. No new feature, no save change
+(ProfileSchema untouched). New: a small pure sim of every story mission's steps in `tests/polish_pass36_test.luau` (#0;
+`MISSION_REPORT=1` prints the table, `=2` every step): missions 2 to 18 on the real data (Config.Story's steps and
+branches, PocketLayout's points, StoryPlan's stages and beat lengths, Formulas' robot health) at pass 8's pace (a run of
+Config.Move.run with a third more for walls, a level's Zap Bolt x1.5, a choice card read in 4 s), for a solo Vigil, a
+solo Syndicate, a squad of 3 and a mixed pair. Each step's time and its dead time: a walk with nothing to fight, a
+letterbox past the member's own last line, a side waiting on the other. On-map sites are measured on the pocket's
+points (MapSites lays them out under a yaw and a 0.95-1 scale). Fights in the model are quicker than a real new hero's
+(pass 8: real play about 2x); the walks and the waits are what it measures. Studio checks 3250-3264.
+
+Per mission, before > after (solo Vigil unless named; seconds; "back" is the walk from where a solo hero respawns to
+the fight they died in, the worst of the mission; "far" the hold waves that came down more than 80 studs from where the
+party was holding, out of every robot's sight):
+
+| # | Mission | Solo total | Solo dead (longest) | Letterbox tails | Back after a wipe | Villain total, dead | Squad of 3 | Mixed pair, its wait | Far waves |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | Safehouse | 117 > 112 | 23 > 17 (12 > 10) | 3.1 > 0 | 14 > 7 | 144 > 142, 17 > 15 | 116 > 111 | 146 > 143, 25 | 0 |
+| 3 | Framed | 170 > 170 | 22 > 22 (14) | 0.2 > 0 | 14 > 7 | 178 > 177, 21 > 20 | 136 | 189, 25 | 2 > 0 of 4 |
+| 4 | The Copy | 117 > 116 | 21 > 20 (14) | 0.9 > 0 | 16 > 6 | 146, 45 | 117 > 116 | 117, 0 | - |
+| 5 | The Signal | 147 > 145 | 24 > 21 (15) | 2.2 > 0 | 24 > 3 | 146 > 145, 20 | 138 > 136 | 140, 1 | 0 of 4 |
+| 6 | Live | 221 > 220 | 31 > 30 (21) | 0.6 > 0 | 13 > 12 | 262, 55 > 54 | 176 > 175 | 234, 25 | 2 > 0 of 4 |
+| 7 | Most Wanted | 169 | 13 (6) | 0 | 20 > 5 | 137, 20 > 19 | 115 | 172, 47 | - |
+| 8 | The Line | 178 > 170 | 19 > 17 (11) | 1.3 > 0 | 18 > 2 | 163 > 161, 9 | 172 > 164 | 176 > 174, 18 > 22 | - |
+| 9 | The Archive | 197 | 30 (19) | 0 | 19 > 10 | 192 > 194, 28 > 31 | 190 | 200, 19 > 20 | 0 of 4 |
+| 10 | The Old Grounds | 184 > 180 | 26 > 23 (11) | 1.8 > 0 | 12 > 11 | 195 > 194, 56 > 55 | 176 > 173 | 183 > 181, 11 > 9 | 0 of 3 |
+| 11 | Confession | 199 > 197 | 21 > 20 (12) | 1.5 > 0 | 12 > 7 | 152 > 135, 64 > 47 | 148 > 147 | 199, 52 > 55 | 0 of 3 |
+| 12 | Stolen Light | 168 > 167 | 16 > 15 (8) | 0.7 > 0 | 12 > 8 | 157 > 156, 30 > 29 | 127 | 194 > 186, 56 > 49 | - |
+| 13 | Taken | 182 > 181 | 24 > 23 (17) | 1.0 > 0 | 19 > 17 | 168 > 156, 15 | 146 > 145 | 177, 21 > 24 | 0 of 3 |
+| 14 | Uneasy Truce | 141 | 24 (13) | 0 | 19 > 13 | 150 > 147, 41 > 38 | 139 | 161, 22 | - |
+| 15 | Guardian Protocol | 183 > 178 | 12 (11) | 0 | 18 > 11 | 183 > 177, 13 > 12 | 181 > 176 | 182 > 177, 4 | 0 of 12 |
+| 16 | Hero Hall | 235 > 223 | 49 > 37 (25 > 13) | 0.3 > 0 | 18 > 12 | 221 > 220, 38 > 37 | 180 > 168 | 219 > 207, 33 > 21 | - |
+| 17 | The Core | 200 > 199 | 4 > 3 (3) | 0.5 > 0 | 11 > 8 | 171, 3 > 2 | 180 | 199 > 198, 31 | 0 of 8 |
+| 18 | Become One | 181 | 10 (10) | 0.1 > 0 | 11 > 10 | 185 > 183, 12 > 11 | 138 | 175 > 173, 3 > 1 | - |
+
+Summed over the 17: letterbox tails 14 > 0 s (solo Vigil), the worst walk back after a solo wipe about 270 > 150 s (each
+after the 15 s of Downed and respawn; The Signal's 24 s was a re-climb of Crane Tower), far hold waves 4 > 0. A few rows
+moved the other way by a second or three: the find marker's near end finishes some searches farther from the next step
+(The Archive's drives, The Line's), and the mixed pair's wait grew where one side's step got shorter than the other's.
+Three times the model's length of every mission is still inside its abandon timer (twice its minutes plus 5; checked).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | A camera beat ran for the longest lines of every side and pick (StoryPlan.sceneSeconds): a solo hero's letterbox sat empty up to 2.4 s after their last line (Safehouse's offer), 0.1-3.1 s a mission | The beat runs until the lines of the members watching are read, each by their own side and saved picks as their device times them (`present`; nobody named: as before); never under the camera's own seconds | #0 #1 |
+| 2 | A hold step's waves went round its rings in list order whatever the party did: Framed's and Live's rings stand 75-260 studs apart, so waves landed at a ring already held or not reached, past every robot's sight (70-90), filling the run's robot cap | The ring still to hold nearest the party (MissionRules.holdWave); none held or nobody placed: the list's turn | #0 #2 |
+| 3 | An unanswered choice card held a squad 150 s before SKIP AHEAD let a squadmate take it | `Config.Story.failsafe.stallBy.choice` 45 (MissionRules.stalled reads a kind's own wait; NATE TO TUNE) | #3 |
+| 4 | A solo hero (or a wiped squad) came back at the pocket's spawn: 150-300 studs from every boss and fake, Crane Tower's Warden 180 studs up (a climb with no Flight), 10-24 s of walking after the 15 s of Downed and respawn | Each stage's checkpoint per side, where its first standing member is as the stage begins, on the floor under them (MissionRules.checkOk: not Downed, mid-trip, fallen or 30+ studs up); nobody standing: there (MissionRules.respawnAt); pass 9's beside-a-standing-member first; a task force's next leg forgets the old pocket's | #0 #4 (walker: The Signal's tower top) |
+| 5 | The fake, boss or twins a camera beat holds for a later step were made at the party's size as the beat began; a member leaving during it left the step's robot at the old size (a squad of 3 down to 1 fought Radiant at 2.2x a solo's health) | rescale sizes the held actors too | #5 (walker: Framed) |
+| 6 | rescale scaled the step's evil twins with the party (they are one hero's own copy at their health): a member leaving mid-twin weakened the others' twins | Twins are never party-scaled | #6 |
+| 7 | A member who left during the scan beat left their held copy standing frozen through the whole twin fight | releaseMember drops the leaver's held twin | #7 (walker: The Copy) |
+| 8 | A squadmate near the leader who was in a fight (or Downed, mid-trip) was dropped from the party with no word: the leader vanished on them | SquadService.partyOf keeps them, MissionService.enter leaves them out and tells them why (missionRefused combat or busy, MissionRules.leftOut) | #8 |
+| 9 | The cracked fake held for its Film or Rip out step kept half its health and took every hit: a hero still swinging could kill it, and the camera beat after had nothing to look at | Untouchable while kept | #9 |
+| 10 | A find or carry step's waves aimed at the run leader's goal: in a mixed pair the other side's waves came down at the leader's drop pad while the leader carried someone | That side's own member (its chooser, else its first) | #10 |
+| 11 | A find step's marker always led to the list's first spot left: Hero Hall's party at the last gate was sent to the first core and back down (380 studs, a 25 s quiet walk) | The spots left are walked from the nearer end of the list (MissionRules.findNext), so pass 8's walking order holds from its own start | #0 #11 |
+| 12 | A reach step ends when one member gets there: a squadmate with no Flight was left at the foot of Crane Tower for the camera beat, the hold and the Warden, all sized for the whole party (and behind on the Safehouse gauntlet) | The rest of the side comes up beside the point under the fade when more than 60 studs off or 20 under it (`Config.Story.regroup`, MissionRules.leftBehind; NATE TO TUNE) | #12 (walker: The Signal) |
+
+Checked and fine (no change): every step kind ends (a full server waits, a switched-off robot moves the story on, an
+empty layout list moves on; passes 5, 8, 9, 15, 16); stage to stage has no server gap (the next stage starts the tick
+the last one ends; the kept-choice 1.5 s and the War-Frame's 3 s topple are the only waits); rewards are paid once
+(finishRun is guarded, a task force pays each leg and fires Cleared once, Heroic marks once); leaving, dropping, the
+leader going (passLead) and the fade-in drop (passes 5, 15, 16); a Downed member stands up for a beat, a talk or a
+choice and goes home standing; robots out of reach come back (the failsafe: high, under the floor, 260 away) and the
+leash never pulls a boss; the abandon timer (twice the minutes plus 5) is never near a real run; the War-Frame stands
+still (speed 0), so its marker at the arena's point is right.
+
+Not changed, for nate: a mixed pair waits 0-56 s a mission (sum) for the other side (the carries, finds and talks are
+each side's own; letting a finished side help search or carry would cut most of it); Live opens with a 21 s quiet
+walk from the spawn to backstage (320 studs), and the longest other quiet walks are the Syndicate's (Confession's
+search 31 s, the Old Grounds' break 29, Stolen Light's fight 21, Uneasy Truce's search 23): moving story points is a
+layout call; a solo hero Downed in a pocket waits the whole 10 s with nobody to revive (Give Up is there); a story run
+has no late join (a squadmate who arrives after the trip in cannot follow; task forces can rejoin); `CHECK_DROP` 30 in
+MissionService (how high over the floor a member may be and still set the checkpoint).
+
+For Lane B: the Defeated screen's safehouse picker still shows in a pocket, and the pick does nothing there (the run's
+checkpoint wins); a squadmate left out gets the plain "Not during a fight" or "Finish what you are doing first" (a line
+naming the squad's mission would read better); the stall toast ("Stuck? Tap SKIP AHEAD") reads odd while your own
+choice card is up after 45 s; the regroup fade on a reach step has no line ("Brought up to your squad").

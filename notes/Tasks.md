@@ -4577,3 +4577,23 @@ Polish pass 35 (2026-11-26, stealth and gadgets end to end: the "?" before the "
 - [ ] 3211. Downed, stunned (a robot's stun), on a fast-travel flight and carrying a citizen: the GADGET button does nothing (no hook, smoke, drone or decoy, no cooldown spent).
 - [ ] 3212. Two players 400 studs apart: one throws a Smoke Bomb, the other sees nothing; at 100 studs it is seen. A hero in a private mission run's phase: an outsider standing at the same spot never sees that run's smoke, drone or decoy.
 - [ ] 3213. Grappling Hook: a line shoots from your right hand to the hooked point and holds through the pull (others see it too); aim at the open sky: the line shoots out to its reach and winds back, no cooldown spent.
+
+## Polish pass 36
+
+Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; notes/Polish Pass.md "Thirty-sixth pass"). These check it in Studio:
+
+- [ ] 3250. Play Safehouse solo as the Vigil: each camera beat ends a moment after its last subtitle (no letterbox sitting empty for 2 to 3 s); as a mixed pair the beat waits for the longer side's lines.
+- [ ] 3251. Framed's bridge rings and Live's three camera rings: each wave of robots comes down round the ring you are holding or walking to, never at a ring far across the plaza you already held.
+- [ ] 3252. A squad of 2 at a choice card: the chooser leaves the card alone; after 45 s the other sees SKIP AHEAD, presses it and gets the card; solo, the card still waits and SKIP AHEAD after 45 s asks again.
+- [ ] 3253. The Signal solo: climb Crane Tower, get Downed and defeated by the Warden: you come back on the tower top, not at its foot; the same for Most Wanted's boss, Taken's boss and Hero Hall's gatekeepers (back where that fight's stage began).
+- [ ] 3254. A squad wipe in a boss fight: everyone comes back at the stage's checkpoint, the boss keeps its health; with one member still standing a defeated member comes back beside them (as before).
+- [ ] 3255. A task force: get defeated in leg 2: you come back in leg 2's pocket, never at a spot from leg 1.
+- [ ] 3256. Framed with 2 heroes: one leaves during the bridge camera beat; Radiant's fight then takes about one hero's time, not two.
+- [ ] 3257. The Copy with 2 heroes: one leaves during the scan beat; no frozen copy of them stands through the twin fight, and the stayer's own twin fights as usual.
+- [ ] 3258. Start a story mission while a squadmate 50 studs away is fighting a robot: they get "Not during a fight" and stay; one who is Downed gets "Finish what you are doing first".
+- [ ] 3259. Crack Radiant's face in Framed and keep hitting it through the Film step: it takes no damage, stays standing and the camera beat after looks at it.
+- [ ] 3260. A mixed pair in Most Wanted: the Syndicate side's waves (if any) and the Vigil's carry waves come down by their own side's goal.
+- [ ] 3261. Hero Hall after the last gatekeeper: the marker leads to the core at the gate you are standing by first, then back along the gates (not to the first gate and back).
+- [ ] 3262. The Signal with 2 heroes, one without Flight: the flier reaches the tower top; the other fades in beside them on the roof for the camera beat, the hold and the Warden.
+- [ ] 3263. The Safehouse gauntlet with 2 heroes: one runs ahead to its end; the other is brought up beside them (and one already within 60 studs is left where they are).
+- [ ] 3264. Phone: every check in 3250-3263 works with the touch buttons only (SKIP AHEAD, the choice card, LEAVE), and the regroup fade never leaves the camera stuck.

@@ -590,6 +590,9 @@ local function cleanTrack(run: Run, track: Track, keepFake: boolean?)
 		local e = EnemyService.get(fake)
 		e.scripted = true -- the cracked fake stands and stares
 		e.dmgMult = 0
+		-- (polish pass 36) and nobody can finish it off: it kept half its health and took every hit, so a hero still
+		-- swinging through the Film or Rip out step killed it, and the camera beat after it had nothing to look at
+		e.untouchable = true
 		-- (missions QA 2026-11-23, nate's Radiant soft-lock: a flyer cracked in the air stayed there, scripted and
 		-- still, and the Film / Rip out prompt went up at it, out of reach of a hero without Flight): it drops to
 		-- the floor under it
@@ -616,6 +619,7 @@ local function cleanStage(run: Run)
 end
 
 local finishRun: (Run, boolean) -> ()
+local travelTo: (Run, Player, CFrame, (() -> ())?) -> () -- travel, below (the fade, then the move)
 local startStage: (Run) -> ()
 local nextLeg: (Run) -> ()
 -- Act 3's scripted boss helpers (below, by scriptTick)
@@ -1189,6 +1193,15 @@ local function startScene(run: Run, track: Track, st: any)
 	if run.m.custom then
 		return
 	end
+	-- (polish pass 36) the beat runs until the lines of the members watching it are read (each one's side and own
+	-- picks, as their device times them): the longest of every side and pick held a solo hero's letterbox up to 2.4 s
+	-- past their last line
+	local present = {}
+	for _, p in membersOf(run, track.key) do
+		local story = StoryService.story(p)
+		table.insert(present, { run.sides[p] or "hero", story and story.choices })
+	end
+	track.need = StoryPlan.sceneSeconds(Config, st, present)
 	local face = partyAt(run)
 	sceneActors(run, track, face)
 	sceneBodies(run, track, st, face)
@@ -1369,11 +1382,52 @@ local function startStep(run: Run, track: Track)
 	-- "choice" waits in tickTrack(): the prompt goes up once the step starts; "scene" runs on the clock
 end
 
+-- (polish pass 36) the stage's checkpoint for each side: where its first standing member is as the stage begins, set on
+-- the floor under them (MissionRules.checkOk). A hero of that side defeated with nobody of the party left standing
+-- comes back here (spawnOverride), not at the pocket's spawn 150 to 300 studs from the fight. A side with nobody
+-- standing keeps its last checkpoint.
+local CHECK_DROP = 30 -- a member more than this over the floor under them (a flight, a fall) sets no checkpoint
+local function checkpoint(run: Run)
+	local l = run.layout :: any
+	local r: any = run
+	r.checks = r.checks or {}
+	local now = os.clock()
+	for _, side in { "hero", "villain" } do
+		for _, p in membersOf(run, side) do
+			local h = run.heroes[p]
+			local pos = h and HeroService.position(h)
+			if pos then
+				local trip = (h.traveling == true)
+					or BeaconService.traveling(h)
+					or now < ((r.arrive and r.arrive[p]) or 0)
+				local lost = if l.onMap
+					then Travel.fellOut(Config.World, pos.Y)
+					else pos.Y < (l.floorY or P.y) - S.failsafe.lost
+				local floor = EnemyService.heightAt(pos.X, pos.Z, pos.Y + 3)
+				if
+					MissionRules.checkOk(
+						h.alive == true and not h.downed,
+						trip,
+						pos.Y,
+						floor,
+						CHECK_DROP,
+						lost
+					)
+				then
+					r.checks[side] = { pos.X, floor + 3, pos.Z }
+					break
+				end
+			end
+		end
+	end
+end
+
 -- The next stage: one shared track, or one per side present with that side's step
 startStage = function(run: Run)
 	if run.panel then
 		return -- H4: the panel between legs is up; its own timer starts the next leg (paid once)
 	end
+	checkpoint(run)
 	cleanStage(run)
 	run.tracks = {}
 	if run.stage > run.stages then
@@ -1571,7 +1625,24 @@ local function holdStep(run: Run, track: Track, st: any, dt: number, now: number
 	if waves and now >= track.waveAt then
 		track.wave += 1
 		local w = waves[(track.wave - 1) % #waves + 1]
-		local p = track.points[(track.wave - 1) % math.max(1, #track.points) + 1] or run.layout.points.spawn
+		-- (polish pass 36) at the ring still to hold nearest the party (MissionRules.holdWave), not the list's turn
+		local sum, n = Vector3.zero, 0
+		for _, h in heroesOf(run, track.key) do
+			local hp = h.alive and HeroService.position(h)
+			if hp then
+				sum += hp
+				n += 1
+			end
+		end
+		local mid = if n > 0 then sum / n else nil
+		local at = MissionRules.holdWave(
+			track.points,
+			track.held,
+			st.seconds,
+			if mid then { mid.X, mid.Y, mid.Z } else nil,
+			track.wave
+		)
+		local p = track.points[at] or run.layout.points.spawn
 		squad(run, track, w[1], w[2], v3(p), 26, true)
 		track.waveAt = now + (st.waveGap or run.m.waveGap or 14)
 	end
@@ -1968,6 +2039,21 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 				track.have = 1
 			end
 		end
+		if track.have >= track.need and t then
+			-- (polish pass 36) the rest of the side comes up beside the point (MissionRules.leftBehind)
+			for i, p in membersOf(run, track.key) do
+				local h = run.heroes[p]
+				local pos = h and h.alive and not h.traveling and HeroService.position(h)
+				if pos and p.Parent and MissionRules.leftBehind(S.regroup, { pos.X, pos.Y, pos.Z }, t) then
+					local x, z = t[1] + ((i - 1) % 3 - 1) * 4, t[3] + 4
+					local y = EnemyService.heightAt(x, z, t[2] + 3)
+					if math.abs(y - t[2]) > 6 then
+						x, z, y = t[1], t[3], t[2]
+					end
+					travelTo(run, p, CFrame.new(x, y + 3, z))
+				end
+			end
+		end
 	elseif k == "choice" then
 		tickChoice(run, track, st)
 	elseif k == "warframe" then
@@ -1976,7 +2062,10 @@ local function tickTrack(run: Run, track: Track, dt: number, now: number)
 		-- robots keep coming while the party searches or carries (at a spot still to do, else the spawn)
 		track.wave += 1
 		local w = st.waves[(track.wave - 1) % #st.waves + 1]
-		local at = stepTarget(run, track, run.player) or run.layout.points.spawn
+		-- (polish pass 36) this side's own goal: read for the run's leader, a mixed party's waves for the other side's
+		-- carry came down at the leader's own drop pad while the leader carried someone
+		local by = if isMember(run, track, track.lead) then track.lead else membersOf(run, track.key)[1]
+		local at = stepTarget(run, track, by or run.player) or run.layout.points.spawn
 		if at then
 			squad(run, track, w[1], w[2], v3(at), 30, true)
 		end
@@ -2277,11 +2366,18 @@ stepTarget = function(run: Run, track: Track, player: Player): { number }?
 	elseif k == "talk" then
 		return l.points[st.at or "spawn"]
 	elseif k == "find" and track.prompts then
+		-- (polish pass 36) the spots still to search walked from the nearer end of the list (MissionRules.findNext; each
+		-- spot plays its own line, so either way reads right): the list's first alone sent Hero Hall's party from the
+		-- last gate back to the first core and down again
+		local left = {}
 		for i, e in track.prompts :: any do
 			if track.found and not (track.found :: any)[i] then
-				return e.at
+				table.insert(left, e.at)
 			end
 		end
+		local hero = run.heroes[player]
+		local from = hero and HeroService.position(hero)
+		return MissionRules.findNext(left, from and { from.X, from.Y, from.Z })
 	elseif k == "carry" then
 		local hero = run.heroes[player]
 		if hero and SiteKit.carrying(hero) then
@@ -2459,6 +2555,7 @@ local function travel(run: Run, player: Player, cf: CFrame, after: (() -> ())?)
 		end
 	end)
 end
+travelTo = travel -- (polish pass 36: the reach step's regroup, above)
 
 -- (polish pass 5) robots' health follows the party's size: a squad of four that lost two to a disconnect (or a
 -- LEAVE) used to fight the rest of the run, boss included, at four heroes' health (2.8x a solo's), close to a soft
@@ -2474,12 +2571,41 @@ local function rescale(run: Run)
 	local k = MissionRules.partyScale(Config.Sidekick.partyHp, was, n)
 	run.hpN = n
 	run.partyHp = SidekickRules.partyHp(Config.Sidekick, n) * run.foeHp
+	local function scale(id: number)
+		local e = EnemyService.get(id)
+		if e and e.alive and e.maxHealth then
+			e.maxHealth *= k
+			e.health = math.min(e.maxHealth, e.health * k)
+		end
+	end
+	-- (polish pass 36) and the fake, boss or twins a camera beat holds for a later step (scene actors): they were made
+	-- at the party's size as the beat began, so a member leaving during it left the step's robot at the old size's
+	-- health (a squad of three down to one fought Radiant at 2.2x a solo's health)
+	-- an evil twin is one hero's own copy at their health, never the party's (it was scaled down with the party too)
+	local seen: { [number]: boolean } = {}
+	for _, t in run.tracks do
+		for _, id in t.twinOf do
+			seen[id] = true
+		end
+	end
+	for _, a in run.actors do
+		for _, id in a.twins do
+			seen[id] = true
+		end
+	end
+	for _, a in run.actors do
+		for _, id in a.ids do
+			if not seen[id] then
+				seen[id] = true
+				scale(id)
+			end
+		end
+	end
 	for _, t in run.tracks do
 		for id in t.enemies do
-			local e = EnemyService.get(id)
-			if e and e.alive and e.maxHealth then
-				e.maxHealth *= k
-				e.health = math.min(e.maxHealth, e.health * k)
+			if not seen[id] then
+				seen[id] = true
+				scale(id)
 			end
 		end
 		local wf = t.wf
@@ -2517,6 +2643,22 @@ local function releaseMember(run: Run, player: Player)
 			tr.need = math.max(1, tr.need - 1)
 			if next(tr.enemies) == nil then
 				tr.have = math.max(tr.have, tr.need) -- no twin left standing: the step is won
+			end
+		end
+	end
+	-- (polish pass 36) and the copy of them a camera beat holds for the twin step to come: it stood frozen through
+	-- the whole fight, a still copy of someone gone
+	for st, a in run.actors do
+		local id = a.twins[player]
+		if id then
+			a.twins[player] = nil
+			local at = table.find(a.ids, id)
+			if at then
+				table.remove(a.ids, at)
+			end
+			EnemyService.remove(id)
+			if #a.ids == 0 then
+				run.actors[st] = nil
 			end
 		end
 	end
@@ -2938,7 +3080,8 @@ nextLeg = function(run: Run)
 		run.model:Destroy()
 		EnemyService.usePocket(run.pocket, nil)
 		EnemyService.useSite(run.pocket, nil)
-		run.layout, run.model = buildPocket(run.pocket, leg.layout, run.phase)
+		run.layout, run.model = buildPocket(run.pocket, leg.layout, run.phase);
+		(run :: any).checks = nil -- (polish pass 36) the last leg's checkpoints were in the old pocket
 		if not (run.layout :: any).onMap then
 			EnemyService.usePocket(run.pocket, run.layout)
 		end
@@ -3145,6 +3288,18 @@ function MissionService.enter(player: Player, num: number, heroic: boolean?): (b
 			heroes[mate] = h
 			entries[mate] = r.CFrame + Vector3.new(0, 2, 0)
 			sides[mate] = StoryService.side(mate)
+		elseif h and mate.Parent then
+			-- (polish pass 36) a squadmate near the leader who cannot come (mid-fight, Downed, mid-trip, already in a
+			-- scene, the party full) is told why: the leader just vanished on them before
+			Net.fire("Toast", mate, {
+				id = "missionRefused",
+				reason = MissionRules.leftOut(
+					h,
+					runs[mate] ~= nil,
+					HeroService.inCombat(h),
+					BeaconService.traveling(h)
+				),
+			})
 		end
 	end
 	begin(player, members, heroes, entries, sides, pocket, m, num, nil, heroic)
@@ -3363,7 +3518,12 @@ function MissionService.init()
 					return CFrame.new(pos + Vector3.new(4, 3, 0))
 				end
 			end
-			return CFrame.new(v3(run.layout.points.spawn, 3))
+			-- (polish pass 36) nobody standing (solo, or a wipe): the stage's checkpoint for their side, not the spawn
+			local checks = (run :: any).checks
+			local side = run.sides[hero.player] or "hero"
+			local sp = run.layout.points.spawn
+			local at = MissionRules.respawnAt(checks and checks[side], { sp[1], sp[2] + 3, sp[3] })
+			return CFrame.new(Vector3.new(at[1], at[2], at[3]))
 		end
 		return if previous then previous(hero) else nil
 	end

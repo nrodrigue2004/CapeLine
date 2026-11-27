@@ -50,6 +50,15 @@ function MissionRules.canJoin(hero: any, inRun: boolean, inCombat: boolean, trip
 		and not trip
 end
 
+-- (polish pass 36) Why a squadmate near the leader was left out of a story mission (Toasts' missionRefused reasons):
+-- "combat" mid-fight, else "busy" (Downed, mid-trip, in another run or scene, the party full)
+function MissionRules.leftOut(hero: any, inRun: boolean, inCombat: boolean, trip: boolean): string
+	if inCombat and hero and hero.alive == true and not hero.downed and not inRun and not trip then
+		return "combat"
+	end
+	return "busy"
+end
+
 -- The levels of the members still in the run (levels keeps a member who left, for a rejoin's pay)
 function MissionRules.partyLevels(members: { any }, levels: { [any]: number }): { number }
 	local out = {}
@@ -303,12 +312,15 @@ function MissionRules.outOfReach(F: any, above: number, far: number, canFly: boo
 	return (not canFly and above > F.high) or above < -F.below or far > F.far
 end
 
--- Does a step offer SKIP AHEAD? kind: its step kind; quietFor: seconds since its last progress
+-- Does a step offer SKIP AHEAD? kind: its step kind; quietFor: seconds since its last progress. (polish pass 36) a
+-- kind's own wait (F.stallBy[kind]) before the step's: a choice card nobody answered held a squad 150 s before a
+-- squadmate could take it (SKIP AHEAD hands the card to whoever presses it)
 function MissionRules.stalled(F: any, kind: string?, quietFor: number): boolean
 	if kind == nil or F.noSkip[kind] then
 		return false
 	end
-	return quietFor >= F.stall
+	local by = F.stallBy and F.stallBy[kind]
+	return quietFor >= (by or F.stall)
 end
 
 -- (polish pass 8) The spot of `list` ({x, y, z} each) nearest `from` (flat distance): the next marker of a step that may be done in any order (hold rings, break targets,
@@ -325,6 +337,80 @@ function MissionRules.nearest(list: { { number } }, from: { number }?): { number
 		end
 	end
 	return best
+end
+
+-- (polish pass 36) Which ring of a hold step a wave comes down at: the ring still to hold nearest the party (`from`,
+-- the members' middle { x, y, z }), so the robots land where the party is defending. Before, the waves went round the
+-- rings in list order whatever the party did: Live's three rings stand 190 and 260 studs apart, so most waves landed
+-- at a ring already held or not yet reached, past every robot's sight (70 to 90 studs), and stood there filling the
+-- run's robot cap while the party held alone. No `from` or every ring held: the list's turn (wave n at ring n).
+function MissionRules.holdWave(
+	points: { { number } },
+	held: { number },
+	seconds: number,
+	from: { number }?,
+	wave: number
+): number
+	local n = math.max(1, #points)
+	local turn = (wave - 1) % n + 1
+	if not from then
+		return turn
+	end
+	local best, bestD = nil, math.huge
+	for i, p in points do
+		if (held[i] or 0) < seconds then
+			local d = (p[1] - from[1]) ^ 2 + (p[3] - from[3]) ^ 2
+			if d < bestD then
+				best, bestD = i, d
+			end
+		end
+	end
+	return best or turn
+end
+
+-- (polish pass 36) A find step's next spot (its marker): the spots still to search (`left`, in the list's walking
+-- order, pass 8) are walked from whichever end is nearer `from`. The list's first alone sent Hero Hall's party from the
+-- last gate back to the first core and down again (380 studs, 25 s of walking; from the near end 196); a party
+-- that starts where pass 8's order starts keeps that order. No `from`: the list's first. Empty: nil.
+function MissionRules.findNext(left: { { number } }, from: { number }?): { number }?
+	local a, b = left[1], left[#left]
+	if not a or not from or a == b then
+		return a
+	end
+	local da = (a[1] - from[1]) ^ 2 + (a[3] - from[3]) ^ 2
+	local db = (b[1] - from[1]) ^ 2 + (b[3] - from[3]) ^ 2
+	return if db < da then b else a
+end
+
+-- (polish pass 36) Is a member left behind when a reach step ends (one member reached the point: the tower top, the
+-- gauntlet's end)? More than R.far flat studs from the point, or more than R.below under it. Then they are brought
+-- up beside it under the fade: a squadmate with no Flight still at the foot of Crane Tower climbed 180 studs through
+-- the hold and the Warden, both sized for the whole party.
+function MissionRules.leftBehind(R: any, pos: { number }, point: { number }): boolean
+	local d = math.sqrt((pos[1] - point[1]) ^ 2 + (pos[3] - point[3]) ^ 2)
+	return d > R.far or point[2] - pos[2] > R.below
+end
+
+-- (polish pass 36) Where a story run's hero comes back after a defeat with nobody of the party left standing (a solo
+-- hero, or a wipe): the step's checkpoint (`check`: where the party stood as the stage began, on its floor), else the
+-- pocket's spawn. Before, always the spawn: 150 to 300 studs back from every boss and fake (Crane Tower's Warden 180
+-- studs up the tower), 10 to 20 s of walking (a climb with no Flight) after the 15 s of Downed and respawn.
+function MissionRules.respawnAt(check: { number }?, spawn: { number }): { number }
+	return check or spawn
+end
+
+-- (polish pass 36) Is a member's spot good for the stage's checkpoint? Standing (alive, not Downed, not on a trip),
+-- on a floor (`floor`: the floor under them, nil none) no more than `drop` studs below them, and not fallen out
+-- (`lost`: true under the pocket or out of the world)
+function MissionRules.checkOk(
+	alive: boolean,
+	trip: boolean,
+	y: number,
+	floor: number?,
+	drop: number,
+	lost: boolean
+): boolean
+	return alive and not trip and not lost and floor ~= nil and y - floor <= drop and y - floor >= -4
 end
 
 -- (polish pass 9) A chase runner's speed this tick: its own while the nearest member is within C.far studs, then

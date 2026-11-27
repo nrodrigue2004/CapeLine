@@ -3550,6 +3550,10 @@ return {
 	-- twice that (MissionRules.chaseSpeed): a phone hero on foot runs 20 a second, most runners 24, so one who only
 	-- runs now stays about 33 studs behind (in reach of a ranged power) and a sprint or a leap closes in
 	chaseLead = { far = 25, slow = 0.5 },
+	-- (polish pass 36) a reach step one member finishes brings the rest of their side up beside its point under the
+	-- fade when they are more than `far` studs from it or `below` under it (MissionRules.leftBehind): the climb up Crane
+	-- Tower left a squadmate with no Flight at its foot for the hold and the Warden. NATE TO TUNE
+	regroup = { far = 60, below = 20 },
 	-- (polish pass) a defeat step's marker goes to its nearest robot once this few are left (MissionRules.markRobot)
 	markLast = 3,
 	-- (polish pass) a mission boss's floor strikes reach this high over the floor (a leap still gets hit)
@@ -3568,6 +3572,9 @@ return {
 		far = 260,
 		after = 8,
 		stall = 150,
+		-- (polish pass 36) a kind's own wait: an unanswered choice card offers SKIP AHEAD (the card to whoever
+		-- presses it) after 45 s, not 150 (a squad stood waiting on a chooser who walked away). NATE TO TUNE
+		stallBy = { choice = 45 },
 		noSkip = { scene = true },
 		lost = 150,
 	},
