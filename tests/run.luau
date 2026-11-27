@@ -24017,7 +24017,11 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- 10 hours; Magnet Palm and Steady Beam work, contracts no gear farm, contract helpers' gear roll, no Epic or Legendary
 -- gadgets, a gadget never BETTER, a full stash keeps the piece worth more); ONLY="Polish pass 39" (LOOT_REPORT=1 prints
 -- the tables)
-(require :: any)("./polish_pass39_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass39_test")({ test = test, check = check, Config = Config });
+-- the forty-first polish pass (2026-11-27): Awakening, forms, team-up combos and supers re-checked after the balance and
+-- feel passes (a sim of the meter, supers and forms at levels 5, 15, 30 and 40 in a robot fight, the incident loop, a
+-- world boss and PvP; the meter farms); ONLY="Polish pass 41" (AWAKEN_REPORT=1 prints the tables)
+(require :: any)("./polish_pass41_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

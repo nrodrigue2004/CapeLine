@@ -2529,3 +2529,100 @@ through a stun on every screen: check the stunned pose and the beam drawing toge
 
 For Lane C: a doubled Rescue prompt reach (24 studs) on a phone may overlap the robots' tap targets in a tight
 incident; check the prompt's hold on touch (3414).
+
+## Forty-first pass (2026-11-27)
+
+Why: Awakening, forms, team-up combos and supers re-checked as one loop after the balance and feel passes that came
+after pass 17 (22 and 23 the robot curve, 24 PvP compression and the 40% hit cap, 27 robot toughness, 33 boss damage
+and telegraphs, 37 destruction, 38 Downed, 39 gear perks): how often the meter fills and whether an Awakening is still
+a treat, what a super does now, forms against their cost, combos in a squad, the meter on Downed, respawn, pockets and
+travel, the meter farms, supers in safe zones and cutscenes, and phones. No new feature, no save change (ProfileSchema
+untouched). New: a small pure sim in `tests/polish_pass41_test.luau` (#0; `AWAKEN_REPORT=1` prints the tables): every
+path's best loadout from `tests/balance_sim.luau` with no Awakening (its casts a second and the targets each cast
+reaches), the real meter rules (Awakening.gain's first target in full and the rest at half, +6 a kill, +0.5 a 1% of
+health lost), and four kinds of play at levels 5, 15, 30 and 40: a street squad of 6 (Burglar, Spark, Sneak and Brute
+Bots at the level, 80% uptime, a model: half the robots on the hero, one downs a hero in about a minute), the incident
+loop (`tests/openworld_sim.luau`'s 30 minutes: each template's robots, objects and fight seconds), a world boss with 6
+heroes (BossMath's health, a big hit of 22% of health every 15 s, a model) and a PvP duel (`tests/pvp_sim.luau`'s
+opener time x2, a model). Medians of the 28 paths. Studio checks 4000-4014.
+
+The meter (unchanged numbers; the spec's 2026-11-16 gains, "tune"):
+
+| Level | A street squad of 6 | Seconds of fighting a meter takes | Incident play between Awakenings | Boss fight (6 heroes) | Awakenings a boss fight | A 24-30 s duel |
+|---|---|---|---|---|---|---|
+| 5 | 8.3 s, 114 meter | 7 | 1.5 min (1.9 incidents) | 85 s, a meter in 22 s | 2.3 | both end full |
+| 15 | 7.1 s, 113 | 7 | 1.2 min (1.6) | 87 s, 21 s | 2.4 | both full |
+| 30 | 7.1 s, 127 | 6 | 1.2 min (1.5) | 95 s, 17 s | 3.0 | both full |
+| 40 | 6.9 s, 162 | 4 | 0.9 min (1.1) | 96 s, 12 s | 3.5 | both full |
+
+So an Awakening is a regular thing, not a rare treat: one street squad (6 kills are 36 of the 100, an area skill on 6
+robots 14 a cast) more than fills it, an incident or so a meter, 40-55% of a boss fight Awakened, and both duelists
+end every duel with a full meter (the loser's health lost alone is 50). It grows with level (more casts a second from
+Focus, slots and ranks). Supers come every 81 s at 30, 61 s at 40 (unlocked at 20), half that when cast Awakened, so
+about 2 a boss fight. This is the spec's number set; NATE TO TUNE below (a preview of a bigger meter is in the table).
+
+Supers (median of the 28, plain > Awakened):
+
+| Level | Cooldown | A solo world boss | Six heroes' boss | A street robot (the share of its health a super's hit on it takes) | PvP on a typical flagged hero: plain, Awakened before > after (#3) |
+|---|---|---|---|---|---|
+| 30 | 81 s | 4.3% > 6.7% | 0.8% > 1.2% | 562%, the squad of 6 cleared | 19% (most 41%); 27% (most 58%) > 24% (most 52%) |
+| 40 | 61 s | 3.9% > 6.1% | 0.7% > 1.1% | 533%, cleared | 18% (most 38%); 25% (most 54%) > 22% (most 48%) |
+
+No super one-shots a flagged hero, Awakened or not (each hit capped at 40%; the most a whole super takes is 52%). Two
+squadmates' Awakened supers and their combo blast on one flagged player take about half of its health (48-52%). A
+super clears any street squad 5 times over but is 4% of a solo boss (about 3 to 4 s of the hero's own damage).
+
+Forms at level 30 (seconds on / cooldown with typical Focus): the super forms Mech Suit 12/81 (15%), Siege Mode, Titan
+Form and Apex Rampage 10/81 (12%), the Chimera 8/81 (10%), twice that when cast Awakened; the skill forms Grow 15/27
+(55%), Shrink 25/27 (91%), Wild Wings 7/13 (54%), Prowler Shift 12/11 and Ramhorn Charge 10/10 (always on: Morph's
+forms are the path's way to play). The Awakening's power-up form is a look only.
+
+Combos a 10 minutes in a boss fight (each super on its cooldown, fired 0 to 4 s after it is ready / held up to 10 s for
+a partner's): a squad of 2 at 30: 0.0 / 9.3, at 40: 0.0 / 11.3; a squad of 4 at 30: 7.2 / 18.7, at 40: 10.7 / 23.2. Two
+friends who just play never see a combo (their cooldowns keep the same gap); four do, often. A family combo's blast
+(coeff 1.6-2.4 at the skill multiplier on robots) is about two thirds of a super, on top of the two supers; its pay is
+the x1.25 street-work window and the capped Renown bonus (pass 18).
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Every hit filled the meter, so the HQ dummies (that never fall), the Hall and Studio dummies, the HQ boss sim and Mirror Double copies did too: 17 s of M1 and skills at an HQ dummy a meter, 111 Awakenings an hour, the Awaken 100 badge ("Always Awake") in 54 minutes of mashing | The meter's hits and kills count only within `Abilities.awakening.fightWindow` (1.5 s) of a hit on a real foe: a robot, a boss's body, weak point or objective (`fight`), a site's object (SiteKit's targets now `objective`: the tram, a relay) or a flagged player (CombatService.fightCand and fightMeter, Awakening.fighting). The hurt gain and the perfect block's +10 are unchanged | #1 |
+| 2 | A combo paid with no foe anywhere: two friends trading supers in a safehouse or at the HQ made the hourly cap's 6 paid combos in 8 minutes (138 Renown an hour at 30, and the x1.25 window) | The combo's window and Renown bonus need a real foe within `combos.foeReach` (120 studs, High Noon's reach) of where the supers were cast (Awakening.foeNear); the blast and its look still play | #2 |
+| 3 | Awakening is halved in PvP (pvpDamage 0.10 against 0.20), but an Awakened super's own +30% (superCoeff) went through in full: x1.43 on a player | On a player (and a Mirror Double copy) an Awakened super's hit is x Awakening.pvpSuper (1.15 / 1.30), so its boost is PvP's half too: x1.27; a field super's ticks keep the mark (CastPlan.tickEff). Median Awakened super 27% > 24% of a flagged hero at 30, the most 58% > 52% | #3 |
+| 4 | A skill's form replaced a running super's form: Grow or Shrink in a Titan Form, Wild Wings, Prowler Shift or Ramhorn Charge in the Chimera ended the super's body at once (the Chimera's 8 s kept 2.8 s on average with Morph's form skills on their cooldowns, the Titan Form's 10 s 6.9 s) | ShiftRules.keepsForm: while a super's form runs, a skill's form leaves it on (the skill's hit, leap, charge and buffs still happen; the shift counts for Adapt) | #4 |
+
+Older tests changed on purpose: none (`tests/pvp_sim.luau`'s PvP view now carries the Awakened super's PvP share,
+pass 24's tables only read it lower).
+
+Checked and kept: the meter on Downed (pass 17: the Awakening ends, the meter stays spent; nothing fills while Downed),
+a respawn (the meter's charge is kept, the form comes back on the new body), a slot switch (empties it), leaving a
+mission pocket or the HQ (kept; a server move ends channels, never the Awakening), a fast-travel flight (no Awaken on
+it; one already running loses up to its 3 s), the creator (no Awaken); allies (no hit on a squadmate or an unflagged
+hero lands, so nothing fills; heals fill nothing, as before); PvP friends (a real duel fills both meters like any
+fight; pass 24's pay caps stop that farm's pay); supers in safe zones (they hit nothing there and cost their
+cooldown; PvP's safehouse hold is pass 24's); supers and Awaken under a mission camera beat (refused on the device,
+passes 15 to 17); the Awakened super's wider ring (pass 17); combos only between allies in one phase (17, 18); a combo
+blast on a flagged player counts as a super and its hit is capped like any; super cooldowns and the Awakened halving.
+
+NATE TO TUNE: (a) how often Awakening comes. The gains are the spec's (2026-11-16, "tune"); against today's robots one
+squad fills it and a boss fight is 40-55% Awakened. A bigger meter with the same gains, from the sim (incident play
+between Awakenings / Awakenings a 6-hero boss fight / street squads a meter, at 15 and 40): max 100 today 1.2 and 0.9
+min / 2.4 and 3.5 / 0.9 and 0.6; max 200: 2.2 and 1.6 min / 1.5 and 2.4 / 1.8 and 1.3; max 250: 2.7 and 2.0 min / 1.3
+and 2.1 / 2.3 and 1.6; max 300: 3.2 and 2.3 min / 1.1 and 1.8 / 2.7 and 1.9. Claude's pick would be 250 (about one an
+incident run of 2 to 3 and one or two a boss fight); it moves the balance sim's Awakening uptime (every boss and robot
+curve was fitted with today's), so it wants a full-suite run and a playtest. (b) A super is 4% of a solo world boss
+and under 1% of a six-hero one, while it clears a street squad five times over (Combat.powerDamage.super 1.6 against
+skills' 2.4). (c) The combo window (3 s): two friends who just play make none; a 5 s window gives a squad of 4 12-15 a
+10 minutes (7-11 now) and a pair still about none, so it is coordination either way. (d) `combos.foeReach` 120.
+
+For Lane B: (a) with the meter as it is, AWAKEN pulses through most of every fight (Hud's pulse while full); (b) a
+combo with no foe near now pays nothing and shows no "COMBO +25%" chip (its blast still draws): check it reads right
+(4004); (c) a Prowler Shift or Ramhorn Charge cast in the Chimera keeps the Chimera's body (the server leaves the Form
+attribute): check MorphFx and CombatFx draw no Prowler or Ramhorn shell over it (4008); (d) the "COMBO!" hint still
+shows where a combo will pay nothing (a safehouse, the HQ).
+
+For Lane C: none in their areas (the super button and the combo ring are as pass 18 left them; the 3 s window on a
+phone is NATE TO TUNE (c) above).
+
+For the HQ lane (polish pass 40's area, not changed here): the HQ boss sim's slam takes 10% of health and never downs
+(HqService), and the hurt gain still counts it: standing in its slams fills a meter in about 2 minutes (a slow
+Awaken badge farm, about 27 an hour AFK).

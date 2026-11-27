@@ -47,6 +47,14 @@ function Awakening.add(config: any, m: Meter, amount: number, now: number): numb
 	return m.value
 end
 
+-- (polish pass 41) the meter fills from a real fight: a hit or kill counts only while the hero has landed a hit on a
+-- robot, a boss's body or objective, an incident's object or a flagged player in the last `fightWindow` s (`lastAt`:
+-- the last such hit). Training dummies that never fall, the HQ boss sim and Mirror Double copies fill nothing (an
+-- idle hero at the HQ dummies filled a meter in about 10 s, so the Awaken badges came from mashing M1).
+function Awakening.fighting(config: any, lastAt: number?, now: number): boolean
+	return lastAt ~= nil and now - lastAt <= (config.Abilities.awakening.fightWindow or math.huge)
+end
+
 function Awakening.ready(config: any, m: Meter, now: number): boolean
 	return m.value >= config.Abilities.awakening.max and not Awakening.active(m, now)
 end
@@ -100,6 +108,16 @@ function Awakening.boostSuper(config: any, eff: any, keys: { string }): any
 	end
 	eff.awakenedSuper = true
 	return eff
+end
+
+-- (polish pass 41) an Awakened super's hit on a player: Awakening's power is halved in PvP (pvpDamage 0.10 against
+-- damage 0.20), but the super's own +30% (superCoeff, Awakening.boostSuper) went through in full, so an Awakened super
+-- took 1.43x a plain one off a flagged hero. This is the factor that leaves PvP the same share of superCoeff as of
+-- the damage boost: (1 + superCoeff x pvpDamage / damage) / (1 + superCoeff), 1.15 / 1.30 today.
+function Awakening.pvpSuper(config: any): number
+	local aw = config.Abilities.awakening
+	local share = if aw.damage > 0 then aw.pvpDamage / aw.damage else 1
+	return (1 + aw.superCoeff * share) / (1 + aw.superCoeff)
 end
 
 -- (polish pass 17) the health a hit really took, for the meter: an overkill blow counts only what was left (a boss
@@ -242,6 +260,29 @@ function Awakening.comboRenownOk(config: any, ledger: { number }, now: number): 
 	end
 	table.insert(ledger, now)
 	return true
+end
+
+-- (polish pass 41) is a real foe (`isFoe`: a robot, a boss's part, a site's object, a flagged player) within a super's
+-- reach (combos.foeReach, the longest super's range) of where the two supers were cast? A combo with none pays nothing (its blast and look
+-- still play): two friends trading supers in a safehouse or at the HQ dummies made 6 combos in about 9 minutes, each
+-- with its Renown bonus and the x1.25 window.
+function Awakening.foeNear(
+	config: any,
+	x: number,
+	y: number,
+	z: number,
+	list: { any },
+	isFoe: (any) -> boolean
+): boolean
+	local cfg = config.Abilities.combos
+	local d = cfg.foeReach or cfg.distance
+	for _, c in list do
+		local dx, dy, dz = c.x - x, c.y - y, c.z - z
+		if dx * dx + dy * dy + dz * dz <= d * d and isFoe(c) then
+			return true
+		end
+	end
+	return false
 end
 
 -- (polish pass 18) the device's hint: another hero's super at `open` (its time and where it landed) is still in the

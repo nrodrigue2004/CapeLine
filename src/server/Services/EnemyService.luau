@@ -54,6 +54,10 @@ export type Target = {
 	-- a private mission run's target (PhaseService; missions lane 2026-11-20): only that phase's heroes aim at it
 	-- or hurt it (nil: the open world's, as before)
 	phase: number?,
+	-- (polish pass 28) a world or mission boss's body, weak point or objective: a real fight (weapon Mastery)
+	fight: boolean?,
+	-- (polish pass 41) a site's object (SiteKit): real work, so its hits fill the Awakening meter
+	objective: boolean?,
 }
 local TARGET_BASE = 50000
 EnemyService.TARGET_BASE = TARGET_BASE

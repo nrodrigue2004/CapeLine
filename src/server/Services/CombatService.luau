@@ -611,6 +611,32 @@ local function drainFrom(hero: any, eff: any, dealt: number, pvp: boolean)
 	end
 end
 
+-- (polish pass 41) a hit that fills the Awakening meter: a real foe, a robot (EnemySim), a world or mission boss's
+-- body, weak point or objective (`fight`), a site's object (`objective`: the tram, a relay) or a flagged player; never a
+-- training dummy (HQ, Hall, Studio), the HQ boss sim or a Mirror Double copy, which never fall or fight back. Such a hit
+-- opens the hero's fight window (hero.meterAt); the meter's hits and kills count only inside it (fightMeter)
+local function fightCand(cand: any): boolean
+	if cand.copy then
+		return false
+	end
+	if cand.hero then
+		return true
+	end
+	if cand.id <= 0 then
+		return false
+	end
+	local t = EnemyService.target(cand.id) :: any
+	return t == nil or t.fight == true or t.objective == true
+end
+CombatService.fightCand = fightCand
+
+-- (polish pass 41) the meter for a hit or kill, only in a real fight (Awakening.fighting on hero.meterAt)
+local function fightMeter(hero: any, kind: string, count: number)
+	if count > 0 and Awakening.fighting(Config, hero.meterAt, os.clock()) then
+		HeroService.gainMeter(hero, kind, count)
+	end
+end
+
 local function pvpHit(
 	hero: any,
 	eff: any,
@@ -629,9 +655,13 @@ local function pvpHit(
 	local dmg, crit = 0, false
 	if coeff > 0 then
 		dmg, crit = rollDamage(hero, coeff, eff, true)
+		if eff.awakenedSuper then
+			dmg *= Awakening.pvpSuper(Config) -- (polish pass 41) Awakening's super boost at PvP's half, as its damage
+		end
 		dmg = FlagService.damage(hero, target, dmg, eff.slot == "super" or eff.combo == true, eff)
 	end
 	FlagService.notePvp(hero, target)
+	hero.meterAt = os.clock() -- (polish pass 41) a flagged player is a real fight (fightCand)
 	-- H1: the target's block (on the compressed damage), then any interrupt of its wind-up or charge
 	local guardInfo = {
 		damage = dmg,
@@ -786,6 +816,9 @@ local function applyHit(
 			return false
 		end
 		local raw, hit = rollDamage(hero, coeff, eff, true)
+		if eff.awakenedSuper then
+			raw *= Awakening.pvpSuper(Config) -- (polish pass 41) as on the player it copies
+		end
 		raw = FlagService.damage(hero, cand.owner, raw, eff.slot == "super", eff)
 		local dealt, popped = CombatService.copyHitHook(cand.id, raw)
 		table.insert(r.h, {
@@ -840,6 +873,9 @@ local function applyHit(
 	if not e then
 		return false
 	end
+	if fightCand(cand) then
+		hero.meterAt = os.clock() -- (polish pass 41) the meter's fight window (a dummy's hits open none)
+	end
 	if gflag and flag == 0 then
 		flag = gflag
 	end
@@ -886,7 +922,7 @@ local function applyHit(
 		VehicleService.hit(Vector3.new(e.x, e.y, e.z), DS.vehicles.hitRadius)
 	end
 	if killed then
-		HeroService.gainMeter(hero, "kill", 1)
+		fightMeter(hero, "kill", 1)
 		CombatService.Killed:Fire(hero, e)
 		if hero.perks.CoolingKill then
 			-- Cooling Kill: a kill refunds 20% of the super's cooldown
@@ -1053,6 +1089,7 @@ local function releaseBank(hero: any, eff: any, num: number, id: number, r: any?
 		local killed, e, dealt, flag = EnemyService.damage(id, amount, hero.id, nil)
 		if e then
 			n += 1
+			hero.meterAt = os.clock() -- (polish pass 41) a frozen robot's store is a real fight
 			table.insert(rec.h, {
 				id,
 				math.floor(dealt + 0.5),
@@ -1064,7 +1101,7 @@ local function releaseBank(hero: any, eff: any, num: number, id: number, r: any?
 				flag,
 			})
 			if killed then
-				HeroService.gainMeter(hero, "kill", 1)
+				fightMeter(hero, "kill", 1)
 				CombatService.Killed:Fire(hero, e)
 			end
 		end
@@ -1100,7 +1137,7 @@ local function freezeBank(hero: any, eff: any, num: number, id: number, untilT: 
 		after(math.max(0.05, untilT - os.clock()), function()
 			local n = releaseBank(hero, eff, num, id)
 			if n > 0 then
-				HeroService.gainMeter(hero, "skillHit", n)
+				fightMeter(hero, "skillHit", n)
 			end
 		end)
 	end
@@ -1489,7 +1526,9 @@ local function applyBuff(hero: any, eff: any, r: any)
 	if eff.reflect then
 		HeroService.buff(hero, "reflect", eff.reflect, eff.duration) -- Thorns
 	end
-	if eff.form then
+	if eff.form and ShiftRules.keepsForm(hero.formEff, hero.formUntil, os.clock(), eff) then
+		HeroService.adapt(hero) -- (polish pass 41) a super's form stays on; the shift still counts for Adapt
+	elseif eff.form then
 		HeroService.setForm(hero, eff.form, eff.scale or 1, formDur)
 		hero.formStruct = eff.giantStruct -- Grow: a giant's hits break more (structural)
 		hero.tinyCrit = if eff.tinyCrit then eff.tinyBonus or 0 else nil -- Shrink: the tiny form's hits crit
@@ -1568,7 +1607,7 @@ local function applyBuff(hero: any, eff: any, r: any)
 			local n =
 				hitArea(hero, blast, r2, p, radius, (eff.burst or 1) * EnergyRules.releaseMult(eff, store))
 			if n > 0 then
-				HeroService.gainMeter(hero, "skillHit", n)
+				fightMeter(hero, "skillHit", n)
 			end
 			structural(eff, p, radius, 1, hero)
 			if hero.player and Config.Analytics.castSample > math.random() then
@@ -1615,7 +1654,7 @@ local function gainFor(hero: any, eff: any, count: number, real: number?)
 		then "basicHit"
 		elseif eff.slot == "super" then "superHit"
 		else "skillHit"
-	HeroService.gainMeter(hero, kind, count)
+	fightMeter(hero, kind, count) -- (polish pass 41) only in a real fight: dummies and copies fill nothing
 end
 
 -- Team-up combos pair friends, never two heroes who may fight each other right now (M8)
@@ -1662,13 +1701,16 @@ local function comboCheck(hero: any, eff: any, pos: Vector3, num: number, seq: n
 	r.p = other.hero
 	local now = os.clock()
 	-- (polish pass 18) the window pays: street-work rewards x reward.mult for both (EconomyService.reward reads it),
-	-- and each gets the one-time Renown bonus, at most reward.perHour an hour
-	hero.comboBonusUntil = now + A.combos.bonusTime
-	if partner then
-		partner.comboBonusUntil = now + A.combos.bonusTime
-	end
-	for _, h in { hero, partner } do
-		comboReward(h, now)
+	-- and each gets the one-time Renown bonus, at most reward.perHour an hour. (polish pass 41) only with a real foe
+	-- near where the supers met (Awakening.foeNear): two supers into empty air (a safehouse, the HQ dummies) pay none
+	if Awakening.foeNear(Config, mid.X, mid.Y, mid.Z, cands(hero), fightCand) then
+		hero.comboBonusUntil = now + A.combos.bonusTime
+		if partner then
+			partner.comboBonusUntil = now + A.combos.bonusTime
+		end
+		for _, h in { hero, partner } do
+			comboReward(h, now)
+		end
 	end
 	-- (polish pass 17) `combo`: two supers meeting count as a super on a flagged player caught in it (PvP's 60%)
 	local comboEff = {
@@ -1922,11 +1964,15 @@ local function resolve(
 			for _, x in eff.extra or {} do
 				HeroService.buff(hero, x[1], x[2], dur)
 			end
-			HeroService.setForm(hero, form, scale, dur)
-			hero.formStruct = eff.giantStruct
-			hero.tinyCrit = nil
-			hero.formEff = eff
-			r.dur = r.dur or dur
+			if ShiftRules.keepsForm(hero.formEff, hero.formUntil, os.clock(), eff) then
+				HeroService.adapt(hero) -- (polish pass 41) the Chimera stays on: the leap or charge lands as itself
+			else
+				HeroService.setForm(hero, form, scale, dur)
+				hero.formStruct = eff.giantStruct
+				hero.tinyCrit = nil
+				hero.formEff = eff
+				r.dur = r.dur or dur
+			end
 			if hero.player and Config.Analytics.castSample > math.random() then
 				Analytics.event(hero.player, "morph_shift", dur, { form })
 			end
