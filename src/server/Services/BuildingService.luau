@@ -44,6 +44,7 @@ local Structure = require(Shared:WaitForChild("Structure"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local ImpactRules = require(Shared:WaitForChild("ImpactRules"))
 local SideQuestSites = require(Shared:WaitForChild("SideQuestSites"))
+local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
 
 local CityBuilder = require(script.Parent.CityBuilder)
 local HeroService = require(script.Parent.HeroService)
@@ -56,6 +57,9 @@ local D = Config.Destruction
 BuildingService.book = nil :: any
 BuildingService.Danger = Signal.new() -- (x, z, radius, seconds): citizens run (CitizenService)
 BuildingService.Collapsed = Signal.new() -- (building)
+-- (polish pass 37) (building): its floor went down (a storey gave way or it came down): robots over it fall
+-- (EnemyService.floorGone, wired in the server's boot)
+BuildingService.Fell = Signal.new()
 
 local records: { [number]: any } = {}
 local flags: { [number]: { { part: BasePart, collide: boolean, query: boolean } } } = {}
@@ -156,6 +160,7 @@ local function settle(id: number, r: BuildingState.Blast)
 		setWrecked(id, true)
 		BuildingService.Danger:Fire(b.x, b.z, flee, D.collapseTime + 4)
 		BuildingService.Collapsed:Fire(b)
+		BuildingService.Fell:Fire(b)
 	elseif r.state == BuildingState.DAMAGED then
 		if r.changed then
 			setWrecked(id, false, true)
@@ -167,6 +172,7 @@ local function settle(id: number, r: BuildingState.Blast)
 				CityBuilder.tops[id] = { box = b, top = Structure.standingTop(grid, gone) }
 			end
 			BuildingService.Danger:Fire(b.x, b.z, flee, D.collapseTime)
+			BuildingService.Fell:Fire(b)
 		end
 	end
 end
@@ -503,6 +509,36 @@ local function keepSites(world: any, book: any)
 	end
 end
 
+-- (polish pass 37) a hero standing in building id's box under its roof (in its rubble, or in a Damaged building's holes)
+local heroBoxes: { Vector3 }? = nil -- the heroes' positions, read once a drone step
+local function heroInside(id: number): boolean
+	local b = records[id]
+	if not b then
+		return false
+	end
+	if not heroBoxes then
+		local list = {}
+		for _, player in Players:GetPlayers() do
+			local hero = HeroService.get(player)
+			local pos = hero and HeroService.position(hero)
+			if pos then
+				table.insert(list, pos)
+			end
+		end
+		heroBoxes = list
+		task.defer(function()
+			heroBoxes = nil
+		end)
+	end
+	local C = D.repair.clear
+	for _, pos in heroBoxes :: { Vector3 } do
+		if BuildingState.inBox(b, pos.X, pos.Y, pos.Z, C.pad, C.above) then
+			return true
+		end
+	end
+	return false
+end
+
 function BuildingService.init()
 	local world = CityBuilder.world
 	for _, b in world.buildings do
@@ -510,6 +546,10 @@ function BuildingService.init()
 	end
 	local book = BuildingState.new(D, world.buildings)
 	BuildingService.book = book
+	-- (polish pass 37) incident, contract, event and side quest sites on a building pick only standing ones
+	IncidentSpots.standing = function(id: number): boolean
+		return (book.state[id] or 0) == 0
+	end
 	packOutskirts(world)
 	if CityBuilder.ready then
 		keepSites(world, book)
@@ -557,7 +597,8 @@ function BuildingService.init()
 			end
 			if droneClock >= 1 then
 				droneClock = 0
-				local repaired, started = BuildingState.stepDrones(D, book, os.clock())
+				-- (polish pass 37) never mended round a hero standing in it (shut inside the solid body on their device)
+				local repaired, started = BuildingState.stepDrones(D, book, os.clock(), heroInside)
 				for _, id in repaired do
 					setWrecked(id, false)
 				end

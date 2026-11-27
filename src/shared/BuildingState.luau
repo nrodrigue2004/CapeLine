@@ -33,7 +33,7 @@ BuildingState.INTACT = 0
 BuildingState.DAMAGED = 1
 BuildingState.COLLAPSED = 2
 
-export type Drone = { id: number, district: string, target: number?, doneAt: number }
+export type Drone = { id: number, district: string, target: number?, doneAt: number, rank: number? }
 
 export type Book = {
 	n: number,
@@ -43,7 +43,7 @@ export type Book = {
 	lastHit: { number },
 	district: { string },
 	warned: { boolean },
-	collapses: { number }, -- start times of recent collapses
+	collapses: { any }, -- recent collapses: { start time, x, z } (polish pass 37: the cap is per place)
 	dirty: { [number]: boolean },
 	drones: { Drone },
 	busy: { [number]: boolean }, -- building ids a drone is on
@@ -111,8 +111,13 @@ function BuildingState.new(cfg: any, buildings: { any }): Book
 	for _, d in names do
 		local per = (cfg.repair.districtDrones and cfg.repair.districtDrones[d])
 			or cfg.repair.dronesPerDistrict
-		for _ = 1, per do
-			table.insert(book.drones, { id = #book.drones + 1, district = d, target = nil, doneAt = 0 })
+		-- (polish pass 37) and the surge's extra crews, who work only while the district is badly wrecked
+		local surge = cfg.repair.surge
+		for k = 1, per + (if surge then surge.max else 0) do
+			table.insert(
+				book.drones,
+				{ id = #book.drones + 1, district = d, target = nil, doneAt = 0, rank = k }
+			)
 		end
 	end
 	return book
@@ -169,16 +174,40 @@ function BuildingState.pin(book: Book, id: number, on: boolean)
 	end
 end
 
-local function recentCollapses(cfg: any, book: Book, now: number): number
-	local n = 0
-	for i = #book.collapses, 1, -1 do
-		if now - book.collapses[i] < cfg.collapseTime then
-			n += 1
-		else
-			table.remove(book.collapses, i)
+-- The collapse cap (polish pass 37, 2026-11-27): was cfg.maxCollapses started in the last collapseTime on the whole
+-- server, so in a spree (5 to 10 heroes at level 15 to 30, the sim in tests/polish_pass37_test.luau) a building whose
+-- ground storey was gone stood on nothing for a median 79 s (up to 5 min, 145 at once) waiting its turn, and one
+-- fight in the Docks held up every collapse in Old Town. Now maxCollapses is within cfg.collapseNear studs of the
+-- building (what one place, and so one device, shows at once; each device's own falling, dust and debris budgets cap
+-- the rest), with at most cfg.collapseServer on the server for its own frame. collapseNear nil: the whole server's, as
+-- before. Each entry: { t, x, z }.
+local function capFull(cfg: any, book: Book, now: number, id: number): boolean
+	local list = book.collapses :: { any }
+	for i = #list, 1, -1 do
+		if now - list[i][1] >= cfg.collapseTime then
+			table.remove(list, i)
 		end
 	end
-	return n
+	local near = cfg.collapseNear
+	local b = book.boxes[id]
+	if not near or not b or b.x == nil then
+		return #list >= cfg.maxCollapses
+	end
+	if #list >= (cfg.collapseServer or math.huge) then
+		return true
+	end
+	local n = 0
+	for _, c in list do
+		if c[2] and (c[2] - b.x) ^ 2 + (c[3] - b.z) ^ 2 < near * near then
+			n += 1
+		end
+	end
+	return n >= cfg.maxCollapses
+end
+
+local function noteCollapse(book: Book, now: number, id: number)
+	local b = book.boxes[id]
+	table.insert(book.collapses :: { any }, { now, b and b.x, b and b.z })
 end
 
 local function set(book: Book, id: number, state: number)
@@ -219,9 +248,9 @@ function BuildingState.hit(
 	local cut = false
 	local newState = state
 	if lost >= 1 then
-		if recentCollapses(cfg, book, now) < cfg.maxCollapses then
+		if not capFull(cfg, book, now, id) then
 			newState = 2
-			table.insert(book.collapses, now)
+			noteCollapse(book, now, id)
 		else
 			newState = 1
 			book.hp[id] = 1
@@ -249,6 +278,11 @@ end
 
 function BuildingState.repairable(cfg: any, book: Book, id: number, now: number): boolean
 	local s = book.state[id]
+	-- (polish pass 37) a building the cap is holding up is waiting to come down, not quiet: a long hold ended in a
+	-- repair, and the collapse the hero earned never came
+	if book.held[id] then
+		return false
+	end
 	if s == 1 then
 		return now - book.lastHit[id] >= cfg.repair.damagedAfter
 	elseif s == 2 then
@@ -353,7 +387,7 @@ function BuildingState.blast(
 	if #out.hit == 0 then
 		return out
 	end
-	local capped = recentCollapses(cfg, book, now) >= cfg.maxCollapses
+	local capped = capFull(cfg, book, now, id)
 	out.fell, out.failed = Structure.settle(cfg, grid, gone, capped, shell)
 	out.cut = not shell and capped and not Structure.stands(cfg, grid, gone, 1)
 	if out.cut then
@@ -369,7 +403,7 @@ function BuildingState.blast(
 	if out.failed == 1 then
 		newState = 2
 		book.hp[id] = 0
-		table.insert(book.collapses, now)
+		noteCollapse(book, now, id)
 	else
 		for _, i in out.hit do
 			table.insert(book.removed, id)
@@ -418,14 +452,14 @@ function BuildingState.stepHeld(cfg: any, book: Book, now: number): { { id: numb
 		local gone = book.gone[id]
 		if book.state[id] ~= 1 or not grid or not gone or Structure.stands(cfg, grid, gone, 1) then
 			book.held[id] = nil
-		elseif recentCollapses(cfg, book, now) < cfg.maxCollapses then
+		elseif not capFull(cfg, book, now, id) then
 			book.held[id] = nil
 			local fell = Structure.settle(cfg, grid, gone, false)
 			local warn = not book.warned[id]
 			book.warned[id] = true
 			book.hp[id] = 0
 			book.lastHit[id] = now -- the drones wait the full time after it fell
-			table.insert(book.collapses, now)
+			noteCollapse(book, now, id)
 			set(book, id, 2)
 			table.insert(out, {
 				id = id,
@@ -769,17 +803,52 @@ function BuildingState.removedList(c: any): { any }
 	return if type(c) == "table" then c else {}
 end
 
+-- (polish pass 37) Is (x, y, z) inside building b's box, pad studs round its footprint, below its roof plus `above`?
+-- (a hero there would be shut inside the solid body a repair puts back). above: a body standing on the roof (its
+-- root up to about 3 studs over it) is not inside.
+function BuildingState.inBox(b: any, x: number, y: number, z: number, pad: number, above: number): boolean
+	return math.abs(x - b.x) <= b.sx / 2 + pad
+		and math.abs(z - b.z) <= b.sz / 2 + pad
+		and y >= b.base - 2
+		and y < b.top + above
+end
+
 -- Run the drones: finish jobs that are done, then give idle drones the quietest eligible building in their
 -- district. Returns the ids repaired this step and the drones that started a job.
-function BuildingState.stepDrones(cfg: any, book: Book, now: number): ({ number }, { Drone })
+-- (polish pass 37, 2026-11-27) inside(id): someone stands in building id's box under its roof (a hero in the rubble or
+-- in a Damaged building's holes). A repair put the whole solid body back round them (BuildingService.setWrecked): on
+-- their device they were shut inside the building. Such a building is passed over and a job on it ends unmended (the
+-- drone tries again once it is clear); nil: nobody is ever inside (as before).
+function BuildingState.stepDrones(
+	cfg: any,
+	book: Book,
+	now: number,
+	inside: ((number) -> boolean)?
+): ({ number }, { Drone })
 	local repaired, started = {}, {}
+	local inCache: { [number]: boolean } = {}
+	local function occupied(id: number): boolean
+		if not inside then
+			return false
+		end
+		local v = inCache[id]
+		if v == nil then
+			v = inside(id) == true
+			inCache[id] = v
+		end
+		return v
+	end
 	for _, d in book.drones do
 		if d.target and now >= d.doneAt then
 			local id = d.target :: number
 			book.busy[id] = nil
 			d.target = nil
-			-- a building hit again during the job stays broken (the drone tries again later)
-			if BuildingState.repairable(cfg, book, id, now - cfg.repair.each) or book.state[id] == 0 then
+			-- a building hit again during the job stays broken (the drone tries again later), and so does one with
+			-- someone inside it (polish pass 37)
+			if
+				(BuildingState.repairable(cfg, book, id, now - cfg.repair.each) or book.state[id] == 0)
+				and not (book.state[id] ~= 0 and occupied(id))
+			then
 				if book.state[id] ~= 0 then
 					BuildingState.repair(book, id)
 					table.insert(repaired, id)
@@ -789,6 +858,19 @@ function BuildingState.stepDrones(cfg: any, book: Book, now: number): ({ number 
 	end
 	-- the wrecked buildings once (2,500+ buildings since 2026-11-19: no drone walks all of them)
 	local wrecked: { number }? = nil
+	local count: { [string]: number } = {}
+	-- (polish pass 37, 2026-11-27) the crews a district has working: its own, plus one for every surge.per wrecked
+	-- buildings in it (at most surge.max more). With 3 a district, 10 heroes' 3-minute spree left Downtown in rubble
+	-- 17 minutes and Old Town 26 before the last was mended; a hero's own few wrecks are mended as before.
+	local surge = cfg.repair.surge
+	local function crews(district: string): number
+		local base = (cfg.repair.districtDrones and cfg.repair.districtDrones[district])
+			or cfg.repair.dronesPerDistrict
+		if not surge then
+			return base
+		end
+		return base + math.min(surge.max, (count[district] or 0) // surge.per)
+	end
 	for _, d in book.drones do
 		if not d.target then
 			if not wrecked then
@@ -796,19 +878,33 @@ function BuildingState.stepDrones(cfg: any, book: Book, now: number): ({ number 
 				for id = 1, book.n do
 					if book.state[id] ~= 0 then
 						table.insert(list, id)
+						local dist = book.district[id]
+						count[dist] = (count[dist] or 0) + 1
 					end
 				end
 				wrecked = list
 			end
-			local best, bestT = nil, math.huge
-			for _, id in wrecked :: { number } do
-				if
-					book.district[id] == d.district
-					and not book.busy[id]
-					and BuildingState.repairable(cfg, book, id, now)
-					and book.lastHit[id] < bestT
-				then
-					best, bestT = id, book.lastHit[id]
+			if d.rank and d.rank > crews(d.district) then
+				continue
+			end
+			local best = nil
+			while true do
+				local bestT = math.huge
+				best = nil
+				for _, id in wrecked :: { number } do
+					if
+						book.district[id] == d.district
+						and not book.busy[id]
+						and inCache[id] ~= true
+						and BuildingState.repairable(cfg, book, id, now)
+						and book.lastHit[id] < bestT
+					then
+						best, bestT = id, book.lastHit[id]
+					end
+				end
+				-- (polish pass 37) the quietest one nobody stands in
+				if best == nil or not occupied(best) then
+					break
 				end
 			end
 			if best then

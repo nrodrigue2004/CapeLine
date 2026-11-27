@@ -284,7 +284,11 @@ return function(T: any)
 		local book = BuildingState.new(D, world.buildings)
 		local out = 0
 		for _, d in book.drones do
-			out += if d.district == "Outskirts" then 1 else 0
+			-- (polish pass 37) its own crews; the surge's extra ones work only while it is badly wrecked
+			out += if d.district == "Outskirts"
+					and (d.rank or 1) <= D.repair.districtDrones.Outskirts
+				then 1
+				else 0
 		end
 		check(out == D.repair.districtDrones.Outskirts, "the outskirts get their own drones (" .. out .. ")")
 		local id

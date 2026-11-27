@@ -18,7 +18,24 @@ export type Spot = {
 	building: number?, -- the building it is on or at
 	points: { { number } }?, -- balconies, roof hops or a path: { x, y, z }
 	dir: { number }?, -- the tram's travel direction { dx, dz } and the distance to the gap in [3]
+	roofs: { number }?, -- (polish pass 37) a roof chase's buildings, start first
 }
+
+-- (polish pass 37) the buildings a live site stands on or at: held whole (a shell: walls break, pillars, roof and
+-- storeys stand) while it runs, as a side quest's roof is (BuildingService.pin), so a nest's robots, a tower's
+-- people on their balconies, a billboard and a roof chase's next roof never float over rubble mid-run
+function IncidentSpots.holds(spot: Spot): { number }
+	if spot.roofs then
+		return table.clone(spot.roofs)
+	end
+	if
+		spot.building
+		and (spot.kind == "tower" or spot.kind == "nest" or spot.kind == "sign" or spot.kind == "roof")
+	then
+		return { spot.building }
+	end
+	return {}
+end
 
 local GROUND = 1.5 -- open ground has no roof above this
 
@@ -69,6 +86,17 @@ local function street(
 	return nil
 end
 
+-- (polish pass 37, 2026-11-27) whether building id stands whole now: set on the server (BuildingService.init) to its
+-- book's state; nil (tests, devices): every building stands. A tower rescue's balconies, a billboard, a roof chase's
+-- hops and a sniper nest were picked on wrecks too: people and robots stood in the air over rubble, a roof chase
+-- hopped over a gap that was a building.
+IncidentSpots.standing = nil :: ((number) -> boolean)?
+local function whole(b: any): boolean
+	local f = IncidentSpots.standing
+	return f == nil or f(b.id)
+end
+IncidentSpots.whole = whole
+
 local function buildingsNear(
 	world: any,
 	x: number,
@@ -80,7 +108,7 @@ local function buildingsNear(
 	local out = {}
 	for _, b in world.buildings do
 		local d = dist(b.x, b.z, x, z)
-		if d >= minD and d <= maxD and filter(b) then
+		if d >= minD and d <= maxD and filter(b) and whole(b) then
 			table.insert(out, b)
 		end
 	end
@@ -103,14 +131,16 @@ local function balconies(b: any, rng: any): { { number } }
 end
 
 -- Roof hops: from a start building to its nearest unvisited neighbours within 70 studs
-local function roofPath(world: any, start: any, hops: number): { { number } }
+local function roofPath(world: any, start: any, hops: number): ({ { number } }, { number })
 	local path = { { start.x, start.top + 1, start.z } }
+	local ids = { start.id }
 	local used = { [start.id] = true }
 	local cur = start
 	for _ = 2, hops do
 		local best, bestD = nil, 70
 		for _, b in world.buildings do
-			if not used[b.id] and b.crown == nil then -- a skyscraper's crown is not a roof to land on
+			-- a skyscraper's crown is not a roof to land on, nor is a wreck (polish pass 37)
+			if not used[b.id] and b.crown == nil and whole(b) then
 				local d = dist(b.x, b.z, cur.x, cur.z)
 				if d < bestD then
 					best, bestD = b, d
@@ -122,9 +152,10 @@ local function roofPath(world: any, start: any, hops: number): { { number } }
 		end
 		used[best.id] = true
 		table.insert(path, { best.x, best.top + 1, best.z })
+		table.insert(ids, best.id)
 		cur = best
 	end
-	return path
+	return path, ids
 end
 
 local function tramLines(Config: any): ({ number }, any, number)
@@ -215,9 +246,17 @@ function IncidentSpots.find(
 		end)
 		if #list > 0 then
 			local b = list[rng:int(1, #list)]
-			local path = roofPath(world, b, hops)
+			local path, ids = roofPath(world, b, hops)
 			if #path >= 3 then
-				return { kind = kind, x = b.x, y = b.top + 1, z = b.z, building = b.id, points = path }
+				return {
+					kind = kind,
+					x = b.x,
+					y = b.top + 1,
+					z = b.z,
+					building = b.id,
+					points = path,
+					roofs = ids,
+				}
 			end
 		end
 		-- no roofs out here: a street chase instead

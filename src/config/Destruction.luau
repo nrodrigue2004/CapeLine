@@ -91,7 +91,13 @@ return {
 	-- radius studs, `lift` above the boss's feet; its footsteps knock the street (lamps, benches, cars, park looks)
 	-- every `stomp` s while it walks, its feet's bodyR round
 	bossWreck = { max = 6, step = 18, dmg = 1200, radius = { 6, 22 }, lift = 4, side = 2, stomp = 0.45 },
-	maxCollapses = 3, -- collapses at once per server; a fourth is cut to Damaged
+	maxCollapses = 3, -- collapses at once in one place (collapseNear); a fourth is held up until there is room
+	-- (polish pass 37, 2026-11-27, spec reading: "at most 3 collapses at once" was the whole server's, so a spree held
+	-- buildings on nothing for a median 79 s and one fight held up every other district's) the cap counts collapses
+	-- started within collapseNear studs of the building, at most collapseServer on the server (BuildingState.capFull).
+	-- NATE TO TUNE
+	collapseNear = 250,
+	collapseServer = 8,
 	collapseTime = 6, -- the collapse animation on the client; "at once" means started within this window
 	repair = {
 		dronesPerDistrict = 3,
@@ -99,6 +105,14 @@ return {
 		damagedAfter = 180, -- quiet seconds before a Damaged building is repaired
 		collapsedAfter = 240,
 		each = 20, -- seconds a drone spends on one building
+		-- (polish pass 37, 2026-11-27) a building with a hero standing in its box (pad studs round its footprint, under
+		-- its roof plus above) is not mended until they are out: the repair put the solid body back round them
+		-- (BuildingState.stepDrones, inBox)
+		clear = { pad = 1.5, above = 2 },
+		-- (polish pass 37) a badly wrecked district calls in more crews: one more drone for every `per` wrecked buildings
+		-- in it, at most `max` more (BuildingState.stepDrones). The quiet wait (damagedAfter, collapsedAfter) is
+		-- unchanged, so a wreck still stands at least 3 to 4 minutes. NATE TO TUNE
+		surge = { per = 8, max = 9 },
 		-- the Ceremony prologue's 6-roof chase row: a row building already wrecked is put back whole when a
 		-- prologue starts and again as its hold begins (the leap), so a new hero never hops onto rubble
 		-- (Shared.PrologueRow.mend). Interim pick 2026-11-18, nate to OK; false: drones only, as before
