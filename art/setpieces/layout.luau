@@ -54,7 +54,7 @@ local function group(name: string, boxes: { any }, places: { any }, ox: number, 
 	table.insert(out.groups, g)
 end
 
-for _, id in { "gala", "meet" } do
+for _, id in { "gala", "meet", "paddock", "rink", "fold", "fair" } do
 	local s = SideQuestSets.build(id)
 	group(id, s.boxes, s.art, 0, 0, 0, false)
 end

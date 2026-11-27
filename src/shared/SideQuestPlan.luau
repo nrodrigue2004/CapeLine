@@ -1627,9 +1627,12 @@ function SideQuestPlan.validate(Config: any): { string }
 		local quarrySite = st.quarry ~= nil
 		local deepSite = st.deep ~= nil -- lore step 11, the Underwater chain: a spot on the sea floor
 		local hillSite = st.hill ~= nil -- lore step 11, the origin lines: a spot on Radio Hill
+		local parkSite = st.park ~= nil -- 2026-11-27: a spot by one of the city park's places
 		if
 			not table.find(SQ.districts, st.district)
-			or (not outskirts and not farmSite and not quarrySite and not deepSite and not hillSite and not Config.City.districts[st.district])
+			or (not outskirts and not farmSite and not quarrySite and not deepSite and not hillSite and not parkSite and not Config.City.districts[st.district])
+			or (parkSite and st.district ~= "Park")
+			or (st.district == "Park" and not parkSite)
 			or (outskirts and st.district ~= (if shore then "Coast" else "Suburbs"))
 			or (quarrySite and st.district ~= "OldQuarry")
 			or (deepSite and st.district ~= "Underwater")
@@ -1650,6 +1653,25 @@ function SideQuestPlan.validate(Config: any): { string }
 				table.insert(bad, w .. ": hill " .. tostring(st.hill))
 			elseif not SideQuestSites.hill(Config, nil, id) then
 				table.insert(bad, w .. ": no spot on the hill fits")
+			end
+			if st.sign ~= nil and type(st.sign) ~= "boolean" then
+				table.insert(bad, w .. ": sign")
+			end
+		elseif parkSite then
+			-- 2026-11-27: a spot on the paving round a Config.Park place (SideQuestSites.park), inside the park
+			local SideQuestSites = if script
+				then require((script :: any).Parent.SideQuestSites)
+				else (require :: any)("./SideQuestSites")
+			if outskirts or farmSite or quarrySite or deepSite or hillSite or st.square ~= nil then
+				table.insert(bad, w .. ": a park site is only a park site")
+			end
+			local pk = SideQuestSites.park(Config, nil, id)
+			if not pk then
+				table.insert(bad, w .. ": park " .. tostring(st.park) .. " is no park place")
+			elseif not SideQuestSites.parkPaving(Config, pk.x, pk.z) then
+				table.insert(bad, w .. ": its spot is off the park's paving")
+			elseif not SideQuestSites.inPark(Config, pk.x, pk.z, 20) then
+				table.insert(bad, w .. ": its spot is not inside the park")
 			end
 			if st.sign ~= nil and type(st.sign) ~= "boolean" then
 				table.insert(bad, w .. ": sign")
@@ -1760,6 +1782,15 @@ function SideQuestPlan.validate(Config: any): { string }
 			end
 			if st.sign ~= nil and type(st.sign) ~= "boolean" then
 				table.insert(bad, w .. ": sign")
+			end
+			if st.set ~= nil then
+				-- a Farmland field set (2026-11-27): only on a crop field, and a known field set
+				local SideQuestSets = if script
+					then require((script :: any).Parent.SideQuestSets)
+					else (require :: any)("./SideQuestSets")
+				if st.farm ~= "field" or not SideQuestSets.FIELDS[st.set] then
+					table.insert(bad, w .. ": field set " .. tostring(st.set))
+				end
 			end
 		elseif st.square ~= nil then
 			-- lore step 11, chain 2: a site in one of Downtown's open squares, with its set piece

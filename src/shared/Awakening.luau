@@ -285,6 +285,28 @@ function Awakening.foeNear(
 	return false
 end
 
+-- (after polish pass 41, Lane B 2026-11-27) would a combo at the hint's spot pay? The device's own reading of the
+-- server's rule (Awakening.foeNear): not at the HQ, and a foe it can see within reach: a robot or the world boss
+-- (`foes`: { x, y, z } points), or the hero is flagged for PvP (another flagged player may be the foe). The "COMBO!"
+-- hint shows only then: two friends trading supers in a safehouse or at the HQ dummies saw it and were paid nothing.
+function Awakening.hintPays(
+	config: any,
+	spot: { x: number, y: number, z: number }?,
+	foes: { { x: number, y: number, z: number } },
+	inHq: boolean,
+	flagged: boolean
+): boolean
+	if inHq or not spot then
+		return false
+	end
+	if flagged then
+		return true
+	end
+	return Awakening.foeNear(config, spot.x, spot.y, spot.z, foes, function()
+		return true
+	end)
+end
+
 -- (polish pass 18) the device's hint: another hero's super at `open` (its time and where it landed) is still in the
 -- window and within reach of `me`, and your own super is ready. Pure: the Hud's ring and chip read it.
 function Awakening.comboHint(

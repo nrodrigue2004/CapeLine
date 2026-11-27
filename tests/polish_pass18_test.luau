@@ -342,9 +342,17 @@ return function(T: any)
 				d.name .. ": no hint by default"
 			)
 			check(not super.FormTimer.Visible, d.name .. ": no timer without a form")
-			-- a nearby super open and a 12 s form running
+			-- a nearby super open and a 12 s form running (Lane B after polish pass 41: the hint shows only where a
+			-- combo pays, so a robot stands in reach of the open combo's spot)
 			CombatClient.comboHint = function()
 				return true
+			end
+			CombatClient.comboSpot = function()
+				return { x = 0, y = 0, z = 0 }
+			end
+			local EnemyRenderer = sim:require("Client.Controllers.EnemyRenderer")
+			EnemyRenderer.each = function()
+				return { roblox.Vector3.new(5, 0, 0) }
 			end
 			super.Visible = true
 			sim.player:SetAttribute("FormEnds", os.clock() + 6)

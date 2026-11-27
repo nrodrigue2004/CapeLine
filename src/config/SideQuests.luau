@@ -59,6 +59,7 @@ return {
 		"OldQuarry",
 		"Underwater",
 		"RadioHill", -- the hand-placed hill west of the city (the origin lines, Starblood Calling)
+		"Park", -- the city park between Downtown and Uptown (Config.Park; the park chains, 2026-11-27)
 	},
 	sides = { "hero", "villain" },
 	-- The free event chains (layer "event", missions lane 2026-11-23, EL 873): a chain with `event = { path }` opens
@@ -735,6 +736,7 @@ return {
 			name = "THE COUNTY FAIR",
 			district = "Farmland",
 			farm = "field",
+			set = "fair", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { -300, -1800 }, -- north of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle" },
@@ -937,6 +939,7 @@ return {
 			name = "HAZEL'S SHEEP FOLD",
 			district = "Farmland",
 			farm = "field",
+			set = "fold", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { -1300, 1300 }, -- south-west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
@@ -968,6 +971,7 @@ return {
 			name = "THE FROZEN POND RINK",
 			district = "Farmland",
 			farm = "field",
+			set = "rink", -- its field set (Shared.SideQuestSets, 2026-11-27)
 			near = { 1300, -1300 }, -- north-east of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
@@ -995,6 +999,48 @@ return {
 			grid = 8,
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's ninth chain): Daisy's pony paddock, a field on the
+		-- north-west Farmland rings where she keeps the rescued ponies (the same rule as the County Fair). Its id
+		-- sorts after every older site.
+		ZoneZwPaddock = {
+			name = "DAISY'S PONY PADDOCK",
+			district = "Farmland",
+			farm = "field",
+			set = "paddock", -- its field set (Shared.SideQuestSets, 2026-11-27)
+			near = { -1300, -1300 }, -- north-west of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+				"ZoneZwoolFold",
+				"ZoneZwRink",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's seventh chain): Petra's climbing wall, on the
+		-- quarry floor's south-west side under the old cut face, where the free climbing club bolts its routes. A
+		-- quarry spot is read from the hand-placed landmark, so it never moves with the weekly seed.
+		ZoneZwCragWall = {
+			name = "PETRA'S CLIMBING WALL",
+			district = "OldQuarry",
+			quarry = "floor",
+			spot = { -80, 80 }, -- the south-west floor under the cut face, clear of the walls and the other sites
+			clear = 10,
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's first chain): Lottie's carousel in the city park, on the
+		-- paved round south of the carousel, where the path from the south-west gate comes in. A park spot is read
+		-- from the hand-placed park (Config.Park.places), so it never moves with the weekly seed.
+		ZoneZwzCarousel = {
+			name = "LOTTIE'S CAROUSEL",
+			district = "Park",
+			park = "Carousel",
+			spot = { 0, 22 }, -- on the paved round (r 26), outside the carousel's roof (r 17.5)
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -2903,6 +2949,115 @@ return {
 					feet = "Armored Boots",
 					visage = "Slickfang", -- Roblox catalog face
 					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Pony Rescue's finale (Lane B, 2026-11-27): Bronco Bixby, the rodeo crook, in a gaudy purple rodeo shirt
+		-- with silver fringe, rhinestone stars, a huge belt buckle shaped like a horseshoe, a lasso coiled on the back
+		-- and black chaps over his jeans. Over the Captain's frame (he barks orders at his robot wranglers), on the
+		-- Earth path.
+		Bixby = {
+			name = "Bronco Bixby",
+			title = "The Rodeo Crook",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 140, 100 },
+				eye = { 255, 220, 120 },
+				suit = { 110, 50, 150 },
+				trim = { 220, 220, 230 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hair = 16, -- brown
+				colors = { 14, 19, 16 }, -- purple, silver, brown
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					beard = "Fancy Moustache", -- a Roblox catalog moustache
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Climbing Club's finale (Lane B, 2026-11-27): Granite Gorman, the gym tycoon, in a glossy black and gold
+		-- tracksuit with his own mountain logo on the chest and back, a gold whistle, a stopwatch on a lanyard and gold
+		-- stripes down the trousers. Over the Interceptor's frame (quick, a climber himself once), on the Volt path.
+		Gorman = {
+			name = "Granite Gorman",
+			title = "The Gym Tycoon",
+			creature = false,
+			robot = true,
+			path = "Volt",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 140, 140, 150 },
+				eye = { 255, 210, 60 },
+				suit = { 25, 25, 30 },
+				trim = { 230, 190, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 1, -- black
+				colors = { 1, 4, 18 }, -- black, gold, white
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Slickfang", -- Roblox catalog face
+					beard = "Short Goatee", -- a Roblox catalog beard
+					hair = "Clean Shiny Spikes", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Carousel's finale (Lane B, 2026-11-27): Silas Sterling, the auctioneer, in a mustard-check three-piece
+		-- suit with a red bow tie, a gold pocket watch, a LOT tag on his lapel and a big gold gavel on his back. Over
+		-- the Captain's frame (he gives the orders), on the Sound path (an auctioneer's voice: "going, going, gone").
+		Sterling = {
+			name = "Silas Sterling",
+			title = "The Auctioneer",
+			creature = false,
+			robot = true,
+			path = "Sound",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 180, 150, 90 },
+				eye = { 255, 200, 90 },
+				suit = { 196, 150, 60 },
+				trim = { 190, 30, 40 },
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 4, 16, 1 }, -- gold, brown, red
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Take Over the World", -- Roblox catalog face (the dealer's smirk)
+					beard = "Villain Moustache", -- a Roblox catalog moustache
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5548,6 +5703,111 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Daisy = {
+			name = "DAISY THE PONY RESCUER",
+			anchor = "site",
+			site = "ZoneZwPaddock",
+			color = { 250, 200, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My ponies need a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 90, 70, 30 },
+				skin = { 230, 190, 160 },
+				hair = { 160, 60, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 2,
+				hair = 2, -- red
+				colors = { 4, 16, 18 }, -- gold, brown, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Freckled Grin", -- Roblox catalog face
+					hair = "Belle Of Belfast Long Red Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Petra = {
+			name = "PETRA THE CLIMBING COACH",
+			anchor = "site",
+			site = "ZoneZwCragWall",
+			color = { 90, 200, 160 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The wall needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 90, 80 },
+				skin = { 200, 150, 110 },
+				hair = { 30, 25, 25 },
+				shape = "slick",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 1, -- black
+				colors = { 7, 13, 18 }, -- green, orange, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Happy Wink", -- Roblox catalog face
+					hair = "Blonde Action Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Lottie = {
+			name = "LOTTIE OF THE CAROUSEL",
+			anchor = "site",
+			site = "ZoneZwzCarousel",
+			color = { 210, 40, 50 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The carousel needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 120, 30, 40 },
+				skin = { 160, 105, 70 },
+				hair = { 24, 24, 28 },
+				shape = "long",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 5,
+				hair = 1, -- black
+				colors = { 1, 18, 11 }, -- red, white, navy
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Angelic", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -20599,6 +20859,674 @@ return {
 							who = "percival",
 							hero = "Every pearl in this bay belongs in MY case! Time you sank, hero!",
 							villain = "My jewels, my charts, my treasure! You're going to the bottom, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's ninth chain): The Pony Rescue. Daisy takes in old and
+		-- unwanted ponies and lets the county kids ride them on Saturdays, and this week her fences are cut, her ponies
+		-- go missing in the night and robot wranglers chase the rest across the fields. The twist lands at step 4: it is
+		-- Bronco Bixby, the rodeo crook, rounding up her ponies for his rigged travelling rodeo. The Vigil bring the
+		-- ponies home; the Dread Syndicate rob his rodeo's ticket box and sell his rigged bull list. Both face Bronco
+		-- Bixby in the paddock.
+		{
+			id = "PonyRescue",
+			bit = 73,
+			name = "The Pony Rescue",
+			layer = "district",
+			district = "Farmland",
+			giver = "Daisy",
+			site = "ZoneZwPaddock",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "BRONCO BIXBY", title = "THE RODEO CROOK" },
+			reward = { share = 3, title = "Pony Pal" },
+			blurb = {
+				hero = "Rescued ponies vanish in the night and robot wranglers chase the rest off the farm.",
+				villain = "A rodeo crook is rustling ponies for his rigged show. His ticket box is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Twelve old ponies, a hundred happy kids on Saturdays, and someone's stealing them. Help?",
+					villain = "Somebody's rustling my ponies, and rustling pays. Want to find out who's buying?",
+				},
+				resume = {
+					hero = "The wranglers are back at the fences. Let's go.",
+					villain = "His wranglers are back in the paddock. Let's go.",
+				},
+				done = {
+					hero = "Every pony home and the kids riding again! Pick a pony, hero. Pickles likes you best.",
+					villain = "His box is empty and his list is sold. Now leave my ponies out of your business.",
+				},
+			},
+			steps = {
+				-- 1. Daisy at the paddock
+				{
+					hero = { kind = "talk", text = "Meet Daisy at her pony paddock" },
+					villain = { kind = "talk", text = "Get Daisy's tip at her pony paddock" },
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "Daisy",
+							hero = "Cut fences, three ponies gone and robot wranglers chasing the rest. Help me!",
+							villain = "Whoever's rustling my ponies pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robot wranglers are at the fence right now! Scrap them before they lasso another pony!",
+							villain = "Their robots dropped three saddlebags by the fence. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The wranglers / the saddlebags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robot wranglers at the fence",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped saddlebags",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							text = "Yee-haw! Rope 'em all, boys! Every pony here rides in MY rodeo!",
+						},
+					},
+				},
+				-- 3. The foal / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a lost foal back to the paddock",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the bull list",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "Daisy",
+							hero = "Little Pickles bolted into the wheat when the robots came. Bring him home!",
+							villain = "That bot's carrying a list of rodeo bulls, rigged ones. Catch it and see whose!",
+						},
+					},
+				},
+				-- 4. The twist: Bronco Bixby
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in rodeo hats",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the bull list to a rival rodeo",
+					},
+					at = "ZoneZwPaddock",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Bixby's Rodeo hats on every robot! Bronco Bixby is rustling ponies for his show!",
+							villain = "The rodeo boss knows that list: Bronco Bixby's rigged bulls! He's rustling ponies!",
+						},
+						{
+							who = "Daisy",
+							hero = "Bixby! He wanted my ponies for his rodeo and I said they've earned a rest. Never.",
+							villain = "Bixby! Then his rodeo's ticket box is sitting in his trailer. Help yourself.",
+						},
+					},
+				},
+				-- 5. The ride / hold the paddock
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the paddock while the kids ride",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the paddock while your crew hits his trailer",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							hero = "Pony rides? Not on my watch! Wranglers, scatter the lot!",
+							villain = "My tickets! My trailer! Somebody stop those rustlers!",
+						},
+					},
+				},
+				-- 6. The pens / the brands
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding his pony pens",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three rodeo ledgers",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's penned the stolen ponies behind the barn! Scrap the guards and open the gates!",
+							villain = "Three ledgers, every rigged ride he's sold. A rival rodeo would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The sheriff / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the county sheriff",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival rodeo",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The sheriff shut his rodeo down. But Bronco Bixby has ridden out here himself, and he's furious.",
+							villain = "The rival rodeo paid. Bronco Bixby has ridden out here himself, and he wants his ledgers back.",
+						},
+					},
+				},
+				-- 8. The finale: Bronco Bixby in the paddock
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Bixby",
+						hpMult = 15,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Bronco Bixby and save the ponies",
+						villainText = "Topple Bronco Bixby and keep his ledgers",
+					},
+					villain = "same",
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							hero = "Those ponies are MY show stars now! Time you got roped, hero!",
+							villain = "My tickets, my ledgers, my rodeo! I'll rope you like a calf, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the Old Quarry's seventh chain): The Climbing Club. Petra runs the
+		-- free climbing club on the old quarry's cut face, and kids from all over the city learn to climb there for
+		-- nothing. This week the holds come loose, the bolts are cut and robots chase the climbers off the wall. The
+		-- twist lands at step 4: it is Granite Gorman, who owns the city's pricey gym chain, wrecking the free wall
+		-- so every climber has to pay him. The Vigil save the wall and the club; the Dread Syndicate rob his gym's
+		-- cash and sell his member list. Both face Granite Gorman at the foot of the wall.
+		{
+			id = "ClimbingClub",
+			bit = 74,
+			name = "The Climbing Club",
+			layer = "district",
+			district = "OldQuarry",
+			giver = "Petra",
+			site = "ZoneZwCragWall",
+			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the Old Quarry's level floor
+			villain = { name = "GRANITE GORMAN", title = "THE GYM TYCOON" },
+			reward = { share = 3, title = "Cliff Climber" },
+			blurb = {
+				hero = "The free climbing wall is falling apart, and robots chase the climbers off it.",
+				villain = "A gym tycoon is wrecking a free climbing wall. His gym's cash box is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Cut bolts, loose holds, robots on my wall. The kids learn to climb here for free. Help?",
+					villain = "Someone's paying robots to wreck my wall. Paying a lot. Want to find out who?",
+				},
+				resume = {
+					hero = "The robots are back on the wall. Let's go.",
+					villain = "His robots are back at the wall. Let's go.",
+				},
+				done = {
+					hero = "New bolts, every route open and the kids back on the rock! Climb with us anytime, hero.",
+					villain = "His cash is gone and his list is sold. Now let my climbers be.",
+				},
+			},
+			steps = {
+				-- 1. Petra at the wall
+				{
+					hero = { kind = "talk", text = "Meet Petra at her climbing wall" },
+					villain = { kind = "talk", text = "Get Petra's tip at her climbing wall" },
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "Petra",
+							hero = "Somebody cut half my bolts last night, and now robots are pulling the holds off!",
+							villain = "Robots wrecking a free wall cost money. Whoever pays them has plenty.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the wall right now! Scrap them before they pull another route down!",
+							villain = "Their robots dropped three bags of cut bolts. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The robots / the bolt bags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots pulling the holds off",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three bags of cut bolts",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							text = "Free climbing? Nothing's free. Tear it all down, boys!",
+						},
+					},
+				},
+				-- 3. The stuck climber / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a stuck climber down from the ledge",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the member list",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "Petra",
+							hero = "One of my kids is stuck on the high ledge with her rope cut. Get her down, please!",
+							villain = "That bot's carrying a gym's member list. Catch it and see whose!",
+						},
+					},
+				},
+				-- 4. The twist: Granite Gorman
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in gym shirts",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the member list to a rival gym",
+					},
+					at = "ZoneZwCragWall",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Gorman Gyms shirts on every robot! Granite Gorman is wrecking the free wall!",
+							villain = "The rival gym knows that list: Granite Gorman's! He's wrecking the free wall!",
+						},
+						{
+							who = "Petra",
+							hero = "Gorman! He offered to buy my club, and I said climbing should be free. Never.",
+							villain = "Gorman! Then his gym's cash box is sitting in his office. Help yourself.",
+						},
+					},
+				},
+				-- 5. The re-bolt / hold the wall
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the wall while Petra re-bolts it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the wall while your crew hits his gym",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							hero = "New bolts? Not on my watch! Robots, rip them out again!",
+							villain = "My cash box! My office! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The rope store / the cash pouches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen ropes",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three cash pouches",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's stashed the club's stolen ropes in the old shed! Scrap the guards and get them back!",
+							villain = "Three cash pouches, every fee he's charged this month. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The ranger / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the quarry ranger",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones out of the quarry",
+					},
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The ranger fined his gyms. But Granite Gorman has come down to the wall himself, and he's furious.",
+							villain = "You got away clean. Granite Gorman has come down to the wall himself, and he wants his cash back.",
+						},
+					},
+				},
+				-- 8. The finale: Granite Gorman at the wall
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Gorman",
+						hpMult = 66,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Granite Gorman and save the wall",
+						villainText = "Topple Granite Gorman and keep his cash",
+					},
+					villain = "same",
+					at = "ZoneZwCragWall",
+					lines = {
+						{
+							who = "gorman",
+							hero = "This rock is MY gym's competition, hero! Time you took a fall!",
+							villain = "My cash, my list, my gyms! You'll pay for every cent, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's first chain): The Carousel. Lottie keeps the park's old
+		-- carousel turning, and every child in the city has ridden its hand-carved horses. This week robots pry the
+		-- horses off their poles one by one and run off with them. The twist lands at step 4: it is Silas Sterling,
+		-- the city's grand auctioneer, stealing the horses to sell to rich collectors as antiques. The Vigil save the
+		-- horses and the carousel; the Dread Syndicate rob his auction vault and sell his buyers' list. Both face
+		-- Silas Sterling by the carousel.
+		{
+			id = "Carousel",
+			bit = 75,
+			name = "The Carousel",
+			layer = "district",
+			district = "Park",
+			giver = "Lottie",
+			site = "ZoneZwzCarousel",
+			unlock = { story = 3, level = 8 }, -- after Act 1's third mission
+			villain = { name = "SILAS STERLING", title = "THE AUCTIONEER" },
+			reward = { share = 3, title = "Carousel Keeper" },
+			blurb = {
+				hero = "Robots are stealing the park carousel's carved horses, one by one.",
+				villain = "Someone is stealing carousel horses to sell. His vault must be full.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots are prying my horses off their poles! Every kid in the city rode them. Help?",
+					villain = "Someone's paying robots to steal my horses. Paying a lot. Want to know who?",
+				},
+				resume = {
+					hero = "The robots are back at the carousel. Let's go.",
+					villain = "His robots are back at the carousel. Let's go.",
+				},
+				done = {
+					hero = "Every horse home and the music playing again! Ride free anytime, hero.",
+					villain = "His vault is empty and his buyers are scattered. Now leave my horses be.",
+				},
+			},
+			steps = {
+				-- 1. Lottie at the carousel
+				{
+					hero = { kind = "talk", text = "Meet Lottie at the park's carousel" },
+					villain = { kind = "talk", text = "Get Lottie's tip at the park's carousel" },
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "Lottie",
+							hero = "Three horses gone since Monday, and the robots came back for more this morning!",
+							villain = "Somebody pays robots to steal old wooden horses. That's a buyer with deep pockets.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the carousel right now! Scrap them before they pry another horse loose!",
+							villain = "Their robots dropped three brass poles by the paths. Grab them, they're worth a bundle!",
+						},
+					},
+				},
+				-- 2. The robots / the brass poles
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots prying the horses loose",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped brass poles",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							text = "Lot seven, the painted grey! Pry it loose and mind the gold leaf!",
+						},
+					},
+				},
+				-- 3. The horse thief / the courier
+				{
+					hero = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the robot running off with a horse",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the buyers' list",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "Lottie",
+							hero = "That one has Bluebell, the oldest horse of all! It's running for the lake path!",
+							villain = "That bot's carrying a list of buyers. Catch it and see who's selling!",
+						},
+					},
+				},
+				-- 4. The twist: Silas Sterling
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with auction tags",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the buyers' list to a rival dealer",
+					},
+					at = "ZoneZwzCarousel",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Sterling Auction House tags on every robot! Silas Sterling is stealing the horses!",
+							villain = "The rival knows that list: Silas Sterling's! He's selling the horses as antiques!",
+						},
+						{
+							who = "Lottie",
+							hero = "Sterling! He said horses this old belong in glass cases, not under children. Never!",
+							villain = "Sterling! Then his auction vault is full of stolen treasures. Help yourself.",
+						},
+					},
+				},
+				-- 5. Bolt the horses back / hold the carousel
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the carousel while Lottie bolts the horses back on",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the carousel while your crew hits his vault",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							hero = "Bolting them back on? Going, going... not gone! Robots, pry them off again!",
+							villain = "My vault! My catalogue! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The stolen horses / the cash bags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen horses",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three bags of auction money",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's hidden the stolen horses in crates by the paths! Scrap the guards and bring them home!",
+							villain = "Three bags of auction money, every sale this month. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The ranger / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the park ranger",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones down the park paths",
+					},
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The ranger closed his auction house. But Silas Sterling has come to the carousel himself.",
+							villain = "You got away clean. Silas Sterling has come to the carousel himself, and he wants his money.",
+						},
+					},
+				},
+				-- 8. The finale: Silas Sterling at the carousel
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Sterling",
+						hpMult = 12,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Silas Sterling and save the carousel",
+						villainText = "Topple Silas Sterling and keep his money",
+					},
+					villain = "same",
+					at = "ZoneZwzCarousel",
+					lines = {
+						{
+							who = "sterling",
+							hero = "Every fine thing has a price, hero, and yours is going under the hammer!",
+							villain = "My money, my list, my buyers! Going, going... you're gone, thief!",
 						},
 					},
 				},

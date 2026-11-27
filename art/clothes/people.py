@@ -4632,6 +4632,241 @@ def percival():
     return s.im, p.im
 
 
+def daisy():
+    """Daisy the pony rescuer (The Pony Rescue, 2026-11-27): a red and white gingham shirt with rolled cuffs, a gold
+    horseshoe patch on the chest pocket, a brown suede vest, a pony's head stitched on the back over the words of
+    her rescue's sign drawn as a rosette, worn jeans with brown knee patches and brown riding boots."""
+    s, p = T(), T()
+    red, white, suede = (200, 50, 50), (245, 240, 235), (140, 95, 60)
+    top(s, white)
+
+    def gingham(d):
+        for x in range(0, W, 12):
+            d.rectangle([x, 0, x + 5, H], fill=(200, 50, 50, 150))
+        for y in range(0, H, 12):
+            d.rectangle([0, y, W, y + 5], fill=(200, 50, 50, 150))
+
+    overlay(s, sheet(gingham), 1.0)
+    s.limb_band(shade(red, 0.8), HAND - 18, HAND - 8)  # the rolled cuffs
+    fx, fy, _, _ = front()
+    s.d.rectangle([fx, fy, fx + 30, fy + UT_PX], fill=suede)  # the vest's two fronts
+    s.d.rectangle([fx + 97, fy, fx + 127, fy + UT_PX], fill=suede)
+    s.d.line([(fx + 30, fy), (fx + 30, fy + UT_PX)], fill=shade(suede, 0.6), width=2)
+    s.d.line([(fx + 97, fy), (fx + 97, fy + UT_PX)], fill=shade(suede, 0.6), width=2)
+    s.d.rectangle([fx + 40, fy + 26, fx + 62, fy + 48], fill=white, outline=DARK)  # the pocket
+    s.d.arc([fx + 44, fy + 30, fx + 58, fy + 46], 140, 400, fill=(220, 170, 50), width=4)  # the gold horseshoe
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56
+    for k, r in enumerate((40, 32)):  # the rosette
+        c = (220, 170, 50) if k == 0 else (60, 110, 200)
+        pts = []
+        for i in range(24):
+            a = math.radians(i * 15)
+            rr = r if i % 2 == 0 else r - 6
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+        s.d.polygon(pts, fill=c, outline=DARK)
+    s.d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=white, outline=DARK)
+    s.d.polygon([(cx - 8, cy + 14), (cx - 10, cy - 4), (cx - 2, cy - 16), (cx + 12, cy - 12), (cx + 14, cy - 4),
+                 (cx + 4, cy - 2), (cx + 4, cy + 14)], fill=(150, 100, 60), outline=DARK)  # the pony's head
+    s.d.polygon([(cx - 2, cy - 16), (cx - 12, cy - 8), (cx - 10, cy + 6)], fill=(90, 55, 30))  # its mane
+    s.d.ellipse([cx + 3, cy - 10, cx + 7, cy - 6], fill=DARK)
+    s.d.polygon([(cx - 14, cy + 34), (cx - 6, cy + 20), (cx, cy + 34)], fill=(60, 110, 200), outline=DARK)  # the ribbons
+    s.d.polygon([(cx + 14, cy + 34), (cx + 6, cy + 20), (cx, cy + 34)], fill=(60, 110, 200), outline=DARK)
+    legs(p, (70, 100, 150), HAND - 8)
+    for slots in (RIGHT, LEFT):
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 10, y + 44, x + w - 11, y + 66], 5, fill=(140, 95, 60), outline=DARK)  # knee patches
+    shoes(p, (110, 70, 40), HAND - 30)
+    return s.im, p.im
+
+
+def bixby():
+    """Bronco Bixby (The Pony Rescue's finale, 2026-11-27): a gaudy purple rodeo shirt with silver fringe across
+    the chest, rhinestone stars, a white yoke, a coiled lasso on the back, a huge horseshoe belt
+    buckle, black chaps with silver studs over blue jeans and brown boots."""
+    s, p = T(), T()
+    purple, silver, white = (110, 50, 150), (220, 220, 230), (240, 235, 245)
+    top(s, purple)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx, fy), (fx + 127, fy), (fx + 127, fy + 18), (fx + 64, fy + 34), (fx, fy + 18)], fill=white,
+                outline=DARK)  # the yoke
+    for x in range(fx + 2, fx + 126, 6):  # the fringe under the yoke
+        y0 = fy + 18 + (16 * (1 - abs(x - fx - 64) / 64))
+        s.d.line([(x, y0), (x, y0 + 14)], fill=silver, width=2)
+    s.limb_band(white, 0, 12)
+    for cx, cy in ((fx + 24, fy + 62), (fx + 104, fy + 62), (fx + 40, fy + 92), (fx + 88, fy + 92)):
+        pts = []
+        for i in range(10):  # the rhinestone stars
+            a = math.radians(-90 + i * 36)
+            r = 9 if i % 2 == 0 else 4
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        s.d.polygon(pts, fill=silver, outline=(150, 150, 170))
+    for i in range(6):  # the pearl snaps
+        s.d.ellipse([fx + 61, fy + 40 + i * 13, fx + 67, fy + 46 + i * 13], fill=white, outline=DARK)
+    bx, by, _, _ = back()
+    s.d.rectangle([bx, by, bx + 127, by + 18], fill=white)
+    cx, cy = bx + 64, by + 64
+    for r in (34, 27, 20):  # the coiled lasso
+        s.d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], outline=(200, 170, 110), width=4)
+    s.d.line([(cx + 20, cy + 16), (cx + 42, cy + 50)], fill=(200, 170, 110), width=4)
+    legs(p, (60, 90, 150), HAND - 8)
+    for slots in (RIGHT, LEFT):  # the black chaps over the jeans, with silver studs
+        for side in ("F", "L", "R"):
+            x, y, w, _ = slots[side]
+            p.d.rectangle([x + 2, y, x + w - 3, y + HAND - 10], fill=(30, 30, 34))
+            for yy in range(y + 8, y + HAND - 12, 16):
+                p.d.ellipse([x + w // 2 - 3, yy, x + w // 2 + 3, yy + 6], fill=silver)
+    belt(p, (60, 40, 30), GOLD, h=11)
+    pfx, pfy, _, _ = TORSO["F"]
+    p.d.rectangle([pfx + 50, pfy + UT_PX - 6, pfx + 78, pfy + UT_PX + 22], fill=(30, 30, 34))
+    p.d.arc([pfx + 52, pfy + UT_PX - 4, pfx + 76, pfy + UT_PX + 20], 140, 400, fill=GOLD, width=5)  # the horseshoe buckle
+    shoes(p, (120, 75, 40), HAND - 8)
+    return s.im, p.im
+
+
+def petra():
+    """Petra the climbing coach (The Climbing Club, 2026-11-27): a green climbing tank top with an orange
+    mountain-and-rope badge, chalk handprints on the front, a coiled orange rope slung over the back, grey
+    climbing trousers with a red harness (waist belt and leg loops), an orange chalk bag on the hip and grey
+    climbing shoes."""
+    s, p = T(), T()
+    green, orange, white = (60, 170, 110), (240, 140, 40), (245, 245, 240)
+    top(s, green, sleeve=0)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 40
+    s.d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=white, outline=DARK, width=2)  # the badge
+    s.d.polygon([(cx - 14, cy + 10), (cx - 3, cy - 12), (cx + 4, cy - 2), (cx + 8, cy - 8), (cx + 15, cy + 10)],
+                fill=orange, outline=DARK)
+    s.d.arc([cx - 16, cy - 2, cx + 16, cy + 22], 200, 340, fill=(140, 90, 50), width=2)  # the rope
+    for hx, hy in ((fx + 24, fy + 86), (fx + 98, fy + 92)):  # chalk handprints
+        s.d.ellipse([hx - 7, hy - 6, hx + 7, hy + 8], fill=(235, 235, 230))
+        for k in range(4):
+            s.d.ellipse([hx - 8 + k * 5, hy - 14, hx - 4 + k * 5, hy - 5], fill=(235, 235, 230))
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54
+    for r in (34, 28, 22):  # the coiled rope
+        s.d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], outline=orange, width=4)
+    s.d.line([(bx + 10, by), (cx - 26, cy - 14)], fill=orange, width=4)  # slung over the shoulder
+    legs(p, (120, 120, 128), HAND - 8)
+    belt(p, (200, 40, 40), (180, 180, 190), h=10)  # the harness's waist belt
+    for slots in (RIGHT, LEFT):  # the harness's leg loops
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            p.d.rectangle([x, y + 6, x + w - 1, y + 13], fill=(200, 40, 40))
+    pfx, pfy, _, _ = TORSO["B"]
+    p.d.rounded_rectangle([pfx + 50, pfy + UT_PX + 10, pfx + 78, pfy + UT_PX + 40], 6, fill=orange, outline=DARK)  # the chalk bag
+    p.d.rectangle([pfx + 50, pfy + UT_PX + 10, pfx + 78, pfy + UT_PX + 16], fill=white)
+    shoes(p, (90, 90, 96), HAND - 8)
+    return s.im, p.im
+
+
+def gorman():
+    """Granite Gorman (The Climbing Club's finale, 2026-11-27): a glossy black tracksuit jacket with gold piping,
+    his own gold mountain logo on the chest and a huge one on the back, a gold whistle and a stopwatch on
+    lanyards, gold stripes down the sleeves and trousers and white trainers."""
+    s, p = T(), T()
+    black, gold, white = (25, 25, 30), (230, 190, 60), (245, 245, 245)
+    top(s, black)
+    for slots in (RIGHT, LEFT):  # the sleeve stripes
+        for side in ("L", "R"):
+            x, y, w, _ = slots[side]
+            s.d.rectangle([x + w // 2 - 4, y, x + w // 2 + 4, y + HAND - 1], fill=gold)
+    fx, fy, _, _ = front()
+    s.d.line([(fx + 64, fy), (fx + 64, fy + UT_PX)], fill=gold, width=3)  # the zip
+    s.d.polygon([(fx + 50, fy), (fx + 64, fy + 14), (fx + 78, fy)], fill=shade(black, 1.6))  # the collar
+    s.d.polygon([(fx + 82, fy + 46), (fx + 96, fy + 24), (fx + 104, fy + 36), (fx + 110, fy + 28), (fx + 120, fy + 46)],
+                fill=gold, outline=DARK)  # the logo
+    s.d.line([(fx + 50, fy + 6), (fx + 40, fy + 60)], fill=white, width=2)  # the whistle's lanyard
+    s.d.rounded_rectangle([fx + 32, fy + 58, fx + 46, fy + 66], 3, fill=gold, outline=DARK)
+    s.d.line([(fx + 78, fy + 6), (fx + 74, fy + 72)], fill=white, width=2)  # the stopwatch's lanyard
+    s.d.ellipse([fx + 66, fy + 70, fx + 82, fy + 86], fill=(200, 200, 210), outline=DARK, width=2)
+    s.d.line([(fx + 74, fy + 78), (fx + 78, fy + 74)], fill=DARK, width=2)
+    bx, by, _, _ = back()
+    s.d.polygon([(bx + 14, by + 92), (bx + 50, by + 24), (bx + 68, by + 52), (bx + 84, by + 34), (bx + 114, by + 92)],
+                fill=gold, outline=DARK, width=2)  # the big logo
+    s.d.polygon([(bx + 42, by + 40), (bx + 50, by + 24), (bx + 58, by + 40)], fill=white)  # the snowcap
+    legs(p, black, HAND - 8)
+    for slots in (RIGHT, LEFT):
+        for side in ("L", "R"):
+            x, y, w, _ = slots[side]
+            p.d.rectangle([x + w // 2 - 4, y, x + w // 2 + 4, y + HAND - 9], fill=gold)
+    shoes(p, white, HAND - 8, sole=(200, 200, 205))
+    return s.im, p.im
+
+
+def lottie():
+    """Lottie the carousel keeper (The Carousel, the park's first chain, 2026-11-27): a cream blouse under a
+    red-and-white striped waistcoat with gold buttons, a gold carousel-horse badge, a ring of brass keys on the
+    hip, a painted carousel horse on the back, navy trousers and red buckled shoes."""
+    s, p = T(), T()
+    cream, red, white, navy = (248, 238, 216), (210, 40, 50), (248, 244, 236), (40, 50, 100)
+    top(s, cream)
+    fx, fy, _, _ = front()
+    for k in range(0, 128, 16):  # the striped waistcoat (front, sides and back), open at the neck
+        for side in SIDES4:
+            x, y, w, _ = TORSO[side]
+            if k < w:
+                s.d.rectangle([x + k, y + 14, x + min(k + 7, w - 1), y + UT_PX - 1], fill=red)
+                s.d.rectangle([x + k + 8, y + 14, x + min(k + 15, w - 1), y + UT_PX - 1], fill=white)
+    s.d.polygon([(fx + 44, fy + 14), (fx + 84, fy + 14), (fx + 64, fy + 46)], fill=cream)  # the neck's V
+    buttons(s, fx + 64, fy + 56, 4, 14)
+    cx, cy = fx + 96, fy + 34  # the badge: a gold horse on a pole
+    s.d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=GOLD, outline=DARK, width=2)
+    s.d.line([(cx, cy - 12), (cx, cy + 12)], fill=DARK, width=2)
+    s.d.polygon([(cx - 8, cy - 2), (cx + 6, cy - 6), (cx + 9, cy + 2), (cx - 6, cy + 5)], fill=white, outline=DARK)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 56  # the painted horse on the back, on its striped pole
+    s.d.rectangle([cx - 3, by + 16, cx + 3, by + 104], fill=GOLD, outline=DARK)
+    s.d.ellipse([cx - 30, cy - 12, cx + 22, cy + 14], fill=white, outline=DARK, width=2)  # the body
+    s.d.polygon([(cx + 14, cy - 8), (cx + 34, cy - 30), (cx + 42, cy - 22), (cx + 26, cy + 2)], fill=white, outline=DARK)  # neck
+    s.d.polygon([(cx + 18, cy - 20), (cx + 30, cy - 36), (cx + 36, cy - 30)], fill=red)  # the mane
+    s.d.line([(cx - 20, cy + 10), (cx - 30, cy + 34)], fill=DARK, width=4)  # legs
+    s.d.line([(cx + 10, cy + 10), (cx + 18, cy + 34)], fill=DARK, width=4)
+    s.d.rectangle([cx - 10, cy - 10, cx + 4, cy + 2], fill=red, outline=DARK)  # the saddle
+    legs(p, navy, HAND - 8)
+    belt(p, (90, 60, 40), GOLD, h=8)
+    pfx, pfy, _, _ = TORSO["F"]
+    for k in range(3):  # the key ring on the hip
+        p.d.line([(pfx + 92 + k * 5, pfy + UT_PX + 12), (pfx + 90 + k * 6, pfy + UT_PX + 30)], fill=GOLD, width=3)
+    p.d.ellipse([pfx + 86, pfy + UT_PX + 6, pfx + 104, pfy + UT_PX + 18], outline=GOLD, width=3)
+    shoes(p, red, HAND - 8, sole=(90, 20, 30))
+    return s.im, p.im
+
+
+def sterling():
+    """Silas Sterling (The Carousel's finale, 2026-11-27): the auctioneer's mustard-check three-piece suit, a
+    brown waistcoat with a gold pocket-watch chain, a red bow tie, a LOT tag pinned on the lapel, a big gold gavel
+    on the back, check trousers and spats over brown shoes."""
+    s, p = T(), T()
+    mustard, brown, red = (196, 150, 60), (100, 64, 36), (190, 30, 40)
+    top(s, mustard)
+    overlay(s, plaid_img(mustard, shade(mustard, 0.62), (240, 214, 150)), 0.7)
+    fx, fy, _, _ = front()
+    lapels(s, shade(mustard, 0.8), 40, 34, brown)
+    s.d.polygon([(fx + 52, fy), (fx + 76, fy), (fx + 64, fy + 14)], fill=(245, 240, 228))  # the shirt collar
+    tie(s, red, bow=True)
+    buttons(s, fx + 64, fy + 48, 3, 14, c=GOLD, r=3)
+    s.d.arc([fx + 66, fy + 52, fx + 104, fy + 84], 200, 340, fill=GOLD, width=2)  # the watch chain
+    s.d.ellipse([fx + 98, fy + 66, fx + 112, fy + 80], fill=GOLD, outline=DARK, width=2)  # the watch
+    tx, ty = fx + 30, fy + 22  # the LOT tag on its string
+    s.d.line([(tx + 8, ty - 6), (tx + 10, ty)], fill=DARK, width=1)
+    s.d.polygon([(tx, ty), (tx + 22, ty), (tx + 22, ty + 14), (tx, ty + 14)], fill=(245, 240, 228), outline=DARK)
+    s.d.line([(tx + 4, ty + 7), (tx + 18, ty + 7)], fill=red, width=3)
+    bx, by, _, _ = back()
+    cx, cy = bx + 64, by + 54  # the gold gavel
+    s.d.polygon([(cx - 6, cy - 4), (cx + 34, cy + 34), (cx + 26, cy + 42), (cx - 14, cy + 4)], fill=GOLD, outline=DARK, width=2)
+    s.d.rounded_rectangle([cx - 34, cy - 30, cx + 6, cy - 2], 6, fill=GOLD, outline=DARK, width=2)
+    s.d.line([(cx - 34, cy - 16), (cx + 6, cy - 16)], fill=shade(GOLD, 0.7), width=2)
+    legs(p, mustard, HAND - 8)
+    overlay(p, plaid_img(mustard, shade(mustard, 0.62), (240, 214, 150)), 0.7)
+    shoes(p, brown, HAND - 8, sole=(50, 30, 20))
+    for slots in (RIGHT, LEFT):  # the spats
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            p.d.rectangle([x, y + HAND - 14, x + w - 1, y + HAND - 7], fill=(236, 232, 222))
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4735,6 +4970,12 @@ PEOPLE = {
     "Ingrid": ingrid, "Slush": slush,
     # The Pearl Farm (Underwater district chain, 2026-11-27): the pearl farmer and Percival Pearl-Eye
     "Kailani": kailani, "Percival": percival,
+    # The Pony Rescue (Farmland district chain, 2026-11-27): Daisy the pony rescuer and Bronco Bixby
+    "Daisy": daisy, "Bixby": bixby,
+    # The Climbing Club (Old Quarry district chain, 2026-11-27): Petra the climbing coach and Granite Gorman
+    "Petra": petra, "Gorman": gorman,
+    # The Carousel (the park's first chain, 2026-11-27): Lottie the carousel keeper and Silas Sterling
+    "Lottie": lottie, "Sterling": sterling,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4860,6 +5101,9 @@ PREVIEW = {
     "Roxie": (K[2], (200, 60, 40), "Hero"), "Lugnut": (K[3], (30, 25, 20), "Stern"),
     "Ingrid": (K[1], (240, 220, 170), "Hero"), "Slush": (K[2], (110, 70, 40), "Sharp"),
     "Kailani": (K[4], (30, 25, 25), "Hero"), "Percival": (K[1], (120, 90, 200), "Sharp"),
+    "Daisy": (K[2], (160, 60, 40), "Hero"), "Bixby": (K[3], (110, 70, 40), "Sharp"),
+    "Petra": (K[3], (30, 25, 25), "Hero"), "Gorman": (K[1], (30, 25, 25), "Sharp"),
+    "Lottie": (K[5], (24, 24, 28), "Hero"), "Sterling": (K[2], (60, 40, 28), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4874,7 +5118,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair", "Roxie", "Lugnut", "Ingrid", "Slush", "Kailani", "Percival", "Daisy", "Bixby", "Petra", "Gorman", "Lottie", "Sterling"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

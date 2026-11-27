@@ -9649,6 +9649,367 @@
     "title": "The Pearl Thief"
   },
   {
+    "bit": 141,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        110,
+        50,
+        150
+      ],
+      [
+        220,
+        220,
+        230
+      ],
+      [
+        255,
+        220,
+        120
+      ]
+    ],
+    "dress": "Bixby",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        120
+      ],
+      "metal": [
+        170,
+        140,
+        100
+      ],
+      "suit": [
+        110,
+        50,
+        150
+      ],
+      "trim": [
+        220,
+        220,
+        230
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Bixby",
+    "kind": "Captain",
+    "look": {
+      "build": 3,
+      "colors": [
+        14,
+        19,
+        16
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Fancy Moustache",
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Sinister"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "Bronco Bixby",
+    "person": "Bixby",
+    "rgb": [
+      [
+        240,
+        110,
+        190
+      ],
+      [
+        175,
+        180,
+        190
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "The Rodeo Crook"
+  },
+  {
+    "bit": 142,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        25,
+        25,
+        30
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "dress": "Gorman",
+    "dressBody": {
+      "eye": [
+        255,
+        210,
+        60
+      ],
+      "metal": [
+        140,
+        140,
+        150
+      ],
+      "suit": [
+        25,
+        25,
+        30
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Gorman",
+    "kind": "Interceptor",
+    "look": {
+      "build": 2,
+      "colors": [
+        1,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 1,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Short Goatee",
+        "feet": "Armored Boots",
+        "hair": "Clean Shiny Spikes",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Slickfang"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Granite Gorman",
+    "person": "Gorman",
+    "rgb": [
+      [
+        235,
+        60,
+        60
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "The Gym Tycoon"
+  },
+  {
+    "bit": 143,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        196,
+        150,
+        60
+      ],
+      [
+        190,
+        30,
+        40
+      ],
+      [
+        255,
+        200,
+        90
+      ]
+    ],
+    "dress": "Sterling",
+    "dressBody": {
+      "eye": [
+        255,
+        200,
+        90
+      ],
+      "metal": [
+        180,
+        150,
+        90
+      ],
+      "suit": [
+        196,
+        150,
+        60
+      ],
+      "trim": [
+        190,
+        30,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Sterling",
+    "kind": "Captain",
+    "look": {
+      "build": 2,
+      "colors": [
+        4,
+        16,
+        1
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Villain Moustache",
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Take Over the World"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Silas Sterling",
+    "person": "Sterling",
+    "rgb": [
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        120,
+        75,
+        45
+      ],
+      [
+        235,
+        60,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Auctioneer"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

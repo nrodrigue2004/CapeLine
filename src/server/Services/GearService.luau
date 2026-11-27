@@ -56,13 +56,15 @@ local function dropPacket(
 	level: number,
 	kind: string,
 	stored: any,
-	dust: number
+	dust: number,
+	gone: any?
 ): { [string]: any }
 	local char = ProfileSchema.active(profile)
 	local wornId = char.equipment[stored.slot] or 0
 	local worn = if wornId ~= 0 then Inventory.find(profile, wornId) else nil
 	local better = kind ~= "salvaged" and GearMath.better(Config, stored, worn, level)
-	return { piece = stored, kind = kind, dust = dust, better = better or nil }
+	-- (after polish pass 39) `gone`: the stash piece a full stash gave up for this one, so the toast can name it
+	return { piece = stored, kind = kind, dust = dust, better = better or nil, gone = gone }
 end
 
 -- Rebuild the hero's stats and look from what the active character wears
@@ -156,8 +158,8 @@ function GearService.grant(player: Player, source: string, zoneLevel: number): {
 				path = hero.startSet,
 			}
 		)
-		local kind, stored, dust = Inventory.add(Config, profile, piece)
-		Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
+		local kind, stored, dust, gone = Inventory.add(Config, profile, piece)
+		Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust, gone))
 		Analytics.event(player, "gear_drop", 1, { tier, source, ilvl })
 		table.insert(out, stored)
 		if (tier == "Epic" or tier == "Legendary") and GearService.onRareDrop then
@@ -189,8 +191,8 @@ function GearService.grantMythic(player: Player, bossTier: string, zoneLevel: nu
 	-- always a stat piece (never the gadget slot); (polish pass 30) in a slot the account has no Mythic in yet
 	local piece =
 		GearMath.roll(Config, rng, "Mythic", ilvl, { slot = GearMath.mythicSlot(Config, rng, profile.stash) })
-	local kind, stored, dust = Inventory.add(Config, profile, piece)
-	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
+	local kind, stored, dust, gone = Inventory.add(Config, profile, piece)
+	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust, gone))
 	Analytics.event(player, "gear_drop", 1, { "Mythic", "bossMythic", ilvl })
 	if GearService.onRareDrop then
 		GearService.onRareDrop(player, profile)
@@ -226,8 +228,8 @@ function GearService.grantLegendary(player: Player, bossTier: string, zoneLevel:
 			path = hero.startSet,
 		}
 	)
-	local kind, stored, dust = Inventory.add(Config, profile, piece)
-	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
+	local kind, stored, dust, gone = Inventory.add(Config, profile, piece)
+	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust, gone))
 	Analytics.event(player, "gear_drop", 1, { "Legendary", "bossLegendary", ilvl })
 	if GearService.onRareDrop then
 		GearService.onRareDrop(player, profile)
@@ -264,8 +266,8 @@ function GearService.grantPiece(
 	if o.gadget then
 		piece.gadget = table.find(G.gadgetOrder, o.gadget) or piece.gadget
 	end
-	local kind, stored, dust = Inventory.add(Config, profile, piece)
-	Net.fire("LootDrop", player, dropPacket(profile, level, kind, stored, dust))
+	local kind, stored, dust, gone = Inventory.add(Config, profile, piece)
+	Net.fire("LootDrop", player, dropPacket(profile, level, kind, stored, dust, gone))
 	Analytics.event(player, "gear_drop", 1, { tier, "story", ilvl })
 	DataService.changed(player)
 	DataService.saveSoon(player)

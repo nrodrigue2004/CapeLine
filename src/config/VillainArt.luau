@@ -24,7 +24,7 @@ return {
 		78799750135960,
 		110433986798596,
 		103007636055994,
-		112317618633546,
+		88294913012548,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -32,6 +32,7 @@ return {
 		["BARON VON HUSK"] = { 15, 1, 1 },
 		["BARONESS BUZZ"] = { 14, 1, 0 },
 		["BILGEWATER BRAM"] = { 17, 0, 0 },
+		["BRONCO BIXBY"] = { 18, 1, 0 },
 		["CAPTAIN BRINE"] = { 1, 0, 0 },
 		["CAPTAIN GOLDTOOTH"] = { 12, 0, 1 },
 		["CAPTAIN SQUALL"] = { 7, 1, 1 },
@@ -44,6 +45,7 @@ return {
 		["FRANCHISE FRANK"] = { 16, 1, 1 },
 		["GALE"] = { 2, 0, 0 },
 		["GLITTERBOMB"] = { 6, 0, 1 },
+		["GRANITE GORMAN"] = { 18, 0, 1 },
 		["HEADMASTER HALO"] = { 2, 1, 0 },
 		["LADY FACET"] = { 13, 1, 0 },
 		["LUGNUT LOU"] = { 17, 0, 1 },
@@ -58,6 +60,7 @@ return {
 		["PERCIVAL PEARL-EYE"] = { 18, 0, 0 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },
+		["SILAS STERLING"] = { 18, 1, 1 },
 		["SIR SANDFORD GRITT"] = { 14, 0, 0 },
 		["SLUSH SULLIVAN"] = { 17, 1, 1 },
 		["THE ANGLER"] = { 11, 1, 0 },

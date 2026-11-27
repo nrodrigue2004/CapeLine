@@ -970,6 +970,325 @@ mesh("CrowdFan", "FanSkin", [S(0.55, 0, 3.25, 0, segs=10, rings=6), S(0.25, -1.0
                              S(0.25, 1.05, 4.1, 0, segs=6, rings=4)], SKIN)
 
 
+# ================================================================ the farm field sets (2026-11-27, Lane B, Studio 2138): Daisy's
+# Pony Paddock, the Frozen Pond Rink, Hazel's Sheep Fold and the County Fair (Shared.SideQuestSets paddock, rink,
+# fold, fair; each set's middle is the field's middle, its front +z)
+POST = (120, 86, 58)
+PINE = (196, 170, 130)
+STRAW = (236, 214, 140)
+HAYDARK = (188, 150, 70)
+LEATHER = (140, 60, 40)
+ICE = (205, 235, 250)
+BOARD = (235, 240, 245)
+STRIPE = (210, 50, 60)
+CANVAS = (245, 238, 220)
+TROUGH_WATER = (110, 170, 220)
+PIE = (210, 150, 80)
+BLUE = (60, 110, 200)
+BOTTLE = (90, 170, 110)
+
+
+def fence(look, pre, h, gap, height, rail_rgb, rails, brace, slats=False):
+    """A rail fence round a square of half-width h with a gate gap in the front (+z) side, over
+    SideQuestSets.railFence's boxes: its posts (with caps), rails and the back and side panels' braces."""
+    posts = []
+    for (x, z) in [(-h, -h), (h, -h), (-h, h), (h, h), (0, -h), (-h, 0), (h, 0), (-gap / 2, h), (gap / 2, h)]:
+        posts.append(B(0.85, height + 0.15, 0.85, x, (height + 0.15) / 2, z, bev=0.12))
+        posts.append(C(0.6, 0.4, x, height + 0.35, z, segs=4, r2=0.08))  # (C is centred on its point)
+    mesh(look, pre + "Posts", posts, POST, "Wood")
+    rs = []
+    for f in rails:
+        y = height * f
+        rs.append(B(h * 2 - 0.9, 0.42, 0.3, 0, y, -h))
+        rs.append(B(0.3, 0.42, h * 2 - 0.9, -h, y, 0))
+        rs.append(B(0.3, 0.42, h * 2 - 0.9, h, y, 0))
+        run = h - gap / 2 - 0.9
+        rs.append(B(run, 0.42, 0.3, -h + 0.45 + run / 2, y, h))
+        rs.append(B(run, 0.42, 0.3, h - 0.45 - run / 2, y, h))
+    if brace:  # a brace across each back and side panel, low end at the corner
+        lo, hi = height * rails[0], height * rails[-1]
+        for (a, b) in [((-h, -h), (0, -h)), ((h, -h), (0, -h)), ((-h, -h), (-h, 0)), ((h, -h), (h, 0)),
+                       ((-h, h), (-h, 0)), ((h, h), (h, 0))]:
+            p = (a[0] + (b[0] - a[0]) * 0.06, lo, a[1] + (b[1] - a[1]) * 0.06)
+            q = (b[0] - (b[0] - a[0]) * 0.06, hi, b[1] - (b[1] - a[1]) * 0.06)
+            rs.append(T([p, q], 0.13, segs=5))
+    if slats:  # hurdle slats woven between the rails, every 1.5 studs
+        top, bot = height * rails[-1], height * rails[0]
+        n = int(h * 2 / 1.5)
+        for k in range(1, n):
+            t = -h + k * 2 * h / n
+            rs.append(B(0.22, top - bot, 0.12, t, (top + bot) / 2, -h))
+            rs.append(B(0.12, top - bot, 0.22, -h, (top + bot) / 2, t))
+            rs.append(B(0.12, top - bot, 0.22, h, (top + bot) / 2, t))
+            if abs(t) > gap / 2 + 0.6:
+                rs.append(B(0.22, top - bot, 0.12, t, (top + bot) / 2, h))
+    mesh(look, pre + "Rails", rs, rail_rgb, "Wood")
+
+
+# ---------------------------------------------------------------- Daisy's paddock fence (foot: the field's middle;
+# a white farm gate swung open against the front rails, outside)
+fence("PaddockFence", "PadFence", 12.5, 6, 4, PINE, (0.45, 0.85), True)
+gate = []
+for y in (0.9, 1.9, 2.9, 3.6):
+    gate.append(B(5.6, 0.32, 0.22, 6.0, y, 13.15, bev=0.06))
+for x in (3.3, 8.7):
+    gate.append(B(0.32, 3.2, 0.24, x, 2.25, 13.15, bev=0.06))
+gate.append(T([(3.4, 0.9, 13.15), (8.6, 3.6, 13.15)], 0.12, segs=5))
+gate.append(C(0.12, 0.6, 3.05, 1.6, 13.0, segs=6, axis="z"))  # the hinges
+gate.append(C(0.12, 0.6, 3.05, 3.2, 13.0, segs=6, axis="z"))
+mesh("PaddockFence", "PadGate", gate, (240, 236, 224), "Wood")
+
+# ---------------------------------------------------------------- the lean-to pony shelter (foot: its straw's middle;
+# the open side +z)
+fr = []
+for x in (-8, 0, 8):
+    fr.append(B(0.85, 6.1, 0.85, x, 3.05, 2, bev=0.12))
+    fr.append(B(0.85, 5.3, 0.85, x, 2.65, -2, bev=0.12))
+    fr.append(T([(x, 3.6, 1.6), (x, 5.0, -1.6)], 0.14, segs=5))  # a knee brace
+fr.append(B(17.4, 0.5, 0.6, 0, 5.85, 2, bev=0.08))  # the front and back beams under the roof
+fr.append(B(17.4, 0.5, 0.6, 0, 5.05, -2, bev=0.08))
+mesh("PonyShelter", "PadShelterFrame", fr, POST, "Wood")
+roof = []
+for k in range(9):  # corrugated sheet ridges over the deck
+    x = -8.4 + k * 2.1
+    roof.append(B(1.9, 0.32, 6.4, x, 0, 0, bev=0.1))
+roof.append(B(18.4, 0.22, 6.6, 0, -0.12, 0))
+for ob in roof:
+    turn(ob, "x", -12)
+    shift(ob, rb(0, 6.3, 0))
+mesh("PonyShelter", "PadShelterRoof", roof, (178, 58, 44), "Metal")
+straw = [B(16.6, 0.18, 4.6, 0, 0.09, 0)]
+for (x, z, r) in [(-6, -1, 1.1), (-1.5, 0.8, 0.9), (3.5, -0.9, 1.2), (7, 0.9, 0.8), (-3.8, 1.5, 0.7)]:
+    straw.append(S(r, x, 0.18, z, sc=(1.6, 0.35, 1.2), segs=10, rings=5))
+mesh("PonyShelter", "PadShelterStraw", straw, STRAW, "Fabric")
+
+# ---------------------------------------------------------------- the water trough (foot under its middle; long along z)
+tw = [B(2.4, 0.3, 6, 0, 0.45, 0, bev=0.06), B(0.3, 1.25, 6, -1.05, 1.0, 0, bev=0.06), B(0.3, 1.25, 6, 1.05, 1.0, 0, bev=0.06),
+      B(2.4, 1.25, 0.3, 0, 1.0, -2.85, bev=0.06), B(2.4, 1.25, 0.3, 0, 1.0, 2.85, bev=0.06)]
+for z in (-2.2, 2.2):
+    tw.append(B(2.8, 0.3, 0.5, 0, 0.15, z, bev=0.06))  # the feet
+    tw.append(B(2.7, 0.18, 0.4, 0, 1.55, z, bev=0.04))  # the iron bands' wood straps
+mesh("PonyTrough", "PadTroughWood", tw, POST, "Wood")
+mesh("PonyTrough", "PadTroughWater", [B(1.8, 0.25, 5.4, 0, 1.4, 0)], TROUGH_WATER, "Glass", 0.3)
+
+# ---------------------------------------------------------------- a round hay bale on its side (foot under its middle;
+# its axis along x)
+rl = kit.loft("hb", [(-1.3, 1.25, 1.25, 0, 0), (-1.15, 1.4, 1.4, 0, 0), (0, 1.45, 1.45, 0, 0), (1.15, 1.4, 1.4, 0, 0),
+                     (1.3, 1.25, 1.25, 0, 0)], segs=16, power=2.0)
+kit.apply_all(rl)
+for v in rl.data.vertices:  # the loft runs up its own z: lay it along x and lift it onto the ground
+    v.co = Vector((v.co.z, v.co.y, v.co.x + 1.4))
+rl.data.update()
+mesh("RoundBale", "BaleRoll", rl, (226, 196, 100), "Fabric")
+ln = []
+for x in (-0.6, 0.6):
+    ln.append(TOR(1.47, 0.06, x, 1.4, 0, axis="x", segs=18, csegs=4))
+for x in (-1.32, 1.32):  # the rolled ends' rings
+    for r in (0.45, 0.85):
+        ln.append(TOR(r, 0.07, x, 1.4, 0, axis="x", segs=14, csegs=4))
+mesh("RoundBale", "BaleLines", ln, HAYDARK, "Fabric")
+
+# ---------------------------------------------------------------- the saddle rack (foot under its bar's middle; the
+# bar along x)
+mesh("SaddleRack", "PadRackFrame", [B(3.2, 0.3, 0.32, 0, 1.6, 0, bev=0.06), B(0.32, 1.6, 0.32, -1, 0.8, 0, bev=0.05),
+                                    B(0.32, 1.6, 0.32, 1, 0.8, 0, bev=0.05), B(0.5, 0.2, 1.4, -1, 0.1, 0, bev=0.05),
+                                    B(0.5, 0.2, 1.4, 1, 0.1, 0, bev=0.05)], POST, "Wood")
+mesh("SaddleRack", "PadSaddleBlanket", [B(1.8, 0.12, 1.5, 0, 1.8, 0, bev=0.05), B(1.8, 0.8, 0.1, 0, 1.4, -0.75),
+                                        B(1.8, 0.8, 0.1, 0, 1.4, 0.75)], BLUE, "Fabric")
+mesh("SaddleRack", "PadSaddle", [S(0.9, 0, 2.0, 0, sc=(1.0, 0.32, 0.7), segs=12, rings=6), S(0.22, 0.75, 2.3, 0, segs=8, rings=5),
+                                 B(0.55, 0.55, 0.12, 0, 1.55, -0.68, bev=0.04), B(0.55, 0.55, 0.12, 0, 1.55, 0.68, bev=0.04)],
+     LEATHER, "Leather")
+mesh("SaddleRack", "PadStirrups", [TOR(0.22, 0.05, 0, 1.0, -0.72, axis="z", segs=10, csegs=4),
+                                   TOR(0.22, 0.05, 0, 1.0, 0.72, axis="z", segs=10, csegs=4),
+                                   B(0.08, 0.6, 0.06, 0, 1.3, -0.72), B(0.08, 0.6, 0.06, 0, 1.3, 0.72)], GOLD, "Metal")
+
+# ---------------------------------------------------------------- the Frozen Pond Rink (foot: the ice's middle): the
+# ice, its markings, the boards with their kick plate and red caps (the gate in the front side)
+mesh("IceRinkBoards", "RinkIce", [B(24, 0.2, 22, 0, 0.1, 0, bev=0.05)], ICE, "Ice")
+red = [B(0.6, 0.05, 21.6, 0, 0.225, 0), TOR(3.0, 0.15, 0, 0.225, 0, segs=18, csegs=3), C(0.45, 0.05, 0, 0.225, 0, segs=12)]
+for x in (-12.2, 12.2):
+    red.append(B(0.55, 0.12, 22.8, x, 1.46, 0, bev=0.04))
+red.append(B(24.8, 0.12, 0.55, 0, 1.46, -11.2, bev=0.04))
+for x in (-7.5, 7.5):
+    red.append(B(9.8, 0.12, 0.55, x, 1.46, 11.2, bev=0.04))
+for (x, z) in [(-6, -5.5), (6, -5.5), (-6, 5.5), (6, 5.5)]:  # face-off spots
+    red.append(TOR(1.6, 0.1, x, 0.225, z, segs=12, csegs=3))
+mesh("IceRinkBoards", "RinkRed", red, STRIPE)
+blue = [B(24, 0.05, 0.5, 0, 0.225, -4.5), B(24, 0.05, 0.5, 0, 0.225, 4.5)]
+for (x, z) in [(-6, -5.5), (6, -5.5), (-6, 5.5), (6, 5.5)]:
+    blue.append(C(0.35, 0.05, x, 0.225, z, segs=10))
+mesh("IceRinkBoards", "RinkBlue", blue, (50, 100, 210))
+bd = [B(24.8, 1.0, 0.4, 0, 0.9, -11.2, bev=0.06), B(0.4, 1.0, 22.8, -12.2, 0.9, 0, bev=0.06),
+      B(0.4, 1.0, 22.8, 12.2, 0.9, 0, bev=0.06)]
+for x in (-7.5, 7.5):
+    bd.append(B(9.8, 1.0, 0.4, x, 0.9, 11.2, bev=0.06))
+mesh("IceRinkBoards", "RinkBoardsWhite", bd, BOARD)
+kk = [B(24.8, 0.4, 0.42, 0, 0.2, -11.2), B(0.42, 0.4, 22.8, -12.2, 0.2, 0), B(0.42, 0.4, 22.8, 12.2, 0.2, 0)]
+for x in (-7.5, 7.5):
+    kk.append(B(9.8, 0.4, 0.42, x, 0.2, 11.2))
+mesh("IceRinkBoards", "RinkKick", kk, YELLOW)
+
+# ---------------------------------------------------------------- a rinkside bench (foot under its seat's middle; long
+# along z, its back to -x)
+mesh("RinkBench", "RinkBenchSeat", [B(0.55, 0.22, 6, -0.3, 0.95, 0, bev=0.05), B(0.55, 0.22, 6, 0.32, 0.95, 0, bev=0.05),
+                                    B(0.18, 0.5, 6, -0.62, 1.7, 0, bev=0.05), B(0.18, 0.5, 6, -0.62, 2.3, 0, bev=0.05)],
+     WOOD, "Wood")
+legs = []
+for z in (-2.5, 2.5):
+    legs.append(B(1.0, 0.2, 0.3, 0, 0.75, z))
+    legs.append(B(0.2, 0.85, 0.3, 0.38, 0.42, z))
+    legs.append(B(0.2, 2.6, 0.3, -0.5, 1.3, z))
+mesh("RinkBench", "RinkBenchLegs", legs, CHARCOAL, "Metal")
+
+# ---------------------------------------------------------------- the skate rack (foot under its bar's middle): three
+# pairs of skates hung by their laces
+mesh("SkateRack", "RinkRackFrame", [B(4.2, 0.26, 0.26, 0, 1.6, 0, bev=0.05), B(0.28, 1.6, 0.28, -1.8, 0.8, 0, bev=0.05),
+                                    B(0.28, 1.6, 0.28, 1.8, 0.8, 0, bev=0.05), B(0.5, 0.18, 1.2, -1.8, 0.09, 0),
+                                    B(0.5, 0.18, 1.2, 1.8, 0.09, 0)], STEEL, "Metal")
+boots, blades = [], []
+for k in range(3):
+    x = -1.0 + k * 1.1
+    for dz in (-0.22, 0.22):
+        boots.append(B(0.36, 0.55, 0.4, x, 1.25, dz, bev=0.1))
+        boots.append(B(0.36, 0.22, 0.62, x, 0.98, dz + 0.1, bev=0.08))
+        blades.append(B(0.06, 0.12, 0.8, x, 0.8, dz + 0.1))
+        blades.append(T([(x, 1.5, dz), (x, 1.6, 0)], 0.035, segs=4))
+mesh("SkateRack", "RinkSkateBoots", boots, (246, 246, 246), "Leather")
+mesh("SkateRack", "RinkSkateBlades", blades, (196, 202, 214), "Metal")
+
+# ---------------------------------------------------------------- Hazel's sheep hurdles (foot: the field's middle):
+# three straw-coloured rails with woven slats
+fence("FoldHurdles", "FoldHurdle", 12, 5, 2.6, STRAW, (0.3, 0.6, 0.88), False, slats=True)
+
+# ---------------------------------------------------------------- the winners' podium (foot: the middle step's
+# front-back middle): 2nd, 1st, 3rd, their numbers on the front (+z)
+mesh("WinnersPodium", "FoldPodiumWhite", [B(3, 1.2, 3, -3, 0.6, 0, bev=0.1), B(3, 0.8, 3, 3, 0.4, 0, bev=0.1)], BOARD)
+mesh("WinnersPodium", "FoldPodiumGold", [B(3, 1.8, 3, 0, 0.9, 0, bev=0.1), star(0.38, 0.17, 0.12, 0, 1.38, 1.52)], GOLD)
+nums = [B(0.22, 0.8, 0.08, 0, 0.55, 1.54)]  # 1
+for (yy, w) in ((0.98, 0.7), (0.6, 0.7), (0.22, 0.7)):  # 2: three bars and two sides
+    nums.append(B(w, 0.16, 0.08, -3, yy, 1.54))
+nums += [B(0.16, 0.38, 0.08, -2.73, 0.79, 1.54), B(0.16, 0.38, 0.08, -3.27, 0.41, 1.54)]
+for yy in (0.66, 0.42, 0.18):  # 3: three bars and its right side
+    nums.append(B(0.5, 0.11, 0.08, 3, yy, 1.54))
+nums.append(B(0.12, 0.6, 0.08, 3.22, 0.42, 1.54))
+mesh("WinnersPodium", "FoldPodiumNums", nums, NAVY)
+
+# ---------------------------------------------------------------- the judges' table (foot under the table's middle;
+# the rosette board behind it, -z)
+mesh("JudgesTable", "FoldJudgesWood", [B(4, 0.26, 2, 0, 1.42, 0, bev=0.06), B(0.3, 1.3, 1.6, -1.6, 0.65, 0, bev=0.05),
+                                       B(0.3, 1.3, 1.6, 1.6, 0.65, 0, bev=0.05), B(0.3, 4.6, 0.3, -2.05, 2.3, -1.6, bev=0.05),
+                                       B(0.3, 4.6, 0.3, 2.05, 2.3, -1.6, bev=0.05), B(4.4, 0.3, 0.36, 0, 4.6, -1.6, bev=0.05)],
+     POST, "Wood")
+mesh("JudgesTable", "FoldJudgesBoard", [B(3.8, 2.5, 0.2, 0, 3.2, -1.6)], CANVAS, "Fabric")
+mesh("JudgesTable", "FoldJudgesCloth", [B(4.2, 0.08, 2.2, 0, 1.58, 0), B(4.2, 0.9, 0.06, 0, 1.15, 1.1)], (70, 130, 80), "Fabric")
+for (nm, x, rgb) in (("FoldRosetteBlue", -1.2, BLUE), ("FoldRosetteRed", 0.0, STRIPE), ("FoldRosetteGold", 1.2, YELLOW)):
+    ro = [star(0.48, 0.36, 0.1, x, 3.55, -1.45, points=10), C(0.18, 0.12, x, 3.55, -1.4, segs=10, axis="z")]
+    ro.append(B(0.2, 0.7, 0.05, x - 0.13, 2.95, -1.47))  # the ribbon tails
+    ro.append(B(0.2, 0.7, 0.05, x + 0.13, 2.95, -1.47))
+    mesh("JudgesTable", nm, ro, rgb, "Fabric")
+
+# ---------------------------------------------------------------- a square straw bale (foot under its middle; long
+# along x) and its two twine bands
+mesh("StrawBale", "StrawBlock", [B(3, 1.5, 2, 0, 0.75, 0, bev=0.18)], STRAW, "Fabric")
+mesh("StrawBale", "StrawTwine", [B(0.12, 1.56, 2.06, -0.75, 0.75, 0), B(0.12, 1.56, 2.06, 0.75, 0.75, 0)], HAYDARK, "Fabric")
+
+# ---------------------------------------------------------------- the prize booth (foot under its counter's middle;
+# it faces +z): the counter, its frame, a striped awning with a scalloped edge, the plush prizes on a shelf
+mesh("PrizeBooth", "FairBoothCounter", [B(10, 2.2, 2, 0, 1.1, 0, bev=0.08), B(10.4, 0.25, 2.3, 0, 2.3, 0.05, bev=0.06)],
+     CANVAS, "Wood")
+mesh("PrizeBooth", "FairBoothFrame", [B(0.5, 6.2, 0.5, -4.8, 3.1, -1, bev=0.06), B(0.5, 6.2, 0.5, 4.8, 3.1, -1, bev=0.06),
+                                      B(10, 0.3, 0.3, 0, 5.8, -1, bev=0.05), B(9.4, 0.22, 1.0, 0, 3.4, -1.3, bev=0.04),
+                                      B(9.4, 0.5, 0.1, 0, 1.2, 1.01)], STRIPE, "Wood")
+awr, aww = [], []
+for k in range(5):
+    x = -4 + k * 2
+    part = [B(2, 0.3, 3.4, x, 0, 0)]
+    for j in (-0.5, 0.5):  # the scallops at the front edge
+        part.append(C(0.5, 0.3, x + j, -0.3, 1.7, segs=10, axis="z"))
+    for ob in part:
+        turn(ob, "x", 10)
+        shift(ob, rb(0, 6.2, -0.2))
+    (awr if k % 2 == 0 else aww).extend(part)
+mesh("PrizeBooth", "FairAwningRed", awr, STRIPE, "Fabric")
+mesh("PrizeBooth", "FairAwningWhite", aww, CANVAS, "Fabric")
+bears = []
+for (x, sc_) in ((-3, 1.0), (-1, 0.8), (1.2, 1.1), (3.2, 0.85)):
+    y = 3.5
+    bears += [S(0.42 * sc_, x, y + 0.42 * sc_, -1.4, segs=8, rings=5), S(0.32 * sc_, x, y + 1.05 * sc_, -1.4, segs=8, rings=5),
+              S(0.13 * sc_, x - 0.24 * sc_, y + 1.32 * sc_, -1.4, segs=6, rings=4),
+              S(0.13 * sc_, x + 0.24 * sc_, y + 1.32 * sc_, -1.4, segs=6, rings=4)]
+mesh("PrizeBooth", "FairPrizeBears", bears, (240, 150, 190), "Fabric")
+mesh("PrizeBooth", "FairBoothStar", [star(0.8, 0.35, 0.2, 0, 7.4, -1.0)], GOLD)
+
+# ---------------------------------------------------------------- the ring toss (foot under its table's middle): a
+# striped table, a grid of bottles, rings on a few
+mesh("RingToss", "FairTossTable", [B(4, 1.8, 4, 0, 0.9, 0, bev=0.06)], STRIPE, "Fabric")
+st = []
+for k in range(4):
+    t = -1.5 + k
+    st.append(B(0.45, 1.6, 0.05, t, 0.9, 2.02))
+    st.append(B(0.45, 1.6, 0.05, t, 0.9, -2.02))
+    st.append(B(0.05, 1.6, 0.45, 2.02, 0.9, t))
+    st.append(B(0.05, 1.6, 0.45, -2.02, 0.9, t))
+mesh("RingToss", "FairTossStripes", st, CANVAS, "Fabric")
+mesh("RingToss", "FairTossTop", [B(4.3, 0.2, 4.3, 0, 1.9, 0, bev=0.05)], WOOD, "Wood")
+bt = []
+for i in range(3):
+    for j in range(3):
+        x, z = -1.2 + i * 1.2, -1.2 + j * 1.2
+        b = kit.loft("bt", [(0, 0.22, 0.22, 0, 0), (0.55, 0.24, 0.24, 0, 0), (0.75, 0.1, 0.1, 0, 0), (1.0, 0.08, 0.08, 0, 0)],
+                     segs=8, power=2.0)
+        kit.apply_all(b)
+        for v in b.data.vertices:
+            v.co = Vector((v.co.x + x, v.co.y - z, v.co.z + 2.0))
+        b.data.update()
+        bt.append(b)
+mesh("RingToss", "FairBottles", bt, BOTTLE, "Glass", 0.2)
+mesh("RingToss", "FairTossRings", [TOR(0.32, 0.06, -1.2, 2.45, -1.2, segs=12, csegs=4), TOR(0.32, 0.06, 1.2, 2.75, 0, segs=12, csegs=4),
+                                    TOR(0.32, 0.06, 0.6, 2.1, 1.7, segs=12, csegs=4)], YELLOW)
+
+# ---------------------------------------------------------------- the pie table (foot under its top's middle; long
+# along z): a gingham cloth, three pies, a blue ribbon on the winner
+mesh("PieTable", "FairPieTable", [B(4, 0.3, 6, 0, 1.0, 0, bev=0.05), B(0.3, 0.85, 0.3, -1.6, 0.425, -2.6),
+                                  B(0.3, 0.85, 0.3, 1.6, 0.425, -2.6), B(0.3, 0.85, 0.3, -1.6, 0.425, 2.6),
+                                  B(0.3, 0.85, 0.3, 1.6, 0.425, 2.6)], BOARD, "Wood")
+mesh("PieTable", "FairPieCloth", [B(4.3, 0.06, 6.3, 0, 1.18, 0), B(0.06, 0.6, 6.3, -2.15, 0.9, 0), B(0.06, 0.6, 6.3, 2.15, 0.9, 0)],
+     (220, 70, 70), "Fabric")
+crust, fill = [], []
+for z in (-2, 0, 2):
+    crust.append(C(0.7, 0.3, 0, 1.36, z, segs=14, r2=0.62))
+    crust.append(TOR(0.6, 0.09, 0, 1.51, z, segs=14, csegs=4))
+    for d in (-0.25, 0.25):  # the lattice
+        crust.append(B(0.12, 0.06, 1.1, d, 1.55, z))
+        crust.append(B(1.1, 0.06, 0.12, 0, 1.55, z + d))
+    fill.append(C(0.55, 0.05, 0, 1.5, z, segs=12))
+mesh("PieTable", "FairPieCrust", crust, PIE)
+mesh("PieTable", "FairPieFill", fill, (150, 40, 70))
+mesh("PieTable", "FairPieRibbon", [star(0.3, 0.22, 0.08, 0.2, 1.62, 0.2, points=10, axis="up"), B(0.18, 0.04, 0.6, 0.35, 1.24, 0.75)],
+     BLUE, "Fabric")
+
+# ---------------------------------------------------------------- the bunting (foot: under the line's middle): two
+# poles with ball tops, a sagging line and pennants in red, gold and blue
+mesh("FairBunting", "FairBuntPoles", [C(0.25, 9, -13, 4.5, 0, segs=8), C(0.25, 9, 13, 4.5, 0, segs=8), S(0.42, -13, 9.2, 0, segs=10, rings=6),
+                                      S(0.42, 13, 9.2, 0, segs=10, rings=6)], POST, "Wood")
+
+
+def sag(x):
+    return 8.6 - 0.55 * (1 - (x / 13) ** 2)
+
+
+mesh("FairBunting", "FairBuntLine", [T([(x, sag(x), 0) for x in range(-13, 14, 2)], 0.06, segs=4)], ROPE, "Fabric")
+flags = {0: [], 1: [], 2: []}
+for k in range(9):
+    x = -11 + k * 2.75
+    y = sag(x)
+    flags[k % 3].append(rings_mesh([[(x - 0.6, y, -0.05), (x + 0.6, y, -0.05), (x, y - 1.2, -0.05)],
+                                    [(x - 0.6, y, 0.05), (x + 0.6, y, 0.05), (x, y - 1.2, 0.05)]]))
+mesh("FairBunting", "FairFlagsRed", flags[0], STRIPE, "Fabric")
+mesh("FairBunting", "FairFlagsGold", flags[1], YELLOW, "Fabric")
+mesh("FairBunting", "FairFlagsBlue", flags[2], BLUE, "Fabric")
+
+
 # ================================================================ the fit table and the export
 def bounds(ob):
     vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
@@ -1205,6 +1524,10 @@ if "--preview" in sys.argv:
         ("gala_parts", "gala", (34, 13, 58), (-2, 8, -12), 26, False, (6, 0, 20)),
         ("meet", "meet", (-50, 22, 54), (2, 6, -4), 26, True, (-6, 0, 12)),
         ("farm", "farm", (17, 8, -15), (0, 3, 0.5), 34, True, (6.5, 0, 3)),
+        ("paddock", "paddock", (26, 17, 36), (0, 2, -1), 26, True, (2, 0, 6)),
+        ("rink", "rink", (-24, 15, 34), (0, 1, 0), 26, True, (-3, 0.2, 4)),
+        ("fold", "fold", (24, 15, 32), (0, 1.5, -2), 26, True, (2, 0, 4)),
+        ("fair", "fair", (-22, 14, 34), (0, 3.5, -2), 26, True, (2, 0, 4)),
         ("toyshop", "toyshop", (-150, 70, -40), (40, 15, 90), 18, True, (-100, 20, 40)),
         ("toyshop_gallery", "toyshop", "gallery", None, None, True, None),
         ("seacave", "seacave", (0, 46, -8), (0, 18, 64), 18, True, (6, 20, 56)),
@@ -1217,6 +1540,8 @@ if "--preview" in sys.argv:
     CAPTIONS = {
         "gala": "The Museum Gala (OpenNorth square)", "gala_parts": "The Museum Gala today (the plain parts fallback)",
         "meet": "The Racers' Meet (OpenWest square)", "farm": "The farm folk's truck (The Harvest King)",
+        "paddock": "Daisy's Pony Paddock (a Farmland field)", "rink": "The Frozen Pond Rink (a Farmland field)",
+        "fold": "Hazel's Sheep Fold (a Farmland field)", "fair": "The County Fair (a Farmland field)",
         "toyshop": "Tick-Tock Toys: the shop floor", "toyshop_below": "Tick-Tock Toys: the workshop, Tantrum Tap",
         "toyshop_gallery": "Tick-Tock Toys: every piece", "seacave": "Brine's sea cave: the wharf and tide pools",
         "seacave_below": "Brine's sea cave: the Drowned Gull's grotto", "seacave_gallery": "Brine's sea cave: every piece",
@@ -1236,6 +1561,8 @@ if "--preview" in sys.argv:
                 ground(170)
             elif gname == "farm":
                 ground(80, (52, 54, 60))
+            elif gname in ("paddock", "rink", "fold", "fair"):
+                ground(90, (112, 84, 56))  # the tilled field's soil
             for b in g["boxes"]:
                 if b.get("tag") in ("ceiling", "pocketWall"):
                     continue

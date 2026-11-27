@@ -667,6 +667,27 @@ return {
 			phase = 1,
 			blurb = "A jewel thief who robs a pearl farm to sell fake sunken treasure.",
 		},
+		{
+			id = "Bixby",
+			bit = 141,
+			chain = "PonyRescue",
+			phase = 1,
+			blurb = "A rodeo crook who rustles rescued ponies for his rigged rodeo.",
+		},
+		{
+			id = "Gorman",
+			bit = 142,
+			chain = "ClimbingClub",
+			phase = 1,
+			blurb = "A gym tycoon who wrecks a free climbing wall so climbers pay him.",
+		},
+		{
+			id = "Sterling",
+			bit = 143,
+			chain = "Carousel",
+			phase = 1,
+			blurb = "An auctioneer who steals a park carousel's carved horses to sell as antiques.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -852,6 +873,9 @@ return {
 			Lugnut = 106137331479868,
 			Slush = 106565720435257,
 			Percival = 102900733061607,
+			Bixby = 82822647084282,
+			Gorman = 125236745497404,
+			Sterling = 80795407408680,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

@@ -305,6 +305,257 @@ function BUILD.meet(s: Set)
 	s.points.booth = { 0, 0, -24 }
 end
 
+-- The farm field sets (2026-11-27, Lane B, Studio 2136): the Farmland chains' open-air sites stand on a crop field (a
+-- tilled lot 29 to 44 studs a side, SideQuestSites farm "field"), so each gets its own set on the soil, with a
+-- clear middle for the giver (FIELD_CLEAR studs round 0, 0) and room at the front (+z) for the site's own sign
+-- (SideQuestService siteSign, at FIELD_SIGN_Z). The crop rows under a set are left out of the world
+-- (SideQuestSites.setFields, CityBuilder).
+-- Their Blender looks (art/blender/setpieces.py, Tasks 2138) stand over the boxes once nate imports Art.SetPieces.
+-- PLACEHOLDER ART: plain parts in the city palette until that import.
+local F = {
+	fence = { 196, 170, 130 }, -- weathered pine
+	post = { 120, 86, 58 },
+	hay = { 226, 196, 100 },
+	straw = { 236, 214, 140 },
+	water = { 110, 170, 220 },
+	ice = { 205, 235, 250 },
+	board = { 235, 240, 245 },
+	stripe = { 210, 50, 60 },
+	turf = { 100, 160, 70 },
+	canvas = { 245, 238, 220 },
+}
+
+-- A rail fence round a square of half-width h with a gate gap (gap studs wide) in the front (+z) side: corner
+-- and middle posts and two rails a side
+local function railFence(s: Set, h: number, gap: number, rail: { number }, height: number, art: number)
+	local o = { art = art }
+	local posts = { { -h, -h }, { h, -h }, { -h, h }, { h, h }, { 0, -h }, { -h, 0 }, { h, 0 } }
+	for _, p in posts do
+		add(s, p[1], height / 2, p[2], 0.8, height, 0.8, F.post, o)
+	end
+	for _, y in { height * 0.45, height * 0.85 } do
+		add(s, 0, y, -h, h * 2, 0.4, 0.3, rail, o) -- back
+		add(s, -h, y, 0, 0.3, 0.4, h * 2, rail, o) -- sides
+		add(s, h, y, 0, 0.3, 0.4, h * 2, rail, o)
+		local run = h - gap / 2 -- the front, either side of the gate
+		add(s, -h + run / 2, y, h, run, 0.4, 0.3, rail, o)
+		add(s, h - run / 2, y, h, run, 0.4, 0.3, rail, o)
+	end
+	add(s, -gap / 2, height / 2, h, 0.8, height, 0.8, F.post, o) -- the gate posts
+	add(s, gap / 2, height / 2, h, 0.8, height, 0.8, F.post, o)
+end
+
+-- Daisy's Pony Paddock (The Pony Rescue): a rail fence with a gate, a lean-to pony shelter at the back with
+-- straw, a water trough, round hay bales and a saddle rack. (The paddock stands empty: the ponies were taken.)
+function BUILD.paddock(s: Set)
+	railFence(s, 12.5, 6, F.fence, 4, look(s, "PaddockFence", 0, 0, 0))
+	-- the lean-to shelter: three posts at the front, a sloped roof and a straw floor
+	local shelter = look(s, "PonyShelter", 0, 0, -9.5)
+	for _, x in { -8, 0, 8 } do
+		add(s, x, 3, -7.5, 0.8, 6, 0.8, F.post, { art = shelter })
+		add(s, x, 2.6, -11.5, 0.8, 5.2, 0.8, F.post, { art = shelter }) -- the back posts, under the roof's low edge
+	end
+	add(s, 0, 6.3, -9.5, 18, 0.4, 6, F.post, { tilt = -12, art = shelter })
+	add(s, 0, 0.1, -9.5, 17, 0.2, 5, F.straw, { mat = "Fabric", ghost = true, art = shelter })
+	-- the water trough
+	local trough = look(s, "PonyTrough", 8.5, 0, 3, 0, "trough")
+	add(s, 8.5, 0.8, 3, 2.4, 1.6, 6, F.post, { piece = "trough", art = trough })
+	add(
+		s,
+		8.5,
+		1.45,
+		3,
+		1.8,
+		0.3,
+		5.4,
+		F.water,
+		{ mat = "Glass", alpha = 0.3, piece = "trough", art = trough }
+	)
+	-- round hay bales (on their sides)
+	for i, p in { { -9, 4 }, { -9, 8 }, { -5.5, 9.5 } } do
+		add(s, p[1], 1.4, p[2], 2.6, 2.8, 2.8, F.hay, {
+			shape = "cylinder",
+			mat = "Fabric",
+			piece = "hay" .. i,
+			art = look(s, "RoundBale", p[1], 0, p[2], 0, "hay" .. i),
+		})
+	end
+	-- the saddle rack
+	local rack = { piece = "rack", art = look(s, "SaddleRack", 9, 0, -4.5, 0, "rack") }
+	add(s, 9, 1.6, -4.5, 3, 0.3, 0.3, F.post, rack)
+	add(s, 8, 0.8, -4.5, 0.3, 1.6, 0.3, F.post, rack)
+	add(s, 10, 0.8, -4.5, 0.3, 1.6, 0.3, F.post, rack)
+	add(s, 9, 1.95, -4.5, 1.6, 0.5, 1.2, { 140, 60, 40 }, { mat = "Leather", piece = "rack", art = rack.art })
+	s.points.gate = { 0, 0, 12.5 }
+	s.points.shelter = { 0, 0, -9.5 }
+end
+
+-- The Frozen Pond Rink (The Ice Rink): the flooded pond frozen into a rink with low white boards (a gate at the
+-- front), a red centre line and circle, a bench either side and a skate rack.
+function BUILD.rink(s: Set)
+	local rink = look(s, "IceRinkBoards", 0, 0, 0)
+	local o = { art = rink }
+	add(s, 0, 0.1, 0, 24, 0.2, 22, F.ice, { mat = "Ice", ghost = true, art = rink })
+	add(s, 0, 0.22, 0, 24, 0.04, 0.6, F.stripe, { ghost = true, art = rink }) -- the centre line
+	add(
+		s,
+		0,
+		0.22,
+		0,
+		0.04,
+		6,
+		6,
+		F.stripe,
+		{ shape = "cylinder", upright = true, ghost = true, alpha = 0.6, art = rink }
+	)
+	-- the boards
+	add(s, 0, 0.7, -11.2, 24.8, 1.4, 0.4, F.board, o)
+	add(s, -12.2, 0.7, 0, 0.4, 1.4, 22.8, F.board, o)
+	add(s, 12.2, 0.7, 0, 0.4, 1.4, 22.8, F.board, o)
+	add(s, -7.5, 0.7, 11.2, 9.8, 1.4, 0.4, F.board, o)
+	add(s, 7.5, 0.7, 11.2, 9.8, 1.4, 0.4, F.board, o)
+	for _, x in { -12.2, 12.2 } do -- the boards' red cap
+		add(s, x, 1.45, 0, 0.5, 0.1, 22.8, F.stripe, o)
+	end
+	add(s, 0, 1.45, -11.2, 24.8, 0.1, 0.5, F.stripe, o)
+	-- the benches outside the boards (their backs to the field's edge)
+	for i, x in { -13.8, 13.8 } do
+		local bench = {
+			piece = "bench" .. i,
+			art = look(s, "RinkBench", x, 0, -3, if x > 0 then 180 else 0, "bench" .. i),
+		}
+		add(s, x, 0.9, -3, 1.2, 0.3, 6, F.post, bench)
+		add(s, x, 0.45, -5.5, 1, 0.9, 0.4, F.post, bench)
+		add(s, x, 0.45, -0.5, 1, 0.9, 0.4, F.post, bench)
+	end
+	-- the skate rack
+	local skates = { piece = "skates", art = look(s, "SkateRack", -10, 0, 13.4, 0, "skates") }
+	add(s, -10, 1.6, 13.4, 4, 0.3, 0.3, F.post, skates)
+	add(s, -11.8, 0.8, 13.4, 0.3, 1.6, 0.3, F.post, skates)
+	add(s, -8.2, 0.8, 13.4, 0.3, 1.6, 0.3, F.post, skates)
+	for k = 0, 2 do
+		add(s, -11 + k * 1.1, 1.1, 13.4, 0.5, 0.8, 0.9, F.board, skates)
+	end
+	s.points.centre = { 0, 0, 0 }
+end
+
+-- Hazel's Sheep Fold (The Sheep Show): a low hurdle pen, a three-step winners' podium at the back, the judges'
+-- table with its rosette board, and straw bales.
+function BUILD.fold(s: Set)
+	railFence(s, 12, 5, F.straw, 2.6, look(s, "FoldHurdles", 0, 0, 0))
+	-- the winners' podium: 2nd, 1st, 3rd
+	local podium = look(s, "WinnersPodium", 0, 0, -9, 0, "podium")
+	for i, p in { { -3, 1.2 }, { 0, 1.8 }, { 3, 0.8 } } do
+		add(
+			s,
+			p[1],
+			p[2] / 2,
+			-9,
+			3,
+			p[2],
+			3,
+			if i == 2 then { 230, 190, 60 } else F.board,
+			{ piece = "podium", art = podium }
+		)
+	end
+	-- the judges' table and rosette board
+	local judges = { piece = "judges", art = look(s, "JudgesTable", 8, 0, -6, 0, "judges") }
+	add(s, 8, 1.4, -6, 4, 0.3, 2, F.post, judges)
+	add(s, 6.4, 0.7, -6, 0.3, 1.4, 1.6, F.post, judges)
+	add(s, 9.6, 0.7, -6, 0.3, 1.4, 1.6, F.post, judges)
+	add(s, 8, 3.2, -7.6, 4, 2.6, 0.3, F.canvas, judges)
+	for k, col in { { 60, 110, 200 }, { 200, 50, 60 }, { 250, 210, 40 } } do
+		add(
+			s,
+			6.8 + (k - 1) * 1.2,
+			3.5,
+			-7.4,
+			0.9,
+			0.9,
+			0.9,
+			col,
+			{ shape = "ball", piece = "judges", art = judges.art }
+		)
+	end
+	-- straw bales (square)
+	for i, p in { { -9, 2 }, { -9, 5 }, { -6.5, 9 } } do
+		local bale = look(s, "StrawBale", p[1], 0, p[2], 0, "bale" .. i)
+		add(s, p[1], 0.75, p[2], 3, 1.5, 2, F.straw, { mat = "Fabric", piece = "bale" .. i, art = bale })
+	end
+	s.points.ring = { 0, 0, 0 }
+	s.points.podium = { 0, 0, -9 }
+end
+
+-- The County Fair (The County Fair): a striped prize booth at the back, a ring-toss stand of bottles, a
+-- bunting line on two poles over the middle and a prize table of pies.
+function BUILD.fair(s: Set)
+	-- the prize booth: a counter, two posts and a striped awning
+	local booth = { piece = "booth", art = look(s, "PrizeBooth", 0, 0, -11, 0, "booth") }
+	add(s, 0, 1.2, -11, 10, 2.4, 2, F.canvas, booth)
+	add(s, -4.8, 3, -12, 0.5, 6, 0.5, F.post, booth)
+	add(s, 4.8, 3, -12, 0.5, 6, 0.5, F.post, booth)
+	for k = 0, 4 do
+		add(s, -4 + k * 2, 6.2, -11.2, 2, 0.4, 3.4, if k % 2 == 0 then F.stripe else F.canvas, {
+			piece = "booth",
+			tilt = 10,
+			art = booth.art,
+		})
+	end
+	-- the ring toss: a table and a grid of bottles
+	local toss = look(s, "RingToss", -9, 0, 0, 0, "toss")
+	add(s, -9, 1, 0, 4, 2, 4, F.stripe, { piece = "toss", art = toss })
+	for i = 0, 2 do
+		for j = 0, 2 do
+			add(s, -10.2 + i * 1.2, 2.5, -1.2 + j * 1.2, 0.5, 1, 0.5, { 90, 170, 110 }, {
+				mat = "Glass",
+				alpha = 0.2,
+				piece = "toss",
+				art = toss,
+			})
+		end
+	end
+	-- the pie table
+	local pies = { piece = "pies", art = look(s, "PieTable", 9, 0, 0, 0, "pies") }
+	add(s, 9, 1, 0, 4, 0.3, 6, F.board, pies)
+	add(s, 7.6, 0.5, -2.6, 0.3, 1, 0.3, F.post, pies)
+	add(s, 10.4, 0.5, 2.6, 0.3, 1, 0.3, F.post, pies)
+	for k = 0, 2 do
+		add(
+			s,
+			9,
+			1.35,
+			-2 + k * 2,
+			0.4,
+			1.4,
+			1.4,
+			{ 210, 150, 80 },
+			{ shape = "cylinder", upright = true, piece = "pies", art = pies.art }
+		)
+	end
+	-- the bunting poles and line
+	local bunting = look(s, "FairBunting", 0, 0, 6)
+	add(s, -13, 4.5, 6, 0.5, 9, 0.5, F.post, { art = bunting })
+	add(s, 13, 4.5, 6, 0.5, 9, 0.5, F.post, { art = bunting })
+	add(s, 0, 8.6, 6, 26, 0.15, 0.15, F.post, { ghost = true, art = bunting })
+	for k = 0, 8 do
+		add(
+			s,
+			-11 + k * 2.75,
+			8,
+			6,
+			1.2,
+			1,
+			0.1,
+			if k % 3 == 0 then F.stripe elseif k % 3 == 1 then { 250, 210, 40 } else { 60, 110, 200 },
+			{
+				ghost = true,
+				art = bunting,
+			}
+		)
+	end
+	s.points.booth = { 0, 0, -11 }
+end
+
 -- Is this a set name?
 function SideQuestSets.known(id: any): boolean
 	return type(id) == "string" and BUILD[id] ~= nil
@@ -378,6 +629,48 @@ function SideQuestSets.check(Config: any, id: string, size: number): { string }
 		local hy = if b.upright then b.sx / 2 else b.sy / 2
 		if b.y - hy < -0.01 and not b.tilt then
 			table.insert(bad, string.format("%s box %d is under the paving", id, i))
+		end
+		if b.sign and (#b.sign > 24 or string.find(b.sign, "%", 1, true)) then
+			table.insert(bad, string.format("%s box %d sign", id, i))
+		end
+	end
+	return bad
+end
+
+-- The middle a field set keeps clear for its giver (studs round 0, 0)
+SideQuestSets.FIELD_CLEAR = 5
+SideQuestSets.FIELD_SIGN_Z = 14 -- the site sign's spot at the front (+z) edge, posts 7 studs either side
+SideQuestSets.FIELDS = { paddock = true, rink = true, fold = true, fair = true }
+
+-- Problems with a field set on a crop field `w` by `d` studs (the smallest the site's lots come): every box
+-- on the field, above the soil, a clear middle for the giver (flat ghost floors may cross it), under the part
+-- budget, signs short
+function SideQuestSets.checkField(Config: any, id: string, w: number, d: number): { string }
+	local bad = {}
+	if not SideQuestSets.FIELDS[id] then
+		return { "not a field set " .. tostring(id) }
+	end
+	local s = SideQuestSets.build(id)
+	local S = Config.SideQuests.sets
+	if #s.boxes > S.parts then
+		table.insert(bad, string.format("%s: %d parts (budget %d)", id, #s.boxes, S.parts))
+	end
+	local c = SideQuestSets.FIELD_CLEAR
+	for i, b in s.boxes do
+		local hx, hz = reach(b)
+		if b.tilt and not b.shape then -- tilted about x: its width stays, its depth swings within its larger side
+			hx, hz = b.sx / 2, math.max(b.sy, b.sz) / 2
+		end
+		if math.abs(b.x) + hx > w / 2 or math.abs(b.z) + hz > d / 2 then
+			table.insert(bad, string.format("%s box %d leaves the field", id, i))
+		end
+		local hy = if b.upright then b.sx / 2 else b.sy / 2
+		if b.y - hy < -0.01 and not b.tilt then
+			table.insert(bad, string.format("%s box %d is under the soil", id, i))
+		end
+		local flat = b.ghost and (if b.upright then b.sx else b.sy) <= 0.25
+		if not flat and math.abs(b.x) - hx < c and math.abs(b.z) - hz < c then
+			table.insert(bad, string.format("%s box %d stands in the giver's middle", id, i))
 		end
 		if b.sign and (#b.sign > 24 or string.find(b.sign, "%", 1, true)) then
 			table.insert(bad, string.format("%s box %d sign", id, i))

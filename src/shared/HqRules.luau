@@ -420,6 +420,44 @@ function HqRules.meterAdd(
 	return from
 end
 
+-- (after polish pass 40, Lane B 2026-11-27) what upgrading to `level` opens, for the UPGRADE row: "4 saved looks",
+-- "4 training dummies and the boss sim", "12 trophy slots", "offline drones: 2 Credits a minute". (Level 4's MVP cards
+-- are left out until something draws them: Polish Pass 40, left for nate.)
+function HqRules.opens(Config: any, level: number): string
+	local parts = {}
+	local was = math.max(1, level - 1)
+	local m = HqRules.mannequins(Config, level)
+	if m > HqRules.mannequins(Config, was) then
+		table.insert(parts, string.format("%d saved looks", m))
+	end
+	local d = HqRules.dummies(Config, level)
+	local sim = HqRules.bossSim(Config, level) and not HqRules.bossSim(Config, was)
+	if d > HqRules.dummies(Config, was) then
+		table.insert(
+			parts,
+			string.format("%d training dummies%s", d, if sim then " and the boss sim" else "")
+		)
+	elseif sim then
+		table.insert(parts, "the boss sim")
+	end
+	local t = HqRules.trophySlots(Config, level)
+	if t > HqRules.trophySlots(Config, was) then
+		table.insert(parts, string.format("%d trophy slots", t))
+	end
+	local rate = Config.Hq.drones.perMinute[level]
+	if rate then
+		table.insert(
+			parts,
+			string.format(
+				"%s: %d Credits a minute",
+				if HqRules.dronesOn(Config, was) then "faster drones" else "offline drones",
+				rate
+			)
+		)
+	end
+	return table.concat(parts, ", ")
+end
+
 function HqRules.trophySlots(Config: any, level: number): number
 	return at(Config.Hq.levels.trophies, level)
 end

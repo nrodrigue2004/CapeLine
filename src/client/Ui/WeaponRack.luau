@@ -33,6 +33,7 @@ local REASONS = {
 	robux = "That one is in the Robux shop",
 	credits = "Not enough Credits",
 	weapon = "That weapon does not exist",
+	combat = "Not while fighting (wait 5 s)", -- (after polish pass 40) a weapon swap waits out a fight
 }
 WeaponRack.REASONS = REASONS
 

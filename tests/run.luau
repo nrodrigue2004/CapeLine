@@ -17575,6 +17575,92 @@ do
 		end
 	)
 
+	test(
+		"Field sets: the Farmland chains' fields carry their sets, on bare soil, with the giver's middle clear",
+		function()
+			local Sets = require("../src/shared/SideQuestSets")
+			local Sites = require("../src/shared/SideQuestSites")
+			local want = {
+				ZoneZwPaddock = "paddock",
+				ZoneZwRink = "rink",
+				ZoneZwoolFold = "fold",
+				ZoneFairground = "fair",
+			}
+			local need = { paddock = 29, rink = 29, fold = 29, fair = 36 } -- the smallest lot each site has come on
+			for id, set in want do
+				local st = SQ.sites[id]
+				check(st.farm == "field" and st.set == set, id .. " carries the " .. set .. " set")
+				local bad = Sets.checkField(Config, set, need[set], need[set])
+				for _, x in bad do
+					check(false, x)
+				end
+				check(#bad == 0, set .. " fits a " .. need[set] .. "-stud field")
+				local built = Sets.build(set)
+				for pid in built.pieces do
+					local n = 0
+					for _, b in built.boxes do
+						if b.piece == pid then
+							n += 1
+						end
+					end
+					check(n >= 1, set .. "." .. pid .. " has parts")
+				end
+				for _, b in built.boxes do
+					local front = b.z + (b.sz / 2) > Sets.FIELD_SIGN_Z - 1 and math.abs(b.x) - b.sx / 2 < 8
+					check(not front, set .. ": the site sign's spot stays clear")
+				end
+			end
+			for id, st in SQ.sites do
+				if st.set and not st.square then
+					check(want[id] == st.set, id .. ": a field set only where planned")
+				end
+			end
+			check(#Sets.checkField(Config, "gala", 40, 40) == 1, "a square's set is not a field set")
+			-- every week, each set field is as big as its set needs, and its crop rows are left out
+			for _, wk in { 202748, 202749, 202750, 202751 } do
+				local world = WorldMap.build(Config, wk)
+				local rects = Sites.setFields(Config, world)
+				check(#rects == 4, wk .. ": four set fields")
+				for id, set in want do
+					local b = Sites.place(Config, world, id)
+					check(
+						b ~= nil and b.sx >= need[set] and b.sz >= need[set],
+						wk .. " " .. id .. ": big enough"
+					)
+					if b then
+						check(Sites.onSetField(rects, { cx = b.x, cz = b.z }), id .. ": its crops come out")
+					end
+				end
+				local crops, cleared = 0, 0
+				for _, plan in world.tilePlans do
+					for _, b in plan.boxes do
+						if b.kind == "crop" then
+							crops += 1
+							if Sites.onSetField(rects, b) then
+								cleared += 1
+							end
+						end
+					end
+				end
+				check(
+					cleared >= 4 and cleared <= 4 * 3,
+					wk .. ": only the set fields' rows (" .. cleared .. ")"
+				)
+				check(crops > cleared * 10, "the other fields keep theirs")
+			end
+			local cb = fs.readFile("src/server/Services/CityBuilder.luau")
+			check(
+				string.find(cb, "SideQuestSites.onSetField(setFields, b)", 1, true) ~= nil,
+				"CityBuilder skips them"
+			)
+			local svc = fs.readFile("src/server/Services/SideQuestService.luau")
+			check(
+				string.find(svc, "buildSet(st.set, b, true)", 1, true) ~= nil,
+				"the server builds field sets"
+			)
+		end
+	)
+
 	test("Lore 11 chain 2: rooftop courses keep the 6-roof row's rules over both skylines", function()
 		local R = Config.Story.opening.roofs
 		local C = SQ.courses
@@ -24027,6 +24113,9 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- own cap, the share beside a moving incident's clear, a grace after a kick or a leave); ONLY="Polish pass 42"
 -- (SQUAD_REPORT=1 prints the tables)
 (require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config });
+(require :: any)("./lane_b_passes_test")({ test = test, check = check, Config = Config });
+-- the park chains' sites (2026-11-27, Lane B): givers by the park's places, goals and races on its paths
+(require :: any)("./park_sites_test")({ test = test, check = check, Config = Config });
 -- the fortieth polish pass (2026-11-27): the HQ and the safehouses as places a player comes back to (the door and a
 -- visit wait out a fight, the HQ's practice is no fight for swaps, moves and weapons wait out a fight, the HQs' safe
 -- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the

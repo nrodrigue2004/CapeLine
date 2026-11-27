@@ -98,6 +98,7 @@ local WHERE = {
 	OldQuarry = "the Old Quarry", -- lore step 11, chain 6: The Pit
 	Underwater = "the Coral Shelf", -- lore step 11: The Sunken City, on the sea floor
 	RadioHill = "the west hills", -- lore step 11, the origin lines: Starblood Calling (RADIO HILL, the west hills)
+	Park = Config.Park.name, -- the park chains (2026-11-27): the city park (its name is still a placeholder)
 }
 local STATE_TEXT = { done = "CLEARED", open = "READY", level = "LEVEL %d", locked = "LOCKED" }
 

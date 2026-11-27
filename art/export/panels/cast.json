@@ -13358,6 +13358,444 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 14874478651.0,
+        "name": "Fancy Moustache"
+      },
+      "bg": [
+        60,
+        30,
+        70
+      ],
+      "color": [
+        150,
+        80,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "bixby",
+      "look": {
+        "build": 3,
+        "colors": [
+          14,
+          19,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Fancy Moustache",
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Sinister"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "BRONCO BIXBY",
+      "people": "Bixby",
+      "rgb": [
+        [
+          240,
+          110,
+          190
+        ],
+        [
+          175,
+          180,
+          190
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        90,
+        70,
+        30
+      ],
+      "color": [
+        250,
+        200,
+        90
+      ],
+      "extras": {},
+      "face": {
+        "asset": 12145366,
+        "image": 12145059,
+        "name": "Freckled Grin"
+      },
+      "hair": {
+        "asset": 2956239660.0,
+        "name": "Belle Of Belfast Long Red Hair"
+      },
+      "key": "Daisy",
+      "look": {
+        "build": 2,
+        "colors": [
+          4,
+          16,
+          18
+        ],
+        "gender": 2,
+        "hair": 2,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Belle Of Belfast Long Red Hair",
+          "suit": "Plain Tee",
+          "visage": "Freckled Grin"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "DAISY THE PONY RESCUER",
+      "people": "Daisy",
+      "rgb": [
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 99780978803702.0,
+        "name": "Short Goatee"
+      },
+      "bg": [
+        40,
+        40,
+        50
+      ],
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7317765,
+        "image": 7317591,
+        "name": "Slickfang"
+      },
+      "hair": {
+        "asset": 4527498648.0,
+        "name": "Clean Shiny Spikes"
+      },
+      "key": "gorman",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 1,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Short Goatee",
+          "feet": "Armored Boots",
+          "hair": "Clean Shiny Spikes",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Slickfang"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "GRANITE GORMAN",
+      "people": "Gorman",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        90,
+        80
+      ],
+      "color": [
+        90,
+        200,
+        160
+      ],
+      "extras": {},
+      "face": {
+        "asset": 236399287,
+        "image": 236455674,
+        "name": "Happy Wink"
+      },
+      "hair": {
+        "asset": 398673196,
+        "name": "Blonde Action Ponytail"
+      },
+      "key": "Petra",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          13,
+          18
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Action Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Happy Wink"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "PETRA THE CLIMBING COACH",
+      "people": "Petra",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          190,
+          110,
+          240
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 13926442827.0,
+        "name": "Villain Moustache"
+      },
+      "bg": [
+        80,
+        50,
+        30
+      ],
+      "color": [
+        196,
+        150,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 12732366,
+        "image": 12732236,
+        "name": "Take Over the World"
+      },
+      "hair": {
+        "asset": 376548738,
+        "name": "Brown Charmer Hair"
+      },
+      "key": "sterling",
+      "look": {
+        "build": 2,
+        "colors": [
+          4,
+          16,
+          1
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "beard": "Villain Moustache",
+          "feet": "Armored Boots",
+          "hair": "Brown Charmer Hair",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Take Over the World"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "SILAS STERLING",
+      "people": "Sterling",
+      "rgb": [
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ],
+        [
+          235,
+          60,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        120,
+        30,
+        40
+      ],
+      "color": [
+        210,
+        40,
+        50
+      ],
+      "extras": {},
+      "face": {
+        "asset": 45084008,
+        "image": 45083898,
+        "name": "Angelic"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Lottie",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          18,
+          11
+        ],
+        "gender": 2,
+        "hair": 1,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Angelic"
+        },
+        "skin": 5,
+        "tints": {}
+      },
+      "name": "LOTTIE OF THE CAROUSEL",
+      "people": "Lottie",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          30,
+          45,
+          120
+        ]
+      ],
+      "shape": "long",
+      "skin": [
+        160,
+        105,
+        70
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14163,6 +14601,36 @@
       "key": "percival",
       "name": "PERCIVAL PEARL-EYE",
       "title": "THE PEARL THIEF"
+    },
+    {
+      "color": [
+        150,
+        80,
+        200
+      ],
+      "key": "bixby",
+      "name": "BRONCO BIXBY",
+      "title": "THE RODEO CROOK"
+    },
+    {
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "key": "gorman",
+      "name": "GRANITE GORMAN",
+      "title": "THE GYM TYCOON"
+    },
+    {
+      "color": [
+        196,
+        150,
+        60
+      ],
+      "key": "sterling",
+      "name": "SILAS STERLING",
+      "title": "THE AUCTIONEER"
     }
   ]
 }

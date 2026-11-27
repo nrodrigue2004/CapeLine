@@ -18,6 +18,7 @@ local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 local GearMath = require(Shared:WaitForChild("GearMath"))
 local RepTiers = require(Shared:WaitForChild("RepTiers")) -- lore step 12: the side styles
 local WantedRules = require(Shared:WaitForChild("WantedRules")) -- WP9: the nemesis heads' count
+local HqRules = require(Shared:WaitForChild("HqRules")) -- (after polish pass 40) what an upgrade opens
 
 local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
@@ -183,7 +184,13 @@ local function drawGizmo()
 	end)
 	if s.upgrade then
 		row(
-			string.format("UPGRADE HQ to level %d: %s Credits", (s.level or 1) + 1, Kit.comma(s.upgrade)),
+			-- (after polish pass 40) what the next level opens, then the price
+			string.format(
+				"UPGRADE HQ to level %d: %s (%s Credits)",
+				(s.level or 1) + 1,
+				HqRules.opens(Config, (s.level or 1) + 1),
+				Kit.comma(s.upgrade)
+			),
 			function()
 				Net.send("HqUpgrade")
 			end,
@@ -587,7 +594,15 @@ function HqHud.init()
 	end)
 	HqClient.Dps:Connect(function(p)
 		lastDps = p
-		meter.Text = string.format("DPS %s   TOTAL %s", Kit.comma(p.dps or 0), Kit.comma(p.total or 0))
+		-- (after polish pass 40) one dummy's DPS; an area build's sum over every dummy beside it
+		meter.Text = if p.all
+			then string.format(
+				"DPS %s (ALL %s)   TOTAL %s",
+				Kit.comma(p.dps or 0),
+				Kit.comma(p.all),
+				Kit.comma(p.total or 0)
+			)
+			else string.format("DPS %s   TOTAL %s", Kit.comma(p.dps or 0), Kit.comma(p.total or 0))
 		if p.sim then
 			simBar.Visible = true
 			simFill.Size = UDim2.fromScale(math.clamp(p.sim.hp / math.max(1, p.sim.max), 0, 1), 1)

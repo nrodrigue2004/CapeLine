@@ -1279,6 +1279,7 @@ function LoadoutScreen.init()
 				rank = "Train that rank first",
 				safehouse = "Swap moves at a safehouse or your HQ",
 				same = "Already picked",
+				combat = REASONS.combat, -- (after polish pass 40) a swap waits out a fight
 			})[d.reason or ""]
 			notice(why or "Can't pick that yet")
 		end

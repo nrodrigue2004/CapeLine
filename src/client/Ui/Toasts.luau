@@ -331,6 +331,12 @@ local function sumReward(a: any, b: any): any
 	return out
 end
 
+-- (after polish pass 42) the squad split's grace, for the left, kicked and split lines: "  (no hits between you for 5 s)"
+local function splitNote(): string
+	local g = Config.Squad and Config.Squad.splitGrace or 0
+	return if g > 0 then string.format("  (no hits between you for %d s)", g) else ""
+end
+
 local function push(text: string, color: Color3, big: boolean?, life: number?, after: ((TextLabel) -> ())?)
 	-- EL 906: one line a moment (its first, the headline); the rest is on the screen it points to
 	if said >= CUT.lines then
@@ -569,9 +575,15 @@ function Toasts.show(data: { [string]: any })
 		end
 		push(text, Kit.color.gold, true, 4.5)
 	elseif id == "reward" then
+		-- (after polish pass 42) a squad or helper share of someone's contract says so
+		local share = if data.share == "squad"
+			then "SQUAD SHARE   "
+			elseif data.share == "helper" then "HELPER SHARE   "
+			else ""
 		push(
 			string.format(
-				"+%s CREDITS   +%s RENOWN",
+				"%s+%s CREDITS   +%s RENOWN",
+				share,
 				Kit.comma(data.credits or 0),
 				Kit.comma(data.renown or 0)
 			),
@@ -596,13 +608,18 @@ function Toasts.show(data: { [string]: any })
 			-- polish pass 7 (missions lane, 2026-11-23): `better` = it beats what you wear in its slot; kind
 			-- "replaced" = a full stash gave up its weakest piece for it
 			-- (one line a moment, CUT.lines: the swap rides in the headline, like "Stash full: ... became Dust")
+			-- (after polish pass 39) a full stash names the piece it gave up: "... in place of your Common Boots"
+			local gone = data.gone
 			push(
 				string.format(
-					"%s%s%s  (ilvl %d)",
+					"%s%s  (ilvl %d)%s",
 					if data.better then "BETTER!  " else "",
-					if data.kind == "replaced" then "Stash full, weakest swapped for: " else "",
 					GearScreen.pieceName(piece),
-					piece.ilvl
+					piece.ilvl,
+					if type(gone) == "table"
+						then ", in place of your " .. GearScreen.pieceName(gone)
+						elseif data.kind == "replaced" then "  (stash full: your weakest piece went for Dust)"
+						else ""
 				),
 				color,
 				piece.tier >= 4 or data.better == true,
@@ -1024,11 +1041,12 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "squadJoined" then
 		push(string.format("%s joined the squad", data.name or ""), Kit.color.gold)
 	elseif id == "squadLeft" then
-		push(string.format("%s left the squad", data.name or ""), Kit.color.paper)
+		-- (after polish pass 42) ex-mates stay unhittable for Config.Squad.splitGrace s: the line says so
+		push(string.format("%s left the squad%s", data.name or "", splitNote()), Kit.color.paper)
 	elseif id == "squadGone" then
-		push("Your squad split up", Kit.color.paper)
+		push("Your squad split up" .. splitNote(), Kit.color.paper)
 	elseif id == "squadKicked" then
-		push("You were removed from the squad", Kit.color.paper)
+		push("You were removed from the squad" .. splitNote(), Kit.color.paper)
 	elseif id == "bought" then
 		push(string.format("THANKS! %s IS YOURS", string.upper(data.name or "")), Kit.color.gold, true, 4.5)
 	elseif id == "bossSim" then

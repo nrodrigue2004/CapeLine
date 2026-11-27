@@ -22,8 +22,10 @@ local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 local LookCodec = require(Shared:WaitForChild("LookCodec"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules")) -- "Hide you fully" (nate, 2026-11-20)
+local HqRules = require(Shared:WaitForChild("HqRules")) -- (after polish pass 40) a mate in the HQ shows at its door
 
 local DataService = require(script.Parent.DataService)
+local CityBuilder = require(script.Parent.CityBuilder)
 local HeroService = require(script.Parent.HeroService)
 local FlagService = require(script.Parent.FlagService)
 local IncidentService = require(script.Parent.IncidentService)
@@ -79,6 +81,16 @@ local function send(squadId: number?, withPositions: boolean?)
 		local p = Players:GetPlayerByUserId(id)
 		local hero = p and HeroService.get(p)
 		local pos = hero and withPositions and HeroService.position(hero)
+		if pos and hero.scene == "hq" then
+			-- (after polish pass 40) the HQ's cells sit far off the map (x 9000): a mate inside shows at their
+			-- side's HQ door (the Vigil's stairwell, the Syndicate's Foundry)
+			local world = CityBuilder.world
+			local door = if world and hero.side == "villain"
+				then world.spots.foundry
+				elseif world then HqRules.heroDoor(Config, world)
+				else nil
+			pos = if door then Vector3.new(door.x, 0, door.z) else nil
+		end
 		table.insert(list, {
 			userId = id,
 			name = if p then nameOf(p) else "?",

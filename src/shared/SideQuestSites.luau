@@ -48,6 +48,11 @@
 -- * hill(Config, world, id) (lore step 11, the origin lines): a Radio Hill site (`hill`: "terrace") stands on
 --   the hill's first terrace, read from the landmark's own boxes (hand-placed: fixed every week), on the side
 --   facing town: { kind, x, z, sx, sz, top, door } (door.y the terrace's top).
+-- * park(Config, world, id) (2026-11-27, Lane B: the park chains): a site in the city park (`park`: a
+--   Config.Park.places id, the carousel or the bandshell), `spot` studs from the place's middle (x, z), on the paved
+--   round or apron the park lays round it (hand-placed: fixed every week): { kind, x, z, sx, sz, top, door } (door.y
+--   the paving's top, facing out from the place). parkRect is the park's own rectangle (a goal near a park site
+-- 	 stays on its paths, SideQuestService).
 
 local HqRules = if script then require(script.Parent.HqRules) else (require :: any)("./HqRules")
 local DeepLayout = if script then require(script.Parent.DeepLayout) else (require :: any)("./DeepLayout")
@@ -290,6 +295,7 @@ function SideQuestSites.building(Config: any, world: any, id: string): any?
 		or st.quarry
 		or st.deep
 		or st.hill
+		or st.park
 	then
 		return nil
 	end
@@ -495,6 +501,31 @@ function SideQuestSites.warm(Config: any, world: any)
 	end
 end
 
+-- The crop fields that carry a side quest's field set (SideQuestSets.FIELDS, 2026-11-27): { x0, x1, z0, z1 }
+-- each, so CityBuilder leaves their crop rows out and the set stands on bare soil
+function SideQuestSites.setFields(Config: any, world: any): { { number } }
+	local out = {}
+	for id, st in Config.SideQuests.sites do
+		if st.farm == "field" and st.set ~= nil then
+			local b = SideQuestSites.place(Config, world, id)
+			if b then
+				table.insert(out, { b.x - b.sx / 2, b.x + b.sx / 2, b.z - b.sz / 2, b.z + b.sz / 2 })
+			end
+		end
+	end
+	return out
+end
+
+-- Is this box's middle on one of those fields?
+function SideQuestSites.onSetField(rects: { { number } }, b: any): boolean
+	for _, r in rects do
+		if b.cx > r[1] and b.cx < r[2] and b.cz > r[3] and b.cz < r[4] then
+			return true
+		end
+	end
+	return false
+end
+
 -- The search behind SideQuestSites.outskirts (no cache)
 function SideQuestSites.pickOutskirts(Config: any, world: any, id: string, st: any): any?
 	local w = Config.World
@@ -653,6 +684,14 @@ function SideQuestSites.place(Config: any, world: any, id: string): (any?, Door?
 			return nil, nil
 		end
 		return lot, lot.door
+	end
+	if st.park then
+		-- 2026-11-27: a spot on the paving round one of the city park's places (the park never moves)
+		local pk = SideQuestSites.park(Config, world, id)
+		if not pk then
+			return nil, nil
+		end
+		return pk, pk.door
 	end
 	if st.hill then
 		-- lore step 11, the origin lines: a spot on Radio Hill's first terrace (the landmark never moves)
@@ -1611,6 +1650,69 @@ function SideQuestSites.hill(Config: any, _world: any, id: string): any?
 	end
 	byConfig[st] = found or false
 	return found
+end
+
+---------------------------------------------------------------------------
+-- Park sites (2026-11-27, Lane B: the park chains)
+---------------------------------------------------------------------------
+
+SideQuestSites.PARK = "Park" -- the side quest district of the city park's sites
+
+-- Is this site in the city park (a `park` place of Config.Park)?
+function SideQuestSites.isPark(st: any): boolean
+	return type(st) == "table" and st.park ~= nil
+end
+
+-- The paving (a paved round or a rect apron of Config.Park.plazas) under a point, or nil
+function SideQuestSites.parkPaving(Config: any, x: number, z: number): any?
+	for _, pz in Config.Park.plazas do
+		if pz.rect then
+			if math.abs(x - pz.x) <= pz.rect[1] / 2 and math.abs(z - pz.z) <= pz.rect[2] / 2 then
+				return pz
+			end
+		elseif (x - pz.x) ^ 2 + (z - pz.z) ^ 2 <= pz.r * pz.r then
+			return pz
+		end
+	end
+	return nil
+end
+
+-- Is a point inside the city park's wall (pad studs in from it)?
+function SideQuestSites.inPark(Config: any, x: number, z: number, pad: number?): boolean
+	local r = Config.City.park
+	local d = pad or 0
+	return x >= r.minX + d and x <= r.maxX - d and z >= r.minZ + d and z <= r.maxZ - d
+end
+
+function SideQuestSites.park(Config: any, _world: any, id: string): any?
+	local st = Config.SideQuests.sites[id]
+	local pl = st and st.park and Config.Park.places[st.park]
+	if not pl then
+		return nil
+	end
+	local s = st.spot or { 0, 0 }
+	local x, z = pl.x + s[1], pl.z + s[2]
+	-- facing out from the place (the way a visitor comes up to it)
+	local len = math.sqrt(s[1] * s[1] + s[2] * s[2])
+	local fx, fz = 0, 1
+	if len > 0 then
+		if math.abs(s[1]) >= math.abs(s[2]) then
+			fx, fz = if s[1] < 0 then -1 else 1, 0
+		else
+			fx, fz = 0, if s[2] < 0 then -1 else 1
+		end
+	end
+	local top = Config.City.ground.y + 0.4 -- the park's paving (ParkLayout: 0.4 thick on the ground)
+	return {
+		kind = "park",
+		place = st.park,
+		x = x,
+		z = z,
+		sx = 8,
+		sz = 8,
+		top = top,
+		door = { x = x, z = z, fx = fx, fz = fz, y = top },
+	}
 end
 
 return SideQuestSites
