@@ -856,9 +856,12 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 	if reflect > 0 and source and source.enemy then
 		HeroService.Reflected:Fire(hero, source.enemy, amount * reflect)
 	end
-	-- (polish pass 17) only the health the hit really took (an overkill blow filled the whole meter)
-	Awakening.hurt(Config, hero.meter, Awakening.hurtShare(amount, hero.health, hero.maxHealth), now)
-	hero.meterDirty = true
+	-- (polish pass 17) only the health the hit really took (an overkill blow filled the whole meter); (polish pass 40)
+	-- practice hits (the HQ boss sim's slam, which stops at 1 health) fill nothing: standing in it was an AFK fill
+	if not (source and source.practice) then
+		Awakening.hurt(Config, hero.meter, Awakening.hurtShare(amount, hero.health, hero.maxHealth), now)
+		hero.meterDirty = true
+	end
 	-- Kinetic Sink (Energy, 2026-11-21): an open sink stores the hit as it is taken (after mitigation, and for a PvP
 	-- hit after compression), capped at its full store; every device shows how full (the EnergyStore attribute)
 	if EnergyRules.store(hero.kinetic, amount, now) and hero.player then

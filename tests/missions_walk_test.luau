@@ -390,6 +390,15 @@ return function(T: any)
 			backHome = function(hero, pos)
 				hero.backHome = pos
 			end,
+			-- (polish pass 40) the fight check that counts the HQ's dummies as practice
+			fighting = function(hero)
+				return hero.scene ~= "hq" and stubs.HeroService.inCombat(hero)
+			end,
+			-- (polish pass 38) the scene's own respawn: the services' spawnOverride chain, as SafehouseService reads it
+			ownRespawn = function(hero)
+				local override = stubs.SafehouseService.spawnOverride
+				return override ~= nil and override(hero) ~= nil
+			end,
 		}
 		stubs.BeaconService = {
 			traveling = function()

@@ -4653,3 +4653,22 @@ Polish pass 38 (2026-11-27, the Downed, revive and respawn loop end to end; note
 - [ ] 3362. Give Up while Downed in the city: back in 2 s at the nearest visited safehouse, the 3 s robot grace on the pad; in the Crater a PvP defeat still respawns in 5 s with its 5 s protection.
 - [ ] 3363. Under a world boss: revive a squadmate (3 s kneel) while the boss strikes; the revived hero's grace holds through one big hit and ends when they swing back.
 - [ ] 3364. Phone: REVIVE and Give Up are taps that work in every check above (3350-3363), and the Downed count reads right after it drops to the solo time.
+
+## Polish pass 40
+
+Polish pass 40 (2026-11-27, the HQ and the safehouses as places a player comes back to; notes/Polish Pass.md "Fortieth pass"). These check it in Studio:
+
+- [ ] 3450. Fight a robot pack by the Vigil's stairwell (or the Foundry door), take a hit and press the door's prompt at once: "Not during a fight"; 5 s after the last hit or cast it opens.
+- [ ] 3451. Mid-fight with robots, have a friend accept your VISIT: you stay where you are (refused); out of the fight the visit works, and it still works from inside your own HQ.
+- [ ] 3452. In the HQ training room hit a dummy, then open POWERS and swap a skill, respec and swap a mobility move at once: all go through (no 5 s wait).
+- [ ] 3453. At a safehouse mid-fight (and with Quick Swap in the street mid-fight): a mobility move swap and carrying another weapon at a rack are refused; 5 s out of the fight both work; a rank's first move pick works mid-fight.
+- [ ] 3454. A flagged hero and a flagged villain stand at the Foundry door: the villain is PvP-safe there and can swap loadouts; the hero is not safe there (flagged villains a few studs off can hit them) and gets no swap.
+- [ ] 3455. Fly high over the plaza above the Beacon Tower's top (Crane's Hero Hall roof +30 studs and up), flagged: another flagged player can hit you; on the plaza, the Hall's floors and its roof deck you are still safe and can swap.
+- [ ] 3456. HQ command table, JOURNAL, REPLAY a cleared mission: you leave the HQ by its door and the mission starts; when it ends you are back outside the door. With a squadmate standing by the door, they come too.
+- [ ] 3457. HQ command table, JOURNAL, REPLAY the prologue: you leave the HQ and the exposition then the prologue play.
+- [ ] 3458. Reset in your own HQ ten times: every time you come back by the cell's exit inside the HQ (never at a city safehouse), and the Defeated screen shows no safehouse names.
+- [ ] 3459. Reset while visiting a friend's HQ: back at the visit's entry inside their copy; LEAVE still takes you back where you were.
+- [ ] 3460. Hit a dummy with a slow heavy move every 2 s: the DPS meter settles on the move's damage divided by 2; stop: the meter falls to 0 within 10 s (the Hall's training floor within 5 s).
+- [ ] 3461. Boss sim at level 15 and 40: a slam you stand in takes about a fifth of a typical hero's health (more than before); at low health it leaves you at 1, never Downed; a flip or a Shrink dodge makes it miss; blocking it does nothing special; standing in slams fills no Awakening meter (a robot's hit still does).
+- [ ] 3462. A fresh account that has earned trophies (first boss, level 20) enters its HQ with nothing picked: the wall shows them; pick one on the panel: only that one shows; a second hero slot's HQ shows the account's trophies too.
+- [ ] 3463. Phone: every check above works by touch: the door and station prompts, POWERS, the Journal's REPLAY, the boss sim, the trophy picks and LEAVE HQ.

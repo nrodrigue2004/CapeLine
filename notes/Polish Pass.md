@@ -2437,3 +2437,106 @@ better than the jump alone).
 
 For Lane C: the GIVE UP button sits beside HELP in the Downed stack; with the solo count at 4 s a phone player has less
 time to find it, so check it stays in the thumb's reach on small phones (Studio 3364).
+
+## Fortieth pass (2026-11-27)
+
+Why: the HQ and the safehouses as places a player comes back to: what a visit is for at each HQ level and whether every
+station does something useful (HqRules, HqService, SafehouseService, Travel, BeaconService, VisitService, Config.Hq: the
+two HQs, the terminals, where loadouts may change, the training dummies, the boss sim after pass 33's retune, drones, the
+Trophy Wall, statues, Legacy, fast travel and beacons); getting in and out from anywhere, mid-fight, flagged, carrying,
+mid-incident or mission, in a squad and on the other side's doorstep; exploits and soft-locks. No new feature, no save
+change (ProfileSchema untouched). New: `tests/polish_pass40_test.luau` (`ONLY="Polish pass 40"`; `HQ_REPORT=1` prints
+the tables): #0 measures each HQ level against a typical hero's income (EconomySim's full model), the training meter
+against the true damage a second, the boss sim against a real world boss, and the trips from each HQ door on the real
+map (WorldMap seed 202647). Studio checks 3450-3463.
+
+Each HQ level (a typical hero's Credits an hour: 2,277 at level 10, 2,759 at 25, 3,914 at 40):
+
+| Level | Cost | Total | Hours of income at 10 / 25 / 40 | Opens |
+|---|---|---|---|---|
+| 1 | 0 | 0 | | 1 mannequin, 1 dummy, 3 trophy slots |
+| 2 | 2,000 | 2,000 | 0.9 / 0.7 / 0.5 | 4 mannequins |
+| 3 | 5,000 | 7,000 | 2.2 / 1.8 / 1.3 | 4 dummies and the boss sim |
+| 4 | 12,000 | 19,000 | 5.3 / 4.3 / 3.1 | 12 trophy slots, MVP cards (nothing draws them: below) |
+| 5 | 25,000 | 44,000 | 11.0 / 9.1 / 6.4 | drones, 2 Credits a minute (960 a day away) |
+| 6 | 50,000 | 94,000 | 22.0 / 18.1 / 12.8 | drones, 10 a minute (4,800 a day away) |
+
+The drones pay back in 26 days (level 5) and 13 more (level 6) at one 8-hour absence a day: NATE TO TUNE (the spec's
+"tuning guess"; not changed).
+
+The training meter (a fight at the dummies read at the server's 2 Hz; the mean reading from 20 s on; 12 s after the last
+hit), before > after:
+
+| Fight | True DPS | Reading | 12 s after the last hit |
+|---|---|---|---|
+| A fast basic, every 0.4 s | 300 | 306 (+2%) > 300 | 302 > 0 |
+| A skill rotation, every 1.2 s | 750 | 826 (+10%) > 750 | 831 > 0 |
+| A heavy hitter, every 2 s | 1,200 | 1,420 (+18%) > 1,200 | 1,420 > 0 |
+| A super opener, then every 1.2 s | 750 | 826 (+10%) > 750 | 831 > 0 |
+
+The boss sim against a real world boss (a typical hero at 85% uptime; the sim's health is unchanged since pass 24):
+
+| Level | Sim | A solo world boss | Slam, share of a typical hero's health | A boss's big hit |
+|---|---|---|---|---|
+| 10 | 21,600 HP, 50 s | 35,773 HP, 83 s | 10% > 19% | 19% |
+| 20 | 50,000 HP, 50 s | 83,000 HP, 83 s | 10% > 22% | 22% |
+| 30 | 90,700 HP, 50 s | 150,479 HP, 83 s | 10% > 22% | 22% |
+| 40 | 175,300 HP, 50 s | 290,998 HP, 83 s | 10% > 21% | 21% |
+
+The trips from each HQ door (a run of 20; fast travel is the 3 s flight plus the walk from the beacon nearest the goal):
+
+| Door | Nearest safehouse | Nearest beacon | Boss arenas and the Crater: run, median | Fast travel, median / worst |
+|---|---|---|---|---|
+| The Safehouse (Vigil, plaza) | Plaza West, 121 studs (6 s) | Crane's Hero Hall, 74 studs flat, on the tower's top (y 642: the Hall's lift) | 59 s | 12 / 28 s |
+| The Foundry (Docks) | Quay Gate, 250 studs (13 s) | Harbour Gantry, 286 studs flat (y 102) | 52 s | 12 / 28 s |
+
+The HQs' safe areas (PvP-free, loadout swaps, no wrecking), before > after: the plaza, the Hall's floors and roof deck
+and the Vigil's stairwell stay safe for both sides; a flier over the tower's top (+30) or at 2,000 over the plaza: safe >
+not; the Foundry door for a villain: safe > safe; for a Vigil hero: safe > not; 80 studs over the Foundry door: safe > not.
+
+| # | Found | Fix | Test |
+|---|---|---|---|
+| 1 | The HQ door turned away PvP combat only: mid-fight with robots or a boss (the Storm Colossus fights at the plaza, beside the Vigil's stairwell) a hero stepped into a sealed cell nothing reaches, healed by regen, and came out at the same spot | `HqService.enter` also needs `HeroService.inCombat` over, as fast travel and missions ("Not during a fight") | #1 |
+| 2 | A friend's HQ visit lifted the visitor out of any robot or boss fight from anywhere on the map, and put them back at the same spot | `VisitService.free` needs the hero out of a fight (the HQ's own dummies excepted) | #2 |
+| 3 | Every cast at the HQ dummies counted as a fight: the training room's POWERS row opened a loadout that refused every swap, respec and move swap for 5 s after each test, and a replay right after a test said "combat" | `SafehouseService.fighting`: `HeroService.inCombat` except in the HQ (dummies and the boss sim are practice); AbilityService (respec, skills, moves), WeaponService, MissionService and the prologue replay read it | #3 |
+| 4 | A mobility move swap and carrying another weapon went through mid-fight (at a safehouse, at a rack, or with Quick Swap) while a skill swap and a respec waited it out | Both wait out a fight (reason "combat"); a rank's first move pick stays free anywhere, any time | #4 |
+| 5 | The two HQ safe areas outside the cells were flat 80-stud circles of any height for either side: a flier at any height over the plaza was out of PvP (and could not wreck), and a Vigil hero on the Foundry's doorstep was PvP-safe and could swap loadouts there | `HqRules.safeAt` (`Config.Hq.safeArea`, NATE TO TUNE): the Hall's for everyone up to 30 studs over the tower's top, the Foundry door's for the Syndicate only within 30 studs of its height | #5 |
+| 6 | The command table's JOURNAL (story replays) never started one: MissionService refused the HQ's scene as "busy", and the prologue's REPLAY did nothing at all | Both leave the HQ first (out by its door, `SafehouseService.leaveHq`), once every other rule passed; the run comes back outside the door, and squadmates by it come along | #6 |
+| 7 | A Reset in your HQ or in a friend's moved the new body twice: into the cell, and to the safehouse nearest the cell's map spot (the respawn rule saw a defeat there), and whichever stream finished last won: a hero could land in the city still in the HQ's scene (no exit post in reach, no fast travel or missions, PvP-safe everywhere) | Both join `SafehouseService.spawnOverride` (one move, at the exit or the visit's entry); the Defeated screen lists no safehouses there | #7 |
+| 8 | The training meter divided by the span from the oldest hit still in the window: slow hitters read 10-18% high for good, and it was sent only when the total moved, so it froze at its last reading once you stopped (the Hall's stopped at a small number) | `HqRules.meter`/`meterAdd`: the span from the run's first hit, the falling reading sent down to 0; the Hall's dummies read the same meter | #0 #8 |
+| 9 | The boss sim's slam took a flat 10% of max health while pass 33 made a real boss's big hit about 21%, and as a plain hit a flip or Shrink's evade could not dodge it; standing in it (it never Downs) filled the Awakening meter in about 2 minutes, an AFK fill (pass 41's find) | `HqRules.bossSimSlam`: a world boss's big hit at the hero's level (`Config.Hq.bossSim.slamCoeff` 2, NATE TO TUNE), taken as a boss's hit (`boss`) with no block (`quiet`: no perfect-block badge farm every 6 s), still stopping at 1 health; a `practice` hit fills no Awakening meter (HeroService.damage) | #0 #9 |
+| 10 | The Trophy Wall showed picks only: a new trophy waited for a trip to the panel, and a second hero slot's wall was bare with every trophy earned | `HqRules.shownTrophies`: with nothing picked, the earned trophies in the wall's order up to its slots (a visit's copy too); picks rule once made | #10 |
+
+Checked and kept: the door refuses Downed, scenes and the other side (the Vigil's reads as a locked service door);
+carrying is set down at the door (SafehouseService.Moving); mid-incident and in a squad a visit is solo and comes back
+where it went in; a flagged hero may go in out of PvP combat and the 60 s flag-off rule is the same inside; the cell
+never Downs (the slam stops at 1 health); leaving mid-sim ends it and its bar; stations close on leaving; Legacy at the
+Hall of Legends (pass 30's keep list), statues (the last 20); dummies, the boss sim and Hall dummies give no Mastery
+(pass 28), Renown, quest, contract or Hero Pass progress (their hits fire no robot kill); hitting the dummies fills
+the Awakening meter as robots do, so a hero can leave the HQ with a full meter, which a street fight gives as well
+(hits are pass 41's topic; being hit by the slam no longer fills it, fix 9; the team-up combo's Renown is capped, pass 18); every trophy can be earned (95 styles for
+"50 Styles"); fast travel is free on a 20 s cooldown, refused in a fight, a scene or mid-flight; after leaving the HQ it
+works at once (the HQ's practice is no fight); respawns: a defeat at the nearest visited safehouse, a join at the last
+chosen, the HQ never a respawn point (pass 38's rules); the HQ's contract board, Gizmo and the scanner work only inside.
+
+Left for nate: HQ level 4's MVP cards are sent (HqState mvpCards) but nothing draws them, so level 4 opens only the 12
+trophy slots (a feature); the drones' rates (2 and 10 a minute) pay back in 26 and 13 days (NATE TO TUNE); the Vigil's
+nearest beacon is on the Beacon Tower's top 640 studs up (the Hall's lift comes down), and the Foundry's is 286 studs
+off on the gantry: a beacon at street level by either door would be a layout call; the meter sums every dummy, so an
+area build reads up to 4 times its single-target damage on the row (the boss sim is the single-target read).
+
+For Lane B: the move swap's and the weapon rack's "combat" refusals show the generic lines ("Can't pick that yet", "Try
+again"): LoadoutScreen's MoveChosen table and WeaponRack's REASONS could say "Not while fighting (wait 5 s)"; the HQ's
+UPGRADE row names the price only, never what the next level opens (HqRules.mannequins, dummies, bossSim, trophySlots,
+dronePerMinute have it); the boss sim row could say its slam now hits like a boss; CreatorService's slot switch and the
+creator still read the plain fight check, so HEROES right after a test at the dummies says "Not during a fight" for 5 s
+(SafehouseService.fighting is there for it); a squadmate in the HQ is sent at the cell's map spot (x 9,000, off the map)
+on the squad map (SquadService could hide it, as it hides a mate in another phase).
+
+For Lane C: the HQ's station panel (HqHud, 0.42 of the screen, at least 300 wide) on a small phone in landscape covers
+most of the training room while the boss sim runs (its bar sits under the panel when POWERS or the trophy list is open).
+
+Studio checks (Tasks.md "Polish pass 40", 3450-3463): the door and a friend's visit mid-fight (3450, 3451); swaps right
+after a dummy test (3452) and moves and weapons mid-fight (3453); the Foundry door per side and a flier over the plaza
+(3454, 3455); the Journal's replays from the HQ (3456, 3457); a Reset in your HQ and in a friend's (3458, 3459); the
+meter (3460), the slam (3461) and a Trophy Wall with nothing picked (3462); all of it by touch on a phone (3463).

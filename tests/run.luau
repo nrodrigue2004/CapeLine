@@ -24011,7 +24011,13 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the thirty-eighth polish pass (2026-11-27): the Downed, revive and respawn loop end to end (the solo count, a revive
 -- holding the count, a pocket's respawn at once, the revive Renown cap, the grace ended by a cast, a respawn's grace,
 -- Downed mid-carry, leaving while Downed); ONLY="Polish pass 38" (DEATH_REPORT=1 prints the time-out tables)
-(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass38_test")({ test = test, check = check, Config = Config, world = world });
+-- the fortieth polish pass (2026-11-27): the HQ and the safehouses as places a player comes back to (the door and a
+-- visit wait out a fight, the HQ's practice is no fight for swaps, moves and weapons wait out a fight, the HQs' safe
+-- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the
+-- boss sim's slam as a boss's big hit, the Trophy Wall shows what was earned); ONLY="Polish pass 40" (HQ_REPORT=1
+-- prints the tables)
+(require :: any)("./polish_pass40_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

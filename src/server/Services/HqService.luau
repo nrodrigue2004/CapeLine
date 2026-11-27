@@ -64,6 +64,7 @@ type Visit = {
 	back: CFrame,
 	dummies: { number },
 	hits: { { number } }, -- { time, amount }
+	streak: number?, -- (polish pass 40) when the meter's run of hits began (HqRules.meter)
 	total: number,
 	sim: {
 		id: number,
@@ -76,6 +77,7 @@ type Visit = {
 		slamLand: number?, -- (polish pass 33) when the drawn slam lands
 	}?,
 	sent: number,
+	sentDps: number?, -- (polish pass 40) the last reading sent: a falling meter is sent too
 }
 
 local visits: { [Player]: Visit } = {}
@@ -131,7 +133,7 @@ local function addDummies(v: Visit, level: number)
 			z = pos.Z,
 			r = H.dummy.radius,
 			hit = function(amount: number)
-				table.insert(v.hits, { os.clock(), amount })
+				v.streak = HqRules.meterAdd(v.hits, v.streak, os.clock(), amount, H.dummy.window)
 				v.total += amount
 				return amount, false
 			end,
@@ -188,7 +190,8 @@ function HqService.view(player: Player, hero: any, centre: Vector3): { [string]:
 		dummies = list,
 		canRetire = (HqRules.canRetire(Config, c)),
 		earned = earned,
-		trophies = c.hq.trophies,
+		-- (polish pass 40) the picks, or the earned trophies when nothing is picked (HqRules.shownTrophies)
+		trophies = HqRules.shownTrophies(Config, profile, level, c.hq.trophies),
 		statues = statues,
 		props = Bits.list(profile.props),
 		-- lore step 12: your own side's reputation tier dresses the hideout (Shared.RepTiers.dressing)
@@ -307,7 +310,9 @@ function HqService.enter(player: Player, side: string): (boolean, string?)
 	if hero.scene or hero.downed or not hero.alive then
 		return false, "scene"
 	end
-	if FlagService.inPvpCombat(hero) then
+	-- (polish pass 40) not mid-fight with robots or a boss either, as fast travel, a mission or a visit: the door was a
+	-- way out of any fight (a sealed cell nothing reaches, the health back by regen, then out at the same spot)
+	if FlagService.inPvpCombat(hero) or HeroService.inCombat(hero) then
 		return false, "combat"
 	end
 	local slot = hero.pvpSlot or 1
@@ -323,9 +328,11 @@ function HqService.enter(player: Player, side: string): (boolean, string?)
 		back = (root and root.CFrame) or doors[side] or CFrame.new(0, 10, 0),
 		dummies = {},
 		hits = {},
+		streak = nil,
 		total = 0,
 		sim = nil,
 		sent = 0,
+		sentDps = nil,
 	}
 	visits[player] = v
 	hero.scene = "hq"
@@ -463,13 +470,14 @@ local function bossSim(player: Player)
 			local dealt = math.min(amount, sim.hp)
 			sim.hp -= dealt
 			v.total += dealt
-			table.insert(v.hits, { os.clock(), dealt })
+			v.streak = HqRules.meterAdd(v.hits, v.streak, os.clock(), dealt, H.dummy.window)
 			return dealt, sim.hp <= 0
 		end,
 	})
 	v.sim = sim :: any
 	v.total = 0
 	v.hits = {}
+	v.streak = nil
 	state(v, player)
 end
 
@@ -503,16 +511,10 @@ end
 
 -- The training meter and the boss sim's slams (2 Hz)
 local function tick(v: Visit, now: number)
-	local cutoff = now - H.dummy.window
-	while #v.hits > 0 and v.hits[1][1] < cutoff do
-		table.remove(v.hits, 1)
-	end
-	local sum = 0
-	for _, h in v.hits do
-		sum += h[2]
-	end
-	local span = if #v.hits > 0 then math.max(1, math.min(H.dummy.window, now - v.hits[1][1])) else 1
-	local packet: { [string]: any } = { dps = math.floor(sum / span + 0.5), total = math.floor(v.total) }
+	-- (polish pass 40) HqRules.meter: counted from the run's first hit, not the oldest one still in the window
+	local dps
+	dps, v.streak = HqRules.meter(v.hits, now, H.dummy.window, v.streak)
+	local packet: { [string]: any } = { dps = dps, total = math.floor(v.total) }
 	local sim = v.sim
 	if sim then
 		local root = HeroService.rootPart(v.hero)
@@ -522,9 +524,13 @@ local function tick(v: Visit, now: number)
 		if sim.slamAt and now >= (sim.slamLand or sim.nextSlam) - 0.02 then
 			-- the slam lands: stand outside the ring
 			if root and (root.Position - sim.slamAt).Magnitude <= H.bossSim.slamRadius then
-				local hit = math.floor(v.hero.maxHealth * 0.1)
-				if v.hero.health - hit >= 1 then
-					HeroService.damage(v.hero, hit, { quiet = true })
+				-- (polish pass 40) a world boss's big hit at the hero's level (HqRules.bossSimSlam; was 10% of max health),
+				-- taken as a boss's (`boss`: a flip, Shrink's evade and the hit grace work; `quiet`: no block, so no
+				-- perfect-block badge farm), and still never Downs: it stops at 1 health; `practice`: it fills no
+				-- Awakening meter (standing in it filled one in about 2 minutes, an AFK fill)
+				local hit = math.min(HqRules.bossSimSlam(Config, v.hero.level), v.hero.health - 1)
+				if hit >= 1 then
+					HeroService.damage(v.hero, hit, { boss = true, quiet = true, practice = true })
 				end
 			end
 			sim.slamAt = nil
@@ -543,8 +549,10 @@ local function tick(v: Visit, now: number)
 			task.defer(state, v, v.player)
 		end
 	end
-	if packet.total ~= v.sent or packet.sim or packet.simDone then
+	-- (polish pass 40) a reading that falls is sent too: the meter froze at its last number once the hits stopped
+	if packet.total ~= v.sent or packet.dps ~= v.sentDps or packet.sim or packet.simDone then
 		v.sent = packet.total
+		v.sentDps = packet.dps
 		Net.fire("HqDps", v.player, packet)
 	end
 end
@@ -774,6 +782,24 @@ function HqService.init()
 	end
 	CreatorService.inHq = HqService.inHq
 	CreatorService.leaveHq = HqService.leave
+	-- (polish pass 40) a story or prologue replay from the command table's Journal leaves the HQ first (MissionService,
+	-- OpeningService): both refused a hero in the HQ's scene, so the station's "story replays" did nothing
+	SafehouseService.leaveHq = HqService.leave
+	-- (polish pass 40) a respawn inside (a Reset) comes back at the cell's exit through the respawn rule itself: the
+	-- respawn also sent the hero to the safehouse nearest the cell's map spot, and whichever move streamed in last won,
+	-- so a Reset could land the hero in the city still in the HQ's scene (no way back to the exit, no fast travel, no
+	-- missions, PvP-safe everywhere). It also tells the Defeated screen there is no safehouse to pick (ownRespawn).
+	local previous = SafehouseService.spawnOverride
+	SafehouseService.spawnOverride = function(hero)
+		local v = hero.player and visits[hero.player]
+		if v then
+			return CFrame.lookAt(
+				station(v, "exit", 3) + Vector3.new(0, 0, 8),
+				v.centre + Vector3.new(0, 3, 0)
+			)
+		end
+		return if previous then previous(hero) else nil
+	end
 	Net.on("HqLeave", HqService.leave)
 	Net.on("HqUpgrade", upgrade)
 	Net.on("LookSave", lookSave)
@@ -812,14 +838,11 @@ function HqService.init()
 			state(v, hero.player)
 		end
 	end)
-	-- a respawn inside (a reset) puts the hero back in the cell
+	-- a respawn inside (a reset) keeps the hero in the HQ's scene; the respawn rule puts it back in the cell (above)
 	HeroService.Spawned:Connect(function(hero)
 		local v = hero.player and visits[hero.player]
 		if v then
 			hero.scene = "hq"
-			task.defer(function()
-				SafehouseService.place(hero, CFrame.new(station(v, "exit", 3) + Vector3.new(0, 0, 8)))
-			end)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

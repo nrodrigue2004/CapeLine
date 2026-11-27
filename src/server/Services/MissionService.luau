@@ -3239,13 +3239,16 @@ function MissionService.enter(player: Player, num: number, heroic: boolean?): (b
 	if not hero or not story or not hero.loaded then
 		return false, "loading"
 	end
-	if runs[player] or hero.scene then
+	-- (polish pass 40) a replay from the HQ's command table (its Journal) leaves the HQ first, out by its door (below,
+	-- once it may start): the HQ's scene said "busy", so the station's story replays never started
+	local fromHq = hero.scene == "hq" and SafehouseService.leaveHq ~= nil
+	if runs[player] or (hero.scene and not fromHq) then
 		return false, "busy"
 	end
 	if not hero.alive or hero.traveling or BeaconService.traveling(hero) then
 		return false, "busy"
 	end
-	if HeroService.inCombat(hero) then
+	if SafehouseService.fighting(hero) then -- (polish pass 40) the HQ's dummies are practice, never a fight
 		return false, "combat"
 	end
 	local ok, why = StoryPlan.canEnter(Config, story, hero.level, num)
@@ -3257,6 +3260,13 @@ function MissionService.enter(player: Player, num: number, heroic: boolean?): (b
 		local hok, hwhy = HeroicRules.canStory(Config, story, num)
 		if not hok then
 			return false, hwhy
+		end
+	end
+	local leaveHq = SafehouseService.leaveHq
+	if fromHq and leaveHq then
+		leaveHq(player) -- the run's way back is outside the HQ's door
+		if hero.scene or runs[player] or not hero.alive then
+			return false, "busy"
 		end
 	end
 	local pocket = freePocket()
