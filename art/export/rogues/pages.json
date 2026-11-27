@@ -9649,6 +9649,126 @@
     "title": "The Pearl Thief"
   },
   {
+    "bit": 141,
+    "body": {
+      "build": "normal",
+      "cap": true,
+      "cape": [
+        70,
+        20,
+        30
+      ],
+      "eye": [
+        255,
+        215,
+        90
+      ],
+      "height": 6.5,
+      "metal": [
+        150,
+        140,
+        120
+      ],
+      "suit": [
+        110,
+        30,
+        40
+      ],
+      "trim": [
+        240,
+        200,
+        90
+      ]
+    },
+    "colors": [
+      [
+        110,
+        50,
+        150
+      ],
+      [
+        220,
+        220,
+        230
+      ],
+      [
+        255,
+        220,
+        120
+      ]
+    ],
+    "dress": "Bixby",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        120
+      ],
+      "metal": [
+        170,
+        140,
+        100
+      ],
+      "suit": [
+        110,
+        50,
+        150
+      ],
+      "trim": [
+        220,
+        220,
+        230
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Bixby",
+    "kind": "Captain",
+    "look": {
+      "build": 3,
+      "colors": [
+        14,
+        19,
+        16
+      ],
+      "gender": 1,
+      "hair": 16,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "beard": "Fancy Moustache",
+        "feet": "Armored Boots",
+        "hair": "Brown Charmer Hair",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Sinister"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "Bronco Bixby",
+    "person": "Bixby",
+    "rgb": [
+      [
+        240,
+        110,
+        190
+      ],
+      [
+        175,
+        180,
+        190
+      ],
+      [
+        120,
+        75,
+        45
+      ]
+    ],
+    "tints": {},
+    "title": "The Rodeo Crook"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

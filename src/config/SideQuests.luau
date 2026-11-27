@@ -996,6 +996,28 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's ninth chain): Daisy's pony paddock, a field on the
+		-- north-west Farmland rings where she keeps the rescued ponies (the same rule as the County Fair). Its id
+		-- sorts after every older site.
+		ZoneZwPaddock = {
+			name = "DAISY'S PONY PADDOCK",
+			district = "Farmland",
+			farm = "field",
+			near = { -1300, -1300 }, -- north-west of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+				"ZoneZwoolFold",
+				"ZoneZwRink",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2903,6 +2925,43 @@ return {
 					feet = "Armored Boots",
 					visage = "Slickfang", -- Roblox catalog face
 					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Pony Rescue's finale (Lane B, 2026-11-27): Bronco Bixby, the rodeo crook, in a gaudy purple rodeo shirt
+		-- with silver fringe, rhinestone stars, a huge belt buckle shaped like a horseshoe, a lasso coiled on the back
+		-- and black chaps over his jeans. Over the Captain's frame (he barks orders at his robot wranglers), on the
+		-- Earth path.
+		Bixby = {
+			name = "Bronco Bixby",
+			title = "The Rodeo Crook",
+			creature = false,
+			robot = true,
+			path = "Earth",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 170, 140, 100 },
+				eye = { 255, 220, 120 },
+				suit = { 110, 50, 150 },
+				trim = { 220, 220, 230 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 5,
+				skin = 3,
+				hair = 16, -- brown
+				colors = { 14, 19, 16 }, -- purple, silver, brown
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					beard = "Fancy Moustache", -- a Roblox catalog moustache
+					hair = "Brown Charmer Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5548,6 +5607,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Long Straight Hair (Black)", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Daisy = {
+			name = "DAISY THE PONY RESCUER",
+			anchor = "site",
+			site = "ZoneZwPaddock",
+			color = { 250, 200, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My ponies need a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 90, 70, 30 },
+				skin = { 230, 190, 160 },
+				hair = { 160, 60, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 2,
+				hair = 2, -- red
+				colors = { 4, 16, 18 }, -- gold, brown, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Freckled Grin", -- Roblox catalog face
+					hair = "Belle Of Belfast Long Red Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -20599,6 +20693,228 @@ return {
 							who = "percival",
 							hero = "Every pearl in this bay belongs in MY case! Time you sank, hero!",
 							villain = "My jewels, my charts, my treasure! You're going to the bottom, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: Farmland's ninth chain): The Pony Rescue. Daisy takes in old and
+		-- unwanted ponies and lets the county kids ride them on Saturdays, and this week her fences are cut, her ponies
+		-- go missing in the night and robot wranglers chase the rest across the fields. The twist lands at step 4: it is
+		-- Bronco Bixby, the rodeo crook, rounding up her ponies for his rigged travelling rodeo. The Vigil bring the
+		-- ponies home; the Dread Syndicate rob his rodeo's ticket box and sell his rigged bull list. Both face Bronco
+		-- Bixby in the paddock.
+		{
+			id = "PonyRescue",
+			bit = 73,
+			name = "The Pony Rescue",
+			layer = "district",
+			district = "Farmland",
+			giver = "Daisy",
+			site = "ZoneZwPaddock",
+			unlock = { story = 3, level = 12 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "BRONCO BIXBY", title = "THE RODEO CROOK" },
+			reward = { share = 3, title = "Pony Pal" },
+			blurb = {
+				hero = "Rescued ponies vanish in the night and robot wranglers chase the rest off the farm.",
+				villain = "A rodeo crook is rustling ponies for his rigged show. His ticket box is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Twelve old ponies, a hundred happy kids on Saturdays, and someone's stealing them. Help?",
+					villain = "Somebody's rustling my ponies, and rustling pays. Want to find out who's buying?",
+				},
+				resume = {
+					hero = "The wranglers are back at the fences. Let's go.",
+					villain = "His wranglers are back in the paddock. Let's go.",
+				},
+				done = {
+					hero = "Every pony home and the kids riding again! Pick a pony, hero. Pickles likes you best.",
+					villain = "His box is empty and his list is sold. Now leave my ponies out of your business.",
+				},
+			},
+			steps = {
+				-- 1. Daisy at the paddock
+				{
+					hero = { kind = "talk", text = "Meet Daisy at her pony paddock" },
+					villain = { kind = "talk", text = "Get Daisy's tip at her pony paddock" },
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "Daisy",
+							hero = "Cut fences, three ponies gone and robot wranglers chasing the rest. Help me!",
+							villain = "Whoever's rustling my ponies pays for robots. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Robot wranglers are at the fence right now! Scrap them before they lasso another pony!",
+							villain = "Their robots dropped three saddlebags by the fence. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The wranglers / the saddlebags
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robot wranglers at the fence",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped saddlebags",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							text = "Yee-haw! Rope 'em all, boys! Every pony here rides in MY rodeo!",
+						},
+					},
+				},
+				-- 3. The foal / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a lost foal back to the paddock",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the bull list",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "Daisy",
+							hero = "Little Pickles bolted into the wheat when the robots came. Bring him home!",
+							villain = "That bot's carrying a list of rodeo bulls, rigged ones. Catch it and see whose!",
+						},
+					},
+				},
+				-- 4. The twist: Bronco Bixby
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots in rodeo hats",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the bull list to a rival rodeo",
+					},
+					at = "ZoneZwPaddock",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Bixby's Rodeo hats on every robot! Bronco Bixby is rustling ponies for his show!",
+							villain = "The rodeo boss knows that list: Bronco Bixby's rigged bulls! He's rustling ponies!",
+						},
+						{
+							who = "Daisy",
+							hero = "Bixby! He wanted my ponies for his rodeo and I said they've earned a rest. Never.",
+							villain = "Bixby! Then his rodeo's ticket box is sitting in his trailer. Help yourself.",
+						},
+					},
+				},
+				-- 5. The ride / hold the paddock
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the paddock while the kids ride",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the paddock while your crew hits his trailer",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							hero = "Pony rides? Not on my watch! Wranglers, scatter the lot!",
+							villain = "My tickets! My trailer! Somebody stop those rustlers!",
+						},
+					},
+				},
+				-- 6. The pens / the brands
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding his pony pens",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three rodeo ledgers",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's penned the stolen ponies behind the barn! Scrap the guards and open the gates!",
+							villain = "Three ledgers, every rigged ride he's sold. A rival rodeo would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The sheriff / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the photos to the county sheriff",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones to the rival rodeo",
+					},
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The sheriff shut his rodeo down. But Bronco Bixby has ridden out here himself, and he's furious.",
+							villain = "The rival rodeo paid. Bronco Bixby has ridden out here himself, and he wants his ledgers back.",
+						},
+					},
+				},
+				-- 8. The finale: Bronco Bixby in the paddock
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Captain",
+						dress = "Bixby",
+						hpMult = 15,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Bronco Bixby and save the ponies",
+						villainText = "Topple Bronco Bixby and keep his ledgers",
+					},
+					villain = "same",
+					at = "ZoneZwPaddock",
+					lines = {
+						{
+							who = "bixby",
+							hero = "Those ponies are MY show stars now! Time you got roped, hero!",
+							villain = "My tickets, my ledgers, my rodeo! I'll rope you like a calf, thief!",
 						},
 					},
 				},

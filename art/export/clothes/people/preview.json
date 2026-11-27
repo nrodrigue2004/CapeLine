@@ -2055,6 +2055,62 @@
     200
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Daisy",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    160,
+    60,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Bixby",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Petra",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Gorman",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    30,
+    25,
+    25
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

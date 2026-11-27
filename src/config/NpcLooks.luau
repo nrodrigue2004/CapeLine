@@ -320,6 +320,8 @@ return {
 		Slush = { clothes = 78785352768256, face = 0 }, -- a flame-orange sales suit, a red tie, thermometers in the pocket, a SunDome sun badge on the back, tan trousers
 		Kailani = { clothes = 107750334873852, face = 0 }, -- a teal wetsuit with pink hibiscus flowers, a pearl pouch, an open oyster with a pearl on the back, pink knee pads
 		Percival = { clothes = 96686332407094, face = 0 }, -- a midnight-blue velvet diving tailcoat, pearl buttons, a monocle porthole, ropes of pearls on the back, striped silk trousers
+		Daisy = { clothes = 122999374589157, face = 0 }, -- a red and white gingham shirt, a suede vest, a gold horseshoe pocket, a pony rosette on the back, jeans with brown knee patches
+		Bixby = { clothes = 115523730238697, face = 0 }, -- a purple rodeo shirt with a white yoke and silver fringe, rhinestone stars, a lasso on the back, black studded chaps, a horseshoe buckle
 		Static = { clothes = 90514260183559, face = 0 }, -- a grey TV-static coat, a black collar, a microphone crest, a broken antenna on the back
 		-- the famous fakes (lore step 4; finale villains too): a hero suit each in place of the creator suit (its
 		-- cape, gloves, boots, shoulders, belt and chest emblem stay; the chest leaves the emblem's spot as a

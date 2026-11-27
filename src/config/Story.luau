@@ -8033,6 +8033,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Pony Rescue: Bronco Bixby (Farmland district chain, 2026-11-27)
+			bixby = {
+				name = "BRONCO BIXBY",
+				color = { 150, 80, 200 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 60, 30, 70 },
+					skin = { 200, 150, 110 },
+					hair = { 110, 70, 40 },
+					shape = "short",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9799,6 +9813,7 @@ return {
 			["Ramp Jumper"] = 80, -- side quest chain: The Monster Truck Rally (Old Quarry, 2026-11-27)
 			["Ice Dancer"] = 81, -- side quest chain: The Ice Rink (Farmland, 2026-11-27)
 			["Pearl Keeper"] = 82, -- side quest chain: The Pearl Farm (Underwater, 2026-11-27)
+			["Pony Pal"] = 83, -- side quest chain: The Pony Rescue (Farmland, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},
