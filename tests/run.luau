@@ -24048,7 +24048,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- on passers-by, moving, PvP and the Downed at level 1; a promised first boss fights near the plaza, no incident or
 -- event in a live boss's arena, a nemesis ambush's gap rule); ONLY="Polish pass 45" (FIRST_HOUR_REPORT=1 prints the
 -- tables)
-(require :: any)("./polish_pass45_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass45_test")({ test = test, check = check, Config = Config, world = world });
+-- the forty-sixth polish pass (2026-11-27): parity between every power path at levels 15, 30 and 50 (single target on a
+-- street robot and a world boss, a squad of 6, downed by a squad, support in a squad of 4, mobility, control, PvP and
+-- the Deep; rank-ups, mods and skills in no build, stacked marks across paths); ONLY="Polish pass 46" (PARITY_REPORT=1
+-- prints the tables)
+(require :: any)("./polish_pass46_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
