@@ -99,6 +99,7 @@ export type ClusterOpts = {
 	leftHanded: boolean?,
 	present: { [string]: boolean }?, -- optional slots in use (Block)
 	boss: boolean?, -- (Lane C) the world boss bar is up: on a phone it takes the tracker's top
+	stealth: boolean?, -- (Lane C) the stealth eye meter shows (a phone's tracker column gives it its top)
 	fakeBoss: boolean?, -- (Lane C) the prologue's Skylance bar is up: the same spot
 }
 
@@ -244,6 +245,7 @@ export type HudBoxes = {
 	compact: boolean,
 	radarTaps: boolean, -- false when the radar sits in the move stick's zone (MAP opens the map instead)
 	boss: Box?, -- (Lane C) a phone's world boss bar, when one is up (elsewhere WorldHud places it in the top's free span)
+	stealth: Box?, -- (Lane C) a phone's stealth eye meter, while it shows (elsewhere StealthHud centres it under the row)
 }
 
 -- The HUD's display parts for a w x h safe area. Elsewhere it is the M10 layout (status, buffs and radar
@@ -314,9 +316,23 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			out.tracker = { x = sx, y = ty2, w = out.tracker.w, h = math.max(0, rows2 * rowH - 6) }
 			out.trackerRows = rows2
 		end
+		if o.stealth then
+			-- (Lane C mobile pass, 2026-11-27) the stealth eye meter heads the tracker column too (under the boss
+			-- bar when both show): centred under the top row it covered the status card's right end and GADGET
+			-- (a short phone with the boss bar up too: the meter shrinks to the room left, never under stealthMinH)
+			local sh = math.clamp(h - m - out.tracker.y, P.stealthMinH, P.stealthH)
+			local sy = math.min(out.tracker.y, h - m - sh)
+			out.stealth = { x = sx, y = sy, w = out.tracker.w, h = sh }
+			local ty3 = sy + sh + gap
+			local rows3 = math.clamp(math.floor((h - m - ty3 + 6) / rowH), 0, 2)
+			out.tracker = { x = sx, y = ty3, w = out.tracker.w, h = math.max(0, rows3 * rowH - 6) }
+			out.trackerRows = rows3
+		end
 		if o.leftHanded then
 			-- the cluster is on the left: the corner group moves to the right and the row fills from the left
-			for _, key in { "status", "wallet", "buffs", "radar", "radarText", "tracker", "squad", "boss" } do
+			for _, key in
+				{ "status", "wallet", "buffs", "radar", "radarText", "tracker", "squad", "boss", "stealth" }
+			do
 				local b = (out :: any)[key]
 				if b then
 					b.x = w - b.x - b.w
@@ -369,6 +385,58 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 		end
 	end
 	return out
+end
+
+-- (Lane C mobile pass, 2026-11-27) A phone's open strip under the top row of screen buttons, beside the status
+-- card: the widest span between the card's edge (plus a gap), the screen's edge and the action buttons whose circles
+-- reach into the strip's `tall` px (the Boost ring counted). The stealth eye meter and the combo count sit here on a phone (centred under the row
+-- the meter covered the status card's right end, and the count sat over the cluster's top buttons). nil when not
+-- a phone (the old places stand); w may come out narrower than a caller wants (it then overlaps the least).
+function TouchLayout.freeTop(Config: any, w: number, h: number, opts: ClusterOpts?, tall: number): Box?
+	if not TouchLayout.compact(Config, w, h) then
+		return nil
+	end
+	local o: ClusterOpts = opts or {}
+	local P = Config.Ui.phone
+	local m, gap = Config.Ui.safe, P.gap
+	local hud = TouchLayout.hud(Config, w, h, o)
+	local st = hud.status
+	local y = m + P.rowCompact + gap
+	local placed, s = TouchLayout.cluster(Config, w, h, o)
+	local lo, hi
+	if o.leftHanded then
+		lo, hi = m, st.x - gap
+	else
+		lo, hi = st.x + st.w + gap, w - m
+	end
+	-- the buttons reaching into the strip block their spans; the widest open span wins
+	local cuts = {}
+	for id, p in placed do
+		local slot = TouchLayout.SLOTS[id]
+		if not slot.optional or (o.present and o.present[id]) then
+			local rad = p.size / 2 + (if id == "Boost" then TouchLayout.RING * s else 0)
+			if p.y - rad < y + tall and p.y + rad > y then
+				table.insert(cuts, { p.x - rad - gap, p.x + rad + gap })
+			end
+		end
+	end
+	table.sort(cuts, function(p, q)
+		return p[1] < q[1]
+	end)
+	local bestLo, bestW = lo, -1
+	local at = lo
+	for _, c in cuts do
+		local span = math.min(c[1], hi) - at
+		if span > bestW then
+			bestLo, bestW = at, span
+		end
+		at = math.max(at, c[2])
+	end
+	if hi - at > bestW then
+		bestLo, bestW = at, hi - at
+	end
+	lo, hi = bestLo, bestLo + math.max(0, bestW)
+	return { x = lo, y = y, w = math.max(0, hi - lo), h = tall }
 end
 
 -- The UIScale for a panel drawn at designW x designH so it fits a w x h safe area with a margin

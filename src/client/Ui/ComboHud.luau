@@ -17,6 +17,7 @@ local HitFeel = require(Shared:WaitForChild("HitFeel"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 
 local Kit = require(script.Parent.Kit)
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local Controllers = script.Parent.Parent.Controllers
 local CombatClient = require(Controllers.CombatClient)
 local AudioController = require(Controllers.AudioController)
@@ -36,6 +37,7 @@ local wordText: TextLabel
 local bar: Frame
 local scale: UIScale
 local shown = false
+local base = 1 -- the count's resting scale (smaller in a phone's strip or tracker column)
 
 local function heat(count: number): Color3
 	local k = math.clamp(count / 30, 0, 1)
@@ -53,6 +55,37 @@ local function show(on: boolean)
 	holder.Visible = on
 end
 
+-- (Lane C mobile pass, 2026-11-27) Where the count sits. Elsewhere: the right edge a little over the middle. On a
+-- phone that spot is the top of the action cluster (the count sat over SUPER and the buttons above it), so it goes
+-- in the open strip under the top row beside the status card (TouchLayout.freeTop) when that is wide enough, else at
+-- the top right of the tracker column on a dark backing so both stay readable
+local W, H = 170, 74
+local function place()
+	local a = Kit.area()
+	local opts = Kit.hudOptions()
+	local strip = if opts.touch ~= false then TouchLayout.freeTop(Config, a.X, a.Y, opts :: any, H) else nil
+	local P = Config.Ui.phone.combo
+	if strip and strip.w >= P.minStrip then
+		base = math.min(1, strip.w / W)
+		holder.AnchorPoint = Vector2.new(1, 0)
+		holder.Position = UDim2.fromOffset(strip.x + strip.w, strip.y)
+		holder.BackgroundTransparency = 1
+	elseif strip then
+		local hb = Kit.hudBoxes()
+		local t = hb.tracker
+		base = math.min(P.column, t.w / W)
+		holder.AnchorPoint = Vector2.new(1, 0)
+		holder.Position = UDim2.fromOffset(t.x + t.w, math.min(t.y, a.Y - Config.Ui.safe - H * base))
+		holder.BackgroundTransparency = P.backing
+	else
+		base = 1
+		holder.AnchorPoint = Vector2.new(1, 0.5)
+		holder.Position = UDim2.new(1, -16, 0.36, 0)
+		holder.BackgroundTransparency = 1
+	end
+	scale.Scale = base
+end
+
 local function onCombo(count: number, word: string?, cls: string?)
 	if not HitFeel.comboShown(FEEL, count) then
 		return
@@ -61,9 +94,9 @@ local function onCombo(count: number, word: string?, cls: string?)
 	countText.Text = string.format("%d HITS", count)
 	countText.TextColor3 = heat(count)
 	-- a pop on every hit, bigger on a launch or a finisher
-	scale.Scale = if cls == "launch" or cls == "finisher" then 1.35 else 1.18
+	scale.Scale = base * (if cls == "launch" or cls == "finisher" then 1.35 else 1.18)
 	TweenService
-		:Create(scale, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Create(scale, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = base })
 		:Play()
 	if word then
 		wordText.Text = word
@@ -90,13 +123,14 @@ function ComboHud.init()
 	holder.Parent = gui
 	scale = Instance.new("UIScale")
 	scale.Parent = holder
+	holder.BackgroundColor3 = Kit.color.night
 	countText = Kit.label({
 		Name = "Count",
 		Size = UDim2.new(1, 0, 0, 42),
 		Text = "",
 		TextXAlignment = Enum.TextXAlignment.Right,
 		Font = Enum.Font.Bangers,
-		maxText = 12,
+		maxText = 40, -- (Lane C) was 12: the "big comic count" drew 12 px, under 10 on a phone's scale
 	})
 	countText.Parent = holder
 	bar = Kit.frame({
@@ -116,10 +150,12 @@ function ComboHud.init()
 		TextColor3 = WARM,
 		TextTransparency = 1,
 		Font = Enum.Font.Bangers,
-		maxText = 14,
+		maxText = 22, -- (Lane C) was 14
 	})
 	wordText.Parent = holder
 	CombatClient.Combo:Connect(onCombo)
+	place()
+	Kit.LayoutChanged:Connect(place)
 	RunService.RenderStepped:Connect(FrameProf.wrap("ComboHud", function()
 		if not shown then
 			return
