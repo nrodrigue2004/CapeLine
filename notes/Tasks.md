@@ -4824,3 +4824,15 @@ Polish pass 46 (2026-11-27, parity between every power path at levels 15, 30 and
 - [ ] 4260. An Elemental (Gale or Fire) and a Swordsman at level 50 clear the same 6-robot squad: note the time each takes (nate's call (c)).
 - [ ] 4261. A Tide hero at level 30 alone in a street squad fight: note how long Healing Rain keeps it up against a Frost hero (nate's call (f)).
 - [ ] 4262. Phone: 4250 and 4252 on a phone (the heal numbers read and the dome shows).
+
+## Polish pass 47
+
+Polish pass 47 (2026-11-27, a runtime correctness review of passes 31 to 45; notes/Polish Pass.md "Forty-seventh pass"). These check it in Studio:
+
+- [ ] 4300. A hero without Magnet Palm joins (or rejoins) a server where another hero's incident has a citizen waiting near the plaza: walk up; the Rescue prompt shows only within about 12 studs and the hold picks the citizen up.
+- [ ] 4301. The same with Magnet Palm worn: the prompt shows from about 24 studs and the quicker hold picks them up from there.
+- [ ] 4302. With Magnet Palm, take it off at a safehouse beside a waiting citizen, then on again: the prompt's reach follows each time.
+- [ ] 4303. A server with a never-fought account left in the city (it never joins): over three bosses in a row, a far boss (the Lumen Maw, the Leviathan Engine or the Quarry Titan) comes when it is next, at most one fight late.
+- [ ] 4304. A fresh account on a server whose next boss is far: the promised first boss still fights near the plaza (pass 45's 4200).
+- [ ] 4305. Downed under the water by robots while carrying a commuter: the commuter stays with you; crawling by a cache or to the quay opens and delivers nothing; once revived, swim up to the quay and the delivery pays.
+- [ ] 4306. Downed under the water with no commuter beside a waiting one or a cache: nothing is picked up or opened until you stand.

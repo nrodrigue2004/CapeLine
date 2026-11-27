@@ -110,6 +110,8 @@ end
 
 -- (polish pass 45) a near boss a new account's promised landing brought forward (BossMath.firstNear); its turn is kept
 local firstOverride: string? = nil
+-- (polish pass 47) the turn a promised near boss went before: never skipped twice (BossMath.firstNear's `skipped`)
+local skippedTurn: number? = nil
 local function nextBoss(): string
 	return firstOverride or BossMath.nextInOrder(Config, turn)
 end
@@ -307,6 +309,7 @@ local function begin()
 	local bossId = nextBoss()
 	if firstOverride then
 		firstOverride = nil -- (polish pass 45) a promised near boss: the turn's own boss comes next
+		skippedTurn = turn
 	else
 		turn += 1
 	end
@@ -1089,7 +1092,7 @@ local function promise(now: number)
 	firstOverride = BossMath.firstNear(Config, turn, function(id: string): number
 		local at = arenaOf(id)
 		return math.sqrt((at.X - bt.x) ^ 2 + (at.Z - bt.z) ^ 2)
-	end)
+	end, skippedTurn)
 end
 
 local function promiseNewHeroes(now: number)

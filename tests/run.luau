@@ -24142,7 +24142,10 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- street robot and a world boss, a squad of 6, downed by a squad, support in a squad of 4, mobility, control, PvP and
 -- the Deep; rank-ups, mods and skills in no build, stacked marks across paths); ONLY="Polish pass 46" (PARITY_REPORT=1
 -- prints the tables)
-(require :: any)("./polish_pass46_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass46_test")({ test = test, check = check, Config = Config });
+-- the forty-seventh polish pass (2026-11-27): a runtime correctness review of passes 31 to 45 (rescue prompts already on
+-- a device, the promised near boss skipping a far boss's turn once, a Downed swimmer acting); ONLY="Polish pass 47"
+(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
