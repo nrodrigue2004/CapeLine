@@ -38,6 +38,7 @@ local body: ScrollingFrame
 local tabButtons: { [string]: TextButton } = {}
 local tab = "pass"
 local state: { [string]: any }? = nil
+local asked = 0 -- (Lane C) os.clock() of a PassOpen still unanswered (0 = none): past Config.Ui.answerWait the error shows
 local order = 0
 local clockOffset = 0
 local introShown = false
@@ -400,7 +401,13 @@ local function draw()
 	end
 	local d = state
 	if not d then
-		Kit.stateNote(body, "loading", "Opening the Hero Pass...")
+		if asked > 0 and os.clock() - asked > Config.Ui.answerWait then
+			Kit.stateNote(body, "error", "The Hero Pass did not load.", function()
+				PassHud.open(tab)
+			end)
+		else
+			Kit.stateNote(body, "loading", "Opening the Hero Pass...")
+		end
 		return
 	end
 	if tab == "pass" then
@@ -554,6 +561,14 @@ function PassHud.open(which: string?)
 	tab = which or tab
 	Kit.opening("PassHud", panel, PassHud.close, true)
 	panel.Visible = true
+	if not state then
+		asked = os.clock()
+		task.delay(Config.Ui.answerWait + 0.1, function()
+			if asked > 0 and panel.Visible then
+				draw()
+			end
+		end)
+	end
 	draw()
 	Net.send("PassOpen")
 end
@@ -647,6 +662,7 @@ function PassHud.init()
 			clockOffset = d.now - os.time()
 		end
 		state = d
+		asked = 0
 		if type(d.claimed) == "table" then
 			local r = PassRules.reward(P, d.season, d.claimed[1], d.claimed[2] == 1)
 			Juice.fire("passClaim", nil, { name = PassRules.label(Config, r), mine = true })
