@@ -2275,3 +2275,85 @@ For Lane B: the Defeated screen's safehouse picker still shows in a pocket, and 
 checkpoint wins); a squadmate left out gets the plain "Not during a fight" or "Finish what you are doing first" (a line
 naming the squad's mission would read better); the stall toast ("Stuck? Tap SKIP AHEAD") reads odd while your own
 choice card is up after 45 s; the regroup fade on a reach step has no line ("Brought up to your squad").
+
+## Thirty-eighth pass (2026-11-27)
+
+Why: the Downed, revive and respawn loop end to end, everywhere a hero goes down (the open city, incidents, events,
+contracts, world and story bosses, mission pockets, underwater, PvP and the Crater, the HQ): DeathService, HeroService's
+health and grace, SafehouseService's respawns, Travel's respawn rule and the squad's help. Pass 36 left a solo hero in a
+pocket waiting the whole 10 s for a revive nobody could give. No new feature, no save change (ProfileSchema untouched).
+New: a small pure sim of the time out of the action in `tests/polish_pass38_test.luau` (#0; `DEATH_REPORT=1` prints
+the tables): Downed, the respawn wait and the walk back to the fight on the real map (WorldMap seed 202647: the
+safehouse pads and Travel.respawnAt, 240 incident streets from IncidentSpots at 60-300 studs from heroes all over the
+map, every world boss arena, the Crater's border) at a run of 20 (a swim of 24 to the Leviathan), every safehouse
+visited; and per level how long a revived hero stands under the pack that downed it (3 Crane Troopers' bursts on 35%
+of Formulas.health) and the revive farm's Renown a minute. Studio checks 3350-3364.
+
+Seconds out of the action, before > after (Downed, the respawn wait, the walk back, total):
+
+| Situation | Downed | Respawn | Back | Total |
+|---|---|---|---|---|
+| City incident, solo, waits it out | 10 > 4 | 5 | 14 | 29 > 23 |
+| City incident, solo, Give Up | 2 | 0 | 14 | 16 |
+| City, a squadmate 2 s away revives | 5 | 0 | 0 | 5 |
+| City, a revive started at 8.5 s | 10 > 11.5 (stands up) | 5 > 0 | 14 > 0 | 29 > 12 |
+| Incident, solo, the farthest street | 10 > 4 | 5 | 58 | 73 > 67 |
+| Mission pocket, solo (a story boss) | 10 > 4 | 5 > 0 | 0 (pass 36's checkpoint) | 15 > 4 |
+| Mission pocket, the squad wiped | 10 > 4 | 5 > 0 | 0 | 15 > 4 |
+| World boss, solo (median arena) | 10 > 4 | 5 | 12 | 27 > 21 |
+| World boss, solo (the Leviathan, a swim) | 10 > 4 | 5 | 87 | 102 > 96 |
+| PvP defeat in the Crater (no Downed) | 0 | 5 | 64 | 69 |
+
+The walk back by boss: Swarm Queen 6 s, Rustjaw 8, Storm Colossus 8, Doctor Drizzle 12, the Quarry Titan and the Lumen
+Maw 22, the Leviathan 87 (a swim from the coast's safehouse; fast travel or Flight cut every row). For 10% of the
+incident streets the respawn pad stands within 90 studs (a robot's sight) of the fight that downed the hero (fix 6).
+The HQ never downs a hero (the boss sim's slams stop at 1 health): 0.
+
+Per level (a revived hero standing under 3 Crane Troopers, the grace counted; the revive farm: two friends trading a
+Down and a revive by that pack; one incident's Renown for scale):
+
+| Level | Stands after a revive | Revive farm, Renown a minute | One incident's Renown |
+|---|---|---|---|
+| 10 | 6.7 s | 248 > 6.7 | 16 |
+| 20 | 6.0 s | 268 > 6.7 | 23 |
+| 30 | 5.7 s | 277 > 6.7 | 30 |
+| 40 | 5.5 s | 283 > 6.7 | 37 |
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | With nobody who could revive them anywhere near (solo in the city, a pocket, a wiped squad) a Downed hero waited the whole 10 s, then the 5 s respawn | Nobody near: a player hero standing, not travelling, within `Config.Pvp.downed.helpRange` 150 who may support them (same phase, PvP's support rule): the count runs out `soloTime` 4 s after the last such helper was near (from the Down when none ever was); one coming back gives the full count back (PvpRules.downEnds; NATE TO TUNE) | #0 #1 |
+| 2 | A revive started in the last 3 s of the count was lost to the clock: the hero was defeated with an ally kneeling over them (29 s out instead of 12) | A revive in progress holds the count until it finishes | #0 #2 |
+| 3 | In a mission pocket (or the opening) the defeated hero waited 5 s on the Defeated screen for a safehouse pick that did nothing there, and the pick said it was set | Where the scene has its own respawn (SafehouseService.ownRespawn: the pocket's checkpoint or a standing squadmate, the opening's beat) the defeat respawns at once, as Give Up (PvpRules.respawnWait); no safehouse list is sent there and the pick is refused (the screen is Lane B's) | #0 #3 |
+| 4 | The revive's 40 Renown pop had no limit: two friends by a robot pack traded a Down and a revive every 8-9 s for 248-283 Renown a minute, 7 to 15 times an incident's pay | At most 2 paid revives of one hero every 10 min and 10 an hour per helper (`Config.Pvp.downed.renownCap`, PvpRules.reviveRenown; NATE TO TUNE); the revive itself, its boss support and its badge count are never capped | #0 #4 |
+| 5 | The revive grace (robot and boss hits miss for 2.5 s) ran on while the revived hero attacked: 2.5 s of swinging at a boss nothing could touch | Ended by the hero's first cast or throw, as PvP's spawn protection ends by attacking (PvpRules.graceOn, HeroService.reviveSafe) | #5 |
+| 6 | A new body had no moment against robots: for 1 in 10 incident streets the respawn pad stands within the robots' sight of the fight that downed the hero, and they shot it as it stood | `Config.Pvp.downed.respawnGrace` 3 s from where the respawn lands it (robot and boss hits miss, ended by a cast or throw; NATE TO TUNE). PvP keeps its own 5 s spawn protection | #0 #6 |
+| 7 | Downed while carrying an incident's citizen or a Sunken Line commuter let them go at once: back where they were found, the whole carry lost to a 3 s revive | A Downed carrier keeps hold (PvpRules.holdsCarry); let go at the defeat, delivered only standing (SiteKit, UnderwaterService) | #7 |
+| 8 | Leaving the game while Downed by robots (or defeated by them, waiting to respawn) within 15 s of a PvP hit paid that player a PvP win and cost the leaver Credits, though a Reset there counts as Give Up | Leaving follows the Reset rule (PvpRules.resetOutcome): only a standing hero's leave is that PvP defeat | #8 |
+
+Checked and kept: Downed heroes are never robot, boss or PvP marks and take no hits (alive is false); Downed mid-cast,
+mid-wind-up, in a form, on a ride or with a held beam stops them (CombatService.heroDown); Downed in flight drops to a
+crawl (the Downed attribute), Downed in a hole or off the map is set down still Downed (pass 16's fall pass), Downed
+underwater crawls on (no air meter, no drowning); a mission camera beat stands a Downed member up (standUp) and the
+opening's floor never downs its hero; mid-takedown ends the takedown; the revive's reach (start 8 + 2, keep 8 + 3
+studs, the client shows REVIVE at 8), a hit on the helper does not break it, a cast or moving off does; Mystics revive
+in 1.5 s; Dawnburst's area revive goes through the same revive (cap and grace included); PvP has no Downed (nobody is
+finished or camped), the 5 s respawn and the 5 s protection held in the safehouse ring (pass 24), the 10 s safehouse
+hold for attackers, the Crater's nearest safehouse 64 s away (no camping its exit); death penalties: a PvE defeat costs
+nothing at any level, a PvP defeat 5% of on-hand Credits above 500 (at most 300, at most 3 an hour), gear never; a Reset
+while Downed is Give Up, a Reset mid PvP fight is that defeat; rejoin after leaving Downed is a fresh body at the last
+chosen safehouse.
+
+Not changed, for nate: the Defeated screen's 5 s in the city (it is the safehouse pick's time: 9 s solo now, Give Up 2);
+the walk back to a world boss after a respawn (the Leviathan's 87 s swim; a safehouse or beacon nearer the Trench is a
+layout call); a Downed hero can still Give Up while an ally is mid-revive (their choice); the revive is not broken by
+hits on the helper (fairer under a boss, a choice).
+
+For Lane B: the Defeated and Downed screens still show the respawn picker in a pocket (the server now sends an empty
+list there, so only NEAREST shows, and the pick is refused): hide `pickRow` when the list is empty; the helper's REVIVE
+fill keeps filling when the server breaks the hold (a cast, moving off): clear `reviving` when the player's own
+Reviving attribute goes; the "revived" toast reads "+0 Renown" past the cap (send renown 0: leave the Renown part off);
+the Downed count jumps from 10 to 4 when the last helper walks away (a line such as "No one near to help" would read
+better than the jump alone).
+
+For Lane C: the GIVE UP button sits beside HELP in the Downed stack; with the solo count at 4 s a phone player has less
+time to find it, so check it stays in the thumb's reach on small phones (Studio 3364).
