@@ -656,6 +656,39 @@ for _, scene in scenes do
 				R.init()
 				R.open(ReturnPlan.card(cfg, f))
 			end)
+		elseif scene == "join" or scene == "taunt" then
+			-- (Lane C) the join ask and the nemesis taunt, shown by hand (their own triggers are server events)
+			sim:run(scene, function()
+				if scene == "join" then
+					sim:require("Client.Ui.JoinHud").init()
+					local c = sim.playerGui:FindFirstChild("Join"):FindFirstChild("JoinCard")
+					c.Visible = true
+					for _, d in c:GetChildren() do
+						if d:IsA("TextLabel") then
+							d.Text = "Nova asks you to join their mission. Go now?"
+						end
+					end
+				else
+					sim:require("Client.Ui.NemesisHud").init()
+					for _, f in sim.playerGui:FindFirstChild("NemesisHud"):GetChildren() do
+						if f:IsA("Frame") and f:GetAttribute("Corner") ~= nil then
+							f.Visible = true
+							local ls = {}
+							for _, d in f:GetChildren() do
+								if d:IsA("TextLabel") then
+									table.insert(ls, d)
+								end
+							end
+							if ls[1] then
+								ls[1].Text = "IRON WARDEN"
+							end
+							if ls[2] then
+								ls[2].Text = "You again? This city is MINE, little hero."
+							end
+						end
+					end
+				end
+			end)
 		elseif scene == "whatsnew" or scene == "help" then
 			-- (Lane C) WHAT'S NEW and the help pages
 			sim:run(scene, function()

@@ -99,6 +99,7 @@ export type ClusterOpts = {
 	leftHanded: boolean?,
 	present: { [string]: boolean }?, -- optional slots in use (Block)
 	boss: boolean?, -- (Lane C) the world boss bar is up: on a phone it takes the tracker's top
+	fakeBoss: boolean?, -- (Lane C) the prologue's Skylance bar is up: the same spot
 }
 
 function TouchLayout.clusterScale(Config: any, w: number, h: number, opts: ClusterOpts?): number
@@ -303,8 +304,8 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			compact = true,
 			radarTaps = false,
 		}
-		if o.boss then
-			-- (Lane C mobile pass, 2026-11-26) a phone's boss bar: the top of the tracker's column, the tracker's rows
+		if o.boss or o.fakeBoss then
+			-- (Lane C mobile pass, 2026-11-26) a phone's boss bar (and the prologue's Skylance bar, FakeBossHud): the top of the tracker's column, the tracker's rows
 			-- under it. Centred under the top row it sat over the status card, the shield and SUPER (667 to 844 px wide)
 			local bh = Config.Ui.bossBar.hCompact
 			out.boss = { x = sx, y = ty, w = out.tracker.w, h = bh }

@@ -444,4 +444,28 @@ return function(T: any)
 		-- the bar itself sat over a phone's status card (top middle, y 90): on touch it takes the corner card's spot
 		check(string.find(src, "Kit.cornerCard(simBar,", 1, true) ~= nil, "the sim's bar in the corner spot")
 	end)
+	-- the top-middle bars and cards over a phone's status card and tracker (Lane C, 2026-11-27, the missions lane
+	-- asked): the prologue's Skylance bar takes the boss spot on touch, the join ask and the nemesis taunt the
+	-- corner card's
+	test("Lane C 15: the Skylance bar, the join ask and the nemesis taunt clear a phone's HUD", function()
+		local fs = require("@lune/fs")
+		local fake = fs.readFile("src/client/Ui/FakeBossHud.luau")
+		check(
+			string.find(fake, "Kit.setHudOpts({ fakeBoss = on })", 1, true) ~= nil,
+			"the bar asks for the spot"
+		)
+		check(string.find(fake, "local box = Kit.hudBoxes().boss", 1, true) ~= nil, "and takes it")
+		for _, f in { "src/client/Ui/JoinHud.luau", "src/client/Ui/NemesisHud.luau" } do
+			check(string.find(fs.readFile(f), "Kit.cornerCard(", 1, true) ~= nil, f .. " in the corner spot")
+		end
+		for _, size in { { 640, 302 }, { 667, 317 }, { 750, 332 }, { 844, 354 } } do
+			local plain = TouchLayout.hud(Config, size[1], size[2], { touch = true })
+			local b = TouchLayout.hud(Config, size[1], size[2], { touch = true, fakeBoss = true })
+			check(b.boss ~= nil, "a boss box with fakeBoss")
+			if b.boss then
+				check(not overlaps(b.boss, plain.status), "clear of the status card")
+				check(b.tracker.y >= b.boss.y + b.boss.h, "the tracker under it")
+			end
+		end
+	end)
 end
