@@ -218,6 +218,7 @@ return {
 		giveUpHold = 0.5, -- (Lane C) seconds a touch holds GIVE UP while Downed (it lies over the cluster on a phone)
 		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone
 		trackerNarrow = 220, -- (Lane C) a tracker narrower than this drops the rows' EVENT: / CONTRACT: words
+		tabLeadText = 15, -- (Lane C) a journal tab whose name (estimated) would be smaller than this beside its icon drops the icon (about 12 px drawn)
 		lockLineH = 34, -- (Lane C) a locked picture tile's how-to-earn line: up to three lines at a readable size (was 18, one line)
 		trackerRow = 52, -- an incident tracker row with its gap
 		panelMargin = 8, -- a fitted panel keeps this far from the screen's edge

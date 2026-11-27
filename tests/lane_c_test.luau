@@ -350,4 +350,23 @@ return function(T: any)
 		end
 		check(worst >= 9, string.format("the smallest tile name is %.1f px (%s)", worst, at))
 	end)
+	-- the journal's tabs on a small phone (Lane C, 2026-11-27): at 568 x 320 a 70 px tab with its icon left 24 px for
+	-- "QUESTS" (7 px); a tab drops its icon when the name would shrink, and takes it back when wide enough
+	test("Lane C 11: a journal tab too narrow for its icon shows just its name", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/Journal.luau")
+		check(
+			string.find(src, "if text >= U.phone.tabLeadText then", 1, true) ~= nil,
+			"the icon only with room"
+		)
+		check(
+			string.find(src, 'b:GetPropertyChangedSignal("AbsoluteSize"):Connect(lead)', 1, true) ~= nil,
+			"follows the screen turning"
+		)
+		check(
+			string.find(src, "pad.PaddingLeft = UDim.new(0, base)", 1, true) ~= nil,
+			"gives the icon's room back"
+		)
+		local t = Config.Ui.phone.tabLeadText
+		check(type(t) == "number" and t >= 12 and t <= 20, "tabLeadText")
+	end)
 end
