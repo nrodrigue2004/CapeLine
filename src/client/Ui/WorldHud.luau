@@ -145,6 +145,9 @@ local function makeRow(i: number): Frame
 end
 
 -- mark: { shape, group, key } of the row's symbol (Kit.showMark), or nil
+-- a body-font character's mean width per pixel of text size (the tracker's sub line; Lane C)
+local SUB_CHAR = 0.56
+
 local function setRow(f: Frame, title: string, sub: string, frac: number, color: Color3, mark: { any }?)
 	f.Visible = true
 	-- (Lane C mobile pass, 2026-11-26) a phone's tracker is ~170 px wide, and the texts shrank to 9 px to fit:
@@ -167,6 +170,19 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	-- (polish pass 2026-11-23) the top row's title stops short of the tracker's X (it ran under it)
 	t.Size = UDim2.new(1, -(x + 6 + (if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0)), 0, 20)
 	local subLabel = f:FindFirstChild("Sub") :: TextLabel
+	-- (Lane C) a long line (an incident's step, time and distance) shrank to 8 px in a 250 px tracker on PC and
+	-- tablets too: past what fits at 10 px it closes its gaps, then "studs" becomes "st", then the distance goes
+	-- (the radar's marker still shows it)
+	local fits = math.floor((tracker.Size.X.Offset - x - 6) / (U.phone.minText * SUB_CHAR))
+	if #sub > fits then
+		sub = (string.gsub(sub, "   ", "  "))
+	end
+	if #sub > fits then
+		sub = (string.gsub(sub, "(%d) studs", "%1 st"))
+	end
+	if #sub > fits then
+		sub = (string.gsub(sub, "%s+%d+ st$", ""))
+	end
 	subLabel.Text = sub
 	subLabel.Position = UDim2.fromOffset(x, 22)
 	subLabel.Size = UDim2.new(1, -(x + 6), 0, 14)
@@ -929,12 +945,29 @@ function WorldHud.init()
 			bossPanel.Position = UDim2.fromOffset(cx, B.top)
 			bossPanel.Size = UDim2.fromOffset(w, B.h)
 		else
+			-- under the top row. (Lane C, 2026-11-26) Centred, on a 1024 px tablet it lay over the radar beside the
+			-- status card: it now keeps between the radar (or status card) and the tracker's column
+			local right = a.X - U.safe
+			local t = hb.tracker
+			if t and t.h > 0 and t.x > lo then
+				right = math.min(right, t.x - B.gap)
+			end
 			local w = math.min(B.maxW, a.X - 2 * U.safe - 2 * lo)
+			local cx = a.X / 2
+			if right - lo >= B.minW then
+				w = math.min(B.maxW, right - lo)
+				cx = math.clamp(cx, lo + w / 2, right - w / 2)
+			end
 			bossPanel.AnchorPoint = Vector2.new(0.5, 0)
-			bossPanel.Position = UDim2.fromOffset(a.X / 2, rowBottom + B.gap)
+			bossPanel.Position = UDim2.fromOffset(cx, rowBottom + B.gap)
 			bossPanel.Size = UDim2.fromOffset(math.max(w, B.minW), B.h)
 		end
-		banner.Position = bossPanel.Position
+		-- a narrow bar (a tablet's) uses the phone's shorter words so its lines keep 10 px text
+		bossCompact = bossPanel.Size.X.Offset < B.wordsW
+		-- the banner (60% of the width) over the bar, kept on screen when the bar sits off centre
+		local half = a.X * 0.3
+		local bx = math.clamp(bossPanel.Position.X.Offset, U.safe + half, a.X - U.safe - half)
+		banner.Position = UDim2.fromOffset(bx, bossPanel.Position.Y.Offset)
 	end
 	limit.MinSize = Vector2.new(U.bossBar.minW, U.bossBar.h)
 	-- (Lane C) the HUD plan knows when the bar is up, so on a phone the tracker steps under it

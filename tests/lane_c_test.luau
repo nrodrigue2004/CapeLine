@@ -233,4 +233,29 @@ return function(T: any)
 			"renown line shortens"
 		)
 	end)
+	-- tablets and PCs (Lane C, 2026-11-26): on a 1024 px tablet the boss bar fell back to the centre under the top
+	-- row, over the radar beside the status card, with 8 px numbers; incident rows' lines were 8 px everywhere
+	test(
+		"Lane C 7: a narrow boss bar keeps clear of the radar and uses short words; long tracker lines fit",
+		function()
+			local src = require("@lune/fs").readFile("src/client/Ui/WorldHud.luau")
+			check(
+				string.find(src, "right = math.min(right, t.x - B.gap)", 1, true) ~= nil,
+				"bar keeps left of the tracker"
+			)
+			check(
+				string.find(src, "bossCompact = bossPanel.Size.X.Offset < B.wordsW", 1, true) ~= nil,
+				"short words when narrow"
+			)
+			check(string.find(src, "#sub > fits", 1, true) ~= nil, "long sub lines shorten")
+			check(Config.Ui.bossBar.wordsW > Config.Ui.bossBar.minW, "wordsW above the bar's least width")
+			-- a 1024 x 768 tablet: between the radar (beside the status card) and the tracker there is room for the bar
+			local hb = TouchLayout.hud(Config, 1024, 768, { touch = true })
+			local lo = hb.radar.x + hb.radar.w + Config.Ui.bossBar.gap
+			check(
+				hb.tracker.x - Config.Ui.bossBar.gap - lo >= Config.Ui.bossBar.minW,
+				"room beside the radar"
+			)
+		end
+	)
 end
