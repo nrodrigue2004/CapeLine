@@ -27,6 +27,13 @@ return {
 		},
 		contract = {
 			name = "Radiant contract",
+			-- (polish pass 39) a piece at `chance` (it was every contract): a contract takes about half a minute of its
+			-- own play on the real rules (tests/openworld_sim.luau), so a run of contracts made 1.8 pieces a minute, about
+			-- 5 times an incident run's 0.37 and twice an event's (events come only every 4 to 6 minutes), filled the 150
+			-- stash in under 1.5 hours and was the one gear farm. At 25% (50% below level 10, like the incidents' rookie
+			-- row) about 0.45 a minute with its richer odds (tests/polish_pass39_test.luau #3). NATE TO TUNE
+			chance = 0.25,
+			rookie = { below = 10, chance = 0.5 },
 			pieces = 1,
 			odds = { Common = 40, Uncommon = 45, Rare = 14, Epic = 1 },
 		},
@@ -108,4 +115,7 @@ return {
 	-- wear 4 Stormcaller. NATE TO TUNE
 	ownSet = 0.5,
 	gadgetChance = 0.06, -- share of drops that are gadgets (the 8th slot)
+	-- (polish pass 39) the highest tier a drop may come out as a gadget (GearMath.gadgetOk): a gadget is the same tool at
+	-- every tier (no stats, set or perk), so an Epic or Legendary that rolled the gadget slot was a Common's worth
+	gadgetTop = "Rare",
 }

@@ -321,7 +321,8 @@ return function(T: any)
 		check(
 			has(
 				SV .. "CombatService.luau",
-				'if HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist) <= 0 then'
+				-- (polish pass 39) the call says it is PvP (the Steady Beam perk counts half there)
+				'if HeroService.cc(target, "knockup", math.min(dur, 1), nil, resist, true) <= 0 then'
 			),
 			"a knockup the count turns away does not lift the hero"
 		)

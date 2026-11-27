@@ -4653,3 +4653,23 @@ Polish pass 38 (2026-11-27, the Downed, revive and respawn loop end to end; note
 - [ ] 3362. Give Up while Downed in the city: back in 2 s at the nearest visited safehouse, the 3 s robot grace on the pad; in the Crater a PvP defeat still respawns in 5 s with its 5 s protection.
 - [ ] 3363. Under a world boss: revive a squadmate (3 s kneel) while the boss strikes; the revived hero's grace holds through one big hit and ends when they swing back.
 - [ ] 3364. Phone: REVIVE and Give Up are taps that work in every check above (3350-3363), and the Downed count reads right after it drops to the solo time.
+
+## Polish pass 39
+
+Polish pass 39 (2026-11-27, gear and loot minute to minute, level 1 to 50; notes/Polish Pass.md "Thirty-ninth pass"). These check it in Studio:
+
+- [ ] 3400. Wear a Magnet Palm piece (Dev panel: a Legendary until one rolls it) at a rescue incident: the Rescue prompt shows from about 24 studs (12 without it) and fills a little quicker; picking up from 20 studs works.
+- [ ] 3401. Take the Magnet Palm piece off by a rescue: the prompt's reach goes back to 12 at once; put it back on: 24 again. A private mission run's citizens stay hidden to outsiders either way.
+- [ ] 3402. With Magnet Palm on, a squadmate without it stands beside you at the same citizen: their prompt shows only from 12 studs.
+- [ ] 3403. Wear a Steady Beam piece and hold a channel (Freeze Beam, Night Siphon or Hundred Fists) on a robot pack while a Shield Bash or net robot stuns you: the beam and its ticks keep going on every screen until their time is up.
+- [ ] 3404. Steady Beam with a held beam (Searing Gaze or Rime Breath) and a robot knockup: the beam keeps drawing and hitting; without the perk the same stun ends it as before.
+- [ ] 3405. Flagged, Steady Beam on, another player stuns you mid-channel: the channel runs on for about half of what was left, then ends; Downed always ends it.
+- [ ] 3406. Do 8 Radiant contracts in a row at level 15: about 2 of them drop a piece (not every one); the Loot Info tab reads "25% chance of a piece ... (50% below level 10)".
+- [ ] 3407. A level 6 hero does 4 contracts: about half drop a piece.
+- [ ] 3408. Help a squadmate's contract (hit its robots or stand by them at the finish): the helper's reward toast comes and now and then a gear drop with it; more than 6 helps in an hour pay neither.
+- [ ] 3409. Run world bosses at level 30+ with the Dev panel until a boss Legendary drops (participant or top 50%): it is never the gadget slot; Epic drops never are either.
+- [ ] 3410. Wear a Common Grappling Hook and loot a Rare Smoke Bomb: the loot toast has no BETTER! and the stash list no BETTER mark on it; with the gadget slot empty a gadget drop still says BETTER.
+- [ ] 3411. Fill the stash to 150 with low level pieces (Dev panel), then get a drop of the same tier at your level: it takes the weakest piece's place ("replaced", Dust for the old one) instead of turning to Dust.
+- [ ] 3412. With a full stash holding your only Decoy gadget, loot drops for a while: the Decoy is never the piece given up; a gadget of a kind you have none of takes a place.
+- [ ] 3413. With a full stash and an upgraded Legendary in it, a Mythic drops: it is kept and the upgraded Legendary stays (an un-worked piece went instead).
+- [ ] 3414. Phone: the Rescue prompt at the longer reach can be tapped and held, and the loot toasts read right with fewer contract drops (3400-3413 on a phone).

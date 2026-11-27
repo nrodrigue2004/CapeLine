@@ -360,6 +360,13 @@ local function payHelpers(player: Player, r: Run)
 					hp,
 					{ id = "reward", credits = credits, renown = renown, action = "contract" }
 				)
+				-- (polish pass 39) and an incident clear's gear roll with its pay: a helper got Credits and Renown but no
+				-- gear for the whole contract (an incident pays every helper's own roll); inside the same hourly ledger
+				GearService.grant(
+					hp,
+					"incident",
+					HeroicRules.gearLevel(Config, r.saved.level, r.saved.heroic)
+				)
 			end
 		end
 	end

@@ -150,7 +150,11 @@ function GearService.grant(player: Player, source: string, zoneLevel: number): {
 			rng,
 			tier,
 			ilvl,
-			{ gadget = rng:next() < Config.Loot.gadgetChance, path = hero.startSet }
+			-- (polish pass 39) only up to Config.Loot.gadgetTop: an Epic or Legendary gadget was a Common's worth
+			{
+				gadget = rng:next() < Config.Loot.gadgetChance and GearMath.gadgetOk(Config, tier),
+				path = hero.startSet,
+			}
 		)
 		local kind, stored, dust = Inventory.add(Config, profile, piece)
 		Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
@@ -215,7 +219,12 @@ function GearService.grantLegendary(player: Player, bossTier: string, zoneLevel:
 		rng,
 		"Legendary",
 		ilvl,
-		{ gadget = rng:next() < Config.Loot.gadgetChance, path = hero.startSet }
+		-- (polish pass 39) a Legendary is never the gadget slot (Config.Loot.gadgetTop): 1 in 17 of these rolls (some 10
+		-- hours of bosses each) came out a gadget with no stats or perk
+		{
+			gadget = rng:next() < Config.Loot.gadgetChance and GearMath.gadgetOk(Config, "Legendary"),
+			path = hero.startSet,
+		}
 	)
 	local kind, stored, dust = Inventory.add(Config, profile, piece)
 	Net.fire("LootDrop", player, dropPacket(profile, hero.level, kind, stored, dust))
