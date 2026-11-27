@@ -46,6 +46,7 @@ return {
 	},
 	tap = { slop = 14, wait = 0.12 },
 	-- (Lane C) seconds a panel waits for its server's answer before it shows the error state and a retry
+	picCaption = 32, -- (Lane C) a creator picture tile's name line under the picture: up to three lines (was 22)
 	answerWait = 6,
 	noAnswer = "No answer from the server yet. Close this and open it again.",
 	corner = 4, -- the comic look (2026-11-18): small square-ish corners; round buttons stay round
@@ -218,7 +219,6 @@ return {
 		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone
 		trackerNarrow = 220, -- (Lane C) a tracker narrower than this drops the rows' EVENT: / CONTRACT: words
 		lockLineH = 34, -- (Lane C) a locked picture tile's how-to-earn line: up to three lines at a readable size (was 18, one line)
-		picCaption = 32, -- (Lane C) a phone's picture tile name: up to three lines (PC keeps 22)
 		trackerRow = 52, -- an incident tracker row with its gap
 		panelMargin = 8, -- a fitted panel keeps this far from the screen's edge
 		minPanelScale = 0.8, -- a fitted panel never shrinks more than this (it scrolls instead)

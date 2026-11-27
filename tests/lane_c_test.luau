@@ -326,9 +326,9 @@ return function(T: any)
 			string.find(cs, "Thumb.fill(b, pic, text, sub, locked, picCaption())", 1, true) ~= nil,
 			"tiles use it"
 		)
-		check(P.lockLineH >= 30 and P.picCaption >= 30, "three lines' room")
+		check(P.lockLineH >= 30 and Config.Ui.picCaption >= 30, "three lines' room")
 		-- tests/uisim.luau's wrapped TextScaled estimate (GothamBold 0.62 a character) on an 84 px phone tile
-		local w, h, gw = 84 - 6, P.picCaption, 0.62
+		local w, h, gw = 84 - 6, Config.Ui.picCaption, 0.62
 		local worst, at = 99, ""
 		for _, list in CreatorRules.index(Config).byTab do
 			for _, piece in list do

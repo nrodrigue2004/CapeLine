@@ -432,13 +432,10 @@ end
 
 -- Tiles and swatches on the right (the grid under the card)
 local tileOrder = 0
-local PIC_CAPTION = 22 -- a picture tile's name line under its picture
--- (Lane C) on a phone's small tiles the name gets three lines' room, so a long catalog name stays readable
+-- a picture tile's name under its picture: three lines' room (Lane C, 2026-11-27: one 22 px line shrank long
+-- catalog names to 6 px on a phone's 84 px tile and 8 px on a PC's 104 px one)
 local function picCaption(): number
-	if Kit.compact() or Kit.area().X < 560 then
-		return Config.Ui.phone.picCaption
-	end
-	return PIC_CAPTION
+	return Config.Ui.picCaption
 end
 local function tile(
 	text: string,
