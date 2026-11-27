@@ -112,7 +112,18 @@ local start = os.clock()
 if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
-while not player.Character and os.clock() - start < 12 do
+-- (2026-11-27) while the server is still starting (ReplicatedStorage's BootStep is not "ready"), the card stays up and
+-- names the step, up to 2 minutes, instead of leaving at 12 s onto an empty sky with no hero
+local RS0 = game:GetService("ReplicatedStorage")
+local function booting(): boolean
+	local step = RS0:GetAttribute("BootStep")
+	return step ~= "ready" and os.clock() - start < 120
+end
+while not player.Character and (os.clock() - start < 12 or booting()) do
+	local step = RS0:GetAttribute("BootStep")
+	if os.clock() - start > 6 and step and step ~= "ready" then
+		status.Text = "STARTING THE CITY: " .. string.upper(tostring(step))
+	end
 	task.wait(0.1)
 end
 -- the art the first minutes show, preloaded while the hero loads (ContentProvider fetches each mesh, texture map

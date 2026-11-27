@@ -122,15 +122,46 @@ print(string.format("[Capeline] boot, balance %s, build %s", BalanceService.tag(
 local t0 = os.clock()
 -- Each step runs on its own: one failing service is reported (in Studio, on screen) and the rest still
 -- start, so a single bug never leaves an empty world
+local function report(text: string)
+	warn(text)
+	local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
+	if log then
+		log.Value = string.sub(log.Value .. text .. "\n", -3000)
+	end
+end
+-- (2026-11-27, nate: "i loaded the game and this is all i see, unplayable": an empty sky and no hero) a step that
+-- yields and never comes back held every later step, so no profile loaded and no hero ever spawned, with nothing on
+-- screen to say why. Each step now has a time budget: past it, the step keeps running on its own, the rest start
+-- without it, and the screen (ErrorBox, Studio only) shows which step and the exact line it waits on. The step
+-- running now is ReplicatedStorage's BootStep attribute ("ready" when done), which the loading card waits on.
+local BUDGET = { CityBuilder = 60, DataService = 30 }
 local function boot(name: string, fn: (...any) -> ...any, ...: any)
-	local ok, err = xpcall(fn, debug.traceback, ...)
-	if not ok then
-		local text = string.format("[Capeline] %s failed to start: %s", name, tostring(err))
-		warn(text)
-		local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
-		if log then
-			log.Value = string.sub(log.Value .. text .. "\n", -3000)
+	ReplicatedStorage:SetAttribute("BootStep", name)
+	local args = table.pack(...)
+	local done = false
+	local began = os.clock()
+	local thread = task.spawn(function()
+		local ok, err = xpcall(fn, debug.traceback, table.unpack(args, 1, args.n))
+		done = true
+		if not ok then
+			report(string.format("[Capeline] %s failed to start: %s", name, tostring(err)))
 		end
+	end)
+	local limit = BUDGET[name] or 15
+	while not done and os.clock() - began < limit do
+		task.wait(0.1)
+	end
+	if not done then
+		report(
+			string.format(
+				"[Capeline] %s is still starting after %d s; the rest start without it. It waits at:\n%s",
+				name,
+				limit,
+				debug.traceback(thread)
+			)
+		)
+	elseif os.clock() - began > 3 then
+		print(string.format("[Capeline] %s took %.1f s to start", name, os.clock() - began))
 	end
 end
 
@@ -234,9 +265,31 @@ boot("DevService", DevService.init)
 -- Characters load only once the world and every service are up (the place starts with CharacterAutoLoads
 -- off), so nobody spawns over an empty world and falls
 Players.CharacterAutoLoads = true
+ReplicatedStorage:SetAttribute("BootStep", "ready")
 for _, player in Players:GetPlayers() do
 	if not player.Character then
-		task.spawn(pcall, player.LoadCharacter, player)
+		-- a failed load was swallowed before (an empty sky, no hero, no error); it is reported now and tried again
+		-- (Roblox never spawns a player who is already in when CharacterAutoLoads turns on)
+		task.spawn(function()
+			for try = 1, 3 do
+				if player.Character or player.Parent == nil then
+					return
+				end
+				local ok, err = pcall(player.LoadCharacter, player)
+				if ok then
+					return
+				end
+				report(
+					string.format(
+						"[Capeline] %s's hero failed to load (try %d): %s",
+						player.Name,
+						try,
+						tostring(err)
+					)
+				)
+				task.wait(3)
+			end
+		end)
 	end
 end
 print(

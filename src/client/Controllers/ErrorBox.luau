@@ -100,6 +100,36 @@ function ErrorBox.init()
 	ScriptContext.Error:Connect(function(message, trace)
 		add("device", message, trace)
 	end)
+	-- (2026-11-27, nate's empty sky) no hero a while after joining says so, with the server's start step, so the
+	-- screenshot carries the reason even when nothing threw an error
+	task.delay(25, function()
+		local player = Players.LocalPlayer
+		if not player.Character then
+			local step = ReplicatedStorage:GetAttribute("BootStep")
+			add(
+				"device",
+				string.format(
+					"No hero 25 s after joining. Server start step: %s%s",
+					tostring(step or "none (the server script never ran)"),
+					if step == "ready" then " (every step done: the hero itself failed to load)" else ""
+				),
+				nil
+			)
+		elseif player:GetAttribute("HeroLoaded") ~= true then
+			-- a body with no hero on it (the profile never loaded) or one far from the city says where it is
+			local root = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local p = root and root.Position
+			add(
+				"device",
+				string.format(
+					"Hero not loaded 25 s after joining (no profile yet). Body at %s. Server start step: %s",
+					if p then string.format("%.0f, %.0f, %.0f", p.X, p.Y, p.Z) else "nowhere (no root part)",
+					tostring(ReplicatedStorage:GetAttribute("BootStep"))
+				),
+				nil
+			)
+		end
+	end)
 end
 
 return ErrorBox

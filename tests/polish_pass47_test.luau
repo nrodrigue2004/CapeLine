@@ -128,4 +128,41 @@ return function(T: any)
 			check(has(SV .. "SiteKit.luau", "and hero.downed"), "SiteKit's citizens wait the same way")
 		end
 	)
+
+	-- (2026-11-27, nate: "i loaded the game and this is all i see, unplayable": an empty sky, the HUD, no hero, no
+	-- error box) a server start step that yields and never returns held every later step (no profile, no hero), and a
+	-- failed LoadCharacter was swallowed; the loading card left at 12 s whatever the server was doing
+	test(
+		"Polish pass 47 #9: a stuck start step or a failed hero load shows on screen and blocks nothing",
+		function()
+			local boot = src("src/server/init.server.luau")
+			check(
+				string.find(boot, "local thread = task.spawn(function()", 1, true) ~= nil,
+				"each step on its own thread"
+			)
+			check(
+				string.find(boot, "debug.traceback(thread)", 1, true) ~= nil,
+				"a stuck step shows the line it waits on"
+			)
+			check(string.find(boot, 'SetAttribute("BootStep", name)', 1, true) ~= nil, "the step running now")
+			check(string.find(boot, 'SetAttribute("BootStep", "ready")', 1, true) ~= nil, "ready when done")
+			check(
+				string.find(boot, "task.spawn(pcall, player.LoadCharacter", 1, true) == nil,
+				"no silent hero load"
+			)
+			check(
+				string.find(boot, "hero failed to load (try %d)", 1, true) ~= nil,
+				"a failed hero load is reported"
+			)
+			local ls = src("src/first/LoadingScreen.client.luau")
+			check(string.find(ls, "or booting()", 1, true) ~= nil, "the card waits while the server starts")
+			check(string.find(ls, '"STARTING THE CITY: "', 1, true) ~= nil, "and names the step")
+			local eb = src("src/client/Controllers/ErrorBox.luau")
+			check(string.find(eb, "No hero 25 s after joining", 1, true) ~= nil, "no hero says so")
+			check(
+				string.find(eb, "Hero not loaded 25 s after joining", 1, true) ~= nil,
+				"a body with no hero says so"
+			)
+		end
+	)
 end
