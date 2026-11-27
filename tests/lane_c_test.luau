@@ -580,4 +580,110 @@ return function(T: any)
 		end
 		check(TouchLayout.freeBand(Config, 1280, 684, { touch = true }, 70, 80) == nil, "no band off a phone")
 	end)
+	-- Lane C mobile8: the Highlight outlines a device draws at once (Roblox draws at most 31, each one a GPU pass)
+	test(
+		"Lane C 18: a phone draws its preset's share of Highlight outlines, your own hero's first",
+		function()
+			local fs = require("@lune/fs")
+			local HighlightRules = require("../src/shared/HighlightRules")
+			local last = 0
+			for _, name in Config.Presets.order do
+				local n = Config.Presets[name].highlights
+				check(type(n) == "number" and n >= 4 and n <= 31, name .. ": a share inside Roblox's 31")
+				check(n >= last, name .. ": no fewer than the preset below")
+				last = n
+			end
+			check(Config.Presets.low.highlights <= 10, "phones (low) draw few")
+			local list = {}
+			for i = 1, 40 do
+				table.insert(list, { id = i, pri = 0, dist = 100 - i })
+			end
+			table.insert(list, { id = "mine", pri = 1000, dist = 500 })
+			table.insert(list, { id = "boss", pri = 5, dist = 400 })
+			local on = HighlightRules.pick(list, 8)
+			local count = 0
+			for _ in on do
+				count += 1
+			end
+			check(count == 8, "exactly the cap drawn")
+			check(on.mine == true, "your own hero's outline first, however far the camera")
+			check(on.boss == true, "then a higher priority")
+			for i = 35, 40 do
+				check(on[i] == true, "then the nearest: " .. i)
+			end
+			check(on[1] == nil, "the farthest left out")
+			local few = HighlightRules.pick({ { id = 1, pri = 0, dist = 5 } }, 8)
+			check(few[1] == true, "under the cap all drawn")
+			check(next(HighlightRules.pick(list, 0)) == nil, "a cap of 0 draws none")
+			local src = fs.readFile("src/client/Fx/HighlightBudget.luau")
+			check(
+				string.find(src, "QualityController.preset.highlights", 1, true) ~= nil,
+				"the budget reads the preset"
+			)
+			check(string.find(src, "BudgetOff", 1, true) ~= nil, "and marks what it turns off")
+			local init = fs.readFile("src/client/init.client.luau")
+			check(string.find(init, "HighlightBudget.init()", 1, true) ~= nil, "the client starts it")
+			-- in the client sim: 20 outlines on a low phone, 8 drawn (the nearest); an owner putting one out is obeyed
+			if T.placePath then
+				local roblox = require("@lune/roblox")
+				local UiSim = require("./uisim")
+				local trees = UiSim.load(roblox.deserializePlace(fs.readFile(T.placePath)))
+				local sim = UiSim.new(trees, {
+					name = "Phone",
+					w = 812,
+					h = 375,
+					top = 0,
+					left = 44,
+					right = 44,
+					bottom = 21,
+					touch = true,
+				})
+				sim:require("Client.Controllers.QualityController").preset = sim:require("Config").Presets.low
+				local hs = {}
+				sim:run("make", function()
+					for i = 1, 20 do
+						local p = UiSim.newInstance("Part")
+						p.Position = roblox.Vector3.new(i * 10, 0, 0)
+						p.Parent = sim.workspace
+						local h = UiSim.newInstance("Highlight")
+						h.Enabled = true
+						h.Parent = p
+						table.insert(hs, h)
+					end
+				end)
+				sim:run("HighlightBudget", sim:require("Client.Fx.HighlightBudget").init)
+				local RS = sim.game:GetService("RunService")
+				local function beat()
+					for _, f in table.clone(RS.Heartbeat.handlers) do
+						sim:run("Heartbeat", function()
+							f(0.3)
+						end)
+					end
+				end
+				beat()
+				local function drawn(): number
+					local n = 0
+					for _, h in hs do
+						if h.Enabled then
+							n += 1
+						end
+					end
+					return n
+				end
+				check(#sim.errors == 0, "the budget runs without errors: " .. tostring(sim.errors[1]))
+				check(drawn() == Config.Presets.low.highlights, "a low phone draws its share")
+				check(hs[1].Enabled and not hs[20].Enabled, "the nearest drawn, the farthest out")
+				hs[1].Enabled = false -- its owner puts the nearest out
+				beat()
+				check(not hs[1].Enabled, "an outline its owner put out stays out")
+				check(drawn() == Config.Presets.low.highlights, "and the next nearest takes its place")
+				for i = 2, 20 do
+					hs[i].Parent = nil
+				end
+				hs[1].Enabled = true -- its owner lights it again, now alone
+				beat()
+				check(hs[1].Enabled, "with room again an owner's outline draws")
+			end
+		end
+	)
 end

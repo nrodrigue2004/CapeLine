@@ -66,6 +66,7 @@ local ArenaDress = require(Fx.ArenaDress)
 local SiteDress = require(Fx.SiteDress)
 local FarSkyline = require(Fx.FarSkyline) -- 2026-11-21: the buildings past the streaming radius
 local WaterSurface = require(Fx.WaterSurface)
+local HighlightBudget = require(Fx.HighlightBudget)
 local ImpactFx = require(Fx.ImpactFx) -- 2026-11-19: rams and throws through walls
 local MoveActClient = require(Controllers.MoveActClient) -- the 20 mobility moves (nate 2026-11-20)
 local GroundFx = require(Fx.GroundFx) -- fix-destroy: ground craters
@@ -254,6 +255,7 @@ ArenaDress.init() -- EL 888: barricades, flashing police lamps and sweeping sear
 SiteDress.init() -- EL 888: Harbour Bridge's lamps and bulb cables, Crane Tower's boards and flags, the plant's sign and floodlights
 FarSkyline.init() -- 2026-11-21: stand-ins for the hub buildings not streamed in, with window bands
 WaterSurface.init() -- shapes-2: pools, ponds and fountains ripple
+HighlightBudget.init() -- Lane C mobile8: the preset's share of Highlight outlines, your own hero's first
 ImpactFx.init()
 MoveActClient.init()
 GroundFx.init()

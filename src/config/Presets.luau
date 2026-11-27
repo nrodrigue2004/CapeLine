@@ -33,6 +33,7 @@ return {
 		craters = 6,
 		craterRim = 6, -- broken rim chunks round each drawn ground crater (GroundFx, fix-destroy)
 		enemiesDrawn = 20,
+		highlights = 8, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 3,
 		shadows = false,
 		playersFull = 12,
@@ -72,6 +73,7 @@ return {
 		craters = 12,
 		craterRim = 10,
 		enemiesDrawn = 40,
+		highlights = 16, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 3,
 		shadows = true,
 		playersFull = 20,
@@ -111,6 +113,7 @@ return {
 		craters = 20,
 		craterRim = 14,
 		enemiesDrawn = 60,
+		highlights = 28, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 5,
 		shadows = true,
 		playersFull = 30,
