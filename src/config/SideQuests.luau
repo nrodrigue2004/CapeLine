@@ -1054,6 +1054,14 @@ return {
 			park = "Terrace",
 			spot = { 0, 25 }, -- on the paved round (r 30), outside the basin (r 19.4)
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's third chain): the bandshell's lawn seats on the Mall, where
+		-- Olive's band plays the free summer concerts. On the lawn's paving, toward the Mall.
+		ZoneZwzzBandshell = {
+			name = "THE BANDSHELL",
+			district = "Park",
+			park = "Bandshell",
+			spot = { 50, 12 }, -- on the lawn seats' paving (the rect at x + 45)
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -3107,6 +3115,41 @@ return {
 					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
 				},
 				hairless = true, -- bald and shiny as a new coin
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Summer Concert's finale (Lane B, 2026-11-27): Prudence Prim, the Noise Warden, owner of Prim Towers beside
+		-- the park, in a lilac skirt suit with a pearl necklace, a silver ear trumpet on a chain and a giant crossed-out
+		-- music note on the back. Over the Null Sentinel's frame, on the Frost path (she wants the park frozen silent).
+		Prim = {
+			name = "Prudence Prim",
+			title = "The Noise Warden",
+			creature = false,
+			robot = true,
+			path = "Frost",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 190, 220 },
+				eye = { 170, 230, 255 },
+				suit = { 170, 140, 200 },
+				trim = { 245, 245, 250 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 18, -- platinum
+				colors = { 12, 18, 9 }, -- violet, white, light blue
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair: a tight bun
+				},
 				tints = {},
 				mats = {},
 			},
@@ -5891,6 +5934,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Joyful Smile", -- Roblox catalog face
 					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Olive = {
+			name = "OLIVE THE BANDLEADER",
+			anchor = "site",
+			site = "ZoneZwzzBandshell",
+			color = { 200, 40, 50 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The concert needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 120, 30, 40 },
+				skin = { 198, 140, 100 },
+				hair = { 250, 220, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 6, -- blonde
+				colors = { 1, 4, 18 }, -- red, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -21834,6 +21912,229 @@ return {
 							who = "mint",
 							hero = "Every coin in this city will be mine, hero, starting with the ones in your pockets!",
 							villain = "My coins, my catalogue, my collection! I'll melt you down for scrap, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's third chain): The Summer Concert. Olive's band plays
+		-- free concerts at the park's bandshell every summer evening, for anyone who comes. This week robots cut the
+		-- cables, steal the instruments and drown out the music. The twist lands at step 4: it is Prudence Prim, who owns
+		-- Prim Towers beside the park and promised her penthouse buyers a silent view. The Vigil save the concerts; the
+		-- Dread Syndicate rob her sales office and sell her buyers' list. Both face Prudence Prim at the bandshell.
+		{
+			id = "SummerConcert",
+			bit = 77,
+			name = "The Summer Concert",
+			layer = "district",
+			district = "Park",
+			giver = "Olive",
+			site = "ZoneZwzzBandshell",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "PRUDENCE PRIM", title = "THE NOISE WARDEN" },
+			reward = { share = 3, title = "Park Maestro" },
+			blurb = {
+				hero = "Robots are wrecking the park's free summer concerts at the bandshell.",
+				villain = "Someone rich wants a park concert silenced. Her own office is wide open.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots cut our cables and stole our drums! The concerts are free for everyone. Help us play?",
+					villain = "Somebody's paying robots to stop a free concert. That's big money for a little quiet. Curious?",
+				},
+				resume = {
+					hero = "The robots are back at the bandshell. Let's go.",
+					villain = "Her robots are back at the bandshell. Let's go.",
+				},
+				done = {
+					hero = "The band's playing, the lawn's full and the whole park can hear it! Take a bow, hero.",
+					villain = "Her office is bare and her buyers' list is sold. Now let my band play.",
+				},
+			},
+			steps = {
+				-- 1. Olive at the bandshell
+				{
+					hero = { kind = "talk", text = "Meet Olive at the bandshell" },
+					villain = { kind = "talk", text = "Get Olive's tip at the bandshell" },
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "Olive",
+							hero = "Every night this week robots cut the cables mid-song. The crowd just drifts home.",
+							villain = "Robots don't hate music. Somebody wants this park quiet, and pays well for it.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the lawn cutting the speaker cables right now! Scrap them!",
+							villain = "Their robots dropped three instrument cases on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The cable cutters / the instrument cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots cutting the cables",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped instrument cases",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							text = "Quiet! I was promised a QUIET park. Keep cutting until the music stops for good.",
+						},
+					},
+				},
+				-- 3. The sheet music / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the band's stolen sheet music in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the complaint letters",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "Olive",
+							hero = "They threw our whole songbook into the bushes. Find it before the rain does!",
+							villain = "That bot's been mailing noise complaints all week. Catch it and see who signs them!",
+						},
+					},
+				},
+				-- 4. The twist: Prudence Prim
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with tower badges",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the complaint letters to a newspaper",
+					},
+					at = "ZoneZwzzBandshell",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Prim Towers on every badge! Prudence Prim, the tower by the park, wants it silent!",
+							villain = "Every letter's signed by one woman: Prudence Prim, who owns Prim Towers by the park!",
+						},
+						{
+							who = "Olive",
+							hero = "Prim! She called our concerts a racket at every park meeting this year.",
+							villain = "Prim! She promised her buyers a silent view. Her sales office is wide open.",
+						},
+					},
+				},
+				-- 5. The concert / the sales office
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the bandshell while the band plays",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the lawn while your crew hits her office",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							hero = "Music? In MY view? Every robot I own is coming to end this racket!",
+							villain = "My sales office! My buyers! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The noise robots / the contracts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots sent to drown out the band",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three cases of her sales contracts",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "patch",
+							hero = "She sent foghorn robots to drown out the band! Scrap them before the next song!",
+							villain = "Three cases of penthouse contracts. Her buyers' names are worth a fortune.",
+						},
+					},
+				},
+				-- 7. The noise drones / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch her foghorn drones on the park paths",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her guard drones down the park paths",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The band plays on. But Prudence Prim has come to the bandshell herself, and she's livid.",
+							villain = "You got away clean. Prudence Prim has come to the bandshell herself, and she wants it all back.",
+						},
+					},
+				},
+				-- 8. The finale: Prudence Prim at the bandshell
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Prim",
+						hpMult = 7, -- about 24 s at level 10 (the Null Sentinel is sturdy)
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Prudence Prim and save the concert",
+						villainText = "Topple Prudence Prim and keep her buyers' list",
+					},
+					villain = "same",
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							hero = "This park WILL be silent, hero, and I'll freeze every last note myself!",
+							villain = "My contracts, my buyers, my view! I'll freeze you where you stand, thief!",
 						},
 					},
 				},

@@ -25,7 +25,7 @@ return {
 		110433986798596,
 		103007636055994,
 		88294913012548,
-		107715918096401,
+		111409944668847,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -60,6 +60,7 @@ return {
 		["MORROW THE MIRAGE"] = { 2, 1, 1 },
 		["MORTIMER MINT"] = { 19, 0, 0 },
 		["PERCIVAL PEARL-EYE"] = { 18, 0, 0 },
+		["PRUDENCE PRIM"] = { 19, 1, 0 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },
 		["SILAS STERLING"] = { 18, 1, 1 },

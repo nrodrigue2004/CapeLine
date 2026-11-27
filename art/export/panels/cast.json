@@ -13938,6 +13938,147 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        50,
+        100
+      ],
+      "color": [
+        170,
+        140,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "prim",
+      "look": {
+        "build": 1,
+        "colors": [
+          12,
+          18,
+          9
+        ],
+        "gender": 2,
+        "hair": 18,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Platinum Blonde Bundles",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "PRUDENCE PRIM",
+      "people": "Prim",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          110,
+          210,
+          255
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        120,
+        30,
+        40
+      ],
+      "color": [
+        200,
+        40,
+        50
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 5918940548.0,
+        "name": "Blonde Curly Celebrity Hair"
+      },
+      "key": "Olive",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 6,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Curly Celebrity Hair",
+          "suit": "Plain Tee",
+          "visage": "Smiling Girl"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "OLIVE THE BANDLEADER",
+      "people": "Olive",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14783,6 +14924,16 @@
       "key": "mint",
       "name": "MORTIMER MINT",
       "title": "THE COIN COLLECTOR"
+    },
+    {
+      "color": [
+        170,
+        140,
+        200
+      ],
+      "key": "prim",
+      "name": "PRUDENCE PRIM",
+      "title": "THE NOISE WARDEN"
     }
   ]
 }

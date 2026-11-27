@@ -8089,6 +8089,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Summer Concert: Prudence Prim (the park's district chain, 2026-11-27)
+			prim = {
+				name = "PRUDENCE PRIM",
+				color = { 170, 140, 200 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 50, 100 },
+					skin = { 255, 224, 196 },
+					hair = { 240, 230, 200 },
+					shape = "slick",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9859,6 +9873,7 @@ return {
 			["Cliff Climber"] = 84, -- side quest chain: The Climbing Club (Old Quarry, 2026-11-27)
 			["Carousel Keeper"] = 85, -- side quest chain: The Carousel (the park, 2026-11-27)
 			["Wish Keeper"] = 86, -- side quest chain: The Wishing Fountain (the park, 2026-11-27)
+			["Park Maestro"] = 87, -- side quest chain: The Summer Concert (the park, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

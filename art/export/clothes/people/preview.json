@@ -2167,6 +2167,34 @@
     245
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Olive",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    250,
+    220,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Prim",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    230,
+    200
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

@@ -695,6 +695,13 @@ return {
 			phase = 1,
 			blurb = "A coin collector who drains a wishing fountain hunting one rare penny.",
 		},
+		{
+			id = "Prim",
+			bit = 145,
+			chain = "SummerConcert",
+			phase = 1,
+			blurb = "A tower owner who wrecks a park's free concerts to sell silent views.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -884,6 +891,7 @@ return {
 			Gorman = 125236745497404,
 			Sterling = 80795407408680,
 			Mint = 131823600585311,
+			Prim = 72411832466904,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

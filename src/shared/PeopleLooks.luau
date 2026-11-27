@@ -102,6 +102,7 @@ PeopleLooks.SPEAKERS = {
 	gorman = "Gorman",
 	sterling = "Sterling",
 	mint = "Mint",
+	prim = "Prim",
 }
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
