@@ -6,6 +6,8 @@
 --   underground look (the cell and mission 2's Safehouse pocket share the wall kit).
 -- * upgradeCost(level), and what each level opens (mannequins, dummies, boss sim, trophies, drones).
 -- * drones(level, awaySeconds): offline Credits, 8 hours at most.
+-- * (polish pass 40) safeAt: the HQs' own safe areas outside the cells; bossSimSlam: the boss sim's slam; meter and
+--   meterAdd: the training meter (HQ and Hall dummies); shownTrophies: what the Trophy Wall shows.
 -- * trophies(profile): the trophies this account has earned (shown on the wall, 3 or 12 picked).
 -- * canRetire / retire: Legacy at the level cap (Config.Stats.levelCap, 50). The hero becomes a statue;
 --   the slot restarts at level 1 and keeps every unlock (account-wide already), reputation, Fame, story, beacons, its HQ,
@@ -52,6 +54,29 @@ function HqRules.cellAt(Config: any, x: number, y: number, z: number): number?
 		return nil
 	end
 	return row * c.perRow + col + 1
+end
+
+-- (polish pass 40) Do the HQs' own safe areas cover (x, y, z) for a hero of `side` (Config.Hq.safeArea)? Crane's Hero
+-- Hall's round the Beacon Tower (the plaza hub and the Vigil's stairwell beside it; everyone's, up to the tower's top)
+-- and the Foundry door's (the Syndicate's own only, at the door's height). SafehouseService.near reads it (loadout swaps,
+-- PvP-free, no wrecking). It was two flat circles of any height for either side.
+function HqRules.safeAt(Config: any, world: any, side: string?, x: number, y: number, z: number): boolean
+	local A = Config.Hq.safeArea
+	local r2 = A.radius * A.radius
+	local bt = world and world.downtown and world.downtown.beacon
+	if bt and (bt.x - x) ^ 2 + (bt.z - z) ^ 2 <= r2 and y <= (bt.y or 0) + (bt.h or 0) + A.above then
+		return true
+	end
+	local fd = world and world.spots and world.spots.foundryDoor
+	if
+		fd
+		and side == "villain"
+		and (fd.x - x) ^ 2 + (fd.z - z) ^ 2 <= r2
+		and math.abs(y - (fd.y or 0)) <= A.doorRise
+	then
+		return true
+	end
+	return false
 end
 
 -- The Vigil's way in (nate's lore plan Q2, 2026-11-17): a maintenance stairwell at the edge of the Downtown plaza
@@ -346,6 +371,55 @@ function HqRules.bossSimHp(Config: any, heroLevel: number): number
 	return math.max(100, math.floor(b.hp * here / there / 100 + 0.5) * 100)
 end
 
+-- (polish pass 40) The boss sim's slam for a hero of `heroLevel`: a world boss's big hit at that level (Config.Boss.scale,
+-- as BossSim's heroDamage, x Hq.bossSim.slamCoeff), before the hero's own mitigation. It was 10% of max health while a
+-- real boss's big hit is about 21% of a typical hero's (pass 33): the sim taught the ring and undersold the hit.
+function HqRules.bossSimSlam(Config: any, heroLevel: number): number
+	local s = Config.Boss.scale or Config.Enemies.scale
+	local L = math.clamp(heroLevel, 1, Config.Stats.levelCap)
+	return math.floor((s.dmgBase + s.dmgPerLevel * L) * (Config.Hq.bossSim.slamCoeff or 2) + 0.5)
+end
+
+-- (polish pass 40) The training meter (HQ dummies and the boss sim, the Hall's dummies): damage a second over the last
+-- `window` s. hits is { { time, amount } } oldest first (trimmed here, in place); streak is when this run of hits began
+-- (meterAdd: the first hit into an empty meter). The span is counted from the streak's start, so once the run is a
+-- window long the meter divides exactly a window's damage by the window; it used the oldest hit still in the window,
+-- which read a heavy hitter's 2 s swings 11-20% high for good (a hit at each end of the span). Returns the reading (0
+-- once the hits age out) and the streak to keep (nil then).
+local function trim(hits: { { number } }, cutoff: number)
+	while #hits > 0 and hits[1][1] < cutoff do
+		table.remove(hits, 1)
+	end
+end
+
+function HqRules.meter(hits: { { number } }, now: number, window: number, streak: number?): (number, number?)
+	trim(hits, now - window)
+	if #hits == 0 then
+		return 0, nil
+	end
+	local from = streak or hits[1][1]
+	local sum = 0
+	for _, h in hits do
+		sum += h[2]
+	end
+	local span = math.clamp(now - from, 1, window)
+	return math.floor(sum / span + 0.5), from
+end
+
+-- One hit into the meter: returns the streak to keep (a new run when the meter had emptied)
+function HqRules.meterAdd(
+	hits: { { number } },
+	streak: number?,
+	now: number,
+	amount: number,
+	window: number
+): number
+	trim(hits, now - window)
+	local from = if #hits == 0 or not streak then now else streak
+	table.insert(hits, { now, amount })
+	return from
+end
+
 function HqRules.trophySlots(Config: any, level: number): number
 	return at(Config.Hq.levels.trophies, level)
 end
@@ -422,6 +496,24 @@ function HqRules.pickTrophies(Config: any, profile: any, level: number, picks: {
 		local t = Config.Hq.trophies[i]
 		if t and earned[t.id] and not seen[i] and #out < HqRules.trophySlots(Config, level) then
 			seen[i] = true
+			table.insert(out, i)
+		end
+	end
+	return out
+end
+
+-- (polish pass 40) What the trophy wall shows: the picks (HqRules.pickTrophies), or, when nothing is picked, the trophies
+-- this account has earned in the wall's order, up to the level's slots. A wall nobody had picked for stayed bare: a new
+-- trophy showed only after a trip to the panel, and a second hero slot's wall was empty with every trophy earned.
+function HqRules.shownTrophies(Config: any, profile: any, level: number, picks: { number }): { number }
+	local out = HqRules.pickTrophies(Config, profile, level, picks)
+	if #out > 0 then
+		return out
+	end
+	local earned = HqRules.trophies(Config, profile)
+	local slots = HqRules.trophySlots(Config, level)
+	for i, t in Config.Hq.trophies do
+		if earned[t.id] and #out < slots then
 			table.insert(out, i)
 		end
 	end

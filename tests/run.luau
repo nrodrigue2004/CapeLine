@@ -24026,7 +24026,13 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- incident or contract meets its robots 4 levels up, no rookie boost on a high squadmate's pay, squad contract shares'
 -- own cap, the share beside a moving incident's clear, a grace after a kick or a leave); ONLY="Polish pass 42"
 -- (SQUAD_REPORT=1 prints the tables)
-(require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config });
+-- the fortieth polish pass (2026-11-27): the HQ and the safehouses as places a player comes back to (the door and a
+-- visit wait out a fight, the HQ's practice is no fight for swaps, moves and weapons wait out a fight, the HQs' safe
+-- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the
+-- boss sim's slam as a boss's big hit, the Trophy Wall shows what was earned); ONLY="Polish pass 40" (HQ_REPORT=1
+-- prints the tables)
+(require :: any)("./polish_pass40_test")({ test = test, check = check, Config = Config, world = world })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

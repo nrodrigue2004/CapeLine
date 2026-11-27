@@ -146,6 +146,12 @@ local function carry(player: Player, id: number)
 		answer(player, "carry", false, "rack", id)
 		return
 	end
+	-- (polish pass 40) a carried weapon is part of the loadout: changed out of a fight, as skills and moves are (a
+	-- rack at a safehouse swapped it mid-fight; the HQ's dummies are practice, SafehouseService.fighting)
+	if SafehouseService.fighting(hero) then
+		answer(player, "carry", false, "combat", id)
+		return
+	end
 	if not WeaponRules.playable(Config, id) then
 		answer(player, "carry", false, "soon", id)
 		return

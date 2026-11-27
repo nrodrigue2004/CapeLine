@@ -1152,12 +1152,19 @@ end
 local function replay(player: Player, heroic: boolean?)
 	local hero = HeroService.get(player)
 	local c = StoryService.char(player)
-	if not hero or not c or runs[player] or replayAsked[player] or HeroService.inCombat(hero) then
+	-- (polish pass 40) SafehouseService.fighting: the HQ's dummies are practice, never a fight
+	if not hero or not c or runs[player] or replayAsked[player] or SafehouseService.fighting(hero) then
 		return
 	end
 	if heroic and not HeroicRules.canStory(Config, c.story, 1) then
 		Net.fire("Toast", player, { id = "missionRefused", reason = "heroic" })
 		return
+	end
+	-- (polish pass 40) from the HQ's command table (its Journal) the HQ is left first, out by its door: the replay needs a
+	-- hero out of any scene, so the station's REPLAY of the prologue did nothing at all
+	local leaveHq = SafehouseService.leaveHq
+	if hero.scene == "hq" and leaveHq then
+		leaveHq(player)
 	end
 	if not FlowPlan.prologueOk({ created = c.created, opening = 1 }, hero.scene, true) then
 		return

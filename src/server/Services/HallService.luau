@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local HqRules = require(Shared:WaitForChild("HqRules")) -- (polish pass 40) the training meter, the HQ's too
 
 local CityBuilder = require(script.Parent.CityBuilder)
 local HeroService = require(script.Parent.HeroService)
@@ -33,7 +34,14 @@ local HallService = {}
 local H = Config.Hall
 local T = H.training
 
-type Meter = { hits: { { number } }, total: number, burstEnds: number?, burst: number }
+type Meter = {
+	hits: { { number } },
+	total: number,
+	burstEnds: number?,
+	burst: number,
+	streak: number?, -- (polish pass 40) when the meter's run of hits began (HqRules.meter)
+	sentDps: number?, -- (polish pass 40) the last reading sent
+}
 
 local spots: any = nil
 local dummyList: { { [string]: number } } = {}
@@ -44,7 +52,7 @@ local padAt: { [Player]: number } = {}
 local function meterOf(player: Player): Meter
 	local m = meters[player]
 	if not m then
-		m = { hits = {}, total = 0, burstEnds = nil, burst = 0 }
+		m = { hits = {}, total = 0, burstEnds = nil, burst = 0, streak = nil, sentDps = nil }
 		meters[player] = m
 	end
 	return m
@@ -76,7 +84,7 @@ local function onHit(amount: number, heroId: number?)
 	local player = hero and hero.player
 	if player then
 		local m = meterOf(player)
-		table.insert(m.hits, { os.clock(), amount })
+		m.streak = HqRules.meterAdd(m.hits, m.streak, os.clock(), amount, T.window)
 		m.total += amount
 		if m.burstEnds and os.clock() <= m.burstEnds then
 			m.burst += amount
@@ -134,20 +142,16 @@ end
 local function tick()
 	local now = os.clock()
 	for player, m in meters do
-		local cutoff = now - T.window
-		while #m.hits > 0 and m.hits[1][1] < cutoff do
-			table.remove(m.hits, 1)
-		end
+		-- (polish pass 40) HqRules.meter: counted from the run's first hit, and its 0 is sent once the hits age out (it
+		-- stopped at the last small reading)
+		local dps
+		dps, m.streak = HqRules.meter(m.hits, now, T.window, m.streak)
 		local ends = m.burstEnds
-		if #m.hits == 0 and not ends then
+		if dps == 0 and m.sentDps == 0 and not ends then
 			continue
 		end
-		local sum = 0
-		for _, h in m.hits do
-			sum += h[2]
-		end
-		local span = if #m.hits > 0 then math.max(1, math.min(T.window, now - m.hits[1][1])) else 1
-		local packet: { [string]: any } = { dps = math.floor(sum / span + 0.5), total = math.floor(m.total) }
+		m.sentDps = dps
+		local packet: { [string]: any } = { dps = dps, total = math.floor(m.total) }
 		if ends then
 			packet.burst = { left = math.max(0, math.ceil(ends - now)), score = math.floor(m.burst + 0.5) }
 		end

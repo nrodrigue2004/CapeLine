@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Travel = require(Shared:WaitForChild("Travel"))
+local HqRules = require(Shared:WaitForChild("HqRules"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
@@ -59,19 +60,9 @@ function SafehouseService.at(pos: Vector3): number?
 	return nil
 end
 
--- The two HQs count as safe places too (spec: "free players swap at safehouses and HQ")
-local function atHq(pos: Vector3): boolean
-	local world = CityBuilder.world
-	local bt = world.downtown.beacon
-	local door = world.spots.foundryDoor
-	for _, p in { { x = bt.x, z = bt.z }, door } do
-		if p and (p.x - pos.X) ^ 2 + (p.z - pos.Z) ^ 2 <= 80 * 80 then
-			return true
-		end
-	end
-	return false
-end
-
+-- The two HQs count as safe places too (spec: "free players swap at safehouses and HQ"). (polish pass 40)
+-- HqRules.safeAt: round Crane's Hero Hall (everyone, up to the tower's top) and the Foundry door (the Syndicate's own
+-- only, at the door's height); two flat circles of any height for either side before
 function SafehouseService.near(hero: any): boolean
 	if hero.scene == "hq" then
 		return true -- inside the Hero HQ (M9)
@@ -80,8 +71,20 @@ function SafehouseService.near(hero: any): boolean
 	if not pos then
 		return false
 	end
-	return SafehouseService.at(pos) ~= nil or atHq(pos)
+	return SafehouseService.at(pos) ~= nil
+		or HqRules.safeAt(Config, CityBuilder.world, hero.side, pos.X, pos.Y, pos.Z)
 end
+
+-- (polish pass 40) In a real fight (HeroService.inCombat: hit or cast in the last 5 s), except in the HQ, where the
+-- dummies and the boss sim are practice: the loadout, respec, move and weapon swaps read it, so the training room's
+-- POWERS swap right after a test (every cast at a dummy said "Not while fighting" for 5 s), and a visit asks it
+function SafehouseService.fighting(hero: any): boolean
+	return hero.scene ~= "hq" and HeroService.inCombat(hero)
+end
+
+-- (polish pass 40) HqService sets it: leave the HQ (out by its door) for something that starts from the HQ's command
+-- table (a story or prologue replay from the Journal)
+SafehouseService.leaveHq = nil :: ((Player) -> ())?
 
 -- Loadout swaps: at a safehouse or HQ, or anywhere with the Quick Swap pass. Bots always may.
 function SafehouseService.canSwap(hero: any): (boolean, string?)
