@@ -1924,9 +1924,9 @@
     130
    ],
    "hair": [
-    240,
-    210,
-    120
+    230,
+    225,
+    215
    ],
    "face": "faces/Face_Hero"
   },
@@ -1943,6 +1943,34 @@
     40
    ],
    "face": "faces/Face_Stern"
+  },
+  {
+   "name": "Hazel",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    30,
+    25,
+    20
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Mohair",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    240,
+    220,
+    170
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]

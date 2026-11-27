@@ -930,6 +930,26 @@ return {
 			depth = { 14, 30 },
 			away = { cache = 90, rescue = 90, arena = 200, reef = 14, edge = 30, site = 200 },
 		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Farmland chain): Hazel's sheep fold, a field on the
+		-- south-west Farmland rings where she keeps the county's prize flock (the same rule as the County Fair). Its
+		-- id sorts after every older site.
+		ZoneZwoolFold = {
+			name = "HAZEL'S SHEEP FOLD",
+			district = "Farmland",
+			farm = "field",
+			near = { -1300, 1300 }, -- south-west of the hub, far from the other Farmland chains' farms
+			reach = 900,
+			apart = {
+				"Homestead",
+				"KingsAcre",
+				"ZoneGrange",
+				"ZoneThistle",
+				"ZoneFairground",
+				"ZoneApiary",
+				"ZoneCornMaze",
+			},
+			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
+		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
 			district = "Downtown",
@@ -2694,6 +2714,41 @@ return {
 					feet = "Armored Boots",
 					beard = "Brown Full Trimmed Beard", -- a Roblox catalog beard
 					visage = "Beast Mode", -- Roblox catalog face
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Sheep Show's finale (Lane B, 2026-11-27): Madame Mohair, the knitwear designer, in a towering pink
+		-- knitted gown with cable stitches, a ball-of-yarn brooch, giant knitting needles crossed on her back and
+		-- striped knitted tights. Over the Interceptor's frame (quick, she darts in and out), on the Nature path.
+		Mohair = {
+			name = "Madame Mohair",
+			title = "The Knitwear Queen",
+			creature = false,
+			robot = true,
+			path = "Nature",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 220, 170, 190 },
+				eye = { 255, 120, 200 },
+				suit = { 240, 130, 180 },
+				trim = { 250, 240, 220 },
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 5,
+				skin = 2,
+				hair = 4, -- gold
+				colors = { 11, 18, 4 }, -- pink, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5199,6 +5254,41 @@ return {
 					feet = "Armored Boots",
 					visage = "Check It", -- Roblox catalog face
 					hair = "Platinum Blonde Bundles", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Hazel = {
+			name = "HAZEL THE SHEPHERD",
+			anchor = "site",
+			site = "ZoneZwoolFold",
+			color = { 140, 200, 90 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "My flock needs a real hero. Come back when the county knows your name!",
+				villain = "Nothing here for you yet. Come back when the county has heard of you.",
+			},
+			portrait = {
+				bg = { 60, 100, 40 },
+				skin = { 160, 110, 80 },
+				hair = { 40, 30, 25 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 3,
+				skin = 4,
+				hair = 1, -- black
+				colors = { 7, 16, 18 }, -- green, brown, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Freckled Grin", -- Roblox catalog face
+					hair = "Black Trendy Messy Buns", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -19358,6 +19448,231 @@ return {
 							who = "bram",
 							hero = "That sub's MINE! Every wreck, every coin on this shelf! Time you sank, hero!",
 							villain = "My gold, my charts, my sub! You're going to the bottom, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: a seventh Farmland chain): The Sheep Show. Hazel's flock grows the
+		-- softest wool in the county and her ram Sir Fluffington wins the sheep show every year, and this week robots
+		-- raid the fold, shear the sheep in the night and scatter the flock across the fields. The twist lands at
+		-- step 4: it is Madame Mohair, the knitwear designer, stealing the prize wool for her runway and scaring Hazel
+		-- off the show so her own sheared-and-dyed flock wins. The Vigil round up the flock and get it to the show;
+		-- the Dread Syndicate rob her studio's sample room and sell her new collection early. Both face Madame Mohair
+		-- in the field.
+		{
+			id = "SheepShow",
+			bit = 69,
+			name = "The Sheep Show",
+			layer = "district",
+			district = "Farmland",
+			giver = "Hazel",
+			site = "ZoneZwoolFold",
+			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the Farmland's level floor
+			villain = { name = "MADAME MOHAIR", title = "THE KNITWEAR QUEEN" },
+			reward = { share = 3, title = "Top Shepherd" },
+			blurb = {
+				hero = "Robots shear the county's best flock at night and scatter it before the sheep show.",
+				villain = "A knitwear queen is stealing the county's best wool. Her studio's sample room is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Someone's shearing my sheep in the night and the show's on Saturday. Will you help me?",
+					villain = "Somebody's stealing my wool, and wool that good sells high. Want to find out who?",
+				},
+				resume = {
+					hero = "The robots are back in the fold. Let's go.",
+					villain = "Her robots are back in the fold. Let's go.",
+				},
+				done = {
+					hero = "Sir Fluffington won the blue ribbon! You'll have the first sweater from his fleece, hero.",
+					villain = "Her collection's sold and her studio's bare. Now stop eyeing my sheep, please.",
+				},
+			},
+			steps = {
+				-- 1. Hazel at the fold
+				{
+					hero = { kind = "talk", text = "Meet Hazel at her sheep fold" },
+					villain = { kind = "talk", text = "Get Hazel's tip at her sheep fold" },
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "Hazel",
+							hero = "Three nights now: robots in the fold, the sheep shorn bald and the gate left open!",
+							villain = "Whoever's stealing my wool knows what it's worth. That's money, and it isn't mine.",
+						},
+						{
+							who = "patch",
+							hero = "Shearing robots are in the fold right now! Scrap them before they reach the ram!",
+							villain = "Their robots dropped three sacks of wool in the field. Grab them before they come back!",
+						},
+					},
+				},
+				-- 2. The shearers / the sacks
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the shearing robots in the fold",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three sacks of prize wool",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							text = "Snip, snip, darlings! Every curl of that fleece belongs on MY runway!",
+						},
+					},
+				},
+				-- 3. The lost lamb / the courier
+				{
+					hero = {
+						kind = "carry",
+						range = { 60, 140 },
+						text = "Fly a lost lamb back to the fold",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the wool order",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "Hazel",
+							hero = "Little Clover bolted when the robots came and she's stuck in a ditch. Bring her home!",
+							villain = "That bot's carrying an order for my wool, dyed pink. Catch it and find out who wants it!",
+						},
+					},
+				},
+				-- 4. The twist: Madame Mohair
+				{
+					hero = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 1 },
+						text = "Find three dropped wool tags in the field",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the wool order to a rival tailor",
+					},
+					at = "ZoneZwoolFold",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "The tags say Maison Mohair! The knitwear designer's dyeing Hazel's wool pink for her show!",
+							villain = "The tailor laughed: that's Madame Mohair's order! She's stealing wool for her collection!",
+						},
+						{
+							who = "Hazel",
+							hero = "Mohair! She's got a flock in the show too, and she wants mine too scared to turn up!",
+							villain = "Mohair! Then her studio's sample room is stuffed with my wool. Help yourself.",
+						},
+					},
+				},
+				-- 5. The trailer / hold the fold
+				{
+					hero = {
+						kind = "escort",
+						goal = 160,
+						speed = 9,
+						near = 40,
+						text = "Get the flock's trailer to the show safe",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the fold while your crew hits her studio",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							hero = "That trailer is NOT reaching the show! Robots, tangle its wheels!",
+							villain = "My samples! My collection! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The dye robots / the sketches
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots with the pink dye cannons",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab her three secret pattern books",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "patch",
+							hero = "Her robots are spraying pink dye at the show pens! Scrap them before the judges come!",
+							villain = "Three pattern books, the whole new collection. A rival house would pay a fortune.",
+						},
+					},
+				},
+				-- 7. The judges / the getaway
+				{
+					hero = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Take the wool tags to the show judges",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her drones to the rival fashion house",
+					},
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The judges threw her flock out. But Madame Mohair has come to the field herself, and she's furious.",
+							villain = "The rival house paid. Madame Mohair has come to the field herself, and she wants her books back.",
+						},
+					},
+				},
+				-- 8. The finale: Madame Mohair in the field
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Mohair",
+						hpMult = 62,
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Madame Mohair and save the show",
+						villainText = "Topple Madame Mohair and keep her books",
+					},
+					villain = "same",
+					at = "ZoneZwoolFold",
+					lines = {
+						{
+							who = "mohair",
+							hero = "Every fleece in this county is MINE to knit! Time I wrapped you up, hero!",
+							villain = "My wool, my books, my collection! I'll knit you into a scarf, thief!",
 						},
 					},
 				},

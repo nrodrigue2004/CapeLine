@@ -7977,6 +7977,20 @@ return {
 					extras = {},
 				},
 			},
+			-- The Sheep Show: Madame Mohair (Farmland district chain, 2026-11-27)
+			mohair = {
+				name = "MADAME MOHAIR",
+				color = { 240, 130, 180 },
+				style = "person",
+				blip = "guideFake",
+				portrait = {
+					bg = { 70, 30, 60 },
+					skin = { 240, 200, 170 },
+					hair = { 240, 220, 170 },
+					shape = "messy",
+					extras = {},
+				},
+			},
 			-- The Double Cross: Marshal Kane Brass, the bounty hunter (Syndicate)
 			brass = {
 				name = "MARSHAL BRASS",
@@ -9739,6 +9753,7 @@ return {
 			["Wave Rider"] = 76, -- side quest chain: The Surf Contest (Coast, 2026-11-26)
 			["Market Keeper"] = 77, -- side quest chain: The Night Market (Coast, 2026-11-26)
 			["Sub Captain"] = 78, -- side quest chain: The Glass Sub (Underwater, 2026-11-27)
+			["Top Shepherd"] = 79, -- side quest chain: The Sheep Show (Farmland, 2026-11-27)
 			GoldTrim = 100,
 		},
 	},

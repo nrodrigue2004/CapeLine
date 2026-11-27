@@ -4301,6 +4301,91 @@ def bram():
     return s.im, p.im
 
 
+def hazel():
+    """Hazel the shepherd (The Sheep Show, 2026-11-27): a moss-green knitted jumper with a cream sheep knitted on
+    the front and a row of tiny hearts at the hem, a blue ribbon rosette pinned on, a brown shepherd's crook
+    stitched up the back with a coil of rope, brown cord trousers with green patches and brown wellies."""
+    s, p = T(), T()
+    moss, cream, brown = (100, 150, 70), (245, 240, 225), (110, 75, 45)
+    top(s, moss)
+    s.limb_band(shade(moss, 0.8), HAND - 10, HAND)  # the ribbed cuffs
+
+    def knit(d):  # the jumper's knit rows
+        for y in range(0, H, 6):
+            d.line([(0, y), (W, y)], fill=(255, 255, 255, 40), width=1)
+
+    overlay(s, sheet(knit), 1.0)
+    fx, fy, _, _ = front()
+    cx, cy = fx + 64, fy + 52
+    for dx, dy in ((-14, -6), (0, -10), (14, -6), (-16, 6), (0, 8), (16, 6), (-6, 0), (8, 0)):  # the sheep's fleece
+        s.d.ellipse([cx + dx - 11, cy + dy - 9, cx + dx + 11, cy + dy + 9], fill=cream, outline=DARK)
+    s.d.ellipse([cx + 20, cy - 12, cx + 36, cy + 2], fill=(40, 40, 44))  # the head
+    s.d.ellipse([cx + 28, cy - 8, cx + 31, cy - 5], fill=WHITE)
+    for x in (cx - 14, cx - 4, cx + 6, cx + 16):  # the legs
+        s.d.line([(x, cy + 14), (x, cy + 24)], fill=(40, 40, 44), width=3)
+    for x in range(fx + 10, fx + 120, 14):  # the row of hearts at the hem
+        y = fy + UT_PX - 10
+        s.d.polygon([(x, y), (x + 4, y - 4), (x + 8, y), (x + 4, y + 5)], fill=(220, 80, 90))
+    s.d.ellipse([fx + 10, fy + 14, fx + 30, fy + 34], fill=(50, 90, 200), outline=DARK)  # the rosette
+    s.d.ellipse([fx + 15, fy + 19, fx + 25, fy + 29], fill=(240, 200, 70))
+    s.d.polygon([(fx + 14, fy + 32), (fx + 18, fy + 46), (fx + 21, fy + 34)], fill=(50, 90, 200))
+    s.d.polygon([(fx + 26, fy + 32), (fx + 24, fy + 46), (fx + 20, fy + 34)], fill=(50, 90, 200))
+    bx, by, _, _ = back()
+    s.d.line([(bx + 40, by + 96), (bx + 40, by + 24)], fill=brown, width=6)  # the crook
+    s.d.arc([bx + 40, by + 8, bx + 72, by + 40], 180, 360, fill=brown, width=6)
+    s.d.line([(bx + 72, by + 24), (bx + 72, by + 32)], fill=brown, width=6)
+    for k in range(4):  # the rope coil
+        s.d.ellipse([bx + 70 + k * 2, by + 50 + k * 2, bx + 110 - k * 2, by + 90 - k * 2], outline=(200, 170, 110), width=3)
+    legs(p, brown, HAND - 14)
+    for slots in (RIGHT, LEFT):  # the cords' ribs and green knee patches
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for xx in range(x + 3, x + w, 6):
+                p.d.line([(xx, y), (xx, y + HAND - 14)], fill=shade(brown, 0.85), width=1)
+        x, y, w, _ = slots["F"]
+        p.d.rounded_rectangle([x + 14, y + 44, x + w - 15, y + 66], 5, fill=moss, outline=DARK)
+    shoes(p, (60, 110, 60), HAND - 14)
+    return s.im, p.im
+
+
+def mohair():
+    """Madame Mohair (The Sheep Show's finale, 2026-11-27): a towering hot-pink knitted gown with cable stitches,
+    a white fur collar, a ball-of-yarn brooch with a needle through it, two giant knitting needles crossed on her
+    back with a trailing strand of yarn, pink and white striped knitted tights and white boots."""
+    s, p = T(), T()
+    pink, white = (240, 110, 170), (250, 246, 240)
+    top(s, pink)
+
+    def cables(d):  # the cable stitches
+        for x in range(8, W, 24):
+            for y in range(0, H, 12):
+                d.arc([x - 6, y, x + 6, y + 12], 300, 60, fill=(255, 190, 220, 200), width=2)
+                d.arc([x - 6, y + 6, x + 6, y + 18], 120, 240, fill=(190, 70, 130, 200), width=2)
+
+    overlay(s, sheet(cables), 1.0)
+    fx, fy, _, _ = front()
+    for dx in range(0, 128, 10):  # the fur collar
+        s.d.ellipse([fx + dx - 4, fy - 4, fx + dx + 10, fy + 12], fill=white)
+    cx, cy = fx + 92, fy + 40
+    s.d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=(250, 200, 80), outline=DARK)  # the yarn ball brooch
+    for k in range(-2, 3):
+        s.d.arc([cx - 13, cy - 13 + k * 4, cx + 13, cy + 13 + k * 4], 200, 340, fill=(200, 140, 40), width=2)
+    s.d.line([(cx - 20, cy + 16), (cx + 18, cy - 18)], fill=(190, 190, 200), width=3)
+    bx, by, _, _ = back()
+    for a, b in (((bx + 16, by + 96), (bx + 108, by + 8)), ((bx + 16, by + 8), (bx + 108, by + 96))):  # the needles
+        s.d.line([a, b], fill=(200, 200, 210), width=7)
+        s.d.ellipse([b[0] - 7, b[1] - 7, b[0] + 7, b[1] + 7], fill=(250, 200, 80), outline=DARK)
+    s.d.line([(bx + 64, by + 52), (bx + 50, by + 80), (bx + 70, by + 98)], fill=(250, 200, 80), width=3)  # the yarn
+    legs(p, pink, HAND - 8)
+    for slots in (RIGHT, LEFT):  # the striped tights
+        for side in SIDES4:
+            x, y, w, _ = slots[side]
+            for yy in range(y + 4, y + HAND - 8, 12):
+                p.d.rectangle([x, yy, x + w - 1, yy + 5], fill=white)
+    shoes(p, white, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4396,6 +4481,8 @@ PEOPLE = {
     "Rocco": rocco, "Frank": frank,
     # The Glass Sub (Underwater district chain, 2026-11-27): the sub pilot and Bilgewater Bram
     "Delphine": delphine, "Bram": bram,
+    # The Sheep Show (Farmland district chain, 2026-11-27): the shepherd and Madame Mohair
+    "Hazel": hazel, "Mohair": mohair,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4516,7 +4603,8 @@ PREVIEW = {
     "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
     "Lani": (K[4], (25, 20, 20), "Hero"), "Wade": (K[3], (240, 200, 80), "Sharp"),
     "Rocco": (K[3], (30, 25, 20), "Hero"), "Frank": (K[2], (110, 70, 40), "Sharp"),
-    "Delphine": (K[3], (240, 210, 120), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
+    "Delphine": (K[3], (230, 225, 215), "Hero"), "Bram": (K[2], (110, 70, 40), "Stern"),
+    "Hazel": (K[4], (30, 25, 20), "Hero"), "Mohair": (K[2], (240, 220, 170), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4531,7 +4619,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank", "Delphine", "Bram", "Hazel", "Mohair"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

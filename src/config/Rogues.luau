@@ -639,6 +639,13 @@ return {
 			phase = 1,
 			blurb = "A sacked sub engineer who sabotages kids' tours to hunt sunken gold.",
 		},
+		{
+			id = "Mohair",
+			bit = 137,
+			chain = "SheepShow",
+			phase = 1,
+			blurb = "A knitwear queen who steals a county's best wool for her runway.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -820,6 +827,7 @@ return {
 			Wade = 107506374464927,
 			Frank = 88810685960454,
 			Bram = 105494940731158,
+			Mohair = 125976015791049,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {
