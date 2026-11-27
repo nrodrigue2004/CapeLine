@@ -667,6 +667,9 @@ function SiteKit.object(
 		y = pos.Y + lift,
 		z = pos.Z,
 		r = radius,
+		-- (polish pass 41) a site's object is real work (the tram, a relay, a side quest piece): its hits fill the
+		-- Awakening meter (CombatService's fight gate); training dummies and the HQ boss sim do not
+		objective = true,
 		hit = function(amount: number, heroId: number?)
 			if h.hp <= 0 then
 				return 0, true

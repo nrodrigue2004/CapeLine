@@ -4676,3 +4676,23 @@ Polish pass 39 (2026-11-27, gear and loot minute to minute, level 1 to 50; notes
 - [ ] 3412. With a full stash holding your only Decoy gadget, loot drops for a while: the Decoy is never the piece given up; a gadget of a kind you have none of takes a place.
 - [ ] 3413. With a full stash and an upgraded Legendary in it, a Mythic drops: it is kept and the upgraded Legendary stays (an un-worked piece went instead).
 - [ ] 3414. Phone: the Rescue prompt at the longer reach can be tapped and held, and the loot toasts read right with fewer contract drops (3400-3413 on a phone).
+
+## Polish pass 41
+
+Polish pass 41 (2026-11-27, Awakening, forms, team-up combos and supers after the balance and feel passes; notes/Polish Pass.md "Forty-first pass"). These check it in Studio:
+
+- [ ] 4000. At the HQ dummies, hit them with basics and skills for a minute: the Awakening meter does not fill; step out, beat a street robot squad: it fills as before.
+- [ ] 4001. In the Hero Hall and with the Studio Test Lab's dummy, the same: no meter from the dummies (Dev panel "meter" and the lab's "labready" still fill it).
+- [ ] 4002. Run the HQ boss sim: hits on it fill no meter; a meter filled in the city is still there and Awaken works in the sim.
+- [ ] 4003. At an incident, break the tram, a relay or a valve alone (no robots near): the meter fills from the hits as before.
+- [ ] 4004. Two friends fire supers within 3 s in a safehouse ring: the combo blast plays, no "COMBO +25%" chip, no Renown bonus; the same next to a robot squad: the chip and the bonus come.
+- [ ] 4005. Two friends combo at a world boss from either side of it (their supers cast 20-30 studs apart): it pays as before.
+- [ ] 4006. Flagged, Awaken and hit a flagged friend with your super, then do it again not Awakened: the Awakened one takes a little more (about x1.27 of the plain one's damage, not x1.43); no single hit takes over 40% of their health.
+- [ ] 4007. Flagged, Awakened, drop a field super (Blizzard Dome, Nightfall) on a flagged player: its ticks hit at the same PvP share as the first hit.
+- [ ] 4008. Morph: cast Chimera Stampede, then Prowler Shift and Ramhorn Charge inside its 8 s: the Chimera's body stays on to its end (the leap and charge still hit); after it ends, Prowler Shift shifts as before.
+- [ ] 4009. Colossus: Titan Form, then Grow and Shrink inside it: the titan body stays to the end; Grow then Titan Form still goes titan (nate's 2026-11-22 case).
+- [ ] 4010. Shapeshifter Adapt: a Prowler Shift cast inside the Chimera still opens Adapt's damage window.
+- [ ] 4011. A Mirror Double copy of a flagged player: popping it fills no meter; the Awakened super on it hits at the PvP share.
+- [ ] 4012. Get Downed while Awakened, then revived: the Awakening is over and the meter keeps its spent state; hits on robots after fill it again at once.
+- [ ] 4013. Fight a street squad of 6 at level 15 and at 40 with a typical build: note how many squads a meter takes (the sim says about one) for nate's meter call.
+- [ ] 4014. Phone: the COMBO ring on SUPER and its chip read and tap in time in 4004 and 4005; AWAKEN shows and works after 4000 to 4003.

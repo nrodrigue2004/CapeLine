@@ -87,6 +87,7 @@ export type Hero = {
 	recast: AbilityRules.RecastState,
 	status: Status.Book, -- buffs on the hero
 	meter: Awakening.Meter,
+	meterAt: number?, -- (polish pass 41) the last hit on a real foe: the meter fills only near it (CombatService.fightMeter)
 	combo: { at: number, step: number }, -- Punch Combo and Blade Slash strings
 	held: string, -- "power" or "weapon"
 	weapon: number, -- the carried weapon (Config.Weapons)

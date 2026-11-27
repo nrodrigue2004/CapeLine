@@ -492,6 +492,9 @@ function CastPlan.tickEff(eff: any, f: any): any
 		-- the Time path's PvP limits ride on every tick (Zero Hour, Dilation Dome: 2026-11-21)
 		pvpCC = eff.pvpCC,
 		pvpSlow = eff.pvpSlow,
+		-- (polish pass 41) an Awakened super's field keeps its mark, so its ticks on a player take PvP's share of the
+		-- Awakened boost (Awakening.pvpSuper), as its first hit does
+		awakenedSuper = eff.awakenedSuper,
 	}
 	if out.status == "pull" then
 		out.statusDur = f.tick + 0.1
