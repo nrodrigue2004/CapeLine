@@ -24113,6 +24113,7 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- own cap, the share beside a moving incident's clear, a grace after a kick or a leave); ONLY="Polish pass 42"
 -- (SQUAD_REPORT=1 prints the tables)
 (require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config });
+(require :: any)("./lane_b_passes_test")({ test = test, check = check, Config = Config });
 -- the fortieth polish pass (2026-11-27): the HQ and the safehouses as places a player comes back to (the door and a
 -- visit wait out a fight, the HQ's practice is no fight for swaps, moves and weapons wait out a fight, the HQs' safe
 -- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the

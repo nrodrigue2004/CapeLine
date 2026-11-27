@@ -93,7 +93,7 @@ end
 
 -- A new piece from a drop. Its style unlocks forever. A full stash turns it into Lumen Dust instead.
 -- Returns "stashed", "replaced" (a full stash gave up its weakest piece) or "salvaged", the piece (with its id) and any Dust gained.
-function Inventory.add(config: any, profile: any, piece: any): (string, any, number)
+function Inventory.add(config: any, profile: any, piece: any): (string, any, number, any?)
 	piece.id = profile.nextPieceId
 	profile.nextPieceId += 1
 	if piece.style > 0 then
@@ -131,7 +131,7 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 			local dust = GearMath.salvageValue(config, worst)
 			profile.currency.dust += dust
 			table.insert(profile.stash, piece)
-			return "stashed", piece, dust
+			return "stashed", piece, dust, worst -- (after polish pass 39) the piece it took the place of
 		end
 	end
 	if #profile.stash >= config.Gear.stashCap then
@@ -145,7 +145,7 @@ function Inventory.add(config: any, profile: any, piece: any): (string, any, num
 			local dust = GearMath.salvageValue(config, worst)
 			profile.currency.dust += dust
 			table.insert(profile.stash, piece)
-			return "replaced", piece, dust
+			return "replaced", piece, dust, worst -- (after polish pass 39) the loot toast names it
 		end
 	end
 	if #profile.stash >= config.Gear.stashCap then

@@ -104,6 +104,41 @@ function GearMath.stats(config: any, piece: Piece): { [string]: number }
 	return out
 end
 
+-- (after polish pass 39, Lane B 2026-11-27) the stat changes from wearing `piece` over `worn`, in the stats' own
+-- order, biggest first, zeros left out: { { name, delta } }. A card's BETTER line shows these, not the budget.
+function GearMath.statDelta(config: any, piece: Piece, worn: Piece): { { any } }
+	local a, b = GearMath.stats(config, piece), GearMath.stats(config, worn)
+	local out = {}
+	for i, name in G(config).stats do
+		local d = (a[name] or 0) - (b[name] or 0)
+		if d ~= 0 then
+			table.insert(out, { name, d, i })
+		end
+	end
+	table.sort(out, function(x, y)
+		if math.abs(x[2]) ~= math.abs(y[2]) then
+			return math.abs(x[2]) > math.abs(y[2])
+		end
+		return x[3] < y[3]
+	end)
+	for _, r in out do
+		r[3] = nil
+	end
+	return out
+end
+
+-- The deltas as card text: "+12 Might, +4 Focus, -3 Resolve" (at most `max`, 3 by default; "" when none)
+function GearMath.deltaText(config: any, piece: Piece, worn: Piece, max: number?): string
+	local parts = {}
+	for i, r in GearMath.statDelta(config, piece, worn) do
+		if i > (max or 3) then
+			break
+		end
+		table.insert(parts, string.format("%s%d %s", if r[2] > 0 then "+" else "", r[2], r[1]))
+	end
+	return table.concat(parts, ", ")
+end
+
 -- The highest item level a drop can have: the level cap plus the spread (52 with the cap at 50)
 function GearMath.ilvlMax(config: any): number
 	return config.Stats.levelCap + G(config).ilvlSpread

@@ -1163,6 +1163,11 @@ local function noteOpenSuper(userId: number, at: Vector3)
 	comboOpen = { t = os.clock(), x = at.X, y = at.Y, z = at.Z }
 end
 
+-- (after polish pass 41) where the open combo's super landed, while one is open (Hud checks a foe is near it)
+function CombatClient.comboSpot(): { x: number, y: number, z: number }?
+	return comboOpen
+end
+
 -- (polish pass 18) true while the hint shows: a nearby hero's super is open and yours is ready (Hud's SUPER ring and
 -- "COMBO!" chip read it every frame)
 function CombatClient.comboHint(): boolean

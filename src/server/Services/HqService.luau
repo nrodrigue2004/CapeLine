@@ -78,6 +78,7 @@ type Visit = {
 	}?,
 	sent: number,
 	sentDps: number?, -- (polish pass 40) the last reading sent: a falling meter is sent too
+	per: { [number]: { hits: { { number } }, streak: number? } }?, -- (after pass 40) each dummy's own meter
 }
 
 local visits: { [Player]: Visit } = {}
@@ -126,14 +127,22 @@ end
 
 local function addDummies(v: Visit, level: number)
 	clearDummies(v)
-	for _, pos in dummyPositions(v, HqRules.dummies(Config, level)) do
+	-- (after polish pass 40) each dummy keeps its own meter too: the summed one read an area build at up to 4x
+	-- its single-target damage, so the meter shows the best dummy's and the sum beside it
+	local per = {}
+	v.per = per
+	for i, pos in dummyPositions(v, HqRules.dummies(Config, level)) do
+		local mine = { hits = {}, streak = nil :: number? }
+		per[i] = mine
 		local id = EnemyService.addTarget({
 			x = pos.X,
 			y = pos.Y,
 			z = pos.Z,
 			r = H.dummy.radius,
 			hit = function(amount: number)
-				v.streak = HqRules.meterAdd(v.hits, v.streak, os.clock(), amount, H.dummy.window)
+				local now = os.clock()
+				v.streak = HqRules.meterAdd(v.hits, v.streak, now, amount, H.dummy.window)
+				mine.streak = HqRules.meterAdd(mine.hits, mine.streak, now, amount, H.dummy.window)
 				v.total += amount
 				return amount, false
 			end,
@@ -515,6 +524,18 @@ local function tick(v: Visit, now: number)
 	local dps
 	dps, v.streak = HqRules.meter(v.hits, now, H.dummy.window, v.streak)
 	local packet: { [string]: any } = { dps = dps, total = math.floor(v.total) }
+	if v.per and not v.sim then
+		local best, hit = 0, 0
+		for _, m in v.per do
+			local d
+			d, m.streak = HqRules.meter(m.hits, now, H.dummy.window, m.streak)
+			best = math.max(best, d)
+			hit += if d > 0 then 1 else 0
+		end
+		if hit > 1 then -- an area build: the best dummy's reading, the sum as `all`
+			packet.dps, packet.all = best, dps
+		end
+	end
 	local sim = v.sim
 	if sim then
 		local root = HeroService.rootPart(v.hero)

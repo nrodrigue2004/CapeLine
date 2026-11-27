@@ -113,7 +113,7 @@ return function(T: any)
 				has(gs, '"  BETTER"') and has(gs, "GearMath.better(Config, piece, wornIn(piece.slot)"),
 				"the stash list"
 			)
-			check(has(gs, "BETTER: +%d budget over your %s"), "the card names the gain over the worn piece")
+			check(has(gs, "BETTER: %s vs your %s"), "the card names the gain over the worn piece")
 		end
 	)
 

@@ -243,20 +243,20 @@ local function refreshCard()
 	end
 	-- (polish pass 7) how it compares with what this hero wears in the slot
 	local now = wornIn(piece.slot)
+	-- (after polish pass 39) the stat changes, not the budget: "BETTER: +12 Might, +4 Focus vs your ..."; a
+	-- gadget is BETTER only into an empty slot (GearMath.better's own rule)
 	if now and now.id ~= piece.id and piece.gadget == 0 and now.gadget == 0 then
 		local diff = GearMath.budget(Config, piece) - GearMath.budget(Config, now)
+		local delta = GearMath.deltaText(Config, piece, now)
+		local name = GearScreen.pieceName(now)
 		table.insert(
 			lines,
-			if diff > 0
-				then string.format("BETTER: +%d budget over your %s", diff, GearScreen.pieceName(now))
-				elseif diff < 0 then string.format(
-					"%d budget under your %s",
-					diff,
-					GearScreen.pieceName(now)
-				)
-				else "The same budget as what you wear"
+			if delta == ""
+				then "The same stats as your " .. name
+				elseif diff > 0 then string.format("BETTER: %s vs your %s", delta, name)
+				else string.format("%s vs your %s", delta, name)
 		)
-	elseif not now and canWear and piece.gadget == 0 then
+	elseif not now and canWear then
 		table.insert(lines, "BETTER: that slot is empty")
 	end
 	local elsewhere = wornElsewhere(piece.id)

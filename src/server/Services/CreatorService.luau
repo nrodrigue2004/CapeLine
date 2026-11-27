@@ -133,7 +133,8 @@ local function modeOf(_player: Player, hero: any, c: any): (string?, string?)
 	if hero.scene and hero.scene ~= "hq" then
 		return nil, "scene"
 	end
-	if HeroService.inCombat(hero) then
+	-- (after polish pass 40) SafehouseService.fighting: the HQ's dummies are practice, never a fight
+	if SafehouseService.fighting(hero) then
 		return nil, "combat"
 	end
 	if not where(hero) then
@@ -449,7 +450,7 @@ local function onSelect(player: Player, slot: number)
 		no("scene")
 		return
 	end
-	if HeroService.inCombat(hero) or FlagService.flagged(hero) or hero.downed then
+	if SafehouseService.fighting(hero) or FlagService.flagged(hero) or hero.downed then
 		no("combat")
 		return
 	end

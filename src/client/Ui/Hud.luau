@@ -41,6 +41,9 @@ local BlockClient = require(script.Parent.Parent.Controllers.BlockClient)
 local LockClient = require(script.Parent.Parent.Controllers.LockClient)
 -- (polish pass 25 #1) the Journal: NEXT LV names a story mission only once it is open to play
 local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
+local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer) -- (after pass 41) the combo hint's foes
+local WorldFx = require(script.Parent.Parent.Fx.WorldFx)
+local Awakening = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Awakening"))
 
 local Hud = {}
 
@@ -537,6 +540,24 @@ local function updateSuperExtras()
 	end
 	local now = os.clock()
 	local hint = CombatClient.comboHint()
+	if hint then
+		-- (after polish pass 41) only where a combo would pay: a foe near the spot, never at the HQ
+		local foes = {}
+		for _, at in EnemyRenderer.each() do
+			table.insert(foes, { x = at.X, y = at.Y, z = at.Z })
+		end
+		local boss = WorldFx.bossFocus()
+		if boss then
+			table.insert(foes, { x = boss.X, y = boss.Y, z = boss.Z })
+		end
+		hint = Awakening.hintPays(
+			Config,
+			CombatClient.comboSpot(),
+			foes,
+			player:GetAttribute("InHq") == true,
+			player:GetAttribute("Pvp") == true
+		)
+	end
 	comboRing.Visible = hint
 	if hint then
 		local k = (math.sin(now * math.pi * 2 * Config.Abilities.combos.hint.pulse) + 1) * 0.5
