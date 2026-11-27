@@ -29,6 +29,7 @@ local SendGate = require(Shared:WaitForChild("SendGate"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
+local BossMath = require(Shared:WaitForChild("BossMath"))
 local MissionRules = require(Shared:WaitForChild("MissionRules"))
 local IncidentSpots = require(Shared:WaitForChild("IncidentSpots"))
 local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
@@ -1071,6 +1072,18 @@ local function spawnFor(hero: any, pos: Vector3): boolean
 	end
 	if FlagService.pvpZone(spot.x, spot.z) then
 		return false -- (polish pass 2) never inside the Crater or a control ring: the marker would lead into PvP
+	end
+	-- (polish pass 45) never inside a live world boss's arena (padded): its squad came down in the boss fight, at the
+	-- area's floor (a level 5 at the Old Quarry's boss met level 20 robots 60 studs off)
+	if
+		BossMath.inArenas(
+			EnemyService.bossArenas and EnemyService.bossArenas() or nil,
+			spot.x,
+			spot.z,
+			S.bossPad or 0
+		)
+	then
+		return false
 	end
 	local level = ZoneLevel.at(Config, spot.x, spot.z, hero.level, world.tiles)
 	-- the site's own level must still have its robots (a zone edge between two floors)

@@ -108,8 +108,10 @@ local function toWorld(name: string, data: any)
 	end
 end
 
+-- (polish pass 45) a near boss a new account's promised landing brought forward (BossMath.firstNear); its turn is kept
+local firstOverride: string? = nil
 local function nextBoss(): string
-	return BossMath.nextInOrder(Config, turn)
+	return firstOverride or BossMath.nextInOrder(Config, turn)
 end
 
 local function arenaOf(bossId: string): Vector3
@@ -303,7 +305,11 @@ end
 
 local function begin()
 	local bossId = nextBoss()
-	turn += 1
+	if firstOverride then
+		firstOverride = nil -- (polish pass 45) a promised near boss: the turn's own boss comes next
+	else
+		turn += 1
+	end
 	local at = arenaOf(bossId)
 	local nearLevels, levels = {}, {}
 	for _, h in HeroService.all() do
@@ -1072,6 +1078,20 @@ local function openingDone(profile: any): boolean
 	return type(st) ~= "table" or (st.opening or 0) ~= 0
 end
 
+-- (polish pass 45) a new account's first landing (the 6-minute promise) brings a boss that fights near the Downtown
+-- plaza (Config.Boss.schedule.firstNear), chosen only before the banner names it
+local function promise(now: number)
+	startAt = BossMath.clampForNewPlayer(Config, startAt, now)
+	if phase ~= "waiting" or firstOverride or startAt - now <= SCHED.banner then
+		return
+	end
+	local bt = CityBuilder.world.downtown.beacon
+	firstOverride = BossMath.firstNear(Config, turn, function(id: string): number
+		local at = arenaOf(id)
+		return math.sqrt((at.X - bt.x) ^ 2 + (at.Z - bt.z) ^ 2)
+	end)
+end
+
 local function promiseNewHeroes(now: number)
 	if now - promiseAcc < 2 then
 		return
@@ -1082,7 +1102,7 @@ local function promiseNewHeroes(now: number)
 			local profile = DataService.get(player)
 			if profile and profile.stats.bossesJoined == 0 and openingDone(profile) then
 				promised[player] = true
-				startAt = BossMath.clampForNewPlayer(Config, startAt, now)
+				promise(now)
 			end
 		end
 	end
@@ -1111,7 +1131,7 @@ function BossService.init()
 	end)
 	DataService.Loaded:Connect(function(player, profile)
 		if profile.stats.bossesJoined == 0 and phase == "waiting" and openingDone(profile) then
-			startAt = BossMath.clampForNewPlayer(Config, startAt, os.clock())
+			promise(os.clock())
 			promised[player] = true
 		end
 		task.delay(3, function()
@@ -1188,7 +1208,7 @@ function BossService.init()
 			for _, player in Players:GetPlayers() do
 				local profile = DataService.get(player)
 				if profile and profile.stats.bossesJoined == 0 and openingDone(profile) then
-					startAt = BossMath.clampForNewPlayer(Config, startAt, now)
+					promise(now)
 					promised[player] = true
 				end
 			end
