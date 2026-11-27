@@ -2626,3 +2626,90 @@ phone is NATE TO TUNE (c) above).
 For the HQ lane (polish pass 40's area, not changed here): the HQ boss sim's slam takes 10% of health and never downs
 (HqService), and the hurt gain still counts it: standing in its slams fills a meter in about 2 minutes (a slow
 Awaken badge farm, about 27 an hour AFK).
+
+## Forty-second pass (2026-11-27)
+
+Why: playing as a squad (2 to 4 friends, mixed levels: a level 8 with a level 35) across every system, minute to
+minute: SquadRules and SquadService (invite, join, kick, leave, the ally check, the share, pings and positions), the
+level rules a mixed squad meets (ZoneLevel's floors, Formulas' robot curve and pass 9's gap rule, SidekickRules in
+pockets, the boss's median), pay and loot (IncidentService.share, the contract helper share and its hourly cap,
+Progress.rookie, the friend boost), incidents, contracts, events, world bosses and missions with a squad, revives, the
+PvP flag and allies, pings and markers. No new feature, no save change (ProfileSchema untouched). New: a small pure
+sim in `tests/polish_pass42_test.luau` (#0; `SQUAD_REPORT=1` prints the tables): (a) one street robot (Burglar, Brute,
+Crane Trooper and Sneak Bot, pass 27's 30 s EnemySim walk on Formulas.enemyDamage's line, the median of the four) on a
+typical low friend (balance_sim's health and damage a second) at the high friend's incident, an event, a story pocket
+(SidekickRules' raise with the friend's own slots and ranks) and its own level; the high friend at the low one's
+incident; the Renown a clear pays; (b) Credits and Renown a hero a minute for a squad of 1 to 4 on incidents and on
+contracts taken in turn, from tests/openworld_sim.luau's hour (its pace a model: real play about half as quick);
+(c) how far a moving incident's clear can be from its spawn. Studio checks 4050-4062.
+
+The low friend (seconds, before > after; Renown a clear at the high friend's incident / at its own):
+
+| Pair | A robot downs the low friend at the high one's incident (its own level; an event; a Heroic) | The low friend beats one (own) | Story pocket, raised: downed in, beats one (party x1.6) | The high friend beats one of the low one's (its own) | Renown a clear |
+|---|---|---|---|---|---|
+| 5 with 20 | 23 > 42 s (59; 42; 31) | 1.2 > 0.7 s (0.6) | 48 s, 0.6 s | 0.14 s (0.29) | 23 / 14 |
+| 8 with 35 | 18 > 41 s (54; 41; 32) | 1.7 > 0.6 s (0.5) | 51 s, 0.6 s | 0.08 s (0.27) | 33 / 14 |
+| 15 with 40 | 23 > 43 s (52; 43; 36) | 1.3 > 0.4 s (0.3) | 50 s, 0.7 s | 0.06 s (0.26) | 37 / 19 |
+
+Nobody is one-shot: before, a level 35 Brute Bot's hit was 22% of a level 8's health (9% after). A level 3 with a level
+35 squadmate: 109 > 33 Renown a clear (its own clear 36), a level a clear before.
+
+A squad's pay a hero a minute (incidents / contracts an hour at the model's pace; contracts taken in turn, before >
+after; with no cap at all):
+
+| Level, squad | Incidents / contracts | Incidents | Contracts in turn | No cap |
+|---|---|---|---|---|
+| 8, 1 | 104 / 74 | 78 Cr, 24 R | 135 Cr, 44 R | 44 R |
+| 8, 2 | 129 / 80 | 97 Cr, 30 R | 77 > 102 Cr, 25 > 33 R | 33 R |
+| 8, 4 | 139 / 87 | 104 Cr, 32 R | 44 > 70 Cr, 15 > 22 R | 28 R |
+| 20, 1 | 109 / 76 | 127 Cr, 42 R | 226 Cr, 74 R | 74 R |
+| 20, 2 | 143 / 83 | 167 Cr, 55 R | 130 > 170 Cr, 43 > 56 R | 56 R |
+| 20, 3 | 155 / 86 | 181 Cr, 59 R | 92 > 132 Cr, 30 > 43 R | 50 R |
+| 20, 4 | 155 / 86 | 181 Cr, 59 R | 71 > 111 Cr, 23 > 36 R | 46 R |
+| 40, 2 | 148 / 82 | 276 Cr, 91 R | 212 > 275 Cr, 68 > 89 R | 90 R |
+| 40, 4 | 154 / 87 | 287 Cr, 95 R | 117 > 181 Cr, 38 > 59 R | 75 R |
+
+(8, 3 and 40, 3 sit between their neighbours.) A squad on incidents earns more a hero than solo (every clear pays each
+squadmate); on contracts even uncapped each member earns less than taking their own alone, so the old cap only cut
+honest squads.
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Incident and contract robots stand at their owner's level with no gap rule (events and bosses have one): at a level 35 squadmate's incident one robot downed a level 8 in 18 s (its own level's 54) and took it 1.7 s to beat (0.5); a Brute Bot's hit was 22% of its health | Every incident robot (squads, reinforcements, the fake, the convoy, the runner) and every contract robot (squads, Stakeout sneaks, the Bounty's elite) fights a hero more than `Config.Incidents.newHero.gap` 4 levels under it as a robot 4 over that hero, never under the zone floor where it stands (a hero who walks into the coast still meets it) and keeping Heroic's and the elite's own levels (Formulas.gapLevel; EnemyService.capGap's rule; NATE TO TUNE). Its owner and heroes near its level meet it as before | #0a #1 |
+| 2 | An incident clear, a contract's pay and helper share and every EconomyService.reward (rescues, the deep) skipped pass 25's payLevel: a level 3 at a level 35 squadmate's clear had the rookie x3.3 on that pay (109 Renown, a level a clear) | Paid at their level, so Progress.rookie leaves the boost out more than `rookie.gap` levels up, as at a boss or an event; solo heroes in the hub and suburbs keep it | #0a #2 |
+| 3 | A contract helper's share was capped at 6 an hour for everyone: a squad taking contracts in turn hit it in about 10 minutes and helped the rest of the hour for nothing (a member of 4 paid 15-38 R a minute against 24-95 on incidents) | Shares from a squadmate's contract (the ally check) have their own ledger at `Contracts.helper.squadPerHour` 40 (the model's quickest pair helps about 40 an hour, real play about 20); strangers keep 6 (NATE TO TUNE) | #0b #3 |
+| 4 | The incident squad share measured from the spawn spot: a tram rolls up to 400-500 studs and a convoy 240 before the clear, so a squadmate fighting beside the end of it, past 250 studs from the spawn, who had not hit a robot (a healer, a mate guarding the citizens) got nothing | The share also counts mates within 250 studs of where the goal was at the clear (IncidentService keeps `goalAt` each tick) | #0c #4 |
+| 5 | A kick or a leave made ex-squadmates hittable the same moment: a member kicked in the Crater stood among flagged mates (allies cluster, as they cannot hit each other) who could hit it at once, and a leaver could open on them | Two heroes who just stopped being squadmates stay allies for hits and help for `Config.Squad.splitGrace` 5 s (SquadRules.splitAllies; NATE TO TUNE) | #5 |
+
+Older tests changed on purpose: tests/polish_pass34_test.luau #11's and tests/polish_pass39_test.luau #4's source checks read helperOk's new squad argument (#3).
+
+Checked and kept: a story pocket's sidekick raise holds for a mixed squad (the raised level 8 downed in 51 s, beats one
+of the party-scaled robots in 0.6 s); events (pass 9 and 23's gap rule, all near paid) and world bosses (the median
+level, Boss.newHero's 30% hit cap, damage, support and tanking credited) treat a low friend fairly; missions: no invite
+or accept inside a run, a member near the leader in a fight is left out with a reason, the leader leaving passes the
+lead, Downed members and drops (passes 36 and 38); an incident whose owner leaves the server stays while a squadmate is
+near and pays them; loot is each hero's own roll everywhere (nothing to steal); the friend boost (+10% a Roblox friend
+in the server, at most +30%) is on every pay; revives: anyone near revives, a Downed squadmate's HELP ping reaches the
+squad at any range, the 4 s solo count gives a squadmate flying in from about 180 studs time to reach them (pass 38);
+PvP: squadmates never hit each other, flagged or not; an unflagged squadmate cannot heal or revive a flagged one in PvP
+combat (the spec's support rule); pings and squad positions never cross a private run's phase; squads of mixed sides
+are paid only for their own side's content (they never see the other's).
+
+NATE TO TUNE: `Incidents.newHero.gap` 4 (contracts use it); `Contracts.helper.squadPerHour` 40; `Squad.splitGrace` 5 s.
+Not changed, for nate: a low friend at a high friend's incident is paid the high level (23-37 against 14-19 Renown a
+clear, a carry; now it also fights there); the high friend at the low one's incident beats a robot in 0.06-0.14 s and is
+paid the low level (rewards follow the zone), so a mixed squad levels the low friend fastest at the high one's
+incidents; contracts in turn still pay a squad less a hero than incidents or solo contracts (only the owner gets the
+contract's pay); the owner leaving the server ends a contract for the whole squad; there is no fast travel or regroup
+to a squadmate in the open world (a feature); a PvP win pays the last hitter only, no assists (a feature); an AFK
+squadmate within 250 studs is paid every incident clear (no server AFK rule; Roblox kicks after 20 idle minutes); the
+revive Renown cap (2 of one hero in 10 min) and the combo's 6 paid an hour can bite an honest squad in a long boss
+fight (only the bonus is lost).
+
+For Lane B: after a kick or a leave the plates and the squad list drop the ex-mates at once while they stay unhittable
+for 5 s (a "squadKicked" / "squadLeft" line could say so, or the plate keep its squad tint for the grace); a low friend
+at a high squadmate's incident sees its level (35) on the tracker though its robots now fight it as a level 12 (a
+small "scaled to you" mark would read better); the helper's reward toast for a squad contract share is the plain
+"contract" one.
+
+For Lane C: none in their areas.

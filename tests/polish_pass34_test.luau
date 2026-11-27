@@ -529,7 +529,8 @@ return function(T: any)
 	---------------------------------------------------------------------------
 	test("Polish pass 34 #11: squadmates near a contract's owner are paid the helper share", function()
 		check(has(CS, "IncidentService.share(squad, at)"), "the squad hook adds mates near the owner")
-		check(has(CS, "ContractPlan.helperOk(Config, ledger, now)"), "still capped by helper.perHour")
+		-- (polish pass 42) still capped: a squadmate's shares by helper.squadPerHour in their own ledger
+		check(has(CS, "ContractPlan.helperOk(Config, ledger, now, mate)"), "still capped by helper.perHour")
 	end)
 
 	---------------------------------------------------------------------------

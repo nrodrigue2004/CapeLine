@@ -107,6 +107,10 @@ export type Live = {
 	targets: { [number]: boolean }, -- the robots that count for the current step
 	stepThings: { any }, -- what the current step built that goes when it ends (crowds, huddles, rings)
 	stepPos: Vector3?, -- where the current step stands (a hold in front of a building)
+	-- (polish pass 42) the zone floor at the site (the gap rule's floor) and where the current goal was at the last
+	-- tick (the squad share reaches mates beside the clear, not only at the spawn)
+	gapFloor: number?,
+	goalAt: Vector3?,
 	focus: Vector3?, -- where the next rescue waits (the towed car)
 	leaderId: number?,
 	convoy: { ids: { number }, path: { Vector3 }, length: number, travelled: number }?,
@@ -430,6 +434,18 @@ local function robotLevel(inc: Live): number
 	return HeroicRules.robotLevel(Config, inc.plan.level, inc.plan.heroic)
 end
 
+-- (polish pass 42) every robot of an incident fights a hero far under it (a low squadmate at a high one's incident) as
+-- a robot Incidents.newHero.gap levels over that hero, never under the site's zone floor; Heroic keeps its levels
+-- (Formulas.gapLevel). Its owner and anyone near its level meet it as before.
+local function gapTag(inc: Live, id: number)
+	local a = inc.gapFloor
+	if a == nil then
+		a = ZoneLevel.floorAt(Config, inc.pos.X, inc.pos.Z, CityBuilder.world.tiles)
+		inc.gapFloor = a
+	end
+	EnemyService.capGap(id, { gap = IC.newHero.gap, floor = a, base = inc.plan.level })
+end
+
 -- (polish pass 22) a lone goal robot of a step `kind`: its kind's solo health (Config.Incidents.single) and its
 -- one-hero max kept, which a crowd at the step grows (stepCrowd, crowd.single)
 local function lone(inc: Live, id: number, kind: string)
@@ -462,6 +478,7 @@ local function squad(
 		end
 		inc.enemies[id] = true
 		byEnemy[id] = inc.id
+		gapTag(inc, id)
 		if target then
 			inc.targets[id] = true
 		end
@@ -549,6 +566,7 @@ local function spawnFake(inc: Live, row: any, at: Vector3): boolean
 	lone(inc, id, "unmask")
 	inc.enemies[id] = true
 	byEnemy[id] = inc.id
+	gapTag(inc, id)
 	inc.targets[id] = true
 	table.insert(inc.things, id)
 	local f = inc.fake :: any
@@ -749,6 +767,7 @@ local function startStep(inc: Live)
 				inc.enemies[id] = true
 				inc.targets[id] = true
 				byEnemy[id] = inc.id
+				gapTag(inc, id)
 				table.insert(inc.things, id)
 				table.insert(ids, id)
 			end
@@ -950,6 +969,7 @@ local function startStep(inc: Live)
 			inc.enemies[id] = true
 			inc.targets[id] = true
 			byEnemy[id] = inc.id
+			gapTag(inc, id)
 			table.insert(inc.things, id)
 			inc.runner = { id = id, idx = 1, t = 0 }
 		else
@@ -1165,7 +1185,9 @@ local function payClear(player: Player, inc: Live)
 	credits, renown = HeroicRules.pay(Config, credits, renown, inc.plan.heroic)
 	credits, renown = EconomyService.comboPay(player, "incident", credits, renown) -- (polish pass 18) a combo's window
 	EconomyService.addCredits(player, credits)
-	EconomyService.addRenown(player, renown)
+	-- (polish pass 42) paid at the incident's level: a level 3 at a level 35 squadmate's clear had the rookie boost on
+	-- that pay (x3.3: 110 Renown, a level a clear), which pass 25 left out at a boss or an event that far up
+	EconomyService.addRenown(player, renown, false, inc.plan.level)
 	Net.fire("Toast", player, { id = "reward", credits = credits, renown = renown, action = "incident" })
 	EconomyService.Earned:Fire(player, "incident")
 end
@@ -1188,6 +1210,12 @@ local function finish(inc: Live, ok: boolean, now: number, quiet: boolean?)
 		inc.medal = IncidentPlan.medal(IC, inc.plan, now)
 		if IncidentService.share then
 			IncidentService.share(inc.helpers, inc.pos)
+			-- (polish pass 42) and beside where it was cleared: a tram rolls up to 400 studs and a convoy 240 from the
+			-- spawn, so a squadmate fighting beside the end of it, past the 250 studs from the spawn, was paid nothing
+			local at = inc.goalAt
+			if at and (at - inc.pos).Magnitude > 1 then
+				IncidentService.share(inc.helpers, at)
+			end
 		end
 		for heroId in inc.helpers do
 			local hero = HeroService.byId(heroId)
@@ -1398,6 +1426,7 @@ local function stepIncident(inc: Live, now: number, dt: number)
 		return
 	end
 	local step = IncidentPlan.current(plan)
+	inc.goalAt = goalPos(inc, step) -- (polish pass 42) where the clear will be (the squad share's second spot)
 	if not step then
 		return
 	end

@@ -50,6 +50,11 @@ function ZoneLevel.floor(Config: any, area: string): number
 	return Config.World.zoneFloor[area] or 1
 end
 
+-- (polish pass 42) the area floor under (x, z): the least an incident or contract there runs at (its gap rule's floor)
+function ZoneLevel.floorAt(Config: any, x: number, z: number, tiles: buffer?): number
+	return ZoneLevel.floor(Config, ZoneLevel.area(Config, x, z, tiles))
+end
+
 -- The zone level for a hero of heroLevel at (x, z)
 function ZoneLevel.at(Config: any, x: number, z: number, heroLevel: number, tiles: buffer?): number
 	local floor = ZoneLevel.floor(Config, ZoneLevel.area(Config, x, z, tiles))

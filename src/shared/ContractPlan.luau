@@ -178,13 +178,17 @@ end
 -- (polish pass 21) may a helper's share be paid now? `ledger` is the helper's paid shares' os.time()s; at most
 -- Contracts.helper.perHour an hour (old ones drop off). A friend who fought a contract's robots beside its owner got
 -- nothing, and an hourly cap keeps a pair from trading contracts for double pay.
-function ContractPlan.helperOk(Config: any, ledger: { number }, now: number): boolean
+-- (polish pass 42) squad: the helper is in the owner's squad, its own ledger and helper.squadPerHour (a squad taking
+-- contracts in turn helped 6 and was then paid nothing for the rest of the hour, though even uncapped each member earns
+-- less than taking their own contracts alone)
+function ContractPlan.helperOk(Config: any, ledger: { number }, now: number, squad: boolean?): boolean
 	for i = #ledger, 1, -1 do
 		if now - ledger[i] >= 3600 then
 			table.remove(ledger, i)
 		end
 	end
-	return #ledger < Config.Contracts.helper.perHour
+	local H = Config.Contracts.helper
+	return #ledger < (if squad then H.squadPerHour or H.perHour else H.perHour)
 end
 
 -- (polish pass 21) did a hero help a contract? Hit its robots within helper.recent s of the finish, on the owner's

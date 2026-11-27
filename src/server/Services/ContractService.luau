@@ -278,11 +278,16 @@ end
 
 local function tagEnemies(player: Player, r: Run, ids: { number }): { [number]: boolean }
 	local set = {}
+	-- (polish pass 42) a hero far under the contract's robots (a low squadmate helping) meets them as an incident's
+	-- (Config.Incidents.newHero, Formulas.gapLevel): never under the zone floor where it was taken; a Heroic robot or
+	-- the Bounty's elite keeps its levels over the contract's
+	local floor = ZoneLevel.floorAt(Config, r.saved.ox or 0, r.saved.oz or 0, CityBuilder.world.tiles)
 	-- (polish pass 23) robots follow every robot's one level curve from their spawn (Formulas.robotScale)
 	for _, id in ids do
 		set[id] = true
 		byEnemy[id] = { player = player, run = r }
 		table.insert(r.things, id)
+		EnemyService.capGap(id, { gap = Config.Incidents.newHero.gap, floor = floor, base = r.saved.level })
 	end
 	return set
 end
@@ -308,8 +313,10 @@ local function teardown(r: Run)
 	SiteKit.clear(r.things)
 end
 
--- (polish pass 21) user id -> the helper shares paid this hour (ContractPlan.helperOk)
+-- (polish pass 21) user id -> the helper shares paid this hour (ContractPlan.helperOk); (polish pass 42) shares from a
+-- squadmate's contracts in their own ledger (Contracts.helper.squadPerHour)
 local helperPaid: { [number]: { number } } = {}
+local squadPaid: { [number]: { number } } = {}
 
 -- A finished contract's helpers: heroes of the owner's side who fought its robots near the owner get an incident's
 -- pay (Contracts.helper; not a contract: no daily count, gear roll or trophy)
@@ -344,17 +351,19 @@ local function payHelpers(player: Player, r: Run)
 			and hp ~= player
 			and ContractPlan.helped(Config, t, clock, hero.side == owner.side, (pos - at).Magnitude)
 		then
-			local ledger = helperPaid[hp.UserId]
+			local mate = FlagService.allyCheck ~= nil and FlagService.allyCheck(owner, hero)
+			local book = if mate then squadPaid else helperPaid
+			local ledger = book[hp.UserId]
 			if not ledger then
 				ledger = {}
-				helperPaid[hp.UserId] = ledger
+				book[hp.UserId] = ledger
 			end
-			if ContractPlan.helperOk(Config, ledger, now) then
+			if ContractPlan.helperOk(Config, ledger, now, mate) then
 				table.insert(ledger, now)
 				local credits, renown =
 					Progress.earn(Config, "incident", r.saved.level, EconomyService.bonus(hp))
 				EconomyService.addCredits(hp, credits)
-				EconomyService.addRenown(hp, renown)
+				EconomyService.addRenown(hp, renown, false, r.saved.level) -- (polish pass 42) at the contract's level
 				Net.fire(
 					"Toast",
 					hp,
@@ -415,7 +424,7 @@ local function complete(player: Player, r: Run)
 		})
 		profile.stats.contracts += 1 -- the trophy wall (M9)
 		EconomyService.addCredits(player, credits)
-		EconomyService.addRenown(player, renown)
+		EconomyService.addRenown(player, renown, false, r.saved.level) -- (polish pass 42) at the contract's level
 		GearService.grant(player, "contract", HeroicRules.gearLevel(Config, r.saved.level, r.saved.heroic))
 		EconomyService.Earned:Fire(player, "contract")
 		payHelpers(player, r)

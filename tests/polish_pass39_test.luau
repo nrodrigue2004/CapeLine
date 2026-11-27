@@ -502,7 +502,7 @@ return function(T: any)
 	---------------------------------------------------------------------------
 	test("Polish pass 39 #4: a contract's helpers get an incident clear's gear roll", function()
 		local CS = src(SV .. "ContractService.luau")
-		local a = string.find(CS, "ContractPlan.helperOk(Config, ledger, now)", 1, true)
+		local a = string.find(CS, "ContractPlan.helperOk(Config, ledger, now, mate)", 1, true) -- (polish pass 42) the squad flag
 		local b = string.find(CS, 'GearService.grant(\n\t\t\t\t\thp,\n\t\t\t\t\t"incident"', 1, true)
 		check(a ~= nil and b ~= nil and b > a, "inside the helper ledger")
 	end)

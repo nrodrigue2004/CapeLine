@@ -148,7 +148,7 @@ end
 
 local function leave(player: Player)
 	local before = SquadRules.members(st, player.UserId)
-	local squadId = SquadRules.leave(st, player.UserId)
+	local squadId = SquadRules.leave(st, player.UserId, os.clock())
 	if not squadId then
 		return
 	end
@@ -242,7 +242,7 @@ function SquadService.init()
 	Net.on("SquadLeave", leave)
 	Net.on("SquadKick", function(player, userId: number)
 		local target = Players:GetPlayerByUserId(userId)
-		if SquadRules.kick(st, player.UserId, userId) then
+		if SquadRules.kick(st, player.UserId, userId, os.clock()) then
 			if target then
 				solo(target)
 				toast(target, "squadKicked")
@@ -268,9 +268,14 @@ function SquadService.init()
 		end
 	end)
 	Players.PlayerRemoving:Connect(leave)
-	-- allies never hit each other
+	-- allies never hit each other; (polish pass 42) nor for Config.Squad.splitGrace s after they split (a kick or a
+	-- leave mid-fight: the kicked member stood among flagged ex-mates who could hit it at once)
 	FlagService.allyCheck = function(a, b)
-		return a.player ~= nil and b.player ~= nil and SquadRules.allies(st, a.player.UserId, b.player.UserId)
+		if a.player == nil or b.player == nil then
+			return false
+		end
+		local ua, ub = a.player.UserId, b.player.UserId
+		return SquadRules.allies(st, ua, ub) or SquadRules.splitAllies(Config, st, ua, ub, os.clock())
 	end
 	-- shared incident rewards: squadmates near the site count as helpers
 	IncidentService.share = function(helpers, pos)

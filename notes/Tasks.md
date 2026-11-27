@@ -4699,3 +4699,21 @@ Polish pass 41 (2026-11-27, Awakening, forms, team-up combos and supers after th
 - [ ] 4012. Get Downed while Awakened, then revived: the Awakening is over and the meter keeps its spent state; hits on robots after fill it again at once.
 - [ ] 4013. Fight a street squad of 6 at level 15 and at 40 with a typical build: note how many squads a meter takes (the sim says about one) for nate's meter call.
 - [ ] 4014. Phone: the COMBO ring on SUPER and its chip read and tap in time in 4004 and 4005; AWAKEN shows and works after 4000 to 4003.
+
+## Polish pass 42
+
+Polish pass 42 (2026-11-27, playing as a squad with mixed levels; notes/Polish Pass.md "Forty-second pass"). These check it in Studio:
+
+- [ ] 4050. Squad a level 8 with a level 35 (Dev panel levels) in Downtown; the level 8 fights at the level 35's incident: robots take about a tenth of its health a hit (not a fifth) and fall in under a second or so of its skills.
+- [ ] 4051. The level 35 at its own incident in the same fight: its robots hit it and take its hits as before (compare a solo level 35).
+- [ ] 4052. The level 35 rolls a Heroic incident (level 40+ hero): the level 8 still finds it harder than a plain one; the owner as before.
+- [ ] 4053. A level 8 alone at a coast incident (zone floor 20): its robots are as hard as before (no softening under a floor).
+- [ ] 4054. The level 8 helps the level 35's contract (a Bounty: the elite too): its robots fight the level 8 as a level 12's would.
+- [ ] 4055. A level 3 with a level 35 squadmate: one clear of the level 35's incident pays about 33 Renown (not about 110); its own incident still pays with the rookie boost.
+- [ ] 4056. A squad of 3 takes contracts in turn for 20 minutes: every helper keeps getting the helper reward toast past the 6th; a stranger helping still stops after 6 an hour.
+- [ ] 4057. A squad on a Runaway Tram: one mate stays by the tram's spawn, one rides along to where it is stopped 300+ studs off without hitting anything: both are paid the clear.
+- [ ] 4058. The same on a Medic Convoy that drove its whole route: the mate beside the stopped convoy is paid.
+- [ ] 4059. In the Crater, a squad of 3 flagged; the leader kicks one: for about 5 s none of them can hit each other (both ways), then they can.
+- [ ] 4060. A member leaves the squad mid PvP fight beside its mates: the same 5 s; heals between them still land during it.
+- [ ] 4061. Outside the grace, ex-mates hit each other as any flagged pair; a re-invite makes them allies again at once.
+- [ ] 4062. Phone: 4050, 4055 and 4059 on a phone (the tracker, the reward toasts and the kicked card read right).

@@ -24021,7 +24021,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- the forty-first polish pass (2026-11-27): Awakening, forms, team-up combos and supers re-checked after the balance and
 -- feel passes (a sim of the meter, supers and forms at levels 5, 15, 30 and 40 in a robot fight, the incident loop, a
 -- world boss and PvP; the meter farms); ONLY="Polish pass 41" (AWAKEN_REPORT=1 prints the tables)
-(require :: any)("./polish_pass41_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass41_test")({ test = test, check = check, Config = Config });
+-- the forty-second polish pass (2026-11-27): playing as a squad with mixed levels (a low friend at a high one's
+-- incident or contract meets its robots 4 levels up, no rookie boost on a high squadmate's pay, squad contract shares'
+-- own cap, the share beside a moving incident's clear, a grace after a kick or a leave); ONLY="Polish pass 42"
+-- (SQUAD_REPORT=1 prints the tables)
+(require :: any)("./polish_pass42_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)
