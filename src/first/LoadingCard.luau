@@ -308,6 +308,12 @@ function LoadingCard.build(parent: Instance): Card
 		panel(root, RED, UDim2.fromScale(0.5, 0.45), UDim2.fromScale(0.5, 0.07), Vector2.new(0.5, 0.5), 5)
 	cap.Name = "Caption"
 	cap.Rotation = 2
+	-- (Lane C mobile pass, 2026-11-26) 7% of a 302 px phone left the caption 8 px text: it keeps 30 px
+	for _, f in { cap, capShadow } do
+		local floor = Instance.new("UISizeConstraint")
+		floor.MinSize = Vector2.new(0, 30)
+		floor.Parent = f
+	end
 	text(cap, {
 		Name = "CaptionText",
 		Size = UDim2.new(1, -40, 1, -10),

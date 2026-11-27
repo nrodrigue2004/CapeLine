@@ -211,6 +211,8 @@ return {
 		minText = 10, -- the smallest text on a phone (pixels, at 100% text size)
 		radarCompact = 88, -- the radar on a phone (132 elsewhere)
 		statusCompactW = 210, -- the status card's width on a phone (250 elsewhere)
+		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone
+		trackerNarrow = 220, -- (Lane C) a tracker narrower than this drops the rows' EVENT: / CONTRACT: words
 		trackerRow = 52, -- an incident tracker row with its gap
 		panelMargin = 8, -- a fitted panel keeps this far from the screen's edge
 		minPanelScale = 0.8, -- a fitted panel never shrinks more than this (it scrolls instead)
@@ -253,7 +255,7 @@ return {
 	missionTop = { free = 6, under = 8, gap = 12 },
 	-- the world boss bar (WorldHud, Lane B polish 2026-11-23): in the free span between the radar and the button
 	-- row (minW..maxW px, `gap` from each), else under the row
-	bossBar = { top = 6, h = 62, minW = 260, maxW = 560, gap = 10 },
+	bossBar = { top = 6, h = 68, minW = 260, maxW = 560, gap = 10, hCompact = 68, wordsW = 420 }, -- hCompact: a phone's bar; under wordsW px wide the bar uses the short words (Lane C)
 	nextMission = {
 		y = 64, -- the mission tracker's slot (never both: it shows only out of a mission)
 		pill = { x = 330, y = 56, w = 240, h = 40 }, -- a phone's pill: right of the status panel, under the top row

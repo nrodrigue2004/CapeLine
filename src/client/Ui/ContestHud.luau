@@ -35,6 +35,8 @@ local bannerSub: TextLabel
 local enterButton: TextButton
 local card: Frame
 local cardBody: ScrollingFrame
+local cardRowH = 0 -- (Lane C) the corner card's row height (0: not in the corner)
+local cardHead: TextLabel -- RATE THE LOOKS (on touch it carries the vote's countdown: the banner steps aside)
 local state: { [string]: any } = {}
 local clockOffset = 0 -- server os.time minus this device's
 local myVotes: { [number]: number } = {}
@@ -194,12 +196,20 @@ local function drawCard()
 	for _, e in state.entries or {} do
 		if e.id ~= me.UserId then
 			order += 1
-			local row = Kit.frame({ Size = UDim2.new(1, 0, 0, T + 30), BackgroundTransparency = 1 })
+			-- (Lane C) the corner card is short: one line a contestant, the name beside the stars (left 30%)
+			local inCorner = card:GetAttribute("Corner") == true
+			local nameW = if inCorner then 0.25 else 0
+			local starH = if inCorner then cardRowH else T
+			local row = Kit.frame({
+				Size = UDim2.new(1, 0, 0, if inCorner then starH else T + 30),
+				BackgroundTransparency = 1,
+			})
 			row.LayoutOrder = order
 			row.Parent = cardBody
 			local name = Kit.label({
 				Text = string.upper(e.name),
-				Size = UDim2.new(1, 0, 0, 24),
+				Size = if inCorner then UDim2.new(nameW, -4, 1, 0) else UDim2.new(1, 0, 0, 24),
+				TextWrapped = inCorner,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = if state.spot == e.id then Kit.color.gold else Kit.color.paper,
 				maxText = 18,
@@ -209,8 +219,8 @@ local function drawCard()
 				local on = (myVotes[e.id] or 0) >= s
 				local b = Kit.button({
 					Text = "★",
-					Size = UDim2.new(0.2, -6, 0, T),
-					Position = UDim2.new((s - 1) * 0.2, 0, 0, 28),
+					Size = UDim2.new((1 - nameW) / 5, -6, 0, starH),
+					Position = UDim2.new(nameW + (s - 1) * (1 - nameW) / 5, 0, 0, if inCorner then 0 else 28),
 					BackgroundColor3 = if on then Kit.color.gold else Kit.color.paper,
 				}, function()
 					myVotes[e.id] = s
@@ -253,7 +263,13 @@ local function render()
 	local live = (phase == "call" or phase == "show" or phase == "vote")
 		and not liveHidden
 		and os.clock() - liveAt < K.bannerLife
-	banner.Visible = (live or (over and overShown)) and not otherCard
+	-- (Lane C mobile pass) on touch the stars card is a corner card; the banner (which lay over SPRINT and the cluster's
+	-- middle on a phone) steps aside while it is up and the card's head carries the countdown
+	local cornerUp = card.Visible and card:GetAttribute("Corner") == true
+	banner.Visible = (live or (over and overShown)) and not otherCard and not cornerUp
+	cardHead.Text = if cornerUp and phase == "vote"
+		then string.format("RATE THE LOOKS  %d s", left)
+		else "RATE THE LOOKS"
 	closeButton.Visible = true
 	enterButton.Visible = phase == "call" and not isEntry(me.UserId) and #(state.entries or {}) < K.maxEntries
 	local want = (phase == "show" or phase == "vote")
@@ -411,12 +427,14 @@ function ContestHud.init()
 	x.Parent = card
 	local head = Kit.label({
 		Text = "RATE THE LOOKS",
-		Size = UDim2.new(1, -20, 0, 28),
+		Size = UDim2.new(1, -(T + 4), 0, 28),
 		Position = UDim2.fromOffset(10, 4),
 		TextColor3 = Kit.color.gold,
+		TextXAlignment = Enum.TextXAlignment.Left,
 		maxText = 20,
 	})
 	head.Parent = card
+	cardHead = head
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
@@ -431,6 +449,29 @@ function ContestHud.init()
 	l.Padding = UDim.new(0, 6)
 	l.SortOrder = Enum.SortOrder.LayoutOrder
 	l.Parent = cardBody
+	-- (Lane C mobile pass, 2026-11-26) the vote reaches everyone on the server, mid-fight too: on a phone the card
+	-- (42% of the width, right middle) lay over SUPER, the skills and BASIC, so a hero across the city lost their
+	-- buttons for the whole vote. On touch it takes the corner card's box (over the radar and status card, above the
+	-- stick, clear of the action buttons); its list scrolls (one contestant shows whole). Mouse and pad: as before.
+	Kit.cornerCard(card, function(c: GuiObject)
+		c.AnchorPoint = Vector2.new(1, 0.5)
+		c.Position = UDim2.new(1, -12, 0.5, 0)
+		c.Size = UDim2.new(0.42, 0, 0.6, 0)
+	end, function(_c: GuiObject, corner: boolean, _w: number, h: number)
+		clim.Parent = if corner then nil else card
+		-- in the corner the X shrinks into the head line (still past the 30 px tap floor) so a row of stars fits below
+		local xs = if corner then 32 else T - 8
+		x.Size = UDim2.fromOffset(xs, xs)
+		local top = if corner then 38 else 34
+		scroll.Position = UDim2.fromOffset(10, top)
+		scroll.Size = UDim2.new(1, -20, 1, -(top + 6))
+		cardRowH = if corner then math.clamp(h - top - 8, 32, T) else 0
+		if card.Visible then
+			drawCard()
+		end
+	end)
+	-- the banner and the head's countdown follow the card (it opens later, through the Popups queue)
+	card:GetPropertyChangedSignal("Visible"):Connect(render)
 
 	Net.listen("ContestState", function(d: any)
 		if type(d) ~= "table" then

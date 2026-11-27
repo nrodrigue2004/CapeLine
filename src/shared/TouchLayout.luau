@@ -98,6 +98,7 @@ export type ClusterOpts = {
 	touch: boolean?, -- touch draws full size; mouse and gamepad a little smaller
 	leftHanded: boolean?,
 	present: { [string]: boolean }?, -- optional slots in use (Block)
+	boss: boolean?, -- (Lane C) the world boss bar is up: on a phone it takes the tracker's top
 }
 
 function TouchLayout.clusterScale(Config: any, w: number, h: number, opts: ClusterOpts?): number
@@ -241,6 +242,7 @@ export type HudBoxes = {
 	dockFromLo: boolean,
 	compact: boolean,
 	radarTaps: boolean, -- false when the radar sits in the move stick's zone (MAP opens the map instead)
+	boss: Box?, -- (Lane C) a phone's world boss bar, when one is up (elsewhere WorldHud places it in the top's free span)
 }
 
 -- The HUD's display parts for a w x h safe area. Elsewhere it is the M10 layout (status, buffs and radar
@@ -268,8 +270,22 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 	local out: HudBoxes
 	if compact then
 		local r = P.radarCompact
-		local sw = P.statusCompactW
 		local sx = m + r + gap
+		-- (Lane C mobile pass, 2026-11-26) on a 640 to 700 px wide phone the cluster's top-left button (GADGET)
+		-- reached into the status card: the card (and the wallet and buffs under it) narrows to stay clear of
+		-- every button beside its rows, never under statusMinW
+		local sideOf = m + 104 + 44
+		local reach = w
+		for id, p in placed do
+			local slot = TouchLayout.SLOTS[id]
+			if not slot.optional or (o.present and o.present[id]) then
+				local rad = p.size / 2 + (if id == "Boost" then TouchLayout.RING * s else 0)
+				if p.y - rad < sideOf then
+					reach = math.min(reach, if o.leftHanded then w - (p.x + rad) else p.x - rad)
+				end
+			end
+		end
+		local sw = math.clamp(math.floor(reach - gap - sx), P.statusMinW, P.statusCompactW)
 		local ty = m + 104 + 46
 		local rows = math.clamp(math.floor((h - m - ty + 6) / rowH), 0, 2)
 		out = {
@@ -287,11 +303,23 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			compact = true,
 			radarTaps = false,
 		}
+		if o.boss then
+			-- (Lane C mobile pass, 2026-11-26) a phone's boss bar: the top of the tracker's column, the tracker's rows
+			-- under it. Centred under the top row it sat over the status card, the shield and SUPER (667 to 844 px wide)
+			local bh = Config.Ui.bossBar.hCompact
+			out.boss = { x = sx, y = ty, w = out.tracker.w, h = bh }
+			local ty2 = ty + bh + gap
+			local rows2 = math.clamp(math.floor((h - m - ty2 + 6) / rowH), 0, 2)
+			out.tracker = { x = sx, y = ty2, w = out.tracker.w, h = math.max(0, rows2 * rowH - 6) }
+			out.trackerRows = rows2
+		end
 		if o.leftHanded then
 			-- the cluster is on the left: the corner group moves to the right and the row fills from the left
-			for _, key in { "status", "wallet", "buffs", "radar", "radarText", "tracker", "squad" } do
+			for _, key in { "status", "wallet", "buffs", "radar", "radarText", "tracker", "squad", "boss" } do
 				local b = (out :: any)[key]
-				b.x = w - b.x - b.w
+				if b then
+					b.x = w - b.x - b.w
+				end
 			end
 			out.dockLo, out.dockHi, out.dockFromLo = m, w - (sx + sw + gap), true
 		end

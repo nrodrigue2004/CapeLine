@@ -23959,6 +23959,8 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	place = process.args[1],
 	walker = missionWalker,
 });
+-- Lane C (2026-11-26): the mobile and performance lane's phone layout and budget checks; ONLY="Lane C"
+(require :: any)("./lane_c_test")({ test = test, check = check, Config = Config });
 -- the thirtieth polish pass (2026-11-26): the endgame and the long-term loops (levels 30 to 50, Legacy, the top-end
 -- gear and Dust, the Legendary and Mythic hunt, the daily and weekly loops, the Hero Pass's pace, the pacing sim's full
 -- model); ONLY="Polish pass 30" (LATE_REPORT=1 prints the late-game timeline, the loot and the pass tables)
