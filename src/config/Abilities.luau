@@ -3027,7 +3027,10 @@ add(134, "Sanctuary", {
 	allyBuffValue = 1,
 	pts = 12,
 	mods = { { name = "Big Dome", mul = { radius = 1.25 } }, { name = "Long Dome", add = { duration = 1 } } },
-	cap = { name = "Holy Ground", set = { allyHeal = 0.03 } },
+	-- (polish pass 46) allyHeal is per tick and Sanctuary ticks every 0.25 s: 0.03 was 12% a second, 36-48% of max health
+	-- a cast while untouchable (Healing Rain and Drone Buddy heal 3-6% a second); 0.01 is 4% a second, 12-16% a cast.
+	-- NATE TO TUNE
+	cap = { name = "Holy Ground", set = { allyHeal = 0.01 } },
 })
 add(135, "HaloBlades", {
 	set = "Light",

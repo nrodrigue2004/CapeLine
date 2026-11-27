@@ -4779,3 +4779,21 @@ Polish pass 43 (2026-11-27, the level 1 to 50 power curve as a player lives it; 
 - [ ] 4108. A jump from 19 to 21: one POWERS line, not two.
 - [ ] 4109. Phone: 4106 and 4107 on a phone (the radio line and the POWERS button).
 - [ ] 4110. For nate's curve call (d): a level 38 then a level 40 hero with Epic gear and rank 5 skills: note how long a street robot and a world boss take at each.
+
+## Polish pass 46
+
+Polish pass 46 (2026-11-27, parity between every power path at levels 15, 30 and 50; notes/Polish Pass.md "Forty-sixth pass"). These check it in Studio:
+
+- [ ] 4250. A level 50 Light hero with Sanctuary at rank 5 (Holy Ground): stand in the dome at half health for its 3 s: about 12% back (16% with Long Dome), not a full third or more.
+- [ ] 4251. The same dome still makes everyone inside untouchable for its time and heals friends inside a little more than the caster (the Mystic's 25%).
+- [ ] 4252. A Light hero casts Radiant Heal on a hurt friend: the friend gets 25% more than the caster's own heal (20% of max health on the caster, 25% on a friend at rank 1).
+- [ ] 4253. A Mind hero casts Psychic Link on a hurt friend: the same 25% more on the friend (8% on the caster, 10% on a friend).
+- [ ] 4254. A world boss with a Light and a Mind hero healing the squad: the boss bar's support credit (the MVP card) counts the bigger heals.
+- [ ] 4255. A squad of Sound (Echo Pulse), Time (Rust of Ages) and Magnet (Plate Ripper) on one world boss: note how much faster its bar falls than with three other paths (nate's call (b) on marks stacking).
+- [ ] 4256. A Shadow hero at level 15 in a street squad fight against a Swordsman: note how often robots hit each (nate's call (d)).
+- [ ] 4257. A Space (Pulse) hero's Portal Gate in a robot squad: how much robot fire it sends back, and whether a Space hero feels as tough as a Time or Reality hero (nate's call (g)).
+- [ ] 4258. Rank a buff skill (Rally Roar, Mind Shield) from 1 to 2: note that nothing on its card or in play changes (nate's call (a)).
+- [ ] 4259. Mission 6's War-Frame: a Juggernaut (or Titan) on Super-speed and one on Swing break the phase 2 shield's back weak point (40 up) by climbing a pillar or the frame.
+- [ ] 4260. An Elemental (Gale or Fire) and a Swordsman at level 50 clear the same 6-robot squad: note the time each takes (nate's call (c)).
+- [ ] 4261. A Tide hero at level 30 alone in a street squad fight: note how long Healing Rain keeps it up against a Frost hero (nate's call (f)).
+- [ ] 4262. Phone: 4250 and 4252 on a phone (the heal numbers read and the dome shows).
