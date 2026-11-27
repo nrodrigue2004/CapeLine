@@ -369,4 +369,39 @@ return function(T: any)
 		local t = Config.Ui.phone.tabLeadText
 		check(type(t) == "number" and t >= 12 and t <= 20, "tabLeadText")
 	end)
+	-- the comic pages on a phone (Lane C, 2026-11-27): the very first thing a new hero reads (the intro page) had
+	-- 7 to 9 px captions in a 0.7 x 0.2 box; on a phone the box is wider and taller
+	test("Lane C 12: a comic page's captions get a bigger box on a phone", function()
+		local src = require("@lune/fs").readFile("src/client/Ui/CinemaHud.luau")
+		check(
+			string.find(src, "U.phone.comicCaption[1], U.phone.comicCaption[2]", 1, true) ~= nil,
+			"phone box"
+		)
+		local c = Config.Ui.phone.comicCaption
+		check(
+			c[1] > 0.7 and c[1] <= 0.95 and c[2] > 0.2 and c[2] <= 0.4,
+			"wider and taller, inside the panel"
+		)
+		-- every caption fits the phone box at 10 px in tests/uisim.luau's estimate (GothamBold 0.62) on a 667 x 375
+		-- screen's smallest panel
+		local worst, at = 99, ""
+		for id, page in Config.Cinema.comic.pages do
+			for i, p in page.panels do
+				local w, h = 667 * p.rect[3] * c[1], (375 - 36) * p.rect[4] * c[2]
+				local n = utf8.len(p.caption or "") or 0
+				local s = 18
+				while s > 1 do
+					local per = math.max(1, math.floor(w / (0.62 * s)))
+					if math.ceil(n / per) * s * 1.1 <= h + 0.5 then
+						break
+					end
+					s -= 0.5
+				end
+				if s < worst then
+					worst, at = s, id .. " " .. i
+				end
+			end
+		end
+		check(worst >= 8.5, string.format("smallest caption %.1f px (%s)", worst, at))
+	end)
 end

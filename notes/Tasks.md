@@ -4617,6 +4617,7 @@ Polish pass 36 (2026-11-26, the story missions moment to moment, inside them; no
 - [ ] 3511. (with the missions lane's 3364) Downed on a phone with nobody near: the button reads "HOLD: GIVE UP"; a tap on it (or on SUPER or FLY under it) does nothing, holding it about half a second fills it and gives up. Lifting early empties the fill. With a mouse or pad GIVE UP is a plain tap as before.
 - [ ] 3512. The hero creator on a 640 x 360 phone (LOOKS > Top, Head, Hair; WEAPON > swing trail): every picture tile's name is readable (long names take two or three lines under the picture, nothing shrinks to a speck); a locked tile's gold how-to-earn line ("Finish 3 side quest chains") reads in two or three lines over the picture's top; the swing trail's "None  (next: Mastery 5)" wraps to two lines. On PC the hair tiles' long catalog names read too (the tiles are a little taller).
 - [ ] 3513. The journal on a small phone (568 x 320, or Studio's emulator at that size) and a 640 x 360 one: every tab's name is readable; a tab too narrow for its comic icon shows just the name at full size (STORY, QUESTS, PERKS, SHOWDOWN on the smallest), wider tabs keep their icons. Turning the phone re-checks it.
+- [ ] 3514. A new hero on a 667 x 375 phone: the intro comic page (BRIGHTHARBOR) and a side quest's story page show captions you can read at arm's length (the yellow box spans most of the panel's width and about a third of its height); on PC the boxes are as before. The art still shows under the box.
 
 ## Polish pass 37
 
