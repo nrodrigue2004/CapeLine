@@ -4717,3 +4717,19 @@ Polish pass 42 (2026-11-27, playing as a squad with mixed levels; notes/Polish P
 - [ ] 4060. A member leaves the squad mid PvP fight beside its mates: the same 5 s; heals between them still land during it.
 - [ ] 4061. Outside the grace, ex-mates hit each other as any flagged pair; a re-invite makes them allies again at once.
 - [ ] 4062. Phone: 4050, 4055 and 4059 on a phone (the tracker, the reward toasts and the kicked card read right).
+
+## Polish pass 43
+
+Polish pass 43 (2026-11-27, the level 1 to 50 power curve as a player lives it; notes/Polish Pass.md "Forty-third pass"). These check it in Studio:
+
+- [ ] 4100. A new hero at level 3 finishes an episode step (a "Clear 6 incidents" week): it gains 600 Renown (to about level 7, not 11) and the toast says 600.
+- [ ] 4101. A level 3 hero picks up a lore page: 150 Renown (level 4), the LoreFound card's number matches.
+- [ ] 4102. A low-level hero finishes a collection set (Dev panel to fill all but one item): the set's Renown lands as shown, no multiple.
+- [ ] 4103. The weekly plot's pay at a low level (claim and the roll on join): paid as the toast says.
+- [ ] 4104. A level 7+ hero: an episode step, a lore page and a set pay the same as before (no boost there anyway).
+- [ ] 4105. At levels 1 to 3, incident, contract and mission clears still get the rookie boost (level 5 about 15 minutes in, as before).
+- [ ] 4106. Level 19 to 20 (Dev panel): after the level-up Patch says the POWERS line ("room for another power"), then the move training line once 4,000 Credits are there.
+- [ ] 4107. At 20 with 2 free points, open POWERS and learn the super at once, anywhere.
+- [ ] 4108. A jump from 19 to 21: one POWERS line, not two.
+- [ ] 4109. Phone: 4106 and 4107 on a phone (the radio line and the POWERS button).
+- [ ] 4110. For nate's curve call (d): a level 38 then a level 40 hero with Epic gear and rank 5 skills: note how long a street robot and a world boss take at each.

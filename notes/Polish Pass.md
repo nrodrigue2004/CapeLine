@@ -2713,3 +2713,135 @@ small "scaled to you" mark would read better); the helper's reward toast for a s
 "contract" one.
 
 For Lane C: none in their areas.
+
+## Forty-third pass (2026-11-27)
+
+Why: the whole level 1 to 50 power curve as a player lives it, after all the balance passes (13 the paths, 20 and 23
+the robot and boss curve, 25 and 29 the first 30 minutes and the story's gates, nate's "Slow levels 10 to 15 a bit"
+card, 30 the endgame, 39 gear, 41 Awakening, 42 squads): how long each level band takes for a casual, a typical and a
+grinding player and which activity carries it, the hero's power at each level (ranks, the super, gear, move
+training) against the robots and bosses met there, dead zones and spikes, the cap, Credits sinks against income, and
+the first 30 minutes. nate's pace is kept (Economy.levels.mid x2.2 for 10 to 15; Pass xpPerTier 2000). No new feature,
+no save change (ProfileSchema untouched). New: a small pure sim in `tests/polish_pass43_test.luau` (#0a to #0f;
+`CURVE_REPORT=1` prints the tables): EconomySim's full model (pass 30) for three players (casual 0.5 h a day, skill
+0.6-0.8; typical 2 h, 0.7-1.3; grinder 4 h, 1.2-1.4; 120 heroes, 220 hours) read block by block through a new
+`opts.watch` (Renown by activity; the run's own results unchanged); on the same pace a hero "as lived" that spends as
+it goes (a new slot's skill, the super, move training, then the cheapest rank, on its own Credits and points, Act 1's
+choice points too) and wears its own drops (pass 39's loot timeline in short), its damage and health through
+`tests/balance_sim.luau` beside Sim.typical (the build the robot and boss curve follows); one street robot (pass 42's
+EnemySim walk) and a 6-hero world boss at each level; the first 30 minutes and the real pace to 25 from
+`tests/first30_sim.luau`. Studio checks 4100-4110.
+
+Minutes of play a band (EconomySim's full model, 30-minute blocks, so 1 to 10 reads as one block; the real pace is
+below), and the hours and play day to the cap:
+
+| Player | 1-5 | 5-10 | 10-15 | 15-20 | 20-30 | 30-40 | 40-50 | To 50 |
+|---|---|---|---|---|---|---|---|---|
+| Casual (0.5 h a day) | 30 | 0 | 60 > 90 | 60 > 90 | 390 | 1,170 > 1,140 | 1,830 > 1,740 | 59 > 58 h, day 118 > 116 |
+| Typical (2 h a day) | 30 | 0 | 180 | 120 | 510 | 1,410 | 2,190 | 74 h, day 37 |
+| Grinder (4 h a day) | 30 | 0 | 180 | 90 | 480 | 1,380 | 1,980 | 69 h, day 18 |
+
+A level takes about 51 minutes of play in the 20s, 141 in the 30s and 219 in the 40s for the typical player. The
+casual player reaches the cap in fewer play hours than the typical one: every short session still gets the daily login,
+quests and the week's episode, which are 40-50% of its Renown from level 10 on.
+
+The real pace (first30_sim; minutes from the prologue's end; the top activity's share of the band's Renown):
+
+| Run | Level at 30 min after joining | 1-5 | 5-10 | 10-15 | 15-20 | Carried by (1-5 / 5-10 / 10-15 / 15-20) |
+|---|---|---|---|---|---|---|
+| Story-first | 12 | 2 | 6 | 36 | 25 | story 100% / 81% / 69% / 75% |
+| Mixed | 11 | 2 | 10 | 35 | 24 | story 100% / 50% / 77% / 76% |
+
+Level 15 lands 44 minutes after the prologue, where nate's card put it. Past the story (Become One at 20) a level at the
+real pace goes from 4.7 to 11.8 minutes (x2.5): the story's clears were most of the Renown from 5 to 20. In the play
+model the 1 to 20 bands are carried by world bosses (23-31%), contracts, story clears and incidents; from 20 by bosses,
+contracts and incidents about a quarter each (the grinder) or the daily loop and the episode (the casual).
+
+The first 30 minutes (after joining): the first skill rank 7:16 (the prologue's end, the day 1 login's Credits), first
+gear 9:21, first new skill 9:27, first move rank 10:00-12:27, first world boss 14:51-15:01, level 11-12 at 30 minutes.
+
+The hero as lived (typical player, median) against Sim.typical, and what it meets there:
+
+| Level | Hours | Skill rank / super / move | Worn gear | Damage lived / typical | Beat a street robot (lived / typical) | Downed by one | 6-hero world boss |
+|---|---|---|---|---|---|---|---|
+| 5 | 0.5 | 1.5 / 0 / 1 | 2 Rare, rest Common, Uncommon | 0.83 | 0.69 / 0.57 s | 53 / 59 s | 81 / 67 s |
+| 10 | 0.5 | 1.8 / 0 / 1 | 2.4 Rare | 0.79 | 0.52 / 0.41 s | 44 / 52 s | 85 / 67 s |
+| 12 | 2.0 | 2.8 / 0 / 2 | 4 Rare | 0.98 | 0.39 / 0.38 s | 48 / 51 s | 73 / 72 s |
+| 15 | 3.5 | 3.8 / 0 / 2 | 5.2 Rare, 0.8 Epic | 0.99 | 0.31 / 0.30 s | 48 / 52 s | 68 / 67 s |
+| 20 | 5.5 | 4.2 / 1 / 2 | 5.6 Rare, 0.8 Epic | 1.02 | 0.29 / 0.29 s | 47 / 50 s | 66 / 67 s |
+| 25 | 8.0 | 4.2 / 2 / 3 | 4.3 Rare, 2.7 Epic | 0.88 | 0.32 / 0.28 s | 47 / 53 s | 76 / 67 s |
+| 30 | 14.0 | 4.8 / 2 / 4 | 3 Rare, 4.4 Epic | 0.89 | 0.31 / 0.28 s | 47 / 52 s | 75 / 67 s |
+| 35 | 23.0 | 5 / 2 / 4 | 5.3 Epic, 0.4 Legendary | 1.06 | 0.26 / 0.27 s | 48 / 52 s | 63 / 67 s |
+| 38 | 31.5 | 5 / 3 / 4 | 5.2 Epic, 1.1 Legendary | 1.14 | 0.29 / 0.33 s | 48 / 51 s | 75 / 86 s |
+| 40 | 37.5 | 5 / 3 / 4 | 5 Epic, 1.4 Legendary | 0.80 | 0.32 / 0.26 s | 48 / 56 s | 84 / 67 s |
+| 45 | 55.0 | 5 / 3 / 5 | 4.2 Epic, 2.3 Legendary, 0.3 Mythic | 0.82 | 0.31 / 0.26 s | 49 / 56 s | 82 / 67 s |
+| 50 | 74.2 | 5 / 3 / 5 | 3.3 Epic, 2.7 Legendary, 1 Mythic | 0.86 | 0.29 / 0.25 s | 50 / 56 s | 78 / 67 s |
+
+So the curve as lived is flat and fair: from 12 to 50 one street robot falls in 0.26-0.33 s and takes 47-50 s to down
+the hero, a world boss with 6 such heroes runs 63-84 s (pass 20's 67-99 s), and no level jumps the lived damage more
+than x1.24 a level (3 to 5: the third slot and the first ranks; 10 to 12: ranks 2 and 3 and Rare gear, catching up
+with the model). The real pace's kit is 0.69 of the typical at 5, 0.73 at 10, 0.85 at 15, 0.91 at 20 (fewer drops in
+fewer minutes). A hero walking into a harder area early: a level 12 on the coast (floor 20) beats one in 0.60 s and is
+downed in 33 s, a level 20 in the Trench (25) 0.42 s and 39 s, a level 30 in the deep Trench (35) 0.36 s and 41 s.
+Skill points, not Credits, bind from 12 to 38 (0 to 6 on hand); the super is learned at 20 (the median hero has its 2
+points from Act 1's choices); every move training rank is bought within half an hour of its level.
+
+Credits earned / spent on power (ranks, the super, move training) a band, typical: 10-15 8k / 8k, 15-20 7k / 6k, 20-30
+33k / 12k, 30-40 102k / 14k, 40-50 195k / 14k; on hand at 50 about 296k (casual 288k, grinder 284k).
+
+What arrives (ability, gear tier, area floor, story beat) and the longest stretch with none, typical (casual):
+
+| Kind | Longest stretch |
+|---|---|
+| Ability (slots, super, borrow, any class, second loadout, move training) | 30 to 45: 41 h, 20 days (34 h, 67 days) |
+| Gear tier | 40 to 50: 36.5 h, 18 days (29 h, 58 days) |
+| Area floor (city and deep) | 35 to 50: 51 h, 26 days (41.5 h, 83 days) |
+| Story (missions and side quests) | 23 to 50: 67 h, 34 days (53 h, 106 days) |
+| Anything of these | 45 to 50: 19 h, 10 days |
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | Flat Renown lumps that are not on the level curve got the rookie boost (x3 to x3.3 at levels 1 to 3) though their toasts showed the plain number: a level 3 hero's weekly episode step ("Clear 6 incidents") paid 1,980 Renown (levels 3 to 11), the episode's done 4,950 (to 14), a lore page 495 (to 6), a collection set 4,950 (to 14), past nate's first-30 pace and Act 1's gates | Paid as is (EconomyService.addRenown exact) in PassService (episode steps and done), LoreService (pages, sets, the whole lot), CollectService (sets) and PlotService (the weekly plot): 600 (to 7), 1,500 (to 10), 150 (to 4), 1,500 (to 10). Level-scaled pay (incidents, contracts, missions, the daily quests, bosses, events) keeps the boost. EconomySim's full model pays the episode the same way (a casual's band 1-5 was 48% episode, now 22%) | #1 |
+| 2 | Level 20 opens the super, the biggest power of all, and no POWERS line named it: GuidePlan.powerAt counted the skill slots and move training only, so 20's line was move training 3's, held until its 4,000 Credits (about half an hour on) | powerAt counts Abilities.superLevel as a slot: "powerSlot" at once, "powerBoth" once move training 3 can be paid; a jump past 20 names it once | #2 |
+
+Also corrected: Progress's header (levels 1 to 40 about 70,500 Renown, 1 to 50 about 158,100; it said 68,400 and
+156,000 from before nate's card) and Economy's note on 68,400. No number changed.
+
+Older tests changed on purpose: none.
+
+Checked and kept: nate's levels 10 to 15 card (level 15 at 44 minutes after the prologue at the real pace, 3.5 hours
+in the play model; the first 30 minutes unchanged); Pass xpPerTier 2000; the robot curve against the lived hero (above:
+flat from 12 to 50); the zone floors (a hero walking in early is never downed in seconds); move training's prices
+against income (each rank within half an hour of its level); the super's points at 20; the rookie boost on level-scaled
+pay; Legacy (pass 30: ranks restart with no Credits back, about 25,600 Credits of ranks and the super, while a level 50
+holds about 296k); Renown at the cap (thrown away, pass 30's note); EconomySim's own spending model (it treats learning
+slots 3 and 4 and the super as free and shifts the super's prices a rank, the same 9 points and 3,600 Credits in all:
+the M9 sinks check reads it; the curve sim spends at AbilityRules.rankCost's real prices).
+
+NATE TO TUNE:
+- (a) The weekly episode, lore pages and collection sets pay flat Renown at every level: unboosted an episode step is
+  still about 4 levels at level 3, a fifth of a level at 30 and a fifteenth at 45; for a half-hour-a-day player the
+  episode and dailies are 40-50% of its Renown from 10 on. Paying them as "contracts' worth" at the hero's level, as the
+  daily quests do (DailyRules.contractPay), would make them the same share at every level (PassHud shows the numbers:
+  Lane B).
+- (b) The 30s are the long band: 141 minutes of play a level against 51 in the 20s (the 12% step growth runs to 40
+  while pay grows 2-3% a level; lateGrowth 1.03 from 40 makes the 40s 219). Starting lateGrowth at 35 would shorten
+  30 to 40 by several hours (it reshapes the curve and the M9 and level cap tests' hours).
+- (c) The story's end at 20: the real pace's minutes a level go 4.7 > 11.8 (x2.5) right after Become One, and story or
+  side quest content ends at 23 (27 levels, 67 hours, day 34 typical; day 106 casual). Content, not a number.
+- (d) The robot and world boss curve's 40 point (Boss.hp.curve 3.506) is fitted to the balance sim's hero, which wears 7
+  Legendary +6 pieces and holds rank 5 exactly at 40; the lived hero at 40 wears 5 Epic and 1.4 Legendary (0.80 of the
+  model, 1.14 at 38): a street robot 0.29 > 0.32 s, a world boss 75 > 84 s from 38 to 40. Following the lived hero
+  would be about 2.85 at 40, 3.3 at 45 and 4.0 at 50 (robots and world bosses about 15-20% less health from 40); the
+  felt step is small, so kept.
+- (e) Credits pile up from 30: a power-first player earns 102k in the 30s and 195k in the 40s against 14k a band on
+  power, 296k on hand at 50; what is left to buy is the HQ (94k), other mobility picks (28k each), styles and retunes.
+- (f) Ability unlocks stop at 30 until 45 (41 hours), gear tiers at 40, area floors at 35 (content calls).
+
+For Lane B: (a) GuideClient could pass the hero's free Skill Points to GuidePlan.powerAt so the super's POWERS line
+waits for its 2 points as move training's waits for its Credits (the median hero has them at 20; one who spent every
+point is told "Tap POWERS" with none); (b) the episode, lore page, collection set and plot toasts now show what lands
+at every level (before, levels 1 to 6 got up to 3.3x their number): check them (4100-4103); (c) if nate takes NATE TO
+TUNE (a), PassHud's step and done numbers would read from the level.
+
+For Lane C: none in their areas.

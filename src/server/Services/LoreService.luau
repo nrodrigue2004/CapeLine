@@ -78,7 +78,8 @@ function LoreService.give(player: Player, bit: number)
 		return
 	end
 	LorePlan.mark(profile.lore, bit)
-	EconomyService.addRenown(player, r.renown)
+	-- (polish pass 43) a page's flat Renown as is: boosted, a level 3's first page was 495 (levels 3 to 6), its toast 150
+	EconomyService.addRenown(player, r.renown, true)
 	local title: string? = nil
 	if r.district then
 		local i = LorePlan.districtIndex(L, r.district)
