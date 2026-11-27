@@ -167,6 +167,8 @@ export type Enemy = {
 	dmgMult: number?, -- the opening's drones: 0 never attacks back, 0.35 a weak one
 	hitLife: number?, -- the opening's drones: any hit takes this share of its health (2 hits, 4 hits)
 	tag: number?, -- the incident, contract site or event that spawned it
+	-- (polish pass 44) one of the open Deep's sea robots, kept near swimming heroes (EnemySim.populate's `opts`)
+	ambient: boolean?,
 	-- the prologue (nate's playtest 2026-11-18: kid-proof, nothing from the live world): a solo robot belongs to
 	-- one hero's story scene; it targets only heroes with the same solo key, and ordinary robots never target
 	-- a solo hero (EnemySim.step hands each robot only the heroes it may see). A phased mission robot's key is its
@@ -2086,8 +2088,12 @@ local function thinkFlyer(
 	-- a fair flyer (the Crane Trooper, 2026-11-21): staggered by a hit, it sinks to the ground and hangs there
 	if fair and (e :: any).staggerUntil and (e :: any).staggerUntil > now then
 		e.state = EnemySim.ATTACK
-		local floorY = sim.heightAt(e.x, e.z, e.y)
-		e.y = math.max(floorY + 2.5, e.y - 40 * dt)
+		if not cfg.sea then
+			-- (polish pass 44) a sea robot (the Diver) stalls where it is: sinking to the seabed took it 20 to 200 studs
+			-- under a hero swimming at mid depth, out of a melee hero's reach
+			local floorY = sim.heightAt(e.x, e.z, e.y)
+			e.y = math.max(floorY + 2.5, e.y - 40 * dt)
+		end
 		e.vx, e.vy, e.vz = 0, 0, 0
 		return
 	end
@@ -4418,8 +4424,17 @@ end
 -- Stand-in for the incident spawner (M6): keep `count` robots within `radius` of every hero, spawning them
 -- out of sight at `minDistance` or more from the mix, and clear robots nobody has been near for 30 s.
 -- kind forces one type (Dev and tests).
-function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string?)
-	local cfg = sim.config.Enemies.nearHero
+-- (polish pass 44) opts: the open Deep's sea robots (Config.Deep.ambient, EnemyService): `near` the count, radius,
+-- minDistance and respawn in place of Enemies.nearHero, `level(hero, x, y, z)` the level a robot comes at (the area's
+-- zone level; 1 without it), `spawned(e)` told of each robot it makes, and those robots are `ambient`: the sweep
+-- clears only them, never another service's untagged robots
+export type PopulateOpts = {
+	near: { count: number, radius: number, minDistance: number, respawn: number }?,
+	level: ((h: Hero, x: number, y: number, z: number) -> number)?,
+	spawned: ((e: Enemy) -> ())?,
+}
+function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string?, opts: PopulateOpts?)
+	local cfg = (opts and opts.near) or sim.config.Enemies.nearHero
 	for _, h in heroes do
 		if h.alive then
 			local meta = sim.heroMeta[h.id]
@@ -4443,9 +4458,22 @@ function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string
 				local ang = sim.rngNext() * math.pi * 2
 				local r = cfg.minDistance + sim.rngNext() * (cfg.radius - cfg.minDistance)
 				local x, y, z = spotFor(sim, ecfg, h.x + math.cos(ang) * r, h.z + math.sin(ang) * r, h.y)
-				local first = if x and y and z then EnemySim.spawn(sim, enemyKind, x, y, z, 1) else nil
+				local level = if opts and opts.level and x and y and z then opts.level(h, x, y, z) else 1
+				local first = if x and y and z then EnemySim.spawn(sim, enemyKind, x, y, z, level) else nil
 				if first then
-					EnemySim.company(sim, first)
+					local more = EnemySim.company(sim, first)
+					if opts then
+						first.ambient = true
+						for _, o in more do
+							o.ambient = true
+						end
+						if opts.spawned then
+							opts.spawned(first)
+							for _, o in more do
+								opts.spawned(o)
+							end
+						end
+					end
 					meta.nextSpawn = now + cfg.respawn / cfg.count
 				else
 					meta.nextSpawn = now + 0.5
@@ -4476,7 +4504,7 @@ function EnemySim.populate(sim: Sim, heroes: { Hero }, now: number, kind: string
 	end
 	for i = #sim.enemies, 1, -1 do
 		local e = sim.enemies[i]
-		if e.tag == nil and now - e.lastHeroNear > 30 then -- tagged robots belong to an incident
+		if e.tag == nil and (opts == nil or e.ambient) and now - e.lastHeroNear > 30 then -- tagged robots belong to an incident
 			table.insert(sim.events, { k = "despawn", e = e.id })
 			removeAt(sim, i)
 		end

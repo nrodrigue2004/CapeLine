@@ -42,6 +42,8 @@ EnemyService.Unmasked = Signal.new() -- (enemyKind, heroId?) a famous fake's fac
 -- The M1 stand-in spawner is off since M6: incidents, contracts, events and the boss bring the robots.
 -- DevService can turn it back on for load tests.
 EnemyService.populate = false
+-- (polish pass 44) the live world boss arenas ({ x, z, r }) the open Deep's sea robots stay out of (BossService sets it)
+EnemyService.bossArenas = nil :: (() -> { { x: number, z: number, r: number } })?
 
 -- Hit targets that are not robots (incident props, the world boss's body, weak points and objectives).
 -- Combat sees them as candidates; damage goes to their hit function. Ids start at TARGET_BASE.
@@ -903,6 +905,19 @@ end
 -- Mission pockets (y 3,000) answer their own heights (MissionService sets this)
 local pocketHeight: ((number, number, number) -> number?)? = nil
 local POCKET_Y = Config.Story.pockets.y - 100
+-- (polish pass 44) the open Deep's sea robots (Config.Deep.ambient): each at its spot's zone level for the hero it came for
+local SEA = Config.Deep.ambient
+local seaList: { any } = {}
+local seaOpts: EnemySim.PopulateOpts = {
+	near = SEA,
+	level = function(h, x, y, z)
+		local hero = HeroService.byId(h.id)
+		return DeepLayout.zoneLevel(Config, x, y, z, if hero then hero.level else 1)
+	end,
+	spawned = function(e)
+		keyOf[e.id] = nil -- an open-world robot (a reused id kept its last owner's solo key)
+	end,
+}
 local WATER_Y = Config.World.coast.waterY
 -- Stealth (2026-11-21, StealthService): a noise robots hear (EnemySim.noise), how noticed a hero is (the meter),
 -- the darkness every sight cone shortens by, and the heights and ceilings the shade test reads
@@ -1123,6 +1138,19 @@ function EnemyService.init(heightAt: (number, number) -> number)
 					end
 				end
 				EnemySim.populate(sim, city, os.clock())
+			elseif SEA.on then
+				-- (polish pass 44) the open Deep's sea robots round heroes under the water (Config.Deep.ambient); the sweep
+				-- runs with nobody wet too, so the robots it made go 30 s after the last hero swam off
+				table.clear(seaList)
+				local arenas = EnemyService.bossArenas and EnemyService.bossArenas() or nil
+				for _, h in heroes do
+					local hero = h.alive and h.id > 0 and HeroService.byId(h.id)
+					local away = h.scene ~= nil or h.solo ~= nil or h.y >= POCKET_Y
+					if hero and DeepLayout.ambientFor(Config, h.x, h.y, h.z, away, arenas) then
+						table.insert(seaList, h)
+					end
+				end
+				EnemySim.populate(sim, seaList, os.clock(), nil, seaOpts)
 			end
 			events = handleEvents()
 		end

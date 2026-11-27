@@ -24032,7 +24032,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- areas by side and height, replays from the command table, a Reset inside stays inside, an honest training meter, the
 -- boss sim's slam as a boss's big hit, the Trophy Wall shows what was earned); ONLY="Polish pass 40" (HQ_REPORT=1
 -- prints the tables)
-(require :: any)("./polish_pass40_test")({ test = test, check = check, Config = Config, world = world })
+(require :: any)("./polish_pass40_test")({ test = test, check = check, Config = Config, world = world });
+-- the forty-fourth polish pass (2026-11-27): the underwater areas as a player lives them after the balance passes (the
+-- open Deep's sea robots back, the Diver fair to melee, swim speed buffs, the Leviathan out of reach both ways, the
+-- water breaks Quakeheel's fall, Earth's silt once every 8 s, the cache level rule); ONLY="Polish pass 44"
+-- (DEEP_REPORT=1 prints the tables)
+(require :: any)("./polish_pass44_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

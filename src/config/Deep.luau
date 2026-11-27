@@ -50,6 +50,10 @@ return {
 		cooldown = 900,
 		seed = 77, -- pay: Economy.earn.deepCache; gear: Loot.sources.deepCache
 		markRange = 250, -- the client shows cache markers this close
+		-- (polish pass 44) a cache pays at most this many levels over the hero (DeepLayout.cacheLevel): a cache is no
+		-- fight, and a level 1 hero who swam to the Trench took level 35 pay (280 Credits a cache, a level 1 incident
+		-- 22). Its gear roll already follows the hero's level (GearMath.dropLevel). NATE TO TUNE
+		over = 6,
 	},
 	-- commuters trapped in air pockets in the Sunken Line: swim one out to the quay
 	rescues = {
@@ -69,6 +73,13 @@ return {
 	zoneFloor = { basin = 3, line = 6, shelf = 12, sea = 10, trench = 25, trenchDeep = 35 },
 	-- underwater robots spawn only around heroes who are underwater (EnemySim.populate); weights
 	mix = { Diver = 5, Anchor = 2, TorpedoSentry = 1.5 },
+	-- (polish pass 44) the open Deep's sea robots: M6 turned the ambient spawner (EnemyService.populate) off when
+	-- incidents took over the streets, and nothing else ever spawned in the open water, so outside the side quests'
+	-- chains the Deep had no robots at all (caches and commuters never contested). EnemyService keeps `count` sea robots
+	-- from `mix` within `radius` of every hero under the water (not in a story scene, a private run, a pocket or a live
+	-- world boss's arena), each `minDistance` or more off, one every `respawn` / count s, at the area's zone level
+	-- (DeepLayout.zoneLevel). on = false turns it off. NATE TO TUNE
+	ambient = { on = true, count = 3, radius = 150, minDistance = 70, respawn = 12, bossPad = 60 },
 	-- element reactions in water (a hero casting while underwater)
 	reactions = {
 		stormJump = 1.5, -- Storm chains jump 50% farther
@@ -76,6 +87,9 @@ return {
 		fireKnock = 8,
 		frostPlatform = { size = 16, life = 8 }, -- Frost freezes a floating ice platform at the surface
 		earthHide = 2, -- Earth stirs a silt cloud: robots lose the hero this long
+		-- (polish pass 44) at most one silt cloud every this many seconds (DeepLayout.siltReady): every skill stirred one,
+		-- so robots lost an Earth hero under the water 61-70% of a fight at levels 15-40 (25% now). NATE TO TUNE
+		earthEvery = 8,
 		tideDamage = 1.25, -- Tide: every ability is stronger and faster
 		tideCooldown = 0.8,
 	},

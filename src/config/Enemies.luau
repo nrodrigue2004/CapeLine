@@ -253,12 +253,18 @@ return {
 		hover = { min = 4, max = 14 }, -- above the seabed
 		aggro = 70,
 		attackRange = 40,
-		orbit = { min = 16, max = 28 },
+		-- (polish pass 44) nate's Crane Trooper call (2026-11-21: flyers "way too hard to catch" for melee) for its sea
+		-- twin: it kept the old flyer's 16-28 orbit and its flee at 20%, so a hero swimming straight at it was never within
+		-- 9 studs in 30 s (the Crane Trooper 20 s). Now its orbit is 10-18, it never flees, and `fair` as the Trooper's:
+		-- after each burst it swims in beside the hero to reload, and a hit stalls it where it is (in the water it does
+		-- not sink to the seabed). NATE TO TUNE
+		orbit = { min = 10, max = 18 },
+		fair = { settle = 1.8, settleRange = 5, stagger = 1.0, staggerEvery = 2.5, strafe = 5 },
 		burst = { shots = 2, gap = 0.3, every = 2.2 },
 		coeff = 0.55,
 		shotSpeed = 70, -- a harpoon dart, slower in water
 		shotRadius = 3,
-		fleeBelow = 0.2,
+		fleeBelow = 0,
 		fleeTime = 1.5,
 		radius = 2.5,
 		body = {

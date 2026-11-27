@@ -233,6 +233,49 @@ function DeepLayout.zoneLevel(Config: any, x: number, y: number, z: number, hero
 	return math.clamp(math.max(math.floor(heroLevel), floor), 1, Config.Stats.levelCap)
 end
 
+-- (polish pass 44) Does a hero at (x, y, z) keep the open Deep's sea robots round it (Config.Deep.ambient)? Under the
+-- water and in no story scene, private run or pocket (`away`), and not within a live world boss's arena (`arenas`:
+-- { x, z, r } rows, padded by ambient.bossPad: the Leviathan Engine's fight over the Trench stays the boss's own)
+function DeepLayout.ambientFor(
+	Config: any,
+	x: number,
+	y: number,
+	z: number,
+	away: boolean,
+	arenas: { { x: number, z: number, r: number } }?
+): boolean
+	local A = Config.Deep.ambient
+	if not A or not A.on or away or not DeepLayout.underwater(Config, x, y, z) then
+		return false
+	end
+	if arenas then
+		for _, a in arenas do
+			local r = a.r + (A.bossPad or 0)
+			if (x - a.x) ^ 2 + (z - a.z) ^ 2 <= r * r then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- (polish pass 44) Earth's silt cloud under the water (Config.Deep.reactions.earthHide): stirred again only
+-- reactions.earthEvery s after the last one (`lastAt`, nil for none yet)
+function DeepLayout.siltReady(Config: any, lastAt: number?, now: number): boolean
+	return lastAt == nil or now - lastAt >= (Config.Deep.reactions.earthEvery or 0)
+end
+
+-- (polish pass 44) The level a sunken cache pays a hero of heroLevel: the area's zone level, but at most
+-- Config.Deep.caches.over levels over the hero (a cache is no fight: a level 1 hero swam to the Trench and took level 35
+-- pay, 280 Credits a cache against a level 1 incident's 22). Heroes at or over the area's floor are paid as before.
+function DeepLayout.cacheLevel(Config: any, zoneLevel: number, heroLevel: number): number
+	local over = Config.Deep.caches.over
+	if not over then
+		return zoneLevel
+	end
+	return math.min(zoneLevel, math.max(1, math.floor(heroLevel)) + over)
+end
+
 -- (polish pass 19) The ground under a spot below the water's surface in underwater play space: its area's floor, or
 -- nil (above the surface, or not over the water). The server's ground query only knows the city's parts, not the
 -- Terrain seabed, so a field, leap, throw, placed thing or minion under the water came down at street height, above

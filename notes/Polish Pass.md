@@ -2810,3 +2810,114 @@ Studio checks (Tasks.md "Polish pass 40", 3450-3463): the door and a friend's vi
 after a dummy test (3452) and moves and weapons mid-fight (3453); the Foundry door per side and a flier over the plaza
 (3454, 3455); the Journal's replays from the HQ (3456, 3457); a Reset in your HQ and in a friend's (3458, 3459); the
 meter (3460), the slam (3461) and a Trophy Wall with nothing picked (3462); all of it by touch on a phone (3463).
+
+## Forty-fourth pass (2026-11-27)
+
+Why: the underwater areas (Config.Deep, DeepLayout, UnderwaterService, the sea robots in EnemySim, the Leviathan
+Engine) re-checked as a player lives them, after the balance passes since pass 19 built most of their fixes (13, 14,
+22, 23, 27, 33, 38, 39, 41, 42 moved robot, boss, Downed, gear and pay numbers): moving for every mobility pick and
+travel power, every path's abilities under the water, the sea robots against the retuned street robots, the Leviathan
+after pass 33, caches and Sunken Line rescues, Downed and respawn, PvP, perks and Awakening, the zone floors and the
+speed check. No new feature, no save change (ProfileSchema untouched). New: a small pure sim in
+`tests/polish_pass44_test.luau` (#0; `DEEP_REPORT=1` prints the tables) on the real rules: MoveMath and MoveCheck for
+the swims, pass 27 and 42's 30 s EnemySim walk against balance_sim's typical hero for the robots, EnemySim for the
+Diver's reach and the torpedoes, the paths' rows against the Leviathan's hull, DeepLayout's caches with Progress.earn,
+AbilityRules' cooldowns for Earth's silt, and EnemySim.populate round a swimmer on DeepLayout's areas. Studio checks
+4150-4165.
+
+The biggest find: outside the side quests' underwater chains the open Deep had no robots at all. Decisions (2026-11-16)
+has sea robots spawn round a swimming hero from Config.Deep.mix through EnemySim.populate, but M6 turned that spawner
+off for the streets the same day (incidents took over) and nothing else ever spawned in the open water: caches and
+commuters were never contested, a level 1 swam to the Trench for level 35 pay, and the sea robots' numbers were met
+only in Lane B's chains.
+
+Moving (rank 0; swim speed against the pick's land top, the 600-stud ring, a dive to the Trench floor 240 down at the
+swim's 0.7 vertical share; a +25% speed buff before > after fix 3):
+
+| Pick | Land top | Swim | Share | +25% buff | Ring | Trench dive |
+|---|---|---|---|---|---|---|
+| Flight | 110 | 50 | 46% | 50 > 62 | 12 s | 6.8 s |
+| Super-speed | 110 | 60 | 55% | 60 > 75 | 10 s | 5.7 s |
+| Leaping | 177 | 36 | 20% | 36 > 45 | 17 s | 9.5 s |
+| Acrobat | 110 | 45 | 41% | 45 > 56 | 13 s | 7.6 s |
+| Swing | 120 | 45 | 38% | 45 > 56 | 13 s | 7.6 s |
+
+Every pick at its full 3D swim, buffed (class +10%, speed +25%) or as the Coilfin, through MoveCheck at 10 Hz with
+jittered samples: 0 pull-backs.
+
+One robot against a typical hero (seconds to down it / seconds to beat one; unchanged by this pass):
+
+| Robot | Level 15 | Level 30 | Level 40 |
+|---|---|---|---|
+| Burglar Bot | 49 / 0.34 | 50 / 0.31 | 54 / 0.29 |
+| Brute Bot | 66 / 1.69 | 66 / 1.54 | 72 / 1.44 |
+| Crane Trooper | 48 / 0.23 | 48 / 0.20 | 52 / 0.19 |
+| Sneak Bot | 54 / 0.27 | 55 / 0.25 | 59 / 0.23 |
+| Diver | 55 / 0.29 | 56 / 0.27 | 60 / 0.25 |
+| Anchor | 66 / 2.10 | 66 / 1.91 | 72 / 1.79 |
+| Torpedo Sentry | 72 / 1.01 | 73 / 0.92 | 79 / 0.86 |
+
+The sea robots sit in the street robots' band (the Anchor a Brute Bot with a little more armour, the Torpedo Sentry the
+slowest killer). A torpedo is 5.3%, 5.3% and 4.9% of a typical hero's health at 15, 30 and 40; a Torpedo Sentry 50 studs
+off hit a hero standing still 13 of 14 times, one swimming across its front 6 of 13 at 36 a second, 5 of 13 at 45 and 2
+of 13 at 60 (dodgeable and readable as pass 19 found). The Leviathan's big hits (Surge, Whirlpool, coeff 2.0 on pass
+33's Config.Boss.scale) are 21%, 22% and 21% of a typical hero's health: about 5 hits, as pass 33 set. A squad of 6
+meets pass 20's crowd health (about 80 s for 5 or more heroes); its telegraphs keep pass 33's swim-24 spare; there is no
+cover at sea by design.
+
+| Measure | Before | After |
+|---|---|---|
+| Sea robots round a swimmer after 60 s (the shelf / the Trench's depths) | 0 / 0 | 4 at level 12 / 3 at level 35 |
+| The Diver within 9 studs of a hero standing in the water, of 30 s (swimming at it at 36) | 0.0 s (29.3) | 25.5 s (29.5) |
+| Damaging skills that reach the Leviathan's hull from 61 under it, out of its reach | 21 of 93 (16 of 28 paths) hurt it | 0 |
+| Robots lose an Earth hero under the water (levels 15 / 30 / 40) | 61% / 66% / 70% of a fight | 25% / 22% / 24% |
+| A whole round of the ten caches, level 1 (one level 1 incident: 30 Cr, 9 R) | 1,897 Cr, 134 R | 1,230 Cr, 90 R |
+| The same at level 5 / 15 | 1,897 / 2,016 Cr | 1,460 / 1,782 Cr |
+| The same at level 30 / 40 | 2,604 / 3,080 Cr | unchanged |
+| Magnet Palm's reach for a Sunken Line commuter | 8 studs (the perk did nothing) | 16 |
+
+| # | Found | Fix | Test |
+|---|-------|-----|------|
+| 1 | The open Deep had no robots: the only spawner that knew Config.Deep.mix (EnemySim.populate) has been off since M6, so caches and commuters were never contested and a level 1 swam the Trench alone | `Config.Deep.ambient` (on, count 3 within 150 studs, 70 off, one every 4 s; NATE TO TUNE): EnemyService keeps the open Deep's sea robots round every hero under the water (DeepLayout.ambientFor: not in a story scene, a private run, a pocket, or a live world boss's arena plus 60, which BossService names), each at the area's zone level for the hero it came for (DeepLayout.zoneLevel); EnemySim.populate takes `opts` and its sweep clears only the robots it made (`ambient`), never another service's; the land spawner stays off | #0 #1 |
+| 2 | The Diver kept the old flyer rules nate changed for the Crane Trooper (2026-11-21, "way too hard to catch" for melee): a 16-28 orbit and a flee at 20%, so it was never within 9 studs of a hero standing in the water in 30 s | The Trooper's `fair` (it swims in beside the hero after each burst, a hit stalls it), orbit 10-18, no flee; a staggered sea robot stalls where it is instead of sinking to the seabed (20 to 200 studs under a mid-water swimmer); NATE TO TUNE | #0 #2 |
+| 3 | Under the water the swim speed left out the class's run bonus and every speed buff (Weightless, Feather, the Mystic's +25%, Tide Mirror, Glide Step did nothing there), while MoveGuard's cap already counted them | `MoveMath.swimSpeed`: the pick's swim times the class bonus, the speed buff and the Coilfin's swim buff, then slows and scale (MoveController); an honest buffed swimmer is never pulled back | #0 #3 |
+| 4 | A hero more than the Leviathan's `below` (60) under it was out of its reach (pass 19) but could still hurt it: 21 skills of 16 paths reach its hull's skin from there, a fight with no danger | Its targets take nothing from a hero out of its reach (BossService.linkTargets' hit, only for a boss with `below`); both ways now | #0 #4 |
+| 5 | Quakeheel read the floor (FloorMaterial), which the water does not set: a dive from the surface to the seabed (10 to 240 studs) sent its shockwave at the bottom, one every 2 s diving up and down by the Anchors; Echo Trail's trail was the same guess | Under the water a swim is never a fall (the peak follows the swimmer, so a fall into the sea breaks too); Echo Trail trails a fast swim as a fast flight | #5 |
+| 6 | Earth's silt cloud came with every skill under the water: robots lost an Earth hero 61-70% of a fight at levels 15-40 | At most one every `Deep.reactions.earthEvery` 8 s (DeepLayout.siltReady; NATE TO TUNE): 22-25% | #0 #6 |
+| 7 | A cache is no fight, yet paid the area's level to anyone: a level 1 hero at the Trench's depths took level 35 pay (280 Credits a cache, a level 1 incident 30) | At most `Deep.caches.over` 6 levels over the hero (DeepLayout.cacheLevel; NATE TO TUNE); heroes at 30 and up are paid as before; the gear roll is unchanged (GearMath.dropLevel already holds it to the hero) | #0 #7 |
+| 8 | Magnet Palm ("rescue range doubled", wired for the street's citizens in pass 39) did nothing for a Sunken Line commuter | The commuter's pick-up reach goes through GearMath.rescueReach (8 > 16) | #8 |
+
+Checked and kept: diving, surfacing and the swim's up and down share (0.7) for every pick; Leap near the top leaps out
+and deeper swims up, the dolphin leap (pass 19 and the feel moves); the floor (DeepLayout.floorAt and pass 19's stuck
+rule: 30 under the floor is set back on it); every damaging skill of every path hits, moves the hero or lands in the
+water on or over the floor (pass 19 #20, unchanged: CastPlan and the seabed ground); the water reactions (Storm's
+longer chains, Fire's blinding steam and push, Frost's raft over open sea, Tide x1.25 and faster, the Coilfin, Material
+Skin's water; the other 21 paths have none and work as on land); held beams (pass 19 #13); every reaction on a player
+goes through the PvP status rules (compressed or halved as on land); the Coilfin's swim cap; sea robots stay wet and land
+robots dry; torpedoes pop at the surface; the leash (pass 27) holds sea robots too; caches once per hero per 15 minutes
+(no race between two heroes), a commuter per carrier with the wait split by the divers (pass 21), a Downed carrier keeps
+hold (pass 38); Downed underwater: the crawl, no air meter and no drowning (supers), a mate revives within 8 studs in 3D,
+the 4 s solo count with nobody within 150, the respawn at the nearest visited safehouse and the Leviathan's 87 s swim back
+(pass 38); Awakening and the perks other than fix 5 and 8 work the same under the water; zone floors (basin 3, line 6,
+sea 10, shelf 12, Trench 25, its depths 35) are the Deep's level gates, and the ambient robots now hold them.
+
+NATE TO TUNE: `Deep.ambient` (count 3, radius 150, minDistance 70, respawn 12, bossPad 60); the Diver's `fair` and orbit
+10-18; `Deep.reactions.earthEvery` 8; `Deep.caches.over` 6.
+
+Left for nate (not changed): a cache round is still 40 to 50 times a low-level incident's Credits (a cache's base pay is
+3 times an incident's; pass 34's 2-minute burst behind a 15-minute cooldown), now behind sea robots; the Leaping pick
+swims at 36 (20% of its land top) where the others swim at 38-55% (`mobility.leap.swim`); mobility ranks raise the land
+speeds and never the swim; Tide's x1.25 under the water counts in PvP too (a home-water edge by design); only 5 of 28
+paths have a water reaction (a new reaction per path would be a feature); the Trench's side walls are rock only up to 3
+under the surface and the far sea has no Terrain, so a swimmer can climb out over a wall top and drop to the fall catch
+(Studio 4161).
+
+For Lane B (not changed): the ambient sea robots reach side quest sites on the shelf between steps (the chains' own
+squads count toward the 3, so a fight in progress gets none; unless a giver's talk sets a scene, a Diver can swim up
+while the giver talks: Studio 4152); a hit on the Leviathan from past its reach now does nothing on the server, and the device
+still draws the hit's number and flash ("TOO DEEP" on the boss bar or the hit would say why); the Diver's look reads
+"stalled" only by its stopped jets after a hit (a dazed bubble burst would read better); DeepClient's markers do not show
+the sea robots coming (EnemyRenderer draws them as any robot).
+
+For Lane C: up to 3 more robots round each swimmer (90 a server at most, Enemies.caps.perServer, as before): a phone
+in the Deep draws more robots than before (EnemyRenderer's per preset caps hold); Studio 4165.
