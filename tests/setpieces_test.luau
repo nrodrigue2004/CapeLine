@@ -19,7 +19,7 @@ return function(T: any)
 	-- every group with looks: name -> { places, boxes }
 	local function groups(): { [string]: { places: { any }, boxes: { any } } }
 		local out = {}
-		for _, id in { "gala", "meet" } do
+		for _, id in { "gala", "meet", "paddock", "rink", "fold", "fair" } do
 			local s = SideQuestSets.build(id)
 			out[id] = { places = s.art, boxes = s.boxes }
 		end
@@ -80,14 +80,16 @@ return function(T: any)
 			total += tris
 		end
 		check(
-			looks == 53 and meshes == 158,
-			"53 looks in 158 meshes (the farm truck's 4 road wheels, list-combat 2026-11-20) ("
+			looks == 69 and meshes == 216,
+			"69 looks in 216 meshes (the farm truck's 4 road wheels, list-combat 2026-11-20; the 16 farm field set looks, 2026-11-27) ("
 				.. looks
 				.. ", "
 				.. meshes
 				.. ")"
 		)
-		check(total <= 48000, "the whole set is in budget (" .. total .. " tris)")
+		-- (2026-11-27: 48,000 to 58,000 for the farm field sets' 16 looks, which stand in Farmland, never in sight of
+		-- the squares' sets or the pockets)
+		check(total <= 58000, "the whole set is in budget (" .. total .. " tris)")
 		check(fs.isFile("art/export/SetPieces.fbx"), "the meshes are exported for nate's import")
 		check(fs.isFile("art/preview/setpieces.png"), "and previewed")
 		check(has("src/config/init.luau", '"SetPieceArt"'), "the config index lists it")
