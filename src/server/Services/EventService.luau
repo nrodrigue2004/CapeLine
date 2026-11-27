@@ -1369,6 +1369,8 @@ local function packet(): { any }
 			if ev.side then (if ev.def.defend == "villain" then 2 else 1) else 0,
 			if ev.side then ev.side.hero else 0,
 			if ev.side then ev.side.villain else 0,
+			-- (Lane B, after polish pass 34) 1 when have/need is a one-target event's health percent (EventPlan.shown)
+			if need ~= ev.need then 1 else 0,
 		})
 	end
 	return list

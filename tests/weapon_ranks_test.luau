@@ -73,7 +73,7 @@ return function(T: any)
 	test("WeaponRanks: the POWERS screen has the WEAPON tab and the server ranks from rank 1", function()
 		local ui = fs.readFile("src/client/Ui/LoadoutScreen.luau")
 		check(string.find(ui, '"WeaponTab"', 1, true) ~= nil, "WEAPON tab")
-		check(string.find(ui, "MASTERY %d OPENS IT", 1, true) ~= nil, "Mastery lock text")
+		check(string.find(ui, "MASTERY %d/%d OPENS IT", 1, true) ~= nil, "Mastery lock text")
 		local sv = fs.readFile("src/server/Services/AbilityService.luau")
 		check(
 			string.find(sv, "AbilityRules.weaponRank(hero.ranks, id)", 1, true) ~= nil,

@@ -149,9 +149,10 @@ return {
 		fakeScrapped = { text = "FAKE SCRAPPED! THE CROWD CHEERS!", juice = "revive" },
 		panicSpread = { text = "PANIC IN THE STREETS!", juice = "grenadeBoom" },
 		-- (polish pass 34) a lost incident or event (out of time, the runner or a medic got away, the tram, the train or
-		-- the float reached the end): it only dropped off the tracker before. Drafts for Lane B and nate.
-		incidentLost = { text = "Too late: that one got away", juice = "questRetry" },
-		eventLost = { text = "Time is up: the event is over", juice = "questRetry" },
+		-- the float reached the end): it only dropped off the tracker before. (Lane B 2026-11-26: worded in the beats'
+		-- own shouty comic style, short enough for a phone)
+		incidentLost = { text = "TOO LATE! IT GOT AWAY!", juice = "questRetry" },
+		eventLost = { text = "TIME'S UP! THE EVENT IS OVER!", juice = "questRetry" },
 	},
 	order = {
 		"RobotHeist",

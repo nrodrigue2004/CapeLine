@@ -1208,7 +1208,18 @@ function Hud.init()
 	end)
 	local low = rgb(U.colors.healthLow)
 	local ok = rgb(U.colors.health)
+	-- (Lane B, after polish pass 28) a swap pressed through a wind-up or the 0.25 s swap gap waits: the swap button's
+	-- own charge ring (never a charge there) pulses gold until it goes, so the tap reads as taken
 	RunService.RenderStepped:Connect(FrameProf.wrap("Hud", function()
+		local swapEntry = buttons.Swap
+		if swapEntry then
+			local queued = CombatClient.swapQueued()
+			swapEntry.charge.Enabled = queued
+			if queued then
+				swapEntry.charge.Color = Kit.color.gold
+				swapEntry.charge.Thickness = 3 + 2 * math.abs(math.sin(os.clock() * math.pi * 4))
+			end
+		end
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then

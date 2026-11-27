@@ -5196,7 +5196,8 @@ test(
 				elseif k == "fame" then
 					check((p.source.n or 0) <= #Config.Pvp.fame.ranks, p.name .. " fame")
 				elseif k == "lvl" then
-					check((p.source.n or 0) <= 40, p.name)
+					-- (2026-11-26) up to the level cap (50 since the endgame band): levels 41-49 open late looks
+					check((p.source.n or 0) <= Config.Stats.levelCap, p.name)
 				elseif k == "legacy" then
 					check((p.source.n or 0) <= Config.Hq.legacy.maxRanks, p.name)
 				elseif k == "pack" then

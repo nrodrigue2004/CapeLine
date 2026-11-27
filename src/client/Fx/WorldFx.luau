@@ -1551,6 +1551,26 @@ local function hearsFight(ev: { [string]: any }): boolean
 	return BossRange.hudNear(Config, s, p and p.X, p and p.Z, listed, true) == "bar"
 end
 
+-- (Lane B, after polish pass 33) the end banners (BOSS DEFEATED!, IT GOT AWAY!) where the bar showed: the fight's
+-- list or its range, read as a live fight (its packet may already say it is over when the event lands)
+local function nearEnd(ev: { [string]: any }): boolean
+	local s = WorldClient.boss
+	if ev.story or (s and s.mission) then
+		return true
+	end
+	if not s then
+		return false
+	end
+	if (WorldClient.mine and WorldClient.mine.tier or "") ~= "" then
+		return true
+	end
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local p = root and root.Position
+	local live = { state = 3, num = s.num, x = s.x, z = s.z }
+	return BossRange.hudNear(Config, live, p and p.X, p and p.Z, false, true) == "bar"
+end
+
 local function bigMoment(ev: { [string]: any })
 	local s = shown
 	local style = State.hero.fxStyle
@@ -1633,7 +1653,10 @@ local function bigMoment(ev: { [string]: any })
 				)
 			end)
 		end
-		CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(255, 200, 60), style)
+		-- (Lane B, after polish pass 33) the banner only where the fight's bar shows, like its other calls
+		if nearEnd(ev) then
+			CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(255, 200, 60), style)
+		end
 		-- it collapses first (BossAnim's defeat clip), then sinks away
 		local hold = 0
 		local row: any = { sh = s, cf = s.model:GetPivot() }
@@ -1710,7 +1733,9 @@ local function bigMoment(ev: { [string]: any })
 		CombatFx.nova(at + Vector3.new(0, 2, 0), 10, style, glow, false)
 		FxLib.emit("spark", glow, at + Vector3.new(0, 4, 0), 10, Vector3.new(0, 1, 0))
 	elseif ev.k == "retreat" then
-		CombatFx.banner("IT GOT AWAY!", Color3.fromRGB(200, 200, 210), style)
+		if nearEnd(ev) then -- (Lane B, after polish pass 33) only where the fight's bar showed
+			CombatFx.banner("IT GOT AWAY!", Color3.fromRGB(200, 200, 210), style)
+		end
 		task.delay(5, function()
 			if shown and shown.state == 5 then
 				remove()

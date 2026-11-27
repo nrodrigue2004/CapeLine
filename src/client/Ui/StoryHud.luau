@@ -1095,7 +1095,7 @@ local function frame()
 				else string.format(
 					"%sMISSION %d: %s",
 					if m.heroic then Config.Heroic.story.tag .. " " else "", -- Heroic replays (2026-11-22)
-					m.num,
+					StoryPlan.missionIndex(Config, m.num), -- (Lane B, after pass 29) the act's own count
 					string.upper(missionName(m.num))
 				),
 			m.step or 1,
@@ -1160,11 +1160,12 @@ local function frame()
 		nextPanel.Visible = true
 		local m = S.missions[num]
 		if Kit.compact() and not open then
-			nextTitle.Text = string.format(NM.pillLevel, num, m.minLevel)
+			-- (Lane B, after polish pass 29) the act's own count, as the Journal: Act 3's first mission is 1, not 13
+			nextTitle.Text = string.format(NM.pillLevel, StoryPlan.missionIndex(Config, num), m.minLevel)
 		else
 			nextTitle.Text = string.format(
 				if Kit.compact() then NM.pillTitle else NM.title,
-				num,
+				StoryPlan.missionIndex(Config, num),
 				string.upper(missionName(num))
 			)
 		end

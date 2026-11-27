@@ -66,6 +66,8 @@ local function roll(profile: any, player: Player?): (any?, number)
 			EconomyService.addDust(player, dust)
 			BadgeService.book(player) -- a pass title or trim claimed now shows in the title list
 			Analytics.event(player, "pass_claim", #settled, { "settle", "season" })
+			-- (Lane B, after polish pass 30) say so: the rewards land with no tap, so a toast names what came in
+			Net.fire("Toast", player, { id = "passSettled", n = #settled, credits = credits, dust = dust })
 		else
 			profile.currency.credits += credits
 			profile.currency.dust += dust

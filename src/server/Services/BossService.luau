@@ -852,6 +852,8 @@ local function statePacket(now: number): { [string]: any }
 		alt = if s.alt ~= 0 then s.alt else nil,
 		low = if s.isLow then true else nil,
 		exposed = if s.exposed then true else nil,
+		-- (Lane B, after polish pass 33) enraged (nobody came close): the bar says so to a hero who arrives late
+		enraged = if s.enraged then true else nil,
 		-- Doctor Drizzle: his umbrella is open over the cockpit (hits there plink)
 		brolly = if BossSim.umbrellaUp(s) then true else nil,
 		lifts = BossService.liftList(s),

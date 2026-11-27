@@ -1086,6 +1086,26 @@ function Toasts.show(data: { [string]: any })
 			string.format("Episode step done: %s  +%s Renown", data.text or "?", Kit.comma(data.renown or 0)),
 			Kit.color.gold
 		)
+	elseif id == "passSettled" then
+		-- (Lane B, after polish pass 30) a Hero Pass season ended: every tier you reached and left unclaimed was
+		-- claimed for you (PassRules.settle)
+		local parts = {}
+		if (data.credits or 0) > 0 then
+			table.insert(parts, "+" .. Kit.comma(data.credits) .. " Credits")
+		end
+		if (data.dust or 0) > 0 then
+			table.insert(parts, "+" .. Kit.comma(data.dust) .. " Dust")
+		end
+		push(
+			string.format(
+				"The Hero Pass season ended: %d unclaimed reward%s claimed for you%s",
+				data.n or 0,
+				if (data.n or 0) == 1 then "" else "s",
+				if #parts > 0 then " (" .. table.concat(parts, ", ") .. ")" else ""
+			),
+			Kit.color.gold,
+			true
+		)
 	elseif id == "episodeDone" then
 		push(
 			string.format(

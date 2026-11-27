@@ -4140,6 +4140,92 @@ def wade():
     return s.im, p.im
 
 
+def rocco():
+    """Rocco the stall cook (The Night Market, 2026-11-26): a white cook's jacket with a double row of red
+    buttons, an orange neckerchief, a grease-spotted striped apron with a ladle in the pocket, a string of paper
+    lanterns stitched across the back, black checked cook's trousers and black clogs."""
+    s, p = T(), T()
+    white, red, orange = (240, 238, 232), (200, 50, 40), (240, 140, 50)
+    top(s, white)
+    rng = random.Random(168)
+    fx, fy, _, _ = front()
+    s.d.polygon([(fx + 44, fy), (fx + 84, fy), (fx + 64, fy + 18)], fill=orange, outline=DARK)  # the neckerchief
+    for row in range(4):  # the double row of buttons
+        for x in (fx + 50, fx + 74):
+            cy = fy + 26 + row * 14
+            s.d.ellipse([x - 4, cy - 4, x + 4, cy + 4], fill=red, outline=DARK)
+    s.d.rectangle([fx + 20, fy + 64, fx + 108, fy + 100], fill=(90, 90, 100))  # the striped apron
+    for x in range(fx + 20, fx + 108, 8):
+        s.d.line([(x, fy + 64), (x, fy + 100)], fill=(240, 238, 232), width=2)
+    for _ in range(12):  # grease spots
+        x, y = fx + 22 + rng.randrange(84), fy + 66 + rng.randrange(32)
+        s.d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(150, 120, 70))
+    s.d.rectangle([fx + 84, fy + 70, fx + 104, fy + 86], fill=(70, 70, 80), outline=DARK)  # the pocket
+    s.d.line([(fx + 94, fy + 50), (fx + 94, fy + 80)], fill=(190, 190, 196), width=3)  # the ladle
+    s.d.ellipse([fx + 88, fy + 44, fx + 100, fy + 54], fill=(190, 190, 196), outline=DARK)
+    bx, by, _, _ = back()
+    s.d.arc([bx + 8, by + 10, bx + 120, by + 50], 20, 160, fill=(40, 40, 44), width=2)  # the lantern string
+    for k, x in enumerate(range(bx + 20, bx + 116, 20)):
+        y = by + 30 + int(10 * math.sin((x - bx) / 120 * math.pi))
+        c = (red, orange, (250, 210, 70))[k % 3]
+        s.d.ellipse([x - 7, y, x + 7, y + 18], fill=c, outline=DARK)
+        s.d.rectangle([x - 4, y - 2, x + 4, y + 1], fill=(40, 40, 44))
+
+    def checks(d):  # the black and white checked trousers
+        for y in range(0, H, 8):
+            for x in range(0, W, 8):
+                if (x // 8 + y // 8) % 2 == 0:
+                    d.rectangle([x, y, x + 7, y + 7], fill=(230, 230, 230, 255))
+
+    legs(p, (30, 30, 34), HAND - 8)
+    overlay(p, sheet(checks), 0.5)
+    shoes(p, (24, 24, 28), HAND - 8)
+    return s.im, p.im
+
+
+def frank():
+    """Franchise Frank (The Night Market's finale, 2026-11-26): a mustard-yellow suit jacket with red ketchup
+    drips spilled from the collar, gold lapels, a red tie, a giant gold burger crest on the chest, a flashing red
+    OPEN sign on the back, red trousers and gold shoes."""
+    s, p = T(), T()
+    mustard, red, gold = (230, 190, 50), (200, 40, 40), (240, 200, 70)
+    top(s, mustard)
+    fx, fy, _, _ = front()
+    for x0, x1 in ((fx + 34, fx + 58), (fx + 94, fx + 70)):  # the lapels
+        s.d.polygon([(x0, fy), (x1, fy), (x1, fy + 50)], fill=(205, 165, 40), outline=DARK)
+    bx, by, _, _ = back()
+    for ox, oy in ((fx, fy), (bx, by)):  # ketchup drips spilled from the collar, front and back
+        for x in range(ox + 4, ox + 124, 10):
+            n = 6 + ((x - ox) * 7) % 13
+            s.d.rectangle([x, oy, x + 5, oy + n], fill=red)
+            s.d.ellipse([x - 1, oy + n - 3, x + 6, oy + n + 4], fill=red)
+    s.d.polygon([(fx + 58, fy + 4), (fx + 70, fy + 4), (fx + 68, fy + 40), (fx + 64, fy + 46), (fx + 60, fy + 40)], fill=red, outline=DARK)
+    cx, cy = fx + 64, fy + 70  # the burger crest
+    s.d.chord([cx - 22, cy - 22, cx + 22, cy + 6], 180, 360, fill=gold, outline=DARK)  # the bun top
+    s.d.rectangle([cx - 22, cy - 8, cx + 22, cy - 2], fill=(110, 60, 30), outline=DARK)  # the patty
+    s.d.rectangle([cx - 24, cy - 2, cx + 24, cy + 2], fill=(90, 190, 70))  # the lettuce
+    s.d.rounded_rectangle([cx - 22, cy + 2, cx + 22, cy + 12], radius=4, fill=gold, outline=DARK)  # the bun base
+    for k in range(5):
+        s.d.ellipse([cx - 14 + k * 7, cy - 16, cx - 12 + k * 7, cy - 14], fill=(250, 240, 220))
+    s.d.rounded_rectangle([bx + 18, by + 30, bx + 110, by + 70], radius=8, fill=(30, 20, 20), outline=red, width=3)
+    for k, x in enumerate((bx + 30, bx + 52, bx + 74, bx + 94)):  # the OPEN sign's letters as neon strokes
+        y0, y1 = by + 40, by + 60
+        if k == 0:
+            s.d.ellipse([x - 6, y0, x + 6, y1], outline=red, width=3)
+        elif k == 1:
+            s.d.line([(x - 5, y1), (x - 5, y0)], fill=red, width=3)
+            s.d.arc([x - 5, y0, x + 7, y0 + 11], 270, 90, fill=red, width=3)
+        elif k == 2:
+            s.d.line([(x - 5, y0), (x - 5, y1)], fill=red, width=3)
+            for y in (y0, (y0 + y1) // 2, y1):
+                s.d.line([(x - 5, y), (x + 5, y)], fill=red, width=3)
+        else:
+            s.d.line([(x - 6, y1), (x - 6, y0), (x + 6, y1), (x + 6, y0)], fill=red, width=3)
+    legs(p, red, HAND - 8)
+    shoes(p, gold, HAND - 8)
+    return s.im, p.im
+
+
 PEOPLE = {
     "Gus": gus, "Benny": benny, "Scoops": scoops, "Dot": dot, "Nell": nell, "Pearl": pearl, "Brick": brick,
     "Vanta": vanta, "Nora": nora, "Okafor": okafor, "Ruth": ruth, "Moth": moth, "Tess": tess, "Kiko": kiko,
@@ -4231,6 +4317,8 @@ PEOPLE = {
     "Otto": otto, "Marionette": marionette,
     # The Surf Contest (Coast district chain, 2026-11-26): the surf coach and Wipeout Wade
     "Lani": lani, "Wade": wade,
+    # The Night Market (Docks district chain, 2026-11-26): the stall cook and Franchise Frank
+    "Rocco": rocco, "Frank": frank,
     # the famous fakes (finale villains too: Config.SideQuests.finale.enemies)
     "Radiant": radiant, "Bulwark": bulwark, "Skylance": skylance,
     # Act 3 (missions lane, 2026-11-23): the gatekeepers' Mk II suits and Crane's body of stolen powers
@@ -4350,6 +4438,7 @@ PREVIEW = {
     "Ramon": (K[4], (30, 25, 25), "Hero"), "Confetti": (K[1], (120, 80, 220), "Sharp"),
     "Otto": (K[2], (235, 235, 235), "Hero"), "Marionette": (K[2], (25, 20, 25), "Sharp"),
     "Lani": (K[4], (25, 20, 20), "Hero"), "Wade": (K[3], (240, 200, 80), "Sharp"),
+    "Rocco": (K[3], (30, 25, 20), "Hero"), "Frank": (K[2], (110, 70, 40), "Sharp"),
 }
 CRACKED = ("Vesper", "Radiant", "Bulwark", "Skylance")  # the famous fakes: their unmasked faces too
 FAKES = ["Radiant", "Bulwark", "Skylance"]
@@ -4364,7 +4453,7 @@ _rest = [n for n in PEOPLE if n not in FAKES and n not in ONE_SIDE and n not in 
 DISTRICT3 = ["Marisol", "Harbourmaster", "Des", "Architect", "Milo", "Primrose"]  # 2026-11-23 district chains
 DISTRICT4 = ["Bree", "Beachcomber", "Odessa", "Thrapp", "Rico", "Conductor"]  # the Coast's second chain (2026-11-23): page 12
 DISTRICT5 = ["Hollis", "Surveyor", "Juno", "SalvageKing", "Priya", "Crasher", "Ludo", "Fogmaker", "Fenn", "Confectioner"]  # the Old Quarry's second chain (2026-11-23): page 13
-DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade"]  # Radio Hill's second chain (2026-11-23): page 14
+DISTRICT6 = ["Kofi", "Static", "Bea", "KennelKing", "Mags", "GullKing", "Clem", "Saucerman", "Rory", "FossilQueen", "Coralie", "Angler", "Odile", "Forger", "Hattie", "Postmaster", "Dex", "Firebug", "Suki", "SkyBaron", "Tali", "Goldtooth", "Hank", "Oriel", "Wes", "HollowGhost", "Ozzie", "Facet", "Ana", "Barnacle", "Benji", "Critic", "Kai", "Gritt", "Abe", "Buzz", "Theo", "Dazzle", "Luna", "Meteor", "Jojo", "Volume", "Isla", "Dredge", "Remy", "Undertow", "Peggy", "Husk", "Ramon", "Confetti", "Otto", "Marionette", "Lani", "Wade", "Rocco", "Frank"]  # Radio Hill's second chain (2026-11-23): page 14
 _rest = [n for n in _rest if n not in DISTRICT3 and n not in DISTRICT4 and n not in DISTRICT5 and n not in DISTRICT6]
 PAGES = [_rest[i:i + 8] for i in range(0, len(_rest), 8)] + [FAKES] + [ONE_SIDE[:8], ONE_SIDE[8:]] + [ACT3] + [DISTRICT2] + [
     DISTRICT3] + [DISTRICT4] + [DISTRICT5] + [DISTRICT6]

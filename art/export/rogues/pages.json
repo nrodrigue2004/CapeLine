@@ -8953,6 +8953,120 @@
     "title": "The Sore Loser"
   },
   {
+    "bit": 135,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        160,
+        60
+      ],
+      "height": 8.5,
+      "helmet": true,
+      "metal": [
+        110,
+        100,
+        80
+      ],
+      "suit": [
+        90,
+        80,
+        60
+      ],
+      "trim": [
+        200,
+        150,
+        60
+      ]
+    },
+    "colors": [
+      [
+        230,
+        190,
+        50
+      ],
+      [
+        200,
+        40,
+        40
+      ],
+      [
+        255,
+        90,
+        60
+      ]
+    ],
+    "dress": "Frank",
+    "dressBody": {
+      "eye": [
+        255,
+        90,
+        60
+      ],
+      "metal": [
+        200,
+        170,
+        90
+      ],
+      "suit": [
+        230,
+        190,
+        50
+      ],
+      "trim": [
+        200,
+        40,
+        40
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Frank",
+    "kind": "Anchor",
+    "look": {
+      "build": 3,
+      "colors": [
+        4,
+        2,
+        19
+      ],
+      "gender": 1,
+      "hair": 9,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Hair Base In Brown",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Shiny Teeth"
+      },
+      "skin": 2,
+      "tints": {}
+    },
+    "name": "Franchise Frank",
+    "person": "Frank",
+    "rgb": [
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        160,
+        30,
+        45
+      ],
+      [
+        175,
+        180,
+        190
+      ]
+    ],
+    "tints": {},
+    "title": "The Franchise King"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

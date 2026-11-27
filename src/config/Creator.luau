@@ -81,7 +81,7 @@ return {
 					{ "Pilot Suit", "pilot", "lvl:14" },
 					{ "Wanderer Haori", "haori", "lvl:20" },
 					{ "High Collar Jacket", "gakuran", "lvl:11" },
-					{ "Officer Coat", "officer", "lvl:28" },
+					{ "Officer Coat", "officer", "lvl:43" }, -- (Lane B 2026-11-26, after polish pass 30: was 28) a late level-up look
 				},
 			},
 			-- printed patterns (Everything Left 777, nate approved 2026-11-22): all-over prints in the hero's accent
@@ -91,7 +91,7 @@ return {
 					base = 1500,
 					pieces = {
 						{ "Web Line Suit", "printWeb", "chains:6" },
-						{ "Checker Suit", "printChecker", "lvl:35" },
+						{ "Checker Suit", "printChecker", "lvl:44" }, -- (Lane B 2026-11-26, after polish pass 30: was 35) a late level-up look
 						{ "Cloud Print Suit", "printClouds", "rep:city:4" },
 						{ "Swirl Suit", "printSwirl", "drop" },
 					},
@@ -202,7 +202,7 @@ return {
 						{ "Charger Helm", "cp_charger", "boss:RustjawPrime:2" },
 						{ "Ooze Head", "cp_ooze", "drop" },
 						{ "Carapace Crest", "cp_carapace", "chains:5" },
-						{ "Alien Dome", "cp_dome", "lvl:22" },
+						{ "Alien Dome", "cp_dome", "lvl:48" }, -- (Lane B 2026-11-26, after polish pass 30: was 22) a late level-up look
 						{ "Bark Head", "cp_bark", "chains:3" },
 						{ "Blaze Skull", "cp_blaze", "boss:LumenMaw:2" },
 						{ "Glass Bowl", "cp_glass", "lvl:10" },
@@ -408,10 +408,10 @@ return {
 				{
 					base = 1430,
 					pieces = {
-						{ "Void Aura", "void", "lvl:21" },
+						{ "Void Aura", "void", "lvl:46" }, -- (Lane B 2026-11-26, after polish pass 30: was 21) a late level-up look
 						{ "Thunder Aura", "thunder", "chains:5" },
 						{ "Petal Aura", "petal", "free" },
-						{ "Rage Aura", "rage", "lvl:28" },
+						{ "Rage Aura", "rage", "lvl:41" }, -- (Lane B 2026-11-26, after polish pass 30: was 28) a late level-up look
 						{ "Fire Hair", "firehair", "lvl:12" },
 						{ "Frost Hair", "frosthair", "lvl:12" },
 						{ "Storm Hair", "stormhair", "drop" },
@@ -628,7 +628,7 @@ return {
 				{ "Pencil Mustache", "pencil", "free" },
 				{ "Horseshoe", "horseshoe", "lvl:9" },
 				{ "Anchor", "anchor", "lvl:15" },
-				{ "Boxed Beard", "boxed", "lvl:22" },
+				{ "Boxed Beard", "boxed", "lvl:42" }, -- (Lane B 2026-11-26, after polish pass 30: was 22) a late level-up look
 				{ "Forked Beard", "forked", "drop" },
 				{ "Wizard Beard", "wizard", "legacy:2" },
 			},
@@ -713,7 +713,7 @@ return {
 				{ "Cheek Stripes", "stripes", "lvl:6" },
 				{ "Brow Dots", "dots", "lvl:11" },
 				{ "Forehead Mark", "mark", "lvl:17" },
-				{ "Star Mark", "star", "lvl:24" },
+				{ "Star Mark", "star", "lvl:49" }, -- (Lane B 2026-11-26, after polish pass 30: was 24) a late level-up look
 				{ "Tribal Lines", "tribal", "chains:6" },
 				{ "Clown Paint", "clown", "drop" },
 				{ "Glitter", "glitter", "drop" },
@@ -985,7 +985,7 @@ return {
 				{ "Camo Pants", "camo", "lvl:7" },
 				{ "Ski Pants", "ski", "lvl:18" },
 				{ "Genie Pants", "harem", "lvl:21" },
-				{ "Chaps", "chaps", "lvl:29" },
+				{ "Chaps", "chaps", "lvl:47" }, -- (Lane B 2026-11-26, after polish pass 30: was 29) a late level-up look
 				{ "Shin Guards", "shinguards", "free" },
 				{ "Checkered Pants", "checkered", "lvl:31" },
 				{ "Bandaged Legs", "bandaged", "rep:city:1" },
