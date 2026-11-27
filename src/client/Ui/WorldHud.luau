@@ -437,10 +437,21 @@ local function refreshMarkers()
 			keep[key] = true
 			local d = if pos then math.floor((inc.pos - pos).Magnitude) else 0
 			local name = IncidentPlan.title(IC, inc.tid, inc.side)
+			-- (Lane B, after polish pass 45) the marker names its level, and TOUGH when it sits more than the new-hero
+			-- gap over yours (the farmland and coast walls: a level 3 walked into level 20 robots with no warning)
+			local lv = tonumber(inc.level) or 0
+			local mine = (State.hero and State.hero.level) or 1
+			local tough = lv > mine + IC.newHero.gap
 			marker(
 				key,
 				inc.pos,
-				string.format("%s  %dm", heroicTitle(name, inc.heroic), d),
+				string.format(
+					"%s  LV %d%s  %dm",
+					heroicTitle(name, inc.heroic),
+					lv,
+					if tough then " TOUGH" else "",
+					d
+				),
 				if inc.heroic then HEROIC_COLOR else sideColor(inc.side),
 				IC.spawner.sendRadius,
 				"circle",

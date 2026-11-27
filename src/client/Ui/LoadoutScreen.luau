@@ -248,6 +248,39 @@ local function equip(id: string)
 	refresh()
 end
 
+-- (Lane B, after polish pass 46) does the next rank change any number of this skill? Rank 2's +10% is the damage
+-- numbers' only (AbilityRules.RANKED), so 41 buff, shield, heal, wall and travel skills gain nothing from it: their
+-- RANK UP asks a second tap first, naming the rank that opens the mods
+local function changes(a: any, b: any): boolean
+	for k, v in a do
+		local w = b[k]
+		if k == "rank" then
+			continue -- the rank itself
+		elseif type(v) == "number" and w ~= v then
+			return true
+		elseif type(v) == "table" and type(w) == "table" then
+			for i, x in v do
+				if type(x) == "number" and w[i] ~= x then
+					return true
+				elseif type(x) == "table" and type(w[i]) == "table" then
+					for j, y in x do
+						if type(y) == "number" and w[i][j] ~= y then
+							return true
+						end
+					end
+				end
+			end
+		end
+	end
+	for k, w in b do
+		if type(w) == "number" and a[k] == nil then
+			return true
+		end
+	end
+	return false
+end
+local armedRank: { [string]: number } = {}
+
 local function card(id: string, order: number): Frame
 	local h = State.hero
 	local row = A.list[id]
@@ -362,6 +395,24 @@ local function card(id: string, order: number): Frame
 			maxText = 14,
 		}, function()
 			if ok then
+				local modAt = if row.slot == "super" then 2 else 3
+				local same = rank >= 1
+					and rank + 1 < modAt
+					and not changes(eff, AbilityRules.effective(Config, id, rank + 1, h.mods[id]))
+				if same and os.clock() - (armedRank[id] or -math.huge) > 4 then
+					armedRank[id] = os.clock()
+					notice(
+						string.format(
+							"Rank %d changes no number on %s: rank %d opens its mods. Tap again to rank up.",
+							rank + 1,
+							row.name,
+							modAt
+						)
+					)
+					Kit.settle() -- nothing was sent: the button is itself again for the second tap
+					return
+				end
+				armedRank[id] = nil
 				Net.send("SkillsRank", row.num)
 			else
 				notice(REASONS[reason or ""] or "Can't rank that yet")

@@ -482,7 +482,14 @@ function Toasts.show(data: { [string]: any })
 		end
 		if id == "bossSoon" then
 			push(
-				string.format("%s RISES IN %d MINUTES!", bname, data.minutes or 10),
+				string.format(
+					-- (Lane B, after polish pass 45) a new hero's near first boss took the far one's place
+					if data.changed
+						then "CHANGE OF PLANS: %s RISES IN %d MINUTES!"
+						else "%s RISES IN %d MINUTES!",
+					bname,
+					data.minutes or 10
+				),
 				Color3.fromRGB(255, 120, 80),
 				true,
 				5
