@@ -62,6 +62,8 @@ local tag: BillboardGui
 local tagText: TextLabel
 
 local hintShown = false
+local meterOn = false
+local meterScale: UIScale
 local spottedUntil = 0
 local lastQr = 0
 -- (Lane B, after polish pass 35) a refused takedown says why on its robot's tag for a moment (StealthEvent
@@ -100,6 +102,8 @@ local function build()
 		Visible = false,
 	})
 	meter.Parent = gui
+	meterScale = Instance.new("UIScale")
+	meterScale.Parent = meter
 	eye = Kit.frame({
 		Name = "Eye",
 		Position = UDim2.fromOffset(12, 12),
@@ -284,7 +288,18 @@ local function layout()
 	local top = U.safe + row + (if compact then 8 else 40)
 	-- (the guide line box keeps clear of the meter instead, so it is skipped here)
 	local y = Kit.belowTop(top, 220, meter, nil, { GuideHud.frame() })
-	meter.Position = UDim2.new(0.5, 0, 0, y)
+	local box = if opts.touch ~= false then Kit.hudBoxes().stealth else nil
+	if box then
+		-- (Lane C mobile pass, 2026-11-27) a phone: the top of the tracker column (TouchLayout.hud's stealth box,
+		-- Kit.setHudOpts stealth while it shows), scaled to fit; centred under the row it covered the status card
+		meterScale.Scale = math.min(1, box.w / 220, box.h / 74)
+		meter.AnchorPoint = Vector2.zero
+		meter.Position = UDim2.fromOffset(box.x, box.y)
+	else
+		meterScale.Scale = 1
+		meter.AnchorPoint = Vector2.new(0.5, 0)
+		meter.Position = UDim2.new(0.5, 0, 0, y)
+	end
 	hint.Position = UDim2.new(0.5, 0, 0, y + (if compact then 104 else 106))
 	if compact then
 		hint.Size = UDim2.fromOffset(math.min(340, area.X - 2 * U.safe), 78)
@@ -369,6 +384,10 @@ local function step(now: number)
 	-- the meter
 	local on = sneaking or cloaked or qr == 1 or now < spottedUntil
 	meter.Visible = on
+	if on ~= meterOn then
+		meterOn = on
+		Kit.setHudOpts({ stealth = on }) -- a phone's tracker steps down under the meter (LayoutChanged places both)
+	end
 	if on then
 		local a = d.a or 0
 		local m = math.clamp((d.m or 0) / 100, 0, 1)

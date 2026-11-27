@@ -223,6 +223,9 @@ return {
 		tabLeadText = 15, -- (Lane C) a journal tab whose name (estimated) would be smaller than this beside its icon drops the icon (about 12 px drawn)
 		lockLineH = 34, -- (Lane C) a locked picture tile's how-to-earn line: up to three lines at a readable size (was 18, one line)
 		trackerRow = 52, -- an incident tracker row with its gap
+		combo = { minStrip = 90, column = 0.8, backing = 0.35 }, -- (Lane C) the combo count on a phone: the strip beside the status card when it is minStrip px wide, else the tracker column at most `column` scale on a `backing` dark box
+		stealthMinH = 36, -- (Lane C) its least height when the boss bar is up on a short phone
+		stealthH = 60, -- (Lane C) the stealth eye meter's height at the top of a phone's tracker column (drawn 74, scaled)
 		panelMargin = 8, -- a fitted panel keeps this far from the screen's edge
 		minPanelScale = 0.8, -- a fitted panel never shrinks more than this (it scrolls instead)
 		drawerW = 150, -- a MENU drawer column's width

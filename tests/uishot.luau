@@ -238,6 +238,11 @@ local PANEL = {
 	-- fix-hud (2026-11-19): the end of the settings list, where the new Popups choice sits (the rows above it hidden)
 	["settings:popups"] = { "SettingsMenu" },
 	journal = { "Journal" },
+	-- (Lane C) the journal's tabs that draw their own pages
+	["journal:jobs"] = { "Journal", "jobs" },
+	["journal:rogues"] = { "Journal", "rogues" },
+	["journal:rep"] = { "Journal", "rep" },
+	["journal:lore"] = { "Journal", "lore" },
 	map = { "MapScreen" },
 	creator = { "CreatorScreen", { mode = "create" } },
 	-- the creator's APPEARANCE step on one slot's picture tiles (2026-11-19 thumbnails)
@@ -689,6 +694,12 @@ for _, scene in scenes do
 					end
 				end
 			end)
+		elseif scene == "combo" then
+			-- (Lane C) the combo count and the stealth eye meter over the busy HUD
+			sim:run(scene, function()
+				sim:require("Client.Ui.ComboHud").init()
+				sim:require("Client.Ui.StealthHud").init()
+			end)
 		elseif scene == "whatsnew" or scene == "help" then
 			-- (Lane C) WHAT'S NEW and the help pages
 			sim:run(scene, function()
@@ -741,6 +752,25 @@ for _, scene in scenes do
 				State.profile.equipment[1] = 1
 				State.profile.equipment[2] = 2
 			end
+			if scene == "journal:jobs" then
+				-- (Lane C) a picked Operator job with a running op, a ready one and the offers
+				local JobClient = sim:require("Client.Controllers.JobClient")
+				local now = JobClient.now()
+				JobClient.state = {
+					pick = "Operator",
+					xp = { Operator = 400, Scout = 120 },
+					slots = 2,
+					ops = { { o = 1, e = now + 600 }, { o = 2, e = now - 5 } },
+					offers = { 1, 2, 3 },
+					next = now + 3600,
+				}
+			elseif scene == "journal:rogues" then
+				local bits = {}
+				for b = 0, 40, 3 do
+					table.insert(bits, b)
+				end
+				sim:require("Client.Ui.RoguesPage").apply({ bits = bits, log = {} })
+			end
 			sim:run(scene, function()
 				M[p[1]].open(p[2])
 			end)
@@ -751,6 +781,20 @@ for _, scene in scenes do
 			sim.service("RunService").RenderStepped:Fire(1 / 60)
 		end)
 		sim:run("dock", sim:require("Client.Ui.Kit").layoutDock)
+		if scene == "combo" then
+			-- shown by hand after the frame (their own frames hide them with no combo and no sneak)
+			local c = sim.playerGui:FindFirstChild("ComboHud"):FindFirstChild("Combo")
+			c.Visible = true
+			for _, d in c:GetDescendants() do
+				if d:IsA("TextLabel") and d.Text == "" then
+					d.Text = if d.TextSize > 30 or d.Size.Y.Offset > 30 then "24 HITS" else "SUPER!"
+				end
+			end
+			sim:run("stealth", function()
+				sim:require("Client.Ui.Kit").setHudOpts({ stealth = true })
+			end)
+			sim.playerGui:FindFirstChild("Stealth"):FindFirstChild("StealthMeter").Visible = true
+		end
 		if scene == "settings:popups" then
 			local keep = { ["Soft lock-on (aim and camera ease to targets)"] = true, Popups = true }
 			keep["Lock-on button (MMB or Tab, R3, LOCK)"] = true

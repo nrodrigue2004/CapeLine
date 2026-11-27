@@ -468,4 +468,68 @@ return function(T: any)
 			end
 		end
 	end)
+
+	test(
+		"Lane C 16: a phone's stealth meter heads the tracker column; the combo count clears the action buttons",
+		function()
+			local fs = require("@lune/fs")
+			local stealth = fs.readFile("src/client/Ui/StealthHud.luau")
+			check(
+				string.find(stealth, "Kit.setHudOpts({ stealth = on })", 1, true) ~= nil,
+				"the meter asks for its spot"
+			)
+			check(string.find(stealth, "Kit.hudBoxes().stealth", 1, true) ~= nil, "and takes it")
+			local combo = fs.readFile("src/client/Ui/ComboHud.luau")
+			check(
+				string.find(combo, "TouchLayout.freeTop(", 1, true) ~= nil,
+				"the count looks for the open strip"
+			)
+			check(string.find(combo, "maxText = 12,", 1, true) == nil, "the count is not capped at 12 px")
+			for _, size in
+				{ { 640, 288 }, { 640, 302 }, { 667, 317 }, { 750, 332 }, { 844, 318 }, { 844, 354 } }
+			do
+				local w, h = size[1], size[2]
+				for _, boss in { false, true } do
+					local o = { touch = true, boss = boss, stealth = true }
+					local plain = TouchLayout.hud(Config, w, h, { touch = true, boss = boss })
+					local b = TouchLayout.hud(Config, w, h, o)
+					local st = b.stealth
+					check(st ~= nil, "a stealth box")
+					if st then
+						local at = string.format("%dx%d%s", w, h, if boss then " +boss" else "")
+						check(
+							not overlaps(st, b.status) and not overlaps(st, b.buffs),
+							at .. ": clear of the card and buffs"
+						)
+						check(
+							st.y >= (if b.boss then b.boss.y + b.boss.h else plain.tracker.y),
+							at .. ": at the tracker's old top (or under the boss bar)"
+						)
+						check(b.tracker.y >= st.y + st.h, at .. ": the tracker under it")
+						if b.boss then
+							check(not overlaps(st, b.boss), at .. ": clear of the boss bar")
+						end
+						check(st.y + st.h <= h, at .. ": on screen")
+					end
+				end
+				-- the strip, when wide enough for the count, touches no button and not the status card
+				local strip = TouchLayout.freeTop(Config, w, h, { touch = true }, 74)
+				check(strip ~= nil, "a strip on a phone")
+				if strip and strip.w >= P.combo.minStrip then
+					local hud = TouchLayout.hud(Config, w, h, { touch = true })
+					check(not overlaps(strip, hud.status), "the strip clear of the status card")
+					local placed = TouchLayout.cluster(Config, w, h, { touch = true })
+					for id, p in placed do
+						if not TouchLayout.SLOTS[id].optional then
+							check(
+								not circleHitsBox(p, strip),
+								string.format("%dx%d: the strip clear of %s", w, h, id)
+							)
+						end
+					end
+				end
+			end
+			check(TouchLayout.freeTop(Config, 1280, 684, { touch = true }, 74) == nil, "no strip off a phone")
+		end
+	)
 end
