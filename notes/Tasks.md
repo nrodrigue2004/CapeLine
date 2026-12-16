@@ -340,6 +340,12 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps115: start here (2026-12-16, build playtest-gaps115)
+gaps114 plus Lane B's park2 (chains 76-78), Lane C's mobile7 and mobile8, and nate's Awakening card (meter 250, every 2-3 min) with the balance retune it needed. Place: project files capeline/Capeline-playtest-gaps115-2026-12-16.rbxl.
+- [ ] 4200. Start the place: the city builds and your hero spawns. If it does not, the red box on screen names the start step and the line it waits on; send a photo of it.
+- [ ] 4201. Awakening at level 5 and 15: a street fight fills the meter in about 2.5 to 3 minutes (Studio 4015), and the AWAKEN bar's % reads right.
+- [ ] 4202. Fire, Tide, Mimic, Reality, Light (Prism Beam), Space (Repulse) and the Engineer's Wrist Blaster feel neither weak nor top at levels 5 to 15; War Fan's Wind Slash and Trick Cards' Card Wall (Robux) a touch softer.
+
 ### Playtest gaps43: start here (2026-11-22, build playtest-gaps43)
 Everything in gaps42 plus Lane B's HUD fix for Everything Left 701 (nate: "the mission tracker higher, the daily card out of the middle of the screen"): project files capeline/Capeline-playtest-gaps43-2026-11-22.rbxl (Output "playtest-gaps43 (2026-11-22)"). If gaps35's checks (951-956: orchestral music, flat faces) are not done yet, do those too; they are in this build.
 

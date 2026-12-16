@@ -409,14 +409,14 @@ return function(T: any)
 		{ 39, "Card Flick", "coeff", 0.34 }, -- 0.42
 		{ 39, "Fanned Deal", "coeff", 1.2 }, -- 1.3
 		{ 39, "Sticky Aces", "delayCoeff", 1.2 }, -- 1.6
-		{ 39, "Card Wall", "coeff", 1.5 }, -- 1.6
+		{ 39, "Card Wall", "coeff", 1.4 }, -- 1.6, 1.5 before the Awakening max 250 (2026-12-16)
 		{ 39, "Card Storm", "coeff", 0.3 }, -- 0.5
 		{ 39, "Card Storm", "endCoeff", 1.0 }, -- 1.4
 	})
 	pins("2 War Fan (Robux) under the earned median (was 1.09-1.10)", {
 		{ 33, "Fan Strikes", "coeff", 0.48 }, -- 0.55
 		{ 33, "Fan Strikes", "hits", { 0.48, 0.48, 0.57, 0.88 } }, -- 0.55, 0.55, 0.65, 1
-		{ 33, "Wind Slash", "coeff", 1.3 }, -- 1.6
+		{ 33, "Wind Slash", "coeff", 1.22 }, -- 1.6, 1.3 before the Awakening max 250 (2026-12-16)
 		{ 33, "Gust", "coeff", 1.3 }, -- 1.4
 		{ 33, "Typhoon", "coeff", 0.45 }, -- 0.55
 	})

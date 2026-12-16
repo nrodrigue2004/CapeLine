@@ -325,11 +325,11 @@ return function(T: any)
 		{ "RimeBreath", { "coeff" }, 0.18 }, -- 0.12
 	})
 	pins("7 Light, Pulse, Mind and Reality damage up (the low Mystics; Pulse and Reality were traps)", {
-		{ "PrismBeam", { "coeff" }, 1.5 }, -- 1.0
+		{ "PrismBeam", { "coeff" }, 1.72 }, -- 1.0, 1.5 before the Awakening max 250 (2026-12-16)
 		{ "Flash", { "coeff" }, 0.5 }, -- 0.3
 		{ "HaloBlades", { "coeff" }, 0.35 }, -- 0.3
 		{ "GravityWell", { "coeff" }, 0.3 }, -- 0.2
-		{ "Repulse", { "coeff" }, 1.4 }, -- 1.2
+		{ "Repulse", { "coeff" }, 1.5 }, -- 1.2, 1.4 before the Awakening max 250 (2026-12-16; its Aftershock echo 0.5 -> 0.3 so level 40 stays put)
 		{ "Telekinesis", { "coeff" }, 2.3 }, -- 2.0
 		{ "RubberReality", { "coeff" }, 0.6 }, -- 0.45
 		{ "FlipPanel", { "coeff" }, 0.28 }, -- 0.2
@@ -372,7 +372,7 @@ return function(T: any)
 		{ "MaterialSkin", { "coeff" }, 0.9 }, -- 0.6
 		{ "BladeArms", { "coeff" }, 1.9 }, -- 1.4
 		{ "EchoShot", { "coeff" }, 1.4 }, -- 1.2
-		{ "QuicksilverJab", { "coeff" }, 0.7 }, -- 0.6
+		{ "QuicksilverJab", { "coeff" }, 0.75 }, -- 0.6, 0.7 before the Awakening max 250 (2026-12-16)
 	})
 	pins("13 Gadgeteer: the turret down, its own hits up", {
 		{ "TurretDrop", { "coeff" }, 0.3 }, -- 0.4

@@ -559,7 +559,7 @@ add(29, "Repulse", {
 	name = "Rift Burst",
 	shape = "nova",
 	-- space cracks open round the hero like glass and bursts outward: robots are thrown, the street splits
-	coeff = 1.4,
+	coeff = 1.5,
 	cd = 9,
 	radius = 14,
 	status = "knockback",
@@ -570,7 +570,7 @@ add(29, "Repulse", {
 		{ name = "Wide Rift", mul = { radius = 1.3 } },
 		{ name = "Hard Rift", add = { knock = 10 } },
 	},
-	cap = { name = "Aftershock", set = { echo = 0.5 } },
+	cap = { name = "Aftershock", set = { echo = 0.3 } },
 })
 add(30, "Weightless", {
 	travel = true,
@@ -871,7 +871,7 @@ add(45, "Flashpoint", {
 	slot = "skill",
 	name = "Flashpoint",
 	shape = "bolt",
-	coeff = 0.6,
+	coeff = 0.52,
 	cd = 10,
 	range = 45,
 	radius = 3.5,
@@ -1089,7 +1089,7 @@ add(57, "WaterJet", {
 	slot = "basic",
 	name = "Water Jet",
 	shape = "bolt",
-	coeff = 0.55,
+	coeff = 0.58,
 	cd = 0.5,
 	range = 45,
 	radius = 3,
@@ -1430,7 +1430,7 @@ add(73, "WristBlaster", {
 	name = "Rivet Driver",
 	shape = "bolt",
 	-- a hard-light rivet gun builds over the forearm and drives glowing rivets (was Wrist Blaster)
-	coeff = 0.55,
+	coeff = 0.62,
 	cd = 0.5,
 	range = 45,
 	radius = 3,
@@ -2174,7 +2174,7 @@ add(142, "WildBound", {
 	name = "Wild Bound",
 	shape = "launch",
 	travel = true,
-	coeff = 1.0,
+	coeff = 1.15,
 	cd = 10,
 	up = 35,
 	forward = 85,
@@ -2965,7 +2965,7 @@ add(131, "PrismBeam", {
 	slot = "skill",
 	name = "Prism Beam",
 	shape = "chain",
-	coeff = 1.5,
+	coeff = 1.72,
 	cd = 7,
 	range = 50,
 	cone = 25,
@@ -3925,7 +3925,7 @@ add(185, "PanelPop", {
 	name = "Panel Pop",
 	shape = "bolt",
 	-- a little comic panel spins off the fingertips and pops on the robot in a burst of halftone dots
-	coeff = 0.55,
+	coeff = 0.58,
 	cd = 0.5,
 	range = 50,
 	radius = 3,
@@ -4146,7 +4146,7 @@ add(201, "QuicksilverJab", {
 	shape = "bolt",
 	-- the forearm turns to liquid metal and the fist stretches out to the robot like a spring, then snaps back; in a
 	-- Material Skin it is a fist of that skin (brick breaks walls, steel knocks back, water splashes: MimicRules.apply)
-	coeff = 0.7,
+	coeff = 0.75,
 	cd = 0.5,
 	range = 28,
 	radius = 2.5,
@@ -5009,7 +5009,7 @@ add(225, "SearingGaze", {
 	eyes = true, -- always from the eyes (whatever BEAMS: HANDS / EYES says)
 	-- the hero stares and a white-orange beam pours from both eyes: swept across a street it burns every robot it
 	-- crosses, slices glowing cuts in the walls and scorches the road; held too long the eyes overheat
-	coeff = 0.2, -- a tick (5 a second)
+	coeff = 0.18, -- a tick (5 a second)
 	tick = 0.2,
 	cd = 3, -- short: the heat meter is the real limit
 	range = 70,
