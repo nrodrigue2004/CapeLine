@@ -473,17 +473,22 @@ function SideQuestSites.outskirts(Config: any, world: any, id: string): any?
 	if not SideQuestSites.isOutskirts(st) or not world or not world.tiles then
 		return nil
 	end
-	if SideQuestSites.isShore(st) then
-		return SideQuestSites.shore(Config, world, id) -- read from WorldGen, never the plans
-	end
 	local byWorld = outskirtsCache[world]
 	if byWorld and byWorld[id] ~= nil then
 		return byWorld[id] or nil
 	end
-	if not world.tilePlans or #world.tilePlans == 0 then
-		return nil
+	local best
+	if SideQuestSites.isShore(st) then
+		-- read from WorldGen, never the plans; (2026-12-16, nate: "stuck on building the city 98%") kept like the
+		-- lots' picks: each shore search asks every older site where it is, so uncached shore picks searched again
+		-- inside each other (about 6 s of the build's last frame)
+		best = SideQuestSites.shore(Config, world, id)
+	else
+		if not world.tilePlans or #world.tilePlans == 0 then
+			return nil
+		end
+		best = SideQuestSites.pickOutskirts(Config, world, id, st)
 	end
-	local best = SideQuestSites.pickOutskirts(Config, world, id, st)
 	if not byWorld then
 		byWorld = {}
 		outskirtsCache[world] = byWorld
@@ -493,10 +498,14 @@ function SideQuestSites.outskirts(Config: any, world: any, id: string): any?
 end
 
 -- Every outskirts site's pick, made now while world.tilePlans still holds the tiles' boxes
-function SideQuestSites.warm(Config: any, world: any)
+-- (`step`, 2026-12-16: called between sites, so the server can yield a frame)
+function SideQuestSites.warm(Config: any, world: any, step: (() -> ())?)
 	for id, st in Config.SideQuests.sites do
 		if SideQuestSites.isOutskirts(st) then
 			SideQuestSites.outskirts(Config, world, id)
+			if step then
+				step()
+			end
 		end
 	end
 end
@@ -526,56 +535,65 @@ function SideQuestSites.onSetField(rects: { { number } }, b: any): boolean
 	return false
 end
 
--- The search behind SideQuestSites.outskirts (no cache)
-function SideQuestSites.pickOutskirts(Config: any, world: any, id: string, st: any): any?
-	local w = Config.World
-	local plans: { [number]: any } = {}
-	for _, plan in world.tilePlans do
-		plans[plan.tz * w.tiles + plan.tx] = plan
+-- (2026-12-16, nate: "stuck on building the city 98%") every Suburbs lot of the outskirts with the plain building
+-- body standing inside it, found once per world: each site's search re-walked every tile's lots and every box of
+-- the tile (about 0.4 s a site, 6-7 s in one frame for the 15 outskirts sites, past Studio's script timeout)
+local lotCache: { [any]: { any } } = setmetatable({}, { __mode = "k" }) :: any
+local function lotBodies(Config: any, world: any): { any }
+	local have = lotCache[world]
+	if have then
+		return have
 	end
-	local others = otherSites(Config, world, id)
-	local best, bestD = nil, math.huge
-	for tz = 0, w.tiles - 1 do
-		for tx = 0, w.tiles - 1 do
-			local ring = WorldGen.ring(w, tx, tz)
-			local plan = plans[tz * w.tiles + tx]
-			if plan and ring >= st.rings[1] and ring <= st.rings[2] then
-				for _, lot in WorldGen.suburbLots(Config.City, w, world.tiles, tx, tz) do
-					if lot.kind == st.lot then
-						-- the lot's building: the plain body box standing inside the lot
-						local body = nil
-						for _, x in plan.boxes do
-							if
-								x.kind == "building"
-								and x.shape == nil
-								and x.cx > lot.x0
-								and x.cx < lot.x1
-								and x.cz > lot.z0
-								and x.cz < lot.z1
-							then
-								body = x
-								break
-							end
-						end
-						if body then
-							local b = {
-								x = body.cx,
-								z = body.cz,
-								sx = body.sx,
-								sz = body.sz,
-								h = body.sy,
-								top = body.cy + body.sy / 2,
-								tx = tx,
-								tz = tz,
-								lot = lot,
-							}
-							local d = flat(b.x, b.z, st.near[1], st.near[2])
-							if d < bestD and SideQuestSites.outskirtsFits(Config, world, st, b, others) then
-								best, bestD = b, d
-							end
-						end
+	local w = Config.World
+	local out = {}
+	for _, plan in world.tilePlans do
+		local tx, tz = plan.tx, plan.tz
+		local lots = WorldGen.suburbLots(Config.City, w, world.tiles, tx, tz)
+		if #lots > 0 then
+			local bodies = {}
+			for _, x in plan.boxes do
+				if x.kind == "building" and x.shape == nil then
+					table.insert(bodies, x)
+				end
+			end
+			for _, lot in lots do
+				for _, x in bodies do
+					if x.cx > lot.x0 and x.cx < lot.x1 and x.cz > lot.z0 and x.cz < lot.z1 then
+						table.insert(
+							out,
+							{ tx = tx, tz = tz, ring = WorldGen.ring(w, tx, tz), lot = lot, body = x }
+						)
+						break
 					end
 				end
+			end
+		end
+	end
+	lotCache[world] = out
+	return out
+end
+
+-- The search behind SideQuestSites.outskirts (no cache of its own; the lots' bodies are found once a world)
+function SideQuestSites.pickOutskirts(Config: any, world: any, id: string, st: any): any?
+	local others = otherSites(Config, world, id)
+	local best, bestD = nil, math.huge
+	for _, e in lotBodies(Config, world) do
+		if e.lot.kind == st.lot and e.ring >= st.rings[1] and e.ring <= st.rings[2] then
+			local body = e.body
+			local b = {
+				x = body.cx,
+				z = body.cz,
+				sx = body.sx,
+				sz = body.sz,
+				h = body.sy,
+				top = body.cy + body.sy / 2,
+				tx = e.tx,
+				tz = e.tz,
+				lot = e.lot,
+			}
+			local d = flat(b.x, b.z, st.near[1], st.near[2])
+			if d < bestD and SideQuestSites.outskirtsFits(Config, world, st, b, others) then
+				best, bestD = b, d
 			end
 		end
 	end

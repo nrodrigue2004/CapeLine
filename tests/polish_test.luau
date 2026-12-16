@@ -213,6 +213,23 @@ return function(T: any)
 				string.find(src, "if placing then", 1, true) ~= nil,
 				"event givers wait for the first build"
 			)
+			-- (2026-12-16, nate: "stuck on building the city 98%") the outskirts and shore picks are kept per world,
+			-- so warming every site is fast (it took 6-7 s in one frame) and yields between sites
+			local WorldMap = require("../src/shared/WorldMap")
+			local SideQuestSites = require("../src/shared/SideQuestSites")
+			local wd = WorldMap.build(Config, 202651)
+			local steps = 0
+			local t0 = os.clock()
+			SideQuestSites.warm(Config, wd, function()
+				steps += 1
+			end)
+			check(os.clock() - t0 < 3, string.format("warm is quick (%.2f s)", os.clock() - t0))
+			check(steps > 0, "it yields between sites")
+			local cb = fs.readFile("src/server/Services/CityBuilder.luau")
+			check(
+				string.find(cb, 'SetAttribute("WorldStep"', 1, true) ~= nil,
+				"the card names the build's last step"
+			)
 		end
 	)
 

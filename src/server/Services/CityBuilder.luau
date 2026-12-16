@@ -708,7 +708,16 @@ local function buildOutskirts(world: any, folder: Folder)
 	end
 	-- the plans are no longer needed once built (the heightmap stays); the side quests' outskirts sites are
 	-- picked from them first
-	SideQuestSites.warm(Config, world)
+	-- (2026-12-16, nate: "stuck on building the city 98%") one site a frame, the step named on the loading card
+	Workspace:SetAttribute("WorldBuilt", 1)
+	Workspace:SetAttribute("WorldStep", "SIDE QUEST SITES")
+	local okWarm, warmErr = pcall(SideQuestSites.warm, Config, world, function()
+		RunService.Heartbeat:Wait()
+	end)
+	if not okWarm then
+		warn("[Capeline] side quest sites failed while the city finished: " .. tostring(warmErr))
+	end
+	Workspace:SetAttribute("WorldStep", nil)
 	world.tilePlans = {}
 	local took = os.clock() - t0
 	CityBuilder.ready = true

@@ -167,15 +167,27 @@ local heroAt = os.clock()
 -- server finishes the world (Workspace.WorldBuilt, WorldReady) and the side quest givers (GiversReady), up to
 -- Config.Ui.preload.worldWait s, then the city round your hero streams in and the art preloads (up to artWait s)
 local Workspace = game:GetService("Workspace")
+-- (2026-12-16, nate: "stuck on building the city 98%") a build that stops moving for `stall` s lets the card go
+-- too: the game shows what it has (and the red box says what failed) instead of holding the card for the full wait
+local lastF, movedAt = nil, os.clock()
 while
 	not (Workspace:GetAttribute("WorldReady") and RS0:GetAttribute("GiversReady"))
 	and os.clock() - heroAt < worldWait
+	and os.clock() - movedAt < 20
 do
 	local f = Workspace:GetAttribute("WorldBuilt")
+	local key = tostring(f)
+		.. tostring(Workspace:GetAttribute("WorldStep"))
+		.. tostring(Workspace:GetAttribute("WorldReady"))
+	if key ~= lastF then
+		lastF, movedAt = key, os.clock()
+	end
 	if Workspace:GetAttribute("WorldReady") then
 		status.Text = "PLACING THE CITY'S PEOPLE"
 	elseif typeof(f) == "number" then
+		local step = Workspace:GetAttribute("WorldStep") -- (2026-12-16) what the last part of the build is doing
 		status.Text = string.format("BUILDING THE CITY %d%%", math.floor(math.clamp(f, 0, 1) * 100))
+			.. (if typeof(step) == "string" then ": " .. step else "")
 	else
 		status.Text = "BUILDING THE CITY"
 	end

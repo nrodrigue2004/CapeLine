@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-16 playtest-gaps119: the city build no longer hangs at 98% (side quest site picks cached per world, 6-7 s -> under 1 s, one site a frame, the step named on the card; a card that sees no progress for 20 s lets you in). Studio 4211.
 - 2026-12-16 playtest-gaps118: the loading card stays up (with a %) until the world and the givers are built and the city round you streams in (max 90 s + 20 s art); dash-in needs line of sight; elites keep the close duel shot. Studio 4209-4210.
 - 2026-12-16 playtest-gaps117: start-up no longer stalls on side quests (givers build a few a frame on their own thread; fixes nate's stuck loading screen and dead side quests) + robots take turns (2 at once) + dash-in strikes (server-granted). Studio 4206-4208.
 - 2026-12-16 playtest-gaps116: side quest givers can no longer stop the side quest service (hooks first, one giver at a time, failures on screen) + the Storm-style duel camera with auto lock (client only). Studio 4203-4205.
