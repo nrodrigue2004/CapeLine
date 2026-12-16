@@ -409,7 +409,7 @@ return function(T: any)
 		{ 39, "Card Flick", "coeff", 0.34 }, -- 0.42
 		{ 39, "Fanned Deal", "coeff", 1.2 }, -- 1.3
 		{ 39, "Sticky Aces", "delayCoeff", 1.2 }, -- 1.6
-		{ 39, "Card Wall", "coeff", 1.4 }, -- 1.6, 1.5 before the Awakening max 250 (2026-12-16)
+		{ 39, "Card Wall", "coeff", 1.32 }, -- 1.6, 1.5 before the Awakening max 250 (2026-12-16)
 		{ 39, "Card Storm", "coeff", 0.3 }, -- 0.5
 		{ 39, "Card Storm", "endCoeff", 1.0 }, -- 1.4
 	})

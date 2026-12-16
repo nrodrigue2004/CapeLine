@@ -1790,7 +1790,7 @@ return {
 				at = "aim",
 				range = 40, -- (polish pass 3) it had none and came down on the hero
 				-- (polish pass 28) 0.55 -> 0.5 a tick: Twin Blasters 1.16-1.18 of the ranged median
-				coeff = 0.5,
+				coeff = 0.45,
 				tick = 0.5,
 				cd = 17,
 				radius = 12,
@@ -2042,7 +2042,7 @@ return {
 				name = "Fan Throw",
 				sig = "fanThrow",
 				shape = "cone",
-				coeff = 1.4,
+				coeff = 1.32,
 				cd = 7,
 				range = 30,
 				cone = 60,
@@ -2473,7 +2473,7 @@ return {
 				name = "Card Wall",
 				shape = "line",
 				ground = true,
-				coeff = 1.4,
+				coeff = 1.32,
 				cd = 10,
 				range = 30,
 				width = 7,
