@@ -528,4 +528,34 @@ return function(T: any)
 		local R = require("../src/shared/Remotes")
 		check(R.WorldSwing and R.WorldGrabRobot and R.ImpactDrop and R.SwingFx, "the remotes")
 	end)
+
+	test(
+		"PT combat: the duel camera sits off the line between the fighters and auto lock moves on (2026-12-16)",
+		function()
+			local D = Config.Combat.lock.duel
+			check(D and D.on and D.auto, "on, with auto lock")
+			local axis = 0
+			-- the camera a little to the right of the line: it stays right, angle off the line
+			local y, side, pull = LockRules.duel(D, axis, math.rad(10), 0, 20, 1)
+			check(side == 1 and math.abs(y - math.rad(D.angle)) < 1e-9, "keeps its side, angle off the line")
+			check(math.abs(pull - math.min(D.pullMax, 20 * D.pullPer)) < 1e-9, "backs off with the distance")
+			-- slightly the other way: it does not flip yet
+			local _, s2 = LockRules.duel(D, axis, math.rad(-10), 1, 20, 1)
+			check(s2 == 1, "no snap to the other side")
+			local _, s3 = LockRules.duel(D, axis, math.rad(-(D.flip * 0.5 + 5)), 1, 20, 1)
+			check(s3 == -1, "flips once the camera has gone well round")
+			local _, _, p4 = LockRules.duel(D, axis, 0, 1, 200, D.groupAt)
+			check(math.abs(p4 - (D.pullMax + D.groupPull)) < 1e-9, "capped, and a pack pulls it out more")
+			local hero = { x = 0, y = 0, z = 0 }
+			local cands = {
+				{ id = 1, x = 10, y = 0, z = 0 },
+				{ id = 2, x = 30, y = 0, z = 0 },
+				{ id = 3, x = 5, y = 0, z = 0, pvp = true },
+				{ id = 4, x = 0, y = 0, z = -8 },
+			}
+			check(LockRules.nearest(cands, hero, D.autoRange, nil) == 4, "the nearest robot")
+			check(LockRules.nearest(cands, hero, D.autoRange, 4) == 1, "never the one that just went down")
+			check(LockRules.nearest(cands, hero, 9, 4) == nil, "only within range; never a player")
+		end
+	)
 end

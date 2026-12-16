@@ -312,6 +312,28 @@ return {
 			flick = 0.7, -- the right stick pushed this far sideways while locked cycles targets
 			flickGap = 0.35, -- seconds between flick cycles
 		},
+		-- The duel camera (nate 2026-12-16: "Yes that one", the Storm-style fight: a camera tight on you and your
+		-- target that circles the fight, staged round the two fighters). While hard-locked the camera sits `angle`
+		-- degrees off the line from you to the target, on the side it already is (it flips only past `flip`
+		-- degrees, so it never snaps), and backs off `pullPer` studs per stud between you (at most `pullMax`) so both
+		-- stay in shot. With `groupAt` or more robots within `groupNear` studs of you it pulls out `groupPull` more
+		-- to show the pack. `auto`: an attack with no lock locks the robot you are fighting (the soft target), and
+		-- when a locked robot goes down while you are still fighting (`autoFight` s since your last attack) the lock
+		-- moves to the nearest robot within `autoRange` studs. Settings "Lock-on button" off turns all of it off.
+		duel = {
+			on = true,
+			angle = 32,
+			flip = 70,
+			pullPer = 0.3,
+			pullMax = 16,
+			groupNear = 30,
+			groupAt = 3,
+			groupPull = 8,
+			turn = 4, -- per second the side angle eases in
+			auto = true,
+			autoFight = 3,
+			autoRange = 60,
+		},
 		padHold = 0.35, -- R3 held this long fires the Gadget instead (a tap toggles the lock)
 		-- the comic target marker (LockClient): corner brackets round the target and a diamond over it
 		marker = {

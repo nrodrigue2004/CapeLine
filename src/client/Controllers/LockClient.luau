@@ -65,6 +65,11 @@ local softPos: Vector3? = nil
 local lockPressAt = 0
 local ourYaw: number? = nil -- the camera's yaw after our own turn last frame (to tell the player's turns apart)
 local idle = 0
+-- the duel camera (Config.Combat.lock.duel, 2026-12-16): the side it sits on, robots round you, auto lock
+local duelSide = 0
+local duelPull = 0
+local crowd = 0
+local autoOff = false -- you let go of the lock yourself: no auto lock until the fight goes quiet
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 
@@ -80,8 +85,14 @@ end
 -- Every target the lock may take, rebuilt at 10 Hz
 local function scan()
 	table.clear(cands)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local near = K.duel and K.duel.groupNear or 0
+	crowd = 0
 	for id, pos in EnemyRenderer.each() do
 		table.insert(cands, { id = id, x = pos.X, y = pos.Y, z = pos.Z, size = 6 })
+		if root and (pos - root.Position).Magnitude <= near then
+			crowd += 1
+		end
 	end
 	local bp, bh = WorldFx.bossFocus()
 	if bp then
@@ -126,6 +137,7 @@ local function setHard(id: number?)
 	end
 	hardId = id
 	hiddenFor = 0
+	duelSide = 0
 	if not id then
 		hardPos = nil
 		MoveController.lockAt = nil
@@ -151,8 +163,10 @@ local function toggle()
 	end
 	if hardId then
 		setHard(nil)
+		autoOff = true
 		return
 	end
+	autoOff = false
 	local root = rootPart()
 	if not root then
 		return
@@ -332,10 +346,27 @@ local function update()
 		scan()
 	end
 	-- the hard lock: follow it, drop it when lost
+	local D = K.duel
+	local fightingNow = os.clock() - ((CombatClient :: any).lastUse or -math.huge) < (D and D.autoFight or 0)
+	if not fightingNow then
+		autoOff = false
+	end
 	if hardId then
 		local pos, size = livePos(hardId)
 		if not pos or not LockClient.hardOn then
+			local was = hardId
 			setHard(nil)
+			-- (duel camera) the locked robot went down mid-fight: the lock moves to the nearest one
+			if D and D.on and D.auto and LockClient.hardOn and fightingNow and not autoOff then
+				local i = LockRules.nearest(cands, heroState(root), D.autoRange, was)
+				if i then
+					setHard(cands[i].id)
+					pos, size = livePos(cands[i].id)
+					if pos then
+						hardPos, hardSize = pos, math.max(size, 2)
+					end
+				end
+			end
 		else
 			hardPos, hardSize = pos, math.max(size, 2)
 			if now - lastSight > 0.2 then
@@ -347,6 +378,21 @@ local function update()
 				setHard(nil)
 			end
 		end
+	end
+	-- (duel camera) an attack with no lock locks the robot you are fighting (the soft target from the last frame)
+	if
+		not hardId
+		and D
+		and D.on
+		and D.auto
+		and LockClient.hardOn
+		and fightingNow
+		and not autoOff
+		and softId
+		and softPos
+	then
+		setHard(softId)
+		hardPos, hardSize = softPos, 6
 	end
 	MoveController.lockAt = if hardId then hardPos else nil
 	-- the soft lock: the best target in front, for casts and the camera's ease
@@ -428,7 +474,18 @@ local function camPre(dt: number)
 			LockRules.frame(K, heroState(root), { x = hardPos.X, y = hardPos.Y, z = hardPos.Z }, hardSize)
 		local pitch = math.asin(math.clamp(look.Y, -1, 1))
 		local k = LockRules.ease(K.hard.turn, dt)
-		local ny = yaw + ((f.yaw - yaw + math.pi) % (2 * math.pi) - math.pi) * k
+		local wantYaw = f.yaw
+		local D = K.duel
+		if D and D.on and CameraController.motion.lean > 0 then
+			-- the duel camera: off to the side of the line between you, so both fighters are in shot
+			local sep = (hardPos - root.Position).Magnitude
+			local pull
+			wantYaw, duelSide, pull = LockRules.duel(D, f.yaw, yaw, duelSide, sep, crowd)
+			duelPull += (pull - duelPull) * LockRules.ease(D.turn, dt)
+		else
+			duelPull += (0 - duelPull) * LockRules.ease(4, dt)
+		end
+		local ny = yaw + ((wantYaw - yaw + math.pi) % (2 * math.pi) - math.pi) * k
 		local np = pitch + (f.pitch - pitch) * k
 		local dir = CFrame.fromOrientation(np, ny, 0).LookVector
 		cam.CFrame = CFrame.lookAt(focus - dir * dist, focus)
@@ -481,7 +538,7 @@ local function camPost(dt: number)
 	local k = LockRules.ease(4, dt)
 	lean += (-side * math.rad(H.lean) * m - lean) * k
 	sway += (side * H.sway * m - sway) * k
-	local back = f.pull
+	local back = f.pull + duelPull
 	if back > 0 then
 		-- never through a wall behind the camera
 		local city = cityFolder()

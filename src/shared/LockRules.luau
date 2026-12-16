@@ -142,6 +142,46 @@ function LockRules.frame(K: any, hero: P3, target: P3, size: number?): Frame
 	}
 end
 
+-- The duel camera (Config.Combat.lock.duel, 2026-12-16): the yaw to put the camera `angle` degrees off the line from
+-- the hero to the target, on side `side` (+1 or -1), given the line's yaw `axis`. `camYaw` is where the camera looks
+-- now: the side it is on is kept unless the camera has gone more than `flip` degrees round to the other side.
+-- Returns the wanted yaw, the side, and the extra pull back (studs) for the distance between them and a crowd.
+function LockRules.duel(
+	D: any,
+	axis: number,
+	camYaw: number,
+	side: number,
+	sep: number,
+	crowd: number
+): (number, number, number)
+	local off = (camYaw - axis + math.pi) % (2 * math.pi) - math.pi
+	local s = if side ~= 0 then side else (if off >= 0 then 1 else -1)
+	if math.abs(off) > math.rad(D.flip) * 0.5 and (if off >= 0 then 1 else -1) ~= s then
+		s = -s
+	end
+	local pull = math.min(D.pullMax, math.max(0, sep) * D.pullPer)
+	if crowd >= D.groupAt then
+		pull += D.groupPull
+	end
+	return axis + s * math.rad(D.angle), s, pull
+end
+
+-- Auto lock's next target when the locked one goes down mid-fight: the nearest candidate within `range` studs
+-- (any direction: the fight is round you), or nil
+function LockRules.nearest(cands: { any }, hero: P3, range: number, except: number?): number?
+	local best, bestD = nil, range * range
+	for i, c in cands do
+		if c.id ~= except and not c.pvp then
+			local dx, dy, dz = c.x - hero.x, c.y - hero.y, c.z - hero.z
+			local d = dx * dx + dy * dy + dz * dz
+			if d <= bestD then
+				best, bestD = i, d
+			end
+		end
+	end
+	return best
+end
+
 function LockRules.ease(rate: number, dt: number): number
 	return 1 - math.exp(-math.max(0, rate) * math.max(0, dt))
 end
