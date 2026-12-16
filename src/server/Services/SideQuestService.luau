@@ -69,6 +69,7 @@ local BuildingService = require(script.Parent.BuildingService)
 local CityBuilder = require(script.Parent.CityBuilder)
 local DataService = require(script.Parent.DataService)
 local HeroService = require(script.Parent.HeroService)
+local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local EnemyService = require(script.Parent.EnemyService)
 local IncidentService = require(script.Parent.IncidentService)
 local MissionService = require(script.Parent.MissionService)
@@ -1828,6 +1829,36 @@ end
 -- fix-respawn (nate's playtest 2026-11-19: "unresponsive buttons when trying to talk to npcs or start side
 -- quests"): every press of a giver's Talk gets an answer: the giver's line, or why not (still loading, too far,
 -- what the giver's next chain waits for). Never a silent return.
+-- (2026-12-16, nate: givers stand but every talk says "Still loading: try again in a moment") the hero, the active
+-- character and whether its save is in, for a talk or an accept. A hero whose save is in but was never applied to
+-- it (the profile came in while no hero record held it) gets it applied now instead of refusing for the whole
+-- session; anything still missing is named once in the error box so the cause shows on screen.
+local loadNoted: { [Player]: boolean } = {}
+local function readyHero(player: Player): (any?, any?)
+	local hero = HeroService.get(player)
+	local profile = DataService.get(player)
+	if hero and profile and not hero.loaded then
+		HeroService.applyProfile(hero, ProfileSchema.active(profile), profile.currency)
+	end
+	local c = StoryService.char(player)
+	if hero and c and hero.loaded then
+		return hero, c
+	end
+	if not loadNoted[player] then
+		loadNoted[player] = true
+		report(
+			string.format(
+				"[Capeline] side quests refused %s as still loading: hero %s, save %s, hero loaded %s",
+				player.Name,
+				tostring(hero ~= nil),
+				tostring(profile ~= nil),
+				tostring(hero ~= nil and hero.loaded == true)
+			)
+		)
+	end
+	return nil, nil
+end
+
 local function refuse(player: Player, why: string, giverId: string?, n: any?)
 	Net.fire("Toast", player, { id = "sqLocked", why = why, n = n })
 	Net.fire("SideQuestTalk", player, { bit = 0, kind = "refused", giver = giverId, why = why })
@@ -1839,9 +1870,8 @@ function SideQuestService._groupOf(player: Player): any
 end
 
 local function talk(player: Player, giverId: string)
-	local hero = HeroService.get(player)
-	local c = StoryService.char(player)
-	if not hero or not c or not hero.loaded then
+	local hero, c = readyHero(player)
+	if not hero or not c then
 		refuse(player, "loading", giverId)
 		return
 	end
@@ -1900,10 +1930,9 @@ local function talk(player: Player, giverId: string)
 end
 
 local function act(player: Player, what: number, bit: number)
-	local hero = HeroService.get(player)
-	local c = StoryService.char(player)
+	local hero, c = readyHero(player)
 	local chain = SideQuestPlan.byBit(Config, bit)
-	if not hero or not c or not hero.loaded then
+	if not hero or not c then
 		Net.fire("Toast", player, { id = "sqLocked", why = "loading", bit = bit })
 		return
 	end
@@ -2441,6 +2470,7 @@ function SideQuestService.init()
 		leave(player)
 		waiting[player] = nil
 		sent[player] = nil
+		loadNoted[player] = nil
 	end)
 	local acc, sendAcc, refreshAcc, eventAcc, safeAcc = 0, 0, 0, 0, 0
 	RunService.Heartbeat:Connect(FrameProf.wrap("SideQuestService", function(dt)

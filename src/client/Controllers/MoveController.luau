@@ -2971,9 +2971,20 @@ step = function(dt: number)
 	elseif mode == "climb" then
 		-- hanging on the wall (Leaping): Leap bounds up (held: again after the grip), Leap with the stick away kicks off
 		local C = M.mobility.leap.climb
-		vel = -wallNormal * C.press
-		if not wallAlong(-wallNormal, C.reach + 0.6) or held() then
+		-- (2026-12-16, nate: "let the leap mobility crawl up walls but slow") the stick crawls over the face
+		local mv = InputController.moveVector()
+		local right = Vector3.new(-wallNormal.Z, 0, wallNormal.X)
+		local crawlV = (Vector3.yAxis * -mv.Z + right * mv.X) * (C.crawl or 0)
+		if crawlV.Magnitude > (C.crawl or 0) then
+			crawlV = crawlV.Unit * C.crawl
+		end
+		vel = crawlV - wallNormal * C.press
+		if not wallAlong(-wallNormal, C.reach + 0.6) and crawlV.Y > 1 and not held() then
+			vault(now) -- crawled up past the top: onto the roof
+		elseif not wallAlong(-wallNormal, C.reach + 0.6) or held() then
 			jumpOff(0, 6) -- the piece it held broke off
+		elseif crawlV.Y < -1 and Workspace:Raycast(pos, Vector3.new(0, -3.4, 0), rayParams) then
+			toGround(0) -- crawled down onto the street
 		elseif InputController.isDown("Leap") and now - gripAt >= C.grip then
 			if ClimbMath.pullsAway(flat.X, flat.Z, wallNormal.X, wallNormal.Z) then
 				climbKick(flat, now)
@@ -3067,7 +3078,8 @@ step = function(dt: number)
 		)
 	elseif mode == "wall" then
 		-- running (Super-speed) or climbing (Acrobat) up a wall
-		local stillWall = wallAlong(-wallNormal, 3.2)
+		local lean = if mobility() == "speed" then M.mobility.speed.wallLean else nil
+		local stillWall = wallAlong(-wallNormal, if lean then lean.reach else 3.2)
 		MoveController.stamina = math.max(0, MoveController.stamina - wallDrain * dt)
 		-- Super-speed keeps running up while Boost or Leap is held or the stick pushes into the wall (the smash
 		-- rule: a wall run needs no Boost now), while stamina lasts
@@ -3086,6 +3098,10 @@ step = function(dt: number)
 			setMode("air")
 		elseif not keepGoing or held() then
 			jumpOff(4, 10)
+		elseif lean and stillWall and root then
+			-- (2026-12-16) Super-speed sprints up it laid back off the face: held `off` studs out so the feet reach
+			local gap = (root.Position - stillWall.Position):Dot(wallNormal)
+			vel = Vector3.new(0, wallSpeed, 0) + wallNormal * math.clamp((lean.off - gap) * 10, -12, 12)
 		else
 			vel = Vector3.new(0, wallSpeed, 0) - wallNormal * 4
 		end

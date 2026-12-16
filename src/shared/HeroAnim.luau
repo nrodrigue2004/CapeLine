@@ -351,6 +351,26 @@ C.wall = { -- climbing
 		Neck = hold(16),
 	},
 }
+-- (2026-12-16, nate: "i want superspeed to run up buildings instead of crawl") Super-speed up a wall: the sprint's
+-- stride with the body laid back off the face (Root +x leans back), the feet striking the wall, the chest to the sky
+-- and the head looking up the wall; MoveController holds the body Move.mobility.speed.wallLean.off studs out
+C.wallSprint = {
+	dur = 0.3,
+	loop = true,
+	joints = {
+		Root = hold(78),
+		Waist = hold(-14),
+		Neck = hold(-30),
+		RightShoulder = { K(0, -60, 0, 8), K(0.15, 70, 0, 8), K(0.3, -60, 0, 8) },
+		LeftShoulder = { K(0, 70, 0, -8), K(0.15, -60, 0, -8), K(0.3, 70, 0, -8) },
+		RightElbow = hold(90),
+		LeftElbow = hold(90),
+		RightHip = { K(0, 75), K(0.15, -20), K(0.3, 75) },
+		LeftHip = { K(0, -20), K(0.15, 75), K(0.3, -20) },
+		RightKnee = { K(0, -20), K(0.075, -70), K(0.15, -100), K(0.225, -60), K(0.3, -20) },
+		LeftKnee = { K(0, -100), K(0.075, -60), K(0.15, -20), K(0.225, -70), K(0.3, -100) },
+	},
+}
 C.wallrun = { -- a sprint, leaning off the wall
 	dur = 0.5,
 	loop = true,
@@ -1146,6 +1166,7 @@ HeroAnim.backShare = 0.55
 HeroAnim.sideShare = 0.6 -- side: the share of the speed to the body's right (+) or left (-), the side-step past this
 HeroAnim.sprintSpeed = 44 -- running faster than this (Super-speed) leans into the sprint
 HeroAnim.runFastSpeed = ClimbAnim.runFastSpeed -- everyone's sprint stride past this (move-2)
+HeroAnim.wallSprintVy = 30 -- going up a wall faster than this is Super-speed's run up it, not a climb
 HeroAnim.flyFastSpeed = 95 -- flying faster than this (a boost) locks into the boost pose
 HeroAnim.diveShare = 0.75 -- falling faster than this share of the flight speed (and over 40) dives
 
@@ -1227,6 +1248,10 @@ function HeroAnim.modeClip(
 		return "waterRun" -- Super-speed across the water (swimming is "swim")
 	elseif mode == "ride" then
 		return ctx and ctx.ride and HeroAnim.RIDE_CLIPS[ctx.ride] or "ride"
+	elseif mode == "climb" and math.abs(ctx and ctx.vy or 0) > 2 then
+		return "wall" -- Leaping crawling over the face on its grab (2026-12-16): the climbing stroke, not the hang
+	elseif mode == "wall" and (ctx and ctx.vy or 0) > HeroAnim.wallSprintVy then
+		return "wallSprint" -- Super-speed running up a wall (2026-12-16; the climbing pose was a crawl)
 	end
 	if C[mode] then
 		return mode

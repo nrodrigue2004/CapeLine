@@ -483,4 +483,44 @@ return function(T: any)
 			)
 		end
 	end)
+	test(
+		"Climb: Super-speed sprints up walls laid back, Leaping crawls slowly on its grab (nate 2026-12-16)",
+		function()
+			local HeroAnim = require("../src/shared/HeroAnim")
+			check(HeroAnim.CLIPS.wallSprint ~= nil, "the run-up clip")
+			check(
+				HeroAnim.modeClip("wall", 0, false, nil, { vy = 60 }) == "wallSprint",
+				"Super-speed up a wall sprints"
+			)
+			check(
+				HeroAnim.modeClip("wall", 0, false, nil, { vy = 0 }) == "wall",
+				"standing still keeps the climb pose"
+			)
+			check(
+				HeroAnim.modeClip("climb", 0, false, nil, { vy = 12 }) == "wall",
+				"Leaping crawling strokes"
+			)
+			check(HeroAnim.modeClip("climb", 0, false, nil, { vy = 0 }) == "climb", "and hangs when still")
+			local L = Config.Move.mobility.speed.wallLean
+			check(
+				L and L.off > 1.5 and L.reach > L.off,
+				"the body held off the wall, the wall still in reach"
+			)
+			local c = Config.Move.mobility.leap.climb.crawl
+			check(
+				c and c > 0 and c < Config.Move.mobility.acrobat.climb / 2,
+				"Leaping crawls, well under the Acrobat"
+			)
+			local mc = fs.readFile("src/client/Controllers/MoveController.luau")
+			check(
+				string.find(mc, "vault(now) -- crawled up past the top", 1, true) ~= nil,
+				"over the top onto the roof"
+			)
+			local sq = fs.readFile("src/server/Services/SideQuestService.luau")
+			check(
+				string.find(sq, "local hero, c = readyHero(player)", 1, true) ~= nil,
+				"side quests apply a save not yet applied"
+			)
+		end
+	)
 end

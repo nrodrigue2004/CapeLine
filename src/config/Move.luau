@@ -489,6 +489,10 @@ return {
 			turnRate = 220, -- degrees per second at speed
 			wallRun = 60, -- studs/s up a wall while sprinting into it
 			wallDrain = 12, -- stamina per second on a wall
+			-- (2026-12-16, nate: "i want superspeed to run up buildings instead of crawl") the run up a wall is a sprint
+			-- with the feet on the face and the body laid back off it (Shared.HeroAnim "wallSprint"), so the body is
+			-- held `off` studs from the wall (looked for within `reach`) for the feet to reach it
+			wallLean = { off = 2.4, reach = 4.2 },
 			waterRun = 45, -- the speed needed to run across water
 			-- the running jump (nate's playtest 2026-11-18: "holding the jump without losing speed"): Leap while
 			-- running faster than `from` is an instant hop that keeps the run's speed (no crouch, no slowdown),
@@ -582,6 +586,10 @@ return {
 				grip = 0.3, -- seconds a grab holds before a held Leap bounds again
 				reach = 3.5, -- studs to a wall that counts as grabbable
 				press = 3, -- studs/s the hands push into the face (keeps the body on it)
+				-- (2026-12-16, nate: "let the leap mobility crawl up walls but slow") on a grab, the stick crawls the
+				-- hero over the face at `crawl` studs/s (up, down, sideways; the Acrobat's crawl runs 40), over the
+				-- top onto the roof; Leap still bounds
+				crawl = 12,
 				side = 14, -- studs/s sideways drift along the face while bounding
 				vault = { up = 36, forward = 24, time = 0.42 },
 				kick = { up = 52, out = 58 },
