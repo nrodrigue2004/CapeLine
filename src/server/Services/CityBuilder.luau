@@ -701,6 +701,8 @@ local function buildOutskirts(world: any, folder: Folder)
 		m.Parent = tilesFolder
 		CityBuilder.builtParts += made
 		if i % perFrame == 0 then
+			-- (2026-12-16) how far along, for the loading card (it stays up until the world is built)
+			Workspace:SetAttribute("WorldBuilt", i / #world.tilePlans)
 			RunService.Heartbeat:Wait()
 		end
 	end

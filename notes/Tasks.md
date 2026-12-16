@@ -340,6 +340,11 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps118: start here (2026-12-16, build playtest-gaps118)
+gaps117 plus a longer loading card (nate: "it cut to game and like nothing was loaded and was super slow"), dash-in line of sight, elites keep the close duel shot. Place: project files capeline/Capeline-playtest-gaps118-2026-12-16.rbxl.
+- [ ] 4209. Start the place: the card shows "BUILDING THE CITY NN%", then "PLACING THE CITY'S PEOPLE", then leaves onto a built city with givers standing and no long slowdown (note how many seconds the card stays up).
+- [ ] 4210. Lock an elite (Captain, Grappler) with 3+ robots round you: the camera stays tight on you and it; a plain robot locked in a pack pulls the camera out.
+
 ### Playtest gaps117: start here (2026-12-16, build playtest-gaps117)
 gaps116 plus the start-up fix for nate's "stuck on starting loading screen" (the box said SideQuestService), robots taking turns and dash-in strikes. Place: project files capeline/Capeline-playtest-gaps117-2026-12-16.rbxl.
 - [ ] 4206. Start the place: the loading card clears and your hero spawns; quest givers appear around the city within a few seconds and side quests start and advance.

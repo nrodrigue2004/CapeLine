@@ -43,6 +43,12 @@ return {
 		sets = { "Hero", "Bodies", "Trooper", "Robots", "Street", "Prologue", "Powers", "Capes", "Life" },
 		icons = true,
 		grace = 3,
+		-- (2026-12-16, nate: "let the game load more with loading screen ... it cut to game and like nothing was
+		-- loaded and was super slow") the card stays up, with a percentage, until the server has built the whole
+		-- world and the side quest givers (up to `worldWait` s), the city round you has streamed in, and the art
+		-- above has preloaded (up to `artWait` s)
+		worldWait = 90,
+		artWait = 20,
 	},
 	tap = { slop = 14, wait = 0.12 },
 	-- (Lane C) seconds a panel waits for its server's answer before it shows the error state and a retry

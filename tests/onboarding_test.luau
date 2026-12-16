@@ -416,13 +416,22 @@ return function(T: any)
 			P ~= nil and #P.sets >= 5 and P.grace > 0 and P.grace <= 4,
 			"the preload list and its short grace"
 		)
+		-- (2026-12-16, nate: the card left before the city was built) it waits for the built world and the givers
+		check(string.find(ls, 'GetAttribute("WorldReady")', 1, true) ~= nil, "it waits for the world")
+		check(string.find(ls, 'GetAttribute("GiversReady")', 1, true) ~= nil, "and the side quest givers")
+		check(
+			string.find(ls, "RequestStreamAroundAsync", 1, true) ~= nil,
+			"and streams in the city round you"
+		)
+		check(P.worldWait >= 30 and P.worldWait <= 120 and P.artWait > P.grace, "capped waits")
 		for _, name in P.sets do
 			check(fs.isFile("art/models/" .. name .. ".rbxm"), name .. " is an imported art set")
 		end
 		check(string.find(ls, "PreloadAsync(list)", 1, true) ~= nil, "it preloads them")
 		check(
-			string.find(ls, "os.clock() - heroAt < grace and os.clock() - start < 12", 1, true) ~= nil,
-			"a short wait, inside the cap"
+			-- (2026-12-16, nate: "let the game load more with loading screen") was grace inside the 12 s cap
+			string.find(ls, "os.clock() - heroAt < math.max(grace, artWait)", 1, true) ~= nil,
+			"the art wait, inside its own cap"
 		)
 		check(
 			has("src/server/Services/HeroService.luau", 'SetAttribute("HeroLoaded", true)'),

@@ -130,12 +130,15 @@ end
 -- and image once; whatever is not done when the card goes keeps streaming as before)
 local preloaded = false
 local grace = 3 -- Config.Ui.preload.grace once the config is in
+local worldWait, artWait = 90, 20 -- Config.Ui.preload.worldWait and artWait (2026-12-16)
 task.spawn(function()
 	pcall(function()
 		local ReplicatedStorage = game:GetService("ReplicatedStorage")
 		local Config = require(ReplicatedStorage:WaitForChild("Config", 5) :: ModuleScript) :: any
 		local P = Config.Ui.preload
 		grace = P.grace or grace
+		worldWait = P.worldWait or worldWait
+		artWait = P.artWait or artWait
 		local list: { any } = {}
 		local art = ReplicatedStorage:FindFirstChild("Art")
 		for _, name in P.sets do
@@ -160,10 +163,33 @@ while player:GetAttribute("HeroLoaded") ~= true and os.clock() - start < 12 do
 	task.wait(0.1)
 end
 local heroAt = os.clock()
-if not preloaded then
-	status.Text = "LOADING THE CITY"
+-- (2026-12-16, nate: "it cut to game and like nothing was loaded and was super slow") the card stays up while the
+-- server finishes the world (Workspace.WorldBuilt, WorldReady) and the side quest givers (GiversReady), up to
+-- Config.Ui.preload.worldWait s, then the city round your hero streams in and the art preloads (up to artWait s)
+local Workspace = game:GetService("Workspace")
+while
+	not (Workspace:GetAttribute("WorldReady") and RS0:GetAttribute("GiversReady"))
+	and os.clock() - heroAt < worldWait
+do
+	local f = Workspace:GetAttribute("WorldBuilt")
+	if Workspace:GetAttribute("WorldReady") then
+		status.Text = "PLACING THE CITY'S PEOPLE"
+	elseif typeof(f) == "number" then
+		status.Text = string.format("BUILDING THE CITY %d%%", math.floor(math.clamp(f, 0, 1) * 100))
+	else
+		status.Text = "BUILDING THE CITY"
+	end
+	task.wait(0.2)
 end
-while not preloaded and os.clock() - heroAt < grace and os.clock() - start < 12 do
+status.Text = "LOADING THE CITY"
+local char = player.Character
+local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+if root and Workspace.StreamingEnabled then
+	pcall(function()
+		player:RequestStreamAroundAsync(root.Position, 10)
+	end)
+end
+while not preloaded and os.clock() - heroAt < math.max(grace, artWait) do
 	task.wait(0.1)
 end
 -- Studio only: if the server hit an error, show it in a red box (tap to close) instead of an empty sky

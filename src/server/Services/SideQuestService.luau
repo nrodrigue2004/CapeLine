@@ -2247,6 +2247,7 @@ local function placeGivers()
 	-- the map's giver markers (positions only; the Journal's rows say which chains are open)
 	ReplicatedStorage:SetAttribute("SideQuestGivers", HttpService:JSONEncode(where))
 	placing = false
+	ReplicatedStorage:SetAttribute("GiversReady", true) -- the loading card waits for it (2026-12-16)
 end
 
 -- A free event that opened while the server runs (its season ended, or Studio's "eventchains 1"): its giver steps
@@ -2480,6 +2481,7 @@ function SideQuestService.init()
 	task.spawn(function()
 		local ok, err = xpcall(placeGivers, debug.traceback)
 		placing = false
+		ReplicatedStorage:SetAttribute("GiversReady", true)
 		if not ok then
 			report("[Capeline] side quest givers failed: " .. tostring(err))
 		end
