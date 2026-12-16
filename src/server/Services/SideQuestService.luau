@@ -2194,11 +2194,33 @@ local function placeGiver(id: string, gv: any)
 end
 
 -- Every giver that stands now; a free event's giver (gv.event, 2026-11-23) only while its event is open
+-- (2026-12-16, nate: "sidequest service issue still exists") one giver that fails to build (a bad site, look or
+-- mesh) used to stop SideQuestService.init right there: every later giver missing, and the accept/act remote,
+-- the profile hook, the kill and incident hooks and the step ticker never connected, so side quests could not be
+-- taken or advanced all session. Now each giver is built on its own; a failure skips that giver only and names it
+-- in the Studio error box (ReplicatedStorage.ServerErrors).
+local function report(text: string)
+	warn(text)
+	local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
+	if log then
+		log.Value = string.sub(log.Value .. text .. "\n", -3000)
+	end
+end
+SideQuestService._failed = {} :: { [string]: string }
 local function placeGivers()
-	ReplicatedStorage:SetAttribute("SideQuestSites", HttpService:JSONEncode(placeSites()))
+	local okSites, sites = xpcall(placeSites, debug.traceback)
+	if okSites then
+		ReplicatedStorage:SetAttribute("SideQuestSites", HttpService:JSONEncode(sites))
+	else
+		report("[Capeline] side quest sites failed: " .. tostring(sites))
+	end
 	for id, gv in SQ.givers do
 		if (not gv.dev or RunService:IsStudio()) and SideQuestPlan.giverOpen(Config, id) then
-			placeGiver(id, gv)
+			local ok, err = xpcall(placeGiver, debug.traceback, id, gv)
+			if not ok then
+				SideQuestService._failed[id] = tostring(err)
+				report(string.format("[Capeline] side quest giver %s failed to place: %s", id, tostring(err)))
+			end
 		end
 	end
 	-- the map's giver markers (positions only; the Journal's rows say which chains are open)
@@ -2210,9 +2232,19 @@ end
 function SideQuestService.placeEventGivers(): number
 	local n = 0
 	for id, gv in SQ.givers do
-		if gv.event and not givers[id] and SideQuestPlan.giverOpen(Config, id) then
-			placeGiver(id, gv)
-			n += 1
+		if
+			gv.event
+			and not givers[id]
+			and not SideQuestService._failed[id]
+			and SideQuestPlan.giverOpen(Config, id)
+		then
+			local ok, err = xpcall(placeGiver, debug.traceback, id, gv)
+			if ok then
+				n += 1
+			else
+				SideQuestService._failed[id] = tostring(err)
+				report(string.format("[Capeline] side quest giver %s failed to place: %s", id, tostring(err)))
+			end
 		end
 	end
 	if n > 0 then
@@ -2285,7 +2317,6 @@ function SideQuestService.dev(player: Player, what: number)
 end
 
 function SideQuestService.init()
-	placeGivers()
 	Net.on("SideQuestAct", act)
 	Net.on("SideQuestSkipAhead", SideQuestService.skipAhead)
 	StoryService.Changed:Connect(refresh)
@@ -2417,6 +2448,9 @@ function SideQuestService.init()
 			end
 		end
 	end))
+	-- last, after every remote and hook above is connected (2026-12-16): a giver that fails can no longer leave
+	-- side quests unable to start or advance
+	placeGivers()
 end
 
 return SideQuestService
