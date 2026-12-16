@@ -4147,7 +4147,11 @@ function CombatService.init()
 		local L = Config.Combat.lock.duel.lunge
 		local now = os.clock()
 		local dist = (Vector3.new(e.x, e.y, e.z) - root.Position).Magnitude
-		if LockRules.lungeOk(L, dist, now - (hero.lungeAt or -math.huge)) then
+		local r = root.Position
+		if
+			LockRules.lungeOk(L, dist, now - (hero.lungeAt or -math.huge))
+			and los(r.X, r.Y + 1.5, r.Z, e.x, e.y + 1.5, e.z) -- never through a wall
+		then
 			hero.lungeAt = now
 			MoveGuard.grant(hero, dist + L.slack)
 		end

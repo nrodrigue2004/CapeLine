@@ -571,7 +571,11 @@ function CombatClient.fire(id: string, charge: number?): boolean
 		if L and tpos and tid > 0 then
 			local to = tpos - root.Position
 			local d = LockRules.lunge(L, to.Magnitude, range)
-			if d and to.Magnitude > 0.5 then
+			if
+				d
+				and to.Magnitude > 0.5
+				and rayDist(root.Position + CHEST, to.Unit, to.Magnitude) >= to.Magnitude - 3
+			then
 				Net.send("CombatLunge", tid)
 				MoveController.dash(to.Unit, d, L.time)
 				CameraController.lean(to.Unit)
