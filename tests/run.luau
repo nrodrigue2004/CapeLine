@@ -1010,10 +1010,14 @@ test("M2: Awakening meter, 15 s window, damage, and team-up combos", function()
 	Awakening.hurt(Config, m, 0.2, 0)
 	near(m.value, 53, 1e-9, "losing 20% health adds 10")
 	check(not Awakening.ready(Config, m, 0), "not full yet")
-	for _ = 1, 20 do
+	for _ = 1, 50 do
 		Awakening.gain(Config, m, "kill", 1, 0)
 	end
-	check(m.value == 100 and Awakening.ready(Config, m, 0), "capped at 100 and ready")
+	check(Config.Abilities.awakening.max == 250, "nate's card 2026-11-27: the meter holds 250")
+	check(
+		m.value == Config.Abilities.awakening.max and Awakening.ready(Config, m, 0),
+		"capped at the max and ready"
+	)
 	check(Awakening.start(Config, m, 10), "awaken")
 	check(m.value == 0 and Awakening.active(m, 24.9) and not Awakening.active(m, 25.1), "15 s")
 	near(Awakening.damageMult(Config, m, 12), 1.2, 1e-9, "+20% damage")
