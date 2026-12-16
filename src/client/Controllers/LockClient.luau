@@ -494,7 +494,11 @@ local function camPre(dt: number)
 			-- the duel camera: off to the side of the line between you, so both fighters are in shot
 			local sep = (hardPos - root.Position).Magnitude
 			local pull
-			wantYaw, duelSide, pull = LockRules.duel(D, f.yaw, yaw, duelSide, sep, crowd)
+			-- (2026-12-16, the plan's "elites and bosses get the close duel framing") a locked elite or the boss keeps
+			-- the tight two-fighter shot even with a pack round you; plain robots pull out to show the pack
+			local cfg = if hardId == BOSS then nil else EnemyRenderer.cfgOf(hardId)
+			local close = hardId == BOSS or (cfg ~= nil and cfg.elite == true)
+			wantYaw, duelSide, pull = LockRules.duel(D, f.yaw, yaw, duelSide, sep, if close then 0 else crowd)
 			duelPull += (pull - duelPull) * LockRules.ease(D.turn, dt)
 		else
 			duelPull += (0 - duelPull) * LockRules.ease(4, dt)

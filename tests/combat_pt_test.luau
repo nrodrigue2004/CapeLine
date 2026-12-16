@@ -574,6 +574,16 @@ return function(T: any)
 			local R = require("../src/shared/Remotes")
 			check(R.CombatLunge and R.CombatLunge.dir == "C2S", "the remote")
 			check(Config.Enemies.caps.attackingOneHero == 2, "robots take turns: at most 2 on one hero")
+			local lc = fs.readFile("src/client/Controllers/LockClient.luau")
+			check(
+				string.find(lc, "if close then 0 else crowd", 1, true) ~= nil,
+				"elites and the boss keep the close duel shot"
+			)
+			local cs = fs.readFile("src/server/Services/CombatService.luau")
+			check(
+				string.find(cs, "and los(r.X, r.Y + 1.5, r.Z", 1, true) ~= nil,
+				"the server's lunge needs line of sight"
+			)
 		end
 	)
 end
