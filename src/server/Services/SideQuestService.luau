@@ -85,6 +85,32 @@ local SideQuestService = {}
 SideQuestService.StepPaid = require(Shared:WaitForChild("Util"):WaitForChild("Signal")).new()
 
 local SQ = Config.SideQuests
+
+-- (2026-12-16) a side quest error shown in the Studio error box (ReplicatedStorage.ServerErrors), not only Output
+local function report(text: string)
+	warn(text)
+	local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
+	if log then
+		log.Value = string.sub(log.Value .. text .. "\n", -3000)
+	end
+end
+
+-- (2026-12-16, nate: "side quests still dont work") every side quest entry point (a talk, the Journal's accept, the
+-- once-a-second refresh that starts an accepted chain, each goal's tick and failsafe, the state push) runs guarded:
+-- an error in one no longer stops the rest of that tick silently, and each different error is named once on screen
+local reported: { [string]: boolean } = {}
+local function guarded<A...>(label: string, fn: (A...) -> ()): (A...) -> ()
+	return function(...: A...)
+		local ok, err = xpcall(fn, debug.traceback, ...)
+		if not ok then
+			local key = label .. ":" .. string.sub(tostring(err), 1, 160)
+			if not reported[key] then
+				reported[key] = true
+				report(string.format("[Capeline] side quest %s failed: %s", label, tostring(err)))
+			end
+		end
+	end
+end
 local IC = Config.Incidents
 local STAKE = Config.Contracts.types.Stakeout
 local TAG = -9100
@@ -2181,7 +2207,7 @@ local function placeGiver(id: string, gv: any)
 		local hero = HeroService.get(player)
 		local p = hero and HeroService.position(hero)
 		if p and (p - body.Position).Magnitude <= SQ.range + 4 then
-			talk(player, id)
+			guarded("talk", talk)(player, id)
 		else
 			refuse(player, "far", id)
 		end
@@ -2206,13 +2232,6 @@ end
 -- the profile hook, the kill and incident hooks and the step ticker never connected, so side quests could not be
 -- taken or advanced all session. Now each giver is built on its own; a failure skips that giver only and names it
 -- in the Studio error box (ReplicatedStorage.ServerErrors).
-local function report(text: string)
-	warn(text)
-	local log = ReplicatedStorage:FindFirstChild("ServerErrors") :: StringValue?
-	if log then
-		log.Value = string.sub(log.Value .. text .. "\n", -3000)
-	end
-end
 SideQuestService._failed = {} :: { [string]: string }
 local placing = false -- the givers are still being built (placeEventGivers waits)
 
@@ -2343,9 +2362,14 @@ function SideQuestService.dev(player: Player, what: number)
 end
 
 function SideQuestService.init()
-	Net.on("SideQuestAct", act)
+	Net.on("SideQuestAct", guarded("accept", act))
 	Net.on("SideQuestSkipAhead", SideQuestService.skipAhead)
-	StoryService.Changed:Connect(refresh)
+	local gTick, gSafe, gRefresh, gPush =
+		guarded("step", tickGoal),
+		guarded("failsafe", failsafeGoal),
+		guarded("refresh", refresh),
+		guarded("state", pushState)
+	StoryService.Changed:Connect(gRefresh)
 	DataService.Loaded:Connect(function(player)
 		-- a character slot switch loads another character: its own chain, step and side
 		if memberOf[player] then
@@ -2433,7 +2457,7 @@ function SideQuestService.init()
 			if not g.finished then
 				for _, goal in g.goals do
 					if not goal.done and not g.finished then
-						tickGoal(g, goal, d)
+						gTick(g, goal, d)
 					end
 				end
 			end
@@ -2445,7 +2469,7 @@ function SideQuestService.init()
 			for g in groups do
 				for _, goal in g.goals do
 					if not g.finished then
-						failsafeGoal(g, goal, now)
+						gSafe(g, goal, now)
 					end
 				end
 			end
@@ -2453,7 +2477,7 @@ function SideQuestService.init()
 		if refreshAcc >= 1 then
 			refreshAcc = 0
 			for _, player in Players:GetPlayers() do
-				refresh(player)
+				gRefresh(player)
 			end
 			-- (2026-11-23) a free event opening mid-server (once a minute is plenty)
 			eventAcc += 1
@@ -2469,7 +2493,7 @@ function SideQuestService.init()
 				local state = stateFor(g, player)
 				local last = sent[player]
 				if not (last and unchanged(last.s, state, now - last.at)) then
-					pushState(player, state)
+					gPush(player, state)
 				end
 			end
 		end
