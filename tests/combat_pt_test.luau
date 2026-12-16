@@ -558,4 +558,22 @@ return function(T: any)
 			check(LockRules.nearest(cands, hero, 9, 4) == nil, "only within range; never a player")
 		end
 	)
+	test(
+		"PT combat: dash-in strikes lunge to a robot just past reach, server-checked (2026-12-16)",
+		function()
+			local L = Config.Combat.lock.duel.lunge
+			check(L and L.on, "on")
+			check(LockRules.lunge(L, 12, 6) == 12 - L.stop, "lunges in and stops short")
+			check(LockRules.lunge(L, 5, 6) == nil, "already in reach: no lunge")
+			check(LockRules.lunge(L, L.max + 1, 6) == nil, "too far: no lunge")
+			check(LockRules.lunge(L, 12, L.melee + 10) == nil, "a ranged basic never lunges")
+			check(LockRules.lungeOk(L, L.max + L.slack - 0.1, L.gap), "the server grants a close one")
+			check(not LockRules.lungeOk(L, L.max + L.slack + 1, L.gap), "never a far one")
+			check(not LockRules.lungeOk(L, 10, L.gap * 0.5), "at most once a gap")
+			check(not LockRules.lungeOk(L, 0 / 0, L.gap), "never NaN")
+			local R = require("../src/shared/Remotes")
+			check(R.CombatLunge and R.CombatLunge.dir == "C2S", "the remote")
+			check(Config.Enemies.caps.attackingOneHero == 2, "robots take turns: at most 2 on one hero")
+		end
+	)
 end

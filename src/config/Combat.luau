@@ -321,6 +321,11 @@ return {
 		-- when a locked robot goes down while you are still fighting (`autoFight` s since your last attack) the lock
 		-- moves to the nearest robot within `autoRange` studs. Settings "Lock-on button" off turns all of it off.
 		duel = {
+			-- (2026-12-16, nate: the Storm-style fight) dash-in strikes: a melee basic with a robot locked beyond the
+			-- swing's reach but within `max` studs lunges in first (`time` s, stopping `stop` short), then swings.
+			-- The server grants the move (CombatLunge: a live robot within max + slack, at most once every `gap`
+			-- s); never toward a player (PvP stays footwork)
+			lunge = { on = true, max = 16, stop = 4, time = 0.14, gap = 0.35, slack = 5, melee = 12 },
 			on = true,
 			angle = 32,
 			flip = 70,

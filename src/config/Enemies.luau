@@ -1692,7 +1692,7 @@ return {
 	},
 	caps = {
 		perServer = 90,
-		attackingOneHero = 6,
+		attackingOneHero = 2, -- (2026-12-16, nate: the Storm-style fight) was 6: robots take turns, the rest circle at waitRing
 		waitRing = 16, -- (polish pass 2026-11-23) a robot past the cap circles the fight this far out (EnemySim waitTurn)
 		aiTicksPerFrame = 40,
 		-- (polish pass 5, playing together) robots spread their attention over a party: a hero already fought by n

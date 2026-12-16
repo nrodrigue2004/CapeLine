@@ -2085,10 +2085,17 @@ local function buildSet(id: string, square: any, field: boolean?)
 	end
 end
 
+local PLACE_BUDGET = 0.012 -- seconds of site and giver building a frame (2026-12-16)
+
 local function placeSites(): { [string]: { number } }
 	local world = CityBuilder.world
 	local out = {}
+	local frameAt = os.clock()
 	for id, st in SQ.sites or {} do
+		if os.clock() - frameAt > PLACE_BUDGET then
+			task.wait() -- (2026-12-16) a few sites a frame, as the givers
+			frameAt = os.clock()
+		end
 		local b, door = SideQuestSites.place(Config, world, id)
 		if b and door then
 			if st.square then
@@ -2207,6 +2214,8 @@ local function report(text: string)
 	end
 end
 SideQuestService._failed = {} :: { [string]: string }
+local placing = false -- the givers are still being built (placeEventGivers waits)
+
 local function placeGivers()
 	local okSites, sites = xpcall(placeSites, debug.traceback)
 	if okSites then
@@ -2214,8 +2223,20 @@ local function placeGivers()
 	else
 		report("[Capeline] side quest sites failed: " .. tostring(sites))
 	end
+	-- (2026-12-16, nate: "stuck on starting loading screen", the error box said the server's start step was
+	-- SideQuestService) every giver's rig, look and set piece built in one frame held the whole server past the
+	-- loading card's 25 s: givers now build a few per frame (PLACE_BUDGET s of work, then the next frame)
+	local frameAt = os.clock()
 	for id, gv in SQ.givers do
-		if (not gv.dev or RunService:IsStudio()) and SideQuestPlan.giverOpen(Config, id) then
+		if os.clock() - frameAt > PLACE_BUDGET then
+			task.wait()
+			frameAt = os.clock()
+		end
+		if
+			(not gv.dev or RunService:IsStudio())
+			and SideQuestPlan.giverOpen(Config, id)
+			and not givers[id]
+		then
 			local ok, err = xpcall(placeGiver, debug.traceback, id, gv)
 			if not ok then
 				SideQuestService._failed[id] = tostring(err)
@@ -2225,12 +2246,16 @@ local function placeGivers()
 	end
 	-- the map's giver markers (positions only; the Journal's rows say which chains are open)
 	ReplicatedStorage:SetAttribute("SideQuestGivers", HttpService:JSONEncode(where))
+	placing = false
 end
 
 -- A free event that opened while the server runs (its season ended, or Studio's "eventchains 1"): its giver steps
 -- out now. Returns how many givers were placed.
 function SideQuestService.placeEventGivers(): number
 	local n = 0
+	if placing then
+		return 0 -- the first build is still going; it places open event givers itself
+	end
 	for id, gv in SQ.givers do
 		if
 			gv.event
@@ -2450,7 +2475,15 @@ function SideQuestService.init()
 	end))
 	-- last, after every remote and hook above is connected (2026-12-16): a giver that fails can no longer leave
 	-- side quests unable to start or advance
-	placeGivers()
+	-- (2026-12-16) on its own thread, a few givers a frame, so the server's start never waits on them
+	placing = true
+	task.spawn(function()
+		local ok, err = xpcall(placeGivers, debug.traceback)
+		placing = false
+		if not ok then
+			report("[Capeline] side quest givers failed: " .. tostring(err))
+		end
+	end)
 end
 
 return SideQuestService

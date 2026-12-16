@@ -34,6 +34,9 @@ local Remotes: { [string]: RemoteDef } = {
 	CombatResult = { dir = "S2C" }, -- batched hits, 10 Hz, to players within 150 studs
 	CombatEvents = { dir = "S2C" }, -- enemy shots, deaths and hero hits for the effects, 10 Hz batches
 
+	-- dash-in strike (2026-12-16): the robot id a melee basic lunges to; the server grants the move when it is close
+	-- (Shared.LockRules.lungeOk, Config.Combat.lock.duel.lunge)
+	CombatLunge = { dir = "C2S", schema = { n(1, 2 ^ 31) }, rate = 5, burst = 5 },
 	CombatCancel = { dir = "C2S", schema = { n(0, 2 ^ 31) }, rate = 4, burst = 4 }, -- stop a channel (seq)
 	-- a held beam or breath (Searing Gaze, Rime Breath; 2026-11-23, Shared.SweepRules): its seq and the camera's aim
 	-- while the key is held (Config.Combat.sweep.aimRate a second; the server turns it at most turnRate a second)

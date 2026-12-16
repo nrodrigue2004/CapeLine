@@ -42,6 +42,7 @@ local Status = require(Shared:WaitForChild("Status"))
 local CastPlan = require(Shared:WaitForChild("CastPlan")) -- (polish pass 3) the leap's time, the twin line's way
 
 local InputController = require(script.Parent.InputController)
+local LockRules = require(Shared:WaitForChild("LockRules")) -- dash-in strikes (2026-12-16)
 local MoveController = require(script.Parent.MoveController)
 local CameraController = require(script.Parent.CameraController)
 local CinemaClient = require(script.Parent.CinemaClient) -- lore step 7: a hit ends a device-started scene
@@ -281,6 +282,11 @@ end
 -- Pick the aim point and the target hint for an ability
 -- Lock-on (LockClient sets it): the hard lock's target, else the soft lock's, when in the cast's reach
 CombatClient.lockAim = nil :: ((number, Vector3) -> (Vector3?, number))?
+-- (2026-12-16) the robot a melee basic may lunge to, set by LockClient: position and robot id, or nil
+CombatClient.lungeTarget = nil :: (() -> (Vector3?, number))?
+local lunged = false -- the swing that ends a lunge (it never lunges again)
+local lungeAt = -math.huge -- the last lunge (the server grants one every Combat.lock.duel.lunge.gap s)
+local lungeUntil = 0 -- a dash-in strike is on its way: its swing comes when the lunge lands
 
 local function aim(range: number, origin: Vector3): (Vector3, number, Vector3?)
 	local lock = CombatClient.lockAim
@@ -548,6 +554,38 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	end
 	local eyeFn = EyeBeamFx.centreFn(char, myChest)
 	local range = rangeOf(eff)
+	if now < lungeUntil and not lunged then
+		return false -- the lunge's own swing is on its way
+	end
+	if
+		slot == "basic"
+		and not lunged
+		and CombatClient.lungeTarget
+		and MoveController.mode ~= "dash"
+		and now - lungeAt >= (C.lock.duel and C.lock.duel.lunge.gap or 0)
+	then
+		-- dash-in strike (2026-12-16, nate: the Storm-style fight): a melee basic with a robot locked just past its
+		-- reach lunges in first (the server grants the move, CombatLunge), then swings from there as it lands
+		local L = C.lock.duel and C.lock.duel.lunge
+		local tpos, tid = CombatClient.lungeTarget()
+		if L and tpos and tid > 0 then
+			local to = tpos - root.Position
+			local d = LockRules.lunge(L, to.Magnitude, range)
+			if d and to.Magnitude > 0.5 then
+				Net.send("CombatLunge", tid)
+				MoveController.dash(to.Unit, d, L.time)
+				CameraController.lean(to.Unit)
+				lungeUntil = now + L.time
+				lungeAt = now
+				task.delay(L.time, function()
+					lunged = true
+					CombatClient.fire(id, charge)
+					lunged = false
+				end)
+				return true
+			end
+		end
+	end
 	local point, hint, targetPos = aim(range, origin)
 	local dir = point - origin
 	if dir.Magnitude < 0.5 then

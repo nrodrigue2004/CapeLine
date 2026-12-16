@@ -223,4 +223,22 @@ function LockRules.marker(M: any, px: number, t: number, hard: boolean): { bars:
 	return { bars = bars, diamond = if hard then px * 0.22 else nil }
 end
 
+-- Dash-in strike (2026-12-16): how far a melee basic of reach `reach` lunges toward a locked robot `dist` studs away
+-- (Config.Combat.lock.duel.lunge), or nil when it is already in reach, too far, or the basic is not melee
+function LockRules.lunge(L: any, dist: number, reach: number): number?
+	if not L or not L.on or reach > L.melee or dist > L.max or dist ~= dist then
+		return nil
+	end
+	local d = dist - L.stop
+	if d <= math.max(1.5, reach * 0.5) then
+		return nil
+	end
+	return d
+end
+
+-- The server's check of a lunge: is a robot `dist` studs away close enough, and has `gap` passed since the last?
+function LockRules.lungeOk(L: any, dist: number, since: number): boolean
+	return L ~= nil and L.on and dist == dist and dist <= L.max + L.slack and since >= L.gap * 0.8
+end
+
 return LockRules

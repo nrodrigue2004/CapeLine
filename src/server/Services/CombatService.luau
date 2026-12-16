@@ -38,6 +38,7 @@ local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local Awakening = require(Shared:WaitForChild("Awakening"))
 local ClashRules = require(Shared:WaitForChild("ClashRules"))
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
+local LockRules = require(Shared:WaitForChild("LockRules")) -- dash-in strikes (2026-12-16)
 local EnemySim = require(Shared:WaitForChild("EnemySim")) -- (polish pass 27) knockWeight
 local BuildingState = require(Shared:WaitForChild("BuildingState"))
 local Status = require(Shared:WaitForChild("Status"))
@@ -4131,6 +4132,26 @@ function CombatService.init()
 			PerfMonitor.add("combat", (os.clock() - t0) * 1000)
 		end
 	)
+	-- dash-in strike (2026-12-16, the Storm-style fight): a melee basic lunges to a locked robot; the move is granted
+	-- only toward a live robot within the lunge's reach (never a player), at most once every gap s
+	Net.on("CombatLunge", function(player, id: number)
+		local hero = HeroService.get(player)
+		local root = hero and HeroService.rootPart(hero)
+		local e = EnemyService.get(id)
+		if not hero or not root or not e or not hero.alive or hero.downed or HeroService.disabled(hero) then
+			return
+		end
+		if (e.health or 0) <= 0 then
+			return
+		end
+		local L = Config.Combat.lock.duel.lunge
+		local now = os.clock()
+		local dist = (Vector3.new(e.x, e.y, e.z) - root.Position).Magnitude
+		if LockRules.lungeOk(L, dist, now - (hero.lungeAt or -math.huge)) then
+			hero.lungeAt = now
+			MoveGuard.grant(hero, dist + L.slack)
+		end
+	end)
 	-- hold to charge: the server times the hold from the press
 	Net.on("CombatCharge", function(player, num: number)
 		local hero = HeroService.get(player)

@@ -211,6 +211,20 @@ local function lockAim(range: number, origin: Vector3): (Vector3?, number)
 	return nil, 0
 end
 
+-- Dash-in strikes (2026-12-16): the robot a melee basic may lunge to: the hard target, else the soft one; never a
+-- player or the boss (the server grants only a lunge to a live robot)
+local function lungeTarget(): (Vector3?, number)
+	for _, id in { hardId, if LockClient.softOn then softId else nil } do
+		if id and id ~= BOSS then
+			local pos = EnemyRenderer.lockable(id)
+			if pos then
+				return pos, id
+			end
+		end
+	end
+	return nil, 0
+end
+
 ---------------------------------------------------------------------------
 -- The marker
 ---------------------------------------------------------------------------
@@ -556,6 +570,7 @@ end
 function LockClient.init()
 	buildMarker()
 	CombatClient.lockAim = lockAim
+	CombatClient.lungeTarget = lungeTarget
 	InputController.Pressed:Connect(function(action: string)
 		if action == "Lock" then
 			lockPressAt = os.clock()

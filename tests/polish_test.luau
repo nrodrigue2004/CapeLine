@@ -197,6 +197,25 @@ return function(T: any)
 		end
 	)
 
+	test(
+		"SQ boot: givers and sites build a few a frame on their own thread, never holding the server's start (2026-12-16)",
+		function()
+			local src = fs.readFile("src/server/Services/SideQuestService.luau")
+			local init = string.match(src, "function SideQuestService%.init%(%)(.*)$") or ""
+			check(
+				string.find(init, "task.spawn(function()", 1, true) ~= nil,
+				"init starts the build on its own thread"
+			)
+			check(string.find(init, "\n\tplaceGivers()", 1, true) == nil, "never in init's own frame")
+			local _, waits = string.gsub(src, "if os%.clock%(%) %- frameAt > PLACE_BUDGET then", "")
+			check(waits >= 2, "sites and givers yield once their frame's budget is spent")
+			check(
+				string.find(src, "if placing then", 1, true) ~= nil,
+				"event givers wait for the first build"
+			)
+		end
+	)
+
 	test("SQ juice: the server sends each moment's facts; no side quest toast stays silent", function()
 		local svc = src("src/server/Services/SideQuestService.luau")
 		check(

@@ -591,7 +591,7 @@ test("M1: populate keeps 3 drones near each hero, out of sight, under the server
 	for _, c in per do
 		worst = math.max(worst, c)
 	end
-	check(worst <= Config.Enemies.caps.attackingOneHero, "at most 6 attackers per hero")
+	check(worst <= Config.Enemies.caps.attackingOneHero, "at most the cap of attackers per hero")
 end)
 
 test("M1: 90 drones and 30 heroes step inside the enemy budget (2.5 ms a frame)", function()
