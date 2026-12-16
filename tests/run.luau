@@ -4256,11 +4256,11 @@ end)
 test("M6: boss HP scales with heroes and the median level, minus Raid prep (at most 15%)", function()
 	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000; pass 33: 78,000), on the typical hero's damage curve
 	-- (Boss.hp.curve; was 1 + 0.1 x (L - 1))
-	check(BossMath.maxHp(Config, 1, 20, 0) == 83000, "one hero at level 20") -- (polish pass 33: perHero 78,000)
-	check(BossMath.maxHp(Config, 10, 20, 0) == 785000, "ten heroes")
-	near(BossMath.maxHp(Config, 10, 30, 0), 785000 * 1.813, 1, "level 30 on the damage curve")
-	check(BossMath.maxHp(Config, 10, 20, 2) == 737900, "2 prep clears: -6%")
-	check(BossMath.maxHp(Config, 10, 20, 9) == 667250, "capped at -15%")
+	check(BossMath.maxHp(Config, 1, 20, 0) == 75000, "one hero at level 20") -- (polish pass 33: perHero 78,000; 2026-12-16: 70,000)
+	check(BossMath.maxHp(Config, 10, 20, 0) == 705000, "ten heroes")
+	near(BossMath.maxHp(Config, 10, 30, 0), 705000 * 1.813, 1, "level 30 on the damage curve")
+	check(BossMath.maxHp(Config, 10, 20, 2) == 662700, "2 prep clears: -6%")
+	check(BossMath.maxHp(Config, 10, 20, 9) == 599250, "capped at -15%")
 	check(
 		BossMath.phase(Config, 0.9) == 1
 			and BossMath.phase(Config, 0.5) == 2

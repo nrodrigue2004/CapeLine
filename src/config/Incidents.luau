@@ -363,7 +363,7 @@ return {
 			side = "hero",
 			where = "street",
 			time = 110,
-			par = 18, -- seconds for a tidy solo clear (polish pass 34; medal.par)
+			par = 19, -- seconds for a tidy solo clear (polish pass 34; medal.par; 18 -> 19 with the Awakening at 250, 2026-12-16)
 			requires = { "Captain" },
 			text = "Break the warband: down its {Captain}",
 			steps = {
@@ -686,7 +686,7 @@ return {
 			like = "CaptainWarband",
 			where = "street",
 			time = 110,
-			par = 18, -- seconds for a tidy solo clear (polish pass 34; medal.par)
+			par = 19, -- seconds for a tidy solo clear (polish pass 34; medal.par; 18 -> 19 with the Awakening at 250, 2026-12-16)
 			requires = { "Captain" },
 			text = "A rival {Captain} is taking your block: down it",
 			steps = {

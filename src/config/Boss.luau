@@ -96,7 +96,7 @@ return {
 		base = 5000, -- was 60,000
 		-- was 4,000; (polish pass 33) 82,000 -> 78,000: its heavier hits keep a lone hero Downed longer (16% of a solo fight
 		-- to 27-30% in the band's sim), so a little less health keeps pass 20's solo band. NATE TO TUNE
-		perHero = 78000,
+		perHero = 70000, -- 78,000 -> 70,000 (2026-12-16): the Awakening at 250 fills less in a fight, so solo ran 151-158 s
 		atLevel = 20,
 		range = 600,
 		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and
