@@ -10010,6 +10010,360 @@
     "title": "The Auctioneer"
   },
   {
+    "bit": 144,
+    "body": {
+      "build": "heavy",
+      "eye": [
+        255,
+        120,
+        60
+      ],
+      "height": 7,
+      "hookArm": true,
+      "metal": [
+        120,
+        110,
+        100
+      ],
+      "suit": [
+        70,
+        55,
+        45
+      ],
+      "trim": [
+        200,
+        120,
+        50
+      ]
+    },
+    "colors": [
+      [
+        30,
+        80,
+        60
+      ],
+      [
+        230,
+        190,
+        60
+      ],
+      [
+        255,
+        220,
+        100
+      ]
+    ],
+    "dress": "Mint",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        100
+      ],
+      "metal": [
+        200,
+        170,
+        90
+      ],
+      "suit": [
+        30,
+        80,
+        60
+      ],
+      "trim": [
+        230,
+        190,
+        60
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Mint",
+    "kind": "Grappler",
+    "look": {
+      "build": 3,
+      "colors": [
+        7,
+        4,
+        18
+      ],
+      "gender": 1,
+      "hair": 18,
+      "hairless": true,
+      "height": 4,
+      "mats": {},
+      "pieces": {
+        "beard": "Gentleman's White Moustache",
+        "feet": "Armored Boots",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Check It"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Mortimer Mint",
+    "person": "Mint",
+    "rgb": [
+      [
+        40,
+        150,
+        80
+      ],
+      [
+        255,
+        210,
+        60
+      ],
+      [
+        245,
+        245,
+        245
+      ]
+    ],
+    "tints": {},
+    "title": "The Coin Collector"
+  },
+  {
+    "bit": 145,
+    "body": {
+      "build": "heavy",
+      "cape": [
+        92,
+        40,
+        140
+      ],
+      "eye": [
+        255,
+        255,
+        255
+      ],
+      "height": 7.5,
+      "metal": [
+        35,
+        35,
+        45
+      ],
+      "shield": true,
+      "suit": [
+        30,
+        30,
+        42
+      ],
+      "trim": [
+        235,
+        235,
+        245
+      ]
+    },
+    "colors": [
+      [
+        170,
+        140,
+        200
+      ],
+      [
+        245,
+        245,
+        250
+      ],
+      [
+        170,
+        230,
+        255
+      ]
+    ],
+    "dress": "Prim",
+    "dressBody": {
+      "eye": [
+        170,
+        230,
+        255
+      ],
+      "metal": [
+        200,
+        190,
+        220
+      ],
+      "suit": [
+        170,
+        140,
+        200
+      ],
+      "trim": [
+        245,
+        245,
+        250
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Prim",
+    "kind": "NullSentinel",
+    "look": {
+      "build": 1,
+      "colors": [
+        12,
+        18,
+        9
+      ],
+      "gender": 2,
+      "hair": 18,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Platinum Blonde Bundles",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Mildly Irritated Face"
+      },
+      "skin": 1,
+      "tints": {}
+    },
+    "name": "Prudence Prim",
+    "person": "Prim",
+    "rgb": [
+      [
+        120,
+        80,
+        220
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        110,
+        210,
+        255
+      ]
+    ],
+    "tints": {},
+    "title": "The Noise Warden"
+  },
+  {
+    "bit": 146,
+    "body": {
+      "build": "slim",
+      "eye": [
+        80,
+        200,
+        255
+      ],
+      "height": 5.5,
+      "jetColor": [
+        110,
+        200,
+        255
+      ],
+      "jets": true,
+      "metal": [
+        150,
+        160,
+        175
+      ],
+      "suit": [
+        200,
+        205,
+        215
+      ],
+      "trim": [
+        40,
+        120,
+        220
+      ],
+      "wings": true
+    },
+    "colors": [
+      [
+        30,
+        30,
+        36
+      ],
+      [
+        240,
+        240,
+        245
+      ],
+      [
+        255,
+        220,
+        100
+      ]
+    ],
+    "dress": "Gambit",
+    "dressBody": {
+      "eye": [
+        255,
+        220,
+        100
+      ],
+      "metal": [
+        230,
+        230,
+        235
+      ],
+      "suit": [
+        30,
+        30,
+        36
+      ],
+      "trim": [
+        240,
+        240,
+        245
+      ]
+    },
+    "group": "villains",
+    "height": 7,
+    "id": "Gambit",
+    "kind": "Interceptor",
+    "look": {
+      "build": 1,
+      "colors": [
+        22,
+        18,
+        4
+      ],
+      "gender": 1,
+      "hair": 22,
+      "height": 5,
+      "mats": {},
+      "pieces": {
+        "feet": "Armored Boots",
+        "hair": "Purple and Blue Male Hair Slick",
+        "hands": "Tech Gloves",
+        "suit": "Tuxedo",
+        "visage": "Sinister"
+      },
+      "skin": 3,
+      "tints": {}
+    },
+    "name": "Lionel Gambit",
+    "person": "Gambit",
+    "rgb": [
+      [
+        24,
+        24,
+        28
+      ],
+      [
+        245,
+        245,
+        245
+      ],
+      [
+        255,
+        210,
+        60
+      ]
+    ],
+    "tints": {},
+    "title": "The Grandmaster"
+  },
+  {
     "bit": 89,
     "body": {
       "build": "normal",

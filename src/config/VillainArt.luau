@@ -25,6 +25,7 @@ return {
 		110433986798596,
 		103007636055994,
 		88294913012548,
+		131305658432031,
 	},
 	-- each card name (Config.SideQuests: a chain's villain, an encore's first foe) -> { sheet, column, row }
 	cards = {
@@ -48,6 +49,7 @@ return {
 		["GRANITE GORMAN"] = { 18, 0, 1 },
 		["HEADMASTER HALO"] = { 2, 1, 0 },
 		["LADY FACET"] = { 13, 1, 0 },
+		["LIONEL GAMBIT"] = { 19, 0, 1 },
 		["LUGNUT LOU"] = { 17, 0, 1 },
 		["MADAME MARIONETTE"] = { 16, 1, 0 },
 		["MADAME MASQUE-A-RADE"] = { 2, 0, 1 },
@@ -57,7 +59,9 @@ return {
 		["MAXX VOLUME"] = { 15, 0, 0 },
 		["MISTER METEOR"] = { 14, 1, 1 },
 		["MORROW THE MIRAGE"] = { 2, 1, 1 },
+		["MORTIMER MINT"] = { 19, 0, 0 },
 		["PERCIVAL PEARL-EYE"] = { 18, 0, 0 },
+		["PRUDENCE PRIM"] = { 19, 1, 0 },
 		["REDLINE"] = { 3, 0, 0 },
 		["SAL SCORCH"] = { 3, 1, 0 },
 		["SILAS STERLING"] = { 18, 1, 1 },

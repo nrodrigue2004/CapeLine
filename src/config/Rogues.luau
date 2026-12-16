@@ -688,6 +688,27 @@ return {
 			phase = 1,
 			blurb = "An auctioneer who steals a park carousel's carved horses to sell as antiques.",
 		},
+		{
+			id = "Mint",
+			bit = 144,
+			chain = "WishingFountain",
+			phase = 1,
+			blurb = "A coin collector who drains a wishing fountain hunting one rare penny.",
+		},
+		{
+			id = "Prim",
+			bit = 145,
+			chain = "SummerConcert",
+			phase = 1,
+			blurb = "A tower owner who wrecks a park's free concerts to sell silent views.",
+		},
+		{
+			id = "Gambit",
+			bit = 146,
+			chain = "ChessTables",
+			phase = 1,
+			blurb = "A chess champion who cheats with spy robots to keep a golden trophy.",
+		},
 		-- the free event chain Gale Warning (2026-11-23, EL 873): the riot Captain robot under its own card
 		{
 			id = "CaptainSquall",
@@ -876,6 +897,9 @@ return {
 			Bixby = 82822647084282,
 			Gorman = 125236745497404,
 			Sterling = 80795407408680,
+			Mint = 131823600585311,
+			Prim = 72411832466904,
+			Gambit = 106194011899242,
 			CaptainSquall = 84141740322394,
 		},
 		bosses = {

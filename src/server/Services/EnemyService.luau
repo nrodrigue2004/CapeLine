@@ -44,6 +44,9 @@ EnemyService.Unmasked = Signal.new() -- (enemyKind, heroId?) a famous fake's fac
 EnemyService.populate = false
 -- (polish pass 44) the live world boss arenas ({ x, z, r }) the open Deep's sea robots stay out of (BossService sets it)
 EnemyService.bossArenas = nil :: (() -> { { x: number, z: number, r: number } })?
+-- (Lane B, after polish pass 44) a spot where the open Deep's sea robots leave a swimmer be (SideQuestService sets it:
+-- near an underwater side quest giver, so a Diver never swims up while the giver talks)
+EnemyService.seaCalm = nil :: ((x: number, y: number, z: number) -> boolean)?
 
 -- Hit targets that are not robots (incident props, the world boss's body, weak points and objectives).
 -- Combat sees them as candidates; damage goes to their hit function. Ids start at TARGET_BASE.
@@ -1145,7 +1148,10 @@ function EnemyService.init(heightAt: (number, number) -> number)
 				local arenas = EnemyService.bossArenas and EnemyService.bossArenas() or nil
 				for _, h in heroes do
 					local hero = h.alive and h.id > 0 and HeroService.byId(h.id)
-					local away = h.scene ~= nil or h.solo ~= nil or h.y >= POCKET_Y
+					local away = h.scene ~= nil
+						or h.solo ~= nil
+						or h.y >= POCKET_Y
+						or (EnemyService.seaCalm ~= nil and EnemyService.seaCalm(h.x, h.y, h.z))
 					if hero and DeepLayout.ambientFor(Config, h.x, h.y, h.z, away, arenas) then
 						table.insert(seaList, h)
 					end

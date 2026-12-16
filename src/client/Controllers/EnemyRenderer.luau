@@ -177,6 +177,10 @@ type Body = {
 	reactDir: Vector3?,
 	smoke: ParticleEmitter?,
 	tellUntil: number?,
+	-- (Lane B, after polish pass 44) a sea robot's stall after a hit (EnemySim: cfg.fair.stagger, at most once each
+	-- staggerEvery s) drawn dazed as a stun is: the server sends no flag for it, so the device mirrors the timing
+	dazedUntil: number?,
+	dazeReady: number?,
 	look: string?,
 	glow: Color3,
 	turned: boolean,
@@ -1814,9 +1818,18 @@ local function gone(body: Body, name: string): boolean
 	return false
 end
 
+-- The flags as drawn: a stalled sea robot (see Body.dazedUntil) reads stunned while its stall lasts
+local function drawnFlags(body: Body, now: number): number
+	local f = body.flags
+	if (body.dazedUntil or 0) > now and bit32.band(f, BITS.stun) == 0 then
+		f += BITS.stun
+	end
+	return f
+end
+
 -- Colours and transparency change only when the flags, the extra byte or the broken shell change (cheap)
 local function applyFlags(body: Body)
-	local f = body.flags
+	local f = drawnFlags(body, os.clock())
 	local x = body.extra
 	local key = f + x * 256
 	if body.flashUntil > 0 or key == body.lastFlags then
@@ -2207,6 +2220,12 @@ function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: 
 	end
 	local W = Config.Combat.weight
 	local now = os.clock()
+	local fair = body.cfg.fair
+	if fair and body.cfg.sea and now >= (body.dazeReady or 0) then
+		-- (Lane B, after polish pass 44) a Diver stalls in the water on a hit: it reads dazed (the stun's reel and ring)
+		body.dazedUntil = now + freeze + fair.stagger
+		body.dazeReady = now + fair.staggerEvery
+	end
 	if squash and squash > 0 then
 		-- hit feel (EL 839): it squashes down on the blow and springs back (after the freeze)
 		body.squash, body.squashAt = squash, now + freeze
@@ -2883,7 +2902,7 @@ local function pose(
 	local L = body.layout
 	local rig = body.rig
 	local cfg = body.cfg
-	local flags = body.flags
+	local flags = drawnFlags(body, now)
 	local flyer = cfg.ai == "flyer"
 	local lifted = bit32.band(flags, BITS.lifted) ~= 0
 	local stunned = bit32.band(flags, BITS.stun) ~= 0

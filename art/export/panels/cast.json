@@ -13796,6 +13796,430 @@
       ],
       "style": "person",
       "tints": {}
+    },
+    {
+      "beard": {
+        "asset": 7292238066.0,
+        "name": "Gentleman's White Moustache"
+      },
+      "bg": [
+        30,
+        70,
+        50
+      ],
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "extras": {},
+      "face": {
+        "asset": 7074786,
+        "image": 7074780,
+        "name": "Check It"
+      },
+      "key": "mint",
+      "look": {
+        "build": 3,
+        "colors": [
+          7,
+          4,
+          18
+        ],
+        "gender": 1,
+        "hair": 18,
+        "hairless": true,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "beard": "Gentleman's White Moustache",
+          "feet": "Armored Boots",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Check It"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "MORTIMER MINT",
+      "people": "Mint",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        90,
+        50
+      ],
+      "color": [
+        70,
+        130,
+        70
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209995366,
+        "image": 209713384,
+        "name": "Joyful Smile"
+      },
+      "hair": {
+        "asset": 9818081125.0,
+        "name": "Hair Base In Brown"
+      },
+      "key": "Wendell",
+      "look": {
+        "build": 2,
+        "colors": [
+          7,
+          4,
+          16
+        ],
+        "gender": 1,
+        "hair": 16,
+        "height": 4,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Hair Base In Brown",
+          "suit": "Plain Tee",
+          "visage": "Joyful Smile"
+        },
+        "skin": 2,
+        "tints": {}
+      },
+      "name": "WENDELL THE GROUNDSMAN",
+      "people": "Wendell",
+      "rgb": [
+        [
+          40,
+          150,
+          80
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        241,
+        194,
+        160
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        70,
+        50,
+        100
+      ],
+      "color": [
+        170,
+        140,
+        200
+      ],
+      "extras": {},
+      "face": {
+        "asset": 280988393,
+        "image": 280987977,
+        "name": "Mildly Irritated Face"
+      },
+      "hair": {
+        "asset": 11546097241.0,
+        "name": "Platinum Blonde Bundles"
+      },
+      "key": "prim",
+      "look": {
+        "build": 1,
+        "colors": [
+          12,
+          18,
+          9
+        ],
+        "gender": 2,
+        "hair": 18,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Platinum Blonde Bundles",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Mildly Irritated Face"
+        },
+        "skin": 1,
+        "tints": {}
+      },
+      "name": "PRUDENCE PRIM",
+      "people": "Prim",
+      "rgb": [
+        [
+          120,
+          80,
+          220
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          110,
+          210,
+          255
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        255,
+        224,
+        196
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        120,
+        30,
+        40
+      ],
+      "color": [
+        200,
+        40,
+        50
+      ],
+      "extras": {},
+      "face": {
+        "asset": 209994875,
+        "image": 209713952,
+        "name": "Smiling Girl"
+      },
+      "hair": {
+        "asset": 5918940548.0,
+        "name": "Blonde Curly Celebrity Hair"
+      },
+      "key": "Olive",
+      "look": {
+        "build": 2,
+        "colors": [
+          1,
+          4,
+          18
+        ],
+        "gender": 2,
+        "hair": 6,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Blonde Curly Celebrity Hair",
+          "suit": "Plain Tee",
+          "visage": "Smiling Girl"
+        },
+        "skin": 4,
+        "tints": {}
+      },
+      "name": "OLIVE THE BANDLEADER",
+      "people": "Olive",
+      "rgb": [
+        [
+          235,
+          60,
+          60
+        ],
+        [
+          255,
+          210,
+          60
+        ],
+        [
+          245,
+          245,
+          245
+        ]
+      ],
+      "shape": "messy",
+      "skin": [
+        198,
+        140,
+        100
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        40,
+        50
+      ],
+      "color": [
+        230,
+        230,
+        235
+      ],
+      "extras": {},
+      "face": {
+        "asset": 8329686,
+        "image": 8329434,
+        "name": "Sinister"
+      },
+      "hair": {
+        "asset": 7204639314.0,
+        "name": "Purple and Blue Male Hair Slick"
+      },
+      "key": "gambit",
+      "look": {
+        "build": 1,
+        "colors": [
+          22,
+          18,
+          4
+        ],
+        "gender": 1,
+        "hair": 22,
+        "height": 5,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Purple and Blue Male Hair Slick",
+          "hands": "Tech Gloves",
+          "suit": "Tuxedo",
+          "visage": "Sinister"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "LIONEL GAMBIT",
+      "people": "Gambit",
+      "rgb": [
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          255,
+          210,
+          60
+        ]
+      ],
+      "shape": "slick",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
+    },
+    {
+      "bg": [
+        40,
+        60,
+        100
+      ],
+      "color": [
+        60,
+        110,
+        170
+      ],
+      "extras": {},
+      "face": {
+        "asset": 144075659,
+        "image": 144080495,
+        "name": "Smile"
+      },
+      "hair": {
+        "asset": 376527350,
+        "name": "Black Ponytail"
+      },
+      "key": "Greta",
+      "look": {
+        "build": 2,
+        "colors": [
+          5,
+          22,
+          16
+        ],
+        "gender": 2,
+        "hair": 22,
+        "height": 3,
+        "mats": {},
+        "pieces": {
+          "feet": "Armored Boots",
+          "hair": "Black Ponytail",
+          "suit": "Plain Tee",
+          "visage": "Smile"
+        },
+        "skin": 3,
+        "tints": {}
+      },
+      "name": "GRETA THE CHESS CHAMP",
+      "people": "Greta",
+      "rgb": [
+        [
+          250,
+          240,
+          150
+        ],
+        [
+          24,
+          24,
+          28
+        ],
+        [
+          120,
+          75,
+          45
+        ]
+      ],
+      "shape": "short",
+      "skin": [
+        224,
+        172,
+        130
+      ],
+      "style": "person",
+      "tints": {}
     }
   ],
   "villains": [
@@ -14631,6 +15055,36 @@
       "key": "sterling",
       "name": "SILAS STERLING",
       "title": "THE AUCTIONEER"
+    },
+    {
+      "color": [
+        230,
+        190,
+        60
+      ],
+      "key": "mint",
+      "name": "MORTIMER MINT",
+      "title": "THE COIN COLLECTOR"
+    },
+    {
+      "color": [
+        170,
+        140,
+        200
+      ],
+      "key": "prim",
+      "name": "PRUDENCE PRIM",
+      "title": "THE NOISE WARDEN"
+    },
+    {
+      "color": [
+        230,
+        230,
+        235
+      ],
+      "key": "gambit",
+      "name": "LIONEL GAMBIT",
+      "title": "THE GRANDMASTER"
     }
   ]
 }

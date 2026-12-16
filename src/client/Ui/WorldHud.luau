@@ -437,10 +437,21 @@ local function refreshMarkers()
 			keep[key] = true
 			local d = if pos then math.floor((inc.pos - pos).Magnitude) else 0
 			local name = IncidentPlan.title(IC, inc.tid, inc.side)
+			-- (Lane B, after polish pass 45) the marker names its level, and TOUGH when it sits more than the new-hero
+			-- gap over yours (the farmland and coast walls: a level 3 walked into level 20 robots with no warning)
+			local lv = tonumber(inc.level) or 0
+			local mine = (State.hero and State.hero.level) or 1
+			local tough = lv > mine + IC.newHero.gap
 			marker(
 				key,
 				inc.pos,
-				string.format("%s  %dm", heroicTitle(name, inc.heroic), d),
+				string.format(
+					"%s  LV %d%s  %dm",
+					heroicTitle(name, inc.heroic),
+					lv,
+					if tough then " TOUGH" else "",
+					d
+				),
 				if inc.heroic then HEROIC_COLOR else sideColor(inc.side),
 				IC.spawner.sendRadius,
 				"circle",
@@ -579,7 +590,12 @@ local function refreshBoss()
 			)
 		end
 		local m = WorldClient.mine
-		if m.tier ~= "" then
+		-- (Lane B, after polish pass 44) a hero past a boss's `below` (the Leviathan Engine's 60 under the surface) can
+		-- neither hit it nor be hit (BossSim.outOfReach): the hit's number still drew on the device, so the bar says why
+		local tooDeep = def.below ~= nil and pos ~= nil and s.y ~= nil and pos.Y < s.y - def.below
+		if tooDeep and s.state ~= 2 then
+			bossMine.Text = if bossCompact then "TOO DEEP: SWIM UP" else "TOO DEEP: swim up to hit it"
+		elseif m.tier ~= "" then
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
 		else

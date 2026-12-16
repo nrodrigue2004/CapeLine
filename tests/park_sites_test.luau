@@ -57,12 +57,13 @@ return function(T: any)
 							end
 						end
 						check(near >= 20, id .. " has the park's paths near for its goals (" .. near .. ")")
-						-- far from every other park site
+						-- apart from every other park site (60: the bandshell's lawn and the fountain terrace are the Mall's two
+						-- ends, their givers 64 apart; each giver and sign stays its own)
 						for id2, st2 in SQ.sites do
 							if id2 ~= id and SideQuestSites.isPark(st2) then
 								local o = SideQuestSites.park(Config, nil, id2)
 								check(
-									o ~= nil and math.sqrt((o.x - door.x) ^ 2 + (o.z - door.z) ^ 2) >= 120,
+									o ~= nil and math.sqrt((o.x - door.x) ^ 2 + (o.z - door.z) ^ 2) >= 60,
 									id .. " and " .. id2 .. " stand apart"
 								)
 							end

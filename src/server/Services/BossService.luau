@@ -958,12 +958,16 @@ end
 -- "Rises in N minutes" (list-combat 2026-11-20): once per wait at each Config.Boss.schedule.alerts mark, to every
 -- hero out in the city (not in a story scene); the week's bounty boss says so
 local alerted: { [number]: number } = {}
+-- (Lane B, after polish pass 45) the boss the last "rises in" alert named, for this wait (its startAt)
+local alertedNum: number? = nil
+local alertedAt: number? = nil
 local function alerts(now: number)
 	local left = startAt - now
 	for _, m in SCHED.alerts or {} do
 		if left <= m * 60 and left > m * 60 - 20 and alerted[m] ~= startAt then
 			alerted[m] = startAt
 			local id = nextBoss()
+			alertedNum, alertedAt = B.bosses[id].num, startAt
 			local bounty = id == BossMath.bounty(Config, CityBuilder.seed())
 			for _, player in Players:GetPlayers() do
 				local hero = HeroService.get(player)
@@ -1089,10 +1093,26 @@ local function promise(now: number)
 		return
 	end
 	local bt = CityBuilder.world.downtown.beacon
+	local before = alertedNum
+	local was = alertedAt
 	firstOverride = BossMath.firstNear(Config, turn, function(id: string): number
 		local at = arenaOf(id)
 		return math.sqrt((at.X - bt.x) ^ 2 + (at.Z - bt.z) ^ 2)
 	end, skippedTurn)
+	-- (Lane B, after polish pass 45) an alert already named a far boss for this wait: the city hears the change at once
+	-- ("CHANGE OF PLANS"), not only from the next alert, the banner or the radar
+	local num = B.bosses[nextBoss()].num
+	if before and was and num ~= before and phase == "waiting" then
+		alertedNum, alertedAt = num, startAt
+		local m = math.max(1, math.ceil((startAt - now) / 60))
+		for _, player in Players:GetPlayers() do
+			local hero = HeroService.get(player)
+			if hero and hero.loaded and not hero.scene then
+				Net.fire("Toast", player, { id = "bossSoon", num = num, minutes = m, changed = true })
+			end
+		end
+		toWorld("BossState", statePacket(now))
+	end
 end
 
 local function promiseNewHeroes(now: number)

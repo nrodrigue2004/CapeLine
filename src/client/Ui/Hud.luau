@@ -1282,7 +1282,10 @@ function Hud.init()
 			meterText.Text = string.format("AWAKENED %d", math.ceil(left))
 		else
 			meterFill.Size = UDim2.fromScale(math.clamp(st.meter / maxM, 0, 1), 1)
-			meterText.Text = if st.meter >= maxM then "AWAKENING READY" else "AWAKENING"
+			-- (Lane B, after nate's 2026-11-27 call: Awakening every 2-3 minutes, max 250) the slower fill shows its share
+			meterText.Text = if st.meter >= maxM
+				then "AWAKENING READY"
+				else string.format("AWAKENING %d%%", math.floor(math.clamp(st.meter / maxM, 0, 1) * 100))
 		end
 		-- the meter shows once it holds any charge; empty, the card closes up over it
 		local meterOn = awake or st.meter > 0

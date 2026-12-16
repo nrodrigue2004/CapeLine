@@ -41,6 +41,9 @@
 -- No free text anywhere: every string is fixed, with no format holes.
 return {
 	range = 12, -- talk range to a giver (the Talk prompt)
+	-- (Lane B, after polish pass 44) within this of an underwater giver the open Deep's ambient sea robots
+	-- (Config.Deep.ambient) leave a swimmer be (EnemyService.seaCalm): a Diver swam up while the giver talked
+	deepCalm = 40,
 	gap = 3, -- seconds after a step before the next one is built
 	coop = 220, -- studs: a squadmate on the same chain and step this close to its site shares it
 	minSteps = 5,
@@ -1041,6 +1044,31 @@ return {
 			district = "Park",
 			park = "Carousel",
 			spot = { 0, 22 }, -- on the paved round (r 26), outside the carousel's roof (r 17.5)
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's second chain): the big fountain on its terrace by the
+		-- lake, where Wendell skims the wish coins out every month for the children's hospital. On the paved round's
+		-- south side, toward the carousel and the Mall.
+		ZoneZwzFountain = {
+			name = "THE WISHING FOUNTAIN",
+			district = "Park",
+			park = "Terrace",
+			spot = { 0, 25 }, -- on the paved round (r 30), outside the basin (r 19.4)
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's third chain): the bandshell's lawn seats on the Mall, where
+		-- Olive's band plays the free summer concerts. On the lawn's paving, toward the Mall.
+		ZoneZwzzBandshell = {
+			name = "THE BANDSHELL",
+			district = "Park",
+			park = "Bandshell",
+			spot = { 50, 12 }, -- on the lawn seats' paving (the rect at x + 45)
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the park's fourth chain): the chess tables round the small fountain in
+		-- the park's north-east corner, under Cave Hill, where Greta's club plays free games every afternoon.
+		ZoneZwzzzChess = {
+			name = "THE CHESS TABLES",
+			district = "Park",
+			park = "FountainNE",
+			spot = { 0, 13 }, -- on the small fountain's paved round (r 18), outside its basin
 		},
 		GossipMill = {
 			name = "THE RUMOUR MILL",
@@ -3058,6 +3086,112 @@ return {
 					visage = "Take Over the World", -- Roblox catalog face (the dealer's smirk)
 					beard = "Villain Moustache", -- a Roblox catalog moustache
 					hair = "Brown Charmer Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Wishing Fountain's finale (Lane B, 2026-11-27): Mortimer Mint, the coin collector, in a bottle-green
+		-- velvet frock coat with gold coin buttons, a sash of gold coins, a jeweller's loupe on a chain and a giant gold
+		-- coin on his back. Over the Grappler's frame (heavy with coins), on the Magnetism path (he pulls in metal).
+		Mint = {
+			name = "Mortimer Mint",
+			title = "The Coin Collector",
+			creature = false,
+			robot = true,
+			path = "Magnet",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 170, 90 },
+				eye = { 255, 220, 100 },
+				suit = { 30, 80, 60 },
+				trim = { 230, 190, 60 },
+			},
+			look = {
+				gender = 1,
+				build = 3,
+				height = 4,
+				skin = 1,
+				hair = 18, -- white
+				colors = { 7, 4, 18 }, -- green, gold, white
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Check It", -- Roblox catalog face (the smug collector)
+					beard = "Gentleman's White Moustache", -- a Roblox catalog moustache
+				},
+				hairless = true, -- bald and shiny as a new coin
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Summer Concert's finale (Lane B, 2026-11-27): Prudence Prim, the Noise Warden, owner of Prim Towers beside
+		-- the park, in a lilac skirt suit with a pearl necklace, a silver ear trumpet on a chain and a giant crossed-out
+		-- music note on the back. Over the Null Sentinel's frame, on the Frost path (she wants the park frozen silent).
+		Prim = {
+			name = "Prudence Prim",
+			title = "The Noise Warden",
+			creature = false,
+			robot = true,
+			path = "Frost",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 200, 190, 220 },
+				eye = { 170, 230, 255 },
+				suit = { 170, 140, 200 },
+				trim = { 245, 245, 250 },
+			},
+			look = {
+				gender = 2,
+				build = 1,
+				height = 5,
+				skin = 1,
+				hair = 18, -- platinum
+				colors = { 12, 18, 9 }, -- violet, white, light blue
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Mildly Irritated Face", -- Roblox catalog face
+					hair = "Platinum Blonde Bundles", -- Roblox catalog hair: a tight bun
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		-- The Chess Tables' finale (Lane B, 2026-11-27): Lionel Gambit, the Grandmaster, the park's chess champion who
+		-- cheats to keep his title, in a black-and-white checked waistcoat over a white shirt, a gold king on a chain and
+		-- a giant chessboard knight on the back. Over the Interceptor's frame, on the Mind path (he reads every move).
+		Gambit = {
+			name = "Lionel Gambit",
+			title = "The Grandmaster",
+			creature = false,
+			robot = true,
+			path = "Mind",
+			height = 7,
+			dmgMult = 1.1,
+			body = {
+				metal = { 230, 230, 235 },
+				eye = { 255, 220, 100 },
+				suit = { 30, 30, 36 },
+				trim = { 240, 240, 245 },
+			},
+			look = {
+				gender = 1,
+				build = 1,
+				height = 5,
+				skin = 3,
+				hair = 22, -- black
+				colors = { 22, 18, 4 }, -- black, white, gold
+				pieces = {
+					suit = "Tuxedo",
+					hands = "Tech Gloves",
+					feet = "Armored Boots",
+					visage = "Sinister", -- Roblox catalog face
+					hair = "Purple and Blue Male Hair Slick", -- Roblox catalog hair
 				},
 				tints = {},
 				mats = {},
@@ -5807,6 +5941,111 @@ return {
 					suit = "Plain Tee",
 					feet = "Armored Boots",
 					visage = "Angelic", -- Roblox catalog face
+					hair = "Black Ponytail", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Wendell = {
+			name = "WENDELL THE GROUNDSMAN",
+			anchor = "site",
+			site = "ZoneZwzFountain",
+			color = { 70, 130, 70 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The fountain needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 90, 50 },
+				skin = { 241, 194, 160 },
+				hair = { 110, 70, 40 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 1,
+				build = 2,
+				height = 4,
+				skin = 2,
+				hair = 16, -- brown
+				colors = { 7, 4, 16 }, -- green, gold, brown
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Joyful Smile", -- Roblox catalog face
+					hair = "Hair Base In Brown", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Olive = {
+			name = "OLIVE THE BANDLEADER",
+			anchor = "site",
+			site = "ZoneZwzzBandshell",
+			color = { 200, 40, 50 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The concert needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 120, 30, 40 },
+				skin = { 198, 140, 100 },
+				hair = { 250, 220, 120 },
+				shape = "messy",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 4,
+				hair = 6, -- blonde
+				colors = { 1, 4, 18 }, -- red, gold, white
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smiling Girl", -- Roblox catalog face
+					hair = "Blonde Curly Celebrity Hair", -- Roblox catalog hair
+				},
+				tints = {},
+				mats = {},
+			},
+		},
+		Greta = {
+			name = "GRETA THE CHESS CHAMP",
+			anchor = "site",
+			site = "ZoneZwzzzChess",
+			color = { 60, 110, 170 },
+			style = "person",
+			blip = "guideLodestar",
+			none = {
+				hero = "The chess club needs a real hero. Come back when the city knows your name!",
+				villain = "Nothing here for you yet. Come back when the park has heard of you.",
+			},
+			portrait = {
+				bg = { 40, 60, 100 },
+				skin = { 224, 172, 130 },
+				hair = { 30, 30, 35 },
+				shape = "short",
+				extras = {},
+			},
+			look = {
+				gender = 2,
+				build = 2,
+				height = 3,
+				skin = 3,
+				hair = 22, -- black
+				colors = { 5, 22, 16 }, -- blue, black, brown
+				pieces = {
+					suit = "Plain Tee",
+					feet = "Armored Boots",
+					visage = "Smile", -- Roblox catalog face
 					hair = "Black Ponytail", -- Roblox catalog hair
 				},
 				tints = {},
@@ -21527,6 +21766,677 @@ return {
 							who = "sterling",
 							hero = "Every fine thing has a price, hero, and yours is going under the hammer!",
 							villain = "My money, my list, my buyers! Going, going... you're gone, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's second chain): The Wishing Fountain. Every coin
+		-- thrown into the big fountain by the lake goes to the children's hospital, and Wendell the groundsman skims
+		-- them out each month. This week robots drain the fountain at night and haul the wish coins away. The twist lands
+		-- at step 4: it is Mortimer Mint, the city's richest coin collector, hunting one rare misprinted penny someone
+		-- once wished with, and he keeps every other coin too. The Vigil save the fountain and the hospital's coins;
+		-- the Dread Syndicate rob his coin vault and sell his catalogue. Both face Mortimer Mint at the fountain.
+		{
+			id = "WishingFountain",
+			bit = 76,
+			name = "The Wishing Fountain",
+			layer = "district",
+			district = "Park",
+			giver = "Wendell",
+			site = "ZoneZwzFountain",
+			unlock = { story = 3, level = 9 }, -- after Act 1's third mission
+			villain = { name = "MORTIMER MINT", title = "THE COIN COLLECTOR" },
+			reward = { share = 3, title = "Wish Keeper" },
+			blurb = {
+				hero = "Robots are draining the park's wishing fountain and stealing the wish coins.",
+				villain = "A collector is draining a fountain for one rare coin. His vault is full.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots drained my fountain overnight! Those wish coins go to the children's hospital. Help?",
+					villain = "Someone's paying robots to drain a fountain for coins. Big money for small change. Curious?",
+				},
+				resume = {
+					hero = "The robots are back at the fountain. Let's go.",
+					villain = "His robots are back at the fountain. Let's go.",
+				},
+				done = {
+					hero = "The fountain's full, the coins are safe and the kids get every penny! Make a wish, hero.",
+					villain = "His vault's bare and his catalogue's sold. Now leave my fountain alone.",
+				},
+			},
+			steps = {
+				-- 1. Wendell at the fountain
+				{
+					hero = { kind = "talk", text = "Meet Wendell at the wishing fountain" },
+					villain = { kind = "talk", text = "Get Wendell's tip at the wishing fountain" },
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "Wendell",
+							hero = "Three nights now they've pumped it dry and scooped up every coin. A whole month of wishes!",
+							villain = "Robots don't drain fountains for pocket change. Somebody wants one coin in particular.",
+						},
+						{
+							who = "patch",
+							hero = "Pump robots on the terrace right now! Scrap them before they drain it again!",
+							villain = "Their robots dropped three sacks of coins on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The pump robots / the coin sacks
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots draining the fountain",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped coin sacks",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							text = "Sift every coin! It's a penny with the date struck twice. Bring me that one!",
+						},
+					},
+				},
+				-- 3. The buried sacks / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the wish coins the robots hid in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with his coin catalogue",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "Wendell",
+							hero = "They hid the sacks somewhere in the park to pick up later. Find them before dark!",
+							villain = "That bot's carrying a coin catalogue. Catch it and see whose it is!",
+						},
+					},
+				},
+				-- 4. The twist: Mortimer Mint
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with magnet scoops",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the catalogue to a rival collector",
+					},
+					at = "ZoneZwzFountain",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Mint Rare Coins on every scoop! Mortimer Mint is draining the fountain for one penny!",
+							villain = "The rival knows that catalogue: Mortimer Mint's! He's hunting one rare penny!",
+						},
+						{
+							who = "Wendell",
+							hero = "Mint! He once offered me a fortune for one coin. I said wishes aren't for sale.",
+							villain = "Mint! Then his coin vault is just sitting there, full. Help yourself.",
+						},
+					},
+				},
+				-- 5. Refill the fountain / hold the terrace
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the fountain while Wendell refills it",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the terrace while your crew hits his vault",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							hero = "Refilling it? Then I'll drain it again, and again, until I have my penny!",
+							villain = "My vault! My collection! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The coin store / the coin cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots guarding the stolen coins",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab his three cases of rare coins",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "patch",
+							hero = "He's piled the hospital's coins by the paths for his truck! Scrap the guards and take them back!",
+							villain = "Three cases of rare coins, the best of his collection. Grab the lot.",
+						},
+					},
+				},
+				-- 7. The coin truck / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch his coin trolley before it leaves the park",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his drones down the park paths",
+					},
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "Every coin's back. But Mortimer Mint has come to the fountain himself, and he's furious.",
+							villain = "You got away clean. Mortimer Mint has come to the fountain himself, and he wants his coins.",
+						},
+					},
+				},
+				-- 8. The finale: Mortimer Mint at the fountain
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Grappler",
+						dress = "Mint",
+						hpMult = 13.5, -- about 25 s at level 9
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Mortimer Mint and save the wish coins",
+						villainText = "Topple Mortimer Mint and keep his coins",
+					},
+					villain = "same",
+					at = "ZoneZwzFountain",
+					lines = {
+						{
+							who = "mint",
+							hero = "Every coin in this city will be mine, hero, starting with the ones in your pockets!",
+							villain = "My coins, my catalogue, my collection! I'll melt you down for scrap, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's third chain): The Summer Concert. Olive's band plays
+		-- free concerts at the park's bandshell every summer evening, for anyone who comes. This week robots cut the
+		-- cables, steal the instruments and drown out the music. The twist lands at step 4: it is Prudence Prim, who owns
+		-- Prim Towers beside the park and promised her penthouse buyers a silent view. The Vigil save the concerts; the
+		-- Dread Syndicate rob her sales office and sell her buyers' list. Both face Prudence Prim at the bandshell.
+		{
+			id = "SummerConcert",
+			bit = 77,
+			name = "The Summer Concert",
+			layer = "district",
+			district = "Park",
+			giver = "Olive",
+			site = "ZoneZwzzBandshell",
+			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
+			villain = { name = "PRUDENCE PRIM", title = "THE NOISE WARDEN" },
+			reward = { share = 3, title = "Park Maestro" },
+			blurb = {
+				hero = "Robots are wrecking the park's free summer concerts at the bandshell.",
+				villain = "Someone rich wants a park concert silenced. Her own office is wide open.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots cut our cables and stole our drums! The concerts are free for everyone. Help us play?",
+					villain = "Somebody's paying robots to stop a free concert. That's big money for a little quiet. Curious?",
+				},
+				resume = {
+					hero = "The robots are back at the bandshell. Let's go.",
+					villain = "Her robots are back at the bandshell. Let's go.",
+				},
+				done = {
+					hero = "The band's playing, the lawn's full and the whole park can hear it! Take a bow, hero.",
+					villain = "Her office is bare and her buyers' list is sold. Now let my band play.",
+				},
+			},
+			steps = {
+				-- 1. Olive at the bandshell
+				{
+					hero = { kind = "talk", text = "Meet Olive at the bandshell" },
+					villain = { kind = "talk", text = "Get Olive's tip at the bandshell" },
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "Olive",
+							hero = "Every night this week robots cut the cables mid-song. The crowd just drifts home.",
+							villain = "Robots don't hate music. Somebody wants this park quiet, and pays well for it.",
+						},
+						{
+							who = "patch",
+							hero = "Robots on the lawn cutting the speaker cables right now! Scrap them!",
+							villain = "Their robots dropped three instrument cases on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The cable cutters / the instrument cases
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots cutting the cables",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped instrument cases",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							text = "Quiet! I was promised a QUIET park. Keep cutting until the music stops for good.",
+						},
+					},
+				},
+				-- 3. The sheet music / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the band's stolen sheet music in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the complaint letters",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "Olive",
+							hero = "They threw our whole songbook into the bushes. Find it before the rain does!",
+							villain = "That bot's been mailing noise complaints all week. Catch it and see who signs them!",
+						},
+					},
+				},
+				-- 4. The twist: Prudence Prim
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with tower badges",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the complaint letters to a newspaper",
+					},
+					at = "ZoneZwzzBandshell",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Prim Towers on every badge! Prudence Prim, the tower by the park, wants it silent!",
+							villain = "Every letter's signed by one woman: Prudence Prim, who owns Prim Towers by the park!",
+						},
+						{
+							who = "Olive",
+							hero = "Prim! She called our concerts a racket at every park meeting this year.",
+							villain = "Prim! She promised her buyers a silent view. Her sales office is wide open.",
+						},
+					},
+				},
+				-- 5. The concert / the sales office
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the bandshell while the band plays",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the lawn while your crew hits her office",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							hero = "Music? In MY view? Every robot I own is coming to end this racket!",
+							villain = "My sales office! My buyers! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. The noise robots / the contracts
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots sent to drown out the band",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three cases of her sales contracts",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "patch",
+							hero = "She sent foghorn robots to drown out the band! Scrap them before the next song!",
+							villain = "Three cases of penthouse contracts. Her buyers' names are worth a fortune.",
+						},
+					},
+				},
+				-- 7. The noise drones / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch her foghorn drones on the park paths",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun her guard drones down the park paths",
+					},
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The band plays on. But Prudence Prim has come to the bandshell herself, and she's livid.",
+							villain = "You got away clean. Prudence Prim has come to the bandshell herself, and she wants it all back.",
+						},
+					},
+				},
+				-- 8. The finale: Prudence Prim at the bandshell
+				{
+					hero = {
+						kind = "finale",
+						enemy = "NullSentinel",
+						dress = "Prim",
+						hpMult = 7, -- about 24 s at level 10 (the Null Sentinel is sturdy)
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Prudence Prim and save the concert",
+						villainText = "Topple Prudence Prim and keep her buyers' list",
+					},
+					villain = "same",
+					at = "ZoneZwzzBandshell",
+					lines = {
+						{
+							who = "prim",
+							hero = "This park WILL be silent, hero, and I'll freeze every last note myself!",
+							villain = "My contracts, my buyers, my view! I'll freeze you where you stand, thief!",
+						},
+					},
+				},
+			},
+		},
+		-- 2026-11-27 (Lane B, Everything Left 54: the city park's fourth chain): The Chess Tables. Greta's club plays
+		-- free chess round the small fountain every afternoon, and the park tournament's prize is a golden king. This
+		-- week robots spy on the players, swap pieces and knock over boards. The twist lands at step 4: it is Lionel
+		-- Gambit, the park's champion for ten years, cheating with spy robots to keep his title and the golden king.
+		-- The Vigil save the tournament; the Dread Syndicate steal the golden king and sell his cheating gear. Both
+		-- face Lionel Gambit at the chess tables.
+		{
+			id = "ChessTables",
+			bit = 78,
+			name = "The Chess Tables",
+			layer = "district",
+			district = "Park",
+			giver = "Greta",
+			site = "ZoneZwzzzChess",
+			unlock = { story = 3, level = 11 }, -- after Act 1's third mission
+			villain = { name = "LIONEL GAMBIT", title = "THE GRANDMASTER" },
+			reward = { share = 3, title = "Grand Champion" },
+			blurb = {
+				hero = "Robots are spying on the park's chess players and wrecking the tournament.",
+				villain = "The park's chess champ is a cheat. His golden king trophy is up for grabs.",
+			},
+			lines = {
+				offer = {
+					hero = "Robots keep knocking our boards over and swapping pieces! The tournament's this week. Help?",
+					villain = "Robots spying on a chess game? Someone's cheating for a golden trophy. Want it?",
+				},
+				resume = {
+					hero = "The robots are back at the chess tables. Let's go.",
+					villain = "His robots are back at the chess tables. Let's go.",
+				},
+				done = {
+					hero = "A fair tournament at last, and a new champion! Checkmate, hero.",
+					villain = "His golden king's gone and his cheating's for sale. Checkmate, I suppose.",
+				},
+			},
+			steps = {
+				-- 1. Greta at the chess tables
+				{
+					hero = { kind = "talk", text = "Meet Greta at the chess tables" },
+					villain = { kind = "talk", text = "Get Greta's tip at the chess tables" },
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "Greta",
+							hero = "Every game this week, a robot hums by and someone's queen goes missing. It's not chess anymore!",
+							villain = "Robots don't play chess. Somebody's using them to win, and the prize is solid gold.",
+						},
+						{
+							who = "patch",
+							hero = "Robots by the tables tipping over boards right now! Scrap them!",
+							villain = "Their robots dropped three boxes of chess pieces on the paths. Grab them first!",
+						},
+					},
+				},
+				-- 2. The board tippers / the piece boxes
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 3 }, { "BurglarBot", 1 } },
+						range = { 40, 140 },
+						text = "Scrap the robots wrecking the chess games",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "SparkDrone", 2 },
+						text = "Grab three dropped boxes of chess pieces",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							text = "Every board, every move, every player. Watch them all. Nobody beats me this year.",
+						},
+					},
+				},
+				-- 3. The spy camera / the courier
+				{
+					hero = {
+						kind = "find",
+						range = { 80, 200 },
+						text = "Find the spy camera hidden in the park",
+					},
+					villain = {
+						kind = "chase",
+						enemy = "SneakBot",
+						hops = 5,
+						speed = 22,
+						text = "Catch the courier bot with the spy recordings",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "Greta",
+							hero = "Somebody's watching our games. There must be a camera in the trees. Find it!",
+							villain = "That bot carries every game on tape. Catch it and see who's been watching!",
+						},
+					},
+				},
+				-- 4. The twist: Lionel Gambit
+				{
+					hero = {
+						kind = "photo",
+						count = 3,
+						range = { 30, 120 },
+						text = "Photograph three robots with earpiece radios",
+					},
+					villain = {
+						kind = "deliver",
+						range = { 150, 300 },
+						text = "Sell the spy recordings to a rival player",
+					},
+					at = "ZoneZwzzzChess",
+					scene = "cityWatch",
+					lines = {
+						{
+							who = "patch",
+							hero = "Their radios all call one earpiece: Lionel Gambit's, the park champion! He's been cheating!",
+							villain = "The rival knows those tapes: they feed one earpiece, Lionel Gambit's, the park champion!",
+						},
+						{
+							who = "Greta",
+							hero = "Lionel? Ten years champion, and every game a fake. Oh, that rotten man.",
+							villain = "Lionel! Then his golden king sits in his study, and his study is empty all week.",
+						},
+					},
+				},
+				-- 5. The tournament / his study
+				{
+					hero = {
+						kind = "hold",
+						seconds = 20,
+						radius = 12,
+						text = "Guard the tables while the final round plays",
+					},
+					villain = {
+						kind = "hold",
+						seconds = 20,
+						radius = 10,
+						text = "Hold the tables while your crew hits his study",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							hero = "A fair final? Then I'll flip every board in this park myself!",
+							villain = "My study! My golden king! Somebody stop those thieves!",
+						},
+					},
+				},
+				-- 6. His guards / the cheating gear
+				{
+					hero = {
+						kind = "fight",
+						squads = { { "SneakBot", 2 }, { "ShieldBearer", 1 }, { "SparkDrone", 2 } },
+						range = { 40, 140 },
+						text = "Scrap the robots sent to stop the final",
+					},
+					villain = {
+						kind = "fetch",
+						count = 3,
+						range = { 40, 140 },
+						guards = { "ShieldBearer", 1 },
+						text = "Grab three cases of his cheating gear",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "patch",
+							hero = "He sent his whole squad to break up the final! Scrap them before the clocks run out!",
+							villain = "Earpieces, spy cameras, a hidden screen. Every cheat in chess, packed in three cases.",
+						},
+					},
+				},
+				-- 7. The spy drones / the getaway
+				{
+					hero = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Catch his spy drones on the park paths",
+					},
+					villain = {
+						kind = "race",
+						checkpoints = 4,
+						gap = 60,
+						time = 45,
+						text = "Outrun his guard drones down the park paths",
+					},
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "lodestar",
+							hero = "The final's done, fair and square. But Lionel Gambit has come to the tables himself, and he's raging.",
+							villain = "You got away clean. Lionel Gambit has come to the tables himself, and he wants his king back.",
+						},
+					},
+				},
+				-- 8. The finale: Lionel Gambit at the chess tables
+				{
+					hero = {
+						kind = "finale",
+						enemy = "Interceptor",
+						dress = "Gambit",
+						hpMult = 49, -- about 25 s at level 11 (the Interceptor is squishy)
+						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
+						range = { 40, 120 },
+						text = "Stop Lionel Gambit and save the tournament",
+						villainText = "Topple Lionel Gambit and keep his golden king",
+					},
+					villain = "same",
+					at = "ZoneZwzzzChess",
+					lines = {
+						{
+							who = "gambit",
+							hero = "I've seen every move you'll make, hero. You lost before you began!",
+							villain = "My king, my title, my secrets! Nobody takes from the Grandmaster, thief!",
 						},
 					},
 				},

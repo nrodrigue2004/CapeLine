@@ -2115,6 +2115,21 @@ end
 
 local where: { [string]: any } = {} -- the map's giver markers
 -- One giver in the world (placeGivers; a free event's giver once its event opens: placeEventGivers)
+-- (Lane B, after polish pass 44) the underwater givers' spots: within SQ.deepCalm of one, the open Deep's ambient sea
+-- robots (Config.Deep.ambient) leave a swimmer be (EnemyService.seaCalm), as in a story scene: a Diver swam up while
+-- a giver talked (Studio 4152). The chains' own step robots still come.
+local deepGivers: { Vector3 } = {}
+EnemyService.seaCalm = function(x: number, y: number, z: number): boolean
+	local r = SQ.deepCalm or 0
+	for _, at in deepGivers do
+		local dx, dy, dz = x - at.X, y - at.Y, z - at.Z
+		if dx * dx + dy * dy + dz * dz <= r * r then
+			return true
+		end
+	end
+	return false
+end
+
 local function placeGiver(id: string, gv: any)
 	local world = CityBuilder.world
 	local x, z, y = anchor(gv)
@@ -2165,6 +2180,10 @@ local function placeGiver(id: string, gv: any)
 		end
 	end)
 	givers[id] = { pos = pos }
+	-- (Lane B, after polish pass 44) an underwater giver keeps the open Deep's sea robots off the heroes at its side
+	if DeepLayout.underwater(Config, px, py, pz) then
+		table.insert(deepGivers, pos)
+	end
 	-- side-content: the side it serves (nil: both); 2026-11-22: and the story point it is shown at
 	where[id] = {
 		math.floor(px),

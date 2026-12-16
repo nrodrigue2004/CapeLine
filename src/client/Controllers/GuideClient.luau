@@ -143,11 +143,17 @@ end
 -- inside its pocket, so "Framed is in your Journal" was refused there and lost; the prologue's level 3 came before
 -- its Journal, so "The Safehouse mission is open!" never played; a hero who went straight into the next mission lost
 -- the POWERS line too
-local pending: { { key: string, line: string, till: number, cost: number?, lvl: number?, from: number? } } =
+-- (Lane B, after polish pass 43) a line with `pts` waits the same way until the hero has that many free Skill Points:
+-- the super's slot at 20 for a hero who spent every point (GuidePlan.powerAt's third value)
+local pending: { { key: string, line: string, till: number, cost: number?, pts: number?, lvl: number?, from: number? } } =
 	{}
 local function credits(): number
 	local c = State.profile.currency
 	return (c.credits or 0) + (c.banked or 0)
+end
+local function freePoints(): number
+	local h = State.hero
+	return if h and type(h.points) == "number" then h.points else 0
 end
 local lastStep = os.clock()
 local function powerStep(now: number)
@@ -170,6 +176,18 @@ local function powerStep(now: number)
 			end
 			key = "unlock" .. n
 		end
+		if p.pts then
+			-- (Lane B, after polish pass 43) the super's slot line once its points are there; dropped with the radio off
+			if not SettingsClient.on("guideRadio") then
+				table.remove(pending, i)
+				return
+			end
+			if freePoints() < p.pts then
+				continue
+			end
+			p.pts = nil
+			p.till = now + G.radio.powerWait
+		end
 		if p.cost then
 			-- (Lane B, after polish pass 31) the Credits-gated rank line: with the Guide radio off it is dropped (it
 			-- waited forever, then played late once the radio came back on); once the hero can pay, it gets the usual
@@ -184,7 +202,7 @@ local function powerStep(now: number)
 			p.cost = nil
 			p.till = now + G.radio.powerWait
 		end
-		if (not p.cost and now > p.till) or radio.once[key] or say(key, p.line, n) then
+		if (not p.cost and not p.pts and now > p.till) or radio.once[key] or say(key, p.line, n) then
 			table.remove(pending, i)
 		end
 		return
@@ -524,7 +542,8 @@ function GuideClient.init()
 				till = os.clock() + G.radio.powerWait,
 			})
 			-- first-30: the new power slot or move training, once the radio is free (after the unlock line)
-			local power, later = GuidePlan.powerAt(Config, data.level, from, credits())
+			local power, later, superPts =
+				GuidePlan.powerAt(Config, data.level, from, credits(), freePoints())
 			if power then
 				table.insert(
 					pending,
@@ -535,6 +554,12 @@ function GuideClient.init()
 				table.insert(
 					pending,
 					{ key = "powerRank" .. data.level, line = "powerRank", till = 0, cost = later }
+				)
+			end
+			if superPts then
+				table.insert(
+					pending,
+					{ key = "powerSuper" .. data.level, line = "powerSlot", till = 0, pts = superPts }
 				)
 			end
 			local board = GuidePlan.boardAt(Config, data.level, from)

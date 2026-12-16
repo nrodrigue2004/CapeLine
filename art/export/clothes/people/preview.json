@@ -2139,6 +2139,90 @@
     28
    ],
    "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Wendell",
+   "skin": [
+    241,
+    194,
+    160
+   ],
+   "hair": [
+    110,
+    70,
+    40
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Mint",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    240,
+    245
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Olive",
+   "skin": [
+    198,
+    140,
+    100
+   ],
+   "hair": [
+    250,
+    220,
+    120
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Prim",
+   "skin": [
+    255,
+    224,
+    196
+   ],
+   "hair": [
+    240,
+    230,
+    200
+   ],
+   "face": "faces/Face_Sharp"
+  },
+  {
+   "name": "Greta",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    30,
+    30,
+    35
+   ],
+   "face": "faces/Face_Hero"
+  },
+  {
+   "name": "Gambit",
+   "skin": [
+    224,
+    172,
+    130
+   ],
+   "hair": [
+    90,
+    60,
+    160
+   ],
+   "face": "faces/Face_Sharp"
   }
  ]
 ]
