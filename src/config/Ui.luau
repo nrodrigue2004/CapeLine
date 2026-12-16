@@ -223,6 +223,9 @@ return {
 		tabLeadText = 15, -- (Lane C) a journal tab whose name (estimated) would be smaller than this beside its icon drops the icon (about 12 px drawn)
 		lockLineH = 34, -- (Lane C) a locked picture tile's how-to-earn line: up to three lines at a readable size (was 18, one line)
 		trackerRow = 52, -- an incident tracker row with its gap
+		-- (Lane C) on a phone the toasts sit in the widest span clear of the action buttons at their height
+		-- (TouchLayout.freeBand) when it is at least this wide; else centred as before
+		toastMinW = 200,
 		combo = { minStrip = 90, column = 0.8, backing = 0.35 }, -- (Lane C) the combo count on a phone: the strip beside the status card when it is minStrip px wide, else the tracker column at most `column` scale on a `backing` dark box
 		stealthMinH = 36, -- (Lane C) its least height when the boss bar is up on a short phone
 		stealthH = 60, -- (Lane C) the stealth eye meter's height at the top of a phone's tracker column (drawn 74, scaled)

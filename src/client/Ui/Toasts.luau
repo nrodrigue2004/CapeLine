@@ -23,6 +23,7 @@ local MoveMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("
 local GearScreen = require(script.Parent.GearScreen)
 local ContractBoard = require(script.Parent.ContractBoard)
 local Popups = require(script.Parent.Popups)
+local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
 -- boss fights pass 2 (2026-11-20): every "a boss is coming" alert says how to get there (the MAP's red diamond flies
 -- a flier there and fast travels anyone else to the nearest found beacon; the red marker shows from anywhere)
 local BOSS_ROUTE = "Open the MAP and tap the red diamond to get there"
@@ -1263,13 +1264,77 @@ function Toasts.init()
 		y = math.min(y, floor)
 		-- (a note already up when it got crowded steps away; an urgent one, the answer to a tap, still shows)
 		stack.Visible = not Popups.crowded or Popups.urgentUp()
-		if stack.Position.Y.Offset ~= y then
-			stack.Position = UDim2.new(0.5, 0, 0, y)
+		-- (Lane C) on a phone the centred stack lay over BLOCK, GADGET and SUPER, and its tap-to-dismiss took
+		-- the tap meant for them: it now sits in the widest span at its height that no action button reaches into
+		-- (over the radar and status card, which take no tap), stepping under the boxes the toasts keep clear of
+		-- and the corner cards there (a JOIN ask, a trial's pad card); when no such span is wide enough, or it
+		-- would start under the floor, it stays centred as before
+		local opts = Kit.hudOptions()
+		local tall = 0
+		for _, c in stack:GetChildren() do
+			if c:IsA("GuiObject") and c.Visible then
+				tall += c.Size.Y.Offset + layout.Padding.Offset
+			end
+		end
+		tall = math.clamp(tall, 40, 260)
+		local pos, size = UDim2.new(0.5, 0, 0, y), UDim2.new(0.9, 0, 0, 260)
+		if opts.touch ~= false then
+			local placed = false
+			if TouchLayout.compact(Config, a.X, a.Y) then
+				local blockers = Kit.clearBoxes()
+				for _, b in Kit.cornerBoxes() do
+					table.insert(blockers, b)
+				end
+				local by = y
+				for _ = 1, 6 do
+					local band = TouchLayout.freeBand(Config, a.X, a.Y, opts :: any, by, tall)
+					if not band or band.w < Config.Ui.phone.toastMinW or by > floor then
+						break
+					end
+					local wide = math.min(420, band.w)
+					local x0 = band.x + (band.w - wide) / 2
+					local moved = false
+					for _, b in blockers do
+						if b.x < x0 + wide and x0 < b.x + b.w and b.y < by + tall and by < b.y + b.h then
+							by = b.y + b.h + 6
+							moved = true
+						end
+					end
+					if not moved then
+						pos = UDim2.fromOffset(band.x + band.w / 2, by)
+						size = UDim2.fromOffset(wide, 260)
+						placed = true
+						break
+					end
+				end
+			end
+			if not placed then
+				-- centred (a tablet, or no band on a phone): still step under a corner card it would cover
+				local wide = math.min(a.X * 0.9, 420)
+				local x0, by = (a.X - wide) / 2, y
+				for _, b in Kit.cornerBoxes() do
+					if b.x < x0 + wide and x0 < b.x + b.w and b.y < by + tall and by < b.y + b.h then
+						by = math.max(by, b.y + b.h + 6)
+					end
+				end
+				if by <= floor then
+					pos = UDim2.new(0.5, 0, 0, by)
+				end
+			end
+		end
+		if stack.Position ~= pos then
+			stack.Position = pos
+		end
+		if stack.Size ~= size then
+			stack.Size = size
 		end
 	end
 	restack()
 	Kit.ClearChanged:Connect(restack)
 	Kit.LayoutChanged:Connect(restack)
+	Kit.CornerChanged:Connect(restack)
+	stack.ChildAdded:Connect(restack)
+	stack.ChildRemoved:Connect(restack)
 	State.Toast:Connect(Toasts.show)
 end
 
