@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-16 playtest-gaps116: side quest givers can no longer stop the side quest service (hooks first, one giver at a time, failures on screen) + the Storm-style duel camera with auto lock (client only). Studio 4203-4205.
 - 2026-12-16 playtest-gaps115 (single lane, nate: finish the game on low usage): gaps114 + Lane B park2 (chains 76-78) + Lane C mobile7/mobile8 + nate's Awakening card (meter 250) with a balance retune of 9 path skills and 2 Robux weapons. Studio 4200-4202 (4200: does the city build).
 - 2026-11-27 playtest-gaps114 (missions lane): nate's empty-sky start ("i loaded the game and this is all i see"): every server start step has a time budget and shows on screen (Studio) with the line it waits on, a failed hero load is reported and retried, the loading card waits while the server starts; plus polish pass 47 (rescue reach at join, the boss rotation freeze, Downed swimmers), Lane B's park bundle (chains 73-75) and Lane C's mobile6. Awakening max 250 (nate's card) held back: it moved 25 balance-band tests, retune next. Targeted: passes 13, 14, 20, 23, 28, 34, 47 and Onboarding 0 failed.
 - 2026-11-26 Lane C (mobile, performance, first-30 polish): phone boss bar out of the action cluster, gear names wrap, the contest stars card a corner card on touch, tracker rows and the loading caption at 10 px or more, and 54 never-colliding art sets stripped of collision hulls (place 16.4 MB to 8.1 MB). Studio 3500-3507.

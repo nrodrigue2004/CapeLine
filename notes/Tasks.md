@@ -340,6 +340,12 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps116: start here (2026-12-16, build playtest-gaps116)
+gaps115 plus the side quest fix and the Storm-style duel camera (nate "Yes that one"). Place: project files capeline/Capeline-playtest-gaps116-2026-12-16.rbxl.
+- [ ] 4203. Side quests: talk to a giver, accept, and finish a step. If a giver failed to build, the red box names it ("side quest giver X failed to place").
+- [ ] 4204. Duel camera: attack a robot and the lock takes it by itself; the camera sits off to one side of you and it, circling as you strafe, backing off as you move apart, pulling out when 3+ robots are round you. When it goes down mid-fight the lock jumps to the nearest robot. Turning the lock off (LOCK, MMB) keeps it off until the fight goes quiet.
+- [ ] 4205. Phone: the same with the LOCK button; Settings Camera motion Off keeps the old straight-behind lock.
+
 ### Playtest gaps115: start here (2026-12-16, build playtest-gaps115)
 gaps114 plus Lane B's park2 (chains 76-78), Lane C's mobile7 and mobile8, and nate's Awakening card (meter 250, every 2-3 min) with the balance retune it needed. Place: project files capeline/Capeline-playtest-gaps115-2026-12-16.rbxl.
 - [ ] 4200. Start the place: the city builds and your hero spawns. If it does not, the red box on screen names the start step and the line it waits on; send a photo of it.
