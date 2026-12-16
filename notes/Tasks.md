@@ -340,6 +340,10 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps121: start here (2026-12-16, build playtest-gaps121)
+gaps120 plus the duel camera at least 6 studs further back (nate: "Sometimes it feels too close"). Place: project files capeline/Capeline-playtest-gaps121-2026-12-16.rbxl.
+- [ ] 4215. Lock a robot and fight it up close: both fighters and the ground round them stay in shot; the camera never hugs your back.
+
 ### Playtest gaps120: start here (2026-12-16, build playtest-gaps120)
 gaps119 plus nate's 22:16-22:21Z notes: side quests said "Still loading" (a save not yet applied to the hero is applied on talk; anything still missing names itself in the red box), Super-speed runs up walls (not crawls), Leaping crawls slowly on its grab. Place: project files capeline/Capeline-playtest-gaps120-2026-12-16.rbxl.
 - [ ] 4212. Talk to a side quest giver: it offers its chain (no "Still loading"). If it still refuses, the red box says "side quests refused ... hero X, save Y, hero loaded Z": send a photo.

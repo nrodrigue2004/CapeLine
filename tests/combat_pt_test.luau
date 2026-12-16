@@ -538,7 +538,12 @@ return function(T: any)
 			-- the camera a little to the right of the line: it stays right, angle off the line
 			local y, side, pull = LockRules.duel(D, axis, math.rad(10), 0, 20, 1)
 			check(side == 1 and math.abs(y - math.rad(D.angle)) < 1e-9, "keeps its side, angle off the line")
-			check(math.abs(pull - math.min(D.pullMax, 20 * D.pullPer)) < 1e-9, "backs off with the distance")
+			check(
+				math.abs(pull - math.min(D.pullMax, math.max(D.pullMin or 0, 20 * D.pullPer))) < 1e-9,
+				"backs off with the distance"
+			)
+			local _, _, near = LockRules.duel(D, axis, 0, 1, 2, 1)
+			check(near >= 6, "never too close when the fighters are (nate 2026-12-16)")
 			-- slightly the other way: it does not flip yet
 			local _, s2 = LockRules.duel(D, axis, math.rad(-10), 1, 20, 1)
 			check(s2 == 1, "no snap to the other side")

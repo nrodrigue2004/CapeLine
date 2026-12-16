@@ -159,7 +159,7 @@ function LockRules.duel(
 	if math.abs(off) > math.rad(D.flip) * 0.5 and (if off >= 0 then 1 else -1) ~= s then
 		s = -s
 	end
-	local pull = math.min(D.pullMax, math.max(0, sep) * D.pullPer)
+	local pull = math.min(D.pullMax, math.max(D.pullMin or 0, math.max(0, sep) * D.pullPer))
 	if crowd >= D.groupAt then
 		pull += D.groupPull
 	end

@@ -331,6 +331,9 @@ return {
 			flip = 70,
 			pullPer = 0.3,
 			pullMax = 16,
+			-- (2026-12-16, nate: "Sometimes it feels too close") always at least `pullMin` studs further back than the
+			-- plain lock, so a fight up close still shows both fighters and the space round them
+			pullMin = 6,
 			groupNear = 30,
 			groupAt = 3,
 			groupPull = 8,
