@@ -231,7 +231,7 @@ return function(T: any)
 		check(has(vs, 'mesh:SetAttribute("Offset", mesh.CFrame)'), "the meshes move with every pose")
 		local kit = "src/server/Services/SetPieceMeshes.luau"
 		check(
-			has(kit, 'local ROOTS = { "SetPieces", "Vehicles", "Hideout" }'),
+			has(kit, 'local ROOTS = { "SetPieces", "Vehicles", "Hideout"'), -- (gaps126: RailYard added after)
 			"the meshes come from Art.Vehicles too"
 		)
 		check(has(kit, "p.CanCollide = false") and has(kit, "p.CanQuery = false"), "a mesh never collides")

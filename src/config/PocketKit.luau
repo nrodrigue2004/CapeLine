@@ -136,7 +136,8 @@ return {
 				["plaza:sidewalk"] = CONCRETE,
 				-- the rail yard at the tunnel's end (2026-12-18): what shows before its Blender looks are imported,
 				-- and the walls always
-				["building:glass"] = { mat = "Glass" },
+				-- (gaps126) the yard's lid is drawn see-through (OpeningService); a kit keeps every building part textured
+				["building:glass"] = { kit = "Curtain" },
 				["building:concrete"] = { kit = "Concrete", tint = "pkYardWall" },
 				-- (the walls' upper half: the backs of the Docks' brick warehouses looking down into the cutting)
 				["building:brick"] = { kit = "DockBrick" },
@@ -147,7 +148,7 @@ return {
 				["prop:brick"] = { kit = "Brickwork", tint = "pkYardBrick" },
 				["prop:wood"] = { kit = "Planks", tint = "pkDojoDark" },
 				["prop:rust"] = { mat = "CorrodedMetal" },
-				["building:rust"] = { mat = "CorrodedMetal" },
+				["building:rust"] = { kit = "Warehouse" }, -- (gaps126) corroded metal as a textured kit
 				["building:steel"] = { kit = "SteelPlate", tint = "pkSteelDark" },
 				["building:trainCar"] = { kit = "SteelPlate", tint = "pkSubwayBand" },
 				["building:cargo"] = { kit = "Container" },

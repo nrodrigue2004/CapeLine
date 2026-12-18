@@ -397,7 +397,9 @@ return function(T: any)
 		"Polish pass 32 #8: the robot tick gives the same robots as before, inside pass 6's budget",
 		function()
 			-- the checksums the code before this pass gives for these scenes (taken from destroy-all 12403a72)
-			local want = { [7] = { 678154379, 892 }, [11] = { 1820785242, 913 } }
+			-- (gaps126) retaken after the hero duels' squad brain (Shared.SquadSim: sidesteps, cover, led aim), which
+			-- changes what robots do on purpose; the budget check below still holds the tick's cost
+			local want = { [7] = { 406818233, 864 }, [11] = { 1025364533, 779 } }
 			local worst = 0
 			for seed, w in want do
 				local sum, events, ms = scene(seed, 10)

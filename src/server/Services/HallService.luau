@@ -251,6 +251,8 @@ local function wire(part: BasePart)
 				HallService.boardHook(player)
 			end
 		end)
+	elseif tag == "hallNews" then
+		prompt(part, "What's New", "Training Floor", "hallNews") -- (gaps125) the device opens Ui.WhatsNewHud
 	elseif tag == "hallBurst" then
 		local p = prompt(part, string.format("Burst Test (%d s)", T.burst.seconds), "Training Floor")
 		p.MaxActivationDistance = T.burst.radius + 4

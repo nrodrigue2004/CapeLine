@@ -455,6 +455,30 @@ function HallLayout.build(
 		w = sb.size[1],
 		h = sb.size[2],
 	}
+	-- (gaps125) the WHAT'S NEW screen beside the Burst Test's (the Duel Board's) on the front wall
+	local nw = T.news
+	if nw then
+		box(
+			list,
+			"terminal",
+			cx + nw.at[1],
+			fy + nw.y + nw.size[2] / 2,
+			cz + nw.at[2],
+			nw.size[1],
+			nw.size[2],
+			0.4,
+			"hallScreen",
+			{ tag = "hallNews", ref = -1 }
+		)
+		spots.hallNews = {
+			x = cx + nw.at[1],
+			y = fy + nw.y + nw.size[2] / 2,
+			z = cz + nw.at[2],
+			face = 1,
+			w = nw.size[1],
+			h = nw.size[2],
+		}
+	end
 	-- the Loadout terminal (a console) and the Weapon Rack (a rack on the south wall)
 	box(list, "prop", cx + T.loadout.at[1], fy + 1.6, cz + T.loadout.at[2], 2.4, 3.2, 3, "hallNavy")
 	box(

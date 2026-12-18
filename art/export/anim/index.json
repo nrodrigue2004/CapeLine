@@ -10851,6 +10851,22 @@
     "mask": "upper",
     "sig": "60735a70"
   },
+  "wallSprint": {
+    "dur": 0.3,
+    "file": "wallSprint.rbxm",
+    "frames": 10,
+    "joints": [
+      "LeftElbow",
+      "LeftShoulder",
+      "Neck",
+      "RightElbow",
+      "RightShoulder",
+      "Waist"
+    ],
+    "loop": true,
+    "mask": "upper",
+    "sig": "9332d298"
+  },
   "wallrun": {
     "dur": 0.5,
     "file": "wallrun.rbxm",

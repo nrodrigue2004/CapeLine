@@ -17,7 +17,7 @@ import sys
 
 PANELS_NEED_CLOSE = {
     "gear", "loadout", "shop", "settings", "journal", "map", "creator", "pass", "contracts", "badges",
-    "shop_emotes", "journal_jobs", "journal_rogues", "journal_rep", "journal_lore", "emotes", "photo", "daily",
+    "shop_emotes", "journal_jobs", "journal_rogues", "journal_rep", "journal_lore", "emotes", "photo", "daily", "duel",
 }
 CLOSE_WORDS = re.compile(r"^\s*(CLOSE|BACK|DONE|X|✕|×|<|‹|CANCEL|EXIT|LEAVE|OK|GOT IT|CONTINUE|PLAY)\b", re.I)
 BUTTONS = {"TextButton", "ImageButton"}

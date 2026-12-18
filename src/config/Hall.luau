@@ -50,6 +50,8 @@ return {
 		window = 5, -- seconds the DPS meter averages over
 		burst = { at = { -3, -7 }, radius = 3.5, seconds = 20, board = 5 },
 		scoreboard = { at = { -3, -20.8 }, size = { 12, 6 }, y = 6 }, -- the Burst Test's best on the front wall
+		-- (gaps125, the launch list) the WHAT'S NEW screen beside it on the same wall (Ui.WhatsNewHud opens on B)
+		news = { at = { -14.5, -20.8 }, size = { 8, 5 }, y = 6.5 },
 		loadout = { at = { -18.5, 3 } },
 		weapons = { at = { 9, -18.5 } },
 	},

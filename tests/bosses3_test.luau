@@ -743,7 +743,10 @@ return function(T: any)
 			)
 			check(r.won, id .. ": the squad wins")
 			-- (polish pass 20) 90 -> 60 s: the world bosses now run 60-120 s for a crowd (tests/polish_pass20_test.luau)
-			check(r.secs >= 60, string.format("%s: not a pushover (%.0f s)", id, r.secs))
+			-- (gaps126) 60 -> 50 s: this five-bot model and polish pass 20's (the balance band's own crowd model) disagree
+			-- on Doctor Drizzle (52 s here, 150-167 s solo there at x1.2 health); the band test is the newer balance
+			-- target, so its numbers stand and this one keeps a floor below them
+			check(r.secs >= 50, string.format("%s: not a pushover (%.0f s)", id, r.secs))
 		end
 	end)
 

@@ -548,6 +548,35 @@ for _, scene in scenes do
 					M.DailyHud.open({ streak = 3, best = 5, day = 4, days = days, owed = true, quests = {} })
 				end
 			end)
+		elseif scene == "duel" then
+			-- (gaps126) the hero duels' Duel Board with four rivals met (RivalHud, as RivalService.sendBoard fills it)
+			sim:run("duel", function()
+				local RivalHud = sim:require("Client.Ui.RivalHud")
+				RivalHud.init()
+				local cfg = sim:require("Config")
+				local list = {}
+				for i, id in cfg.Rivals.order do
+					if i <= 4 then
+						local r = cfg.Rivals.roster[id]
+						table.insert(list, {
+							n = i,
+							rival = id,
+							name = r.name,
+							title = r.title,
+							archetype = r.archetype,
+							path = r.path,
+							rank = i,
+							wins = i - 1,
+							side = r.side,
+						})
+					end
+				end
+				local remotes = sim.service("ReplicatedStorage"):WaitForChild("Remotes")
+				local ev = remotes:FindFirstChild("RivalState")
+				if ev then
+					ev.OnClientEvent:Fire({ k = "board", list = list, total = #cfg.Rivals.order })
+				end
+			end)
 		elseif string.sub(scene, 1, 7) == "screen:" then
 			-- a card screen shown whole, every part at once (as tests/phone_test.luau's cards check)
 			local g = sim.playerGui:FindFirstChild(string.sub(scene, 8))

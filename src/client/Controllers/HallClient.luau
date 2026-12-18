@@ -167,6 +167,28 @@ local function dress(part: BasePart)
 			UDim2.fromScale(0.05, 0.62)
 		)
 		table.insert(keyLines, { label = l, text = s[2] })
+	elseif tag == "hallNews" then
+		-- (gaps125) WHAT'S NEW beside the Burst Test's screen: the update's headline, and the key that opens it
+		local g = surface(part, 0, 1)
+		words(g, "WHAT'S NEW", GOLD, UDim2.fromScale(0.9, 0.3), UDim2.fromScale(0.05, 0.06))
+		local head = words(
+			g,
+			Config.Ui.whatsNew.headline or "",
+			Color3.fromRGB(230, 234, 246),
+			UDim2.fromScale(0.9, 0.3),
+			UDim2.fromScale(0.05, 0.38)
+		)
+		head.Font = Kit.bodyFont
+		head.TextWrapped = true
+		local text = "Press {key} to read"
+		local l = words(
+			g,
+			(string.gsub(text, "{key}", InputController.promptKey())),
+			GOLD,
+			UDim2.fromScale(0.9, 0.18),
+			UDim2.fromScale(0.05, 0.74)
+		)
+		table.insert(keyLines, { label = l, text = text })
 	elseif tag == "hallScore" then
 		local g = surface(part, 0, 1)
 		words(
@@ -510,6 +532,8 @@ function HallClient.init()
 			require(script.Parent.Parent.Ui.BoardHud).open()
 		elseif t == "hallSquads" then
 			require(script.Parent.Parent.Ui.SquadHud).open()
+		elseif t == "hallNews" then
+			require(script.Parent.Parent.Ui.WhatsNewHud).open() -- (gaps125)
 		end
 	end)
 	task.spawn(watchCity)

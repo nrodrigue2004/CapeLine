@@ -216,7 +216,7 @@ return {
 		Undertow = {
 			side = "villain",
 			name = "Undertow",
-			title = "The Harbor Wraith",
+			title = "The Harbour Wraith",
 			archetype = "Elemental",
 			path = "Tide",
 			pers = "trickster",
@@ -378,7 +378,7 @@ return {
 		},
 		VelvetNull = {
 			side = "villain",
-			name = "Velvet Null",
+			name = "Velvet Vanish", -- (gaps126) "Null" is old lore (the text pass)
 			title = "The Vanishing Act",
 			archetype = "Rogue",
 			path = "Shadow",
@@ -963,13 +963,13 @@ return {
 		Riptide = {
 			side = "hero",
 			name = "Riptide Ren",
-			title = "The Harbor Guard",
+			title = "The Harbour Guard",
 			archetype = "Elemental",
 			path = "Tide",
 			pers = "balanced",
 			mob = "swing",
 			fly = false,
-			intro = "The harbor's off limits, crook.",
+			intro = "The harbour's off limits, crook.",
 			win = "Washed out.",
 			escape = "The tide turns. So will I.",
 			body = {
@@ -1091,7 +1091,7 @@ return {
 			fly = false,
 			intro = "Draw your weapon. Let's do this properly.",
 			win = "A clean win.",
-			escape = "We'll finish this with honor.",
+			escape = "We'll finish this with honour.",
 			body = {
 				metal = { 190, 190, 200 },
 				eye = { 80, 255, 255 },
@@ -1337,7 +1337,7 @@ return {
 			mob = "flight",
 			fly = true,
 			intro = "Let me redraw this scene.",
-			win = "The end. Roll credits.",
+			win = "The end. Curtain falls.",
 			escape = "To be continued!",
 			body = {
 				metal = { 220, 210, 190 },

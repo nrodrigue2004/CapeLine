@@ -57,8 +57,10 @@ return function(T: any)
 			local n = 0
 			for _, e in rows() do
 				local p = SoundPick.resolve(Config, e.row)
+				-- (gaps125) a library music row plays a whole Roblox library asset (clip = false, asset > 0)
+				local library = e.row.clip == false and (e.row.asset or 0) > 0
 				check(
-					p ~= nil and string.match(p.id, "^rbxassetid://%d+$") ~= nil,
+					library or (p ~= nil and string.match(p.id, "^rbxassetid://%d+$") ~= nil),
 					e.name .. " resolves to an uploaded clip"
 				)
 				n += 1

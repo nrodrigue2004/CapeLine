@@ -6,7 +6,7 @@ set -eu
 PLACE="${1:-build/Capeline.rbxl}"
 OUT="${UI_AUDIT_DIR:-build/ui_audit}" # (UI_AUDIT_REUSE=1 checks the last drawn shots again)
 mkdir -p "$OUT"
-SCENES="hud menu gear loadout shop shop:emotes settings settings:popups journal journal:jobs journal:rogues journal:rep journal:lore map creator creator:body creator:suit creator:head creator:visage creator:hair creator:weapon pass world contracts badges daily emotes photo loading qte combo help join welcome busy"
+SCENES="hud menu gear loadout shop shop:emotes settings settings:popups journal journal:jobs journal:rogues journal:rep journal:lore map creator creator:body creator:suit creator:head creator:visage creator:hair creator:weapon pass world contracts badges daily emotes photo loading qte combo help join welcome busy duel"
 ARGS=""
 for dev in "PC:1280x720" "Tablet:1024x768" "Phone:667x375" "SmallPhone:568x320" "TallPhone:844x390"; do
 	name="${dev%%:*}"

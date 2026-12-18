@@ -462,6 +462,8 @@ return function(T: any)
 				"PromoService",
 				"BalanceService",
 				"WeaponService",
+				"RivalService", -- (gaps126) the hero duels' rival commands
+				"AutoTest", -- (gaps124) AUTO-TEST ALL
 			}
 		do
 			stubs[n] = stub(W, n)
