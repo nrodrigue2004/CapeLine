@@ -101,8 +101,8 @@ local function setFill(f: number)
 	bar.Size = UDim2.fromScale(k, 1)
 end
 
--- Show a prompt: its verb, the action that answers it, its window (seconds) and its kind
-function QteHud.show(verb: string, act: string, seconds: number, kind: string?)
+-- Show a prompt: its verb, the action that answers it, its window (seconds) and its kind (QteHud.show below)
+local function showRaw(verb: string, act: string, seconds: number, kind: string?)
 	shown += 1
 	action = act
 	kindNow = kind or "press"
@@ -171,8 +171,8 @@ local function burst(id: number)
 	end)
 end
 
--- The prompt's answer: "hit", "miss" or "assist"
-function QteHud.result(kind: string)
+-- The prompt's answer: "hit", "miss" or "assist" (QteHud.result below)
+local function resultRaw(kind: string)
 	local id = shown
 	open = false
 	ring.Visible = false
@@ -235,7 +235,6 @@ local function shake(id: number)
 end
 
 local lastVerb, lastMissAt = "", -math.huge
-local showRaw = QteHud.show
 function QteHud.show(verb: string, act: string, seconds: number, kind: string?)
 	local again = verb == lastVerb and os.clock() - lastMissAt < 2
 	showRaw(verb, act, seconds, kind)
@@ -244,7 +243,6 @@ function QteHud.show(verb: string, act: string, seconds: number, kind: string?)
 		shake(shown)
 	end
 end
-local resultRaw = QteHud.result
 function QteHud.result(kind: string)
 	if kind == "miss" then
 		lastMissAt = os.clock()
