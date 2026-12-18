@@ -22,6 +22,7 @@ export type Context = {
 	hitAgo: number?, -- seconds since this hero last dealt or took a hit
 	enemyNear: number?, -- studs to the nearest robot drawn (nil: none)
 	night: boolean?,
+	district: string?, -- (gaps125) the city district the camera is in (Downtown, Uptown, OldTown, Docks, Outskirts, Park)
 }
 
 -- Fighting now: a hit in the last `combatHold` s, or a robot close since a hit in the last `combatNear` s
@@ -74,6 +75,28 @@ function MusicPlan.pick(Config: any, ctx: Context): string
 		return C.combat
 	end
 	return if ctx.night then "patrolNight" else "patrolDay"
+end
+
+-- (gaps125, launch completeness: calm library music) The library's piece for the loop `name` picked above
+-- (Config.Audio.musicContext.library): the patrol loops become the district's calm piece by day or the quiet night
+-- piece, and mission, combat, boss, deep and hq their library pieces. The intro film's own pick, the prologue's
+-- beats and the victory sting keep our own music. Library off, or no row for it: `name` as it was.
+function MusicPlan.library(Config: any, name: string, ctx: Context): string
+	local C = Config.Audio.musicContext
+	if not C.library or ctx.override or ctx.opening then
+		return name
+	end
+	local M = Config.Audio.music
+	local out: string? = nil
+	if name == "patrolDay" or name == "patrolNight" then
+		out = if ctx.night then C.cityNight else (C.city[ctx.district or ""] or C.city.Downtown)
+	else
+		out = C.libraryFor[name]
+	end
+	if out and M[out] then
+		return out
+	end
+	return name
 end
 
 return MusicPlan

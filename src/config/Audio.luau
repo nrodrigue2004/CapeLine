@@ -1059,6 +1059,60 @@ local Audio = {
 		ceremony = { asset = 0, volume = 0.36, clip = "ceremony" },
 		deep = { asset = 0, volume = 0.36, clip = "deep" },
 		hq = { asset = 0, volume = 0.3, clip = "hq" },
+		-- (gaps125, launch completeness: calm background music) Roblox's licensed music library (creator APMOfficial,
+		-- usable in every experience at no cost): calm, cinematic underscores for the open city by district and by
+		-- night, fuller but still restrained ones for missions, street fights, bosses, the Deep and the HQ and menu.
+		-- Each plays whole and loops (clip = false: no atlas region); Shared.MusicPlan.library picks them over our own
+		-- loops while Config.Audio.musicContext.library is on. The prologue, its fanfare and the victory sting stay ours.
+		-- Picked by title, length and style from the library's listing: nate to listen in Studio (Tasks 4239) and swap
+		-- any id in one line. `name` is the track as the library lists it.
+		cityDowntown = {
+			asset = 90180179204518,
+			volume = 0.3,
+			clip = false,
+			name = "Glimmer of Hope Underscore",
+		},
+		cityUptown = { asset = 131938745900279, volume = 0.3, clip = false, name = "Air of Peace Underscore" },
+		cityOldTown = {
+			asset = 77929278545072,
+			volume = 0.3,
+			clip = false,
+			name = "Sentimental Warmth Underscore",
+		},
+		cityDocks = {
+			asset = 70629643434537,
+			volume = 0.3,
+			clip = false,
+			name = "A Hopeful Light - Underscore",
+		},
+		cityOutskirts = { asset = 1848017039, volume = 0.28, clip = false, name = "Morning Breeze Main" },
+		cityPark = { asset = 9038197447, volume = 0.28, clip = false, name = "Peaceful Meadow" },
+		cityNight = {
+			asset = 104915103172874,
+			volume = 0.28,
+			clip = false,
+			name = "Soft Tranquility Underscore",
+		},
+		libMission = {
+			asset = 131160962200520,
+			volume = 0.32,
+			clip = false,
+			name = "Heroic Moment Underscore Ambient + Melody",
+		},
+		libCombat = {
+			asset = 104407356234835,
+			volume = 0.34,
+			clip = false,
+			name = "Glowing Tension Underscore Ambient + Melody",
+		},
+		libBoss = { asset = 9038610285, volume = 0.38, clip = false, name = "A Heroic Legend Underscore" },
+		libDeep = {
+			asset = 130415207409346,
+			volume = 0.3,
+			clip = false,
+			name = "Into The Unknown AMBIENT MIX",
+		},
+		libHq = { asset = 1837629600, volume = 0.28, clip = false, name = "Inspire Me" },
 		fade = 1.5, -- seconds to crossfade
 		duck = 0.6, -- music volume while the boss horn or a voice line plays (ducks 40%)
 		bossRange = 600, -- the boss theme plays within this many studs of a live boss
@@ -1089,6 +1143,26 @@ local Audio = {
 		deep = "deep",
 		mission = "mission",
 		combat = "combat",
+		-- (gaps125) the library music (Config.Audio.music city*/lib* rows; Shared.MusicPlan.library): in the open city
+		-- each district has its own calm piece by day and one quiet piece at night; these loops' places take the
+		-- library's piece. Off: our own loops everywhere, as before.
+		library = true,
+		city = {
+			Downtown = "cityDowntown",
+			Uptown = "cityUptown",
+			OldTown = "cityOldTown",
+			Docks = "cityDocks",
+			Outskirts = "cityOutskirts",
+			Park = "cityPark",
+		},
+		cityNight = "cityNight",
+		libraryFor = {
+			mission = "libMission",
+			combat = "libCombat",
+			boss = "libBoss",
+			deep = "libDeep",
+			hq = "libHq",
+		},
 		combatHold = 8, -- seconds the fight loop stays after the last hit dealt or taken
 		combatNear = 20, -- or this long while a robot is within enemyRange
 		enemyRange = 45,

@@ -352,6 +352,9 @@ gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it 
 - [ ] 4236. A fresh account's first world boss win: Roblox's favorite prompt, then (once it closes) the notifications opt-in, then the friend invite, one at a time and only in a calm moment. None shows again on later wins.
 - [ ] 4237. A brand-new account (DEV Wipe): the intro film is about 20 s (the cold open, the hunted runner with SPARK DETECTED, the Spark in you, the flash); the creator opens on a ready-made hero on PLAY with the line "Your hero is ready"; the step tabs still change everything; PLAY starts the prologue; Crane's ceremony is about 12 s, three lines, naming Radiant, Bulwark and Skylance; you move about 20 s after it starts.
 - [ ] 4238. On the smallest phone, the contest vote card in the corner: each of the five stars is easy to tap (wider than before) and the names still read.
+- [ ] 4239. Music (Music slider up to 6 or so to hear it well): walk Downtown, Uptown, Old Town, the Docks, the park and the Outskirts by day and once at night; start a mission, a street fight, a boss and a swim in the Deep, open the HQ and the main menu. Each place has its own calm piece, they cross-fade, nothing is loud or busy. Name any piece you want swapped (Config.Audio.music city* and lib* rows hold each id and name).
+- [ ] 4240. SETTINGS with a mouse: Mouse camera speed (50% to 200%) changes how fast the camera turns; with a phone it does not show.
+- [ ] 4241. AFK: leave the keys alone for 2 minutes: AFK shows on your name plate to a second player; move and it goes.
 
 ### Playtest gaps123: start here (2026-12-18, build playtest-gaps123)
 gaps122 plus the first prologue polish pass (nate: "looks unifinished and unpolished. the cutscenes, the quick time events, evevrything"). Place: project files placefiles/Capeline-gaps123.rbxl. Play the prologue on a fresh hero (or the Dev panel's prologue jumps) and note the beat that looks worst.

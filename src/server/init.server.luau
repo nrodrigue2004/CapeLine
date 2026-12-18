@@ -116,6 +116,7 @@ local TrialService = require(Services.TrialService) -- EL 879: the mobility time
 local LoadBots = require(Services.LoadBots)
 local DevService = require(Services.DevService)
 local AutoTest = require(Services.AutoTest)
+local AfkService = require(Services.AfkService)
 local StealthService = require(Services.StealthService) -- sight cones, sneaking, takedowns, the Rogue's cloak
 local DarkService = require(Services.DarkService) -- the Dark path's darkness and shade test (2026-11-21)
 
@@ -264,6 +265,7 @@ boot("DataService", DataService.init) -- last of the game services: profile load
 boot("LoadBots", LoadBots.init)
 boot("DevService", DevService.init)
 boot("AutoTest", AutoTest.init) -- (gaps124) the owner's LIVE CHECK
+boot("AfkService", AfkService.init) -- (gaps125) away players: the plate's AFK, the boss never lands for them
 -- Characters load only once the world and every service are up (the place starts with CharacterAutoLoads
 -- off), so nobody spawns over an empty world and falls
 Players.CharacterAutoLoads = true

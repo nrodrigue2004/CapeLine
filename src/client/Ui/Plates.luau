@@ -107,6 +107,10 @@ local function refresh(p: Player)
 	if PvpClient.muted[p.UserId] then
 		table.insert(bits, "MUTED")
 	end
+	-- (gaps125) away from the keyboard (Services.AfkService): others see why this hero stands still
+	if p:GetAttribute("Afk") then
+		table.insert(bits, "AFK")
+	end
 	-- M10: squadmates carry the squad emblem in their slot colour
 	if SquadClient.isMate(p) then
 		local e = SquadClient.state.emblem
@@ -249,6 +253,7 @@ local function watch(p: Player)
 			"Phase",
 			"Cloaked",
 			"Bounty",
+			"Afk",
 		}
 	do
 		p:GetAttributeChangedSignal(attr):Connect(function()

@@ -82,6 +82,9 @@ local function apply(id: string)
 		InputController.padAssist = v == 1 -- console lane: the pad's light aim assist (Config.Input.assist)
 	elseif id == "padSens" then
 		InputController.padSens = v / 100 -- the right stick's camera speed
+	elseif id == "mouseSens" then
+		-- (gaps125) the mouse's camera speed, on top of Roblox's own Camera Sensitivity
+		game:GetService("UserInputService").MouseDeltaSensitivity = v / 100
 	elseif id == "damageNumbers" then
 		CombatFx.showNumbers = v == 1
 	elseif id == "music" then

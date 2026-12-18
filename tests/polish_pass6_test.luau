@@ -514,7 +514,10 @@ return function(T: any)
 			local lc = CL .. "Controllers/LockClient.luau"
 			check(not has(lc, "FilterDescendantsInstances = { city }\n\tlocal d"), "the lock's sight ray")
 			check(
-				has(lc, "onlyCity(backParams, city)") and has(lc, "onlyCity(rayParams, city)"),
+				-- (gaps122) the lock's camera offset keeps clear of walls through Client.CamClear (its own city-only
+				-- cast) in place of its back ray
+				(has(lc, "onlyCity(backParams, city)") or has(lc, "CamClear.cast("))
+					and has(lc, "onlyCity(rayParams, city)"),
 				"both lock rays"
 			)
 			local cam = CL .. "Controllers/CameraController.luau"

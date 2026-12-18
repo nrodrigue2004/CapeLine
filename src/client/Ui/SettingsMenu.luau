@@ -538,6 +538,7 @@ draw = function()
 			k.kind ~= "bind"
 			and not (k :: any).hidden
 			and (not (k :: any).pad or UserInputService.GamepadEnabled)
+			and (not (k :: any).mouse or UserInputService.MouseEnabled)
 		then
 			settingRow(k)
 		end

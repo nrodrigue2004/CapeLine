@@ -456,7 +456,16 @@ local function musicTick()
 	ctx.override = AudioController.musicOverride
 	ctx.boss = nearBoss()
 	ctx.night = WorldClient.isNight()
+	local cam = Workspace.CurrentCamera
+	ctx.district = if cam then AudioController.bedAt(cam.CFrame.Position) else nil
 	local want = MusicPlan.pick(Config, ctx)
+	local own = want
+	-- (gaps125) the library's calm piece for this place and moment (Config.Audio.musicContext.library); our own
+	-- loop if its piece cannot load
+	want = MusicPlan.library(Config, want, ctx)
+	if want ~= own and not track(want) then
+		want = own
+	end
 	if not A.music[want] or (not track(want) and want ~= "patrolDay" and want ~= "patrolNight") then
 		-- a loop without its upload yet: the patrol loop keeps playing
 		want = if ctx.night then "patrolNight" else "patrolDay"

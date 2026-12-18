@@ -5,6 +5,7 @@ local fs = require("@lune/fs")
 return function(env: any)
 	local test, check, Config = env.test, env.check, env.Config
 	local PrologueCine = require("../src/shared/PrologueCine")
+	local Remotes = require("../src/shared/Remotes")
 	local P = Config.Story.opening.qte.path
 
 	-- a toy city: boxes { x0, x1, z0, z1, top } on flat ground at 0
@@ -114,4 +115,80 @@ return function(env: any)
 			check(string.find(panel, '"AUTO-TEST ALL"', 1, true) ~= nil, "the AUTO-TEST ALL button")
 		end
 	)
+	test("Gaps125 launch: library music by district, mouse camera speed, AFK, LIVE CHECK", function()
+		local MusicPlan = require("../src/shared/MusicPlan")
+		local M, C = Config.Audio.music, Config.Audio.musicContext
+		local function lib(ctx)
+			return MusicPlan.library(Config, MusicPlan.pick(Config, ctx), ctx)
+		end
+		for d, row in C.city do
+			check(
+				M[row] ~= nil and (M[row].asset or 0) > 0 and M[row].clip == false,
+				d .. ": a library piece"
+			)
+			check(lib({ district = d }) == row, d .. ": its calm piece by day")
+		end
+		check(lib({ night = true, district = "Docks" }) == C.cityNight, "one quiet piece at night")
+		check(lib({ district = "Nowhere" }) == C.city.Downtown, "outside a district: Downtown's piece")
+		check(lib({ mission = true }) == C.libraryFor.mission, "a mission's fuller piece")
+		check(lib({ boss = true }) == C.libraryFor.boss, "a boss's piece")
+		check(lib({ opening = "ceremony" }) == "ceremony", "the prologue keeps our own music")
+		check(lib({ override = "victory" }) == "victory", "the film's own pick stays")
+		for _, row in C.libraryFor do
+			check(
+				M[row] ~= nil and (M[row].asset or 0) > 0 and type(M[row].name) == "string",
+				row .. ": named"
+			)
+			check(M[row].volume <= 0.4, row .. ": restrained")
+		end
+		C.library = false
+		check(lib({ district = "Uptown" }) == "patrolDay", "library off: our own loops")
+		C.library = true
+		local ac = fs.readFile("src/client/Controllers/AudioController.luau")
+		check(
+			string.find(ac, "MusicPlan.library(Config, want, ctx)", 1, true) ~= nil,
+			"the device asks for it"
+		)
+		-- settings: graphics, sounds, colour-safe markers, sensitivity
+		local ids = {}
+		for _, k in Config.Settings.keys do
+			ids[k.id] = k
+		end
+		for _, id in { "preset", "music", "sfx", "padSens", "mouseSens", "reduceFlashing", "textSize" } do
+			check(ids[id] ~= nil, "the setting " .. id)
+		end
+		check(
+			ids.mouseSens.mouse == true and #Config.Settings.keys <= 64,
+			"mouse camera speed, with a mouse only"
+		)
+		check(
+			string.find(
+				fs.readFile("src/client/Controllers/SettingsClient.luau"),
+				"MouseDeltaSensitivity",
+				1,
+				true
+			) ~= nil,
+			"it sets the mouse's speed"
+		)
+		-- AFK
+		local afk = fs.readFile("src/server/Services/AfkService.luau")
+		check(string.find(afk, "player.Idled:Connect", 1, true) ~= nil, "Roblox's idle signal")
+		check(Config.Safety.afk.move > 0 and Config.Safety.afk.every > 0, "AFK numbers")
+		local boss = fs.readFile("src/server/Services/BossService.luau")
+		check(
+			string.find(boss, 'player:GetAttribute("Afk") ~= true', 1, true) ~= nil,
+			"the boss never lands for nobody"
+		)
+		check(
+			string.find(fs.readFile("src/client/Ui/Plates.luau"), '"AFK"', 1, true) ~= nil,
+			"the plate says AFK"
+		)
+		local boot = fs.readFile("src/server/init.server.luau")
+		check(
+			string.find(boot, 'boot("AfkService", AfkService.init)', 1, true) ~= nil
+				and string.find(boot, 'boot("AutoTest", AutoTest.init)', 1, true) ~= nil,
+			"the server boots AFK and LIVE CHECK"
+		)
+		check(Remotes.LiveCheck ~= nil and Remotes.LiveCheck.dir == "C2S", "the LiveCheck remote")
+	end)
 end

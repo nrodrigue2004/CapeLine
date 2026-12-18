@@ -183,5 +183,19 @@ table.insert(Settings.keys, {
 	unit = "%",
 	pad = true, -- shown only with a controller connected
 })
+-- (gaps125, launch completeness: a sensitivity setting) the mouse's camera speed (UserInputService
+-- .MouseDeltaSensitivity, on top of Roblox's own Camera Sensitivity); shown only with a mouse. Appended after padSens
+-- so no older key moves.
+table.insert(Settings.keys, {
+	id = "mouseSens",
+	name = "Mouse camera speed",
+	kind = "range",
+	lo = 50,
+	hi = 200,
+	step = 10,
+	default = 100,
+	unit = "%",
+	mouse = true, -- shown only with a mouse
+})
 
 return Settings

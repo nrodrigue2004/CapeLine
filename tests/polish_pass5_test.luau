@@ -275,7 +275,12 @@ return function(T: any)
 		end
 		local h1 = hero(1, 0, 0)
 		local t = run(sim, { h1 }, 0, 0.3)
-		check(on(list, 1) == 6, "all six chase the one hero first")
+		-- (gaps125) as many as may fight one hero at once (caps.attackingOneHero: 2 since nate's Storm-style fight)
+		local cap = math.min(6, Config.Enemies.caps.attackingOneHero)
+		check(
+			on(list, 1) >= cap,
+			string.format("the first %d chase the one hero first (%d)", cap, on(list, 1))
+		)
 		t = run(sim, { h1, hero(2, 22, 0) }, t, 4)
 		local b = on(list, 2)
 		check(b >= 2, string.format("some turn to the free hero (%d)", b))

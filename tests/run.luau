@@ -1907,10 +1907,11 @@ test("New robot types: Swarmers come in packs, surround, lunge and nip (a third 
 	local lead = EnemySim.spawn(sim, "Swarmer", -60, 0, 0, 1) :: any
 	local pack = EnemySim.company(sim, lead)
 	check(#pack + 1 == Config.Enemies.Swarmer.pack, "a pack of 6")
-	-- 6 Burglar Bots already on one hero: Swarmers still join (each counts a third)
+	-- Burglar Bots already on one hero up to one under the cap: Swarmers still join (each counts a third)
+	-- (gaps125: the cap is 2 since nate's Storm-style fight, 2026-12-16, so one Burglar Bot leaves room for three)
 	local hero = { id = 1, x = -60, y = 3, z = -25, alive = true }
 	local s2 = robotSim()
-	for i = 1, 4 do
+	for i = 1, math.max(1, Config.Enemies.caps.attackingOneHero - 1) do
 		local o = EnemySim.spawn(s2, "BurglarBot", -40 - i * 3, 0, -25, 1) :: any
 		o.target, o.state = 1, EnemySim.CHASE
 	end
@@ -10910,7 +10911,7 @@ test("Lore 3: every beat in order for both sides; the side's own Spark and lines
 				end
 			end
 		end
-		check(#OpeningPlan.lines(Config, "ceremony", side) >= 4, "Crane's stage speech")
+		check(#OpeningPlan.lines(Config, "ceremony", side) >= 3, "Crane's stage speech") -- (gaps125: the 12 s ceremony, nate's pick 1)
 		local rescue = OpeningPlan.lines(Config, "rescue", side)
 		local lodestar = false
 		for _, l in rescue do
@@ -10938,7 +10939,8 @@ test("Lore 3: every beat in order for both sides; the side's own Spark and lines
 			sum += OpeningPlan.limit(Config, step)
 		end
 	end
-	check(sum >= 50 and sum <= 90, "about a minute of camera beats in about 4 minutes")
+	-- (gaps125, nate picked "faster, same order": the ceremony 22 -> 12 s, so the camera beats are about 42 s)
+	check(sum >= 35 and sum <= 90, "under a minute and a half of camera beats in about 4 minutes")
 end)
 
 test("Lore 3: stuck beats move on, the prologue finishes itself, skips only on a replay", function()

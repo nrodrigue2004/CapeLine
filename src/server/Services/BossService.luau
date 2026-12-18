@@ -1013,7 +1013,14 @@ end
 local function anyoneOut(): boolean
 	for _, player in Players:GetPlayers() do
 		local hero = HeroService.get(player)
-		if hero and hero.loaded and hero.scene == nil and not player:GetAttribute("Mission") then
+		-- (gaps125) a player away from the keyboard (Services.AfkService) is nobody the boss lands for
+		if
+			hero
+			and hero.loaded
+			and hero.scene == nil
+			and not player:GetAttribute("Mission")
+			and player:GetAttribute("Afk") ~= true
+		then
 			return true
 		end
 	end
