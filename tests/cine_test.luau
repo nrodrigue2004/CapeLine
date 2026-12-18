@@ -389,7 +389,7 @@ return function(T: any)
 			for _, needle in
 				{
 					"InputController.freeze(on)",
-					"MoveController.travel(at, seg.time, true)",
+					"MoveController.travel(at, time, true)", -- (gaps124: a lifted arc runs longer)
 					"PrologueCine.beat(Config, o, step, o.hop)",
 					'Net.send("OpeningAct", 7)',
 					"StoryClient.spark()",

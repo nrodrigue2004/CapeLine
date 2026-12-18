@@ -24162,7 +24162,9 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- camera's robustness pass; ONLY="Gaps122"
 (require :: any)("./gaps122_test")({ test = test, check = check, Config = Config });
 -- gaps123 (2026-12-18): the prologue polish (the QTE plate, the jump cover, cutscene moves that land); ONLY="Gaps123"
-(require :: any)("./gaps123_test")({ test = test, check = check, Config = Config })
+(require :: any)("./gaps123_test")({ test = test, check = check, Config = Config });
+-- gaps124 (2026-12-18): the prologue's jumps land on the real roofs and clear the real city; ONLY="Gaps124"
+(require :: any)("./gaps124_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

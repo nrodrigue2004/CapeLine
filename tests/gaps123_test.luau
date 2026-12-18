@@ -43,39 +43,4 @@ return function(env: any)
 			check(string.find(hud, needle, 1, true) ~= nil, "StoryHud: " .. needle)
 		end
 	end)
-
-	test("Gaps123 QTE: the comic plate (disc, starburst, ring, fill, burst) and its API", function()
-		local q = fs.readFile("src/client/Ui/QteHud.luau")
-		check(string.find(q, "PLACEHOLDER ART", 1, true) == nil, "no placeholder label left")
-		for _, needle in
-			{
-				"Kit.discInk(prompt, true)",
-				'Name = "Ring"',
-				"UIGradient",
-				'Name = "Pop"',
-				"burst(id)",
-				"shake(shown)",
-				'Name = "Clock"', -- kept for the first-30 test
-				'Name = "Key"',
-				"function QteHud.keyText",
-				"function QteHud.progress",
-				"function QteHud.result",
-				"function QteHud.hide",
-				"function QteHud.frame",
-				"QteHud.Held:Fire(true)",
-			}
-		do
-			check(string.find(q, needle, 1, true) ~= nil, "QteHud: " .. needle)
-		end
-		-- the verb sits over the disc (never squeezed inside it)
-		check(
-			string.find(
-				q,
-				"AnchorPoint = Vector2.new(0.5, 1),\n\t\tPosition = UDim2.new(0.5, 0, 0, -4)",
-				1,
-				true
-			) ~= nil,
-			"the verb over the disc"
-		)
-	end)
 end

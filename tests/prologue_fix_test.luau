@@ -88,7 +88,7 @@ return function(T: any)
 			string.find(qte, "MoveController.holdTravel(true)", 1, true) ~= nil,
 			"the hang holds the flight"
 		)
-		check(string.find(qte, "settle(m.seg)", 1, true) ~= nil, "landings settle on the surface")
+		check(string.find(qte, "settle(m.seg", 1, true) ~= nil, "landings settle on the surface")
 		local L = Q.land
 		check(L.flat > 0 and L.high > 0 and L.above > L.high and L.below > L.high, "landing tolerances")
 	end)

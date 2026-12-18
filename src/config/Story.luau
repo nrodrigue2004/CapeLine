@@ -3241,6 +3241,13 @@ return {
 			-- a body more than `flat` studs to the side of its spot or `high` above or below the real surface there
 			-- (looked for from `above` over the spot down to `below` under it) is set on that surface as it lands
 			land = { flat = 4, high = 3, above = 14, below = 20 },
+			-- gaps124 (nate 2026-12-18: the jump "wasnt jumping onto the proper locations", "like he was going through
+			-- buildings"; Shared.PrologueCine.landSpot and clearArc): before each jump the landing is the real roof
+			-- under the spot (within `match` studs of the route's height; else the nearest such spot on rings of `ring`
+			-- studs, round a hut or a tank), and the arc is raised `raise` studs at a time (at most `raiseMax`) until
+			-- the body's line between `samples` points along it passes no building; a raised arc takes longer by the
+			-- square root of its height's growth, at most `slower` times
+			path = { match = 4, ring = { 3, 6, 9 }, samples = 16, raise = 4, raiseMax = 36, slower = 1.6 },
 			-- (EL 892, nate 2026-11-23: "the character just walks through walls") a directed run or arc never passes through
 			-- a car, a barrier or a prop: the body rides up over anything solid under it, up to `lift` studs, rising at
 			-- `rise` and settling at `fall` studs a second

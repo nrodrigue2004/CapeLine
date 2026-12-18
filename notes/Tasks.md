@@ -340,12 +340,18 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
+gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.
+- [ ] 4229. The big leap (JUMP after the Spark) and every rooftop chase hop: the hero takes off from the roof, flies over (never through) any building between, and lands standing on the next roof, never in the air beside it, inside a wall, or inside or on top of a hut, tank or vent.
+- [ ] 4230. The long hop's ledge: the hero hangs on the real wall just under the roof's edge (not in the air off it, not inside it), and GRAB climbs up onto the roof.
+- [ ] 4231. The drop off the last roof lands on the subway steps; a hop over a taller building between two roofs arcs higher and takes a little longer (no snap).
+
 ### Playtest gaps123: start here (2026-12-18, build playtest-gaps123)
 gaps122 plus the first prologue polish pass (nate: "looks unifinished and unpolished. the cutscenes, the quick time events, evevrything"). Place: project files placefiles/Capeline-gaps123.rbxl. Play the prologue on a fresh hero (or the Dev panel's prologue jumps) and note the beat that looks worst.
 - [ ] 4223. Ceremony: the first shot cranes down over the crowd and lands on the stage (fast, then settling; no creep from a standstill); Crane's push and the track along the three fakes keep moving through each cut; the last shot lands on you.
 - [ ] 4224. Scan: the sweep across the crowd keeps moving, then the push lands on your face as the scanner finds you. Rescue: Lodestar's shot lands and holds.
-- [ ] 4225. The QTE prompts (SHIELD or SMASH, JUMP, SUIT UP) on PC, phone and gamepad: the verb sits over a gold disc on a red starburst (never squeezed inside it); the disc shows this device's key (SPACE, TAP, A); a pale ring keeps closing onto the disc while it waits; after 3 s it bounces and the key glows. SUIT UP: the disc fills from the bottom while held.
-- [ ] 4226. A hit: the disc flashes and pops, eight ink lines fly out, NICE! shows tilted; the next beat goes on. Wrong keys do nothing.
+- [x] (withdrawn gaps124) 4225. The QTE prompts (SHIELD or SMASH, JUMP, SUIT UP) on PC, phone and gamepad: the verb sits over a gold disc on a red starburst (never squeezed inside it); the disc shows this device's key (SPACE, TAP, A); a pale ring keeps closing onto the disc while it waits; after 3 s it bounces and the key glows. SUIT UP: the disc fills from the bottom while held.
+- [x] (withdrawn gaps124) 4226. A hit: the disc flashes and pops, eight ink lines fly out, NICE! shows tilted; the next beat goes on. Wrong keys do nothing.
 - [ ] 4227. Every jump between places (the plaza to the roofs, the last roof to the subway, the subway to the title over Crane Tower): one quick dip to black, no pop, no grey world streaming in, no frame of the old spot. Walking, the hops and the slow-mo leap never flash black.
 - [ ] 4228. Phone: 4225 to 4227 on a phone (the prompt clear of the screen's edge and thumbs; the cover edge to edge, notch included).
 

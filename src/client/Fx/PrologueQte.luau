@@ -69,7 +69,8 @@ type Run = {
 	heldAt: number?, -- a hold's key went down at
 	cued: boolean,
 }
-type Move = { seg: PrologueCine.Seg, start: number, time: number, travel: boolean }
+-- to (gaps124): where this move really lands (the real roof, PrologueCine.landSpot), for settle
+type Move = { seg: PrologueCine.Seg, start: number, time: number, travel: boolean, to: { number }? }
 
 local run: Run? = nil
 local move: Move? = nil
@@ -296,6 +297,45 @@ local function overProps(): ({ number }) -> number
 	end
 end
 
+-- gaps124 (nate 2026-12-18: the jump "wasnt jumping onto the proper locations", "like he was going through
+-- buildings"): the real city under and between the route's points. Only big still parts count (CamClear.blocks:
+-- buildings, roofs, walls; never people, cars or small props, which `over` rides up over), and never the prologue's
+-- own stage, billboard and set dressing.
+local function cityCast(a: Vector3, b: Vector3): RaycastResult?
+	local own = Workspace:FindFirstChild("Prologue")
+	return CamClear.cast(a, b, if own then { own } else nil)
+end
+
+-- the top of the first big still part under (x, z), looked for from L.above over y down to L.below under it
+local function probe(x: number, y: number, z: number): number?
+	local L = Q.land
+	local top = Vector3.new(x, y + L.above, z)
+	local hit = cityCast(top, top - Vector3.new(0, L.above + L.below, 0))
+	return if hit then hit.Position.Y else nil
+end
+
+-- A ledge grab's hang point on the real wall: the route's point is worked out from the roof's data half sizes, so
+-- the hero hung in the air off a narrower roof or inside a wider one. The wall is found along the hop's line at the
+-- hang height and the hang sits just off it, `drop` under the real roof's top there.
+local function ledgeOnWall(here: { number }, hang: { number }, up: number): { number }
+	local dx, dz = hang[1] - here[1], hang[3] - here[3]
+	local flat = math.sqrt(dx * dx + dz * dz)
+	if flat < 1 then
+		return hang
+	end
+	local ux, uz = dx / flat, dz / flat
+	local y = hang[2] + up
+	local hit =
+		cityCast(Vector3.new(here[1], y, here[3]), Vector3.new(hang[1] + ux * 14, y, hang[3] + uz * 14))
+	if not hit then
+		return hang
+	end
+	local wx, wz = hit.Position.X - ux * 0.9, hit.Position.Z - uz * 0.9
+	local top = probe(hit.Position.X + ux * 2, hang[2] + 6.5, hit.Position.Z + uz * 2)
+	local hy = if top and math.abs(top - (hang[2] + 6.5)) <= Q.path.match + 4 then top - 6.5 else hang[2]
+	return { wx, hy, wz }
+end
+
 local function startMove(seg: PrologueCine.Seg): boolean
 	local f = feet()
 	if not f then
@@ -314,7 +354,7 @@ local function startMove(seg: PrologueCine.Seg): boolean
 	if seg.start then
 		HeroAnimator.play(player, seg.start)
 	end
-	if seg.slow then
+	if seg.slow and seg.move == "stand" then
 		PrologueFx.slowLeap(seg.time)
 	end
 	if seg.move == "stand" then
@@ -323,6 +363,8 @@ local function startMove(seg: PrologueCine.Seg): boolean
 	end
 	local at: (number) -> Vector3
 	local over = overProps()
+	local time = seg.time
+	local landTo: { number }? = nil
 	if seg.move == "run" and seg.path then
 		local path = table.clone(seg.path)
 		path[1] = here -- from where the body is (a roll or a cut left it a little off the path)
@@ -332,15 +374,31 @@ local function startMove(seg: PrologueCine.Seg): boolean
 		end
 	else
 		local to, height = seg.to, seg.height or 0
+		local P = Q.path
+		if P and seg.move == "arc" then
+			-- (gaps124) land on the real roof, hang on the real wall, and lift the arc over any building in its way
+			to = if seg.hang then ledgeOnWall(here, to, up) else PrologueCine.landSpot(P, to, probe)
+			local h2 = PrologueCine.clearArc(P, here, to, height, up, function(a, b)
+				return cityCast(Vector3.new(a[1], a[2], a[3]), Vector3.new(b[1], b[2], b[3])) ~= nil
+			end, if seg.hang then 0.2 else 0.08)
+			if h2 > height then
+				time *= math.min(P.slower, math.sqrt((h2 + 1) / (height + 1)))
+			end
+			height = h2
+		end
+		landTo = to
 		at = function(u: number): Vector3
 			local p = PrologueCine.arcAt(here, to, height, u)
 			return Vector3.new(p[1], over(p) + up, p[3])
 		end
 	end
+	if seg.slow then
+		PrologueFx.slowLeap(time) -- (gaps124) over the move's real length (a lifted arc takes longer)
+	end
 	setGroups(true)
 	hanging = false -- (a held ledge hang: this flight takes over from it)
-	MoveController.travel(at, seg.time, true)
-	move = { seg = seg, start = now, time = seg.time, travel = true }
+	MoveController.travel(at, time, true)
+	move = { seg = seg, start = now, time = time, travel = true, to = landTo }
 	return true
 end
 
@@ -349,13 +407,13 @@ end
 -- hitch, a pull-back, a roof a little higher or lower than the route's point) it is set on the real surface under
 -- the spot (the first big still part, CamClear.blocks) before the flight lets go, so it never drops off an edge
 -- or sinks into a roof slab whose collision comes back with the body inside it
-local function settle(seg: PrologueCine.Seg)
+local function settle(seg: PrologueCine.Seg, real: { number }?)
 	local r = root()
 	local f = feet()
 	if not r or not f or seg.move == "stand" then
 		return
 	end
-	local to = seg.to
+	local to = real or seg.to -- (gaps124) the real landing startMove chose
 	local L = Q.land
 	local top = Vector3.new(to[1], to[2] + L.above, to[3])
 	local hit = CamClear.cast(top, top - Vector3.new(0, L.above + L.below, 0))
@@ -395,7 +453,7 @@ local function endMove()
 		MoveController.holdTravel(true)
 		hanging = true
 	elseif m.travel then
-		settle(m.seg)
+		settle(m.seg, m.to)
 		MoveController.endTravel(if m.seg.move == "arc" then 14 else 2)
 		setGroups(false)
 	end

@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-18 playtest-gaps124: the QTE prompt back as it was; the prologue's jumps land on the real roofs and arc over buildings (nate 19:55Z). Studio 4229-4231.
 - 2026-12-18 playtest-gaps123: prologue polish pass 1: the comic QTE plate, black cover on the prologue's jumps, cutscene moves that land (ease out) or drift through cuts. Studio 4223-4228.
 - 2026-12-18 playtest-gaps122: locked side quests name their mission; 10 chains open after the prologue (5-6 a hero); the duel lock lets go on a camera swipe or running off, and a camera robustness pass. Studio 4216-4222.
 - 2026-12-16 playtest-gaps121: duel camera pulls back at least 6 studs (nate: too close). Studio 4215.

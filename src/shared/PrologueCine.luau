@@ -146,6 +146,79 @@ function PrologueCine.arcAt(from: Point, to: Point, height: number, f: number): 
 	return p
 end
 
+-- gaps124 (nate 2026-12-18, the prologue's jump: "he wasnt jumping onto the proper locations", "like he was going
+-- through buildings"). The route's roofs are the world data's; the city the device really built can stand a little
+-- higher or lower, with a hut or a tank on the spot, and a taller building between two roofs. Before each jump the
+-- device checks the real city (Fx.PrologueQte gives the two callbacks):
+-- * landSpot(L, to, probe): where to land: the real surface under `to` (probe(x, y, z): the top of the first big
+--   still part under that spot, or nil) when it is within L.match studs of the route's height, else the nearest
+--   such spot on rings of L.ring studs round it (a roof's hut or tank is stepped round, never landed inside or on);
+--   the route's own point when none is.
+-- * clearArc(L, from, to, height, up, blocked, skipEnd): the arc's height, raised in L.raise steps (at most L.raiseMax
+--   in all) until the body's line (the feet raised `up`) between each pair of L.samples points along the arc passes
+--   no building (blocked(a, b): a big still part lies between); the last skipEnd share of the arc is not checked (a
+--   ledge grab ends at its wall). Returns the height and whether that arc is clear.
+function PrologueCine.landSpot(L: any, to: Point, probe: (number, number, number) -> number?): Point
+	local function ok(x: number, z: number): number?
+		local y = probe(x, to[2], z)
+		if y and math.abs(y - to[2]) <= L.match then
+			return y
+		end
+		return nil
+	end
+	local y0 = ok(to[1], to[3])
+	if y0 then
+		return { to[1], y0, to[3] }
+	end
+	for _, r in L.ring do
+		for k = 0, 7 do
+			local a = k * math.pi / 4
+			local x, z = to[1] + math.cos(a) * r, to[3] + math.sin(a) * r
+			local y = ok(x, z)
+			if y then
+				return { x, y, z }
+			end
+		end
+	end
+	return to
+end
+
+function PrologueCine.clearArc(
+	L: any,
+	from: Point,
+	to: Point,
+	height: number,
+	up: number,
+	blocked: (Point, Point) -> boolean,
+	skipEnd: number?
+): (number, boolean)
+	local n = math.max(4, L.samples)
+	local last = 1 - (skipEnd or 0)
+	local function clear(h: number): boolean
+		local prev: Point? = nil
+		for i = 0, n do
+			local f = i / n * last
+			local p = PrologueCine.arcAt(from, to, h, f)
+			local b = { p[1], p[2] + up, p[3] }
+			if prev and blocked(prev, b) then
+				return false
+			end
+			prev = b
+		end
+		return true
+	end
+	local h = height
+	while true do
+		if clear(h) then
+			return h, true
+		end
+		if h - height >= L.raiseMax then
+			return h, false
+		end
+		h += L.raise
+	end
+end
+
 -- A segment's feet point at f
 function PrologueCine.at(seg: Seg, f: number): Point
 	if seg.move == "run" and seg.path then
