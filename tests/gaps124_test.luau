@@ -191,4 +191,57 @@ return function(env: any)
 		)
 		check(Remotes.LiveCheck ~= nil and Remotes.LiveCheck.dir == "C2S", "the LiveCheck remote")
 	end)
+	test(
+		"Gaps127: the rail yard's 74 imported meshes are in every build and cover every yard look",
+		function()
+			local roblox = require("@lune/roblox")
+			local SetPieceKit = require("../src/shared/SetPieceKit")
+			local PocketLayout = require("../src/shared/PocketLayout")
+			local m = roblox.deserializeModel(fs.readFile("art/models/RailYard.rbxm"))[1]
+			local have: { [string]: boolean } = {}
+			local n = 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") then
+					check(
+						tonumber(string.match(d.MeshId, "%d+$") or "0") :: number > 0,
+						d.Name .. " has its mesh id"
+					)
+					have[d.Name] = true
+					n += 1
+				end
+			end
+			check(n == 74, "74 meshes (" .. n .. ")")
+			for look, fit in Config.RailYardArt do
+				for name in fit do
+					check(have[name] == true, look .. ": " .. name .. " imported")
+				end
+				check(
+					SetPieceKit.ready(Config, look, function(x)
+						return have[x] == true
+					end),
+					look .. " draws as meshes"
+				)
+			end
+			local project = fs.readFile("default.project.json")
+			check(
+				string.find(project, '"RailYard": { "$path": "art/models/RailYard.rbxm" }', 1, true) ~= nil,
+				"Rojo maps it"
+			)
+			-- every yard placement of a rail yard look is drawn (the tram carriages come from Art.Vehicles)
+			local l = PocketLayout.build(Config, PocketLayout.subwayIndex(Config), "subway")
+			local drawn = SetPieceKit.drawn(Config, l.art, function(x)
+				return have[x] == true
+			end)
+			local yard, shown = 0, 0
+			for i, pl in l.art or {} do
+				if Config.RailYardArt[pl.look] then
+					yard += 1
+					if drawn[i] then
+						shown += 1
+					end
+				end
+			end
+			check(yard > 0 and shown == yard, string.format("%d of %d yard placements drawn", shown, yard))
+		end
+	)
 end

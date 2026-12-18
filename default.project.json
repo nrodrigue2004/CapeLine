@@ -51,6 +51,7 @@
         "PocketProps3": { "$path": "art/models/PocketProps3.rbxm" },
         "Board": { "$path": "art/models/Board.rbxm" },
         "SetPieces": { "$path": "art/models/SetPieces.rbxm" },
+        "RailYard": { "$path": "art/models/RailYard.rbxm" },
         "Shoulders": { "$path": "art/models/Shoulders.rbxm" },
         "Street": { "$path": "art/models/Street.rbxm" },
         "Life": { "$path": "art/models/Life.rbxm" },

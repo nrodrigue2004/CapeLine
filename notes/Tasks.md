@@ -373,7 +373,8 @@ gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it 
 - [ ] 4240. SETTINGS with a mouse: Mouse camera speed (50% to 200%) changes how fast the camera turns; with a phone it does not show.
 - [ ] 4241. AFK: leave the keys alone for 2 minutes: AFK shows on your name plate to a second player; move and it goes.
 - [ ] 4242. Crane's Hero Hall, training floor: on the front wall beside the Burst Test screen (the Duel Board), a WHAT'S NEW screen shows the update's headline; B (or tap its button) opens the WHAT'S NEW page, and it closes with X.
-- [ ] 4243. The prologue's rail yard in its Blender looks: import art/export/RailYard.fbx once (project files capeline/railyard-import/STEPS.txt, about 3 minutes) and attach RailYard.rbxm and mesh_ids_railyard.txt; until then the yard shows its plain stand-in boxes.
+- [x] 4243. (done 2026-12-18: nate imported it; gaps127 carries Art.RailYard) The prologue's rail yard in its Blender looks.
+- [ ] 4244. The prologue's rail yard (gaps127): out of the tunnel the yard shows its real models (tracks on ballast, the tram carriages and wagons, the gantries and footbridge, the signal cabin, the buffers with red lamps, lineside cabinets), nothing floating or sunk, no plain grey boxes left; fight Skylance there to the end and the prologue carries on to the rescue and the title.
 
 ### Playtest gaps123: start here (2026-12-18, build playtest-gaps123)
 gaps122 plus the first prologue polish pass (nate: "looks unifinished and unpolished. the cutscenes, the quick time events, evevrything"). Place: project files placefiles/Capeline-gaps123.rbxl. Play the prologue on a fresh hero (or the Dev panel's prologue jumps) and note the beat that looks worst.

@@ -880,7 +880,8 @@
         96,
         120
       ],
-      "mat": "Glass",
+      "kit": "Curtain",
+      "mat": "SmoothPlastic",
       "size": [
         64,
         2,
@@ -1767,7 +1768,8 @@
         80,
         50
       ],
-      "mat": "CorrodedMetal",
+      "kit": "Warehouse",
+      "mat": "SmoothPlastic",
       "size": [
         8,
         5.8,
