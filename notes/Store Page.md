@@ -25,7 +25,7 @@ Optional 4th: the 28 s trailer art/export/intro/Trailer.mp4 (EL 681, made 2026-1
 Lodestar on a Downtown roof at dusk with the Vigil's signal behind him; a Syndicate crew on a crane at the Docks; Crane's War-Frame in its arena. (Rewritten 2026-11-22 for the current lore, EL 679.)
 
 ## Title and description
-- Title: **Capeline** (add a short tag only for an update: "Capeline [WORLD BOSS]"; no all-caps spam).
+- Title: **Capeline: Superhero City** (nate's pick, 2026-12-18; the brand stays Capeline, and the loading card reads CAPELINE over SUPERHERO CITY). For an update add a short tag only: "Capeline: Superhero City [WORLD BOSS]"; no all-caps spam.
 - Description (draft, under 1,000 characters; rewritten 2026-11-22 for the current lore, EL 679; check the numbers against the live config before upload):
   > Make your own hero or villain and take to the skies over Brightharbor, a comic-book city you can smash to rubble. Join the Vigil and protect it, or join the Syndicate and run it, while Crane's machines hunt everyone with a Spark.
   > - Build your look: comic capes or anime auras, or mix both.
@@ -63,6 +63,7 @@ Before upload (adds to the list above):
 - [ ] Pick 2 or 3 per test; the old picks (art/export/store) stay valid.
 
 ## Thumbnail brief 3: hero faces (2026-12-18, the coordinator's Roblox metrics research; nate: "Ok yeah great idea")
+The store title is "Capeline: Superhero City" (nate, 2026-12-18): a caption may say SUPERHERO CITY, and the name in any corner logo is CAPELINE.
 Roblox's home page now ranks by click-through and players coming back, and the thumbnails that win on it show a face close up with a strong look on it. Five new 1920 x 1080 thumbnails, made the same way as store2 (the game's own meshes posed in Blender, ink outlines, the effects library, the same grade and caption style). Nothing is made into a live upload without nate's OK.
 Rules for all five (on top of "Rules for every image" above):
 - The hero's face fills a third to half of the frame, eyes toward the camera or the action, one clear feeling (fierce, grinning, shocked, determined). Readable at 240 px wide.

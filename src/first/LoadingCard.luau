@@ -319,7 +319,8 @@ function LoadingCard.build(parent: Instance): Card
 		Size = UDim2.new(1, -40, 1, -10),
 		Position = UDim2.fromOffset(20, 5),
 		Font = Enum.Font.Bangers,
-		Text = "HEROES. VILLAINS. ONE CITY.",
+		-- (gaps125, nate 2026-12-18: the store title "Capeline: Superhero City") the card reads the full name
+		Text = "SUPERHERO CITY",
 		TextColor3 = Color3.new(1, 1, 1),
 		ZIndex = 7,
 	})
