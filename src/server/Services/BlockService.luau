@@ -599,6 +599,7 @@ local function hook(hero: any, amount: number, source: any?): number
 end
 
 function BlockService.init()
+	HeroService.blockingHook = BlockService.blocking -- (2026-12-18) the duel brain reads a hero's guard
 	HeroService.guardHook = hook
 	-- blocking halves movement (HeroService.speedMult reads this)
 	HeroService.speedHooks = HeroService.speedHooks or {}

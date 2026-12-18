@@ -113,7 +113,7 @@ return function(T: any)
 				kind = "Skylance",
 				heroes = { hero },
 				secs = 30,
-				fn = function(ev, t, e)
+				fn = function(ev, t)
 					if
 						ev.k == "tell"
 						or ev.k == "warn"
@@ -528,6 +528,206 @@ return function(T: any)
 		check(DuelBrain.tier(Config, 50) == Config.Duel.tiers[#Config.Duel.tiers], "a level 50 the hardest")
 		for name, p in Config.Duel.personalities do
 			check(type(p.press) == "number" and type(p.range) == "number", name .. " is a full personality")
+		end
+	end)
+
+	test("Duel: rivals: a big roster of original heroes and villains in valid catalog looks", function()
+		local FakeRules = require("../src/shared/FakeRules")
+		local CreatorRules = require("../src/shared/CreatorRules")
+		local LookCodec = require("../src/shared/LookCodec")
+		local ProfileSchema = require("../src/shared/ProfileSchema")
+		local R = Config.Rivals
+		local profile = ProfileSchema.default()
+		for _, p in CreatorRules.index(Config).list do
+			if p.source.kind ~= "pack" and p.source.kind ~= "starter" then
+				CreatorRules.grant(profile, p)
+			end
+		end
+		check(#R.order >= 30, "30 or more rivals: " .. #R.order)
+		local sides, archetypes, paths, names = {}, {}, {}, {}
+		local catalogFaces = {}
+		for _, f in Config.CatalogLooks.faces do
+			catalogFaces[f[1]] = true
+		end
+		for _, id in R.order do
+			local row = R.roster[id]
+			check(row ~= nil, id .. " is on the roster")
+			sides[row.side] = (sides[row.side] or 0) + 1
+			archetypes[row.archetype] = true
+			paths[row.path] = true
+			check(not names[row.name], id .. " has its own name")
+			names[row.name] = true
+			check(Config.Abilities.setName[row.path] ~= nil, id .. " fights with a real power path")
+			check(Config.Duel.personalities[row.pers] ~= nil, id .. " has a real personality")
+			check(Config.Enemies.EvilTwin.twin.mobility[row.mob] ~= nil, id .. " has a real mobility")
+			for _, k in { "intro", "win", "escape" } do
+				check(
+					type(row[k]) == "string" and #row[k] > 4 and #row[k] < 70,
+					id .. " has its " .. k .. " line"
+				)
+			end
+			check(catalogFaces[row.look.pieces.visage] == true, id .. " wears a Roblox catalog face")
+			check(
+				row.look.pieces.hair ~= nil and row.look.pieces.face == nil,
+				id .. " has catalog hair, no drawn face"
+			)
+			check(row.look.pieces.eyes == nil, id .. " has no drawn eyes")
+			local d = FakeRules.dress(Config, id)
+			check(
+				d ~= nil and d.path == row.path and not d.famous and not d.creature,
+				id .. " dresses as itself"
+			)
+			if d then
+				local look = LookCodec.read(d.words)
+				local ok, why = CreatorRules.validate(Config, profile, look)
+				check(ok, id .. " look validates (" .. tostring(why) .. ")")
+				for slot, i in look.pieces do
+					if i > 0 then
+						local p = CreatorRules.piece(Config, slot, i)
+						check(
+							p ~= nil and p.source.kind ~= "pack",
+							id .. " " .. slot .. " is never a Robux piece"
+						)
+					end
+				end
+			end
+			local suit = Config.Enemies[if row.fly then R.suits.fly else R.suits.ground]
+			check(
+				suit.fake and suit.fake.costumed and (suit.ai == "flyer") == row.fly,
+				id .. " wears the right suit"
+			)
+		end
+		check((sides.hero or 0) >= 15 and (sides.villain or 0) >= 15, "plenty on both sides")
+		for _, a in { "Elemental", "Rogue", "Powerhouse", "Mystic", "Shapeshifter" } do
+			check(archetypes[a] == true, "a rival of every archetype: " .. a)
+		end
+		local n = 0
+		for _ in paths do
+			n += 1
+		end
+		check(n >= 20, "many power paths: " .. n)
+	end)
+
+	test(
+		"Duel: rivals: rare (about once per 20 minutes of free play), never mid-mission or right after a fight",
+		function()
+			local RivalRules = require("../src/shared/RivalRules")
+			local R = Config.Rivals
+			check(R.schedule.every >= 15 * 60, "about once per 20 minutes")
+			local free = {
+				level = 10,
+				alive = true,
+				inPocket = false,
+				inSafehouse = false,
+				inCrater = false,
+				bossFight = false,
+				traveling = false,
+				busy = false,
+			}
+			check(RivalRules.free(R, free), "the open city counts")
+			for _, k in { "inPocket", "inSafehouse", "inCrater", "bossFight", "traveling", "busy" } do
+				local c = table.clone(free)
+				c[k] = true
+				check(not RivalRules.free(R, c), k .. " never counts")
+			end
+			local low = table.clone(free)
+			low.level = 1
+			check(not RivalRules.free(R, low), "not before its level")
+			check(not RivalRules.due(R, 100, R.schedule.firstAfter, 999), "not in a session's first minutes")
+			check(not RivalRules.due(R, 2000, 1200, 10), "not right after a fight")
+			check(RivalRules.due(R, 2000, 1200, 999), "due after its free play")
+			for _, u in { 0, 0.5, 0.999 } do
+				local g = RivalRules.gap(R, u)
+				check(
+					g >= R.schedule.every - R.schedule.jitter - 1
+						and g <= R.schedule.every + R.schedule.jitter + 1,
+					"gaps near 20 min"
+				)
+			end
+			-- the other side's rivals, the unmet first, never the same twice in a row
+			local saved = {}
+			local seen = {}
+			local last = nil
+			for k = 1, 40 do
+				local id = RivalRules.pick(R, "hero", saved, last, (k * 0.37) % 1) :: string
+				check(id ~= nil and R.roster[id].side == "villain", "a hero meets villains")
+				check(id ~= last, "never twice in a row")
+				local s = RivalRules.get(saved, id)
+				s.met += 1
+				seen[id] = true
+				last = id
+			end
+			local villains = 0
+			for _, id in R.order do
+				if R.roster[id].side == "villain" then
+					villains += 1
+					check(seen[id] == true, "every villain comes round: " .. id)
+				end
+			end
+			check(RivalRules.pick(R, "villain", {}, nil, 0.2) ~= nil, "a villain meets heroes")
+			-- escapes, then a win ranks it up, stronger next time
+			local s = RivalRules.get({}, "Cinderjaw")
+			s.met = 1
+			check(RivalRules.escapes(R, s, R.escapeAt - 0.01), "it escapes in its first meetings")
+			s.met = R.escapesUntil + 1
+			check(not RivalRules.escapes(R, s, 0.05), "then it fights to the end")
+			RivalRules.record(R, s, "win")
+			check(s.rank == 2 and s.met == 0 and s.wins == 1, "a win ranks it up")
+			check(RivalRules.hpMult(R, 2) > RivalRules.hpMult(R, 1), "stronger next time")
+			check(RivalRules.tierLevel(R, 10, 3) > 10, "and sharper")
+			local clean = RivalRules.clean(
+				R,
+				{ Cinderjaw = { rank = 99, met = -3, wins = "x" }, Nobody = { rank = 1 } }
+			)
+			check(
+				clean.Cinderjaw.rank == R.maxRank and clean.Cinderjaw.met == 0 and clean.Nobody == nil,
+				"the save is cleaned"
+			)
+		end
+	)
+
+	test("Duel: the server, the devices and the capture mode are wired", function()
+		local function read(path: string): string
+			local fs = require("@lune/fs")
+			return fs.readFile(path)
+		end
+		local es = read("src/server/Services/EnemyService.luau")
+		check(
+			string.find(es, 'ev.k == "duel"', 1, true) ~= nil
+				and string.find(es, 'ev.k == "smash"', 1, true) ~= nil,
+			"DUEL and smash handled"
+		)
+		check(
+			string.find(es, "DuelSim.wants(Config, e.cfg)", 1, true) ~= nil,
+			"every enemy hero spawns on the duel brain"
+		)
+		check(
+			string.find(read("src/server/Services/ImpactService.luau"), "EnemyService.smashHook =", 1, true)
+				~= nil,
+			"its smashes reach the buildings"
+		)
+		check(
+			string.find(read("src/server/Services/NemesisService.luau"), "duelOn(e, id)", 1, true) ~= nil,
+			"the nemesis fights on it"
+		)
+		local cc = read("src/client/Controllers/CombatClient.luau")
+		check(
+			string.find(cc, "kind == DUEL", 1, true) ~= nil
+				and string.find(cc, "CombatFx.cast(row, style", 1, true) ~= nil,
+			"devices draw its real powers"
+		)
+		check(
+			string.find(read("src/client/Fx/GuardFx.luau"), "row[1] == 22", 1, true) ~= nil,
+			"its guard shows"
+		)
+		local cap = read("src/client/Controllers/CaptureMode.luau")
+		check(string.find(cap, "RunService:IsStudio()", 1, true) ~= nil, "capture mode is Studio only")
+		check(#Config.Duel.capture.scenes >= 5, "staged scenes to record")
+		for _, sc in Config.Duel.capture.scenes do
+			check(
+				Config.Rivals.roster[sc.a] ~= nil and (sc.you or Config.Rivals.roster[sc.b] ~= nil),
+				sc.name .. " names real rivals"
+			)
 		end
 	end)
 end

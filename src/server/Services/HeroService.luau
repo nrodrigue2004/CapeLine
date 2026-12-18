@@ -166,6 +166,8 @@ HeroService.speedHooks = {} :: { [string]: (any) -> number }
 HeroService.cutChannel = nil :: ((any) -> ())?
 HeroService.Parried = Signal.new() -- (hero, source) a hit was turned aside by Parry Stance
 HeroService.Dodged = Signal.new() -- (hero, source) a hit missed an Acrobat mid-flip (move-2)
+-- (2026-12-18) is this hero holding BLOCK (BlockService sets it; the duel brain reads it)
+HeroService.blockingHook = nil :: ((any) -> boolean)?
 HeroService.Reflected = Signal.new() -- (hero, enemyId, amount) Thorns sends part of a robot's hit back
 HeroService.Awakened = Signal.new() -- (hero)
 HeroService.SecondWind = Signal.new() -- (hero) the Second Wind perk saved this hero
@@ -1443,6 +1445,10 @@ function HeroService.simHeroes(): { any }
 			e.solo = PhaseRules.heroKey(hero)
 			-- stealth (StealthService writes these at 10 Hz): quiet heroes must be seen or heard (EnemySim)
 			e.quiet, e.vis, e.cloak, e.lure = hero.quiet, hero.vis, hero.cloaked, nil
+			-- what an enemy hero's duel brain reads (Shared.DuelSim): its last attack, its guard, its health share
+			e.atk = hero.lastCast
+			e.blk = if HeroService.blockingHook then HeroService.blockingHook(hero) else nil
+			e.hp = if (hero.maxHealth or 0) > 0 then hero.health / hero.maxHealth else nil
 		end
 	end
 	for i = #decoys, 1, -1 do

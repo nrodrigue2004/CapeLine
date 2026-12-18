@@ -412,6 +412,23 @@ function GuardFx.init()
 			onEvent(ev)
 		end
 	end)
+	-- (2026-12-18) an enemy hero's guard on the duel brain (EnemyService.DUEL rows, sub 2 up and 3 down): the same
+	-- shine a blocking robot shows
+	Net.listen("CombatEvents", function(list)
+		for _, row in list do
+			if row[1] == 22 and (row[6] == 2 or row[6] == 3) then
+				onEvent({
+					k = if row[6] == 2 then "rup" else "rdown",
+					a = row[2],
+					x = row[3],
+					y = row[4],
+					z = row[5],
+					t = row[12],
+					s = 8,
+				})
+			end
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(p)
 		local s = heroShields[p]
 		if s then

@@ -243,6 +243,14 @@ local function wire(part: BasePart)
 		prompt(part, "Weapon Rack", "Hero Hall", "weapons")
 	elseif tag == "hallLift" then
 		liftPrompt(part, ref)
+	elseif tag == "hallScore" and Config.Rivals.on then
+		-- (2026-12-18) the Duel Board: the rivals you have met, each with a rematch (RivalService)
+		local p = prompt(part, "Duel Board", "Training Floor")
+		p.Triggered:Connect(function(player)
+			if near(player, spots.hallScore, H.range + 12) and HallService.boardHook then
+				HallService.boardHook(player)
+			end
+		end)
 	elseif tag == "hallBurst" then
 		local p = prompt(part, string.format("Burst Test (%d s)", T.burst.seconds), "Training Floor")
 		p.MaxActivationDistance = T.burst.radius + 4
@@ -279,6 +287,9 @@ local function onPad(player: Player)
 	MoveGuard.grant(hero, (to - from).Magnitude + R.up * 2 + 40)
 	Net.fire("HallLaunch", player, { to = { to.X, to.Y, to.Z }, time = time, height = R.up })
 end
+
+-- (2026-12-18) the Duel Board's opener (RivalService sets it: HallService loads before it)
+HallService.boardHook = nil :: ((Player) -> ())?
 
 function HallService.spots(): any
 	return spots

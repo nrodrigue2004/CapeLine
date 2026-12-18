@@ -86,7 +86,7 @@ function DuelSim.wants(Config: any, cfg: any): boolean
 	return true
 end
 
-export type Opts = { path: string?, pers: string?, mob: string?, seed: number? }
+export type Opts = { path: string?, pers: string?, mob: string?, seed: number?, tierLevel: number? }
 
 -- Turn the brain on for robot e (opts: its path, personality, mobility pick). A ground fighter with no gap closer of
 -- its own gets its mobility's (Config.Enemies.EvilTwin.twin.mobility; a leap by default).
@@ -107,7 +107,7 @@ function DuelSim.attach(sim: any, e: any, opts: Opts?)
 		end
 	end
 	e.duel = {
-		st = DuelBrain.new(C, kit, e.level, o.pers, e.id * 7919 + (o.seed or 0), sim.now),
+		st = DuelBrain.new(C, kit, o.tierLevel or e.level, o.pers, e.id * 7919 + (o.seed or 0), sim.now),
 		act = nil,
 		mode = "strafe",
 		foe = nil,

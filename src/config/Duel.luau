@@ -221,4 +221,18 @@ return {
 	hpMult = 1,
 	-- a duel between two robots (capture scenes and the Dev panel): each targets the other, hits land on the robot
 	spar = { base = 300000 },
+	-- the capture mode's staged scenes (Studio only: the Dev panel's CAPTURE page, DevService "scene n"): two rivals
+	-- set on each other `ahead` studs in front of the hero (`up` studs up for fliers), `hp` times their health so a
+	-- take lasts, or one rival on you (`you`). Pick a spot between tall buildings for the destruction.
+	capture = {
+		scenes = {
+			{ name = "Sky duel", a = "Dawnstrike", b = "Hollowcrown", ahead = 40, up = 30, hp = 4 },
+			{ name = "Street brawl", a = "GraniteVow", b = "IroncladRuin", ahead = 35, up = 0, hp = 5 },
+			{ name = "Blade duel", a = "Steelsong", b = "Razorwake", ahead = 30, up = 0, hp = 4 },
+			{ name = "Speed clash", a = "Arcline", b = "Gutterstorm", ahead = 40, up = 0, hp = 4 },
+			{ name = "Fire and ice", a = "Embersaint", b = "Hexfrost", ahead = 45, up = 25, hp = 4 },
+			{ name = "Rival on you", a = "Cinderjaw", you = true, ahead = 30, up = 0, hp = 2 },
+		},
+		gap = 24, -- studs between the two when they start
+	},
 }

@@ -147,6 +147,10 @@ local DASH, UNMASK = 15, 16
 local LUNGE = 17 -- WP6: a Sneak Bot winds up its lunge
 -- hit feel (EL 839): a thrown robot's landing reaction and a plain strike's tell (EnemyService.REACT, TELL)
 local REACT, TELL = 20, 21
+-- (2026-12-18) an enemy hero's own beat on the duel brain (EnemyService.DUEL; Shared.DuelSim.SUB): its power's casts
+-- drawn as the real ability, its counter, its super's wind-up and release, a punch at a wall (its guard: GuardFx)
+local DUEL = 22
+local DUEL_SUB = { cast = 1, blockUp = 2, blockDown = 3, counter = 4, superWind = 5, super = 6, punch = 7 }
 local REACT_KIND = { "splat", "bounce", "slide", "down" }
 local waveCheck: (at: Vector3, typeId: number, id: number) -> () -- (with the events below)
 local TRAVEL = 19 -- an evil twin's gap closer in its hero's mobility (Everything Left 695)
@@ -1786,6 +1790,62 @@ local function onEvents(list: { any })
 						-- Lane B's own bounce and knockdown (2026-11-23)
 						AudioController.playSpec(if what == "down" then IMPACT.down else IMPACT.bounce, at)
 					end
+				end
+			end
+		elseif kind == DUEL then
+			-- {22, e, x,y,z, sub, num, tx,ty,tz, r, t}
+			local id, sub, num = ev[2], ev[6], ev[7]
+			local at = EnemyRenderer.position(id) or Vector3.new(ev[3], ev[4], ev[5])
+			local to = Vector3.new(ev[8], ev[9], ev[10])
+			local set, style, color = fakeLook(id)
+			local row = if num and num > 0 then Config.Abilities.byNum[num] else nil
+			local flat = Vector3.new(to.X - at.X, 0, to.Z - at.Z)
+			local dir = if flat.Magnitude > 0.1
+				then flat.Unit
+				else (EnemyRenderer.facing(id) or Vector3.new(0, 0, -1))
+			if sub == DUEL_SUB.cast or sub == DUEL_SUB.counter or sub == DUEL_SUB.super then
+				if row then
+					-- its power's real look (the same shapes a player's cast draws), tinted in its path's colour
+					CombatFx.cast(row, style, {
+						o = at + Vector3.new(0, 1.2, 0),
+						d = dir,
+						e = to,
+						c = if row.shape == "line" or row.shape == "bolt" then nil else to,
+						r = if (ev[11] or 0) > 0 then ev[11] else nil,
+						caster = function()
+							local p = EnemyRenderer.position(id)
+							return if p then p + Vector3.new(0, 1.2, 0) else nil
+						end,
+					})
+				end
+				EnemyRenderer.act(id, if sub == DUEL_SUB.super then "slam" else "swing")
+				if set then
+					Juice.path(set, if sub == DUEL_SUB.super then "super" else "cast", at, row and row.id)
+				end
+				if sub == DUEL_SUB.super and near(at, 80) then
+					CameraController.shake(0.35, 0.6)
+					hitPause(0.06)
+				elseif sub == DUEL_SUB.counter and near(at, 30) then
+					CombatFx.word(at + Vector3.new(0, 4, 0), set, color, false)
+				end
+			elseif sub == DUEL_SUB.superWind then
+				-- the super's wind-up: its power gathers and its name shows over its head (its warning is on the ground)
+				EnemyRenderer.act(id, "windup")
+				if row then
+					CombatFx.say(at + Vector3.new(0, 6, 0), string.upper(row.name), color, true)
+					CombatFx.windup(function()
+						local p = EnemyRenderer.position(id)
+						return if p then p + Vector3.new(0, 1.2, 0) else nil
+					end, ev[12] or 1, style, color, set)
+				end
+				if near(at, 60) then
+					Juice.fire("lungeWind", at, { mine = false })
+				end
+			elseif sub == DUEL_SUB.punch then
+				EnemyRenderer.act(id, "slam")
+				CombatFx.slam(to, math.max(3, ev[11] or 5))
+				if set then
+					Juice.path(set, "hit", to)
 				end
 			end
 		elseif kind == TELL then

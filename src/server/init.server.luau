@@ -75,6 +75,7 @@ local CinemaService = require(Services.CinemaService) -- lore step 7: the seen s
 local NewsService = require(Services.NewsService) -- lore step 7: the in-city news
 local TaskForceService = require(Services.TaskForceService)
 local NemesisService = require(Services.NemesisService)
+local RivalService = require(Services.RivalService) -- 2026-12-18: rival heroes and villains
 local MentorService = require(Services.MentorService)
 local BadgeService = require(Services.BadgeService)
 local CollectService = require(Services.CollectService)
@@ -218,6 +219,7 @@ boot("CinemaService", CinemaService.init)
 boot("NewsService", NewsService.init)
 boot("TaskForceService", TaskForceService.init) -- H4: the Task Force board and quick join
 boot("NemesisService", NemesisService.init) -- H5: your nemesis
+boot("RivalService", RivalService.init) -- 2026-12-18: rival challenges and the Duel Board
 boot("MentorService", MentorService.init) -- H6: mentors
 boot("BadgeService", BadgeService.init) -- H7: badges, titles, accolades
 boot("CollectService", CollectService.init) -- H7: collections
