@@ -1040,6 +1040,17 @@ local function yard(l: Layout, Config: any, x: number, z1: number)
 	for _, k in { -1, 1 } do
 		box(l, "prop", x, Y.bridge + 1.8, zc - 2 + k * 2.8, w, 3.6, 0.4, "steel", art(fb))
 	end
+	-- the floor laid over the whole yard (a gravel bed between the tracks, worn walkways and an apron, stains, oil,
+	-- puddles, drains, weeds, broken concrete), each wall's concrete (seams, grime, pipes, warning plates) and the
+	-- track numbers on the far wall: looks over thin decor boxes (unimported they show as the floor and wall do)
+	local fl = look(l, "RyYardFloor", x, 0, zc, 0)
+	box(l, "prop", x, 0.2, zc, w, 0.4, d, "pkBallast", art(fl))
+	for _, k in { -1, 1 } do
+		local wd = look(l, "RyWallDetail", x + k * w / 2, 0, zc, if k < 0 then 270 else 90)
+		box(l, "prop", x + k * (w / 2 - 0.3), low / 2, zc, 0.6, low, d, "pkYardWall", art(wd))
+	end
+	local tp = look(l, "RyTrackPlates", x, 0, z1 - d, 180)
+	box(l, "prop", x, 7, z1 - d + 0.15, 44, 3, 0.3, "pkYardWall", art(tp))
 	point(l, "yard" .. tostring(math.floor(x + 0.5)), x, 0.5, zc)
 end
 

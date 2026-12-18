@@ -353,6 +353,56 @@
       "i": 33,
       "look": "RyFootbridge",
       "ry": 0
+    },
+    {
+      "at": [
+        0,
+        0,
+        -70
+      ],
+      "i": 34,
+      "look": "RyYardFloor",
+      "ry": 0
+    },
+    {
+      "at": [
+        -30,
+        0,
+        -70
+      ],
+      "i": 35,
+      "look": "RyWallDetail",
+      "ry": 270
+    },
+    {
+      "at": [
+        30,
+        0,
+        -70
+      ],
+      "i": 36,
+      "look": "RyWallDetail",
+      "ry": 90
+    },
+    {
+      "at": [
+        0,
+        0,
+        -140
+      ],
+      "i": 37,
+      "look": "RyTrackPlates",
+      "ry": 180
+    },
+    {
+      "at": [
+        34,
+        0,
+        -70
+      ],
+      "i": 72,
+      "look": "RyWallDetail",
+      "ry": 270
     }
   ],
   "boxes": [
@@ -2162,6 +2212,89 @@
       "tag": "decor"
     },
     {
+      "art": 34,
+      "at": [
+        0,
+        0.1999999999998181,
+        -70
+      ],
+      "color": [
+        124,
+        118,
+        108
+      ],
+      "mat": "Pebble",
+      "size": [
+        60,
+        0.4,
+        140
+      ],
+      "tag": "decor"
+    },
+    {
+      "art": 35,
+      "at": [
+        -29.699999999999818,
+        14,
+        -70
+      ],
+      "color": [
+        182,
+        176,
+        166
+      ],
+      "kit": "Concrete",
+      "mat": "SmoothPlastic",
+      "size": [
+        0.6,
+        28,
+        140
+      ],
+      "tag": "decor"
+    },
+    {
+      "art": 36,
+      "at": [
+        29.699999999999818,
+        14,
+        -70
+      ],
+      "color": [
+        182,
+        176,
+        166
+      ],
+      "kit": "Concrete",
+      "mat": "SmoothPlastic",
+      "size": [
+        0.6,
+        28,
+        140
+      ],
+      "tag": "decor"
+    },
+    {
+      "art": 37,
+      "at": [
+        0,
+        7,
+        -139.8499999999999
+      ],
+      "color": [
+        182,
+        176,
+        166
+      ],
+      "kit": "Concrete",
+      "mat": "SmoothPlastic",
+      "size": [
+        44,
+        3,
+        0.3
+      ],
+      "tag": "decor"
+    },
+    {
       "at": [
         33,
         14,
@@ -2200,7 +2333,7 @@
       ]
     },
     {
-      "art": 58,
+      "art": 62,
       "at": [
         35.59999999999991,
         11,
@@ -2220,7 +2353,7 @@
       "tag": "decor"
     },
     {
-      "art": 59,
+      "art": 63,
       "at": [
         35.59999999999991,
         11,
@@ -2240,7 +2373,7 @@
       "tag": "decor"
     },
     {
-      "art": 60,
+      "art": 64,
       "at": [
         35.59999999999991,
         11,
@@ -2260,7 +2393,7 @@
       "tag": "decor"
     },
     {
-      "art": 61,
+      "art": 65,
       "at": [
         35.59999999999991,
         11,
@@ -2276,6 +2409,27 @@
         1.2,
         22,
         1.2
+      ],
+      "tag": "decor"
+    },
+    {
+      "art": 72,
+      "at": [
+        34.30000000000018,
+        14,
+        -70
+      ],
+      "color": [
+        182,
+        176,
+        166
+      ],
+      "kit": "Concrete",
+      "mat": "SmoothPlastic",
+      "size": [
+        0.6,
+        28,
+        140
       ],
       "tag": "decor"
     },
@@ -3398,116 +3552,6 @@
     },
     {
       "at": [
-        -29.59999999999991,
-        14,
-        -16
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        -29.59999999999991,
-        14,
-        -40
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        -29.59999999999991,
-        14,
-        -64
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        -29.59999999999991,
-        14,
-        -88
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        -29.59999999999991,
-        14,
-        -112
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
         -29.09999999999991,
         0.599999999999909,
         -70
@@ -3656,116 +3700,6 @@
       ],
       "tag": "dress",
       "tier": 1
-    },
-    {
-      "at": [
-        29.59999999999991,
-        14,
-        -16
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        29.59999999999991,
-        14,
-        -40
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        29.59999999999991,
-        14,
-        -64
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        29.59999999999991,
-        14,
-        -88
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        29.59999999999991,
-        14,
-        -112
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
     },
     {
       "at": [
@@ -4289,116 +4223,6 @@
       ],
       "tag": "dress",
       "tier": 2
-    },
-    {
-      "at": [
-        34.40000000000009,
-        14,
-        -16
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        34.40000000000009,
-        14,
-        -40
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        34.40000000000009,
-        14,
-        -64
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        34.40000000000009,
-        14,
-        -88
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
-    },
-    {
-      "at": [
-        34.40000000000009,
-        14,
-        -112
-      ],
-      "color": [
-        182,
-        176,
-        166
-      ],
-      "dress": true,
-      "kit": "Concrete",
-      "mat": "SmoothPlastic",
-      "size": [
-        1.6,
-        28,
-        3
-      ],
-      "tag": "dress",
-      "tier": 3
     },
     {
       "at": [

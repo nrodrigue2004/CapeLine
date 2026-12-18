@@ -96,7 +96,22 @@ def mat(rgb, kind="SmoothPlastic", alpha=0.0, glow=0.0):
         bt.inputs["Mortar"].default_value = (0.5, 0.48, 0.45, 1)
         ln.new(tc.outputs["Object"], bt.inputs["Vector"])
         ln.new(bt.outputs["Color"], p.inputs["Base Color"])
-    elif kind in ("Pebble", "Concrete", "Limestone", "CorrodedMetal", "Slate", "Wood", "WoodPlanks"):
+    elif kind == "Pebble":
+        # gravel: Voronoi cells of stones a few tenths of a stud across, light and dark (Roblox's Pebble in the game)
+        vo = n.new("ShaderNodeTexVoronoi")
+        vo.inputs["Scale"].default_value = 3.2
+        ln.new(tc.outputs["Object"], vo.inputs["Vector"])
+        mix = n.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.inputs["A"].default_value = (col[0] * 0.55, col[1] * 0.55, col[2] * 0.55, 1)
+        mix.inputs["B"].default_value = (min(1, col[0] * 1.35), min(1, col[1] * 1.35), min(1, col[2] * 1.3), 1)
+        ln.new(vo.outputs["Color"], mix.inputs["Factor"])
+        ln.new(mix.outputs["Result"], p.inputs["Base Color"])
+        bump = n.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.6
+        ln.new(vo.outputs["Distance"], bump.inputs["Height"])
+        ln.new(bump.outputs["Normal"], p.inputs["Normal"])
+    elif kind in ("Concrete", "Limestone", "CorrodedMetal", "Slate", "Wood", "WoodPlanks"):
         nz = n.new("ShaderNodeTexNoise")
         nz.inputs["Scale"].default_value = {"Pebble": 9.0, "Wood": 3.0, "WoodPlanks": 3.0}.get(kind, 1.6)
         nz.inputs["Detail"].default_value = 6.0

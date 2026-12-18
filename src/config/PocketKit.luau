@@ -141,6 +141,8 @@ return {
 				-- (the walls' upper half: the backs of the Docks' brick warehouses looking down into the cutting)
 				["building:brick"] = { kit = "DockBrick" },
 				["road:pkBallast"] = { mat = "Pebble" },
+				["prop:pkBallast"] = { mat = "Pebble" },
+				["prop:pkYardWall"] = { kit = "Concrete", tint = "pkYardWall" },
 				["prop:concrete"] = { kit = "Concrete", tint = "pkYardWall" },
 				["prop:brick"] = { kit = "Brickwork", tint = "pkYardBrick" },
 				["prop:wood"] = { kit = "Planks", tint = "pkDojoDark" },

@@ -570,31 +570,14 @@ function DRESS.bridge(d: D)
 end
 
 -- The rail yard at a lane's tunnel end (2026-12-18; Shared.PocketLayout's yard): the yard's name over the portal,
--- wall floodlights down both sides (their lights the yard's key light), and at medium and high buttresses down the
--- concrete and kit clutter by the walls: barrels, crates and pallets, bollards by the buffer stops, a dock light. The
--- walls' caps (a string course where the concrete meets the brick) come from the generic pass; six lanes share
--- the subway's budget, so tier 1 stays small
+-- wall floodlights down both sides (their lights the yard's key light), and at medium and high a cable trough along
+-- each wall's foot and kit clutter by the walls: barrels, crates and pallets, bollards by the buffer stops, a dock
+-- light. The walls' caps (a string course where the concrete meets the brick) come from the generic pass, their
+-- seams, grime and pipes from Config.RailYardArt; six lanes share the subway's budget, so tier 1 stays small
 local function yardDress(d: D, S: any, x: number, z1: number)
 	local Y = S.yard
 	local w, dep = S.chamber, Y.depth
-	local low = math.floor(Y.wall * 0.45)
 	for _, k in { -1, 1 } do
-		-- buttresses (pilasters) down the concrete, every 24 studs
-		for z = z1 - 16, z1 - dep + 8, -24 do
-			put(
-				d,
-				3,
-				"prop",
-				x + k * (w / 2 - 0.4),
-				low / 2,
-				z,
-				1.6,
-				low,
-				3,
-				"pkYardWall",
-				{ kit = "Concrete" }
-			)
-		end
 		-- a cable trough along the wall's foot (medium and high)
 		put(
 			d,

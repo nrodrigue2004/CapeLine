@@ -20,6 +20,12 @@
 #                 lamps
 #   RyPortal      the tunnel's stone portal: rusticated piers, a stepped lintel with a keystone and a date plaque
 #   RyPortalSealed the same stonework at the far end, bricked up
+#   RyYardFloor   the yard's floor laid over it whole: a gravel bed between the tracks, worn concrete walkways and an
+#                 apron, stains, oil marks, puddles, drain grates, weeds at the wall feet, broken concrete, scrap and
+#                 a stack of old sleepers
+#   RyWallDetail  each retaining wall's concrete: panel seams, grime streaks, conduits, downpipes, junction boxes
+#                 and DANGER LIVE WIRES plates
+#   RyTrackPlates enamel track numbers 1 to 3 on the far wall over the buffers
 # Original designs (no real railway's livery or signage), the city's chunky comic proportions, light for phones.
 # Every mesh is built in Roblox studs about its look's foot point (x, up, z; a look's front faces -z), then centred
 # on its own box for export. src/config/RailYardArt.luau (generated) gives each mesh's size, its centre from the
@@ -436,6 +442,197 @@ for j in range(12):  # brick courses proud of the infill so it reads at a distan
 mesh("RyPortalSealed", "RySealedInfill", fill, INFILL, "Brick")
 mesh("RyPortalSealed", "RySealedDoor", [B(4.2, 7.0, 0.3, -6.0, 3.5, -0.55, bev=0.05),
                                         B(0.25, 0.25, 0.4, -4.4, 3.4, -0.75)], (60, 72, 84), "Metal")
+
+
+# ================================================================ the yard's floor and walls (the coordinator's finish
+# pass, 2026-12-18: "the ground is flat grey everywhere"): looks laid over the yard as a whole, in the yard's own studs
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+
+def text_mesh(text, size, x, y, z, depth=0.06):
+    """Lettering as a mesh facing -z (a look's front), centred on (x, y, z), reading left to right from in front."""
+    cu = bpy.data.curves.new("t", "FONT")
+    cu.body = text
+    cu.size = size
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    cu.extrude = 0  # a flat face against its plate (Roblox draws only its front, which is all that shows)
+    cu.resolution_u = 1  # (curves as few straight runs: lettering this size reads the same at a fraction of the triangles)
+    try:
+        cu.font = bpy.data.fonts.load(FONT, check_existing=True)
+    except Exception:
+        pass
+    ob = bpy.data.objects.new("t", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob, do_unlink=True)
+    out = bpy.data.objects.new("tm", me)
+    bpy.context.scene.collection.objects.link(out)
+    out.data.transform(Matrix.Rotation(math.radians(180), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X"))
+    out.data.transform(Matrix.Translation(Vector(rb(x, y, z))))
+    return out
+
+
+def blot(cx, cz, r, y, seed, n=9, rough=0.35, thick=0.02, stretch=1.0):
+    """A flat irregular patch (a stain, a puddle, an oil mark) at height y."""
+    R = random.Random(seed)
+    pts = []
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        k = r * (1 + R.uniform(-rough, rough))
+        pts.append((cx + math.cos(a) * k * stretch, cz + math.sin(a) * k))
+    return rings_mesh([[(px, y, pz) for (px, pz) in pts], [(px, y + thick, pz) for (px, pz) in pts]])
+
+
+YW, YD = 30.0, 70.0  # half the yard's width and depth (Config.Story.opening.subway chamber 60, yard.depth 140)
+RUN0, RUN1 = -55.0, 69.0  # the track bed's ends (the buffers at -54.4; the apron beyond them)
+R2 = random.Random(1218)
+
+# ---------------------------------------------------------------- RyYardFloor (foot: the yard's middle on the floor)
+bed = [prism([(RUN0, 0.0), (RUN0 + 0.6, 0.32), (RUN1, 0.32), (RUN1, 0.0)], -24.0, 24.0)]
+for i in range(34):  # loose stones on the bed between the tracks
+    tx = R2.choice((-9.5, 9.5)) + R2.uniform(-3.2, 3.2)
+    tz = R2.uniform(RUN0 + 2, RUN1 - 2)
+    bed.append(S(R2.uniform(0.18, 0.34), tx, 0.32, tz, sc=(1.3, 0.55, 1.0), segs=5, rings=3))
+mesh("RyYardFloor", "RyFloorBed", bed, (104, 98, 90), "Pebble")
+walk = []
+for k in (-1, 1):
+    x0, x1 = (k * 24.0, k * 29.95) if k > 0 else (k * 29.95, k * 24.0)
+    walk.append(B(abs(x1 - x0), 0.34, 2 * YD - 0.1, (x0 + x1) / 2, 0.17, 0))
+    walk.append(B(0.35, 0.42, 2 * YD - 0.1, k * 24.1, 0.21, 0, bev=0.05))  # the kerb
+walk.append(B(48.0, 0.34, YD + RUN0 - 0.1, 0, 0.17, (-YD + RUN0) / 2))  # the apron past the buffers
+mesh("RyYardFloor", "RyFloorWalk", walk, (160, 154, 146), "Concrete")
+stains = []
+for i in range(26):
+    side = R2.choice((-1, 1))
+    if i < 6:
+        cx, cz = R2.uniform(-20, 20), R2.uniform(-69, -57)
+    else:
+        cx, cz = side * R2.uniform(25, 29), R2.uniform(-68, 68)
+    stains.append(blot(cx, cz, R2.uniform(0.8, 2.2), 0.345, 100 + i, stretch=R2.uniform(0.7, 1.6)))
+mesh("RyYardFloor", "RyFloorStains", stains, (120, 114, 104), "SmoothPlastic")
+oil = []
+for i in range(12):
+    if i < 4:  # under the buffers' ends and by the cabin, where engines stood
+        cx, cz = R2.choice((-19.0, 0.0, 19.0)) + R2.uniform(-2, 2), R2.uniform(-60, -56)
+    else:
+        cx, cz = R2.choice((-1, 1)) * R2.uniform(25, 28.5), R2.uniform(-66, 66)
+    oil.append(blot(cx, cz, R2.uniform(0.4, 1.1), 0.35, 200 + i, rough=0.5))
+mesh("RyYardFloor", "RyFloorOil", oil, (40, 38, 36), "SmoothPlastic")
+pud = []
+for i in range(9):
+    cx = R2.choice((-1, 1)) * R2.uniform(25.5, 28) if i > 2 else R2.uniform(-16, 16)
+    cz = R2.uniform(-66, 64) if i > 2 else R2.uniform(-68, -58)
+    pud.append(blot(cx, cz, R2.uniform(0.9, 1.8), 0.352, 300 + i, rough=0.25, thick=0.015, stretch=R2.uniform(1.0, 2.0)))
+mesh("RyYardFloor", "RyFloorPuddles", pud, (88, 110, 128), "Glass", alpha=0.3)
+gr = []
+for k in (-1, 1):
+    for z in range(-62, 66, 20):
+        gx = k * 28.4
+        gr += [B(1.1, 0.06, 1.6, gx, 0.37, z)]
+        for j in range(5):
+            gr.append(B(0.9, 0.05, 0.1, gx, 0.41, z - 0.6 + j * 0.3))
+mesh("RyYardFloor", "RyFloorGrates", gr, (58, 60, 66), "Metal")
+weeds = []
+
+
+def tuft(x, z, seed, h=0.9):
+    R = random.Random(seed)
+    out = []
+    for j in range(4):
+        a = R.uniform(0, 2 * math.pi)
+        lean = R.uniform(0.15, 0.45)
+        hh = h * R.uniform(0.6, 1.2)
+        out.append(T([(x, 0.34, z), (x + math.cos(a) * lean, 0.34 + hh, z + math.sin(a) * lean)], [0.08, 0.01], segs=3))
+    return out
+
+
+for i in range(30):  # along both walls' feet, in the far corners and out of the bed's edge
+    k = R2.choice((-1, 1))
+    weeds += tuft(k * R2.uniform(29.2, 29.8), R2.uniform(-68, 68), 400 + i)
+for i in range(8):
+    weeds += tuft(R2.uniform(-28, 10), R2.uniform(-69.6, -69), 500 + i, 1.2)
+for i in range(10):
+    weeds += tuft(R2.choice((-1, 1)) * R2.uniform(23.6, 24.0), R2.uniform(-50, 66), 600 + i, 0.6)
+mesh("RyYardFloor", "RyFloorWeeds", weeds, (96, 134, 60), "Grass")
+deb = []
+for i in range(22):  # broken concrete by the walls and on the apron (decor: nothing to trip on)
+    if i < 7:
+        cx, cz = R2.uniform(-26, 10), R2.uniform(-69, -57)
+    else:
+        cx, cz = R2.choice((-1, 1)) * R2.uniform(24.8, 28.8), R2.uniform(-67, 67)
+    s_ = R2.uniform(0.25, 0.8)
+    ob = B(s_ * R2.uniform(1, 1.8), s_ * R2.uniform(0.5, 1), s_ * R2.uniform(1, 1.6), 0, 0, 0, bev=0.04)
+    turn(ob, "up", R2.uniform(0, 360))
+    turn(ob, "x", R2.uniform(-15, 15))
+    shift(ob, rb(cx, 0.34 + s_ * 0.3, cz))
+    deb.append(ob)
+mesh("RyYardFloor", "RyFloorDebris", deb, (146, 140, 130), "Concrete")
+scrap = [B(0.3, 0.3, 5.0, -26.6, 0.5, -64.0), B(0.3, 0.3, 4.0, -26.0, 0.5, -63.0)]  # rail offcuts
+scrap[1] = turn(scrap[1], "up", 12, pivot=(-26.0, 0.5, -63.0))
+for i in range(6):  # spikes and chairs off the old track
+    ob = B(0.12, 0.12, 0.7, 0, 0, 0)
+    turn(ob, "up", R2.uniform(0, 360))
+    shift(ob, rb(R2.uniform(-27, -22), 0.4, R2.uniform(-67, -59)))
+    scrap.append(ob)
+mesh("RyYardFloor", "RyFloorScrap", scrap, (132, 82, 58), "CorrodedMetal")
+tim = []
+for j in range(4):  # a stack of old sleepers on the apron, by the west wall
+    tim.append(B(8.0, 0.32, 0.9, -21.0, 0.51 + (j // 2) * 0.32, -66.6 + (j % 2) * 1.1, bev=0.05))
+mesh("RyYardFloor", "RyFloorTimber", tim, (82, 64, 50), "Wood")
+
+# ---------------------------------------------------------------- RyWallDetail (foot: the wall's face at the yard's
+# middle on the floor; along the wall is local x, out into the yard local -z; the concrete stands 28 studs)
+LOW = 28.0
+se = []
+for x in range(-64, 65, 8):
+    se.append(B(0.22, LOW - 0.8, 0.06, x, LOW / 2, -0.03))
+se.append(B(2 * YD - 1, 0.2, 0.06, 0, 14.0, -0.03))
+mesh("RyWallDetail", "RyWallSeams", se, (130, 126, 118), "SmoothPlastic")
+gm = [B(2 * YD - 1, 1.5, 0.03, 0, 0.75, -0.05)]  # the splash line at the foot
+x = -68.0
+while x < 68:
+    w_ = R2.uniform(0.5, 1.8)
+    L_ = R2.choice((R2.uniform(2.5, 7), R2.uniform(5, 12), R2.uniform(9, 19)))
+    gm.append(rings_mesh([[(x - w_ / 2, LOW - 0.2, -0.05), (x + w_ / 2, LOW - 0.2, -0.05),
+                           (x + w_ * 0.12, LOW - L_, -0.05), (x - w_ * 0.12, LOW - L_, -0.05)],
+                          [(x - w_ / 2, LOW - 0.2, -0.07), (x + w_ / 2, LOW - 0.2, -0.07),
+                           (x + w_ * 0.12, LOW - L_, -0.07), (x - w_ * 0.12, LOW - L_, -0.07)]]))
+    x += R2.uniform(2.5, 11)
+mesh("RyWallDetail", "RyWallGrime", gm, (104, 98, 90), "SmoothPlastic", alpha=0.62)
+pp = [C(0.28, 2 * YD - 1.4, 0, 3.6, -0.55, segs=8, axis="x"), C(0.18, 2 * YD - 1.4, 0, 4.4, -0.4, segs=8, axis="x")]
+for x in range(-66, 67, 6):
+    pp.append(B(0.25, 1.4, 0.7, x, 4.0, -0.35))
+for x in (-50.0, -8.0, 36.0):  # downpipes from the coping, with a shoe at the foot
+    pp += [C(0.3, LOW - 1.2, x, LOW / 2 + 0.2, -0.45, segs=8), T([(x, 1.0, -0.45), (x, 0.5, -1.1)], 0.3, segs=8)]
+    for y in range(4, int(LOW), 5):
+        pp.append(B(0.75, 0.2, 0.6, x, y, -0.3))
+for x in (-30.0, 20.0):
+    pp.append(B(1.0, 1.3, 0.5, x, 5.4, -0.25, bev=0.06))  # junction boxes
+mesh("RyWallDetail", "RyWallPipes", pp, (104, 110, 104), "Metal")
+sg, ink = [], []
+for x in (-40.0, 30.0):
+    sg.append(B(2.6, 1.8, 0.08, x, 8.0, -0.06))
+    ink += [text_mesh("DANGER", 0.42, x, 8.45, -0.12), text_mesh("LIVE WIRES", 0.3, x, 7.55, -0.12)]
+    ink.append(rings_mesh([[(x - 1.15, 8.75, -0.12), (x - 0.95, 8.75, -0.12), (x - 1.05, 8.35, -0.12),
+                            (x - 0.92, 8.35, -0.12), (x - 1.12, 7.85, -0.12), (x - 1.05, 8.25, -0.12),
+                            (x - 1.18, 8.25, -0.12)],
+                           [(x - 1.15, 8.75, -0.1), (x - 0.95, 8.75, -0.1), (x - 1.05, 8.35, -0.1),
+                            (x - 0.92, 8.35, -0.1), (x - 1.12, 7.85, -0.1), (x - 1.05, 8.25, -0.1),
+                            (x - 1.18, 8.25, -0.1)]]))
+mesh("RyWallDetail", "RyWallSigns", sg, (250, 200, 40), "SmoothPlastic")
+mesh("RyWallDetail", "RyWallSignInk", ink, (24, 22, 30), "SmoothPlastic")
+
+# ---------------------------------------------------------------- RyTrackPlates (foot: the far wall's face on the
+# floor, its front toward the yard): enamel track numbers over the buffers, 1 to 3 from the portal's left
+pl_, pin = [], []
+for (x, n_) in ((19.0, "1"), (0.0, "2"), (-19.0, "3")):
+    pl_ += [B(2.4, 2.8, 0.1, x, 7.0, -0.06, bev=0.04)]
+    pin.append(text_mesh(n_, 1.8, x, 7.0, -0.14, depth=0.05))
+    pin += ring(2.2, 2.6, 0.06, x, 7.0, -0.13, 0.1)
+mesh("RyTrackPlates", "RyPlatesEnamel", pl_, (240, 240, 234), "SmoothPlastic")
+mesh("RyTrackPlates", "RyPlatesInk", pin, (24, 30, 60), "SmoothPlastic")
 
 
 # ================================================================ the fit table and the export
