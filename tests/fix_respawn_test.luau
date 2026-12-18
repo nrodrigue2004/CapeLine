@@ -305,6 +305,8 @@ return function(T: any)
 		test("Fix respawn: creator NEXT answers every press at once (" .. dev.name .. ")", function()
 			local sim = boot(dev)
 			frames(sim, 5)
+			-- (gaps124) the step-by-step creator: the quick start (a made hero on PLAY) is First 30's to check
+			sim:require("Config").Creator.quick.on = false
 			fire(sim, "CreatorOpen", { mode = "create" })
 			frames(sim, 10)
 			local gui = sim.playerGui:FindFirstChild("Creator")

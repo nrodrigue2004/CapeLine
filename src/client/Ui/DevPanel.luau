@@ -121,8 +121,42 @@ function DevPanel.watchDummies()
 	end)
 end
 
+-- (gaps124, nate 2026-12-18 via the coordinator: publish privately first) In a live server only the place's owner
+-- (the server marks them LiveCheck) gets one small LIVE CHECK button: saves, Robux items and a full server of bots,
+-- checked once on Roblox's real servers, with a report card to screenshot (Services.AutoTest.live)
+local function liveButton()
+	local player = Players.LocalPlayer
+	local function make()
+		if not player:GetAttribute("LiveCheck") then
+			return
+		end
+		local gui = Kit.screen("LiveCheck", 20)
+		local b = Kit.button({
+			Name = "LiveCheck",
+			Text = "LIVE CHECK",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 8),
+			Size = UDim2.fromOffset(150, 36),
+			BackgroundColor3 = Kit.color.paper,
+		}, function()
+			Net.send("LiveCheck")
+		end)
+		b.Parent = gui
+	end
+	if player:GetAttribute("LiveCheck") then
+		make()
+	else
+		local conn
+		conn = player:GetAttributeChangedSignal("LiveCheck"):Connect(function()
+			conn:Disconnect()
+			make()
+		end)
+	end
+end
+
 function DevPanel.init()
 	if not RunService:IsStudio() then
+		liveButton()
 		return
 	end
 	TestLab.init()
@@ -449,6 +483,15 @@ function DevPanel.init()
 	end)
 	add("Finish step", function()
 		Net.send("DevCommand", "finishstep")
+	end)
+	-- gaps124: every side quest and mission walked step by step, the prologue's moves against the real city; a report
+	-- card on screen when done (Services.AutoTest)
+	add("AUTO-TEST ALL", function()
+		Net.send("DevCommand", "autotest")
+	end)
+	-- gaps124: the real-server checks (saves, Robux items, a full server of bots); the owner's button in a live game
+	add("LIVE CHECK", function()
+		Net.send("LiveCheck")
 	end)
 	add("Leave mission", function()
 		Net.send("DevCommand", "leavemission")

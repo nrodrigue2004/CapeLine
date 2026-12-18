@@ -987,6 +987,7 @@ function MapScreen.init()
 		Visible = false,
 	})
 	panel.Parent = gui
+	Kit.clearTop(panel) -- (gaps124, the UI audit) clear of the top row of screen buttons
 	local title = Kit.label({
 		Text = "BRIGHTHARBOR",
 		Size = UDim2.new(0.5, 0, 0, 30),

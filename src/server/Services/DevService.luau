@@ -599,6 +599,11 @@ local commands: { [string]: (player: Player, hero: any, value: number) -> () } =
 	missionstep = function(player, _, n)
 		MissionService.jumpStage(player, n)
 	end,
+	-- gaps124 (nate 2026-12-18: "audit the entire campagin and all the quests"): every side quest and mission walked
+	-- on this server, the prologue's moves against the real city, a report card on screen (Services.AutoTest)
+	autotest = function(player)
+		task.spawn(require(script.Parent.AutoTest).run, player)
+	end,
 	finishstep = function(player)
 		MissionService.skipStep(player)
 		SideQuestService.skipStep(player)

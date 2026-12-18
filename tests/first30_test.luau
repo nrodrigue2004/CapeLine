@@ -644,6 +644,46 @@ return function(T: any)
 				sim:run("InputController", sim:require("Client.Controllers.InputController").init)
 				local Creator = sim:require("Client.Ui.CreatorScreen")
 				sim:run("Creator", Creator.init)
+				-- (gaps124) the quick start opens a new hero on PLAY, already made: one tap sends it
+				local quickSent = nil
+				local quickPlay, quickWas, quickRemote = nil, nil, nil :: any
+				sim:run("quick", function()
+					local r =
+						sim.service("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("HeroCreate")
+					local was = r._props.FireServer
+					r._props.FireServer = function(_, ...)
+						quickSent = table.pack(...)
+					end
+					Creator.open({ mode = "create" })
+					local g = sim.playerGui:FindFirstChild("Creator")
+					local ready, playB = false, nil
+					for _, c in g:GetDescendants() do
+						if c:IsA("TextLabel") and string.find(c.Text, "Your hero is ready", 1, true) then
+							ready = true
+						end
+						if c:IsA("TextButton") and c.Text == "PLAY" and c.Visible and c.Name ~= "play" then
+							playB = c
+						end
+					end
+					check(ready, d.name .. ": the quick start says the hero is ready")
+					check(playB ~= nil, d.name .. ": the quick start opens on PLAY")
+					quickPlay, quickWas, quickRemote = playB, was, r
+				end)
+				sim:advance(0.1)
+				if quickPlay then
+					sim:tap(quickPlay)
+				end
+				sim:advance(0.2)
+				quickRemote._props.FireServer = quickWas
+				check(
+					quickSent ~= nil and (quickSent[3] or 0) > 0 and (quickSent[9] or 0) > 0,
+					d.name .. ": one PLAY sends a made hero (an archetype and an origin picked)"
+				)
+				sim:run("close", function()
+					Creator.close()
+				end)
+				-- the step-by-step creator (Config.Creator.quick off) still works from the first step
+				sim:require("Config").Creator.quick.on = false
 				sim:run("open", function()
 					Creator.open({ mode = "create" })
 				end)
@@ -877,9 +917,14 @@ return function(T: any)
 		"First 30: the intro film's middle never goes quiet: Crane, his heroes, the Vigil and the Syndicate each arrive",
 		function()
 			local IntroFilm = require("../src/shared/IntroFilm")
+			-- (gaps124, nate's "faster, same order": the film plays a 20 s cut; this checks the whole film, still kept
+			-- for Config.Story.opening.film.cut = nil)
+			local cut = Config.Story.opening.film.cut
+			Config.Story.opening.film.cut = nil
 			local sp = world.spawns[1]
 			local st = IntroFilm.stage(Config, world, sp.x, sp.z) :: any
 			local fl = IntroFilm.film(Config, st)
+			Config.Story.opening.film.cut = cut
 			-- no stretch of the film longer than 6 s without something landing (an event or a sound word)
 			local times = {}
 			for _, e in fl.events do
@@ -907,6 +952,7 @@ return function(T: any)
 			end
 			local CinemaClient = sim:require("Client.Controllers.CinemaClient")
 			local IntroFilmFx = sim:require("Client.Fx.IntroFilm")
+			sim:require("Config").Story.opening.film.cut = nil -- (gaps124) the whole film, as above
 			local now = 0
 			CinemaClient.time = function()
 				return now

@@ -542,7 +542,7 @@ function IntroFilm.film(Config: any, st: Stage): Film
 		{ t0 = 37.7, t1 = 41, text = "Today the Spark woke in you.", from = "game" },
 		{ t0 = 41.2, t1 = 44.6, text = "Nobody knows yet. So... who are you?", from = "game" },
 	}
-	return {
+	local full: Film = {
 		seconds = F.seconds,
 		coldOpen = 13,
 		shots = shots,
@@ -551,6 +551,105 @@ function IntroFilm.film(Config: any, st: Stage): Film
 		captions = captions,
 		words = words,
 	}
+	return IntroFilm.cut(full, F.cut)
+end
+
+-- (gaps124, nate 2026-12-18 picked "faster, same order": the film cut to about 20 s so a new player is in control
+-- sooner) The film's own timeline kept only inside `cut.spans` (source seconds, whole shots), packed back to back:
+-- the cold open, the hunted runner and the Spark waking in you. Shots keep their moves on the shorter clock; an
+-- actor is placed as it stands at each span's start and hidden at its end; events and words outside every span are
+-- dropped; `cut.captions` and `cut.words` (source seconds) replace the film's own for the spans they fall in. No
+-- cut (or an empty one): the full 45 s film, as before.
+function IntroFilm.cut(film: Film, cut: any): Film
+	if not cut or not cut.spans or #cut.spans == 0 then
+		return film
+	end
+	local spans = cut.spans
+	local function map(t: number): number?
+		local base = 0
+		for _, sp in spans do
+			if t >= sp[1] - 1e-6 and t <= sp[2] + 1e-6 then
+				return base + math.clamp(t, sp[1], sp[2]) - sp[1]
+			end
+			base += sp[2] - sp[1]
+		end
+		return nil
+	end
+	local total = 0
+	for _, sp in spans do
+		total += sp[2] - sp[1]
+	end
+	local out: Film = {
+		seconds = total,
+		coldOpen = film.coldOpen,
+		shots = {},
+		tracks = {},
+		events = {},
+		captions = {},
+		words = {},
+	}
+	for _, sh in film.shots do
+		for _, sp in spans do
+			if sh.t0 < sp[2] - 1e-6 and sh.t1 > sp[1] + 1e-6 then
+				local c = table.clone(sh)
+				c.t0 = map(math.max(sh.t0, sp[1])) :: number
+				c.t1 = map(math.min(sh.t1, sp[2]) - 1e-9) :: number
+				c.t1 = math.floor(c.t1 * 1000 + 0.5) / 1000
+				table.insert(out.shots, c)
+			end
+		end
+	end
+	for _, tr in film.tracks do
+		local keys: { Key } = {}
+		local base = 0
+		for _, sp in spans do
+			local p, yaw, clip, show = IntroFilm.at(tr, sp[1])
+			table.insert(keys, { t = base, p = p, yaw = yaw, clip = clip, hide = not show })
+			for _, k in tr.keys do
+				if k.t > sp[1] + 1e-6 and k.t < sp[2] - 1e-6 then
+					local c = table.clone(k)
+					c.t = base + k.t - sp[1]
+					table.insert(keys, c)
+				end
+			end
+			base += sp[2] - sp[1]
+			local pe, ye, ce = IntroFilm.at(tr, sp[2] - 1e-3)
+			table.insert(keys, { t = base - 1e-3, p = pe, yaw = ye, clip = ce, hide = true })
+		end
+		table.insert(out.tracks, { id = tr.id, kind = tr.kind, keys = keys })
+	end
+	local function events(list: { Event }, extra: { Event }?, into: { Event })
+		for _, e in list do
+			local t = map(e.t)
+			if t then
+				local c = table.clone(e)
+				c.t = t
+				table.insert(into, c)
+			end
+		end
+		for _, e in extra or {} do
+			local t = map(e.t)
+			if t then
+				local c = table.clone(e)
+				c.t = t
+				table.insert(into, c)
+			end
+		end
+		table.sort(into, function(a, b)
+			return a.t < b.t
+		end)
+	end
+	events(film.events, nil, out.events)
+	-- a word the cut asks for takes the place of the film's own word of the same kind and text nearby
+	events(film.words, cut.words, out.words)
+	local caps = cut.captions or film.captions
+	for _, c in caps do
+		local a, b = map(c.t0), map(c.t1)
+		if a and b and b > a then
+			table.insert(out.captions, { t0 = a, t1 = b, text = c.text, draft = c.draft, from = c.from })
+		end
+	end
+	return out
 end
 
 local function ease(x: number, how: string?): number

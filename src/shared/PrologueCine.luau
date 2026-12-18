@@ -245,6 +245,18 @@ function PrologueCine.ledge(from: Point, to: Point, half: { number }?, drop: num
 	return { to[1] + ux * t, to[2] - 1.5 - drop, to[3] + uz * t }
 end
 
+-- gaps124 (nate 2026-12-18: "like he was going through buildings"; the audit found it: the GRAB climb flew from the
+-- hang straight to the roof's middle, so its first stretch went through the wall and the roof's edge). The climb
+-- now ends just over the edge (`inset` studs inside the wall, on the roof) and the hero then walks in to the middle.
+function PrologueCine.ledgeTop(from: Point, to: Point, half: { number }?, inset: number): Point
+	local ux, uz = dirOf(to, from)
+	local hx, hz = if half then half[1] else 6, if half then half[2] else 6
+	local tx = if math.abs(ux) > 1e-3 then hx / math.abs(ux) else math.huge
+	local tz = if math.abs(uz) > 1e-3 then hz / math.abs(uz) else math.huge
+	local t = math.max(0, math.min(tx, tz, flatLen(from, to) * 0.5) - inset)
+	return { to[1] + ux * t, to[2], to[3] + uz * t } -- (`to` is the roof's feet point already)
+end
+
 local function press(action: string, word: string): Prompt
 	return { action = action, word = word, kind = "press" }
 end
@@ -437,12 +449,13 @@ local function chaseHop(Config: any, o: any, hop: number): { Seg }
 			cut = true,
 			near = "teeter",
 		})
+		local top = PrologueCine.ledgeTop(from, b, half, 2.5)
 		table.insert(out, {
 			id = "grab",
 			prompt = press("Catch", W.Catch),
 			move = "arc",
 			from = hang,
-			to = b,
+			to = top,
 			time = 0.75,
 			height = Q.arc.climb,
 			clip = "wall",
@@ -454,6 +467,17 @@ local function chaseHop(Config: any, o: any, hop: number): { Seg }
 			fx = "ledge",
 			at = hang,
 			near = "slip",
+		})
+		-- (gaps124) up over the edge, then in to the roof's middle, where the next hop starts
+		table.insert(out, {
+			id = "pullUp",
+			move = "run",
+			path = { top, b },
+			from = top,
+			to = b,
+			time = math.clamp(flatLen(top, b) / 18, 0.25, 1.2),
+			clip = "sprint",
+			shot = "track",
 		})
 		return out
 	end

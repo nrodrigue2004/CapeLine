@@ -2698,6 +2698,9 @@ return {
 	-- same underneath, so an origin is a title and one look piece only (its crest in the Emblems tab) and never
 	-- changes a number. Saved as the character's origin (1 to 10, 0 = not picked yet); later steps add an origin
 	-- quest line per origin. Changing it in the creator is free. Never reorder (saves keep the index).
+	-- (gaps124, nate 2026-12-18 picked "faster, same order") a new hero's creator opens on a ready-made hero with PLAY
+	-- first (a random look, archetype, owned path and origin; every step still a tap away). Off: step by step.
+	quick = { on = true },
 	origins = {
 		{
 			id = "lab",

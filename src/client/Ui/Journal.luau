@@ -796,6 +796,7 @@ function Journal.init()
 	Kit.tvLimit(limit) -- a TV: bigger (console lane)
 	limit.Parent = panel
 	panel.Parent = gui
+	Kit.clearTop(panel) -- (gaps124, the UI audit) clear of the top row of screen buttons
 	local close = Kit.button({
 		Text = "X",
 		Size = UDim2.fromOffset(U.touchTarget, U.touchTarget - 10),

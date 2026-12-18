@@ -3079,7 +3079,8 @@ return {
 		-- reading time, so the first control comes at 29.5 s, not 38; rescue 9 -> 13 so its three lines can be read)
 		-- (prologue-cine, 2026-11-20: the suit is a HOLD prompt now, so it moved to the stuck timers: the device
 		-- says when the suit has snapped on, OpeningAct 7)
-		beats = { ceremony = 22, scan = 7.5, rescue = 13, title = 10 },
+		-- (gaps124, nate 2026-12-18 picked "faster, same order") ceremony 22 -> 12: first control at 19.5 s
+		beats = { ceremony = 12, scan = 7.5, rescue = 13, title = 10 },
 		-- gaps123 (nate 2026-12-18: the prologue "looks unifinished and unpolished"): when the hero is moved more than
 		-- `jump` studs in one frame while the prologue runs (its place changes: the roofs, the subway, the title), that
 		-- frame is black, held `hold` s, then fades back in over `fade` s (Ui.StoryHud), so no cut pops or shows the
@@ -3276,6 +3277,19 @@ return {
 			videoVolume = 1,
 			on = true,
 			seconds = 45,
+			-- (gaps124, nate 2026-12-18 picked "faster, same order") the film plays only these spans of its 45 s, back
+			-- to back (Shared.IntroFilm.cut): the 13 s cold open, the hunted runner and the drone's scan (3.5 s), the
+			-- Spark waking in you and the flash into the creator (3.5 s): 20 s in all. Crane, his fakes and the two
+			-- sides are met in the prologue itself. The captions and the scan's word for the short cut (source s).
+			cut = {
+				spans = { { 0, 13 }, { 13, 16.5 }, { 41.5, 45 } },
+				captions = {
+					{ t0 = 13.3, t1 = 16.3, text = "Powered people are being hunted.", from = "lore" },
+					{ t0 = 41.6, t1 = 43.2, text = "Today the Spark woke in you.", from = "game" },
+					{ t0 = 43.3, t1 = 44.9, text = "Nobody knows yet. So... who are you?", from = "game" },
+				},
+				words = { { t = 15.6, kind = "word", text = "SPARK DETECTED", actor = "runner" } },
+			},
 			reach = 320,
 			minWidth = 24,
 			minHeight = 60,
@@ -3416,16 +3430,13 @@ return {
 		-- the voices are Config.Story.guides.speakers (lore step 6: one guide system for every line)
 		-- subtitled lines by beat: `at` seconds into the beat
 		lines = {
+			-- (gaps124, nate 2026-12-18 picked "faster, same order": the ceremony 22 -> 12 s) Crane's speech in three lines
+			-- of his own words, each up for its reading time; the 20 s intro film no longer shows his famous heroes, so
+			-- he names them here
 			ceremony = {
-				{ at = 0.5, who = "crane", text = "Brightharbor! Thank you all for coming out today." },
-				{ at = 4.6, who = "crane", text = "Ten years ago, the Spark nearly tore this city apart." },
-				{ at = 8.8, who = "crane", text = "Today we honour the heroes who keep you safe. Radiant!" },
-				{ at = 13, who = "crane", text = "Bulwark! And Skylance! Guardians of Brightharbor!" },
-				{
-					at = 17.4,
-					who = "crane",
-					text = "And with our new scanners, no rogue Spark will hurt you again.",
-				},
+				{ at = 0.3, who = "crane", text = "Ten years ago, the Spark nearly tore this city apart." },
+				{ at = 4.4, who = "crane", text = "Meet your heroes: Radiant! Bulwark! Skylance!" },
+				{ at = 8.1, who = "crane", text = "With my scanners, no rogue Spark hurts you again." },
 			},
 			scan = {
 				{ at = 0.4, who = "crane", text = "Scanners on, everyone. Big smiles!" },

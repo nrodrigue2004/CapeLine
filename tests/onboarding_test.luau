@@ -244,10 +244,11 @@ return function(T: any)
 					check(l[i].at > l[i - 1].at, step .. ": lines in order")
 				end
 			end
-			check(#OpeningPlan.lines(Config, "ceremony", side) == 5, "Crane's five ceremony lines")
+			-- (gaps124, nate's "faster, same order": the 12 s ceremony is three lines)
+			check(#OpeningPlan.lines(Config, "ceremony", side) == 3, "Crane's three ceremony lines")
 			check(#OpeningPlan.lines(Config, "rescue", side) == 3, "the rescue's three lines")
 		end
-		check(O.beats.ceremony <= 24, "the ceremony is no longer the old 30 s")
+		check(O.beats.ceremony <= 12, "the ceremony is 12 s at most (gaps124)")
 		-- the camera shots are shares of the beat (PrologueFx), so they shrink with it
 		check(has("src/client/Fx/PrologueFx.luau", "t1 = B * 0.25"), "the ceremony's shots follow its length")
 	end)

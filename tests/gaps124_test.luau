@@ -87,4 +87,31 @@ return function(env: any)
 		local hud = fs.readFile("src/client/Ui/QteHud.luau")
 		check(string.find(hud, 'Name = "Ring"', 1, true) == nil, "the old prompt plate")
 	end)
+	test(
+		"Audit: the headless audit finds nothing Critical or High (tests/audit.luau, notes/Audit Report.md)",
+		function()
+			local Audit = require("./audit")
+			local findings, counts = Audit.run(Config)
+			local bad = {}
+			for _, f in findings do
+				if f.sev == "Critical" or f.sev == "High" then
+					table.insert(bad, f.sev .. " " .. f.area .. ": " .. f.what .. " (" .. f.where .. ")")
+				end
+			end
+			check(#bad == 0, #bad .. " Critical or High: " .. table.concat(bad, " | "))
+			check((counts["prologue moves"] or 0) >= 500, "the prologue's moves were checked")
+			check(
+				(counts["side quest sites placed"] or 0) >= 400,
+				"every side quest site was placed on 5 cities"
+			)
+			check((counts["robot names checked"] or 0) >= 500, "every named robot was checked")
+			local dev = fs.readFile("src/server/Services/DevService.luau")
+			check(
+				string.find(dev, "autotest = function", 1, true) ~= nil,
+				"the Dev panel's AUTO-TEST ALL command"
+			)
+			local panel = fs.readFile("src/client/Ui/DevPanel.luau")
+			check(string.find(panel, '"AUTO-TEST ALL"', 1, true) ~= nil, "the AUTO-TEST ALL button")
+		end
+	)
 end

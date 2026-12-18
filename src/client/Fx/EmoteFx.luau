@@ -188,13 +188,15 @@ end
 -- the picker's rows sit in a scroll (2026-11-19): on a phone (375 px tall) 5 or more emotes ran off the top
 local rows: ScrollingFrame
 local PICKER_BOTTOM = 160 -- the picker's bottom edge above the screen's bottom (the action buttons)
-local PICKER_TOP = 70 -- room kept for the top HUD
+-- (gaps124, the UI audit) the picker's own X in a header row: it had no visible close (only the EMOTE key or
+-- button again), and its top is kept under the top row of screen buttons (Kit.topReserve) on any screen
+local HEAD = T - 14
 
 local function fitPicker(count: number)
 	local rowH = if count == 0 then 40 else count * (T - 10) + (count - 1) * 6
-	local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 720
-	local most = math.max(T + 16, view - PICKER_BOTTOM - PICKER_TOP)
-	picker.Size = UDim2.fromOffset(220, math.min(rowH + 16, most))
+	local view = Kit.area().Y
+	local most = math.max(T + 16 + HEAD, view - PICKER_BOTTOM - Kit.topReserve())
+	picker.Size = UDim2.fromOffset(220, math.min(rowH + 16 + HEAD + 6, most))
 	rows.CanvasSize = UDim2.fromOffset(0, rowH)
 	rows.ScrollingEnabled = rowH + 16 > most
 end
@@ -258,9 +260,30 @@ function EmoteFx.init()
 	pad.PaddingLeft = UDim.new(0, 8)
 	pad.PaddingRight = UDim.new(0, 8)
 	pad.Parent = picker
+	local head = Kit.label({
+		Name = "Title",
+		Text = "EMOTES",
+		Size = UDim2.new(1, -(HEAD + 12), 0, HEAD),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Kit.color.gold,
+		maxText = 18,
+	})
+	head.Parent = picker
+	local close = Kit.button({
+		Name = "Close",
+		Text = "X",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(HEAD + 6, HEAD),
+		BackgroundColor3 = Kit.color.paper,
+	}, function()
+		picker.Visible = false
+	end)
+	close.Parent = picker
 	rows = Instance.new("ScrollingFrame")
 	rows.Name = "Rows"
-	rows.Size = UDim2.fromScale(1, 1)
+	rows.Position = UDim2.fromOffset(0, HEAD + 6)
+	rows.Size = UDim2.new(1, 0, 1, -(HEAD + 6))
 	rows.BackgroundTransparency = 1
 	rows.BorderSizePixel = 0
 	rows.ScrollBarThickness = 4

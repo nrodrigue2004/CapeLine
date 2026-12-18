@@ -24,6 +24,8 @@ local F = Config.Analytics.favorite
 local player = Players.LocalPlayer
 local askedAt: number? = nil -- os.clock of the server's ask, while waiting for a quiet moment
 FavoritePrompt.shown = false -- this session opened the prompt (the Dev panel and tests read it)
+FavoritePrompt.notifyShown = false -- (gaps124) the notifications opt-in was asked this session
+FavoritePrompt.inviteShown = false -- (gaps124) the friend invite was asked this session
 
 -- Is now a calm moment for a system prompt?
 function FavoritePrompt.quiet(now: number): boolean
@@ -54,6 +56,64 @@ local function show()
 	end)
 	if not ok then
 		warn("[FavoritePrompt] " .. tostring(err))
+	end
+	task.spawn(FavoritePrompt.followUp)
+end
+
+-- (gaps124, nate 2026-12-18 via the coordinator: "Ok yeah great idea") After the favorite prompt closes, the same
+-- calm moment asks two more Roblox prompts, one at a time, each only where Roblox says it may show: the experience
+-- notifications opt-in (ExperienceNotificationService), then the friend invite (SocialService). Plain asks: no reward,
+-- no reminder, nothing locked behind them. Config.Analytics.favorite.follow: the gap between prompts and how long
+-- each may stay open before the next is given up.
+function FavoritePrompt.followUp()
+	local follow = F.follow
+	local function closed(signal: RBXScriptSignal?)
+		local done = false
+		local conn = if signal
+			then signal:Connect(function()
+				done = true
+			end)
+			else nil
+		local t0 = os.clock()
+		while not done and os.clock() - t0 < follow.open do
+			task.wait(0.25)
+		end
+		if conn then
+			conn:Disconnect()
+		end
+	end
+	-- the favorite prompt first
+	local okA, avatar = pcall(game.GetService, game, "AvatarEditorService")
+	closed(if okA then (avatar :: any).PromptSetFavoriteCompleted else nil)
+	task.wait(follow.gap)
+	-- the notifications opt-in
+	local okN, notes = pcall(game.GetService, game, "ExperienceNotificationService")
+	if okN and notes then
+		local okC, can = pcall(function()
+			return (notes :: any):CanPromptOptInAsync()
+		end)
+		if okC and can then
+			FavoritePrompt.notifyShown = true
+			pcall(function()
+				(notes :: any):PromptOptIn()
+			end)
+			closed((notes :: any).OptInPromptClosed)
+			task.wait(follow.gap)
+		end
+	end
+	-- the friend invite
+	if CinemaClient.playing() or player:GetAttribute("Downed") == true then
+		return
+	end
+	local social = game:GetService("SocialService")
+	local okI, canInvite = pcall(function()
+		return social:CanSendGameInviteAsync(player)
+	end)
+	if okI and canInvite then
+		FavoritePrompt.inviteShown = true
+		pcall(function()
+			social:PromptGameInvite(player)
+		end)
 	end
 end
 

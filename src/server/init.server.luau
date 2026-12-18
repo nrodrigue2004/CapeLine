@@ -115,6 +115,7 @@ local RideService = require(Services.RideService) -- EL 879: car and tram surfin
 local TrialService = require(Services.TrialService) -- EL 879: the mobility time trials
 local LoadBots = require(Services.LoadBots)
 local DevService = require(Services.DevService)
+local AutoTest = require(Services.AutoTest)
 local StealthService = require(Services.StealthService) -- sight cones, sneaking, takedowns, the Rogue's cloak
 local DarkService = require(Services.DarkService) -- the Dark path's darkness and shade test (2026-11-21)
 
@@ -262,6 +263,7 @@ boot("TrialService", TrialService.init) -- EL 879: after RideService (it chains 
 boot("DataService", DataService.init) -- last of the game services: profile loads fire into the handlers above
 boot("LoadBots", LoadBots.init)
 boot("DevService", DevService.init)
+boot("AutoTest", AutoTest.init) -- (gaps124) the owner's LIVE CHECK
 -- Characters load only once the world and every service are up (the place starts with CharacterAutoLoads
 -- off), so nobody spawns over an empty world and falls
 Players.CharacterAutoLoads = true

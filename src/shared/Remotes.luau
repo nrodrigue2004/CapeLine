@@ -123,6 +123,8 @@ local Remotes: { [string]: RemoteDef } = {
 		burst = 6,
 	},
 	DevStats = { dir = "S2C" },
+	-- (gaps124) the owner's LIVE CHECK in a privately published game (Services.AutoTest.live; the server checks the owner)
+	LiveCheck = { dir = "C2S", schema = {}, rate = 1, burst = 1 },
 
 	-- Saves, gear and economy (spec: Profile.Sync, Gear.Equip, Gear.Upgrade, Gear.Salvage, Gear.Retune,
 	-- Style.Apply, Toast). Piece ids are numbers; the server checks ownership, level and the wallet.
