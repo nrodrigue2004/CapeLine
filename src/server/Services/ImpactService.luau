@@ -450,6 +450,24 @@ function ImpactService.init()
 	Net.on("ImpactDrop", onDrop)
 	EnemyService.heroHitHook = ImpactService.robotHit
 	EnemyService.launchWall = launchWall
+	-- (2026-12-18) an enemy hero's own destruction (Shared.DuelSim smash): a rush or a punch into a wall knocks it
+	-- through (the body-through-a-wall moment), an area move, a drop or a super blasts round it (cracks, holes,
+	-- craters, falling storeys). A private run's robot hits only its own run's ground marks.
+	EnemyService.smashHook = function(at: Vector3, r: number, dmg: number, dir: Vector3, key: number?)
+		if dir.Magnitude > 0.1 then
+			local id = BuildingService.buildingAt(at, r * 0.5)
+			if id and BuildingService.breakable(id) and BuildingService.smash(id, at, dmg, r, dir) > 0 then
+				return
+			end
+		end
+		BuildingService.hit(
+			at,
+			r,
+			dmg,
+			if dir.Magnitude > 0.1 then 2 else 1,
+			if key and key < 0 then key else nil
+		)
+	end
 	-- a robot slammed or thrown down hard marks the ground where it lands (2026-11-21; Config.Destruction.ground.marks
 	-- robot). A private run's robot (PhaseRules: its sim key) marks only for that run; the prologue's never.
 	local MR = Config.Destruction.ground.marks and Config.Destruction.ground.marks.robot

@@ -100,6 +100,12 @@ AnalyticsSchema.EVENTS = {
 	nemesis_met = { "rank", "traits" }, -- value: encounters with this nemesis
 	nemesis_showdown_start = { "rank", "party" },
 	nemesis_showdown = { "rank" }, -- a Showdown won
+	-- (2026-12-18) rivals (RivalService): value is the rival's rank, met its meetings this rank
+	rival_met = { "met" },
+	rival_win = { "met" },
+	rival_escape = { "met" },
+	rival_loss = { "met" },
+	rival_leave = { "met" },
 	mentor_pick = { "mentor", "kind" }, -- kind: first or change
 	mentor_line_done = { "mentor" },
 	badge_earned = { "badge" }, -- H7

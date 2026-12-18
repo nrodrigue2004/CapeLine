@@ -25,6 +25,7 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local LookCodec = require(Shared:WaitForChild("LookCodec"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
+local DuelSim = require(Shared:WaitForChild("DuelSim"))
 local QualityRules = require(Shared:WaitForChild("QualityRules"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules"))
@@ -90,6 +91,10 @@ EnemyService.TRAVEL = 19
 -- hit feel (EL 839, 2026-11-23): a thrown robot's landing reaction {20, e, x,y,z, what, dx, dz} (what: 1 splat on a
 -- wall, 2 ground bounce, 3 slide, 4 knocked down), and a plain strike's tell {21, e, x,y,z, t, heroId}
 EnemyService.REACT, EnemyService.TELL = 20, 21
+-- (2026-12-18, the duel brain: Shared.DuelSim) an enemy hero's own beat: {22, e, x,y,z, sub, num, tx,ty,tz, r, t}
+-- sub DuelSim.SUB (a cast drawn as ability num, its guard up or down, a counter, the super's wind-up and release,
+-- a punch at a wall)
+EnemyService.DUEL = 22
 local REACT_CODE = { splat = 1, bounce = 2, slide = 3, down = 4 }
 EnemyService.Aware = Signal.new() -- (robot id, level 1 or 2, hero id or nil) StealthService: who was spotted
 
@@ -206,7 +211,36 @@ function EnemyService.spawnAt(
 	keyOf[e.id] = nil
 	e.tag = tag
 	e.scripted = scripted
+	-- (2026-12-18) every enemy hero fights on the duel brain (Config.Duel; a creature keeps its own)
+	if DuelSim.wants(Config, e.cfg) then
+		EnemySim.makeDuelist(sim, e.id)
+	end
 	return e.id
+end
+
+-- (2026-12-18) The duel brain on robot id with these opts (its path, personality, mobility pick), or off (false).
+-- A rival, a nemesis or a dress with its own path calls this after spawning; false gives a robot its base brain back.
+function EnemyService.setDuel(id: number, opts: any): boolean
+	local e = sim.byId[id]
+	if not e or not e.alive then
+		return false
+	end
+	if opts == false then
+		DuelSim.detach(e)
+		return true
+	end
+	return EnemySim.makeDuelist(sim, id, opts)
+end
+
+-- (2026-12-18) Two robots set on each other (the capture scenes, the Dev panel)
+function EnemyService.spar(a: number, b: number): boolean
+	return EnemySim.spar(sim, a, b)
+end
+
+-- (2026-12-18) Is robot id on the duel brain?
+function EnemyService.duelist(id: number): boolean
+	local e = sim.byId[id]
+	return e ~= nil and e.duel ~= nil
 end
 
 -- A robot and the company it brings (a Swarmer's pack; a Captain's escort only when `escort` is true, since
@@ -385,6 +419,10 @@ function EnemyService.spawnTwin(player: Player, pos: Vector3, level: number, tag
 	end
 	keyOf[e.id] = nil
 	e.tag = tag
+	-- (2026-12-18) it fights like its hero would: the duel brain with its hero's path and mobility
+	if DuelSim.wants(Config, e.cfg) then
+		EnemySim.makeDuelist(sim, e.id, { path = e.path, mob = mob })
+	end
 	local name = player:GetAttribute("HeroName")
 	local title = player:GetAttribute("OriginTitle")
 	local ident = {
@@ -428,6 +466,11 @@ function EnemyService.dress(id: number, dressId: string): boolean
 	d.id = id
 	idents[id] = d
 	Net.fireAll("EnemyIdentity", d)
+	-- (2026-12-18) a dressed enemy hero fights with its dress's own power path on the duel brain (a dress over a plain
+	-- robot too, unless it swims)
+	if not d.creature and ((d.path and e.duel) or (d.robot and Config.Duel.on and not e.cfg.sea)) then
+		EnemySim.makeDuelist(sim, id, { path = d.path })
+	end
 	return true
 end
 
@@ -603,6 +646,9 @@ EnemyService.decoyHitHook = nil :: ((number, number, number) -> ())?
 
 -- (hero, damage taken, the robot's position, melee): set by ImpactService (a heavy punch throws the hero)
 EnemyService.heroHitHook = nil :: ((any, number, Vector3, boolean) -> ())?
+-- (2026-12-18) an enemy hero's smash (Shared.DuelSim): (where, radius, structure damage, its direction, its robot's
+-- solo key); BuildingService sets it
+EnemyService.smashHook = nil :: ((Vector3, number, number, Vector3, number?) -> ())?
 
 function EnemyService.get(id: number): any
 	return sim.byId[id]
@@ -863,6 +909,32 @@ local function handleEvents()
 				table.insert(
 					out,
 					{ EnemyService.REACT, ev.e, ev.x, ev.y, ev.z, code, ev.dx or 0, ev.dz or 0 }
+				)
+			end
+		elseif ev.k == "duel" then
+			table.insert(out, {
+				EnemyService.DUEL,
+				ev.e,
+				ev.x,
+				ev.y,
+				ev.z,
+				ev.sub,
+				ev.num,
+				ev.tx,
+				ev.ty,
+				ev.tz,
+				ev.r,
+				ev.t,
+			})
+		elseif ev.k == "smash" then
+			-- (2026-12-18) an enemy hero's own destruction: BuildingService structure damage (cracks, holes, storeys)
+			if EnemyService.smashHook then
+				EnemyService.smashHook(
+					Vector3.new(ev.x, ev.y, ev.z),
+					ev.r,
+					ev.dmg,
+					Vector3.new(ev.dx or 0, 0, ev.dz or 0),
+					keyOf[ev.e]
 				)
 			end
 		elseif ev.k == "tell" then

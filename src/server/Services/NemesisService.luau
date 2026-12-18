@@ -265,11 +265,25 @@ local function takenHook(e: Enc)
 	end
 end
 
+-- (2026-12-18) the nemesis on the duel brain: its seed's power path, a personality by rank, a leap to close in
+local function duelOn(e: Enc, id: number)
+	local D = N.duel
+	if not D then
+		return
+	end
+	EnemyService.setDuel(id, {
+		path = D.paths[e.who.seed % #D.paths + 1],
+		pers = D.pers[math.clamp(e.st.rank, 1, #D.pers)],
+		mob = "leap",
+	})
+end
+
 local function spawnNemesis(e: Enc, at: Vector3, squad: boolean): number?
 	local id = EnemyService.spawnAt(N.body, at, e.level, TAG)
 	if not id then
 		return nil
 	end
+	duelOn(e, id)
 	gapTag(e, id, at)
 	EnemyService.tune(id, { hpMult = NemesisMath.hpMult(N, squad, e.st.rank) })
 	e.id = id
@@ -644,6 +658,7 @@ local function startShowdown(player: Player)
 			end
 			local bossId = MissionService.bossOf(run)
 			if bossId and EnemyService.alive(bossId) then
+				duelOn(e, bossId)
 				e.id = bossId
 				e.level = run.level
 				e.robots[bossId] = true
@@ -668,6 +683,11 @@ local function startShowdown(player: Player)
 		end
 	end)
 	Analytics.event(player, "nemesis_showdown_start", 1, { st.rank, #players })
+end
+
+-- (2026-12-18) is this player in a nemesis encounter now (RivalService never sends a rival then)
+function NemesisService.busy(player: Player): boolean
+	return encs[player] ~= nil
 end
 
 function NemesisService.state(player: Player): NemesisMath.Saved?

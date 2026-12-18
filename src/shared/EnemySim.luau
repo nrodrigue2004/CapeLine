@@ -54,6 +54,9 @@ local StealthRules = if script
 local TimeRules = if script then require(script.Parent.TimeRules) else (require :: any)("./TimeRules")
 local DarkRules = if script then require(script.Parent.DarkRules) else (require :: any)("./DarkRules")
 local HitFeel = if script then require(script.Parent.HitFeel) else (require :: any)("./HitFeel")
+-- the smart hero-fighter brain for enemy heroes (2026-12-18; Config.Duel): a robot with e.duel fights through it
+local DuelSim = if script then require(script.Parent.DuelSim) else (require :: any)("./DuelSim")
+local SquadSim = if script then require(script.Parent.SquadSim) else (require :: any)("./SquadSim")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -95,6 +98,10 @@ export type Hero = {
 	vis: number?,
 	cloak: boolean?,
 	lure: number?,
+	-- what the duel brain reads (HeroService.simHeroes): when it last attacked, whether it is blocking, its health share
+	atk: number?,
+	blk: boolean?,
+	hp: number?,
 }
 
 export type Enemy = {
@@ -228,6 +235,9 @@ export type Enemy = {
 	alertAt: number, -- when it was last alerted (a called robot gets a moment to pick its hero)
 	susAt: number?, -- (polish pass 35) when its "?" came up from unaware (sight then needs awareness.grace s to alert)
 	boss: boolean?, -- a mission's boss robot (MissionService): never a stealth takedown
+	-- an enemy hero on the duel brain (Shared.DuelSim, Config.Duel) and its damage over its robot's
+	duel: any?,
+	duelPower: number?,
 }
 
 -- A robot flying from a hit: along (dx, dz) for `total` studs at `speed`, `lift` high at the middle, from the
@@ -850,6 +860,14 @@ function EnemySim.damage(
 			flag = EnemySim.BROKE
 		end
 	end
+	if flag == EnemySim.HIT and e.duel and dealt > 0 and dealt ~= math.huge then
+		-- an enemy hero's guard (Config.Duel.block): a front hit loses its cut and opens its counter
+		local mult, blocked = DuelSim.guard(sim, e, fromX, fromZ)
+		if blocked then
+			dealt *= mult
+			flag = EnemySim.BLOCKED
+		end
+	end
 	if flag == EnemySim.HIT and fromX and fromZ and dealt > 0 and dealt ~= math.huge then
 		local bearer = coverFor(sim, e, fromX, fromZ)
 		if bearer then
@@ -865,6 +883,11 @@ function EnemySim.damage(
 		dealt = e.maxHealth / e.hitLife -- a story robot that takes a set number of hits
 	end
 	e.health -= dealt
+	if e.duel then
+		DuelSim.hurt(sim, e, dealt)
+	else
+		SquadSim.hurt(sim, e, dealt, fromX, fromZ) -- (the squad brain) turns, cover, a sidestep
+	end
 	if dealt > 0 then
 		e.hurtAt = sim.now
 		-- (polish pass 2026-11-23, nate: "robots not reacting to damage") a real hit makes a plain robot flinch: it
@@ -1452,7 +1475,8 @@ local function walk(sim: Sim, e: Enemy, tx: number, tz: number, speed: number, d
 	end
 	local step = math.min(speed * dt, d)
 	local base = math.atan2(dz, dx)
-	for _, turn in TURNS do
+	-- (2026-12-18, the squad brain) round a building it keeps to the side it took (SquadSim.turns)
+	for _, turn in SquadSim.turns(e) or TURNS do
 		local a = base + math.rad(turn)
 		local ux, uz = math.cos(a), math.sin(a)
 		if groundClear(sim, e, ux, uz, step) then
@@ -1461,6 +1485,9 @@ local function walk(sim: Sim, e: Enemy, tx: number, tz: number, speed: number, d
 			e.vx, e.vz = ux * speed, uz * speed
 			e.y = sim.heightAt(e.x, e.z, e.y) + halfHeight(e.cfg)
 			e.yaw = yawTo(ux, uz)
+			if turn ~= 0 then
+				SquadSim.blocked(sim, e, turn)
+			end
 			return step
 		end
 	end
@@ -1529,6 +1556,8 @@ local function shoot(
 	if e.dmgMult == 0 then
 		return nil -- a harmless robot (the opening's first drone) never fires
 	end
+	-- (2026-12-18, the squad brain) a shot at its hero aims where the hero was a reaction time ago, led a little
+	tx, ty, tz = SquadSim.aim(sim, e, tx, ty, tz, speed)
 	local dx, dy, dz = tx - e.x, ty - e.y, tz - e.z
 	local d = math.sqrt(dx * dx + dy * dy + dz * dz)
 	if d < 1e-3 then
@@ -3973,7 +4002,15 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	elseif e.waitHero and waitTurn(sim, e, e.waitHero, speed, canMove, dt) then
 		return
 	end
+	-- an enemy hero on the duel brain (Config.Duel): it fights like a player locked on with the duel camera
+	if e.duel and DuelSim.think(sim, e, target, heroes, speed, canMove, dt) then
+		return
+	end
 	if e.cfg.travel and twinTravel(sim, e, target, canMove) then
+		return
+	end
+	-- (2026-12-18) the squad brain round its type's: a sidestep, cover, a reposition first (Shared.SquadSim)
+	if SquadSim.pre(sim, e, target, speed, canMove, dt) then
 		return
 	end
 	local ai = e.ai
@@ -4004,6 +4041,7 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	elseif ai == "grappler" then
 		thinkGrappler(sim, e, target, speed, canMove, dt)
 	end
+	SquadSim.post(sim, e, target, speed, canMove, dt) -- the idle check and the flank spread
 end
 
 -- A sea robot's torpedo at height y has left the water: it pops at the surface (the server's shot and the
@@ -4267,6 +4305,7 @@ function EnemySim.step(sim: Sim, now: number, heroes: { Hero }, maxTicks: number
 	local dt = math.clamp(now - sim.lastStep, 0, 0.25)
 	sim.lastStep = now
 	sim.now = now
+	SquadSim.track(sim, heroes) -- the heroes' recent paths, for fair aim
 	stepShots(sim, heroes, dt)
 	stepBombs(sim, heroes)
 	stepLaunches(sim, dt)
@@ -4335,6 +4374,9 @@ function EnemySim.step(sim: Sim, now: number, heroes: { Hero }, maxTicks: number
 				think(sim, e, seen, edt)
 				separate(sim, e)
 				keepMedium(sim, e, px, py, pz, wasWet)
+				if e.duel then
+					DuelSim.safe(sim, e, edt) -- never inside the wreckage, never standing on air (Config.Duel.safe)
+				end
 				EnemySim.keepIn(e)
 			end
 			updateFlags(sim, e)
@@ -4702,6 +4744,59 @@ function EnemySim.drainEvents(sim: Sim): { any }
 	local ev = sim.events
 	sim.events = {}
 	return ev
+end
+
+-- The duel brain (Shared.DuelSim) moves and hits through the same helpers every brain here uses
+DuelSim.bind({
+	walk = walk,
+	moveToward = moveToward,
+	melee = melee,
+	shoot = shoot,
+	groundClear = groundClear,
+	clearStep = clearStep,
+	flyClear = flyClear,
+	flyBounds = flyBounds,
+	halfHeight = halfHeight,
+	bodyRadius = bodyRadius,
+	lineClear = lineClear,
+	airborne = airborne,
+	twinTravel = twinTravel,
+	damage = function(sim: Sim, id: number, amount: number, attacker: number?, fx: number?, fz: number?)
+		return EnemySim.damage(sim, id, amount, attacker, fx, fz)
+	end,
+})
+
+SquadSim.bind({
+	walk = walk,
+	groundClear = groundClear,
+	halfHeight = halfHeight,
+	moveToward = moveToward,
+	lineClear = lineClear,
+	inBounds = function(e: any, x: number, z: number): boolean
+		local b = e.bounds
+		return b == nil or (x >= b[1] and x <= b[2] and z >= b[3] and z <= b[4])
+	end,
+})
+
+-- Turn the duel brain on for robot id (opts: its power path, personality "balanced", "aggressive", ..., mobility pick).
+-- False for an unknown robot.
+function EnemySim.makeDuelist(sim: Sim, id: number, opts: any?): boolean
+	local e = sim.byId[id]
+	if not e or not e.alive then
+		return false
+	end
+	DuelSim.attach(sim, e, opts)
+	return true
+end
+
+-- Two robots on each other (the capture scenes): each fights the other like a hero
+function EnemySim.spar(sim: Sim, a: number, b: number): boolean
+	local ea, eb = sim.byId[a], sim.byId[b]
+	if not ea or not eb or not ea.alive or not eb.alive then
+		return false
+	end
+	DuelSim.spar(sim, ea, eb)
+	return true
 end
 
 return EnemySim

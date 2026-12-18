@@ -35,6 +35,7 @@ local CinemaClient = require(script.Parent.Parent.Controllers.CinemaClient)
 local FinisherFx = require(script.Parent.Parent.Fx.FinisherFx)
 local HqClient = require(script.Parent.Parent.Controllers.HqClient)
 local TestLab = require(script.Parent.TestLab) -- the Test Lab (2026-11-21): LAB beside DEV
+local CaptureMode = require(script.Parent.Parent.Controllers.CaptureMode) -- 2026-12-18: clips
 local Players = game:GetService("Players")
 
 local DevPanel = {}
@@ -290,6 +291,28 @@ function DevPanel.init()
 	end
 	add("My evil twin", function()
 		Net.send("DevCommand", "twin")
+	end)
+	-- (2026-12-18) rivals: one challenges you now (cycles the roster), and the capture mode with its staged scenes
+	local rivalIdx = 1
+	add("Rival: " .. Config.Rivals.roster[Config.Rivals.order[1]].name, function(b)
+		Net.send("DevCommand", "rival", rivalIdx)
+		rivalIdx = rivalIdx % #Config.Rivals.order + 1
+		b.Text = "Rival: " .. Config.Rivals.roster[Config.Rivals.order[rivalIdx]].name
+	end)
+	add("CAPTURE (F8)", function()
+		CaptureMode.toggle()
+	end)
+	add("Capture camera (F9)", function()
+		CaptureMode.nextCamera()
+	end)
+	local sceneIdx = 1
+	add("Scene: " .. Config.Duel.capture.scenes[1].name, function(b)
+		Net.send("DevCommand", "scene", sceneIdx)
+		sceneIdx = sceneIdx % #Config.Duel.capture.scenes + 1
+		b.Text = "Scene: " .. Config.Duel.capture.scenes[sceneIdx].name
+	end)
+	add("Clear scene", function()
+		Net.send("DevCommand", "scene", 0)
 	end)
 	-- lore step 9: the rare Your double world event on you now (Output says if the rare tier would pick you)
 	add("Event: my double", function()

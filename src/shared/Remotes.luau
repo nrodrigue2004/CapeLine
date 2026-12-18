@@ -460,6 +460,12 @@ local Remotes: { [string]: RemoteDef } = {
 	NemesisPoster = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
 	NemesisShowdown = { dir = "C2S", schema = {}, rate = 1, burst = 2 },
 	NemesisState = { dir = "S2C" },
+	-- (2026-12-18) rivals (Config.Rivals, RivalService). RivalBoard: open the Duel Board (the Hall's training floor);
+	-- RivalRematch: rematch rival n of Config.Rivals.order there. RivalState: { k = challenge | escape | win | loss |
+	-- leave | board, rival (its id), name, title, line, rank, wins, list }
+	RivalBoard = { dir = "C2S", schema = {}, rate = 1, burst = 3 },
+	RivalRematch = { dir = "C2S", schema = { n(1, 64) }, rate = 1, burst = 2 },
+	RivalState = { dir = "S2C" },
 	-- H6: mentors. MentorOpen: ask for your mentor card; MentorPick: pick mentor n (the first pick anywhere,
 	-- a change at a safehouse); MentorWear: wear mentor n's look (0 = none). MentorState: { k = card | pick |
 	-- panel | assist, ... }

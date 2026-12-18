@@ -64,6 +64,7 @@ local StoryService = require(script.Parent.StoryService)
 local OpeningService = require(script.Parent.OpeningService)
 local MissionService = require(script.Parent.MissionService)
 local NemesisService = require(script.Parent.NemesisService)
+local RivalService = require(script.Parent.RivalService) -- 2026-12-18: rivals and the capture scenes
 local SideQuestService = require(script.Parent.SideQuestService)
 local FlagService = require(script.Parent.FlagService)
 local DeathService = require(script.Parent.DeathService)
@@ -345,6 +346,7 @@ local labCommands: { [string]: (player: Player, hero: any, value: number) -> () 
 }
 DevService.labCommands = labCommands -- (tests)
 
+local captureIds: { [number]: boolean } = {} -- (2026-12-18) the capture scenes' robots
 local commands: { [string]: (player: Player, hero: any, value: number) -> () } = {
 	bots = function(_, _, n)
 		LoadBots.spawn(if n > 0 then n else Config.Dev.loadBots.max)
@@ -371,6 +373,57 @@ local commands: { [string]: (player: Player, hero: any, value: number) -> () } =
 		if kind and pos then
 			local cfg = Config.Enemies[kind]
 			EnemyService.spawnAt(kind, pos + Vector3.new(0, if cfg.flies then 14 else 0, -25), hero.level)
+		end
+	end,
+	-- (2026-12-18) rival n (Config.Rivals.order) challenges you now; 0 the next one it would pick
+	rival = function(player, _hero, n)
+		RivalService.dev(player, n)
+	end,
+	-- (2026-12-18) the capture mode's staged scene n (Config.Duel.capture.scenes) in front of you; 0 clears them
+	scene = function(player, hero, n)
+		local pos = HeroService.position(hero)
+		for id in captureIds do
+			if EnemyService.alive(id) then
+				EnemyService.remove(id)
+			end
+		end
+		table.clear(captureIds)
+		local sc = Config.Duel.capture.scenes[n]
+		if not pos or not sc then
+			return
+		end
+		if sc.you then
+			RivalService.dev(player, table.find(Config.Rivals.order, sc.a) or 0)
+			return
+		end
+		local root = HeroService.rootPart(hero)
+		local look = if root then root.CFrame.LookVector else Vector3.new(0, 0, -1)
+		local flat = Vector3.new(look.X, 0, look.Z)
+		flat = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, -1)
+		local side = Vector3.new(-flat.Z, 0, flat.X)
+		local mid = pos + flat * sc.ahead
+		local ids = {}
+		for k, rid in { sc.a, sc.b } do
+			local row = Config.Rivals.roster[rid]
+			if row then
+				local suit = if row.fly then Config.Rivals.suits.fly else Config.Rivals.suits.ground
+				local at = mid + side * (if k == 1 then -1 else 1) * Config.Duel.capture.gap / 2
+				at += Vector3.new(0, if row.fly then sc.up else 0, 0)
+				local id = EnemyService.spawnAt(suit, at, hero.level, -9400)
+				if id then
+					EnemyService.dress(id, rid)
+					EnemyService.tune(id, { hpMult = sc.hp })
+					EnemyService.setDuel(
+						id,
+						{ path = row.path, pers = row.pers, mob = row.mob, tierLevel = 50 }
+					)
+					captureIds[id] = true
+					table.insert(ids, id)
+				end
+			end
+		end
+		if #ids == 2 then
+			EnemyService.spar(ids[1], ids[2])
 		end
 	end,
 	twin = function(player, hero)

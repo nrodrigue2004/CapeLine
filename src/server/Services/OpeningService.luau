@@ -63,6 +63,8 @@ local HeroicRules = require(Shared:WaitForChild("HeroicRules"))
 local BuildingService = require(script.Parent.BuildingService)
 local CityBuilder = require(script.Parent.CityBuilder)
 local PocketArt = require(script.Parent.PocketArt)
+local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
+local SetPieceKit = require(Shared:WaitForChild("SetPieceKit"))
 local DataService = require(script.Parent.DataService)
 local HeroService = require(script.Parent.HeroService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -149,6 +151,16 @@ local function v3(t: { number }, up: number?): Vector3
 end
 
 -- The subway pocket, built once on first use, in the pocket kit's look (Shared.PocketDress)
+-- the yard looks waiting to be drawn lane by lane (drawLane)
+local yardArt: {
+	l: any,
+	drawn: { [number]: boolean },
+	over: { [number]: { BasePart } },
+	done: { [number]: boolean },
+	model: Model,
+}? =
+	nil
+
 local function buildSubway()
 	if subway then
 		return
@@ -157,18 +169,51 @@ local function buildSubway()
 	local dress = PocketArt.dress(l, "subway") -- the kit looks (2026-11-19): tiles and tints, no geometry change
 	local m = Instance.new("Model")
 	m.Name = "PrologueSubway"
+	-- (2026-12-18) the rail yard's Blender looks (Config.RailYardArt, the tram carriages) once imported: drawn lane by
+	-- lane as a prologue claims one (drawLane: six yards of meshes at once is too much for a phone); the boxes they
+	-- stand over stay, hidden, for collisions
+	local drawn = SetPieceMeshes.drawn(l.art)
+	local over: { [number]: { BasePart } } = {}
 	for _, b in l.boxes do
 		local p = CityBuilder.part(b)
 		if b.tag == "pocketWall" then
 			p.Transparency = 0.85
 			p.CastShadow = false
+		elseif b.tag == "ceiling" and b.color == "glass" then
+			-- the yard's lid: open sky to look at, a ceiling to the body
+			p.Transparency = 1
+			p.CastShadow = false
+		end
+		if SetPieceKit.hides(b, drawn) then
+			local i = (b :: any).art :: number
+			over[i] = over[i] or {}
+			table.insert(over[i], p)
 		end
 		p.Parent = m
 	end
+	yardArt = { l = l, drawn = drawn, over = over, done = {}, model = m }
 	PocketArt.tier1(m, dress, l, "subway", CityBuilder.part) -- every device's dressing; the rest is PocketDecor's
 	m.Parent = workspace
 	subway = m
 	EnemyService.usePocket(PocketLayout.subwayIndex(Config), l) -- robots down there know its walls
+end
+
+-- Lane i's yard looks: its meshes drawn and the boxes they stand over hidden, once
+local function drawLane(i: number)
+	local Y = yardArt
+	if not Y or Y.done[i] then
+		return
+	end
+	Y.done[i] = true
+	local lane = OpeningPlan.lane(Config, i)
+	for k, pl in Y.l.art do
+		if Y.drawn[k] and math.abs(pl.x - lane.x) < O.subway.pitch / 2 then
+			SetPieceMeshes.add(Y.model, pl, CFrame.new(pl.x, pl.y, pl.z) * SetPieceMeshes.yaw(pl))
+			for _, p in Y.over[k] or {} do
+				SetPieceMeshes.hide(p)
+			end
+		end
+	end
 end
 
 local function claimLane(r: Run): OpeningPlan.Lane?
@@ -176,6 +221,7 @@ local function claimLane(r: Run): OpeningPlan.Lane?
 		if not laneOf[i] then
 			laneOf[i] = r
 			buildSubway()
+			drawLane(i)
 			return OpeningPlan.lane(Config, i)
 		end
 	end
@@ -342,6 +388,8 @@ local function bossTick(r: Run, pos: Vector3, now: number)
 				id = fid, -- (EL 884) the stagger's chunks fly off it
 				story = true,
 			})
+		elseif (ev.kind == "warn" or ev.kind == "strike") and O.fight.duel then
+			continue -- (2026-12-18) the duel brain does its fighting: the script's own attacks stay off
 		elseif ev.kind == "warn" or ev.kind == "strike" then
 			local a = ev.attack :: FakeBoss.Attack
 			if ev.kind == "warn" and a.shape == "circles" then
@@ -666,7 +714,9 @@ local function enter(r: Run, step: string)
 			EnemyService.tune(id, { hpMult = O.fight.hpMult, dmgMult = O.fight.dmg })
 			r.fakeId = id
 			r.boss = FakeBoss.new(Config, os.clock()) -- (nate's playtest 2026-11-21) a real boss fight
-			EnemyService.holdDash(id, true) -- the script moves it (nate 2026-11-22: no blinking away mid-combo)
+			if not O.fight.duel then
+				EnemyService.holdDash(id, true) -- the script moves it (nate 2026-11-22: no blinking away mid-combo)
+			end
 			-- (2026-11-23, EL 884) its entrance on the hero's device (Fx.BossFightFx): the slam, the push in and the
 			-- bossIntro sting; FakeBossHud shows its card, so none here
 			Net.fire("BossAttack", r.player, {

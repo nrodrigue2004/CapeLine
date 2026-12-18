@@ -134,8 +134,28 @@ return {
 				["road:road"] = { kit = "Concrete", tint = "pkTrackBed" },
 				["prop:steel"] = METAL,
 				["plaza:sidewalk"] = CONCRETE,
+				-- the rail yard at the tunnel's end (2026-12-18): what shows before its Blender looks are imported,
+				-- and the walls always
+				["building:glass"] = { mat = "Glass" },
+				["building:concrete"] = { kit = "Concrete", tint = "pkYardWall" },
+				-- (the walls' upper half: the backs of the Docks' brick warehouses looking down into the cutting)
+				["building:brick"] = { kit = "DockBrick" },
+				["road:pkBallast"] = { mat = "Pebble" },
+				["prop:pkBallast"] = { mat = "Pebble" },
+				["prop:pkYardWall"] = { kit = "Concrete", tint = "pkYardWall" },
+				["prop:concrete"] = { kit = "Concrete", tint = "pkYardWall" },
+				["prop:brick"] = { kit = "Brickwork", tint = "pkYardBrick" },
+				["prop:wood"] = { kit = "Planks", tint = "pkDojoDark" },
+				["prop:rust"] = { mat = "CorrodedMetal" },
+				["building:rust"] = { mat = "CorrodedMetal" },
+				["building:steel"] = { kit = "SteelPlate", tint = "pkSteelDark" },
+				["building:trainCar"] = { kit = "SteelPlate", tint = "pkSubwayBand" },
+				["building:cargo"] = { kit = "Container" },
 			},
-			signs = { station = { text = "PLAZA STATION", board = "pkSubwayBand", ink = "pkSignCream" } },
+			signs = {
+				station = { text = "PLAZA STATION", board = "pkSubwayBand", ink = "pkSignCream" },
+				yard = { text = "HARBOR YARD", board = "pkSubwayBand", ink = "pkSignCream" },
+			},
 		},
 		-- Halo Academy
 		academy = {

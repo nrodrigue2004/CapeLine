@@ -1,7 +1,7 @@
 -- Unit and sim tests for the pure modules, run outside Studio with Lune:  lune run tests/run.luau
 -- Optional: pass a built place file to also check the Rojo layout:
 --   lune run tests/run.luau build/Capeline.rbxl
--- ONLY=M1 lune run tests/run.luau  runs just the tests whose name contains "M1"
+-- ONLY=M1 lune run tests/run.luau  runs just the tests whose name contains "M1" (ONLY="a|b": either)
 
 local process = require("@lune/process")
 local serde = require("@lune/serde")
@@ -66,8 +66,18 @@ local only = process.env.ONLY
 local shardK, shardN = string.match(process.env.SHARD or "", "^(%d+)/(%d+)$")
 local shardAt = 0
 local function test(name: string, fn: () -> ())
-	if only and not string.find(name, only, 1, true) then
-		return
+	if only then
+		-- (2026-12-18) ONLY="a|b|c" runs the tests whose name has any of them
+		local hit = false
+		for part in string.gmatch(only, "[^|]+") do
+			if string.find(name, part, 1, true) then
+				hit = true
+				break
+			end
+		end
+		if not hit then
+			return
+		end
 	end
 	if shardN then
 		shardAt += 1
@@ -10831,10 +10841,8 @@ test("Lore 3: the subway pocket: a lane per prologue, collapses behind the hero,
 			b[1] < ln.fight[1] and ln.fight[1] < b[2] and b[3] < ln.fight[3] and ln.fight[3] < b[4],
 			"room holds the fight"
 		)
-		check(
-			b[2] - b[1] < S.chamber and b[4] - b[3] < S.chamber and b[3] > ln.z1 - S.chamber,
-			"room inside walls"
-		)
+		local depth = PocketLayout.yardDepth(Config)
+		check(b[2] - b[1] < S.chamber and b[4] - b[3] < depth and b[3] > ln.z1 - depth, "room inside walls")
 		check(not seen[ln.x], "lanes do not overlap")
 		seen[ln.x] = true
 	end
@@ -23612,6 +23620,8 @@ end
 }); -- destroy-all: the park, the Deep, vehicles, park craters, sea splashes
 (require :: any)("./boss_counter_test")({ test = test, check = check, Config = Config, world = world });
 (require :: any)("./fun_fights_test")({ test = test, check = check, Config = Config }); -- nate 2026-11-22: fun fights
+(require :: any)("./duel_test")({ test = test, check = check, Config = Config }); -- nate 2026-12-18: enemy hero duels
+(require :: any)("./squad_test")({ test = test, check = check, Config = Config }); -- nate 2026-12-18: robots like real players
 -- boss fights pass (2026-11-20): a new hero's first boss, every telegraph and card, hits on the boss; ONLY="Boss fights"
 (require :: any)("./boss_fights_test")({ test = test, check = check, Config = Config });
 (require :: any)("./boss_cinema_test")({ test = test, check = check, Config = Config }) -- EL 884: boss fights' cinema

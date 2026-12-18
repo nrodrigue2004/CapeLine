@@ -5657,11 +5657,12 @@ return function(T: any)
 
 	test("List combat: vehicle lettering sits on the bodies' sides (Everything Left 271)", function()
 		local VehicleKit = require("../src/shared/VehicleKit")
-		local art = Config.VehicleArt
+		local SetPieceKit = require("../src/shared/SetPieceKit")
 		local n = 0
 		for look, L in VehicleKit.LETTERS do
 			n += 1
-			local row = art[look]
+			-- (a vehicle look, or since 2026-12-18 the rail yard's box wagon: any set SetPieceKit draws)
+			local row = SetPieceKit.fit(Config, look)
 			check(row ~= nil, look .. " is a vehicle look")
 			if not row then
 				continue
@@ -5691,7 +5692,7 @@ return function(T: any)
 			)
 			check(string.upper(L.text) == L.text and #L.text <= 24, look .. ": fixed capital words")
 		end
-		check(n == 8, "8 lettered looks: " .. n)
+		check(n == 9, "9 lettered looks: " .. n)
 		local src = fs.readFile("src/server/Services/SetPieceMeshes.luau")
 		check(
 			string.find(src, "VehicleKit.LETTERS[place.look]", 1, true) ~= nil,

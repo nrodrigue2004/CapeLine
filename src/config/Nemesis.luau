@@ -17,6 +17,12 @@ return {
 	-- 12x a Spark Trooper's health at your level, 18x in a squad, hitting like a Brute Bot (its body):
 	-- the multipliers below are on the Brute Bot's own health (600 vs the Trooper's 100)
 	body = "BruteBot",
+	-- (2026-12-18) it fights on the duel brain (Config.Duel) like an enemy hero, with one of these power paths (picked
+	-- from its seed: the same every server) and a personality by rank (it gets meaner as it ranks up)
+	duel = {
+		paths = { "Titan", "Juggernaut", "Beast", "Martial", "Earth", "Volt", "Fire", "Colossus" },
+		pers = { "aggressive", "aggressive", "tank", "berserker", "berserker" },
+	},
 	hpMult = { solo = 2, squad = 3 },
 	rankHp = 0.15, -- +15% health per rank above 1
 	payMult = 3, -- pays 3x an incident (each player at their own level)

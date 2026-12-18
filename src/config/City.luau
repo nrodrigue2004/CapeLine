@@ -1069,6 +1069,10 @@ return {
 		pkSubwayBand = { 40, 140, 120 },
 		pkSubwayCeil = { 150, 150, 146 },
 		pkTrackBed = { 92, 88, 84 },
+		-- the prologue's rail yard (2026-12-18): retaining walls, their brick upper courses, the ballast
+		pkYardWall = { 182, 176, 166 },
+		pkYardBrick = { 156, 88, 70 },
+		pkBallast = { 124, 118, 108 },
 		pkAcademyStone = { 214, 204, 184 },
 		pkOak = { 214, 158, 100 },
 		pkAcademyWall = { 255, 240, 200 },

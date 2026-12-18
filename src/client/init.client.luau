@@ -115,6 +115,7 @@ local WorldHud = require(Ui.WorldHud)
 local ContractBoard = require(Ui.ContractBoard)
 local TaskForceHud = require(Ui.TaskForceHud) -- H4: the Task Force board
 local NemesisHud = require(Ui.NemesisHud) -- H5: the WANTED poster and taunts
+local RivalHud = require(Ui.RivalHud) -- 2026-12-18: rival challenges and the Duel Board
 local NemesisFx = require(Fx.NemesisFx)
 local MentorHud = require(Ui.MentorHud) -- H6: the mentor card, picker and panels
 local MentorFx = require(Fx.MentorFx)
@@ -304,6 +305,7 @@ GearScreen.init()
 ContractBoard.init()
 TaskForceHud.init()
 NemesisHud.init()
+RivalHud.init()
 NemesisFx.init()
 MentorHud.init()
 MentorFx.init()
@@ -369,6 +371,7 @@ JoinHud.init()
 Radar.init()
 MainMenu.init()
 PhotoMode.init()
+require(script.Controllers.CaptureMode).init() -- 2026-12-18: Studio-only clip capture (F8)
 IdleWatch.busyCheck = function()
 	return TravelClient.flying == true
 		or PhotoMode.isOpen()

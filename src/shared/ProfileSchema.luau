@@ -13,6 +13,9 @@ local Config = if script
 local PromoRules = if script
 	then require(script.Parent:WaitForChild("PromoRules"))
 	else (require :: any)("./PromoRules")
+local RivalRules = if script -- the rivals met (2026-12-18: additive, no version bump; repair fills and cleans it)
+	then require(script.Parent:WaitForChild("RivalRules"))
+	else (require :: any)("./RivalRules")
 local TrialMath = if script -- the mobility time trials' save (v22, 2026-11-23)
 	then require(script.Parent:WaitForChild("TrialMath"))
 	else (require :: any)("./TrialMath")
@@ -221,6 +224,8 @@ function ProfileSchema.newCharacter(side: string?, classId: string?): { [string]
 			-- H5: the current nemesis (seed 0 = not made yet), banes = seeds of the ones you beat (titles,
 			-- the newest 8), cores = Nemesis Cores (a collection item), heads = trophies for the HQ wall
 			nemesis = { seed = 0, rank = 1, traits = 0, met = 0, intel = 0, readyAt = 0 },
+			-- (2026-12-18) the rivals met: rivals[id] = { rank, met, wins } (Config.Rivals, Shared.RivalRules)
+			rivals = {},
 			banes = {},
 			cores = 0,
 			heads = 0,
@@ -925,6 +930,7 @@ local function repair(p: any): any
 				nm.intel = num(nm.intel, 0, 3, 0)
 				nm.readyAt = num(nm.readyAt, 0, 2 ^ 40, 0)
 				c.mmo.banes = cleanNumbers(c.mmo.banes, 8, 0, 2 ^ 32)
+				c.mmo.rivals = RivalRules.clean(Config.Rivals, c.mmo.rivals)
 				c.mmo.cores = num(c.mmo.cores, 0, 65535, 0)
 				c.mmo.heads = num(c.mmo.heads, 0, 65535, 0)
 				c.mmo.mentor = num(c.mmo.mentor, 0, 4, 0)
