@@ -33,6 +33,7 @@ local CombatClient = require(script.Parent.CombatClient)
 local EnemyRenderer = require(script.Parent.EnemyRenderer)
 local PvpClient = require(script.Parent.PvpClient)
 local WorldFx = require(script.Parent.Parent.Fx.WorldFx)
+local CamClear = require(script.Parent.CamClear)
 
 -- on touch the soft lock is wider (Config.Combat.lock.soft.touchAngle; a thumb aims less finely)
 local function touchWide(): number
@@ -70,6 +71,13 @@ local duelSide = 0
 local duelPull = 0
 local crowd = 0
 local autoOff = false -- you let go of the lock yourself: no auto lock until the fight goes quiet
+-- gaps122 (nate 2026-12-18: easier to snap out of the lock, never glitchy): your own camera turns' tally, the last
+-- stick flick, how long a cutscene or screen has owned the camera, the wall-clear distance, the last update
+local dragTally = 0
+local flickAt = -math.huge
+local scriptedFor = 0
+local clearDist: number? = nil
+local lastUpdate = os.clock()
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 
@@ -137,7 +145,9 @@ local function setHard(id: number?)
 	end
 	hardId = id
 	hiddenFor = 0
+	lastSight = os.clock() -- (gaps122) the hidden timer starts from this lock, not an earlier one
 	duelSide = 0
+	dragTally = 0
 	if not id then
 		hardPos = nil
 		MoveController.lockAt = nil
@@ -342,8 +352,33 @@ local function sight(from: Vector3, to: Vector3): boolean
 	return Workspace:Raycast(from, d * 0.95, rayParams) == nil
 end
 
+local function isPvp(id: number?): boolean
+	if not id then
+		return false
+	end
+	for _, c in cands do
+		if c.id == id then
+			return c.pvp == true
+		end
+	end
+	return false
+end
+
+-- gaps122: let go because you chose to (turned away, ran or flew off): no auto lock until the fight goes quiet,
+-- and the soft lock leaves that robot alone for a moment so the camera does not ease straight back to it
+local function letGo()
+	local was = hardId
+	setHard(nil)
+	autoOff = true
+	if was then
+		releasedId, releasedUntil = was, os.clock() + (K.soft.releaseFor or 0.8)
+	end
+end
+
 local function update()
 	local now = os.clock()
+	local step = math.clamp(now - lastUpdate, 0, 0.5)
+	lastUpdate = now
 	local root = rootPart()
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -355,12 +390,24 @@ local function update()
 		hideMarker()
 		return
 	end
+	-- (gaps122) a cutscene, the creator, the HQ or a preview owns the camera: the lock pauses (no marker, no auto
+	-- lock) and lets go once it has owned it `pause` s; a short shot hands back to the same lock
+	local D = K.duel
+	local cam = Workspace.CurrentCamera
+	if cam and cam.CameraType == Enum.CameraType.Scriptable then
+		scriptedFor += step
+		if hardId and scriptedFor >= (D and D.pause or 1.5) then
+			setHard(nil)
+		end
+		hideMarker()
+		return
+	end
+	scriptedFor = 0
 	if now - lastScan > 0.1 then
 		lastScan = now
 		scan()
 	end
 	-- the hard lock: follow it, drop it when lost
-	local D = K.duel
 	local fightingNow = os.clock() - ((CombatClient :: any).lastUse or -math.huge) < (D and D.autoFight or 0)
 	if not fightingNow then
 		autoOff = false
@@ -385,11 +432,20 @@ local function update()
 			hardPos, hardSize = pos, math.max(size, 2)
 			if now - lastSight > 0.2 then
 				local seen = sight(root.Position, pos)
-				hiddenFor = if seen then 0 else hiddenFor + (now - lastSight)
+				hiddenFor = LockRules.hiddenStep(hiddenFor, now - lastSight, seen, D and D.hiddenStep or 0.25)
 				lastSight = now
 			end
-			if not LockRules.keep(K, (pos - root.Position).Magnitude, hiddenFor) then
+			local gap = root.Position - pos
+			local sep = gap.Magnitude
+			if not LockRules.keep(K, sep, hiddenFor) then
 				setHard(nil)
+			else
+				-- (gaps122) running or flying off lets go (never the boss: its arena is big)
+				local away = if sep > 1e-3 then MoveController.velocity:Dot(gap / sep) else 0
+				local since = os.clock() - ((CombatClient :: any).lastUse or -math.huge)
+				if LockRules.leave(D, sep, away, since, hardId == BOSS) then
+					letGo()
+				end
 			end
 		end
 	end
@@ -404,6 +460,7 @@ local function update()
 		and not autoOff
 		and softId
 		and softPos
+		and not isPvp(softId) -- (gaps122) auto lock takes robots and the boss; a player is locked only by LOCK
 	then
 		setHard(softId)
 		hardPos, hardSize = softPos, 6
@@ -465,14 +522,41 @@ end
 
 -- Before Roblox's camera: turn it round the hero toward the lock (hard), or ease toward the soft target
 local function camPre(dt: number)
+	dt = LockRules.camDt(dt) -- (gaps122) a long frame never snaps the turn
 	local cam = Workspace.CurrentCamera
 	local root = rootPart()
-	if not cam or not root or cam.CameraType == Enum.CameraType.Scriptable then
+	-- (gaps122) a super cut-in or a boss shot owns the camera for its moment: the lock waits, then picks up again
+	if
+		not cam
+		or not root
+		or cam.CameraType == Enum.CameraType.Scriptable
+		or CameraController.shotActive()
+	then
 		ourYaw = nil
 		return
 	end
 	local look = cam.CFrame.LookVector
 	local yaw = math.atan2(-look.X, -look.Z)
+	if yaw ~= yaw then
+		ourYaw = nil
+		return -- (gaps122) never feed a broken camera back into itself
+	end
+	-- (gaps122) your own turn this frame: a deliberate swipe, drag or stick turn away lets go of the lock
+	if hardId and ourYaw then
+		local D = K.duel
+		local own = ((yaw - ourYaw + math.pi) % (2 * math.pi)) - math.pi
+		local counts = InputController.looking()
+			and not (
+				InputController.device == "gamepad" and os.clock() - flickAt < (D and D.breakFlick or 0.7)
+			)
+		local broke
+		dragTally, broke = LockRules.dragBreak(D, dragTally, if counts then math.deg(own) else 0, dt)
+		if broke then
+			letGo()
+			ourYaw = yaw
+			return
+		end
+	end
 	if
 		InputController.looking()
 		or (ourYaw and math.abs(((yaw - ourYaw + math.pi) % (2 * math.pi)) - math.pi) > math.rad(0.3))
@@ -483,7 +567,7 @@ local function camPre(dt: number)
 	end
 	local focus = cam.Focus.Position
 	local dist = (cam.CFrame.Position - focus).Magnitude
-	if hardId and hardPos then
+	if hardId and hardPos and dist >= 0.5 then -- (gaps122) zoomed into first person: lookAt from the focus is undefined
 		local f =
 			LockRules.frame(K, heroState(root), { x = hardPos.X, y = hardPos.Y, z = hardPos.Z }, hardSize)
 		local pitch = math.asin(math.clamp(look.Y, -1, 1))
@@ -538,14 +622,44 @@ end
 -- After the camera: pull back for big targets, sit off the shoulder, lean and sway with the hero's sideways
 -- motion (Camera motion scales the lean and sway; Off removes them)
 local lean, sway = 0, 0
-local backParams = RaycastParams.new()
-backParams.FilterType = Enum.RaycastFilterType.Include
+-- (gaps122) where the camera may stand on the line from the hero's focus to `at`: in front of the first big still
+-- wall (Client.CamClear: robots, people, cars and small props never block), in at once, out eased, so the shoulder
+-- offset and the duel's pull back never put the lens inside a building or through an alley wall
+local function clearSpot(look: Vector3, at: Vector3, dt: number): Vector3
+	local gap = at - look
+	local want = gap.Magnitude
+	if want < 0.5 or want ~= want then
+		clearDist = nil
+		return at
+	end
+	local hit = CamClear.cast(look, at)
+	local free = if hit then math.max(0.5, (hit.Position - look).Magnitude - 0.75) else want
+	local d = clearDist or free
+	if free < d then
+		d = free
+	else
+		d += (free - d) * LockRules.ease(3, dt)
+	end
+	d = math.min(d, want)
+	clearDist = d
+	return look + gap.Unit * d
+end
+
 local function camPost(dt: number)
+	dt = LockRules.camDt(dt)
 	local cam = Workspace.CurrentCamera
 	local root = rootPart()
-	if not cam or not root or not hardId or not hardPos or cam.CameraType == Enum.CameraType.Scriptable then
+	if
+		not cam
+		or not root
+		or not hardId
+		or not hardPos
+		or cam.CameraType == Enum.CameraType.Scriptable
+		or CameraController.shotActive()
+	then
 		lean += (0 - lean) * LockRules.ease(6, dt)
 		sway += (0 - sway) * LockRules.ease(6, dt)
+		clearDist = nil
 		return
 	end
 	local H = K.hard
@@ -557,18 +671,13 @@ local function camPost(dt: number)
 	lean += (-side * math.rad(H.lean) * m - lean) * k
 	sway += (side * H.sway * m - sway) * k
 	local back = f.pull + duelPull
-	if back > 0 then
-		-- never through a wall behind the camera
-		local city = cityFolder()
-		if city then
-			onlyCity(backParams, city)
-			local hit = Workspace:Raycast(cam.CFrame.Position, cam.CFrame.LookVector * -back, backParams)
-			if hit then
-				back = math.max(0, (hit.Position - cam.CFrame.Position).Magnitude - 1)
-			end
-		end
+	local want = cam.CFrame * CFrame.new(f.shoulder + sway, 0, back) * CFrame.Angles(0, 0, lean)
+	-- (gaps122) never through a wall: the whole offset (shoulder, sway and pull back) is checked from the hero's
+	-- focus, not only the pull straight back from where Roblox's camera stood
+	local spot = clearSpot(cam.Focus.Position, want.Position, dt)
+	if spot == spot then
+		cam.CFrame = CFrame.new(spot) * want.Rotation
 	end
-	cam.CFrame *= CFrame.new(f.shoulder + sway, 0, back) * CFrame.Angles(0, 0, lean)
 end
 
 function LockClient.init()
@@ -593,12 +702,19 @@ function LockClient.init()
 		end
 	end)
 	InputController.Flick:Connect(function(dir: number)
+		flickAt = os.clock() -- (gaps122) a flick cycles; the stick turn round it never counts as letting go
 		if hardId then
 			cycle(dir)
 		end
 	end)
 	player.CharacterAdded:Connect(function()
 		setHard(nil)
+		-- (gaps122) a new body starts clean: no leftover pull, tally, pause or wall distance
+		autoOff = false
+		duelPull, dragTally, scriptedFor = 0, 0, 0
+		lean, sway = 0, 0
+		clearDist = nil
+		softId, softPos = nil, nil
 	end)
 	RunService:BindToRenderStep(
 		"CapelineLockPre",

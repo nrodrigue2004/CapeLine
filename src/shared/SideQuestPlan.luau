@@ -425,8 +425,29 @@ function SideQuestPlan.state(
 	return "open", nil, nil
 end
 
+-- gaps122 (nate 2026-12-18: "why do all side quests tell me to play further in the story first"): a story lock
+-- names the mission it waits for. Act 1 reads "mission 3 (Framed)"; a later act names itself and counts its
+-- missions from 1, as the Journal's pin does. Fixed text only.
+function SideQuestPlan.missionRef(Config: any, n: number): string
+	local m = Config.Story.missions[n]
+	if not m then
+		return "the next story mission"
+	end
+	local act = StoryPlan.actOf(Config, n)
+	if act == 1 then
+		return string.format("mission %d (%s)", n, m.name)
+	end
+	return string.format("Act %d, mission %d (%s)", act, StoryPlan.missionIndex(Config, n), m.name)
+end
+
+-- the toast when a locked chain is pressed or its giver has nothing yet
+function SideQuestPlan.storyLockText(Config: any, n: number): string
+	local ref = SideQuestPlan.missionRef(Config, n)
+	return "Clear " .. ref .. " first to open that side quest"
+end
+
 -- Accept a chain (from its giver, or from the Journal unless it is an NPC-only line): it starts at step 1 and
--- is tracked. Returns ok and why not.
+-- is tracked. Returns ok, why not and (gaps122) state's number for that reason (the mission or level it waits for).
 function SideQuestPlan.accept(
 	Config: any,
 	c: any,
@@ -434,16 +455,16 @@ function SideQuestPlan.accept(
 	level: number,
 	side: string,
 	fromJournal: boolean?
-): (boolean, string?)
-	local st, why = SideQuestPlan.state(Config, c, chain, level, side)
+): (boolean, string?, any)
+	local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
 	if st == "done" and SideQuestPlan.canReplay(Config, chain) then
 		st = "open" -- (2026-11-23) a finished event chain is played again, for Credits only
 	end
 	if st ~= "open" then
-		return false, why or st
+		return false, why or st, n
 	end
 	if fromJournal and chain.unlock and chain.unlock.npc then
-		return false, "npc"
+		return false, "npc", nil
 	end
 	SideQuestPlan.save(c).at[chain.id] = 1
 	c.story.pinned = chain.bit

@@ -142,6 +142,11 @@ local function shotFree(): boolean
 	)
 end
 
+-- gaps122: is a super cut-in or a boss shot on screen now? (LockClient leaves the camera to it meanwhile)
+function CameraController.shotActive(): boolean
+	return cutLeft > 0 or bossShot ~= nil
+end
+
 -- Is a boss shot (or a cutscene's camera) free to start now? (Fx.BossFightFx waits for a cutscene to end)
 function CameraController.bossShotFree(): boolean
 	return bossShot == nil and cutLeft <= 0 and shotFree()

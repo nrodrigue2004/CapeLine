@@ -10,6 +10,8 @@
 -- * frame(K, hero, target, size, motion): where the locked camera looks (yaw, pitch in radians, clamped), how far
 --   back it pulls for a big target, the shoulder offset.
 -- * ease(rate, dt): the share of the way to move this frame (frame-rate independent).
+-- * dragBreak, leave, hiddenStep, camDt (gaps122): letting go of the lock by turning away or leaving, the hidden
+--   timer's step and the camera's capped frame time.
 -- * marker(M, px, t, hard): the comic target marker as bars and a diamond (LockClient draws them, and
 --   art/lock/marker.py renders the same layout for the preview).
 
@@ -221,6 +223,52 @@ function LockRules.marker(M: any, px: number, t: number, hard: boolean): { bars:
 		put(sx * half, sy * (half - len / 2), thick, len + thick) -- down the side
 	end
 	return { bars = bars, diamond = if hard then px * 0.22 else nil }
+end
+
+-- gaps122 (nate 2026-12-18: "maybe it should be a little easier to snap out of the lock on"): your own camera turns
+-- (a mouse drag, a thumb swipe, the right stick) add up in a tally that fades `breakDecay` per second; past
+-- `breakTurn` degrees the lock lets go. A small aim nudge never gets there; one deliberate swipe does. `turnDeg` is
+-- this frame's own turn (degrees, either way). Returns the new tally and whether the lock breaks.
+function LockRules.dragBreak(D: any, tally: number, turnDeg: number, dt: number): (number, boolean)
+	if not D or not D.breakTurn or turnDeg ~= turnDeg or tally ~= tally then
+		return 0, false
+	end
+	local t = tally * math.exp(-(D.breakDecay or 2.5) * math.clamp(dt, 0, 0.5)) + math.abs(turnDeg)
+	if t >= D.breakTurn then
+		return 0, true
+	end
+	return t, false
+end
+
+-- gaps122: running or flying away lets go: no attack for `leaveIdle` s and either past `leaveDist` studs, or past
+-- `leaveNear` and moving away from the target at `leaveSpeed` studs/s or more. A dodge or a dash out stays inside
+-- leaveNear, so the duel's dash in and out keeps the lock. The boss never lets go this way (its arena is big).
+function LockRules.leave(D: any, sep: number, away: number, sinceAttack: number, boss: boolean?): boolean
+	if not D or not D.leaveIdle or boss or sep ~= sep or away ~= away then
+		return false
+	end
+	if sinceAttack < D.leaveIdle then
+		return false
+	end
+	return sep > D.leaveDist or (sep > D.leaveNear and away >= D.leaveSpeed)
+end
+
+-- gaps122: how long the target has been out of sight. A sight check `elapsed` s after the last counts at most
+-- `cap` s (the last check may be from an earlier lock: a new lock on a robot behind a lamp post dropped at once).
+function LockRules.hiddenStep(hiddenFor: number, elapsed: number, seen: boolean, cap: number): number
+	if seen then
+		return 0
+	end
+	local e = if elapsed == elapsed then math.clamp(elapsed, 0, cap) else 0
+	return hiddenFor + e
+end
+
+-- gaps122: a camera ease step never jumps on a long frame (a hitch after a load or a GC pause snapped the lock's turn)
+function LockRules.camDt(dt: number): number
+	if dt ~= dt then
+		return 0
+	end
+	return math.clamp(dt, 0, 1 / 20)
 end
 
 -- Dash-in strike (2026-12-16): how far a melee basic of reach `reach` lunges toward a locked robot `dist` studs away

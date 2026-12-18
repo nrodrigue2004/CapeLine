@@ -341,6 +341,23 @@ return {
 			auto = true,
 			autoFight = 3,
 			autoRange = 60,
+			-- gaps122 (nate 2026-12-18: "maybe it should be a little easier to snap out of the lock on"; "make sure it
+			-- doesnt get glitchy or buggy"). Letting go, besides the LOCK press (middle mouse, a tap of R3, the LOCK
+			-- button): turning the camera yourself `breakTurn` degrees (a tally that fades `breakDecay` a second, so
+			-- small aim nudges never add up) lets go, and auto lock stays off until the fight goes quiet. A right
+			-- stick flick still cycles: stick turns count only `breakFlick` s after a flick. Running or flying away
+			-- lets go too (LockRules.leave): no attack for `leaveIdle` s and past `leaveDist` studs, or past
+			-- `leaveNear` moving away at `leaveSpeed` studs/s. A cutscene or a screen that owns the camera for
+			-- `pause` s lets go; shorter ones (a cut-in) only pause it.
+			breakTurn = 40,
+			breakDecay = 2.5,
+			breakFlick = 0.7,
+			leaveIdle = 1.5,
+			leaveNear = 25,
+			leaveSpeed = 35,
+			leaveDist = 70,
+			pause = 1.5,
+			hiddenStep = 0.25, -- the most one sight check adds to the hidden timer (LockRules.hiddenStep)
 		},
 		padHold = 0.35, -- R3 held this long fires the Gadget instead (a tap toggles the lock)
 		-- the comic target marker (LockClient): corner brackets round the target and a diamond over it

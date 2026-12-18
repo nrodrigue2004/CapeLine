@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-18 playtest-gaps122: locked side quests name their mission; 10 chains open after the prologue (5-6 a hero); the duel lock lets go on a camera swipe or running off, and a camera robustness pass. Studio 4216-4222.
 - 2026-12-16 playtest-gaps121: duel camera pulls back at least 6 studs (nate: too close). Studio 4215.
 - 2026-12-16 playtest-gaps120: side quest "Still loading" self-heals and names its cause; Super-speed sprints up walls; Leaping crawls slowly on a grab. Studio 4212-4214.
 - 2026-12-16 playtest-gaps119: the city build no longer hangs at 98% (side quest site picks cached per world, 6-7 s -> under 1 s, one site a frame, the step named on the card; a card that sees no progress for 20 s lets you in). Studio 4211.

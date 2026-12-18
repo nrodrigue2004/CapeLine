@@ -18758,7 +18758,9 @@ do
 		cold.tilePlans = {}
 		check(SideQuestSites.place(Config, cold, "ToyShop") == nil, "no plans, no pick")
 		local cb = fs.readFile("src/server/Services/CityBuilder.luau")
+		-- (gaps119 runs the warm guarded: pcall(SideQuestSites.warm, Config, world, ...))
 		local w = string.find(cb, "SideQuestSites.warm(Config, world)", 1, true)
+			or string.find(cb, "pcall(SideQuestSites.warm, Config, world", 1, true)
 		local c = string.find(cb, "world.tilePlans = {}", 1, true)
 		check(w ~= nil and c ~= nil and w < c, "CityBuilder warms the picks before dropping the plans")
 	end)
@@ -21743,11 +21745,17 @@ do
 							)
 						end
 					end
+					-- gaps122 (nate 2026-12-18): the origin lines open after the prologue (was the Safehouse)
 					local early = hero(L.origin, false)
-					local st, why = SideQuestPlan.state(Config, early, S, 30, side)
+					early.story.missions = 0
+					local st, why, wn = SideQuestPlan.state(Config, early, S, 30, side)
 					check(
-						st == "locked" and why == "story",
-						L.id .. " " .. side .. ": waits for the Safehouse"
+						st == "locked" and why == "story" and wn == 1,
+						L.id .. " " .. side .. ": waits for the prologue"
+					)
+					check(
+						SideQuestPlan.state(Config, hero(L.origin, false), S, 30, side) == "open",
+						L.id .. " " .. side .. ": open right after the prologue"
 					)
 					local st2, why2 =
 						SideQuestPlan.state(Config, hero(L.origin, true), S, S.unlock.level - 1, side)
@@ -24149,7 +24157,8 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 (require :: any)("./polish_pass46_test")({ test = test, check = check, Config = Config });
 -- the forty-seventh polish pass (2026-11-27): a runtime correctness review of passes 31 to 45 (rescue prompts already on
 -- a device, the promised near boss skipping a far boss's turn once, a Downed swimmer acting); ONLY="Polish pass 47"
-(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config }); -- gaps122 (2026-12-18): side quests name the mission they wait for, a handful open after the prologue, and the duel -- camera's robustness pass; ONLY="Gaps122"
+(require :: any)("./gaps122_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

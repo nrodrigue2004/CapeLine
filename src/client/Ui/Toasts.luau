@@ -896,6 +896,9 @@ function Toasts.show(data: { [string]: any })
 		elseif id == "sqLocked" then
 			if data.why == "level" and type(data.n) == "number" then
 				push(string.format("That side quest opens at level %d", data.n), Kit.color.paper)
+			elseif data.why == "story" and type(data.n) == "number" then
+				-- gaps122 (nate 2026-12-18: every side quest said "Play further in the story first"): name the mission
+				push(SideQuestPlan.storyLockText(Config, data.n), Kit.color.paper)
 			else
 				push(SQ_LOCKED[data.why or ""] or "You cannot take that side quest yet", Kit.color.paper)
 			end

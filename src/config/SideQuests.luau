@@ -9094,7 +9094,7 @@ return {
 			layer = "origin",
 			giver = "Okafor",
 			site = "Underlab",
-			unlock = { origin = 1, story = 2, level = 5 }, -- Lab-Born heroes, after Act 1's Safehouse
+			unlock = { origin = 1, story = 1, level = 5 }, -- Lab-Born heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
 			villain = { name = "DOCTOR HOLLOWAY", title = "DIRECTOR OF ASHGROVE LABS" },
 			reward = { share = 3, title = "Test Passed", style = "KindlingCore" },
 			blurb = {
@@ -9303,7 +9303,7 @@ return {
 			layer = "origin",
 			giver = "Ruth",
 			site = "RadioMast",
-			unlock = { origin = 2, story = 2, level = 5 }, -- Star-Blooded heroes, after Act 1's Safehouse
+			unlock = { origin = 2, story = 1, level = 5 }, -- Star-Blooded heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
 			villain = { name = "THE VOIDHOUND", title = "HUNTER FROM THE STARS" },
 			reward = { share = 3, title = "Starborn", style = "StarfallWings" },
 			blurb = {
@@ -9464,7 +9464,7 @@ return {
 			layer = "origin",
 			giver = "Moth",
 			site = "VintageCurios",
-			unlock = { origin = 3, story = 2, level = 5 }, -- Relic-Bound heroes, after Act 1's Safehouse
+			unlock = { origin = 3, story = 1, level = 5 }, -- Relic-Bound heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
 			villain = { name = "MORROW THE MIRAGE", title = "THE JEALOUS ILLUSIONIST" },
 			reward = { share = 3, title = "Relic Keeper", style = "MoonstoneCirclet" },
 			blurb = {
@@ -9636,7 +9636,7 @@ return {
 			layer = "origin",
 			giver = "Tess",
 			site = "Workshop",
-			unlock = { origin = 4, story = 2, level = 5 }, -- Suit-Forged heroes, after Act 1's Safehouse
+			unlock = { origin = 4, story = 1, level = 5 }, -- Suit-Forged heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
 			villain = { name = "CLAWBACK", title = "THE REPO KING" },
 			reward = { share = 3, title = "No Returns", style = "ClawbackGauntlet" },
 			blurb = {
@@ -9803,7 +9803,7 @@ return {
 			layer = "origin",
 			giver = "Kiko",
 			site = "WillowDojo",
-			unlock = { origin = 5, story = 2, level = 5 }, -- Self-Made heroes, after Act 1's Safehouse
+			unlock = { origin = 5, story = 1, level = 5 }, -- Self-Made heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
 			villain = { name = "GALE", title = "THE MASTER'S FALLEN STUDENT" },
 			reward = { share = 3, title = "Lesson Learned", style = "MastersBelt" },
 			blurb = {
@@ -10922,7 +10922,7 @@ return {
 			district = "OldTown",
 			giver = "Ines",
 			site = "OldMarket",
-			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			unlock = { story = 1, level = 3 }, -- gaps122 (nate 2026-12-18): right after the prologue (was mission 3, level 6)
 			villain = { name = "THE BELLMAN", title = "KEEPER OF THE CURFEW" },
 			reward = { share = 3, title = "Lights On" },
 			blurb = {
@@ -11754,7 +11754,7 @@ return {
 			district = "Suburbs",
 			giver = "Milo",
 			site = "ZoneMaple",
-			unlock = { story = 3, level = 7 }, -- after Act 1's third mission
+			unlock = { story = 1, level = 5 }, -- gaps122 (nate 2026-12-18): after the prologue, the suburbs' floor (was mission 3, level 7)
 			villain = { name = "THE PRESIDENT", title = "QUEEN OF MAPLE CLOSE" },
 			reward = { share = 3, title = "Good Neighbour" },
 			blurb = {
@@ -12410,7 +12410,7 @@ return {
 			district = "Downtown",
 			giver = "Rico",
 			site = "ZoneStation",
-			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			unlock = { story = 1, level = 3 }, -- gaps122 (nate 2026-12-18): right after the prologue (was mission 3, level 6)
 			villain = { name = "THE CONDUCTOR", title = "DRIVER OF THE LAST TRAIN" },
 			reward = { share = 3, title = "Mind The Gap" },
 			blurb = {
@@ -19106,7 +19106,7 @@ return {
 			district = "Downtown",
 			giver = "Ramon",
 			site = "ZoneYardParade",
-			unlock = { story = 3, level = 6 }, -- after Act 1's third mission
+			unlock = { story = 1, level = 3 }, -- gaps122 (nate 2026-12-18): right after the prologue (was mission 3, level 6)
 			villain = { name = "COUNT CONFETTI", title = "THE PARTY PLANNER" },
 			reward = { share = 3, title = "Grand Marshal" },
 			blurb = {
@@ -21561,7 +21561,7 @@ return {
 			district = "Park",
 			giver = "Lottie",
 			site = "ZoneZwzCarousel",
-			unlock = { story = 3, level = 8 }, -- after Act 1's third mission
+			unlock = { story = 1, level = 4 }, -- gaps122 (nate 2026-12-18): after the prologue, the park's hub floor (was mission 3, level 8)
 			villain = { name = "SILAS STERLING", title = "THE AUCTIONEER" },
 			reward = { share = 3, title = "Carousel Keeper" },
 			blurb = {

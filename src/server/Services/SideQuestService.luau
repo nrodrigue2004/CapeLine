@@ -1944,14 +1944,15 @@ local function act(player: Player, what: number, bit: number)
 		if SideQuestPlan.resume(c, chain) then
 			StoryService.changed(player)
 		else
-			local ok, why =
+			local ok, why, n =
 				SideQuestPlan.accept(Config, c, chain, hero.level, StoryService.side(player), true)
 			if ok then
 				Net.fire("Toast", player, { id = "sqStart", bit = chain.bit })
 				StoryService.changed(player)
 				DataService.saveSoon(player)
 			else
-				Net.fire("Toast", player, { id = "sqLocked", why = why, bit = chain.bit })
+				-- gaps122: n names the mission or level it waits for, so the toast can say which
+				Net.fire("Toast", player, { id = "sqLocked", why = why, bit = chain.bit, n = n })
 			end
 		end
 	elseif what == 2 then

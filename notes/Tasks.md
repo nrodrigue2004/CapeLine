@@ -340,6 +340,16 @@ Looks only: where the screens hang, what they show, the card's timing and the TV
 6. The boss name cards (each of the four) show the boss's comic portrait popping out of the card's left over a comic navy plate; the name and title sit right of it, the slash bar sweeps in the boss's colour; the plate's ink and gold rule stay crisp at PC and phone sizes.
 7. Your double's card (and the three side-vs-side event cards) show the event's comic icon; the Crater's card and the side quest finales' cards are words on the plate.
 
+### Playtest gaps122: start here (2026-12-18, build playtest-gaps122)
+gaps121 plus nate's 2026-12-18 notes: a locked side quest names the story mission it waits for, 10 chains open right after the prologue (5 or 6 for every hero), and the duel lock is easier to leave and harder to break (camera pass). Place: project files placefiles/Capeline-gaps122.rbxl.
+- [ ] 4216. A brand-new hero right after the prologue (level 3): the Journal's SIDE QUESTS shows The Last Train, The Big Parade and The Curfew Bell open; your origin's line and The Carousel say "Opens at level 5" / "level 4", and The Perfect Street level 5. Talk to Rico at Fulton Street: the chain starts.
+- [ ] 4217. Press a chain that still waits for the story (for example The Iron Tide): the toast reads "Clear mission 3 (Framed) first to open that side quest", and its Journal row reads "After mission 3 (Framed)". Talk to that chain's giver: the same toast.
+- [ ] 4218. PC, phone and gamepad: lock a robot (auto lock by attacking, or LOCK), then swipe or drag the camera well away (about a third of a turn): the lock lets go and stays off until the fight goes quiet. Small aim nudges while fighting never drop it. Gamepad: a quick right stick flick still moves to the next robot; holding the stick turned lets go.
+- [ ] 4219. Locked on a robot, stop attacking and run or fly away: the lock lets go once you are about 25 studs off and moving away (or 70 studs at any speed). A dodge or dash out and back keeps it; the world boss keeps it.
+- [ ] 4220. The duel camera in a narrow alley and against a building: the camera never goes inside a wall or shows the inside of a building, and eases back out when the wall is passed. Fight indoors (a mission pocket, the HQ's training room): same.
+- [ ] 4221. Locked, fire a super (the cut-in) and land a boss finisher: the shot plays clean (no side offset or jump), then the lock picks up again. Open the creator or a station screen while locked: no lock marker over it, and the lock has let go when you come back. Respawn while locked: the new body starts unlocked with the normal camera.
+- [ ] 4222. PvP: attacking a flagged player never auto locks them (LOCK still does); robots still auto lock. A hitch (a big load) while locked does not snap the camera round.
+
 ### Playtest gaps121: start here (2026-12-16, build playtest-gaps121)
 gaps120 plus the duel camera at least 6 studs further back (nate: "Sometimes it feels too close"). Place: project files capeline/Capeline-playtest-gaps121-2026-12-16.rbxl.
 - [ ] 4215. Lock a robot and fight it up close: both fighters and the ground round them stay in shot; the camera never hugs your back.

@@ -491,8 +491,8 @@ local function drawQuests(j: any)
 				elseif r.why == "level" then
 					line = string.format("Opens at level %d", r.n or 1)
 				elseif r.why == "story" then
-					local m = S.missions[r.n or 0]
-					line = "After the mission " .. (if m then m.name else "?")
+					-- gaps122: the mission's number and name ("After mission 3 (Framed)")
+					line = "After " .. SideQuestPlan.missionRef(Config, r.n or 0)
 				elseif r.why == "after" then
 					local prev = SideQuestPlan.chain(Config, r.after or "")
 					line = "After " .. (if prev then prev.name else "another chain")
