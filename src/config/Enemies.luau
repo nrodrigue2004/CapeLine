@@ -1843,4 +1843,43 @@ return {
 	-- cut), at most once each `every` s so a robot still fights back between your combos. Bosses, mini bosses, the
 	-- famous fakes, twins and planted sentries never flinch (EnemySim.flinches).
 	flinch = { time = 0.25, every = 0.8, minShare = 0.04 },
+	-- (2026-12-18, nate: "i want our ai to be like real players") the robots' squad brain round each type's own
+	-- (Shared.SquadSim): plain robots only (never a boss, an enemy hero, a fake, a sentry or a story-scripted one)
+	-- * nav: round a building it keeps to the side it took for keepSide s (the other side after flip s going nowhere)
+	-- * idle: with a hero to fight, standing still (no move, no attack) over `after` s it steps round its hero for
+	--   `step` s (`arc`: how fast round, studs/s of arc per stud of speed); a ranged one that can't see its hero for
+	--   `blind` s moves round till it can
+	-- * flank: robots on one hero within `within` studs keep `spread` degrees apart round it (moving at `speed` of theirs)
+	-- * react: a hit more than `behind` degrees off its front turns it; a ranged robot sidesteps (`dodge` chance, for
+	--   dodgeTime s at dodgeSpeed of its speed, once each `every` s)
+	-- * cover: a ranged robot that lost `hurt` of its health within react.window s looks for a spot the hero can't
+	--   see (rings of `around` spots at these radii), runs there (cover.speed of its speed, `run` s at most) and holds
+	--   `hold` s, at most once each `every` s
+	-- * aim: a shot at its hero aims where the hero was `react` s ago (level 1 .. atLevel), leading by `lead` of its
+	--   motion, within `spread` degrees; inside `close` studs the reaction is closeReact of that
+	brain = {
+		on = true,
+		scan = 0.8, -- how often a robot looks round (sight lines, mates): seconds
+		nav = { keepSide = 1.2, flip = 0.7 },
+		idle = { after = 1.4, step = 0.8, arc = 6, blind = 1.0 },
+		flank = { spread = 60, within = 40, speed = 1 },
+		react = { behind = 110, dodge = 0.35, dodgeTime = 0.3, dodgeSpeed = 1.8, every = 2.5, window = 2 },
+		cover = {
+			hurt = 0.18,
+			rings = { 6, 11, 16 },
+			around = 12,
+			speed = 1.3,
+			run = 2.2,
+			hold = 1.4,
+			every = 7,
+		},
+		aim = {
+			react = { 0.34, 0.2 },
+			lead = { 0.35, 0.7 },
+			spread = { 3, 1.2 },
+			atLevel = 40,
+			close = 14,
+			closeReact = 0.55,
+		},
+	},
 }

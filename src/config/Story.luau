@@ -3339,16 +3339,33 @@ return {
 			pitch = 64, -- lane centres this far apart
 			width = 26,
 			height = 24,
-			length = 300, -- start to the fight chamber
-			chamber = 56, -- the chamber at the end, square
+			-- (2026-12-18, nate picked the rail yard: "we should honestly take a new direction to the prologue anyway since
+			-- it might be hard to fight in an enclosed space with the new camera") a shorter tunnel opens out into an open-air
+			-- rail yard (was 300 to a 56-stud chamber under a ceiling)
+			length = 170, -- start to the yard
+			chamber = 60, -- the yard's width (x); its depth and walls are `yard`
+			-- the rail yard at the tunnel's end: a deep cutting `depth` studs long with retaining walls `wall` studs high
+			-- (city facades on their upper half) and open sky (a clear lid keeps a leaping or flying hero in), three
+			-- tracks (x offsets, `gauge` between the rails; the middle one runs on from the tunnel), parked carriages and
+			-- a box wagon for cover, a footbridge `bridge` studs up across it, signals, catenary masts, cabinets
+			yard = {
+				depth = 140,
+				wall = 64,
+				tracks = { -19, 0, 19 },
+				gauge = 6,
+				seg = 30, -- a track look's run
+				apron = 16, -- the walkway past the buffer stops (the signal cabin stands on it)
+				bridge = 26,
+				mastEvery = 32,
+				fly = 24, -- how high a flyer in the yard may climb (Skylance's room, OpeningPlan.chamber)
+			},
 			-- tunnel collapses (kid-proof, nate's playtest 2026-11-18): the tunnel caves in BEHIND the hero, never
 			-- on them: a slab falls across the lane `at` studs in once the hero is `behind` studs past its far edge,
 			-- so every run plays the same chase-by-rubble and nothing blocks or knocks the hero back
 			collapses = {
-				{ at = 60 },
-				{ at = 120 },
-				{ at = 180 },
-				{ at = 240 },
+				{ at = 45 },
+				{ at = 90 },
+				{ at = 135 },
 			},
 			behind = 6,
 			slab = 10, -- studs deep
@@ -3358,7 +3375,9 @@ return {
 		-- ending at the face crack, half of it), a boss bar, and the telegraphed attacks below on top of its AI.
 		-- lowHealth: the hero this low ends the fight early (the swarm); it was 0.3 and the script's hits would
 		-- cut the fight short at that
-		fight = { fake = "Skylance", hpMult = 0.9, dmg = 0.3, lowHealth = 0.2 }, -- ends at the face crack
+		-- (2026-12-18, nate: yes to Skylance on the duel brain) `duel`: Shared.DuelBrain fights it like a player (moves,
+		-- combos, blocks, dodges, its super); the boss script below keeps only its phase breaks and the drones
+		fight = { fake = "Skylance", hpMult = 0.9, dmg = 0.3, lowHealth = 0.2, duel = true }, -- ends at the face crack
 		-- the fight's boss script (Shared.FakeBoss): phase lines (health fractions; it cracks at 0.5), the first
 		-- attack after `first` s, `gap` s between attacks by phase, a phase break's `breakFor` s untouchable plus
 		-- `afterBreak` before the next attack; each attack's telegraph (`warn` s), size and damage (a fraction of

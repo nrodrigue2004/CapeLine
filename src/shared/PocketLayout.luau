@@ -892,6 +892,12 @@ function BUILD.bridge(l: Layout)
 	point(l, "spawn", 0, deck + 3, 175)
 end
 
+-- The fight space at a lane's end: the rail yard's depth (z; its width is subway.chamber), or the old square chamber's
+function PocketLayout.yardDepth(Config: any): number
+	local S = Config.Story.opening.subway
+	return if S.yard then S.yard.depth else S.chamber
+end
+
 -- Lane i (1 to Config.Story.opening.subway.lanes) of the subway pocket
 function PocketLayout.lane(Config: any, i: number): Lane
 	local S = Config.Story.opening.subway
@@ -910,7 +916,7 @@ function PocketLayout.lane(Config: any, i: number): Lane
 		z1 = z1,
 		floorY = cy,
 		start = { x, cy + 3, z0 - 8 },
-		fight = { x, cy + 3, z1 - S.chamber / 2 },
+		fight = { x, cy + 3, z1 - PocketLayout.yardDepth(Config) / 2 },
 		collapses = collapses,
 	}
 end
@@ -925,13 +931,121 @@ function PocketLayout.chamberPoint(
 	margin: number
 ): (number, number)
 	local c = Config.Story.opening.subway.chamber
+	local depth = PocketLayout.yardDepth(Config)
 	local half = c / 2 - margin
-	local cz = lane.z1 - c / 2
-	return math.clamp(x, lane.x - half, lane.x + half), math.clamp(z, cz - half, cz + half)
+	local cz = lane.z1 - depth / 2
+	local halfZ = depth / 2 - margin
+	return math.clamp(x, lane.x - half, lane.x + half), math.clamp(z, cz - halfZ, cz + halfZ)
 end
 
--- The prologue's subway (lore step 3): one tunnel a lane (walls, a ceiling, rails, lamps), each ending in a
--- square fight chamber. The falling slabs and rubble are drawn on the hero's device (PrologueFx).
+-- The rail yard at a lane's tunnel end (2026-12-18, nate's pick for the prologue's Skylance duel: open space that suits
+-- the duel camera). x: the lane's centre line, z1: the tunnel's end (the yard runs on along -z), in the layout's own
+-- studs. A deep cutting: retaining walls of plain concrete below and the Docks' brick warehouse backs above, open sky
+-- under a clear lid (tagged ceiling: never a floor, so the heights stay the yard's), the tunnel portal behind and a
+-- far wall with a second, bricked-up portal. Three tracks (rails, sleepers and ballast: looks over decor boxes,
+-- nothing to trip on), two parked carriages coupled on the west track and a box wagon and a flat wagon on the east
+-- (cover: a hero or a robot can stand on them, leap over them or be knocked into them), buffer stops, signals by the
+-- portal, catenary gantries every yard.mastEvery studs, a footbridge across the yard at yard.bridge studs (a second
+-- level for heroes), lineside cabinets and a signal cabin on the apron past the buffers. Looks (Config.RailYardArt,
+-- art/blender/railyard.py) dress the boxes once imported; Config.VehicleArt's tram dresses the carriages (already
+-- imported); before that the boxes wear the pocket kit (Shared.PocketDress, Config.PocketKit subway).
+local function yard(l: Layout, Config: any, x: number, z1: number)
+	local S = Config.Story.opening.subway
+	local Y = S.yard
+	local w, d, H = S.chamber, Y.depth, Y.wall
+	local zc = z1 - d / 2
+	local tw, th = S.width, S.height
+	local low = math.floor(H * 0.45)
+	-- the retaining walls: concrete to `low`, brick above (the pocket kit's textures), both sides and the far end
+	for k = -1, 1, 2 do
+		box(l, "building", x + k * (w / 2 + 1), low / 2, zc, 2, low, d + 2, "concrete")
+		box(l, "building", x + k * (w / 2 + 1), low + (H - low) / 2, zc, 2, H - low, d + 2, "brick")
+	end
+	box(l, "building", x, low / 2, z1 - d - 1, w + 4, low, 2, "concrete")
+	box(l, "building", x, low + (H - low) / 2, z1 - d - 1, w + 4, H - low, 2, "brick")
+	-- the tunnel portal: the wall either side of the tunnel and over it, up to the walls' top; its stone surround is a
+	-- look over three thin decor boxes round the opening (never one across it: unimported, that would hide the way in)
+	for k = -1, 1, 2 do
+		box(l, "building", x + k * (w + tw) / 4, H / 2, z1 + 1, (w - tw) / 2, H, 2, "concrete")
+	end
+	box(l, "building", x, th + (H - th) / 2, z1 + 1, tw + 2, H - th, 2, "concrete")
+	local portal = look(l, "RyPortal", x, 0, z1, 0)
+	for k = -1, 1, 2 do
+		box(l, "prop", x + k * (tw / 2 + 1.5), th / 2 + 1, z1 - 0.5, 3, th + 2, 1, "concrete", art(portal))
+	end
+	box(l, "prop", x, th + 2.5, z1 - 0.5, tw + 6, 5, 1, "concrete", art(portal))
+	-- the far end's bricked-up portal (the same stonework, filled with brick)
+	local far = look(l, "RyPortalSealed", x, 0, z1 - d, 180)
+	box(l, "prop", x, th / 2 + 2, z1 - d + 0.5, tw + 6, th + 4, 1, "brick", art(far))
+	-- open sky: a clear lid that keeps a leaping or flying hero in the yard
+	box(l, "building", x, H + 1, zc, w + 4, 2, d + 4, "glass", { tag = "ceiling" })
+	-- the yard floor (ballast between the tracks) and the tracks: each track's ballast, sleepers and rails a look
+	-- over `seg`-stud runs, all decor (nothing to snag a running hero or a knocked-back robot on)
+	box(l, "road", x, 0.1, zc, w, 0.2, d, "pkBallast")
+	-- (the tracks stop short of the far wall: an apron there holds the signal cabin)
+	local seg = Y.seg
+	local len = d - 2 - Y.apron
+	local n = math.floor(len / seg)
+	local run = n * seg
+	for _, tx in Y.tracks do
+		for i = 0, n - 1 do
+			local z = z1 - 2 - (len - run) / 2 - (i + 0.5) * seg
+			local t = look(l, "RyTrack", x + tx, 0, z, 0)
+			box(l, "prop", x + tx, 0.15, z, Y.gauge + 3, 0.3, seg - 0.2, "wood", art(t))
+			for k = -1, 1, 2 do
+				box(l, "prop", x + tx + k * Y.gauge / 2, 0.95, z, 0.6, 0.6, seg - 0.2, "steel", art(t))
+			end
+		end
+		local bz = z1 - 2 - (len + run) / 2 - 1.4
+		local b = look(l, "RyBuffer", x + tx, 0, bz, 0)
+		box(l, "prop", x + tx, 1.6, bz, Y.gauge + 2, 3.2, 2.4, "rust", { art = b })
+	end
+	-- two carriages coupled on the west track (the city's tram meshes, Config.VehicleArt Tram: 34 long) and a box
+	-- wagon and a flat wagon with its load on the east: solid cover a fighter can stand on or be knocked into
+	local west, east = Y.tracks[1], Y.tracks[#Y.tracks]
+	for _, z in { zc + 30, zc - 5 } do
+		local c =
+			look(l, "Tram", x + west, 0, z, 0, { TramBody = { 46, 104, 92 }, TramTails = { 250, 196, 64 } })
+		box(l, "building", x + west, 4.6, z, 8.6, 9.2, 33.8, "trainCar", { art = c })
+	end
+	local wag = look(l, "RyWagon", x + east, 0, zc + 24, 0)
+	box(l, "building", x + east, 4.9, zc + 24, 8.4, 9.8, 26, "cargo", { art = wag })
+	local flat = look(l, "RyFlatcar", x + east, 0, zc - 22, 0)
+	box(l, "building", x + east, 2.9, zc - 22, 8, 5.8, 22, "rust", { art = flat })
+	-- signals either side of the portal and a signal cabin in the far corner
+	for _, k in { -1, 1 } do
+		local sg = look(l, "RySignal", x + k * (w / 2 - 4), 0, z1 - 6, if k < 0 then 0 else 180)
+		box(l, "prop", x + k * (w / 2 - 4), 6.5, z1 - 6, 1.2, 13, 1.2, "steel", art(sg))
+	end
+	local cab = look(l, "RyCabin", x + w / 2 - 8, 0, z1 - d + 7, 180)
+	box(l, "building", x + w / 2 - 8, 4.5, z1 - d + 7, 12, 9, 10, "brick", { art = cab })
+	-- catenary: a gantry every mastEvery studs (masts at the walls, a girder over the tracks, the wires to the next)
+	for z = z1 - 10, z1 - d + 10, -Y.mastEvery do
+		local g = look(l, "RyGantry", x, 0, z, 0)
+		for _, k in { -1, 1 } do
+			box(l, "prop", x + k * (w / 2 - 1.6), 11, z, 1.2, 22, 1.2, "steel", art(g))
+		end
+		box(l, "prop", x, 21, z, w - 2, 1.2, Y.mastEvery, "steel", art(g))
+	end
+	-- lineside cabinets along both walls (low cover)
+	for i, k in { -1, 1, -1, 1 } do
+		local z = z1 - 24 - (i - 1) * 28
+		local cb = look(l, "RyCabinet", x + k * (w / 2 - 2.4), 0, z, if k < 0 then 90 else 270)
+		box(l, "prop", x + k * (w / 2 - 2.4), 2.1, z, 2.2, 4.2, 5, "steel", { art = cb })
+	end
+	-- the footbridge across the yard (a second level for heroes; tagged ceiling, so robots under it stay on the
+	-- ground and fliers under it stay under), its trusses and rails a look over decor boxes
+	local fb = look(l, "RyFootbridge", x, Y.bridge, zc - 2, 0)
+	box(l, "building", x, Y.bridge - 0.5, zc - 2, w, 1, 6, "steel", { art = fb, tag = "ceiling" })
+	for _, k in { -1, 1 } do
+		box(l, "prop", x, Y.bridge + 1.8, zc - 2 + k * 2.8, w, 3.6, 0.4, "steel", art(fb))
+	end
+	point(l, "yard" .. tostring(math.floor(x + 0.5)), x, 0.5, zc)
+end
+
+-- The prologue's subway (lore step 3): one tunnel a lane (walls, a ceiling, rails, lamps), each ending in the rail yard
+-- (2026-12-18; before that a square fight chamber). The falling slabs and rubble are drawn on the hero's device
+-- (PrologueFx).
 -- (its look: the pocket kit, Shared.PocketDress)
 function BUILD.subway(l: Layout, Config: any)
 	local S = Config.Story.opening.subway
@@ -954,16 +1068,20 @@ function BUILD.subway(l: Layout, Config: any)
 			box(l, "glow", x, h - 0.4, z, 3, 0.6, 3, "foundryGlow") -- a lamp every 40 studs
 		end
 		box(l, "building", x, h / 2, z0 + 1, w + 4, h, 2, "foundry") -- the end wall behind the steps
-		-- the fight chamber: wider than the tunnel, with a ceiling and a doorway from the tunnel
-		local c = S.chamber
-		local czm = z1 - c / 2
-		for k = -1, 1, 2 do
-			box(l, "building", x + k * (c / 2 + 1), h / 2, czm, 2, h, c, "foundry")
-			box(l, "building", x + k * (c + w) / 4, h / 2, z1 + 1, (c - w) / 2, h, 2, "foundry")
+		if S.yard then
+			yard(l, Config, x, z1)
+		else
+			-- the fight chamber: wider than the tunnel, with a ceiling and a doorway from the tunnel
+			local c = S.chamber
+			local czm = z1 - c / 2
+			for k = -1, 1, 2 do
+				box(l, "building", x + k * (c / 2 + 1), h / 2, czm, 2, h, c, "foundry")
+				box(l, "building", x + k * (c + w) / 4, h / 2, z1 + 1, (c - w) / 2, h, 2, "foundry")
+			end
+			box(l, "building", x, h / 2, z1 - c - 1, c + 4, h, 2, "foundry")
+			box(l, "building", x, h + 1, czm, c + 4, 2, c + 4, "foundry", { tag = "ceiling" })
+			box(l, "glow", x, h - 0.4, czm, 6, 0.6, 6, "foundryGlow")
 		end
-		box(l, "building", x, h / 2, z1 - c - 1, c + 4, h, 2, "foundry")
-		box(l, "building", x, h + 1, czm, c + 4, 2, c + 4, "foundry", { tag = "ceiling" })
-		box(l, "glow", x, h - 0.4, czm, 6, 0.6, 6, "foundryGlow")
 		add(l, "lanes", ln.start[1] - l.cx, 0.5, ln.start[3] - l.cz)
 	end
 end

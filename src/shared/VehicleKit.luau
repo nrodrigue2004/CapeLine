@@ -130,6 +130,17 @@ VehicleKit.LETTERS = {
 		h = 0.9,
 		len = 3.6,
 	},
+	-- the rail yard's box wagon (Config.RailYardArt, the prologue, 2026-12-18): its line's name beside the doors
+	RyWagon = {
+		text = "BRIGHTHARBOR RAIL",
+		ink = { 240, 226, 190 },
+		stroke = { 24, 30, 60 },
+		x = 4.16,
+		y = 7.9,
+		z = -7.6,
+		h = 1.0,
+		len = 7.6,
+	},
 } :: {
 	[string]: {
 		text: string,

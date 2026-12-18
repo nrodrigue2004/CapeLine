@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-18 hero duels (branch claude/project-thread-s88hue): every enemy hero on a player-like duel brain (Config.Duel) that breaks buildings and stays safe on wreckage; 35 rivals (Config.Rivals) about once per 20 minutes of free play, the Duel Board at the Hall; capture mode (Studio); the prologue's fight moved to an open-air rail yard (art/blender/railyard.py, previews in capeline/previews; import 4409) with Skylance on the duel brain; the robots' squad brain (Config.Enemies.brain). Studio 4400-4413.
 - 2026-12-18 playtest-gaps125 (gaps124 work, complete): the QTE prompt back as it was; the prologue's jumps land on the real roofs and arc over buildings (nate 19:55Z); the full audit (campaign, side quests, weapons, systems: notes/Audit Report.md; UI and menus at 5 sizes: notes/UI Audit.md) with fixes; AUTO-TEST ALL and LIVE CHECK; prompts after the first boss win. The first minute faster in the same order (nate's pick 1): a 20 s film, a ready-made hero on PLAY, a 12 s ceremony. Studio 4229-4237.
 - 2026-12-18 playtest-gaps123: prologue polish pass 1: the comic QTE plate, black cover on the prologue's jumps, cutscene moves that land (ease out) or drift through cuts. Studio 4223-4228.
 - 2026-12-18 playtest-gaps122: locked side quests name their mission; 10 chains open after the prologue (5-6 a hero); the duel lock lets go on a camera swipe or running off, and a camera robustness pass. Studio 4216-4222.

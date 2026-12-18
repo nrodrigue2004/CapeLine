@@ -62,9 +62,12 @@ return function(T: any)
 	local lane = PocketLayout.lane(Config, 1)
 	-- inside lane 1's fight chamber (its inner faces: walls are 2 thick, centred c/2 + 1 out)
 	local half = S.chamber / 2
-	local czm = lane.z1 - half
+	-- (2026-12-18) the chamber is the rail yard now: as deep as the yard, open to the sky under its clear lid; czm a
+	-- spot in its open middle (off the footbridge)
+	local DEPTH = PocketLayout.yardDepth(Config)
+	local czm = lane.z1 - DEPTH / 2 + 20
 	local function inChamber(x: number, z: number): boolean
-		return math.abs(x - lane.x) <= half and z <= lane.z1 + 0.5 and z >= lane.z1 - S.chamber
+		return math.abs(x - lane.x) <= half and z <= lane.z1 + 0.5 and z >= lane.z1 - DEPTH
 	end
 	-- inside the lane's tunnel or its chamber (the only open floor a robot down there may reach)
 	local function inLane(x: number, z: number): boolean
@@ -81,7 +84,7 @@ return function(T: any)
 			"its side wall is a full-height wall"
 		)
 		check(
-			PocketLayout.heightAt(subway, lane.x, lane.z1 - S.chamber - 1) >= floorY + S.height - 0.5,
+			PocketLayout.heightAt(subway, lane.x, lane.z1 - DEPTH - 1) >= floorY + S.height - 0.5,
 			"its back wall too"
 		)
 		check(
@@ -90,7 +93,27 @@ return function(T: any)
 			"the tunnel's walls too"
 		)
 		local c = PocketLayout.ceilingAt(subway, lane.x, czm, floorY + 3)
-		check(c ~= nil and math.abs((c :: number) - (floorY + S.height)) < 0.01, "the chamber's ceiling")
+		local lid = if S.yard then S.yard.wall else S.height
+		check(
+			c ~= nil and math.abs((c :: number) - (floorY + lid)) < 0.01,
+			"the chamber's ceiling (the yard's lid)"
+		)
+		if S.yard then
+			local bz = lane.z1 - DEPTH / 2 - 2
+			local under = PocketLayout.ceilingAt(subway, lane.x, bz, floorY + 3)
+			check(
+				under ~= nil and math.abs((under :: number) - (floorY + S.yard.bridge - 1)) < 0.01,
+				"a flyer under the footbridge stays under it"
+			)
+			check(
+				PocketLayout.heightAt(subway, lane.x, bz) <= floorY + 1,
+				"and the ground under it is the floor"
+			)
+			check(
+				PocketLayout.heightAt(subway, lane.x + half + 1, czm) >= floorY + S.yard.wall - 0.5,
+				"the yard's side walls stand to the lid"
+			)
+		end
 		check(
 			PocketLayout.ceilingAt(subway, lane.x, (lane.z0 + lane.z1) / 2, floorY + 3) ~= nil,
 			"the tunnel's ceiling"
@@ -135,11 +158,7 @@ return function(T: any)
 					vx, vz = -dx / d * 10, -dz / d * 10
 				end
 				local nx, nz = hero.x + vx / 60, hero.z + vz / 60
-				if
-					inChamber(nx, nz)
-					and math.abs(nx - lane.x) <= half - 2
-					and nz >= lane.z1 - S.chamber + 2
-				then
+				if inChamber(nx, nz) and math.abs(nx - lane.x) <= half - 2 and nz >= lane.z1 - DEPTH + 2 then
 					hero.x, hero.z = nx, nz
 				end
 				EnemySim.step(sim, t, { hero })
@@ -154,7 +173,7 @@ return function(T: any)
 				end
 				if not inLane(e.x, e.z) then
 					left += 1
-					worstOut = math.max(worstOut, math.abs(e.x - lane.x) - half, (lane.z1 - S.chamber) - e.z)
+					worstOut = math.max(worstOut, math.abs(e.x - lane.x) - half, (lane.z1 - DEPTH) - e.z)
 				end
 			end
 			check(
@@ -177,6 +196,68 @@ return function(T: any)
 			)
 		end
 	)
+
+	-- (2026-12-18) the yard fight as the game plays it: Skylance on the duel brain (OpeningService: Story.opening.fight
+	-- duel), held in the yard's room; it fights, never leaves, never ends up inside a carriage or a wall, never sticks
+	test("Walls: the rail yard duel: Skylance fights like a player and stays in the yard", function()
+		local sim = pocketSim(subway)
+		local OpeningPlan = require("../src/shared/OpeningPlan")
+		local F = Config.Story.opening.fight
+		local fx, fy, fz = lane.fight[1], lane.fight[2], lane.fight[3]
+		local e = EnemySim.spawn(sim, F.fake, fx, fy, fz - 14, 1) :: any
+		check(e ~= nil, "Skylance spawns")
+		if not e then
+			return
+		end
+		e.bounds = OpeningPlan.chamber(Config, lane)
+		check(EnemySim.makeDuelist(sim, e.id, { tierLevel = 1 }), "on the duel brain")
+		local hero =
+			{ id = 1, x = fx, y = lane.floorY + 3, z = lane.z1 - 6, alive = true, lx = 0, lz = -1, hp = 1 }
+		local acts, out, inside, stuckFor, worstStuck = 0, 0, 0, 0, 0
+		local lastX, lastZ = e.x, e.z
+		for step = 1, 60 * 90 do
+			local t = step / 60
+			local dx, dz = e.x - hero.x, e.z - hero.z
+			local d = math.max(1, math.sqrt(dx * dx + dz * dz))
+			local phase = math.floor(t / 8) % 3
+			local vx, vz = dx / d * 14, dz / d * 14
+			if phase == 1 then
+				vx, vz = -dz / d * 14, dx / d * 14
+			elseif phase == 2 then
+				vx, vz = -dx / d * 9, -dz / d * 9
+			end
+			local nx, nz = hero.x + vx / 60, hero.z + vz / 60
+			if inChamber(nx, nz) and math.abs(nx - lane.x) <= half - 2 and nz >= lane.z1 - DEPTH + 2 then
+				if PocketLayout.heightAt(subway, nx, nz) <= lane.floorY + 1 then
+					hero.x, hero.z = nx, nz
+				end
+			end
+			EnemySim.step(sim, t, { hero })
+			for _, ev in EnemySim.drainEvents(sim) do
+				if ev.k == "duel" or ev.k == "shot" or ev.k == "aim" then
+					acts += 1
+				end
+			end
+			if not inLane(e.x, e.z) then
+				out += 1
+			end
+			-- feet never inside a solid box: at or above the top under it
+			local top = PocketLayout.heightAt(subway, e.x, e.z)
+			if e.y - EnemySim.halfHeight(e.cfg) < top - 1 then
+				inside += 1
+			end
+			if step % 60 == 0 then
+				local moved = math.sqrt((e.x - lastX) ^ 2 + (e.z - lastZ) ^ 2)
+				stuckFor = if moved < 0.5 then stuckFor + 1 else 0
+				worstStuck = math.max(worstStuck, stuckFor)
+				lastX, lastZ = e.x, e.z
+			end
+		end
+		check(out == 0, string.format("it never leaves the yard (%d ticks out)", out))
+		check(inside <= 6, string.format("never inside a carriage or a wall (%d ticks)", inside))
+		check(acts >= 30, string.format("it fights: casts, shots and moves (%d)", acts))
+		check(worstStuck <= 4, string.format("it never stands still for long (%d s)", worstStuck))
+	end)
 
 	test("Walls: the subway swarm: Crane Troopers fly under the ceiling and inside the walls", function()
 		local sim = pocketSim(subway)
@@ -222,7 +303,9 @@ return function(T: any)
 					else
 						escaped += 1
 					end
-					if inside and d.y > lane.floorY + S.height - 1 then
+					-- (the yard: under its lid; the tunnel: under its roof)
+					local roof = lane.floorY + (if S.yard and d.z < lane.z1 then S.yard.wall else S.height)
+					if inside and d.y > roof - 1 then
 						overCeiling += 1
 					end
 				end

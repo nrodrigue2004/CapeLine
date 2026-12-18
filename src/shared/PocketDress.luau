@@ -569,6 +569,68 @@ function DRESS.bridge(d: D)
 	sign(d, "gate", 0, 106, 90, 54, 7, 180)
 end
 
+-- The rail yard at a lane's tunnel end (2026-12-18; Shared.PocketLayout's yard): the yard's name over the portal,
+-- wall floodlights down both sides (their lights the yard's key light), and at medium and high buttresses down the
+-- concrete and kit clutter by the walls: barrels, crates and pallets, bollards by the buffer stops, a dock light. The
+-- walls' caps (a string course where the concrete meets the brick) come from the generic pass; six lanes share
+-- the subway's budget, so tier 1 stays small
+local function yardDress(d: D, S: any, x: number, z1: number)
+	local Y = S.yard
+	local w, dep = S.chamber, Y.depth
+	local low = math.floor(Y.wall * 0.45)
+	for _, k in { -1, 1 } do
+		-- buttresses (pilasters) down the concrete, every 24 studs
+		for z = z1 - 16, z1 - dep + 8, -24 do
+			put(
+				d,
+				3,
+				"prop",
+				x + k * (w / 2 - 0.4),
+				low / 2,
+				z,
+				1.6,
+				low,
+				3,
+				"pkYardWall",
+				{ kit = "Concrete" }
+			)
+		end
+		-- a cable trough along the wall's foot (medium and high)
+		put(
+			d,
+			2,
+			"prop",
+			x + k * (w / 2 - 0.9),
+			0.6,
+			z1 - dep / 2,
+			1.6,
+			1.2,
+			dep - 4,
+			"pkYardWall",
+			{ kit = "Concrete" }
+		)
+		-- wall floodlights: the lamp (and its light) every device, the bracket at medium and high
+		for z = z1 - 24, z1 - dep + 16, -48 do
+			put(d, 2, "prop", x + k * (w / 2 - 1), 17, z, 2, 0.6, 0.6, "pkSteelDark", { mat = "Metal" })
+			put(d, 1, "glow", x + k * (w / 2 - 2.2), 16.6, z, 1.4, 0.9, 1.4, "workLamp")
+			light(d, 1, x + k * (w / 2 - 4), 15, z, "workLamp", true)
+		end
+	end
+	sign(d, "yard", x, S.height + 9, z1 - 0.4, 30, 4, 0)
+	-- clutter along the walls, kept to the wall-side strip so the tracks and the fight stay clear
+	for i, k in { 1, -1, 1, -1 } do
+		local z = z1 - 40 - (i - 1) * 24
+		prop(d, 3, if i % 2 == 0 then "Barrel" else "Crate", x + k * (w / 2 - 3), 0, z, 15 * i)
+		prop(d, 3, "Pallet", x + k * (w / 2 - 3.2), 0, z - 4, 90)
+	end
+	for i = 1, #Y.tracks - 1 do -- (not the east track's: the cabin stands there)
+		for _, k in { -1, 1 } do
+			prop(d, 3, "Bollard", x + Y.tracks[i] + k * (Y.gauge / 2 + 2), 0, z1 - dep + 8, 0)
+		end
+	end
+	prop(d, 2, "DockLight", x - w / 2 + 4, 0, z1 - dep + 6, 45)
+end
+
 function DRESS.subway(d: D, Config: any)
 	local S = Config.Story.opening.subway
 	local p = Config.Story.pockets.size
@@ -586,6 +648,9 @@ function DRESS.subway(d: D, Config: any)
 		-- sleepers under the rails
 		for z = z0 - 6, z1 + 6, -12 do
 			put(d, 3, "prop", x, 0.25, z, 9, 0.3, 1.4, "wood", { kit = "Planks", tint = "pkDojoDark" })
+		end
+		if S.yard then
+			yardDress(d, S, x, z1)
 		end
 	end
 end

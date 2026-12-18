@@ -869,9 +869,30 @@ function DuelSim.think(
 	if not canMove then
 		face(e, h)
 	end
+	-- how long it has stood on one spot (a player never plants for long: between combos it steps round its foe)
+	local mv = dist2(e.x, e.z, du.px or e.x, du.pz or e.z)
+	du.px, du.pz = e.x, e.z
+	if mv >= 0.05 or not du.stillSince then
+		du.stillSince = now
+	end
+	du.still = now - du.stillSince
 	local v = view(sim, e, h, heroes, canMove)
 	local action, m = DuelBrain.decide(C, du.st, v)
 	local st = du.st
+	local R = D.reposition
+	if R and canMove then
+		if (du.reposUntil or 0) > now and (action == "combo" or action == "hold" or action == "keep") then
+			action = "strafe"
+		elseif (du.still or 0) > R.after and (action == "combo" or action == "hold" or action == "keep") then
+			-- planted too long: a step round its foe first (the other way now and then), then back to it
+			du.reposUntil = now + R.step
+			du.stillSince = now
+			if DuelBrain.rand(st) < 0.5 then
+				st.orbit = -st.orbit
+			end
+			action = "strafe"
+		end
+	end
 	if action == "keep" then
 		if canMove then
 			moveMode(sim, e, h, speed, dt)

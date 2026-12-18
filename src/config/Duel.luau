@@ -190,6 +190,9 @@ return {
 	},
 	block = { hold = 0.7, cut = 0.65, front = 170, counterFor = 0.9 },
 	dodge = { dist = 10 },
+	-- a fighter planted on one spot over `after` s (back-to-back combos, holding its spacing) steps round its foe
+	-- for `step` s before its next combo, the way a player keeps moving
+	reposition = { after = 1.6, step = 0.6 },
 	dash = { dist = 16, back = 12 },
 	-- the super's meter: a share for each point of damage dealt or taken as a share of its own max health, and
 	-- the floor: it never fires its first super before this many seconds into the fight

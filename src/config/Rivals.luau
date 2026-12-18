@@ -197,6 +197,7 @@ return {
 				hair = 16,
 				colors = { 16, 41, 27 },
 				pieces = {
+					aura = "Ember Aura",
 					suit = "Plated Suit",
 					hands = "Armored Gauntlets",
 					feet = "Armored Boots",
@@ -319,6 +320,7 @@ return {
 				hair = 39,
 				colors = { 29, 27, 45 },
 				pieces = {
+					aura = "Void Aura",
 					suit = "Ranger Harness",
 					back = "Duster Coat",
 					hands = "Fingerless Gloves",
@@ -359,6 +361,7 @@ return {
 				hair = 15,
 				colors = { 39, 28, 8 },
 				pieces = {
+					aura = "Thunder Aura",
 					suit = "Lab Coat",
 					hands = "Tech Gloves",
 					feet = "Combat Boots",
@@ -440,6 +443,7 @@ return {
 				hair = 22,
 				colors = { 21, 2, 20 },
 				pieces = {
+					aura = "Rage Aura",
 					suit = "Plated Suit",
 					head = "Full Helm",
 					hands = "Armored Gauntlets",
@@ -481,6 +485,7 @@ return {
 				hair = 16,
 				colors = { 39, 40, 28 },
 				pieces = {
+					aura = "Rage Aura",
 					suit = "Rib Frame",
 					back = "Tattered Cape",
 					hands = "Talon Gloves",
@@ -648,6 +653,7 @@ return {
 				hair = 18,
 				colors = { 38, 28, 22 },
 				pieces = {
+					aura = "Void Aura",
 					suit = "Officer Coat",
 					hands = "Gloves",
 					feet = "Loafers",
@@ -730,6 +736,7 @@ return {
 				hair = 16,
 				colors = { 27, 20, 3 },
 				pieces = {
+					aura = "Static Aura",
 					suit = "Exo Frame",
 					head = "Welding Mask",
 					hands = "Work Gloves",
@@ -896,6 +903,7 @@ return {
 				hair = 22,
 				colors = { 10, 19, 4 },
 				pieces = {
+					aura = "Thunder Aura",
 					suit = "Plate Tabard",
 					back = "Classic Cape",
 					hands = "Boxing Gloves",
@@ -937,6 +945,7 @@ return {
 				hair = 22,
 				colors = { 18, 3, 22 },
 				pieces = {
+					aura = "Spirit Flame",
 					suit = "Dojo Gi",
 					hands = "Fighter Wraps",
 					feet = "Sandals",
@@ -1112,9 +1121,9 @@ return {
 				mats = {},
 			},
 		},
-		RangerQuill = {
+		RangerFletch = {
 			side = "hero",
-			name = "Ranger Quill",
+			name = "Ranger Fletch",
 			title = "The Long Watch",
 			archetype = "Rogue",
 			path = "Gunslinger",
@@ -1138,6 +1147,7 @@ return {
 				hair = 16,
 				colors = { 30, 17, 29 },
 				pieces = {
+					trail = "Streak Trail",
 					suit = "Fatigues",
 					back = "Field Coat",
 					hands = "Fingerless Gloves",
@@ -1221,6 +1231,7 @@ return {
 				hair = 16,
 				colors = { 12, 4, 21 },
 				pieces = {
+					aura = "Petal Aura",
 					suit = "Split Tone",
 					back = "Short Cape",
 					hands = "Gloves",
@@ -1465,6 +1476,7 @@ return {
 				hair = 22,
 				colors = { 19, 10, 18 },
 				pieces = {
+					aura = "Spirit Flame",
 					suit = "Plate Tabard",
 					head = "Crest Helm",
 					hands = "Armored Gauntlets",
@@ -1507,7 +1519,7 @@ return {
 		"Thornward",
 		"Arcline",
 		"Steelsong",
-		"RangerQuill",
+		"RangerFletch",
 		"TinkerNova",
 		"Mountainbreaker",
 		"Shiftwell",

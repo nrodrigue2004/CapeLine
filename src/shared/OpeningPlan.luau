@@ -224,12 +224,16 @@ function OpeningPlan.chamber(Config: any, lane: Lane, pad: number?): { number }
 	local S = Config.Story.opening.subway
 	local p = pad or 3
 	local half = S.chamber / 2 - p
+	-- (2026-12-18) the rail yard: as deep as the yard, and open to the sky, so a flyer may climb to `fly` studs
+	-- (the footbridge, tagged a ceiling, still keeps one under it there)
+	local Y = S.yard
+	local depth = if Y then Y.depth else S.chamber
 	return {
 		lane.x - half,
 		lane.x + half,
-		lane.z1 - S.chamber + p,
+		lane.z1 - depth + p,
 		lane.z1 - p,
-		lane.floorY + math.min(S.height - 6, 10),
+		lane.floorY + (if Y then Y.fly or 24 else math.min(S.height - 6, 10)),
 	}
 end
 
