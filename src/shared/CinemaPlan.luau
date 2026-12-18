@@ -30,7 +30,7 @@ export type Shot = {
 	yaw0: number?,
 	yaw1: number?,
 	lift: number?,
-	ease: string?, -- "smooth" (default) or "linear"
+	ease: string?, -- "smooth" (default), "linear", or (gaps123) "out": quick at first, settling (a reveal that lands)
 }
 
 CinemaPlan.KINDS = { cut = true, dolly = true, orbit = true, look = true }
@@ -38,6 +38,11 @@ CinemaPlan.KINDS = { cut = true, dolly = true, orbit = true, look = true }
 local function ease(x: number, how: string?): number
 	if how == "linear" then
 		return x
+	elseif how == "out" then
+		-- gaps123 (nate 2026-12-18: the prologue's cutscenes look "unpolished"): a move that lands, never one that
+		-- creeps up from a standstill at every cut
+		local y = 1 - x
+		return 1 - y * y * y
 	end
 	return x * x * (3 - 2 * x)
 end

@@ -3080,6 +3080,11 @@ return {
 		-- (prologue-cine, 2026-11-20: the suit is a HOLD prompt now, so it moved to the stuck timers: the device
 		-- says when the suit has snapped on, OpeningAct 7)
 		beats = { ceremony = 22, scan = 7.5, rescue = 13, title = 10 },
+		-- gaps123 (nate 2026-12-18: the prologue "looks unifinished and unpolished"): when the hero is moved more than
+		-- `jump` studs in one frame while the prologue runs (its place changes: the roofs, the subway, the title), that
+		-- frame is black, held `hold` s, then fades back in over `fade` s (Ui.StoryHud), so no cut pops or shows the
+		-- world streaming in
+		cover = { jump = 60, hold = 0.12, fade = 0.35 },
 		-- (nate's playtest 2026-11-21) the title beat's rise up Crane Tower (Fx.PrologueFx): from fromD studs out
 		-- and fromY up, looking at lookFrom of the deck's height, to toD out and toY over the top deck, looking
 		-- lookUp over it at the relay; turned in `turn`-degree steps until no building is in the way

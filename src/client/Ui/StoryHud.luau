@@ -60,6 +60,12 @@ local player = Players.LocalPlayer
 
 local gui: ScreenGui
 local fade: Frame
+-- gaps123 (nate 2026-12-18: the prologue "looks unifinished and unpolished"): the prologue moves the hero between its
+-- places in one step (the ceremony, the roofs, the subway, back up for the title). The frame that shows the jump is
+-- black, then it fades back in, so a cut never pops or shows the world streaming in (Config.Story.opening.cover).
+local cover: Frame
+local coverPos: Vector3? = nil
+local coverId = 0
 local choiceCard: Frame
 local tracker: Frame
 local trackTitle: TextLabel
@@ -1035,10 +1041,45 @@ local function keyOf(action: string): string
 	return if k then string.upper(k) else string.upper(action)
 end
 
+local function coverJump()
+	local C = Config.Story.opening.cover
+	coverId += 1
+	local id = coverId
+	cover.BackgroundTransparency = 0
+	cover.Visible = true
+	task.delay(C.hold, function()
+		if coverId ~= id then
+			return
+		end
+		local tw = TweenService:Create(
+			cover,
+			TweenInfo.new(C.fade, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ BackgroundTransparency = 1 }
+		)
+		tw.Completed:Connect(function()
+			if coverId == id then
+				cover.Visible = false
+			end
+		end)
+		tw:Play()
+	end)
+end
+StoryHud._coverJump = coverJump
+
 local function frame()
 	local now = os.clock()
 	local o = StoryClient.opening
 	local step = StoryClient.openingStep()
+	do
+		-- (gaps123) the prologue's jumps between its places: black on the frame of the jump, then a quick fade in
+		local char = player.Character
+		local r = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local p = r and r.Position
+		if step and p and coverPos and (p - coverPos).Magnitude > Config.Story.opening.cover.jump then
+			coverJump()
+		end
+		coverPos = p
+	end
 	-- the beat's plain instruction stays on screen until the beat is done (never on the camera beats)
 	local hint = step
 		and not OpeningPlan.CUT[step]
@@ -1254,6 +1295,21 @@ function StoryHud.init()
 		ZIndex = 40,
 	})
 	fade.Parent = gui
+	-- (gaps123) the prologue's jump cover: edge to edge (under no safe inset), over the letterbox and the HUD
+	local edge = Kit.screen("PrologueCover", 60)
+	edge.ScreenInsets = Enum.ScreenInsets.None
+	edge.IgnoreGuiInset = true
+	cover = Kit.frame({
+		Name = "Cover",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 1,
+		round = false,
+		ink = false,
+		Visible = false,
+		ZIndex = 50,
+	})
+	cover.Parent = edge
 	choiceCard = Kit.frame({
 		Name = "Choice",
 		AnchorPoint = Vector2.new(0.5, 1),

@@ -24157,8 +24157,12 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 (require :: any)("./polish_pass46_test")({ test = test, check = check, Config = Config });
 -- the forty-seventh polish pass (2026-11-27): a runtime correctness review of passes 31 to 45 (rescue prompts already on
 -- a device, the promised near boss skipping a far boss's turn once, a Downed swimmer acting); ONLY="Polish pass 47"
-(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config }); -- gaps122 (2026-12-18): side quests name the mission they wait for, a handful open after the prologue, and the duel -- camera's robustness pass; ONLY="Gaps122"
-(require :: any)("./gaps122_test")({ test = test, check = check, Config = Config })
+(require :: any)("./polish_pass47_test")({ test = test, check = check, Config = Config });
+-- gaps122 (2026-12-18): side quests name the mission they wait for, a handful open after the prologue, and the duel
+-- camera's robustness pass; ONLY="Gaps122"
+(require :: any)("./gaps122_test")({ test = test, check = check, Config = Config });
+-- gaps123 (2026-12-18): the prologue polish (the QTE plate, the jump cover, cutscene moves that land); ONLY="Gaps123"
+(require :: any)("./gaps123_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -618,7 +618,9 @@ end
 
 -- (lore step 7) each shot is a CinemaPlan dolly: the camera from a's spot to b's, its look from a's
 -- point to b's (the same shots as before, now played by CinemaClient)
-type Shot = { t0: number, t1: number, a: { Vector3 }, b: { Vector3 } }
+-- ease (gaps123): how the move runs (CinemaPlan.ease): "out" lands on its subject, "linear" keeps drifting through
+-- the cut so the next shot picks up a moving camera; nil is the old smooth start and stop
+type Shot = { t0: number, t1: number, a: { Vector3 }, b: { Vector3 }, ease: string? }
 
 local function look(from: Vector3, at: Vector3): { Vector3 }
 	return { from, at }
@@ -635,6 +637,7 @@ local function toPlan(list: { Shot }): { CinemaPlan.Shot }
 			kind = "dolly",
 			t0 = s.t0,
 			t1 = s.t1,
+			ease = s.ease,
 			from = P(s.a[1]),
 			at = P(s.a[2]),
 			to = P(s.b[1]),
@@ -713,12 +716,14 @@ local function shots(step: string, o: { [string]: any }): { Shot }
 				t1 = B * 0.25,
 				a = look(start + face * 26 + up * 22, stage + up * 4),
 				b = look(start + face * 14 + up * 12, stage + up * 5),
+				ease = "out", -- the crane down over the crowd lands on the stage
 			})
 			table.insert(list, {
 				t0 = B * 0.25,
 				t1 = B * 0.42,
 				a = look(crane + face * 16 + up * 5 + side * 4, crane + up * 4.5),
 				b = look(crane + face * 10 + up * 4.5 + side * 2, crane + up * 4.5),
+				ease = "linear", -- a steady push on Crane while he talks
 			})
 			local f1, f3 = v3(o.fakes[1]) :: Vector3, v3(o.fakes[3]) :: Vector3
 			table.insert(list, {
@@ -726,12 +731,14 @@ local function shots(step: string, o: { [string]: any }): { Shot }
 				t1 = B * 0.72,
 				a = look(f1 + face * 14 + up * 5, f1 + up * 5),
 				b = look(f3 + face * 14 + up * 5, f3 + up * 5),
+				ease = "linear", -- a steady track along the three fakes
 			})
 			table.insert(list, {
 				t0 = B * 0.72,
 				t1 = B,
 				a = look(stage + face * 6 + up * 8, start + up * 3),
 				b = look(crane + face * 4 + up * 6, start + up * 3),
+				ease = "out",
 			})
 		else
 			local S = O.beats.scan
@@ -740,12 +747,14 @@ local function shots(step: string, o: { [string]: any }): { Shot }
 				t1 = S * 0.45,
 				a = look(start + side * 30 + face * 6 + up * 10, start - side * 10),
 				b = look(start + side * 22 + face * 4 + up * 8, start),
+				ease = "linear", -- the scanner's sweep across the crowd
 			})
 			table.insert(list, {
 				t0 = S * 0.45,
 				t1 = S,
 				a = look(start - face * 9 + up * 4, start + up * 3),
 				b = look(start - face * 5 + up * 3.4, start + up * 3),
+				ease = "out", -- it finds you: the push lands on your face
 			})
 		end
 	elseif step == "rescue" and r then
@@ -757,6 +766,7 @@ local function shots(step: string, o: { [string]: any }): { Shot }
 			t1 = O.beats.rescue,
 			a = look(p + side * 16 + up * 1.5, p + up * 6),
 			b = look(p + side * 11 + up * 2.5, p + up * 4),
+			ease = "out",
 		})
 	elseif step == "title" then
 		-- (nate's playtest 2026-11-21: "the zooming into the building after the prologue with capeline title is
