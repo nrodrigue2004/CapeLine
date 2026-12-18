@@ -54,6 +54,8 @@ local StealthRules = if script
 local TimeRules = if script then require(script.Parent.TimeRules) else (require :: any)("./TimeRules")
 local DarkRules = if script then require(script.Parent.DarkRules) else (require :: any)("./DarkRules")
 local HitFeel = if script then require(script.Parent.HitFeel) else (require :: any)("./HitFeel")
+-- the smart hero-fighter brain for enemy heroes (2026-12-18; Config.Duel): a robot with e.duel fights through it
+local DuelSim = if script then require(script.Parent.DuelSim) else (require :: any)("./DuelSim")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -95,6 +97,10 @@ export type Hero = {
 	vis: number?,
 	cloak: boolean?,
 	lure: number?,
+	-- what the duel brain reads (HeroService.simHeroes): when it last attacked, whether it is blocking, its health share
+	atk: number?,
+	blk: boolean?,
+	hp: number?,
 }
 
 export type Enemy = {
@@ -228,6 +234,9 @@ export type Enemy = {
 	alertAt: number, -- when it was last alerted (a called robot gets a moment to pick its hero)
 	susAt: number?, -- (polish pass 35) when its "?" came up from unaware (sight then needs awareness.grace s to alert)
 	boss: boolean?, -- a mission's boss robot (MissionService): never a stealth takedown
+	-- an enemy hero on the duel brain (Shared.DuelSim, Config.Duel) and its damage over its robot's
+	duel: any?,
+	duelPower: number?,
 }
 
 -- A robot flying from a hit: along (dx, dz) for `total` studs at `speed`, `lift` high at the middle, from the
@@ -850,6 +859,14 @@ function EnemySim.damage(
 			flag = EnemySim.BROKE
 		end
 	end
+	if flag == EnemySim.HIT and e.duel and dealt > 0 and dealt ~= math.huge then
+		-- an enemy hero's guard (Config.Duel.block): a front hit loses its cut and opens its counter
+		local mult, blocked = DuelSim.guard(sim, e, fromX, fromZ)
+		if blocked then
+			dealt *= mult
+			flag = EnemySim.BLOCKED
+		end
+	end
 	if flag == EnemySim.HIT and fromX and fromZ and dealt > 0 and dealt ~= math.huge then
 		local bearer = coverFor(sim, e, fromX, fromZ)
 		if bearer then
@@ -865,6 +882,9 @@ function EnemySim.damage(
 		dealt = e.maxHealth / e.hitLife -- a story robot that takes a set number of hits
 	end
 	e.health -= dealt
+	if e.duel then
+		DuelSim.hurt(sim, e, dealt)
+	end
 	if dealt > 0 then
 		e.hurtAt = sim.now
 		-- (polish pass 2026-11-23, nate: "robots not reacting to damage") a real hit makes a plain robot flinch: it
@@ -3973,6 +3993,10 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	elseif e.waitHero and waitTurn(sim, e, e.waitHero, speed, canMove, dt) then
 		return
 	end
+	-- an enemy hero on the duel brain (Config.Duel): it fights like a player locked on with the duel camera
+	if e.duel and DuelSim.think(sim, e, target, heroes, speed, canMove, dt) then
+		return
+	end
 	if e.cfg.travel and twinTravel(sim, e, target, canMove) then
 		return
 	end
@@ -4335,6 +4359,9 @@ function EnemySim.step(sim: Sim, now: number, heroes: { Hero }, maxTicks: number
 				think(sim, e, seen, edt)
 				separate(sim, e)
 				keepMedium(sim, e, px, py, pz, wasWet)
+				if e.duel then
+					DuelSim.safe(sim, e, edt) -- never inside the wreckage, never standing on air (Config.Duel.safe)
+				end
 				EnemySim.keepIn(e)
 			end
 			updateFlags(sim, e)
@@ -4702,6 +4729,47 @@ function EnemySim.drainEvents(sim: Sim): { any }
 	local ev = sim.events
 	sim.events = {}
 	return ev
+end
+
+-- The duel brain (Shared.DuelSim) moves and hits through the same helpers every brain here uses
+DuelSim.bind({
+	walk = walk,
+	moveToward = moveToward,
+	melee = melee,
+	shoot = shoot,
+	groundClear = groundClear,
+	clearStep = clearStep,
+	flyClear = flyClear,
+	flyBounds = flyBounds,
+	halfHeight = halfHeight,
+	bodyRadius = bodyRadius,
+	lineClear = lineClear,
+	airborne = airborne,
+	twinTravel = twinTravel,
+	damage = function(sim: Sim, id: number, amount: number, attacker: number?, fx: number?, fz: number?)
+		return EnemySim.damage(sim, id, amount, attacker, fx, fz)
+	end,
+})
+
+-- Turn the duel brain on for robot id (opts: its power path, personality "balanced", "aggressive", ..., mobility pick).
+-- False for an unknown robot.
+function EnemySim.makeDuelist(sim: Sim, id: number, opts: any?): boolean
+	local e = sim.byId[id]
+	if not e or not e.alive then
+		return false
+	end
+	DuelSim.attach(sim, e, opts)
+	return true
+end
+
+-- Two robots on each other (the capture scenes): each fights the other like a hero
+function EnemySim.spar(sim: Sim, a: number, b: number): boolean
+	local ea, eb = sim.byId[a], sim.byId[b]
+	if not ea or not eb or not ea.alive or not eb.alive then
+		return false
+	end
+	DuelSim.spar(sim, ea, eb)
+	return true
 end
 
 return EnemySim

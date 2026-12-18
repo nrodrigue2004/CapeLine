@@ -143,6 +143,8 @@ local NAMES = {
 	"Sidekick", -- H4: sidekicking, missions only
 	"TaskForce", -- H4: task forces
 	"Nemesis", -- H5: your nemesis
+	"Duel", -- the smart hero-fighter brain for enemy heroes (2026-12-18; Shared.DuelBrain, Shared.DuelSim)
+	"Rivals", -- the rival heroes and villains who challenge you in the city (2026-12-18; RivalService)
 	"Mentors", -- H6: mentors
 	"Badges", -- H7: badges, titles and accolades
 	"Collect", -- H7: collections
