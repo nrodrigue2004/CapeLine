@@ -37,7 +37,7 @@ North star: as many players as possible, and money from good games. **Retention 
 1. Friends bug week: 5-10 friends, private, one bug form.
 2. Quiet public launch: no ads, a week of FunnelKit and Creator Analytics (Capeline's Soft Launch Plan says 2 weeks).
 3. Gate before ads: organic Day-1 return 15%+, no crash in the opening, the Studio list passes on a low-end phone.
-4. Creators: Rscout (rscout.ai, influencer finder, $19+/month, launch month only) two weeks either side of the ad push. Reach small and mid creators (10k-100k) in each genre with early access, a creator code and a creator badge. Pay only a proven few.
+4. Creators: reach small and mid creators (10k-100k) in each genre, with early access, a creator code and a creator badge. Pay only a proven few. **nate dropped Rscout (2026-12-18): don't use it, and skip the Rscout lines in the playbook, the audit and the ads playbook.**
 5. Paid ads (nate's five-step rule, `handoff/reach/Paid Ads Playbook.md`): Ads Manager, objective Plays, All Players, no targeting at first. Split a daily budget over 5-7 days (10,000 Robux is about 1,400-2,000 a day). Test 2-3 thumbnails and check days 1 and 2. CTR goal 2.5%; under 1.5% by day 2 means the thumbnail is the problem. Pause if over 35% of first sessions end under a minute or under 50% reach the first stage. **nate approves every campaign; never spend Robux without him.**
 6. Launch-week extras: one launch cosmetic, a free-item code in every clip, an invite-a-friend reward. All cosmetic, never gated on social media. These must be built and checked against Roblox's code and reward rules before launch (only Capeline has a group-join reward today, id not set).
 
