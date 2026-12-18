@@ -580,6 +580,9 @@ for _, scene in scenes do
 				local QteHud = sim:require("Client.Ui.QteHud")
 				QteHud.init()
 				QteHud.sample()
+				-- (gaps124, the UI audit) the prologue's QTE beats show no HUD buttons and no top row (Config.Ui.prologue.verbs,
+				-- Hud.setFocus): draw it the way the game shows it
+				sim:require("Client.Ui.Hud").setFocus({})
 			end)
 		elseif string.sub(scene, 1, 6) == "guide:" then
 			sim:run(scene, function()
@@ -600,6 +603,12 @@ for _, scene in scenes do
 				sim:run("PhotoMode", PhotoMode.init)
 				-- (no hero in the sim, so open() stays shut: show its bar the way open() does)
 				local g = sim.playerGui:FindFirstChild("Photo")
+				-- (gaps124, the UI audit) open() hides every other screen: do the same
+				for _, other in sim.playerGui:GetChildren() do
+					if other:IsA("ScreenGui") and other ~= g then
+						other.Enabled = false
+					end
+				end
 				for _, d in (g and g:GetDescendants() or {}) do
 					if d:IsA("GuiObject") then
 						d.Visible = d.Name ~= "PHOTO" and not (d:IsA("TextButton") and d.Text == "PHOTO")

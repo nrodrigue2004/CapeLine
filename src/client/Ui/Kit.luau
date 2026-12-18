@@ -195,6 +195,34 @@ function Kit.fit(
 	Kit.LayoutChanged:Connect(apply)
 end
 
+-- (gaps124, the UI audit, nate 2026-12-18 "did you do a ui, menu audit too?") A centred panel sized by scale (the
+-- Journal, the map, the Contract Board, Settings) stood over the top row of screen buttons, so its X or CLOSE sat on
+-- SHOP, MENU or POWERS. It keeps its scale size but fits the area under the row: its height scale counts from the
+-- row's bottom, and it centres there. A TV has no top row, so nothing changes there. Follows rotation and resizes.
+function Kit.topReserve(): number
+	if Kit.tenFoot then
+		return 0
+	end
+	local a = Kit.area()
+	return TouchLayout.topReserve(Config, a.X, a.Y)
+end
+function Kit.clearTop(panel: GuiObject)
+	local base = panel.Size
+	local function apply()
+		local top = Kit.topReserve()
+		panel.AnchorPoint = Vector2.new(0.5, 0.5)
+		panel.Position = UDim2.new(0.5, 0, 0.5, math.floor(top / 2))
+		panel.Size = UDim2.new(
+			base.X.Scale,
+			base.X.Offset,
+			base.Y.Scale,
+			base.Y.Offset - math.floor(top * base.Y.Scale)
+		)
+	end
+	apply()
+	Kit.LayoutChanged:Connect(apply)
+end
+
 -- A panel's size limit on a TV (console lane): its MaxSize times Config.Input.tenFoot.panel, so a panel sized by
 -- the screen and capped for a PC draws bigger from the couch (its TextScaled text grows with it)
 function Kit.tvLimit(limit: UISizeConstraint)

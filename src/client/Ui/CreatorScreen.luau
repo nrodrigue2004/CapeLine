@@ -1226,6 +1226,22 @@ local function clothesLine(): string
 end
 local function drawPlay()
 	preview.focus("full")
+	if mode == "create" and C.quick and C.quick.on == true then
+		-- (gaps124) the quick start's one line: the hero is ready, and the steps above change it
+		rowOrder += 1
+		local note = Kit.label({
+			Name = "Ready",
+			Text = "Your hero is ready. Tap PLAY, or a step above to change anything.",
+			Size = UDim2.new(1, -8, 0, 44),
+			LayoutOrder = rowOrder,
+			TextColor3 = Kit.color.paper,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Font = Kit.bodyFont,
+			maxText = 16,
+		})
+		note.Parent = list
+	end
 	header("TITLE")
 	for i, t in C.titles do
 		row(t, nil, titleId == i, false, function()
@@ -1821,8 +1837,30 @@ function CreatorScreen.open(opts: { [string]: any })
 	local carried = if (p.weapon or 0) ~= 0 then p.weapon else W.defaultWeapon
 	weaponLook = WeaponRules.lookOf(profileView(), carried)
 	family = (WeaponRules.get(Config, carried) or WeaponRules.get(Config, W.defaultWeapon)).family
-	-- a new hero starts at the first step; an edit opens on the looks (or the step asked for: the Weapon Rack)
-	local want = opts.step or (if mode == "edit" then "appearance" else nil)
+	-- (gaps124, nate 2026-12-18 picked "faster, same order": a ready-made hero with PLAY first) A brand-new hero
+	-- opens already made: a random look from the pieces they have, a random archetype on a path they own, a random
+	-- origin, the hero side; the creator opens on PLAY, so one tap starts the prologue, and every step above stays
+	-- a tap away to change anything first. Config.Creator.quick.on false: the step-by-step creator as before.
+	local quick = mode == "create" and C.quick and C.quick.on == true and not opts.step
+	if quick then
+		local l = CreatorRules.randomize(Config, profileView(), rng)
+		look = CreatorRules.offeredLook(Config, l)
+		look.anime = State.hero.fxStyle == "Anime"
+		local order = Config.Classes.order
+		classIdx = Rng.int(rng, 1, #order)
+		local owned = {}
+		for i, set in AbilityRules.paths(Config, order[classIdx]) do
+			if set == State.hero.startSet or AbilityRules.pathOwned(Config, set, State.hero.paths) then
+				table.insert(owned, i)
+			end
+		end
+		setIdx = if #owned > 0 then owned[Rng.int(rng, 1, #owned)] else 1
+		originIdx = Rng.int(rng, 1, #C.origins)
+		sideIdx = if opts.side == "villain" then 2 else 1
+	end
+	-- a new hero starts at the first step (on PLAY with the quick start); an edit opens on the looks (or the step
+	-- asked for: the Weapon Rack)
+	local want = opts.step or (if mode == "edit" then "appearance" elseif quick then "play" else nil)
 	step = 1
 	for i, st in STEPS do
 		if st.id == want then

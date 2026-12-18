@@ -19555,7 +19555,7 @@ return {
 			district = "Coast",
 			giver = "Lani",
 			site = "ZoneZephyrPoint",
-			unlock = { story = 2, level = 18 }, -- after Act 1's Safehouse, near the coast's level floor
+			unlock = { story = 2, level = 20 }, -- after Act 1's Safehouse, at the coast's level floor (gaps124 audit: was 18, under the coast's robots at 20)
 			villain = { name = "WIPEOUT WADE", title = "THE SORE LOSER" },
 			reward = { share = 3, title = "Wave Rider" },
 			blurb = {

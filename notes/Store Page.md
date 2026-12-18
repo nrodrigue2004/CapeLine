@@ -61,3 +61,16 @@ Before upload (adds to the list above):
 - [ ] The finale creatures (art/export/finales/*.fbx) and the world bosses (art/export/Bosses.fbx) are imported and showing in the game, so the images only show what players will see; re-render after any change to those looks (`bash art/store/make2.sh`).
 - [ ] Bulwark's and Skylance's store looks are close stand-ins for their creator pieces (Plated Suit, Great Pauldrons, Wind Scarf, High Ponytail) drawn on the blocky body; compare them with the game once and say if anything should change.
 - [ ] Pick 2 or 3 per test; the old picks (art/export/store) stay valid.
+
+## Thumbnail brief 3: hero faces (2026-12-18, the coordinator's Roblox metrics research; nate: "Ok yeah great idea")
+Roblox's home page now ranks by click-through and players coming back, and the thumbnails that win on it show a face close up with a strong look on it. Five new 1920 x 1080 thumbnails, made the same way as store2 (the game's own meshes posed in Blender, ink outlines, the effects library, the same grade and caption style). Nothing is made into a live upload without nate's OK.
+Rules for all five (on top of "Rules for every image" above):
+- The hero's face fills a third to half of the frame, eyes toward the camera or the action, one clear feeling (fierce, grinning, shocked, determined). Readable at 240 px wide.
+- No gun or weapon pointing at any character, hero, villain or robot: Roblox's thumbnail rules don't allow it. A Marksman or Engineer weapon may show held up, aimed off frame or at the sky only. Powers (lightning, fire, frost) hitting a robot or a boss are fine.
+- At most 3 words, the same caption style as store2.
+1. **"SPARK AWAKENS"**: the Comic hero's face close up, eyes glowing Volt blue, lightning running up the cheek, the Ceremony's crowd blurred behind. Sells the origin moment.
+2. **"HERO OR VILLAIN?"**: split face down the middle: the Anime hero's half (gold aura, white spikes, grin) and the same face as a Syndicate villain (purple mask, red eye). Sells the choice.
+3. **"SPOT THE FAKE"**: Radiant's face filling the frame, cracked open to the metal plate and the red eye, the hero's shocked face small in the corner. A close-up version of thumb_fakes.
+4. **"GIANT WORLD BOSSES"**: the hero's face up close, teeth gritted, lit by the Lumen Maw's cyan glow, the boss's jaws huge behind. A close-up version of thumb_maw.
+5. **"FLY THE CITY"**: the hero mid-flight, face and fist toward the camera, cape snapping, Brightharbor's towers falling away below at sunset.
+The store2 set already passes the gun rule (no weapon in any of the four); keep them as the other arm of the test.

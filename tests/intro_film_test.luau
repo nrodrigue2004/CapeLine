@@ -31,7 +31,10 @@ return function(T: any)
 					clear += 1
 				end
 				local film = IntroFilm.film(Config, st)
-				check(film.seconds >= 40 and film.seconds <= 50, "about 45 s in all")
+				check(
+					film.seconds >= 18 and film.seconds <= 22,
+					'about 20 s in all (gaps124, nate\'s "faster, same order")'
+				)
 				check(film.coldOpen >= 10 and film.coldOpen <= 15, "a 10 to 15 s cold open")
 				local last = 0
 				for k, s in film.shots do
@@ -85,7 +88,7 @@ return function(T: any)
 		for _, e in film.events do
 			kinds[e.kind] = true
 		end
-		for _, k in { "smash", "title", "land", "crack", "spark", "shot", "boom" } do
+		for _, k in { "smash", "title", "land", "scan", "spark", "shot", "boom", "flash" } do
 			check(kinds[k] == true, "the film has its " .. k)
 		end
 		check(#film.words >= 6, "comic sound words on screen")

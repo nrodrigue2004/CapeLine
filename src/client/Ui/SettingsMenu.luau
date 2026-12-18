@@ -591,6 +591,7 @@ function SettingsMenu.init()
 	Kit.tvLimit(limit) -- a TV: bigger (console lane)
 	limit.Parent = panel
 	panel.Parent = gui
+	Kit.clearTop(panel) -- (gaps124, the UI audit) clear of the top row of screen buttons
 	local title = Kit.label({
 		Text = "SETTINGS",
 		Size = UDim2.new(1, -150, 0, 40),

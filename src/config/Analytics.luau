@@ -36,5 +36,7 @@ return {
 	-- the favorite prompt (WP4, gap G7): once per account after the first world boss win, a plain ask with no
 	-- reward (Roblox's rules). The device waits `wait` s (the result card), then for `calm` s with no hit
 	-- taken, no scene and not Downed; with no such moment in `giveUp` s it asks again at the next boss win
-	favorite = { wait = 8, calm = 5, giveUp = 180 },
+	-- (gaps124) follow: after it, the notifications opt-in and the friend invite, `gap` s apart, each given up after
+	-- `open` s open (Controllers.FavoritePrompt.followUp)
+	favorite = { wait = 8, calm = 5, giveUp = 180, follow = { gap = 1.5, open = 30 } },
 }

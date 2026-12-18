@@ -79,3 +79,9 @@ Most Roblox players are not English speakers, so turn on Roblox's own translatio
 3. Experience Information: turn on automatic translation for the title and description too (the store page's words in notes/Store Page.md).
 4. After a week of play, glance over Localization > Translations for the most-seen strings (the HUD buttons, the prologue lines) and fix any odd ones by hand.
 Player and hero names are never translated (their labels have AutoLocalize off).
+
+## Real-server check and notifications (gaps124, 2026-12-18)
+1. Publish privately first (nate's call, 2026-12-18): Game Settings > Security: Studio access to API services on; publish; keep the experience private.
+2. Join once as the owner and press LIVE CHECK (top middle, only you see it); screenshot the card. Robux items show as "not created yet" until their ids are in Config.Shop.
+3. Experience notifications: the game now asks players to opt in after their first boss win, but Roblox only sends what you set up: Creator Dashboard > Engagement > Notifications, create the message (for example "A world boss is landing in Brightharbor"), then it is sent by Roblox's Open Cloud from outside the game (a small scheduled sender; ask for it when you want it).
+
