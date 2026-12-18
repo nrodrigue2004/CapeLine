@@ -2,12 +2,9 @@
 
 Written by `bash tests/ui_audit.sh` (every screen and panel drawn headless by tests/uishot.luau at each size, then tests/ui_audit.py).
 
-**Findings:** 0 Critical, 0 High, 1 Medium, 21 Low.
+**Findings:** 0 Critical, 0 High, 0 Medium, 21 Low.
 
 **Drawn:** PC 35 screens; Tablet 35 screens; Phone 35 screens; SmallPhone 35 screens; TallPhone 35 screens.
-
-## Medium
-- **busy** (SmallPhone): the button "★" (TextButton) is 28 px, small for a thumb
 
 ## Low
 - **creator** (SmallPhone): the text "Drag to turn" (TextLabel) is 8 px

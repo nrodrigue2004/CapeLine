@@ -198,7 +198,10 @@ local function drawCard()
 			order += 1
 			-- (Lane C) the corner card is short: one line a contestant, the name beside the stars (left 30%)
 			local inCorner = card:GetAttribute("Corner") == true
-			local nameW = if inCorner then 0.25 else 0
+			-- (gaps125, the UI audit: the stars were 28 px on the smallest phone's corner card) a slimmer name column
+			-- and a 3 px gap there keep each star past the 30 px tap floor
+			local nameW = if inCorner then 0.22 else 0
+			local gap = if inCorner then 3 else 6
 			local starH = if inCorner then cardRowH else T
 			local row = Kit.frame({
 				Size = UDim2.new(1, 0, 0, if inCorner then starH else T + 30),
@@ -219,7 +222,7 @@ local function drawCard()
 				local on = (myVotes[e.id] or 0) >= s
 				local b = Kit.button({
 					Text = "★",
-					Size = UDim2.new((1 - nameW) / 5, -6, 0, starH),
+					Size = UDim2.new((1 - nameW) / 5, -gap, 0, starH),
 					Position = UDim2.new(nameW + (s - 1) * (1 - nameW) / 5, 0, 0, if inCorner then 0 else 28),
 					BackgroundColor3 = if on then Kit.color.gold else Kit.color.paper,
 				}, function()
