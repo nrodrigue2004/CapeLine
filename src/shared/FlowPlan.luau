@@ -22,6 +22,10 @@ export type Facts = {
 	returning: boolean?, -- another hero on this account did the prologue
 	running: boolean?, -- a prologue run is on
 	held: boolean?, -- that run waits for the main menu's pick
+	-- gaps136 (nate 2026-12-19: "that opening, then the cutscene with silas and ur character, character creator,
+	-- qte, fight, then to open world"): the Ceremony's camera beats play for the unmade hero in its street clothes,
+	-- the creator opens mid-prologue (Config.Story.opening.intro.creatorAfter) and the prologue goes on after PLAY
+	ceremonyFirst: boolean?,
 }
 
 -- Where a character is in its first minutes, from its saved facts
@@ -33,7 +37,10 @@ function FlowPlan.phase(f: Facts): string
 		if f.opening == 1 then
 			return "play" -- a hero made before the creator: it meets the creator once in "first" mode, out of the story
 		end
-		return if f.introSeen then "creator" else "intro"
+		if not f.introSeen then
+			return "intro"
+		end
+		return if f.ceremonyFirst then "prologue" else "creator"
 	end
 	if f.opening ~= 1 then
 		return "prologue" -- made, not through the prologue yet: it (re)starts from its first beat
@@ -49,8 +56,15 @@ local MOVES: { [string]: { [string]: string } } = {
 	menu = { createFirst = "play", playPrologue = "prologue", finished = "play" },
 	play = { replay = "intro" },
 }
-function FlowPlan.next(phase: string, event: string): string?
-	local m = MOVES[phase]
+-- (gaps136, ceremonyFirst) the exposition leads into the Ceremony, the prologue pauses for the creator at its
+-- cut ("suit": the creator opens) and PLAY carries the prologue on
+local CEREMONY_FIRST: { [string]: { [string]: string } } = {
+	intro = { introDone = "prologue" },
+	creator = { created = "prologue" },
+	prologue = { started = "prologue", suit = "creator", finished = "play" },
+}
+function FlowPlan.next(phase: string, event: string, ceremonyFirst: boolean?): string?
+	local m = (if ceremonyFirst then CEREMONY_FIRST[phase] else nil) or MOVES[phase]
 	return m and m[event]
 end
 
@@ -61,7 +75,8 @@ function FlowPlan.prologueOk(f: Facts, scene: string?, replay: boolean?): boolea
 		return false
 	end
 	if f.created ~= 1 then
-		return false
+		-- (gaps136) an unmade hero plays the Ceremony first; never a replay, never twice
+		return f.ceremonyFirst == true and not replay and scene == nil and f.opening ~= 1
 	end
 	if replay then
 		return scene == nil

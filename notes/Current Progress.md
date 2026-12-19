@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps136: the opening is the BRIGHTHARBOR comic page again, now rendered like Act 2's (4 panels uploaded); a brand-new hero then plays the Ceremony with Silas in street clothes, the creator opens after it, and the prologue goes on (run, Spark, rooftop prompts, subway fight, city). Returning accounts keep creator first. Studio 4428-4429.
 - 2026-12-19 playtest-gaps135: no grass blades under the park's paths, picnic blankets and buskers (LeafyGrass there), so park people no longer look sunk into the lawn. Studio 4427.
 - 2026-12-19 playtest-gaps134: carried objects throw only (robots and wrecks still swing); The Line's opening shot looks inside the factory (a permanent site's point that lands in a prop steps aside on its floor, not out onto the street); Lodestar's feet on the real floor in cutscenes; no Downed voice line. Studio 4423-4426.
 - 2026-12-19 playtest-gaps133: mission people stand on their real floor (the Spark family, the producer: the settle looked under the floor when a point sat half a stud up); fights and bosses play the orchestral battle loops again, the calm library pieces stay for the city, missions, the Deep and the HQ. Studio 4421-4422.

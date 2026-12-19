@@ -140,7 +140,14 @@ type Run = {
 	-- (EL 831, nate 2026-11-23: "Pre-rendered video") when the device started the prologue film (Fx.PrologueVideo,
 	-- Config.PrologueFilm): the ceremony to the suit play as the video; the beats' clocks wait for it (nil: no film)
 	film: number?,
+	-- gaps136 (ceremonyFirst): an unmade hero's creator is open mid-prologue (when it opened; every clock waits)
+	-- and the beat the prologue goes on from after its PLAY
+	creating: number?,
+	resume: string?,
 }
+
+-- gaps136: the Ceremony beat after which a brand-new hero's creator opens (nil: the creator comes first)
+local CREATOR_AFTER: string? = O.intro.creatorAfter
 
 local runs: { [Player]: Run } = {}
 local laneOf: { [number]: Run } = {}
@@ -301,6 +308,9 @@ local function target(r: Run): { number }?
 end
 
 local function send(r: Run)
+	if r.creating then
+		return -- the creator is up: the device shows no prologue scene behind it (gaps136)
+	end
 	local route = r.route
 	local code = CODE[r.step]
 	local now = os.clock()
@@ -804,6 +814,29 @@ local function enter(r: Run, step: string)
 end
 
 setStep = function(r: Run, step: string)
+	-- gaps136 (ceremonyFirst): leaving the Ceremony's camera beats, an unmade hero meets the creator; the prologue
+	-- waits there and goes on from this next beat after PLAY (OpeningService.created)
+	local made = StoryService.char(r.player)
+	if
+		CREATOR_AFTER
+		and not r.creating
+		and CODE[r.step] == CODE[CREATOR_AFTER]
+		and CODE[step] > CODE[CREATOR_AFTER]
+		and made
+		and made.created ~= 1
+	then
+		if MissionRules.markSeen(r.step, step, OpeningPlan.CUT[r.step] == true, r.hold) then
+			CinemaService.markScene(r.player, r.step)
+		end
+		r.creating = os.clock()
+		r.resume = step
+		r.hero.scene = "creator"
+		Net.fire("OpeningState", r.player, { step = 0, creating = true })
+		if OpeningService.openCreator then
+			OpeningService.openCreator(r.player)
+		end
+		return
+	end
 	if r.step == "spark" and step ~= "spark" and r.askAt and not r.pickDone then
 		StoryService.cancelAsk(r.player) -- the beat moved on (a jump, the whole prologue's time out): no card left up
 		r.pickDone = os.clock()
@@ -917,6 +950,27 @@ function OpeningService.skip(player: Player, side: string): boolean
 	return true
 end
 
+-- gaps136 (ceremonyFirst): the creator's PLAY saved the hero made mid-prologue: the prologue goes on with the
+-- picked side from the beat after the Ceremony (its whole timeout less the time spent in the creator). False when
+-- no run waits for a creator (the creator-first order: CreatorService starts the prologue itself).
+OpeningService.openCreator = nil :: ((Player) -> ())?
+function OpeningService.created(player: Player, side: string): boolean
+	local r = runs[player]
+	if not r or not r.creating then
+		return false
+	end
+	local now = os.clock()
+	r.startedAt += now - r.creating
+	r.creating = nil
+	r.side = if side == "villain" then "villain" else "hero"
+	r.hero.scene = "opening"
+	local nxt = r.resume or "run"
+	r.resume = nil
+	placeFor(r, nxt, true)
+	setStep(r, nxt)
+	return true
+end
+
 function OpeningService.running(player: Player): boolean
 	return runs[player] ~= nil
 end
@@ -938,7 +992,7 @@ function OpeningService.start(player: Player, force: boolean?, heroic: boolean?)
 	if
 		not force
 		and not FlowPlan.prologueOk(
-			{ created = made and made.created, opening = story.opening },
+			{ created = made and made.created, opening = story.opening, ceremonyFirst = CREATOR_AFTER ~= nil },
 			hero.scene,
 			false
 		)
@@ -1061,6 +1115,10 @@ local function step(r: Run, now: number, dt: number)
 			-- rewards included, so a held ceremony never keeps the hero in the letterbox for good
 			OpeningService.finish(r.player)
 		end
+		return
+	end
+	if r.creating then
+		r.stepAt = now -- the creator is up (gaps136): no beat moves on behind it
 		return
 	end
 	if r.film then

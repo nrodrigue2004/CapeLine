@@ -1600,8 +1600,8 @@ return {
 		pages = {
 			-- The exposition a brand-new hero sees before the creator (fix-flow, 2026-11-19; Config.Story.opening.intro):
 			-- who you are, Brightharbor, the Spark, the hunt and Crane's machines, in the lore's own facts (Crane's
-			-- ceremony line, Lodestar's safehouse line). PLACEHOLDER ART: the drawn panels until the comic art pass
-			-- renders them (art/blender/panels.py; Config.ComicArt "intro.<n>").
+			-- ceremony line, Lodestar's safehouse line). gaps136: rendered like Act 2's pages (art/blender/scenes.py
+			-- S_intro; Config.ComicArt "intro.<n>") and the game's opening again (the intro film is off).
 			intro = {
 				title = "BRIGHTHARBOR",
 				panels = {

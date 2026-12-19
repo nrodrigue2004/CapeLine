@@ -953,6 +953,7 @@ return function(T: any)
 			local CinemaClient = sim:require("Client.Controllers.CinemaClient")
 			local IntroFilmFx = sim:require("Client.Fx.IntroFilm")
 			sim:require("Config").Story.opening.film.cut = nil -- (gaps124) the whole film, as above
+			sim:require("Config").Story.opening.film.on = true -- (gaps136: the film is off; checked as kept)
 			local now = 0
 			CinemaClient.time = function()
 				return now

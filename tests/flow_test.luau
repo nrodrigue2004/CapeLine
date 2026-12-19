@@ -24,6 +24,61 @@ return function(T: any)
 		return fs.readFile(path)
 	end
 
+	test("gaps136: the comic opening, the Ceremony in street clothes, the creator, then the rest", function()
+		local I = Config.Story.opening.intro
+		check(Config.Story.opening.film.on == false, "the opening is the comic page, not the film")
+		check(I.creatorAfter == "scan", "the creator opens after the Ceremony's camera beats")
+		local f = { created = 0, opening = 0, introSeen = false, ceremonyFirst = true }
+		check(FlowPlan.phase(f) == "intro", "the comic page first")
+		check(FlowPlan.next("intro", "introDone", true) == "prologue", "then the Ceremony")
+		f.introSeen = true
+		check(FlowPlan.phase(f) == "prologue", "an unmade hero past the page goes to the Ceremony")
+		check(FlowPlan.prologueOk(f, nil, false), "its prologue may start unmade")
+		check(not FlowPlan.prologueOk(f, nil, true), "never as a replay")
+		check(not FlowPlan.prologueOk(f, "creator", false), "never behind the creator")
+		check(FlowPlan.next("prologue", "suit", true) == "creator", "the prologue pauses for the creator")
+		check(FlowPlan.next("creator", "created", true) == "prologue", "PLAY carries it on")
+		check(
+			not FlowPlan.prologueOk({ created = 0, opening = 0, introSeen = true }, nil, false),
+			"old order kept off"
+		)
+		check(
+			OpeningPlan.CODE[I.creatorAfter] < OpeningPlan.CODE.leap
+				and OpeningPlan.CUT[I.creatorAfter] == true,
+			"the creator comes after a camera beat and before the rooftop prompts"
+		)
+		local creator = src("src/server/Services/CreatorService.luau")
+		local opening = src("src/server/Services/OpeningService.luau")
+		local oc = string.match(creator, "local function openCreate.-\nend\n") or ""
+		check(
+			string.find(oc, "OpeningService.start(player)", 1, true) ~= nil,
+			"the page's end starts the Ceremony"
+		)
+		check(
+			string.find(oc, "OpeningService.returning(player)", 1, true) ~= nil,
+			"a returning account keeps its menu"
+		)
+		local ss = string.match(opening, "setStep = function.-\nend\n") or ""
+		check(
+			string.find(ss, "OpeningService.openCreator", 1, true) ~= nil,
+			"leaving the Ceremony opens the creator"
+		)
+		check(string.find(ss, "made.created ~= 1", 1, true) ~= nil, "only for an unmade hero")
+		local cr = string.match(opening, "function OpeningService.created.-\nend\n") or ""
+		check(
+			string.find(cr, "r.startedAt +=", 1, true) ~= nil,
+			"the creator's time never counts on the timeout"
+		)
+		check(string.find(cr, "setStep(r, nxt)", 1, true) ~= nil, "PLAY goes on from the next beat")
+		local onCreate = string.match(creator, "local function onCreate.-\nend\n") or ""
+		check(
+			string.find(onCreate, "OpeningService.created(player, side)", 1, true) ~= nil,
+			"PLAY tells the prologue"
+		)
+		local sd = string.match(opening, "local function send.-\nend\n") or ""
+		check(string.find(sd, "if r.creating then", 1, true) ~= nil, "no prologue scene behind the creator")
+	end)
+
 	test("fix-flow: the first-time flow is exposition, creator, then the prologue after PLAY", function()
 		-- a brand-new character on a new account starts on the exposition, then the creator
 		check(FlowPlan.phase({ created = 0, opening = 0 }) == "intro", "a brand-new hero sees the exposition")

@@ -1673,6 +1673,65 @@ def S_lastSpark(p, i):
     camera((0, 17, 5), (0, -5, 3.5), 34, k=1)
 
 
+def S_intro(p, i):
+    """gaps136 (nate 2026-12-19: the opening as comic pages like Act 2's): Brightharbor's exposition page."""
+    if i == 1:
+        # Brightharbor cheers its famous heroes: two of Crane's stars wave from a stage over a cheering crowd
+        city_day(p, seed=15)
+        box((22, 8, 4), (0, -12, 2), (235, 235, 240), coll=C.collection("Set"))
+        box((22, 0.4, 9), (0, -16, 8.5), (40, 90, 200), coll=C.collection("Set"))
+        fig("radiant", (-3.5, -11, 4), 10, "cheer")
+        fig("bulwark", (3.5, -11, 4), -10, "wave")
+        # the crowd down both sides, turned to the stage so their faces read in profile
+        for k, (x, y, yaw, pose) in enumerate([(-11, -3, -125, "cheer"), (-8, 0, -140, "wave"), (-12, 2, -120, "cheer"),
+                                              (11, -3, 125, "cheer"), (8, 0, 140, "wave"), (12, 2, 120, "cheer")]):
+            fig(citizen(30 + k), (x, y, 0), yaw, pose)
+        for k in range(10):
+            ball(0.35, (-10 + k * 2.2, -8 + (k % 3), 12 + (k * 7) % 5), ((255, 90, 90), (255, 220, 80),
+                 (90, 180, 255))[k % 3], emit=2.0, coll=C.collection("Fx"))
+        C.area((0, 20, 12), (0, -6, 4), 2600, (255, 244, 226), size=16)
+        camera((0, 28, 7), (0, -6, 5), 34, fill=0.66)
+    elif i == 2:
+        # ten years ago: the Spark woke, a tower blows apart, people run
+        city_day(p, seed=12)
+        sun((40, 0, 60), 4.0, (255, 196, 140))
+        box((26, 20, 34), (0, -46, 17), (200, 196, 205), coll=C.collection("Set"))
+        burst((0, -40, 24), (255, 200, 110), 24, rays=16, strength=6)
+        C.chunks(Vector((0, -40, 24)), 26, 36, seed=5)
+        smoke(Vector((0, -46, 10)), 22, 18, seed=3)
+        for k, (x, y, yaw, pose) in enumerate([(-6, 2, 20, "run"), (-1, 5, -10, "cower"), (5, 3, -25, "run"),
+                                              (9, 6, 10, "cower")]):
+            fig(citizen(40 + k), (x, y, 0), yaw, pose)
+        fig(("hero", (240, 140, 40)), (-14, -18, 14), 30, "fly", scale=1.6)
+        aura((-14, -18, 14), (255, 190, 90), 8)
+        camera((0, 40, 8), (0, -24, 14), 32, k=1)
+    elif i == 3:
+        # now: Crane Industries scans for the Spark and its machines hunt anyone who has it
+        city_night(p, seed=13, lit=0.3)
+        van((-12, -12, 0), 70, (230, 232, 238), dish=True, label=(40, 90, 200))
+        fig(citizen(50), (6, -2, 0), 70, "run")
+        aura((6, -2, 0), (150, 220, 255), 4)
+        for k, (x, y) in enumerate([(-3, -4), (-7, 0), (-1, 2)]):
+            fig(robot("SparkDrone" if k != 1 else "BruteBot", k + 3), (x, y, 0), -110, "lunge" if k == 0 else "run")
+        ring(3.5, 0.15, (6, -2, 0.2), (255, 80, 80), 6.0)
+        glow(Vector((-12, -14, 9)), 8, (255, 80, 80), strength=2.5)
+        C.lamp((0, 10, 14), 3200, (255, 120, 120), size=10)
+        camera((2, 24, 5), (0, -2, 4), 34, fill=0.6)
+    else:
+        # today the Spark woke in you: an ordinary person in street clothes, glowing, the street staring
+        city_day(p, seed=14)
+        sun((55, 0, 20), 2.5, (255, 236, 210))
+        you = citizen(60)
+        fig(you, (0, -3, 0), 0, "hands")
+        aura((0, -3, 0), (255, 220, 90), 7)
+        sparks(Vector((0, -2, 4.5)), 2.2, 24, seed=9, rgb=(255, 230, 120), size=(0.2, 0.6), strength=12)
+        for k, (x, y, yaw, pose) in enumerate([(-7, -7, -40, "cower"), (7, -8, 40, "point"), (-9, -11, -20, "stand"),
+                                              (9, -12, 25, "cower")]):
+            fig(citizen(61 + k), (x, y, 0), yaw, pose)
+        C.lamp((0, 4, 5), 2400, (255, 220, 140), size=6)
+        camera((0, 20, 4), (0, -5, 4.2), 34, fill=0.62)
+
+
 SCENES = {"lastStand": S_lastStand, "wrenStory": S_wrenStory, "tobyStory": S_tobyStory, "kingStory": S_kingStory,
           "brineLegend": S_brineLegend, "pitStory": S_pitStory, "tidewrightTale": S_tidewrightTale,
           "vesperStory": S_vesperStory, "larkStory": S_larkStory, "scorchStory": S_scorchStory,
@@ -1683,7 +1742,7 @@ SCENES = {"lastStand": S_lastStand, "wrenStory": S_wrenStory, "tobyStory": S_tob
           "showstopperStory": S_showstopperStory,
           "juneOne": S_juneOne, "juneTwo": S_juneTwo, "stolenLight": S_stolenLight, "vantaMask": S_vantaMask,
           "lodestarLight": S_lodestarLight, "vigilEnd": S_vigilEnd, "syndicateEnd": S_syndicateEnd,
-          "lastSpark": S_lastSpark}
+          "lastSpark": S_lastSpark, "intro": S_intro}
 
 
 def render(p, panels_module):

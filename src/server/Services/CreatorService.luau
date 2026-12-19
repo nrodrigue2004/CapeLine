@@ -263,10 +263,13 @@ local function onCreate(
 			hero.scene = nil
 		end
 		createAsked[player] = nil
-		if CreatorService.skipsPrologue(player) then
-			task.defer(OpeningService.skip, player, side) -- Studio's Test Lab: straight into the city
-		else
-			task.defer(OpeningService.start, player)
+		-- gaps136: made mid-prologue (after the Ceremony), the prologue goes on with this side
+		if not OpeningService.created(player, side) then
+			if CreatorService.skipsPrologue(player) then
+				task.defer(OpeningService.skip, player, side) -- Studio's Test Lab: straight into the city
+			else
+				task.defer(OpeningService.start, player)
+			end
 		end
 	else
 		c.created = 1
@@ -361,6 +364,19 @@ local function openCreate(player: Player)
 	introAt[player] = nil
 	if not c or not hero or not isNew(c) or OpeningService.running(player) then
 		return
+	end
+	-- gaps136 (nate 2026-12-19: the comic opening, "then the cutscene with silas and ur character, character
+	-- creator, qte, fight"): the Ceremony plays first in street clothes; the prologue opens the creator after it
+	-- (a returning account's new hero keeps the creator first: its prologue waits behind the main menu's pick)
+	if
+		Config.Story.opening.intro.creatorAfter
+		and not CreatorService.skipsPrologue(player)
+		and not OpeningService.returning(player)
+	then
+		hero.scene = nil
+		if OpeningService.start(player) then
+			return
+		end
 	end
 	hero.scene = "creator"
 	Analytics.step(player, "Opening", "creator_open")
@@ -537,6 +553,15 @@ function CreatorService.init()
 			task.delay(1.5, CreatorService.createFirst, hero.player) -- a first body that loaded late
 		end
 	end)
+	-- gaps136: the prologue's own creator, after the Ceremony
+	OpeningService.openCreator = function(player: Player)
+		local hero = HeroService.get(player)
+		if hero then
+			hero.scene = "creator"
+		end
+		Analytics.step(player, "Opening", "creator_open")
+		CreatorService.open(player, "create")
+	end
 	-- the exposition is over on the device: the creator (fix-flow)
 	OpeningService.IntroDone:Connect(function(player)
 		if introAt[player] then

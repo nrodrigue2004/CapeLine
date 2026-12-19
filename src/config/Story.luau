@@ -3261,7 +3261,12 @@ return {
 		-- brand-new character's first thing is the comic page Config.Cinema.comic.pages[page] (Config.Cinema.scenes
 		-- .intro; SKIP from `skipAfter` s, even the first time), then the creator, then the Ceremony prologue after
 		-- PLAY (Shared.FlowPlan). The server opens the creator by itself if the device never answers in `timeout` s.
-		intro = { page = "intro", scene = "intro", skipAfter = 1.5, timeout = 60 },
+		-- gaps136 (nate 2026-12-19: "i like the comic book cutscenes in act 2. id prefer the opening use that instead of
+		-- the cutscene with lodestar running from those bots. so that opening, then the cutscene with silas and ur
+		-- character, character creator, qte, fight, then to open world"): `creatorAfter` is the Ceremony beat after
+		-- which a brand-new hero's creator opens (Shared.FlowPlan ceremonyFirst; the prologue waits, then goes on
+		-- from the next beat after PLAY); nil puts the creator back before the prologue.
+		intro = { page = "intro", scene = "intro", skipAfter = 1.5, timeout = 60, creatorAfter = "scan" },
 		-- The intro film (list-combat 2026-11-20, nate: a cold open "before anything else", then short in-engine
 		-- cutscenes instead of the intro comic; Shared.IntroFilm, Fx.IntroFilm): played in the real city round the
 		-- hero's spot, a tower within `reach` studs between minHeight and maxHeight tall and minWidth wide; the
@@ -3275,7 +3280,7 @@ return {
 			-- then Fx.IntroFilm plays it for the first coldOpen seconds and the in-engine cold open is the fallback
 			video = 0,
 			videoVolume = 1,
-			on = true,
+			on = false, -- gaps136: the opening is the comic page (Config.Cinema.comic.pages.intro), not this film
 			seconds = 45,
 			-- (gaps124, nate 2026-12-18 picked "faster, same order") the film plays only these spans of its 45 s, back
 			-- to back (Shared.IntroFilm.cut): the 13 s cold open, the hunted runner and the drone's scan (3.5 s), the
