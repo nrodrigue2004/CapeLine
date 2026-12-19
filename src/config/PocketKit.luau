@@ -341,10 +341,22 @@ return {
 				["plaza:concrete"] = CONCRETE,
 				["plaza:slate:cylinder"] = { kit = "Tile", tint = "pkLabFloor" },
 				["building:concrete"] = CONCRETE,
+				["building:concrete:cylinder"] = CONCRETE, -- (gaps139) the water tanks
 				["building:steel"] = { kit = "SteelPlate" },
+				["building:slate"] = { kit = "SteelPlate", tint = "pkSteelDark" }, -- (gaps139) the city below
+				["building:glass"] = { mat = "Glass" },
 				["prop:steel"] = METAL,
+				["prop:slate"] = METAL,
+				["prop:slate:cylinder"] = METAL,
+				["prop:concrete"] = CONCRETE,
+				["prop:concrete:cylinder"] = CONCRETE,
+				["prop:glass"] = { mat = "Glass", alpha = 0.4 },
+				["prop:pkHazard"] = { mat = "SmoothPlastic" },
 			},
-			signs = { lift = { text = "SUMMIT LIFT", board = "craneNavy", ink = "pkSignGold" } },
+			signs = {
+				lift = { text = "SUMMIT LIFT", board = "craneNavy", ink = "pkSignGold" },
+				crane = { text = "CRANE INDUSTRIES", board = "craneNavy", ink = "pkSignCream" }, -- gaps139
+			},
 		},
 		-- The Spark Pound, a Docks warehouse
 		pound = {

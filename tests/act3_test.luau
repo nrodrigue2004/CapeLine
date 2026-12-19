@@ -469,4 +469,42 @@ return function(T: any)
 			check(string.find(ms, "sleepers(m, l)", 1, true) ~= nil, "the pocket build hangs the sleepers")
 		end
 	)
+
+	test("Act 3: gaps139 the summit is dressed, its fight floor and task spots kept clear", function()
+		local l = PocketLayout.build(Config, 1, "core")
+		check(#l.boxes >= 600, #l.boxes .. " boxes on the summit")
+		local below, skyline = 0, 0
+		for _, b in l.boxes do
+			local x, z = b.cx - l.cx, b.cz - l.cz
+			if b.kind == "building" and b.cy + b.sy / 2 < l.cy - 20 then
+				below += 1
+			elseif b.kind == "building" and math.abs(z) > 300 and b.cy + b.sy / 2 > l.cy + 10 then
+				skyline += 1
+			end
+		end
+		check(below >= 40 and skyline >= 12, below .. " towers below, " .. skyline .. " on the horizon")
+		-- nothing solid on the fight's floor or a task's spot
+		local bad = {}
+		local spots = { { l.points.boss, 85 }, { l.points.lift, 8 }, { l.points.exit, 8 } }
+		for _, key in { "conduits", "taps", "captives", "consoles" } do
+			for _, q in l.lists[key] or {} do
+				table.insert(spots, { q, 6 })
+			end
+		end
+		for _, b in l.boxes do
+			local solid = not b.ghost and b.tag ~= "decor" and b.kind ~= "glow" and b.kind ~= "plaza"
+			if solid and b.cy - b.sy / 2 < l.cy + 6 then
+				for _, sp in spots do
+					local p, r = sp[1], sp[2]
+					local hx, hz = b.sx / 2, b.sz / 2
+					local dx = math.max(0, math.abs(p[1] - b.cx) - hx)
+					local dz = math.max(0, math.abs(p[3] - b.cz) - hz)
+					if math.sqrt(dx * dx + dz * dz) < r and not (b.kind == "building" and b.sy >= 30) then
+						table.insert(bad, string.format("%s at %d,%d", b.kind, b.cx - l.cx, b.cz - l.cz))
+					end
+				end
+			end
+		end
+		check(#bad == 0, table.concat(bad, "; "))
+	end)
 end

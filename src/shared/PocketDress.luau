@@ -922,6 +922,10 @@ function DRESS.core(d: D)
 		)
 	end
 	light(d, 1, 0, 26, 0, "sparkGlow", true)
+	-- gaps139: Crane's billboard on its legs over the north parapet, facing in; the helipad and the plant lit
+	sign(d, "crane", 0, 34, -192.6, 110, 12, 0)
+	light(d, 2, -132, 14, -118, "beaconGlow", false)
+	light(d, 2, 133, 16, -137, "workLamp", false)
 	for _, q in { { -150, 150 }, { 150, 150 }, { -150, -150 }, { 150, -150 } } do
 		put(d, 2, "prop", q[1], 6, q[2], 1, 8, 1, "pkSteelDark", { mat = "Metal" })
 		put(d, 2, "glow", q[1], 10.5, q[2], 2, 1, 2, "beaconLight")

@@ -1158,5 +1158,6 @@ Checked against gaps29; these already exist, so they are not gaps: glow eyes (20
 - 975. (2026-12-19 18:30Z, nate: "i still have npcs sinking into the grass at the central park") Status: built, needs Studio (gaps135: no grass blades under paths, picnics, buskers; Studio 4427). Owner: Claude.
 - 976. (2026-12-19 18:34Z, nate: "cranes's lab design is kinda lame. should be rows of those pods. floating people in them. act 3 mission 1") Status: built, needs Studio (gaps137: 59 glass pods with floating people; Studio 4430). Owner: Claude.
 - 977. (2026-12-19 18:42Z, nate: "a lot of these cutscenes aren't cinematic enough ... especially these last two ... throughout the game" (in-engine ones; the comic scenes are good)) Status: built, needs Studio (gaps138: every mission cutscene cut on its lines; Studio 4431). The prologue's beats were reworked in gaps123. Owner: Claude.
-- 978. (2026-12-19 18:43Z, nate: "some area designs too like this final mission area ... very empty and undetailed") Status: queued. Owner: Claude.
+- 978. (2026-12-19 18:43Z, nate: "some area designs too like this final mission area ... very empty and undetailed") Status: built, needs Studio (gaps139: summit dressed; Studio 4432). Owner: Claude.
 - 979. (2026-12-19 18:44Z, nate: "im not a fan of the medic voiceline when you get downed") Status: done (gaps134). Owner: Claude.
+- 978. (2026-12-19 19:44Z, nate: "i dont want any messages from patch until the prologue skylance boss is finished, make sure of this. and you may have to chagne some lines too") Status: in progress. Owner: Claude.

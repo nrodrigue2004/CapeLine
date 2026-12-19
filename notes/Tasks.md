@@ -374,6 +374,7 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4429. (gaps136) Leave mid-creator after the Ceremony and rejoin: the Ceremony plays again, then the creator; nothing stuck in the letterbox.
 - [ ] 4430. (gaps137) Act 3 mission 1 (Taken): rows of glass pods with a person floating in each, visible through the glass; the crates, racks, task pods and drone lap still reachable; the frame rate holds on phone.
 - [ ] 4431. (gaps138) Play Act 3 missions 5 and 6 (The Core, Become One) and any Act 1 or 2 talk: each cutscene cuts on its lines (Lodestar close when he speaks), no shot inside a wall or a body, subtitles still in step.
+- [ ] 4432. (gaps139) Act 3 missions 5 and 6: the summit looks full (city below, skyline, plant, billboard), nothing blocks the fight floor, the lifts or any task spot, frame rate holds on phone.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

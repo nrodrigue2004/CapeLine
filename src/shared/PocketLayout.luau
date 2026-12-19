@@ -2034,6 +2034,297 @@ function BUILD.vault(l: Layout, _Config: any)
 	point(l, "boss", 0, 0.5, -120)
 end
 
+-- gaps139 (nate 2026-12-19: the final mission area is "very empty and undetailed"): the summit dressed as the top of a
+-- working tower: the city's towers below the parapet on every side, a helipad, rooftop plant (air units, water
+-- tanks, pipes), an antenna farm with dishes, skylights, lamp posts along the parapet, Crane's billboard, light
+-- pulsing up the conduits into the core, cable runs, crates and broken slabs from the fight. Nothing on the fight's
+-- 85-stud floor or within reach of a task's spot; the big pieces collide, the small ones are decor.
+local function coreDetail(l: Layout)
+	local deco = { tag = "decor", ghost = true }
+	local seed = 20261219
+	local function rnd(): number
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return seed / 2147483648
+	end
+	local keep: { { number } } = {
+		{ 0, 0, 92 },
+		{ 0, 130, 16 },
+		{ 0, 150, 12 },
+		{ 110, 110, 12 },
+		{ -110, 110, 12 },
+		{ 0, -150, 12 },
+	}
+	for _, key in { "conduits", "taps", "captives", "consoles" } do
+		for _, q in l.lists[key] or {} do
+			table.insert(keep, { q[1] - l.cx, q[3] - l.cz, 14 })
+		end
+	end
+	local function clear(x: number, z: number, r: number): boolean
+		for _, k in keep do
+			if math.sqrt((x - k[1]) ^ 2 + (z - k[2]) ^ 2) < k[3] + r then
+				return false
+			end
+		end
+		if math.abs(x) < 12 + r and z > 30 - r and z < 140 + r then
+			return false -- the lit walkway from the lifts
+		end
+		return math.abs(x) + r < 182 and math.abs(z) + r < 182
+	end
+	-- the city below: tower tops round the summit, lit windows in bands (beyond the parapet, under the floor)
+	for i = 0, 47 do
+		local a = i / 48 * math.pi * 2 + rnd() * 0.08
+		local rr = 250 + rnd() * 40
+		local x, z = math.cos(a) * rr, math.sin(a) * rr * 1.6
+		x = math.clamp(x, -290, 290)
+		local w = 34 + rnd() * 40
+		local top = -30 - rnd() * 110
+		local h = 240
+		box(
+			l,
+			"building",
+			x,
+			top - h / 2,
+			z,
+			w,
+			h,
+			w * (0.7 + rnd() * 0.5),
+			if i % 3 == 0 then "glass" else "slate",
+			deco
+		)
+		for band = 1, 5 do
+			if rnd() < 0.7 then
+				box(l, "glow", x, top - band * 9, z, w + 0.4, 1.2, w * 0.4, "window", deco)
+			end
+		end
+		if rnd() < 0.35 then
+			box(l, "glow", x, top + 0.6, z, 2, 1.2, 2, "relicRed", deco)
+		end
+	end
+	-- and the skyline: taller towers further out ahead and behind, rising past the summit on the horizon
+	for i = 0, 15 do
+		local zs = if i % 2 == 0 then 1 else -1
+		local x = -270 + (i // 2) * 77 + rnd() * 20
+		local z = zs * (380 + rnd() * 160)
+		local w = 40 + rnd() * 50
+		local top = 10 + rnd() * 90
+		local h = 400
+		box(
+			l,
+			"building",
+			x,
+			top - h / 2,
+			z,
+			w,
+			h,
+			w * (0.7 + rnd() * 0.4),
+			if i % 3 == 0 then "glass" else "slate",
+			deco
+		)
+		for band = 1, 8 do
+			if rnd() < 0.65 then
+				box(l, "glow", x, top - band * 11, z - zs * (w * 0.2), w + 0.4, 1.4, w * 0.5, "window", deco)
+			end
+		end
+		box(l, "glow", x, top + 0.7, z, 2, 1.4, 2, "relicRed", deco)
+	end
+	-- the floor: a lit walkway from the lifts to the core, painted lanes and service hatches (flat: the fight
+	-- runs over them)
+	for _, x in { -9, 9 } do
+		box(l, "glow", x, 0.32, 82, 0.8, 0.1, 96, "sparkGlow", deco)
+	end
+	for k = 0, 7 do
+		box(l, "prop", 0, 0.28, 40 + k * 12, 14, 0.06, 1.2, "pkHazard", deco)
+	end
+	for k = 0, 7 do
+		local a = k / 8 * math.pi * 2 + math.pi / 8
+		local x, z = math.cos(a) * 62, math.sin(a) * 62
+		box(l, "prop", x, 0.3, z, 6, 0.1, 6, "steel", { tag = "decor", ghost = true, ry = math.deg(a) })
+		box(l, "prop", x, 0.36, z, 4.6, 0.06, 0.5, "slate", { tag = "decor", ghost = true, ry = math.deg(a) })
+	end
+	box(l, "prop", 0, 0.27, 0, 120, 0.04, 1, "slate", deco)
+	box(l, "prop", 0, 0.27, 0, 1, 0.04, 120, "slate", deco)
+	-- the helipad (north-west): a raised pad, its H and its ring of lights
+	local hx, hz = -132, -118
+	box(l, "plaza", hx, 0.6, hz, 44, 0.8, 44, "slate", { shape = "cylinder" })
+	box(l, "glow", hx, 1.05, hz, 3, 0.1, 18, "pkHazard", deco)
+	box(l, "glow", hx - 7, 1.05, hz, 3, 0.1, 18, "pkHazard", deco)
+	box(l, "glow", hx + 7, 1.05, hz, 3, 0.1, 18, "pkHazard", deco)
+	box(l, "glow", hx, 1.05, hz, 14, 0.1, 3, "pkHazard", deco)
+	for k = 0, 11 do
+		local a = k / 12 * math.pi * 2
+		box(l, "glow", hx + math.cos(a) * 20, 1.2, hz + math.sin(a) * 20, 1, 0.6, 1, "beaconGlow", deco)
+	end
+	-- rooftop plant (north-east): air units with fans, water tanks on legs, pipes between them
+	for k, q in { { 120, -150 }, { 146, -150 }, { 120, -124 }, { 146, -124 } } do
+		box(l, "building", q[1], 5, q[2], 20, 10, 18, "steel")
+		box(
+			l,
+			"prop",
+			q[1] - 4.5,
+			10.3,
+			q[2],
+			7,
+			0.6,
+			7,
+			"slate",
+			{ tag = "decor", ghost = true, shape = "cylinder" }
+		)
+		box(
+			l,
+			"prop",
+			q[1] + 4.5,
+			10.3,
+			q[2],
+			7,
+			0.6,
+			7,
+			"slate",
+			{ tag = "decor", ghost = true, shape = "cylinder" }
+		)
+		box(l, "glow", q[1], 3, q[2] + 9.1, 16, 1, 0.3, if k % 2 == 0 then "sparkGlow" else "window", deco)
+	end
+	for _, q in { { 160, -84 }, { 160, -60 } } do
+		box(l, "building", q[1], 16, q[2], 16, 14, 16, "concrete", { shape = "cylinder" })
+		for _, o in { { -5, -5 }, { 5, -5 }, { -5, 5 }, { 5, 5 } } do
+			box(l, "prop", q[1] + o[1], 4.5, q[2] + o[2], 1.2, 9, 1.2, "steel", deco)
+		end
+	end
+	box(l, "prop", 133, 2.2, -106, 1.6, 1.6, 40, "steel", deco)
+	box(l, "prop", 152, 2.2, -100, 20, 1.6, 1.6, "steel", deco)
+	-- the antenna farm (west): masts with red tips, dishes on short posts
+	for k, q in { { -168, -40 }, { -160, -10 }, { -170, 20 }, { -150, 30 } } do
+		local tall = 40 + k * 9
+		box(l, "building", q[1], tall / 2, q[2], 2, tall, 2, "steel")
+		box(l, "prop", q[1], tall * 0.6, q[2], 8, 0.5, 0.5, "steel", deco)
+		box(l, "glow", q[1], tall + 0.6, q[2], 1.4, 1.2, 1.4, "relicRed", deco)
+	end
+	for _, q in { { -140, -30 }, { -146, 6 } } do
+		box(l, "prop", q[1], 3, q[2], 1.2, 6, 1.2, "steel", deco)
+		box(
+			l,
+			"prop",
+			q[1],
+			6.4,
+			q[2],
+			10,
+			0.8,
+			10,
+			"concrete",
+			{ tag = "decor", ghost = true, shape = "cylinder" }
+		)
+		box(l, "prop", q[1], 7.6, q[2], 0.6, 2.4, 0.6, "steel", deco)
+	end
+	-- skylights (south-west): low glass frames over the floor below
+	for i = 0, 2 do
+		for j = 0, 1 do
+			local x, z = -158 + i * 16, 12 + j * 14
+			if clear(x, z, 8) then
+				box(l, "building", x, 0.8, z, 13, 1.2, 10, "steel")
+				box(l, "prop", x, 1.5, z, 11, 0.3, 8, "glass", deco)
+			end
+		end
+	end
+	-- lamp posts along the parapet, lit
+	for i = -5, 5 do
+		for _, e in { { i * 34, -183 }, { i * 34, 183 }, { -183, i * 34 }, { 183, i * 34 } } do
+			if math.abs(e[1]) < 180 or math.abs(e[2]) < 180 then
+				box(l, "prop", e[1], 5, e[2], 0.8, 10, 0.8, "steel", deco)
+				box(l, "glow", e[1], 10.4, e[2], 1.6, 0.8, 1.6, "workLamp", deco)
+			end
+		end
+	end
+	box(l, "glow", 0, 4.3, -186, 372, 0.4, 4.4, "sparkGlow", deco)
+	box(l, "glow", -186, 4.3, 0, 4.4, 0.4, 372, "sparkGlow", deco)
+	box(l, "glow", 186, 4.3, 0, 4.4, 0.4, 372, "sparkGlow", deco)
+	-- Crane's billboard over the north parapet (its lettering is the dress's sign), on two legs
+	for _, x in { -48, 0, 48 } do
+		box(l, "building", x, 14, -192, 2.4, 28, 2.4, "steel")
+	end
+	-- light pulsing up the conduits: beads from each pylon's top to the core's ring
+	for _, q in { { 110, 110 }, { -110, 110 }, { 0, -150 } } do
+		for k = 1, 14 do
+			local t = k / 15
+			box(
+				l,
+				"glow",
+				q[1] * (1 - t),
+				40.5 + (26 - 40.5) * t + math.sin(t * math.pi) * 10,
+				q[2] * (1 - t),
+				1.6 - t * 0.6,
+				1.6 - t * 0.6,
+				1.6 - t * 0.6,
+				"sparkGlow",
+				{ tag = "decor", ghost = true, shape = "ball" }
+			)
+		end
+		box(l, "prop", q[1], 41.6, q[2], 4, 1.2, 4, "steel", deco)
+	end
+	-- the core's frame: four struts holding the rings, a second tilted ring of light
+	for k = 0, 3 do
+		local a = k * math.pi / 2 + math.pi / 4
+		box(l, "prop", math.cos(a) * 15, 13, math.sin(a) * 15, 1.4, 26, 1.4, "steel", deco)
+	end
+	box(l, "glow", 0, 22, 0, 34, 0.5, 34, "sparkGlow", { tag = "decor", ghost = true, shape = "cylinder" })
+	box(l, "glow", 0, 30.5, 0, 20, 0.5, 20, "beaconGlow", { tag = "decor", ghost = true, shape = "cylinder" })
+	-- cable runs on the floor from the consoles and machines toward the core's edge, crates and cases near the lifts
+	for _, key in { "consoles", "captives" } do
+		for _, q in l.lists[key] or {} do
+			local x, z = q[1] - l.cx, q[3] - l.cz
+			local d = math.sqrt(x * x + z * z)
+			local len = math.max(0, d - 92)
+			local ux, uz = -x / d, -z / d
+			local mx, mz = x + ux * (len / 2 + 6), z + uz * (len / 2 + 6)
+			box(
+				l,
+				"prop",
+				mx,
+				0.45,
+				mz,
+				0.7,
+				0.5,
+				len,
+				"slate",
+				{ tag = "decor", ghost = true, ry = math.deg(math.atan2(ux, uz)) }
+			)
+		end
+	end
+	for _, q in
+		{ { -46, 150 }, { -40, 162 }, { 46, 152 }, { 52, 164 }, { -150, 150 }, { 150, 150 }, { 160, 140 } }
+	do
+		if clear(q[1], q[2], 3) then
+			box(l, "building", q[1], 2, q[2], 4, 4, 4, "steel")
+			if rnd() < 0.5 then
+				box(l, "prop", q[1] + 0.5, 5, q[2] - 0.5, 3, 2, 3, "slate", deco)
+			end
+		end
+	end
+	-- the fight's damage: broken slabs and rubble scattered in the ring past the open floor
+	local placed = 0
+	for _ = 1, 160 do
+		if placed >= 40 then
+			break
+		end
+		local a, r = rnd() * math.pi * 2, 95 + rnd() * 80
+		local x, z = math.cos(a) * r, math.sin(a) * r
+		local sz = 1.5 + rnd() * 4
+		if clear(x, z, sz) then
+			placed += 1
+			box(
+				l,
+				"prop",
+				x,
+				sz * 0.2,
+				z,
+				sz * 1.6,
+				sz * 0.4,
+				sz,
+				"concrete",
+				{ tag = "decor", ghost = true, ry = rnd() * 360 }
+			)
+		end
+	end
+end
+
 -- The Core and Become One (Act 3 missions 5 and 6, 2026-11-22): the open summit of Crane Tower over the city (a pocket:
 -- the fight breaks the floor up). The lifts (`lift`, `exit` the pad by them), the core floating over the middle where
 -- Crane fuses the stolen Sparks (`core`; the shield dome and Lodestar's sacrifice; Crane's fight, `boss`, 85 studs of
@@ -2086,6 +2377,7 @@ function BUILD.core(l: Layout, _Config: any)
 	point(l, "exit", 0, 0.5, 150)
 	box(l, "building", 0, 12, 186, 40, 24, 6, "steel")
 	box(l, "glow", 0, 10, 182.8, 30, 18, 0.4, "window", deco)
+	coreDetail(l)
 end
 
 function PocketLayout.known(layout: any): boolean

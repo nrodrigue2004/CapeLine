@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps139: the final missions' summit (core) is dressed: the city's towers below and a skyline on the horizon, helipad, rooftop plant, antenna farm, skylights, parapet lamps, CRANE INDUSTRIES billboard, light beads up the conduits, a lit walkway, cables, crates and rubble; fight floor and task spots clear. Studio 4432.
 - 2026-12-19 playtest-gaps138: every mission cutscene (camera beat) is cut like a film (CinemaPlan.beat): a crane-down opening, then a new shot on each line (the speaker close when in the scene, else over-the-shoulder, low hero reaction, orbit, high wide), was one slow dolly per beat. Studio 4431.
 - 2026-12-19 playtest-gaps137: Crane's Spark Vault (Act 3 mission 1) has 59 see-through pods in rows down the walls and aisles, each with a sleeper floating inside (server rigs, no collision); task spots kept clear. Studio 4430.
 - 2026-12-19 playtest-gaps136: the opening is the BRIGHTHARBOR comic page again, now rendered like Act 2's (4 panels uploaded); a brand-new hero then plays the Ceremony with Silas in street clothes, the creator opens after it, and the prologue goes on (run, Spark, rooftop prompts, subway fight, city). Returning accounts keep creator first. Studio 4428-4429.
