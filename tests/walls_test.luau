@@ -458,4 +458,23 @@ return function(T: any)
 		check(has(ms, "EnemyService.usePocket(run.pocket, nil)"), "and frees it")
 		local _ = BoxKit
 	end)
+
+	-- gaps131 (nate: "i keep glitching and getting stuck on the walls of the skylance fight"): nothing solid hangs
+	-- over the yard floor where a hero leaps and flies but the footbridge and the lid (the gantries' girders were
+	-- one hidden sheet at 21 studs), and the yard's upright faces have no grip
+	test("Walls: the rail yard has no hidden sheet over the fight and slick walls", function()
+		local sheets = {}
+		for _, b in subway.boxes do
+			local inYard = math.abs(b.cx - lane.x) < half and b.cz < lane.z1 and b.cz > lane.z1 - DEPTH
+			local over = b.cy - b.sy / 2 > lane.floorY + 8
+			local solid = b.kind == "prop" or b.kind == "building"
+			if inYard and over and solid and (b :: any).tag ~= "ceiling" and b.sx * b.sz > 120 then
+				table.insert(sheets, string.format("%.0f x %.0f at %.0f", b.sx, b.sz, b.cy - lane.floorY))
+			end
+		end
+		check(#sheets == 0, "solid sheets over the yard: " .. table.concat(sheets, ", "))
+		local opening = fs.readFile("src/server/Services/OpeningService.luau")
+		check(has(opening, "p.CustomPhysicalProperties = SLICK"), "upright faces lose their grip")
+		check(has(opening, "PhysicalProperties.new(0.7, 0, 0, 100, 1)"), "no friction, and it wins")
+	end)
 end

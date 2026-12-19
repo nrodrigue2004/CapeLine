@@ -161,6 +161,9 @@ local yardArt: {
 }? =
 	nil
 
+-- no grip, and that wins over whatever touches it (FrictionWeight 100)
+local SLICK = PhysicalProperties.new(0.7, 0, 0, 100, 1)
+
 local function buildSubway()
 	if subway then
 		return
@@ -183,6 +186,12 @@ local function buildSubway()
 			-- the yard's lid: open sky to look at, a ceiling to the body
 			p.Transparency = 1
 			p.CastShadow = false
+		end
+		-- (gaps131, nate: "getting stuck on the walls of the skylance fight") upright faces (the yard's walls, masts,
+		-- cabinets, the carriages' sides) have no grip: a hero pushed or knocked into one slides down it instead of
+		-- hanging on it in the air. Floors keep their grip.
+		if p.Size.Y > math.min(p.Size.X, p.Size.Z) and p.Size.Y >= 3 then
+			p.CustomPhysicalProperties = SLICK
 		end
 		if SetPieceKit.hides(b, drawn) then
 			local i = (b :: any).art :: number

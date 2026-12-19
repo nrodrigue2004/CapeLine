@@ -1025,7 +1025,10 @@ local function yard(l: Layout, Config: any, x: number, z1: number)
 		for _, k in { -1, 1 } do
 			box(l, "prop", x + k * (w / 2 - 1.6), 11, z, 1.2, 22, 1.2, "steel", art(g))
 		end
-		box(l, "prop", x, 21, z, w - 2, 1.2, Y.mastEvery, "steel", art(g))
+		-- (gaps131, nate: "i keep glitching and getting stuck on the walls of the skylance fight") the girder's box is
+		-- the girder alone: it was the whole span to the next gantry, so the gantries made one hidden steel sheet at
+		-- 21 studs over the yard that every leap and flight hit (the wires are the look's, never solid)
+		box(l, "prop", x, 21, z, w - 2, 1.2, 1.2, "steel", art(g))
 	end
 	-- lineside cabinets along both walls (low cover)
 	for i, k in { -1, 1, -1, 1 } do
