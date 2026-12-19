@@ -1439,6 +1439,23 @@ return {
 	-- as a story mission starts, a high wide shot behind the hero sweeps down to over the shoulder while the
 	-- MISSION card slams in; as it ends, the camera orbits the hero in close before the result card. Device-started
 	-- (CinemaClient, owner "client": only in a quiet moment, a hit stops it), letterboxed, off with Camera motion Off.
+	-- gaps138 (nate 2026-12-19: "a lot of these cutscenes aren't cinematic enough for me. especially these last two.
+	-- but throughout the game as well"): a mission's camera beat was one slow dolly from high behind the hero for the
+	-- whole beat (15 to 20 s). CinemaPlan.beat cuts it like a film instead: an `open` crane-down onto the focus, then
+	-- a new shot on each line (a speaker in the scene in a close shot from the hero's side; otherwise over the
+	-- hero's shoulder, a low reaction shot on the hero, an orbit round the focus or a high wide, never the same twice
+	-- running), every shot at least `minShot` s and none past `maxShot` s (a long one splits). Studs and seconds.
+	beat = {
+		open = 3.2,
+		minShot = 2.2,
+		maxShot = 5.5,
+		wide = { dist = 48, up = 24, endDist = 32, endUp = 11, lookUp = 3 },
+		close = { dist = 6, up = 0.2, side = 2.2, head = 4.3, push = 0.18 }, -- head: studs over the feet
+		ots = { back = 6, side = 2.4, up = 2.2, push = 0.12 },
+		low = { dist = 6.5, side = 2, down = -1.6, look = 1.4, slide = 2.4 },
+		orbit = { radius = 24, height = 8, lift = 3.5, turn = 0.55 },
+		order = { "ots", "low", "orbit", "wide" },
+	},
 	missionShots = {
 		start = { seconds = 3.0, back = 34, up = 18, endBack = 11, endUp = 4.5, side = 3.5, ahead = 14 },
 		finish = { seconds = 3.2, radius = 11, height = 3.2, turn = 150, look = 2.6 },

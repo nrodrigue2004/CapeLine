@@ -33,6 +33,7 @@ local ALL = {
 local DECK = { 0, 34, 150 }
 local CAMS: { [string]: any } = {
 	vault = { in_ = { { -100, 9, 100 }, { -100, 6, -20 }, 24 } }, -- (gaps137) down a pod aisle
+	core = { in_ = { { 0, 8, 120 }, { 0, 6, 0 }, 24 } }, -- (gaps138) from the lifts to the core
 	station = { in_ = { { 12, 7, 170 }, { 0, 12, 40 }, 22 } },
 	tower = {
 		air = { { -170, 330, 240 }, { 0, 120, 0 }, 30 },

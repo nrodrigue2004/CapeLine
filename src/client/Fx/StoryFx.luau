@@ -30,6 +30,8 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config
 local Net = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Net"))
 local CinemaPlan =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("CinemaPlan"))
+local StoryPlan =
+	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("StoryPlan"))
 
 local State = require(script.Parent.Parent.State)
 local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
@@ -626,21 +628,57 @@ local function playScene(st: any, r: BasePart)
 	local to = from:Lerp(at, 0.22)
 	-- (polish pass 5) the server's length: the beat runs until its lines have been read (StoryPlan.sceneSeconds)
 	local seconds = math.max(1, tonumber(m.seconds) or st.seconds)
+	local shots: { any } = {
+		{
+			kind = "dolly",
+			t0 = 0,
+			t1 = seconds,
+			from = { from.X, from.Y, from.Z },
+			to = { to.X, to.Y, to.Z },
+			at = { at.X, at.Y, at.Z },
+			at2 = { at.X, at.Y, at.Z },
+		},
+	}
+	-- gaps138 (nate 2026-12-19: the cutscenes "aren't cinematic enough"): cut like a film, a new shot on each line,
+	-- the speaker close when they stand in the scene (Lodestar, the people the server put there); the one dolly
+	-- above stays for a beat whose plan fails
+	pcall(function()
+		local j = StoryClient.journal
+		local cues = StoryPlan.sceneTimed(Config, st, m.side or "hero", j and j.choices or {})
+		local speakers: { [string]: { number } } = {}
+		if m.lodestar then
+			local p = lodestarFeet or Vector3.new(m.lodestar[1], m.lodestar[2], m.lodestar[3])
+			speakers.lodestar = { p.X, p.Y, p.Z }
+		end
+		local pockets = Workspace:FindFirstChild("Pockets")
+		for _, c in cues do
+			local who = c.who
+			if who and not speakers[who] and pockets then
+				local rig = pockets:FindFirstChild("Talk" .. who, true)
+				local hrp = rig and rig:IsA("Model") and rig.PrimaryPart
+				if hrp and (hrp.Position - r.Position).Magnitude < 260 then
+					local feet = hrp.Position - Vector3.new(0, hrp.Size.Y / 2 + 2, 0)
+					speakers[who] = { feet.X, feet.Y, feet.Z }
+				end
+			end
+		end
+		local planned = CinemaPlan.beat(Config, {
+			hero = { r.Position.X, r.Position.Y, r.Position.Z },
+			focus = f,
+			seconds = seconds,
+			cues = cues,
+			speakers = speakers,
+			seed = (m.num or 0) + (m.step or 0),
+		})
+		if #planned > 0 then
+			shots = planned
+		end
+	end)
 	CinemaClient.play({
 		owner = "mission",
 		key = st,
 		bit = CinemaPlan.sceneBit(Config, m.num or 0, m.step or 0),
-		shots = {
-			{
-				kind = "dolly",
-				t0 = 0,
-				t1 = seconds,
-				from = { from.X, from.Y, from.Z },
-				to = { to.X, to.Y, to.Z },
-				at = { at.X, at.Y, at.Z },
-				at2 = { at.X, at.Y, at.Z },
-			},
-		},
+		shots = shots,
 		seconds = seconds,
 		beat = true,
 		comic = st.comic, -- Act 2: a flashback page over the shot (Config.Cinema.comic.pages; June's pages)

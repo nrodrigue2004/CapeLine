@@ -24193,7 +24193,8 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	Config = Config,
 	placePath = placePath,
 }); -- gaps132 (2026-12-19): lifts up the Docks cranes and Crane Tower; ONLY="Gaps132"
-(require :: any)("./gaps132_cranes_test")({ test = test, check = check, Config = Config })
+(require :: any)("./gaps132_cranes_test")({ test = test, check = check, Config = Config });
+(require :: any)("./gaps138_cinema_test")({ test = test, check = check, Config = Config }) -- gaps138 cuts
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

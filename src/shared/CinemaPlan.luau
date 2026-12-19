@@ -129,6 +129,203 @@ function CinemaPlan.around(shots: { Shot }, x: number, y: number, z: number): { 
 	return out
 end
 
+-- gaps138 (nate 2026-12-19: the cutscenes "aren't cinematic enough"): a mission camera beat as a cut sequence
+-- (Config.Cinema.beat). hero: the hero's root; focus: the beat's focus point (nil: round the hero); cues: the timed
+-- lines ({ at, who }, StoryPlan.sceneTimed); speakers: who stands in the scene where ({ x, y, z } feet); seed turns
+-- the sides. New tables, made once per beat.
+export type BeatInput = {
+	hero: { number },
+	focus: { number }?,
+	seconds: number,
+	cues: { { at: number, who: string? } },
+	speakers: { [string]: { number } },
+	seed: number?,
+}
+function CinemaPlan.beat(Config: any, b: BeatInput): { Shot }
+	local B = Config.Cinema.beat
+	local hx, hy, hz = b.hero[1], b.hero[2], b.hero[3]
+	local f = b.focus or { hx, hy - 3, hz }
+	local fx, fy, fz = f[1], f[2], f[3]
+	-- the flat way from the hero to the focus, and its right
+	local dx, dz = fx - hx, fz - hz
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d < 1 then
+		dx, dz, d = 0, -1, 1
+	end
+	dx, dz = dx / d, dz / d
+	local rx, rz = -dz, dx
+	local flip = if (b.seed or 0) % 2 == 0 then 1 else -1
+	local seconds = math.max(1, b.seconds)
+	-- the cut points: the opening, then each line's start (at least minShot apart), long shots split
+	local cuts = { 0 }
+	local function cut(t: number)
+		if t - cuts[#cuts] >= B.minShot and seconds - t >= B.minShot * 0.6 then
+			table.insert(cuts, t)
+		end
+	end
+	cut(math.min(B.open, seconds))
+	for _, c in b.cues do
+		if c.at > 0.6 then
+			cut(c.at)
+		end
+	end
+	local out: { Shot } = {}
+	local full = { 0 }
+	for i = 2, #cuts do
+		local a0, a1 = cuts[i - 1], cuts[i]
+		if i > 2 and a1 - a0 > B.maxShot then
+			table.insert(full, (a0 + a1) / 2)
+		end
+		table.insert(full, a1)
+	end
+	local last = full[#full]
+	if seconds - last > B.maxShot then
+		table.insert(full, (last + seconds) / 2)
+	end
+	-- the speaker of the line running at t
+	local function speaker(t: number): string?
+		local who = nil
+		for _, c in b.cues do
+			if c.at <= t + 0.6 then
+				who = c.who
+			end
+		end
+		return who
+	end
+	local prev = nil
+	local turn = 0
+	for i, t0 in full do
+		local t1 = full[i + 1] or seconds
+		if t1 - t0 < 0.05 then
+			continue
+		end
+		local shot: Shot
+		if i == 1 then
+			-- the opening: a crane down onto the focus from high on the hero's side, landing
+			local W = B.wide
+			shot = {
+				kind = "dolly",
+				t0 = t0,
+				t1 = t1,
+				ease = "out",
+				from = {
+					fx - dx * W.dist + rx * W.dist * 0.35 * flip,
+					fy + W.up,
+					fz - dz * W.dist + rz * W.dist * 0.35 * flip,
+				},
+				to = {
+					fx - dx * W.endDist + rx * 6 * flip,
+					fy + W.endUp,
+					fz - dz * W.endDist + rz * 6 * flip,
+				},
+				at = { fx, fy + W.lookUp, fz },
+				at2 = { fx, fy + W.lookUp, fz },
+			}
+			prev = "wide"
+		else
+			local who = speaker(t0)
+			local sp = who and b.speakers[who]
+			if sp then -- (one speaker's lines in a row cut between their two sides)
+				-- the speaker in a close shot from the hero's side, a little off their line, pushing in
+				local C = B.close
+				local sx, sz = hx - sp[1], hz - sp[3]
+				local sd = math.sqrt(sx * sx + sz * sz)
+				if sd < 0.5 then
+					sx, sz, sd = -dx, -dz, 1
+				end
+				sx, sz = sx / sd, sz / sd
+				local side = if i % 2 == 0 then flip else -flip
+				local cx = sp[1] + sx * C.dist + -sz * C.side * side
+				local cz = sp[3] + sz * C.dist + sx * C.side * side
+				local cy = sp[2] + C.head + C.up
+				local head = { sp[1], sp[2] + C.head, sp[3] }
+				shot = {
+					kind = "dolly",
+					t0 = t0,
+					t1 = t1,
+					from = { cx, cy, cz },
+					to = {
+						cx + (head[1] - cx) * C.push,
+						cy + (head[2] - cy) * C.push,
+						cz + (head[3] - cz) * C.push,
+					},
+					at = head,
+					at2 = head,
+				}
+				prev = "close" .. (who :: string)
+			else
+				local kind = B.order[turn % #B.order + 1]
+				if kind == prev then
+					turn += 1
+					kind = B.order[turn % #B.order + 1]
+				end
+				turn += 1
+				if kind == "ots" then
+					local O = B.ots
+					local cx, cy, cz =
+						hx - dx * O.back + rx * O.side * flip,
+						hy + O.up,
+						hz - dz * O.back + rz * O.side * flip
+					shot = {
+						kind = "dolly",
+						t0 = t0,
+						t1 = t1,
+						from = { cx, cy, cz },
+						to = { cx + dx * O.back * O.push, cy, cz + dz * O.back * O.push },
+						at = { fx, fy + 3, fz },
+						at2 = { fx, fy + 3, fz },
+					}
+				elseif kind == "low" then
+					local L = B.low
+					local cx, cz = hx + dx * L.dist, hz + dz * L.dist
+					local cy = hy + L.down
+					shot = {
+						kind = "dolly",
+						t0 = t0,
+						t1 = t1,
+						from = { cx - rx * L.slide * flip, cy, cz - rz * L.slide * flip },
+						to = { cx + rx * L.slide * flip, cy, cz + rz * L.slide * flip },
+						at = { hx, hy + L.look, hz },
+						at2 = { hx, hy + L.look, hz },
+					}
+				elseif kind == "orbit" then
+					local Or = B.orbit
+					local yaw0 = math.atan2(hx - fx, hz - fz) + 0.5 * flip
+					shot = {
+						kind = "orbit",
+						t0 = t0,
+						t1 = t1,
+						center = { fx, fy, fz },
+						radius = Or.radius,
+						height = Or.height,
+						lift = Or.lift,
+						yaw0 = yaw0,
+						yaw1 = yaw0 + Or.turn * flip,
+					}
+				else
+					local W = B.wide
+					shot = {
+						kind = "dolly",
+						t0 = t0,
+						t1 = t1,
+						from = { fx + rx * W.dist * flip, fy + W.up * 0.7, fz + rz * W.dist * flip },
+						to = {
+							fx + rx * W.endDist * flip - dx * 10,
+							fy + W.endUp,
+							fz + rz * W.endDist * flip - dz * 10,
+						},
+						at = { fx, fy + W.lookUp, fz },
+						at2 = { fx, fy + W.lookUp, fz },
+					}
+				end
+				prev = kind
+			end
+		end
+		table.insert(out, shot)
+	end
+	return out
+end
+
 -- A scene is well formed: shots back to back from 0 with known kinds and points, 5 to 20 s long (the
 -- Ceremony's `long` beat may run to its own length), its lines inside it. Returns ok and the first problem.
 function CinemaPlan.check(Config: any, scene: { [string]: any }, seconds: number?): (boolean, string?)
