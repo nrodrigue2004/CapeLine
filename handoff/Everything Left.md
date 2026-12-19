@@ -1155,7 +1155,7 @@ Checked against gaps29; these already exist, so they are not gaps: glow eyes (20
 - 972. (2026-12-19 18:24Z, nate: "the cutscene camera that is supposed to show the line factory for mission 2 act 2 just shows like a neighborhood") Status: done (gaps134). Owner: Claude.
 - 973. (2026-12-19 18:27Z, nate: "id prefer the opening use [comic book cutscenes] instead of the cutscene with lodestar running from those bots. so that opening, then the cutscene with silas and ur character, character creator, qte, fight, then to open world") Status: queued. Owner: Claude.
 - 974. (2026-12-19 18:29Z, nate: "sometimes npcs dissapear in cutscenes too ... like lodestar in act 2 ... mission 5 and 4") Status: built (gaps134): Lodestar on the real floor; needs Studio. Owner: Claude.
-- 975. (2026-12-19 18:30Z, nate: "i still have npcs sinking into the grass at the central park") Status: queued. Owner: Claude.
+- 975. (2026-12-19 18:30Z, nate: "i still have npcs sinking into the grass at the central park") Status: built, needs Studio (gaps135: no grass blades under paths, picnics, buskers; Studio 4427). Owner: Claude.
 - 976. (2026-12-19 18:34Z, nate: "cranes's lab design is kinda lame. should be rows of those pods. floating people in them. act 3 mission 1") Status: queued. Owner: Claude.
 - 977. (2026-12-19 18:42Z, nate: "a lot of these cutscenes aren't cinematic enough ... especially these last two ... throughout the game" (in-engine ones; the comic scenes are good)) Status: queued. Owner: Claude.
 - 978. (2026-12-19 18:43Z, nate: "some area designs too like this final mission area ... very empty and undetailed") Status: queued. Owner: Claude.

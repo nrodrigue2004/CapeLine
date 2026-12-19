@@ -333,4 +333,41 @@ return function(T: any)
 		local turns = serde.decode("json", fs.readFile("art/models/meshturns.json"))
 		check(turns.Park ~= nil, "meshcheck ran on Park")
 	end)
+
+	test(
+		"Park: no grass blades under paths, picnics and buskers (gaps135, people sank into the grass)",
+		function()
+			local miss = 0
+			for _, key in { "picnics", "buskers" } do
+				for _, sp in park.spots[key] do
+					for _, o in { { 0, 0 }, { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 } } do
+						if not park.bare[ParkLayout.bareKey(sp[1] + o[1], sp[2] + o[2])] then
+							miss += 1
+						end
+					end
+				end
+			end
+			check(miss == 0, miss .. " spot columns keep blades")
+			local lines = ParkLayout.lines(P)
+			local on, n = 0, 0
+			for _, l in lines do
+				for i = 1, #l.pts, 3 do
+					n += 1
+					if park.bare[ParkLayout.bareKey(l.pts[i][1], l.pts[i][2])] then
+						on += 1
+					end
+				end
+			end
+			check(n > 50 and on == n, on .. " of " .. n .. " path points bare")
+			local count = 0
+			for _ in park.bare do
+				count += 1
+			end
+			local g = park.green
+			check(
+				count < ((g.x1 - g.x0) * (g.z1 - g.z0) / 16) * 0.5,
+				count .. " bare columns: the lawns keep their blades"
+			)
+		end
+	)
 end

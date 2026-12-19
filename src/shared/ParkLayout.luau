@@ -72,6 +72,7 @@ export type Park = {
 	trees: { { number } }, -- x, z, size of every tree
 	nearPlaced: any, -- (x, z, pad) -> boolean: by a place, a paved round or a safehouse
 	wet: any, -- (x, z, pad) -> boolean: in a water body or its shore
+	bare: { [string]: boolean }, -- Terrain columns kept free of grass blades (ParkLayout.bareKey): paths, picnics, buskers
 }
 
 local GRID = 4 -- Terrain's voxel
@@ -171,6 +172,11 @@ function ParkLayout.column(p: Park, x: number, z: number): (number, string, numb
 		return top, mat, nil
 	end
 	return 0, mat, nil
+end
+
+-- The key of the Terrain column holding (x, z) in park.bare
+function ParkLayout.bareKey(x: number, z: number): string
+	return math.floor(x / GRID) .. "_" .. math.floor(z / GRID)
 end
 
 -- The surface material where nothing special is: woods floors and lawns
@@ -315,6 +321,7 @@ function ParkLayout.build(Config: any): Park
 		waters = {},
 		routes = {},
 		spots = { picnics = {}, buskers = {}, boats = {}, docked = {}, ducks = {}, carts = {} },
+		bare = {},
 		fountains = {},
 		carousel = { x = 0, z = 0 },
 		places = {},
@@ -1087,6 +1094,40 @@ function ParkLayout.build(Config: any): Park
 	end
 	for _, s in { { -604, -548, 90 }, { -576, -596, -90 }, { -566, -650, 0 }, { -160, -548, 180 } } do
 		table.insert(park.spots.buskers, s)
+	end
+
+	-- 2026-12-19 (gaps135, nate: "npcs sinking into the grass at the central park"): Terrain's grass blades
+	-- (Decoration) grow up to the knee and show through the thin path parts, so walkers, joggers, picnickers and
+	-- buskers looked sunk into the lawn. The columns under the paths and round those spots get LeafyGrass (no
+	-- blades): the paths' edges and the worn patch under a blanket or a busker.
+	park.bare = {}
+	local function stamp(x: number, z: number, r: number)
+		for i = math.floor((x - r) / GRID), math.floor((x + r) / GRID) do
+			for k = math.floor((z - r) / GRID), math.floor((z + r) / GRID) do
+				local cx, cz = (i + 0.5) * GRID - x, (k + 0.5) * GRID - z
+				if cx * cx + cz * cz <= (r + GRID * 0.5) ^ 2 then
+					park.bare[i .. "_" .. k] = true
+				end
+			end
+		end
+	end
+	for _, l in lines do
+		local pts, n = l.pts, #l.pts
+		local r = l.width / 2 + 1.5
+		for i = 1, (if l.loop then n else n - 1) do
+			local a, c = pts[i], pts[i % n + 1]
+			local len = math.sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2)
+			local steps = math.max(1, math.ceil(len / 2))
+			for t = 0, steps do
+				stamp(a[1] + (c[1] - a[1]) * t / steps, a[2] + (c[2] - a[2]) * t / steps, r)
+			end
+		end
+	end
+	for _, s in park.spots.picnics do
+		stamp(s[1], s[2], 5)
+	end
+	for _, s in park.spots.buskers do
+		stamp(s[1], s[2], 4)
 	end
 	cache[Config] = park
 	return park

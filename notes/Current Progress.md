@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps135: no grass blades under the park's paths, picnic blankets and buskers (LeafyGrass there), so park people no longer look sunk into the lawn. Studio 4427.
 - 2026-12-19 playtest-gaps134: carried objects throw only (robots and wrecks still swing); The Line's opening shot looks inside the factory (a permanent site's point that lands in a prop steps aside on its floor, not out onto the street); Lodestar's feet on the real floor in cutscenes; no Downed voice line. Studio 4423-4426.
 - 2026-12-19 playtest-gaps133: mission people stand on their real floor (the Spark family, the producer: the settle looked under the floor when a point sat half a stud up); fights and bosses play the orchestral battle loops again, the calm library pieces stay for the city, missions, the Deep and the HQ. Studio 4421-4422.
 - 2026-12-19 playtest-gaps132: a lift at the foot of each Docks gantry crane and Crane Tower (a glowing pad; Ride up with B, X or a tap) puts any hero on top, no Flight needed (Shared.CraneLifts, CraneLiftService). Studio 4420.

@@ -75,6 +75,9 @@ local function writeBlock(terrain: Terrain, park: any, x0: number, z0: number, n
 			local top, mat, water = ParkLayout.column(park, x, z)
 			if mat == "grass" and top <= 0.01 then
 				mat = ParkLayout.floor(P, x, z)
+				if mat == "grass" and park.bare[ParkLayout.bareKey(x, z)] then
+					mat = "leafy" -- no blades where people walk, sit or play (gaps135)
+				end
 			end
 			local under = if mat == "rock" or mat == "slate" then mat elseif water then "mud" else "ground"
 			for j = 1, ny do
