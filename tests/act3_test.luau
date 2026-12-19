@@ -422,4 +422,51 @@ return function(T: any)
 			check(villain.syndicateEnd and not villain.vigilEnd, "the Syndicate sees the vault and the tower")
 		end
 	)
+
+	test(
+		"Act 3: gaps137 the Spark Vault's rows of pods, a sleeper floating in each, clear of play",
+		function()
+			local l = PocketLayout.build(Config, 1, "vault")
+			local sl = l.lists.sleepers or {}
+			check(#sl >= 30, #sl .. " pods with sleepers")
+			local function d2(a: { number }, x: number, z: number): number
+				return math.sqrt((a[1] - x) ^ 2 + (a[3] - z) ^ 2)
+			end
+			local bad = {}
+			for _, p in sl do
+				local why = nil
+				if d2(l.points.boss, p[1], p[3]) < 75 then
+					why = "on the Collector's floor"
+				end
+				for _, key in { "path", "loads", "racks", "pods" } do
+					for _, q in l.lists[key] or {} do
+						if d2(q, p[1], p[3]) < 9 then
+							why = "by " .. key
+						end
+					end
+				end
+				if math.abs(p[1] - l.cx) > 192 or p[3] - l.cz > 100 then
+					why = "out of the hall"
+				end
+				if why then
+					table.insert(bad, why)
+				end
+			end
+			check(#bad == 0, table.concat(bad, ", "))
+			-- see-through glass (the dress gives the pods Glass at 0.55) and no pod in the robots' heights
+			local PocketDress = require("../src/shared/PocketDress")
+			PocketDress.looks(Config, l, "vault")
+			local glass, solid = 0, 0
+			for _, b in l.boxes do
+				local bb = b :: any
+				if b.kind == "prop" and b.color == "glass" and b.shape == "cylinder" then
+					glass += if bb.mat == "Glass" and bb.alpha and bb.alpha >= 0.4 then 1 else 0
+					solid += if b.ghost then 0 else 1
+				end
+			end
+			check(glass >= #sl and solid == 0, glass .. " see-through pods, " .. solid .. " colliding")
+			local ms = require("@lune/fs").readFile("src/server/Services/MissionService.luau")
+			check(string.find(ms, "sleepers(m, l)", 1, true) ~= nil, "the pocket build hangs the sleepers")
+		end
+	)
 end

@@ -32,6 +32,7 @@ local ALL = {
 -- from above (ceilings and the glass shell hidden); in: eye level from the spawn; down: the lower floor
 local DECK = { 0, 34, 150 }
 local CAMS: { [string]: any } = {
+	vault = { in_ = { { -100, 9, 100 }, { -100, 6, -20 }, 24 } }, -- (gaps137) down a pod aisle
 	station = { in_ = { { 12, 7, 170 }, { 0, 12, 40 }, 22 } },
 	tower = {
 		air = { { -170, 330, 240 }, { 0, 120, 0 }, 30 },
@@ -96,6 +97,22 @@ for _, name in names do
 	end
 	for _, e in dress.extras do
 		table.insert(out.boxes, strip(e))
+	end
+	-- (gaps137) the vault's sleepers are server rigs (MissionService): plain stand-ins here, so the pods read full
+	for _, p in (l.lists and l.lists.sleepers) or {} do
+		for _, q in { { 0, 3.6, 0.9, 2.6 }, { 0, 6.2, 0.8, 1.2 }, { -0.5, 5.0, 0.5, 2.4 }, { 0.5, 5.0, 0.5, 2.4 } } do
+			local w = if q[4] == 1.2 then 1.2 else 1.0
+			table.insert(out.boxes, {
+				kind = "prop",
+				color = if q[4] == 1.2 then "sand" else "glass",
+				cx = p[1] + q[1] * 2,
+				cy = p[2] + q[2] - 0.5,
+				cz = p[3],
+				sx = if q[4] == 2.6 then 2 else w,
+				sy = q[4],
+				sz = w,
+			})
+		end
 	end
 	local c = CAMS[name] or {}
 	local function cam(v: any): any

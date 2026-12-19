@@ -33,7 +33,7 @@ export type Prop = { name: string, x: number, y: number, z: number, ry: number, 
 export type Dress = { extras: { Extra }, lights: { Light }, props: { Prop }, layout: string }
 
 -- the look fields a dressed box may change (everything else on a box stays as PocketLayout made it)
-PocketDress.LOOK_FIELDS = { kit = true, tint = true, mat = true }
+PocketDress.LOOK_FIELDS = { kit = true, tint = true, mat = true, alpha = true }
 
 local function pickFrom<T>(v: T | { T }, x: number, z: number, salt: number): T
 	if type(v) == "table" then
@@ -79,6 +79,9 @@ function PocketDress.looks(Config: any, l: any, layout: string): number
 			end
 			if v.mat then
 				bb.mat = v.mat
+			end
+			if v.alpha then
+				bb.alpha = v.alpha -- (gaps137) see-through glass: the vault's pods
 			end
 			n += 1
 		end

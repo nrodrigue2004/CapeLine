@@ -328,6 +328,7 @@ return {
 				["building:steel"] = { kit = "SteelPlate" },
 				["plaza:steel"] = { kit = "Tile", tint = "pkLabFloor" },
 				["prop:steel"] = METAL,
+				["prop:glass:cylinder"] = { mat = "Glass", alpha = 0.55, tint = { "beaconGlow" } }, -- (gaps137) the pods
 				["prop:glass"] = { mat = "Glass" },
 			},
 			signs = { gate = { text = "SPARK VAULT", board = "craneNavy", ink = "pkSignCream" } },

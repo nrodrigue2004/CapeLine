@@ -372,6 +372,7 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4427. (gaps135) Walk Central Park: joggers, walkers, picnickers and buskers show their feet; the lawns elsewhere still have blades.
 - [ ] 4428. (gaps136) New account, new hero: the comic page plays first (rendered panels), then the Ceremony with Silas in street clothes, then the creator, then the run, Spark, rooftop prompts, subway fight and the city; the prologue never times out while the creator is open.
 - [ ] 4429. (gaps136) Leave mid-creator after the Ceremony and rejoin: the Ceremony plays again, then the creator; nothing stuck in the letterbox.
+- [ ] 4430. (gaps137) Act 3 mission 1 (Taken): rows of glass pods with a person floating in each, visible through the glass; the crates, racks, task pods and drone lap still reachable; the frame rate holds on phone.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

@@ -164,6 +164,11 @@ def place_box(b):
         ob.data.materials.append(kit_material(name, tint))
     else:
         ob.data.materials.append(plain_mat(b.get("tint") or b["color"], b["kind"], b.get("mat")))
+    if b.get("alpha"):
+        # (gaps137) a see-through box (the vault's pods): its own copy of the material, at the game's transparency
+        m = ob.data.materials[0].copy()
+        m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1 - b["alpha"]
+        ob.data.materials[0] = m
     if b.get("tag") == "beam":
         ob.hide_render = True
     return ob

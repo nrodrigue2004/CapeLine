@@ -299,6 +299,66 @@ local function buildSite(index: number, layout: string, phase: number?): (Pocket
 	return l, m
 end
 
+-- gaps137 (nate 2026-12-19: Crane's lab "should be rows of those pods. floating people in them"): a sleeper hangs
+-- in every pod of the layout's `sleepers` list (the Spark Vault), adrift in its tube: pale lab clothes, a catalog
+-- face and hair, arms and legs loose, head down, each at its own height and turn. Anchored looks only.
+local SLEEPER_SKINS = {
+	{ 255, 224, 196 },
+	{ 241, 194, 160 },
+	{ 224, 172, 130 },
+	{ 198, 140, 100 },
+	{ 160, 105, 70 },
+	{ 110, 70, 50 },
+}
+local sleeperLayout = RigMath.layout(Config.HeroRig, nil, 1)
+local function sleepers(m: Model, l: PocketLayout.Layout)
+	local list = (l :: any).lists and (l :: any).lists.sleepers
+	if not list then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Sleepers"
+	for k, p in list do
+		pcall(function()
+			local h = Rng.hash(20261219, k, 7)
+			local sk = SLEEPER_SKINS[h % #SLEEPER_SKINS + 1]
+			local gown = Color3.fromRGB(196, 216, 226):Lerp(Color3.fromRGB(226, 232, 236), (h % 5) / 5)
+			local rig = NpcRig.person(
+				sleeperLayout,
+				"Sleeper" .. k,
+				gown,
+				gown:Lerp(Color3.new(0.5, 0.55, 0.6), 0.25),
+				Color3.fromRGB(sk[1], sk[2], sk[3]),
+				Color3.fromRGB(40 + h % 60, 30 + h % 40, 24)
+			)
+			local a = (h % 7 - 3) * 4
+			NpcRig.turn(rig, "Neck", CFrame.Angles(math.rad(-24 - h % 10), 0, math.rad(a)))
+			NpcRig.turn(rig, "LeftShoulder", CFrame.Angles(math.rad(10), 0, math.rad(-22 - h % 9)))
+			NpcRig.turn(rig, "RightShoulder", CFrame.Angles(math.rad(14), 0, math.rad(22 + h % 11)))
+			NpcRig.turn(rig, "LeftElbow", CFrame.Angles(math.rad(18), 0, 0))
+			NpcRig.turn(rig, "RightElbow", CFrame.Angles(math.rad(12), 0, 0))
+			NpcRig.turn(rig, "LeftHip", CFrame.Angles(math.rad(8), 0, math.rad(-4)))
+			NpcRig.turn(rig, "RightHip", CFrame.Angles(math.rad(-6), 0, math.rad(5)))
+			NpcRig.turn(rig, "LeftKnee", CFrame.Angles(math.rad(-14), 0, 0))
+			NpcRig.turn(rig, "RightKnee", CFrame.Angles(math.rad(-8), 0, 0))
+			NpcRig.turn(rig, "Waist", CFrame.Angles(math.rad(6), 0, 0))
+			-- the pod's floor is half a stud under the point; float 2 to 3 studs over its glowing base
+			local lift = 1.8 + (h % 9) / 10
+			NpcRig.place(rig, CFrame.new(p[1], p[2] + lift, p[3]) * CFrame.Angles(0, math.rad(h % 360), 0))
+			for _, d in rig.model:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.CastShadow = false
+				end
+			end
+			rig.model.Parent = folder
+		end)
+	end
+	folder.Parent = m
+end
+
 local function buildPocket(index: number, layout: string, phase: number?): (PocketLayout.Layout, Model)
 	local sl, sm = buildSite(index, layout, phase)
 	if sl and sm then
@@ -329,6 +389,7 @@ local function buildPocket(index: number, layout: string, phase: number?): (Pock
 		end
 	end
 	PocketArt.tier1(m, dress, l, layout, CityBuilder.part) -- every device's dressing; the rest is PocketDecor's
+	sleepers(m, l)
 	m.Parent = root()
 	return l, m
 end

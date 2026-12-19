@@ -89,6 +89,7 @@ local function box(
 	if opts and opts.art then
 		(b :: any).art = opts.art
 	end
+	return b
 end
 
 -- A Blender look (Shared.SetPieceKit) at x, y, z in the pocket's own studs, turned ry degrees; returns its index
@@ -1981,6 +1982,40 @@ function BUILD.vault(l: Layout, _Config: any)
 			{ tag = "decor", ghost = true, shape = "cylinder" }
 		)
 		box(l, "glow", q[1] + 6, 10.4, q[2], 6.4, 0.8, 6.4, "beaconGlow", deco)
+	end
+	-- gaps137 (nate 2026-12-19: "crane's lab design is kinda lame. should be rows of those pods. floating people in
+	-- them"): rows of see-through pods down both walls and the rack aisles, each with a sleeper floating in it
+	-- (`sleepers`: MissionService hangs a person there); none on the drone's lap, the crates, the task pods or the
+	-- Collector's floor
+	local podDeco = { tag = "decor", ghost = true, shape = "cylinder" }
+	local function pod(x: number, z: number)
+		for _, key in { "racks", "loads", "pods", "path" } do
+			for _, q in l.lists[key] or {} do
+				if math.sqrt((q[1] - l.cx - x) ^ 2 + (q[3] - l.cz - z) ^ 2) < 10 then
+					return -- a task's own spot stays clear
+				end
+			end
+		end
+		box(l, "prop", x, 0.8, z, 7.6, 1.2, 7.6, "steel", podDeco)
+		box(l, "prop", x, 6.9, z, 6, 11, 6, "glass", podDeco)
+		box(l, "glow", x, 1.5, z, 5.6, 0.3, 5.6, "sparkGlow", podDeco)
+		box(l, "prop", x, 12.9, z, 7.6, 1, 7.6, "steel", podDeco)
+		box(l, "glow", x, 12.3, z, 5.6, 0.3, 5.6, "sparkGlow", podDeco)
+		box(l, "prop", x, 13.4 + (H - 14) / 2, z, 0.8, H - 14, 0.8, "steel", { tag = "decor", ghost = true })
+		add(l, "sleepers", x, 0.5, z)
+	end
+	for z = -170, 50, 20 do
+		pod(-182, z)
+	end
+	for z = -90, 70, 20 do
+		pod(182, z)
+	end
+	for _, x in { -113, -87, -44, -22, 22, 44, 87, 113 } do
+		for z = -15, 85, 20 do
+			if math.abs(z - 70) > 12 then
+				pod(x, z)
+			end
+		end
 	end
 	-- the holding pen in the east corner
 	point(l, "pen", 140, 0.5, -150)
