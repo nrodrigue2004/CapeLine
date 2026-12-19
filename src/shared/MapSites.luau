@@ -329,19 +329,39 @@ function MapSites.layout(Config: any, world: any, name: string): Layout?
 		local wx, wz = place(site, px - pl.cx, pz - pl.cz)
 		if site.permanent and on then
 			local y = base + s + off
-			local inside = false
-			for _, b in avoid do
-				if
-					counts(b)
-					and covers(b, wx, wz)
-					and b.cy - b.sy / 2 < y - 0.4
-					and b.cy + b.sy / 2 > y + 0.6
-				then
-					inside = true
+			local function insideAt(x: number, z: number): boolean
+				for _, b in avoid do
+					if
+						counts(b)
+						and covers(b, x, z)
+						and b.cy - b.sy / 2 < y - 0.4
+						and b.cy + b.sy / 2 > y + 0.6
+					then
+						return true
+					end
 				end
+				return false
 			end
-			if not inside then
+			if not insideAt(wx, wz) then
 				return { wx, y, wz }
+			end
+			-- (gaps134, nate: "the cutscene camera that is supposed to show the line factory for mission 2 act 2 just
+			-- shows like a neighborhood"): a point on the piece's floor that lands in one of its props (The Line's
+			-- screen spot on the copier belt) steps aside on the same floor, nearest first; it used to settle on open
+			-- ground outside the piece, behind the hall's back wall, and the scene camera framed the street there
+			local px0, pz0 = px - pl.cx, pz - pl.cz
+			for r = 4, 32, 4 do
+				for k = 0, 15 do
+					local a = k * math.pi / 8
+					local qx, qz = px0 + math.cos(a) * r, pz0 + math.sin(a) * r
+					local t2, on2 = under(pl, qx + pl.cx, py, qz + pl.cz)
+					if on2 and math.abs(t2 - top) < 0.3 then
+						local ax, az = place(site, qx, qz)
+						if not insideAt(ax, az) then
+							return { ax, y, az }
+						end
+					end
+				end
 			end
 		end
 		if on and kept[on] then

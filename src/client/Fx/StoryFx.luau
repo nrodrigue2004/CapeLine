@@ -267,7 +267,7 @@ end
 -- The ground under a point: a pocket's own boxes, or on the map (Config.MapSites) the city, its permanent pieces
 -- and this run's own phased set pieces (never a hero, a robot or an effect); else the point less the ring's half stud
 local groundParams: RaycastParams? = nil
-local function ground(p: { number }): Vector3
+local function ground(p: { number }, also: Instance?): Vector3
 	local at = Vector3.new(p[1], p[2], p[3])
 	local params = groundParams
 	if not params then
@@ -280,6 +280,9 @@ local function ground(p: { number }): Vector3
 		if pl.Character then
 			table.insert(skip, pl.Character)
 		end
+	end
+	if also then
+		table.insert(skip, also)
 	end
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = skip
@@ -561,6 +564,8 @@ local player = Players.LocalPlayer
 local sceneKey: any = nil
 local lodestar: any = nil
 local lodestarPose: { [string]: { number } } = {}
+local lodestarAt: { number }? = nil -- the point his feet were found for, and where they went
+local lodestarFeet: Vector3? = nil
 
 local function heroRoot(): BasePart?
 	local c = player.Character
@@ -573,12 +578,21 @@ local function lodestarStep(at: { number }?, face: Vector3?)
 			lodestar.model:Destroy()
 			lodestar = nil
 		end
+		lodestarAt, lodestarFeet = nil, nil
 		return
 	end
 	if not lodestar then
 		lodestar = PrologueFx.lodestarRig(folder)
 	end
-	local pos = Vector3.new(at[1], at[2], at[3])
+	-- (gaps134, nate: "npcs dissapear in cutscenes too ... like lodestar in act 2 ... mission 5 and 4"): his feet go on
+	-- the real floor under his point (a pocket's boxes, the city, a site's set pieces), as the server's people do since
+	-- gaps133; a point over a raised floor or a site's ground stood him in it, out of the shot. Found once per spot.
+	local was = lodestarAt
+	if not (was and was[1] == at[1] and was[2] == at[2] and was[3] == at[3]) then
+		lodestarAt = { at[1], at[2], at[3] }
+		lodestarFeet = ground(at, lodestar.model)
+	end
+	local pos = lodestarFeet or Vector3.new(at[1], at[2], at[3])
 	local d = if face then face - pos else Vector3.new(0, 0, 1)
 	NpcRig.place(lodestar, CFrame.new(pos) * CFrame.Angles(0, math.atan2(-d.X, -d.Z), 0))
 	-- (first-30 polish round 2, nate: cutscene characters stood stiff) Lodestar talks with his hands while the

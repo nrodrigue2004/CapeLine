@@ -1174,6 +1174,9 @@ local Audio = {
 	-- voice packs: 6 lines each (Config.Shop.voiceSounds holds the ids); which event plays which line
 	voice = {
 		lines = { "super", "rescue", "incidentClear", "levelUp", "downed", "emote" },
+		-- (gaps134, nate: "im not a fan of the medic voiceline when you get downed"): the Downed line never plays (the
+		-- heartbeat and grey edge stay); kept in `lines` so each pack's ids keep their places
+		off = { downed = true },
 		gap = 2.5, -- at most one line every 2.5 s per hero
 		range = 90, -- other heroes' lines are heard this close
 	},

@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps134: carried objects throw only (robots and wrecks still swing); The Line's opening shot looks inside the factory (a permanent site's point that lands in a prop steps aside on its floor, not out onto the street); Lodestar's feet on the real floor in cutscenes; no Downed voice line. Studio 4423-4426.
 - 2026-12-19 playtest-gaps133: mission people stand on their real floor (the Spark family, the producer: the settle looked under the floor when a point sat half a stud up); fights and bosses play the orchestral battle loops again, the calm library pieces stay for the city, missions, the Deep and the HQ. Studio 4421-4422.
 - 2026-12-19 playtest-gaps132: a lift at the foot of each Docks gantry crane and Crane Tower (a glowing pad; Ride up with B, X or a tap) puts any hero on top, no Flight needed (Shared.CraneLifts, CraneLiftService). Studio 4420.
 - 2026-12-19 playtest-gaps131: the Skylance fight's rail yard no longer catches heroes: the gantries' girder boxes made one hidden steel sheet at 21 studs over the whole yard (now the girder alone), and the yard's walls, masts, cabinets and carriage sides have no grip, so a hero knocked into one slides down instead of hanging on it. Studio 4419.

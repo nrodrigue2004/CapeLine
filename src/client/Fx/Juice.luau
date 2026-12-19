@@ -75,7 +75,7 @@ function Juice.fire(id: string, at: Vector3?, data: { [string]: any }?)
 	if h and d.mine ~= false then
 		buzz(h)
 	end
-	if table.find(A.voice.lines, id) then
+	if table.find(A.voice.lines, id) and not (A.voice.off and A.voice.off[id]) then
 		AudioController.voice(d.userId, id)
 	end
 end

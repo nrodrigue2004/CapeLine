@@ -67,12 +67,17 @@ return function(T: any)
 		return fails
 	end
 
-	test("Move fixes 21: carried props swing like wrecks and robots, then throw (a)", function()
+	-- (gaps134, nate: "just stick to throw") carried objects throw only; wrecks and robots still swing
+	test("Move fixes 21: carried props throw only (gaps134), wrecks and robots swing (a)", function()
 		local TT = Config.Throw
-		check(TT.swing.props == true, "props swing (Config.Throw.swing.props)")
+		check(TT.swing.props == false, "props do not swing (Config.Throw.swing.props)")
 		local n = 0
-		for kind in TT.kinds do
-			check(ThrowMath.swingable(TT, kind), kind .. " swings while carried")
+		for kind, k in TT.kinds do
+			if k.wreck or k.robot then
+				check(ThrowMath.swingable(TT, kind), kind .. " swings while carried")
+			else
+				check(not ThrowMath.swingable(TT, kind), kind .. " throws only")
+			end
 			n += 1
 		end
 		check(n >= 8, "every throwable kind checked (" .. n .. ")")

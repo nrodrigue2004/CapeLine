@@ -365,6 +365,10 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4420. (gaps132) Crane lifts: with Leaping, Super-speed, Acrobat, Swing and no pick, walk to the glowing pad at the foot of each Docks crane (quay side) and of Crane Tower (its south side): the RIDE UP card shows (B, X, or a tap on a phone), one press puts you on the crane's top beam or the tower's deck facing out; the cat incident on the crane is easy to reach.
 - [ ] 4421. (gaps133) Act 2 mission 1 (the Spark family in the alley) and Act 1's last mission (the producer backstage): every person stands with their feet on the ground, none sunk in.
 - [ ] 4422. (gaps133) Music: walk the city (calm piece by district), start a fight with robots (the orchestral battle loop comes in within a second or two and fades back about 8 s after the fight), a world boss (the boss theme), a mission (its piece, battle loop in its fights).
+- [ ] 4423. (gaps134) Pick up a bench, a lamp post and a car: Basic (tap or hold) throws it, no swing; a robot's wreck and a stunned robot still swing.
+- [ ] 4424. (gaps134) Act 2 mission 2 (The Line): the opening shot shows the factory hall and its big screen, not the street.
+- [ ] 4425. (gaps134) Act 2 missions 4 and 5 (The Old Grounds, Confession): Lodestar stands on the ground in every cutscene, never sunk or missing.
+- [ ] 4426. (gaps134) Get Downed with a voice pack on: the heartbeat plays, no voice line.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.
