@@ -1161,4 +1161,5 @@ Checked against gaps29; these already exist, so they are not gaps: glow eyes (20
 - 978. (2026-12-19 18:43Z, nate: "some area designs too like this final mission area ... very empty and undetailed") Status: built, needs Studio (gaps139: summit dressed; Studio 4432). Owner: Claude.
 - 979. (2026-12-19 18:44Z, nate: "im not a fan of the medic voiceline when you get downed") Status: done (gaps134). Owner: Claude.
 - 979. (2026-12-19 19:44Z, nate: "i dont want any messages from patch until the prologue skylance boss is finished, make sure of this. and you may have to chagne some lines too") Status: built, needs Studio (gaps140: Patch first speaks after Skylance's face cracks; Crane taunts before; Studio 4433). Owner: Claude.
-- 980. (2026-12-19 19:46Z, nate: "the photo mode should also let me rotate camera") Status: in progress. Owner: Claude.
+- 980. (2026-12-19 19:46Z, nate: "the photo mode should also let me rotate camera") Status: built, needs Studio (gaps141; Studio 4434). Owner: Claude.
+- 981. (2026-12-19 19:47Z, nate: "some glitchy textures by hero hall" + 2 screenshots) Status: in progress. Owner: Claude.

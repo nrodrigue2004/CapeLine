@@ -2,7 +2,7 @@
 -- backdrop. Nothing is recorded"; juice row Photo "Shutter | Hero pose | Flash only if reduce flashing is
 -- off"). PHOTO (top left, or N; K is the Task Force board) opens it anywhere but the opening, a cutscene or
 -- Downed (and a cutscene or going Downed closes it):
--- * the hero holds still and the camera orbits them: drag (or the right stick) to turn, scroll, pinch or
+-- * the hero holds still and the camera orbits them: drag, WASD/arrows/QE or either stick to turn (gaps141), scroll, R/F, pinch or
 --   the triggers to zoom;
 -- * POSE steps through the free photo poses (only on your screen) and the emotes you own (everyone sees);
 -- * LOOK steps through backdrops: none, a comic frame, speed lines, sunset, noir and neon pop;
@@ -199,6 +199,34 @@ local function close()
 end
 PhotoMode.close = close
 
+-- gaps141: the keys that turn (x) and tilt (y) the photo camera
+local ROTATE_KEYS: { [Enum.KeyCode]: { number } } = {
+	[Enum.KeyCode.A] = { -1, 0 },
+	[Enum.KeyCode.D] = { 1, 0 },
+	[Enum.KeyCode.Left] = { -1, 0 },
+	[Enum.KeyCode.Right] = { 1, 0 },
+	[Enum.KeyCode.Q] = { -1, 0 },
+	[Enum.KeyCode.E] = { 1, 0 },
+	[Enum.KeyCode.W] = { 0, 1 },
+	[Enum.KeyCode.S] = { 0, -1 },
+	[Enum.KeyCode.Up] = { 0, 1 },
+	[Enum.KeyCode.Down] = { 0, -1 },
+}
+
+-- gaps141: is a screen point over one of Photo Mode's own buttons?
+local function overButton(x: number, y: number): boolean
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or not bar.Visible then
+		return false
+	end
+	for _, g in pg:GetGuiObjectsAtPosition(x, y) do
+		if g:IsDescendantOf(bar) and g:IsA("GuiButton") then
+			return true
+		end
+	end
+	return false
+end
+
 function PhotoMode.open()
 	local r = root()
 	-- never during a cutscene (it owns the camera) or while Downed (the Downed screen must stay up)
@@ -241,9 +269,30 @@ function PhotoMode.open()
 				close()
 				return
 			end
-			-- the gamepad's right stick turns; the triggers zoom
+			-- gaps141 (nate 2026-12-19: "the photo mode should also let me rotate camera"): the keys turn it too (the
+			-- hero is frozen, so A/D or the arrows or Q/E turn, W/S or up/down tilt, R/F zoom), and either stick
+			local kx, ky = 0, 0
+			for key, v in ROTATE_KEYS do
+				if UserInputService:IsKeyDown(key) then
+					kx += v[1]
+					ky += v[2]
+				end
+			end
+			if kx ~= 0 or ky ~= 0 then
+				yaw -= kx * dt * 1.8
+				pitch = math.clamp(pitch + ky * dt * 1.2, -0.6, 1.2)
+			end
+			if UserInputService:IsKeyDown(Enum.KeyCode.R) then
+				dist = math.clamp(dist - dt * 14, 4, 40)
+			elseif UserInputService:IsKeyDown(Enum.KeyCode.F) then
+				dist = math.clamp(dist + dt * 14, 4, 40)
+			end
+			-- the gamepad's sticks turn; the triggers zoom
 			for _, st in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
-				if st.KeyCode == Enum.KeyCode.Thumbstick2 and st.Position.Magnitude > 0.15 then
+				if
+					(st.KeyCode == Enum.KeyCode.Thumbstick2 or st.KeyCode == Enum.KeyCode.Thumbstick1)
+					and st.Position.Magnitude > 0.15
+				then
 					yaw -= st.Position.X * dt * 2.4
 					pitch = math.clamp(pitch + st.Position.Y * dt * 1.6, -0.6, 1.2)
 				elseif st.KeyCode == Enum.KeyCode.ButtonR2 and st.Position.Z > 0.1 then
@@ -396,18 +445,19 @@ function PhotoMode.init()
 			close()
 			return
 		end
-		if processed then
+		local pointer = input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.MouseButton2
+			or input.UserInputType == Enum.UserInputType.Touch
+		-- gaps141: a drag starts anywhere but on Photo Mode's own buttons (the touch controls and the frozen
+		-- hero's input marked every touch and click as taken, so the camera never turned)
+		if processed and not (pointer and not overButton(input.Position.X, input.Position.Y)) then
 			return
 		end
 		if not bar.Visible then
 			setBar(true)
 			return
 		end
-		if
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.MouseButton2
-			or input.UserInputType == Enum.UserInputType.Touch
-		then
+		if pointer then
 			dragging = input
 		end
 	end)
@@ -425,7 +475,11 @@ function PhotoMode.init()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if
+			input == dragging
+			or input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.MouseButton2
+		then
 			dragging = nil
 		end
 	end)
@@ -447,8 +501,29 @@ function PhotoMode.init()
 			lastPinch = nil
 		end
 	end)
+	-- gaps141: how to turn the camera, by the device in use, over the buttons
+	local hint = Instance.new("TextLabel")
+	hint.Name = "TurnHint"
+	hint.BackgroundTransparency = 1
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.new(0.5, 0, 1, -(U.safe + T * 2 + 22))
+	hint.Size = UDim2.fromOffset(520, 22)
+	hint.Font = Enum.Font.GothamBold
+	hint.TextSize = 16
+	hint.TextColor3 = Color3.new(1, 1, 1)
+	hint.TextStrokeTransparency = 0.4
+	hint.Visible = false
+	hint.Parent = gui
 	-- hidden during the opening; a death closes it
 	RunService.Heartbeat:Connect(FrameProf.wrap("PhotoMode", function()
+		hint.Visible = open and bar.Visible
+		if hint.Visible then
+			local last = UserInputService:GetLastInputType()
+			hint.Text = if last == Enum.UserInputType.Touch
+				then "Drag to turn the camera, pinch to zoom"
+				elseif string.find(last.Name, "Gamepad") then "Sticks turn the camera, triggers zoom"
+				else "Drag, WASD or arrows to turn the camera, scroll to zoom"
+		end
 		openButton.Visible = not open and not StoryClient.inOpening()
 	end))
 	player.CharacterRemoving:Connect(close)

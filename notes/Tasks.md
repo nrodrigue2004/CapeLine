@@ -376,6 +376,7 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4431. (gaps138) Play Act 3 missions 5 and 6 (The Core, Become One) and any Act 1 or 2 talk: each cutscene cuts on its lines (Lodestar close when he speaks), no shot inside a wall or a body, subtitles still in step.
 - [ ] 4432. (gaps139) Act 3 missions 5 and 6: the summit looks full (city below, skyline, plant, billboard), nothing blocks the fight floor, the lifts or any task spot, frame rate holds on phone.
 - [ ] 4433. (gaps140) New hero prologue: no Patch line or portrait from the leap through the Skylance fight; his first line comes as the face cracks and names him.
+- [ ] 4434. (gaps141) Photo Mode on PC, phone and gamepad: drag, keys or sticks turn the camera round the hero; the hint names the right controls.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.
