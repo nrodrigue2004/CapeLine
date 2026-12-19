@@ -3481,61 +3481,46 @@ return {
 					villain = "You see? A rogue Spark, attacking citizens! This is why we scan!",
 				},
 			},
+			-- gaps140 (nate 2026-12-19: "i dont want any messages from patch until the prologue skylance boss is
+			-- finished"): Patch first speaks once Skylance's face cracks (swarm) and introduces himself there; until then
+			-- Crane taunts the hero over the city's screens and Skylance's speaker
 			leap = {
-				{
-					at = 1,
-					who = "patch",
-					text = "Hey! You, the one glowing like a firework! Can you hear me?",
-				},
-				{ at = 5.5, who = "patch", text = "I'm Patch. I hacked your phone. Jump to that roof, now!" },
+				{ at = 1, who = "crane", text = "Skylance, fetch. I want that Spark in one piece." },
 			},
 			chase = {
 				{
 					at = 0.5,
-					who = "patch",
-					hero = "You shielded that kid. Cool. Now Skylance is on your tail!",
-					villain = "You sent that guy flying. Noted. Now Skylance is on your tail!",
+					who = "crane",
+					hero = "Shielding children now? Adorable. Skylance, bring them down.",
+					villain = "Throwing my citizens around? Skylance, bring them down.",
 				},
-				{ at = 7, who = "patch", text = "Keep jumping! His spears never miss twice!" },
-				{
-					at = 14,
-					who = "patch",
-					hero = "Roof to roof, over the street! Don't look down!",
-					villain = "Roof to roof! Don't let the Silver Streak catch you!",
-				},
-				{
-					at = 22,
-					who = "patch",
-					hero = "Almost clear! I'm finding you a way off these roofs!",
-					villain = "Almost clear! I'm finding you somewhere to vanish!",
-				},
+				{ at = 9, who = "crane", text = "Every screen in Brightharbor is watching you run, rookie." },
+				{ at = 18, who = "crane", text = "Nowhere left to jump up there. Skylance, end it." },
 			},
 			suit = {
-				{ at = 0.4, who = "patch", text = "Whoa. Is your Spark making you a suit? That is SO cool." },
+				{ at = 0.4, who = "crane", text = "A suit? How theatrical. Don't scratch it, Skylance." },
 			},
 			descend = {
 				{
 					at = 0.5,
-					who = "patch",
-					text = "Subway steps, down below! His scanners can't see underground!",
+					who = "crane",
+					text = "The subway? Fine. No cameras down there to see you lose.",
 				},
 			},
-			tunnel = {
-				{ at = 0.5, who = "patch", text = "That's the old tunnel. It's not exactly stable. RUN!" },
-			},
+			tunnel = {},
 			fight = {
-				{ at = 0.5, who = "patch", text = "He's blocking the way out. You'll have to fight him!" },
+				{ at = 0.5, who = "crane", text = "Skylance has his orders, rookie. Hand over the Spark." },
 			},
 			swarm = {
 				{
 					at = 0.3,
 					who = "patch",
-					text = "His face... it's METAL! Skylance is a robot? He's a FAKE!",
+					text = "Hey, you with the Spark! I'm Patch, I hacked your phone. His face... it's METAL!",
 				},
 				{
 					at = 5,
 					who = "patch",
-					text = "Security bots, a whole squad! Hang on, I'm calling Old Star!",
+					text = "Skylance is a FAKE! Bots incoming. Hang on, I'm calling Old Star!",
 				},
 			},
 			rescue = {
