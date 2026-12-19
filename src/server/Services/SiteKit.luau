@@ -269,6 +269,7 @@ export type Citizen = {
 	anySafehouse: boolean?,
 	cat: boolean?,
 	phase: number?, -- a private mission run's citizen (SiteKit.inPhase)
+	rest: CFrame?, -- (gaps128) the settled pivot they stood at, for a carry that ends early
 }
 
 local carried: { [number]: Citizen } = {} -- hero id -> the citizen they carry
@@ -329,6 +330,63 @@ local function stopIdle(model: Model)
 end
 
 -- person (optional): makes the rig instead of a random citizen (a side quest's named helper, PeopleLooks)
+-- gaps128 (nate: "npcs in capeline kinda just floating"): a spot's height is the street's plan height (the
+-- ground plus half a stud), but a road sits 0.3 under it, a sidewalk 0.4 over it and the park's and farmland's
+-- Terrain anywhere near it, so a person stood a little in the air or a little in the paving. settle(m, feetY)
+-- casts down where they stand and moves the whole model (marker and name tag too) so the soles are on what is
+-- really there: anything solid that collides, Terrain included, never water. A part not streamed in or built
+-- yet (an outskirts tile still building) tries again every 2 s for a while. Only small moves (within the band
+-- below): never onto a roof, a bench or into a cellar.
+local settleRay = RaycastParams.new()
+settleRay.FilterType = Enum.RaycastFilterType.Exclude
+settleRay.RespectCanCollide = true
+settleRay.IgnoreWater = true
+-- the band a settle looks in: a little over the feet (a sidewalk's lip, a slope; never onto a bench or a sill) and
+-- a little under (a road, a dip; never down to the next ledge under a balcony, whose own parts never collide)
+local SETTLE_UP, SETTLE_DOWN = 1.2, 1.6
+
+function SiteKit.settle(m: Model, feetY: number, tries: number?): ()
+	local left = tries or 15
+	local function once(): boolean
+		if not m.Parent then
+			return true
+		end
+		local at = m:GetPivot().Position
+		local skip: { Instance } = { m }
+		for _, pl in Players:GetPlayers() do
+			if pl.Character then
+				table.insert(skip, pl.Character)
+			end
+		end
+		settleRay.FilterDescendantsInstances = skip
+		local hit = Workspace:Raycast(
+			Vector3.new(at.X, feetY + SETTLE_UP, at.Z),
+			Vector3.new(0, -(SETTLE_UP + SETTLE_DOWN), 0),
+			settleRay
+		)
+		if not hit then
+			return false
+		end
+		local dy = hit.Position.Y - feetY
+		if math.abs(dy) > 0.02 then
+			m:PivotTo(m:GetPivot() + Vector3.new(0, dy, 0))
+			feetY = hit.Position.Y
+		end
+		m:SetAttribute("FeetY", feetY)
+		return true
+	end
+	if once() then
+		return
+	end
+	local function again()
+		left -= 1
+		if left > 0 and not once() then
+			task.delay(2, again)
+		end
+	end
+	task.delay(2, again)
+end
+
 local function citizenModel(pos: Vector3, cat: boolean?, person: (() -> any)?): (Model, BasePart)
 	local m = SiteKit.model(if cat then "Cat" else "StrandedCitizen")
 	local body: BasePart
@@ -388,6 +446,7 @@ local function citizenModel(pos: Vector3, cat: boolean?, person: (() -> any)?): 
 		playIdle(m)
 	end
 	m.PrimaryPart = body
+	SiteKit.settle(m, pos.Y) -- gaps128: on the real paving, not half a stud over or under it
 	return m, body
 end
 
@@ -445,6 +504,9 @@ function SiteKit.citizen(
 	prompt.Triggered:Connect(function(player)
 		local hero = HeroService.get(player)
 		local hrp = hero and HeroService.rootPart(hero)
+		if c.state == "stuck" and not c.carrier then
+			c.rest = m:GetPivot() -- (gaps128) where they stand now, settled, for a carry that ends early
+		end
 		-- (polish pass 15) not with a car, a prop or a robot in their hands (ThrowService's hero.carry)
 		if not hero or not hrp or not hero.alive or c.state ~= "stuck" or carried[hero.id] or hero.carry then
 			return
@@ -498,7 +560,53 @@ function SiteKit.citizen(
 	return c
 end
 
+-- gaps128 (nate: "i bring them out of water. nothing happens ... why dont i, the player, know that?"): the carrier's
+-- device is told where the nearest drop-off is (player attribute RescueTo, a ground point; RescueKind "pad" or
+-- "safehouse"), so the HUD marks it, beams it and names it while they carry. Cleared when the carry ends.
+local function dropGoal(c: Citizen, pos: Vector3): (Vector3?, string?)
+	local best, bestD, kind = nil, math.huge, nil
+	for _, pad in (c.pads or pads) do
+		if PhaseRules.sees(pad.phase, c.phase) and pad.model.Parent then
+			local d = (Vector3.new(pad.pos.X, pos.Y, pad.pos.Z) - pos).Magnitude
+			if d < bestD then
+				best, bestD, kind = pad.pos, d, "pad"
+			end
+		end
+	end
+	if c.anySafehouse and not c.phase then
+		for _, s in SiteKit.safehouses do
+			local d = (Vector3.new(s.x, pos.Y, s.z) - pos).Magnitude
+			if d < bestD then
+				best, bestD, kind = Vector3.new(s.x, Config.City.ground.y, s.z), d, "safehouse"
+			end
+		end
+	end
+	return best, kind
+end
+
+local function showGoal(c: Citizen, pos: Vector3?)
+	local hero = c.carrier
+	local player = hero and hero.player
+	if not player then
+		return
+	end
+	local at, kind = nil, nil
+	if pos then
+		at, kind = dropGoal(c, pos)
+	end
+	if at then
+		at = Vector3.new(math.floor(at.X + 0.5), math.floor(at.Y * 10 + 0.5) / 10, math.floor(at.Z + 0.5))
+	end
+	if player:GetAttribute("RescueTo") ~= at then
+		player:SetAttribute("RescueTo", at)
+	end
+	if player:GetAttribute("RescueKind") ~= kind then
+		player:SetAttribute("RescueKind", kind)
+	end
+end
+
 local function setDown(c: Citizen, at: Vector3)
+	showGoal(c, nil)
 	if c.weld then
 		c.weld:Destroy()
 		c.weld = nil
@@ -515,13 +623,20 @@ local function setDown(c: Citizen, at: Vector3)
 		end
 	end
 	local pivot = c.model:GetPivot()
-	c.model:PivotTo(CFrame.new(at) * pivot.Rotation)
+	if at == c.home and c.rest then
+		-- gaps128: back where they were found, standing as they stood (the pivot is the body, not the soles: put
+		-- at the soles' point it sank them to the waist)
+		c.model:PivotTo(c.rest)
+	else
+		c.model:PivotTo(CFrame.new(at) * pivot.Rotation)
+	end
 	if not c.cat then
 		playIdle(c.model)
 	end
 end
 
 function SiteKit.removeCitizen(c: Citizen)
+	showGoal(c, nil)
 	if c.carrier then
 		carried[c.carrier.id] = nil
 	end
@@ -615,7 +730,11 @@ local function carryStep()
 					end
 				end
 			end
+			if not dropped then
+				showGoal(c, pos)
+			end
 			if dropped then
+				showGoal(c, nil)
 				carried[heroId] = nil
 				c.carrier = nil
 				SiteKit.removeCitizen(c)

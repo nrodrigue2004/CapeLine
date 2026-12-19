@@ -272,6 +272,7 @@ return function(T: any)
 		end
 		stubs.EnemyService = Enemy
 		stubs.SiteKit = {
+			settle = function() end, -- (gaps128) no city parts to stand on here
 			part = function(parent, size)
 				local p = roblox.Instance.new("Part")
 				p.Size = size

@@ -25,6 +25,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local IncidentPlan = require(Shared:WaitForChild("IncidentPlan"))
 local ContractPlan = require(Shared:WaitForChild("ContractPlan"))
+local EventPlan = require(Shared:WaitForChild("EventPlan")) -- gaps128: the events' hints and piece names
 local BossRange = require(Shared:WaitForChild("BossRange"))
 local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
@@ -155,6 +156,8 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	-- "studs" becomes "st"
 	if tracker.Size.X.Offset < U.phone.trackerNarrow then
 		title = (string.gsub(string.gsub(title, "EVENT: ", "", 1), "CONTRACT: ", "", 1))
+		title = (string.gsub(title, "^CARRY TO SAFETY$", "TO SAFETY")) -- (gaps128) clear of the X
+		sub = (string.gsub(sub, "^Green circle: ", "Circle "))
 		sub = (string.gsub(string.gsub(sub, "   ", "  "), "(%d) studs", "%1 st"))
 	end
 	local holder = f:FindFirstChild("Mark") :: Frame
@@ -168,12 +171,14 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	t.TextColor3 = color
 	t.Position = UDim2.fromOffset(x, 2)
 	-- (polish pass 2026-11-23) the top row's title stops short of the tracker's X (it ran under it)
-	t.Size = UDim2.new(1, -(x + 6 + (if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0)), 0, 20)
+	local clear = if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0
+	t.Size = UDim2.new(1, -(x + 6 + clear), 0, 20)
 	local subLabel = f:FindFirstChild("Sub") :: TextLabel
 	-- (Lane C) a long line (an incident's step, time and distance) shrank to 8 px in a 250 px tracker on PC and
 	-- tablets too: past what fits at 10 px it closes its gaps, then "studs" becomes "st", then the distance goes
 	-- (the radar's marker still shows it)
-	local fits = math.floor((tracker.Size.X.Offset - x - 6) / (U.phone.minText * SUB_CHAR))
+	-- (gaps128) the top row's line stops short of the X too (a phone's X covered its distance)
+	local fits = math.floor((tracker.Size.X.Offset - x - 6 - clear) / (U.phone.minText * SUB_CHAR))
 	if #sub > fits then
 		sub = (string.gsub(sub, "   ", "  "))
 	end
@@ -185,7 +190,7 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	end
 	subLabel.Text = sub
 	subLabel.Position = UDim2.fromOffset(x, 22)
-	subLabel.Size = UDim2.new(1, -(x + 6), 0, 14)
+	subLabel.Size = UDim2.new(1, -(x + 6 + clear), 0, 14)
 	local fill = (f:FindFirstChild("Bar") :: Frame):FindFirstChild("Fill") :: Frame
 	fill.Size = UDim2.fromScale(math.clamp(frac, 0, 1), 1)
 	fill.BackgroundColor3 = color
@@ -202,6 +207,12 @@ local function compass(dx: number, dz: number): string
 	return names[i]
 end
 
+-- gaps128: the drop-off for the citizen this hero carries (a ground point), or nil
+local function rescueGoal(): Vector3?
+	local at = Players.LocalPlayer:GetAttribute("RescueTo")
+	return if typeof(at) == "Vector3" then at else nil
+end
+
 -- fix-hud (nate, gaps7: "need a way to get rid of popups"): the tracker's X (or Backspace) folds it away until
 -- something new joins it (a new event, contract or incident row)
 local trackerHidden = false
@@ -213,6 +224,27 @@ local function refreshTracker()
 	local pos = myPos()
 	local n = 0
 	table.clear(shownKeys)
+	-- gaps128: carrying someone, where to take them comes first (the server's RescueTo; SiteKit)
+	local goal = rescueGoal()
+	if goal and n < shownRows then
+		n += 1
+		shownKeys["rescue"] = true
+		local d = if pos then Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z) else Vector3.zero
+		local home = Players.LocalPlayer:GetAttribute("RescueKind") == "safehouse"
+		setRow(
+			rows[n],
+			"CARRY TO SAFETY",
+			string.format(
+				"%s: %d studs %s",
+				if home then "Safehouse" else "Green circle",
+				math.floor(d.Magnitude),
+				compass(math.floor(d.X), math.floor(d.Z))
+			),
+			0,
+			Color3.fromRGB(80, 220, 140),
+			{ "diamond", "marker", if home then "safehouse" else "help" }
+		)
+	end
 	-- events first: they are server-wide
 	for _, ev in WorldClient.events do
 		if n < shownRows and ev.state == 0 and ev.id then
@@ -232,10 +264,16 @@ local function refreshTracker()
 				score =
 					string.format("VIGIL %d%s  SYNDICATE %d%s", ev.vigil or 0, unit, ev.syndicate or 0, unit)
 			end
+			-- gaps128: what to do, first (EventPlan.hint), then the score, time and distance
+			local hint = EventPlan.hint(Config.Events, ev.id, State.hero.side)
 			setRow(
 				rows[n],
 				heroicTitle("EVENT: " .. string.upper(name), ev.heroic),
-				string.format("%s   %s   %d studs", score, Kit.time(ev.ends - now), dist),
+				-- (the distance only without a hint: the row stays short enough to read on a phone; the marker
+				-- shows how far)
+				if hint ~= ""
+					then string.format("%s   %s   %s", hint, score, Kit.time(ev.ends - now))
+					else string.format("%s   %s   %d studs", score, Kit.time(ev.ends - now), dist),
 				if ev.need > 0 then ev.have / ev.need else 0,
 				if ev.heroic then HEROIC_COLOR else Kit.color.gold,
 				{ "star", "event", ev.id }
@@ -477,7 +515,76 @@ local function refreshMarkers()
 				ev.id
 			)
 			b.StudsOffsetWorldSpace = Vector3.new(0, 30, 0)
+			-- gaps128: each piece still to do (generators, gates, clamps, the rescue boats), with how far
+			local pname = EventPlan.pointName(Config.Events, ev.id)
+			local pts = ev.points
+			if pname and pts then
+				local carryTo = rescueGoal() -- the drop-off mark already stands over the boat being carried to
+				for i = 1, #pts - 1, 2 do
+					local pat = Vector3.new(pts[i], Config.City.ground.y + 2, pts[i + 1])
+					if carryTo and Vector3.new(carryTo.X - pat.X, 0, carryTo.Z - pat.Z).Magnitude < 20 then
+						continue
+					end
+					local pk = key .. ":" .. i
+					keep[pk] = true
+					local pd = if pos
+						then math.floor((Vector3.new(pat.X, pos.Y, pat.Z) - pos).Magnitude)
+						else 0
+					local pb = marker(
+						pk,
+						pat,
+						string.format("%s  %dm", pname, pd),
+						if ev.heroic then HEROIC_COLOR else Kit.color.gold,
+						900,
+						"circle",
+						"event",
+						ev.id
+					)
+					pb.StudsOffsetWorldSpace = Vector3.new(0, 10, 0)
+				end
+			end
 		end
+	end
+	-- gaps128: the drop-off while carrying: a marker with how far, and a green pillar of light over the circle
+	-- (seen over the warehouses at the Docks, where a Tidal surge's boats stand up to 250 studs from the people)
+	local goal = rescueGoal()
+	if goal then
+		keep.rescue = true
+		local home = Players.LocalPlayer:GetAttribute("RescueKind") == "safehouse"
+		local d = if pos then math.floor((Vector3.new(goal.X, pos.Y, goal.Z) - pos).Magnitude) else 0
+		local b = marker(
+			"rescue",
+			goal,
+			string.format("%s  %dm", if home then "SAFEHOUSE" else "DROP-OFF", d),
+			Color3.fromRGB(80, 220, 140),
+			4000,
+			"diamond",
+			"marker",
+			if home then "safehouse" else "help"
+		)
+		b.StudsOffsetWorldSpace = Vector3.new(0, 12, 0)
+		local anchor = b.Adornee :: BasePart
+		local beam = anchor:FindFirstChild("Pillar") :: BasePart?
+		if not beam then
+			local p = Instance.new("Part")
+			p.Name = "Pillar"
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p.Shape = Enum.PartType.Cylinder
+			p.Material = Enum.Material.Neon
+			p.Color = Color3.fromRGB(80, 220, 140)
+			p.Transparency = 0.6
+			p.Size = Vector3.new(160, 3, 3)
+			p.Parent = anchor
+			beam = p
+		end
+		local pillar = beam :: BasePart
+		pillar.CFrame = CFrame.new(goal + Vector3.new(0, 80, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		-- a soft pulse so it reads as a goal, not a pole
+		pillar.Transparency = 0.55 + 0.15 * math.sin(os.clock() * 4)
 	end
 	local s = WorldClient.boss
 	if (s.state == 1 or s.state == 2 or s.state == 3) and s.id then

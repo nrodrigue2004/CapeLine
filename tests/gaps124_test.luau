@@ -244,4 +244,180 @@ return function(env: any)
 			check(yard > 0 and shown == yard, string.format("%d of %d yard placements drawn", shown, yard))
 		end
 	)
+
+	-- gaps128 (nate 2026-12-19: "npcs in capeline kinda just floating ... at least give them believable idle poses",
+	-- "i mean quest givers"; then on Tidal surge: "i bring them out of water. nothing happens ... why dont i, the
+	-- player, know that?")
+	local NpcAnim = require("../src/shared/NpcAnim")
+	local EventPlan = require("../src/shared/EventPlan")
+	local IncidentSpots = require("../src/shared/IncidentSpots")
+	local WorldMap = require("../src/shared/WorldMap")
+	local Rng = require("../src/shared/Rng")
+	local function src(path: string): string
+		return fs.readFile(path)
+	end
+	local function has(text: string, bit: string, what: string)
+		check(string.find(text, bit, 1, true) ~= nil, what)
+	end
+
+	test(
+		"Gaps128: the givers' living stand (four stances, breathing, a weight shift, never in step)",
+		function()
+			local seen = {}
+			for i = 0, 99 do
+				seen[NpcAnim.stance(i / 100)] = true
+			end
+			for _, k in NpcAnim.STANCES do
+				check(seen[k] == true, k .. " is picked by some seeds")
+			end
+			for _, seed in { 0.05, 0.3, 0.55, 0.8 } do
+				local a = NpcAnim.stand(seed, 1)
+				local b = NpcAnim.stand(seed, 2.7)
+				local moved = false
+				for _, j in
+					{ "Root", "Waist", "Neck", "RightShoulder", "LeftShoulder", "RightHip", "LeftKnee" }
+				do
+					check(a[j] ~= nil, NpcAnim.stance(seed) .. " poses " .. j)
+					for t = 0, 30, 0.5 do
+						for _, v in NpcAnim.stand(seed, t)[j] do
+							check(v == v and math.abs(v) < 60, j .. " stays a believable angle")
+						end
+					end
+					for n = 1, 3 do
+						if math.abs((a[j][n] or 0) - (b[j][n] or 0)) > 0.05 then
+							moved = true
+						end
+					end
+				end
+				check(moved, NpcAnim.stance(seed) .. " breathes and sways (not a still pose)")
+			end
+			-- a hip stance moves the weight over to the other leg now and then, and back
+			local seed = 0.05
+			check(NpcAnim.stance(seed) == "weightRight", "seed 0.05 stands on the right leg")
+			local right, left = 0, 0
+			for t = 0, 60, 0.25 do
+				local p = NpcAnim.stand(seed, t)
+				if p.LeftKnee[1] < -10 then
+					right += 1 -- the left knee soft: the weight on the right
+				elseif p.RightKnee[1] < -10 then
+					left += 1
+				end
+			end
+			check(
+				right > left and left > 0,
+				string.format("weight mostly right (%d), over to the left at times (%d)", right, left)
+			)
+			-- two givers never breathe in step
+			local x, y = NpcAnim.stand(0.31, 4).Waist[1], NpcAnim.stand(0.62, 4).Waist[1]
+			check(math.abs(x - y) > 0.01, "two seeds breathe apart")
+			local g = src("src/client/Controllers/NpcGestures.luau")
+			has(g, "NpcAnim.stand(p.stand, now + p.clock", "NpcGestures plays the stand under every gesture")
+			has(
+				g,
+				"local function hold(p: Person)",
+				"past the animated few they hold their stance, not the bind pose"
+			)
+			has(g, "math.atan2(-d.X, -d.Z)", "the head turns to a hero who comes over")
+		end
+	)
+
+	test("Gaps128: every quest giver stands on the real ground (no float, no sinking)", function()
+		local kit = src("src/server/Services/SiteKit.luau")
+		has(
+			kit,
+			"function SiteKit.settle(m: Model, feetY: number",
+			"SiteKit.settle casts down to what is there"
+		)
+		has(kit, "settleRay.IgnoreWater = true", "never on water")
+		has(kit, "SiteKit.settle(m, pos.Y) -- gaps128", "stranded citizens settle")
+		has(
+			kit,
+			"c.model:PivotTo(c.rest)",
+			"a dropped carry stands back as they stood (not sunk to the waist)"
+		)
+		local sq = src("src/server/Services/SideQuestService.luau")
+		local n = 0
+		for _ in string.gmatch(sq, "SiteKit%.settle%(") do
+			n += 1
+		end
+		check(n >= 3, "side quest givers, relay posts and witnesses settle (" .. n .. ")")
+		local ms = src("src/server/Services/MissionService.luau")
+		has(
+			ms,
+			"NpcRig.place(rig, CFrame.new(v3(p, -3))",
+			"a mission's talk person stands on the floor, not 1.5 up"
+		)
+		has(ms, "SiteKit.settle(rig.model, p[2] - 3)", "and settles on what is there")
+		has(ms, 'rig.model:SetAttribute("Gesture", "giver")', "with the givers' living idle")
+		local gc = src("src/client/Controllers/GuideClient.luau")
+		has(gc, "feet = onFloor(feet, rig.model)", "Lodestar stands on the floor")
+		has(gc, 'CollectionService:AddTag(rig.model, "NpcGesture")', "with the same idle")
+	end)
+
+	test(
+		"Gaps128: Tidal surge: nobody on the harbour's water, the boats marked, what to do on screen",
+		function()
+			local w = WorldMap.build(Config, 202647)
+			local B = Config.City.docks.basin
+			local rng = Rng.new(7)
+			local d = Config.Events.events.TidalSurge
+			local wet = 0
+			for _ = 1, 30 do
+				local x, z = EventPlan.place(Config, d, rng)
+				for _, r in { { 0, 110 }, { 150, 220 }, { 180, 220 } } do
+					for _ = 1, 4 do
+						local s = IncidentSpots.find(Config, w, "street", x, z, r[1], r[2], rng)
+						local px, pz = if s then s.x else x, if s then s.z else z
+						if not s then
+							local gx, _, gz = IncidentSpots.groundNear(Config, w, x, z, r[2], rng)
+							px, pz = gx, gz
+						end
+						if px > B.minX and px < B.maxX and pz > B.minZ and pz < B.maxZ then
+							wet += 1
+						end
+					end
+				end
+			end
+			check(wet == 0, wet .. " citizens or boats on the harbour basin's water")
+			check(IncidentSpots.wet(Config, w, 600, 700, 0), "the basin counts as water")
+			-- the carrier's device is told where to go, and draws it
+			local kit = src("src/server/Services/SiteKit.luau")
+			has(kit, 'player:SetAttribute("RescueTo", at)', "the server names the drop-off while carrying")
+			local hud = src("src/client/Ui/WorldHud.luau")
+			has(hud, "CARRY TO SAFETY", "the tracker says what to do")
+			has(hud, '"Green circle"', "and where")
+			has(hud, 'p.Name = "Pillar"', "a green pillar over the drop-off")
+			has(hud, '"DROP-OFF"', "and a marker with how far")
+			-- every event says what to do on its tracker row, both sides, short enough to read
+			for id in Config.Events.events do
+				for _, side in { "hero", "villain" } do
+					local h = EventPlan.hint(Config.Events, id, side)
+					check(h ~= "" and #h <= 24, id .. " " .. side .. ": " .. h)
+				end
+			end
+			check(EventPlan.pointName(Config.Events, "TidalSurge") == "BOAT", "the boats are marked")
+			check(EventPlan.pointName(Config.Events, "HarbourFog") == "BOAT", "the fog's boats too")
+			check(EventPlan.pointName(Config.Events, "Blackout") == "GENERATOR", "the generators")
+			check(EventPlan.pointName(Config.Events, "StadiumLockdown") == "GATE", "the gates")
+			check(EventPlan.pointName(Config.Events, "PowerPlantOverload") == "CLAMP", "the clamps")
+			local ev = src("src/server/Services/EventService.luau")
+			has(ev, "points(ev), -- gaps128", "the packet carries the pieces still to do")
+			has(hud, "EventPlan.hint(Config.Events, ev.id, State.hero.side)", "the row shows the hint")
+		end
+	)
+
+	test(
+		"Gaps128: side quest marks lead to the next thing to do (a carry's person, a fetch's next piece)",
+		function()
+			local sq = src("src/server/Services/SideQuestService.luau")
+			has(
+				sq,
+				'goal.st.kind == "carry" and person and person.state == "stuck"',
+				"a carry marks the person first"
+			)
+			has(sq, "if not h.taken then", "a fetch marks the next piece still lying there")
+			has(sq, "goal.person = person", "the carry keeps its person")
+			has(sq, "table.insert(goal.pickups, h)", "the fetch keeps its pieces")
+		end
+	)
 end

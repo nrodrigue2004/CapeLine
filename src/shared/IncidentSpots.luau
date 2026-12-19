@@ -48,6 +48,18 @@ local function inMap(Config: any, x: number, z: number): boolean
 	return math.abs(x) < half and math.abs(z) < half
 end
 
+-- gaps128 (nate: "i bring them out of water"): the Docks' harbour basin is Terrain water dug down to its floor,
+-- but the height map reads it as open ground, so a Tidal surge put a citizen (and a boat's drop-off) standing on
+-- the water. Water within `pad` studs of a point: the park's lake and ponds, and the harbour basin.
+local function wet(Config: any, world: any, x: number, z: number, pad: number): boolean
+	if world.park and world.park.wet(x, z, pad) then
+		return true
+	end
+	local b = Config.City.docks and Config.City.docks.basin
+	return b ~= nil and x > b.minX - pad and x < b.maxX + pad and z > b.minZ - pad and z < b.maxZ + pad
+end
+IncidentSpots.wet = wet
+
 local function dist(ax: number, az: number, bx: number, bz: number): number
 	return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2)
 end
@@ -67,8 +79,11 @@ local function street(
 		local r = rng:range(minD, maxD)
 		local px, pz = x + math.cos(a) * r, z + math.sin(a) * r
 		-- (the park's lake, pond and reservoir are low ground too: never a street spot; 2026-11-20)
-		local wet = world.park and world.park.wet(px, pz, 8)
-		if inMap(Config, px, pz) and not wet and ground(world, px, pz) <= GROUND then
+		if
+			inMap(Config, px, pz)
+			and not wet(Config, world, px, pz, 8)
+			and ground(world, px, pz) <= GROUND
+		then
 			-- room around it for the robots and the ring
 			local open = true
 			for k = 0, 3 do
@@ -501,6 +516,11 @@ function IncidentSpots.groundNear(
 	rng: any
 ): (number, number, number)
 	local s = street(Config, world, x, z, 0, r, rng)
+	if s then
+		return s.x, s.y, s.z
+	end
+	-- no open street spot: a dry point further out (never on the harbour's water), else the point itself
+	s = street(Config, world, x, z, r, r * 3, rng)
 	if s then
 		return s.x, s.y, s.z
 	end

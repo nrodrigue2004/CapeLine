@@ -12,6 +12,7 @@
 --   that change with the story); he keeps away from the Dread Syndicate's Foundry. The Dev panel can spawn him
 --   beside you. His figure is PrologueFx.lodestarRig (his fixed look from earnable creator pieces).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -321,10 +322,33 @@ local function talk(sideOverride: string?)
 	end
 end
 
+-- gaps128 (nate: "npcs in capeline kinda just floating"): feet on what is really under them (the HQ's floor
+-- slab sits a quarter stud over the cell's plan height; a hero's feet on a slope or a kerb differ more): a short
+-- cast down from just over the feet, never water, never a player; small moves only
+local settleRay = RaycastParams.new()
+settleRay.FilterType = Enum.RaycastFilterType.Exclude
+settleRay.RespectCanCollide = true
+settleRay.IgnoreWater = true
+local function onFloor(feet: CFrame, skip: Instance): CFrame
+	local list = { skip }
+	for _, pl in Players:GetPlayers() do
+		if pl.Character then
+			table.insert(list, pl.Character)
+		end
+	end
+	settleRay.FilterDescendantsInstances = list
+	local hit = Workspace:Raycast(feet.Position + Vector3.new(0, 1.2, 0), Vector3.new(0, -2.8, 0), settleRay)
+	return if hit then feet + Vector3.new(0, hit.Position.Y - feet.Position.Y, 0) else feet
+end
+
 -- Lodestar's figure at feet with a Talk prompt; returns its model
 local function figure(parent: Instance, feet: CFrame, sideOverride: string?): Model
 	local rig = PrologueFx.lodestarRig(parent)
+	feet = onFloor(feet, rig.model)
 	NpcRig.place(rig, feet)
+	-- gaps128: the same living idle as every quest giver (NpcGestures: breathing, weight shifts, a wave)
+	rig.model:SetAttribute("Gesture", "giver")
+	CollectionService:AddTag(rig.model, "NpcGesture")
 	local post = Instance.new("Part")
 	post.Name = "TalkPost"
 	post.Anchored = true

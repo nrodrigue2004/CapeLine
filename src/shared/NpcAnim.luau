@@ -1009,4 +1009,95 @@ function NpcAnim.sample(name: string, t: number, out: { [string]: { number } }?)
 	return o
 end
 
+-- ------------------------------------------------------------------ people: the living stand (gaps128)
+-- nate (2026-12-19): "npcs in capeline kinda just floating ... at least give them believable idle poses" ("i mean
+-- quest givers"). Between gestures a giver stood in the rig's bind pose: legs locked straight, arms pinned to the
+-- sides, nothing moving. stand(seed, t) is the layer under every gesture: one of four stances picked by the
+-- person's seed, held the way people stand (the weight on one leg with the other knee soft, or square), the
+-- arms easy and a little out from the body, breathing in the chest and shoulders, a slow sway, the head
+-- drifting as they look about, and now and then the weight moving over to the other leg and back. Rates and
+-- sizes differ a little per seed so a row of givers never moves in step. Degrees (x, y, z) per joint as the
+-- clips use them (Shoulder x forward, z out, positive to the right; Elbow x bends; Knee x negative bends; Neck
+-- y turns); `lift` (studs, Root only) the small drop of a bent knee.
+NpcAnim.STANCES = { "weightRight", "weightLeft", "clasped", "easy" }
+
+local TAU = math.pi * 2
+local function wave(t: number, period: number, phase: number): number
+	return math.sin(t * TAU / period + phase)
+end
+local function smooth01(x: number): number
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+-- the stance a seed (0 to 1) picks
+function NpcAnim.stance(seed: number): string
+	return NpcAnim.STANCES[math.floor(seed * 4 + 1e-9) % 4 + 1]
+end
+
+function NpcAnim.stand(seed: number, t: number, out: { [string]: { number } }?): { [string]: { number } }
+	local o = out or {}
+	if out then
+		table.clear(out)
+	end
+	local kind = NpcAnim.stance(seed)
+	local s2 = (seed * 7.31) % 1 -- a second number from the seed for rates and sizes
+	local breath = wave(t, 3.4 + s2 * 1.6, seed * 9) -- -1 (out) to 1 (in)
+	local sway = wave(t, 7 + s2 * 5, seed * 5)
+	-- the head looks about: two slow waves so it never repeats in an obvious loop
+	local look = 0.65 * wave(t, 11 + s2 * 6, seed * 13) + 0.35 * wave(t, 4.7 + seed * 2, s2 * 7)
+	local nod = wave(t, 6.3 + s2 * 3, seed * 3)
+	-- weight: +1 all on the right leg, -1 all on the left, 0 square. A hip stance moves over to the other leg
+	-- for a while every 14 to 24 s (a smooth 1.4 s shift each way), then back
+	local w = 0
+	if kind == "weightRight" or kind == "weightLeft" then
+		local home = if kind == "weightRight" then 1 else -1
+		local cycle = 14 + s2 * 10
+		local at = (t + seed * cycle) % cycle
+		local away = smooth01(at / 1.4) * (1 - smooth01((at - 5.5) / 1.4)) -- 5.5 s on the other leg
+		w = home * (1 - 2 * away)
+	end
+	local bendR = math.max(0, -w) -- the free leg's knee softens
+	local bendL = math.max(0, w)
+	local tilt = 3 * w -- the hip drops on the free leg's side (Root roll), legs kept upright under it
+	o.Root = { 0, 0, tilt + 0.6 * sway }
+	o.Waist = { 1.2 * breath, 3 * look, -0.7 * tilt - 0.4 * sway } -- the chest stays upright over the tilted hips
+	o.Neck = { -2 + 2.5 * nod, 16 * look, -1.5 * w }
+	o.RightHip = { 7 * bendR, 6 * bendR, -tilt }
+	o.LeftHip = { 7 * bendL, -6 * bendL, -tilt }
+	o.RightKnee = { -2 - 18 * bendR }
+	o.LeftKnee = { -2 - 18 * bendL }
+	o.RightAnkle = { 2 + 11 * bendR }
+	o.LeftAnkle = { 2 + 11 * bendL }
+	local spread = 4 + 1.5 * s2 + 0.8 * breath -- arms just off the sides, lifting a little as they breathe in
+	if kind == "clasped" then
+		-- hands loosely together in front at the belt: the upper arms forward a little and turned in, the
+		-- forearms across
+		o.RightShoulder = { 18 + 0.8 * breath, 24, 3 }
+		o.LeftShoulder = { 18 + 0.8 * breath, -24, -3 }
+		o.RightElbow = { 52 }
+		o.LeftElbow = { 52 }
+		o.RightWrist = { 0, 10, 0 }
+		o.LeftWrist = { 0, -10, 0 }
+	elseif kind == "easy" then
+		-- arms hanging easy, one a touch forward, elbows soft
+		o.RightShoulder = { 4 + 2 * sway, 0, spread }
+		o.LeftShoulder = { -2 - 2 * sway, 0, -spread }
+		o.RightElbow = { 10 }
+		o.LeftElbow = { 7 }
+		o.RightWrist = { 0, -8, 0 }
+		o.LeftWrist = { 0, 8, 0 }
+	else
+		-- weight on one leg: the arm on the standing side hangs a little back, the other a little forward
+		local side = if w >= 0 then 1 else -1
+		o.RightShoulder = { -3 * side + 1.5 * sway, 0, spread }
+		o.LeftShoulder = { 3 * side - 1.5 * sway, 0, -spread }
+		o.RightElbow = { 8 + 4 * math.max(0, -side) }
+		o.LeftElbow = { 8 + 4 * math.max(0, side) }
+		o.RightWrist = { 0, -6, 0 }
+		o.LeftWrist = { 0, 6, 0 }
+	end
+	return o
+end
+
 return NpcAnim

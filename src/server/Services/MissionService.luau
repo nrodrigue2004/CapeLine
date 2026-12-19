@@ -34,6 +34,7 @@
 --   (Shared.MapSites gives the same point names in world studs), its set pieces a Sites model in the run's phase;
 --   the Safehouse's tunnels and the side quest pockets stay pockets (see buildSite).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -872,8 +873,15 @@ local function personRig(run: Run, who: string, p: { number }, face: Vector3?): 
 		local f = face or v3(from)
 		local d = Vector3.new(f.X - p[1], 0, f.Z - p[3])
 		local yaw = if d.Magnitude > 0.1 then math.atan2(-d.X, -d.Z) else 0
-		NpcRig.place(rig, CFrame.new(v3(p, -1.5)) * CFrame.Angles(0, yaw, 0))
+		-- gaps128 (nate: "npcs in capeline kinda just floating"): a layout point is 3 studs over its floor (a
+		-- hero's root height), so the old 1.5 down left them standing a stud and a half in the air. Down to the
+		-- floor, then settled on whatever is really there (a deck, a road, a roof), with the same living idle as
+		-- the side quest givers (NpcGestures)
+		NpcRig.place(rig, CFrame.new(v3(p, -3)) * CFrame.Angles(0, yaw, 0))
+		rig.model:SetAttribute("Gesture", "giver")
+		CollectionService:AddTag(rig.model, "NpcGesture")
 		rig.model.Parent = run.model
+		SiteKit.settle(rig.model, p[2] - 3)
 		made = rig.model
 	end)
 	return made

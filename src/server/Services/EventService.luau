@@ -1359,6 +1359,30 @@ local function partOf(ev: Live): number?
 	return nil
 end
 
+-- gaps128: the pieces of an event still to do, as "x,z,x,z,..." (at most 6; a string so SendGate's change key sees
+-- it): generators, gates and
+-- clamps not done yet, and a rescue's boats. The devices mark each one (WorldHud), so a piece 250 studs from the
+-- event's own star can be found
+local function points(ev: Live): string
+	local out = {}
+	if not EventPlan.pointName(EC, ev.id) then
+		return ""
+	end
+	for _, g in ev.generators do
+		if not g.done and #out < 12 then
+			table.insert(out, math.floor(g.pos.X))
+			table.insert(out, math.floor(g.pos.Z))
+		end
+	end
+	for _, pad in ev.pads or {} do
+		if #out < 12 then
+			table.insert(out, math.floor(pad.pos.X))
+			table.insert(out, math.floor(pad.pos.Z))
+		end
+	end
+	return table.concat(out, ",")
+end
+
 local function packet(): { any }
 	local now = os.clock()
 	local list = {}
@@ -1379,6 +1403,7 @@ local function packet(): { any }
 			if ev.side then ev.side.villain else 0,
 			-- (Lane B, after polish pass 34) 1 when have/need is a one-target event's health percent (EventPlan.shown)
 			if need ~= ev.need then 1 else 0,
+			points(ev), -- gaps128
 		})
 	end
 	return list

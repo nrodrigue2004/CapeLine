@@ -346,6 +346,10 @@ local function worldData(sim: any, result: boolean)
 		need = 12,
 		ends = os.clock() + 200,
 	}
+	-- gaps128: carrying someone from the Tidal surge: the drop-off row on top of the tracker
+	pcall(function()
+		sim.player:SetAttribute("RescueTo", V3.new(160, 0, -260))
+	end)
 	WC.contracts = { { num(cfg.Contracts.types, "VaultJob"), 1, 2, 120, 30, -40, 0, 0, 0 } }
 	WC.boss = {
 		state = 3,

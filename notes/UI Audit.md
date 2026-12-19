@@ -4,7 +4,7 @@ Written by `bash tests/ui_audit.sh` (every screen and panel drawn headless by te
 
 **Findings:** 0 Critical, 0 High, 0 Medium, 21 Low.
 
-**Drawn:** PC 35 screens; Tablet 35 screens; Phone 35 screens; SmallPhone 35 screens; TallPhone 35 screens.
+**Drawn:** PC 36 screens; Tablet 36 screens; Phone 36 screens; SmallPhone 36 screens; TallPhone 36 screens.
 
 ## Low
 - **creator** (SmallPhone): the text "Drag to turn" (TextLabel) is 8 px

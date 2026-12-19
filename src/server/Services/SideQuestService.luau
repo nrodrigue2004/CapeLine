@@ -144,6 +144,8 @@ type Goal = {
 	inside: { [Player]: boolean }?, -- who stood in the pocket's ring last tick (a run starts on a fresh step in)
 	deep: boolean?, -- built under the sea (lore step 11, the Underwater chain)
 	pins: { number }, -- buildings held whole while this goal stands on their roofs (BuildingService.pin)
+	person: any?, -- (gaps128) a carry's person (SiteKit.citizen): the mark is on them until picked up
+	pickups: { any }?, -- (gaps128) a fetch's pieces: the mark on the next one still lying there
 	done: boolean,
 	-- the failsafes (missions lane 2026-11-23, Config.SideQuests.failsafe): when it last made progress, what it had
 	-- then, its robots' health then, how long each robot has been out of reach, SKIP AHEAD offered, and taken
@@ -326,6 +328,15 @@ local function helperRig(id: string, h: any): any
 	return rig
 end
 
+-- gaps128: a giver's own turn (a hash of their name), so a row of them is not a row of statues facing north
+local function giverYaw(name: string): number
+	local h = 0
+	for i = 1, #name do
+		h = (h * 31 + string.byte(name, i)) % 3600
+	end
+	return math.rad(h / 10)
+end
+
 local function npcModel(
 	name: string,
 	color: { number },
@@ -350,7 +361,8 @@ local function npcModel(
 	local holder = SiteKit.model("Giver" .. name) -- where SiteKit keeps site models
 	m.Parent = holder.Parent
 	holder:Destroy()
-	NpcRig.place(rig, CFrame.new(pos))
+	-- gaps128: facing the street a little off square (no two givers at the same angle), soles on the real ground
+	NpcRig.place(rig, CFrame.new(pos) * CFrame.Angles(0, giverYaw(name), 0))
 	local head = rig.parts.Head
 	local mark = SiteKit.part(
 		m,
@@ -378,6 +390,7 @@ local function npcModel(
 	label.Parent = tag
 	giverIcon(tag, label)
 	tag.Parent = head
+	SiteKit.settle(m, pos.Y)
 	return m, rig.root
 end
 
@@ -463,6 +476,7 @@ local function relayModel(name: string, color: { number }, pos: Vector3): (Model
 	label.Parent = tag
 	giverIcon(tag, label)
 	tag.Parent = box
+	SiteKit.settle(m, pos.Y) -- gaps128: the post's foot on the real ground
 	return m, box
 end
 
@@ -767,14 +781,14 @@ local function build(g: Group, key: string, st: any): Goal
 			end
 		end
 	elseif k == "fetch" then
+		goal.pickups = {}
 		for i = 1, st.count or 1 do
 			local at = spotFor(g, home, st.range)
-			table.insert(
-				goal.things,
-				SiteKit.pickup(at, 8, Color3.fromRGB(120, 220, 255), function()
-					setHave(g, goal, goal.have + 1)
-				end, nil, mine)
-			)
+			local h = SiteKit.pickup(at, 8, Color3.fromRGB(120, 220, 255), function()
+				setHave(g, goal, goal.have + 1)
+			end, nil, mine)
+			table.insert(goal.things, h)
+			table.insert(goal.pickups, h)
 			if i == 1 then
 				goal.target = at
 				if st.guards then
@@ -852,18 +866,17 @@ local function build(g: Group, key: string, st: any): Goal
 				return helperRig(hid :: string, h)
 			end
 			else nil
-		table.insert(
-			goal.things,
-			SiteKit.citizen(who, {
-				pads = { pad },
-				who = mine,
-				-- a named one to carry (Config.NpcLooks.helpers: Finn, Master Hoshi) in their own look
-				person = carried,
-				onSafe = function()
-					setHave(g, goal, goal.need)
-				end,
-			})
-		)
+		local person = SiteKit.citizen(who, {
+			pads = { pad },
+			who = mine,
+			-- a named one to carry (Config.NpcLooks.helpers: Finn, Master Hoshi) in their own look
+			person = carried,
+			onSafe = function()
+				setHave(g, goal, goal.need)
+			end,
+		})
+		table.insert(goal.things, person)
+		goal.person = person
 		goal.target = if g.deep then who else padAt
 	elseif k == "race" then
 		local rings = {}
@@ -970,6 +983,9 @@ local function build(g: Group, key: string, st: any): Goal
 			end
 		end)
 		SiteKit.place(prop, at)
+		if st.witness then
+			SiteKit.settle(prop, at.Y) -- gaps128: the witness's soles on the real ground
+		end
 		table.insert(goal.things, prop)
 	elseif k == "chase" and st.course and courseRoofs(st.course) then
 		-- lore step 11, chain 2: the runner hops the course's roofs (it loops until caught)
@@ -1093,6 +1109,21 @@ local function stateFor(g: Group?, player: Player): { [string]: any }
 		return { bit = 0 }
 	end
 	local t = if goal.st.kind == "find" then nil else goal.target
+	-- gaps128 (nate: "am i supposed to do somethign else? if so then why dont i, the player, know that?"): a carry's
+	-- mark is on the person until someone picks them up, then on the drop-off (it sat on the drop-off from the
+	-- start, so a new hero walked to an empty circle); a fetch's on the next piece still lying there (it stayed on
+	-- the first one after it was taken)
+	local person = goal.person
+	if goal.st.kind == "carry" and person and person.state == "stuck" then
+		t = person.home
+	elseif goal.st.kind == "fetch" and goal.pickups then
+		for _, h in goal.pickups do
+			if not h.taken then
+				t = h.pos
+				break
+			end
+		end
+	end
 	local card = nil
 	if goal.st.kind == "finale" then
 		card = if g.test

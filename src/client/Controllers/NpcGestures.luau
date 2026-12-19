@@ -6,6 +6,10 @@
 -- stands close, a beckon or a point when one is in sight, otherwise arms crossed, a look round, a check of the
 -- time or a shrug every few seconds. Written to Motor6D.Transform in PreSimulation (local to this device, like
 -- every other pose), under FrameProf. Looks only.
+-- * gaps128 (nate: "npcs in capeline kinda just floating ... at least give them believable idle poses"): under every
+--   gesture runs Shared.NpcAnim.stand, the living stand (a stance per person: weight on a leg, clasped hands or
+--   arms easy; breathing, a slow sway, the head looking about, a weight shift now and then), and the head turns
+--   to a hero who comes over. Past the animated few they hold their stance still (not the bind pose).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -34,6 +38,10 @@ type Person = {
 	greeted: boolean,
 	seed: number,
 	touched: { [Motor6D]: boolean },
+	stand: number, -- the stance seed (fixed per person; seed moves on with every pick)
+	clock: number, -- their own time offset, so two givers never breathe in step
+	look: number, -- the head's turn toward a hero (degrees, eased)
+	still: boolean, -- holding their stance still (out of range)
 }
 
 local TAG = "NpcGesture"
@@ -45,6 +53,15 @@ local RAD = math.rad
 -- Motor6Ds or AnimationConstraints (Shared.RigJoints; fix-anims 2026-11-19), both posed on Transform
 local function motorsOf(m: Model): { [string]: Motor6D }
 	return RigJoints.of(m) :: any
+end
+
+-- a person's stance from their name (the same giver stands the same way on every device and every visit)
+local function standSeed(m: Instance): number
+	local h = 7
+	for i = 1, #m.Name do
+		h = (h * 131 + string.byte(m.Name, i)) % 100003
+	end
+	return (h % 1000) / 1000
 end
 
 local function add(m: Instance)
@@ -66,6 +83,10 @@ local function add(m: Instance)
 		greeted = false,
 		seed = math.random(),
 		touched = {},
+		stand = standSeed(m),
+		clock = math.random() * 60,
+		look = 0,
+		still = false,
 	}
 end
 
@@ -74,6 +95,49 @@ local function rest(p: Person)
 		m.Transform = CFrame.identity
 	end
 	table.clear(p.touched)
+end
+
+local standScratch: { [string]: { number } } = {}
+
+local function cf(a: { number }): CFrame
+	local c = CFrame.Angles(RAD(a[1] or 0), RAD(a[2] or 0), RAD(a[3] or 0))
+	return if a[4] then CFrame.new(0, a[4], 0) * c else c
+end
+
+-- out of range: their stance held still, written once (cheap), never the bind pose
+local function hold(p: Person)
+	if p.still then
+		return
+	end
+	if not next(p.motors) then
+		p.motors = motorsOf(p.model)
+	end
+	rest(p)
+	local pose = NpcAnim.stand(p.stand, p.clock, standScratch)
+	for joint, a in pose do
+		local m = p.motors[joint]
+		if m then
+			m.Transform = cf(a)
+			p.touched[m] = true
+		end
+	end
+	p.still = true
+end
+
+-- the nearest hero's position to a person, or nil (for the head's turn)
+local function heroNear(pos: Vector3, range: number): Vector3?
+	local best, at = range, nil
+	for _, pl in Players:GetPlayers() do
+		local ch = pl.Character
+		local r = ch and ch.PrimaryPart
+		if r and PhaseClient.seesPlayer(pl) then
+			local d = (r.Position - pos).Magnitude
+			if d < best then
+				best, at = d, r.Position
+			end
+		end
+	end
+	return at
 end
 
 -- the nearest hero's distance from a person (studs)
@@ -95,7 +159,7 @@ local function nearer(a: Person, b: Person): boolean
 	return dist[a] < dist[b]
 end
 
-local function update()
+local function update(dt: number?)
 	local now = os.clock()
 	local Q = QualityController.preset
 	local near, most = Q.gestureNear or 70, Q.gestureMax or 8
@@ -111,19 +175,18 @@ local function update()
 			if d <= near then
 				dist[p] = d
 				table.insert(order, p)
-			elseif next(p.touched) then
-				rest(p)
+			else
+				hold(p)
 			end
 		end
 	end
 	table.sort(order, nearer)
 	for i, p in order do
 		if i > most then
-			if next(p.touched) then
-				rest(p)
-			end
+			hold(p)
 			continue
 		end
+		p.still = false
 		if not next(p.motors) then
 			p.motors = motorsOf(p.model) -- streamed in after the tag
 		end
@@ -157,24 +220,42 @@ local function update()
 			p.clip = nil
 			clip, c = nil, nil
 		end
-		if not c or not clip then
-			if next(p.touched) then
-				rest(p)
-			end
-			continue
+		-- the living stand under everything, then the gesture over it (faded in and out)
+		local base = NpcAnim.stand(p.stand, now + p.clock, standScratch)
+		local w = 0
+		local pose: { [string]: { number } }? = nil
+		if c and clip then
+			w = NpcAnim.weight(t, c.dur, G.fade, p.held or c.loop)
+			pose = NpcAnim.sample(clip, t, scratch)
 		end
-		local w = NpcAnim.weight(t, c.dur, G.fade, p.held or c.loop)
-		local pose = NpcAnim.sample(clip, t, scratch)
-		for joint, a in pose do
-			local m = p.motors[joint]
-			if m then
-				m.Transform = CFrame.identity:Lerp(CFrame.Angles(RAD(a[1]), RAD(a[2]), RAD(a[3])), w)
+		-- the head (and a little of the chest) turns to a hero who comes over, eased, at most 50 degrees
+		local want = 0
+		local other = heroNear(root.Position, G.farRange)
+		if other then
+			local d = root.CFrame:PointToObjectSpace(other)
+			want = math.clamp(math.deg(math.atan2(-d.X, -d.Z)), -50, 50)
+		end
+		p.look += (want - p.look) * (1 - math.exp(-3 * (dt or 1 / 60)))
+		for joint, m in p.motors do
+			local b = base[joint]
+			local g = pose and pose[joint]
+			local out: CFrame? = nil
+			if b and g then
+				out = cf(b):Lerp(cf(g), w)
+			elseif g then
+				out = CFrame.identity:Lerp(cf(g), w)
+			elseif b then
+				out = cf(b)
+			end
+			if joint == "Neck" then
+				out = (out or CFrame.identity) * CFrame.Angles(0, RAD(p.look * 0.7), 0)
+			elseif joint == "Waist" then
+				out = (out or CFrame.identity) * CFrame.Angles(0, RAD(p.look * 0.25), 0)
+			end
+			if out then
+				m.Transform = out
 				p.touched[m] = true
-			end
-		end
-		-- joints the last gesture moved and this one does not go back to rest
-		for m in p.touched do
-			if not pose[m.Name] then
+			elseif p.touched[m] then
 				m.Transform = CFrame.identity
 				p.touched[m] = nil
 			end

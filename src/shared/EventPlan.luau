@@ -592,4 +592,33 @@ function EventPlan.sideGaps(cfg: any): { string }
 	return bad
 end
 
+-- gaps128: what to do in an event (the tracker's line) for a side ("hero" or "villain"): its own hint, else its goal's
+function EventPlan.hint(EC: any, id: string, side: string?): string
+	local def = EC.events[id]
+	if not def then
+		return ""
+	end
+	local villain = side == "villain"
+	if villain and def.villainHint then
+		return def.villainHint
+	end
+	if def.hint then
+		return def.hint
+	end
+	local row = EC.hints and EC.hints[def.goal]
+	if not row then
+		return ""
+	end
+	return if villain and row[2] then row[2] else row[1]
+end
+
+-- gaps128: the world mark's name over an event's pieces still to do, or nil when its pieces get no marks
+function EventPlan.pointName(EC: any, id: string): string?
+	local def = EC.events[id]
+	if not def then
+		return nil
+	end
+	return def.point or (EC.points and EC.points[def.goal])
+end
+
 return EventPlan

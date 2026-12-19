@@ -95,6 +95,24 @@ return {
 	rare = { "YourDouble" },
 	-- the side tier (scheduler.side): one side defends, the other steals (lore step 12)
 	side = { "DataTruck", "UptownVault", "SparkShipment" },
+	-- gaps128 (nate: "i try to rescue npc ... nothing happens. am i supposed to do somethign else? if so then why
+	-- dont i, the player, know that?"): what to do, on the tracker's event row the whole time it runs (the start's
+	-- name card shows once and a hero who heads over later never saw it). A short line per goal, an event's own
+	-- `hint` / `villainHint` over it; and the name on the world marks over each piece still to do (`point`:
+	-- generators, gates, clamps, the rescue boats) so a piece 250 studs from the event's star can be found.
+	hints = {
+		shards = { "Grab the falling shards" },
+		robots = { "Beat the robot waves" },
+		rescue = { "Carry people to boats", "Carry your crew to boats" },
+		hold = { "Stand in the gold ring" },
+		train = { "Hit the train to stop it" },
+		generators = { "Beat guards, hold rings" },
+		object = { "Hit it to bring it down" },
+		objects = { "Break each marked target" },
+		float = { "Hit the float to stop it" },
+		twin = { "Beat your double" },
+	},
+	points = { generators = "GENERATOR", objects = "TARGET", rescue = "BOAT" },
 	events = {
 		MeteorShower = {
 			num = 1,
@@ -136,6 +154,8 @@ return {
 			pads = 2,
 		},
 		VaultBreach = {
+			hint = "Hold the vault's ring",
+			villainHint = "Crack it from its ring",
 			num = 4,
 			name = "Vault breach",
 			villainName = "Vault rush",
@@ -179,6 +199,7 @@ return {
 		},
 		-- 2026-11-17: more activities
 		AirshipDrop = {
+			hint = "Bring down the airship",
 			num = 7,
 			name = "Robot airship",
 			villainName = "Robot airship",
@@ -200,6 +221,7 @@ return {
 			waveGap = 28,
 		},
 		BridgeSiege = {
+			hint = "Hold the bridge's ring",
 			num = 8,
 			name = "Bridge siege",
 			villainName = "Bridge siege",
@@ -221,6 +243,8 @@ return {
 			waveGap = 25,
 		},
 		StadiumLockdown = {
+			point = "GATE",
+			hint = "Beat guards, hold gates",
 			num = 9,
 			name = "Stadium lockdown",
 			villainName = "Stadium lockdown",
@@ -236,6 +260,8 @@ return {
 			guards = { { "ShieldBearer", 1, "BruteBot" }, { "BurglarBot", 2 } },
 		},
 		PowerPlantOverload = {
+			point = "CLAMP",
+			hint = "Break each marked clamp",
 			num = 10,
 			name = "Power plant overload",
 			villainName = "Power grab", -- side-content: the Syndicate's own goal (draft for nate)
@@ -328,6 +354,8 @@ return {
 		-- * shards: every crystal counts for the side that grabs it; more when all are grabbed (or time is up)
 		--   wins, level is a draw (an odd count, so all grabbed always has a winner).
 		DataTruck = {
+			hint = "Stay near the truck",
+			villainHint = "Crack the truck",
 			num = 14,
 			name = "Data truck standoff",
 			villainName = "Data truck heist",
@@ -354,6 +382,8 @@ return {
 			waveGap = 30,
 		},
 		UptownVault = {
+			hint = "Hold the vault's ring",
+			villainHint = "Outnumber the Vigil",
 			num = 15,
 			name = "Uptown vault standoff",
 			villainName = "Uptown vault job",
@@ -376,6 +406,7 @@ return {
 			waveGap = 30,
 		},
 		SparkShipment = {
+			hint = "Grab the crystals",
 			num = 16,
 			name = "Spark crystal raid",
 			villainName = "Spark crystal shipment",

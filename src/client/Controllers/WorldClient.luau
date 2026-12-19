@@ -153,6 +153,14 @@ local function onEvents(data: { [string]: any })
 		ev.defend = if r[9] == 2 then "villain" elseif r[9] == 1 then "hero" else nil
 		ev.vigil, ev.syndicate = r[10] or 0, r[11] or 0
 		ev.pct = r[12] == 1 -- (Lane B, after polish pass 34) have/need is a one-target event's health percent
+		-- gaps128: the pieces still to do ("x,z,x,z"), marked by WorldHud
+		local pts = {}
+		if type(r[13]) == "string" then
+			for v in string.gmatch(r[13], "-?%d+") do
+				table.insert(pts, tonumber(v))
+			end
+		end
+		ev.points = pts
 	end
 	for num in WorldClient.events do
 		if not seen[num] then
