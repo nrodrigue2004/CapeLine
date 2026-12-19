@@ -131,7 +131,9 @@ return function(env: any)
 		check(lib({ night = true, district = "Docks" }) == C.cityNight, "one quiet piece at night")
 		check(lib({ district = "Nowhere" }) == C.city.Downtown, "outside a district: Downtown's piece")
 		check(lib({ mission = true }) == C.libraryFor.mission, "a mission's fuller piece")
-		check(lib({ boss = true }) == C.libraryFor.boss, "a boss's piece")
+		-- (gaps133) fights and bosses play our own orchestral battle loops, not the calm library pieces
+		check(lib({ boss = true }) == "boss", "a boss: our own boss theme")
+		check(lib({ hitAgo = 1, district = "Docks" }) == "combat", "a fight: our own battle loop")
 		check(lib({ opening = "ceremony" }) == "ceremony", "the prologue keeps our own music")
 		check(lib({ override = "victory" }) == "victory", "the film's own pick stays")
 		for _, row in C.libraryFor do

@@ -882,7 +882,10 @@ local function personRig(run: Run, who: string, p: { number }, face: Vector3?): 
 		rig.model:SetAttribute("Gesture", "giver")
 		CollectionService:AddTag(rig.model, "NpcGesture")
 		rig.model.Parent = run.model
-		SiteKit.settle(rig.model, p[2] - 3)
+		-- (gaps133, nate: "sometimes the characters are in the ground like act 2 mission 1. the spark family. or the
+		-- producer on last mission of act 1"): not every point is 3 studs over its floor (the Spark family's is half a
+		-- stud), and the settle only looked 1.2 studs over the guess, under the floor: it looks from over the point now
+		SiteKit.settle(rig.model, p[2] - 3, nil, 5.5, 4)
 		made = rig.model
 	end)
 	return made

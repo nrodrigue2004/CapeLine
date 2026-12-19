@@ -345,8 +345,11 @@ settleRay.IgnoreWater = true
 -- a little under (a road, a dip; never down to the next ledge under a balcony, whose own parts never collide)
 local SETTLE_UP, SETTLE_DOWN = 1.2, 1.6
 
-function SiteKit.settle(m: Model, feetY: number, tries: number?): ()
+-- (gaps133) `up` and `down` widen the search window over and under feetY (defaults 1.2 and 1.6): a mission point
+-- may be half a stud or 3 studs over its floor, so a person put there is searched for from over the point
+function SiteKit.settle(m: Model, feetY: number, tries: number?, up: number?, down: number?): ()
 	local left = tries or 15
+	local U, D = up or SETTLE_UP, down or SETTLE_DOWN
 	local function once(): boolean
 		if not m.Parent then
 			return true
@@ -359,11 +362,8 @@ function SiteKit.settle(m: Model, feetY: number, tries: number?): ()
 			end
 		end
 		settleRay.FilterDescendantsInstances = skip
-		local hit = Workspace:Raycast(
-			Vector3.new(at.X, feetY + SETTLE_UP, at.Z),
-			Vector3.new(0, -(SETTLE_UP + SETTLE_DOWN), 0),
-			settleRay
-		)
+		local hit =
+			Workspace:Raycast(Vector3.new(at.X, feetY + U, at.Z), Vector3.new(0, -(U + D), 0), settleRay)
 		if not hit then
 			return false
 		end

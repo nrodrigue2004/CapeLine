@@ -1156,10 +1156,13 @@ local Audio = {
 			Park = "cityPark",
 		},
 		cityNight = "cityNight",
+		-- (gaps133, nate: "maybe the game should have music for different context. like ambient and battle"): the
+		-- library's fight and boss pieces were calm underscores, so a fight sounded like the city. Fights and bosses
+		-- play our own orchestral battle loops again (combat: driving strings and drums; boss: the villain motif in the
+		-- low brass); the calm library pieces stay for the city, missions, the Deep and the HQ. libCombat and libBoss
+		-- stay listed, one line each to bring back.
 		libraryFor = {
 			mission = "libMission",
-			combat = "libCombat",
-			boss = "libBoss",
 			deep = "libDeep",
 			hq = "libHq",
 		},

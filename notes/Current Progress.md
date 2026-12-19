@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps133: mission people stand on their real floor (the Spark family, the producer: the settle looked under the floor when a point sat half a stud up); fights and bosses play the orchestral battle loops again, the calm library pieces stay for the city, missions, the Deep and the HQ. Studio 4421-4422.
 - 2026-12-19 playtest-gaps132: a lift at the foot of each Docks gantry crane and Crane Tower (a glowing pad; Ride up with B, X or a tap) puts any hero on top, no Flight needed (Shared.CraneLifts, CraneLiftService). Studio 4420.
 - 2026-12-19 playtest-gaps131: the Skylance fight's rail yard no longer catches heroes: the gantries' girder boxes made one hidden steel sheet at 21 studs over the whole yard (now the girder alone), and the yard's walls, masts, cabinets and carriage sides have no grip, so a hero knocked into one slides down instead of hanging on it. Studio 4419.
 - 2026-12-19 playtest-gaps130: the 102 side quest people who were waiting on uploaded clothes now wear real Roblox catalog Shirt and Pants (art/clothes/catalog_people.json, Config.ClothesSplit rows marked catalog; filtered for brands, shows, logos and crop tops, checked for full coverage, looked over front and back in art/preview/people_catalog_1-3.png). Story cast keeps its own suits. No upload needed. Studio 4417-4418.
