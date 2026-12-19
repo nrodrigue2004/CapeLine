@@ -1,0 +1,1430 @@
+{
+ "Ines": {
+  "shirt": {
+   "id": 6978401308,
+   "template": 6978401303,
+   "name": "vintage brown work jacket",
+   "creator": "thrifting"
+  },
+  "pants": {
+   "id": 11782101115,
+   "template": 11782101084,
+   "name": "vintage thrift brown work slacks w/ brown boots",
+   "creator": "vintesque"
+  }
+ },
+ "Bellman": {
+  "shirt": {
+   "id": 16829998398,
+   "template": 16829998331,
+   "name": "Black Double Breasted Frock Coat",
+   "creator": "The Autrisite Kingdom"
+  },
+  "pants": {
+   "id": 431141662,
+   "template": 431141661,
+   "name": "Black Dress Pants",
+   "creator": "Fusion© Clothing"
+  }
+ },
+ "Marisol": {
+  "shirt": {
+   "id": 5846238566,
+   "template": 5846238546,
+   "name": "Construction worker",
+   "creator": "Hina Titans :)"
+  },
+  "pants": {
+   "id": 7193043081,
+   "template": 7193043074,
+   "name": "Construction Worker -",
+   "creator": "Rascal's Clothing Store"
+  }
+ },
+ "Harbourmaster": {
+  "shirt": {
+   "id": 5294198751,
+   "template": 5294198725,
+   "name": "Black Peacoat (+)",
+   "creator": "WickyTheUnicorn"
+  },
+  "pants": {
+   "id": 5268624457,
+   "template": 5268624426,
+   "name": "white stitched navy jeans",
+   "creator": "twisted wear."
+  }
+ },
+ "Des": {
+  "shirt": {
+   "id": 6269703448,
+   "template": 6269703399,
+   "name": "[+] Generic Security Guard Uniform",
+   "creator": "Pripp"
+  },
+  "pants": {
+   "id": 6269704543,
+   "template": 6269704507,
+   "name": "[-] Generic Security Guard Uniform",
+   "creator": "Pripp"
+  }
+ },
+ "Architect": {
+  "shirt": {
+   "id": 8407846703,
+   "template": 8407846679,
+   "name": "grey long coat w/ black turtleneck | dark academia",
+   "creator": "Dark Academia Attire"
+  },
+  "pants": {
+   "id": 8407871891,
+   "template": 8407871869,
+   "name": "grey long coat w/ black turtleneck | dark academia",
+   "creator": "Dark Academia Attire"
+  }
+ },
+ "Milo": {
+  "shirt": {
+   "id": 7219481482,
+   "template": 7219481469,
+   "name": "💯 Blue and White Striped T-Shirt",
+   "creator": "K00L KIDS CLOTHING"
+  },
+  "pants": {
+   "id": 5367086289,
+   "template": 5367086250,
+   "name": "jeans",
+   "creator": "The Roblox Cyber Bully Termination Team"
+  }
+ },
+ "Primrose": {
+  "shirt": {
+   "id": 7219810343,
+   "template": 7219810340,
+   "name": "Lavender Sweater",
+   "creator": "Interlopers"
+  },
+  "pants": {
+   "id": 5173142600,
+   "template": 5173142584,
+   "name": "Lavender Skirt",
+   "creator": "Wabisabi"
+  }
+ },
+ "Bree": {
+  "shirt": {
+   "id": 6470557414,
+   "template": 6470557386,
+   "name": "Lifeguard Tee",
+   "creator": "OF9 Insurgency"
+  },
+  "pants": {
+   "id": 5633405569,
+   "template": 5633405541,
+   "name": "red shorts ",
+   "creator": "lurkks"
+  }
+ },
+ "Beachcomber": {
+  "shirt": {
+   "id": 2095348570,
+   "template": 2095348561,
+   "name": "Yellow Raincoat (Top)",
+   "creator": "Alpaca Clothing™"
+  },
+  "pants": {
+   "id": 2095346940,
+   "template": 2095346933,
+   "name": "Yellow Raincoat (Bottom)",
+   "creator": "Alpaca Clothing™"
+  }
+ },
+ "Odessa": {
+  "shirt": {
+   "id": 5206463682,
+   "template": 5206463653,
+   "name": "Librarian's Shirt",
+   "creator": "StaticEmbers"
+  },
+  "pants": {
+   "id": 6315153157,
+   "template": 6315153146,
+   "name": "Long Floral Maxi Skirt | Cottagecore",
+   "creator": "Light Academia Clothing"
+  }
+ },
+ "Thrapp": {
+  "shirt": {
+   "id": 489659766,
+   "template": 489659764,
+   "name": "Three Piece Black Suit-Prince",
+   "creator": "Prince Clothing"
+  },
+  "pants": {
+   "id": 489620529,
+   "template": 489620527,
+   "name": "Three Piece Black Suit Bottom-Prince",
+   "creator": "Prince Clothing"
+  }
+ },
+ "Rico": {
+  "shirt": {
+   "id": 5467830912,
+   "template": 5467830886,
+   "name": "purple jacket",
+   "creator": "BRАTZ$"
+  },
+  "pants": {
+   "id": 6111362171,
+   "template": 6111362140,
+   "name": "black jeans",
+   "creator": "uaeu"
+  }
+ },
+ "Conductor": {
+  "shirt": {
+   "id": 2280693161,
+   "template": 2280693152,
+   "name": "Rail Conductor - Train Driver Uniform Shirt.",
+   "creator": "Milford Railways"
+  },
+  "pants": {
+   "id": 2286235967,
+   "template": 2286235958,
+   "name": "Rail Conductor - Train Driver pants",
+   "creator": "Milford Railways"
+  }
+ },
+ "Hollis": {
+  "shirt": {
+   "id": 5605270349,
+   "template": 5605270342,
+   "name": "·ᴅᴠᴛᴡɴ || safety vest",
+   "creator": "·ᴅᴠᴛᴡɴ"
+  },
+  "pants": {
+   "id": 13583905800,
+   "template": 13583905790,
+   "name": "Blue Jeans, Dark [Work Boot] -",
+   "creator": "Blue Falcon Apparel"
+  }
+ },
+ "Surveyor": {
+  "shirt": {
+   "id": 4582780701,
+   "template": 4582780689,
+   "name": "Urban Exploration [+]",
+   "creator": "[ATF] Cinnabon Corporation"
+  },
+  "pants": {
+   "id": 4582780211,
+   "template": 4582780199,
+   "name": "Urban Exploration [-]",
+   "creator": "[ATF] Cinnabon Corporation"
+  }
+ },
+ "Juno": {
+  "shirt": {
+   "id": 2267280931,
+   "template": 2267280762,
+   "name": "[OTH] Lifeguard's Wetsuit",
+   "creator": "First Response LLC"
+  },
+  "pants": {
+   "id": 6883005335,
+   "template": 6883005333,
+   "name": "School Wetsuit -",
+   "creator": "reαlm"
+  }
+ },
+ "SalvageKing": {
+  "shirt": {
+   "id": 88863532513770,
+   "template": 120825714360013,
+   "name": "Navy vest black tie w/ gold stars pin chained",
+   "creator": "LowQualPlayer"
+  },
+  "pants": {
+   "id": 106227661876382,
+   "template": 82049885904744,
+   "name": "U.S. Navy Sailor Pants, Blue (DIRTY)",
+   "creator": "serendestiny"
+  }
+ },
+ "Priya": {
+  "shirt": {
+   "id": 6438277715,
+   "template": 6438277694,
+   "name": "Green Blazer & Beige Collar Shirt | Dark Academia",
+   "creator": "Light Academia Clothing"
+  },
+  "pants": {
+   "id": 6885987422,
+   "template": 6885987414,
+   "name": "Collar shirt & brown suspenders | dark academia",
+   "creator": "Light Academia Clothing"
+  }
+ },
+ "Crasher": {
+  "shirt": {
+   "id": 1106188576,
+   "template": 1106188571,
+   "name": "Pinstriped suit black",
+   "creator": "Miki's Clothing©"
+  },
+  "pants": {
+   "id": 1106182777,
+   "template": 1106182735,
+   "name": "Pinstriped suit black",
+   "creator": "Miki's Clothing©"
+  }
+ },
+ "Ludo": {
+  "shirt": {
+   "id": 3932244562,
+   "template": 3932244532,
+   "name": "orange sweater",
+   "creator": "ayzria's fans"
+  },
+  "pants": {
+   "id": 4611130384,
+   "template": 4611130375,
+   "name": "Navy Pants",
+   "creator": "Decimi Apparel"
+  }
+ },
+ "Fogmaker": {
+  "shirt": {
+   "id": 8671112847,
+   "template": 8671112836,
+   "name": "Grey Trench Coat  [Top] (Original)",
+   "creator": "Gonb.Inc"
+  },
+  "pants": {
+   "id": 8671128253,
+   "template": 8671128245,
+   "name": "Grey Trench Coat  [Bottom] (Original)",
+   "creator": "Gonb.Inc"
+  }
+ },
+ "Fenn": {
+  "shirt": {
+   "id": 6602162100,
+   "template": 6602162098,
+   "name": "White Chef Jacket",
+   "creator": "FileSaved"
+  },
+  "pants": {
+   "id": 6929517417,
+   "template": 6929517410,
+   "name": "Beige Pants",
+   "creator": "Phoeberries"
+  }
+ },
+ "Confectioner": {
+  "shirt": {
+   "id": 8781787336,
+   "template": 8781787325,
+   "name": "Pink Striped Scene Zip Up Jacket",
+   "creator": "DDesires"
+  },
+  "pants": {
+   "id": 6401710527,
+   "template": 6401710512,
+   "name": "Pink pants",
+   "creator": "Blueberry flowers"
+  }
+ },
+ "Kofi": {
+  "shirt": {
+   "id": 1144081700,
+   "template": 1144081683,
+   "name": "🎶Purple Bomber Jacket w/ Black Tee🎶",
+   "creator": "Moda Única"
+  },
+  "pants": {
+   "id": 1126795698,
+   "template": 1126795694,
+   "name": "🎶Purple Chinos w/ MU White Sneakers🎶",
+   "creator": "Moda Única"
+  }
+ },
+ "Bea": {
+  "shirt": {
+   "id": 10110752654,
+   "template": 10110752651,
+   "name": "Nurse Scrubs",
+   "creator": "Marizma Games"
+  },
+  "pants": {
+   "id": 10110754760,
+   "template": 10110754747,
+   "name": "Nurse Scrubs",
+   "creator": "Marizma Games"
+  }
+ },
+ "KennelKing": {
+  "shirt": {
+   "id": 9711645698,
+   "template": 9711645694,
+   "name": "Regency Blue Dress Coat Royal Regal",
+   "creator": "Luciole Studios"
+  },
+  "pants": {
+   "id": 9711643491,
+   "template": 9711643486,
+   "name": "Blue Suit and Pants and Dress Coat Regal Royalty",
+   "creator": "Luciole Studios"
+  }
+ },
+ "Mags": {
+  "shirt": {
+   "id": 6566449835,
+   "template": 6566449820,
+   "name": "三崎 - Fisherman",
+   "creator": "MISAKI, FISHING CO."
+  },
+  "pants": {
+   "id": 6566450976,
+   "template": 6566450954,
+   "name": "三崎 - Fisherman",
+   "creator": "MISAKI, FISHING CO."
+  }
+ },
+ "GullKing": {
+  "shirt": {
+   "id": 25371255,
+   "template": 25371254,
+   "name": "White Suit",
+   "creator": "polarpanda16"
+  },
+  "pants": {
+   "id": 6946482171,
+   "template": 6946482166,
+   "name": "White Suit Pants",
+   "creator": "UncutRoses"
+  }
+ },
+ "Clem": {
+  "shirt": {
+   "id": 6247992888,
+   "template": 6247992863,
+   "name": "red plaid shirt",
+   "creator": "Aesthetic Vibe"
+  },
+  "pants": {
+   "id": 6400683818,
+   "template": 6400683754,
+   "name": "[-] Denim Overalls ",
+   "creator": "Leaf Outfitters"
+  }
+ },
+ "Saucerman": {
+  "shirt": {
+   "id": 4524750448,
+   "template": 4524750440,
+   "name": "Silver Sequin New Years Suit✨ (top)",
+   "creator": "rileyroseline"
+  },
+  "pants": {
+   "id": 4525893792,
+   "template": 4525893781,
+   "name": "New Years Silver Starry Suit⭐",
+   "creator": "rileyroseline"
+  }
+ },
+ "Rory": {
+  "shirt": {
+   "id": 6972324100,
+   "template": 6972324095,
+   "name": "Kakyoin Jojo's Bizarre Adventure Shirt",
+   "creator": "nayeonie's delivery service"
+  },
+  "pants": {
+   "id": 6972330493,
+   "template": 6972330484,
+   "name": "Kakyoin Jojo's Bizarre Adventure Pants",
+   "creator": "nayeonie's delivery service"
+  }
+ },
+ "FossilQueen": {
+  "shirt": {
+   "id": 14642970638,
+   "template": 14642970613,
+   "name": "Safari",
+   "creator": "Shotgun Blues"
+  },
+  "pants": {
+   "id": 17089943255,
+   "template": 17089943227,
+   "name": "Safari",
+   "creator": "Shotgun Blues"
+  }
+ },
+ "Coralie": {
+  "shirt": {
+   "id": 15030948955,
+   "template": 15030948939,
+   "name": "Vintage Diving Suit [+]",
+   "creator": "Fabbarel"
+  },
+  "pants": {
+   "id": 15025020889,
+   "template": 15025020873,
+   "name": "Vintage Diving Suit [-]",
+   "creator": "Fabbarel"
+  }
+ },
+ "Angler": {
+  "shirt": {
+   "id": 15244515241,
+   "template": 15244515211,
+   "name": "Navy Blue Long Trench Victorian Coat",
+   "creator": "idea.exe"
+  },
+  "pants": {
+   "id": 17886561880,
+   "template": 17886561855,
+   "name": "Black Long Trench Victorian Coat",
+   "creator": "idea.exe"
+  }
+ },
+ "Odile": {
+  "shirt": {
+   "id": 88373677786239,
+   "template": 125316670399403,
+   "name": "Old Money Burgundy oversized Blazer [Top]",
+   "creator": "NOHALICE"
+  },
+  "pants": {
+   "id": 127493424240059,
+   "template": 115018940915213,
+   "name": "Old Money Tailored Burgundy Pants",
+   "creator": "NOHALICE"
+  }
+ },
+ "Forger": {
+  "shirt": {
+   "id": 144076358,
+   "template": 144076357,
+   "name": "Blue and Black Motorcycle Shirt",
+   "creator": "Roblox"
+  },
+  "pants": {
+   "id": 4911295709,
+   "template": 4911295670,
+   "name": "Black Jeans",
+   "creator": "Retro Roblox Revival"
+  }
+ },
+ "Hattie": {
+  "shirt": {
+   "id": 9497167575,
+   "template": 9497167561,
+   "name": "White buttoned up formal shirt light academia",
+   "creator": "mothyglory"
+  },
+  "pants": {
+   "id": 16704799172,
+   "template": 16704799103,
+   "name": "dark blue pants [+]",
+   "creator": "cuties ! -.-"
+  }
+ },
+ "Postmaster": {
+  "shirt": {
+   "id": 4310988866,
+   "template": 4310988836,
+   "name": "1900s Charcoal Outdoor Coat [M] [T]",
+   "creator": "Style Abby"
+  },
+  "pants": {
+   "id": 4310853722,
+   "template": 4310853692,
+   "name": "1900s Walking Trousers [M] [Charcoal]",
+   "creator": "Style Abby"
+  }
+ },
+ "Dex": {
+  "shirt": {
+   "id": 13971707338,
+   "template": 13971707311,
+   "name": "Firefighter +",
+   "creator": "Dioclean Emporium"
+  },
+  "pants": {
+   "id": 3990552,
+   "template": 3990551,
+   "name": "Fire Fighter Pants",
+   "creator": "Bobbysayhi"
+  }
+ },
+ "Firebug": {
+  "shirt": {
+   "id": 3443333040,
+   "template": 3443333014,
+   "name": "Orange suit",
+   "creator": "TGS Clothing"
+  },
+  "pants": {
+   "id": 112311114,
+   "template": 112311113,
+   "name": "Orange Suit Pants",
+   "creator": "MisterPregame"
+  }
+ },
+ "Suki": {
+  "shirt": {
+   "id": 6182435895,
+   "template": 6182435864,
+   "name": "Blue hoodie ",
+   "creator": "Nugget tree"
+  },
+  "pants": {
+   "id": 5824233770,
+   "template": 5824233751,
+   "name": "Jeans✨✨",
+   "creator": "Inscritos da Isah Gamer"
+  }
+ },
+ "SkyBaron": {
+  "shirt": {
+   "id": 6224383712,
+   "template": 6224383690,
+   "name": "Pilot Uniform",
+   "creator": "Jettello"
+  },
+  "pants": {
+   "id": 4665857493,
+   "template": 4665857484,
+   "name": "pilot pants",
+   "creator": "the Australian militarily"
+  }
+ },
+ "Tali": {
+  "shirt": {
+   "id": 5431246652,
+   "template": 5431246630,
+   "name": "Park Ranger Jacket Class A",
+   "creator": "SweetWater County Parks"
+  },
+  "pants": {
+   "id": 9340200644,
+   "template": 9340200639,
+   "name": "Khaki pants",
+   "creator": "Outfit Life"
+  }
+ },
+ "Goldtooth": {
+  "shirt": {
+   "id": 35453794,
+   "template": 35453793,
+   "name": "Dread Pirate Coat",
+   "creator": "Blotnik"
+  },
+  "pants": {
+   "id": 35453842,
+   "template": 35453841,
+   "name": "Dread Pirate Coat Pants",
+   "creator": "Blotnik"
+  }
+ },
+ "Hank": {
+  "shirt": {
+   "id": 5974035193,
+   "template": 5974035179,
+   "name": "collared striped tie under sweater vest",
+   "creator": "ŁPC"
+  },
+  "pants": {
+   "id": 12340243073,
+   "template": 12340243050,
+   "name": "BLACK PANTS",
+   "creator": "Gatrik"
+  }
+ },
+ "Oriel": {
+  "shirt": {
+   "id": 3362851032,
+   "template": 3362851015,
+   "name": "Purple King Robes",
+   "creator": "(CC) Cobra Clothing"
+  },
+  "pants": {
+   "id": 6065554395,
+   "template": 6065554379,
+   "name": "Purple pants :)",
+   "creator": "c0smic friends"
+  }
+ },
+ "Wes": {
+  "shirt": {
+   "id": 5962448334,
+   "template": 5962448318,
+   "name": "Plain Blue Shirt",
+   "creator": "Epic People Gang"
+  },
+  "pants": {
+   "id": 3487340999,
+   "template": 3487340964,
+   "name": "denim shorts",
+   "creator": "ayzria's fans"
+  }
+ },
+ "HollowGhost": {
+  "shirt": {
+   "id": 9324275478,
+   "template": 9324275461,
+   "name": "✨Black Suit✨",
+   "creator": "Pockety"
+  },
+  "pants": {
+   "id": 7213050346,
+   "template": 7213050334,
+   "name": "Black Suit Pants",
+   "creator": "Rule Breakers Bacons"
+  }
+ },
+ "Ozzie": {
+  "shirt": {
+   "id": 689673409,
+   "template": 689673395,
+   "name": "New Miner",
+   "creator": "Blotnik"
+  },
+  "pants": {
+   "id": 13439007777,
+   "template": 13439007740,
+   "name": "Work Pants",
+   "creator": "Nuclear Research Installation"
+  }
+ },
+ "Facet": {
+  "shirt": {
+   "id": 680013260,
+   "template": 680013257,
+   "name": "Business Woman - Blazer Jacket / Suit [+]",
+   "creator": "[ATF] The Ravagers"
+  },
+  "pants": {
+   "id": 679995373,
+   "template": 679995369,
+   "name": "Business Man - Blazer Jacket / Suit [-]",
+   "creator": "[ATF] The Ravagers"
+  }
+ },
+ "Ana": {
+  "shirt": {
+   "id": 9956495746,
+   "template": 9956495730,
+   "name": "Gamma-6 Wetsuit [+]",
+   "creator": "Direct Action Attire"
+  },
+  "pants": {
+   "id": 135949333512083,
+   "template": 98197445365097,
+   "name": "Pressure EXR-P Wetsuit Tanktop",
+   "creator": "kriskross_applsauc"
+  }
+ },
+ "Barnacle": {
+  "shirt": {
+   "id": 9530339370,
+   "template": 9530339362,
+   "name": "Circus ringmaster clowncore red and gold suit",
+   "creator": "Damien_thebluboi"
+  },
+  "pants": {
+   "id": 9530333889,
+   "template": 9530333878,
+   "name": "Circus ringmaster clowncore striped pants",
+   "creator": "Damien_thebluboi"
+  }
+ },
+ "Benji": {
+  "shirt": {
+   "id": 2641889349,
+   "template": 2641889344,
+   "name": "[The Bellhop] Jacket",
+   "creator": "Luciano's"
+  },
+  "pants": {
+   "id": 2641889729,
+   "template": 2641889723,
+   "name": "[The Bellhop] Pants",
+   "creator": "Luciano's"
+  }
+ },
+ "Critic": {
+  "shirt": {
+   "id": 80623078114724,
+   "template": 94258875785480,
+   "name": "Black Velvet Formal Coat Jacket",
+   "creator": "NOXRAEV"
+  },
+  "pants": {
+   "id": 98094042859915,
+   "template": 89012130544261,
+   "name": "Formal Black Trench Coat Suit Outfit [Pants]",
+   "creator": "NOXRAEV"
+  }
+ },
+ "Kai": {
+  "shirt": {
+   "id": 292389010,
+   "template": 292389009,
+   "name": "Fox In A Blue Striped Tank Top",
+   "creator": "dismal_dog"
+  },
+  "pants": {
+   "id": 5443835515,
+   "template": 5443835422,
+   "name": "Orange Swim Shorts",
+   "creator": "MTPDust"
+  }
+ },
+ "Gritt": {
+  "shirt": {
+   "id": 4644875974,
+   "template": 4644875961,
+   "name": "(ᴏʀɪɢɪɴᴀʟ) Black And Gold Hoodie + Blazer Top",
+   "creator": "T&N Clothing Designs"
+  },
+  "pants": {
+   "id": 16282432077,
+   "template": 16282432047,
+   "name": "White Trousers",
+   "creator": "Kvart"
+  }
+ },
+ "Abe": {
+  "shirt": {
+   "id": 6609766038,
+   "template": 6609766032,
+   "name": "🍯 Beekeeper black and yellow hoodie shirt 🐝",
+   "creator": "idea.exe"
+  },
+  "pants": {
+   "id": 16878050742,
+   "template": 16878050721,
+   "name": "BeeKeeper🐝[👖]",
+   "creator": "TABE178"
+  }
+ },
+ "Buzz": {
+  "shirt": {
+   "id": 11820239627,
+   "template": 11820239593,
+   "name": "Bee🐝",
+   "creator": "kf12f"
+  },
+  "pants": {
+   "id": 6551535863,
+   "template": 6551535858,
+   "name": "Black trousers",
+   "creator": "retro indies"
+  }
+ },
+ "Theo": {
+  "shirt": {
+   "id": 9252035506,
+   "template": 9252035493,
+   "name": "navy pro club hoodie w black tee under",
+   "creator": "dizasterous"
+  },
+  "pants": {
+   "id": 12108590068,
+   "template": 12108590051,
+   "name": "✰ BASISKs Straight Leg Jeans in Mid Wash Blue",
+   "creator": "KURRENTLY"
+  }
+ },
+ "Dazzle": {
+  "shirt": {
+   "id": 9645334605,
+   "template": 9645334592,
+   "name": "Lab Coat [+]",
+   "creator": "macky862"
+  },
+  "pants": {
+   "id": 9645336036,
+   "template": 9645336026,
+   "name": "Lab Coat [-]",
+   "creator": "macky862"
+  }
+ },
+ "Luna": {
+  "shirt": {
+   "id": 6183407518,
+   "template": 6183407502,
+   "name": "🌌Dark Matter Outline Shirt☄️ Hoodie Galaxy Space",
+   "creator": "The Clothing Aesthetic Vibe"
+  },
+  "pants": {
+   "id": 6349116204,
+   "template": 6349116181,
+   "name": "Black pants",
+   "creator": "MXIII"
+  }
+ },
+ "Meteor": {
+  "shirt": {
+   "id": 6202486922,
+   "template": 6202486893,
+   "name": "The Greatest Showman",
+   "creator": "Rova Hotels"
+  },
+  "pants": {
+   "id": 16262480458,
+   "template": 16262480450,
+   "name": "˚ʚ♡ɞ˚ Black Pants",
+   "creator": "$uyuni !"
+  }
+ },
+ "Jojo": {
+  "shirt": {
+   "id": 77570016871318,
+   "template": 135957108809228,
+   "name": "black t-shirt",
+   "creator": "ICONIQ & CO"
+  },
+  "pants": {
+   "id": 78859856913532,
+   "template": 136772821041723,
+   "name": "⚫ BLACK CARGO PANTS",
+   "creator": "Florya Clothings"
+  }
+ },
+ "Volume": {
+  "shirt": {
+   "id": 137445008630747,
+   "template": 84010157908105,
+   "name": "Black Leather Jacket",
+   "creator": "Killer clothes shop"
+  },
+  "pants": {
+   "id": 8488601739,
+   "template": 8488601726,
+   "name": "black jeans",
+   "creator": "meku"
+  }
+ },
+ "Isla": {
+  "shirt": {
+   "id": 17488330153,
+   "template": 17488330122,
+   "name": "Black Wetsuit",
+   "creator": "Rebel Wetsuits"
+  },
+  "pants": {
+   "id": 17488332088,
+   "template": 17488332078,
+   "name": "Black Wetsuit",
+   "creator": "Rebel Wetsuits"
+  }
+ },
+ "Dredge": {
+  "shirt": {
+   "id": 2636941202,
+   "template": 2636941199,
+   "name": "Royal Navy Vice Admiral 1A",
+   "creator": "Quartermasters Store"
+  },
+  "pants": {
+   "id": 1112107387,
+   "template": 1112107379,
+   "name": "white trousers",
+   "creator": "antique shop"
+  }
+ },
+ "Remy": {
+  "shirt": {
+   "id": 3409166681,
+   "template": 3409166593,
+   "name": "Search and Rescue Jacket Uniform",
+   "creator": "Emergency Response Customs"
+  },
+  "pants": {
+   "id": 72202896208722,
+   "template": 106473081963601,
+   "name": "Navy Pants",
+   "creator": "5x Industries"
+  }
+ },
+ "Undertow": {
+  "shirt": {
+   "id": 13329216706,
+   "template": 13329216671,
+   "name": "[Obleceni®] White Linen Dress Shirt Upper",
+   "creator": "Obleceni®"
+  },
+  "pants": {
+   "id": 16509494828,
+   "template": 16509494770,
+   "name": "[Obleceni®] White Camp Shirt W/ Tan Slacks",
+   "creator": "Obleceni®"
+  }
+ },
+ "Peggy": {
+  "shirt": {
+   "id": 8466284261,
+   "template": 8466284245,
+   "name": "plaid flannel",
+   "creator": "Aesthetic Vibe"
+  },
+  "pants": {
+   "id": 9379001289,
+   "template": 9379001282,
+   "name": "FA | Brown Denim Overalls with Vintage T-Shirt",
+   "creator": "FALLEN ATTIRE"
+  }
+ },
+ "Husk": {
+  "shirt": {
+   "id": 4756744306,
+   "template": 4756744299,
+   "name": "Purple suit",
+   "creator": "The Pie Rats"
+  },
+  "pants": {
+   "id": 6552774596,
+   "template": 6552774588,
+   "name": "purple suit - pants",
+   "creator": "Aesthetic Vibe"
+  }
+ },
+ "Ramon": {
+  "shirt": {
+   "id": 2200225946,
+   "template": 2200225935,
+   "name": "Marching Band Shirt",
+   "creator": "Major's Marching Band"
+  },
+  "pants": {
+   "id": 2200207099,
+   "template": 2200207092,
+   "name": "Marching Band Pants",
+   "creator": "Major's Marching Band"
+  }
+ },
+ "Confetti": {
+  "shirt": {
+   "id": 11776347718,
+   "template": 11776347705,
+   "name": "Fancy elegant tailcoat suit dress",
+   "creator": "MARIMARIMARI!"
+  },
+  "pants": {
+   "id": 11324209097,
+   "template": 11324209089,
+   "name": "purple pants",
+   "creator": "This is that one group v2.0.0"
+  }
+ },
+ "Otto": {
+  "shirt": {
+   "id": 11707496356,
+   "template": 11707496341,
+   "name": "Dark Green Tuxedo Vest w Bow Tie & White Shirt",
+   "creator": "po_or"
+  },
+  "pants": {
+   "id": 11707455661,
+   "template": 11707455650,
+   "name": "Dark Blue Tuxedo Vest w Bow Tie & White Shirt ",
+   "creator": "po_or"
+  }
+ },
+ "Marionette": {
+  "shirt": {
+   "id": 108155671143417,
+   "template": 137918530289010,
+   "name": "Puppet",
+   "creator": "hwaunts'"
+  },
+  "pants": {
+   "id": 13855415810,
+   "template": 13855415789,
+   "name": "Puppet",
+   "creator": "sluxnn"
+  }
+ },
+ "Lani": {
+  "shirt": {
+   "id": 9065592060,
+   "template": 9065592051,
+   "name": "Blue Swim Shirt",
+   "creator": "Sunset Village Apart - Ments"
+  },
+  "pants": {
+   "id": 131600409005799,
+   "template": 107551474057596,
+   "name": "Blue-Ocean-Beach-Boy-Swim-Pants-Match-🌀",
+   "creator": "sad-boys :("
+  }
+ },
+ "Wade": {
+  "shirt": {
+   "id": 123624254763517,
+   "template": 111609540686934,
+   "name": "RED Medic Watchmann's Wetsuit Style 2 + (TF2)",
+   "creator": "Random Media Cosplays"
+  },
+  "pants": {
+   "id": 102270979227343,
+   "template": 80842128548791,
+   "name": "Wet Suit -",
+   "creator": "Killology Research Group"
+  }
+ },
+ "Rocco": {
+  "shirt": {
+   "id": 10916355616,
+   "template": 10916355609,
+   "name": "chef +",
+   "creator": "the quikzel0 experience"
+  },
+  "pants": {
+   "id": 4850687735,
+   "template": 4850687689,
+   "name": "Chef Pants ",
+   "creator": "po_or"
+  }
+ },
+ "Frank": {
+  "shirt": {
+   "id": 5415788405,
+   "template": 5415788364,
+   "name": "red shirt and blazer ",
+   "creator": "Aesthetic Vibe"
+  },
+  "pants": {
+   "id": 232999862,
+   "template": 232999861,
+   "name": "Red Pants",
+   "creator": "Can't Stop"
+  }
+ },
+ "Delphine": {
+  "shirt": {
+   "id": 107724574563566,
+   "template": 97571265797009,
+   "name": "[+] Mechanic Coveralls (Light Blue)",
+   "creator": "Leaf Outfitters"
+  },
+  "pants": {
+   "id": 6500616492,
+   "template": 6500616453,
+   "name": "Mechanic Coveralls -",
+   "creator": "Always Cloudy In Evergreen Community Hub"
+  }
+ },
+ "Bram": {
+  "shirt": {
+   "id": 6112734475,
+   "template": 6112734461,
+   "name": "Steampunk",
+   "creator": "the group of baws"
+  },
+  "pants": {
+   "id": 12503018631,
+   "template": 12503018618,
+   "name": "Steampunk Pants [-]",
+   "creator": "FourOhFourh"
+  }
+ },
+ "Hazel": {
+  "shirt": {
+   "id": 4585240133,
+   "template": 4585240126,
+   "name": "Cozy Sheep Midnight",
+   "creator": "Kofy"
+  },
+  "pants": {
+   "id": 2975959988,
+   "template": 2975959971,
+   "name": "Green Plaid Trousers W Shoes",
+   "creator": "Tiger ®"
+  }
+ },
+ "Mohair": {
+  "shirt": {
+   "id": 4447966222,
+   "template": 4447966204,
+   "name": "pink sweater",
+   "creator": "''Lullaby''"
+  },
+  "pants": {
+   "id": 2815380554,
+   "template": 2815380529,
+   "name": "🎀Pink Skirt🎀",
+   "creator": "Coollion's Designs"
+  }
+ },
+ "Roxie": {
+  "shirt": {
+   "id": 7528666477,
+   "template": 7528666467,
+   "name": "Red Leather Jacket",
+   "creator": "junkfood"
+  },
+  "pants": {
+   "id": 6409875855,
+   "template": 6409875825,
+   "name": "black jeans",
+   "creator": "Aesthetic Vibe"
+  }
+ },
+ "Lugnut": {
+  "shirt": {
+   "id": 11509055488,
+   "template": 11509055482,
+   "name": "[+] Modern Black Race Suit",
+   "creator": "Divine AppareI"
+  },
+  "pants": {
+   "id": 11509058941,
+   "template": 11509058925,
+   "name": "[-] Modern Black Race Suit",
+   "creator": "Divine AppareI"
+  }
+ },
+ "Ingrid": {
+  "shirt": {
+   "id": 7037224696,
+   "template": 7037224691,
+   "name": "Blue Jacket",
+   "creator": "SHOP BACK2BACK"
+  },
+  "pants": {
+   "id": 6214335196,
+   "template": 6214335170,
+   "name": "Navy Pants",
+   "creator": "Ramginnings"
+  }
+ },
+ "Slush": {
+  "shirt": {
+   "id": 2467324433,
+   "template": 2467324418,
+   "name": "Orange Suit",
+   "creator": "eobuxxx forrrr aaaaa"
+  },
+  "pants": {
+   "id": 7256182172,
+   "template": 7256182169,
+   "name": "🍁Orange Suit (Pants)",
+   "creator": "Lons Suit Group"
+  }
+ },
+ "Kailani": {
+  "shirt": {
+   "id": 13084675740,
+   "template": 13084675711,
+   "name": "Floral Shirt",
+   "creator": "idea.exe"
+  },
+  "pants": {
+   "id": 13084805997,
+   "template": 13084805977,
+   "name": "Floral Shirt",
+   "creator": "idea.exe"
+  }
+ },
+ "Percival": {
+  "shirt": {
+   "id": 10459875872,
+   "template": 10459875862,
+   "name": "⋐| Red Velvet Victorian Suit (Shirt)",
+   "creator": "Poor_BaconYT Support"
+  },
+  "pants": {
+   "id": 3083982927,
+   "template": 3083982915,
+   "name": "striped trousers x af1 x bandeau",
+   "creator": "Un$ertainly"
+  }
+ },
+ "Daisy": {
+  "shirt": {
+   "id": 140299546424305,
+   "template": 85201571939333,
+   "name": "Light Blue Gingham Pyjama Shirt",
+   "creator": "Pan.Co"
+  },
+  "pants": {
+   "id": 6280363116,
+   "template": 6280363102,
+   "name": "Blue jeans",
+   "creator": "Loxdon clothing"
+  }
+ },
+ "Bixby": {
+  "shirt": {
+   "id": 13188715056,
+   "template": 13188715038,
+   "name": "RODEO MAAU PUVLO",
+   "creator": "TORETO1622"
+  },
+  "pants": {
+   "id": 90743199640594,
+   "template": 89400798847511,
+   "name": "RRA Rodeo Chaps",
+   "creator": "Roughstock Rodeo Association"
+  }
+ },
+ "Petra": {
+  "shirt": {
+   "id": 452273064,
+   "template": 452273063,
+   "name": "Green Shirt",
+   "creator": "TeaReDxSniped"
+  },
+  "pants": {
+   "id": 9264474774,
+   "template": 9264474761,
+   "name": "Cargo Pants",
+   "creator": "Camm9B09"
+  }
+ },
+ "Gorman": {
+  "shirt": {
+   "id": 1850867407,
+   "template": 1850867343,
+   "name": "Black and Gold Jacket w Gloves",
+   "creator": "Miki's Clothing©"
+  },
+  "pants": {
+   "id": 5395441614,
+   "template": 5395441577,
+   "name": "[𝒦 ] black track pants",
+   "creator": "末日"
+  }
+ },
+ "Lottie": {
+  "shirt": {
+   "id": 11230091677,
+   "template": 11230091662,
+   "name": "VYSCIV - Orange Creme Waistcoat",
+   "creator": "Lucidaelian Quartermastery"
+  },
+  "pants": {
+   "id": 88337239467958,
+   "template": 87727055091522,
+   "name": "VYSCIV - Victorian Gentleman's Tailcoat",
+   "creator": "Lucidaelian Quartermastery"
+  }
+ },
+ "Sterling": {
+  "shirt": {
+   "id": 277330595,
+   "template": 277330594,
+   "name": "Kestrel Black Three Piece Suit, Top",
+   "creator": "SimplyPixel"
+  },
+  "pants": {
+   "id": 244203652,
+   "template": 244203651,
+   "name": "Black Suit Pants",
+   "creator": "SlendRBX"
+  }
+ },
+ "Wendell": {
+  "shirt": {
+   "id": 1263243494,
+   "template": 1263243491,
+   "name": "Black Overall Dress [] Yellow Shirt [] ####",
+   "creator": "Cermet Fashun"
+  },
+  "pants": {
+   "id": 3222060523,
+   "template": 3222060502,
+   "name": "green overalls",
+   "creator": "Aesthetic Vibe"
+  }
+ },
+ "Mint": {
+  "shirt": {
+   "id": 91853491,
+   "template": 91853490,
+   "name": "[S] Fancy Blue Velvet Frock Coat",
+   "creator": "Shaddic"
+  },
+  "pants": {
+   "id": 8164933847,
+   "template": 8164933830,
+   "name": "green pants",
+   "creator": "Kalalalaland"
+  }
+ },
+ "Olive": {
+  "shirt": {
+   "id": 91890544368169,
+   "template": 90209968260339,
+   "name": "Yellow Banded Steampunk Suit {+}",
+   "creator": "Gato Gangster"
+  },
+  "pants": {
+   "id": 75355735413086,
+   "template": 76161279818373,
+   "name": "JJ5x5's White Steampunk Suit {-}",
+   "creator": "Gato Gangster"
+  }
+ },
+ "Prim": {
+  "shirt": {
+   "id": 7152026872,
+   "template": 7152026863,
+   "name": "Lilac Suit w/ Black Vest [+]",
+   "creator": "TIX Clothing +"
+  },
+  "pants": {
+   "id": 7152035900,
+   "template": 7152035894,
+   "name": "Lilac Suit w/ Black Vest [-]",
+   "creator": "TIX Clothing +"
+  }
+ },
+ "Greta": {
+  "shirt": {
+   "id": 5737326457,
+   "template": 5737326436,
+   "name": "grandma 🌾",
+   "creator": "aesthetic thrift"
+  },
+  "pants": {
+   "id": 12858190817,
+   "template": 12858190780,
+   "name": "Brown pants trousers + black shoes | dark academia",
+   "creator": "Light Academia Clothing"
+  }
+ },
+ "Gambit": {
+  "shirt": {
+   "id": 8466755878,
+   "template": 8466755874,
+   "name": "[Obleceni®] Grey Waistcoat Upper",
+   "creator": "Obleceni®"
+  },
+  "pants": {
+   "id": 6699131993,
+   "template": 6699131986,
+   "name": "Black Trousers",
+   "creator": "Starmi"
+  }
+ },
+ "Static": {
+  "shirt": {
+   "id": 11162116477,
+   "template": 11162116457,
+   "name": "🧥 Black Gray Trench Coat Turtle Neck Shirt [+]",
+   "creator": "idea.exe"
+  },
+  "pants": {
+   "id": 12276817545,
+   "template": 12276817523,
+   "name": "🧥 Black Trench Coat Turtleneck Sweater",
+   "creator": "idea.exe"
+  }
+ }
+}
