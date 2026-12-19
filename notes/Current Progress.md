@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps142: the Hero Hall fountain and Uptown fountain water no longer flicker through their basins (water top sat in the basin top's plane). Studio 4435.
 - 2026-12-19 playtest-gaps141: Photo Mode turns the camera with a drag anywhere but its buttons (touch controls no longer block it), WASD/arrows/QE, either stick; R/F zoom; a hint line says how per device. Studio 4434.
 - 2026-12-19 playtest-gaps140: Patch says nothing in the prologue until Skylance's face cracks; he introduces himself then; Crane taunts over the screens before that. Studio 4433.
 - 2026-12-19 playtest-gaps139: the final missions' summit (core) is dressed: the city's towers below and a skyline on the horizon, helipad, rooftop plant, antenna farm, skylights, parapet lamps, CRANE INDUSTRIES billboard, light beads up the conduits, a lit walkway, cables, crates and rubble; fight floor and task spots clear. Studio 4432.

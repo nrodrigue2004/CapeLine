@@ -954,7 +954,7 @@ local function parkBlock(c: Ctx, minX: number, minZ: number)
 		boxes,
 		"water",
 		bcx,
-		top + f.height - 0.2,
+		top + f.height - 0.12, -- (gaps142) its top just over the basin's, never in its plane (they flickered)
 		bcz,
 		f.radius * 2 - 2,
 		0.4,

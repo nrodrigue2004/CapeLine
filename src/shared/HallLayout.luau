@@ -642,7 +642,9 @@ function HallLayout.build(
 	box(list, "prop", fx, top + F.height / 2, fz, F.radius * 2, F.height, F.radius * 2, "upCream", {
 		shape = "cylinder",
 	})
-	box(list, "water", fx, top + F.height - 0.2, fz, F.radius * 2 - 1.6, 0.4, F.radius * 2 - 1.6, "water", {
+	-- (gaps142, nate: "some glitchy textures by hero hall") the water's top sits a little over the basin's, never in
+	-- its plane: the two tops flickered through each other
+	box(list, "water", fx, top + F.height - 0.12, fz, F.radius * 2 - 1.6, 0.4, F.radius * 2 - 1.6, "water", {
 		shape = "cylinder",
 	})
 	box(list, "prop", fx, top + F.height + F.jet / 2, fz, 1.6, F.jet, 1.6, "water", {

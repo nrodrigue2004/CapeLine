@@ -300,4 +300,43 @@ return function(T: any)
 			)
 		end
 	end)
+
+	-- gaps142 (nate: "some glitchy textures by hero hall"): a pool's or fountain's water never has its top in the
+	-- plane of a solid top it overlaps (the Hall's and Uptown's fountain water flickered through their basins)
+	test("Hero Hall gaps142: no water top shares a plane with the stone round it", function()
+		local all, seen = {}, {}
+		for k, v in world do
+			if type(v) == "table" then
+				for _, l in { (v :: any).boxes, if k == "hubBoxes" then v else nil } do
+					for _, b in l :: any do
+						if type(b) == "table" and b.cx and not seen[b] then
+							seen[b] = true
+							table.insert(all, b)
+						end
+					end
+				end
+			end
+		end
+		local waters, bad = 0, 0
+		for _, w in all do
+			if w.kind == "water" then
+				waters += 1
+				local wt = w.cy + w.sy / 2
+				for _, b in all do
+					if
+						b ~= w
+						and not b.ghost
+						and b.kind ~= "water"
+						and math.abs(b.cy + b.sy / 2 - wt) < 0.05
+						and math.abs(b.cx - w.cx) < (b.sx + w.sx) / 2
+						and math.abs(b.cz - w.cz) < (b.sz + w.sz) / 2
+					then
+						bad += 1
+					end
+				end
+			end
+		end
+		check(waters >= 2, "the city has its fountains' water (" .. waters .. ")")
+		check(bad == 0, "no water top in a stone top's plane (" .. bad .. ")")
+	end)
 end
