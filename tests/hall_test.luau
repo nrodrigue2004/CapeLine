@@ -339,4 +339,40 @@ return function(T: any)
 		check(waters >= 2, "the city has its fountains' water (" .. waters .. ")")
 		check(bad == 0, "no water top in a stone top's plane (" .. bad .. ")")
 	end)
+
+	test("Hero Hall gaps142: the contest stage stands clear of the plaza and road tops", function()
+		local ContestRules = require("../src/shared/ContestRules")
+		local WorldMap = require("../src/shared/WorldMap")
+		local K = Config.Contest
+		local sx, sz = ContestRules.stage(K, cx, cz)
+		local function heightAt(x: number, z: number): number
+			local y = WorldMap.heightAt(world, x, z)
+			for _, b in boxes do
+				if
+					not b.ghost
+					and math.abs(x - b.cx) <= b.sx / 2
+					and math.abs(z - b.cz) <= b.sz / 2
+					and b.cy + b.sy / 2 < 6
+				then
+					y = math.max(y, b.cy + b.sy / 2)
+				end
+			end
+			return y
+		end
+		local gy, low = ContestRules.ground(K, heightAt, sx, sz)
+		local half = K.stage.size / 2
+		local under, clash = 0, 0
+		for _, b in boxes do
+			local t = b.cy + b.sy / 2
+			if math.abs(b.cx - sx) < half + b.sx / 2 and math.abs(b.cz - sz) < half + b.sz / 2 and t < 6 then
+				under += 1
+				if t > gy - 0.03 or math.abs(t - (gy + K.stage.height)) < 0.05 then
+					clash += 1
+				end
+			end
+		end
+		check(under >= 2, "the stage stands over the plaza and the road (" .. under .. ")")
+		check(clash == 0, "no ground top reaches the stage's skirt or deck plane (" .. clash .. ")")
+		check(gy - low > 0.5, "the plinth fills the step down to the road")
+	end)
 end

@@ -166,6 +166,26 @@ function ContestRules.stage(K: any, bx: number, bz: number): (number, number)
 	return bx + K.stage.corner, bz + K.stage.corner
 end
 
+-- (gaps142, nate: "some glitchy textures by hero hall") The ground the stage stands on: the highest ground under
+-- its footprint (it straddles the plaza's edge and the road), a hair over it, so no ground top meets the stage's
+-- skirt or deck in one plane; and how far down the lowest ground is (a plinth fills that gap). heightAt(x, z).
+function ContestRules.ground(
+	K: any,
+	heightAt: (number, number) -> number,
+	sx: number,
+	sz: number
+): (number, number)
+	local h = K.stage.size / 2 - 1
+	local hi, lo = -math.huge, math.huge
+	for _, o in
+		{ { 0, 0 }, { -h, -h }, { h, -h }, { -h, h }, { h, h }, { 0, -h }, { 0, h }, { -h, 0 }, { h, 0 } }
+	do
+		local y = heightAt(sx + o[1], sz + o[2])
+		hi, lo = math.max(hi, y), math.min(lo, y)
+	end
+	return hi + 0.04, lo
+end
+
 -- A pad's offset from the stage centre (8 pads: two rows of four)
 function ContestRules.pad(K: any, i: number): (number, number)
 	local col = (i - 1) % 4

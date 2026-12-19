@@ -175,7 +175,7 @@ local function build()
 		return
 	end
 	local sx, sz = ContestRules.stage(K, bt.x, bt.z)
-	local gy = CityBuilder.heightAt(sx, sz)
+	local gy, low = ContestRules.ground(K, CityBuilder.heightAt, sx, sz)
 	local st = K.stage
 	model = Instance.new("Model")
 	local m = model :: Model
@@ -185,6 +185,16 @@ local function build()
 		CFrame.new(sx, gy + st.height / 2, sz),
 		Color3.fromRGB(70, 60, 110)
 	)
+	-- (gaps142) the stage stands on the plaza's top where it straddles the plaza's edge; a plinth under its skirt
+	-- down to the road, so nothing shows a gap or a sliver at its edge
+	if gy - low > 0.1 then
+		local plinth = part(
+			Vector3.new(st.size - 1, gy - low + 0.5, st.size - 1),
+			CFrame.new(sx, (gy + low - 0.5) / 2, sz),
+			Color3.fromRGB(55, 48, 88)
+		)
+		plinth.Name = "Plinth"
+	end
 	local pads, steps = {}, {}
 	local top = gy + st.height
 	for i = 1, K.maxEntries do
