@@ -350,6 +350,45 @@ local function noTextures(rig: Rig): { [string]: { Texture } }
 	return out
 end
 
+-- gaps129 (nate, 2026-12-19, Dex the Firefighter: "the clothes aren't on him correctly ... this is a common issue
+-- throughout the game"): on Roblox's own body an outfit whose Shirt and Pants are not uploaded yet (no
+-- Config.ClothesSplit row) used to paint the side by side image onto the body's faces, which on the curved body
+-- meshes showed as slabs. Such a body now wears the outfit's own plain colours (Config.ClothesTint, read from the
+-- drawn halves) with no Textures: a tidy outfit that moves with the body until the halves are uploaded. The hands
+-- and head keep the skin. Returns false when the outfit has no colours either.
+local TINT_PARTS = {
+	UpperTorso = "UpperTorso",
+	LowerTorso = "LowerTorso",
+	LeftUpperArm = "UpperArm",
+	RightUpperArm = "UpperArm",
+	LeftLowerArm = "LowerArm",
+	RightLowerArm = "LowerArm",
+	LeftUpperLeg = "UpperLeg",
+	RightUpperLeg = "UpperLeg",
+	LeftLowerLeg = "LowerLeg",
+	RightLowerLeg = "LowerLeg",
+	LeftFoot = "Foot",
+	RightFoot = "Foot",
+}
+function NpcRig.plainOutfit(rig: Rig, image: string): boolean
+	local cfg = config()
+	local map = cfg and cfg.ClothesTint
+	local n = tonumber(string.match(image, "(%d+)%s*$"))
+	local row = map and n and map[n]
+	if not row then
+		return false
+	end
+	NpcRig.setClothes(rig, nil, nil)
+	for pname, key in TINT_PARTS do
+		local p = rig.parts[pname]
+		local c = row[key]
+		if p and c then
+			p.Color = Color3.fromRGB(c[1], c[2], c[3])
+		end
+	end
+	return true
+end
+
 -- Re-dress a pooled rig with a side by side clothes image (its real Shirt and Pants, or its Textures)
 function NpcRig.redress(rig: Rig, clothes: { [string]: { Texture } }?, image: string)
 	if rig.humanoid then
@@ -357,6 +396,9 @@ function NpcRig.redress(rig: Rig, clothes: { [string]: { Texture } }?, image: st
 		if s then
 			NpcRig.setClothes(rig, s, p)
 			return
+		end
+		if NpcRig.plainOutfit(rig, image) then
+			return -- (gaps129) its own colours until the halves are uploaded
 		end
 	end
 	for _, list in clothes or {} do
@@ -627,6 +669,9 @@ function NpcRig.dress(rig: Rig, image: string, sign: number?): { [string]: { Tex
 		if s then
 			NpcRig.setClothes(rig, s, p)
 			return noTextures(rig)
+		end
+		if NpcRig.plainOutfit(rig, image) then
+			return noTextures(rig) -- (gaps129) its own colours until the halves are uploaded
 		end
 	end
 	local out: { [string]: { Texture } } = {}

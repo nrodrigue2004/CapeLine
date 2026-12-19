@@ -24176,7 +24176,23 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 -- gaps123 (2026-12-18): the prologue polish (the QTE plate, the jump cover, cutscene moves that land); ONLY="Gaps123"
 (require :: any)("./gaps123_test")({ test = test, check = check, Config = Config });
 -- gaps124 (2026-12-18): the prologue's jumps land on the real roofs and clear the real city; ONLY="Gaps124"
-(require :: any)("./gaps124_test")({ test = test, check = check, Config = Config })
+(require :: any)("./gaps124_test")({ test = test, check = check, Config = Config });
+-- gaps129 (2026-12-19): rivals move and fight with the players' own mobility picks; ONLY="Gaps129 rivals"
+(require :: any)("./gaps129_rivals_test")({ test = test, check = check, Config = Config });
+-- gaps129 (2026-12-19): every shop shows what you would buy on your hero; ONLY="Gaps129 shops"
+(require :: any)("./gaps129_shops_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = placePath,
+});
+-- gaps129 (2026-12-19): every outfit on every body: clothes, pieces joined and sitting on the body; ONLY="Gaps129 outfits"
+(require :: any)("./gaps129_outfits_test")({
+	test = test,
+	check = check,
+	Config = Config,
+	placePath = placePath,
+})
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

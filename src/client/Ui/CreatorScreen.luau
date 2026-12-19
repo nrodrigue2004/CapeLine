@@ -7,7 +7,7 @@
 -- * BODY: gender, build (Small, Medium, Large, Titan) and height; looks only.
 -- * SIDE: The Vigil or The Dread Syndicate (new heroes only). ORIGIN (lore step 2): how the Spark woke, 5
 --   picks, each a fixed line, a title and its crest (looks only; any hero changes it free). MOBILITY: 5 picks.
---   POWERS: archetype, path, Comic or Anime.
+--   POWERS: archetype, path (gaps129: no Comic or Anime pick; every hero draws Comic).
 -- * WEAPON: a family, then a weapon; a new hero takes any playable Rack weapon free; its style, finish,
 --   colours, glow and emblem.
 -- * APPEARANCE: 23 slots in body areas, each with its pieces (locked ones say how to get them), its own
@@ -803,13 +803,9 @@ local function drawPowers()
 			)
 		end
 	end
-	header("EFFECT STYLE")
-	for i, style in { "Comic", "Anime" } do
-		row(style, nil, (look.anime and i == 2) or (not look.anime and i == 1), false, function()
-			look.anime = i == 2
-			refresh()
-		end)
-	end
+	-- gaps129 (nate: "honestly just get rid of the anime option in this game", "we will do anime game"): no EFFECT
+	-- STYLE pick; every hero's powers draw in the comic style
+	look.anime = false
 	cardFor = function()
 		local cls = Config.Classes.order[classIdx]
 		local paths = if cls then AbilityRules.paths(Config, cls) else {}

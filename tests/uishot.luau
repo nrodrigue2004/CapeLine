@@ -152,6 +152,31 @@ local function node(b: any): { [string]: any }
 	end
 	if i:IsA("ViewportFrame") then
 		n.viewport = true
+		-- gaps129: what the viewport holds, for uishot.py to draw as shaded boxes (the hero preview in the shops):
+		-- each visible part's frame, size, colour and shape, and the camera
+		local cam = prop(i, "CurrentCamera")
+		if cam then
+			local parts = {}
+			for _, d in i:GetDescendants() do
+				if d:IsA("BasePart") and (prop(d, "Transparency") or 0) < 0.95 then
+					local cf = d.CFrame
+					local shape = if d.ClassName == "Part" then enumName(prop(d, "Shape")) else "Block"
+					table.insert(parts, {
+						cf = { cf:GetComponents() },
+						size = { d.Size.X, d.Size.Y, d.Size.Z },
+						color = rgb(d.Color),
+						alpha = prop(d, "Transparency") or 0,
+						shape = shape,
+						neon = prop(d, "Material") == Enum.Material.Neon,
+					})
+				end
+			end
+			n.view = {
+				cam = { cam.CFrame:GetComponents() },
+				fov = prop(cam, "FieldOfView") or 70,
+				parts = parts,
+			}
+		end
 	end
 	return n
 end
@@ -256,6 +281,13 @@ local PANEL = {
 	pass = { "PassHud" },
 	-- the shop's Emotes tab (2026-11-19 pose tiles)
 	["shop:emotes"] = { "ShopHud", "emotes" },
+	-- gaps129: every shop with its preview (add @<n> to hover an item)
+	["shop:packs"] = { "ShopHud", "packs" },
+	["shop:weapons"] = { "ShopHud", "weapons" },
+	["shop:effects"] = { "ShopHud", "effects" },
+	gizmo = { "HqHud", "gizmo" },
+	rack = { "WeaponRack" },
+	["pass:styles"] = { "PassHud", "styles" },
 }
 
 -- The map scene (the map pass, 2026-11-19): the server's WorldInfo for one seed, built the way CityBuilder
@@ -381,7 +413,11 @@ local function worldData(sim: any, result: boolean)
 end
 
 local out = {}
-for _, scene in scenes do
+for _, sceneArg in scenes do
+	-- gaps129: "<scene>@<n>" hovers the n-th item that answers a mouse over in the scene's panel (a shop card, a
+	-- Gizmo style, a weapon, a pass reward) before the shot, so its preview shows
+	local scene, hoverAt = string.match(sceneArg, "^(.-)@(%d+)$")
+	scene = scene or sceneArg
 	local sim = UiSim.new(trees, DEVICE)
 	if scene == "loading" or scene == "loading:boot" then
 		-- the loading splash on its own (gap polish 2026-11-19), as LoadingScreen builds it; loading:boot (Lane C) with
@@ -820,6 +856,11 @@ for _, scene in scenes do
 				sim:require("Client.Ui.RoguesPage").apply({ bits = bits, log = {} })
 			end
 			sim:run(scene, function()
+				if not M[p[1]] then
+					-- (gaps129) a panel the HUD scenes do not start (Gizmo's bench, the Weapon Rack)
+					M[p[1]] = sim:require("Client.Ui." .. p[1])
+					M[p[1]].init()
+				end
 				M[p[1]].open(p[2])
 			end)
 		end
@@ -897,6 +938,49 @@ for _, scene in scenes do
 			end)
 			sim:advance(0.5)
 		end
+		if string.sub(scene, 1, 7) == "prompt:" then
+			-- gaps129: a giver's Talk card (PromptCard) as the device shows it: prompt:Keyboard, prompt:Gamepad or
+			-- prompt:Touch. The card is a BillboardGui over the giver's head; the shot moves its card onto a screen
+			-- layer where the giver's head would be, the HUD behind it
+			sim:run("prompt", function()
+				local PC = sim:require("Client.Ui.PromptCard")
+				PC.init()
+				local head = UiSim.newInstance("Part")
+				head.Name = "Head"
+				head.Parent = sim.workspace
+				local prompt = UiSim.newInstance("ProximityPrompt")
+				prompt.ActionText = "Talk"
+				prompt.ObjectText = "Dex the Firefighter"
+				prompt.KeyboardKeyCode = Enum.KeyCode.B
+				prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+				prompt.MaxActivationDistance = 12
+				prompt:SetAttribute("PromptIcon", "giver")
+				prompt:SetAttribute("PromptTag", "SIDE QUEST")
+				prompt.Parent = head
+				local kind = string.sub(scene, 8)
+				sim.service("ProximityPromptService").PromptShown
+					:Fire(prompt, (Enum.ProximityPromptInputType :: any)[kind])
+			end)
+			sim:advance(0.5)
+			sim:run("promptlayer", function()
+				local layer = UiSim.newInstance("ScreenGui")
+				layer.Name = "PromptShot"
+				layer.DisplayOrder = 6
+				for _, b in sim.playerGui:GetChildren() do
+					local card = b.Name == "PromptCard" and b:FindFirstChild("Card")
+					if card then
+						local holder = UiSim.newInstance("Frame")
+						holder.BackgroundTransparency = 1
+						holder.AnchorPoint = roblox.Vector2.new(0.5, 1)
+						holder.Position = roblox.UDim2.new(0.5, 0, 0.62, 0)
+						holder.Size = b.Size
+						card.Parent = holder
+						holder.Parent = layer
+					end
+				end
+				layer.Parent = sim.playerGui
+			end)
+		end
 		if scene == "menu" then
 			sim:run("menu", function()
 				sim:require("Client.Ui.Kit").dockDrawer(true)
@@ -910,9 +994,33 @@ for _, scene in scenes do
 			MS.lookAt(-150, 0, tonumber(process.env.UISHOT_MAPZOOM) or 2)
 		end)
 	end
+	if hoverAt then
+		sim:run("hover", function()
+			local list = {}
+			for _, g in sim.playerGui:GetChildren() do
+				if g.ClassName == "ScreenGui" and g.Enabled ~= false then
+					for _, d in g:GetDescendants() do
+						local sig = d._signals and d._signals.MouseEnter
+						if sig and #sig.handlers > 0 and d.Visible ~= false then
+							table.insert(list, d)
+						end
+					end
+				end
+			end
+			local pick = list[tonumber(hoverAt) :: number]
+			if pick then
+				pick._signals.MouseEnter:Fire()
+			end
+		end)
+		sim:advance(0.2)
+		sim:run("hoverframe", function()
+			local RS = sim.service("RunService")
+			RS.RenderStepped:Fire(1 / 60)
+		end)
+	end
 	local shot = capture(sim)
 	shot.images = if scene == "map" then mapImages else nil
-	shot.scene = string.gsub(scene, ":", "_")
+	shot.scene = string.gsub(string.gsub(sceneArg, ":", "_"), "@", "_")
 	shot.errors = {}
 	for _, e in sim.errors do
 		table.insert(shot.errors, tostring(e))

@@ -241,7 +241,7 @@ local function onCreate(
 	-- the look, the name and the effect style
 	c.look = LookCodec.toWords(buf)
 	c.titleId, c.nounId = titleId, nounId
-	c.fxStyle = if look.anime then "Anime" else "Comic"
+	c.fxStyle = "Comic" -- gaps129: the Anime effect style is gone (nate: "get rid of the anime option")
 	HeroService.setFxStyle(hero, c.fxStyle)
 	-- the mobility: picked in the creator, swapped free whenever the creator opens (safehouse or HQ)
 	if c.mobility ~= mobility then

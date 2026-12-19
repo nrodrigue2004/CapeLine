@@ -187,7 +187,7 @@ return function(T: any)
 			"src/server/Services/ThrowService.luau",
 			"src/server/Services/NewsService.luau",
 			"src/server/Services/BoardService.luau",
-			"src/server/Services/LookService.luau",
+			"src/shared/GearLookKit.luau", -- (gaps129) the gear styles, moved here from LookService
 			"src/shared/LookKit.luau",
 			"src/shared/NpcRig.luau",
 		}

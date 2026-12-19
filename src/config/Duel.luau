@@ -220,6 +220,165 @@ return {
 		stuck = 1.1,
 		minMove = 1.5,
 	},
+	-- (gaps129, 2026-12-19; nate: "the superheroes dont share any mobility powers ... you have to make them fight
+	-- differently") every enemy hero moves with one of the players' own mobility picks (Config.Move.mobilityOrder) and
+	-- its path's travel power, and fights by it (Shared.DuelMoves plans each move, Shared.DuelSim carries it out):
+	-- closing in and getting away, going round to a hero's side or back, attacking from the air, running down a hero
+	-- who runs, and getting back in after a knockback. A rival's pick is its `mob` (Config.Rivals); a famous fake's its
+	-- `mob` (Config.Enemies); anyone else's comes from its path (byPath), and a flying suit always flies. Speeds,
+	-- heights and reaches are the players' own (Config.Move) times the pick's `pace`, so a hero can read and answer
+	-- them. NATE TO TUNE: every number here.
+	mobility = {
+		on = true,
+		byPath = {
+			Volt = "speed",
+			Frost = "speed",
+			Fire = "flight",
+			Earth = "leap",
+			Tide = "swing",
+			Blade = "acrobat",
+			Gunslinger = "swing",
+			Gadgeteer = "swing",
+			Shadow = "acrobat",
+			Titan = "leap",
+			Martial = "acrobat",
+			Juggernaut = "leap",
+			Beast = "leap",
+			Pulse = "flight",
+			Mind = "flight",
+			Spirit = "flight",
+			Light = "flight",
+			Colossus = "leap",
+			Nature = "swing",
+			Time = "acrobat",
+			Dark = "flight",
+			Sound = "speed",
+			Morph = "leap",
+			Reality = "flight",
+			Magnet = "flight",
+			Mimic = "swing",
+			Energy = "speed",
+			Gale = "flight",
+		},
+		-- a suit that cannot fly with a flying pick moves on its swoop-like leaps (the evil twin's rule)
+		grounded = { flight = "leap" },
+		every = 2.6, -- s between two mobility moves (a pick's own `every` wins)
+		failWait = 1, -- s before it tries again after a move found no way (a wall, no roof, the edge)
+		area = 240, -- a rival in the open city keeps within this many studs of where its duel began
+		edge = 4, -- studs every target stays inside a room's walls (Enemy.bounds) or the area
+		fleeSpeed = 12, -- a hero moving away faster than this (studs/s), past its spacing, is running off
+		knock = 2.2, -- s after a knockback ends that it still counts as knocked back (to get back in)
+		-- every attack from the air shows its landing ring at least react + radius / run s first (Config.Enemies
+		-- telegraph: a phone player's reaction and the run out of it)
+		warn = { react = 0.45, run = 20 },
+		-- each pick: pace (share of the players' own speeds), aerial (its attack from the air: radius, damage kind
+		-- in Config.Duel.coeff, the destruction row in Config.Duel.smash, distances it is used from, its cooldown),
+		-- flank (the chance it goes round to a hero's side or back when it could), reachUp (the most it rises to a
+		-- hero over it), recover (air: it rights itself in the air `after` s into a knockback; else it lands and gets
+		-- back in after `delay` s)
+		kits = {
+			flight = {
+				pace = 0.75, -- of Config.Move.flight's cruise and boost
+				hover = 12, -- studs over its hero it fights from (a ranged flyer; a melee one comes down to strike)
+				escape = { up = 34, away = 46 },
+				aerial = {
+					radius = 7,
+					coeff = "drop",
+					smash = "blast",
+					min = 12,
+					max = 70,
+					every = 7,
+					rate = 0.8,
+				},
+				closeFrom = 20, -- studs out it goes in with its mobility rather than on foot
+				restless = 0.35, -- the chance it moves (round, or in from the air) before a volley or combo
+				flank = 0.35,
+				reachUp = 400,
+				recover = { air = true, after = 0.25 },
+				every = 2.4,
+			},
+			speed = {
+				pace = 0.6, -- of Config.Move.mobility.speed's sprint and wall run
+				orbit = 1.5, -- its circling speed over its run
+				orbitR = 14, -- and the least it circles at
+				escape = { away = 60 },
+				aerial = {
+					radius = 5,
+					coeff = "rush",
+					smash = nil,
+					min = 10,
+					max = 34,
+					every = 7,
+					rate = 0.3,
+				},
+				closeFrom = 14, -- studs out it goes in with its mobility rather than on foot
+				restless = 0.5, -- the chance it moves (round, or in from the air) before a volley or combo
+				flank = 0.45,
+				reachUp = 90,
+				recover = { air = false, delay = 0.35 },
+				every = 1.8,
+			},
+			leap = {
+				pace = 1, -- Config.Move.mobility.leap's apex, range and pound as they are (gravity: airGravity)
+				arc = { min = 12, max = 60 },
+				escape = { away = 60 },
+				aerial = {
+					radius = 12,
+					coeff = "drop",
+					smash = "drop",
+					min = 16,
+					max = 90,
+					every = 7,
+					rate = 0.85,
+				},
+				closeFrom = 26, -- studs out it goes in with its mobility rather than on foot
+				restless = 0.25, -- the chance it moves (round, or in from the air) before a volley or combo
+				flank = 0.25,
+				reachUp = 90,
+				recover = { air = false, delay = 0.45 },
+				every = 3,
+			},
+			acrobat = {
+				pace = 1, -- Config.Move.mobility.acrobat's jumps, flips and climb
+				escape = { away = 40 },
+				aerial = {
+					radius = 5,
+					coeff = "heavy",
+					smash = nil,
+					min = 8,
+					max = 30,
+					every = 5,
+					rate = 0.7,
+				},
+				closeFrom = 18, -- studs out it goes in with its mobility rather than on foot
+				restless = 0.45, -- the chance it moves (round, or in from the air) before a volley or combo
+				flank = 0.55,
+				reachUp = 70,
+				recover = { air = true, after = 0.2 },
+				every = 2,
+			},
+			swing = {
+				pace = 0.7, -- of Config.Move.mobility.swing's swing and zip speeds
+				sag = 16, -- how far the swing dips under its ends
+				escape = { away = 70 },
+				aerial = {
+					radius = 6,
+					coeff = "heavy",
+					smash = nil,
+					min = 14,
+					max = 60,
+					every = 6,
+					rate = 0.75,
+				},
+				closeFrom = 22, -- studs out it goes in with its mobility rather than on foot
+				restless = 0.4, -- the chance it moves (round, or in from the air) before a volley or combo
+				flank = 0.4,
+				reachUp = 120,
+				recover = { air = true, after = 0.25 },
+				every = 2.4,
+			},
+		},
+	},
 	-- an enemy hero's health and damage over the robot it rides on (a rival is a costumed suit at the fakes' tier)
 	hpMult = 1,
 	-- a duel between two robots (capture scenes and the Dev panel): each targets the other, hits land on the robot

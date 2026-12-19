@@ -155,7 +155,7 @@ local REACT_KIND = { "splat", "bounce", "slide", "down" }
 local waveCheck: (at: Vector3, typeId: number, id: number) -> () -- (with the events below)
 local TRAVEL = 19 -- an evil twin's gap closer in its hero's mobility (Everything Left 695)
 -- EnemySim.TRAVEL_KINDS order: the clips a twin plays as it winds up and travels (Shared.NpcAnim)
-local TRAVEL_NAMES = { "swoop", "rush", "leap", "flip", "swing" }
+local TRAVEL_NAMES = { "swoop", "rush", "leap", "flip", "swing", "wallrun", "zip" } -- (6, 7: gaps129, enemy heroes)
 local PATH_SHOT = 4 -- shot style 4: a power path's shot (CombatFx.pathShot)
 local HOOKED = EnemySim.EXTRA.hooked
 
@@ -1595,6 +1595,70 @@ local function fakeLook(e: number): (string?, string, Color3)
 	return set, styleOf(player.UserId), CombatFx.colorOf(set, userId)
 end
 
+-- (gaps129) An enemy hero's mobility move (Shared.DuelMoves on the server; TRAVEL with the duel's extra fields). Its
+-- body already follows the server's path (EnemyRenderer); this puts the pick on it: the crouch while it winds up,
+-- the move's clip held over the whole move (a swoop, a blitz, a leap, a flip, a swing, a wall run, a zip), the line
+-- of a swing or a zip to its real anchor for as long as it hangs on it, the path's streak laid along a blitz or a wall
+-- run behind it as it goes (so a curve round you reads as one), take-off dust and landing dust.
+local duelTrails: { [number]: number } = {}
+local function duelTravel(ev: { any })
+	local id, stage = ev[2], ev[9]
+	local name = TRAVEL_NAMES[ev[10]] or "leap"
+	local from, to = Vector3.new(ev[3], ev[4], ev[5]), Vector3.new(ev[6], ev[7], ev[8])
+	local t = ev[11] or 0.6
+	if stage == 1 then
+		travelUntil[id] = os.clock() + t + 0.35
+		EnemyRenderer.act(id, "travelWind")
+		return
+	end
+	if stage == 3 then
+		travelUntil[id] = nil
+		duelTrails[id] = nil
+		EnemyRenderer.travel(id, nil, 0)
+		if name ~= "swoop" and name ~= "swing" then
+			FxLib.dust(to - Vector3.new(0, 2, 0), if name == "rush" then 3 else 5)
+		end
+		return
+	end
+	travelUntil[id] = os.clock() + t + 0.15
+	EnemyRenderer.travel(id, "travel_" .. name, t)
+	local set, style, color = fakeLook(id)
+	if (name == "swing" or name == "zip") and ev[15] == 1 then
+		local anchor = Vector3.new(ev[12], ev[13], ev[14])
+		-- a zip hangs on its line to the edge; a swing lets go a little before it lands
+		SwingFx.robotLine(function()
+			local at = EnemyRenderer.position(id)
+			return if at then at + Vector3.new(0, 2, 0) else nil
+		end, anchor, if name == "zip" then t * 0.75 else t * 0.8, color)
+	end
+	if name == "rush" or name == "wallrun" then
+		-- the path's streak laid down behind it, a piece every tenth of a second, as long as it moves
+		local token = (duelTrails[id] or 0) + 1
+		duelTrails[id] = token
+		local last = EnemyRenderer.position(id) or from
+		local started = os.clock()
+		local function piece()
+			if duelTrails[id] ~= token or os.clock() - started > t + 0.1 then
+				return
+			end
+			local at = EnemyRenderer.position(id)
+			if at then
+				if (at - last).Magnitude > 2 then
+					CombatFx.dash(last, at, style, color, set)
+					last = at
+				end
+			end
+			task.delay(0.1, piece)
+		end
+		task.delay(0.1, piece)
+	else
+		FxLib.dust(from - Vector3.new(0, 2, 0), if name == "swoop" then 3 else 5)
+	end
+	if near(from, 60) then
+		Juice.fire("lungeWind", from, { mine = false })
+	end
+end
+
 -- The last robot of a fight went down to you (EL 839, Config.Combat.feel.finisher): no other robot drawn within
 -- waveNear of you and enough of them downed by you lately: a slow-mo beat (FinisherFx "waveClear")
 local myKills: { number } = {}
@@ -1968,6 +2032,12 @@ local function onEvents(list: { any })
 				color,
 				set
 			)
+		elseif kind == TRAVEL and ev[15] ~= nil then
+			-- (gaps129) {19, e, x,y,z, tx,ty,tz, stage, kind, t, ax,ay,az, anchored}: an enemy hero's mobility move (DuelSim,
+			-- Shared.DuelMoves). The body follows the server's path; this draws the pick on it: the crouch (1), the
+			-- move (2: its clip held the whole way; the swing's and zip's line to the real anchor; the path's streak
+			-- along a blitz or a wall run as it goes; take-off dust) and the landing (3: dust)
+			duelTravel(ev)
 		elseif kind == TRAVEL then
 			-- {19, e, x,y,z, tx,ty,tz, stage, kind, t}: an evil twin moves like its hero: it crouches (1), goes
 			-- (2: a streak for the swoop and the rush, take-off dust for the leap and flip, a line for the swing)

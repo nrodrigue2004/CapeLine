@@ -547,13 +547,20 @@ elif ROBOT == "heroes":
     kit.render(os.path.join(kit.ROOT, "preview", "hero_clothes.png" if page == 1 else "hero_clothes_%d.png" % page))
 elif ROBOT == "people":
     # the side quests' people in their own outfits and faces (art/clothes/people.py writes preview.json): one page
-    # of 8 (`people 1` .. `people 5`) into art/preview/people_<page>.png
+    # of 8 (`people 1` .. `people 5`) into art/preview/people_<page>.png. gaps129's contact sheet: `people all <n>`
+    # takes the n-th 8 of every person in order (art/preview/people_all_<n>.png; art/clothes/contact.py stacks them)
     import json
-    page = int(VERSION) if VERSION.isdigit() else 1
-    rows = json.load(open(os.path.join(CLOTHES, "people", "preview.json")))[page - 1]
+    pages = json.load(open(os.path.join(CLOTHES, "people", "preview.json")))
+    if VERSION == "all":
+        page = int(ARGS[2]) if len(ARGS) > 2 else 1
+        every = [r for p in pages for r in p]
+        rows = every[(page - 1) * 8:page * 8]
+    else:
+        page = int(VERSION) if VERSION.isdigit() else 1
+        rows = pages[page - 1]
     kit.studio(res=(2400, 760), samples=48)
     # a short page (the famous fakes, page 6) shows each person from the front and from the back, closer up
-    if len(rows) <= 4:
+    if len(rows) <= 4 and VERSION != "all":
         rows = [dict(r, back=b) for r in rows for b in (False, True)]
     n = len(rows)
     for i, r in enumerate(rows):
@@ -563,7 +570,7 @@ elif ROBOT == "people":
     floor = kit.cyl("floor", 24, 24, 0.2, at=(0, 0, -0.1), segs=48)
     floor.data.materials.append(kit.material("floor", (60, 64, 72), rough=0.8))
     kit.camera((0, 40.0 * max(n, 6) / 8, 4.2), (0, 0, 2.3), lens=37)
-    kit.render(os.path.join(kit.ROOT, "preview", "people_%d.png" % page))
+    kit.render(os.path.join(kit.ROOT, "preview", ("people_all_%d.png" if VERSION == "all" else "people_%d.png") % page))
 elif ROBOT == "masks":
     # the creator's flat masks as head decals (art/clothes/masks.py writes preview.json), shoulders up: `masks`
     # from the front into art/preview/masks_front.png, `masks back` turned round into masks_back.png

@@ -1097,6 +1097,13 @@ function EnemySim.launch(
 	end
 	local prior = e.launch
 	local base = if prior then prior.base else e.y
+	local du = (e :: any).duel
+	if du then
+		-- (gaps129) an enemy hero counts the knockback even when the throw ends before its next think
+		du.knockAt, du.knockPending = sim.now, true
+		du.launchAt = du.launchAt or sim.now
+		du.hop, du.act = nil, nil
+	end
 	e.launch = {
 		dx = dx / l,
 		dz = dz / l,
@@ -3450,6 +3457,7 @@ local function keepMedium(sim: Sim, e: Enemy, px: number, py: number, pz: number
 		end
 	elseif
 		not (e.tv and e.tv.phase == "air") -- a twin's leap over the water lands past it (its spot is dry)
+		and not (e.duel and e.duel.hop) -- (gaps129) an enemy hero's move over the water (it lands dry)
 		and sim.water(e.x, sim.waterTop + 1, e.z)
 		and not sim.water(px, sim.waterTop + 1, pz)
 	then
@@ -3589,7 +3597,7 @@ end
 -- it travels the whole way along the arc every device draws from Enemy.Delta.
 ---------------------------------------------------------------------------
 
-EnemySim.TRAVEL_KINDS = { swoop = 1, rush = 2, leap = 3, flip = 4, swing = 5 }
+EnemySim.TRAVEL_KINDS = { swoop = 1, rush = 2, leap = 3, flip = 4, swing = 5, wallrun = 6, zip = 7 } -- (6, 7: gaps129, DuelSim.KINDS)
 
 local function travelEvent(sim: Sim, e: Enemy, tv: { [string]: any }, stage: number)
 	table.insert(sim.events, {
@@ -3813,6 +3821,7 @@ function EnemySim.leashes(e: any): boolean
 		or cfg.boss
 		or e.boss
 		or e.bounds
+		or (e.duel and e.duel.areaR) -- (gaps129) a rival keeps to its own duel's area instead
 		or e.scripted
 		or (cfg.speed or 0) <= 0
 	)
@@ -3887,6 +3896,10 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	-- launched by a hit, or held by a hero: no thinking until it lands or is let go
 	if e.launch or e.held then
 		e.tv = nil -- a twin knocked out of its leap drops it
+		if e.duel and e.launch and not e.held then
+			-- (gaps129) an enemy hero counts the knockback, and a flyer, an acrobat or a swinger rights itself in the air
+			DuelSim.launched(sim, e, heroes)
+		end
 		return
 	end
 	-- an evil twin in the air on its gap closer flies on to its spot (a stun waits for the landing)

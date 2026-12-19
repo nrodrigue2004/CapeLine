@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 FAST = "--fast" in sys.argv
+DEX = "--dex" in sys.argv  # gaps129: Dex and four more givers, in plain colours (now) and drawn clothes (uploaded)
 OUT = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
 sys.argv = [sys.argv[0], "clips"]  # clothed.py reads its own args at import
 sys.path.insert(0, os.path.dirname(__file__))
@@ -55,10 +56,32 @@ def lowest(obs):
     return min((ob.matrix_world @ Vector(c)).z for ob in obs for c in ob.bound_box)
 
 
-def person(name, joints, at, yaw, plant=True):
+TINT = {}  # gaps129: Config.ClothesTint by person name (art/clothes/tints.py)
+for line in open(os.path.join(os.path.dirname(ROOT), "src", "config", "ClothesTint.luau"), encoding="utf-8"):
+    if "-- " in line and "= {" in line:
+        who = line.rsplit("-- ", 1)[1].strip()
+        TINT[who] = {k: tuple(int(x) for x in v.split(",")) for k, v in
+                     __import__("re").findall(r"(\w+) = \{ ([\d, ]+) \}", line)}
+
+
+def plain_paint(name, skin):
+    """the body in the outfit's own colours (NpcRig.plainOutfit): hands and head keep the skin"""
+    t = TINT.get(name, {})
+    out = {}
+    for b in clothed.BLOCKS:
+        short = b.replace("Left", "").replace("Right", "")
+        out[b] = t.get(short, skin) if short not in ("Hand",) else skin
+    return out
+
+
+def person(name, joints, at, yaw, plant=True, plain=False):
     r = PEOPLE[name]
-    obs = clothed.figure((0.0, 0.0, 0.0), 0, tuple(r["skin"]), tuple(r["hair"]), face=r["face"],
-                         outfit="people/" + name)
+    if plain:
+        obs = clothed.figure((0.0, 0.0, 0.0), 0, tuple(r["skin"]), tuple(r["hair"]), face=r["face"],
+                             outfit=(None, None), paint=plain_paint(name, tuple(r["skin"])))
+    else:
+        obs = clothed.figure((0.0, 0.0, 0.0), 0, tuple(r["skin"]), tuple(r["hair"]), face=r["face"],
+                             outfit="people/" + name)
     W = matrices(joints)
     Y = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
     for ob in obs:
@@ -98,6 +121,21 @@ def shot(path, labels):
     os.remove(spec)
     print("wrote", path)
 
+
+if DEX:
+    names = ["Dex", "Gus", "Nora", "Tess", "Brick"]
+    xs, yaws = [10.0, 5.0, 0.0, -5.0, -10.0], [14, -8, 22, -18, 6]
+    labx = [0.17, 0.33, 0.5, 0.67, 0.83]
+    for plain, file, note in ((True, "givers_dex_now.png", "plain colours until uploaded"),
+                              (False, "givers_dex_uploaded.png", "its own Shirt and Pants")):
+        kit.reset()
+        kit.studio(res=(1920, 1080), samples=SAMPLES)
+        street()
+        for i, n in enumerate(names):
+            person(n, DATA["street"][i]["joints"], (xs[i], 0.0, 0.0), yaws[i], plant=False, plain=plain)
+        shot(os.path.join(OUT, file), [[1920 * labx[i], 1080 * 0.92, n]
+                                       for i, n in enumerate(names)])
+    sys.exit(0)
 
 XS = [10.0, 5.0, 0.0, -5.0, -10.0]  # the camera looks back along -y: world +x is the image's left
 YAWS = [14, -8, 22, -18, 6]

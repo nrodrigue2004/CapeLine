@@ -466,7 +466,9 @@ function CreatorRules.randomize(Config: any, profile: any, rng: any): (Look, num
 	look.hair = rng:int(1, n)
 	-- mostly a natural tone; now and then a fantasy skin
 	look.skin = if rng:chance(0.85) then rng:int(1, C.naturalSkins or #C.skins) else rng:int(1, #C.skins)
-	look.anime = rng:chance(0.5)
+	-- gaps129: no Anime effect style any more (the draw stays, so every other pick of a seed is unchanged)
+	local _ = rng:chance(0.5)
+	look.anime = false
 	look.gender = rng:int(1, #C.body.genders)
 	look.build = rng:int(1, #C.body.builds)
 	look.height = rng:int(1, #C.body.heights)

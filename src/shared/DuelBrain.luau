@@ -11,6 +11,11 @@
 --   retreat, rise, close, dash_in, combo, move (a kit move), strafe, backoff, hold, unstick, or keep (no new choice
 --   yet). Reads of a hero's attack wait the tier's reaction time and happen once per attack; the rest of its thinking
 --   waits its tier's think time; a seeded rng makes it varied and the tests repeatable.
+-- * mobility (gaps129, 2026-12-19; Config.Duel.mobility, Shared.DuelMoves): with its pick (st.mob) it also chooses
+--   "mob_close" (in from far off, or up onto its hero's roof), "mob_chase" (after a hero who runs), "mob_escape"
+--   (losing: high and far), "mob_flank" (round to its hero's back or side), "mob_aerial" (an attack from the air)
+--   and "mob_recover" (back in after a knockback), each on the pick's own cooldown, so a flyer, a speedster, a leaper,
+--   an acrobat and a swinger each fight their own way.
 
 local DuelBrain = {}
 
@@ -51,6 +56,10 @@ export type View = {
 	canMove: boolean,
 	stuck: boolean,
 	los: boolean, -- nothing tall between it and its target
+	-- (gaps129) its mobility's reads: its target running off, it was just knocked back, its target up on a roof
+	flee: boolean?,
+	knocked: boolean?,
+	high: boolean?,
 }
 
 export type State = {
@@ -70,6 +79,7 @@ export type State = {
 	orbit: number, -- +1 or -1: the way it circles
 	orbitFlip: number, -- when it next may change its way round
 	last: string,
+	mob: any?, -- (gaps129) its mobility kit (Shared.DuelMoves.kit), nil: none
 }
 
 local MELEE = { arc = true, cone = true }
@@ -320,6 +330,11 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 	if v.stuck and v.canMove then
 		return "unstick", nil
 	end
+	local M = st.mob
+	-- (gaps129) knocked back: its mobility gets it back in (in the air, or once it has landed)
+	if v.knocked and M and v.canMove then
+		return "mob_recover", nil
+	end
 	-- a hero's attack, read after the tier's reaction time and only once
 	if v.atk and v.atk > st.seenAtk and now - v.atk >= T.react and v.d <= 24 then
 		st.seenAtk = v.atk
@@ -356,10 +371,14 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 	then
 		return "super", S
 	end
-	-- losing: it backs off once in a while to catch its breath (shots from range, more blocks)
+	-- losing: it backs off once in a while to catch its breath (shots from range, more blocks), with its mobility
+	-- when it can (a flyer climbs away, a leaper bounds onto a roof, a swinger zips up one, a speedster is gone)
 	if losing and now >= st.retreatReady and v.canMove then
 		st.retreatUntil = now + 2.6
 		st.retreatReady = now + 12
+		if M and DuelBrain.ready(st, "mob", now) then
+			return "mob_escape", nil
+		end
 		return "retreat", nil
 	end
 	if now < st.retreatUntil then
@@ -377,7 +396,28 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 		end
 		return "hold", nil
 	end
-	-- its hero in the air: a flier goes up after it; a ground fighter shoots or waits under it
+	local mobReady = M ~= nil and v.canMove and DuelBrain.ready(st, "mob", now)
+	local A = M and M.aerial
+	local press0 = math.clamp(T.press + (P.press or 0), 0.05, 0.95)
+	-- its hero in the air: a flier goes up after it; a ground fighter jumps up at it when its pick reaches that high
+	-- (a leap, a flip kick, a swing kick), else shoots or waits under it
+	if
+		v.air
+		and not st.kit.fly
+		and M
+		and A
+		and mobReady
+		and DuelBrain.ready(st, "aerial", now)
+		and v.dy <= M.reachUp
+		and v.d <= A.max
+		and r < press0 + 0.15
+	then
+		return "mob_aerial", nil
+	end
+	-- its hero up on a roof: its mobility takes it up there (a leap, a wall run, a zip, a climb)
+	if v.high and not v.air and not st.kit.fly and mobReady and v.dy <= (M :: any).reachUp then
+		return "mob_close", nil
+	end
 	if v.air and not st.kit.fly then
 		local m = find(st, "shot", now, v.d + math.abs(v.dy))
 		if m and v.los then
@@ -405,7 +445,19 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 		end
 	end
 	if v.d > D.ranges.far then
+		if mobReady then
+			return if v.flee then "mob_chase" else "mob_close", nil
+		end
 		return "close", nil
+	end
+	-- its hero running off: run it down with its mobility, else after it on foot (never standing there firing)
+	if v.flee and M and v.d > math.max(DuelBrain.spacing(Config, st) * 1.3, M.closeFrom) then
+		if mobReady then
+			return "mob_chase", nil
+		end
+		if v.canMove then
+			return "close", nil
+		end
 	end
 	local pref = DuelBrain.spacing(Config, st)
 	if v.d <= D.ranges.strike + 0.5 then
@@ -422,6 +474,14 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 		if m and r < (P.area or 0.3) * 0.5 then
 			return "move", m
 		end
+		-- (gaps129) up close, now and then round to its hero's back with its mobility before the next combo
+		if
+			mobReady
+			and not v.flee
+			and DuelBrain.rand(st) < (M :: any).flank * 0.35 + (if P.flank then 0.15 else 0)
+		then
+			return "mob_flank", nil
+		end
 		if st.kit.melee or r < press * 0.5 then
 			if r < press + 0.25 then
 				return "combo", nil
@@ -432,9 +492,47 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 		end
 		return "strafe", nil
 	end
-	-- a ranged fighter at its spacing: a volley of its basic's shots, like a player firing at a locked target
+	-- a ranged fighter at its spacing: a volley of its basic's shots, like a player firing at a locked target, and
+	-- (gaps129) a restless pick moves first now and then: in from the air when it can, else round to its side
 	if not st.kit.melee and v.los and v.d <= pref * 1.6 and r < press + 0.2 then
+		if M and mobReady and DuelBrain.rand(st) < M.restless then
+			if
+				A
+				and DuelBrain.ready(st, "aerial", now)
+				and v.d >= A.min
+				and v.d <= A.max
+				and DuelBrain.rand(st) < (A.rate or 0.6)
+			then
+				return "mob_aerial", nil
+			end
+			if not v.flee then
+				return "mob_flank", nil
+			end
+		end
 		return "combo", nil
+	end
+	-- (gaps129) mid range: an attack from the air when its pick has one, or round to its hero's side or back
+	if
+		M
+		and A
+		and mobReady
+		and v.los
+		and DuelBrain.ready(st, "aerial", now)
+		and v.d >= A.min
+		and v.d <= A.max
+		and DuelBrain.rand(st) < press * (A.rate or 0.6)
+	then
+		return "mob_aerial", nil
+	end
+	if
+		M
+		and mobReady
+		and not v.flee
+		and v.d >= 5
+		and v.d <= 42
+		and DuelBrain.rand(st) < (M.flank or 0.3) * 0.6 + (if P.flank then 0.25 else 0)
+	then
+		return "mob_flank", nil
 	end
 	-- mid range: a move that fits, else it goes in or keeps its spacing
 	local options = {}
@@ -457,9 +555,15 @@ function DuelBrain.decide(Config: any, st: State, v: View): (string, Move?)
 		if v.d <= D.dash.dist + D.ranges.strike and DuelBrain.ready(st, "dash", now) and v.canMove then
 			return "dash_in", nil
 		end
+		if mobReady and v.d > ((M :: any).closeFrom or 26) then
+			return "mob_close", nil
+		end
 		return "close", nil
 	end
 	if v.d > pref * 1.6 then
+		if mobReady and v.d > pref * 2.2 then
+			return "mob_close", nil
+		end
 		return "close", nil
 	elseif v.d < pref * 0.6 and DuelBrain.ready(st, "dash", now) then
 		return "backoff", nil

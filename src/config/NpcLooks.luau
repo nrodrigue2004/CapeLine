@@ -190,9 +190,9 @@ return {
 		Nora = { clothes = 119652152249492, face = 0 }, -- a tan belted trench coat, a press pass, dark slacks
 		Okafor = { clothes = 84163299196364, face = 0 }, -- a lab coat over a teal blouse, the Ashgrove badge (struck through)
 		Ruth = { clothes = 125426921158688, face = 108844421504161 }, -- a mustard radio-wave cardigan, brown corduroys
-		Moth = { clothes = 85006947184834, face = 102562165830329 }, -- a plum tunic with embroidered moths, a long patterned skirt
+		Moth = { clothes = 85006947184834, face = 102562165830329, keepFeet = true }, -- a plum tunic with embroidered moths, a long patterned skirt
 		Tess = { clothes = 123985374881711, face = 0 }, -- an orange mechanic's coverall, rolled sleeves, grease, the gear patch
-		Kiko = { clothes = 121345005850958, face = 118870206618802 }, -- a white student's gi with red trim
+		Kiko = { clothes = 121345005850958, face = 118870206618802, keepFeet = true }, -- a white student's gi with red trim
 		-- the named helpers (helpers below)
 		Wren = { clothes = 120770462105211, face = 80053424284031 }, -- Halo Academy's navy blazer with the crest, a grey skirt
 		Toby = { clothes = 109459450455037, face = 99017455954019 }, -- a rocket tee and denim dungaree shorts
@@ -218,7 +218,7 @@ return {
 		Voidhound = { clothes = 72605441879492, face = 0 }, -- a starfield machine shell with ultraviolet seams
 		Morrow = { clothes = 124073096104760, face = 0 }, -- a stage tuxedo lined in violet, mirror shards and card suits
 		Clawback = { clothes = 118389979001189, face = 0 }, -- a mustard repo jumpsuit, charcoal panels, the hook mark
-		Gale = { clothes = 93321209543915, face = 0 }, -- a teal fighter's sash top with wind swirls, black hakama
+		Gale = { clothes = 93321209543915, face = 0, keepFeet = true }, -- a teal fighter's sash top with wind swirls, black hakama
 		-- the one-side chains (2026-11-22): Night Shift (Vigil) and The Double Cross (Syndicate)
 		Rosa = { clothes = 79350996291205, face = 0 }, -- teal night-shift scrubs, the St. Brigid's cross, white clogs
 		Tilly = { clothes = 84114825692447, face = 0 }, -- a two-tone cherry and cream driver's jacket, the dice patch

@@ -394,6 +394,51 @@ C.twinSwing = { -- swing: the right arm up on the line, the legs swinging throug
 		LeftKnee = { K(0, -30), K(0.5, -80), K(0.85, -60), K(1.0, -50) },
 	},
 }
+C.twinWallRun = { -- (gaps129) a wall run (Super-speed, Acrobat): high knees driving up the face, arms pumping
+	-- (EnemyRenderer lays the body back off the wall while it climbs, so the feet run on the face)
+	dur = 0.5,
+	loop = true,
+	joints = {
+		Waist = hold(-14),
+		Neck = hold(24),
+		RightShoulder = {
+			K(0, 60, 0, 8),
+			K(0.125, -50, 0, 8),
+			K(0.25, 60, 0, 8),
+			K(0.375, -50, 0, 8),
+			K(0.5, 60, 0, 8),
+		},
+		LeftShoulder = {
+			K(0, -50, 0, -8),
+			K(0.125, 60, 0, -8),
+			K(0.25, -50, 0, -8),
+			K(0.375, 60, 0, -8),
+			K(0.5, -50, 0, -8),
+		},
+		RightElbow = hold(70),
+		LeftElbow = hold(70),
+		RightHip = { K(0, 95), K(0.125, 10), K(0.25, 95), K(0.375, 10), K(0.5, 95) },
+		LeftHip = { K(0, 10), K(0.125, 95), K(0.25, 10), K(0.375, 95), K(0.5, 10) },
+		RightKnee = { K(0, -100), K(0.125, -20), K(0.25, -100), K(0.375, -20), K(0.5, -100) },
+		LeftKnee = { K(0, -20), K(0.125, -100), K(0.25, -20), K(0.375, -100), K(0.5, -20) },
+	},
+}
+C.twinZip =
+	{ -- (gaps129) a zip up its line to a roof: hung from the right hand, legs together, the pop over the top
+		dur = 1.0,
+		joints = {
+			Waist = { K(0, -6), K(0.75, -10), K(1.0, -30) },
+			Neck = hold(-10),
+			RightShoulder = { K(0, 175, 0, 4), K(0.75, 175, 0, 4), K(1.0, 120, 0, 20) },
+			RightElbow = { K(0, 4), K(0.75, 10), K(1.0, 30) },
+			LeftShoulder = { K(0, 150, 0, -10), K(0.75, 160, 0, -10), K(1.0, 60, 0, -30) },
+			LeftElbow = { K(0, 20), K(0.75, 20), K(1.0, 40) },
+			RightHip = { K(0, -10), K(0.75, -6), K(1.0, 70) },
+			LeftHip = { K(0, -4), K(0.75, 0), K(1.0, 60) },
+			RightKnee = { K(0, -14), K(0.75, -10), K(1.0, -90) },
+			LeftKnee = { K(0, -20), K(0.75, -14), K(1.0, -80) },
+		},
+	}
 
 -- ------------------------------------------------------------------ the side quest creatures (Everything Left 217)
 -- The Bramblebeast (a lumbering crop beast), the Wind-Up Giant (a stiff clockwork tin soldier) and the Voidhound
@@ -589,6 +634,8 @@ NpcAnim.DEFAULT = {
 	travel_leap = "twinLeap",
 	travel_flip = "twinFlip",
 	travel_swing = "twinSwing",
+	travel_wallrun = "twinWallRun", -- (gaps129) an enemy hero's wall run and zip (DuelSim)
+	travel_zip = "twinZip",
 } :: { [string]: string }
 NpcAnim.AI = {
 	flyer = { windup = "windupAim", swing = "claw", shot = "zap", slam = "hammer" },
@@ -1069,7 +1116,8 @@ function NpcAnim.stand(seed: number, t: number, out: { [string]: { number } }?):
 	o.LeftKnee = { -2 - 18 * bendL }
 	o.RightAnkle = { 2 + 11 * bendR }
 	o.LeftAnkle = { 2 + 11 * bendL }
-	local spread = 4 + 1.5 * s2 + 0.8 * breath -- arms just off the sides, lifting a little as they breathe in
+	-- (gaps129, nate on Dex: "no arms stuck out") arms hang close at the sides, lifting a hair as they breathe in
+	local spread = 1.5 + 0.8 * s2 + 0.5 * breath
 	if kind == "clasped" then
 		-- hands loosely together in front at the belt: the upper arms forward a little and turned in, the
 		-- forearms across

@@ -20,12 +20,15 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local PassRules = require(Shared:WaitForChild("PassRules"))
 local TravelStyleRules = require(Shared:WaitForChild("TravelStyleRules"))
+local LookCodec = require(Shared:WaitForChild("LookCodec"))
+local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 
 local Juice = require(script.Parent.Parent.Fx.Juice)
 local Kit = require(script.Parent.Kit)
 local Popups = require(script.Parent.Popups) -- pt-ui: one line for every popup
 local PopupGate = require(script.Parent.PopupGate)
 local ShopHud = require(script.Parent.ShopHud)
+local Preview = require(script.Parent.Preview) -- gaps129: a reward shown on your hero
 local State = require(script.Parent.Parent.State)
 
 local PassHud = {}
@@ -46,6 +49,45 @@ local introShade: Frame? = nil -- the panels while they are up (PopupGate's "epi
 
 local function rgb(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
+end
+
+-- gaps129 (nate: "The shops arent showing the previews for anything"): the pass listed its rewards as names. A pane
+-- now wears the reward on your hero: a piece on the body, a landing pose or emote struck, an effect colour as a
+-- charged orb, a travel style's trail. A mouse over a reward or a style shows it; a tap shows it too.
+local view3d: Frame
+local preview: Preview.Handle
+local function previewH(): number
+	return 170
+end
+local function showReward(kind: string?, v: any?)
+	local look = LookCodec.read(State.profile.look) or CreatorRules.defaultLook(Config)
+	local extra: { [string]: any } = { key = "pass" .. tostring(kind) .. tostring(v) }
+	if kind == "piece" then
+		local p = CreatorRules.index(Config).byName[v]
+		if p then
+			look.pieces[p.tab] = p.index
+		end
+	elseif kind == "emote" then
+		extra.pose = v
+	elseif kind == "tint" then
+		local t = Config.Shop.tints[v]
+		extra.glow = if t then rgb(t.color) else Kit.color.gold
+	elseif kind == "travel" then
+		local st = TravelStyleRules.byId(Config, v)
+		extra.trail = if st then { rgb(st.c1), rgb(st.c2 or st.c1) } else { Kit.color.gold }
+	end
+	preview.set(look, nil, extra)
+end
+-- a mouse over (or a tap on) this shows that reward
+local function hoverShows(g: GuiObject, kind: string?, v: any?)
+	g.MouseEnter:Connect(function()
+		showReward(kind, v)
+	end)
+	g.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then
+			showReward(kind, v)
+		end
+	end)
 end
 
 local function clear()
@@ -114,6 +156,8 @@ local function cell(row: Frame, x: number, tier: number, paid: boolean, d: { [st
 	if not r then
 		return
 	end
+	name.Active = true
+	hoverShows(name, r.kind, r.v)
 	local text, color, click
 	if got then
 		text, color = "✓", Kit.color.muted
@@ -133,8 +177,11 @@ local function cell(row: Frame, x: number, tier: number, paid: boolean, d: { [st
 		Position = UDim2.new(x, 4, 0, 26),
 		BackgroundColor3 = color,
 		pending = click ~= nil,
-	}, click)
+	}, click or function()
+		showReward(r.kind, r.v) -- a locked reward's button shows it
+	end)
 	b.Parent = row
+	hoverShows(b, r.kind, r.v)
 end
 
 local function drawPass(d: { [string]: any })
@@ -342,6 +389,7 @@ local function drawStyles()
 					end
 				)
 				b.AutoButtonColor = have
+				hoverShows(b, "travel", s.id)
 			end
 		end
 	end
@@ -353,9 +401,17 @@ local function drawStyles()
 		if t.pass and bit32.btest(tints, bit32.lshift(1, i)) then
 			any = true
 			local on = prof.tint == i
-			button((if on then "✓ " else "") .. string.upper(t.name) .. " EFFECTS", rgb(t.color), function()
-				Net.send("TintSet", if on then 0 else i)
-			end)
+			hoverShows(
+				button(
+					(if on then "✓ " else "") .. string.upper(t.name) .. " EFFECTS",
+					rgb(t.color),
+					function()
+						Net.send("TintSet", if on then 0 else i)
+					end
+				),
+				"tint",
+				i
+			)
 		end
 	end
 	for _, id in prof.emotes or {} do
@@ -363,9 +419,13 @@ local function drawStyles()
 		if e and e.landing and id == 25 then
 			any = true
 			local on = prof.landing == id
-			button((if on then "✓ " else "") .. string.upper(e.name), Kit.color.paper, function()
-				Net.send("LandingSet", if on then 0 else id)
-			end)
+			hoverShows(
+				button((if on then "✓ " else "") .. string.upper(e.name), Kit.color.paper, function()
+					Net.send("LandingSet", if on then 0 else id)
+				end),
+				"emote",
+				id
+			)
 		end
 	end
 	for i, t in P.trims do
@@ -394,6 +454,23 @@ local function draw()
 	clear()
 	for id, b in tabButtons do
 		b.BackgroundColor3 = if id == tab then Kit.color.gold else Kit.color.paper
+	end
+	local withView = tab ~= "episode"
+	view3d.Visible = withView
+	if withView and Kit.compact() then
+		-- a phone's panel is short: the hero in a column on the left, the list beside it
+		view3d.Position = UDim2.fromOffset(14, T + 6)
+		view3d.Size = UDim2.new(0.3, -14, 1, -T - 16)
+		body.Position = UDim2.new(0.3, 8, 0, T + 6)
+		body.Size = UDim2.new(0.7, -22, 1, -T - 16)
+	else
+		local top = T + 6 + (if withView then previewH() + 6 else 0)
+		if withView then
+			view3d.Position = UDim2.fromOffset(14, T + 6)
+			view3d.Size = UDim2.new(1, -28, 0, previewH())
+		end
+		body.Position = UDim2.fromOffset(14, top)
+		body.Size = UDim2.new(1, -28, 1, -top - 10)
 	end
 	if tab == "styles" then
 		drawStyles()
@@ -561,6 +638,7 @@ function PassHud.open(which: string?)
 	tab = which or tab
 	Kit.opening("PassHud", panel, PassHud.close, true)
 	panel.Visible = true
+	showReward(nil, nil) -- your hero as they are until a reward is picked
 	if not state then
 		asked = os.clock()
 		task.delay(Config.Ui.answerWait + 0.1, function()
@@ -636,6 +714,16 @@ function PassHud.init()
 	scroll.ScrollBarThickness = 6
 	scroll.Parent = panel
 	body = scroll
+	view3d = Kit.frame({
+		Position = UDim2.fromOffset(14, T + 6),
+		Size = UDim2.new(1, -28, 0, 170),
+		BackgroundColor3 = Kit.color.ink,
+		BackgroundTransparency = 0.35,
+		Visible = false,
+	})
+	Kit.stroke(view3d, Kit.color.gold, 2)
+	view3d.Parent = panel
+	preview = Preview.new(view3d, UDim2.fromScale(1, 1), UDim2.new())
 	local l = Instance.new("UIListLayout")
 	l.Padding = UDim.new(0, 6)
 	l.SortOrder = Enum.SortOrder.LayoutOrder

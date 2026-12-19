@@ -825,6 +825,7 @@ local function promptAt(
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = action
 	prompt.ObjectText = object
+	prompt:SetAttribute("PromptTag", "STORY") -- gaps129: the comic prompt card's tag (Ui.PromptCard)
 	prompt.HoldDuration = hold
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false

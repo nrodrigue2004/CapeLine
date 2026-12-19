@@ -748,11 +748,10 @@ function HeroService.setLevel(hero: Hero, level: number)
 	HeroService.refresh(hero)
 end
 
-function HeroService.setFxStyle(hero: Hero, style: string)
-	if style == "Comic" or style == "Anime" then
-		hero.fxStyle = style
-		HeroService.sendState(hero)
-	end
+function HeroService.setFxStyle(hero: Hero, _style: string)
+	-- gaps129 (nate: "get rid of the anime option"): Comic for everyone, whatever an old look or save asks for
+	hero.fxStyle = "Comic"
+	HeroService.sendState(hero)
 end
 
 -- Eye beams (2026-11-21): where this hero's beam and ray powers fire from (0 hands, 1 eyes), a look only

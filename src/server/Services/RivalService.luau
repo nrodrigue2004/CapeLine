@@ -158,6 +158,8 @@ local function spawnRival(e: Enc, at: Vector3): number?
 		pers = row.pers,
 		mob = row.mob,
 		tierLevel = RivalRules.tierLevel(R, e.level, e.saved.rank),
+		-- (gaps129) its mobility keeps it round where it challenged you (the arena's walls keep a rematch's)
+		area = if e.arena then nil else Config.Duel.mobility.area,
 	})
 	if not e.arena then
 		-- a hero far under its owner meets it as a robot a few levels over them (the nemesis's rule)

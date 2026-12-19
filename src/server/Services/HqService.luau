@@ -429,7 +429,7 @@ local function lookWear(player: Player, n: number)
 		return
 	end
 	c.look = table.clone(c.looks[n])
-	c.fxStyle = if look.anime then "Anime" else "Comic"
+	c.fxStyle = "Comic" -- gaps129: the Anime effect style is gone
 	HeroService.setFxStyle(v.hero, c.fxStyle)
 	GearService.refresh(player)
 	DataService.changed(player)

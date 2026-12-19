@@ -31,6 +31,8 @@ local CreatorScreen = require(script.Parent.CreatorScreen)
 local ShopHud = require(script.Parent.ShopHud)
 local CollectClient = require(script.Parent.Parent.Controllers.CollectClient)
 local NemesisHud = require(script.Parent.NemesisHud) -- WP9: the poster on the wall opens the WANTED panel
+local Preview = require(script.Parent.Preview) -- gaps129: Gizmo's styles shown on your hero
+local LookCodec = require(Shared:WaitForChild("LookCodec"))
 
 local HqHud = {}
 
@@ -65,6 +67,26 @@ local current: string? = nil
 local sub: string? = nil -- "heroes" under the command table, "confirm" under the hall
 local picks: { number } = {}
 local lastDps: { [string]: any } = { dps = 0, total = 0 }
+-- gaps129 (nate: "The shops arent showing the previews for anything"): Gizmo's bench was text rows only. A pane
+-- above the rows now wears the style on your hero: a mouse over a row shows it, a click or tap picks it (and
+-- shows it), and a second click on the picked row buys it, so nobody spends Credits on a look they never saw.
+local gizmoView: Frame
+local gizmoPreview: Preview.Handle
+local picked: number? = nil
+local function previewH(): number
+	return 190
+end
+local function showStyle(id: number?)
+	if not gizmoPreview then
+		return
+	end
+	local look = LookCodec.read(State.profile.look) or CreatorRules.defaultLook(Config)
+	local styles = {}
+	if id then
+		styles[(GearMath.styleParts(id))] = id
+	end
+	gizmoPreview.set(look, nil, { key = "gizmo" .. tostring(id or 0), styles = styles })
+end
 
 local function clearBody()
 	for _, c in body:GetChildren() do
@@ -172,6 +194,16 @@ local function drawCommand()
 	end)
 end
 
+-- a mouse over a style row shows it; leaving shows the picked one again
+local function hoverShows(b: TextButton, id: number)
+	b.MouseEnter:Connect(function()
+		showStyle(id)
+	end)
+	b.MouseLeave:Connect(function()
+		showStyle(picked)
+	end)
+end
+
 local function drawGizmo()
 	local s = HqClient.state()
 	local owned = {}
@@ -209,41 +241,60 @@ local function drawGizmo()
 			local slot = Config.Gear.slotOrder[(GearMath.styleParts(e.id))] or ""
 			local have = owned[e.id] == true
 			local open = tier >= e.tier
-			row(
+			local b = row(
 				string.format(
-					"%s  (%s)  %s",
+					"%s%s  (%s)  %s",
+					if picked == e.id then "▶ " else "",
 					e.row.name,
 					slot,
-					if have then "OWNED" elseif open then Kit.comma(e.price) .. " CR" else "RANK " .. e.tier
+					if have
+						then "OWNED"
+						elseif not open then "RANK " .. e.tier
+						elseif picked == e.id then "BUY " .. Kit.comma(e.price) .. " CR"
+						else Kit.comma(e.price) .. " CR"
 				),
 				function()
-					if not have and open then
+					if picked ~= e.id then
+						picked = e.id
+						showStyle(e.id)
+						draw()
+					elseif not have and open then
 						Net.send("GizmoBuy", e.id)
 					end
 				end,
 				if have or not open then Kit.color.muted else Kit.color.gold
 			)
+			hoverShows(b, e.id)
 		end
 	end
 	for _, e in ShopRules.gizmo(Config) do
 		local slotIdx = GearMath.styleParts(e.id)
 		local slot = Config.Gear.slotOrder[slotIdx] or ""
 		local have = owned[e.id] == true
-		row(
+		local b = row(
 			string.format(
-				"%s  (%s, %s)  %s",
+				"%s%s  (%s, %s)  %s",
+				if picked == e.id then "▶ " else "",
 				e.row.name or "Style",
 				slot,
 				e.row.tier,
-				if have then "OWNED" else Kit.comma(e.price) .. " CR"
+				if have
+					then "OWNED"
+					elseif picked == e.id then "BUY " .. Kit.comma(e.price) .. " CR"
+					else Kit.comma(e.price) .. " CR"
 			),
 			function()
-				if not have then
+				if picked ~= e.id then
+					picked = e.id
+					showStyle(e.id)
+					draw()
+				elseif not have then
 					Net.send("GizmoBuy", e.id)
 				end
 			end,
-			if have then Kit.color.muted else Kit.color.paper
+			if have then Kit.color.muted elseif picked == e.id then Kit.color.gold else Kit.color.paper
 		)
+		hoverShows(b, e.id)
 	end
 end
 
@@ -389,6 +440,26 @@ draw = function()
 	end
 	panel.Visible = not simHides()
 	title.Text = TITLES[current] or ""
+	local giz = current == "gizmo"
+	gizmoView.Visible = giz
+	if giz and Kit.compact() then
+		-- a phone's panel is short: the hero stands beside it, on its left, and the rows keep the panel
+		gizmoView.AnchorPoint = Vector2.new(1, 0)
+		gizmoView.Position = UDim2.new(0, -8, 0, 0)
+		gizmoView.Size = UDim2.new(0.55, 0, 1, 0)
+		body.Position = UDim2.fromOffset(8, 80)
+		body.Size = UDim2.new(1, -16, 1, -88)
+	elseif giz then
+		local h = previewH()
+		gizmoView.AnchorPoint = Vector2.zero
+		gizmoView.Position = UDim2.fromOffset(8, 80)
+		gizmoView.Size = UDim2.new(1, -16, 0, h)
+		body.Position = UDim2.fromOffset(8, 80 + h + 6)
+		body.Size = UDim2.new(1, -16, 1, -(88 + h + 6))
+	else
+		body.Position = UDim2.fromOffset(8, 80)
+		body.Size = UDim2.new(1, -16, 1, -88)
+	end
 	meter.Visible = current == "training"
 	if current == "command" then
 		drawCommand()
@@ -414,6 +485,10 @@ end
 
 function HqHud.open(name: string)
 	Kit.opening("HqHud", panel, HqHud.close, true)
+	if name == "gizmo" and current ~= "gizmo" then
+		picked = nil
+		showStyle(nil)
+	end
 	current = name
 	sub = nil
 	if name == "trophies" then
@@ -466,6 +541,16 @@ local function build()
 		maxText = 24,
 	})
 	meter.Parent = panel
+	gizmoView = Kit.frame({
+		Position = UDim2.fromOffset(8, 80),
+		Size = UDim2.new(1, -16, 0, 190),
+		BackgroundColor3 = Kit.color.ink,
+		BackgroundTransparency = 0.35,
+		Visible = false,
+	})
+	Kit.stroke(gizmoView, Kit.color.gold, 2)
+	gizmoView.Parent = panel
+	gizmoPreview = Preview.new(gizmoView, UDim2.fromScale(1, 1), UDim2.new())
 	body = Instance.new("ScrollingFrame")
 	body.BackgroundTransparency = 1
 	body.Position = UDim2.fromOffset(8, 80)

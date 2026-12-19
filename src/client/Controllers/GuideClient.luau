@@ -362,6 +362,8 @@ local function figure(parent: Instance, feet: CFrame, sideOverride: string?): Mo
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = G.lodestar.prompt
 	prompt.ObjectText = "Lodestar"
+	prompt:SetAttribute("PromptIcon", "giver") -- gaps129: the comic prompt card (Ui.PromptCard)
+	prompt:SetAttribute("PromptTag", "YOUR GUIDE")
 	prompt.KeyboardKeyCode = Enum.KeyCode.B -- E is Skill 2 (the HQ stations' key)
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = G.lodestar.range

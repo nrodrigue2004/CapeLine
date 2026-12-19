@@ -1,6 +1,6 @@
 -- DevService: Studio test commands from the Dev panel. Every command is refused outside Studio, so live
 -- servers never run them. Commands: bots n, clearbots, drones n, robot 1-6 (3 of that kind), cleardrones,
--- spawner 0/1, god 0/1, class 1-4, level n, heal, style 0/1 (Comic/Anime), points n (bonus Skill Points),
+-- spawner 0/1, god 0/1, class 1-4, level n, heal, style (always Comic since gaps129), points n (bonus Skill Points),
 -- meter (fill Awakening), respec (no cooldown), loot 1-8 (roll a drop source at the hero's level), renown n,
 -- credits n, dust n, save (save now), map (every beacon and safehouse found), wipe (start over as a new player: the creator then the opening), wreck n (structure damage
 -- around the hero, default 3000), repair (every building back), flip (every vehicle near the hero),
@@ -720,8 +720,8 @@ local commands: { [string]: (player: Player, hero: any, value: number) -> () } =
 			FameService.add(player, "mission")
 		end
 	end,
-	style = function(_, hero, anime)
-		HeroService.setFxStyle(hero, if anime ~= 0 then "Anime" else "Comic")
+	style = function(_, hero)
+		HeroService.setFxStyle(hero, "Comic") -- gaps129: the Anime style is gone
 	end,
 	-- M9
 	street = function(player, _, on)

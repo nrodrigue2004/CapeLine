@@ -51,6 +51,33 @@ return {
 		artWait = 20,
 	},
 	tap = { slop = 14, wait = 0.12 },
+	-- gaps129 (nate: "customize the cursor on capeline. dont use default"): the comic arrow (art/ui/cursor.py) as the
+	-- mouse icon everywhere the mouse shows, its hover look over anything you can press and its press look while the
+	-- button is down (Controllers.CursorClient). Image ids from nate's upload (0: Roblox's own until then).
+	cursor = { normal = 0, hover = 0, press = 0, every = 0.05 },
+	-- gaps129 (nate on the Talk prompt: "the bland popup"): every "press to" prompt as a comic card (Ui.PromptCard):
+	-- its size in pixels, how far over its part it floats, its tilt, the screen's draw order, and the role's symbol
+	-- (a Config.Icons "marker" key) by a word in what it does, when the server named none (PromptIcon)
+	promptCard = {
+		w = 340, -- room for a full name ("DEX THE FIREFIGHTER") at its full size
+		h = 78,
+		phone = 0.72, -- the card's size on a phone (a compact screen)
+		lift = 0.5,
+		tilt = -2,
+		order = 6,
+		defaultIcon = "here",
+		icons = {
+			{ "talk", "giver" },
+			{ "rescue", "help" },
+			{ "respawn", "safehouse" },
+			{ "bank", "safehouse" },
+			{ "loadout", "safehouse" },
+			{ "weapon", "safehouse" },
+			{ "contract", "quest" },
+			{ "board", "quest" },
+			{ "enter", "hqHero" },
+		},
+	},
 	-- (Lane C) seconds a panel waits for its server's answer before it shows the error state and a retry
 	picCaption = 32, -- (Lane C) a creator picture tile's name line under the picture: up to three lines (was 22)
 	answerWait = 6,

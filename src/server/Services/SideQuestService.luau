@@ -230,7 +230,7 @@ local function lookRig(id: string, def: any): any
 	-- the 2026-11-18 art pass: the giver's own outfit and face once uploaded (Shared.PeopleLooks)
 	local fit = PeopleLooks.outfit(Config, id)
 	if fit and fit.clothes then
-		look = PeopleLooks.strip(look)
+		look = PeopleLooks.strip(look, fit.keepFeet)
 	end
 	local factors =
 		BodyShape.factors(Config, { gender = look.gender, build = look.build, height = look.height })
@@ -2257,6 +2257,9 @@ local function placeGiver(id: string, gv: any)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Talk"
 	prompt.ObjectText = gv.name
+	-- gaps129: the comic prompt card's symbol and tag (Ui.PromptCard)
+	prompt:SetAttribute("PromptIcon", if gv.relay then "site" else "giver")
+	prompt:SetAttribute("PromptTag", "SIDE QUEST")
 	prompt.HoldDuration = 0 -- a tap talks (fix-respawn: a 0.2 s hold dropped every quick click or tap)
 	prompt.MaxActivationDistance = SQ.range
 	prompt.RequiresLineOfSight = false

@@ -887,7 +887,9 @@ local function repair(p: any): any
 						st.pinned = 0
 					end
 				end
-				if c.fxStyle ~= "Comic" and c.fxStyle ~= "Anime" then
+				-- gaps129 (nate: "get rid of the anime option"): the Anime effect style is gone; a save that picked it
+				-- draws in Comic
+				if c.fxStyle ~= "Comic" then
 					c.fxStyle = "Comic"
 				end
 				c.beamFrom = if c.beamFrom == 1 then 1 else 0 -- eye beams (2026-11-21): 0 hands, 1 eyes

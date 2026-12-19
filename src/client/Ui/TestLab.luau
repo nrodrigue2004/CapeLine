@@ -429,14 +429,6 @@ local function cheatsPage()
 				send("labstamina", if L.stamina then 0 else 1)
 			end,
 		},
-		{
-			name = "Style",
-			text = if State.hero.fxStyle == "Anime" then "STYLE: ANIME" else "STYLE: COMIC",
-			on = State.hero.fxStyle == "Anime",
-			fn = function()
-				send("style", if State.hero.fxStyle == "Anime" then 0 else 1)
-			end,
-		},
 	})
 	heading("NOW")
 	grid({

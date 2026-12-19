@@ -108,8 +108,12 @@ PeopleLooks.SPEAKERS = {
 
 -- the look slots an outfit draws (they come off the look when the outfit is worn)
 PeopleLooks.DRAWN = { "suit", "shirt", "pants", "legs" }
+-- gaps129 (nate on Dex: "the clothes aren't on him correctly either"): the drawn pants carry the shoes too, so
+-- the look's feet piece (a part-built placeholder until its boots mesh is in: Dex's red "Sneakers" blob) goes
+-- with them, unless the outfit draws bare feet or sandals (Config.NpcLooks.people[id].keepFeet)
+PeopleLooks.DRAWN_FEET = "feet"
 
-export type Outfit = { clothes: string?, face: string?, cracked: string? }
+export type Outfit = { clothes: string?, face: string?, cracked: string?, keepFeet: boolean? }
 
 local function image(n: any): string?
 	if type(n) == "number" and n > 0 then
@@ -126,7 +130,8 @@ function PeopleLooks.outfit(Config: any, id: string?): Outfit?
 	end
 	-- the drawn face (p.face) is not worn: faces come only from the Roblox catalog (the look's catalog face, or
 	-- the cast pick); a famous fake keeps its cracked face for the unmask
-	local fit: Outfit = { clothes = image(p.clothes), face = nil, cracked = image(p.cracked) }
+	local fit: Outfit =
+		{ clothes = image(p.clothes), face = nil, cracked = image(p.cracked), keepFeet = p.keepFeet == true }
 	if not fit.clothes and not fit.cracked then
 		return nil
 	end
@@ -142,11 +147,14 @@ function PeopleLooks.villain(dress: string?, kind: string?): string?
 end
 
 -- A look without the slots the outfit draws (a copy; the look itself is not changed)
-function PeopleLooks.strip(look: any): any
+function PeopleLooks.strip(look: any, keepFeet: boolean?): any
 	local out = table.clone(look)
 	local pieces = table.clone(look.pieces or {})
 	for _, slot in PeopleLooks.DRAWN do
 		pieces[slot] = nil
+	end
+	if not keepFeet then
+		pieces[PeopleLooks.DRAWN_FEET] = nil
 	end
 	out.pieces = pieces
 	return out

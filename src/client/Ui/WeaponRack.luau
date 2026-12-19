@@ -13,7 +13,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 
+local LookCodec = require(Shared:WaitForChild("LookCodec"))
+local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
+
 local Kit = require(script.Parent.Kit)
+local Preview = require(script.Parent.Preview) -- gaps129: the weapon in your hero's hand
 local CreatorScreen = require(script.Parent.CreatorScreen)
 local State = require(script.Parent.Parent.State)
 
@@ -25,6 +29,26 @@ local gui: ScreenGui
 local panel: Frame
 local body: ScrollingFrame
 local footer: TextLabel
+-- gaps129 (nate: "The shops arent showing the previews for anything"): the rack listed weapons as text only. A pane
+-- now holds your hero with the weapon in hand: the carried one on open, a card's weapon on a mouse over or a tap.
+local view3d: Frame
+local preview: Preview.Handle
+local shown: number? = nil
+local view: () -> any
+local function showWeapon(id: number)
+	shown = id
+	local look = LookCodec.read(State.profile.look) or CreatorRules.defaultLook(Config)
+	local ok, wl = pcall(WeaponRules.lookOf, view(), id)
+	preview.set(look, if ok then wl else nil, { key = "rack" .. id })
+end
+-- the hero in a column beside the weapon cards (on a phone too: a strip on top left room for one card)
+local function layout()
+	local w = if Kit.compact() then 0.3 else 0.34
+	view3d.Position = UDim2.fromOffset(14, 48)
+	view3d.Size = UDim2.new(w, -14, 1, -88)
+	body.Position = UDim2.new(w, 8, 0, 48)
+	body.Size = UDim2.new(1 - w, -22, 1, -88)
+end
 
 local REASONS = {
 	rack = "Stand at a Weapon Rack to do that",
@@ -38,7 +62,7 @@ local REASONS = {
 WeaponRack.REASONS = REASONS
 
 -- the client's copy of what you own (the server checks again)
-local function view(): any
+function view(): any
 	local owned = table.create(4, 0)
 	for _, id in State.profile.weaponsOwned or {} do
 		local k = id // 32 + 1
@@ -76,10 +100,24 @@ local function heading(text: string)
 	l.Parent = body
 end
 
-local function card(title: string, lines: { string }, button: string?, color: Color3?, onClick: (() -> ())?)
+local function card(
+	title: string,
+	lines: { string },
+	button: string?,
+	color: Color3?,
+	onClick: (() -> ())?,
+	weaponId: number?
+)
 	order += 1
+	-- (gaps129) beside the hero pane the cards are narrower: a long line wraps onto two rows at its full size
+	local rows = {}
+	local h = 30
+	for i, line in lines do
+		rows[i] = if #line > 34 then 2 else 1
+		h += rows[i] * 16 + 2
+	end
 	local f = Kit.frame({
-		Size = UDim2.new(1, 0, 0, 30 + #lines * 18 + 6),
+		Size = UDim2.new(1, 0, 0, h + 6),
 		BackgroundColor3 = Kit.color.paper,
 		LayoutOrder = order,
 	})
@@ -91,17 +129,21 @@ local function card(title: string, lines: { string }, button: string?, color: Co
 		maxText = 20,
 	})
 	t.Parent = f
+	local y = 28
 	for i, line in lines do
 		local l = Kit.label({
 			Text = line,
-			Size = UDim2.new(1, -(T * 2 + 30), 0, 16),
-			Position = UDim2.fromOffset(10, 28 + (i - 1) * 18),
+			Size = UDim2.new(1, -(T * 2 + 30), 0, rows[i] * 16),
+			Position = UDim2.fromOffset(10, y),
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextWrapped = true,
 			Font = Kit.bodyFont,
 			TextColor3 = Kit.color.ink,
 			maxText = 13,
 		})
 		l.Parent = f
+		y += rows[i] * 16 + 2
 	end
 	if button then
 		local b = Kit.button({
@@ -114,6 +156,23 @@ local function card(title: string, lines: { string }, button: string?, color: Co
 			AutoButtonColor = onClick ~= nil,
 		}, onClick)
 		b.Parent = f
+	end
+	if weaponId then
+		-- a mouse over the card, or a tap on it, puts the weapon in the hero's hand
+		f.MouseEnter:Connect(function()
+			showWeapon(weaponId)
+		end)
+		f.InputBegan:Connect(function(input)
+			if
+				input.UserInputType == Enum.UserInputType.Touch
+				or input.UserInputType == Enum.UserInputType.MouseButton1
+			then
+				showWeapon(weaponId)
+			end
+		end)
+		if shown == weaponId then
+			Kit.stroke(f, Kit.color.gold, 3)
+		end
 	end
 	f.Parent = body
 end
@@ -136,13 +195,13 @@ local function render()
 				}
 				local id = w.id
 				if not WeaponRules.playable(Config, id) then
-					card(string.upper(w.name), lines, "SOON", Kit.color.muted, nil)
+					card(string.upper(w.name), lines, "SOON", Kit.color.muted, nil, id)
 				elseif id == carried then
-					card(string.upper(w.name), lines, "CARRIED", Kit.color.muted, nil)
+					card(string.upper(w.name), lines, "CARRIED", Kit.color.muted, nil, id)
 				elseif WeaponRules.owned(Config, pv, id) then
 					card(string.upper(w.name), lines, "CARRY", nil, function()
 						Net.send("WeaponCarry", id)
-					end)
+					end, id)
 				elseif w.robux then
 					local row = Config.Shop.products[w.robux]
 					card(
@@ -150,7 +209,8 @@ local function render()
 						lines,
 						(if row then row.robux else "?") .. " R$",
 						Kit.color.muted,
-						nil
+						nil,
+						id
 					)
 				else
 					local price = w.price or 0
@@ -161,7 +221,8 @@ local function render()
 						if credits >= price then Kit.color.gold else Kit.color.muted,
 						function()
 							Net.send("WeaponBuy", id)
-						end
+						end,
+						id
 					)
 				end
 			end
@@ -173,6 +234,8 @@ end
 function WeaponRack.open()
 	Kit.opening("WeaponRack", panel, WeaponRack.close, true)
 	panel.Visible = true
+	layout()
+	showWeapon(State.hero.weapon or W.defaultWeapon)
 	render()
 end
 
@@ -235,6 +298,14 @@ function WeaponRack.init()
 	scroll.ScrollBarThickness = 6
 	scroll.Parent = panel
 	body = scroll
+	view3d = Kit.frame({
+		BackgroundColor3 = Kit.color.ink,
+		BackgroundTransparency = 0.35,
+	})
+	Kit.stroke(view3d, Kit.color.gold, 2)
+	view3d.Parent = panel
+	preview = Preview.new(view3d, UDim2.fromScale(1, 1), UDim2.new())
+	layout()
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 8)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

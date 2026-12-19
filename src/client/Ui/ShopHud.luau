@@ -20,6 +20,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local ShopRules = require(Shared:WaitForChild("ShopRules"))
 local CreatorRules = require(Shared:WaitForChild("CreatorRules"))
 local TravelStyleRules = require(Shared:WaitForChild("TravelStyleRules"))
+local WeaponRules = require(Shared:WaitForChild("WeaponRules"))
 local LookCodec = require(Shared:WaitForChild("LookCodec"))
 local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 
@@ -154,15 +155,33 @@ local function lookWith(pieces: { CreatorRules.Piece }): LookCodec.Look
 	return look
 end
 
-local function showPreview(key: string)
-	Telemetry.note("item")
+-- gaps129 (nate: "The shops arent showing the previews for anything"): every item shows on the hero, not only the
+-- packs: a weapon in the hand, an emote or landing pose struck, an effect colour as a charged orb, a travel style's
+-- trail streaming behind a hero leaning into flight. Slots and passes show the hero as they are.
+local function showPreview(key: string, quiet: boolean?)
+	if not quiet then
+		Telemetry.note("item")
+	end
 	local row, kind = ShopRules.item(Config, key)
+	local mine = LookCodec.read(State.profile.look) or CreatorRules.defaultLook(Config)
 	if kind == "pack" then
-		preview.set(lookWith(CreatorRules.packPieces(Config, row.pack)))
+		preview.set(lookWith(CreatorRules.packPieces(Config, row.pack)), nil, { key = key })
 	elseif kind == "starter" then
-		preview.set(lookWith(CreatorRules.packPieces(Config, nil)))
+		preview.set(lookWith(CreatorRules.packPieces(Config, nil)), nil, { key = key })
+	elseif kind == "weapon" then
+		local ok, wl = pcall(WeaponRules.lookOf, nil, row.weapon)
+		preview.set(mine, if ok then wl else nil, { key = key })
+	elseif kind == "emote" then
+		preview.set(mine, nil, { key = key, pose = row.emote })
+	elseif kind == "tint" then
+		local t = Config.Shop.tints[row.tint]
+		preview.set(mine, nil, { key = key, glow = if t then rgb(t.color) else Kit.color.gold })
+	elseif kind == "travel" then
+		local st = TravelStyleRules.byId(Config, row.style)
+		local cols = if st then { rgb(st.c1), rgb(st.c2 or st.c1) } else { Kit.color.gold }
+		preview.set(mine, nil, { key = key, trail = cols })
 	else
-		preview.set(LookCodec.read(State.profile.look) or CreatorRules.defaultLook(Config))
+		preview.set(mine, nil, { key = key })
 	end
 end
 
@@ -327,6 +346,10 @@ local function card(order: number, key: string)
 		ZIndex = 0,
 	}, function()
 		showPreview(key)
+	end)
+	-- (gaps129) a mouse over a card shows it at once (a click or tap still does)
+	f.MouseEnter:Connect(function()
+		showPreview(key, true)
 	end)
 	look.Parent = f
 	f.Parent = grid

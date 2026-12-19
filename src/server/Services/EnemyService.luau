@@ -86,7 +86,8 @@ EnemyService.DASH, EnemyService.UNMASK = 15, 16
 EnemyService.LUNGE = 17
 -- stealth (2026-11-21): a robot turned suspicious (6th: 1, "?") or alerted (2, "!"); 7th the hero (0 none)
 EnemyService.AWARE = 18
--- an evil twin's gap closer in its hero's mobility (Everything Left 695): {19, e, x,y,z, tx,ty,tz, stage, kind, t}
+-- an evil twin's gap closer in its hero's mobility (Everything Left 695): {19, e, x,y,z, tx,ty,tz, stage, kind, t}, and
+-- (gaps129) an enemy hero's mobility move: {19, ..., t, ax,ay,az, anchored} (kinds 6 wall run, 7 zip too)
 EnemyService.TRAVEL = 19
 -- hit feel (EL 839, 2026-11-23): a thrown robot's landing reaction {20, e, x,y,z, what, dx, dz} (what: 1 splat on a
 -- wall, 2 ground bounce, 3 slide, 4 knocked down), and a plain strike's tell {21, e, x,y,z, t, heroId}
@@ -894,10 +895,16 @@ local function handleEvents()
 		elseif ev.k == "dash" then
 			table.insert(out, { EnemyService.DASH, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz })
 		elseif ev.k == "travel" then
-			table.insert(
-				out,
+			local row =
 				{ EnemyService.TRAVEL, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz, ev.stage, ev.kind, ev.t }
-			)
+			if ev.duel then
+				-- (gaps129) an enemy hero's mobility move: 12th to 14th its swing's or zip's anchor, 15th 1 when it has one
+				table.insert(row, ev.ax or 0)
+				table.insert(row, ev.ay or 0)
+				table.insert(row, ev.az or 0)
+				table.insert(row, if ev.ax then 1 else 0)
+			end
+			table.insert(out, row)
 		elseif ev.k == "lunge" then
 			table.insert(out, { EnemyService.LUNGE, ev.e, ev.x, ev.y, ev.z, ev.tx, ev.ty, ev.tz, ev.t, ev.w })
 		elseif ev.k == "aware" then

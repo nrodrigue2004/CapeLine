@@ -719,6 +719,7 @@ return {
 			},
 		},
 		ai = "brute",
+		mob = "leap", -- (gaps129) its pick on the duel brain: bounds in and pounds
 		hp = 4200,
 		speed = 15,
 		aggro = 100,
@@ -791,6 +792,7 @@ return {
 			},
 		},
 		ai = "sniper",
+		mob = "leap", -- (gaps129) its pick on the duel brain: onto roofs, drops on you
 		hp = 2300,
 		speed = 26,
 		aggro = 130,
@@ -930,6 +932,7 @@ return {
 			},
 		},
 		ai = "sniper",
+		mob = "speed", -- (gaps129) its pick on the duel brain: the racer blitzes
 		hp = 1800,
 		speed = 34,
 		aggro = 130,
@@ -1310,6 +1313,7 @@ return {
 			},
 		},
 		ai = "brute",
+		mob = "leap", -- (gaps129) its pick on the duel brain: bounds in and pounds
 		hp = 2200,
 		speed = 15,
 		aggro = 100,

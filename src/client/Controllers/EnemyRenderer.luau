@@ -160,6 +160,9 @@ type Body = {
 	-- joints any clip has written (set back when the clips stop)
 	actClip: string?,
 	actAt: number,
+	actSpan: number?, -- (gaps129) a travel clip stretched over an enemy hero's whole move (s), nil: its own length
+	wallLean: number?, -- (gaps129) how far it is laid back on a wall run (0..1)
+	lastPY: number?, -- its height last frame (its climb speed)
 	npcTouched: { [string]: boolean },
 	-- weighty hits (Config.Combat.weight): held in place for the hit-stop, then a recoil away from the hit
 	freezeUntil: number,
@@ -588,7 +591,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	if heroLook and not artCfg then
 		heroFace = NpcRig.face(rig, CLASSIC_FACE)
 		-- a villain's own outfit draws the suit, shirt, pants and legs (PeopleLooks.strip)
-		local built = if fit and fit.clothes then PeopleLooks.strip(heroLook) else heroLook
+		local built = if fit and fit.clothes then PeopleLooks.strip(heroLook, fit.keepFeet) else heroLook
 		-- an evil twin carries its hero's weapon (Everything Left 695), out only while it fights with it
 		local weapon = if ident and ident.userId and type(ident.weapon) == "table" then ident.weapon else nil
 		local ok, err = pcall(LookKit.build, model, built, weapon)
@@ -1737,6 +1740,7 @@ local function release(body: Body)
 	-- (polish pass 4) a pooled body comes back fresh: no clip, strip, tell, freeze or old speed from its last robot
 	body.goneAt = nil
 	body.actClip = nil
+	body.actSpan = nil
 	body.stripUntil = nil
 	body.tellUntil = nil
 	body.freezeUntil = 0
@@ -2248,6 +2252,7 @@ function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: 
 	if heavy or not busy then
 		body.actClip = NpcAnim.robotClip(body.cfg.ai, if heavy then "hitHeavy" else "hit", body.who)
 		body.actAt = now + freeze
+		body.actSpan = nil
 	end
 end
 
@@ -2262,6 +2267,28 @@ function EnemyRenderer.act(id: number, event: string)
 	if clip then
 		body.actClip = clip
 		body.actAt = os.clock()
+		body.actSpan = nil
+	end
+end
+
+-- (gaps129) An enemy hero's mobility move (CombatClient, Shared.DuelMoves): its travel clip ("travel_leap", ...)
+-- held over the whole move, `span` s, with no walk cycle under it; nil ends it (it landed)
+function EnemyRenderer.travel(id: number, event: string?, span: number)
+	local body = live[id]
+	if not body or disguised(body) then
+		return
+	end
+	if not event then
+		if body.actSpan then
+			body.actClip, body.actSpan = nil, nil
+		end
+		return
+	end
+	local clip = NpcAnim.robotClip(body.cfg.ai, event, body.who)
+	if clip then
+		body.actClip = clip
+		body.actAt = os.clock()
+		body.actSpan = math.max(0.2, span)
 	end
 end
 
@@ -2830,6 +2857,9 @@ local function onFoot(body: Body): boolean
 	if body.reactKind then
 		return false -- (polish pass 4) splatted, skidding on its back or knocked flat: no walk cycle under it
 	end
+	if body.actSpan and os.clock() - body.actAt < body.actSpan then
+		return false -- (gaps129) an enemy hero on a move (a leap, a swing, a wall run): its clip, no walk under it
+	end
 	local sneak = ai == "sneak"
 	if (sneak or body.cfg.body.small == true) and bit32.band(body.extra, EXTRA.lunge) ~= 0 then
 		return false
@@ -2927,8 +2957,26 @@ local function pose(
 	-- e.y is the body centre for ground robots (the soles half its height below) and the hips for flyers
 	local root = CFrame.new(body.pos) * CFrame.Angles(0, body.yaw, 0)
 	if flyer then
-		root *= CFrame.new(0, math.sin(now * 3 + id) * 0.35, 0) * CFrame.Angles(math.rad(-12), 0, 0)
+		-- (gaps129) a flyer leans into its flight with its speed (Config.Move.flight.pitchMax at its boost), so a fast
+		-- flying enemy hero reads as flying, not sliding
+		local F = Config.Move.flight
+		local tilt = if cfg.fake
+			then 12 + math.clamp((speed - 12) / math.max(1, F.boost), 0, 1) * (F.pitchMax - 12) * 0.7
+			else 12
+		root *= CFrame.new(0, math.sin(now * 3 + id) * 0.35, 0) * CFrame.Angles(math.rad(-tilt), 0, 0)
 	end
+	-- (gaps129) an enemy hero's wall run: laid back off the face while it climbs, so its feet run up the wall
+	if body.actSpan and body.actClip == "twinWallRun" then
+		local vy = if dt > 0 then (body.pos.Y - (body.lastPY or body.pos.Y)) / dt else 0
+		local want = if vy > 8 then 1 else 0
+		body.wallLean = (body.wallLean or 0) + (want - (body.wallLean or 0)) * math.min(1, dt * 10)
+		if (body.wallLean or 0) > 0.01 then
+			root *= CFrame.Angles(math.rad(65 * (body.wallLean :: number)), 0, 0)
+		end
+	elseif body.wallLean then
+		body.wallLean = nil
+	end
+	body.lastPY = body.pos.Y
 	if lunging then
 		root *= CFrame.Angles(math.rad(if small then -55 else -38), 0, 0) -- a lunge: flat out, reaching
 	elseif coiled then
@@ -3131,10 +3179,17 @@ local function pose(
 	-- the attack, hit, stagger and wind-up clips (NpcAnim) over it all; a lunge, its coil and a tumble keep
 	-- their code poses
 	local clip, t, w = nil, 0, 0
+	local span = body.actSpan
 	if not (lunging or coiled or lifted or react) then
 		local act = body.actClip
 		local c = act and NpcAnim.CLIPS[act]
-		if c and now - body.actAt < c.dur then
+		if c and span and now - body.actAt < span then
+			-- (gaps129) a travel clip stretched over the whole move
+			-- (a looping clip, the wall run's stride, keeps its own pace; the rest stretch over the move)
+			local u = math.max(0, now - body.actAt) / span
+			clip, t = act, if c.loop then (now - body.actAt) % c.dur else u * c.dur
+			w = NpcAnim.weight(u * span, span, 0.08)
+		elseif c and not span and now - body.actAt < c.dur then
 			clip, t = act, math.max(0, now - body.actAt)
 			w = NpcAnim.weight(t, c.dur, 0.08)
 		elseif stunned then
@@ -3142,11 +3197,13 @@ local function pose(
 		elseif windup and not sneak then
 			clip, t, w = NpcAnim.robotClip(cfg.ai, "windup", body.who), now, 1
 		end
-		if act and not c or (c and now - body.actAt >= c.dur) then
+		if act and not c or (c and now - body.actAt >= (span or c.dur)) then
 			body.actClip = nil
+			body.actSpan = nil
 		end
 	end
-	npcLayer(body, put, animated, clip, t, w, not flyer and speed < 3)
+	-- (a travel clip moves the legs too: tucked in a leap, together in a swoop, along the wall in a wall run)
+	npcLayer(body, put, animated, clip, t, w, (not flyer and speed < 3) or (span ~= nil and clip ~= nil))
 end
 
 -- Scratch kept across frames (perf pass 2026-11-18: render made about 130 tables a frame): the ids in

@@ -197,6 +197,96 @@ def draw_text(layer, n):
             d.text((tx, yy), line, font=f, fill=col)
 
 
+def draw_view(canvas, view, x0, y0, x1, y1):
+    """gaps129: a ViewportFrame's parts as flat-shaded boxes (spheres as discs), painter's order. Meshes, clothes and
+    decals are not drawn: this shows what the preview holds and where, not how Studio shades it."""
+    import math
+    c = view["cam"]
+    cpos = (c[0], c[1], c[2])
+    R = ((c[3], c[4], c[5]), (c[6], c[7], c[8]), (c[9], c[10], c[11]))  # rows; columns are right, up, back
+    # Lune's CFrame.lookAt mirrors the look's z (the camera faces away from what it looks at): rebuild the camera
+    # from the true look, world up kept
+    mid = [sum(p["cf"][i] for p in view["parts"]) / len(view["parts"]) for i in range(3)]
+    back = (c[5], c[8], c[11])
+    if sum(back[i] * (mid[i] - cpos[i]) for i in range(3)) > 0:
+        look = (-back[0], -back[1], back[2])  # Lune's look is -back; its z mirrored back
+        rt = (look[1] * 0 - look[2] * 1, look[2] * 0 - look[0] * 0, look[0] * 1 - look[1] * 0)  # look x up
+        lr = math.sqrt(sum(x * x for x in rt)) or 1
+        rt = tuple(x / lr for x in rt)
+        up = (rt[1] * look[2] - rt[2] * look[1], rt[2] * look[0] - rt[0] * look[2], rt[0] * look[1] - rt[1] * look[0])
+        bk = tuple(-x for x in look)
+        R = ((rt[0], up[0], bk[0]), (rt[1], up[1], bk[1]), (rt[2], up[2], bk[2]))
+
+    def to_cam(p):
+        v = (p[0] - cpos[0], p[1] - cpos[1], p[2] - cpos[2])
+        # camera space: x = right . v, y = up . v, z = back . v (columns of R)
+        return tuple(sum(R[k][j] * v[k] for k in range(3)) for j in range(3))
+
+    w, h = x1 - x0, y1 - y0
+    f = (h / 2) / math.tan(math.radians(view["fov"]) / 2)
+
+    def proj(q):
+        z = -q[2]
+        if z < 0.05:
+            return None
+        return (x0 + w / 2 + q[0] * f / z, y0 + h / 2 - q[1] * f / z, z)
+
+    light = (-0.4, -1.0, -0.6)
+    ll = math.sqrt(sum(x * x for x in light))
+    light = tuple(-x / ll for x in light)
+    faces = []
+    for part in view["parts"]:
+        m = part["cf"]
+        pos = (m[0], m[1], m[2])
+        rx, ry, rz = (m[3], m[6], m[9]), (m[4], m[7], m[10]), (m[5], m[8], m[11])  # the part's axes (columns)
+        sx, sy, sz = (v / 2 for v in part["size"])
+        col = part["color"]
+        alpha = int(255 * (1 - part["alpha"]))
+        if part["shape"] == "Ball":
+            q = proj(to_cam(pos))
+            if q:
+                rad = max(sx, sy, sz) * f / q[2]
+                faces.append((q[2], "disc", (q[0], q[1], rad), col, alpha, part.get("neon")))
+            continue
+
+        def corner(a, b, cc):
+            return tuple(pos[i] + rx[i] * sx * a + ry[i] * sy * b + rz[i] * sz * cc for i in range(3))
+        for axis, sgn in ((0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)):
+            normal = (rx, ry, rz)[axis]
+            normal = tuple(x * sgn for x in normal)
+            centre = tuple(pos[i] + normal[i] * (sx, sy, sz)[axis] for i in range(3))
+            to = tuple(cpos[i] - centre[i] for i in range(3))
+            if sum(normal[i] * to[i] for i in range(3)) <= 0:
+                continue  # facing away
+            if axis == 0:
+                pts = [corner(sgn, b, cc) for b, cc in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            elif axis == 1:
+                pts = [corner(a, sgn, cc) for a, cc in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            else:
+                pts = [corner(a, b, sgn) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            qs = [proj(to_cam(p)) for p in pts]
+            if any(q is None for q in qs):
+                continue
+            lit = max(0.0, sum(normal[i] * light[i] for i in range(3)))
+            k = 1.0 if part.get("neon") else 0.62 + 0.45 * lit
+            shade = tuple(min(255, int(ch * k)) for ch in col)
+            depth = sum(q[2] for q in qs) / 4
+            faces.append((depth, "quad", [(q[0], q[1]) for q in qs], shade, alpha, part.get("neon")))
+    faces.sort(key=lambda t: -t[0])
+    layer = Image.new("RGBA", canvas.size)
+    ld = ImageDraw.Draw(layer)
+    for depth, kind, geo, col, alpha, neon in faces:
+        fill = tuple(col) + (alpha,)
+        if kind == "disc":
+            x, y, rad = geo
+            ld.ellipse([x - rad, y - rad, x + rad, y + rad], fill=fill)
+        else:
+            ld.polygon(geo, fill=fill, outline=(20, 20, 24, min(alpha, 140)) if not neon else None)
+    mask = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(mask).rectangle([x0, y0, x1, y1], fill=255)
+    canvas.alpha_composite(Image.composite(layer, Image.new("RGBA", canvas.size), mask))
+
+
 def draw_node(canvas, n):
     rot = n.get("rot", 0) or 0
     clip = n.get("clip")
@@ -352,7 +442,10 @@ def paint(canvas, n, kids):
             d.rounded_rectangle([x0, y0, x1, y1], radius=r, outline=(255, 255, 255, 90), width=SS)
             d.line([x0, y0, x1, y1], fill=(255, 255, 255, 60), width=SS)
     if n.get("viewport"):
-        d.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=(80, 90, 130, 120))
+        if n.get("view") and n["view"]["parts"]:
+            draw_view(canvas, n["view"], x0, y0, x1, y1)
+        else:
+            d.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=(80, 90, 130, 120))
     for s in n.get("strokes") or []:
         if s.get("mode") == "Contextual" and n.get("text"):
             continue

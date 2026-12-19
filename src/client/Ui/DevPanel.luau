@@ -1,6 +1,6 @@
 -- DevPanel: Studio-only test buttons and the server frame report (spec: Performance budgets). Never built
 -- in a live game. Buttons: 30 load bots, clear bots, 5 drones, clear drones, spawner, god, class, level,
--- Comic/Anime style, robots, levels, skill points, Awakening, loot by source, Renown, Credits, Dust, find all
+-- robots, levels, skill points, Awakening, loot by source, Renown, Credits, Dust, find all
 -- beacons, wreck here, repair city, flip cars, save, wipe, and (M6) incident by template, clear incidents,
 -- event by type, boss now, boss to 1 HP, finish contract, clock phase, hero or villain side, and (M7) the
 -- Ceremony prologue as the Vigil or the Syndicate and a jump to each of its beats (lore step 3), each Act 1 mission as each side and a jump to each of its stages (lore step 5), finish the step, leave, the side quest framework (lore step 10: give the sample chain, start, restart and finish steps, finish the chain, forget it, try each step kind alone), clear
@@ -203,7 +203,7 @@ function DevPanel.init()
 	grid.Parent = holder
 	holder.Parent = panel
 
-	local spawner, god, anime = false, false, false
+	local spawner, god = false, false
 	local function add(text: string, fn: (TextButton) -> ()): TextButton
 		local b: TextButton
 		b = Kit.button({ Text = text, maxText = 18 }, function()
@@ -256,11 +256,6 @@ function DevPanel.init()
 	end)
 	add("Level +5", function()
 		Net.send("DevCommand", "level", math.min(Config.Stats.levelCap, State.hero.level + 5))
-	end)
-	add("Style: Comic", function(b)
-		anime = not anime
-		b.Text = if anime then "Style: Anime" else "Style: Comic"
-		Net.send("DevCommand", "style", if anime then 1 else 0)
 	end)
 	add("Heal", function()
 		Net.send("DevCommand", "heal")

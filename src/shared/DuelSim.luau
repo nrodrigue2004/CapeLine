@@ -21,8 +21,17 @@
 --   something punches the wall and goes round or over it.
 -- * spar: two robots set on each other (EnemySim.spar; the capture scenes): each sees the other as its hero and its
 --   hits land on the other robot.
+-- * mobility (gaps129, 2026-12-19): its pick's moves (Shared.DuelMoves plans them, `du.hop` here carries one out
+--   along its legs): it closes, chases, escapes, flanks, attacks from the air and gets back in after a knockback the
+--   way its pick moves (a flyer's swoops and dives, a speedster's blitz, circles and wall runs, a leaper's bounds
+--   onto roofs and pounds, an acrobat's flips over a hero and climbs, a swinger's swings on lines to real buildings
+--   and zips to roofs), its path's travel power when the pick has no way, every move a "travel" event every device
+--   draws. A hop in the air that a stun or a hit's launch cuts short ends: it falls (DuelSim.safe). It keeps inside
+--   its room (Enemy.bounds) and its duel's area (opts.area).
 
 local DuelBrain = if script then require(script.Parent.DuelBrain) else (require :: any)("./DuelBrain")
+local DuelMoves = if script then require(script.Parent.DuelMoves) else (require :: any)("./DuelMoves")
+local Status = if script then require(script.Parent.Status) else (require :: any)("./Status")
 
 local DuelSim = {}
 
@@ -30,6 +39,7 @@ local H: any = nil -- EnemySim's helpers (DuelSim.bind)
 
 function DuelSim.bind(helpers: any)
 	H = helpers
+	DuelSim._H = helpers -- (gaps129) the tests plan moves with the same helpers
 end
 
 DuelSim.SUB = { cast = 1, blockUp = 2, blockDown = 3, counter = 4, superWind = 5, super = 6, punch = 7 }
@@ -86,7 +96,44 @@ function DuelSim.wants(Config: any, cfg: any): boolean
 	return true
 end
 
-export type Opts = { path: string?, pers: string?, mob: string?, seed: number?, tierLevel: number? }
+export type Opts = {
+	path: string?,
+	pers: string?,
+	mob: string?,
+	seed: number?,
+	tierLevel: number?,
+	area: number?, -- (gaps129) it keeps within this many studs of where it starts (a rival in the open city)
+}
+
+DuelSim.KINDS = { swoop = 1, rush = 2, leap = 3, flip = 4, swing = 5, wallrun = 6, zip = 7 }
+
+-- (gaps129) the path's travel power (Config.Abilities: travel = true) as a dash: its number and its reach
+local travelRows: { [any]: { [string]: { num: number, reach: number, shape: string } | false } } = {}
+local function travelOf(Config: any, path: string): { num: number, reach: number, shape: string }?
+	local byCfg = travelRows[Config]
+	if not byCfg then
+		byCfg = {}
+		travelRows[Config] = byCfg
+	end
+	local hit = byCfg[path]
+	if hit ~= nil then
+		return hit or nil
+	end
+	local found: any = false
+	for _, row in Config.Abilities.list do
+		if row.set == path and row.travel and not row.weapon and row.slot == "skill" then
+			local reach = if row.shape == "dash" and row.range
+				then row.range
+				elseif row.shape == "ride" then (row.speed or 100) * 0.4
+				else 30
+			found = { num = row.num, reach = math.clamp(reach, 18, 55), shape = row.shape }
+			break
+		end
+	end
+	byCfg[path] = found
+	return found or nil
+end
+DuelSim.travelOf = travelOf
 
 -- Turn the brain on for robot e (opts: its path, personality, mobility pick). A ground fighter with no gap closer of
 -- its own gets its mobility's (Config.Enemies.EvilTwin.twin.mobility; a leap by default).
@@ -95,19 +142,36 @@ function DuelSim.attach(sim: any, e: any, opts: Opts?)
 	local o: any = opts or {}
 	local path = o.path or e.path or (e.cfg.fake and e.cfg.fake.path)
 	local kit = DuelBrain.kit(C, e.cfg, path)
-	if not kit.fly and not e.cfg.travel then
+	-- (gaps129) its mobility pick (its own, its config's, a flyer's flight, else its path's) and that pick's kit
+	local MB = C.Duel.mobility
+	local pick, look = DuelMoves.pickFor(C, e.cfg, path, o.mob, e.ai == "flyer")
+	if not kit.fly then
+		-- (the twin's travel row for its pick: what the leash and the base brain read; gaps129: a second attach with
+		-- another pick, the rival's after its spawn's, takes that pick's row, not the first one's)
 		local mob = C.Enemies.EvilTwin.twin.mobility
-		local row = mob[o.mob or "leap"] or mob.leap
-		if row and row.travel then
+		local row = mob[look == "swoop" and "flight" or pick] or mob.leap
+		if row and row.travel and e.cfg.travel ~= row.travel then
 			local cfg = table.clone(e.cfg)
 			cfg.travel = row.travel
-			cfg.dodge = cfg.dodge or row.dodge
+			cfg.dodge = row.dodge or cfg.dodge
 			e.cfg = cfg
 			kit = DuelBrain.kit(C, cfg, path)
 		end
 	end
+	local st = DuelBrain.new(C, kit, o.tierLevel or e.level, o.pers, e.id * 7919 + (o.seed or 0), sim.now)
+	if MB and MB.on then
+		st.mob = DuelMoves.kit(C, pick, look, e.ai == "flyer")
+	end
 	e.duel = {
-		st = DuelBrain.new(C, kit, o.tierLevel or e.level, o.pers, e.id * 7919 + (o.seed or 0), sim.now),
+		st = st,
+		pick = pick,
+		travel = if path then travelOf(C, path) else nil,
+		hop = nil,
+		areaR = o.area,
+		areaX = e.x,
+		areaZ = e.z,
+		hvx = 0,
+		hvz = 0,
 		act = nil,
 		mode = "strafe",
 		foe = nil,
@@ -344,8 +408,14 @@ local function moveMode(sim: any, e: any, h: any, speed: number, dt: number)
 	local now = sim.now
 	local d = dist2(e.x, e.z, h.x, h.z)
 	local pref = DuelBrain.spacing(C, st)
+	local M = st.mob
+	local base = math.max(1, e.cfg.speed or speed)
+	-- (gaps129) its pick's own run when it closes or circles (a flyer's cruise, a speedster's sprint, an acrobat's
+	-- sprint), slowed like its own run is (a slow, a rally's share)
+	local runK = if M then math.max(speed, M.run * speed / base) else speed
 	if du.blockUntil > now then
 		speed *= 0.4 -- a guard up moves slowly, like a hero's
+		runK *= 0.4
 	end
 	if du.detour then
 		local dt0 = du.detour
@@ -361,7 +431,8 @@ local function moveMode(sim: any, e: any, h: any, speed: number, dt: number)
 		local stop = C.Duel.ranges.strike - 1.5
 		local ty = if mode == "rise" then h.y + 1 else nil
 		if d > stop then
-			go(sim, e, h, h.x - ux * stop, ty, h.z - uz * stop, speed, dt)
+			local gx, gz = DuelMoves.clampIn(C, e, du, h.x - ux * stop, h.z - uz * stop)
+			go(sim, e, h, gx, ty, gz, runK, dt)
 		else
 			face(e, h)
 		end
@@ -369,7 +440,8 @@ local function moveMode(sim: any, e: any, h: any, speed: number, dt: number)
 		local ux, uz = (e.x - h.x) / math.max(d, 0.1), (e.z - h.z) / math.max(d, 0.1)
 		local want = math.max(pref, C.Duel.ranges.ranged * 0.8)
 		if d < want then
-			local moved = go(sim, e, h, e.x + ux * 8, nil, e.z + uz * 8, speed, dt)
+			local bx, bz = DuelMoves.clampIn(C, e, du, e.x + ux * 8, e.z + uz * 8)
+			local moved = go(sim, e, h, bx, nil, bz, speed, dt)
 			if moved < 0.2 * speed * dt then
 				st.orbit = -st.orbit
 				du.mode = "strafe" -- a wall behind it: it circles instead
@@ -393,11 +465,30 @@ local function moveMode(sim: any, e: any, h: any, speed: number, dt: number)
 		if st.pers.flank and d < pref * 1.4 then
 			r = pref * 0.9
 		end
+		local orbitSpeed = speed * 0.75
+		local high = if st.kit.melee then 4 else 10
+		if M and M.pick == "speed" then
+			-- a speedster circles wide and fast, a blur round its hero
+			r = math.max(r, M.orbitR or 14)
+			orbitSpeed = speed * 0.75 * (M.orbit or 1.5)
+		elseif M and M.pick == "flight" and not st.kit.melee then
+			high = M.hover or 12 -- a ranged flyer fights from the air over its hero
+		end
 		local tx, tz = orbitPoint(e, h, r, st.orbit)
-		local ty = if e.ai == "flyer"
-			then math.max(h.y, sim.heightAt(tx, tz, e.y)) + 4 + (if st.kit.melee then 0 else 6)
-			else nil
-		local moved = go(sim, e, h, tx, ty, tz, speed * 0.75, dt)
+		tx, tz = DuelMoves.clampIn(C, e, du, tx, tz)
+		if M and e.ai ~= "flyer" then
+			-- (gaps129) up on a roof with its hero: it circles tighter rather than walk off the edge
+			local feet = e.y - H.halfHeight(e.cfg)
+			if feet > 6 and sim.heightAt(tx, tz, e.y) < feet - 6 then
+				tx, tz = orbitPoint(e, h, math.max(4, r * 0.45), st.orbit)
+				if sim.heightAt(tx, tz, e.y) < feet - 6 then
+					st.orbit = -st.orbit
+					tx, tz = e.x, e.z
+				end
+			end
+		end
+		local ty = if e.ai == "flyer" then math.max(h.y, sim.heightAt(tx, tz, e.y)) + high else nil
+		local moved = go(sim, e, h, tx, ty, tz, orbitSpeed, dt)
 		if moved < 0.15 * speed * dt then
 			st.orbit = -st.orbit -- a wall: the other way round
 		end
@@ -592,7 +683,12 @@ local function stepAct(sim: any, e: any, h: any, heroes: { any }, speed: number,
 		face(e, h)
 	end
 	if now < act.at then
-		if kind == "combo" then
+		local M = du.st.mob
+		if kind == "volley" and M and (M.pick == "speed" or M.pick == "flight") and du.blockUntil <= now then
+			-- (gaps129) a speedster or a flyer keeps moving round its hero while it fires
+			du.mode = "strafe"
+			moveMode(sim, e, h, speed * 0.7, dt)
+		elseif kind == "combo" then
 			-- the blows carry it along: a short step in toward its hero
 			local d = dist2(e.x, e.z, h.x, h.z)
 			if d > D.ranges.strike - 2 then
@@ -602,6 +698,11 @@ local function stepAct(sim: any, e: any, h: any, heroes: { any }, speed: number,
 		return true
 	end
 	local hh = H.halfHeight(e.cfg)
+	if kind == "combo" and dist2(e.x, e.z, h.x, h.z) > D.ranges.strike + 8 then
+		-- (gaps129) its hero got away: it stops swinging at the air (a player would too) and goes after it
+		endAct(sim, e, 0.1)
+		return false
+	end
 	if kind == "combo" then
 		local last = act.i >= act.n
 		ev(sim, { k = "swing", e = e.id })
@@ -630,6 +731,11 @@ local function stepAct(sim: any, e: any, h: any, heroes: { any }, speed: number,
 		return false
 	elseif kind == "volley" then
 		e.windupUntil = 0
+		if dist2(e.x, e.z, h.x, h.z) > DuelBrain.spacing(C, du.st) * 2 + 10 then
+			-- (gaps129) its hero is getting away out of its spacing: it stops firing and goes after it
+			endAct(sim, e, 0.1)
+			return false
+		end
 		fireAt(sim, e, h, D.coeff.strike, 70, if act.i == 1 then du.st.kit.strike else nil)
 		if act.i >= act.n then
 			endAct(sim, e)
@@ -783,7 +889,269 @@ local function view(sim: any, e: any, h: any, heroes: { any }, canMove: boolean)
 	v.canMove = canMove
 	v.stuck = stuckNow(sim, e)
 	v.los = H.lineClear(sim, e.x, e.y + 1, e.z, h.x, h.y + 1, h.z)
+	-- (gaps129) its mobility's reads: its hero's flat speed (from where it saw it last), running off, up on a roof,
+	-- and its own knockback
+	local now = sim.now
+	local MB = C.Duel.mobility
+	local seenT = du.hseenT
+	if seenT and now - seenT >= 0.05 then
+		local k = math.min(1, (now - seenT) * 4)
+		du.hvx += ((h.x - du.hseenX) / (now - seenT) - du.hvx) * k
+		du.hvz += ((h.z - du.hseenZ) / (now - seenT) - du.hvz) * k
+	end
+	if not seenT or now - seenT >= 0.05 then
+		du.hseenX, du.hseenZ, du.hseenT = h.x, h.z, now
+	end
+	local away = 0
+	if v.d > 0.1 then
+		away = (du.hvx * (h.x - e.x) + du.hvz * (h.z - e.z)) / v.d
+	end
+	v.flee = MB ~= nil and away > MB.fleeSpeed
+	v.high = v.dy > 6 and not v.air and sim.heightAt(h.x, h.z, h.y) > e.y - H.halfHeight(e.cfg) + 6
+	local M = du.st.mob
+	v.knocked = du.knockPending == true
+		and M ~= nil
+		and now - (du.knockAt or -math.huge) <= (if MB then MB.knock else 2)
+		and now - (du.knockAt or -math.huge) >= ((M.recover and M.recover.delay) or 0)
+	if du.knockPending and MB and now - (du.knockAt or -math.huge) > MB.knock then
+		du.knockPending = false
+	end
 	return v :: any
+end
+
+---------------------------------------------------------------------------
+-- mobility (gaps129): a planned move carried out along its legs
+---------------------------------------------------------------------------
+
+local function travelEv(sim: any, e: any, hop: DuelMoves.Hop, stage: number)
+	local first = hop.legs[1]
+	local last = hop.legs[#hop.legs]
+	ev(sim, {
+		k = "travel",
+		e = e.id,
+		x = first.x0,
+		y = first.y0,
+		z = first.z0,
+		tx = last.x1,
+		ty = last.y1,
+		tz = last.z1,
+		stage = stage, -- 1 the wind-up, 2 the launch, 3 the landing (EnemySim's twin travel's stages)
+		kind = DuelSim.KINDS[hop.kind] or 3,
+		t = if stage == 1 then hop.wind else hop.total,
+		ax = hop.ax,
+		ay = hop.ay,
+		az = hop.az,
+		duel = true,
+	})
+end
+
+-- Start a planned move: its cooldowns, its wind-up (the crouch every device holds), the landing ring of a strike
+local function startHop(sim: any, e: any, hop: DuelMoves.Hop)
+	local du = e.duel
+	local st = du.st
+	local M = st.mob
+	local now = sim.now
+	du.hop = hop
+	du.act = nil
+	du.detour = nil
+	hop.seen = now
+	-- (a chase comes round sooner: a runner keeps running)
+	local every = (M and M.every) or sim.config.Duel.mobility.every
+	DuelBrain.spend(st, "mob", if hop.use == "chase" then every * 0.6 else every, now)
+	if hop.use == "aerial" and M and M.aerial then
+		DuelBrain.spend(st, "aerial", M.aerial.every, now)
+	end
+	if hop.wind > 0.05 then
+		e.windupUntil = hop.t0
+		travelEv(sim, e, hop, 1)
+	end
+	local w = hop.warnAt
+	if hop.strike and w then
+		local floor = sim.heightAt(w[1], w[3], w[2] + 2)
+		ev(sim, {
+			k = "warn",
+			e = e.id,
+			x = w[1],
+			y = floor,
+			z = w[3],
+			r = hop.strike.radius,
+			t = hop.wind + hop.strike.at,
+		})
+	end
+end
+
+-- The move's strike (an attack from the air): its hero inside the ring where it comes down gets hit; a pound or a
+-- dive into the street is a smash
+local function strikeHop(sim: any, e: any, h: any, heroes: { any }, hop: DuelMoves.Hop)
+	local S = hop.strike :: any
+	local D = sim.config.Duel
+	hop.struck = true
+	for _, o in inRing(sim, e, h, heroes, e.x, e.y, e.z, S.radius) do
+		hit(sim, e, o, D.coeff[S.coeff] or D.coeff.heavy)
+	end
+	local hh = H.halfHeight(e.cfg)
+	local floor = sim.heightAt(e.x, e.z, e.y + 1)
+	if e.y - floor < hh + 6 then
+		ev(sim, { k = "slam", e = e.id, x = e.x, y = floor, z = e.z, r = S.radius })
+		if S.smash and D.smash[S.smash] then
+			smash(sim, e, e.x, floor + 1, e.z, D.smash[S.smash])
+		end
+	else
+		ev(sim, { k = "swing", e = e.id })
+	end
+end
+
+-- One tick of the move. True while it runs.
+local function stepHop(sim: any, e: any, h: any, heroes: { any }, dt: number): boolean
+	local du = e.duel
+	local hop = du.hop :: DuelMoves.Hop
+	local now = sim.now
+	hop.seen = now
+	if now < hop.t0 then
+		e.vx, e.vz = 0, 0
+		face(e, h)
+		return true
+	end
+	if not (hop :: any).gone then
+		(hop :: any).gone = true
+		e.windupUntil = 0
+		travelEv(sim, e, hop, 2)
+	end
+	local t = now - hop.t0
+	local x, y, z, i = DuelMoves.at(hop, t)
+	local l = hop.legs[i]
+	if l.ground then
+		y = sim.heightAt(x, z, y + 2) + H.halfHeight(e.cfg)
+	end
+	local mx, mz = x - e.x, z - e.z
+	e.vx, e.vy, e.vz = mx / math.max(dt, 1e-3), 0, mz / math.max(dt, 1e-3)
+	e.x, e.y, e.z = x, y, z
+	-- faces its hero for a strike, else the way it goes (up a wall or a line it keeps facing the wall)
+	local still = mx * mx + mz * mz < 0.04
+	if hop.strike or (still and hop.kind ~= "wallrun" and hop.kind ~= "zip") then
+		face(e, h)
+	elseif not still then
+		e.yaw = yawTo(mx, mz)
+	end
+	if hop.strike and not hop.struck and t >= hop.strike.at then
+		strikeHop(sim, e, h, heroes, hop)
+	end
+	if t >= hop.total then
+		du.hop = nil
+		e.vx, e.vy, e.vz = 0, 0, 0
+		travelEv(sim, e, hop, 3)
+		face(e, h)
+		du.moveX, du.moveZ, du.moveAt = e.x, e.z, now
+		du.st.nextThink = math.min(du.st.nextThink, now + 0.15)
+		if hop.use == "escape" then
+			du.mode = "retreat"
+		elseif du.mode == "close" or du.mode == "rise" then
+			du.mode = "strafe"
+		end
+	end
+	return true
+end
+
+-- Its path's travel power when its pick has no way: a dash of the power's reach along `ux, uz` (the path's own look
+-- on every device)
+local function travelDash(sim: any, e: any, ux: number, uz: number): boolean
+	local du = e.duel
+	local T = du.travel
+	if not T or not DuelBrain.ready(du.st, "travel", sim.now) then
+		return false
+	end
+	local tx, tz = DuelMoves.clampIn(sim.config, e, du, e.x + ux * T.reach, e.z + uz * T.reach)
+	if dash(sim, e, tx, tz) then
+		DuelBrain.spend(du.st, "travel", 4, sim.now)
+		if T.shape == "dash" then
+			duelEvent(sim, e, DuelSim.SUB.cast, T.num, e.x, e.y, e.z, 0, 0)
+		end
+		return true
+	end
+	return false
+end
+
+-- A mobility choice of the brain's ("mob_close", ...): its pick's move, else its path's travel power, else on foot
+local function mobility(sim: any, e: any, h: any, use: string, canMove: boolean): boolean
+	local du = e.duel
+	local st = du.st
+	local C = sim.config
+	local now = sim.now
+	if use == "recover" then
+		du.knockPending = false
+	end
+	if not canMove or not st.mob then
+		return false
+	end
+	local hop = DuelMoves.plan(C, sim, H, e, du, st.mob, h, use, du.hvx, du.hvz, function()
+		return DuelBrain.rand(st)
+	end)
+	if hop then
+		startHop(sim, e, hop)
+		return true
+	end
+	DuelBrain.spend(st, "mob", C.Duel.mobility.failWait, now)
+	local d = math.max(0.1, dist2(e.x, e.z, h.x, h.z))
+	local ux, uz = (h.x - e.x) / d, (h.z - e.z) / d
+	if use == "escape" then
+		return travelDash(sim, e, -ux, -uz)
+	elseif use == "flank" then
+		local side = st.orbit
+		return travelDash(sim, e, -uz * side, ux * side)
+	elseif (use == "close" or use == "chase") and d > 30 then
+		return travelDash(sim, e, ux, uz)
+	end
+	return false
+end
+
+-- (gaps129) While a hit's launch throws it (EnemySim.think): it counts as knocked back, and a pick that can right
+-- itself in the air (a flyer, an acrobat's flip, a swinger's line) does so a moment in
+function DuelSim.launched(sim: any, e: any, heroes: { any })
+	local du = e.duel
+	if not du or not e.alive then
+		return
+	end
+	local now = sim.now
+	du.launchAt = du.launchAt or now
+	du.knockAt = now
+	du.knockPending = true
+	du.hop = nil
+	du.act = nil
+	local M = du.st.mob
+	local L = e.launch
+	if not (M and M.recover and M.recover.air and L and not e.held) then
+		return
+	end
+	if
+		now - du.launchAt < (M.recover.after or 0.25)
+		or (L.ghost or 0) > 0
+		or Status.has(e.status, "stun", now)
+	then
+		return
+	end
+	local h: any = nil
+	if du.foe then
+		h = foeView(sim, e)
+	elseif e.target then
+		for _, o in heroes do
+			if o.id == e.target and o.alive then
+				h = o
+				break
+			end
+		end
+	end
+	if not h then
+		return
+	end
+	local hop = DuelMoves.plan(sim.config, sim, H, e, du, M, h, "recover", du.hvx, du.hvz, function()
+		return DuelBrain.rand(du.st)
+	end)
+	if hop then
+		e.launch = nil
+		du.launchAt = nil
+		du.knockPending = false
+		startHop(sim, e, hop)
+	end
 end
 
 -- Get unstuck: a flier rises; a ground fighter punches the wall in its way (the smash) and goes over it with its
@@ -807,7 +1175,16 @@ local function unstick(sim: any, e: any, h: any, canMove: boolean)
 		duelEvent(sim, e, DuelSim.SUB.punch, nil, e.x + ux * 4, e.y, e.z + uz * 4, D.smash.punch.r, 0)
 		smash(sim, e, e.x + ux * 3, e.y, e.z + uz * 3, D.smash.punch, ux, uz)
 	end
-	if e.cfg.travel and H.twinTravel(sim, e, h, canMove) then
+	-- (gaps129) over it with its mobility (a leap onto it, a wall run or climb up it, a zip to its top)
+	if
+		du.st.mob
+		and canMove
+		and DuelBrain.ready(du.st, "mob", now)
+		and mobility(sim, e, h, "close", canMove)
+	then
+		return
+	end
+	if not du.st.mob and e.cfg.travel and H.twinTravel(sim, e, h, canMove) then
 		return
 	end
 	local base = math.atan2(uz, ux)
@@ -863,6 +1240,10 @@ function DuelSim.think(
 	if du.falling then
 		return true -- coming down off a broken floor: no new choice until it lands (DuelSim.safe)
 	end
+	du.launchAt = nil -- (gaps129) not thrown now: the next launch starts its own count
+	if du.hop then
+		return stepHop(sim, e, h, heroes, dt) -- (gaps129) on its way somewhere with its mobility
+	end
 	if du.act and stepAct(sim, e, h, heroes, speed, dt) then
 		return true
 	end
@@ -900,6 +1281,21 @@ function DuelSim.think(
 		return true
 	end
 	st.last = action
+	if string.sub(action, 1, 4) == "mob_" then
+		-- (gaps129) its mobility; when its pick has no way it goes on foot (or keeps its distance, escaping)
+		local use = string.sub(action, 5)
+		du.lastUse = use
+		if mobility(sim, e, h, use, canMove) then
+			if use == "escape" then
+				du.mode = "retreat"
+			end
+			return true
+		end
+		action = if use == "escape"
+			then "retreat"
+			elseif use == "flank" or use == "recover" then "strafe"
+			else "close"
+	end
 	if action == "unstick" then
 		unstick(sim, e, h, canMove)
 	elseif action == "block" then
@@ -947,7 +1343,7 @@ function DuelSim.think(
 		du.mode = "retreat"
 	elseif action == "close" then
 		du.mode = "close"
-		if v.d > 24 and e.cfg.travel and canMove then
+		if v.d > 24 and e.cfg.travel and canMove and not st.mob then
 			H.twinTravel(sim, e, h, canMove) -- from far off: its leap, swoop or rush (its own cooldown)
 		end
 	elseif action == "rise" then
@@ -957,7 +1353,7 @@ function DuelSim.think(
 	else
 		du.mode = "strafe"
 	end
-	if not du.act and canMove and e.tv == nil then
+	if not du.act and not du.hop and canMove and e.tv == nil then
 		moveMode(sim, e, h, speed, dt)
 	end
 	return true
@@ -997,6 +1393,27 @@ function DuelSim.safe(sim: any, e: any, dt: number)
 	local du = e.duel
 	if not du or not e.alive or e.launch or e.held or e.tv then
 		return
+	end
+	local hop = du.hop
+	if hop then
+		local fresh = sim.now - (hop.seen or sim.now) <= 0.3
+		local floor = sim.heightAt(e.x, e.z, e.y)
+		local inside = if e.ai == "flyer"
+			then floor > e.y - 1
+			else floor > e.y - H.halfHeight(e.cfg) + sim.config.Duel.safe.stepUp
+		if fresh and not inside then
+			return -- on its way along a checked path
+		end
+		-- a stun or a lift cut its move short (no tick reached it), or the city changed under its path (a storey fell
+		-- across it, a heap landed): it drops out of the move, and out of the wreckage below
+		du.hop = nil
+		e.windupUntil = 0
+	end
+	if du.areaR then
+		local ax, az = DuelMoves.clampIn(sim.config, e, du, e.x, e.z)
+		if ax ~= e.x or az ~= e.z then
+			e.x, e.z = ax, az
+		end
 	end
 	if e.ai == "flyer" then
 		H.flyBounds(sim, e)
