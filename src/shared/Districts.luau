@@ -331,6 +331,10 @@ function Districts.docks(cityCfg: any, clear: { BoxKit.Circle }): District
 		if k == 1 then
 			spots.crane = { x = cx, y = top + height + 5, z = cr.z }
 		end
+		-- (gaps132, nate: "make it easier to get up crane towers") each crane's lift: its foot on the quay by the
+		-- landward leg and the top of its beam (Shared.CraneLifts)
+		spots["craneFoot" .. k] = { x = cx - cr.span / 2 + 5, y = top, z = cr.z - 14 }
+		spots["craneTop" .. k] = { x = cx, y = top + height + 5, z = cr.z }
 	end
 
 	-- the Foundry: the Syndicate HQ (body, roof, a red glow band, chimneys)

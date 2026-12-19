@@ -93,6 +93,7 @@ local DeathService = require(Services.DeathService)
 local CreatorService = require(Services.CreatorService)
 local HqService = require(Services.HqService)
 local HallService = require(Services.HallService) -- hero-hall: Crane's Hero Hall
+local CraneLiftService = require(Services.CraneLiftService) -- gaps132: lifts up the Docks cranes and Crane Tower
 local HangoutService = require(Services.HangoutService) -- EL 737: the city's hangouts
 local VisitService = require(Services.VisitService) -- WP12: visit a friend's HQ
 local ShopService = require(Services.ShopService)
@@ -241,6 +242,7 @@ boot("GuardService", GuardService.init)
 boot("DeathService", DeathService.init)
 boot("CreatorService", CreatorService.init)
 boot("HqService", HqService.init)
+boot("CraneLiftService", CraneLiftService.init)
 boot("HallService", HallService.init) -- hero-hall: the Hall's prompts, lifts, dummies, Burst Test, launch pad
 boot("HangoutService", HangoutService.init) -- EL 737: the diner, the bar, the rec room and Crane Tower's lobby
 boot("VisitService", VisitService.init) -- WP12: after HqService (it draws the copies) and GuardService
