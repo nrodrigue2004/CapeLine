@@ -304,7 +304,12 @@ end
 -- (a side quest step's), so the scene's own subtitles stay out and never cut over them
 function CinemaClient.playScene(
 	id: string,
-	opts: { quiet: boolean?, at: { number }?, t: number? }?
+	opts: {
+		quiet: boolean?,
+		at: { number }?,
+		t: number?,
+		cues: { { at: number, who: string? } }?,
+	}?
 ): (boolean, string?)
 	local at = opts and opts.at
 	local def = Config.Cinema.scenes[id]
@@ -313,12 +318,55 @@ function CinemaClient.playScene(
 		return false, "none"
 	end
 	local p = if at then Vector3.new(at[1], at[2], at[3]) else r.Position
+	local shots = if def.shots then CinemaPlan.around(def.shots, p.X, p.Y, p.Z) else {}
+	-- gaps144 (nate: the cutscenes "aren't cinematic enough ... throughout the game"): a scene with shots is cut
+	-- like a mission's beat (CinemaPlan.beat): a crane in, then a new shot on each line, the speaker close when
+	-- they stand near (a giver "Giver<id>", a helper or person by their id); the authored shots stay if it fails
+	if def.shots and Config.Cinema.beat.scenes then
+		pcall(function()
+			local cues = (opts and opts.cues) or {}
+			if #cues == 0 then
+				for _, l in def.lines or {} do
+					if type(l.at) == "number" then
+						table.insert(cues, { at = l.at, who = l.who })
+					end
+				end
+			end
+			local speakers: { [string]: { number } } = {}
+			for _, c in cues do
+				local who = c.who
+				if type(who) == "string" and not speakers[who] then
+					local m = Workspace:FindFirstChild("Giver" .. who, true)
+						or Workspace:FindFirstChild(who, true)
+					local hrp = m and m:IsA("Model") and m.PrimaryPart
+					if hrp and (hrp.Position - r.Position).Magnitude < Config.Cinema.beat.speakerRange then
+						local feet = hrp.Position - Vector3.new(0, hrp.Size.Y / 2 + 2, 0)
+						speakers[who] = { feet.X, feet.Y, feet.Z }
+					end
+				end
+			end
+			local look = def.shots[1].at or { 0, 3, 0 }
+			local planned = CinemaPlan.beat(Config, {
+				hero = { r.Position.X, r.Position.Y, r.Position.Z },
+				focus = if at or (p - r.Position).Magnitude > 1
+					then { p.X + look[1], p.Y + look[2] - 3, p.Z + look[3] }
+					else nil,
+				seconds = CinemaPlan.length(def),
+				cues = cues,
+				speakers = speakers,
+				seed = def.bit or 0,
+			})
+			if #planned > 0 then
+				shots = planned
+			end
+		end)
+	end
 	return CinemaClient.play({
 		owner = "client",
 		key = id,
 		id = id,
 		bit = def.bit,
-		shots = if def.shots then CinemaPlan.around(def.shots, p.X, p.Y, p.Z) else {},
+		shots = shots,
 		seconds = CinemaPlan.length(def),
 		lines = if opts and opts.quiet then nil else def.lines,
 		comic = def.comic,

@@ -1455,6 +1455,10 @@ return {
 		low = { dist = 6.5, side = 2, down = -1.6, look = 1.4, slide = 2.4 },
 		orbit = { radius = 24, height = 8, lift = 3.5, turn = 0.55 },
 		order = { "ots", "low", "orbit", "wide" },
+		-- gaps144: the named scenes with shots (side quest steps, a chain's closing scene) cut the same way, the
+		-- speaker close when their rig stands within speakerRange studs of the hero
+		scenes = true,
+		speakerRange = 160,
 	},
 	missionShots = {
 		start = { seconds = 3.0, back = 34, up = 18, endBack = 11, endUp = 4.5, side = 3.5, ahead = 14 },

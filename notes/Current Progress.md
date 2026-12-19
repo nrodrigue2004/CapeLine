@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-19 playtest-gaps144 (release candidate): every side quest scene and closing scene with shots is cut like the mission scenes (crane in, a cut on each line, the speaking giver or helper close). Studio 4437.
 - 2026-12-19 playtest-gaps143: the contest stage by the Hero Hall stands on the plaza's top (it straddled the plaza edge and a crosswalk, its skirt stars half buried) with a plinth down to the road; deck and skirt meet no ground top. Studio 4436.
 - 2026-12-19 playtest-gaps142: the Hero Hall fountain and Uptown fountain water no longer flicker through their basins (water top sat in the basin top's plane). Studio 4435.
 - 2026-12-19 playtest-gaps141: Photo Mode turns the camera with a drag anywhere but its buttons (touch controls no longer block it), WASD/arrows/QE, either stick; R/F zoom; a hint line says how per device. Studio 4434.

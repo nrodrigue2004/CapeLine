@@ -746,7 +746,17 @@ local function showTalk(t: { [string]: any })
 			-- EL 894: the step's own lines play over the shots; the scene's stock lines stay out
 			-- (scene actors: a finale's scene goes round its villain's spot, `at`)
 			local at = t.at
+			-- gaps144: the step's lines as the camera's cues, timed as GuideHud reads them one after another
+			local cues, free = {}, 0
+			for _, l in step.lines or {} do
+				local text = GuidePlan.lineText(l, side)
+				if text then
+					table.insert(cues, { at = free + 0.3, who = l.who })
+					free += StoryPlan.readTime(Config, text)
+				end
+			end
 			CinemaClient.playScene(step.scene, {
+				cues = if #cues > 0 then cues else nil,
 				quiet = step.lines ~= nil and #step.lines > 0,
 				at = if type(at) == "table"
 						and type(at[1]) == "number"
